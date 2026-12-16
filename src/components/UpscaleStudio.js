@@ -1,19 +1,22 @@
 import { muapi } from '../lib/muapi.js';
+import { registerGeneration } from '../lib/generationHistory.js';
 import { openSocialPublish } from '../lib/socialPublishHelpers.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { AuthModal } from './AuthModal.js';
 import { createUploadPicker } from './UploadPicker.js';
 import { createAttachmentToolbar } from '../lib/attachmentToolbar.js';
 import { createInlineInstructions } from './InlineInstructions.js';
-import { createHeroSection, getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThumbnailCache } from '../lib/thumbnails.js';
+import { getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThumbnailCache, createStudioHeader } from '../lib/thumbnails.js';
+import { subscribeToGtmThumbnails } from '../lib/gtmThumbnailBridge.js';
 import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateThumbnailModal.jsx';
 import { requireEntitlement } from '../lib/clerkEntitlements.js';
-import { mountModelSelector, getModelLogoHtml, PROVIDER_LOGOS, invertLogos, getProviderStyle, positionModelSelectorDropdown, renderProviderLogoImg } from '../lib/modelSelectorUI.js';
+import { mountModelSelector, PROVIDER_LOGOS, invertLogos, getProviderStyle, positionModelSelectorDropdown, renderProviderLogoImg } from '../lib/modelSelectorUI.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
-import { openMonetizationHub } from '../lib/monetizationIntegration.js';
 import { showToast } from '../lib/loading.js';
+import { createActionRow, arrangeActionRow, createAdvancedPanel, createStudioActionBar } from './studio/actionRow.js';
 
 const UPSCALE_METHODS = [
   { id: 'ai-image-upscaler', name: 'AI Upscaler', description: 'General-purpose AI upscaling with 2x/4x factor', factors: ['2', '4'], provider: 'muapi', provider_name: 'MuAPI' },
@@ -35,17 +38,13 @@ export function UpscaleStudio() {
   let controller = null;
   let lastOutputUrl = null;
   let customThumbnailUrl = getCustomThumbnailFromCache('upscale-studio');
+  // GTM Boost → "Make Thumbnail" saves the image for this studio; keep the
+  // in-memory copy in sync so the next generation uses it.
+  subscribeToGtmThumbnails(({ imageUrl }) => { customThumbnailUrl = imageUrl; }, { studioId: 'upscale-studio' });
 
   const header = document.createElement('div');
-  header.className = 'mb-8 animate-fade-in-up text-center w-full max-w-xl';
-  const upscaleBanner = createHeroSection('upscale', 'h-32 md:h-44 mb-4');
-  if (upscaleBanner) {
-    const bannerText = document.createElement('div');
-    bannerText.className = 'absolute bottom-0 left-0 right-0 p-5 z-10';
-    bannerText.innerHTML = '<h1 class="text-2xl md:text-4xl font-black text-white tracking-tight mb-2">Upscale Suite</h1><p class="text-white/60 text-sm">Enhance and upscale images with 3 AI methods</p>';
-    upscaleBanner.appendChild(bannerText);
-    header.appendChild(upscaleBanner);
-  }
+  header.className = 'animate-fade-in-up text-center w-full';
+  header.appendChild(createStudioHeader('upscale', 'Upscale Suite', 'Upscale and enhance images up to 4x with AI'));
   container.appendChild(header);
 
   const methodWrapper = document.createElement('div');
@@ -54,6 +53,7 @@ export function UpscaleStudio() {
 
 const triggerBtn = document.createElement('button');
   triggerBtn.type = 'button';
+  triggerBtn.dataset.tour = 'model'; // guided tours (src/lib/tours)
   triggerBtn.className = 'flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all border bg-white/5 text-secondary border-white/10 hover:bg-white/10';
   const updateTrigger = () => {
     const provider = selectedMethod.provider || 'muapi';
@@ -68,7 +68,7 @@ const triggerBtn = document.createElement('button');
   updateTrigger();
 
   const dropdown = document.createElement('div');
-  dropdown.className = 'fixed z-[200] bg-[#111] border border-white/10 rounded-2xl shadow-3xl p-2 opacity-0 pointer-events-none transition-all duration-200 scale-95 origin-bottom';
+  dropdown.className = 'fixed z-[200] bg-card-bg border border-white/10 rounded-2xl shadow-3xl p-2 opacity-0 pointer-events-none transition-all duration-200 scale-95 origin-bottom';
   dropdown.style.width = 'calc(100vw - 2rem)';
   dropdown.style.maxWidth = '480px';
   dropdown.style.maxHeight = '70vh';
@@ -129,11 +129,17 @@ const triggerBtn = document.createElement('button');
   let _modelSelectorOutsideClickHandler = null;
 
   const factorRow = document.createElement('div');
-  factorRow.className = 'flex gap-2 mb-6 justify-center';
-  container.appendChild(factorRow);
+  factorRow.className = 'flex flex-wrap gap-2';
+  const factorGroup = document.createElement('div');
+  factorGroup.className = 'flex flex-col gap-2';
+  const factorLabel = document.createElement('label');
+  factorLabel.className = 'text-xs font-bold text-secondary uppercase tracking-wider';
+  factorLabel.textContent = 'Scale Factor';
+  factorGroup.appendChild(factorLabel);
+  factorGroup.appendChild(factorRow);
 
   const formCard = document.createElement('div');
-  formCard.className = 'w-full max-w-md bg-[#111]/80 backdrop-blur-xl border border-white/10 rounded-2xl p-6 flex flex-col gap-5 animate-fade-in-up';
+  formCard.className = 'w-full bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] md:rounded-[2.5rem] p-4 md:p-8 flex flex-col gap-5 shadow-3xl animate-fade-in-up';
   formCard.style.animationDelay = '0.2s';
 
   const uploadRow = document.createElement('div');
@@ -157,13 +163,36 @@ const triggerBtn = document.createElement('button');
     browsePexelsImages({
       title: 'Select Reference Photo',
       studioName: 'Upscale Suite',
-      onSelect: (asset) => {
-        uploadedUrl = asset.src?.large || asset.url || asset.original;
+      button: pexelsBtn,
+      attribution: 'pexels-upscale-attribution',
+      onRemove: () => picker.clear(),
+      onSelect: async (asset) => {
+        const sourceUrl = asset.src?.large || asset.url || asset.original;
+        if (!sourceUrl) { showToast('Could not use that item — no image URL', 'error'); return; }
+        if (asset.type && asset.type !== 'image') { showToast('Pick a photo, not a video', 'error'); return; }
+        // Show it in the studio right away (also sets uploadedUrl via the picker's onSelect).
+        picker.setImage(sourceUrl, asset.thumbnail);
+        uploadedUrl = sourceUrl;
         uploadedAssetId = null;
         const attrContainer = document.getElementById('pexels-upscale-attribution');
         if (attrContainer) {
           attrContainer.innerHTML = '';
           import('../lib/attributionChip.js').then(mod => mod.renderAttributionChip(asset, attrContainer));
+        }
+        // Save a permanent copy to the Asset Library, like an upload. If the copy
+        // fails the stock URL above still works for upscaling.
+        try {
+          const res = await fetch(sourceUrl);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const blob = await res.blob();
+          const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+          const file = new File([blob], `${asset.provider || 'stock'}-${String(asset.id).replace(/[^\w-]/g, '')}.${ext}`, { type: blob.type || 'image/jpeg' });
+          const { ingestStudioUpload } = await import('../lib/muapiStudioMedia.js');
+          const stored = await ingestStudioUpload(file, { studioId: 'upscale-studio', uploadToMuapi: false });
+          if (uploadedUrl === sourceUrl) { uploadedUrl = stored.url; uploadedAssetId = stored.assetId || null; }
+          showToast('Saved to your Asset Library', 'success');
+        } catch (err) {
+          console.warn('[UpscaleStudio] Could not save stock photo to library:', err);
         }
       }
     });
@@ -172,7 +201,7 @@ const triggerBtn = document.createElement('button');
 
   const hint = document.createElement('span');
   hint.className = 'text-sm text-muted';
-  hint.textContent = 'Upload image or video to upscale';
+  hint.textContent = 'Upload an image to upscale';
   uploadRow.appendChild(hint);
   formCard.appendChild(uploadRow);
 
@@ -238,16 +267,21 @@ const triggerBtn = document.createElement('button');
     mountThumbnailModal(modal);
     modal.open();
   });
-  formCard.appendChild(thumbBtn);
+  const actionRow = createActionRow();
+  // Action row — unified Image Studio layout (Thumbnail · Advanced · Tools · Personalize)
+  const advanced = createAdvancedPanel({ id: 'upscale-advanced-btn', elements: [factorGroup] });
+  arrangeActionRow(actionRow, { thumbnail: thumbBtn, advanced: advanced.button });
+  actionRow.appendChild(createStudioVideoPagesButton({ studioId: 'upscale', getResult: () => lastOutputUrl || '', getAsset: () => ({ type: 'image' }) }));
 
   const genBtn = document.createElement('button');
 genBtn.type = 'button';
   genBtn.className = 'btn-primary-modern w-full px-[14px] py-2 min-h-[40px] text-[13px] font-bold rounded-2xl inline-flex items-center justify-center gap-1.5 transition-all';
   genBtn.textContent = 'Upscale Image';
   genBtn.setAttribute('aria-label', 'Upscale image');
-  formCard.appendChild(genBtn);
+  formCard.appendChild(createStudioActionBar({ row: actionRow, generate: genBtn }));
+  formCard.appendChild(advanced.panel);
 
-  // Enhancement tools overflow menu (Recipes, Monetize, Prompts)
+  // Enhancement tools overflow menu (Recipes, Prompts)
   const enhanceMenu = document.createElement('div');
   enhanceMenu.className = 'overflow-menu shrink-0';
   enhanceMenu.innerHTML = `
@@ -256,7 +290,6 @@ genBtn.type = 'button';
     </button>
     <div class="overflow-menu__panel">
       <button type="button" class="overflow-menu__item" data-enhance="recipe">📋 Recipes</button>
-      <button type="button" class="overflow-menu__item" data-enhance="monetize">💼 Monetize</button>
       <button type="button" class="overflow-menu__item" data-enhance="prompts">📚 Prompts</button>
     </div>
   `;
@@ -279,11 +312,8 @@ genBtn.type = 'button';
       const action = item.dataset.enhance;
       if (action === 'recipe') {
         openRecipeModal({
-          onRunRecipe: (url) => {
-          }
+          studio: 'upscale'
         }).catch((err) => console.error('[Recipe] open failed:', err));
-      } else if (action === 'monetize') {
-        openMonetizationHub().catch((err) => console.error('[Monetization] open failed:', err));
       } else if (action === 'prompts') {
         openPromptGallery({
           appTheme: 'upscale-studio',
@@ -312,11 +342,11 @@ genBtn.type = 'button';
   container.appendChild(formCard);
 
   const inlineInstructions = createInlineInstructions('upscale');
-  inlineInstructions.classList.add('max-w-md', 'mt-6');
+  inlineInstructions.classList.add('w-full', 'mt-6');
   container.appendChild(inlineInstructions);
 
   const resultArea = document.createElement('div');
-  resultArea.className = 'w-full max-w-md mt-6 hidden';
+  resultArea.className = 'w-full mt-6 hidden';
   resultArea.setAttribute('role', 'status');
   resultArea.setAttribute('aria-live', 'polite');
   container.appendChild(resultArea);
@@ -338,7 +368,7 @@ genBtn.type = 'button';
 
   genBtn.onclick = async () => {
     if (!(await requireEntitlement())) return;
-    if (!uploadedUrl) { alert('Upload an image or video first'); return; }
+    if (!uploadedUrl) { alert('Upload an image first'); return; }
     const apiKey = apiKeyManager.getMuapiKey();
     if (!apiKey) { AuthModal(() => genBtn.click()); return; }
 
@@ -379,9 +409,12 @@ genBtn.type = 'button';
       const result = await muapi.generateI2I(params);
       if (result?.url) {
         lastOutputUrl = result.url;
+        registerGeneration('upscale', 'image', result.url, {
+          prompt: '', model: selectedMethod?.id || '', parameters: { upscale_factor: selectedFactor },
+        });
         resultArea.classList.remove('hidden');
         resultArea.innerHTML = `
-          <div class="bg-[#111]/80 border border-white/10 rounded-2xl p-4">
+          <div class="bg-card-bg/80 border border-white/10 rounded-2xl p-4">
             <img src="${result.url}" class="w-full rounded-xl mb-3">
             <a href="${result.url}" download class="block w-full btn-secondary-modern py-2.5 rounded-xl font-bold text-sm text-center hover:shadow-glow transition-all">Download</a>
             <button type="button" class="publish-social-btn block w-full mt-2 bg-gradient-to-r from-[#6d5efc] to-[#a855f7] text-white py-2.5 rounded-xl font-bold text-sm text-center hover:shadow-glow transition-all">Publish to Social</button>

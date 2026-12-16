@@ -3,10 +3,15 @@
 //   - createStudioBackButton(onBack)  -> [data-studio-back]
 //   - createStudioMenuButton(onToggle) -> [data-studio-menu]
 //   - mountStudioDrawer(root, opts)   -> overlay listing ALL routes ([data-studio-drawer])
+//   - mountStudioChrome(root, opts)   -> optional title bar + file drop (no menu)
+//
+// The menu/back/drawer helpers are no longer used by the app (the left side
+// menu is the only studio navigation); they stay exported for compatibility.
 //
 // Used by the vanilla *Studio.js components and the *Page studio routes.
 import { navigate } from './router.js';
 import { getGroupedStudioRoutes, getStudioIcon, getStudioLabel } from './studioRoutes.js';
+import { enableStudioFileDropDelegation } from './studioFileDrop.js';
 
 const BACK_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
 const MENU_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
@@ -45,34 +50,40 @@ export function createStudioNavCluster({ onBack, onMenu, drawer } = {}) {
   return cluster;
 }
 
-// Convenience: attach a consistent [menu][back] + title top bar and a drawer to a
-// studio root container. Works for every studio surface (vanilla DOM factories,
-// *Page routes, VideoAgent agents). The drawer is mounted on document.body so it is
-// never clipped by studio overflow containers.
-// Returns { topbar, drawer }.
-export function mountStudioChrome(rootContainer, { title, onBack, currentRoute } = {}) {
-  const drawer = mountStudioDrawer(document.body, { currentRoute });
+// Prepares a studio root. Studio switching lives only in the app's left side
+// menu (src/components/Sidebar.js), so studios no longer get their own
+// "all studios" grid button, back button or drawer.
+//
+// When a `title` is given, a slim title bar is added; a few studios (Video
+// Agent, Workbench) append their own status/actions to it. Without a title
+// nothing is inserted, so the studio opens straight onto its tool.
+// File drag-and-drop delegation is always enabled.
+// Returns { topbar, drawer, fileDrop } (`topbar` is null without a title;
+// `drawer` is always null and kept only for backward compatibility).
+export function mountStudioChrome(rootContainer, { title, currentRoute } = {}) {
+  const fileDrop = enableStudioFileDropDelegation(rootContainer);
+  // Root hook for the guided tours (src/lib/tours): which studio this page is.
+  if (currentRoute) rootContainer.dataset.studio = currentRoute;
 
-  const topbar = document.createElement('div');
-  topbar.className = 'studio-topbar';
-  topbar.appendChild(createStudioMenuButton(drawer.toggle));
-  topbar.appendChild(createStudioBackButton(onBack));
-
+  let topbar = null;
   if (title) {
+    topbar = document.createElement('div');
+    topbar.className = 'studio-topbar';
+
     const titleEl = document.createElement('div');
     titleEl.className = 'studio-topbar__title';
     titleEl.textContent = title;
     topbar.appendChild(titleEl);
+
+    const spacer = document.createElement('div');
+    spacer.className = 'studio-topbar__spacer';
+    topbar.appendChild(spacer);
+
+    rootContainer.insertBefore(topbar, rootContainer.firstChild);
   }
 
-  const spacer = document.createElement('div');
-  spacer.className = 'studio-topbar__spacer';
-  topbar.appendChild(spacer);
-
   rootContainer.classList.add('studio-has-chrome');
-  rootContainer.insertBefore(topbar, rootContainer.firstChild);
-
-  return { topbar, drawer };
+  return { topbar, drawer: null, fileDrop };
 }
 
 // Mounts a slide-in drawer (overlay) listing ALL routes, grouped by category.
@@ -85,7 +96,7 @@ export function mountStudioDrawer(rootEl, { onNavigate, currentRoute } = {}) {
     <div class="studio-drawer__backdrop absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
     <aside class="studio-drawer__panel absolute left-0 top-0 h-full w-[300px] max-w-[85vw] bg-app-bg border-r border-white/10 overflow-y-auto custom-scrollbar p-4 shadow-2xl flex flex-col">
       <div class="flex items-center justify-between mb-4 shrink-0">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-white/60">All Studios</h2>
+        <h2 class="text-sm font-bold uppercase tracking-wider text-white/40">All Studios</h2>
         <button type="button" class="studio-drawer__close p-2 hover:bg-white/10 rounded-lg text-white/70 hover:text-white" aria-label="Close">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>

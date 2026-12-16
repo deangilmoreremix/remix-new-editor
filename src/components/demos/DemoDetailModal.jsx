@@ -21,8 +21,10 @@ import {
   injectMinimaxStyles,
 } from '../landing/sections/minimax/ui.js';
 import { MINIMAX_MODEL, loadDemoPrompt } from '../../data/minimaxH3Demos.js';
+import { personalizeDemoAsset } from './personalizeDemo.js';
 import { createThisStyle } from '../../lib/minimax/createThisStyle.js';
 import { describeAsset, toMediaDemo, sourceLabel, sourceTone } from './assetShape.js';
+import { personalizeTourFor, allPromos, clampToChapter, formatDuration as formatTourDuration } from '../landing/common/demoPlayer.js';
 
 const FOCUSABLE = [
   'a[href]',
@@ -61,6 +63,98 @@ function MetaCell({ label, value }) {
         {label}
       </dt>
       <dd className="mt-1 truncate text-sm font-medium text-white/90">{value || '—'}</dd>
+    </div>
+  );
+}
+
+/**
+ * The Personalization chapter of the platform tour, collapsed by default. The video element
+ * only exists once the section is opened, and then preloads nothing until it is played.
+ */
+export function PersonalizeHowTo() {
+  const tour = personalizeTourFor();
+  const [open, setOpen] = useState(false);
+  const videoRef = useRef(null);
+  // Fragment end times are not honoured in every browser, so stop at the chapter end ourselves.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!open || !video || !tour) return undefined;
+    return clampToChapter(video, tour.start, tour.end);
+  }, [open, tour?.start, tour?.end]);
+  if (!tour) return null;
+  return (
+    <div className="mt-5 border-t border-white/8 pt-4" data-mmx-howto>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="mmx-howto-video"
+        onClick={() => setOpen((v) => !v)}
+        className="text-xs font-semibold uppercase tracking-[0.18em] text-white/55 transition hover:text-white"
+      >
+        {open ? 'Hide' : 'Watch'}: how personalizing works ({formatTourDuration(tour.seconds)})
+      </button>
+      {open ? (
+        <video
+          ref={videoRef}
+          id="mmx-howto-video"
+          className="mt-3 aspect-video w-full rounded-xl bg-black"
+          controls
+          playsInline
+          preload="none"
+          poster={tour.poster}
+          crossOrigin="anonymous"
+          aria-label={tour.name}
+          src={tour.mp4}
+        >
+          <track kind="captions" label="English" srcLang="en" src={tour.captions} default />
+        </video>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * The three product promos, collapsed by default. No video element exists until the section is
+ * opened, and each one preloads nothing until it is played.
+ */
+export function PromoStrip() {
+  const promos = allPromos();
+  const [open, setOpen] = useState(false);
+  if (!promos.length) return null;
+  return (
+    <div className="mt-4 border-t border-white/8 pt-4" data-mmx-promos>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="mmx-promos-list"
+        onClick={() => setOpen((v) => !v)}
+        className="text-xs font-semibold uppercase tracking-[0.18em] text-white/55 transition hover:text-white"
+      >
+        {open ? 'Hide' : 'Watch'}: product overviews ({promos.length})
+      </button>
+      {open ? (
+        <div id="mmx-promos-list" className="mt-3 space-y-4">
+          {promos.map((promo) => (
+            <figure key={promo.slug} data-mmx-promo={promo.slug}>
+              <video
+                className="aspect-video w-full rounded-xl bg-black"
+                controls
+                playsInline
+                preload="none"
+                poster={promo.poster}
+                crossOrigin="anonymous"
+                aria-label={`${promo.name} promo video`}
+                src={promo.mp4}
+              >
+                <track kind="captions" label="English" srcLang="en" src={promo.captions} default />
+              </video>
+              <figcaption className="mt-2 text-sm font-semibold text-white">
+                {promo.name} <span className="font-normal text-white/50">· {formatTourDuration(promo.seconds)}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -386,6 +480,9 @@ export function DemoDetailModal({ asset, source = 'minimax', onClose }) {
               </p>
             ) : null}
 
+            <PersonalizeHowTo />
+            <PromoStrip />
+
             {info.rightsNote ? (
               <p className="mt-2 text-[11px] leading-relaxed text-white/25">{info.rightsNote}</p>
             ) : null}
@@ -404,12 +501,28 @@ export function DemoDetailModal({ asset, source = 'minimax', onClose }) {
           )}
           <button
             type="button"
+            data-mmx-cta="personalize"
+            aria-label={`Personalize this demo: ${info.title}`}
+            aria-haspopup="dialog"
+            onClick={(event) => {
+              const trigger = event.currentTarget;
+              if (typeof onClose === 'function') onClose();
+              personalizeDemoAsset(asset, { source, trigger }).catch((error) =>
+                console.error('[DemoDetailModal] "Personalize This Demo" failed', error),
+              );
+            }}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-black transition-all duration-300 hover:shadow-glow active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 sm:ml-auto"
+          >
+            Personalize This Demo
+          </button>
+          <button
+            type="button"
             data-mmx-cta="create-style"
             data-studio={info.targetStudio || ''}
             aria-label={`Create this style: ${info.title}`}
             disabled={busy}
             onClick={handleCreate}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-black transition-all duration-300 hover:shadow-glow active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 disabled:cursor-wait disabled:opacity-70 sm:ml-auto"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-black transition-all duration-300 hover:shadow-glow active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 disabled:cursor-wait disabled:opacity-70"
           >
             {busy ? 'Spinning up…' : 'Create This Style'}
             {busy ? null : (

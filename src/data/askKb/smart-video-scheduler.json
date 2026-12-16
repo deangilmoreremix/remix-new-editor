@@ -1,0 +1,261 @@
+{
+  "id": "smart-video-scheduler",
+  "name": "Smart Video Scheduler",
+  "route": "#/smart-video-scheduler",
+  "description": "A social post calendar and queue. The Calendar tab shows your scheduled posts in month, week, day or queue views, where you can drag a post to a new time, edit it, copy it to a draft, cancel it, publish it now, or fix a failed one. Schedule opens the Publish to Social window ready to schedule, and Analytics shows counts of your scheduled, published and failed posts.",
+  "shortDescription": "Plan, move and manage scheduled posts to YouTube, TikTok, Instagram and Facebook on a calendar.",
+  "fullDescription": "Smart Video Scheduler (#/smart-video-scheduler, also opened by #/brightbean) is where you schedule social posts and manage them. It has three tabs.\n\nCalendar opens by default. It has four views: Month, Week, Day and Queue (a list by day). Use Today and the arrows to move around. Filter by platform, account or status, and search by title, caption or file name.\n\nTimes are shown in a time zone you can change (your own by default). Every time is also shown in UTC in the details.\n\nEach item is one destination. A post to YouTube and Instagram is two items that succeed or fail separately. Click an item to see its preview, the other destinations of the same post, and the actions that apply.\n\nDrag a scheduled post to another day (or hour, in Week and Day views) to reschedule it. The new time keeps the time of day and is saved on the server straight away.\n\nEdit changes the title, caption or visibility. Reschedule picks an exact date and time. Publish now sends it on the next minute's run. Copy to draft makes an editable copy that is not sent until you schedule it. Cancel stops a pending post.\n\nA post that is being published, or is already published, cannot be changed. A failed post shows the reason in plain words. You can retry it only when the platform clearly refused it for a temporary reason: throttled, unavailable or low MuAPI balance.\n\nIf a post stopped while publishing and nobody can tell whether it went out, it is marked Outcome unknown and is never re-sent automatically. Check the platform, then mark it published (optionally with its link) or not published, which turns it into a draft.\n\nIf scheduling permission was turned off, affected posts show Authorization required until you reconnect. A banner appears when an administrator has paused scheduled publishing.\n\nSchedule has a 'Schedule a post' button that opens the same Publish to Social window the studios use. That window is attached to this calendar: it has a 'View scheduled posts' link next to the When options, and after you schedule a post it offers 'View in calendar'. Analytics shows counts of scheduled, published, failed and total posts, with a count per platform. It does not show views or engagement.\n\nScheduling needs you to be signed in with SmartVideo AI access, a Muapi key added in Settings, and a connected YouTube, TikTok, Instagram or Facebook account.",
+  "bestFor": "Planning posts ahead for YouTube, TikTok and Instagram and checking whether they went out.",
+  "whenToUse": [
+    "You want a post to go out later instead of now.",
+    "You want to see, move or edit what is scheduled.",
+    "You want to check what was published or failed, and why.",
+    "You want to cancel or copy a post that has not started publishing."
+  ],
+  "whenToUseAnother": [
+    "Use the Publish to Social button in a studio (Video Studio, Image Studio and others) to publish right away.",
+    "Use Video Studio (#/video) or Image Studio (#/image) to make the content first.",
+    "Use Library (#/library) to find content you already made."
+  ],
+  "keyFeatures": [
+    "Month, Week, Day and Queue views with Today and date navigation.",
+    "Filters by platform, account and status, plus search by title, caption or file name.",
+    "Drag a post to a new day or hour; the change is saved on the server.",
+    "Edit, reschedule, publish now, copy to draft and cancel, depending on the post's status.",
+    "Per-destination status: Draft, Scheduled, Publishing, Submitted, Published, Retry scheduled, Failed, Cancelled, Authorization required, Outcome unknown.",
+    "Plain-language reasons for failures and a safe retry only when the platform clearly refused.",
+    "Time zone picker; times are stored in UTC and shown in the zone you choose.",
+    "Preview of the video and thumbnail in the details.",
+    "Analytics tab: counts of scheduled, published and failed posts."
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Calendar tab",
+      "explanation": "Opens by default with Month, Week, Day and Queue views. Each item is one destination of a post; click it for the preview, other destinations, per-destination result and the actions that apply. Drag a scheduled post to another day or hour to reschedule it.",
+      "whyToUse": "To see what is coming up, move posts around, and find out what happened to past posts.",
+      "inputRequired": "None.",
+      "restrictions": "Shows only your own posts. Cancelled posts are hidden unless you pick the Cancelled status. A post that is publishing, submitted, published or of unknown outcome cannot be moved or edited."
+    },
+    {
+      "feature": "Schedule tab",
+      "explanation": "Click 'Schedule a post' to open the Publish to Social window in schedule mode. Choose media, thumbnail, copy, an account and when to publish, then click Schedule.",
+      "whyToUse": "To queue a post for later.",
+      "inputRequired": "A media file or public https link, a connected account, and a Muapi key added in Settings.",
+      "restrictions": "The time must be at least a minute away and within 90 days. You can have up to 100 pending posts. Your Muapi key is stored encrypted only until your posts have published, then removed."
+    },
+    {
+      "feature": "Analytics tab",
+      "explanation": "Shows counts of scheduled, published, failed and total posts and a count per platform.",
+      "whyToUse": "A quick view of how many posts are queued and how many went out.",
+      "inputRequired": "None.",
+      "restrictions": "These are your own scheduling counts. Views, likes and other platform performance are not shown."
+    },
+    {
+      "feature": "Cancel",
+      "explanation": "Cancels a post that is still Scheduled. Once a post is Publishing it cannot be cancelled.",
+      "whyToUse": "To stop a post going out.",
+      "inputRequired": "Click Cancel on the post.",
+      "restrictions": "Only available before publishing starts."
+    }
+  ],
+  "howToUse": "1. Open #/smart-video-scheduler (or #/brightbean). 2. Click 'Schedule' then 'Schedule a post' (or the button on an empty Calendar). 3. In the window, add your media, thumbnail and copy, pick an account on the Platform step, choose a time under 'When', and click Schedule. 4. Open Calendar to see the post and its status. 5. Click Cancel on a post that has not started publishing if you change your mind.",
+  "howToSteps": [
+    "Open #/smart-video-scheduler.",
+    "Click '+ New post' (or 'Schedule a post' on the Schedule tab).",
+    "Add media, thumbnail and copy, and pick an account on the Platform step.",
+    "Choose a time under 'When' and click Schedule.",
+    "Open Calendar to follow the post, drag it to move it, or click it to edit, publish now, copy or cancel."
+  ],
+  "gettingStarted": [
+    "Add your Muapi key in Settings.",
+    "Connect a YouTube, TikTok or Instagram account from the Platform step of the Publish to Social window.",
+    "Schedule a post a few hours out, then check it on the Calendar."
+  ],
+  "inputs": [
+    "Media URL",
+    "Thumbnail (optional)",
+    "Title or caption",
+    "Destination account",
+    "Publish time"
+  ],
+  "requiredInputs": [
+    "Public https media URL",
+    "Destination account",
+    "Publish time",
+    "Title (YouTube and TikTok)"
+  ],
+  "optionalInputs": [
+    "Thumbnail",
+    "Description, tags and other platform options"
+  ],
+  "inputDetails": [],
+  "generationModes": [],
+  "modeExplanations": [],
+  "modelCapabilities": "The page itself calls no AI model. The Publish to Social window can create a thumbnail and enhance copy with AI.",
+  "outputs": [
+    "A scheduled post that publishes at the chosen time",
+    "A status on the Calendar for each post"
+  ],
+  "limitations": [
+    "Only YouTube, TikTok, Instagram and Facebook are supported.",
+    "Posts can be scheduled from one minute to 90 days ahead, up to 100 pending at a time and 200 drafts.",
+    "A post that is publishing, submitted or published cannot be changed.",
+    "Retry is offered only when the platform clearly refused the post for a temporary reason; an interrupted post is marked Outcome unknown and is never re-sent automatically.",
+    "Dragging keeps the time of day (in Week and Day views, the minutes); use Reschedule for an exact time.",
+    "TikTok has no thumbnail option; the thumbnail is applied to Instagram and YouTube only.",
+    "Analytics shows counts only, not views or engagement.",
+    "Previews of uploaded files use short-lived links that are refreshed while the page is open."
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "No editing or rescheduling",
+      "impact": "You cannot change the time or copy of a scheduled post.",
+      "workaround": "Cancel the post and schedule it again."
+    },
+    {
+      "limitation": "Interrupted posts are not retried",
+      "impact": "A post marked Failed with 'Publishing was interrupted' may or may not have reached the platform.",
+      "workaround": "Check the platform, then schedule it again only if it is missing."
+    },
+    {
+      "limitation": "No platform analytics",
+      "impact": "You cannot see views or engagement here.",
+      "workaround": "Use each platform's own analytics."
+    }
+  ],
+  "troubleshooting": [
+    "Schedule says to add a Muapi key: add it in Settings, then try again.",
+    "Schedule asks you to sign in or upgrade: scheduling needs a signed-in account with SmartVideo AI access.",
+    "A banner says scheduled publishing is paused: an administrator paused it; posts stay queued and send once it resumes.",
+    "A post shows Authorization required: click Reconnect to allow unattended publishing again.",
+    "A post shows Failed: the reason is shown in plain words; if it offers Retry, the platform refused it temporarily, otherwise copy it to a draft and schedule it again.",
+    "A post shows Outcome unknown: check the platform, then mark it published or not published in its details.",
+    "I do not see a post: cancelled posts are hidden by default, check the filters, and the list refreshes every 30 seconds."
+  ],
+  "troubleshootingSteps": [],
+  "commonProblems": [
+    {
+      "problem": "A scheduled post did not go out",
+      "whyItHappens": "The platform or Muapi rejected it, or publishing was interrupted.",
+      "howToFix": "Open Calendar and read the reason under the post, then schedule it again."
+    },
+    {
+      "problem": "Thumbnail not on my YouTube video",
+      "whyItHappens": "YouTube thumbnails are applied after the video is live and can fail separately.",
+      "howToFix": "The post still published; set the thumbnail in YouTube Studio."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Schedule a video for tomorrow",
+      "steps": [
+        "Open #/smart-video-scheduler.",
+        "Click Schedule, then 'Schedule a post'.",
+        "Add your video URL, pick a thumbnail and write the title.",
+        "Pick your account, choose 'Tomorrow 9 AM', and click Schedule.",
+        "Open Calendar to confirm it is Scheduled."
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Queue posts ahead",
+      "description": "Line up posts for the week without publishing them one by one.",
+      "steps": [
+        "Schedule each post with its own time.",
+        "Check them on the Calendar."
+      ],
+      "expectedOutput": "Posts publish at their times and show Published, or Failed with a reason."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I schedule social posts here?",
+      "answer": "Yes, for YouTube, TikTok and Instagram. Click 'Schedule a post', choose an account and a time, and click Schedule."
+    },
+    {
+      "question": "How do I connect my social accounts?",
+      "answer": "From the Platform step of the Publish to Social window, connect YouTube, TikTok or Instagram."
+    },
+    {
+      "question": "Do I need a Muapi key?",
+      "answer": "Yes. Add it in Settings. It is stored encrypted only until your scheduled posts have published, then removed."
+    },
+    {
+      "question": "Can I edit or reschedule a post?",
+      "answer": "Not yet. Cancel it and schedule it again."
+    },
+    {
+      "question": "What is #/brightbean?",
+      "answer": "Another address for the same Smart Video Scheduler page."
+    }
+  ],
+  "glossary": {
+    "Content calendar": "A plan of which posts go out on which days.",
+    "Scheduling": "Choosing a future date and time for a post to be published."
+  },
+  "tips": [
+    "Schedule at least a few minutes ahead.",
+    "Pick a thumbnail before scheduling; it is applied when the post goes out.",
+    "Use Copy to draft to reuse a post for another day or platform.",
+    "Check the Calendar after the time passes to confirm it published.",
+    "From any Publish to Social window, use 'View scheduled posts' to jump to this calendar."
+  ],
+  "bestPractices": [
+    "Use a public https media URL that will still exist at the scheduled time.",
+    "Check Failed posts on the platform before scheduling them again."
+  ],
+  "relatedStudios": [
+    "video",
+    "image",
+    "viral",
+    "library"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "video",
+      "relationship": "Make the videos you want to schedule",
+      "whenToMove": "When you need content to publish.",
+      "why": "The scheduler publishes media; it does not create it."
+    },
+    {
+      "studio": "image",
+      "relationship": "Make images for posts",
+      "whenToMove": "When you need a picture for an Instagram post.",
+      "why": "Image results can be published or scheduled."
+    },
+    {
+      "studio": "viral",
+      "relationship": "Short-form social video",
+      "whenToMove": "When you want social clips.",
+      "why": "Built for social content."
+    },
+    {
+      "studio": "library",
+      "relationship": "Find what you already made",
+      "whenToMove": "When you want to reuse past content.",
+      "why": "Your generations are listed there."
+    }
+  ],
+  "notConfirmed": [
+    "Posting end to end to a live YouTube, TikTok or Instagram account has not been tested.",
+    "Whether the hero image for this page exists: the page asks for a 'smart-video-scheduler' hero, which did not render in earlier testing."
+  ],
+  "sourceFiles": [
+    "src/components/SmartVideoScheduler.js",
+    "src/components/scheduler/calendarViews.js",
+    "src/components/scheduler/postDetail.js",
+    "src/lib/schedulerCalendar.js",
+    "src/lib/socialSchedule.js",
+    "components/modals/SocialPublishModal.jsx",
+    "supabase/functions/social-schedule/index.ts",
+    "supabase/functions/social-schedule-worker/index.ts",
+    "src/lib/router.js"
+  ],
+  "verification": {
+    "status": "code-review",
+    "verifiedAt": "2026-12-13",
+    "verifiedBy": "Code review (LLM-assisted)",
+    "evidence": "Read the calendar, detail panel, scheduling client and edge functions. Exercised the page in jsdom tests (views, filters, time zones, drag and drop, every action, XSS escaping) and the database rules in SQL tests. Not exercised against a live backend or real social accounts."
+  }
+}

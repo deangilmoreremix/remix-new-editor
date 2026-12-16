@@ -154,6 +154,115 @@ describe('exampleGalleryBridge', () => {
       });
     });
 
+    it('closes the open preview modal and stages the prompt for the studio', async () => {
+      const { openAssetDetail } = await import('../lib/exampleGalleryBridge.js');
+      const { peekStudioPrefill } = await import('../lib/studioPrefill.js');
+      const asset = { source: 'minimax', slug: 'luxury-perfume-commercial', title: 'Luxury perfume commercial' };
+      const view = openAssetDetail(asset);
+      await view.ready;
+      expect(document.body.querySelector('.mdv-overlay')).toBeTruthy();
+      await handleCreateThisStyle(asset);
+      expect(document.body.querySelector('.mdv-overlay')).toBeNull();
+      expect(document.body.style.overflow).toBe('');
+      const staged = peekStudioPrefill();
+      expect(staged.route).toBe('commercial');
+      expect(staged.prompt).toBe('Mocked prompt for luxury-perfume-commercial');
+    });
+
+    it('keeps the gallery studio for an academy item borrowed into another studio', async () => {
+      const { navigate } = await import('../lib/router.js');
+      const asset = { source: 'academy', id: 'gripmount-ad2-problem-first', studio: 'character', pooledFrom: 'image' };
+      await handleCreateThisStyle(asset);
+      // The destination is the studio the card was shown in; the template's own
+      // parameters (style, aspect ratio, duration) are kept.
+      expect(navigate).toHaveBeenCalledWith('character', {
+        prompt: 'UGC commercial ad opening',
+        style: 'UGC',
+        aspect_ratio: '9:16',
+        duration: 15,
+        'academy-template': 'gripmount-ad2-problem-first',
+      });
+    });
+
+    it('keeps a video clip in the Video gallery when its source category routes to a non-video studio', async () => {
+      const { navigate } = await import('../lib/router.js');
+      // The mocked minimax source routes this clip's category to `commercial`.
+      await handleCreateThisStyle({
+        source: 'minimax', slug: 'luxury-perfume-commercial', title: 'Luxury perfume commercial',
+        mediaType: 'video', studio: 'video',
+      });
+      // Same studio as the gallery, with the clip's own template settings kept.
+      expect(navigate).toHaveBeenCalledWith('video', {
+        template: 'minimax-h3-luxury-perfume-commercial',
+        ref: 'minimax-h3',
+      });
+    });
+
+    it('does the same in the Cinema gallery', async () => {
+      const { navigate } = await import('../lib/router.js');
+      await handleCreateThisStyle({
+        source: 'minimax', slug: 'luxury-perfume-commercial', title: 'Luxury perfume commercial',
+        mediaType: 'video', studio: 'cinema',
+      });
+      expect(navigate).toHaveBeenCalledWith('cinema', {
+        template: 'minimax-h3-luxury-perfume-commercial',
+        ref: 'minimax-h3',
+      });
+    });
+
+    it('opens an image preview, not a video, for an image that keeps its URL in videoSrc', async () => {
+      const { openAssetDetail } = await import('../lib/exampleGalleryBridge.js');
+      const image = {
+        source: 'academy', id: 'academy:perfume', title: 'Perfume Bottle Studio', prompt: 'p',
+        mediaType: 'image', videoSrc: '/img/perfume.jpg', thumbnail: '/img/perfume.jpg',
+      };
+      const view = openAssetDetail(image);
+      await view.ready;
+      expect(document.body.querySelector('.mdv-overlay')).toBeTruthy();
+      expect(document.body.querySelector('.mdv-overlay video')).toBeNull();
+    });
+
+    it('still opens a video preview for a video asset', async () => {
+      const { openAssetDetail } = await import('../lib/exampleGalleryBridge.js');
+      const clip = {
+        source: 'minimax', slug: 'luxury-perfume-commercial', title: 'Luxury perfume commercial', prompt: 'p',
+        mediaType: 'video', videoSrc: '/clips/perfume.webm', thumbnail: '/clips/perfume.webp',
+      };
+      const view = openAssetDetail(clip);
+      await view.ready;
+      expect(document.body.querySelector('.mdv-overlay video')).toBeTruthy();
+    });
+
+    it('fills the destination studio prompt field', async () => {
+      const { navigate } = await import('../lib/router.js');
+      navigate.mockImplementationOnce(async () => {
+        const ta = document.createElement('textarea');
+        ta.setAttribute('data-studio-prompt', '');
+        document.body.appendChild(ta);
+      });
+      const asset = { source: 'youmind', studio: 'image', title: 'Neon portrait', prompt: 'neon portrait prompt' };
+      await handleCreateThisStyle(asset);
+      expect(navigate).toHaveBeenCalledWith('image', {});
+      expect(document.querySelector('[data-studio-prompt]').value).toBe('neon portrait prompt');
+    });
+
+    it('does not throw when navigation fails', async () => {
+      const { navigate } = await import('../lib/router.js');
+      navigate.mockImplementationOnce(async () => { throw new Error('router down'); });
+      const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      await expect(
+        handleCreateThisStyle({ source: 'youmind', studio: 'image', title: 'X', prompt: 'p' })
+      ).resolves.toBeUndefined();
+      expect(spy).toHaveBeenCalled();
+      spy.mockRestore();
+    });
+
+    it('falls back to the asset studio for unmapped sources', async () => {
+      const { navigate } = await import('../lib/router.js');
+      await handleCreateThisStyle({ source: 'other', studio: 'cinema', title: 'X' });
+      expect(navigate).toHaveBeenCalledWith('cinema', {});
+    });
+
     it('falls back to video with empty prompt for unknown academy asset', async () => {
       const { navigate } = await import('../lib/router.js');
       const asset = { source: 'academy', id: 'unknown-asset-id' };
@@ -172,6 +281,30 @@ describe('exampleGalleryBridge', () => {
       expect(titleEl?.textContent).toBe('Luxury perfume commercial');
       const promptEl = modal?.querySelector('pre');
       expect(promptEl?.textContent).toBe('Mocked prompt for luxury-perfume-commercial');
+    });
+
+    it('shows the media and loaded prompt in a single modal', async () => {
+      const asset = {
+        source: 'minimax',
+        slug: 'luxury-perfume-commercial',
+        title: 'Luxury perfume commercial',
+        thumbnail: '/poster.jpg',
+        videoSrc: '/clip.mp4',
+      };
+      await handleViewPrompt(asset);
+      const overlays = document.body.querySelectorAll('.mdv-overlay');
+      expect(overlays.length).toBe(1);
+      const video = overlays[0].querySelector('video');
+      expect(video?.getAttribute('src')).toBe('/clip.mp4');
+      expect(overlays[0].querySelector('pre')?.textContent).toBe('Mocked prompt for luxury-perfume-commercial');
+    });
+
+    it('shows the inline prompt for academy assets that have one', async () => {
+      const { navigate } = await import('../lib/router.js');
+      const asset = { source: 'academy', id: 'academy:gripmount-ad2-problem-first', title: 'Grip', prompt: 'UGC commercial ad opening' };
+      await handleViewPrompt(asset);
+      expect(navigate).not.toHaveBeenCalled();
+      expect(document.body.querySelector('.mdv-overlay pre')?.textContent).toBe('UGC commercial ad opening');
     });
 
     it('navigates to academy page for academy source', async () => {
@@ -391,6 +524,45 @@ describe('ExampleGallery', () => {
     ugcChip.click();
     const cards = el.querySelectorAll('.eg-card');
     expect(cards.length).toBe(2);
+  });
+
+  describe('show all', () => {
+    const make = (n) => Array.from({ length: n }, (_, i) => ({
+      studio: 'video', id: `v${i}`, title: `Clip ${i}`, posterSrc: `/${i}.webp`,
+      category: i % 2 ? 'Cinema' : 'Social', tags: [i >= 30 ? 'late' : 'early'],
+    }));
+
+    it('shows maxCards first, counts every demo, and offers "Show all"', () => {
+      const el = ExampleGallery({ studioId: 'video', assets: make(40), maxCards: 28 });
+      expect(el.querySelectorAll('.eg-card').length).toBe(28);
+      expect(el.querySelector('.eg-count').textContent).toBe('40 examples');
+      const btn = el.querySelector('.eg-show-more');
+      expect(btn.hidden).toBe(false);
+      expect(btn.textContent).toBe('Show all 40 examples');
+    });
+
+    it('reveals every demo on "Show all" and collapses on "Show less"', () => {
+      const el = ExampleGallery({ studioId: 'video', assets: make(40), maxCards: 28 });
+      const btn = el.querySelector('.eg-show-more');
+      btn.click();
+      expect(el.querySelectorAll('.eg-card').length).toBe(40);
+      expect(btn.textContent).toBe('Show less');
+      btn.click();
+      expect(el.querySelectorAll('.eg-card').length).toBe(28);
+    });
+
+    it('has no "Show all" button when everything already fits', () => {
+      const el = ExampleGallery({ studioId: 'video', assets: make(10), maxCards: 28 });
+      expect(el.querySelector('.eg-show-more').hidden).toBe(true);
+    });
+
+    it('chips filter the whole list, including demos past the first page', () => {
+      const el = ExampleGallery({ studioId: 'video', assets: make(40), maxCards: 28 });
+      const chip = Array.from(el.querySelectorAll('.eg-filter-chip')).find((c) => c.textContent === 'late');
+      expect(chip).toBeTruthy();
+      chip.click();
+      expect(el.querySelectorAll('.eg-card').length).toBe(10);
+    });
   });
 
   it('renders tags on each card', () => {

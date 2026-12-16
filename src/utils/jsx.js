@@ -1,6 +1,8 @@
 // JSX to DOM Conversion Utilities
 // Provides createElementFromHTML and JSX-like functionality for vanilla JS
 
+import Component from '../components/base/Component.js';
+
 // Main JSX conversion function
 export function jsx(tag, props, ...children) {
   return { tag, props: props || {}, children: children.flat() };
@@ -71,6 +73,8 @@ function setJSXProperty(element, key, value, componentInstance) {
     // Store key for reconciliation (if needed)
     element._key = value;
   } else if (key === 'dangerouslySetInnerHTML') {
+    // Raw HTML, by design (the name says so). Nothing in the app reaches this path today (createElementFromJSX has no
+    // callers outside tests); anyone who does must pass markup they built or escaped themselves, never user content.
     element.innerHTML = value.__html;
   } else if (typeof value === 'boolean') {
     if (value) {
@@ -83,7 +87,9 @@ function setJSXProperty(element, key, value, componentInstance) {
   }
 }
 
-// Convert HTML string to DOM element
+// Convert HTML string to DOM element.
+// The string is parsed as markup, so it must be trusted: the callers pass their own template literals. Anything that
+// carries user or file content (names, messages, URLs) has to be escaped before it is interpolated into the string.
 export function createElementFromHTML(htmlString) {
   if (!htmlString || typeof htmlString !== 'string') {
     return document.createTextNode('');

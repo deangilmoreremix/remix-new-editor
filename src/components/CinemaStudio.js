@@ -2,6 +2,8 @@
 import { showToast } from '../lib/loading.js';
 import { addCaptionButton } from '../lib/editor/captionActions.js';
 import { muapi } from '../lib/muapi.js';
+import { confirmDeleteGeneration, registerGeneration } from '../lib/generationHistory.js';
+import { createPendingJobTracker, resumePendingJobs } from '../lib/pendingJobs.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { createSafeImage } from '../lib/security.js';
 import { CameraControls } from './CameraControls.js';
@@ -9,15 +11,22 @@ import { buildNanoBananaPrompt, CAMERA_MAP, LENS_MAP, FOCAL_PERSPECTIVE, APERTUR
 import { AuthModal } from './AuthModal.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { getVideoModelById, getI2VModelById, getModelById, t2vModels, i2vModels, getDurationsForModel, getDurationsForI2VModel, getResolutionsForVideoModel, getResolutionsForI2VModel } from '../lib/models.js';
-import { mountModelSelector, positionModelSelectorDropdown } from '../lib/modelSelectorUI.js';
+import { mountVideoModelSelector, positionModelSelectorDropdown } from '../lib/modelSelectorUI.js';
 import { createInlineInstructions } from './InlineInstructions.js';
-import { createHeroSection, getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThumbnailCache } from '../lib/thumbnails.js';
+import { getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThumbnailCache, createStudioHeader } from '../lib/thumbnails.js';
 import { createUploadPicker } from './UploadPicker.js';
 import { mountPersonalizeTrigger, replaceTokensInPrompt } from './personalize/personalizePopover.js';
+import { getCinemaStudioAsset } from '../lib/personalizerAdapters.js';
+import {
+    applyPersonalizationInputsToParams,
+    resolvePersonalizationForModel,
+} from '../lib/personalization/studioContext.js';
 import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateThumbnailModal.jsx';
 import { requireEntitlement } from '../lib/clerkEntitlements.js';
 import { subscribeToGtmThumbnails } from '../lib/gtmThumbnailBridge.js';
 import { createAdvancedControls } from '../lib/studioControls.js';
+import { createActionPill, arrangeActionRow, ADVANCED_ICON } from './studio/actionRow.js';
+import { createSegmented } from './studio/promptComposer.js';
 import { getExtendedModel } from '../lib/modelInputExtensions.js';
 import { getAssetsForStudio } from '../data/exampleGalleryAssets.js';
 import ExampleGallery from './studios/ExampleGallery.js';
@@ -26,10 +35,10 @@ import { getAcademyCreateTarget } from '../data/academyStudioAdapters.js';
 import { openSocialPublish } from '../lib/socialPublishHelpers.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
-import { openMonetizationHub } from '../lib/monetizationIntegration.js';
-import { openModelPicker } from '../lib/modelPickerIntegration.js';
 import { createAttachmentToolbar } from '../lib/attachmentToolbar.js';
 import { getCharacterReference, saveCharacterReference } from '../lib/characterConsistency.js';
+import { createLandingPageButton, openLandingPageFor } from './studio/landingPageAction.js';
+import { createRetargetButton, retargetFor } from './studio/retargetAction.js';
 
 // Camera movements promised by the Cinema Studio intro copy
 // ("Select camera movement … dolly, crane, orbit, FPV drone").
@@ -43,7 +52,7 @@ const CAMERA_MOVEMENTS = {
   'Handheld': 'subtle handheld camera movement',
   'Pan': 'slow horizontal pan',
   'Tilt': 'vertical tilt movement',
-  'Dolly Zom': 'Hitchcock dolly zoom (vertigo effect)',
+  'Dolly Zoom': 'Hitchcock dolly zoom (vertigo effect)',
 };
 
 // Film looks promised by the intro copy ("Choose … film look to set the
@@ -62,7 +71,7 @@ const FILM_LOOKS = {
 
 export function CinemaStudio() {
     const container = document.createElement('div');
-    container.className = 'w-full h-full flex flex-col items-center justify-start bg-app-bg relative overflow-hidden';
+    container.className = 'w-full h-full flex flex-col items-center justify-start bg-app-bg relative overflow-y-auto overflow-x-hidden custom-scrollbar';
   mountStudioChrome(container, { currentRoute: 'cinema' });
 
     // --- State ---
@@ -94,12 +103,12 @@ export function CinemaStudio() {
     // Character Lock: reuses a stored character reference across shots.
     let characterLock = false;
     let customThumbnailUrl = getCustomThumbnailFromCache('cinema-studio');
+    // GTM Boost → "Make Thumbnail" saves the image for this studio; keep the
+    // in-memory copy in sync so the next generation uses it.
+    subscribeToGtmThumbnails(({ imageUrl }) => { customThumbnailUrl = imageUrl; }, { studioId: 'cinema-studio' });
+    let activePersonalizationContext = null;
 
     // Listen for thumbnails generated via GTM Boost and apply them.
-    subscribeToGtmThumbnails(({ imageUrl }) => {
-      customThumbnailUrl = imageUrl;
-      saveCustomThumbnailToCache('cinema-studio', imageUrl);
-    });
 
     // Read gallery / deep-link params and apply them as studio defaults.
     try {
@@ -121,7 +130,13 @@ export function CinemaStudio() {
             currentSettings.prompt = tpl.basePrompt;
           } else if (tpl.slug) {
             loadTemplatePrompt(templateParam)
-              .then((prompt) => { if (prompt) currentSettings.prompt = prompt; })
+              .then((prompt) => {
+                if (!prompt) return;
+                currentSettings.prompt = prompt;
+                // The textarea is built before this async load resolves.
+                const ta = document.querySelector('textarea[aria-label="Cinema prompt"]');
+                if (ta && !ta.value) ta.value = prompt;
+              })
               .catch(() => {});
           }
         }
@@ -141,19 +156,7 @@ export function CinemaStudio() {
     // ==========================================
     const heroSection = document.createElement('div');
     heroSection.className = 'flex flex-col items-center text-center px-4 animate-fade-in-up w-full mb-2 md:mb-4';
-    const cinemaBanner = createHeroSection('cinema', 'h-32 md:h-44 mb-3');
-    if (cinemaBanner) {
-        const bannerContent = document.createElement('div');
-        bannerContent.className = 'absolute bottom-0 left-0 right-0 p-6 z-10 text-left';
-        bannerContent.innerHTML = `
-            <div class="mb-2 text-xs font-bold text-white/40 tracking-[0.2em] uppercase">Cinema Studio 2.0</div>
-            <h1 class="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-tight">
-                What would you shoot<br>with infinite budget?
-            </h1>
-        `;
-        cinemaBanner.appendChild(bannerContent);
-        heroSection.appendChild(cinemaBanner);
-     }
+    heroSection.appendChild(createStudioHeader('cinema', 'Cinema Studio', 'Cinematic shots with real camera, lens and movement controls'));
 
      container.appendChild(heroSection);
 
@@ -188,6 +191,7 @@ export function CinemaStudio() {
     cineBuilderWrapper.style.animationDelay = '0.15s';
 
     const cineBuilderToggle = document.createElement('button');
+    cineBuilderToggle.dataset.help = 'builder';
     cineBuilderToggle.className = 'w-full flex items-center justify-between bg-white/[0.06] backdrop-blur-xl border border-white/10 rounded-2xl px-5 py-3.5 text-left hover:bg-white/[0.04] transition-all';
     cineBuilderToggle.innerHTML = `
         <div class="flex items-center gap-3">
@@ -264,11 +268,11 @@ export function CinemaStudio() {
     // 2. CAMERA CONTROLS OVERLAY
     // ==========================================
     const overlayBackdrop = document.createElement('div');
-    overlayBackdrop.className = 'fixed inset-0 bg-black/80 backdrop-blur-md z-40 opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center';
+    overlayBackdrop.className = 'fixed inset-0 bg-black/80 backdrop-blur-md z-[150] p-4 opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center';
 
     const overlayContent = document.createElement('div');
     // Reduced padding for mobile (p-4) and added max-height/overflow handling
-    overlayContent.className = 'w-full bg-white/[0.04] border border-white/10 rounded-3xl p-4 md:p-8 shadow-2xl transform scale-95 transition-transform duration-300 flex flex-col max-h-[90vh]';
+    overlayContent.className = 'w-full max-w-5xl bg-card-bg border border-white/10 rounded-3xl p-4 md:p-8 shadow-2xl transform scale-95 transition-transform duration-300 flex flex-col max-h-[90vh] overflow-y-auto';
     overlayBackdrop.appendChild(overlayContent);
 
     // Header for Overlay
@@ -323,7 +327,7 @@ export function CinemaStudio() {
     promptBarWrapper.style.animationDelay = '0.2s';
 
     const promptBar = document.createElement('div');
-    promptBar.className = 'w-full bg-gray-900/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] md:rounded-[2.5rem] p-3 md:p-5 flex flex-col gap-3 shadow-3xl relative';
+    promptBar.className = 'w-full bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] md:rounded-[2.5rem] p-3 md:p-5 flex flex-col gap-3 shadow-3xl relative';
 
     // --- INPUT AREA (Prompt + Upload) ---
     const inputArea = document.createElement('div');
@@ -331,14 +335,16 @@ export function CinemaStudio() {
 
     // 1. Input Area
     const inputRow = document.createElement('div');
-    inputRow.className = 'flex items-start gap-5 px-2';
+    // Phones and tablets: wrap, with the prompt on its own full-width line; lg and up stay one row.
+    inputRow.className = 'flex flex-wrap lg:flex-nowrap items-start gap-3 lg:gap-5 px-2';
 
 
 
     // Textarea
     const textarea = document.createElement('textarea');
+    textarea.setAttribute('data-studio-prompt', '');
     textarea.placeholder = 'Describe your scene - use @ to add characters & props';
-    textarea.className = 'flex-1 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
+    textarea.className = 'flex-1 min-w-0 basis-full lg:basis-0 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
     textarea.style.height = 'auto'; // Auto-grow check
     textarea.rows = 1;
     textarea.setAttribute('aria-label', 'Cinema prompt');
@@ -398,7 +404,7 @@ export function CinemaStudio() {
       },
     });
 
-    // Enhancement tools overflow menu (GTM Boost, Recipes, Monetize, Prompts)
+    // Enhancement tools overflow menu (GTM Boost, Recipes, Prompts)
     const enhanceMenu = document.createElement('div');
     enhanceMenu.className = 'overflow-menu shrink-0';
     enhanceMenu.innerHTML = `
@@ -407,6 +413,8 @@ export function CinemaStudio() {
       </button>
       <div class="overflow-menu__panel">
         <button type="button" class="overflow-menu__item" data-enhance="gtm">🎯 GTM Boost</button>
+        <button type="button" class="overflow-menu__item" data-enhance="recipe">📋 Recipes</button>
+        <button type="button" class="overflow-menu__item" data-enhance="prompts">📚 Prompts</button>
       </div>
     `;
     const enhanceTrigger = enhanceMenu.querySelector('.overflow-menu__trigger');
@@ -416,6 +424,18 @@ export function CinemaStudio() {
     function toggleEnhanceMenu() {
       const isOpen = enhanceMenu.classList.contains('is-open');
       enhanceMenu.classList.toggle('is-open', !isOpen);
+      if (!isOpen) {
+        // The shared panel is right-aligned to its trigger; here the trigger
+        // is the first toolbar item, so flip it to open rightward when it
+        // would spill off the left edge.
+        enhancePanel.style.left = '';
+        enhancePanel.style.right = '';
+        enhancePanel.style.zIndex = '200';
+        if (enhancePanel.getBoundingClientRect().left < 8) {
+          enhancePanel.style.left = '0';
+          enhancePanel.style.right = 'auto';
+        }
+      }
     }
 
     enhanceTrigger.addEventListener('click', (e) => {
@@ -432,8 +452,20 @@ export function CinemaStudio() {
               textarea.value = prompt;
               textarea.dispatchEvent(new Event('input', { bubbles: true }));
               textarea.focus();
-            });
+            }, { basePrompt: textarea.value });
           }).catch((err) => console.error('[CinemaStudio] GTM Boost failed:', err));
+        } else if (action === 'recipe') {
+          openRecipeModal({ studio: 'cinema', basePrompt: textarea.value.trim() })
+            .catch((err) => console.error('[CinemaStudio] Recipes failed:', err));
+        } else if (action === 'prompts') {
+          openPromptGallery({
+            appTheme: 'cinema-studio',
+            onSelect: (prompt) => {
+              textarea.value = prompt;
+              textarea.dispatchEvent(new Event('input', { bubbles: true }));
+              textarea.focus();
+            }
+          }).catch((err) => console.error('[CinemaStudio] Prompt gallery failed:', err));
         }
         enhanceMenu.classList.remove('is-open');
       });
@@ -449,7 +481,7 @@ export function CinemaStudio() {
 
     // Settings Toolbar
     const settingsToolbar = document.createElement('div');
-    settingsToolbar.className = 'flex items-center gap-1.5 md:gap-2.5';
+    settingsToolbar.className = 'flex flex-wrap items-center gap-1.5 md:gap-2.5';
 
     settingsToolbar.appendChild(enhanceMenu);
 
@@ -497,6 +529,27 @@ export function CinemaStudio() {
       },
     });
     uploadRow.appendChild(uploadPicker.trigger);
+    // Drop an image straight onto the start-frame button (upstream behaviour).
+    {
+        const tile = uploadPicker.trigger;
+        const setDrag = (on) => { tile.classList.toggle('border-primary', on); tile.classList.toggle('bg-primary/10', on); };
+        tile.addEventListener('dragover', (e) => { e.preventDefault(); setDrag(true); });
+        tile.addEventListener('dragleave', () => setDrag(false));
+        tile.addEventListener('drop', async (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setDrag(false);
+            const file = Array.from(e.dataTransfer?.files || []).find((f) => f.type.startsWith('image/'));
+            if (!file) { showToast('Drop an image to use as the start frame.', 'error'); return; }
+            try {
+                const { uploadMediaFile } = await import('../lib/editor/upload.js');
+                const url = await uploadMediaFile(file, { kind: 'image' });
+                uploadPicker.setImage(url);
+            } catch (err) {
+                showToast(`Upload failed: ${err.message || 'try again'}`, 'error');
+            }
+        });
+    }
     uploadPicker.panel.classList.add('mb-2');
     uploadRow.appendChild(uploadPicker.panel);
 
@@ -511,6 +564,9 @@ export function CinemaStudio() {
       browsePexelsImages({
         title: 'Select Reference Scene',
         studioName: 'Cinema Studio',
+        button: pexelsRefBtn,
+        attribution: 'pexels-cinema-attribution',
+        onRemove: () => uploadPicker.clear(),
         onSelect: (asset) => {
           currentSettings.referenceUrl = asset.src?.large || asset.url;
           // Pexels scenes are not Asset Library rows — drop any previously
@@ -541,6 +597,9 @@ export function CinemaStudio() {
     function showReferenceThumb(url) {
       const thumb = container.querySelector('#reference-thumb');
       if (!thumb) return;
+      // The whole pill (thumb + "Reference scene loaded" text) only shows
+      // while a reference is actually loaded.
+      thumb.parentElement?.classList.toggle('hidden', !url);
       if (url) {
         thumb.src = url;
         thumb.classList.remove('hidden');
@@ -554,7 +613,7 @@ export function CinemaStudio() {
 
     // Small reference preview pill (hidden until an image is uploaded)
     const referencePill = document.createElement('div');
-    referencePill.className = 'flex items-center gap-2 mt-1';
+    referencePill.className = `${currentSettings.referenceUrl ? '' : 'hidden '}flex items-center gap-2 mt-1`;
     referencePill.innerHTML = `
       <img id="reference-thumb" class="hidden w-10 h-10 rounded-lg border border-white/10 object-cover" alt="reference" />
       <span class="text-[10px] text-secondary">Reference scene loaded — used as the seed for your cinematic shot.</span>
@@ -566,12 +625,10 @@ export function CinemaStudio() {
         const existing = document.querySelectorAll('.custom-dropdown');
         existing.forEach(el => el.remove());
 
-        const rect = trigger.getBoundingClientRect();
         const menu = document.createElement('div');
-        menu.className = 'custom-dropdown fixed bg-white/[0.04] border border-white/10 rounded-xl py-1 shadow-2xl z-50 flex flex-col min-w-[100px] animate-fade-in';
-        menu.style.bottom = '';
-        menu.style.top = (rect.bottom + 8) + 'px';
-        menu.style.left = rect.left + 'px';
+        // Solid panel above the page (and the History rail); placed by the
+        // shared helper so it flips up/down and stays inside the viewport.
+        menu.className = 'custom-dropdown fixed glass rounded-xl py-1 shadow-2xl z-[200] flex flex-col min-w-[100px] overflow-y-auto animate-fade-in';
 
         items.forEach(item => {
             const btn = document.createElement('button');
@@ -593,10 +650,13 @@ export function CinemaStudio() {
         };
         setTimeout(() => document.addEventListener('click', closeHandler), 0);
         document.body.appendChild(menu);
+        positionModelSelectorDropdown(menu, trigger, 8);
     };
 
     // Model picker — same catalog-driven dropdown used by Video Studio.
     const modelBtn = document.createElement('button');
+    modelBtn.dataset.help = 'model';
+    modelBtn.dataset.tour = 'model'; // guided tours (src/lib/tours)
     modelBtn.className = 'flex items-center gap-1.5 md:gap-2.5 px-3 md:px-4 py-2 md:py-2.5 bg-white/5 hover:bg-white/10 rounded-xl md:rounded-2xl transition-all border border-white/5 group whitespace-nowrap';
     const updateModelBtn = () => {
         const m = (currentSettings.referenceUrl ? i2vModels : t2vModels).find(x => x.id === currentSettings.model)
@@ -606,29 +666,8 @@ export function CinemaStudio() {
     };
     updateModelBtn();
     modelBtn.onclick = (e) => { e.stopPropagation(); showModelDropdown(); };
-    const gtmBtn = document.createElement('button');
-    gtmBtn.textContent = 'GTM';
-    settingsToolbar.appendChild(gtmBtn);
     settingsToolbar.appendChild(modelBtn);
 
-    // Model Picker button
-    const modelPickerBtn = document.createElement('button');
-    modelPickerBtn.type = 'button';
-    modelPickerBtn.textContent = 'AI Pick';
-    modelPickerBtn.title = 'Open intelligent model picker';
-    modelPickerBtn.setAttribute('aria-label', 'Open model picker');
-    modelPickerBtn.className = 'btn-action-secondary shrink-0';
-    modelPickerBtn.addEventListener('click', () => {
-      openModelPicker({
-        currentModelId: currentSettings.model,
-        onSelectModel: (id) => {
-          currentSettings.model = id;
-          updateModelBtn();
-          updateControlsForModel();
-        }
-      }).catch((err) => console.error('[ModelPicker] open failed:', err));
-    });
-    settingsToolbar.appendChild(modelPickerBtn);
 
     // Shared model dropdown (glass panel) — lists T2V models, or I2V models
     // when a reference image is loaded, with live search + per-model metadata.
@@ -637,6 +676,7 @@ export function CinemaStudio() {
     settingsToolbar.appendChild(modelDropdown);
 
     let _modelSelectorOutsideClickHandler = null;
+    let cinemaPickerController = null;
 
     const closeModelDropdown = () => {
         modelDropdown.classList.add('opacity-0', 'pointer-events-none', 'scale-95');
@@ -645,52 +685,68 @@ export function CinemaStudio() {
             document.removeEventListener('click', _modelSelectorOutsideClickHandler);
             _modelSelectorOutsideClickHandler = null;
         }
+        if (cinemaPickerController) {
+            cinemaPickerController.close();
+            cinemaPickerController = null;
+        }
     };
 
-    function showModelDropdown() {
-        const isI2V = !!currentSettings.referenceUrl;
-        const models = isI2V ? i2vModels : t2vModels;
-        mountModelSelector(modelDropdown, {
-          models: [...t2vModels, ...i2vModels],
-          categories: [
-            { id: 't2v', label: 'Text to Video', models: t2vModels },
-            { id: 'i2v', label: 'Image to Video', models: i2vModels },
-          ],
-          selectedCategory: isI2V ? 'i2v' : 't2v',
-          selectedModelId: currentSettings.model,
-          showProviderName: true,
-          headerLabel: isI2V ? 'Image-to-video models' : 'Text-to-video models',
-          autoFocus: true,
-          onSelectCategory: (catId) => {
-            const newI2V = catId === 'i2v';
-            if (newI2V && !currentSettings.referenceUrl) {
-              currentSettings.referenceUrl = '';  // trigger i2v mode UI
-            }
-            const nextModels = newI2V ? i2vModels : t2vModels;
-            currentSettings.model = nextModels[0].id;
-            updateModelBtn();
-            updateControlsForModel();
-          },
-          onSelectModel: (model) => {
-            currentSettings.model = model.id;
-            updateModelBtn();
-            updateControlsForModel();
-            closeModelDropdown();
-          },
+    // Rich split-pane model picker (provider sidebar + category tabs + search),
+    // supporting Text-to-Video (t2v) and Image-to-Video (i2v) catalogs.
+    // Reuses the upstream Image/Video catalog + mountVideoModelSelector so the
+    // studio stays in parity with ImageStudio/VideoStudio pickers.
+    function openCinemaModelPicker(anchorBtn) {
+        cinemaPickerController?.close();
+        cinemaPickerController = null;
+
+        cinemaPickerController = mountVideoModelSelector({
+            anchor: anchorBtn,
+            selectedModelId: currentSettings.model,
+            allowedModelTypes: ['t2v', 'i2v'],
+            copy: {
+                categories: { t2v: 'Text to Video', i2v: 'Image to Video' },
+                searchPlaceholder: 'Search models...',
+            },
+            onSelectCategory: (catId) => {
+                const newI2V = catId === 'i2v';
+                if (newI2V && !currentSettings.referenceUrl) {
+                    currentSettings.referenceUrl = ''; // trigger i2v mode UI
+                }
+                const nextModels = newI2V ? i2vModels : t2vModels;
+                currentSettings.model = nextModels[0].id;
+                updateModelBtn();
+                updateControlsForModel();
+                cinemaPickerController?.refresh(nextModels[0]?.id || null);
+            },
+            onSelectModel: (entry, catId) => {
+                // From "All", use the variant that matches how Cinema will
+                // generate (image-to-video when a reference is set). Cinema
+                // only runs T2V/I2V, so ignore any other variant.
+                const currentMode = currentSettings.referenceUrl ? 'i2v' : 't2v';
+                const variant = catId !== 'all'
+                    ? entry.variantsByMode[catId]
+                    : entry.variantsByMode[currentMode] || entry.variantsByMode.t2v || entry.variantsByMode.i2v;
+                if (!variant || !['t2v', 'i2v'].includes(variant.mode)) return;
+                currentSettings.model = variant.model.id;
+                updateModelBtn();
+                updateControlsForModel();
+                closeModelDropdown();
+            },
+            onClose: () => {
+                cinemaPickerController = null;
+            },
         });
+        cinemaPickerController.open();
+    }
 
-        modelDropdown.classList.remove('opacity-0', 'pointer-events-none', 'scale-95');
-        modelDropdown.classList.add('opacity-100', 'pointer-events-auto', 'scale-100');
-
-        if (_modelSelectorOutsideClickHandler) {
-            document.removeEventListener('click', _modelSelectorOutsideClickHandler);
-            _modelSelectorOutsideClickHandler = null;
+    function showModelDropdown() {
+        if (cinemaPickerController) {
+            cinemaPickerController.close();
+            cinemaPickerController = null;
+            return;
         }
-        _modelSelectorOutsideClickHandler = (e) => {
-            if (!modelDropdown.contains(e.target) && e.target !== modelBtn) closeModelDropdown();
-        };
-        document.addEventListener('click', _modelSelectorOutsideClickHandler);
-        positionModelSelectorDropdown(modelDropdown, modelBtn, 8, container);
+        closeModelDropdown();
+        openCinemaModelPicker(modelBtn);
     }
 
     // Sync controls (duration/resolution availability) to the selected model.
@@ -713,6 +769,7 @@ export function CinemaStudio() {
 
     // Aspect Ratio
     const arBtn = document.createElement('button');
+    arBtn.dataset.help = 'aspect ratio';
     arBtn.className = 'flex items-center gap-1.5 md:gap-2.5 px-3 md:px-4 py-2 md:py-2.5 bg-white/5 hover:bg-white/10 rounded-xl md:rounded-2xl transition-all border border-white/5 group whitespace-nowrap';
     const updateArBtn = () => {
         arBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="10" rx="2" ry="2"/></svg> ${currentSettings.aspect_ratio}`;
@@ -729,6 +786,7 @@ export function CinemaStudio() {
 
     // Resolution
     const resBtn = document.createElement('button');
+    resBtn.dataset.help = 'resolution';
     resBtn.className = 'flex items-center gap-1.5 md:gap-2.5 px-3 md:px-4 py-2 md:py-2.5 bg-white/5 hover:bg-white/10 rounded-xl md:rounded-2xl transition-all border border-white/5 group whitespace-nowrap';
     const updateResBtn = (val) => {
         resBtn.dataset.value = val || '2K';
@@ -739,11 +797,33 @@ export function CinemaStudio() {
         createDropdown(['1K', '2K', '4K'], resBtn.dataset.value, (val) => { updateResBtn(val); resBtn.dataset.touched = '1'; }, resBtn);
     };
     settingsToolbar.appendChild(resBtn);
+
+    // Upstream Cinema renders stills; ours renders video. Keep both: a mode
+    // toggle sends the same camera-built prompt to generateImage for stills.
+    let outputMode = 'video';
+    try { if (localStorage.getItem('cinema_output_mode') === 'image') outputMode = 'image'; } catch { /* ignore */ }
+    const modeSeg = createSegmented(
+        [{ value: 'video', label: 'Video', help: 'video mode' }, { value: 'image', label: 'Image', help: 'image mode' }],
+        outputMode,
+        (value) => {
+            outputMode = value;
+            try { localStorage.setItem('cinema_output_mode', value); } catch { /* ignore */ }
+        },
+    );
+    modeSeg.dataset.cinemaMode = '';
+    settingsToolbar.insertBefore(modeSeg, settingsToolbar.firstChild);
+
+    // Opens the Advanced Options panel (negative prompt, seed, duration, …).
+    const advancedBtn = createActionPill({ icon: ADVANCED_ICON, label: 'Advanced', tooltip: 'Show advanced options' });
+    advancedBtn.querySelector('[data-action-label]')?.setAttribute('data-advanced-label', '');
+    advancedBtn.onclick = () => toggleAdvanced();
+    settingsToolbar.appendChild(advancedBtn);
     
     // Camera Builder Toggle Button
     const cameraBuilderBtn = document.createElement('button');
     cameraBuilderBtn.className = 'flex items-center gap-1.5 md:gap-2.5 px-3 md:px-4 py-2 md:py-2.5 bg-white/5 hover:bg-white/10 rounded-xl md:rounded-2xl transition-all border border-white/5 group whitespace-nowrap';
     cameraBuilderBtn.setAttribute('data-tooltip', 'Quick camera builder');
+    cameraBuilderBtn.dataset.tour = 'camera';
     cameraBuilderBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg> Builder`;
     settingsToolbar.appendChild(cameraBuilderBtn);
 
@@ -763,17 +843,57 @@ export function CinemaStudio() {
         csCharacterLockBtn.onclick = () => {
             characterLock = !characterLock;
             csCharacterLockBtn.setAttribute('data-character-lock', String(characterLock));
-            csCharacterLockBtn.style.background = characterLock ? 'var(--cyan)' : '';
-            csCharacterLockBtn.style.borderColor = characterLock ? 'var(--cyan)' : '';
+            csCharacterLockBtn.style.background = characterLock ? 'var(--color-primary)' : '';
+            csCharacterLockBtn.style.borderColor = characterLock ? 'var(--color-primary)' : '';
             csCharacterLockKnob.style.left = characterLock ? 'calc(100% - 4px)' : '4px';
         };
     }
 
-    // Personalize trigger (opens PersonalizeModal as a pop-up)
-    mountPersonalizeTrigger({
+    // Personalize trigger (opens the Personalization + Lead Finder modal)
+    const personalizeHandle = mountPersonalizeTrigger({
         controlsContainer: settingsToolbar,
         getTextarea: () => textarea,
         appId: 'cinema-studio',
+        studioId: 'cinema',
+        studioName: 'Cinema Studio',
+        returnRoute: 'cinema',
+        getAsset: () => getCinemaStudioAsset({
+          textarea,
+          settings: currentSettings,
+          customThumbnailUrl,
+          previewUrl: customThumbnailUrl || currentSettings.referenceUrl || '',
+        }),
+        getProject: () => ({}),
+        getPreview: () => customThumbnailUrl || currentSettings.referenceUrl || '',
+        getResult: () => currentResultUrl || '',
+        onApply: ({ personalization }) => {
+          activePersonalizationContext = personalization || null;
+          if (!activePersonalizationContext) return;
+          const model = getModelById(currentSettings.model)
+            || getI2VModelById(currentSettings.model)
+            || getVideoModelById(currentSettings.model);
+          const resolved = resolvePersonalizationForModel(activePersonalizationContext, model, { studio: 'cinema' });
+          if (resolved.firstFrameUrl) currentSettings.referenceUrl = resolved.firstFrameUrl;
+          if (resolved.lastFrameUrl) currentSettings.endFrameUrl = resolved.lastFrameUrl;
+          if (resolved.referenceImages?.length) {
+            const existing = (currentSettings.referenceUrls || []).filter((entry) => entry?.url);
+            const existingUrls = new Set(existing.map((entry) => entry.url));
+            const added = resolved.referenceImages
+              .filter((url) => !existingUrls.has(url))
+              .map((url) => ({ type: 'image', url, source: 'personalization' }));
+            currentSettings.referenceUrls = [...existing, ...added];
+          }
+          if (resolved.referenceAudios?.length) {
+            const existing = currentSettings.referenceUrls || [];
+            const existingUrls = new Set(existing.map((entry) => entry.url));
+            currentSettings.referenceUrls = [
+              ...existing,
+              ...resolved.referenceAudios.filter((url) => !existingUrls.has(url)).map((url) => ({ type: 'audio', url, source: 'personalization' })),
+            ];
+          }
+          if (resolved.warnings.length) showToast(resolved.warnings.join(' '), 'info');
+          else showToast('Personalization assets ready for Cinema Studio', 'success');
+        },
     });
 
     promptBar.appendChild(inputArea);
@@ -787,6 +907,7 @@ export function CinemaStudio() {
     const summaryCard = document.createElement('button');
     // Removed 'hidden' class, added 'flex' and refined width constraints for mobile
     summaryCard.className = 'flex flex-col items-start justify-center px-4 py-2 bg-white/[0.04] rounded-xl border border-white/5 hover:border-white/20 transition-colors text-left flex-1 min-w-[100px] md:min-w-[140px] max-w-[240px] h-[56px] relative group overflow-hidden';
+    summaryCard.dataset.help = 'quick camera builder';
     summaryCard.setAttribute('data-tooltip', 'Open camera settings');
 
     // Dot indicator
@@ -858,7 +979,13 @@ export function CinemaStudio() {
 
       rightGroup.appendChild(summaryCard);
       rightGroup.appendChild(generateBtn);
-      rightGroup.appendChild(thumbBtn);
+
+    // Unified action order (matches Image Studio): Thumbnail · Advanced · Personalize
+    arrangeActionRow(settingsToolbar, {
+      thumbnail: thumbBtn,
+      advanced: advancedBtn,
+      personalize: personalizeHandle?.button,
+    });
 
     const buttonsRow = document.createElement('div');
     buttonsRow.className = 'flex items-center gap-2 flex-wrap';
@@ -875,11 +1002,13 @@ export function CinemaStudio() {
     // 3B. CAMERA BUILDER PANEL (Collapsible)
     // ==========================================
     const cameraBuilderPanel = document.createElement('div');
-    cameraBuilderPanel.className = 'absolute bottom-8 left-4 right-4 md:left-1/2 md:-translate-x-1/2 md:w-full z-20';
+    // Centered popup above the page (and the History rail) so it never
+    // overlaps the prompt bar or the panels below it.
+    cameraBuilderPanel.className = 'fixed inset-0 z-[150] bg-black/70 backdrop-blur-sm p-4 flex items-center justify-center';
     cameraBuilderPanel.style.display = 'none'; // Hidden by default
     
     const builderCard = document.createElement('div');
-    builderCard.className = 'bg-white/[0.04] border border-white/10 rounded-2xl p-4 shadow-3xl';
+    builderCard.className = 'glass w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-2xl p-4 md:p-6 shadow-3xl';
     
     builderCard.innerHTML = `
         <div class="flex items-center justify-between mb-4">
@@ -952,9 +1081,21 @@ export function CinemaStudio() {
     // Camera Builder toggle logic
     cameraBuilderBtn.onclick = () => {
         showCameraBuilder = !showCameraBuilder;
-        cameraBuilderPanel.style.display = showCameraBuilder ? 'block' : 'none';
+        cameraBuilderPanel.style.display = showCameraBuilder ? 'flex' : 'none';
         if (showCameraBuilder) updateBuilderPreview();
     };
+    const hideCameraBuilder = () => {
+        showCameraBuilder = false;
+        cameraBuilderPanel.style.display = 'none';
+    };
+    cameraBuilderPanel.addEventListener('click', (e) => { if (e.target === cameraBuilderPanel) hideCameraBuilder(); });
+    const onBuilderEscape = (e) => {
+        if (!container.isConnected) { document.removeEventListener('keydown', onBuilderEscape); return; }
+        if (e.key !== 'Escape') return;
+        if (showCameraBuilder) hideCameraBuilder();
+        if (!overlayBackdrop.classList.contains('pointer-events-none')) closeOverlay();
+    };
+    document.addEventListener('keydown', onBuilderEscape);
     
     const closeBuilderBtn = cameraBuilderPanel.querySelector('#close-builder-btn');
     if (closeBuilderBtn) closeBuilderBtn.onclick = () => {
@@ -1022,7 +1163,9 @@ export function CinemaStudio() {
 
     // History Sidebar - VISIBLE BY DEFAULT (removed translate-x-full opacity-0)
     const historySidebar = document.createElement('div');
-    historySidebar.className = 'fixed right-0 top-0 h-full w-20 md:w-24 bg-black/60 backdrop-blur-xl border-l border-white/5 z-50 flex flex-col items-center py-4 gap-3 overflow-y-auto transition-all duration-500';
+    // Hidden until there is history (as in Video Studio), so an empty rail
+    // never covers the right edge of the page; below popups (z-150/200).
+    historySidebar.className = 'fixed right-0 top-0 h-full w-20 md:w-24 bg-black/60 backdrop-blur-xl border-l border-white/5 z-40 flex flex-col items-center py-4 gap-3 overflow-y-auto transition-all duration-500 translate-x-full opacity-0 pointer-events-none';
 
     const historyLabel = document.createElement('div');
     historyLabel.className = 'text-[9px] font-bold text-white/40 uppercase tracking-widest mb-2';
@@ -1053,7 +1196,8 @@ export function CinemaStudio() {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
     `;
-    advancedPanel.appendChild(advHeader);
+    advancedCard.appendChild(advHeader);
+    advHeader.querySelector('#close-cinema-adv-btn').onclick = () => { if (showAdvanced) toggleAdvanced(); };
 
     const advancedControlsContainer = document.createElement('div');
     advancedControlsContainer.className = 'flex flex-col gap-4';
@@ -1081,7 +1225,10 @@ export function CinemaStudio() {
     const toggleAdvanced = () => {
       showAdvanced = !showAdvanced;
       advancedPanel.classList.toggle('hidden', !showAdvanced);
-      document.getElementById('advanced-btn-label').textContent = showAdvanced ? 'Less' : 'Advanced';
+      const label = container.querySelector('[data-advanced-label]');
+      if (label) label.textContent = showAdvanced ? 'Less' : 'Advanced';
+      // The panel sits below the prompt bar, often below the fold.
+      if (showAdvanced) requestAnimationFrame(() => advancedPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
     };
 
     // ==========================================
@@ -1102,7 +1249,7 @@ export function CinemaStudio() {
 
     // Canvas Controls
     const canvasControls = document.createElement('div');
-    canvasControls.className = 'mt-8 flex gap-3 opacity-0 transition-opacity delay-500 duration-500 justify-center';
+    canvasControls.className = 'mt-8 flex flex-wrap gap-3 opacity-0 transition-opacity delay-500 duration-500 justify-center';
 
     const createActionBtn = (label, primary = false) => {
         const btn = document.createElement('button');
@@ -1117,16 +1264,73 @@ export function CinemaStudio() {
     const downloadBtn = createActionBtn('↓ Download', true);
     const newPromptBtn = createActionBtn('+ New Shot');
 
+    const copyPromptBtn = createActionBtn('⧉ Copy Prompt');
+    const copyMediaBtn = createActionBtn('⧉ Copy Image');
+
     canvasControls.appendChild(regenerateBtn);
     canvasControls.appendChild(downloadBtn);
+    canvasControls.appendChild(copyPromptBtn);
+    canvasControls.appendChild(copyMediaBtn);
     canvasControls.appendChild(newPromptBtn);
+
+    const flashLabel = (btn, text) => {
+        const original = btn.textContent;
+        btn.textContent = text;
+        setTimeout(() => { btn.textContent = original; }, 1500);
+    };
+
+    copyPromptBtn.onclick = async () => {
+        const text = textarea.value.trim();
+        if (!text) return;
+        try {
+            await navigator.clipboard.writeText(text);
+            flashLabel(copyPromptBtn, 'Copied!');
+        } catch {
+            showToast('Could not copy the prompt', 'error');
+        }
+    };
+
+    // Stills are copied as PNG (the only image type browsers accept on the
+    // clipboard); videos, or browsers without image clipboard support, get the link.
+    copyMediaBtn.onclick = async () => {
+        const url = currentResultUrl;
+        if (!url) return;
+        const isVideo = /\.(mp4|webm|mov|m4v)(\?|$)|video\//i.test(url);
+        try {
+            if (!isVideo && window.ClipboardItem) {
+                const blob = await fetch(url).then(r => r.blob());
+                const bitmap = await createImageBitmap(blob);
+                const cvs = document.createElement('canvas');
+                cvs.width = bitmap.width;
+                cvs.height = bitmap.height;
+                cvs.getContext('2d').drawImage(bitmap, 0, 0);
+                const png = await new Promise(resolve => cvs.toBlob(resolve, 'image/png'));
+                await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+            } else {
+                await navigator.clipboard.writeText(url);
+            }
+            flashLabel(copyMediaBtn, 'Copied!');
+        } catch {
+            try {
+                await navigator.clipboard.writeText(url);
+                flashLabel(copyMediaBtn, 'Link copied');
+            } catch {
+                showToast('Could not copy', 'error');
+            }
+        }
+    };
 
     const publishBtn = document.createElement('button');
     publishBtn.type = 'button';
-    publishBtn.className = 'bg-gradient-to-r from-[#6d5efc] to-[#a855f7] text-white px-6 py-2.5 rounded-xl text-xs font-bold transition-all hover:shadow-glow';
+    publishBtn.className = 'bg-gradient-to-r from-(--publish-from) to-(--publish-to) text-white px-6 py-2.5 rounded-xl text-xs font-bold transition-all hover:shadow-glow';
     publishBtn.textContent = 'Publish to Social';
 
     canvasControls.appendChild(publishBtn);
+    const landingBtn = createLandingPageButton({ like: downloadBtn });
+    canvasControls.appendChild(landingBtn);
+    const retargetBtn = createRetargetButton({ like: downloadBtn, toast: (m) => showToast(m, 'info') });
+    retargetBtn.hidden = true; // shown for video results only
+    canvasControls.appendChild(retargetBtn);
 
     canvas.appendChild(canvasControls);
 
@@ -1135,6 +1339,10 @@ export function CinemaStudio() {
     // --- History Logic ---
     const renderHistory = () => {
         historyList.innerHTML = '';
+        const hasHistory = generationHistory.length > 0;
+        historySidebar.classList.toggle('translate-x-full', !hasHistory);
+        historySidebar.classList.toggle('opacity-0', !hasHistory);
+        historySidebar.classList.toggle('pointer-events-none', !hasHistory);
         generationHistory.forEach((entry, idx) => {
             const thumb = document.createElement('div');
             thumb.className = `relative group/thumb cursor-pointer rounded-lg overflow-hidden border-2 transition-all duration-300 aspect-square ${idx === 0 ? 'border-primary shadow-glow-sm' : 'border-white/10 hover:border-white/30'}`;
@@ -1164,6 +1372,20 @@ export function CinemaStudio() {
             loadText.className = 'text-[8px] font-bold text-white uppercase';
             loadText.textContent = 'Load';
             overlay.appendChild(loadText);
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'hist-delete absolute top-1 right-1 p-1 bg-red-500/80 rounded-md text-white hover:scale-110 transition-transform';
+            deleteBtn.title = 'Delete';
+            deleteBtn.innerHTML = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>';
+            deleteBtn.onclick = (e) => {
+                e.stopPropagation();
+                // Stills are stored in the image history, so delete from the matching bucket.
+                if (!confirmDeleteGeneration(entry.url, entry.kind === 'image' ? 'image' : 'video')) return;
+                generationHistory.splice(idx, 1);
+                try { localStorage.setItem('cinema_history', JSON.stringify(generationHistory.slice(0, 50))); } catch { /* ignore */ }
+                renderHistory();
+            };
+            overlay.appendChild(deleteBtn);
             thumb.appendChild(overlay);
 
             thumb.onclick = () => loadHistoryItem(entry, thumb);
@@ -1173,6 +1395,15 @@ export function CinemaStudio() {
 
     const addToHistory = (entry) => {
         generationHistory.unshift(entry);
+        // Shared library + "Edit in Workbench" (covers fresh results and recovered jobs).
+        const s = entry.settings || {};
+        const meta = {
+            prompt: s.prompt || '', model: s.model || '',
+            parameters: { aspect_ratio: s.aspect_ratio, duration: s.duration, resolution: s.resolution },
+        };
+        // Still renders (Image output mode) register as images.
+        if (entry.kind === 'image') registerGeneration('cinema', 'image', entry.url, meta);
+        else registerGeneration('cinema', 'video', entry.url, meta);
         try {
             localStorage.setItem('cinema_history', JSON.stringify(generationHistory.slice(0, 50)));
         } catch (e) {
@@ -1188,7 +1419,8 @@ export function CinemaStudio() {
             currentSettings.lens = entry.settings.lens;
             currentSettings.focal = entry.settings.focal;
             currentSettings.aperture = entry.settings.aperture;
-            currentSettings.movement = entry.settings.movement || 'Static';
+            // Saved projects from before the label was fixed ('Dolly Zom') keep their camera move.
+            currentSettings.movement = (entry.settings.movement === 'Dolly Zom' ? 'Dolly Zoom' : entry.settings.movement) || 'Static';
             currentSettings.look = entry.settings.look || 'Natural';
             currentSettings.aspect_ratio = entry.settings.aspect_ratio;
 
@@ -1216,6 +1448,7 @@ export function CinemaStudio() {
         currentResultUrl = url;
         // Render a <video> for cinematic video results, <img> for stills.
         const isVideo = /\.(mp4|webm|mov|m4v)(\?|$)|video\//i.test(url);
+        copyMediaBtn.textContent = isVideo ? '⧉ Copy Link' : '⧉ Copy Image';
         imageContainer.innerHTML = '';
         if (isVideo) {
             const vid = document.createElement('video');
@@ -1238,11 +1471,15 @@ export function CinemaStudio() {
 
         // Show Canvas
         canvas.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-10', 'scale-95');
+            container.classList.add('studio-result-showing'); // hides the example gallery under the result
         canvas.classList.add('opacity-100', 'translate-y-0', 'scale-100');
         canvasControls.classList.remove('opacity-0');
         canvasControls.classList.add('opacity-100');
 
         publishBtn.onclick = () => { const mediaUrl = currentResultUrl; if (mediaUrl) { const isVid = /\.(mp4|webm|mov|m4v)(\?|$)|video\//i.test(mediaUrl); openSocialPublish({ mediaUrl, mediaType: isVid ? 'video' : 'image' }); } };
+        landingBtn.onclick = () => { const url = currentResultUrl; if (url) void openLandingPageFor({ url, type: /\.(mp4|webm|mov|m4v)(\?|$)|video\//i.test(url) ? 'video' : 'image', studio: 'cinema' }); };
+        retargetBtn.hidden = !/\.(mp4|webm|mov|m4v)(\?|$)|video\//i.test(String(url));
+        retargetBtn.onclick = () => { const u = currentResultUrl; if (u) void retargetFor({ url: u, type: 'video', studio: 'cinema' }, { toast: (m) => showToast(m, 'info') }); };
         if (/\.(mp4|webm|mov|m4v)(\?|$)|video\//i.test(url)) {
           const captionBtn = document.createElement('button');
           captionBtn.type = 'button';
@@ -1267,6 +1504,7 @@ export function CinemaStudio() {
     const resetToPrompt = () => {
         // Hide Canvas
         canvas.classList.add('opacity-0', 'pointer-events-none', 'translate-y-10', 'scale-95');
+        container.classList.remove('studio-result-showing');
         canvas.classList.remove('opacity-100', 'translate-y-0', 'scale-100');
 
         // Show Input UI
@@ -1359,8 +1597,47 @@ export function CinemaStudio() {
             '8K resolution'
         ].filter(Boolean).join(', ');
 
+        let pendingJob = null;
         try {
+            // Advanced settings (negative prompt, seed, …). This was referenced
+            // below but never defined, so every successful render threw.
+            const dynamicPayload = dynamicControls ? dynamicControls.getPayload({}) : {};
             const resolution = (resBtn.dataset.value || '1k').toLowerCase();
+
+            if (outputMode === 'image') {
+                // Still-image render (upstream Cinema behaviour): 1K/2K/4K.
+                // The resolution control is shared with video (e.g. 480p after a model
+                // switch), so map it onto what the still model actually declares.
+                const stillModelId = currentSettings.referenceUrl ? 'nano-banana-pro-edit' : 'nano-banana-pro';
+                const declaredRes = (getModelById(stillModelId)?.inputs?.resolution?.enum || ['1k', '2k', '4k']).map((r) => String(r).toLowerCase());
+                const wantedRes = String(resBtn.dataset.value || '2K').toLowerCase();
+                const stillRes = (declaredRes.includes(wantedRes) ? wantedRes : (declaredRes.includes('2k') ? '2k' : declaredRes[0])).toUpperCase();
+                if (stillRes.toLowerCase() !== wantedRes) updateResBtn(stillRes);
+                const { resolveMuapiMediaRef } = await import('../lib/muapiStudioMedia.js');
+                const startUrl = currentSettings.referenceUrl
+                  ? await resolveMuapiMediaRef({ url: currentSettings.referenceUrl, assetId: currentSettings.referenceAssetId })
+                  : null;
+                pendingJob = createPendingJobTracker('cinema', {
+                    kind: 'image', // so a still recovered after a reload is saved as an image
+                    settings: { prompt: basePrompt, ...currentSettings, resolution: stillRes },
+                }, { maxAttempts: 120 });
+                const stillModel = startUrl ? 'nano-banana-pro-edit' : 'nano-banana-pro';
+                // The still models declare lowercase 1k/2k/4k; generateImage maps the
+                // reference onto the model's declared image field (images_list).
+                const editing = !!startUrl && !!getModelById(stillModel);
+                const still = await muapi.generateImage({
+                    model: editing ? stillModel : 'nano-banana-pro',
+                    prompt: finalPrompt,
+                    aspect_ratio: currentSettings.aspect_ratio,
+                    resolution: stillRes.toLowerCase(),
+                    ...(editing ? { image_url: startUrl, images_list: [startUrl] } : {}),
+                    onRequestId: pendingJob.onRequestId,
+                });
+                if (!still?.url) throw new Error('No Data');
+                addToHistory({ url: still.url, kind: 'image', timestamp: Date.now(), settings: { prompt: basePrompt, ...currentSettings, model: 'nano-banana-pro', resolution: stillRes } });
+                showCanvas(still.url);
+                return;
+            }
             const hasStartFrame = !!currentSettings.referenceUrl;
             const hasEndFrame = !!currentSettings.endFrameUrl;
             const isRef = hasStartFrame;
@@ -1418,10 +1695,40 @@ export function CinemaStudio() {
                 refImages = refImages ? [...refImages, ...extraImages] : extraImages;
             }
 
+            if (activePersonalizationContext) {
+                const personalizationModel = getModelById(resolvedModel)
+                  || getI2VModelById(resolvedModel)
+                  || getVideoModelById(resolvedModel);
+                const personalizationInputs = resolvePersonalizationForModel(
+                  activePersonalizationContext,
+                  personalizationModel,
+                  { studio: 'cinema' },
+                );
+                if (personalizationInputs.firstFrameUrl && !currentSettings.referenceUrl) {
+                  currentSettings.referenceUrl = personalizationInputs.firstFrameUrl;
+                }
+                if (personalizationInputs.lastFrameUrl && !currentSettings.endFrameUrl) {
+                  currentSettings.endFrameUrl = personalizationInputs.lastFrameUrl;
+                }
+                if (personalizationInputs.referenceImages.length) {
+                  refImages = Array.from(new Set([...(refImages || []), ...personalizationInputs.referenceImages]));
+                }
+                if (personalizationInputs.referenceAudios.length) {
+                  for (const url of personalizationInputs.referenceAudios) {
+                    if (!extraAudios.includes(url)) extraAudios.push(url);
+                  }
+                }
+            }
+
+            pendingJob = createPendingJobTracker('cinema', {
+                settings: { prompt: basePrompt, ...currentSettings, resolution: dynamicPayload.resolution || resBtn.dataset.value },
+            }, { maxAttempts: 180 });
             let res;
             if (useFrameToFrame) {
                 // First/last-frame: pin both the start and end of the clip.
                 res = await muapi.generateI2V({
+                    ...dynamicPayload,
+                    studioType: 'cinema',
                     model: resolvedModel,
                     firstFrameUrl,
                     lastFrameUrl,
@@ -1432,10 +1739,11 @@ export function CinemaStudio() {
                     thumbnail_url: customThumbnailUrl || undefined,
                     ...(extraVideos.length ? { reference_videos: extraVideos } : {}),
                     ...(extraAudios.length ? { reference_audios: extraAudios } : {}),
+                    onRequestId: pendingJob.onRequestId,
                 });
             } else if (isRef) {
                 // Image-to-video: use the uploaded still as the seed.
-                const i2vParams = {
+                let i2vParams = {
                     model: resolvedModel,
                     image_url: firstFrameUrl,
                     prompt: finalPrompt,
@@ -1448,9 +1756,19 @@ export function CinemaStudio() {
                 if (characterLock && refImages) i2vParams.character_consistency = true;
                 if (extraVideos.length) i2vParams.reference_videos = extraVideos;
                 if (extraAudios.length) i2vParams.reference_audios = extraAudios;
-                res = await muapi.generateI2V(i2vParams);
+                if (activePersonalizationContext) {
+                  i2vParams = applyPersonalizationInputsToParams(
+                    i2vParams,
+                    resolvePersonalizationForModel(
+                      activePersonalizationContext,
+                      getModelById(resolvedModel) || getI2VModelById(resolvedModel),
+                      { studio: 'cinema' },
+                    ),
+                  );
+                }
+                res = await muapi.generateI2V({ ...dynamicPayload, ...i2vParams, studioType: 'cinema', onRequestId: pendingJob.onRequestId });
             } else {
-                const t2vParams = {
+                let t2vParams = {
                     model: resolvedModel,
                     prompt: finalPrompt,
                     aspect_ratio: currentSettings.aspect_ratio,
@@ -1462,56 +1780,20 @@ export function CinemaStudio() {
                 if (characterLock && refImages) t2vParams.character_consistency = true;
                 if (extraVideos.length) t2vParams.reference_videos = extraVideos;
                 if (extraAudios.length) t2vParams.reference_audios = extraAudios;
-                res = await muapi.generateVideo(t2vParams);
+                if (activePersonalizationContext) {
+                  t2vParams = applyPersonalizationInputsToParams(
+                    t2vParams,
+                    resolvePersonalizationForModel(
+                      activePersonalizationContext,
+                      getModelById(resolvedModel) || getVideoModelById(resolvedModel),
+                      { studio: 'cinema' },
+                    ),
+                  );
+                }
+                res = await muapi.generateVideo({ ...dynamicPayload, ...t2vParams, studioType: 'cinema', onRequestId: pendingJob.onRequestId });
             }
 
 
-    // Prompt Gallery button
-    const promptGalleryBtn = document.createElement('button');
-    promptGalleryBtn.type = 'button';
-    promptGalleryBtn.textContent = '📚 Prompts';
-    promptGalleryBtn.title = 'Browse prompt gallery';
-    promptGalleryBtn.setAttribute('aria-label', 'Open prompt gallery');
-    promptGalleryBtn.className = 'btn-ghost-modern shrink-0';
-    promptGalleryBtn.addEventListener('click', () => {
-      openPromptGallery({
-        appTheme: 'cinema-studio',
-        onSelect: (prompt) => {
-          // Default: try to find a textarea in the studio
-          const ta = document.querySelector('textarea') || document.querySelector('[data-prompt]');
-          if (ta) {
-            ta.value = prompt;
-            ta.dispatchEvent(new Event('input', { bubbles: true }));
-            ta.focus();
-          }
-        }
-      }).catch((err) => console.error('[PromptGallery] open failed:', err));
-    });
-
-    // Recipe Engine button
-    const recipeBtn = document.createElement('button');
-    recipeBtn.type = 'button';
-    recipeBtn.textContent = '📋 Recipes';
-    recipeBtn.title = 'Browse AI recipes';
-    recipeBtn.setAttribute('aria-label', 'Open recipe engine');
-    recipeBtn.className = 'btn-ghost-modern shrink-0';
-    recipeBtn.addEventListener('click', () => {
-      openRecipeModal().catch((err) => console.error('[Recipe] open failed:', err));
-    });
-
-
-    // Monetization Hub button
-    const monetizationBtn = document.createElement('button');
-    monetizationBtn.type = 'button';
-    monetizationBtn.textContent = "💼 Smart Video AI Monetize";
-    monetizationBtn.title = "Open Smart Video AI Monetization Hub";
-    monetizationBtn.setAttribute('aria-label', 'Open Smart Video AI Monetization Hub');
-    monetizationBtn.className = 'btn-ghost-modern shrink-0';
-    monetizationBtn.addEventListener('click', () => {
-      openMonetizationHub().catch((err) => console.error('[Monetization] open failed:', err));
-    });
-    if (!toolbar.querySelector('[aria-label="Open recipe engine"]')) toolbar.appendChild(recipeBtn);
-    if (!toolbar.querySelector('[aria-label="Open Smart Video AI Monetization Hub"]')) toolbar.appendChild(monetizationBtn);
 
             if (res && res.url) {
                 addToHistory({
@@ -1537,12 +1819,22 @@ export function CinemaStudio() {
             console.error(e);
             showToast('Generation Failed: ' + e.message, 'error');
         } finally {
+            pendingJob?.finish();
             generateBtn.disabled = false;
             generateBtn.innerHTML = `GENERATE ✨`;
         }
     };
 
-    const galleryAssets = getAssetsForStudio('cinema');
+    // Pick up generations that were still running when the page was reloaded.
+    resumePendingJobs('cinema', {
+        poll: (id, attempts, interval) => muapi.pollForResult(id, attempts, interval),
+        onResult: (url, job) => {
+            addToHistory({ url, kind: job.historyMeta.kind, timestamp: Date.now(), settings: job.historyMeta.settings || {} });
+            showToast('Recovered a generation that finished while you were away', 'success');
+        },
+    });
+
+    const galleryAssets = getAssetsForStudio('cinema', { limit: Infinity });
     if (galleryAssets.length > 0) {
       const gallery = ExampleGallery({ studioId: 'cinema', assets: galleryAssets, maxCards: 28 });
       container.appendChild(gallery);

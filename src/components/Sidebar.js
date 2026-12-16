@@ -1,74 +1,86 @@
-import { openMonetizationHub } from '../lib/monetizationIntegration.js';
+import { parseLocation } from '../lib/routeUrl.js';
+import { getStudioIcon, NAV_GROUPS, getNavItemForRoute } from '../lib/studioRoutes.js';
+import { FAVORITES_EVENT } from '../lib/onboarding/store.js';
+import { currentUserId, favoriteStudios } from '../lib/onboarding/yourStudios.js';
+
+const STORAGE_KEY = 'sv:sidebar';
+const NARROW_WIDTH = '68px';
+const WIDE_WIDTH = '232px';
+
+const CHEVRON = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>';
+const EXPAND_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>';
+const COLLAPSE_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>';
+
+// Menu state (wide or narrow, and which groups are folded) is remembered per browser.
+const loadState = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    return { wide: !!saved.wide, collapsed: Array.isArray(saved.collapsed) ? saved.collapsed : [] };
+  } catch (e) {
+    return { wide: false, collapsed: [] };
+  }
+};
+const saveState = (state) => {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ wide: state.wide, collapsed: state.collapsed }));
+  } catch (e) { /* private mode or blocked storage: the menu still works, it just forgets */ }
+};
 
 export function Sidebar(navigate) {
   const element = document.createElement('aside');
-  element.className = 'hidden md:flex flex-col items-center py-4 z-40 border-r border-white/5 bg-panel-bg overflow-y-auto custom-scrollbar';
-  element.style.width = '68px';
+  element.dataset.appSidebar = ''; // full-screen studio mode hides this one (styles/global.css)
+  element.className = 'hidden md:flex flex-col items-center py-4 z-40 border-r border-white/5 bg-panel-bg overflow-y-auto overflow-x-hidden custom-scrollbar';
 
-  const navItems = [
-    { id: 'apps', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>', label: 'Apps' },
-    { id: 'image', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>', label: 'Image' },
-    { id: 'video', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>', label: 'Video' },
-    { id: 'cinema', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg>', label: 'Cinema Studio' },
-    { id: 'cinema-template', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg>', label: 'Cinema Template Studio' },
-    { id: 'storyboard', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="6" height="8" rx="1"/><rect x="9" y="3" width="6" height="8" rx="1"/><rect x="16" y="3" width="6" height="8" rx="1"/><rect x="2" y="13" width="6" height="8" rx="1"/><rect x="9" y="13" width="6" height="8" rx="1"/><rect x="16" y="13" width="6" height="8" rx="1"/></svg>', label: 'Storyboard' },
-    { id: 'effects', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>', label: 'Effects' },
-    { id: 'edit', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>', label: 'Edit' },
-    { id: 'upscale', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>', label: 'Upscale' },
-    { id: 'audio', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>', label: 'Audio' },
-    { id: 'avatar', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/><path d="M12 11v2"/><path d="M8 14c1 1 4 1 8 0"/></svg>', label: 'Avatar' },
-    { id: 'training', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>', label: 'Training' },
-    { id: 'academy', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1 2.7 2.5 6 2.5s6-1.5 6-2.5v-5"/></svg>', label: 'Smart Video Academy' },
-    { id: 'viral', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>', label: 'Smart Video Viral' },
-    { id: 'videotools', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg>', label: 'Video Tools' },
-    { id: 'render', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/><line x1="19" y1="3" x2="19" y2="21"/></svg>', label: 'Render' },
-    { id: 'director', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6l4-4h4l4 4"/><path d="M2 6h20v14a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>', label: 'Director' },
-    { id: 'timeline', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="2" y1="9" x2="22" y2="9"/><line x1="2" y1="15" x2="22" y2="15"/><circle cx="6" cy="6" r="1.5" fill="currentColor"/><circle cx="6" cy="12" r="1.5" fill="currentColor"/><circle cx="6" cy="18" r="1.5" fill="currentColor"/></svg>', label: 'Timeline' },
-    { id: 'chat', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>', label: 'Chat' },
-    { id: 'commercial', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>', label: 'Commercial' },
-    { id: 'templates', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>', label: 'Templates' },
-    { id: 'explore', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>', label: 'Explore' },
-    { id: 'library', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>', label: 'Library' },
-    { id: 'content-library', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>', label: 'Content' },
-    { id: 'community', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>', label: 'Community' },
-    { id: 'assist', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l1.09 3.26L16 6l-2.91.74L12 10l-1.09-3.26L8 6l2.91-.74L12 2z"/><path d="M5 15l.54 1.63L7 17.17l-1.46.37L5 19.17l-.54-1.63L3 17.17l1.46-.37L5 15z"/><path d="M19 11l.54 1.63L21 13.17l-1.46.37L19 15.17l-.54-1.63L17 13.17l1.46-.37L19 11z"/></svg>', label: 'Assist' },
-    { id: 'commits', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h1a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="M8 3v2a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2V3"/><path d="M14 9h-4"/><path d="M14 12h-2"/><path d="M14 15h-4"/></svg>', label: 'Commits (0)' },
-    { id: 'ai-vfx', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.39 6.95H22l-6.19 4.5L18.18 22 12 17.5 5.82 22l2.37-8.55L2 8.95h7.61L12 2z"/><circle cx="12" cy="12" r="3"/></svg>', label: 'AI VFX' },
-{ id: 'pexels-media', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>', label: 'Stock Media' },
-  ];
+  const state = loadState();
+  const collapsed = new Set(state.collapsed);
+  const persist = () => { state.collapsed = [...collapsed]; saveState(state); };
+
+  // The slide-out menu on small screens is always shown expanded (icons with their names);
+  // the saved wide/narrow choice applies to the desktop strip.
+  let sidebarOpen = false;
+  const isWide = () => state.wide || sidebarOpen;
+
+  // The dim scrollbar every other panel has (the strip scrolls when the list is long).
+  element.style.scrollbarWidth = 'thin';
+  element.style.scrollbarColor = 'rgba(255,255,255,0.14) transparent';
+
+  // The app's only studio menu. The list lives in src/lib/studioRoutes.js
+  // (NAV_GROUPS) so there is one place to add, rename or retire a studio.
+  const navGroups = NAV_GROUPS.map((g) => ({ ...g, items: g.items.map((it) => ({ ...it, icon: getStudioIcon(it.id) })) }));
 
   const bottomItems = [
     { id: 'settings', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.6 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>', label: 'Settings' },
   ];
 
-  const buttons = {};
+  // "Your studios": the studios picked in the onboarding, right under the first group (built at run time, see renderYours).
+  const yoursSlot = document.createElement('div');
+  yoursSlot.className = 'flex flex-col w-full items-center';
+  yoursSlot.dataset.sidebarYours = '';
+  const buttons = {}; // id -> [{ container, iconBtn, label }]: a studio can appear twice (its group and "Your studios")
+  const groupEls = []; // { title, heading, chevron, body }
+  const toggleItem = {}; // the expand / collapse item: { container, iconBtn, label }
 
-  const createButton = (item) => {
+  // One menu item (icon button + label). The expand / collapse control is built by this same recipe
+  // (`onClick` instead of a route), so it looks exactly like Explore, Apps, Image... and follows the
+  // site's outline-button styling (src/styles/outline-buttons.css) instead of having its own.
+  const createButton = (item, { onClick, copy = false } = {}) => {
     const container = document.createElement('div');
-    container.className = 'flex flex-col items-center gap-0.5 mb-1 cursor-pointer group w-full px-2';
+    container.className = 'flex cursor-pointer group w-full px-2';
 
     const iconBtn = document.createElement('button');
+    iconBtn.type = 'button';
     iconBtn.innerHTML = item.icon;
-    iconBtn.className = 'w-10 h-10 rounded-xl flex items-center justify-center transition-all bg-transparent text-secondary group-hover:bg-white/5 group-hover:text-white';
+    iconBtn.className = 'shrink-0 w-9 h-9 rounded-xl flex items-center justify-center transition-all bg-transparent text-secondary group-hover:bg-white/5 group-hover:text-white';
 
     const label = document.createElement('span');
     label.textContent = item.label;
-    label.className = 'text-[9px] font-bold uppercase tracking-wider text-secondary group-hover:text-white transition-colors';
-
-    if (item.id === 'image') {
-      iconBtn.style.color = 'var(--color-primary)';
-      iconBtn.classList.add('bg-primary/10');
-      label.style.color = 'var(--color-primary)';
-    }
+    label.dataset.sidebarLabel = '';
 
     container.onclick = () => {
+      if (onClick) { onClick(); return; }
       if (item.id === 'settings') {
         const event = new CustomEvent('navigate', { detail: { page: 'settings' } });
         window.dispatchEvent(event);
-        return;
-      }
-      if (item.id === 'monetize') {
-        openMonetizationHub().catch((err) => console.error('[Monetization] open failed:', err));
         return;
       }
       navigate(item.id);
@@ -76,36 +88,166 @@ export function Sidebar(navigate) {
 
     container.appendChild(iconBtn);
     container.appendChild(label);
-    buttons[item.id] = { iconBtn, label };
+    if (onClick) {
+      container.dataset.sidebarToggle = '';
+      Object.assign(toggleItem, { container, iconBtn, label });
+    } else {
+      // A "Your studios" copy is not the studio's menu entry: tours and tests that look it up by id get the real one.
+      if (copy) container.dataset.sidebarYoursItem = item.id; else container.dataset.sidebarItem = item.id;
+      (buttons[item.id] ||= []).push({ container, iconBtn, label });
+    }
     return container;
+  };
+
+  // Narrow: icon over a short wrapped label. Wide: icon and full name side by side.
+  const styleItems = () => {
+    [...Object.values(buttons).flat(), toggleItem].forEach(({ container, label }) => {
+      if (!container) return;
+      if (isWide()) {
+        container.className = 'flex flex-row items-center gap-3 mb-0.5 cursor-pointer group w-full px-2';
+        label.className = 'text-xs font-semibold text-secondary group-hover:text-white transition-colors truncate';
+      } else {
+        container.className = 'flex flex-col items-center gap-0.5 mb-0.5 cursor-pointer group w-full px-1';
+        label.className = 'w-full text-[8px] leading-tight text-center font-bold uppercase tracking-normal break-words text-secondary group-hover:text-white transition-colors';
+      }
+    });
   };
 
   const navContainer = document.createElement('div');
   navContainer.className = 'flex flex-col flex-1 w-full items-center pt-2 gap-1';
-  navItems.forEach(item => navContainer.appendChild(createButton(item)));
+
+  // Expand / collapse the whole menu: the first item, in the same style as the others.
+  navContainer.appendChild(createButton({ icon: EXPAND_ICON, label: 'Expand' }, {
+    onClick: () => {
+      state.wide = !state.wide;
+      persist();
+      applyWidth();
+    },
+  }));
+
+  navGroups.forEach((group, gi) => {
+    const body = document.createElement('div');
+    body.className = 'w-full flex flex-col items-center';
+    body.dataset.sidebarGroupBody = group.title;
+
+    if (gi > 0) {
+      const heading = document.createElement('button');
+      heading.type = 'button';
+      heading.dataset.sidebarGroup = group.title;
+      heading.className = 'w-full mt-3 mb-1 pt-3 border-t border-white/5 flex items-center justify-center gap-1 text-[8px] font-black uppercase tracking-[0.14em] text-white/30 hover:text-white/70 transition-colors';
+      const title = document.createElement('span');
+      title.textContent = group.title;
+      title.className = 'truncate';
+      const chevron = document.createElement('span');
+      chevron.innerHTML = CHEVRON;
+      chevron.className = 'shrink-0 transition-transform';
+      heading.appendChild(title);
+      heading.appendChild(chevron);
+      heading.onclick = () => {
+        if (collapsed.has(group.title)) collapsed.delete(group.title); else collapsed.add(group.title);
+        persist();
+        applyCollapsed();
+      };
+      navContainer.appendChild(heading);
+      groupEls.push({ title: group.title, heading, chevron, body });
+    }
+    group.items.forEach((item) => body.appendChild(createButton(item)));
+    navContainer.appendChild(body);
+    if (gi === 0) navContainer.appendChild(yoursSlot);
+  });
   element.appendChild(navContainer);
 
   const bottomContainer = document.createElement('div');
   bottomContainer.className = 'flex flex-col w-full items-center mt-auto';
-  bottomItems.forEach(item => bottomContainer.appendChild(createButton(item)));
+  bottomItems.forEach((item) => bottomContainer.appendChild(createButton(item)));
   element.appendChild(bottomContainer);
 
-  element.addEventListener('route-changed', (e) => {
-    const page = e.detail.page;
-    const mappedPage = page.startsWith('template/') ? 'apps' : page;
-
-    Object.entries(buttons).forEach(([id, { iconBtn, label }]) => {
-      if (id === mappedPage) {
-        iconBtn.style.color = 'var(--color-primary)';
-        iconBtn.classList.add('bg-primary/10');
-        label.style.color = 'var(--color-primary)';
-      } else {
-        iconBtn.style.color = '';
-        iconBtn.classList.remove('bg-primary/10');
-        label.style.color = '';
-      }
+  function applyCollapsed() {
+    groupEls.forEach(({ title, heading, chevron, body }) => {
+      const closed = collapsed.has(title);
+      body.style.display = closed ? 'none' : '';
+      heading.setAttribute('aria-expanded', closed ? 'false' : 'true');
+      chevron.style.transform = closed ? 'rotate(-90deg)' : '';
     });
-  });
+  }
+
+  function applyWidth() {
+    const wide = isWide();
+    element.style.width = wide ? WIDE_WIDTH : NARROW_WIDTH;
+    // The control shows the action it will do. It is not needed in the slide-out, which is always expanded.
+    const { container, iconBtn, label } = toggleItem;
+    iconBtn.innerHTML = state.wide ? COLLAPSE_ICON : EXPAND_ICON;
+    label.textContent = state.wide ? 'Collapse menu' : 'Expand';
+    iconBtn.setAttribute('aria-expanded', state.wide ? 'true' : 'false');
+    iconBtn.setAttribute('aria-label', state.wide ? 'Collapse menu' : 'Expand menu');
+    container.style.display = sidebarOpen ? 'none' : '';
+    styleItems();
+  }
+
+  applyWidth();
+  applyCollapsed();
+
+  const setActive = (page) => {
+    const activeId = getNavItemForRoute(page);
+    Object.entries(buttons).forEach(([id, copies]) => copies.forEach(({ container, iconBtn, label }) => {
+      const active = id === activeId || id === page;
+      iconBtn.style.color = active ? 'var(--color-primary)' : '';
+      iconBtn.classList.toggle('bg-primary/10', active);
+      label.style.color = active ? 'var(--color-primary)' : '';
+      if (active) {
+        container.setAttribute('aria-current', 'page');
+        // The group holding the current studio is always open.
+        const owner = groupEls.find((g) => g.body.contains(container));
+        if (owner && collapsed.has(owner.title)) {
+          collapsed.delete(owner.title);
+          persist();
+          applyCollapsed();
+        }
+        // Keep the current studio visible in the scrolling menu without
+        // scrolling the page itself.
+        requestAnimationFrame(() => {
+          const box = element.getBoundingClientRect();
+          const item = container.getBoundingClientRect();
+          const top = item.top - box.top + element.scrollTop;
+          const bottom = top + item.height;
+          if (top < element.scrollTop) element.scrollTop = Math.max(0, top - 8);
+          else if (bottom > element.scrollTop + element.clientHeight) element.scrollTop = bottom - element.clientHeight + 8;
+        });
+      } else {
+        container.removeAttribute('aria-current');
+      }
+    }));
+  };
+
+  // "Your studios": built at run time from the person's own list (nothing is hard-coded here) and redrawn when it
+  // changes. No picks = no group.
+  const renderYours = () => {
+    Object.keys(buttons).forEach((id) => {
+      buttons[id] = buttons[id].filter((b) => !yoursSlot.contains(b.container));
+      if (!buttons[id].length) delete buttons[id];
+    });
+    yoursSlot.replaceChildren();
+    const studios = favoriteStudios(currentUserId(), 8);
+    if (!studios.length) return;
+    const heading = document.createElement('div');
+    heading.className = 'w-full mt-3 mb-1 pt-3 border-t border-white/5 text-center text-[8px] font-black uppercase tracking-[0.14em] text-white/30';
+    heading.textContent = 'Your studios';
+    heading.dataset.sidebarGroup = 'Your studios';
+    yoursSlot.appendChild(heading);
+    studios.forEach((st) => yoursSlot.appendChild(createButton({ id: st.id, label: st.name.replace(/ Studio$/, ''), icon: getStudioIcon(st.id) }, { copy: true })));
+    styleItems();
+    setActive(typeof window !== 'undefined' ? parseLocation().page : '');
+  };
+
+  renderYours();
+  setActive(typeof window !== 'undefined' ? parseLocation().page : '');
+  element.addEventListener('route-changed', (e) => setActive(e.detail.page));
+  const createdAt = Date.now();
+  const onFavorites = () => {
+    if (!element.isConnected && Date.now() - createdAt > 2000) { window.removeEventListener(FAVORITES_EVENT, onFavorites); return; }
+    renderYours();
+  };
+  window.addEventListener(FAVORITES_EVENT, onFavorites);
 
   // Mobile menu toggle button. On desktop the sidebar is always visible (via
   // the `hidden md:flex` class), so this button is `md:hidden` and only
@@ -120,21 +262,23 @@ export function Sidebar(navigate) {
   const backdrop = document.createElement('div');
   backdrop.className = 'md:hidden fixed inset-0 z-40 bg-black/60 hidden';
 
-  let sidebarOpen = false;
   const openSidebar = () => {
     sidebarOpen = true;
     element.style.display = 'flex';
-    element.style.paddingLeft = '52px';
+    // Start the list below the fixed hamburger instead of beside it.
+    element.style.paddingTop = '64px';
     element.classList.add('fixed', 'inset-y-0', 'left-0', 'z-50');
     backdrop.classList.remove('hidden');
+    applyWidth(); // always expanded in the slide-out
   };
   const closeSidebar = () => {
     if (!sidebarOpen) return;
     sidebarOpen = false;
     element.style.display = '';
-    element.style.paddingLeft = '';
+    element.style.paddingTop = '';
     element.classList.remove('fixed', 'inset-y-0', 'left-0', 'z-50');
     backdrop.classList.add('hidden');
+    applyWidth(); // back to the saved choice
   };
 
   toggleBtn.addEventListener('click', () => {

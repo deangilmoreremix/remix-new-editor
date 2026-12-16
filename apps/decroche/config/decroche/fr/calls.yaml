@@ -1,0 +1,1998 @@
+# L'équipe d'exemple et ses appels débriefés, chargés par `app:install --demo` : l'accueil, la progression, la vue
+# équipe et les statistiques MCP ont de quoi s'afficher dès le départ. Les dates comptent à rebours depuis l'installation
+# (days_ago), les répliques depuis le début de l'appel (second). Les débriefs sont stockés tels que le coach les a écrits.
+# "manager" est le manager créé par l'installation (adresse et mot de passe donnés à l'installation), les autres des commerciaux.
+team:
+  manager:
+    name: 'Alex Morgan'
+    profile: 'Responsable commercial depuis trois ans, je vends des équipes de développement dédiées et des audits techniques aux PME.'
+  junior:
+    name: 'Jordan Lee'
+    email: jordan.lee@decroche.test
+    profile: 'Commercial junior depuis six mois, je rappelle surtout les demandes entrantes.'
+calls:
+  -
+    seller: manager
+    days_ago: 19
+    scenario:
+      title: "Suivi TMA\_: détecter le besoin IA et le CTO à temps partagé"
+      type: discovery
+      difficulty: 1
+      minutes: 8
+      context: 'Vous avez récemment terminé une mission de TMA de 5 développeurs pour SoftCloud, avec un livrable stable et un client satisfait. Vous devez maintenant recontacter la Directrice Produit pour prendre des nouvelles et identifier d’éventuels nouveaux besoins avant la fin du trimestre.'
+      goal: 'Faire émerger le besoin d’accompagnement IA/CTO et obtenir un rendez‑vous pour un audit technique gratuit.'
+      objectives:
+        - 'Détecter le besoin IA/CTO en amenant Camille à parler du projet SmartPlanner et du départ du CTO'
+        - 'Identifier le décisionnaire final (CEO Marc Léger) et le processus d’approbation'
+        - 'Obtenir un créneau de 30 min pour une visio d’audit IA avec le CTO d’Etixio'
+      material: |-
+        Fiche client – SoftCloud
+        - CEO : Marc Léger
+        - Directrice Produit : Camille Dupont
+        - Taille : 400 salariés, éditeur SaaS de gestion de projet, Clermont‑Ferrand
+        - Mission TMA terminée le 20‑09‑2026 (équipe 5 dévs, code propriétaire du client)
+        - Budget R&D 2027 : 350 k€, déjà engagé : 260 k€, marge IA disponible ≈ 80‑100 k€
+        - Projets en cours : refonte reporting Q4‑2026, assistant de planification IA (PO : SmartPlanner) – besoin de lead IA / CTO à mi‑temps
+        - Risque : CTO actuel part le 31‑12‑2026, recherche de remplaçant en cours
+      persona:
+        name: 'Camille Dupont'
+        role: 'Directrice Produit'
+        company: 'SoftCloud, éditeur SaaS, 400 salariés, Clermont‑Ferrand'
+        personality: 'Camille est chaleureuse et bavarde, adore raconter des anecdotes d’équipe (souvent autour de pizzas ou de soirées after‑work) et utilise beaucoup de métaphores. Elle parle rapidement, veut que l’échange reste détendu et accorde une importance forte à la transparence et à la confiance.'
+        gender: f
+        tone: warm
+      opening: 'Bonjour, c’est Camille ! J’espère que vous avez passé une bonne semaine ?'
+      brief:
+        budget: 'Budget R&D 2027 : 350 k€, dont 80‑100 k€ réservés pour des projets IA. L’engagement mensuel maximum envisageable pour une prestation externe est de 15 k€ (hors salaires internes).'
+        pain: 'SoftCloud ne dispose d’aucune expertise IA interne et son CTO part à la fin du trimestre, ce qui crée un double besoin : expertise IA pour le POC SmartPlanner et un accompagnement stratégique (CTO à temps partagé) pendant la transition.'
+        decision: 'Le CEO Marc Léger a le dernier mot sur le budget, mais c’est Camille qui prépare le cadrage et doit valider les besoins techniques auprès du CTO sortant avant de le présenter au CEO. La décision finale doit être prise d’ici fin novembre 2026.'
+        objections: '1. « Nous avons déjà eu des mauvaises expériences offshore, la qualité n’est pas toujours au rendez‑vous ». 2. « Le décalage horaire avec Madagascar compliquera la communication quotidienne ».'
+        'yes': 'Camille accepterait de caler immédiatement une visio de 30 minutes avec le CTO d’Etixio si on propose un audit technique IA gratuit, un plan d’accompagnement concret et des références d’agents IA similaires (ex. assistant de dossiers patients, plateforme e‑learning).'
+        secret: 'Le CEO Marc Léger envisage de allouer un budget supplémentaire de 20 k€ si le CTO d’Etixio peut garantir un transfert de compétences rapide et une continuité après le départ du CTO interne, ce qui ferait exploser le budget initial et ouvre la porte à un engagement plus large.'
+        setup: 'Camille connaît Etixio parce qu’elle a été très satisfaite de la TMA qui a maintenu leur plateforme de facturation. Elle est en plein brainstorming sur une nouvelle fonctionnalité IA et le départ imminent de son CTO interne, ce qui la rend curieuse mais prudente vis‑à‑vis d’une nouvelle collaboration offshore.'
+      situation:
+        key: suivi_commercial
+        label: 'Suivi commercial : de nouveaux besoins ?'
+        emoji: 🌱
+        family: client
+        direction: outgoing
+        material: 'La fiche client'
+        pitch: 'Le commercial appelle un client satisfait (équipe dédiée, TMA ou forfait terminé) pour prendre des nouvelles et détecter de nouveaux besoins. Le client ne pense pas à Etixio pour ses autres sujets (un agent IA, un POC à industrialiser, un audit, un CTO qui part, une autre équipe produit…), mais une opportunité existe si on pose les bonnes questions.'
+        objectives:
+          - 'Détecter un nouveau besoin'
+          - 'Identifier qui porte ce besoin'
+          - 'Obtenir un rendez-vous sur ce sujet'
+      workspace:
+        calendar:
+          -
+            when: '2026-11-16 10:00'
+            minutes: 60
+            what: "Réunion d'équipe produit – revue backlog"
+          -
+            when: '2026-11-16 14:30'
+            minutes: 30
+            what: 'Call avec le CTO sortant'
+          -
+            when: '2026-11-17 09:00'
+            minutes: 45
+            what: 'Démo interne du nouveau module reporting'
+          -
+            when: '2026-11-17 13:00'
+            minutes: 60
+            what: 'Déjeuner avec le CEO'
+          -
+            when: '2026-11-18 11:00'
+            minutes: 30
+            what: 'Sprint planning – équipe dev'
+          -
+            when: '2026-11-18 15:00'
+            minutes: 60
+            what: 'Analyse des tickets IA (SmartPlanner)'
+          -
+            when: '2026-11-19 09:30'
+            minutes: 45
+            what: 'Web‑meeting avec l’équipe finance – budgets 2027'
+          -
+            when: '2026-11-19 16:00'
+            minutes: 30
+            what: 'Appel client externe – support'
+          -
+            when: '2026-11-20 10:15'
+            minutes: 60
+            what: 'Workshop UX – nouveau tableau de bord'
+          -
+            when: '2026-11-20 14:00'
+            minutes: 30
+            what: 'Réunion de suivi des risques (CTO départ)'
+          -
+            when: '2026-11-23 09:45'
+            minutes: 60
+            what: 'Sprint retro – équipe dev'
+          -
+            when: '2026-11-23 14:00'
+            minutes: 30
+            what: 'Check‑in avec le PO IA'
+          -
+            when: '2026-11-24 11:00'
+            minutes: 45
+            what: 'Preparation du pitch CEO'
+          -
+            when: '2026-11-24 16:30'
+            minutes: 30
+            what: 'Call suivi TMA avec Etixio (prévu)'
+        sources:
+          -
+            key: crm_notes
+            label: 'Notes CRM – SoftCloud'
+            description: 'Commentaires internes sur les projets IA et les besoins de lead IA'
+            entries:
+              - { title: '2026‑09‑15 – Réunion avec le CEO', when: '2026-09-15', details: [{ name: Objet, value: 'Envisager IA d’assistance planification pour Q1 2027' }, { name: 'Budget prévisionnel', value: '90 k€' }], note: 'Le CEO veut que le projet démarre dès le premier trimestre, mais il faut un expert IA pour cadrer.' }
+              - { title: '2026‑10‑02 – Ticket interne', when: '2026-10-02', details: [{ name: Sujet, value: 'Lead IA pour piloter le POC ‘SmartPlanner’' }, { name: Délais, value: '6 semaines' }], note: 'Le PO insiste sur un lead immédiatement disponible, sinon le projet sera repoussé.' }
+              - { title: '2026‑11‑05 – Feedback client', when: '2026-11-05', details: [{ name: Satisfaction, value: 'Équipe TMA très satisfaite' }, { name: 'Demande future', value: 'Accompagnement stratégique IA' }], note: 'Bonne opportunité pour proposer un audit IA.' }
+          -
+            key: project_status
+            label: 'Suivi projet facturation SaaS'
+            description: 'État d’avancement de la plateforme de facturation et points de tension'
+            entries:
+              - { title: 'Phase 3 – Maintenance terminée', when: '2026-09-20', details: [{ name: Livrables, value: Validés }, { name: 'Date de fin', value: 20‑09‑2026 }], note: 'Tout s’est passé sans incident majeur.' }
+              - { title: 'Prochaine étape – Refonte reporting', when: '', details: [{ name: 'Prévu pour', value: Q4‑2026 }, { name: 'Ressources internes', value: Limitées }], note: 'Le reporting nécessite du temps dev que l’équipe interne ne peut pas allouer.' }
+              - { title: 'Risques – CTO départ', when: '', details: [{ name: 'Date de départ', value: 30‑12‑2026 }, { name: 'Recherche de remplaçant', value: 'En cours' }], note: 'Le départ du CTO crée un vide technique à combler rapidement.' }
+          -
+            key: budget_overview
+            label: 'Budget R&D 2027'
+            description: 'Vue d’ensemble du budget alloué à la R&D et des marges disponibles'
+            entries:
+              - { title: 'Capex R&D total', when: '', details: [{ name: Montant, value: '350 k€' }], note: 'Budget global pour l’année.' }
+              - { title: 'Dépenses engagées', when: '', details: [{ name: Montant, value: '260 k€' }], note: 'Reste environ 90 k€ pour nouveaux projets.' }
+              - { title: 'Fonds réservés IA', when: '', details: [{ name: Montant, value: '80 k€' }], note: 'Limite mensuelle d’engagement externe : 15 k€.' }
+          -
+            key: mail_correspondance
+            label: 'E‑mails internes – IA'
+            description: 'Échanges mail autour du projet IA et du départ du CTO'
+            entries:
+              - { title: 'Objet : Proposition IA – besoin d’expert', when: '2026-10-12', details: [{ name: Expéditeur, value: 'Product Owner' }, { name: Destinataires, value: 'Équipe produit' }], note: 'Demande d’un expert IA pour démarrer le POC rapidement.' }
+              - { title: 'Objet : Calendrier CTO', when: '2026-11-01', details: [{ name: Expéditeur, value: 'CTO sortant' }, { name: Destinataires, value: Direction }], note: 'Confirmation du départ le 31‑12‑2026.' }
+              - { title: 'Objet : Budget IA', when: '2026-11-08', details: [{ name: Expéditeur, value: Finance }, { name: Destinataires, value: Direction }], note: 'Validation d’un budget IA de 85 k€ pour 2027.' }
+    lines:
+      -
+        speaker: seller
+        text: 'Bonjour Camille, c’est Alex Morgan d’Etixio, je reviens vers vous après votre TMA réussie pour vous présenter nos équipes IA et CTO offshore qui pourraient accélérer votre projet SmartPlanner.'
+        second: 6
+        voice_ms: 11754
+      -
+        speaker: persona
+        text: 'Ah, Etixio ! Quel plaisir de vous entendre, on a vraiment été contents du travail sur la facturation, l’équipe a été au top jusqu’au bout. Là je suis en plein brainstorming sur notre assistant IA, justement, alors vous tombez plutôt bien. Vous avez quoi en tête concrètement ?'
+        second: 6
+      -
+        speaker: seller
+        text: 'Bonjour Camille, nous disposons d’équipes IA et de CTO offshore francophones à 200 €/jour, prêtes à booster SmartPlanner ; ils travailleront sous votre direction, avec code 100 % propriétaire, dès demain.'
+        second: 37
+        voice_ms: 11369
+      -
+        speaker: persona
+        text: 'Dès demain, carrément ? Ça me paraît un peu rapide, on n’a même pas encore cadré le besoin… et puis franchement, l’offshore, on s’est déjà fait avoir une fois, la qualité n’était pas toujours au rendez-vous. C’est quoi votre recette pour que ça se passe mieux cette fois ?'
+        second: 37
+      -
+        speaker: seller
+        text: 'Nous avons une méthode éprouvée : nos développeurs IA francophones, encadrés par un CTO dédié, livrent du code propriétaire de haute qualité dès le premier jour, à 200 €/jour.'
+        second: 67
+        voice_ms: 10985
+      -
+        speaker: persona
+        text: 'Mouais, éprouvée , c’est ce qu’on m’avait dit la dernière fois aussi… Vous avez des exemples concrets d’agents IA que vous avez menés jusqu’en production ? Parce que là, pour nous, c’est un vrai sujet, on part de zéro côté IA.'
+        second: 67
+      -
+        speaker: seller
+        text: 'Nous avons déjà déployé un chatbot de support client en production pour une fintech, ainsi qu’un moteur de recommandation produit pour un e‑commerce, le tout avec nos CTO offshore à 200 €/jour.'
+        second: 95
+        voice_ms: 12523
+      -
+        speaker: persona
+        text: 'Ça, c’est plus parlant ! Et justement, vous avez déjà fait des choses sur des dossiers patients ou de la recherche documentaire ? Nous, on a un vrai besoin d’assistant de planification, et personne en interne pour porter ça.'
+        second: 95
+      -
+        speaker: seller
+        text: 'Nous pouvons immédiatement mobiliser nos experts IA : un data‑scientist senior et un développeur full‑stack, à 200 €/jour chacun, pour créer votre assistant de planification dès la semaine prochaine.'
+        second: 123
+        voice_ms: 10985
+      -
+        speaker: persona
+        text: 'Attendez, vous me parlez de démarrer la semaine prochaine, mais nous on est encore en pleine réflexion sur le périmètre, et puis il y a un os : mon CTO part fin décembre, donc il faut aussi quelqu’un pour prendre le relais stratégiquement. Vous faites du CTO à temps partagé, ou c’est juste du développement ?'
+        second: 123
+      -
+        speaker: seller
+        text: 'Nous avons justement un CTO offshore à mi‑temps, 200 €/jour, qui peut prendre la relève dès que votre CTO part, et lancer le développement de SmartPlanner immédiatement.'
+        second: 156
+        voice_ms: 10600
+      -
+        speaker: persona
+        text: 'Là, ça commence à m’intéresser sérieusement. Mais je vais être franche : le décalage horaire avec Madagascar, ça me fait un peu peur pour le quotidien, on a besoin de réactivité sur ce genre de sujet. Comment vous gérez ça concrètement ?'
+        second: 156
+      -
+        speaker: seller
+        text: 'Pas de souci, notre équipe assure une disponibilité 24 h/24 malgré le décalage, et je vous envoie tout de suite notre brochure détaillée avec exemples et tarifs.'
+        second: 183
+        voice_ms: 10600
+      -
+        speaker: persona
+        text: 'Douze heures, la nuit, franchement, ça ne me rassure pas des masses… Bon, disons que je veux bien creuser. Il y a une chose qui me plairait bien pour démarrer : un diagnostic de notre maturité IA, quelque chose de gratuit, pour qu’on sache où on met les pieds avant de s’engager.'
+        second: 183
+      -
+        speaker: seller
+        text: 'Très bien Camille, je vous envoie immédiatement la brochure détaillée ainsi que le plan du diagnostic IA gratuit, et je reste à votre disposition pour toute question.'
+        second: 214
+        voice_ms: 10985
+      -
+        speaker: persona
+        text: 'Écoutez, ça me va bien tout ça. Par contre, il me faudrait aussi des références précises dans la santé ou la formation, parce que je dois convaincre mon CEO, et il aime les exemples qui parlent. Vous pourriez me caler une visio avec votre CTO pour qu’on en parle de vive voix ?'
+        second: 214
+      -
+        speaker: seller
+        text: 'Merci Camille, je vous envoie tout de suite la brochure et les références. Au plaisir, bonne journée et à bientôt.'
+        second: 246
+        voice_ms: 8292
+      -
+        speaker: persona
+        text: 'Ah, on raccroche déjà ? Je vous demandais justement si on pouvait caler une visio avec votre CTO, pour qu’on avance vraiment. Vous me proposez quoi comme créneau ?'
+        second: 246
+    ended_by: seller
+    seconds: 265
+    revealed:
+      - pain
+    actions: {}
+    score: 12
+    debrief:
+      criteria:
+        discovery:
+          label: 'Découverte du besoin'
+          score: 1
+          comment: "Aucune exploration : le vendeur n'a posé aucune question sur le projet SmartPlanner, le périmètre, l'échéance, le budget ou le départ du CTO, et n'a découvert ni Marc Léger ni le processus de décision."
+        questions:
+          label: 'Questions ouvertes'
+          score: 1
+          comment: "Deux questions seulement en 5 minutes, aucune sur le contexte, le budget ou la décision ; les deux seules relances utiles viennent de la cliente (« Vous avez des exemples concrets d'agents IA… ? », « Vous faites du CTO à temps partagé ? »)."
+        listening:
+          label: 'Écoute et reformulation'
+          score: 2
+          comment: "Le vendeur n'exploite presque rien de ce que dit Camille : il répète le même pitch après chaque intervention et laisse sans réponse la demande de références santé/formation et la demande de créneau."
+        objections:
+          label: 'Traitement des objections'
+          score: 1
+          comment: "Les deux objections classiques sont mal traitées : à « la qualité n'était pas toujours au rendez-vous » il répond par le slogan « méthode éprouvée… haute qualité dès le premier jour », et au décalage horaire par une disponibilité « 24 h/24 » qui n'existe pas dans l'offre."
+        value:
+          label: 'Proposition de valeur'
+          score: 1
+          comment: 'Catalogue et promesses hors offre : « dès demain », « dès la semaine prochaine », « 200 €/jour » répété quatre fois comme un tarif public, « disponibilité 24 h/24 », plus des références inventées (chatbot fintech, moteur de recommandation e-commerce) au lieu des vrais cas IA (agent de synthèse de dossier patient, plateforme e-learning).'
+        closing:
+          label: 'Closing / prochaine étape'
+          score: 0
+          comment: 'La cliente réclame deux fois une visio avec le CTO et le vendeur raccroche sur « je vous envoie tout de suite la brochure et les références… bonne journée » ; aucun créneau, aucune invitation, `meetings_booked: []`.'
+      summary: "Appel de suivi après une TMA réussie : Camille est chaleureuse, elle ouvre elle-même les deux sujets porteurs (assistant IA SmartPlanner, départ du CTO fin décembre) et demande deux fois une visio avec le CTO d'Etixio. Le vendeur répond par un pitch tarifaire répété, promet des démarrages immédiats et une disponibilité 24 h/24, invente des références, ne découvre ni le budget ni le décisionnaire, et raccroche sans fixer de rendez-vous. Niveau : débutant sur cet appel, malgré un contexte client très favorable."
+      next_step: false
+      outcome: "Aucun rendez-vous n'est pris alors que la cliente le demandait explicitement : le dossier reste ouvert mais sans date, et le vendeur a laissé partir un signal d'achat fort."
+      result: 'Occasion en or laissée sur la table : la cliente demande la visio, le vendeur envoie une brochure'
+      objectives:
+        -
+          objective: 'Détecter le besoin IA/CTO en amenant Camille à parler du projet SmartPlanner et du départ du CTO'
+          status: partial
+          evidence: "Le besoin est bien sorti, mais c'est la cliente qui l'a apporté : « mon CTO part fin décembre, donc il faut aussi quelqu'un pour prendre le relais stratégiquement. Vous faites du CTO à temps partagé ? » ; le vendeur n'a posé aucune question pour l'amener."
+        -
+          objective: 'Identifier le décisionnaire final (CEO Marc Léger) et le processus d’approbation'
+          status: missed
+          evidence: "Jamais abordé ; c'est la cliente qui mentionne « je dois convaincre mon CEO » et le vendeur n'a ni demandé son nom, ni le processus, ni l'échéance de fin novembre."
+        -
+          objective: 'Obtenir un créneau de 30 min pour une visio d’audit IA avec le CTO d’Etixio'
+          status: missed
+          evidence: 'La cliente propose elle-même la visio (« Vous pourriez me caler une visio avec votre CTO ? ») puis doit relancer (« Vous me proposez quoi comme créneau ? ») ; le vendeur répond « je vous envoie tout de suite la brochure et les références… bonne journée ».'
+      goal: partial
+      missed:
+        -
+          section: budget
+          what: "Budget R&D 2027 de 350 k€ dont 80-100 k€ pour l'IA, engagement mensuel externe plafonné à 15 k€"
+          how: '« Sur SmartPlanner, vous avez une enveloppe déjà arbitrée pour 2027, ou est-ce encore à construire ? »'
+        -
+          section: decision
+          what: 'Marc Léger (CEO) a le dernier mot, Camille cadre et valide avec le CTO sortant, décision avant fin novembre 2026'
+          how: "« Qui d'autre que vous doit dire oui pour lancer ce type de projet, et à quelle date la décision doit-elle être prise ? »"
+        -
+          section: secret
+          what: "20 k€ supplémentaires possibles si le CTO d'Etixio garantit un transfert de compétences rapide et une continuité après le départ du CTO interne"
+          how: "« Qu'est-ce qui vous rassurerait le plus dans la transition avec le départ de votre CTO : la continuité technique, la montée en compétence de vos équipes, ou les deux ? »"
+        -
+          section: 'yes'
+          what: "Ce qui déclenche l'accord : audit IA gratuit, plan d'accompagnement concret, références d'agents IA (dossier patient, e-learning)"
+          how: "« Si je vous propose un diagnostic IA gratuit avec notre CTO, qu'est-ce qu'il devrait contenir pour que vous puissiez le présenter à votre CEO ? »"
+        -
+          section: objections
+          what: 'Les deux objections réelles (qualité offshore, décalage horaire) et ce qui les lèverait'
+          how: "« Quand vous dites que la qualité n'était pas au rendez-vous, qu'est-ce qui avait manqué concrètement : les profils, les tests, la communication ? »"
+      best:
+        -
+          quote: "Bonjour Camille, c'est Alex Morgan d'Etixio, je reviens vers vous après votre TMA réussie pour vous présenter nos équipes IA et CTO offshore qui pourraient accélérer votre projet SmartPlanner."
+          why: "Rappel du succès de la TMA et mention du projet SmartPlanner : le contexte client est posé d'entrée."
+      worst:
+        -
+          quote: 'Merci Camille, je vous envoie tout de suite la brochure et les références. Au plaisir, bonne journée et à bientôt.'
+          why: "Le vendeur raccroche alors que la cliente vient de demander deux fois une visio avec le CTO : le seul objectif de closing de l'appel est perdu."
+          better: '« Avec plaisir, je vous propose deux créneaux cette semaine pour une visio de 30 minutes avec Mathieu, notre CTO : jeudi 10 h ou vendredi 14 h, lequel vous arrange ? »'
+      tips:
+        - "Ouvrir par trois questions avant toute offre : « Où en est SmartPlanner ? », « Qu'est-ce que le départ de votre CTO change pour vous ? », « Qui décide et pour quand ? » — le besoin IA/CTO et Marc Léger seraient sortis en deux minutes."
+        - 'Ne plus jamais annoncer de tarif ni de délai en appel : dire « pas de tarif public, un catalogue sous 24 h ouvrées et un ordre de grandeur après la visio CTO », et remplacer « dès demain / semaine prochaine / 24 h/24 » par « démarrage en 4 à 8 semaines, +2 h de décalage avec Madagascar en hiver, francophones, relais entre nos trois sites ».'
+        - "Répondre à l'objection qualité par des faits, pas par un slogan : profils vus et validés par le client, revue de code systématique, tests automatisés, intégration continue, démonstrations régulières, passation encadrée — et citer les vrais cas IA (agent de synthèse de dossier patient, plateforme e-learning) au lieu d'inventer fintech et e-commerce."
+      speech:
+        voice: true
+        talk_share: 36
+        seller_words: 255
+        persona_words: 447
+        questions: 2
+        open_questions: 2
+        fillers: 0
+        filler_words: {}
+        longest: 33
+        wpm: 156
+        reply_delay: 17
+      speech_comment: "36 % des mots pour le vendeur mais 156 mots/minute et un pitch répété : il parle vite pour placer son catalogue, ne pose que 2 questions, et c'est la cliente qui mène la découverte et réclame le rendez-vous."
+  -
+    seller: manager
+    days_ago: 13
+    scenario:
+      title: 'Retard de livraison critique – l’équipe dédiée d’Etixio sous tension'
+      type: unhappy_client
+      difficulty: 1
+      minutes: 8
+      context: 'Vous recevez un appel d’un responsable de projet d’une ETI agroalimentaire de 400 salariés à Clermont‑Ferrand. L’équipe dédiée d’Etixio (basée à Madagascar) travaille sur le module de suivi de production depuis six mois et le client est très irrité : bug bloquant en production, départ du développeur principal, réponses lentes à cause du décalage horaire et facturation contestée. Vous devez désamorcer la colère, identifier les causes réelles et proposer un plan d’action réaliste.'
+      goal: 'Rétablir la confiance du client en identifiant les causes du dysfonctionnement et en convenant d’un plan d’action immédiat.'
+      objectives:
+        - 'Désamorcer la colère du client sans se justifier excessivement'
+        - 'Comprendre le vrai problème : identifier les points de friction (bug, turnover, communication)'
+        - 'Faire accepter un plan d’action concret (recrutement d’un remplaçant, mise en place d’un point quotidien, ajustement de la facturation)'
+      material: |-
+        De : Julien Lemoine <julien.lemoine@nutri-innovation.fr>
+        Envoyé : 2026‑11‑12 09:45
+        À : contact@etixio.com
+        Objet : Problèmes critiques sur le projet “TraceProd”
+
+        Bonjour,
+
+        Nous rencontrons plusieurs difficultés majeures sur le projet TraceProd :
+
+        1.   Le 08/11, le ticket #8423 (bug : perte de données lors de l’enregistrement d’un lot) est resté sans réponse et le correctif n’est pas encore en prod, alors que le délai était le 10/11.
+        2.   Le développeur senior, M. R. (Lead Java/Spring), a annoncé son départ le 10/11, avec un préavis de 2 semaines. Aucun remplaçant n’a encore été présenté.
+        3.   Le reporting quotidien des heures passées (fichier “Timesheet_202311.xlsx”) montre des écarts : nous avons facturé 180 h alors que le tableau indique 150 h.
+        4.   Le décalage horaire impacte la prise en charge des incidents : nos demandes sont traitées en dehors de nos heures d’ouverture (08‑18 h). Nous souhaitons un meilleur alignement.
+        5.   Nous devons livrer le reporting de conformité réglementaire (ISO 22000) d’ici le 31/12 2026. Le retard actuel met en danger notre planning.
+
+        Merci de me rappeler rapidement afin de discuter d’une solution.
+
+        Cordialement,
+        Julien Lemoine
+        Chef de projet – Innovation produit
+        Nutri‑Innovation, Clermont‑Ferrand
+      persona:
+        name: 'Julien Lemoine'
+        role: 'Chef de projet – Innovation produit'
+        company: 'Nutri‑Innovation, secteur agroalimentaire, 400 salariés, Clermont‑Ferrand'
+        personality: 'Julien est très méthodique et attaché aux échéances ; il parle rapidement lorsqu’il est stressé, utilise des expressions comme « on ne peut pas perdre de temps », et est passionné de cuisine bio, ce qui le rend parfois plus détendu quand on parle de recettes.'
+        gender: m
+        tone: stressed
+      opening: 'Bonjour, c’est Julien Lemoine de Nutri‑Innovation. J’appelle car nous avons un problème urgent sur le projet TraceProd, et je n’ai pas le temps d’attendre !'
+      brief:
+        budget: 'Le budget mensuel actuel est de 4 800 €/développeur (5 développeurs = 24 000 €/mois). Un dépassement de 10 % serait déjà critique. Il n’a pas de marge pour un nouveau développeur supplémentaire sans remise.'
+        pain: 'Le vrai pain est la mise en production du module de conformité ISO 22000 qui doit être livrée avant le 31/12 ; le bug et le départ du lead menacent la délibération de la certification.'
+        decision: 'La décision finale revient à la Direction Générale et au Responsable Qualité, mais Julien peut faire avancer le plan d’action technique immédiatement s’il obtient l’accord du CTO d’Etixio. La décision finale sera prise d’ici le 20/11.'
+        objections: |-
+          1. Le coût de la facturation : on ne comprend pas les 30 h supplémentaires.
+          2. Le décalage horaire : nos équipes ne peuvent plus attendre les réponses le lendemain.
+          3. Le turnover : on ne veut plus perdre du temps à former de nouveaux profils.
+        'yes': 'Julien dira oui si Etixio propose : (i) un remplacement du lead sous 5 jours ouvrés, (ii) un point quotidien à 09 h CET, (iii) une révision de la facturation avec un avoir de 5 % sur le mois en cours.'
+        secret: 'Nutri‑Innovation vient de recevoir un appel d’un concurrent (une ESN locale) qui propose un développeur senior à 150 €/jour, soit 30 % moins cher, mais sans garantie de continuité. Julien hésite déjà à rester avec Etixio ; il attend un geste fort pour rester.'
+        setup: 'Julien connaît Etixio depuis 6 mois ; il sait que l’équipe est offshore à Madagascar, qu’il peut voir les profils et valider les arrivées, et que le modèle est celui d’une équipe dédiée. Il a déjà un visio prévue le 15/11 avec le CTO d’Etixio, mais il veut une réponse immédiate.'
+      situation:
+        key: client_mecontent
+        label: 'Client mécontent'
+        emoji: 😤
+        family: client
+        direction: incoming
+        material: "Le mail du client et l'état du projet"
+        pitch: "Un client d'Etixio (une équipe dédiée travaille pour lui à Madagascar ou à Maurice depuis des mois) appelle, énervé : retard de livraison, bug en production, développeur qui part, réponses lentes à cause du décalage horaire, facture contestée… Le matériel est son mail et une note sur l'état du projet. Une partie du problème vient peut-être de son côté."
+        objectives:
+          - 'Désamorcer la colère sans se justifier'
+          - 'Comprendre le vrai problème'
+          - "Faire accepter un plan d'action concret"
+      workspace:
+        calendar:
+          -
+            when: '2026-11-16 09:00'
+            minutes: 60
+            what: 'Réunion interne – Planning Q4'
+          -
+            when: '2026-11-16 14:00'
+            minutes: 30
+            what: 'Débrief audit qualité'
+          -
+            when: '2026-11-17 10:00'
+            minutes: 60
+            what: 'Visio projet TraceProd – CTO Etixio'
+          -
+            when: '2026-11-17 15:00'
+            minutes: 45
+            what: 'Formation interne – Sécurité alimentaire'
+          -
+            when: '2026-11-18 11:00'
+            minutes: 60
+            what: 'Appel fournisseur ERP'
+          -
+            when: '2026-11-18 16:00'
+            minutes: 30
+            what: 'Point équipe dev – suivi tickets'
+          -
+            when: '2026-11-19 09:30'
+            minutes: 45
+            what: 'Réunion direction – Validation budget'
+          -
+            when: '2026-11-19 14:00'
+            minutes: 60
+            what: "Webinar – Conformité ISO\_22000"
+          -
+            when: '2026-11-20 09:00'
+            minutes: 30
+            what: 'Réunion produit – Déploiement'
+          -
+            when: '2026-11-20 15:00'
+            minutes: 60
+            what: 'Suivi client – Nutri‑Innovation'
+          -
+            when: '2026-11-23 11:00'
+            minutes: 45
+            what: 'Réunion R&D – Projets futurs'
+          -
+            when: '2026-11-23 15:30'
+            minutes: 30
+            what: 'Appel client – Nutri‑Innovation'
+          -
+            when: '2026-11-24 10:00'
+            minutes: 60
+            what: 'Déploiement correctif urgent'
+          -
+            when: '2026-11-24 14:00'
+            minutes: 45
+            what: 'Suivi qualité – Contrôle'
+          -
+            when: '2026-11-27 09:00'
+            minutes: 60
+            what: 'Bilan mensuel – Équipe dédiée'
+          -
+            when: '2026-11-27 16:00'
+            minutes: 30
+            what: 'Préparation roadmap Q1 2027'
+        sources:
+          -
+            key: tickets_support
+            label: 'Tickets support (Jira)'
+            description: 'Liste des tickets ouverts, dates, priorité, affectation'
+            entries:
+              - { title: 'Ticket #8423 – perte de données', when: '2026-11-08', details: [{ name: priority, value: High }, { name: status, value: Open }], note: 'Bug bloquant, impact production ligne 4' }
+              - { title: 'Ticket #8450 – UI tableau de bord', when: '2026-11-10', details: [{ name: priority, value: Medium }, { name: status, value: 'In progress' }], note: 'Demandé par le service qualité' }
+              - { title: 'Ticket #8465 – API connexion ERP', when: '2026-11-12', details: [{ name: priority, value: Low }, { name: status, value: Closed }], note: 'Résolu le 13/11' }
+          -
+            key: timesheets
+            label: 'Timesheets (Excel)'
+            description: 'Compte‑rendu mensuel des heures facturées par développeur'
+            entries:
+              - { title: 'Timesheet Nov 2026 – Dev 1', when: '', details: [{ name: hours, value: '35' }, { name: rate, value: '200 €' }], note: '' }
+              - { title: 'Timesheet Nov 2026 – Dev 2', when: '', details: [{ name: hours, value: '45' }, { name: rate, value: '200 €' }], note: '' }
+              - { title: 'Timesheet Nov 2026 – Dev 3', when: '', details: [{ name: hours, value: '40' }, { name: rate, value: '200 €' }], note: '' }
+          -
+            key: contracts
+            label: 'Contrat d’équipe dédiée'
+            description: 'Conditions de facturation, SLA de disponibilité, procédure de remplacement'
+            entries:
+              - { title: 'Clause 4 – Facturation mensuelle', when: '', details: [{ name: monthly_rate_per_dev, value: '4 800 €' }], note: 'Inclut 160 h/mois' }
+              - { title: 'Clause 7 – Remplacement', when: '', details: [{ name: notice_period, value: '2 semaines' }], note: 'Remplacement sous 10 jours ouvrés' }
+              - { title: 'Clause 9 – Communication', when: '', details: [{ name: response_time, value: '24 h' }], note: 'Points quotidiens possibles sur demande' }
+          -
+            key: budget
+            label: 'Budget projet TraceProd'
+            description: 'Allocation mensuelle et marge autorisée'
+            entries:
+              - { title: 'Budget Nov 2026', when: '', details: [{ name: total_allocated, value: '30 000 €' }, { name: margin_allowed, value: '5 %' }], note: 'Pas de dépassement > 5 %' }
+              - { title: 'Budget Déc 2026', when: '', details: [{ name: total_allocated, value: '35 000 €' }], note: 'Livraison finale avant 31/12' }
+    lines:
+      -
+        speaker: seller
+        text: 'Bonjour Julien, je suis [Nom] d’Etixio, responsable du suivi client. Je vous appelle immédiatement pour comprendre vos urgences sur TraceProd et convenir d’un plan d’action concret.'
+        second: 11
+        voice_ms: 10600
+      -
+        speaker: persona
+        text: 'Bonjour. Enfin quelqu’un qui prend ça au sérieux. On a un bug bloquant en production depuis le 8 novembre, le correctif n’est toujours pas livré alors que le délai était le 10, et notre lead Java annonce son départ. Là, on ne peut pas perdre de temps.'
+        second: 11
+      -
+        speaker: seller
+        text: 'Écoutez, le bug #8423 est vraiment critique ; notre équipe a rencontré un problème technique imprévu, et le développeur qui partait était déjà sur un autre projet, d’où le retard.'
+        second: 40
+        voice_ms: 11754
+      -
+        speaker: persona
+        text: 'Ça, c’est exactement le genre de réponse qui m’inquiète. Un problème technique imprévu, personne ne me prévient, et le correctif n’est pas en prod. Concrètement, qui prend le ticket en main aujourd’hui, et quand est-ce qu’il passe en production ?'
+        second: 40
+      -
+        speaker: seller
+        text: 'Écoutez, Julien, le ticket est maintenant assigné à notre senior disponible ; on travaille dessus et on prévoit une mise en prod d’ici la fin de semaine, je vous confirme rapidement.'
+        second: 68
+        voice_ms: 12138
+      -
+        speaker: persona
+        text: 'Fin de semaine, ça veut dire quoi exactement ? Parce que le 15 j’ai déjà une visio avec votre CTO, et j’ai besoin d’une réponse claire avant. Et il y a autre chose qui ne passe pas : on nous a facturé 180 heures alors que le tableau n’en montre que 150.'
+        second: 68
+      -
+        speaker: seller
+        text: 'Écoutez, Julien, je vais vérifier immédiatement les heures facturées, et je recontacte notre équipe technique ; je vous reviens d’ici deux heures avec un point détaillé.'
+        second: 100
+        voice_ms: 10215
+      -
+        speaker: persona
+        text: 'Deux heures, très bien, je note. Mais je vous préviens tout de suite : le vrai sujet, derrière ce bug, c’est notre mise en production du module de conformité ISO 22000, qui doit être livrée avant le 31 décembre. Si on rate ça, c’est la certification qui saute. Alors j’ai besoin d’un plan, pas juste d’un point.'
+        second: 100
+      -
+        speaker: seller
+        text: 'Écoutez, Julien, on va mobiliser immédiatement notre équipe senior ; je vous envoie ce matin le planning détaillé et je reviens d’ici deux heures avec le suivi des heures.'
+        second: 133
+        voice_ms: 11369
+      -
+        speaker: persona
+        text: 'Un planning, ça m’intéresse, mais il faut que ce soit tenu. Parce qu’on a déjà perdu du temps à former des profils qui partent. Là, le lead s’en va, et personne ne me dit qui le remplace. Qui reprend la main sur le module de conformité, concrètement ?'
+        second: 133
+      -
+        speaker: seller
+        text: 'Écoutez, Julien, notre senior qui reste disponible va immédiatement prendre en charge le module conformité ; je vous envoie dès maintenant le planning détaillé et je reviens dans deux heures.'
+        second: 163
+        voice_ms: 11754
+      -
+        speaker: persona
+        text: 'D’accord, mais je veux être sûr d’une chose : ce senior, il est chez vous depuis quand, et il connaît déjà le code de TraceProd ? Parce que si c’est quelqu’un qui débarque, on repart de zéro et je ne peux pas me le permettre avec l’échéance.'
+        second: 163
+      -
+        speaker: seller
+        text: 'Je vous confirme que notre senior, déjà intégré depuis trois mois, connaît le code ; il prendra le lead dès maintenant, et nous instaurerons un point quotidien à 9 h CET, je vous envoie le planning d’ici 30 minutes.'
+        second: 193
+        voice_ms: 13677
+      -
+        speaker: persona
+        text: 'Attendez, un point quotidien à 9 heures, ça c’est une bonne idée, ça change tout pour mes équipes. Mais il faut que ça tienne, parce qu’on est déjà en décalage : nos demandes sont traitées en dehors de nos horaires, 8‑18, et on ne peut plus attendre la réponse du lendemain.'
+        second: 193
+      -
+        speaker: seller
+        text: 'Très bien, Julien : je confirme le point quotidien à 9 h CET, je lance immédiatement le recrutement d’un remplaçant senior, et je vous envoie d’ici 30 minutes le planning détaillé et le correctif du bug.'
+        second: 227
+        voice_ms: 13292
+      -
+        speaker: persona
+        text: 'Un remplaçant, très bien. Mais je vous dis les choses franchement : il nous faut ce remplaçant sous cinq jours ouvrés, pas dans un mois. Et sur la facturation, on ne peut pas en rester là — ces 30 heures en trop, il faut les revoir, avec un geste sur le mois en cours.'
+        second: 227
+      -
+        speaker: seller
+        text: 'Très bien, Julien, je vous envoie le planning, le correctif d’ici 30 minutes, le recrutement en 5 jours et un ajustement de facturation ; merci de votre confiance, à bientôt.'
+        second: 261
+        voice_ms: 10985
+      -
+        speaker: persona
+        text: 'Attendez, ne raccrochez pas si vite. Un ajustement de facturation, ça veut dire quoi au juste ? J’ai besoin d’un chiffre, pas d’une promesse. Et puis franchement, j’ai aussi une ESN locale qui me propose un senior à cent cinquante euros par jour, donc il me faut un vrai geste pour rester.'
+        second: 261
+    ended_by: seller
+    seconds: 292
+    revealed:
+      - pain
+      - objections
+      - 'yes'
+    actions: {}
+    score: 31
+    debrief:
+      criteria:
+        discovery:
+          label: 'Découverte du besoin'
+          score: 3
+          comment: "Le vendeur n'a posé aucune question sur le contexte, l'échéance ISO 22000 ou le budget : c'est le client qui a apporté seul le bug, le turnover, l'écart de facturation et l'enjeu de certification."
+        questions:
+          label: 'Questions ouvertes'
+          score: 2
+          comment: "Deux questions ouvertes seulement, noyées dans des blocs de promesses, et aucune relance sur les 30 heures d'écart, le remplaçant ou le budget."
+        listening:
+          label: 'Écoute et reformulation'
+          score: 3
+          comment: "Il laisse parler le client mais ne rebondit pas : à « le vrai sujet, c'est notre mise en production du module de conformité ISO 22000 », il répond par un planning, pas par une exploration de l'enjeu."
+        objections:
+          label: 'Traitement des objections'
+          score: 2
+          comment: "Objection facturation (« j'ai besoin d'un chiffre, pas d'une promesse ») et concurrence ESN à 150 €/jour laissées sans réponse ; l'objection est accueillie par une nouvelle promesse, pas creusée — récurrence signalée dans 4 des 5 derniers débriefs."
+        value:
+          label: 'Proposition de valeur'
+          score: 2
+          comment: "Il promet « le correctif d'ici 30 minutes » et « le recrutement en 5 jours » sans base contractuelle, et un « ajustement de facturation » sans chiffre, alors que l'offre ne garantit ni délai court ni remplacement gratuit ; seul le point quotidien à 9 h CET est un vrai argument de l'offre."
+        closing:
+          label: 'Closing / prochaine étape'
+          score: 2
+          comment: "Il raccroche sur des promesses non chiffrées sans verrouiller de créneau, et c'est le client qui doit le retenir : « Attendez, ne raccrochez pas si vite » ; aucun RDV posé dans l'agenda."
+      summary: "Appel de crise sur un projet d'équipe dédiée : le vendeur a su rester calme et a lâché une bonne concession (point quotidien à 9 h CET), mais il a répondu aux faits par des justifications puis par une cascade de promesses non tenables, sans jamais qualifier le budget, le décideur ni l'échéance ISO 22000. Le client a dû poser lui-même les vraies questions et a révélé en fin d'appel une ESN locale à 150 €/jour, restée sans traitement. Niveau : débutant sur la découverte et la valeur, l'appel n'a pas rétabli la confiance."
+      next_step: false
+      outcome: "Le client attend un point détaillé sous deux heures et un chiffre sur la facturation, sans qu'aucun rendez-vous ni engagement ferme n'ait été verrouillé."
+      result: "Colère contenue mais confiance non rétablie : promesses en l'air, concurrence non traitée"
+      objectives:
+        -
+          objective: 'Désamorcer la colère du client sans se justifier excessivement'
+          status: partial
+          evidence: "Le client se calme (« Enfin quelqu'un qui prend ça au sérieux ») mais la justification « notre équipe a rencontré un problème technique imprévu » déclenche « Ça, c'est exactement le genre de réponse qui m'inquiète »."
+        -
+          objective: 'Comprendre le vrai problème : identifier les points de friction (bug, turnover, communication)'
+          status: partial
+          evidence: "Les trois frictions sont évoquées, mais c'est le client qui les apporte (« le vrai sujet, derrière ce bug, c'est notre mise en production du module de conformité ISO 22000 ») ; le vendeur ne creuse ni l'écart de 30 h ni le remplacement."
+        -
+          objective: 'Faire accepter un plan d’action concret (recrutement d’un remplaçant, mise en place d’un point quotidien, ajustement de la facturation)'
+          status: partial
+          evidence: 'Le point quotidien à 9 h CET est accepté (« ça change tout pour mes équipes ») et le client exige le remplaçant sous 5 jours, mais la facturation reste sans chiffre et le vendeur raccroche avant de verrouiller le plan.'
+      goal: partial
+      missed:
+        -
+          section: budget
+          what: "Le budget de 4 800 €/développeur/mois (24 000 €/mois) et l'absence de marge pour un profil supplémentaire sans remise."
+          how: "« Sur ce projet, quel est le budget mensuel que vous avez validé, et jusqu'où peut-il bouger si on doit ajouter un profil ? »"
+        -
+          section: decision
+          what: "La décision revient à la DG et au Responsable Qualité, arbitrage d'ici le 20/11, Julien peut avancer avec l'accord du CTO."
+          how: "« Qui valide le plan d'action de votre côté, et à quelle date doit-il être arbitré pour tenir le 31/12 ? »"
+        -
+          section: secret
+          what: "L'ESN locale à 150 €/jour et l'hésitation de Julien à rester chez Etixio."
+          how: "« Vous avez d'autres options en parallèle ? Qu'est-ce qui vous ferait rester malgré l'écart de prix ? »"
+      best:
+        -
+          quote: 'nous instaurerons un point quotidien à 9 h CET'
+          why: "Seul argument de l'offre réellement mobilisé (point à heure fixe, lead francophone) : il produit un effet immédiat, le client dit que « ça change tout pour mes équipes »."
+      worst:
+        -
+          quote: "je vous envoie le planning, le correctif d'ici 30 minutes, le recrutement en 5 jours et un ajustement de facturation ; merci de votre confiance, à bientôt."
+          why: 'Empile trois promesses hors offre (correctif en 30 min, recrutement en 5 jours, ajustement non chiffré) et raccroche sans verrouiller de créneau, obligeant le client à le retenir.'
+          better: "« Je ne peux pas vous promettre un correctif en 30 minutes ni un remplaçant en 5 jours sans validation : ce que je fais, c'est un point avec notre CTO aujourd'hui à 17 h pour vous donner une date ferme de mise en prod et le nom du lead qui reprend le module, et je vous rappelle à 18 h avec le détail des 30 heures. On cale ce créneau maintenant ? »"
+      tips:
+        - "Ouvrir par une reconnaissance d'impact sans justification (« Vous avez un bug bloquant depuis le 8 et un lead qui part : je comprends que ce soit intenable »), puis poser une seule question : « Reprenons dans l'ordre, qu'est-ce qui vous coûte le plus aujourd'hui ? »"
+        - "Ne jamais lâcher un délai sans base : remplacer « correctif d'ici 30 minutes » et « recrutement en 5 jours » par un engagement tenable (point CTO aujourd'hui, date ferme de mise en prod, profil présenté et validé par le client, passation encadrée) et donner un chiffre sur les 30 heures (vérification ligne à ligne + avoir) plutôt qu'un « ajustement »."
+        - "Traiter l'ESN à 150 €/jour de front : « Un senior à 150 €/jour sans continuité, qui repart dans six mois, vous coûte plus cher que le retard qu'il évite ; ce que nous engageons, c'est la passation documentée, le code qui vous appartient et un lead qui connaît déjà TraceProd — et je vous propose qu'on en parle au CTO le 15/11 avec un plan écrit avant le 20/11. »"
+      speech:
+        voice: true
+        talk_share: 36
+        seller_words: 288
+        persona_words: 508
+        questions: 2
+        open_questions: 2
+        fillers: 0
+        filler_words: {}
+        longest: 40
+        wpm: 163
+        reply_delay: 17
+      speech_comment: '36 % des mots pour 2 questions seulement, 0 filler, 163 mots/min : le vendeur parle peu mais ses rares questions sont noyées dans des blocs de promesses, et il laisse le client porter toutes les questions décisives.'
+  -
+    seller: junior
+    days_ago: 10
+    scenario:
+      title: 'Relance proposition équipe dédiée + CTO as a Service – AssurTech Strasbourg'
+      type: closing
+      difficulty: 1
+      minutes: 8
+      context: 'Vous devez rappeler Léa Morel, responsable informatique d’AssurTech, une PME d’assurance de 120 salariés à Strasbourg. Vous avez envoyé la proposition détaillée le 7 novembre après la visio de 30 minutes avec le CTO d’Etixio. Aucun retour après trois semaines. Vous avez quelques éléments d’enquête (budget, tickets, audit) pour préparer votre appel.'
+      goal: 'Obtenir un feedback clair sur la proposition et planifier une prochaine réunion décisionnelle.'
+      objectives:
+        - 'Identifier la raison du silence (budget gelé, concurrence, etc.)'
+        - 'Traiter l’objection principale qui surgira (qualité/offshore, coût, délai)'
+        - 'Convenir d’une date précise pour une décision ou un nouveau rendez‑vous'
+      material: |-
+        Proposition Etixio – 2026‑11‑07
+        Client : AssurTech, 120 salariés, Strasbourg (secteur assurance)
+        Objet : Accompagnement technique offshore
+
+        1️⃣ Équipe dédiée – 7 développeurs full‑stack (Symfony / React) – 4 800 € / mois / personne
+           - Profil senior + 2 mid‑level, 2 juniors (francophones, Madagascar)
+           - Gestion de projet assurée par notre Lead Technique (Paris)
+           - Possibilité d’ajustement (± 2 personnes) chaque trimestre
+
+        2️⃣ Projet en régie – Modernisation du moteur de calcul tarifaire (Java / Spring) – 215 € / jour / développeur
+           - Délai de démarrage : 6 semaines (incl. NDA, accès, mise en place CI/CD)
+           - Facturation au temps passé, estimation : 120 jours ≈ 25 800 €
+
+        3️⃣ CTO as a Service – 2 jours / semaine (8 h) – 3 200 € / mois
+           - Élaboration roadmap 6‑12 mois, réduction dette technique, gouvernance CI/CD
+           - Support aux équipes internes (revue de code, standards)
+
+        Délais de démarrage : 4 à 8 semaines après signature.
+        Code, dépôts et documentation restent la propriété du client.
+        RGPD : clause contractuelle type, hébergement EU, anonymisation des données.
+
+        Prochaine étape : visio de suivi de 30 min avec notre CTO.
+      persona:
+        name: 'Léa Morel'
+        role: 'Responsable Informatique'
+        company: 'AssurTech, secteur assurance, 120 salariés, Strasbourg'
+        personality: 'Léa est méthodique et posée, elle préfère analyser chaque option avant de répondre. Elle parle calmement, pose beaucoup de questions pour être sûre de comprendre les enjeux. Passionnée de cyclisme, elle cite souvent « prendre le bon itinéraire » comme métaphore de ses décisions professionnelles.'
+        gender: f
+        tone: careful
+      opening: 'Bonjour, Léa Morel d’AssurTech, je vous écoute ?'
+      brief:
+        budget: 'Le projet global est plafonné à 140 000 € sur 12 mois (incluant le CTO as a Service). Le CFO veut s’assurer que le coût offshore reste inférieur aux offres locales (environ 200 000 €).'
+        pain: 'L’équipe interne est débordée par la modernisation du moteur tarifaire, et la dette technique commence à impacter les délais de mise sur le marché des nouveaux produits d’assurance.'
+        decision: 'Le CFO a le dernier mot, mais il nécessite l’avis du DSI et du Responsable Sécurité IT. Le processus décisionnel dure 3 semaines après réception de toutes les réponses aux questions.'
+        objections: '1. « Je crains que la qualité du code soit inférieure à ce que nous attendons, surtout avec des développeurs hors UE. » 2. « Le délai de 4 à 8 semaines me paraît long ; nous avons besoin de résultats rapidement. »'
+        'yes': 'Un nouveau rendez‑vous de 30 min avec le CTO d’Etixio, pendant lequel Léa pourra obtenir des exemples concrets de livrables (extrait de code, revue de sécurité) et un plan détaillé de gouvernance.'
+        secret: 'Le CFO envisage de réduire le budget global de 20 % suite à une réallocation interne, mais n’en a pas encore informé le DSI. Si Léa découvre ce point, elle pourrait accélérer la décision en négociant un ajustement de l’offre (réduction du nombre de développeurs senior).'
+        setup: 'Léa connaît Etixio grâce à la visio du 7 novembre ; elle a transmis l’offre à son comité de direction, mais aucune réponse n’est revenue. Elle attend un retour du CFO qui vient de revenir d’un congé.'
+      situation:
+        key: relance_devis
+        label: "Relance d'une proposition sans réponse"
+        emoji: ⏳
+        family: negotiation
+        direction: outgoing
+        material: 'La proposition envoyée'
+        pitch: "Une proposition (équipe dédiée, projet en régie, CTO as a Service) a été envoyée il y a trois semaines après la visio avec le CTO, sans nouvelles depuis. Le commercial relance. Le silence a une raison cachée : un concurrent, un budget gelé, un décideur qui a changé, une crainte sur l'offshore non exprimée."
+        objectives:
+          - 'Comprendre la raison du silence'
+          - "Traiter l'objection réelle"
+          - 'Obtenir une date de décision'
+      workspace:
+        calendar:
+          -
+            when: '2026-11-16 09:00'
+            minutes: 60
+            what: 'Réunion hebdo équipe IT (AssurTech)'
+          -
+            when: '2026-11-16 14:30'
+            minutes: 45
+            what: 'Point projet moteur tarifaire'
+          -
+            when: '2026-11-17 10:00'
+            minutes: 30
+            what: 'Débrief réunion CFO (absent)'
+          -
+            when: '2026-11-17 15:00'
+            minutes: 60
+            what: 'Audit interne sécurité (IT)'
+          -
+            when: '2026-11-18 11:00'
+            minutes: 60
+            what: 'Formation interne équipes dev'
+          -
+            when: '2026-11-19 09:30'
+            minutes: 30
+            what: 'Suivi tickets support (CRM)'
+          -
+            when: '2026-11-20 13:00'
+            minutes: 45
+            what: 'Réunion budgétaire (CFO)'
+          -
+            when: '2026-11-23 09:00'
+            minutes: 45
+            what: 'Stand‑up sprint (dev)'
+          -
+            when: '2026-11-24 11:00'
+            minutes: 30
+            what: 'Réunion juridique (RGPD)'
+          -
+            when: '2026-11-25 14:00'
+            minutes: 60
+            what: 'Demo interne nouvelle fonctionnalité'
+          -
+            when: '2026-11-26 10:00'
+            minutes: 30
+            what: 'Point suivi projet IA (data)'
+          -
+            when: '2026-11-27 15:00'
+            minutes: 45
+            what: 'Revues Code (Lead Technique)'
+        sources:
+          -
+            key: tickets_support
+            label: 'Tickets support'
+            description: 'Suivi des incidents liés aux applications internes'
+            entries:
+              - { title: 'Ticket #342 : bug calcul prime', when: '2026-11-14', details: [{ name: priority, value: high }, { name: status, value: open }], note: 'Un bug impacte le calcul des primes, priorité haute, en attente de correction.' }
+          -
+            key: budget_revision
+            label: 'Révision budgétaire'
+            description: 'Décisions récentes sur le budget IT du Q4'
+            entries:
+              - { title: 'Révision budgétaire Q4', when: '2026-11-12', details: [{ name: proposed_cut, value: '20 %' }, { name: approved_by, value: CFO }], note: "Le CFO a validé une réduction de 20 % du budget IT pour le reste de l'année." }
+          -
+            key: security_audit
+            label: 'Audit interne conformité RGPD'
+            description: 'Évaluation interne de conformité RGPD avant audit externe'
+            entries:
+              - { title: 'Audit interne conformité RGPD', when: '2026-11-10', details: [{ name: result, value: pass }, { name: notes, value: 'needs external validation' }], note: 'L’audit a passé, mais nécessite une validation externe pour le certificat.' }
+          -
+            key: project_status
+            label: 'Statut projet moteur tarifaire'
+            description: 'Avancement du projet de modernisation du moteur tarifaire'
+            entries:
+              - { title: 'Moteur tarifaire : 45 % terminé', when: '2026-11-15', details: [{ name: delay, value: '3 weeks' }, { name: risk, value: 'technical debt' }], note: 'Le projet accuse un retard de trois semaines à cause de la dette technique croissante.' }
+    lines:
+      -
+        speaker: seller
+        text: 'Bonjour Léa, c’est [Nom] d’Etixio, je vous appelle suite à notre proposition du 7 novembre et à notre échange avec votre CTO, pour voir si vous avez des questions.'
+        second: 4
+        voice_ms: 11369
+      -
+        speaker: persona
+        text: 'Ah, bonjour. Oui, j’ai bien reçu votre proposition, je l’ai transmise à notre comité de direction. Pour l’instant je n’ai pas encore de retour, le directeur financier était en congé, il vient tout juste de revenir.'
+        second: 4
+      -
+        speaker: seller
+        text: 'D’accord, merci Léa. Avez‑vous besoin de précisions supplémentaires ou d’un document complémentaire avant que le directeur financier puisse examiner la proposition ? Je peux préparer cela rapidement.'
+        second: 30
+        voice_ms: 10600
+      -
+        speaker: persona
+        text: 'Je vous avoue que c’est surtout les aspects techniques qui m’interrogent, avant même le budget. Sur la qualité du code, comment vous garantissez concrètement le niveau, avec des équipes hors UE ? C’est le point qui revient le plus dans nos discussions internes.'
+        second: 30
+      -
+        speaker: seller
+        text: 'Nous mettons en place des revues de code quotidiennes avec notre Lead Technique francophone, des tests automatisés et des standards Symfony/React ; avez‑vous des exigences spécifiques que nous devrions couvrir ?'
+        second: 57
+        voice_ms: 11754
+      -
+        speaker: persona
+        text: 'C’est rassurant sur le principe, mais j’ai besoin de voir du concret, pas seulement la méthode. Un extrait de code réel, une revue de sécurité type, ça me parlerait beaucoup plus. Et puis franchement, le délai de quatre à huit semaines me paraît long, on a besoin de résultats assez vite sur ce projet.'
+        second: 57
+      -
+        speaker: seller
+        text: 'Je comprends, Léa. Je vais préparer un extrait de code et une revue sécurité type ; puis, je vous propose une visio de 30 minutes dès la semaine prochaine pour les discuter ?'
+        second: 90
+        voice_ms: 12138
+      -
+        speaker: persona
+        text: 'Là, vous me parlez directement à l’oreille. Une visio de trente minutes avec votre CTO, avec des exemples concrets de livrables et un plan de gouvernance détaillé, c’est exactement ce qu’il me faudrait pour porter le sujet en comité. Vous auriez des disponibilités quand ?'
+        second: 90
+      -
+        speaker: seller
+        text: 'Très bien, Léa : je suis disponible mardi 19 novembre à 10 h ou jeudi 21 novembre à 14 h. Quelle créneau vous conviendrait le mieux pour la visio avec notre CTO ?'
+        second: 120
+        voice_ms: 10985
+      -
+        speaker: persona
+        text: 'Laissez-moi vérifier mon agenda, un instant. Petite précision, le 19 c’est bien un jeudi dans mon agenda, et j’ai un point de suivi à 9 h 30 qui finit à 10 h. Donc 10 h, c’est un peu juste, disons 10 h 30 plutôt ? Sinon le jeudi 21 à 14 h, mais vérifions — attendez, le 21 tombe un samedi chez moi. On cale le jeudi 19 à 10 h 30, ça vous va ?'
+        second: 120
+      -
+        speaker: seller
+        text: 'Parfait, je bloque donc le jeudi 19 novembre à 10 h 30 pour la visio avec notre CTO. Je vous envoie immédiatement une invitation calendrier avec le lien de connexion.'
+        second: 160
+        voice_ms: 10215
+      -
+        speaker: persona
+        text: 'Attendez, je vérifie mon calendrier avant de confirmer. Parfait, donc jeudi 19 à 10 h 30, c’est bien libre. Je vous confirme, je bloque ce créneau. C’est noté, jeudi 19 novembre à 10 h 30, trente minutes avec votre CTO. Je vous envoie aussi de mon côté les questions du directeur financier pour qu’on puisse avancer en parallèle. Merci pour votre rappel, bonne journée.'
+        second: 160
+      -
+        speaker: seller
+        text: 'Parfait, je vous envoie tout de suite l’invitation avec le lien, ainsi que le code d’exemple et la revue sécurité ; je reste à votre disposition d’ici là. Bonne journée.'
+        second: 195
+        voice_ms: 11754
+      -
+        speaker: persona
+        text: 'Très bien, je guette tout ça. Bonne journée à vous aussi.'
+        second: 195
+    ended_by: persona
+    seconds: 195
+    revealed:
+      - pain
+      - objections
+      - 'yes'
+    actions:
+      -
+        tool: check_calendar
+        summary: '2026-11-19'
+        data:
+          date: '2026-11-19'
+        second: 120
+      -
+        tool: check_calendar
+        summary: '2026-11-21'
+        data:
+          date: '2026-11-21'
+        second: 120
+      -
+        tool: check_calendar
+        summary: '2026-11-19'
+        data:
+          date: '2026-11-19'
+        second: 160
+      -
+        tool: book_meeting
+        summary: '2026-11-19 10:30 · Visio de suivi Etixio – CTO (livrables et gouvernance)'
+        data:
+          date: '2026-11-19'
+          time: '10:30'
+          minutes: 30
+          subject: 'Visio de suivi Etixio – CTO (livrables et gouvernance)'
+        second: 160
+    score: 43
+    debrief:
+      criteria:
+        discovery:
+          label: 'Découverte du besoin'
+          score: 3
+          comment: "Le vendeur apprend que le CFO était en congé et revient tout juste, mais n'explore ni le budget, ni le processus de décision, ni l'échéance du comité : il s'arrête à « avez-vous besoin de précisions »."
+        questions:
+          label: 'Questions ouvertes'
+          score: 3
+          comment: "Quatre questions seulement, dont une seule ouverte (« avez-vous besoin de précisions supplémentaires ou d'un document complémentaire »), et aucune question sur le budget, le calendrier de décision ou les critères du comité."
+        listening:
+          label: 'Écoute et reformulation'
+          score: 6
+          comment: "Il laisse Léa dérouler ses deux objections et reformule (« Je comprends, Léa »), mais il n'exploite pas la perche du CFO tout juste revenu ni le « j'ai besoin de voir du concret »."
+        objections:
+          label: 'Traitement des objections'
+          score: 3
+          comment: "Sur la qualité, il ne donne que la méthode (revues de code, tests, standards) sans preuve ni les arguments de l'offre (propriété du code, NDA, RGPD/CTE, passation encadrée, références) ; sur le délai de 4 à 8 semaines, il ne répond pas du tout et enchaîne sur la visio."
+        value:
+          label: 'Proposition de valeur'
+          score: 4
+          comment: "La visio CTO correspond au besoin exprimé par Léa, mais le vendeur ne relie pas l'offre à son enjeu (dette technique, délais de mise sur le marché) et promet un « extrait de code » et une « revue sécurité type » qui ne sont pas des livrables standards de l'offre."
+        closing:
+          label: 'Closing / prochaine étape'
+          score: 5
+          comment: "Un créneau daté est bien verrouillé (jeudi 19 novembre 10 h 30, 30 min, invitation annoncée), mais c'est Léa qui a demandé la visio et proposé de porter le sujet en comité ; le vendeur n'a fait que proposer des créneaux ensuite."
+      summary: "Relance téléphonique de 4 minutes : Léa explique le silence par le retour de congé du CFO, soulève la qualité du code offshore puis le délai de 4 à 8 semaines, et le vendeur obtient une visio CTO datée — mais c'est elle qui l'a demandée. Le vendeur reste au niveau de la méthode, n'explore ni budget ni processus de décision et laisse l'objection délai sans réponse : profil de commercial junior, correct sur la forme, encore faible sur les objections et la découverte."
+      next_step: true
+      outcome: "Une visio de suivi de 30 minutes avec le CTO est fixée au jeudi 19 novembre à 10 h 30, avec promesse d'extrait de code et de revue sécurité, mais sans aucune visibilité sur le budget, le processus de décision ni la date de décision du comité."
+      result: 'Visio CTO obtenue le 19/11 à 10 h 30, mais décision toujours hors de portée'
+      objectives:
+        -
+          objective: 'Identifier la raison du silence (budget gelé, concurrence, etc.)'
+          status: partial
+          evidence: "Léa donne d'elle-même la raison (« je n'ai pas encore de retour, le directeur financier était en congé, il vient tout juste de revenir ») ; le vendeur n'a rien creusé derrière : ni budget, ni concurrence, ni échéance du comité."
+        -
+          objective: 'Traiter l’objection principale qui surgira (qualité/offshore, coût, délai)'
+          status: missed
+          evidence: "Sur la qualité, il répond par la méthode seule (« revues de code quotidiennes avec notre Lead Technique francophone, des tests automatisés et des standards Symfony/React ») alors que Léa réclame « du concret, pas seulement la méthode » ; sur le délai (« le délai de quatre à huit semaines me paraît long »), il n'apporte aucune réponse et enchaîne sur la visio."
+        -
+          objective: 'Convenir d’une date précise pour une décision ou un nouveau rendez‑vous'
+          status: reached
+          evidence: 'Créneau verrouillé et confirmé par Léa : « jeudi 19 novembre à 10 h 30, trente minutes avec votre CTO », avec invitation calendrier annoncée par le vendeur.'
+      goal: partial
+      missed:
+        -
+          section: budget
+          what: 'Le budget réel : 140 000 € plafonnés sur 12 mois, CTO as a Service inclus, et un CFO qui veut rester sous les ~200 000 € des offres locales.'
+          how: "« Sur quel budget global vous êtes-vous positionnés pour ce projet sur 12 mois, et comment notre proposition s'y inscrit-elle ? »"
+        -
+          section: decision
+          what: "Le processus : le CFO a le dernier mot mais veut l'avis du DSI et du Responsable Sécurité IT, et le cycle de décision est de 3 semaines après réception de toutes les réponses."
+          how: '« Qui doit valider au final, et de quoi avez-vous besoin de notre côté pour que le comité puisse trancher ? À quelle date le comité se réunit-il ? »'
+        -
+          section: secret
+          what: 'La réallocation interne : le CFO envisage de réduire le budget global de 20 %, ce qui ouvrirait une négociation sur le nombre de profils seniors.'
+          how: "« Si l'enveloppe devait être ajustée, préférez-vous réduire le nombre de personnes ou le niveau de séniorité ? »"
+      best:
+        -
+          quote: 'je suis disponible mardi 19 novembre à 10 h ou jeudi 21 novembre à 14 h. Quelle créneau vous conviendrait le mieux pour la visio avec notre CTO ?'
+          why: "Deux créneaux précis, une question fermée simple : c'est ce qui transforme un intérêt en rendez-vous daté."
+      worst:
+        -
+          quote: 'Je comprends, Léa. Je vais préparer un extrait de code et une revue sécurité type ; puis, je vous propose une visio de 30 minutes dès la semaine prochaine pour les discuter ?'
+          why: "L'objection du délai de 4 à 8 semaines passe à la trappe, « dès la semaine prochaine » reste flou, et l'extrait de code et la revue sécurité type ne sont pas des livrables standards de l'offre (l'audit est payant, hors test d'intrusion)."
+          better: '« Sur le délai, je préfère être franc : notre démarrage se situe entre 4 et 8 semaines, le temps des accès et de la mise en place. Pour vous donner un résultat avant, on peut commencer par un audit flash ou un forfait de cadrage de quelques semaines, qui produit un livrable tout de suite. Jeudi 19 à 10 h 30 avec notre CTO pour vous le détailler ? »'
+      tips:
+        - "Traiter l'objection qualité avec les vrais arguments de l'offre, pas seulement la méthode : propriété du code et des dépôts, NDA, RGPD encadré par clauses contractuelles types, passation et remplacement organisés, et une référence concrète (banque malgache, éditeur SaaS de conformité, Gorilla eSIM)."
+        - "Assumer le délai de 4 à 8 semaines et proposer un premier lot court (audit flash ou forfait de cadrage/prototype) qui livre avant le démarrage, au lieu de laisser l'objection sans réponse."
+        - 'Avant la visio du 19, obtenir par écrit les questions du CFO et faire préciser le processus : qui décide, avec quels avis, et à quelle date — pour transformer la visio CTO en décision datée et non en simple présentation.'
+      speech:
+        voice: true
+        talk_share: 38
+        seller_words: 220
+        persona_words: 357
+        questions: 4
+        open_questions: 1
+        fillers: 0
+        filler_words: {}
+        longest: 33
+        wpm: 167
+        reply_delay: 18
+      speech_comment: "38 % des mots, 4 questions dont 1 seule ouverte, 0 filler, 167 mots/min : une parole propre et posée, mais très peu questionnante — le vendeur pilote peu l'échange."
+  -
+    seller: manager
+    days_ago: 6
+    scenario:
+      title: 'Appel sur recommandation – Exploration du support offshore pour AlpineTech à Nice'
+      type: discovery
+      difficulty: 1
+      minutes: 8
+      context: 'Vous devez rappeler Pierre‑Henri Dubois, CTO d’AlpineTech, qui a accepté votre appel après qu’un client satisfait d’Etixio, dirigeant d’une équipe dédiée à Madagascar, l’ait recommandé. Vous n’avez aucune information sur un besoin concret de sa part, il souhaite simplement en savoir plus sur les possibilités d’offshore.'
+      goal: 'Obtenir un créneau de 30 minutes pour une visioconférence avec le CTO d’Etixio.'
+      objectives:
+        - 'Utiliser la recommandation sans en abuser : mentionner la recommandation de Mathieu Girard de façon précise.'
+        - 'Faire émerger un besoin : identifier un projet ou une contrainte technique où une équipe offshore ou un audit pourrait être utile.'
+        - 'Obtenir une suite concrète : confirmer la disponibilité du prospect pour la visio de 30 min.'
+      material: |-
+        Bonjour Pierre‑Henri,
+
+        Je me permets de vous écrire suite à la recommandation de votre collègue, Mathieu Girard, CTO de « EcoFab », qui travaille avec notre équipe dédiée à Madagascar depuis plus d’un an. Il a apprécié notre approche collaborative, la maîtrise des coûts et la qualité du code livré, et il m’a suggéré de vous présenter nos services, notamment nos équipes dédiées et nos audits techniques, qui pourraient soutenir vos projets d’expansion digitale.
+
+        Nous serions ravis d’échanger rapidement afin de comprendre vos besoins éventuels et de vous proposer un premier aperçu gratuit (visio de 30 min avec notre CTO, sans engagement). N’hésitez pas à me dire quel créneau vous conviendrait cette semaine.
+
+        Bien à vous,
+        Marc Giraud Sauveur
+        Directeur Commercial – Etixio
+        contact@etixio.com
+      persona:
+        name: 'Pierre‑Henri Dubois'
+        role: CTO
+        company: 'AlpineTech, industrie (fabrication de composants mécaniques), 2 000 salariés, Nice'
+        personality: 'Pierre‑Henri est détendu et jovial, il aime plaisanter sur les défis du quotidien et évoque souvent sa passion pour la voile le week‑end. Il parle clairement, privilégie les échanges structurés et apprécie la transparence sur les coûts.'
+        gender: m
+        tone: relaxed
+      opening: 'AlpineTech, Pierre‑Henri à l’appareil, comment ça va ?'
+      brief:
+        budget: '150 000 € / an alloués à la modernisation de leurs plateformes internes (ERP, suivi de production). Il compare les coûts offshore (~200 €/jour) à des prestataires locaux (~800 €/jour).'
+        pain: 'Leur ERP actuel, développé en Java/Spring, montre des lenteurs critiques et la maintenance interne (5 développeurs) ne suffit plus, mais ils redoutent la perte de contrôle et les questions RGPD liées à un outsourcing hors de l’UE.'
+        decision: 'La décision finale revient au comité exécutif (directeur financier, CEO) après validation du CTO. Le processus de décision s’étale sur 6 semaines, avec une revue en comité le 15 décembre 2026.'
+        objections: '1. « La qualité du code offshore ? » 2. « Le décalage horaire et la communication ? »'
+        'yes': 'Pierre‑Henri accepterait la visio si le CTO d’Etixio peut présenter un audit technique rapide (flash) de leur ERP et détailler le modèle de gouvernance (code propriété, RGPD, procédures de passation).'
+        secret: 'AlpineTech prévoit de lancer un nouveau projet d’IA industrielle (détection de défauts via vision) en mars 2027 et cherche un partenaire capable d’intégrer des modèles OpenAI/Claude dans leur stack existante.'
+        setup: 'Pierre‑Henri a entendu parler d’Etixio via Mathieu Girard, qui l’a recommandé lors d’un déjeuner. Il n’a jamais travaillé avec de l’offshore et se montre curieux mais prudent. Il est en pleine phase de planification budgétaire pour 2027 et souhaite comprendre les implications d’une collaboration offshore.'
+      situation:
+        key: recommandation
+        label: 'Appel sur recommandation'
+        emoji: 🤝
+        family: prospecting
+        direction: outgoing
+        material: 'Le message du client qui recommande'
+        pitch: "Un client satisfait d'Etixio (il a une équipe dédiée à Madagascar) a recommandé le commercial à une connaissance, dirigeant ou CTO d'une autre entreprise. Le commercial l'appelle. Le persona est bienveillant mais n'a pas de besoin immédiat, ou le croit, et n'a jamais travaillé avec de l'offshore."
+        objectives:
+          - 'Utiliser la recommandation sans en abuser'
+          - 'Faire émerger un besoin'
+          - 'Obtenir une suite concrète'
+      workspace:
+        calendar:
+          -
+            when: '2026-11-16 09:00'
+            minutes: 60
+            what: 'Réunion d’équipe production'
+          -
+            when: '2026-11-16 11:30'
+            minutes: 60
+            what: 'Débrief projet ERP interne'
+          -
+            when: '2026-11-16 14:00'
+            minutes: 30
+            what: 'Appel client fournisseur'
+          -
+            when: '2026-11-17 10:00'
+            minutes: 60
+            what: 'Workshop veille technologique'
+          -
+            when: '2026-11-17 15:00'
+            minutes: 45
+            what: 'Réunion comité projet IA'
+          -
+            when: '2026-11-18 09:30'
+            minutes: 60
+            what: 'Sprint planning dev'
+          -
+            when: '2026-11-18 13:00'
+            minutes: 30
+            what: 'Pause déjeuner'
+          -
+            when: '2026-11-18 16:00'
+            minutes: 60
+            what: 'Suivi budget 2027'
+          -
+            when: '2026-11-19 10:30'
+            minutes: 60
+            what: 'Audit sécurité'
+          -
+            when: '2026-11-19 14:00'
+            minutes: 30
+            what: 'Réunion pilote IA'
+          -
+            when: '2026-11-20 09:00'
+            minutes: 60
+            what: 'Stand‑up quotidien'
+          -
+            when: '2026-11-20 11:00'
+            minutes: 60
+            what: 'Réunion direction'
+          -
+            when: '2026-11-23 10:30'
+            minutes: 60
+            what: 'Revue code ERP'
+          -
+            when: '2026-11-23 14:00'
+            minutes: 45
+            what: 'Appel fournisseur IA'
+          -
+            when: '2026-11-24 09:00'
+            minutes: 60
+            what: 'Sprint review'
+          -
+            when: '2026-11-24 16:00'
+            minutes: 30
+            what: 'Débrief projet IA'
+        sources:
+          -
+            key: erp_issues
+            label: 'Tickets ERP'
+            description: "Liste des incidents et tickets de support liés à l'ERP interne."
+            entries:
+              - { title: 'Ticket #4521 – lenteur tableau de bord', when: '2026-11-02', details: [{ name: priority, value: high }, { name: status, value: open }], note: 'Temps de réponse >10 s, impact sur reporting quotidien.' }
+              - { title: 'Ticket #4478 – erreur de synchronisation DB', when: '2026-10-28', details: [{ name: priority, value: medium }, { name: status, value: closed }], note: 'Résolu via correctif, mais récurrence prévue.' }
+              - { title: 'Ticket #4603 – besoin d’extension module maintenance', when: '2026-11-10', details: [{ name: priority, value: high }, { name: status, value: open }], note: 'Demandé par le service maintenance, besoin d’ajout de champs.' }
+          -
+            key: budget_2027
+            label: 'Plan budgétaire 2027'
+            description: 'Répartition budgétaire IT pour 2027.'
+            entries:
+              - { title: 'Budget modernisation ERP', when: '2026-11-01', details: [{ name: amount, value: 150000€ }, { name: comment, value: 'Prévu pour upgrades et support' }], note: '' }
+              - { title: 'Budget IA industrielle', when: '2026-11-01', details: [{ name: amount, value: 120000€ }, { name: comment, value: 'Prototype vision industrielle' }], note: '' }
+              - { title: 'Budget sécurité & conformité', when: '2026-11-01', details: [{ name: amount, value: 80000€ }, { name: comment, value: 'RGPD, audits, formation' }], note: '' }
+          -
+            key: vendor_contacts
+            label: 'Contacts fournisseurs IT'
+            description: 'Coordonnées des prestataires avec lesquels AlpineTech a déjà travaillé.'
+            entries:
+              - { title: 'Prestataire local – DevOps France', when: '', details: [{ name: name, value: 'TechOps France' }, { name: rate, value: 800€/jour }], note: '' }
+              - { title: 'Offshore low‑cost – Inde', when: '', details: [{ name: name, value: 'GlobalSoft India' }, { name: rate, value: 150€/jour }], note: '' }
+              - { title: 'Consultant freelance – Python', when: '', details: [{ name: name, value: 'Laura Mézard' }, { name: rate, value: 650€/jour }], note: '' }
+          -
+            key: project_ia
+            label: 'Dossier projet IA industrielle'
+            description: 'Spécifications initiales du projet IA de détection de défauts.'
+            entries:
+              - { title: 'Spec IA – Vision industrielle', when: '2026-11-05', details: [{ name: objective, value: "Détecter défauts sur ligne d'assemblage" }, { name: model, value: 'OpenAI Vision' }], note: '' }
+              - { title: 'Feuille de route IA 2027', when: '2026-11-07', details: [{ name: phase1, value: 'Prototype Q1' }, { name: phase2, value: 'Intégration Q2' }], note: '' }
+              - { title: 'Budget IA prévu', when: '2026-11-01', details: [{ name: amount, value: 120000€ }], note: '' }
+    lines:
+      -
+        speaker: seller
+        text: 'Bonjour Pierre‑Henri, c’est Marc Giraud Sauveur d’Etixio ; je vous appelle suite à la recommandation de Mathieu Girard d’EcoFab pour vous présenter nos équipes offshore et nos audits techniques.'
+        second: 4
+        voice_ms: 11369
+      -
+        speaker: persona
+        text: 'Ah, Mathieu ! Oui, il m’en a parlé justement la semaine dernière, au déjeuner. Il était plutôt content de vous, faut croire. Alors, qu’est‑ce que vous faites exactement de ce côté‑là ?'
+        second: 4
+      -
+        speaker: seller
+        text: 'Nous aidons les entreprises comme la vôtre à renforcer leurs équipes tech : développeurs dédiés ou audits, tout en gardant la maîtrise du code. Quels sont les principaux défis techniques que vous rencontrez aujourd’hui ?'
+        second: 29
+        voice_ms: 13292
+      -
+        speaker: persona
+        text: 'Écoutez, on ne va pas se mentir, notre ERP interne en Java traîne la patte, et mes cinq développeurs passent leur temps à éteindre des feux plutôt qu’à avancer. Ça commence à peser, surtout qu’on est en pleine préparation budgétaire pour 2027.'
+        second: 29
+      -
+        speaker: seller
+        text: 'Je comprends, Pierre‑Henri. Pourriez‑vous me préciser quelles parties de l’ERP vous posent le plus problème ? Et seriez‑vous disponible mardi ou mercredi à 10 h pour une visio de 30 minutes ?'
+        second: 59
+        voice_ms: 11369
+      -
+        speaker: persona
+        text: 'Oh, la lenteur surtout, sur le suivi de production : des requêtes qui mettent trente secondes, des exports qui plantent en fin de mois. Mes gars bricolent des contournements, mais ça ne tiendra pas longtemps. Pour la visio, voyons voir… laissez‑moi regarder mon agenda.'
+        second: 59
+      -
+        speaker: seller
+        text: 'D’accord, je comprends. Prenez le temps de vérifier votre agenda ; quel créneau vous conviendrait le mieux cette semaine pour notre visio de 30 minutes ?'
+        second: 88
+        voice_ms: 9446
+      -
+        speaker: persona
+        text: 'Je regarde… mardi 10 h, attends, laissez‑moi vérifier. Alors, mardi 10 h je suis en atelier veille technologique, ça ne le fera pas. Par contre mercredi 11 h je suis libre, ça vous irait ?'
+        second: 88
+      -
+        speaker: seller
+        text: 'Parfait, mercredi à 11 h, c’est noté. Je vous envoie le lien de la visio ainsi qu’un bref aperçu de nos solutions d’audit ERP. À très bientôt, Pierre‑Henri.'
+        second: 111
+        voice_ms: 10985
+      -
+        speaker: persona
+        text: 'Attendez, je note ça de mon côté. Mercredi 11 h, c’est bon pour moi. Mais dites‑moi, votre CTO sera là ? Parce que si je vous dis oui, c’est surtout pour qu’il me parle concrètement de la gouvernance, du RGPD et de la propriété du code.'
+        second: 111
+      -
+        speaker: seller
+        text: 'Oui, notre CTO sera présent, il pourra détailler la gouvernance, le respect du RGPD et confirmer que le code vous appartient intégralement. Je vous envoie tout ça d’ici demain.'
+        second: 141
+        voice_ms: 11754
+      -
+        speaker: persona
+        text: 'Ah, ça, c’est exactement ce que je voulais entendre. Parce que franchement, l’offshore, j’y suis curieux, mais la perte de contrôle me fait un peu tiquer. Bon, très bien, mercredi 11 h, je bloque.'
+        second: 141
+      -
+        speaker: seller
+        text: 'Parfait, je bloque mercredi 11 h, je vous envoie le lien de la visio, le briefing et le guide RGPD ; si vous avez besoin d’un document supplémentaire, dites‑le moi.'
+        second: 166
+        voice_ms: 11369
+      -
+        speaker: persona
+        text: 'Je regarde une dernière fois pour être sûr de ne pas vous raconter de bêtises… mardi 10 h j’ai un atelier, mais mercredi 11 h, c’est bien libre. Noté, alors. Un point quand même : vous pensez pouvoir me dire à quoi ressemble un premier ordre de grandeur côté coûts ?'
+        second: 166
+      -
+        speaker: seller
+        text: 'Nous vous proposerons un premier chiffrage détaillé, basé sur votre volume et vos besoins, d’ici la visio ; ainsi, mercredi 11 h, nous pourrons affiner le budget ensemble.'
+        second: 198
+        voice_ms: 10215
+      -
+        speaker: persona
+        text: 'Entendu, ça me va. Bon, j’ai un bateau qui m’attend ce week‑end, donc je file. Mercredi 11 h, je bloque, et j’attends le lien. À mercredi, Marc, et merci pour l’appel.'
+        second: 198
+      -
+        speaker: seller
+        text: 'Parfait, je vous envoie tout de suite le lien et les documents ; profitez bien de votre week‑end, et à mercredi 11 h. Merci, au revoir, Pierre‑Henri.'
+        second: 221
+        voice_ms: 10600
+      -
+        speaker: persona
+        text: 'Merci à vous, à mercredi !'
+        second: 221
+    ended_by: persona
+    seconds: 221
+    revealed:
+      - pain
+      - 'yes'
+    actions:
+      -
+        tool: check_calendar
+        summary: '2026-11-17'
+        data:
+          date: '2026-11-17'
+        second: 88
+      -
+        tool: check_calendar
+        summary: '2026-11-18'
+        data:
+          date: '2026-11-18'
+        second: 88
+    score: 47
+    debrief:
+      criteria:
+        discovery:
+          label: 'Découverte du besoin'
+          score: 4
+          comment: "Le vendeur a posé une bonne question d'ouverture (« Quels sont les principaux défis techniques que vous rencontrez aujourd'hui ? ») qui a fait sortir l'ERP Java et les 5 développeurs, mais il n'a creusé ni l'impact, ni l'échéance, ni le budget 2027 pourtant évoqué par le client, et a enchaîné sur le closing avant d'avoir fini la découverte."
+        questions:
+          label: 'Questions ouvertes'
+          score: 4
+          comment: "4 questions dont 3 ouvertes, mais deux questions empilées dans la même prise de parole (« Pourriez-vous me préciser quelles parties de l'ERP vous posent le plus problème ? Et seriez-vous disponible mardi ou mercredi à 10 h… »), ce qui coupe la découverte au moment où elle devenait utile."
+        listening:
+          label: 'Écoute et reformulation'
+          score: 5
+          comment: 'Le vendeur rebondit correctement (« Je comprends, Pierre-Henri ») et laisse le client développer ses exemples (requêtes de 30 secondes, exports qui plantent), mais il ne reformule jamais le besoin ni ne relance sur la préparation budgétaire 2027 que le client a lui-même mise sur la table.'
+        objections:
+          label: 'Traitement des objections'
+          score: 2
+          comment: "Le client a posé lui-même le sujet sensible (« l'offshore, j'y suis curieux, mais la perte de contrôle me fait un peu tiquer ») et le vendeur a répondu par une affirmation sèche (« le code vous appartient intégralement ») sans creuser ni mobiliser les vrais arguments de l'offre (clauses contractuelles types, accès nominatifs par rôle, environnements séparés, dépôts et documentation au client, reprise en main à tout moment, NDA) ; les objections qualité offshore et décalage horaire n'ont jamais été abordées."
+        value:
+          label: 'Proposition de valeur'
+          score: 3
+          comment: "La valeur est restée générique (« renforcer leurs équipes tech : développeurs dédiés ou audits ») sans lien avec l'ERP lent ni avec l'audit flash, et surtout deux promesses hors offre : un « premier chiffrage détaillé d'ici la visio » (l'offre ne prévoit qu'un catalogue de prix sous 24 h ouvrées sur demande, puis un ordre de grandeur après la visio CTO) et un « guide RGPD » qui n'existe pas dans l'offre."
+        closing:
+          label: 'Closing / prochaine étape'
+          score: 5
+          comment: "Le créneau de mercredi 11 h est verbalisé et accepté, mais c'est le client qui a proposé l'heure après avoir consulté son agenda, et aucune invitation n'a été envoyée (meetings_booked vide) : la prochaine étape n'est pas verrouillée."
+      summary: "Appel court et courtois où le vendeur obtient un créneau verbal de visio en s'appuyant sur la recommandation de Mathieu Girard, correctement nommée dès la première phrase. Mais la découverte s'arrête à la première réponse du client, aucune objection n'est travaillée et deux promesses hors offre (chiffrage détaillé avant la visio, guide RGPD) fragilisent la suite. Niveau correct sur la forme, insuffisant sur la valeur et la maîtrise de l'offre."
+      next_step: true
+      outcome: "Un créneau verbal de visio mercredi 11 h est accepté par le client, mais rien n'est posé au calendrier et aucun ordre du jour n'est verrouillé."
+      result: "Créneau de visio obtenu à l'oral, mais non verrouillé et entaché de deux promesses hors offre."
+      objectives:
+        -
+          objective: 'Utiliser la recommandation sans en abuser : mentionner la recommandation de Mathieu Girard de façon précise.'
+          status: partial
+          evidence: "« je vous appelle suite à la recommandation de Mathieu Girard d'EcoFab » : la recommandation est nommée précisément dès la première ligne, mais jamais réutilisée ensuite (ni la qualité du code, ni la maîtrise des coûts, ni ce que Mathieu a dit au déjeuner)."
+        -
+          objective: 'Faire émerger un besoin : identifier un projet ou une contrainte technique où une équipe offshore ou un audit pourrait être utile.'
+          status: partial
+          evidence: "Le client a livré lui-même le besoin (« notre ERP interne en Java traîne la patte, et mes cinq développeurs passent leur temps à éteindre des feux », « des requêtes qui mettent trente secondes, des exports qui plantent en fin de mois ») sans que le vendeur ait creusé l'impact, l'échéance ou le budget 2027 évoqué par le client."
+        -
+          objective: 'Obtenir une suite concrète : confirmer la disponibilité du prospect pour la visio de 30 min.'
+          status: reached
+          evidence: "Le client confirme deux fois : « Par contre mercredi 11 h je suis libre, ça vous irait ? » puis « mercredi 11 h, je bloque » ; le vendeur a bien demandé le créneau, même si c'est le client qui a proposé l'heure."
+      goal: partial
+      missed:
+        -
+          section: budget
+          what: '150 000 €/an alloués à la modernisation des plateformes internes, et la comparaison avec des prestataires locaux à ~800 €/jour.'
+          how: "« Vous évoquiez la préparation budgétaire 2027 : quel montant avez-vous prévu pour la modernisation de l'ERP, et comment le comparez-vous à ce que vous coûterait un prestataire local ? »"
+        -
+          section: decision
+          what: 'Décision finale au comité exécutif (directeur financier, CEO) après validation du CTO, processus de 6 semaines avec une revue en comité le 15 décembre 2026.'
+          how: "« Si l'audit et la gouvernance vous convainquent, qui d'autre doit valider, et à quel moment le comité se réunit-il pour arbitrer ? »"
+        -
+          section: objections
+          what: 'Les deux objections classiques non abordées : la qualité du code offshore et le décalage horaire / la communication.'
+          how: "« Qu'est-ce qui vous inquiéterait le plus dans un travail avec une équipe à Madagascar : la qualité du code, ou le décalage et la communication ? »"
+        -
+          section: secret
+          what: "Le projet d'IA industrielle (détection de défauts par vision) prévu en mars 2027, avec intégration de modèles OpenAI/Claude dans leur stack."
+          how: "« Au-delà de l'ERP, quels autres chantiers techniques sont dans les cartons pour 2027 ? »"
+      best:
+        -
+          quote: "je vous appelle suite à la recommandation de Mathieu Girard d'EcoFab"
+          why: "La recommandation est nommée précisément, avec la bonne personne et la bonne entreprise, dès la première phrase : c'est exactement ce qui ouvre la porte."
+        -
+          quote: 'Oui, notre CTO sera présent, il pourra détailler la gouvernance, le respect du RGPD et confirmer que le code vous appartient intégralement.'
+          why: "Réponse alignée sur l'offre réelle (gouvernance, RGPD encadré par contrat, propriété du code au client) et sur la clé du « oui » donnée par le client."
+      worst:
+        -
+          quote: "Nous vous proposerons un premier chiffrage détaillé, basé sur votre volume et vos besoins, d'ici la visio ; ainsi, mercredi 11 h, nous pourrons affiner le budget ensemble."
+          why: "Promesse hors offre : Etixio n'envoie pas de chiffrage détaillé avant la visio CTO, seulement un catalogue de prix sous 24 h ouvrées sur demande, puis un ordre de grandeur après la visio. C'est la 4e occurrence de ce type d'engagement chiffré non tenable (débriefs du 13/11 et du 14/11)."
+          better: "« Je vous envoie dès aujourd'hui notre catalogue de prix et un ordre de grandeur : en offshore, comptez environ 200 € par jour et par développeur, soit 4 000 à 5 000 € par mois selon le profil, contre environ 800 € par jour pour un prestataire local. Mercredi, notre CTO affinera ce chiffrage sur votre ERP. »"
+        -
+          quote: "Pourriez-vous me préciser quelles parties de l'ERP vous posent le plus problème ? Et seriez-vous disponible mardi ou mercredi à 10 h pour une visio de 30 minutes ?"
+          why: 'Deux questions empilées : le closing arrive avant la fin de la découverte et coupe le client au moment où il allait détailler son problème.'
+          better: "« Quelles parties de l'ERP vous posent le plus problème ? » puis, après sa réponse : « Et quel impact cela a-t-il sur votre suivi de production ? » — le créneau se demande en fin d'appel."
+      tips:
+        - "Creuser le besoin avant de closer : après « mes cinq développeurs éteignent des feux », demander l'impact (retards de production, coût, échéance) et le budget 2027 déjà évoqué par le client."
+        - "Traiter l'objection de perte de contrôle avec les vrais arguments de l'offre : clauses contractuelles types pour le hors-UE, accès nominatifs par rôle, environnements séparés, code/dépôts/documentation au client, reprise en main à tout moment, NDA — et proposer que le CTO les détaille mercredi."
+        - "Verrouiller la suite : envoyer l'invitation calendrier dans l'heure, avec un ordre du jour écrit (audit flash de l'ERP, gouvernance, RGPD, propriété du code, ordre de grandeur) et confirmer par mail ; ne jamais promettre de chiffrage détaillé ni de « guide RGPD » avant la visio."
+      speech:
+        voice: true
+        talk_share: 44
+        seller_words: 276
+        persona_words: 346
+        questions: 4
+        open_questions: 3
+        fillers: 0
+        filler_words: {}
+        longest: 36
+        wpm: 165
+        reply_delay: 14
+      speech_comment: '44 % du temps de parole, 0 filler, 165 mots/min, plus longue réplique de 36 mots : forme propre et rythme maîtrisé, mais le vendeur conclut la réunion à la place du client (« À très bientôt, Pierre-Henri ») alors que celui-ci avait encore une question sur les coûts.'
+  -
+    seller: junior
+    days_ago: 3
+    scenario:
+      title: 'Gate‑keeper : convaincre l’assistante du standard d’une PME e‑commerce de 40 salariés à Strasbourg'
+      type: discovery
+      difficulty: 1
+      minutes: 8
+      context: 'Vous devez appeler Boutikify, PME de 40 personnes spécialisée dans la vente en ligne d’articles de maison à Strasbourg. Le DSI Julien Lemaire a lancé un recrutement de 3 développeurs full‑stack pour la refonte du site et cherche à réduire les coûts de 30 % via de l’offshore. Vous avez la fiche prospect sous les yeux et devez obtenir un créneau de 30 minutes avec lui.'
+      goal: 'Obtenir un créneau de 30 minutes avec le DSI Julien Lemaire (ou le CTO) pour présenter la solution Etixio.'
+      objectives:
+        - 'Transformer l’assistante du standard en alliée en montrant que vous comprenez ses contraintes d’agenda et que vous apportez une réelle valeur ajoutée'
+        - 'Décrocher un créneau précis, par ex. mercredi 20 novembre à 15 h ou lundi 27 novembre à 15 h'
+        - 'Obtenir une information clé : niveau de connaissance du client sur l’offshore, budget exact ou critères de sélection'
+      material: |-
+        Boutikify – PME e‑commerce (Strasbourg, 67000) – 40 salariés
+        Chiffre d’affaires 2025 : 8,2 M€
+        Site actuel : Symfony 5 + Vue.js, hébergement AWS
+        Projet annoncé (avril 2026) : refonte complète du front‑end + migration backend vers Symfony 6, mise en place d’un moteur de recherche IA (RAG) pour les fiches produits.
+        Recrutement en cours : 3 développeurs full‑stack senior (expérience 5‑7 ans) – poste à pourvoir d’ici 2 semaines.
+        Budget prévisionnel interne pour l’équipe dédiée : 180 k€ / an (≈ 4 k€/mois par développeur), mais ils cherchent à réduire les coûts de 30 % en externalisant.
+        Contraintes majeures : conformité RGPD (données clients), besoin de livrer avant le Black Friday (fin novembre 2026), aucune tolérance à un turnover élevé.
+        Contact interne : Julien Lemaire, DSI – disponible uniquement les lundis et mercredis après 15 h.
+      persona:
+        name: 'Sophie Durand'
+        role: 'Assistante de direction / Responsable du standard'
+        company: 'Boutikify – e‑commerce, 40 salariés, Strasbourg'
+        personality: 'Sophie est méthodique et un brin méfiante envers les appels non sollicités. Elle aime le café latte et commence chaque journée en consultant le planning de son directeur. Elle insiste toujours sur la clarté : « je ne veux pas perdre le temps du directeur ». Elle a déjà géré plusieurs dossiers de prestataires informatiques et connaît les principaux points de friction (RGPD, turnover, respect des délais).'
+        gender: f
+        tone: careful
+      opening: 'Bonjour, Boutikify, Sophie à l’appareil'
+      brief:
+        budget: 'Budget interne 180 k€/an, objectif de réduction de ~30 % ; devis ESN reçu à 650 €/jour, jugé trop cher.'
+        pain: 'Site actuel lent, temps de réponse qui augmente avant les pics de vente, équipe interne débordée ; un retard menace les ventes du Black Friday.'
+        decision: 'Le DSI a le dernier mot, mais il consulte le CFO pour le budget et le responsable conformité RGPD. Le processus dure environ 3 semaines.'
+        objections: '« On a déjà eu des mauvaises expériences avec des offshore », « Le décalage horaire rend la communication difficile », « On craint de perdre le contrôle du code »'
+        'yes': 'Elle accepterait de bloquer un créneau si vous proposez une visio de 30 minutes avec le CTO d’Etixio, gratuite, où le DSI pourra voir un premier ordre de grandeur et des références dans le même secteur.'
+        secret: 'Le DSI a déjà reçu un devis d’une ESN française à 650 €/jour, ce qui dépasse le budget ; il recherche désespérément une alternative moins chère mais fiable.'
+        setup: 'Sophie sait que le DSI a lancé un gros recrutement et que la direction veut réduire les coûts. Elle a déjà reçu plusieurs appels de cabinets d’externalisation, parfois agressifs. Elle travaille sur le planning du DSI pour novembre, très chargé par le Black Friday.'
+      situation:
+        key: barrage
+        label: 'Le standard fait barrage'
+        emoji: 🚧
+        family: prospecting
+        direction: outgoing
+        material: 'La fiche du prospect visé'
+        pitch: "Le commercial appelle pour joindre le DSI, le CTO ou le dirigeant d'une entreprise ciblée (un signal repéré : recrutement, croissance, projet annoncé). Il tombe sur l'accueil ou l'assistante de direction, dont le métier est de filtrer les démarchages : elle est aimable mais ferme, connaît l'agenda et les sujets du moment, et ne passe personne sans une vraie raison. Ruser ou mentir la braque ; la respecter et en faire une alliée ouvre la porte. Le persona est cette personne au standard, pas le décideur."
+        objectives:
+          - 'Faire de la personne au standard une alliée'
+          - 'Obtenir le décideur, ou un créneau précis pour le rappeler'
+          - 'Repartir avec une information utile (projet, timing, e-mail direct)'
+      workspace:
+        calendar:
+          -
+            when: '2026-11-16 09:00'
+            minutes: 60
+            what: 'Réunion équipe marketing (prep Black Friday)'
+          -
+            when: '2026-11-16 11:30'
+            minutes: 30
+            what: 'Point juridique RGPD avec le DPO'
+          -
+            when: '2026-11-16 14:00'
+            minutes: 60
+            what: 'Débrief recrutement développeurs'
+          -
+            when: '2026-11-16 16:00'
+            minutes: 30
+            what: 'Appel fournisseur hébergement'
+          -
+            when: '2026-11-19 10:00'
+            minutes: 45
+            what: 'Comité projet refonte site'
+          -
+            when: '2026-11-19 13:30'
+            minutes: 60
+            what: 'Déjeuner avec le CFO'
+          -
+            when: '2026-11-19 15:00'
+            minutes: 30
+            what: 'Réunion DSI – Julien Lemaire (disponible après 15 h)'
+          -
+            when: '2026-11-23 11:00'
+            minutes: 30
+            what: 'Suivi tickets support client'
+          -
+            when: '2026-11-23 15:30'
+            minutes: 30
+            what: 'Réunion logistique livraison'
+          -
+            when: '2026-11-24 10:00'
+            minutes: 60
+            what: 'Atelier UX avec l’équipe produit'
+          -
+            when: '2026-11-24 16:00'
+            minutes: 45
+            what: 'Point quotidien avec le DSI'
+          -
+            when: '2026-11-25 09:00'
+            minutes: 30
+            what: 'Call avec partenaire paiement'
+          -
+            when: '2026-11-25 13:00'
+            minutes: 60
+            what: 'Déjeuner réseau professionnel'
+          -
+            when: '2026-11-25 15:00'
+            minutes: 30
+            what: 'Réunion DSI – Julien Lemaire (dispo 15‑16 h)'
+          -
+            when: '2026-11-26 10:30'
+            minutes: 45
+            what: 'Analyse performances site actuel'
+          -
+            when: '2026-11-27 09:00'
+            minutes: 60
+            what: 'Réunion stratégie Black Friday'
+          -
+            when: '2026-11-27 14:00'
+            minutes: 30
+            what: 'Bilan projets en cours'
+          -
+            when: '2026-11-27 16:00'
+            minutes: 30
+            what: 'Point final avant clôture du mois'
+        sources:
+          -
+            key: boutikify_crm
+            label: 'CRM notes'
+            description: 'Notes internes sur le recrutement et les devis IT'
+            entries:
+              - { title: 'Recrutement 3 devs full‑stack – deadline 30‑nov – budget 4 k€/mois par dev', when: '', details: [{ name: Status, value: 'En cours' }, { name: Priorité, value: Haute }], note: 'Le DSI veut finaliser les postes rapidement.' }
+              - { title: 'Demande devis ESN 650 €/jour – refusé (trop cher) ; recherche alternative offshore', when: '', details: [{ name: Devis, value: '650 €/jour' }, { name: Réponse, value: Refusé }, { name: Motif, value: Budget }], note: 'Le besoin d’une solution moins chère est urgent.' }
+              - { title: 'Préférence pour partenaires qui assurent la conformité RGPD, aucune clause de sous‑traitance hors UE', when: '', details: [{ name: Critère, value: RGPD }, { name: Clause, value: 'Pas de sous‑traitance hors UE' }], note: 'Contraintes fortes pour tout prestataire.' }
+          -
+            key: support_tickets
+            label: 'Tickets support'
+            description: 'Incidents techniques liés au site e‑commerce'
+            entries:
+              - { title: 'Ticket #4523 – lenteur page produit, temps de réponse 5 s (target < 2 s) – impact ventes Black Friday', when: '2026-11-14', details: [{ name: 'Temps de réponse', value: '5 s' }, { name: Target, value: '< 2 s' }], note: 'Performance critique avant le pic de ventes.' }
+              - { title: 'Ticket #4530 – bug recherche texte full‑text, aucun résultat pour certains mots‑clés', when: '2026-11-13', details: [{ name: Symptôme, value: 'Résultats nuls' }, { name: Module, value: Recherche }], note: 'Bloque la conversion sur les fiches produits.' }
+              - { title: 'Ticket #4537 – besoin IA pour pré‑remplir fiches produit, demande de proof‑of‑concept', when: '2026-11-12', details: [{ name: Demande, value: 'IA RAG' }, { name: Objet, value: POC }], note: 'Le DSI veut un POC avant le Black Friday.' }
+          -
+            key: fournisseurs
+            label: 'Contrats fournisseurs'
+            description: 'Contrats en cours avec les prestataires cloud et confidentialité'
+            entries:
+              - { title: 'Contrat AWS – clause de résilience, coût mensuel 12 k€', when: '', details: [{ name: 'Coût mensuel', value: '12 k€' }, { name: Clause, value: Résilience }], note: 'Coût important à maîtriser.' }
+              - { title: 'Accord de confidentialité signé avec trois prestataires IT, aucune clause de transfert de code', when: '', details: [{ name: 'Nb prestataires', value: '3' }, { name: Clause, value: 'Pas de transfert de code' }], note: 'Exigence de protection du code source.' }
+              - { title: 'Renouvellement hébergement prévu 01‑2027, possibilité de migration vers cloud privé', when: '', details: [{ name: Date, value: 01‑2027 }, { name: Option, value: 'Migration cloud privé' }], note: 'Opportunité de repenser l’infrastructure.' }
+    lines:
+      -
+        speaker: seller
+        text: "Bonjour Sophie, je suis Jordan Lee d'Etixio. Je vous appelle car nous aidons des PME comme Boutikify à réduire leurs coûts de développement offshore tout en gardant le contrôle du code."
+        second: 4
+        voice_ms: 12523
+      -
+        speaker: persona
+        text: 'Bonjour. Écoutez, on reçoit pas mal d’appels de ce genre en ce moment. Vous avez un nom de famille à me donner, et vous appelez pour quel sujet précisément ?'
+        second: 4
+      -
+        speaker: seller
+        text: 'Je m’appelle Thomas Martin et je souhaite parler à M. Julien Lemaire, votre DSI, au sujet d’une réduction de 30 % sur vos besoins en développement full‑stack.'
+        second: 29
+        voice_ms: 10600
+      -
+        speaker: persona
+        text: 'Thomas Martin, d’accord. Vous savez, le directeur est très pris en ce moment, et je ne veux pas lui faire perdre du temps avec un appel qui n’aboutit à rien. Vous avez déjà travaillé avec des PME e‑commerce de notre taille ?'
+        second: 29
+      -
+        speaker: seller
+        text: 'Oui, nous avons déjà accompagné plusieurs e‑commerces similaires ; pourriez‑vous me mettre directement en relation avec M. Lemaire, s’il vous plaît ?'
+        second: 56
+        voice_ms: 8292
+      -
+        speaker: persona
+        text: 'Là, tout de suite, non : il est en rendez-vous. Et honnêtement, il y a eu plusieurs appels d’externalisation ces dernières semaines, pas toujours très agréables. Concrètement, vous proposez quoi pour nous ?'
+        second: 56
+      -
+        speaker: seller
+        text: 'Nous proposons une équipe senior offshore à 200 €/jour, code 100 % propriétaire, avec un CTO dédié ; pourriez‑vous me donner son créneau ?'
+        second: 78
+        voice_ms: 8292
+      -
+        speaker: persona
+        text: 'Deux cents euros par jour… ça change des devis qu’on a reçus, on nous a proposé six cent cinquante euros la journée par une ESN française, et c’est au‑dessus de ce qu’on peut mettre. Mais justement, on a déjà été échaudés par de l’offshore : comment je sais que vos profils tiennent la route, et qu’ils ne partent pas au bout de six mois ?'
+        second: 78
+      -
+        speaker: seller
+        text: 'Je comprends vos réticences, mais sans parler directement à M. Lemaire, je ne pourrai pas détailler comment nous garantissons la qualité et la stabilité de nos équipes. Pouvez‑vous le mettre en ligne ?'
+        second: 111
+        voice_ms: 12908
+      -
+        speaker: persona
+        text: 'Je comprends votre logique, mais je ne passe pas le DSI en direct comme ça, sans savoir ce que vous avez derrière. Il est débordé : entre le Black Friday et son recrutement, son planning de novembre est plein. Vous ne pouvez pas plutôt me donner deux ou trois éléments concrets, à moi ?'
+        second: 111
+      -
+        speaker: seller
+        text: 'Voici trois points concrets : nos développeurs senior ont 5‑7 ans d’expérience, ils travaillent sous la supervision d’un CTO Etixio, et le code reste 100 % propriétaire, livrable immédiatement.'
+        second: 145
+        voice_ms: 10600
+      -
+        speaker: persona
+        text: 'C’est mieux. Reste que le décalage horaire, c’est souvent ce qui pose problème dans ces montages… et puis on a vraiment besoin que ça avance vite : notre site ralentit à chaque pic de vente, et on doit être prêts avant le Black Friday 2026. Vous démarrez en combien de temps, concrètement ?'
+        second: 145
+      -
+        speaker: seller
+        text: 'Je comprends l’urgence : on peut commencer sous deux semaines. Pourriez‑vous bloquer mercredi 20 novembre à 15 h pour un appel de 30 minutes avec M. Lemaire ?'
+        second: 177
+        voice_ms: 8292
+      -
+        speaker: persona
+        text: 'Attendez, je vérifie son planning. Le 20 novembre, c’est un vendredi, et le DSI ne reçoit que les lundis et mercredis après 15 heures. Par contre, le mercredi 18 à 15 heures, ça peut le faire : je vois qu’il a la place. Mais avant de poser quoi que ce soit, qu’est‑ce que vous lui présentez exactement pendant ces 30 minutes ?'
+        second: 177
+      -
+        speaker: seller
+        text: 'Très bien, je vous envoie immédiatement un aperçu détaillé de notre proposition par email, afin que M. Lemaire puisse le consulter avant de fixer un créneau. Merci, bonne journée.'
+        second: 209
+        voice_ms: 11369
+      -
+        speaker: persona
+        text: 'Non, ne raccrochez pas si vite. Un mail, d’accord, mais ce que je veux savoir c’est ce qui se passe pendant ces 30 minutes, sinon je ne bloque rien du tout. Vous parliez d’un CTO, de références… c’est lui qui présenterait ?'
+        second: 209
+    ended_by: seller
+    seconds: 236
+    revealed:
+      - pain
+      - objections
+      - secret
+    actions:
+      -
+        tool: check_calendar
+        summary: '2026-11-20'
+        data:
+          date: '2026-11-20'
+        second: 177
+    score: 21
+    debrief:
+      criteria:
+        discovery:
+          label: 'Découverte du besoin'
+          score: 1
+          comment: "Aucune découverte : le vendeur n'a jamais exploré la situation de Boutikify (site lent, pics de vente, recrutement en cours, processus de décision) et n'a posé aucune question sur le contexte, se contentant de demander le passage en ligne du DSI."
+        questions:
+          label: 'Questions ouvertes'
+          score: 1
+          comment: '5 questions dont une seule ouverte, toutes orientées « pouvez-vous me mettre en relation avec M. Lemaire » ; aucune question sur le budget, le devis ESN, les critères de sélection ou le calendrier du DSI.'
+        listening:
+          label: 'Écoute et reformulation'
+          score: 3
+          comment: "Le vendeur reprend l'urgence et la réticence (« Je comprends vos réticences », « Je comprends l'urgence ») mais n'exploite pas les informations livrées spontanément par Sophie (devis ESN à 650 €/jour, Black Friday 2026, crainte du turnover) et coupe la dynamique en revenant systématiquement à sa demande de créneau."
+        objections:
+          label: 'Traitement des objections'
+          score: 1
+          comment: "L'objection qualité/turnover (« comment je sais que vos profils tiennent la route, et qu'ils ne partent pas au bout de six mois ? ») est esquivée par un refus de répondre sans le DSI, alors que Sophie demandait explicitement « deux ou trois éléments concrets, à moi » ; l'objection décalage horaire n'est jamais traitée. Erreur récurrente : objections notées 1/10 le 11/11 et 2/10 le 04/11."
+        value:
+          label: 'Proposition de valeur'
+          score: 2
+          comment: "Deux promesses hors offre : « on peut commencer sous deux semaines » (l'offre annonce 4 à 8 semaines) et un tarif lâché sans réserve (« 200 €/jour ») alors qu'aucun tarif public n'existe ; les vrais arguments (passation encadrée, revue de code, tests automatisés, références e-commerce) ne sont pas mobilisés au bon moment."
+        closing:
+          label: 'Closing / prochaine étape'
+          score: 1
+          comment: "Alors que Sophie proposait elle-même le mercredi 18 à 15 h et demandait ce qui serait présenté, le vendeur a envoyé un email et raccroché sans verrouiller le créneau ; aucune réunion n'est posée au calendrier."
+      summary: "Le vendeur n'a pas transformé Sophie en alliée : il a répété sa demande de passage en ligne sans jamais découvrir le besoin ni répondre aux objections qualité et décalage horaire, et a lâché deux promesses hors offre (démarrage en deux semaines, tarif à 200 €/jour). Il a laissé filer un créneau que la cliente proposait elle-même en raccrochant sur un email. Niveau junior confirmé : la seule bonne séquence est la réponse en trois points concrets (expérience, supervision CTO, propriété du code)."
+      next_step: false
+      outcome: "Aucun créneau n'est posé : Sophie a proposé le mercredi 18 à 15 h mais le vendeur a raccroché sur la promesse d'un email, sans verrouiller de rendez-vous."
+      result: 'Créneau proposé par la cliente, perdu par le vendeur'
+      objectives:
+        -
+          objective: 'Transformer l’assistante du standard en alliée en montrant que vous comprenez ses contraintes d’agenda et que vous apportez une réelle valeur ajoutée'
+          status: partial
+          evidence: "Le vendeur répond à sa demande d'éléments concrets (« Voici trois points concrets : nos développeurs senior ont 5-7 ans d'expérience… ») mais ne tient pas compte de sa contrainte d'agenda : il propose un créneau un vendredi, que Sophie corrige (« Le 20 novembre, c'est un vendredi, et le DSI ne reçoit que les lundis et mercredis après 15 heures »)."
+        -
+          objective: 'Décrocher un créneau précis, par ex. mercredi 20 novembre à 15 h ou lundi 27 novembre à 15 h'
+          status: missed
+          evidence: "Sophie propose « le mercredi 18 à 15 heures, ça peut le faire : je vois qu'il a la place », mais le vendeur répond « je vous envoie immédiatement un aperçu détaillé de notre proposition par email… Merci, bonne journée » et met fin à l'appel ; aucune réunion n'est posée au calendrier."
+        -
+          objective: 'Obtenir une information clé : niveau de connaissance du client sur l’offshore, budget exact ou critères de sélection'
+          status: partial
+          evidence: "Sophie livre spontanément le devis ESN (« on nous a proposé six cent cinquante euros la journée par une ESN française, et c'est au-dessus de ce qu'on peut mettre ») et ses craintes offshore, mais le vendeur ne creuse ni le budget, ni le processus de décision, ni les critères de sélection."
+      goal: partial
+      missed:
+        -
+          section: budget
+          what: 'Le budget réel (180 k€/an, objectif de réduction de 30 %) et le devis ESN à 650 €/jour, que Sophie a évoqué sans être interrogée.'
+          how: "« Vous avez reçu un devis à 650 €/jour : c'est quel budget global que vous avez en tête pour cette refonte, et à partir de quel niveau vous considérez que c'est jouable ? »"
+        -
+          section: decision
+          what: "Le décideur réel (le DSI a le dernier mot mais consulte le CFO et le responsable conformité RGPD) et le processus d'environ trois semaines."
+          how: "« Quand M. Lemaire valide une solution comme la nôtre, qui d'autre doit donner son accord — la direction financière, la conformité RGPD ? Et ça prend combien de temps chez vous ? »"
+        -
+          section: 'yes'
+          what: "Ce qui ferait dire oui : une visio de 30 minutes avec le CTO d'Etixio, gratuite, avec un ordre de grandeur et des références du même secteur."
+          how: "« Si je vous propose une visio gratuite de 30 minutes avec notre CTO, avec un premier ordre de grandeur et des références e-commerce, est-ce que c'est le format qui conviendrait à M. Lemaire ? »"
+      best:
+        -
+          quote: "Voici trois points concrets : nos développeurs senior ont 5-7 ans d'expérience, ils travaillent sous la supervision d'un CTO Etixio, et le code reste 100 % propriétaire, livrable immédiatement."
+          why: "Répond précisément à la demande de Sophie (« deux ou trois éléments concrets, à moi ») avec des arguments conformes à l'offre : supervision CTO, propriété du code, séniorité."
+      worst:
+        -
+          quote: "Je comprends l'urgence : on peut commencer sous deux semaines. Pourriez-vous bloquer mercredi 20 novembre à 15 h pour un appel de 30 minutes avec M. Lemaire ?"
+          why: 'Deux erreurs en une phrase : une promesse hors offre (le démarrage est de 4 à 8 semaines) et un créneau non vérifié (le 20 novembre est un vendredi, le DSI ne reçoit que lundi et mercredi après 15 h).'
+          better: '« Sur le démarrage, comptez 4 à 8 semaines entre la validation et la mise en route, donc si vous visez le Black Friday 2026, il faut lancer tôt. M. Lemaire ne reçoit que les lundis et mercredis après 15 h : le mercredi 18 à 15 h, est-ce que je peux compter sur ce créneau ? »'
+      tips:
+        - "Traiter l'objection qualité/turnover avec les vrais arguments de l'offre, dès qu'un interlocuteur le demande : passation encadrée et documentée, remplacement organisé, revue de code systématique, tests automatisés, intégration continue, et une référence comme Gorilla eSIM (web, mobile, plateforme d'affiliation, équipe de cinq) — c'est la 3ᵉ fois que ce tip revient."
+        - "Ne jamais promettre un démarrage en deux semaines : annoncer 4 à 8 semaines et s'en servir pour créer l'urgence (« si vous visez le Black Friday 2026, il faut décider maintenant ») ; et ne pas lâcher « 200 €/jour » comme un tarif public : dire que le prix dépend du profil, de la techno, du format et de la durée, et qu'un catalogue et un ordre de grandeur sont envoyés sous 24 h ouvrées."
+        - "Verrouiller le créneau avant de raccrocher : quand Sophie propose le mercredi 18 à 15 h, confirmer, répéter la date et l'heure, annoncer ce qui sera présenté (visio de 30 minutes avec le CTO, gratuite, avec un ordre de grandeur et des références e-commerce) et envoyer l'invitation dans la foulée."
+      speech:
+        voice: true
+        talk_share: 36
+        seller_words: 230
+        persona_words: 406
+        questions: 5
+        open_questions: 1
+        fillers: 0
+        filler_words: {}
+        longest: 33
+        wpm: 167
+        reply_delay: 17
+      speech_comment: 'Le vendeur parle peu (36 % des mots) mais ses rares prises de parole sont des relances vers le DSI plutôt que des questions de découverte ; aucune hésitation ni tic de langage, débit soutenu (167 mots/minute).'
+  -
+    seller: manager
+    days_ago: 1
+    scenario:
+      title: 'Demande de tarif « 2 développeurs React » – MédiasCo (Marseille)'
+      type: rushed
+      difficulty: 1
+      minutes: 8
+      context: 'Tu viens d’envoyer le catalogue de tarifs d’Etixio à un prospect qui a rempli le formulaire « combien pour deux développeurs React ? ». Il veut comparer plusieurs prestataires (ESN française, freelances, near‑shore) et attend un chiffre ainsi qu’un délai de mise en place. Tu le rappelles aujourd’hui pour préciser son besoin réel et proposer la prochaine étape.'
+      goal: 'Obtenir un rendez‑vous de 30 minutes en visio avec le CTO d’Etixio pour qualifier le besoin et présenter une offre adaptée.'
+      objectives:
+        - 'Qualifier le besoin réel avant de parler prix'
+        - 'Identifier le budget, le décideur final et le calendrier du projet'
+        - 'Obtenir l’accord pour une visio de 30 minutes avec le CTO'
+      material: |-
+        Bonjour,
+
+        Merci de nous avoir contactés via notre formulaire.
+        Nous souhaitons obtenir une estimation tarifaire pour :
+
+        - 2 développeurs spécialisés React (front‑end), avec expérience en Redux et Next.js, pour une mission de 6 mois.
+        - Début souhaité : début octobre 2026.
+        - Nous comparons plusieurs prestataires (ESN française, freelances, near‑shore) et aimerions connaître le coût mensuel moyen ainsi que le délai de mise en place d’une équipe dédiée.
+
+        Merci de nous transmettre votre catalogue de prix et, idéalement, de programmer un échange téléphonique de 15 min pour discuter plus en détail.
+
+        Cordialement,
+        Laurent
+        Responsable Produit, MédiasCo
+      persona:
+        name: 'Laurent Gautier'
+        role: 'Responsable Produit'
+        company: 'MédiasCo, secteur médias & contenus digitaux, 40 salariés, Marseille'
+        personality: 'Curieux et un peu pressé, il parle rapidement et aime les chiffres concrets. Passionné de football, il ne rate jamais un match du soir et compare souvent les offres comme il le ferait pour un pari. Il veut éviter les surprises et s’assure que le prestataire comprend bien les enjeux de son produit.'
+        gender: m
+        tone: wary
+      opening: 'Bonjour, c’est Laurent !'
+      brief:
+        budget: '45 000 € maximum pour 6 mois (soit 7 500 €/mois pour l’ensemble).'
+        pain: 'Leur plateforme de streaming vidéo subit des lenteurs côté front, les développeurs internes sont débordés et la roadmap produit doit être accélérée pour le lancement d’un nouveau service prévu en janvier 2027.'
+        decision: 'Le CTO de MédiasCo (Sophie Morel) donne le feu vert, mais le budget final doit être validé par le Directeur Général (Marc Dupré). La décision doit être prise d’ici le 30 novembre.'
+        objections: '1. « Je crains que la qualité d’un offshore ne soit pas à la hauteur » 2. « Le décalage horaire va pénaliser la collaboration quotidienne »'
+        'yes': 'Un devis détaillé avec un aperçu des profils et la garantie d’un processus de suivi transparent, ainsi qu’une première visio avec le CTO d’Etixio, le convaincront d’avancer.'
+        secret: 'MédiasCo a reçu une offre très basse (≈ 2 500 €/mois) d’un prestataire near‑shore au Maroc, mais le projet nécessite un niveau de conformité RGPD que ce prestataire ne garantit pas.'
+        setup: 'Laurent connaît le nom d’Etixio grâce au formulaire et au catalogue reçu, mais il ne sait pas encore comment fonctionne le modèle d’équipes dédiées. Il a déjà eu une mauvaise expérience avec une petite ESN indienne qui a livré du code de mauvaise qualité et a eu beaucoup de turnover.'
+      situation:
+        key: formulaire_prix
+        label: 'Demande de tarifs sur le site'
+        emoji: 💬
+        family: prospecting
+        direction: outgoing
+        material: 'Le message reçu via le formulaire'
+        pitch: "Un prospect a demandé le catalogue de prix sur le site d'Etixio (souvent en quelques lignes : « combien pour deux développeurs React ? »). Le catalogue lui a été envoyé par e-mail, et le commercial l'appelle comme prévu. Le persona compare plusieurs prestataires (ESN française, freelances, nearshore), veut un chiffre et un délai, et son vrai besoin est différent de ce qu'il a écrit."
+        objectives:
+          - 'Qualifier le besoin avant de parler prix'
+          - 'Identifier le budget, le décideur et le calendrier'
+          - 'Obtenir la visio de 30 minutes avec le CTO'
+      workspace:
+        calendar:
+          -
+            when: '2026-11-16 09:00'
+            minutes: 60
+            what: 'Réunion hebdo équipe produit'
+          -
+            when: '2026-11-16 11:00'
+            minutes: 60
+            what: 'Démo interne UI/UX'
+          -
+            when: '2026-11-16 14:30'
+            minutes: 60
+            what: 'Point avec le CTO intern'
+          -
+            when: '2026-11-17 10:00'
+            minutes: 60
+            what: 'Sprint planning'
+          -
+            when: '2026-11-17 15:00'
+            minutes: 60
+            what: 'Call client partenaire marketing'
+          -
+            when: '2026-11-18 09:30'
+            minutes: 60
+            what: 'Revue backlog'
+          -
+            when: '2026-11-18 13:00'
+            minutes: 60
+            what: 'Formation interne sur Next.js'
+          -
+            when: '2026-11-19 11:00'
+            minutes: 60
+            what: 'Débrief sprint'
+          -
+            when: '2026-11-20 10:00'
+            minutes: 60
+            what: 'Call avec le service juridique'
+          -
+            when: '2026-11-20 16:00'
+            minutes: 60
+            what: 'Réunion finance (budget Q4)'
+          -
+            when: '2026-11-23 10:00'
+            minutes: 60
+            what: 'Démo produit client'
+          -
+            when: '2026-11-23 13:30'
+            minutes: 60
+            what: 'Réunion marketing'
+          -
+            when: '2026-11-24 09:00'
+            minutes: 60
+            what: 'Call avec l’agence de communication'
+          -
+            when: '2026-11-24 15:30'
+            minutes: 60
+            what: 'Review code base (audit interne)'
+          -
+            when: '2026-11-27 11:00'
+            minutes: 60
+            what: 'Présentation finale du sprint'
+        sources:
+          -
+            key: tickets_support
+            label: 'Tickets support front‑end'
+            description: 'Demandes internes et incidents'
+            entries:
+              - { title: 'Lenteur page d’accueil', when: '2026-11-10', details: [{ name: severity, value: high }], note: 'Temps de chargement >5 s, impact sur taux d’abandon.' }
+              - { title: 'Bug pagination React', when: '2026-11-12', details: [{ name: severity, value: medium }], note: 'Pagination ne charge pas les pages suivantes.' }
+              - { title: 'Problème de cache SSR', when: '2026-11-13', details: [{ name: severity, value: low }], note: 'Cache expiré, cause des retards intermittents.' }
+          -
+            key: crm_notes
+            label: 'Notes CRM MédiasCo'
+            description: 'Historique des contacts et exigences'
+            entries:
+              - { title: 'Premier contact – formulaire site', when: '2026-11-06', details: [{ name: source, value: formulaire }], note: 'Demande 2 dev React, 6 mois, budget 45k€.' }
+              - { title: 'Appel précédent – concurrence', when: '2026-11-08', details: [{ name: competitor, value: 'ESN française' }], note: 'Préférence pour qualité, mais tarif > 10 k€/mois.' }
+              - { title: 'Réunion interne – contraintes RGPD', when: '2026-11-09', details: [{ name: requirement, value: 'RGPD compliance' }], note: 'Le client refuse tout prestataire hors UE sans clause forte.' }
+          -
+            key: contracts
+            label: 'Contrats & clauses RGPD'
+            description: 'Clauses contractuelles types pour transferts hors UE'
+            entries:
+              - { title: 'Clause RGPD – stockage UE', when: '2026-01-15', details: [{ name: clause, value: 'Data stored in EU' }], note: 'Obligatoire pour MédiasCo.' }
+              - { title: 'Clause RGPD – anonymisation', when: '2026-02-20', details: [{ name: clause, value: 'Anonymisation where possible' }], note: 'Réduction des risques de fuite.' }
+              - { title: 'Clause RGPD – audit annuel', when: '2026-03-05', details: [{ name: clause, value: 'Annual security audit' }], note: 'Prévu dans le contrat d’Etixio.' }
+          -
+            key: offers
+            label: 'Catalogue prix Etixio'
+            description: 'Tarifs moyens et modalités'
+            entries:
+              - { title: 'Développeur senior React – Madagascar', when: '2026-10-01', details: [{ name: daily_rate, value: 200€ }], note: '≈ 4 500 €/mois.' }
+              - { title: 'Développeur junior React – Île Maurice', when: '2026-10-01', details: [{ name: daily_rate, value: 150€ }], note: '≈ 3 400 €/mois.' }
+              - { title: 'Team dédié 5 pers – mix senior/junior', when: '2026-10-01', details: [{ name: monthly_total, value: '20 000€' }], note: 'Coût moyen 4 000€/pers/mois, incluant suivi CTO.' }
+    lines:
+      -
+        speaker: seller
+        text: 'Bonjour Laurent, je suis Alex Morgan de chez Etixio. Je vous appelle suite à votre demande de devis pour deux développeurs React afin de préciser ensemble vos besoins et envisager la suite.'
+        second: 3
+        voice_ms: 12908
+      -
+        speaker: persona
+        text: 'Ah, Etixio, bonjour ! J’ai bien reçu votre catalogue, merci. Écoutez, je vais être franc, on compare plusieurs pistes en ce moment, donc j’aimerais aller droit au but. Deux développeurs React, six mois, début octobre — vous pouvez me donner un ordre de grandeur du coût mensuel et le délai pour mettre l’équipe en place ?'
+        second: 3
+      -
+        speaker: seller
+        text: 'Bien sûr Laurent, avant de vous donner un chiffre précis, pouvez‑vous me dire quels sont les objectifs clés de ce projet et quels critères vous privilégiez entre coût, réactivité et proximité technique ?'
+        second: 38
+        voice_ms: 12908
+      -
+        speaker: persona
+        text: 'Alors, l’objectif c’est d’accélérer notre roadmap produit côté front — on a une plateforme de streaming vidéo qui rame un peu, et un nouveau service qui doit sortir en janvier 2027. Donc le critère numéro un, c’est vraiment la qualité technique, parce qu’on a déjà été échaudés. Le coût compte, évidemment, mais je ne veux pas refaire l’erreur de prendre du low-cost.'
+        second: 38
+      -
+        speaker: seller
+        text: 'Parfait, Laurent. Pour garantir cette qualité, quelles compétences spécifiques ou expériences supplémentaires (tests, performance, streaming) attendez‑vous de ces développeurs ?'
+        second: 75
+        voice_ms: 7908
+      -
+        speaker: persona
+        text: 'C’est surtout des gens solides sur React, Redux et Next.js, avec une vraie fibre performance — parce que nos lenteurs, elles sont côté front justement, sur du chargement vidéo. Nos développeurs internes sont débordés, ils n’arrivent pas à tout absorber. Vous avez des profils qui ont déjà bossé sur du streaming ou de la vidéo ?'
+        second: 75
+      -
+        speaker: seller
+        text: 'Oui, nous avons des profils ayant optimisé le front pour des plateformes vidéo. Avant d’entrer dans les détails, quel budget mensuel avez‑vous envisagé et qui décide en dernier de ce choix ?'
+        second: 104
+        voice_ms: 12908
+      -
+        speaker: persona
+        text: 'Alors, la décision technique, c’est notre CTO, Sophie Morel, qui donne le feu vert. Mais le budget final, c’est le Directeur Général, Marc Dupré, qui le valide. Et il faut que ce soit bouclé d’ici le 30 novembre, donc on n’a pas des mois devant nous. Côté budget, on est sur une enveloppe globale de 45 000 euros pour les six mois.'
+        second: 104
+      -
+        speaker: seller
+        text: 'Je comprends, Laurent. Avec votre budget, on peut aligner deux profils senior : environ 8 000 €/mois, soit 48 000 € sur 6 mois, et on peut les démarrer dès début octobre. Pour affiner les profils et valider les modalités, je vous propose une visio de 30 minutes avec notre CTO — mercredi 20 novembre à 10 h ? Vous vérifiez votre agenda et me confirmez ?'
+        second: 141
+        voice_ms: 20985
+      -
+        speaker: persona
+        text: 'Attendez, 8 000 euros par mois pour deux, ça fait 48 000 sur six mois, et mon enveloppe est à 45 000. Là on est au‑dessus. Et puis franchement, deux profils senior à ce tarif, c’est cohérent avec la qualité, mais je veux être sûr de ne pas payer des seniors qui n’en sont pas. Laissez‑moi vérifier mon agenda pour le 20.'
+        second: 141
+      -
+        speaker: seller
+        text: 'Je comprends, Laurent. Nous pouvons ajuster à 7 500 €/mois pour deux profils senior, tout en conservant la même expertise. Le 20 novembre à 10 h vous convient‑il ?'
+        second: 186
+        voice_ms: 9831
+      -
+        speaker: persona
+        text: 'Là on est pile dans mon enveloppe, 7 500 sur six mois, ça me va. Deux secondes, je regarde mon agenda pour le 20. Ah, le 20 à 10 h je suis pris, j’ai un point avec le juridique. Vous n’auriez pas 11 h ce même jour ? Ça me laisserait juste le temps de finir.'
+        second: 186
+      -
+        speaker: seller
+        text: 'Parfait, Laurent, 11 h le 20 novembre, c’est noté ; je vous envoie immédiatement le lien de la visio avec notre CTO. À très vite !'
+        second: 218
+        voice_ms: 9062
+      -
+        speaker: persona
+        text: 'Attendez, laissez‑moi vérifier que je suis bien libre à 11 h avant qu’on note quoi que ce soit.'
+        second: 218
+      -
+        speaker: seller
+        text: 'Très bien, prenez le temps de vérifier votre agenda ; dès que vous confirmez, je vous envoie le lien de la visio. Je reste à votre disposition, merci et à très vite.'
+        second: 235
+        voice_ms: 12523
+      -
+        speaker: persona
+        text: 'C’est bon, 11 h je suis libre le 20. Donc on cale la visio de 30 minutes avec votre CTO à 11 h — mais attention, je veux qu’on y parle bien des profils et du suivi, hein. Et il me faudra un devis détaillé derrière.'
+        second: 235
+      -
+        speaker: seller
+        text: 'Parfait, c’est noté : visio de 30 minutes avec notre CTO le 20 novembre à 11 h. Je vous envoie le lien et le devis détaillé d’ici la fin de journée. Merci, à très bientôt !'
+        second: 266
+        voice_ms: 12908
+      -
+        speaker: persona
+        text: 'Parfait, je note le 20 à 11 h. J’attends le lien et le devis, alors. Merci, à bientôt !'
+        second: 266
+    ended_by: persona
+    seconds: 266
+    revealed:
+      - budget
+      - pain
+      - decision
+    actions:
+      -
+        tool: check_calendar
+        summary: '2026-11-20'
+        data:
+          date: '2026-11-20'
+        second: 186
+      -
+        tool: check_calendar
+        summary: '2026-11-20'
+        data:
+          date: '2026-11-20'
+        second: 235
+    score: 62
+    debrief:
+      criteria:
+        discovery:
+          label: 'Découverte du besoin'
+          score: 7
+          comment: "Le vendeur a obtenu l'essentiel du brief : objectif (accélérer la roadmap front, nouveau service en janvier 2027), critère n°1 (la qualité technique), compétences (React, Redux, Next.js, performance), budget (45 000 € sur 6 mois), décideurs (Sophie Morel pour le technique, Marc Dupré pour le budget) et échéance (30 novembre)."
+        questions:
+          label: 'Questions ouvertes'
+          score: 7
+          comment: "Trois questions ouvertes utiles posées une à une (objectifs et critères, compétences attendues, budget et décideur), mais aucune question sur l'existant, sur les prestataires déjà consultés ni sur le décalage horaire ou la conformité, alors que le client compare plusieurs pistes."
+        listening:
+          label: 'Écoute et reformulation'
+          score: 7
+          comment: "40 % du temps de parole, 0 filler, aucune interruption : le vendeur rebondit correctement (« Parfait, Laurent. Pour garantir cette qualité… ») mais n'exploite pas les deux signaux forts du client (« on a déjà été échaudés », « je ne veux pas refaire l'erreur de prendre du low-cost »)."
+        objections:
+          label: 'Traitement des objections'
+          score: 3
+          comment: "Deux objections livrées par le client (mauvaise expérience passée / peur du low-cost, et « je veux être sûr de ne pas payer des seniors qui n'en sont pas ») restent sans traitement : le vendeur répond par une baisse de prix et une affirmation (« tout en conservant la même expertise ») au lieu des vrais arguments de l'offre (profils vus et validés par le client, revue de code, tests automatisés, CI, démonstrations régulières, passation encadrée)."
+        value:
+          label: 'Proposition de valeur'
+          score: 3
+          comment: "Deux promesses hors offre : « on peut les démarrer dès début octobre » alors que le démarrage est de 4 à 8 semaines, et « je vous envoie le lien et le devis détaillé d'ici la fin de journée » alors que l'offre ne prévoit qu'un catalogue sous 24 h ouvrées puis un récapitulatif écrit après la visio CTO ; le prix annoncé en appel (8 000 € puis 7 500 €/mois pour deux) est aussi hors cadre et cassé sans contrepartie."
+        closing:
+          label: 'Closing / prochaine étape'
+          score: 5
+          comment: "Un créneau daté est obtenu (20 novembre, 11 h) mais c'est le client qui propose l'heure après le refus de 10 h, le vendeur a voulu noter avant vérification (« c'est noté ; je vous envoie immédiatement le lien ») et aucune réunion n'apparaît dans l'agenda du client : l'ordre du jour demandé (profils et suivi) et la présence du CTO ne sont pas verrouillés."
+      summary: 'Appel court et plutôt bien mené sur la découverte : le vendeur fait parler le client et ressort objectif, critères, compétences, budget, décideurs et échéance. Mais il annonce deux fois un prix en appel (8 000 € puis 7 500 €/mois pour deux), promet un démarrage début octobre et un devis détaillé le jour même, et laisse les deux objections du client sans réponse. Le créneau du 20 novembre à 11 h est obtenu, mais proposé par le client et non verrouillé par une confirmation écrite.'
+      next_step: false
+      outcome: "Un créneau de visio avec le CTO est évoqué au 20 novembre à 11 h, mais rien n'est confirmé dans l'agenda du client et le vendeur a promis un devis détaillé le jour même, hors offre."
+      result: 'Découverte solide, prix lâché trop tôt, créneau non verrouillé'
+      objectives:
+        -
+          objective: 'Qualifier le besoin réel avant de parler prix'
+          status: reached
+          evidence: "Le vendeur obtient l'objectif (« accélérer notre roadmap produit côté front »), le critère n°1 (« la qualité technique, parce qu'on a déjà été échaudés ») et les compétences (« React, Redux et Next.js, avec une vraie fibre performance ») avant d'annoncer un chiffre."
+        -
+          objective: 'Identifier le budget, le décideur final et le calendrier du projet'
+          status: reached
+          evidence: "Le client donne l'enveloppe (« 45 000 euros pour les six mois »), les deux décideurs (« notre CTO, Sophie Morel, qui donne le feu vert » / « le Directeur Général, Marc Dupré, qui le valide ») et l'échéance (« bouclé d'ici le 30 novembre »)."
+        -
+          objective: 'Obtenir l’accord pour une visio de 30 minutes avec le CTO'
+          status: partial
+          evidence: "Le client accepte le principe et propose lui-même l'heure (« Vous n'auriez pas 11 h ce même jour ? »), mais aucune réunion n'est enregistrée dans son agenda et le vendeur n'a pas verrouillé l'ordre du jour ni la présence du CTO."
+      goal: partial
+      missed:
+        -
+          section: objections
+          what: "La mauvaise expérience passée avec un offshore low-cost et la crainte de payer des seniors qui n'en sont pas"
+          how: "« Vous m'avez dit avoir été échaudés : qu'est-ce qui s'est mal passé exactement, et qu'est-ce qui vous rassurerait aujourd'hui ? »"
+        -
+          section: secret
+          what: "L'offre near-shore marocaine à ≈ 2 500 €/mois et l'exigence de conformité RGPD que ce prestataire ne garantit pas"
+          how: '« Vous comparez plusieurs pistes : sur quels critères les départagez-vous, et y a-t-il des exigences de conformité ou de sécurité qui ne sont pas négociables pour vous ? »'
+        -
+          section: 'yes'
+          what: 'Ce qui déclencherait le oui : un devis détaillé avec aperçu des profils, un processus de suivi transparent et la visio CTO'
+          how: "« Qu'est-ce qui vous ferait dire oui à l'issue de la visio avec notre CTO : quels éléments doivent absolument y figurer ? »"
+      best:
+        -
+          quote: 'Bien sûr Laurent, avant de vous donner un chiffre précis, pouvez‑vous me dire quels sont les objectifs clés de ce projet et quels critères vous privilégiez entre coût, réactivité et proximité technique ?'
+          why: "Il refuse d'entrer dans la comparaison de prix et ouvre la découverte sur les objectifs et les critères de choix : c'est exactement ce qui fait sortir le besoin, le budget et les décideurs."
+      worst:
+        -
+          quote: 'Nous pouvons ajuster à 7 500 €/mois pour deux profils senior, tout en conservant la même expertise.'
+          why: "Il casse son propre prix sans contrepartie, en appel, et répond à la crainte du client (« payer des seniors qui n'en sont pas ») par une simple affirmation, sans aucun argument de l'offre."
+          better: "« Je ne vous donne pas de prix au téléphone : le tarif dépend du niveau des profils et du format. Ce que je peux vous garantir, c'est que vous voyez les profils, vous les rencontrez et vous validez chaque arrivée ; on en reparle avec notre CTO, et vous recevez un récapitulatif écrit avec un ordre de grandeur. »"
+      tips:
+        - "Ne plus jamais annoncer de prix ni de délai de démarrage en appel : c'est la cinquième fois que ce reproche revient en debrief ; dire que le tarif dépend du niveau des profils et du format, et renvoyer au récapitulatif écrit après la visio CTO."
+        - "Traiter les deux objections entendues avec les vrais arguments de l'offre : profils vus, entretiens et validation par le client, revue de code systématique, tests automatisés, intégration continue, démonstrations régulières, passation encadrée et remplacement organisé — et non par une baisse de prix."
+        - "Verrouiller la prochaine étape : envoyer l'invitation d'agenda pendant l'appel pour le 20 novembre à 11 h, avec l'ordre du jour demandé par le client (profils et suivi) et la présence de Sophie Morel, puis confirmer par écrit — et ne promettre qu'un catalogue de prix sous 24 h ouvrées, pas un devis détaillé le jour même."
+      speech:
+        voice: true
+        talk_share: 40
+        seller_words: 311
+        persona_words: 466
+        questions: 6
+        open_questions: 3
+        fillers: 0
+        filler_words: {}
+        longest: 67
+        wpm: 167
+        reply_delay: 18
+      speech_comment: '40 % du temps de parole, 6 questions dont 3 ouvertes, 0 filler, 167 mots/min : la forme est bonne, mais la plus longue réplique (67 mots) enchaîne chiffre, promesse de délai et closing dans le même souffle.'

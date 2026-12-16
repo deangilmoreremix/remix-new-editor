@@ -1,12 +1,25 @@
-import { getRouteForItem } from '../lib/router.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
+import { muapi } from '../lib/muapi.js';
+import { createNotificationsBell } from '../lib/notificationsBell.js';
+import { initNotifications } from '../lib/notifications/index.js';
+import { installMuapiNotifications } from '../lib/notifications/muapiHooks.js';
+import { createNotificationCenter } from './notifications/NotificationCenter.js';
+import { focusAnchorFor } from './studio/StudioFocusBell.js'; // full screen hides this bar: the center then returns focus to the studio's mirror bell
+import { showToast, dismissToast } from '../lib/loading.js';
+import { supabase, rawClient, primeSupabaseIdentity, getSupabaseAccessToken, getClerkUserId } from '../lib/supabase.js';
+import { createChecklistChip } from './ChecklistChip.js';
+import { createSmartVidLogo } from './brand/SmartVidLogo.js';
 
+// App top bar: logo, credit balance, API key and account.
+// Studio navigation lives only in the left side menu (src/components/Sidebar.js),
+// so the top bar deliberately has no menu of its own.
 export function Header(navigate) {
   const header = document.createElement('header');
   header.className = 'w-full flex flex-col z-50 sticky top-0';
 
   const navBar = document.createElement('div');
-  navBar.className = 'w-full h-14 bg-app-bg flex items-center justify-between px-4 md:px-6 border-b border-white/5 backdrop-blur-md';
+  // On phones the side menu's fixed hamburger sits at the top-left, so leave room for it.
+  navBar.className = 'w-full h-14 bg-app-bg flex items-center justify-between pl-16 pr-4 md:px-6 border-b border-white/5 backdrop-blur-md';
 
   const leftPart = document.createElement('div');
   leftPart.className = 'flex items-center gap-6';
@@ -23,229 +36,13 @@ export function Header(navigate) {
     </div>
   `;
   logoContainer.onclick = () => navigate('apps');
+  logoContainer.setAttribute('data-tour', 'logo'); // guided tours (src/lib/tours)
+  logoContainer.setAttribute('role', 'link');
+  logoContainer.setAttribute('aria-label', 'All apps');
 
-  const menu = document.createElement('nav');
-  menu.className = 'hidden lg:flex items-center gap-5 text-[13px] font-bold text-secondary';
-  const items = ['Explore', 'Image', 'Video', 'Tools', 'Storyboard', 'Edit', 'Character', 'Vibe Motion', 'Cinema Studio', 'Cinema Template Studio', 'AI Influencer', 'Smart Video Viral', 'Apps', 'Templates', 'Assist', 'Community', 'Content Library'];
-
-  const links = {};
-
-  const imageDropdownItems = [
-    { label: 'Text to Image', route: 'text-to-image' },
-    { label: 'Image to Image', route: 'image-to-image' },
-  ];
-
-  const videoDropdownItems = [
-    { label: 'Text to Video', route: 'text-to-video' },
-    { label: 'Image to Video', route: 'image-to-video' },
-    { label: 'Video to Video', route: 'video-to-video' },
-    { label: 'Watermark Remover', route: 'video-watermark' },
-  ];
-
-  const createDropdown = (items, parent) => {
-    const dropdown = document.createElement('div');
-    dropdown.className = 'absolute top-full left-0 mt-2 w-56 bg-[#111]/90 backdrop-blur-xl border border-white/10 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 py-2';
-    dropdown.innerHTML = items.map(d => `<a class="block px-4 py-2 text-sm text-secondary hover:text-white hover:bg-white/5 cursor-pointer">${d.label}</a>`).join('');
-    items.forEach((d, i) => {
-      dropdown.children[i].onclick = () => navigate(d.route);
-    });
-    parent.appendChild(dropdown);
-  };
-
-  const toolsDropdownItems = [
-    { label: 'Storyboard', route: 'storyboard-page' },
-    { label: 'Character', route: 'character-page' },
-    { label: 'Vibe Motion', route: 'effects-page' },
-    { label: 'Cinema Studio', route: 'cinema-page' },
-    { label: 'AI Influencer', route: 'influencer-page' },
-    { label: 'Commercial', route: 'commercial-page' },
-    { label: 'Upscale', route: 'upscale-page' },
-  ];
-
-  items.forEach(item => {
-    const link = document.createElement('a');
-    link.textContent = item;
-    link.className = 'hover:text-white transition-all cursor-pointer relative group whitespace-nowrap';
-    if (item === 'Image') link.classList.add('text-white');
-
-    links[getRouteForItem(item)] = link;
-
-    if (item === 'Image') {
-      link.classList.remove('text-white');
-      link.classList.add('text-white', 'dropdown-trigger');
-      link.onclick = () => navigate('text-to-image');
-      
-      const dropdown = document.createElement('div');
-      dropdown.className = 'absolute top-full left-0 mt-2 w-48 bg-[#111]/90 backdrop-blur-xl border border-white/10 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50';
-      dropdown.innerHTML = imageDropdownItems.map(d => `<a class="block px-4 py-2 text-sm text-secondary hover:text-white hover:bg-white/5 cursor-pointer">${d.label}</a>`).join('');
-      
-      imageDropdownItems.forEach((d, i) => {
-        dropdown.children[i].onclick = () => navigate(d.route);
-      });
-      
-      link.appendChild(dropdown);
-    }
-
-    if (item === 'Video') {
-      link.classList.remove('text-white');
-      link.classList.add('text-white', 'dropdown-trigger');
-      link.onclick = () => navigate('text-to-video');
-      
-      const dropdown = document.createElement('div');
-      dropdown.className = 'absolute top-full left-0 mt-2 w-48 bg-[#111]/90 backdrop-blur-xl border border-white/10 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50';
-      dropdown.innerHTML = videoDropdownItems.map(d => `<a class="block px-4 py-2 text-sm text-secondary hover:text-white hover:bg-white/5 cursor-pointer">${d.label}</a>`).join('');
-      
-      videoDropdownItems.forEach((d, i) => {
-        dropdown.children[i].onclick = () => navigate(d.route);
-      });
-      
-      link.appendChild(dropdown);
-    }
-
-    if (item === 'Tools') {
-      link.classList.add('dropdown-trigger');
-      createDropdown(toolsDropdownItems, link);
-    }
-
-    if (item === 'Storyboard') {
-      link.onclick = () => navigate('storyboard-page');
-    } else if (item === 'Character') {
-      link.onclick = () => navigate('character-page');
-    } else if (item === 'Vibe Motion') {
-      link.onclick = () => navigate('effects-page');
-    } else if (item === 'Cinema Studio') {
-      link.onclick = () => navigate('cinema');
-    } else if (item === 'Cinema Template Studio') {
-      link.onclick = () => navigate('cinema-template');
-    } else if (item === 'AI Influencer') {
-      link.onclick = () => navigate('influencer-page');
-    } else if (item === 'Smart Video Viral') {
-      link.onclick = () => navigate('viral');
-    } else if (item === 'Image' || item === 'Video' || item === 'Tools') {
-      // Already handled above
-    } else {
-      link.onclick = () => {
-        const route = getRouteForItem(item);
-        navigate(route);
-      };
-    }
-
-    menu.appendChild(link);
-  });
-
+  // The animated SmartVid logo comes first on the left (plays on load and again on hover); it opens the home page.
+  leftPart.appendChild(createSmartVidLogo({ href: '/', size: 28 }));
   leftPart.appendChild(logoContainer);
-  leftPart.appendChild(menu);
-
-  const mobileMenuBtn = document.createElement('button');
-  mobileMenuBtn.className = 'lg:hidden p-2 text-secondary hover:text-white transition-colors';
-  mobileMenuBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
-
-  const mobileMenu = document.createElement('div');
-  mobileMenu.className = 'lg:hidden fixed inset-0 bg-black/95 z-[100] flex flex-col items-center justify-center gap-4 opacity-0 pointer-events-none transition-opacity duration-300';
-
-  const closeBtn = document.createElement('button');
-  closeBtn.className = 'absolute top-4 right-4 p-2 text-white';
-  closeBtn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-  closeBtn.onclick = () => {
-    mobileMenu.classList.add('opacity-0', 'pointer-events-none');
-    mobileMenu.classList.remove('opacity-100', 'pointer-events-auto');
-  };
-  mobileMenu.appendChild(closeBtn);
-
-  items.forEach(item => {
-    const link = document.createElement('a');
-    link.textContent = item;
-    link.className = 'text-xl font-bold text-secondary hover:text-white transition-colors cursor-pointer';
-    
-    if (item === 'Image' || item === 'Video' || item === 'Tools') {
-      const targetRoute = item === 'Image' ? 'text-to-image' : item === 'Video' ? 'text-to-video' : 'storyboard-page';
-      link.onclick = () => {
-        navigate(targetRoute);
-        mobileMenu.classList.add('opacity-0', 'pointer-events-none');
-        mobileMenu.classList.remove('opacity-100', 'pointer-events-auto');
-      };
-      mobileMenu.appendChild(link);
-      
-      const dropdownItems = item === 'Image' ? imageDropdownItems : item === 'Video' ? videoDropdownItems : toolsDropdownItems;
-      dropdownItems.forEach(d => {
-        const subLink = document.createElement('a');
-        subLink.textContent = '→ ' + d.label;
-        subLink.className = 'text-lg font-bold text-muted hover:text-white transition-colors cursor-pointer';
-        subLink.onclick = () => {
-          navigate(d.route);
-          mobileMenu.classList.add('opacity-0', 'pointer-events-none');
-          mobileMenu.classList.remove('opacity-100', 'pointer-events-auto');
-        };
-        mobileMenu.appendChild(subLink);
-      });
-    } else if (item === 'Storyboard') {
-      link.onclick = () => {
-        navigate('storyboard-page');
-        mobileMenu.classList.add('opacity-0', 'pointer-events-none');
-        mobileMenu.classList.remove('opacity-100', 'pointer-events-auto');
-      };
-      mobileMenu.appendChild(link);
-    } else if (item === 'Character') {
-      link.onclick = () => {
-        navigate('character-page');
-        mobileMenu.classList.add('opacity-0', 'pointer-events-none');
-        mobileMenu.classList.remove('opacity-100', 'pointer-events-auto');
-      };
-      mobileMenu.appendChild(link);
-    } else if (item === 'Vibe Motion') {
-      link.onclick = () => {
-        navigate('effects-page');
-        mobileMenu.classList.add('opacity-0', 'pointer-events-none');
-        mobileMenu.classList.remove('opacity-100', 'pointer-events-auto');
-      };
-      mobileMenu.appendChild(link);
-    } else if (item === 'Cinema Studio') {
-      link.onclick = () => {
-        navigate('cinema');
-        mobileMenu.classList.add('opacity-0', 'pointer-events-none');
-        mobileMenu.classList.remove('opacity-100', 'pointer-events-auto');
-      };
-      mobileMenu.appendChild(link);
-    } else if (item === 'Cinema Template Studio') {
-      link.onclick = () => {
-        navigate('cinema-template');
-        mobileMenu.classList.add('opacity-0', 'pointer-events-none');
-        mobileMenu.classList.remove('opacity-100', 'pointer-events-auto');
-      };
-      mobileMenu.appendChild(link);
-    } else if (item === 'AI Influencer') {
-      link.onclick = () => {
-        navigate('influencer-page');
-        mobileMenu.classList.add('opacity-0', 'pointer-events-none');
-        mobileMenu.classList.remove('opacity-100', 'pointer-events-auto');
-      };
-      mobileMenu.appendChild(link);
-    } else if (item === 'Smart Video Viral') {
-      link.onclick = () => {
-        navigate('viral');
-        mobileMenu.classList.add('opacity-0', 'pointer-events-none');
-        mobileMenu.classList.remove('opacity-100', 'pointer-events-auto');
-      };
-      mobileMenu.appendChild(link);
-    } else {
-      link.onclick = () => {
-        navigate(getRouteForItem(item));
-        mobileMenu.classList.add('opacity-0', 'pointer-events-none');
-        mobileMenu.classList.remove('opacity-100', 'pointer-events-auto');
-      };
-      mobileMenu.appendChild(link);
-    }
-  });
-
-  mobileMenuBtn.onclick = () => {
-    mobileMenu.classList.remove('opacity-0', 'pointer-events-none');
-    mobileMenu.classList.add('opacity-100', 'pointer-events-auto');
-  };
-
-  const existingMobileMenu = document.querySelector('[data-mobile-menu]');
-  if (existingMobileMenu) existingMobileMenu.remove();
-  mobileMenu.setAttribute('data-mobile-menu', '');
-  document.body.appendChild(mobileMenu);
 
   const rightPart = document.createElement('div');
   rightPart.className = 'flex items-center gap-3';
@@ -259,63 +56,89 @@ export function Header(navigate) {
     window.location.reload();
   };
 
-  rightPart.appendChild(mobileMenuBtn);
+  // MuAPI credit balance, refreshed after each generation and when the tab
+  // regains focus. Hidden until a balance has been read.
+  const balanceChip = document.createElement('span');
+  balanceChip.className = 'hidden px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-bold text-secondary whitespace-nowrap';
+  balanceChip.title = 'MuAPI credit balance';
+  const refreshBalance = async () => {
+    try {
+      const balance = await muapi.getBalance();
+      if (balance === null) { balanceChip.classList.add('hidden'); return; }
+      balanceChip.textContent = `$${balance.toFixed(2)}`;
+      balanceChip.classList.remove('hidden');
+    } catch {
+      balanceChip.classList.add('hidden');
+    }
+  };
+  let lastBalanceCheck = 0;
+  const refreshBalanceOnFocus = () => {
+    if (Date.now() - lastBalanceCheck < 30000) return;
+    lastBalanceCheck = Date.now();
+    refreshBalance();
+  };
+  refreshBalanceOnFocus();
+  window.addEventListener('muapi:job-finished', refreshBalance);
+  window.addEventListener('focus', refreshBalanceOnFocus);
+
+  // Notifications: one place raises, stores and presents them (toast, sound, desktop, badge, cross-tab, offline).
+  const getNotifyClient = async () => { await primeSupabaseIdentity(); return supabase; };
+  let center = null;
+  const notifications = initNotifications({
+    getClient: getNotifyClient, getUserId: () => getClerkUserId() || '', showToast, dismissToast, navigate,
+    viewing: () => !!center?.isOpen(), // the list is open and updating live: no toast on top of it
+  });
+  installMuapiNotifications({ muapi, notify: notifications.notify }); // one wrapper covers every generation studio (see muapiHooks.js)
+  center = createNotificationCenter({ store: notifications.store, notifications, navigate, getClient: getNotifyClient, getUserId: () => getClerkUserId() || '' });
+
+  // Unread alerts (owner-only; hidden when signed out). The bell opens the notification center.
+  const bell = createNotificationsBell({
+    navigate,
+    onOpen: (btn) => center.toggle(() => focusAnchorFor(btn)),
+    // A new alert arrived live (this or another device / a server event): refresh the counts and present it once.
+    onInsertRow: (row) => {
+      notifications.store.refresh();
+      if (notifications.isShownHere(row.dedupe_key)) return; // this browser already presented it when it raised it
+      notifications.notify({ type: row.type, category: row.category || 'system', priority: row.priority, title: row.title || row.summary || 'New alert', message: row.title ? row.summary : '', url: row.action_url, dedupe: row.dedupe_key || row.id, persist: false });
+    },
+    getClient: async () => { await primeSupabaseIdentity(); return supabase; },
+    // The signed-in owner's id, read synchronously, so the bell drops alerts for a previous account immediately.
+    getCurrentUserId: getClerkUserId,
+    // Live alerts: the Realtime socket is authenticated with the same minted token as REST calls (null -> polling only).
+    getRealtime: async () => {
+      const userId = getClerkUserId();
+      const token = userId ? await getSupabaseAccessToken() : null;
+      if (!userId || !token || typeof rawClient?.channel !== 'function') return null;
+      await rawClient.realtime.setAuth(token);
+      return { client: rawClient, userId, token };
+    },
+  });
+  notifications.store.subscribe(({ total }) => bell.setCount(total));
+  // Replay the guided tour for the page you are on (src/lib/tours).
+  const tourBtn = document.createElement('button');
+  tourBtn.type = 'button';
+  tourBtn.className = 'grid h-8 w-8 place-items-center rounded-full border border-white/10 text-sm font-bold text-secondary hover:text-white hover:border-white/30 transition-colors';
+  tourBtn.textContent = '?';
+  tourBtn.title = 'Replay the guided tour for this page';
+  tourBtn.setAttribute('aria-label', 'Replay guided tour');
+  tourBtn.setAttribute('data-tour', 'replay');
+  tourBtn.onclick = () => window.dispatchEvent(new CustomEvent('tour:replay', { detail: {} }));
+
+  // "Get started 2/4": the first steps after onboarding (hidden when done or dismissed).
+  rightPart.appendChild(createChecklistChip(navigate).element);
+  rightPart.appendChild(tourBtn);
+  rightPart.appendChild(bell.element);
+  rightPart.appendChild(balanceChip);
   rightPart.appendChild(keyBtn);
 
   const headerAuthSlot = document.createElement('div');
   headerAuthSlot.className = 'flex items-center';
+  headerAuthSlot.setAttribute('data-tour', 'account'); // guided tours (src/lib/tours)
   rightPart.appendChild(headerAuthSlot);
 
   navBar.appendChild(leftPart);
   navBar.appendChild(rightPart);
   header.appendChild(navBar);
-
-  header.addEventListener('route-changed', (e) => {
-    const page = e.detail.page;
-    const imageRoutes = ['image', 'text-to-image', 'image-to-image'];
-    const videoRoutes = ['video', 'text-to-video', 'image-to-video', 'video-to-video', 'video-watermark'];
-    const toolsRoutes = ['storyboard-page', 'character-page', 'effects-page', 'cinema-page', 'influencer-page', 'commercial-page', 'upscale-page'];
-    
-    Object.entries(links).forEach(([route, el]) => {
-      if (route === page || (page.startsWith('template/') && route === 'templates')) {
-        el.classList.add('text-white');
-        el.classList.remove('text-secondary');
-      } else if (imageRoutes.includes(page) && route === 'Image') {
-        el.classList.add('text-white');
-        el.classList.remove('text-secondary');
-      } else if (videoRoutes.includes(page) && route === 'Video') {
-        el.classList.add('text-white');
-        el.classList.remove('text-secondary');
-      } else if (toolsRoutes.includes(page) && route === 'Tools') {
-        el.classList.add('text-white');
-        el.classList.remove('text-secondary');
-      } else if (page === 'storyboard-page' && route === 'Storyboard') {
-        el.classList.add('text-white');
-        el.classList.remove('text-secondary');
-      } else if (page === 'character-page' && route === 'Character') {
-        el.classList.add('text-white');
-        el.classList.remove('text-secondary');
-      } else if (page === 'effects-page' && route === 'Vibe Motion') {
-        el.classList.add('text-white');
-        el.classList.remove('text-secondary');
-      } else if (page === 'cinema' && route === 'Cinema Studio') {
-        el.classList.add('text-white');
-        el.classList.remove('text-secondary');
-      } else if (page === 'cinema-template' && route === 'Cinema Template Studio') {
-        el.classList.add('text-white');
-        el.classList.remove('text-secondary');
-      } else if (page === 'influencer-page' && route === 'AI Influencer') {
-        el.classList.add('text-white');
-        el.classList.remove('text-secondary');
-      } else if (page === 'viral' && route === 'Smart Video Viral') {
-        el.classList.add('text-white');
-        el.classList.remove('text-secondary');
-      } else if (route !== 'Image' && route !== 'Video' && route !== 'Tools') {
-        el.classList.remove('text-white');
-        el.classList.add('text-secondary');
-      }
-    });
-  });
 
   return { header, headerAuthSlot };
 }

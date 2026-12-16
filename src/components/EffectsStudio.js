@@ -4,6 +4,10 @@ import { openSocialPublish } from '../lib/socialPublishHelpers.js';
 import { addCaptionButton } from '../lib/editor/captionActions.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
+import { restyleAction, setActionBusy, setActionRetry } from './studio/studioLayout.js';
+import { createSegmented } from './studio/promptComposer.js';
+import { MotionGraphicsPanel } from './studios/MotionGraphicsPanel.js';
+import { notifyGeneration } from './studio/generationNotifications.js';
 import { AuthModal } from './AuthModal.js';
 import { createUploadPicker } from './UploadPicker.js';
 import { createAttachmentToolbar } from '../lib/attachmentToolbar.js';
@@ -11,7 +15,9 @@ import { createMediaPreview } from './MediaPreview.js';
 import { MediaDetailView } from './MediaDetailView.js';
 import { createInlineInstructions } from './InlineInstructions.js';
 import { i2iModels, i2vModels } from '../lib/models.js';
-import { createHeroSection, getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThumbnailCache } from '../lib/thumbnails.js';
+import { getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThumbnailCache, createStudioHeader } from '../lib/thumbnails.js';
+import { subscribeToGtmThumbnails } from '../lib/gtmThumbnailBridge.js';
+import { createActionRow, createActionPill, setActionPillLabel, arrangeActionRow, ADVANCED_ICON } from './studio/actionRow.js';
 import { mountPersonalizeTrigger, replaceTokensInPrompt } from './personalize/personalizePopover.js';
 import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateThumbnailModal.jsx';
 import { requireEntitlement } from '../lib/clerkEntitlements.js';
@@ -20,14 +26,12 @@ import { saveGeneratedAsset } from '../lib/assets/assetActions.js';
 import { showToast } from '../lib/loading.js';
 import { validateEffectParams, EFFECT_PARAM_SCHEMA, createSliderControl, createAdvancedSection } from '../lib/effectParamValidator.js';
 import { EffectCompositor } from '../lib/editor/effectCompositor.js';
-import { getAssetsForStudio } from '../data/exampleGalleryAssets.js';
-import ExampleGallery from './studios/ExampleGallery.js';
 import { resolveTemplate, loadTemplatePrompt } from '../lib/showcaseTemplateResolver.js';
 import { getAcademyCreateTarget } from '../data/academyStudioAdapters.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
-import { openMonetizationHub } from '../lib/monetizationIntegration.js';
-import { openModelPicker } from '../lib/modelPickerIntegration.js';
+import { createLandingPageButton, openLandingPageFor } from './studio/landingPageAction.js';
+import { createRetargetButton, retargetFor } from './studio/retargetAction.js';
 
 const EFFECT_TABS = [
   { id: 'image-effects', label: 'Image Effects', type: 'i2i', field: 'name' },
@@ -38,6 +42,20 @@ const EFFECT_TABS = [
   { id: 'video-effects', label: 'Video FX v2', type: 'i2v', field: 'name' },
 ];
 
+// MuAPI request schemas (api.muapi.ai/openapi.json) mark `prompt` as required
+// for these effect endpoints (flux-kontext-effects, generate_wan_ai_effects).
+const PROMPT_REQUIRED_TABS = new Set(['flux-kontext-effects', 'ai-video-effects', 'motion-controls']);
+
+// Effect names whose MuAPI enum value is spelled differently from the label
+// we show. The API only accepts its own spelling.
+const API_EFFECT_NAMES = {
+  'Acrylic Ornaments': 'Acryclic Ornaments',
+};
+
+function toApiEffectName(name) {
+  return API_EFFECT_NAMES[name] || name;
+}
+
 function getEffectsForModel(modelId) {
   const allModels = [...i2iModels, ...i2vModels];
   const model = allModels.find(m => m.id === modelId);
@@ -47,9 +65,11 @@ function getEffectsForModel(modelId) {
   return [];
 }
 
-export async function EffectsStudio() {
+async function EffectsCatalogStudio() {
   const container = document.createElement('div');
-  container.className = 'w-full h-full flex flex-col bg-app-bg overflow-hidden relative';
+  // Mobile: the whole studio scrolls (header + effects list + controls stack
+  // taller than the viewport). Desktop: fixed layout with per-panel scrolling.
+  container.className = 'studio-short-scroll w-full h-full flex flex-col bg-app-bg overflow-y-auto overflow-x-hidden md:overflow-hidden relative';
   mountStudioChrome(container, { currentRoute: 'effects' });
 
   let activeTab = EFFECT_TABS[0];
@@ -57,6 +77,9 @@ export async function EffectsStudio() {
   let uploadedUrl = null;
   let uploadedAssetId = null;
   let customThumbnailUrl = getCustomThumbnailFromCache('effects-studio');
+  // GTM Boost → "Make Thumbnail" saves the image for this studio; keep the
+  // in-memory copy in sync so the next generation uses it.
+  subscribeToGtmThumbnails(({ imageUrl }) => { customThumbnailUrl = imageUrl; }, { studioId: 'effects-studio' });
   let comparisonMode = false;
   let lastResultUrl = null;
   let lastResultType = null;
@@ -137,32 +160,7 @@ export async function EffectsStudio() {
 
   const topBar = document.createElement('div');
   topBar.className = 'px-4 md:px-8 pt-6 pb-4 shrink-0';
-  const effectsBanner = createHeroSection('effects', 'h-32 md:h-44 mb-4');
-  if (effectsBanner) {
-    const bannerText = document.createElement('div');
-    bannerText.className = 'absolute bottom-0 left-0 right-0 p-4 z-10';
-    bannerText.innerHTML = '<h1 class="text-2xl md:text-3xl font-black text-white tracking-tight mb-1">Effects Studio</h1><p class="text-white/60 text-xs">Apply 350+ visual effects to your photos and videos</p>';
-    effectsBanner.appendChild(bannerText);
-    topBar.appendChild(effectsBanner);
-
-    // Thumbnail studio button
-    const thumbBtn = document.createElement('button');
-    thumbBtn.type = 'button';
-    thumbBtn.textContent = '🖼 Thumbnail';
-    thumbBtn.title = 'Generate a custom thumbnail';
-    thumbBtn.className = 'btn-action-secondary shrink-0';
-    thumbBtn.onclick = () => {
-      const modal = new TemplateThumbnailModal({
-        studioId: 'effects-studio',
-        layout: 'panel',
-        studioLabel: 'Effects Studio',
-        accentGradient: 'from-violet-500 to-indigo-500',
-      });
-      mountThumbnailModal(modal);
-    };
-  } else {
-    topBar.innerHTML = '<h1 class="text-2xl md:text-3xl font-black text-white tracking-tight mb-1">Effects Studio</h1><p class="text-secondary text-xs mb-4">Apply 350+ visual effects to your photos and videos</p>';
-  }
+  topBar.appendChild(createStudioHeader('effects', 'Effects Studio', 'Apply 200+ motion and visual effects to your photos and videos', 'mb-4'));
 
   const tabRow = document.createElement('div');
   tabRow.className = 'flex gap-2 overflow-x-auto no-scrollbar pb-2';
@@ -177,23 +175,6 @@ export async function EffectsStudio() {
     tabButtons[tab.id] = btn;
     tabRow.appendChild(btn);
   });
-  // Model Picker button
-  const modelPickerBtn = document.createElement('button');
-  modelPickerBtn.type = 'button';
-  modelPickerBtn.textContent = 'AI Pick';
-  modelPickerBtn.title = 'Open intelligent model picker';
-  modelPickerBtn.setAttribute('aria-label', 'Open model picker');
-  modelPickerBtn.className = 'btn-action-secondary shrink-0';
-  modelPickerBtn.addEventListener('click', () => {
-    openModelPicker({
-      currentModelId: activeTab.id,
-      onSelectModel: (id) => {
-      const tab = EFFECT_TABS.find(t => t.id === id);
-      if (tab) switchTab(tab);
-      }
-    }).catch((err) => console.error('[ModelPicker] open failed:', err));
-  });
-  tabRow.appendChild(modelPickerBtn);
 
   topBar.appendChild(tabRow);
 
@@ -204,10 +185,10 @@ export async function EffectsStudio() {
   container.appendChild(topBar);
 
   const bodyArea = document.createElement('div');
-  bodyArea.className = 'flex flex-1 overflow-hidden';
+  bodyArea.className = 'studio-short-body flex shrink-0 md:shrink md:flex-1 md:min-h-0 md:overflow-hidden';
 
   const effectsPanel = document.createElement('div');
-  effectsPanel.className = 'w-full md:w-[340px] lg:w-[400px] shrink-0 overflow-y-auto px-4 md:px-6 pb-6 md:border-r border-white/5';
+  effectsPanel.className = 'w-full max-h-[60vh] md:max-h-none md:w-[340px] lg:w-[400px] shrink-0 overflow-y-auto custom-scrollbar px-4 md:px-6 pb-6 md:border-r border-white/5';
 
   const searchInput = document.createElement('input');
   searchInput.type = 'text';
@@ -217,10 +198,11 @@ export async function EffectsStudio() {
 
   const effectsGrid = document.createElement('div');
   effectsGrid.className = 'grid grid-cols-2 gap-2';
+  effectsGrid.dataset.tour = 'effects-grid'; // guided tours (src/lib/tours)
   effectsPanel.appendChild(effectsGrid);
 
   const previewPanel = document.createElement('div');
-  previewPanel.className = 'hidden md:flex flex-1 flex-col overflow-y-auto';
+  previewPanel.className = 'hidden md:flex flex-1 min-h-0 flex-col overflow-y-auto custom-scrollbar';
 
   const previewTop = document.createElement('div');
   previewTop.className = 'p-4 lg:p-6 flex flex-col gap-4 flex-1';
@@ -304,6 +286,9 @@ export async function EffectsStudio() {
     browsePexelsImages({
       title: 'Select Reference Photo',
       studioName: 'Effects Studio',
+      button: pexelsBtn,
+      attribution: 'pexels-effects-attribution',
+      onRemove: () => picker.clear(),
       onSelect: (asset) => {
         uploadedUrl = asset.src?.large || asset.url || asset.original;
         // Pexels photos are not Asset Library rows — drop any previously
@@ -365,6 +350,27 @@ export async function EffectsStudio() {
     showToast('Download started', 'success');
   };
   outputActions.appendChild(downloadActionBtn);
+
+  // Create landing page: same look as the Download button beside it
+  const landingActionBtn = createLandingPageButton({ like: downloadActionBtn });
+  landingActionBtn.textContent = '▤ Landing page';
+  landingActionBtn.onclick = () => {
+    const url = outputPreview.getUrl();
+    if (!url) { showToast('No result yet', 'warning'); return; }
+    void openLandingPageFor({ url, type: lastResultType === 'video' ? 'video' : 'image', studio: 'effects' }, { toast: (m) => showToast(m, 'warning') });
+  };
+  outputActions.appendChild(landingActionBtn);
+
+  // Retarget: track viewers of a video result and open its follow-up suggestions
+  const retargetActionBtn = createRetargetButton({ like: downloadActionBtn });
+  retargetActionBtn.textContent = '\u21BB Retarget';
+  retargetActionBtn.onclick = () => {
+    const url = outputPreview.getUrl();
+    if (!url) { showToast('No result yet', 'warning'); return; }
+    if (lastResultType !== 'video') { showToast('Retarget works on videos.', 'info'); return; }
+    void retargetFor({ url, type: 'video', studio: 'effects' }, { toast: (m) => showToast(m, 'info') });
+  };
+  outputActions.appendChild(retargetActionBtn);
 
   const addToLibraryBtn = document.createElement('button');
   addToLibraryBtn.type = 'button';
@@ -445,6 +451,7 @@ export async function EffectsStudio() {
   promptRow.className = 'flex items-center gap-3';
   const promptInput = document.createElement('input');
   promptInput.id = 'fx-prompt-input';
+  promptInput.setAttribute('data-studio-prompt', '');
   promptInput.type = 'text';
   promptInput.placeholder = 'Optional prompt...';
   promptInput.className = 'flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm placeholder:text-muted focus:outline-none focus:border-primary/50 transition-colors';
@@ -501,13 +508,12 @@ export async function EffectsStudio() {
     mountThumbnailModal(modal);
     modal.open();
   });
-  promptRow.appendChild(thumbBtn);
 
   const generateBtn = document.createElement('button');
 generateBtn.type = 'button';
   generateBtn.className = 'btn-primary-modern px-[14px] py-2 min-h-[40px] text-[13px] font-bold rounded-2xl inline-flex items-center justify-center gap-1.5 transition-all whitespace-nowrap';
-  generateBtn.textContent = 'Apply Effect';
-  generateBtn.setAttribute('aria-label', 'Apply effect');
+  restyleAction(generateBtn);
+  generateBtn.setAttribute('aria-label', 'Generate with the selected effect');
     promptRow.appendChild(generateBtn);
     const effectsPublishBtn = document.createElement('button');
     effectsPublishBtn.type = 'button';
@@ -515,8 +521,9 @@ generateBtn.type = 'button';
     effectsPublishBtn.className = 'bg-gradient-to-r from-[#6d5efc] to-[#a855f7] text-white px-6 py-2.5 rounded-xl font-black text-sm hover:shadow-glow transition-all whitespace-nowrap';
     effectsPublishBtn.onclick = () => openSocialPublish({ mediaUrl: lastResultUrl, mediaType: lastResultType });
     promptRow.appendChild(effectsPublishBtn);
-    mountPersonalizeTrigger({ controlsContainer: promptRow, getTextarea: () => promptInput, appId: 'effects-studio' });
-    // Enhancement tools overflow menu (Recipes, Monetize, Prompts)
+    const actionRow = createActionRow();
+    const personalizeHandle = mountPersonalizeTrigger({ controlsContainer: actionRow, getTextarea: () => promptInput, appId: 'effects-studio' });
+    // Enhancement tools overflow menu (Recipes, Prompts)
     const enhanceMenu = document.createElement('div');
     enhanceMenu.className = 'overflow-menu shrink-0';
     enhanceMenu.innerHTML = `
@@ -525,7 +532,6 @@ generateBtn.type = 'button';
       </button>
       <div class="overflow-menu__panel">
         <button type="button" class="overflow-menu__item" data-enhance="recipe">📋 Recipes</button>
-        <button type="button" class="overflow-menu__item" data-enhance="monetize">💼 Monetize</button>
         <button type="button" class="overflow-menu__item" data-enhance="prompts">📚 Prompts</button>
       </div>
     `;
@@ -548,11 +554,8 @@ generateBtn.type = 'button';
         const action = item.dataset.enhance;
         if (action === 'recipe') {
           openRecipeModal({
-            onRunRecipe: (url) => {
-            }
+            studio: 'effects'
           }).catch((err) => console.error('[Recipe] open failed:', err));
-        } else if (action === 'monetize') {
-          openMonetizationHub().catch((err) => console.error('[Monetization] open failed:', err));
         } else if (action === 'prompts') {
           openPromptGallery({
             appTheme: 'video-studio',
@@ -581,12 +584,16 @@ generateBtn.type = 'button';
   advancedControls.className = 'flex flex-col gap-3';
 
   // Advanced toggle button
-  const advToggleBtn = document.createElement('button');
-  advToggleBtn.type = 'button';
-  advToggleBtn.className = 'text-[10px] font-bold text-secondary hover:text-white uppercase tracking-wider transition-colors flex items-center gap-1';
-  advToggleBtn.textContent = '⚙ Advanced';
+  const advToggleBtn = createActionPill({ icon: ADVANCED_ICON, label: 'Advanced', id: 'fx-advanced-btn', tooltip: 'Show advanced options' });
   advToggleBtn.setAttribute('aria-expanded', 'false');
-  advancedControls.appendChild(advToggleBtn);
+
+  // Unified action row (matches Image Studio): Thumbnail · Advanced · Personalize
+  arrangeActionRow(actionRow, {
+    thumbnail: thumbBtn,
+    advanced: advToggleBtn,
+    personalize: personalizeHandle?.button,
+  });
+  advancedControls.appendChild(actionRow);
 
   const advContent = document.createElement('div');
   advContent.className = 'hidden flex-col gap-3 p-4 border border-white/5 rounded-xl bg-white/[0.01]';
@@ -597,7 +604,7 @@ generateBtn.type = 'button';
   advToggleBtn.onclick = () => {
     showAdvanced = !showAdvanced;
     advToggleBtn.setAttribute('aria-expanded', String(showAdvanced));
-    advToggleBtn.textContent = showAdvanced ? '⚙ Less' : '⚙ Advanced';
+    setActionPillLabel(advToggleBtn, showAdvanced ? 'Less' : 'Advanced');
     advContent.classList.toggle('hidden', !showAdvanced);
     advContent.style.display = showAdvanced ? 'flex' : 'none';
   };
@@ -1005,7 +1012,7 @@ generateBtn.type = 'button';
   const mobileGenBtn = document.createElement('button');
   mobileGenBtn.type = 'button';
   mobileGenBtn.className = 'btn-primary-modern w-full px-[14px] py-2 min-h-[40px] text-[13px] font-bold rounded-2xl inline-flex items-center justify-center gap-1.5 transition-all';
-  mobileGenBtn.textContent = 'Apply Effect';
+  restyleAction(mobileGenBtn);
   mobileGenBtn.setAttribute('aria-label', 'Apply effect');
   mobileControls.appendChild(mobileGenBtn);
   const mobilePublishBtn = document.createElement('button');
@@ -1172,8 +1179,11 @@ generateBtn.type = 'button';
 
     generateBtn.disabled = true;
     mobileGenBtn.disabled = true;
-    generateBtn.innerHTML = '<span class="animate-spin inline-block mr-2">&#9711;</span> Processing...';
-    mobileGenBtn.innerHTML = generateBtn.innerHTML;
+    setActionBusy(generateBtn, true);
+    setActionBusy(mobileGenBtn, true);
+    const notifyId = `effects:${Date.now()}`;
+    let failed = null;
+    notifyGeneration({ phase: 'start', id: notifyId, studio: 'effects', label: 'Effects Studio' });
 
     outputPreview.showLoading(`Applying "${selectedEffect}"...`);
     mobileOutputPreview.showLoading('Processing...');
@@ -1198,15 +1208,20 @@ generateBtn.type = 'button';
         await generateSingle(controller);
       }
     } catch (err) {
-      outputPreview.showError(`Error: ${err.message}`);
+      failed = err.message || 'Generation failed';
+      outputPreview.showError(failed);
       mobileOutputPreview.showError('Error');
+      showToast(failed, 'error', 5000);
     } finally {
       clearTimeout(timeoutId);
       controller.abort();
       generateBtn.disabled = false;
       mobileGenBtn.disabled = false;
-      generateBtn.textContent = 'Apply Effect';
-      mobileGenBtn.textContent = 'Apply Effect';
+      notifyGeneration(failed
+        ? { phase: 'error', id: notifyId, studio: 'effects', label: 'Effects Studio', message: failed }
+        : { phase: 'success', id: notifyId, studio: 'effects', label: 'Effects Studio' });
+      if (failed) { setActionRetry(generateBtn); setActionRetry(mobileGenBtn); }
+      else { setActionBusy(generateBtn, false); setActionBusy(mobileGenBtn, false); }
     }
   }
 
@@ -1230,7 +1245,7 @@ generateBtn.type = 'button';
     const params = {
       model: activeTab.id,
       image_url: mainUrl,
-      [activeTab.field]: selectedEffect,
+      [activeTab.field]: toApiEffectName(selectedEffect),
       customThumbnailUrl: customThumbnailUrl || undefined,
       guidance_scale: advancedSettings.guidanceScale,
       steps: advancedSettings.steps,
@@ -1239,6 +1254,7 @@ generateBtn.type = 'button';
       denoise_strength: advancedSettings.denoiseStrength,
       effect_strength: advancedSettings.effectStrength,
       cfg_scale: advancedSettings.cfgScale,
+      studioType: activeTab.type === 'i2i' ? 'effects-image' : 'effects',
     };
 
     let profiles = null;
@@ -1253,6 +1269,9 @@ generateBtn.type = 'button';
     const activeProfile = profiles?.find((p) => p.id === selectedContactId) || null;
     const prompt = replaceTokensInPrompt(promptInput.value.trim() || mobilePrompt.value.trim(), activeProfile);
     if (prompt) params.prompt = prompt;
+    // Kontext and Wan effect endpoints require `prompt`; the studio's prompt
+    // box is optional, so fall back to the effect name.
+    else if (PROMPT_REQUIRED_TABS.has(activeTab.id)) params.prompt = selectedEffect;
 
     // Merge attachment URLs from the unified toolbar.
     if (attachmentImages.length) {
@@ -1620,11 +1639,59 @@ generateBtn.type = 'button';
   };
 
   switchTab(EFFECT_TABS[0]);
-    const galleryAssets = getAssetsForStudio('effects');
-    if (galleryAssets.length > 0) {
-      const gallery = ExampleGallery({ studioId: 'effects', assets: galleryAssets, maxCards: 28 });
-      container.appendChild(gallery);
-    }
 
-    return container;
+  // No template/example gallery here: the effects grid is the catalogue, and
+  // an appended gallery squeezed the studio workspace to zero height.
+  return container;
+}
+
+
+/**
+ * Vibe Motion. Two modes on one page: the effects catalogue (ours) and
+ * upstream's motion-graphics generator with Generate/Edit/Remix.
+ * `?mode=motion` opens the motion-graphics tab directly.
+ */
+export async function EffectsStudio() {
+  const root = document.createElement('div');
+  root.className = 'w-full h-full flex flex-col bg-app-bg overflow-hidden relative';
+
+  const bar = document.createElement('div');
+  bar.className = 'flex items-center justify-center gap-3 px-4 py-2 border-b border-white/5 bg-app-bg shrink-0 z-20';
+  const body = document.createElement('div');
+  body.className = 'flex-1 min-h-0 relative';
+
+  const catalog = await EffectsCatalogStudio();
+  const motionHost = document.createElement('div');
+  motionHost.className = 'absolute inset-0 overflow-y-auto custom-scrollbar hidden p-4 md:p-6';
+  let motionPanel = null;
+
+  const show = (mode) => {
+    const motion = mode === 'motion';
+    catalog.classList.toggle('hidden', motion);
+    motionHost.classList.toggle('hidden', !motion);
+    if (motion && !motionPanel) {
+      motionPanel = MotionGraphicsPanel();
+      motionHost.appendChild(motionPanel);
+    }
+    try {
+      const url = new URL(window.location.href);
+      if (motion) url.searchParams.set('mode', 'motion'); else url.searchParams.delete('mode');
+      window.history.replaceState({}, '', url);
+    } catch { /* ignore */ }
+  };
+
+  const toggle = createSegmented([{ value: 'effects', label: 'Effects' }, { value: 'motion', label: 'Motion graphics' }], 'effects', show);
+  toggle.setAttribute('data-tour', 'mode'); // guided tours (src/lib/tours)
+  bar.appendChild(toggle);
+
+  catalog.classList.add('absolute', 'inset-0');
+  body.append(catalog, motionHost);
+  root.append(bar, body);
+
+  if (new URLSearchParams(window.location.search).get('mode') === 'motion') {
+    toggle.setValue('motion');
+    show('motion');
+  }
+  root.cleanup = () => { motionPanel?.cleanup?.(); catalog.cleanup?.(); };
+  return root;
 }

@@ -120,11 +120,43 @@ const MUAPI_LIMITS = UPLOAD_LIMITS;
 // attribute from these so the OS dialog only offers MuAPI-supported types.
 const ACCEPT_IMAGES = 'image/jpeg,image/png,image/webp,image/gif,image/svg+xml,image/avif,image/heic,image/bmp';
 const ACCEPT_VIDEOS = 'video/mp4,video/webm,video/quicktime,video/x-matroska,video/x-msvideo,video/x-m4v';
+const ACCEPT_AUDIO = 'audio/mpeg,audio/wav,audio/aac,audio/ogg,audio/flac,audio/mp4,audio/x-m4a,.mp3,.wav,.aac,.ogg,.oga,.flac,.m4a';
 const ACCEPT_DOCUMENTS = 'application/pdf,application/json,application/zip,application/x-zip-compressed,.pdf,.json,.zip';
 
-function buildAcceptString({ acceptVideo, acceptDocuments }) {
+// A URL-imported File may have an empty type or one the server got wrong.
+// Resolve it from the file extension so the URL flow can tell image, video and
+// audio apart before the accepted-type check.
+const EXT_MIME = {
+    jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif',
+    avif: 'image/avif', svg: 'image/svg+xml', bmp: 'image/bmp',
+    mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', m4v: 'video/x-m4v', mkv: 'video/x-matroska', avi: 'video/x-msvideo',
+    mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg', m4a: 'audio/mp4', aac: 'audio/aac', flac: 'audio/flac',
+};
+
+export function withInferredMime(file) {
+    if (!file) return file;
+    const ext = String(file.name || '').split('?')[0].split('.').pop().toLowerCase();
+    const type = EXT_MIME[ext];
+    // A known media extension wins over a conflicting declared type (an .m4a
+    // served as video/mp4 is still audio); with no usable extension the
+    // declared type from the response header is kept.
+    if (!type || file.type === type) return file;
+    return new File([file], file.name, { type });
+}
+
+// One predicate for the load-from-URL check: images always, video and audio
+// only when the picker opted in (audio no longer depends on acceptVideo).
+export function isAcceptedUrlFile(file, { acceptVideo = false, acceptAudio = false } = {}) {
+    const t = (file && file.type) || '';
+    return t.startsWith('image/')
+        || (acceptVideo && t.startsWith('video/'))
+        || (acceptAudio && t.startsWith('audio/'));
+}
+
+function buildAcceptString({ acceptVideo, acceptDocuments, acceptAudio }) {
     const parts = [ACCEPT_IMAGES];
     if (acceptVideo) parts.push(ACCEPT_VIDEOS);
+    if (acceptAudio) parts.push(ACCEPT_AUDIO);
     if (acceptDocuments) parts.push(ACCEPT_DOCUMENTS);
     return parts.join(',');
 }
@@ -167,6 +199,7 @@ export function createUploadPicker({
     maxImages: initialMaxImages = 1,
     acceptVideo = true,
     acceptDocuments = true,
+    acceptAudio = false,
     frameMode = false,
     onFilePreview = null,
     singleLabel,
@@ -230,12 +263,13 @@ export function createUploadPicker({
 
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
-    fileInput.accept = buildAcceptString({ acceptVideo, acceptDocuments });
+    fileInput.accept = buildAcceptString({ acceptVideo, acceptDocuments, acceptAudio });
     fileInput.className = 'hidden';
 
     // ── Trigger button ────────────────────────────────────────────────────────
     const trigger = document.createElement('button');
     trigger.type = 'button';
+    trigger.dataset.tour = 'upload'; // guided tours (src/lib/tours) point at this
     trigger.title = 'Reference media';
     trigger.className = 'w-10 h-10 shrink-0 rounded-xl border transition-all flex items-center justify-center relative overflow-hidden mt-1.5 bg-white/5 border-white/10 hover:bg-white/10 hover:border-primary/40 group';
 
@@ -365,10 +399,15 @@ export function createUploadPicker({
         // Use the actual rendered panel height to decide above/below placement
         const panelH = panel.offsetHeight || 420;
         const margin = 8;
-        const spaceAbove = btnRect.top;
-        const spaceBelow = window.innerHeight - btnRect.bottom;
-        // Prefer below the trigger; only go above if there's clearly more room
-        const placeAbove = spaceAbove > panelH + margin && spaceBelow < panelH / 2;
+        const headerEl = document.querySelector('header');
+        const topLimit = Math.max(16, headerEl ? headerEl.getBoundingClientRect().bottom + 8 : 0);
+        const spaceAbove = btnRect.top - margin - topLimit;
+        const spaceBelow = window.innerHeight - btnRect.bottom - margin - 16;
+        // Open upward like the model pickers; only drop down when there's
+        // less than ~240px above the trigger.
+        const placeAbove = spaceAbove >= panelH || spaceAbove >= 240 || spaceAbove >= spaceBelow;
+        panel.style.maxHeight = `${Math.max(160, placeAbove ? spaceAbove : spaceBelow)}px`;
+        panel.style.overflowY = 'auto';
         // Reset both before applying the active side
         panel.style.top = '';
         panel.style.bottom = '';
@@ -419,6 +458,8 @@ export function createUploadPicker({
     };
 
     const fireOnSelect = () => {
+        // Lets a stock-pick chip next to this picker (stockPickChip.js) hide itself.
+        trigger.dispatchEvent(new CustomEvent('upload-picker-select', { bubbles: true }));
         if (frameMode) {
             const start = frameEntries.start?.uploadedUrl || null;
             const end = frameEntries.end?.uploadedUrl || null;
@@ -637,9 +678,15 @@ export function createUploadPicker({
                                 const btnRect = trigger.getBoundingClientRect();
                                 const containerRect = anchorContainer.getBoundingClientRect();
                                 const panelH = panel.offsetHeight;
-                                const margin = 16;
-                                const spaceAbove = btnRect.top - margin;
-                                const placeAbove = spaceAbove >= panelH;
+                                // Same placement as the initial open: stay below the app header.
+                                const margin = 8;
+                                const headerEl = document.querySelector('header');
+                                const topLimit = Math.max(16, headerEl ? headerEl.getBoundingClientRect().bottom + 8 : 0);
+                                const spaceAbove = btnRect.top - margin - topLimit;
+                                const spaceBelow = window.innerHeight - btnRect.bottom - margin - 16;
+                                const placeAbove = spaceAbove >= panelH || spaceAbove >= 240 || spaceAbove >= spaceBelow;
+                                panel.style.maxHeight = `${Math.max(160, placeAbove ? spaceAbove : spaceBelow)}px`;
+                                panel.style.overflowY = 'auto';
                                 panel.style.top = '';
                                 panel.style.bottom = '';
                                 if (placeAbove) {
@@ -980,7 +1027,7 @@ export function createUploadPicker({
 
         const label = document.createElement('div');
         label.className = 'text-[10px] font-bold text-secondary uppercase tracking-widest mb-1.5';
-        label.textContent = 'Paste image or video URL';
+        label.textContent = `Paste ${acceptAudio && acceptVideo ? 'image, video or audio' : acceptAudio ? 'image or audio' : acceptVideo ? 'image or video' : 'image'} URL`;
         wrap.appendChild(label);
 
         const row = document.createElement('div');
@@ -1044,20 +1091,18 @@ export function createUploadPicker({
                 }
 
                 clearTimeout(FETCH_TIMEOUT_ID);
-                const file = await fetchUrlAsFile(url);
+                const file = withInferredMime(await fetchUrlAsFile(url));
 
                 if (file.size > URL_BYTE_CAP) {
                     const maxMB = URL_BYTE_CAP / 1024 / 1024;
                     throw new Error(`Downloaded file is ${(file.size / 1024 / 1024).toFixed(1)}MB; exceeds ${maxMB}MB limit.`);
                 }
                 // Filter by accepted type
-                const isImage = file.type.startsWith('image/');
-                const isVideo = file.type.startsWith('video/');
-                if (!acceptVideo && !isImage) {
-                    throw new Error('Only image URLs are supported here.');
-                }
-                if (acceptVideo && !isImage && !isVideo) {
-                    throw new Error('Only image or video URLs are supported here.');
+                if (!isAcceptedUrlFile(file, { acceptVideo, acceptAudio })) {
+                    const kinds = ['image', ...(acceptVideo ? ['video'] : []), ...(acceptAudio ? ['audio'] : [])];
+                    throw new Error(kinds.length === 1
+                        ? 'Only image URLs are supported here.'
+                        : `Only ${kinds.slice(0, -1).join(', ')} or ${kinds[kinds.length - 1]} URLs are supported here.`);
                 }
                 // Reuse the same upload pipeline as a local file selection
                 uploadFiles([file]);
@@ -1570,5 +1615,22 @@ export function createUploadPicker({
         }
     }
 
-    return { trigger, panel, reset, setMaxImages, getSelectedUrls, setImage, selectAsset };
+    // Upload a File produced outside the picker (e.g. a frame grabbed from a
+    // video) through the same pipeline as a picked file.
+    const uploadFile = (file) => (file ? uploadFiles([file]) : undefined);
+
+    // Fill the frame slots with media attached elsewhere, without saving an
+    // upload-history entry or firing onSelect, so the next pick keeps them.
+    const setFrames = (startUrl, endUrl) => {
+        if (!frameMode) return;
+        const asEntry = (url, slot) => (url ? { id: `attached-${slot}`, name: slot, uploadedUrl: url, thumbnail: url, type: 'image' } : null);
+        frameEntries = { start: asEntry(startUrl, 'start'), end: asEntry(endUrl, 'end') };
+        updateTrigger();
+    };
+
+    // Reset AND run the studio's onClear (reset alone is silent): used by the
+    // stock "✕ remove" control so the studio reverts exactly as for any clear.
+    const clear = () => { reset(); onClear?.(); };
+
+    return { trigger, panel, reset, clear, setMaxImages, getSelectedUrls, setImage, selectAsset, uploadFile, setFrames };
 }

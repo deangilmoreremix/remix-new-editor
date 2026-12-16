@@ -3,6 +3,11 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 // muapi-proxy — forwards requests to api.muapi.ai on behalf of the client.
 //
+// SECURITY: ALLOWED_ORIGINS should be set in any non-development environment.
+// If it is empty, the proxy falls back to a fixed list of first-party origins
+// (DEFAULT_ALLOWED_ORIGINS) instead of failing every request; a configured
+// ALLOWED_ORIGINS always replaces those defaults. CORS never falls back to *.
+//
 // Auth model (user-key-required, no server fallback):
 //   Every request MUST carry a Muapi API key supplied by the caller. Accepted
 //   sources (in priority order for JSON bodies):
@@ -34,6 +39,14 @@ const MAX_VIDEO_BYTES = 50 * 1024 * 1024;  // UPLOAD_LIMITS.video
 const PROXY_BODY_LIMIT_BYTES = 8 * 1024 * 1024; // SUPABASE_PROXY_BODY_LIMIT_BYTES
 const MAX_RETRIES = 2;
 const RETRYABLE_STATUSES = new Set([502, 503, 429]);
+const MUAPI_BASE_URL = (() => {
+  const configured = Deno.env.get('MUAPI_BASE_URL');
+  if (!configured) {
+    console.warn('[muapi-proxy] MUAPI_BASE_URL is not set; falling back to default production URL https://api.muapi.ai. This should be set in production environments.');
+    return 'https://api.muapi.ai';
+  }
+  return configured;
+})();
 
 // --- Output Integrity ---
 
@@ -169,23 +182,63 @@ function getSizeLimitForRequest(contentType: string, declaredSize: number): numb
 
 // --- CORS helpers ---
 
-function getAllowedOrigins(): string[] {
+// First-party origins used ONLY while ALLOWED_ORIGINS is empty, so a missing or
+// empty secret does not take the proxy down for every site. A configured
+// ALLOWED_ORIGINS always replaces these defaults (and the preview pattern).
+const DEFAULT_ALLOWED_ORIGINS = [
+  'https://smartvid.app',
+  'https://www.smartvid.app',
+  'https://smartvideo2.netlify.app',
+  'https://ai-vfx.smartvid.app',
+  'https://video-agent.smartvid.app',
+];
+// Netlify deploy previews of this site: deploy-preview-<n>--smartvideo2.netlify.app
+const DEPLOY_PREVIEW_ORIGIN = /^https:\/\/deploy-preview-\d+--smartvideo2\.netlify\.app$/;
+let warnedDefaultOrigins = false;
+
+function getConfiguredOrigins(): string[] {
   const raw = Deno.env.get('ALLOWED_ORIGINS') || '';
   return raw.split(',').map(s => s.trim()).filter(Boolean);
+}
+
+function getAllowedOrigins(): string[] {
+  const configured = getConfiguredOrigins();
+  if (configured.length > 0) return configured;
+  if (!warnedDefaultOrigins) {
+    warnedDefaultOrigins = true;
+    console.warn('[muapi-proxy] ALLOWED_ORIGINS is empty; using the built-in first-party origins. Set ALLOWED_ORIGINS to control this list.');
+  }
+  return DEFAULT_ALLOWED_ORIGINS;
+}
+
+function isOriginAllowed(origin: string): boolean {
+  if (!origin) return false;
+  if (getAllowedOrigins().includes(origin)) return true;
+  // Deploy previews are accepted only while falling back to the defaults.
+  return getConfiguredOrigins().length === 0 && DEPLOY_PREVIEW_ORIGIN.test(origin);
 }
 
 function getCorsHeaders(req: Request): Record<string, string> {
   const allowedOrigins = getAllowedOrigins();
   const requestOrigin = req.headers.get('origin') || '';
+  const isProduction = Deno.env.get('ENVIRONMENT') !== 'development';
+
+  if (isProduction && allowedOrigins.length === 0) {
+    throw new Error(
+      '[muapi-proxy] ALLOWED_ORIGINS is not set in a production environment. ' +
+        'CORS wildcard fallback is not allowed. Set ALLOWED_ORIGINS to a comma-separated ' +
+        'list of allowed origins.'
+    );
+  }
 
   const originHeader: string =
-    requestOrigin && allowedOrigins.includes(requestOrigin)
+    requestOrigin && isOriginAllowed(requestOrigin)
       ? requestOrigin
       : allowedOrigins.length > 0
         ? allowedOrigins[0]
         : '*';
 
-  if (originHeader === '*' && Deno.env.get('ENVIRONMENT') !== 'development') {
+  if (originHeader === '*' && isProduction) {
     console.warn('[muapi-proxy] ALLOWED_ORIGINS not set; falling back to wildcard CORS in production');
   }
 
@@ -454,26 +507,43 @@ function verifyCsrfProtection(req: Request, auth: { reason: string }): { ok: boo
   if (auth.reason === 'service_role' || auth.reason === 'ALLOW_UNAUTHENTICATED') {
     return { ok: true };
   }
-  // Check Sec-Fetch-Site: reject cross-site requests
-  const secFetchSite = req.headers.get('sec-fetch-site');
-  if (secFetchSite && secFetchSite === 'cross-site') {
-    return { ok: false, reason: 'cross-site request blocked' };
-  }
-  // Check Origin against APP_ORIGIN env var
+  // This proxy is deliberately called cross-site: the app is served from its own
+  // domain while this function lives on <project>.supabase.co, so every legitimate
+  // browser call carries `Sec-Fetch-Site: cross-site`. Rejecting that header outright
+  // blocked every request (Brand Studio 403). The real CSRF defence is the Origin
+  // allow-list (ALLOWED_ORIGINS, or the built-in defaults, + APP_ORIGIN).
+  const appOrigin = (Deno.env.get('APP_ORIGIN') || '').trim();
+
   const origin = req.headers.get('origin');
-  const appOrigin = Deno.env.get('APP_ORIGIN');
-  if (origin && appOrigin && origin !== appOrigin) {
-    return { ok: false, reason: 'origin mismatch' };
+  const secFetchSite = req.headers.get('sec-fetch-site');
+
+  if (origin) {
+    if (!isOriginAllowed(origin) && !(appOrigin && origin === appOrigin)) {
+      return { ok: false, reason: 'origin mismatch' };
+    }
+    return { ok: true };
+  }
+  // No Origin header: a cross-site browser request without one is not trustworthy.
+  if (secFetchSite === 'cross-site') {
+    return { ok: false, reason: 'cross-site request blocked' };
   }
   return { ok: true };
 }
 
 Deno.serve(async (req: Request) => {
    if (req.method === "OPTIONS") {
-     return new Response(null, {
-       status: 200,
-       headers: getCorsHeaders(req),
-     });
+     try {
+       return new Response(null, {
+         status: 200,
+         headers: getCorsHeaders(req),
+       });
+     } catch (err) {
+       console.error('[muapi-proxy] CORS config error on OPTIONS preflight:', (err as Error).message);
+       return new Response(
+         JSON.stringify({ error: 'Server misconfigured: ALLOWED_ORIGINS is not set.' }),
+         { status: 500, headers: { 'Content-Type': 'application/json' } }
+       );
+     }
    }
 
   // Rate limiting
@@ -588,7 +658,7 @@ Deno.serve(async (req: Request) => {
       const effectiveApiKey = userApiKey;
 
       const normalizedEndpoint = normalizeLegacyEndpoint(endpoint);
-      const muapiUrl = `https://api.muapi.ai/api/v1/${normalizedEndpoint}`;
+      const muapiUrl = `${MUAPI_BASE_URL}/api/v1/${normalizedEndpoint}`;
 
       const { passThrough, sizeLimit } = setupMultipartBodyStream(req);
 
@@ -872,7 +942,9 @@ Deno.serve(async (req: Request) => {
       delete (params as Record<string, unknown>).openai_api_key;
     }
 
-    const muapiUrl = `https://api.muapi.ai/api/v1/${normalizedEndpoint}`;
+    // MuAPI's app-interest routes live at /app/..., not under /api/v1.
+    const apiPrefix = /^app\/interests?$/.test(normalizedEndpoint) ? '' : '/api/v1';
+    const muapiUrl = `${MUAPI_BASE_URL}${apiPrefix}/${normalizedEndpoint}`;
 
     console.log(`[muapi-proxy] Forwarding ${generationType ?? 'request'} to ${endpoint} (normalized: ${normalizedEndpoint})`);
 

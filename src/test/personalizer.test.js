@@ -17,6 +17,11 @@ const localStorageStub = {
 Object.defineProperty(globalThis, 'localStorage', { value: localStorageStub });
 
 const toastCalls = [];
+const navCalls = [];
+vi.mock('../lib/router.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  navigate: (...args) => { navCalls.push(args); },
+}));
 
 // Mock interact.js global
 const createInteractable = () => ({
@@ -89,6 +94,15 @@ describe('Personalizer', () => {
     expect(container.querySelector('.dom-sidebar')).toBeTruthy();
     expect(container.querySelector('.dom-canvas')).toBeTruthy();
     expect(container.querySelector('.dom-properties-panel')).toBeTruthy();
+  }, 30000);
+
+  it('has a Record button that opens the Recorder (it is not a side-menu app)', () => {
+    const container = mountStudio();
+    const btn = container.querySelector('[data-testid="personalizer-record"]');
+    expect(btn).toBeTruthy();
+    expect(btn.textContent).toBe('Record a video');
+    btn.click();
+    expect(navCalls).toContainEqual(['recorder']);
   });
 
   it('adds an element to the canvas without tearing down existing nodes', () => {

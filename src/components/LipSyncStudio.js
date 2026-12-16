@@ -1,28 +1,32 @@
 import { muapi } from '../lib/muapi.js';
+import { formatErrorMessage } from '../lib/errorMessages.js';
+import { saveGeneration, confirmDeleteGeneration } from '../lib/generationHistory.js';
+import { showToast } from '../lib/loading.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
-import { uploadMediaFile } from '../lib/editor/upload.js';
-import { lipsyncModels, imageLipSyncModels, videoLipSyncModels, getLipSyncModelById, getResolutionsForLipSyncModel } from '../lib/models.js';
+import { lipsyncModels, imageLipSyncModels, videoLipSyncModels, getResolutionsForLipSyncModel } from '../lib/models.js';
 import { AuthModal } from './AuthModal.js';
 import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateThumbnailModal.jsx';
 import { savePendingJob, removePendingJob, getPendingJobs } from '../lib/pendingJobs.js';
-import { createHeroSection, getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThumbnailCache } from '../lib/thumbnails.js';
+import { getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThumbnailCache, createStudioHeader } from '../lib/thumbnails.js';
+import { subscribeToGtmThumbnails } from '../lib/gtmThumbnailBridge.js';
 import { mountPersonalizeTrigger, replaceTokensInPrompt } from './personalize/personalizePopover.js';
 import { requireEntitlement } from '../lib/clerkEntitlements.js';
-import { mountModelSelector, PROVIDER_LOGOS, invertLogos, getProviderStyle, positionModelSelectorDropdown } from '../lib/modelSelectorUI.js';
+import { mountModelSelector, PROVIDER_LOGOS, invertLogos, getProviderStyle, renderProviderLogoImg } from '../lib/modelSelectorUI.js';
 import { createAdvancedControls } from '../lib/studioControls.js';
+import { createActionPill, arrangeActionRow, ACTION_PILL_CLASS, ADVANCED_ICON } from './studio/actionRow.js';
 import { getExtendedModel } from '../lib/modelInputExtensions.js';
-import { getModelById } from '../lib/models.js';
 import { openSocialPublish } from '../lib/socialPublishHelpers.js';
 import { addCaptionButton } from '../lib/editor/captionActions.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
-import { openMonetizationHub } from '../lib/monetizationIntegration.js';
-import { openModelPicker } from '../lib/modelPickerIntegration.js';
+import { createLandingPageButton, openLandingPageFor } from './studio/landingPageAction.js';
+import { createRetargetButton, retargetFor } from './studio/retargetAction.js';
+import { upgradeResultVideo, releaseResultViewer } from './studio/resultViewer.js';
 
 export function LipSyncStudio() {
     const container = document.createElement('div');
-    container.className = 'w-full h-full flex flex-col items-center justify-center bg-app-bg relative p-4 md:p-6 overflow-y-auto custom-scrollbar overflow-x-hidden';
+    container.className = 'w-full h-full flex flex-col items-center justify-start bg-app-bg relative p-4 md:p-6 overflow-y-auto custom-scrollbar overflow-x-hidden';
   mountStudioChrome(container, { currentRoute: 'lipsync' });
 
     // --- State ---
@@ -32,13 +36,18 @@ export function LipSyncStudio() {
     let selectedModel = imageLipSyncModels[0].id;
     let nativeAudio = false;
     let selectedResolution = imageLipSyncModels[0].inputs?.resolution?.default || '480p';
-    let selectedProvider = 'all';
+    const selectedProvider = 'all';
     let uploadedImageUrl = null;
     let customThumbnailUrl = getCustomThumbnailFromCache('lipsync-studio');
+    // GTM Boost → "Make Thumbnail" saves the image for this studio; keep the
+    // in-memory copy in sync so the next generation uses it.
+    subscribeToGtmThumbnails(({ imageUrl }) => { customThumbnailUrl = imageUrl; }, { studioId: 'lipsync-studio' });
     let uploadedVideoUrl = null;
     let uploadedAudioUrl = null;
     let dropdownOpen = null;
     let showAdvanced = false;
+    let lipsyncAbortController = null;
+    let _lipsyncOutsideClickHandler = null;
 
     const getCurrentModels = () => inputMode === 'image' ? imageLipSyncModels : videoLipSyncModels;
     const getCurrentModel = () => lipsyncModels.find(m => m.id === selectedModel);
@@ -48,17 +57,7 @@ export function LipSyncStudio() {
     // ==========================================
     const hero = document.createElement('div');
     hero.className = 'flex flex-col items-center mb-4 md:mb-6 animate-fade-in-up transition-all duration-700 w-full';
-    const heroBanner = createHeroSection('lipsync', 'h-32 md:h-44 mb-6');
-    if (heroBanner) {
-        const heroContent = document.createElement('div');
-        heroContent.className = 'absolute bottom-0 left-0 right-0 p-6 z-10';
-        heroContent.innerHTML = `
-            <h1 class="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight mb-1">Lip Sync</h1>
-            <p class="text-white/60 text-sm font-medium">Animate portraits or sync lips to audio with AI</p>
-        `;
-        heroBanner.appendChild(heroContent);
-        hero.appendChild(heroBanner);
-    }
+    hero.appendChild(createStudioHeader('lipsync', 'Lip Sync Studio', 'Make a portrait talk or re-sync any video to new audio'));
     container.appendChild(hero);
 
     // ==========================================
@@ -69,7 +68,7 @@ export function LipSyncStudio() {
     promptWrapper.style.animationDelay = '0.2s';
 
     const bar = document.createElement('div');
-    bar.className = 'w-full bg-[#111]/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] md:rounded-[2.5rem] p-3 md:p-5 flex flex-col gap-3 md:gap-5 shadow-3xl';
+    bar.className = 'w-full bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] md:rounded-[2.5rem] p-3 md:p-5 flex flex-col gap-3 md:gap-5 shadow-3xl';
 
     // --- Mode Toggle (Image vs Video) ---
     const modeToggleRow = document.createElement('div');
@@ -88,7 +87,9 @@ export function LipSyncStudio() {
     videoModeBtn.type = 'button';
     videoModeBtn.className = 'px-4 py-1.5 rounded-xl text-xs font-bold transition-all border border-white/10 text-muted hover:border-white/30 hover:text-white';
     videoModeBtn.textContent = '🎬 Video';
+    videoModeBtn.dataset.help = 'video source';
 
+    modeToggleRow.dataset.tour = 'mode'; // guided tours (src/lib/tours)
     modeToggleRow.appendChild(modeLabel);
     modeToggleRow.appendChild(imageModeBtn);
     modeToggleRow.appendChild(videoModeBtn);
@@ -96,7 +97,8 @@ export function LipSyncStudio() {
 
     // --- Uploads Row ---
     const uploadsRow = document.createElement('div');
-    uploadsRow.className = 'flex items-start gap-3 px-2';
+    // Phones and tablets: wrap, with the prompt on its own full-width line; lg and up stay one row.
+    uploadsRow.className = 'flex flex-wrap lg:flex-nowrap items-start gap-3 px-2';
 
     // ── Image Upload ──
     const imageFileInput = document.createElement('input');
@@ -170,9 +172,10 @@ export function LipSyncStudio() {
     // ── Prompt Textarea ──
     const textarea = document.createElement('textarea');
     textarea.placeholder = 'Optional: describe the talking style or motion...';
-    textarea.className = 'flex-1 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
+    textarea.className = 'flex-1 min-w-0 basis-full lg:basis-0 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
     textarea.rows = 2;
     textarea.setAttribute('aria-label', 'Lip sync prompt');
+    textarea.setAttribute('data-studio-prompt', '');
 
     uploadsRow.appendChild(imageUploadBtn);
 
@@ -186,6 +189,9 @@ export function LipSyncStudio() {
       browsePexelsImages({
         title: 'Select Portrait Photo',
         studioName: 'Lip Sync Studio',
+        button: pexelsImageBtn,
+        attribution: 'pexels-lipsync-attribution',
+        onRemove: () => { uploadedImageUrl = null; updateImageUploadState('idle'); },
         onSelect: (asset) => {
           uploadedImageUrl = asset.src?.large || asset.url || asset.original;
           updateImageUploadState('ready', 'Pexels image');
@@ -211,6 +217,9 @@ export function LipSyncStudio() {
       browsePexelsVideos({
         title: 'Select Source Video',
         studioName: 'Lip Sync Studio',
+        button: pexelsVideoBtn,
+        attribution: 'pexels-lipsync-attribution',
+        onRemove: () => { uploadedVideoUrl = null; updateVideoUploadState('idle'); },
         onSelect: (asset) => {
           uploadedVideoUrl = asset.video_files?.[0]?.link || asset.url || asset.original;
           updateVideoUploadState('ready', 'Pexels video');
@@ -227,7 +236,7 @@ export function LipSyncStudio() {
     uploadsRow.appendChild(audioUploadBtn);
     uploadsRow.appendChild(textarea);
 
-    // Enhancement tools overflow menu (GTM Boost, Recipes, Monetize, Prompts)
+    // Enhancement tools overflow menu (GTM Boost, Recipes, Prompts)
     const enhanceMenu = document.createElement('div');
     enhanceMenu.className = 'overflow-menu shrink-0';
     enhanceMenu.innerHTML = `
@@ -237,7 +246,6 @@ export function LipSyncStudio() {
       <div class="overflow-menu__panel">
         <button type="button" class="overflow-menu__item" data-enhance="gtm">🎯 GTM Boost</button>
         <button type="button" class="overflow-menu__item" data-enhance="recipe">📋 Recipes</button>
-        <button type="button" class="overflow-menu__item" data-enhance="monetize">💼 Monetize</button>
         <button type="button" class="overflow-menu__item" data-enhance="prompts">📚 Prompts</button>
       </div>
     `;
@@ -264,15 +272,12 @@ export function LipSyncStudio() {
               textarea.value = prompt;
               textarea.dispatchEvent(new Event('input', { bubbles: true }));
               textarea.focus();
-            });
-          }).catch((err) => console.error('[LipSyncStudio] GTM Boost failed:', err));
+            }, { basePrompt: textarea.value });
+          }).catch(() => {});
         } else if (action === 'recipe') {
           openRecipeModal({
-            onRunRecipe: (url) => {
-            }
-          }).catch((err) => console.error('[Recipe] open failed:', err));
-        } else if (action === 'monetize') {
-          openMonetizationHub().catch((err) => console.error('[Monetization] open failed:', err));
+            studio: 'lipsync'
+          }).catch(() => {});
         } else if (action === 'prompts') {
           openPromptGallery({
             appTheme: 'lip-sync-studio',
@@ -284,7 +289,7 @@ export function LipSyncStudio() {
                 ta.focus();
               }
             }
-          }).catch((err) => console.error('[PromptGallery] open failed:', err));
+          }).catch(() => {});
         }
         enhanceMenu.classList.remove('is-open');
       });
@@ -320,6 +325,28 @@ export function LipSyncStudio() {
     statusRow.appendChild(imageStatusLabel);
     statusRow.appendChild(document.createTextNode(' · '));
     statusRow.appendChild(audioStatusLabel);
+
+    // Preview the uploaded audio in place (upstream's in-slot play/pause).
+    const audioPlayBtn = document.createElement('button');
+    audioPlayBtn.type = 'button';
+    audioPlayBtn.hidden = true;
+    audioPlayBtn.dataset.audioPreview = '';
+    audioPlayBtn.className = 'w-5 h-5 rounded-full bg-primary text-black text-[9px] leading-none flex items-center justify-center';
+    audioPlayBtn.setAttribute('aria-label', 'Play audio');
+    audioPlayBtn.textContent = '▶';
+    let previewAudio = null;
+    const stopPreview = () => { previewAudio?.pause(); previewAudio = null; audioPlayBtn.textContent = '▶'; audioPlayBtn.setAttribute('aria-label', 'Play audio'); };
+    audioPlayBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!uploadedAudioUrl) return;
+        if (previewAudio && !previewAudio.paused) { stopPreview(); return; }
+        previewAudio = new Audio(uploadedAudioUrl);
+        previewAudio.addEventListener('ended', stopPreview);
+        previewAudio.play().catch(() => stopPreview());
+        audioPlayBtn.textContent = '❚❚';
+        audioPlayBtn.setAttribute('aria-label', 'Pause audio');
+    });
+    statusRow.appendChild(audioPlayBtn);
     bar.appendChild(statusRow);
 
     const pexelsLipSyncAttr = document.createElement('div');
@@ -362,40 +389,8 @@ export function LipSyncStudio() {
     const modelBtn = document.createElement('button');
     modelBtn.id = 'ls-model-btn';
     modelBtn.type = 'button';
-  // Model Picker button
-  const modelPickerBtn = document.createElement('button');
-  modelPickerBtn.type = 'button';
-  modelPickerBtn.textContent = 'AI Pick';
-  modelPickerBtn.title = 'Open intelligent model picker';
-  modelPickerBtn.setAttribute('aria-label', 'Open model picker');
-  modelPickerBtn.className = 'btn-action-secondary shrink-0';
-  modelPickerBtn.addEventListener('click', () => {
-    openModelPicker({
-      currentModelId: selectedModel,
-      onSelectModel: (id) => {
-        selectedModel = id;
-        document.getElementById('ls-model-btn-label').textContent = getCurrentModels().find(x => x.id === id)?.name || id;
-        const resolutions = getResolutionsForLipSyncModel(selectedModel);
-        if (resolutions.length > 0) {
-          selectedResolution = resolutions[0];
-          document.getElementById('ls-resolution-btn-label').textContent = selectedResolution;
-          document.getElementById('ls-resolution-btn').classList.remove('hidden');
-        } else {
-          document.getElementById('ls-resolution-btn').classList.add('hidden');
-        }
-        const model = getCurrentModels().find(x => x.id === id);
-        if (model?.inputs?.native_audio) {
-          nativeAudioRow.classList.remove('hidden');
-        } else {
-          nativeAudioRow.classList.add('hidden');
-          nativeAudio = false;
-        }
-      }
-    }).catch((err) => console.error('[ModelPicker] open failed:', err));
-  });
-  bottomRow.appendChild(modelPickerBtn);
 
-    modelBtn.className = 'flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-primary/40 transition-all text-xs font-bold text-white group';
+    modelBtn.className = `${ACTION_PILL_CLASS} text-xs font-bold text-white`;
     modelBtn.innerHTML = `<div id="ls-model-btn-icon" class="w-5 h-5 rounded flex items-center justify-center overflow-hidden bg-white/5"></div><span id="ls-model-btn-label">${getCurrentModels()[0].name}</span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-muted group-hover:text-white transition-colors"><polyline points="6 9 12 15 18 9"/></svg>`;
 
     const updateModelBtnIcon = () => {
@@ -418,7 +413,7 @@ export function LipSyncStudio() {
     const resolutionBtn = document.createElement('button');
     resolutionBtn.id = 'ls-resolution-btn';
     resolutionBtn.type = 'button';
-    resolutionBtn.className = 'flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-primary/40 transition-all text-xs font-bold text-white group';
+    resolutionBtn.className = `${ACTION_PILL_CLASS} text-xs font-bold text-white`;
     resolutionBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-primary"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span id="ls-resolution-btn-label">${selectedResolution}</span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-muted group-hover:text-white transition-colors"><polyline points="6 9 12 15 18 9"/></svg>`;
 
     // Generate button
@@ -458,17 +453,17 @@ export function LipSyncStudio() {
       mountThumbnailModal(modal);
       modal.open();
     });
-    bottomRow.appendChild(thumbBtn);
 
-    const advancedBtn = document.createElement('button');
-    advancedBtn.type = 'button';
-    advancedBtn.id = 'ls-advanced-btn';
-    advancedBtn.className = 'flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-primary/40 transition-all text-xs font-bold text-white group';
-    advancedBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="opacity-60 text-secondary"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l-.06-.06a1.65 1.65 0 001.82-.33 1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-1.82.33A1.65 1.65 0 0019.4 9a1.65 1.65 0 00-1.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg><span id="ls-advanced-btn-label">Advanced</span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-muted group-hover:text-white transition-colors"><polyline points="6 9 12 15 18 9"/></svg>`;
-    bottomRow.appendChild(advancedBtn);
+    const advancedBtn = createActionPill({ icon: ADVANCED_ICON, label: 'Advanced', id: 'ls-advanced-btn', tooltip: 'Show advanced options' });
 
+    const personalizeHandle = mountPersonalizeTrigger({ controlsContainer: bottomRow, getTextarea: () => textarea, appId: 'lip-sync' });
+    // Unified action order (matches Image Studio): Thumbnail · Advanced · Personalize
+    arrangeActionRow(bottomRow, {
+      thumbnail: thumbBtn,
+      advanced: advancedBtn,
+      personalize: personalizeHandle?.button,
+    });
     bottomRow.appendChild(generateBtn);
-    mountPersonalizeTrigger({ controlsContainer: bottomRow, getTextarea: () => textarea, appId: 'lip-sync' });
     bar.appendChild(bottomRow);
 
     promptWrapper.appendChild(bar);
@@ -478,7 +473,7 @@ export function LipSyncStudio() {
     advancedPanel.className = 'w-full mt-6 animate-fade-in-up hidden';
     advancedPanel.id = 'ls-advanced-panel';
     const advancedCard = document.createElement('div');
-    advancedCard.className = 'bg-[#111]/90 backdrop-blur-xl border border-white/10 rounded-2xl p-5 flex flex-col gap-4';
+    advancedCard.className = 'bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-2xl p-5 flex flex-col gap-4';
     advancedPanel.appendChild(advancedCard);
 
     const advHeader = document.createElement('div');
@@ -518,7 +513,7 @@ export function LipSyncStudio() {
     // 3. DROPDOWN SYSTEM
     // ==========================================
     const dropdown = document.createElement('div');
-    dropdown.className = 'hidden fixed z-[200] bg-[#111] border border-white/10 rounded-2xl shadow-3xl p-2 min-w-[200px] max-h-[400px] overflow-y-auto custom-scrollbar';
+    dropdown.className = 'hidden fixed z-[200] bg-card-bg border border-white/10 rounded-2xl shadow-3xl p-2 min-w-[200px] max-h-[400px] overflow-y-auto custom-scrollbar';
     dropdown.id = 'ls-dropdown';
 
     const closeDropdown = (e) => {
@@ -601,14 +596,16 @@ export function LipSyncStudio() {
         const spaceBelow = window.innerHeight - rect.bottom - 8;
         const spaceAbove = rect.top - 8;
 
-        if (spaceBelow >= ddHeight || spaceBelow >= spaceAbove) {
-            dropdown.style.top = `${rect.bottom + 8}px`;
-            dropdown.style.bottom = 'auto';
-            dropdown.style.maxHeight = `${Math.max(150, spaceBelow - 8)}px`;
-        } else {
+        // Prefer opening upward (shrinking to fit); only drop down when
+        // there's less than ~240px above the trigger.
+        if (spaceAbove >= ddHeight || spaceAbove >= 240 || spaceAbove >= spaceBelow) {
             dropdown.style.top = 'auto';
             dropdown.style.bottom = `${window.innerHeight - rect.top + 8}px`;
             dropdown.style.maxHeight = `${Math.max(150, spaceAbove - 8)}px`;
+        } else {
+            dropdown.style.top = `${rect.bottom + 8}px`;
+            dropdown.style.bottom = 'auto';
+            dropdown.style.maxHeight = `${Math.max(150, spaceBelow - 8)}px`;
         }
         dropdown.style.left = `${Math.min(rect.left, window.innerWidth - 220)}px`;
 
@@ -749,10 +746,33 @@ export function LipSyncStudio() {
         }
     };
 
+    // Upload progress as a percentage inside the slot's spinner (upstream's progress ring).
+    // uploadMediaFile is a protected entry point (no progress hook), so go through
+    // muapi.uploadFile directly and map errors the same way.
+    const uploadWithProgress = async (file, { onProgress }) => {
+        try {
+            const url = await muapi.uploadFile(file, { onProgress });
+            if (!url) throw new Error('Upload returned no URL');
+            return url;
+        } catch (err) {
+            throw new Error(formatErrorMessage(err));
+        }
+    };
+    const progressReporter = (btn, cls) => (percent) => {
+        const el = btn.querySelector(`.${cls}-spinner span`);
+        if (!el) return;
+        const showing = percent > 0 && percent < 100;
+        el.textContent = showing ? `${Math.round(percent)}%` : '◌';
+        el.classList.toggle('animate-spin', !showing);
+        el.classList.toggle('text-[10px]', showing);
+    };
+
     const updateAudioUploadState = (state, filename) => {
         const icon = audioUploadBtn.querySelector('.audio-icon');
         const spinner = audioUploadBtn.querySelector('.audio-spinner');
         const ready = audioUploadBtn.querySelector('.audio-ready');
+        audioPlayBtn.hidden = state !== 'ready';
+        if (state !== 'ready') stopPreview();
         if (state === 'idle') {
             icon.classList.remove('hidden'); icon.classList.add('flex');
             spinner.classList.add('hidden'); spinner.classList.remove('flex');
@@ -788,6 +808,31 @@ export function LipSyncStudio() {
         imageFileInput.click();
     };
 
+    // Drop a file on an upload button to use it (upstream Lip Sync supports
+    // dragging media onto each slot); it runs the same handler as a click.
+    const enableDrop = (btn, input, kind) => {
+        let depth = 0;
+        const ring = (on) => { btn.classList.toggle('ring-2', on); btn.classList.toggle('ring-primary', on); };
+        btn.addEventListener('dragenter', (e) => { e.preventDefault(); depth += 1; ring(true); });
+        btn.addEventListener('dragover', (e) => e.preventDefault());
+        btn.addEventListener('dragleave', () => { depth = Math.max(0, depth - 1); if (!depth) ring(false); });
+        btn.addEventListener('drop', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            depth = 0;
+            ring(false);
+            const file = Array.from(e.dataTransfer?.files || []).find((f) => f.type.startsWith(`${kind}/`));
+            if (!file) { showToast(`Drop ${kind === 'audio' ? 'an audio' : `a ${kind}`} file here.`, 'error'); return; }
+            const transfer = new DataTransfer();
+            transfer.items.add(file);
+            input.files = transfer.files;
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+    };
+    enableDrop(imageUploadBtn, imageFileInput, 'image');
+    enableDrop(videoUploadBtn, videoFileInput, 'video');
+    enableDrop(audioUploadBtn, audioFileInput, 'audio');
+
     imageFileInput.onchange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -795,12 +840,16 @@ export function LipSyncStudio() {
         if (!apiKey) { AuthModal(() => imageFileInput.click()); return; }
         updateImageUploadState('loading');
         try {
-            const url = await uploadMediaFile(file);
+            const url = await uploadWithProgress(file, { onProgress: progressReporter(imageUploadBtn, 'image') });
             uploadedImageUrl = url;
             updateImageUploadState('ready', file.name);
         } catch (err) {
             updateImageUploadState('idle');
-            alert(`Image upload failed: ${err.message}`);
+            if (err.message === 'Please sign in and add api credits.') {
+              window.alert(err.message);
+            } else {
+              showToast(`Image upload failed: ${err.message}`, 'error');
+            }
         }
         imageFileInput.value = '';
     };
@@ -822,12 +871,16 @@ export function LipSyncStudio() {
         if (!apiKey) { AuthModal(() => videoFileInput.click()); return; }
         updateVideoUploadState('loading');
         try {
-            const url = await uploadMediaFile(file);
+            const url = await uploadWithProgress(file, { onProgress: progressReporter(videoUploadBtn, 'video') });
             uploadedVideoUrl = url;
             updateVideoUploadState('ready', file.name);
         } catch (err) {
             updateVideoUploadState('idle');
-            alert(`Video upload failed: ${err.message}`);
+            if (err.message === 'Please sign in and add api credits.') {
+              window.alert(err.message);
+            } else {
+              showToast(`Video upload failed: ${err.message}`, 'error');
+            }
         }
         videoFileInput.value = '';
     };
@@ -849,12 +902,16 @@ export function LipSyncStudio() {
         if (!apiKey) { AuthModal(() => audioFileInput.click()); return; }
         updateAudioUploadState('loading');
         try {
-            const url = await uploadMediaFile(file);
+            const url = await uploadWithProgress(file, { onProgress: progressReporter(audioUploadBtn, 'audio') });
             uploadedAudioUrl = url;
             updateAudioUploadState('ready', file.name);
         } catch (err) {
             updateAudioUploadState('idle');
-            alert(`Audio upload failed: ${err.message}`);
+            if (err.message === 'Please sign in and add api credits.') {
+              window.alert(err.message);
+            } else {
+              showToast(`Audio upload failed: ${err.message}`, 'error');
+            }
         }
         audioFileInput.value = '';
     };
@@ -892,7 +949,11 @@ export function LipSyncStudio() {
     const videoContainer = document.createElement('div');
     videoContainer.className = 'relative group';
 
-    const resultVideo = document.createElement('video');
+    // `plainVideo` is the studio's own element; `resultVideo` is whichever element is showing the result (the shared viewer's
+    // <video> once it is up, the plain one if the viewer cannot start), so every reader below keeps working.
+    const plainVideo = document.createElement('video');
+    let resultVideo = plainVideo;
+    let resultViewerHandle = null;
     resultVideo.className = 'max-h-[60vh] max-w-[80vw] rounded-3xl shadow-3xl border border-white/10 interactive-glow object-contain';
     resultVideo.controls = true;
     resultVideo.loop = true;
@@ -902,7 +963,7 @@ export function LipSyncStudio() {
     videoContainer.appendChild(resultVideo);
 
     const canvasControls = document.createElement('div');
-    canvasControls.className = 'mt-6 flex gap-3 opacity-0 transition-opacity delay-500 duration-500 justify-center';
+    canvasControls.className = 'mt-6 flex flex-wrap gap-3 opacity-0 transition-opacity delay-500 duration-500 justify-center';
 
     const regenerateBtn = document.createElement('button');
     regenerateBtn.className = 'bg-white/10 hover:bg-white/20 px-6 py-2.5 rounded-2xl text-xs font-bold transition-all border border-white/5 backdrop-blur-lg text-white';
@@ -926,6 +987,10 @@ export function LipSyncStudio() {
     publishBtn.textContent = 'Publish to Social';
 
     canvasControls.appendChild(publishBtn);
+    const landingBtn = createLandingPageButton({ like: downloadBtn });
+    canvasControls.appendChild(landingBtn);
+    const retargetBtn = createRetargetButton({ like: downloadBtn, toast: (m) => showToast(m, 'info') });
+    canvasControls.appendChild(retargetBtn);
 
     canvas.appendChild(videoContainer);
     canvas.appendChild(canvasControls);
@@ -934,7 +999,13 @@ export function LipSyncStudio() {
     const showVideoInCanvas = (videoUrl) => {
         hero.classList.add('hidden');
         promptWrapper.classList.add('hidden');
-        resultVideo.src = videoUrl;
+        releaseResultViewer(resultViewerHandle);
+        resultViewerHandle = null;
+        if (plainVideo.parentNode !== videoContainer) { videoContainer.textContent = ''; videoContainer.appendChild(plainVideo); }
+        resultVideo = plainVideo;
+        resultViewerHandle = upgradeResultVideo(plainVideo, { url: videoUrl, label: 'Lip-sync video', holderClass: 'lipsync-result-viewer' });
+        if (resultViewerHandle) resultVideo = resultViewerHandle.media;
+        else plainVideo.src = videoUrl; // viewer could not start: the plain video plays, as before
         resultVideo.onloadeddata = () => {
             canvas.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-10', 'scale-95');
             canvas.classList.add('opacity-100', 'translate-y-0', 'scale-100');
@@ -942,6 +1013,8 @@ export function LipSyncStudio() {
             canvasControls.classList.add('opacity-100');
         };
         publishBtn.onclick = () => openSocialPublish({ mediaUrl: videoUrl, mediaType: 'video' });
+        landingBtn.onclick = () => { void openLandingPageFor({ url: resultVideo.src || videoUrl, type: 'video', studio: 'lipsync' }); };
+        retargetBtn.onclick = () => { void retargetFor({ url: resultVideo.src || videoUrl, type: 'video', studio: 'lipsync' }, { toast: (m) => showToast(m, 'info') }); };
 
         const captionBtn = document.createElement('button');
         captionBtn.type = 'button';
@@ -979,14 +1052,24 @@ export function LipSyncStudio() {
             thumb.className = `relative group/thumb cursor-pointer rounded-xl overflow-hidden border-2 transition-all duration-300 ${idx === 0 ? 'border-primary shadow-glow' : 'border-white/10 hover:border-white/30'}`;
             thumb.innerHTML = `
                 <video src="${entry.url}" preload="metadata" muted class="w-full aspect-square object-cover"></video>
-                <div class="absolute inset-0 bg-black/60 opacity-0 group-hover/thumb:opacity-100 transition-opacity flex items-center justify-center">
+                <div class="absolute inset-0 bg-black/60 opacity-0 group-hover/thumb:opacity-100 transition-opacity flex items-center justify-center gap-1">
                     <button class="hist-download p-1.5 bg-primary rounded-lg text-black hover:scale-110 transition-transform" title="Download">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                    </button>
+                    <button class="hist-delete p-1.5 bg-red-500/80 rounded-lg text-white hover:scale-110 transition-transform" title="Delete">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
                     </button>
                 </div>
             `;
             thumb.onclick = (e) => {
                 if (e.target.closest('.hist-download')) { downloadFile(entry.url, `lipsync-${entry.id || idx}.mp4`); return; }
+                if (e.target.closest('.hist-delete')) {
+                    if (!confirmDeleteGeneration(entry.url, 'video')) return;
+                    generationHistory.splice(idx, 1);
+                    try { localStorage.setItem('lipsync_history', JSON.stringify(generationHistory.slice(0, 30))); } catch { /* ignore */ }
+                    renderHistory();
+                    return;
+                }
                 showVideoInCanvas(entry.url);
                 historyList.querySelectorAll('div').forEach(t => { t.classList.remove('border-primary', 'shadow-glow'); t.classList.add('border-white/10'); });
                 thumb.classList.remove('border-white/10');
@@ -1027,7 +1110,7 @@ export function LipSyncStudio() {
         const apiKey = apiKeyManager.getKey();
         if (!apiKey) return;
         const banner = document.createElement('div');
-        banner.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-[200] bg-[#111] border border-white/10 text-white text-sm px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3';
+        banner.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-[200] bg-card-bg border border-white/10 text-white text-sm px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3';
         banner.innerHTML = `<span class="animate-spin text-primary">◌</span> <span class="banner-text">Resuming ${pending.length} pending generation${pending.length > 1 ? 's' : ''}…</span>`;
         document.body.appendChild(banner);
         let remaining = pending.length;
@@ -1038,7 +1121,7 @@ export function LipSyncStudio() {
                 const result = await muapi.pollForResult(job.requestId, attemptsLeft, job.interval);
                 const url = result.outputs?.[0] || result.url || result.output?.url;
                 if (url) addToHistory({ id: job.requestId, url, ...job.historyMeta, timestamp: new Date().toISOString() });
-            } catch (e) { console.warn('[LipSyncStudio] Pending job failed:', job.requestId, e.message); }
+            } catch (e) { /* pending job failed, already handled above */ }
             finally {
                 removePendingJob(job.requestId);
                 remaining--;
@@ -1083,15 +1166,15 @@ export function LipSyncStudio() {
 
         // Validation
         if (!uploadedAudioUrl) {
-            alert('Please upload an audio file first.');
+            showToast('Please upload an audio file first.', 'error');
             return;
         }
         if (inputMode === 'image' && !uploadedImageUrl) {
-            alert('Please upload a portrait image first.');
+            showToast('Please upload a portrait image first.', 'error');
             return;
         }
         if (inputMode === 'video' && !uploadedVideoUrl) {
-            alert('Please upload a source video first.');
+            showToast('Please upload a source video first.', 'error');
             return;
         }
 
@@ -1101,6 +1184,7 @@ export function LipSyncStudio() {
         hero.classList.add('opacity-0', 'scale-95', '-translate-y-10', 'pointer-events-none');
         generateBtn.disabled = true;
         generateBtn.innerHTML = `<span class="animate-spin inline-block mr-2 text-black">◌</span> Generating...`;
+        lipsyncAbortController = new AbortController();
 
         let hadError = false;
         let capturedRequestId = null;
@@ -1120,7 +1204,8 @@ export function LipSyncStudio() {
 
             const lipsyncParams = {
                 audio_url: uploadedAudioUrl,
-                customThumbnailUrl: customThumbnailUrl || undefined,
+                thumbnail_url: customThumbnailUrl || undefined,
+                signal: lipsyncAbortController.signal,
                 onRequestId,
                 ...dynamicPayload
             };
@@ -1135,13 +1220,21 @@ export function LipSyncStudio() {
 
             const resolutions = getResolutionsForLipSyncModel(selectedModel);
             if (resolutions.length > 0) lipsyncParams.resolution = selectedResolution;
+            if (nativeAudio && model?.inputs?.native_audio) lipsyncParams.native_audio = true;
 
             const res = await muapi.processLipSync(lipsyncParams);
-            console.log('[LipSyncStudio] Response:', res);
             if (res && res.url) {
                 if (capturedRequestId) removePendingJob(capturedRequestId);
                 const genId = res.id || capturedRequestId || Date.now().toString();
                 addToHistory({ id: genId, url: res.url, prompt, model: selectedModel, timestamp: new Date().toISOString() });
+                saveGeneration({
+                  studio: 'lipsync',
+                  type: 'video',
+                  url: res.url,
+                  prompt,
+                  model: selectedModel,
+                  parameters: { resolution: selectedResolution, native_audio: nativeAudio, input_mode: inputMode },
+                });
                 showVideoInCanvas(res.url);
             } else {
                 throw new Error('No video URL returned by API');
@@ -1149,15 +1242,18 @@ export function LipSyncStudio() {
         } catch (e) {
             hadError = true;
             if (capturedRequestId) removePendingJob(capturedRequestId);
-            console.error(e);
             hero.classList.remove('opacity-0', 'scale-95', '-translate-y-10', 'pointer-events-none');
             generateBtn.innerHTML = `Error: ${e.message.slice(0, 60)}`;
             setTimeout(() => { generateBtn.innerHTML = `Generate ✨`; }, 4000);
         } finally {
             generateBtn.disabled = false;
             if (!hadError) generateBtn.innerHTML = `Generate ✨`;
+            lipsyncAbortController = null;
         }
     };
+
+    // Leaving the studio releases the result viewer (its listeners and mini-player).
+    container.cleanup = () => { releaseResultViewer(resultViewerHandle); resultViewerHandle = null; };
 
     return container;
 }

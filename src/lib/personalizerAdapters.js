@@ -204,3 +204,85 @@ export function getTemplateStudioAsset({
     },
   };
 }
+
+
+/**
+ * CinemaStudio adapter.
+ */
+export function getCinemaStudioAsset({
+  textarea,
+  settings = {},
+  customThumbnailUrl,
+  previewUrl,
+}) {
+  const prompt = textarea?.value?.trim() || settings.prompt || '';
+  const referenceUrls = Array.isArray(settings.referenceUrls)
+    ? settings.referenceUrls.filter((entry) => entry?.url)
+    : [];
+
+  const fields = [
+    field({ id: 'prompt', label: 'Prompt', type: 'text', value: prompt, supportsPersonalization: true }),
+    field({ id: 'model', label: 'Model', type: 'text', value: settings.model || '', supportsPersonalization: false }),
+    field({ id: 'aspectRatio', label: 'Aspect Ratio', type: 'text', value: settings.aspect_ratio || '16:9', supportsPersonalization: false }),
+    field({ id: 'firstFrameUrl', label: 'First Frame', type: 'url', value: settings.referenceUrl || '', supportsPersonalization: false, readonly: true }),
+    field({ id: 'lastFrameUrl', label: 'Last Frame', type: 'url', value: settings.endFrameUrl || '', supportsPersonalization: false, readonly: true }),
+    field({ id: 'referenceImages', label: 'Reference Images', type: 'url', value: referenceUrls.filter((entry) => entry.type === 'image').map((entry) => entry.url), supportsPersonalization: false, readonly: true }),
+    field({ id: 'referenceVideos', label: 'Reference Videos', type: 'url', value: referenceUrls.filter((entry) => entry.type === 'video').map((entry) => entry.url), supportsPersonalization: false, readonly: true }),
+    field({ id: 'referenceAudios', label: 'Reference Audios', type: 'url', value: referenceUrls.filter((entry) => entry.type === 'audio').map((entry) => entry.url), supportsPersonalization: false, readonly: true }),
+  ];
+
+  return {
+    id: 'cinema-current',
+    type: 'video',
+    title: prompt.slice(0, 80) || 'Untitled Cinema Shot',
+    previewUrl: previewUrl || customThumbnailUrl || settings.referenceUrl || undefined,
+    fields,
+    metadata: {
+      studio: 'CinemaStudio',
+      camera: settings.camera || undefined,
+      lens: settings.lens || undefined,
+      movement: settings.movement || undefined,
+      look: settings.look || undefined,
+    },
+  };
+}
+
+
+/**
+ * Timeline / Projects adapter: a retargeting follow-up brief as a
+ * PersonalizableAsset. Carries only strings and ids (never media blobs); the
+ * original timeline's media stay referenced by the follow-up PROJECT that was
+ * created from it.
+ *
+ * @param {Object} opts
+ * @param {string} opts.originalProjectId
+ * @param {string} [opts.originalProjectName]
+ * @param {string} [opts.followupProjectId]   the new, linked project
+ * @param {string} [opts.interest]
+ * @param {string} [opts.interestType]
+ * @param {string} [opts.ctaPurpose]
+ * @param {string} [opts.suggestedMessage]
+ * @param {string} [opts.originalVideoUrl]
+ * @param {string} [opts.thumbnailUrl]
+ */
+export function getTimelineFollowupAsset({
+  originalProjectId, originalProjectName, followupProjectId, interest, interestType,
+  ctaPurpose, suggestedMessage, originalVideoUrl, thumbnailUrl,
+} = {}) {
+  const fields = [
+    field({ id: 'topic', label: 'Topic of interest', type: 'text', value: interest || '', supportsPersonalization: true }),
+    interestType === 'product' && field({ id: 'product', label: 'Product', type: 'text', value: interest || '', supportsPersonalization: true }),
+    interestType === 'service' && field({ id: 'service', label: 'Service', type: 'text', value: interest || '', supportsPersonalization: true }),
+    field({ id: 'cta_purpose', label: 'Call-to-action purpose', type: 'text', value: ctaPurpose || '', supportsPersonalization: true }),
+    field({ id: 'message', label: 'Suggested message', type: 'text', value: suggestedMessage || '', supportsPersonalization: true }),
+    originalVideoUrl && field({ id: 'original_video', label: 'Original video', type: 'url', value: originalVideoUrl, supportsPersonalization: false, readonly: true }),
+  ].filter(Boolean);
+  return {
+    id: followupProjectId || originalProjectId,
+    type: 'timeline',
+    title: originalProjectName ? `${originalProjectName}: ${interest || 'follow-up'}` : 'Follow-up video',
+    thumbnailUrl: thumbnailUrl || undefined,
+    fields,
+    metadata: { originalProjectId, followupProjectId: followupProjectId || null, interest: interest || null, interestType: interestType || null, createdFrom: 'retarget' },
+  };
+}

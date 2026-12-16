@@ -1,17 +1,47 @@
 import os
+import re
+import logging
 from datetime import datetime
 
 from flask import Blueprint, request, current_app as app
 from werkzeug.utils import secure_filename
 
 from director.db import load_db
-from director.handler import ChatHandler, SessionHandler, VideoDBHandler, ConfigHandler
+from director.handler import ChatHandler, SessionHandler, VideoDBHandler, ConfigHandler, SessionAccessError
+from director.entrypoint.api.gate import current_owner
+
+logger = logging.getLogger(__name__)
+
+NOT_FOUND = ({"message": "Session not found."}, 404)
+
+
+def _db():
+    return load_db(os.getenv("SERVER_DB_TYPE", app.config["DB_TYPE"]))
+
+
+def _owner_or_401():
+    """The user the Netlify gate signed for. The gate already refused unsigned requests; this is a second check."""
+    owner = current_owner()
+    if not owner:
+        return None, ({"error": "DIRECTOR_GATE", "message": "Director is only reachable through SmartVideo."}, 401)
+    return owner, None
 
 
 agent_bp = Blueprint("agent", __name__, url_prefix="/agent")
 session_bp = Blueprint("session", __name__, url_prefix="/session")
 videodb_bp = Blueprint("videodb", __name__, url_prefix="/videodb")
 config_bp = Blueprint("config", __name__, url_prefix="/config")
+render_bp = Blueprint("render", __name__, url_prefix="/api/render")
+
+
+_RENDER_AGENT_WHITELIST = {
+    "subtitle",
+    "scenes",
+    "highlight_reel",
+    "voiceover",
+    "dubbing",
+    "social",
+}
 
 
 @agent_bp.route("/", methods=["GET", "POST"], strict_slashes=False)
@@ -19,9 +49,10 @@ def agent():
     """
     Handle the agent request
     """
-    chat_handler = ChatHandler(
-        db=load_db(os.getenv("SERVER_DB_TYPE", app.config["DB_TYPE"]))
-    )
+    owner, denied = _owner_or_401()
+    if denied:
+        return denied
+    chat_handler = ChatHandler(db=_db())
     if request.method == "POST":
         payload = request.get_json(silent=True) or {}
         try:
@@ -30,13 +61,13 @@ def agent():
                 message = {"text": str(message)}
             message.setdefault("session_id", str(datetime.now().timestamp()))
             message.setdefault("conv_id", str(datetime.now().timestamp()))
-            chat_handler.chat(message)
-            session_handler = SessionHandler(
-                db=load_db(os.getenv("SERVER_DB_TYPE", app.config["DB_TYPE"]))
-            )
+            chat_handler.chat(message, owner_id=owner)
+            session_handler = SessionHandler(db=_db(), owner_id=owner)
             session = session_handler.get_session(message["session_id"])
-            conversations = session_handler.db.get_conversations(message["session_id"]) if session else []
+            conversations = session_handler.get_conversations(message["session_id"]) if session else []
             return {"status": "ok", "session": session, "conversations": conversations}
+        except SessionAccessError:
+            return NOT_FOUND
         except Exception as e:
             return {"status": "error", "message": str(e)}, 200
     return chat_handler.agents_list()
@@ -45,11 +76,12 @@ def agent():
 @session_bp.route("/", methods=["GET"], strict_slashes=False)
 def get_sessions():
     """
-    Get all the sessions
+    Get the caller's sessions (never anyone else's)
     """
-    session_handler = SessionHandler(
-        db=load_db(os.getenv("SERVER_DB_TYPE", app.config["DB_TYPE"]))
-    )
+    owner, denied = _owner_or_401()
+    if denied:
+        return denied
+    session_handler = SessionHandler(db=_db(), owner_id=owner)
     return session_handler.get_sessions()
 
 
@@ -61,12 +93,14 @@ def get_session(session_id):
     if not session_id:
         return {"message": f"Please provide {session_id}."}, 400
 
-    session_handler = SessionHandler(
-        db=load_db(os.getenv("SERVER_DB_TYPE", app.config["DB_TYPE"]))
-    )
+    owner, denied = _owner_or_401()
+    if denied:
+        return denied
+    session_handler = SessionHandler(db=_db(), owner_id=owner)
     session = session_handler.get_session(session_id)
     if not session:
-        return {"message": "Session not found."}, 404
+        # Someone else's session (or one from before owners existed) is "not found", not "forbidden".
+        return NOT_FOUND
 
     if request.method == "GET":
         return session
@@ -290,23 +324,22 @@ bridge_bp = Blueprint("bridge", __name__)
 
 @bridge_bp.route("/api/agents/agent/<action>", methods=["POST"])
 def agent_action_proxy(action):
+    owner, denied = _owner_or_401()
+    if denied:
+        return denied
     payload = request.get_json(silent=True) or {}
     try:
-        chat_handler = ChatHandler(
-            db=load_db(os.getenv("SERVER_DB_TYPE", app.config["DB_TYPE"]))
-        )
+        chat_handler = ChatHandler(db=_db())
         message = payload.get("message") or payload.get("command") or action
         if not isinstance(message, dict):
             message = {"text": str(message)}
         message.setdefault("session_id", str(datetime.now().timestamp()))
         message.setdefault("conv_id", str(datetime.now().timestamp()))
-        chat_handler.chat(message)
+        chat_handler.chat(message, owner_id=owner)
 
-        session_handler = SessionHandler(
-            db=load_db(os.getenv("SERVER_DB_TYPE", app.config["DB_TYPE"]))
-        )
+        session_handler = SessionHandler(db=_db(), owner_id=owner)
         session = session_handler.get_session(message["session_id"])
-        conversations = session_handler.db.get_conversations(message["session_id"]) if session else []
+        conversations = session_handler.get_conversations(message["session_id"]) if session else []
 
         return {
             "status": "ok",
@@ -316,6 +349,8 @@ def agent_action_proxy(action):
                 "conversations": conversations,
             },
         }
+    except SessionAccessError:
+        return NOT_FOUND
     except Exception as e:
         return {"status": "error", "action": action, "message": str(e)}, 200
 
@@ -331,11 +366,71 @@ def videoagent_workflow():
     }
 
 
+@render_bp.route("/agent/<agent_name>", methods=["POST"])
+def render_agent(agent_name):
+    """Deterministic direct agent execution for Render Studio finishing ops.
+
+    Request body:
+        {
+            "session_id": "...",
+            "conv_id": "...",
+            "collection_id": "...",
+            "video_id": "...",
+            "params": { ... }
+        }
+
+    Returns normalized agent result or validation error.
+    """
+    if not agent_name or not re.fullmatch(r"[a-z0-9_]+", agent_name):
+        return {"status": "error", "error": "Invalid agent name"}, 400
+
+    if agent_name not in _RENDER_AGENT_WHITELIST:
+        return {
+            "status": "error",
+            "error": f"Agent '{agent_name}' is not allowed for direct render execution",
+            "allowed_agents": sorted(_RENDER_AGENT_WHITELIST),
+        }, 400
+
+    owner, denied = _owner_or_401()
+    if denied:
+        return denied
+    payload = request.get_json(silent=True) or {}
+    params = payload.get("params") or {}
+    if not isinstance(params, dict):
+        return {"status": "error", "error": "params must be a JSON object"}, 400
+
+    collection_id = payload.get("collection_id")
+    video_id = payload.get("video_id")
+    if not collection_id or not video_id:
+        return {"status": "error", "error": "collection_id and video_id are required"}, 400
+
+    try:
+        chat_handler = ChatHandler(
+            db=load_db(os.getenv("SERVER_DB_TYPE", app.config["DB_TYPE"]))
+        )
+        agent_params = {
+            "session_id": payload.get("session_id"),
+            "conv_id": payload.get("conv_id"),
+            "collection_id": collection_id,
+            "video_id": video_id,
+            **params,
+        }
+        result = chat_handler.execute_agent(agent_name, agent_params, owner_id=owner)
+        return result, 200
+    except SessionAccessError:
+        return NOT_FOUND
+    except ValueError as e:
+        return {"status": "error", "error": str(e)}, 400
+    except Exception as e:
+        logger.exception(f"Direct agent execution failed: {e}")
+        return {"status": "error", "error": str(e)}, 500
+
+
 health_bp = Blueprint("health", __name__)
 
 
 @health_bp.route("/health", methods=["GET"])
 def health():
-    config_handler = ConfigHandler()
-    check = config_handler.check()
-    return {"status": "ok", "timestamp": datetime.now().isoformat(), "config": check}
+    """Liveness only, and open (Beam probes it). It touches no database, so it never wakes director-db, and reveals no
+    configuration; the signed /config/check does that."""
+    return {"status": "ok", "timestamp": datetime.now().isoformat()}

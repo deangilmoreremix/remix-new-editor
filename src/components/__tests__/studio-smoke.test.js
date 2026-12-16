@@ -2,6 +2,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+// The Recorder page starts a lazy import() of its whole React app as soon as it mounts. This test only checks that each
+// page factory mounts, and that import can still be loading when the last test finishes. Vitest then reports an
+// EnvironmentTeardownError and exits 1 although every studio mounted, which failed about 1 run in 3 (and so, in the Netlify
+// build, a deploy). Stub just that module: the factory still runs, and nothing is left loading after the run.
+vi.mock('../../features/recorder/mount.tsx', () => ({ mountRecorderStudio: () => () => {} }));
+
 const componentsDir = join(import.meta.dirname, '..');
 const studioFiles = readdirSync(componentsDir)
   .filter(f => f.endsWith('.js') && /Studio\.js$|Page\.js$/.test(f) && !f.endsWith('.test.js'));
@@ -28,14 +34,17 @@ describe('Studio runtime smoke tests', () => {
     it(`${file} mounts without ReferenceError`, async () => {
       const fullPath = join(componentsDir, file);
       const source = readFileSync(fullPath, 'utf8');
-      const factoryMatch = source.match(/export\s+(?:async\s+)?function\s+(\w+)\s*\(/);
-      if (!factoryMatch) {
+      
+      // Prefer the main component factory (Page/Studio) over helper functions.
+      const allMatches = [...source.matchAll(/export\s+(?:async\s+)?function\s+(\w+)\s*\(/g)].map(m => m[1]);
+      const factoryName = allMatches.find(n => /Page|Studio/.test(n)) || allMatches[0];
+      
+      if (!factoryName) {
         console.warn(`  Skipping ${file}: no exported factory found`);
         return;
       }
-      const factoryName = factoryMatch[1];
 
-        const module = await import(`../${file}`);
+      const module = await import(`../${file}`);
       const factory = module[factoryName];
       if (typeof factory !== 'function') {
         console.warn(`  Skipping ${file}: factory ${factoryName} not callable`);
@@ -58,6 +67,8 @@ describe('Studio runtime smoke tests', () => {
 
       const refErrors = errors.filter(e => /ReferenceError|TypeError/.test(e));
       expect(refErrors).toEqual([]);
-    });
+    }, 30000); // Generous per-mount timeout: dynamic import + factory for heavier
+    // Page components (e.g. AnimatePage) can exceed 15s under full-suite CPU load.
+    // This test passes in isolation; the headroom prevents load-induced flakes.
   }
 });

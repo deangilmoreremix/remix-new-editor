@@ -1,5 +1,6 @@
 import os
 import logging
+from datetime import datetime
 
 from director.agents.frame import FrameAgent
 from director.agents.summarize_video import SummarizeVideoAgent
@@ -76,6 +77,10 @@ from dotenv import load_dotenv
 load_dotenv()
 
 logger = logging.getLogger(__name__)
+
+
+class SessionAccessError(PermissionError):
+    """The session does not exist for this user (it belongs to someone else, or to nobody)."""
 
 
 class ChatHandler:
@@ -173,11 +178,27 @@ class ChatHandler:
             for agent_instance in [agent(Session(db=self.db))]
         ]
 
-    def chat(self, message):
-        logger.info(f"ChatHandler input message: {message}")
+    def claim_session(self, session):
+        """Create the session for its owner, or check that the owner already owns it.
 
-        session = Session(db=self.db, **message)
-        session.create()
+        Session ids come from the client, so a caller must never be able to write into (or read the reasoning context of)
+        a session that belongs to someone else, or to a session from before owners existed (owner NULL).
+        """
+        if not session.owner_id:
+            raise SessionAccessError("No verified user for this request.")
+        session.create()  # INSERT ... DO NOTHING when the id exists
+        exists, owner = self.db.get_session_owner(session.session_id)
+        if not exists or owner != session.owner_id:
+            raise SessionAccessError("Session not found.")
+
+    def chat(self, message, owner_id: str = None):
+        logger.info("ChatHandler input message for session %s", message.get("session_id"))
+
+        # Fields the server sets itself: an owner the gate did not sign, the db handle, and msg_id (a client-chosen
+        # msg_id would overwrite that row in another session, since conversations are keyed by msg_id alone).
+        message = {k: v for k, v in message.items() if k not in {"owner_id", "db", "msg_id"}}
+        session = Session(db=self.db, owner_id=owner_id, **message)
+        self.claim_session(session)  # raises before anything is written or run for a session this user does not own
         input_message = InputMessage(db=self.db, **message)
         input_message.publish()
 
@@ -199,21 +220,79 @@ class ChatHandler:
             session.output_message.update_status(MsgStatus.error)
             logger.exception(f"Error in chat handler: {e}")
 
+    def execute_agent(self, agent_name: str, params: dict, owner_id: str = None):
+        """Execute a single registered agent directly, bypassing the LLM reasoning layer.
+
+        This is the deterministic path for programmatic Render Studio actions.
+        It creates its own ephemeral session/conv IDs when not provided, runs the
+        named agent with the supplied params, and returns a normalized dict.
+        """
+        if not agent_name:
+            raise ValueError("agent_name is required")
+
+        agents_mapping = {agent().agent_name: agent for agent in self.agents}
+        if agent_name not in agents_mapping:
+            raise ValueError(f"Unknown agent: {agent_name}")
+
+        agent_cls = agents_mapping[agent_name]
+        session = Session(
+            db=self.db,
+            session_id=params.get("session_id") or str(datetime.now().timestamp()),
+            conv_id=params.get("conv_id") or str(datetime.now().timestamp()),
+            collection_id=params.get("collection_id"),
+            video_id=params.get("video_id"),
+            owner_id=owner_id,
+        )
+        self.claim_session(session)
+        self.add_videodb_state(session)
+
+        agent_instance = agent_cls(session=session)
+        agent_params = {k: v for k, v in params.items() if k not in {"session_id", "conv_id", "collection_id", "video_id"}}
+        response = agent_instance.safe_call(**agent_params)
+
+        video_url = None
+        if response.data:
+            video_url = response.data.get("stream_url") or response.data.get("videoUrl")
+
+        normalized = {
+            "status": response.status,
+            "agent": agent_name,
+            "sessionId": session.session_id,
+            "conversationId": session.conv_id,
+            "collectionId": session.collection_id,
+            "videoId": session.video_id,
+            "videoUrl": video_url,
+            "scenes": response.data.get("scenes", []) if isinstance(response.data, dict) else [],
+            "highlights": response.data.get("highlights", []) if isinstance(response.data, dict) else [],
+            "subtitles": response.data.get("subtitles") if isinstance(response.data, dict) else None,
+            "data": response.data or {},
+            "error": response.message if response.status == AgentStatus.ERROR else None,
+        }
+        return normalized
+
 
 class SessionHandler:
-    def __init__(self, db: BaseDB, **kwargs):
+    """Session reads and deletes for one verified user: only that user's sessions are ever listed, read or deleted."""
+
+    def __init__(self, db: BaseDB, owner_id: str = None, **kwargs):
         self.db = db
+        self.owner_id = owner_id
 
     def get_sessions(self):
-        session = Session(db=self.db)
+        session = Session(db=self.db, owner_id=self.owner_id)
         return session.get_all()
 
     def get_session(self, session_id):
-        session = Session(db=self.db, session_id=session_id)
+        session = Session(db=self.db, session_id=session_id, owner_id=self.owner_id)
         return session.get()
 
+    def get_conversations(self, session_id):
+        if not self.get_session(session_id):
+            return []
+        return self.db.get_conversations(session_id)
+
     def delete_session(self, session_id):
-        session = Session(db=self.db, session_id=session_id)
+        session = Session(db=self.db, session_id=session_id, owner_id=self.owner_id)
         return session.delete()
 
 

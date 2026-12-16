@@ -1,11 +1,17 @@
 import './style.css';
 import './components/modals/modal-styles.css';
+import './styles/outline-buttons.css';
+import './styles/studio-tooltip.css';
 
 // Popcorn.JS — initialize as early as possible (ESM init replicating
 // lib/PopcornProxy.js). initPopcorn() runs labeled dynamic imports so the
 // real error surfaces in the dev-tools console if any step fails.
 import { initPopcorn } from './lib/popcornInit.js';
-initPopcorn().then(() => {
+import { parseLocation, installLinkInterceptor } from './lib/routeUrl.js';
+const IS_WATCH_PAGE = /^(watch|v|p)\//.test(parseLocation().page);
+// The public video player (/watch/<id>, /v/<business>/<slug>) and landing pages (/p/<slug>) don't use Popcorn.
+(IS_WATCH_PAGE ? Promise.resolve(null) : initPopcorn()).then(() => {
+  if (IS_WATCH_PAGE) return;
   console.log('[popcorn]', typeof window.Popcorn, Object.keys(window.Popcorn.registryByName || {}).length);
 }).catch((e) => {
   console.error('[popcorn] init failed', e);
@@ -13,14 +19,24 @@ initPopcorn().then(() => {
 
 import { Header } from './components/Header.js';
 import { Sidebar } from './components/Sidebar.js';
-import { initRouter, navigate } from './lib/router.js';
-import { ensureClerkLoaded } from './lib/clerkInit.js';
+import { mountStudioFocusToggle } from './components/studio/StudioFocusToggle.js';
+import { mountStudioFocusBell } from './components/studio/StudioFocusBell.js';
+import { initRouter, navigate, getCurrentPage, isCurrentRoute, isKnownPage, isAppPage, appOpensBeforeClerk, preloadAppPages } from './lib/router.js';
+import { mountAskSmartVideo } from './features/ask-smartvideo/AskSmartVideo.js';
+import { mountGenerationNotifications } from './components/studio/generationNotifications.js';
+import { mountCaptionLibrarySave } from './lib/captionLibrarySave.js';
+import { mountStudioTooltips } from './components/studio/tooltipLayer.js';
+import { mountLandingPageButtons } from './components/studio/landingPageAttach.js';
+import { mountStaleVersionGuard } from './lib/staleVersion.js';
+import { ensureClerkLoaded, onClerkSignedIn } from './lib/clerkInit.js';
+import { claimSavedItemsIfSignedIn } from './lib/savedClaim.js';
 import { perfMonitor } from './lib/performance.js';
 import { analytics } from './lib/analytics.js';
 import { showToast } from './lib/loading.js';
 import { escapeHtml } from './lib/security.js';
 import { isDevBypass, apiKeyManager } from './lib/apiKeyManager.js';
 import { setupGlobalErrorHandlers } from './lib/errorBoundary.js';
+import { skipsSetupPopup } from './lib/setupPopupRoutes.js';
 import { ErrorBoundary } from './components/ErrorBoundary.jsx';
 
 setupGlobalErrorHandlers();
@@ -29,6 +45,10 @@ console.log('[App] Starting initialization...');
 
 // Track initialization performance
 const initStart = performance.now();
+
+// A tab from before a deploy: "SmartVid was updated. Reload" instead of dead buttons. Mounted here, before any page
+// branch (public pages, sign-in/account pages, the app), so every page gets it.
+mountStaleVersionGuard();
 
 // Global error handlers for uncaught exceptions
 window.addEventListener('error', (event) => {
@@ -78,11 +98,24 @@ window.addEventListener('unhandledrejection', (event) => {
 // Service worker registration for offline support (production)
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(err => {
+    navigator.serviceWorker.register('/sw.js').then((reg) => {
+      // A new version of the worker takes over by itself (it skips waiting); tell the person to refresh to get the matching page code.
+      reg.addEventListener('updatefound', () => {
+        const next = reg.installing;
+        next?.addEventListener('statechange', () => {
+          if (next.state === 'installed' && navigator.serviceWorker.controller) showToast('A new version is available. Refresh the page to update.', 'info', 10000);
+        });
+      });
+    }).catch(err => {
       console.log('[SW] Registration failed:', err);
     });
   });
 }
+
+// Notification clicks from the service worker (Web Push): open the owner's alerts like the header bell does.
+import { installPushMessageListener, consumeAlertsMarker } from './lib/push/openAlerts.js';
+installPushMessageListener();
+consumeAlertsMarker();
 
 // Visibility change handler - pause/resume operations when tab is hidden
 document.addEventListener('visibilitychange', () => {
@@ -114,21 +147,14 @@ try {
   app.innerHTML = '';
 
   // Compute initial page from URL (deep linking + studio query param)
-  const path = window.location.pathname;
-  const hash = window.location.hash;
-  let initialPage = 'landing';
+  // Both URL forms work: clean paths (/signin) and the older hash routes (/#/signin,
+  // /?a=1#/image, /#/edit?asset=7). See lib/routeUrl.js.
+  const parsedLocation = parseLocation();
+  let initialPage = parsedLocation.page;
 
-  if (path === '/' || path === '') {
-    initialPage = 'landing';
-  } else if (path.startsWith('/')) {
-    initialPage = path.slice(1);
-  }
-
-  // Hash-based routing (e.g. /#/signin)
-  if (hash && hash.startsWith('#/')) {
-    const hashPage = hash.slice(2).replace(/^\//, '');
-    if (hashPage) initialPage = hashPage;
-  }
+  // A business's own domain (netlify/edge-functions/custom-domain.js): videos.acme.com/intro opens /v/acme/intro.
+  const customRoute = document.querySelector('meta[name="sv-route"]')?.getAttribute('content');
+  if (customRoute && /^v\/[a-z0-9-]+\/[a-z0-9-]+$/.test(customRoute)) initialPage = customRoute;
 
   // Handle studio query param
   const studioParam = new URLSearchParams(window.location.search).get('studio');
@@ -142,6 +168,67 @@ try {
     const landingPage = await LandingPage();
     app.appendChild(landingPage);
     console.log('[App] Landing page rendered');
+    return;
+  }
+
+  // No-spend preview of one Edit Studio app (/edit-preview?tool=app-<id>), shown in an iframe on the
+  // Edit Studio guide page: the real tool UI with no app shell, no sign-in and nothing generated.
+  if (initialPage.split(/[?#]/)[0].replace(/\/+$/, '') === 'edit-preview') {
+    const { EditStudio } = await import('./components/EditStudio.js');
+    const holder = document.createElement('div');
+    holder.style.cssText = 'height:100vh;overflow:hidden';
+    holder.appendChild(EditStudio({ embed: true }));
+    app.appendChild(holder);
+    // Esc inside the preview frame never reaches the guide page, so ask the page to close the dialog.
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && window.parent !== window) window.parent.postMessage({ source: 'sv-edit-preview', type: 'close' }, window.location.origin);
+    });
+    return;
+  }
+
+  // Public studio feature guides (/studios, /studios/<slug>): no app shell,
+  // no sign-in. Prerendered to static HTML at build time for SEO.
+  const legalPath = initialPage.split(/[?#]/)[0].replace(/\/+$/, '');
+  if (legalPath === 'privacy' || legalPath === 'terms') {
+    const { mountLegalPage } = await import('./components/guides/mountLegalPage.js');
+    mountLegalPage(app, legalPath);
+    return;
+  }
+  if (legalPath === 'outcomes') {
+    const { mountOutcomesPage } = await import('./components/guides/mountOutcomesPage.js');
+    mountOutcomesPage(app);
+    return;
+  }
+  const guidePath = initialPage.split(/[?#]/)[0].replace(/\/+$/, '');
+  if (guidePath === 'studios' || /^studios\/[a-z0-9-]+$/.test(guidePath)) {
+    const { mountGuidePage } = await import('./components/guides/mountGuidePage.js');
+    mountGuidePage(app, guidePath.slice('studios/'.length));
+    console.log('[App] Studio guide rendered');
+    return;
+  }
+
+  // Public interactive video player (/watch/<id>): no app shell, no sign-in.
+  if (initialPage.startsWith('watch/')) {
+    const { mountWatchPage } = await import('./pages/WatchPage.jsx');
+    await mountWatchPage(app, decodeURIComponent(initialPage.slice('watch/'.length).split(/[/?#]/)[0]));
+    console.log('[App] Watch page rendered');
+    return;
+  }
+
+  // Public video landing page (/p/<slug>): no app shell, no sign-in.
+  if (initialPage.startsWith('p/')) {
+    const { mountVideoPage } = await import('./pages/VideoPage.jsx');
+    await mountVideoPage(app, decodeURIComponent(initialPage.slice('p/'.length).split(/[/?#]/)[0]));
+    console.log('[App] Video landing page rendered');
+    return;
+  }
+
+  // Readable public link: /v/<business>/<video-slug> (same player).
+  if (initialPage.startsWith('v/')) {
+    const [business, slug] = initialPage.slice(2).split(/[?#]/)[0].split('/').map((p) => decodeURIComponent(p || ''));
+    const { mountWatchPage } = await import('./pages/WatchPage.jsx');
+    await mountWatchPage(app, { business, slug });
+    console.log('[App] Watch page rendered (readable link)');
     return;
   }
 
@@ -171,19 +258,61 @@ try {
     return;
   }
 
+  // App-wide onboarding (#/onboarding): full page, no header or side menu. New sign-ups land here, and so does anyone
+  // signed in who has not FINISHED it, on whatever page they open first (once per browser session; leaving it for
+  // the Academy only hides it until their next session). `#/onboarding?redo=1` (Settings > Redo onboarding) restarts it.
+  const onboardingParams = new URLSearchParams(`${initialPage.split('?')[1] || ''}&${window.location.search.slice(1)}`);
+  let onboardingPage = initialPage.split('?')[0];
+  const onbForced = onboardingParams.get('onbgate') === '1'; // test hook: turns the gate on inside the ?dev bypass
+  try {
+    const { shouldOpenOnboarding, rememberReturnRoute, SHOWN_KEY } = await import('./lib/onboarding/gate.js');
+    if (shouldOpenOnboarding({
+      page: onboardingPage, isDev: isDevBypass, hasClerk: !!import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
+      shownThisSession: !!sessionStorage.getItem(SHOWN_KEY), inIframe: window.top !== window.self, forced: onbForced,
+    })) {
+      if (!isDevBypass) await ensureClerkLoaded();
+      const { needsOnboarding } = await import('./lib/onboarding/store.js');
+      if (await needsOnboarding(window.Clerk?.user?.id || '', { guest: isDevBypass && onbForced })) {
+        rememberReturnRoute(onboardingPage);
+        onboardingPage = 'onboarding';
+      }
+    }
+  } catch (err) {
+    console.warn('[App] Onboarding check failed, continuing to the app:', err.message);
+  }
+  if (onboardingPage === 'onboarding') {
+    if (!isDevBypass) {
+      try { await ensureClerkLoaded(); } catch (err) { console.warn('[App] Clerk preload failed:', err.message); }
+    }
+    const { mountOnboardingPage } = await import('./components/onboarding/OnboardingPage.js');
+    await mountOnboardingPage(app, { redo: onboardingParams.get('redo') === '1' });
+    console.log('[App] Onboarding rendered');
+    return;
+  }
+
   const { header: headerEl, headerAuthSlot } = Header((page) => navigate(page));
   app.appendChild(headerEl);
+  mountGenerationNotifications((page) => navigate(page));
+  mountCaptionLibrarySave();
+  mountStudioTooltips();
+  mountLandingPageButtons(); // "Create landing page" beside every studio's Download link, in that studio's own style
+  mountAskSmartVideo({ navigate: (page) => navigate(page), getPage: () => getCurrentPage() || '' });
 
   const body = document.createElement('div');
-  body.className = 'flex flex-1';
+  // min-h-0 keeps the row inside the viewport: without it the (long) sidebar
+  // stretches every studio to the sidebar's height and centred layouts drift
+  // off-screen. Each column scrolls on its own.
+  body.className = 'flex flex-1 min-h-0 overflow-hidden';
 
   const { sidebar, toggleBtn } = Sidebar((page) => navigate(page));
   body.appendChild(sidebar);
   document.body.appendChild(toggleBtn);
+  mountStudioFocusToggle();
+  mountStudioFocusBell(headerEl); // the top bar's bell is hidden in full screen, so studios (the Timeline editor too) get a mirror beside the Menu tab
 
   const contentArea = document.createElement('main');
   contentArea.id = 'content-area';
-  contentArea.className = 'flex-1 relative w-full flex flex-col bg-app-bg';
+  contentArea.className = 'flex-1 min-w-0 min-h-0 relative w-full flex flex-col bg-app-bg overflow-y-auto';
   body.appendChild(contentArea);
 
   app.appendChild(body);
@@ -202,20 +331,49 @@ try {
   initRouter(contentArea, (page) => {
     headerEl.dispatchEvent(new CustomEvent('route-changed', { detail: { page } }));
     sidebar.dispatchEvent(new CustomEvent('route-changed', { detail: { page } }));
+    window.dispatchEvent(new CustomEvent('sv:route-changed', { detail: { page } }));
     if (typeof activeTimelineModal?.unmount === 'function') {
       activeTimelineModal.unmount();
     }
-  });
-
-  // Sync the router with hash changes so deep links and browser back/forward
-  // work even when the initial hash was not yet populated during page load.
-  window.addEventListener('hashchange', () => {
-    const hash = window.location.hash;
-    if (hash && hash.startsWith('#/')) {
-      const page = hash.slice(2).replace(/^\//, '');
-      if (page) navigate(page);
+    if (window._thumbModal && typeof window._thumbModal.close === 'function') {
+      window._thumbModal.close();
+      window._thumbModal = null;
     }
+    // Window-level "a page is on screen" signal (route-changed above is scoped to the header and sidebar).
+    // The guided tours (src/lib/tours) start from it.
+    window.dispatchEvent(new CustomEvent('app:route-ready', { detail: { page } }));
   });
+  // A sample prompt chosen in the onboarding lands in the studio's empty prompt box.
+  import('./lib/onboarding/samplePrompt.js').then((m) => m.installSampleHandoff()).catch(() => {});
+  // A website given in the onboarding becomes a first brand (free, silent, best effort).
+  import('./lib/onboarding/brandPrefill.js').then((m) => m.runStagedBrandPrefill()).then(async (kit) => {
+    if (!kit) return;
+    const { showToast } = await import('./lib/loading.js');
+    const logo = kit.logoUrl ? ' logo,' : '';
+    showToast(`We found ${kit.brandName || 'your brand'}:${logo} colors and photos are saved in Find My Brand, ready for an ad.`, 'success', 7000);
+  }).catch(() => {});
+
+  // Guided tours: the app tour once, then each studio's tour the first time it is opened. Set up before the first
+  // navigation so the first page is covered; a failure here must never stop the app.
+  try {
+    const { initTours } = await import('./lib/tours/autoStart.js');
+    window.__tours = initTours({ getPage: () => getCurrentPage() || '' });
+  } catch (err) {
+    console.warn('[App] Guided tours unavailable:', err.message);
+  }
+
+  // Browser Back/Forward and hand-edited URLs: the browser has already moved the address bar,
+  // so just open the page it now points at. Back between two hash URLs fires popstate and
+  // hashchange both; isCurrentRoute drops the second one.
+  const syncFromLocation = () => {
+    const { page, params } = parseLocation();
+    if (page === 'landing' || isCurrentRoute(page)) return;
+    navigate(page, params, { history: 'none' });
+  };
+  // Links to app pages (/image, #/image, /?a=1#/image) open in-app instead of reloading.
+  installLinkInterceptor({ navigate: (page, params) => navigate(page, params), isKnownPage });
+  window.addEventListener('popstate', syncFromLocation);
+  window.addEventListener('hashchange', syncFromLocation);
 
   // Track initialization time
   const initDuration = performance.now() - initStart;
@@ -226,26 +384,40 @@ try {
   console.log('[App] Navigating to initial page:', initialPage);
   // Preserve any deep-link query params (e.g. ?asset=<id> for Render) so the
   // target page can read them. navigate() serializes params into the URL.
-  const initialParams = Object.fromEntries(new URLSearchParams(window.location.search).entries());
+  const initialParams = parsedLocation.params;
   // Ensure the shared Clerk instance is loaded before the router checks
   // authentication on gated studio pages. Without this, ensureStudioAccess
   // in router.js calls waitForClerk() before ClerkProvider has set
   // window.Clerk, causing a false "not signed in" redirect.
   // This is a no-op for landing/auth pages (no Clerk gate) and dev bypass.
+  // The Beam-backed apps (isAppPage) whose pages pick up the sign-in when it arrives open without waiting for Clerk, which loads behind
+  // them.
+  const openAppAtOnce = isAppPage(initialPage);
+  // Saved items kept on this browser while signed out go to the first account that signs in, whichever way it does.
+  onClerkSignedIn(() => claimSavedItemsIfSignedIn());
   if (!isDevBypass && initialPage !== 'landing' && !['signin','signup','forgot-password','reset-password','account','profile'].includes(initialPage)) {
     try {
-      await ensureClerkLoaded();
+      const clerkReady = ensureClerkLoaded();
+      if (openAppAtOnce && await appOpensBeforeClerk(initialPage)) {
+        clerkReady.catch((err) => console.warn('[App] Clerk preload failed, continuing anyway:', err.message));
+      } else {
+        await clerkReady;
+      }
     } catch (err) {
       console.warn('[App] Clerk preload failed, continuing anyway:', err.message);
     }
   }
-  navigate(initialPage, initialParams);
+  navigate(initialPage, initialParams, { history: 'replace' });
+  preloadAppsWhenIdle();
 
   // Show the provider API key setup popup once when the user lands in the app.
   // Gated per-session so it doesn't re-appear on every in-app navigation, and
   // skipped during local dev auth-bypass (a placeholder key is already seeded).
   if (isDevBypass) {
     console.info('[App] Dev auth bypass active — skipping setup popup.');
+  } else if (skipsSetupPopup(initialPage)) {
+    // Apps that open with nothing over them (src/lib/setupPopupRoutes.js). The flag is left unset so the popup can
+    // still appear the next time the user lands on another studio.
   } else {
     showSetupModalOnce();
   }
@@ -267,6 +439,19 @@ try {
   `;
 }
 })();
+
+/**
+ * Fetches the Beam-backed apps' code once the browser has nothing else to do, so opening one later shows it at once. Skipped when the
+ * visitor has asked their browser to save data.
+ */
+function preloadAppsWhenIdle() {
+  try {
+    if (navigator.connection?.saveData) return;
+  } catch { /* not supported: preload anyway */ }
+  const run = () => { preloadAppPages().catch(() => {}); };
+  if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(run, { timeout: 5000 });
+  else setTimeout(run, 2000);
+}
 
 /**
  * Show the provider API key setup popup exactly once per browser session.
@@ -291,6 +476,8 @@ function showSetupModalOnce() {
     window.__setupPopupShown = true;
   }
   import('./components/SettingsModal.js').then(({ SettingsModal }) => {
+    // A studio (e.g. MuAPI Studio) may already have opened the same window: never stack a second one.
+    if (document.querySelector('[data-api-keys-modal]')) return;
     document.body.appendChild(SettingsModal());
   }).catch((err) => {
     console.warn('[App] Failed to open setup popup', err);

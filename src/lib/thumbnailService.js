@@ -14,6 +14,7 @@
  */
 
 import { supabase, getSupabaseUrl, getSupabaseAnonKey } from './supabase.js';
+import { thumbnailAuthHeaders, thumbnailAuthErrorMessage } from './thumbnailAuth.js';
 import { apiKeyManager } from './apiKeyManager.js';
 import { openaiConfig } from './config/openaiConfig.js';
 
@@ -113,7 +114,9 @@ export class ThumbnailService {
     const userKey = resolveUserOpenAIKey();
     if (userKey) body.apiKey = userKey;
 
-    const { data, error } = await supabase.functions.invoke(EDGE_FUNCTION, { body });
+    const { data, error } = await supabase.functions.invoke(EDGE_FUNCTION, { body, headers: await thumbnailAuthHeaders() });
+
+    if (error) { const authMsg = await thumbnailAuthErrorMessage(error); if (authMsg) throw new Error(authMsg); }
     if (error) throw new Error(error.message || 'Failed to build prompt variants');
     return { variants: data?.variants || [], responseId: data?.response_id || null };
   }
@@ -147,7 +150,9 @@ export class ThumbnailService {
       if (userKey) body.apiKey = userKey;
     }
 
-    const { data, error } = await supabase.functions.invoke(EDGE_FUNCTION, { body });
+    const { data, error } = await supabase.functions.invoke(EDGE_FUNCTION, { body, headers: await thumbnailAuthHeaders() });
+
+    if (error) { const authMsg = await thumbnailAuthErrorMessage(error); if (authMsg) throw new Error(authMsg); }
     if (error) {
       const hint = this.moderationHintFromError(error);
       throw new Error(hint ?? (error.message || 'Failed to generate candidates'));
@@ -162,6 +167,9 @@ export class ThumbnailService {
       params: data?.params || null,
       keySource: data?.key_source || null,
       modelUsed: data?.model_used || null,
+      // MuAPI runs one job per thumbnail; some can fail while others succeed.
+      requested: data?.requested ?? null,
+      returned: data?.returned ?? null,
     };
   }
 
@@ -210,8 +218,7 @@ export class ThumbnailService {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${getSupabaseAnonKey()}`,
-          apikey: getSupabaseAnonKey(),
+          ...(await thumbnailAuthHeaders()),
         },
         body: JSON.stringify(body),
       });
@@ -222,7 +229,9 @@ export class ThumbnailService {
 
     if (!res.ok || !res.body) {
       let detail = '';
-      try { detail = await res.text(); } catch { /* ignore */ }
+      const authMsg = await thumbnailAuthErrorMessage({ context: res });
+      if (authMsg) detail = authMsg;
+      else { try { detail = await res.text(); } catch { /* ignore */ } }
       onError?.(new Error(detail || `Generate stream failed (${res.status})`));
       return;
     }
@@ -230,6 +239,9 @@ export class ThumbnailService {
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let buffer = '';
+    let settled = false;
+    const finish = (result) => { if (!settled) { settled = true; onDone?.(result); } };
+    const fail = (err) => { if (!settled) { settled = true; onError?.(err); } };
     try {
       for (;;) {
         const { value, done } = await reader.read();
@@ -246,16 +258,32 @@ export class ThumbnailService {
           let evt;
           try { evt = JSON.parse(payload); } catch { continue; }
           if (evt.type === 'partial') onPartial?.(evt.b64);
-          else if (evt.type === 'done') onDone?.(evt.result);
+          else if (evt.type === 'done') finish(evt.result);
           else if (evt.type === 'error') {
             const err = new Error(evt.message);
             if (evt.moderation_blocked) err.code = 'moderation_blocked';
-            onError?.(err);
+            fail(err);
           }
         }
       }
     } catch (err) {
-      onError?.(err);
+      fail(err);
+      return;
+    }
+
+    // The stream closed without a `done`/`error` event. Callers await one of
+    // the two callbacks, so settle here instead of leaving the UI spinning.
+    // A non-streaming JSON body (e.g. an error or a server that ignored
+    // `stream: true`) is still honoured.
+    if (!settled) {
+      const rest = buffer.trim();
+      let json = null;
+      try { json = rest ? JSON.parse(rest) : null; } catch { /* not JSON */ }
+      if (json?.candidates?.length) {
+        finish({ candidates: json.candidates, params: json.params || null, keySource: json.key_source || null });
+      } else {
+        fail(new Error(json?.error || 'Thumbnail stream ended before any image was returned'));
+      }
     }
   }
 
@@ -276,7 +304,7 @@ export class ThumbnailService {
 
     const TIMEOUT_MS = 120_000;
     const { data, error } = await Promise.race([
-      supabase.functions.invoke(EDGE_FUNCTION, { body }),
+      supabase.functions.invoke(EDGE_FUNCTION, { body, headers: await thumbnailAuthHeaders() }),
       new Promise((_, reject) =>
         setTimeout(() => reject(new Error('Video thumbnail generation timed out (120s)')), TIMEOUT_MS)
       ),
@@ -336,7 +364,9 @@ export class ThumbnailService {
     const userKey = resolveUserOpenAIKey(opts.apiKey);
     if (userKey) body.apiKey = userKey;
 
-    const { data, error } = await supabase.functions.invoke(EDGE_FUNCTION, { body });
+    const { data, error } = await supabase.functions.invoke(EDGE_FUNCTION, { body, headers: await thumbnailAuthHeaders() });
+
+    if (error) { const authMsg = await thumbnailAuthErrorMessage(error); if (authMsg) throw new Error(authMsg); }
     if (error) {
       const hint = this.moderationHintFromError(error);
       throw new Error(hint ?? (error.message || 'Failed to refine image'));
@@ -398,56 +428,117 @@ export class ThumbnailService {
     const userKey = resolveUserOpenAIKey(opts.apiKey);
     if (userKey) body.apiKey = userKey;
 
-    let res;
+    const controller = new AbortController();
+    const timeoutMs = Math.max(1000, Number(opts.timeoutMs) || 90000);
+    let timedOut = false;
+    let errorReported = false;
+    let reader = null;
+
+    const reportError = (error) => {
+      if (errorReported) return;
+      errorReported = true;
+      onError?.(error instanceof Error ? error : new Error(String(error)));
+    };
+
+    const timeout = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+      try { reader?.cancel?.(); } catch { /* ignore */ }
+    }, timeoutMs);
+
+    const externalAbort = () => controller.abort();
+    if (opts.signal) {
+      if (opts.signal.aborted) controller.abort();
+      else opts.signal.addEventListener('abort', externalAbort, { once: true });
+    }
+
+    const dispatchBlock = (raw) => {
+      if (!raw || !raw.trim()) return false;
+      const dataLines = raw
+        .split(/\r?\n/)
+        .filter((line) => line.startsWith('data:'))
+        .map((line) => line.slice(5).trim())
+        .filter(Boolean);
+      if (!dataLines.length) return false;
+
+      const payload = dataLines.join('\n');
+      let evt;
+      try { evt = JSON.parse(payload); }
+      catch { return false; }
+
+      if (evt.type === 'partial' && evt.b64) {
+        onPartial?.(evt.b64);
+        return false;
+      }
+      if (evt.type === 'done') {
+        onDone?.(evt.result);
+        return true;
+      }
+      if (evt.type === 'error') {
+        reportError(new Error(evt.message || 'Smart Edit stream failed.'));
+      }
+      return false;
+    };
+
     try {
-      res = await fetch(url, {
+      const res = await fetch(url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${getSupabaseAnonKey()}`,
-          apikey: getSupabaseAnonKey(),
+          ...(await thumbnailAuthHeaders()),
         },
         body: JSON.stringify(body),
+        signal: controller.signal,
       });
-    } catch (err) {
-      onError?.(err);
-      return;
-    }
 
-    if (!res.ok || !res.body) {
-      let detail = '';
-      try { detail = await res.text(); } catch { /* ignore */ }
-      onError?.(new Error(detail || `Refine stream failed (${res.status})`));
-      return;
-    }
+      if (!res.ok || !res.body) {
+        let detail = '';
+        const authMsg = await thumbnailAuthErrorMessage({ context: res });
+        if (authMsg) detail = authMsg;
+        else { try { detail = await res.text(); } catch { /* ignore */ } }
+        reportError(new Error(detail || `Refine stream failed (${res.status})`));
+        return;
+      }
 
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = '';
+      reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let completed = false;
 
-    try {
       for (;;) {
         const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
+        if (value) buffer += decoder.decode(value, { stream: !done });
 
-        let sep;
-        while ((sep = buffer.indexOf('\n\n')) !== -1) {
-          const raw = buffer.slice(0, sep);
-          buffer = buffer.slice(sep + 2);
-          const dataLine = raw.split('\n').find((l) => l.startsWith('data:'));
-          if (!dataLine) continue;
-          const payload = dataLine.slice(5).trim();
-          if (!payload) continue;
-          let evt;
-          try { evt = JSON.parse(payload); } catch { continue; }
-          if (evt.type === 'partial') onPartial?.(evt.b64);
-          else if (evt.type === 'done') onDone?.(evt.result);
-          else if (evt.type === 'error') onError?.(new Error(evt.message));
+        let separator;
+        while ((separator = buffer.search(/\r?\n\r?\n/)) !== -1) {
+          const raw = buffer.slice(0, separator);
+          const separatorMatch = buffer.slice(separator).match(/^(?:\r?\n){2}/);
+          buffer = buffer.slice(separator + (separatorMatch?.[0]?.length || 2));
+          if (dispatchBlock(raw)) completed = true;
+        }
+
+        if (done) {
+          buffer += decoder.decode();
+          if (buffer.trim() && dispatchBlock(buffer)) completed = true;
+          break;
         }
       }
+
+      if (!completed && !errorReported) {
+        reportError(new Error('Smart Edit stream ended before a final image was returned.'));
+      }
     } catch (err) {
-      onError?.(err);
+      if (timedOut) {
+        reportError(new Error('Smart Edit timed out after 90 seconds. Retry the edit or use a smaller/faster request.'));
+      } else if (opts.signal?.aborted) {
+        reportError(new Error('Smart Edit was cancelled.'));
+      } else {
+        reportError(err);
+      }
+    } finally {
+      clearTimeout(timeout);
+      if (opts.signal) opts.signal.removeEventListener('abort', externalAbort);
+      try { await reader?.cancel?.(); } catch { /* ignore */ }
     }
   }
 
@@ -475,7 +566,9 @@ export class ThumbnailService {
     const userKey = resolveUserOpenAIKey(opts.apiKey);
     if (userKey) body.apiKey = userKey;
 
-    const { data, error } = await supabase.functions.invoke(EDGE_FUNCTION, { body });
+    const { data, error } = await supabase.functions.invoke(EDGE_FUNCTION, { body, headers: await thumbnailAuthHeaders() });
+
+    if (error) { const authMsg = await thumbnailAuthErrorMessage(error); if (authMsg) throw new Error(authMsg); }
     if (error) throw new Error(error.message || 'Failed to inpaint image');
     return data?.result;
   }
@@ -487,7 +580,9 @@ export class ThumbnailService {
       ...params,
     };
 
-    const { data, error } = await supabase.functions.invoke(EDGE_FUNCTION, { body });
+    const { data, error } = await supabase.functions.invoke(EDGE_FUNCTION, { body, headers: await thumbnailAuthHeaders() });
+
+    if (error) { const authMsg = await thumbnailAuthErrorMessage(error); if (authMsg) throw new Error(authMsg); }
     if (error) throw new Error(error.message || 'Failed to track thumbnail analytics');
     return data;
   }
@@ -508,12 +603,17 @@ export class ThumbnailService {
     };
     if (opts.presetKey) body.presetKey = opts.presetKey;
     if (opts.controls) body.controls = opts.controls;
+    // Real image type of the bytes (MuAPI results can be AVIF/PNG/JPEG) so
+    // storage gets the right extension and Content-Type.
+    if (opts.mime) body.mime = opts.mime;
     if (opts.asGif) {
       body.asGif = true;
       body.gifData = opts.gifData || opts.imageB64;
     }
 
-    const { data, error } = await supabase.functions.invoke(EDGE_FUNCTION, { body });
+    const { data, error } = await supabase.functions.invoke(EDGE_FUNCTION, { body, headers: await thumbnailAuthHeaders() });
+
+    if (error) { const authMsg = await thumbnailAuthErrorMessage(error); if (authMsg) throw new Error(authMsg); }
     if (error) throw new Error(error.message || 'Failed to save thumbnail');
     return data;
   }
@@ -727,14 +827,15 @@ export class ThumbnailService {
     const res = await fetch(url, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${getSupabaseAnonKey()}`,
-        apikey: getSupabaseAnonKey(),
+        ...(await thumbnailAuthHeaders()),
       },
       body: form,
     });
     if (!res.ok) {
       let detail = '';
-      try { detail = await res.text(); } catch { /* ignore */ }
+      const authMsg = await thumbnailAuthErrorMessage({ context: res });
+      if (authMsg) detail = authMsg;
+      else { try { detail = await res.text(); } catch { /* ignore */ } }
       throw new Error(detail || `File upload failed (${res.status})`);
     }
     const data = await res.json();

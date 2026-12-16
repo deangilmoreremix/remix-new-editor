@@ -13,9 +13,12 @@
  */
 
 import { mountStudioChrome } from '../lib/studioChrome.js';
+import { createEditorBanner } from '../lib/thumbnails.js';
 import { showToast } from '../lib/loading.js';
+import { navigate } from '../lib/router.js';
 import { escapeHtml } from '../lib/security.js';
 import { mountPersonalizeTrigger, replaceTokensInPrompt, inspectPromptTokens, getSelectedContactId, setSelectedContactId } from './personalize/personalizePopover.js';
+import { mountPersonalizationHub, unmountPersonalizationHub } from './personalize/PersonalizationHubPanel.js';
 import { TOKEN_KEYS, TOKEN_LABELS, buildVariables } from './personalize/tokenSchema.js';
 import { getActiveProfile, listProfiles } from '../lib/contactStore.js';
 import { getSocialProfiles } from '../lib/socialIdentity.js';
@@ -204,6 +207,10 @@ function renderImageElement(options) {
   const el = document.createElement('img');
   el.src = options.src || '';
   el.alt = options.alt || '';
+  el.onerror = () => {
+    el.style.opacity = '0.25';
+    el.style.border = '1px dashed rgba(255,255,255,0.15)';
+  };
   el.style.cssText = `
     width: 100%;
     height: 100%;
@@ -340,13 +347,35 @@ function renderContainerElement(options) {
 
 export function Personalizer() {
   const container = document.createElement('div');
-  container.className = 'personalizer-studio w-full h-full flex flex-col bg-app-bg overflow-hidden';
+  container.className = 'personalizer-studio studio-short-scroll w-full h-full flex flex-col bg-app-bg overflow-hidden';
 
   // Top bar + drawer
   const chromeContainer = document.createElement('div');
   chromeContainer.style.cssText = 'flex: 0 0 auto;';
   mountStudioChrome(chromeContainer, { currentRoute: 'personalizer', title: 'Personalizer' });
+  // The banner carries the page title, so the bar below it keeps only the controls.
+  chromeContainer.querySelector('.studio-topbar__title')?.remove();
+  container.appendChild(createEditorBanner('personalizer', 'Personalizer', 'Design one video or page, then personalise it for every viewer'));
   container.appendChild(chromeContainer);
+
+  // Recorder is a feature of the apps that need a video, not a side-menu app: open it from here (Video Outreach
+  // has its own Record step). Same outline-button recipe as the rest of the app.
+  const recordBtn = document.createElement('button');
+  recordBtn.type = 'button';
+  recordBtn.dataset.testid = 'personalizer-record';
+  recordBtn.className = 'px-4 py-1.5 rounded-full text-xs font-bold border border-white/10 text-secondary hover:text-white hover:border-primary/60 transition-colors';
+  recordBtn.textContent = 'Record a video';
+  recordBtn.title = 'Open the Recorder to record your screen and camera';
+  recordBtn.onclick = () => navigate('recorder');
+  const topbarEl = chromeContainer.querySelector('.studio-topbar');
+  if (topbarEl) {
+    topbarEl.appendChild(recordBtn);
+  } else {
+    const row = document.createElement('div');
+    row.className = 'flex justify-end px-4 py-2';
+    row.appendChild(recordBtn);
+    chromeContainer.appendChild(row);
+  }
 
   // Main layout: sidebar + canvas
   const main = document.createElement('div');
@@ -418,18 +447,18 @@ export function Personalizer() {
       padding: 10px 6px;
       border-radius: 8px;
       border: 1px solid rgba(255,255,255,0.08);
-      background: rgba(255,255,255,0.04);
+      background: transparent;
       color: rgba(255,255,255,0.8);
       cursor: grab;
       transition: all 0.15s ease;
       font-family: inherit;
     `;
     btn.addEventListener('mouseenter', () => {
-      btn.style.background = 'rgba(255,255,255,0.08)';
-      btn.style.borderColor = 'rgba(255,255,255,0.2)';
+      btn.style.background = 'transparent';
+      btn.style.borderColor = 'rgba(255,255,255,0.32)';
     });
     btn.addEventListener('mouseleave', () => {
-      btn.style.background = 'rgba(255,255,255,0.04)';
+      btn.style.background = 'transparent';
       btn.style.borderColor = 'rgba(255,255,255,0.08)';
     });
     btn.draggable = true;
@@ -474,7 +503,7 @@ export function Personalizer() {
       padding: 6px 10px;
       border-radius: 6px;
       border: 1px solid rgba(255,255,255,0.08);
-      background: rgba(255,255,255,0.04);
+      background: transparent;
       color: rgba(255,255,255,0.7);
       font-size: 11px;
       cursor: pointer;
@@ -525,8 +554,8 @@ export function Personalizer() {
     margin: 0 12px 12px;
     padding: 6px 10px;
     border-radius: 6px;
-    border: none;
-    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    background: transparent;
     color: #fff;
     font-size: 12px;
     cursor: pointer;
@@ -545,8 +574,8 @@ export function Personalizer() {
     margin: 0 12px 12px;
     padding: 6px 10px;
     border-radius: 6px;
-    border: none;
-    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    background: transparent;
     color: #fff;
     font-size: 12px;
     cursor: pointer;
@@ -569,8 +598,8 @@ export function Personalizer() {
     margin: 0 12px 12px;
     padding: 6px 10px;
     border-radius: 6px;
-    border: none;
-    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    background: transparent;
     color: #fff;
     font-size: 12px;
     cursor: pointer;
@@ -678,7 +707,7 @@ export function Personalizer() {
       padding: 3px 8px;
       border-radius: 999px;
       border: 1px solid rgba(255,255,255,0.12);
-      background: rgba(255,255,255,0.04);
+      background: transparent;
       color: rgba(255,255,255,0.8);
       font-size: 10px;
       font-family: 'SF Mono', Monaco, Menlo, Consolas, monospace;
@@ -725,6 +754,15 @@ export function Personalizer() {
   }
   sidebar.appendChild(tokenList);
 
+  // Personalization Hub: client profiles, asset library, AI Assist, website
+  // discovery and the studio handoff summary — the user-reachable surface for
+  // the personalization subsystem, rendered from the existing stores.
+  const hubHost = document.createElement('div');
+  hubHost.className = 'dom-hub-host';
+  hubHost.style.cssText = 'border-top: 1px solid rgba(255,255,255,0.06); margin-top: 4px;';
+  sidebar.appendChild(hubHost);
+  mountPersonalizationHub(hubHost);
+
   // Sidebar: Actions
   const actionsTitle = document.createElement('div');
   actionsTitle.className = 'dom-sidebar-title';
@@ -752,9 +790,9 @@ export function Personalizer() {
   previewBtn.style.cssText = `
     padding: 8px 12px;
     border-radius: 6px;
-    border: none;
-    background: #d9ff00;
-    color: #000;
+    border: 1px solid rgba(217,255,0,0.55);
+    background: transparent;
+    color: #d9ff00;
     font-weight: 600;
     font-size: 12px;
     cursor: pointer;
@@ -772,7 +810,7 @@ export function Personalizer() {
     padding: 8px 12px;
     border-radius: 6px;
     border: 1px solid rgba(255,255,255,0.12);
-    background: rgba(255,255,255,0.04);
+    background: transparent;
     color: #fff;
     font-size: 12px;
     cursor: pointer;
@@ -786,8 +824,8 @@ export function Personalizer() {
   clearBtn.style.cssText = `
     padding: 8px 12px;
     border-radius: 6px;
-    border: 1px solid rgba(239,68,68,0.3);
-    background: rgba(239,68,68,0.08);
+    border: 1px solid rgba(239,68,68,0.45);
+    background: transparent;
     color: #fca5a5;
     font-size: 12px;
     cursor: pointer;
@@ -901,7 +939,7 @@ export function Personalizer() {
       }
     }
   } catch (err) {
-    console.warn('[Personalizer] personalization bootstrap failed:', err);
+    // personalization stack unavailable; studio remains usable
   }
 
   if (!personalizeReady && contactSelect) {
@@ -1035,17 +1073,7 @@ export function Personalizer() {
         font-family: inherit;
         width: 100%;
       `;
-  function _safeReturnRoute(route) {
-    if (typeof route !== 'string') return null;
-    const trimmed = route.trim();
-    if (!trimmed) return null;
-    // Only allow relative studio routes; block absolute URLs and schemes.
-    if (/^[a-zA-Z][a-zA-Z0-9+\-.]*:/.test(trimmed)) return null;
-    if (trimmed.startsWith('//')) return null;
-    return trimmed.replace(/^\/+/, '').replace(/^#\/?/, '');
-  }
 
-  // ... later where returnRoute is used ...
       returnBtn.addEventListener('click', () => {
         try {
           const safe = _safeReturnRoute(sourceHandoff.returnRoute);
@@ -1489,6 +1517,16 @@ export function Personalizer() {
     return trimmed;
   }
 
+  function _safeReturnRoute(route) {
+    if (typeof route !== 'string') return null;
+    const trimmed = route.trim();
+    if (!trimmed) return null;
+    // Only allow relative studio routes; block absolute URLs and schemes.
+    if (/^[a-zA-Z][a-zA-Z0-9+\-.]*:/.test(trimmed)) return null;
+    if (trimmed.startsWith('//')) return null;
+    return trimmed.replace(/^\/+/, '').replace(/^#\/?/, '');
+  }
+
   // ─── Token insertion into selected element ───────────────────────────────
   function insertTokenIntoSelectedElement(tokenKey) {
     if (!selectedElementId) {
@@ -1544,7 +1582,8 @@ export function Personalizer() {
       if (el.src !== undefined && el.type === ELEMENT_TYPES.IMAGE) {
         const resolved = replaceTokensInPrompt(el.src, { variables });
         const safe = _safeUrl(resolved);
-        if (img && safe) img.src = safe;
+        const imgEl = wrapper.querySelector('img');
+        if (imgEl && safe) imgEl.src = safe;
       }
     });
   }
@@ -1666,8 +1705,8 @@ export function Personalizer() {
       },
     });
     triggerDestroy = typeof trigger.destroy === 'function' ? trigger.destroy : null;
-  } catch (err) {
-    console.warn('[Personalizer] personalize trigger failed:', err);
+  } catch {
+    // personalize trigger unavailable; studio remains usable
   }
 
   // Initialize canvas
@@ -1677,7 +1716,10 @@ export function Personalizer() {
   // global in production; guard here so the studio remains usable (elements
   // can still be placed and edited) if it fails to load.
   try {
-    if (typeof interact === 'function') {
+    // interactjs is loaded as a global script in production; resolve it through
+    // globalThis so the studio stays usable when the script is absent.
+    const interact = typeof globalThis.interact === 'function' ? globalThis.interact : null;
+    if (interact) {
       interact('.dom-element-wrapper')
         .draggable({
           inertia: true,
@@ -1711,8 +1753,8 @@ export function Personalizer() {
           });
         });
     }
-  } catch (err) {
-    console.warn('[Personalizer] interactjs initialization failed:', err);
+  } catch {
+    // interactjs unavailable; drag/resize remain disabled but studio is usable
   }
 
   renderPropertiesPanel();
@@ -1721,6 +1763,7 @@ export function Personalizer() {
   // away from this studio.
   container.cleanup = () => {
     document.removeEventListener('keydown', onKeyDown);
+    unmountPersonalizationHub();
     if (triggerDestroy) triggerDestroy();
   };
 

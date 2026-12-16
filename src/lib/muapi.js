@@ -1,17 +1,55 @@
 import { getModelById, getVideoModelById, getI2IModelById, getI2VModelById, getV2VModelById, getLipSyncModelById, getAudioModelById, getVideoToolById, getAvatarModelById, getTextModelById, getTrainingModelById, i2vModels } from './models.js';
-import { apiKeyManager, isDevBypass } from './apiKeyManager.js';
+import { getRecastModelById, getMotionControlModelById } from './motionModels.js';
+import { apiKeyManager } from './apiKeyManager.js';
 import { uploadFileToStorage } from './supabase.js';
+import { validateMuAPIUpload, uploadImageToMuAPI, uploadVideoToMuAPI, uploadFileToMuapi } from './muapiUpload.js';
 import { analytics } from './analytics.js';
 import { rateLimiter } from './services/RateLimiter.js';
-import { validateMuAPIUpload, uploadImageToMuAPI, uploadVideoToMuAPI, uploadFileToMuapi } from './muapiUpload.js';
+import { getVideoToolOptionDefinitions } from './videoToolCapabilities.js';
 import {
-  EffectParamError,
   validateEffectParams,
   validateEffectName,
   validateResolution,
   validateQuality,
   EFFECT_PARAM_SCHEMA,
+  EffectParamError,
 } from './effectParamValidator.js';
+
+/**
+ * The effect-param schema, widened with the aspect ratios, resolutions and
+ * durations a model itself declares (e.g. Seedance 2.5's `adaptive`, still models' `2k`),
+ * so settings the studios offer for that model aren't rejected before submit.
+ */
+function schemaForModel(modelInfo) {
+  const widen = (rule, extra) => (extra?.length
+    ? { ...rule, values: [...new Set([...rule.values, ...extra.map(String)])] }
+    : rule);
+  const ratios = modelInfo?.inputs?.aspect_ratio?.enum;
+  const resolutions = modelInfo?.inputs?.resolution?.enum;
+  const formats = modelInfo?.inputs?.output_format?.enum;
+  // Duration bounds the model declares (a range, or an enum of seconds).
+  const dur = modelInfo?.inputs?.duration;
+  const declared = Array.isArray(dur?.enum)
+    ? dur.enum.map(Number).filter((n) => Number.isFinite(n))
+    : [dur?.minValue ?? dur?.minimum, dur?.maxValue ?? dur?.maximum].filter((n) => Number.isFinite(n));
+  if (!ratios?.length && !resolutions?.length && !formats?.length && !declared.length) return EFFECT_PARAM_SCHEMA;
+  const base = EFFECT_PARAM_SCHEMA.duration;
+  return {
+    ...EFFECT_PARAM_SCHEMA,
+    aspect_ratio: widen(EFFECT_PARAM_SCHEMA.aspect_ratio, ratios),
+    resolution: widen(EFFECT_PARAM_SCHEMA.resolution, resolutions),
+    output_format: widen(EFFECT_PARAM_SCHEMA.output_format, formats),
+    duration: declared.length
+      ? { ...base, min: Math.min(base.min, ...declared), max: Math.max(base.max, ...declared) }
+      : base,
+  };
+}
+
+// Second images some edit tools take next to the source: the outfit (Change
+// Dress), a mask (Remove Object), a logo (Add Watermark). Those models list no
+// such input, so they are forwarded by name whenever a studio provides them.
+// (The new face of Face Swap goes through the model's `swapField` instead.)
+const AUX_IMAGE_PARAMS = ['mask_image_url', 'garment_image_url', 'watermark_image_url'];
 
 async function acquireRateLimitToken() {
     try {
@@ -64,6 +102,7 @@ class OutputIntegrityError extends Error {
 function extractOutputUrls(result) {
   const urls = [];
   if (Array.isArray(result.outputs)) urls.push(...result.outputs);
+  else if (typeof result.outputs === 'string') urls.push(result.outputs);
   if (Array.isArray(result.images)) urls.push(...result.images);
   if (result.url) urls.push(result.url);
   if (result.output?.url) urls.push(result.output.url);
@@ -84,17 +123,38 @@ function checkOutputIntegrity(result) {
   }
 }
 
+/**
+ * Settings an app passes explicitly (`params.extraParams`) for a model whose bundled schema does not
+ * list them (e.g. Video Background Remover's background colour). They only fill keys the client has not
+ * already set, and only plain string / number / boolean values under simple names, so they can never
+ * replace a validated field or smuggle in nested data.
+ */
+function mergeExtraParams(finalPayload, extra) {
+    if (!extra || typeof extra !== 'object' || Array.isArray(extra)) return finalPayload;
+    for (const [key, value] of Object.entries(extra)) {
+        if (key in finalPayload || value === undefined || value === null || value === '') continue;
+        if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(key)) continue;
+        if (['string', 'number', 'boolean'].includes(typeof value)) finalPayload[key] = value;
+    }
+    return finalPayload;
+}
+
 export class MuapiClient {
     constructor() {
-        // Validate that Supabase URL is configured before building proxy URL
         const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
         if (!supabaseUrl) {
-            console.error('[MuapiClient] VITE_SUPABASE_URL is not configured');
-            this.proxyUrl = '/functions/v1/muapi-proxy'; // Fallback to relative path
+            this.proxyUrl = '/functions/v1/muapi-proxy';
         } else {
             this.proxyUrl = `${supabaseUrl}/functions/v1/muapi-proxy`;
         }
-        this.activeControllers = new Map(); // For request cancellation
+        const muapiUrl = import.meta.env.VITE_MUAPI_URL;
+        if (!muapiUrl) {
+            console.warn('VITE_MUAPI_URL is not configured. Falling back to default muAPI URL.');
+            this.muapiBaseUrl = 'https://api.muapi.ai/api/v1';
+        } else {
+            this.muapiBaseUrl = `${muapiUrl}/api/v1`;
+        }
+        this.activeControllers = new Map();
         this.apiKeyManager = apiKeyManager;
     }
 
@@ -110,14 +170,227 @@ export class MuapiClient {
 
     _getMuapiHeaders() {
         const key = this.apiKeyManager.getMuapiKey();
-        if (key && !isDevBypass) {
+        if (key) {
             return { 'Content-Type': 'application/json', 'x-api-key': key };
         }
         return { 'Content-Type': 'application/json' };
     }
 
+    /**
+     * MuAPI credit balance for the user's own key (upstream shows this in its
+     * shell). Returns a number, or null when no key is set or it can't be read.
+     */
+    async getBalance(signal) {
+        if (!this.apiKeyManager.getMuapiKey()) return null;
+        const response = await fetch(this.proxyUrl, {
+            method: 'POST',
+            headers: this._getMuapiHeaders(),
+            body: JSON.stringify({ endpoint: 'account/balance', params: {}, generationType: 'list', studioType: 'image' }),
+            signal,
+        });
+        if (!response.ok) return null;
+        const data = await response.json();
+        const balance = Number(data?.balance ?? data?.data?.balance);
+        return Number.isFinite(balance) ? balance : null;
+    }
+
+    /**
+     * Probes the stored key with the (free) balance call and says what happened:
+     * { status: 'valid', balance } | { status: 'invalid' } (401/403) | { status: 'unknown' } (network, server, odd reply)
+     * | { status: 'missing' }. Used by the onboarding "Test" so a typo is caught before the first generation.
+     */
+    async checkKey(signal) {
+        if (!this.apiKeyManager.getMuapiKey()) return { status: 'missing' };
+        try {
+            const response = await fetch(this.proxyUrl, {
+                method: 'POST',
+                headers: this._getMuapiHeaders(),
+                body: JSON.stringify({ endpoint: 'account/balance', params: {}, generationType: 'list', studioType: 'image' }),
+                signal,
+            });
+            if (response.status === 401 || response.status === 403) return { status: 'invalid' };
+            if (!response.ok) return { status: 'unknown' };
+            const data = await response.json();
+            const balance = Number(data?.balance ?? data?.data?.balance);
+            return Number.isFinite(balance) ? { status: 'valid', balance } : { status: 'unknown' };
+        } catch {
+            return { status: 'unknown' };
+        }
+    }
+
+    // ─── Calls ported from upstream Open-Generative-AI's muapi.js ────────────
+    // All go through the same edge proxy as every other generate call, so the
+    // user's key never leaves the proxy header path.
+
+    /** POST a job, report its request id, and poll to completion. */
+    async _submitAndPoll(endpoint, payload, params = {}, signal, { generationType = 'video', studioType = 'video', maxAttempts = 900, interval = 2000 } = {}) {
+        this._requireMuapiKey();
+        await acquireRateLimitToken();
+        const effectiveSignal = signal ?? params?.signal;
+        const response = await fetch(this.proxyUrl, {
+            method: 'POST',
+            headers: this._getMuapiHeaders(),
+            body: JSON.stringify({ endpoint, params: payload, generationType, studioType }),
+            signal: effectiveSignal,
+        });
+        if (!response.ok) {
+            const errText = await response.text();
+            throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${errText.slice(0, 100)}`);
+        }
+        const submitData = await response.json();
+        this.validateResponse(submitData, 'submit');
+        const requestId = submitData.request_id || submitData.id;
+        if (requestId) params?.onRequestId?.(requestId);
+        if (!requestId) {
+            const url = submitData.outputs?.[0] || submitData.url || submitData.output?.url;
+            return { ...submitData, url };
+        }
+        const result = await this.pollForResult(requestId, maxAttempts, interval, effectiveSignal);
+        const url = result.outputs?.[0] || result.url || result.output?.url;
+        return { ...result, id: result.id || requestId, request_id: requestId, url };
+    }
+
+    /**
+     * Public wrapper around _submitAndPoll for callers that build their own payload.
+     * opts: { signal, onRequestId, generationType, studioType, maxAttempts, interval }
+     */
+    submitAndPoll(endpoint, payload, opts = {}) {
+        const { signal, onRequestId, ...pollOpts } = opts;
+        return this._submitAndPoll(endpoint, payload, { onRequestId }, signal, pollOpts);
+    }
+
+    /** Vibe Motion: generate a motion-graphics clip from a prompt. */
+    async runMotionGraphics(params, signal) {
+        if (!params?.prompt?.trim()) throw new Error('Describe the motion graphic you want first.');
+        return this._submitAndPoll('motion-graphics', {
+            prompt: params.prompt,
+            aspect_ratio: params.aspect_ratio || '16:9',
+            duration_seconds: params.duration_seconds || 6,
+        }, params, signal, { studioType: 'effects' });
+    }
+
+    /** Recast: drive a character image with the motion in a video (upstream processRecast). */
+    async processRecast(params, signal) {
+        const model = getRecastModelById(params?.model);
+        const endpoint = model?.endpoint || params?.model;
+        if (!endpoint) throw new Error('Pick a recast model first.');
+        if (!params.video_url) throw new Error('Please upload a motion video first.');
+        if (!params.image_url) throw new Error('Please upload a character image first.');
+        const payload = { [model?.videoField || 'video_url']: params.video_url };
+        if (model?.imageField && params.image_url) payload[model.imageField] = params.image_url;
+        if (model?.hasPrompt && params.prompt) payload.prompt = params.prompt;
+        if (params.aspect_ratio) payload.aspect_ratio = params.aspect_ratio;
+        if (params.character_orientation) payload.character_orientation = params.character_orientation;
+        return this._submitAndPoll(endpoint, payload, params, signal, { studioType: 'video' });
+    }
+
+    /** Motion Control: rebuild a performance video with new characters/assets (upstream processMotionControl). */
+    async processMotionControl(params, signal) {
+        const model = getMotionControlModelById(params?.model);
+        if (!params?.video_url) throw new Error('Please upload a motion video first.');
+        const images = (Array.isArray(params.images_list) ? params.images_list : params.image_url ? [params.image_url] : []).filter(Boolean);
+        if (!images.length) throw new Error('Please add at least one character image.');
+        const mode = params.mode || 'motion_transfer';
+        const base = mode === 'objects_swap'
+            ? 'Keep the rest of the scene as filmed, swap the characters, products, or clothes with the reference images.'
+            : 'Extract motion from the reference video and rebuild the scene with the new characters and assets, preserving the original motion, choreography, and camera movements.';
+        const user = String(params.prompt || '').trim();
+        const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+        const payload = {
+            video_url: params.video_url,
+            images_list: images.slice(0, model.maxImages),
+            aspect_ratio: params.aspect_ratio || model.defaultAspectRatio,
+            duration: clamp(Number(params.duration) || model.defaultDuration, model.minDuration, model.maxDuration),
+            generate_audio: !!params.generate_audio,
+            prompt: user ? `${base} ${user}` : base,
+        };
+        if (model.supportsQuality) payload.quality = params.quality === 'basic' ? 'basic' : 'high';
+        if (model.supportsBitrate) payload.high_bitrate = !!params.high_bitrate;
+        if (model.supportsSeed && params.seed !== undefined && params.seed !== null && Number(params.seed) !== -1) payload.seed = Number(params.seed);
+        return this._submitAndPoll(model.endpoint, payload, params, signal, { studioType: 'video' });
+    }
+
+    /** Vibe Motion: edit an earlier motion-graphics generation (needs its request id). */
+    async runMotionGraphicsEdit(params, signal) {
+        if (!params?.request_id) throw new Error('Pick the generation you want to edit.');
+        if (!params?.edit_prompt?.trim()) throw new Error('Describe the change you want to make.');
+        return this._submitAndPoll('motion-graphics-edit', {
+            request_id: params.request_id,
+            edit_prompt: params.edit_prompt,
+            aspect_ratio: params.aspect_ratio || '16:9',
+            duration_seconds: params.duration_seconds || 6,
+        }, params, signal, { studioType: 'effects' });
+    }
+
+    /** Marketing: product + avatar + reference ad video (Seedance 2 omni-reference). */
+    async generateMarketingStudioAd(params, signal) {
+        const endpoint = params.resolution === '1080p' ? 'sd-2-vip-omni-reference-1080p' : 'seedance-2-vip-omni-reference';
+        return this._submitAndPoll(endpoint, {
+            prompt: params.prompt,
+            aspect_ratio: params.aspect_ratio || '16:9',
+            duration: params.duration || 5,
+            images_list: params.images_list || [],
+            video_files: params.video_files || [],
+        }, params, signal, { studioType: 'commercial' });
+    }
+
+    /** Call a MuAPI route through the proxy and return its JSON (no polling). */
+    async _proxyRequest(endpoint, { params = {}, generationType = 'list', apiMethod, studioType = 'social' } = {}, signal) {
+        this._requireMuapiKey();
+        const body = { endpoint, params, generationType, studioType };
+        if (apiMethod) body.apiMethod = apiMethod;
+        const response = await fetch(this.proxyUrl, {
+            method: 'POST',
+            headers: this._getMuapiHeaders(),
+            body: JSON.stringify(body),
+            signal,
+        });
+        if (!response.ok) {
+            const errText = await response.text();
+            throw new Error(`Request failed: ${response.status} ${response.statusText} - ${errText.slice(0, 100)}`);
+        }
+        return response.json();
+    }
+
+    /** Server-side generation history, one page at a time. */
+    async getHistory({ cursor, limit = 50 } = {}, signal) {
+        const query = [];
+        if (cursor) query.push(`cursor=${encodeURIComponent(cursor)}`);
+        if (limit) query.push(`limit=${encodeURIComponent(String(limit))}`);
+        return this._proxyRequest(`history${query.length ? `?${query.join('&')}` : ''}`, { generationType: 'list' }, signal);
+    }
+
+    /** Remove a generation's stored media on the server. */
+    async deleteMedia(requestId, signal) {
+        if (!requestId) throw new Error('A request id is required to delete media.');
+        return this._proxyRequest(`predictions/${encodeURIComponent(requestId)}/media`, { generationType: 'list', apiMethod: 'DELETE' }, signal);
+    }
+
+    /** Price a task before running it. Returns the raw cost payload. */
+    async calculateDynamicCost(taskName, payload, signal) {
+        return this._proxyRequest('app/calculate_dynamic_cost', { params: { task_name: taskName, payload }, generationType: 'social' }, signal);
+    }
+
+    /** Price a video-to-video run. `params.model` is a catalog id; the rest is the job payload. */
+    async estimateV2VCost(params, signal) {
+        const { model, signal: _s, onRequestId: _o, ...payload } = params || {};
+        const endpoint = (getModelById(model)?.endpoint || model || '').toLowerCase();
+        if (!endpoint) throw new Error('A video-to-video model is required to estimate cost.');
+        return this._proxyRequest(`models/${endpoint}/estimate-cost`, { params: payload, generationType: 'social' }, signal);
+    }
+
+    /** Apps: tell MuAPI which template app the user wants (proxy routes this outside /api/v1). */
+    async registerAppInterest(appName, signal) {
+        if (!appName) throw new Error('An app name is required.');
+        return this._proxyRequest('app/interest', { params: { app_name: appName }, generationType: 'social' }, signal);
+    }
+
+    async getAppInterests(signal) {
+        return this._proxyRequest('app/interests', { generationType: 'list' }, signal);
+    }
+
     async getModelSchema(modelId) {
-        const url = `https://api.muapi.ai/api/v1/models/${encodeURIComponent(modelId)}`;
+        const url = `${this.muapiBaseUrl}/models/${encodeURIComponent(modelId)}`;
         const res = await fetch(url, { headers: this._getMuapiHeaders() });
         if (!res.ok) {
             const text = await res.text().catch(() => '');
@@ -127,7 +400,7 @@ export class MuapiClient {
     }
 
     async getModelCatalog() {
-        const url = `https://api.muapi.ai/api/v1/models`;
+        const url = `${this.muapiBaseUrl}/models`;
         const res = await fetch(url, { headers: this._getMuapiHeaders() });
         if (!res.ok) {
             const text = await res.text().catch(() => '');
@@ -142,7 +415,6 @@ export class MuapiClient {
         if (controller) {
             controller.abort();
             this.activeControllers.delete(requestId);
-            console.log(`[MuapiClient] Cancelled request: ${requestId}`);
         }
     }
 
@@ -152,7 +424,16 @@ export class MuapiClient {
             controller.abort();
         }
         this.activeControllers.clear();
-        console.log('[MuapiClient] Cancelled all requests');
+    }
+
+    _createRequestController(externalSignal) {
+        const controllerRequestId = crypto.randomUUID();
+        const controller = new AbortController();
+        this.activeControllers.set(controllerRequestId, controller);
+        if (externalSignal) {
+            externalSignal.addEventListener('abort', () => controller.abort(), { once: true });
+        }
+        return { controllerRequestId, signal: controller.signal };
     }
 
     // Validate API response structure
@@ -169,6 +450,8 @@ export class MuapiClient {
     async generateImage(params, signal) {
         this._requireMuapiKey();
         await acquireRateLimitToken();
+        const effectiveSignal = signal ?? params?.signal;
+        const { controllerRequestId, signal: controlledSignal } = this._createRequestController(effectiveSignal);
         const modelInfo = getModelById(params.model);
         const endpoint = modelInfo?.endpoint || params.model;
         analytics.trackGeneration(params.model, 'image', { endpoint, studioType: params.studioType });
@@ -188,7 +471,12 @@ export class MuapiClient {
         if (params.last_image_url) finalPayload.last_image_url = params.last_image_url;
         if (params.sheet_url) finalPayload.sheet_url = params.sheet_url;
 
-        if (params.image_url) {
+        // Edit-style models declare `imageField: 'images_list'`: they take their
+        // reference(s) as a list, not as image_url.
+        const referenceImages = params.images_list?.length ? params.images_list : (params.image_url ? [params.image_url] : null);
+        if (modelInfo?.imageField === 'images_list' && referenceImages) {
+            finalPayload.images_list = referenceImages;
+        } else if (params.image_url) {
             finalPayload.image_url = params.image_url;
             finalPayload.strength = params.strength || 0.6;
         }
@@ -202,7 +490,10 @@ export class MuapiClient {
         if (params.cfg_scale !== undefined && params.cfg_scale !== 0.5) finalPayload.cfg_scale = params.cfg_scale;
         if (params.prompt_extend) finalPayload.prompt_extend = true;
 
-        if (params.thumbnail_url) finalPayload.thumbnail_url = params.thumbnail_url;
+        // A local-only (data:) thumbnail is a studio preview, not a hosted URL the API can use.
+
+        if (params.thumbnail_url && !String(params.thumbnail_url).startsWith('data:')) finalPayload.thumbnail_url = params.thumbnail_url;
+        if (params.webhook_url) finalPayload.webhook_url = params.webhook_url;
 
         // Forward any tool-specific params defined in the model's input schema
         // that weren't already handled above. This lets Edit Studio controls like
@@ -227,6 +518,7 @@ export class MuapiClient {
             'cfg_scale',
             'prompt_extend',
             'thumbnail_url',
+            'webhook_url',
             'reference_images',
             'reference_videos',
             'reference_audios',
@@ -254,7 +546,7 @@ export class MuapiClient {
                     generationType: 'image',
                     studioType: params.studioType || 'image'
                 }),
-                signal
+                signal: controlledSignal
             });
 
             if (!response.ok) {
@@ -266,16 +558,19 @@ export class MuapiClient {
             this.validateResponse(submitData, 'submit');
 
             const requestId = submitData.request_id || submitData.id;
+            // Lets studios persist the job so it can resume after a reload.
+            if (requestId) params?.onRequestId?.(requestId);
             if (!requestId) {
+                this.activeControllers.delete(controllerRequestId);
                 return submitData;
             }
 
-            const result = await this.pollForResult(requestId, 60, 2000, signal);
+            const result = await this.pollForResult(requestId, 60, 2000, controlledSignal);
 
             // Validate output URL exists
             const imageUrl = result.outputs?.[0] || result.url || result.output?.url;
             if (!imageUrl) {
-                console.warn('[MuapiClient] No image URL in response, returning full result');
+                throw new Error('No image URL in response');
             }
             analytics.trackGenerationComplete(params.model, 'image', true);
             return { ...result, url: imageUrl };
@@ -286,6 +581,8 @@ export class MuapiClient {
             }
             analytics.trackGenerationError(params.model, 'image', error);
             throw error;
+        } finally {
+            this.activeControllers.delete(controllerRequestId);
         }
     }
 
@@ -325,13 +622,42 @@ export class MuapiClient {
                 if (!response.ok) {
                     if (response.status >= 500) continue;
                     if (response.status === 404) {
-                        throw new Error('Request not found - may have expired');
+                        const notFound = new Error('Request not found - may have expired');
+                        notFound.terminal = true;
+                        throw notFound;
                     }
-                    const errText = await response.text();
-                    throw new Error(`Poll Failed: ${response.status} - ${errText.slice(0, 100)}`);
+                    // MuAPI answers a failed job with a 4xx and { detail: { status: 'failed', error } }. It will never
+                    // succeed on retry, so report the real reason now instead of polling until the attempt limit.
+                    // Bounded: a stuck proxy must not hang the poll loop on the error body.
+                    const errText = await Promise.race([
+                        response.text(),
+                        new Promise((resolve) => setTimeout(() => resolve(''), 10_000)),
+                    ]).catch(() => '');
+                    let detail = null;
+                    try {
+                        const body = JSON.parse(errText);
+                        detail = body?.detail ?? null;
+                        // The muapi-proxy wraps MuAPI's reply as { error, details }, where `details` is the original body
+                        // as a JSON string (or already an object). Unwrap it so a failed job is recognised as final.
+                        if (detail == null && body?.details != null) {
+                            const inner = typeof body.details === 'string' ? JSON.parse(body.details) : body.details;
+                            detail = inner?.detail ?? null;
+                        }
+                    } catch { /* not JSON */ }
+                    const rawReason = typeof detail === 'string' ? detail : (detail?.error?.message || detail?.error || null);
+                    const reason = rawReason && typeof rawReason !== 'string' ? JSON.stringify(rawReason) : rawReason;
+                    const failed = new Error(reason ? `Generation failed: ${reason}` : `Poll Failed: ${response.status} - ${errText.slice(0, 100)}`);
+                    failed.requestId = requestId;
+                    // Terminal when MuAPI says the job failed, or the request can never succeed (auth). Other 4xx
+                    // (409/425/...) may be transient while a long job runs, so they keep polling.
+                    const providerFailed = ['failed', 'error'].includes(String(detail?.status || '').toLowerCase());
+                    failed.terminal = (providerFailed && response.status !== 429 && response.status !== 408) || response.status === 401 || response.status === 403;
+                    throw failed;
                 }
 
-                const data = await response.json();
+                let data = await response.json();
+                // The same failure shape can arrive through a proxy as a 200 { detail: { status: 'failed', ... } }.
+                if (data && !data.status && data.detail && typeof data.detail === 'object' && data.detail.status) data = data.detail;
 
                 // NEW: Validate output integrity before accepting completed results
                 const status = data.status?.toLowerCase();
@@ -339,36 +665,52 @@ export class MuapiClient {
                   try {
                     checkOutputIntegrity(data);
                   } catch (integrityError) {
-                    console.error('[MuapiClient] Output integrity failure:', integrityError);
-                    throw new Error(
+                    const placeholderError = new Error(
                       `Received a placeholder or demo result instead of a unique generation. ` +
                       `This usually means your MuAPI key is in sandbox mode or has no credits. ` +
                       `Please check your key at https://muapi.ai/access-keys. ` +
                       `(detected URL: ${integrityError.url})`
                     );
+                    // A completed job will not change: report it now instead of
+                    // re-polling until the attempt limit.
+                    placeholderError.terminal = true;
+                    placeholderError.requestId = requestId;
+                    throw placeholderError;
                   }
                 }
 
-                this.validateResponse(data, 'poll');
+                // Failed jobs carry an `error` field; report them (terminally)
+                // before validateResponse turns that into a retryable API error.
+                if (status !== 'failed' && status !== 'error') this.validateResponse(data, 'poll');
 
                 if (status === 'completed' || status === 'succeeded' || status === 'success') {
                     return data;
                 }
 
                 if (status === 'failed' || status === 'error') {
-                    throw new Error(`Generation failed: ${data.error || 'Unknown error'}`);
-                }
-
-                // Log progress for long-running tasks
-                if (attempt % 10 === 0) {
-                    console.log(`[MuapiClient] Still processing... attempt ${attempt}/${maxAttempts}`);
+                    // MuAPI refunds failed jobs; say so, like upstream's generationLifecycle.
+                    const cost = data.cost;
+                    let refund = '';
+                    if (cost?.refunded === true) {
+                        const credits = cost.amount_credits;
+                        refund = Number.isFinite(credits)
+                            ? ` Refunded ${credits} credit${credits === 1 ? '' : 's'}.`
+                            : ' The generation cost was refunded.';
+                    }
+                    const detail = typeof data.error === 'string' ? data.error : (data.error?.message || 'Unknown error');
+                    const err = new Error(`Generation failed: ${detail}${refund}`);
+                    err.requestId = requestId;
+                    err.generationResult = data;
+                    err.terminal = true;
+                    throw err;
                 }
 
             } catch (error) {
                 if (error.name === 'AbortError') {
                     throw new Error('Request cancelled');
                 }
-                if (attempt === maxAttempts) throw error;
+                // A failed or expired job won't change; only retry transient errors.
+                if (error.terminal || attempt === maxAttempts) throw error;
             }
         }
 
@@ -378,6 +720,8 @@ export class MuapiClient {
     async generateVideo(params, signal) {
         this._requireMuapiKey();
         await acquireRateLimitToken();
+        const effectiveSignal = signal ?? params?.signal;
+        const { controllerRequestId, signal: controlledSignal } = this._createRequestController(effectiveSignal);
         const modelInfo = getVideoModelById(params.model);
         const endpoint = modelInfo?.endpoint || params.model;
         analytics.trackGeneration(params.model, 'video', { endpoint, studioType: params.studioType });
@@ -396,7 +740,7 @@ export class MuapiClient {
         if (params.name) finalPayload.name = params.name;
 
         if (params.negative_prompt) finalPayload.negative_prompt = params.negative_prompt;
-        if (params.seed && params.seed !== -1) finalPayload.seed = params.seed;
+        if (params.seed !== null && params.seed !== undefined && params.seed !== -1) finalPayload.seed = params.seed;
         if (params.guidance_scale !== undefined && params.guidance_scale !== 7.5) finalPayload.guidance_scale = params.guidance_scale;
         if (params.steps !== undefined && params.steps !== 20) finalPayload.steps = params.steps;
         if (params.denoise_strength !== undefined && params.denoise_strength !== 0.7) finalPayload.denoise_strength = params.denoise_strength;
@@ -404,7 +748,9 @@ export class MuapiClient {
         if (params.cfg_scale !== undefined && params.cfg_scale !== 0.5) finalPayload.cfg_scale = params.cfg_scale;
         if (params.prompt_extend) finalPayload.prompt_extend = true;
 
-        if (params.thumbnail_url) finalPayload.thumbnail_url = params.thumbnail_url;
+        // A local-only (data:) thumbnail is a studio preview, not a hosted URL the API can use.
+
+        if (params.thumbnail_url && !String(params.thumbnail_url).startsWith('data:')) finalPayload.thumbnail_url = params.thumbnail_url;
 
         // Multimodal references (Phase 0)
         if (params.reference_images?.length) finalPayload.reference_images = params.reference_images;
@@ -421,49 +767,58 @@ export class MuapiClient {
                 method: 'POST',
                 headers: this._getMuapiHeaders(),
                 body: JSON.stringify({
-                    endpoint,
-                    params: finalPayload,
-                    generationType: 'video',
-                    studioType: params.studioType || 'video'
-                }),
-                signal
-            });
+                     endpoint,
+                     params: finalPayload,
+                     generationType: 'video',
+                     studioType: params.studioType || 'video'
+                 }),
+                 signal: controlledSignal
+             });
 
-            if (!response.ok) {
-                const errText = await response.text();
-                throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${errText.slice(0, 100)}`);
-            }
+             if (!response.ok) {
+                 const errText = await response.text();
+                 throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${errText.slice(0, 100)}`);
+             }
 
-            const submitData = await response.json();
-            this.validateResponse(submitData, 'submit');
+             const submitData = await response.json();
+             this.validateResponse(submitData, 'submit');
 
-            const requestId = submitData.request_id || submitData.id;
-            if (!requestId) return submitData;
+             const requestId = submitData.request_id || submitData.id;
+             // Lets studios persist the job so it can resume after a reload.
+             if (requestId) params?.onRequestId?.(requestId);
+             if (!requestId) {
+               const videoUrl = submitData.outputs?.[0] || submitData.url || submitData.output?.url;
+               return { ...submitData, url: videoUrl };
+             }
 
-            const result = await this.pollForResult(requestId, 120, 2000, signal);
+             const result = await this.pollForResult(requestId, 120, 2000, controlledSignal);
 
-            const videoUrl = result.outputs?.[0] || result.url || result.output?.url;
-            analytics.trackGenerationComplete(params.model, 'video', true);
-            return { ...result, url: videoUrl };
+             const videoUrl = result.outputs?.[0] || result.url || result.output?.url;
+             analytics.trackGenerationComplete(params.model, 'video', true);
+             return { ...result, url: videoUrl };
 
-        } catch (error) {
-            if (error.name === 'AbortError') {
-                throw new Error('Request cancelled by user');
-            }
-            analytics.trackGenerationError(params.model, 'video', error);
-            throw error;
-        }
-    }
+         } catch (error) {
+             if (error.name === 'AbortError') {
+                 throw new Error('Request cancelled by user');
+             }
+             analytics.trackGenerationError(params.model, 'video', error);
+             throw error;
+         } finally {
+             this.activeControllers.delete(controllerRequestId);
+         }
+     }
 
-    async generateI2I(params, signal) {
+     async generateI2I(params, signal) {
         this._requireMuapiKey();
         await acquireRateLimitToken();
+        const effectiveSignal = signal ?? params?.signal;
+        const { controllerRequestId, signal: controlledSignal } = this._createRequestController(effectiveSignal);
         const modelInfo = getI2IModelById(params.model);
         const endpoint = modelInfo?.endpoint || params.model;
         analytics.trackGeneration(params.model, 'i2i', { endpoint, studioType: params.studioType });
 
         // ─── Validate & sanitize ─────────────────────────────────────────
-        const validation = validateEffectParams(params, EFFECT_PARAM_SCHEMA);
+        const validation = validateEffectParams(params, schemaForModel(modelInfo));
         if (!validation.valid) {
             const firstError = validation.errors[0];
             throw new EffectParamError(firstError.message, firstError.field, firstError.code);
@@ -475,7 +830,10 @@ export class MuapiClient {
         if (p.prompt) finalPayload.prompt = p.prompt;
 
         const imageField = modelInfo?.imageField || 'image_url';
-        const imagesList = p.images_list?.length > 0 ? p.images_list : (p.image_url ? [p.image_url] : null);
+        // The validated copy drops unknown keys (images_list is not in the schema), so read the
+        // caller's own list: Edit Studio sends its source and extra references that way.
+        const callerList = Array.isArray(params.images_list) ? params.images_list.filter(Boolean) : [];
+        const imagesList = callerList.length > 0 ? callerList : (p.image_url ? [p.image_url] : null);
         if (imagesList) {
             if (imageField === 'images_list') {
                 finalPayload.images_list = imagesList;
@@ -501,7 +859,8 @@ export class MuapiClient {
         if (p.cfg_scale !== undefined && p.cfg_scale !== 0.5) finalPayload.cfg_scale = p.cfg_scale;
         if (p.prompt_extend) finalPayload.prompt_extend = true;
 
-        if (p.thumbnail_url) finalPayload.thumbnail_url = p.thumbnail_url;
+        // A local-only (data:) thumbnail is a studio preview, not a hosted URL the API can use.
+        if (p.thumbnail_url && !String(p.thumbnail_url).startsWith('data:')) finalPayload.thumbnail_url = p.thumbnail_url;
 
         // Multimodal references (Phase 0)
         if (params.reference_images?.length) finalPayload.reference_images = params.reference_images;
@@ -509,6 +868,9 @@ export class MuapiClient {
         if (params.reference_audios?.length) finalPayload.reference_audios = params.reference_audios;
         if (params.last_image_url) finalPayload.last_image_url = params.last_image_url;
         if (params.sheet_url) finalPayload.sheet_url = params.sheet_url;
+
+        // Face-swap style models name their second image through `swapField`.
+        if (modelInfo?.swapField && params.swap_url) finalPayload[modelInfo.swapField] = params.swap_url;
 
         // Character consistency params
         if (params.first_frame_url) finalPayload.first_frame_url = params.first_frame_url;
@@ -557,53 +919,67 @@ export class MuapiClient {
             if (value === undefined || value === null || value === '') continue;
             finalPayload[key] = value;
         }
+        for (const key of AUX_IMAGE_PARAMS) {
+            if (typeof params[key] === 'string' && params[key]) finalPayload[key] = params[key];
+        }
+
+        mergeExtraParams(finalPayload, params.extraParams);
 
         try {
             const response = await fetch(this.proxyUrl, {
                 method: 'POST',
                 headers: this._getMuapiHeaders(),
                 body: JSON.stringify({
-                    endpoint,
-                    params: finalPayload,
-                    generationType: 'i2v',
-                    studioType: params.studioType || 'video'
-                }),
-                signal
-            });
+                     endpoint,
+                     params: finalPayload,
+                     generationType: 'i2i',
+                     studioType: params.studioType || 'image'
+                 }),
+                 signal: controlledSignal
+             });
 
-            if (!response.ok) {
-                const errText = await response.text();
-                throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${errText.slice(0, 100)}`);
-            }
+             if (!response.ok) {
+                 const errText = await response.text();
+                 throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${errText.slice(0, 100)}`);
+             }
 
-            const submitData = await response.json();
-            this.validateResponse(submitData, 'submit');
+             const submitData = await response.json();
+             this.validateResponse(submitData, 'submit');
 
-            const requestId = submitData.request_id || submitData.id;
-            if (!requestId) return submitData;
+             const requestId = submitData.request_id || submitData.id;
+             // Lets studios persist the job so it can resume after a reload.
+             if (requestId) params?.onRequestId?.(requestId);
+             if (!requestId) {
+               const imageUrl = submitData.outputs?.[0] || submitData.url || submitData.output?.url;
+               return { ...submitData, url: imageUrl };
+             }
 
-            const result = await this.pollForResult(requestId, 60, 2000, signal);
-            const imageUrl = result.outputs?.[0] || result.url || result.output?.url;
-            analytics.trackGenerationComplete(params.model, 'i2i', true);
-            return { ...result, url: imageUrl };
-        } catch (error) {
-            if (error.name === 'AbortError') {
-                throw new Error('Request cancelled by user');
-            }
-            analytics.trackGenerationError(params.model, 'i2i', error);
-            throw error;
-        }
-    }
+             const result = await this.pollForResult(requestId, 60, 2000, controlledSignal);
+             const imageUrl = result.outputs?.[0] || result.url || result.output?.url;
+             analytics.trackGenerationComplete(params.model, 'i2i', true);
+             return { ...result, url: imageUrl };
+         } catch (error) {
+             if (error.name === 'AbortError') {
+                 throw new Error('Request cancelled by user');
+             }
+             analytics.trackGenerationError(params.model, 'i2i', error);
+             throw error;
+         } finally {
+             this.activeControllers.delete(controllerRequestId);
+         }
+     }
 
-    async generateI2V(params, signal) {
+     async generateI2V(params, signal) {
         this._requireMuapiKey();
         await acquireRateLimitToken();
+        const effectiveSignal = signal ?? params?.signal;
+        const { controllerRequestId, signal: controlledSignal } = this._createRequestController(effectiveSignal);
         const modelInfo = getI2VModelById(params.model);
         const endpoint = modelInfo?.endpoint || params.model;
         analytics.trackGeneration(params.model, 'i2v', { endpoint, studioType: params.studioType });
 
         // ─── Validate & sanitize ─────────────────────────────────────────
-        const validation = validateEffectParams(params, EFFECT_PARAM_SCHEMA);
+        const validation = validateEffectParams(params, schemaForModel(modelInfo));
         if (!validation.valid) {
             const firstError = validation.errors[0];
             throw new EffectParamError(firstError.message, firstError.field, firstError.code);
@@ -617,15 +993,25 @@ export class MuapiClient {
         const imageField = modelInfo?.imageField || 'image_url';
         if (p.image_url) {
             if (imageField === 'images_list') {
-                finalPayload.images_list = [p.image_url];
+                // Keyframe models take [start, end] in one list.
+                const endFrame = params.lastFrameUrl || params.last_frame_url || params.last_image_url;
+                finalPayload.images_list = endFrame ? [p.image_url, endFrame] : [p.image_url];
+            } else if (modelInfo?.inputs?.[imageField]?.type === 'array') {
+                // Any other list-typed image input (image_urls, reference_images, …).
+                finalPayload[imageField] = [p.image_url];
             } else {
                 finalPayload[imageField] = p.image_url;
             }
         }
 
-        if (p.aspect_ratio) finalPayload.aspect_ratio = p.aspect_ratio;
+        // Opt-in (template studios): send only the settings this model
+        // declares — the validator fills aspect_ratio / resolution defaults
+        // that models such as Kling v2.6 I2V do not accept.
+        const declaresInput = (key) => !params.onlyDeclaredInputs || !modelInfo?.inputs
+            || Object.prototype.hasOwnProperty.call(modelInfo.inputs, key);
+        if (p.aspect_ratio && declaresInput('aspect_ratio')) finalPayload.aspect_ratio = p.aspect_ratio;
         if (p.duration) finalPayload.duration = p.duration;
-        if (p.resolution) finalPayload.resolution = p.resolution;
+        if (p.resolution && declaresInput('resolution')) finalPayload.resolution = p.resolution;
         if (p.quality) finalPayload.quality = p.quality;
         // First/last-frame control (start + end image). Forwarded from the raw
         // params (not the sanitized object, which strips unknown keys) so
@@ -634,8 +1020,26 @@ export class MuapiClient {
         // conventions since different model endpoints expect different keys.
         if (params.firstFrameUrl || params.first_frame_url) finalPayload.firstFrameUrl = params.firstFrameUrl || params.first_frame_url;
         if (params.lastFrameUrl || params.last_frame_url) finalPayload.lastFrameUrl = params.lastFrameUrl || params.last_frame_url;
-        if (params.startImageUrl) finalPayload.startImageUrl = params.startImageUrl;
-        if (params.endImageUrl) finalPayload.endImageUrl = params.endImageUrl;
+        // Models that declare the snake_case input (e.g. Seedance 2.5 I2V) get it under that name too.
+        if (params.last_frame_url && modelInfo?.inputs && Object.prototype.hasOwnProperty.call(modelInfo.inputs, 'last_frame_url')) {
+            finalPayload.last_frame_url = params.last_frame_url;
+        }
+        // Models that name their own end-frame input (last_image, last_image_url,
+        // end_image_url, last_frame_url, …) get the end frame under that name,
+        // whichever alias the studio supplied it as. (images_list models take it
+        // inside the list, handled above.)
+        const endFrameAlias = params.lastFrameUrl || params.last_frame_url || params.last_image_url;
+        const declaredEndField = modelInfo?.lastImageField;
+        if (endFrameAlias && declaredEndField && declaredEndField !== 'images_list' && finalPayload[declaredEndField] === undefined) {
+            finalPayload[declaredEndField] = endFrameAlias;
+        }
+        // Character Lock: only for models that declare it.
+        if (params.character_consistency !== undefined && modelInfo?.inputs
+            && Object.prototype.hasOwnProperty.call(modelInfo.inputs, 'character_consistency')) {
+            finalPayload.character_consistency = params.character_consistency;
+        }
+        if (p.startImageUrl) finalPayload.startImageUrl = p.startImageUrl;
+        if (p.endImageUrl) finalPayload.endImageUrl = p.endImageUrl;
         // Effect endpoints (generate_wan_ai_effects) REQUIRE `name`.
         // Forward it from the template's effect selection input or defaultParams.
         if (p.name) finalPayload.name = p.name;
@@ -651,7 +1055,9 @@ export class MuapiClient {
         if (p.cfg_scale !== undefined && p.cfg_scale !== 0.5) finalPayload.cfg_scale = p.cfg_scale;
         if (p.prompt_extend) finalPayload.prompt_extend = true;
 
-        if (p.thumbnail_url) finalPayload.thumbnail_url = p.thumbnail_url;
+        // A local-only (data:) thumbnail is a studio preview, not a hosted URL the API can use.
+        if (p.thumbnail_url && !String(p.thumbnail_url).startsWith('data:')) finalPayload.thumbnail_url = p.thumbnail_url;
+        if (params.webhook_url) finalPayload.webhook_url = params.webhook_url;
 
         // Multimodal references (Phase 0)
         if (params.reference_images?.length) finalPayload.reference_images = params.reference_images;
@@ -663,43 +1069,52 @@ export class MuapiClient {
         // Native audio (Phase 7)
         if (params.native_audio) finalPayload.native_audio = params.native_audio;
 
+        mergeExtraParams(finalPayload, params.extraParams);
+
         try {
-            const response = await fetch(this.proxyUrl, {
-                method: 'POST',
-                headers: this._getMuapiHeaders(),
-                body: JSON.stringify({
-                    endpoint,
-                    params: finalPayload,
-                    generationType: 'i2v',
-                    studioType: params.studioType || 'video'
-                }),
-                signal
-            });
+             const response = await fetch(this.proxyUrl, {
+                 method: 'POST',
+                 headers: this._getMuapiHeaders(),
+                 body: JSON.stringify({
+                     endpoint,
+                     params: finalPayload,
+                     generationType: 'i2v',
+                     studioType: params.studioType || 'video'
+                 }),
+                 signal: controlledSignal
+             });
 
-            if (!response.ok) {
-                const errText = await response.text();
-                throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${errText.slice(0, 100)}`);
-            }
+             if (!response.ok) {
+                 const errText = await response.text();
+                 throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${errText.slice(0, 100)}`);
+             }
 
-            const submitData = await response.json();
-            this.validateResponse(submitData, 'submit');
+             const submitData = await response.json();
+             this.validateResponse(submitData, 'submit');
 
-            const requestId = submitData.request_id || submitData.id;
-            if (!requestId) return submitData;
+             const requestId = submitData.request_id || submitData.id;
+             // Lets studios persist the job so it can resume after a reload.
+             if (requestId) params?.onRequestId?.(requestId);
+             if (!requestId) {
+               const videoUrl = submitData.outputs?.[0] || submitData.url || submitData.output?.url;
+               return { ...submitData, url: videoUrl };
+             }
 
-            const result = await this.pollForResult(requestId, 120, 2000, signal);
-            const videoUrl = result.outputs?.[0] || result.url || result.output?.url;
-            analytics.trackGenerationComplete(params.model, 'i2v', true);
-            return { ...result, url: videoUrl };
+             const result = await this.pollForResult(requestId, 120, 2000, controlledSignal);
+             const videoUrl = result.outputs?.[0] || result.url || result.output?.url;
+             analytics.trackGenerationComplete(params.model, 'i2v', true);
+             return { ...result, url: videoUrl };
 
-        } catch (error) {
-            if (error.name === 'AbortError') {
-                throw new Error('Request cancelled by user');
-            }
-            analytics.trackGenerationError(params.model, 'i2v', error);
-            throw error;
-        }
-    }
+         } catch (error) {
+             if (error.name === 'AbortError') {
+                 throw new Error('Request cancelled by user');
+             }
+             analytics.trackGenerationError(params.model, 'i2v', error);
+             throw error;
+         } finally {
+             this.activeControllers.delete(controllerRequestId);
+         }
+     }
 
     async uploadFile(file, { signal, onProgress } = {}) {
         this._requireMuapiKey();
@@ -793,6 +1208,7 @@ export class MuapiClient {
     async processV2V(params, signal) {
         this._requireMuapiKey();
         await acquireRateLimitToken();
+        const effectiveSignal = signal ?? params?.signal;
         const modelInfo = getV2VModelById(params.model);
         const endpoint = modelInfo?.endpoint || params.model;
         analytics.trackGeneration(params.model, 'v2v', { endpoint, studioType: params.studioType });
@@ -800,50 +1216,88 @@ export class MuapiClient {
         const videoField = modelInfo?.videoField || 'video_url';
         const finalPayload = { [videoField]: params.video_url };
 
-        if (params.thumbnail_url) {
+        // A local-only (data:) thumbnail is a studio preview, not a hosted URL the API can use.
+        if (params.thumbnail_url && !String(params.thumbnail_url).startsWith('data:')) {
             finalPayload.thumbnail_url = params.thumbnail_url;
         }
 
-        try {
-            const response = await fetch(this.proxyUrl, {
-                method: 'POST',
-                headers: this._getMuapiHeaders(),
-                body: JSON.stringify({
-                    endpoint,
-                    params: finalPayload,
-                    generationType: 'v2v',
-                    studioType: params.studioType || 'upscale'
-                }),
-                signal
-            });
-
-            if (!response.ok) {
-                const errText = await response.text();
-                throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${errText.slice(0, 100)}`);
-            }
-
-            const submitData = await response.json();
-            this.validateResponse(submitData, 'submit');
-
-            const requestId = submitData.request_id || submitData.id;
-            if (!requestId) return submitData;
-
-            const result = await this.pollForResult(requestId, 120, 2000, signal);
-            const videoUrl = result.outputs?.[0] || result.url || result.output?.url;
-            analytics.trackGenerationComplete(params.model, 'v2v', true);
-            return { ...result, url: videoUrl };
-        } catch (error) {
-            if (error.name === 'AbortError') {
-                throw new Error('Request cancelled by user');
-            }
-            analytics.trackGenerationError(params.model, 'v2v', error);
-            throw error;
+        // Forward any model-specific input fields that weren't already handled.
+        const modelInputKeys = new Set(
+            Object.keys(modelInfo?.inputs || {}).map(k => k.trim())
+        );
+        // Only skip keys that the explicit handlers above actually copy into
+        // finalPayload (the model's video field and thumbnail_url), plus
+        // `webhook_url`, which is proxy-managed and must never be forwarded
+        // from caller params.
+        //
+        // This set previously ALSO listed `prompt`, `aspect_ratio`,
+        // `images_list`, `resolution`, `output_format`, and the advanced
+        // controls while nothing ever copied them into finalPayload — so every
+        // V2V call (face swap, motion-control recast, nano-banana edit, …)
+        // reached the provider with only video_url/image_url and the user's
+        // instruction was silently dropped. Anything the model declares in its
+        // input schema is now forwarded.
+        const alreadyForwarded = new Set([
+            videoField,
+            'video_url',
+            'thumbnail_url',
+            'webhook_url',
+        ]);
+        // Models that require instructions (edit / extend) don't list `prompt` in
+        // `inputs`, but still need it forwarded.
+        const acceptsPrompt = modelInputKeys.has('prompt') || modelInfo?.promptRequired === true;
+        for (const [key, value] of Object.entries(params)) {
+            if (alreadyForwarded.has(key)) continue;
+            if (!modelInputKeys.has(key) && !(key === 'prompt' && acceptsPrompt)) continue;
+            if (value === undefined || value === null || value === '') continue;
+            finalPayload[key] = value;
         }
-    }
 
-    async generateAvatar(params, signal) {
+        mergeExtraParams(finalPayload, params.extraParams);
+
+        try {
+             const response = await fetch(this.proxyUrl, {
+                 method: 'POST',
+                 headers: this._getMuapiHeaders(),
+                 body: JSON.stringify({
+                      endpoint,
+                      params: finalPayload,
+                      generationType: 'v2v',
+                      studioType: params.studioType || 'video'
+                  }),
+                  signal: effectiveSignal
+              });
+
+             if (!response.ok) {
+                 const errText = await response.text();
+                 throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${errText.slice(0, 100)}`);
+             }
+
+             const submitData = await response.json();
+             this.validateResponse(submitData, 'submit');
+
+             const requestId = submitData.request_id || submitData.id;
+             // Lets studios persist the job so it can resume after a reload.
+             if (requestId) params?.onRequestId?.(requestId);
+             if (!requestId) return submitData;
+
+             const result = await this.pollForResult(requestId, 120, 2000, effectiveSignal);
+             const videoUrl = result.outputs?.[0] || result.url || result.output?.url;
+             analytics.trackGenerationComplete(params.model, 'v2v', true);
+             return { ...result, url: videoUrl };
+         } catch (error) {
+             if (error.name === 'AbortError') {
+                 throw new Error('Request cancelled by user');
+             }
+             analytics.trackGenerationError(params.model, 'v2v', error);
+             throw error;
+         }
+     }
+
+     async generateAvatar(params, signal) {
         this._requireMuapiKey();
         await acquireRateLimitToken();
+        const effectiveSignal = signal ?? params?.signal;
         const modelInfo = getAvatarModelById(params.model);
         const endpoint = modelInfo?.endpoint || params.model || 'avatar';
         analytics.trackGeneration(params.model, 'avatar', { endpoint, studioType: params.studioType });
@@ -852,8 +1306,11 @@ export class MuapiClient {
 
         if (params.model) finalPayload.model = params.model;
         if (params.video_url) finalPayload.video_url = params.video_url;
+        if (params.image_url) finalPayload.image_url = params.image_url;
         if (params.audio_url) finalPayload.audio_url = params.audio_url;
         if (params.prompt) finalPayload.prompt = params.prompt;
+        // A local-only (data:) thumbnail is a studio preview, not a hosted URL the API can use.
+        if (params.thumbnail_url && !String(params.thumbnail_url).startsWith('data:')) finalPayload.thumbnail_url = params.thumbnail_url;
 
         // Multimodal references (Phase 0)
         if (params.reference_images?.length) finalPayload.reference_images = params.reference_images;
@@ -866,45 +1323,48 @@ export class MuapiClient {
         if (params.native_audio) finalPayload.native_audio = params.native_audio;
 
         try {
-            const response = await fetch(this.proxyUrl, {
-                method: 'POST',
-                headers: this._getMuapiHeaders(),
-                body: JSON.stringify({
-                    endpoint,
-                    params: finalPayload,
-                    generationType: 'avatar',
-                    studioType: 'avatar'
-                }),
-                signal
-            });
+             const response = await fetch(this.proxyUrl, {
+                 method: 'POST',
+                 headers: this._getMuapiHeaders(),
+                 body: JSON.stringify({
+                     endpoint,
+                     params: finalPayload,
+                     generationType: 'avatar',
+                     studioType: 'avatar'
+                 }),
+                 signal: effectiveSignal
+             });
 
-            if (!response.ok) {
-                const errText = await response.text();
-                throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${errText.slice(0, 100)}`);
-            }
+             if (!response.ok) {
+                 const errText = await response.text();
+                 throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${errText.slice(0, 100)}`);
+             }
 
-            const submitData = await response.json();
-            this.validateResponse(submitData, 'submit');
+             const submitData = await response.json();
+             this.validateResponse(submitData, 'submit');
 
-            const requestId = submitData.request_id || submitData.id;
-            if (!requestId) return submitData;
+             const requestId = submitData.request_id || submitData.id;
+             // Lets studios persist the job so it can resume after a reload.
+             if (requestId) params?.onRequestId?.(requestId);
+             if (!requestId) return submitData;
 
-            const result = await this.pollForResult(requestId, 120, 2000, signal);
-            const videoUrl = result.outputs?.[0] || result.url || result.output?.url;
-            analytics.trackGenerationComplete(params.model, 'avatar', true);
-            return { ...result, url: videoUrl };
-        } catch (error) {
-            if (error.name === 'AbortError') {
-                throw new Error('Request cancelled by user');
-            }
-            analytics.trackGenerationError(params.model, 'avatar', error);
-            throw error;
-        }
-    }
+             const result = await this.pollForResult(requestId, 120, 2000, effectiveSignal);
+             const videoUrl = result.outputs?.[0] || result.url || result.output?.url;
+             analytics.trackGenerationComplete(params.model, 'avatar', true);
+             return { ...result, url: videoUrl };
+         } catch (error) {
+             if (error.name === 'AbortError') {
+                 throw new Error('Request cancelled by user');
+             }
+             analytics.trackGenerationError(params.model, 'avatar', error);
+             throw error;
+         }
+     }
 
-    async generateAudio(params, signal) {
+     async generateAudio(params, signal) {
         this._requireMuapiKey();
         await acquireRateLimitToken();
+        const effectiveSignal = signal ?? params?.signal;
         const modelInfo = getAudioModelById(params.model);
         const endpoint = modelInfo?.endpoint || params.model || 'audio';
         analytics.trackGeneration(params.model, 'audio', { endpoint });
@@ -912,10 +1372,17 @@ export class MuapiClient {
         const finalPayload = {};
 
         if (params.model) finalPayload.model = params.model;
-        if (params.prompt) finalPayload.prompt = params.prompt;
+        // Speech callers pass the text as `text`; it was never forwarded. Send it as `prompt`.
+        const spokenText = params.prompt || params.text;
+        if (spokenText) finalPayload.prompt = spokenText;
         if (params.duration) finalPayload.duration = params.duration;
         if (params.style) finalPayload.style = params.style;
         if (params.audio_url) finalPayload.audio_url = params.audio_url;
+        if (params.voice) finalPayload.voice = params.voice;
+        if (params.speed !== undefined) finalPayload.speed = params.speed;
+        if (params.pitch !== undefined) finalPayload.pitch = params.pitch;
+        if (params.tone) finalPayload.tone = params.tone;
+        if (params.emotion) finalPayload.emotion = params.emotion;
 
         // Multimodal references (Phase 0)
         if (params.reference_images?.length) finalPayload.reference_images = params.reference_images;
@@ -928,43 +1395,46 @@ export class MuapiClient {
         if (params.native_audio) finalPayload.native_audio = params.native_audio;
 
         try {
-            const response = await fetch(this.proxyUrl, {
-                method: 'POST',
-                headers: this._getMuapiHeaders(),
-                body: JSON.stringify({
-                    endpoint,
-                    params: finalPayload,
-                    generationType: 'audio',
-                    studioType: 'audio'
-                }),
-                signal
-            });
+             const response = await fetch(this.proxyUrl, {
+                 method: 'POST',
+                 headers: this._getMuapiHeaders(),
+                 body: JSON.stringify({
+                     endpoint,
+                     params: finalPayload,
+                     generationType: 'audio',
+                     studioType: 'audio'
+                 }),
+                 signal: effectiveSignal
+             });
 
-            if (!response.ok) {
-                const errText = await response.text();
-                throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${errText.slice(0, 100)}`);
-            }
+             if (!response.ok) {
+                 const errText = await response.text();
+                 throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${errText.slice(0, 100)}`);
+             }
 
-            const submitData = await response.json();
-            this.validateResponse(submitData, 'submit');
+             const submitData = await response.json();
+             this.validateResponse(submitData, 'submit');
 
-            const requestId = submitData.request_id || submitData.id;
-            if (!requestId) return submitData;
+             const requestId = submitData.request_id || submitData.id;
+             // Lets studios persist the job so it can resume after a reload.
+             if (requestId) params?.onRequestId?.(requestId);
+             if (!requestId) return submitData;
 
-            const result = await this.pollForResult(requestId, 120, 2000, signal);
-            const audioUrl = result.outputs?.[0] || result.url || result.output?.url;
-            analytics.trackGenerationComplete(params.model, 'audio', true);
-            return { ...result, url: audioUrl };
-        } catch (error) {
-            if (error.name === 'AbortError') throw new Error('Request cancelled by user');
-            analytics.trackGenerationError(params.model, 'audio', error);
-            throw error;
-        }
-    }
+             const result = await this.pollForResult(requestId, 120, 2000, effectiveSignal);
+             const audioUrl = result.outputs?.[0] || result.url || result.output?.url;
+             analytics.trackGenerationComplete(params.model, 'audio', true);
+             return { ...result, url: audioUrl };
+         } catch (error) {
+             if (error.name === 'AbortError') throw new Error('Request cancelled by user');
+             analytics.trackGenerationError(params.model, 'audio', error);
+             throw error;
+         }
+     }
 
-    async generateMusic(params, signal) {
+     async generateMusic(params, signal) {
         this._requireMuapiKey();
         await acquireRateLimitToken();
+        const effectiveSignal = signal ?? params?.signal;
         const modelInfo = getAudioModelById(params.model);
         const endpoint = modelInfo?.endpoint || params.model || 'suno-create-music';
         analytics.trackGeneration(params.model, 'music', { endpoint });
@@ -985,43 +1455,46 @@ export class MuapiClient {
         if (params.sheet_url) finalPayload.sheet_url = params.sheet_url;
 
         try {
-            const response = await fetch(this.proxyUrl, {
-                method: 'POST',
-                headers: this._getMuapiHeaders(),
-                body: JSON.stringify({
-                    endpoint,
-                    params: finalPayload,
-                    generationType: 'music',
-                    studioType: 'audio'
-                }),
-                signal
-            });
+             const response = await fetch(this.proxyUrl, {
+                 method: 'POST',
+                 headers: this._getMuapiHeaders(),
+                 body: JSON.stringify({
+                     endpoint,
+                     params: finalPayload,
+                     generationType: 'music',
+                     studioType: 'audio'
+                 }),
+                 signal: effectiveSignal
+             });
 
-            if (!response.ok) {
-                const errText = await response.text();
-                throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${errText.slice(0, 100)}`);
-            }
+             if (!response.ok) {
+                 const errText = await response.text();
+                 throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${errText.slice(0, 100)}`);
+             }
 
-            const submitData = await response.json();
-            this.validateResponse(submitData, 'submit');
+             const submitData = await response.json();
+             this.validateResponse(submitData, 'submit');
 
-            const requestId = submitData.request_id || submitData.id;
-            if (!requestId) return submitData;
+             const requestId = submitData.request_id || submitData.id;
+             // Lets studios persist the job so it can resume after a reload.
+             if (requestId) params?.onRequestId?.(requestId);
+             if (!requestId) return submitData;
 
-            const result = await this.pollForResult(requestId, 180, 3000, signal);
-            const audioUrl = result.outputs?.[0] || result.url || result.output?.url || result.audio?.url;
-            analytics.trackGenerationComplete(params.model, 'music', true);
-            return { ...result, url: audioUrl };
-        } catch (error) {
-            if (error.name === 'AbortError') throw new Error('Request cancelled by user');
-            analytics.trackGenerationError(params.model, 'music', error);
-            throw error;
-        }
-    }
+             const result = await this.pollForResult(requestId, 180, 3000, effectiveSignal);
+             const audioUrl = result.outputs?.[0] || result.url || result.output?.url || result.audio?.url;
+             analytics.trackGenerationComplete(params.model, 'music', true);
+             return { ...result, url: audioUrl };
+         } catch (error) {
+             if (error.name === 'AbortError') throw new Error('Request cancelled by user');
+             analytics.trackGenerationError(params.model, 'music', error);
+             throw error;
+         }
+     }
 
-    async generateVideoEffect(params, signal) {
+     async generateVideoEffect(params, signal) {
         this._requireMuapiKey();
         await acquireRateLimitToken();
+        const effectiveSignal = signal ?? params?.signal;
         const endpoint = 'generate_wan_ai_effects';
         analytics.trackGeneration(params.model, 'video-effect', { endpoint, effectName: params.name, studioType: params.studioType });
 
@@ -1041,6 +1514,11 @@ export class MuapiClient {
             throw new EffectParamError(firstError.message, firstError.field, firstError.code);
         }
         const p = validation.sanitized;
+
+        // ─── Validate source media ───────────────────────────────────────
+        if (!p.image_url && !p.video_url) {
+            throw new Error('generateVideoEffect requires at least one source media (`image_url` or `video_url`).');
+        }
 
         // ─── Apply endpoint-specific constraints ─────────────────────────
         // generate_wan_ai_effects only supports 480p/720p
@@ -1103,32 +1581,38 @@ export class MuapiClient {
                     generationType: 'video',
                     studioType: params.studioType || 'video'
                 }),
-                signal
-            });
+                 signal: effectiveSignal
+             });
 
-            if (!response.ok) {
-                const errText = await response.text();
-                throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${errText.slice(0, 100)}`);
-            }
+             if (!response.ok) {
+                 const errText = await response.text();
+                 throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${errText.slice(0, 100)}`);
+             }
 
-            const submitData = await response.json();
-            this.validateResponse(submitData, 'submit');
+             const submitData = await response.json();
+             this.validateResponse(submitData, 'submit');
 
-            const requestId = submitData.request_id || submitData.id;
-            if (!requestId) return submitData;
+             const requestId = submitData.request_id || submitData.id;
+             // Lets studios persist the job so it can resume after a reload.
+             if (requestId) params?.onRequestId?.(requestId);
+             if (!requestId) {
+               const videoUrl = submitData.outputs?.[0] || submitData.url || submitData.output?.url || submitData.video?.url;
+               return { ...submitData, url: videoUrl };
+             }
 
-            const result = await this.pollForResult(requestId, 120, 2000, signal);
-            const videoUrl = result.outputs?.[0] || result.url || result.output?.url || result.video?.url;
-            analytics.trackGenerationComplete(params.model, 'video-effect', true);
-            return { ...result, url: videoUrl };
-        } catch (error) {
-            if (error.name === 'AbortError') throw new Error('Request cancelled by user');
-            analytics.trackGenerationError(params.model, 'video-effect', error);
-            throw error;
-        }
-    }
+             const result = await this.pollForResult(requestId, 120, 2000, effectiveSignal);
+             const videoUrl = result.outputs?.[0] || result.url || result.output?.url || result.video?.url;
+             analytics.trackGenerationComplete(params.model, 'video-effect', true);
+             return { ...result, url: videoUrl };
+         } catch (error) {
+             if (error.name === 'AbortError') throw new Error('Request cancelled by user');
+             analytics.trackGenerationError(params.model, 'video-effect', error);
+             throw error;
+         }
+     }
 
-    async listAssets(params, signal) {
+     async listAssets(params, signal) {
+        const effectiveSignal = signal ?? params?.signal;
         // NOTE: asset listing is a FIRST-PARTY SmartVideo service, NOT a
         // muapi endpoint (muapi exposes no asset-list route). Route to the
         // app's own backend, never the muapi proxy.
@@ -1143,12 +1627,12 @@ export class MuapiClient {
         if (params.type) finalPayload.type = params.type;
 
         try {
-            const response = await fetch(`${base}/functions/v1/assets`, {
-                method: 'POST',
-                headers: this._getMuapiHeaders(),
-                body: JSON.stringify(finalPayload),
-                signal
-            });
+             const response = await fetch(`${base}/functions/v1/assets`, {
+                 method: 'POST',
+                 headers: this._getMuapiHeaders(),
+                 body: JSON.stringify(finalPayload),
+                 signal: effectiveSignal
+             });
 
             if (!response.ok) {
                 const errText = await response.text();
@@ -1162,6 +1646,120 @@ export class MuapiClient {
             if (error.name === 'AbortError') throw new Error('Request cancelled by user');
             throw error;
         }
+    }
+
+    // ─── Open-Pomelli helpers (Brand Studio) ─────────────────────────────
+    // Port of Open-Pomelli's src/lib/muapi.ts: submit through the proxy, poll
+    // the prediction, and pull text or a media URL out of the result. The
+    // brand libs (brandAnalyzer, campaignGenerator, photoStudio) call these.
+
+    async _runPrediction(endpoint, params, signal) {
+        this._requireMuapiKey();
+        await acquireRateLimitToken();
+        const submit = await this.makeRequest(endpoint, params, signal);
+        const requestId = submit?.request_id || submit?.id;
+        if (!requestId) return submit;
+        return this.pollForResult(requestId, 120, 2500, signal);
+    }
+
+    static extractText(r) {
+        if (!r) return '';
+        if (typeof r === 'string') return r;
+        for (const k of ['result', 'text', 'output', 'content']) {
+            if (typeof r[k] === 'string') return r[k];
+        }
+        if (Array.isArray(r.outputs) && typeof r.outputs[0] === 'string') return r.outputs[0];
+        if (r.output && typeof r.output.text === 'string') return r.output.text;
+        return JSON.stringify(r);
+    }
+
+    static extractMediaUrl(r) {
+        if (!r) return null;
+        for (const list of [r.images, r.outputs]) {
+            if (Array.isArray(list) && typeof list[0] === 'string') return list[0];
+        }
+        for (const k of ['url', 'image_url', 'video_url', 'output_url']) {
+            if (typeof r[k] === 'string') return r[k];
+        }
+        if (r.output?.url) return r.output.url;
+        if (r.video?.url) return r.video.url;
+        if (typeof r.result === 'string' && r.result.startsWith('http')) return r.result;
+        return null;
+    }
+
+    // MuAPI dashed GPT-6 ids: gpt-6-luna is the cheap text model (no image
+    // input); gpt-6-1-sol accepts `image_url`, so vision defaults to it.
+    async text(prompt, model = 'gpt-6-luna', signal) {
+        return MuapiClient.extractText(await this._runPrediction(model, { prompt }, signal));
+    }
+
+    async vision(prompt, imageUrl, model = 'gpt-6-1-sol', signal) {
+        return MuapiClient.extractText(await this._runPrediction(model, { prompt, image_url: imageUrl }, signal));
+    }
+
+    async imageEdit2(prompt, imagesList, opts = {}, signal) {
+        const r = await this._runPrediction('nano-banana-2-edit', {
+            prompt,
+            images_list: imagesList,
+            aspect_ratio: opts.aspectRatio ?? 'Auto',
+            resolution: opts.resolution ?? '2k',
+            output_format: opts.outputFormat ?? 'png',
+        }, signal);
+        return MuapiClient.extractMediaUrl(r);
+    }
+
+    // nano-banana text-to-image (Open-Pomelli `muapi.image`).
+    async image(prompt, aspectRatio = '1:1', signal) {
+        const r = await this._runPrediction('nano-banana', { prompt, aspect_ratio: aspectRatio }, signal);
+        const url = MuapiClient.extractMediaUrl(r);
+        if (!url) throw new Error('No image URL in response');
+        return url;
+    }
+
+    // nano-banana-edit with reference images, e.g. the brand logo (Open-Pomelli `muapi.imageEdit`).
+    async imageEdit(prompt, imagesList, aspectRatio = 'Auto', signal) {
+        const r = await this._runPrediction('nano-banana-edit', {
+            prompt,
+            images_list: imagesList,
+            aspect_ratio: aspectRatio,
+        }, signal);
+        const url = MuapiClient.extractMediaUrl(r);
+        if (!url) throw new Error('No image URL in response');
+        return url;
+    }
+
+    async image2(prompt, opts = {}, signal) {
+        const r = await this._runPrediction('nano-banana-2', {
+            prompt,
+            aspect_ratio: opts.aspectRatio ?? '1:1',
+            resolution: opts.resolution ?? '2k',
+            output_format: opts.outputFormat ?? 'png',
+        }, signal);
+        return MuapiClient.extractMediaUrl(r);
+    }
+
+    async videoI2V(prompt, imageUrl, opts = {}, signal) {
+        const r = await this._runPrediction('seedance-lite-i2v', {
+            prompt,
+            image_url: imageUrl,
+            resolution: opts.resolution ?? '480p',
+            duration: opts.duration ?? 5,
+        }, signal);
+        return MuapiClient.extractMediaUrl(r);
+    }
+
+    /** Upload a base64/data-URL or Blob (e.g. a site screenshot) and return its URL. */
+    async uploadBrandAsset(data, filename = 'asset.png', contentType = 'image/png') {
+        let blob = data;
+        if (typeof data === 'string') {
+            const b64 = data.includes(',') ? data.split(',')[1] : data;
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            blob = new Blob([bytes], { type: contentType });
+        }
+        const file = typeof File !== 'undefined' ? new File([blob], filename, { type: contentType }) : blob;
+        return this.uploadFile(file);
     }
 
     async makeRequest(endpoint, params, signal) {
@@ -1194,7 +1792,6 @@ export class MuapiClient {
             try {
               checkOutputIntegrity(data);
             } catch (integrityError) {
-              console.error('[MuapiClient] Output integrity failure in makeRequest:', integrityError);
               throw new Error(
                 `Received a placeholder or demo result instead of a unique generation. ` +
                 `This usually means your MuAPI key is in sandbox mode or has no credits. ` +
@@ -1231,6 +1828,8 @@ export class MuapiClient {
         if (apiMethod) body.apiMethod = apiMethod;
 
         try {
+            // The proxy has no server-side key: it forwards the user's own Muapi
+            // key, so the key header has to go out with every social call.
             const response = await fetch(this.proxyUrl, {
                 method: 'POST',
                 headers: this._getMuapiHeaders(),
@@ -1252,7 +1851,6 @@ export class MuapiClient {
             try {
               checkOutputIntegrity(data);
             } catch (integrityError) {
-              console.error('[MuapiClient] Output integrity failure in proxyJson:', integrityError);
               throw new Error(
                 `Received a placeholder or demo result instead of a unique generation. ` +
                 `This usually means your MuAPI key is in sandbox mode or has no credits. ` +
@@ -1271,6 +1869,7 @@ export class MuapiClient {
     async generateText(params, signal) {
         this._requireMuapiKey();
         await acquireRateLimitToken();
+        const effectiveSignal = signal ?? params?.signal;
         const modelInfo = getTextModelById(params.model);
         const endpoint = modelInfo?.endpoint || params.model || 'text';
         analytics.trackGeneration(params.model, 'text', { endpoint });
@@ -1282,18 +1881,18 @@ export class MuapiClient {
         if (params.temperature) finalPayload.temperature = params.temperature;
         if (params.max_tokens) finalPayload.max_tokens = params.max_tokens;
 
-        try {
-            const response = await fetch(this.proxyUrl, {
-                method: 'POST',
-                headers: this._getMuapiHeaders(),
-                body: JSON.stringify({
-                    endpoint,
-                    params: finalPayload,
-                    generationType: 'text',
-                    studioType: 'chat'
-                }),
-                signal
-            });
+         try {
+             const response = await fetch(this.proxyUrl, {
+                 method: 'POST',
+                 headers: this._getMuapiHeaders(),
+                 body: JSON.stringify({
+                     endpoint,
+                     params: finalPayload,
+                     generationType: 'text',
+                     studioType: 'chat'
+                 }),
+                 signal: effectiveSignal
+             });
 
             if (!response.ok) {
                 const errText = await response.text();
@@ -1307,7 +1906,6 @@ export class MuapiClient {
             try {
               checkOutputIntegrity(data);
             } catch (integrityError) {
-              console.error('[MuapiClient] Output integrity failure in generateText:', integrityError);
               throw new Error(
                 `Received a placeholder or demo result instead of a unique generation. ` +
                 `This usually means your MuAPI key is in sandbox mode or has no credits. ` +
@@ -1369,7 +1967,10 @@ export class MuapiClient {
 
                 while (true) {
                     const { done, value } = await reader.read();
-                    if (done) break;
+                    if (done) {
+                        onDone && onDone(fullText);
+                        return;
+                    }
                     buffer += decoder.decode(value, { stream: true });
                     const lines = buffer.split('\n');
                     buffer = lines.pop() || '';
@@ -1377,7 +1978,6 @@ export class MuapiClient {
                         if (line.startsWith('data: ')) {
                             const data = line.slice(6).trim();
                             if (data === '[DONE]') {
-                                onDone && onDone(fullText);
                                 return;
                             }
                             try {
@@ -1391,8 +1991,6 @@ export class MuapiClient {
                         }
                     }
                 }
-                onDone && onDone(fullText);
-                return;
             }
 
             const data = await response.json();
@@ -1416,6 +2014,7 @@ export class MuapiClient {
         analytics.trackGeneration(params.model, 'train', { endpoint });
         const finalPayload = {};
 
+        if (params.name) finalPayload.name = params.name;
         if (params.images) finalPayload.images = params.images;
         if (params.trigger_word) finalPayload.trigger_word = params.trigger_word;
         if (params.epochs) finalPayload.epochs = params.epochs;
@@ -1442,6 +2041,8 @@ export class MuapiClient {
             this.validateResponse(submitData, 'submit');
 
             const requestId = submitData.request_id || submitData.id;
+            // Lets studios persist the job so it can resume after a reload.
+            if (requestId) params?.onRequestId?.(requestId);
             if (!requestId) return submitData;
 
             const result = await this.pollForResult(requestId, 300, 5000, signal);
@@ -1459,6 +2060,7 @@ export class MuapiClient {
     async processVideoTool(params, signal) {
         this._requireMuapiKey();
         await acquireRateLimitToken();
+        const effectiveSignal = signal ?? params?.signal;
         const modelInfo = getVideoToolById(params.model);
         const endpoint = modelInfo?.endpoint || params.model || 'video-tool';
         analytics.trackGeneration(params.model, 'video-tool', { endpoint });
@@ -1466,7 +2068,11 @@ export class MuapiClient {
 
         if (params.model) finalPayload.model = params.model;
         if (params.video_url) finalPayload.video_url = params.video_url;
+        if (params.image_url) finalPayload.image_url = params.image_url;
         if (params.prompt) finalPayload.prompt = params.prompt;
+        // A local-only (data:) thumbnail is a studio preview, not a hosted URL the API can use.
+        if (params.thumbnail_url && !String(params.thumbnail_url).startsWith('data:')) finalPayload.thumbnail_url = params.thumbnail_url;
+        if (params.webhook_url) finalPayload.webhook_url = params.webhook_url;
 
         // Native audio
         if (params.native_audio) finalPayload.native_audio = params.native_audio;
@@ -1478,6 +2084,28 @@ export class MuapiClient {
         if (params.last_image_url) finalPayload.last_image_url = params.last_image_url;
         if (params.sheet_url) finalPayload.sheet_url = params.sheet_url;
 
+        // Forward any model-specific input fields that weren't already handled.
+        const modelInputKeys = new Set(
+            Object.keys(modelInfo?.inputs || {}).map(k => k.trim())
+        );
+        // Options the video-tool capability table declares (e.g. translate's target `language`)
+        // are not always listed in the model's own `inputs`, so allow them too.
+        for (const def of getVideoToolOptionDefinitions(modelInfo)) modelInputKeys.add(def.key);
+        const alreadyForwarded = new Set([
+            'model', 'video_url', 'image_url', 'prompt', 'thumbnail_url', 'webhook_url',
+            'native_audio', 'reference_images', 'reference_videos', 'reference_audios',
+            'last_image_url', 'sheet_url', 'signal',
+            'name', 'negative_prompt', 'seed', 'guidance_scale', 'steps',
+            'denoise_strength', 'effect_strength', 'cfg_scale', 'prompt_extend',
+            'first_frame_url', 'last_frame_url', 'character_consistency',
+        ]);
+        for (const [key, value] of Object.entries(params)) {
+            if (alreadyForwarded.has(key)) continue;
+            if (!modelInputKeys.has(key)) continue;
+            if (value === undefined || value === null || value === '') continue;
+            finalPayload[key] = value;
+        }
+
         try {
             const response = await fetch(this.proxyUrl, {
                 method: 'POST',
@@ -1488,7 +2116,7 @@ export class MuapiClient {
                     generationType: 'video-tool',
                     studioType: 'video-tools'
                 }),
-                signal
+                signal: effectiveSignal
             });
 
             if (!response.ok) {
@@ -1500,9 +2128,11 @@ export class MuapiClient {
             this.validateResponse(submitData, 'submit');
 
             const requestId = submitData.request_id || submitData.id;
+            // Lets studios persist the job so it can resume after a reload.
+            if (requestId) params?.onRequestId?.(requestId);
             if (!requestId) return submitData;
 
-            const result = await this.pollForResult(requestId, 120, 2000, signal);
+            const result = await this.pollForResult(requestId, 120, 2000, effectiveSignal);
             const videoUrl = result.outputs?.[0] || result.url || result.output?.url;
             analytics.trackGenerationComplete(params.model, 'video-tool', true);
             return { ...result, url: videoUrl };
@@ -1515,12 +2145,19 @@ export class MuapiClient {
         }
     }
 
-    async processLipSync(params) {
+    async processLipSync(params, signal) {
         this._requireMuapiKey();
         await acquireRateLimitToken();
+        const effectiveSignal = signal ?? params?.signal;
         const modelInfo = getLipSyncModelById(params.model);
         const endpoint = modelInfo?.endpoint || params.model;
         analytics.trackGeneration(params.model, 'lipsync', { endpoint });
+
+        if (signal?.aborted) {
+            throw new Error('Request cancelled by user');
+        }
+
+        const { controllerRequestId, signal: controlledSignal } = this._createRequestController(effectiveSignal);
 
         const finalPayload = {};
 
@@ -1530,6 +2167,7 @@ export class MuapiClient {
         if (params.prompt) finalPayload.prompt = params.prompt;
         if (params.resolution) finalPayload.resolution = params.resolution;
         if (params.seed !== undefined && params.seed !== -1) finalPayload.seed = params.seed;
+        if (params.webhook_url) finalPayload.webhook_url = params.webhook_url;
 
         // Multimodal references (Phase 0)
         if (params.reference_images?.length) finalPayload.reference_images = params.reference_images;
@@ -1541,47 +2179,74 @@ export class MuapiClient {
         // Native audio (Phase 7)
         if (params.native_audio) finalPayload.native_audio = params.native_audio;
 
-        console.log('[Muapi] LipSync Request:', endpoint, finalPayload);
-
-        try {
-            const response = await fetch(this.proxyUrl, {
-                method: 'POST',
-                headers: this._getMuapiHeaders(),
-                body: JSON.stringify({
-                    endpoint,
-                    params: finalPayload,
-                    generationType: 'lipsync',
-                    studioType: 'lipsync'
-                })
-            });
-
-            if (!response.ok) {
-                const errText = await response.text();
-                console.error('[Muapi] LipSync API Error:', errText);
-                throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${errText.slice(0, 100)}`);
-            }
-
-            const submitData = await response.json();
-            console.log('[Muapi] LipSync Submit Response:', submitData);
-
-            const requestId = submitData.request_id || submitData.id;
-            if (!requestId) return submitData;
-
-            if (params.onRequestId) params.onRequestId(requestId);
-
-            const result = await this.pollForResult(requestId, 900, 2000);
-            const videoUrl = result.outputs?.[0] || result.url || result.output?.url;
-            console.log('[Muapi] LipSync Result URL:', videoUrl);
-            analytics.trackGenerationComplete(params.model, 'lipsync', true);
-            return { ...result, url: videoUrl };
-        } catch (error) {
-            console.error('Muapi LipSync Error:', error);
-            analytics.trackGenerationError(params.model, 'lipsync', error);
-            throw error;
+        // Forward any model-specific input fields that weren't already handled.
+        const modelInputKeys = new Set(
+            Object.keys(modelInfo?.inputs || {}).map(k => k.trim())
+        );
+        const alreadyForwarded = new Set([
+            'audio_url', 'image_url', 'video_url', 'prompt', 'resolution', 'seed',
+            'webhook_url', 'native_audio', 'reference_images', 'reference_videos',
+            'reference_audios', 'last_image_url', 'sheet_url', 'signal',
+            'mode', 'separate_vocal', 'open_scenedet', 'align_audio',
+            'align_audio_reverse', 'templ_start_seconds',
+            'name', 'negative_prompt', 'guidance_scale', 'steps',
+            'denoise_strength', 'effect_strength', 'cfg_scale', 'prompt_extend',
+            'first_frame_url', 'last_frame_url', 'character_consistency',
+        ]);
+        for (const [key, value] of Object.entries(params)) {
+            if (alreadyForwarded.has(key)) continue;
+            if (!modelInputKeys.has(key)) continue;
+            if (value === undefined || value === null || value === '') continue;
+            finalPayload[key] = value;
         }
-    }
 
-    getDimensionsFromAR(ar) {
+         try {
+             const response = await fetch(this.proxyUrl, {
+                 method: 'POST',
+                 headers: this._getMuapiHeaders(),
+                 body: JSON.stringify({
+                     endpoint,
+                     params: finalPayload,
+                      generationType: 'lipsync',
+                      studioType: 'lipsync'
+                  }),
+                  signal: controlledSignal
+              });
+
+             if (!response.ok) {
+                 const errText = await response.text();
+                 throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${errText.slice(0, 100)}`);
+             }
+
+             const submitData = await response.json();
+             this.validateResponse(submitData, 'submit');
+
+              const requestId = submitData.request_id || submitData.id;
+              // Lets studios persist the job so it can resume after a reload.
+              if (requestId) params?.onRequestId?.(requestId);
+              if (!requestId) {
+                const videoUrl = submitData.outputs?.[0] || submitData.url || submitData.output?.url;
+                return { ...submitData, url: videoUrl };
+              }
+
+              if (params.onRequestId) params.onRequestId(requestId);
+
+              const result = await this.pollForResult(requestId, 900, 2000, controlledSignal);
+              const videoUrl = result.outputs?.[0] || result.url || result.output?.url;
+              analytics.trackGenerationComplete(params.model, 'lipsync', true);
+              return { ...result, url: videoUrl };
+          } catch (error) {
+              if (error.name === 'AbortError') {
+                  throw new Error('Request cancelled by user');
+              }
+              analytics.trackGenerationError(params.model, 'lipsync', error);
+              throw error;
+          } finally {
+              this.activeControllers.delete(controllerRequestId);
+          }
+      }
+
+     getDimensionsFromAR(ar) {
         switch (ar) {
             case '1:1': return [1024, 1024];
             case '16:9': return [1280, 720];
@@ -1592,8 +2257,97 @@ export class MuapiClient {
             default: return [1024, 1024];
         }
     }
+
+    // Low-level primitives for GenerationService / MuAPIProvider compatibility
+    async submitOnly(endpoint, payload, key, generationType = 'video', studioType = 'video') {
+        const url = this.proxyUrl;
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: this._getMuapiHeaders(),
+            body: JSON.stringify({
+                endpoint,
+                params: payload,
+                generationType,
+                studioType
+            })
+        });
+        if (!response.ok) {
+            const errText = await response.text();
+            throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${errText.slice(0, 100)}`);
+        }
+        const submitData = await response.json();
+        const requestId = submitData.request_id || submitData.id || null;
+        return { requestId, submitData };
+    }
+
+    async checkStatus(requestId, key) {
+        if (!requestId) {
+            return { status: 'failed', error: 'No requestId provided' };
+        }
+        const url = this.proxyUrl;
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: this._getMuapiHeaders(),
+                body: JSON.stringify({
+                    endpoint: `predictions/${requestId}/result`,
+                    params: {},
+                    generationType: 'poll'
+                })
+            });
+            if (!response.ok) {
+                if (response.status >= 500) {
+                    return { status: 'processing', error: `Server error: ${response.status}`, retryable: true };
+                }
+                if (response.status === 404) {
+                    return { status: 'failed', error: 'Request not found - may have expired' };
+                }
+                const errText = await response.text();
+                return { status: 'failed', error: `Poll Failed: ${response.status} - ${errText.slice(0, 100)}` };
+            }
+            const data = await response.json();
+            const status = (data.status || '').toLowerCase();
+            const outputUrl = data.outputs?.[0] || data.url || data.output?.url || null;
+            if (status === 'completed' || status === 'succeeded' || status === 'success') {
+                return { status: 'completed', url: outputUrl, data, progress: 100 };
+            }
+            if (status === 'failed' || status === 'error') {
+                return { status: 'failed', error: data.error || 'Generation failed', data };
+            }
+            const progress = data.progress != null ? data.progress : 50;
+            return { status: 'processing', progress, data, url: null };
+        } catch (error) {
+            return { status: 'failed', error: error.message || 'Poll request failed', retryable: true };
+        }
+    }
+
+    async downloadResult(url) {
+        if (!url) return null;
+        try {
+            const response = await fetch(url);
+            if (!response.ok) return null;
+            return await response.blob();
+        } catch (e) {
+            return null;
+        }
+    }
 }
 
 export default MuapiClient;
 
 export const muapi = new MuapiClient();
+
+// Low-level standalone wrappers for GenerationService / MuAPIProvider tests and compatibility.
+// These delegate to the singleton muapi instance so existing mocks in tests keep working.
+export async function submitOnly(endpoint, payload, key, generationType, studioType) {
+    return muapi.submitOnly(endpoint, payload, key, generationType, studioType);
+}
+
+export async function checkStatus(requestId, key) {
+    return muapi.checkStatus(requestId, key);
+}
+
+export async function downloadResult(url) {
+    return muapi.downloadResult(url);
+}
+

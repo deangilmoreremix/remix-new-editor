@@ -26,7 +26,9 @@ import { getAssetsForTemplate, getAssetById } from '../../data/academyAssets.js'
 import { getRecipePrompt, executeRecipe } from '../../lib/recipes/executor.js';
 import { openStyleInStudio } from '../../lib/examplesRail.js';
 import { getAcademyStudioRoute } from '../../data/academy/studioRoutes.ts';
+import { navigate } from '../../lib/router.js';
 import { Icon } from './icons.jsx';
+import { cardCls, GhostBtn } from './ui.jsx';
 
 // ---------------------------------------------------------------------------
 // Shared primitives
@@ -34,7 +36,6 @@ import { Icon } from './icons.jsx';
 const inputCls =
   'w-full rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-sm text-white placeholder-white/30 outline-none transition focus:border-white/30';
 const labelCls = 'block text-xs font-medium text-white/60 mb-1';
-const cardCls = 'rounded-2xl border border-white/10 bg-white/[0.03] p-4';
 
 function Field({ label, children }) {
   return (
@@ -107,7 +108,7 @@ function AssetCard({ asset, onOpen }) {
       <div className="relative aspect-[4/3] bg-black flex items-center justify-center overflow-hidden">
         {isVideo ? (
           <video
-            className="h-full w-full object-cover"
+            className={asset.walkthrough ? 'h-full w-full object-contain' : 'h-full w-full object-cover'}
             src={asset.videoSrc}
             poster={asset.thumbnail}
             muted
@@ -138,7 +139,8 @@ function AssetCard({ asset, onOpen }) {
 // the MiniMax examples rail relies on.
 function TryInStudioButton({ asset }) {
   const target = getAcademyStudioRoute(asset.category);
-  const route = target?.route || 'image';
+  // Studio lessons pass the lesson's own studio (e.g. lipsync); older assets fall back to their track's studio.
+  const route = asset.studioRoute || target?.route || 'image';
   const studioName = target?.studio || 'Studio';
   const onClick = () => {
     openStyleInStudio({
@@ -175,9 +177,11 @@ function Lightbox({ asset, onClose }) {
         )}
         <p className="text-white text-sm mt-3">{asset.title}</p>
         <p className="text-white/50 text-xs mt-1">{asset.description}</p>
-        <div className="mt-3">
-          <TryInStudioButton asset={asset} />
-        </div>
+        {asset.walkthrough ? null : (
+          <div className="mt-3">
+            <TryInStudioButton asset={asset} />
+          </div>
+        )}
       </div>
     </div>
   );
@@ -199,6 +203,154 @@ function AssetGallery({ assetIds }) {
           <AssetCard key={a.id} asset={a} onOpen={setActive} />
         ))}
       </div>
+      <Lightbox asset={active} onClose={() => setActive(null)} />
+    </div>
+  );
+}
+
+
+// ---------------------------------------------------------------------------
+// Studio lessons (tracks 17-23): tour first, finished examples next, interface screenshots last and collapsed.
+// Older lessons keep the plain AssetGallery. Only posters/images load until a clip is opened.
+// ---------------------------------------------------------------------------
+const isStudioMedia = (a) => Array.isArray(a.tags) && a.tags.some((x) => x === 'tour' || x === 'demo' || x === 'screenshot');
+
+function PosterCard({ asset, onOpen, badge }) {
+  const isVideo = asset.type === 'video';
+  return (
+    <button
+      onClick={() => onOpen(asset)}
+      className="group block w-full text-left rounded-xl overflow-hidden border border-white/10 bg-black/30 hover:border-white/25 transition"
+    >
+      <div className="relative aspect-[4/3] bg-black overflow-hidden">
+        <img src={asset.thumbnail || asset.src} alt={asset.title} className="h-full w-full object-cover" loading="lazy" decoding="async" />
+        {isVideo ? (
+          <span className="absolute inset-0 flex items-center justify-center">
+            <span className="rounded-full bg-black/60 text-white w-10 h-10 flex items-center justify-center group-hover:bg-black/80 transition">
+              <Icon name="Play" size={16} />
+            </span>
+          </span>
+        ) : null}
+        {badge ? <span className="absolute right-2 bottom-2 text-[10px] font-medium bg-black/70 text-white px-1.5 py-0.5 rounded">{badge}</span> : null}
+      </div>
+      <div className="p-2.5">
+        <p className="text-xs font-medium text-white truncate">{asset.title}</p>
+        <p className="text-[11px] text-white/50 line-clamp-2 mt-0.5">{asset.description}</p>
+      </div>
+    </button>
+  );
+}
+
+function TourPlayer({ asset }) {
+  // Same pattern as the landing demos: a poster until Play is pressed, so nothing downloads on open.
+  const [playing, setPlaying] = useState(false);
+  return (
+    <div className="rounded-2xl overflow-hidden border border-white/10 bg-black">
+      <div className="relative aspect-video bg-black">
+        {playing ? (
+          // The tour has its captions burned in, so no caption track is added on top.
+          <video className="absolute inset-0 w-full h-full bg-black" src={asset.videoSrc} poster={asset.thumbnail} controls autoPlay playsInline />
+        ) : (
+          <button onClick={() => setPlaying(true)} aria-label={`Play ${asset.title}`} className="group absolute inset-0 w-full h-full">
+            <img src={asset.thumbnail} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" decoding="async" />
+            <span className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/15 transition">
+              <span className="rounded-full bg-white text-neutral-900 w-16 h-16 flex items-center justify-center shadow-xl group-hover:scale-105 transition">
+                <Icon name="Play" size={22} />
+              </span>
+            </span>
+          </button>
+        )}
+      </div>
+      <div className="px-4 py-3">
+        <p className="text-sm font-semibold text-white">{asset.title}</p>
+        <p className="text-xs text-white/50 mt-0.5">{asset.description}</p>
+      </div>
+    </div>
+  );
+}
+
+
+// Finished examples for a lesson ("Made with this studio"). The curated picks live in a separate JSON that is only fetched
+// when a See tab with examples opens, and nothing but poster images loads until a card is clicked.
+let demosPromise = null;
+const loadDemos = () => {
+  if (!demosPromise) {
+    demosPromise = import('../../data/academy/studioDemos.generated.json').then((m) => m.default || m).catch(() => { demosPromise = null; return {}; });
+  }
+  return demosPromise;
+};
+const PAGE = 6;
+
+function DemoShowcase({ lessonId, trackSlug, studioRoute, onOpen }) {
+  const [items, setItems] = useState(null);
+  const [shown, setShown] = useState(PAGE);
+  useEffect(() => {
+    let alive = true;
+    loadDemos().then((all) => { if (alive) setItems(Array.isArray(all[lessonId]) ? all[lessonId] : []); });
+    return () => { alive = false; };
+  }, [lessonId]);
+  if (!items || !items.length) return null;
+  const asAsset = (d) => ({
+    id: d.id, title: d.title, type: d.kind === 'clip' ? 'video' : 'image', src: d.poster, thumbnail: d.poster, videoSrc: d.video || '',
+    description: d.kind === 'clip' ? 'A finished example clip' : 'A finished example image', category: trackSlug, studioRoute, seconds: d.seconds,
+  });
+  return (
+    <div>
+      <p className="text-sm font-semibold text-white mb-3">Made with this studio</p>
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        {items.slice(0, shown).map((d) => (
+          <PosterCard key={d.id} asset={asAsset(d)} onOpen={onOpen} badge={d.seconds ? `${d.seconds}s` : null} />
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-2 mt-3">
+        {shown < items.length ? (
+          <GhostBtn onClick={() => setShown((n) => Math.min(items.length, n + PAGE))}>Show {Math.min(PAGE, items.length - shown)} more</GhostBtn>
+        ) : null}
+        <GhostBtn onClick={() => navigate('explore')} icon="ArrowRight">More examples in Explore</GhostBtn>
+      </div>
+    </div>
+  );
+}
+
+function StudioSeeTab({ assetIds, lessonId, trackSlug, studioRoute }) {
+  const [active, setActive] = useState(null);
+  const [showShots, setShowShots] = useState(false);
+  const assets = useMemo(() => (assetIds || []).map(getAssetById).filter(Boolean), [assetIds]);
+  const tours = assets.filter((a) => a.tags?.includes('tour'));
+  const shots = assets.filter((a) => a.tags?.includes('screenshot'));
+  const other = assets.filter((a) => !isStudioMedia(a));
+  const [mainTour, ...moreTours] = tours;
+  return (
+    <div className="space-y-6">
+      {mainTour ? <TourPlayer asset={mainTour} /> : null}
+      {moreTours.length ? (
+        <div>
+          <p className="text-sm font-semibold text-white mb-3">Studio tours used in this workflow</p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {moreTours.map((a) => <PosterCard key={a.id} asset={a} onOpen={setActive} />)}
+          </div>
+        </div>
+      ) : null}
+      <DemoShowcase lessonId={lessonId} trackSlug={trackSlug} studioRoute={studioRoute} onOpen={setActive} />
+      {other.length ? (
+        <div>
+          <p className="text-sm font-semibold text-white mb-3">More walkthroughs</p>
+          <AssetGallery assetIds={other.map((a) => a.id)} />
+        </div>
+      ) : null}
+      {shots.length ? (
+        <div>
+          <GhostBtn onClick={() => setShowShots((v) => !v)} aria-expanded={showShots} icon="ChevronRight" iconClass={showShots ? 'rotate-90' : ''}>
+            Interface screenshots ({shots.length})
+          </GhostBtn>
+          {showShots ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-3">
+              {shots.map((a) => <PosterCard key={a.id} asset={a} onOpen={setActive} />)}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+      {!assets.length ? <p className="text-sm text-white/40">No example media for this item.</p> : null}
       <Lightbox asset={active} onClose={() => setActive(null)} />
     </div>
   );
@@ -837,4 +989,4 @@ function GenericTemplateDoc({ meta, onOpenLesson }) {
   );
 }
 
-export { AssetGallery };
+export { AssetGallery, StudioSeeTab, isStudioMedia };

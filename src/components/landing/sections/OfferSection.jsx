@@ -1,3 +1,4 @@
+import { APP_COUNT } from '../appsData.js';
 // Offer Section - Get The Smart Video AI Studio Today
 // Two-tier pricing: $199 Lifetime | $997 Whitelabel Lifetime
 
@@ -13,7 +14,7 @@ export function OfferSection() {
   // All features for the interactive comparison
   const featureCategories = {
     'Core Platform': [
-      '34 AI Creative Apps Access',
+      `${APP_COUNT} AI Creative Apps Access`,
       '60+ AI Features & Tools',
       '200+ AI Models Library',
       'Professional Timeline Editor',
@@ -155,7 +156,7 @@ export function OfferSection() {
                   <div class="w-5 h-5 bg-cyan-400/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
                     <span class="text-cyan-400 text-xs">✓</span>
                   </div>
-                   <span class="text-gray-300 text-sm">Full access to all 34 AI Creative Apps</span>
+                   <span class="text-gray-300 text-sm">Full access to all ${APP_COUNT} AI Creative Apps</span>
                 </li>
                 <li class="flex items-start gap-3">
                   <div class="w-5 h-5 bg-cyan-400/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -193,7 +194,7 @@ export function OfferSection() {
              <div id="checkout-cta-lifetime-host"></div>
 
              <div class="text-center mt-4">
-               <p class="text-xs text-gray-500">30-day money-back guarantee</p>
+               <p class="text-xs text-gray-500">7-day money-back guarantee</p>
              </div>
            </div>
          </div>
@@ -275,7 +276,7 @@ export function OfferSection() {
                <div id="checkout-cta-whitelabel-host"></div>
 
                <div class="text-center mt-4">
-                 <p class="text-xs text-gray-500">30-day money-back guarantee • Instant delivery</p>
+                 <p class="text-xs text-gray-500">7-day money-back guarantee • Instant delivery</p>
                </div>
              </div>
            </div>

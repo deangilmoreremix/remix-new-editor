@@ -1,0 +1,545 @@
+{
+  "errors": [],
+  "out": [
+    {
+      "id": "pixel-mosaic-transition",
+      "role": "overlay",
+      "frames": {
+        "start": {
+          "frame": 2,
+          "introLen": 90,
+          "previewVsExportDiffPx": 687318,
+          "brightPx": 1916015,
+          "totalPx": 2073600
+        },
+        "mid": {
+          "frame": 45,
+          "introLen": 90,
+          "previewVsExportDiffPx": 238348,
+          "brightPx": 1849278,
+          "totalPx": 2073600
+        },
+        "end": {
+          "frame": 86,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 0,
+          "totalPx": 2073600
+        }
+      }
+    },
+    {
+      "id": "card-flip-transition",
+      "role": "overlay",
+      "frames": {
+        "start": {
+          "frame": 2,
+          "introLen": 90,
+          "previewVsExportDiffPx": 4404,
+          "brightPx": 2073600,
+          "totalPx": 2073600
+        },
+        "mid": {
+          "frame": 45,
+          "introLen": 90,
+          "previewVsExportDiffPx": 630081,
+          "brightPx": 1519198,
+          "totalPx": 2073600
+        },
+        "end": {
+          "frame": 86,
+          "introLen": 90,
+          "previewVsExportDiffPx": 2073600,
+          "brightPx": 0,
+          "totalPx": 2073600
+        }
+      }
+    },
+    {
+      "id": "transition-circle-wipe",
+      "role": "overlay",
+      "frames": {
+        "start": {
+          "frame": 2,
+          "introLen": 90,
+          "previewVsExportDiffPx": 111,
+          "brightPx": 2073600,
+          "totalPx": 2073600
+        },
+        "mid": {
+          "frame": 45,
+          "introLen": 90,
+          "previewVsExportDiffPx": 2073600,
+          "brightPx": 0,
+          "totalPx": 2073600
+        },
+        "end": {
+          "frame": 86,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 0,
+          "totalPx": 2073600
+        }
+      }
+    },
+    {
+      "id": "ink-spread-transition",
+      "role": "overlay",
+      "frames": {
+        "start": {
+          "frame": 2,
+          "introLen": 90,
+          "previewVsExportDiffPx": 4356,
+          "brightPx": 2073600,
+          "totalPx": 2073600
+        },
+        "mid": {
+          "frame": 45,
+          "introLen": 90,
+          "previewVsExportDiffPx": 145640,
+          "brightPx": 145381,
+          "totalPx": 2073600
+        },
+        "end": {
+          "frame": 86,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 0,
+          "totalPx": 2073600
+        }
+      }
+    },
+    {
+      "id": "flip-page-transition",
+      "role": "overlay",
+      "frames": {
+        "start": {
+          "frame": 2,
+          "introLen": 90,
+          "previewVsExportDiffPx": 4159,
+          "brightPx": 2073600,
+          "totalPx": 2073600
+        },
+        "mid": {
+          "frame": 45,
+          "introLen": 90,
+          "previewVsExportDiffPx": 627470,
+          "brightPx": 1305701,
+          "totalPx": 2073600
+        },
+        "end": {
+          "frame": 86,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 0,
+          "totalPx": 2073600
+        }
+      }
+    },
+    {
+      "id": "slide-wipe",
+      "role": "overlay",
+      "frames": {
+        "start": {
+          "frame": 2,
+          "introLen": 90,
+          "previewVsExportDiffPx": 4514,
+          "brightPx": 2073600,
+          "totalPx": 2073600
+        },
+        "mid": {
+          "frame": 45,
+          "introLen": 90,
+          "previewVsExportDiffPx": 3600,
+          "brightPx": 1543320,
+          "totalPx": 2073600
+        },
+        "end": {
+          "frame": 86,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 0,
+          "totalPx": 2073600
+        }
+      }
+    },
+    {
+      "id": "whip-pan",
+      "role": "overlay",
+      "frames": {
+        "start": {
+          "frame": 2,
+          "introLen": 90,
+          "previewVsExportDiffPx": 108,
+          "brightPx": 2073600,
+          "totalPx": 2073600
+        },
+        "mid": {
+          "frame": 45,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 2073600,
+          "totalPx": 2073600
+        },
+        "end": {
+          "frame": 86,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 98467,
+          "totalPx": 2073600
+        }
+      }
+    },
+    {
+      "id": "camera-shake",
+      "role": "overlay",
+      "frames": {
+        "start": {
+          "frame": 2,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 27305,
+          "totalPx": 2073600
+        },
+        "mid": {
+          "frame": 45,
+          "introLen": 90,
+          "previewVsExportDiffPx": 56564,
+          "brightPx": 100841,
+          "totalPx": 2073600
+        },
+        "end": {
+          "frame": 86,
+          "introLen": 90,
+          "previewVsExportDiffPx": 3091,
+          "brightPx": 41709,
+          "totalPx": 2073600
+        }
+      }
+    },
+    {
+      "id": "rve-blinds-transition",
+      "role": "overlay",
+      "frames": {
+        "start": {
+          "frame": 2,
+          "introLen": 90,
+          "previewVsExportDiffPx": 4025,
+          "brightPx": 1953772,
+          "totalPx": 2073600
+        },
+        "mid": {
+          "frame": 45,
+          "introLen": 90,
+          "previewVsExportDiffPx": 147090,
+          "brightPx": 1054291,
+          "totalPx": 2073600
+        },
+        "end": {
+          "frame": 86,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 0,
+          "totalPx": 2073600
+        }
+      }
+    },
+    {
+      "id": "rve-clock-wipe",
+      "role": "overlay",
+      "frames": {
+        "start": {
+          "frame": 2,
+          "introLen": 90,
+          "previewVsExportDiffPx": 4211,
+          "brightPx": 1909967,
+          "totalPx": 2073600
+        },
+        "mid": {
+          "frame": 45,
+          "introLen": 90,
+          "previewVsExportDiffPx": 1266,
+          "brightPx": 848504,
+          "totalPx": 2073600
+        },
+        "end": {
+          "frame": 86,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 0,
+          "totalPx": 2073600
+        }
+      }
+    },
+    {
+      "id": "rve-cross-dissolve",
+      "role": "overlay",
+      "frames": {
+        "start": {
+          "frame": 2,
+          "introLen": 90,
+          "previewVsExportDiffPx": 4259,
+          "brightPx": 1939925,
+          "totalPx": 2073600
+        },
+        "mid": {
+          "frame": 45,
+          "introLen": 90,
+          "previewVsExportDiffPx": 22474,
+          "brightPx": 559874,
+          "totalPx": 2073600
+        },
+        "end": {
+          "frame": 86,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 0,
+          "totalPx": 2073600
+        }
+      }
+    },
+    {
+      "id": "rve-fade-through-black",
+      "role": "overlay",
+      "frames": {
+        "start": {
+          "frame": 2,
+          "introLen": 90,
+          "previewVsExportDiffPx": 4330,
+          "brightPx": 1888853,
+          "totalPx": 2073600
+        },
+        "mid": {
+          "frame": 45,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 0,
+          "totalPx": 2073600
+        },
+        "end": {
+          "frame": 86,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 0,
+          "totalPx": 2073600
+        }
+      }
+    },
+    {
+      "id": "rve-film-burn",
+      "role": "overlay",
+      "frames": {
+        "start": {
+          "frame": 2,
+          "introLen": 90,
+          "previewVsExportDiffPx": 3952,
+          "brightPx": 1978002,
+          "totalPx": 2073600
+        },
+        "mid": {
+          "frame": 45,
+          "introLen": 90,
+          "previewVsExportDiffPx": 1926293,
+          "brightPx": 2073119,
+          "totalPx": 2073600
+        },
+        "end": {
+          "frame": 86,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 0,
+          "totalPx": 2073600
+        }
+      }
+    },
+    {
+      "id": "rve-iris-transition",
+      "role": "overlay",
+      "frames": {
+        "start": {
+          "frame": 2,
+          "introLen": 90,
+          "previewVsExportDiffPx": 4020,
+          "brightPx": 1953737,
+          "totalPx": 2073600
+        },
+        "mid": {
+          "frame": 45,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 0,
+          "totalPx": 2073600
+        },
+        "end": {
+          "frame": 86,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 0,
+          "totalPx": 2073600
+        }
+      }
+    },
+    {
+      "id": "rve-letterbox-reveal",
+      "role": "overlay",
+      "frames": {
+        "start": {
+          "frame": 2,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 0,
+          "totalPx": 2073600
+        },
+        "mid": {
+          "frame": 45,
+          "introLen": 90,
+          "previewVsExportDiffPx": 3573,
+          "brightPx": 15363,
+          "totalPx": 2073600
+        },
+        "end": {
+          "frame": 86,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 0,
+          "totalPx": 2073600
+        }
+      }
+    },
+    {
+      "id": "rve-morph-transition",
+      "role": "overlay",
+      "frames": {
+        "start": {
+          "frame": 2,
+          "introLen": 90,
+          "previewVsExportDiffPx": 4374,
+          "brightPx": 1878633,
+          "totalPx": 2073600
+        },
+        "mid": {
+          "frame": 45,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 0,
+          "totalPx": 2073600
+        },
+        "end": {
+          "frame": 86,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 0,
+          "totalPx": 2073600
+        }
+      }
+    },
+    {
+      "id": "rve-pixel-transition",
+      "role": "overlay",
+      "frames": {
+        "start": {
+          "frame": 2,
+          "introLen": 90,
+          "previewVsExportDiffPx": 3987,
+          "brightPx": 2002619,
+          "totalPx": 2073600
+        },
+        "mid": {
+          "frame": 45,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 0,
+          "totalPx": 2073600
+        },
+        "end": {
+          "frame": 86,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 0,
+          "totalPx": 2073600
+        }
+      }
+    },
+    {
+      "id": "rve-push-transition",
+      "role": "overlay",
+      "frames": {
+        "start": {
+          "frame": 2,
+          "introLen": 90,
+          "previewVsExportDiffPx": 4020,
+          "brightPx": 1953737,
+          "totalPx": 2073600
+        },
+        "mid": {
+          "frame": 45,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 1299,
+          "totalPx": 2073600
+        },
+        "end": {
+          "frame": 86,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 0,
+          "totalPx": 2073600
+        }
+      }
+    },
+    {
+      "id": "rve-zoom-through",
+      "role": "overlay",
+      "frames": {
+        "start": {
+          "frame": 2,
+          "introLen": 90,
+          "previewVsExportDiffPx": 5409,
+          "brightPx": 1974629,
+          "totalPx": 2073600
+        },
+        "mid": {
+          "frame": 45,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 0,
+          "totalPx": 2073600
+        },
+        "end": {
+          "frame": 86,
+          "introLen": 90,
+          "previewVsExportDiffPx": 0,
+          "brightPx": 0,
+          "totalPx": 2073600
+        }
+      }
+    },
+    {
+      "id": "rve-card-flip",
+      "role": "overlay",
+      "frames": {
+        "start": {
+          "frame": 2,
+          "introLen": 90,
+          "previewVsExportDiffPx": 4020,
+          "brightPx": 1953737,
+          "totalPx": 2073600
+        },
+        "mid": {
+          "frame": 45,
+          "introLen": 90,
+          "previewVsExportDiffPx": 2049510,
+          "brightPx": 0,
+          "totalPx": 2073600
+        },
+        "end": {
+          "frame": 86,
+          "introLen": 90,
+          "previewVsExportDiffPx": 2049544,
+          "brightPx": 0,
+          "totalPx": 2073600
+        }
+      }
+    }
+  ]
+}

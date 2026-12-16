@@ -1,4 +1,7 @@
 import { createSafeImage, createSafeVideo } from '../lib/security.js';
+import { canMakeLandingPage, openLandingPageFor } from './studio/landingPageAction.js';
+import { canRetarget, retargetFor } from './studio/retargetAction.js';
+import { EmbeddedMediaViewer } from './modals/EmbeddedMediaViewer.jsx';
 
 let activeInstance = null;
 
@@ -21,6 +24,10 @@ export class MediaDetailView {
     this.relatedItems = options.relatedItems || [];
     this.onRelatedClick = options.onRelatedClick || null;
     this.autoCollapsePrompt = options.autoCollapsePrompt !== false;
+    this.promptLoading = Boolean(options.promptLoading);
+    // Videos play in the shared viewer (picture, captions, zoom, capture...). `sharedViewer: false` keeps the plain video.
+    this.sharedViewer = options.sharedViewer !== false;
+    this._viewer = null;
     this.PROMPT_COLLAPSE_LENGTH = 280;
 
     this.overlay = null;
@@ -48,6 +55,7 @@ export class MediaDetailView {
   hide(silent = false) {
     if (!this.isOpen && !silent) return;
     this._animateOut(() => {
+      this._unmountSharedViewer();
       if (this.overlay && this.overlay.parentNode) {
         this.overlay.parentNode.removeChild(this.overlay);
       }
@@ -62,7 +70,96 @@ export class MediaDetailView {
     this.hide(true);
   }
 
+  /** Immediately close whichever detail view is open (no exit animation). */
+  static closeActive() {
+    const inst = activeInstance;
+    if (!inst) return;
+    inst._unmountSharedViewer();
+    if (inst.overlay && inst.overlay.parentNode) {
+      inst.overlay.parentNode.removeChild(inst.overlay);
+    }
+    document.body.style.overflow = '';
+    document.removeEventListener('keydown', inst._boundKeyDown);
+    inst.isOpen = false;
+    activeInstance = null;
+  }
+
+  /** Replace the prompt text after the view is open (e.g. lazily loaded). */
+  setPrompt(text) {
+    this.prompt = text || '';
+    this.promptLoading = false;
+    if (!this.container) return;
+    const oldPanel = this.container.querySelector('.mdv-detail-panel');
+    if (!oldPanel) return;
+    const scroll = oldPanel.querySelector('.mdv-detail-scroll');
+    const scrollTop = scroll ? scroll.scrollTop : 0;
+    // Re-render only the detail column so a playing video is not restarted.
+    const tmp = document.createElement('div');
+    tmp.innerHTML = this._renderHTML();
+    const newPanel = tmp.querySelector('.mdv-detail-panel');
+    if (!newPanel) return;
+    oldPanel.replaceWith(newPanel);
+    this._bindEvents(newPanel);
+    const newScroll = newPanel.querySelector('.mdv-detail-scroll');
+    if (newScroll) newScroll.scrollTop = scrollTop;
+  }
+
+  /** Expand the prompt and scroll it into view with a brief highlight. */
+  revealPrompt() {
+    if (!this.container) return;
+    if (!this._promptExpanded && this.prompt.length > this.PROMPT_COLLAPSE_LENGTH) {
+      this._togglePrompt();
+    }
+    const section = this.container.querySelector('.mdv-prompt-section');
+    if (!section) return;
+    if (typeof section.scrollIntoView === 'function') {
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    section.classList.add('mdv-prompt-flash');
+    clearTimeout(this._flashTimeout);
+    this._flashTimeout = setTimeout(() => section.classList.remove('mdv-prompt-flash'), 1200);
+  }
+
+  /** Put the shared viewer where the plain video is. Any failure leaves the plain video playing (never a blank popup). */
+  _mountSharedViewer() {
+    this._unmountSharedViewer();
+    if (!this.sharedViewer || this.mediaType !== 'video' || !this.mediaUrl || !this.container) return;
+    const inner = this.container.querySelector('.mdv-media-inner');
+    const plain = inner?.querySelector('video.mdv-media-element');
+    if (!inner || !plain) return;
+    const host = document.createElement('div');
+    host.className = 'mdv-shared-viewer';
+    host.setAttribute('role', 'region');
+    host.setAttribute('aria-label', this.title ? `${this.title} video` : 'Video viewer');
+    try {
+      const viewer = new EmbeddedMediaViewer({
+        mediaUrl: this.mediaUrl, mediaType: 'video', autoplay: true, loop: true, compact: true, remember: false,
+      });
+      inner.insertBefore(host, plain);
+      viewer.mount(host);
+      plain.pause?.();
+      plain.remove();
+      inner.classList.add('mdv-has-viewer');
+      // Scoping hooks for the layout rules (badge out of the viewer's way, panel grows on phones).
+      inner.closest('.mdv-media-wrap')?.classList.add('mdv-wrap-has-viewer');
+      inner.closest('.mdv-media-panel')?.classList.add('mdv-panel-has-viewer');
+      this._viewer = viewer;
+    } catch {
+      try { host.remove(); } catch { /* not attached */ }
+    }
+  }
+
+  _unmountSharedViewer() {
+    const viewer = this._viewer;
+    this._viewer = null;
+    if (!viewer) return;
+    this.container?.querySelector('.mdv-wrap-has-viewer')?.classList.remove('mdv-wrap-has-viewer');
+    this.container?.querySelector('.mdv-panel-has-viewer')?.classList.remove('mdv-panel-has-viewer');
+    try { viewer.unmount(); } catch { /* already released */ }
+  }
+
   _build() {
+    this._unmountSharedViewer();
     this.overlay = document.createElement('div');
     this.overlay.className = 'mdv-overlay';
     this.overlay.setAttribute('role', 'dialog');
@@ -76,6 +173,7 @@ export class MediaDetailView {
 
     this.overlay.appendChild(this.container);
     this._bindEvents();
+    this._mountSharedViewer();
   }
 
   _renderHTML() {
@@ -90,7 +188,7 @@ export class MediaDetailView {
     const mediaHTML = this.mediaType === 'video'
       ? `<div class="mdv-media-wrap">
            <div class="mdv-media-inner">
-             <video src="${this.mediaUrl}" controls autoplay loop playsinline class="mdv-media-element"></video>
+             <video src="${escapeHtml(this.mediaUrl)}" controls autoplay loop playsinline class="mdv-media-element"></video>
            </div>
            <div class="mdv-media-badge">
              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
@@ -99,7 +197,7 @@ export class MediaDetailView {
          </div>`
       : `<div class="mdv-media-wrap">
            <div class="mdv-media-inner">
-             <img src="${this.mediaUrl}" alt="${this.title || 'Preview'}" class="mdv-media-element" loading="eager" />
+             <img src="${escapeHtml(this.mediaUrl)}" alt="${escapeHtml(this.title || 'Preview')}" class="mdv-media-element" loading="eager" />
            </div>
            ${this.model ? `<div class="mdv-model-badge">${escapeHtml(this.model)}</div>` : ''}
          </div>`;
@@ -174,7 +272,7 @@ export class MediaDetailView {
                 </button>
               </div>
               <div class="mdv-prompt-body">
-                <pre class="mdv-prompt-text" id="mdv-prompt-text">${escapeHtml(displayPrompt)}</pre>
+                <pre class="mdv-prompt-text${this.promptLoading ? ' mdv-prompt-loading' : ''}" id="mdv-prompt-text">${this.promptLoading ? 'Loading prompt…' : escapeHtml(displayPrompt)}</pre>
               </div>
               ${promptToggleHTML}
             </div>
@@ -216,11 +314,32 @@ export class MediaDetailView {
         </a>
       `);
     }
+    if (this.mediaUrl && this.mediaType === 'video') {
+      actions.push(`
+        <button class="mdv-action-btn" data-action="free-captions">
+          <span>💬 Free Captions</span>
+        </button>
+      `);
+    }
     if (this.prompt) {
       actions.push(`
         <button class="mdv-action-btn" data-action="copy-prompt">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           <span>Copy Prompt</span>
+        </button>
+      `);
+    }
+    if (canMakeLandingPage({ url: this.mediaUrl, type: this.mediaType }) && !this.actions.some((a) => a.id === 'landing-page')) {
+      actions.push(`
+        <button class="mdv-action-btn mdv-action-ghost" data-action="create-landing-page">
+          <span>Create landing page</span>
+        </button>
+      `);
+    }
+    if (canRetarget({ url: this.mediaUrl, type: this.mediaType })) {
+      actions.push(`
+        <button class="mdv-action-btn mdv-action-ghost" data-action="retarget" title="Track viewers of this video and get follow-up suggestions">
+          <span>Retarget</span>
         </button>
       `);
     }
@@ -251,8 +370,8 @@ export class MediaDetailView {
     return `<div class="mdv-meta-grid">${items.join('')}</div>`;
   }
 
-  _bindEvents() {
-    this.container.querySelectorAll('[data-action]').forEach(el => {
+  _bindEvents(root = this.container) {
+    root.querySelectorAll('[data-action]').forEach(el => {
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         const action = el.getAttribute('data-action');
@@ -266,8 +385,19 @@ export class MediaDetailView {
       case 'close':
         this.hide();
         break;
+      case 'free-captions':
+        import('../lib/editor/captionActions.js').then(({ addCaptionButton }) => addCaptionButton({ videoUrl: this.mediaUrl, appTheme: 'library' }));
+        break;
       case 'copy-prompt':
         this._copyPrompt();
+        break;
+      case 'create-landing-page':
+        this.hide();
+        void openLandingPageFor({ url: this.mediaUrl, type: this.mediaType, prompt: this.prompt, studio: this.source });
+        break;
+      case 'retarget':
+        this.hide();
+        void retargetFor({ url: this.mediaUrl, type: this.mediaType, prompt: this.prompt, studio: this.source });
         break;
       case 'toggle-prompt':
         this._togglePrompt();
@@ -334,6 +464,9 @@ export class MediaDetailView {
   }
 
   _handleKeyDown(e) {
+    // Inside the shared viewer, arrows seek and Space plays: they must not also move through the gallery.
+    const inViewer = !!(this._viewer && e.target && typeof e.target.closest === 'function' && e.target.closest('.mdv-shared-viewer'));
+    if (inViewer && e.key !== 'Escape') return;
     if (e.key === 'Escape') {
       e.preventDefault();
       this.hide();

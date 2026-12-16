@@ -1,5 +1,7 @@
 import { muapi } from '../lib/muapi.js';
-import { saveGeneration } from '../lib/generationHistory.js';
+import { consumeStudioPrefill } from '../lib/studioPrefill.js';
+import { saveGeneration, confirmDeleteGeneration, readStudioHistory, refillStudioHistory } from '../lib/generationHistory.js';
+import { createPendingJobTracker, resumePendingJobs } from '../lib/pendingJobs.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { requireEntitlement } from '../lib/clerkEntitlements.js';
@@ -7,32 +9,38 @@ import { createSafeImage } from '../lib/security.js';
 import {
     t2iModels, getAspectRatiosForModel, getResolutionsForModel, getQualityFieldForModel,
     i2iModels, getAspectRatiosForI2IModel, getResolutionsForI2IModel, getQualityFieldForI2IModel,
-    getMaxImagesForI2IModel, getModelById
+    getMaxImagesForI2IModel, getModelById, getI2IModelById
 } from '../lib/models.js';
 import { ENHANCE_TAGS, QUICK_PROMPTS } from '../lib/promptUtils.js';
 import { AuthModal } from './AuthModal.js';
 import { createUploadPicker } from './UploadPicker.js';
+import { openDrawModal } from './studio/drawModal.js';
 import { createAttachmentToolbar } from '../lib/attachmentToolbar.js';
+import { pickI2IModel } from '../lib/imageStudioModels.js';
+import { resolvePrefillModel, takePrefillModelName } from '../lib/prefillModel.js';
 import { createInlineInstructions } from './InlineInstructions.js';
-import { createHeroSection, getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThumbnailCache } from '../lib/thumbnails.js';
+import { getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThumbnailCache, createStudioHeader } from '../lib/thumbnails.js';
 import { mountPersonalizeTrigger, replaceTokensInPrompt } from './personalize/personalizePopover.js';
 import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateThumbnailModal.jsx';
 import { subscribeToGtmThumbnails } from '../lib/gtmThumbnailBridge.js';
 import { getGtmContext } from '../lib/gtmContextStore.js';
 import { openSocialPublish } from '../lib/socialPublishHelpers.js';
 import { getImageStudioAsset } from '../lib/personalizerAdapters.js';
-import { mountModelSelector, PROVIDER_LOGOS, invertLogos, getProviderStyle, renderProviderLogoImg } from '../lib/modelSelectorUI.js';
+import { mountUpstreamModelPicker } from './upstream-picker/mountUpstreamModelPicker.jsx';
+import { imageModelPickerEntryByVariantId, PROVIDER_LOGOS, invertLogos, getProviderStyle, renderProviderLogoImg, positionModelSelectorDropdown } from '../lib/modelSelectorUI.js';
 import { createAdvancedControls } from '../lib/studioControls.js';
+import { ADVANCED_ICON, TOOLS_ICON } from './studio/actionRow.js';
+import { createMediaSlot } from './studio/mediaSlot.js';
 import { getExtendedModel } from '../lib/modelInputExtensions.js';
-import { getAssetsForStudio, EXAMPLE_ASSETS } from '../data/exampleGalleryAssets.js';
-import { youmindImagePrompts } from '../data/youmindImagePrompts.js';
-import { showToast } from '../lib/loading.js';
+import { getAssetsForStudio } from '../data/exampleGalleryAssets.js';
+import { showToast, createLoadingOverlay, createProgressBar } from '../lib/loading.js';
+import { showInlineError, hideInlineError } from '../lib/studioHelpers.js';
 import ExampleGallery from './studios/ExampleGallery.js';
 import { resolveTemplate, loadTemplatePrompt } from '../lib/showcaseTemplateResolver.js';
 import { getAcademyCreateTarget } from '../data/academyStudioAdapters.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
-import { openMonetizationHub } from '../lib/monetizationIntegration.js';
+import { createLandingPageButton, openLandingPageFor } from './studio/landingPageAction.js';
 
 export function ImageStudio() {
     const container = document.createElement('div');
@@ -40,15 +48,32 @@ export function ImageStudio() {
   mountStudioChrome(container, { currentRoute: 'image' });
 
     // --- State ---
-    const defaultModel = t2iModels[0];
+    let syncImageModelExtras = () => {};
+    let swapUrl = null; // face image for models with a swapField (e.g. AI Image Face Swap)
+    let selectedEffect = null; // effect preset for models with a `name` enum input
+    // Remember the last text-to-image model and aspect ratio between visits.
+    const SETTINGS_KEY = 'image_studio_settings';
+    const savedSettings = (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') || {}; } catch { return {}; } })();
+    const saveSettings = () => {
+        if (imageMode) return;
+        try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ model: selectedModel, ar: selectedAr })); } catch { /* ignore */ }
+    };
+    // A model picked on the Text to Image page wins over the remembered one (key is always cleared).
+    const prefillModel = resolvePrefillModel(t2iModels, takePrefillModelName());
+    const defaultModel = prefillModel || t2iModels.find((m) => m.id === savedSettings.model) || t2iModels[0];
     let selectedModel = defaultModel.id;
     let selectedModelName = defaultModel.name;
-    let selectedAr = defaultModel.inputs?.aspect_ratio?.default || '1:1';
+    let selectedAr = (savedSettings.ar && getAspectRatiosForModel(defaultModel.id).includes(savedSettings.ar))
+        ? savedSettings.ar
+        : (defaultModel.inputs?.aspect_ratio?.default || '1:1');
     let dropdownOpen = null;
     let selectedProvider = 'all';
     let uploadedImageUrls = []; // array of uploaded image URLs (multi-image support)
     let imageMode = false; // false = t2i models, true = i2i models
     let customThumbnailUrl = getCustomThumbnailFromCache('image-studio');
+    // GTM Boost → "Make Thumbnail" saves the image for this studio; keep the
+    // in-memory copy in sync so the next generation uses it.
+    subscribeToGtmThumbnails(({ imageUrl }) => { customThumbnailUrl = imageUrl; }, { studioId: 'image-studio' });
 
     // Restore the last GTM context the user picked in the prompt modal,
     // if any. The modal persists selections to localStorage on apply; we
@@ -57,9 +82,6 @@ export function ImageStudio() {
     // flagged as unused until something consumes it.
     try {
       const restoredGtmContext = getGtmContext('image-studio');
-      if (restoredGtmContext && typeof console !== 'undefined' && console.info) {
-        console.info('[ImageStudio] Restored GTM context', restoredGtmContext);
-      }
       void restoredGtmContext;
     } catch { /* ignore */ }
     
@@ -83,6 +105,9 @@ export function ImageStudio() {
     let showToolsPanel = false;
 
     // Read gallery / deep-link params and apply them as studio defaults.
+    // The prompt textarea is built later, so the deep-link prompt is kept here
+    // and applied when it exists (see `prefill` below).
+    let deepLinkPrompt = '';
     (async () => {
       try {
         const urlParams = new URLSearchParams(window.location.search);
@@ -99,18 +124,20 @@ export function ImageStudio() {
             // TemplateStudio instead of rendering a blank ImageStudio.
             const imageModelIds = new Set([...t2iModels, ...i2iModels].map(m => m.id));
             if (tpl.model && !imageModelIds.has(tpl.model)) {
-              window.location.assign(`/?template=${encodeURIComponent(templateParam)}#/template/${encodeURIComponent(templateParam)}`);
+              window.location.assign(`/template/${encodeURIComponent(templateParam)}?template=${encodeURIComponent(templateParam)}`);
               return;
             }
             if (tpl.model) selectedModel = tpl.model;
             if (tpl.aspectRatio) selectedAr = tpl.aspectRatio;
             if (tpl.basePrompt) {
+              deepLinkPrompt = tpl.basePrompt;
               const textarea = document.getElementById('i-prompt-textarea');
               if (textarea) textarea.value = tpl.basePrompt;
             } else if (tpl.slug) {
               loadTemplatePrompt(templateParam)
                 .then((prompt) => {
                   if (prompt) {
+                    deepLinkPrompt = deepLinkPrompt || prompt;
                     const textarea = document.getElementById('i-prompt-textarea');
                     if (textarea) textarea.value = prompt;
                   }
@@ -123,6 +150,7 @@ export function ImageStudio() {
         if (academyParam || promptParam) {
           const target = academyParam ? getAcademyCreateTarget(academyParam) : null;
           const params = target?.params || {};
+          deepLinkPrompt = params.prompt || promptParam || deepLinkPrompt;
           if (params.prompt) {
             const textarea = document.getElementById('i-prompt-textarea');
             if (textarea) textarea.value = params.prompt;
@@ -133,7 +161,6 @@ export function ImageStudio() {
       } catch { /* ignore */ }
     })();
 
-    const getCurrentModels = () => imageMode ? i2iModels : t2iModels;
     const getCurrentAspectRatios = (id) => imageMode ? getAspectRatiosForI2IModel(id) : getAspectRatiosForModel(id);
     const getCurrentResolutions = (id) => imageMode ? getResolutionsForI2IModel(id) : getResolutionsForModel(id);
     const getCurrentQualityField = (id) => imageMode ? getQualityFieldForI2IModel(id) : getQualityFieldForModel(id);
@@ -143,17 +170,7 @@ export function ImageStudio() {
     // ==========================================
     const hero = document.createElement('div');
     hero.className = 'flex flex-col items-center mb-2 md:mb-4 animate-fade-in-up transition-all duration-700 w-full';
-    const heroBanner = createHeroSection('image', 'h-32 md:h-44 mb-3');
-    if (heroBanner) {
-        const heroContent = document.createElement('div');
-        heroContent.className = 'absolute bottom-0 left-0 right-0 p-6 z-10';
-        heroContent.innerHTML = `
-            <h1 class="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight mb-1">Image Studio</h1>
-            <p class="text-white/60 text-sm font-medium">Transform images with AI — upscale, stylize, animate and more</p>
-        `;
-        heroBanner.appendChild(heroContent);
-        hero.appendChild(heroBanner);
-    }
+    hero.appendChild(createStudioHeader('image', 'Image Studio', 'Generate images with 20+ AI models'));
 
     container.appendChild(hero);
 
@@ -165,11 +182,12 @@ export function ImageStudio() {
     promptWrapper.style.animationDelay = '0.2s';
 
     const bar = document.createElement('div');
-    bar.className = 'w-full bg-[#111]/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] md:rounded-[2.5rem] p-3 md:p-5 flex flex-col gap-3 md:gap-5 shadow-3xl';
+    bar.className = 'w-full bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] md:rounded-[2.5rem] p-3 md:p-5 flex flex-col gap-3 md:gap-5 shadow-3xl';
 
     // Top Row: Input
     const topRow = document.createElement('div');
-    topRow.className = 'flex items-start gap-5 px-2';
+    // Phones: let the attachment buttons wrap and give the prompt its own full-width line; md and up stay one row.
+    topRow.className = 'flex flex-wrap md:flex-nowrap items-start gap-3 md:gap-5 px-2';
 
     // --- Image Upload Picker (Image-to-Image) ---
     const picker = createUploadPicker({
@@ -178,8 +196,7 @@ export function ImageStudio() {
             uploadedImageUrls = urls || [url];
             if (!imageMode) {
                 imageMode = true;
-                selectedModel = i2iModels[0].id;
-                selectedModelName = i2iModels[0].name;
+                { const m = pickI2IModel(selectedModel); selectedModel = m.id; selectedModelName = m.name; }
                 selectedAr = getAspectRatiosForI2IModel(selectedModel)[0];
                 document.getElementById('model-btn-label').textContent = selectedModelName;
                 document.getElementById('ar-btn-label').textContent = selectedAr;
@@ -222,12 +239,14 @@ export function ImageStudio() {
       browsePexelsImages({
         title: 'Select Reference Photo',
         studioName: 'Image Studio',
+        button: pexelsBtn,
+        attribution: 'pexels-image-attribution',
+        onRemove: () => picker.clear(),
         onSelect: (asset) => {
           uploadedImageUrls = [asset.src?.large || asset.url || asset.original];
           if (!imageMode) {
             imageMode = true;
-            selectedModel = i2iModels[0]?.id || selectedModel;
-            selectedModelName = i2iModels[0]?.name || selectedModelName;
+            { const m = pickI2IModel(selectedModel); selectedModel = m.id; selectedModelName = m.name; }
             selectedAr = getAspectRatiosForI2IModel(selectedModel)?.[0] || selectedAr;
             const modelLabel = document.getElementById('model-btn-label');
             const arLabel = document.getElementById('ar-btn-label');
@@ -262,6 +281,7 @@ export function ImageStudio() {
     container.appendChild(picker.panel);
 
     const textarea = document.createElement('textarea');
+    textarea.setAttribute('data-studio-prompt', '');
     textarea.id = 'i-prompt-textarea';
     // Prompt Gallery button
     const promptGalleryBtn = document.createElement('button');
@@ -281,8 +301,21 @@ export function ImageStudio() {
             ta.focus();
           }
         }
-      }).catch((err) => console.error('[PromptGallery] open failed:', err));
+      }).catch(() => {});
     });
+
+    // Recipe Engine: seed it with the current prompt and surface failures
+    // instead of silently swallowing them.
+    function openImageRecipes() {
+      const ta = document.getElementById('i-prompt-textarea') || textarea;
+      openRecipeModal({
+        basePrompt: ta?.value?.trim() || '',
+        studio: 'image',
+      }).catch((err) => {
+        console.error('[Recipe] open failed:', err);
+        showToast('Could not open Recipes: ' + (err?.message || err), 'error');
+      });
+    }
 
     // Recipe Engine button
     const recipeBtn = document.createElement('button');
@@ -291,24 +324,11 @@ export function ImageStudio() {
     recipeBtn.title = 'Browse AI recipes';
     recipeBtn.setAttribute('aria-label', 'Open recipe engine');
     recipeBtn.className = 'btn-ghost-modern';
-    recipeBtn.addEventListener('click', () => {
-      openRecipeModal().catch((err) => console.error('[Recipe] open failed:', err));
-    });
+    recipeBtn.addEventListener('click', () => openImageRecipes());
 
-
-    // Monetization Hub button
-    const monetizationBtn = document.createElement('button');
-    monetizationBtn.type = 'button';
-    monetizationBtn.textContent = '💼 Monetize';
-    monetizationBtn.title = 'Open Smart Video AI Monetization Hub';
-    monetizationBtn.setAttribute('aria-label', 'Open Smart Video AI Monetization Hub');
-    monetizationBtn.className = 'btn-ghost-modern';
-    monetizationBtn.addEventListener('click', () => {
-      openMonetizationHub().catch((err) => console.error('[Monetization] open failed:', err));
-    });
 
     textarea.placeholder = 'Describe the image you want to create';
-    textarea.className = 'flex-1 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
+    textarea.className = 'flex-1 min-w-0 basis-full md:basis-0 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
     textarea.rows = 1;
     textarea.setAttribute('aria-label', 'Image prompt');
     textarea.oninput = () => {
@@ -317,10 +337,32 @@ export function ImageStudio() {
         textarea.style.height = Math.min(textarea.scrollHeight, maxHeight) + 'px';
     };
 
-    const prefill = localStorage.getItem('prefill_prompt');
+    let prefill = localStorage.getItem('prefill_prompt');
+    if (prefill) localStorage.removeItem('prefill_prompt');
+    // Staged hand-off (e.g. "Edit in Image Studio" from the personalization
+    // modal): the prompt plus an optional reference image, loaded into the
+    // upload picker so the studio opens in image-to-image mode.
+    const stagedPrefill = consumeStudioPrefill('image');
+    if (stagedPrefill) {
+        if (!prefill && stagedPrefill.prompt) prefill = stagedPrefill.prompt;
+        const referenceImageUrl = stagedPrefill.params?.referenceImageUrl;
+        if (typeof referenceImageUrl === 'string' && /^https?:\/\//i.test(referenceImageUrl)) {
+            // picker.setImage() fires onSelect, which updates the model button
+            // (#model-btn-label) — wait until the studio is in the document.
+            let tries = 0;
+            const applyReference = () => {
+                if (!document.getElementById('model-btn-label') && tries++ < 120) {
+                    requestAnimationFrame(applyReference);
+                    return;
+                }
+                try { picker.setImage(referenceImageUrl); } catch (err) { console.warn('[ImageStudio] hand-off image not applied:', err); }
+            };
+            requestAnimationFrame(applyReference);
+        }
+    }
+    if (!prefill && deepLinkPrompt) prefill = deepLinkPrompt;
     if (prefill) {
         textarea.value = prefill;
-        localStorage.removeItem('prefill_prompt');
         requestAnimationFrame(() => {
             textarea.style.height = 'auto';
             const maxHeight = window.innerWidth < 768 ? 150 : 250;
@@ -345,8 +387,7 @@ export function ImageStudio() {
             uploadedImageUrls.push(url);
             if (!imageMode) {
               imageMode = true;
-              selectedModel = i2iModels[0]?.id || selectedModel;
-              selectedModelName = i2iModels[0]?.name || selectedModelName;
+              { const m = pickI2IModel(selectedModel); selectedModel = m.id; selectedModelName = m.name; }
               const modelLabel = document.getElementById('model-btn-label');
               if (modelLabel) modelLabel.textContent = selectedModelName;
               updateModelBtnIcon();
@@ -365,8 +406,7 @@ export function ImageStudio() {
             if (!uploadedImageUrls.includes(url)) uploadedImageUrls.push(url);
             if (!imageMode) {
               imageMode = true;
-              selectedModel = i2iModels[0]?.id || selectedModel;
-              selectedModelName = i2iModels[0]?.name || selectedModelName;
+              { const m = pickI2IModel(selectedModel); selectedModel = m.id; selectedModelName = m.name; }
               const modelLabel = document.getElementById('model-btn-label');
               if (modelLabel) modelLabel.textContent = selectedModelName;
               updateModelBtnIcon();
@@ -382,13 +422,12 @@ export function ImageStudio() {
               : 'Describe how to transform this image (optional)';
           }
         } catch (err) {
-          console.error('[ImageStudio] attachment upload failed:', err);
-          showToast('Attachment upload failed: ' + err.message, 'error');
+        showToast('Attachment upload failed: ' + err.message, 'error');
         }
       },
     });
 
-    // Enhancement tools overflow menu (GTM Boost, Recipes, Monetize, Prompts)
+    // Enhancement tools overflow menu (GTM Boost, Recipes, Prompts)
     const enhanceMenu = document.createElement('div');
     enhanceMenu.className = 'overflow-menu shrink-0';
     enhanceMenu.innerHTML = `
@@ -398,7 +437,6 @@ export function ImageStudio() {
       <div class="overflow-menu__panel">
         <button type="button" class="overflow-menu__item" data-enhance="gtm">🎯 GTM Boost</button>
         <button type="button" class="overflow-menu__item" data-enhance="recipe">📋 Recipes</button>
-        <button type="button" class="overflow-menu__item" data-enhance="monetize">💼 Monetize</button>
         <button type="button" class="overflow-menu__item" data-enhance="prompts">📚 Prompts</button>
       </div>
     `;
@@ -427,12 +465,10 @@ export function ImageStudio() {
               textarea.focus();
               textarea.style.height = 'auto';
               textarea.style.height = Math.min(textarea.scrollHeight, 250) + 'px';
-            });
-          }).catch((err) => console.error('[ImageStudio] GTM Boost failed:', err));
+            }, { basePrompt: textarea.value });
+          }).catch(() => {});
         } else if (action === 'recipe') {
-          openRecipeModal().catch((err) => console.error('[Recipe] open failed:', err));
-        } else if (action === 'monetize') {
-          openMonetizationHub().catch((err) => console.error('[Monetization] open failed:', err));
+          openImageRecipes();
         } else if (action === 'prompts') {
           openPromptGallery({
             appTheme: 'image-studio',
@@ -446,7 +482,7 @@ export function ImageStudio() {
                 ta.style.height = Math.min(ta.scrollHeight, 250) + 'px';
               }
             }
-          }).catch((err) => console.error('[PromptGallery] open failed:', err));
+          }).catch(() => {});
         }
         enhanceMenu.classList.remove('is-open');
       });
@@ -492,11 +528,14 @@ export function ImageStudio() {
     `, selectedModelName, 'model-btn', 'Select AI generation model');
 
     const updateModelBtnIcon = () => {
-        const iconEl = document.getElementById('model-btn-icon');
+        // The button may not be in the document yet on first call.
+        const iconEl = modelBtn.querySelector('#model-btn-icon') || document.getElementById('model-btn-icon');
         if (!iconEl) return;
         const currentModels = imageMode ? i2iModels : t2iModels;
         const current = currentModels.find(m => m.id === selectedModel);
-        const provider = current?.provider || 'muapi';
+        // Same source as upstream: the picker family's provider.
+        const provider = imageModelPickerEntryByVariantId.get(selectedModel)?.family.provider
+            || current?.provider || 'muapi';
         const logoUrl = PROVIDER_LOGOS[provider];
         if (logoUrl) {
             iconEl.innerHTML = renderProviderLogoImg(provider, '', 'w-full h-full object-contain', invertLogos.includes(provider) ? 'invert' : '');
@@ -548,50 +587,101 @@ export function ImageStudio() {
     });
     controlsLeft.appendChild(thumbBtn);
 
-    subscribeToGtmThumbnails(({ imageUrl }) => {
-      customThumbnailUrl = imageUrl;
-      saveCustomThumbnailToCache('image-studio', imageUrl);
-    });
 
     // Advanced options toggle button
-    const advancedBtn = createControlBtn(`
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="opacity-60 text-secondary"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 001.82-.33 1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-1.82.33A1.65 1.65 0 0019.4 9a1.65 1.65 0 00-1.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
-    `, 'Advanced', 'advanced-btn', 'Show advanced options');
+    const advancedBtn = createControlBtn(ADVANCED_ICON, 'Advanced', 'advanced-btn', 'Show advanced options');
     controlsLeft.appendChild(advancedBtn);
-  // Model Picker button
-  const modelPickerBtn = document.createElement('button');
-  modelPickerBtn.type = 'button';
-  modelPickerBtn.textContent = 'AI Pick';
-  modelPickerBtn.title = 'Open intelligent model picker';
-  modelPickerBtn.setAttribute('aria-label', 'Open model picker');
-  modelPickerBtn.className = 'btn-action-secondary shrink-0';
-  modelPickerBtn.addEventListener('click', () => {
-    openModelPicker({
-      currentModelId: selectedModel,
-      onSelectModel: (id) => {
-        selectedModel = id;
-        const m = getCurrentModels().find(x => x.id === id);
-        selectedModelName = m ? m.name : id;
-        document.getElementById('model-btn-label').textContent = selectedModelName;
-        const availableArs = getCurrentAspectRatios(selectedModel);
-        selectedAr = availableArs[0];
-        document.getElementById('ar-btn-label').textContent = selectedAr;
-        const validResolutions = getCurrentResolutions(selectedModel);
-        qualityBtn.style.display = validResolutions.length > 0 ? 'flex' : 'none';
-        if (validResolutions.length > 0) document.getElementById('quality-btn-label').textContent = validResolutions[0];
-      }
-    }).catch((err) => console.error('[ModelPicker] open failed:', err));
-  });
-  controlsLeft.appendChild(modelPickerBtn);
 
     
     // Quick Tools toggle button
     const toolsBtn = document.createElement('button');
     toolsBtn.type = 'button';
-    toolsBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="opacity-60 text-secondary"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg> <span class="text-xs font-bold text-white group-hover:text-primary transition-colors">Tools</span>`;
+    toolsBtn.innerHTML = `${TOOLS_ICON} <span class="text-xs font-bold text-white group-hover:text-primary transition-colors">Tools</span>`;
     toolsBtn.className = 'btn-action-secondary shrink-0';
     toolsBtn.setAttribute('data-tooltip', 'Quick starters & prompt enhancer');
     controlsLeft.appendChild(toolsBtn);
+
+    // Draw / sketch a reference image (or hand it to Video Studio as a start frame).
+    const drawBtn = document.createElement('button');
+    drawBtn.type = 'button';
+    drawBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg> <span class="text-xs font-bold text-white group-hover:text-primary transition-colors">Draw</span>`;
+    drawBtn.className = 'btn-action-secondary shrink-0';
+    drawBtn.setAttribute('data-tooltip', 'Sketch a reference for the model to follow');
+    drawBtn.addEventListener('click', () => openDrawModal({
+        backgroundUrl: uploadedImageUrls[0] || undefined,
+        onDone: async (file, { destination } = {}) => {
+            try {
+                const { uploadFileToStorage } = await import('../lib/uploadService.js');
+                const uploaded = await uploadFileToStorage(file);
+                const url = typeof uploaded === 'string' ? uploaded : uploaded?.url;
+                if (!url) throw new Error('upload returned no URL');
+                if (destination === 'video') {
+                    try { localStorage.setItem('video_prefill_start_frame', url); } catch { /* ignore */ }
+                    const { navigate } = await import('../lib/router.js');
+                    navigate('video');
+                    return;
+                }
+                picker.setImage(url);
+                showToast('Sketch added as reference', 'success');
+            } catch (err) {
+                showToast('Sketch upload failed: ' + (err.message || 'try again'), 'error');
+            }
+        },
+    }));
+    controlsLeft.appendChild(drawBtn);
+
+    // Effect type, for models that take a named effect preset.
+    const effectBtn = createControlBtn(`
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="opacity-60 text-secondary"><path d="M12 2l2.39 6.95H22l-6.19 4.5L18.18 22 12 17.5 5.82 22l2.37-8.55L2 8.95h7.61L12 2z"/></svg>
+    `, 'Effect', 'effect-btn', 'Effect type');
+    effectBtn.style.display = 'none';
+    const setEffectLabel = (text) => { const l = effectBtn.querySelector('#effect-btn-label'); if (l) l.textContent = text; };
+    let menuSpec = null; // items for the generic 'menu' dropdown
+    effectBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (dropdownOpen === 'menu') { closeDropdown(); return; }
+        const model = getExtendedModel(imageMode ? getI2IModelById(selectedModel) : getModelById(selectedModel));
+        const options = model?.inputs?.name?.enum || [];
+        menuSpec = { title: 'Effect', items: options.map((name) => ({ label: name, selected: name === selectedEffect, onSelect: () => { selectedEffect = name; setEffectLabel(name); } })) };
+        dropdownOpen = 'menu';
+        showDropdown('menu', effectBtn);
+        if (dropdown._outsideClickHandler) window.removeEventListener('click', dropdown._outsideClickHandler);
+        dropdown._outsideClickHandler = () => closeDropdown();
+        window.addEventListener('click', dropdown._outsideClickHandler);
+    });
+    controlsLeft.insertBefore(effectBtn, thumbBtn);
+
+    // Face image, for face-swap models.
+    const swapSlot = createMediaSlot({
+        icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1"/></svg>',
+        title: 'Swap face image',
+        onFiles: async ([file]) => {
+            swapSlot.setProgress(1);
+            try {
+                swapUrl = await muapi.uploadFile(file, { onProgress: (p) => swapSlot.setProgress(Math.min(99, p)) });
+                swapSlot.setPreview(swapUrl);
+            } catch (err) {
+                showToast(`Upload failed: ${err.message || 'try again'}`, 'error', 5000);
+            } finally {
+                swapSlot.setProgress(100);
+            }
+        },
+        onClear: () => { swapUrl = null; },
+    });
+    swapSlot.el.classList.add('hidden');
+    topRow.insertBefore(swapSlot.el, textarea);
+
+    // Show the effect and face controls only for models that take them.
+    syncImageModelExtras = () => {
+        const model = getExtendedModel(imageMode ? getI2IModelById(selectedModel) : getModelById(selectedModel));
+        const effects = model?.inputs?.name?.enum || [];
+        effectBtn.style.display = effects.length ? 'flex' : 'none';
+        if (!effects.includes(selectedEffect)) { selectedEffect = effects[0] || null; setEffectLabel(selectedEffect || 'Effect'); }
+        const needsSwap = !!(imageMode && model?.swapField);
+        swapSlot.el.classList.toggle('hidden', !needsSwap);
+        if (!needsSwap) { swapUrl = null; swapSlot.setPreview(null); }
+    };
+    syncImageModelExtras();
 
     // Personalize button + inline popover (shared module)
     const personalizeHandle = mountPersonalizeTrigger({
@@ -615,6 +705,7 @@ export function ImageStudio() {
           generationHistory,
         });
       },
+      getResult: () => { const el = document.querySelector('#i-result-img'); return el ? (el.currentSrc || el.src || '') : ''; },
       getProject: () => ({}),
       getPersonalizableFields: () => {
         const textarea = document.getElementById('i-prompt-textarea');
@@ -664,7 +755,7 @@ generateBtn.type = 'button';
     
     // Build tools panel HTML
     toolsPanel.innerHTML = `
-        <div class="bg-[#111]/90 backdrop-blur-xl border border-white/10 rounded-2xl p-5 flex flex-col gap-4">
+        <div class="bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-2xl p-5 flex flex-col gap-4">
             <div class="flex items-center justify-between pb-3 border-b border-white/5">
                 <h3 class="text-sm font-bold text-white">Quick Tools</h3>
                 <button id="close-tools-btn" class="text-white/40 hover:text-white transition-colors">
@@ -731,7 +822,7 @@ generateBtn.type = 'button';
     advancedPanel.className = 'w-full mt-6 animate-fade-in-up hidden';
     advancedPanel.id = 'advanced-panel';
     const advancedCard = document.createElement('div');
-    advancedCard.className = 'bg-[#111]/90 backdrop-blur-xl border border-white/10 rounded-2xl p-5 flex flex-col gap-4';
+    advancedCard.className = 'bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-2xl p-5 flex flex-col gap-4';
     advancedPanel.appendChild(advancedCard);
 
     const advHeader = document.createElement('div');
@@ -781,10 +872,6 @@ generateBtn.type = 'button';
         document.getElementById('advanced-btn-label').textContent = showAdvanced ? 'Less' : 'Advanced';
     };
     
-    // Add tools panel and advanced panel to container first before accessing their elements
-    container.appendChild(toolsPanel);
-    container.appendChild(advancedPanel);
-    
     // Now set up event handlers after elements are in DOM
     advancedBtn.onclick = toggleAdvanced;
     const closeAdvBtn = advancedPanel.querySelector('#close-adv-btn');
@@ -801,7 +888,6 @@ generateBtn.type = 'button';
                 advancedPanel.classList.remove('hidden');
             }
         }
-        document.getElementById('tools-btn-label').textContent = showToolsPanel ? 'Tools' : 'Tools';
     };
     
     toolsBtn.onclick = toggleTools;
@@ -900,87 +986,81 @@ generateBtn.type = 'button';
     // 3. DROPDOWNS (Professional implementation)
     // ==========================================
     const dropdown = document.createElement('div');
-    dropdown.className = 'absolute top-[102%] left-2 z-[200] transition-all opacity-0 pointer-events-none scale-95 origin-top-left glass rounded-3xl p-3 translate-y-2 w-[calc(100vw-3rem)] max-w-xs shadow-4xl border border-white/10 flex flex-col';
+    dropdown.className = 'fixed left-2 z-[200] transition-all opacity-0 pointer-events-none scale-95 origin-bottom-left glass rounded-3xl p-3 -translate-y-2 w-[calc(100vw-3rem)] max-w-xs shadow-4xl border border-white/10 flex flex-col';
+
+    let modelPickerController = null;
+
+    // Apply a chosen image model id + mode, preserving every studio side effect
+    // (model/ar/quality labels, resolution list, maxImages, dynamic controls).
+    const applyImageModel = (modelId, isImageMode) => {
+        selectedModel = modelId;
+        selectedModelName = (isImageMode ? getI2IModelById(modelId) : getModelById(modelId))?.name || modelId;
+        imageMode = isImageMode;
+        selectedAr = isImageMode
+            ? getAspectRatiosForI2IModel(modelId)[0]
+            : getAspectRatiosForModel(modelId)[0];
+        const label = document.getElementById('model-btn-label');
+        const arLabel = document.getElementById('ar-btn-label');
+        if (label) label.textContent = selectedModelName;
+        if (arLabel) arLabel.textContent = selectedAr;
+        const validResolutions = isImageMode
+            ? getResolutionsForI2IModel(modelId)
+            : getResolutionsForModel(modelId);
+        qualityBtn.style.display = validResolutions.length > 0 ? 'flex' : 'none';
+        if (validResolutions.length > 0) {
+            const qLabel = document.getElementById('quality-btn-label');
+            if (qLabel) qLabel.textContent = validResolutions[0];
+        }
+        if (isImageMode) {
+            picker.setMaxImages(getMaxImagesForI2IModel(modelId));
+        }
+        updateModelBtnIcon();
+        if (dynamicControls) {
+            const resolved = isImageMode ? getI2IModelById(modelId) : getModelById(modelId);
+            dynamicControls.update(getExtendedModel(resolved));
+        }
+        syncImageModelExtras();
+        saveSettings();
+    };
+
+    // Open the upstream split-pane picker (provider sidebar, search, categories).
+    // A fresh instance is mounted per open so the selected-model highlight is live.
+    const openImageModelPicker = (anchorBtn) => {
+        modelPickerController?.close();
+        modelPickerController = null;
+        // Upstream Open-Generative-AI's own ModelDropdown (React), copied verbatim.
+        modelPickerController = mountUpstreamModelPicker({
+            kind: 'image',
+            anchor: anchorBtn,
+            selectedModelId: selectedModel,
+            onSelect: (entry, catId) => {
+                // Upstream rule: a mode tab picks that mode's variant. From "All",
+                // keep the current mode (image-to-image when reference images
+                // are uploaded) and only fall back to the family default.
+                const currentMode = (uploadedImageUrls.length || imageMode) && entry.variantsByMode.i2i ? 'i2i' : 't2i';
+                const variant = catId !== 'all'
+                    ? entry.variantsByMode[catId] || entry.defaultVariant
+                    : entry.variantsByMode[currentMode] || entry.defaultVariant;
+                if (variant) applyImageModel(variant.model.id, variant.mode === 'i2i');
+                closeDropdown();
+            },
+            onClose: () => { modelPickerController = null; },
+        });
+        modelPickerController.open();
+    };
 
     const showDropdown = (type, anchorBtn) => {
         dropdown.innerHTML = '';
         dropdown.classList.remove('opacity-0', 'pointer-events-none');
         dropdown.classList.add('opacity-100', 'pointer-events-auto');
 
-        if (type === 'model') {
-            dropdown.classList.add('w-[calc(100vw-2rem)]', 'md:w-[480px]', 'max-w-md');
-            dropdown.classList.remove('max-w-xs', 'max-w-[240px]', 'max-w-[200px]');
-            const currentModels = imageMode ? i2iModels : t2iModels;
-            mountModelSelector(dropdown, {
-              models: currentModels,
-              selectedModelId: selectedModel,
-              showProviderName: true,
-              categories: [
-                { id: 't2i', label: 'Text to Image', models: t2iModels },
-                { id: 'i2i', label: 'Image to Image', models: i2iModels },
-              ],
-              selectedCategory: imageMode ? 'i2i' : 't2i',
-              onSelectCategory: (catId) => {
-                const newImageMode = catId === 'i2i';
-                imageMode = newImageMode;
-                const nextModels = newImageMode ? i2iModels : t2iModels;
-                selectedModel = nextModels[0].id;
-                selectedModelName = nextModels[0].name;
-                selectedAr = newImageMode
-                  ? getAspectRatiosForI2IModel(selectedModel)[0]
-                  : getAspectRatiosForModel(selectedModel)[0];
-                document.getElementById('model-btn-label').textContent = selectedModelName;
-                document.getElementById('ar-btn-label').textContent = selectedAr;
-                const validResolutions = newImageMode
-                  ? getResolutionsForI2IModel(selectedModel)
-                  : getResolutionsForModel(selectedModel);
-                qualityBtn.style.display = validResolutions.length > 0 ? 'flex' : 'none';
-                if (validResolutions.length > 0) {
-                  document.getElementById('quality-btn-label').textContent = validResolutions[0];
-                }
-                if (newImageMode) {
-                  picker.setMaxImages(getMaxImagesForI2IModel(selectedModel));
-                }
-                updateModelBtnIcon();
-                if (dynamicControls) {
-                  const resolved = newImageMode
-                    ? getI2IModelById(selectedModel)
-                    : getModelById(selectedModel);
-                  dynamicControls.update(getExtendedModel(resolved));
-                }
-              },
-              onSelectModel: (model, categoryId) => {
-                const newImageMode = categoryId === 'i2i';
-                imageMode = newImageMode;
-                selectedModel = model.id;
-                selectedModelName = model.name;
-                selectedAr = newImageMode
-                  ? getAspectRatiosForI2IModel(selectedModel)[0]
-                  : getAspectRatiosForModel(selectedModel)[0];
-                document.getElementById('model-btn-label').textContent = selectedModelName;
-                document.getElementById('ar-btn-label').textContent = selectedAr;
-                const validResolutions = newImageMode
-                  ? getResolutionsForI2IModel(selectedModel)
-                  : getResolutionsForModel(selectedModel);
-                qualityBtn.style.display = validResolutions.length > 0 ? 'flex' : 'none';
-                if (validResolutions.length > 0) {
-                  document.getElementById('quality-btn-label').textContent = validResolutions[0];
-                }
-                if (newImageMode) {
-                  picker.setMaxImages(getMaxImagesForI2IModel(selectedModel));
-                }
-                updateModelBtnIcon();
-                if (dynamicControls) {
-                  const resolved = newImageMode
-                    ? getI2IModelById(selectedModel)
-                    : getModelById(selectedModel);
-                  dynamicControls.update(getExtendedModel(resolved));
-                }
-                closeDropdown();
-              },
-            });
+        // Dismiss the upstream model picker when a different dropdown opens.
+        if (modelPickerController) {
+            modelPickerController.close();
+            modelPickerController = null;
+        }
 
-        } else if (type === 'ar') {
+        if (type === 'ar') {
             dropdown.classList.add('max-w-[240px]');
             dropdown.innerHTML = `<div class="text-[10px] font-bold text-muted uppercase tracking-widest px-3 py-2 border-b border-white/5 mb-2">Aspect Ratio</div>`;
             const list = document.createElement('div');
@@ -1002,6 +1082,7 @@ generateBtn.type = 'button';
                 item.onclick = (e) => {
                     e.stopPropagation();
                     selectedAr = r;
+                    saveSettings();
                     document.getElementById('ar-btn-label').textContent = r;
                     closeDropdown();
                 };
@@ -1031,6 +1112,26 @@ generateBtn.type = 'button';
                 list.appendChild(item);
             });
             dropdown.appendChild(list);
+        } else if (type === 'menu' && menuSpec) {
+            // Simple option list (Source workflows, effect presets).
+            dropdown.classList.add('max-w-[260px]');
+            dropdown.innerHTML = `<div class="text-[10px] font-bold text-secondary uppercase tracking-widest px-3 py-2 border-b border-white/5 mb-2"></div>`;
+            dropdown.firstElementChild.textContent = menuSpec.title;
+            const list = document.createElement('div');
+            list.className = 'flex flex-col gap-1 max-h-[50vh] overflow-y-auto custom-scrollbar';
+            menuSpec.items.forEach((opt) => {
+                const item = document.createElement('div');
+                item.className = 'flex items-center justify-between p-3.5 hover:bg-white/5 rounded-2xl cursor-pointer transition-all group';
+                item.innerHTML = `<span class="text-xs font-bold text-white opacity-80 group-hover:opacity-100"></span>${opt.selected ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d9ff00" stroke-width="4"><polyline points="20 6 9 17 4 12"/></svg>' : ''}`;
+                item.firstElementChild.textContent = opt.label;
+                item.onclick = (e) => {
+                    e.stopPropagation();
+                    closeDropdown();
+                    opt.onSelect();
+                };
+                list.appendChild(item);
+            });
+            dropdown.appendChild(list);
         }
 
         // Position dropdown viewport-aware
@@ -1040,12 +1141,13 @@ generateBtn.type = 'button';
             dropdown.style.transform = 'translateX(-50%)';
         }
 
-        // Vertical position (always above button)
-        dropdown.style.bottom = '';
-        dropdown.style.top = `${btnRect.bottom - containerRect.top + 8}px`;
     };
 
     const closeDropdown = () => {
+        if (modelPickerController) {
+            modelPickerController.close();
+            modelPickerController = null;
+        }
         dropdown.classList.add('opacity-0', 'pointer-events-none');
         dropdown.classList.remove('opacity-100', 'pointer-events-auto');
         dropdownOpen = null;
@@ -1059,19 +1161,12 @@ generateBtn.type = 'button';
 
     modelBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (dropdownOpen === 'model') closeDropdown();
-        else {
-            dropdownOpen = 'model';
-            selectedProvider = 'all';
-            showDropdown('model', modelBtn);
-            const handler = dropdown._outsideClickHandler;
-            if (handler) {
-                window.removeEventListener('click', handler);
-                dropdown._outsideClickHandler = null;
-            }
-            const newHandler = () => closeDropdown();
-            dropdown._outsideClickHandler = newHandler;
-            window.addEventListener('click', newHandler);
+        if (modelPickerController) {
+            modelPickerController.close();
+            modelPickerController = null;
+        } else {
+            closeDropdown();
+            openImageModelPicker(modelBtn);
         }
     });
 
@@ -1146,7 +1241,7 @@ generateBtn.type = 'button';
 
     // Canvas Controls
     const canvasControls = document.createElement('div');
-    canvasControls.className = 'mt-6 flex gap-3 opacity-0 transition-opacity delay-500 duration-500 justify-center';
+    canvasControls.className = 'mt-6 flex flex-wrap gap-3 opacity-0 transition-opacity delay-500 duration-500 justify-center';
 
     const regenerateBtn = document.createElement('button');
     regenerateBtn.className = 'bg-white/10 hover:bg-white/20 px-6 py-2.5 rounded-2xl text-xs font-bold transition-all border border-white/5 backdrop-blur-lg text-white';
@@ -1170,25 +1265,34 @@ generateBtn.type = 'button';
     publishBtn.textContent = 'Publish to Social';
 
     canvasControls.appendChild(publishBtn);
+    const landingBtn = createLandingPageButton({ like: downloadBtn });
+    canvasControls.appendChild(landingBtn);
 
     canvas.appendChild(imageContainer);
     canvas.appendChild(canvasControls);
     container.appendChild(canvas);
 
     // --- Helper: Show image in canvas ---
+    // Bumped by every show and by "+ New", so a slow image that finishes
+    // loading after the user reset (or picked another) can't reopen the canvas.
+    let canvasLoadToken = 0;
     const showImageInCanvas = (imageUrl) => {
+        const token = ++canvasLoadToken;
         // Fully hide hero and prompt
         hero.classList.add('hidden');
         promptWrapper.classList.add('hidden');
 
-        resultImg.src = imageUrl;
         resultImg.onload = () => {
+            if (token !== canvasLoadToken) return;
             canvas.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-10', 'scale-95');
+            container.classList.add('studio-result-showing'); // hides the example gallery under the result
             canvas.classList.add('opacity-100', 'translate-y-0', 'scale-100');
             canvasControls.classList.remove('opacity-0');
             canvasControls.classList.add('opacity-100');
         };
+        resultImg.src = imageUrl;
         publishBtn.onclick = () => openSocialPublish({ mediaUrl: imageUrl, mediaType: 'image' });
+        landingBtn.onclick = () => { void openLandingPageFor({ url: imageUrl, type: 'image', studio: 'image' }); };
     };
 
     // --- Helper: Add to history ---
@@ -1236,6 +1340,18 @@ generateBtn.type = 'button';
             downloadBtn.title = 'Download';
             downloadBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>';
             overlay.appendChild(downloadBtn);
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'hist-delete p-1.5 bg-red-500/80 rounded-lg text-white hover:scale-110 transition-transform';
+            deleteBtn.title = 'Delete';
+            deleteBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>';
+            deleteBtn.onclick = (e) => {
+                e.stopPropagation();
+                if (!confirmDeleteGeneration(entry.url, 'image')) return;
+                generationHistory.splice(idx, 1);
+                renderHistory();
+            };
+            overlay.appendChild(deleteBtn);
             thumb.appendChild(overlay);
 
             thumb.onclick = (e) => {
@@ -1277,14 +1393,20 @@ generateBtn.type = 'button';
     };
 
     // --- Load history from localStorage ---
+    const showSavedHistory = (saved) => {
+        if (!saved.length) return;
+        saved.forEach(e => generationHistory.push(e));
+        historySidebar.classList.remove('translate-x-full', 'opacity-0');
+        historySidebar.classList.add('translate-x-0', 'opacity-100');
+        renderHistory();
+    };
     try {
-        const saved = JSON.parse(localStorage.getItem('muapi_history') || '[]');
-        if (saved.length > 0) {
-            saved.forEach(e => generationHistory.push(e));
-            historySidebar.classList.remove('translate-x-full', 'opacity-0');
-            historySidebar.classList.add('translate-x-0', 'opacity-100');
-            renderHistory();
-        }
+        // Only this person's list: another account's is cleared, and signed out an account's list is not shown.
+        const saved = readStudioHistory('muapi_history');
+        if (saved.length > 0) showSavedHistory(saved);
+        // Empty in this browser (another browser, or another account used it): show the signed-in account's results.
+        else refillStudioHistory('muapi_history')
+            .then((list) => { if (list && !generationHistory.length) showSavedHistory(list); }).catch(() => {});
     } catch (e) { /* ignore */ }
 
     // --- Button Handlers ---
@@ -1301,8 +1423,10 @@ generateBtn.type = 'button';
     };
 
     newPromptBtn.onclick = () => {
+        canvasLoadToken++; // drop any still-loading result
         // Reset to prompt view
         canvas.classList.add('opacity-0', 'pointer-events-none', 'translate-y-10', 'scale-95');
+        container.classList.remove('studio-result-showing');
         canvas.classList.remove('opacity-100', 'translate-y-0', 'scale-100');
         canvasControls.classList.add('opacity-0');
         canvasControls.classList.remove('opacity-100');
@@ -1351,12 +1475,16 @@ generateBtn.type = 'button';
 
         if (imageMode) {
             if (uploadedImageUrls.length === 0) {
-                alert('Please upload a reference image first.');
+                showInlineError(container, 'Please upload a reference image first.');
+                return;
+            }
+            if (getI2IModelById(selectedModel)?.swapField && !swapUrl) {
+                showInlineError(container, 'Please upload a swap face image first.');
                 return;
             }
         } else {
             if (!prompt) {
-                alert('Please enter a prompt to generate an image.');
+                showInlineError(container, 'Please enter a prompt to generate an image.');
                 return;
             }
         }
@@ -1370,6 +1498,12 @@ generateBtn.type = 'button';
         hero.classList.add('opacity-0', 'scale-95', '-translate-y-10', 'pointer-events-none');
         generateBtn.disabled = true;
         generateBtn.innerHTML = `<span class="animate-spin inline-block mr-2 text-black">◌</span> Generating...`;
+        const controller = new AbortController();
+        const pendingJob = createPendingJobTracker('image', { prompt, model: selectedModel, aspect_ratio: selectedAr }, { maxAttempts: 60 });
+        const loadingOverlay = createLoadingOverlay('Generating image...');
+        const progressBar = createProgressBar(0);
+        loadingOverlay.appendChild(progressBar);
+        container.appendChild(loadingOverlay);
 
         try {
             let res;
@@ -1377,33 +1511,51 @@ generateBtn.type = 'button';
             // Collect dynamic control values. Studio-specific fields (style, batch_count)
             // are excluded from the payload and handled manually below.
             const dynamicPayload = dynamicControls.getPayload({});
-
             if (imageMode) {
                 const genParams = {
                     model: selectedModel,
                     images_list: uploadedImageUrls,
                     image_url: uploadedImageUrls[0], // backward compat for single-image models
                     aspect_ratio: selectedAr,
+                    signal: controller.signal,
+                    onRequestId: pendingJob.onRequestId,
                     ...dynamicPayload
                 };
                 if (customThumbnailUrl) genParams.thumbnail_url = customThumbnailUrl;
+                if (swapUrl) genParams.swap_url = swapUrl;
+                if (selectedEffect) genParams.name = selectedEffect;
                 if (prompt) genParams.prompt = prompt;
+                if (batchCount > 1) genParams.batch_count = batchCount;
+                if (selectedLora) genParams.lora = selectedLora;
+                if (loraWeight !== 1.0) genParams.lora_weight = loraWeight;
+                if (referenceStrength !== 50) genParams.reference_strength = referenceStrength;
                 const qualityField = getCurrentQualityField(selectedModel);
                 if (qualityField && qualityLabel) genParams[qualityField] = qualityLabel;
                 res = await muapi.generateI2I(genParams);
             } else {
+                const modelInfo = getModelById(selectedModel);
+                const modelInputs = modelInfo?.inputs || {};
+                const supportsStyleParam = 'style' in modelInputs;
+
                 let finalPrompt = prompt;
-                // Add style to prompt if selected
-                if (selectedStyle && selectedStyle !== 'None') {
+                if (selectedStyle && selectedStyle !== 'None' && !supportsStyleParam) {
                     finalPrompt = `${prompt}, ${selectedStyle.toLowerCase()} style`;
                 }
+
                 const genParams = {
                     model: selectedModel,
                     prompt: finalPrompt,
                     aspect_ratio: selectedAr,
+                    signal: controller.signal,
+                    onRequestId: pendingJob.onRequestId,
                     ...dynamicPayload
                 };
+                if (selectedStyle && selectedStyle !== 'None' && supportsStyleParam) genParams.style = selectedStyle;
                 if (customThumbnailUrl) genParams.thumbnail_url = customThumbnailUrl;
+                if (selectedEffect) genParams.name = selectedEffect;
+                if (batchCount > 1) genParams.batch_count = batchCount;
+                if (selectedLora) genParams.lora = selectedLora;
+                if (loraWeight !== 1.0) genParams.lora_weight = loraWeight;
                 const qualityField = getCurrentQualityField(selectedModel);
                 if (qualityField && qualityLabel) genParams[qualityField] = qualityLabel;
                 res = await muapi.generateImage(genParams);
@@ -1423,10 +1575,11 @@ generateBtn.type = 'button';
                 // Show image
                 showImageInCanvas(res.url);
             } else {
-                console.error('[ImageStudio] No image URL in response:', res);
                 throw new Error('No image URL returned by API');
             }
         } catch (e) {
+            pendingJob.finish();
+            if (loadingOverlay && loadingOverlay.parentNode) loadingOverlay.remove();
             generateBtn.innerHTML = `Error: ${e.message.slice(0, 40)}`;
             setTimeout(() => {
                 generateBtn.innerHTML = `Generate ✨`;
@@ -1434,40 +1587,25 @@ generateBtn.type = 'button';
             }, 3000);
             return;
         }
+        pendingJob.finish();
+        if (loadingOverlay && loadingOverlay.parentNode) loadingOverlay.remove();
         generateBtn.disabled = false;
         generateBtn.innerHTML = `Generate ✨`;
     };
 
-    const galleryAssets = EXAMPLE_ASSETS.filter(asset => asset.studio === 'image' && !asset.videoSrc);
+    // Pick up generations that were still running when the page was reloaded.
+    resumePendingJobs('image', {
+        poll: (id, attempts, interval) => muapi.pollForResult(id, attempts, interval),
+        onResult: (url, job) => {
+            addToHistory({ id: job.requestId, url, ...job.historyMeta, timestamp: new Date().toISOString() });
+            showToast('Recovered a generation that finished while you were away', 'success');
+        },
+    });
+
+    const galleryAssets = getAssetsForStudio('image', { limit: Infinity });
     if (galleryAssets.length > 0) {
-      const INITIAL_CARDS = 28;
-      let expanded = false;
-
-      const renderGallery = (maxCards) => {
-        const existing = container.querySelector('.eg-section');
-        if (existing) existing.remove();
-
-        const gallery = ExampleGallery({ studioId: 'image', assets: galleryAssets, maxCards });
-        container.appendChild(gallery);
-      };
-
-      renderGallery(INITIAL_CARDS);
-
-      const showMoreBtn = document.createElement('button');
-      showMoreBtn.type = 'button';
-      showMoreBtn.textContent = `Show all ${galleryAssets.length} image prompts`;
-      showMoreBtn.className = 'mt-4 mb-8 px-6 py-3 rounded-xl text-sm font-bold bg-white/5 text-secondary hover:bg-white/10 hover:text-primary transition-all border border-white/5 hover:border-primary/30';
-      showMoreBtn.addEventListener('click', () => {
-        expanded = !expanded;
-        if (expanded) {
-          renderGallery(galleryAssets.length);
-          showMoreBtn.textContent = 'Show Less';
-        } else {
-          renderGallery(INITIAL_CARDS);
-          showMoreBtn.textContent = `Show all ${galleryAssets.length} image prompts`;
-        }
-      });
-      container.appendChild(showMoreBtn);
+      // The gallery shows 28 first and has its own "Show all" button.
+      container.appendChild(ExampleGallery({ studioId: 'image', assets: galleryAssets, maxCards: 28 }));
     }
 
     return container;

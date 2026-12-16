@@ -261,7 +261,7 @@ export function migrate(project, fromVersion) {
 // STRIP / RESTORE RUNTIME FIELDS
 // ============================================================================
 
-function stripForPersist(state) {
+export function stripForPersist(state) {
   if (!state || typeof state !== 'object') return state;
   if (Array.isArray(state)) return state.map(stripForPersist);
   const nonSerializable = getNonSerializableKeys(state);
@@ -316,7 +316,7 @@ export async function saveProject(state) {
   }
 
   // IndexedDB (fire-and-forget, time-bounded to avoid hanging in test envs)
-  let idbOk = false;
+  const idbOk = false;
   const idbPromise = (async () => {
     try {
       const idb = await getIndexedDB();

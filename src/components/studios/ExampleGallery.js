@@ -1,6 +1,14 @@
-import { handleViewPrompt, handleCreateThisStyle } from '../../lib/exampleGalleryBridge.js';
-import { MediaDetailView } from '../MediaDetailView.js';
-import { getRelatedAssets } from '../../data/exampleGalleryAssets.js';
+import { handleViewPrompt, handleCreateThisStyle, handlePersonalizeDemo, openAssetDetail } from '../../lib/exampleGalleryBridge.js';
+
+/** Fallback thumbnail shown when an example has no image of its own. */
+const PLACEHOLDER_SVG =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">' +
+      '<rect width="320" height="180" fill="#0a0a0a"/>' +
+      '<path d="M136 62l52 30-52 30z" fill="#3f3f46"/>' +
+      '</svg>'
+  );
 
 function sortAssets(assets, sortBy) {
   const sorted = [...assets];
@@ -26,10 +34,21 @@ function sortAssets(assets, sortBy) {
   return sorted;
 }
 
+const cardTagOf = (asset) => ((asset.category || (asset.tags || [])[0] || '')).toLowerCase().replace(/\s+/g, '-');
+
+function matchesTag(asset, tag) {
+  if (cardTagOf(asset) === tag) return true;
+  return (asset.tags || []).some((t) => String(t).toLowerCase() === tag.toLowerCase());
+}
+
+/**
+ * Example gallery for one studio. `assets` is the studio's full list: the
+ * first `maxCards` are shown, and a "Show all" button reveals the rest. Filter
+ * chips and sorting always work across the whole list, not just the cards on
+ * screen.
+ */
 export default function ExampleGallery({ studioId, assets, maxCards = 20 }) {
-  const filtered = assets
-    .filter((asset) => asset.studio === studioId || asset.studioId === studioId)
-    .slice(0, maxCards);
+  const all = assets.filter((asset) => asset.studio === studioId || asset.studioId === studioId);
 
   const section = document.createElement('section');
   section.className = 'eg-section';
@@ -42,7 +61,7 @@ export default function ExampleGallery({ studioId, assets, maxCards = 20 }) {
       <div class="eg-title">Example Gallery</div>
       <div class="eg-subtitle">Click any card to view the prompt or create in this style</div>
     </div>
-    <div class="eg-count">${filtered.length} example${filtered.length === 1 ? '' : 's'}</div>
+    <div class="eg-count">${all.length} example${all.length === 1 ? '' : 's'}</div>
   `;
   section.appendChild(header);
 
@@ -72,7 +91,7 @@ export default function ExampleGallery({ studioId, assets, maxCards = 20 }) {
   sortBar.appendChild(sortSelect);
   section.appendChild(sortBar);
 
-  if (filtered.length === 0) {
+  if (all.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'eg-empty';
     empty.innerHTML = `
@@ -85,9 +104,14 @@ export default function ExampleGallery({ studioId, assets, maxCards = 20 }) {
     return section;
   }
 
-  // Extract unique tags for filters
+  // State shared by the chips, the sort control and the "Show all" button.
+  let currentSort = 'default';
+  let activeTag = null;
+  let expanded = false;
+
+  // Extract unique tags for filters (from the whole list, not just what is shown)
   const tagSet = new Set();
-  filtered.forEach((asset) => {
+  all.forEach((asset) => {
     (asset.tags || []).forEach((tag) => tagSet.add(tag));
     if (asset.category) tagSet.add(asset.category.toLowerCase().replace(/\s+/g, '-'));
   });
@@ -96,60 +120,64 @@ export default function ExampleGallery({ studioId, assets, maxCards = 20 }) {
   // Filter bar
   const filters = document.createElement('div');
   filters.className = 'eg-filters';
-  
+
+  const setActiveChip = (chip) => {
+    filters.querySelectorAll('.eg-filter-chip').forEach((c) => c.classList.remove('active'));
+    chip.classList.add('active');
+  };
+
   const allChip = document.createElement('button');
   allChip.className = 'eg-filter-chip active';
   allChip.textContent = 'All';
   allChip.addEventListener('click', () => {
-    filters.querySelectorAll('.eg-filter-chip').forEach((c) => c.classList.remove('active'));
-    allChip.classList.add('active');
-    cards.forEach((card) => {
-      card.style.display = 'flex';
-    });
+    setActiveChip(allChip);
+    activeTag = null;
+    renderCards();
   });
   filters.appendChild(allChip);
 
-   uniqueTags.forEach((tag) => {
-     const chip = document.createElement('button');
-     chip.className = 'eg-filter-chip';
-     chip.textContent = tag;
-     chip.addEventListener('click', () => {
-       filters.querySelectorAll('.eg-filter-chip').forEach((c) => c.classList.remove('active'));
-       chip.classList.add('active');
-       cards.forEach((card) => {
-         const cardTag = card.dataset.tag;
-         const cardTags = JSON.parse(card.dataset.tags || '[]');
-         const matchesTag = cardTags.some((t) => t.toLowerCase() === tag.toLowerCase());
-         if (cardTag === tag || matchesTag) {
-           card.style.display = 'flex';
-         } else {
-           card.style.display = 'none';
-         }
-       });
-     });
-     filters.appendChild(chip);
-   });
+  uniqueTags.forEach((tag) => {
+    const chip = document.createElement('button');
+    chip.className = 'eg-filter-chip';
+    chip.textContent = tag;
+    chip.addEventListener('click', () => {
+      setActiveChip(chip);
+      activeTag = tag;
+      renderCards();
+    });
+    filters.appendChild(chip);
+  });
   section.appendChild(filters);
 
   // Grid
   const grid = document.createElement('div');
   grid.className = 'eg-grid';
 
-  const cards = [];
-  let currentSort = 'default';
+  // "Show all" button: only present when more demos match than are shown.
+  const moreBtn = document.createElement('button');
+  moreBtn.type = 'button';
+  moreBtn.className = 'eg-show-more mt-4 mb-8 px-6 py-3 rounded-xl text-sm font-bold bg-white/5 text-secondary hover:bg-white/10 hover:text-primary transition-all border border-white/5 hover:border-primary/30';
+  moreBtn.addEventListener('click', () => {
+    expanded = !expanded;
+    renderCards();
+  });
 
-  function renderCards(assetsToRender) {
+  const cards = [];
+
+  function renderCards() {
+    const matching = sortAssets(activeTag ? all.filter((a) => matchesTag(a, activeTag)) : all, currentSort);
+    const shown = expanded ? matching : matching.slice(0, maxCards);
+
     grid.innerHTML = '';
     cards.length = 0;
-    assetsToRender.forEach((asset) => {
+    shown.forEach((asset) => {
       const thumbnailSrc = asset.thumbnail || asset.posterSrc || PLACEHOLDER_SVG;
       const badgeText = (asset.category || '').toUpperCase();
       const tags = asset.tags || [];
-      const cardTag = ((asset.category || tags[0] || '')).toLowerCase().replace(/\s+/g, '-');
 
       const card = document.createElement('div');
       card.className = 'eg-card';
-      card.dataset.tag = cardTag;
+      card.dataset.tag = cardTagOf(asset);
       card.dataset.tags = JSON.stringify(tags);
 
       card.addEventListener('mouseenter', () => {
@@ -175,52 +203,15 @@ export default function ExampleGallery({ studioId, assets, maxCards = 20 }) {
       img.alt = asset.title || 'Example';
       img.loading = 'lazy';
 
-      const applyAspectRatio = () => {
-        if (img.naturalWidth && img.naturalHeight) {
-          media.style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight}`;
-        }
+      // Cards keep one fixed media ratio (see .eg-media) so a tall portrait
+      // example no longer stretches its whole row into empty space.
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = PLACEHOLDER_SVG;
       };
-      img.onload = applyAspectRatio;
-      if (img.complete && img.naturalWidth) applyAspectRatio;
 
       img.src = thumbnailSrc;
       media.appendChild(img);
-
-      function openAssetDetail(asset) {
-        const url = asset.videoSrc || asset.thumbnail || '';
-        const type = asset.videoSrc ? 'video' : 'image';
-        const related = getRelatedAssets(asset, 8);
-        const detailView = new MediaDetailView({
-          mediaUrl: url,
-          mediaType: type,
-          title: asset.title || '',
-          prompt: asset.prompt || '',
-          model: asset.source || '',
-          source: asset.source || '',
-          author: asset.sourceAuthor || '',
-          category: asset.category || '',
-          date: asset.date || '',
-          tags: asset.tags || [],
-          relatedItems: related,
-          onRelatedClick: (index) => {
-            const relatedItem = related[index];
-            if (relatedItem) openAssetDetail(relatedItem);
-          },
-          actions: [
-            {
-              id: 'view-prompt',
-              label: 'View Prompt',
-              onClick: () => handleViewPrompt(asset),
-            },
-            {
-              id: 'create-style',
-              label: 'Create This Style',
-              onClick: () => handleCreateThisStyle(asset),
-            },
-          ],
-        });
-        detailView.show();
-      }
 
       card.addEventListener('click', () => {
         openAssetDetail(asset);
@@ -279,25 +270,37 @@ export default function ExampleGallery({ studioId, assets, maxCards = 20 }) {
         handleCreateThisStyle(asset);
       });
 
+      // "Personalize This Demo" — same design as "View Prompt".
+      const personalizeBtn = document.createElement('button');
+      personalizeBtn.className = 'eg-btn eg-btn-view eg-btn-personalize';
+      personalizeBtn.textContent = 'Personalize This Demo';
+      personalizeBtn.setAttribute('aria-haspopup', 'dialog');
+      personalizeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handlePersonalizeDemo(asset, { trigger: personalizeBtn });
+      });
+
       actions.appendChild(viewBtn);
+      actions.appendChild(personalizeBtn);
       actions.appendChild(createBtn);
       body.appendChild(actions);
       card.appendChild(body);
       grid.appendChild(card);
       cards.push(card);
     });
+
+    moreBtn.hidden = matching.length <= maxCards;
+    moreBtn.textContent = expanded ? 'Show less' : `Show all ${matching.length} examples`;
   }
 
   sortSelect.addEventListener('change', () => {
     currentSort = sortSelect.value;
-    const sorted = sortAssets(filtered, currentSort);
-    renderCards(sorted);
+    renderCards();
   });
 
-  // Initial render
-  const initialSorted = sortAssets(filtered, currentSort);
-  renderCards(initialSorted);
+  renderCards();
 
   section.appendChild(grid);
+  section.appendChild(moreBtn);
   return section;
 }

@@ -1,25 +1,27 @@
 import { muapi } from '../lib/muapi.js';
+import { apiKeyManager } from '../lib/apiKeyManager.js';
+import { saveGeneration } from '../lib/generationHistory.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { AuthModal } from './AuthModal.js';
 import { createUploadPicker } from './UploadPicker.js';
 import { createInlineInstructions } from './InlineInstructions.js';
-import { createHeroSection, getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThumbnailCache } from '../lib/thumbnails.js';
+import { getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThumbnailCache, createStudioHeader } from '../lib/thumbnails.js';
+import { subscribeToGtmThumbnails } from '../lib/gtmThumbnailBridge.js';
 import { mountPersonalizeTrigger, replaceTokensInPrompt } from './personalize/personalizePopover.js';
 import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateThumbnailModal.jsx';
 import { requireEntitlement } from '../lib/clerkEntitlements.js';
 import { openSocialPublish } from '../lib/socialPublishHelpers.js';
-import { mountModelSelector, getModelLogoHtml, PROVIDER_LOGOS, invertLogos, getProviderStyle, positionModelSelectorDropdown } from '../lib/modelSelectorUI.js';
+import { mountModelSelector, PROVIDER_LOGOS, invertLogos, getProviderStyle, positionModelSelectorDropdown, renderProviderLogoImg } from '../lib/modelSelectorUI.js';
 import { createAdvancedControls } from '../lib/studioControls.js';
 import { getExtendedModel } from '../lib/modelInputExtensions.js';
-import { getModelById } from '../lib/models.js';
 import { getAssetsForStudio } from '../data/exampleGalleryAssets.js';
 import ExampleGallery from './studios/ExampleGallery.js';
 import { resolveTemplate, loadTemplatePrompt } from '../lib/showcaseTemplateResolver.js';
 import { getAcademyCreateTarget } from '../data/academyStudioAdapters.js';
-import { openModelPicker } from '../lib/modelPickerIntegration.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
-import { openMonetizationHub } from '../lib/monetizationIntegration.js';
+import { showToast } from '../lib/loading.js';
+import { createActionRow, arrangeActionRow, createAdvancedPanel, createStudioActionBar } from './studio/actionRow.js';
 
 const CHARACTER_MODELS = [
   { id: 'flux-pulid', name: 'Flux PuLID', description: 'Face ID preservation with text prompt', provider: 'blackforest', provider_name: 'Black Forest Labs' },
@@ -33,9 +35,13 @@ export function CharacterStudio() {
 
   let uploadedUrl = null;
   let customThumbnailUrl = getCustomThumbnailFromCache('character-studio');
+  // GTM Boost → "Make Thumbnail" saves the image for this studio; keep the
+  // in-memory copy in sync so the next generation uses it.
+  subscribeToGtmThumbnails(({ imageUrl }) => { customThumbnailUrl = imageUrl; }, { studioId: 'character-studio' });
   let selectedModel = CHARACTER_MODELS[0];
-const dynamicControls = null;
-  const dynamicControlsContainer = null;
+  let dynamicControls = null;
+  let dynamicControlsContainer = null;
+  let _modelSelectorOutsideClickHandler = null;
 
   // Read gallery / deep-link params and apply them as studio defaults.
   try {
@@ -80,19 +86,12 @@ const dynamicControls = null;
   } catch { /* ignore */ }
 
   const header = document.createElement('div');
-  header.className = 'mb-8 animate-fade-in-up text-center w-full max-w-lg';
-  const charBanner = createHeroSection('character', 'h-32 md:h-44 mb-4');
-  if (charBanner) {
-    const bannerText = document.createElement('div');
-    bannerText.className = 'absolute bottom-0 left-0 right-0 p-5 z-10';
-    bannerText.innerHTML = '<h1 class="text-2xl md:text-4xl font-black text-white tracking-tight mb-2">Character Studio</h1><p class="text-white/60 text-sm max-w-md">Generate consistent character images using face ID preservation</p>';
-    charBanner.appendChild(bannerText);
-    header.appendChild(charBanner);
-  }
+  header.className = 'animate-fade-in-up text-center w-full';
+  header.appendChild(createStudioHeader('character', 'Character Studio', 'Consistent characters with face ID preservation'));
   container.appendChild(header);
 
   const formCard = document.createElement('div');
-  formCard.className = 'w-full max-w-lg bg-[#111]/80 backdrop-blur-xl border border-white/10 rounded-2xl p-6 flex flex-col gap-5 animate-fade-in-up';
+  formCard.className = 'w-full bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] md:rounded-[2.5rem] p-4 md:p-8 flex flex-col gap-5 shadow-3xl animate-fade-in-up';
   formCard.style.animationDelay = '0.15s';
 
   const modelLabel = document.createElement('label');
@@ -105,6 +104,7 @@ const dynamicControls = null;
 
   const triggerBtn = document.createElement('button');
   triggerBtn.type = 'button';
+  triggerBtn.dataset.tour = 'model'; // guided tours (src/lib/tours)
   triggerBtn.className = 'flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all border bg-white/5 text-secondary border-white/10 hover:bg-white/10';
   const updateTrigger = () => {
     const provider = selectedModel.provider || 'muapi';
@@ -119,7 +119,7 @@ const dynamicControls = null;
   updateTrigger();
 
   const dropdown = document.createElement('div');
-  dropdown.className = 'fixed z-[200] bg-[#111] border border-white/10 rounded-2xl shadow-3xl p-2 opacity-0 pointer-events-none transition-all duration-200 scale-95 origin-bottom';
+  dropdown.className = 'fixed z-[200] bg-card-bg border border-white/10 rounded-2xl shadow-3xl p-2 opacity-0 pointer-events-none transition-all duration-200 scale-95 origin-bottom';
   dropdown.style.width = 'calc(100vw - 2rem)';
   dropdown.style.maxWidth = '480px';
   dropdown.style.maxHeight = '70vh';
@@ -179,22 +179,6 @@ const dynamicControls = null;
   modelWrapper.appendChild(dropdown);
   formCard.appendChild(modelWrapper);
 
-  // Model Picker button
-  const modelPickerBtn = document.createElement('button');
-  modelPickerBtn.type = 'button';
-  modelPickerBtn.textContent = 'AI Pick';
-  modelPickerBtn.title = 'Open intelligent model picker';
-  modelPickerBtn.setAttribute('aria-label', 'Open model picker');
-  modelPickerBtn.className = 'btn-action-secondary shrink-0';
-  modelPickerBtn.addEventListener('click', () => {
-    openModelPicker({
-      currentModelId: selectedModel.id,
-      onSelectModel: (id) => {
-        selectedModel = CHARACTER_MODELS.find(x => x.id === id) || selectedModel;
-      }
-    }).catch((err) => console.error('[ModelPicker] open failed:', err));
-  });
-  formCard.appendChild(modelPickerBtn);
 
   const uploadLabel = document.createElement('label');
   uploadLabel.className = 'text-xs font-bold text-secondary uppercase tracking-wider';
@@ -226,6 +210,9 @@ const pexelsBtn = document.createElement('button');
     browsePexelsImages({
       title: 'Select Reference Photo',
       studioName: 'Character Studio',
+      button: pexelsBtn,
+      attribution: 'pexels-character-attribution',
+      onRemove: () => picker.clear(),
       onSelect: (asset) => {
         uploadedUrl = asset.src?.large || asset.url || asset.original;
         const attrContainer = document.getElementById('pexels-character-attribution');
@@ -248,6 +235,7 @@ const pexelsBtn = document.createElement('button');
   formCard.appendChild(promptLabel);
 
   const promptInput = document.createElement('textarea');
+  promptInput.setAttribute('data-studio-prompt', '');
   promptInput.id = 'character-prompt-input';
   promptInput.className = 'w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder:text-muted focus:outline-none focus:border-primary/50 transition-colors resize-none';
   promptInput.rows = 3;
@@ -255,7 +243,29 @@ const pexelsBtn = document.createElement('button');
   promptInput.setAttribute('aria-label', 'Character description');
   formCard.appendChild(promptInput);
 
-    // Enhancement tools overflow menu (GTM Boost, Recipes, Monetize, Prompts)
+  // Dynamic model-specific advanced controls
+  dynamicControlsContainer = document.createElement('div');
+  dynamicControlsContainer.className = 'flex flex-col gap-3';
+  formCard.appendChild(dynamicControlsContainer);
+
+  function buildDynamicControls() {
+    if (!dynamicControlsContainer) return;
+    if (dynamicControls) dynamicControls.destroy();
+    const model = getExtendedModel(selectedModel);
+    if (!model || !model.inputs || Object.keys(model.inputs).length === 0) {
+      dynamicControlsContainer.classList.add('hidden');
+      return;
+    }
+    dynamicControlsContainer.classList.remove('hidden');
+    dynamicControls = createAdvancedControls({
+      model,
+      container: dynamicControlsContainer,
+      exclude: new Set(['prompt', 'image_url']),
+    });
+  }
+  buildDynamicControls();
+
+    // Enhancement tools overflow menu (GTM Boost, Recipes, Prompts)
     const enhanceMenu = document.createElement('div');
     enhanceMenu.className = 'overflow-menu shrink-0';
     enhanceMenu.innerHTML = `
@@ -265,7 +275,6 @@ const pexelsBtn = document.createElement('button');
       <div class="overflow-menu__panel">
         <button type="button" class="overflow-menu__item" data-enhance="gtm">🎯 GTM Boost</button>
         <button type="button" class="overflow-menu__item" data-enhance="recipe">📋 Recipes</button>
-        <button type="button" class="overflow-menu__item" data-enhance="monetize">💼 Monetize</button>
         <button type="button" class="overflow-menu__item" data-enhance="prompts">📚 Prompts</button>
       </div>
     `;
@@ -292,15 +301,12 @@ const pexelsBtn = document.createElement('button');
               promptInput.value = prompt;
               promptInput.dispatchEvent(new Event('input', { bubbles: true }));
               promptInput.focus();
-            });
-          }).catch((err) => console.error('[CharacterStudio] GTM Boost failed:', err));
+            }, { basePrompt: promptInput.value });
+          }).catch(() => {});
         } else if (action === 'recipe') {
           openRecipeModal({
-            onRunRecipe: (url) => {
-            }
-          }).catch((err) => console.error('[Recipe] open failed:', err));
-        } else if (action === 'monetize') {
-          openMonetizationHub().catch((err) => console.error('[Monetization] open failed:', err));
+            studio: 'character'
+          }).catch(() => {});
         } else if (action === 'prompts') {
           openPromptGallery({
             appTheme: 'character-studio',
@@ -312,7 +318,7 @@ const pexelsBtn = document.createElement('button');
                 ta.focus();
               }
             }
-          }).catch((err) => console.error('[PromptGallery] open failed:', err));
+          }).catch(() => {});
         }
         enhanceMenu.classList.remove('is-open');
       });
@@ -328,15 +334,13 @@ const pexelsBtn = document.createElement('button');
 
     formCard.appendChild(enhanceMenu);
 
-  // Personalize trigger (opens PersonalizeModal as a pop-up)
-  const personalizeControls = document.createElement('div');
-  personalizeControls.className = 'flex items-center gap-2';
-  mountPersonalizeTrigger({
-      controlsContainer: personalizeControls,
+  // Personalize trigger (opens the Personalization + Lead Finder modal)
+  const actionRow = createActionRow();
+  const personalizeHandle = mountPersonalizeTrigger({
+      controlsContainer: actionRow,
       getTextarea: () => promptInput,
       appId: 'character-studio',
   });
-  formCard.appendChild(personalizeControls);
 
   // Thumbnail studio button — next to creation controls, GTM Boost styling
   const thumbBtn = document.createElement('button');
@@ -364,25 +368,28 @@ const pexelsBtn = document.createElement('button');
     mountThumbnailModal(modal);
     modal.open();
   });
-  formCard.appendChild(thumbBtn);
+  // Action row — unified Image Studio layout (Thumbnail · Advanced · Tools · Personalize)
+  const advanced = createAdvancedPanel({ id: 'char-advanced-btn', elements: [dynamicControlsContainer] });
+  arrangeActionRow(actionRow, { thumbnail: thumbBtn, advanced: advanced.button, personalize: personalizeHandle?.button });
 
   const genBtn = document.createElement('button');
-genBtn.type = 'button';
+ genBtn.type = 'button';
   genBtn.className = 'btn-primary-modern w-full px-[14px] py-2 min-h-[40px] text-[13px] font-bold rounded-2xl inline-flex items-center justify-center gap-1.5 transition-all mt-2';
   genBtn.textContent = 'Generate Character';
   genBtn.setAttribute('aria-label', 'Generate character');
-  formCard.appendChild(genBtn);
+  formCard.appendChild(createStudioActionBar({ row: actionRow, generate: genBtn }));
+  formCard.appendChild(advanced.panel);
   container.appendChild(formCard);
 
   const inlineInstructions = createInlineInstructions('character');
-  inlineInstructions.classList.add('max-w-lg', 'mt-6');
+  inlineInstructions.classList.add('w-full', 'mt-6');
   container.appendChild(inlineInstructions);
 
   // ==========================================
   // EXPRESSION PRESETS
   // ==========================================
   const expressionSection = document.createElement('div');
-  expressionSection.className = 'w-full max-w-lg mt-6';
+  expressionSection.className = 'w-full mt-6';
   expressionSection.innerHTML = `
     <h3 class="text-sm font-bold text-white mb-3">Expression Presets</h3>
     <div class="flex gap-2 flex-wrap">
@@ -416,7 +423,7 @@ genBtn.type = 'button';
   // CHARACTER LIBRARY (from localStorage)
   // ==========================================
   const librarySection = document.createElement('div');
-  librarySection.className = 'w-full max-w-lg mt-6';
+  librarySection.className = 'w-full mt-6';
   const savedCharacters = JSON.parse(localStorage.getItem('character_library') || '[]');
   
   librarySection.innerHTML = `
@@ -451,25 +458,30 @@ genBtn.type = 'button';
       if (char) {
         uploadedUrl = char.imageUrl;
         promptInput.value = char.description || '';
-        alert(`Loaded character: ${char.name}`);
+        showToast(`Loaded character: ${char.name}`, 'success');
       }
     };
   });
 
   const resultArea = document.createElement('div');
-  resultArea.className = 'w-full max-w-lg mt-6 hidden';
+  resultArea.className = 'w-full mt-6 hidden';
   resultArea.setAttribute('role', 'status');
   resultArea.setAttribute('aria-live', 'polite');
   container.appendChild(resultArea);
 
   genBtn.onclick = async () => {
     if (!(await requireEntitlement())) return;
-    if (!uploadedUrl) { alert('Upload a reference face first'); return; }
+    if (!uploadedUrl) {
+      showToast('Upload a reference face first', 'error');
+      return;
+    }
     const apiKey = apiKeyManager.getMuapiKey();
     if (!apiKey) { AuthModal(() => genBtn.click()); return; }
 
     genBtn.disabled = true;
     genBtn.innerHTML = '<span class="animate-spin inline-block mr-2">&#9711;</span> Generating...';
+
+    const controller = new AbortController();
 
     try {
       const activeProfile = (() => { try { return JSON.parse(localStorage.getItem('remix_contact_profiles') || '[]').find((p) => p.id === localStorage.getItem('remix_selected_contact_id')) || null; } catch { return null; } })();
@@ -477,7 +489,8 @@ genBtn.type = 'button';
         model: selectedModel.id,
         image_url: uploadedUrl,
         prompt: replaceTokensInPrompt(promptInput.value.trim(), activeProfile) || 'professional portrait photo',
-customThumbnailUrl: customThumbnailUrl || undefined,
+        thumbnail_url: customThumbnailUrl || undefined,
+        signal: controller.signal,
       };
       if (dynamicControls) {
         Object.assign(params, dynamicControls.getPayload({}));
@@ -486,11 +499,11 @@ customThumbnailUrl: customThumbnailUrl || undefined,
        if (result?.url) {
          resultArea.classList.remove('hidden');
          resultArea.innerHTML = `
-           <div class="bg-[#111]/80 border border-white/10 rounded-2xl p-4 animate-fade-in-up">
+           <div class="bg-card-bg/80 border border-white/10 rounded-2xl p-4 animate-fade-in-up">
              <img src="${result.url}" class="w-full rounded-xl mb-3">
              <div class="flex gap-3">
                <a href="${result.url}" download class="flex-1 btn-secondary-modern py-2.5 rounded-xl font-bold text-sm text-center hover:shadow-glow transition-all">Download</a>
-               <button class="flex-1 bg-white/10 text-white py-2.5 rounded-xl font-bold text-sm hover:bg-white/20 transition-all" onclick="this.closest('.bg-\\\\[\\\\#111\\\\]').remove()">Generate Again</button>
+               <button class="flex-1 bg-white/10 text-white py-2.5 rounded-xl font-bold text-sm hover:bg-white/20 transition-all regen-btn">Generate Again</button>
                <button type="button" class="publish-social-btn flex-1 bg-gradient-to-r from-[#6d5efc] to-[#a855f7] text-white py-2.5 rounded-xl font-bold text-sm text-center hover:shadow-glow transition-all">Publish to Social</button>
              </div>
            </div>
@@ -498,9 +511,18 @@ customThumbnailUrl: customThumbnailUrl || undefined,
          const publishBtn = resultArea.querySelector('.publish-social-btn');
          if (publishBtn) publishBtn.onclick = () => openSocialPublish({ mediaUrl: result.url, mediaType: 'image' });
          resultArea.querySelector('button').onclick = () => genBtn.click();
+         saveGeneration({
+           studio: 'character',
+           type: 'image',
+           url: result.url,
+           prompt: promptInput.value.trim(),
+           model: selectedModel.id,
+           parameters: {},
+         });
+         showToast('Character generated successfully!', 'success');
        }
     } catch (err) {
-      alert(`Error: ${err.message}`);
+      showToast(`Error: ${err.message}`, 'error');
     } finally {
       genBtn.disabled = false;
       genBtn.textContent = 'Generate Character';
@@ -508,7 +530,7 @@ customThumbnailUrl: customThumbnailUrl || undefined,
   };
 
 
-    const galleryAssets = getAssetsForStudio('character');
+    const galleryAssets = getAssetsForStudio('character', { limit: Infinity });
     if (galleryAssets.length > 0) {
       const gallery = ExampleGallery({ studioId: 'character', assets: galleryAssets, maxCards: 28 });
       container.appendChild(gallery);

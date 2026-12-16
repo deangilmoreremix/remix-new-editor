@@ -1,6 +1,8 @@
+import { APP_COUNT } from '../appsData.js';
 // Final CTA Section - Start Building Your AI Video Agency Today
 
 import CheckoutCTA from '../common/CheckoutCTA.jsx';
+import { wireLazyAnchor } from '../common/scrollToLazy.js';
 
 export function FinalCTASection() {
   const section = document.createElement('section');
@@ -31,7 +33,10 @@ export function FinalCTASection() {
         <!-- Final CTA Buttons -->
         <div class="flex flex-col sm:flex-row gap-4 justify-center mb-8">
           <div id="checkout-cta-final-host"></div>
-          <button class="final-cta-secondary px-8 md:px-12 py-4 border-2 border-emerald-400/50 text-emerald-100 font-bold text-lg rounded-xl hover:border-emerald-400 hover:bg-emerald-400/10 transition-all duration-300 group">
+          <button type="button" data-final-find-my-brand class="final-cta-secondary px-8 md:px-12 py-4 border-2 border-emerald-400/50 text-emerald-100 font-bold text-lg rounded-xl hover:border-emerald-400 hover:bg-emerald-400/10 transition-all duration-300 group">
+            <span class="flex items-center justify-center gap-2">✦ Find My Brand (free)</span>
+          </button>
+          <a href="#made-with-smartvideo" data-final-success class="final-cta-secondary px-8 md:px-12 py-4 border-2 border-emerald-400/50 text-emerald-100 font-bold text-lg rounded-xl hover:border-emerald-400 hover:bg-emerald-400/10 transition-all duration-300 group">
             <span class="flex items-center justify-center gap-2">
               🎬 Watch Success Stories
               <svg class="w-5 h-5 transform group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -39,7 +44,7 @@ export function FinalCTASection() {
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
               </svg>
             </span>
-          </button>
+          </a>
         </div>
 
         <!-- Guarantee -->
@@ -49,27 +54,9 @@ export function FinalCTASection() {
               <span class="text-emerald-400 text-lg">✓</span>
             </div>
             <div class="text-left">
-              <div class="text-white font-bold">30-Day Money Back Guarantee</div>
-              <div class="text-sm text-gray-400">Full refund if not completely satisfied</div>
+              <div class="text-white font-bold">7-Day Money Back Guarantee</div>
+              <div class="text-sm text-gray-400">Full refund within 7 days. See the Terms for details</div>
             </div>
-          </div>
-        </div>
-
-        <!-- Footer Links -->
-        <div class="border-t border-white/10 pt-8">
-          <div class="flex flex-wrap justify-center gap-6 text-sm text-gray-400">
-            <a href="/apps" class="hover:text-cyan-400 hover:underline transition-colors duration-200">Explore All Apps</a>
-            <a href="/docs" class="hover:text-cyan-400 hover:underline transition-colors duration-200">Documentation</a>
-            <a href="/community" class="hover:text-cyan-400 hover:underline transition-colors duration-200">Community</a>
-            <a href="/privacy" class="hover:text-cyan-400 hover:underline transition-colors duration-200">Privacy Policy</a>
-            <a href="/terms" class="hover:text-cyan-400 hover:underline transition-colors duration-200">Terms of Service</a>
-          </div>
-          <div class="text-xs text-gray-500 mt-4">
-            © 2026 Smart Video AI Studio. <environment_details>
-Current time: 2026-08-23T20:35:15-04:00
-Working directory: /Users/deanellgilmore/Downloads/remixneweditor/remix-new-editor
-Workspace root folder: /Users/deanellgilmore/Downloads/remixneweditor/remix-new-editor
-</environment_details>
           </div>
         </div>
       </div>
@@ -108,6 +95,16 @@ Workspace root folder: /Users/deanellgilmore/Downloads/remixneweditor/remix-new-
     });
   }, 100);
 
+  // Free "Find My Brand" — OpenHiggsBolt's signed-out discovery (/demo),
+  // opened in place through the shared personalization modal.
+  const findMyBrandBtn = section.querySelector('[data-final-find-my-brand]');
+  if (findMyBrandBtn) {
+    findMyBrandBtn.addEventListener('click', async () => {
+      const { openFreeDiscovery } = await import('../../../features/personalization/mount.jsx');
+      openFreeDiscovery({ trigger: findMyBrandBtn });
+    });
+  }
+
   // Checkout CTA
   const checkoutHost = section.querySelector('#checkout-cta-final-host');
   if (checkoutHost) {
@@ -116,12 +113,12 @@ Workspace root folder: /Users/deanellgilmore/Downloads/remixneweditor/remix-new-
       offer: {
         id: 'all-access',
         headline: 'AI Video Agency',
-        description: 'Full access to all 34 AI apps, 200+ models, and commercial rights.',
+        description: `Full access to all ${APP_COUNT} AI apps, 200+ models, and commercial rights.`,
         cta: 'Start My AI Video Agency — {price}',
         price: '$199',
       },
       providers: ['visa', 'mastercard', 'amex', 'discover', 'jcb', 'affirm', 'klarna', 'afterpay'],
-      subtext: 'Secure checkout • 30-day money-back guarantee',
+      subtext: 'Secure checkout • 7-day money-back guarantee',
       onCheckout: () => {
         window.location.href = 'https://buy.stripe.com/dRmbJ02OoeaAeKx8Mo5Rm07';
       },
@@ -129,5 +126,6 @@ Workspace root folder: /Users/deanellgilmore/Downloads/remixneweditor/remix-new-
     checkoutHost.appendChild(checkoutBtn);
   }
 
+  wireLazyAnchor(section.querySelector('[data-final-success]'), 'made-with-smartvideo', 'made-with');
   return section;
 }

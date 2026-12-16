@@ -5,23 +5,25 @@ import { avatarModels } from '../lib/models.js';
 import { AuthModal } from './AuthModal.js';
 import { createUploadPicker } from './UploadPicker.js';
 import { uploadMediaFile } from '../lib/editor/upload.js';
-import { createHeroSection, getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThumbnailCache } from '../lib/thumbnails.js';
+import { saveGeneration } from '../lib/generationHistory.js';
+import { getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThumbnailCache, createStudioHeader } from '../lib/thumbnails.js';
+import { subscribeToGtmThumbnails } from '../lib/gtmThumbnailBridge.js';
 import { mountPersonalizeTrigger, replaceTokensInPrompt } from './personalize/personalizePopover.js';
 import { createInlineInstructions } from './InlineInstructions.js';
 import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateThumbnailModal.jsx';
 import { requireEntitlement } from '../lib/clerkEntitlements.js';
 import { openSocialPublish } from '../lib/socialPublishHelpers.js';
-import { mountModelSelector, getModelLogoHtml, PROVIDER_LOGOS, invertLogos, getProviderStyle, positionModelSelectorDropdown } from '../lib/modelSelectorUI.js';
+import { mountModelSelector, PROVIDER_LOGOS, invertLogos, getProviderStyle, positionModelSelectorDropdown, renderProviderLogoImg } from '../lib/modelSelectorUI.js';
 import { createAdvancedControls } from '../lib/studioControls.js';
 import { getExtendedModel } from '../lib/modelInputExtensions.js';
-import { getModelById } from '../lib/models.js';
 import { getAssetsForStudio } from '../data/exampleGalleryAssets.js';
 import { addCaptionButton } from '../lib/editor/captionActions.js';
 import ExampleGallery from './studios/ExampleGallery.js';
-import { openModelPicker } from '../lib/modelPickerIntegration.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
-import { openMonetizationHub } from '../lib/monetizationIntegration.js';
+import { showToast } from '../lib/loading.js';
+import { createActionRow, arrangeActionRow, createAdvancedPanel, createStudioActionBar } from './studio/actionRow.js';
+import { upgradeResultVideo, releaseResultViewer } from './studio/resultViewer.js';
 
 export function AvatarStudio() {
   const container = document.createElement('div');
@@ -31,23 +33,24 @@ export function AvatarStudio() {
   let selectedModel = avatarModels[0];
   let nativeAudio = false;
   let uploadedVideoUrl = null;
+  // 'image' | 'video' as reported by the picker / Pexels; the URL itself can't
+  // be trusted (clip.mp4#t=1, extensionless CDN links).
+  let uploadedSourceType = null;
   let uploadedAudioUrl = null;
   let prompt = '';
   let customThumbnailUrl = getCustomThumbnailFromCache('avatar-studio');
+  // GTM Boost → "Make Thumbnail" saves the image for this studio; keep the
+  // in-memory copy in sync so the next generation uses it.
+  subscribeToGtmThumbnails(({ imageUrl }) => { customThumbnailUrl = imageUrl; }, { studioId: 'avatar-studio' });
   let dynamicControls = null;
   let dynamicControlsContainer = null;
+  let avatarAbortController = null;
+  let _modelSelectorOutsideClickHandler = null;
 
   // Header with hero banner
   const header = document.createElement('div');
-  header.className = 'mb-8 animate-fade-in-up text-center w-full max-w-xl';
-  const avatarBanner = createHeroSection('avatar', 'h-32 md:h-44 mb-4');
-  if (avatarBanner) {
-    const bannerText = document.createElement('div');
-    bannerText.className = 'absolute bottom-0 left-0 right-0 p-5 z-10';
-    bannerText.innerHTML = '<h1 class="text-2xl md:text-4xl font-black text-white tracking-tight mb-2">Avatar Studio</h1><p class="text-white/60 text-sm">Create talking avatars and lip sync videos</p>';
-    avatarBanner.appendChild(bannerText);
-    header.appendChild(avatarBanner);
-  }
+  header.className = 'animate-fade-in-up text-center w-full';
+  header.appendChild(createStudioHeader('avatar', 'Avatar Studio', 'Create talking avatars and lip sync videos'));
   container.appendChild(header);
 
   // Model selector
@@ -57,6 +60,7 @@ export function AvatarStudio() {
 
 const triggerBtn = document.createElement('button');
   triggerBtn.type = 'button';
+  triggerBtn.dataset.tour = 'model'; // guided tours (src/lib/tours)
   triggerBtn.className = 'flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all border bg-white/5 text-secondary border-white/10 hover:bg-white/10';
   const updateTrigger = () => {
     const provider = selectedModel.provider || 'muapi';
@@ -71,7 +75,7 @@ const triggerBtn = document.createElement('button');
   updateTrigger();
 
   const dropdown = document.createElement('div');
-  dropdown.className = 'fixed z-[200] bg-[#111] border border-white/10 rounded-2xl shadow-3xl p-2 opacity-0 pointer-events-none transition-all duration-200 scale-95 origin-bottom';
+  dropdown.className = 'fixed z-[200] bg-card-bg border border-white/10 rounded-2xl shadow-3xl p-2 opacity-0 pointer-events-none transition-all duration-200 scale-95 origin-bottom';
   dropdown.style.width = 'calc(100vw - 2rem)';
   dropdown.style.maxWidth = '480px';
   dropdown.style.maxHeight = '70vh';
@@ -129,12 +133,14 @@ const triggerBtn = document.createElement('button');
   };
 
   modelWrapper.appendChild(triggerBtn);
-  modelWrapper.appendChild(dropdown);
   container.appendChild(modelWrapper);
+  // On the page container, not the animated wrapper: a transformed parent traps the
+  // dropdown's z-index and the form card painted over it.
+  container.appendChild(dropdown);
 
   // Form card
   const formCard = document.createElement('div');
-  formCard.className = 'w-full max-w-md bg-[#111]/80 backdrop-blur-xl border border-white/10 rounded-2xl p-6 flex flex-col gap-5 animate-fade-in-up';
+  formCard.className = 'w-full bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] md:rounded-[2.5rem] p-4 md:p-8 flex flex-col gap-5 shadow-3xl animate-fade-in-up';
   formCard.style.animationDelay = '0.2s';
 
   // Video/Image upload (for lip sync models)
@@ -148,10 +154,11 @@ const triggerBtn = document.createElement('button');
   const videoPicker = createUploadPicker({
     anchorContainer: container,
     acceptVideo: true,
-    onSelect: ({ url, type }) => { 
-      uploadedVideoUrl = url; 
+    onSelect: ({ url, type }) => {
+      uploadedVideoUrl = url;
+      uploadedSourceType = type === 'image' || type === 'video' ? type : null;
     },
-    onClear: () => { uploadedVideoUrl = null; },
+    onClear: () => { uploadedVideoUrl = null; uploadedSourceType = null; },
   });
   videoUploadGroup.appendChild(videoPicker.trigger);
 
@@ -166,12 +173,15 @@ const triggerBtn = document.createElement('button');
       accept: ['image', 'video'],
       title: 'Select Source Media',
       studioName: 'Avatar Studio',
+      button: pexelsVideoBtn,
+      onRemove: () => videoPicker.clear(),
       onSelect: (asset) => {
         const isVideo = asset.type === 'video' || !!asset.video_files;
         const url = isVideo
           ? (asset.video_files?.find(f => f.quality === 'hd') || asset.video_files?.[0])?.link || asset.url
           : (asset.src?.large || asset.src?.original || asset.url);
         uploadedVideoUrl = url;
+        uploadedSourceType = isVideo ? 'video' : 'image';
       },
     });
   };
@@ -221,7 +231,11 @@ const triggerBtn = document.createElement('button');
     try {
       uploadedAudioUrl = await uploadMediaFile(file);
     } catch (err) {
-      alert(`Error: ${err.message}`);
+      if (err.message === 'Please sign in and add api credits.') {
+        window.alert(err.message);
+      } else {
+        showToast(`Audio upload failed: ${err.message}`, 'error');
+      }
     } finally {
       audioInput.value = '';
     }
@@ -238,13 +252,20 @@ const triggerBtn = document.createElement('button');
   promptLabel.textContent = 'Prompt (optional)';
   promptGroup.appendChild(promptLabel);
   const promptInput = document.createElement('textarea');
+  promptInput.setAttribute('data-studio-prompt', '');
   promptInput.className = 'w-full bg-white/5 border border-white/10 rounded-xl p-3 text-white placeholder-white/30 focus:border-primary focus:outline-none resize-none';
   promptInput.rows = 2;
   promptInput.placeholder = 'Describe the animation you want...';
   promptInput.setAttribute('aria-label', 'Avatar prompt');
-  promptInput.oninput = (e) => { prompt = e.target.value; };
+  promptInput.oninput = (e) => {
+    prompt = e.target.value;
+    // A template (or the Prompts menu) fills this box even when the selected
+    // model does not use a prompt; show it so the user can see and edit it.
+    if (e.target.value.trim()) promptGroup.classList.remove('hidden');
+  };
   promptGroup.appendChild(promptInput);
-    // Enhancement tools overflow menu (GTM Boost, Recipes, Monetize, Prompts)
+
+  // Enhancement tools overflow menu (GTM Boost, Recipes, Prompts)
     const enhanceMenu = document.createElement('div');
     enhanceMenu.className = 'overflow-menu shrink-0';
     enhanceMenu.innerHTML = `
@@ -254,7 +275,6 @@ const triggerBtn = document.createElement('button');
       <div class="overflow-menu__panel">
         <button type="button" class="overflow-menu__item" data-enhance="gtm">🎯 GTM Boost</button>
         <button type="button" class="overflow-menu__item" data-enhance="recipe">📋 Recipes</button>
-        <button type="button" class="overflow-menu__item" data-enhance="monetize">💼 Monetize</button>
         <button type="button" class="overflow-menu__item" data-enhance="prompts">📚 Prompts</button>
       </div>
     `;
@@ -281,15 +301,12 @@ const triggerBtn = document.createElement('button');
               promptInput.value = prompt;
               promptInput.dispatchEvent(new Event('input', { bubbles: true }));
               promptInput.focus();
-            });
-          }).catch((err) => console.error('[AvatarStudio] GTM Boost failed:', err));
+            }, { basePrompt: promptInput.value });
+          }).catch(() => {});
         } else if (action === 'recipe') {
           openRecipeModal({
-            onRunRecipe: (url) => {
-            }
-          }).catch((err) => console.error('[Recipe] open failed:', err));
-        } else if (action === 'monetize') {
-          openMonetizationHub().catch((err) => console.error('[Monetization] open failed:', err));
+            studio: 'avatar'
+          }).catch(() => {});
         } else if (action === 'prompts') {
           openPromptGallery({
             appTheme: 'avatar-studio',
@@ -301,7 +318,7 @@ const triggerBtn = document.createElement('button');
                 ta.focus();
               }
             }
-          }).catch((err) => console.error('[PromptGallery] open failed:', err));
+          }).catch(() => {});
         }
         enhanceMenu.classList.remove('is-open');
       });
@@ -315,26 +332,11 @@ const triggerBtn = document.createElement('button');
     window.addEventListener('click', closeEnhanceMenu);
     promptGroup.appendChild(enhanceMenu);
   formCard.appendChild(promptGroup);
-  mountPersonalizeTrigger({ controlsContainer: formCard, getTextarea: () => promptInput, appId: 'avatar-studio' });
+  const actionRow = createActionRow();
+  const personalizeHandle = mountPersonalizeTrigger({ controlsContainer: actionRow, getTextarea: () => promptInput, appId: 'avatar-studio' });
 
-  // Model Picker button
-  const modelPickerBtn = document.createElement('button');
-  modelPickerBtn.type = 'button';
-  modelPickerBtn.textContent = 'AI Pick';
-  modelPickerBtn.title = 'Open intelligent model picker';
-  modelPickerBtn.setAttribute('aria-label', 'Open model picker');
-  modelPickerBtn.className = 'btn-action-secondary shrink-0';
-  modelPickerBtn.addEventListener('click', () => {
-    openModelPicker({
-      currentModelId: selectedModel.id,
-      onSelectModel: (modelId) => {
-        selectedModel = avatarModels.find(m => m.id === modelId) || selectedModel;
-      }
-    }).catch((err) => console.error('[ModelPicker] open failed:', err));
-  });
-  formCard.appendChild(modelPickerBtn);
 
-// Dynamic model-specific advanced controls
+  // Dynamic model-specific advanced controls
   dynamicControlsContainer = document.createElement('div');
   dynamicControlsContainer.className = 'flex flex-col gap-3';
   formCard.appendChild(dynamicControlsContainer);
@@ -351,7 +353,7 @@ const triggerBtn = document.createElement('button');
     dynamicControls = createAdvancedControls({
       model,
       container: dynamicControlsContainer,
-      exclude: new Set(['video_url', 'audio_url', 'prompt']),
+      exclude: new Set(['video_url', 'image_url', 'audio_url', 'prompt']),
     });
   }
   buildDynamicControls();
@@ -389,40 +391,43 @@ const triggerBtn = document.createElement('button');
     mountThumbnailModal(modal);
     modal.open();
   });
-   formCard.appendChild(thumbBtn);
-   formCard.appendChild(genBtn);
+  // Action row — unified Image Studio layout (Thumbnail · Advanced · Tools · Personalize)
+  const advanced = createAdvancedPanel({ id: 'avatar-advanced-btn', elements: [dynamicControlsContainer] });
+  arrangeActionRow(actionRow, { thumbnail: thumbBtn, advanced: advanced.button, personalize: personalizeHandle?.button });
+  formCard.appendChild(createStudioActionBar({ row: actionRow, generate: genBtn }));
+  formCard.appendChild(advanced.panel);
 
-   // Native audio toggle
-   const nativeAudioRow = document.createElement('div');
-   nativeAudioRow.className = 'flex items-center justify-between px-2';
-   nativeAudioRow.innerHTML = `
-     <label class="text-xs font-bold text-secondary uppercase tracking-wider">Native Audio</label>
-     <button id="avatar-native-audio-btn" class="relative h-7 w-12 rounded-full transition bg-white/10 border border-white/10" data-native-audio="false">
-       <span class="absolute top-1 h-5 w-5 rounded-full bg-white transition left-1" id="avatar-native-audio-knob"></span>
-     </button>
-   `;
-   const nativeAudioBtn = nativeAudioRow.querySelector('#avatar-native-audio-btn');
-   const nativeAudioKnob = nativeAudioRow.querySelector('#avatar-native-audio-knob');
-   if (nativeAudioBtn && nativeAudioKnob) {
-     nativeAudioBtn.onclick = () => {
-       nativeAudio = !nativeAudio;
-       nativeAudioBtn.setAttribute('data-native-audio', String(nativeAudio));
-       nativeAudioBtn.style.background = nativeAudio ? 'var(--cyan)' : '';
-       nativeAudioBtn.style.borderColor = nativeAudio ? 'var(--cyan)' : '';
-       nativeAudioKnob.style.left = nativeAudio ? 'calc(100% - 22px)' : '4px';
-     };
-   }
-   formCard.appendChild(nativeAudioRow);
-   container.appendChild(formCard);
+  // Native audio toggle
+  const nativeAudioRow = document.createElement('div');
+  nativeAudioRow.className = 'flex items-center justify-between px-2';
+  nativeAudioRow.innerHTML = `
+    <label class="text-xs font-bold text-secondary uppercase tracking-wider">Native Audio</label>
+    <button id="avatar-native-audio-btn" class="relative h-7 w-12 rounded-full transition bg-white/10 border border-white/10" data-native-audio="false">
+      <span class="absolute top-1 h-5 w-5 rounded-full bg-white transition left-1" id="avatar-native-audio-knob"></span>
+    </button>
+  `;
+  const nativeAudioBtn = nativeAudioRow.querySelector('#avatar-native-audio-btn');
+  const nativeAudioKnob = nativeAudioRow.querySelector('#avatar-native-audio-knob');
+  if (nativeAudioBtn && nativeAudioKnob) {
+    nativeAudioBtn.onclick = () => {
+      nativeAudio = !nativeAudio;
+      nativeAudioBtn.setAttribute('data-native-audio', String(nativeAudio));
+      nativeAudioBtn.style.background = nativeAudio ? 'var(--cyan)' : '';
+      nativeAudioBtn.style.borderColor = nativeAudio ? 'var(--cyan)' : '';
+      nativeAudioKnob.style.left = nativeAudio ? 'calc(100% - 22px)' : '4px';
+    };
+  }
+  formCard.appendChild(nativeAudioRow);
+  container.appendChild(formCard);
 
   // Instructions
   const inlineInstructions = createInlineInstructions('avatar');
-  inlineInstructions.classList.add('max-w-md', 'mt-6');
+  inlineInstructions.classList.add('w-full', 'mt-6');
   container.appendChild(inlineInstructions);
 
   // Result area
   const resultArea = document.createElement('div');
-  resultArea.className = 'w-full max-w-md mt-6 hidden';
+  resultArea.className = 'w-full mt-6 hidden';
   resultArea.setAttribute('role', 'status');
   resultArea.setAttribute('aria-live', 'polite');
   container.appendChild(resultArea);
@@ -432,16 +437,20 @@ const triggerBtn = document.createElement('button');
 
   function updateFormVisibility() {
     // Show/hide video upload
-    const needsVideo = selectedModel.hasVideo;
+    // FLUX 3 Avatar lists its inputs (image_url, video_url, audio_url) but has no hasVideo/hasAudio flags.
+    const inputs = selectedModel.inputs || {};
+    const needsVideo = Boolean(selectedModel.hasVideo || inputs.video_url || inputs.image_url);
     videoUploadGroup.classList.toggle('hidden', !needsVideo);
 
     // Show/hide audio upload
-    const needsAudio = selectedModel.hasAudio;
+    const needsAudio = Boolean(selectedModel.hasAudio || inputs.audio_url);
     audioUploadGroup.classList.toggle('hidden', !needsAudio);
 
     // Show/hide prompt
-    const needsPrompt = selectedModel.hasPrompt;
-    promptGroup.classList.toggle('hidden', !needsPrompt);
+    // Show the prompt for any model that accepts one (FLUX 3 Avatar has inputs.prompt but no hasPrompt flag).
+    const needsPrompt = selectedModel.hasPrompt === true || Boolean(selectedModel.inputs?.prompt);
+    // Keep it visible while it holds text, so changing the model does not hide an applied template.
+    promptGroup.classList.toggle('hidden', !(needsPrompt || promptInput.value.trim() !== ''));
 
     // Show/hide native audio toggle based on model
     const supportsNativeAudio = selectedModel.inputs?.native_audio;
@@ -452,12 +461,13 @@ const triggerBtn = document.createElement('button');
   // Generate button handler
   genBtn.onclick = async () => {
     if (!(await requireEntitlement())) return;
-    if (!uploadedVideoUrl && selectedModel.hasVideo) {
-      alert('Upload a source video or image first');
+    const needsSource = Boolean(selectedModel.hasVideo || selectedModel.inputs?.video_url || selectedModel.inputs?.image_url);
+    if (!uploadedVideoUrl && needsSource) {
+      showToast('Upload a source video or image first', 'error');
       return;
     }
-    if (selectedModel.hasPrompt && (!prompt || !prompt.trim())) {
-      alert('Please enter a prompt for this avatar model.');
+    if (selectedModel.hasPrompt === true && (!prompt || !prompt.trim())) {
+      showToast('Please enter a prompt for this avatar model.', 'error');
       return;
     }
     const apiKey = apiKeyManager.getMuapiKey();
@@ -468,68 +478,104 @@ const triggerBtn = document.createElement('button');
 
     genBtn.disabled = true;
     genBtn.innerHTML = '<span class="animate-spin inline-block mr-2">&#9711;</span> Generating...';
+    avatarAbortController = new AbortController();
 
     try {
-const activeProfile = (() => { try { return JSON.parse(localStorage.getItem('remix_contact_profiles') || '[]').find((p) => p.id === localStorage.getItem('remix_selected_contact_id')) || null; } catch { return null; } })();
-        const params = {
-          model: selectedModel.id,
-          video_url: uploadedVideoUrl,
-          customThumbnailUrl: customThumbnailUrl || undefined,
-        };
+      const activeProfile = (() => { try { return JSON.parse(localStorage.getItem('remix_contact_profiles') || '[]').find((p) => p.id === localStorage.getItem('remix_selected_contact_id')) || null; } catch { return null; } })();
+      const params = {
+        model: selectedModel.id,
+        video_url: uploadedVideoUrl,
+        thumbnail_url: customThumbnailUrl || undefined,
+        signal: avatarAbortController.signal,
+      };
 
-       if (uploadedAudioUrl) params.audio_url = uploadedAudioUrl;
-       if (prompt) params.prompt = replaceTokensInPrompt(prompt, activeProfile);
-       if (dynamicControls) {
-         Object.assign(params, dynamicControls.getPayload({}));
-       }
-       
-       const result = await muapi.generateAvatar(params);
-       if (result?.url) {
-         resultArea.classList.remove('hidden');
-         resultArea.innerHTML = `
-           <div class="bg-[#111]/80 border border-white/10 rounded-2xl p-4">
-             <video controls class="w-full rounded-xl mb-3" src="${result.url}"></video>
-             <a href="${result.url}" download class="block w-full btn-secondary-modern py-2.5 rounded-xl font-bold text-sm text-center hover:shadow-glow transition-all">Download Video</a>
-             <button type="button" class="publish-social-btn block w-full mt-2 bg-gradient-to-r from-[#6d5efc] to-[#a855f7] text-white py-2.5 rounded-xl font-bold text-sm text-center hover:shadow-glow transition-all">Publish to Social</button>
-           </div>
-         `;
-          const publishBtn = resultArea.querySelector('.publish-social-btn');
-          if (publishBtn) publishBtn.onclick = () => openSocialPublish({ mediaUrl: result.url, mediaType: 'video' });
-          if (result.url && /\.(mp4|webm|mov|m3u8)/i.test(result.url)) {
-            const captionBtn = document.createElement('button');
-            captionBtn.type = 'button';
-            captionBtn.textContent = '💬 Add AI Captions';
-            captionBtn.className = 'w-full bg-white/10 hover:bg-white/20 text-white py-2.5 rounded-xl font-bold text-sm border border-white/10 transition-all mt-3';
-            captionBtn.onclick = () => {
-              addCaptionButton({
-                videoUrl: result.url,
-                appTheme: 'avatar-studio',
-                onComplete: (captionedUrl) => {
-                  const vid = resultArea.querySelector('video');
-                  if (vid) vid.src = captionedUrl;
-                  const dl = resultArea.querySelector('a[download]');
-                  if (dl) dl.href = captionedUrl;
-                  showToast('Preview updated with captions');
-                },
-              });
-            };
-            resultArea.appendChild(captionBtn);
-          }
+      // Route by the media type the picker reported; only guess from the URL
+      // when it didn't say (e.g. an old history entry without a type).
+      const sourceType = uploadedSourceType
+        || (/\.(mp4|webm|mov|m4v|m3u8)(?:[?#]|$)/i.test(uploadedVideoUrl || '') ? 'video'
+          : /\.(png|jpe?g|webp|gif|avif|heic)(?:[?#]|$)/i.test(uploadedVideoUrl || '') ? 'image'
+            // Still unknown: a portrait-only model can only mean an image.
+            : (selectedModel.inputs?.image_url && !selectedModel.hasVideo && !selectedModel.inputs?.video_url) ? 'image' : null);
+      if (sourceType === 'image' && uploadedVideoUrl) {
+        // A still is never a video source; models that take a portrait get it as image_url.
+        delete params.video_url;
+        if (selectedModel.inputs?.image_url) params.image_url = uploadedVideoUrl;
+        else if (needsSource) throw new Error('This model needs a source video, not an image.');
+      } else if (sourceType === 'video' && uploadedVideoUrl && selectedModel.inputs?.image_url
+        && !selectedModel.hasVideo && !selectedModel.inputs?.video_url) {
+        // Portrait-only models (e.g. Kling Avatar, InfiniteTalk Image to Video) reject a video source.
+        throw new Error('This model needs a still portrait image, not a video.');
+      }
+      if (uploadedAudioUrl) params.audio_url = uploadedAudioUrl;
+      if (prompt) params.prompt = replaceTokensInPrompt(prompt, activeProfile);
+      if (dynamicControls) {
+        Object.assign(params, dynamicControls.getPayload({}));
+      }
+      
+      const result = await muapi.generateAvatar(params);
+      if (result?.url) {
+        resultArea.classList.remove('hidden');
+        releaseResultViewer(resultArea.__resultViewer); // a new result replaces the last viewer (no leaks)
+        resultArea.__resultViewer = null;
+        resultArea.innerHTML = `
+          <div class="bg-card-bg/80 border border-white/10 rounded-2xl p-4">
+            <video controls class="w-full rounded-xl mb-3" src="${result.url}"></video>
+            <a href="${result.url}" download class="block w-full btn-secondary-modern py-2.5 rounded-xl font-bold text-sm text-center hover:shadow-glow transition-all">Download Video</a>
+            <button type="button" class="publish-social-btn block w-full mt-2 bg-gradient-to-r from-[#6d5efc] to-[#a855f7] text-white py-2.5 rounded-xl font-bold text-sm text-center hover:shadow-glow transition-all">Publish to Social</button>
+          </div>
+        `;
+        // The finished video plays in the shared viewer (the plain <video> above stays if the viewer cannot start).
+        resultArea.__resultViewer = upgradeResultVideo(resultArea.querySelector('video'), { url: result.url, autoplay: false, loop: false, label: 'Generated avatar video', holderClass: 'mb-3' });
+        const publishBtn = resultArea.querySelector('.publish-social-btn');
+        if (publishBtn) publishBtn.onclick = () => openSocialPublish({ mediaUrl: result.url, mediaType: 'video' });
+        if (result.url && /\.(mp4|webm|mov|m3u8)/i.test(result.url)) {
+          const captionBtn = document.createElement('button');
+          captionBtn.type = 'button';
+          captionBtn.textContent = '💬 Add AI Captions';
+          captionBtn.className = 'w-full bg-white/10 hover:bg-white/20 text-white py-2.5 rounded-xl font-bold text-sm border border-white/10 transition-all mt-3';
+          captionBtn.onclick = () => {
+            addCaptionButton({
+              videoUrl: result.url,
+              appTheme: 'avatar-studio',
+              onComplete: (captionedUrl) => {
+                const vid = resultArea.querySelector('video');
+                if (vid) vid.src = captionedUrl;
+                const dl = resultArea.querySelector('a[download]');
+                if (dl) dl.href = captionedUrl;
+                showToast('Preview updated with captions');
+              },
+            });
+          };
+          resultArea.appendChild(captionBtn);
         }
+        saveGeneration({
+          studio: 'avatar',
+          type: 'video',
+          url: result.url,
+          prompt: prompt,
+          model: selectedModel.id,
+          parameters: { native_audio: nativeAudio },
+        });
+        showToast('Avatar generated successfully!', 'success');
+      }
     } catch (err) {
-      alert(`Error: ${err.message}`);
+      showToast(`Error: ${err.message}`, 'error');
     } finally {
       genBtn.disabled = false;
       genBtn.textContent = 'Generate Avatar Video';
+      avatarAbortController = null;
     }
   };
 
   updateFormVisibility();
-    const galleryAssets = getAssetsForStudio('avatar');
+    const galleryAssets = getAssetsForStudio('avatar', { limit: Infinity });
     if (galleryAssets.length > 0) {
       const gallery = ExampleGallery({ studioId: 'avatar', assets: galleryAssets, maxCards: 28 });
       container.appendChild(gallery);
     }
+
+    // Leaving the studio releases the result viewer (its listeners and mini-player).
+    container.cleanup = () => { releaseResultViewer(resultArea.__resultViewer); resultArea.__resultViewer = null; };
 
     return container;
 }

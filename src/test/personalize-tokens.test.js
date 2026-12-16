@@ -39,6 +39,8 @@ function makeProfile(overrides = {}) {
       company: 'Analytical Engines',
       title: 'Chief Mathematician',
       location: 'London',
+      state: 'England',
+      country: 'UK',
       avatarUrl: 'https://img.example/ada.png',
     },
     company: {
@@ -46,14 +48,14 @@ function makeProfile(overrides = {}) {
       industry: 'Computing',
       summary: 'Builds programmable engines.',
     },
-    brand: { colors: { primary: '#d9ff00', secondary: '#111111' } },
+    brand: { colors: { primary: '#d9ff00', secondary: '#111111', accent: '#ff5a00' } },
     social: {
       github: 'https://github.com/ada',
       linkedin: 'https://linkedin.com/in/ada',
       twitter: 'https://x.com/ada',
       website: 'https://analytical.dev',
     },
-    website: { url: 'https://analytical.dev', title: 'Analytical Engines' },
+    website: { url: 'https://analytical.dev', title: 'Analytical Engines', screenshotUrl: 'https://cdn.example/site.jpg' },
     assets: { avatar: ['https://img.example/ada.png'], logos: ['https://img.example/logo.svg'] },
     intelligence: {
       summary: 'Pioneer of general-purpose computing.',
@@ -64,10 +66,38 @@ function makeProfile(overrides = {}) {
       buyingSignals: ['Published a new paper'],
       tone: 'technical',
     },
+    // Images saved by the Personalize window's image finder.
+    personalization: {
+      business: {
+        productName: 'Difference Engine',
+        serviceName: 'Engine Tuning',
+        discount: '15%',
+        price: '$99',
+        bookingUrl: 'https://analytical.dev/book',
+      },
+      assets: {
+        identities: [{ id: 'p1', role: 'presenter_identity', url: 'https://cdn.example/ada-presenter.png' }],
+        primaryIdentityId: 'p1',
+        logos: [
+          { id: 'l1', role: 'logo', url: 'https://cdn.example/old-logo.png' },
+          { id: 'l2', role: 'logo', url: 'https://cdn.example/logo.png' },
+        ],
+        primaryLogoId: 'l2',
+        products: [{ id: 'pr1', role: 'product_reference', url: 'https://cdn.example/engine.png' }],
+        brandReferences: [{ id: 'b1', role: 'brand_reference', url: 'https://cdn.example/workshop.png' }],
+        ctaGraphic: { id: 'cta', role: 'cta_graphic', url: 'https://cdn.example/cta.png' },
+        firstFrame: { id: 'f1', role: 'first_frame', url: 'https://cdn.example/first.png' },
+        lastFrame: { id: 'f2', role: 'last_frame', url: 'https://cdn.example/last.png' },
+      },
+    },
     variables: {},
     ...overrides,
   };
 }
+
+
+// Tokens with no profile lookup at all: their value only ever comes from the variables map (a prospect's link).
+const LINK_ONLY = TOKEN_DEFS.filter((d) => !d.resolve && !(d.paths && d.paths.length));
 
 describe('tokenSchema', () => {
   it('normalizes names insensitive to case, spaces, punctuation', () => {
@@ -101,9 +131,20 @@ describe('tokenSchema', () => {
   it('resolves every token from the nested profile even when variables is empty', () => {
     const profile = makeProfile();
     // variables is {} — resolution must fall back to the nested paths.
-    for (const def of TOKEN_DEFS) {
+    for (const def of TOKEN_DEFS.filter((d) => !LINK_ONLY.includes(d))) {
       const value = resolveToken(profile, def.key);
       expect(value, `expected ${def.key} to resolve from nested profile`).not.toBeNull();
+    }
+  });
+
+  it('link-only picture tokens (#476) resolve from the link values and nowhere else', () => {
+    // Service, location and page-background pictures are carried by each prospect's link (Video Outreach), never read from the profile.
+    expect(LINK_ONLY.map((d) => d.key)).toEqual(['serviceImageUrl', 'locationImageUrl', 'pageBackgroundUrl']);
+    const profile = makeProfile();
+    for (const def of LINK_ONLY) {
+      expect(resolveToken(profile, def.key)).toBeNull();
+      profile.variables[def.key] = `https://cdn.example/${def.key}.jpg`;
+      expect(resolveToken(profile, def.key)).toBe(`https://cdn.example/${def.key}.jpg`);
     }
   });
 
@@ -142,7 +183,8 @@ describe('tokenSchema', () => {
     expect(vars.service).toBe('Consulting');
     expect(vars.tone).toBe('technical');
     expect(vars.brandColor).toBe('#d9ff00');
-    expect(vars.logoUrl).toBe('https://img.example/logo.svg');
+    // The image finder's primary logo wins over the older assets.logos list.
+    expect(vars.logoUrl).toBe('https://cdn.example/logo.png');
     expect(vars.twitter).toBe('https://x.com/ada');
     // Regression: these four were the only enrichment fields the modal used
     // to write, and they were always empty strings.
@@ -208,6 +250,8 @@ describe('replaceTokensInPrompt', () => {
   it('resolves every label the chips can render', () => {
     const profile = makeProfile();
     profile.variables = buildVariables(profile);
+    // Link-only tokens come from each prospect's link, so give them link values here.
+    for (const def of LINK_ONLY) profile.variables[def.key] = `https://cdn.example/${def.key}.jpg`;
     for (const def of TOKEN_DEFS) {
       // Simulate a prompt written with the human label.
       const out = replaceTokensInPrompt(`X {{${def.label}}} Y`, profile);

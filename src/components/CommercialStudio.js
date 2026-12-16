@@ -1,22 +1,28 @@
 import { muapi } from '../lib/muapi.js';
+import { apiKeyManager } from '../lib/apiKeyManager.js';
+import { saveGeneration } from '../lib/generationHistory.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { AuthModal } from './AuthModal.js';
 import { createUploadPicker } from './UploadPicker.js';
 import { createInlineInstructions } from './InlineInstructions.js';
-import { createHeroSection, getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThumbnailCache } from '../lib/thumbnails.js';
-import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateThumbnailModal.jsx';
+import { createStudioHeader } from '../lib/thumbnails.js';
 import { requireEntitlement } from '../lib/clerkEntitlements.js';
 import { openSocialPublish } from '../lib/socialPublishHelpers.js';
-import { mountModelSelector, getModelLogoHtml, PROVIDER_LOGOS, invertLogos, getProviderStyle, positionModelSelectorDropdown } from '../lib/modelSelectorUI.js';
+import { mountModelSelector, PROVIDER_LOGOS, invertLogos, getProviderStyle, positionModelSelectorDropdown, renderProviderLogoImg } from '../lib/modelSelectorUI.js';
 import { createAdvancedControls } from '../lib/studioControls.js';
 import { getExtendedModel } from '../lib/modelInputExtensions.js';
-import { getModelById } from '../lib/models.js';
-import { getAssetsForStudio } from '../data/exampleGalleryAssets.js';
-import ExampleGallery from './studios/ExampleGallery.js';
-import { openModelPicker } from '../lib/modelPickerIntegration.js';
+import { createActionRow, arrangeActionRow, createAdvancedPanel, createStudioActionBar } from './studio/actionRow.js';
+import { createSegmented } from './studio/promptComposer.js';
+import { createMarketingAdMode, validateAd, buildAdParams } from './studios/MarketingAdMode.js';
+import { createPendingJobTracker } from '../lib/pendingJobs.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
-import { openMonetizationHub } from '../lib/monetizationIntegration.js';
+import { showToast } from '../lib/loading.js';
+import { addCaptionButton } from '../lib/editor/captionActions.js';
+import { uploadFileToSupabase } from '../lib/uploadService.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
+import { getAssetsForStudio } from '../data/exampleGalleryAssets.js';
+import ExampleGallery from './studios/ExampleGallery.js';
 
 const SCENE_PRESETS = [
   'Studio white background', 'Luxury marble surface', 'Outdoor natural light',
@@ -37,27 +43,22 @@ export async function CommercialStudio() {
   mountStudioChrome(container, { currentRoute: 'commercial' });
 
   let uploadedUrl = null;
+  let uploadedType = null; // 'image' | 'video' as reported by the upload picker
   let selectedScene = SCENE_PRESETS[0];
   let selectedFormat = FORMAT_PRESETS[0];
   let selectedModel = 'ai-product-shot';
-let dynamicControls = null;
+  let dynamicControls = null;
   let dynamicControlsContainer = null;
-  let customThumbnailUrl = getCustomThumbnailFromCache('commercial-studio');
+  let commercialPrompt = null;
+  let _modelSelectorOutsideClickHandler = null;
 
   const header = document.createElement('div');
-  header.className = 'mb-8 animate-fade-in-up text-center w-full';
-  const commBanner = createHeroSection('commercial', 'h-32 md:h-44 mb-4');
-  if (commBanner) {
-    const bannerText = document.createElement('div');
-    bannerText.className = 'absolute bottom-0 left-0 right-0 p-5 z-10';
-    bannerText.innerHTML = '<h1 class="text-2xl md:text-4xl font-black text-white tracking-tight mb-2">Commercial Studio</h1><p class="text-white/60 text-sm max-w-md">AI product photography, ads, and commercial content</p>';
-    commBanner.appendChild(bannerText);
-    header.appendChild(commBanner);
-  }
+  header.className = 'animate-fade-in-up text-center w-full';
+  header.appendChild(createStudioHeader('commercial', 'Product Shot Studio', 'Studio-quality product photos from a single image'));
   container.appendChild(header);
 
   const formCard = document.createElement('div');
-  formCard.className = 'w-full max-w-xl bg-[#111]/80 backdrop-blur-xl border border-white/10 rounded-2xl p-6 flex flex-col gap-5 animate-fade-in-up';
+  formCard.className = 'w-full bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] md:rounded-[2.5rem] p-4 md:p-8 flex flex-col gap-5 shadow-3xl animate-fade-in-up';
   formCard.style.animationDelay = '0.15s';
 
   const modelLabel = document.createElement('label');
@@ -75,6 +76,7 @@ const COMMERCIAL_MODELS = [
 
   const triggerBtn = document.createElement('button');
   triggerBtn.type = 'button';
+  triggerBtn.dataset.tour = 'model'; // guided tours (src/lib/tours)
   triggerBtn.className = 'flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all border bg-white/5 text-secondary border-white/10 hover:bg-white/10';
   const updateTrigger = () => {
     const model = COMMERCIAL_MODELS.find(m => m.id === selectedModel) || COMMERCIAL_MODELS[0];
@@ -90,7 +92,7 @@ const COMMERCIAL_MODELS = [
   updateTrigger();
 
   const dropdown = document.createElement('div');
-  dropdown.className = 'fixed z-[200] bg-[#111] border border-white/10 rounded-2xl shadow-3xl p-2 opacity-0 pointer-events-none transition-all duration-200 scale-95 origin-bottom';
+  dropdown.className = 'fixed z-[200] bg-card-bg border border-white/10 rounded-2xl shadow-3xl p-2 opacity-0 pointer-events-none transition-all duration-200 scale-95 origin-bottom';
   dropdown.style.width = 'calc(100vw - 2rem)';
   dropdown.style.maxWidth = '480px';
   dropdown.style.maxHeight = '70vh';
@@ -149,22 +151,6 @@ const COMMERCIAL_MODELS = [
   modelWrapper.appendChild(dropdown);
   formCard.appendChild(modelWrapper);
 
-  // Model Picker button
-  const modelPickerBtn = document.createElement('button');
-  modelPickerBtn.type = 'button';
-  modelPickerBtn.textContent = 'AI Pick';
-  modelPickerBtn.title = 'Open intelligent model picker';
-  modelPickerBtn.setAttribute('aria-label', 'Open model picker');
-  modelPickerBtn.className = 'btn-action-secondary shrink-0';
-  modelPickerBtn.addEventListener('click', () => {
-    openModelPicker({
-      currentModelId: selectedModel,
-      onSelectModel: (id) => {
-        selectedModel = id;
-      }
-    }).catch((err) => console.error('[ModelPicker] open failed:', err));
-  });
-  formCard.appendChild(modelPickerBtn);
 
   const uploadLabel = document.createElement('label');
   uploadLabel.className = 'text-xs font-bold text-secondary uppercase tracking-wider';
@@ -175,8 +161,8 @@ const COMMERCIAL_MODELS = [
   uploadRow.className = 'flex items-center gap-4';
   const picker = createUploadPicker({
     anchorContainer: container,
-    onSelect: ({ url }) => { uploadedUrl = url; },
-    onClear: () => { uploadedUrl = null; },
+    onSelect: ({ url, type }) => { uploadedUrl = url; uploadedType = type || null; },
+    onClear: () => { uploadedUrl = null; uploadedType = null; },
   });
   uploadRow.appendChild(picker.trigger);
   const uploadHint = document.createElement('span');
@@ -195,9 +181,13 @@ const COMMERCIAL_MODELS = [
     const { browsePexelsImages } = await import('../lib/studioPexels.js');
     browsePexelsImages({
       title: 'Select Reference Photo',
-      studioName: 'Commercial Studio',
+      studioName: 'Product Shot Studio',
+      button: pexelsBtn,
+      attribution: 'pexels-commercial-attribution',
+      onRemove: () => picker.clear(),
       onSelect: (asset) => {
         uploadedUrl = asset.src?.large || asset.url || asset.original;
+        uploadedType = 'image';
         const attrContainer = document.getElementById('pexels-commercial-attribution');
         if (attrContainer) {
           attrContainer.innerHTML = '';
@@ -219,6 +209,7 @@ const COMMERCIAL_MODELS = [
 
   const sceneGrid = document.createElement('div');
   sceneGrid.className = 'flex flex-wrap gap-2';
+  sceneGrid.dataset.help = 'scene preset';
   SCENE_PRESETS.forEach(s => {
     const chip = document.createElement('button');
     chip.className = s === selectedScene
@@ -244,6 +235,7 @@ const COMMERCIAL_MODELS = [
 
   const formatRow = document.createElement('div');
   formatRow.className = 'flex gap-2 flex-wrap';
+  formatRow.dataset.help = 'ad format';
   FORMAT_PRESETS.forEach(f => {
     const btn = document.createElement('button');
     btn.className = f.name === selectedFormat.name
@@ -285,42 +277,70 @@ const COMMERCIAL_MODELS = [
   }
   buildDynamicControls();
 
-  // Thumbnail studio button — next to creation controls, GTM Boost styling
-  const thumbBtn = document.createElement('button');
-  thumbBtn.type = 'button';
-  thumbBtn.textContent = '🖼 Thumbnail';
-  thumbBtn.title = 'Generate a custom thumbnail';
-  thumbBtn.className = 'btn-action-secondary shrink-0';
-  thumbBtn.addEventListener('click', () => {
-    const modal = new TemplateThumbnailModal({
-      appTheme: 'commercial-studio',
-      layout: 'panel',
-      studioId: 'commercial-studio',
-      studioName: 'Commercial Studio',
-      aspectRatio: selectedFormat.ar || '1:1',
-      outputType: 'image',
-      onApply: ({ imageUrl }) => {
-        customThumbnailUrl = imageUrl;
-        saveCustomThumbnailToCache('commercial-studio', imageUrl);
-      },
-      onClear: () => {
-        customThumbnailUrl = null;
-        clearCustomThumbnailCache('commercial-studio');
-      },
-    });
-    mountThumbnailModal(modal);
-    modal.open();
-  });
-  formCard.appendChild(thumbBtn);
+  // ── Mode: product shot | ad video (upstream Marketing Studio) ──────────
+  // Ad video sends the product (@image1), an optional avatar (@image2),
+  // references and a format preset to Seedance 2 omni-reference.
+  const adMode = createMarketingAdMode();
+  const adScript = document.createElement('textarea');
+  adScript.rows = 3;
+  adScript.placeholder = 'Describe your ad script... Use @image1 for product, @image2 for avatar.';
+  adScript.className = 'hidden w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-primary/50 resize-y';
+  adScript.setAttribute('aria-label', 'Ad script');
+
+  // Product shot mode: optional style notes, added to the scene description on
+  // generate. Shows what a gallery template (or the Prompts menu) staged.
+  const shotNotes = document.createElement('textarea');
+  shotNotes.rows = 2;
+  shotNotes.placeholder = 'Style notes (optional) — added to the scene description.';
+  shotNotes.className = 'w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-primary/50 resize-y';
+  shotNotes.setAttribute('aria-label', 'Style notes');
+  shotNotes.addEventListener('input', () => { commercialPrompt = shotNotes.value.trim() ? shotNotes.value : null; });
+
+  const shotOnly = [modelLabel, modelWrapper, sceneLabel, sceneGrid, formatLabel, formatRow];
+  let mode = 'shot';
+  const SHOT_LABEL = 'Generate Product Shot';
+  const AD_LABEL = 'Generate Ad Video';
+  const applyMode = (v) => {
+    mode = v;
+    shotOnly.forEach((el) => el.classList.toggle('hidden', v === 'ad'));
+    adScript.classList.toggle('hidden', v !== 'ad');
+    shotNotes.classList.toggle('hidden', v === 'ad');
+    // The example gallery fills whichever prompt box is showing.
+    const visible = v === 'ad' ? adScript : shotNotes;
+    const hidden = v === 'ad' ? shotNotes : adScript;
+    hidden.removeAttribute('data-studio-prompt');
+    visible.setAttribute('data-studio-prompt', '');
+    adMode.setActive(v === 'ad');
+    picker.trigger.title = v === 'ad' ? 'Product image — shows up as @image1' : 'Upload product image or video';
+    genBtn.textContent = v === 'ad' ? AD_LABEL : SHOT_LABEL;
+    genBtn.setAttribute('aria-label', v === 'ad' ? 'Generate ad video' : 'Generate product shot');
+    uploadHint.textContent = v === 'ad' ? 'Upload a product image' : 'Upload product image or video';
+  };
+  const modeToggle = createSegmented([{ value: 'shot', label: 'Product shot' }, { value: 'ad', label: 'Ad video' }], 'shot', applyMode);
+  modeToggle.dataset.commercialMode = '';
+  modeToggle.classList.add('self-start');
+  formCard.insertBefore(modeToggle, formCard.firstChild);
+  shotNotes.setAttribute('data-studio-prompt', '');
+  formCard.appendChild(adScript);
+  formCard.appendChild(shotNotes);
+  formCard.appendChild(adMode.el);
+
+  // Action row — unified Image Studio layout (Advanced)
+  const actionRow = createActionRow();
+  const advanced = createAdvancedPanel({ id: 'commercial-advanced-btn', elements: [dynamicControlsContainer] });
+  let lastResult = { url: '', type: 'image' }; // the latest finished product shot or ad video, for the Video Pages button
+  arrangeActionRow(actionRow, { advanced: advanced.button });
+  actionRow.appendChild(createStudioVideoPagesButton({ studioId: 'commercial', getResult: () => lastResult.url, getAsset: () => ({ type: lastResult.type }) }));
 
   const genBtn = document.createElement('button');
-genBtn.type = 'button';
+ genBtn.type = 'button';
   genBtn.className = 'btn-primary-modern w-full px-[14px] py-2 min-h-[40px] text-[13px] font-bold rounded-2xl inline-flex items-center justify-center gap-1.5 transition-all mt-2';
   genBtn.textContent = 'Generate Product Shot';
   genBtn.setAttribute('aria-label', 'Generate product shot');
-  formCard.appendChild(genBtn);
+  formCard.appendChild(createStudioActionBar({ row: actionRow, generate: genBtn }));
+  formCard.appendChild(advanced.panel);
 
-  // Enhancement tools overflow menu (Recipes, Monetize, Prompts)
+  // Enhancement tools overflow menu (Recipes, Prompts)
   const enhanceMenu = document.createElement('div');
   enhanceMenu.className = 'overflow-menu shrink-0';
   enhanceMenu.innerHTML = `
@@ -329,7 +349,6 @@ genBtn.type = 'button';
     </button>
     <div class="overflow-menu__panel">
       <button type="button" class="overflow-menu__item" data-enhance="recipe">📋 Recipes</button>
-      <button type="button" class="overflow-menu__item" data-enhance="monetize">💼 Monetize</button>
       <button type="button" class="overflow-menu__item" data-enhance="prompts">📚 Prompts</button>
     </div>
   `;
@@ -352,18 +371,16 @@ genBtn.type = 'button';
       const action = item.dataset.enhance;
       if (action === 'recipe') {
         openRecipeModal({
-          onRunRecipe: (url) => {
-          }
-        }).catch((err) => console.error('[Recipe] open failed:', err));
-      } else if (action === 'monetize') {
-        openMonetizationHub().catch((err) => console.error('[Monetization] open failed:', err));
+          studio: 'commercial'
+        }).catch(() => {});
       } else if (action === 'prompts') {
         openPromptGallery({
           appTheme: 'commercial-studio',
           onSelect: (prompt) => {
             commercialPrompt = prompt;
+            shotNotes.value = prompt || '';
           }
-        }).catch((err) => console.error('[PromptGallery] open failed:', err));
+        }).catch(() => {});
       }
       enhanceMenu.classList.remove('is-open');
     });
@@ -380,64 +397,144 @@ genBtn.type = 'button';
   container.appendChild(formCard);
 
   const inlineInstructions = createInlineInstructions('commercial');
-  inlineInstructions.classList.add('max-w-xl', 'mt-6');
+  inlineInstructions.classList.add('w-full', 'mt-6');
   container.appendChild(inlineInstructions);
 
-  // "Create This Style" deep-link: apply the staged MiniMax example (model +
-  // a design-reference note) and show its example rail.
+  // Deep links and "Create This Style" from the example gallery below.
   try {
-    const { consumeAndApply, renderExamplesRail, getMiniMaxDemosWithTargets } = await import('../lib/examplesRail.js');
+    const { consumeAndApply } = await import('../lib/examplesRail.js');
     consumeAndApply('commercial', (staged) => {
       if (staged.model) selectedModel = staged.model;
+      if (!staged.prompt) return;
+      if (staged.params?.mediaType === 'video') {
+        // A video demo is an ad: open Ad video mode and fill the script.
+        modeToggle.setValue('ad');
+        applyMode('ad');
+        adScript.value = staged.prompt;
+      } else {
+        commercialPrompt = staged.prompt;
+        shotNotes.value = staged.prompt;
+      }
     });
-    const demos = getMiniMaxDemosWithTargets().filter((d) => d.__route === 'commercial');
-    const rail = renderExamplesRail({
-      title: 'MiniMax H3 Product & Commercial Styles',
-      subtitle: 'Click any clip to open it pre-filled in Commercial Studio',
-      ref: 'minimax-h3-commercial',
-      items: demos,
-    });
-    rail.classList.add('max-w-xl', 'mt-8');
-    container.appendChild(rail);
-  } catch (e) {
-    console.error('[CommercialStudio] examples rail failed', e);
-  }
+  } catch { /* deep links are optional */ }
 
   const resultArea = document.createElement('div');
-  resultArea.className = 'w-full max-w-xl mt-6 hidden';
+  resultArea.className = 'w-full mt-6 hidden';
   resultArea.setAttribute('role', 'status');
   resultArea.setAttribute('aria-live', 'polite');
   container.appendChild(resultArea);
 
-  genBtn.onclick = async () => {
+  // Ad video: product + avatar + references + a format preset → Seedance 2 omni-reference.
+  async function runAd() {
+    const script = adScript.value;
+    const problem = validateAd({ script, productUrl: uploadedUrl, productType: uploadedType });
+    if (problem) { showToast(problem, 'error'); return; }
     if (!(await requireEntitlement())) return;
-    if (!uploadedUrl) { alert('Upload a product image or video first'); return; }
+    if (!apiKeyManager.getMuapiKey()) { AuthModal(() => runAd()); return; }
+
+    genBtn.disabled = true;
+    genBtn.innerHTML = '<span class="animate-spin inline-block mr-2">&#9711;</span> Making your ad...';
+    const pendingJob = createPendingJobTracker('commercial', { prompt: script }, { maxAttempts: 900 });
+    try {
+      const params = buildAdParams(adMode.state, { script, productUrl: uploadedUrl });
+      const res = await muapi.generateMarketingStudioAd({ ...params, onRequestId: pendingJob.onRequestId });
+      if (!res?.url) throw new Error('No video URL returned by API');
+      resultArea.classList.remove('hidden');
+      resultArea.innerHTML = `
+        <div class="bg-card-bg/80 border border-white/10 rounded-2xl p-4 animate-fade-in-up">
+          <video controls playsinline class="w-full rounded-xl mb-3"></video>
+          <div class="flex gap-3">
+            <a download class="flex-1 btn-secondary-modern py-2.5 rounded-xl font-bold text-sm text-center hover:shadow-glow transition-all">Download</a>
+            <button type="button" class="flex-1 bg-white/10 text-white py-2.5 rounded-xl font-bold text-sm hover:bg-white/20 transition-all regen-btn">Generate Again</button>
+            <button type="button" class="caption-studio-btn flex-1 bg-white/10 text-white py-2.5 rounded-xl font-bold text-sm hover:bg-white/20 transition-all">💬 Free Captions</button>
+            <button type="button" class="publish-social-btn flex-1 bg-gradient-to-r from-[#6d5efc] to-[#a855f7] text-white py-2.5 rounded-xl font-bold text-sm text-center hover:shadow-glow transition-all">Publish to Social</button>
+          </div>
+        </div>
+      `;
+      resultArea.querySelector('video').src = res.url;
+      resultArea.querySelector('a[download]').href = res.url;
+      resultArea.querySelector('.regen-btn').onclick = () => genBtn.click();
+      // What the preview shows: the generated ad, or the captioned version (a blob: URL on this device) after Free Captions.
+      let shownUrl = res.url;
+      let captionedPublicUrl = null; // the captioned video once uploaded, so Publish needs one upload only
+      resultArea.querySelector('.caption-studio-btn').onclick = () => addCaptionButton({
+        videoUrl: shownUrl, appTheme: 'commercial-studio',
+        onComplete: (captionedUrl) => {
+          if (shownUrl !== res.url && shownUrl.startsWith('blob:')) URL.revokeObjectURL(shownUrl); // the earlier captioned render
+          shownUrl = captionedUrl; captionedPublicUrl = null;
+          resultArea.querySelector('video').src = captionedUrl; resultArea.querySelector('a[download]').href = captionedUrl; showToast('Preview updated with captions');
+        },
+        onError: (err) => showToast(err?.message || 'Captions failed'),
+      });
+      resultArea.querySelector('.publish-social-btn').onclick = async () => {
+        let mediaUrl = res.url;
+        if (shownUrl !== res.url) {
+          // The captioned video only exists on this device and the publisher needs a public URL: upload it first, never publish the uncaptioned ad instead.
+          try {
+            if (!captionedPublicUrl) {
+              showToast('Uploading the captioned video…');
+              const blob = await (await fetch(shownUrl)).blob();
+              const file = new File([blob], `commercial-captioned.${/webm/.test(blob.type) ? 'webm' : 'mp4'}`, { type: blob.type || 'video/mp4' });
+              captionedPublicUrl = (await uploadFileToSupabase(file, { category: 'video' })).url;
+            }
+            mediaUrl = captionedPublicUrl;
+          } catch (err) { showToast(`Couldn't upload the captioned video (${err?.message || 'upload failed'}). Download it instead.`, 'error', 5000); return; }
+        }
+        openSocialPublish({ mediaUrl, mediaType: 'video' });
+      };
+      lastResult = { url: res.url, type: 'video' };
+      saveGeneration({
+        studio: 'commercial', type: 'video', url: res.url, prompt: script, model: 'seedance-2-vip-omni-reference',
+        parameters: { format: adMode.state.format.name, aspect_ratio: adMode.state.ratio, resolution: adMode.state.res, duration: adMode.state.duration },
+      });
+      showToast('Ad video generated successfully!', 'success');
+    } catch (err) {
+      showToast(err.message || 'Marketing generation failed', 'error', 5000);
+    } finally {
+      pendingJob.finish();
+      genBtn.disabled = false;
+      genBtn.textContent = AD_LABEL;
+    }
+  }
+
+  genBtn.onclick = async () => {
+    if (mode === 'ad') return runAd();
+    if (!(await requireEntitlement())) return;
+    if (!uploadedUrl) {
+      showToast('Upload a product image or video first', 'error');
+      return;
+    }
     const apiKey = apiKeyManager.getMuapiKey();
     if (!apiKey) { AuthModal(() => genBtn.click()); return; }
 
     genBtn.disabled = true;
     genBtn.innerHTML = '<span class="animate-spin inline-block mr-2">&#9711;</span> Generating...';
 
+    const controller = new AbortController();
+
     try {
       const params = {
         model: selectedModel,
         image_url: uploadedUrl,
-customThumbnailUrl: customThumbnailUrl || undefined,
+        studioType: 'commercial',
+        signal: controller.signal,
       };
       if (dynamicControls) {
         Object.assign(params, dynamicControls.getPayload({}));
       }
+      const gallerySuffix = commercialPrompt ? `, ${commercialPrompt.trim()}` : '';
       if (selectedModel === 'ai-product-shot') {
-        params.scene_description = `${selectedScene}, professional product photography, commercial quality`;
+        params.scene_description = `${selectedScene}, professional product photography, commercial quality${gallerySuffix}`;
       } else {
-        params.prompt = `${selectedScene}, professional product photography, commercial quality`;
+        params.prompt = `${selectedScene}, professional product photography, commercial quality${gallerySuffix}`;
         params.aspect_ratio = selectedFormat.ar;
       }
       const result = await muapi.generateI2I(params);
        if (result?.url) {
+         lastResult = { url: result.url, type: 'image' };
          resultArea.classList.remove('hidden');
          resultArea.innerHTML = `
-           <div class="bg-[#111]/80 border border-white/10 rounded-2xl p-4 animate-fade-in-up">
+           <div class="bg-card-bg/80 border border-white/10 rounded-2xl p-4 animate-fade-in-up">
              <img src="${result.url}" class="w-full rounded-xl mb-3">
              <div class="flex gap-3">
                <a href="${result.url}" download class="flex-1 btn-secondary-modern py-2.5 rounded-xl font-bold text-sm text-center hover:shadow-glow transition-all">Download</a>
@@ -449,19 +546,27 @@ customThumbnailUrl: customThumbnailUrl || undefined,
          const publishBtn = resultArea.querySelector('.publish-social-btn');
          if (publishBtn) publishBtn.onclick = () => openSocialPublish({ mediaUrl: result.url, mediaType: 'image' });
          resultArea.querySelector('.regen-btn').onclick = () => genBtn.click();
+         saveGeneration({
+           studio: 'commercial',
+           type: 'image',
+           url: result.url,
+           prompt: `${selectedScene}, professional product photography, commercial quality`,
+           model: selectedModel,
+           parameters: { scene: selectedScene, format: selectedFormat.ar, ...(dynamicControls ? dynamicControls.getPayload({}) : {}) },
+         });
+         showToast('Product shot generated successfully!', 'success');
        }
     } catch (err) {
-      alert(`Error: ${err.message}`);
+      showToast(`Error: ${err.message}`, 'error');
     } finally {
       genBtn.disabled = false;
       genBtn.textContent = 'Generate Product Shot';
     }
   };
 
-    const galleryAssets = getAssetsForStudio('commercial');
+    const galleryAssets = getAssetsForStudio('commercial', { limit: Infinity });
     if (galleryAssets.length > 0) {
-      const gallery = ExampleGallery({ studioId: 'commercial', assets: galleryAssets, maxCards: 28 });
-      container.appendChild(gallery);
+      container.appendChild(ExampleGallery({ studioId: 'commercial', assets: galleryAssets, maxCards: 28 }));
     }
 
     return container;

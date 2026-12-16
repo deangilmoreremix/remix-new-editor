@@ -1,4 +1,6 @@
 import { BaseModal } from './BaseModal.jsx';
+import { createUploadPicker } from '../UploadPicker.js';
+import { apiKeyManager } from '../../lib/apiKeyManager.js';
 import { supabase } from '../../lib/supabase.js';
 import { ThumbnailService } from '../../lib/thumbnailService.js';
 import { openaiConfig } from '../../lib/config/openaiConfig.js';
@@ -8,10 +10,26 @@ import { ModelSelectorDropdown } from './ModelSelectorDropdown.jsx';
 import { t2iModels } from '../../lib/models.js';
 import { ThumbnailExploreIdeas } from './thumbnail-explore/ThumbnailExploreIdeas.jsx';
 import { ThumbnailTemplateGrid } from './thumbnail-explore/ThumbnailTemplateGrid.jsx';
-import { THUMBNAIL_TEMPLATES, getAllTemplates, getFeaturedTemplates } from '../../lib/thumbnailTemplateRegistry.js';
+import { THUMBNAIL_TEMPLATES, getAllTemplates, getFeaturedTemplates, getTemplateById } from '../../lib/thumbnailTemplateRegistry.js';
 import { ThumbnailConfigurator } from './thumbnail-explore/ThumbnailConfigurator.jsx';
 import { TONALITIES, getTonality } from '../../lib/tonalities.js';
 import { encodeGif } from '../../lib/gifEncoder.js';
+import { getPlatformSpec } from '../../lib/thumbnailPlatformSpecs.js';
+import '../../styles/thumbnail-studio.css';
+
+/**
+ * Pick the platform preset that matches a studio's aspect ratio so the
+ * Target Platform dropdown starts on something that fits the studio output.
+ */
+function platformForAspectRatio(ar) {
+  switch (ar) {
+    case '9:16': return 'youtube-shorts';
+    case '1:1': return 'instagram-post';
+    case '4:5': return 'instagram-post';
+    case '2:3': return 'pinterest';
+    default: return 'youtube';
+  }
+}
 
 /**
  * TemplateThumbnailModal — redesigned to match the GTM Boost modal design system.
@@ -58,11 +76,27 @@ export class TemplateThumbnailModal extends BaseModal {
     this.onApply = options.onApply || (() => {});
     this.onClear = options.onClear || (() => {});
 
+    // Studio identity. Studios open the panel without a `template`, so their
+    // own id / aspect ratio / output type must drive generation and saving —
+    // otherwise every studio generated 16:9 art and saved it under an empty
+    // template id (all studios overwrote the same row).
+    this.studioId = options.studioId || 'studio';
+    this.studioName = options.studioName || 'Studio';
+    this.studioOutputType = options.outputType || options.studioOutputType || this.template?.outputType || 'video';
+    this.defaultAspectRatio = this.template?.aspectRatio || options.aspectRatio || '16:9';
+    // Where the saved thumbnail is stored: the template being edited, or the studio.
+    this.targetId = this.template?.id || options.studioId || 'studio';
+    // Optional starting brief (e.g. the studio's current prompt or a GTM prompt).
+    this.seedBrief = typeof options.brief === 'string' ? options.brief : '';
+    // Optional source video for the free designer's best-frame picker (studios with a video can pass it).
+    this.videoUrl = typeof options.videoUrl === 'string' ? options.videoUrl : '';
+    this.saveNotice = '';
+
     this.thumbnailService = new ThumbnailService({
-      templateId: this.template?.id || '',
-      templateName: this.template?.name || 'Template',
-      aspectRatio: this.template?.aspectRatio || '16:9',
-      outputType: this.template?.outputType,
+      templateId: this.targetId,
+      templateName: this.template?.name || this.studioName,
+      aspectRatio: this.defaultAspectRatio,
+      outputType: this.studioOutputType,
       visualStyle: this.template?.visualStyle,
       cinematography: this.template?.cinematography,
       niche: this.template?.niche,
@@ -102,8 +136,11 @@ export class TemplateThumbnailModal extends BaseModal {
       background: openaiConfig.defaultConfig.thumbnailBackground,
       outputFormat: openaiConfig.defaultConfig.thumbnailFormat,
       outputCompression: openaiConfig.defaultConfig.thumbnailCompression,
-      aspectRatio: this.template?.aspectRatio || '16:9',
-      size: openaiConfig.defaultConfig.thumbnailDefaultSize,
+      aspectRatio: this.defaultAspectRatio,
+      // Leave size unset so the edge function derives it from the aspect
+      // ratio — an explicit size overrides the ratio server-side, which made
+      // every studio thumbnail 1792x1024 landscape.
+      size: undefined,
       moderation: openaiConfig.defaultConfig.thumbnailModeration,
     };
     this.referenceImage = null;
@@ -166,10 +203,7 @@ export class TemplateThumbnailModal extends BaseModal {
     this.gifHeight = 1024;
     this.gifDelayMs = 500;
     this.customSize = 'auto';
-    this.platform = 'youtube';
-    this.studioId = options.studioId || 'studio';
-    this.studioName = options.studioName || 'Studio';
-    this.studioOutputType = options.outputType || options.studioOutputType || 'video';
+    this.platform = options.platform || platformForAspectRatio(this.defaultAspectRatio);
     this.tonality = options.tonality || '';
     this.refineImageAction = 'auto';
     this.refineMaskB64 = '';
@@ -810,13 +844,15 @@ export class TemplateThumbnailModal extends BaseModal {
   }
 
   _canGenerate() {
-    return Boolean(this.brief?.trim()) && (this.videoThumbEnabled || this.selectedVariantIndex >= 0);
+    // A drafted prompt variant is optional — selectedPromptText() falls back
+    // to the brief. Requiring a variant made the panel (which has no
+    // "Draft prompts" step) impossible to generate from its footer.
+    return Boolean(this.brief?.trim()) && !this.isGenerating;
   }
 
   _renderGenerateStatus() {
     const missing = [];
     if (!this.brief?.trim()) missing.push('Enter a thumbnail concept');
-    if (!this.videoThumbEnabled && this.selectedVariantIndex < 0) missing.push('Select a prompt variant');
     const message = missing.join(' and ') || 'Complete the steps above to continue';
     return `<span style="font-size:12px; color:var(--text-secondary); font-style:italic; text-align:center; display:block; padding:8px 0;">${message}</span>`;
   }
@@ -842,6 +878,13 @@ export class TemplateThumbnailModal extends BaseModal {
   }
 
   updateBody(content) {
+    // Panel layout has no BaseModal `.modal-body`; every shared action
+    // (setLoading / setError / goGenerate …) re-renders through here, so
+    // route it to the drawer instead of silently doing nothing.
+    if (this.layout === 'panel') {
+      if (this._panel) this._refreshPanel();
+      return undefined;
+    }
     if (this._modelDropdown) {
       this._modelDropdown.destroy();
       this._modelDropdown = null;
@@ -914,8 +957,6 @@ export class TemplateThumbnailModal extends BaseModal {
     this.preset = getPresetForTemplate(template);
     this.presetKey = this.preset.key;
     this.brief = applyPresetToBrief(this.preset, this.buildInitialBrief());
-    // Apply the design's own generation defaults + controls so a clicked
-    // design generates with that design's quality / style / format / background.
     const gen = template?.generationDefaults;
     this.controls = applyPresetToControls(this.preset, {
       ...this.controls,
@@ -930,7 +971,6 @@ export class TemplateThumbnailModal extends BaseModal {
     if (template?.controls) {
       this.controls = { ...this.controls, ...template.controls };
     }
-    // Incorporate the user's typed configurator inputs into the brief.
     const fieldValues = config?.fields;
     if (fieldValues && typeof fieldValues === 'object') {
       const extra = Object.entries(fieldValues)
@@ -942,11 +982,40 @@ export class TemplateThumbnailModal extends BaseModal {
     }
     if (config?.aspectRatio) this.controls.aspectRatio = config.aspectRatio;
     if (config?.platform) this.platform = config.platform;
-    // TODO: references format mismatch between configurator output and applyTemplate
+
+    this.thumbnailService = new ThumbnailService({
+      // Keep saving under the studio/template the panel was opened for —
+      // a design is only a starting style, not a new save target.
+      templateId: this.targetId || template?.id || '',
+      templateName: template?.name || this.studioName || 'Template',
+      aspectRatio: this.controls.aspectRatio || template?.aspectRatio || this.defaultAspectRatio,
+      outputType: template?.outputType || this.studioOutputType,
+      visualStyle: template?.visualStyle,
+      cinematography: template?.cinematography,
+      niche: template?.niche,
+    });
+
     this.candidates = [];
     this.selectedIndex = -1;
     this.selectedVariantIndex = -1;
     this.variants = [];
+    this.refineMessages = [];
+    this.refineChatResponseId = '';
+    this.lastResponseId = '';
+    this.showDiff = false;
+    this.savedImageUrl = '';
+    this.savedPromptUsed = '';
+    this.completedAt = null;
+    this.revisedPrompt = '';
+    this.partialPreview = null;
+    this.isVideoThumb = false;
+    this.videoFrames = [];
+    this.gifDataUrl = '';
+    this.maskB64 = '';
+    this.maskHistory = [];
+    this.lastKeySource = null;
+    this.lastParams = null;
+    this.refineInput = '';
   }
 
   // -------------------------------------------------------------------------
@@ -1006,8 +1075,37 @@ export class TemplateThumbnailModal extends BaseModal {
     }
   }
 
+  /** Sync the Target Platform choice into aspect ratio and the service. */
+  _applyPlatform() {
+    const spec = getPlatformSpec(this.platform);
+    if (spec?.aspectRatio) this.controls = { ...this.controls, aspectRatio: spec.aspectRatio };
+    this.thumbnailService?.setPlatform?.(this.platform || null);
+  }
+
+  /** Push brand-kit + platform state onto the service right before a call. */
+  _syncServiceContext() {
+    if (!this.thumbnailService) return;
+    this.thumbnailService.setPlatform?.(this.platform || null);
+    this.thumbnailService.setBrandKit?.(this.brandKitEnabled ? {
+      brandName: this.brandName || this.studioName,
+      primaryColor: this.primaryColor || this.appColors.primary,
+      secondaryColor: this.secondaryColor || this.appColors.accent,
+      font: 'Inter',
+      logoUrl: this.logoUrl || undefined,
+    } : null);
+  }
+
+  _refreshFooter() {
+    if (!this._panel || !this._footer) return;
+    const next = this._renderPanelFooter();
+    next.classList.add('thumb-panel-footer');
+    if (this._footer.parentNode === this._panel) this._panel.replaceChild(next, this._footer);
+    this._footer = next;
+  }
+
   async goGenerate() {
     this.clearError();
+    this._syncServiceContext();
     const promptText = document.getElementById('thumb-prompt')?.value || this.selectedPromptText();
     const startTime = performance.now();
     this.setLoading('Generating candidates…');
@@ -1039,15 +1137,15 @@ export class TemplateThumbnailModal extends BaseModal {
       if (this.streaming && this.partialImages > 0 && ThumbnailService.isOpenAIImageModel(this.model || openaiConfig.defaultConfig.thumbnailModel)) {
         // Streaming path — update partial preview as frames arrive.
         const collected = [];
-        let partialIndex = 0;
+        const partialIndex = 0;
         await new Promise((resolve, reject) => {
           this.thumbnailService.generateCandidatesStream(promptText, baseOpts, {
             onPartial: (b64) => {
-              this.partialPreview = { b64, index: partialIndex++ };
+              this.partialPreview = `data:image/png;base64,${b64}`;
               this.updateBody(this.renderBody());
             },
             onDone: (result) => {
-              this.candidates = (result.candidates || []).map((c) => ({ ...c, dataUrl: ThumbnailService.b64ToDataUrl(c.b64_json) }));
+              this.candidates = (result.candidates || []).map((c) => ({ ...c, dataUrl: ThumbnailService.b64ToDataUrl(c.b64_json, c.mime) }));
               this.selectedIndex = this.candidates.length > 0 ? 0 : -1;
               this.partialPreview = null;
               this.lastParams = result.params || this.lastParams;
@@ -1058,15 +1156,17 @@ export class TemplateThumbnailModal extends BaseModal {
               resolve();
             },
             onError: (err) => {
-              const hint = ThumbnailService.moderationHint(err);
-              this.setError(hint ?? (err instanceof Error ? err.message : 'Failed to generate candidates'));
               reject(err);
             },
           });
         });
       } else {
-        const { candidates, params, keySource } = await this.thumbnailService.generateCandidates(promptText, baseOpts);
-        this.candidates = (candidates || []).map((c) => ({ ...c, dataUrl: ThumbnailService.b64ToDataUrl(c.b64_json) }));
+        const { candidates, params, keySource, requested, returned } = await this.thumbnailService.generateCandidates(promptText, baseOpts);
+        this.generateNotice = requested && returned != null && returned < requested
+          ? `Got ${returned} of ${requested} thumbnails — the others failed or timed out. Generate again for more.`
+          : null;
+        // MuAPI models return AVIF/PNG/JPEG and say which in `mime`; OpenAI omits it.
+        this.candidates = (candidates || []).map((c) => ({ ...c, dataUrl: ThumbnailService.b64ToDataUrl(c.b64_json, c.mime) }));
         this.selectedIndex = this.candidates.length > 0 ? 0 : -1;
         if (params) this.lastParams = params;
         this.lastKeySource = keySource || null;
@@ -1105,7 +1205,7 @@ export class TemplateThumbnailModal extends BaseModal {
     this.preset = preset;
     this.presetKey = presetKey;
     this.brief = applyPresetToBrief(preset, this.buildInitialBrief());
-    this.controls = applyPresetToControls(preset, { ...this.controls, aspectRatio: this.template?.aspectRatio || '16:9' });
+    this.controls = applyPresetToControls(preset, { ...this.controls, aspectRatio: this.template?.aspectRatio || this.defaultAspectRatio });
     this.updateBody(this.renderBody());
   }
 
@@ -1130,7 +1230,7 @@ export class TemplateThumbnailModal extends BaseModal {
   }
 
   skipTextOverlay() {
-    this.step = 'refine';
+    this.step = 'saved';
     this.updateBody(this.renderBody());
   }
 
@@ -1156,6 +1256,8 @@ export class TemplateThumbnailModal extends BaseModal {
           this.textOverlay.color,
         );
         selected.b64_json = composited;
+        // Text compositing re-encodes the image as PNG.
+        selected.mime = 'image/png';
         selected.dataUrl = `data:image/png;base64,${composited}`;
         this.isGenerating = false;
       } catch (err) {
@@ -1171,6 +1273,7 @@ export class TemplateThumbnailModal extends BaseModal {
     try {
       const result = await this.thumbnailService.saveToStorage({
         imageB64: selected.b64_json,
+        mime: selected.mime,
         promptUsed: selected.revised_prompt || this.selectedPromptText(),
         presetKey: this.presetKey,
         controls: { ...this.controls },
@@ -1275,6 +1378,9 @@ export class TemplateThumbnailModal extends BaseModal {
     const handleResult = (result) => {
       if (result?.b64_json) {
         selected.b64_json = result.b64_json;
+        // New bytes from OpenAI in controls.outputFormat; drop the old type so
+        // save falls back to that format instead of the original candidate's.
+        delete selected.mime;
         selected.revised_prompt = result.revised_prompt || selected.revised_prompt || '';
         selected.dataUrl = ThumbnailService.b64ToDataUrl(result.b64_json);
       }
@@ -1301,11 +1407,11 @@ export class TemplateThumbnailModal extends BaseModal {
 
     try {
       if (this.streaming && this.partialImages > 0) {
-        let partialIndex = 0;
+        const partialIndex = 0;
         await new Promise((resolve, reject) => {
           this.thumbnailService.refineLastImageStream(refineOpts, {
             onPartial: (b64) => {
-              this.partialPreview = { b64, index: partialIndex++ };
+              this.partialPreview = `data:image/png;base64,${b64}`;
               this.updateBody(this.renderBody());
             },
             onDone: (result) => {
@@ -1332,7 +1438,7 @@ export class TemplateThumbnailModal extends BaseModal {
 
   async applyInpaint() {
     this.clearError();
-    let prompt = document.getElementById('thumb-refine-input')?.value || 'Fill this area naturally';
+    const prompt = document.getElementById('thumb-refine-input')?.value || 'Fill this area naturally';
     const selected = this.candidates[this.selectedIndex];
     if (!selected) return;
 
@@ -1367,6 +1473,9 @@ export class TemplateThumbnailModal extends BaseModal {
       });
       if (result?.b64_json) {
         selected.b64_json = result.b64_json;
+        // New bytes from OpenAI in controls.outputFormat; drop the old type so
+        // save falls back to that format instead of the original candidate's.
+        delete selected.mime;
         selected.revised_prompt = result.revised_prompt;
         selected.dataUrl = ThumbnailService.b64ToDataUrl(result.b64_json);
       }
@@ -1428,6 +1537,13 @@ export class TemplateThumbnailModal extends BaseModal {
     this.candidates = [];
     this.lastResponseId = '';
     this.maskB64 = '';
+    this.refineMessages = [];
+    this.refineChatResponseId = '';
+    this.partialPreview = null;
+    this.lastKeySource = null;
+    this.lastParams = null;
+    this.revisedPrompt = '';
+    this.refineInput = '';
     this.step = 'generate';
     this._error = null;
     this.isGenerating = false;
@@ -1632,6 +1748,11 @@ export class TemplateThumbnailModal extends BaseModal {
       cancelBtn.addEventListener('click', () => this.close());
     }
 
+    const clearBtn = this.overlay?.querySelector('[data-action="clear"]');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => this.clearCustom());
+    }
+
     // Body actions
     const body = this.overlay?.querySelector('.modal-body');
     if (!body) return;
@@ -1700,7 +1821,7 @@ export class TemplateThumbnailModal extends BaseModal {
     body.querySelectorAll('[data-action="select-design"]').forEach((card) => {
       card.addEventListener('click', () => {
         const id = card.getAttribute('data-id');
-        const tpl = THUMBNAIL_TEMPLATES[id];
+        const tpl = getTemplateById(id);
         if (!tpl) return;
         this.pendingTemplate = tpl;
         this.step = 'configure';
@@ -1780,9 +1901,11 @@ export class TemplateThumbnailModal extends BaseModal {
       overlayTextEl.addEventListener('input', (e) => { this.textOverlay.text = e.target.value; });
     }
 
-    body.querySelector('[data-action="select-variant"]')?.addEventListener('click', (e) => {
-      const idx = parseInt(e.currentTarget.dataset.index || '0', 10);
-      this.selectVariant(idx);
+    body.querySelectorAll('[data-action="select-variant"]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const idx = parseInt(e.currentTarget.dataset.index || '0', 10);
+        this.selectVariant(idx);
+      });
     });
 
     body.querySelectorAll('[data-action="select-candidate"]').forEach((btn) => {
@@ -1834,7 +1957,7 @@ export class TemplateThumbnailModal extends BaseModal {
     // Advanced toggle
     body.querySelector('[data-action="toggle-advanced"]')?.addEventListener('click', () => {
       this.showAdvanced = !this.showAdvanced;
-      this.refreshBody();
+      this._refreshView();
     });
 
     // Advanced settings — model selector dropdown
@@ -1950,16 +2073,35 @@ export class TemplateThumbnailModal extends BaseModal {
     this.refineMessages = [];
     this.refineChatResponseId = '';
 
-    this.preset = getPresetForTemplate(this.template);
-    this.presetKey = this.preset.key;
-    this.brief = applyPresetToBrief(this.preset, this.brief);
-    this.controls = applyPresetToControls(this.preset, { ...this.controls, aspectRatio: this.template?.aspectRatio || '16:9' });
+    this._applyInitialPreset();
 
     super.open();
   }
 
+  /**
+   * Pick the opening preset for this template/studio and apply it.
+   * Presets carry their own aspect ratio (the default "cinematic" one is
+   * 16:9), so for a studio we restore the studio's ratio afterwards —
+   * otherwise a 1:1 or 9:16 studio always generated widescreen art.
+   */
+  _applyInitialPreset() {
+    let preset = getPresetForTemplate(this.template);
+    if (!this.template) {
+      const byKey = (key) => PRESET_LIST.find((p) => p.key === key);
+      if (this.defaultAspectRatio === '9:16') preset = byKey('vertical') || preset;
+      else if (this.studioOutputType !== 'video') preset = byKey('boldText') || preset;
+    }
+    this.preset = preset;
+    this.presetKey = preset.key;
+    this.brief = applyPresetToBrief(preset, this.brief);
+    this.controls = applyPresetToControls(preset, { ...this.controls });
+    this.controls.aspectRatio = this.template
+      ? (this.template.aspectRatio || preset.controls?.aspectRatio || '16:9')
+      : this.defaultAspectRatio;
+  }
+
   buildInitialBrief() {
-    if (!this.template) return '';
+    if (!this.template) return this.seedBrief || '';
     const t = this.template;
     const parts = [
       `Template: ${t.name}`,
@@ -2008,7 +2150,10 @@ export class TemplateThumbnailModal extends BaseModal {
 
   // Override open() to render as side panel instead of modal
   _openPanel() {
-        this._error = null;
+    this._error = null;
+    this.saveNotice = '';
+    this.savedFree = false;
+    this._freeProject = null;
     this.step = 'brief';
     this.brief = this.buildInitialBrief();
     this.candidates = [];
@@ -2048,7 +2193,7 @@ export class TemplateThumbnailModal extends BaseModal {
     this.imageDetail = openaiConfig.defaultConfig.thumbnailImageDetail;
     this.moderation = openaiConfig.defaultConfig.thumbnailModeration;
     this.controls.moderation = this.moderation;
-    this.customSize = openaiConfig.defaultConfig.thumbnailDefaultSize;
+    this.customSize = 'auto';
     this.referenceImage = null;
     this.referenceImages = [];
     this.partialPreview = null;
@@ -2059,13 +2204,7 @@ export class TemplateThumbnailModal extends BaseModal {
     this.refineChatResponseId = '';
     this._exploreInstance = null;
 
-    this.preset = getPresetForTemplate(this.template);
-    this.presetKey = this.preset.key;
-    this.brief = applyPresetToBrief(this.preset, this.brief);
-    this.controls = applyPresetToControls(this.preset, {
-      ...this.controls,
-      aspectRatio: this.template?.aspectRatio || '16:9',
-    });
+    this._applyInitialPreset();
 
     // Create overlay
     this._overlay = document.createElement('div');
@@ -2081,12 +2220,19 @@ export class TemplateThumbnailModal extends BaseModal {
     this._panel.style.setProperty('--app-accent', accent);
     this._panel.style.setProperty('--app-soft', this.hexToRgba(primary, 0.12));
     this._panel.style.setProperty('--app-soft-accent', this.hexToRgba(accent, 0.12));
+    this._panel.style.setProperty('--thumb-on-primary', this.appColors.onPrimary || '#05070b');
+    this._panel.setAttribute('role', 'dialog');
+    this._panel.setAttribute('aria-modal', 'true');
+    this._panel.setAttribute('aria-label', `Thumbnail Studio — ${this.template?.name || this.studioName}`);
 
     // Header
     const header = document.createElement('div');
     header.className = 'thumb-panel-header';
     header.innerHTML = `
-      <h3 class="thumb-panel-title">🎬 Thumbnail Studio</h3>
+      <div>
+        <h3 class="thumb-panel-title">🎬 Thumbnail Studio</h3>
+        <span class="thumb-panel-studio">${this.escapeHtml(this.template?.name || this.studioName)}</span>
+      </div>
       <button class="thumb-panel-close" aria-label="Close thumbnail panel">&times;</button>
     `;
     header.querySelector('.thumb-panel-close').addEventListener('click', () => this.close());
@@ -2101,16 +2247,14 @@ export class TemplateThumbnailModal extends BaseModal {
     subtitle.className = 'thumb-subtitle';
     subtitle.textContent = `Generate a custom thumbnail for your ${this.studioOutputType} using AI. Create, refine, and apply it before generation.`;
     this._panel.appendChild(subtitle);
+    this._subtitle = subtitle;
 
     // OpenAI key source indicator — tells the user which key will be used.
     // Surfaces both the static "do you have a personal key" state and the
     // dynamic `key_source` returned by the most recent edge-function call.
     const keyBadge = document.createElement('div');
     keyBadge.className = 'thumb-key-badge';
-    const hasUserKey = ThumbnailService.hasUserOpenAIKey();
-    keyBadge.innerHTML = hasUserKey
-      ? `<span class="thumb-key-dot thumb-key-dot--user" aria-hidden="true"></span> Uses <strong>your OpenAI key</strong> (set in Settings)`
-      : `<span class="thumb-key-dot thumb-key-dot--server" aria-hidden="true"></span> Uses <strong>server OpenAI key</strong> · <a href="#" class="thumb-key-link">set yours in Settings</a>`;
+    keyBadge.innerHTML = this._keyBadgeHtml();
     this._panel.appendChild(keyBadge);
     this._keyBadge = keyBadge;
 
@@ -2144,6 +2288,11 @@ export class TemplateThumbnailModal extends BaseModal {
     // Keyboard shortcuts
     if (this._boundKeydown) document.removeEventListener('keydown', this._boundKeydown);
     this._boundKeydown = (e) => {
+      if (e.key === 'Escape' && !this.isGenerating) {
+        e.preventDefault();
+        this.close();
+        return;
+      }
       if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
         if (this.step === 'refine' && !this.isGenerating) {
@@ -2207,29 +2356,63 @@ export class TemplateThumbnailModal extends BaseModal {
    * Call this from `goGenerate`, `applyRefine`, and `_saveVideoThumbnail`
    * with the `keySource` value returned by the service.
    */
+  /** Which provider the selected image model is billed to: MuAPI or OpenAI. */
+  _keyProvider() {
+    const id = this.model || openaiConfig.defaultConfig.thumbnailModel;
+    // Animated thumbnails go through the OpenAI video route whatever image model is picked.
+    return this.videoThumbEnabled || ThumbnailService.isOpenAIImageModel(id)
+      ? { name: 'OpenAI', hasUserKey: ThumbnailService.hasUserOpenAIKey() }
+      : { name: 'MuAPI', hasUserKey: ThumbnailService.hasUserMuapiKey() };
+  }
+
+  /** "Uses your … key" line shown above the brief; follows the selected model. */
+  _keyBadgeHtml() {
+    const { name, hasUserKey } = this._keyProvider();
+    return hasUserKey
+      ? `<span class="thumb-key-dot thumb-key-dot--user" aria-hidden="true"></span> Uses <strong>your ${name} key</strong> (set in Settings)`
+      : `<span class="thumb-key-dot thumb-key-dot--server" aria-hidden="true"></span> Uses <strong>server ${name} key</strong> · <a href="#" class="thumb-key-link">set yours in Settings</a>`;
+  }
+
+  _bindKeyBadgeLink() {
+    this._keyBadge?.querySelector('.thumb-key-link')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      this._openSettingsModal();
+    });
+  }
+
+  /** Re-draw the badge after the model (and so the provider) changed. */
+  _syncKeyBadge() {
+    if (!this._keyBadge) return;
+    this._keyBadge.className = 'thumb-key-badge';
+    this._keyBadge.innerHTML = this._keyBadgeHtml();
+    this._bindKeyBadgeLink();
+  }
+
   _updateKeyBadge(keySource) {
     if (!this._keyBadge) return;
     if (!keySource) return;
-    const hasUserKey = ThumbnailService.hasUserOpenAIKey();
+    const { name, hasUserKey } = this._keyProvider();
     const baseClass = 'thumb-key-badge';
     if (keySource === 'user') {
       this._keyBadge.className = `${baseClass} thumb-key-badge--user`;
-      this._keyBadge.innerHTML = `<span class="thumb-key-dot thumb-key-dot--user" aria-hidden="true"></span> Generated with <strong>your OpenAI key</strong> ✓`;
+      this._keyBadge.innerHTML = `<span class="thumb-key-dot thumb-key-dot--user" aria-hidden="true"></span> Generated with <strong>your ${name} key</strong> ✓`;
     } else {
       this._keyBadge.className = `${baseClass} thumb-key-badge--server`;
       this._keyBadge.innerHTML = hasUserKey
-        ? `<span class="thumb-key-dot thumb-key-dot--server" aria-hidden="true"></span> Generated with <strong>server key</strong> (fallback) · <a href="#" class="thumb-key-link">use yours</a>`
-        : `<span class="thumb-key-dot thumb-key-dot--server" aria-hidden="true"></span> Generated with <strong>server OpenAI key</strong> · <a href="#" class="thumb-key-link">use yours</a>`;
-      this._keyBadge.querySelector('.thumb-key-link')?.addEventListener('click', (e) => {
-        e.preventDefault();
-        this._openSettingsModal();
-      });
+        ? `<span class="thumb-key-dot thumb-key-dot--server" aria-hidden="true"></span> Generated with <strong>server ${name} key</strong> (fallback) · <a href="#" class="thumb-key-link">use yours</a>`
+        : `<span class="thumb-key-dot thumb-key-dot--server" aria-hidden="true"></span> Generated with <strong>server ${name} key</strong> · <a href="#" class="thumb-key-link">use yours</a>`;
+      this._bindKeyBadgeLink();
     }
   }
 
   _renderStepIndicator() {
-    const steps = ['Explore', 'Brief', 'Configure', 'Generate', 'Refine', 'Text Overlay', 'Saved'];
-    const currentIndex = steps.indexOf(this.step);
+    // The free flow has no Generate / Refine / Text stages, so it shows its own three steps.
+    const freeFlow = this.step === 'free' || (this.step === 'saved' && this.savedFree);
+    const steps = freeFlow ? ['Brief', 'Design', 'Saved'] : ['Brief', 'Generate', 'Refine', 'Text', 'Saved'];
+    const stepMap = freeFlow
+      ? { free: 1, saved: 2 }
+      : { explore: 0, configure: 0, brief: 0, generate: 1, refine: 2, textoverlay: 3, saved: 4 };
+    const currentIndex = stepMap[this.step] ?? 0;
 
     const indicator = document.createElement('div');
     indicator.className = 'thumb-step-indicator';
@@ -2237,7 +2420,7 @@ export class TemplateThumbnailModal extends BaseModal {
     steps.forEach((label, i) => {
       const step = document.createElement('div');
       step.className = 'thumb-step';
-      step.textContent = i + 1;
+      step.textContent = i < currentIndex ? `✓ ${label}` : label;
       if (i < currentIndex) step.classList.add('done');
       if (i === currentIndex) step.classList.add('active');
       step.title = label;
@@ -2328,8 +2511,36 @@ export class TemplateThumbnailModal extends BaseModal {
     body.className = 'thumb-form';
 
     if (this._error) {
-      body.innerHTML = `<div class="error-message" role="alert">⚠ ${this._error}</div>`;
-      return body;
+      // Show the error above the current step instead of replacing it, so
+      // the user can fix the brief / settings and retry without reopening.
+      const banner = document.createElement('div');
+      banner.className = 'error-message';
+      banner.setAttribute('role', 'alert');
+      banner.innerHTML = `<span>⚠ ${this.escapeHtml(this._error)}</span>`;
+      const dismiss = document.createElement('button');
+      dismiss.type = 'button';
+      dismiss.className = 'thumb-action-btn thumb-action-secondary';
+      dismiss.textContent = 'Dismiss';
+      dismiss.style.alignSelf = 'flex-start';
+      dismiss.addEventListener('click', () => { this.clearError(); this._refreshPanel(); });
+      banner.appendChild(dismiss);
+      body.appendChild(banner);
+    }
+
+    if (this.generateNotice && this.step === 'generate') {
+      const notice = document.createElement('div');
+      notice.className = 'thumb-notice';
+      notice.setAttribute('role', 'status');
+      notice.textContent = this.generateNotice;
+      body.appendChild(notice);
+    }
+
+    if (this.saveNotice && this.step === 'saved') {
+      const notice = document.createElement('div');
+      notice.className = 'thumb-notice';
+      notice.setAttribute('role', 'status');
+      notice.textContent = this.saveNotice;
+      body.appendChild(notice);
     }
 
     if (this.isGenerating) {
@@ -2359,6 +2570,9 @@ export class TemplateThumbnailModal extends BaseModal {
         break;
       case 'saved':
         main = this._renderSavedView();
+        break;
+      case 'free':
+        main = this._renderFreeView();
         break;
       default:
         main = this._renderBriefForm();
@@ -2506,15 +2720,13 @@ export class TemplateThumbnailModal extends BaseModal {
           </div>
         </div>
         <div class="form-section">
-          <label for="thumb-reference-upload">Reference images (multi — up to ${opts.maxReferenceImages})</label>
-          <input type="file" id="thumb-reference-upload" accept="image/png,image/jpeg,image/webp" multiple style="font-size:12px;" />
-          <div style="display:flex; gap:8px; margin-top:8px; align-items:flex-end;">
-            <div style="flex:1; display:flex; flex-direction:column; gap:4px;">
-              <label for="thumb-reference-url" style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-secondary);">Or paste URL</label>
-              <input type="text" id="thumb-reference-url" placeholder="https://..." style="width:100%; min-height:36px; padding:8px 12px; background:var(--bg-panel); border:1px solid var(--border-color); border-radius:var(--border-radius-md); color:var(--text-primary); font-size:13px; font-family:inherit; outline:none; box-sizing:border-box;" />
-            </div>
-            <button type="button" class="thumb-action-btn thumb-action-secondary" id="thumb-reference-url-add">Add URL</button>
-          </div>
+          <label>Reference images (multi — up to ${opts.maxReferenceImages})</label>
+          <div id="thumb-reference-picker-slot"></div>
+          ${apiKeyManager.getMuapiKey() ? '' : `
+          <div style="margin-top:8px;">
+            <label for="thumb-reference-upload" style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);">Or upload from this device (no MuAPI key needed)</label>
+            <input type="file" id="thumb-reference-upload" accept="image/png,image/jpeg,image/webp" multiple style="font-size:12px;margin-top:4px;" />
+          </div>`}
           ${this._renderReferenceImageList()}
         </div>
       ` : ''}
@@ -2630,6 +2842,7 @@ export class TemplateThumbnailModal extends BaseModal {
       
       const cta = container.querySelector('#thumb-brief-cta');
       if (cta) cta.disabled = !e.target.value.trim() || this.isGenerating;
+      if (hadContent !== hasContent) this._refreshFooter();
     });
 
     const exploreBtn = container.querySelector('[data-action="explore-ideas"]');
@@ -2645,7 +2858,7 @@ export class TemplateThumbnailModal extends BaseModal {
     container.querySelectorAll('[data-action="select-design"]').forEach((card) => {
       card.addEventListener('click', () => {
         const id = card.getAttribute('data-id');
-        const tpl = THUMBNAIL_TEMPLATES[id];
+        const tpl = getTemplateById(id);
         if (!tpl) return;
         this.pendingTemplate = tpl;
         this.step = 'configure';
@@ -2684,6 +2897,7 @@ export class TemplateThumbnailModal extends BaseModal {
     const platformSelect = container.querySelector('#thumb-platform');
     platformSelect.addEventListener('change', (e) => {
       this.platform = e.target.value;
+      this._applyPlatform();
     });
 
     // Tonality (writing style) select — only present in _renderBriefForm
@@ -2704,6 +2918,7 @@ export class TemplateThumbnailModal extends BaseModal {
     const videoToggle = container.querySelector('#thumb-video-toggle');
     videoToggle.addEventListener('change', (e) => {
       this.videoThumbEnabled = e.target.checked;
+      this._syncKeyBadge();
       this._refreshPanel();
     });
 
@@ -2746,17 +2961,26 @@ export class TemplateThumbnailModal extends BaseModal {
     }
 
     // Advanced settings bindings
-    const bindSelect = (id, key, prop = 'this') => {
+    const bindSelect = (id, key, prop = 'controls') => {
       const el = container.querySelector(id);
       if (!el) return;
-      el.addEventListener('change', (e) => { this[prop][key] = e.target.value; });
+      el.addEventListener('change', (e) => {
+        if (prop === 'this') this[key] = e.target.value;
+        else this[prop][key] = e.target.value;
+      });
     };
     bindSelect('#thumb-responses-model', 'responsesModel', 'this');
     bindSelect('#thumb-custom-size', 'customSize', 'this');
     bindSelect('#thumb-background', 'background', 'controls');
     bindSelect('#thumb-moderation', 'moderation', 'controls');
     bindSelect('#thumb-format', 'outputFormat', 'controls');
-    bindSelect('#thumb-n-candidates', 'n', 'this');
+    // The count is a number (the button reads "Generate N Thumbnails") and the
+    // button is drawn from it, so redraw after a change or the label goes stale.
+    container.querySelector('#thumb-n-candidates')?.addEventListener('change', (e) => {
+      const n = parseInt(e.target.value, 10);
+      this.n = Number.isFinite(n) && n > 0 ? n : this.n;
+      this._refreshPanel();
+    });
     bindSelect('#thumb-input-fidelity', 'inputFidelity', 'this');
 
     // Model selection — opens split-pane dropdown.
@@ -2773,6 +2997,7 @@ export class TemplateThumbnailModal extends BaseModal {
           selectedModel: this.model,
           onSelect: (model) => {
             this.model = model.id;
+            this._syncKeyBadge();
             this._refreshPanel();
           },
         });
@@ -2808,34 +3033,43 @@ export class TemplateThumbnailModal extends BaseModal {
       storeSelect.addEventListener('change', (e) => { this.storeResponses = e.target.value === 'true'; });
     }
 
-    // Reference image upload
+    // Reference images use the same picker as the other studios (upload,
+    // recent uploads, Asset Library and pasted links). A pick is added to the
+    // list below, which keeps the remove button and purpose tag per image.
+    const pickerSlot = container.querySelector('#thumb-reference-picker-slot');
+    if (pickerSlot) {
+      const refOpts = openaiConfig.getThumbnailOutputSettings();
+      const room = Math.max(1, refOpts.maxReferenceImages - this.referenceImages.length);
+      // The picker positions its popover against this element, so it must not scroll (or clip) with the
+      // drawer body: use the drawer itself when there is one.
+      const pickerHost = this._panel || container.closest('.studio-thumb-panel') || container;
+      this._refPickerPanel?.remove();
+      const picker = createUploadPicker({
+        anchorContainer: pickerHost,
+        maxImages: room,
+        acceptVideo: false,
+        acceptDocuments: false,
+        singleLabel: 'Reference image',
+        multiLabel: 'Reference images',
+        onSelect: ({ assets = [] }) => {
+          for (const a of assets) {
+            if (this.referenceImages.length >= refOpts.maxReferenceImages) break;
+            if (!a.url || this.referenceImages.some((r) => r.source === 'url' && r.value === a.url)) continue;
+            this.referenceImages.push({ source: 'url', value: a.url, name: a.name || a.url, purpose: 'content' });
+          }
+          this.referenceImage = this.referenceImages[0] || null;
+          this._refreshPanel();
+        },
+      });
+      pickerSlot.appendChild(picker.trigger);
+      pickerHost.appendChild(picker.panel);
+      this._refPickerPanel = picker.panel;
+    }
+    // Without a MuAPI key the shared picker cannot store an upload, so keep a device upload that works
+    // with the generator's own credentials (OpenAI file, falling back to base64).
     const refInput = container.querySelector('#thumb-reference-upload');
     if (refInput) {
       refInput.addEventListener('change', (e) => this._handleReferenceUpload(e));
-    }
-    // URL reference input
-    const refUrlInput = container.querySelector('#thumb-reference-url');
-    const refUrlAddBtn = container.querySelector('#thumb-reference-url-add');
-    const addUrlRef = () => {
-      const url = refUrlInput?.value?.trim() || '';
-      if (!url) return;
-      const opts = openaiConfig.getThumbnailOutputSettings();
-      if (this.referenceImages.length >= opts.maxReferenceImages) return;
-      this.referenceImages.push({ source: 'url', value: url, name: url, purpose: 'content' });
-      this.referenceImage = this.referenceImages[0] || null;
-      if (refUrlInput) refUrlInput.value = '';
-      this._refreshPanel();
-    };
-    if (refUrlAddBtn) {
-      refUrlAddBtn.addEventListener('click', addUrlRef);
-    }
-    if (refUrlInput) {
-      refUrlInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          addUrlRef();
-        }
-      });
     }
     // Legacy single-clear button (for the old UI rendering path).
     container.querySelectorAll('.thumb-remove-ref').forEach((btn) => {
@@ -2862,35 +3096,132 @@ export class TemplateThumbnailModal extends BaseModal {
       container.appendChild(this._renderBrandKitSection());
     }
 
+    container.insertBefore(this._renderFreeEntry(), container.firstChild);
     return container;
+  }
+
+  // ── Free, in-browser designer (no AI credits) ────────────────────────────
+  /** The entry card on the first step: the same designer as Social Publishing, with the 30 personalized templates. */
+  _renderFreeEntry() {
+    const card = document.createElement('div');
+    card.className = 'form-section thumb-free-entry';
+    card.innerHTML = `
+      <label>Design it yourself — free</label>
+      <p class="thumb-section-hint" style="margin:0 0 8px;">Personalized templates, your video's best frames, a quality check and GIF export. Made in your browser, so no AI credits are used.</p>
+    `;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'thumb-action-btn thumb-action-primary thumb-free-open';
+    btn.setAttribute('data-action', 'open-free-designer');
+    btn.style.width = '100%';
+    btn.textContent = '🎨 Design with free templates';
+    btn.addEventListener('click', () => { this.step = 'free'; this._refreshPanel(); });
+    card.appendChild(btn);
+    return card;
+  }
+
+  _renderFreeView() {
+    const container = document.createElement('div');
+    container.className = 'thumb-free';
+    const host = document.createElement('div');
+    host.className = 'thumb-free-host';
+    host.setAttribute('data-thumb-free-host', '');
+    host.style.cssText = 'min-height:420px;';
+    container.appendChild(host);
+    return container;
+  }
+
+  /** Mounts the designer into the host just rendered. Called after the panel body is swapped in. */
+  async _mountFreeDesigner() {
+    const host = this._panel?.querySelector('[data-thumb-free-host]');
+    if (!host) return;
+    const token = (this._freeMountToken = (this._freeMountToken || 0) + 1);
+    try {
+      const { mountFreeThumbnailDesigner } = await import('./thumbnail-free/mountFreeThumbnailDesigner.jsx');
+      if (token !== this._freeMountToken || this.step !== 'free' || !host.isConnected) return; // moved on while loading
+      this._unmountFreeDesigner();
+      this._freeMount = mountFreeThumbnailDesigner(host, {
+        aspectRatio: this.controls.aspectRatio || this.defaultAspectRatio,
+        videoUrl: this.videoUrl || undefined,
+        headline: this.seedBrief && this.seedBrief.length <= 80 ? this.seedBrief : '',
+        initialProject: this._freeProject || null,
+        onDone: (result) => { this._freeProject = result.project || null; this._saveFreeThumbnail(result); },
+        onCancel: () => { this.step = 'brief'; this._refreshPanel(); },
+      });
+    } catch (err) {
+      this._error = `The free designer could not open (${err instanceof Error ? err.message : 'load failed'}). You can still generate with AI.`;
+      this.step = 'brief';
+      this._refreshPanel();
+    }
+  }
+
+  _unmountFreeDesigner() {
+    this._freeMountToken = (this._freeMountToken || 0) + 1; // cancels a mount still loading
+    if (this._freeMount) {
+      try { this._freeMount.unmount(); } catch { /* ignore */ }
+      this._freeMount = null;
+    }
+  }
+
+  /** Same save path as the AI thumbnails (Storage + library), so Done applies it to the studio the same way. */
+  async _saveFreeThumbnail(result) {
+    this.clearError();
+    this.isGenerating = true;
+    this.generationMessage = 'Saving thumbnail…';
+    this._refreshPanel();
+    const dataUrl = result?.dataUrl || '';
+    const b64 = dataUrl.split(',')[1] || '';
+    const format = /jpeg/.test(result?.type || '') ? 'jpeg' : /webp/.test(result?.type || '') ? 'webp' : 'png';
+    this.savedFree = true;
+    this._freeInfo = result?.width && result?.height ? `${result.width} × ${result.height} · ${format.toUpperCase()}` : '';
+    this.savedPromptUsed = 'Free thumbnail made in the browser';
+    this.revisedPrompt = '';
+    try {
+      if (!b64) throw new Error('The design could not be exported.');
+      const saved = await this.thumbnailService.saveToStorage({
+        imageB64: b64,
+        mime: result.type || 'image/png',
+        promptUsed: this.savedPromptUsed,
+        controls: { ...this.controls, outputFormat: format },
+      });
+      this.savedImageUrl = saved?.imageUrl || dataUrl;
+      this.saveNotice = saved?.imageUrl ? '' : 'Saved on this device only.';
+    } catch (err) {
+      // Same behaviour as the AI path: when the cloud save is unavailable, still hand the picture back to the studio.
+      const reason = err instanceof Error ? err.message : 'Save failed';
+      console.warn('[thumbnail] cloud save failed, applying locally:', reason);
+      this.savedImageUrl = dataUrl;
+      this.saveNotice = /auth/i.test(reason)
+        ? 'Saved on this device only — sign in to keep it in your library.'
+        : `Saved on this device only (cloud save failed: ${reason}).`;
+    }
+    this.completedAt = new Date().toISOString();
+    this.isGenerating = false;
+    this.step = dataUrl ? 'saved' : 'free';
+    if (!dataUrl) this._error = 'The design could not be exported.';
+    this._refreshPanel();
   }
 
   async _handleReferenceUpload(e) {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
-    const opts = openaiConfig.getThumbnailOutputSettings();
-    const maxImages = opts.maxReferenceImages;
+    const maxImages = openaiConfig.getThumbnailOutputSettings().maxReferenceImages;
     for (const file of files) {
       if (this.referenceImages.length >= maxImages) break;
       try {
         // Upload to OpenAI Files API via the edge function so we get a file_id.
         const { id } = await this.thumbnailService.uploadReferenceFile(file, 'vision');
         this.referenceImages.push({ source: 'fileId', value: id, name: file.name, purpose: 'content' });
-      } catch (err) {
-        // Fallback to base64 if the file upload fails.
+      } catch {
+        // Fall back to base64 if the file upload fails.
         const b64 = await new Promise((resolve) => {
           const reader = new FileReader();
-          reader.onload = () => {
-            const dataUrl = String(reader.result || '');
-            resolve(dataUrl.split(',')[1] || '');
-          };
+          reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
           reader.readAsDataURL(file);
         });
         this.referenceImages.push({ source: 'b64', value: b64, name: file.name, purpose: 'content' });
       }
     }
-    // Keep `referenceImage` as a legacy alias pointing at the first one for
-    // the refine flow, so existing code that expects a single reference still works.
     this.referenceImage = this.referenceImages[0] || null;
     this._refreshPanel();
   }
@@ -2901,7 +3232,8 @@ export class TemplateThumbnailModal extends BaseModal {
    * the three fixed sizes plus "auto".
    */
   _buildSizeOptions(opts) {
-    const all = opts.customSizes;
+    // 'auto' = derive the size from the aspect ratio / platform.
+    const all = ['auto', ...(opts.customSizes || []).filter((x) => x !== 'auto')];
     if (this.model === 'gpt-image-2') return all;
     return ['auto', '1024x1024', '1536x1024', '1024x1536'];
   }
@@ -3126,10 +3458,18 @@ export class TemplateThumbnailModal extends BaseModal {
     if (this.selectedIndex >= 0 && this.candidates[this.selectedIndex]) {
       const preview = document.createElement('div');
       preview.className = 'generated-preview';
+      preview.style.position = 'relative';
       const img = document.createElement('img');
       const candidate = this.candidates[this.selectedIndex];
       img.src = candidate.dataUrl || ThumbnailService.b64ToDataUrl(candidate.b64_json);
       preview.appendChild(img);
+      if (this.partialPreview) {
+        const overlay = document.createElement('img');
+        overlay.src = this.partialPreview;
+        overlay.alt = 'Partial preview';
+        overlay.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.85;pointer-events:none;';
+        preview.appendChild(overlay);
+      }
       container.appendChild(preview);
     }
 
@@ -3295,6 +3635,9 @@ export class TemplateThumbnailModal extends BaseModal {
       referenceImageB64: this.referenceImages.length > 0
         ? [selected.b64_json, ...this.referenceImages.filter((r) => r.source === 'b64').map((r) => r.value)]
         : [selected.b64_json],
+      referenceImageUrl: this.referenceImages
+        .filter((r) => r.source === 'url')
+        .map((r) => r.value),
       referenceImageFileId: this.referenceImages
         .filter((r) => r.source === 'fileId')
         .map((r) => r.value),
@@ -3303,16 +3646,19 @@ export class TemplateThumbnailModal extends BaseModal {
 
     try {
       if (this.streaming && this.partialImages > 0) {
-        let partialIndex = 0;
+        const partialIndex = 0;
         await new Promise((resolve, reject) => {
           this.thumbnailService.refineLastImageStream(refineOpts, {
             onPartial: (b64) => {
-              this.partialPreview = { b64, index: partialIndex++ };
+               this.partialPreview = `data:image/png;base64,${b64}`;
               this._refreshPanel();
             },
             onDone: (result) => {
               if (result?.b64_json) {
                 selected.b64_json = result.b64_json;
+                // New bytes from OpenAI in controls.outputFormat; drop the old type so
+                // save falls back to that format instead of the original candidate's.
+                delete selected.mime;
                 selected.revised_prompt = result.revised_prompt || '';
                 selected.dataUrl = ThumbnailService.b64ToDataUrl(result.b64_json);
               }
@@ -3346,6 +3692,9 @@ export class TemplateThumbnailModal extends BaseModal {
         const result = await this.thumbnailService.refineLastImage(refineOpts);
         if (result?.b64_json) {
           selected.b64_json = result.b64_json;
+          // New bytes from OpenAI in controls.outputFormat; drop the old type so
+          // save falls back to that format instead of the original candidate's.
+          delete selected.mime;
           selected.revised_prompt = result.revised_prompt || '';
           selected.dataUrl = ThumbnailService.b64ToDataUrl(result.b64_json);
         }
@@ -3387,7 +3736,13 @@ export class TemplateThumbnailModal extends BaseModal {
 
     const info = document.createElement('div');
     info.className = 'form-section';
-    info.innerHTML = `
+    info.innerHTML = this.savedFree ? `
+      <label>Status</label>
+      <p style="font-size: 13px; color: var(--text-secondary); margin: 0;">
+        ✓ Made free in your browser — no AI credits used<br>
+        ${this._freeInfo ? `Size: ${this.escapeHtml(this._freeInfo)}` : `Platform: ${this.getPlatformLabel()}`}
+      </p>
+    ` : `
       <label>Status</label>
       <p style="font-size: 13px; color: var(--text-secondary); margin: 0;">
         ✓ Thumbnail generated in ${this.generationTime}s<br>
@@ -3483,6 +3838,8 @@ export class TemplateThumbnailModal extends BaseModal {
           this.textOverlay.color,
         );
         selected.b64_json = composited;
+        // Text compositing re-encodes the image as PNG.
+        selected.mime = 'image/png';
         selected.dataUrl = `data:image/png;base64,${composited}`;
         this.isGenerating = false;
       } catch (err) {
@@ -3498,6 +3855,7 @@ export class TemplateThumbnailModal extends BaseModal {
     try {
       const result = await this.thumbnailService.saveToStorage({
         imageB64: selected.b64_json,
+        mime: selected.mime,
         promptUsed: selected.revised_prompt || this.brief,
         presetKey: this.presetKey,
         controls: { ...this.controls },
@@ -3506,13 +3864,27 @@ export class TemplateThumbnailModal extends BaseModal {
       this.savedPromptUsed = selected.revised_prompt || this.brief;
       this.completedAt = result?.job?.completedAt || new Date().toISOString();
       this.revisedPrompt = selected.revised_prompt || '';
+      this.saveNotice = '';
       this.step = 'saved';
       this.isGenerating = false;
       this._refreshPanel();
       this.enableApplyButton();
     } catch (err) {
+      // Cloud save needs a signed-in user + storage. When it is unavailable,
+      // still hand the generated image back to the studio so the user does
+      // not lose the thumbnail they just paid to generate.
+      const reason = err instanceof Error ? err.message : 'Save failed';
+      console.warn('[thumbnail] cloud save failed, applying locally:', reason);
+      this.savedImageUrl = selected.dataUrl || ThumbnailService.b64ToDataUrl(selected.b64_json);
+      this.savedPromptUsed = selected.revised_prompt || this.brief;
+      this.completedAt = new Date().toISOString();
+      this.revisedPrompt = selected.revised_prompt || '';
+      this.saveNotice = /auth/i.test(reason)
+        ? 'Saved on this device only — sign in to keep it in your library.'
+        : `Saved on this device only (cloud save failed: ${reason}).`;
+      this.step = 'saved';
       this.isGenerating = false;
-      this.setError(err instanceof Error ? err.message : 'Save failed');
+      this._error = null;
       this._refreshPanel();
     }
   }
@@ -3522,15 +3894,18 @@ export class TemplateThumbnailModal extends BaseModal {
   _renderLoading() {
     const container = document.createElement('div');
     container.style.cssText = 'display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px;';
+    const message = this.escapeHtml(this.generationMessage || 'Generating thumbnails…');
     container.innerHTML = `
+      ${this.partialPreview ? `<img src="${this.partialPreview}" alt="Generating preview" style="width:100%; border-radius:12px; opacity:0.85;" />` : ''}
       <div class="loading-spinner"></div>
-      <p style="font-size: 13px; color: var(--text-secondary); margin: 0;">Generating thumbnails...</p>
+      <p style="font-size: 13px; color: var(--text-secondary); margin: 0;">${message}</p>
     `;
     return container;
   }
 
   async _goGenerate() {
     if (this._isGeneratingVideo) return;
+    this.savedFree = false;
     this._isGeneratingVideo = true;
     const startTime = performance.now();
     try {
@@ -3540,7 +3915,7 @@ export class TemplateThumbnailModal extends BaseModal {
       } else {
         this.controls = {
           ...this.controls,
-          size: this.customSize && this.customSize !== 'auto' ? this.customSize : (this.controls.size || undefined),
+          size: this.customSize && this.customSize !== 'auto' ? this.customSize : undefined,
           moderation: this.controls.moderation,
         };
         this.partialImages = this.partialImages;
@@ -3562,6 +3937,7 @@ export class TemplateThumbnailModal extends BaseModal {
 
   async _generateVideoThumbnail() {
     this.clearError();
+    this._syncServiceContext();
     const promptText = document.getElementById('thumb-brief')?.value || this.brief;
     this.isGenerating = true;
     this.candidates = [];
@@ -3693,6 +4069,11 @@ export class TemplateThumbnailModal extends BaseModal {
       return;
     }
 
+    if (this.step === 'textoverlay') {
+      this._applyTextOverlay();
+      return;
+    }
+
     // Route to text overlay step first, then actually save.
     this.step = 'textoverlay';
     this._refreshPanel();
@@ -3757,6 +4138,8 @@ export class TemplateThumbnailModal extends BaseModal {
   }
 
   _goClear() {
+    this.savedFree = false;
+    this._freeProject = null;
     this.onClear();
     this.savedImageUrl = '';
     this.savedPromptUsed = '';
@@ -3792,10 +4175,7 @@ export class TemplateThumbnailModal extends BaseModal {
         statusMsg.style.color = 'var(--text-secondary)';
         statusMsg.style.fontStyle = 'italic';
         
-        const missing = [];
-        if (!this.brief?.trim()) missing.push('Enter a thumbnail concept');
-        if (!this.videoThumbEnabled && this.selectedVariantIndex < 0) missing.push('Select a prompt variant');
-        statusMsg.textContent = missing.join(' and ') || 'Complete the steps above to continue';
+        statusMsg.textContent = this.isGenerating ? 'Generating…' : 'Describe your thumbnail to continue';
         footer.appendChild(statusMsg);
       }
     } else if (this.step === 'generate') {
@@ -3860,11 +4240,23 @@ export class TemplateThumbnailModal extends BaseModal {
       applyBtn.textContent = '✍️ Apply & Save';
       applyBtn.addEventListener('click', () => this._applyTextOverlay());
       footer.appendChild(applyBtn);
+    } else if (this.step === 'free') {
+      const backBtn = document.createElement('button');
+      backBtn.className = 'thumb-action-btn thumb-action-secondary';
+      backBtn.textContent = '← Back';
+      backBtn.addEventListener('click', () => { this.step = 'brief'; this._refreshPanel(); });
+      footer.appendChild(backBtn);
+
+      const note = document.createElement('span');
+      note.className = 'thumb-footer-status';
+      note.style.cssText = 'font-size:12px;color:var(--text-secondary);font-style:italic;';
+      note.textContent = 'Free: made in your browser. Use the designer’s button to save it to this studio.';
+      footer.appendChild(note);
     } else if (this.step === 'saved') {
       const backBtn = document.createElement('button');
       backBtn.className = 'thumb-action-btn thumb-action-secondary';
       backBtn.textContent = '← Back';
-      backBtn.addEventListener('click', () => { this.step = 'generate'; this._refreshPanel(); });
+      backBtn.addEventListener('click', () => { this.step = this.savedFree ? 'free' : 'generate'; this._refreshPanel(); });
       footer.appendChild(backBtn);
 
       const clearBtn = document.createElement('button');
@@ -3897,6 +4289,7 @@ export class TemplateThumbnailModal extends BaseModal {
   }
 
   _refreshPanel() {
+    if (!this._panel) return;
     if (this._modelDropdown) {
       this._modelDropdown.destroy();
       this._modelDropdown = null;
@@ -3905,6 +4298,17 @@ export class TemplateThumbnailModal extends BaseModal {
     this._configuratorInstance = null;
     // Replace the body inside its scroll wrapper.
     const newBody = this._renderPanelBody();
+    // An unrelated refresh (dismissing an error, a reference upload finishing) must not remount the free designer:
+    // it would restart from the last exported project and drop unexported edits. Carry the live host across instead.
+    let keptFreeHost = null;
+    if (this.step === 'free' && !this.isGenerating && this._freeMount) {
+      const liveHost = this._panel.querySelector('[data-thumb-free-host]');
+      const freshHost = newBody.querySelector('[data-thumb-free-host]');
+      if (liveHost && freshHost) {
+        freshHost.replaceWith(liveHost);
+        keptFreeHost = liveHost;
+      }
+    }
     const bodyWrap = this._bodyWrap || this._panel.querySelector('.thumb-panel-body');
     if (bodyWrap) {
       bodyWrap.innerHTML = '';
@@ -3938,9 +4342,26 @@ export class TemplateThumbnailModal extends BaseModal {
     } else if (this.step === 'configure') {
       this._mountConfiguratorInstance();
     }
+
+    // The AI wording and the OpenAI key badge describe the paid path only; the free flow says what it is instead.
+    const freeFlow = this.step === 'free' || (this.step === 'saved' && this.savedFree);
+    if (this._subtitle) {
+      this._subtitle.textContent = freeFlow
+        ? 'Design a thumbnail right here in your browser. It is free and uses no AI credits.'
+        : `Generate a custom thumbnail for your ${this.studioOutputType} using AI. Create, refine, and apply it before generation.`;
+    }
+    if (this._keyBadge) this._keyBadge.hidden = freeFlow;
+
+    // The free designer is a React tree inside the body: mount it when its step is shown, release it otherwise.
+    if (this.step === 'free' && !this.isGenerating) {
+      if (!(keptFreeHost && this._freeMount)) this._mountFreeDesigner();
+    } else {
+      this._unmountFreeDesigner();
+    }
   }
 
   _panelClose() {
+    this._unmountFreeDesigner();
     if (this._boundKeydown) {
       document.removeEventListener('keydown', this._boundKeydown);
       this._boundKeydown = null;
@@ -3971,9 +4392,14 @@ export class TemplateThumbnailModal extends BaseModal {
   }
 
   destroy() {
+    this._unmountFreeDesigner();
     if (this._boundKeydown) {
       document.removeEventListener('keydown', this._boundKeydown);
       this._boundKeydown = null;
+    }
+    if (this._modelDropdown) {
+      this._modelDropdown.destroy();
+      this._modelDropdown = null;
     }
     if (typeof super.destroy === 'function') {
       super.destroy();

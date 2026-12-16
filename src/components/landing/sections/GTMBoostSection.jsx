@@ -18,6 +18,7 @@ import {
   categoryBadge,
   metaPill,
   createViewPromptButton,
+  createPersonalizeButton,
   createStyleLink,
   createStudioIcon,
   escapeHtml,
@@ -211,7 +212,8 @@ function createGtmResultCard(demo) {
   const studioIconsHost = card.querySelector('[data-gtm-studio-icons]');
 
   primaryActions.appendChild(createViewPromptButton(demo, handleViewPrompt, { label: 'View Prompt', loadPrompt: loadDemoPrompt }));
-  primaryActions.appendChild(createStyleLink(demo, { label: 'Create This Style', loadPrompt: loadDemoPrompt }));
+  primaryActions.appendChild(createPersonalizeButton(demo, { loadPrompt: loadDemoPrompt }));
+  primaryActions.appendChild(createStyleLink(demo, { label: 'Create This Type of Video', loadPrompt: loadDemoPrompt }));
 
   const target = getCreateTarget(demo);
   const templateId = target.params.template;
@@ -222,6 +224,7 @@ function createGtmResultCard(demo) {
       { route: 'cinema',                    label: 'F', title: 'Open in Cinema Studio',          params: { template: templateId } },
       { route: 'video',                     label: 'V', title: 'Open in Video Studio',           params: { template: templateId } },
       { route: 'image',                     label: 'I', title: 'Open in Image Studio',           params: { template: templateId } },
+      { route: 'personalize', label: 'P', title: 'Personalize this demo — preview it with your own brand', loadPrompt: loadDemoPrompt },
     ];
     studioIcons.forEach((icon) => {
       studioIconsHost.appendChild(
@@ -230,6 +233,7 @@ function createGtmResultCard(demo) {
           params: icon.params || {},
           label: icon.label,
           title: icon.title,
+          loadPrompt: icon.loadPrompt || studioIcons.find((i) => i.route === 'personalize')?.loadPrompt,
         })
       );
     });

@@ -18,6 +18,25 @@
     --shadow-glow: 0 0 20px rgba(217, 255, 0, 0.4);
     --shadow-glow-accent: 0 0 20px rgba(196, 230, 0, 0.4);
     --shadow-3xl: 0 35px 60px -15px rgba(0, 0, 0, 0.8);
+
+    /* Remotion Recorder UI (src/features/recorder): its shadcn colour names, prefixed rr-. */
+    --color-rr-background: #0a0a0a;
+    --color-rr-foreground: #fafafa;
+    --color-rr-popover: #141414;
+    --color-rr-popover-foreground: #fafafa;
+    --color-rr-primary: #d9ff00;
+    --color-rr-primary-foreground: #0a0a0a;
+    --color-rr-secondary: #27272a;
+    --color-rr-secondary-foreground: #fafafa;
+    --color-rr-muted: #27272a;
+    --color-rr-muted-foreground: #a1a1aa;
+    --color-rr-accent: #27272a;
+    --color-rr-accent-foreground: #fafafa;
+    --color-rr-destructive: #b91c1c;
+    --color-rr-destructive-foreground: #fafafa;
+    --color-rr-border: #27272a;
+    --color-rr-input: #3f3f46;
+    --color-rr-ring: #d9ff00;
 }
 
 @layer base {
@@ -72,6 +91,16 @@
 
 .animate-fade-in-up {
     animation: fade-in-up 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+/* Generation notifications slide in from the right (upstream shell, 280ms). */
+@keyframes slide-in-right {
+    from { opacity: 0; transform: translateX(24px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.animate-slide-in-right {
+    animation: slide-in-right 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Thumbnail cards */
@@ -322,8 +351,8 @@
   font-size: 11px;
   font-weight: 700;
   color: rgba(255, 255, 255, 0.85);
-  background: rgba(217, 255, 0, 0.08);
-  border: 1px solid rgba(217, 255, 0, 0.25);
+  background: transparent;
+  border: 1px solid rgba(217, 255, 0, 0.45);
   border-radius: 10px;
   cursor: pointer;
   white-space: nowrap;
@@ -332,8 +361,8 @@
 }
 .btn-personalize:hover {
   color: #ffffff;
-  background: rgba(217, 255, 0, 0.14);
-  border-color: rgba(217, 255, 0, 0.45);
+  background: transparent;
+  border-color: #d9ff00;
   box-shadow: 0 0 14px rgba(217, 255, 0, 0.08);
 }
 .btn-personalize:active {
@@ -350,7 +379,7 @@
   transform: none !important;
 }
 
-/* Secondary action: AI Pick, Tools, Thumbnail */
+/* Secondary action: Tools, Thumbnail */
 .btn-action-secondary {
   display: inline-flex;
   align-items: center;
@@ -370,8 +399,8 @@
 }
 .btn-action-secondary:hover {
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.18);
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.32);
 }
 .btn-action-secondary:active {
   transform: translateY(0) scale(0.98);
@@ -496,3 +525,165 @@
 
 /* MediaDetailView */
 @import "./media-detail.css";
+/* Image, Cinema and Video Studio show a result as an overlay on the page; hide the
+   example gallery below it while a result is up so the two don't overlap. */
+.studio-result-showing > .eg-section,
+.studio-result-showing > .eg-show-more {
+    display: none;
+}
+
+/* ---- Full-screen studio mode (src/lib/studioFocus.js) ----
+   <html data-studio-focus="on"> inside a working studio; data-studio-chrome="shown" when the user turned full screen off. */
+html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) #app > header {
+    display: none !important;
+}
+
+/* The side menu is also the phone drawer (opened by the hamburger), so only hide it on desktop. */
+@media (min-width: 768px) {
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) #app > div > aside[data-app-sidebar] {
+        display: none !important;
+    }
+}
+
+/* The banner picture goes; its <h1> stays for screen readers (visually hidden, still in the page). */
+html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) #content-area .studio-header {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) #content-area :has(> .studio-header:only-child) {
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.studio-focus-toggle {
+    display: none;
+    position: fixed;
+    top: 0; /* a small tab tucked into the very corner, above every studio's own controls */
+    left: 0;
+    z-index: 55;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(15, 15, 18, 0.85);
+    backdrop-filter: blur(8px);
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s, opacity 0.2s;
+}
+
+.studio-focus-toggle:hover,
+.studio-focus-toggle:focus-visible {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+html[data-studio-focus="on"] .studio-focus-toggle {
+    display: inline-flex;
+}
+
+/* Full screen on desktop: icon-only corner tab that covers nothing; the label shows on hover or keyboard focus. */
+@media (min-width: 768px) {
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-toggle {
+        height: 18px;
+        padding: 0 7px;
+        gap: 6px;
+        border-top: 0;
+        border-left: 0;
+        border-radius: 0 0 10px 0;
+        opacity: 0.7;
+    }
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-toggle svg { width: 12px; height: 12px; }
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-toggle .studio-focus-toggle__label { display: none; }
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-toggle:hover,
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-toggle:focus-visible {
+        height: 28px;
+        opacity: 1;
+    }
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-toggle:hover .studio-focus-toggle__label,
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-toggle:focus-visible .studio-focus-toggle__label { display: inline; }
+}
+
+/* With the top bar showing, sit just right of the logo (the side menu is ~68px wide). */
+html[data-studio-focus="on"][data-studio-chrome="shown"] .studio-focus-toggle {
+    top: 12px;
+    bottom: auto;
+    left: 84px;
+}
+
+/* Phones: the menu hamburger keeps the top-left corner. */
+@media (max-width: 767px) {
+    .studio-focus-toggle { top: 12px; bottom: auto; left: 60px; }
+    html[data-studio-focus="on"][data-studio-chrome="shown"] .studio-focus-toggle { left: 104px; } /* after the 32px logo at left 64px */
+}
+
+/* SmartWarmupAI's own tab bar starts at the very corner; leave room for the Menu tab, also while it expands on hover (desktop, full screen). */
+@media (min-width: 768px) {
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) [data-swai-bar] {
+        padding-left: 84px !important; /* room for the tab even while it is expanded on hover */
+    }
+}
+
+/* ---- Alerts bell in full-screen studio mode (src/components/studio/StudioFocusBell.js) ----
+   Full screen hides the top bar, and the real bell lives there. This mirror sits right after the Menu tab. */
+.studio-focus-bell {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 76px; /* clear of the Menu tab even when it is expanded on hover, so the bell never moves under the pointer */
+    z-index: 55;
+    align-items: center;
+    justify-content: center;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 0 0 10px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-top: 0;
+    background: rgba(15, 15, 18, 0.85);
+    backdrop-filter: blur(8px);
+    color: rgba(255, 255, 255, 0.8);
+    cursor: pointer;
+    opacity: 0.7;
+    transition: color 0.15s, border-color 0.15s, opacity 0.2s, height 0.15s;
+}
+.studio-focus-bell svg { width: 12px; height: 12px; }
+.studio-focus-bell:hover,
+.studio-focus-bell:focus-visible { color: #fff; border-color: rgba(255, 255, 255, 0.35); opacity: 1; height: 28px; }
+.studio-focus-bell__badge {
+    margin-left: 4px;
+    min-width: 14px;
+    padding: 0 3px;
+    border-radius: 9999px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 14px;
+    text-align: center;
+}
+.studio-focus-bell[hidden] { display: none !important; }
+/* Only in full screen: with the top bar showing, its own bell is on screen. */
+html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-bell:not([hidden]) { display: inline-flex; }
+/* Phones: the Menu tab keeps the corner (hamburger at the left, Menu tab at left 60px); the bell goes after it. */
+@media (max-width: 767px) {
+    .studio-focus-bell { top: 12px; left: 150px; height: 32px; padding: 0 10px; border-radius: 9999px; border-top: 1px solid rgba(255, 255, 255, 0.12); opacity: 1; }
+    .studio-focus-bell svg { width: 16px; height: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .studio-focus-toggle { transition: none; }
+    .studio-focus-bell { transition: none; }
+}

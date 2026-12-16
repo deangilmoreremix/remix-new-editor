@@ -404,15 +404,9 @@ export async function deleteAsset(assetId, authContext) {
   // Remove the durable original from storage before dropping the row so a
   // "Delete" never leaves the file publicly reachable.
   if (asset?.path) {
-    try {
-      const { error: storageError } = await supabase.storage.from(ASSET_BUCKET).remove([asset.path]);
-      if (storageError) {
-        console.error('[AssetLibrary] Failed to remove stored object:', storageError.message);
-      }
-    } catch (err) {
-      // Storage cleanup must not block the row deletion.
-      console.error('[AssetLibrary] Storage removal threw:', err);
-    }
+    // Storage cleanup must not block the row deletion (deleteUploadedFiles never throws and logs a failure).
+    const { deleteUploadedFiles } = await import('./uploadService.js');
+    await deleteUploadedFiles([asset.path]);
   }
   const { error } = await supabase.from(MEDIA_TABLE).delete().eq('id', assetId);
   if (error) {

@@ -3,18 +3,22 @@
 // Can run standalone or embedded via iframe.
 
 import { mountStudioChrome } from '../lib/studioChrome.js';
-import { listBrands, saveBrand } from '../lib/brandStore.js';
+import { listBrands, saveBrand, resolveBrandId, listCampaigns, listAssets } from '../lib/brandStore.js';
 import { createSafeImage } from '../lib/security.js';
-import { apiCall } from '../lib/brandApi.js';
-import { createLoadingOverlay } from '../lib/loading.js';
+import { analyzeBrand } from '../lib/brandAnalyzer.js';
+import { apiKeyManager } from '../lib/apiKeyManager.js';
+import { AuthModal } from './AuthModal.js';
+import { createStudioHeader } from '../lib/thumbnails.js';
+import { createLoadingOverlay, showToast } from '../lib/loading.js';
 import { navigate, isIframeMode } from '../lib/brandNavigation.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 export function BrandStudio() {
   const container = document.createElement('div');
-  container.className = 'w-full h-full overflow-y-auto bg-app-bg custom-scrollbar';
+  container.className = 'w-full h-full overflow-y-auto bg-app-bg custom-scrollbar flex flex-col items-center';
 
   if (!isIframeMode()) {
-    mountStudioChrome(container, { currentRoute: 'brand', title: 'Brand Studio' });
+    mountStudioChrome(container, { currentRoute: 'brand' });
   }
 
   const state = {
@@ -25,17 +29,58 @@ export function BrandStudio() {
   };
 
   const hero = document.createElement('div');
-  hero.className = 'flex flex-col items-center text-center px-4 pt-12 pb-8 animate-fade-in-up';
-  hero.innerHTML = `
-    <h1 class="text-3xl md:text-5xl font-black text-white tracking-tight mb-3">Brand Studio</h1>
-    <p class="text-secondary text-sm md:text-base max-w-xl">
-      Paste any website URL. We extract the brand DNA and generate on-brand campaigns — locally.
-    </p>
-  `;
+  hero.className = 'w-full max-w-4xl px-4 pt-2 pb-6 animate-fade-in-up';
+  hero.appendChild(createStudioHeader('brand', 'Brand Studio', 'Paste any website URL — get your Brand DNA, on-brand campaigns, product photos and videos'));
   container.appendChild(hero);
 
+  // Brand tools stay in one Studio; the main application navigation exposes only Brand Studio.
+  const tools = document.createElement('section');
+  tools.className = 'w-full max-w-4xl px-4 mb-8';
+  const toolsTitle = document.createElement('h2');
+  toolsTitle.className = 'text-lg font-bold text-white mb-3';
+  toolsTitle.textContent = 'Brand tools';
+  tools.appendChild(toolsTitle);
+  const toolsGrid = document.createElement('div');
+  toolsGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3';
+  toolsGrid.dataset.tour = 'brand-tools'; // guided tours (src/lib/tours)
+  const brandTools = [
+    { route: 'brand-dna', label: 'Brand DNA', description: 'Review and edit your brand identity' },
+    { route: 'campaign', label: 'Campaigns', description: 'Create on-brand campaigns' },
+    { route: 'asset-edit', label: 'Asset Editor', description: 'Edit campaign assets' },
+    { route: 'photo-studio', label: 'Photo Studio', description: 'Create branded photos' },
+    { route: 'animate', label: 'Animate', description: 'Animate branded creative assets' },
+  ];
+  // The Asset Editor needs an asset: open the current brand's most recent one, or send the
+  // user to Campaign Studio to make some first.
+  const openLatestAsset = () => {
+    const brandId = resolveBrandId();
+    const assets = brandId ? listCampaigns(brandId).flatMap((c) => listAssets(c.id)) : [];
+    const latest = assets.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))).at(0);
+    if (latest) return navigate('asset-edit', { id: latest.id, brandId });
+    if (!brandId) return showToast('Analyze a brand first, then create a campaign to edit its assets', 'info');
+    showToast('Create a campaign first to edit its assets', 'info');
+    return navigate('campaign', { brandId });
+  };
+  brandTools.forEach(({ route, label, description }) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'text-left rounded-xl border border-white/10 bg-white/5 p-4 hover:bg-white/10 transition-colors';
+    btn.dataset.help = `brand tool ${route}`;
+    const title = document.createElement('div');
+    title.className = 'text-sm font-bold text-white';
+    title.textContent = label;
+    const detail = document.createElement('div');
+    detail.className = 'text-xs text-secondary mt-2';
+    detail.textContent = description;
+    btn.append(title, detail);
+    btn.addEventListener('click', () => (route === 'asset-edit' ? openLatestAsset() : navigate(route)));
+    toolsGrid.appendChild(btn);
+  });
+  tools.appendChild(toolsGrid);
+
+
   const form = document.createElement('form');
-  form.className = 'w-full max-w-2xl px-4 mb-8 animate-fade-in-up';
+  form.className = 'w-full max-w-4xl px-4 mb-8 animate-fade-in-up';
   form.style.animationDelay = '0.1s';
 
   const inputRow = document.createElement('div');
@@ -60,6 +105,7 @@ export function BrandStudio() {
 
   inputRow.appendChild(input);
   inputRow.appendChild(submitBtn);
+  inputRow.appendChild(createStudioVideoPagesButton({ studioId: 'brand' }));
   form.appendChild(inputRow);
 
   const errorEl = document.createElement('div');
@@ -84,6 +130,8 @@ export function BrandStudio() {
       return;
     }
 
+    if (!apiKeyManager.getMuapiKey()) { AuthModal(() => form.requestSubmit()); return; }
+
     state.loading = true;
     state.error = null;
     submitBtn.disabled = true;
@@ -94,7 +142,8 @@ export function BrandStudio() {
     container.appendChild(overlay);
 
     try {
-      const dna = await apiCall('/api/brand/extract', { url: state.url });
+      // Open-Pomelli's brand-analyzer, run client-side through MuAPI.
+      const dna = await analyzeBrand(state.url);
       const saved = saveBrand(dna);
       overlay.hide();
       navigate('brand-dna', { id: saved.id });
@@ -120,9 +169,10 @@ export function BrandStudio() {
   };
 
   container.appendChild(form);
+  container.appendChild(tools);
 
   const recent = document.createElement('div');
-  recent.className = 'w-full max-w-2xl px-4 mb-8';
+  recent.className = 'w-full max-w-4xl px-4 mb-8';
   if (state.brands.length > 0) {
     const header = document.createElement('div');
     header.className = 'text-xs font-bold text-secondary uppercase tracking-wider mb-3';
@@ -133,11 +183,16 @@ export function BrandStudio() {
     grid.className = 'grid grid-cols-2 sm:grid-cols-3 gap-3';
     state.brands.slice(0, 6).forEach((brand) => {
       const card = document.createElement('div');
-      card.className = 'bg-[#111]/90 backdrop-blur-xl border border-white/10 rounded-xl p-4 cursor-pointer hover:bg-white/[0.06] hover:border-white/10 transition-all';
-      card.innerHTML = `
-        <div class="text-sm font-bold text-white truncate">${brand.brandName || 'Untitled Brand'}</div>
-        <div class="text-xs text-secondary truncate">${brand.industry || 'No industry'}</div>
-      `;
+      card.className = 'bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-xl p-4 cursor-pointer hover:bg-white/[0.06] hover:border-white/10 transition-all';
+      // Scraped / model-written text goes in as text, never as markup.
+      const name = document.createElement('div');
+      name.className = 'text-sm font-bold text-white truncate';
+      name.textContent = brand.brandName || 'Untitled Brand';
+      const industry = document.createElement('div');
+      industry.className = 'text-xs text-secondary truncate';
+      industry.textContent = brand.industry || 'No industry';
+      card.appendChild(name);
+      card.appendChild(industry);
       card.onclick = () => {
         navigate('brand-dna', { id: brand.id });
       };

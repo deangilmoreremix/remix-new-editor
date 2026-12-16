@@ -1,0 +1,11 @@
+{
+ "opts": {
+  "aspect": "16:9",
+  "tag": "still-1080p"
+ },
+ "seconds": 0.266,
+ "ok": true,
+ "width": 1920,
+ "height": 1080,
+ "type": "image/png"
+}

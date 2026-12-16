@@ -19,10 +19,12 @@ const DEFAULTS = {
   lightingPreset: 'Golden Hour',
   colorGrade: 'Teal & Orange',
   cta: '',
+  frameCount: 6,
+  storyBible: '',
 };
 
 let state = { ...DEFAULTS };
-let listeners = new Set();
+const listeners = new Set();
 
 function load() {
   try {

@@ -1,21 +1,23 @@
 import { muapi } from '../lib/muapi.js';
+import { saveGeneration } from '../lib/generationHistory.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { AuthModal } from './AuthModal.js';
 import { createUploadPicker } from './UploadPicker.js';
-import { createHeroSection, getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThumbnailCache } from '../lib/thumbnails.js';
+import { getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThumbnailCache, createStudioHeader } from '../lib/thumbnails.js';
+import { subscribeToGtmThumbnails } from '../lib/gtmThumbnailBridge.js';
 import { mountPersonalizeTrigger, replaceTokensInPrompt } from './personalize/personalizePopover.js';
 import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateThumbnailModal.jsx';
 import { requireEntitlement } from '../lib/clerkEntitlements.js';
-import { mountModelSelector } from '../lib/modelSelectorUI.js';
-import { i2iModels } from '../lib/models.js';
+import { createPill } from './studio/promptComposer.js';
+import { mountUpstreamModelPicker } from './upstream-picker/mountUpstreamModelPicker.jsx';
 import { createSafeImage } from '../lib/security.js';
 import { getAssetsForStudio } from '../data/exampleGalleryAssets.js';
 import ExampleGallery from './studios/ExampleGallery.js';
-import { openSocialPublish } from '../lib/socialPublishHelpers.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
-import { openMonetizationHub } from '../lib/monetizationIntegration.js';
+import { showToast } from '../lib/loading.js';
+import { createActionRow, arrangeActionRow, createAdvancedPanel, createStudioActionBar } from './studio/actionRow.js';
 
 const STYLE_PRESETS = [
   'Realistic', 'DigitalCam', 'Quiet luxury', 'FashionShow', '90s Grain', 'Sunset beach',
@@ -317,6 +319,9 @@ export async function InfluencerStudio() {
   let selectedFormat = FORMAT_PRESETS[0];
   let selectedModel = { id: 'higgsfield-soul-image-to-image', name: 'Influencer Image' };
   let customThumbnailUrl = getCustomThumbnailFromCache('influencer-studio');
+  // GTM Boost → "Make Thumbnail" saves the image for this studio; keep the
+  // in-memory copy in sync so the next generation uses it.
+  subscribeToGtmThumbnails(({ imageUrl }) => { customThumbnailUrl = imageUrl; }, { studioId: 'influencer-studio' });
   let styleIntensity = 70;
   let seedLocked = false;
   const currentSeed = Math.floor(Math.random() * 999999999);
@@ -338,31 +343,54 @@ export async function InfluencerStudio() {
   const TAGS_VISIBLE = 7;
 
   const header = document.createElement('div');
-  header.className = 'mb-8 animate-fade-in-up text-center w-full max-w-xl';
-  const influBanner = createHeroSection('influencer', 'h-32 md:h-44 mb-4');
-  if (influBanner) {
-    const bannerText = document.createElement('div');
-    bannerText.className = 'absolute bottom-0 left-0 right-0 p-5 z-10';
-    bannerText.innerHTML = '<h1 class="text-2xl md:text-4xl font-black text-white tracking-tight mb-2">AI Influencer Studio</h1><p class="text-white/60 text-sm max-w-md">Generate social content with 20+ fashion presets and format templates</p>';
-    influBanner.appendChild(bannerText);
-    header.appendChild(influBanner);
-  }
+  header.className = 'animate-fade-in-up text-center w-full';
+  header.appendChild(createStudioHeader('influencer', 'AI Influencer Studio', 'Design a consistent AI influencer and their content'));
   container.appendChild(header);
 
+  // Model picker: a pill that opens the upstream split-pane picker (provider sidebar,
+  // search, mode tabs). Only models that take one photo + a prompt are offered; tool
+  // models that need a second image (Face Swap, Dress Change...) or no prompt at all
+  // live in the studios built for them.
+  const supportsPhotoAndPrompt = (entry) => {
+    const m = entry.variantsByMode.i2i?.model;
+    return Boolean(m)
+      && m.hasPrompt !== false
+      && !m.swapField
+      && ['image_url', 'images_list', undefined].includes(m.imageField);
+  };
   const modelSelectorContainer = document.createElement('div');
-  modelSelectorContainer.className = 'w-full max-w-xl mb-6';
+  modelSelectorContainer.className = 'w-full mb-4 flex justify-start relative';
+  modelSelectorContainer.dataset.help = 'model';
+  modelSelectorContainer.dataset.tour = 'model'; // guided tours (src/lib/tours)
+  const modelPill = createPill({ label: selectedModel.name || selectedModel.id, title: 'Model' });
+  modelPill.setAttribute('aria-haspopup', 'dialog');
+  let modelPicker = null;
+  modelPill.addEventListener('click', () => {
+    if (modelPicker) { modelPicker.close(); return; }
+    modelPicker = mountUpstreamModelPicker({
+      kind: 'image',
+      anchor: modelPill,
+      selectedModelId: selectedModel.id,
+      entryFilter: supportsPhotoAndPrompt,
+      preferBelow: true,
+      onSelect: (entry) => {
+        const variant = entry.variantsByMode.i2i;
+        if (!variant) return;
+        selectedModel = variant.model;
+        modelPill.setLabel(variant.model.name || variant.model.id);
+        modelPicker?.close();
+      },
+      onClose: () => { modelPicker = null; modelPill.setAttribute('aria-expanded', 'false'); modelPill.setActive?.(false); },
+    });
+    modelPill.setAttribute('aria-expanded', 'true');
+    modelPill.setActive?.(true);
+    modelPicker.open();
+  });
+  modelSelectorContainer.appendChild(modelPill);
   container.appendChild(modelSelectorContainer);
 
-  mountModelSelector(modelSelectorContainer, {
-    models: i2iModels,
-    selectedModelId: selectedModel.id,
-    onSelectModel: (model) => {
-      selectedModel = model;
-    },
-  });
-
   const formCard = document.createElement('div');
-  formCard.className = 'w-full max-w-xl bg-[#111]/80 backdrop-blur-xl border border-white/10 rounded-2xl p-6 flex flex-col gap-5 animate-fade-in-up';
+  formCard.className = 'w-full bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] md:rounded-[2.5rem] p-4 md:p-8 flex flex-col gap-5 shadow-3xl animate-fade-in-up';
   formCard.style.animationDelay = '0.15s';
 
   const uploadRow = document.createElement('div');
@@ -389,6 +417,8 @@ export async function InfluencerStudio() {
     browsePexelsImages({
       title: 'Select Reference Photo',
       studioName: 'Influencer Studio',
+      button: pexelsBtn,
+      onRemove: () => { picker.clear(); uploadHint.textContent = 'Upload reference photo or video'; },
       onSelect: (asset) => {
         uploadedUrl = asset.src?.large || asset.src?.original || asset.url;
         uploadHint.textContent = 'Media from Pexels';
@@ -428,6 +458,7 @@ export async function InfluencerStudio() {
   tabRow.className = 'flex gap-1';
   Object.keys(TABS_CONFIG).forEach((key) => {
     const tabBtn = document.createElement('button');
+    tabBtn.dataset.help = 'builder tab';
     tabBtn.type = 'button';
     tabBtn.textContent = TABS_CONFIG[key].label;
     tabBtn.dataset.tabKey = key;
@@ -490,6 +521,7 @@ export async function InfluencerStudio() {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.dataset.optId = opt.id;
+        btn.dataset.help = 'trait option';
         btn.className = isSelected
           ? 'group relative aspect-square rounded-xl overflow-hidden border-2 border-white/80 ring-1 ring-white/30 shadow-lg transition-all'
           : 'group relative aspect-square rounded-xl overflow-hidden border border-white/[0.08] hover:border-white/25 transition-all';
@@ -564,6 +596,7 @@ export async function InfluencerStudio() {
 
   const formatRow = document.createElement('div');
   formatRow.className = 'flex gap-2 flex-wrap';
+  formatRow.dataset.help = 'content format';
   FORMAT_PRESETS.forEach((f) => {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -641,6 +674,7 @@ export async function InfluencerStudio() {
   STYLE_PRESETS.forEach(style => {
     const btn = document.createElement('button');
     btn.type = 'button';
+    btn.dataset.help = 'style preset';
     btn.className = 'flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[10px] font-bold transition-all border';
     const gradient = STYLE_GRADIENTS[style] || 'linear-gradient(135deg, #333, #666)';
     const isActive = style === selectedStyle;
@@ -702,21 +736,7 @@ export async function InfluencerStudio() {
   }
 
   const promptInput = document.createElement('textarea');
-    const modelPickerBtn = document.createElement('button');
-    modelPickerBtn.type = 'button';
-    modelPickerBtn.textContent = 'AI Pick';
-    modelPickerBtn.title = 'Open intelligent model picker';
-    modelPickerBtn.setAttribute('aria-label', 'Open model picker');
-    modelPickerBtn.className = 'btn-action-secondary shrink-0';
-    modelPickerBtn.addEventListener('click', () => {
-      openModelPicker({
-        currentModelId: selectedModel.id,
-        onSelectModel: (modelId) => {
-          selectedModel = i2iModels.find(m => m.id === modelId) || selectedModel;
-        }
-      }).catch((err) => console.error('[ModelPicker] open failed:', err));
-    });
-    formCard.appendChild(modelPickerBtn);
+  promptInput.setAttribute('data-studio-prompt', '');
   promptInput.className = 'w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder:text-muted focus:outline-none focus:border-primary/50 transition-colors resize-none';
   promptInput.rows = 2;
   promptInput.placeholder = 'Additional instructions (optional)';
@@ -727,15 +747,15 @@ export async function InfluencerStudio() {
   try {
     const { consumeAndApply } = await import('../lib/examplesRail.js');
     consumeAndApply('influencer', (staged) => {
-      if (staged.model) selectedModel = staged.model;
+      if (staged.model) { selectedModel = staged.model; modelPill.setLabel(staged.model.name || staged.model.id); }
       if (staged.prompt) {
         promptInput.value = staged.prompt;
         promptInput.dispatchEvent(new Event('input', { bubbles: true }));
       }
     });
-  } catch (e) { console.error('[InfluencerStudio] prefill failed', e); }
+  } catch (e) { /* ignore prefill failure */ }
 
-  // Enhancement tools overflow menu (GTM Boost, Recipes, Monetize, Prompts)
+  // Enhancement tools overflow menu (GTM Boost, Recipes, Prompts)
   const enhanceMenu = document.createElement('div');
   enhanceMenu.className = 'overflow-menu shrink-0';
   enhanceMenu.innerHTML = `
@@ -745,7 +765,6 @@ export async function InfluencerStudio() {
     <div class="overflow-menu__panel">
       <button type="button" class="overflow-menu__item" data-enhance="gtm">🎯 GTM Boost</button>
       <button type="button" class="overflow-menu__item" data-enhance="recipe">📋 Recipes</button>
-      <button type="button" class="overflow-menu__item" data-enhance="monetize">💼 Monetize</button>
       <button type="button" class="overflow-menu__item" data-enhance="prompts">📚 Prompts</button>
     </div>
   `;
@@ -772,15 +791,12 @@ export async function InfluencerStudio() {
             promptInput.value = prompt;
             promptInput.dispatchEvent(new Event('input', { bubbles: true }));
             promptInput.focus();
-          });
-        }).catch((err) => console.error('[InfluencerStudio] GTM Boost failed:', err));
+          }, { basePrompt: promptInput.value });
+        }).catch(() => {});
       } else if (action === 'recipe') {
         openRecipeModal({
-          onRunRecipe: (url) => {
-          }
-        }).catch((err) => console.error('[Recipe] open failed:', err));
-      } else if (action === 'monetize') {
-        openMonetizationHub().catch((err) => console.error('[Monetization] open failed:', err));
+          studio: 'influencer'
+          }).catch(() => {});
       } else if (action === 'prompts') {
         openPromptGallery({
           appTheme: 'influencer-studio',
@@ -789,7 +805,7 @@ export async function InfluencerStudio() {
             promptInput.dispatchEvent(new Event('input', { bubbles: true }));
             promptInput.focus();
           }
-        }).catch((err) => console.error('[PromptGallery] open failed:', err));
+          }).catch(() => {});
       }
       enhanceMenu.classList.remove('is-open');
     });
@@ -808,14 +824,12 @@ export async function InfluencerStudio() {
   toolbar.appendChild(enhanceMenu);
   formCard.appendChild(toolbar);
 
-  const personalizeControls = document.createElement('div');
-  personalizeControls.className = 'flex items-center gap-2';
-  mountPersonalizeTrigger({
-      controlsContainer: personalizeControls,
+  const actionRow = createActionRow();
+  const personalizeHandle = mountPersonalizeTrigger({
+      controlsContainer: actionRow,
       getTextarea: () => promptInput,
       appId: 'influencer-studio',
   });
-  formCard.appendChild(personalizeControls);
 
   const thumbBtn = document.createElement('button');
   thumbBtn.type = 'button';
@@ -842,18 +856,21 @@ export async function InfluencerStudio() {
     mountThumbnailModal(modal);
     modal.open();
   });
-  formCard.appendChild(thumbBtn);
+  // Action row — unified Image Studio layout (Thumbnail · Advanced · Tools · Personalize)
+  const advanced = createAdvancedPanel({ id: 'influencer-advanced-btn', elements: [intensityRow, seedRow] });
+  arrangeActionRow(actionRow, { thumbnail: thumbBtn, advanced: advanced.button, personalize: personalizeHandle?.button });
 
   const genBtn = document.createElement('button');
-genBtn.type = 'button';
+ genBtn.type = 'button';
   genBtn.className = 'btn-primary-modern w-full px-[14px] py-2 min-h-[40px] text-[13px] font-bold rounded-2xl inline-flex items-center justify-center gap-1.5 transition-all mt-2';
   genBtn.textContent = 'Generate Content';
   genBtn.setAttribute('aria-label', 'Generate content');
-  formCard.appendChild(genBtn);
+  formCard.appendChild(createStudioActionBar({ row: actionRow, generate: genBtn }));
+  formCard.appendChild(advanced.panel);
   container.appendChild(formCard);
 
   const previewCard = document.createElement('div');
-  previewCard.className = 'w-full max-w-xl bg-[#111]/80 backdrop-blur-xl border border-white/10 rounded-2xl p-6 flex flex-col gap-4 animate-fade-in-up';
+  previewCard.className = 'w-full bg-card-bg/80 backdrop-blur-xl border border-white/10 rounded-2xl p-6 flex flex-col gap-4 animate-fade-in-up';
   previewCard.style.animationDelay = '0.2s';
 
   const previewHeader = document.createElement('div');
@@ -861,6 +878,7 @@ genBtn.type = 'button';
 
   const arGroup = document.createElement('div');
   arGroup.className = 'flex gap-0.5 bg-white/5 border border-white/10 rounded-xl p-1';
+  arGroup.dataset.help = 'aspect ratio';
   ['3:4', '1:1', '9:16', '16:9'].forEach((r) => {
     const arBtn = document.createElement('button');
     arBtn.type = 'button';
@@ -901,6 +919,18 @@ genBtn.type = 'button';
     refreshTagsBar();
   };
   actionGroup.appendChild(shuffleActionBtn);
+
+  // Reset clears every chosen attribute (upstream's builder Reset).
+  const resetBtn = document.createElement('button');
+  resetBtn.type = 'button';
+  resetBtn.textContent = 'Reset';
+  resetBtn.className = 'px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-gray-400 hover:text-white hover:bg-white/10 transition-all';
+  resetBtn.onclick = () => {
+    Object.keys(selectedOptions).forEach((key) => delete selectedOptions[key]);
+    refreshAttrGrid();
+    refreshTagsBar();
+  };
+  actionGroup.appendChild(resetBtn);
 
   const previewGenBtn = document.createElement('button');
   previewGenBtn.type = 'button';
@@ -977,6 +1007,7 @@ genBtn.type = 'button';
       pill.type = 'button';
       pill.className = 'h-[22px] px-2 rounded-md bg-white/[0.07] hover:bg-white/[0.13] border border-white/[0.10] text-[11px] font-medium text-gray-200 whitespace-nowrap transition-all cursor-pointer';
       pill.textContent = tag.label;
+      pill.dataset.help = 'trait tag';
 
       pillWrap.appendChild(tooltip);
       pillWrap.appendChild(pill);
@@ -990,6 +1021,7 @@ genBtn.type = 'button';
       const moreBtn = document.createElement('button');
       moreBtn.type = 'button';
       moreBtn.textContent = showAllTags ? 'hide' : 'show more';
+      moreBtn.dataset.help = 'show more tags';
       moreBtn.className = 'h-[22px] px-2 rounded-md bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-[11px] text-gray-500 hover:text-gray-300 whitespace-nowrap transition-all cursor-pointer';
       moreBtn.onclick = () => {
         showAllTags = !showAllTags;
@@ -1004,7 +1036,7 @@ genBtn.type = 'button';
   container.appendChild(previewCard);
 
   const genArea = document.createElement('div');
-  genArea.className = 'w-full max-w-xl mt-4';
+  genArea.className = 'w-full mt-4';
   const genWrapper = document.createElement('div');
   genWrapper.className = 'flex gap-3 items-center';
 
@@ -1016,7 +1048,7 @@ genBtn.type = 'button';
   container.appendChild(genArea);
 
   const resultArea = document.createElement('div');
-  resultArea.className = 'w-full max-w-xl mt-6 hidden';
+  resultArea.className = 'w-full mt-6 hidden';
   resultArea.setAttribute('role', 'status');
   resultArea.setAttribute('aria-live', 'polite');
   container.appendChild(resultArea);
@@ -1038,6 +1070,9 @@ genBtn.type = 'button';
 
   const renderHistory = () => {
     historyList.innerHTML = '';
+    const count = generationHistory.length;
+    historyLabel.textContent = `Generated · ${count} character${count === 1 ? '' : 's'}`;
+    historyLabel.className = 'text-[9px] font-bold text-muted uppercase tracking-widest mb-2 text-center px-1';
     generationHistory.slice(0, 50).forEach((entry, idx) => {
       const thumb = document.createElement('div');
       thumb.className = `relative group/thumb cursor-pointer rounded-xl overflow-hidden border-2 transition-all duration-300 ${idx === 0 ? 'border-primary shadow-glow' : 'border-white/10 hover:border-white/30'}`;
@@ -1081,7 +1116,7 @@ genBtn.type = 'button';
         }
         resultArea.classList.remove('hidden');
         resultArea.innerHTML = `
-          <div class="bg-[#111]/80 border border-white/10 rounded-2xl p-4 animate-fade-in-up">
+          <div class="bg-card-bg/80 border border-white/10 rounded-2xl p-4 animate-fade-in-up">
             <img src="${entry.url}" class="w-full rounded-xl mb-3">
             <div class="flex gap-3">
               <a href="${entry.url}" download class="flex-1 btn-secondary-modern py-2.5 rounded-xl font-bold text-sm text-center hover:shadow-glow transition-all">Download</a>
@@ -1118,7 +1153,10 @@ genBtn.type = 'button';
 
   genBtn.onclick = async () => {
     if (!(await requireEntitlement())) return;
-    if (!uploadedUrl) { alert('Upload a photo first'); return; }
+    if (!uploadedUrl) {
+      showToast('Upload a photo first', 'error');
+      return;
+    }
     const apiKey = apiKeyManager.getMuapiKey();
     if (!apiKey) { AuthModal(() => genBtn.click()); return; }
 
@@ -1135,7 +1173,7 @@ genBtn.type = 'button';
         style: selectedStyle,
         style_intensity: styleIntensity / 100,
         aspect_ratio: selectedFormat.ar,
-        customThumbnailUrl: customThumbnailUrl || undefined,
+        thumbnail_url: customThumbnailUrl || undefined,
       };
       if (seedLocked) params.seed = currentSeed;
       const result = await muapi.generateI2I(params);
@@ -1151,16 +1189,25 @@ genBtn.type = 'button';
         placeholderContent.classList.add('hidden');
         resultArea.classList.add('hidden');
         addToHistory({ id: Date.now(), url: result.url, prompt, style: selectedStyle, timestamp: Date.now() });
+        saveGeneration({
+          studio: 'influencer',
+          type: 'image',
+          url: result.url,
+          prompt,
+          model: selectedModel.id,
+          parameters: { style: selectedStyle, style_intensity: styleIntensity / 100, aspect_ratio: selectedFormat.ar, seed_locked: seedLocked },
+        });
+        showToast('Influencer content generated!', 'success');
       }
     } catch (err) {
-      alert(`Error: ${err.message}`);
+      showToast(`Error: ${err.message}`, 'error');
     } finally {
       genBtn.disabled = false;
       genBtn.textContent = 'Generate Content';
     }
   };
 
-    const galleryAssets = getAssetsForStudio('influencer');
+    const galleryAssets = getAssetsForStudio('influencer', { limit: Infinity });
     if (galleryAssets.length > 0) {
       const gallery = ExampleGallery({ studioId: 'influencer', assets: galleryAssets, maxCards: 28 });
       container.appendChild(gallery);

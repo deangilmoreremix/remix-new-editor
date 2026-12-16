@@ -61,6 +61,19 @@ vi.mock('../../src/lib/editor/captionActions.js', () => ({
 
 // Mock thumbnail modal dependencies
 vi.mock('../../src/lib/thumbnails.js', () => ({
+  createEditorBanner: vi.fn(() => document.createElement('div')),
+  demoteBannerHeading: vi.fn((el) => {
+    const h = el.querySelector('h1');
+    if (h) { const d = document.createElement('div'); d.textContent = h.textContent; h.replaceWith(d); }
+    return el;
+  }),
+  createStudioHeader: vi.fn((_id, title = '', subtitle = '') => {
+    const el = document.createElement('div');
+    el.innerHTML = `<h1></h1><p></p>`;
+    el.querySelector('h1').textContent = title;
+    el.querySelector('p').textContent = subtitle;
+    return el;
+  }),
   getTemplateThumbnailCandidates: vi.fn((template) => ['/thumb.png']),
   saveCustomThumbnailToCache: vi.fn(),
   clearCustomThumbnailCache: vi.fn(),
@@ -152,6 +165,7 @@ vi.mock('../../src/lib/modelSelectorUI.js', () => ({
 
 vi.mock('../../src/lib/templateEngine.js', () => ({
   getNicheTerms: vi.fn(() => []),
+  detectNiche: vi.fn(() => 'general-business'),
   enrichPromptString: vi.fn((p) => p),
   deriveEngineInputFromTemplate: vi.fn(() => ({})),
   composeNegativePrompt: vi.fn(() => ''),
@@ -181,10 +195,6 @@ vi.mock('../../src/lib/recipeIntegration.js', () => ({
   openRecipeModal: vi.fn(() => Promise.resolve()),
 }));
 
-vi.mock('../../src/lib/monetizationIntegration.js', () => ({
-  openMonetizationHub: vi.fn(() => Promise.resolve()),
-}));
-
 vi.mock('../../src/lib/uiIntegration.js', () => ({
   fetchGTMTemplateContext: vi.fn(() => null),
   openGTMPromptModal: vi.fn(() => {}),
@@ -206,12 +216,38 @@ vi.mock('../../src/lib/supabase.js', () => ({
   },
 }));
 
+// Real loading helpers, with showToast wrapped so a test can see which toasts were shown.
+vi.mock('../../src/lib/loading.js', async (importOriginal) => {
+  const actual: any = await importOriginal();
+  return { ...actual, showToast: vi.fn((...args: any[]) => actual.showToast(...args)) };
+});
+
+// The Video Studio model picker needs the full upstream UI; capture its
+// options so a test can make a deliberate model pick through onPick.
+const modelPickerState = vi.hoisted(() => ({ lastOptions: null as any }));
+vi.mock('../../src/lib/templateMedia.js', async (importOriginal) => {
+  const actual: any = await importOriginal();
+  // Real picker by default; a test can capture the next call instead.
+  return { ...actual, openStudioModelPicker: vi.fn((opts) => actual.openStudioModelPicker(opts)) };
+});
+
+// Captures the options passed to createUploadPicker so tests can invoke the
+// selection callback directly (the real picker needs a browser file dialog).
+const uploadPickerState = vi.hoisted(() => ({ lastOptions: null, pickers: [] }));
+
 vi.mock('../../src/components/UploadPicker.js', () => ({
-  createUploadPicker: vi.fn(() => ({
-    panel: document.createElement('div'),
-    open: vi.fn(),
-    close: vi.fn(),
-  })),
+  createUploadPicker: vi.fn((opts) => {
+    uploadPickerState.lastOptions = opts;
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    const panel = document.createElement('div');
+    panel.className = 'upload-picker-panel';
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    panel.appendChild(fileInput);
+    uploadPickerState.pickers.push({ trigger, opts });
+    return { trigger, panel, reset: vi.fn(), open: vi.fn(), close: vi.fn() };
+  }),
 }));
 
 vi.mock('../../src/components/modals/TemplateThumbnailModal.jsx', () => ({
@@ -228,7 +264,24 @@ describe('TemplateStudio feature tests', () => {
   let container;
   let localStorageMock;
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    uploadPickerState.pickers.length = 0;
+    uploadPickerState.lastOptions = null;
+    // Reset cross-test mock state. Without this, `mockReturnValueOnce`
+    // values and muapi call history leak between tests, so a later mount
+    // can consume a stale template and generation never reaches the
+    // expected muapi method. `mockReset()` restores the original mock
+    // factory implementation *and* clears queued one-time values.
+    const { muapi } = await import('../../src/lib/muapi.js');
+    const { getTemplateById } = await import('../../src/lib/templates.js');
+    const { saveGeneration } = await import('../../src/lib/generationHistory.js');
+
+    vi.mocked(getTemplateById).mockReset();
+    vi.mocked(saveGeneration).mockReset();
+    Object.values(muapi).forEach((fn) => {
+      if (fn && typeof fn.mockReset === 'function') fn.mockReset();
+    });
+
     container = document.createElement('div');
     container.id = 'app';
     document.body.appendChild(container);
@@ -361,7 +414,7 @@ describe('TemplateStudio feature tests', () => {
     advancedBtn.click();
     await new Promise(r => setTimeout(r, 50));
 
-    expect(advancedBtn.textContent).toBe('Hide Advanced Controls');
+    expect(advancedBtn.textContent.trim()).toBe('Less');
     expect(advControls.classList.contains('hidden')).toBe(false);
   });
 
@@ -424,12 +477,11 @@ describe('TemplateStudio feature tests', () => {
     expect(backBtn).not.toBeNull();
   });
 
-  it('renders nav header with studio links', async () => {
+  it('does not render its own studio links (side menu is the only menu)', async () => {
     mount();
     await new Promise(r => setTimeout(r, 50));
 
-    const navBtns = container.querySelectorAll('[data-nav]');
-    expect(navBtns.length).toBeGreaterThan(5);
+    expect(container.querySelectorAll('[data-nav]').length).toBe(0);
   });
 
   it('renders input fields for image upload templates', async () => {
@@ -479,15 +531,6 @@ describe('TemplateStudio feature tests', () => {
     promptInput.value = 'cinematic restaurant scene';
     promptInput.dispatchEvent(new Event('input', { bubbles: true }));
 
-    // Mock the image upload state
-    const imageInput = container.querySelector('input[type="file"]');
-    if (imageInput) {
-      const dt = new DataTransfer();
-      dt.items.add(new File([''], 'test.jpg', { type: 'image/jpeg' }));
-      imageInput.files = dt.files;
-      imageInput.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-
     const genBtn = Array.from(container.querySelectorAll('button')).find(btn => btn.textContent?.includes('Generate'));
     genBtn.click();
     
@@ -500,8 +543,9 @@ describe('TemplateStudio feature tests', () => {
     mount();
     await new Promise(r => setTimeout(r, 50));
 
-    const videoUploadBtn = container.querySelector('#videoUploadBtn');
-    expect(videoUploadBtn).not.toBeNull();
+    // Video templates expose the Video Studio source-video picker.
+    const videoField = container.querySelector('.template-media-field[data-media-kind="video"]');
+    expect(videoField).not.toBeNull();
   });
 
   it('renders AI captions button for video templates', async () => {
@@ -535,6 +579,7 @@ describe('TemplateStudio feature tests', () => {
   });
 
   it('closes model picker dropdown on second click', async () => {
+    document.querySelectorAll('.upstream-model-picker').forEach(h => h.remove());
     mount();
     await new Promise(r => setTimeout(r, 50));
 
@@ -542,17 +587,25 @@ describe('TemplateStudio feature tests', () => {
     modelBtn.click();
     await new Promise(r => setTimeout(r, 100));
 
-    let dropdown = container.querySelector('[role="listbox"]');
-    expect(dropdown).not.toBeNull();
-    expect(dropdown.classList.contains('opacity-100')).toBe(true);
+    // The Video Studio model picker mounts in a fixed host on <body>.
+    for (let i = 0; i < 20 && !document.querySelector('.upstream-model-picker'); i++) await new Promise(r => setTimeout(r, 50));
+    expect(document.querySelector('.upstream-model-picker')).not.toBeNull();
 
     modelBtn.click();
     await new Promise(r => setTimeout(r, 100));
 
-    dropdown = container.querySelector('[role="listbox"]');
-    // Dropdown should still exist but be hidden
-    expect(dropdown).not.toBeNull();
-    expect(dropdown.classList.contains('opacity-0')).toBe(true);
+    expect(document.querySelector('.upstream-model-picker')).toBeNull();
+  });
+
+  it('uses the Video Studio model picker for video templates', async () => {
+    document.querySelectorAll('.upstream-model-picker').forEach(h => h.remove());
+    mount();
+    await new Promise(r => setTimeout(r, 50));
+    container.querySelector('#templateModelTrigger').click();
+    for (let i = 0; i < 20 && !document.querySelector('.upstream-model-picker'); i++) await new Promise(r => setTimeout(r, 50));
+    const host = document.querySelector('.upstream-model-picker');
+    expect(host).not.toBeNull();
+    host.remove();
   });
 
   it('handles template not found with error message', async () => {
@@ -614,5 +667,482 @@ describe('TemplateStudio feature tests', () => {
 
     const retryBtn = container.querySelector('#retry-btn');
     expect(retryBtn).not.toBeNull();
+  });
+
+  // ─────────────────────────────────────────────────────────
+  // Regression: isGenerating lockup after error
+  // After a generation error, isGenerating must be reset to false
+  // and the generate button must be re-enabled.
+  // ─────────────────────────────────────────────────────────
+  it('resets isGenerating and re-enables generate button after generation error', async () => {
+    const { muapi } = await import('../../src/lib/muapi.js');
+    vi.mocked(muapi.generateImage).mockRejectedValueOnce(new Error('Generation failed'));
+
+    const element = TemplateStudio('movie-poster');
+    container.innerHTML = '';
+    container.appendChild(element);
+    await new Promise(r => setTimeout(r, 50));
+
+    const allInputs = container.querySelectorAll('input');
+    const promptInput = Array.from(allInputs).find(input => !input.hasAttribute('data-advanced-field'));
+    promptInput.value = 'test prompt';
+    promptInput.dispatchEvent(new Event('input', { bubbles: true }));
+
+    const genBtn = Array.from(container.querySelectorAll('button')).find(btn => btn.textContent?.includes('Generate'));
+    genBtn.click();
+    await new Promise(r => setTimeout(r, 300));
+
+    // After error: button must be re-enabled
+    expect(genBtn.disabled).toBe(false);
+    expect(genBtn.textContent).toBe('Generate');
+  });
+
+  // ─────────────────────────────────────────────────────────
+  // Regression: image input validation uses actual input name
+  // The validation must look up the image input by type, not
+  // hardcode 'image_url' as the param key.
+  // ─────────────────────────────────────────────────────────
+  it('validates image upload using the actual input name, not hardcoded image_url', async () => {
+    // Template with an image input named 'custom_reference_image' (not 'image_url')
+    // Must include a text prompt input so the prompt validation passes first.
+    const { getTemplateById } = await import('../../src/lib/templates.js');
+    vi.mocked(getTemplateById).mockReturnValue({
+      id: 'custom-img-template',
+      name: 'Custom Image Template',
+      description: 'Test',
+      outputType: 'image',
+      category: 'Design',
+      modelType: 'i2i',
+      model: 'flux-i2i',
+      inputs: [
+        { name: 'prompt', type: 'textarea', label: 'Prompt' },
+        { name: 'custom_reference_image', type: 'image', label: 'Reference' },
+      ],
+      defaultParams: {},
+    });
+
+    const element = TemplateStudio('custom-img-template');
+    container.innerHTML = '';
+    container.appendChild(element);
+    await new Promise(r => setTimeout(r, 50));
+
+    // Fill in the prompt so prompt validation passes and we reach image validation
+    const promptInput = container.querySelector('textarea');
+    promptInput.value = 'test prompt';
+    promptInput.dispatchEvent(new Event('input', { bubbles: true }));
+
+    const genBtn = Array.from(container.querySelectorAll('button')).find(btn => btn.textContent?.includes('Generate'));
+    genBtn.click();
+    await new Promise(r => setTimeout(r, 100));
+
+    // Should show "upload an image" error using the actual input name lookup
+    const inlineError = container.querySelector('.ts-inline-error');
+    expect(inlineError).not.toBeNull();
+    expect(inlineError.textContent).toContain('upload an image');
+  });
+
+  // ─────────────────────────────────────────────────────────
+  // Model routing: each modelType must dispatch to the correct
+  // muapi method.
+  // ─────────────────────────────────────────────────────────
+
+  function buildTemplate(overrides) {
+    return {
+      id: 'routing-test',
+      name: 'Routing Test',
+      description: 'Model routing test',
+      outputType: overrides.outputType || 'video',
+      category: 'Test',
+      modelType: overrides.modelType || 't2v',
+      model: overrides.model || 'kling-v2.6-pro-t2v',
+      inputs: [{ name: 'prompt', type: 'textarea', label: 'Prompt' }],
+      defaultParams: {},
+      ...overrides,
+    };
+  }
+
+  async function mountAndGenerate(template) {
+    const { getTemplateById } = await import('../../src/lib/templates.js');
+    vi.mocked(getTemplateById).mockReturnValue(template);
+
+    const element = TemplateStudio(template.id);
+    container.innerHTML = '';
+    container.appendChild(element);
+    await new Promise(r => setTimeout(r, 50));
+
+    const promptInput = container.querySelector('textarea');
+    promptInput.value = 'test prompt';
+    promptInput.dispatchEvent(new Event('input', { bubbles: true }));
+
+    const genBtn = Array.from(container.querySelectorAll('button')).find(btn => btn.textContent?.includes('Generate'));
+    genBtn.click();
+    await new Promise(r => setTimeout(r, 300));
+  }
+
+  /**
+   * Opens the upload picker for the media input matching `labelText` and
+   * invokes the picker's onSelect callback with a fake URL, populating
+   * formState so generation validation passes.
+   */
+  async function supplyUpload(kind, url) {
+    // Each media input renders one persistent Video Studio upload picker
+    // inside a `.template-media-field` row; select through that picker.
+    const row = container.querySelector(`.template-media-field[data-media-kind="${kind}"]`);
+    expect(row).not.toBeNull();
+    const entry = uploadPickerState.pickers.find(p => row.contains(p.trigger));
+    expect(entry).toBeDefined();
+    entry.opts.onSelect({ url });
+    await new Promise(r => setTimeout(r, 20));
+  }
+
+  it('routes i2v modelType to muapi.generateI2V', async () => {
+    const { muapi } = await import('../../src/lib/muapi.js');
+    const generateI2VSpy = vi.spyOn(muapi, 'generateI2V');
+
+    const template = buildTemplate({
+      modelType: 'i2v',
+      model: 'kling-i2v',
+      inputs: [
+        { name: 'prompt', type: 'textarea', label: 'Prompt' },
+        { name: 'image_url', type: 'image', label: 'Image' },
+      ],
+    });
+    const { getTemplateById } = await import('../../src/lib/templates.js');
+    vi.mocked(getTemplateById).mockReturnValue(template);
+
+    const element = TemplateStudio(template.id);
+    container.innerHTML = '';
+    container.appendChild(element);
+    await new Promise(r => setTimeout(r, 50));
+
+    const promptInput = container.querySelector('textarea');
+    promptInput.value = 'test prompt';
+    promptInput.dispatchEvent(new Event('input', { bubbles: true }));
+
+    // Supply the reference image the picker would normally provide, so the
+    // i2v image validation passes and generation reaches muapi.
+    await supplyUpload('image', 'https://cdn.muapi.ai/input/i2v-ref.png');
+
+    const genBtn = Array.from(container.querySelectorAll('button')).find(btn => btn.textContent?.includes('Generate'));
+    genBtn.click();
+    await new Promise(r => setTimeout(r, 300));
+
+    expect(generateI2VSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('routes i2i modelType to muapi.generateI2I', async () => {
+    const { muapi } = await import('../../src/lib/muapi.js');
+    const generateI2ISpy = vi.spyOn(muapi, 'generateI2I');
+
+    await mountAndGenerate(buildTemplate({
+      modelType: 'i2i',
+      model: 'flux-i2i',
+      outputType: 'image',
+      inputs: [
+        { name: 'prompt', type: 'textarea', label: 'Prompt' },
+        { name: 'image_url', type: 'image', label: 'Image' },
+      ],
+    }));
+
+    await supplyUpload('image', 'https://cdn.muapi.ai/input/i2i-ref.png');
+
+    const genBtn = Array.from(container.querySelectorAll('button')).find(btn => btn.textContent?.includes('Generate'));
+    genBtn.click();
+    await new Promise(r => setTimeout(r, 300));
+
+    expect(generateI2ISpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('routes t2v modelType to muapi.generateVideo', async () => {
+    const { muapi } = await import('../../src/lib/muapi.js');
+    const generateVideoSpy = vi.spyOn(muapi, 'generateVideo');
+
+    await mountAndGenerate(buildTemplate({ modelType: 't2v', model: 'kling-v2.6-pro-t2v' }));
+
+    expect(generateVideoSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('routes t2v modelType with a v2v model ID to muapi.processV2V', async () => {
+    const { muapi } = await import('../../src/lib/muapi.js');
+    const processV2VSpy = vi.spyOn(muapi, 'processV2V');
+
+    // V2V models are routed through the t2v branch, so a t2v template with a
+    // v2v model must reach muapi.processV2V (not generateVideo).
+    await mountAndGenerate(buildTemplate({
+      modelType: 't2v',
+      model: 'kling-v2v',
+      inputs: [
+        { name: 'prompt', type: 'textarea', label: 'Prompt' },
+        { name: 'video_url', type: 'video', label: 'Video' },
+      ],
+    }));
+
+    await supplyUpload('video', 'https://cdn.muapi.ai/input/v2v-src.mp4');
+
+    const genBtn = Array.from(container.querySelectorAll('button')).find(btn => btn.textContent?.includes('Generate'));
+    genBtn.click();
+    await new Promise(r => setTimeout(r, 300));
+
+    expect(processV2VSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('an i2v template on the video-to-video route needs only the source video (review fix)', async () => {
+    const { muapi } = await import('../../src/lib/muapi.js');
+    const processV2VSpy = vi.spyOn(muapi, 'processV2V');
+
+    const template = buildTemplate({
+      modelType: 'i2v',
+      model: 'kling-v2v',
+      inputs: [
+        { name: 'prompt', type: 'textarea', label: 'Prompt' },
+        { name: 'image_url', type: 'image', label: 'Image' },
+        { name: 'video_url', type: 'video', label: 'Video' },
+      ],
+    });
+    const { getTemplateById } = await import('../../src/lib/templates.js');
+    vi.mocked(getTemplateById).mockReturnValue(template);
+    const element = TemplateStudio(template.id);
+    container.innerHTML = '';
+    container.appendChild(element);
+    await new Promise(r => setTimeout(r, 50));
+    const promptInput = container.querySelector('textarea');
+    promptInput.value = 'test prompt';
+    promptInput.dispatchEvent(new Event('input', { bubbles: true }));
+
+    // The user picks a video-to-video model in the model picker.
+    const media = await import('../../src/lib/templateMedia.js');
+    vi.mocked(media.openStudioModelPicker).mockImplementationOnce(async (opts: any) => {
+      modelPickerState.lastOptions = opts;
+      return { close() {} } as any;
+    });
+    container.querySelector('#templateModelTrigger').click();
+    await new Promise(r => setTimeout(r, 20));
+    expect(modelPickerState.lastOptions).not.toBeNull();
+    modelPickerState.lastOptions.onPick('kling-v2v', 'v2v');
+    await supplyUpload('video', 'https://cdn.muapi.ai/input/v2v-src.mp4');
+
+    const genBtn = Array.from(container.querySelectorAll('button')).find(btn => btn.textContent?.includes('Generate'));
+    genBtn.click();
+    await new Promise(r => setTimeout(r, 300));
+
+    expect(container.textContent).not.toContain('Please upload an image before generating.');
+    expect(processV2VSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('Regenerate re-runs the selected history result, not the current form (review fix)', async () => {
+    const { muapi } = await import('../../src/lib/muapi.js');
+    const spy = vi.spyOn(muapi, 'generateVideo');
+    spy.mockClear();
+    const { showToast } = await import('../../src/lib/loading.js');
+
+    const template = buildTemplate({ modelType: 't2v', model: 'kling-v2.6-pro-t2v', outputType: 'video' });
+    const { getTemplateById } = await import('../../src/lib/templates.js');
+    vi.mocked(getTemplateById).mockReturnValue(template);
+    const element = TemplateStudio(template.id);
+    container.innerHTML = '';
+    container.appendChild(element);
+    await new Promise(r => setTimeout(r, 50));
+
+    const generate = async (text) => {
+      const promptInput = container.querySelector('textarea');
+      promptInput.value = text;
+      promptInput.dispatchEvent(new Event('input', { bubbles: true }));
+      Array.from(container.querySelectorAll('button')).find(b => b.textContent?.includes('Generate')).click();
+      await new Promise(r => setTimeout(r, 300));
+    };
+
+    await generate('FIRST unique prompt');
+    const firstUrl = container.querySelector('video')?.getAttribute('src');
+    await new Promise(r => setTimeout(r, 20));
+    await generate('SECOND unique prompt');
+    expect(spy).toHaveBeenCalledTimes(2);
+    const first = spy.mock.calls[0][0];
+    const second = spy.mock.calls[1][0];
+    expect(first.prompt).toContain('FIRST unique prompt');
+    expect(second.prompt).toContain('SECOND unique prompt');
+
+    // Select the first result in the history strip, then Regenerate.
+    const thumb = container.querySelector(`[data-result-history] [data-history-url="${firstUrl}"]`);
+    expect(thumb).not.toBeNull();
+    thumb.click();
+    await new Promise(r => setTimeout(r, 50));
+    container.querySelector('#generateAgainBtn').click();
+    await new Promise(r => setTimeout(r, 300));
+
+    expect(spy).toHaveBeenCalledTimes(3);
+    const regen = spy.mock.calls[2][0];
+    expect(regen.prompt).toBe(first.prompt);
+    expect(regen.prompt).not.toContain('SECOND unique prompt');
+    expect(regen.model).toBe(first.model);
+    // Per-run fields are fresh, not carried over from the stored run.
+    expect(regen.signal).not.toBe(first.signal);
+
+    // A result whose settings were not saved is not re-run (and nothing is charged).
+    vi.mocked(showToast).mockClear();
+    localStorage.setItem('template_studio_history', JSON.stringify([
+      { url: 'https://cdn.test/legacy.mp4', type: 'video', templateId: template.id, prompt: 'legacy' },
+      { url: 'https://cdn.test/foreign.mp4', type: 'video', templateId: 'another-template', prompt: 'foreign' },
+    ]));
+    const el2 = TemplateStudio(template.id);
+    container.innerHTML = '';
+    container.appendChild(el2);
+    await new Promise(r => setTimeout(r, 50));
+    const before = spy.mock.calls.length;
+    container.querySelector('[data-history-url="https://cdn.test/legacy.mp4"]').click();
+    await new Promise(r => setTimeout(r, 50));
+    container.querySelector('#generateAgainBtn').click();
+    await new Promise(r => setTimeout(r, 100));
+    expect(spy.mock.calls.length).toBe(before);
+    expect(showToast).toHaveBeenCalledWith(expect.stringContaining("settings weren't saved"), 'warning');
+
+    container.querySelector('[data-history-url="https://cdn.test/foreign.mp4"]').click();
+    await new Promise(r => setTimeout(r, 50));
+    container.querySelector('#generateAgainBtn').click();
+    await new Promise(r => setTimeout(r, 100));
+    expect(spy.mock.calls.length).toBe(before);
+    expect(showToast).toHaveBeenCalledWith(expect.stringContaining('another template'), 'warning');
+    localStorage.removeItem('template_studio_history');
+  });
+
+  it('Publish sends the shown result\'s own media type (review fix)', async () => {
+    const { openSocialPublish } = await import('../../src/lib/socialPublishHelpers.js');
+    vi.mocked(openSocialPublish).mockClear();
+    localStorage.setItem('template_studio_history', JSON.stringify([
+      { url: 'https://cdn.test/old-image.png', type: 'image', templateId: 'other-template', prompt: 'old' },
+    ]));
+    const template = buildTemplate({ modelType: 't2v', model: 'kling-v2.6-pro-t2v', outputType: 'video' });
+    const { getTemplateById } = await import('../../src/lib/templates.js');
+    vi.mocked(getTemplateById).mockReturnValue(template);
+    const element = TemplateStudio(template.id);
+    container.innerHTML = '';
+    container.appendChild(element);
+    await new Promise(r => setTimeout(r, 50));
+
+    container.querySelector('[data-history-url="https://cdn.test/old-image.png"]').click();
+    await new Promise(r => setTimeout(r, 50));
+    ([...container.querySelectorAll('[data-result-bar] button')].find((b) => /Publish to Social/.test(b.textContent || '')) as HTMLElement).click();
+    expect(openSocialPublish).toHaveBeenCalledWith(expect.objectContaining({ mediaUrl: 'https://cdn.test/old-image.png', mediaType: 'image' }));
+  });
+
+  it('routes t2i modelType to muapi.generateImage', async () => {
+    const { muapi } = await import('../../src/lib/muapi.js');
+    const generateImageSpy = vi.spyOn(muapi, 'generateImage');
+
+    await mountAndGenerate(buildTemplate({ modelType: 't2i', model: 'flux', outputType: 'image' }));
+
+    expect(generateImageSpy).toHaveBeenCalledTimes(1);
+  });
+
+  // ─────────────────────────────────────────────────────────
+  // Duration / aspect ratio: must be normalized and attached
+  // to the muapi params.
+  // ─────────────────────────────────────────────────────────
+
+  it('attaches duration from template.duration string to muapi params', async () => {
+    const { muapi } = await import('../../src/lib/muapi.js');
+    const generateImageSpy = vi.spyOn(muapi, 'generateImage');
+
+    await mountAndGenerate(buildTemplate({
+      modelType: 't2i',
+      model: 'flux',
+      outputType: 'image',
+      duration: '8',
+    }));
+
+    const callParams = generateImageSpy.mock.calls[0]?.[0];
+    expect(callParams).toBeDefined();
+    expect(callParams.duration).toBe(8);
+  });
+
+  it('attaches duration from template.duration object default field to muapi params', async () => {
+    const { muapi } = await import('../../src/lib/muapi.js');
+    const generateImageSpy = vi.spyOn(muapi, 'generateImage');
+
+    await mountAndGenerate(buildTemplate({
+      modelType: 't2i',
+      model: 'flux',
+      outputType: 'image',
+      duration: { default: 5, min: 3, max: 10 },
+    }));
+
+    const callParams = generateImageSpy.mock.calls[0]?.[0];
+    expect(callParams).toBeDefined();
+    expect(callParams.duration).toBe(5);
+  });
+
+  it('attaches aspect ratio from template.aspectRatio to muapi params', async () => {
+    const { muapi } = await import('../../src/lib/muapi.js');
+    const generateImageSpy = vi.spyOn(muapi, 'generateImage');
+
+    await mountAndGenerate(buildTemplate({
+      modelType: 't2i',
+      model: 'flux',
+      outputType: 'image',
+      aspectRatio: '9:16',
+    }));
+
+    const callParams = generateImageSpy.mock.calls[0]?.[0];
+    expect(callParams).toBeDefined();
+    expect(callParams.aspect_ratio).toBe('9:16');
+  });
+
+  it('attaches aspect ratio from template.aspectRatios[0] to muapi params', async () => {
+    const { muapi } = await import('../../src/lib/muapi.js');
+    const generateImageSpy = vi.spyOn(muapi, 'generateImage');
+
+    await mountAndGenerate(buildTemplate({
+      modelType: 't2i',
+      model: 'flux',
+      outputType: 'image',
+      aspectRatios: ['1:1', '16:9'],
+    }));
+
+    const callParams = generateImageSpy.mock.calls[0]?.[0];
+    expect(callParams).toBeDefined();
+    expect(callParams.aspect_ratio).toBe('1:1');
+  });
+
+  // ─────────────────────────────────────────────────────────
+  // History: saveToHistory must be called with correct args on
+  // successful generation.
+  // ─────────────────────────────────────────────────────────
+
+  it('calls saveToHistory on success with url, prompt, model, and type', async () => {
+    const { saveGeneration } = await import('../../src/lib/generationHistory.js');
+    const saveGenerationSpy = vi.mocked(saveGeneration);
+
+    await mountAndGenerate(buildTemplate({
+      modelType: 't2i',
+      model: 'flux',
+      outputType: 'image',
+    }));
+
+    expect(saveGenerationSpy).toHaveBeenCalledTimes(1);
+    const historyCall = saveGenerationSpy.mock.calls[0]?.[0];
+    expect(historyCall).toBeDefined();
+    expect(historyCall.studio).toBe('template');
+    expect(historyCall.type).toBe('image');
+    expect(historyCall.url).toBeDefined();
+    expect(historyCall.url).toContain('https://');
+    expect(historyCall.prompt).toBeDefined();
+    expect(historyCall.model).toBeDefined();
+    expect(historyCall.parameters.template_id).toBe('routing-test');
+  });
+
+  it('saveToHistory records video type and correct model for t2v', async () => {
+    const { saveGeneration } = await import('../../src/lib/generationHistory.js');
+    const saveGenerationSpy = vi.mocked(saveGeneration);
+
+    await mountAndGenerate(buildTemplate({
+      modelType: 't2v',
+      model: 'kling-v2.6-pro-t2v',
+      outputType: 'video',
+    }));
+
+    expect(saveGenerationSpy).toHaveBeenCalledTimes(1);
+    const historyCall = saveGenerationSpy.mock.calls[0]?.[0];
+    expect(historyCall.type).toBe('video');
+    expect(historyCall.model).toBe('kling-v2.6-pro-t2v');
+    expect(historyCall.parameters.template_id).toBe('routing-test');
   });
 });

@@ -12,6 +12,9 @@ from director.db.sqlite.initialize import initialize_sqlite
 
 logger = logging.getLogger(__name__)
 
+# Database files whose schema (tables plus the sessions.owner_id migration) was checked in this process.
+_schema_ready = set()
+
 
 class SQLiteDB(BaseDB):
     def __init__(self, db_path: str = None):
@@ -23,6 +26,9 @@ class SQLiteDB(BaseDB):
             self.db_path = os.getenv("SQLITE_DB_PATH", "director.db")
         else:
             self.db_path = db_path
+        if self.db_path not in _schema_ready:
+            initialize_sqlite(self.db_path)
+            _schema_ready.add(self.db_path)
         self.conn = sqlite3.connect(self.db_path, check_same_thread=True)
         self.conn.row_factory = sqlite3.Row
         self.cursor = self.conn.cursor()
@@ -36,6 +42,7 @@ class SQLiteDB(BaseDB):
         created_at: int = None,
         updated_at: int = None,
         metadata: dict = {},
+        owner_id: str = None,
         **kwargs,
     ) -> None:
         """Create a new session.
@@ -46,14 +53,15 @@ class SQLiteDB(BaseDB):
         :param created_at: Timestamp when the session was created.
         :param updated_at: Timestamp when the session was last updated.
         :param metadata: Additional metadata for the session.
+        :param owner_id: The verified user the session belongs to.
         """
         created_at = created_at or int(time.time())
         updated_at = updated_at or int(time.time())
 
         self.cursor.execute(
             """
-        INSERT OR IGNORE INTO sessions (session_id, video_id, collection_id, created_at, updated_at, metadata)
-        VALUES (?, ?, ?, ?, ?, ?)
+        INSERT OR IGNORE INTO sessions (session_id, video_id, collection_id, created_at, updated_at, metadata, owner_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
         """,
             (
                 session_id,
@@ -62,19 +70,23 @@ class SQLiteDB(BaseDB):
                 created_at,
                 updated_at,
                 json.dumps(metadata),
+                owner_id,
             ),
         )
         self.conn.commit()
 
-    def get_session(self, session_id: str) -> dict:
-        """Get a session by session_id.
+    def get_session(self, session_id: str, owner_id: str = None) -> dict:
+        """Get a session by session_id, only if owner_id owns it.
 
         :param session_id: Unique session ID.
+        :param owner_id: The verified user asking. Without one nothing is returned.
         :return: Session data as a dictionary.
         :rtype: dict
         """
+        if not owner_id:
+            return {}
         self.cursor.execute(
-            "SELECT * FROM sessions WHERE session_id = ?", (session_id,)
+            "SELECT * FROM sessions WHERE session_id = ? AND owner_id = ?", (session_id, owner_id)
         )
         row = self.cursor.fetchone()
         if row is not None:
@@ -85,13 +97,21 @@ class SQLiteDB(BaseDB):
         else:
             return {}  # Return an empty dictionary if no data found
 
-    def get_sessions(self) -> list:
-        """Get all sessions.
+    def get_session_owner(self, session_id: str) -> tuple:
+        """(exists, owner_id) for a session_id."""
+        self.cursor.execute("SELECT owner_id FROM sessions WHERE session_id = ?", (session_id,))
+        row = self.cursor.fetchone()
+        return (row is not None, row["owner_id"] if row is not None else None)
 
-        :return: List of all sessions.
+    def get_sessions(self, owner_id: str = None) -> list:
+        """Get the sessions owner_id owns.
+
+        :return: List of the owner's sessions (empty without an owner).
         :rtype: list
         """
-        self.cursor.execute("SELECT * FROM sessions ORDER BY updated_at DESC")
+        if not owner_id:
+            return []
+        self.cursor.execute("SELECT * FROM sessions WHERE owner_id = ? ORDER BY updated_at DESC", (owner_id,))
         row = self.cursor.fetchall()
         sessions = [dict(r) for r in row]
         for s in sessions:
@@ -241,18 +261,21 @@ class SQLiteDB(BaseDB):
         self.conn.commit()
         return self.cursor.rowcount > 0
 
-    def delete_session(self, session_id: str) -> bool:
-        """Delete a session and all its associated data.
+    def delete_session(self, session_id: str, owner_id: str = None) -> bool:
+        """Delete a session and all its associated data, only if owner_id owns it.
 
         :param str session_id: Unique session ID.
+        :param str owner_id: The verified user asking.
         :return: True if the session was deleted, False otherwise.
         """
+        if not self.get_session(session_id, owner_id):
+            return False, ["session"]
         failed_components = []
         if not self.delete_conversation(session_id):
             failed_components.append("conversation")
         if not self.delete_context(session_id):
             failed_components.append("context")
-        self.cursor.execute("DELETE FROM sessions WHERE session_id = ?", (session_id,))
+        self.cursor.execute("DELETE FROM sessions WHERE session_id = ? AND owner_id = ?", (session_id, owner_id))
         self.conn.commit()
         if not self.cursor.rowcount > 0:
             failed_components.append("session")

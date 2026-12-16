@@ -1,0 +1,95 @@
+{
+  "note": "Measured by scripts/check-image-prep.mjs in headless Chromium, on pixels the script draws itself. A component check, not the live modal.",
+  "browser": "158.0.8127.88",
+  "measuredAt": "2026-12-13T10:44:19.798Z",
+  "results": {
+    "analyzeBig": {
+      "width": 1600,
+      "height": 900,
+      "aspect": 1.7777777777777777,
+      "shape": "landscape",
+      "tier": "good",
+      "megapixels": 1.44,
+      "bytes": 1054137,
+      "mime": "image/png",
+      "hasTransparency": false
+    },
+    "analyzeTiny": {
+      "width": 320,
+      "height": 240,
+      "aspect": 1.3333333333333333,
+      "shape": "landscape",
+      "tier": "low",
+      "megapixels": 0.0768,
+      "bytes": 108654,
+      "mime": "image/png",
+      "hasTransparency": false
+    },
+    "analyzeLogo": {
+      "width": 600,
+      "height": 300,
+      "aspect": 2,
+      "shape": "landscape",
+      "tier": "low",
+      "megapixels": 0.18,
+      "bytes": 10107,
+      "mime": "image/png",
+      "hasTransparency": true
+    },
+    "cropSquare": {
+      "w": 900,
+      "h": 900
+    },
+    "cropTall": {
+      "w": 506,
+      "h": 900
+    },
+    "cropLogoAlpha": true,
+    "resized": {
+      "w": 800,
+      "h": 450
+    },
+    "svgToPng": {
+      "mime": "image/png",
+      "w": 200,
+      "h": 100
+    },
+    "logoToJpeg": {
+      "mime": "image/jpeg",
+      "corner": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "alpha": false
+    },
+    "photoToWebp": {
+      "mime": "image/webp",
+      "bytes": 67726,
+      "pngBytes": 1054137
+    },
+    "compressPhoto": {
+      "bytes": 84531,
+      "mime": "image/jpeg",
+      "within": true,
+      "original": 1054137,
+      "w": 1360,
+      "h": 765
+    },
+    "compressLogo": {
+      "bytes": 4178,
+      "mime": "image/webp",
+      "alpha": true,
+      "original": 10107
+    },
+    "exactSame": true,
+    "shrunkDifferentFile": true,
+    "shrunkBits": 0,
+    "otherBits": 33,
+    "marks": {
+      "copy": "exact",
+      "shrunk": "similar"
+    }
+  }
+}

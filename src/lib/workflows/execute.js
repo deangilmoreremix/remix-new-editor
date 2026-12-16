@@ -11,6 +11,7 @@
 import { NODE_REGISTRY } from './node-registry.js';
 import { getModelDefinition, resolveVideoModelEndpoint, sanitizeVideoInputsForEndpoint } from '../fal/models.js';
 import { muapi } from '../muapi.js';
+import { registerGeneration } from '../generationHistory.js';
 
 // ---------------------------------------------------------------------------
 // Dispatch interface
@@ -60,7 +61,7 @@ function buildRunningResult(nodeType, stage, message, extras = {}) {
  * @param {Map<string, Record<string, unknown>>} results
  * @returns {Record<string, unknown>}
  */
-function resolveInputs(portDefs, edges, nodeId, results) {
+export function resolveInputs(portDefs, edges, nodeId, results) {
   const inputs = {};
   for (const input of portDefs) {
     const incomingEdge = edges.find((e) => e.target === nodeId && e.targetHandle === input.id);
@@ -104,7 +105,7 @@ function resolveElementListInputs(edges, nodeId, results) {
  * @param {WorkflowDispatch} dispatch
  * @returns {Record<string, unknown>}
  */
-function resolveUtilityOutputs(nodeType, outputs, data, dispatch) {
+export function resolveUtilityOutputs(nodeType, outputs, data, dispatch) {
   const output = {};
   for (const port of outputs) {
     switch (nodeType) {
@@ -453,6 +454,9 @@ async function executeModelNode(nodeId, nodeType, data, portInputs, results, dis
         throw new Error('No output URL in response');
       }
       results.set(nodeId, { [modelDef.outputType]: url });
+      if (modelDef.outputType === 'video') {
+        registerGeneration('workflow', 'video', url, { prompt: commonParams?.prompt || '', model: effectiveModelId || '' }).catch(() => {});
+      }
       dispatch.setNodeResult(nodeId, { status: 'complete', url });
       dispatch.addGeneration(nodeId, url);
     }

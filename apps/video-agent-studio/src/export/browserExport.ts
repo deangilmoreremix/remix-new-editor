@@ -193,7 +193,7 @@ async function executeBrowserRender(
   try {
     const { TimelineComposition } = await (options.loadComposition ?? (() => import('../editor/TimelineComposition')))();
     throwIfAborted(signal);
-    const result = await config.renderer.renderMediaOnWeb({
+    const renderWith = (hardwareAcceleration: 'prefer-hardware' | 'no-preference') => config.renderer.renderMediaOnWeb({
       composition: {
         id: 'openchatcut-timeline-browser',
         component: TimelineComposition,
@@ -210,7 +210,9 @@ async function executeBrowserRender(
       scale: config.scale,
       signal,
       onProgress,
-      hardwareAcceleration: 'prefer-hardware',
+      hardwareAcceleration,
+      // Same Free License key the app's other web-renderer call sites pass; without it Remotion logs a licenseKey warning on every export.
+      licenseKey: 'free-license',
       pageResponsiveness: 'medium',
       // Without this, @remotion/web-renderer falls back to Remotion's 30s
       // default and delayRender reports 30s minus its own 2s buffer — the
@@ -225,6 +227,17 @@ async function executeBrowserRender(
       audioBitrate: 'high',
       transparent: false,
     });
+    let result: Awaited<ReturnType<typeof renderWith>>;
+    try {
+      result = await renderWith('prefer-hardware');
+    } catch (error) {
+      throwIfAborted(signal);
+      // canRenderMediaOnWeb passes on machines with only a software encoder, but 'prefer-hardware' then throws at the first frame
+      // ("This specific encoder configuration ... is not supported"). Retry once letting the browser pick the encoder instead of
+      // dropping a browser-capable export to the server.
+      if (!/encoder configuration .* is not supported/i.test(error instanceof Error ? error.message : String(error))) throw error;
+      result = await renderWith('no-preference');
+    }
     throwIfAborted(signal);
     const blob = await result.getBlob();
     throwIfAborted(signal);

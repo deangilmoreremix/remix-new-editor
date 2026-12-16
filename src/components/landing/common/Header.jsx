@@ -11,6 +11,9 @@
 // click handler that calls `e.preventDefault()` + `navigate(route)` to keep
 // navigation in-app.
 import { navigate } from "../../../lib/router.js";
+import { guideHrefFor } from '../guideLinks.js';
+import { createSmartVidLogo } from '../../brand/SmartVidLogo.js';
+import { buildStudioMenu, buildStudioSheetButton } from './studioMenu.js';
 
 // The standalone landing route never calls initRouter() (src/main.js returns
 // early before the app shell is built), so the in-app navigate() is a no-op
@@ -27,7 +30,7 @@ function navigateOrReload(route, params = {}) {
     return;
   }
   const query = new URLSearchParams(params).toString();
-  const target = query ? `/?${query}#/${route}` : `/#/${route}`;
+  const target = query ? `/${route}?${query}` : `/${route}`;
 
   // On the standalone landing page the in-app router is not mounted, so
   // we fall back to a full page load so main.js can boot the app shell
@@ -46,32 +49,12 @@ function navigateOrReload(route, params = {}) {
 // src/lib/router.js pageLoaders); `label` is the displayed text; `isNew`
 // adds the small "New" pill on the landing page header.
 const NAV_ITEMS = [
+  { label: 'Guides',        href: '/studios/' },
+  { label: 'Outcomes', href: '/outcomes/' },
   { label: 'Explore',       route: 'explore' },
-  { label: 'Image',         route: 'image' },
-  { label: 'Video',         route: 'video' },
-  { label: 'Cinema',        route: 'cinema' },
-  { label: 'Character',     route: 'character' },
-  { label: 'Influencer',    route: 'influencer' },
-  { label: 'Storyboard',    route: 'storyboard' },
-  { label: 'Effects',       route: 'effects' },
-  { label: 'Edit',          route: 'edit' },
-  { label: 'Upscale',       route: 'upscale' },
-  { label: 'Audio',         route: 'audio' },
-  { label: 'Avatar',        route: 'avatar' },
-  { label: 'Training',      route: 'training' },
-  { label: 'Video Tools',   route: 'videotools' },
-  { label: 'Render',        route: 'render' },
-  { label: 'Director',      route: 'director' },
-  { label: 'Timeline',      route: 'timeline' },
-  { label: 'Chat',          route: 'chat' },
-  { label: 'Commercial',    route: 'commercial' },
-  { label: 'Templates',     route: 'templates' },
-  { label: 'Library',       route: 'library' },
-  { label: 'Community',     route: 'community' },
-  { label: 'Assist',        route: 'assist' },
-  { label: 'AI VFX',        route: 'ai-vfx' },
-  { label: 'Apps',          route: 'apps', isNew: true },
 ];
+
+const QUICK_LINKS = NAV_ITEMS.filter((item) => item.href);
 
 const AUTH_LINKS = [
   // The auth pages (signin/signup) are served as static files by Netlify via
@@ -86,7 +69,9 @@ const CTA_LINKS = [
 function buildNavLink(item) {
   const a = document.createElement('a');
   a.className = 'py-1 px-3 text-[#e4e4e7] font-medium transition hover:text-[#22d3ee] text-sm whitespace-nowrap';
-  a.href = `#/${item.route}`;
+  // Public pages with a real path are plain, crawlable links: the /studios hub and,
+  // for every studio that has one, its feature guide (which has an "Open studio" button).
+  const href = item.href || guideHrefFor(item.route);
   a.textContent = item.label;
   if (item.isNew) {
     a.setAttribute('data-new', 'true');
@@ -95,6 +80,11 @@ function buildNavLink(item) {
     pill.textContent = 'New';
     a.appendChild(pill);
   }
+  if (href) {
+    a.href = href;
+    return a;
+  }
+  a.href = `/${item.route}`;
   a.addEventListener('click', (e) => {
     // Prevent the browser from following the `#/...` href as a fragment-only
     // navigation (which would scroll but skip our page-loader); route via the
@@ -107,15 +97,15 @@ function buildNavLink(item) {
 
 export function LandingHeader() {
   const header = document.createElement('header');
-  header.className = 'sticky top-0 z-50 w-full h-16 backdrop-blur-md bg-[#0a0b0f] border-b border-white/10';
+  header.className = 'sticky top-0 z-50 w-full backdrop-blur-md bg-[#0a0b0f] border-b border-white/10';
   header.setAttribute('data-testid', 'landing-header');
 
   const nav = document.createElement('nav');
-  nav.className = 'grid grid-cols-[1fr_auto_1fr] md:grid-cols-[auto_1fr_auto] pr-4 h-full items-center relative container';
+  nav.className = 'grid grid-cols-[1fr_auto_1fr] md:grid-cols-[auto_1fr_auto] pr-4 h-16 items-center relative container';
 
   // Logo (home → in-app navigate to /apps, matches the main Header.js behavior)
   const logo = document.createElement('a');
-  logo.href = '#/apps';
+  logo.href = '/apps';
   logo.className = 'shrink-0 flex items-center gap-2 mr-2 transition hover:text-[#22d3ee] active:opacity-60';
   logo.innerHTML = `
     <div class="w-10 h-10 rounded-xl flex items-center justify-center border border-cyan-400/30 bg-cyan-400/10" style="box-shadow: 0 0 16px rgba(56,189,248,0.12);">
@@ -130,12 +120,20 @@ export function LandingHeader() {
     e.preventDefault();
     navigateOrReload('apps');
   });
-  nav.appendChild(logo);
+  // The animated SmartVid logo sits first on the left, before "Timeline Editor"
+  // (plays on load and again on hover).
+  const leftGroup = document.createElement('div');
+  leftGroup.className = 'shrink-0 flex items-center gap-3';
+  leftGroup.appendChild(createSmartVidLogo({ href: '/', size: 32 }));
+  leftGroup.appendChild(logo);
+  nav.appendChild(leftGroup);
 
   // Primary navigation (hash-routed, in-app)
   const navList = document.createElement('div');
   navList.id = 'header__menu_list';
-  navList.className = 'hidden md:grid grid-flow-col-dense items-center auto-cols-min overflow-x-auto hide-scrollbar gap-1';
+  // No overflow clipping here: the "All studios" panel must be able to drop below the bar.
+  navList.className = 'hidden md:grid grid-flow-col-dense items-center auto-cols-min gap-1';
+  navList.appendChild(buildStudioMenu({ navigate: (route) => navigateOrReload(route) }));
   NAV_ITEMS.forEach((item) => navList.appendChild(buildNavLink(item)));
   nav.appendChild(navList);
 
@@ -163,5 +161,20 @@ export function LandingHeader() {
 
   nav.appendChild(rightActions);
   header.appendChild(nav);
+
+  // The main menu is hidden below tablet width, so phones get a slim row with the two
+  // public hubs (the studio guides and the outcome picker) after the All studios sheet.
+  const quick = document.createElement('div');
+  quick.id = 'header__quick_links';
+  quick.className = 'md:hidden flex items-center justify-center gap-6 h-9 border-t border-white/10 text-sm';
+  quick.appendChild(buildStudioSheetButton({ navigate: (route) => navigateOrReload(route) }));
+  QUICK_LINKS.forEach((item) => {
+    const a = document.createElement('a');
+    a.href = item.href;
+    a.className = 'text-[#e4e4e7] font-medium transition hover:text-[#22d3ee] whitespace-nowrap';
+    a.textContent = item.label;
+    quick.appendChild(a);
+  });
+  header.appendChild(quick);
   return header;
 }

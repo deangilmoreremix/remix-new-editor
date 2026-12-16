@@ -7,6 +7,10 @@ import { uploadMediaFile } from '../lib/editor/upload.js';
 import { browserVideoProcessor } from '../lib/browserVideoProcessor.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { requireEntitlement } from '../lib/clerkEntitlements.js';
+import { directorPassHeaders } from '../lib/directorPass.js';
+import { saveGeneration } from '../lib/generationHistory.js';
+import { createLandingPageButton, openLandingPageFor } from './studio/landingPageAction.js';
+import { createRetargetButton, retargetFor } from './studio/retargetAction.js';
 
 // Backend wiring
 function getBackendBase() {
@@ -17,6 +21,12 @@ function getBackendBase() {
         return window.__BACKEND_URL__.replace(/\/$/, '');
     }
     return '';
+}
+
+// The videoagent backend runs agents for buyers only: requests to it carry a Director pass (src/lib/directorPass.js).
+// The Supabase fallback endpoint gets no pass (it checks its own token).
+async function withAgentPass(url, headers = {}) {
+    return url.startsWith(`${getBackendBase()}/videoagent/`) ? { ...headers, ...(await directorPassHeaders()) } : headers;
 }
 
 const AI_TOOLS = [
@@ -93,6 +103,8 @@ export function VideoAgentPage() {
     const urlParams = new URLSearchParams(window.location.search);
     const videoId = urlParams.get('videoId') || '';
     let videoUrl = urlParams.get('videoUrl') || '';
+    const lastFailedAction = null;
+    const retryButton = null;
     
     const processingQueue = [];
     let isProcessing = false;
@@ -136,7 +148,7 @@ export function VideoAgentPage() {
             <!-- Left: Video Preview + Use Cases -->
             <div class="flex-1 flex flex-col">
                 <!-- Video Preview Card -->
-                <div class="bg-[#111]/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] p-4 md:p-6 shadow-3xl mb-6">
+                <div class="bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] p-4 md:p-6 shadow-3xl mb-6">
                     <div class="aspect-video flex items-center justify-center bg-black rounded-xl overflow-hidden relative" id="video-preview-stage">
                         ${videoUrl ? `
                             <video 
@@ -177,14 +189,14 @@ export function VideoAgentPage() {
                 </div>
                 
                 <!-- Agent Prompt (used by VideoDB + GenAI agents) -->
-                <div class="bg-[#111]/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] p-4 md:p-6 shadow-3xl mb-6">
+                <div class="bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] p-4 md:p-6 shadow-3xl mb-6">
                     <label class="block text-xs font-bold text-white/70 mb-2 tracking-wide">AGENT PROMPT <span class="text-muted font-normal">(optional — describe what you want, e.g. "find the moment the product is revealed")</span></label>
                     <textarea id="agent-prompt" rows="2" placeholder="Describe the shot, search, or generation you want…" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-primary/50 resize-none"></textarea>
                     <p id="key-status" class="text-[11px] text-muted mt-2"></p>
                 </div>
 
                 <!-- Use Cases -->
-                <div class="bg-[#111]/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] overflow-hidden shadow-3xl">
+                <div class="bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] overflow-hidden shadow-3xl">
                     <div class="relative w-full h-28 overflow-hidden">
                         <img src="/thumbnails/videoagent/header-use-cases.png" alt="AI Use Cases" class="w-full h-full object-cover" loading="lazy" onerror="this.style.display='none'" />
                         <div class="absolute inset-0 bg-gradient-to-t from-[#111] via-[#111]/50 to-transparent"></div>
@@ -218,7 +230,7 @@ export function VideoAgentPage() {
             
             <!-- Right Panel - AI Tools -->
             <div class="w-full lg:w-96 flex-shrink-0">
-                <div class="bg-[#111]/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] overflow-hidden shadow-3xl">
+                <div class="bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] overflow-hidden shadow-3xl">
                     <!-- Tools Header Banner -->
                     <div class="relative w-full h-28 overflow-hidden">
                         <img src="/thumbnails/videoagent/header-tools.png" alt="AI Processing Tools" class="w-full h-full object-cover" loading="lazy" onerror="this.style.display='none'" />
@@ -315,7 +327,7 @@ export function VideoAgentPage() {
         
         <!-- Processing Modal -->
         <div id="processing-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 hidden">
-            <div class="bg-[#111]/90 backdrop-blur-xl border border-white/10 rounded-3xl p-8 max-w-md w-full mx-4 shadow-3xl">
+            <div class="bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-3xl p-8 max-w-md w-full mx-4 shadow-3xl">
                 <div class="text-center mb-6">
                     <div class="w-16 h-16 mx-auto mb-4 bg-primary/20 rounded-full flex items-center justify-center">
                         <div class="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full"></div>
@@ -382,8 +394,6 @@ export function VideoAgentPage() {
             loadStatus.textContent = 'Loaded ✓';
             showToast('Video loaded', 'success');
         } catch (err) {
-            console.error('[VideoAgentPage] upload failed:', err);
-            loadStatus.textContent = 'Upload failed';
             showToast('Upload failed: ' + err.message, 'error');
         } finally {
             loadBtn.disabled = false;
@@ -401,6 +411,9 @@ export function VideoAgentPage() {
             browsePexelsVideos({
                 title: 'Use Sample Video',
                 studioName: 'VideoAgent',
+                button: pexelsVideoBtn,
+                attribution: pexelsVideoAttr,
+                onRemove: () => { videoUrl = null; renderVideoPreview(); loadStatus.textContent = ''; },
                 onSelect: (asset) => {
                     videoUrl = asset.video_files?.[0]?.link || asset.url || asset.original;
                     renderVideoPreview();
@@ -502,9 +515,22 @@ export function VideoAgentPage() {
     });
     
     // Full pipeline button
-    container.querySelector('#run-full-pipeline').onclick = async () => {
-        await runFullPipeline();
-    };
+    const runFullPipelineBtn = container.querySelector('#run-full-pipeline');
+    if (runFullPipelineBtn) {
+        runFullPipelineBtn.onclick = async () => {
+            const btn = container.querySelector('#run-full-pipeline');
+            if (btn && btn.dataset.retryMode) {
+                btn.innerHTML = `
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                    </svg>
+                    Run Full Pipeline
+                `;
+                delete btn.dataset.retryMode;
+            }
+            await runFullPipeline();
+        };
+    }
     
     // Cancel processing
     container.querySelector('#cancel-processing').onclick = async () => {
@@ -512,7 +538,10 @@ export function VideoAgentPage() {
         isProcessing = false;
         abortController.abort();
         if (currentJobId) {
-            try { await fetch(`${getBackendBase()}/videoagent/cancel/${currentJobId}`, { method: 'POST' }); } catch (_) {}
+            try {
+                const cancelUrl = `${getBackendBase()}/videoagent/cancel/${currentJobId}`;
+                await fetch(cancelUrl, { method: 'POST', headers: await withAgentPass(cancelUrl) });
+            } catch (_) {}
             try {
                 if (isSupabaseConfigured()) {
                     await fetch(`${getSupabaseUrl()}/functions/v1/videoagent/cancel/${currentJobId}`, { method: 'POST' });
@@ -565,7 +594,7 @@ export function VideoAgentPage() {
             return await fetch(endpoint, {
                 method: 'POST',
                 signal: AbortSignal.any([abortController.signal, AbortSignal.timeout(90000)]),
-                headers: { 'Content-Type': 'application/json' },
+                headers: await withAgentPass(endpoint, { 'Content-Type': 'application/json' }),
                 body: JSON.stringify({
                     action: 'process-tool',
                     tool: tool.id,
@@ -590,25 +619,33 @@ export function VideoAgentPage() {
 
         let response = null;
         let usedEndpoint = null;
+        let lastError = null;
         try {
             response = await callProcess(directEndpoint);
             usedEndpoint = 'direct';
-            if (!response.ok) throw new Error(`Direct: ${response.status}`);
-        } catch (_) {
+            if (!response.ok) {
+                lastError = `Direct backend error (${response.status})`;
+                throw new Error(lastError);
+            }
+        } catch (e) {
+            lastError = lastError || e.message || String(e);
             if (supabaseEndpoint) {
                 try {
                     response = await callProcess(supabaseEndpoint);
                     usedEndpoint = 'supabase';
-                    if (!response.ok) throw new Error(`Supabase: ${response.status}`);
-                } catch (e) {
+                    if (!response.ok) {
+                        lastError = `Supabase backend error (${response.status})`;
+                        throw new Error(lastError);
+                    }
+                } catch (e2) {
+                    lastError = lastError || (e2.message || String(e2));
                     response = null;
                 }
             }
         }
 
         if (!response) {
-            // Both backends down — fall through to simulation
-            showToast('Backends unavailable. Using offline mode.', 'info');
+            showToast(`Error: ${lastError || 'Backends unavailable'}. Using offline mode.`, 'error');
             modal.classList.add('hidden');
             await fallbackOrSimulate(tool);
             return;
@@ -627,7 +664,7 @@ export function VideoAgentPage() {
                 const finalJob = await pollJob(pollUrl, result.steps || getToolSteps(tool.id), stepsEl, progressBar, percentEl, abortController.signal);
                 finalResult = finalJob || result;
             } catch (e) {
-                showToast('Polling failed. Using offline mode.', 'error');
+                showToast(`Polling failed: ${e.message || 'unknown error'}. Using offline mode.`, 'error');
                 modal.classList.add('hidden');
                 setCurrentJob(null);
                 await fallbackOrSimulate(tool);
@@ -638,8 +675,7 @@ export function VideoAgentPage() {
             updateProgress(stepsEl, progressBar, percentEl, 100);
             await new Promise((r) => setTimeout(r, 300));
         } else {
-            // No jobId and no completion — treat as failure.
-            showToast('Backend returned no job. Using offline mode.', 'info');
+            showToast(`Backend returned unexpected response. Using offline mode.`, 'info');
             modal.classList.add('hidden');
             await fallbackOrSimulate(tool);
             return;
@@ -649,6 +685,30 @@ export function VideoAgentPage() {
         isProcessing = false;
         updateQueueItem(tool.name, 'complete');
         showResults(tool, finalResult.result || finalResult);
+
+        // Save generation to history
+        try {
+            const resultPayload = finalResult.result || finalResult;
+            const resultUrl = resultPayload?.url || resultPayload?.downloadUrl || resultPayload?.audioUrl || (resultPayload?.shorts && resultPayload.shorts[0]?.url);
+            if (resultUrl) {
+                saveGeneration({
+                    studio: 'videoagent',
+                    type: resultPayload?.mimeType?.startsWith('audio') ? 'audio' : 'video',
+                    url: resultUrl,
+                    prompt: tool.name,
+                    model: 'videoagent',
+                    parameters: {
+                        toolId: tool.id,
+                        toolName: tool.name,
+                        videoId,
+                        videoUrl,
+                    },
+                });
+            }
+        } catch (e) {
+          // history save is best-effort
+        }
+
         showToast(`${tool.name} completed!`, 'success');
     };
     
@@ -687,7 +747,7 @@ export function VideoAgentPage() {
             return await fetch(endpoint, {
                 method: 'POST',
                 signal: AbortSignal.any([abortController.signal, AbortSignal.timeout(90000)]),
-                headers: { 'Content-Type': 'application/json' },
+                headers: await withAgentPass(endpoint, { 'Content-Type': 'application/json' }),
                 body: JSON.stringify({
                     action: 'process-usecase',
                     usecase: usecase.id,
@@ -704,24 +764,33 @@ export function VideoAgentPage() {
 
         let response = null;
         let usedEndpoint = null;
+        let lastError = null;
         try {
             response = await callProcess(directEndpoint);
             usedEndpoint = 'direct';
-            if (!response.ok) throw new Error(`Direct: ${response.status}`);
-        } catch (_) {
+            if (!response.ok) {
+                lastError = `Direct backend error (${response.status})`;
+                throw new Error(lastError);
+            }
+        } catch (e) {
+            lastError = lastError || e.message || String(e);
             if (supabaseEndpoint) {
                 try {
                     response = await callProcess(supabaseEndpoint);
                     usedEndpoint = 'supabase';
-                    if (!response.ok) throw new Error(`Supabase: ${response.status}`);
-                } catch (e) {
+                    if (!response.ok) {
+                        lastError = `Supabase backend error (${response.status})`;
+                        throw new Error(lastError);
+                    }
+                } catch (e2) {
+                    lastError = lastError || (e2.message || String(e2));
                     response = null;
                 }
             }
         }
 
         if (!response) {
-            showToast('Backends unavailable. Using offline mode.', 'info');
+            showToast(`Error: ${lastError || 'Backends unavailable'}. Using offline mode.`, 'error');
             modal.classList.add('hidden');
             await handleUnavailable(usecase, 'No backend is running and this use case cannot run in your browser.');
             return;
@@ -738,7 +807,7 @@ export function VideoAgentPage() {
                 const finalJob = await pollJob(pollUrl, getUseCaseSteps(usecase.id), stepsEl, progressBar, percentEl, abortController.signal);
                 finalResult = finalJob || result;
             } catch (e) {
-                showToast('Polling failed. Using offline mode.', 'error');
+                showToast(`Polling failed: ${e.message || 'unknown error'}. Using offline mode.`, 'error');
                 modal.classList.add('hidden');
                 setCurrentJob(null);
                 await handleUnavailable(usecase, 'No backend is running and this use case cannot run in your browser.');
@@ -749,7 +818,7 @@ export function VideoAgentPage() {
             updateProgress(stepsEl, progressBar, percentEl, 100);
             await new Promise((r) => setTimeout(r, 300));
         } else {
-            showToast('Backend returned no job. Using offline mode.', 'info');
+            showToast(`Backend returned unexpected response. Using offline mode.`, 'info');
             modal.classList.add('hidden');
             await handleUnavailable(usecase, 'No backend is running and this use case cannot run in your browser.');
             return;
@@ -759,6 +828,30 @@ export function VideoAgentPage() {
         isProcessing = false;
         updateQueueItem(usecase.name, 'complete');
         showResults({ name: usecase.name, icon: usecase.icon }, finalResult.result || finalResult);
+
+        // Save generation to history
+        try {
+            const resultPayload = finalResult.result || finalResult;
+            const resultUrl = resultPayload?.url || resultPayload?.downloadUrl || resultPayload?.audioUrl || (resultPayload?.shorts && resultPayload.shorts[0]?.url);
+            if (resultUrl) {
+                saveGeneration({
+                    studio: 'videoagent',
+                    type: resultPayload?.mimeType?.startsWith('audio') ? 'audio' : 'video',
+                    url: resultUrl,
+                    prompt: usecase.name,
+                    model: 'videoagent',
+                    parameters: {
+                        usecaseId: usecase.id,
+                        usecaseName: usecase.name,
+                        videoId,
+                        videoUrl,
+                    },
+                });
+            }
+        } catch (e) {
+          // history save is best-effort
+        }
+
         showToast(`${usecase.name} completed!`, 'success');
     };
 
@@ -796,7 +889,7 @@ export function VideoAgentPage() {
             return await fetch(endpoint, {
                 method: 'POST',
                 signal: AbortSignal.any([abortController.signal, AbortSignal.timeout(90000)]),
-                headers: { 'Content-Type': 'application/json' },
+                headers: await withAgentPass(endpoint, { 'Content-Type': 'application/json' }),
                 body: JSON.stringify({
                     action: 'full-pipeline',
                     videoId,
@@ -811,25 +904,35 @@ export function VideoAgentPage() {
 
         let response = null;
         let usedEndpoint = null;
+        let lastError = null;
         try {
             response = await callProcess(directEndpoint);
             usedEndpoint = 'direct';
-            if (!response.ok) throw new Error(`Direct: ${response.status}`);
-        } catch (_) {
+            if (!response.ok) {
+                lastError = `Direct backend error (${response.status})`;
+                throw new Error(lastError);
+            }
+        } catch (e) {
+            lastError = lastError || e.message || String(e);
             if (supabaseEndpoint) {
                 try {
                     response = await callProcess(supabaseEndpoint);
                     usedEndpoint = 'supabase';
-                    if (!response.ok) throw new Error(`Supabase: ${response.status}`);
-                } catch (e) {
+                    if (!response.ok) {
+                        lastError = `Supabase backend error (${response.status})`;
+                        throw new Error(lastError);
+                    }
+                } catch (e2) {
+                    lastError = lastError || (e2.message || String(e2));
                     response = null;
                 }
             }
         }
 
         if (!response) {
-            showToast('Backends unavailable. Using offline mode.', 'info');
+            showToast(`Error: ${lastError || 'Backends unavailable'}. Using offline mode.`, 'error');
             modal.classList.add('hidden');
+            setPipelineRetryMode();
             await handleUnavailable({ name: 'Full Pipeline', icon: '⚙️' }, 'No backend is running and the full pipeline cannot run in your browser.');
             return;
         }
@@ -845,9 +948,10 @@ export function VideoAgentPage() {
                 const finalJob = await pollJob(pollUrl, getUseCaseSteps('overview'), stepsEl, progressBar, percentEl, abortController.signal);
                 finalResult = finalJob || result;
             } catch (e) {
-                showToast('Polling failed. Using offline mode.', 'error');
+                showToast(`Polling failed: ${e.message || 'unknown error'}. Using offline mode.`, 'error');
                 modal.classList.add('hidden');
                 setCurrentJob(null);
+                setPipelineRetryMode();
                 await handleUnavailable({ name: 'Full Pipeline', icon: '⚙️' }, 'No backend is running and the full pipeline cannot run in your browser.');
                 return;
             }
@@ -856,15 +960,51 @@ export function VideoAgentPage() {
             updateProgress(stepsEl, progressBar, percentEl, 100);
             await new Promise((r) => setTimeout(r, 300));
         } else {
-            showToast('Backend returned no job. Using offline mode.', 'info');
+            showToast(`Backend returned unexpected response. Using offline mode.`, 'info');
             modal.classList.add('hidden');
+            setPipelineRetryMode();
             await handleUnavailable({ name: 'Full Pipeline', icon: '⚙️' }, 'No backend is running and the full pipeline cannot run in your browser.');
             return;
         }
 
         modal.classList.add('hidden');
         isProcessing = false;
+
+        // Clear retry state on success
+        const pipelineBtn = container.querySelector('#run-full-pipeline');
+        if (pipelineBtn && pipelineBtn.dataset.retryMode) {
+            pipelineBtn.innerHTML = `
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                </svg>
+                Run Full Pipeline
+            `;
+            delete pipelineBtn.dataset.retryMode;
+        }
+
         showResults({ name: 'Full Pipeline', icon: '⚙️' }, finalResult.result || finalResult);
+
+        // Save generation to history
+        try {
+            const resultPayload = finalResult.result || finalResult;
+            const resultUrl = resultPayload?.url || resultPayload?.downloadUrl || resultPayload?.audioUrl || (resultPayload?.shorts && resultPayload.shorts[0]?.url);
+            if (resultUrl) {
+                saveGeneration({
+                    studio: 'videoagent',
+                    type: resultPayload?.mimeType?.startsWith('audio') ? 'audio' : 'video',
+                    url: resultUrl,
+                    prompt: 'Full Pipeline',
+                    model: 'videoagent',
+                    parameters: {
+                        videoId,
+                        videoUrl,
+                    },
+                });
+            }
+        } catch (e) {
+          // history save is best-effort
+        }
+
         showToast('Full pipeline completed!', 'success');
     };
     
@@ -965,6 +1105,17 @@ export function VideoAgentPage() {
                 } catch (_) {}
             };
             resultEl.appendChild(dlBtn);
+            // Create landing page: the same text-link look as "Download result" (videos only)
+            if (!isAudio && /^https:\/\//i.test(String(videoUrl))) {
+                const lpBtn = createLandingPageButton({ like: dlBtn });
+                lpBtn.textContent = '▤ Create landing page';
+                lpBtn.onclick = () => { void openLandingPageFor({ url: String(videoUrl), type: 'video', studio: 'video-agent' }); };
+                resultEl.appendChild(lpBtn);
+                const rtBtn = createRetargetButton({ like: dlBtn });
+                rtBtn.textContent = '\u21BB Retarget';
+                rtBtn.onclick = () => { void retargetFor({ url: String(videoUrl), type: 'video', studio: 'video-agent' }, { toast: (m) => showToast(m, 'info') }); };
+                resultEl.appendChild(rtBtn);
+            }
         }
 
         // TTS that was spoken live in the browser (no downloadable file).
@@ -1095,6 +1246,20 @@ export function VideoAgentPage() {
             resultsContent: container.querySelector('#results-content')
         };
     }
+
+    function setPipelineRetryMode() {
+        const pipelineBtn = container.querySelector('#run-full-pipeline');
+        if (pipelineBtn && !pipelineBtn.dataset.retryMode) {
+            pipelineBtn.innerHTML = `
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="23 4 23 10 17 10"/>
+                    <path d="M1 20v-7a4 4 0 0 1 4-4h10"/>
+                </svg>
+                Retry
+            `;
+            pipelineBtn.dataset.retryMode = '1';
+        }
+    }
     
     // Generic job poller (used by both tool and pipeline flows).
     let currentJobId = null;
@@ -1104,7 +1269,7 @@ export function VideoAgentPage() {
         for (let i = 0; i < maxAttempts; i++) {
             if (abortSignal?.aborted) return;
             try {
-                const response = await fetch(pollUrl);
+                const response = await fetch(pollUrl, { headers: await withAgentPass(pollUrl) });
                 if (!response.ok) throw new Error(`Poll: ${response.status}`);
                 const result = await response.json();
                 if (result.status === 'completed' || result.status === 'cancelled') {
@@ -1175,7 +1340,6 @@ export function VideoAgentPage() {
             showToast(`${item.name} done in your browser!`, 'success');
             return true;
         } catch (e) {
-            console.warn('[VideoAgentPage] browser processing failed:', e.message);
             return false;
         }
     };

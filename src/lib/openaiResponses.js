@@ -12,9 +12,10 @@
  */
 
 import { apiKeyManager } from './apiKeyManager.js';
+import { OPENAI_TEXT_MODEL, extractResponsesOutputText } from './config/openaiConfig.js';
 
 const RESPONSES_URL = 'https://api.openai.com/v1/responses';
-const PLANNER_MODEL = 'gpt-4.1';
+const PLANNER_MODEL = OPENAI_TEXT_MODEL;
 
 function getOpenAIKey() {
   const key = apiKeyManager.getOpenAIKey?.();
@@ -131,7 +132,7 @@ export async function planAutoEdit(meta = {}, { signal } = {}) {
   }
 
   const json = await res.json();
-  const text = json?.output?.[0]?.content?.[0]?.text;
+  const text = extractResponsesOutputText(json);
   if (!text) {
     throw new Error('OpenAI Responses API returned no structured content');
   }
@@ -140,6 +141,13 @@ export async function planAutoEdit(meta = {}, { signal } = {}) {
   } catch (e) {
     throw new Error(`Failed to parse edit plan JSON: ${e.message}`);
   }
+}
+
+/**
+ * Edit plan wrapper: consumers access .plan.summary, .plan.sceneOrder, etc.
+ */
+export function wrapEditPlan(parsed) {
+  return { plan: parsed };
 }
 
 export const openaiResponses = { planAutoEdit };

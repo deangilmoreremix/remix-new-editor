@@ -40,6 +40,19 @@ vi.mock('../../src/lib/editor/captionActions.js', () => ({
 }));
 
 vi.mock('../../src/lib/thumbnails.js', () => ({
+  createEditorBanner: vi.fn(() => document.createElement('div')),
+  demoteBannerHeading: vi.fn((el) => {
+    const h = el.querySelector('h1');
+    if (h) { const d = document.createElement('div'); d.textContent = h.textContent; h.replaceWith(d); }
+    return el;
+  }),
+  createStudioHeader: vi.fn((_id, title = '', subtitle = '') => {
+    const el = document.createElement('div');
+    el.innerHTML = `<h1></h1><p></p>`;
+    el.querySelector('h1').textContent = title;
+    el.querySelector('p').textContent = subtitle;
+    return el;
+  }),
   getTemplateThumbnailCandidates: vi.fn(() => ['/thumb.png']),
   createHeroSection: vi.fn(() => document.createElement('div')),
   getCustomThumbnailFromCache: vi.fn(() => null),
@@ -78,6 +91,7 @@ vi.mock('../../src/lib/modelSelectorUI.js', () => ({
 }));
 
 vi.mock('../../src/lib/templateEngine.js', () => ({
+  detectNiche: vi.fn(() => 'general-business'),
   getNicheTerms: vi.fn(() => []),
   enrichPromptString: vi.fn((p) => p),
   deriveEngineInputFromTemplate: vi.fn(() => ({})),
@@ -102,10 +116,6 @@ vi.mock('../../src/lib/promptGalleryIntegration.js', () => ({
 
 vi.mock('../../src/lib/recipeIntegration.js', () => ({
   openRecipeModal: vi.fn(() => Promise.resolve()),
-}));
-
-vi.mock('../../src/lib/monetizationIntegration.js', () => ({
-  openMonetizationHub: vi.fn(() => Promise.resolve()),
 }));
 
 vi.mock('../../src/lib/uiIntegration.js', () => ({
@@ -158,10 +168,6 @@ vi.mock('../../src/lib/InlineInstructions.js', () => ({
 
 vi.mock('../../src/components/studios/ExampleGallery.js', () => ({
   default: vi.fn(() => document.createElement('div')),
-}));
-
-vi.mock('../../src/lib/modelPickerIntegration.js', () => ({
-  openModelPicker: vi.fn(() => Promise.resolve()),
 }));
 
 vi.mock('../../src/lib/studioControls.js', () => ({
@@ -239,7 +245,6 @@ import { CinemaStudio } from '../../src/components/CinemaStudio.js';
 import { CommercialStudio } from '../../src/components/CommercialStudio.js';
 import { LipSyncStudio } from '../../src/components/LipSyncStudio.js';
 import { StoryboardStudio } from '../../src/components/StoryboardStudio.js';
-import { TrainingStudio } from '../../src/components/TrainingStudio.js';
 import { UpscaleStudio } from '../../src/components/UpscaleStudio.js';
 import { VideoToolsStudio } from '../../src/components/VideoToolsStudio.js';
 import { CinemaTemplateStudio } from '../../src/components/CinemaTemplateStudio.js';
@@ -386,6 +391,24 @@ describe('All studios smoke tests', () => {
       expect(textarea).not.toBeNull();
     });
 
+    it('has Recipes and Prompts in its tools menu, wired to the prompt box', async () => {
+      const { openRecipeModal } = await import('../../src/lib/recipeIntegration.js');
+      const { openPromptGallery } = await import('../../src/lib/promptGalleryIntegration.js');
+      vi.mocked(openRecipeModal).mockClear();
+      vi.mocked(openPromptGallery).mockClear();
+      mountStudio(CinemaStudio);
+      await new Promise(r => setTimeout(r, 50));
+      const textarea = container.querySelector('textarea[data-studio-prompt]');
+      textarea.value = '  a lighthouse in a storm ';
+      container.querySelector('[data-enhance="recipe"]').click();
+      expect(openRecipeModal).toHaveBeenCalledWith({ studio: 'cinema', basePrompt: 'a lighthouse in a storm' });
+      container.querySelector('[data-enhance="prompts"]').click();
+      expect(openPromptGallery).toHaveBeenCalledTimes(1);
+      openPromptGallery.mock.calls[0][0].onSelect('a chosen prompt');
+      expect(textarea.value).toBe('a chosen prompt');
+      expect(container.querySelector('[data-enhance="monetize"]')).toBeNull();
+    });
+
     it('renders generate button', async () => {
       mountStudio(CinemaStudio);
       await new Promise(r => setTimeout(r, 50));
@@ -402,27 +425,23 @@ describe('All studios smoke tests', () => {
 
   describe('CommercialStudio', () => {
     it('mounts without crashing', async () => {
-      mountStudio(CommercialStudio);
-      await new Promise(r => setTimeout(r, 50));
+      await mountStudio(CommercialStudio);
       expect(container.querySelector('h1')).not.toBeNull();
     });
 
     it('renders header with title', async () => {
-      mountStudio(CommercialStudio);
-      await new Promise(r => setTimeout(r, 50));
-      expect(container.textContent).toContain('Commercial');
+      await mountStudio(CommercialStudio);
+      expect(container.textContent).toContain('Product Shot');
     });
 
     it('renders prompt input', async () => {
-      mountStudio(CommercialStudio);
-      await new Promise(r => setTimeout(r, 50));
+      await mountStudio(CommercialStudio);
       const input = container.querySelector('button');
       expect(input).not.toBeNull();
     });
 
     it('renders generate button', async () => {
-      mountStudio(CommercialStudio);
-      await new Promise(r => setTimeout(r, 50));
+      await mountStudio(CommercialStudio);
       const genBtn = Array.from(container.querySelectorAll('button')).find(btn => btn.textContent?.includes('Generate'));
       expect(genBtn).not.toBeNull();
     });
@@ -478,34 +497,6 @@ describe('All studios smoke tests', () => {
 
     it('renders generate button', async () => {
       mountStudio(StoryboardStudio);
-      await new Promise(r => setTimeout(r, 50));
-      const genBtn = Array.from(container.querySelectorAll('button')).find(btn => btn.textContent?.includes('Generate'));
-      expect(genBtn).not.toBeNull();
-    });
-  });
-
-  describe('TrainingStudio', () => {
-    it('mounts without crashing', async () => {
-      mountStudio(TrainingStudio);
-      await new Promise(r => setTimeout(r, 50));
-      expect(container.querySelector('h1')).not.toBeNull();
-    });
-
-    it('renders header with title', async () => {
-      mountStudio(TrainingStudio);
-      await new Promise(r => setTimeout(r, 50));
-      expect(container.textContent).toContain('Training');
-    });
-
-    it('renders prompt input', async () => {
-      mountStudio(TrainingStudio);
-      await new Promise(r => setTimeout(r, 50));
-      const input = container.querySelector('input[type="text"], textarea');
-      expect(input).not.toBeNull();
-    });
-
-    it('renders generate button', async () => {
-      mountStudio(TrainingStudio);
       await new Promise(r => setTimeout(r, 50));
       const genBtn = Array.from(container.querySelectorAll('button')).find(btn => btn.textContent?.includes('Generate'));
       expect(genBtn).not.toBeNull();

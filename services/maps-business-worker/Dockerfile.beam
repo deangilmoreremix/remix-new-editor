@@ -1,0 +1,9 @@
+# maps-business-worker for Beam.   beam deploy --dockerfile Dockerfile.beam --name maps-business-worker --port 8000
+FROM mcr.microsoft.com/playwright/python:v1.49.1-jammy
+WORKDIR /app
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+COPY app.py scraper.py ./
+ENV PORT=8000 PYTHONUNBUFFERED=1
+EXPOSE 8000
+CMD ["sh", "-c", "uvicorn app:app --host 0.0.0.0 --port ${PORT}"]

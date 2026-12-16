@@ -15,7 +15,6 @@ import {
   formatDuration,
   loadDemoPrompt,
   getCreateTarget,
-  ratioToNumber,
 } from '../../../data/minimaxH3Demos.js';
 import { createMediaFrame, cleanupFrames, pauseFramesIn, revealOnScroll } from './minimax/mediaFrame.js';
 import {
@@ -23,6 +22,7 @@ import {
   sectionHeading,
   createStyleLink,
   createViewPromptButton,
+  createPersonalizeButton,
   createStudioIcon,
   metaPill,
   escapeHtml,
@@ -31,6 +31,32 @@ import { handleViewPrompt } from './minimax/DemoPromptModal.js';
 
 /** Cards rendered before the visitor asks for more. */
 const INITIAL_VISIBLE = 12;
+
+// Clips already featured in the Made With SmartVideo reel, the UGC ads row and
+// the Viral Social Content row. In the default "All" view they sort to the end
+// so the first cards shown here never repeat a clip visible elsewhere on the
+// page. Picking a category (or expanding) still shows every clip.
+const SHOWN_ELSEWHERE = new Set([
+  'luxury-perfume-commercial',
+  'luxury-skincare-storyboard-commercial',
+  'strawberry-drink-transformation-commercial',
+  'emerald-bio-serum-product-film',
+  'black-and-gold-perfume-commercial',
+  'ramen-bowl-ugc-taste-test',
+  'gourmet-burger-ugc-taste-test',
+  'blackberry-vanilla-soda-ugc-vlog',
+  'morning-lip-oil-ugc-testimonial',
+  '1980s-open-source-family-comedy',
+  'y2k-k-pop-candy-typography-music-video',
+  'theme-park-memory-montage',
+]);
+
+export function orderForAllView(demos) {
+  return [
+    ...demos.filter((demo) => !SHOWN_ELSEWHERE.has(demo.slug)),
+    ...demos.filter((demo) => SHOWN_ELSEWHERE.has(demo.slug)),
+  ];
+}
 
 function createGalleryCard(demo) {
   const card = document.createElement('article');
@@ -49,8 +75,8 @@ function createGalleryCard(demo) {
 
     <div class="flex flex-1 flex-col p-4">
       <span class="text-[10px] font-semibold uppercase tracking-[0.16em] text-cyan-400/80">${escapeHtml(demo.category)}</span>
-      <h3 class="mt-1.5 text-sm font-bold leading-snug text-white">${escapeHtml(demo.title)}</h3>
-      <p class="mt-1 flex-1 text-xs leading-relaxed text-gray-500">${escapeHtml(demo.useCase)}</p>
+      <h3 class="mt-1.5 line-clamp-2 break-words text-sm font-bold leading-snug text-white">${escapeHtml(demo.title)}</h3>
+      <p class="mt-1 line-clamp-2 flex-1 text-xs leading-relaxed text-gray-500">${escapeHtml(demo.useCase)}</p>
       <div class="mt-4 flex flex-col items-center gap-2" data-mmx-card-actions>
         <div class="flex flex-wrap items-center justify-center gap-2" data-mmx-primary-actions></div>
         <div class="flex items-center justify-center gap-1.5" data-mmx-studio-icons></div>
@@ -61,7 +87,7 @@ function createGalleryCard(demo) {
   const mediaHost = card.querySelector('[data-mmx-card-media]');
   const frame = createMediaFrame(demo, {
     mode: 'hover',
-    ratio: ratioToNumber(demo.aspectRatio),
+    ratio: 16 / 9, // uniform media box so card rows stay aligned
     className: 'w-full',
     ariaLabel: `${demo.title} — ${demo.useCase}`,
   });
@@ -79,7 +105,8 @@ function createGalleryCard(demo) {
   const studioIconsHost = card.querySelector('[data-mmx-studio-icons]');
 
   primaryActions.appendChild(createViewPromptButton(demo, handleViewPrompt, { label: 'View Prompt', loadPrompt: loadDemoPrompt }));
-  primaryActions.appendChild(createStyleLink(demo, { label: 'Create This Style', variant: 'ghost', loadPrompt: loadDemoPrompt }));
+  primaryActions.appendChild(createPersonalizeButton(demo, { loadPrompt: loadDemoPrompt }));
+  primaryActions.appendChild(createStyleLink(demo, { label: 'Create This Type of Video', variant: 'ghost', loadPrompt: loadDemoPrompt }));
 
   const target = getCreateTarget(demo);
   const templateId = target.params.template;
@@ -90,6 +117,7 @@ function createGalleryCard(demo) {
       { route: 'cinema',                    label: 'F', title: 'Open in Cinema Studio',          params: { template: templateId } },
       { route: 'video',                     label: 'V', title: 'Open in Video Studio',           params: { template: templateId } },
       { route: 'image',                     label: 'I', title: 'Open in Image Studio',           params: { template: templateId } },
+      { route: 'personalize', label: 'P', title: 'Personalize this demo — preview it with your own brand', loadPrompt: loadDemoPrompt },
     ];
     studioIcons.forEach((icon) => {
       studioIconsHost.appendChild(
@@ -98,6 +126,7 @@ function createGalleryCard(demo) {
           params: icon.params || {},
           label: icon.label,
           title: icon.title,
+          loadPrompt: icon.loadPrompt || studioIcons.find((i) => i.route === 'personalize')?.loadPrompt,
         })
       );
     });
@@ -208,7 +237,7 @@ export function AIVideoGallery() {
   function render() {
     const filtered =
       activeCategory === 'All'
-        ? minimaxH3Demos
+        ? orderForAllView(minimaxH3Demos)
         : minimaxH3Demos.filter((demo) => demo.category === activeCategory);
 
     const visible = expanded ? filtered : filtered.slice(0, INITIAL_VISIBLE);

@@ -1,0 +1,140 @@
+{
+  "find-your-business": {
+    "route": "video",
+    "steps": [
+      {
+        "selector": "#v-contact-btn",
+        "wait": 3500
+      }
+    ],
+    "selector": "[data-pz-modal] [data-help=\"find your business\"]",
+    "click": false
+  },
+  "optimize-assets": {
+    "route": "video",
+    "steps": [
+      {
+        "selector": "#v-contact-btn",
+        "wait": 3500
+      }
+    ],
+    "selector": "[data-testid=\"optimize-assets\"]",
+    "click": false
+  },
+  "choose-and-check-your-video": {
+    "route": "video",
+    "steps": [
+      {
+        "selector": "#v-contact-btn",
+        "wait": 3500
+      },
+      {
+        "selector": "[data-pz-modal] [data-help=\"your video\"]",
+        "wait": 900
+      }
+    ],
+    "selector": "[data-pz-modal] [data-help=\"your video\"]",
+    "click": false
+  },
+  "personalize": {
+    "route": "video",
+    "steps": [
+      {
+        "selector": "#v-contact-btn",
+        "wait": 3500
+      },
+      {
+        "selector": "[data-pz-modal] [data-help=\"personalize\"]",
+        "wait": 900
+      }
+    ],
+    "selector": "[data-pz-modal] [data-help=\"personalize\"]",
+    "click": false
+  },
+  "captions-and-audio": {
+    "route": "video",
+    "steps": [
+      {
+        "selector": "#v-contact-btn",
+        "wait": 3500
+      },
+      {
+        "selector": "[data-pz-modal] [data-help=\"personalize\"]",
+        "wait": 900
+      }
+    ],
+    "selector": "[data-pz-modal] button:has-text(\"Open Caption Studio\")",
+    "click": false
+  },
+  "remove-branding": {
+    "route": "video",
+    "steps": [
+      {
+        "selector": "#v-contact-btn",
+        "wait": 3500
+      },
+      {
+        "selector": "[data-pz-modal] [data-help=\"personalize\"]",
+        "wait": 900
+      }
+    ],
+    "selector": "[data-testid=\"remove-branding-open\"]",
+    "click": false
+  },
+  "video-shape": {
+    "route": "video",
+    "steps": [
+      {
+        "selector": "#v-contact-btn",
+        "wait": 3500
+      },
+      {
+        "selector": "[data-pz-modal] [data-help=\"preview and approve\"]",
+        "wait": 900
+      }
+    ],
+    "selector": "[data-pz-modal] button:has-text(\"Video shape\")",
+    "click": false
+  },
+  "fix-and-approve": {
+    "route": "video",
+    "steps": [
+      {
+        "selector": "#v-contact-btn",
+        "wait": 3500
+      },
+      {
+        "selector": "[data-pz-modal] [data-help=\"preview and approve\"]",
+        "wait": 900
+      }
+    ],
+    "selector": "[data-pz-modal] button:has-text(\"Fix all safe issues\")",
+    "click": false
+  },
+  "download-video": {
+    "route": "video",
+    "steps": [
+      {
+        "selector": "#v-contact-btn",
+        "wait": 3500
+      },
+      {
+        "selector": "[data-pz-modal] [data-help=\"preview and approve\"]",
+        "wait": 900
+      }
+    ],
+    "selector": "[data-pz-modal] button:has-text(\"Download video\")",
+    "click": false
+  },
+  "advanced-editing-and-help": {
+    "route": "video",
+    "steps": [
+      {
+        "selector": "#v-contact-btn",
+        "wait": 3500
+      }
+    ],
+    "selector": "[data-testid=\"pz-help-open\"]",
+    "click": false
+  }
+}

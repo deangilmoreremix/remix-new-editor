@@ -1,0 +1,1054 @@
+import { contractFor, layerZIndex, roleForLayer } from './mediaRoles'
+import { CutoutBackdrop } from './cutout/CutoutBackdrop'
+import { ownText, resolveLayerImageUrl, resolveLayerText } from './layerContent'
+import { endCardFrames } from './endCard'
+import { cleanCta, cleanFieldText, dedupeOffer, endCardContactLine, endCardLogoBox } from './businessLayout'
+import { fitEndCardText } from './endCardFit'
+import { isRtlText, textLayoutEpoch, type TextLayoutResult } from './textLayout'
+import { exitFactors, revealFactors } from './imageStyle'
+import { presetStyle, resolveImageLook } from './imagePresets'
+import { ImageCollage, SplitPanel, StyledBusinessImage } from './StyledBusinessImage'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { brandRoleTypography, effectiveLayerFont, effectiveLayerTypography, useBrandFonts } from '../templates/brandFont'
+import {
+  AbsoluteFill,
+  Easing,
+  Img,
+  interpolate,
+  Internals,
+  Sequence,
+  useCurrentFrame,
+  useVideoConfig,
+} from 'remotion'
+import { Video, Audio } from '@remotion/media'
+import { trimBeforeFrames, videoPlaybackRate } from './videoTiming'
+import { designSlotOf, fontStackById, isImageLayerKind, isSceneLayer, sceneLengths, toBox } from './presets'
+import { darkenColor } from '../templates/designs/shared'
+import { entranceFor, exitFor, itemEntrance, staggerModeFor, usesWordEntrance, wordEntrance } from './motion'
+import { fxTransformParts, textRevealFor } from './motionFx'
+import { MotionText } from './MotionText'
+import { MainTransitionWrap, SceneTransitionSide } from './SceneTransition'
+import { sceneTransitionFrames, sceneTransitionProgress } from './sceneTransition'
+import { rotateCss, rotatedExtent } from './rotation'
+import { isNeutralKeyframeState, keyframeStateFor, keyframeTransformParts } from './keyframes'
+import { layerEffectsFilter, lookFilter } from './effects'
+import { LookLayers } from './LookLayers'
+import { ShapesLayer } from './ShapesLayer'
+import { MotionBlurWrap, useShiftedFrame } from './MotionBlurWrap'
+import { isMotionBlurActive } from './motionBlur'
+import { LottieLayer } from './LottieLayer'
+import { hasFocus } from './focusTrack'
+import { FocusBackdrop } from './FocusBackdrop'
+import { effectiveTracks, isAudible, trackGainAt, trackWindow, videoGainAt } from './audioMix'
+import { TextBackgroundBox } from './TextBackgroundBox'
+import { applyTextCase } from './textTypography'
+import { accentRuleStyle, ctaPillStyle, endCardBackground, isSingleLineBox, layerTextStyle, roleFontWeight, textAlignFor, type TextStyleKind } from './textStyle'
+import { hasTextScrim, scrimForBox, scrimPeakAt, scrimStyle } from './scrim'
+import { layerBoxMetrics } from '../guided/overlayGeometry'
+import { resolveDesignSlotValues } from './designSlots'
+import { toPlayablePreviewMediaUrl } from './remoteMedia'
+import { CaptionsLayer } from './CaptionsLayer'
+import { clearCaptions } from '../captions/captionReflow'
+import { composePictureFilter, coverRect } from './viewerOverride'
+import {
+  clearPreviewMediaFailure,
+  emitPreviewMediaFailure,
+  previewMediaLabel,
+} from './previewMediaEvents'
+import { getRemotionDesignTemplate, subscribeRemotionDesignRegistry } from '../templates'
+import type {
+  RemotionDesignComponentProps,
+  RemotionDesignTemplate,
+} from '../templates/types'
+import type {
+  PreviewInputProps,
+  PreviewLayer,
+  PersonalizationPreviewSettings,
+} from './types'
+
+const TEXT_LAYER_KINDS: PreviewLayer['kind'][] = [
+  'businessName',
+  'headline',
+  'offer',
+  'cta',
+  'tagline',
+]
+
+const PILL_TEXT_COLOR = '#000000'
+
+/** Draws a scene through the scene transition's presentation while it blends with the video; otherwise as-is. */
+function SceneBlend({ transition, blend, direction, progress, width, height, children }: { transition: import('./sceneTransition').SceneTransition | undefined; blend: number; direction: 'entering' | 'exiting'; progress: number; width: number; height: number; children: React.ReactNode }): React.JSX.Element {
+  if (!transition || blend <= 0) return <>{children}</>
+  return <SceneTransitionSide id={transition.id} direction={direction} progress={progress} durationFrames={blend} width={width} height={height}>{children}</SceneTransitionSide>
+}
+
+/**
+ * The <Player> does not provide remotion's internal SequenceManager context and
+ * never consumes its sequence registry. Remotion's media components still
+ * attempt to register themselves when NODE_ENV === "test" (outside the Studio),
+ * which throws without a provider. A stable local no-op keeps the composition
+ * renderable under jsdom/vitest without changing browser behavior.
+ */
+const NOOP_SEQUENCE_MANAGER = {
+  registerSequence: () => {},
+  unregisterSequence: () => {},
+  sequences: [],
+}
+
+/**
+ * Remotion 4.0.5xx removed `Internals.SequenceManager` (the registry moved to other contexts), and reading
+ * `.Provider` off `undefined` crashed EVERY render of the composition: the preview, the template cards and the
+ * export all showed black. The wrapper only exists for the jsdom/test case above, so it is applied only when
+ * the installed Remotion still has it; a real browser renders the children directly.
+ */
+function MaybeSequenceManager({ children }: { children: React.ReactNode }): React.JSX.Element {
+  const Provider = (Internals as unknown as {
+    SequenceManager?: { Provider?: React.ComponentType<{ value: unknown; children?: React.ReactNode }> }
+  }).SequenceManager?.Provider
+  return Provider ? <Provider value={NOOP_SEQUENCE_MANAGER}>{children}</Provider> : <>{children}</>
+}
+
+/** Dark text on light colors, white on dark ones (hex colors; else the default). */
+export function readableTextOn(background: string, dark: string): string {
+  const match = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(background.trim())
+  if (!match) return dark
+  const hex = match[1].length === 3 ? match[1].split('').map((c) => c + c).join('') : match[1]
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+  const lin = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+  const luminance = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+  return luminance > 0.18 ? dark : '#ffffff'
+}
+
+/**
+ * Design ids we already warned about.
+ *
+ * The composition renders once per frame, so a missing template would print
+ * the same warning hundreds of times per second. Warn once per id instead.
+ */
+const warnedDesignIds = new Set<string>()
+
+function warnMissingDesignOnce(designId: string | undefined): void {
+  const key = designId ?? '(none)'
+  if (warnedDesignIds.has(key)) return
+  warnedDesignIds.add(key)
+  console.warn(
+    `[personalization] No Remotion design template is registered for "${key}". The design layer will not render.`,
+  )
+}
+
+/**
+ * Resolves every text slot of a design.
+ *
+ * The shared resolver in `./designSlots` owns the precedence rule, so the
+ * inspector and the render can never disagree:
+ *
+ *  - the PRIMARY slot takes the layer's own `text` (the legacy contract);
+ *  - every other slot takes its stored override when that override is a
+ *    non-empty string;
+ *  - otherwise the slot falls back to its brand field.
+ */
+function resolveDesignTextSlots(
+  design: RemotionDesignTemplate,
+  layer: PreviewLayer,
+  brand: PreviewInputProps['brand'],
+): Record<string, string> {
+  return resolveDesignSlotValues(design, layer, brand)
+}
+
+/**
+ * Resolves the media a design can use.
+ *
+ * The layer's own image replaces the design's primary (required) media
+ * binding; every other role is fed by the matching brand asset.
+ */
+function resolveDesignMedia(
+  design: RemotionDesignTemplate,
+  layer: PreviewLayer,
+  brand: PreviewInputProps['brand'],
+): Record<string, string | null> {
+  const media: Record<string, string | null> = {}
+  const declared = Array.isArray(design.media) ? design.media : []
+  const primary = declared.find((binding) => binding && binding.required) ?? declared[0]
+  for (const binding of declared) {
+    if (!binding || typeof binding.role !== 'string') continue
+    if (primary && binding.role === primary.role && layer.imageUrl) {
+      media[binding.role] = layer.imageUrl
+      continue
+    }
+    if (binding.role === 'logo') media[binding.role] = brand.logoUrl ?? null
+    else if (binding.role === 'product') media[binding.role] = brand.productUrl ?? null
+    else if (binding.role === 'service') media[binding.role] = brand.serviceUrl ?? null
+    else media[binding.role] = null
+  }
+  return media
+}
+
+/** A measured end-card text drawn as the layout's own lines (nowrap rows), so the browser cannot break it differently; plain text when there was nothing to measure. */
+const FitLines: React.FC<{ fit: TextLayoutResult; text: string }> = ({ fit, text }) =>
+  fit.source === 'measured' ? (
+    <>
+      {fit.lines.map((line, i) => (
+        <div key={i} style={{ whiteSpace: 'nowrap' }}>
+          {line || '\u00A0'}
+        </div>
+      ))}
+    </>
+  ) : (
+    <>{text}</>
+  )
+
+const EndCard: React.FC<{
+  settings: PersonalizationPreviewSettings
+  brand: PreviewInputProps['brand']
+}> = ({ settings, brand }) => {
+  const frame = useCurrentFrame()
+  const fade = interpolate(frame, [0, 15], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+    easing: Easing.out(Easing.cubic),
+  })
+  const logoUrl = brand.logoUrl
+  // Missing / junk values draw nothing; the contact line never repeats what the call to action already says (businessLayout.ts).
+  const nameText = cleanFieldText(brand.businessName)
+  const contactLine = endCardContactLine(brand)
+  const extraText = cleanFieldText(brand.contactExtra, { maxChars: 140 })
+  const ctaText = cleanCta(brand.cta)
+  // A very wide or very tall logo gets a box in its own shape instead of a thin sliver inside a square.
+  const logoBox = endCardLogoBox(logoUrl ? settings.imageHints?.[logoUrl]?.aspect : undefined, settings.width, settings.height)
+  // Dark text on a light brand color, white on a dark one (was always dark).
+  const onPrimary = readableTextOn(settings.brandColors.primary, PILL_TEXT_COLOR)
+  const rise = Math.round(settings.height * 0.03)
+  // Measured fit per element (see endCardFit.ts): the design size when it fits, smaller when a long name, URL or offer would not.
+  const fitName = fitEndCardText('name', nameText, settings.width, settings.height, settings.brandFonts)
+  const fitContact = fitEndCardText('contact', contactLine, settings.width, settings.height, settings.brandFonts)
+  const fitExtra = fitEndCardText('extra', extraText, settings.width, settings.height, settings.brandFonts)
+  const fitCta = fitEndCardText('cta', ctaText, settings.width, settings.height, settings.brandFonts)
+  const item = (index: number): React.CSSProperties => {
+    const e = itemEntrance(index, frame, settings.fps, rise)
+    return { opacity: e.opacity, transform: e.translateY ? `translateY(${e.translateY}px)` : undefined }
+  }
+
+  return (
+    <AbsoluteFill
+      style={{
+        background: endCardBackground(settings.brandColors.primary),
+        // Fully opaque once faded in: overlays beneath must not ghost through the card.
+        opacity: fade,
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: Math.round(settings.height * 0.02),
+        pointerEvents: 'none',
+      }}
+    >
+      {logoUrl ? (
+        <Img
+          src={logoUrl}
+          style={{
+            width: logoBox.width,
+            height: logoBox.height,
+            objectFit: 'contain',
+            ...item(0),
+          }}
+        />
+      ) : null}
+      {nameText ? (
+        <div
+          style={{
+            fontFamily: fontStackById(settings.brandFonts?.heading),
+            color: onPrimary,
+            fontSize: fitName.fontSizePx,
+            fontWeight: 800,
+            ...brandRoleTypography(settings.brandFonts, 'heading', 800),
+            lineHeight: 1.12,
+            letterSpacing: '-0.01em',
+            textAlign: 'center',
+            wordBreak: 'break-word',
+            width: '90%',
+            ...item(1),
+          }}
+        >
+          <FitLines fit={fitName} text={nameText} />
+        </div>
+      ) : null}
+      {contactLine ? (
+        <div
+          style={{
+            fontFamily: fontStackById(settings.brandFonts?.body),
+            color: onPrimary,
+            fontSize: fitContact.fontSizePx,
+            width: '90%',
+            fontWeight: 600,
+            ...brandRoleTypography(settings.brandFonts, 'body', 600),
+            lineHeight: 1.2,
+            letterSpacing: '0.02em',
+            textAlign: 'center',
+            ...item(2),
+          }}
+        >
+          <FitLines fit={fitContact} text={contactLine} />
+        </div>
+      ) : null}
+      {extraText ? (
+        <div
+          data-testid="pz-endcard-extra"
+          style={{
+            fontFamily: fontStackById(settings.brandFonts?.body),
+            color: onPrimary,
+            fontSize: fitExtra.fontSizePx,
+            fontWeight: 600,
+            ...brandRoleTypography(settings.brandFonts, 'body', 600),
+            lineHeight: 1.2,
+            letterSpacing: '0.02em',
+            textAlign: 'center',
+            width: '90%',
+            wordBreak: 'break-word',
+            ...item(2),
+          }}
+        >
+          <FitLines fit={fitExtra} text={extraText} />
+        </div>
+      ) : null}
+      {ctaText ? (
+        <div style={{ width: '100%', textAlign: 'center', ...item(3) }}>
+          <span
+            style={ctaPillStyle({
+              background: settings.brandColors.accent,
+              color: readableTextOn(settings.brandColors.accent, PILL_TEXT_COLOR),
+              fontSizePx: fitCta.fontSizePx,
+              fontFamily: settings.brandFonts?.heading,
+              ...brandRoleTypography(settings.brandFonts, 'heading', 800),
+            })}
+          >
+            {ctaText}
+          </span>
+        </div>
+      ) : null}
+    </AbsoluteFill>
+  )
+}
+
+/**
+ * Free, browser-based personalization preview composition. Renders the selected
+ * source video (or poster image) as the background layer with the customer's
+ * branding overlays on top. Never calls any paid API.
+ */
+/** A layer drawn at the keyframe state of the moment it is asked for (a motion-blur copy reads its own moment through `useCurrentFrame`). */
+const KeyframedNode: React.FC<{ keyframes: NonNullable<PreviewLayer['keyframes']>; offset: number; compW: number; compH: number; cx: number; cy: number; children: React.ReactNode }> = ({ keyframes, offset, compW, compH, cx, cy, children }) => {
+  const state = keyframeStateFor(keyframes, useShiftedFrame(offset))
+  return (
+    <AbsoluteFill style={{ transform: keyframeTransformParts(state, compW, compH).join(' ') || undefined, transformOrigin: `${cx}px ${cy}px`, opacity: state.opacity, pointerEvents: 'none' }}>
+      {children}
+    </AbsoluteFill>
+  )
+}
+
+export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
+  videoUrl,
+  posterUrl,
+  isImageSource,
+  audioUrl,
+  settings,
+  brand,
+  lumaSamples,
+  viewerOverride,
+}) => {
+  const compFrame = useCurrentFrame()
+  // A brand font on any text layer is loaded before a frame is drawn or captured (preview and export alike).
+  useBrandFonts([...settings.layers.map((layer) => effectiveLayerFont(layer, settings.brandFonts)), settings.brandFonts?.heading, settings.brandFonts?.body], settings.brandFonts)
+  // Timeline: opening scene, then the video, then the closing scene. `frame` is the VIDEO's own clock (0 when the video
+  // starts), so every overlay, keyframe, caption and entrance below runs on it; the video's content sits in one Sequence
+  // shifted by the opening scene's length, which also gives child hooks (captions, cutout) the same clock.
+  const { intro: introLen, outro: outroLen } = sceneLengths(settings)
+  const mainLen = Math.max(1, Math.round(settings.durationInFrames))
+  const frame = compFrame - introLen
+  const videoConfig = useVideoConfig()
+  const compW = settings.width > 0 ? settings.width : videoConfig.width
+  const compH = settings.height > 0 ? settings.height : videoConfig.height
+  const [mediaFailed, setMediaFailed] = useState(false)
+  // Captions the customer has not placed are kept off the layers they would cover (a pure function of the settings, so preview, editor and export agree).
+  const clearedCaptions = useMemo(
+    () => clearCaptions(settings.captions, brand, { width: compW, height: compH, fps: settings.fps, layers: settings.layers, brandFonts: settings.brandFonts }),
+    [settings.captions, brand, compW, compH, settings.fps, settings.layers, settings.brandFonts, textLayoutEpoch()],
+  )
+
+  // The design catalog registers itself on import. Re-render when the registry
+  // changes so a design that lands after the first paint is picked up.
+  const [, setRegistryVersion] = useState(0)
+  useEffect(
+    () => subscribeRemotionDesignRegistry(() => setRegistryVersion((version) => version + 1)),
+    [],
+  )
+
+  // A browser media element that cannot be decoded/loaded (codec, network or
+  // CORS restrictions on unusual remote URLs) would otherwise surface as an
+  // unhandled error from the media component. Record it and render the same
+  // static fallback used when no video is selected. `'fallback'` is the
+  // component's own default action (it may retry through its HTML fallback);
+  // during a web-renderer export the same failure cancels the render with an
+  // actionable error instead of silently producing a broken video.
+  const handleMediaError = useCallback((): 'fallback' => {
+    setMediaFailed(true)
+    // Report the failure on the module-level channel so the player wrapper can
+    // show an actionable message instead of a silent placeholder. The local
+    // `mediaFailed` state above still drives the poster fallback.
+    emitPreviewMediaFailure({
+      videoUrl: videoUrl ?? null,
+      posterUrl: posterUrl ?? null,
+      label: previewMediaLabel(videoUrl ?? null),
+      reason: 'MEDIA_ELEMENT_ERROR',
+    })
+    return 'fallback'
+  }, [videoUrl, posterUrl])
+
+  // Switching videos in the wizard must clear a failure recorded for the
+  // previously selected source, in the composition and on the shared channel.
+  useEffect(() => {
+    setMediaFailed(false)
+    clearPreviewMediaFailure()
+  }, [videoUrl])
+
+  // Keyframes move, scale, tilt and fade a layer on top of its own animation. They are applied by wrapping whatever the
+  // layer draws, about the layer's own center, and only while a keyframe is actually changing something, so a layer
+  // without keyframes is drawn exactly as before.
+  const withKeyframes = (layer: PreviewLayer, node: React.ReactNode): React.ReactNode => {
+    if (!node || layer.kind === 'design' || !layer.keyframes?.length) return node
+    const state = keyframeStateFor(layer.keyframes, frame)
+    const blur = layer.effects?.motionBlur
+    if (isNeutralKeyframeState(state) && !isMotionBlurActive(blur)) return node
+    const m = layerBoxMetrics(layer, compW, compH, isImageLayerKind(layer.kind) ? undefined : resolveLayerText(layer, brand), settings.brandFonts)
+    const cx = m.leftPx + m.widthPx / 2
+    const cy = m.topPx + m.heightPx / 2
+    // Motion blur / trail: the moving layer is drawn at several moments, each copy reading its own keyframe state.
+    if (isMotionBlurActive(blur)) {
+      return (
+        <MotionBlurWrap key={layer.id} motion={blur} zIndex={layerZIndex(roleForLayer(layer), visibleLayers.indexOf(layer))}>
+          <KeyframedNode keyframes={layer.keyframes} offset={compFrame - frame} compW={compW} compH={compH} cx={cx} cy={cy}>{node}</KeyframedNode>
+        </MotionBlurWrap>
+      )
+    }
+    return (
+      <AbsoluteFill
+        key={layer.id}
+        style={{
+          zIndex: layerZIndex(roleForLayer(layer), visibleLayers.indexOf(layer)),
+          transform: keyframeTransformParts(state, compW, compH).join(' ') || undefined,
+          transformOrigin: `${cx}px ${cy}px`,
+          opacity: state.opacity,
+          pointerEvents: 'none',
+        }}
+      >
+        {node}
+      </AbsoluteFill>
+    )
+  }
+  // The footage's look: a filter on the picture itself, plus color overlays and a vignette drawn over it (LookLayers).
+  // A viewer's own picture adjustment (viewing only) is added after the project's look; with none, this is just the look.
+  const lookCss = composePictureFilter(lookFilter(settings.look), viewerOverride?.pictureCss)
+  const cutoutActive = Boolean(settings.cutout?.enabled && videoUrl && !isImageSource && !mediaFailed)
+
+  // The audio mix: the video's own sound and any number of tracks, each with its own gain per frame (volume, fades, start,
+  // mute and solo). The same numbers drive the live Player and the browser export.
+  const mixTracks = effectiveTracks(settings, audioUrl)
+
+  const renderBackground = () => {
+    if (cutoutActive && videoUrl && settings.cutout) {
+      // The presenter is cut out of every frame and drawn over the chosen background by CutoutBackdrop.
+      // It draws pixels only, so the source's own sound is kept with an audio-only element.
+      return (
+        <>
+          <CutoutBackdrop videoUrl={videoUrl} cutout={settings.cutout} width={compW} height={compH} filter={lookCss} />
+          <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={(f: number) => videoGainAt(settings, f)} />
+        </>
+      )
+    }
+    if (isImageSource && !videoUrl) {
+      if (!posterUrl) return null
+      return (
+        <Img
+          src={posterUrl}
+          style={{ width: '100%', height: '100%', objectFit: 'cover', filter: lookCss }}
+        />
+      )
+    }
+    if (videoUrl && !mediaFailed && hasFocus(settings)) {
+      // The crop follows the subject: the footage is drawn by FocusBackdrop (same code in preview and export); sound plays alongside.
+      return (
+        <>
+          <FocusBackdrop videoUrl={videoUrl} width={compW} height={compH} videoFocus={settings.videoFocus} videoFocusTrack={settings.videoFocusTrack} filter={lookCss} />
+          <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={(f: number) => videoGainAt(settings, f)} />
+        </>
+      )
+    }
+    if (videoUrl && !mediaFailed) {
+      // One code path for same-origin and remote sources. `@remotion/media`'s
+      // <Video> decodes the source with the browser's own media stack, so it is
+      // the component the web renderer can also extract frames AND audio from
+      // (OffthreadVideo is not supported there). `muted={false}` keeps the
+      // source video's audio track in the composition so it survives export;
+      // playback muting stays a Player-level concern.
+      return (
+        <Video
+          // Remote CDNs without CORS (e.g. the AI-viral demo library) are
+          // streamed through the same-origin /api/media/remote proxy.
+          src={toPlayablePreviewMediaUrl(videoUrl)}
+          muted={false}
+          volume={(f: number) => videoGainAt(settings, f)}
+          // Trim and speed are plain settings, so the preview and the browser export play the same stretch of the source.
+          trimBefore={trimBeforeFrames(settings) || undefined}
+          playbackRate={videoPlaybackRate(settings)}
+          onError={handleMediaError}
+          objectFit="cover"
+          style={{ width: '100%', height: '100%', filter: lookCss }}
+        />
+      )
+    }
+    if (mediaFailed && posterUrl) {
+      return (
+        <Img
+          src={posterUrl}
+          style={{ width: '100%', height: '100%', objectFit: 'cover', filter: lookCss }}
+        />
+      )
+    }
+    return (
+      <AbsoluteFill
+        style={{
+          background: '#0b1220',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexDirection: 'column',
+          gap: 12,
+          pointerEvents: 'none',
+        }}
+      >
+        <div
+          style={{
+            fontFamily: fontStackById(),
+            color: '#dbeafe',
+            fontSize: Math.round(compH * 0.045),
+            fontWeight: 700,
+            textAlign: 'center',
+            width: '80%',
+            wordBreak: 'break-word',
+          }}
+        >
+          {brand.businessName || 'Your personalized video preview'}
+        </div>
+        <div
+          style={{
+            fontFamily: fontStackById(),
+            color: 'rgba(219, 234, 254, 0.6)',
+            fontSize: Math.round(compH * 0.024),
+            textAlign: 'center',
+            width: '80%',
+          }}
+        >
+          Select a video or image to preview your branding
+        </div>
+      </AbsoluteFill>
+    )
+  }
+
+  const visibleLayers = settings.layers.filter(
+    (layer) =>
+      layer.visible &&
+      layer.kind !== 'endCard' &&
+      !isSceneLayer(layer) &&
+      frame >= layer.startFrame &&
+      (layer.endFrame === undefined || frame <= layer.endFrame),
+  )
+  // The business name is on screen right now: its layer shows the brand
+  // name itself (not custom text) and has faded in.
+  const brandName = cleanFieldText(brand.businessName, { multiline: true }).toLowerCase()
+  const businessNameShown = Boolean(brandName) && visibleLayers.some(
+    (layer) =>
+      layer.kind === 'businessName' &&
+      resolveLayerText(layer, brand).trim().toLowerCase() === brandName &&
+      layer.opacity * entranceFor(layer, frame, settings.fps).opacity > 0,
+  )
+  const sceneLayers = settings.layers.filter((layer) => layer.visible && isSceneLayer(layer))
+
+  const drawnFallbackText = new Set<string>()
+  // Text the customer (or the layout seed) set on a layer explicitly. A layer
+  // that would only fall back to that same text is the duplicate, not it.
+  const ownTextLayers = new Set<string>(
+    visibleLayers
+      .filter((l) => (l.kind === 'headline' || l.kind === 'tagline' || l.kind === 'businessName') && ownText(l) != null)
+      .map((l) => (ownText(l) as string).trim().toLowerCase()),
+  )
+  const { start: endCardStart, length: endCardLen } = endCardFrames(settings.durationInFrames)
+
+  // Opening scenes are drawn BEFORE the video and closing scenes after it, so while a scene transition blends them the entering side
+  // (the video after an opening scene, the closing scene after the video) is always the one on top, as a presentation expects.
+  const renderScenes = (which: 'intro' | 'outro') => sceneLayers
+    .filter((layer) => (designSlotOf(layer) === 'intro') === (which === 'intro'))
+    .map((layer) => {
+          const design = layer.designId ? getRemotionDesignTemplate(layer.designId) : undefined
+          if (!design) {
+            warnMissingDesignOnce(layer.designId)
+            return null
+          }
+          const isIntro = designSlotOf(layer) === 'intro'
+          // With a scene transition the scene is held over the video for the transition's frames (the video keeps its own clock).
+          const transitionFrames = sceneTransitionFrames(settings.sceneTransition, { intro: introLen, outro: outroLen }, mainLen)
+          const blend = isIntro ? transitionFrames.intro : transitionFrames.outro
+          const length = (isIntro ? introLen : outroLen) + blend
+          const from = isIntro ? 0 : introLen + mainLen - blend
+          if (length <= blend) return null
+          const sceneProgress = blend > 0 && settings.sceneTransition
+            ? sceneTransitionProgress(settings.sceneTransition, blend, compFrame - (isIntro ? introLen : from), settings.fps)
+            : 0
+          const DesignComponent = design.component
+          const slots = resolveDesignTextSlots(design, layer, brand)
+          const primarySlot =
+            (Array.isArray(design.textSlots) ? design.textSlots : []).find((slot) => slot && slot.primary) ??
+            (Array.isArray(design.textSlots) ? design.textSlots : [])[0]
+          const designProps = (design.defaultProps ?? {}) as Partial<RemotionDesignComponentProps>
+          // A full-screen scene fills the frame; any other design keeps its own
+          // box and plays on a full-frame backdrop in the brand colour.
+          const isFullScene = design.role === 'scene'
+          const box = isFullScene
+            ? { leftPx: 0, topPx: 0, widthPx: compW, heightPx: compH, fontSizePx: 0 }
+            : toBox(layer, compW, compH)
+          return (
+            <Sequence key={layer.id} from={from} durationInFrames={length} name={isIntro ? 'Opening scene' : 'Closing scene'}>
+              <SceneBlend transition={settings.sceneTransition} blend={blend} direction={isIntro ? 'exiting' : 'entering'} progress={sceneProgress} width={compW} height={compH}>
+              <AbsoluteFill
+                data-remotion-scene={isIntro ? 'intro' : 'outro'}
+                style={{ background: isFullScene ? '#05070a' : darkenColor(settings.brandColors.primary, 0.14) }}
+              >
+                <AbsoluteFill
+                  data-remotion-design-id={design.id}
+                  style={{ left: box.leftPx, top: box.topPx, width: box.widthPx, height: box.heightPx ?? compH, pointerEvents: 'none' }}
+                >
+                  <DesignComponent
+                    {...designProps}
+                    text={primarySlot ? (slots[primarySlot.key] ?? '') : ''}
+                    textSlots={slots}
+                    colors={{
+                      primary: settings.brandColors.primary,
+                      accent: settings.brandColors.accent,
+                      text: settings.brandColors.text,
+                      backgroundDim: settings.brandColors.backgroundDim,
+                    }}
+                    media={resolveDesignMedia(design, layer, brand)}
+                    box={{ leftPx: box.leftPx, topPx: box.topPx, widthPx: box.widthPx, heightPx: box.heightPx ?? compH }}
+                    width={compW}
+                    height={compH}
+                    frame={Math.max(0, compFrame - from)}
+                    fps={settings.fps}
+                    opacity={1}
+                    color={layer.color ?? settings.brandColors.text}
+                    fontFamily={effectiveLayerFont(layer, settings.brandFonts)}
+                    logoIsLight={Boolean(brand.logoUrl && settings.imageHints?.[brand.logoUrl]?.lightLogo)}
+                  />
+                </AbsoluteFill>
+              </AbsoluteFill>
+              </SceneBlend>
+            </Sequence>
+          )
+        })
+  return (
+    <MaybeSequenceManager>
+    <AbsoluteFill style={{ background: '#05070a' }}>
+      {/* The opening scene plays first; the video and everything on it live on the video's own clock, which starts after it. */}
+      {renderScenes('intro')}
+      <Sequence from={introLen} durationInFrames={mainLen} layout="none" name="Your video">
+      <MainTransitionWrap transition={settings.sceneTransition} intro={introLen} outro={outroLen} mainLen={mainLen} compFrame={compFrame} fps={settings.fps} width={compW} height={compH}>
+      {renderBackground()}
+      {(() => {
+        // A viewer's own strip over captions that are part of the source footage. Sits above the video, below every overlay.
+        const cover = coverRect(viewerOverride?.cover)
+        if (!cover) return null
+        return (
+          <div
+            data-testid="viewer-cover"
+            style={{
+              position: 'absolute', left: 0, right: 0, top: `${cover.top * 100}%`, height: `${cover.height * 100}%`, pointerEvents: 'none',
+              ...(cover.mode === 'solid' ? { background: '#000' } : { backdropFilter: 'blur(22px)', WebkitBackdropFilter: 'blur(22px)', background: 'rgba(0,0,0,0.25)' }),
+            }}
+          />
+        )
+      })()}
+      <LookLayers look={settings.look} />
+      {mixTracks.map((track) => {
+        // A muted (or not soloed) track mounts nothing, so it costs nothing and cannot leak into the export.
+        const w = trackWindow(track, settings.fps, settings.durationInFrames)
+        if (!isAudible(track, settings.audioSolo)) return null
+        return (
+          <Sequence key={track.id} from={w.startFrame} durationInFrames={w.endFrame !== undefined ? w.endFrame - w.startFrame : undefined} layout="none">
+            <Audio
+              src={toPlayablePreviewMediaUrl(track.url)}
+              trimBefore={w.trimFrames || undefined}
+              loop={track.loop === true}
+              volume={(localFrame: number) => trackGainAt(track, localFrame + w.startFrame, settings.fps, settings.durationInFrames, settings.audioSolo, { audioTracks: mixTracks, audioDuck: settings.audioDuck, audioSolo: settings.audioSolo })}
+            />
+          </Sequence>
+        )
+      })}
+      <AbsoluteFill
+          style={{
+            background: '#000',
+            opacity: settings.brandColors.backgroundDim,
+            pointerEvents: 'none',
+          }}
+        />
+        {visibleLayers.map((layer) => withKeyframes(layer, (() => {
+          const isImage = isImageLayerKind(layer.kind)
+          const isText = TEXT_LAYER_KINDS.includes(layer.kind)
+          const isDesign = layer.kind === 'design'
+          if (!isImage && !isText && !isDesign) return null
+          const text = isText ? applyTextCase(resolveLayerText(layer, brand), layer.typography?.textCase) : ''
+          const imageUrl = isImage ? resolveLayerImageUrl(layer, brand) : ''
+          if (isText && !text.trim()) return null
+          // An offer that only falls back to a value identical to the headline or the name adds nothing (businessLayout.ts).
+          if (layer.kind === 'offer' && ownText(layer) == null && !dedupeOffer(text, { headline: cleanFieldText(brand.headline), businessName: cleanFieldText(brand.businessName) })) return null
+          // A headline/tagline with no text of its own that would only repeat
+          // the business name already on screen isn't drawn twice.
+          if (
+            (layer.kind === 'headline' || layer.kind === 'tagline') &&
+            ownText(layer) == null &&
+            businessNameShown &&
+            text.trim().toLowerCase() === brandName
+          ) return null
+          if (isImage && !imageUrl) return null
+          // A headline/tagline that falls back to the SAME text an earlier
+          // visible headline/tagline/name layer already draws (e.g. a layout
+          // whose headline and tagline both default to the business name) is
+          // a duplicate, not a second message. Own text always draws.
+          if (
+            (layer.kind === 'headline' || layer.kind === 'tagline') &&
+            ownText(layer) == null &&
+            (drawnFallbackText.has(text.trim().toLowerCase()) ||
+              ownTextLayers.has(text.trim().toLowerCase()))
+          ) return null
+          if (isText && (layer.kind === 'headline' || layer.kind === 'tagline' || layer.kind === 'businessName')) {
+            drawnFallbackText.add(text.trim().toLowerCase())
+          }
+
+          const box = toBox(layer, compW, compH, isText ? text : undefined, settings.brandFonts)
+          const entrance = entranceFor(layer, frame, settings.fps, Math.min(compW, compH) / 1080)
+          // Text and CTA fade-and-lift out before their end frame (images have their own exit).
+          const exit = isText ? exitFor(layer, frame) : { opacity: 1, translateY: 0 }
+          const textColor =
+            layer.color ??
+            (layer.kind === 'cta' ? settings.brandColors.accent : settings.brandColors.text)
+          const transformParts: string[] = []
+          // Effect animations (flip, glitch, pulse, shake, float) add their own transform in front of the entrance's.
+          if (entrance.fx) transformParts.push(...fxTransformParts(entrance.fx))
+          if (entrance.translateX) transformParts.push(`translateX(${entrance.translateX}px)`)
+          if (entrance.translateY + exit.translateY) transformParts.push(`translateY(${entrance.translateY + exit.translateY}px)`)
+          if (entrance.scale !== 1) transformParts.push(`scale(${entrance.scale})`)
+          // Images rotate on their (explicitly sized) wrapper. Text and the CTA rotate on their own element, where the real size is
+          // (their wrapper is as tall as the frame, so it would pivot about the wrong point); designs never rotate.
+          const rotation = isImage ? layer.rotation : undefined
+          if (rotateCss(rotation)) transformParts.push(rotateCss(rotation))
+
+          // The layer's media role decides stacking and image fitting.
+          const designForRole = isDesign && layer.designId ? getRemotionDesignTemplate(layer.designId) : undefined
+          const role = roleForLayer(layer, designForRole ? { id: designForRole.id, category: designForRole.category } : null)
+          const roleContract = contractFor(role)
+          const layerStyle: React.CSSProperties = {
+            zIndex: layerZIndex(role, visibleLayers.indexOf(layer)),
+            left: box.leftPx,
+            top: box.topPx,
+            width: box.widthPx,
+            transform: transformParts.length > 0 ? transformParts.join(' ') : undefined,
+            // The wrapper runs from the layer's top to the bottom of the frame, so the default pivot (its centre) would be far below the
+            // layer: a looping scale (pulse, pop) would drift it. Pivot about the layer's own centre instead.
+            ...(isText && box.heightPx ? { transformOrigin: `50% ${Math.round(box.heightPx / 2)}px` } : {}),
+            opacity: layer.opacity * entrance.opacity * exit.opacity,
+            pointerEvents: 'none',
+            filter: layerEffectsFilter(layer.effects),
+          }
+
+          if (isDesign) {
+            // A design renders through its own registered component. Without a
+            // registered template there is nothing to draw, so the layer is
+            // skipped (and the missing template is reported once).
+            const design = layer.designId ? getRemotionDesignTemplate(layer.designId) : undefined
+            if (!design) {
+              warnMissingDesignOnce(layer.designId)
+              return null
+            }
+            const DesignComponent = design.component
+            const slots = resolveDesignTextSlots(design, layer, brand)
+            const primarySlot =
+              (Array.isArray(design.textSlots) ? design.textSlots : []).find(
+                (slot) => slot && slot.primary,
+              ) ??
+              (Array.isArray(design.textSlots) ? design.textSlots : [])[0]
+            const designProps = (design.defaultProps ?? {}) as Partial<RemotionDesignComponentProps>
+            // The design component lives inside a Sequence so its own
+            // `useCurrentFrame()` is layer-local: the design's animation
+            // starts when the layer appears, not at the composition's frame 0.
+            const layerFrame = Math.max(0, frame - layer.startFrame)
+            const designDuration =
+              layer.endFrame === undefined
+                ? undefined
+                : Math.max(1, layer.endFrame - layer.startFrame)
+            return (
+              <AbsoluteFill
+                key={layer.id}
+                data-remotion-design-id={design.id}
+                style={{ ...layerStyle, height: box.heightPx ?? '100%' }}
+              >
+                <Sequence from={layer.startFrame} durationInFrames={designDuration}>
+                  <DesignComponent
+                    {...designProps}
+                    text={primarySlot ? (slots[primarySlot.key] ?? '') : ''}
+                    textSlots={slots}
+                    colors={{
+                      primary: settings.brandColors.primary,
+                      accent: settings.brandColors.accent,
+                      text: settings.brandColors.text,
+                      backgroundDim: settings.brandColors.backgroundDim,
+                    }}
+                    media={resolveDesignMedia(design, layer, brand)}
+                    box={{
+                      leftPx: box.leftPx,
+                      topPx: box.topPx,
+                      widthPx: box.widthPx,
+                      heightPx: box.heightPx ?? compH,
+                    }}
+                    width={compW}
+                    height={compH}
+                    frame={layerFrame}
+                    fps={settings.fps}
+                    opacity={layer.opacity}
+                    color={textColor}
+                    fontFamily={effectiveLayerFont(layer, settings.brandFonts)}
+                    logoIsLight={Boolean(brand.logoUrl && settings.imageHints?.[brand.logoUrl]?.lightLogo)}
+                  />
+                </Sequence>
+              </AbsoluteFill>
+            )
+          }
+
+          if (isImage) {
+            // Overlay-only styling: the file is untouched; the image's explicit role, the template
+            // and the layer's own style decide how it is presented.
+            const hints = settings.imageHints?.[imageUrl]
+            const resolved = resolveImageLook({
+              role, kind: layer.kind, layerStyle: layer.imageStyle, layerRole: layer.imageRole, hints, layout: settings.layout, aspect: settings.aspectRatio,
+            })
+            let style = resolved.style
+            const urls = [imageUrl, ...(layer.imageUrls ?? [])].filter(Boolean)
+            // A collage needs 2+ pictures; with fewer it falls back to the plain floating card.
+            if (style?.presetId === 'multi-image-collage' && urls.length < 2) style = presetStyle('rounded-floating-card', settings.aspectRatio)
+            const exit = style ? exitFactors(style, frame, layer.endFrame) : { opacity: 1, scale: 1 }
+            const brandColors = settings.brandColors
+
+            // Split Screen: a half-frame panel in COMPOSITION coordinates (not the layer's own box).
+            if (style?.presetId === 'split-screen') {
+              const side = style.splitSide ?? (compH > compW * 1.1 ? 'bottom' : 'right')
+              const slide = revealFactors({ reveal: 'wipe' }, frame, layer.startFrame + (layer.animationDelay || 0))
+              return (
+                <AbsoluteFill key={layer.id} style={{ zIndex: layerStyle.zIndex, opacity: layer.opacity * exit.opacity * slide.progress, pointerEvents: 'none' }}>
+                  <SplitPanel src={imageUrl} side={side} imageStyle={style} compWidth={compW} compHeight={compH} ImageComponent={Img as never} />
+                </AbsoluteFill>
+              )
+            }
+
+            const reveal = style ? revealFactors(style, frame, layer.startFrame + (layer.animationDelay || 0)) : { progress: 1, scale: 1 }
+            // A reveal replaces the layer's own entrance animation.
+            const boxStyle = (style?.reveal === 'wipe' || style?.reveal === 'diagonal') ? { ...layerStyle, opacity: layer.opacity, transform: rotateCss(layer.rotation) || undefined } : layerStyle
+            return (
+              <AbsoluteFill key={layer.id} style={{ ...boxStyle, height: box.widthPx }}>
+                <div style={{ position: 'absolute', inset: 0, opacity: exit.opacity, transform: exit.scale !== 1 ? `scale(${exit.scale})` : undefined }}>
+                  {style?.presetId === 'multi-image-collage' ? (
+                    <ImageCollage
+                      urls={urls.slice(0, 4)}
+                      imageStyle={style}
+                      boxWidth={box.widthPx}
+                      boxHeight={box.widthPx}
+                      compHeight={compH}
+                      compShort={Math.min(compW, compH)}
+                      brand={brandColors}
+                      ImageComponent={Img as never}
+                    />
+                  ) : style ? (
+                    <StyledBusinessImage
+                      src={imageUrl}
+                      imageStyle={style}
+                      boxWidth={box.widthPx}
+                      boxHeight={box.widthPx}
+                      compHeight={compH}
+                      compShort={Math.min(compW, compH)}
+                      brand={brandColors}
+                      aspect={hints?.aspect}
+                      ImageComponent={Img as never}
+                      revealProgress={reveal.progress}
+                      revealScale={reveal.scale}
+                    />
+                  ) : (
+                    <Img
+                      src={imageUrl}
+                      style={{ width: '100%', height: '100%', objectFit: roleContract.objectFit === 'cover' ? 'cover' : 'contain' }}
+                    />
+                  )}
+                </div>
+              </AbsoluteFill>
+            )
+          }
+
+          if (layer.kind === 'cta') {
+            return (
+              <AbsoluteFill key={layer.id} style={layerStyle}>
+                {/* Flex centering keeps a pill wider than its estimated box centered on both sides. */}
+                <div style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
+                  <span
+                    style={ctaPillStyle({
+                      // The layer's color is the button color (default: accent);
+                      // the label is dark or white, whichever reads on it.
+                      background: textColor,
+                      color: readableTextOn(textColor, PILL_TEXT_COLOR),
+                      fontSizePx: box.fontSizePx,
+                      ...effectiveLayerTypography(layer, settings.brandFonts, roleFontWeight('cta')),
+                      rotation: layer.rotation,
+                      typography: layer.typography,
+                    })}
+                  >
+                    {/* The measured rows, so the pill is exactly as wide/tall as its box and never leaves the frame. */}
+                    {box.lines && box.lines.length > 0
+                      ? box.lines.map((line, li) => <div key={li} data-testid="text-line" style={{ whiteSpace: 'nowrap' }}>{line}</div>)
+                      : text}
+                  </span>
+                </div>
+              </AbsoluteFill>
+            )
+          }
+
+          // A soft local scrim sits just behind the text and fades in and out with it.
+          const metrics = hasTextScrim(layer.kind) ? layerBoxMetrics(layer, compW, compH, text, settings.brandFonts) : null
+          // A rotated row is as tall as its rotated bounding box, so the band is sized to that (same center).
+          const scrimBox = metrics
+            ? (() => {
+                const ext = rotatedExtent(metrics.widthPx, metrics.heightPx, layer.rotation ?? 0)
+                const cx = metrics.leftPx + metrics.widthPx / 2
+                const cy = metrics.topPx + metrics.heightPx / 2
+                return { left: cx - ext.w / 2, top: cy - ext.h / 2, width: ext.w, height: ext.h }
+              })()
+            : null
+          // Strength adapts to the measured brightness of the footage behind this text at this moment.
+          const scrimPeak = scrimBox ? scrimPeakAt(lumaSamples, scrimBox, compW, compH, ((cutoutActive || (videoUrl && !mediaFailed && hasFocus(settings))) ? frame : trimBeforeFrames(settings) + frame * videoPlaybackRate(settings)) / Math.max(1, settings.fps), textColor) : 0
+          const scrim = scrimBox && scrimPeak > 0.005 ? scrimForBox(scrimBox, compW, compH) : null
+          const align = textAlignFor(layer, box, compW, text)
+          // The rounded multi-line text background (and the gradient's glyph extent) come from the same measured metrics the editor uses.
+          const typoMetrics = layer.typography && (layer.typography.background || layer.typography.gradient) ? layerBoxMetrics(layer, compW, compH, text, settings.brandFonts) : null
+          const ruleStyle = metrics
+            ? accentRuleStyle(
+                layer.kind, layer.animation,
+                { leftPx: metrics.leftPx, topPx: metrics.topPx, widthPx: metrics.widthPx, heightPx: metrics.heightPx },
+                compW, compH, settings.brandColors.accent, align, layer.rotation,
+              )
+            : null
+          // Headlines and names enter word by word; the layer-level entrance then only drives
+          // the scrim and rule, so the text is not moved twice.
+          const wordMode = usesWordEntrance(layer)
+          const words = text.trim().split(/\s+/).filter(Boolean)
+          const entryFrame = layer.startFrame + layer.animationDelay
+          const unitMode = staggerModeFor(layer)
+          const textReveal = textRevealFor(layer.animation, frame < entryFrame ? -1 : frame - entryFrame, settings.fps, layer.motion, box.fontSizePx)
+          const shapeOpacity = layer.opacity * entrance.opacity * exit.opacity
+          // The measured layout's own lines are drawn as-is (one nowrap row each), so the browser cannot re-wrap them differently from the
+          // layout that sized the box, the selection box and the scrim. Justified text keeps natural wrapping, which it needs to justify.
+          const drawLines = box.lines && align !== 'justify' ? box.lines : null
+          const wordsOf = (segment: string) => segment.split(/\s+/).filter(Boolean)
+          const renderWords = (segment: string, offset: number) =>
+            wordsOf(segment).map((word, i) => {
+              const w = wordEntrance(offset + i, words.length, frame, entryFrame, settings.fps, box.fontSizePx)
+              return (
+                <React.Fragment key={offset + i}>
+                  {i > 0 ? ' ' : null}
+                  <span
+                    data-testid="entrance-word"
+                    style={{ display: 'inline-block', opacity: w.opacity, transform: w.translateY ? `translateY(${w.translateY}px)` : undefined }}
+                  >
+                    {word}
+                  </span>
+                </React.Fragment>
+              )
+            })
+          // A staggered text (by character / word / line) fades its units itself, so the box keeps its own transform (and exit) but not the fade.
+          const textBoxStyle: React.CSSProperties = wordMode
+            ? { ...layerStyle, opacity: layer.opacity * exit.opacity, transform: exit.translateY ? `translateY(${exit.translateY}px)` : undefined }
+            : unitMode
+              ? { ...layerStyle, opacity: layer.opacity * exit.opacity }
+              : layerStyle
+          return (
+            <React.Fragment key={layer.id}>
+              {scrim ? (
+                <AbsoluteFill
+                  data-testid="text-scrim"
+                  style={{ zIndex: layerStyle.zIndex, opacity: shapeOpacity, pointerEvents: 'none' }}
+                >
+                  <div style={scrimStyle(scrim, scrimPeak)} />
+                </AbsoluteFill>
+              ) : null}
+              <AbsoluteFill style={textBoxStyle}>
+                {/* Inside the text's own wrapper, so the box moves, fades and takes effects with the text it sits behind. */}
+                {typoMetrics && layer.typography?.background ? (
+                  <TextBackgroundBox background={layer.typography.background} metrics={typoMetrics} align={align} rotation={layer.rotation} origin={{ leftPx: box.leftPx, topPx: box.topPx }} />
+                ) : null}
+                <div
+                  style={{
+                    ...layerTextStyle(layer.kind as TextStyleKind, {
+                      typography: layer.typography,
+                      ink: typoMetrics ? { offsetLeftPx: (typoMetrics.inkLeftPx ?? typoMetrics.leftPx) - typoMetrics.leftPx, widthPx: typoMetrics.inkWidthPx ?? typoMetrics.widthPx, heightPx: typoMetrics.heightPx } : undefined,
+                      fontSizePx: box.fontSizePx,
+                      color: textColor,
+                      ...effectiveLayerTypography(layer, settings.brandFonts, roleFontWeight(layer.kind as TextStyleKind)),
+                      align,
+                      singleLine: isSingleLineBox(box.widthPx, compW),
+                      rotation: layer.rotation,
+                      rtl: isRtlText(text),
+                    }),
+                    // Blur / mask / wipe reveals clip or blur the text block itself (its transform is left alone: that carries its placement and rotation).
+                    ...(textReveal.clipPath ? { clipPath: textReveal.clipPath } : {}),
+                    ...(textReveal.blurPx > 0.05 ? { filter: `blur(${textReveal.blurPx}px)` } : {}),
+                    ...(textReveal.opacity < 1 ? { opacity: textReveal.opacity } : {}),
+                  }}
+                >
+                  {unitMode
+                    ? <MotionText lines={drawLines ?? [text]} rows={Boolean(drawLines)} mode={unitMode} frame={frame} startFrame={entryFrame} fps={settings.fps} motion={layer.motion} animation={layer.animation} fontSizePx={box.fontSizePx} />
+                    : drawLines
+                    ? drawLines.map((line, li) => (
+                        <div key={li} data-testid="text-line" style={{ whiteSpace: 'nowrap' }}>
+                          {wordMode ? renderWords(line, drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0)) : line || '\u00A0'}
+                        </div>
+                      ))
+                    : wordMode
+                      ? renderWords(text, 0)
+                      : text}
+                </div>
+              </AbsoluteFill>
+              {ruleStyle ? (
+                <AbsoluteFill
+                  data-testid="headline-rule"
+                  style={{ zIndex: layerStyle.zIndex, opacity: shapeOpacity, pointerEvents: 'none' }}
+                >
+                  <div style={ruleStyle} />
+                </AbsoluteFill>
+              ) : null}
+            </React.Fragment>
+          )
+        })()))}
+        <ShapesLayer shapes={settings.shapes} frame={frame} fps={settings.fps} compW={compW} compH={compH} fallbackFont={settings.brandFonts?.heading} />
+        <LottieLayer clips={settings.lotties} frame={frame} fps={settings.fps} compW={compW} compH={compH} mainLen={mainLen} />
+        <CaptionsLayer captions={clearedCaptions} compH={compH} viewerCaptions={viewerOverride?.captions} />
+        {settings.showEndCard ? (
+          // zIndex: layers are stacked up to stackOrder 65 * 100 + 99 (see layerZIndex), so
+          // the end card needs a higher level to stay on top of layers that run to the end.
+          <Sequence from={endCardStart} durationInFrames={endCardLen} style={{ zIndex: 10000 }}>
+            <EndCard settings={settings} brand={brand} />
+          </Sequence>
+        ) : null}
+      </MainTransitionWrap>
+      </Sequence>
+        {renderScenes('outro')}
+      </AbsoluteFill>
+    </MaybeSequenceManager>
+  )
+}

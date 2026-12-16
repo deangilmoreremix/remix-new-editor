@@ -1,30 +1,44 @@
 import { getTemplateById } from '../lib/templates.js';
+import { showToast } from '../lib/loading.js';
+import { createTemplateCost } from '../lib/templateCost.js';
+import '../lib/templateCloud.js'; // records opened templates for the Explore ranking
+import { formatActualCost } from '../lib/templateUx.js';
+import { createPresetsControl, createTipStrip, buildShareUrl, decodeShareValues, addRecentTemplate, buildExampleValues, saveTemplateInputs, loadTemplateInputs, missingRequiredInputs, applyValuesToForm, cssEscape, setFieldInvalid, isGenerateShortcut } from '../lib/templateUx.js';
 import { normalizeTemplate } from '../lib/templateAdapter.js';
 import { resolveTemplate } from '../lib/showcaseTemplateResolver.js';
 import { getTemplateThumbnailCandidates, saveCustomThumbnailToCache, clearCustomThumbnailCache, getCustomThumbnailFromCache } from '../lib/thumbnails.js';
 import { getTemplateSpecs, hasEnhancedSpecs } from '../lib/templateSpecs.js';
 import { muapi } from '../lib/muapi.js';
 import { saveGeneration } from '../lib/generationHistory.js';
-import { getNicheTerms, enrichPromptString, deriveEngineInputFromTemplate, composeNegativePrompt } from '../lib/templateEngine.js';
-import { NICHE_ENRICHMENT, FILM_FAMILIES } from '../lib/templateMatrix.js';
+import { resolveModel, normalizeAspectRatio, normalizeDuration, applyFormStateToParams, attachThumbnail, buildNegativePrompt, validateBeforeGenerate, formatGenerationError } from '../lib/templateGenerationOrchestrator.js';
 import { t2iModels, i2iModels, i2vModels, t2vModels, v2vModels, getV2VModelById } from '../lib/models.js';
 import { getEnrichedModels } from '../lib/modelCatalog.js';
 import { mountModelSelector, PROVIDER_LOGOS, invertLogos, getProviderStyle, positionModelSelectorDropdown, renderProviderLogoImg } from '../lib/modelSelectorUI.js';
 import { AuthModal } from './AuthModal.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
-import { createUploadPicker } from './UploadPicker.js';
+import { createTemplateMediaField, extractTemplateMedia, routeTemplateGeneration, applyTemplateMediaToParams, templateMediaRoute, modelsForRoute, modelForRoute, TEMPLATE_ROUTE_LABELS, createVideoSettingsControls, snapAspectRatioForModel, openStudioModelPicker, findTemplateModel, promptlessV2VBlock, endFrameSupport, dropUndeclaredSettings, modelTakesAspectRatio } from '../lib/templateMedia.js';
 import { navigate } from '../lib/router.js';
-import { mountStudioDrawer, createStudioMenuButton } from '../lib/studioChrome.js';
 import { sanitizeUrl } from '../lib/security.js';
 import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateThumbnailModal.jsx';
+import { createActionRow, createAdvancedButton, setActionPillLabel, styleThumbnailButton, arrangeActionRow } from './studio/actionRow.js';
+import { arrangeWorkbench } from './studio/studioWorkbench.js';
+import { buildAiEnhancerSection, buildCreativeIntelligenceSection, buildSavedToLibraryNote } from './studio/studioSections.js';
+import { segmentizeAll } from './studio/segmentedSelect.js';
+import { WORKBENCH_THEME } from '../lib/workbenchTheme.js';
 import { mountPersonalizeTrigger } from './personalize/personalizePopover.js';
 import { getGtmContext } from '../lib/gtmContextStore.js';
-import { openSocialPublish } from '../lib/socialPublishHelpers.js';
+import { createResultBar } from './studio/resultBar.js';
+import { openLandingPageFor } from './studio/landingPageAction.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
-import { openMonetizationHub } from '../lib/monetizationIntegration.js';
 import { addCaptionButton } from '../lib/editor/captionActions.js';
+import { composeTemplatePrompt, defaultCreativeTiles, detectTemplateNiche } from '../lib/templatePromptComposer.js';
+import { createTemplateVideoTools } from '../lib/templateVideoTools.js';
+import { createResultHistory, createResultActions, createFrameScrubber, buildExtendParams, canExtend, snapshotGenerationParams, snapshotFormInputs } from '../lib/templateResultTools.js';
+import { createAbortAwareGenerateButton, startGenerationProgress } from '../lib/studioHelpers.js';
+import { createPendingJobTracker, resumePendingJobs } from '../lib/pendingJobs.js';
 import { getTemplateStudioAsset } from '../lib/personalizerAdapters.js';
+import { upgradeResultVideo, releaseResultViewer } from './studio/resultViewer.js';
 
 export function TemplateStudio(templateId) {
   let template = getTemplateById(templateId);
@@ -49,12 +63,20 @@ export function TemplateStudio(templateId) {
   const specs = getTemplateSpecs(templateId) || {};
   const hasSpecs = hasEnhancedSpecs(templateId);
 
-  // Support both input structures
+  // Support both input structures. normalizeTemplate already merges a niche
+  // template's quick + advanced inputs into `inputs`, so keep each field once
+  // (otherwise every field is rendered twice).
+  const seenInputNames = new Set();
   const allInputs = [
     ...(template.inputs || []),
     ...(template.quickInputs || []),
     ...(template.advancedInputs || [])
-  ];
+  ].filter((input) => {
+    if (!input || !input.name) return true;
+    if (seenInputNames.has(input.name)) return false;
+    seenInputNames.add(input.name);
+    return true;
+  });
 
   // State management
   const formState = {};
@@ -62,11 +84,75 @@ export function TemplateStudio(templateId) {
   const outputTabValues = {};
   let aiEnhancer = true;
   let lastBuiltPrompt = '';
+  // True while the Enhanced Prompt shown is the user's own edit (wand or
+  // typing); any change to the inputs rebuilds it from all of them.
+  let promptManuallyEdited = false;
   let showAdvanced = false;
   let uploadedUrl = null;
   let isGenerating = false;
   let lastGeneratedUrl = '';
-  let selectedModel = template.model || (template.modelType === 't2v' ? 'kling-v2.6-pro-t2v' : undefined);
+  let mediaRouteBadge = null;
+  // Re-prices the estimate under Generate (set once that line exists).
+  let costEstimateRefresh = () => {};
+  let aspectRatioNote = null;
+  // Set by the model picker: switches its model list when the route changes.
+  let syncModelPickerToRoute = null;
+  // The model the user chose themselves (model picker or list), as opposed
+  // to one switched in automatically when media changes the route.
+  let explicitModelPick = null;
+  // Mode of the variant picked in the Video / Image Studio model picker
+  // (t2v / i2v / v2v / t2i / i2i); null until the user picks one.
+  let pickedMode = null;
+  // Duration / resolution / native-audio controls (video templates).
+  let videoSettings = null;
+  // Video Studio prompt-bar tools (ratio, Advanced, Motion & Style,
+  // attachment toolbar).
+  let videoTools = null;
+  // Media fields by kind, so attachments from the prompt toolbar land in them.
+  const mediaFields = { image: [], frame: [], video: [] };
+  // Template duration / resolution selects are folded into videoSettings so
+  // only values the selected model accepts are offered.
+  const templateVideoPrefs = {};
+  // Which MuAPI path Generate will take with the media currently attached.
+  function currentMediaRoute() {
+    const media = extractTemplateMedia(formState, allInputs);
+    return { media, ...routeTemplateGeneration({ outputType: template.outputType, modelType: template.modelType, model: selectedModel, pickedMode, ...media }) };
+  }
+  function refreshMediaRoute() {
+    const { route, model } = currentMediaRoute();
+    if (mediaRouteBadge) {
+      // Some video-to-video models (e.g. watermark remover) take no prompt:
+      // say so instead of silently dropping the template prompt.
+      const m = findTemplateModel(model);
+      const noPrompt = route === 'v2v' && m && m.hasPrompt === false;
+      mediaRouteBadge.textContent = `${TEMPLATE_ROUTE_LABELS[route] || route}${noPrompt ? ' · prompt not used by this model' : ''}`;
+      mediaRouteBadge.title = noPrompt ? `${m.name} does not take a prompt. Pick a different video-to-video model in the model dropdown to use your template prompt.` : '';
+    }
+    if (aspectRatioNote) {
+      const takesRatio = modelTakesAspectRatio(route, model);
+      const mm = findTemplateModel(model);
+      aspectRatioNote.textContent = takesRatio ? '' : `${mm?.name || 'This model'} has no aspect-ratio setting, so this choice isn't sent. Pick another model in the model dropdown to control the ratio.`;
+      aspectRatioNote.classList.toggle('hidden', takesRatio);
+    }
+    // Like the Video Studio: attaching an image / video swaps the model
+    // picker to models that accept it.
+    if (syncModelPickerToRoute) syncModelPickerToRoute(route);
+    if (videoSettings) videoSettings.refresh();
+    if (videoTools) videoTools.refresh();
+    costEstimateRefresh();
+  }
+  // Validate the template's default model against its modelType so video
+  // generation always starts with a real, type-compatible model ID.
+  // Effect models (ai-video-effects, motion-controls, video-effects, vfx, …)
+  // ARE valid i2v IDs in models.js — keep them when they match the type.
+  const modelListsByType = { i2i: i2iModels, t2i: t2iModels, i2v: i2vModels, t2v: t2vModels, v2v: v2vModels };
+  const getFallbackList = (modelType) => modelListsByType[modelType] || [];
+  const isValidModelForType = (modelId, modelType) => {
+    if (!modelId || !modelType) return false;
+    return !!getFallbackList(modelType).find(m => m && m.id === modelId);
+  };
+  const getValidModel = (tpl, preferred) => resolveModel(tpl, preferred, modelListsByType);
+  let selectedModel = getValidModel(template);
   let loadedModels = [];
   let primaryPromptField = null;
   let customThumbnailUrl = getCustomThumbnailFromCache(template.id);
@@ -87,13 +173,31 @@ export function TemplateStudio(templateId) {
   let retryCount = 0;
   const MAX_RETRIES = 2;
 
+  // Creative Intelligence cards: what the prompt composer uses (editable).
+  const tileState = defaultCreativeTiles(template.outputType === 'image' ? 'image' : 'video', specs);
+  if (!tileState.niche) tileState.niche = detectTemplateNiche({ template });
+  const tileEdited = {};
+
+  // Listeners on document / window, removed by container.cleanup() (called by
+  // the router when leaving the page) so a closed studio is not kept alive.
+  const globalCleanups = [];
+  const addGlobalListener = (target, type, handler, options) => {
+    target.addEventListener(type, handler, options);
+    globalCleanups.push(() => target.removeEventListener(type, handler, options));
+  };
+
   // Create full-page wrapper
   const container = document.createElement('div');
-  container.className = 'template-studio min-h-screen bg-[#0a0a0b] text-white';
+  // The studio fills whatever box its parent gives it (the app shell's content
+  // area sits below a top bar, so viewport units like h-screen would overflow it
+  // and push the sticky Generate bar out of view). The studio itself never
+  // scrolls: below xl the workbench column (centeredContainer, see below) is the
+  // scroller, on xl each zone scrolls itself.
+  container.className = 'template-studio h-full min-h-0 overflow-hidden bg-[#0a0a0b] text-white';
 
   // Create app shell row
   const appShell = document.createElement('div');
-  appShell.className = 'flex min-h-screen';
+  appShell.className = 'flex h-full min-h-0';
 
   // Left rail spacer
   const leftRail = document.createElement('aside');
@@ -102,65 +206,37 @@ export function TemplateStudio(templateId) {
 
   // Main content area
   const main = document.createElement('main');
-  main.className = 'flex-1';
+  // min-w-0 lets this flex child shrink to the viewport instead of growing to
+  // its widest content (which pushed the form off-screen on phones).
+  main.className = 'flex min-h-0 min-w-0 flex-1 flex-col';
 
-  // Top nav row
-  const navHeader = document.createElement('div');
-  navHeader.className = 'border-b border-white/5 px-6 py-4';
-  navHeader.innerHTML = `
-    <div class="flex items-center gap-3">
-      <div id="studio-menu-slot"></div>
-      <div class="flex items-center gap-8 overflow-x-auto text-sm text-zinc-400">
-        <button class="hover:text-white transition" data-nav="explore">Explore</button>
-        <button class="hover:text-white transition" data-nav="image">Image</button>
-        <button class="hover:text-white transition" data-nav="video">Video</button>
-        <button class="hover:text-white transition" data-nav="tools">Storyboard</button>
-        <button class="hover:text-white transition" data-nav="edit">Edit</button>
-        <button class="hover:text-white transition" data-nav="character">Character</button>
-        <button class="hover:text-white transition" data-nav="effects">Vibe Motion</button>
-        <button class="hover:text-white transition" data-nav="cinema">Cinema Studio</button>
-        <button class="hover:text-white transition" data-nav="influencer">AI Influencer</button>
-        <button class="hover:text-white transition" data-nav="apps">Apps</button>
-        <button class="text-white font-semibold" data-nav="templates">Templates</button>
-        <button class="hover:text-white transition" data-nav="assist">Assist</button>
-        <button class="hover:text-white transition" data-nav="community">Community</button>
-      </div>
-    </div>
-  `;
-  main.appendChild(navHeader);
-
-  // All-studios side menu (drawer) — opened via the menu icon
-  const drawer = mountStudioDrawer(document.body, { currentRoute: 'templates' });
-  const menuSlot = navHeader.querySelector('#studio-menu-slot');
-  if (menuSlot) menuSlot.appendChild(createStudioMenuButton(drawer.toggle));
-
-  // Add nav click handlers
-  navHeader.querySelectorAll('[data-nav]').forEach(btn => {
-    btn.onclick = () => navigate(btn.dataset.nav);
-  });
-
-  // Content area with padding
+  // Workbench column: header, tip, zones, sticky action bar
   const contentArea = document.createElement('div');
-  contentArea.className = 'px-8 py-10';
+  contentArea.className = 'flex min-h-0 flex-1 flex-col';
 
-  // Back button
+  // Back button (lives in the header)
   const backBtn = document.createElement('button');
-  backBtn.className = 'mb-10 text-sm text-zinc-400 transition hover:text-white';
-  backBtn.innerHTML = '&larr; Back to Apps';
+  backBtn.className = 'shrink-0 text-sm text-zinc-400 transition hover:text-white';
+  backBtn.innerHTML = '&larr; <span class="hidden sm:inline">Back to Templates</span>';
+  backBtn.setAttribute('aria-label', 'Back to Templates');
   backBtn.onclick = () => navigate('templates');
-  contentArea.appendChild(backBtn);
+  const tipStrip = createTipStrip();
 
-  // Centered template container
+  // Full-width workbench container. Below xl it is a plain block that scrolls
+  // (same structure as Cinema): the sticky Generate bar is its last child, so
+  // the bar's containing block spans all the content and it stays pinned to the
+  // bottom however long the zone is. scroll-pb-28 keeps a control scrolled into
+  // view clear of that bar. On xl it is a flex column and each zone scrolls itself.
   const centeredContainer = document.createElement('div');
-  centeredContainer.className = 'mx-auto max-w-[980px]';
+  centeredContainer.className = 'min-h-0 flex-1 scroll-pb-28 overflow-y-auto xl:flex xl:flex-col xl:overflow-hidden';
 
-  // Hero section - centered
+  // Compact hero (thumbnail + title + pills) shown in the header bar
   const heroSection = document.createElement('div');
-  heroSection.className = 'flex flex-col items-center text-center';
+  heroSection.className = 'flex min-w-0 flex-1 items-center gap-3';
 
   // Thumbnail
   const thumbnailEl = document.createElement('div');
-  thumbnailEl.className = 'mb-4 h-24 w-24 rounded-[28px] border border-emerald-400/20 shadow-[0_0_40px_rgba(16,185,129,0.10)] overflow-hidden flex items-center justify-center';
+  thumbnailEl.className = 'h-10 w-10 shrink-0 rounded-xl border border-white/10 overflow-hidden flex items-center justify-center';
   
   const img = document.createElement('img');
   img.id = 'template-hero-thumb';
@@ -185,19 +261,14 @@ export function TemplateStudio(templateId) {
 
   // Thumbnail action button — matches .gtm-boost-btn styling so it is
   // discoverable alongside the GTM Boost control in the hero section.
-  const thumbAction = document.createElement('button');
-  thumbAction.className = 'mb-5 btn-action-secondary shrink-0';
-  thumbAction.style.background = 'linear-gradient(135deg, #10b981, #34d399)';
-  thumbAction.style.boxShadow = '0 4px 14px rgba(16,185,129,0.3)';
-  thumbAction.style.color = '#022c22';
-  thumbAction.textContent = '🖼 Thumbnail';
+  const thumbAction = styleThumbnailButton(document.createElement('button'));
   thumbAction.onclick = () => {
     const modal = new TemplateThumbnailModal({
       appTheme: 'template-studio',
       template,
       layout: 'panel',
       onApply: ({ imageUrl, revisedPrompt }) => {
-        img.src = imageUrl + '?v=' + Date.now();
+        img.src = (imageUrl.startsWith('data:') ? imageUrl : imageUrl + '?v=' + Date.now());
         customThumbnailUrl = imageUrl;
         saveCustomThumbnailToCache(template.id, imageUrl);
         if (revisedPrompt && primaryPromptField) {
@@ -217,38 +288,34 @@ export function TemplateStudio(templateId) {
     mountThumbnailModal(modal);
     modal.open();
   };
-  heroSection.appendChild(thumbAction);
 
   // Title
   const title = document.createElement('h1');
-  title.className = 'text-5xl font-semibold tracking-tight';
+  title.className = 'min-w-0 truncate text-lg font-semibold tracking-tight';
   title.textContent = template.name;
   heroSection.appendChild(title);
 
-  // Description
+  // Description (full text on hover; truncated in the header)
   const desc = document.createElement('p');
-  desc.className = 'mt-3 text-lg text-zinc-400';
+  desc.className = 'hidden min-w-0 truncate text-sm text-zinc-400 2xl:block';
   desc.textContent = hasSpecs && specs.uiDescription ? specs.uiDescription : template.description;
+  desc.title = desc.textContent;
   heroSection.appendChild(desc);
 
   // Pills
   const pills = document.createElement('div');
-  pills.className = 'mt-5 flex flex-wrap gap-2 justify-center';
+  pills.className = 'hidden shrink-0 gap-2 lg:flex';
   pills.innerHTML = `
-    <span class="inline-flex rounded-full border border-emerald-400/30 bg-emerald-500/12 px-3 py-1 text-xs font-medium text-emerald-100">${template.outputType === 'video' ? 'Video' : 'Image'}</span>
+    <span class="inline-flex rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">${template.outputType === 'video' ? 'Video' : 'Image'}</span>
     <span class="inline-flex rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-white/75">${template.category}</span>
     ${hasSpecs && specs.coreUseCase ? `<span class="inline-flex rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-white/75">${specs.coreUseCase}</span>` : ''}
   `;
   heroSection.appendChild(pills);
-  centeredContainer.appendChild(heroSection);
 
-  // Two-column grid
-  const grid = document.createElement('div');
-  grid.className = 'mt-10 grid gap-8 xl:grid-cols-[520px_1fr] xl:items-start';
-
-  // Left panel - Form inputs
+  // Left panel - Form inputs. arrangeWorkbench() later splits its sections
+  // into the Inputs zone, the Advanced tabs and the sticky action bar.
   const leftPanel = document.createElement('div');
-  leftPanel.className = 'rounded-[34px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.035),rgba(255,255,255,0.02))] p-6 shadow-[0_20px_80px_rgba(0,0,0,0.45)]';
+  leftPanel.className = 'min-w-0';
 
   // Identify the primary prompt field. Templates usually have one input
   // with name === 'prompt'; if not, fall back to the first text/textarea
@@ -260,7 +327,12 @@ export function TemplateStudio(templateId) {
   let promptEl = null; // assigned during the input loop below
 
   // Build form fields
+  const isVideoTemplate = (template.outputType || (template.modelType === 't2i' || template.modelType === 'i2i' ? 'image' : 'video')) === 'video';
   allInputs.forEach(input => {
+    if (isVideoTemplate && input && input.type === 'select' && (input.name === 'duration' || input.name === 'resolution')) {
+      templateVideoPrefs[input.name] = (input.options || [])[0];
+      return;
+    }
     const fieldWrapper = document.createElement('div');
     fieldWrapper.className = 'mt-6 first:mt-0';
 
@@ -269,159 +341,50 @@ export function TemplateStudio(templateId) {
     const label = document.createElement('div');
     label.className = 'mb-3 flex items-center justify-between gap-3';
     label.innerHTML = `
-      <div class="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-500">${input.label}</div>
+      <label for="ts-field-${input.name}" class="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-500">${input.label}</label>
       ${showTextButtons ? `
         <div class="flex items-center gap-2">
           <button class="enhancer-btn rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] transition border-white/10 bg-white/[0.03] text-zinc-400 hover:bg-white/[0.06] hover:text-white" data-field="${input.name}">Enhance</button>
-           ${isPrimaryPrompt ? '<div class="overflow-menu shrink-0" data-gtm-menu="primary"><button type="button" class="overflow-menu__trigger" data-tooltip="More tools" aria-label="More enhancement tools"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button><div class="overflow-menu__panel"><button type="button" class="overflow-menu__item" data-enhance="gtm">🎯 GTM Boost</button><button type="button" class="overflow-menu__item" data-enhance="recipe">📋 Recipes</button><button type="button" class="overflow-menu__item" data-enhance="monetize">💼 Monetize</button><button type="button" class="overflow-menu__item" data-enhance="prompts">📚 Prompts</button></div></div>' : ''}
+           ${isPrimaryPrompt ? '<div class="overflow-menu shrink-0" data-gtm-menu="primary"><button type="button" class="overflow-menu__trigger" data-tooltip="More tools" aria-label="More enhancement tools"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button><div class="overflow-menu__panel"><button type="button" class="overflow-menu__item" data-enhance="gtm">🎯 GTM Boost</button><button type="button" class="overflow-menu__item" data-enhance="recipe">📋 Recipes</button><button type="button" class="overflow-menu__item" data-enhance="prompts">📚 Prompts</button></div></div>' : ''}
         </div>
       ` : ''}
     `;
     fieldWrapper.appendChild(label);
 
-            if (input.type === 'image' || input.type === 'frame') {
-                const isFrame = input.type === 'frame';
-                const uploadArea = document.createElement('div');
-                uploadArea.className = 'flex h-16 items-center gap-4 rounded-[20px] border border-white/10 bg-white/[0.03] px-4 text-zinc-400 cursor-pointer hover:border-emerald-400/30 transition';
-                uploadArea.innerHTML = `
-                    <div class="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-lg">↑</div>
-                    <span class="text-sm">${isFrame ? 'Click to add start & end frames' : 'Click to upload an image'}</span>
-                `;
-                const setDone = (label) => {
-                    uploadArea.innerHTML = `<div class="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-500/10 text-lg">✓</div><span class="text-sm text-emerald-200">${label}</span>`;
-                };
-                const setPexelsDone = (label) => {
-                    uploadArea.innerHTML = `<div class="flex h-10 w-10 items-center justify-center rounded-full border border-[#d9ff00]/40 bg-[#d9ff00]/10 text-lg">📷</div><span class="text-sm text-[#d9ff00]">${label}</span>`;
-                };
-                uploadArea.onclick = () => {
-                    const picker = createUploadPicker({
-                        anchorContainer: container,
-                        frameMode: isFrame,
-                        acceptVideo: false,
-                        onSelect: (sel) => {
-                            if (isFrame) {
-                                formState[input.name] = { startUrl: sel.startUrl, endUrl: sel.endUrl, urls: sel.urls };
-                                setDone(sel.endUrl ? 'Start & end frames set' : 'Start frame set');
-                            } else {
-                                uploadedUrl = sel.url;
-                                formState[input.name] = sel.url;
-                                setDone('Image uploaded');
-                            }
-                        },
-                        onClear: () => {
-                            if (isFrame) {
-                                formState[input.name] = null;
-                            } else {
-                                uploadedUrl = null;
-                                formState[input.name] = null;
-                            }
-                            uploadArea.innerHTML = `
-                                <div class="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-lg">↑</div>
-                                <span class="text-sm">${isFrame ? 'Click to add start & end frames' : 'Click to upload an image'}</span>
-                            `;
-                        }
-                    });
-                    container.appendChild(picker.panel);
-                };
-
-                const pexelsBtn = document.createElement('button');
-                pexelsBtn.type = 'button';
-                pexelsBtn.title = 'Browse stock photos from Pexels';
-                pexelsBtn.className = 'w-10 h-10 shrink-0 rounded-xl border transition-all flex items-center justify-center bg-white/5 border-white/10 hover:bg-white/10 hover:border-primary/40 group relative overflow-hidden ml-2';
-                pexelsBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-secondary group-hover:text-primary"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 7.76"/></svg>';
-                pexelsBtn.onclick = async (e) => {
-                    e.stopPropagation();
-                    const { browsePexelsImages } = await import('../lib/studioPexels.js');
-                    browsePexelsImages({
-                        title: isFrame ? 'Select Reference Frames' : 'Select Image',
-                        studioName: 'Template Studio',
-                        onSelect: (asset) => {
-                            const url = asset.src?.large || asset.src?.original || asset.url;
-                            if (isFrame) {
-                                formState[input.name] = { startUrl: url, endUrl: null, urls: [url] };
-                                setPexelsDone('Start frame from Pexels');
-                            } else {
-                                uploadedUrl = url;
-                                formState[input.name] = url;
-                                setPexelsDone('Image from Pexels');
-                            }
-                        },
-                    });
-                };
-
-                const row = document.createElement('div');
-                row.className = 'flex items-center gap-2';
-                row.appendChild(uploadArea);
-                row.appendChild(pexelsBtn);
-                fieldWrapper.appendChild(row);
-            } else if (input.type === 'video') {
-                const uploadArea = document.createElement('div');
-                uploadArea.className = 'flex h-16 items-center gap-4 rounded-[20px] border border-white/10 bg-white/[0.03] px-4 text-zinc-400 cursor-pointer hover:border-emerald-400/30 transition';
-                uploadArea.innerHTML = `
-                    <div class="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-lg">↑</div>
-                    <span class="text-sm">Click to upload a video</span>
-                `;
-                const setDone = (label) => {
-                    uploadArea.innerHTML = `<div class="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-500/10 text-lg">✓</div><span class="text-sm text-emerald-200">${label}</span>`;
-                };
-                const setPexelsDone = (label) => {
-                    uploadArea.innerHTML = `<div class="flex h-10 w-10 items-center justify-center rounded-full border border-[#d9ff00]/40 bg-[#d9ff00]/10 text-lg">🎬</div><span class="text-sm text-[#d9ff00]">${label}</span>`;
-                };
-                uploadArea.onclick = () => {
-                    const picker = createUploadPicker({
-                        anchorContainer: container,
-                        acceptVideo: true,
-                        onSelect: (sel) => {
-                            uploadedUrl = sel.url;
-                            formState[input.name] = sel.url;
-                            setDone('Video uploaded');
-                        },
-                        onClear: () => {
-                            uploadedUrl = null;
-                            formState[input.name] = null;
-                            uploadArea.innerHTML = `
-                                <div class="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-lg">↑</div>
-                                <span class="text-sm">Click to upload a video</span>
-                            `;
-                        }
-                    });
-                    container.appendChild(picker.panel);
-                };
-
-                const pexelsBtn = document.createElement('button');
-                pexelsBtn.type = 'button';
-                pexelsBtn.title = 'Browse stock videos from Pexels';
-                pexelsBtn.className = 'w-10 h-10 shrink-0 rounded-xl border transition-all flex items-center justify-center bg-white/5 border-white/10 hover:bg-white/10 hover:border-primary/40 group relative overflow-hidden ml-2';
-                pexelsBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-secondary group-hover:text-primary"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 7.76"/></svg>';
-                pexelsBtn.onclick = async (e) => {
-                    e.stopPropagation();
-                    const { browsePexelsVideos } = await import('../lib/studioPexels.js');
-                    browsePexelsVideos({
-                        title: 'Select Video',
-                        studioName: 'Template Studio',
-                        onSelect: (asset) => {
-                            const url = (asset.video_files?.find(f => f.quality === 'hd') || asset.video_files?.[0])?.link || asset.url;
-                            uploadedUrl = url;
-                            formState[input.name] = url;
-                            setPexelsDone('Video from Pexels');
-                        },
-                    });
-                };
-
-                const row = document.createElement('div');
-                row.className = 'flex items-center gap-2';
-                row.appendChild(uploadArea);
-                row.appendChild(pexelsBtn);
-                fieldWrapper.appendChild(row);
+            if (input.type === 'image' || input.type === 'frame' || input.type === 'video') {
+                // Same upload picker + stock browser as the Video Studio.
+                const mediaField = createTemplateMediaField({
+                    kind: input.type,
+                    required: input.type !== 'video' && (!!input.required || template.modelType === 'i2v' || template.modelType === 'i2i'),
+                    anchorContainer: container,
+                    studioName: 'Template Studio',
+                    onChange: (value) => {
+                        formState[input.name] = value;
+                        uploadedUrl = typeof value === 'string' ? value : (value?.startUrl || null);
+                        refreshMediaRoute();
+                    },
+                });
+                fieldWrapper.appendChild(mediaField.element);
+                mediaFields[input.type]?.push(mediaField);
             } else if (input.type === 'text' || input.type === 'textarea') {
       const el = document.createElement(input.type === 'textarea' ? 'textarea' : 'input');
-      el.className = 'h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-emerald-400/50';
+      el.className = 'h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-primary/50';
       if (input.type === 'textarea') {
-        el.className = 'w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-400/50 resize-none';
+        el.className = 'w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 py-3 text-sm text-white outline-none transition focus:border-primary/50 resize-none';
         el.rows = 3;
       }
       el.placeholder = input.placeholder || '';
-      el.oninput = () => { formState[input.name] = el.value; };
+      el.dataset.inputName = input.name;
+      el.id = `ts-field-${input.name}`;
+      el.setAttribute('aria-label', input.label || input.name);
+      if (input.required) el.setAttribute('aria-required', 'true');
+      el.oninput = () => {
+        formState[input.name] = el.value;
+        // Only a value that passes required-field validation clears the mark
+        // (a lone space still counts as empty).
+        if (!input.required || el.value.trim()) setFieldInvalid(el, false);
+        clearValidationErrorIfResolved();
+      };
       if (isPrimaryPrompt) {
         promptEl = el;
         primaryPromptField = el;
@@ -429,7 +392,7 @@ export function TemplateStudio(templateId) {
       fieldWrapper.appendChild(el);
     } else if (input.type === 'select') {
       const select = document.createElement('select');
-      select.className = 'h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-emerald-400/50 appearance-none cursor-pointer';
+      select.className = 'h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-primary/50 appearance-none cursor-pointer';
       (input.options || []).forEach(opt => {
         const option = document.createElement('option');
         option.value = opt;
@@ -440,14 +403,26 @@ export function TemplateStudio(templateId) {
       if (input.options && input.options.length > 0) {
         formState[input.name] = input.options[0];
       }
-      select.onchange = () => { formState[input.name] = select.value; };
+      select.dataset.inputName = input.name;
+      select.id = `ts-field-${input.name}`;
+      select.setAttribute('aria-label', input.label || input.name);
+      select.onchange = () => { formState[input.name] = select.value; setFieldInvalid(select, false); clearValidationErrorIfResolved(); };
       fieldWrapper.appendChild(select);
+      if (input.name === 'aspect_ratio') {
+        // Shown when the selected model has no aspect-ratio setting.
+        aspectRatioNote = document.createElement('div');
+        aspectRatioNote.className = 'mt-2 hidden text-[11px] text-amber-300/80';
+        fieldWrapper.appendChild(aspectRatioNote);
+      }
     }
 
     leftPanel.appendChild(fieldWrapper);
   });
 
-  // Enhancement tools overflow menu (GTM Boost, Recipes, Monetize, Prompts)
+  // Enhancement tools overflow menu (GTM Boost, Recipes, Prompts)
+  // Short option lists (aspect ratio, etc.) render as segmented controls; the
+  // hidden <select> stays the source of truth.
+  segmentizeAll(leftPanel, 'select[id^="ts-field-"]');
   const enhanceMenu = leftPanel.querySelector('.overflow-menu');
   if (enhanceMenu && promptEl && promptFieldName) {
     const enhanceTrigger = enhanceMenu.querySelector('.overflow-menu__trigger');
@@ -508,11 +483,8 @@ export function TemplateStudio(templateId) {
           }
         } else if (action === 'recipe') {
           openRecipeModal({
-            onRunRecipe: (url) => {
-            }
+            studio: 'template'
           }).catch((err) => console.error('[Recipe] open failed:', err));
-        } else if (action === 'monetize') {
-          openMonetizationHub().catch((err) => console.error('[Monetization] open failed:', err));
         } else if (action === 'prompts') {
           openPromptGallery({
             appTheme: 'template-studio',
@@ -534,27 +506,30 @@ export function TemplateStudio(templateId) {
         enhanceMenu.classList.remove('is-open');
       }
     };
-    window.addEventListener('click', closeEnhanceMenu);
+    addGlobalListener(window, 'click', closeEnhanceMenu);
   }
 
   // Model selector (async - fetches enriched catalog with descriptions)
   const outputType = template.outputType || (template.modelType === 't2i' || template.modelType === 'i2i' ? 'image' : 'video');
-  if (outputType === 'video' || ['i2i', 't2i', 'i2v', 't2v'].includes(template.modelType)) {
+  if (outputType === 'video' || ['i2i', 't2i', 'i2v', 't2v', 'v2v'].includes(template.modelType)) {
     const modelWrapper = document.createElement('div');
     modelWrapper.className = 'mt-6';
-let fallbackList = [];
-     if (template.modelType === 'i2v') fallbackList = i2vModels;
-     else if (template.modelType === 'i2i') fallbackList = i2iModels;
-     else if (template.modelType === 't2i') fallbackList = t2iModels;
-     else if (template.modelType === 't2v') fallbackList = t2vModels;
-     else if (template.modelType === 'v2v') fallbackList = v2vModels;
+    // The picker lists models for the current route (Text / Image / Video →
+    // Video), starting from the template's own type.
+    let pickerRoute = templateMediaRoute({ outputType, modelType: template.modelType });
+    if (template.modelType && getFallbackList(template.modelType).length) pickerRoute = template.modelType;
+    const routeModelPicks = {};
+    let fallbackList = getFallbackList(pickerRoute);
 
-     loadedModels = fallbackList;
+    loadedModels = fallbackList;
+    // Re-validate the initial selection against the resolved list so the
+    // picker trigger never renders an unknown model name.
+    selectedModel = getValidModel(template, selectedModel);
     const getModelName = (id) => {
-      const m = loadedModels.find(x => x.id === id) || fallbackList.find(x => x.id === id);
+      const m = loadedModels.find(x => x.id === id) || fallbackList.find(x => x.id === id) || findTemplateModel(id);
       return m ? m.name : id;
     };
-    const getModel = (id) => loadedModels.find(x => x.id === id) || fallbackList.find(x => x.id === id);
+    const getModel = (id) => loadedModels.find(x => x.id === id) || fallbackList.find(x => x.id === id) || findTemplateModel(id);
 
     const triggerBtn = document.createElement('button');
     triggerBtn.type = 'button';
@@ -577,7 +552,7 @@ let fallbackList = [];
     updateTrigger();
 
     const dropdown = document.createElement('div');
-    dropdown.className = 'fixed z-[100] bg-[#111] border border-white/10 rounded-2xl shadow-3xl p-2 opacity-0 pointer-events-none transition-all duration-200 scale-95 origin-bottom-left';
+    dropdown.className = 'fixed z-[100] bg-card-bg border border-white/10 rounded-2xl shadow-3xl p-2 opacity-0 pointer-events-none transition-all duration-200 scale-95 origin-bottom-left';
     dropdown.setAttribute('role', 'listbox');
     dropdown.setAttribute('aria-label', 'Available models');
     dropdown.style.width = 'calc(100vw - 2rem)';
@@ -631,7 +606,11 @@ let fallbackList = [];
             loadingMessage: 'Loading models...',
             onSelectModel: (model) => {
               selectedModel = model.id;
+              explicitModelPick = model.id;
+              routeModelPicks[pickerRoute] = model.id;
               updateTrigger();
+              if (videoSettings) videoSettings.refresh();
+              if (videoTools) videoTools.refresh();
               closeDropdown();
             },
           });
@@ -650,15 +629,28 @@ let fallbackList = [];
           ]);
         };
 
-        withTimeout(getEnrichedModels(template.modelType))
+        const requestedRoute = pickerRoute;
+        withTimeout(getEnrichedModels(requestedRoute))
           .then(enriched => {
+            // The route changed while loading: this list is for the old route.
+            if (requestedRoute !== pickerRoute) return;
             const models = enriched && enriched.length > 0 ? enriched : fallbackList;
             loadedModels = models;
+            // Keep the selection valid even if the enriched catalog differs
+            // from the fallback list (e.g. renamed or missing IDs).
+            if (!models.find(m => m && m.id === selectedModel)) {
+              selectedModel = pickerRoute === template.modelType ? getValidModel(template, selectedModel) : modelForRoute(pickerRoute, selectedModel);
+              if (!models.find(m => m && m.id === selectedModel)) {
+                selectedModel = models[0]?.id || selectedModel;
+              }
+              updateTrigger();
+            }
             renderModelPanel(models);
             modelLoadingStatus.textContent = models.length + ' models';
             modelLoadingStatus.className = 'text-[10px] text-emerald-400/70';
           })
           .catch(err => {
+            if (requestedRoute !== pickerRoute) return;
             console.warn('[TemplateStudio] Failed to load enriched model catalog, using fallback:', err);
             loadedModels = fallbackList;
             renderModelPanel(fallbackList);
@@ -668,13 +660,47 @@ let fallbackList = [];
       }
     };
 
+    // The same model picker as the Video Studio (video templates) / Image
+    // Studio (image templates): provider sidebar, families, T2V / I2V / V2V.
+    let studioPickerController = null;
+    const pickerKind = outputType === 'video' ? 'video' : 'image';
     triggerBtn.onclick = (e) => {
       e.stopPropagation();
+      // Fallback list picker open (Video Studio picker failed to load): toggle it.
       if (dropdown.classList.contains('opacity-100')) {
         closeDropdown();
-      } else {
-        openDropdown();
+        return;
       }
+      if (studioPickerController) {
+        studioPickerController.close();
+        studioPickerController = null;
+        triggerBtn.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      triggerBtn.setAttribute('aria-expanded', 'true');
+      openStudioModelPicker({
+        kind: pickerKind,
+        anchor: triggerBtn,
+        selectedModelId: selectedModel,
+        currentMode: pickerRoute,
+        onPick: (modelId, mode) => {
+          selectedModel = modelId;
+          explicitModelPick = modelId;
+          pickedMode = mode || null;
+          if (pickedMode) routeModelPicks[pickedMode] = modelId;
+          refreshMediaRoute();
+          updateTrigger();
+          if (videoSettings) videoSettings.refresh();
+        },
+        onClose: () => {
+          studioPickerController = null;
+          triggerBtn.setAttribute('aria-expanded', 'false');
+        },
+      }).then((c) => { studioPickerController = c; })
+        .catch((err) => {
+          console.warn('[TemplateStudio] Video Studio model picker unavailable, using list picker:', err);
+          openDropdown();
+        });
     };
 
     const onKeyDown = (e) => {
@@ -683,7 +709,25 @@ let fallbackList = [];
         triggerBtn.focus();
       }
     };
-    document.addEventListener('keydown', onKeyDown);
+    addGlobalListener(document, 'keydown', onKeyDown);
+    globalCleanups.push(() => closeDropdown());
+
+    syncModelPickerToRoute = (route) => {
+      if (!route || route === pickerRoute) return;
+      // Remember the old route's model (only if it belongs to that route).
+      if (modelsForRoute(pickerRoute).some(m => m && m.id === selectedModel)) routeModelPicks[pickerRoute] = selectedModel;
+      pickerRoute = route;
+      fallbackList = modelsForRoute(route);
+      loadedModels = fallbackList;
+      selectedModel = routeModelPicks[route] || modelForRoute(route, selectedModel);
+      delete dropdown.dataset.populated;
+      closeDropdown();
+      updateTrigger();
+      label.textContent = `Model · ${TEMPLATE_ROUTE_LABELS[route] || route}`;
+      if (videoSettings) videoSettings.refresh();
+      modelLoadingStatus.textContent = `${fallbackList.length} models`;
+      modelLoadingStatus.className = 'text-[10px] text-zinc-500';
+    };
 
     const headerRow = document.createElement('div');
     headerRow.className = 'mb-3 flex items-center justify-between gap-3';
@@ -694,69 +738,100 @@ let fallbackList = [];
     headerRow.appendChild(triggerBtn);
     headerRow.appendChild(modelLoadingStatus);
     modelWrapper.appendChild(headerRow);
+    if (outputType === 'video') {
+      // Same per-model controls as the Video Studio prompt bar.
+      videoSettings = createVideoSettingsControls({
+        onChange: () => costEstimateRefresh(),
+        getTarget: () => {
+          const { route, model } = currentMediaRoute();
+          return { route, model };
+        },
+        preferred: {
+          duration: templateVideoPrefs.duration ?? normalizeDuration(template),
+          resolution: templateVideoPrefs.resolution,
+          // Templates that ship an effect preset start on it.
+          effect: template.defaultParams?.name,
+        },
+        // Templates with their own effect select keep using it.
+        offerEffects: !allInputs.some(i => i && i.name === 'name'),
+      });
+      modelWrapper.appendChild(videoSettings.element);
+      videoSettings.refresh();
+    }
+    // Same prompt-bar tools as the Video Studio.
+    videoTools = createTemplateVideoTools({
+      studioName: 'Template Studio',
+      kind: outputType === 'video' ? 'video' : 'image',
+      hasOwnAspectRatio: allInputs.some(i => i && i.name === 'aspect_ratio'),
+      defaultAspectRatio: normalizeAspectRatio(template) || '',
+      getTarget: () => {
+        const { route, model, media } = currentMediaRoute();
+        return { route, model, imageUrl: media.imageUrl };
+      },
+      onAttach: (key, url) => attachFromToolbar(key, url),
+    });
+    modelWrapper.appendChild(videoTools.element);
+    videoTools.refresh();
     modelWrapper.appendChild(dropdown);
+    modelWrapper.dataset.wsTab = 'model';
     leftPanel.appendChild(modelWrapper);
 
-    // Video upload button — appears for video templates so v2v models
-    // (video-to-video) can accept a video source alongside image uploads.
+    // Media sources for video templates — the same pickers the Video Studio
+    // uses. A reference image (when the template has no image input of its
+    // own) turns the run into image-to-video; a source video turns it into
+    // video-to-video. The route badge shows which path Generate will take.
     if (outputType === 'video') {
-      const videoUploadWrapper = document.createElement('div');
-      videoUploadWrapper.className = 'mt-4';
-      videoUploadWrapper.innerHTML = `
-        <div class="flex items-center justify-between gap-3">
-          <label class="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-500">Video Source (V2V)</label>
-          <button id="videoUploadBtn" type="button" class="text-[10px] font-semibold uppercase tracking-[0.18em] rounded-full border border-white/10 bg-white/[0.03] text-zinc-400 hover:bg-white/[0.06] hover:text-white transition px-3 py-1">Upload video</button>
+      const mediaSection = document.createElement('div');
+      mediaSection.className = 'mt-6';
+      mediaSection.innerHTML = `
+        <div class="mb-3 flex items-center justify-between gap-3">
+          <div class="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-500">Media Sources</div>
+          <span data-media-route class="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400"></span>
         </div>
+        <div data-media-fields class="flex flex-col gap-2"></div>
       `;
-      leftPanel.appendChild(videoUploadWrapper);
-
-      const videoBtn = videoUploadWrapper.querySelector('#videoUploadBtn');
-      const setVideoDone = (label) => {
-        videoBtn.innerHTML = `<span class="text-emerald-200">✓ ${label}</span>`;
-      };
-      videoBtn.onclick = () => {
-        const picker = createUploadPicker({
+      const fieldsHost = mediaSection.querySelector('[data-media-fields]');
+      mediaRouteBadge = mediaSection.querySelector('[data-media-route]');
+      const hasOwnImageInput = allInputs.some(i => i && (i.type === 'image' || i.type === 'frame'));
+      const hasOwnVideoInput = allInputs.some(i => i && i.type === 'video');
+      if (!hasOwnImageInput) {
+        const imageField = createTemplateMediaField({
+          kind: 'frame',
+          required: template.modelType === 'i2v',
           anchorContainer: container,
-          acceptVideo: true,
-          onSelect: (sel) => {
-            uploadedUrl = sel.url;
-            formState['video_url'] = sel.url;
-            setVideoDone('Video uploaded');
-          },
-          onClear: () => {
-            uploadedUrl = null;
-            formState['video_url'] = null;
-            videoBtn.textContent = 'Upload video';
-          }
+          studioName: 'Template Studio',
+          onChange: (value) => { formState['image_url'] = value; refreshMediaRoute(); },
         });
-        container.appendChild(picker.panel);
-      };
+        fieldsHost.appendChild(imageField.element);
+        mediaFields.frame.push(imageField);
+      }
+      if (!hasOwnVideoInput) {
+        const videoField = createTemplateMediaField({
+          kind: 'video',
+          anchorContainer: container,
+          studioName: 'Template Studio',
+          onChange: (value) => {
+            formState['video_url'] = value;
+            uploadedUrl = value || uploadedUrl;
+            refreshMediaRoute();
+          },
+        });
+        fieldsHost.appendChild(videoField.element);
+        mediaFields.video.push(videoField);
+      }
+      mediaSection.dataset.wsTab = 'media';
+      leftPanel.appendChild(mediaSection);
+      refreshMediaRoute();
     }
 
     // Close on outside click is handled by openDropdown via
     // _modelSelectorOutsideClickHandler to avoid listener leaks.
   }
 
-  // AI Enhancer section
-  const enhancerSection = document.createElement('div');
-  enhancerSection.className = 'mt-6 rounded-[24px] border border-emerald-400/15 bg-[linear-gradient(180deg,rgba(16,185,129,0.10),rgba(99,102,241,0.05))] p-4';
-  enhancerSection.innerHTML = `
-    <div class="flex items-center justify-between gap-4">
-      <div>
-        <div class="text-sm font-semibold text-white">AI Enhancer</div>
-        <div class="mt-1 text-xs leading-6 text-zinc-400">
-          Keeps the simple template flow, but auto-detects niche, applies cinematic prompt expansion, scene logic, and cleanup in the background.
-        </div>
-      </div>
-      <button id="enhancerToggle" class="relative h-7 w-12 rounded-full transition bg-emerald-400">
-        <span class="absolute top-1 h-5 w-5 rounded-full bg-black transition left-6" id="enhancerToggleKnob"></span>
-      </button>
-    </div>
-    <button id="advancedToggle" class="mt-4 text-sm font-medium text-emerald-200 transition hover:text-emerald-100">
-      Show Advanced Controls
-    </button>
-    <div id="advancedControls" class="mt-5 grid gap-4 md:grid-cols-2 hidden"></div>
-  `;
+  // AI Enhancer section (shared markup; wiring stays here)
+  const isImageTemplate = template.outputType === 'image';
+  const { element: enhancerSection, advancedControls } = buildAiEnhancerSection({ enabled: aiEnhancer, isImage: isImageTemplate });
+  enhancerSection.dataset.wsTab = 'enhancer';
   leftPanel.appendChild(enhancerSection);
 
   // GTM Boost affordance (opt-in enhancement via GTMPromptModal).
@@ -766,63 +841,103 @@ let fallbackList = [];
     // GTM Boost moved to overflow menu in primary prompt field
   }
 
-  // Advanced controls content
-  const advancedControls = enhancerSection.querySelector('#advancedControls');
-  const advancedFields = [
-    { name: 'templateType', label: 'Template Type', type: 'select', options: ['cinematic-short-film', 'dramatic-trailer', 'founder-story-film', 'testimonial-film', 'case-study-film', 'promo-film', 'cinematic-commercial', 'documentary-style-film'] },
-    { name: 'niche', label: 'Niche', type: 'select', options: ['auto-detect', 'restaurant', 'med-spa', 'salon', 'barbershop', 'fitness', 'real-estate', 'dental', 'chiropractic', 'legal', 'automotive', 'fashion', 'event', 'luxury-brand', 'local-business', 'saas', 'agency', 'general-business'] },
-    { name: 'businessType', label: 'Business Type', type: 'text', placeholder: 'optional' },
-    { name: 'audience', label: 'Audience', type: 'text', placeholder: 'optional' },
-    { name: 'subject', label: 'Subject', type: 'text', placeholder: 'optional' },
-    { name: 'setting', label: 'Setting', type: 'text', placeholder: 'optional' },
-    { name: 'visualStyle', label: 'Visual Style', type: 'select', options: ['luxury', 'dramatic', 'documentary', 'commercial'] },
-    { name: 'cta', label: 'CTA', type: 'text', placeholder: 'optional' }
-  ];
-
-  advancedFields.forEach(field => {
-    const wrapper = document.createElement('div');
-    if (field.type === 'select') {
-      wrapper.innerHTML = `
-        <div class="mb-3 flex items-center justify-between gap-3">
-          <div class="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-500">${field.label}</div>
-        </div>
-        <select class="h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-emerald-400/50 appearance-none cursor-pointer" data-advanced-field="${field.name}">
-          ${field.options.map(opt => `<option value="${opt}" class="bg-zinc-950 text-white">${opt}</option>`).join('')}
-        </select>
-      `;
-    } else {
-      wrapper.innerHTML = `
-        <div class="mb-3 flex items-center justify-between gap-3">
-          <div class="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-500">${field.label}</div>
-          <button class="enhancer-btn rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] transition border-white/10 bg-white/[0.03] text-zinc-400 hover:bg-white/[0.06] hover:text-white" data-field="${field.name}">Enhance</button>
-        </div>
-        <input type="text" class="h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-emerald-400/50" placeholder="${field.placeholder}" data-advanced-field="${field.name}" />
-      `;
-    }
-    advancedControls.appendChild(wrapper);
+  // Every Advanced Control feeds the prompt: keep formState in sync (selects
+  // start with their shown value).
+  advancedControls.querySelectorAll('[data-advanced-field]').forEach((el) => {
+    const name = el.dataset.advancedField;
+    // Template Type only counts once the user picks one (its default would
+    // add a competing "Format:" to TikTok / ad base prompts).
+    if (el.tagName === 'SELECT' && name !== 'templateType') formState[name] = el.value;
+    const sync = () => { formState[name] = el.value; };
+    el.addEventListener('input', sync);
+    el.addEventListener('change', sync);
   });
-
-  // Extra instructions textarea
-  const extraWrapper = document.createElement('div');
-  extraWrapper.className = 'md:col-span-2';
-  extraWrapper.innerHTML = `
-    <div class="mb-3 flex items-center justify-between gap-3">
-      <div class="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-500">Extra Instructions</div>
-      <button class="enhancer-btn rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] transition border-white/10 bg-white/[0.03] text-zinc-400 hover:bg-white/[0.06] hover:text-white" data-field="extraInstructions">Enhance</button>
-    </div>
-    <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-400/50 resize-none" rows="4" placeholder="optional cinematic instructions" data-advanced-field="extraInstructions"></textarea>
-  `;
-  advancedControls.appendChild(extraWrapper);
 
   // Generate button
   const genBtn = document.createElement('button');
   genBtn.type = 'button';
-  genBtn.className = 'mt-6 flex h-14 w-full items-center justify-center rounded-[20px] bg-white text-lg font-semibold text-black shadow-xl transition hover:opacity-90';
+  genBtn.className = WORKBENCH_THEME.generate;
+  genBtn.dataset.wsTab = 'bar';
   genBtn.textContent = 'Generate';
   genBtn.setAttribute('aria-label', 'Generate template');
+  const errorContainer = document.createElement('div');
+  errorContainer.className = 'ts-error-container';
+  // Unified action row (matches Image Studio): Thumbnail · Advanced · Personalize
+  const actionRow = createActionRow('mt-6');
+  const advancedToggleBtn = createAdvancedButton({ id: 'advancedToggle', tooltip: 'Show advanced controls' });
+  arrangeActionRow(actionRow, { thumbnail: thumbAction, advanced: advancedToggleBtn });
+  actionRow.dataset.wsTab = 'enhancer';
+  leftPanel.appendChild(actionRow);
+  leftPanel.appendChild(errorContainer);
+  // Try an example: fills every text / select field with sample values.
+  const exampleValues = buildExampleValues(allInputs);
+  if (Object.keys(exampleValues).length) {
+    const exampleBtn = document.createElement('button');
+    exampleBtn.type = 'button';
+    exampleBtn.dataset.action = 'try-example';
+    exampleBtn.className = 'mt-4 flex w-full items-center justify-center rounded-[18px] border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm font-semibold text-zinc-200 transition hover:bg-white/[0.08]';
+    exampleBtn.textContent = '✨ Try an example';
+    exampleBtn.onclick = () => {
+      applyValuesToForm(leftPanel, exampleValues);
+      showToast('Example filled in. Edit anything, then press Generate.', 'info');
+    };
+    leftPanel.appendChild(exampleBtn);
+  }
+  // Copy a link that reopens this template with the current text / select values.
+  const shareBtn = document.createElement('button');
+  shareBtn.type = 'button';
+  shareBtn.dataset.action = 'copy-link';
+  shareBtn.className = 'flex h-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] px-4 text-xs font-semibold text-zinc-300 transition hover:bg-white/[0.08] hover:text-white';
+  shareBtn.dataset.wsTab = 'bar';
+  shareBtn.textContent = '🔗 Copy link with these inputs';
+  shareBtn.onclick = async () => {
+    const url = buildShareUrl(template.id, allInputs, formState);
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast('Link copied. Anyone who opens it gets these inputs filled in.', 'success');
+    } catch {
+      window.prompt('Copy this link', url);
+    }
+  };
+  leftPanel.appendChild(shareBtn);
+  const presetsControl = createPresetsControl({
+    templateId: template.id,
+    getValues: () => {
+      const values = {};
+      allInputs.forEach((input) => {
+        if (input && input.name && ['text', 'textarea', 'select'].includes(input.type) && typeof formState[input.name] === 'string') values[input.name] = formState[input.name];
+      });
+      return values;
+    },
+    applyValues: (values) => applyValuesToForm(leftPanel, values),
+    notify: (msg, type) => showToast(msg, type),
+  });
+  leftPanel.appendChild(presetsControl.element);
   leftPanel.appendChild(genBtn);
+  // Estimated price for one generation (best-effort; hidden when unavailable).
+  const costEstimate = createTemplateCost({
+    getRequest: () => {
+      const { model } = currentMediaRoute();
+      return { model, settings: videoSettings ? videoSettings.getSettings() : {} };
+    },
+  });
+  costEstimate.element.dataset.wsTab = 'bar';
+  leftPanel.appendChild(costEstimate.element);
+  costEstimateRefresh = () => costEstimate.refresh();
+  costEstimate.refresh();
+  // Ctrl/Cmd+Enter generates from anywhere in the form.
+  leftPanel.addEventListener('keydown', (e) => {
+    if (isGenerateShortcut(e)) { e.preventDefault(); genBtn.click(); }
+  });
+  // Restore what the user typed last time they used this template.
+  // A shared link's values win over what this browser remembered.
+  let sharedFill = '';
+  try { sharedFill = new URLSearchParams(window.location.search).get('fill') || ''; } catch { /* no window */ }
+  const startingInputs = { ...loadTemplateInputs(template.id, allInputs), ...decodeShareValues(sharedFill, allInputs) };
+  if (Object.keys(startingInputs).length) applyValuesToForm(leftPanel, startingInputs);
+  addRecentTemplate(template.id);
   mountPersonalizeTrigger({
-    controlsContainer: leftPanel,
+    controlsContainer: actionRow,
     appId: 'template-studio',
     studioId: 'template',
     studioName: 'Template Studio',
@@ -856,7 +971,8 @@ let fallbackList = [];
     const captionBtn = document.createElement('button');
     captionBtn.type = 'button';
     captionBtn.textContent = '💬 Add AI Captions';
-    captionBtn.className = 'mt-3 flex w-full items-center justify-center rounded-[18px] bg-white/10 px-4 py-3 text-sm font-bold text-white border border-white/10 transition-all hover:bg-white/20';
+    captionBtn.className = 'flex h-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] px-4 text-xs font-semibold text-white transition hover:bg-white/[0.08]';
+    captionBtn.dataset.wsTab = 'bar';
     captionBtn.onclick = () => {
       const lastUrl = lastGeneratedUrl || '';
       addCaptionButton({
@@ -873,60 +989,38 @@ let fallbackList = [];
     leftPanel.appendChild(captionBtn);
   }
 
-  // Creative Intelligence section
-  const intelligenceSection = document.createElement('div');
-  intelligenceSection.className = 'mt-6 rounded-[28px] border border-white/10 bg-white/[0.03] p-5 shadow-[0_20px_80px_rgba(0,0,0,0.35)]';
-  intelligenceSection.innerHTML = `
-    <h2 class="text-xl font-bold text-white">Creative Intelligence</h2>
-    <p class="mt-2 mb-5 text-sm text-zinc-400">These tiles show the cinematic structure, creative direction, and visual strategy this template will use to build your final video.</p>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-      <div class="rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-blue-400/20 transition cursor-pointer">
-        <div class="mb-3 text-3xl">🏷️</div>
-        <h3 class="text-lg font-bold text-white mb-2">Auto-Detected Niche</h3>
-        <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-emerald-400/50 resize-none" rows="3" data-tile="niche">${hasSpecs && specs.niche ? specs.niche : 'general-business'}</textarea>
-      </div>
-      <div class="rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-violet-400/20 transition cursor-pointer">
-        <div class="mb-3 text-3xl">🎬</div>
-        <h3 class="text-lg font-bold text-white mb-2">Scene Structure</h3>
-        <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-emerald-400/50 resize-none" rows="3" data-tile="scene">${hasSpecs && specs.sceneBlueprint ? specs.sceneBlueprint.join(' → ') : 'Hook → Subject → Movement → Payoff → CTA'}</textarea>
-      </div>
-      <div class="rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-emerald-400/20 transition cursor-pointer">
-        <div class="mb-3 text-3xl">🎥</div>
-        <h3 class="text-lg font-bold text-white mb-2">Cinematic Enrichment</h3>
-        <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-emerald-400/50 resize-none" rows="3" data-tile="cinematic">${hasSpecs && specs.cinematography ? specs.cinematography : 'Dynamic camera movement, shallow depth of field, professional lighting'}</textarea>
-      </div>
-      <div class="rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-amber-400/20 transition cursor-pointer">
-        <div class="mb-3 text-3xl">⚙️</div>
-        <h3 class="text-lg font-bold text-white mb-2">Visual Style</h3>
-        <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-emerald-400/50 resize-none" rows="3" data-tile="style">${hasSpecs && specs.visualStyle ? specs.visualStyle : 'Polished, cinematic, high-contrast, premium aesthetic'}</textarea>
-      </div>
-      <div class="md:col-span-2 rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-rose-400/20 transition cursor-pointer">
-        <div class="mb-3 text-3xl">✨</div>
-        <h3 class="text-lg font-bold text-white mb-2">Enhancer Keywords</h3>
-        <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-emerald-400/50 resize-none" rows="4" data-tile="keywords">${hasSpecs && specs.enhancerKeywords ? specs.enhancerKeywords : 'cinematic, professional, 4K, high quality, premium'}</textarea>
-      </div>
-    </div>
-  `;
+  // Creative Intelligence section (shared collapsible chips; wiring stays here)
+  const { element: intelligenceSection } = buildCreativeIntelligenceSection({
+    intro: `These tiles show the structure, creative direction, and visual strategy this template will use to build your final ${template.outputType === 'image' ? 'image' : 'video'}. Edit any of them — Generate uses what you see here.`,
+    values: tileState,
+  });
+  intelligenceSection.dataset.wsTab = 'intelligence';
   leftPanel.appendChild(intelligenceSection);
-
-  grid.appendChild(leftPanel);
+  intelligenceSection.querySelectorAll('[data-tile]').forEach((ta) => {
+    ta.addEventListener('input', () => {
+      tileState[ta.dataset.tile] = ta.value;
+      tileEdited[ta.dataset.tile] = true;
+    });
+  });
+  // Any change to the inputs makes Generate rebuild the prompt from them.
+  ['input', 'change'].forEach((evt) => leftPanel.addEventListener(evt, () => { promptManuallyEdited = false; }));
 
   // Right panel - Preview and Output
   const rightPanel = document.createElement('div');
-  rightPanel.className = 'space-y-5';
+  rightPanel.className = 'min-w-0 space-y-5';
 
   // Preview section
   const previewSection = document.createElement('div');
   previewSection.className = 'rounded-[30px] border border-white/10 bg-white/[0.03] p-5 shadow-[0_20px_80px_rgba(0,0,0,0.45)]';
   previewSection.innerHTML = `
     <div class="mb-4 flex flex-wrap items-center gap-2">
-      <span class="inline-flex rounded-full border border-emerald-400/30 bg-emerald-500/12 px-3 py-1 text-xs font-medium text-emerald-100">${template.outputType === 'video' ? 'Video' : 'Image'}</span>
+      <span class="inline-flex rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">${template.outputType === 'video' ? 'Video' : 'Image'}</span>
       <span class="inline-flex rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-white/75">${template.category}</span>
       <span class="inline-flex rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-white/75">${template.aspectRatio || '16:9'}</span>
     </div>
-    <div class="rounded-[26px] border border-white/10 bg-[radial-gradient(circle_at_50%_35%,rgba(16,185,129,0.14),transparent_40%),radial-gradient(circle_at_70%_20%,rgba(99,102,241,0.12),transparent_36%),linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] p-5">
+    <div class="rounded-[26px] border border-white/10 bg-[radial-gradient(circle_at_50%_35%,rgba(217,255,0,0.07),transparent_40%),radial-gradient(circle_at_70%_20%,rgba(99,102,241,0.12),transparent_36%),linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] p-5">
       <div class="aspect-[16/10] rounded-[22px] border border-white/10 bg-black/50 p-4">
-        <div class="flex h-full flex-col rounded-[18px] border border-white/10 bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.10),transparent_55%),radial-gradient(circle_at_70%_20%,rgba(99,102,241,0.10),transparent_38%)] p-4">
+        <div class="flex h-full flex-col rounded-[18px] border border-white/10 bg-[radial-gradient(circle_at_center,rgba(217,255,0,0.05),transparent_55%),radial-gradient(circle_at_70%_20%,rgba(99,102,241,0.10),transparent_38%)] p-4">
           <div class="mb-3 flex items-center justify-between text-[11px] uppercase tracking-[0.18em] text-zinc-500">
             <span>Preview / Output Panel</span>
             <span>Standby State</span>
@@ -940,6 +1034,21 @@ let fallbackList = [];
   `;
   rightPanel.appendChild(previewSection);
 
+  // History strip (Video Studio): past generations, click to view again.
+  const resultHistory = createResultHistory({
+    storageKey: 'template_studio_history',
+    onSelect: (entry) => showResult(entry.url, entry),
+  });
+  rightPanel.appendChild(resultHistory.element);
+  // Regenerate / Extend for the result shown (Video Studio).
+  const resultActions = createResultActions({
+    onRegenerate: () => regenerateShown(),
+    onExtend: (entry, opts) => extendResult(entry, opts),
+    onReuse: (entry) => reuseInputs(entry),
+  });
+  let currentResultEntry = null;
+  let lastRequestId = null;
+
   // Output tabs section
   const outputTabs = ['Enhanced Prompt', 'Scene Beats', 'Voiceover', 'Negative Prompt'];
   const outputSection = document.createElement('div');
@@ -951,12 +1060,12 @@ let fallbackList = [];
   tabRow.id = 'outputTabs';
   outputTabs.forEach(tab => {
     const tabBtn = document.createElement('button');
-    tabBtn.className = `rounded-full px-3 py-2 text-xs font-medium transition ${tab === activeTab ? 'border border-emerald-400/30 bg-emerald-500/12 text-emerald-100' : 'border border-white/10 bg-white/[0.04] text-zinc-100 hover:bg-white/[0.08]'}`;
+    tabBtn.className = `rounded-full px-3 py-2 text-xs font-medium transition ${tab === activeTab ? 'border border-primary/30 bg-primary/10 text-primary' : 'border border-white/10 bg-white/[0.04] text-zinc-100 hover:bg-white/[0.08]'}`;
     tabBtn.textContent = tab;
     tabBtn.onclick = () => {
       activeTab = tab;
       document.querySelectorAll('#outputTabs button').forEach(b => {
-        b.className = `rounded-full px-3 py-2 text-xs font-medium transition ${b.textContent === activeTab ? 'border border-emerald-400/30 bg-emerald-500/12 text-emerald-100' : 'border border-white/10 bg-white/[0.04] text-zinc-100 hover:bg-white/[0.08]'}`;
+        b.className = `rounded-full px-3 py-2 text-xs font-medium transition ${b.textContent === activeTab ? 'border border-primary/30 bg-primary/10 text-primary' : 'border border-white/10 bg-white/[0.04] text-zinc-100 hover:bg-white/[0.08]'}`;
       });
       updateOutputContent();
     };
@@ -970,9 +1079,9 @@ let fallbackList = [];
   outputContent.innerHTML = `
     <div class="mb-3 flex items-center justify-between gap-3">
       <div class="text-xs uppercase tracking-[0.18em] text-zinc-500">Editable Output</div>
-      <button id="wandBtn" class="flex h-8 w-8 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-500/12 text-emerald-200 transition hover:bg-emerald-500/18" title="Enhance with AI">✨</button>
+      <button id="wandBtn" class="flex h-8 w-8 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-primary transition hover:bg-primary/20" title="Enhance with AI">✨</button>
     </div>
-    <textarea id="outputTextarea" class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-7 text-zinc-200 outline-none transition focus:border-emerald-400/50 resize-none" rows="12">${specs.enhancerKeywords || 'Click Generate to create an enhanced prompt...'}</textarea>
+    <textarea id="outputTextarea" class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-7 text-zinc-200 outline-none transition focus:border-primary/50 resize-none" rows="12">${specs.enhancerKeywords || 'Click Generate to create an enhanced prompt...'}</textarea>
   `;
 
   const outputTextarea = outputContent.querySelector('#outputTextarea');
@@ -980,11 +1089,9 @@ let fallbackList = [];
     outputTextarea.addEventListener('input', () => {
       outputTabValues[activeTab] = outputTextarea.value;
       if (activeTab === 'Enhanced Prompt') {
+        // Sent as-is until an input changes (then rebuilt from all inputs).
         lastBuiltPrompt = outputTextarea.value;
-        if (primaryPromptField) {
-          primaryPromptField.value = outputTextarea.value;
-        }
-        formState[promptFieldName] = outputTextarea.value;
+        promptManuallyEdited = true;
       } else if (activeTab === 'Negative Prompt') {
         formState['_customNegativePrompt'] = outputTextarea.value;
       } else if (activeTab === 'Scene Beats') {
@@ -995,20 +1102,42 @@ let fallbackList = [];
   outputSection.appendChild(outputContent);
   rightPanel.appendChild(outputSection);
 
-  grid.appendChild(rightPanel);
-  centeredContainer.appendChild(grid);
+  // Result area (hidden by default) lives in the output zone so results
+  // never push the page down.
+  const resultArea = document.createElement('div');
+  resultArea.id = 'resultArea';
+  resultArea.className = 'hidden';
+  resultArea.setAttribute('role', 'status');
+  resultArea.setAttribute('aria-live', 'polite');
+  rightPanel.appendChild(resultArea);
+
+  // Assemble the workbench: header, tip, zones, sticky action bar.
+  const workbench = arrangeWorkbench({
+    leftPanel,
+    rightPanel,
+    storageKey: 'template_studio_mode',
+    tabs: [
+      { id: 'model', label: 'Model' },
+      { id: 'media', label: 'Media' },
+      { id: 'enhancer', label: 'Enhancer' },
+      { id: 'intelligence', label: 'Intelligence' },
+    ],
+  });
+  const headerBar = document.createElement('header');
+  headerBar.className = WORKBENCH_THEME.header;
+  headerBar.append(backBtn, heroSection, workbench.modeToggle);
+  centeredContainer.appendChild(headerBar);
+  if (tipStrip) {
+    tipStrip.classList.add('mx-4', 'mt-2', 'sm:mx-6');
+    centeredContainer.appendChild(tipStrip);
+  }
+  centeredContainer.appendChild(workbench.mobileNav);
+  centeredContainer.appendChild(workbench.grid);
+  centeredContainer.appendChild(workbench.actionBar);
   contentArea.appendChild(centeredContainer);
   main.appendChild(contentArea);
   appShell.appendChild(main);
   container.appendChild(appShell);
-
-  // Result area (hidden by default)
-  const resultArea = document.createElement('div');
-  resultArea.id = 'resultArea';
-  resultArea.className = 'hidden mt-8';
-  resultArea.setAttribute('role', 'status');
-  resultArea.setAttribute('aria-live', 'polite');
-  centeredContainer.appendChild(resultArea);
 
   // Update output content based on active tab
   function updateOutputContent() {
@@ -1022,14 +1151,14 @@ let fallbackList = [];
         break;
       case 'Scene Beats': {
         const beats = (template.storyBlueprint && template.storyBlueprint.length) ? template.storyBlueprint : (specs.sceneBlueprint || ['Hook','Subject','Movement','Payoff','CTA']);
-        textarea.value = beats.join(' → ');
+        textarea.value = saved || beats.join(' → ');
         break;
       }
       case 'Voiceover':
         textarea.value = saved || `Create a premium voiceover for a ${template.name}. Open with a fast hook, build emotional or commercial momentum, end with a clear call to action.`;
         break;
       case 'Negative Prompt':
-        textarea.value = specs.negativePrompt || 'Low quality, blurry, amateur, poorly lit, generic stock look';
+        textarea.value = saved || specs.negativePrompt || 'Low quality, blurry, amateur, poorly lit, generic stock look';
         break;
     }
   }
@@ -1042,7 +1171,7 @@ let fallbackList = [];
     if (toggleBtn) {
       toggleBtn.onclick = () => {
         aiEnhancer = !aiEnhancer;
-        toggleBtn.className = `relative h-7 w-12 rounded-full transition ${aiEnhancer ? 'bg-emerald-400' : 'bg-white/10'}`;
+        toggleBtn.className = `relative h-7 w-12 rounded-full transition ${aiEnhancer ? 'bg-primary' : 'bg-white/10'}`;
         toggleKnob.className = `absolute top-1 h-5 w-5 rounded-full bg-black transition ${aiEnhancer ? 'left-6' : 'left-1'}`;
       };
     }
@@ -1053,7 +1182,8 @@ let fallbackList = [];
     if (advancedBtn && advControls) {
       advancedBtn.onclick = () => {
         showAdvanced = !showAdvanced;
-        advancedBtn.textContent = showAdvanced ? 'Hide Advanced Controls' : 'Show Advanced Controls';
+        setActionPillLabel(advancedBtn, showAdvanced ? 'Less' : 'Advanced');
+        advancedBtn.setAttribute('aria-expanded', String(showAdvanced));
         advControls.className = showAdvanced ? 'mt-5 grid gap-4 md:grid-cols-2' : 'mt-5 grid gap-4 md:grid-cols-2 hidden';
       };
     }
@@ -1064,19 +1194,17 @@ let fallbackList = [];
       wandBtn.onclick = () => {
         const textarea = document.getElementById('outputTextarea');
         if (!textarea) return;
-        const current = lastBuiltPrompt || textarea.value || '';
-        const enhanced = `${current}, cinematic quality, professional lighting, high detail, 4K resolution`.trim();
+        const current = (promptManuallyEdited && lastBuiltPrompt) ? lastBuiltPrompt : composeFinalPrompt();
+        const extra = template.outputType === 'image'
+          ? 'professional lighting, high detail, sharp focus, 4K resolution'
+          : 'cinematic quality, professional lighting, high detail, 4K resolution';
+        const enhanced = current.toLowerCase().includes(extra.split(',')[0]) ? current : `${current.replace(/\.$/, '')}, ${extra}.`;
         lastBuiltPrompt = enhanced;
+        promptManuallyEdited = true;
         outputTabValues['Enhanced Prompt'] = enhanced;
-        textarea.value = enhanced;
-        if (primaryPromptField) {
-          primaryPromptField.value = enhanced;
-        }
-        if (promptFieldName) {
-          formState[promptFieldName] = enhanced;
-        }
-        textarea.classList.add('border-emerald-400/50');
-        setTimeout(() => textarea.classList.remove('border-emerald-400/50'), 1000);
+        if (activeTab === 'Enhanced Prompt') textarea.value = enhanced;
+        textarea.classList.add('border-primary/50');
+        setTimeout(() => textarea.classList.remove('border-primary/50'), 1000);
       };
     }
 
@@ -1091,10 +1219,12 @@ let fallbackList = [];
           const enhancedValue = `${input.value}, cinematic style, professional quality, premium aesthetic`;
           input.value = enhancedValue;
           formState[fieldName] = enhancedValue;
-          btn.classList.add('border-emerald-400/40', 'bg-emerald-500/15', 'text-emerald-200');
+          // Rebuild the prompt with the enhanced field.
+          promptManuallyEdited = false;
+          btn.classList.add('border-primary/40', 'bg-primary/15', 'text-primary');
           btn.textContent = 'Enhanced ✓';
           setTimeout(() => {
-            btn.classList.remove('border-emerald-400/40', 'bg-emerald-500/15', 'text-emerald-200');
+            btn.classList.remove('border-primary/40', 'bg-primary/15', 'text-primary');
             btn.textContent = 'Enhance';
           }, 2000);
         }
@@ -1105,16 +1235,39 @@ let fallbackList = [];
     updateApiKeyIndicator();
   }, 100);
 
+  // Temporary message (auto-dismisses). Required-field validation uses its own
+  // element below, so a temporary error can never replace or remove the message
+  // that invalid fields point to.
   function showInlineError(container, message) {
     let errEl = container.querySelector('.ts-inline-error');
     if (!errEl) {
       errEl = document.createElement('div');
+      errEl.setAttribute('role', 'alert');
       errEl.className = 'ts-inline-error mt-3 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200';
-      genBtn.insertAdjacentElement('afterend', errEl);
+      errorContainer.appendChild(errEl);
     }
     errEl.innerHTML = message;
     clearTimeout(errEl.__dismissTimer);
     errEl.__dismissTimer = setTimeout(() => { if (errEl && errEl.parentNode) errEl.remove(); }, 5000);
+  }
+
+  // Required-field message: stays until the fields it describes are fixed.
+  function showValidationError(message) {
+    let el = errorContainer.querySelector('#ts-validation-error');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'ts-validation-error';
+      el.setAttribute('role', 'alert');
+      el.className = 'mt-3 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200';
+      errorContainer.appendChild(el);
+    }
+    el.textContent = message;
+  }
+
+  // Drops the required-field message once no field is marked invalid any more.
+  function clearValidationErrorIfResolved() {
+    if (leftPanel.querySelector('[aria-invalid]')) return;
+    errorContainer.querySelector('#ts-validation-error')?.remove();
   }
 
   function updateApiKeyIndicator() {
@@ -1134,7 +1287,8 @@ let fallbackList = [];
 
   // Generate button handler
   genBtn.onclick = async () => {
-    if (isGenerating) return;
+    try {
+      if (isGenerating) return;
 
     // SECURITY ISSUE: API keys stored in localStorage are accessible to XSS attacks
     // TODO: Replace with server-side session storage or httpOnly cookies
@@ -1147,301 +1301,399 @@ let fallbackList = [];
       return;
     }
 
+    // Required text / select fields: mark them and focus the first empty one.
+    const missing = missingRequiredInputs(allInputs, formState);
+    leftPanel.querySelectorAll('[data-input-name]').forEach((el) => setFieldInvalid(el, false));
+    if (missing.length) {
+      const els = missing.map((m) => leftPanel.querySelector(`[data-input-name="${cssEscape(m.name)}"]`));
+      els.forEach((el) => setFieldInvalid(el, true, 'ts-validation-error'));
+      els.find(Boolean)?.focus();
+      showValidationError(`Please fill in: ${missing.map((m) => m.label || m.name).join(', ')}.`);
+      return;
+    }
+    clearValidationErrorIfResolved();
+    saveTemplateInputs(template.id, allInputs, formState);
+
     // Validate that there's some prompt content to work with
-    const userPrompt = lastBuiltPrompt || (primaryPromptField?.value || '').trim();
+    const userPrompt = (primaryPromptField?.value || '').trim() || lastBuiltPrompt;
     if (!userPrompt && !template.basePrompt) {
       showInlineError(container, 'Please enter a prompt or description before generating.');
       return;
     }
 
     // Validate that the selected model matches the template's model type.
-    const modelTypeMap = {
-      i2i: i2iModels,
-      t2i: t2iModels,
-      i2v: i2vModels,
-      t2v: t2vModels,
-      v2v: v2vModels,
-    };
-    const allowedModels = modelTypeMap[template.modelType];
-    if (allowedModels && !allowedModels.find(m => m.id === (selectedModel || template.model))) {
-      const fallback = allowedModels[0]?.id || template.model;
-      showInlineError(container, `Model "${selectedModel || template.model}" is not compatible with this template type. Falling back to ${fallback}.`);
+    // V2V models are an accepted exception: they are routed through the t2v
+    // branch below, so a t2v template may use a v2v model.
+    // The model must accept the attached media (route); fall back to the
+    // route's first model otherwise.
+    const { route: genRoute } = currentMediaRoute();
+    const isV2VSelection = !!getV2VModelById(selectedModel || template.model);
+    const routeModels = modelsForRoute(genRoute);
+    if (routeModels.length > 0
+      && !routeModels.find(m => m && m.id === (selectedModel || template.model))
+      && !(isV2VSelection && genRoute === 't2v')
+      && !(genRoute === template.modelType && isValidModelForType(selectedModel || template.model, template.modelType))) {
+      const fallback = modelForRoute(genRoute, selectedModel);
+      showInlineError(container, `Model "${selectedModel || template.model}" is not compatible with ${TEMPLATE_ROUTE_LABELS[genRoute] || genRoute}. Falling back to ${fallback}.`);
       selectedModel = fallback;
     }
 
     // Build params for potential retry
-    const params = { model: selectedModel || template.model, ...(template.defaultParams || {}) };
-    
-    // Normalize aspect ratio for standard and matrix templates
-    const aspectRatio = template.aspectRatio || (template.aspectRatios ? template.aspectRatios[0] : null);
-    if (aspectRatio) params.aspect_ratio = aspectRatio;
+    const params = { ...(template.defaultParams || {}), model: selectedModel || getValidModel(template, selectedModel), studioType: 'template-studio' };
 
-    // Normalize duration from template or defaultParams
-    const duration = template.duration
-      ? (typeof template.duration === 'object' ? template.duration.default : template.duration)
-      : template.defaultParams?.duration;
-    if (duration) params.duration = duration;
+    if (normalizeAspectRatio(template)) params.aspect_ratio = normalizeAspectRatio(template);
+    if (normalizeDuration(template)) params.duration = normalizeDuration(template);
+    applyFormStateToParams(params, formState, allInputs);
 
-    allInputs.forEach(input => {
-      if (formState[input.name]) {
-        params[input.name] = formState[input.name];
-      }
-    });
+    // Prompt = every input combined (or the user's own edited prompt).
+    params.prompt = composeFinalPrompt();
 
-    // Build prompt from all available template metadata and advanced options
-    const promptForBuild = lastBuiltPrompt || params.prompt || '';
-    params.prompt = buildEnrichedPrompt(template, specs, formState, promptForBuild);
-    lastBuiltPrompt = params.prompt;
-
-    const negNiche = (formState.niche && formState.niche !== 'auto-detect') ? formState.niche : (template.niche || '');
-    const negativePrompt = formState['_customNegativePrompt'] || composeNegativePrompt(template.filmFamily || '', negNiche, formState.visualStyle || 'commercial') || specs.negativePrompt || '';
+    const negativePrompt = formState['_customNegativePrompt'] || buildNegativePrompt(template, formState, specs);
     if (negativePrompt) params.negative_prompt = negativePrompt;
 
-    // Attach the user-generated custom thumbnail if one exists
-    if (customThumbnailUrl) {
-      params.thumbnail_url = customThumbnailUrl;
+    attachThumbnail(params, customThumbnailUrl);
+
+    // Route by attached media exactly like the Video Studio: a source video
+    // goes to v2v, an image to i2v / i2i, otherwise text-to-video / image.
+    const { media, route, model: routedModel } = currentMediaRoute();
+    params.model = routedModel;
+    applyTemplateMediaToParams(params, media, route);
+    if (route === 'i2v' && media.endImageUrl && endFrameSupport(route, params.model) === 'none') {
+      const mm = findTemplateModel(params.model);
+      showToast(`${mm?.name || params.model} has no end-frame input, so your end frame isn't used. Pick a model with start & end frames (e.g. Seedance 2.5) to use it.`, 'warning');
     }
+    if (videoSettings) Object.assign(params, videoSettings.getSettings());
+    params.aspect_ratio = snapAspectRatioForModel(route, params.model, params.aspect_ratio);
+    if (!params.aspect_ratio) delete params.aspect_ratio;
 
     // Client-side validation before muapi call
-    const EFFECT_MODELS = ['ai-video-effects', 'motion-controls', 'video-effects', 'vfx'];
-    const needsImageUrl = template.modelType === 'i2v' || template.modelType === 'i2i';
-    if (needsImageUrl && !params.image_url) {
-      showInlineError(container, 'Please upload an image before generating.');
-      return;
+    let validationError = null;
+    // Image-driven route, or image-driven template unless the video-to-video
+    // route is active (that one only needs the source video).
+    const needsImage = route === 'i2v' || route === 'i2i'
+      || ((template.modelType === 'i2v' || template.modelType === 'i2i') && route !== 'v2v');
+    if (needsImage && !media.imageUrl) {
+      validationError = 'Please upload an image before generating.';
+    } else if (route === 'v2v' && !media.videoUrl) {
+      validationError = 'Please upload a video before generating.';
+    } else if (promptlessV2VBlock(route, routedModel, explicitModelPick)) {
+      validationError = promptlessV2VBlock(route, routedModel, explicitModelPick);
+    } else {
+      // Media checks are done above; this keeps the shared effect-model
+      // ("name" required) check.
+      validationError = validateBeforeGenerate(
+        { ...template, modelType: route === 'v2v' ? 'v2v' : 't2v' },
+        { ...params, video_url: media.videoUrl },
+        allInputs,
+        routedModel,
+      );
     }
-     // V2V models need a video_url instead of image_url
-     const selectedModelObj = loadedModels.find(m => m.id === selectedModel);
-     const isV2V = v2vModels.includes(selectedModelObj) || (selectedModelObj && selectedModelObj.videoField === 'video_url');
-     if (isV2V && !params.video_url) {
-      showInlineError(container, 'Please upload a video before generating.');
-      return;
-    }
-    if (EFFECT_MODELS.includes(params.model) && !params.name) {
-      showInlineError(container, 'Please enter a name before generating.');
+    if (validationError) {
+      showInlineError(container, validationError);
       return;
     }
 
     // Store params for retry and run generation
-    lastGenerationParams = params;
+    lastGenerationParams = { ...params };
     retryCount = 0;
     await runGeneration(params);
+    } catch (err) {
+      console.error('[TemplateStudio] genBtn.onclick', err);
+      showInlineError(container, err.message || 'Generation failed');
+    }
   };
 
-  async function runGeneration(params) {
+  /**
+   * @param {object} params
+   * @param {{ exact?: boolean, route?: string }} [opts] exact: params are the
+   *   stored final request of an earlier result (Regenerate) — send them as
+   *   they are instead of rebuilding prompt, media and model from the form.
+   */
+  async function runGeneration(params, { exact = false, route: exactRoute = null, inputs: submittedInputs } = {}) {
     if (isGenerating) return;
+    const exactParams = exact ? { ...params } : null;
+    // The form values behind this run, captured now so edits made while it is
+    // in flight are not stored with its result. A re-run of a saved result
+    // (or a retry) passes the original snapshot through instead.
+    const inputsSnapshot = submittedInputs !== undefined ? submittedInputs : (exact ? null : collectReusableInputs());
 
     isGenerating = true;
     genBtn.disabled = true;
     genBtn.innerHTML = '<span class="animate-spin inline-block mr-2">&#9711;</span> Generating...';
+    // Same as the Video Studio: Cancel button, progress timer, and a pending
+    // job record so a generation that finishes after a reload is recovered.
+    let cancelHandle = null;
+    let progressHandle = null;
+    let pendingJob = null;
 
     try {
-      // Merge template defaults with the params built by genBtn.onclick
-      const mergedParams = { model: selectedModel || template.model, ...(template.defaultParams || {}), ...params };
+      let route = exactRoute;
+      if (!exact) {
+      // Merge template defaults with the params built by genBtn.onclick.
+      // Always resolve to a validated model so a stale/invalid selection
+      // can never reach the muapi call.
+      // Resolve against the current route so a stale / invalid selection can
+      // never reach the muapi call.
+      const { route: runRoute } = currentMediaRoute();
+      const validatedModel = runRoute === template.modelType
+        ? getValidModel(template, selectedModel || params.model)
+        : modelForRoute(runRoute, selectedModel || params.model);
+      selectedModel = validatedModel;
+      const mergedParams = { model: validatedModel, ...(template.defaultParams || {}), ...params };
       params = mergedParams;
 
-      // Normalize aspect ratio for standard and matrix templates
-      const aspectRatio = template.aspectRatio || (template.aspectRatios ? template.aspectRatios[0] : null);
-      if (aspectRatio) params.aspect_ratio = aspectRatio;
+      if (normalizeAspectRatio(template)) params.aspect_ratio = normalizeAspectRatio(template);
+      if (normalizeDuration(template)) params.duration = normalizeDuration(template);
+      applyFormStateToParams(params, formState, allInputs);
 
-      // Normalize duration from template or defaultParams
-      const duration = template.duration
-        ? (typeof template.duration === 'object' ? template.duration.default : template.duration)
-        : template.defaultParams?.duration;
-      if (duration) params.duration = duration;
+      // Re-route with the media attached now (retries pick up new uploads).
+      const { media, route: derivedRoute, model: routedModel } = currentMediaRoute();
+      route = derivedRoute;
+      // Same required-media checks as Generate (a Retry after clearing media).
+      if ((route === 'i2v' || route === 'i2i') && !media.imageUrl) throw new Error('Please upload an image before generating.');
+      if (route === 'v2v' && !media.videoUrl) throw new Error('Please upload a video before generating.');
+      params.model = routedModel;
+      applyTemplateMediaToParams(params, media, route);
+      if (videoSettings) Object.assign(params, videoSettings.getSettings());
+      params.aspect_ratio = snapAspectRatioForModel(route, params.model, params.aspect_ratio);
+      if (!params.aspect_ratio) delete params.aspect_ratio;
+      // Prompt = every input combined (or the user's own edited prompt).
+      params.prompt = composeFinalPrompt();
 
-      allInputs.forEach(input => {
-        if (formState[input.name]) {
-          params[input.name] = formState[input.name];
-        }
-      });
-
-      // Build prompt from all available template metadata and advanced options
-      params.prompt = buildEnrichedPrompt(template, specs, formState, params.prompt);
-      lastBuiltPrompt = params.prompt;
-
-      const negNiche = (formState.niche && formState.niche !== 'auto-detect') ? formState.niche : (template.niche || '');
-      const negativePrompt = composeNegativePrompt(template.filmFamily || '', negNiche, formState.visualStyle || 'commercial') || specs.negativePrompt || '';
+      const negativePrompt = formState['_customNegativePrompt'] || buildNegativePrompt(template, formState, specs);
       if (negativePrompt) params.negative_prompt = negativePrompt;
+      // Advanced (negative prompt / seed), Character Lock, guidance, ratio.
+      if (videoTools) await videoTools.applyToParams(params);
+      if (params.aspect_ratio) params.aspect_ratio = snapAspectRatioForModel(route, params.model, params.aspect_ratio);
+      // Only settings this model declares (Kling v2.6 I2V: no ratio / resolution).
+      dropUndeclaredSettings(params, route);
+      }
 
-       let result;
-       if (template.modelType === 'i2v') {
-         result = await muapi.generateI2V(params);
-       } else if (template.modelType === 'i2i') {
-         result = await muapi.generateI2I(params);
-       } else if (template.modelType === 't2v') {
-         const isV2V = getV2VModelById(selectedModel);
-         if (isV2V) {
-           result = await muapi.processV2V(params);
-         } else {
-           result = await muapi.generateVideo(params);
-         }
-       } else {
-         result = await muapi.generateImage(params);
-       }
+      const isVideoRun = route === 't2v' || route === 'i2v' || route === 'v2v';
+      // The final request (before the per-run signal / callbacks), kept on the
+      // result so Regenerate can re-run exactly this one.
+      const regenParams = snapshotGenerationParams(params);
+      cancelHandle = createAbortAwareGenerateButton(genBtn);
+      cancelHandle.showCancel();
+      params.signal = cancelHandle.controller.signal;
+      pendingJob = createPendingJobTracker('template-studio', { prompt: params.prompt || '', model: params.model, templateId: template.id, outputType: isVideoRun ? 'video' : 'image' });
+      lastRequestId = null;
+      params.onRequestId = (rid) => { lastRequestId = rid; pendingJob.onRequestId(rid); };
+      progressHandle = startGenerationProgress({ parent: errorContainer, type: isVideoRun ? 'video' : 'image' });
+
+      // Same MuAPI calls the Video Studio makes for each route.
+      let result;
+      if (route === 'v2v') {
+        result = await muapi.processV2V(params, params.signal);
+      } else if (route === 'i2v') {
+        result = await muapi.generateI2V(params, params.signal);
+      } else if (route === 't2v') {
+        result = await muapi.generateVideo(params, params.signal);
+      } else if (route === 'i2i') {
+        result = await muapi.generateI2I(params, params.signal);
+      } else {
+        result = await muapi.generateImage(params, params.signal);
+      }
 
       if (result && result.url) {
-        showResult(result.url);
-        saveToHistory(result.url, params.prompt || template.name);
+        const entry = {
+          id: result.id || result.request_id || lastRequestId || null,
+          url: result.url,
+          prompt: params.prompt || template.name,
+          model: params.model || selectedModel,
+          type: isVideoRun ? 'video' : 'image',
+          templateId: template.id,
+          regenParams,
+          regenRoute: route,
+          inputs: inputsSnapshot,
+        };
+        resultHistory.add(entry);
+        showResult(result.url, entry);
+        const spent = formatActualCost(result);
+        if (spent) showToast(spent, 'info');
+        saveToHistory(result.url, params.prompt || template.name, params.model || selectedModel, template.outputType || 'video');
         retryCount = 0; // Reset on success
         updateApiKeyIndicator();
       } else {
         throw new Error('No output URL returned');
       }
     } catch (err) {
-      console.error('[TemplateStudio]', err);
-      const message = err.message || 'Generation failed';
-      const userMessage = message.length > 80 ? 'Generation failed. Please try again.' : message;
-      const retryHtml = retryCount < MAX_RETRIES ? ' <button id="retry-btn" class="ml-2 underline text-emerald-200 hover:text-white">Retry</button>' : '';
+      if (cancelHandle?.isCancelled?.() || err?.name === 'AbortError') {
+        showInlineError(container, 'Generation cancelled.');
+        return;
+      }
+      const { userMessage, retryHtml } = formatGenerationError(err, retryCount, MAX_RETRIES);
       showInlineError(container, `${userMessage}${retryHtml}`);
       const retryBtn = container.querySelector('#retry-btn');
-      if (retryBtn && lastGenerationParams) {
+      if (retryBtn && (exact || lastGenerationParams)) {
         retryBtn.onclick = () => {
           retryCount++;
           const errEl = container.querySelector('.ts-inline-error');
           if (errEl) errEl.remove();
-          runGeneration(lastGenerationParams);
+          // A failed Regenerate retries that same stored run, not the current form.
+          if (exact) runGeneration({ ...exactParams }, { exact: true, route: exactRoute, inputs: inputsSnapshot });
+          // An ordinary retry rebuilds the whole request from the form as it is
+          // now, so it records the form as it is now: captured here, explicitly,
+          // so the recorded inputs always match the request that is submitted.
+          else runGeneration(lastGenerationParams, { inputs: collectReusableInputs() });
         };
       }
-      setTimeout(() => {
-        genBtn.textContent = 'Generate';
-        genBtn.disabled = false;
-      }, 3000);
-      return;
+    } finally {
+      if (progressHandle) progressHandle.stop();
+      if (pendingJob) pendingJob.finish();
+      if (cancelHandle) cancelHandle.reset();
+      isGenerating = false;
+      genBtn.disabled = false;
+      genBtn.textContent = 'Generate';
     }
-
-    isGenerating = false;
-    genBtn.disabled = false;
-    genBtn.textContent = 'Generate';
   };
 
-  function buildEnrichedPrompt(template, specs, formState, userPrompt) {
-    const parts = [];
-
-    // User prompt first as the core idea
-    if (userPrompt) parts.push(userPrompt);
-
-    // Subject
-    const subject = formState['subject'];
-    if (subject) parts.push(subject);
-
-    // Base prompt substitution
-    if (template.basePrompt) {
-      const base = template.basePrompt.replace('{prompt}', userPrompt || '');
-      if (base) parts.push(base);
+  /**
+   * Media dropped / picked in the prompt attachment toolbar goes into the
+   * matching media field (same as attaching it there directly).
+   */
+  function attachFromToolbar(key, url) {
+    const frame = mediaFields.frame[0];
+    const image = mediaFields.image[0];
+    const video = mediaFields.video[0];
+    if (key === 'video') {
+      if (video) video.setValue(url);
+      else { formState.video_url = url; refreshMediaRoute(); }
+    } else if (key === 'endFrame') {
+      if (frame) frame.setValue({ endUrl: url });
+      else { formState.last_image_url = url; refreshMediaRoute(); }
+    } else if (frame) {
+      frame.setValue({ startUrl: url });
+    } else if (image) {
+      image.setValue(url);
+    } else {
+      formState.image_url = url;
+      refreshMediaRoute();
     }
-
-    // Scene blueprint: matrix template.storyBlueprint else specs.sceneBlueprint
-    const sceneBlueprint = (template.storyBlueprint && template.storyBlueprint.length)
-      ? template.storyBlueprint
-      : (specs.sceneBlueprint || []);
-    if (sceneBlueprint.length) {
-      parts.push(`Scene structure: ${sceneBlueprint.join(' → ')}`);
-    }
-
-    // Cinematography
-    if (specs.cinematography) {
-      parts.push(specs.cinematography);
-    }
-
-    // Visual style: specs.visualStyle else formState.visualStyle
-    const visualStyle = specs.visualStyle || formState['visualStyle'];
-    if (visualStyle) {
-      parts.push(`Visual style: ${visualStyle}`);
-    }
-
-    // Niche enrichment
-    const niche = (formState.niche && formState.niche !== 'auto-detect') ? formState.niche : (template.niche || '');
-    if (niche && NICHE_ENRICHMENT[niche]) {
-      parts.push(NICHE_ENRICHMENT[niche].slice(0, 5).join(', '));
-    } else if (niche) {
-      const nicheTerms = getNicheTerms(niche);
-      if (nicheTerms && nicheTerms.length) {
-        parts.push(nicheTerms.slice(0, 5).join(', '));
-      }
-    }
-
-    // filmFamily direction + promptDirection
-    if (template.filmFamily && FILM_FAMILIES[template.filmFamily]) {
-      parts.push(FILM_FAMILIES[template.filmFamily].direction);
-    }
-    if (template.promptDirection) {
-      parts.push(template.promptDirection);
-    }
-
-    // CTA
-    const cta = formState['cta'];
-    if (cta) {
-      parts.push(`Call to action: ${cta}`);
-    }
-
-    // Setting
-    const setting = formState['setting'];
-    if (setting) {
-      parts.push(`Setting: ${setting}`);
-    }
-
-    // Audience
-    const audience = formState['audience'];
-    if (audience) {
-      parts.push(`Target audience: ${audience}`);
-    }
-
-    // Extra instructions
-    const extraInstructions = formState['extraInstructions'];
-    if (extraInstructions) {
-      parts.push(extraInstructions);
-    }
-
-    // Core use case
-    if (specs.coreUseCase) {
-      parts.push(specs.coreUseCase);
-    }
-
-    // AI ENHANCER: final polishing layer
-    if (aiEnhancer && userPrompt) {
-      if (typeof enrichPromptString === 'function') {
-        const enriched = enrichPromptString(userPrompt, {
-          niche,
-          visualStyle: formState.visualStyle || 'commercial',
-          platform: (template.aspectRatio && template.aspectRatio.includes('9:16')) ? 'TikTok Reel' : 'general',
-          filmType: template.filmFamily || ''
-        });
-        if (enriched) {
-          parts.push(enriched);
-        }
-      } else if (specs.enhancerKeywords) {
-        parts.push(specs.enhancerKeywords);
-      }
-    }
-
-    // Niche-aware negative prompt (engine special-cases all canonical niches)
-    const negNiche = (formState.niche && formState.niche !== 'auto-detect') ? formState.niche : (template.niche || '');
-    const negFilm = template.filmFamily || '';
-    const negVisual = formState.visualStyle || 'commercial';
-    const engineNegative = composeNegativePrompt(negFilm, negNiche, negVisual);
-    const negativePrompt = engineNegative || specs.negativePrompt || 'Low quality, blurry, amateur, poorly lit, generic stock look';
-    parts.push(`Negative prompt: ${negativePrompt}`);
-
-    // Join, clean up duplicates and extra whitespace
-    let prompt = parts.filter(Boolean).join('. ');
-    prompt = prompt
-      .replace(/\s*\.\s*/g, '. ')
-      .replace(/\.{2,}/g, '.')
-      .split('. ')
-      .filter((sentence, index, arr) => index === 0 || sentence.trim().toLowerCase() !== arr[index - 1].trim().toLowerCase())
-      .join('. ')
-      .trim();
-    if (!prompt.endsWith('.')) prompt += '.';
-    return prompt;
+    promptManuallyEdited = false;
   }
 
-  function showResult(url) {
+  /**
+   * The prompt Generate sends: all inputs combined (main prompt, template
+   * fields, Advanced Controls, Creative Intelligence cards, AI Enhancer),
+   * unless the user edited the Enhanced Prompt since the last input change.
+   * Shown in the Enhanced Prompt tab so the user sees exactly what is sent.
+   */
+  function composeFinalPrompt() {
+    if (promptManuallyEdited && lastBuiltPrompt) return lastBuiltPrompt;
+    const mainPrompt = (formState[promptFieldName] ?? primaryPromptField?.value ?? '').toString();
+    const tiles = { ...tileState };
+    if (!tileEdited.niche) tiles.niche = '';
+    const { prompt, niche } = composeTemplatePrompt({
+      template,
+      specs,
+      userPrompt: mainPrompt,
+      templateInputs: allInputs,
+      fields: formState,
+      advanced: formState,
+      tiles,
+      aiEnhancer,
+      sceneOverride: formState['_customSceneBlueprint'] || '',
+    });
+    // Show the niche actually used on the card (unless the user edited it).
+    if (!tileEdited.niche) {
+      tileState.niche = niche;
+      const nicheTile = container.querySelector('[data-tile="niche"]');
+      if (nicheTile) nicheTile.value = niche;
+    }
+    // Motion & Style (Video Studio) modifiers.
+    const finalPrompt = videoTools ? videoTools.applyToPrompt(prompt, currentMediaRoute().route) : prompt;
+    lastBuiltPrompt = finalPrompt;
+    outputTabValues['Enhanced Prompt'] = finalPrompt;
+    const out = document.getElementById('outputTextarea');
+    if (out && activeTab === 'Enhanced Prompt') out.value = finalPrompt;
+    return finalPrompt;
+  }
+
+  /**
+   * Regenerate the result on screen: re-run exactly the request that made it.
+   * Results whose request was not saved (older history, an Extend result) or
+   * that belong to another template cannot be reproduced here, so nothing is
+   * submitted — the user is told instead of being charged for the form's
+   * current prompt.
+   */
+  function regenerateShown() {
+    const e = currentResultEntry;
+    if (e && e.templateId && e.templateId !== template.id) {
+      showToast('This result is from another template. Open that template to regenerate it.', 'warning');
+      return;
+    }
+    if (e?.regenParams && e.regenRoute) {
+      runGeneration({ ...e.regenParams }, { exact: true, route: e.regenRoute, inputs: e.inputs || null });
+      return;
+    }
+    showToast("This result's settings weren't saved, so it can't be re-run. Adjust the form and press Generate.", 'warning');
+  }
+
+  // Form values behind a result, kept on its history entry ("Use these inputs").
+  function collectReusableInputs() {
+    const fields = {};
+    allInputs.forEach((input) => {
+      if (input && input.name && ['text', 'textarea', 'select'].includes(input.type) && typeof formState[input.name] === 'string') {
+        fields[input.name] = formState[input.name];
+      }
+    });
+    const advanced = {};
+    leftPanel.querySelectorAll('[data-advanced-field]').forEach((el) => { advanced[el.dataset.advancedField] = el.value; });
+    return snapshotFormInputs({ fields, advanced, tiles: { ...tileState }, model: selectedModel });
+  }
+
+  // Put a result's saved inputs back in the form so they can be edited.
+  function reuseInputs(entry) {
+    const saved = entry && entry.inputs;
+    if (!saved) return;
+    if (entry.templateId && entry.templateId !== template.id) {
+      showToast('These inputs belong to another template. Open that template to reuse them.', 'warning');
+      return;
+    }
+    applyValuesToForm(leftPanel, saved.fields || {});
+    Object.entries(saved.advanced || {}).forEach(([name, value]) => {
+      const el = leftPanel.querySelector(`[data-advanced-field="${cssEscape(name)}"]`);
+      if (!el) return;
+      el.value = value;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    Object.entries(saved.tiles || {}).forEach(([name, value]) => {
+      const el = leftPanel.querySelector(`[data-tile="${cssEscape(name)}"]`);
+      if (!el || typeof value !== 'string') return;
+      el.value = value;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    workbench.inputsZone.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    showToast('Inputs loaded. Edit anything, then press Generate.', 'info');
+  }
+
+  // The shared viewer shows a finished video in both places; a new result releases the last ones (no leaks).
+  let previewViewerHandle = null;
+  let resultViewerHandle = null;
+  globalCleanups.push(() => { // leaving the studio releases both viewers (listeners, mini-player)
+    releaseResultViewer(previewViewerHandle);
+    releaseResultViewer(resultViewerHandle);
+    previewViewerHandle = null;
+    resultViewerHandle = null;
+  });
+
+  function showResult(url, entry) {
+    releaseResultViewer(previewViewerHandle);
+    releaseResultViewer(resultViewerHandle);
+    previewViewerHandle = null;
+    resultViewerHandle = null;
     lastGeneratedUrl = url;
+    currentResultEntry = entry || resultHistory.find(url) || { url, type: template.outputType === 'video' ? 'video' : 'image', templateId: template.id };
+    resultHistory.setActive(url);
+    const isVideoResult = currentResultEntry.type !== 'image';
     const previewArea = document.getElementById('previewArea');
     if (previewArea) {
       const safeUrl = sanitizeUrl(url);
-      if (template.outputType === 'video') {
+      if (isVideoResult) {
         previewArea.innerHTML = `<video src="${safeUrl}" controls autoplay loop class="w-full h-full object-contain rounded-xl"></video>`;
+        previewViewerHandle = upgradeResultVideo(previewArea.querySelector('video'), { url: safeUrl, label: 'Generated video', holderClass: 'w-full h-full' });
       } else {
         previewArea.innerHTML = `<img src="${safeUrl}" alt="Generated result" class="w-full h-full object-contain rounded-xl" />`;
       }
@@ -1453,43 +1705,106 @@ let fallbackList = [];
       <div class="rounded-[28px] border border-white/10 bg-white/[0.03] p-5">
         <h3 class="text-lg font-bold text-white mb-4">Generated Result</h3>
         <div class="rounded-[20px] border border-white/10 bg-black/40 p-4">
-          ${template.outputType === 'video'
+          ${isVideoResult
             ? `<video src="${safeUrl}" controls autoplay loop class="w-full rounded-xl"></video>`
             : `<img src="${safeUrl}" alt="Generated result" class="w-full rounded-xl" />`
           }
         </div>
-        <div class="flex gap-3 mt-4">
-          <a href="${url}" download="${template.id}-${Date.now()}" class="flex-1 bg-white text-black py-3 rounded-xl font-bold text-sm text-center hover:opacity-90 transition">Download</a>
-          <button type="button" class="publish-social-btn flex-1 bg-gradient-to-r from-[#6d5efc] to-[#a855f7] text-white py-3 rounded-xl font-bold text-sm text-center hover:shadow-glow transition-all">Publish to Social</button>
-          <button id="generateAgainBtn" class="flex-1 border border-white/10 bg-white/[0.04] text-white py-3 rounded-xl font-bold text-sm hover:bg-white/[0.08] transition">Generate Again</button>
-        </div>
+        <div data-result-bar-slot class="mt-4"></div>
       </div>
     `;
 
-    setTimeout(() => {
-      const againBtn = document.getElementById('generateAgainBtn');
-      if (againBtn) {
-        againBtn.onclick = () => genBtn.click();
-      }
-      const publishBtn = resultArea.querySelector('.publish-social-btn');
-      if (publishBtn) {
-        const mediaType = template.outputType === 'video' ? 'video' : 'image';
-        publishBtn.onclick = () => openSocialPublish({ mediaUrl: url, mediaType });
-      }
-    }, 0);
+    // The shared result bar (same as Video Studio): Download, Get link, Publish to Social, plus Create landing page and Regenerate.
+    const mediaType = isVideoResult ? 'video' : 'image'; // the shown result's own type (history can hold another template's result)
+    const resultBar = createResultBar({
+      kind: mediaType,
+      filename: template.id,
+      studio: 'template',
+      extraActions: [
+        { id: 'generateAgainBtn', label: '↻ Regenerate', onClick: () => regenerateShown() },
+        { id: 'template-landing-page', label: 'Create landing page', onClick: (u) => { if (u) void openLandingPageFor({ url: u, type: mediaType, studio: 'template' }); } },
+      ],
+    });
+    resultBar.setUrl(url, { filename: `${template.id}-${Date.now()}`, title: currentResultEntry.prompt || template.title || template.id });
+    resultArea.querySelector('[data-result-bar-slot]').appendChild(resultBar.el);
+
+    // Frame scrubber + Extend (Video Studio) under the result.
+    const resultVideo = resultArea.querySelector('video');
+    if (resultVideo) {
+      const resultBox = resultVideo.closest('div'); // the card the scrubber sits in (not the viewer's own wrappers)
+      resultViewerHandle = upgradeResultVideo(resultVideo, { url: safeUrl, label: 'Generated video' });
+      resultBox.appendChild(createFrameScrubber(resultViewerHandle?.media || resultVideo));
+    }
+    resultActions.setEntry(currentResultEntry);
+    // "Regenerate" already sits next to Download; this row adds Extend.
+    resultActions.element.querySelector('[data-action="regenerate"]').classList.add('hidden');
+    resultArea.firstElementChild.appendChild(resultActions.element);
+    const savedNote = buildSavedToLibraryNote({ onOpen: () => navigate('library') });
+    savedNote.classList.add('mt-3');
+    resultArea.firstElementChild.appendChild(savedNote);
+
+    // Below xl only one zone shows at a time: bring the finished result into view.
+    workbench.showOutput();
+
   }
 
-  function saveToHistory(url, prompt) {
+  /**
+   * Extend a Seedance 2.0 result (Video Studio "Extend"): runs the
+   * seedance-v2.0-extend model from the video model catalog with the
+   * original request id.
+   */
+  async function extendResult(entry, { prompt, duration }) {
+    if (!canExtend(entry)) throw new Error('Only Seedance 2.0 videos can be extended.');
+    const params = buildExtendParams(entry, { prompt, duration });
+    let rid = null;
+    params.onRequestId = (id) => { rid = id; };
+    const result = await muapi.generateVideo(params);
+    if (!result || !result.url) throw new Error('No output URL returned');
+    const next = {
+      id: result.id || result.request_id || rid || null,
+      url: result.url,
+      prompt: params.prompt || entry.prompt || template.name,
+      model: params.model,
+      type: 'video',
+      templateId: template.id,
+    };
+    resultHistory.add(next);
+    showResult(result.url, next);
+    saveToHistory(result.url, next.prompt, params.model, 'video');
+  }
+
+  function saveToHistory(url, prompt, model, type) {
     saveGeneration({
       studio: 'template',
-      type: 'image',
+      type: type || 'image',
       url,
       prompt,
-      model: template.model,
+      model: model || template.model,
       parameters: { template_id: template.id },
       timestamp: new Date().toISOString(),
     });
   }
+
+  // Prompt attachment toolbar (Video Studio): start / end frame, image, video.
+  if (videoTools && primaryPromptField) videoTools.attachToPrompt(primaryPromptField);
+
+  // Recover generations that finished while the user was away.
+  try {
+    resumePendingJobs('template-studio', {
+      poll: (id, attempts, interval) => muapi.pollForResult(id, attempts, interval),
+      onResult: (url, job) => {
+        const meta = job?.historyMeta || {};
+        saveToHistory(url, meta.prompt || template.name, meta.model || selectedModel, meta.outputType || template.outputType || 'video');
+        const entry = { id: job?.requestId || null, url, prompt: meta.prompt || '', model: meta.model || '', type: meta.outputType === 'image' ? 'image' : 'video', templateId: meta.templateId || '' };
+        resultHistory.add(entry);
+        if (meta.templateId === template.id) showResult(url, entry);
+      },
+    });
+  } catch { /* storage unavailable */ }
+
+  container.cleanup = () => {
+    globalCleanups.splice(0).forEach((fn) => { try { fn(); } catch { /* ignore */ } });
+  };
 
   return container;
 }

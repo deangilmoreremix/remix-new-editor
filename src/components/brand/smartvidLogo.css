@@ -1,0 +1,65 @@
+/* SmartVid animated lockup (SmartVidLogo.js). The box is the finished lockup: a mark-sized spacer and
+ * the wordmark in the flow, so its size never changes. The mark, smart pixel and cursor line sit on top
+ * of it (absolutely positioned) and are moved by the script with transforms only. */
+.sv-logo {
+  --sv-size: 32px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: var(--sv-size);
+  flex-shrink: 0;
+  text-decoration: none;
+  line-height: 1;
+  border-radius: 6px;
+}
+.sv-logo:focus-visible {
+  outline: 2px solid #d4ec4f;
+  outline-offset: 4px;
+}
+
+.sv-logo__spacer {
+  display: block;
+  width: var(--sv-size);
+  height: var(--sv-size);
+  flex-shrink: 0;
+}
+
+.sv-logo__word {
+  display: block;
+  margin-left: calc(var(--sv-size) * 0.22);
+  clip-path: inset(-20% 0 -20% 0);
+  will-change: transform, clip-path;
+}
+.sv-logo__word-inner {
+  display: block;
+  font-family: 'Archivo', 'Inter', system-ui, sans-serif;
+  font-size: calc(var(--sv-size) * 0.62);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  color: #050505;
+}
+.sv-logo--dark .sv-logo__word-inner { color: #ffffff; }
+.sv-logo__smart { font-weight: 400; }
+.sv-logo__vid { font-weight: 800; color: #050505; }
+.sv-logo--dark .sv-logo__vid { color: #d4ec4f; }
+
+.sv-logo__mark,
+.sv-logo__pixel,
+.sv-logo__cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.sv-logo__mark { overflow: visible; }
+.sv-logo__cursor { background: #050505; }
+.sv-logo__cursor-cap { position: absolute; left: 0; top: 0; background: #050505; }
+.sv-logo--dark .sv-logo__cursor { background: #d4ec4f; box-shadow: 0 0 3px #d4ec4f; }
+.sv-logo--dark .sv-logo__cursor-cap { background: #d4ec4f; }
+
+/* Phones: the mark alone, so the header's sign-in buttons keep their room. */
+@media (max-width: 767px) {
+  .sv-logo__word { display: none; }
+}

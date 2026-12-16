@@ -1,0 +1,1400 @@
+[
+ {
+  "id": "clean",
+  "scale": 2,
+  "rect": {
+   "left": 109.5625,
+   "top": 466.6015625,
+   "right": 850.4375,
+   "bottom": 502
+  },
+  "fontSize": "59px",
+  "font": "\"Personalization Sans\", Inter, ui-sans-s",
+  "words": [
+   {
+    "t": "We",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "fix",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "cooling",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "day",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "you",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "call",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "us",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   }
+  ]
+ },
+ {
+  "id": "karaoke",
+  "scale": 2,
+  "rect": {
+   "left": 48,
+   "top": 421.609375,
+   "right": 912,
+   "bottom": 502
+  },
+  "fontSize": "67px",
+  "font": "\"Personalization Sans\", Inter, ui-sans-s",
+  "words": [
+   {
+    "t": "We",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "fix",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(250, 204, 21)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "day",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "you",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "call",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "us",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   }
+  ]
+ },
+ {
+  "id": "boxed",
+  "scale": 2,
+  "rect": {
+   "left": 124.7734375,
+   "top": 456.1015625,
+   "right": 835.21875,
+   "bottom": 502
+  },
+  "fontSize": "54px",
+  "font": "\"Personalization Sans\", Inter, ui-sans-s",
+  "words": [
+   {
+    "t": "We",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "fix",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(41, 211, 242)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "day",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "you",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "call",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "us",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   }
+  ]
+ },
+ {
+  "id": "brand",
+  "scale": 2,
+  "rect": {
+   "left": 111.59375,
+   "top": 454.40625,
+   "right": 848.40625,
+   "bottom": 502
+  },
+  "fontSize": "56px",
+  "font": "\"Personalization Sans\", Inter, ui-sans-s",
+  "words": [
+   {
+    "t": "We",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "fix",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "cooling",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "day",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "you",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "call",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "us",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   }
+  ]
+ },
+ {
+  "id": "headline",
+  "scale": 2,
+  "rect": {
+   "left": 48,
+   "top": 224,
+   "right": 912,
+   "bottom": 334.390625
+  },
+  "fontSize": "92px",
+  "font": "\"Personalization Sans\", Inter, ui-sans-s",
+  "words": [
+   {
+    "t": "We",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "fix",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(250, 204, 21)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "day",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "you",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "call",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "us",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   }
+  ]
+ },
+ {
+  "id": "capite-hormozi",
+  "scale": 2,
+  "rect": {
+   "left": 207.8203125,
+   "top": 466.6015625,
+   "right": 752.171875,
+   "bottom": 502
+  },
+  "fontSize": "59px",
+  "font": "\"Capite Montserrat\", \"Capite IBM Plex Sa",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(0, 255, 255)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   }
+  ]
+ },
+ {
+  "id": "capite-mrbeast",
+  "scale": 2,
+  "rect": {
+   "left": 314.34375,
+   "top": 461.203125,
+   "right": 645.6484375,
+   "bottom": 502
+  },
+  "fontSize": "68px",
+  "font": "\"Capite Bebas Neue\", \"Capite IBM Plex Sa",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(255, 255, 0)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(255, 255, 0)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(255, 102, 0)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(255, 255, 0)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(255, 255, 0)"
+   }
+  ]
+ },
+ {
+  "id": "capite-crimson-pop",
+  "scale": 2,
+  "rect": {
+   "left": 192.0546875,
+   "top": 462.9140625,
+   "right": 767.9375,
+   "bottom": 502
+  },
+  "fontSize": "59px",
+  "font": "\"Capite Montserrat\", \"Capite IBM Plex Sa",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   }
+  ]
+ },
+ {
+  "id": "capite-podcast-hook",
+  "scale": 2,
+  "rect": {
+   "left": 223.1328125,
+   "top": 465.40625,
+   "right": 736.859375,
+   "bottom": 502
+  },
+  "fontSize": "61px",
+  "font": "\"Capite Plus Jakarta Sans\", \"Capite IBM ",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(212, 255, 0)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   }
+  ]
+ },
+ {
+  "id": "capite-wealth-hustle",
+  "scale": 2,
+  "rect": {
+   "left": 191.0703125,
+   "top": 464.8046875,
+   "right": 768.9296875,
+   "bottom": 502
+  },
+  "fontSize": "62px",
+  "font": "\"Capite Montserrat\", \"Capite IBM Plex Sa",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(0, 230, 118)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   }
+  ]
+ },
+ {
+  "id": "capite-magnates-mystery",
+  "scale": 2,
+  "rect": {
+   "left": 204.4609375,
+   "top": 467.8046875,
+   "right": 755.53125,
+   "bottom": 502
+  },
+  "fontSize": "57px",
+  "font": "\"Capite Cinzel\", \"Capite IBM Plex Sans\",",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(248, 246, 240)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(248, 246, 240)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(245, 158, 11)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(248, 246, 240)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(248, 246, 240)"
+   }
+  ]
+ },
+ {
+  "id": "capite-typewriter-vibe",
+  "scale": 2,
+  "rect": {
+   "left": 248.9609375,
+   "top": 469,
+   "right": 711.03125,
+   "bottom": 502
+  },
+  "fontSize": "55px",
+  "font": "\"Capite JetBrains Mono\", \"Capite IBM Ple",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(255, 253, 247)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(255, 253, 247)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(255, 253, 247)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(255, 253, 247)"
+   }
+  ]
+ },
+ {
+  "id": "capite-dark-psychology",
+  "scale": 2,
+  "rect": {
+   "left": 209.0703125,
+   "top": 469.6015625,
+   "right": 750.9296875,
+   "bottom": 502
+  },
+  "fontSize": "54px",
+  "font": "\"Capite Orbitron\", \"Capite IBM Plex Sans",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(241, 245, 249)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(241, 245, 249)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(220, 38, 38)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(241, 245, 249)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(241, 245, 249)"
+   }
+  ]
+ },
+ {
+  "id": "capite-classic",
+  "scale": 2,
+  "rect": {
+   "left": 227.6796875,
+   "top": 466.6015625,
+   "right": 732.3203125,
+   "bottom": 502
+  },
+  "fontSize": "59px",
+  "font": "\"Capite Plus Jakarta Sans\", \"Capite IBM ",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(245, 158, 11)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   }
+  ]
+ },
+ {
+  "id": "capite-ali-abdaal",
+  "scale": 2,
+  "rect": {
+   "left": 235.7421875,
+   "top": 468.40625,
+   "right": 724.25,
+   "bottom": 502
+  },
+  "fontSize": "56px",
+  "font": "\"Capite Inter\", \"Capite IBM Plex Sans\", ",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(248, 250, 252)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(248, 250, 252)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(255, 222, 89)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(248, 250, 252)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(248, 250, 252)"
+   }
+  ]
+ },
+ {
+  "id": "capite-vox",
+  "scale": 2,
+  "rect": {
+   "left": 50.6015625,
+   "top": 466.6015625,
+   "right": 909.390625,
+   "bottom": 502
+  },
+  "fontSize": "59px",
+  "font": "\"Capite Syne\", \"Capite IBM Plex Sans\", \"",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(255, 230, 0)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   }
+  ]
+ },
+ {
+  "id": "capite-luxury",
+  "scale": 2,
+  "rect": {
+   "left": 220.546875,
+   "top": 467.8046875,
+   "right": 739.453125,
+   "bottom": 502
+  },
+  "fontSize": "57px",
+  "font": "\"Capite Playfair Display\", \"Capite IBM P",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(251, 247, 240)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(251, 247, 240)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(229, 184, 105)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(251, 247, 240)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(251, 247, 240)"
+   }
+  ]
+ },
+ {
+  "id": "capite-cyberpunk",
+  "scale": 2,
+  "rect": {
+   "left": 205.9453125,
+   "top": 469.6015625,
+   "right": 754.0546875,
+   "bottom": 502
+  },
+  "fontSize": "54px",
+  "font": "\"Capite Orbitron\", \"Capite IBM Plex Sans",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(0, 240, 255)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(0, 240, 255)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(255, 0, 127)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(0, 240, 255)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(0, 240, 255)"
+   }
+  ]
+ },
+ {
+  "id": "capite-cinema-noir",
+  "scale": 2,
+  "rect": {
+   "left": 210.8046875,
+   "top": 469,
+   "right": 749.1953125,
+   "bottom": 502
+  },
+  "fontSize": "55px",
+  "font": "\"Capite Cinzel\", \"Capite IBM Plex Sans\",",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(226, 232, 240)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(226, 232, 240)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(225, 29, 72)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(226, 232, 240)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(226, 232, 240)"
+   }
+  ]
+ },
+ {
+  "id": "capite-terminal",
+  "scale": 2,
+  "rect": {
+   "left": 261.5859375,
+   "top": 470.8046875,
+   "right": 698.4140625,
+   "bottom": 502
+  },
+  "fontSize": "52px",
+  "font": "\"Capite JetBrains Mono\", \"Capite IBM Ple",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(203, 213, 225)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(203, 213, 225)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(34, 197, 94)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(203, 213, 225)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(203, 213, 225)"
+   }
+  ]
+ },
+ {
+  "id": "capite-creator-pop",
+  "scale": 2,
+  "rect": {
+   "left": 228.53125,
+   "top": 466.6015625,
+   "right": 731.46875,
+   "bottom": 502
+  },
+  "fontSize": "59px",
+  "font": "\"Capite Poppins\", \"Capite IBM Plex Sans\"",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(168, 85, 247)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   }
+  ]
+ },
+ {
+  "id": "capite-warm-pastel",
+  "scale": 2,
+  "rect": {
+   "left": 234.0078125,
+   "top": 467.8046875,
+   "right": 725.984375,
+   "bottom": 502
+  },
+  "fontSize": "57px",
+  "font": "\"Capite Outfit\", \"Capite IBM Plex Sans\",",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(255, 251, 245)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(255, 251, 245)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(255, 138, 101)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(255, 251, 245)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(255, 251, 245)"
+   }
+  ]
+ },
+ {
+  "id": "capite-urban-rebel",
+  "scale": 2,
+  "rect": {
+   "left": 237.0390625,
+   "top": 469.6015625,
+   "right": 722.953125,
+   "bottom": 502
+  },
+  "fontSize": "54px",
+  "font": "\"Capite Permanent Marker\", \"Capite IBM P",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(248, 250, 252)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(248, 250, 252)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(250, 204, 21)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(248, 250, 252)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(248, 250, 252)"
+   }
+  ]
+ },
+ {
+  "id": "capite-nordic-clean",
+  "scale": 2,
+  "rect": {
+   "left": 226.703125,
+   "top": 466.6015625,
+   "right": 733.2890625,
+   "bottom": 502
+  },
+  "fontSize": "59px",
+  "font": "\"Capite Inter\", \"Capite IBM Plex Sans\", ",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(148, 163, 184)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(148, 163, 184)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(148, 163, 184)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(148, 163, 184)"
+   }
+  ]
+ },
+ {
+  "id": "capite-kapwing-viral",
+  "scale": 2,
+  "rect": {
+   "left": 191.0703125,
+   "top": 464.8046875,
+   "right": 768.9296875,
+   "bottom": 502
+  },
+  "fontSize": "62px",
+  "font": "\"Capite Montserrat\", \"Capite IBM Plex Sa",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(250, 204, 21)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   }
+  ]
+ },
+ {
+  "id": "capite-neon-cyber",
+  "scale": 2,
+  "rect": {
+   "left": 198.4140625,
+   "top": 468.40625,
+   "right": 761.578125,
+   "bottom": 502
+  },
+  "fontSize": "56px",
+  "font": "\"Capite Orbitron\", \"Capite IBM Plex Sans",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(0, 240, 255)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(0, 240, 255)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(57, 255, 20)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(0, 240, 255)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(0, 240, 255)"
+   }
+  ]
+ },
+ {
+  "id": "capite-retro-glitch",
+  "scale": 2,
+  "rect": {
+   "left": 318.4921875,
+   "top": 463,
+   "right": 641.5078125,
+   "bottom": 502
+  },
+  "fontSize": "65px",
+  "font": "\"Capite Bebas Neue\", \"Capite IBM Plex Sa",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(255, 0, 127)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(255, 0, 127)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(255, 230, 0)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(255, 0, 127)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(255, 0, 127)"
+   }
+  ]
+ },
+ {
+  "id": "capite-cinema-gold",
+  "scale": 2,
+  "rect": {
+   "left": 226.703125,
+   "top": 469,
+   "right": 733.2890625,
+   "bottom": 502
+  },
+  "fontSize": "55px",
+  "font": "\"Capite Playfair Display\", \"Capite IBM P",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(248, 250, 252)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(248, 250, 252)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(255, 215, 0)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(248, 250, 252)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(248, 250, 252)"
+   }
+  ]
+ },
+ {
+  "id": "capite-tiktok-hype",
+  "scale": 2,
+  "rect": {
+   "left": 212.765625,
+   "top": 462.9140625,
+   "right": 747.2265625,
+   "bottom": 502
+  },
+  "fontSize": "59px",
+  "font": "\"Capite Poppins\", \"Capite IBM Plex Sans\"",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   }
+  ]
+ },
+ {
+  "id": "capite-karaoke",
+  "scale": 2,
+  "rect": {
+   "left": 207.8203125,
+   "top": 466.6015625,
+   "right": 752.171875,
+   "bottom": 502
+  },
+  "fontSize": "59px",
+  "font": "\"Capite Montserrat\", \"Capite IBM Plex Sa",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(255, 255, 255)"
+   }
+  ]
+ },
+ {
+  "id": "capite-minimal",
+  "scale": 2,
+  "rect": {
+   "left": 222.7578125,
+   "top": 466.6015625,
+   "right": 737.2421875,
+   "bottom": 502
+  },
+  "fontSize": "59px",
+  "font": "\"Capite Inter\", \"Capite IBM Plex Sans\", ",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(248, 250, 252)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(248, 250, 252)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(248, 250, 252)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(248, 250, 252)"
+   }
+  ]
+ },
+ {
+  "id": "capite-bounce",
+  "scale": 2,
+  "rect": {
+   "left": 315.578125,
+   "top": 464.8046875,
+   "right": 644.4140625,
+   "bottom": 502
+  },
+  "fontSize": "62px",
+  "font": "\"Capite Bangers\", \"Capite IBM Plex Sans\"",
+  "words": [
+   {
+    "t": "heating",
+    "active": "0",
+    "color": "rgb(0, 255, 136)"
+   },
+   {
+    "t": "and",
+    "active": "0",
+    "color": "rgb(0, 255, 136)"
+   },
+   {
+    "t": "cooling",
+    "active": "1",
+    "color": "rgb(255, 0, 255)"
+   },
+   {
+    "t": "the",
+    "active": "0",
+    "color": "rgb(0, 255, 136)"
+   },
+   {
+    "t": "same",
+    "active": "0",
+    "color": "rgb(0, 255, 136)"
+   }
+  ]
+ }
+]

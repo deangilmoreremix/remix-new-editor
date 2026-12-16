@@ -1,3 +1,4 @@
+import { goTo } from '../lib/routeUrl.js';
 // SmartVideo Video Agent Studio 2 — integration shell.
 //
 // This module is the *only* SmartVideo-side surface for the new
@@ -192,7 +193,7 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
     if (data.type === 'studio.error') {
       // Best-effort: log to console; the existing error splash will
       // surface if the iframe never reaches a usable state.
-      // eslint-disable-next-line no-console
+       
       console.warn('[VideoAgentStudio2] studio reported error', data);
     }
   };
@@ -232,7 +233,7 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
 
   // ---- Back / Retry ----
   header.querySelector('#va-back')?.addEventListener('click', () => {
-    window.history.length > 1 ? window.history.back() : (window.location.hash = '#/');
+    window.history.length > 1 ? window.history.back() : goTo('apps');
   });
   errorSplash.querySelector('#va-retry')?.addEventListener('click', () => {
     revealed = false;

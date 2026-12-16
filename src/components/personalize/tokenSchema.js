@@ -28,6 +28,25 @@
 
 import { resolveSocialToken } from '../../lib/socialIdentity.js';
 
+function personalizationAssets(profile) {
+  const assets = profile?.personalization?.assets;
+  return assets && typeof assets === 'object' ? assets : {};
+}
+
+function assetUrl(asset) {
+  if (!asset) return null;
+  if (typeof asset === 'string') return asset;
+  return asset.url || asset.originalUrl || null;
+}
+
+/** The primary asset of a list (by id), else the first one. */
+function primaryAssetUrl(profile, listKey, primaryKey) {
+  const assets = personalizationAssets(profile);
+  const list = Array.isArray(assets[listKey]) ? assets[listKey].filter(Boolean) : [];
+  if (!list.length) return null;
+  return assetUrl(list.find((a) => a?.id && a.id === assets[primaryKey]) || list[0]);
+}
+
 /**
  * Canonical token definitions.
  *
@@ -36,6 +55,9 @@ import { resolveSocialToken } from '../../lib/socialIdentity.js';
  * - `paths`  — ordered fallback lookups into the nested profile object,
  *              used when `profile.variables[key]` is absent/empty
  * - `aliases`— extra spellings that should resolve to this key
+ * - `resolve`— optional live lookup tried before `variables` and `paths`
+ *              (image tokens: the saved `variables` map can be stale)
+ * - `kind`   — 'image' for tokens that resolve to an image URL
  */
 export const TOKEN_DEFS = [
   { key: 'firstName', label: 'First Name', paths: ['contact.firstName'] },
@@ -61,17 +83,63 @@ export const TOKEN_DEFS = [
     aliases: ['summary'],
   },
   { key: 'brandColor', label: 'Brand Color', paths: ['brand.colors.primary'], aliases: ['primaryColor'] },
-  { key: 'logoUrl', label: 'Logo', paths: ['assets.logos.0'], aliases: ['logo'] },
+  { key: 'accentColor', label: 'Accent Color', paths: ['brand.colors.accent'], aliases: ['secondaryColor'] },
+  // Image tokens. `resolve` reads the images saved by the Personalize
+  // window's image finder (profile.personalization.assets) live, so a logo
+  // replaced or edited there shows up immediately; `paths` keep older
+  // profiles (profile.assets.*) working. `kind: 'image'` lists the token in
+  // image pickers (e.g. the timeline's Personalized Image).
+  {
+    key: 'logoUrl',
+    label: 'Logo',
+    kind: 'image',
+    resolve: (p) => primaryAssetUrl(p, 'logos', 'primaryLogoId'),
+    paths: ['assets.logos.0'],
+    aliases: ['logo'],
+  },
   {
     key: 'avatarUrl',
     label: 'Avatar',
+    kind: 'image',
+    resolve: (p) => primaryAssetUrl(p, 'identities', 'primaryIdentityId'),
     paths: ['assets.avatar.0', 'assets.avatars.0', 'contact.avatarUrl'],
-    aliases: ['avatar'],
+    // `image` is the original editor's Personalized Image default token.
+    aliases: ['avatar', 'presenterPhoto', 'photo', 'image'],
   },
+  { key: 'productImageUrl', label: 'Product Image', kind: 'image', resolve: (p) => assetUrl(personalizationAssets(p).products?.[0]), aliases: ['productImage'] },
+  { key: 'brandImageUrl', label: 'Brand Image', kind: 'image', resolve: (p) => assetUrl(personalizationAssets(p).brandReferences?.[0]), aliases: ['brandImage'] },
+  { key: 'ctaImageUrl', label: 'CTA Graphic', kind: 'image', resolve: (p) => assetUrl(personalizationAssets(p).ctaGraphic), aliases: ['ctaImage', 'ctaGraphic'] },
+  { key: 'firstFrameUrl', label: 'Opening Frame', kind: 'image', resolve: (p) => assetUrl(personalizationAssets(p).firstFrame), aliases: ['firstFrame'] },
+  { key: 'lastFrameUrl', label: 'Closing Frame', kind: 'image', resolve: (p) => assetUrl(personalizationAssets(p).lastFrame), aliases: ['lastFrame'] },
+  { key: 'serviceImageUrl', label: 'Service Image', kind: 'image', aliases: ['serviceImage'] },
+  { key: 'locationImageUrl', label: 'Location Image', kind: 'image', aliases: ['locationImage'] },
+  { key: 'pageBackgroundUrl', label: 'Page Background', kind: 'image', aliases: ['pageBackground'] },
+  // A screenshot of the contact's website (Video Outreach studio: the background behind the presenter).
+  { key: 'websiteShotUrl', label: 'Website Screenshot', kind: 'image', paths: ['website.screenshotUrl'], aliases: ['websiteShot', 'websiteScreenshot', 'siteShot'] },
   { key: 'github', label: 'GitHub', paths: ['social.github'] },
   { key: 'linkedin', label: 'LinkedIn', paths: ['social.linkedin'] },
   { key: 'twitter', label: 'X / Twitter', paths: ['social.twitter'], aliases: ['x'] },
-  { key: 'website', label: 'Website', paths: ['social.website', 'website.url'], aliases: ['site', 'url'] },
+  { key: 'website', label: 'Website', paths: ['social.website', 'website.url', 'personalization.business.website'], aliases: ['site', 'url'] },
+  { key: 'businessName', label: 'Business Name', paths: ['personalization.business.businessName', 'company.name', 'contact.company'] },
+  { key: 'businessPhone', label: 'Business Phone', paths: ['personalization.business.phone', 'contact.phone', 'contact.email', 'website.url', 'social.website'], aliases: ['phone'] },
+  { key: 'productService', label: 'Product / Service', paths: ['personalization.business.productService', 'intelligence.products.0', 'intelligence.services.0'] },
+  { key: 'offer', label: 'Offer', paths: ['personalization.business.offer', 'intelligence.products.0', 'intelligence.services.0', 'company.summary'] },
+  { key: 'ctaHeadline', label: 'CTA Headline', paths: ['personalization.business.ctaHeadline', 'intelligence.summary', 'company.summary'] },
+  { key: 'callToAction', label: 'Call To Action', paths: ['personalization.business.callToAction', 'personalization.business.ctaHeadline', 'intelligence.summary', 'company.summary'], aliases: ['cta'] },
+  { key: 'brandDescription', label: 'Brand Description', paths: ['personalization.business.brandDescription', 'company.summary'] },
+  // Added for the expanded Personalization Modal (spoken + visual + interactive personalization share these keys).
+  // `{{first_name}}`-style snake_case spellings already resolve through normalizeTokenName, so only genuinely new keys are here.
+  { key: 'state', label: 'State', paths: ['contact.state', 'personalization.business.state'], aliases: ['region', 'province'] },
+  { key: 'country', label: 'Country', paths: ['contact.country', 'personalization.business.country'] },
+  { key: 'productName', label: 'Product Name', paths: ['personalization.business.productName', 'intelligence.products.0'] },
+  { key: 'serviceName', label: 'Service Name', paths: ['personalization.business.serviceName', 'intelligence.services.0'] },
+  { key: 'discount', label: 'Discount', paths: ['personalization.business.discount'], aliases: ['promoDiscount'] },
+  { key: 'price', label: 'Price', paths: ['personalization.business.price'], aliases: ['pricing'] },
+  { key: 'bookingUrl', label: 'Booking URL', paths: ['personalization.business.bookingUrl'], aliases: ['bookingLink', 'calendarUrl', 'calendarLink'] },
+  // Spoken-line variables filled from the business's own published wording (and the tone a person chose). Added for speech personalization.
+  { key: 'slogan', label: 'Slogan', paths: ['personalization.business.slogan'], aliases: ['tagline', 'motto'] },
+  { key: 'openingMessage', label: 'Opening Message', paths: ['personalization.business.openingMessage'], aliases: ['intro', 'introMessage'] },
+  { key: 'closingMessage', label: 'Closing Message', paths: ['personalization.business.closingMessage'], aliases: ['outro', 'outroMessage'] },
 ];
 
 /** Canonical key -> display label. Mirrors the old TOKEN_LABELS map. */
@@ -79,6 +147,9 @@ export const TOKEN_LABELS = TOKEN_DEFS.reduce((acc, def) => {
   acc[def.key] = def.label;
   return acc;
 }, {});
+
+/** Tokens that resolve to an image URL, for image pickers. */
+export const IMAGE_TOKEN_DEFS = TOKEN_DEFS.filter((d) => d.kind === 'image');
 
 /** Ordered list of canonical token keys. */
 export const TOKEN_KEYS = TOKEN_DEFS.map((d) => d.key);
@@ -164,6 +235,10 @@ export function resolveToken(profile, rawName) {
   const key = canonicalTokenKey(rawName);
   const vars = profile.variables || {};
 
+  // 0) Live lookup (image tokens read the image finder's saved assets).
+  const live = key ? KEY_TO_DEF[key]?.resolve?.(profile) : null;
+  if (isUsable(live)) return String(live);
+
   // 1) Canonical key in the variables map.
   if (key && isUsable(vars[key])) return String(vars[key]);
 
@@ -242,4 +317,31 @@ export function extractTokens(prompt) {
     found.push(raw);
   }
   return found;
+}
+
+/**
+ * Resolve upstream token syntax against a personalization profile (shared by text overlays, Smart Speech lines, captions and the
+ * personalization registry, so every surface resolves a token identically):
+ *   {{firstname}}            value (any spelling resolveToken accepts)
+ *   {{up firstname}}         upper-cased value
+ *   {{d firstname "Friend"}} value, or the quoted fallback
+ * Unresolved plain tokens are left as written so the editor shows them.
+ */
+export function resolveTokensInText(text, profile) {
+  if (text == null) return '';
+  return String(text).replace(TOKEN_PATTERN, (match, raw) => {
+    const body = raw.trim();
+    const fallbackMatch = body.match(/^(?:d|default)\s+(\S+)\s+(["'])(.*)\2$/);
+    if (fallbackMatch) {
+      const value = profile ? resolveToken(profile, fallbackMatch[1]) : null;
+      return value ?? fallbackMatch[3];
+    }
+    const upMatch = body.match(/^(?:up|uppercase)\s+(\S+)$/);
+    if (upMatch) {
+      const value = profile ? resolveToken(profile, upMatch[1]) : null;
+      return value === null ? match : value.toUpperCase();
+    }
+    const value = profile ? resolveToken(profile, body) : null;
+    return value === null ? match : value;
+  });
 }

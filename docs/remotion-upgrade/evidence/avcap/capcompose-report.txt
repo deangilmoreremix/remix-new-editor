@@ -1,0 +1,17 @@
+Preview DOM box vs export-still ink box (export px). dir = CSS direction of the caption line; lines = lines drawn in the preview.
+pos-bottom             16:9  dir=ltr lines=1 font=118px DOM-y=[933,1004] (0.897 H) ink-y=[943,1001] DOM-x=[219,1701] ink-x=[220,1699] firstWordX=109.6 lastWordX=815.1
+pos-bottom-offset10    16:9  dir=ltr lines=1 font=118px DOM-y=[825,896] (0.797 H) ink-y=[835,893] DOM-x=[219,1701] ink-x=[220,1699] firstWordX=109.6 lastWordX=815.1
+pos-bottom-offset-10   16:9  dir=ltr lines=1 font=118px DOM-y=[988,1058] (0.947 H) ink-y=[998,1056] DOM-x=[219,1701] ink-x=[220,1699] firstWordX=109.6 lastWordX=815.1
+pos-y30                16:9  dir=ltr lines=1 font=118px DOM-y=[289,359] (0.300 H) ink-y=[299,357] DOM-x=[219,1701] ink-x=[220,1699] firstWordX=109.6 lastWordX=815.1
+pos-y30-offset5        16:9  dir=ltr lines=1 font=118px DOM-y=[235,305] (0.250 H) ink-y=[245,303] DOM-x=[219,1701] ink-x=[220,1699] firstWordX=109.6 lastWordX=815.1
+pos-top                16:9  dir=ltr lines=1 font=118px DOM-y=[76,147] (0.103 H) ink-y=[86,144] DOM-x=[219,1701] ink-x=[220,1699] firstWordX=109.6 lastWordX=815.1
+pos-middle             16:9  dir=ltr lines=1 font=118px DOM-y=[481,552] (0.478 H) ink-y=[491,582] DOM-x=[219,1701] ink-x=[220,1699] firstWordX=109.6 lastWordX=815.1
+rtl-ar                 16:9  dir=rtl lines=1 font=112px DOM-y=[937,1004] (0.899 H) ink-y=[946,1004] DOM-x=[401,1519] ink-x=[405,1514] firstWordX=699.9 lastWordX=200.6
+rtl-he                 16:9  dir=rtl lines=1 font=112px DOM-y=[937,1004] (0.899 H) ink-y=[944,1000] DOM-x=[245,1675] ink-x=[249,1674] firstWordX=767.1 lastWordX=122.3
+rtl-ar-karaoke         16:9  dir=rtl lines=1 font=128px DOM-y=[927,1004] (0.894 H) ink-y=[938,1004] DOM-x=[315,1605] ink-x=[320,1600] firstWordX=734.5 lastWordX=157.6
+maxlines-1             16:9  dir=ltr lines=1 font=118px DOM-y=[933,1004] (0.897 H) ink-y=[943,1001] DOM-x=[219,1701] ink-x=[220,1699] firstWordX=109.6 lastWordX=815.1
+maxlines-2             16:9  dir=ltr lines=1 font=118px DOM-y=[933,1004] (0.897 H) ink-y=[943,1001] DOM-x=[219,1701] ink-x=[220,1699] firstWordX=109.6 lastWordX=815.1
+maxlines-none          16:9  dir=ltr lines=1 font=118px DOM-y=[933,1004] (0.897 H) ink-y=[943,1001] DOM-x=[219,1701] ink-x=[220,1699] firstWordX=109.6 lastWordX=815.1
+ml916-none             9:16  dir=ltr lines=3 font=119px DOM-y=[1404,1786] (0.831 H) ink-y=[1424,1782] DOM-x=[54,1026] ink-x=[59,1017] firstWordX=50.8 lastWordX=707.7
+ml916-3                9:16  dir=ltr lines=3 font=115px DOM-y=[1419,1786] (0.835 H) ink-y=[1438,1783] DOM-x=[54,1026] ink-x=[77,999] firstWordX=67 lastWordX=699.2
+ml916-2                9:16  dir=ltr lines=2 font=81px DOM-y=[1613,1786] (0.885 H) ink-y=[1626,1783] DOM-x=[54,1026] ink-x=[75,1002] firstWordX=65.2 lastWordX=785.2

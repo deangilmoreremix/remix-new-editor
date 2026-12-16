@@ -13,8 +13,16 @@ CREATE TABLE IF NOT EXISTS sessions (
     collection_id TEXT,
     created_at BIGINT,
     updated_at BIGINT,
-    metadata JSONB
+    metadata JSONB,
+    owner_id TEXT
 );
+"""
+
+# Sessions belong to the user the Netlify gate signed for. Rows from before owners existed keep owner_id NULL, which no
+# caller can match, so they are hidden from everyone (and kept, not deleted). Adding a nullable column is metadata-only.
+MIGRATE_SESSIONS_OWNER = """
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS owner_id TEXT;
+CREATE INDEX IF NOT EXISTS idx_sessions_owner ON sessions (owner_id, updated_at);
 """
 
 CREATE_CONVERSATIONS_TABLE = """
@@ -68,11 +76,13 @@ def initialize_postgres():
         cursor.execute(CREATE_SESSIONS_TABLE)
         cursor.execute(CREATE_CONVERSATIONS_TABLE)
         cursor.execute(CREATE_CONTEXT_MESSAGES_TABLE)
+        cursor.execute(MIGRATE_SESSIONS_OWNER)
         conn.commit()
         logger.info("PostgreSQL tables created successfully")
     except Exception as e:
         logger.exception(f"Error creating PostgreSQL tables: {e}")
         conn.rollback()
+        raise
     finally:
         cursor.close()
         conn.close()

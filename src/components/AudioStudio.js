@@ -1,23 +1,25 @@
 import { muapi } from '../lib/muapi.js';
+import { registerGeneration } from '../lib/generationHistory.js';
+import { createPendingJobTracker, resumePendingJobs } from '../lib/pendingJobs.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { audioModels } from '../lib/models.js';
+import { modelHasField, deliveryParams, hardcodedAudioKeys, DELIVERY_HINT } from '../lib/audioStudioFields.js';
 import { AuthModal } from './AuthModal.js';
-import { createHeroSection, getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThumbnailCache } from '../lib/thumbnails.js';
+import { getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThumbnailCache, createStudioHeader } from '../lib/thumbnails.js';
+import { subscribeToGtmThumbnails } from '../lib/gtmThumbnailBridge.js';
 import { mountPersonalizeTrigger, replaceTokensInPrompt } from './personalize/personalizePopover.js';
 import { createInlineInstructions } from './InlineInstructions.js';
-import { StudioThumbnailModal, mountStudioThumbnailModal } from './modals/StudioThumbnailPanel.jsx';
+import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateThumbnailModal.jsx';
 import { requireEntitlement } from '../lib/clerkEntitlements.js';
 import { mountModelSelector } from '../lib/modelSelectorUI.js';
 import { showToast } from '../lib/loading.js';
 import { formatErrorMessage } from '../lib/errorMessages.js';
-import { getAssetsForStudio } from '../data/exampleGalleryAssets.js';
-import ExampleGallery from './studios/ExampleGallery.js';
 import { openSocialPublish } from '../lib/socialPublishHelpers.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
-import { openMonetizationHub } from '../lib/monetizationIntegration.js';
 import { createAttachmentToolbar } from '../lib/attachmentToolbar.js';
+import { createActionRow, arrangeActionRow, styleThumbnailButton, createAdvancedPanel, createStudioActionBar } from './studio/actionRow.js';
 
 function scopedPersistKey(baseKey, apiKey) {
   if (!apiKey) return baseKey;
@@ -226,8 +228,7 @@ function renderSchemaControls(selectedModel, schemaParams, setSchemaParams, cont
 
   Object.entries(selectedModel.inputs).forEach(([key, schema]) => {
     if (key === 'model') return;
-    const hardcodedKeys = ['prompt', 'style', 'duration', 'voice', 'tone', 'emotion', 'speed', 'pitch'];
-    if (hardcodedKeys.includes(key)) return;
+    if (hardcodedAudioKeys(selectedModel).includes(key)) return;
 
     if (schema.type === 'string' && schema.field === 'audio') {
       const uploader = createAudioFileUploader(schema.title || key, schemaParams[key] || '', (url) => {
@@ -304,6 +305,7 @@ function renderSchemaControls(selectedModel, schemaParams, setSchemaParams, cont
         optionBtn.type = 'button';
         optionBtn.className = `w-full text-left px-4 py-2.5 rounded text-xs font-bold transition-all border ${schemaParams[key] === optionValue ? 'text-primary bg-primary/10 border-primary/20' : 'text-zinc-200 border-transparent hover:bg-zinc-900 hover:text-white'}`;
         optionBtn.textContent = optionLabel;
+        optionBtn.dataset.help = 'option';
         optionBtn.addEventListener('click', () => {
           setSchemaParams(prev => ({ ...prev, [key]: optionValue }));
           optionsList.classList.add('hidden');
@@ -421,6 +423,7 @@ function renderSchemaControls(selectedModel, schemaParams, setSchemaParams, cont
           chip.type = 'button';
           chip.className = 'text-[11px] px-3 py-1 bg-zinc-800/80 border border-zinc-700 hover:bg-primary/20 hover:border-primary/45 hover:text-white rounded-full transition-all font-semibold text-zinc-100';
           chip.textContent = `"${ex.slice(0, 35)}${ex.length > 35 ? '...' : ''}"`;
+          chip.dataset.help = 'example prompt';
           chip.addEventListener('click', () => {
             setSchemaParams(prev => ({ ...prev, [key]: ex }));
             textarea.value = ex;
@@ -527,6 +530,9 @@ export function AudioStudio() {
   let toneValue = 'neutral';
   let emotionValue = 'none';
   let customThumbnailUrl = getCustomThumbnailFromCache('audio-studio');
+  // GTM Boost → "Make Thumbnail" saves the image for this studio; keep the
+  // in-memory copy in sync so the next generation uses it.
+  subscribeToGtmThumbnails(({ imageUrl }) => { customThumbnailUrl = imageUrl; }, { studioId: 'audio-studio' });
   let schemaParams = {};
   let internalHistory = [];
   let activeResultUrl = null;
@@ -586,20 +592,15 @@ export function AudioStudio() {
 
   // Header with hero banner
   const header = document.createElement('div');
-  header.className = 'mb-8 animate-fade-in-up text-center w-full';
-  const audioBanner = createHeroSection('audio', 'h-32 md:h-44 mb-4');
-  if (audioBanner) {
-    const bannerText = document.createElement('div');
-    bannerText.className = 'absolute bottom-0 left-0 right-0 p-5 z-10';
-    bannerText.innerHTML = '<h1 class="text-2xl md:text-4xl font-black text-white tracking-tight mb-2">Audio Studio</h1><p class="text-white/60 text-sm">Generate music and speech with AI</p>';
-    audioBanner.appendChild(bannerText);
-    header.appendChild(audioBanner);
-  }
+  header.className = 'animate-fade-in-up text-center w-full';
+  header.appendChild(createStudioHeader('audio', 'Audio Studio', 'Generate music, speech and sound effects'));
   container.appendChild(header);
 
   // Model selector
   const modelWrapper = document.createElement('div');
-  modelWrapper.className = 'w-full max-w-xl mb-6 animate-fade-in-up';
+  modelWrapper.className = 'w-full mb-6 animate-fade-in-up';
+  modelWrapper.dataset.help = 'model';
+  modelWrapper.dataset.tour = 'model'; // guided tours (src/lib/tours)
   modelWrapper.style.animationDelay = '0.1s';
   container.appendChild(modelWrapper);
 
@@ -638,7 +639,7 @@ export function AudioStudio() {
 
   // Form card
   const formCard = document.createElement('div');
-  formCard.className = 'w-full max-w-xl bg-[#111]/80 backdrop-blur-xl border border-white/10 rounded-2xl p-6 flex flex-col gap-5 animate-fade-in-up';
+  formCard.className = 'w-full bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] md:rounded-[2.5rem] p-4 md:p-8 flex flex-col gap-5 shadow-3xl animate-fade-in-up';
   formCard.style.animationDelay = '0.2s';
 
   // Prompt input
@@ -649,6 +650,7 @@ export function AudioStudio() {
   promptLabel.textContent = 'Prompt';
   promptGroup.appendChild(promptLabel);
   const promptInput = document.createElement('textarea');
+  promptInput.setAttribute('data-studio-prompt', '');
   promptInput.className = 'w-full bg-white/5 border border-white/10 rounded-xl p-3 text-white placeholder-white/30 focus:border-primary focus:outline-none resize-none';
   promptInput.rows = 3;
   promptInput.placeholder = 'Describe the music or speech you want to generate...';
@@ -659,12 +661,7 @@ export function AudioStudio() {
 
   // Attachment toolbar for audio references
   const audioAttachmentState = { audio: null, images: [], videos: [] };
-  const attachmentToolbar = createAttachmentToolbar({
-    container: promptGroup,
-    getTextarea: () => promptInput,
-    acceptStartFrame: false,
-    acceptEndFrame: false,
-    onUpload: async (key, file) => {
+  const ingestAttachment = async (key, file) => {
       try {
         if (key === 'audio') {
           const apiKey = apiKeyManager.getKey();
@@ -690,8 +687,37 @@ export function AudioStudio() {
         const { describeMuapiUploadError } = await import('../lib/muapiStudioMedia.js');
         showToast(await describeMuapiUploadError(err), 'error');
       }
-    },
+  };
+  const attachmentToolbar = createAttachmentToolbar({
+    container: promptGroup,
+    getTextarea: () => promptInput,
+    acceptStartFrame: false,
+    acceptEndFrame: false,
+    onUpload: ingestAttachment,
   });
+
+  // Dropping an audio file anywhere on the page uses it as the audio input
+  // (upstream Audio Studio), the same as the Audio button.
+  const dropOverlay = document.createElement('div');
+  dropOverlay.className = 'hidden fixed inset-0 z-[90] items-center justify-center bg-black/70 backdrop-blur-sm pointer-events-none';
+  dropOverlay.innerHTML = '<div class="px-8 py-6 rounded-2xl border-2 border-dashed border-primary text-primary font-bold">Drop audio to use as input</div>';
+  let dropDepth = 0;
+  const hasFiles = (e) => Array.from(e.dataTransfer?.types || []).includes('Files');
+  container.addEventListener('dragenter', (e) => { if (!hasFiles(e)) return; e.preventDefault(); dropDepth += 1; dropOverlay.classList.remove('hidden'); dropOverlay.classList.add('flex'); });
+  container.addEventListener('dragover', (e) => { if (hasFiles(e)) e.preventDefault(); });
+  container.addEventListener('dragleave', (e) => { if (!hasFiles(e)) return; dropDepth = Math.max(0, dropDepth - 1); if (!dropDepth) { dropOverlay.classList.add('hidden'); dropOverlay.classList.remove('flex'); } });
+  container.addEventListener('drop', async (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dropDepth = 0;
+    dropOverlay.classList.add('hidden');
+    dropOverlay.classList.remove('flex');
+    const files = Array.from(e.dataTransfer.files || []);
+    const audio = files.find((f) => f.type.startsWith('audio/'));
+    if (!audio) { showToast('Drop an audio file (mp3, wav, m4a…)', 'error'); return; }
+    await ingestAttachment('audio', audio);
+  });
+  container.appendChild(dropOverlay);
 
   const enhanceMenu = document.createElement('div');
   enhanceMenu.className = 'overflow-menu shrink-0';
@@ -702,7 +728,6 @@ export function AudioStudio() {
     <div class="overflow-menu__panel">
       <button type="button" class="overflow-menu__item" data-enhance="gtm">🎯 GTM Boost</button>
       <button type="button" class="overflow-menu__item" data-enhance="recipe">📋 Recipes</button>
-      <button type="button" class="overflow-menu__item" data-enhance="monetize">💼 Monetize</button>
       <button type="button" class="overflow-menu__item" data-enhance="prompts">📚 Prompts</button>
     </div>
   `;
@@ -729,12 +754,10 @@ export function AudioStudio() {
             promptInput.value = p;
             promptInput.dispatchEvent(new Event('input', { bubbles: true }));
             promptInput.focus();
-          });
+          }, { basePrompt: promptInput.value });
         }).catch((err) => console.error('[AudioStudio] GTM Boost failed:', err));
       } else if (action === 'recipe') {
-        openRecipeModal().catch((err) => console.error('[Recipe] open failed:', err));
-      } else if (action === 'monetize') {
-        openMonetizationHub().catch((err) => console.error('[Monetization] open failed:', err));
+        openRecipeModal({ studio: 'audio' }).catch((err) => console.error('[Recipe] open failed:', err));
       } else if (action === 'prompts') {
         openPromptGallery({
           appTheme: 'audio-studio',
@@ -760,7 +783,8 @@ export function AudioStudio() {
   window.addEventListener('click', closeEnhanceMenu);
 
   promptGroup.appendChild(enhanceMenu);
-  mountPersonalizeTrigger({ controlsContainer: formCard, getTextarea: () => promptInput, appId: 'audio-studio' });
+  const actionRow = createActionRow();
+  const personalizeHandle = mountPersonalizeTrigger({ controlsContainer: actionRow, getTextarea: () => promptInput, appId: 'audio-studio' });
   formCard.appendChild(promptGroup);
 
   // Schema-driven controls (rendered dynamically from model.inputs)
@@ -801,6 +825,7 @@ export function AudioStudio() {
   durationGroup.appendChild(durationLabel);
   const durationRow = document.createElement('div');
   durationRow.className = 'flex gap-2';
+  durationRow.dataset.help = 'duration';
   ['15', '30', '60', '120'].forEach(d => {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -827,6 +852,7 @@ export function AudioStudio() {
   voiceGroup.appendChild(voiceLabel);
   const voiceSelect = document.createElement('select');
   voiceSelect.className = 'w-full bg-white/5 border border-white/10 rounded-xl p-3 text-white focus:border-primary focus:outline-none';
+  voiceSelect.dataset.help = 'voice';
   voiceSelect.innerHTML = `
     <option value="female-1">Female 1</option>
     <option value="male-qn-qingse">Male Qingse</option>
@@ -932,6 +958,12 @@ export function AudioStudio() {
   pitchGroup.appendChild(pitchRow);
   formCard.appendChild(pitchGroup);
 
+  // Shown instead of Tone / Emotion / Pitch when the selected speech model has no such field.
+  const deliveryHint = document.createElement('p');
+  deliveryHint.className = 'hidden text-xs text-secondary leading-relaxed';
+  deliveryHint.textContent = DELIVERY_HINT;
+  formCard.appendChild(deliveryHint);
+
   // Thumbnail studio button
   const thumbBtn = document.createElement('button');
   thumbBtn.type = 'button';
@@ -939,12 +971,14 @@ export function AudioStudio() {
   thumbBtn.title = 'Generate a custom thumbnail';
   thumbBtn.className = 'btn-action-secondary shrink-0';
   thumbBtn.addEventListener('click', () => {
-    const modal = new StudioThumbnailModal({
+    const modal = new TemplateThumbnailModal({
       appTheme: 'audio-studio',
+      layout: 'panel',
       studioId: 'audio-studio',
       studioName: 'Audio Studio',
-      aspectRatio: '16:9',
-      outputType: 'image',
+      // Cover art for a track — square fits players and social posts.
+      aspectRatio: '1:1',
+      outputType: 'audio',
       onApply: ({ imageUrl }) => {
         customThumbnailUrl = imageUrl;
         saveCustomThumbnailToCache('audio-studio', imageUrl);
@@ -954,10 +988,13 @@ export function AudioStudio() {
         clearCustomThumbnailCache('audio-studio');
       },
     });
-    mountStudioThumbnailModal(modal);
+    mountThumbnailModal(modal);
     modal.open();
   });
-  formCard.appendChild(thumbBtn);
+  styleThumbnailButton(thumbBtn);
+  // Action row — unified Image Studio layout (Thumbnail · Advanced · Tools · Personalize)
+  const advanced = createAdvancedPanel({ id: 'audio-advanced-btn', elements: [speedGroup, pitchGroup] });
+  arrangeActionRow(actionRow, { thumbnail: thumbBtn, advanced: advanced.button, personalize: personalizeHandle?.button });
 
   // Generate button
   const genBtn = document.createElement('button');
@@ -965,27 +1002,28 @@ export function AudioStudio() {
   genBtn.className = 'w-full bg-primary text-black py-3.5 rounded-xl font-black text-sm hover:shadow-glow transition-all';
   genBtn.textContent = 'Generate Audio';
   genBtn.setAttribute('aria-label', 'Generate audio');
-  formCard.appendChild(genBtn);
+  formCard.appendChild(createStudioActionBar({ row: actionRow, generate: genBtn }));
+  formCard.appendChild(advanced.panel);
   container.appendChild(formCard);
 
   // Instructions
   const inlineInstructions = createInlineInstructions('audio');
-  inlineInstructions.classList.add('max-w-md', 'mt-6');
+  inlineInstructions.classList.add('w-full', 'mt-6');
   container.appendChild(inlineInstructions);
 
   // Result area
   const resultArea = document.createElement('div');
-  resultArea.className = 'w-full max-w-xl mt-6 hidden';
+  resultArea.className = 'w-full mt-6 hidden';
   resultArea.setAttribute('role', 'status');
   resultArea.setAttribute('aria-live', 'polite');
   container.appendChild(resultArea);
 
   // Audio editor controls (trim + fade)
   const editorControls = document.createElement('div');
-  editorControls.className = 'w-full max-w-xl mt-4 hidden';
+  editorControls.className = 'w-full mt-4 hidden';
   editorControls.id = 'audio-editor-controls';
   editorControls.innerHTML = `
-    <div class="bg-[#111]/80 border border-white/10 rounded-2xl p-4 flex flex-col gap-4">
+    <div class="bg-card-bg/80 border border-white/10 rounded-2xl p-4 flex flex-col gap-4">
       <div class="text-xs font-bold text-secondary uppercase tracking-wider">Audio Editor</div>
       <div class="flex flex-col gap-3">
         <div class="flex items-center gap-3">
@@ -1060,9 +1098,16 @@ export function AudioStudio() {
     const supportsVoice = modelType === 'tts';
     voiceGroup.classList.toggle('hidden', !supportsVoice);
 
-    const supportsSpeedPitch = modelType === 'tts';
-    speedGroup.classList.toggle('hidden', !supportsSpeedPitch);
-    pitchGroup.classList.toggle('hidden', !supportsSpeedPitch);
+    // Speed is a speech-model control. Tone, Emotion and Pitch only appear when this
+    // model's schema has the field (so they are really sent); otherwise show the hint.
+    speedGroup.classList.toggle('hidden', modelType !== 'tts');
+    const hasTone = modelHasField(selectedModel, 'tone');
+    const hasEmotion = modelHasField(selectedModel, 'emotion');
+    const hasPitch = modelHasField(selectedModel, 'pitch');
+    toneGroup.classList.toggle('hidden', !hasTone);
+    emotionGroup.classList.toggle('hidden', !hasEmotion);
+    pitchGroup.classList.toggle('hidden', !hasPitch);
+    deliveryHint.classList.toggle('hidden', modelType !== 'tts' || hasTone || hasEmotion || hasPitch);
 
     renderSchemaControlsSection();
   }
@@ -1086,18 +1131,24 @@ export function AudioStudio() {
     cleanupResult();
     resultArea.classList.remove('hidden');
     resultArea.innerHTML = `
-      <div class="bg-[#111]/80 border border-white/10 rounded-2xl p-4">
+      <div class="bg-card-bg/80 border border-white/10 rounded-2xl p-4">
         <div id="waveform-container" class="w-full h-24 mb-3 rounded-xl overflow-hidden bg-white/5"></div>
         <div class="flex items-center gap-3 mb-3">
-          <button id="waveform-play-btn" class="w-10 h-10 bg-primary hover:bg-primary/80 text-black rounded-xl flex items-center justify-center transition-all">
+          <button id="waveform-play-btn" aria-label="Play" class="w-12 h-12 bg-primary hover:bg-primary/80 text-black rounded-full flex items-center justify-center transition-all">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
           </button>
           <span id="waveform-time" class="text-xs font-bold text-secondary tabular-nums">0:00 / 0:00</span>
+          <div class="ml-auto flex items-center gap-2">
+            <button type="button" id="waveform-mute-btn" aria-label="Mute" class="w-8 h-8 rounded-lg bg-white/5 border border-white/10 text-secondary hover:text-white flex items-center justify-center">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M19 5a10 10 0 010 14"/></svg>
+            </button>
+            <input type="range" id="waveform-volume" min="0" max="100" step="1" value="100" aria-label="Volume" class="w-24 accent-primary h-1.5 bg-white/10 rounded-full appearance-none cursor-pointer">
+          </div>
         </div>
         <audio id="waveform-audio" class="hidden" src="${url}" type="audio/mpeg"></audio>
         <a href="${url}" download class="block w-full bg-primary text-black py-2.5 rounded-xl font-bold text-sm text-center hover:shadow-glow transition-all">Download Audio</a>
       </div>
-      <div id="audio-editor-controls" class="mt-4 bg-[#111]/80 border border-white/10 rounded-2xl p-4 flex flex-col gap-4">
+      <div id="audio-editor-controls" class="mt-4 bg-card-bg/80 border border-white/10 rounded-2xl p-4 flex flex-col gap-4">
         <div class="text-xs font-bold text-secondary uppercase tracking-wider">Audio Editor</div>
         <div class="flex flex-col gap-3">
           <div class="flex items-center gap-3">
@@ -1178,6 +1229,20 @@ export function AudioStudio() {
           playBtn.onclick = () => {
             wavesurfer.playPause();
           };
+        }
+
+        const volume = resultArea.querySelector('#waveform-volume');
+        const muteBtn = resultArea.querySelector('#waveform-mute-btn');
+        let muted = false;
+        const syncVolume = () => {
+          wavesurfer.setVolume(muted ? 0 : Number(volume.value) / 100);
+          muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+          muteBtn.setAttribute('aria-label', muted ? 'Unmute' : 'Mute');
+          muteBtn.classList.toggle('text-primary', muted);
+        };
+        if (volume && muteBtn) {
+          volume.oninput = () => { if (muted && Number(volume.value) > 0) muted = false; syncVolume(); };
+          muteBtn.onclick = () => { muted = !muted; syncVolume(); };
         }
 
         waveformContainer.onclick = (e) => {
@@ -1299,6 +1364,10 @@ export function AudioStudio() {
 
   function addToHistory(entry) {
     internalHistory = [entry, ...internalHistory].slice(0, 30);
+    // Shared library + "Edit in Workbench" (fresh results and recovered jobs).
+    registerGeneration('audio', 'audio', entry.url, {
+      prompt: entry.prompt || entry.title || '', model: entry.model || '', name: entry.title || undefined,
+    });
     renderHistoryGrid();
     schedulePersist();
   }
@@ -1317,6 +1386,7 @@ export function AudioStudio() {
     }
 
     audioAbortController = new AbortController();
+    let pendingJob = null;
 
     genBtn.disabled = true;
     genBtn.textContent = 'Generating...';
@@ -1369,7 +1439,12 @@ export function AudioStudio() {
         ? await resolveMuapiMediaRefs(audioAttachmentState.videos)
         : [];
 
-      const mergedSchemaParams = { ...resolvedSchemaParams, signal: audioAbortController.signal };
+      pendingJob = createPendingJobTracker('audio', {
+        title: schemaParams.title || prompt || `Generated ${selectedModel.name}`,
+        prompt: processedPrompt,
+        model: selectedModelId,
+      }, { maxAttempts: 180 });
+      const mergedSchemaParams = { ...resolvedSchemaParams, signal: audioAbortController.signal, onRequestId: pendingJob.onRequestId };
       if (resolvedAudioUrl && !mergedSchemaParams.audio_url) {
         mergedSchemaParams.audio_url = resolvedAudioUrl;
       }
@@ -1379,6 +1454,9 @@ export function AudioStudio() {
       if (resolvedVideos.length && !mergedSchemaParams.reference_videos) {
         mergedSchemaParams.reference_videos = resolvedVideos;
       }
+
+      // Tone / Emotion / Pitch go out only for models whose schema has those fields.
+      Object.assign(mergedSchemaParams, deliveryParams(selectedModel, { tone: toneValue, emotion: emotionValue, pitch }));
 
       if (modelType === 'music') {
         result = await muapi.generateMusic({
@@ -1391,6 +1469,7 @@ export function AudioStudio() {
       } else if (modelType === 'tts') {
         result = await muapi.generateAudio({
           model: selectedModel.id,
+          prompt: processedPrompt, // generateAudio sends `prompt`; `text` was silently dropped
           text: processedPrompt,
           speed: speed,
           voice: selectedVoice,
@@ -1430,6 +1509,7 @@ export function AudioStudio() {
       const errMsg = formatErrorMessage(err, 'Failed to generate audio');
       showToast(errMsg, 'error');
     } finally {
+      pendingJob?.finish();
       hideLoading();
       audioAbortController = null;
       genBtn.disabled = false;
@@ -1445,26 +1525,13 @@ export function AudioStudio() {
 
   renderHistoryGrid();
 
-  // MiniMax H3 example styles — demos that align with this studio, shown as
-  // examples at the bottom of the controls. Each card opens a detail modal;
-  // "Create This Style" opens this studio pre-filled with the selected style.
-  Promise.all([
-    import('./demos/DemoRail.jsx'),
-    import('../data/minimax/presets.js'),
-  ]).then(([{ createDemoRail }, { minimaxPresets }]) => {
-    const items = minimaxPresets.filter((p) => p.targetStudio === 'AudioStudio');
-    if (!items.length) return;
-    const rail = createDemoRail({
-      items,
-      source: 'minimax',
-      variant: 'rail',
-      title: 'MiniMax H3 Example Styles',
-      subtitle: 'Examples for this studio — click any clip, or create in this style',
-      className: 'mt-10 max-w-6xl mx-auto',
-    });
-    container.appendChild(rail);
-  }).catch((e) => {
-    console.error('[AudioStudio] demo rail failed', e);
+  // Pick up generations that were still running when the page was reloaded.
+  resumePendingJobs('audio', {
+    poll: (id, attempts, interval) => muapi.pollForResult(id, attempts, interval),
+    onResult: (url, job) => {
+      addToHistory({ id: job.requestId, url, ...job.historyMeta, timestamp: new Date().toISOString() });
+      showToast('Recovered a generation that finished while you were away', 'success');
+    },
   });
 
   return container;

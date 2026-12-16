@@ -1,18 +1,24 @@
 import { muapi } from '../lib/muapi.js';
-import { saveGeneration, deleteGeneration } from '../lib/generationHistory.js';
+import { saveGeneration, confirmDeleteGeneration, readStudioHistory, refillStudioHistory } from '../lib/generationHistory.js';
+import { createPendingJobTracker, resumePendingJobs } from '../lib/pendingJobs.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { uploadMediaFile } from '../lib/editor/upload.js';
 import { addCaptionButton } from '../lib/editor/captionActions.js';
 import { createSafeVideo } from '../lib/security.js';
 import { createAdvancedControls } from '../lib/studioControls.js';
+import { arrangeActionRow, ADVANCED_ICON } from './studio/actionRow.js';
+import { openComposerPopover } from './studio/promptComposer.js';
+import { createCostLine } from './studio/costEstimate.js';
+import { getContinuationTargetsForEntry, buildVideoToolPayload } from '../lib/videoToolCapabilities.js';
 import { getExtendedModel } from '../lib/modelInputExtensions.js';
-import { t2vModels, getAspectRatiosForVideoModel, getDurationsForModel, getResolutionsForVideoModel, i2vModels, getAspectRatiosForI2VModel, getDurationsForI2VModel, getResolutionsForI2VModel, v2vModels, getModelById } from '../lib/models.js';
+import { t2vModels, getAspectRatiosForVideoModel, getDurationsForModel, getResolutionsForVideoModel, i2vModels, getAspectRatiosForI2VModel, getDurationsForI2VModel, getResolutionsForI2VModel, v2vModels } from '../lib/models.js';
 import { AuthModal } from './AuthModal.js';
 import { createUploadPicker } from './UploadPicker.js';
 import { createAttachmentToolbar } from '../lib/attachmentToolbar.js';
+import { resolvePrefillModel, takePrefillModelName } from '../lib/prefillModel.js';
 import { createInlineInstructions } from './InlineInstructions.js';
-import { createHeroSection, getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThumbnailCache } from '../lib/thumbnails.js';
+import { getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThumbnailCache, createStudioHeader } from '../lib/thumbnails.js';
 import { mountPersonalizeTrigger, replaceTokensInPrompt } from './personalize/personalizePopover.js';
 import { navigate } from '../lib/router.js';
 import { consumeStudioPrefill } from '../lib/studioPrefill.js';
@@ -22,20 +28,21 @@ import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateTh
 import { requireEntitlement } from '../lib/clerkEntitlements.js';
 import { subscribeToGtmThumbnails } from '../lib/gtmThumbnailBridge.js';
 import { getGtmContext } from '../lib/gtmContextStore.js';
-import { VIDEO_QUICK_PROMPTS } from '../lib/promptUtils.js';
-import { mountModelSelector, PROVIDER_LOGOS, invertLogos, getProviderStyle, positionModelSelectorDropdown, renderProviderLogoImg } from '../lib/modelSelectorUI.js';
-import { categorizeGenerationError, createAbortAwareGenerate, startGenerationProgress, showInlineError, hideInlineError } from '../lib/studioHelpers.js';
+import { mountUpstreamModelPicker } from './upstream-picker/mountUpstreamModelPicker.jsx';
+import { videoModelPickerEntryByVariantId, PROVIDER_LOGOS, invertLogos, getProviderStyle, positionModelSelectorDropdown, renderProviderLogoImg } from '../lib/modelSelectorUI.js';
+import { categorizeGenerationError, createAbortAwareGenerateButton, startGenerationProgress, showInlineError, hideInlineError } from '../lib/studioHelpers.js';
 import { showToast, createLoadingOverlay, createProgressBar } from '../lib/loading.js';
 import { getAssetsForStudio } from '../data/exampleGalleryAssets.js';
 import ExampleGallery from './studios/ExampleGallery.js';
 import { resolveTemplate, loadTemplatePrompt } from '../lib/showcaseTemplateResolver.js';
 import { getAcademyCreateTarget } from '../data/academyStudioAdapters.js';
-import { openSocialPublish } from '../lib/socialPublishHelpers.js';
-import { openModelPicker } from '../lib/modelPickerIntegration.js';
+import { downloadMedia } from '../lib/resultActions/download.js';
+import { createResultBar } from './studio/resultBar.js';
+import { upgradeResultVideo, releaseResultViewer } from './studio/resultViewer.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
-import { openMonetizationHub } from '../lib/monetizationIntegration.js';
 import { getCharacterReference, saveCharacterReference } from '../lib/characterConsistency.js';
+import { openLandingPageFor } from './studio/landingPageAction.js';
 
 export function VideoStudio() {
     const container = document.createElement('div');
@@ -43,7 +50,12 @@ export function VideoStudio() {
   mountStudioChrome(container, { currentRoute: 'video' });
 
     // --- State ---
-    const defaultModel = t2vModels[0];
+    // A model picked on the Text to Video page wins (key is always cleared; unknown names -> default).
+    // The Watermark Remover page sends video-to-video tools (e.g. the watermark remover); open those in v2v mode.
+    const prefillName = takePrefillModelName();
+    const prefillT2V = resolvePrefillModel(t2vModels, prefillName);
+    const prefillV2V = prefillT2V ? null : resolvePrefillModel(v2vModels, prefillName);
+    const defaultModel = prefillT2V || prefillV2V || t2vModels[0];
     let selectedModel = defaultModel.id;
     let selectedModelName = defaultModel.name;
     let selectedAr = defaultModel.inputs?.aspect_ratio?.default || '16:9';
@@ -51,18 +63,33 @@ export function VideoStudio() {
     let selectedResolution = defaultModel.inputs?.resolution?.default || '';
     let selectedQuality = defaultModel.inputs?.quality?.default || '';
     let lastGenerationId = null;
+    let extendTargetId = null;
+    const continuationLabel = (id) => (/4k/i.test(id) ? 'Upscale to 4K' : `Extend (${id.replace(/-extend.*$/, '').replace(/^veo3\.1.*/, 'Veo 3.1').replace(/^grok-imagine/, 'Grok Imagine').replace(/^seedance-v2\.0/, 'Seedance 2.0').replace(/^seedance-2-vip/, 'Seedance 2 VIP').replace(/^seedance-2/, 'Seedance 2')})`);
     let lastGenerationModel = null;
     let nativeAudio = false;
     let characterLock = false;
     let autoGenerate = false;
     let dropdownOpen = null;
     let selectedProvider = 'all';
+    let _videoStudioOutsideClickHandler = null;
+    // Generation lifecycle state. Declared in the component scope because it is
+    // both written and read from the generate handler, the prompt-bar reset
+    // path, and the finally/cleanup block below.
+    let isLoading = false;
+    let abortController = null;
+    let loadingOverlay = null;
+    let progressHandle = null;
+    let generationError = null;
     let uploadedImageUrl = null;
     let uploadedEndImageUrl = null;
     let imageMode = false; // false = t2v models, true = i2v models
-    let v2vMode = false;   // true = video-to-video tools mode
+    let refreshVideoCost = () => {};
+    let v2vMode = !!prefillV2V;   // true = video-to-video tools mode
     let uploadedVideoUrl = null;
     let customThumbnailUrl = getCustomThumbnailFromCache('video-studio');
+    // GTM Boost → "Make Thumbnail" saves the image for this studio; keep the
+    // in-memory copy in sync so the next generation uses it.
+    subscribeToGtmThumbnails(({ imageUrl }) => { customThumbnailUrl = imageUrl; }, { studioId: 'video-studio' });
 
     // Restore the last GTM context the user picked in the prompt modal,
     // if any. The modal persists selections to localStorage on apply; we
@@ -71,27 +98,25 @@ export function VideoStudio() {
     // flagged as unused until something consumes it.
     try {
       const restoredGtmContext = getGtmContext('video-studio');
-      if (restoredGtmContext && typeof console !== 'undefined' && console.info) {
-        console.info('[VideoStudio] Restored GTM context', restoredGtmContext);
-      }
       void restoredGtmContext;
     } catch { /* ignore */ }
     
     let showAdvanced = false;
 
     // Camera motion controls
-    let cameraMovement = 'Static';
-    let motionStrength = 50;
+    const cameraMovement = 'Static';
+    const motionStrength = 50;
     let cameraSpeed = 5;
 
     // Style presets
     let selectedStyle = 'None';
 
-    // Guidance scale / CFG
-    let guidanceScale = 7.5;
 
     // Read gallery / deep-link params and apply them as studio defaults.
     // This lets "Create This Style" from ExampleGallery pre-fill the studio.
+    // The prompt textarea does not exist yet at this point, so the prompt is
+    // kept here and applied when the textarea is built (see videoPrefill below).
+    let deepLinkPrompt = '';
     try {
       const urlParams = new URLSearchParams(window.location.search);
       const templateParam = urlParams.get('template');
@@ -128,10 +153,7 @@ export function VideoStudio() {
         // Academy / direct-studio deep-link.
         const target = academyParam ? getAcademyCreateTarget(academyParam) : null;
         const params = target?.params || {};
-        if (params.prompt) {
-          const textarea = document.getElementById('v-v-prompt-textarea');
-          if (textarea) textarea.value = params.prompt;
-        }
+        deepLinkPrompt = params.prompt || promptParam || '';
         if (params.style) selectedStyle = params.style;
         if (params.aspect_ratio) selectedAr = params.aspect_ratio;
         if (params.duration) selectedDuration = params.duration;
@@ -153,17 +175,7 @@ export function VideoStudio() {
     // ==========================================
     const hero = document.createElement('div');
     hero.className = 'flex flex-col items-center mb-2 md:mb-4 animate-fade-in-up transition-all duration-700 w-full';
-    const heroBanner = createHeroSection('video', 'h-32 md:h-44 mb-3');
-    if (heroBanner) {
-        const heroContent = document.createElement('div');
-        heroContent.className = 'absolute bottom-0 left-0 right-0 p-6 z-10';
-        heroContent.innerHTML = `
-            <h1 class="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight mb-1">Video Studio</h1>
-            <p class="text-white/60 text-sm font-medium">Animate images into stunning AI videos with motion effects</p>
-        `;
-        heroBanner.appendChild(heroContent);
-        hero.appendChild(heroBanner);
-    }
+    hero.appendChild(createStudioHeader('video', 'Video Studio', 'Create AI videos from text and images with 15+ models'));
 
     container.appendChild(hero);
 
@@ -175,16 +187,20 @@ export function VideoStudio() {
     promptWrapper.style.animationDelay = '0.2s';
 
     const bar = document.createElement('div');
-    bar.className = 'w-full bg-[#111]/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] md:rounded-[2.5rem] p-3 md:p-5 flex flex-col gap-3 md:gap-5 shadow-3xl';
+    bar.className = 'w-full bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] md:rounded-[2.5rem] p-3 md:p-5 flex flex-col gap-3 md:gap-5 shadow-3xl';
 
     const topRow = document.createElement('div');
-    topRow.className = 'flex items-start gap-5 px-2';
+    // Phones and tablets: let the attachment buttons wrap and give the prompt its own full-width line; xl (1280px) and up stay one row; at 1024px the row is too wide for one line.
+    topRow.className = 'flex flex-wrap xl:flex-nowrap items-start gap-3 xl:gap-5 px-2';
 
     // --- Image Upload Picker (Image-to-Video) ---
+    // Video-to-video models that also take a character image (Motion transfer).
+    const v2vNeedsImage = () => v2vMode && !!v2vModels.find((m) => m.id === selectedModel)?.inputs?.image_url;
     const picker = createUploadPicker({
         anchorContainer: container,
         onSelect: ({ url }) => {
             uploadedImageUrl = url;
+            if (v2vNeedsImage()) return; // keep the motion video and its model
             // Clear video mode if active
             if (v2vMode) {
                 uploadedVideoUrl = null;
@@ -204,6 +220,7 @@ export function VideoStudio() {
         },
         onClear: () => {
             uploadedImageUrl = null;
+            if (v2vNeedsImage()) return;
             imageMode = false;
         selectedModel = t2vModels[0].id;
         selectedModelName = t2vModels[0].name;
@@ -227,6 +244,9 @@ export function VideoStudio() {
       browsePexelsImages({
         title: 'Select Reference Image for Video',
         studioName: 'Video Studio',
+        button: pexelsImageBtn,
+        attribution: 'pexels-video-image-attribution',
+        onRemove: () => picker.clear(),
         onSelect: (asset) => {
           uploadedImageUrl = asset.src?.large || asset.url || asset.original;
           if (v2vMode) {
@@ -299,7 +319,6 @@ export function VideoStudio() {
                 showToast('Last frame loaded for I2V', 'success');
             }
         } catch (err) {
-            console.error('[VideoStudio] Last frame extraction failed:', err);
             showToast('Failed to extract last frame: ' + err.message, 'error');
         } finally {
             lastFrameBtn.disabled = false;
@@ -352,8 +371,11 @@ export function VideoStudio() {
                 showToast('End frame loaded', 'success');
             }
         } catch (err) {
-            console.error('[VideoStudio] End frame upload failed:', err);
-            showToast('Failed to upload end frame: ' + err.message, 'error');
+            if (err.message === 'Please sign in and add api credits.') {
+              window.alert(err.message);
+            } else {
+              showToast('Failed to upload end frame: ' + err.message, 'error');
+            }
         } finally {
             endFrameBtn.disabled = false;
             endFrameInput.value = '';
@@ -457,18 +479,29 @@ export function VideoStudio() {
                 uploadedImageUrl = null;
                 imageMode = false;
             }
+            // A workflow picked from the Source menu already chose its model (and
+            // needs the prompt); only fall back to watermark removal otherwise.
+            const keepChosenModel = v2vMode && v2vModels.some((m) => m.id === selectedModel);
             v2vMode = true;
-            selectedModel = v2vModels[0].id;
-            selectedModelName = v2vModels[0].name;
-            document.getElementById('v-model-btn-label').textContent = selectedModelName;
-            updateModelBtnIcon();
-            updateControlsForModel(selectedModel);
-            textarea.placeholder = 'Video ready — click Generate to remove watermark';
-            textarea.disabled = true;
+            if (keepChosenModel) {
+                refreshVideoCost(v2vModels.find((m) => m.id === selectedModel));
+                if (v2vNeedsImage() && !uploadedImageUrl) picker.trigger.click();
+            } else {
+                selectedModel = v2vModels[0].id;
+                selectedModelName = v2vModels[0].name;
+                document.getElementById('v-model-btn-label').textContent = selectedModelName;
+                updateModelBtnIcon();
+                updateControlsForModel(selectedModel);
+                textarea.placeholder = 'Video ready — click Generate to remove watermark';
+                textarea.disabled = true;
+            }
         } catch (err) {
-            console.error('[VideoStudio] Video upload failed:', err);
             showVideoIcon();
-            alert(`Video upload failed: ${err.message}`);
+            if (err.message === 'Please sign in and add api credits.') {
+              window.alert(err.message);
+            } else {
+              showInlineError(container, 'Video upload failed: ' + err.message);
+            }
         }
         videoFileInput.value = '';
     };
@@ -486,6 +519,9 @@ export function VideoStudio() {
       browsePexelsVideos({
         title: 'Select Source Video',
         studioName: 'Video Studio',
+        button: pexelsVideoBtn,
+        attribution: 'pexels-video-video-attribution',
+        onRemove: () => clearVideoUpload(),
         onSelect: (asset) => {
           uploadedVideoUrl = asset.video_files?.[0]?.link || asset.url || asset.original;
           if (imageMode) {
@@ -524,9 +560,10 @@ export function VideoStudio() {
     topRow.appendChild(pexelsVideoVideoAttr);
 
     const textarea = document.createElement('textarea');
+    textarea.setAttribute('data-studio-prompt', '');
     textarea.id = 'v-v-prompt-textarea';
     textarea.placeholder = 'Describe the video you want to create';
-    textarea.className = 'flex-1 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
+    textarea.className = 'flex-1 min-w-0 basis-full xl:basis-0 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
     textarea.rows = 1;
     textarea.setAttribute('aria-label', 'Video prompt');
     textarea.oninput = () => {
@@ -536,11 +573,21 @@ export function VideoStudio() {
     };
 
     let videoPrefill = '';
+    let stagedReferenceImageUrl = null;
+    let stagedAspectRatio = null;
     try {
         const raw = localStorage.getItem('prefill_prompt');
         if (raw) {
             localStorage.removeItem('prefill_prompt');
             videoPrefill = raw;
+        }
+    } catch { /* ignore */ }
+    // A sketch from Image Studio's Draw modal arrives as the start frame.
+    try {
+        const startFrame = localStorage.getItem('video_prefill_start_frame');
+        if (startFrame) {
+            localStorage.removeItem('video_prefill_start_frame');
+            setTimeout(() => picker.setImage(startFrame), 150);
         }
     } catch { /* ignore */ }
     if (!videoPrefill) {
@@ -549,8 +596,11 @@ export function VideoStudio() {
             if (staged.model) selectedModel = staged.model;
             videoPrefill = staged.prompt || '';
             autoGenerate = Boolean(staged.autoGenerate);
+            stagedReferenceImageUrl = staged.params?.referenceImageUrl || null;
+            stagedAspectRatio = staged.params?.aspectRatio || null;
         }
     }
+    if (!videoPrefill && deepLinkPrompt) videoPrefill = deepLinkPrompt;
     if (videoPrefill) {
         textarea.value = videoPrefill;
         requestAnimationFrame(() => {
@@ -615,13 +665,16 @@ export function VideoStudio() {
             textarea.disabled = true;
           }
         } catch (err) {
-          console.error('[VideoStudio] attachment upload failed:', err);
-          showToast('Attachment upload failed: ' + err.message, 'error');
+          if (err.message === 'Please sign in and add api credits.') {
+            window.alert(err.message);
+          } else {
+            showToast('Attachment upload failed: ' + err.message, 'error');
+          }
         }
       },
     });
 
-    // Enhancement tools overflow menu (GTM Boost, Recipes, Monetize, Prompts)
+    // Enhancement tools overflow menu (GTM Boost, Recipes, Prompts)
     const enhanceMenu = document.createElement('div');
     enhanceMenu.className = 'overflow-menu shrink-0';
     enhanceMenu.innerHTML = `
@@ -631,7 +684,6 @@ export function VideoStudio() {
       <div class="overflow-menu__panel">
         <button type="button" class="overflow-menu__item" data-enhance="gtm">🎯 GTM Boost</button>
         <button type="button" class="overflow-menu__item" data-enhance="recipe">📋 Recipes</button>
-        <button type="button" class="overflow-menu__item" data-enhance="monetize">💼 Monetize</button>
         <button type="button" class="overflow-menu__item" data-enhance="prompts">📚 Prompts</button>
       </div>
     `;
@@ -660,12 +712,10 @@ export function VideoStudio() {
               textarea.focus();
               textarea.style.height = 'auto';
               textarea.style.height = Math.min(textarea.scrollHeight, 250) + 'px';
-            });
-          }).catch((err) => console.error('[VideoStudio] GTM Boost failed:', err));
+            }, { basePrompt: textarea.value });
+          }).catch(() => {});
         } else if (action === 'recipe') {
-          openRecipeModal().catch((err) => console.error('[Recipe] open failed:', err));
-        } else if (action === 'monetize') {
-          openMonetizationHub().catch((err) => console.error('[Monetization] open failed:', err));
+          openRecipeModal({ studio: 'video' }).catch(() => {});
         } else if (action === 'prompts') {
           openPromptGallery({
             appTheme: 'video-studio',
@@ -679,7 +729,7 @@ export function VideoStudio() {
                 ta.style.height = Math.min(ta.scrollHeight, 250) + 'px';
               }
             }
-          }).catch((err) => console.error('[PromptGallery] open failed:', err));
+          }).catch(() => {});
         }
         enhanceMenu.classList.remove('is-open');
       });
@@ -734,11 +784,14 @@ export function VideoStudio() {
     `, selectedModelName, 'v-model-btn', 'Select AI video model');
 
     const updateModelBtnIcon = () => {
-        const iconEl = document.getElementById('v-model-btn-icon');
+        // The button may not be in the document yet on first call.
+        const iconEl = modelBtn.querySelector('#v-model-btn-icon') || document.getElementById('v-model-btn-icon');
         if (!iconEl) return;
         const allCurrentModels = [...t2vModels, ...i2vModels, ...v2vModels];
         const current = allCurrentModels.find(m => m.id === selectedModel);
-        const provider = current?.provider || 'muapi';
+        // Same source as upstream: the picker family's provider.
+        const provider = videoModelPickerEntryByVariantId.get(selectedModel)?.family.provider
+            || current?.provider || 'muapi';
         const logoUrl = PROVIDER_LOGOS[provider];
         if (logoUrl) {
             iconEl.innerHTML = renderProviderLogoImg(provider, '', 'w-full h-full object-contain', invertLogos.includes(provider) ? 'invert' : '');
@@ -766,36 +819,58 @@ export function VideoStudio() {
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="opacity-60 text-secondary"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
     `, selectedQuality || 'basic', 'v-quality-btn', 'Set output quality');
 
+    // Source / workflow menu (upstream's Video modes): picks the matching model
+    // and asks for the media that mode needs.
+    const WORKFLOWS = [
+        { id: 'text', label: 'Text to video', kind: 't2v' },
+        { id: 'image', label: 'Animate image', kind: 'i2v' },
+        { id: 'keyframes', label: 'Keyframes (start + end)', kind: 'i2v', model: 'seedance-2-first-last-frame' },
+        { id: 'references', label: 'References', kind: 'i2v', model: 'seedance-2-omni-reference' },
+        { id: 'edit', label: 'Edit video', kind: 'v2v', model: 'wan2.2-edit-video' },
+        { id: 'extend', label: 'Extend uploaded video', kind: 'v2v', model: 'wan2.7-video-extend' },
+        { id: 'motion', label: 'Motion transfer', kind: 'v2v', model: 'wan2.2-animate' },
+    ];
+    const workflowBtn = createControlBtn(`
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="opacity-60 text-secondary"><path d="M4 6h16M4 12h10M4 18h6"/></svg>
+    `, 'Source', 'v-workflow-btn', 'Video source / workflow');
+    workflowBtn.dataset.workflowPill = '';
+    const applyWorkflow = (w) => {
+        const list = w.kind === 'v2v' ? v2vModels : w.kind === 'i2v' ? i2vModels : t2vModels;
+        const model = list.find((m) => m.id === w.model) || list[0];
+        if (!model) return;
+        if (w.kind !== 'v2v' && uploadedVideoUrl) { uploadedVideoUrl = null; showVideoIcon(); }
+        const keepImage = w.kind === 'v2v' && !!model.inputs?.image_url;
+        if (w.kind !== 'i2v' && imageMode && !keepImage) { picker.reset(); uploadedImageUrl = null; }
+        imageMode = w.kind === 'i2v';
+        v2vMode = w.kind === 'v2v';
+        selectedModel = model.id;
+        selectedModelName = model.name;
+        const label = document.getElementById('v-model-btn-label');
+        if (label) label.textContent = selectedModelName;
+        const wl = workflowBtn.querySelector('#v-workflow-btn-label');
+        if (wl) wl.textContent = w.label;
+        updateModelBtnIcon();
+        updateControlsForModel(selectedModel);
+        textarea.disabled = false;
+        if (w.kind === 'i2v' && !uploadedImageUrl) picker.trigger.click();
+        if (w.kind === 'v2v' && !uploadedVideoUrl) videoFileInput.click();
+        else if (keepImage && !uploadedImageUrl) picker.trigger.click();
+    };
+    let menuSpec = null; // items for the generic 'menu' dropdown
+
+    // Sits with the media inputs (it decides which media the run needs).
+    const topRowTextarea = topRow.querySelector('textarea');
+    if (topRowTextarea) topRow.insertBefore(workflowBtn, topRowTextarea); else topRow.appendChild(workflowBtn);
+    workflowBtn.classList.add('shrink-0', 'self-center');
     controlsLeft.appendChild(modelBtn);
     controlsLeft.appendChild(arBtn);
     controlsLeft.appendChild(durationBtn);
     controlsLeft.appendChild(resolutionBtn);
     controlsLeft.appendChild(qualityBtn);
 
-    // Model Picker button
-    const modelPickerBtn = document.createElement('button');
-    modelPickerBtn.type = 'button';
-    modelPickerBtn.textContent = 'AI Pick';
-    modelPickerBtn.title = 'Open intelligent model picker';
-    modelPickerBtn.setAttribute('aria-label', 'Open model picker');
-    modelPickerBtn.className = 'btn-action-secondary shrink-0';
-    modelPickerBtn.addEventListener('click', () => {
-      openModelPicker({
-        currentModelId: selectedModel,
-        onSelectModel: (id) => {
-          selectedModel = id;
-          selectedModelName = getCurrentModels().find(x => x.id === id)?.name || id;
-          document.getElementById('v-model-btn-label').textContent = selectedModelName;
-          updateControlsForModel(selectedModel);
-        }
-      }).catch((err) => console.error('[ModelPicker] open failed:', err));
-    });
-    controlsLeft.appendChild(modelPickerBtn);
 
     // Advanced options toggle button
-    const advancedBtn = createControlBtn(`
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="opacity-60 text-secondary"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2H5a2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 00-1.51-1H21a2 2 0 012 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
-    `, 'Advanced', 'v-advanced-btn', 'Show advanced options');
+    const advancedBtn = createControlBtn(ADVANCED_ICON, 'Advanced', 'v-advanced-btn', 'Show advanced options');
     controlsLeft.appendChild(advancedBtn);
 
 // Motion & Style toggle button
@@ -827,6 +902,7 @@ export function VideoStudio() {
           generationHistory,
         });
       },
+      getResult: () => { const el = document.querySelector('#v-result-video'); return el ? (el.currentSrc || el.src || '') : ''; },
       getProject: () => ({}),
       getPersonalizableFields: () => {
         const textarea = document.getElementById('v-v-prompt-textarea');
@@ -877,12 +953,13 @@ export function VideoStudio() {
       mountThumbnailModal(modal);
       modal.open();
     });
-    controlsLeft.appendChild(thumbBtn);
-
-    subscribeToGtmThumbnails(({ imageUrl }) => {
-      customThumbnailUrl = imageUrl;
-      saveCustomThumbnailToCache('video-studio', imageUrl);
+    // Unified action order (matches Image Studio): Thumbnail · Advanced · Personalize
+    arrangeActionRow(controlsLeft, {
+      thumbnail: thumbBtn,
+      advanced: advancedBtn,
+      personalize: personalizeHandle?.button,
     });
+
 
     const generateBtn = document.createElement('button');
 generateBtn.type = 'button';
@@ -892,6 +969,13 @@ generateBtn.type = 'button';
     generateBtn.innerHTML = `Generate ✨`;
 
     bottomRow.appendChild(controlsLeft);
+    // Estimated price for video-to-video runs (upstream's estimateV2VCost); best-effort.
+    const costLine = createCostLine({ estimate: (params) => muapi.estimateV2VCost(params) });
+    refreshVideoCost = (model) => {
+        if (!v2vMode || !uploadedVideoUrl || !model) { costLine.refresh(null); return; }
+        costLine.refresh(model.id, { model: model.id, ...buildVideoToolPayload(model, { video_url: uploadedVideoUrl }) });
+    };
+    bottomRow.appendChild(costLine.el);
     bottomRow.appendChild(generateBtn);
     bar.appendChild(bottomRow);
     promptWrapper.appendChild(bar);
@@ -923,9 +1007,7 @@ generateBtn.type = 'button';
             });
             container.appendChild(rail);
         });
-    }).catch((e) => {
-        console.error('[VideoStudio] demo rail failed', e);
-    });
+    }).catch(() => {});
 
     // ==========================================
     // ADVANCED OPTIONS PANEL
@@ -934,7 +1016,7 @@ generateBtn.type = 'button';
     advancedPanel.className = 'w-full mt-6 animate-fade-in-up hidden';
     advancedPanel.id = 'v-advanced-panel';
     advancedPanel.innerHTML = `
-        <div class="bg-[#111]/90 backdrop-blur-xl border border-white/10 rounded-2xl p-5 flex flex-col gap-4">
+        <div class="bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-2xl p-5 flex flex-col gap-4">
             <div class="flex items-center justify-between pb-3 border-b border-white/5">
                 <h3 class="text-sm font-bold text-white">Advanced Options</h3>
                 <button id="v-close-adv-btn" class="text-white/40 hover:text-white transition-colors">
@@ -1033,7 +1115,7 @@ generateBtn.type = 'button';
     motionStylePanel.className = 'w-full mt-4 animate-fade-in-up hidden';
     motionStylePanel.id = 'v-motion-style-panel';
     motionStylePanel.innerHTML = `
-        <div class="bg-[#111]/90 backdrop-blur-xl border border-white/10 rounded-2xl p-5 flex flex-col gap-5">
+        <div class="bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-2xl p-5 flex flex-col gap-5">
             <div class="flex items-center justify-between pb-3 border-b border-white/5">
                 <h3 class="text-sm font-bold text-white">Motion & Style</h3>
                 <button id="v-close-motion-btn" class="text-white/40 hover:text-white transition-colors">
@@ -1050,13 +1132,6 @@ generateBtn.type = 'button';
                     <input id="v-camera-speed-slider" type="range" min="1" max="10" value="${cameraSpeed}" class="w-full h-1.5 bg-white/10 rounded-full appearance-none cursor-pointer accent-primary">
                 </div>
 
-                <div class="flex flex-col gap-2">
-                    <div class="flex items-center justify-between">
-                        <label class="text-xs font-medium text-white/70">Guidance Scale</label>
-                        <span id="v-guidance-value" class="text-xs font-bold text-primary">${guidanceScale}</span>
-                    </div>
-                    <input id="v-guidance-slider" type="range" min="1" max="20" step="0.5" value="${guidanceScale}" class="w-full h-1.5 bg-white/10 rounded-full appearance-none cursor-pointer accent-primary">
-                </div>
 
                 <div class="flex flex-col gap-2">
                     <label class="text-xs font-medium text-white/70">Style Preset</label>
@@ -1096,15 +1171,6 @@ generateBtn.type = 'button';
         };
     }
 
-    // Guidance scale slider
-    const vGuidanceSlider = motionStylePanel.querySelector('#v-guidance-slider');
-    const vGuidanceValue = motionStylePanel.querySelector('#v-guidance-value');
-    if (vGuidanceSlider && vGuidanceValue) {
-        vGuidanceSlider.oninput = (e) => {
-            guidanceScale = parseFloat(e.target.value);
-            vGuidanceValue.textContent = guidanceScale;
-        };
-    }
 
     // Style preset buttons
     const vStylePresetBtns = motionStylePanel.querySelectorAll('.v-style-preset-btn');
@@ -1124,10 +1190,11 @@ generateBtn.type = 'button';
     // 3. DROPDOWNS
     // ==========================================
     const dropdown = document.createElement('div');
-    dropdown.className = 'absolute top-[102%] left-2 z-[200] transition-all opacity-0 pointer-events-none scale-95 origin-top-left glass rounded-3xl p-3 translate-y-2 w-[calc(100vw-3rem)] max-w-xs shadow-4xl border border-white/10 flex flex-col';
+    dropdown.className = 'fixed left-2 z-[200] transition-all opacity-0 pointer-events-none scale-95 origin-bottom-left glass rounded-3xl p-3 -translate-y-2 w-[calc(100vw-3rem)] max-w-xs shadow-4xl border border-white/10 flex flex-col';
 
     const updateControlsForModel = (modelId) => {
         const model = getCurrentModels().find(m => m.id === modelId);
+        refreshVideoCost(model);
 
         // Native audio toggle — only show for models that support it
         const vNativeAudioRow = advancedPanel.querySelector('#v-native-audio-row');
@@ -1212,89 +1279,85 @@ generateBtn.type = 'button';
         }
     };
 
+    // Opened straight into a v2v tool (prefill): the "Initial visibility" block
+    // above assumed t2v and showed a bogus duration (getDurationsForModel → [5]
+    // for unknown ids). Run the same v2v path a mode switch would.
+    if (v2vMode) updateControlsForModel(selectedModel);
+
+    // ---- Upstream split-pane video model picker integration ----------------
+    let videoPickerController = null;
+
+    // Sets mode flags + model + label + control refresh; returns mode flags for v2v reset logic.
+    const videoModelBase = (modelId, catId) => {
+        const newV2V = catId === 'v2v';
+        const newI2V = catId === 'i2v';
+        const wasV2V = v2vMode;
+        v2vMode = newV2V;
+        imageMode = newI2V;
+        const model = getCurrentModels().find((m) => m.id === modelId);
+        selectedModel = modelId;
+        selectedModelName = model?.name || modelId;
+        document.getElementById('v-model-btn-label').textContent = selectedModelName;
+        updateControlsForModel(selectedModel);
+        updateModelBtnIcon();
+        return { newV2V, newI2V, wasV2V };
+    };
+
+    // Open the upstream picker; a fresh instance is mounted per open so the
+    // selected-model highlight reflects the current model id.
+    const openVideoModelPicker = (anchorBtn) => {
+        videoPickerController?.close();
+        videoPickerController = null;
+        // Upstream Open-Generative-AI's own ModelDropdown (React), copied verbatim.
+        videoPickerController = mountUpstreamModelPicker({
+            kind: 'video',
+            anchor: anchorBtn,
+            selectedModelId: selectedModel,
+            onSelect: (entry, catId) => {
+                // Upstream rule: a mode tab picks that mode's variant. From "All",
+                // keep the current mode and only fall back to the family default.
+                const currentMode = v2vMode ? 'v2v' : (imageMode ? 'i2v' : 't2v');
+                const variant = catId !== 'all'
+                    ? entry.variantsByMode[catId] || entry.defaultVariant
+                    : entry.variantsByMode[currentMode] || entry.defaultVariant;
+                const modelId = variant?.model?.id || selectedModel;
+                const mode = variant?.mode || (catId !== 'all' ? catId : currentMode);
+                const { newV2V, newI2V, wasV2V } = videoModelBase(modelId, mode);
+                if (newV2V) {
+                    picker.reset();
+                    uploadedImageUrl = null;
+                    uploadedVideoUrl = null;
+                    textarea.placeholder = 'Upload a video using the 🎥 button, then click Generate';
+                    textarea.disabled = true;
+                } else {
+                    if (wasV2V) {
+                        uploadedVideoUrl = null;
+                        showVideoIcon();
+                        textarea.disabled = false;
+                    }
+                    textarea.placeholder = newI2V
+                        ? 'Describe the motion or effect (optional)'
+                        : 'Describe the video you want to create';
+                }
+                closeDropdown();
+            },
+            onClose: () => { videoPickerController = null; },
+        });
+        videoPickerController.open();
+    };
+
     const showDropdown = (type, anchorBtn) => {
         dropdown.innerHTML = '';
         dropdown.classList.remove('opacity-0', 'pointer-events-none');
         dropdown.classList.add('opacity-100', 'pointer-events-auto');
 
-        if (type === 'model') {
-            dropdown.classList.add('w-[calc(100vw-2rem)]', 'md:w-[480px]', 'max-w-md');
-            dropdown.classList.remove('max-w-xs', 'max-w-[240px]', 'max-w-[200px]');
-            selectedProvider = 'all';
+        // Dismiss the upstream model picker when another dropdown opens.
+        if (videoPickerController) {
+            videoPickerController.close();
+            videoPickerController = null;
+        }
 
-            const generationModels = [...t2vModels, ...i2vModels];
-            const allCurrentModels = [...generationModels, ...v2vModels];
-
-            mountModelSelector(dropdown, {
-              models: allCurrentModels,
-              categories: [
-                { id: 't2v', label: 'Text to Video', models: t2vModels },
-                { id: 'i2v', label: 'Image to Video', models: i2vModels },
-                { id: 'v2v', label: 'Video to Video', models: v2vModels },
-              ],
-              selectedCategory: v2vMode ? 'v2v' : (imageMode ? 'i2v' : 't2v'),
-              selectedModelId: selectedModel,
-              showProviderName: true,
-              onSelectCategory: (catId) => {
-                const newV2V = catId === 'v2v';
-                const newI2V = catId === 'i2v';
-                v2vMode = newV2V;
-                imageMode = newI2V;
-                const nextModels = newV2V ? v2vModels : (newI2V ? i2vModels : t2vModels);
-                selectedModel = nextModels[0].id;
-                selectedModelName = nextModels[0].name;
-                document.getElementById('v-model-btn-label').textContent = selectedModelName;
-                updateControlsForModel(selectedModel);
-                if (newV2V) {
-                  picker.reset();
-                  uploadedImageUrl = null;
-                  uploadedVideoUrl = null;
-                  textarea.placeholder = 'Upload a video using the 🎥 button, then click Generate';
-                  textarea.disabled = true;
-                } else {
-                  textarea.disabled = false;
-                  textarea.placeholder = newI2V ? 'Describe the motion or effect (optional)' : 'Describe the video you want to create';
-                }
-                updateModelBtnIcon();
-              },
-              onSelectModel: (model, categoryId) => {
-                const isV2V = categoryId === 'v2v';
-                const newI2V = categoryId === 'i2v';
-
-                if (isV2V) {
-                  v2vMode = true;
-                  imageMode = false;
-                  picker.reset();
-                  uploadedImageUrl = null;
-                  uploadedVideoUrl = null;
-                  selectedModel = model.id;
-                  selectedModelName = model.name;
-                  document.getElementById('v-model-btn-label').textContent = selectedModelName;
-                  updateControlsForModel(selectedModel);
-                  textarea.placeholder = 'Upload a video using the 🎥 button, then click Generate';
-                  textarea.disabled = true;
-                } else {
-                  if (v2vMode) {
-                    v2vMode = false;
-                    uploadedVideoUrl = null;
-                    showVideoIcon();
-                    textarea.disabled = false;
-                  }
-                  imageMode = newI2V;
-                  selectedModel = model.id;
-                  selectedModelName = model.name;
-                  document.getElementById('v-model-btn-label').textContent = selectedModelName;
-                  updateControlsForModel(selectedModel);
-                  textarea.placeholder = newI2V
-                    ? 'Describe the motion or effect (optional)'
-                    : 'Describe the video you want to create';
-                }
-                updateModelBtnIcon();
-                closeDropdown();
-              },
-            });
-
-        } else if (type === 'ar') {
+        if (type === 'ar') {
             dropdown.classList.add('max-w-[240px]');
             dropdown.innerHTML = `<div class="text-[10px] font-bold text-muted uppercase tracking-widest px-3 py-2 border-b border-white/5 mb-2">Aspect Ratio</div>`;
             const list = document.createElement('div');
@@ -1389,6 +1452,26 @@ generateBtn.type = 'button';
                 list.appendChild(item);
             });
             dropdown.appendChild(list);
+        } else if (type === 'menu' && menuSpec) {
+            // Simple option list (Source workflows, effect presets).
+            dropdown.classList.add('max-w-[260px]');
+            dropdown.innerHTML = `<div class="text-[10px] font-bold text-secondary uppercase tracking-widest px-3 py-2 border-b border-white/5 mb-2"></div>`;
+            dropdown.firstElementChild.textContent = menuSpec.title;
+            const list = document.createElement('div');
+            list.className = 'flex flex-col gap-1 max-h-[50vh] overflow-y-auto custom-scrollbar';
+            menuSpec.items.forEach((opt) => {
+                const item = document.createElement('div');
+                item.className = 'flex items-center justify-between p-3.5 hover:bg-white/5 rounded-2xl cursor-pointer transition-all group';
+                item.innerHTML = `<span class="text-xs font-bold text-white opacity-80 group-hover:opacity-100"></span>${opt.selected ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d9ff00" stroke-width="4"><polyline points="20 6 9 17 4 12"/></svg>' : ''}`;
+                item.firstElementChild.textContent = opt.label;
+                item.onclick = (e) => {
+                    e.stopPropagation();
+                    closeDropdown();
+                    opt.onSelect();
+                };
+                list.appendChild(item);
+            });
+            dropdown.appendChild(list);
         }
 
         // Position dropdown viewport-aware
@@ -1397,11 +1480,13 @@ generateBtn.type = 'button';
             dropdown.style.left = '50%';
             dropdown.style.transform = 'translateX(-50%)';
         }
-        dropdown.style.bottom = '';
-        dropdown.style.top = `${btnRect.bottom - containerRect.top + 8}px`;
     };
 
     const closeDropdown = () => {
+        if (videoPickerController) {
+            videoPickerController.close();
+            videoPickerController = null;
+        }
         dropdown.classList.add('opacity-0', 'pointer-events-none');
         dropdown.classList.remove('opacity-100', 'pointer-events-auto');
         dropdownOpen = null;
@@ -1428,7 +1513,21 @@ generateBtn.type = 'button';
         }
     };
 
-    modelBtn.onclick = toggleDropdown('model', modelBtn);
+    // The model picker uses the upstream split-pane picker; other dropdowns keep the toggle flow.
+    modelBtn.onclick = (e) => {
+        e.stopPropagation();
+        if (videoPickerController) {
+            videoPickerController.close();
+            videoPickerController = null;
+        } else {
+            closeDropdown();
+            openVideoModelPicker(modelBtn);
+        }
+    };
+    workflowBtn.onclick = (e) => {
+        menuSpec = { title: 'Source', items: WORKFLOWS.map((w) => ({ label: w.label, onSelect: () => applyWorkflow(w) })) };
+        toggleDropdown('menu', workflowBtn)(e);
+    };
     arBtn.onclick = toggleDropdown('ar', arBtn);
     durationBtn.onclick = toggleDropdown('duration', durationBtn);
     resolutionBtn.onclick = toggleDropdown('resolution', resolutionBtn);
@@ -1463,7 +1562,11 @@ generateBtn.type = 'button';
     const videoContainer = document.createElement('div');
     videoContainer.className = 'relative group';
 
-    const resultVideo = document.createElement('video');
+    // `plainVideo` is the studio's own element; `resultVideo` is whichever element shows the result (the shared viewer's <video>
+    // once it is up, the plain one if the viewer cannot start), so the caption, Render and scrubber code below keeps working.
+    const plainVideo = document.createElement('video');
+    let resultVideo = plainVideo;
+    let resultViewerHandle = null;
     resultVideo.className = 'max-h-[60vh] max-w-[80vw] rounded-3xl shadow-3xl border border-white/10 interactive-glow object-contain';
     resultVideo.controls = true;
     resultVideo.loop = true;
@@ -1519,20 +1622,17 @@ generateBtn.type = 'button';
 
     // Canvas Controls
     const canvasControls = document.createElement('div');
-    canvasControls.className = 'mt-6 flex gap-3 opacity-0 transition-opacity delay-500 duration-500 justify-center';
+    canvasControls.className = 'mt-6 flex flex-wrap gap-3 opacity-0 transition-opacity delay-500 duration-500 justify-center';
 
     const regenerateBtn = document.createElement('button');
     regenerateBtn.className = 'bg-white/10 hover:bg-white/20 px-6 py-2.5 rounded-2xl text-xs font-bold transition-all border border-white/5 backdrop-blur-lg text-white';
     regenerateBtn.textContent = '↻ Regenerate';
 
-    const downloadBtn = document.createElement('button');
-    downloadBtn.className = 'btn-secondary-modern px-6 py-2.5 rounded-2xl text-xs font-bold transition-all shadow-glow active:scale-95';
-    downloadBtn.textContent = '↓ Download';
-
     const extendBtn = document.createElement('button');
     extendBtn.className = 'hidden bg-white/10 hover:bg-white/20 px-6 py-2.5 rounded-2xl text-xs font-bold transition-all border border-primary/30 text-primary backdrop-blur-lg';
     extendBtn.textContent = '↗ Extend';
-    extendBtn.title = 'Extend this video using Seedance 2.0 Extend';
+    extendBtn.title = 'Extend this video or upscale it to 4K';
+    let continuationTargets = [];
 
     const newPromptBtn = document.createElement('button');
     newPromptBtn.className = 'bg-white/10 hover:bg-white/20 px-6 py-2.5 rounded-2xl text-xs font-bold transition-all border border-white/5 backdrop-blur-lg text-white';
@@ -1544,54 +1644,78 @@ generateBtn.type = 'button';
 
     canvasControls.appendChild(regenerateBtn);
     canvasControls.appendChild(extendBtn);
-    canvasControls.appendChild(downloadBtn);
     canvasControls.appendChild(renderBtn);
     canvasControls.appendChild(newPromptBtn);
 
-    const publishBtn = document.createElement('button');
-    publishBtn.type = 'button';
-    publishBtn.className = 'bg-gradient-to-r from-[#6d5efc] to-[#a855f7] text-white px-6 py-2.5 rounded-2xl text-xs font-bold transition-all hover:shadow-glow';
-    publishBtn.textContent = 'Publish to Social';
+    // Shared result bar: Download MP4, Get link (file URL + /watch page) and Publish to Social. setUrl() keeps
+    // all three on the current video (including after captions).
+    const resultBar = createResultBar({ kind: 'video', filename: 'video', studio: 'video', extraActions: [{ id: 'video-landing-page', label: 'Create landing page', onClick: (url) => { if (url) void openLandingPageFor({ url, type: 'video', studio: 'video' }); } }] });
+    resultBar.el.classList.add('w-full');
+    canvasControls.appendChild(resultBar.el);
 
-    canvasControls.appendChild(publishBtn);
+    // The caption button is created once (it used to be added again on every result).
+    let captionSourceUrl = '';
+    const captionBtn = document.createElement('button');
+    captionBtn.type = 'button';
+    captionBtn.textContent = '💬 Add AI Captions';
+    captionBtn.className = 'bg-white/10 hover:bg-white/20 px-6 py-2.5 rounded-2xl text-xs font-bold transition-all border border-white/5 backdrop-blur-lg text-white';
+    captionBtn.onclick = () => {
+        if (!captionSourceUrl) return;
+        addCaptionButton({
+            videoUrl: captionSourceUrl,
+            appTheme: 'video-studio',
+            onComplete: (captionedUrl) => {
+                resultVideo.src = captionedUrl;
+                resultBar.setUrl(captionedUrl, { filenameSuffix: '-captioned' });
+                showToast('Preview updated with captions');
+            },
+        });
+    };
+    canvasControls.insertBefore(captionBtn, resultBar.el);
 
     canvas.appendChild(videoContainer);
     canvas.appendChild(canvasControls);
     container.appendChild(canvas);
 
     // --- Helper: Show video in canvas ---
+    // Bumped by every show and by reset, so a slow video that finishes loading
+    // after the user hit New (or picked another) can't reopen the canvas.
+    let canvasLoadToken = 0;
     const showVideoInCanvas = (videoUrl, genModel) => {
+        const token = ++canvasLoadToken;
         hero.classList.add('hidden');
         promptWrapper.classList.add('hidden');
 
-        // Show extend button only for seedance-v2.0-t2v and i2v (not extend itself)
-        const isSeedance2 = genModel && (genModel === 'seedance-v2.0-t2v' || genModel === 'seedance-v2.0-i2v');
-        extendBtn.classList.toggle('hidden', !isSeedance2);
+        // Extend / 4K for every model that has a compatible continuation model.
+        const sourceEntry = generationHistory.find((e) => e.id === lastGenerationId)
+            || (lastGenerationId ? { id: lastGenerationId, model: genModel } : null);
+        continuationTargets = sourceEntry ? getContinuationTargetsForEntry({ ...sourceEntry, model: genModel || sourceEntry.model }) : [];
+        extendBtn.classList.toggle('hidden', continuationTargets.length === 0);
+        extendBtn.textContent = continuationTargets.length === 1 ? `↗ ${continuationLabel(continuationTargets[0])}` : '↗ Extend / 4K';
 
-        resultVideo.src = videoUrl;
+        // The finished video plays in the shared viewer (its own seek bar and frame stepping replace the plain scrubber).
+        releaseResultViewer(resultViewerHandle);
+        resultViewerHandle = null;
+        if (plainVideo.parentNode !== videoContainer) { videoContainer.querySelectorAll('.video-studio-result-viewer').forEach((h) => h.remove()); videoContainer.insertBefore(plainVideo, videoContainer.firstChild); }
+        resultVideo = plainVideo;
+        scrubberRow.classList.remove('hidden');
+        resultViewerHandle = upgradeResultVideo(plainVideo, { url: videoUrl, label: 'Generated video', holderClass: 'video-studio-result-viewer' });
+        if (resultViewerHandle) { resultVideo = resultViewerHandle.media; scrubberRow.classList.add('hidden'); }
         resultVideo.onloadeddata = () => {
+            if (token !== canvasLoadToken) return;
             canvas.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-10', 'scale-95');
+            container.classList.add('studio-result-showing'); // hides the example gallery under the result
             canvas.classList.add('opacity-100', 'translate-y-0', 'scale-100');
             canvasControls.classList.remove('opacity-0');
             canvasControls.classList.add('opacity-100');
         };
-        publishBtn.onclick = () => { const url = resultVideo.src; if (url) openSocialPublish({ mediaUrl: url, mediaType: 'video' }); };
-
-        const captionBtn = document.createElement('button');
-        captionBtn.type = 'button';
-        captionBtn.textContent = '💬 Add AI Captions';
-        captionBtn.className = 'bg-white/10 hover:bg-white/20 px-6 py-2.5 rounded-2xl text-xs font-bold transition-all border border-white/5 backdrop-blur-lg text-white';
-        captionBtn.onclick = () => {
-          addCaptionButton({
-            videoUrl,
-            appTheme: 'video-studio',
-            onComplete: (captionedUrl) => {
-              resultVideo.src = captionedUrl;
-              showToast('Preview updated with captions');
-            },
-          });
-        };
-        canvasControls.appendChild(captionBtn);
+        if (!resultViewerHandle) resultVideo.src = videoUrl; // after onloadeddata is attached (load-token guard); the viewer already set it
+        captionSourceUrl = videoUrl;
+        const shownEntry = generationHistory.find((e) => e.url === videoUrl);
+        resultBar.setUrl(videoUrl, {
+            filename: `video-${shownEntry?.id || lastGenerationId || 'clip'}`,
+            title: 'AI video', // never the prompt: the title is public (page title and /v/<business>/<slug> address)
+        });
     };
 
     // --- Helper: Add to history ---
@@ -1645,9 +1769,9 @@ generateBtn.type = 'button';
             deleteBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>';
             deleteBtn.onclick = (e) => {
               e.stopPropagation();
+              if (!confirmDeleteGeneration(entry.url, 'video')) return;
               generationHistory.splice(idx, 1);
               try { localStorage.setItem('video_history', JSON.stringify(generationHistory.slice(0, 100))); } catch {}
-              deleteGeneration(entry.url, 'video');
               renderHistory();
             };
             overlay.appendChild(deleteBtn);
@@ -1659,13 +1783,8 @@ generateBtn.type = 'button';
                     return;
                 }
                 // Restore extend context when viewing a seedance-v2.0 generation
-                if (entry.model === 'seedance-v2.0-t2v' || entry.model === 'seedance-v2.0-i2v') {
-                    lastGenerationId = entry.id;
-                    lastGenerationModel = entry.model;
-                } else {
-                    lastGenerationId = null;
-                    lastGenerationModel = null;
-                }
+                lastGenerationId = entry.id || null;
+                lastGenerationModel = entry.model || null;
                 showVideoInCanvas(entry.url, entry.model);
                 historyList.querySelectorAll('div').forEach(t => {
                     t.classList.remove('border-primary', 'shadow-glow');
@@ -1680,43 +1799,36 @@ generateBtn.type = 'button';
     };
 
     // --- Helper: Download file ---
+    const downloadsRunning = new Set();
     const downloadFile = async (url, filename) => {
+        if (downloadsRunning.has(url)) return; // a double click would start two full downloads
+        downloadsRunning.add(url);
         try {
-            const response = await fetch(url);
-            const blob = await response.blob();
-            const blobUrl = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = blobUrl;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(blobUrl);
-        } catch (err) {
-            window.open(url, '_blank');
-        }
+            const result = await downloadMedia(url, { filename: String(filename || 'video').replace(/\.[a-z0-9]+$/i, ''), kind: 'video' });
+            if (result.method === 'manual') showToast('The browser would not save this video directly. Click the video to open it, then use Download MP4 there.');
+            else if (!result.ok || result.method === 'tab') showToast(result.message);
+        } finally { downloadsRunning.delete(url); }
     };
 
     // --- Load history from localStorage ---
+    const showSavedHistory = (saved) => {
+        if (!saved.length) return;
+        // Saved entries keep aspect_ratio / duration under parameters; Open in Render reads them at the top level.
+        saved.forEach(e => generationHistory.push({ ...e, aspect_ratio: e.aspect_ratio ?? e.parameters?.aspect_ratio, duration: e.duration ?? e.parameters?.duration }));
+        historySidebar.classList.remove('translate-x-full', 'opacity-0');
+        historySidebar.classList.add('translate-x-0', 'opacity-100');
+        renderHistory();
+    };
     try {
-        const saved = JSON.parse(localStorage.getItem('video_history') || '[]');
-        if (saved.length > 0) {
-            saved.forEach(e => generationHistory.push(e));
-            historySidebar.classList.remove('translate-x-full', 'opacity-0');
-            historySidebar.classList.add('translate-x-0', 'opacity-100');
-            renderHistory();
-        }
+        // Only this person's list: another account's is cleared, and signed out an account's list is not shown.
+        const saved = readStudioHistory('video_history');
+        if (saved.length > 0) showSavedHistory(saved);
+        // Empty in this browser (another browser, or another account used it): show the signed-in account's results.
+        else refillStudioHistory('video_history')
+            .then((list) => { if (list && !generationHistory.length) showSavedHistory(list); }).catch(() => {});
     } catch (e) { /* ignore */ }
 
     // --- Button Handlers ---
-    downloadBtn.onclick = () => {
-        const current = resultVideo.src;
-        if (current) {
-            const entry = generationHistory.find(e => e.url === current);
-            downloadFile(current, `video-${entry?.id || 'clip'}.mp4`);
-        }
-    };
-
     regenerateBtn.onclick = () => generateBtn.click();
 
     // Open in Render: persist the current generation to the asset store
@@ -1740,15 +1852,16 @@ generateBtn.type = 'button';
             currentAssetId = asset && asset.id;
             navigate('render', { asset: currentAssetId });
         } catch (err) {
-            console.error('[VideoStudio] Failed to save asset for Render:', err);
-            alert(`Could not open in Render: ${err.message}`);
+            showInlineError(container, `Could not open in Render: ${err.message}`);
             renderBtn.disabled = false;
             renderBtn.textContent = '🎬 Open in Render';
         }
     };
 
     const resetToPromptBar = () => {
+        canvasLoadToken++; // drop any still-loading result
         canvas.classList.add('opacity-0', 'pointer-events-none', 'translate-y-10', 'scale-95');
+        container.classList.remove('studio-result-showing');
         canvas.classList.remove('opacity-100', 'translate-y-0', 'scale-100');
         canvasControls.classList.add('opacity-0');
         canvasControls.classList.remove('opacity-100');
@@ -1779,15 +1892,51 @@ generateBtn.type = 'button';
         generateBtn.classList.remove('border-red-500/50');
     };
 
+    // With several continuation models, ask which one; then run the extend flow.
     extendBtn.onclick = () => {
+        if (!lastGenerationId) return;
+        if (continuationTargets.length <= 1) {
+            extendTargetId = continuationTargets[0] || null;
+            runExtend();
+            return;
+        }
+        openComposerPopover(extendBtn, {
+            title: 'Continue this video',
+            items: continuationTargets.map((id) => ({ label: continuationLabel(id), onSelect: () => { extendTargetId = id; runExtend(); } })),
+        });
+    };
+
+    const runExtend = async () => {
         if (!lastGenerationId) return;
         resetToPromptBar();
         textarea.value = '';
         picker.reset();
         uploadedImageUrl = null;
         imageMode = false;
-        selectedModel = 'seedance-v2.0-extend';
-        selectedModelName = 'Seedance 2.0 Extend';
+
+        let extendModelId = null;
+        let extendModelName = null;
+
+        try {
+            const catalog = await muapi.getModelCatalog();
+            const wantedId = extendTargetId;
+            extendTargetId = null;
+            const extendModel = (wantedId && catalog.find(m => m.id === wantedId))
+                || catalog.find(m => m.requiresRequestId === true || m.id.endsWith('-extend'));
+            if (extendModel) {
+                extendModelId = extendModel.id;
+                extendModelName = extendModel.name;
+            } else {
+                showToast('Extend model not found in catalog', 'error');
+                return;
+            }
+        } catch (err) {
+            showToast('Failed to load model catalog: ' + err.message, 'error');
+            return;
+        }
+
+        selectedModel = extendModelId;
+        selectedModelName = extendModelName;
         document.getElementById('v-model-btn-label').textContent = selectedModelName;
         updateModelBtnIcon();
         updateControlsForModel(selectedModel);
@@ -1840,7 +1989,7 @@ generateBtn.type = 'button';
             const intensity = motionStrength <= 30 ? 'subtle' : motionStrength <= 70 ? 'moderate' : 'intense';
             motionModifiers.push(`${intensity} motion intensity (${motionStrength}%)`);
         }
-        if (cameraSpeed > 0 && cameraMovement !== 'Static') {
+        if (cameraSpeed !== 5) { // 5 is the default: only describe the speed when the user changed it
             const speedDesc = cameraSpeed <= 3 ? 'slow' : cameraSpeed <= 7 ? 'medium' : 'fast';
             motionModifiers.push(`${speedDesc} camera speed (${cameraSpeed}/10)`);
         }
@@ -1934,6 +2083,14 @@ generateBtn.type = 'button';
                 showInlineError(container, 'Please upload a video first.');
                 return;
             }
+            if (v2vNeedsImage() && !uploadedImageUrl) {
+                showInlineError(container, 'Please add the character image to animate.');
+                return;
+            }
+            if (v2vModels.find((m) => m.id === selectedModel)?.promptRequired && !prompt) {
+                showInlineError(container, 'Please describe the change you want.');
+                return;
+            }
         } else if (isExtendMode) {
             if (!lastGenerationId) {
                 showInlineError(container, 'No Seedance 2.0 generation found to extend. Generate a video first.');
@@ -1962,8 +2119,9 @@ generateBtn.type = 'button';
         hero.classList.add('opacity-0', 'scale-95', '-translate-y-10', 'pointer-events-none');
 
         abortController = new AbortController();
-        const { controller, showCancel, reset: resetCancel } = createAbortAwareGenerate(generateBtn);
+        const { controller, showCancel, reset: resetCancel } = createAbortAwareGenerateButton(generateBtn);
         abortController = controller;
+        const pendingJob = createPendingJobTracker('video', { prompt: enrichedPrompt || '', model: selectedModel }, { maxAttempts: 180 });
 
         loadingOverlay = createLoadingOverlay('Generating video...');
         const progressBar = createProgressBar(0);
@@ -1986,11 +2144,12 @@ generateBtn.type = 'button';
 
         try {
             if (v2vMode) {
-                const v2vParams = { model: selectedModel, video_url: uploadedVideoUrl, signal: abortController.signal };
+                const v2vParams = { model: selectedModel, video_url: uploadedVideoUrl, signal: abortController.signal, onRequestId: pendingJob.onRequestId };
                 if (customThumbnailUrl) v2vParams.thumbnail_url = customThumbnailUrl;
                 if (nativeAudio) v2vParams.native_audio = true;
+                if (prompt) v2vParams.prompt = prompt;
+                if (v2vNeedsImage() && uploadedImageUrl) v2vParams.image_url = uploadedImageUrl;
                 const res = await muapi.processV2V(v2vParams);
-                console.log('[VideoStudio] V2V response:', res);
                 if (res && res.url) {
                     const genId = res.id || res.request_id || Date.now().toString();
                     lastGenerationId = null;
@@ -2005,8 +2164,12 @@ generateBtn.type = 'button';
                     model: selectedModel,
                     image_url: uploadedImageUrl,
                     signal: abortController.signal,
+                    onRequestId: pendingJob.onRequestId,
                 };
-                if (uploadedEndImageUrl) i2vParams.last_image = uploadedEndImageUrl;
+                if (uploadedEndImageUrl) {
+                    i2vParams.lastFrameUrl = uploadedEndImageUrl;
+                    i2vParams.last_image_url = uploadedEndImageUrl;
+                }
                 if (prompt) i2vParams.prompt = prompt;
                 const isWanI2V = selectedModel === 'wan2.1-image-to-video' || selectedModel === 'wan2.5-image-to-video';
                 if (!isWanI2V && customThumbnailUrl) i2vParams.thumbnail_url = customThumbnailUrl;
@@ -2030,14 +2193,18 @@ generateBtn.type = 'button';
                 const res = await muapi.generateI2V(i2vParams);
                 if (res && res.url) {
                     const genId = res.id || res.request_id || Date.now().toString();
-                    if (selectedModel === 'seedance-v2.0-i2v') {
-                        lastGenerationId = genId;
-                        lastGenerationModel = selectedModel;
-                    } else {
-                        lastGenerationId = null;
-                        lastGenerationModel = null;
-                    }
-addToHistory({ id: genId, url: res.url, prompt: enrichedPrompt, model: selectedModel, aspect_ratio: selectedAr, duration: selectedDuration, timestamp: new Date().toISOString() });
+                    lastGenerationId = genId;
+                    lastGenerationModel = selectedModel;
+                    addToHistory({
+                        id: genId,
+                        url: res.url,
+                        prompt: enrichedPrompt,
+                        model: selectedModel,
+                        aspect_ratio: selectedAr,
+                        resolution: i2vParams.resolution || undefined,
+                        duration: selectedDuration,
+                        timestamp: new Date().toISOString()
+                    });
                     showVideoInCanvas(res.url, selectedModel);
                 } else {
                     throw new Error('No video URL returned by API');
@@ -2047,10 +2214,10 @@ addToHistory({ id: genId, url: res.url, prompt: enrichedPrompt, model: selectedM
                 return;
             }
 
-            const params = { model: selectedModel };
+            const params = { model: selectedModel, signal: abortController.signal, onRequestId: pendingJob.onRequestId };
 
             if (customThumbnailUrl) params.thumbnail_url = customThumbnailUrl;
-            if (prompt) params.prompt = prompt;
+            if (enrichedPrompt) params.prompt = enrichedPrompt;
             const advancedPayload = dynamicControls ? dynamicControls.getPayload() : {};
             if (advancedPayload.negative_prompt) params.negative_prompt = advancedPayload.negative_prompt;
             if (advancedPayload.seed) params.seed = advancedPayload.seed;
@@ -2059,66 +2226,46 @@ addToHistory({ id: genId, url: res.url, prompt: enrichedPrompt, model: selectedM
             if (isExtendMode) {
                 params.request_id = lastGenerationId;
             } else {
-                const params = { model: selectedModel, signal: abortController.signal };
+                params.aspect_ratio = selectedAr;
+            }
 
-                if (customThumbnailUrl) params.thumbnail_url = customThumbnailUrl;
-                if (enrichedPrompt) params.prompt = enrichedPrompt;
-                if (negativePrompt) params.negative_prompt = negativePrompt;
-                if (seed && seed !== -1) params.seed = seed;
-                if (guidanceScale && guidanceScale !== 7.5) params.guidance_scale = guidanceScale;
+            const durations = getCurrentDurations(selectedModel);
+            if (durations.length > 0) params.duration = selectedDuration;
 
-// Extend mode: pass stored request_id, skip aspect_ratio
-                if (isExtendMode) {
-                    params.request_id = lastGenerationId;
-                } else {
-                    params.aspect_ratio = selectedAr;
+            const resolutions = getCurrentResolutions(selectedModel);
+            if (resolutions.length > 0) params.resolution = selectedResolution;
+
+            if (selectedQuality) params.quality = selectedQuality;
+
+            if (nativeAudio) params.native_audio = true;
+            if (characterLock) {
+                const ref = await getCharacterReference('studio-character-lock');
+                if (ref?.imageUrl) {
+                    params.reference_images = [ref.imageUrl];
+                    params.character_consistency = true;
                 }
+            }
 
-const durations = getCurrentDurations(selectedModel);
-                if (durations.length > 0) params.duration = selectedDuration;
+            const res = await muapi.generateVideo(params);
 
-                const resolutions = getCurrentResolutions(selectedModel);
-                if (resolutions.length > 0) params.resolution = selectedResolution;
+            if (res && res.url) {
+                const genId = res.id || res.request_id || Date.now().toString();
+                lastGenerationId = genId;
+                lastGenerationModel = selectedModel;
 
-                if (selectedQuality) params.quality = selectedQuality;
-
-                if (nativeAudio) params.native_audio = true;
-                if (characterLock) {
-                    const ref = await getCharacterReference('studio-character-lock');
-                    if (ref?.imageUrl) {
-                        params.reference_images = [ref.imageUrl];
-                        params.character_consistency = true;
-                    }
-                }
-
-                const res = await muapi.generateVideo(params);
-
-                console.log('[VideoStudio] Full response:', res);
-
-                if (res && res.url) {
-                    const genId = res.id || res.request_id || Date.now().toString();
-                    if (selectedModel === 'seedance-v2.0-t2v' || selectedModel === 'seedance-v2.0-i2v') {
-                        lastGenerationId = genId;
-                        lastGenerationModel = selectedModel;
-                    } else {
-                        lastGenerationId = null;
-                        lastGenerationModel = null;
-                    }
-
-                    addToHistory({
-                        id: genId,
-                        url: res.url,
-                        prompt: enrichedPrompt,
-                        model: selectedModel,
-                        aspect_ratio: selectedAr,
-                        duration: selectedDuration,
-                        timestamp: new Date().toISOString()
-                    });
-                    showVideoInCanvas(res.url, selectedModel);
-                } else {
-                    console.error('[VideoStudio] No video URL in response:', res);
-                    throw new Error('No video URL returned by API');
-                }
+                addToHistory({
+                    id: genId,
+                    url: res.url,
+                    prompt: enrichedPrompt,
+                    model: selectedModel,
+                    aspect_ratio: selectedAr,
+                    resolution: params.resolution || undefined,
+                    duration: selectedDuration,
+                    timestamp: new Date().toISOString()
+                });
+                showVideoInCanvas(res.url, selectedModel);
+            } else {
+                throw new Error('No video URL returned by API');
             }
         } catch (e) {
             const { message } = categorizeGenerationError(e);
@@ -2130,6 +2277,7 @@ const durations = getCurrentDurations(selectedModel);
             generateBtn.classList.add('border-red-500/50');
             return;
         } finally {
+            pendingJob.finish();
             clearInterval(progressInterval);
             if (progressHandle) { progressHandle.stop(); progressHandle = null; }
             if (loadingOverlay && loadingOverlay.parentNode) { loadingOverlay.remove(); loadingOverlay = null; }
@@ -2143,10 +2291,53 @@ const durations = getCurrentDurations(selectedModel);
         }
     };
 
-    const galleryAssets = getAssetsForStudio('video');
+    // Pick up generations that were still running when the page was reloaded.
+    resumePendingJobs('video', {
+        poll: (id, attempts, interval) => muapi.pollForResult(id, attempts, interval),
+        onResult: (url, job) => {
+            addToHistory({ id: job.requestId, url, ...job.historyMeta, timestamp: new Date().toISOString() });
+            showToast('Recovered a generation that finished while you were away', 'success');
+        },
+    });
+
+    const galleryAssets = getAssetsForStudio('video', { limit: Infinity });
     if (galleryAssets.length > 0) {
       const gallery = ExampleGallery({ studioId: 'video', assets: galleryAssets, maxCards: 28 });
       container.appendChild(gallery);
+    }
+
+    // Staged hand-off ("Edit in Video Studio" from the personalization modal),
+    // as OpenHiggsBolt's Video Studio applies it: the start image
+    // (image-to-video) and a 9:16 / 16:9 aspect ratio. Applied once the studio
+    // is in the document — picker.setImage() fires onSelect, which updates the
+    // model button.
+    const applyStagedAspectRatio = () => {
+      if (stagedAspectRatio !== '9:16' && stagedAspectRatio !== '16:9') return;
+      const available = getCurrentAspectRatios(selectedModel) || [];
+      if (available.length && !available.includes(stagedAspectRatio)) return;
+      selectedAr = stagedAspectRatio;
+      const arLabel = document.getElementById('v-ar-btn-label');
+      if (arLabel) arLabel.textContent = selectedAr;
+    };
+    if (typeof stagedReferenceImageUrl === 'string' && /^https?:\/\//i.test(stagedReferenceImageUrl)) {
+      let tries = 0;
+      const applyHandoff = () => {
+        if (!document.getElementById('v-model-btn-label') && tries++ < 120) {
+          requestAnimationFrame(applyHandoff);
+          return;
+        }
+        try {
+          // setImage → onSelect switches to image-to-video (and that model's
+          // default ratio), so the staged ratio is applied afterwards.
+          picker.setImage(stagedReferenceImageUrl);
+          applyStagedAspectRatio();
+        } catch (err) {
+          console.warn('[VideoStudio] hand-off image not applied:', err);
+        }
+      };
+      requestAnimationFrame(applyHandoff);
+    } else if (stagedAspectRatio) {
+      requestAnimationFrame(() => applyStagedAspectRatio());
     }
 
     if (autoGenerate) {
@@ -2155,7 +2346,17 @@ const durations = getCurrentDurations(selectedModel);
       }, 50);
     }
 
-    return container;
+    container.cleanup = () => {
+      releaseResultViewer(resultViewerHandle); // the result viewer's listeners and mini-player must not outlive the studio
+      resultViewerHandle = null;
+      window.removeEventListener('click', closeEnhanceMenu);
+      if (_videoStudioOutsideClickHandler) {
+        window.removeEventListener('click', _videoStudioOutsideClickHandler);
+        _videoStudioOutsideClickHandler = null;
+      }
+    };
+
+  return container;
 }
 
 function escapeHtml(str) {

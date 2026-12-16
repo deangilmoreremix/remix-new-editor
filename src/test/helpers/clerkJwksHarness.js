@@ -76,9 +76,9 @@ export async function createClerkJwksHarness() {
     start,
     stop,
     /** Mint a Clerk-style session token (signed by the harness key). */
-    async mintToken({ subject = 'user_2xKd9Qm4', workspaceId = 'org_42Acme', key = validKey.privateKey, tokenIssuer = issuer } = {}) {
+    async mintToken({ subject = 'user_2xKd9Qm4', workspaceId = 'org_42Acme', key = validKey.privateKey, tokenIssuer = issuer, extraClaims = {} } = {}) {
       const builder = new SignJWT(
-        workspaceId ? { org_id: workspaceId } : {},
+        { ...(workspaceId ? { org_id: workspaceId } : {}), ...extraClaims },
       )
         .setProtectedHeader({ alg: 'RS256' })
         .setSubject(subject)

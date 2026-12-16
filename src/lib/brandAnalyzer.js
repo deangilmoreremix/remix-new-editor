@@ -66,8 +66,10 @@ export { dedupHex };
 // Production scraper — calls the backend /api/scrape endpoint.
 // Falls back to a minimal stub if the backend is unreachable.
 export async function scrapeSite(url) {
-  const backendBase = (import.meta.env?.VITE_BACKEND_URL || '').replace(/\/$/, '');
-  const scrapeUrl = backendBase ? `${backendBase}/api/scrape` : '/api/scrape';
+  // /api/scrape is served by this site's own Netlify function. VITE_BACKEND_URL points at the Render
+  // backend, which has no such route, so it is not used here; set VITE_SCRAPE_URL to host it elsewhere.
+  const scrapeBase = (import.meta.env?.VITE_SCRAPE_URL || '').replace(/\/$/, '');
+  const scrapeUrl = scrapeBase ? `${scrapeBase}/api/scrape` : '/api/scrape';
 
   try {
     const res = await fetch(scrapeUrl, {
@@ -97,6 +99,9 @@ export async function scrapeSite(url) {
       fonts: d.fonts || [],
       rawColors: d.rawColors || [],
       screenshot: d.screenshot || null,
+      images: Array.isArray(d.images) ? d.images : [],
+      videos: Array.isArray(d.videos) ? d.videos : [],
+      blocked: d.blocked === true,
     };
   } catch (e) {
     console.warn('[brandAnalyzer] scrape failed, falling back to minimal:', e.message);
@@ -111,6 +116,9 @@ export async function scrapeSite(url) {
       fonts: [],
       rawColors: [],
       screenshot: null,
+      images: [],
+      videos: [],
+      blocked: false,
     };
   }
 }
@@ -118,29 +126,15 @@ export async function scrapeSite(url) {
 export async function analyzeBrand(url) {
   const site = await scrapeSite(url);
 
-  // If scraping failed, create a minimal DNA from the URL alone
-  if (!site.title && !site.bodyText) {
-    return {
-      id: generateId(),
-      url,
-      brandName: new URL(url).hostname.replace(/^www\./, ''),
-      industry: 'Unknown',
-      tagline: '',
-      valueProposition: '',
-      toneOfVoice: ['modern'],
-      brandPersonality: ['clean'],
-      targetAudience: 'General audience',
-      keyMessages: [],
-      primaryColors: ['#000000'],
-      secondaryColors: ['#ffffff'],
-      fonts: [],
-      logoUrl: null,
-      screenshotUrl: null,
-      imageryStyle: 'modern',
-      layoutStyle: 'modern',
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
+  // No scrape backend reachable (static hosting, local dev): let the model
+  // work from the URL itself instead of returning an empty placeholder DNA.
+  const scraped = !!(site.title || site.bodyText);
+  if (!scraped) {
+    const host = new URL(url).hostname.replace(/^www\./, '');
+    site.title = host;
+    site.description = `Website: ${url}`;
+    site.bodyText = `The page content could not be fetched. Infer the brand DNA for ${url} (${host}) from the domain name and anything you know about this company. Keep answers plausible and specific.`;
+    site.favicon = `${new URL(url).origin}/favicon.ico`;
   }
 
   let screenshotUrl = null;
@@ -189,6 +183,9 @@ export async function analyzeBrand(url) {
     fonts: site.fonts,
     logoUrl,
     screenshotUrl,
+    // Media found on the site, kept so Photo Studio / Animate can offer it as source material.
+    siteImages: site.images || [],
+    siteVideos: site.videos || [],
     imageryStyle: asString(vision.imagery_style) || asString(text.imagery_style),
     layoutStyle: asString(vision.layout_style) || asString(text.layout_style),
     createdAt: new Date().toISOString(),

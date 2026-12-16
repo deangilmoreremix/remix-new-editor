@@ -293,7 +293,7 @@ function computeStartTime(track, duration, dropPercent) {
  * left/width fields as derived properties for compatibility.
  */
 export function buildClipFromAsset(asset, start, end) {
-  let s = Math.round((Number(start) || 0) * 1000) / 1000;
+  const s = Math.round((Number(start) || 0) * 1000) / 1000;
   let e = Math.round((Number(end) || 0) * 1000) / 1000;
   // Ensure minimum 0.1s duration (add exact 0.1, then round to avoid float drift)
   if (e - s < 0.1) {
@@ -680,7 +680,13 @@ export async function fetchUrlAsFile(url, filename) {
 
     const blob = new Blob(chunks);
     const name = filename || deriveFilenameFromUrl(url) || `url-import-${Date.now()}`;
-    const mime = blob.type || '';
+    // The Blob above has no type of its own, so take the server's declared
+    // Content-Type, but only when it names a media type. Anything else
+    // (octet-stream, text/plain, an HTML error page, ...) says nothing reliable
+    // about the file, so it stays untyped and callers fall back to the
+    // extension and magic bytes, exactly as before.
+    const declared = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    const mime = /^(image|video|audio)\/[a-z0-9.+-]+$/.test(declared) ? declared : '';
     return new File([blob], name, { type: mime });
   } catch (e) {
     clearTimeout(timeoutId);

@@ -7,9 +7,10 @@ import { createHeroSection, getCustomThumbnailFromCache, saveCustomThumbnailToCa
 import { createInlineInstructions } from './InlineInstructions.js';
 import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateThumbnailModal.jsx';
 import { requireEntitlement } from '../lib/clerkEntitlements.js';
-import { getModelLogoHtml, PROVIDER_LOGOS, invertLogos, getProviderStyle, getAvailableProviders, filterModels, renderProviderSidebar, renderSearchBar, renderModelList } from '../lib/modelSelectorUI.js';
-import { getVideoIntent, setVideoIntent, resetVideoIntent } from '../lib/videoIntentStore.js';
+import { PROVIDER_LOGOS, invertLogos, getProviderStyle, getAvailableProviders, filterModels, renderProviderSidebar, renderSearchBar, renderModelList, renderProviderLogoImg } from '../lib/modelSelectorUI.js';
+import { getVideoIntent, setVideoIntent } from '../lib/videoIntentStore.js';
 import { navigate } from '../lib/router.js';
+import { createActionRow, createAdvancedButton, setActionPillLabel, arrangeActionRow } from './studio/actionRow.js';
 
 export function ChatStudio() {
   const container = document.createElement('div');
@@ -17,9 +18,11 @@ export function ChatStudio() {
   mountStudioChrome(container, { currentRoute: 'chat' });
 
   let selectedModel = textModels[0];
-  const messages = []; // Chat history
+  const messages = []; // Chat history [{role, content}]
   let isGenerating = false;
   let customThumbnailUrl = getCustomThumbnailFromCache('chat-studio');
+  let abortController = null;
+  let _modelSelectorOutsideClickHandler = null;
 
   // Header with hero banner
   const header = document.createElement('div');
@@ -240,14 +243,13 @@ sendBtn.type = 'button';
     mountThumbnailModal(modal);
     modal.open();
   });
-  inputRow.appendChild(thumbBtn);
   inputArea.appendChild(inputRow);
 
-  // Advanced options toggle
-  const optionsToggle = document.createElement('button');
-  optionsToggle.className = 'text-xs text-white/50 hover:text-white/80 transition-colors text-left';
-  optionsToggle.textContent = '▼ Advanced Options';
-  inputArea.appendChild(optionsToggle);
+  // Unified action row (matches Image Studio): Thumbnail · Advanced
+  const optionsToggle = createAdvancedButton({ id: 'chat-advanced-btn', tooltip: 'Show advanced options' });
+  const actionRow = createActionRow('mt-3');
+  arrangeActionRow(actionRow, { thumbnail: thumbBtn, advanced: optionsToggle });
+  inputArea.appendChild(actionRow);
 
   // Advanced options (hidden by default)
   const advancedOptions = document.createElement('div');
@@ -289,7 +291,9 @@ sendBtn.type = 'button';
   // Toggle advanced options
   optionsToggle.onclick = () => {
     advancedOptions.classList.toggle('hidden');
-    optionsToggle.textContent = advancedOptions.classList.contains('hidden') ? '▼ Advanced Options' : '▲ Advanced Options';
+    const open = !advancedOptions.classList.contains('hidden');
+    setActionPillLabel(optionsToggle, open ? 'Less' : 'Advanced');
+    optionsToggle.setAttribute('aria-expanded', String(open));
   };
 
   container.appendChild(inputArea);
@@ -364,24 +368,38 @@ sendBtn.type = 'button';
     if (!apiKey) { AuthModal(() => handleSend()); return; }
 
     textarea.value = '';
+    messages.push({ role: 'user', content: userMessage });
     addMessage(userMessage, true);
 
     showLoading();
 
     try {
+      abortController = new AbortController();
       const response = await muapi.generateText({
         model: selectedModel.id,
+        messages: messages.map(m => ({ role: m.role, content: m.content })),
         prompt: userMessage,
         system_prompt: systemInput.value.trim() || undefined,
         temperature: parseFloat(tempInput.value),
-        max_tokens: parseInt(tokensInput.value)
+        max_tokens: parseInt(tokensInput.value),
+        signal: abortController.signal,
+        webhook_url: undefined,
       });
 
       hideLoading();
-      addMessage(response.text, false);
+      const aiText = response.text || response.response || response.output?.text || '';
+      messages.push({ role: 'assistant', content: aiText });
+      addMessage(aiText, false);
     } catch (error) {
       hideLoading();
-      addMessage(`Error: ${error.message}`, false);
+      if (error.message !== 'Request cancelled by user') {
+        addMessage(`Error: ${error.message}`, false);
+      }
+    } finally {
+      isGenerating = false;
+      sendBtn.disabled = false;
+      sendBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      abortController = null;
     }
   }
 

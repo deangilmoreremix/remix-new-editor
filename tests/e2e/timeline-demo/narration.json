@@ -1,0 +1,160 @@
+{
+  "project-and-media": {
+    "new-project": "Start in the Project Manager and click New Project.",
+    "name-project": "Give it a name. Here, Spring Launch Demo.",
+    "create": "Create the project and open it.",
+    "edit-tab": "Then open the Edit tab, where the timeline lives.",
+    "upload": "Add your video by uploading it from your computer.",
+    "open-clip": "Double-click the clip to open it in the viewer.",
+    "place-clip": "Overwrite it onto the timeline, and you're ready to edit."
+  },
+  "timeline-basics": {
+    "play": "Press play to watch the clip from the start.",
+    "blade-split": "The Blade tool splits a clip at the playhead. Undo brings it back.",
+    "zoom-fit": "Fit the timeline to the view to see everything at once.",
+    "add-track": "Add a track whenever you need another layer."
+  },
+  "trim-and-slip-tools": {
+    "split-three": "Use the Blade twice to cut the clip into three.",
+    "ripple": "Ripple Trim shortens a clip, and everything after it moves up.",
+    "roll": "Roll Trim moves the cut between two clips. The total length stays the same.",
+    "slip": "Slip moves the footage inside a clip without moving the clip itself.",
+    "slide": "Slide moves a clip between its neighbours, which adjust to fit.",
+    "extend": "Extend drags the end of the last clip into empty space. Nothing is generated here.",
+    "music": "The Music tool asks for a track on an empty stretch of audio. Again, nothing is generated.",
+    "nest": "Nest groups clips into one, and Expand opens them up again."
+  },
+  "clip-menu-and-linking": {
+    "menu": "Right-click a clip for cut, copy, paste, link and more.",
+    "unlink": "Select the video and its audio, right-click, and choose Unlink Audio.",
+    "move-video": "Now they move on their own. Drag the video and the audio stays put.",
+    "relink": "Select both again and choose Link Audio, and they move together."
+  },
+  "snap-and-markers": {
+    "two-clips": "First, cut the clip in two.",
+    "snap-on": "With Snap on, clips click into place against their neighbours.",
+    "snap-off": "Turn Snap off when you want to place a clip freely.",
+    "markers": "Add markers at the playhead with the Marker button, or press M.",
+    "move-marker": "Drag a marker to move it.",
+    "remove-marker": "Remove a marker with its x."
+  },
+  "multiple-timelines": {
+    "add": "Add a second timeline with the plus button.",
+    "rename": "Double-click a tab to rename it.",
+    "switch": "Click between tabs to switch timelines.",
+    "duplicate": "Right-click a tab to duplicate it.",
+    "close": "Close a timeline you no longer need."
+  },
+  "frame-chat-and-assistant": {
+    "open-frame-chat": "Park the playhead on a frame and press Control Shift Space to open Frame Chat.",
+    "frame-chat-type": "Describe a change to the frame. Sending needs your own OpenAI key, so we stop before sending.",
+    "assistant": "The AI Assistant answers questions about your canvas. It also needs your own OpenAI key, and nothing is sent here."
+  },
+  "lower-thirds": {
+    "add-lower-third": "Add a Lower Third overlay from the Add to timeline window.",
+    "lt-timing": "Set when it appears: start at one second, end at five.",
+    "lt-template": "Choose a lower-third template.",
+    "lt-name": "Type the speaker's name.",
+    "lt-title": "Then their title.",
+    "lt-style": "Style it with fonts, colours and animation.",
+    "lt-preview": "Play it back to see it on the video.",
+    "lt-animation-library": "Animated titles also live in the Library."
+  },
+  "lead-generator": {
+    "open-designs": "Browse the lead-capture form designs.",
+    "pick-design": "Pick a design and place it on the timeline.",
+    "lead-timing": "Show the form near the end of the video.",
+    "lead-viewer": "This is what the viewer sees: they fill the form in.",
+    "lead-styles": "The Styles tab sets colours and fonts.",
+    "lead-text": "Text is the headline, sub-title and button.",
+    "lead-fields": "Fields choose what you ask for.",
+    "lead-trigger": "The trigger decides when it shows: at its place, at the end, or on pause.",
+    "lead-integrations": "Integrations covers tracking pixels and where leads go.",
+    "lead-leads-button": "Collected leads live under Form Leads."
+  },
+  "list-builder": {
+    "add-list-builder": "Add a List Builder gate to the timeline.",
+    "lb-text": "Write the copy people will see.",
+    "lb-button": "Set the play button text.",
+    "lb-success": "And the success message.",
+    "lb-fields": "In Fields, ask for an email address.",
+    "lb-viewer": "This is the gate a viewer sees. They fill it in to watch.",
+    "lb-styles": "Styles sets colours and layout.",
+    "lb-integrations": "Integrations sends the addresses where you need them."
+  },
+  "overlays-and-addons": {
+    "add-click-to-call": "A call-to-action button, with the text you choose.",
+    "add-overlay-text": "Smart text overlays.",
+    "add-overlay-sticker": "Stickers.",
+    "add-overlay-background": "A wrapper, or background, around the video.",
+    "add-addon-pause": "Pause the video to ask a question.",
+    "add-addon-hotspot": "A clickable hotspot.",
+    "add-addon-path-choice": "A choose-your-path question, with answers viewers click.",
+    "add-overlay-text-mask": "A text mask.",
+    "add-overlay-image": "An image overlay.",
+    "add-overlay-personalized-image": "A personalized image.",
+    "add-addon-skip": "A skip button.",
+    "add-addon-loop": "Loop a section of the video.",
+    "add-overlay-studio-design": "And Studio designs."
+  },
+  "library": {
+    "open-library": "Open the Library.",
+    "lib-animations": "Animations.",
+    "lib-effects": "Effects.",
+    "lib-transitions": "Transitions.",
+    "lib-looks": "Looks, which are colour LUTs.",
+    "lib-overlays": "Overlays and forms.",
+    "lib-sounds": "Sounds.",
+    "lib-stock": "And AI and stock media.",
+    "lib-search": "You can also search the whole Library.",
+    "back-to-media": "Then go back to the media pool."
+  },
+  "clip-properties": {
+    "select-clip": "Select the video clip.",
+    "show-inspector": "Open the inspector to see its properties.",
+    "props-search": "Find any setting by typing its name.",
+    "props-clear": "Clear the search to show all settings again.",
+    "captions-open": "Open the Captions group.",
+    "captions-language": "Choose the spoken language and speech model.",
+    "captions-srt": "Or import captions from an SRT file.",
+    "captions-cues": "Edit the caption text.",
+    "captions-export": "Export captions as SRT or VTT.",
+    "effects-add": "Add an effect.",
+    "effects-lut": "Apply a colour look.",
+    "effects-blend": "Pick a blend mode.",
+    "effects-scopes": "Turn on the colour scopes to check your grade.",
+    "zoom": "Pick a zoom shape.",
+    "keyframes": "Turn on auto-key to record keyframes, and see them in the dopesheet.",
+    "transform": "Drag the sliders to change position and scale."
+  },
+  "export-and-publish": {
+    "export-tab": "Open the Export tab for your output settings.",
+    "export-format": "Choose the output format.",
+    "export-aspect": "Choose the aspect ratio.",
+    "export-bitrate-mode": "And the bitrate. Nothing is rendered in this demo.",
+    "export-more": "Fit, FCPXML and personalised output are here too.",
+    "publish-tab": "The Publish tab handles sharing and leads.",
+    "publish-leads": "Leads from your video forms show up here.",
+    "publish-contacts": "Import your contacts from a CSV.",
+    "publish-email": "Add the video link to an email.",
+    "publish-social": "And share to social.",
+    "analytics-tab": "Analytics shows how people watch.",
+    "back-to-edit": "Then head back to the editor."
+  },
+  "editing-tools-and-ai": {
+    "mask-tool": "The Mask tool: describe what to mask.",
+    "sound-library": "Search the sound effects library and add one.",
+    "stock-media": "Search AI and stock media, and write an AI prompt. Nothing is generated here.",
+    "lane-smart": "Smart Speech makes a personalised voice-over.",
+    "lane-tg": "The Template Generator.",
+    "lane-pers": "And the Personalization hub.",
+    "fill-gap": "Fill Gap: cut a gap, then describe what belongs there."
+  },
+  "workspace-tabs": {
+    "tab-Elements": "Elements holds the project's assets.",
+    "tab-Spaces": "Spaces is the node canvas.",
+    "tab-Director": "Director.",
+    "tab-LLM": "And LLM tools.",
+    "tab-edit-again": "Then back to the editor."
+  }
+}

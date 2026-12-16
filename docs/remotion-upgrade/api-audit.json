@@ -1,0 +1,5898 @@
+{
+ "generated": "2026-12-16",
+ "remotionVersion": "4.0.540",
+ "notInstalledInSandbox": [
+  "@remotion/rounded-text-box"
+ ],
+ "namespaceImports": {
+  "remotion": [
+   "personalization"
+  ],
+  "@remotion/shapes": [
+   "apps"
+  ]
+ },
+ "packages": {
+  "@remotion/animation-utils": {
+   "version": "4.0.540",
+   "exportCount": 27,
+   "runtimeExports": 23,
+   "counts": {
+    "used": 0,
+    "partially": 0,
+    "custom-equivalent": 22,
+    "other-studio-only": 1,
+    "missing": 0,
+    "unsupported-web-renderer": 0,
+    "not-relevant": 0,
+    "type-only": 4
+   },
+   "exports": [
+    {
+     "name": "AngleUnit",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "interpolateStyles",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "recorder-studio",
+     "basis": "import analysis",
+     "areas": [
+      "recorder-studio"
+     ]
+    },
+    {
+     "name": "LengthPercentageUnit",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "LengthUnit",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "makeTransform",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "matrix",
+     "kind": "function",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "matrix3d",
+     "kind": "function",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "perspective",
+     "kind": "function",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "rotate",
+     "kind": "function",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "rotate3d",
+     "kind": "function",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "rotateX",
+     "kind": "function",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "rotateY",
+     "kind": "function",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "rotateZ",
+     "kind": "function",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "scale",
+     "kind": "function",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "scale3d",
+     "kind": "function",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "scaleX",
+     "kind": "function",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "scaleY",
+     "kind": "function",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "scaleZ",
+     "kind": "function",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "skew",
+     "kind": "function",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "skewX",
+     "kind": "function",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "skewY",
+     "kind": "function",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "TransformFunctionReturnType",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "translate",
+     "kind": "function",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "translate3d",
+     "kind": "function",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "translateX",
+     "kind": "function",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "translateY",
+     "kind": "function",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "translateZ",
+     "kind": "function",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)",
+     "basis": "override",
+     "areas": []
+    }
+   ]
+  },
+  "@remotion/captions": {
+   "version": "4.0.540",
+   "exportCount": 17,
+   "runtimeExports": 5,
+   "counts": {
+    "used": 0,
+    "partially": 0,
+    "custom-equivalent": 4,
+    "other-studio-only": 0,
+    "missing": 0,
+    "unsupported-web-renderer": 0,
+    "not-relevant": 1,
+    "type-only": 12
+   },
+   "exports": [
+    {
+     "name": "Caption",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": [
+      "recorder-studio",
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "CaptionsInternals",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "Internal API",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "createTikTokStyleCaptions",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Word grouping/active word in preview/capite/activeWord.ts and captions.ts",
+     "basis": "override",
+     "areas": [
+      "other-src",
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "CreateTikTokStyleCaptionsInput",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "CreateTikTokStyleCaptionsOutput",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "EnsureMaxCharactersPerLineInput",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "EnsureMaxCharactersPerLineOutput",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "parseSrt",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "captions/subtitleFiles.ts and preview/captions.ts (parse/export SRT and WebVTT, word times)",
+     "basis": "override",
+     "areas": [
+      "other-src",
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "ParseSrtInput",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "ParseSrtOutput",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "parseVtt",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "captions/subtitleFiles.ts and preview/captions.ts (parse/export SRT and WebVTT, word times)",
+     "basis": "override",
+     "areas": [
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "ParseVttInput",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "ParseVttOutput",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "serializeSrt",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "captions/subtitleFiles.ts and preview/captions.ts (parse/export SRT and WebVTT, word times)",
+     "basis": "override",
+     "areas": [
+      "other-src",
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "SerializeSrtInput",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "TikTokPage",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": [
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "TikTokToken",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    }
+   ]
+  },
+  "@remotion/effects": {
+   "version": "4.0.540",
+   "exportCount": 31,
+   "runtimeExports": 13,
+   "counts": {
+    "used": 0,
+    "partially": 0,
+    "custom-equivalent": 0,
+    "other-studio-only": 0,
+    "missing": 13,
+    "unsupported-web-renderer": 0,
+    "not-relevant": 0,
+    "type-only": 18
+   },
+   "exports": [
+    {
+     "name": "checkerboard",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "CheckerboardParams",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "cornerPin",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "CornerPinParams",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "CornerPinUvCoordinate",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "gridlines",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "GridlinesParams",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "lightLeak",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "LightLeakEffectParams",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "lightLeakEffectSchema",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "linearGradient",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "LinearGradientParams",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "linearGradientTint",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "LinearGradientTintParams",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "LinearGradientTintUvCoordinate",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "LinearGradientUvCoordinate",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "pattern",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "PatternOrigin",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "PatternParams",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "rings",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "RingsCenter",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "RingsParams",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "starburst",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "StarburstEffectParams",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "starburstEffectSchema",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "StarburstOrigin",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "tile",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "TileParams",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "zigzag",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "ZigzagDirection",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "ZigzagParams",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    }
+   ]
+  },
+  "@remotion/fonts": {
+   "version": "4.0.540",
+   "exportCount": 3,
+   "runtimeExports": 1,
+   "counts": {
+    "used": 0,
+    "partially": 0,
+    "custom-equivalent": 1,
+    "other-studio-only": 0,
+    "missing": 0,
+    "unsupported-web-renderer": 0,
+    "not-relevant": 0,
+    "type-only": 2
+   },
+   "exports": [
+    {
+     "name": "FontFormat",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "loadFont",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "templates/brandFont.ts + embeddedFontRegistry load fonts (FontFace); only the timeline editor imports loadFont",
+     "basis": "override",
+     "areas": [
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "LoadFontOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    }
+   ]
+  },
+  "@remotion/google-fonts": {
+   "version": "4.0.540",
+   "exportCount": 3,
+   "runtimeExports": 1,
+   "counts": {
+    "used": 0,
+    "partially": 0,
+    "custom-equivalent": 1,
+    "other-studio-only": 0,
+    "missing": 0,
+    "unsupported-web-renderer": 0,
+    "not-relevant": 0,
+    "type-only": 2
+   },
+   "exports": [
+    {
+     "name": "FontInfo",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "getAvailableFonts",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "fontRecommend.ts + brandFont.ts choose and load fonts from the bundled/brand catalog",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "GoogleFont",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    }
+   ]
+  },
+  "@remotion/install-whisper-cpp": {
+   "version": "4.0.540",
+   "exportCount": 11,
+   "runtimeExports": 5,
+   "counts": {
+    "used": 0,
+    "partially": 0,
+    "custom-equivalent": 0,
+    "other-studio-only": 0,
+    "missing": 0,
+    "unsupported-web-renderer": 0,
+    "not-relevant": 5,
+    "type-only": 6
+   },
+   "exports": [
+    {
+     "name": "ConvertToCaptionCaption",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "convertToCaptions",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "Node-only (spawns whisper.cpp); the app is browser-only",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "downloadWhisperModel",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "Node-only (spawns whisper.cpp); the app is browser-only",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "installWhisperCpp",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "Node-only (spawns whisper.cpp); the app is browser-only",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "Language",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "OnProgress",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "toCaptions",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "Node-only (spawns whisper.cpp); the app is browser-only",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "transcribe",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "Node-only (spawns whisper.cpp); the app is browser-only",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "TranscribeOnProgress",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "TranscriptionJson",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "WhisperModel",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    }
+   ]
+  },
+  "@remotion/layout-utils": {
+   "version": "4.0.540",
+   "exportCount": 6,
+   "runtimeExports": 4,
+   "counts": {
+    "used": 1,
+    "partially": 0,
+    "custom-equivalent": 3,
+    "other-studio-only": 0,
+    "missing": 0,
+    "unsupported-web-renderer": 0,
+    "not-relevant": 0,
+    "type-only": 2
+   },
+   "exports": [
+    {
+     "name": "Dimensions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": [
+      "recorder-studio"
+     ]
+    },
+    {
+     "name": "fillTextBox",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "preview/textLayout.ts layoutText bisects on measureText with role limits and an injectable measurer; official functions not called",
+     "basis": "override",
+     "areas": [
+      "recorder-studio"
+     ]
+    },
+    {
+     "name": "fitText",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "preview/textLayout.ts layoutText bisects on measureText with role limits and an injectable measurer; official functions not called",
+     "basis": "override",
+     "areas": [
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "fitTextOnNLines",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "preview/textLayout.ts layoutText bisects on measureText with role limits and an injectable measurer; official functions not called",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "measureText",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "recorder-studio",
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "TextTransform",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    }
+   ]
+  },
+  "@remotion/light-leaks": {
+   "version": "4.0.540",
+   "exportCount": 6,
+   "runtimeExports": 4,
+   "counts": {
+    "used": 1,
+    "partially": 0,
+    "custom-equivalent": 0,
+    "other-studio-only": 0,
+    "missing": 3,
+    "unsupported-web-renderer": 0,
+    "not-relevant": 0,
+    "type-only": 2
+   },
+   "exports": [
+    {
+     "name": "lightLeak",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "Look panel uses the deprecated <LightLeak> component; the lightLeak() effect was not evaluated",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "LightLeak",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "LightLeakEffectParams",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "lightLeakEffectSchema",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "Look panel uses the deprecated <LightLeak> component; the lightLeak() effect was not evaluated",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "LightLeakInternals",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "Look panel uses the deprecated <LightLeak> component; the lightLeak() effect was not evaluated",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "LightLeakProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    }
+   ]
+  },
+  "@remotion/lottie": {
+   "version": "4.0.540",
+   "exportCount": 4,
+   "runtimeExports": 2,
+   "counts": {
+    "used": 1,
+    "partially": 0,
+    "custom-equivalent": 1,
+    "other-studio-only": 0,
+    "missing": 0,
+    "unsupported-web-renderer": 0,
+    "not-relevant": 0,
+    "type-only": 2
+   },
+   "exports": [
+    {
+     "name": "getLottieMetadata",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "preview/lottie.ts validateLottie reads fr/w/h/ip/op itself",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "Lottie",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "timeline-editor",
+      "apps"
+     ]
+    },
+    {
+     "name": "LottieAnimationData",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": [
+      "personalization"
+     ]
+    },
+    {
+     "name": "LottieProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    }
+   ]
+  },
+  "@remotion/media": {
+   "version": "4.0.540",
+   "exportCount": 14,
+   "runtimeExports": 6,
+   "counts": {
+    "used": 2,
+    "partially": 0,
+    "custom-equivalent": 0,
+    "other-studio-only": 0,
+    "missing": 0,
+    "unsupported-web-renderer": 0,
+    "not-relevant": 4,
+    "type-only": 8
+   },
+   "exports": [
+    {
+     "name": "Audio",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "recorder-studio",
+      "timeline-editor",
+      "apps"
+     ]
+    },
+    {
+     "name": "AudioForPreview",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "Experimental/internal",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "AudioProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": [
+      "apps"
+     ]
+    },
+    {
+     "name": "experimental_Audio",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "Experimental/internal",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "experimental_Video",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "Experimental/internal",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "FallbackHtml5AudioProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "FallbackOffthreadVideoProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "getTargetSampleRate",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "Experimental/internal",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "MaxCanvasSinkFrameSize",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "MediaErrorAction",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "MediaRequestInit",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Video",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "recorder-studio",
+      "timeline-editor",
+      "other-src",
+      "apps"
+     ]
+    },
+    {
+     "name": "VideoObjectFit",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "VideoProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": [
+      "recorder-studio",
+      "apps"
+     ]
+    }
+   ]
+  },
+  "@remotion/media-utils": {
+   "version": "4.0.540",
+   "exportCount": 22,
+   "runtimeExports": 12,
+   "counts": {
+    "used": 0,
+    "partially": 0,
+    "custom-equivalent": 7,
+    "other-studio-only": 1,
+    "missing": 4,
+    "unsupported-web-renderer": 0,
+    "not-relevant": 0,
+    "type-only": 10
+   },
+   "exports": [
+    {
+     "name": "audioBufferToDataUrl",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "AudioPanel decodes with Web Audio for the waveform and file length (stored as fileDuration); image sizes via imageLoadProbe",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "AudioData",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "createSmoothSvgPath",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "timeline-editor",
+     "basis": "import analysis",
+     "areas": [
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "getAudioData",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "AudioPanel decodes with Web Audio for the waveform and file length (stored as fileDuration); image sizes via imageLoadProbe",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "getAudioDuration",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "AudioPanel decodes with Web Audio for the waveform and file length (stored as fileDuration); image sizes via imageLoadProbe",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "getAudioDurationInSeconds",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "AudioPanel decodes with Web Audio for the waveform and file length (stored as fileDuration); image sizes via imageLoadProbe",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "getImageDimensions",
+     "kind": "function",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "AudioPanel decodes with Web Audio for the waveform and file length (stored as fileDuration); image sizes via imageLoadProbe",
+     "basis": "override",
+     "areas": [
+      "recorder-studio"
+     ]
+    },
+    {
+     "name": "getVideoMetadata",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "AudioPanel decodes with Web Audio for the waveform and file length (stored as fileDuration); image sizes via imageLoadProbe",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "getWaveformPortion",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "AudioPanel decodes with Web Audio for the waveform and file length (stored as fileDuration); image sizes via imageLoadProbe",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "ImageDimensions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "MediaUtilsAudioData",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "useAudioData",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "No audio-reactive visuals in personalization",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "UseAudioDataOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "useWindowedAudioData",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "No audio-reactive visuals in personalization",
+     "basis": "override",
+     "areas": [
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "UseWindowedAudioDataOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "UseWindowedAudioDataReturnValue",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "VideoData",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "VideoMetadata",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "visualizeAudio",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "No audio-reactive visuals in personalization",
+     "basis": "override",
+     "areas": [
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "VisualizeAudioOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "visualizeAudioWaveform",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "No audio-reactive visuals in personalization",
+     "basis": "override",
+     "areas": [
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "VisualizeAudioWaveformOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    }
+   ]
+  },
+  "@remotion/motion-blur": {
+   "version": "4.0.540",
+   "exportCount": 6,
+   "runtimeExports": 3,
+   "counts": {
+    "used": 1,
+    "partially": 0,
+    "custom-equivalent": 0,
+    "other-studio-only": 0,
+    "missing": 2,
+    "unsupported-web-renderer": 0,
+    "not-relevant": 0,
+    "type-only": 3
+   },
+   "exports": [
+    {
+     "name": "CameraMotionBlur",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "apps"
+     ]
+    },
+    {
+     "name": "CameraMotionBlurProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "HtmlInCanvasMotionBlur",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "HtmlInCanvasMotionBlurProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Trail",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "TrailProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    }
+   ]
+  },
+  "@remotion/paths": {
+   "version": "4.0.540",
+   "exportCount": 30,
+   "runtimeExports": 22,
+   "counts": {
+    "used": 3,
+    "partially": 0,
+    "custom-equivalent": 0,
+    "other-studio-only": 9,
+    "missing": 10,
+    "unsupported-web-renderer": 0,
+    "not-relevant": 0,
+    "type-only": 8
+   },
+   "exports": [
+    {
+     "name": "AbsoluteInstruction",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "BoundingBox",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "centerPath",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "CenterPathTarget",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "cutPath",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "evolvePath",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "extendViewBox",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "getBoundingBox",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "timeline-editor",
+     "basis": "import analysis",
+     "areas": [
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "getInstructionIndexAtLength",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "getLength",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "getPointAtLength",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "timeline-editor",
+     "basis": "import analysis",
+     "areas": [
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "getSubpaths",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "getTangentAtLength",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "timeline-editor",
+     "basis": "import analysis",
+     "areas": [
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "Instruction",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "interpolatePath",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "timeline-editor",
+     "basis": "import analysis",
+     "areas": [
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "interpolatePaths",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "InterpolatePathsOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "normalizePath",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "timeline-editor",
+     "basis": "import analysis",
+     "areas": [
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "parsePath",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "timeline-editor",
+     "basis": "import analysis",
+     "areas": [
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "Part",
+     "kind": "interface",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "PathInternals",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "ReducedInstruction",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "reduceInstructions",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "timeline-editor",
+     "basis": "import analysis",
+     "areas": [
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "resetPath",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "reversePath",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "timeline-editor",
+     "basis": "import analysis",
+     "areas": [
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "scalePath",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "serializeInstructions",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "translatePath",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "timeline-editor",
+     "basis": "import analysis",
+     "areas": [
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "warpPath",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "WarpPathFn",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    }
+   ]
+  },
+  "@remotion/player": {
+   "version": "4.0.540",
+   "exportCount": 22,
+   "runtimeExports": 3,
+   "counts": {
+    "used": 2,
+    "partially": 0,
+    "custom-equivalent": 0,
+    "other-studio-only": 0,
+    "missing": 0,
+    "unsupported-web-renderer": 0,
+    "not-relevant": 1,
+    "type-only": 19
+   },
+   "exports": [
+    {
+     "name": "CallbackListener",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": [
+      "apps"
+     ]
+    },
+    {
+     "name": "ErrorFallback",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": [
+      "apps"
+     ]
+    },
+    {
+     "name": "EventTypes",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Player",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "other-src",
+      "personalization",
+      "recorder-studio",
+      "timeline-editor",
+      "apps"
+     ]
+    },
+    {
+     "name": "PlayerInternals",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "Internal API",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "PlayerMethods",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "PlayerProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "PlayerPropsWithoutZod",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "PlayerRef",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": [
+      "other-src",
+      "personalization",
+      "recorder-studio",
+      "apps"
+     ]
+    },
+    {
+     "name": "RenderCustomControls",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "RenderFullscreenButton",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "RenderLoading",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "RenderMuteButton",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "RenderPlayPauseButton",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "RenderPoster",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "RenderVolumeSlider",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Size",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Thumbnail",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "apps"
+     ]
+    },
+    {
+     "name": "ThumbnailMethods",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "ThumbnailProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "ThumbnailPropsWithoutZod",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "ThumbnailRef",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    }
+   ]
+  },
+  "@remotion/shapes": {
+   "version": "4.0.540",
+   "exportCount": 45,
+   "runtimeExports": 22,
+   "counts": {
+    "used": 7,
+    "partially": 0,
+    "custom-equivalent": 0,
+    "other-studio-only": 6,
+    "missing": 9,
+    "unsupported-web-renderer": 0,
+    "not-relevant": 0,
+    "type-only": 23
+   },
+   "exports": [
+    {
+     "name": "Arrow",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "ArrowProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Callout",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "CalloutProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Circle",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "apps",
+     "basis": "import analysis",
+     "areas": [
+      "apps"
+     ]
+    },
+    {
+     "name": "CircleProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Ellipse",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "apps",
+     "basis": "import analysis",
+     "areas": [
+      "apps"
+     ]
+    },
+    {
+     "name": "EllipseProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Heart",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "HeartProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Instruction",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "makeArrow",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization"
+     ]
+    },
+    {
+     "name": "MakeArrowProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "makeCallout",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "MakeCalloutProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "makeCircle",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization"
+     ]
+    },
+    {
+     "name": "MakeCircleProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "makeEllipse",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization"
+     ]
+    },
+    {
+     "name": "MakeEllipseOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "makeHeart",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "MakeHeartProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "makePie",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "MakePieProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "makePolygon",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization"
+     ]
+    },
+    {
+     "name": "MakePolygonProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "makeRect",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization"
+     ]
+    },
+    {
+     "name": "MakeRectOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "makeSpark",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "MakeSparkProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "makeStar",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization"
+     ]
+    },
+    {
+     "name": "MakeStarProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "makeTriangle",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization"
+     ]
+    },
+    {
+     "name": "MakeTriangleProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Pie",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "apps",
+     "basis": "import analysis",
+     "areas": [
+      "apps"
+     ]
+    },
+    {
+     "name": "PieProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Polygon",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "PolygonProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Rect",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "recorder-studio, apps",
+     "basis": "import analysis",
+     "areas": [
+      "recorder-studio",
+      "apps"
+     ]
+    },
+    {
+     "name": "RectProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Spark",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "SparkProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Star",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "apps",
+     "basis": "import analysis",
+     "areas": [
+      "apps"
+     ]
+    },
+    {
+     "name": "StarProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Triangle",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "recorder-studio, apps",
+     "basis": "import analysis",
+     "areas": [
+      "recorder-studio",
+      "apps"
+     ]
+    },
+    {
+     "name": "TriangleProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    }
+   ]
+  },
+  "@remotion/transitions": {
+   "version": "4.0.540",
+   "exportCount": 26,
+   "runtimeExports": 11,
+   "counts": {
+    "used": 0,
+    "partially": 0,
+    "custom-equivalent": 11,
+    "other-studio-only": 0,
+    "missing": 0,
+    "unsupported-web-renderer": 0,
+    "not-relevant": 0,
+    "type-only": 15
+   },
+   "exports": [
+    {
+     "name": "blurSlide",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "BlurSlideDirection",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "BlurSlideProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "crossZoom",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "CrossZoomProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "dreamyZoom",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "DreamyZoomProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "filmBurn",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "FilmBurnProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "HtmlInCanvasShader",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "HtmlInCanvasShaderDraw",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "HtmlInCanvasShaderDrawParams",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "linearBlur",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "LinearBlurProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "linearTiming",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template",
+     "basis": "override",
+     "areas": [
+      "upstream-templates",
+      "timeline-editor",
+      "apps"
+     ]
+    },
+    {
+     "name": "makeHtmlInCanvasPresentation",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "pushCut",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template",
+     "basis": "override",
+     "areas": [
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "PushCutProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "springTiming",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template",
+     "basis": "override",
+     "areas": [
+      "timeline-editor",
+      "apps"
+     ]
+    },
+    {
+     "name": "TransitionPresentation",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": [
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "TransitionPresentationComponentProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": [
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "TransitionSeries",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template",
+     "basis": "override",
+     "areas": [
+      "upstream-templates",
+      "timeline-editor",
+      "apps"
+     ]
+    },
+    {
+     "name": "TransitionSeriesOverlayProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "TransitionState",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "TransitionTiming",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "useTransitionProgress",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template",
+     "basis": "override",
+     "areas": []
+    }
+   ]
+  },
+  "@remotion/web-renderer": {
+   "version": "4.0.540",
+   "exportCount": 38,
+   "runtimeExports": 12,
+   "counts": {
+    "used": 3,
+    "partially": 8,
+    "custom-equivalent": 0,
+    "other-studio-only": 0,
+    "missing": 1,
+    "unsupported-web-renderer": 0,
+    "not-relevant": 0,
+    "type-only": 26
+   },
+   "exports": [
+    {
+     "name": "CanRenderIssue",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "canRenderMediaOnWeb",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "apps"
+     ]
+    },
+    {
+     "name": "CanRenderMediaOnWebOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": [
+      "personalization"
+     ]
+    },
+    {
+     "name": "CanRenderMediaOnWebResult",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": [
+      "personalization"
+     ]
+    },
+    {
+     "name": "EmittedArtifact",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "FrameRange",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "getDefaultAudioCodecForContainer",
+     "kind": "const",
+     "runtime": true,
+     "cls": "partially",
+     "note": "webExport.ts/exportFormats.ts probe canRenderMediaOnWeb and keep a codec fallback; these helper functions are not called directly",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "getDefaultContainerForCodec",
+     "kind": "const",
+     "runtime": true,
+     "cls": "partially",
+     "note": "webExport.ts/exportFormats.ts probe canRenderMediaOnWeb and keep a codec fallback; these helper functions are not called directly",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "getDefaultVideoCodecForContainer",
+     "kind": "const",
+     "runtime": true,
+     "cls": "partially",
+     "note": "webExport.ts/exportFormats.ts probe canRenderMediaOnWeb and keep a codec fallback; these helper functions are not called directly",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "getEncodableAudioCodecs",
+     "kind": "const",
+     "runtime": true,
+     "cls": "partially",
+     "note": "webExport.ts/exportFormats.ts probe canRenderMediaOnWeb and keep a codec fallback; these helper functions are not called directly",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "GetEncodableAudioCodecsOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "getEncodableVideoCodecs",
+     "kind": "const",
+     "runtime": true,
+     "cls": "partially",
+     "note": "webExport.ts/exportFormats.ts probe canRenderMediaOnWeb and keep a codec fallback; these helper functions are not called directly",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "GetEncodableVideoCodecsOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "getSupportedAudioCodecsForContainer",
+     "kind": "const",
+     "runtime": true,
+     "cls": "partially",
+     "note": "webExport.ts/exportFormats.ts probe canRenderMediaOnWeb and keep a codec fallback; these helper functions are not called directly",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "getSupportedVideoCodecsForContainer",
+     "kind": "const",
+     "runtime": true,
+     "cls": "partially",
+     "note": "webExport.ts/exportFormats.ts probe canRenderMediaOnWeb and keep a codec fallback; these helper functions are not called directly",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "HtmlInCanvasLayerOutcome",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "isAudioOnlyContainer",
+     "kind": "const",
+     "runtime": true,
+     "cls": "partially",
+     "note": "webExport.ts/exportFormats.ts probe canRenderMediaOnWeb and keep a codec fallback; these helper functions are not called directly",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "OnFrameCallback",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "renderFramesOnWeb",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "Per-frame rendering not used; export goes through renderMediaOnWeb",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "RenderFramesOnWebOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "renderMediaOnWeb",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "other-src",
+      "personalization",
+      "apps"
+     ]
+    },
+    {
+     "name": "RenderMediaOnWebOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": [
+      "personalization"
+     ]
+    },
+    {
+     "name": "RenderMediaOnWebProgress",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": [
+      "personalization",
+      "apps"
+     ]
+    },
+    {
+     "name": "RenderMediaOnWebProgressCallback",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "RenderMediaOnWebResult",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "renderStillOnWeb",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "other-src",
+      "personalization",
+      "apps"
+     ]
+    },
+    {
+     "name": "RenderStillOnWebEncodeOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "RenderStillOnWebImageFormat",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "RenderStillOnWebOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": [
+      "personalization"
+     ]
+    },
+    {
+     "name": "RenderStillOnWebResult",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": [
+      "personalization"
+     ]
+    },
+    {
+     "name": "WebRendererAudioCodec",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": [
+      "personalization"
+     ]
+    },
+    {
+     "name": "WebRendererContainer",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": [
+      "personalization"
+     ]
+    },
+    {
+     "name": "WebRendererHardwareAcceleration",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "WebRendererOnArtifact",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "WebRendererOutputTarget",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "WebRendererPageResponsiveness",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "WebRendererQuality",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "WebRendererVideoCodec",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": [
+      "personalization"
+     ]
+    }
+   ]
+  },
+  "@remotion/whisper-web": {
+   "version": "4.0.540",
+   "exportCount": 21,
+   "runtimeExports": 9,
+   "counts": {
+    "used": 0,
+    "partially": 0,
+    "custom-equivalent": 0,
+    "other-studio-only": 9,
+    "missing": 0,
+    "unsupported-web-renderer": 0,
+    "not-relevant": 0,
+    "type-only": 12
+   },
+   "exports": [
+    {
+     "name": "AvailableModel",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "canUseWhisperWeb",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "Template-generator captions worker; personalization has its own local engine (localAI)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "CanUseWhisperWebResult",
+     "kind": "interface",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "deleteModel",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "Template-generator captions worker; personalization has its own local engine (localAI)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "downloadWhisperModel",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "Template-generator captions worker; personalization has its own local engine (localAI)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "DownloadWhisperModelOnProgress",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "DownloadWhisperModelParams",
+     "kind": "interface",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "DownloadWhisperModelProgress",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "DownloadWhisperModelResult",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "getAvailableModels",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "Template-generator captions worker; personalization has its own local engine (localAI)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "getLoadedModels",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "Template-generator captions worker; personalization has its own local engine (localAI)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "resampleTo16Khz",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "Template-generator captions worker; personalization has its own local engine (localAI)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "ResampleTo16KhzParams",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "toCaptions",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "Template-generator captions worker; personalization has its own local engine (localAI)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "transcribe",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "Template-generator captions worker; personalization has its own local engine (localAI)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "TranscribeParams",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "TranscriptionItemWithTimestamp",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "TranscriptionJson",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "WhisperWebLanguage",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "WhisperWebModel",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "WhisperWebUnsupportedReason",
+     "kind": "enum",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "Template-generator captions worker; personalization has its own local engine (localAI)",
+     "basis": "override",
+     "areas": []
+    }
+   ]
+  },
+  "@remotion/whisper-webgpu": {
+   "version": "4.0.540",
+   "exportCount": 34,
+   "runtimeExports": 14,
+   "counts": {
+    "used": 0,
+    "partially": 0,
+    "custom-equivalent": 0,
+    "other-studio-only": 14,
+    "missing": 0,
+    "unsupported-web-renderer": 0,
+    "not-relevant": 0,
+    "type-only": 20
+   },
+   "exports": [
+    {
+     "name": "canUseWhisperWebGpu",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "Template-generator worker; not personalization",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "CanUseWhisperWebGpuResult",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "clearStaleModels",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "Template-generator worker; not personalization",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "disposeWhisperModel",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "Template-generator worker; not personalization",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "DisposeWhisperModelOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "downloadWhisperModel",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "Template-generator worker; not personalization",
+     "basis": "override",
+     "areas": [
+      "other-src"
+     ]
+    },
+    {
+     "name": "DownloadWhisperModelOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "DownloadWhisperModelResult",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "getAvailableModels",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "Template-generator worker; not personalization",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "isWhisperModelCached",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "Template-generator worker; not personalization",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "IsWhisperModelCachedOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "loadWhisperModel",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "Template-generator worker; not personalization",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "LoadWhisperModelOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "LoadWhisperModelResult",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "OnWhisperWebGpuModelLoadProgress",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "removeWhisperModel",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "Template-generator worker; not personalization",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "RemoveWhisperModelOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "resampleTo16Khz",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "Template-generator worker; not personalization",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "ResampleTo16KhzOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "toCaptions",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "Template-generator worker; not personalization",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "ToCaptionsOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "ToCaptionsResult",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "transcribe",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "Template-generator worker; not personalization",
+     "basis": "override",
+     "areas": [
+      "other-src"
+     ]
+    },
+    {
+     "name": "TranscribeOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "WHISPER_WEBGPU_MODELS",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "Template-generator worker; not personalization",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "WHISPER_WEBGPU_SAMPLE_RATE",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "Template-generator worker; not personalization",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "WhisperModelDownloadProgress",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "WhisperWebGpuModel",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "WhisperWebGpuModelInfo",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "WhisperWebGpuModelLoadProgress",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "WhisperWebGpuTask",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "WhisperWebGpuTranscription",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "WhisperWebGpuUnsupportedReason",
+     "kind": "enum",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "Template-generator worker; not personalization",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "WhisperWebGpuWord",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    }
+   ]
+  },
+  "@remotion/zod-types": {
+   "version": "4.0.540",
+   "exportCount": 4,
+   "runtimeExports": 4,
+   "counts": {
+    "used": 1,
+    "partially": 0,
+    "custom-equivalent": 0,
+    "other-studio-only": 0,
+    "missing": 2,
+    "unsupported-web-renderer": 0,
+    "not-relevant": 1,
+    "type-only": 0
+   },
+   "exports": [
+    {
+     "name": "zColor",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "upstream-templates",
+      "timeline-editor",
+      "apps"
+     ]
+    },
+    {
+     "name": "zMatrix",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    },
+    {
+     "name": "ZodZypesInternals",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "Internal API",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "zTextarea",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "not imported anywhere in src/ or apps/",
+     "basis": "import analysis",
+     "areas": []
+    }
+   ]
+  },
+  "remotion": {
+   "version": "4.0.540",
+   "exportCount": 204,
+   "runtimeExports": 62,
+   "counts": {
+    "used": 20,
+    "partially": 0,
+    "custom-equivalent": 2,
+    "other-studio-only": 2,
+    "missing": 18,
+    "unsupported-web-renderer": 0,
+    "not-relevant": 20,
+    "type-only": 142
+   },
+   "exports": [
+    {
+     "name": "_InternalTypes",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "AbsoluteFill",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "upstream-templates",
+      "recorder-studio",
+      "timeline-editor",
+      "other-src",
+      "apps"
+     ]
+    },
+    {
+     "name": "AbsoluteFillLayout",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "AbsoluteFillProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "absoluteFillSchema",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "AnimatedImage",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "No personalization feature built on it (see capability matrix for the related feature row)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "AnimatedImageProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "AnyComposition",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "AnyZodObject",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "ArrayFieldSchema",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "ArrayItemFieldSchema",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Artifact",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "No personalization feature built on it (see capability matrix for the related feature row)",
+     "basis": "override",
+     "areas": [
+      "recorder-studio"
+     ]
+    },
+    {
+     "name": "assertValidInterpolateEasingOption",
+     "kind": "function",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "assertValidInterpolatePosterizeOption",
+     "kind": "function",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "AssetFieldSchema",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Audio",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "Deprecated/legacy media components; personalization renders audio/video with @remotion/media (Audio, Video)",
+     "basis": "override",
+     "areas": [
+      "apps"
+     ]
+    },
+    {
+     "name": "Backend",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "BundleCompositionState",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "BundleEvaluationState",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "BundleIndexState",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "BundleState",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "CalculateMetadataFunction",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": [
+      "upstream-templates",
+      "recorder-studio"
+     ]
+    },
+    {
+     "name": "cancelRender",
+     "kind": "function",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "recorder-studio",
+      "apps"
+     ]
+    },
+    {
+     "name": "CannotUpdateSequenceReason",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "CanUpdateEffectPropsResponse",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "CanUpdateEffectPropsResponseFalse",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "CanUpdateEffectPropsResponseTrue",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "CanUpdateSequencePropSource",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "CanUpdateSequencePropsResponse",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "CanUpdateSequencePropsResponseFalse",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "CanUpdateSequencePropsResponseTrue",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "CanUpdateSequencePropStatus",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "CanUpdateSequencePropStatusEasing",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "CanUpdateSequencePropStatusFalse",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "CanUpdateSequencePropStatusKeyframed",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "CanUpdateSequencePropStatusStatic",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "CanvasContent",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "CanvasImage",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "No personalization feature built on it (see capability matrix for the related feature row)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "CanvasImageProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "CaptionsFieldSchema",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Codec",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Composition",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "apps"
+     ]
+    },
+    {
+     "name": "CompositionManagerContext",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "CompositionProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "CompProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Config",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "continueRender",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "recorder-studio",
+      "timeline-editor",
+      "other-src",
+      "apps"
+     ]
+    },
+    {
+     "name": "createEffect",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "HTML-in-canvas / effect pipeline not evaluated against the web-renderer in this change",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "createEffectImplementation",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "HTML-in-canvas / effect pipeline not evaluated against the web-renderer in this change",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "CurrentScaleContextType",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "delayRender",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "recorder-studio",
+      "timeline-editor",
+      "other-src",
+      "apps"
+     ]
+    },
+    {
+     "name": "DelayRenderScope",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "DownloadBehavior",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "DragOverrides",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "DragOverrideValue",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Easing",
+     "kind": "class",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "upstream-templates",
+      "recorder-studio",
+      "timeline-editor",
+      "apps"
+     ]
+    },
+    {
+     "name": "EasingFunction",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "EasingSpringConfig",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "EffectApplyParams",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "EffectChainState",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "EffectDefinition",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "EffectDefinitionAndStack",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "EffectDescriptor",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "EffectDragOverrides",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "EffectFactory",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "EffectImplementation",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "EffectsOutputSize",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "EffectsProp",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Experimental",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "ExtrapolateType",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Folder",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "Studio sidebar grouping only",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "FolderContext",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "Studio sidebar grouping only",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "Freeze",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "timeline-editor",
+      "apps"
+     ]
+    },
+    {
+     "name": "GetDragOverrides",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "GetEffectDragOverrides",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "GetEffectPropStatuses",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "getHtmlInCanvasUnsupportedMessage",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "HTML-in-canvas / effect pipeline not evaluated against the web-renderer in this change",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "getInputProps",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps",
+     "basis": "override",
+     "areas": [
+      "apps"
+     ]
+    },
+    {
+     "name": "GetPropStatuses",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "getRemotionEnvironment",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "apps"
+     ]
+    },
+    {
+     "name": "getStaticFiles",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "HTML_IN_CANVAS_UNSUPPORTED_MESSAGE",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "HTML-in-canvas / effect pipeline not evaluated against the web-renderer in this change",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "Html5Audio",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "Deprecated/legacy media components; personalization renders audio/video with @remotion/media (Audio, Video)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "Html5Video",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "Deprecated/legacy media components; personalization renders audio/video with @remotion/media (Audio, Video)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "HtmlInCanvas",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "HTML-in-canvas / effect pipeline not evaluated against the web-renderer in this change",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "HtmlInCanvasOnInit",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "HtmlInCanvasOnInitCleanup",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "HtmlInCanvasOnPaint",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "HtmlInCanvasOnPaintParams",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "HtmlInCanvasPixelDensity",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "HtmlInCanvasProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "IFrame",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "No personalization feature built on it (see capability matrix for the related feature row)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "Img",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "upstream-templates",
+      "recorder-studio",
+      "timeline-editor",
+      "other-src",
+      "apps"
+     ]
+    },
+    {
+     "name": "ImgProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": [
+      "recorder-studio"
+     ]
+    },
+    {
+     "name": "Interactive",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "No personalization feature built on it (see capability matrix for the related feature row)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "InteractiveBaseProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "InteractiveCropProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "InteractivePremountProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "InteractiveProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "InteractiveTransformProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "InteractivitySchema",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "InteractivitySchemaField",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Internals",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization"
+     ]
+    },
+    {
+     "name": "interpolate",
+     "kind": "function",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "upstream-templates",
+      "recorder-studio",
+      "timeline-editor",
+      "apps"
+     ]
+    },
+    {
+     "name": "interpolateColors",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "recorder-studio",
+      "timeline-editor",
+      "apps"
+     ]
+    },
+    {
+     "name": "InterpolateColorsOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "InterpolateOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "InterpolateOutputOption",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "InterpolateOutputType",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "isHtmlInCanvasSupported",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "HTML-in-canvas / effect pipeline not evaluated against the web-renderer in this change",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "JsxComponentIdentity",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "LayoutAndStyle",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "LoggingContextValue",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "LogLevel",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Loop",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Audio loop is computed in preview/audioMix.ts; Lottie loop in LottieLayer; no <Loop> wrapper",
+     "basis": "override",
+     "areas": [
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "LoopDisplay",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "LoopVolumeCurveBehavior",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "measureSpring",
+     "kind": "function",
+     "runtime": true,
+     "cls": "missing",
+     "note": "No personalization feature built on it (see capability matrix for the related feature row)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "MediaPlaybackError",
+     "kind": "class",
+     "runtime": true,
+     "cls": "missing",
+     "note": "No personalization feature built on it (see capability matrix for the related feature row)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "MediaVolumeContextValue",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "MultiBackendEffectDefinition",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "OffthreadVideo",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "Server-render video component; personalization uses @remotion/media Video. Web-renderer acceptance of OffthreadVideo was not tested here",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "OffthreadVideoProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "OnVideoFrame",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "OriginalSourceLocation",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "OverrideIdsToNodePathsGettersContext",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "OverrideIdsToNodePathsSettersContext",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "OverrideIdToNodePaths",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "OverrideToNodePathGetters",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "OverrideToNodeSetters",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "PixelFormat",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "PlayableMediaTag",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "PlaybackRateContextValue",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "PreferredEffectBackend",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "prefetch",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "No personalization feature built on it (see capability matrix for the related feature row)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "PrefetchOnProgress",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "PreviewSize",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "PreviewSizeCtx",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "PropStatuses",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "random",
+     "kind": "const",
+     "runtime": true,
+     "cls": "custom-equivalent",
+     "note": "Film grain seeds per frame in LookLayers; no random() calls",
+     "basis": "override",
+     "areas": [
+      "upstream-templates",
+      "timeline-editor",
+      "apps"
+     ]
+    },
+    {
+     "name": "RandomSeed",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "registerRoot",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "apps"
+     ]
+    },
+    {
+     "name": "RemotionAudioContextState",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "RemotionAudioProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "RemotionEnvironment",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "RemotionMainVideoProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "RemotionOffthreadVideoProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "RemotionVideoProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "ResolvedStackLocation",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "RuntimeValueSnapshot",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "RuntimeValueStore",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "ScheduleAudioNodeOptions",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "ScheduleAudioNodeResult",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Sequence",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "upstream-templates",
+      "recorder-studio",
+      "timeline-editor",
+      "other-src",
+      "apps"
+     ]
+    },
+    {
+     "name": "SequenceControls",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "SequenceNodePath",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "SequenceProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "SequencePropsStatusRemapping",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "SequencePropsSubscriptionKey",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "SequencePropsWithoutDuration",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "SequenceRegistrationControls",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "SerializedJSONWithCustomFields",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Series",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "upstream-templates",
+      "personalization",
+      "timeline-editor",
+      "other-src"
+     ]
+    },
+    {
+     "name": "SetMediaVolumeContextValue",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "SetTimelineContextValue",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Solid",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "No personalization feature built on it (see capability matrix for the related feature row)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "SolidProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "SourceNumericValue",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "spring",
+     "kind": "function",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "upstream-templates",
+      "recorder-studio",
+      "timeline-editor",
+      "apps"
+     ]
+    },
+    {
+     "name": "SpringConfig",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": [
+      "upstream-templates"
+     ]
+    },
+    {
+     "name": "staticFile",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "upstream-templates",
+      "recorder-studio",
+      "timeline-editor",
+      "apps"
+     ]
+    },
+    {
+     "name": "StaticFile",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": [
+      "recorder-studio"
+     ]
+    },
+    {
+     "name": "Still",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "Still compositions are not used; stills are produced with renderStillOnWeb on the normal composition",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "StillProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "TCompMetadata",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "TComposition",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "TFolder",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "TimelineContextValue",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Track",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "No personalization feature built on it (see capability matrix for the related feature row)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "TrackProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "Translation",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "TRenderAsset",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "TSequence",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "useBufferState",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "No personalization feature built on it (see capability matrix for the related feature row)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "UseBufferState",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "useCurrentFrame",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "upstream-templates",
+      "recorder-studio",
+      "timeline-editor",
+      "other-src",
+      "apps"
+     ]
+    },
+    {
+     "name": "useCurrentScale",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "recorder-studio",
+     "basis": "import analysis",
+     "areas": [
+      "recorder-studio"
+     ]
+    },
+    {
+     "name": "useDelayRender",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "recorder-studio",
+      "timeline-editor"
+     ]
+    },
+    {
+     "name": "useIsInsideNonPremountFreeze",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "usePixelDensity",
+     "kind": "const",
+     "runtime": true,
+     "cls": "missing",
+     "note": "No personalization feature built on it (see capability matrix for the related feature row)",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "useRemotionEnvironment",
+     "kind": "const",
+     "runtime": true,
+     "cls": "other-studio-only",
+     "note": "recorder-studio, other-src, apps",
+     "basis": "import analysis",
+     "areas": [
+      "recorder-studio",
+      "other-src",
+      "apps"
+     ]
+    },
+    {
+     "name": "useVideoConfig",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
+     "areas": [
+      "personalization",
+      "upstream-templates",
+      "recorder-studio",
+      "timeline-editor",
+      "other-src",
+      "apps"
+     ]
+    },
+    {
+     "name": "VERSION",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps",
+     "basis": "override",
+     "areas": []
+    },
+    {
+     "name": "Video",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "Deprecated/legacy media components; personalization renders audio/video with @remotion/media (Audio, Video)",
+     "basis": "override",
+     "areas": [
+      "apps"
+     ]
+    },
+    {
+     "name": "VideoConfig",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "VideoConfigNumericBinding",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "VideoConfigNumericExpression",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "VideoConfigValues",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "VideoConfigWithSerializedProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "VideoImageFormat",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "VisibleFieldSchema",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "VolumeProp",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "WatchRemotionStaticFilesPayload",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "watchStaticFile",
+     "kind": "const",
+     "runtime": true,
+     "cls": "not-relevant",
+     "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps",
+     "basis": "override",
+     "areas": []
+    }
+   ]
+  },
+  "@remotion/rounded-text-box": {
+   "version": "4.0.540 (declared; not installed here)",
+   "exportCount": 1,
+   "runtimeExports": 1,
+   "counts": {
+    "used": 1,
+    "partially": 0,
+    "custom-equivalent": 0,
+    "other-studio-only": 0,
+    "missing": 0,
+    "unsupported-web-renderer": 0,
+    "not-relevant": 0,
+    "type-only": 0
+   },
+   "exports": [
+    {
+     "name": "createRoundedTextBox",
+     "kind": "unknown (package not installed in sandbox; name from imports)",
+     "runtime": true,
+     "cls": "used",
+     "note": "Text background (preview/textTypography.ts, TextBackgroundBox.tsx); package not installed in this sandbox, so this row comes from imports only",
+     "basis": "override",
+     "areas": [
+      "personalization"
+     ]
+    }
+   ]
+  }
+ }
+}
