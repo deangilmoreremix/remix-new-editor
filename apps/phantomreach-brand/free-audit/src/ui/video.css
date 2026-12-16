@@ -1,0 +1,12 @@
+/* The video report maker page; the colours and base styles come from app.css. */
+.vid { max-width: 760px; margin: 0 auto; }
+.vid h1 { margin: 0 0 6px; }
+.vid > p.muted { margin: 0 0 18px; }
+.vid-field { display: block; margin: 14px 0; font-weight: 600; }
+.vid-field input[type="text"], .vid-field select { display: block; width: 100%; max-width: 420px; margin-top: 6px; padding: 10px 12px; border: 1px solid var(--line, #2a2a2a); border-radius: 8px; background: #0b0b0b; color: inherit; font: inherit; }
+.vid-check { display: block; margin: 14px 0; font-weight: 600; }
+.vid-script { margin: 12px 0; color: #a3a3a3; }
+.vid-script ol { margin: 8px 0 0; padding-left: 22px; line-height: 1.5; }
+.vid-error { color: #f87171; font-weight: 600; }
+.vid-player { display: block; width: 100%; border-radius: 10px; background: #000; }
+@media (max-width: 480px) { .vid-field input[type="text"], .vid-field select { max-width: none; } }

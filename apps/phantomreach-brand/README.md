@@ -59,9 +59,27 @@ When the signed-in person has saved their own OpenAI key (in SmartVideo's API se
 
 **Changes since last time.** An audit of a site the person has audited before compares the first-screen screenshot with the previous one and shows what percentage differs, with the differences marked.
 
-**Not included** (deliberate): in-browser or on-pod AI models (Transformers.js, ONNX, WebLLM, llama.cpp) and OCR, because they need model downloads at runtime; OpenCV.js and MediaPipe, which do not help a website audit; video reports (Remotion has commercial licence conditions); FFmpeg; annotated-report editors (Konva, Fabric) and chart libraries (the report uses plain SVG and CSS bars and gauges); Crawlee, Scrapling, Linkinator, Pa11y, Unlighthouse and Web Vitals, whose jobs the crawler, axe-core and Lighthouse already do; and the optional keyed integrations (YouTube, PageSpeed, CrUX, Census, GeoNames, FRED, BLS, Gemini, Groq, OpenRouter, Search Console, Analytics), which upstream's Settings page and Audits already cover in part.
-**Not verified against real services** from the sandbox: every public API above, the TLS, DNS and RDAP checks, and the OpenAI and Ollama calls were tested with local fixtures and injected fakes only.
-Tests: `npm run test:phantomreach-free-audit` (132 tests: the fetch guard, the browser proxy, every check against fixture sites, the public-data sources, the summary and narrator, the job store and routes, and the browser worker against real Chromium where one is installed).
+**Client deliverables.** A finished audit can be downloaded as a Word report, a PowerPoint deck or an Excel workbook (`free-audit/src/export/`, built with `docx`, `pptxgenjs` and `exceljs`, all MIT; owner-only, two at a time). The "How it looks" card shows
+the desktop and phone first screens with **numbered markers** on the problems the browser found (images without alt text, small tap targets, tiny text, low-contrast text, sideways overflow), drawn with sharp, with a numbered key; the same pictures go into the Word and PowerPoint files.
+An **ROI estimate** card (visitors, conversion rate, expected lift, close rate, sale value) works out extra enquiries and revenue in the page, sends nothing anywhere and is labelled illustrative; the Excel file carries it as live formulas.
+
+**Market context (optional keys).** With an operator-set key on the pod the public footprint also shows YouTube channel figures (`YOUTUBE_API_KEY`, when the site links a channel), the US Census population and median household income for the business's ZIP (`CENSUS_API_KEY`, `CENSUS_ACS_YEAR`, default 2023),
+the nearest named place (`GEONAMES_USERNAME`) and US unemployment, consumer sentiment and consumer-price change (`FRED_API_KEY`; the BLS inflation figure also works without `BLS_API_KEY`, with lower limits). These are shared pod settings, not per person
+(SmartVideo's API settings have no slot for them). Each lookup is off without its key and says so; keys are checked for shape, travel only to their own service, and never enter a report or an error. Economic figures are cached for 12 hours.
+
+**Video report.** "Video report" on a finished audit opens `/_gate/free-audit/video?id=…`, which makes a short MP4 (score gauge, first screen, what is working, the top fixes, how to help, a call to action; the person can add their own name and closing line) **in their own browser** with Remotion's web renderer
+(`free-audit/video/`, bundled by esbuild into `src/ui/video/video.js` while the image is built; no server compute, nothing stored on the pod). It needs WebCodecs (Chrome or Edge 94+, Firefox 130+, Safari 26+) and falls back to WebM when H.264 cannot be encoded. An optional **voiceover** is made by the pod with the person's own OpenAI key
+(`POST …/voiceover`, owner-only, 10 an hour, spoken text always built from the audit itself, `OPENAI_TTS_MODEL` default `gpt-4o-mini-tts`); without a key the video is silent with the words on screen. The page has its own content policy: scripts only from our file (plus `wasm-unsafe-eval` for the MP3 decoder), inline styles
+(Remotion injects them while drawing), and `connect-src` only `'self'`, `blob:` and `https://www.remotion.pro`, to which Remotion sends its licence key, the page's host name and whether the render worked (no audit data), so the licence is metered. **Licence:** Remotion is source-available under its own licence, not open source.
+Set `REMOTION_LICENSE_KEY` to the operator's company-licence key; without it `free-license` is used, valid only for individuals and companies of up to three people. Verified in headless Chromium here (an H.264 MP4, and one with an AAC audio track).
+
+**Upstream's own AI writing, per person.** Phantom Reach's executive summary and recommendations read one OpenAI credential from the pod's environment. `patches/per-person-openai.mjs` is applied to a **copy** of `apps/phantomreach` inside the Docker build (the vendored folder stays byte-identical to upstream) so that provider takes the key
+of the person who started the audit from a per-request scope (`AsyncLocalStorage`), and never an environment key, OAuth token, organisation id or Codex login; `LLM_PROVIDER=openai` is set in the image. The gateway deletes every `x-pr-*` header a browser sends and adds `x-pr-openai-key` only on `POST /api/audit`, only from that person's own key in the in-memory store. With no saved key the audit still runs, with no AI.
+`npm run verify:phantomreach` also fails if the patch no longer fits an updated upstream. `patches/verify-person-key.mjs <patched build>` is a manual end-to-end check (two people's audits at once, a third with no key and a smuggled header, a stand-in OpenAI server): every AI call must carry its own person's key and none the pod's.
+
+**Not included** (deliberate): in-browser or on-pod AI models (Transformers.js, ONNX, WebLLM, llama.cpp) and OCR, because they need model downloads at runtime; OpenCV.js and MediaPipe, which do not help a website audit; FFmpeg; editors for the annotated pictures (Konva, Fabric) and chart libraries (the report uses plain SVG and CSS bars and gauges); Crawlee, Scrapling, Linkinator, Pa11y, Unlighthouse and Web Vitals, whose jobs the crawler, axe-core and Lighthouse already do; and the optional keyed integrations (YouTube, PageSpeed, CrUX, Census, GeoNames, FRED, BLS, Gemini, Groq, OpenRouter, Search Console, Analytics), which upstream's Settings page and Audits already cover in part.
+**Not verified against real services** from the sandbox: every public and keyed API above, the TLS, DNS and RDAP checks, and the OpenAI (summary, speech) and Ollama calls were tested with local fixtures and injected fakes only.
+Tests: `npm run test:phantomreach-free-audit` (177 tests: the fetch guard, the browser proxy, every check against fixture sites, the public-data sources, the summary and narrator, the job store and routes, the exports, the market-context lookups, the video script and routes, and the browser worker and the video maker against real Chromium where one is installed).
 
 ## Why a separate service behind a gateway
 
@@ -91,6 +109,9 @@ Not themed: the exported PDF / Word / PowerPoint / Excel reports (they use the c
 - **Data folder:** upstream keeps its SQLite files (audits, saved keys) in `<working directory>/data`, and only the encryption key under `PHANTOM_REACH_HOME`. The Dockerfile links
   `/app/service/data` to `/data`, so everything lives on the mounted disk. Without it a restart would lose the audits and the saved keys while the key file survived.
 
+- **Per-person AI key:** `patches/per-person-openai.mjs` patches a copy of two upstream files during the image build (see "Upstream's own AI writing, per person" above). It fails the build, writing nothing, if upstream moved the code it expects.
+- **Video bundle:** a separate build stage runs esbuild over `free-audit/video` and copies only `video.js` into the image; the build tools do not ship.
+
 ## Deploying
 
 Step by step (secret, deploy, proxy, DNS, the two sites' variables, first-run checks): [`docs/PHANTOMREACH_DEPLOYMENT.md`](../../docs/PHANTOMREACH_DEPLOYMENT.md).
@@ -110,9 +131,12 @@ docker run -p 3000:3000 -v phantomreach-data:/data \
 | `/data` volume | The SQLite databases (audits, saved keys) and the encryption key. Without a volume, everything is lost on restart |
 | `GOOGLE_PLACES_API_KEY`, … | Upstream's data-source keys (`apps/phantomreach/.env.example`); they can also be entered in the service's Settings page. **The AI narrative is different:** upstream's AI provider reads only environment variables (`LLM_PROVIDER`, default `anthropic`, with `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY`). A key typed into Settings is tested there but never reaches it (checked in the sources). Without an environment key an audit still completes, without the written summary |
 | `FREE_AUDIT=0`, `FREE_AUDIT_DIR` | Turn the free site audit off, or move where its finished audits are kept (default `/data/free-audits`, on the durable disk) |
+| `YOUTUBE_API_KEY`, `CENSUS_API_KEY`, `CENSUS_ACS_YEAR`, `GEONAMES_USERNAME`, `FRED_API_KEY`, `BLS_API_KEY` | Optional free-tier keys for the free audit's market context. Each lookup is off without its key (BLS works without one). Shared by everyone using the pod |
+| `REMOTION_LICENSE_KEY` | The operator's Remotion licence key for the video reports (default `free-license`, valid for individuals and companies of up to three people) |
+| `OPENAI_TTS_MODEL`, `OPENAI_MODEL` | Speech model for the video voiceover (default `gpt-4o-mini-tts`) and the model for the written summary (default `gpt-4o-mini`; upstream's own AI writing uses `OPENAI_MODEL` too, default `gpt-4.1`) |
 
 ## Updating upstream
 
 1. Clone upstream at the new commit and replace the contents of `apps/phantomreach` with it, leaving out the paths listed in `UPSTREAM.md`.
 2. Update the commit in `UPSTREAM.md` and `brand.json`.
-3. `npm run verify:phantomreach -- <clone>`, then build and run the upstream tests in `apps/phantomreach` (`npm ci && npm run verify:local`).
+3. `npm run verify:phantomreach -- <clone>` (this also proves the per-person key patch still applies), then build and run the upstream tests in `apps/phantomreach` (`npm ci && npm run verify:local`). Then build a patched copy and run `patches/verify-person-key.mjs` against it.

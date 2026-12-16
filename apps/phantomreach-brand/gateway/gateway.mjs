@@ -209,10 +209,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       try { browser = (await import('../free-audit/src/browser/client.mjs')).createBrowserClient(); } catch (e) { console.warn(`browser worker not used: ${e.message}`); }
       browserOn = Boolean(browser);
       // The written summary: a person's own OpenAI key (pushed to /_gate/key by their site's server, kept in memory), else the operator's local model.
-      const { createKeyStore, createNarrator } = await import('../free-audit/src/narrate.mjs');
+      const { createKeyStore, createNarrator, createSpeaker } = await import('../free-audit/src/narrate.mjs');
       keys = createKeyStore();
       const narrate = createNarrator({ keys, ollamaUrl: process.env.OLLAMA_URL || '', ollamaModel: process.env.OLLAMA_MODEL || 'llama3.2', openaiModel: process.env.OPENAI_MODEL || 'gpt-4o-mini' });
-      freeAudit = (frameAncestors) => createFreeAuditRoutes({ dir: process.env.FREE_AUDIT_DIR || '/data/free-audits', frameAncestors, auditOptions: { ...(browser ? { browser } : {}), keys: keyedConfig(process.env) }, narrate });
+      const speak = createSpeaker({ keys, model: process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts' });
+      freeAudit = (frameAncestors) => createFreeAuditRoutes({ dir: process.env.FREE_AUDIT_DIR || '/data/free-audits', frameAncestors, auditOptions: { ...(browser ? { browser } : {}), keys: keyedConfig(process.env) }, narrate,
+        // The video report's optional voiceover (the person's own OpenAI key only) and the Remotion licence key the operator holds ('free-license' by default).
+        speak, keys, remotionLicense: process.env.REMOTION_LICENSE_KEY || 'free-license' });
     } catch (e) { console.warn(`free site audit not loaded: ${e.message}`); }
   }
   createGatewayFromEnv(process.env, { freeAudit, keys }).listen(port, '0.0.0.0', () => console.log(`phantomreach gateway on :${port}${freeAudit ? ` (free site audit on${browserOn ? ', with browser checks' : ''})` : ''}`));

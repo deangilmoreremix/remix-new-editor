@@ -4,6 +4,10 @@
 //   GET    /_gate/free-audit/api/jobs        your recent audits
 //   GET    /_gate/free-audit/api/jobs/<id>   progress, then the report
 //   GET    /_gate/free-audit/api/jobs/<id>/assets/<name>   a screenshot from one of your audits (desktop-fold.jpg and so on)
+//   GET    /_gate/free-audit/api/jobs/<id>/export.<docx|pptx|xlsx>   a Word, PowerPoint or Excel file of one of your audits
+//   GET    /_gate/free-audit/video?id=<id>   the video report maker (renders in the person's own browser with Remotion's web renderer)
+//   GET    /_gate/free-audit/api/jobs/<id>/video-script   the scenes and words of that video
+//   POST   /_gate/free-audit/api/jobs/<id>/voiceover      an MP3 voiceover for it, made with the person's own OpenAI key (optional)
 //   DELETE /_gate/free-audit/api/jobs/<id>   remove one of your audits
 // An audit takes up to a minute and the Netlify proxy in front of the pod cuts requests at about 26 seconds, so audits run as background jobs and
 // the page polls. People only ever see their own audits.
@@ -16,6 +20,8 @@ import { docxBuffer } from './export/docx.mjs';
 import { pptxBuffer } from './export/pptx.mjs';
 import { xlsxBuffer } from './export/xlsx.mjs';
 import { FOLD_IMAGES } from './export/model.mjs';
+import { VOICES } from './narrate.mjs';
+import { videoScript } from './video-script.mjs';
 
 export const BASE = '/_gate/free-audit';
 const ID = /^[a-f0-9]{32}$/;
@@ -231,13 +237,27 @@ function readBody(req, limit = 4096) {
 }
 
 /** Builds the handler the gateway calls for everything under /_gate/free-audit. Returns { handle(req, res, session) -> boolean, store }. */
-export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, ...storeOptions } = {}) {
-  const jobs = store || createJobStore({ dir, ...storeOptions });
+export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, speak = null, keys = null, remotionLicense = 'free-license', now = Date.now, ...storeOptions } = {}) {
+  const jobs = store || createJobStore({ dir, now, ...storeOptions });
   const files = {};
   for (const [path, [name, type]] of Object.entries(ASSETS)) files[path] = { body: readFileSync(new URL(name, ASSET_DIR)), type };
+  // The video maker's script and styles ship with the code; its bundle (video/video.js) is built from video/ by build-video.mjs when the image is built.
+  const videoPage = readFileSync(new URL('video.html', ASSET_DIR));
+  files['/video.css'] = { body: readFileSync(new URL('video.css', ASSET_DIR)), type: 'text/css; charset=utf-8' };
+  try { files['/video.js'] = { body: readFileSync(new URL('video/video.js', ASSET_DIR)), type: 'text/javascript; charset=utf-8' }; } catch { /* not built: the page explains */ }
+  // Remotion's licence key is not a secret (it is sent to every browser that renders), but it is still only read from the operator's setting.
+  const license = /^(free-license|[A-Za-z0-9_-]{8,200})$/.test(String(remotionLicense)) ? String(remotionLicense) : 'free-license';
+  const voiceUse = new Map(); // owner -> start times of voiceovers, so one person cannot run up a large bill on their own key by accident
+  let voicing = 0;
   const page = readFileSync(new URL('index.html', ASSET_DIR));
   const common = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
   const pageCsp = `default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors ${frameAncestors}`;
+  // The video page renders in the browser: its own script, blob: URLs for the pictures, the voiceover and the finished video, and a blob: worker for decoding.
+  // Remotion's web renderer injects inline styles while it draws frames (they change on every run, so they cannot be allow-listed by hash); with
+  // script-src limited to our own file and every piece of text drawn as React text, inline styles are the one thing opened up. 'wasm-unsafe-eval' lets
+  // the MP3 decoder (WebAssembly) in Remotion's media package start for a voiceover; it allows WebAssembly only, not eval() of text. It also reports each
+  // render to Remotion (licence key, this site's host name and whether it worked; no audit data) so the licence can be metered, hence www.remotion.pro.
+  const videoCsp = `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' blob: https://www.remotion.pro; worker-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors ${frameAncestors}`;
 
   const json = (res, status, body) => { const s = JSON.stringify(body); res.writeHead(status, { ...common, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(s), ...(status === 413 ? { Connection: 'close' } : {}) }); res.end(s); };
 
@@ -271,6 +291,40 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, .
         res.writeHead(200, { ...common, 'Content-Type': f.type, 'Content-Disposition': `attachment; filename="${f.name}"`, 'Cache-Control': 'no-store', 'Content-Length': f.buf.length });
         return res.end(f.buf);
       }
+      const vs = /^\/api\/jobs\/([a-f0-9]{32})\/video-script$/.exec(rest);
+      if (vs && req.method === 'GET') {
+        const j = jobs.get(session.sub, vs[1]);
+        const script = j && j.status === 'done' ? videoScript(j.report) : null;
+        if (!script) return json(res, 404, { error: 'NOT_FOUND', message: j && j.status === 'done' ? 'This audit has too little in it to make a video.' : 'No such finished audit.' });
+        const canVoice = Boolean(speak && keys && keys.get(session.sub));
+        return json(res, 200, { script, canVoice, licenseKey: license, voices: VOICES });
+      }
+      const vo = /^\/api\/jobs\/([a-f0-9]{32})\/voiceover$/.exec(rest);
+      if (vo && req.method === 'POST') {
+        const j = jobs.get(session.sub, vo[1]);
+        const script = j && j.status === 'done' ? videoScript(j.report) : null;
+        if (!script) return json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
+        if (!speak) throw new Refusal(404, 'NO_VOICE', 'Voiceovers are not switched on for this service.');
+        let body = {};
+        try { const t = await readBody(req); body = t ? JSON.parse(t) : {}; } catch (e) { if (e instanceof Refusal) throw e; throw new Refusal(400, 'BAD_REQUEST', 'Send { "voice": "alloy" }.'); }
+        const owner = ownerOf(session.sub);
+        const t0 = now();
+        const times = (voiceUse.get(owner) || []).filter((x) => t0 - x < 3_600_000);
+        if (times.length >= 10) throw new Refusal(429, 'RATE_LIMIT', 'You can make 10 voiceovers an hour. Try again a little later.');
+        if (voicing >= 3) throw new Refusal(503, 'BUSY', 'Other voiceovers are being made. Try again in a few seconds.');
+        voicing++;
+        try {
+          // The words are always the ones built from the audit itself, never text sent by the page.
+          const out = await speak(session.sub, script.narration, typeof body.voice === 'string' ? body.voice : 'alloy');
+          if (!out || !out.audio) {
+            const status = out && out.code === 'NO_KEY' ? 409 : out && out.code === 'REJECTED' ? 401 : out && out.code === 'LIMITED' ? 429 : 502;
+            throw new Refusal(status, (out && out.code) || 'FAILED', (out && out.note) || 'The voiceover could not be created.');
+          }
+          times.push(t0); voiceUse.set(owner, times);
+          res.writeHead(200, { ...common, 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store', 'Content-Length': out.audio.length });
+          return res.end(out.audio);
+        } finally { voicing--; }
+      }
       if (m && req.method === 'DELETE') return jobs.remove(session.sub, m[1]) ? json(res, 200, { ok: true }) : json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
       return json(res, 404, { error: 'NOT_FOUND', message: 'Not found.' });
     } catch (e) {
@@ -286,6 +340,9 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, .
     if (rest === '/' && (req.method === 'GET' || req.method === 'HEAD')) {
       res.writeHead(200, { ...common, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': pageCsp, 'Content-Length': page.length });
       res.end(req.method === 'HEAD' ? undefined : page);
+    } else if (rest === '/video' && (req.method === 'GET' || req.method === 'HEAD')) {
+      res.writeHead(200, { ...common, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': videoCsp, 'Content-Length': videoPage.length });
+      res.end(req.method === 'HEAD' ? undefined : videoPage);
     } else if (files[rest] && (req.method === 'GET' || req.method === 'HEAD')) {
       res.writeHead(200, { ...common, 'Content-Type': files[rest].type, 'Cache-Control': 'private, max-age=300', 'Content-Length': files[rest].body.length });
       res.end(req.method === 'HEAD' ? undefined : files[rest].body);

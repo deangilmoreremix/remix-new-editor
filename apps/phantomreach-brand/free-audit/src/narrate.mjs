@@ -70,3 +70,31 @@ export function createNarrator({ keys, ollamaUrl = '', ollamaModel = 'llama3.2',
     return null;
   };
 }
+
+export const VOICES = ['alloy', 'ash', 'coral', 'nova', 'onyx', 'sage'];
+const SPEECH_MAX_BYTES = 6_000_000;
+
+/**
+ * Returns async (sub, text, voice) => { audio: Buffer } | { note } for the video report's optional voiceover. Only a person's own OpenAI key is used
+ * (the one their site's server put in the key store); with none saved there is no voiceover, never a fallback to the operator's.
+ */
+export function createSpeaker({ keys, model = 'gpt-4o-mini-tts', fetchImpl = fetch, timeoutMs = 60_000 } = {}) {
+  return async function speak(sub, text, voice = 'alloy') {
+    const key = keys && sub ? keys.get(sub) : null;
+    if (!key) return { note: 'Add your OpenAI key in your API settings to use a voiceover.', code: 'NO_KEY' };
+    const input = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 3000);
+    if (!input) return { note: 'There is nothing to say yet.', code: 'EMPTY' };
+    try {
+      const r = await fetchImpl('https://api.openai.com/v1/audio/speech', {
+        method: 'POST', headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ model, voice: VOICES.includes(voice) ? voice : 'alloy', input, response_format: 'mp3' }), signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (r.status === 401 || r.status === 403) { keys.delete(sub); return { note: 'OpenAI did not accept your API key. Check the key in your API settings.', code: 'REJECTED' }; }
+      if (r.status === 429) return { note: 'OpenAI says you have used up your rate limit or credit. Try again later.', code: 'LIMITED' };
+      if (!r.ok) return { note: 'The voiceover could not be created just now (OpenAI did not answer).', code: 'FAILED' };
+      const buf = Buffer.from(await r.arrayBuffer());
+      if (!buf.length || buf.length > SPEECH_MAX_BYTES) return { note: 'The voiceover could not be created just now.', code: 'FAILED' };
+      return { audio: buf };
+    } catch { return { note: 'The voiceover could not be created just now (OpenAI did not answer).', code: 'FAILED' }; }
+  };
+}

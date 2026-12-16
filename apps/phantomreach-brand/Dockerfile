@@ -21,6 +21,15 @@ COPY phantomreach-brand/next.config.js ./next.config.js
 RUN npm run build && npm prune --omit=dev && npm install --no-save --omit=dev --no-audit --no-fund react@$PR_REACT react-dom@$PR_REACT \
  && node -e "const v=require('react/package.json').version; if(!v.startsWith('19.')){console.error('react is '+v);process.exit(1)}"
 
+# The video report maker's browser bundle (React, Remotion and its web renderer in one file), built with esbuild from free-audit/video. Only the finished
+# file is copied into the final image, so none of these build tools or their dependencies ship.
+FROM node:22-bookworm-slim AS video
+WORKDIR /app/free-audit
+COPY phantomreach-brand/free-audit/package.json phantomreach-brand/free-audit/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY phantomreach-brand/free-audit/video/ ./video/
+RUN node video/build-video.mjs && test -s src/ui/video/video.js
+
 FROM node:22-bookworm-slim
 # tini reaps child processes and passes signals on; setpriv (util-linux) lets start.sh drop root after it has fixed the /data disk's owner.
 # chromium and fonts are for the browser worker (screenshots, Lighthouse, colour contrast), which runs as its own "browser" user (see start.sh).
@@ -35,6 +44,7 @@ COPY phantomreach-brand/gateway/gateway.mjs phantomreach-brand/gateway/ssoToken.
 COPY phantomreach-brand/free-audit/package.json phantomreach-brand/free-audit/package-lock.json /app/free-audit/
 RUN cd /app/free-audit && npm ci --omit=dev --no-audit --no-fund
 COPY phantomreach-brand/free-audit/src/ /app/free-audit/src/
+COPY --from=video /app/free-audit/src/ui/video/video.js /app/free-audit/src/ui/video/video.js
 # The SmartVideo look for the vendored UI, injected into every page by the gateway (built by theme/build-theme.mjs).
 COPY phantomreach-brand/theme/theme.css /app/gateway/theme.css
 COPY phantomreach-brand/start.sh /app/start.sh
