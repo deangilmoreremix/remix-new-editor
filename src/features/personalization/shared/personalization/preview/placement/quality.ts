@@ -30,6 +30,7 @@ import { COLLISION_RATIO } from './collisions'
 import { collidingFixed } from './fixedBoxes'
 import { boxOf, samplesFor, visibleSeconds, worstContrast } from './engine'
 import { hasTextScrim, peakFromLuminance, scrimAlphaOverBox, scrimForBox } from '../scrim'
+import { layoutQualityScore } from './layoutQa'
 import type { PlacementInput, PlacementLayer, QualityIssue, QualityReport } from './types'
 
 const MIN_CONTRAST = 3
@@ -238,6 +239,7 @@ export function evaluateLayoutQuality(input: PlacementInput): QualityReport {
     status: hasCritical || hasAdjust ? 'needs-adjustment' : hasReview ? 'review-required' : 'ready',
     issues,
     blocksExport: hasCritical,
+    score: layoutQualityScore(issues),
     notes: [BAKED_IN_NOTE],
     analysis: {
       protectedZones: input.zones.length,
