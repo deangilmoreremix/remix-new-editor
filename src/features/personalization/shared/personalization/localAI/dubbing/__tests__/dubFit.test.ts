@@ -43,6 +43,13 @@ describe('dub duration fitting', () => {
     expect(spoken.some((x) => x.endsWith(AR))).toBe(true) // the full wording was spoken and measured first
     expect(spoken.some((x) => x.endsWith(s.text))).toBe(true)
   })
+  it('shortens before it extends: a line that would fit only by running on is still shortened first', async () => {
+    const r = await run({ maxExtendSec: 3 })
+    expect(r.segments[0].shortenedFrom).toBe(AR)
+    const order = r.segments[0].steps.map((x) => x.strategy)
+    expect(order[0]).toBe('shorten')
+    if (order.includes('extend-scene')) expect(order.indexOf('shorten')).toBeLessThan(order.indexOf('extend-scene'))
+  })
   it('does not change the wording when shortening is switched off', async () => {
     const r = await run({ shorten: false })
     expect(r.segments[0].text).toBe(AR); expect(r.segments[0].shortenedFrom).toBeUndefined()

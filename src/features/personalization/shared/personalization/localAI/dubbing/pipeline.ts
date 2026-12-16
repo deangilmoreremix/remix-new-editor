@@ -190,7 +190,7 @@ export async function dubInto(deps: DubDeps, a: Pick<Analysis, 'channels' | 'sam
     // 1. shorter wording, only when the line does not fit as spoken (names, prices, numbers, web addresses, tokens and `keep` are never touched)
     const keepHere = [...properNouns(seg.text), ...(o.keep ?? [])]
     const wording = await chooseWording({
-      text: t.text, language: o.target, keep: keepHere, roomSec: window + gapAfter, disabled: o.shorten === false,
+      text: t.text, language: o.target, keep: keepHere, roomSec: window, disabled: o.shorten === false, // the chain order: shorter wording first, before silence, speed or any run-on is considered
       measure: async (txt) => { const m = await say(txt, 1); return { ...m, sec: m.raw.length / m.rate, trimmableSec: Math.max(0, (m.raw.length - m.trimmed.length) / m.rate), text: txt } },
     })
     const lineText = wording.text

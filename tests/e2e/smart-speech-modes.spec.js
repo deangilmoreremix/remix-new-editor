@@ -105,7 +105,8 @@ test('Smart Speech modes reach generation and the timeline in the real Timeline 
       const t = (n.textContent || '').trim();
       if (!/^(Speech: |Anna: |Ben: |Welcome to Acme|Hi there|Thank you for watching|Anna|Ben)/.test(t) || n.parentElement.closest('.speech-modal')) continue;
       const r = n.parentElement.getBoundingClientRect();
-      out.push({ text: t.slice(0, 90), left: Math.round(r.left), visible: r.width > 0 });
+      const card = n.parentElement.closest('.clip-card'); const cr = card ? card.getBoundingClientRect() : null;
+      out.push({ text: t.slice(0, 90), left: Math.round(r.left), visible: r.width > 0, ...(cr && cr.width > 0 ? { cardLeft: Math.round(cr.left), cardRight: Math.round(cr.right) } : {}) });
     }
     return out;
   });
@@ -191,6 +192,18 @@ test('Smart Speech modes reach generation and the timeline in the real Timeline 
   const clips3 = await voiceClips();
   note('timeline clips after intro and outro', clips3);
   expect(clips3.some((c) => /Hi there, thanks for watching/.test(c.text))).toBe(true);
+  // no two voiceover clips overlap in time, on any track (the introduction used to be pinned at 0 s on top of the scene line): compare the clip cards' horizontal extents
+  const cards = [...new Map(clips3.filter((c) => c.cardLeft !== undefined).map((c) => [`${c.cardLeft}-${c.cardRight}`, c])).values()];
+  note('voiceover clip cards (px)', cards.map((c) => ({ text: c.text, left: c.cardLeft, right: c.cardRight })));
+  const overlaps = [];
+  for (let i = 0; i < cards.length; i++) for (let j = i + 1; j < cards.length; j++) { const a = cards[i], b = cards[j]; const w = Math.min(a.cardRight, b.cardRight) - Math.max(a.cardLeft, b.cardLeft); if (w > 2) overlaps.push({ a: a.text, b: b.text, overlapPx: w }); }
+  note('voiceover overlaps', overlaps);
+  expect(cards.length, 'every voiceover clip card was measured').toBeGreaterThanOrEqual(5);
+  expect(overlaps, 'voiceover clips must not overlap').toEqual([]);
+  // the editor's own quality check opens after an add only when something needs attention: it must not report an overlap
+  const qaText = await page.locator('[data-testid="timeline-qa"]').innerText().catch(() => '');
+  note('quality check after the bookends', qaText.replace(/\s+/g, ' ').slice(0, 500));
+  expect(qaText).not.toMatch(/overlap/i);
 
   // 6. what was spoken: real Whisper on the generated audio
   const toWav = (f) => { const wav = f.replace(/\.[^.]+$/, '') + '-16k.wav'; run('ffmpeg', ['-y', '-v', 'error', '-i', f, '-ac', '1', '-ar', '16000', wav]); return wav; };
