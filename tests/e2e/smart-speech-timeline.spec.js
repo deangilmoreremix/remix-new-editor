@@ -67,6 +67,22 @@ test(`Smart Speech (${PROVIDER}) in the real Timeline Editor exports an MP4 whos
   await page.screenshot({ path: path.join(OUT, 'tl-after-upload.png') });
   note('video uploaded');
 
+  // The upload lands in the media pool. Drag it onto the V1 track, the way a customer builds the sequence, so the export has the video.
+  const asset = page.getByText('source-video.mp4', { exact: false }).first();
+  const v1Label = page.getByText('V1', { exact: true }).first();
+  const lb = await v1Label.boundingBox();
+  const ab = await asset.boundingBox();
+  if (!lb || !ab) throw new Error('could not find the media pool item or the V1 track to drag between');
+  // drop at the start of the V1 lane (the lane begins right of the track buttons, at the 0:00 mark), so the video starts at 0
+  await page.mouse.move(ab.x + ab.width / 2, ab.y + ab.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(lb.x + 160, lb.y + lb.height / 2, { steps: 15 });
+  await page.mouse.up();
+  await page.waitForTimeout(3000);
+  await page.screenshot({ path: path.join(OUT, 'tl-after-drag.png') });
+  const clipsNow = await page.evaluate(() => (document.body.innerText.match(/(\d+) clips?/g) || []).join(' | ')).catch(() => '');
+  note('timeline after drag', clipsNow);
+
   // 3. Smart Speech from the Overlays lane
   await page.locator('[data-testid="overlay-lane"] button[aria-label^="Smart Speech"]').click({ timeout: 30000 });
   const modal = page.locator('.speech-modal');
@@ -139,7 +155,8 @@ test(`Smart Speech (${PROVIDER}) in the real Timeline Editor exports an MP4 whos
   note('downloaded', fs.statSync(file).size);
 
   // 6. inspect the real file, then the free-path check
-  verifyMp4(file, OUT, LINE, 'tl', note);
+  const res = verifyMp4(file, OUT, LINE, 'tl', note);
+  expect(Number(res.probe.format.duration), 'the export contains the uploaded 12 s video, not only the narration').toBeGreaterThan(10);
   fs.writeFileSync(path.join(OUT, 'tl-network-hosts.json'), JSON.stringify([...seen].sort(), null, 2));
   fs.writeFileSync(path.join(OUT, 'tl-run-log.json'), JSON.stringify(log, null, 2));
   expect(paid, `paid hosts contacted: ${paid.join(', ')}`).toEqual([]);
