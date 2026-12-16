@@ -204,7 +204,7 @@ for (const l of ['Token autocomplete', 'Missing-token detection', 'Pronunciation
 set('TST', 'Test A: free English narration MP4', IV, { src: 'tests/e2e/smart-speech-app.spec.js', tests: 'smart-speech-app.spec.js', ev: 'docs/evidence/smart-speech/real-app/README.txt: Piper in the browser, real app render, no inference host requested', rem: 'Personalization Modal path only; the timeline editor path is separate.' });
 
 // Real-window run
-set('TST', 'Test R: real browser UI', CN, { src: 'tests/e2e/smart-speech-app.spec.js, playwright.smart-speech.config.js', tests: 'smart-speech-app.spec.js (committed, passes)', ev: 'docs/evidence/smart-speech/real-app/README.txt', rem: 'Passes for the Personalization Modal with the studio sample video. Not yet: an uploaded video, the timeline editor, or the other brief workflows (translation, dubbing, batch through the app page).' });
+set('TST', 'Test R: real browser UI', IV, { src: 'tests/e2e/smart-speech-app.spec.js, tests/e2e/smart-speech-timeline.spec.js, playwright.smart-speech.config.js', tests: 'smart-speech-app.spec.js and smart-speech-timeline.spec.js (both committed, both pass)', ev: 'docs/evidence/smart-speech/real-app/README.txt (Personalization Modal) and docs/evidence/smart-speech/real-app-timeline/ (Timeline Editor: uploaded 12 s video dragged onto V1, Piper line added, Draft 720p export: h264+aac, 12.50 s, mean -25.6 dB, Whisper heard the line, no inference host)', rem: 'Timeline run used the Draft 720p preset on a warm dev server; the default 1080p preset on a cold server sat at 0% for 20 min in earlier runs and its cause was not isolated (see SMART_SPEECH_BLOCKERS.md).' });
 
 // HeadTTS
 const HEV = 'docs/evidence/smart-speech/headtts-run.txt, modal-headtts-qa.png, headtts-whisper.json';

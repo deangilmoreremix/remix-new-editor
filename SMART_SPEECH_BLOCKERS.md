@@ -91,3 +91,6 @@ Runs and verified in Chromium: VAD, offline ASR (Whisper tiny/base, SenseVoice),
 - **Whole-project `tsc` cannot run** because of a syntax error in an unrelated file (`apps/director/...Sidebar.tsx`); the new files were checked with vitest and eslint only.
 - **Playwright could not use the file chooser or the native save dialog headlessly:** ZIP streaming was tested with a file handle backed by the browser's private file system; CSV file upload was not driven (paste was).
 - **Dev server cache:** worktrees sharing one `node_modules` share Vite's dependency cache, which produces 504 "Outdated Optimize Dep" errors when several dev servers run; a private `cacheDir` fixes it.
+
+## Timeline export at the default 1080p preset (open, cause not isolated)
+Earlier timeline runs sat at "Rendering... 0%" for 20 minutes on the default 1080p/30 fps preset with the export runner posting no messages. With the Draft 720p preset and a warm dev server the same export finished in about 10 s. I did not retest the default preset after warming, so I cannot say whether it works in this sandbox (no GPU, shared 16 GB machine).

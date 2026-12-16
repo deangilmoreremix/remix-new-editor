@@ -18,3 +18,6 @@ Note on the real-app run: two earlier attempts timed out. The cause was in my te
 - `npm run lint`: 0 errors, 185 warnings; `check:docs` up to date (38 studios, 15 inside pages, 797 features).
 - `npm run build`: exit 0 (the Vite build finished in 3m 9s). The build prints stub notices for legacy `@material-ui/icons` imports; those were already there.
 - `npx vitest run src/lib/editor/agent`: 68 files, 742 tests pass. The personalization, guided and cinegen test folders were not re-run as a whole on the merge (a combined run timed out); the earlier known failures (`stepFindBusinessDeep`, `stepFindBusinessEditWithAi`, `useAllCutouts`, one `webExport.test.ts` case) are unrelated to this work.
+
+## Timeline Editor, real app (smart-speech-timeline.spec.js)
+PASSED (1 passed, 2.3 min). Uploaded 12 s video on V1 + Piper narration, Draft 720p export: h264 1280x720 + aac, 12.50 s, mean -25.6 dB / max -4.5 dB, Whisper-small heard the line, no paid inference host. Evidence: docs/evidence/smart-speech/real-app-timeline/. Draft preset and warm dev server only; default 1080p not proven.
