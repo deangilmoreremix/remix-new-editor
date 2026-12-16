@@ -74,7 +74,8 @@ export function TranslatePanel({ defaultOpen = false }: { defaultOpen?: boolean 
           </div>
           {result && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {!result.ok && <div role="alert" data-testid="translate-lost" style={{ color: '#fcd34d', fontSize: 11 }}>The translation lost: {result.lost.join(', ')}. Fix the text below before using it.</div>}
+              {result.lost.length > 0 && <div role="alert" data-testid="translate-lost" style={{ color: '#fcd34d', fontSize: 11 }}>The translation lost: {result.lost.join(', ')}. Fix the text below before using it.</div>}
+              {(result.quality?.length ?? 0) > 0 && <div role="alert" data-testid="translate-quality" style={{ color: '#fcd34d', fontSize: 11 }}>{(result.quality ?? []).map((q) => q.message).join(' ')} Check and fix the text below before using it.</div>}
               <label style={labelStyle} htmlFor="translate-out">Translation (edit it, machine translation can miss domain words like “quote” or “appointment”)</label>
               <textarea id="translate-out" data-testid="translate-out" rows={3} value={out} onChange={(e) => setOut(e.target.value)} style={{ ...inputStyle, padding: 8, resize: 'vertical' }} />
               <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
