@@ -15,6 +15,7 @@ import { chip } from './designerUi';
 import DesignerStage from './DesignerStage';
 import LayerPanel from './LayerPanel';
 import Inspector from './Inspector';
+import { alignLayer, copyLayer, copiedLayer, flipLayer, pasteLayer, type AlignTo } from './layerOps';
 import type { PictureTool } from './PictureTools';
 import { runAiTool, runFreeTool } from './pictureTools';
 import BackgroundControls from './BackgroundControls';
@@ -257,6 +258,17 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
     commit(r.project);
     setSelectedId(r.id);
   }, [commit]);
+  const [hasCopy, setHasCopy] = useState(() => !!copiedLayer());
+  const [zoom, setZoom] = useState(1);
+  const onCopy = useCallback((id: string) => { if (copyLayer(projectRef.current, id)) setHasCopy(true); }, []);
+  const onPaste = useCallback(() => {
+    const r = pasteLayer(projectRef.current);
+    if (!r.id) return;
+    commit(r.project);
+    setSelectedId(r.id);
+  }, [commit]);
+  const onAlign = useCallback((id: string, to: AlignTo) => commit(alignLayer(projectRef.current, id, to)), [commit]);
+  const onFlip = useCallback((id: string, axis: 'x' | 'y') => commit(flipLayer(projectRef.current, id, axis)), [commit]);
   const onMove = useCallback((id: string, dir: MoveDirection) => commit(moveLayer(projectRef.current, id, dir)), [commit]);
   const onToggle = useCallback((id: string, key: 'locked' | 'hidden') => {
     const layer = projectRef.current.layers.find((l) => l.id === id);
@@ -472,7 +484,12 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       <div className={compact ? 'grid gap-4' : 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]'}>
         {/* Sticky so the picture stays in view while the long Personalize / Checks panels scroll (side by side only). */}
         <div ref={stageRef} data-testid="designer-stage-wrap" className={compact ? `min-w-0 scroll-mt-2 space-y-2${templatesFirst ? ' order-2' : ''}` : 'min-w-0 space-y-2 lg:sticky lg:top-2 lg:self-start'}>
-          <DesignerStage project={project} assets={assets} selectedId={selectedId} onSelect={setSelectedId} onGestureStart={pushHistory} onChange={apply} onDelete={onDelete} onUndo={undo} onRedo={redo} />
+          <DesignerStage project={project} assets={assets} selectedId={selectedId} onSelect={setSelectedId} onGestureStart={pushHistory} onChange={apply} onDelete={onDelete} onUndo={undo} onRedo={redo} onCopy={onCopy} onPaste={onPaste} zoom={zoom} />
+          <div className="flex items-center justify-center gap-1" role="group" aria-label="Zoom" data-testid="designer-zoom">
+            {[1, 1.5, 2].map((z) => (
+              <button key={z} type="button" aria-pressed={zoom === z} onClick={() => setZoom(z)} className="rounded-lg px-2.5 py-1 text-[11px] text-white/70 transition-colors hover:bg-white/10 hover:text-white" style={{ background: zoom === z ? 'rgba(217,255,0,0.18)' : 'rgba(255,255,255,0.05)' }}>{z === 1 ? 'Fit' : `${z * 100}%`}</button>
+            ))}
+          </div>
           <p className="text-center text-[10px] text-white/30">Drag to move, use the squares to resize and the round knob to turn. Arrow keys nudge, Delete removes. Hold Shift to keep proportions or snap the angle.</p>
         </div>
 
@@ -492,11 +509,14 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
           {tab === 'layers' && (
             <div role="tabpanel" id="designer-panel-layers" aria-labelledby="designer-tab-layers" className="space-y-3">
               <PlayButtonPanel project={project} brand={applied.current?.data.brandColor} onChange={(n) => commit(n, 'play-button')} />
-              <LayerPanel project={project} selectedId={selectedId} onSelect={setSelectedId} onToggle={onToggle} onMove={onMove} onDuplicate={onDuplicate} onDelete={onDelete} />
+              <LayerPanel project={project} selectedId={selectedId} onSelect={setSelectedId} onToggle={onToggle} onMove={onMove} onDuplicate={onDuplicate} onDelete={onDelete} onCopy={onCopy} />
+              {hasCopy && (
+                <button type="button" data-testid="paste-layer" onClick={onPaste} className="w-full rounded-lg px-3 py-1.5 text-[11px] font-medium text-white/80 hover:bg-white/10" style={{ background: 'rgba(255,255,255,0.05)' }}>Paste copied layer</button>
+              )}
               {selected && (
                 <div className="pt-3" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
                   {selected.locked && <p className="mb-2 text-[10px] text-white/40">This layer is locked: unlock it to move it on the canvas.</p>}
-                  <Inspector layer={selected} onChange={(patch) => edit(selected.id, patch)} onTool={selected.kind === 'image' ? runTool : undefined} toolBusy={toolBusy} />
+                  <Inspector layer={selected} onChange={(patch) => edit(selected.id, patch)} onTool={selected.kind === 'image' ? runTool : undefined} toolBusy={toolBusy} onAlign={(to) => onAlign(selected.id, to)} onFlip={(axis) => onFlip(selected.id, axis)} />
                 </div>
               )}
             </div>

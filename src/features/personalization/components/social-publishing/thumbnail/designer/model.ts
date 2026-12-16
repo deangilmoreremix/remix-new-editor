@@ -43,6 +43,9 @@ export interface ImageLayer extends LayerBase {
   border?: { color: string; width: number } | null
   /** Which part of a cropped (cover) picture stays in view: 0 = left/top edge, 0.5 = centre (default), 1 = right/bottom. A face-friendly crop keeps y near 0.25. */
   focus?: { x: number; y: number } | null
+  /** Mirror the picture left-right and/or top-bottom (drawn mirrored; a shadow offset is mirrored with it). */
+  flipX?: boolean
+  flipY?: boolean
   /** Optional picture adjustments (100 = unchanged; blur in pixels). */
   adjust?: { brightness: number; contrast: number; saturation: number; blur: number } | null
 }

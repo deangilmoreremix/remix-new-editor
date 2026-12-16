@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, Image as ImageIcon, Lock, Shapes, Trash2, Type, Unlock } from 'lucide-react';
+import { ArrowDown, ArrowUp, ClipboardCopy, Copy, Eye, EyeOff, Image as ImageIcon, Lock, Shapes, Trash2, Type, Unlock } from 'lucide-react';
 import type { DesignProject, Layer, MoveDirection } from './model';
 
 export interface LayerPanelProps {
@@ -12,6 +12,7 @@ export interface LayerPanelProps {
   onMove: (id: string, dir: MoveDirection) => void;
   onDuplicate: (id: string) => void;
   onDelete: (id: string) => void;
+  onCopy?: (id: string) => void;
 }
 
 const KIND_ICON = { text: Type, image: ImageIcon, shape: Shapes } as const;
@@ -43,6 +44,7 @@ function Row({ layer, index, count, selected, ...p }: { layer: Layer; index: num
           <button type="button" className={iconBtn} onClick={() => p.onMove(layer.id, 'forward')} disabled={index === 0} aria-label={`Bring ${layer.name} forward`} title="Bring forward"><ArrowUp size={13} /></button>
           <button type="button" className={iconBtn} onClick={() => p.onMove(layer.id, 'backward')} disabled={index === count - 1} aria-label={`Send ${layer.name} backward`} title="Send backward"><ArrowDown size={13} /></button>
           <button type="button" className={iconBtn} onClick={() => p.onDuplicate(layer.id)} aria-label={`Duplicate ${layer.name}`} title="Duplicate"><Copy size={13} /></button>
+          {p.onCopy && <button type="button" className={iconBtn} onClick={() => p.onCopy?.(layer.id)} aria-label={`Copy ${layer.name}`} title="Copy (then Paste)"><ClipboardCopy size={13} /></button>}
           <button type="button" className={iconBtn} onClick={() => p.onDelete(layer.id)} aria-label={`Delete ${layer.name}`} title="Delete"><Trash2 size={13} /></button>
         </div>
       </div>

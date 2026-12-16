@@ -177,3 +177,7 @@ Code: `designer/BulkPanel.tsx` (screen) and `designer/personalized/bulk.ts` (tab
 ## Favorites and recently used layouts
 
 Every layout card in Personalize has a star. Starred layouts appear under **Your favorites** and the last six used under **Recently used**, above the suggestions (not while searching or filtering). They are kept in this browser only (template ids, nothing about contacts).
+
+## Copy, paste, align, flip and zoom
+
+In the Layers tab each layer has a copy button; "Paste copied layer" (or Ctrl/Cmd+V on the canvas) puts a nudged copy on top, and it also pastes into another design opened in the same tab. The layer's Align buttons snap it to an edge or the middle of the canvas. A picture can be flipped left-right or top-bottom (text and shapes are not mirrored). The Fit / 150% / 200% buttons under the canvas enlarge it inside a scrolling box; dragging still lands where you point. Group, multi-select, distribute and pan are not built yet.

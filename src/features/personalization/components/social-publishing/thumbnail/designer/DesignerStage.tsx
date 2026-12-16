@@ -28,11 +28,21 @@ export interface DesignerStageProps {
   onChange: (project: DesignProject) => void;
   onDelete: (id: string) => void;
   onUndo: () => void;
+  /** Ctrl/Cmd+C and Ctrl/Cmd+V on the canvas; leave out to turn the shortcuts off. */
+  onCopy?: (id: string) => void;
+  onPaste?: () => void;
+  /** Canvas size as a multiple of the fitted size (1 = fit). Above 1 the canvas scrolls inside its box. */
+  zoom?: number;
+  /** Ctrl/Cmd+C and Ctrl/Cmd+V on the canvas; leave out to turn the shortcuts off. */
+  onCopy?: (id: string) => void;
+  onPaste?: () => void;
+  /** Canvas size as a multiple of the fitted size (1 = fit). Above 1 the canvas scrolls inside its box. */
+  zoom?: number;
   onRedo: () => void;
 }
 
 /** The editing canvas: draws the project and turns pointer / keyboard input into layer changes. */
-export default function DesignerStage({ project, assets, selectedId, onSelect, onGestureStart, onChange, onDelete, onUndo, onRedo }: DesignerStageProps) {
+export default function DesignerStage({ project, assets, selectedId, onSelect, onGestureStart, onChange, onDelete, onUndo, onRedo, onCopy, onPaste, zoom = 1 }: DesignerStageProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const gesture = useRef<Gesture | null>(null);
@@ -105,7 +115,17 @@ export default function DesignerStage({ project, assets, selectedId, onSelect, o
       if (e.shiftKey) onRedo(); else onUndo();
       return;
     }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v' && onPaste) {
+      e.preventDefault();
+      onPaste();
+      return;
+    }
     if (!selected) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c' && onCopy) {
+      e.preventDefault();
+      onCopy(selected.id);
+      return;
+    }
     if (e.key === 'Delete' || e.key === 'Backspace') {
       e.preventDefault();
       if (!selected.locked) onDelete(selected.id);
@@ -122,7 +142,7 @@ export default function DesignerStage({ project, assets, selectedId, onSelect, o
   };
 
   return (
-    <div className="flex justify-center">
+    <div className={zoom > 1 ? 'overflow-auto rounded-lg' : 'flex justify-center'} style={zoom > 1 ? { maxHeight: '70vh' } : undefined} data-testid="designer-stage-scroll">
       <div
         ref={wrapRef}
         data-testid="designer-stage"
@@ -130,7 +150,7 @@ export default function DesignerStage({ project, assets, selectedId, onSelect, o
         tabIndex={0}
         aria-label="Thumbnail canvas. Drag layers to move them. Arrow keys nudge the selected layer, Delete removes it."
         className="relative select-none rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[#d9ff00]"
-        style={{ width: `min(100%, calc(62vh * ${project.width / project.height}))`, aspectRatio: `${project.width} / ${project.height}`, touchAction: 'none', background: '#000', cursor: 'default' }}
+        style={{ width: zoom > 1 ? `${Math.round(zoom * 100)}%` : `min(100%, calc(62vh * ${project.width / project.height}))`, aspectRatio: `${project.width} / ${project.height}`, touchAction: 'none', background: '#000', cursor: 'default' }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endGesture}

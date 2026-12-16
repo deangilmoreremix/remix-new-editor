@@ -21,7 +21,7 @@ The designer lives in `src/features/personalization/components/social-publishing
 | 8a | Brand colour and font, contrast-safe text | IMPLEMENTED | `compile.ts`, `brandFont.ts` | |
 | 8b | One-click "Apply business branding", sender / prospect / co-brand modes | NOT STARTED | | |
 | 9a | Layer editor: move, resize, rotate, order, duplicate, delete, lock, hide, undo, redo | VERIFIED | Chromium | |
-| 9b | Group, multi-select, copy and paste, distribute, zoom and pan, flip | NOT STARTED | | |
+| 9b | Copy and paste, align to canvas, flip a picture, zoom (Fit / 150% / 200%, scrolls inside its box) | VERIFIED | `designer/layerOps.ts`, `DesignerStage`, `LayerPanel`, `Inspector` | Real Chromium: copy/paste (button and Ctrl+C/V), align left/right, flip checked by sampling canvas pixels, drag still lands right at 200%. Group, multi-select, distribute and pan are NOT built. |
 | 9c | Text and image controls (font, outline, shadow, spacing, fit, crop, opacity, blur, rounded, border) | IMPLEMENTED | `Inspector.tsx`, `render.ts` | Not every control in the brief was re-checked |
 | 10 | Background removal and presenter overlay (local) | VERIFIED | MediaPipe cut-out, circular portrait, outline, shadow | Firefox and Safari not run |
 | 11 | Website screenshot thumbnails, browser / phone mockups | PARTIALLY IMPLEMENTED | Screenshot layouts and mockups in templates | Highlighted regions and arrows are not built |
@@ -42,4 +42,4 @@ The designer lives in `src/features/personalization/components/social-publishing
 | 26 | Entitlements and security | VERIFIED | Server checks on Generate (403 without the plan); picture links limited to https, data, blob | |
 | 29 | Acceptance tests A to L | PARTIALLY IMPLEMENTED | A, C, F, G, H, I were run in Chromium in earlier passes (see `docs/PERSONALIZED_THUMBNAILS.md`); only F was re-run in this change | B, D, E, J, K, L are not complete |
 
-Next in line, in order: field picker and template favorites, group / multi-select / copy-paste in the editor, connect Bulk to saved contacts and Lead Finder results, "open the designer" from Video Pages, then the OpenHiggsBolt port.
+Next in line, in order: group / multi-select / distribute in the editor, connect Bulk to saved contacts and Lead Finder results, "open the designer" from Video Pages, then the OpenHiggsBolt port.

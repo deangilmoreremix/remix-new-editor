@@ -143,6 +143,14 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 }
 
 function drawImageLayer(ctx: CanvasRenderingContext2D, l: ImageLayer, assets: RenderAssets) {
+  if (!l.flipX && !l.flipY) { drawImageLayerUnflipped(ctx, l, assets); return }
+  ctx.save()
+  ctx.scale(l.flipX ? -1 : 1, l.flipY ? -1 : 1)
+  drawImageLayerUnflipped(ctx, l, assets)
+  ctx.restore()
+}
+
+function drawImageLayerUnflipped(ctx: CanvasRenderingContext2D, l: ImageLayer, assets: RenderAssets) {
   const img = assets[l.src]
   if (!img) return
   const { w, h } = sizeOf(img)
