@@ -12,7 +12,7 @@ Generated 2026-12-16 from a real Chromium run (`harness/audit-templates.mjs`, ra
 | Transitions | **20** | category `transition` (all overlays) |
 | Caption looks | **32** | `ALL_CAPTION_PRESETS` (5 built-in + 27 Capite styles) |
 | Layouts | **5** | `PREVIEW_LAYOUTS` |
-| Aspect ratios supported | **4** (16:9, 9:16, 1:1, 4:5) | `PREVIEW_ASPECT_RATIOS`; 21:9 and 4:3 are NOT supported by the composition (see EXPORT_VERIFICATION.md) |
+| Aspect ratios supported | **4** (16:9, 9:16, 1:1, 4:5) | `PREVIEW_ASPECT_RATIOS` (the 1752-case audit covers these four). 4:3 and 21:9 are also supported (`ALL_PREVIEW_ASPECT_RATIOS`, journey slice) and were audited separately: 847 pass / 20 fail / 9 blocked, see BLOCKERS.md |
 
 By category: animated-headline/overlay 21, logo-reveal/overlay 11, lower-third/overlay 13, promo-cta/overlay 5, visual-effect/overlay 14, other/overlay 6, full-scene/overlay 29, transition/overlay 20, data-visualization/overlay 15, logo-reveal/scene 4, animated-headline/scene 6, promo-cta/scene 2.
 

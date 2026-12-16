@@ -19,6 +19,12 @@
 | Batch UI | `evidence/journey/reports/batch-journey.json`, `evidence/journey/batch-No-Phone-Bakery-promo.mp4`, `evidence/journey/frames/batch-grid.png`, `batch0.png` ... `batch3.png` |
 | Wide aspect ratios (4:3, 21:9) | `evidence/journey/4x3-1080p.mp4`, `4x3-720p.mp4`, `21x9-1080p.mp4`, `21x9-720p.mp4`, `evidence/journey/reports/export-resolution.json`, `biz-wide-report.json`, `template-audit-wide-nonpass.json`, `frames/e21.png`, `frames/e43.png` |
 | Export and batch | `export/` (MP4, WebM, PNG, capability JSON, `export/cancel-mid-render.json`), `perf/batch-*.json`, `perf/batch-*-r0.mp4`, `perf/batch-3-916-720p-frames.png`, `perf/preview-169.json`, `perf/preview-916.json`, `perf/text-measure.json` |
+| Cuts, picture-in-picture, collage focal point, animated WebP, background removal (slice vlayers) | `vlayers/vlayers-report.json` (15/15), `vlayers/ui/vlayers-ui-report.json` (16/16), `vlayers/cuts-a.mp4`, `vlayers/pip-on.mp4`, `vlayers/images/`, `vlayers/bgr/` |
+| Export settings UI, Advanced render, quality-check fix, design collisions (slice exportui) | `exportui/media/` (decoded MP4/WebM/PNG), `exportui/journey-advrender-*.json`, `exportui/quality/measure.json`, `exportui/design-collision-chromium.json` |
+| Preview-vs-export of all designs, thumbnails, exact animated WebP (slices designs2, designs3) | `designs2/compare-all-max-pct.json`, `designs2/compare-flips-after.json`, `designs3/compare-all-full12-after.json`, `designs3/thumb-pixels-*.json`, `designs3/webp-unequal-*.json`, `designs3/blocked-9x16-experiment.png` |
+| Typography, captions, motion, bidi (slice typo2) | `typo2/<ratio>/verify.txt` (6 aspect ratios), `typo2/16x9/*.png`, `studiocaptions/studiocap.json`, `motion2/*`, `bidihyphen/after/` |
+| GIF, fps, library size, long exports, rim glow, lightLeak, Lottie (slice export2) | `export2/ffprobe.txt`, `export2/avsync-long.txt`, `export2/gif169.gif`, `export2/gif916-fps24.gif`, `export2/glow-after-product.json`, `export2/leak-*.png`, `export2/lot-metrics.json` |
+| Studio caption typography, stroke, PiP file and cut strip, library sweep, journey re-run (slice ui3) | `ui3/typo/verify.txt`, `ui3/stroke/verify.txt`, `ui3/pip-cuts/ui3-pip-cuts-report.json`, `ui3/captions-ml1/studiocapml1.json`, `ui3/library-animations/sweep-147-log.txt`, `ui3/journey/` |
 
 ## 9. Performance (copied from `PERFORMANCE_REPORT.md`; one run each, headless Chromium 158, 4 vCPU, no GPU; indicative only)
 
@@ -40,25 +46,32 @@
 | Real-modal journey, 1080p 5 s MP4 (journey slice, `WORKFLOW_VERIFICATION.md`) | wall time for the whole journey 74 s (Simple short), 91 s (long), 97 s (RTL), 61 / 75 / 60 s (Advanced then Simple); one run each |
 | Batch through the UI, 4 contacts, 1080p 5 s | 9.8 to 11.4 s per render; 4 of 4 done after retry |
 | Catalog audit, 1752 cases | 348 s (`TEMPLATE_VERIFICATION_MATRIX.json`, run.seconds) |
+| 20 s export, 1080p 30 fps (export2) | 40-48 s wall, JS heap peak about 52 MB, A/V onset offsets 0 ms |
+| 20 s export, 720p 60 fps (export2) | 63 s wall, JS heap peak 66 MB |
+| Light leak 3 s: effects engine / classic / none (export2) | 15.8 s / 14.1 s / 4.8 s |
+| Catalog audit re-run (designs3) | 372 s, 1689 pass / 0 fail / 63 blocked |
 
 Not measured: real footage with people in a batch, Firefox/WebKit, a GPU browser, batches above 100, a busy design with real video in the preview, export time of the new media motion (Ken Burns, freeze) against a plain video. Only the first output of each batch run was decoded.
 
-## 10. Known gaps (stated plainly)
+## 10. Known gaps (stated plainly, final state of the branch)
 
-- **Firefox and WebKit: NOT RUN.** Not installed in `/opt/pw-browsers` (only Chromium builds); Chromium 158 headless only (CERT-004, `BROWSER_COMPATIBILITY_MATRIX.md`).
-- **Official Remotion docs: NOT REVIEWED** (remotion.dev unreachable from the sandbox, INV-002).
-- **Background removal: NOT RUN** (the model download is blocked by the sandbox proxy, MED-013).
-- **19 designs still differ more than 5% between preview and export** (list in `BROWSER_RENDERER_COMPAT.md`; rve-spotlight-reveal 96.2 and rve-iris-transition 91.9 have a known cause but no variant; the others are not investigated). Near-edge-on frames of the five repaired flip/transition designs still differ by up to 14%.
-- **Multiple video layers, cuts / clip sequence, animated WebP decode: NOT DONE** (MED-010..012).
-- **Advanced Mode has no no-AI render or download control** (WF-002): the Advanced journey finishes by switching to Simple Mode.
-- **Resolution picker UI, GIF/WebP/JPEG exports: NOT DONE** (EXP-005, EXP-006). 4:3 and 21:9 are not in the "export all shapes" bundle.
-- **Real voice / lip sync and exports longer than 6 s: NOT TESTED** (AUD-009); the audio-sync proof uses a synthetic click track (AUD-008). Audible playback was never listened to (AUD-007).
-- **Multilingual**: only 15 scripts, mixed direction, emoji and combining marks were run, on this machine's fonts; others (Tamil, Bengali, Georgian, ...) not run.
-- **Journey findings recorded, not fixed**: the quality "apply safe corrections" can darken text on busy backgrounds and does not see design collisions; Simple step 1 shows "No logo found yet" after Advanced find-my-brand.
-- **Batch failure and retry-of-failed** (a render error, a missing token) were proven in jsdom tests only.
-- The layout-quality UI, align/distribute and the new audio/caption controls were verified in jsdom, not clicked in a real browser as a test of their own.
-- Business lookup in the journey was stubbed from local fixtures; no real network lookup was run.
-- **Full test run (this report, `test-run.json`)**: 585 files, 5934 tests, 5924 passed, 0 failed, 10 skipped. The earlier flaky `DemoPersonalizeProvider.test.tsx` failure did not occur in this run; it is not proven fixed. The coordinator reported lint 0 errors / 185 warnings and a successful `npm run build` for the merged tree; this report did not re-run them.
+Not done or not verified; none of these is hidden by a count above.
+
+- **Firefox and Safari/WebKit: NOT RUN.** Not installed in `/opt/pw-browsers`; every result is headless Chromium 158 on Linux without a GPU (CERT-004, `BROWSER_COMPATIBILITY_MATRIX.md`). GIF (`gifenc`), `ImageDecoder`, `OffscreenCanvas` and WebCodecs results are Chromium-only.
+- **Audible playback never listened to** (AUD-007 BLOCKED, no audio device). **No real human voice / lip-sync footage** (AUD-010); sync proofs use a synthetic click track and ffmpeg-synthesised speech-like bursts.
+- **Library animations**: `camcorder-hud` FAILS to export (zero-size OffscreenCanvas in drawImage, not investigated) and `starfield` is WEAK (ANI-007, ANI-001). 145 of 147 HyperFrames items passed; the RemotionUI (217) and template (138) catalogs were sampled (3 items), and motion graphics (`mg:`), `rui:` and `tpl:` items beyond that sample were NOT rendered (ANI-006). Library preview vs export not compared.
+- **Designs**: 0 designs above 5% preview-vs-export, but **16 designs remain at 1.09% to 3.03%** (camera-shake 3.03% cause unknown) over 12 frames, 16:9 only (CAT-006, CAT-010); **63 blocked design/aspect cases** (9 designs without 9:16 / 4:5 / 1:1) need per-design vertical layouts (CAT-009); flip transitions are an approximation of the 3D projection; 3D scene transitions (flip, cube) are BLOCKED by the web renderer (TRN-003).
+- **Text outline**: the true SVG stroke covers solid and gradient text, but **word-by-word entrance, stagger, RTL / mixed-direction, justified and CTA text still use the old ring of hard text-shadows** (TYP-014). Justified text is one browser-wrapped box (TYP-010). Fit text is `layoutText`, not the official `fitText` (compared, not adopted).
+- **Blob PiP not exported**: a picture-in-picture layer added from a local file was not exported (MED-017); layers from a link are export-verified. PiP max 4 layers, no entrance animation, no per-layer effects.
+- **GIF limits**: 480 px, 12.5 fps, 400 frames (32 s), no audio, not for library-animation projects, verified by harness and decode not by clicking the UI (EXP-010). **Animated WebP is not an export format** (EXP-016).
+- **Lottie**: 12 real files tested; untested and warned about (never claimed compatible): radial gradients, gradient strokes, matte modes 2-4, non-add/inverted masks, layer effects, 3D layers, embedded pictures, blend modes other than normal/10, text without embedded glyphs; dotLottie unsupported; files over 400 KB refused (LOT-003, LOT-005).
+- **Journey findings still open**: after a scripted headline drag the headline stays over the third bullet of the added design and "Apply all safe corrections" does not clear it (status "Review required") (WF-006); Simple step 1 shows "No logo found yet" after Advanced find-my-brand (WF-005); non-ASCII contact names download as `download` in Chromium. Business lookup in the journeys was stubbed from local fixtures; batch failure and retry-of-failed were proven in jsdom only.
+- **Studio captions**: Studio layout, not the layer text engine; no per-word styling; with no line limit a 9:16 page still wraps to 7 lines at 172.8 px (CAPT-008, CAPT-010).
+- **Multilingual**: 15 scripts, mixed direction, emoji and combining marks on this machine's fonts only; Tamil, Bengali, Georgian, Armenian, Khmer, Tibetan and others not run.
+- **Real footage**: no run used real footage of people (subject detection, video presenter cut-out, busy-footage contrast are synthetic or unit-tested only); the Asset Finder background-removal button flow was not exercised (MED-013).
+- **Licensing**: the owner states the one-person company holds the correct Remotion licence, so no licence blocker is open. **The privacy policy does not yet mention `www.remotion.pro`**, which receives a fire-and-forget usage event including the visitor's IP address (INV-005, INV-006).
+- The layout-quality UI, align/distribute and several panels were verified in jsdom, not clicked in a real browser as a test of their own.
+- **Full test run**: see section 6 / `test-run.json`; lint and `npm run build` were run by the coordinator on the merged tree earlier and are not re-run by this documentation step.
 
 ## 11. Repositories and branches
 
@@ -76,8 +89,16 @@ Not measured: real footage with people in a batch, Firefox/WebKit, a GPU browser
 | media | `worktree-agent-a94d3aaf118b1ae7e` | merged into `claude/remotion-upgrade-phase2-179740952425031` | n/a |
 | tplfix | worktree branch (name not recorded in `slice-tplfix.md`) | merged into `claude/remotion-upgrade-phase2-179740952425031` | n/a |
 | journey | `worktree-agent-ac20b6c84e2c13cb7` | merged into `claude/remotion-upgrade-phase2-179740952425031` | n/a |
+| docsapi | worktree branch (name not recorded) | merged into `claude/remotion-upgrade-phase2-179740952425031` | n/a |
+| vlayers | worktree branch `worktree-agent-ae916cb116c21a2f1` (merge `31d9d68f9`) | merged into `claude/remotion-upgrade-phase2-179740952425031` | n/a |
+| exportui | `worktree-agent-a8f1968dcdb8e2010` | merged | n/a |
+| designs2 | `worktree-agent-a1e41fd134f047265` | merged | n/a |
+| typo2 | `worktree-agent-a7bf08a4019640fe4` | merged | n/a |
+| export2 | `worktree-agent-a99f2d4674b680d1b` (commit `b6cfc6b90`) | merged | n/a |
+| ui3 | `worktree-agent-a03f9e4fec487c6f1` | merged | n/a |
+| designs3 | `worktree-agent-a2c1d18c87c806e3e` | merged | n/a |
 
-Only one repository was changed: `remix-new-editor`. Base for the scans is `origin/develop`. A port of the text layout work to OpenHiggsBolt is mentioned in matrix rows TXT-001..003 (earlier work); its repository result is not covered by this report.
+Only one repository was changed: `remix-new-editor`. Nothing from these later slices has been pushed or opened as a PR yet. Base for the scans is `origin/develop`. A port of the text layout work to OpenHiggsBolt is mentioned in matrix rows TXT-001..003 (earlier work); its repository result is not covered by this report.
 
 ## 12. Release (hand-written)
 

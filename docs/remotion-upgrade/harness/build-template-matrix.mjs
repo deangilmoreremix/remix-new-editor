@@ -51,7 +51,7 @@ L.push(`| Animated headlines | **${counts.headlines}** | category \`animated-hea
 L.push(`| Transitions | **${counts.transitions}** | category \`transition\` (all overlays) |`)
 L.push(`| Caption looks | **${counts.captionLooks}** | \`ALL_CAPTION_PRESETS\` (${counts.captionBuiltin} built-in + ${counts.captionCapite} Capite styles) |`)
 L.push(`| Layouts | **${counts.layouts}** | \`PREVIEW_LAYOUTS\` |`)
-L.push(`| Aspect ratios supported | **${counts.aspects.length}** (${counts.aspects.join(', ')}) | \`PREVIEW_ASPECT_RATIOS\`; 21:9 and 4:3 are NOT supported by the composition (see EXPORT_VERIFICATION.md) |`)
+L.push(`| Aspect ratios supported | **${counts.aspects.length}** (${counts.aspects.join(', ')}) | \`PREVIEW_ASPECT_RATIOS\` (the 1752-case audit covers these four). 4:3 and 21:9 are also supported (\`ALL_PREVIEW_ASPECT_RATIOS\`, journey slice) and were audited separately: 847 pass / 20 fail / 9 blocked, see BLOCKERS.md |`)
 L.push('', 'By category: ' + Object.entries(counts.byCategory).map(([k, v]) => `${k} ${v}`).join(', ') + '.', '')
 L.push('The historical figures in the brief (689 / 159 / 32 / 64 / 131) do not match the code: 146 designs (12 of them scenes), 27 animated headlines, 20 transitions, 32 caption looks. The counts above are the only ones this report stands behind.', '')
 L.push('## Before / after (slice tplfix)', '')

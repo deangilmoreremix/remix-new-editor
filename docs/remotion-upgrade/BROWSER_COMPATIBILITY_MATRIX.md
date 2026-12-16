@@ -21,6 +21,14 @@ Only Chromium 158 (headless, Linux, no GPU) was available. Firefox and Safari we
 | `performance.memory` (heap numbers in PERFORMANCE_REPORT) | available (precise-memory flag) | not available in Firefox/Safari | not available |
 | `cross-origin isolated` (SharedArrayBuffer) | no (`crossOriginIsolated: false`); the export does not need it | not tested | not tested |
 | One blob URL leaked per render | yes (mediabunny AAC worker, third-party) | not tested | not tested |
+| Animated GIF export (`renderFramesOnWeb` + `gifenc`, canvas frames) | verified by decode (480x270, 75 frames, 6.000 s); UI not clicked | not tested | not tested |
+| `ImageDecoder` (WebCodecs) for animated WebP/GIF frames (`ExactAnimatedImage`) | verified (red/blue/green timeline matches in a decoded MP4); falls back to Remotion `AnimatedImage` when absent | not tested (if `ImageDecoder` is missing the fallback keeps the half-length frame defect of Remotion's `AnimatedImage`; the fallback itself was not run in another browser) | not tested |
+| `OffscreenCanvas` 2D in the library-animation runner | works for 145 of 147 items; camcorder-hud fails (zero-size OffscreenCanvas) | not tested | not tested |
+| `AudioContext.decodeAudioData` for the cut-list waveform strip | verified (waveform drawn in 427 of 427 columns) | not tested | not tested |
+| In-browser background removal (`@bg0/browser`, ONNX wasm, no WebGPU) | verified (wasm provider, model through the proxy) | not tested | not tested |
+| SVG `<text>` stroke (true text outline) drawn by the web renderer | verified (preview vs export MAD 0.13-0.34) | not tested | not tested |
+
+Every Firefox and Safari cell above is "not tested": neither browser is installed in this container, so no claim is made about them (CERT-004 BLOCKED).
 
 Claims in the product's own error text ("Firefox for WebM/VP9", "Safari for MP4/H.264") come from `finalOutput.ts` and were not independently verified here.
 
