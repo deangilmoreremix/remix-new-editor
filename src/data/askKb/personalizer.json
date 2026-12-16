@@ -46,7 +46,9 @@
     "Source video picker in Advanced mode, the same one as Simple mode, with a notice of which of your choices a newly chosen video cannot show",
     "Recommended videos for the business: ranked existing demos with the reason, from the exact niche down to general-purpose business videos",
     "Dub the chosen video into another language (178 languages) with the provider's translate model: speech translated, voice cloned and lips matched, only after a cost note and a confirmation, with Undo",
-    "Analyze video: scenes with pictures and lengths, optional on-screen text and speech, per-scene narration lines for Smart Speech, remembered per video"
+    "Analyze video: scenes with pictures and lengths, optional on-screen text and speech, per-scene narration lines for Smart Speech, remembered per video",
+    "Smart Speech From the website can draw the approved website facts on the video: the product or service picture, the logo, the offer text and the call to action appear on their own layers at the moment the narration says them, each with the page it was read from; only ticked facts with a page address are used, and website text is shown as plain text",
+    "Smart Speech Align to script gives word times with a confidence for every word (English and Spanish), labelled forced; word times can be edited by hand and the edit is kept with the clip"
   ],
   "featureExplanations": [
     {
@@ -189,6 +191,13 @@
       "whyToUse": "Narrate each scene of a video for a recipient or language without watching and timing it by hand, and analyze each video only once.",
       "inputRequired": "A chosen or uploaded video. Optional readers need a one-time download that you confirm first.",
       "restrictions": "Automatic scenes, text and speech can be wrong; check them. Very long videos are limited to 400 MB. If this browser cannot decode the video, the slower fallback reads it on the main thread, and if that fails the panel says so. Nothing is uploaded."
+    },
+    {
+      "feature": "Website facts on the video (Smart Speech, From the website)",
+      "explanation": "In From the website, tick the facts you want (products, services, offers, calls to action and the logo). When you add the lines, each ticked fact is shown on the matching layer of the video (product picture, service picture, logo, offer, call to action) from the moment its words are spoken, using the measured word timing. Every shown item lists the page it came from. A fact is skipped, with the reason, if it has no page address, has expired, is not spoken in the line, or the video has no free layer for it. The website's text is only ever drawn as text and is never followed as an instruction.",
+      "whyToUse": "The picture and the words stay in step without placing layers by hand.",
+      "inputRequired": "A business found from its website, and the facts ticked.",
+      "restrictions": "Nothing is shown from estimated timing. The website screenshot has no source in the website profile yet, so it is not offered. One picture layer holds one picture."
     }
   ],
   "howToUse": "1. Open the personalization window with the Personalize button. 2. Step 1, Find your business: search by name and city or paste a website, then pick the logo, photos and colours to use. 3. Step 2, Your video: pick the clip and run Check my video. 4. Step 3, Personalize: edit the layers, captions and audio. 5. Step 4, Preview and approve: choose the video shape, apply Fix all safe issues, then Approve. 6. Click Download video, or use the Email tab for merge links. Press the ? button any time for the feature list.",

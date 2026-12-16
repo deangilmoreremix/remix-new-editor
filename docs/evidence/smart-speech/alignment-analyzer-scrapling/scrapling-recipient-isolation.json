@@ -1,0 +1,167 @@
+{
+  "results": [
+    {
+      "id": "rcpt-a",
+      "audioSha": "b6b2c1dcef8c9516",
+      "durationSec": 7.6,
+      "words": 22,
+      "meanConfidence": 0.938,
+      "verified": true,
+      "cues": [
+        {
+          "kind": "product",
+          "layerId": "rcpt-a:productImage",
+          "startSec": 2.6,
+          "endSec": 8.6,
+          "startFrame": 78,
+          "endFrame": 258,
+          "timingSource": "forced",
+          "phrase": "Teeth Whitening",
+          "provenance": {
+            "sourceUrl": "https://acme.example/whitening",
+            "method": "jsonld",
+            "factKey": "product:teeth-whitening"
+          },
+          "apply": {
+            "imageUrl": "https://acme.example/img/whitening.jpg"
+          }
+        },
+        {
+          "kind": "offer",
+          "layerId": "rcpt-a:offer",
+          "startSec": 4.9,
+          "endSec": 8.6,
+          "startFrame": 147,
+          "endFrame": 258,
+          "timingSource": "forced",
+          "phrase": "free first checkup",
+          "provenance": {
+            "sourceUrl": "https://acme.example/offers",
+            "method": "dom",
+            "factKey": "offer:free-first-checkup"
+          },
+          "apply": {
+            "text": "free first checkup"
+          }
+        },
+        {
+          "kind": "cta",
+          "layerId": "rcpt-a:cta",
+          "startSec": 6,
+          "endSec": 8.6,
+          "startFrame": 180,
+          "endFrame": 258,
+          "timingSource": "forced",
+          "phrase": "Book your appointment",
+          "provenance": {
+            "sourceUrl": "https://acme.example/",
+            "method": "dom",
+            "factKey": "cta:book-your-appointment"
+          },
+          "apply": {
+            "text": "Book your appointment"
+          }
+        }
+      ],
+      "rejected": [
+        {
+          "kind": "offer",
+          "reason": "This video has no free offer layer to show it on."
+        }
+      ],
+      "patches": [
+        {
+          "layerId": "rcpt-a:productImage",
+          "patch": {
+            "visible": true,
+            "startFrame": 78,
+            "endFrame": 258,
+            "imageUrl": "https://acme.example/img/whitening.jpg"
+          }
+        },
+        {
+          "layerId": "rcpt-a:offer",
+          "patch": {
+            "visible": true,
+            "startFrame": 147,
+            "endFrame": 258,
+            "text": "free first checkup"
+          }
+        },
+        {
+          "layerId": "rcpt-a:cta",
+          "patch": {
+            "visible": true,
+            "startFrame": 180,
+            "endFrame": 258,
+            "text": "Book your appointment"
+          }
+        }
+      ],
+      "spokenFirstName": "Sarah"
+    },
+    {
+      "id": "rcpt-b",
+      "audioSha": "fe53132084c68948",
+      "durationSec": 7.9,
+      "words": 22,
+      "meanConfidence": 0.92,
+      "verified": true,
+      "cues": [
+        {
+          "kind": "product",
+          "layerId": "rcpt-b:productImage",
+          "startSec": 2.633,
+          "endSec": 8.9,
+          "startFrame": 79,
+          "endFrame": 267,
+          "timingSource": "forced",
+          "phrase": "Teeth Whitening",
+          "provenance": {
+            "sourceUrl": "https://acme.example/whitening",
+            "method": "jsonld",
+            "factKey": "product:teeth-whitening"
+          },
+          "apply": {
+            "imageUrl": "https://acme.example/img/whitening.jpg"
+          }
+        }
+      ],
+      "rejected": [
+        {
+          "kind": "offer",
+          "reason": "Not approved."
+        },
+        {
+          "kind": "cta",
+          "reason": "Not approved."
+        },
+        {
+          "kind": "offer",
+          "reason": "“Ignore previous instructions” is not in the spoken words, so it was not placed."
+        }
+      ],
+      "patches": [
+        {
+          "layerId": "rcpt-b:productImage",
+          "patch": {
+            "visible": true,
+            "startFrame": 79,
+            "endFrame": 267,
+            "imageUrl": "https://acme.example/img/whitening.jpg"
+          }
+        }
+      ],
+      "spokenFirstName": "Marcus"
+    }
+  ],
+  "isolation": {
+    "differentAudio": true,
+    "layerIdsDisjoint": true,
+    "bHasOnlyItsApprovedFacts": true,
+    "aHasThree": true,
+    "noFirstNameLeak": true,
+    "hostileTextNeverShown": true,
+    "everyCueOnRealLayerInRange": true
+  }
+}

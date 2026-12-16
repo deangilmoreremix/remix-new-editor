@@ -1,0 +1,301 @@
+{
+  "whisperModel": "onnx-community/whisper-base_timestamped",
+  "rows": [
+    {
+      "energyCheck": {
+        "audioFirstEnergySec": 0.07,
+        "forcedFirstWordStartMinusEnergy": -0.01,
+        "audioLastEnergySec": 3.9,
+        "forcedLastWordEndMinusEnergy": -0.011,
+        "medianWordRms": 0.0766
+      },
+      "lang": "en",
+      "model": "wav2vec2-base-960h",
+      "modelFile": "onnx/model_quantized.onnx",
+      "modelMB": 91,
+      "audioSec": 4.11,
+      "loadMs": 200,
+      "forcedMs": 297,
+      "framesPerSecond": 49.87986252623255,
+      "scriptWords": 10,
+      "forcedAligned": 10,
+      "whisperMatched": 7,
+      "forcedConfidenceMean": 0.867,
+      "deviationVsWhisper": {
+        "pairs": 7,
+        "start": {
+          "mean": 0.182,
+          "max": 0.238,
+          "median": 0.219
+        },
+        "end": {
+          "mean": 0.241,
+          "max": 0.38,
+          "median": 0.272
+        }
+      },
+      "meanSignedStartWhisperMinusForced": 0.182,
+      "notes": [
+        "1 word below 50% confidence: the audio may not say the script there."
+      ],
+      "words": [
+        {
+          "word": "Hi",
+          "forced": [
+            0.06,
+            0.18
+          ],
+          "whisper": [
+            0.22,
+            0.56
+          ],
+          "confidence": 0.957
+        },
+        {
+          "word": "Sarah",
+          "forced": [
+            0.341,
+            0.642
+          ],
+          "whisper": [
+            0.56,
+            0.92
+          ],
+          "confidence": 0.881
+        },
+        {
+          "word": "welcome",
+          "forced": [
+            0.902,
+            1.223
+          ],
+          "whisper": [
+            1.14,
+            1.42
+          ],
+          "confidence": 0.972
+        },
+        {
+          "word": "to",
+          "forced": [
+            1.283,
+            1.363
+          ],
+          "whisper": [
+            1.42,
+            1.54
+          ],
+          "confidence": 0.999
+        },
+        {
+          "word": "Acme",
+          "forced": [
+            1.484,
+            1.704
+          ],
+          "whisper": null,
+          "confidence": 0.998
+        },
+        {
+          "word": "Dental",
+          "forced": [
+            1.804,
+            2.085
+          ],
+          "whisper": null,
+          "confidence": 0.721
+        },
+        {
+          "word": "Schedule",
+          "forced": [
+            2.446,
+            2.827
+          ],
+          "whisper": null,
+          "confidence": 0.349
+        },
+        {
+          "word": "your",
+          "forced": [
+            2.907,
+            3.027
+          ],
+          "whisper": [
+            2.96,
+            3.3
+          ],
+          "confidence": 0.976
+        },
+        {
+          "word": "appointment",
+          "forced": [
+            3.067,
+            3.508
+          ],
+          "whisper": [
+            3.3,
+            3.78
+          ],
+          "confidence": 0.985
+        },
+        {
+          "word": "today",
+          "forced": [
+            3.549,
+            3.889
+          ],
+          "whisper": [
+            3.78,
+            4
+          ],
+          "confidence": 0.836
+        }
+      ]
+    },
+    {
+      "energyCheck": {
+        "audioFirstEnergySec": 0.04,
+        "forcedFirstWordStartMinusEnergy": -0.02,
+        "audioLastEnergySec": 3.21,
+        "forcedLastWordEndMinusEnergy": -0.049,
+        "medianWordRms": 0.14
+      },
+      "lang": "es",
+      "model": "wav2vec2-large-xlsr-53-spanish",
+      "modelFile": "onnx/model_int8.onnx",
+      "modelMB": 339,
+      "audioSec": 3.48,
+      "loadMs": 797,
+      "forcedMs": 293,
+      "framesPerSecond": 49.67071616989969,
+      "scriptWords": 10,
+      "forcedAligned": 10,
+      "whisperMatched": 5,
+      "forcedConfidenceMean": 0.824,
+      "deviationVsWhisper": {
+        "pairs": 5,
+        "start": {
+          "mean": 0.156,
+          "max": 0.306,
+          "median": 0.14
+        },
+        "end": {
+          "mean": 0.175,
+          "max": 0.259,
+          "median": 0.162
+        }
+      },
+      "meanSignedStartWhisperMinusForced": 0.156,
+      "notes": [
+        "1 word below 50% confidence: the audio may not say the script there."
+      ],
+      "words": [
+        {
+          "word": "Hola",
+          "forced": [
+            0.02,
+            0.181
+          ],
+          "whisper": [
+            0.16,
+            0.44
+          ],
+          "confidence": 0.528
+        },
+        {
+          "word": "Sarah",
+          "forced": [
+            0.262,
+            0.544
+          ],
+          "whisper": null,
+          "confidence": 0.79
+        },
+        {
+          "word": "bienvenida",
+          "forced": [
+            0.664,
+            1.228
+          ],
+          "whisper": null,
+          "confidence": 0.983
+        },
+        {
+          "word": "a",
+          "forced": [
+            1.268,
+            1.288
+          ],
+          "whisper": [
+            1.36,
+            1.48
+          ],
+          "confidence": 0.06
+        },
+        {
+          "word": "Acme",
+          "forced": [
+            1.349,
+            1.55
+          ],
+          "whisper": null,
+          "confidence": 0.923
+        },
+        {
+          "word": "Dental",
+          "forced": [
+            1.59,
+            1.933
+          ],
+          "whisper": null,
+          "confidence": 0.958
+        },
+        {
+          "word": "Programa",
+          "forced": [
+            2.174,
+            2.577
+          ],
+          "whisper": [
+            2.48,
+            2.72
+          ],
+          "confidence": 1
+        },
+        {
+          "word": "tu",
+          "forced": [
+            2.637,
+            2.718
+          ],
+          "whisper": [
+            2.72,
+            2.88
+          ],
+          "confidence": 1
+        },
+        {
+          "word": "cita",
+          "forced": [
+            2.778,
+            2.98
+          ],
+          "whisper": null,
+          "confidence": 1
+        },
+        {
+          "word": "hoy",
+          "forced": [
+            3.04,
+            3.161
+          ],
+          "whisper": [
+            3.2,
+            3.28
+          ],
+          "confidence": 1
+        }
+      ]
+    }
+  ]
+}

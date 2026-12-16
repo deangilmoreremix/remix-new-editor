@@ -17,6 +17,8 @@ import type { Clip } from '@cinegen/types/timeline';
 import { indexFromTimeline, type TimelineClip as SceneClip } from '../../../features/personalization/shared/personalization/localAI/analysis/timelineIndex';
 import { narrationForScenes } from '../../../features/personalization/shared/personalization/localAI/analysis/sceneScript';
 import { makeSceneRewriter } from '../../../features/personalization/shared/personalization/localAI/analysis/narrationLlmRun';
+import { analyzeTimelineClip, type TimelineVideoClip } from '../../../features/personalization/shared/personalization/localAI/analysis/timelineAnalyze';
+import { analysisStore } from '../../../features/personalization/shared/personalization/localAI/analysis/indexCache';
 
 export interface SmartSpeechHost {
   clips: () => Clip[];
@@ -28,6 +30,11 @@ export interface SmartSpeechHost {
   target?: () => { startSec: number; videoSec: number };
   /** The scenes on the timeline (each picture or video clip) and the titles shown over them. */
   scenes?: () => { scenes: SceneClip[]; titles: SceneClip[]; duration: number; businessName?: string };
+  /**
+   * The uploaded clip the analyzer reads (the selected video clip, else the first one) with the other clips and titles around it. The Timeline
+   * Editor has no analyzer panel, so "From the video" reads this clip itself, on request.
+   */
+  analysisSource?: () => { url: string; clip: TimelineVideoClip; others: SceneClip[]; titles: SceneClip[]; duration: number; businessName?: string } | null;
   /** The video whose sound is transcribed by "Replace narration". */
   sourceVideo?: () => { url: string; name?: string } | null;
   /** Lowers (or mutes) the footage's own sound under a new voice. */
@@ -61,6 +68,23 @@ export function openSmartSpeech(host: SmartSpeechHost, initialText = '') {
       if (!index) return { scenes: [], note: 'Add a video or a picture to the timeline first; each clip becomes a scene.' };
       const facts = { businessName: s.businessName };
       return { scenes: narrationForScenes(index, facts).map((n) => ({ ...n, recommendation: { action: 'unknown', reason: 'The timeline does not know whether this clip has speech.' } })), source: 'the clips and titles on your timeline', rewrite: makeSceneRewriter(index, facts) };
+    } } : {}),
+    // Scene detection (and, when the person agrees to the download, on-screen text) of the uploaded clip, reusing the Personalization Modal's analyzer.
+    ...(host.analysisSource ? { analyzeScenes: async ({ ocr, signal, onStatus }: { ocr: boolean; signal?: AbortSignal; onStatus?: (t: string) => void }) => {
+      const src = host.analysisSource!();
+      if (!src) return { scenes: [], note: 'Add a video to the timeline first (or select the clip to analyse).' };
+      onStatus?.('Opening the video…');
+      const file = await (await fetch(src.url, { signal })).blob();
+      const done = await analyzeTimelineClip({ file, clip: src.clip, otherClips: src.others, titles: src.titles, durationSec: src.duration, ocr, store: analysisStore(), signal,
+        onProgress: (p) => onStatus?.(p.message || (p.stage === 'scenes' ? 'Looking at the video…' : p.stage === 'text' ? 'Reading the text on screen…' : 'Working…')) });
+      if (!done.index) return { scenes: [], note: 'No scenes were found.' };
+      const facts = { businessName: src.businessName };
+      const note = done.scenesFromPicture ? `${done.scenesFromPicture} scene${done.scenesFromPicture === 1 ? '' : 's'} found in the picture` : 'No cuts were found in the picture, so the clip is one scene';
+      return {
+        scenes: narrationForScenes(done.index, facts).map((n) => ({ ...n, recommendation: { action: 'unknown', reason: 'The timeline does not know whether this clip has speech.' } })),
+        source: `${note} of “${src.clip.name ?? 'your video'}”${done.textRead ? ' and the text on screen' : ''}`, textRead: done.textRead, reused: done.reused, rewrite: makeSceneRewriter(done.index, facts),
+        report: { scenesFromPicture: done.scenesFromPicture, textRead: done.textRead, reused: done.reused, framesSampled: done.framesSampled, engine: done.engine },
+      };
     } } : {}),
     ...(host.sourceVideo ? { transcribeSource: () => host.sourceVideo!() ?? { reason: 'Add a video to the timeline first (or select the clip to transcribe).' } } : {}),
     ...(host.setOriginalVolume ? { setOriginalVolume: (v: number) => host.setOriginalVolume!(v) } : {}),

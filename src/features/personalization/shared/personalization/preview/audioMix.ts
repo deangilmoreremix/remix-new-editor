@@ -59,7 +59,9 @@ export interface SpeechTrackInfo {
   verified: boolean
   confidence: number
   /** Seconds from the start of the audio file. */
-  words: Array<{ word: string; startSec: number; endSec: number }>
+  words: Array<{ word: string; startSec: number; endSec: number; /** 0..1 how sure the aligner was of this word (forced timing). */ confidence?: number; /** The person moved this word's time by hand. */ edited?: boolean }>
+  /** How many words were adjusted by hand (the source label is unchanged). */
+  edited?: number
   /** Speech was fitted to its slot: playback rate it was generated at, scene seconds added. */
   fit?: { rate: number; extendSec: number; note?: string }
 }
@@ -144,12 +146,12 @@ export function normalizeSpeechInfo(raw: unknown): SpeechTrackInfo | undefined {
   if (!isRecord(raw)) return undefined
   const source = SOURCES.find((s) => s === raw.source)
   if (!source || !Array.isArray(raw.words)) return undefined
-  const words = raw.words.filter(isRecord).map((w) => ({ word: String(w.word ?? '').slice(0, 80), startSec: w.startSec, endSec: w.endSec }))
-    .filter((w): w is { word: string; startSec: number; endSec: number } => !!w.word && finite(w.startSec) && finite(w.endSec) && w.endSec >= w.startSec && w.startSec >= 0).slice(0, 1500)
+  const words = raw.words.filter(isRecord).map((w) => ({ word: String(w.word ?? '').slice(0, 80), startSec: w.startSec, endSec: w.endSec, ...(finite(w.confidence) ? { confidence: clamp(w.confidence, 0, 1) } : {}), ...(w.edited === true ? { edited: true as const } : {}) }))
+    .filter((w): w is SpeechTrackInfo['words'][number] => !!w.word && finite(w.startSec) && finite(w.endSec) && w.endSec >= w.startSec && w.startSec >= 0).slice(0, 1500)
   if (!words.length) return undefined
   const fit = isRecord(raw.fit) && finite(raw.fit.rate) && finite(raw.fit.extendSec)
     ? { rate: clamp(raw.fit.rate, 0.25, 4), extendSec: clamp(raw.fit.extendSec, 0, 600), ...(text(raw.fit.note) ? { note: text(raw.fit.note)!.slice(0, 300) } : {}) } : undefined
-  return { language: text(raw.language)?.slice(0, 12) ?? 'en', script: String(raw.script ?? '').slice(0, 2000), source, verified: source !== 'estimated' && raw.verified === true, confidence: finite(raw.confidence) ? clamp(raw.confidence, 0, 1) : 0, words, ...(fit ? { fit } : {}) }
+  return { language: text(raw.language)?.slice(0, 12) ?? 'en', script: String(raw.script ?? '').slice(0, 2000), source, verified: source !== 'estimated' && raw.verified === true, confidence: finite(raw.confidence) ? clamp(raw.confidence, 0, 1) : 0, words, ...(words.some((w) => w.edited) ? { edited: words.filter((w) => w.edited).length } : {}), ...(fit ? { fit } : {}) }
 }
 
 export function normalizeTrackLoudness(raw: unknown): TrackLoudness | undefined {

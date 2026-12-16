@@ -272,3 +272,63 @@ describe('website facts (Scrapling)', () => {
     expect(cue.startSec).toBeCloseTo(productAdd.startSec + 4 * 0.4 - 0.08, 2);
   });
 });
+
+describe('website facts drawn on the video\'s own layers (cueLayers)', () => {
+  const facts = [
+    { key: 'logo:a', kind: 'logo', name: 'Logo', imageUrl: 'https://acme.example/logo.png', sourceUrl: 'https://acme.example/' },
+    { key: 'product:whitening', kind: 'product', name: 'Teeth whitening', imageUrl: 'https://acme.example/w.jpg', sourceUrl: 'https://acme.example/whitening' },
+    { key: 'offer:free', kind: 'offer', text: 'Free first checkup', sourceUrl: 'https://acme.example/o' },
+    { key: 'offer:evil', kind: 'offer', text: '<b>Free</b> {{apiKey}}', sourceUrl: 'https://acme.example/e' },
+  ];
+  const layers = ['logo', 'businessName', 'productImage', 'offer', 'cta'].map((kind) => ({ id: kind, kind, visible: true, startFrame: 0 }));
+  const cueLayers = () => ({ layers, fps: 30, totalFrames: 600 });
+  const tick = (el, key) => { const n = el.querySelector(`[data-fact="${key}"]`); n.checked = true; n.dispatchEvent(new Event('change', { bubbles: true })); };
+  it('only ticked facts become cues, each on a real layer with its source, the logo with the business name, text as plain text', async () => {
+    const addCues = vi.fn(async () => ({}));
+    const { el, add } = kit({ profileFacts: () => ({ facts, typed: { businessName: 'Acme Dental' } }), addCues, cueLayers });
+    click(el, '[data-mode="website"]');
+    expect(el.querySelector('[data-fact="logo:a"]')).toBeTruthy(); // the logo is listed to approve like any fact
+    for (const k of ['logo:a', 'product:whitening', 'offer:free']) tick(el, k);
+    click(el, '[data-act="seg-approve-all"]');
+    click(el, '[data-act="add"]');
+    await vi.waitFor(() => expect(addCues).toHaveBeenCalled());
+    const rows = addCues.mock.calls.flatMap((c) => c[0]);
+    const by = Object.fromEntries(rows.map((r) => [r.kind, r]));
+    expect(by.logo).toMatchObject({ planned: true, layerId: 'logo', apply: { imageUrl: 'https://acme.example/logo.png' }, provenance: { sourceUrl: 'https://acme.example/' } });
+    expect(by.product).toMatchObject({ layerId: 'productImage', apply: { imageUrl: 'https://acme.example/w.jpg' } });
+    expect(by.offer).toMatchObject({ layerId: 'offer', apply: { text: 'Free first checkup' }, provenance: { sourceUrl: 'https://acme.example/o' } });
+    expect(rows.every((r) => layers.some((l) => l.id === r.layerId) && r.endSec > r.startSec && r.source === 'transcribed')).toBe(true);
+    expect(JSON.stringify(rows)).not.toMatch(/apiKey|<b>|evil/); // the unticked, hostile offer never reached a cue
+    expect(add).toHaveBeenCalled();
+  });
+});
+
+describe('analyze the uploaded video (Timeline Editor)', () => {
+  const found = { scenes: [{ sceneIndex: 0, startSec: 0, endSec: 6, wordBudget: 14, text: 'Welcome to Acme Dental.', source: 'business-facts', basis: 'x', recommendation: { action: 'unknown', reason: 'x' }, needsConfirmation: [] }, { sceneIndex: 1, startSec: 6, endSec: 10, wordBudget: 10, text: '', source: 'placeholder', basis: 'y', recommendation: { action: 'unknown', reason: 'x' }, needsConfirmation: ['Grand Opening Sale'] }], source: '2 scenes found in the picture of “Upload”', textRead: true, reused: false };
+  it('is offered only when the host can analyse, replaces the scene lines, and asks before the text reader download (declined = scenes only)', async () => {
+    const analyzeScenes = vi.fn(async ({ ocr }) => ({ ...found, textRead: ocr }));
+    const confirmModelDownload = vi.fn(async () => false);
+    const plain = kit({ sceneLines: () => ({ scenes: [] }) });
+    plain.el.querySelector('[data-mode="video"]').click();
+    expect(plain.el.querySelector('[data-analyze]')).toBeNull();
+    const { el } = kit({ sceneLines: () => ({ scenes: [] , note: 'clips only' }), analyzeScenes, confirmModelDownload });
+    click(el, '[data-mode="video"]');
+    const box = el.querySelector('[data-analyze-ocr]'); box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true }));
+    click(el, '[data-act="analyze-scenes"]');
+    await vi.waitFor(() => expect(analyzeScenes).toHaveBeenCalled());
+    expect(confirmModelDownload).toHaveBeenCalledWith(expect.objectContaining({ sizeMB: 7 }));
+    expect(analyzeScenes.mock.calls[0][0].ocr).toBe(false); // declined: nothing was downloaded
+    await vi.waitFor(() => expect(el.querySelectorAll('[data-seg-text]').length).toBe(2));
+    expect([...el.querySelectorAll('[data-seg-text]')][0].value).toBe('Welcome to Acme Dental.');
+    expect(el.querySelector('[data-analyze-status]').textContent).toMatch(/2 scenes found/);
+  });
+  it('a failure leaves the clip and title lines in place and says so', async () => {
+    const analyzeScenes = vi.fn(async () => { throw new Error('codec not supported'); });
+    const { el } = kit({ sceneLines: () => ({ scenes: [{ sceneIndex: 0, startSec: 0, endSec: 4, wordBudget: 9, text: 'From the clip.', source: 'placeholder', basis: 'b', recommendation: { action: 'unknown', reason: 'r' }, needsConfirmation: [] }], source: 'the clips' }), analyzeScenes });
+    click(el, '[data-mode="video"]');
+    click(el, '[data-act="analyze-scenes"]');
+    await vi.waitFor(() => expect(el.querySelector('[data-analyze-status]').textContent).toMatch(/could not be analysed \(codec not supported\)/));
+    expect([...el.querySelectorAll('[data-seg-text]')][0].value).toBe('From the clip.');
+  });
+});
+
