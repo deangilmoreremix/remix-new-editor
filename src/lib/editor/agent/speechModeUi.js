@@ -7,7 +7,7 @@
  */
 import {
   availableModes, MODES, makeSegment, scenesToSegments, websiteSegments, regenerateSegment, regenerateUnapproved, canRegenerate, needsApproval,
-  parseSpeakerScript, speakersIn, bookendSegments, cueTriggers, factProblem, isVerifiedFact, newSegmentId,
+  parseSpeakerScript, speakersIn, clearOfVoiceovers, bookendSegments, cueTriggers, factProblem, isVerifiedFact, newSegmentId,
 } from './speechModes.js';
 import {
   hasToken, resolveScript, resolveVisual, missingTokens, toSpoken, parsePronunciations, splitSentences, createHistory, pushVersion, versionById, diffWords,
@@ -382,7 +382,7 @@ export function createModeController(api) {
       const startSec = seg.place === 'start' ? 0
         : seg.place === 'end' && Number.isFinite(videoSec) ? Math.max(0, videoSec - audio.duration)
           : (ui.mode === 'scenes' || ui.mode === 'replace') && Number.isFinite(seg.startSec) ? seg.startSec
-            : cursor;
+            : clearOfVoiceovers(cursor, audio.duration, [...(target?.otherWindows ?? []), ...added.map((a) => ({ startSec: a.startSec, endSec: a.startSec + a.duration }))]);
       const tts = { ...ttsMeta({ ...d, voice: voiceFor(seg), text: seg.text, fallback: seg.fallback }), ...(timing ? { timing } : {}), mode: ui.mode, ...(seg.speaker ? { speaker: seg.speaker } : {}), ...(seg.provenance ? { sources: seg.provenance.map((p) => p.sourceUrl).filter(Boolean) } : {}) };
       if (variants && Object.keys(variants).length) tts.variants = variants;
       if (seg.cue?.imageUrl) {
