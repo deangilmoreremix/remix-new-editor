@@ -1,8 +1,12 @@
 'use client'
 
+import { SubjectTrackingPanel } from './SmartTools'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Film, FolderOpen, Play, Sparkles, Upload, Video } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
+import { usePlanTone } from '../planUiStore'
+import { RecommendedForBusiness } from './RecommendedForBusiness'
+import { hasBusinessSignal, recommendTemplates, templateSignal } from './templateMatch'
 import { demoDurationInFrames } from './curatedDemos'
 import {
   C,
@@ -40,6 +44,8 @@ import {
 import type { VideoDemo } from '@ohb/data/types'
 import type { SharedMediaEntry } from '../types'
 import type { PreviewVideoRef } from '../preview/types'
+import { VideoCheckPanel } from './SmartTools'
+import { MediaViewerEmbed } from '../../../../../components/modals/MediaViewerEmbed'
 
 function isVideoUrl(url: string | null | undefined): boolean {
   if (!url || url.startsWith('blob:')) return false
@@ -146,9 +152,13 @@ function brandingBackground(branding: 'none' | 'logo' | 'unreviewed' | undefined
   return branding === 'none' ? 'rgba(16,120,70,.88)' : branding === 'logo' ? 'rgba(150,95,10,.92)' : 'rgba(82,82,91,.92)'
 }
 
-export function StepChooseVideo(): React.JSX.Element {
+/** `hideRecast`: Advanced mode has its own Full Body Recast tab, so its copy of this picker leaves the recast option out (a second one would be a duplicate). */
+export function StepChooseVideo({ hideRecast = false }: { hideRecast?: boolean } = {}): React.JSX.Element {
   const ctx = useDemoPersonalize()
   const { source, previewVideo, setPreviewVideo, previewSettings, updatePreviewComposition, sharedMediaEntries = [] } = ctx
+  // What we know about the business, for "Recommended for this business". Older or partial contexts may lack these.
+  const { clientForm = null, discoveredProfile = null, discoveredAssets = [] } = ctx
+  const [planTone] = usePlanTone()
   // Older or partial contexts (and tests) may not provide it.
   const fitPreviewToVideo =
     (ctx as { fitPreviewToVideo?: (url: string, fallback?: { durationSec?: number; aspectRatio?: string }) => void })
@@ -170,6 +180,8 @@ export function StepChooseVideo(): React.JSX.Element {
   const [demoSubcategoryId, setDemoSubcategoryId] = useState('all')
   // Logo label: every demo is reviewed as `none` (no visible logo / watermark / credit) or `logo`.
   const [demoBranding, setDemoBranding] = useState('all')
+  // "Suited to this business": narrows the library to the demos the matcher found a reason for.
+  const [demoSuitedOnly, setDemoSuitedOnly] = useState(false)
   // The visible window is keyed by the filter set: changing any filter starts
   // a fresh window without a stale "Show more" count.
   const [demoWindow, setDemoWindow] = useState({ key: '', count: DEMO_GALLERY_INITIAL })
@@ -234,6 +246,21 @@ export function StepChooseVideo(): React.JSX.Element {
 
   const selectedUrl = previewVideo?.url || source?.sourceMedia || null
 
+  // ── Business → demo matching ─────────────────────────────────────────────
+  // Deterministic, no AI and no credits. It ranks; it never picks for the customer.
+  const [wantedShape, setWantedShape] = useState('')
+  const allMatches = useMemo(() => {
+    const signal = templateSignal({ client: clientForm, profile: discoveredProfile, assets: discoveredAssets, tone: planTone, wantedAspect: wantedShape || undefined })
+    if (!hasBusinessSignal(signal)) return { signal, matches: [] }
+    return {
+      signal,
+      matches: recommendTemplates(DEMO_GALLERY_ITEMS.map((item) => ({ id: item.entry.id, demo: item.demo })), signal),
+    }
+  }, [clientForm, discoveredProfile, discoveredAssets, planTone, wantedShape])
+  const suitedIds = useMemo(() => new Set(allMatches.matches.map((m) => m.id)), [allMatches])
+  const topMatches = useMemo(() => allMatches.matches.slice(0, 6), [allMatches])
+  const entryById = useMemo(() => new Map(DEMO_GALLERY_ITEMS.map((item) => [item.entry.id, item.entry])), [])
+
   // ── Demos tab: the filtered gallery ─────────────────────────────────────
   const demoGallery = useMemo(() => {
     const query = demoQuery.trim().toLowerCase()
@@ -241,7 +268,8 @@ export function StepChooseVideo(): React.JSX.Element {
     // ONE pass over the library, one boolean per dimension. The taxonomy
     // matcher is the expensive part, so it is never asked the same question
     // twice.
-    const rows = DEMO_GALLERY_ITEMS.map((item) => ({
+    const pool = demoSuitedOnly ? DEMO_GALLERY_ITEMS.filter((item) => suitedIds.has(item.entry.id)) : DEMO_GALLERY_ITEMS
+    const rows = pool.map((item) => ({
       item,
       query:
         query === '' ||
@@ -361,10 +389,10 @@ export function StepChooseVideo(): React.JSX.Element {
       brandingOptions: demoFilterOptions(brandingOptions, demoBranding, 'All clips'),
       subcategoryOptions,
     }
-  }, [demoQuery, demoSourceId, demoStyleId, demoAspect, demoCategoryId, demoSubcategoryId, demoBranding])
+  }, [demoQuery, demoSourceId, demoStyleId, demoAspect, demoCategoryId, demoSubcategoryId, demoBranding, demoSuitedOnly, suitedIds])
 
   // The visible window restarts whenever the filter set changes.
-  const demoFilterKey = `${demoCategoryId}|${demoQuery}|${demoSourceId}|${demoStyleId}|${demoAspect}|${demoSubcategoryId}|${demoBranding}`
+  const demoFilterKey = `${demoCategoryId}|${demoQuery}|${demoSourceId}|${demoStyleId}|${demoAspect}|${demoSubcategoryId}|${demoBranding}|${demoSuitedOnly}`
   const demoVisibleLimit = demoWindow.key === demoFilterKey ? demoWindow.count : DEMO_GALLERY_INITIAL
   const demoVisible = demoGallery.filtered.slice(0, demoVisibleLimit)
   const demoRemaining = demoGallery.filtered.length - demoVisible.length
@@ -376,7 +404,8 @@ export function StepChooseVideo(): React.JSX.Element {
     demoStyleId !== 'all' ||
     demoAspect !== 'all' ||
     demoSubcategoryId !== 'all' ||
-    demoBranding !== 'all'
+    demoBranding !== 'all' ||
+    demoSuitedOnly
 
   const resetDemoFilters = () => {
     setDemoCategoryId(ALL_DEMOS_CATEGORY_ID)
@@ -386,6 +415,7 @@ export function StepChooseVideo(): React.JSX.Element {
     setDemoAspect('all')
     setDemoSubcategoryId('all')
     setDemoBranding('all')
+    setDemoSuitedOnly(false)
   }
 
   return (
@@ -492,6 +522,22 @@ export function StepChooseVideo(): React.JSX.Element {
               SmartVid AI sample videos you can brand instead of your own.
             </p>
 
+            {/* ── Recommended for this business ─────────────────────────── */}
+            <RecommendedForBusiness
+              matches={topMatches}
+              businessName={allMatches.signal.businessName}
+              hasSignal={hasBusinessSignal(allMatches.signal)}
+              shape={wantedShape}
+              onShape={setWantedShape}
+              selectedUrl={selectedUrl}
+              videoSrcFor={(id) => entryById.get(id)?.videoSrc ?? ''}
+              posterFor={(id) => entryById.get(id)?.posterSrc ?? ''}
+              onPick={(id) => {
+                const entry = entryById.get(id)
+                if (entry) pickDemo(entry)
+              }}
+            />
+
             {/* ── Category tabs ─────────────────────────────────────────── */}
             <DemoCategoryTabs
               categories={DEMO_VISIBLE_CATEGORIES}
@@ -546,6 +592,17 @@ export function StepChooseVideo(): React.JSX.Element {
                 options={demoGallery.brandingOptions}
                 onChange={setDemoBranding}
               />
+              {suitedIds.size > 0 && (
+                <label style={{ display: 'flex', alignItems: 'center', gap: 6, color: C.muted, fontSize: 11 }}>
+                  <input
+                    type="checkbox"
+                    data-testid="demo-suited-filter"
+                    checked={demoSuitedOnly}
+                    onChange={(event) => setDemoSuitedOnly(event.target.checked)}
+                  />
+                  Only videos suited to this business ({suitedIds.size})
+                </label>
+              )}
               {/* The sub-category control only exists when the active
                   category actually carries sub-categories. */}
               {demoGallery.subcategoryOptions.length > 0 && (
@@ -693,9 +750,9 @@ export function StepChooseVideo(): React.JSX.Element {
                             />
                           )}
                           {/* Play overlay — makes the card clearly a playable video, not a static image.
-                              On the selected card it shrinks to a corner badge so it never
-                              covers the native video controls. */}
-                          <button
+                              The selected card is the player itself, which has its own play control, so it has no overlay. */}
+                          {!active && (
+                          <button data-help-name={`Play ${demo.title}`} data-help-text="Choose this demo video and play it."
                             type="button"
                             onClick={(e) => { e.stopPropagation(); pickDemo(demo) }}
                             onMouseEnter={() => setHoveredDemoKey(demo.id)}
@@ -708,24 +765,25 @@ export function StepChooseVideo(): React.JSX.Element {
                               justifyContent: 'center',
                               color: 'white',
                               cursor: 'pointer',
-                              opacity: active || hoveredDemoKey === demo.id ? 1 : 0,
+                              opacity: hoveredDemoKey === demo.id ? 1 : 0,
                               transition: 'opacity .15s ease',
-                              ...(active
-                                ? { top: 6, left: 6, width: 28, height: 28, borderRadius: 999, background: 'rgba(0,0,0,.6)', border: '1px solid rgba(255,255,255,.25)' }
-                                : { inset: 0, borderRadius: 8, background: 'rgba(0,0,0,.35)', border: 'none' }),
+                              inset: 0, borderRadius: 8, background: 'rgba(0,0,0,.35)', border: 'none',
                             }}
                           >
-                            <Play size={active ? 13 : 26} color="#fff" />
+                            <Play size={26} color="#fff" />
                           </button>
-                          {active && (
-                            <span style={{ ...badgeStyle('green'), position: 'absolute', top: 6, right: 6 }}>
-                              <Check size={10} /> Selected
-                            </span>
                           )}
+                          {/* Beneath the player, not over it: the viewer's own toolbar (Fullscreen, Advanced…) lives in
+                              its top corners and an overlaid badge would swallow those clicks. */}
                           {active && (
-                            <span data-branding={demo.branding} role="img" aria-label={brandingLabel(demo.branding)} style={{ ...badgeStyle(demo.branding === 'none' ? 'green' : 'muted'), position: 'absolute', top: 34, right: 6 }}>
-                              {brandingLabel(demo.branding)}
-                            </span>
+                            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}>
+                              <span style={badgeStyle('green')}>
+                                <Check size={10} /> Selected
+                              </span>
+                              <span data-branding={demo.branding} role="img" aria-label={brandingLabel(demo.branding)} style={badgeStyle(demo.branding === 'none' ? 'green' : 'muted')}>
+                                {brandingLabel(demo.branding)}
+                              </span>
+                            </div>
                           )}
                           {/* The "VIDEO" chip sits bottom-left, where the native
                               control bar's play button lives — it is hidden on the
@@ -812,7 +870,7 @@ export function StepChooseVideo(): React.JSX.Element {
             {savedVideos.map(({ entry, url }) => {
               const active = selectedUrl === url
               return (
-                <button
+                <button data-help-name="Saved video" data-help-text="Use this video you used before."
                   key={entry.id}
                   type="button"
                   onClick={() => pick({ url, poster: null, title: entry.sourceDemoSlug || 'Saved video', kind: 'saved' })}
@@ -861,7 +919,11 @@ export function StepChooseVideo(): React.JSX.Element {
       )}
 
       {/* Optional AI recast: skipping keeps the original video (the default). */}
-      {Boolean(selectedUrl) && source?.mediaType === 'video' && <RecastOption />}
+      {!hideRecast && Boolean(selectedUrl) && source?.mediaType === 'video' && <RecastOption />}
+
+      {/* Free on-device checks: scenes, sharpness, loudness, clipping, silence, subject-following crop. */}
+      <VideoCheckPanel />
+      <SubjectTrackingPanel />
     </div>
   )
 }
@@ -892,30 +954,25 @@ function DemoCardPlayer({
 }: {
   demo: DemoLibraryEntry
 }): React.JSX.Element {
-  const videoRef = useRef<HTMLVideoElement>(null)
+  const wrapRef = useRef<HTMLDivElement>(null)
   // Bumped by the Retry button to force a fresh <video> mount (a failed
   // media load is not retried by the browser on its own).
   const [loadAttempt, setLoadAttempt] = useState(0)
   const [playbackFailed, setPlaybackFailed] = useState(false)
   const [metadataSlow, setMetadataSlow] = useState(false)
 
-  useEffect(() => {
-    const el = videoRef.current
-    if (!el) return
-    // `muted` already allows autoplay in every modern browser; this explicit
-    // call is the fallback for the cases where the browser still refuses
-    // (reduced data mode, backgrounded tab on first paint).
-    const attempt = el.play()
-    if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {})
-  }, [demo.videoSrc, loadAttempt])
+  // The <video> element itself, captured when the viewer mounts (child effects run first). The viewer moves it out of
+  // this wrapper while minimized, so a selector lookup when the timer fires would miss it; the element stays valid.
+  const videoElRef = useRef<HTMLVideoElement | null>(null)
 
   useEffect(() => {
     // Every (re)mount starts clean: a demo change or a Retry re-arms the
     // slow-metadata watch below.
     setPlaybackFailed(false)
     setMetadataSlow(false)
+    videoElRef.current = wrapRef.current?.querySelector('video') ?? null
     const timer = window.setTimeout(() => {
-      const el = videoRef.current
+      const el = videoElRef.current ?? wrapRef.current?.querySelector('video')
       if (el && el.readyState < HTMLMediaElement.HAVE_METADATA && !el.error) setMetadataSlow(true)
     }, DEMO_PLAYER_METADATA_GRACE_MS)
     return () => window.clearTimeout(timer)
@@ -938,6 +995,10 @@ function DemoCardPlayer({
             onClick={(event) => {
               // Never re-trigger the card's own selection handler.
               event.stopPropagation()
+              // Show the player in the same render as the new attempt, so the effect above finds the fresh <video>
+              // to watch (it would otherwise run while the failure fallback is still on screen).
+              setPlaybackFailed(false)
+              setMetadataSlow(false)
               setLoadAttempt((attempt) => attempt + 1)
             }}
             style={secondaryButtonStyle}
@@ -950,27 +1011,28 @@ function DemoCardPlayer({
   }
 
   return (
-    <div>
-      <video
-        // The inner key re-mounts the element (and thus reloads the clip)
-        // without disturbing the parent-mounted player lifecycle.
-        key={`demo-player-clip-${demo.videoSrc}-${loadAttempt}`}
-        ref={videoRef}
-        data-testid="demo-player"
-        src={demo.videoSrc}
-        poster={demo.posterSrc}
-        muted
-        playsInline
-        loop
-        autoPlay
-        controls
-        // Clicking the native controls must not re-trigger the card selection.
+    <div ref={wrapRef}>
+      {/* The same advanced viewer as every other video here (picture, sound, captions, zoom, capture), all in the browser. */}
+      <div
         onClick={(event) => event.stopPropagation()}
-        onError={() => setPlaybackFailed(true)}
-        onLoadedMetadata={() => setMetadataSlow(false)}
-        onCanPlay={() => setMetadataSlow(false)}
-        style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'contain', maxHeight: 340, borderRadius: 8, display: 'block', background: '#000' }}
-      />
+        // Keys typed in the viewer stay out of the card (Space and arrows belong to the player), but Escape must still
+        // reach the modal so it can close.
+        onKeyDown={(event) => { if (event.key !== 'Escape') event.stopPropagation() }}
+      >
+        <MediaViewerEmbed
+          // The key re-mounts the viewer (and thus reloads the clip) on a demo change or a Retry.
+          key={`demo-player-clip-${demo.videoSrc}-${loadAttempt}`}
+          src={demo.videoSrc}
+          poster={demo.posterSrc}
+          autoplay
+          loop
+          maxHeight="340px"
+          mediaTestId="demo-player"
+          ariaLabel={`${demo.title || 'Demo'} video`}
+          onMediaError={() => setPlaybackFailed(true)}
+          onMediaReady={() => setMetadataSlow(false)}
+        />
+      </div>
       {metadataSlow && (
         <span style={{ color: C.muted2, fontSize: 10, marginTop: 4, display: 'block' }}>Still loading…</span>
       )}

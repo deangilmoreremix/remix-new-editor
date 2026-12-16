@@ -345,7 +345,7 @@ describe('the recorder screens: countdown, devices, audio settings, review and t
     modal.activeMs = 12000; modal.activeSince = null;
     await modal.stopRecording();
     const html = modal.renderBody();
-    expect(html).toContain('rec-review-video');
+    expect(html).toContain('data-review-host'); // the shared media viewer mounts here
     expect(html).toContain('data-trim-start');
     for (const a of ['discard', 'save', 'use-recording']) expect(html).toContain(`data-action="${a}"`);
     // The live camera preview is gone; the review replaces it (no black box above a hidden player).
@@ -556,5 +556,70 @@ describe('Even out my voice', () => {
     originalMic.end();
     expect(stopping).toHaveBeenCalledTimes(1);
     await modal.stopRecording();
+  });
+});
+
+describe('recording review uses the shared media viewer', () => {
+  const click = (modal, sel) => modal.overlay.querySelector(sel).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  const review = async () => {
+    const modal = new RecorderModal({ countdown: 0 });
+    modal.recordingType = 'camera';
+    modal.open();
+    await modal.startRecording();
+    modal.recordingTime = 12; modal.activeMs = 12000; modal.activeSince = null;
+    await modal.stopRecording();
+    return modal;
+  };
+
+  test('the take plays in the shared viewer, and the trim controls drive that same video', async () => {
+    const modal = await review();
+    const video = modal.overlay.querySelector('video.recorded-playback');
+    expect(video).not.toBeNull();
+    expect(video.classList.contains('media-el')).toBe(true); // it is the shared viewer's element
+    expect(modal.overlay.querySelector('.rec-review-host [data-panel="picture"]')).not.toBeNull();
+    const trimStart = modal.overlay.querySelector('[data-trim-start]');
+    trimStart.value = '3'; trimStart.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(modal.trim.start).toBe(3);
+    expect(video.currentTime).toBe(3); // seek() reached the viewer's element
+    modal.destroy();
+  });
+
+  test('Retake / Download / Use this take are still there', async () => {
+    const modal = await review();
+    for (const a of ['discard', 'save', 'use-recording']) expect(modal.overlay.querySelector(`[data-action="${a}"]`)).not.toBeNull();
+    modal.destroy();
+  });
+
+  test('redrawing the review never leaves two viewers or a leaked mini player behind', async () => {
+    const modal = await review();
+    modal.rerender(); modal.rerender();
+    expect(modal.overlay.querySelectorAll('video.media-el')).toHaveLength(1);
+    modal.overlay.querySelector('[data-action="mini"]').click();
+    modal.rerender(); // a redraw while minimized must not strand the floating box
+    expect(document.querySelectorAll('.pm-mini').length).toBeLessThanOrEqual(1);
+    modal.destroy();
+    expect(document.querySelector('.pm-mini')).toBeNull();
+  });
+
+  test('a fresh recording stores nothing: no resume point, no bookmarks', async () => {
+    localStorage.clear();
+    const modal = await review();
+    const viewer = modal.reviewViewer;
+    expect(viewer.remember).toBe(false);
+    const video = modal.overlay.querySelector('video.recorded-playback');
+    Object.defineProperty(video, 'duration', { value: 100, configurable: true });
+    video.dispatchEvent(new Event('loadedmetadata'));
+    video.currentTime = 50; video.dispatchEvent(new Event('timeupdate'));
+    viewer.onNav('add-bookmark');
+    modal.destroy();
+    expect(localStorage.getItem('sv.playback.marks.v1:anon')).toBeNull();
+  });
+
+  test('closing the recorder releases the review viewer', async () => {
+    const modal = await review();
+    const viewer = modal.reviewViewer;
+    modal.destroy();
+    expect(modal.reviewViewer).toBeNull();
+    expect(viewer.overlay).toBeNull();
   });
 });

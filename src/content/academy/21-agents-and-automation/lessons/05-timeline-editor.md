@@ -5,8 +5,8 @@
 ## What this lesson covers
 
 - Project Manager home screen with New project and Project name... field
-- Top tabs: Elements, Spaces, Director, Edit, LLM, Export, Leads (plus Settings)
+- Top tabs: Elements, Spaces, Director, Edit, LLM, Export, Publish (was Leads) and Analytics (plus Settings)
 - Multi-track timeline with Add Track, track Mute / Solo / Lock buttons
 - Tool sidebar: Selection (V), Blade (B), Ripple Trim (R), Roll Trim (N), Slip (Y), Slide (U), Music, Fill Gap, Extend (E), Mask (X)
-- Source viewer and Timeline viewer with playback and frame stepping
+- Clip Viewer and Timeline Viewer side by side (dual viewer is on by default; the button in the Timeline Viewer header switches to a single viewer), with playback and frame stepping
 - The studio tour video, screenshots and a first-run checklist.

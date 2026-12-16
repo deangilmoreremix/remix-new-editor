@@ -1,11 +1,11 @@
 {
   "slug": "video-pages",
   "name": "Video Pages",
-  "intro": "Video Pages turns a video into a branded landing page with a call to action, a lead form and analytics. My Video Pages, reached from Library, is where you manage them.",
+  "intro": "Video Pages is a button in every studio. It turns a video or picture you made into a branded landing page with a lead form and analytics, and you can edit it like a website.",
   "features": {
-    "page-design": "Start with page design. Choose a template, and the preview shows how your video and sections will look.",
-    "customer-personalisation": "Attach a customer, and tokens in your page text are replaced with that customer's details, so you can send one page per prospect.",
-    "lead-form": "The lead form sits next to your video. Visitors leave their details, and they show up in your contacts."
+    "page-design": "Press Video Pages in any studio and a window opens with ready made designs. Search by type, pick one, and your video drops into the full page.",
+    "customer-personalisation": "Pick who the page is for, and the editor fills in their name, company and colours, so one design becomes a personal page for each prospect.",
+    "lead-form": "The page has a lead form beside your video. Choose a video you made, edit any word or section, save the page, and publish it to start collecting leads."
   },
-  "outro": "That's Video Pages. Pick a design, personalize it, and let your video start collecting leads."
+  "outro": "That's Video Pages. Pick a design, add your video, personalize it, and publish a page that collects leads."
 }

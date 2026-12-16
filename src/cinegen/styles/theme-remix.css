@@ -71,6 +71,7 @@
 .help-tip__hint { display: block; margin-top: 7px; font-size: 10px; letter-spacing: 0.04em; color: rgba(217, 255, 0, 0.75); }
 .help-tip__more { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.09); }
 .help-tip__what { margin: 0 0 8px; color: #dfe6ed; }
+.help-tip__video { display: block; width: 100%; aspect-ratio: 16 / 9; margin-top: 10px; border-radius: 8px; background: #000; }
 .help-tip__label { display: block; margin-bottom: 3px; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #d9ff00; }
 .help-tip__how { margin: 0; padding-left: 18px; list-style: decimal; color: #c9d2db; }
 .help-tip__how li { margin: 2px 0; }

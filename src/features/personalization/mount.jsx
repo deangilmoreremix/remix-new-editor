@@ -302,9 +302,18 @@ export function openPersonalization(options = {}) {
       onComplete: options.onComplete,
     }
   }
+  pausePageVideos()
   ensureMounted()
   if (openRef) openRef(opts)
   else pending.push(opts)
+}
+
+// The modal opens over the page: stop hover previews and demo players so they do not keep playing (and downloading) behind it.
+function pausePageVideos() {
+  if (typeof document === 'undefined') return
+  document.querySelectorAll('video').forEach((v) => {
+    if (!v.paused && !v.closest('[aria-modal="true"]')) v.pause()
+  })
 }
 
 if (typeof window !== 'undefined') {
@@ -319,8 +328,8 @@ if (typeof window !== 'undefined') {
  * DemoTemplateActions). `access` is 'anonymous' on the signed-out landing
  * page (OpenHiggsBolt's `?demo=1`) and 'authenticated' inside the app.
  */
-export function openDemoPersonalization(demo, { access = 'authenticated', trigger = null } = {}) {
-  openPersonalization({ source: buildDemoPersonalizeSource(demo), access, trigger })
+export function openDemoPersonalization(demo, { access = 'authenticated', trigger = null, initialGuidedStep, initialClient, initialAssets } = {}) {
+  openPersonalization({ source: buildDemoPersonalizeSource(demo), access, trigger, initialGuidedStep, initialClient, initialAssets })
 }
 
 /** GO AI Viral feed card → personalization (OpenHiggsBolt GoAiViralStudio). */

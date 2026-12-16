@@ -340,6 +340,7 @@ export function FullBodyRecastSection({ source }: { source: PersonalizationSourc
 
         <RecastPanel caption="Recast result">
           {done && recastJob?.resultUrl ? (
+            <>
             <video
               src={recastJob.resultUrl}
               muted
@@ -357,6 +358,22 @@ export function FullBodyRecastSection({ source }: { source: PersonalizationSourc
               }}
               onPause={() => sourceVideoRef.current?.pause()}
             />
+            {/* The tile is small; the full viewer (picture, captions, zoom, capture...) opens larger on request. */}
+            <button
+              type="button"
+              data-testid="pz-recast-view-larger"
+              onClick={() => {
+                const url = recastJob?.resultUrl
+                if (!url) return
+                void import('../../../../../components/modals/PreviewMediaModal.jsx').then(({ PreviewMediaModal }) => {
+                  new PreviewMediaModal({ mediaUrl: url, mediaType: 'video', title: 'Recast result' }).open()
+                }).catch(() => {})
+              }}
+              style={{ position: 'absolute', right: 8, bottom: 40, zIndex: 2, minHeight: 28, padding: '0 10px', borderRadius: 8, border: `1px solid ${C.cyanBorder}`, background: 'rgba(0,0,0,.7)', color: C.cyan, fontSize: 11, fontWeight: 700, cursor: 'pointer' }}
+            >
+              View larger
+            </button>
+            </>
           ) : running ? (
             <div role="status" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, color: '#fff', fontSize: 11, textAlign: 'center', padding: 16 }}>
               <span className="animate-spin" style={{ width: 22, height: 22, borderRadius: 999, border: '2px solid rgba(255,255,255,.2)', borderTopColor: C.cyan }} />
@@ -383,7 +400,7 @@ export function FullBodyRecastSection({ source }: { source: PersonalizationSourc
           >
             Current video
           </button>
-          <button
+          <button data-help="upload a clip"
             type="button"
             disabled={running || isAnonymous}
             onClick={() => fileInputRef.current?.click()}
@@ -469,7 +486,7 @@ export function FullBodyRecastSection({ source }: { source: PersonalizationSourc
         )}
       </div>
       <label className="flex items-center" style={{ gap: 8, marginTop: 10, color: C.muted, fontSize: 11 }}>
-        <input
+        <input data-help="likeness permission"
           type="checkbox"
           checked={Boolean(genOptions.consentGiven)}
           onChange={(event) => updateGenOptions({ ...genOptions, consentGiven: event.target.checked })}
@@ -507,7 +524,7 @@ export function FullBodyRecastSection({ source }: { source: PersonalizationSourc
                 <div key={asset.id} style={{ width: 120 }} data-testid="pz-presenter-video">
                   <video src={asset.url} muted playsInline preload="metadata" style={{ width: 120, height: 80, objectFit: 'cover', borderRadius: 8, background: '#000' }} />
                   <div className="flex" style={{ gap: 4, marginTop: 4 }}>
-                    <button type="button" disabled={inUse} onClick={() => applyPresenterVideo(asset.id)} style={{ flex: 1, minHeight: 24, borderRadius: 6, border: `1px solid ${inUse ? C.cyanBorder : C.border}`, background: inUse ? C.cyanSoft : 'transparent', color: inUse ? C.cyan : C.text, fontSize: 9, fontWeight: 800 }}>
+                    <button data-help={inUse ? 'in use' : 'use as presenter video'} type="button" disabled={inUse} onClick={() => applyPresenterVideo(asset.id)} style={{ flex: 1, minHeight: 24, borderRadius: 6, border: `1px solid ${inUse ? C.cyanBorder : C.border}`, background: inUse ? C.cyanSoft : 'transparent', color: inUse ? C.cyan : C.text, fontSize: 9, fontWeight: 800 }}>
                       {inUse ? 'In use' : 'Use'}
                     </button>
                     <button type="button" aria-label={`Remove ${asset.name}`} onClick={() => removePresenterVideo(asset.id)} style={{ minHeight: 24, padding: '0 6px', borderRadius: 6, border: `1px solid ${C.border}`, background: 'transparent', color: C.muted, fontSize: 9 }}>

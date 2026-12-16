@@ -16,6 +16,8 @@ import {
   buildVideoInfoArgs,
   retryTransientYtDlpNetworkError
 } from '@vidbee/downloader-core'
+import { apiDefaultDownloadDir } from './api-paths'
+import { assertPublicHttpUrl, lockRuntimeSettings } from './host-lockdown'
 
 interface RawVideoInfo {
   id?: string
@@ -194,7 +196,9 @@ export async function fetchVideoInfo(
   if (!target) {
     throw new Error('URL is required.')
   }
-  const args = buildVideoInfoArgs(target, settings)
+  // [host patch] public http(s) hosts only, and the server's own cookies / config / proxy (host-lockdown.ts).
+  await assertPublicHttpUrl(target)
+  const args = buildVideoInfoArgs(target, lockRuntimeSettings(settings, apiDefaultDownloadDir))
   const stdout = await retryTransientYtDlpNetworkError(() => runYtDlp(args))
   const raw = parseVideoInfoPayload(stdout)
   const formats: VideoFormat[] = (raw.formats ?? []).map((f) => ({
@@ -238,7 +242,9 @@ export async function fetchPlaylistInfo(
   if (!target) {
     throw new Error('URL is required.')
   }
-  const args = buildPlaylistInfoArgs(target, settings)
+  // [host patch] public http(s) hosts only, and the server's own cookies / config / proxy (host-lockdown.ts).
+  await assertPublicHttpUrl(target)
+  const args = buildPlaylistInfoArgs(target, lockRuntimeSettings(settings, apiDefaultDownloadDir))
   const stdout = await retryTransientYtDlpNetworkError(() => runYtDlp(args))
   const raw = JSON.parse(stdout) as RawPlaylistInfo
   const rawEntries = Array.isArray(raw.entries) ? raw.entries : []

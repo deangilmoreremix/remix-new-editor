@@ -10,7 +10,7 @@
 
 ## Steps
 
-- [ ] Open #/recorder.
+- [ ] Open the Recorder: Video Outreach's Full Recorder button, Personalizer's Record a video button, or go to #/recorder.
 - [ ] Under Webcam pick your camera and microphone; under Display pick Screen capture.
 - [ ] Click Start recording (or press R), talk, then Stop recording.
 - [ ] Click Save to <project>; captions are made automatically.
@@ -22,6 +22,7 @@
 
 - MP4 or WebM video
 - SRT captions
+- Take files (webcam, screen and angle views) kept in the project
 
 ## Notes for next time
 

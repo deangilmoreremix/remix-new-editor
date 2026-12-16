@@ -1,0 +1,475 @@
+{
+ "@remotion/animation-utils": {
+  "personalization": {
+   "files": 0,
+   "exports": []
+  },
+  "areas": {
+   "recorder-studio": 1
+  }
+ },
+ "@remotion/captions": {
+  "personalization": {
+   "files": 0,
+   "exports": []
+  },
+  "areas": {
+   "recorder-studio": 23,
+   "other-src": 1,
+   "timeline-editor": 14
+  }
+ },
+ "@remotion/effects": {
+  "personalization": {
+   "files": 0,
+   "exports": []
+  },
+  "areas": {}
+ },
+ "@remotion/fonts": {
+  "personalization": {
+   "files": 0,
+   "exports": []
+  },
+  "areas": {
+   "timeline-editor": 1
+  }
+ },
+ "@remotion/google-fonts": {
+  "personalization": {
+   "files": 0,
+   "exports": []
+  },
+  "areas": {
+   "personalization-upstream-templates": 1,
+   "recorder-studio": 3,
+   "timeline-editor": 66,
+   "apps": 2
+  }
+ },
+ "@remotion/install-whisper-cpp": {
+  "personalization": {
+   "files": 0,
+   "exports": []
+  },
+  "areas": {}
+ },
+ "@remotion/layout-utils": {
+  "personalization": {
+   "files": 1,
+   "exports": [
+    "measureText"
+   ]
+  },
+  "areas": {
+   "personalization": 1,
+   "recorder-studio": 4,
+   "timeline-editor": 5
+  }
+ },
+ "@remotion/light-leaks": {
+  "personalization": {
+   "files": 0,
+   "exports": []
+  },
+  "areas": {
+   "timeline-editor": 1
+  }
+ },
+ "@remotion/lottie": {
+  "personalization": {
+   "files": 0,
+   "exports": []
+  },
+  "areas": {
+   "timeline-editor": 2,
+   "apps": 2
+  }
+ },
+ "@remotion/media": {
+  "personalization": {
+   "files": 2,
+   "exports": [
+    "Audio",
+    "Video"
+   ]
+  },
+  "areas": {
+   "personalization": 2,
+   "recorder-studio": 5,
+   "timeline-editor": 7,
+   "other-src": 5,
+   "apps": 4
+  }
+ },
+ "@remotion/media-utils": {
+  "personalization": {
+   "files": 0,
+   "exports": []
+  },
+  "areas": {
+   "recorder-studio": 1,
+   "timeline-editor": 2
+  }
+ },
+ "@remotion/motion-blur": {
+  "personalization": {
+   "files": 6,
+   "exports": [
+    "CameraMotionBlur"
+   ]
+  },
+  "areas": {
+   "personalization": 6,
+   "apps": 6
+  }
+ },
+ "@remotion/paths": {
+  "personalization": {
+   "files": 0,
+   "exports": []
+  },
+  "areas": {
+   "timeline-editor": 4
+  }
+ },
+ "@remotion/player": {
+  "personalization": {
+   "files": 15,
+   "exports": [
+    "audioReport",
+    "measureRenderedAudio",
+    "from",
+    "lib",
+    "renderedAudio",
+    "import",
+    "React",
+    "useEffect",
+    "useMemo",
+    "useRef",
+    "useState",
+    "react",
+    "Player",
+    "useCallback",
+    "createRef",
+    "PlayerRef",
+    "Thumbnail",
+    "SafeZoneOverlay",
+    "FixCenterAuto",
+    "FixCenter",
+    "SubjectTrackingPanel",
+    "SmartTools",
+    "ProtectedZonesEditor",
+    "SafeZoneControls",
+    "TranscriptToolsPanel",
+    "VideoCheckPanel",
+    "BUNDLED_FONTS",
+    "fontRecommend",
+    "brandFontId",
+    "templates",
+    "brandFont",
+    "SavedStylesBar",
+    "PLAYBACK_RATES",
+    "preview",
+    "playbackRate",
+    "planLibraryTimeline",
+    "libraryAnimations",
+    "applyTextStyle",
+    "captureTextStyle",
+    "textStyles",
+    "Fragment",
+    "useId",
+    "ArrowDown",
+    "ArrowUp",
+    "Eye",
+    "EyeOff",
+    "Lock",
+    "Move",
+    "Pause",
+    "Play",
+    "RotateCcw",
+    "Unlock",
+    "lucide",
+    "ImageCollage",
+    "SplitPanel",
+    "StyledBusinessImage",
+    "ImageStyle",
+    "imageStyle",
+    "imageRoleForLayerKind",
+    "presetStyle",
+    "resolveImageLook",
+    "imagePresets",
+    "MEDIA_ROLE_CONTRACTS",
+    "roleForLayer",
+    "mediaRoles",
+    "ImageStyleControls",
+    "ColorField",
+    "editor",
+    "SortableRow",
+    "Tip",
+    "CaptionDragHandle",
+    "captionAvoid",
+    "clearOf",
+    "withPositionY",
+    "captions",
+    "studioCaptions",
+    "studioBandRect",
+    "studioClearance",
+    "studioMeasurer",
+    "studioMeasure",
+    "clearCaptions",
+    "captionReflow",
+    "PersonalizationPlayer",
+    "LucideIcon",
+    "Search",
+    "Sparkles",
+    "Type",
+    "TypeIcon",
+    "Layers",
+    "Check",
+    "ArrowRightLeft",
+    "BarChart3",
+    "Clapperboard",
+    "Megaphone",
+    "PanelBottom",
+    "BadgeCheck",
+    "Wand2",
+    "LayoutTemplate",
+    "ChevronRight"
+   ]
+  },
+  "areas": {
+   "other-src": 3,
+   "personalization": 15,
+   "recorder-studio": 1,
+   "timeline-editor": 1,
+   "apps": 20
+  }
+ },
+ "@remotion/shapes": {
+  "personalization": {
+   "files": 0,
+   "exports": []
+  },
+  "areas": {
+   "recorder-studio": 1,
+   "apps": 4
+  }
+ },
+ "@remotion/transitions": {
+  "personalization": {
+   "files": 0,
+   "exports": []
+  },
+  "areas": {
+   "personalization-upstream-templates": 3,
+   "timeline-editor": 70,
+   "apps": 9
+  }
+ },
+ "@remotion/web-renderer": {
+  "personalization": {
+   "files": 3,
+   "exports": [
+    "canRenderMediaOnWeb",
+    "renderMediaOnWeb",
+    "renderStillOnWeb",
+    "WebRendererVideoCodec",
+    "WebRendererAudioCodec",
+    "WebRendererContainer",
+    "RenderMediaOnWebOptions",
+    "RenderStillOnWebOptions",
+    "RenderStillOnWebResult",
+    "RenderMediaOnWebProgress",
+    "addLibraryAnimationsToVideo",
+    "hasLibraryAnimations",
+    "from",
+    "preview",
+    "libraryAnimations",
+    "import",
+    "ensureMasks",
+    "cutout",
+    "maskStore",
+    "CanRenderMediaOnWebOptions",
+    "CanRenderMediaOnWebResult"
+   ]
+  },
+  "areas": {
+   "other-src": 1,
+   "personalization": 3,
+   "apps": 4
+  }
+ },
+ "@remotion/whisper-web": {
+  "personalization": {
+   "files": 0,
+   "exports": []
+  },
+  "areas": {}
+ },
+ "@remotion/whisper-webgpu": {
+  "personalization": {
+   "files": 0,
+   "exports": []
+  },
+  "areas": {
+   "other-src": 1
+  }
+ },
+ "@remotion/zod-types": {
+  "personalization": {
+   "files": 1,
+   "exports": [
+    "z",
+    "from",
+    "zod",
+    "import",
+    "zColor"
+   ]
+  },
+  "areas": {
+   "personalization": 1,
+   "personalization-upstream-templates": 8,
+   "timeline-editor": 6,
+   "apps": 1
+  }
+ },
+ "remotion": {
+  "personalization": {
+   "files": 254,
+   "exports": [
+    "React",
+    "from",
+    "react",
+    "import",
+    "AbsoluteFill",
+    "Easing",
+    "Img",
+    "interpolate",
+    "staticFile",
+    "useCurrentFrame",
+    "useContext",
+    "cancelRender",
+    "continueRender",
+    "delayRender",
+    "path",
+    "spring",
+    "useVideoConfig",
+    "PageCam2D",
+    "src",
+    "motion",
+    "studio",
+    "textures",
+    "live",
+    "projects",
+    "full",
+    "png",
+    "pageH",
+    "PAGE_H",
+    "keys",
+    "frame",
+    "cx",
+    "cy",
+    "zoom",
+    "rotY",
+    "persp",
+    "CSS",
+    "px",
+    "activePalette",
+    "skin",
+    "createContext",
+    "use",
+    "interpolateColors",
+    "useId",
+    "Freeze",
+    "Fragment",
+    "useEffect",
+    "useRef",
+    "useState",
+    "Grain",
+    "Vignette",
+    "_fixtures",
+    "Polish",
+    "BRAND",
+    "Brand",
+    "getRemotionEnvironment",
+    "useLayoutEffect",
+    "Remotion",
+    "Sequence",
+    "Composition",
+    "registerRoot",
+    "useDelayRender",
+    "contractFor",
+    "layerZIndex",
+    "roleForLayer",
+    "mediaRoles",
+    "CutoutBackdrop",
+    "cutout",
+    "ownText",
+    "resolveLayerImageUrl",
+    "resolveLayerText",
+    "layerContent",
+    "endCardFrames",
+    "endCard",
+    "fitEndCardText",
+    "endCardFit",
+    "isRtlText",
+    "textLayoutEpoch",
+    "TextLayoutResult",
+    "textLayout",
+    "exitFactors",
+    "revealFactors",
+    "imageStyle",
+    "presetStyle",
+    "resolveImageLook",
+    "imagePresets",
+    "ImageCollage",
+    "SplitPanel",
+    "StyledBusinessImage",
+    "useCallback",
+    "useMemo",
+    "brandRoleTypography",
+    "effectiveLayerFont",
+    "effectiveLayerTypography",
+    "useBrandFonts",
+    "templates",
+    "brandFont",
+    "Internals",
+    "useSyncExternalStore",
+    "whose",
+    "constants",
+    "are",
+    "still",
+    "in",
+    "their",
+    "temporal",
+    "dead",
+    "zone",
+    "when",
+    "the",
+    "entries",
+    "evaluate",
+    "catalogBatch3b",
+    "test",
+    "tsx",
+    "asserts",
+    "strings",
+    "stay",
+    "identical",
+    "to",
+    "catalog",
+    "s",
+    "own",
+    "Series"
+   ]
+  },
+  "areas": {
+   "personalization": 254,
+   "personalization-upstream-templates": 136,
+   "recorder-studio": 56,
+   "timeline-editor": 27,
+   "other-src": 6,
+   "apps": 257
+  }
+ }
+}

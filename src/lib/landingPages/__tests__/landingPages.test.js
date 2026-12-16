@@ -176,6 +176,68 @@ describe('ingest', () => {
     await expect(ensurePermanent({ url: 'https://cdn/x.mp4' }, {})).rejects.toMatchObject({ code: 'no_upload' });
   });
 
+  it('gives up on a download that stalls (headers sent, body never finishes), so the picker is never held shut', async () => {
+    const upload = vi.fn();
+    let signal;
+    const never = new Promise(() => {});
+    const stalledBody = vi.fn(async (_url, opts) => { signal = opts?.signal; return { ok: true, blob: () => never }; });
+    await expect(ensurePermanent({ url: 'https://cdn/x.mp4' }, { upload, fetchImpl: stalledBody, idleMs: 30 }))
+      .rejects.toMatchObject({ code: 'fetch_timeout' });
+    expect(signal?.aborted).toBe(true);                       // the request is cancelled too
+    expect(upload).not.toHaveBeenCalled();
+    const stalledHeaders = vi.fn(() => never);
+    await expect(ensurePermanent({ url: 'https://cdn/x.mp4' }, { upload, fetchImpl: stalledHeaders, idleMs: 30 }))
+      .rejects.toMatchObject({ code: 'fetch_timeout' });
+  });
+
+  it('keeps going while bytes keep arriving, even past the idle limit; only silence stops it', async () => {
+    const upload = vi.fn(async () => ({ url: PERM }));
+    const chunk = () => new Uint8Array([1, 2, 3, 4]);
+    let n = 0;
+    const slowButSteady = async () => ({
+      ok: true, headers: { get: () => 'video/mp4' },
+      body: { getReader: () => ({ read: async () => { await new Promise((r) => setTimeout(r, 25)); n += 1; return n <= 6 ? { done: false, value: chunk() } : { done: true }; } }) },
+    });
+    // 6 chunks x 25ms = 150ms in total, far past the 60ms idle limit, but never silent for 60ms
+    await expect(ensurePermanent({ url: 'https://cdn/x.mp4' }, { upload, fetchImpl: slowButSteady, idleMs: 60 })).resolves.toBe(PERM);
+    expect(upload.mock.calls[0][0].size).toBe(24);
+    let m = 0;
+    const goesQuiet = async () => ({ ok: true, headers: { get: () => '' }, body: { getReader: () => ({ read: () => (m++ === 0 ? Promise.resolve({ done: false, value: chunk() }) : new Promise(() => {})) }) } });
+    await expect(ensurePermanent({ url: 'https://cdn/y.mp4' }, { upload, fetchImpl: goesQuiet, idleMs: 40 })).rejects.toMatchObject({ code: 'fetch_timeout' });
+  });
+
+  it('a host that keeps trickling bytes is stopped by the total limit, with its own wording', async () => {
+    const upload = vi.fn();
+    const trickle = async () => ({
+      ok: true, headers: { get: () => '' },
+      body: { getReader: () => ({ read: async () => { await new Promise((r) => setTimeout(r, 10)); return { done: false, value: new Uint8Array([1]) }; } }) },
+    });
+    const err = await ensurePermanent({ url: 'https://cdn/x.mp4' }, { upload, fetchImpl: trickle, idleMs: 200, totalMs: 80 }).catch((e) => e);
+    expect(err).toMatchObject({ name: 'IngestError', code: 'fetch_timeout' });
+    expect(err.message).toMatch(/taking too long/);
+    expect(err.message).not.toMatch(/stalled/);
+    expect(upload).not.toHaveBeenCalled();
+  });
+
+  it('time spent waiting for the host to answer does not use up the total limit', async () => {
+    const upload = vi.fn(async () => ({ url: PERM }));
+    let n = 0;
+    const slowToAnswer = async () => {
+      await new Promise((r) => setTimeout(r, 90));   // longer than totalMs, shorter than idleMs
+      return { ok: true, headers: { get: () => 'video/mp4' }, body: { getReader: () => ({ read: async () => (n++ === 0 ? { done: false, value: new Uint8Array([1, 2]) } : { done: true }) }) } };
+    };
+    await expect(ensurePermanent({ url: 'https://cdn/x.mp4' }, { upload, fetchImpl: slowToAnswer, idleMs: 300, totalMs: 60 })).resolves.toBe(PERM);
+  });
+
+  it('a connection that drops while the body is downloading gives the same plain message as a blocked download', async () => {
+    const upload = vi.fn();
+    await expect(ensurePermanent({ url: 'https://cdn/x.mp4' }, { upload, fetchImpl: async () => ({ ok: true, blob: async () => { throw new TypeError('network error'); } }) }))
+      .rejects.toMatchObject({ name: 'IngestError', code: 'fetch_blocked' });
+    await expect(ensurePermanent({ url: 'https://cdn/x.mp4' }, { upload, fetchImpl: async () => ({ ok: true, body: { getReader: () => ({ read: async () => { throw new TypeError('reset'); } }) } }) }))
+      .rejects.toMatchObject({ name: 'IngestError', code: 'fetch_blocked' });
+    expect(upload).not.toHaveBeenCalled();
+  });
+
   it('creates a draft page from a video', async () => {
     const inserted = [];
     const client = {

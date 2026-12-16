@@ -80,6 +80,7 @@ import { historyReducer } from './workspace-history';
 import { useMcpBridge } from './use-mcp-bridge';
 import { useCrashRecovery, recoverySliceFromState } from './use-crash-recovery'; // [remix] Stage 11 (+ Fix N: full slice)
 import { HelpTooltipLayer } from '@cinegen/components/ui/help-tooltip-layer'; // [remix] hover help for every control
+import { FeatureDemosModal, OPEN_FEATURE_DEMOS_EVENT } from './feature-demos-modal'; // [remix] the Timeline Editor's demo clips
 
 /* ------------------------------------------------------------------
    Actions
@@ -334,6 +335,14 @@ export function WorkspaceShell({ projectId, useSqlite = false, onBackToHome }: {
     }
     wrappedDispatch({ type: 'SET_TAB', tab });
   }, [wrappedDispatch]);
+
+  // [remix] The header's Watch demos button (or the cinegen:open-feature-demos event) opens the feature demo clips.
+  const [demosOpen, setDemosOpen] = useState(false);
+  useEffect(() => {
+    const open = () => setDemosOpen(true);
+    window.addEventListener(OPEN_FEATURE_DEMOS_EVENT, open);
+    return () => window.removeEventListener(OPEN_FEATURE_DEMOS_EVENT, open);
+  }, []);
 
   // [remix] The header's Retarget button: Analytics > Retarget for the video that is open.
   const handleOpenRetarget = useCallback(() => {
@@ -1428,7 +1437,9 @@ export function WorkspaceShell({ projectId, useSqlite = false, onBackToHome }: {
         voiceDirectorOpen={voiceDirectorOpen}
         onToggleVoiceDirector={toggleVoiceDirector}
         onOpenRetarget={handleOpenRetarget}
+        onOpenDemos={() => setDemosOpen(true)}
       />
+      {demosOpen && <FeatureDemosModal onClose={() => setDemosOpen(false)} />}
       <main className="workspace-content" aria-busy={!hydrationComplete}>
         {hydrationError ? (
           <WorkspaceLoadingState

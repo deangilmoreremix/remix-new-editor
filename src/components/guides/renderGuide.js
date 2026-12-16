@@ -4,8 +4,11 @@
 
 import { SITE_NAME, GUIDE_CATEGORIES } from '../../data/studioGuides.core.js';
 
-const esc = (s) =>
+export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Prose from the knowledge files: a blank line in the text starts a new paragraph. Only use inside a <p>.
+export const escP = (s) => esc(String(s ?? '').trim()).replace(/\s*\n\s*\n\s*/g, '</p><p>');
 
 // Slugs and routes are URL-safe by construction (see studioGuides.test.js); escaped anyway.
 const guideHref = (slug) => esc(`/studios/${encodeURIComponent(slug)}/`);
@@ -16,6 +19,13 @@ export const GUIDE_CSS = `
   background:var(--bg);color:var(--text);min-height:100vh;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
 .sg *{box-sizing:border-box}
 .sg a{color:inherit}
+.sg{text-align:left;overflow-wrap:break-word;hyphens:manual}
+.sg p,.sg dd,.sg li{text-align:left;text-wrap:pretty;max-width:72ch}
+.sg-dl dd,.sg-gloss dd,.sg-table td,.sg-ul li,.sg-steps li,.sg-small li,.sg-chips li{white-space:pre-line}
+.sg-chips li,.sg-card p,.sg-gloss dd,.sg-dl dd,.sg-faq details p,.sg-tile p,.sg-def,.sg-steps li,.sg-small li{max-width:none}
+.sg p+p{margin-top:.85em}
+.sg h1,.sg h2,.sg h3{text-wrap:balance;text-align:left}
+.sg-band,.sg-band h2,.sg-band p{text-align:center;text-wrap:balance}
 .sg-wrap{max-width:1180px;margin:0 auto;padding:0 20px}
 .sg-top{position:sticky;top:0;z-index:20;background:rgba(5,5,5,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .sg-top .sg-wrap{display:flex;align-items:center;gap:16px;height:60px}
@@ -66,7 +76,30 @@ export const GUIDE_CSS = `
 .sg-vids .sg-card:first-child{grid-column:1/-1}
 .sg-tour-len{position:absolute;left:16px;top:16px;padding:6px 12px;border-radius:999px;background:rgba(10,10,12,.82);border:1px solid rgba(217,255,0,.45);color:#f4ffcc;font-size:13px;font-weight:700;letter-spacing:.04em;pointer-events:none}
 .sg-play[hidden]~.sg-tour-len{display:none}
+.sg-clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin:0}
+.sg-clip{margin:0;border:1px solid var(--line);background:var(--panel);border-radius:16px;overflow:hidden}
+.sg-clip video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.sg-clip figcaption{padding:14px 16px 16px}
+.sg-clip strong{display:block;font-size:16px}
+.sg-clip-len{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.04em}
+.sg-clip p{margin:6px 0 0;color:#c7cbd3;font-size:14px}
+.sg-fclips{display:grid;gap:14px;margin-top:18px}
+.sg-fclips .sg-clip{border-radius:12px}
+.sg-wt{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start}
+.sg-wt .sg-tour video{aspect-ratio:16/9}
+.sg-overview .sg-tour video{aspect-ratio:16/9}
+.sg-wt-now{max-width:960px;margin-top:16px}
+.sg-wt-now h3{margin:0 0 6px}
+.sg-wt-now p{margin:0;color:#c7cbd3}
+.sg-wt-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:560px;overflow:auto}
+.sg-wt-item{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;width:100%;text-align:left;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:inherit;cursor:pointer}
+.sg-wt-item img{display:block;width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#000}
+.sg-wt-item:hover,.sg-wt-item:focus-visible,.sg-wt-item[aria-pressed="true"]{border-color:var(--accent)}
+.sg-wt-item b{display:block;font-size:14px;line-height:1.3}
+.sg-wt-item small{display:block;margin-top:2px;font-size:12px;color:var(--mute)}
+@media(max-width:860px){.sg-wt{grid-template-columns:1fr}.sg-wt-list{max-height:none}}
 .sg-overview p{color:#c7cbd3;max-width:860px}
+
 .sg-chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
 .sg-chips li{font-size:13px;padding:6px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:#d4d7de}
 .sg-feature{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start;padding:28px;border:1px solid var(--line);background:var(--panel);border-radius:18px;margin:0 0 20px;scroll-margin-top:80px}
@@ -89,7 +122,10 @@ export const GUIDE_CSS = `
 .sg-steps li{counter-increment:s;position:relative;padding:14px 16px 14px 56px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .sg-steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:28px;height:28px;border-radius:50%;background:rgba(217,255,0,.15);color:var(--accent);font-weight:800;display:grid;place-items:center;font-size:14px}
 .sg-small{list-style:decimal;margin:8px 0 0 18px;padding:0;color:#c7cbd3;font-size:14px}
-.sg-ul{margin:0;padding:0 0 0 20px;color:#c7cbd3;display:grid;gap:6px;max-width:860px}
+.sg-ul{list-style:disc;margin:0;padding:0 0 0 22px;color:#c7cbd3;display:grid;gap:6px;max-width:860px}
+.sg-ul li{display:list-item}
+.sg-ul li::marker{color:var(--accent)}
+.sg-ul.sg-longfeat{margin-top:24px}
 .sg-table{width:100%;border-collapse:collapse;font-size:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .sg-table th,.sg-table td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
 .sg-table th{background:var(--panel2);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
@@ -121,6 +157,9 @@ export const GUIDE_CSS = `
 .sg-foot{border-top:1px solid var(--line);padding:28px 0 40px;font-size:13px;color:var(--mute)}
 .sg-foot .sg-wrap{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between}
 .sg-foot nav{display:flex;flex-wrap:wrap;gap:14px}
+.sg-foot .sg-dir{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px 28px;margin-bottom:12px}
+.sg-foot .sg-dir strong{display:block;color:#fff;font-size:13px;margin-bottom:8px}
+.sg-foot .sg-dir ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
 .sg-foot a{text-decoration:none;color:var(--mute)}
 .sg-foot a:hover{color:var(--accent)}
 .sg-cat{margin:0 0 48px;scroll-margin-top:80px}
@@ -165,23 +204,26 @@ export const GUIDE_CSS = `
 @media (max-width:480px){.sg-wrap{padding:0 16px}.sg-top nav a:not(.sg-btn){display:none}}
 `;
 
-function topBar() {
+export function topBar() {
   return `<header class="sg-top"><div class="sg-wrap">
   <a class="sg-logo" href="/">Smart Video <span>AI Studio</span></a>
   <nav aria-label="Main">
+    <a href="/outcomes/">Outcomes</a>
     <a href="/studios/" class="hide-sm">All studio guides</a>
     <a href="/apps" class="hide-sm">Open the app</a>
     <a href="/signup" class="sg-btn primary">Get started</a>
   </nav></div></header>`;
 }
 
-function footer(guides) {
+export function footer(guides, groups = []) {
   const cats = GUIDE_CATEGORIES.map((c) => `<a href="/studios/#${esc(slugCat(c.id))}">${esc(c.title)}</a>`).join('');
+  // Every guide links to every other guide from here, so link weight flows across all of them.
+  const dir = groups.map((c) => `<div><strong>${esc(c.title)}</strong><ul>${c.guides.map((x) => `<li><a href="${guideHref(x.slug)}" title="${esc(`${x.name}: ${x.shortDescription}`)}">${esc(x.name)}</a></li>`).join('')}</ul></div>`).join('');
   return `<footer class="sg-foot"><div class="sg-wrap">
+  <nav class="sg-dir" aria-label="All studio guides">${dir}</nav>
   <span>© ${new Date().getFullYear()} ${esc(SITE_NAME)} · ${guides} studio guides</span>
-  <nav aria-label="Guides">${cats}<a href="/">Home</a></nav></div></footer>`;
+  <nav aria-label="Guides">${cats}<a href="/">Home</a><a href="/outcomes/">Outcomes</a><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Service</a></nav></div></footer>`;
 }
-
 const slugCat = (id) => 'cat-' + id.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 function img(src, alt, eager = false) {
@@ -190,6 +232,14 @@ function img(src, alt, eager = false) {
 
 function section(id, title, sub, body) {
   return `<section class="sg-sec" id="${id}" aria-labelledby="${id}-h"><h2 id="${id}-h">${esc(title)}</h2>${sub ? `<p class="sg-sub">${esc(sub)}</p>` : ''}${body}</section>`;
+}
+
+const clipTime = (sec) => `${Math.floor((sec || 0) / 60)}:${String((sec || 0) % 60).padStart(2, '0')}`;
+
+/** One demo clip: a plain captioned <video> (no script needed, so it also works in the prerendered page). */
+function clipCard(c) {
+  return `<figure class="sg-clip"><video controls preload="none" playsinline poster="${esc(c.poster)}" src="${esc(c.video)}" aria-label="${esc(c.title)} demo video"></video>
+  <figcaption><strong>${esc(c.title)}<span class="sg-clip-len">${clipTime(c.seconds)}</span></strong>${c.summary ? `<p>${esc(c.summary)}</p>` : ''}</figcaption></figure>`;
 }
 
 function featureCard(g, f, i) {
@@ -201,7 +251,7 @@ function featureCard(g, f, i) {
   return `<article class="sg-feature" id="feature-${esc(f.id)}">
   <figure class="sg-shot" style="margin:0"><a href="${esc(f.screenshot)}" target="_blank" rel="noopener" title="Open full-size screenshot">${img(f.screenshot, `${f.name} in ${g.name}`)}</a><figcaption class="sg-cap">${esc(f.name)}${f.hasOwnScreenshot ? '' : ` · ${esc(g.name)}`}</figcaption></figure>
   <div><div class="sg-num">FEATURE ${String(i + 1).padStart(2, '0')}</div><h3>${esc(f.name)}</h3>
-  <p class="sg-def"><strong>What it is:</strong> ${esc(f.definition)}</p><dl class="sg-dl">${rows}</dl></div></article>`;
+  <p class="sg-def"><strong>What it is:</strong> ${escP(f.definition)}</p><dl class="sg-dl">${rows}</dl>${f.clips && f.clips.length ? `<div class="sg-fclips" aria-label="${esc(f.name)} demo videos">${f.clips.map(clipCard).join('')}</div>` : ''}</div></article>`;
 }
 
 /** The Edit Studio's apps: filterable cards (plain HTML so it prerenders) plus the preview dialog the page script opens. */
@@ -221,6 +271,24 @@ function appsShowcase(g) {
       <button type="button" data-pv-prev aria-label="Previous app">←</button><button type="button" data-pv-next aria-label="Next app">→</button>
       <a class="sg-btn ghost" data-pv-open href="/edit" target="_top">Open in Edit Studio</a><button type="button" data-pv-close aria-label="Close preview">✕</button></div>
       <iframe class="sg-pv-frame" data-pv-frame title="Live app preview" loading="lazy"></iframe></div></div>`);
+}
+
+const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.round(seconds) % 60).padStart(2, '0')}`;
+
+/** The personalization walkthrough: one player and a list of every video in it (src/data/personalizationTour.js). */
+function walkthroughSection(g) {
+  const videos = g.walkthrough.videos;
+  const first = videos[0];
+  const items = videos.map((v, i) => `<li><button type="button" class="sg-wt-item" aria-pressed="${i === 0}" data-src="${esc(v.mp4)}" data-poster="${esc(v.poster)}" data-captions="${esc(v.captions || '')}" data-title="${esc(v.title)}" data-summary="${esc(v.summary)}" data-len="${clock(v.seconds)}"><img src="${esc(v.poster)}" alt="" width="208" height="117" loading="lazy" decoding="async"><span><b>${v.order ? `${v.order}. ` : ''}${esc(v.title)}</b><small>${clock(v.seconds)}</small></span></button></li>`).join('');
+  return section('walkthrough', 'Personalization walkthrough: from a website to a finished video',
+    `The Personalization modal is where you turn a business website into a personalized video. Watch the whole thing, or pick one of its ${videos.length - 1} steps below. Each video is explained in the text under the player.`,
+    `<div class="sg-wt" data-wt>
+      <div>
+        <div class="sg-tour"><video controls preload="none" playsinline poster="${esc(first.poster)}" src="${esc(first.mp4)}" aria-label="${esc(first.title)}"><track kind="captions" label="English" srclang="en" src="${esc(first.captions)}" default></video><button type="button" class="sg-play" aria-label="Play the walkthrough video, ${clock(first.seconds)}"></button><span class="sg-tour-len">VIDEO · ${clock(first.seconds)}</span></div>
+        <div class="sg-wt-now" aria-live="polite"><h3 data-wt-title>${esc(first.title)}</h3><p data-wt-summary>${esc(first.summary)}</p></div>
+      </div>
+      <ol class="sg-wt-list" aria-label="Walkthrough videos">${items}</ol>
+    </div>`);
 }
 
 /**
@@ -243,18 +311,69 @@ export function wireTourVideo(root = document) {
   });
 }
 
+/**
+ * Make the walkthrough's chapter list work: choosing an item loads that video into the page's player, updates the
+ * explanation under it and starts playing. Bound here (not inline) for the same content-security-policy reason as
+ * wireTourVideo. Call it after the guide HTML is in the page. Safe to call twice.
+ */
+export function wireWalkthrough(root = document) {
+  root.querySelectorAll('[data-wt]').forEach((box) => {
+    if (box.dataset.wired) return;
+    box.dataset.wired = '1';
+    const video = box.querySelector('video');
+    const play = box.querySelector('.sg-play');
+    const title = box.querySelector('[data-wt-title]');
+    const summary = box.querySelector('[data-wt-summary]');
+    const len = box.querySelector('.sg-tour-len');
+    const items = Array.from(box.querySelectorAll('.sg-wt-item'));
+    if (!video || !items.length) return;
+    items.forEach((item) => item.addEventListener('click', () => {
+      items.forEach((i) => i.setAttribute('aria-pressed', String(i === item)));
+      video.pause();
+      video.poster = item.dataset.poster || '';
+      video.querySelectorAll('track').forEach((t) => t.remove());
+      if (item.dataset.captions) {
+        // Captions are the same file for the whole tour, so only that video has them.
+        const track = document.createElement('track');
+        track.kind = 'captions'; track.label = 'English'; track.srclang = 'en'; track.src = item.dataset.captions; track.default = true;
+        video.appendChild(track);
+      }
+      video.src = item.dataset.src;
+      video.setAttribute('aria-label', item.dataset.title);
+      if (title) title.textContent = item.dataset.title;
+      if (summary) summary.textContent = item.dataset.summary;
+      if (len) len.textContent = `VIDEO · ${item.dataset.len}`;
+      if (play) play.hidden = true;
+      video.play().catch((err) => { if (play) play.hidden = false; console.warn('[guide] walkthrough video could not start:', err && err.message); });
+    }));
+  });
+}
+
 /** Full HTML (inside #app) for one studio guide. */
-export function renderGuideHtml(g, allCount) {
+export function renderGuideHtml(g, allCount, groups = []) {
   const toc = [];
   const parts = [];
   const add = (id, label, html) => { if (html) { toc.push([id, label]); parts.push(html); } };
 
   const mm = g.tour ? `${Math.floor(g.tour.seconds / 60)}:${String(g.tour.seconds % 60).padStart(2, '0')}` : '';
-  add('tour', 'Video tour', g.tour && section('tour', `Watch the ${g.name} tour`, `A ${mm} captioned walkthrough of the studio, with a sample file and prompt.`,
-    // The poster is the guide's own overview screenshot (a /guides/<slug>/ file); a guide without one has a generic fallback
-    // thumbnail elsewhere, so use the tour's own frame instead.
-    `<div class="sg-tour"><video controls preload="none" playsinline poster="${esc(/^\/guides\//.test(g.overview || '') ? g.overview : g.tour.poster)}" src="${esc(g.tour.video)}" aria-label="${esc(g.name)} tour video"></video><button type="button" class="sg-play" aria-label="Play the ${esc(g.name)} tour video, ${mm}"></button><span class="sg-tour-len">VIDEO · ${mm}</span></div>`));
+  const pm = g.promo ? `${Math.floor(g.promo.seconds / 60)}:${String(g.promo.seconds % 60).padStart(2, '0')}` : '';
+  const promoTrack = g.promo?.captions ? `<track kind="captions" label="English" srclang="en" src="${esc(g.promo.captions)}" default>` : '';
+  add('promo', 'Promo video', g.promo && section('promo', `See ${g.promo.name} in action`, `A ${pm} look at what ${g.promo.name} does.`,
+    `<div class="sg-tour"><video controls preload="none" playsinline poster="${esc(g.promo.poster)}" src="${esc(g.promo.src)}" aria-label="${esc(g.promo.name)} promo video">${promoTrack}</video><button type="button" class="sg-play" aria-label="Play the ${esc(g.promo.name)} promo video, ${pm}"></button><span class="sg-tour-len">VIDEO · ${pm}</span></div>`));
+  // The tour video is the hero media (below), so a guide with a tour opens with the video ready to play.
+  // The poster is the guide's own overview screenshot (a /guides/<slug>/ file); a guide without one has a generic fallback
+  // thumbnail elsewhere, so use the tour's own frame instead.
+  const tourHero = g.tour
+    ? `<figure id="tour" class="sg-shot-video" style="margin:0;scroll-margin-top:80px"><div class="sg-tour"><video controls preload="none" playsinline poster="${esc(/^\/guides\//.test(g.overview || '') ? g.overview : g.tour.poster)}" src="${esc(g.tour.video)}" aria-label="${esc(g.name)} tour video"></video><button type="button" class="sg-play" data-keep-fill aria-label="Play the ${esc(g.name)} tour video, ${mm}"></button><span class="sg-tour-len">VIDEO · ${mm}</span></div><figcaption class="sg-cap">Watch the ${esc(g.name)} tour: a ${mm} captioned walkthrough of the studio, with a sample file and prompt.</figcaption></figure>`
+    : '';
+  const reelMm = g.reel ? `${Math.floor(g.reel.seconds / 60)}:${String(g.reel.seconds % 60).padStart(2, '0')}` : '';
+  add('reel', 'Step-by-step reel', g.reel && section('reel', `${g.name} in ${Math.round(g.reel.seconds)} seconds`, `A ${reelMm} reel of the real studio, from opening it to the finished result. Music only, no narration.`,
+    `<div class="sg-tour"><video controls preload="none" playsinline poster="${esc(g.reel.poster)}" src="${esc(g.reel.src)}" aria-label="${esc(g.name)} step-by-step reel"></video><button type="button" class="sg-play" aria-label="Play the ${esc(g.name)} reel, ${reelMm}"></button><span class="sg-tour-len">VIDEO · ${reelMm}</span></div>`));
 
+  add('demos', `Feature demos (${(g.clips || []).length})`, g.clips && g.clips.length && section('demos', `${g.name} feature demos`,
+    `${g.clips.length} short silent screen recordings, one per feature, made in the real editor with real typing. Each one also appears next to its feature below.`,
+    `<div class="sg-clips">${g.clips.map(clipCard).join('')}</div>`));
+  add('walkthrough', 'Walkthrough', g.walkthrough && walkthroughSection(g));
   // Walkthrough videos for the feature (src/data/featureVideos.json). Same player as the tour; the wiring handles every .sg-tour.
   const vids = arr(g.videos);
   const mmss = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
@@ -275,9 +394,10 @@ export function renderGuideHtml(g, allCount) {
   add('walkthroughs', `Video walkthroughs (${vids.length})`, vids.length && section('walkthroughs', `${g.name} in video`, 'Screen recordings of this feature in the real app. Each clip is captioned on screen, and the written steps are further down this page.', vidsHtml));
 
   add('overview', 'Overview', section('overview', `What is ${g.name}?`, '', `<div class="sg-overview">
-    <p>${esc(g.fullDescription || g.description)}</p>
+    <p>${escP(g.fullDescription || g.description)}</p>
     ${g.whenToUse.length ? `<h3 style="margin-top:24px">When to use it</h3><ul class="sg-ul">${g.whenToUse.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-    ${g.keyFeatures.length ? `<ul class="sg-chips" aria-label="Key features">${g.keyFeatures.map((k) => `<li>${esc(k)}</li>`).join('')}</ul>` : ''}</div>`));
+    ${g.keyFeatures.some((k) => k.length <= 160) ? `<ul class="sg-chips" aria-label="Key features">${g.keyFeatures.filter((k) => k.length <= 160).map((k) => `<li>${esc(k)}</li>`).join('')}</ul>` : ''}
+    ${g.keyFeatures.some((k) => k.length > 160) ? `<ul class="sg-ul sg-longfeat" aria-label="More key features">${g.keyFeatures.filter((k) => k.length > 160).map((k) => `<li>${escP(k).replace(/<\/p><p>/g, '<br><br>')}</li>`).join('')}</ul>` : ''}</div>`));
 
   add('features', `Features (${g.features.length})`, g.features.length && section('features', `Every ${g.name} feature, explained`,
     `${g.features.length} features, each with a definition, why you would use it, what it needs and its limits.`,
@@ -289,27 +409,27 @@ export function renderGuideHtml(g, allCount) {
     `<ol class="sg-steps">${g.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`));
 
   add('modes', 'Modes', g.modes.length && section('modes', 'Generation modes', 'The ways this studio can work, and when to pick each one.',
-    `<div class="sg-grid">${g.modes.map((m) => `<div class="sg-card"><h3>${esc(m.mode)}</h3><p>${esc(m.description)}</p>${m.useCase ? `<div class="meta">Best for: ${esc(m.useCase)}</div>` : ''}</div>`).join('')}</div>`));
+    `<div class="sg-grid">${g.modes.map((m) => `<div class="sg-card"><h3>${esc(m.mode)}</h3><p>${escP(m.description)}</p>${m.useCase ? `<div class="meta">Best for: ${esc(m.useCase)}</div>` : ''}</div>`).join('')}</div>`));
 
   add('inputs', 'Inputs & outputs', (g.inputs.length || g.outputs.length) && section('inputs', 'Inputs and outputs', 'What you give the studio, and what you get back.',
     `${g.inputs.length ? `<div class="sg-scroll"><table class="sg-table"><thead><tr><th>Input</th><th>Description</th><th>When to use</th><th>Rules</th></tr></thead><tbody>${g.inputs.map((x) => `<tr><td><strong>${esc(x.name)}</strong><br>${x.required ? '<span class="sg-req">Required</span>' : '<span class="sg-opt">Optional</span>'}</td><td>${esc(x.description)}</td><td>${esc(x.whenToUse)}</td><td>${esc(x.restrictions)}</td></tr>`).join('')}</tbody></table></div>` : ''}
     ${g.outputs.length ? `<h3 style="margin-top:28px">What you get</h3><ul class="sg-ul">${g.outputs.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}`));
 
   add('use-cases', 'Use cases', (g.useCases.length || g.workflows.length) && section('use-cases', 'Use cases and example workflows', 'Real jobs you can do, step by step.',
-    `<div class="sg-grid">${g.useCases.map((u) => `<div class="sg-card"><h3>${esc(u.title)}</h3>${u.description ? `<p>${esc(u.description)}</p>` : ''}${arr(u.steps).length ? `<ol class="sg-small">${u.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}${u.expectedOutput ? `<div class="meta">Result: ${esc(u.expectedOutput)}</div>` : ''}</div>`).join('')}
+    `<div class="sg-grid">${g.useCases.map((u) => `<div class="sg-card"><h3>${esc(u.title)}</h3>${u.description ? `<p>${escP(u.description)}</p>` : ''}${arr(u.steps).length ? `<ol class="sg-small">${u.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}${u.expectedOutput ? `<div class="meta">Result: ${esc(u.expectedOutput)}</div>` : ''}</div>`).join('')}
     ${g.workflows.map((w) => `<div class="sg-card"><h3>${esc(w.title)}</h3>${arr(w.steps).length ? `<ol class="sg-small">${w.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}</div>`).join('')}</div>`));
 
   add('tips', 'Tips', g.tips.length && section('tips', 'Tips and best practices', '', `<ul class="sg-ul">${g.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`));
 
   add('limitations', 'Limitations', (g.limitations.length || g.problems.length) && section('limitations', 'Limitations and troubleshooting', 'Know the limits before you start, and how to fix common problems.',
     `${g.limitations.length ? `<div class="sg-scroll"><table class="sg-table"><thead><tr><th>Limitation</th><th>What it means</th><th>Workaround</th></tr></thead><tbody>${g.limitations.map((l) => `<tr><td><strong>${esc(l.limitation)}</strong></td><td>${esc(l.impact)}</td><td>${esc(l.workaround)}</td></tr>`).join('')}</tbody></table></div>` : ''}
-    ${g.problems.length ? `<div class="sg-grid" style="margin-top:20px">${g.problems.map((p) => `<div class="sg-card"><h3>${esc(p.problem)}</h3>${p.whyItHappens ? `<p><strong>Why:</strong> ${esc(p.whyItHappens)}</p>` : ''}${p.howToFix ? `<div class="meta"><strong>Fix:</strong> ${esc(p.howToFix)}</div>` : ''}</div>`).join('')}</div>` : ''}`));
+    ${g.problems.length ? `<div class="sg-grid" style="margin-top:20px">${g.problems.map((p) => `<div class="sg-card"><h3>${esc(p.problem)}</h3>${p.whyItHappens ? `<p><strong>Why:</strong> ${escP(p.whyItHappens)}</p>` : ''}${p.howToFix ? `<div class="meta"><strong>Fix:</strong> ${esc(p.howToFix)}</div>` : ''}</div>`).join('')}</div>` : ''}`));
 
   add('glossary', 'Glossary', g.glossary.length && section('glossary', 'Glossary', `Terms used in ${g.name}.`,
     `<dl class="sg-gloss">${g.glossary.map((x) => `<div><dt>${esc(x.term)}</dt><dd>${esc(x.definition)}</dd></div>`).join('')}</dl>`));
 
   add('faq', 'FAQ', g.faqs.length && section('faq', 'Frequently asked questions', '',
-    `<div class="sg-faq">${g.faqs.map((q) => `<details><summary>${esc(q.question)}</summary><p>${esc(q.answer)}</p></details>`).join('')}</div>`));
+    `<div class="sg-faq">${g.faqs.map((q) => `<details><summary>${esc(q.question)}</summary><p>${escP(q.answer)}</p></details>`).join('')}</div>`));
 
   add('related', 'Related studios', g.related.length && section('related', 'Related studios', 'Studios that work well alongside this one.',
     `<div class="sg-rel">${g.related.map((r) => `<a class="sg-tile" href="${guideHref(r.slug)}">${img(r.thumbnail, r.name)}<div><strong>${esc(r.name)}</strong><p>${esc(r.why || r.shortDescription)}</p></div></a>`).join('')}</div>`));
@@ -320,21 +440,23 @@ export function renderGuideHtml(g, allCount) {
     <span class="sg-eyebrow">${esc(categoryTitle(g.category))} · Feature guide</span>
     <h1>${esc(g.name)} <em>Feature Guide</em></h1>
     ${g.shortDescription ? `<p class="sg-tag">${esc(g.shortDescription)}</p>` : ''}
-    <p class="sg-lead">${esc(g.description)}</p>
+    <p class="sg-lead">${escP(g.description)}</p>
     ${g.bestFor ? `<p class="sg-best"><strong>Best for:</strong> ${esc(g.bestFor)}</p>` : ''}
     <div class="sg-cta"><a class="sg-btn primary" href="${studioHref(g.openRoute || g.route)}">Open ${esc(g.name)} →</a>${g.tour ? `<a class="sg-btn ghost" href="#tour"><span aria-hidden="true">▶</span> Watch the tour · ${Math.floor(g.tour.seconds / 60)}:${String(g.tour.seconds % 60).padStart(2, '0')}</a>` : ''}<a class="sg-btn ghost" href="#features">See all ${g.features.length} features</a>${g.slug === 'smartwarmupai' ? '<a class="sg-btn ghost" href="/email-warmup/">Feature pages</a>' : ''}</div>
-  </div><figure class="sg-shot" style="margin:0">${img(g.overview, `${g.name} screenshot`, true)}</figure></section>
+  </div>${tourHero || `<figure class="sg-shot" style="margin:0">${img(g.overview, `${g.name} screenshot`, true)}</figure>`}</section>
   <nav class="sg-toc" aria-label="On this page"><strong>On this page</strong><ul>${toc.map(([id, l]) => `<li><a href="#${id}">${esc(l)}</a></li>`).join('')}</ul></nav>
   ${parts.join('')}
   <div class="sg-band"><h2>Try ${esc(g.name)} now</h2><p>Open the studio and put these features to work, or browse the guides for all ${allCount} studios.</p>
   <div class="sg-cta"><a class="sg-btn primary" href="${studioHref(g.openRoute || g.route)}">Open ${esc(g.name)}</a><a class="sg-btn ghost" href="/studios/">All studio guides</a></div></div>
-  </main>${footer(allCount)}</div>`;
+  </main>${footer(allCount, groups)}</div>`;
 }
 
 const arr = (v) => (Array.isArray(v) ? v : []);
 const categoryTitle = (id) => GUIDE_CATEGORIES.find((c) => c.id === id)?.title || id;
 
 /** Full HTML (inside #app) for the /studios hub. */
+export const HUB_OVERVIEW = { src: '/landing-videos/b-feature-reel.mp4', poster: '/landing-videos/b-feature-reel.poster.webp', seconds: 52 };
+
 export function renderHubHtml(groups, total, notFound = '') {
   const featureTotal = groups.reduce((n, c) => n + c.guides.reduce((m, g) => m + g.features.length, 0), 0);
   return `<div class="sg" data-guide="hub">${topBar()}<main class="sg-wrap">
@@ -346,11 +468,47 @@ export function renderHubHtml(groups, total, notFound = '') {
     <p class="sg-lead">${total} studios and ${featureTotal} features. Each guide covers what the studio does, every feature with a definition and screenshot, how to use it, inputs and outputs, limits, a glossary and FAQs.</p>
     <div class="sg-cta"><a class="sg-btn primary" href="/apps">Open the app</a><a class="sg-btn ghost" href="/signup">Get started</a></div>
   </div></section>
+  <section class="sg-overview" id="overview" aria-labelledby="overview-h" style="margin:8px 0 28px"><h2 id="overview-h">See the whole platform in under a minute</h2><p class="sg-sub">A ${HUB_OVERVIEW.seconds}-second tour of the real studios. Music only, no narration.</p>
+    <div class="sg-tour"><video controls preload="none" playsinline poster="${esc(HUB_OVERVIEW.poster)}" src="${esc(HUB_OVERVIEW.src)}" aria-label="Smart Video AI Studio overview"></video><button type="button" class="sg-play" aria-label="Play the platform overview, 0:${HUB_OVERVIEW.seconds}"></button><span class="sg-tour-len">VIDEO · 0:${HUB_OVERVIEW.seconds}</span></div></section>
   <nav class="sg-toc" aria-label="Categories"><strong>Categories</strong><ul>${groups.map((c) => `<li><a href="#${slugCat(c.id)}">${esc(c.title)} (${c.guides.length})</a></li>`).join('')}</ul></nav>
   ${groups.map((c) => `<section class="sg-cat" id="${slugCat(c.id)}" aria-labelledby="${slugCat(c.id)}-h"><h2 id="${slugCat(c.id)}-h">${esc(c.title)}</h2><p class="sg-sub">${esc(c.blurb)}</p>
     <div class="sg-rel">${c.guides.map((g) => `<a class="sg-tile" href="${guideHref(g.slug)}">${img(g.thumbnail, g.name)}<div><strong>${esc(g.name)}</strong><p>${esc(g.shortDescription)}</p><span class="count">${g.features.length} features →</span></div></a>`).join('')}</div></section>`).join('')}
-  </main>${footer(total)}</div>`;
+  </main>${footer(total, groups)}</div>`;
 }
+
+/** ISO 8601 duration for schema.org, e.g. 127 -> PT2M7S. */
+export const isoDuration = (sec) => { const t = Math.max(0, Math.round(Number(sec) || 0)); return `PT${Math.floor(t / 60)}M${t % 60}S`; };
+// The tour data has no upload date, so use the build date (stable within one build).
+/** Body HTML of a legal page (/privacy, /terms), same shell as the guides. */
+export function renderLegalHtml(page, guideCount = 0, groups = []) {
+  const block = (b) => (typeof b === 'string' ? `<p>${esc(b)}</p>` : `<ul>${b.list.map((li) => `<li>${esc(li)}</li>`).join('')}</ul>`);
+  const toc = page.sections.map((s) => `<li><a href="#${esc(s.id)}">${esc(s.heading)}</a></li>`).join('');
+  const secs = page.sections.map((s) => `<section class="sg-legal-sec" id="${esc(s.id)}"><h2>${esc(s.heading)}</h2>${s.body.map(block).join('')}</section>`).join('');
+  return `<div class="sg" data-legal="${esc(page.slug)}">${topBar()}<main class="sg-wrap sg-legal">
+    <h1>${esc(page.title)}</h1>
+    <p class="sg-sub">${esc(page.operator)} · Last updated <time datetime="${esc(page.updated)}">${esc(page.updatedLabel)}</time></p>
+    <p>${esc(page.intro)}</p>
+    <nav class="sg-legal-toc" aria-label="Contents"><strong>Contents</strong><ol>${toc}</ol></nav>
+    ${secs}
+  </main>${footer(guideCount, groups)}</div>`;
+}
+
+export const LEGAL_CSS = `
+.sg-legal{max-width:820px;padding-top:36px;padding-bottom:40px}
+.sg-legal h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:0 0 8px;letter-spacing:-.02em}
+.sg-legal h2{font-size:20px;margin:0 0 10px;color:#fff}
+.sg-legal p,.sg-legal li{color:#cfd3dc}
+.sg-legal ul{padding-left:20px;display:grid;gap:8px}
+.sg-legal-sec{padding:22px 0 0;scroll-margin-top:80px}
+.sg-legal-toc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:20px 0 8px}
+.sg-legal-toc ol{margin:8px 0 0;padding-left:20px;columns:2;column-gap:28px;font-size:14px}
+.sg-legal-toc a{color:var(--mute);text-decoration:none}.sg-legal-toc a:hover{color:var(--accent)}
+@media (max-width:640px){.sg-legal-toc ol{columns:1}}
+`;
+
+// Fixed date the tour videos were published, so it doesn't change on every deploy.
+const VIDEO_UPLOAD_DATE = '2026-12-01';
+export const videoUploadDate = () => VIDEO_UPLOAD_DATE;
 
 /** Head metadata for a guide (or the hub when g is null). */
 export function guideHead(g, origin, groups) {
@@ -392,9 +550,84 @@ export function guideHead(g, origin, groups) {
       { '@type': 'ListItem', position: 3, name: g.name, item: url }] 
 },
   ];
+  if (g.tour) {
+    jsonLd.push({
+      '@context': 'https://schema.org', '@type': 'VideoObject', name: `${g.name} tour`,
+      description: `A captioned walkthrough of ${g.name}: ${g.shortDescription || g.description}`,
+      thumbnailUrl: abs(/^\/guides\//.test(g.overview || '') ? g.overview : abs(g.tour.poster)), uploadDate: videoUploadDate(),
+      duration: isoDuration(g.tour.seconds), contentUrl: abs(g.tour.video), embedUrl: url, inLanguage: 'en',
+    });
+  }
   if (g.steps.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'HowTo', name: `How to use ${g.name}`, step: g.steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, text: s })) });
   if (g.faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: g.faqs.map((q) => ({ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: q.answer } })) });
   return { title: g.seo.title, description: g.seo.description, keywords: g.seo.keywords, canonical: url, image: abs(g.overview), jsonLd };
+}
+
+/** Head metadata for a legal page. */
+export function legalHead(page, origin) {
+  const o = String(origin || '').replace(/\/$/, '');
+  const url = `${o}/${page.slug}/`;
+  return {
+    title: `${page.title} | ${SITE_NAME}`,
+    description: page.description,
+    keywords: `${page.title.toLowerCase()}, ${SITE_NAME.toLowerCase()}`,
+    canonical: url,
+    image: `${o}/thumbnails/heroes/video.webp`,
+    jsonLd: [
+      { '@context': 'https://schema.org', '@type': 'WebPage', name: page.title, url, description: page.description, dateModified: page.updated, isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: `${o}/` } },
+      { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${o}/` },
+        { '@type': 'ListItem', position: 2, name: page.title, item: url }] },
+    ],
+  };
+}
+
+const guideCount = (g) => (Array.isArray(g.features) ? g.features.length : Number(g.features) || 0);
+const mmss = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+
+const guidesBySlug = (groups) => new Map(groups.flatMap((c) => c.guides).map((g) => [g.slug, g]));
+
+/** Body HTML of the Outcomes page (/outcomes): goals, each with its studios and their guide links. The studio count comes from `groups`, so the build and the app always agree. */
+export function renderOutcomesHtml(goals, groups, tours = {}) {
+  const bySlug = guidesBySlug(groups);
+  const total = bySlug.size;
+  const featureTotal = [...bySlug.values()].reduce((n, g) => n + guideCount(g), 0);
+  const tile = (g) => `<a class="sg-tile" href="${guideHref(g.slug)}" title="${esc(`${g.name}: ${g.shortDescription}`)}">${img(g.thumbnail, `${g.name} screenshot`)}<div><strong>${esc(g.name)}</strong><p>${esc(g.shortDescription)}</p><span class="count">${tours[g.slug]?.seconds ? `▶ Watch tour · ${mmss(tours[g.slug].seconds)} · ` : ''}${guideCount(g)} features →</span></div></a>`;
+  return `<div class="sg" data-guide="outcomes">${topBar()}<main class="sg-wrap">
+  <nav class="sg-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">Outcomes</span></nav>
+  <section class="sg-hero" style="grid-template-columns:1fr"><div>
+    <span class="sg-eyebrow">Outcomes</span>
+    <h1>Pick your outcome. <em>We'll show you the studio.</em></h1>
+    <p class="sg-lead">${total} studios and ${featureTotal} features. Start from what you want to get done, then open the guide for each studio: what it does, how to use it, inputs, outputs and limits.</p>
+    <div class="sg-cta"><a class="sg-btn primary" href="/studios/">Browse all studio guides</a><a class="sg-btn ghost" href="/signup">Get started</a></div>
+  </div></section>
+  <nav class="sg-toc" aria-label="Outcomes"><strong>Outcomes</strong><ul>${goals.map((x) => `<li><a href="#${esc(x.id)}">${esc(x.title)}</a></li>`).join('')}</ul></nav>
+  ${goals.map((x) => `<section class="sg-cat" id="${esc(x.id)}" aria-labelledby="${esc(x.id)}-h"><h2 id="${esc(x.id)}-h">${esc(x.title)}</h2><p class="sg-sub">${esc(x.promise)}</p>
+    <div class="sg-rel">${x.slugs.map((slug) => bySlug.get(slug)).filter(Boolean).map(tile).join('')}</div></section>`).join('')}
+  </main>${footer(total, groups)}</div>`;
+}
+
+/** Head metadata for the Outcomes page. */
+export function outcomesHead(origin, goals, groups) {
+  const o = String(origin || '').replace(/\/$/, '');
+  const url = `${o}/outcomes/`;
+  const bySlug = guidesBySlug(groups);
+  const listed = [...new Set(goals.flatMap((x) => x.slugs))].map((slug) => bySlug.get(slug)).filter(Boolean);
+  const description = `Pick what you want to get done, such as selling a product with video, building an AI influencer or directing a film, and open the right ${SITE_NAME} studio guide.`;
+  return {
+    title: `Pick your outcome: find the right AI studio | ${SITE_NAME}`,
+    description,
+    keywords: `ai video outcomes, choose an ai studio, ${SITE_NAME.toLowerCase()}`,
+    canonical: url,
+    image: `${o}/thumbnails/heroes/video.webp`,
+    jsonLd: [
+      { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Pick your outcome', url, description, isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: `${o}/` },
+        mainEntity: { '@type': 'ItemList', itemListElement: listed.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.name, url: `${o}${guideHref(g.slug)}` })) } },
+      { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${o}/` },
+        { '@type': 'ListItem', position: 2, name: 'Outcomes', item: url }] },
+    ],
+  };
 }
 
 /** The <head> tags for guideHead() output, as an HTML string (build time). */

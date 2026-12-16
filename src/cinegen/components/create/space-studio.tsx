@@ -607,7 +607,7 @@ function StudioFeedItem({
         {status === 'stalled' && !activeUrl && (
           <div className="space-studio__stalled" role="status">
             <p>This generation never started.</p>
-            <button type="button" onClick={onRetry} data-testid={`space-studio-start-${node.id}`}>
+            <button data-help="spaces studio run now" type="button" onClick={onRetry} data-testid={`space-studio-start-${node.id}`}>
               Run it now
             </button>
           </div>
@@ -624,7 +624,7 @@ function StudioFeedItem({
           aria-label={`${model.name} versions`}
         >
           {urls.map((url, index) => (
-            <button
+            <button data-help="spaces studio version tab"
               key={`${url}-${index}`}
               id={`space-studio-version-${node.id}-${index}`}
               type="button"
@@ -644,7 +644,7 @@ function StudioFeedItem({
 
       {prompt && (
         <div className="space-studio__feed-prompt-wrap">
-          <button
+          <button data-help="spaces studio reuse prompt"
             type="button"
             className={`space-studio__feed-prompt${isLongPrompt && !promptExpanded ? ' is-clamped' : ''}`}
             title="Load this prompt and its settings into the composer"
@@ -654,7 +654,7 @@ function StudioFeedItem({
             {prompt}
           </button>
           {isLongPrompt && (
-            <button
+            <button data-help="spaces studio show full prompt"
               type="button"
               className="space-studio__link-button"
               aria-expanded={promptExpanded}
@@ -706,7 +706,7 @@ function StudioFeedItem({
           <div className="space-studio__feed-error" role="alert">
             <p>{feedError.message}</p>
             {feedError.kind === 'auth' ? (
-              <button
+              <button data-help="spaces studio open settings"
                 type="button"
                 onClick={onOpenSettings}
                 data-testid={`space-studio-open-settings-${node.id}`}
@@ -714,7 +714,7 @@ function StudioFeedItem({
                 Open Settings
               </button>
             ) : (
-              <button
+              <button data-help="spaces studio retry"
                 type="button"
                 onClick={onRetry}
                 data-testid={`space-studio-retry-${node.id}`}
@@ -728,7 +728,7 @@ function StudioFeedItem({
 
       <footer className="space-studio__feed-actions">
         {activeUrl && (
-          <button type="button" className="space-studio__link-button" onClick={copyLink}>
+          <button data-help="spaces studio copy link" type="button" className="space-studio__link-button" onClick={copyLink}>
             {copied ? 'Link copied' : 'Copy link'}
           </button>
         )}
@@ -742,7 +742,7 @@ function StudioFeedItem({
             Open in Topview
           </a>
         )}
-        <button
+        <button data-help="spaces studio reuse settings"
           type="button"
           className="space-studio__link-button"
           data-testid={`space-studio-reuse-${node.id}`}
@@ -751,7 +751,7 @@ function StudioFeedItem({
           {isStudioMedia(node, model) ? 'Use as reference' : 'Reuse settings'}
         </button>
         {onOpenInCanvas && (
-          <button type="button" className="space-studio__link-button" onClick={onOpenInCanvas}>
+          <button data-help="spaces studio open canvas" type="button" className="space-studio__link-button" onClick={onOpenInCanvas}>
             Open in Canvas
           </button>
         )}
@@ -2318,7 +2318,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
     const role: FrameSlot = testId.includes('start') ? 'start' : 'end';
     return (
       <div className={`space-studio__slot${asset ? ' is-filled' : ''}`}>
-        <button
+        <button data-help="spaces studio frame slot"
           type="button"
           className="space-studio__slot-button"
           data-testid={testId}
@@ -2332,7 +2332,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
         </button>
         {!asset && <span className="space-studio__slot-badge">Optional</span>}
         {asset && (
-          <button
+          <button data-help="spaces studio frame clear"
             type="button"
             className="space-studio__slot-clear"
             aria-label={`Remove ${label.toLowerCase()}`}
@@ -2349,7 +2349,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
     ? (
       <>
                 {supportsReferences && (
-                  <button
+                  <button data-help="spaces studio elements chip"
                     type="button"
                     className={`space-studio__prompt-chip${referencesActive && selectedElementCount > 0 ? ' is-on' : ''}`}
                     data-testid="space-studio-elements-chip"
@@ -2370,7 +2370,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                   </button>
                 )}
                 {supportsReferences && projectSets.length > 0 && (
-                  <button
+                  <button data-help="spaces studio shape shot"
                     type="button"
                     className="space-studio__prompt-chip"
                     data-testid="space-studio-shape-shot"
@@ -2392,7 +2392,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                 {toggleControls.map((field) => {
                   const on = Boolean(controlValue(controlValuesByModel[modelType], field));
                   return (
-                    <button
+                    <button data-help="spaces studio toggle chip"
                       key={field.id}
                       type="button"
                       role="switch"
@@ -2428,7 +2428,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
     const asset = imageAssets.find((candidate) => candidate.id === value);
     return (
       <div className={`space-studio__dock-frame${asset ? ' is-filled' : ''}`}>
-        <button
+        <button data-help="spaces studio frame slot"
           type="button"
           data-testid={`space-studio-dock-${target}-frame`}
           aria-label={asset ? `${label}: ${asset.name}. Replace` : `Add ${label.toLowerCase()} from your computer`}
@@ -2440,7 +2440,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
           <span className="space-studio__dock-frame-label">{label}</span>
         </button>
         {asset && (
-          <button
+          <button data-help="spaces studio frame clear"
             type="button"
             className="space-studio__dock-frame-clear"
             aria-label={`Remove ${label.toLowerCase()}`}
@@ -2459,7 +2459,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
     ? (
       <div className="space-studio__dock-frames" data-testid="space-studio-dock-edit-video">
         <div className={`space-studio__dock-frame${editAsset ? ' is-filled' : ''}`}>
-          <button
+          <button data-help="spaces studio edit video slot"
             type="button"
             data-testid="space-studio-dock-edit-video-button"
             aria-label={editAsset ? `Video to edit: ${editAsset.name}. Replace` : 'Add the video to edit from your computer'}
@@ -2506,14 +2506,14 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
           const image = elementImagesForVariation(element)[0];
           return (
             <div key={element.id} className="space-studio__dock-ref" title={element.name}>
-              <button type="button" className="space-studio__ref-preview" aria-label={`Preview ${element.name}`} aria-haspopup="dialog"
+              <button data-help="spaces studio reference preview" type="button" className="space-studio__ref-preview" aria-label={`Preview ${element.name}`} aria-haspopup="dialog"
                 onClick={() => setReferencePreview(previewElementReference(element))}>
                 {image
                   ? <img src={toFileUrl(image.url)} alt="" />
                   : <span className="space-studio__dock-ref-kind">EL</span>}
                 <span className="space-studio__dock-ref-label">{element.name}</span>
               </button>
-              <button
+              <button data-help="spaces studio reference remove"
                 type="button"
                 className="space-studio__dock-ref-clear"
                 aria-label={`Remove ${element.name}`}
@@ -2533,7 +2533,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
             onRemove={() => setAttachedRefs(current => current.filter(entry => entry.id !== reference.id))} />
         ) : (
           <div key={reference.id} className="space-studio__dock-ref" title={reference.name}>
-            <button type="button" className="space-studio__ref-preview" aria-label={`Preview ${reference.name}`} aria-haspopup="dialog"
+            <button data-help="spaces studio reference preview" type="button" className="space-studio__ref-preview" aria-label={`Preview ${reference.name}`} aria-haspopup="dialog"
               onClick={() => setReferencePreview(previewAttachedReference(reference, state.assets))}>
               {reference.kind === 'image' && <img src={toFileUrl(reference.url)} alt="" />}
               {reference.kind === 'video' && (
@@ -2549,7 +2549,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
               <span className="space-studio__dock-ref-label">{reference.name}</span>
             </button>
             {reference.kind === 'video' && (
-              <button
+              <button data-help="spaces studio ref trim"
                 type="button"
                 className="space-studio__dock-ref-trim"
                 aria-label={`Trim ${reference.name}`}
@@ -2564,7 +2564,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                 </svg>
               </button>
             )}
-            <button
+            <button data-help="spaces studio reference remove"
               type="button"
               className="space-studio__dock-ref-clear"
               aria-label={`Remove ${reference.name}`}
@@ -2583,7 +2583,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
   const dockTools = dockMode
     ? (
       <>
-        <button
+        <button data-help="spaces studio attach"
           type="button"
           className="space-studio__dock-add"
           aria-label="Attach an image, video, or audio reference"
@@ -2595,7 +2595,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
         {promptChips}
         {outputKind === 'video' && (supportsFrames || supportsReferences) && (
           <div className="space-studio__dock-mode">
-            <button
+            <button data-help="spaces studio mode menu"
               type="button"
               className="space-studio__pill space-studio__pill-trigger"
               aria-haspopup="menu"
@@ -2614,18 +2614,18 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
             </button>
             {dockModeMenuOpen && (
               <div className="space-studio__pill-menu" role="menu" aria-label="Video guidance" style={dockMenuStyle}>
-                <button type="button" role="menuitemradio" aria-checked={videoMode === 'frames'} className={videoMode === 'frames' ? 'is-active' : undefined} disabled={!supportsFrames} onClick={() => { setVideoMode('frames'); setDockModeMenuOpen(false); }}>
+                <button data-help="spaces studio mode frames" type="button" role="menuitemradio" aria-checked={videoMode === 'frames'} className={videoMode === 'frames' ? 'is-active' : undefined} disabled={!supportsFrames} onClick={() => { setVideoMode('frames'); setDockModeMenuOpen(false); }}>
                   {MODE_ICONS.frames}
                   <span>Frames</span>
                 </button>
-                <button type="button" role="menuitemradio" aria-checked={videoMode === 'references'} className={videoMode === 'references' ? 'is-active' : undefined} disabled={!supportsReferences} onClick={() => { setVideoMode('references'); setDockModeMenuOpen(false); }}>
+                <button data-help="spaces studio mode references" type="button" role="menuitemradio" aria-checked={videoMode === 'references'} className={videoMode === 'references' ? 'is-active' : undefined} disabled={!supportsReferences} onClick={() => { setVideoMode('references'); setDockModeMenuOpen(false); }}>
                   {MODE_ICONS.references}
                   <span>References</span>
                 </button>
                 {/* Choosing the mode up front is the point: the provider otherwise
                     only reveals it read the prompt as an edit by failing the task. */}
                 {supportsEdit && (
-                  <button
+                  <button data-help="spaces studio mode edit"
                     type="button"
                     role="menuitemradio"
                     aria-checked={videoMode === 'edit'}
@@ -2659,7 +2659,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
       } as CSSProperties : undefined}
     >
       {sheetMode && !composerOpen && selectedClips.length === 0 && (
-        <button
+        <button data-help="spaces studio peek"
           type="button"
           className="space-studio__peek"
           data-testid="space-studio-peek"
@@ -2674,7 +2674,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
         </button>
       )}
       {sheetMode && composerOpen && (
-        <button
+        <button data-help="spaces studio close composer"
           type="button"
           className="space-studio__sheet-close"
           aria-label="Close composer"
@@ -2706,7 +2706,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
         <form className="space-studio__form" ref={formRef} onSubmit={handleGenerate}>
           {/* Corner grip on the bar itself, not on Generate: drag up/right to grow, double-click to reset. */}
           {dockMode && (
-            <button
+            <button data-help="spaces studio resize composer"
               type="button"
               className="space-studio__dock-resize"
               aria-label="Resize composer"
@@ -2723,7 +2723,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
           )}
           <div className="space-studio__tabs" role="group" aria-label="Output type">
             {(['video', 'image'] as const).map((kind) => (
-              <button
+              <button data-help="spaces studio output type"
                 key={kind}
                 type="button"
                 className={outputKind === kind ? 'is-active' : undefined}
@@ -2748,7 +2748,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
               <strong className="space-studio__preset-name">{activePreset?.name ?? 'General'}</strong>
               <span className="space-studio__model-provider">{model?.name ?? 'No compatible models'}</span>
             </div>
-            <button
+            <button data-help="spaces studio preset"
               type="button"
               role="combobox"
               aria-label="Preset"
@@ -2766,7 +2766,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
               <div className="space-studio__picker" role="listbox" aria-label="Presets">
                 <div className="space-studio__picker-list">
                   {kindPresets.map((preset) => (
-                    <button
+                    <button data-help="spaces studio preset item"
                       key={preset.id}
                       type="button"
                       role="option"
@@ -2791,7 +2791,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
             <fieldset className="space-studio__mode">
               <legend>Video guidance</legend>
               <div role="group" aria-label="Video guidance mode">
-                <button
+                <button data-help="spaces studio mode frames"
                   type="button"
                   className={videoMode === 'frames' ? 'is-active' : undefined}
                   aria-pressed={videoMode === 'frames'}
@@ -2805,7 +2805,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                 >
                   Frames
                 </button>
-                <button
+                <button data-help="spaces studio mode references"
                   type="button"
                   className={videoMode === 'references' ? 'is-active' : undefined}
                   aria-pressed={videoMode === 'references'}
@@ -2820,7 +2820,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                   References
                 </button>
                 {supportsEdit && (
-                  <button
+                  <button data-help="spaces studio mode edit"
                     type="button"
                     className={videoMode === 'edit' ? 'is-active' : undefined}
                     aria-pressed={videoMode === 'edit'}
@@ -2865,7 +2865,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                   ) : (
                     <div className="space-studio__thumb-row" role="listbox" aria-label="Images">
                       {imageAssets.map((asset) => (
-                        <button
+                        <button data-help="spaces studio frame thumb"
                           key={asset.id}
                           type="button"
                           role="option"
@@ -2895,7 +2895,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
               <legend className="space-studio__sr-only">Video to edit</legend>
               <div className="space-studio__slot-row">
                 <div className={`space-studio__slot${editAsset ? ' is-filled' : ''}`}>
-                  <button
+                  <button data-help="spaces studio edit video slot"
                     type="button"
                     className="space-studio__slot-button"
                     data-testid="space-studio-edit-video-slot"
@@ -2924,7 +2924,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
               </div>
               {editPickerOpen && (
                 <div className="space-studio__slot-picker" role="dialog" aria-label="Choose the video to edit">
-                  <button
+                  <button data-help="spaces studio edit upload"
                     type="button"
                     className="space-studio__link-button"
                     data-testid="space-studio-edit-video-upload"
@@ -2939,7 +2939,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                   ) : (
                     <div className="space-studio__thumb-row" role="listbox" aria-label="Videos">
                       {videoAssets.map((asset) => (
-                        <button
+                        <button data-help="spaces studio edit video thumb"
                           key={asset.id}
                           type="button"
                           role="option"
@@ -2975,13 +2975,13 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                 {missingReferences} reference{missingReferences === 1 ? '' : 's'} from that generation
                 {missingReferences === 1 ? ' is' : ' are'} no longer in your Elements library, so
                 {missingReferences === 1 ? ' it was' : ' they were'} left out.
-                <button type="button" className="space-studio__link-button" onClick={() => setMissingReferences(0)}>
+                <button data-help="spaces studio dismiss notice" type="button" className="space-studio__link-button" onClick={() => setMissingReferences(0)}>
                   Dismiss
                 </button>
               </p>
             )}
             {selectedElements.length === 0 && attachedRefs.length === 0 ? (
-              <button
+              <button data-help="spaces studio add references"
                 type="button"
                 className="space-studio__ref-empty"
                 data-testid="space-studio-add-reference"
@@ -2999,11 +2999,11 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                   const image = elementImagesForVariation(element)[0];
                   return (
                     <span key={element.id} className="space-studio__ref is-selected" title={element.name}>
-                      <button type="button" className="space-studio__ref-preview" aria-label={`Preview ${element.name}`} aria-haspopup="dialog"
+                      <button data-help="spaces studio reference preview" type="button" className="space-studio__ref-preview" aria-label={`Preview ${element.name}`} aria-haspopup="dialog"
                         onClick={() => setReferencePreview(previewElementReference(element))}>
                         {image ? <img src={toFileUrl(image.url)} alt={element.name} /> : <span aria-hidden="true">EL</span>}
                       </button>
-                      <button
+                      <button data-help="spaces studio reference remove"
                         type="button"
                         className="space-studio__ref-remove"
                         aria-label={`Remove ${element.name}`}
@@ -3024,7 +3024,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                     onRemove={() => setAttachedRefs(current => current.filter(entry => entry.id !== reference.id))} />
                 ) : (
                   <span key={reference.id} className="space-studio__ref is-selected" title={reference.name}>
-                    <button type="button" className="space-studio__ref-preview" aria-label={`Preview ${reference.name}`} aria-haspopup="dialog"
+                    <button data-help="spaces studio reference preview" type="button" className="space-studio__ref-preview" aria-label={`Preview ${reference.name}`} aria-haspopup="dialog"
                       onClick={() => setReferencePreview(previewAttachedReference(reference, state.assets))}>
                       {reference.kind === 'image' && <img src={toFileUrl(reference.url)} alt={reference.name} />}
                       {reference.kind === 'video' && (
@@ -3038,7 +3038,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                         />
                       )}
                     </button>
-                    <button
+                    <button data-help="spaces studio reference remove"
                       type="button"
                       className="space-studio__ref-remove"
                       aria-label={`Remove ${reference.name}`}
@@ -3049,7 +3049,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                     </button>
                   </span>
                 ))}
-                <button
+                <button data-help="spaces studio add references"
                   type="button"
                   className="space-studio__ref space-studio__ref--add"
                   aria-label="Add references"
@@ -3080,7 +3080,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                   ))}
                 {'\n'}
               </div>
-            <textarea
+            <textarea data-help="spaces studio prompt"
               id="space-studio-prompt"
               data-testid="space-studio-prompt"
               ref={promptRef}
@@ -3108,7 +3108,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                   const image = elementImagesForVariation(element)[0];
                   return (
                     <li key={element.id}>
-                      <button
+                      <button data-help="spaces studio mention pick"
                         type="button"
                         role="option"
                         aria-selected={index === mentionIndex}
@@ -3139,7 +3139,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
             )}
           </div>
 
-          <input
+          <input data-help="spaces studio attach"
             ref={attachInputRef}
             type="file"
             accept="image/*,video/*,audio/*"
@@ -3219,7 +3219,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                       <label key={field.id} className="space-studio__pill space-studio__pill--toggle" htmlFor={inputId}>
                         {pillIcon(field)}
                         <span>{controlPillLabel(field)}</span>
-                        <input
+                        <input data-help="spaces studio setting toggle"
                           id={inputId}
                           data-testid={inputId}
                           type="checkbox"
@@ -3261,7 +3261,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                               <strong>{controlOptionLabel(field, String(value))}</strong>
                             </div>
                             <div className="space-studio__slider-row">
-                              <button
+                              <button data-help="spaces studio step shorter"
                                 type="button"
                                 className="space-studio__slider-step"
                                 aria-label={`One step shorter`}
@@ -3285,7 +3285,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                                   if (next !== undefined) setControl(field, String(next));
                                 }}
                               />
-                              <button
+                              <button data-help="spaces studio step longer"
                                 type="button"
                                 className="space-studio__slider-step"
                                 aria-label={`One step longer`}
@@ -3381,7 +3381,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                     <label key={field.id} className="space-studio__pill" htmlFor={inputId}>
                       {pillIcon(field)}
                       <span>{controlPillLabel(field)}{field.fieldType === 'range' ? `: ${value}` : ''}</span>
-                      <input
+                      <input data-help="spaces studio setting number"
                         id={inputId}
                         data-testid={inputId}
                         type={field.fieldType === 'range' ? 'range' : 'number'}
@@ -3406,7 +3406,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                         <label key={field.id} className="space-studio__setting-row" htmlFor={inputId}>
                           {pillIcon(field)}
                           <span>{controlPillLabel(field)}</span>
-                          <input
+                          <input data-help="spaces studio setting number"
                             id={inputId}
                             data-testid={inputId}
                             type={field.fieldType === 'range' ? 'range' : 'number'}
@@ -3453,7 +3453,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                               const selected = String(option.value) === String(value);
                               return (
                                 <li key={option.value}>
-                                  <button
+                                  <button data-help="spaces studio setting option"
                                     type="button"
                                     role="option"
                                     aria-selected={selected}
@@ -3483,22 +3483,22 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
 
             <div className="space-studio__batch" role="group" aria-label="Versions">
               <span className="space-studio__batch-label">Versions</span>
-              <button type="button" aria-label="Fewer versions" disabled={batchCount <= 1} onClick={() => setBatchCount((count) => Math.max(1, count - 1))}>−</button>
+              <button data-help="spaces studio versions fewer" type="button" aria-label="Fewer versions" disabled={batchCount <= 1} onClick={() => setBatchCount((count) => Math.max(1, count - 1))}>−</button>
               <span className="space-studio__batch-count" data-testid="space-studio-batch" aria-live="polite">{batchCount}/{MAX_BATCH}</span>
-              <button type="button" aria-label="More versions" disabled={batchCount >= MAX_BATCH} onClick={() => setBatchCount((count) => Math.min(MAX_BATCH, count + 1))}>+</button>
+              <button data-help="spaces studio versions more" type="button" aria-label="More versions" disabled={batchCount >= MAX_BATCH} onClick={() => setBatchCount((count) => Math.min(MAX_BATCH, count + 1))}>+</button>
             </div>
           </div>
           {dockMode && toolsEdges.left && (
-            <button type="button" className="space-studio__tools-nav space-studio__tools-nav--left" aria-label="Scroll settings left" onClick={() => toolsRef.current?.scrollBy({ left: -220, behavior: 'smooth' })}>‹</button>
+            <button data-help="spaces studio scroll settings" type="button" className="space-studio__tools-nav space-studio__tools-nav--left" aria-label="Scroll settings left" onClick={() => toolsRef.current?.scrollBy({ left: -220, behavior: 'smooth' })}>‹</button>
           )}
           {dockMode && toolsEdges.right && (
-            <button type="button" className="space-studio__tools-nav space-studio__tools-nav--right" aria-label="Scroll settings right" onClick={() => toolsRef.current?.scrollBy({ left: 220, behavior: 'smooth' })}>›</button>
+            <button data-help="spaces studio scroll settings" type="button" className="space-studio__tools-nav space-studio__tools-nav--right" aria-label="Scroll settings right" onClick={() => toolsRef.current?.scrollBy({ left: 220, behavior: 'smooth' })}>›</button>
           )}
 
           <div className="space-studio__submit">
             {model?.provider === 'topview' && isTopviewMediaTool(model.name) && <p className="space-studio__hint">{model.unavailableReason || model.description}</p>}
             {formError && <p className="space-studio__form-error" role="alert">{formError}</p>}
-            <button
+            <button data-help="spaces studio generate"
               className="space-studio__generate"
               type="submit"
               data-testid="space-studio-generate"
@@ -3533,7 +3533,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                     <circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" strokeWidth="1.5" />
                     <path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                   </svg>
-                <input
+                <input data-help="spaces studio model search"
                   type="search"
                   className="space-studio__picker-search"
                   placeholder="Search models…"
@@ -3543,7 +3543,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                   onChange={(event) => setModelSearch(event.target.value)}
                   onKeyDown={(event) => { if (event.key === 'Escape') setModelPickerOpen(false); }}
                 />
-                <button
+                <button data-help="spaces studio close model picker"
                   type="button"
                   className="space-studio__picker-close"
                   aria-label="Close model picker"
@@ -3572,7 +3572,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                       {entries.map((entry) => {
                         const entryModel = getModelDefinition(entry.key);
                         return (
-                          <button
+                          <button data-help="spaces studio model item"
                             key={entry.key}
                             type="button"
                             role="option"
@@ -3644,7 +3644,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
             <div className="space-studio__modal">
               <header className="space-studio__modal-head">
                 <h3>Elements</h3>
-                <input
+                <input data-help="spaces studio element search"
                   type="search"
                   aria-label="Search elements"
                   placeholder="Search…"
@@ -3663,7 +3663,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
               </header>
 
               <div className="space-studio__modal-grid">
-                <button
+                <button data-help="spaces studio upload references"
                   type="button"
                   className="space-studio__reference-upload"
                   onClick={() => openAttachFor(null, 'image/*,video/*,audio/*')}
@@ -3682,7 +3682,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                   const image = elementImagesForVariation(element)[0];
                   const checked = selectedElementIds.includes(element.id);
                   return (
-                    <button
+                    <button data-help="spaces studio element pick"
                       key={element.id}
                       type="button"
                       role="checkbox"
@@ -3703,7 +3703,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
                 <span className="space-studio__hint">
                   {selectedElementCount} selected
                 </span>
-                <button
+                <button data-help="spaces studio elements done"
                   type="button"
                   className="space-studio__modal-done"
                   onClick={() => setElementModalOpen(false)}
@@ -3725,7 +3725,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
           <div className="space-studio__feed-controls">
             <div className="space-studio__seg space-studio__seg--tabs" role="group" aria-label="Filter generations">
               {(['all', 'video', 'image', 'liked'] as const).map((filter) => (
-                <button
+                <button data-help="spaces studio feed filter"
                   key={filter}
                   type="button"
                   aria-pressed={feedFilter === filter}
@@ -3743,7 +3743,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
             {feedView === 'grid' && (
               <div className="space-studio__seg space-studio__seg--track space-studio__card-size" role="group" aria-label="Card size">
                 {(['s', 'm', 'l'] as const).map((size) => (
-                  <button
+                  <button data-help="spaces studio card size"
                     key={size}
                     type="button"
                     aria-pressed={cardSize === size}
@@ -3759,7 +3759,7 @@ export function SpaceStudio({ onOpenInCanvas, onHideFromCanvas, transfer, onTran
 
             <div className="space-studio__seg space-studio__seg--track space-studio__seg--icons" role="group" aria-label="Feed layout">
               {(['list', 'grid'] as const).map((view) => (
-                <button
+                <button data-help="spaces studio feed view"
                   key={view}
                   type="button"
                   aria-pressed={feedView === view}

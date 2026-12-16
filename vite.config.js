@@ -6,6 +6,7 @@ import fs from 'fs';
 import http from 'http';
 import https from 'https';
 import { pathToFileURL } from 'url';
+import { ortVersions } from './scripts/copy-smartsales-ort.mjs';
 import { publicAuditReportPlugin } from './vite/plugins/publicAuditReportPlugin.js';
 // Cache-bust: 2026-07-28
 
@@ -899,7 +900,7 @@ function smartwarmupaiFallbackPlugin() {
       server.middlewares.use((req, _res, next) => {
         const url = (req.url || '').split('?')[0];
         if (url.startsWith('/smartwarmupai-app/') && !/\.[a-z0-9]+$/i.test(url)) req.url = '/smartwarmupai-app/index.html';
-        else if (url.startsWith('/smartwarmupai-help/') && url.endsWith('/')) req.url = `${url}index.html`;
+        else if ((url.startsWith('/smartwarmupai-help/') || url.startsWith('/smartagentsdr-help/')) && url.endsWith('/')) req.url = `${url}index.html`;
         next();
       });
     },
@@ -1034,6 +1035,8 @@ function svgMissingFallback() {
 
 export default defineConfig({
     define: {
+        // SmartSales AI: versions of the ONNX Runtime copies that scripts/copy-smartsales-ort.mjs serves from /smartsales-ort/<version>/.
+        __SMARTSALES_ORT__: JSON.stringify(ortVersions()),
         'process.browser': 'true',
         'process.env': '{}',
         'process.env.__NEXT_ROUTER_BASEPATH': '""',
@@ -1286,6 +1289,8 @@ export default defineConfig({
             // Pulled in lazily by the HyperFrames / Remotion animations in the timeline's Add to timeline window: without these the first
             // animation a session adds discovers one, Vite re-optimizes and reloads the whole page (a flaky mid-test reload in the e2e spec).
             'gsap', 'gsap/TextPlugin', 'lodash/isEqual', '@remotion/zod-types', '@remotion/google-fonts/Inter', '@remotion/paths',
+            // Loaded only when "Edit on the picture" is turned on in the Outreach thumbnail designer (components/outreach/ThumbnailOverlayEditor.js).
+            'konva',
         ],
         // Some legacy app modules (e.g. components/common/ImglyImageEditor*.js)
         // are authored as .js but contain JSX. Vite's dep scanner otherwise

@@ -107,6 +107,14 @@ Cinema Templates (page title 'CINEMATIC TEMPLATES', banner 'Cinema Template Stud
 - Media Sources: a start/reference image and a source video; a route badge shows Text -> Video, Image -> Video, Video -> Video, Text -> Image or Image -> Image.
 - Model picker (same catalog family as Video Studio), Thumbnail, Advanced, Personalize and GTM Boost.
 - Result preview with Regenerate, Extend (Seedance 2.0 results only), Open in new tab, Download and Publish to Social.
+- Heart and 🖼 buttons on every template card.
+- '✨ Try an example', Presets ('Save as…'), remembered answers, '🔗 Copy link with these inputs' and Ctrl+Enter to generate.
+- Per-field 'Enhance' button and a Tools menu with GTM Boost, Recipes and Prompts.
+- Ratio, Advanced (Character Lock) and Motion & Style (Camera Speed, Guidance Scale, Style Preset) for video templates.
+- Cost estimate under Generate, Cancel and Retry, and clear messages for missing fields or media.
+- Result actions also include '✎ Use these inputs', Retarget, Create landing page and Add AI Captions.
+- Scene editor with Scene Number, Duration (s), Beat / Description and Shots.
+- Save button, 'API key set' indicator and recovery of generations finished while you were away.
 
 ## Modes
 
@@ -206,6 +214,96 @@ After generation you see the result with a frame scrubber for video, buttons for
 **You need:** A finished generation.
 
 **Watch out:** Extend works only for Seedance 2.0 videos ('Only Seedance 2.0 videos can be extended.').
+
+### Template card tools: favorite and custom thumbnail
+
+Every template card has a heart button (tooltip 'Toggle favorite') that adds or removes it from Favorites, and a small 🖼 button (tooltip 'Set custom thumbnail') that opens the thumbnail creator for that template; applying a picture replaces the card image and is remembered for that template, Clear removes it. The header buttons Favorites, Recent and My Templates show counts. With nothing in a filter you see 'No favorites yet', 'No recent templates' or 'No custom templates yet' and a 'Browse All Templates' button.
+
+**Why use it:** Keep your most used templates close and give them a cover you recognise.
+
+**You need:** None.
+
+**Watch out:** The custom thumbnail is stored in this browser.
+
+### Try an example, Presets and Copy link
+
+Below the form, '✨ Try an example' fills empty fields with sample answers (toast 'Example filled in. Edit anything, then press Generate.'). The Presets menu has 'Save as…' (asks for a name; 'Fill in at least one field before saving a preset.' if the form is empty) and 'Delete' for the selected preset; choosing a preset loads its answers. '🔗 Copy link with these inputs' copies a link that reopens this template with your text and select answers filled in ('Link copied. Anyone who opens it gets these inputs filled in.'). The studio also remembers your last answers per template. Ctrl+Enter (or Cmd+Enter) in any field starts Generate.
+
+**Why use it:** Reuse the same answers, share a setup or get started quickly.
+
+**You need:** None.
+
+**Watch out:** Presets and remembered answers cover text, text-area and select fields only, not attached media.
+
+### Enhance button and Tools menu (GTM Boost, Recipes, Prompts)
+
+Each text or text-area field has an 'Enhance' button that appends ', cinematic style, professional quality, premium aesthetic' to what you typed and then reads 'Enhanced ✓'. The main prompt field also has a three-dot menu (tooltip 'More tools') with '🎯 GTM Boost', '📋 Recipes' and '📚 Prompts'.
+
+**Why use it:** Quickly punch up a field or start from a recipe or saved prompt.
+
+**You need:** Text in the field for Enhance.
+
+**Watch out:** Enhance is a fixed wording addition, separate from the AI Enhancer switch.
+
+### Ratio, Advanced and Motion & Style (video templates)
+
+Under the media area, video templates show a 'Ratio' menu (limited to what the selected model accepts, hidden when the template has its own aspect-ratio field), an 'Advanced' button (tooltip 'Show advanced options') and a 'Motion & Style' button (tooltip 'Camera speed, guidance & style presets'). Advanced holds a 'Character Lock' switch (keeps the same character using your reference image) plus the model's own controls such as negative prompt and seed. Motion & Style has 'Camera Speed', 'Guidance Scale' and a Style Preset choice (None, Cinematic, Anime, Realistic, Watercolor, Noir); non-default values are added to the prompt as words such as 'slow camera speed (2/10)' or 'noir style'.
+
+**Why use it:** Control camera feel, look and consistency like in Video Studio.
+
+**You need:** None.
+
+**Watch out:** Which extra controls appear depends on the selected model. Another 'Advanced' pill above Generate shows or hides the AI Enhancer's Advanced Controls ('Less' while open).
+
+### Cost estimate and generation messages
+
+A line under the Generate button shows an estimated cost of one generation with the current model and settings (tooltip 'Estimated cost of one generation with these settings'); after a run a toast can show the actual spend. While running, the button shows 'Generating...' with a 'Cancel' button (cancelling shows 'Generation cancelled.'). A failed run shows the reason with a 'Retry' link, offered up to 2 times. A prompt over the limit warns 'Prompt is N characters — this may exceed model limits. Consider shortening.' and missing media shows 'Please upload an image before generating.' or 'Please upload a video before generating.' Missing required fields show 'Please fill in required fields: ...' and the fields are marked.
+
+**Why use it:** Know the cost before you spend and understand why a run did not start.
+
+**You need:** None.
+
+**Watch out:** The estimate is best-effort and may be missing for some models. If you attach an end frame to a model with no end-frame input, a warning says it will not be used.
+
+### Result actions: Use these inputs, Retarget, Create landing page, Add AI Captions
+
+Under a result, '↻ Regenerate' re-runs that result's settings and '✎ Use these inputs' puts that result's form answers back into the form (if the result is from another template you see 'These inputs belong to another template. Open that template to reuse them.'). Video results also show 'Retarget' (turns the video into a tracked video with a link and opens its Retarget view in Analytics; sign-in required) and every result shows 'Create landing page'. On the create screen of video templates, '💬 Add AI Captions' stays disabled until a result exists, then captions it. The result history strip lets you open, download (title 'Download') or delete (title 'Delete') earlier results.
+
+**Why use it:** Reuse, repurpose and publish a result.
+
+**You need:** A finished result.
+
+**Watch out:** History is shared across Cinema Templates and kept in this browser.
+
+### Scene editor
+
+Adding or editing a scene in the Scene Builder opens a form with 'Scene Number', 'Duration (s)', 'Beat / Description' and 'Shots' with a '+ Add Shot' button. Saving shows 'Scene updated!'; scenes can be moved or removed from the list, and scenes that came from Storyboard Studio are tagged 'From storyboard'. With no scenes the list says 'No scenes yet. Add a scene or generate from the timeline.'
+
+**Why use it:** Shape the story scene by scene.
+
+**You need:** Only on templates that have a scene builder.
+
+**Watch out:** Failures show 'Failed to add scene', 'Failed to move scene' or 'Failed to remove scene'.
+
+### Save, API key indicator and recovery
+
+The header's 'Save' button stores your project and shows 'Project saved!' (it also keeps a preset copy). An indicator reads 'API key set' (green dot) or 'No API key'. A generation still running when you reload is picked up and added back with 'Recovered a generation that finished while you were away'. The back arrow returns to the template list, or from a result to the form.
+
+**Why use it:** Keep work and know your key is connected.
+
+**You need:** None.
+
+**Watch out:** Saved projects live in this browser.
+
+### Finished video viewer
+
+A generated video plays in the shared viewer with Improve Picture, captions, zoom, frame stepping, mini-player and frame capture.
+
+**Why use it:** To check a result closely before you download, publish or extend it.
+
+**You need:** A finished video result.
+
+**Watch out:** Viewing-only: the downloaded file is not changed. Picture results stay a plain image.
 
 ## How to use it
 

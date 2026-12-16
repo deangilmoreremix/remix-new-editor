@@ -60,7 +60,14 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { useHostAwake } from "../../hooks/use-host-awake";
 import { useWebSettings } from "../../hooks/use-web-settings";
+import {
+	hasWorkingDownloads,
+	IDLE_STREAM_EVENT,
+	pageIdleTracker,
+	shouldRefresh,
+} from "../../lib/host-idle";
 import { logger } from "../../lib/logger";
 import {
 	eventsUrl,
@@ -134,6 +141,8 @@ export const SubscriptionsPage = () => {
 	const directoryPickerRef = useRef<((path: string | null) => void) | null>(
 		null,
 	);
+	// [host patch] whether a download is still running on the server (lib/host-idle.ts); paused ones are not.
+	const workingRef = useRef(false);
 
 	const refreshSubscriptions = useCallback(async () => {
 		const result = await subscriptionsClient.list();
@@ -151,32 +160,50 @@ export const SubscriptionsPage = () => {
 				next.set(item.id, { status: item.status });
 			}
 			setDownloadById(next);
+			workingRef.current = hasWorkingDownloads(active.downloads);
 		} catch {
 			// Keep the last known download map if the queue is temporarily down.
 		}
 	}, []);
 
-	useEffect(() => {
-		void refreshSubscriptions().catch((error: unknown) => {
-			logger.error("Failed to load subscriptions:", error);
-		});
-		const timer = window.setInterval(() => {
-			void refreshSubscriptions().catch(() => undefined);
-		}, POLL_INTERVAL_MS);
-		return () => window.clearInterval(timer);
-	}, [refreshSubscriptions]);
+	// [host patch] An idle tab stops polling and closes its live stream (lib/host-idle.ts) so the hosted pods can scale
+	// to zero; it refreshes and reconnects as soon as the person does something. Running downloads keep polling.
+	const awake = useHostAwake();
 
 	useEffect(() => {
+		if (awake) {
+			void refreshSubscriptions().catch((error: unknown) => {
+				logger.error("Failed to load subscriptions:", error);
+			});
+		}
+		const timer = window.setInterval(() => {
+			if (shouldRefresh(pageIdleTracker().isAwake(), workingRef.current)) {
+				void refreshSubscriptions().catch(() => undefined);
+			}
+		}, POLL_INTERVAL_MS);
+		return () => window.clearInterval(timer);
+	}, [refreshSubscriptions, awake]);
+
+	useEffect(() => {
+		if (!awake) {
+			return;
+		}
 		const source = new EventSource(eventsUrl);
 		const onChanged = () => {
 			void refreshSubscriptions().catch(() => undefined);
 		};
+		const onIdle = () => {
+			source.close();
+			pageIdleTracker().sleep();
+		};
 		source.addEventListener("subscriptions-updated", onChanged);
+		source.addEventListener(IDLE_STREAM_EVENT, onIdle);
 		return () => {
 			source.removeEventListener("subscriptions-updated", onChanged);
+			source.removeEventListener(IDLE_STREAM_EVENT, onIdle);
 			source.close();
 		};
-	}, [refreshSubscriptions]);
+	}, [refreshSubscriptions, awake]);
 
 	const sortedSubscriptions = useMemo(
 		() =>

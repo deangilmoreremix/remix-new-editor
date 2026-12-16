@@ -67,6 +67,28 @@ export function normalizeSite(raw: string): string | null {
   }
 }
 
+/**
+ * A page of the SAME website (a product, service or offer page) to use as a background instead of the home page. It must be http(s), on the same host as the
+ * site, with no credentials, and is stripped of its fragment. Anything else (another host, a social profile, a private address) returns null, so this can
+ * never be used to capture a page the prospect's site does not own.
+ */
+export function normalizePage(rawSite: string, rawPage: string): string | null {
+  const site = normalizeSite(rawSite)
+  if (!site || isSocialPage(site)) return null
+  const value = String(rawPage || '').trim()
+  if (!value || value.length > 500) return null
+  try {
+    const u = new URL(value, site)
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null
+    if (u.username || u.password) return null
+    if (bareHost(u.hostname) !== bareHost(new URL(site).hostname)) return null
+    u.hash = ''
+    return u.toString()
+  } catch {
+    return null
+  }
+}
+
 /** A capture that landed on a login page or was blocked (most social networks, for logged-out visitors). */
 export function isRestricted(capture: { url?: string; status?: number }): boolean {
   if ([401, 403, 429].includes(Number(capture.status))) return true
@@ -98,16 +120,19 @@ export type SiteShotResult =
   | { ok: true; url: string; imageUrl: string; logoUrl: string | null; cached: boolean }
   | { ok: false; status: number; code: string; error: string }
 
-export async function siteShot(userId: string, rawUrl: string, refresh: boolean, deps: SiteShotDeps): Promise<SiteShotResult> {
+export async function siteShot(userId: string, rawUrl: string, refresh: boolean, deps: SiteShotDeps, rawPage = ''): Promise<SiteShotResult> {
   if (isLinkedIn(rawUrl)) return { ok: false, status: 400, code: 'LINKEDIN_NOT_SUPPORTED', error: 'LinkedIn pages can\u2019t be captured. Use the Profile card background instead.' }
   const site = normalizeSite(rawUrl)
   if (!site) return { ok: false, status: 400, code: 'BAD_REQUEST', error: 'A website address is required' }
-  const path = shotPath(userId, site)
+  // An optional page of that same site (a product, service or offer page). It is captured instead of the home page and stored under its own path.
+  const target = rawPage ? normalizePage(rawUrl, rawPage) : site
+  if (!target) return { ok: false, status: 400, code: 'PAGE_NOT_ON_SITE', error: 'That page is not on the prospect\u2019s website' }
+  const path = shotPath(userId, target)
   const publicUrl = () => deps.storage.getPublicUrl(path).data?.publicUrl || null
 
   let capture: { page: Buffer | null; logo?: Buffer | null; url?: string; status?: number }
   try {
-    capture = await deps.capture(site, SITE_SHOT_OPTIONS)
+    capture = await deps.capture(target, SITE_SHOT_OPTIONS)
   } catch (err) {
     if (err instanceof BrowserSsrfError) return { ok: false, status: 400, code: 'URL_REJECTED', error: 'That address cannot be captured. Use a public website.' }
     return { ok: false, status: 502, code: 'CAPTURE_FAILED', error: 'The website could not be captured' }
@@ -124,12 +149,12 @@ export async function siteShot(userId: string, rawUrl: string, refresh: boolean,
   // The logo is a bonus: a failure to store it never fails the screenshot.
   let logoUrl: string | null = null
   // A social page's logo is the network's (YouTube, TikTok…), not the prospect's: none is kept.
-  if (capture.logo?.length && !isSocialPage(site)) {
+  if (!rawPage && capture.logo?.length && !isSocialPage(site)) {
     const logoPath = path.replace(/\.jpg$/, '-logo.png')
     const saved = await deps.storage.upload(logoPath, capture.logo, { contentType: 'image/png', upsert: refresh }).catch(() => ({ error: new Error('upload failed') }))
     if (!saved.error || /exist|duplicate/i.test(saved.error.message)) logoUrl = deps.storage.getPublicUrl(logoPath).data?.publicUrl || null
   }
-  return { ok: true, url: site, imageUrl, logoUrl, cached: !!error }
+  return { ok: true, url: target, imageUrl, logoUrl, cached: !!error }
 }
 
 // ---- Map backgrounds: { map: "<address>" } → a picture of the address on OpenStreetMap ----------
@@ -209,11 +234,13 @@ export async function POST(req: NextRequest) {
   let url = ''
   let map = ''
   let refresh = false
+  let page = ''
   try {
     const body = await req.json()
     url = typeof body?.url === 'string' ? body.url : ''
     map = typeof body?.map === 'string' ? body.map : ''
     refresh = body?.refresh === true
+    page = typeof body?.page === 'string' ? body.page : ''
   } catch {
     // validated below
   }
@@ -227,7 +254,7 @@ export async function POST(req: NextRequest) {
   }
   const result = map
     ? await mapShot(user.userId, map, refresh, { ...deps, geocode: politeGeocode })
-    : await siteShot(user.userId, url, refresh, deps)
+    : await siteShot(user.userId, url, refresh, deps, page)
   if (!result.ok) return NextResponse.json({ error: result.error, code: result.code }, { status: result.status })
   return NextResponse.json({ url: result.url, imageUrl: result.imageUrl, logoUrl: result.logoUrl, cached: result.cached })
 }

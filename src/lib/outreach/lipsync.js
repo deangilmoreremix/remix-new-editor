@@ -115,16 +115,20 @@ export function paidJobCount(draft, variants, cache = {}) {
  * are added to it (the caller saves it with the draft).
  * @param o.lipSync({ video_url, audio_url, signal }) → Promise<{ url }>
  * @param o.upload(File) → Promise<url>
+ * @param o.only  contact ids to (re)do: with it, only the greetings those contacts hear are requested; every other greeting is taken from `cache`
+ *   when it is there and otherwise left alone (nothing is requested or reported for it). The result still holds every clip that is in the cache.
  * @param o.deps.renderIntro(videoUrl, seconds) → Promise<Blob>  used when the quick cut fails
  * @returns {{ introUrl, seconds, clips: { [contactId]: url }, failed: string[], errors: { [contactId]: string }, error?: string, paid: number }}
  */
-export async function lipsyncContacts({ draft, variants, upload, lipSync, signal, onProgress, cache = {}, concurrency = CONCURRENCY, timeoutMs = JOB_TIMEOUT_MS, deps = {} }) {
+export async function lipsyncContacts({ draft, variants, upload, lipSync, signal, onProgress, cache = {}, concurrency = CONCURRENCY, timeoutMs = JOB_TIMEOUT_MS, deps = {}, only = null }) {
   const cut = deps.cutIntro || cutIntro;
   const pad = deps.padAudio || padAudio;
   const copy = deps.copyClip || ((url, s) => copyClip(url, upload, { signal: s }));
   const videoUrl = draft.video.url;
   const seconds = introSeconds(draft, variants);
   const jobs = lipsyncJobs(variants);
+  const wanted = only ? new Set(only.map(String)) : null;
+  const isWanted = (job) => !wanted || job.contactIds.some((cid) => wanted.has(String(cid)));
   const all = jobs.flatMap((j) => j.contactIds);
   const clips = {};
   const errors = {};
@@ -140,8 +144,9 @@ export async function lipsyncContacts({ draft, variants, upload, lipSync, signal
     }
     if (!blob) {
       const error = `Lip-sync was skipped: the greeting could not be cut out of your video (${why || 'unknown reason'}).`;
-      all.forEach((cid) => { errors[cid] = 'The greeting could not be cut out of your video'; });
-      return { introUrl: '', seconds, clips, failed: all, errors, error, paid: 0 };
+      const asked = all.filter((cid) => !wanted || wanted.has(String(cid)));
+      asked.forEach((cid) => { errors[cid] = 'The greeting could not be cut out of your video'; });
+      return { introUrl: '', seconds, clips, failed: asked, errors, error, paid: 0 };
     }
     introUrl = await upload(new File([blob], 'greeting-intro.mp4', { type: 'video/mp4' }));
     cache[introKey(videoUrl, seconds)] = introUrl;
@@ -149,11 +154,12 @@ export async function lipsyncContacts({ draft, variants, upload, lipSync, signal
 
   let done = 0;
   let paid = 0;
-  onProgress?.({ done, total: jobs.length });
+  const total = jobs.filter(isWanted).length;
+  onProgress?.({ done, total });
   const runJob = async (job) => {
     const key = clipKey(videoUrl, seconds, job.audioUrl);
     let url = cache[key];
-    if (!url) {
+    if (!url && isWanted(job)) {
       const s = jobSignal(signal, timeoutMs);
       try {
         const audioUrl = await upload(new File([await pad(job.audioUrl, seconds)], 'greeting-padded.wav', { type: 'audio/wav' }));
@@ -170,8 +176,7 @@ export async function lipsyncContacts({ draft, variants, upload, lipSync, signal
       } finally { s.done(); }
     }
     if (url) job.contactIds.forEach((cid) => { clips[cid] = url; });
-    done += 1;
-    onProgress?.({ done, total: jobs.length });
+    if (isWanted(job)) { done += 1; onProgress?.({ done, total }); }
   };
   const queue = [...jobs];
   const workers = Array.from({ length: Math.max(1, Math.min(concurrency, queue.length)) }, async () => {
@@ -181,6 +186,6 @@ export async function lipsyncContacts({ draft, variants, upload, lipSync, signal
     }
   });
   await Promise.all(workers);
-  const failed = all.filter((cid) => !clips[cid]);
+  const failed = all.filter((cid) => (!wanted || wanted.has(String(cid))) && !clips[cid]);
   return { introUrl, seconds, clips, failed, errors, paid };
 }

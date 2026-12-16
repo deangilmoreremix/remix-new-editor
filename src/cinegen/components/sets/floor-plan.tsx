@@ -20,7 +20,7 @@ export function FloorPlan({ set, standIns = [] }: { set: ProjectSet; standIns?: 
 
   return (
     <details className="floor-plan" data-testid="floor-plan">
-      <summary className="floor-plan__caption">Overhead map</summary>
+      <summary data-help="sets overhead map" className="floor-plan__caption">Overhead map</summary>
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={`Overhead plan of ${set.name}`}>
         <rect x="0" y="0" width={SIZE} height={SIZE} className="floor-plan__ground" />
 

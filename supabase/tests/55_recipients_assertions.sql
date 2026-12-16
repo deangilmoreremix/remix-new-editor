@@ -33,18 +33,18 @@ select t2.ok('owner saves 2 usable recipients (3rd has nothing safe, 4th has a b
     jsonb_build_object('id','nosafe','details', jsonb_build_object('email','only@x.test')),
     jsonb_build_object('id','bad id!','details', jsonb_build_object('firstName','Z'))
   )) = 2);
-select t2.ok('owner can read own recipients', (select count(*) from video_recipients where video_id = 'vidRec0001') = 2);
+select t2.ok('owner can read own recipients', (select count(*) from video_campaign_recipients where video_id = 'vidRec0001') = 2);
 
 -- other owner: cannot read, cannot save into, cannot clear
 set request.jwt.claims = '{"sub":"userR2"}';
-select t2.ok('other owner sees no recipients', (select count(*) from video_recipients) = 0);
+select t2.ok('other owner sees no recipients', (select count(*) from video_campaign_recipients) = 0);
 select t2.fails('other owner cannot save into someone else''s video', $$select public.save_video_recipients('vidRec0001', '[{"id":"hax","details":{"firstName":"H"}}]'::jsonb)$$);
 select t2.fails('other owner cannot clear someone else''s video', $$select public.clear_video_recipients('vidRec0001')$$);
-select t2.fails('direct insert is not allowed', $$insert into video_recipients(video_id, recipient_id, details) values ('vidRec0002','a','{}')$$);
+select t2.fails('direct insert is not allowed', $$insert into video_campaign_recipients(video_id, recipient_id, details) values ('vidRec0002','a','{}')$$);
 
 -- anon (no jwt): cannot read the table, cannot save, but can look up ONE recipient
 reset role; set role anon; set request.jwt.claims = '{}';
-select t2.ok('anon sees no recipient rows (RLS filters them)', (select count(*) from video_recipients) = 0);
+select t2.ok('anon sees no recipient rows (RLS filters them)', (select count(*) from video_campaign_recipients) = 0);
 select t2.fails('anon cannot save', $$select public.save_video_recipients('vidRec0001','[]'::jsonb)$$);
 select t2.ok('anon looks up one recipient: only safe name-like keys come back',
   public.video_recipient_values('vidRec0001','abc123') = '{"firstName":"Ann","company":"Acme","age":"42"}'::jsonb);
@@ -67,10 +67,10 @@ update published_videos set published = true where id = 'vidRec0001';
 set role authenticated; set request.jwt.claims = '{"sub":"userR1"}';
 select public.save_video_recipients('vidRec0001','[{"id":"only1","details":{"firstName":"One"}}]'::jsonb, true) as replaced \gset
 select t2.ok('replace saved one row', :replaced = 1);
-select t2.ok('replace swaps the list', (select count(*) from video_recipients where video_id = 'vidRec0001') = 1);
+select t2.ok('replace swaps the list', (select count(*) from video_campaign_recipients where video_id = 'vidRec0001') = 1);
 select t2.fails('more than 2000 rows in one call is rejected', $$select public.save_video_recipients('vidRec0001', (select jsonb_agg(jsonb_build_object('id','r'||g,'details',jsonb_build_object('firstName','N'))) from generate_series(1,2001) g))$$);
 select public.clear_video_recipients('vidRec0001');
-select t2.ok('owner can clear', (select count(*) from video_recipients where video_id = 'vidRec0001') = 0);
+select t2.ok('owner can clear', (select count(*) from video_campaign_recipients where video_id = 'vidRec0001') = 0);
 
 -- deleting the video cascades
 reset role;
@@ -78,5 +78,5 @@ set role authenticated; set request.jwt.claims = '{"sub":"userR2"}';
 select public.save_video_recipients('vidRec0002','[{"id":"c1","details":{"firstName":"C"}}]'::jsonb);
 delete from published_videos where id = 'vidRec0002';
 reset role;
-select t2.ok('deleting the video removes its recipients', (select count(*) from video_recipients where video_id = 'vidRec0002') = 0);
+select t2.ok('deleting the video removes its recipients', (select count(*) from video_campaign_recipients where video_id = 'vidRec0002') = 0);
 \echo RECIPIENT ASSERTIONS PASSED

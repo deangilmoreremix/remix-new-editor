@@ -31,7 +31,7 @@ export function trapFocus(root, { initial = null, doc = root.ownerDocument || do
     if (!list.length) { e.preventDefault(); root.focus?.(); return; }
     const first = list[0]; const last = list[list.length - 1];
     const active = doc.activeElement;
-    if (!root.contains(active)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); return; }
+    if (!root.contains(active) || active === root) { e.preventDefault(); (e.shiftKey ? last : first).focus(); return; }
     if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
   };

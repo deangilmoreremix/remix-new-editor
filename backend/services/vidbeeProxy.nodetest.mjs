@@ -1,3 +1,4 @@
+/* global process, Buffer, setTimeout */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -5,18 +6,30 @@ import cors from 'cors';
 import express from 'express';
 import { installVidBee, isAllowed, isSameOriginMutation, userKey } from './vidbeeProxy.js';
 
-describe('vidbee gate allowlist', () => {
-  it('without an allowlist, opens to every signed-in user only when libraries are private (VIDBEE_PER_USER=1)', () => {
-    assert.equal(isAllowed({ id: 'u1' }, { NODE_ENV: 'production', VIDBEE_PER_USER: '1' }), true);
-    assert.equal(isAllowed({ id: 'u1' }, { NODE_ENV: 'production' }), false);
+describe('vidbee gate access', () => {
+  it('is free for every signed-in user when each user gets a private library (VIDBEE_PER_USER=1)', () => {
+    const prod = { NODE_ENV: 'production', VIDBEE_PER_USER: '1' };
+    assert.equal(isAllowed({ id: 'u1', paid: true }, prod), true);
+    assert.equal(isAllowed({ id: 'u1', paid: false }, prod), true);
+    assert.equal(isAllowed({ id: 'u1' }, prod), true);
+    assert.equal(isAllowed({ id: 'u1', paid: true }, { NODE_ENV: 'production' }), false);
     assert.equal(isAllowed({ id: 'u1' }, { NODE_ENV: 'development' }), true);
+    assert.equal(isAllowed({ id: 'u1' }, {}), false);
+    assert.equal(isAllowed({ id: 'u1' }, { VIDBEE_PER_USER: '1' }), true);
   });
-  it('matches user id or email case-insensitively', () => {
-    const env = { NODE_ENV: 'production', VIDBEE_ALLOWED_USERS: 'U1, Admin@X.com' };
-    assert.equal(isAllowed({ id: 'u1' }, env), true);
-    assert.equal(isAllowed({ id: 'z', email: 'admin@x.com' }, env), true);
-    assert.equal(isAllowed({ id: 'other', email: 'o@x.com' }, env), false);
-    assert.equal(isAllowed(undefined, env), false);
+  it('never lets a guest or a missing user in, even in development', () => {
+    for (const env of [{ NODE_ENV: 'production', VIDBEE_PER_USER: '1' }, { NODE_ENV: 'development' }]) {
+      assert.equal(isAllowed(undefined, env), false);
+      assert.equal(isAllowed({}, env), false);
+      assert.equal(isAllowed({ id: '' }, env), false);
+      assert.equal(isAllowed({ id: 'guest_123' }, env), false);
+      assert.equal(isAllowed({ id: 'u1', guest: true }, env), false);
+      assert.equal(isAllowed({ id: 'u1', is_anonymous: true }, env), false);
+    }
+  });
+  it('ignores the old VIDBEE_ALLOWED_USERS list', () => {
+    const env = { NODE_ENV: 'production', VIDBEE_PER_USER: '1', VIDBEE_ALLOWED_USERS: 'u1' };
+    assert.equal(isAllowed({ id: 'other' }, env), true);
   });
 });
 
@@ -33,6 +46,55 @@ const request = (app, method, path, headers) =>
     });
   });
 
+const withEnv = async (vars, run) => {
+  const before = Object.fromEntries(Object.keys(vars).map((k) => [k, process.env[k]]));
+  Object.entries(vars).forEach(([k, v]) => { if (v === undefined) delete process.env[k]; else process.env[k] = v; });
+  try { return await run(); } finally {
+    Object.entries(before).forEach(([k, v]) => { if (v === undefined) delete process.env[k]; else process.env[k] = v; });
+  }
+};
+/** POST /api/vidbee/session as `user` and return status, headers and the JSON body. */
+const postSession = (user) => new Promise((resolve, reject) => {
+  const app = express();
+  let authCalls = 0;
+  installVidBee(app, { auth: (req, _res, next) => { authCalls += 1; req.user = user; next(); }, cors: cors() });
+  const server = http.createServer(app).listen(0, '127.0.0.1', () => {
+    http.request({ host: '127.0.0.1', port: server.address().port, method: 'POST', path: '/api/vidbee/session' }, (res) => {
+      let body = '';
+      res.on('data', (c) => { body += c; });
+      res.on('end', () => server.close(() => resolve({ status: res.statusCode, headers: res.headers, body: body ? JSON.parse(body) : null, authCalls })));
+    }).on('error', reject).end();
+  });
+});
+
+describe('vidbee session is free for signed-in users', () => {
+  it('opens a session for a signed-in user who has not bought anything', async () => {
+    await withEnv({ NODE_ENV: 'production', VIDBEE_PER_USER: '1', VIDBEE_DISABLED: undefined }, async () => {
+      const res = await postSession({ id: 'u1', paid: false });
+      assert.equal(res.status, 200);
+      assert.match(String(res.headers['set-cookie']), /^vidbee_session=/);
+    });
+  });
+  it('refuses a guest with a plain 403: no cookie, no upgrade offer, no mention of buying', async () => {
+    await withEnv({ NODE_ENV: 'production', VIDBEE_PER_USER: '1', VIDBEE_DISABLED: undefined }, async () => {
+      const res = await postSession({ id: 'guest_abc' });
+      assert.equal(res.status, 403);
+      assert.equal(res.headers['set-cookie'], undefined);
+      assert.equal(res.body.upgrade, undefined);
+      assert.doesNotMatch(res.body.error, /full access|buy|upgrade/i);
+    });
+  });
+  it('refuses every new session with 503 when VIDBEE_DISABLED=1, before checking the sign-in', async () => {
+    await withEnv({ NODE_ENV: 'production', VIDBEE_PER_USER: '1', VIDBEE_DISABLED: '1' }, async () => {
+      const res = await postSession({ id: 'u1' });
+      assert.equal(res.status, 503);
+      assert.equal(res.headers['x-smartvid-disabled'], '1');
+      assert.equal(res.headers['set-cookie'], undefined);
+      assert.equal(res.authCalls, 0);
+    });
+  });
+});
+
 const preflight = { Origin: 'https://app.example.com', 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'authorization' };
 
 describe('vidbee gate CORS order', () => {
@@ -45,6 +107,18 @@ describe('vidbee gate CORS order', () => {
     assert.equal(status, 204);
     assert.equal(headers['access-control-allow-origin'], 'https://app.example.com');
     assert.equal(headers['access-control-allow-credentials'], 'true');
+  });
+
+  it('lets a page on another origin read X-SmartVid-Disabled on the switched-off 503', async () => {
+    await withEnv({ VIDBEE_DISABLED: '1' }, async () => {
+      const app = express();
+      installVidBee(app, { auth, cors: cors() });
+      const { status, headers } = await request(app, 'POST', '/api/vidbee/session', { Origin: 'https://app.example.com', Authorization: 'Bearer t' });
+      assert.equal(status, 503);
+      assert.equal(headers['x-smartvid-disabled'], '1');
+      assert.equal(headers['access-control-allow-origin'], 'https://app.example.com');
+      assert.match(String(headers['access-control-expose-headers']), /X-SmartVid-Disabled/i);
+    });
   });
 
   it('leaves the rest of the app on the global CORS handler', async () => {
@@ -164,9 +238,10 @@ describe('vidbee proxy upstream secret', () => {
     await new Promise((resolve) => upstream.listen(0, '127.0.0.1', resolve));
     process.env.VIDBEE_WEB_URL = `http://127.0.0.1:${upstream.address().port}`;
     process.env.VIDBEE_GATE_TOKEN = 'gate-secret-xyz';
+    process.env.VIDBEE_PER_USER = '1';
     try {
       const app = express();
-      installVidBee(app, { auth: (req, _res, next) => { req.user = { id: 'u1' }; next(); }, cors: cors() });
+      installVidBee(app, { auth: (req, _res, next) => { req.user = { id: 'u1', paid: true }; next(); }, cors: cors() });
       const get = (path, headers) => new Promise((resolve, reject) => {
         const server = http.createServer(app).listen(0, '127.0.0.1', () => {
           http.request({ host: '127.0.0.1', port: server.address().port, method: path === '/api/vidbee/session' ? 'POST' : 'GET', path, headers }, (res) => {
@@ -187,6 +262,7 @@ describe('vidbee proxy upstream secret', () => {
       upstream.close();
       delete process.env.VIDBEE_GATE_TOKEN;
       delete process.env.VIDBEE_WEB_URL;
+      delete process.env.VIDBEE_PER_USER;
     }
   });
 });
@@ -198,13 +274,13 @@ describe('vidbee proxy configuration', () => {
     delete process.env.VIDBEE_WEB_URL;
     try {
       const app = express();
-      installVidBee(app, { auth: (req, _res, next) => { req.user = { id: 'u1' }; next(); }, cors: cors() });
+      installVidBee(app, { auth: (req, _res, next) => { req.user = { id: 'u1', paid: true }; next(); }, cors: cors() });
       const call = (path, headers, method = 'GET') => new Promise((resolve, reject) => {
         const server = http.createServer(app).listen(0, '127.0.0.1', () => {
           http.request({ host: '127.0.0.1', port: server.address().port, method, path, headers }, (res) => { res.resume(); res.on('end', () => server.close(() => resolve(res))); }).on('error', reject).end();
         });
       });
-      process.env.VIDBEE_ALLOWED_USERS = 'u1';
+      process.env.VIDBEE_PER_USER = '1';
       const session = await call('/api/vidbee/session', {}, 'POST');
       const cookie = String(session.headers['set-cookie']).split(';')[0];
       const res = await call('/vidbee/', { cookie });
@@ -212,7 +288,7 @@ describe('vidbee proxy configuration', () => {
     } finally {
       process.env.NODE_ENV = before.env;
       if (before.url) process.env.VIDBEE_WEB_URL = before.url;
-      delete process.env.VIDBEE_ALLOWED_USERS;
+      delete process.env.VIDBEE_PER_USER;
     }
   });
 });
@@ -231,11 +307,11 @@ describe('vidbee per-user library id', () => {
     await new Promise((resolve) => upstream.listen(0, '127.0.0.1', resolve));
     process.env.VIDBEE_WEB_URL = `http://127.0.0.1:${upstream.address().port}`;
     process.env.VIDBEE_GATE_TOKEN = 'k';
-    process.env.VIDBEE_PER_USER = '1'; // no allowlist: open to signed-in users only in per-user mode
+    process.env.VIDBEE_PER_USER = '1'; // signed-in users, and only in per-user mode
     try {
       const callAs = async (id, extra) => {
         const app = express();
-        installVidBee(app, { auth: (req, _res, next) => { req.user = { id }; next(); }, cors: cors() });
+        installVidBee(app, { auth: (req, _res, next) => { req.user = { id, paid: true }; next(); }, cors: cors() });
         const send = (path, headers) => new Promise((resolve, reject) => {
           const server = http.createServer(app).listen(0, '127.0.0.1', () => {
             http.request({ host: '127.0.0.1', port: server.address().port, method: path.includes('session') ? 'POST' : 'GET', path, headers }, (res) => {
@@ -257,5 +333,104 @@ describe('vidbee per-user library id', () => {
       delete process.env.VIDBEE_PER_USER;
       delete process.env.VIDBEE_WEB_URL;
     }
+  });
+});
+
+describe('vidbee session cookies from before the versioned cookie', () => {
+  it('refuses a cookie signed the old way (without the version), even with the same secret', async () => {
+    const crypto = await import('node:crypto');
+    const upstream = http.createServer((_req, res) => res.end('ok'));
+    await new Promise((resolve) => upstream.listen(0, '127.0.0.1', resolve));
+    process.env.VIDBEE_SESSION_SECRET = 'same-secret-before-and-after';
+    process.env.VIDBEE_WEB_URL = `http://127.0.0.1:${upstream.address().port}`;
+    process.env.VIDBEE_PER_USER = '1';
+    try {
+      // A fresh module instance, so it reads the secret set above.
+      const { installVidBee: install } = await import('./vidbeeProxy.js?old-cookie');
+      const app = express();
+      install(app, { auth: (req, _res, next) => { req.user = { id: 'u1', paid: true }; next(); }, cors: cors() });
+      const body = `${Buffer.from('u1').toString('base64url')}.${Date.now() + 3600 * 1000}`;
+      const oldSig = crypto.createHmac('sha256', 'same-secret-before-and-after').update(body).digest('hex');
+      const old = await request(app, 'GET', '/vidbee/', { Cookie: `vidbee_session=${body}.${oldSig}` });
+      assert.equal(old.status, 401);
+      const session = await request(app, 'POST', '/api/vidbee/session', {});
+      const cookie = String(session.headers['set-cookie']).split(';')[0];
+      const fresh = await request(app, 'GET', '/vidbee/', { Cookie: cookie });
+      assert.equal(fresh.status, 200);
+    } finally {
+      upstream.close();
+      delete process.env.VIDBEE_SESSION_SECRET;
+      delete process.env.VIDBEE_WEB_URL;
+      delete process.env.VIDBEE_PER_USER;
+    }
+  });
+});
+
+describe('vidbee idle event streams', () => {
+  /** An upstream that sends `chunks` (strings, or ms numbers to wait) on an SSE response, then stays open. */
+  const sseUpstream = (chunks) => http.createServer(async (_req, res) => {
+    res.writeHead(200, { 'content-type': 'text/event-stream' });
+    for (const c of chunks) {
+      if (typeof c === 'number') await new Promise((r) => setTimeout(r, c));
+      else if (!res.writableEnded) res.write(c);
+    }
+  });
+  const readStream = async (upstreamChunks, idleSeconds) => {
+    const upstream = sseUpstream(upstreamChunks);
+    await new Promise((resolve) => upstream.listen(0, '127.0.0.1', resolve));
+    let upstreamClosed = false;
+    upstream.on('connection', (s) => s.on('close', () => { upstreamClosed = true; }));
+    return withEnv({ VIDBEE_WEB_URL: `http://127.0.0.1:${upstream.address().port}`, NODE_ENV: 'development', VIDBEE_SSE_IDLE_SECONDS: String(idleSeconds) }, async () => {
+      const app = express();
+      installVidBee(app, { auth: (req, _res, next) => { req.user = { id: 'u1' }; next(); }, cors: cors() });
+      const server = http.createServer(app);
+      await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+      const port = server.address().port;
+      try {
+        const session = await new Promise((resolve, reject) => http.request({ host: '127.0.0.1', port, method: 'POST', path: '/api/vidbee/session' }, (res) => { res.resume(); res.on('end', () => resolve(res)); }).on('error', reject).end());
+        const cookie = String(session.headers['set-cookie']).split(';')[0];
+        const started = Date.now();
+        const body = await new Promise((resolve, reject) => {
+          const req = http.request({ host: '127.0.0.1', port, path: '/vidbee/events', headers: { cookie } }, (res) => {
+            let text = '';
+            res.on('data', (c) => { text += c; });
+            res.on('end', () => resolve(text));
+          });
+          req.on('error', reject);
+          req.setTimeout(5000, () => { req.destroy(); resolve('TIMEOUT'); });
+          req.end();
+        });
+        await new Promise((r) => setTimeout(r, 50));
+        return { body, elapsed: Date.now() - started, upstreamClosed };
+      } finally {
+        server.closeAllConnections?.();
+        server.close();
+        upstream.closeAllConnections?.();
+        upstream.close();
+      }
+    });
+  };
+
+  it('closes a stream that only sends heartbeats, tells the browser not to reconnect by itself, and frees the downloader', async () => {
+    const { body, upstreamClosed } = await readStream(['event: connected\ndata: {}\n\n', 50, ': heartbeat\n\n', 50, ': heart', 20, 'beat\n\n', 50, ': heartbeat\n\n'], 0.3);
+    assert.notEqual(body, 'TIMEOUT');
+    assert.match(body, /event: connected/);
+    assert.match(body, /retry: 86400000\nevent: smartvid-idle/);
+    assert.equal(upstreamClosed, true);
+  });
+
+  it('keeps a stream open while real events keep coming (a running download)', async () => {
+    const progress = 'event: task-updated\ndata: {"p":1}\n\n';
+    const { body, elapsed } = await readStream([progress, 200, progress, 200, progress, 200, progress], 0.35);
+    // 4 events 200 ms apart: the stream outlives the 350 ms idle limit, then closes 350 ms after the last one.
+    assert.equal((body.match(/task-updated/g) || []).length, 4);
+    assert.ok(elapsed >= 900, `closed too early (${elapsed} ms)`);
+    assert.match(body, /smartvid-idle/);
+  });
+
+  it('defaults to 10 minutes', async () => {
+    const { streamIdleMs } = await import('./vidbeeProxy.js');
+    assert.equal(streamIdleMs({}), 600000);
+    assert.equal(streamIdleMs({ VIDBEE_SSE_IDLE_SECONDS: '60' }), 60000);
   });
 });

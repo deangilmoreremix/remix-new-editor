@@ -29,7 +29,7 @@ const UGC_CARDS = [
   {
     slug: 'ramen-bowl-ugc-taste-test',
     label: 'Restaurant',
-    description: 'Menu items filmed like a creator taste test — no camera crew, no food stylist.',
+    description: 'Menu items filmed like a creator taste test, with no camera crew and no food stylist.',
   },
   {
     slug: 'gourmet-burger-ugc-taste-test',

@@ -45,6 +45,8 @@ interface TopTabsProps {
   onToggleVoiceDirector?: () => void;
   /** [remix] Opens Analytics > Retarget for the video that is open (shown on every tab when provided). */
   onOpenRetarget?: () => void;
+  /** [remix] Opens the Feature demos dialog (the Timeline Editor's demo clips), shown on every tab when provided. */
+  onOpenDemos?: () => void;
 }
 
 export function TopTabs({
@@ -60,6 +62,7 @@ export function TopTabs({
   voiceDirectorOpen = false,
   onToggleVoiceDirector,
   onOpenRetarget,
+  onOpenDemos,
 }: TopTabsProps) {
   const isSettingsActive = activeTab === 'settings';
   const [pageMenuOpen, setPageMenuOpen] = useState(false);
@@ -115,7 +118,7 @@ export function TopTabs({
           buttons[next]?.focus();
         }
       }}>
-        <button ref={pageButtonRef} type="button" className="top-nav__page-button" aria-label={`Current page: ${pageLabel}`} aria-haspopup="menu" aria-expanded={pageMenuOpen} aria-controls="mobile-page-menu" onClick={() => setPageMenuOpen(open => !open)}>
+        <button ref={pageButtonRef} type="button" data-help="workspace page menu" className="top-nav__page-button" aria-label={`Current page: ${pageLabel}`} aria-haspopup="menu" aria-expanded={pageMenuOpen} aria-controls="mobile-page-menu" onClick={() => setPageMenuOpen(open => !open)}>
           {pageLabel}<svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
         </button>
         {pageMenuOpen && <div id="mobile-page-menu" className="top-nav__page-menu" role="menu" aria-label="Navigate to page">
@@ -129,7 +132,7 @@ export function TopTabs({
               {id === activeTab && <span className="top-nav__page-check" aria-hidden="true"><CheckIcon width={16} height={16} /></span>}
             </button>
           ); })}
-          {showSkillsButton && onOpenSkills && <button type="button" role="menuitem" onClick={() => { onOpenSkills(); setPageMenuOpen(false); }}>Skill builder</button>}
+          {showSkillsButton && onOpenSkills && <button type="button" data-help="workspace skill builder" role="menuitem" onClick={() => { onOpenSkills(); setPageMenuOpen(false); }}>Skill builder</button>}
         </div>}
       </div>
 
@@ -142,6 +145,7 @@ export function TopTabs({
           return (
             <button
               key={id}
+              data-help={label}
               className={`top-nav__tab${id === activeTab ? ' top-nav__tab--active' : ''}${id === 'leads' && id === activeTab ? ' top-nav__tab--publish' : ''}${showReady ? ' top-nav__tab--unread' : ''}`}
               onClick={() => onTabChange(id)}
             >
@@ -166,6 +170,22 @@ export function TopTabs({
       </div>
 
       <div className="top-nav__actions">
+        {/* [remix] The shared Video Pages button goes in this empty element (components/studio/videoPagesFallback.js). */}
+        <span data-video-pages-slot="" style={{ display: 'inline-flex' }} />
+        {onOpenDemos && (
+          <button
+            className="top-nav__demos"
+            onClick={onOpenDemos}
+            title="Watch demos"
+            aria-label="Watch feature demos"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M10 8.5v7l5.5-3.5z" fill="currentColor" />
+            </svg>
+            <span className="top-nav__demos-label">Demos</span>
+          </button>
+        )}
         {onOpenRetarget && (
           <button
             className="top-nav__retarget"

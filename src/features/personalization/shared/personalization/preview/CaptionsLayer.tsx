@@ -1,22 +1,26 @@
-import React from 'react'
-import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion'
+import React, { useEffect, useRef, useState } from 'react'
+import { AbsoluteFill, useCurrentFrame, useVideoConfig, useDelayRender } from 'remotion'
 import { activeCue, captionWords, cueEntrance, type CaptionSettings } from './captions'
 import { TEXT_SHADOW } from './textStyle'
 import { fontStackById } from './presets'
+import { invalidateTextLayoutCache } from './textLayout'
+import { loadDesignFonts } from '../templates/typography'
 import { hexWithAlpha } from './effects'
 import { ACTIVE_WORD, visibleWordRange } from './capite/activeWord'
-import { displayScale, scriptFor, withScriptFonts } from '../captions/scripts'
+import { scriptFor, withScriptFonts } from '../captions/scripts'
+import { clampOffsetToFrame, fitCaptionLine, nominalCaptionTop } from '../captions/captionFit'
 import { captionFontByName, captionFontStack } from '../captions/capiteFonts'
 import { StudioCaptionLine } from './StudioCaptionLine'
 import { CaptionFontGate } from '../captions/capiteFontLoader'
 import { resolveCasing, resolveWeight, textTransformOf } from '../captions/captionCustom'
+import { patchCaptionStyle, patchStudioStyle, type ViewerCaptionOverride } from './viewerOverride'
 
 /**
  * The caption line on screen at this frame, with the spoken word highlighted. Plain text, a rounded box and a text shadow, which
  * the browser exporter draws (a box radius of half the line height, not 999px, as the exporter does not clamp it). The live Player,
  * the editor and the export all draw it with this one component.
  */
-type LayerProps = { captions: CaptionSettings | undefined; compH: number; fontFamily?: string }
+type LayerProps = { captions: CaptionSettings | undefined; compH: number; fontFamily?: string; /** Viewing-only choices (see viewerOverride.ts). */ viewerCaptions?: ViewerCaptionOverride }
 
 /** The layer, with a gate that holds the preview and the export until a chosen font (or a Capite look's own) is embedded and loaded. */
 export const CaptionsLayer: React.FC<LayerProps> = (props) => {
@@ -30,37 +34,81 @@ export const CaptionsLayer: React.FC<LayerProps> = (props) => {
   )
 }
 
-const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily }) => {
+/**
+ * A caption that must FIT (a line limit) is sized from a measurement of its font, so the render waits until the bundled font is loaded and the
+ * measurement cache is cleared, then draws again with the real widths. Without it the first frame (and so an exported frame) could be sized
+ * from a fallback font and wrap differently from the preview. Costs nothing when no line limit is set.
+ */
+function useFitFonts(active: boolean): void {
+  const { delayRender, continueRender } = useDelayRender()
+  const [handle] = useState(() => (active ? delayRender('Loading the caption fit font') : null))
+  const [, redraw] = useState(0)
+  const released = useRef(false)
+  const release = () => { if (handle !== null && !released.current) { released.current = true; continueRender(handle) } }
+  useEffect(() => {
+    if (!active) { release(); return undefined }
+    let live = true
+    const finish = () => {
+      if (!live) return
+      invalidateTextLayoutCache()
+      redraw((n) => n + 1)
+      release()
+    }
+    const ready = typeof document !== 'undefined' && document.fonts?.ready ? document.fonts.ready : Promise.resolve()
+    Promise.all([loadDesignFonts(), ready]).then(finish, finish)
+    return () => { live = false; release() }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `release` only reads refs and the handle created once
+  }, [active])
+}
+
+const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, viewerCaptions }) => {
+  useFitFonts(Boolean(captions?.enabled && !captions.studio && typeof captions.style.maxLines === 'number'))
   const frame = useCurrentFrame()
   const { fps, width } = useVideoConfig()
+  if (viewerCaptions?.hidden) return null
   // Captions designed in the Caption Studio carry their own pages and style: drawn by the same layout the Studio uses.
-  if (captions?.enabled && captions.studio) return <StudioCaptionLine studio={captions.studio} ms={(frame / fps) * 1000} width={width} height={compH} fallbackStack={fontStackById(fontFamily)} zIndex={900} />
+  if (captions?.enabled && captions.studio) {
+    const viewerStudio = viewerCaptions ? { ...captions.studio, style: patchStudioStyle(captions.studio.style, viewerCaptions) } : captions.studio
+    const studioLine = <StudioCaptionLine studio={viewerStudio} ms={(frame / fps) * 1000} width={width} height={compH} fallbackStack={fontStackById(fontFamily)} zIndex={900} />
+    // A viewer's size, colour, box and position go onto a copy of the Studio style, which the Studio then lays out as usual.
+    return typeof viewerCaptions?.opacity === 'number' && viewerCaptions.opacity < 1
+      ? <AbsoluteFill style={{ opacity: Math.max(0, viewerCaptions.opacity), pointerEvents: 'none' }}>{studioLine}</AbsoluteFill>
+      : studioLine
+  }
   if (!captions?.enabled || captions.cues.length === 0) return null
   const cue = activeCue(captions.cues, frame, fps)
   if (!cue) return null
-  const st = captions.style
+  const st = patchCaptionStyle(captions.style, viewerCaptions)
   // Other writing systems: its fonts after the look's own, a smaller size for wide letters, and right-to-left for Arabic and Hebrew.
   // The language is the saved one, or read from the letters when there is none.
   const script = scriptFor(captions.language, cue.text)
-  const fontSize = Math.max(10, Math.round(compH * st.size * displayScale(captions.language, cue.text)))
+  // The size comes from the shared caption fit: the size asked for, or (with a line limit) the largest that wraps into that many lines.
+  const fit = fitCaptionLine(cue.text, st, captions.language, width, compH, fontFamily)
+  const fontSize = fit.fontPx
   const words = captionWords(cue, frame, fps, st.highlight)
   const activeIdx = words.findIndex((w) => w.active)
   const [from, to] = st.windowed ? visibleWordRange(words.length, activeIdx) : [0, words.length]
   const shown = words.map((w, i) => ({ w, i })).slice(from, to)
   const { opacity, rise } = cueEntrance(cue, frame, fps)
   const edge = Math.round(compH * 0.07)
+  // Placement and the manual offset live on two nested elements: the outer one places (and, for a dragged height, centers with
+  // translateY(-50%)), the inner caption line shifts by the offset. Two transforms on ONE element used to overwrite each other.
+  // An offset never pushes the line off the frame: it is limited to the safe area.
+  const wantedPx = st.offsetY ? -st.offsetY * compH : 0
+  const offsetPx = wantedPx ? Math.round(clampOffsetToFrame(wantedPx, nominalCaptionTop(st, fit, compH), fit.layout.heightPx + fit.padY, compH) * 100) / 100 : 0
   const place: React.CSSProperties =
     typeof st.positionY === 'number'
       ? { top: `${(st.positionY * 100).toFixed(2)}%`, transform: 'translateY(-50%)' } // a dragged height: the captions are centred on it
       : st.position === 'top' ? { top: edge } : st.position === 'middle' ? { top: '50%', marginTop: -fontSize } : { bottom: edge }
   return (
-    <AbsoluteFill style={{ zIndex: 900, pointerEvents: 'none', opacity, transform: rise ? `translateY(${rise * compH}px)` : undefined }} data-testid="captions-layer">
-      <div style={{ position: 'absolute', left: '5%', right: '5%', display: 'flex', justifyContent: 'center', ...place, ...(st.offsetY ? { transform: `translateY(${Math.round(-st.offsetY * compH * 100) / 100}px)` } : {}) }}>
+    <AbsoluteFill style={{ zIndex: 900, pointerEvents: 'none', opacity: typeof viewerCaptions?.opacity === 'number' ? opacity * Math.max(0, Math.min(1, viewerCaptions.opacity)) : opacity, transform: rise ? `translateY(${rise * compH}px)` : undefined }} data-testid="captions-layer">
+      <div style={{ position: 'absolute', left: '5%', right: '5%', display: 'flex', justifyContent: 'center', ...place }}>
         <div
           data-testid="caption-line"
           style={{
             maxWidth: '100%',
             textAlign: 'center',
+            ...(offsetPx ? { transform: `translateY(${offsetPx}px)` } : {}),
             fontFamily: withScriptFonts(captionFontStack(st.fontFamily, fontStackById(fontFamily)), script),
             ...(script.rtl ? { direction: 'rtl' as const } : {}),
             fontSize,

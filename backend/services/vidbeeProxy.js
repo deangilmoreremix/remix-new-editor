@@ -3,10 +3,11 @@
  *
  * Upstream VidBee is single-tenant and has no login (it can browse server folders and change the
  * download directory), so it is only reachable through this gate:
- *   POST /api/vidbee/session  (Bearer auth + allowlist)  → sets a short-lived HttpOnly cookie
- *   ANY  /vidbee/*            (cookie required)          → streams to the VidBee web server
- * Access: only VIDBEE_ALLOWED_USERS="id1,email@x.com" (user id or email) when that is set; when it is unset, every signed-in
- * user if VIDBEE_PER_USER=1, otherwise nobody (development: everyone).
+ *   POST /api/vidbee/session  (Bearer auth, signed-in user)  → sets a short-lived HttpOnly cookie
+ *   ANY  /vidbee/*            (cookie required)               → streams to the VidBee web server
+ * Access: free for every signed-in SmartVid user (a verified, non-guest token; see netlify/functions/supabase-token.js),
+ * and only when each user gets a private library (VIDBEE_PER_USER=1). The token's `sv_paid` claim is not read here.
+ * Kill switch: VIDBEE_DISABLED=1 refuses new sessions with 503.
  * Each user gets a private library: the gate tells the web edition who is asking (`x-smartvid-user`, an opaque id
  * derived from the user id) and the web edition routes them to their own API with their own data and download folders.
  */
@@ -25,7 +26,11 @@ if (!process.env.VIDBEE_SESSION_SECRET && process.env.NODE_ENV === 'production')
 }
 const target = () => new URL(process.env.VIDBEE_WEB_URL || 'http://127.0.0.1:3300');
 
-const sign = (v) => crypto.createHmac('sha256', secret).update(v).digest('hex');
+// Versioned: cookies issued before the gate's checks were tightened no longer verify, so no rotation of VIDBEE_SESSION_SECRET is
+// needed. A 'paid-v1' cookie still means "a verified, signed-in user", which is what access means now, so it stays valid.
+// Bump the version to end every session at once.
+const SESSION_VERSION = 'paid-v1';
+const sign = (v) => crypto.createHmac('sha256', secret).update(`${SESSION_VERSION}.${v}`).digest('hex');
 /** Opaque, stable per-user id (32 hex): names the user's data folders and never reveals the account id or email. */
 export const USER_HEADER = 'x-smartvid-user';
 export const userKey = (userId, env = process.env) =>
@@ -42,13 +47,22 @@ const readSession = (token) => {
 };
 const readCookie = (req, name) => (req.headers.cookie || '').split(/;\s*/).map((c) => c.split('=')).find(([k]) => k === name)?.[1];
 
+/** A verified, signed-in SmartVid user: not missing, not an anonymous guest (guest-token.js signs those with the same secret). */
+export const isSignedInUser = (user) =>
+  !!user && typeof user.id === 'string' && user.id.length > 0 && !user.id.startsWith('guest_') && user.guest !== true && user.is_anonymous !== true;
+
 export const isAllowed = (user, env = process.env) => {
-  const list = (env.VIDBEE_ALLOWED_USERS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
-  // No allowlist: every signed-in user, but only when each user gets a private library (VIDBEE_PER_USER=1, also set on the
-  // web edition). Otherwise everyone would share one library, so it stays closed (open in development only).
-  if (!list.length) return env.VIDBEE_PER_USER === '1' || (env.NODE_ENV || 'development') === 'development';
-  return [user?.id, user?.email].filter(Boolean).some((v) => list.includes(String(v).toLowerCase()));
+  // Free for every signed-in user; guests and missing users never get in.
+  if (!isSignedInUser(user)) return false;
+  // Only an explicit development run skips the private-library requirement; an unset NODE_ENV stays closed.
+  if (env.NODE_ENV === 'development') return true;
+  // Without private libraries every user would share one library, so it stays closed.
+  return env.VIDBEE_PER_USER === '1';
 };
+
+/** Kill switch: VIDBEE_DISABLED=1 refuses new sessions (503) before any sign-in check. */
+export const DISABLED_HEADER = 'X-SmartVid-Disabled';
+export const isDisabled = (env = process.env) => env.VIDBEE_DISABLED === '1';
 
 /**
  * The cookie is SameSite=None on HTTPS (SmartVidDownloader runs in an iframe), so the browser attaches it to cross-site requests.
@@ -103,13 +117,57 @@ const fail = (req, res, status, text, title, detail, opts) => {
   return res.status(status).type('text').send(text);
 };
 
+/** How long a live stream (/events, /stream) may go without a real event before the gate closes it. */
+export const streamIdleMs = (env = process.env) => {
+  const seconds = Number(env.VIDBEE_SSE_IDLE_SECONDS);
+  return (Number.isFinite(seconds) && seconds > 0 ? seconds : 600) * 1000;
+};
+/** Sent before closing an idle stream: the browser waits a day before its own automatic reconnect (the page reconnects on user activity). */
+export const IDLE_STREAM_END = 'retry: 86400000\nevent: smartvid-idle\ndata: {}\n\n';
+
+/**
+ * An open tab's event stream would keep the gate and the downloader pod awake forever (it sends a heartbeat every 15 s).
+ * Close it once nothing but heartbeats (SSE comment lines, ":…") has come through for streamIdleMs(); a running download keeps
+ * sending progress events, so it is never cut. Lines may be split across chunks, so the partial last line is carried over.
+ */
+export const cutIdleStream = (upstream, res, upReq, idleMs = streamIdleMs()) => {
+  let carry = '';
+  let timer = null;
+  const cut = () => {
+    upstream.unpipe(res);
+    if (!res.writableEnded) res.end(IDLE_STREAM_END);
+    upReq?.destroy();
+  };
+  const arm = () => { clearTimeout(timer); timer = setTimeout(cut, idleMs); };
+  upstream.on('data', (chunk) => {
+    const lines = (carry + chunk.toString('utf8')).split(/\r\n|\n|\r/);
+    carry = (lines.pop() || '').slice(-4096);
+    if (lines.some((line) => line.length > 0 && !line.startsWith(':'))) arm();
+  });
+  const stop = () => clearTimeout(timer);
+  res.on('close', stop);
+  upstream.on('end', stop);
+  arm();
+};
+
 export function createVidBeeRouters({ auth }) {
   const session = express.Router();
-  // Credentialed CORS for this one endpoint only (the cookie is scoped to /vidbee and is HttpOnly).
-  const sessionCors = cors({ origin: true, credentials: true });
+  // Credentialed CORS for this one endpoint only (the cookie is scoped to /vidbee and is HttpOnly). X-SmartVid-Disabled is
+  // exposed so a page on another origin can tell "switched off" from a cold start (src/lib/vidbeeSession.js).
+  const sessionCors = cors({ origin: true, credentials: true, exposedHeaders: [DISABLED_HEADER] });
   session.options('/session', sessionCors);
-  session.post('/session', sessionCors, auth, (req, res) => {
-    if (!isAllowed(req.user)) return res.status(403).json({ error: 'SmartVidDownloader is not enabled for your account. Ask an admin to give you access.' });
+  const refuseWhenDisabled = (_req, res, next) => {
+    if (!isDisabled()) return next();
+    res.setHeader(DISABLED_HEADER, '1');
+    return res.status(503).json({ error: 'SmartVidDownloader is switched off for now. Try again later.', disabled: true });
+  };
+  session.post('/session', sessionCors, refuseWhenDisabled, auth, (req, res) => {
+    if (!isAllowed(req.user)) {
+      const error = isSignedInUser(req.user)
+        ? 'SmartVidDownloader is not available on this server right now.'
+        : 'Sign in with your SmartVid account to use SmartVidDownloader.';
+      return res.status(403).json({ error });
+    }
     const secure = req.secure || req.headers['x-forwarded-proto'] === 'https';
     res.setHeader('Set-Cookie', `${COOKIE}=${issue(req.user.id)}; Path=/vidbee; HttpOnly; Max-Age=${TTL_MS / 1000}; SameSite=${secure ? 'None; Secure' : 'Lax'}`);
     res.json({ ok: true, path: '/vidbee/' });
@@ -135,6 +193,7 @@ export function createVidBeeRouters({ auth }) {
     if (process.env.VIDBEE_GATE_TOKEN) { headers['x-vidbee-gate'] = process.env.VIDBEE_GATE_TOKEN; headers['x-smartvid-gate'] = process.env.VIDBEE_GATE_TOKEN; }
     const up = (secure ? https : http).request({ hostname: t.hostname, port: t.port || (secure ? 443 : 80), method: req.method, path: req.originalUrl, headers }, (r) => {
       res.writeHead(r.statusCode || 502, r.headers);
+      if (/text\/event-stream/i.test(String(r.headers['content-type'] || ''))) cutIdleStream(r, res, up);
       r.pipe(res);
     });
     // Give up on an upstream that has gone silent (live streams send keep-alives well inside this window).

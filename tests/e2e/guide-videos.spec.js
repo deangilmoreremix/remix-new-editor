@@ -316,6 +316,23 @@ for (const guide of GUIDES) {
       const url = `${BASE}/__tour_media/${file}`;
       return route.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: JSON.stringify({ url, file_url: url, data: { url }, result: { url } }) });
     });
+    // Smart Video Viral shows X media from hosts the capture machine may not reach (and plays videos through the app's
+    // own /proxy/video route). Demo videos may only show owned imagery, so every card image request is answered with a
+    // thumbnail from public/thumbnails/templates (a hash of the URL picks the file, so the order is stable) and video
+    // requests get a 404, which makes the card fall back to its poster/thumbnail. Nothing leaves the machine.
+    if (guide.slug === 'smart-video-viral') {
+      const OWNED_DIR = path.join(process.cwd(), 'public/thumbnails/templates');
+      const owned = fs.readdirSync(OWNED_DIR).filter((f) => /\.(jpe?g|webp|png)$/i.test(f)).sort();
+      // Feed cards come from remote hosts and from local copies of other creators' work (/thumbnails/gallery, /media/promptfeed).
+      const isFeedImage = (u) => { const x = new URL(u); return !['localhost', '127.0.0.1'].includes(x.hostname) ? /\.(jpe?g|png|webp|gif)$|twimg|imglume|youmind|cloudflarestream/i.test(x.pathname + x.hostname) : /^\/(thumbnails\/gallery|media\/promptfeed)\//.test(x.pathname); };
+      await page.context().route((u) => isFeedImage(u.href) && !/\/videos\/|\.mp4/.test(u.pathname), (route) => {
+        const key = route.request().url().split('?')[0];
+        const file = owned[parseInt(sha(key).slice(0, 8), 16) % owned.length];
+        const type = /\.webp(\.png)?$/i.test(file) ? 'image/webp' : /\.png$/i.test(file) ? 'image/png' : 'image/jpeg';
+        return route.fulfill({ status: 200, contentType: type, headers: CORS, body: fs.readFileSync(path.join(OWNED_DIR, file)) });
+      });
+      await page.context().route((u) => /\/proxy\/video\/|video\.twimg\.com|cloudflarestream|\.mp4$/.test(u.href.split('?')[0]) && u.hostname !== 'localhost' || /\/proxy\/video\//.test(u.pathname), (route) => route.fulfill({ status: 404, headers: CORS, body: '' }));
+    }
     // Video Pages needs Supabase and a signed-in user. Run it against a dev server started with a fake
     //   VITE_SUPABASE_URL=http://127.0.0.1:54399 (see the README), and answer its data calls with one sample page here.
     //   Nothing real is read or written.

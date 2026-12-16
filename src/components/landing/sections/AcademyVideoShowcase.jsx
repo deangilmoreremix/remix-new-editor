@@ -8,7 +8,7 @@
 import {
   ACADEMY_ASSETS,
   ACADEMY_TRACKS,
-} from '../../../data/academy/catalog.js';
+} from '../../../data/academy/catalogMerged.js';
 import {
   createMediaFrame,
   cleanupFrames,

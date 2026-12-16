@@ -1,0 +1,1761 @@
+[
+  {
+    "id": "short",
+    "aspect": "16:9",
+    "frame": {
+      "w": 960,
+      "h": 540
+    },
+    "overflowCount": 0,
+    "overflow": [],
+    "texts": [
+      {
+        "text": "Acme",
+        "left": 445.4,
+        "right": 514.5,
+        "top": 244.5,
+        "bottom": 274,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(219, 234, 254)"
+      },
+      {
+        "text": "Select a video or image to preview your ",
+        "left": 329.5,
+        "right": 630.5,
+        "top": 280,
+        "bottom": 295.5,
+        "lines": 1,
+        "fontSize": "26px",
+        "textAlign": "center",
+        "color": "rgba(219, 234, 254, 0.6)"
+      },
+      {
+        "text": "Acme",
+        "left": 19,
+        "right": 102.2,
+        "top": 351,
+        "bottom": 386.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Fast",
+        "left": 19,
+        "right": 68.9,
+        "top": 396,
+        "bottom": 425.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "roofing",
+        "left": 73.8,
+        "right": 158.8,
+        "top": 396,
+        "bottom": 425.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      }
+    ],
+    "export": "1920x1080"
+  },
+  {
+    "id": "medium",
+    "aspect": "16:9",
+    "frame": {
+      "w": 960,
+      "h": 540
+    },
+    "overflowCount": 0,
+    "overflow": [],
+    "texts": [
+      {
+        "text": "Smith & Sons Plumbing and Heating",
+        "left": 266.8,
+        "right": 693.2,
+        "top": 244.5,
+        "bottom": 274,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(219, 234, 254)"
+      },
+      {
+        "text": "Select a video or image to preview your ",
+        "left": 329.5,
+        "right": 630.5,
+        "top": 280,
+        "bottom": 295.5,
+        "lines": 1,
+        "fontSize": "26px",
+        "textAlign": "center",
+        "color": "rgba(219, 234, 254, 0.6)"
+      },
+      {
+        "text": "Smith",
+        "left": 19,
+        "right": 102.8,
+        "top": 351,
+        "bottom": 386.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "&",
+        "left": 109,
+        "right": 128.9,
+        "top": 351,
+        "bottom": 386.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Sons",
+        "left": 135,
+        "right": 207.2,
+        "top": 351,
+        "bottom": 386.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Plumbing",
+        "left": 213.4,
+        "right": 349.5,
+        "top": 351,
+        "bottom": 386.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "and",
+        "left": 355.6,
+        "right": 409.7,
+        "top": 351,
+        "bottom": 386.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Heating",
+        "left": 415.8,
+        "right": 528.4,
+        "top": 351,
+        "bottom": 386.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Same-day",
+        "left": 19,
+        "right": 139.4,
+        "top": 396,
+        "bottom": 425.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "repairs",
+        "left": 144.3,
+        "right": 226.7,
+        "top": 396,
+        "bottom": 425.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "you",
+        "left": 231.6,
+        "right": 275.6,
+        "top": 396,
+        "bottom": 425.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "can",
+        "left": 280.4,
+        "right": 323.8,
+        "top": 396,
+        "bottom": 425.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "trust",
+        "left": 328.6,
+        "right": 384.8,
+        "top": 396,
+        "bottom": 425.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      }
+    ],
+    "export": "1920x1080"
+  },
+  {
+    "id": "long-169",
+    "aspect": "16:9",
+    "frame": {
+      "w": 960,
+      "h": 540
+    },
+    "overflowCount": 0,
+    "overflow": [],
+    "texts": [
+      {
+        "text": "The International Association of Certifi",
+        "left": 112.6,
+        "right": 847.4,
+        "top": 215,
+        "bottom": 303.5,
+        "lines": 3,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(219, 234, 254)"
+      },
+      {
+        "text": "Select a video or image to preview your ",
+        "left": 329.5,
+        "right": 630.5,
+        "top": 309.5,
+        "bottom": 325,
+        "lines": 1,
+        "fontSize": "26px",
+        "textAlign": "center",
+        "color": "rgba(219, 234, 254, 0.6)"
+      },
+      {
+        "text": "The",
+        "left": 19,
+        "right": 74.5,
+        "top": 351,
+        "bottom": 386.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "International",
+        "left": 80.7,
+        "right": 263.7,
+        "top": 351,
+        "bottom": 386.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Association",
+        "left": 269.8,
+        "right": 440.8,
+        "top": 351,
+        "bottom": 386.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "of",
+        "left": 447,
+        "right": 476.7,
+        "top": 351,
+        "bottom": 386.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Certified",
+        "left": 482.9,
+        "right": 609.8,
+        "top": 351,
+        "bottom": 386.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Heating,",
+        "left": 19,
+        "right": 141.7,
+        "top": 384,
+        "bottom": 419.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Ventilation",
+        "left": 147.9,
+        "right": 303.8,
+        "top": 384,
+        "bottom": 419.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "and",
+        "left": 310,
+        "right": 364,
+        "top": 384,
+        "bottom": 419.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Air",
+        "left": 370.2,
+        "right": 412.8,
+        "top": 384,
+        "bottom": 419.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Conditioning",
+        "left": 418.9,
+        "right": 604.1,
+        "top": 384,
+        "bottom": 419.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Contractors",
+        "left": 19,
+        "right": 191.2,
+        "top": 417.1,
+        "bottom": 452.6,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "of",
+        "left": 197.4,
+        "right": 227.2,
+        "top": 417.1,
+        "bottom": 452.6,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Greater",
+        "left": 233.3,
+        "right": 341.5,
+        "top": 417.1,
+        "bottom": 452.6,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Metropolitan",
+        "left": 347.6,
+        "right": 532,
+        "top": 417.1,
+        "bottom": 452.6,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Springfield",
+        "left": 538.2,
+        "right": 697.3,
+        "top": 417.1,
+        "bottom": 452.6,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Reliable",
+        "left": 19,
+        "right": 111.3,
+        "top": 396,
+        "bottom": 425.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "comfort",
+        "left": 116.2,
+        "right": 210.2,
+        "top": 396,
+        "bottom": 425.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "for",
+        "left": 215,
+        "right": 248.6,
+        "top": 396,
+        "bottom": 425.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "every",
+        "left": 253.5,
+        "right": 320.5,
+        "top": 396,
+        "bottom": 425.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "home",
+        "left": 325.4,
+        "right": 391.6,
+        "top": 396,
+        "bottom": 425.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "and",
+        "left": 396.5,
+        "right": 440.6,
+        "top": 396,
+        "bottom": 425.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "every",
+        "left": 445.5,
+        "right": 512.5,
+        "top": 396,
+        "bottom": 425.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "season",
+        "left": 517.4,
+        "right": 602.6,
+        "top": 396,
+        "bottom": 425.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "of",
+        "left": 607.5,
+        "right": 631.7,
+        "top": 396,
+        "bottom": 425.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "the",
+        "left": 636.6,
+        "right": 674.9,
+        "top": 396,
+        "bottom": 425.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "year",
+        "left": 679.8,
+        "right": 732.2,
+        "top": 396,
+        "bottom": 425.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      }
+    ],
+    "export": "1920x1080"
+  },
+  {
+    "id": "long-916",
+    "aspect": "9:16",
+    "frame": {
+      "w": 960,
+      "h": 1706.7
+    },
+    "overflowCount": 5,
+    "overflow": [
+      {
+        "text": "Contractors",
+        "left": 19.6,
+        "right": 569.7,
+        "top": 1636.1,
+        "bottom": 1750.7,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "of",
+        "left": 589.4,
+        "right": 684.4,
+        "top": 1636.1,
+        "bottom": 1750.7,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Greater",
+        "left": 19.6,
+        "right": 365,
+        "top": 1741.6,
+        "bottom": 1856.3,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Metropolitan",
+        "left": 19.6,
+        "right": 608.5,
+        "top": 1847.1,
+        "bottom": 1961.8,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Springfield",
+        "left": 19.6,
+        "right": 527.8,
+        "top": 1952.7,
+        "bottom": 2067.3,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      }
+    ],
+    "texts": [
+      {
+        "text": "The International Association of Certifi",
+        "left": 136,
+        "right": 824,
+        "top": 382.2,
+        "bottom": 1214.2,
+        "lines": 9,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(219, 234, 254)"
+      },
+      {
+        "text": "Select a video or image to preview your ",
+        "left": 98.1,
+        "right": 861.9,
+        "top": 1224.9,
+        "bottom": 1324.4,
+        "lines": 2,
+        "fontSize": "46px",
+        "textAlign": "center",
+        "color": "rgba(219, 234, 254, 0.6)"
+      },
+      {
+        "text": "The",
+        "left": 19.6,
+        "right": 196.9,
+        "top": 1108.4,
+        "bottom": 1223.1,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "International",
+        "left": 216.6,
+        "right": 801,
+        "top": 1108.4,
+        "bottom": 1223.1,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Association",
+        "left": 19.6,
+        "right": 565.6,
+        "top": 1214,
+        "bottom": 1328.6,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "of",
+        "left": 585.3,
+        "right": 680.4,
+        "top": 1214,
+        "bottom": 1328.6,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Certified",
+        "left": 19.6,
+        "right": 425,
+        "top": 1319.5,
+        "bottom": 1434.2,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Heating,",
+        "left": 444.7,
+        "right": 836.6,
+        "top": 1319.5,
+        "bottom": 1434.2,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Ventilation",
+        "left": 19.6,
+        "right": 517.7,
+        "top": 1425,
+        "bottom": 1539.7,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "and",
+        "left": 537.3,
+        "right": 709.9,
+        "top": 1425,
+        "bottom": 1539.7,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Air",
+        "left": 729.6,
+        "right": 865.6,
+        "top": 1425,
+        "bottom": 1539.7,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Conditioning",
+        "left": 19.6,
+        "right": 610.9,
+        "top": 1530.5,
+        "bottom": 1645.2,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Contractors",
+        "left": 19.6,
+        "right": 569.7,
+        "top": 1636.1,
+        "bottom": 1750.7,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "of",
+        "left": 589.4,
+        "right": 684.4,
+        "top": 1636.1,
+        "bottom": 1750.7,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Greater",
+        "left": 19.6,
+        "right": 365,
+        "top": 1741.6,
+        "bottom": 1856.3,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Metropolitan",
+        "left": 19.6,
+        "right": 608.5,
+        "top": 1847.1,
+        "bottom": 1961.8,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Springfield",
+        "left": 19.6,
+        "right": 527.8,
+        "top": 1952.7,
+        "bottom": 2067.3,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Reliable",
+        "left": 19.6,
+        "right": 307.6,
+        "top": 1253.3,
+        "bottom": 1345.8,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "comfort",
+        "left": 322.8,
+        "right": 616,
+        "top": 1253.3,
+        "bottom": 1345.8,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "for",
+        "left": 631.2,
+        "right": 735.9,
+        "top": 1253.3,
+        "bottom": 1345.8,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "every",
+        "left": 19.6,
+        "right": 228.7,
+        "top": 1335.9,
+        "bottom": 1428.3,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "home",
+        "left": 243.9,
+        "right": 450.5,
+        "top": 1335.9,
+        "bottom": 1428.3,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "and",
+        "left": 465.7,
+        "right": 603.4,
+        "top": 1335.9,
+        "bottom": 1428.3,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "every",
+        "left": 618.6,
+        "right": 827.7,
+        "top": 1335.9,
+        "bottom": 1428.3,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "season",
+        "left": 19.6,
+        "right": 285.6,
+        "top": 1418.4,
+        "bottom": 1510.9,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "of",
+        "left": 300.8,
+        "right": 376.3,
+        "top": 1418.4,
+        "bottom": 1510.9,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "the",
+        "left": 391.5,
+        "right": 510.9,
+        "top": 1418.4,
+        "bottom": 1510.9,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "year",
+        "left": 526.1,
+        "right": 689.7,
+        "top": 1418.4,
+        "bottom": 1510.9,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      }
+    ],
+    "export": "1080x1920"
+  },
+  {
+    "id": "url",
+    "aspect": "16:9",
+    "frame": {
+      "w": 960,
+      "h": 540
+    },
+    "overflowCount": 1,
+    "overflow": [
+      {
+        "text": "www.averyveryverylongcompanynamedotcomfo",
+        "left": 19,
+        "right": 998.3,
+        "top": 396,
+        "bottom": 452,
+        "lines": 2,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      }
+    ],
+    "texts": [
+      {
+        "text": "Acme",
+        "left": 445.4,
+        "right": 514.5,
+        "top": 244.5,
+        "bottom": 274,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(219, 234, 254)"
+      },
+      {
+        "text": "Select a video or image to preview your ",
+        "left": 329.5,
+        "right": 630.5,
+        "top": 280,
+        "bottom": 295.5,
+        "lines": 1,
+        "fontSize": "26px",
+        "textAlign": "center",
+        "color": "rgba(219, 234, 254, 0.6)"
+      },
+      {
+        "text": "Acme",
+        "left": 19,
+        "right": 102.2,
+        "top": 351,
+        "bottom": 386.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "www.averyveryverylongcompanynamedotcomfo",
+        "left": 19,
+        "right": 998.3,
+        "top": 396,
+        "bottom": 452,
+        "lines": 2,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      }
+    ],
+    "export": "1920x1080"
+  },
+  {
+    "id": "rtl",
+    "aspect": "16:9",
+    "frame": {
+      "w": 960,
+      "h": 540
+    },
+    "overflowCount": 0,
+    "overflow": [],
+    "texts": [
+      {
+        "text": "مؤسسة النور للمقاولات العامة والصيانة",
+        "left": 284.4,
+        "right": 675.6,
+        "top": 244.5,
+        "bottom": 274,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(219, 234, 254)"
+      },
+      {
+        "text": "Select a video or image to preview your ",
+        "left": 329.5,
+        "right": 630.5,
+        "top": 280,
+        "bottom": 295.5,
+        "lines": 1,
+        "fontSize": "26px",
+        "textAlign": "center",
+        "color": "rgba(219, 234, 254, 0.6)"
+      },
+      {
+        "text": "مؤسسة",
+        "left": 19,
+        "right": 116.9,
+        "top": 351,
+        "bottom": 386.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "النور",
+        "left": 123.1,
+        "right": 178.6,
+        "top": 351,
+        "bottom": 386.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "للمقاولات",
+        "left": 184.8,
+        "right": 303.4,
+        "top": 351,
+        "bottom": 386.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "العامة",
+        "left": 309.5,
+        "right": 381.6,
+        "top": 351,
+        "bottom": 386.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "والصيانة",
+        "left": 387.7,
+        "right": 486.6,
+        "top": 351,
+        "bottom": 386.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "שירות",
+        "left": 19,
+        "right": 82.8,
+        "top": 396,
+        "bottom": 425.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "מהיר",
+        "left": 87.6,
+        "right": 141.5,
+        "top": 396,
+        "bottom": 425.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "ואמין",
+        "left": 146.4,
+        "right": 200.6,
+        "top": 396,
+        "bottom": 425.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "לכל",
+        "left": 205.5,
+        "right": 244.6,
+        "top": 396,
+        "bottom": 425.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "בית",
+        "left": 249.5,
+        "right": 288.2,
+        "top": 396,
+        "bottom": 425.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      }
+    ],
+    "export": "1920x1080"
+  },
+  {
+    "id": "cjk",
+    "aspect": "16:9",
+    "frame": {
+      "w": 960,
+      "h": 540
+    },
+    "overflowCount": 0,
+    "overflow": [],
+    "texts": [
+      {
+        "text": "東京都千代田区丸の内株式会社山田工務店",
+        "left": 247,
+        "right": 713,
+        "top": 243.8,
+        "bottom": 273.3,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(219, 234, 254)"
+      },
+      {
+        "text": "Select a video or image to preview your ",
+        "left": 329.5,
+        "right": 630.5,
+        "top": 281.8,
+        "bottom": 297.3,
+        "lines": 1,
+        "fontSize": "26px",
+        "textAlign": "center",
+        "color": "rgba(219, 234, 254, 0.6)"
+      },
+      {
+        "text": "東京都千代田区丸の内株式会社山田工務店",
+        "left": 19,
+        "right": 574.6,
+        "top": 351,
+        "bottom": 386.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "地域で選ばれて三十年、安心の施工をお約束します",
+        "left": 19,
+        "right": 577,
+        "top": 396,
+        "bottom": 425.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      }
+    ],
+    "export": "1920x1080"
+  },
+  {
+    "id": "endcard-long",
+    "aspect": "16:9",
+    "frame": {
+      "w": 960,
+      "h": 540
+    },
+    "overflowCount": 0,
+    "overflow": [],
+    "texts": [
+      {
+        "text": "The International Association of Certifi",
+        "left": 112.6,
+        "right": 847.4,
+        "top": 215,
+        "bottom": 303.5,
+        "lines": 3,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(219, 234, 254)"
+      },
+      {
+        "text": "Select a video or image to preview your ",
+        "left": 329.5,
+        "right": 630.5,
+        "top": 309.5,
+        "bottom": 325,
+        "lines": 1,
+        "fontSize": "26px",
+        "textAlign": "center",
+        "color": "rgba(219, 234, 254, 0.6)"
+      },
+      {
+        "text": "The",
+        "left": 19,
+        "right": 74.5,
+        "top": 351,
+        "bottom": 386.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "International",
+        "left": 80.7,
+        "right": 263.7,
+        "top": 351,
+        "bottom": 386.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Association",
+        "left": 269.8,
+        "right": 440.8,
+        "top": 351,
+        "bottom": 386.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "of",
+        "left": 447,
+        "right": 476.7,
+        "top": 351,
+        "bottom": 386.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Certified",
+        "left": 482.9,
+        "right": 609.8,
+        "top": 351,
+        "bottom": 386.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Heating,",
+        "left": 19,
+        "right": 141.7,
+        "top": 384,
+        "bottom": 419.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Ventilation",
+        "left": 147.9,
+        "right": 303.8,
+        "top": 384,
+        "bottom": 419.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "and",
+        "left": 310,
+        "right": 364,
+        "top": 384,
+        "bottom": 419.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Air",
+        "left": 370.2,
+        "right": 412.8,
+        "top": 384,
+        "bottom": 419.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Conditioning",
+        "left": 418.9,
+        "right": 604.1,
+        "top": 384,
+        "bottom": 419.5,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Contractors",
+        "left": 19,
+        "right": 191.2,
+        "top": 417.1,
+        "bottom": 452.6,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "of",
+        "left": 197.4,
+        "right": 227.2,
+        "top": 417.1,
+        "bottom": 452.6,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Greater",
+        "left": 233.3,
+        "right": 341.5,
+        "top": 417.1,
+        "bottom": 452.6,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Metropolitan",
+        "left": 347.6,
+        "right": 532,
+        "top": 417.1,
+        "bottom": 452.6,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Springfield",
+        "left": 538.2,
+        "right": 697.3,
+        "top": 417.1,
+        "bottom": 452.6,
+        "lines": 1,
+        "fontSize": "59px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "The International Association of Certifi",
+        "left": 87.6,
+        "right": 872.4,
+        "top": 163.9,
+        "bottom": 265.5,
+        "lines": 3,
+        "fontSize": "59px",
+        "textAlign": "center",
+        "color": "rgb(0, 0, 0)"
+      },
+      {
+        "text": "+1 (555) 010-9999   ·   www.averyveryver",
+        "left": 76.1,
+        "right": 883.9,
+        "top": 275.5,
+        "bottom": 296.5,
+        "lines": 1,
+        "fontSize": "35px",
+        "textAlign": "center",
+        "color": "rgb(0, 0, 0)"
+      },
+      {
+        "text": "1234 Extremely Long Boulevard Name, Suit",
+        "left": 160.9,
+        "right": 799.1,
+        "top": 307.5,
+        "bottom": 325.5,
+        "lines": 1,
+        "fontSize": "30px",
+        "textAlign": "center",
+        "color": "rgb(0, 0, 0)"
+      },
+      {
+        "text": "Request your free in-home estimate today",
+        "left": 273.6,
+        "right": 686.4,
+        "top": 343.3,
+        "bottom": 366.8,
+        "lines": 1,
+        "fontSize": "39px",
+        "textAlign": "center",
+        "color": "rgb(0, 0, 0)"
+      }
+    ],
+    "export": "1920x1080"
+  },
+  {
+    "id": "endcard-916",
+    "aspect": "9:16",
+    "frame": {
+      "w": 960,
+      "h": 1706.7
+    },
+    "overflowCount": 7,
+    "overflow": [
+      {
+        "text": "Contractors",
+        "left": 19.6,
+        "right": 569.7,
+        "top": 1636.1,
+        "bottom": 1750.7,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "of",
+        "left": 589.4,
+        "right": 684.4,
+        "top": 1636.1,
+        "bottom": 1750.7,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Greater",
+        "left": 19.6,
+        "right": 365,
+        "top": 1741.6,
+        "bottom": 1856.3,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Metropolitan",
+        "left": 19.6,
+        "right": 608.5,
+        "top": 1847.1,
+        "bottom": 1961.8,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Springfield",
+        "left": 19.6,
+        "right": 527.8,
+        "top": 1952.7,
+        "bottom": 2067.3,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "+1 (555) 010-9999   ·   www.averyveryver",
+        "left": -495.6,
+        "right": 1455.6,
+        "top": 1099.2,
+        "bottom": 1230,
+        "lines": 2,
+        "fontSize": "61px",
+        "textAlign": "center",
+        "color": "rgb(0, 0, 0)"
+      },
+      {
+        "text": "Request your free in-home estimate today",
+        "left": 67.5,
+        "right": 1365.8,
+        "top": 1492.4,
+        "bottom": 1567,
+        "lines": 1,
+        "fontSize": "69px",
+        "textAlign": "center",
+        "color": "rgb(0, 0, 0)"
+      }
+    ],
+    "texts": [
+      {
+        "text": "The International Association of Certifi",
+        "left": 136,
+        "right": 824,
+        "top": 382.2,
+        "bottom": 1214.2,
+        "lines": 9,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(219, 234, 254)"
+      },
+      {
+        "text": "Select a video or image to preview your ",
+        "left": 98.1,
+        "right": 861.9,
+        "top": 1224.9,
+        "bottom": 1324.4,
+        "lines": 2,
+        "fontSize": "46px",
+        "textAlign": "center",
+        "color": "rgba(219, 234, 254, 0.6)"
+      },
+      {
+        "text": "The",
+        "left": 19.6,
+        "right": 196.9,
+        "top": 1108.4,
+        "bottom": 1223.1,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "International",
+        "left": 216.6,
+        "right": 801,
+        "top": 1108.4,
+        "bottom": 1223.1,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Association",
+        "left": 19.6,
+        "right": 565.6,
+        "top": 1214,
+        "bottom": 1328.6,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "of",
+        "left": 585.3,
+        "right": 680.4,
+        "top": 1214,
+        "bottom": 1328.6,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Certified",
+        "left": 19.6,
+        "right": 425,
+        "top": 1319.5,
+        "bottom": 1434.2,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Heating,",
+        "left": 444.7,
+        "right": 836.6,
+        "top": 1319.5,
+        "bottom": 1434.2,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Ventilation",
+        "left": 19.6,
+        "right": 517.7,
+        "top": 1425,
+        "bottom": 1539.7,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "and",
+        "left": 537.3,
+        "right": 709.9,
+        "top": 1425,
+        "bottom": 1539.7,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Air",
+        "left": 729.6,
+        "right": 865.6,
+        "top": 1425,
+        "bottom": 1539.7,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Conditioning",
+        "left": 19.6,
+        "right": 610.9,
+        "top": 1530.5,
+        "bottom": 1645.2,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Contractors",
+        "left": 19.6,
+        "right": 569.7,
+        "top": 1636.1,
+        "bottom": 1750.7,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "of",
+        "left": 589.4,
+        "right": 684.4,
+        "top": 1636.1,
+        "bottom": 1750.7,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Greater",
+        "left": 19.6,
+        "right": 365,
+        "top": 1741.6,
+        "bottom": 1856.3,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Metropolitan",
+        "left": 19.6,
+        "right": 608.5,
+        "top": 1847.1,
+        "bottom": 1961.8,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Springfield",
+        "left": 19.6,
+        "right": 527.8,
+        "top": 1952.7,
+        "bottom": 2067.3,
+        "lines": 1,
+        "fontSize": "106px",
+        "textAlign": "left",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "The International Association of Certifi",
+        "left": 57,
+        "right": 903,
+        "top": 111.2,
+        "bottom": 1070.1,
+        "lines": 9,
+        "fontSize": "106px",
+        "textAlign": "center",
+        "color": "rgb(0, 0, 0)"
+      },
+      {
+        "text": "+1 (555) 010-9999   ·   www.averyveryver",
+        "left": -495.6,
+        "right": 1455.6,
+        "top": 1099.2,
+        "bottom": 1230,
+        "lines": 2,
+        "fontSize": "61px",
+        "textAlign": "center",
+        "color": "rgb(0, 0, 0)"
+      },
+      {
+        "text": "1234 Extremely Long Boulevard Name, Suit",
+        "left": 100.3,
+        "right": 859.7,
+        "top": 1263.1,
+        "bottom": 1436,
+        "lines": 3,
+        "fontSize": "54px",
+        "textAlign": "center",
+        "color": "rgb(0, 0, 0)"
+      },
+      {
+        "text": "Request your free in-home estimate today",
+        "left": 67.5,
+        "right": 1365.8,
+        "top": 1492.4,
+        "bottom": 1567,
+        "lines": 1,
+        "fontSize": "69px",
+        "textAlign": "center",
+        "color": "rgb(0, 0, 0)"
+      }
+    ],
+    "export": "1080x1920"
+  }
+]

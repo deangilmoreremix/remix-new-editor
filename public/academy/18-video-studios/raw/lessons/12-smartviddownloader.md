@@ -89,7 +89,7 @@ In the transcript sidebar run 'Overview', then 'Rewrite as an article', and use 
 
 ## What it is
 
-SmartVidDownloader (side menu, Video group; addresses #/media-hub and #/smartviddownloader) opens a full download and transcript app inside the page. It is built on the open-source VidBee app; its screens say SmartVidDownloader. Paste one or more links to download video, audio or subtitles from YouTube, TikTok, Instagram, X, Vimeo, Twitch, SoundCloud and many other sites (it uses yt-dlp), pick the format and quality, download whole playlists, and follow channels or RSS feeds so new uploads are downloaded for you. Every download can be turned into a transcript with speaker labels, which you can search, edit, translate and export as text, Markdown, SRT subtitles or a video with captions. With the built-in AI (OpenAI, provided by SmartVid; nothing to set up) you can run AI skills on a transcript (overview, bullet points, FAQ, mind map, translate, article and more) or chat with an agent that can download, convert, clip and transcribe for you. The app's sidebar has Home (downloads and history), Chat, Subscribe (subscriptions), Tools, Preferences (Settings) and About. Important: SmartVidDownloader runs on the SmartVidDownloader server, not on your computer. Downloads, transcripts and speech models are stored on that server; Open File opens a file in a new browser tab and exports arrive as browser downloads. Everyone who is allowed in shares one SmartVidDownloader: the same download history, subscriptions and settings. You must be signed in and your account must be on the allowlist.
+SmartVidDownloader (side menu, Utilities group; addresses #/media-hub and #/smartviddownloader) opens a full download and transcript app inside the page. It is built on the open-source VidBee app; its screens say SmartVidDownloader. Paste one or more links to download video, audio or subtitles from YouTube, TikTok, Instagram, X, Vimeo, Twitch, SoundCloud and many other sites (it uses yt-dlp), pick the format and quality, download whole playlists, and follow channels or RSS feeds so new uploads are downloaded for you. Every download can be turned into a transcript with speaker labels, which you can search, edit, translate and export as text, Markdown, SRT subtitles or a video with captions. With the built-in AI (OpenAI, provided by SmartVid; nothing to set up) you can run AI skills on a transcript (overview, bullet points, FAQ, mind map, translate, article and more) or chat with an agent that can download, convert, clip and transcribe for you. The app's sidebar has Home (downloads and history), Chat, Subscribe (subscriptions), Tools, Preferences (Settings) and About. Important: SmartVidDownloader runs on the SmartVidDownloader server, not on your computer. Downloads, transcripts and speech models are stored on that server; Open File opens a file in a new browser tab and exports arrive as browser downloads. Everyone who is allowed in shares one SmartVidDownloader: the same download history, subscriptions and settings. You must be signed in and your account must be on the allowlist.
 
 **Best for:** Creators and teams who need to save source videos or audio from the web, keep up with channels, and get searchable transcripts, subtitles or AI summaries of what they downloaded.
 
@@ -121,6 +121,10 @@ SmartVidDownloader (side menu, Video group; addresses #/media-hub and #/smartvid
 - Chat with an agent that can download, convert, clip and transcribe, with your approval
 - Settings for theme, language, downloads, metadata, transcription models, proxy and MCP
 - Supported Sites list
+- Transcript sidebar tabs: Transcript, skill tabs, All skills menu, New chat and a History panel with Rename and Delete.
+- Speakers and Info tabs show who spoke and the details of the video, file and transcript.
+- Built-in player playlist with drag to reorder, Move up, Move down and Remove.
+- Troubleshoot button on a download row starts an AI diagnosis of that task.
 
 ## Modes
 
@@ -313,6 +317,46 @@ Open Supported Sites (linked from the Download dialog) to see the main platforms
 **You need:** None.
 
 **Watch out:** Sites change often; a listed site can still fail for a given video, and some need cookies.
+
+### Transcript sidebar tabs and chat history
+
+Beside the video, the transcript sidebar has a tab strip: 'Transcript' first, then one tab for each AI skill you have set to show there, and any chat tabs you opened. 'All skills' lists every skill; picking one opens or runs it. The 'History' button opens a panel titled History ('Agent conversations from every video') grouped by Today and Yesterday; each conversation has Rename ('Choose a short title for this chat tab.') and Delete ('Delete this conversation?', the video and transcript stay), and 'New chat' starts a fresh one. Tabs show if they are running, completed or failed, and 'Close tab' hides a chat tab without deleting it.
+
+**Why use it:** Keep your summaries and questions about a video organised and come back to them later.
+
+**You need:** A transcript.
+
+**Watch out:** Skill results need the built-in AI. Deleting a conversation removes only the chat, not the video or transcript.
+
+### Speakers and Info tabs
+
+Under the transcript there are two tabs: 'Speakers (N)' (talking-time shares and a clickable timeline of who speaks when) and 'Info'. Info groups details into Media (platform, channel, duration, views, tags, source URL with 'Open source URL', description), File (quality, format, codecs, size, frame rate, file name, size and folder) and Transcript (source, model, language, speakers, segments and when it was 'Transcribed'). It also shows the cookie source used for the download when known.
+
+**Why use it:** Check where a video came from and how its transcript was made.
+
+**You need:** A transcript or a download with details.
+
+**Watch out:** Only the details that exist for that item are listed; 'No details available yet.' appears when there are none. The Speakers tab is hidden when no speakers were found.
+
+### Built-in player playlist
+
+The video player at the bottom of the transcript page has a playlist button ('Open playlist') that shows 'Playlist' with the item count. Items are added from a download's right-click menu ('Add to playlist') or by playing a download. Drag items to reorder, or use the item menu ('Playlist item actions') for 'Move up', 'Move down' and 'Remove from playlist'. An empty list says 'Your playlist is empty'.
+
+**Why use it:** Play several downloads or videos one after another.
+
+**You need:** Downloads to add.
+
+**Watch out:** Playlist items must be downloads in the library; the playlist is for playback only.
+
+### Troubleshoot a download
+
+A download's row has a 'Troubleshoot' button. It opens a chat where the agent inspects that task's status, error details and logs, explains the likely cause and recommends next steps before taking any action. A completed download that ended on a lower quality than the one you picked also shows a notice titled 'Selected format unavailable' explaining that the best available format was used.
+
+**Why use it:** Get a plain-language explanation when a download fails or is not what you expected.
+
+**You need:** A download in the list.
+
+**Watch out:** Uses the built-in AI. If it cannot start you see 'Could not start troubleshooting. Please try again.'
 
 ## How to use it
 

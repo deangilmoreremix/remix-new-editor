@@ -26,6 +26,13 @@ describe('layerBlockers', () => {
     expect(layerBlockers([early], brand, 1920, 1080, [{ startFrame: 20, endFrame: 90 }])).toHaveLength(1)
     expect(layerBlockers([early], brand, 1920, 1080, [])).toHaveLength(1) // no captions to compare with: every layer counts
   })
+  it('leaves out layers the composition draws nothing for: no text, no picture', () => {
+    const noText = { businessName: '', headline: '', offer: '', cta: '' } as never
+    expect(layerBlockers([name()], noText, 1920, 1080)).toHaveLength(0)
+    expect(layerBlockers([name({ text: 'Own words' })], noText, 1920, 1080)).toHaveLength(1)
+    expect(layerBlockers([name({ kind: 'logo' as never })], { ...brand, logoUrl: '' } as never, 1920, 1080)).toHaveLength(0)
+    expect(layerBlockers([name({ kind: 'logo' as never })], { ...brand, logoUrl: 'https://x/logo.png' } as never, 1920, 1080)).toHaveLength(1)
+  })
   it('copes with a frame it cannot measure', () => {
     expect(layerBlockers([name()], brand, 0, 1080)).toEqual([])
   })

@@ -108,6 +108,8 @@ export const journeyPrompts = () => JOURNEYS.map((j) => ({ id: j.id, title: j.ti
 export function starterPrompts(studioId) {
   if (!studioId || studioId === 'apps') return GENERIC;
   if (studioId === 'academy') return ['How do the Academy tracks work?', 'Which Academy track should I start with?', 'How do I save my progress in a lesson?'];
+  // The Timeline Editor has a demo clip per feature, so suggest questions that match them.
+  if (studioId === 'timeline') return ['How do I use Timeline Editor step by step?', 'How do I add a lower third to my video?', 'How do I collect leads with a form in my video?'];
   const label = studioLabel(studioId);
   if (label === studioId) return GENERIC;
   const out = [`How do I use ${label} step by step?`, `What inputs does ${label} need?`];

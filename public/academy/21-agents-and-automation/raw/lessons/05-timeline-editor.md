@@ -78,7 +78,7 @@ Open Export, choose a Preset, Frame Rate, aspect ratio and fit, then click Rende
 
 ## What it is
 
-Timeline Editor (#/timeline) is the full non-linear editor. It opens on a Project Manager where you create or open a project, then shows a workspace with the top tabs Elements, Spaces, Director, Edit, LLM, Export and Leads. The Edit tab is the editor itself: a media pool, a source viewer and timeline viewer, a tool sidebar (Selection, Blade, Ripple Trim, Roll Trim, Slip, Slide, Music, Fill Gap, Extend, Mask), multiple tracks with mute, solo and lock, clip properties (transform, effects, transitions, zoom, captions), keyframes, markers, snapping and multiple timeline tabs. The Export tab renders the timeline to MP4 at Draft 720p, Standard 1080p or High Quality 4K, at 24, 30 or 60 fps, and can also export an FCPXML file for Final Cut Pro, Premiere and DaVinci Resolve. A classic, older version of the editor is still reachable at #/timeline-classic and has its own AI Assistant chat with Ask, Search, Cut and Timeline modes.
+Timeline Editor (#/timeline) is the full non-linear editor. It opens on a Project Manager where you create or open a project, then shows a workspace with the top tabs Elements, Spaces, Director, Edit, LLM, Export, Publish and Analytics (plus a Settings page). The Edit tab is the editor itself: a media pool, a Clip Viewer and a Timeline Viewer shown side by side, a tool sidebar (Selection, Blade, Ripple Trim, Roll Trim, Slip, Slide, Music, Fill Gap, Extend, Mask), multiple tracks with mute, solo and lock, clip properties (transform, effects, transitions, zoom, captions), keyframes, markers, snapping and multiple timeline tabs. Windows such as Add to timeline, Add media to timeline and Fill Gap open over the whole editor area. The Export tab renders the timeline to MP4 at Draft 720p, Standard 1080p or High Quality 4K, at 24, 30 or 60 fps, and can also export an FCPXML file for Final Cut Pro, Premiere and DaVinci Resolve. The Publish tab (the tab that used to be called Leads) has Share & Leads, Social, Contacts and Email; Social opens the Publish to social window with its Studio tools. The Analytics tab shows plays, audience, Retarget and alerts for what you published. The older classic editor page is no longer reachable: #/timeline-classic now opens this editor.
 
 **Best for:** Creators and marketers who want to assemble clips, music, voice-over and AI-generated footage on a real multi-track timeline, trim precisely, and export a finished MP4 without leaving the browser.
 
@@ -94,10 +94,10 @@ Timeline Editor (#/timeline) is the full non-linear editor. It opens on a Projec
 ## Key features
 
 - Project Manager home screen with New project and Project name... field
-- Top tabs: Elements, Spaces, Director, Edit, LLM, Export, Leads (plus Settings)
+- Top tabs: Elements, Spaces, Director, Edit, LLM, Export, Publish (was Leads) and Analytics (plus Settings)
 - Multi-track timeline with Add Track, track Mute / Solo / Lock buttons
 - Tool sidebar: Selection (V), Blade (B), Ripple Trim (R), Roll Trim (N), Slip (Y), Slide (U), Music, Fill Gap, Extend (E), Mask (X)
-- Source viewer and Timeline viewer with playback and frame stepping
+- Clip Viewer and Timeline Viewer side by side (dual viewer is on by default; the button in the Timeline Viewer header switches to a single viewer), with playback and frame stepping
 - Snap toggle (S) and Add Marker (M) in the timeline tab bar
 - Multiple timeline tabs inside one project (New Timeline, Close timeline)
 - Fill Gap and Extend AI generation modals
@@ -109,7 +109,28 @@ Timeline Editor (#/timeline) is the full non-linear editor. It opens on a Projec
 - Undo and redo (Ctrl or Cmd + Z, add Shift to redo)
 - Export tab with preset, frame rate, aspect ratio, fit, bitrate, master quality and optional post-export check
 - FCPXML export for Final Cut Pro, Premiere and DaVinci Resolve
-- Leads tab to publish an interactive version and collect leads
+- Publish tab, Share & Leads section: publish an interactive version, get a link and collect leads
+- Elements tab: characters, locations, props and vehicles with folders, continuity looks and character voices.
+- Spaces sidebar and Canvas: node graph with node palette, Workflows, Models and History panels.
+- Spaces Studio composer and feed: Video or Image output, Frames / References / Edit video, Versions, Liked filter.
+- Spaces Sets: import splat scans, save camera angles, stand-ins, Send this angle and Shape Shot.
+- Director tab: Script, Breakdown, Shotlist, Storyboard and Generate with Look Bible and Auto-sync.
+- LLM tab Copilot: chat that proposes cuts with Paper Edit, Visual Preview and Create Timeline.
+- Skill Builder: built-in and custom Copilot skills, Import SKILL.md.
+- Assistant drawer and Voice Director available on every tab.
+- Publish tab sections Social, Contacts and Email beside Share & Leads.
+- Analytics tab with Analytics, Audience, Retarget and Alerts views.
+- Settings page: API keys, ElevenLabs, preferences and new-timeline defaults.
+- Library with Animations, Effects, Looks, Overlays & forms, Sounds, Stock & AI media, Template videos and Transitions.
+- Advanced clip tools: Sync Audio, Follow subject, Speed curve, color scopes and personalisation.
+- Add to timeline window and Library cards: click a card or its + button to add it at the playhead; Pause, Skip and Loop cards show a caption instead of a picture.
+- Animations library: verified animations, components and scene templates (including Decision Tree and NYT Graph) with category, type and aspect filters.
+- Publish > Social: choose a video from Your exports, Media pool or Template videos and open the Publish to social window (Write, Thumbnail, Destinations, Review & Publish).
+- Social window Studio tabs: Preview, Platforms, Optimize, Media, Batch and Plan.
+- Social window Media tab: reframe, trim, compress, subtitles, on-device Captions: generate & burn in, Audio adjustment, Animated text and image Background removal.
+- Social window Batch tab: prepare many files in several shapes at once, with progress, cancel and retry.
+- Social window Plan tab: schedule, drafts, calendar and Automatic publishing (with a custom YouTube thumbnail when it has a public link).
+- Retarget status on the Publish card, a scene hint for videos with fewer than two scenes, and Turn on Retarget for videos you already published.
 
 ## Modes
 
@@ -122,7 +143,6 @@ Timeline Editor (#/timeline) is the full non-linear editor. It opens on a Projec
 - **Fill Gap**: AI creates footage to bridge a gap. Use it for: Hide a jump or missing moment.
 - **Extend (E)**: AI adds footage before or after a clip. Use it for: Make a shot longer.
 - **Mask (X)**: Segment an object with prompts. Use it for: Isolate a subject.
-- **Classic chat: Ask / Search / Cut / Timeline**: Four modes of the AI Assistant in #/timeline-classic. Use it for: Q and A, finding moments, rough cuts, pacing advice.
 
 ## Every feature, one by one
 
@@ -138,13 +158,13 @@ When you open #/timeline you land on a Project Manager titled TIMELINE STUDIO ED
 
 ### Edit tab - media pool and viewers
 
-The Edit tab has a collapsible media pool on the left for your imported or generated media, a source viewer for scrubbing a single clip, and a timeline viewer that plays the whole edit. You drag media from the pool onto tracks.
+The Edit tab has a collapsible media pool on the left for your imported or generated media, a 'Clip Viewer' for scrubbing a single clip, and a 'Timeline Viewer' that plays the whole edit. Both viewers are shown side by side by default (dual viewer). The button in the Timeline Viewer header (tooltip 'Single viewer' or 'Dual viewer') switches between one viewer and two. On a phone-sized screen (under 768 px wide) the editor starts with a single viewer. You drag media from the pool onto tracks. Windows opened from the editor (for example Add to timeline, Add media to timeline, Fill Gap, Extend) cover the whole editor area, including the banner above it.
 
 **Why use it:** This is where you actually build the cut.
 
 **You need:** Imported or generated media (video, image, audio).
 
-**Watch out:** Preview quality depends on your computer; use the proxy toggle (tooltips: Using proxy files for playback / Using original files for playback) if playback stutters.
+**Watch out:** Preview quality depends on your computer; use the proxy toggle (tooltips: Using proxy files for playback / Using original files for playback) if playback stutters. The viewer choice is part of the editor layout, so use the header button if you prefer a single viewer.
 
 ### Tool sidebar and shortcuts
 
@@ -188,13 +208,13 @@ Selecting a clip opens a properties panel with sections for transform (position,
 
 ### Snap and Markers
 
-The bar above the tracks has a Snap button (tooltip Snap ON or Snap OFF with shortcut S) and a Marker button (Add Marker, shortcut M). Snap pulls clips to neighbouring edges and the playhead.
+The bar above the tracks has a Snap button and a Marker button (Add Marker, shortcut M). With Snap on, clips you drag click into place against neighbouring clip edges and the playhead; turn it off to place a clip freely. Marker adds a flag on the ruler at the playhead (or press M); drag a marker to move it, and remove it with its x.
 
 **Why use it:** Keeps clips aligned with no accidental gaps; markers flag beats or notes.
 
 **You need:** None.
 
-**Watch out:** None confirmed.
+**Watch out:** Click the Snap button to toggle it (the S in its tooltip is not a working shortcut). Markers have no names.
 
 ### Multiple timelines
 
@@ -248,13 +268,13 @@ The Mask Tool (X) opens the source viewer mask tool, which can segment an object
 
 ### Frame Chat
 
-Pressing Ctrl or Cmd + Shift + Space opens Frame Chat on the video or image clip under the playhead. If nothing editable is under the playhead it falls back to chat-only. A separate shortcut on the same keys is also registered by the workspace for Voice Director.
+Frame Chat has no button: put the playhead on a video or image clip and press Ctrl or Cmd + Shift + Space. A window opens with that frame on the left, drawing tools to point at something, and a chat box on the right ('Ask anything, or describe a change…'). Ask a question about the frame or describe a change you want. With nothing editable under the playhead it opens as a chat only.
 
 **Why use it:** Ask questions about, or edit, a single frame.
 
 **You need:** A playhead over a video or image clip (optional).
 
-**Watch out:** Two handlers listen to the same key combination in the code; which one you see first is not confirmed.
+**Watch out:** Needs your own OpenAI key to answer. The same key combination also opens Voice Director; close that with its X (or Esc) to keep Frame Chat on screen.
 
 ### Import media files
 
@@ -286,25 +306,315 @@ The Export FCPXML button downloads the active timeline as an .fcpxml file for Fi
 
 **Watch out:** The page says: Relink the media after import.
 
-### Leads tab
+### Publish tab: Share & Leads
 
-The Leads tab (Publish & collect leads) lets you publish an interactive version of the video with forms and buttons and collect leads from it. The Export tab links to it.
+The tab that was called Leads is now labelled Publish. Its first section, 'Share & Leads', lets you publish the video and get a link; you can add a campaign name to make a tracked link (each lead then shows where it came from in the Source column), enter your business name and video name for the link, or set your own domain (such as videos.yourbusiness.com) and press Save domain. 'Preview as viewer' shows the published page, and 'Open Retarget' jumps to Analytics. A video with no form is 'Plain video'; add a List Builder or Lead Generator from the Elements tab to collect leads. The leads table can be searched and filtered by status and date range, sorted by lead score, downloaded with 'Download CSV', and each lead has a status, tags and a private note. A 'Personal links' card is also there. Until you publish, the page shows sample data. The Publish card also tells you about Retarget: a note says Retarget needs at least two scenes when the timeline has fewer than two video clips, and after publishing it says 'Retarget is on for this video: follow-up suggestions appear once viewers watch it.' with an 'Open Retarget' button. If you are signed out it says Retarget needs an account, and if the connection failed it says 'This video was published, but Retarget could not be connected to it yet.'
 
 **Why use it:** Turn a video into a lead capture page.
 
 **You need:** A finished timeline.
 
-**Watch out:** Detailed Leads steps were not reviewed in depth.
+**Watch out:** Needs the video to be published first ('Publish this video to start collecting leads.'). After changes you must republish ('Republish to preview and share the link.'). The other Publish sections are Social, Contacts and Email.
 
-### Classic editor AI Assistant chat
+### Elements tab (production library)
 
-The classic editor at #/timeline-classic has an AI Assistant panel with four modes: Ask (questions about the project), Search (find quotes and moments; answers include clickable timestamp buttons that move the playhead), Cut (rough cut or selects shown as a table with an Apply as new timeline tab button) and Timeline (pacing and edit suggestions, each with a Do it with AI Agent button). You can @mention a clip, use skill chips (Shot List, Rough Cut, Remove Dead Space, Selects & Highlights, B-Roll Planner, Prompt Writer, Editorial Brief, Delivery Prep), press Enter to send and Shift+Enter for a new line. A token counter is shown.
+The Elements tab ('Your creative library') holds the characters, locations, props and vehicles of your film. Filter buttons are All, Characters, Locations, Props and Vehicles, plus List Builder and Lead Generator (web forms you can place in the video; '+ New' on them adds the form at the start of the timeline and opens it in Edit). A folder bar creates, renames and deletes folders, and the right-click menu has 'Move to folder'. Drag over the grid to select several cards; Delete or Backspace removes them after a confirmation and Escape clears the selection. 'New Element' opens a four-step window: 01 Creative brief (production name, department, casting or design brief), 02 Build reference (Generate from the brief, Guide with images, or Use my images, with a provider and image model choice and 'Regenerate with notes'), 03 Continuity looks ('Add scripted look' for Wardrobe, Condition, Time / Scene or Custom states, with 'Make default' and 'Remove') and 04 Approve element. Characters also get a 'Character voice' box ('How does this character sound?') with sample dialogue, a voice design language and an ElevenLabs voice you can create or choose.
 
-**Why use it:** Get editing ideas and rough cuts from the footage's own transcript and tags.
+**Why use it:** Keep one recognisable identity per character, place or object so Spaces and Director reuse it consistently.
+
+**You need:** A name and a description; images are optional for the 'Use my images' route.
+
+**Watch out:** The default look is the one Director uses; Spaces can pick any look. The empty state reads 'Add your first element to get started'. Which generation providers are available depends on the keys set in Settings.
+
+### Spaces tab: sidebar and Canvas
+
+The Spaces tab ('Explore & generate') holds your generation workspaces. The left sidebar lists your spaces (with 'New space', and Open, Rename and Delete in a right-click menu) and has three tool panels: Workflows (saved workflows, with Load into New Space, Rename and Delete), Models (search models) and History. A space has a switch Canvas / Studio / Sets. Canvas is a node graph: open the node palette, search it, filter by All, OpenAI or MuAPI, and pick from groups UTILITY, TEXT / LLM, IMAGE, IMAGE EDIT, VIDEO, 3D and AUDIO (arrow keys, Enter and Esc work in the palette). Nodes include models, prompts, music prompts, elements, file picker, groups, storyboarder, shot board, trim and asset outputs, and you connect them by dragging between the dots. A Settings button opens API Keys (fal.ai, OpenAI, kie.ai, RunPod), RunPod endpoints, CineGen Pod and Preferences. There is a Search panel ('Find nodes...') and a timeline strip with a preview at the bottom.
+
+**Why use it:** Build repeatable chains such as prompt, image, video, then send results to the timeline.
+
+**You need:** Provider keys for the models you use.
+
+**Watch out:** Generation costs credits on your provider. A touch guide appears on touch screens (tap, drag, pinch, press and hold).
+
+### Spaces: Studio composer and feed
+
+In Studio view the 'Generate in Studio' composer has an output type of Video or Image, a Preset, a model picker ('Search models...'), model-specific controls and a Versions counter (fewer / more versions). For video, 'Video guidance' offers Frames, References and, on models that support it, Edit video; each model only enables the modes it can use. Attach an image, video or audio reference with the paperclip, or type an @name to pull in an Element; references come from Elements or from your device. Below, the 'Space feed' lists your generations with filters All, Video, Image and Liked, card sizes S, M and L, and a List or Grid layout; each result can be liked, downloaded, opened in a viewer, trimmed, and its prompt and settings loaded back into the composer. Failed ones say 'This generation never started.'
+
+**Why use it:** A simple prompt box and gallery for making and reviewing clips and images without building a node graph.
+
+**You need:** A prompt and a provider key.
+
+**Watch out:** Which modes and controls appear depends on the chosen model. 'Send to Studio' from the Canvas moves selected media or prompts here.
+
+### Spaces: Sets (3D location scans)
+
+The Sets view is for locations captured as splat scans. 'Import scan' adds one ('Start with a location: Import a splat scan, frame an angle, and send the shot to Studio.'). Opening a set shows a 3D viewer where you move through the scan with a navigation mode switch and rotation rings, set the lens (focal length and sensor size), and save camera angles. Further panels are Stand-ins (place and move people-sized placeholders, with Smaller and Larger), Floor (auto-detect floor, pick floor, calibrate room scale with a known camera height), Scan (go to start, save starting view, up axis, metres per scan unit) and Detail (scan filtering), plus an Overhead map of cameras, marks and stand-ins. 'Send this angle' turns the framed view into a new image, either 'Current view' only or 'Scene references' (background, composition, depth and stand-ins), with a destination, a model and an optional prompt to improve image quality. A 'Shape Shot' dialog (with a Set picker) is also available.
+
+**Why use it:** Keep the same room or location across many shots.
+
+**You need:** A splat scan file.
+
+**Watch out:** Large scans load slowly and need a capable browser; a scan that looks too small may need scale calibration.
+
+### Director tab: Script to Generate
+
+The Director tab ('Plan your film') walks a project through five sub-tabs: Script, Breakdown, Shotlist, Storyboard and Generate, with an 'Auto-sync' switch that re-runs the breakdown and shotlist after edits. A new project starts with 'Start your script': New Screenplay, New Beat Sheet (no dialogue), Upload (.fdx, .fountain, .txt or .md), or tell the assistant your idea, with chips such as 'Short film about...' and 'Help me brainstorm...'; the Script Assistant can 'Draft it' (changes appear as a diff you accept or decline) or 'Brainstorm first'. Breakdown lists scenes and their assets; Shotlist is a board per scene with Scene event, Physical action, Style prefix, per-shot actions and 'Queue for Generate'; a shotlist can be brought in with 'Import from Claude' or a .json file. Storyboard turns each numbered multishot into a frame ('Start storyboard', 'Reference lock', Shot prompt, 'Needs retry', 'Outdated'). Generate lists clips in a rail where you edit Prompt, Subject, Action, Location and Camera, set Seconds, and generate takes. A Look Bible (genre, film references, look notes) and a spend card (requests, tokens, spend) support the film.
+
+**Why use it:** Plan a short film or video from words to generated shots in one place.
+
+**You need:** A script, beat sheet or idea; Elements for characters and locations help.
+
+**Watch out:** Uses the AI models and providers set up in Settings. 'Importing replaces existing clips, takes, and storyboard frames only in the scenes listed above.'
+
+### LLM tab (Copilot)
+
+The LLM tab ('Your AI workspace') is a chat Copilot that knows your project (clips, transcripts, visual summaries and timelines are counted on its start page). You pick a model, type in 'Ask anything', or start from suggested prompts; a cloud model needs your OpenAI key ('Add your OpenAI key in Settings to use chat.'). Other backends the tab can offer are a local Ollama model ('Local Runtime') and the Claude, Codex or Gemini command-line tools, depending on the deployment. It can propose cuts: each plan shows its timeline name and summary with three views, Paper Edit, Visual Preview and Raw Plan, and buttons such as 'Create Timeline' (or create a combined timeline from several parts), 'Open in Edit' and 'Open Combined'. An editorial brief with Piece Type, Audience, Tone and Pacing, personas (Documentary Editor, Brand Storyteller, Interview Producer, Promo / Trailer Editor, Social Shortform Editor) and a Reference Timeline can steer the result. The sidebar keeps chat history ('Delete chat'), and a tab indicator shows when Copilot is thinking or a response is ready. The Skills button opens the Skill Builder.
+
+**Why use it:** Ask questions about your footage and get rough cuts, selects and shot lists as timelines.
+
+**You need:** A model key (or a local model) and project media.
+
+**Watch out:** Quality depends on the project being analysed (transcripts and visual summaries). The older classic editor and its Ask, Search, Cut and Timeline chat are no longer reachable.
+
+### Skill Builder
+
+On the LLM tab, the 'Skills' button opens the Skill Builder: a list of built-in skills (shot-list, storyboard, shot-list-video, editorial-brief, rough-cut, remove-dead-space, prompt-writer, selects-highlights, b-roll-planner, delivery-prep and character-look-bible) and your own. 'New skill' lets you describe what it should do ('What should this skill do?') and have a draft written; you can edit its Description and Instructions, 'Import SKILL.md', mark it Active, 'Use in chat' or Delete it. A saved skill appears in your skills list as 'Skill saved to your skills list.'
+
+**Why use it:** Reuse a step-by-step way of working with Copilot, such as shot lists or delivery prep.
+
+**You need:** A description or a SKILL.md file.
+
+**Watch out:** Built-in skills are marked Built-in.
+
+### Assistant and Voice Director
+
+Two buttons at the top right work on any tab. 'Assistant' (chat icon) opens a drawer titled 'Ask or assign a task' for questions about this project, shot notes, coverage or what to do next, with a model picker, 'New chat' and the placeholder 'Ask about anything on your canvas...'; it uses the same LLM list as Director. 'Voice Director' (microphone, shortcut Cmd/Ctrl+Shift+Space) opens a spoken conversation ('Talk through the scene'): you brainstorm out loud and nothing changes until you say 'execute it' or 'apply that'; changing the voice starts a new conversation and 'End conversation' stops it.
+
+**Why use it:** Get help or talk through a scene without leaving the page you are on.
+
+**You need:** An OpenAI key and, for Voice Director, microphone permission.
+
+**Watch out:** Without a key Voice Director says 'Add an OpenAI API key in Settings, then try Voice Director again.' The same shortcut also opens Frame Chat; see that feature.
+
+### Publish tab: Social, Contacts and Email
+
+Besides Share & Leads, the Publish tab has three more sections, remembered between visits. Social ('Publish to social networks', 'Choose a video. You pick the networks, caption and thumbnail on the next screen.') lists videos from three sources, Your exports, Media pool and Template videos, with a 'Search videos...' box, an Aspect ratio filter (16:9 landscape, 9:16 portrait, 1:1 square) and 'Show more'. A video that is only on your computer shows a 'Will upload' badge. Clicking a video opens the Publish to social window (see 'Publish to social window'). Contacts keeps a list of people you collect or add, with a search box, 'Came from' and Company columns, 'Import CSV' and 'Download CSV', and a remove button. Email ('Email your contacts') connects MailerLite with an API token, lets you choose a group, so you can email your contacts a link to the video.
+
+**Why use it:** Get the video out and keep the people who respond.
+
+**You need:** A rendered or imported video for Social; a published video link and a MailerLite token for Email.
+
+**Watch out:** Social says your own video is not there until you render it in the Export tab, then it shows under 'Your exports'. Email says 'Your video is not published yet. Publish it in Share & Leads and its link fills in here, or paste any https link.' Publishing to social networks needs a MuAPI key (see 'Publish to social window').
+
+### Publish to social window
+
+Clicking a video in Publish > Social opens the 'Publish to social' window (the header lists the networks that accept that media). It is a four-step flow shown at the top: Write (caption and title), Thumbnail (make or pick a cover picture), Destinations (choose connected accounts) and Review & Publish, with Back, Continue and a Step N of 4 counter. The networks are YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X; YouTube and TikTok take video only. Beside the steps a Studio panel has six tabs: Preview, Platforms (look-alike previews per network), Optimize, Media, Batch and Plan. Optimize shows Pre-publish checks (with a red count of errors on the tab), Hashtags (suggestions from your own text and fixed niche lists, not live trends), 'Rewrite, translate, summarize' using your browser's built-in AI when it has one, and Saved captions & templates. Your work is autosaved as a draft in this browser while you edit.
+
+**Why use it:** Post one video to several networks from the editor, with checks and previews before you press Publish.
+
+**You need:** A video, a MuAPI key in the API keys settings, and at least one connected account.
+
+**Watch out:** Without a key it says 'No API key detected. Add your MuAPI key in Settings to use Social Publishing.' Only the basics (account, media and text) are sent for networks MuAPI documents only briefly. Drafts live in this browser only and are not synced across devices. Rewrite and translate only work in browsers with built-in AI (Chrome or Edge, experimental).
+
+### Social window: Media tab (reframe, trim, compress, subtitles)
+
+The Media tab of the Studio panel prepares the file before posting. 'Media library' takes dropped, pasted or browsed images and videos (JPG, PNG, WebP, GIF, MP4, MOV, WebM) that stay on your device until you publish; 'Use' makes one the post media. 'Reframe' resizes to a platform shape (Aspect ratio, Fit mode Fill (crop) or Fit (letterbox), and Horizontal and Vertical sliders for what to keep). 'Trim & thumbnail frame' sets Start and End, has preset lengths, 'Trim to Ns' and 'Use frame at Ns as thumbnail'. 'Compress' has a Quality choice and shows the size before and after. 'Subtitles' imports .srt or .vtt, lets you edit cues, shift all times, pick a position and export SRT or VTT. Results appear under 'Prepared files' with 'Use as post media' and 'Download'.
+
+**Why use it:** Get the right shape, length and file size for each network without leaving the window.
+
+**You need:** An image or video; videos need a browser with WebCodecs for editing.
+
+**Watch out:** Edits make a new file and never change your original. A video hosted on another site may not be editable because of browser rules (CORS); download it and drop the file in. Only one media file can be posted per post.
+
+### Social window: Captions, generate & burn in
+
+Under the Media tab for a video, 'Captions: generate & burn in' writes captions on your device. Pick a Speech model (Accurate, Fast or Best accuracy, each showing its download size) and a Spoken language (or Detect language), then press 'Generate captions'. The speech model is downloaded once and only after you agree. The captions fill the Subtitles list, where you can edit them. Pick a Caption style (for example Word highlight, Classic subtitles, Boxed words, Karaoke, Minimal) and press 'Burn captions into video' to make a new video with the captions in the picture; it shows progress and a Cancel button, then appears under Prepared files.
+
+**Why use it:** Make a silent-friendly video with captions without sending the audio to a server.
+
+**You need:** A video with speech.
+
+**Watch out:** It runs on your device and is faster with WebGPU. Without WebCodecs the browser records the video in real time, which takes as long as the video. If the caption tools cannot load it says so and offers 'Try again'. 'Burn captions into video' needs captions first.
+
+### Social window: Audio adjustment
+
+For a video, the 'Audio' section works on your device with Web Audio: volume, fades, equalizer and compressor. Press 'Read audio' to see the waveform with the Peak and average level, then use the Volume, Low, Mid, High, Fade in and Fade out sliders, a High-pass filter (Off, 80, 120 or 200 Hz) and a Compressor checkbox with a Threshold slider. A Preset menu offers Flat (no change), Clearer voice, Fuller music and Boost quiet audio. 'Play preview' plays the result, 'Download audio (WAV)' saves the sound and 'Apply to video' makes a new video with the adjusted audio.
+
+**Why use it:** Fix quiet or boomy sound before posting.
+
+**You need:** A video with sound.
+
+**Watch out:** The high-pass filter reduces rumble; it is not AI noise removal. The live preview does not include fades, which are applied on download or apply. 'Apply to video' needs WebCodecs. A browser without Web Audio shows 'This browser has no Web Audio'.
+
+### Social window: Animated text
+
+The 'Animated text' section adds titles that move. Type the Text, pick an Animation (Fade, Slide up, Scale, Pop, Typewriter, Bounce or Reveal), a Position (Top, Middle or Bottom), Start and End seconds, a colour and a size. 'Replay preview' shows it; 'Add to video' puts it in the list, and 'Burn text into video' renders a new video with every text in the list.
+
+**Why use it:** Add a hook or call to action to a clip without opening a full editor.
+
+**You need:** A video and the text.
+
+**Watch out:** Rendering needs WebCodecs; without it the preview still works. Cancel stops a render.
+
+### Social window: Background removal
+
+The 'Background removal' section is for pictures. 'Remove background' runs on your device (nothing is uploaded) and makes a transparent PNG. After that, 'Put on colour' (choose a Background colour) or 'Put on picture...' puts the cut-out on a new background. The image model is downloaded once, only after you agree.
+
+**Why use it:** Make a clean product or profile image for a post.
+
+**You need:** An image.
+
+**Watch out:** It does not work on video here: for a video it says to cut out a still frame or use the Timeline editor's background removal. It needs WebGPU or WebAssembly in the browser.
+
+### Social window: Batch tab
+
+The Batch tab prepares many files at once. Drop or browse images and videos under 'Files', tick the shapes you want under 'Shapes & quality' (or press 'Match my destinations'), choose Fit and Quality, and press 'Prepare N files'. It shows files x shapes = jobs and a memory limit, then a progress list with a state for each job, Cancel for one job, 'Cancel all', 'Retry N not finished', 'Download all (N)' and 'Clear'. Each finished file has Download and 'Use as post media'. Images are prepared in background workers when the browser supports them, so the page stays responsive; videos are done one at a time.
+
+**Why use it:** Prepare a whole set of posts in all the sizes you need in one go.
+
+**You need:** Images or videos.
+
+**Watch out:** Files stay on your device. A post still carries one media file, so you pick one result as the post media. Without OffscreenCanvas workers the images run on the main page and the page may feel slower.
+
+### Social window: Plan tab, automatic publishing and YouTube thumbnails
+
+The Plan tab has 'Plan this post' (Date & time and Time zone), 'Automatic publishing', 'Drafts' (saved automatically, with Duplicate, Duplicate to platform, Delete, Bulk schedule and Clone campaign +7d), a 'Calendar' (day, week or month, drag a post to another day), a 'Publishing queue' and 'Notifications' ('Enable notifications'). Saving a draft only reminds you at the planned time. For 'Automatic publishing' you sign in, tick the consent box and press 'Turn on': SmartVideo then keeps your MuAPI key encrypted on the server so that 'Publish automatically at the time above' posts even if your browser is closed. 'Turn off & delete my key' removes the key and cancels waiting jobs. 'Publishing history' lists each job with Cancel, Retry or 'Schedule again'. If you chose a custom YouTube thumbnail, an automatic post sets it after the video is live, but only when the thumbnail has a public link; a thumbnail that exists only on your device is left out with a note ('The YouTube thumbnail is only on this device, so it is not applied to the automatic post. Set it in YouTube Studio.'). A thumbnail that fails does not make the post fail. The drafts keep saving while you are offline ('Offline — drafts keep saving locally; publishing needs a connection').
+
+**Why use it:** Line up posts in advance and have them published for you.
+
+**You need:** An account, your MuAPI key in the API keys settings, a future date and time.
+
+**Watch out:** The post is sent exactly as prepared when you schedule it; to change it, cancel and schedule again. The history shows no views or reach. Whether the app sends a push alert when it is closed was not confirmed: the window says its alerts only fire while the app is open. YouTube thumbnails must be JPEG or PNG under 2 MB and need a verified channel, and the history does not report whether the thumbnail was set.
+
+### Caption Studio window
+
+Caption Studio is the free on-device captions window opened by the Captions buttons in the studios, not a button inside this editor's tabs. A finished Timeline export is listed in its 'Your videos' for as long as the page is open. In it you generate captions with a speech model in your browser, fix words (click a word to jump to it, double-click to fix its spelling) and pick a caption look. Newer controls: a Weight menu and a 'Weight motion' menu (None, Light > bold (spoken word) or Bold > light (spoken word)) so the spoken word changes weight; 'Frame' buttons (Back one frame, Forward one frame; the , and . keys or the arrow keys also step); an 'Original' and 'Captioned' switch once a render exists; and a step strip (Read audio, Speech model, Transcribe, Finish while transcribing; Prepare, Render, Finalize while rendering).
+
+**Why use it:** Add burned-in captions to a finished video without credits.
+
+**You need:** A video.
+
+**Watch out:** Frame stepping assumes 30 fps. The window also has a light colour scheme, but no screen in this app was found to turn it on. This editor's own clip captions section is a separate feature.
+
+### Analytics tab and Retarget
+
+The Analytics tab ('Plays, audience & alerts') shows what happened after you published, in four views: Analytics (plays, watch time, retention, buttons and forms), Audience, Retarget (retarget suggestions) and Alerts (choose which alerts you get, browser push and quiet hours for your whole account). A Retarget button in the header opens the Retarget view from any tab. Before a video is published or measured, a labelled sample is shown, and 'Open Publish & Leads' takes you to publishing. When you are signed in, an overview of all your published videos sits at the top: 'Add a video from elsewhere' (upload a file or paste a direct video link, with optional sections) and 'Videos without Retarget', where 'Turn on Retarget' connects a video you published earlier. Links to video pages such as YouTube or Vimeo are refused with 'That is a video page, not a video file.' Details are in the Video Analytics & Retarget guide.
+
+**Why use it:** See who watched and decide what to send next.
+
+**You need:** A published video; an account for Audience, Retarget and Alerts.
+
+**Watch out:** Without an account you only see Analytics ('Audience, Retarget and Alerts need an account'). If the data cannot load it says 'Analytics is not available for this project yet'.
+
+### Settings page
+
+The gear button at the top right opens app Settings (press it again to return). Sections include API Keys (fal.ai, OpenAI, kie.ai, RunPod and others), ElevenLabs, and Preferences: default transcription engine ('On your device (Whisper)' or a cloud option), Auto visual indexing and 'Analyze new imports automatically', Background Vision Model, Cut Vision Model, Max Concurrent Vision Jobs, and 'Reduce animations'. Defaults for new timelines can be set for Resolution (HD, Full HD, 2K, 4K), Frame Rate and Aspect Ratio. A RunPod area can create a GPU pod and shows its steps (validate accounts, create GPU pod, download models, load models, ready).
+
+**Why use it:** Add the keys the AI features need and set defaults once.
+
+**You need:** Your own provider keys.
+
+**Watch out:** GPU pod setup is only for people with a RunPod account.
+
+### Library and Add to timeline browsers
+
+In the Edit tab's left panel, a 'Library' tab sits beside 'Media'. Its categories are Animations, Effects, Looks, Overlays & forms, Sounds, Stock & AI media, Template videos and Transitions, with one search box ('Search animations, templates, videos, sounds...'); a button opens the full 'Add to timeline' window with previews. Its tabs are All, Animations, Motion graphics, Overlays & forms, End screens & connect forms, Template videos, Landing pages, Personalized layouts and My presets (some only show when that feature is available). Hover a card to play its preview. Clicking a card puts it at the playhead, and so does the + button at the bottom right of the card (tooltip 'Add to the timeline'). The Pause, Skip and Loop cards under Overlays & forms draw nothing in the editor, so they show a caption instead of a picture: 'Pauses the video here', 'Skips this section' and 'Repeats this section'. Overlays & forms includes Lead Generator and List Builder designs and end screens. Stock & AI media opens the 'Add media to timeline' window: header tabs Pexels videos, Pexels images, Pixabay videos and Pixabay images, AI videos and AI images as the first two pills (AI is the default), category pills with topic refinements, and a search box. For AI you describe the clip or picture, then pick aspect ratio, length, resolution or quality and press Generate; picking a result adds it at the playhead. The Sound library has a 'Search sounds...' box. Template videos can be filtered by aspect ratio, type, clip length and logo. A new empty timeline shows 'Start your video': Add your video, Pick a template video, or Make a video for me.
+
+**Why use it:** Add ready-made animations, stock footage, sounds and AI clips without leaving the timeline.
+
+**You need:** None for stock; a provider key for AI generation.
+
+**Watch out:** Stock footage comes from Pexels and Pixabay. Anything you make in Spaces, Studio or Director also appears in Stock & AI media. Pause, Skip and Loop only act on the published link, not in the editor preview.
+
+### Animations library (HyperFrames)
+
+The Animations category of the Library (and the Animations tab of the Add to timeline window) opens 'Choose an animation': a library of ready-made animated blocks, components and scene templates (the count is shown as 'N animations'). Filter by group (Lower thirds, Titles & text, Social & UI, Data & charts, Code, Transitions, Backgrounds & effects, plus Scenes, Primitives, Compositions and more), by Type (Animation, Component, Scene template) and by aspect ratio (16:9 landscape, 9:16 portrait, 1:1 square), or search with 'Search animations...'. Each card shows its length, shape and a 'slower export' note when it renders slowly. The 'Auto-play previews' checkbox turns scrolling previews on or off. Clicking a card adds the animation to the overlay lane at the playhead and selects it so you can edit its fields. Recent additions include two scene templates, Decision Tree (animated flowchart) and NYT Graph (editorial data chart), and eight blocks: AI Answer Rank, AI Chat Reveal, App Showcase, Beat Freeze Cut, Dolly Zoom (Vertigo Shot), Code Scroll To Line, Gooey Split and Share-Sheet Carousel.
+
+**Why use it:** Add polished animated titles, charts, UI mock-ups and camera moves without building them by hand.
+
+**You need:** A clip position on the timeline; no key.
+
+**Watch out:** Only animations that were checked against their original are listed. In NYT Graph the chart numbers are fixed sample data, and in Code Scroll To Line the code body and in App Showcase the calendar and labels cannot be edited. Gooey Split has no editable text. The library entry can be switched off in a browser for testing; saved animations keep playing.
+
+### Advanced clip tools
+
+Several tools open as dialogs from the Edit tab. The clip right-click menu has 'Sync Audio' (choose Video (source) and Audio (target), optional scratch audio) and the media pool has a batch version that matches videos to audio files ('Keep (muted)', Replace). In the clip properties, the Zoom section has 'Follow subject' (drag a box around a subject, set Minimum confidence and Zoom amount, then 'Apply follow zoom'; it can also pin the subject to the centre). Speed ramps open a 'Speed curve' editor with presets, points and 'Apply curve'. The Effects section has a color scopes toggle and a plugin pack library ('Install from URL'). Keyframe easing opens a curve editor. For personalised videos, 'Preview as' picks a contact, and the Personalization panel offers 'Add at playhead', 'Check contacts' and 'Make all Video Ready'.
+
+**Why use it:** Fine control for syncing sound, following subjects, retiming and personalising.
+
+**You need:** Clips on the timeline.
+
+**Watch out:** Follow subject only works on video clips. 'Make all Video Ready' uses your OpenAI key. Exact menu placement of each tool was not verified.
+
+### AI Assistant chat
+
+The Assistant is a chat drawer inside the Timeline Editor. Click the chat-bubble button in the top bar (Open AI assistant) to open it, then type in the box that says 'Ask about anything on your canvas…' and press Cmd or Ctrl + Enter or the send button. It can look at your project and propose edits such as trimming, reordering and adding titles, and you approve or undo each change.
+
+**Why use it:** Get editing help in plain words without hunting through panels.
 
 **You need:** A message; an OpenAI key.
 
-**Watch out:** Uses your own OpenAI key. Without it you see: 'This uses your own OpenAI key. Add it in Settings -> API keys (OpenAI API Key).' If you are signed out you may see 'Sign in to use the AI assistant.'
+**Watch out:** Uses your own OpenAI key. Until you add it in Settings the send button stays disabled and the drawer tells you to add your OpenAI key.
+
+### Lower thirds
+
+A Lower Thirds overlay puts a name and title bar over your video. Add it from the Add to timeline window (Overlays & forms, then Lower Thirds) or the Add button on the overlay lane. In its settings panel set the Start and End seconds, pick a template (such as Classic Bar or Split Bar), type the Name and the Title, and use the Style tab for the font and colours. You can also choose an in and out animation. Animated titles and lower thirds are also in the Library under Animations.
+
+**Why use it:** Introduce a speaker or label a scene without cutting away from the video.
+
+**You need:** A name and a title. Personalization tokens can be inserted into both.
+
+**Watch out:** It shows only between its Start and End times.
+
+### Lead generator
+
+A Lead Generator overlay puts an opt-in form inside the video. Pick one of the form designs in the Add to timeline window (Overlays & forms), then edit it in its settings panel: Text (headline, sub-title, button text and the message after the form is sent), Design (a preview), Styles (colours and fonts), Fields (up to five form boxes), Pointer and Integrations (Facebook Pixel, Google Analytics 4, TikTok Pixel and Google Tag Manager IDs). Start and End set when it appears, and a trigger setting lets it show at its place on the timeline, at the end of the video or when the viewer pauses. Leads collected from a published video are listed under Form Leads.
+
+**Why use it:** Collect names and emails from people while they watch, without sending them to another page.
+
+**You need:** A headline, the button text and the fields you want to ask for.
+
+**Watch out:** In the editor you see a preview; collecting real leads needs the video to be published.
+
+### List builder
+
+A List Builder overlay is an email gate at the very start of the video: viewers fill in the form before the video plays. Add it from Overlays & forms in the Add to timeline window. Its settings panel has Text (the caption above the boxes, the play button text and the success message), Design, Styles, Fields (the form boxes, required), Pointer and Integrations. Options include requiring viewers to fill it out before the video plays, a skip button, a consent checkbox and an A/B test with a second version of the caption and button.
+
+**Why use it:** Grow an email list: every viewer joins before they watch.
+
+**You need:** The caption, the button text and which fields to require (an email box at minimum).
+
+**Watch out:** It sits at the start of the timeline and a video has one list builder.
+
+### Captions
+
+In the Clip properties panel (open it with Show inspector), the Captions group creates and styles captions for the selected clip. Choose the spoken language and the speech model, import an SRT file, edit the text of each cue, pick a caption preset and style, translate an SRT, and export the captions as SRT or VTT. The captions appear on their own Captions lane on the timeline.
+
+**Why use it:** Make the video watchable with the sound off and accessible to more people.
+
+**You need:** A clip with speech to transcribe, or an SRT file to import.
+
+**Watch out:** Automatic transcription needs a speech model (in the cloud or on your device), which may need a key or a model download. Importing an SRT needs neither.
+
+### Overlays and interactive add-ons
+
+Besides lower thirds, lead forms and list builders, the Add to timeline window offers a call-to-action button (click to call), Smart Text, Text Mask, Image, Personalized Image, Stickers, a Wrapper (background), Studio Design and the interactive add-ons Pause, Skip, Loop, Hotspot and Choose your path. Each one opens a settings panel with Start and End times and its own fields, for example the button text, the pause message or the question and its choices.
+
+**Why use it:** Make the video interactive and guide viewers to act.
+
+**You need:** The text, link or choices for each add-on.
+
+**Watch out:** Some add-ons, such as Pause and Choose your path, change how the published video plays; they are previewed, not enforced, in the editor.
+
+### Library
+
+The Library tab on the left holds Animations (titles, lower thirds and call-outs), Effects, Transitions, Looks (colour LUTs), Overlays and forms, Template videos, Sounds and Stock and AI media. Clicking a category opens the Add to timeline window on it: hover a card to preview it and click it to place it at the playhead.
+
+**Why use it:** Add polish quickly from ready-made animations, effects, looks and sounds.
+
+**You need:** None. Search is optional.
+
+**Watch out:** Template videos and stock media need an internet connection, and AI generation needs a MuAPI key.
 
 ## How to use it
 
@@ -357,12 +667,20 @@ The classic editor at #/timeline-classic has an AI Assistant panel with four mod
 3. Import the file into Final Cut Pro, Premiere or DaVinci Resolve.
 4. Relink the media files.
 
-### Rough cut with the classic AI chat
+### Rough cut with the LLM tab Copilot
 
-1. Open #/timeline-classic with a transcribed project.
-2. Switch the chat to Cut mode.
-3. Ask for a 30 second highlight cut.
-4. Click Apply as new timeline tab and review the result.
+1. Open the LLM tab in a project whose media has been analysed.
+2. Ask for a 30 second highlight cut.
+3. Look at the plan in Paper Edit or Visual Preview.
+4. Press Create Timeline, then Open in Edit to review the result.
+
+### Post a finished video to social networks
+
+1. Render the timeline in the Export tab.
+2. Open the Publish tab and choose Social.
+3. Click the video under Your exports.
+4. Optionally use the Media tab to burn in captions or adjust the audio.
+5. Go through Write, Thumbnail and Destinations, then press Publish on Review & Publish.
 
 ## Use cases
 
@@ -418,11 +736,11 @@ Space plays or pauses, Left and Right arrows step one frame, V Selection, A trac
 
 **Do I need my own key for the AI chat?**
 
-Yes. The AI Assistant in the classic editor uses your own OpenAI key, added in Settings -> API keys as OpenAI API Key.
+Yes. The AI chat in the LLM tab uses your own OpenAI key, added in Settings -> API keys as OpenAI API Key, unless you use a local model.
 
-**Where is the older editor?**
+**Is the older editor still available?**
 
-At #/timeline-classic. It has the AI Assistant chat with Ask, Search, Cut and Timeline modes, Insert and Overwrite modes and a Snap button.
+No. #/timeline-classic now opens this editor. Its AI chat is replaced by the LLM tab (Copilot).
 
 **Can I undo?**
 
@@ -431,6 +749,18 @@ Yes, press Ctrl or Cmd + Z. Add Shift to redo.
 **Can I work on several edits in one project?**
 
 Yes, use the plus button (New Timeline) in the timeline tab bar.
+
+**Where do I post my video to social networks?**
+
+Open the Publish tab, choose Social, pick a video (render it in the Export tab first so it shows under Your exports) and the Publish to social window opens. You need a MuAPI key in the API keys settings and a connected account.
+
+**Can I add captions or change the sound before posting?**
+
+Yes, in the Publish to social window open the Media tab: 'Captions: generate & burn in' and 'Audio' run on your device, and 'Animated text' adds moving titles. Picture background removal is there too, but not for video.
+
+**Why are there two viewers in the Edit tab?**
+
+The Clip Viewer shows the clip you picked and the Timeline Viewer plays the whole edit. Dual viewer is on by default; use the button in the Timeline Viewer header to switch to a single viewer.
 
 ## Tips
 

@@ -8,20 +8,17 @@
 // <video> element is only created during an idle callback after first paint, so
 // hero media never blocks FMP. The frame reserves its box, so there is no CLS.
 
-import { requireDemo } from '../../../data/minimaxH3Demos.js';
 import { APP_COUNT } from '../appsData.js';
-import { createMediaFrame, cleanupFrames, prefersReducedMotion } from './minimax/mediaFrame.js';
+import { prefersReducedMotion } from './minimax/mediaFrame.js';
+import { createHeroWallVideo } from '../common/heroWallVideo.js';
 import { injectMinimaxStyles, goToRoute } from './minimax/ui.js';
+import { onAnchorClick } from '../common/scrollToSection.js';
 import { openDemoReelModal } from './DemoReelModal.js';
 import { VSL_VIDEO } from '../../../data/vslVideo.js';
-
-const HERO_SLUG = 'nighttime-motorcycle-chase-synced-to-music';
+import { createLandingVideo } from '../common/landingVideo.js';
 
 export function CinematicVideoHero() {
   injectMinimaxStyles();
-
-  const demo = requireDemo(HERO_SLUG);
-  const reduced = prefersReducedMotion();
 
   const section = document.createElement('section');
   section.className = 'relative isolate flex min-h-[100svh] items-center overflow-hidden bg-[#020205]';
@@ -86,6 +83,10 @@ export function CinematicVideoHero() {
           </button>
         </div>
 
+        <p class="mmx-reveal mt-5 text-sm text-gray-300">
+          <a href="#timeline-editor-demos" data-mmx-hero-demos class="font-semibold text-cyan-300 underline decoration-cyan-300/40 underline-offset-4 hover:text-cyan-200">Watch the Timeline Editor feature demos ↓</a>
+        </p>
+
         <dl class="mmx-reveal mt-12 flex flex-wrap items-center gap-x-10 gap-y-5">
           <div>
             <dt class="sr-only">AI models available</dt>
@@ -106,6 +107,9 @@ export function CinematicVideoHero() {
       </div>
     </div>
 
+    <!-- framed product video on the right of the first screen (desktop and up). Mobile keeps the MiniMax backdrop + headline only. -->
+    <div class="absolute right-6 top-1/2 z-10 hidden w-[46%] max-w-[680px] -translate-y-1/2 md:block lg:right-12" data-testid="hero-product-video"></div>
+
     <!-- scroll cue -->
     <div class="pointer-events-none absolute inset-x-0 bottom-6 z-10 flex justify-center" aria-hidden="true">
       <svg class="h-5 w-5 animate-bounce text-white/25" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -118,32 +122,21 @@ export function CinematicVideoHero() {
 
   const mediaHost = section.querySelector('[data-mmx-hero-media]');
 
-  // Decorative background: aria-hidden, no controls, muted+loop+playsInline.
-  // On reduced-motion the frame renders the poster only and never creates a video.
-  const frame = createMediaFrame(demo, {
-    mode: reduced ? 'poster' : 'inview',
-    className: 'h-full w-full',
-    priority: true,
-    ariaLabel: null,
-  });
+  // Decorative background: the same personalized-business video wall as go.smartvid.app.
+  const wall = createHeroWallVideo();
+  mediaHost.appendChild(wall.el);
 
-  // Bias the composition to the right half on desktop so the subject is not
-  // hidden behind the copy rail; centred on mobile.
-  const poster = frame.querySelector('.mmx-poster');
-  if (poster) poster.classList.add('object-center', 'md:object-[70%_center]');
-  frame.classList.add('mmx-hero-frame');
-
-  mediaHost.appendChild(frame);
-
-  // Keep the video's object-position in sync once it exists.
-  const positionObserver = new MutationObserver(() => {
-    const video = frame.querySelector('video');
-    if (video && !video.dataset.mmxPositioned) {
-      video.dataset.mmxPositioned = 'true';
-      video.classList.add('object-center', 'md:object-[70%_center]');
-    }
-  });
-  positionObserver.observe(frame, { childList: true });
+  // Product walkthrough in a frame on the right: muted, looping, playsInline, poster, eager (it is in the first screen).
+  // Reduced motion: createLandingVideo renders the poster image only.
+  const panel = section.querySelector('[data-testid="hero-product-video"]');
+  if (panel) {
+    panel.appendChild(createLandingVideo({
+      name: 'p-hero-v1',
+      label: 'SmartVideo in use: a prompt typed in Video Studio, then the studios wall (a walkthrough of the app, not a live generation)',
+      eager: true,
+      className: 'aspect-video rounded-2xl border border-cyan-400/20 shadow-2xl shadow-cyan-400/10',
+    }));
+  }
 
   /* ------------------------------------------------------------------ primary + secondary CTAs */
 
@@ -154,6 +147,9 @@ export function CinematicVideoHero() {
       window.location.href = 'https://buy.stripe.com/dRmbJ02OoeaAeKx8Mo5Rm07';
     });
   }
+
+  const demosLink = section.querySelector('[data-mmx-hero-demos]');
+  if (demosLink) demosLink.addEventListener('click', onAnchorClick('timeline-editor-demos'));
 
   const secondary = section.querySelector('[data-mmx-hero-secondary]');
 
@@ -191,8 +187,7 @@ export function CinematicVideoHero() {
   });
 
   section.cleanup = () => {
-    positionObserver.disconnect();
-    cleanupFrames(section);
+    wall.cleanup();
   };
 
   return section;

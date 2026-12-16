@@ -18,6 +18,7 @@
  * runtime and never pull the package into a bundle.
  */
 
+import { addLibraryAnimationsToVideo, hasLibraryAnimations } from './preview/libraryAnimations'
 import { ensureMasks } from './preview/cutout/maskStore'
 import type {
   CanRenderMediaOnWebOptions,
@@ -29,6 +30,7 @@ import type {
 import type React from 'react'
 import type { PreviewInputProps } from './preview/types'
 import { PersonalizationComposition } from './preview/PersonalizationComposition'
+import { keepViewerAdjustments, stripViewerOverride } from './preview/viewerOverride'
 import { totalDurationInFrames } from './preview/presets'
 import {
   PERSONALIZATION_COMPOSITION_ID,
@@ -70,6 +72,30 @@ export interface WebExportOptions {
   onProgress?: (progress: number) => void
   /** Aborting cancels the render and releases the renderer. */
   signal?: AbortSignal
+  /**
+   * Only when the person ticked "Include my changes in the download": keep their (sanitised) viewing-only picture, caption
+   * and cover changes in the file. Default false: the file is exactly the project's design.
+   */
+  applyViewerAdjustments?: boolean
+  /**
+   * OPTIONAL output size factor, 0.25..1 (default 1 = the project's own size). A 720p file from a 1080p project is
+   * `scale: exportScaleForResolution(settings, '720p')`. The composition is laid out at its own size and the renderer scales the result.
+   */
+  scale?: number
+}
+
+/** Output resolutions by SHORT side (a 9:16 project at 720p is 720x1280). */
+export type WebExportResolution = '720p' | '1080p'
+export const WEB_EXPORT_RESOLUTION_SHORT_SIDE: Record<WebExportResolution, number> = { '720p': 720, '1080p': 1080 }
+
+/** The `scale` that makes the shorter side of the project `resolution` pixels; never enlarges (max 1). */
+export function exportScaleForResolution(settings: { width: number, height: number }, resolution: WebExportResolution): number {
+  const short = Math.max(1, Math.min(settings.width, settings.height))
+  return Math.max(0.25, Math.min(1, WEB_EXPORT_RESOLUTION_SHORT_SIDE[resolution] / short))
+}
+
+function clampExportScale(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.max(0.25, Math.min(1, value)) : 1
 }
 
 export interface WebExportSuccess {
@@ -130,6 +156,7 @@ type LoadedWebRenderer = {
     videoCodec: WebRendererVideoCodec
     audioCodec: WebRendererAudioCodec | null
     muted: boolean
+    scale?: number
     licenseKey: string
     signal: AbortSignal
     onProgress: (progress: RendererProgress) => void
@@ -206,7 +233,20 @@ export async function rasterizeSvgImages(inputProps: PreviewInputProps): Promise
     }),
   )
   if (converted.size === 0) return inputProps
+  return applyConvertedImages(inputProps, converted)
+}
+
+/**
+ * Swaps converted image URLs into the input props. What is KNOWN about an image (its measured aspect, transparent corners, light logo...) is
+ * keyed by URL in `settings.imageHints`, so the hint is carried over to the converted URL: without that the export would style the PNG copy
+ * of a logo differently from the preview (an end-card logo box that ignored a wide or tall logo, a transparent logo put on a tile).
+ */
+export function applyConvertedImages(inputProps: PreviewInputProps, converted: ReadonlyMap<string, string>): PreviewInputProps {
   const swap = (url: string | null | undefined) => (url && converted.get(url)) || url
+  const hints = inputProps.settings.imageHints
+  const swappedHints = hints
+    ? { ...hints, ...Object.fromEntries(Object.entries(hints).filter(([k]) => converted.has(k)).map(([k, v]) => [converted.get(k) as string, v])) }
+    : hints
   return {
     ...inputProps,
     brand: {
@@ -217,6 +257,7 @@ export async function rasterizeSvgImages(inputProps: PreviewInputProps): Promise
     },
     settings: {
       ...inputProps.settings,
+      ...(swappedHints ? { imageHints: swappedHints } : {}),
       layers: inputProps.settings.layers.map((layer) =>
         layer.imageUrl && converted.has(layer.imageUrl) ? { ...layer, imageUrl: converted.get(layer.imageUrl) } : layer,
       ),
@@ -249,6 +290,19 @@ function renderBlocksNewOne(): boolean {
 }
 
 /** True while an export is running. */
+/**
+ * Lets another renderer (a single-frame capture) share the export's "one render at a time" rule without touching
+ * the export itself. Returns null while a render is running or still unwinding; otherwise the caller owns the slot
+ * until it calls `release()`.
+ */
+export function claimRenderSlot(): { controller: AbortController, release: () => void } | null {
+  if (renderBlocksNewOne()) return null
+  const controller = new AbortController()
+  activeController = controller
+  cancelRequestedAt = 0
+  return { controller, release: () => { if (activeController === controller) activeController = null } }
+}
+
 export function isExportActive(): boolean {
   return activeController !== null
 }
@@ -341,8 +395,11 @@ export async function exportPersonalizedVideo(
 
   // The web renderer cannot draw SVG images, so SVG logos and photos are
   // turned into PNGs first; the preview already shows them either way.
-  const inputProps = await rasterizeSvgImages(rawInputProps)
+  // A viewer's own picture/caption adjustments are viewing-only and must never be rendered into a file.
+  const inputProps = await rasterizeSvgImages(options.applyViewerAdjustments ? keepViewerAdjustments(rawInputProps) : stripViewerOverride(rawInputProps))
   const settings = inputProps.settings
+  // Library animations are drawn by a second pass at full size, so a smaller output size is not applied to a project that uses them.
+  const scale = settings && hasLibraryAnimations(settings) ? 1 : clampExportScale(options.scale)
   const width = evenDimension(settings?.width ?? 0)
   const height = evenDimension(settings?.height ?? 0)
   const fps = settings?.fps && settings.fps > 0 ? settings.fps : 30
@@ -408,8 +465,9 @@ export async function exportPersonalizedVideo(
       container: plan.profile.container,
       videoCodec: plan.profile.videoCodec,
       audioCodec: plan.audioCodec,
-      width,
-      height,
+      width: evenDimension(settings?.width ?? 0),
+      height: evenDimension(settings?.height ?? 0),
+      ...(scale < 1 ? { scale } : {}),
       muted: plan.muted,
     })
   } catch (error) {
@@ -458,17 +516,20 @@ export async function exportPersonalizedVideo(
     signal.addEventListener('abort', forwardAbort, { once: true })
   }
 
+  const withLibrary = hasLibraryAnimations(settings)
   try {
     const result = await renderer.renderMediaOnWeb({
       composition: {
         id: PERSONALIZATION_COMPOSITION_ID,
         component: PersonalizationComposition,
-        width,
-        height,
+        // The composition keeps its own size; `scale` makes the file smaller (720p) without re-laying the text out.
+        width: evenDimension(settings?.width ?? 0),
+        height: evenDimension(settings?.height ?? 0),
         fps,
         durationInFrames,
         defaultProps: inputProps,
       },
+      ...(scale < 1 ? { scale } : {}),
       inputProps,
       container: plan.profile.container,
       videoCodec: plan.profile.videoCodec,
@@ -479,10 +540,27 @@ export async function exportPersonalizedVideo(
       licenseKey: REMOTION_LICENSE_KEY,
       signal: controller.signal,
       onProgress: (progress) => {
-        onProgress?.(clampProgress(progress.progress))
+        // With library animations a second pass follows, so this pass fills the first 70% of the bar.
+        onProgress?.(clampProgress(progress.progress) * (withLibrary ? 0.7 : 1))
       },
     })
     const blob = await result.getBlob()
+    if (withLibrary) {
+      // The animations come from the Timeline Editor's library and run in its sandboxed export frame: render them over the finished video.
+      const second = await addLibraryAnimationsToVideo(blob, settings, { width, height, durationInFrames }, {
+        // Same container and codec as the first pass, so a browser without H.264 still works.
+        container: plan.profile.container as 'mp4' | 'webm' | 'mkv' | 'mov',
+        videoCodec: plan.profile.videoCodec,
+        audioCodec: plan.audioCodec,
+        muted: plan.muted,
+        signal: controller.signal,
+        onProgress: (p) => onProgress?.(clampProgress(0.7 + p * 0.3)),
+      })
+      if (!second.ok) {
+        return { ok: false, reason: second.reason === 'cancelled' ? 'cancelled' : 'render-failed', error: second.error }
+      }
+      return { ok: true, blob: second.blob, mimeType: second.mimeType, extension: second.extension, warning: plan.warning }
+    }
     return {
       ok: true,
       blob,

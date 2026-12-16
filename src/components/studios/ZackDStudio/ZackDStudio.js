@@ -20,6 +20,7 @@ import { runAssembly, buildSrt, DEFAULT_TRANSITION_SEC } from '../../../lib/zack
 import { TEMPLATES, TEMPLATE_ATTRIBUTION, templateToProject } from '../../../lib/zackd/templates.js';
 import { openLandingPageFor } from '../../studio/landingPageAction.js';
 import { canRetarget, retargetFor } from '../../studio/retargetAction.js';
+import { createStudioVideoPagesButton } from '../../studio/studioVideoPagesButton.js';
 import {
   SEED_TOPICS, LOOKS, DEFAULT_LOOK, TTS_VOICES, DEFAULT_VOICE, DEFAULT_TTS_SPEED, UPSTREAM_VOICE, DEFAULT_EXTRAS,
   characterSheetPrompt, keyframePrompt, clipPrompt, narrationText, allShots, totalDuration,
@@ -163,7 +164,9 @@ export function ZackDStudio() {
   ratioBtn.title = 'Zack D shorts are always vertical 9:16';
   const templatesBtn = controlBtn(ICON.templates, 'Templates', 'z-templates-btn', 'Start from an upstream template');
   const advancedBtn = controlBtn(ICON.advanced, 'Advanced', 'z-advanced-btn', 'Show advanced options');
-  controlsLeft.append(lookBtn, voiceBtn, ratioBtn, templatesBtn, advancedBtn);
+  const videoPagesBtn = createStudioVideoPagesButton({ studioId: 'zackd', getAsset: () => ({ type: 'video' }) });
+  videoPagesBtn.classList.add('shrink-0');
+  controlsLeft.append(lookBtn, voiceBtn, ratioBtn, templatesBtn, advancedBtn, videoPagesBtn);
 
   const generateBtn = el('button', GENERATE_BTN);
   generateBtn.type = 'button';

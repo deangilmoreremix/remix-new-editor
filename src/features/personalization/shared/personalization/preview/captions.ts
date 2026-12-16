@@ -9,6 +9,7 @@ import { normalizeCustom, type CaptionCasing } from '../captions/captionCustom'
 import { captionFontByName, type CaptionWeight } from '../captions/capiteFonts'
 import type { CaptionStyleConfig } from './capite/types'
 import { transcriptToSrt, transcriptToVtt } from './capite/subtitleExport'
+import { parseSubtitleFile } from '../captions/subtitleFiles'
 
 export interface CaptionWordTiming { text: string; /** Seconds. */ start: number; end: number }
 
@@ -70,7 +71,12 @@ export interface CaptionStyle {
   offsetY?: number
   /** Keep the captions off other text when they are moved. On unless false. */
   keepClear?: false
+  /** At most this many lines: the font shrinks (never below MIN_CAPTION_SIZE) until the line fits in them. Absent = no limit. */
+  maxLines?: number
 }
+
+/** The smallest caption size auto-fit and clearance shrink to, as a fraction of the frame height (about 58 px at 1920 high). */
+export const MIN_CAPTION_SIZE = 0.03
 
 export type CaptionAnimation = 'highlight' | 'karaoke' | 'pop' | 'bounce' | 'scale' | 'glow' | 'box'
 export const CAPTION_ANIMATIONS: CaptionAnimation[] = ['highlight', 'karaoke', 'pop', 'bounce', 'scale', 'glow', 'box']
@@ -83,7 +89,14 @@ export interface CaptionSettings {
   language?: string
   /** Captions designed in the Caption Studio: its pages and full style, drawn natively. `cues` and `style` stay as the fallback for the list and the downloads. */
   studio?: StudioCaptions
+  /**
+   * Other versions of these captions (the original, translations), each with the SAME start and end times. Switching language swaps
+   * one into `cues`/`studio` and parks the current one here, so a translation never destroys the original.
+   */
+  variants?: Record<string, CaptionVariant>
 }
+
+export interface CaptionVariant { cues: CaptionCue[]; studio?: StudioCaptions }
 
 /** `es`, `haw`, `pt-BR`: a two or three letter code with an optional region. */
 const LANGUAGE_CODE = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/
@@ -223,34 +236,24 @@ export function normalizeCaptions(raw: unknown): CaptionSettings | undefined {
   if (s.windowed === true) style.windowed = true
   if (typeof s.category === 'string' && s.category.length <= 30) style.category = s.category
   if (finite(s.positionY)) style.positionY = clamp(s.positionY, 0.04, 0.96)
+  if (finite(s.maxLines) && s.maxLines >= 1) style.maxLines = Math.min(6, Math.round(s.maxLines))
   Object.assign(style, normalizeCustom(s))
   const studio = cleanStudioCaptions(raw.studio)
-  return { enabled: raw.enabled === true, cues: normalizeCues(raw.cues), style, ...(studio ? { studio } : {}), ...(typeof raw.language === 'string' && LANGUAGE_CODE.test(raw.language) ? { language: raw.language } : {}) }
+  const variants: Record<string, CaptionVariant> = {}
+  if (isRecord(raw.variants)) {
+    for (const [key, v] of Object.entries(raw.variants).slice(0, 8)) {
+      if (!(key === 'original' || LANGUAGE_CODE.test(key)) || !isRecord(v)) continue
+      const vs = cleanStudioCaptions(v.studio)
+      variants[key] = { cues: normalizeCues(v.cues), ...(vs ? { studio: vs } : {}) }
+    }
+  }
+  return { enabled: raw.enabled === true, cues: normalizeCues(raw.cues), style, ...(studio ? { studio } : {}), ...(typeof raw.language === 'string' && LANGUAGE_CODE.test(raw.language) ? { language: raw.language } : {}), ...(Object.keys(variants).length ? { variants } : {}) }
 }
 
 // ── turning a script or subtitles into timed lines ──────────────────────────────────────────────────────────────
-const parseTime = (t: string): number | null => {
-  const m = /^(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})$/.exec(t.trim())
-  if (!m) return null
-  return Number(m[1] ?? 0) * 3600 + Number(m[2]) * 60 + Number(m[3]) + Number(m[4].padEnd(3, '0')) / 1000
-}
-
-/** Reads SRT (or WebVTT-style) subtitles. Returns [] when the text is not subtitles. */
+/** Reads SRT or WebVTT subtitles (see captions/subtitleFiles.ts). Returns [] when the text is not subtitles. */
 export function parseSubtitles(text: string): CaptionCue[] {
-  const blocks = text.replace(/\r/g, '').split(/\n{2,}/)
-  const cues: CaptionCue[] = []
-  for (const block of blocks) {
-    const lines = block.split('\n').map((l) => l.trim()).filter(Boolean)
-    const timeIdx = lines.findIndex((l) => l.includes('-->'))
-    if (timeIdx < 0) continue
-    const [a, b] = lines[timeIdx].split('-->').map((x) => x.trim().split(/\s+/)[0])
-    const start = parseTime(a)
-    const end = parseTime(b)
-    const body = lines.slice(timeIdx + 1).join(' ').replace(/<[^>]+>/g, '').trim()
-    if (start === null || end === null || end <= start || !body) continue
-    cues.push({ id: `cue_${cues.length}`, start, end, text: body })
-  }
-  return normalizeCues(cues)
+  return normalizeCues(parseSubtitleFile(text))
 }
 
 /** Splits a plain script into lines of about `wordsPerCue` words (breaking at sentence ends when close) and spreads them over `durationSec`. */

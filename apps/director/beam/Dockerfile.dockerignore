@@ -1,0 +1,13 @@
+node_modules
+.git
+**/node_modules
+apps/warmbly-web
+apps/warmbly-server
+apps/smartwarmupai-help
+apps/vidbee
+apps/director/frontend
+apps/director/docs
+public
+dist
+bin
+backend/node_modules

@@ -111,6 +111,9 @@ export const TOKEN_DEFS = [
   { key: 'ctaImageUrl', label: 'CTA Graphic', kind: 'image', resolve: (p) => assetUrl(personalizationAssets(p).ctaGraphic), aliases: ['ctaImage', 'ctaGraphic'] },
   { key: 'firstFrameUrl', label: 'Opening Frame', kind: 'image', resolve: (p) => assetUrl(personalizationAssets(p).firstFrame), aliases: ['firstFrame'] },
   { key: 'lastFrameUrl', label: 'Closing Frame', kind: 'image', resolve: (p) => assetUrl(personalizationAssets(p).lastFrame), aliases: ['lastFrame'] },
+  { key: 'serviceImageUrl', label: 'Service Image', kind: 'image', aliases: ['serviceImage'] },
+  { key: 'locationImageUrl', label: 'Location Image', kind: 'image', aliases: ['locationImage'] },
+  { key: 'pageBackgroundUrl', label: 'Page Background', kind: 'image', aliases: ['pageBackground'] },
   // A screenshot of the contact's website (Video Outreach studio: the background behind the presenter).
   { key: 'websiteShotUrl', label: 'Website Screenshot', kind: 'image', paths: ['website.screenshotUrl'], aliases: ['websiteShot', 'websiteScreenshot', 'siteShot'] },
   { key: 'github', label: 'GitHub', paths: ['social.github'] },
@@ -133,6 +136,10 @@ export const TOKEN_DEFS = [
   { key: 'discount', label: 'Discount', paths: ['personalization.business.discount'], aliases: ['promoDiscount'] },
   { key: 'price', label: 'Price', paths: ['personalization.business.price'], aliases: ['pricing'] },
   { key: 'bookingUrl', label: 'Booking URL', paths: ['personalization.business.bookingUrl'], aliases: ['bookingLink', 'calendarUrl', 'calendarLink'] },
+  // Spoken-line variables filled from the business's own published wording (and the tone a person chose). Added for speech personalization.
+  { key: 'slogan', label: 'Slogan', paths: ['personalization.business.slogan'], aliases: ['tagline', 'motto'] },
+  { key: 'openingMessage', label: 'Opening Message', paths: ['personalization.business.openingMessage'], aliases: ['intro', 'introMessage'] },
+  { key: 'closingMessage', label: 'Closing Message', paths: ['personalization.business.closingMessage'], aliases: ['outro', 'outroMessage'] },
 ];
 
 /** Canonical key -> display label. Mirrors the old TOKEN_LABELS map. */

@@ -1020,8 +1020,8 @@ describe('TemplateStudio feature tests', () => {
 
     container.querySelector('[data-history-url="https://cdn.test/old-image.png"]').click();
     await new Promise(r => setTimeout(r, 50));
-    container.querySelector('.publish-social-btn').click();
-    expect(openSocialPublish).toHaveBeenCalledWith({ mediaUrl: 'https://cdn.test/old-image.png', mediaType: 'image' });
+    ([...container.querySelectorAll('[data-result-bar] button')].find((b) => /Publish to Social/.test(b.textContent || '')) as HTMLElement).click();
+    expect(openSocialPublish).toHaveBeenCalledWith(expect.objectContaining({ mediaUrl: 'https://cdn.test/old-image.png', mediaType: 'image' }));
   });
 
   it('routes t2i modelType to muapi.generateImage', async () => {

@@ -59,6 +59,11 @@ const muapi = vi.hoisted(() => ({
 vi.mock('@ohb/packages/studio/src/muapi', () => muapi)
 vi.mock('@ohb/packages/studio/src/muapi', () => muapi)
 // The browser reads clip length from <video> metadata; jsdom cannot.
+const viewerOpen = vi.hoisted(() => ({ opened: [] as any[] }))
+vi.mock('../../../../../../components/modals/PreviewMediaModal.jsx', () => ({
+  PreviewMediaModal: class { constructor(public o: any) {} open() { viewerOpen.opened.push(this.o) } },
+}))
+
 vi.mock('../../recast/recastJob', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../recast/recastJob')>()),
   readVideoDuration: vi.fn(async () => 6.2),
@@ -438,6 +443,26 @@ describe('Full Body Recast tab', () => {
     expect(ctx().previewVideo).toBeNull()
     await act(async () => { fireEvent.click(screen.getByText('Use')) })
     expect(ctx().previewVideo).toMatchObject({ url: RESULT, kind: 'recast' })
+  })
+
+  it('the recast result opens larger in the shared viewer on request', async () => {
+    muapi.processMotionControl.mockReset()
+    muapi.processMotionControl.mockImplementation(async (_key: string, params: any) => {
+      params.onRequestId('req-1')
+      return { url: RESULT }
+    })
+    viewerOpen.opened.length = 0
+    const container = await openRecastTab()
+    await uploadClip(container)
+    const panel = container.querySelector('#pz-tabpanel-recast') as HTMLElement
+    await act(async () => { fireEvent.click(within(panel).getByRole('checkbox')) })
+    await act(async () => { fireEvent.click(screen.getByTestId('pz-recast-run')) })
+    await flush(40)
+    expect(viewerOpen.opened).toEqual([]) // nothing opens by itself
+    await act(async () => { fireEvent.click(screen.getByTestId('pz-recast-view-larger')) })
+    await flush(10)
+    expect(viewerOpen.opened).toHaveLength(1)
+    expect(viewerOpen.opened[0]).toMatchObject({ mediaUrl: RESULT, mediaType: 'video' })
   })
 
   it('shows the bundled example result, open until the client has a recast', async () => {

@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { Languages } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
+import { discoveredVariables } from '../profileSuggestions'
 import { C, badgeStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle } from './tokens'
 import { profileFromClient } from '../registry/variableRegistry'
 import {
@@ -12,13 +13,13 @@ import {
  * lost a name is flagged instead of being offered as good. Only language pairs that were verified in a real browser appear here.
  * Translated SPEECH is not offered: the local voices are English only.
  */
-export function TranslatePanel(): React.JSX.Element {
-  const { clientForm = {} } = useDemoPersonalize()
-  const profile = useMemo(() => profileFromClient(clientForm), [clientForm])
+export function TranslatePanel({ defaultOpen = false }: { defaultOpen?: boolean } = {}): React.JSX.Element {
+  const { clientForm = {}, discoveredProfile = null } = useDemoPersonalize()
+  const profile = useMemo(() => profileFromClient(clientForm, discoveredVariables(discoveredProfile, clientForm)), [clientForm, discoveredProfile])
   const engine = useRef<LocalTranslationEngine | null>(null)
   const pairs = useMemo(() => verifiedPairs(), [])
   const sources = useMemo(() => [...new Set(pairs.map((p) => p.from))], [pairs])
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(defaultOpen)
   const [from, setFrom] = useState<LangCode>('en')
   const targets = pairs.filter((p) => p.from === from).map((p) => p.to)
   const [to, setTo] = useState<LangCode>('es')

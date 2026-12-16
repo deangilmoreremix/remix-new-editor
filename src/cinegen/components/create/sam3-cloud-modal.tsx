@@ -912,7 +912,7 @@ function ImageSegmentationPane({
               <IconText />
               <span>Text</span>
             </button>
-            <button className={`sam3__tool-btn ${toolMode === 'click' ? 'is-active' : ''}`} onClick={() => setToolMode('click')} title="Click to segment">
+            <button data-help="spaces sam3 tool click" className={`sam3__tool-btn ${toolMode === 'click' ? 'is-active' : ''}`} onClick={() => setToolMode('click')} title="Click to segment">
               <IconClick />
               <span>Click</span>
             </button>
@@ -920,7 +920,7 @@ function ImageSegmentationPane({
               <IconBox />
               <span>Box</span>
             </button>
-            <button className="sam3__tool-btn" onClick={() => void handleAutoSegment()} title="Detect and segment objects automatically" disabled={loading || running || autoSegmenting}>
+            <button data-help="spaces sam3 tool auto" className="sam3__tool-btn" onClick={() => void handleAutoSegment()} title="Detect and segment objects automatically" disabled={loading || running || autoSegmenting}>
               <IconAuto />
               <span>{autoSegmenting ? 'Scanning' : 'Auto'}</span>
             </button>
@@ -930,7 +930,7 @@ function ImageSegmentationPane({
             <>
               <div className="sam3__toolbar-divider" />
               <div className="sam3__tool-group">
-                <button className={`sam3__mode-btn ${promptMode === 'add' ? 'is-active is-add' : ''}`} onClick={() => setPromptMode('add')}>
+                <button data-help="spaces sam3 mode add" className={`sam3__mode-btn ${promptMode === 'add' ? 'is-active is-add' : ''}`} onClick={() => setPromptMode('add')}>
                   <span className="sam3__mode-dot is-add" />
                   Add
                 </button>
@@ -945,7 +945,7 @@ function ImageSegmentationPane({
           <div className="sam3__toolbar-spacer" />
 
           <div className="sam3__tool-group">
-            <button className="sam3__icon-btn" onClick={() => void handleUndo()} title="Undo last prompt" disabled={promptHistory.length === 0 || running || autoSegmenting}>
+            <button data-help="spaces sam3 undo" className="sam3__icon-btn" onClick={() => void handleUndo()} title="Undo last prompt" disabled={promptHistory.length === 0 || running || autoSegmenting}>
               <IconUndo />
             </button>
             <button className="sam3__icon-btn" onClick={handleClear} title="Clear all" disabled={promptHistory.length === 0 || running || autoSegmenting}>
@@ -957,7 +957,7 @@ function ImageSegmentationPane({
         {toolMode === 'text' && (
           <div className="sam3__text-bar">
             <div className="sam3__text-input-wrap">
-              <input
+              <input data-help="spaces sam3 text prompt"
                 type="text"
                 value={textPrompt}
                 onChange={(e) => setTextPrompt(e.target.value)}
@@ -967,7 +967,7 @@ function ImageSegmentationPane({
                 autoFocus
               />
             </div>
-            <button className="sam3__btn sam3__btn--accent" onClick={() => void handleTextSubmit()} disabled={running || autoSegmenting || !textPrompt.trim()}>
+            <button data-help="spaces sam3 run text" className="sam3__btn sam3__btn--accent" onClick={() => void handleTextSubmit()} disabled={running || autoSegmenting || !textPrompt.trim()}>
               {autoSegmenting ? 'Scanning…' : 'Segment'}
             </button>
           </div>
@@ -1032,13 +1032,13 @@ function ImageSegmentationPane({
 
         <div className="sam3__view-tabs">
           {(['overlay', 'cutout', 'compare'] as ImageViewMode[]).map((mode) => (
-            <button key={mode} className={`sam3__view-tab ${viewMode === mode ? 'is-active' : ''}`} onClick={() => setViewMode(mode)}>
+            <button data-help="spaces sam3 view tab" key={mode} className={`sam3__view-tab ${viewMode === mode ? 'is-active' : ''}`} onClick={() => setViewMode(mode)}>
               {mode === 'overlay' ? 'Original + Mask' : mode === 'cutout' ? 'Cutout' : 'Compare'}
             </button>
           ))}
           {viewMode === 'overlay' && selectedMaskData && (
             <div className="sam3__mask-display-opts">
-              <button className={`sam3__mask-opt${maskDisplay === 'color-overlay' ? ' sam3__mask-opt--active' : ''}`} onClick={() => setMaskDisplay('color-overlay')} title="Color overlay">
+              <button data-help="spaces sam3 color overlay" className={`sam3__mask-opt${maskDisplay === 'color-overlay' ? ' sam3__mask-opt--active' : ''}`} onClick={() => setMaskDisplay('color-overlay')} title="Color overlay">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="4" fill="currentColor" /></svg>
               </button>
               <button className={`sam3__mask-opt${maskDisplay === 'red-overlay' ? ' sam3__mask-opt--active' : ''}`} onClick={() => setMaskDisplay('red-overlay')} title="Red overlay on source">
@@ -1054,7 +1054,7 @@ function ImageSegmentationPane({
 
       <div className="sam3__sidebar">
         <div className="sam3__panel">
-          <button className="sam3__panel-header" onClick={() => setSectionsOpen((prev) => ({ ...prev, segments: !prev.segments }))}>
+          <button data-help="spaces sam3 segments" className="sam3__panel-header" onClick={() => setSectionsOpen((prev) => ({ ...prev, segments: !prev.segments }))}>
             <IconLayers />
             <span className="sam3__panel-title">Segments</span>
             {masks.length > 0 && <span className="sam3__panel-count">{masks.length}</span>}
@@ -1067,7 +1067,7 @@ function ImageSegmentationPane({
               ) : (
                 <div className="sam3__segment-list">
                   {masks.map((mask, index) => (
-                    <button
+                    <button data-help="spaces sam3 segment item"
                       key={`${index}-${mask.dataUri.slice(0, 32)}`}
                       className={`sam3__segment-item ${index === selectedMask ? 'is-selected' : ''}`}
                       onClick={() => setSelectedMask(index)}
@@ -1084,7 +1084,7 @@ function ImageSegmentationPane({
         </div>
 
         <div className="sam3__panel">
-          <button className="sam3__panel-header" onClick={() => setSectionsOpen((prev) => ({ ...prev, postProcessing: !prev.postProcessing }))}>
+          <button data-help="spaces sam3 refinement" className="sam3__panel-header" onClick={() => setSectionsOpen((prev) => ({ ...prev, postProcessing: !prev.postProcessing }))}>
             <IconSliders />
             <span className="sam3__panel-title">Refinement</span>
             <IconChevron open={sectionsOpen.postProcessing} />
@@ -1096,28 +1096,28 @@ function ImageSegmentationPane({
                   <label>Edge Blur</label>
                   <span className="sam3__slider-val">{blur}px</span>
                 </div>
-                <input type="range" min={0} max={20} value={blur} onChange={(e) => setBlur(Number(e.target.value))} />
+                <input data-help="spaces sam3 edge blur" type="range" min={0} max={20} value={blur} onChange={(e) => setBlur(Number(e.target.value))} />
               </div>
               <div className="sam3__slider-group">
                 <div className="sam3__slider-row">
                   <label>Feather</label>
                   <span className="sam3__slider-val">{feather}px</span>
                 </div>
-                <input type="range" min={0} max={20} value={feather} onChange={(e) => setFeather(Number(e.target.value))} />
+                <input data-help="spaces sam3 feather" type="range" min={0} max={20} value={feather} onChange={(e) => setFeather(Number(e.target.value))} />
               </div>
               <div className="sam3__slider-group">
                 <div className="sam3__slider-row">
                   <label>Alpha Threshold</label>
                   <span className="sam3__slider-val">{threshold.toFixed(2)}</span>
                 </div>
-                <input type="range" min={0} max={1} step={0.05} value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} />
+                <input data-help="spaces sam3 alpha threshold" type="range" min={0} max={1} step={0.05} value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} />
               </div>
               <div className="sam3__slider-group">
                 <div className="sam3__slider-row">
                   <label>Confidence</label>
                   <span className="sam3__slider-val">{confidence.toFixed(2)}</span>
                 </div>
-                <input type="range" min={0} max={1} step={0.05} value={confidence} onChange={(e) => setConfidence(Number(e.target.value))} />
+                <input data-help="spaces sam3 confidence" type="range" min={0} max={1} step={0.05} value={confidence} onChange={(e) => setConfidence(Number(e.target.value))} />
               </div>
             </div>
           )}
@@ -1127,9 +1127,9 @@ function ImageSegmentationPane({
 
         <div className="sam3__actions">
           <button className="sam3__btn sam3__btn--ghost" onClick={onClose}>Cancel</button>
-          <button className="sam3__btn sam3__btn--accent" onClick={handleAcceptSelected} disabled={!selectedCutoutPreviewUrl || running}>Accept Selected</button>
+          <button data-help="spaces sam3 accept selected" className="sam3__btn sam3__btn--accent" onClick={handleAcceptSelected} disabled={!selectedCutoutPreviewUrl || running}>Accept Selected</button>
           {onAcceptAll && (
-            <button className="sam3__btn sam3__btn--outline" onClick={() => void handleAcceptAll()} disabled={masks.length === 0 || running}>
+            <button data-help="spaces sam3 accept all" className="sam3__btn sam3__btn--outline" onClick={() => void handleAcceptAll()} disabled={masks.length === 0 || running}>
               Accept All Layers
             </button>
           )}
@@ -1555,19 +1555,19 @@ function VideoSegmentationPane({
       <div className="sam3__canvas-area">
         <div className="sam3__toolbar">
           <div className="sam3__tool-group">
-            <button className={`sam3__tool-btn ${toolMode === 'text' ? 'is-active' : ''}`} onClick={() => setToolMode('text')}>
+            <button data-help="spaces sam3 tool text" className={`sam3__tool-btn ${toolMode === 'text' ? 'is-active' : ''}`} onClick={() => setToolMode('text')}>
               <IconText />
               <span>Text</span>
             </button>
-            <button className={`sam3__tool-btn ${toolMode === 'click' ? 'is-active' : ''}`} onClick={() => setToolMode('click')}>
+            <button data-help="spaces sam3 tool click" className={`sam3__tool-btn ${toolMode === 'click' ? 'is-active' : ''}`} onClick={() => setToolMode('click')}>
               <IconClick />
               <span>Click</span>
             </button>
-            <button className={`sam3__tool-btn ${toolMode === 'box' ? 'is-active' : ''}`} onClick={() => setToolMode('box')}>
+            <button data-help="spaces sam3 tool box" className={`sam3__tool-btn ${toolMode === 'box' ? 'is-active' : ''}`} onClick={() => setToolMode('box')}>
               <IconBox />
               <span>Box</span>
             </button>
-            <button className="sam3__tool-btn" onClick={() => void handleAutoSegment()} disabled={loading || running || autoSegmenting}>
+            <button data-help="spaces sam3 tool auto" className="sam3__tool-btn" onClick={() => void handleAutoSegment()} disabled={loading || running || autoSegmenting}>
               <IconAuto />
               <span>{autoSegmenting ? 'Scanning' : 'Auto'}</span>
             </button>
@@ -1577,7 +1577,7 @@ function VideoSegmentationPane({
             <>
               <div className="sam3__toolbar-divider" />
               <div className="sam3__tool-group">
-                <button className={`sam3__mode-btn ${promptMode === 'add' ? 'is-active is-add' : ''}`} onClick={() => setPromptMode('add')}>
+                <button data-help="spaces sam3 mode add" className={`sam3__mode-btn ${promptMode === 'add' ? 'is-active is-add' : ''}`} onClick={() => setPromptMode('add')}>
                   <span className="sam3__mode-dot is-add" />
                   Add
                 </button>
@@ -1592,10 +1592,10 @@ function VideoSegmentationPane({
           <div className="sam3__toolbar-spacer" />
 
           <div className="sam3__tool-group">
-            <button className="sam3__icon-btn" onClick={togglePlayback} title={playing ? 'Pause' : 'Play'} disabled={loading}>
+            <button data-help="spaces sam3 play" className="sam3__icon-btn" onClick={togglePlayback} title={playing ? 'Pause' : 'Play'} disabled={loading}>
               {playing ? '❚❚' : '▶'}
             </button>
-            <button className="sam3__icon-btn" onClick={() => void handleUndo()} title="Undo last prompt" disabled={promptHistory.length === 0 || running || autoSegmenting}>
+            <button data-help="spaces sam3 undo" className="sam3__icon-btn" onClick={() => void handleUndo()} title="Undo last prompt" disabled={promptHistory.length === 0 || running || autoSegmenting}>
               <IconUndo />
             </button>
             <button className="sam3__icon-btn" onClick={handleClear} title="Clear all" disabled={promptHistory.length === 0 || running || autoSegmenting}>
@@ -1607,7 +1607,7 @@ function VideoSegmentationPane({
         {toolMode === 'text' && (
           <div className="sam3__text-bar">
             <div className="sam3__text-input-wrap">
-              <input
+              <input data-help="spaces sam3 text prompt track"
                 type="text"
                 value={textPrompt}
                 onChange={(e) => setTextPrompt(e.target.value)}
@@ -1617,7 +1617,7 @@ function VideoSegmentationPane({
                 autoFocus
               />
             </div>
-            <button className="sam3__btn sam3__btn--accent" onClick={() => void handleTextSubmit()} disabled={running || autoSegmenting || !textPrompt.trim()}>
+            <button data-help="spaces sam3 run text" className="sam3__btn sam3__btn--accent" onClick={() => void handleTextSubmit()} disabled={running || autoSegmenting || !textPrompt.trim()}>
               {autoSegmenting ? 'Scanning…' : 'Track'}
             </button>
           </div>
@@ -1673,10 +1673,10 @@ function VideoSegmentationPane({
         </div>
 
         <div className="sam3__video-controls">
-          <button className="sam3__btn sam3__btn--ghost" onClick={togglePlayback} disabled={loading}>
+          <button data-help="spaces sam3 play" className="sam3__btn sam3__btn--ghost" onClick={togglePlayback} disabled={loading}>
             {playing ? 'Pause' : 'Play'}
           </button>
-          <input
+          <input data-help="spaces sam3 video seek"
             type="range"
             min={0}
             max={duration || 0}
@@ -1695,7 +1695,7 @@ function VideoSegmentationPane({
 
         <div className="sam3__view-tabs">
           {(['source', 'segmented'] as VideoViewMode[]).map((mode) => (
-            <button
+            <button data-help="spaces sam3 view tab"
               key={mode}
               className={`sam3__view-tab ${viewMode === mode ? 'is-active' : ''}`}
               onClick={() => setViewMode(mode)}
@@ -1709,7 +1709,7 @@ function VideoSegmentationPane({
 
       <div className="sam3__sidebar">
         <div className="sam3__panel">
-          <button className="sam3__panel-header" onClick={() => setSectionsOpen((prev) => ({ ...prev, prompts: !prev.prompts }))}>
+          <button data-help="spaces sam3 prompts" className="sam3__panel-header" onClick={() => setSectionsOpen((prev) => ({ ...prev, prompts: !prev.prompts }))}>
             <IconLayers />
             <span className="sam3__panel-title">Prompts</span>
             {promptHistory.length > 0 && <span className="sam3__panel-count">{promptHistory.length}</span>}
@@ -1738,7 +1738,7 @@ function VideoSegmentationPane({
         </div>
 
         <div className="sam3__panel">
-          <button className="sam3__panel-header" onClick={() => setSectionsOpen((prev) => ({ ...prev, tracking: !prev.tracking }))}>
+          <button data-help="spaces sam3 tracking" className="sam3__panel-header" onClick={() => setSectionsOpen((prev) => ({ ...prev, tracking: !prev.tracking }))}>
             <IconSliders />
             <span className="sam3__panel-title">Tracking</span>
             <IconChevron open={sectionsOpen.tracking} />
@@ -1750,7 +1750,7 @@ function VideoSegmentationPane({
                   <label>Detection Threshold</label>
                   <span className="sam3__slider-val">{detectionThreshold.toFixed(2)}</span>
                 </div>
-                <input type="range" min={0} max={1} step={0.05} value={detectionThreshold} onChange={(e) => setDetectionThreshold(Number(e.target.value))} />
+                <input data-help="spaces sam3 detection threshold" type="range" min={0} max={1} step={0.05} value={detectionThreshold} onChange={(e) => setDetectionThreshold(Number(e.target.value))} />
               </div>
               <div className="sam3__slider-group">
                 <div className="sam3__slider-row">
@@ -1766,7 +1766,7 @@ function VideoSegmentationPane({
 
         <div className="sam3__actions">
           <button className="sam3__btn sam3__btn--ghost" onClick={onClose}>Cancel</button>
-          <button className="sam3__btn sam3__btn--accent" onClick={() => resultVideoUrl && onAcceptSelected({ url: resultVideoUrl })} disabled={!resultVideoUrl || running}>
+          <button data-help="spaces sam3 accept video" className="sam3__btn sam3__btn--accent" onClick={() => resultVideoUrl && onAcceptSelected({ url: resultVideoUrl })} disabled={!resultVideoUrl || running}>
             Accept Video
           </button>
         </div>

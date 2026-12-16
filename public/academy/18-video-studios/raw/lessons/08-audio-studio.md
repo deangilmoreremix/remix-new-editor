@@ -103,6 +103,13 @@ Audio Studio is one form for several kinds of audio. You choose a model (for exa
 - Audio Editor with Trim and End sliders, Fade In, Fade Out, Apply Edits and Reset.
 - History grid of your last 30 results and recovery of jobs still running after a page reload.
 - Thumbnail button (square cover art), more-tools menu (GTM Boost, Recipes, Prompts) and Personalize.
+- Generate Audio button with sign-in, prompt check and a 'Generating...' overlay.
+- More tools menu: GTM Boost, Recipes and Prompts to fill the prompt box.
+- Personalize: fill {{placeholders}} in the prompt from a chosen contact.
+- Thumbnail button: make square cover art for your tracks.
+- Attachment toolbar: IMAGE, VIDEO and AUDIO references, with Clear on uploaded tracks.
+- Click a history card to reopen that track; results are also saved to the library.
+- MiniMax H3 Example Styles rail with Create This Style.
 
 ## Modes
 
@@ -202,6 +209,76 @@ Results are added to a history grid (up to 30). If you reload while a job runs, 
 **You need:** None.
 
 **Watch out:** Stored locally in this browser.
+
+### Generate Audio button
+
+The 'Generate Audio' button starts the job. While it runs the button reads 'Generating...' and a 'Generating audio...' overlay covers the page. Before it starts, the studio checks that you are signed in with an active plan; if the model uses a prompt and the box is empty you get 'Please enter a prompt for this model.'. On success the toast 'Audio generated successfully!' appears and the track shows in the waveform player.
+
+**Why use it:** One click to run the chosen model with every setting you have filled in.
+
+**You need:** A prompt (for models that use one) and, for models that need it, an uploaded audio track.
+
+**Watch out:** Needs sign-in and credits; if you are not signed in the sign-in window opens and the generation continues after you sign in. Some models have no prompt box and do not need one. There is no cancel button while it runs.
+
+### Prompt tools menu (More tools)
+
+The three-dot 'More tools' menu next to the prompt box has three items: 'GTM Boost' (opens a prompt helper seeded with your current text and writes the result into the prompt box), 'Recipes' (opens the recipe picker for the audio studio) and 'Prompts' (opens the prompt gallery; choosing one fills the prompt box).
+
+**Why use it:** Get a ready-made or improved prompt instead of starting from a blank box.
+
+**You need:** None.
+
+**Watch out:** Only fills or replaces the prompt text; you still click Generate Audio. Hidden for models that have no prompt.
+
+### Personalize
+
+The 'Personalize' button opens the personalization window (contact finder). When a contact is selected, placeholders such as {{firstName}} written in your prompt are replaced with that contact's details when you generate.
+
+**Why use it:** Make a personalised voice message or jingle for a specific person without retyping the text.
+
+**You need:** A selected contact and a prompt that uses placeholders.
+
+**Watch out:** Placeholders are replaced only at generation time; the prompt box keeps the placeholder text.
+
+### Thumbnail (cover art)
+
+The '🖼 Thumbnail' button opens the thumbnail maker for this studio with a square 1:1 format for audio cover art. Applying an image saves it as this studio's custom thumbnail in your browser; Clear removes it.
+
+**Why use it:** Give your tracks square cover art for players and social posts.
+
+**You need:** None.
+
+**Watch out:** The thumbnail is stored in this browser only and is not part of the audio file.
+
+### Reference attachments (IMAGE, VIDEO, AUDIO)
+
+Under the prompt box a toolbar has IMAGE, VIDEO and AUDIO buttons. Each opens a file picker (IMAGE and VIDEO accept several files) or accepts files dropped on it; a 'Reference uploaded' toast confirms. The audio file is sent as the audio input, the images as reference images and the videos as reference videos. Uploaded audio tracks inside a model's own controls have a 'Clear' button to remove them.
+
+**Why use it:** Provide source material for models that clone, extend or remix existing sound.
+
+**You need:** A file. Audio uploads are limited to 20MB.
+
+**Watch out:** Only models that understand the reference use it. An audio attachment needs sign-in. Failed uploads show the upload error message.
+
+### Reopen a past result
+
+The 'Generation History' grid shows one card per result with the model name and the prompt or title. Clicking a card loads that track into the waveform player and the Audio Editor. Every new result is also added to your shared library so you can send it on to the Workbench.
+
+**Why use it:** Compare takes and return to an earlier track without regenerating.
+
+**You need:** At least one finished generation.
+
+**Watch out:** The grid keeps the last 30 results in this browser.
+
+### MiniMax H3 Example Styles
+
+At the bottom of the page a rail called 'MiniMax H3 Example Styles' ('Examples for this studio - click any clip, or create in this style') shows demo clips. A clip opens a detail window with a 'Create This Style' button that opens this studio pre-filled with that style.
+
+**Why use it:** Hear what the models can do and start from a working example.
+
+**You need:** None.
+
+**Watch out:** Only appears when example styles exist for this studio.
 
 ## How to use it
 

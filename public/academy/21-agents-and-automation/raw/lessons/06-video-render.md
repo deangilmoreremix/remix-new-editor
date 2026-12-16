@@ -105,6 +105,9 @@ Video Render (#/render, not in the side menu) edits videos made in other studios
 - AI tiles: Create Shorts, Generate Highlights, Add Subtitles, Dub / Voiceover, Trailer Cut, Social Resize
 - Render queue with progress, Remove and Download render
 - Save Draft and a Saved list of drafts and templates
+- Start Render and Save Draft buttons under the title banner.
+- Preview player with preset / action badges, Duration, Resolution and Estimated Time cards.
+- Progress panel (status, percentage, step list) and the Repo Handlers list in the sidebar.
 
 ## Modes
 
@@ -178,7 +181,7 @@ Saves the current frame as a PNG (file name ends _frame.png) and shows 'Frame do
 
 ### Trailer Cut, Social Resize, Remix Scene
 
-Trailer Cut builds a shorter trailer-style export ('Trailer cut exported'). Social Resize exports variants for aspect ratios 9:16 (1080x1920), 1:1 (1080x1080), 4:5 (1080x1350) and 16:9 (1920x1080) ('Social variants exported'). Remix Scene exports a remixed version ('Remix exported').
+Trailer Cut exports a trailer-style cut of the video's first 30 seconds (or the whole clip when it is shorter) ('Trailer cut exported'). Social Resize exports variants for aspect ratios 9:16 (1080x1920), 1:1 (1080x1080), 4:5 (1080x1350) and 16:9 (1920x1080) ('Social variants exported'). Remix Scene exports a remixed version ('Remix exported').
 
 **Why use it:** Make platform-ready versions.
 
@@ -188,17 +191,17 @@ Trailer Cut builds a shorter trailer-style export ('Trailer cut exported'). Soci
 
 ### Publish / Deliver
 
-Exports a delivery package in MP4 (H.264), MP4 (H.265) and WebM (VP9). It reports 'Delivery package ready (N formats)' or that in-browser delivery is unavailable in this browser. Skipped formats are listed.
+Exports a delivery package in MP4 (H.264) and WebM (VP9). It reports 'Delivery package ready (N formats)' or that in-browser delivery is unavailable in this browser. Skipped formats are listed.
 
 **Why use it:** Get multiple formats at once.
 
 **You need:** A loaded video.
 
-**Watch out:** Only formats your browser supports are produced.
+**Watch out:** Only formats your browser supports are produced; the package is the exported files, not an upload.
 
 ### AI tiles
 
-Create Shorts plans and exports vertical short clips. Generate Highlights detects standout scenes. Add Subtitles makes a subtitled video and reports the number of segments. Dub / Voiceover needs a script and makes narration. An AI Auto-Edit action also exists. Messages include 'Script is required for voiceover', 'No highlight scenes detected' and 'Could not generate short - no suitable scenes found'.
+Create Shorts plans and exports vertical short clips. Generate Highlights detects standout scenes. Add Subtitles makes a subtitled video and reports the number of segments. Dub / Voiceover asks for the narration text in a browser prompt (Enter voiceover script:) and makes the narration. The code also contains an AI Auto-Edit action, but no button on the page triggers it. Messages include 'Script is required for voiceover', 'No highlight scenes detected' and 'Could not generate short - no suitable scenes found'.
 
 **Why use it:** Fast repurposing.
 
@@ -225,6 +228,36 @@ If you set up personalization (logo, business name, CTA), those overlays can be 
 **You need:** Personalization data.
 
 **Watch out:** Exact controls for disabling overlays were not confirmed.
+
+### Start Render and Save Draft (top buttons)
+
+Two buttons sit under the "Video Render" banner. Start Render runs the same export as the Export Video button using your current preset and output settings. Save Draft stores the current video, preset and output settings and shows the toast Draft saved; it then appears in the Saved list.
+
+**Why use it:** Start the main export in one click, or keep your setup to come back to.
+
+**You need:** A loaded video for Start Render.
+
+**Watch out:** Start Render needs full access like every other action and shows Load a video first when no video is loaded. Drafts are stored in this browser.
+
+### Preview player, status cards and progress panel
+
+The video loads in a player with controls. A badge top-left shows the preset and current action (for example "Film Trailer Punch · Ready") and a badge bottom-right the active action. Above the player the header shows the video title, its ID and a Processing preview updated pill, plus a Connected Pipeline card with the current preset. Below it three cards show Duration (m:ss), Resolution and Estimated Time (about one minute per five seconds of video). In the sidebar the progress panel shows the current status (for example Exporting master video, Ready), a percentage bar and a step list (Scene Detection, Highlight Detection, Clip Generation, Subtitles, Final Export).
+
+**Why use it:** Check the source, follow an export while it runs and see what the studio is doing.
+
+**You need:** A loaded video.
+
+**Watch out:** If the file cannot be played the toast says Could not load video preview. The step list is a fixed display and does not tick off per real step; rely on the percentage and status text.
+
+### Repo Handlers list
+
+In the sidebar, a Repo Handlers box lists Open Higgsfield and Rendiv, each with a short description and a connected badge.
+
+**Why use it:** Information about the render pipeline names used by the page.
+
+**You need:** None.
+
+**Watch out:** Informational only; the badges are fixed labels, not a live connection check, and nothing here can be clicked.
 
 ## How to use it
 

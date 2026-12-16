@@ -9,14 +9,25 @@ import { prefersReducedMotion } from './landingVideo.js';
 
 const SLUGS = new Set(CLIPS.slugs || []);
 
+// Studios whose preview loop ships with the site (public/) instead of the tour-videos bucket: the ones listed under
+// `local` in studioClips.json (e.g. SmartAgentSDR), plus the Timeline Editor's, which is cut from its feature demos by
+// scripts/timeline-demo/publish-clips.mjs.
+const LOCAL = { ...(CLIPS.local || {}), 'timeline-editor': '/timeline-demo/timeline-editor-preview.mp4' };
+
+/** True when the visitor asked their browser to save data: the previews stay as stills. */
+function saveData() {
+  try { return Boolean(globalThis.navigator?.connection?.saveData); } catch { return false; }
+}
+
 /** URL of a studio's preview clip, or null when it has none. */
 export function clipUrl(slug) {
+  if (LOCAL[slug]) return LOCAL[slug];
   return SLUGS.has(slug) ? `${CLIPS.base}/${slug}.mp4` : null;
 }
 
 /** Start the preview in a tile. `tile` is the button; the clip goes inside its [data-clip-frame]. */
 export function startClip(tile) {
-  if (!tile || prefersReducedMotion()) return;
+  if (!tile || prefersReducedMotion() || saveData()) return;
   const frame = tile.querySelector('[data-clip-frame]');
   const src = clipUrl(tile.getAttribute('data-demo-slug'));
   if (!frame || !src) return;

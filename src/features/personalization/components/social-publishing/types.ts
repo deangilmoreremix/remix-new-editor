@@ -13,6 +13,8 @@ export interface Asset {
   script?: string;
   studio?: string;
   aspectRatio?: string;
+  /** The business/brand the post was made for (the Personalization Modal's brand block); starts the thumbnail designer's Personalize tab. */
+  personalization?: Record<string, unknown>;
 }
 
 export interface ThumbnailState {

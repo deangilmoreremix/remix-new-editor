@@ -30,6 +30,7 @@ npm run verify:upstream -- /tmp/upstream
 | `src/lib/api/client/auth/refreshToken.ts` | with `HOST_SESSION`, refreshing re-reads the host token |
 | `src/lib/api/client/Request.ts` | with `HOST_SESSION`, a "confirm it is you" demand is met by taking the host session again (no dialog); tests in `Request.hostReauth.test.ts` |
 | `src/lib/api/hooks/auth/useLogout.ts` | with `HOST_SESSION`, logout also signs out of the host |
+| `src/lib/hostSessionAccess.ts`, `src/lib/hostSession.ts`, `src/lib/api/client/Request.ts` | SmartVideo paid access: the backend's 403 `not_entitled` (at the exchange or later) is shown as "needs SmartVideo full access" with no retry, and posted to the host studio (`{source:"smartwarmupai", type:"not_entitled"}`, same origin), which shows its upgrade screen. Tests in `hostSession.test.ts` |
 | `UPSTREAM.md` | added: this file |
 
 ## Demo mode (no backend)

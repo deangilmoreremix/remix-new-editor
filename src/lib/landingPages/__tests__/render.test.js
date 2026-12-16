@@ -106,6 +106,23 @@ describe('mountVideoPage', () => {
     expect(track).toHaveBeenCalledWith('abc12345', { kind: 'view', contactId: 'contact_01' });
   });
 
+  it('records nothing with Do-Not-Track or consent off, and does not tie events to the contact with an essential-only choice', async () => {
+    window.history.replaceState(null, '', '/p/abc12345?c=contact_01');
+    const run = async (consent) => {
+      const track = vi.fn(); const heat = vi.fn();
+      const root = document.createElement('div');
+      await mountVideoPage(root, 'abc12345', { fetchPage: async () => page({ ...defaultConfig('clean'), headline: 'Hi {{firstname}}' }), fetchTokens: async () => ({ firstname: 'Ann' }), recordEvent: track, recordHeat: heat, consent: () => consent });
+      return { track, root };
+    };
+    const off = await run('off');
+    expect(off.track).not.toHaveBeenCalled();
+    expect(off.root.textContent).toContain('Ann'); // the page still personalizes
+    const anon = await run('anonymous');
+    expect(anon.track).toHaveBeenCalledWith('abc12345', { kind: 'view', contactId: null });
+    const full = await run('full');
+    expect(full.track).toHaveBeenCalledWith('abc12345', { kind: 'view', contactId: 'contact_01' });
+  });
+
   it('reports the video player to the video analytics when the page video is linked, and not otherwise', async () => {
     const analytics = { onPlayerChange: vi.fn() };
     const linked = document.createElement('div');

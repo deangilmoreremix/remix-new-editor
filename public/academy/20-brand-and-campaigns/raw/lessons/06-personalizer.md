@@ -82,7 +82,7 @@ Click Save Canvas to keep your work in this browser, then Export HTML for a stan
 
 ## What it is
 
-Personalizer is a visual canvas editor. You add elements (Heading, Text, Image, Button, Form, Video, Spacer, Container) from the left sidebar, position them freely, and type tokens like {{firstName}} or {{company}} into text and link fields. Choose an Active Contact and the canvas shows the page with that person's details filled in; Preview Personalized refreshes it and Export HTML produces a standalone page. A Personalization hub in the sidebar holds client profiles, an asset library, AI Assist and website discovery. Content sent from other studios arrives as a Source panel with a Return button. The same personalization system (a modal with Find My Brand, Find Local Business, client profile, assets, prompt and engine sections) powers the Personalize buttons in other studios.
+Personalizer is a visual canvas editor. You add elements (Heading, Text, Image, Button, Form, Video, Spacer, Container) from the left sidebar, position them freely, and type tokens like {{firstName}} or {{company}} into text and link fields. Choose an Active Contact and the canvas shows the page with that person's details filled in; Preview Personalized refreshes it and Export HTML produces a standalone page. A Personalization hub in the sidebar holds client profiles, an asset library, AI Assist and website discovery. Content sent from other studios arrives as a Source panel with a Return button. The top bar also has Personalize (the personalization window, also used by the Personalize buttons in other studios), Video Pages and Record a video. The personalization window opens in Simple Mode with four steps (Find your business, Your video, Personalize, Preview and approve), and an Advanced Editing toggle adds the tabs Client, Assets, Full Body Recast and Overlays & Create. Its result view has Prompt, Images or Videos, and (when your words contain {{tokens}}) an Email tab that builds one merge-tag link for an email campaign.
 
 **Best for:** Marketers, agencies and freelancers who need many personalized variants of one page or creative, each filled with a contact's or client's own name, company, logo and offer.
 
@@ -107,6 +107,18 @@ Personalizer is a visual canvas editor. You add elements (Heading, Text, Image, 
 - Personalization hub: client profiles, asset library, AI Assist, Discover from website
 - Source panel with Return to <studio> and Dismiss Source for content sent from other studios
 - Delete or Backspace removes the selected element
+- Drag tiles onto the canvas, move and resize elements, double-click text to edit, × button to delete.
+- Clear Canvas button with a confirmation prompt.
+- Social profile tokens such as {{social.linkedin.url}} from the active profile.
+- Personalize and Video Pages buttons in the top bar (Video Pages opens the landing page picker with your newest video or picture).
+- Record a video button: opens the Recorder studio.
+- Personalization window: Simple Mode in four steps with an optional free Captions panel in Step 3, or Advanced Editing.
+- Email tab: one merge-tag link for Mailchimp, Klaviyo, HubSpot and other providers, with recipient id, UTM, a checklist, an email snippet and one link per saved lead.
+- Optimize assets (Step 1): finds duplicate, blurry and small pictures, likely logos and products and a suggested brand palette, with product crop and optional text reading, all on this device.
+- Check my video (Step 2): scene changes, sharpness, brightness, loudness, clipping and silent pauses, plus one-click Fix audio, Voice clarity, Improve video and background looks.
+- Follow the subject: tracks the main person or object so the crop follows it and overlays move out of its way, with Undo and approval for layers you placed or locked.
+- One-click fixes and Final checks (Step 4): fixes for placement, readability, cropping, audio and assets, a checklist that says what was verified, safe-zone guides for social apps, and a block on unfilled {{tokens}}.
+- Captions tools: translate captions keeping their timing and the original, find words, suggested chapters, highlights and cuts, with captions that stay off the subject.
 
 ## Modes
 
@@ -217,13 +229,117 @@ When another studio sends content here, a Source section lists the fields. Retur
 
 ### Personalization modal in other studios
 
-Personalize buttons in other studios open a full-screen modal. It has sections Overview, Discovered, Client Assets, Saved Assets, Preview, Business, Prompt, Output, Mode and Engine. You can pick Me, My Business or Client, save a client ('Save Client' or 'Update Client'), write a prompt and click Personalize Prompt, then generate. Output choices include Prompt, Video or Image, and Everything (prompt plus media plus assets plus CTA). Modes include Face Only, Full Presenter, Recreate For Client and Complete Personalization for video, and Keep This Design, Replace Face, Replace Person, Recreate For Client and Complete Personalization for images. The Engine section offers SmartVideo Recommended plus aspect ratio, resolution, quality and duration selectors.
+Personalize buttons in other studios open a full-screen modal. It opens in Simple Mode with four steps: Find your business, Your video, Personalize and Preview and approve. The Advanced Editing button switches to the tabs Client (Find business, Profile), Assets (Your assets, Found on website, Business content), Full Body Recast, and Overlays & Create (Overlays, Prompt, Output & engine); the same button then reads Simple Mode. You can pick Me, My Business or Client, save a client ('Save Client' or 'Update Client'), write a prompt and click Personalize Prompt, then generate. Output choices include Prompt, Video or Image, and Everything (prompt plus media plus assets plus CTA). Modes include Face Only, Full Presenter, Recreate For Client and Complete Personalization for video, and Keep This Design, Replace Face, Replace Person, Recreate For Client and Complete Personalization for images. The Engine section offers SmartVideo Recommended plus aspect ratio, resolution, quality and duration selectors.
 
 **Why use it:** Turn a demo or creative into a version for a specific business.
 
 **You need:** Business or client details and assets.
 
 **Watch out:** Results show Original and Personalized side by side; failures say 'We Could Not Complete This Personalization' while keeping your inputs.
+
+### Place, move, resize and delete elements
+
+Besides clicking an element in the sidebar, you can drag its tile from the sidebar onto the canvas (a dashed outline shows the drop area) and it lands where you let go. Click an element to select it (it gets a highlighted outline and its Properties panel opens). Heading and Text elements are edited right on the canvas: double-click and type. Selected or hovered elements show a small red × button at the top-right corner to delete them, and pressing Delete or Backspace removes the selected element (toast "Element deleted") unless you are typing in a field. Where the drag library loads, elements can be dragged to move them and pulled by their right or bottom edge to resize them (never smaller than 40 px).
+
+**Why use it:** Lay out the page by hand instead of typing numbers.
+
+**You need:** None
+
+**Watch out:** Dragging and edge-resizing depend on a helper script loading; if it is missing you can still place elements and set X, Y, Width and Height in the Properties panel. Dragged positions are limited to 0-95 percent of the canvas.
+
+### Clear Canvas
+
+The "Clear Canvas" button in the Actions group removes every element after you confirm "Clear all elements from the canvas?".
+
+**Why use it:** Start a fresh layout quickly.
+
+**You need:** Confirm the prompt
+
+**Watch out:** It clears the canvas on screen. A canvas you saved earlier with Save Canvas stays in your browser until you save over it.
+
+### Social profile tokens
+
+When the active profile has social profiles (for example LinkedIn or GitHub), extra token chips appear below a divider in the Tokens list, one for each platform and field: {{social.<platform>.username}} and {{social.<platform>.url}}. The chip tooltip reads for example "Linkedin url". Click one with an element selected to add it, like any other token.
+
+**Why use it:** Insert a contact's own social handle or link into a page or button.
+
+**You need:** A profile with social profiles saved
+
+**Watch out:** The chips only appear for profiles that have social profiles. If no element is selected the toast says "Select an element first"; elements without text, link or image fields say "This element type does not support tokens".
+
+### Personalize and Video Pages buttons
+
+In the top bar, Personalize (its label becomes the first name of your active contact) opens the personalization window. Next to it, Video Pages (tooltip 'Put this video or picture on a landing page') opens the landing page picker with your newest video or picture already loaded: the latest one made in this session, otherwise the newest in your generation history. The Personalizer has no finished video of its own to pass, so it never sends the canvas.
+
+**Why use it:** Turn something you already made into a landing page without leaving the Personalizer.
+
+**You need:** A video or picture made earlier (in any studio) for Video Pages; a contact for Personalize.
+
+**Watch out:** Video Pages uses your newest creation, not what is on the canvas. If you have never made anything, the picker starts from its upload chooser.
+
+### Record a video
+
+The 'Record a video' button in the top bar (tooltip 'Open the Recorder to record your screen and camera') opens the Recorder studio (#/recorder) as an ordinary page. There you record, edit and export a video.
+
+**Why use it:** Make a video for your page or email without leaving the app.
+
+**You need:** Camera, microphone or screen permission in the Recorder.
+
+**Watch out:** It only opens the Recorder: the exported video is not sent back to the canvas. 'Use this video' appears only when the Recorder is opened from Video Outreach, so download the export and add it yourself (for example as a Video element's Source URL).
+
+### Simple Mode steps in the personalization window
+
+Step 1 'Find your business' takes a business name, website, type or city and finds its assets (logo, social links); 'Find business assets' reads the website. Step 2 'Your video' picks a demo video or your own ('Use this video'; an uploaded video stays in this browser preview). Step 3 'Personalize' sets the Headline, Call to action and Business name, 'Shade behind text' and 'Personalize automatically', and has the optional Captions panel. Step 4 'Preview and approve' shows the preview; after 'Approve this personalization' you can 'Render branded video', set 'Opening and closing scenes', 'Remove branding' and 'Also export other shapes'.
+
+**Why use it:** Get a branded, personalized video in four guided steps.
+
+**You need:** A business (name or website) and a video.
+
+**Watch out:** Step 1 says 'Pick or enter your business to continue.' until a business is chosen. Step 2 says 'Choose a video to brand.' until a video is chosen.
+
+### Captions (optional) in Step 3
+
+Step 3 has a 'Captions (optional)' panel marked 'Free · no credits'. 'Open Caption Studio' opens the on-device Caption Studio on your video; apply it with 'Use these captions in the video'. Once captions exist the button reads 'Edit in the Caption Studio' and you can 'Download .srt', 'Download .vtt', 'Download .txt' or 'Download .ass', 'Copy text', 'Remove captions', and 'Move them clear' when the captions cover other text. You can keep editing them in Step 4.
+
+**Why use it:** Add animated captions now, without leaving the window or paying credits.
+
+**You need:** A video with speech (or your own subtitles).
+
+**Watch out:** Captions are made on your device from the video's speech; without a video it says 'Add a video first. The Caption Studio writes captions from its speech.' A project keeps at most 200 caption lines; extra lines are left out and it tells you.
+
+### Email tab and merge-tag links
+
+When the personalized result contains {{tokens}}, the result window has an Email tab. Paste your published video's link under 'Video link' (remembered in this browser), pick the 'Email provider' and 'Copy link': you get one link with your provider's merge tags (for example firstName and company) that the provider fills in for each recipient when it sends. The list has Mailchimp, ActiveCampaign, Klaviyo, HubSpot, Constant Contact, Brevo, MailerLite, Kit, GetResponse, Campaign Monitor, Salesforce Marketing Cloud, AWeber, Drip, Zoho Campaigns and 'Custom (your own format)' (set 'Starts with', 'Ends with' and optional field names such as firstName=FirstName), plus 'More providers (not checked)'. 'Preload video' can be switched off. 'Campaign options' has a 'Recipient id tag (to see views per recipient)', a 'Campaign name for analytics (UTM, optional)' and 'Put email and phone in the link (they will be visible in the URL)'. A 'Before you send' list checks the recipient id, that every token has a field in your provider, that every token has a fallback (write {{d firstName "there"}}) and offers 'Preview as a recipient ↗'. 'Email snippet' gives HTML with a picture or button that opens the video (optional poster image URL) with 'Copy snippet'. 'One link per saved lead' loads your saved leads ('Load saved leads') and 'Download CSV (N)' saves personal-links.csv with a link per lead.
+
+**Why use it:** Send one personalized video to a whole email list from your own email tool.
+
+**You need:** A published video link (https), a personalized result with {{tokens}}, and an email provider.
+
+**Watch out:** Without tokens it says to use {{tokens}} such as {{firstName}}. Image tokens cannot be merge tags and are left out. Providers under 'More providers (not checked)' are not checked against their own docs: send yourself a test. Email and phone are left out of the link unless you tick the box. The link must point to a page that reads token values from the link. Saved leads need sign-in ('Sign in to use your saved leads.'). When the sender has stored a recipient's details, the watch page looks them up from the recipient id instead of the address.
+
+### Optimize assets, duplicates and brand colours
+
+In Step 1, 'Optimize discovered assets' checks the found pictures on your device and lists near-duplicates, blurry or small ones, likely logos and products, and a suggested brand palette. Nothing changes until you choose: 'Hide duplicates' only hides them (Restore all brings them back), 'Use these brand colours' asks before replacing your colours, and 'Assign best pictures to the video' only fills empty slots. 'Detect product' and 'Crop to product' add a cropped copy and keep the original; Advanced adds 'Crop by hand'. 'Read text' reads words in a picture after you agree to a one-time download; prices and offers must be ticked as accurate before they can be copied.
+
+**Why use it:** Pick the best pictures quickly without losing any original.
+
+### Check my video, audio and pauses
+
+In Step 2, 'Analyze video' samples frames and the sound on your device and reports scenes, sharpness, brightness, loudness, clipping and long pauses. 'Fix audio' only lowers a clipping sound, 'Voice clarity' makes a cleaner voice track (low-cut, presence and even levels, not AI noise removal) and 'Undo' restores the original, 'Improve video' applies a gentle look over a neutral one, and 'Blur / Brand colour / Brand gradient' use the in-browser background removal. Pauses are suggestions only: nothing is cut, and you can copy or download the list. 'Time overlays to scenes' times only overlays you have not timed yourself.
+
+**Why use it:** Catch distorted sound, soft footage and dead air before you approve.
+
+### Follow the subject
+
+'Track the subject' finds the main person or object in sampled frames with a free on-device detector (it asks before downloading it) and shows how many frames it was found in. 'Make the crop follow the subject' moves the crop of narrow video shapes, and 'Keep overlays clear of the subject' adds keyframes that move overlays away. Locked, hand-placed or already keyframed layers are only changed if you tick them in Advanced, and Undo restores everything. The crop is re-planned for each shape when you change shape or export other formats.
+
+**Why use it:** Keep faces and products visible in 9:16, 1:1 and 4:5 versions.
+
+### One-click fixes, final checks and safe zones
+
+Step 4 has 'One-click fixes' for placement, readability, cropping, audio and assets with 'Fix all safe issues', 'Review all' and one Undo; a fix whose check was not run says 'not checked'. 'Final checks' lists what was verified, flags overlays that cover the subject or text inside a picture, and blocks Approve and export while a raw placeholder such as {{firstname}} remains; you choose the replacement text. 'Show guides for' draws a social app's covered area on the preview, as an estimate, and Advanced lets you adjust the margins.
+
+**Why use it:** Publish with nothing hidden under app buttons and no raw placeholders.
 
 ## How to use it
 

@@ -108,7 +108,7 @@ export function ScenesPanel({ assets, timeline, currentTime, commit }: Props) {
           {videos.length === 0 && <option value="">No videos in the media pool</option>}
           {videos.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
         </select>
-        <label style={{ fontSize: 10.5 }} title="Lower finds more cuts">sensitivity <input type="range" min={0.1} max={0.6} step={0.05} value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} style={{ width: 60 }} /></label>
+        <label style={{ fontSize: 10.5 }} title="Lower finds more cuts">sensitivity <input data-help="edit scenes sensitivity" type="range" min={0.1} max={0.6} step={0.05} value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} style={{ width: 60 }} /></label>
         {!busy && <button data-testid="scene-detect" style={S.btnOn} disabled={!asset} onClick={detect}>Detect scenes</button>}
         {busy && <button data-testid="scene-cancel" style={S.btn} onClick={() => jobs.cancel(`scenes:${assetId}`)}>Cancel ({Math.round(progress * 100)}%)</button>}
       </div>

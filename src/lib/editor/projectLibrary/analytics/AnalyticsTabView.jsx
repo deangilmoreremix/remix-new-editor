@@ -49,7 +49,7 @@ export default function AnalyticsTabView({ client, projectRow, createPlayer, now
       <div className="sv-analytics sv-editor"><div className="sv-card" role="alert">
         <h3>Analytics could not be loaded</h3>
         <p className="sv-subtitle">{error}</p>
-        <button type="button" className="sv-primary-btn" onClick={load}>Try again</button>
+        <button type="button" className="sv-primary-btn" data-help="analytics try again" onClick={load}>Try again</button>
       </div></div>
     );
   }
@@ -59,7 +59,7 @@ export default function AnalyticsTabView({ client, projectRow, createPlayer, now
       <div className="sv-analytics sv-editor"><div className="sv-card">
         <h3>Publish this video to see analytics</h3>
         <p className="sv-subtitle">Analytics come from viewers of the hosted video page, where clicks, calls and forms can be measured. An exported MP4 file cannot report them. Your editable project is kept when you publish.</p>
-        {onPublish && <button type="button" className="sv-primary-btn" onClick={onPublish}>Publish video <span>→</span></button>}
+        {onPublish && <button type="button" className="sv-primary-btn" data-help="analytics publish video" onClick={onPublish}>Publish video <span>→</span></button>}
       </div></div>
     );
   }

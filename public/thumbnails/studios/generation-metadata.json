@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-19T15:57:50.567Z",
+  "generated": "2026-12-09T09:45:39.674Z",
   "results": [
     {
       "id": "audio",
@@ -217,6 +217,34 @@
       "path": "public/thumbnails/studios/motion-director.webp",
       "size": 3245936,
       "imageUrl": "https://cdn.muapi.ai/outputs/generated/60b9c1a3-c3a3-45f6-a22f-7deeab6fed5a_c975e874.png"
+    },
+    {
+      "id": "smartwarmupai",
+      "success": true,
+      "path": "public/thumbnails/studios/smartwarmupai.webp",
+      "size": 3245936,
+      "imageUrl": "https://cdn.muapi.ai/outputs/generated/5888df7f-3deb-44b2-b3ae-6cc67f324c3b_383a250d.png"
+    },
+    {
+      "id": "smartviddownloader",
+      "success": true,
+      "path": "public/thumbnails/studios/smartviddownloader.webp",
+      "size": 3245936,
+      "imageUrl": "https://cdn.muapi.ai/outputs/generated/817a9166-6530-4136-9927-f387ab058d44_469b67a9.png"
+    },
+    {
+      "id": "agentsdr",
+      "success": true,
+      "path": "public/thumbnails/studios/agentsdr.webp",
+      "size": 3245936,
+      "imageUrl": "https://cdn.muapi.ai/outputs/generated/469bf0c9-1e75-44ef-a322-ac6be96a7b08_a552b566.png"
+    },
+    {
+      "id": "smart-video-studio",
+      "success": true,
+      "path": "public/thumbnails/studios/smart-video-studio.webp",
+      "size": 3245936,
+      "imageUrl": "https://cdn.muapi.ai/outputs/generated/ea82def9-f340-4b85-92ae-eb7a3baba733_1f487c13.png"
     }
   ]
 }

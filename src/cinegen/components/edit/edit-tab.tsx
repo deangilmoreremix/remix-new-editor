@@ -39,6 +39,8 @@ import { useNativeTimelineVideo } from './use-native-timeline-video';
 import { isHtmlOnlyAsset } from '@cinegen/lib/editor/visual-playback-state';
 import {
   calculateTimelineDuration,
+  paddedSequenceDuration,
+  viewerEndTime,
   addTrack,
   createDefaultTimeline,
   updateClipProperties,
@@ -223,6 +225,7 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
   } = usePlaybackEngine(playTimeline, state.assets, {
     initialProxyMode,
     onProxyFallbackRequest: handleProxyFallbackRequest,
+    playbackEnd: viewerEndTime(timeline, state.overlays), // [remix] play stops where the viewer shows the end (no 30 s of empty tail)
   });
 
   const hasHtmlOnlyActiveVisuals = useMemo(() => engineActiveClips.some((entry) => (
@@ -355,7 +358,7 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
   }, [layout.sourceViewerVisible, nativeVideoAvailable]);
 
   // Add padding past last clip so playhead can seek beyond
-  const sequenceDuration = Math.max(timeline.duration + Math.max(10, timeline.duration * 0.5), 1);
+  const sequenceDuration = paddedSequenceDuration(timeline.duration);
 
   // Mute/solo for UI display only (dimming muted track headers)
   const mutedTrackIds = useMemo(() => {
@@ -739,9 +742,11 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
     if (!sourceViewerEntry) return null;
     return state.assets.find((asset) => asset.id === sourceViewerEntry.asset.id) ?? null;
   }, [sourceViewerEntry, state.assets]);
+  const onRangeLoop = useCallback((on: boolean) => engine.setRangeLoop(on), [engine]);
   const stage1 = useStage1Editing({
     timeline, dispatch, selectedClipIds, setSelectedClipIds, currentTime, seek, isPlaying, play, pause, setSpeed,
     sourceAsset: sourceViewerEntry ? resolvedSourceViewerAsset : null, sourceVisible: layout.sourceViewerVisible,
+    onRangeLoop, // [remix] range loop keeps the padded stop so it can wrap
   });
   const sourceViewerNativeVideoEnabled = nativeVideoAvailable
     && activeTool !== 'mask'
@@ -1198,7 +1203,7 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
           activeClip={activeClip ? (timeline.clips.find((c) => c.id === activeClip.id) ?? activeClip) : null}
           currentTime={currentTime}
           onSeek={seek}
-          duration={sequenceDuration}
+          duration={viewerEndTime(timeline, state.overlays)}
           isPlaying={isPlaying}
           onPlayPause={togglePlayPause}
           proxyMode={proxyMode}

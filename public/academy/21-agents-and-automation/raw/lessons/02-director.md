@@ -102,6 +102,10 @@ Director (also labelled DIRECTOR - AI Agentic Editor - REASONING ENGINE on the p
 - Inline mini-forms for agents that need extra input (for example voice text, two video URLs or a collection id).
 - Chat history is remembered in your browser; Clear Chat resets it.
 - Automatic retry for network errors, 429 and 5xx responses (up to 3 attempts).
+- All 48 agents named by category: Analysis, Search, Extract, Translate, Accessibility, Enhance, Audio, Edit, Create, Social.
+- Video preview player for the video opened from the Render studio.
+- ACTIVE AGENTS shows the running agent; RECENT ACTIONS lists the last 10 commands and re-fills the command box when clicked.
+- Suggestion chips and keyword hints appear when a command matches no agent.
 
 ## Modes
 
@@ -191,6 +195,46 @@ Clear Chat wipes the saved conversation and restores the greeting. The back arro
 
 **Watch out:** Chat history is stored in this browser only.
 
+### The 48 agents by category
+
+Every agent card shows an icon, a name and a one-line description. Analysis: Video Summarizer, Scene Detector, Comparison Agent, Sales Assistant. Search: Video Search, Keyword Search & Compilation, Visual Search. Extract: Clip Creator, Highlight Extractor, Automated Video Highlights. Translate: Video Dubbing. Accessibility: Subtitle Generator, Subtitle Agent. Enhance: B-Roll Adder, Video Enhancer, Color Correction, Video Stabilize, Profanity Remover, Brand Elements. Audio: Voiceover, Voice Cloning, Gen AI Audio Overlays, AI Voiceovers. Edit: Video Editor, Speed Control, Reverse Video. Create: Content Compiler, Meme Generator, Music Video Maker, Trailer Creator, Compilation Builder, Preview Generator, Montage Builder, Story Builder, Intelligent Output Formatting, Thumbnail Agent, Text to Movie, Storyboarding Agent, Faceless Video Creator, AI Ad Films, Trailer Narration, Kids Storyteller, Year in Frames, Dynamic Ads Generator, Intro/Outro Maker. Social: Social Media Clip, Slack Agent, TikTok Lyric Video.
+
+**Why use it:** Know what each agent is called and which job it does before you run it.
+
+**You need:** A loaded video to run any of them.
+
+**Watch out:** Several agents share the same underlying tool (for example the compile agents), so results can look alike. The agents use your VideoDB and OpenAI keys from Settings; if one is missing you see 'Missing API key. Add your VideoDB + OpenAI keys in Settings to use <agent>.'
+
+### Video preview and loading a video
+
+The centre of the page shows the video Director is working on in a player with standard controls. The video comes from the Render studio: open Director from there (the video address is passed to it). With nothing loaded the player area says 'No video loaded' and 'Open Director with a video URL to load a video'. The header shows 'DIRECTOR', the agent count and a REASONING ENGINE badge, and the chat is labelled 'Powered by VideoDB'.
+
+**Why use it:** Check the source video while you choose and run agents.
+
+**You need:** A video opened from the Render studio.
+
+**Watch out:** There is no upload box on this page; without a loaded video every agent card, quick action and command is refused with 'No video loaded'.
+
+### ACTIVE AGENTS and RECENT ACTIONS
+
+In the left panel, ACTIVE AGENTS lists the agent currently running with a pulsing dot (otherwise 'No agents running'). RECENT ACTIONS lists the commands you ran, newest first, each with a tick and the agent name (otherwise 'No actions yet'). Clicking a recent action puts its command back into the command box so you can run it again.
+
+**Why use it:** See what is running and repeat a command quickly.
+
+**You need:** None.
+
+**Watch out:** Only the last 10 actions are kept, and each command is shortened to about 30 characters on screen. This list is not saved when you leave the page (unlike the chat history).
+
+### Agent suggestion chips
+
+When your sentence matches no agent, the reply lists suggestion chips for agents you can click to run, and a hint 'Or try keywords like: summarize, search, clip, subtitle, highlight, scene, speed, color, stabilize'.
+
+**Why use it:** Find the right agent when you do not know its keyword.
+
+**You need:** A loaded video to run the chosen agent.
+
+**Watch out:** Clicking a chip without a loaded video gives 'Please open Director with a video URL before running <agent>.'
+
 ## How to use it
 
 1. Open Director from the Render studio so a video is loaded.
@@ -265,7 +309,7 @@ Add subtitles for viewers who watch without sound.
 
 - **No video loaded**: Agent cards will not run and show 'No video loaded'. Workaround: Go to the Render studio, load a video, then open Director from there.
 - **Keyword matching**: A sentence without a recognised keyword gets 'I couldn't match that to a specific agent'. Workaround: Click an agent card or use words like summarize, subtitle, dub, highlight, shorts, color or stabilize.
-- **Plan required**: Without an active plan you see 'This feature requires an active subscription. Please check your plan in Settings.' Workaround: Check or upgrade your plan.
+- **Plan required**: Anyone can look around Director, but running an agent needs SmartVideo full access. Without it the upgrade screen opens and the chat says 'Running Director agents needs SmartVideo full access. Sign in or upgrade to continue.' Workaround: Sign in with the SmartVideo account you bought with, or upgrade in that screen.
 
 ## Troubleshooting
 

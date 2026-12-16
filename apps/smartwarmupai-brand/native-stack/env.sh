@@ -8,6 +8,8 @@ export MAIL_TRANSPORT=smtp EMAIL_NAME='Warmbly Dev' EMAIL_ADDRESS=dev@warmbly.lo
 export API_HOST=0.0.0.0:8080 FORMS_DOMAIN=localhost:8090 PORTAL_DOMAIN=localhost:8095 PORTAL_EDGE_TOKEN=local-dev-portal-edge-token-0123456789abcdef GIN_MODE=release
 export APP_URL=http://localhost:5173 CORS_ALLOW_ORIGINS=http://localhost:5173 WEBSOCKET_URL=ws://localhost:4000/socket/websocket AUTH_SECRET=local-dev-auth-secret-minimum-32-characters-long
 export EMAIL_BRAND_NAME=SmartWarmupAI
+# Local development has no Clerk login, so the SmartVideo paid-access gate is off (the backend accepts this only with APP_ENV=dev).
+export SMARTVIDEO_ENTITLEMENT=off
 export TRACKING_DOMAIN=localhost:3000 AUTH_LOGIN_CODE=off INTERNAL_API_TOKEN=local-dev-internal-token MAILVENDOR_SANDBOX_URL=
 mkdir -p /tmp/warmbly-blobs
 export GEODB_PATH=data/GeoLite2-City.mmdb

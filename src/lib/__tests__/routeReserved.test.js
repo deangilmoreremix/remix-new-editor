@@ -8,7 +8,7 @@ import { isKnownPage } from '../router.js';
 // must never take one, or its clean URL would be swallowed.
 const RESERVED = [
   'api', 'assets', 'media', 'thumbnails', 'hyperframes', 'studios', 'openthorn', 'smartwarmupai-app',
-  'smartwarmupai-help', 'workbench-app', 'motion-agent', 'director-api', 'export-runner', 'code-preview',
+  'smartwarmupai-help', 'smartagentsdr-help', 'workbench-app', 'motion-agent', 'director-api', 'export-runner', 'code-preview',
   'watch', 'v', 'p', 'vidbee', 'static', 'sw.js', 'manifest.json', 'robots.txt', 'sitemap.xml',
 ];
 

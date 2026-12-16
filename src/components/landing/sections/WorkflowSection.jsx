@@ -4,7 +4,7 @@ import { videoSlot, mountLandingVideos } from '../common/landingVideo.js';
 const STEP_CLIPS = [
   ['c02-apps-hub', 'The apps hub'],
   ['c03-model-picker', 'Choosing a model in Video Studio'],
-  ['c11-vfx-effects', 'AI VFX and Effects studios'],
+  ['c11b-ai-vfx', 'AI VFX Studio'],
   ['c06-director', 'The Director studio'],
   ['c12-templates', 'The template library']
 ];

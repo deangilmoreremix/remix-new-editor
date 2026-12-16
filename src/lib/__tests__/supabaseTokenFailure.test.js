@@ -39,3 +39,35 @@ describe('getSupabaseAccessToken failure reasons', () => {
     expect(r.reason).toBeNull();
   });
 });
+
+// An exchange still running when the account changes must never hand its token to the next account.
+describe('getSupabaseAccessToken across an account switch', () => {
+  beforeEach(() => {
+    vi.resetModules();
+    try { sessionStorage.clear(); } catch { /* ignore */ }
+  });
+  afterEach(() => { delete window.Clerk; vi.unstubAllGlobals(); });
+
+  it('does not share a pending exchange with another account, and drops one whose account changed', async () => {
+    const tokenFor = (sub) => `h.${btoa(JSON.stringify({ sub, exp: Math.floor(Date.now() / 1000) + 3600 }))}.s`;
+    let releaseA;
+    const aPending = new Promise((r) => { releaseA = r; });
+    window.Clerk = { user: { id: 'user_a' }, session: { getToken: async () => 'clerk-a' } };
+    vi.stubGlobal('fetch', vi.fn(async (_url, opts) => {
+      if (opts.headers.Authorization === 'Bearer clerk-a') {
+        await aPending;
+        return { ok: true, status: 200, json: async () => ({ token: tokenFor('user_a'), expires_in: 3600 }) };
+      }
+      return { ok: true, status: 200, json: async () => ({ token: tokenFor('user_b'), expires_in: 3600 }) };
+    }));
+    const m = await import('../supabase.js');
+    const forA = m.getSupabaseAccessToken();
+    await new Promise((r) => setTimeout(r, 0));
+    window.Clerk = { user: { id: 'user_b' }, session: { getToken: async () => 'clerk-b' } };
+    const forB = await m.getSupabaseAccessToken();
+    expect(forB).toBe(tokenFor('user_b'));
+    releaseA();
+    expect(await forA).toBeNull();
+    expect(await m.getSupabaseAccessToken()).toBe(tokenFor('user_b'));
+  });
+});

@@ -8,8 +8,17 @@ import type { PlayerRef } from '@remotion/player'
  */
 export const previewPlayerRef = createRef<PlayerRef>()
 
+/**
+ * Frames the personalized video is shifted by in the player's timeline (the length of library intros placed before it). Callers
+ * give frames of the personalized composition itself, so `seekPreviewTo` adds this to land on the same moment.
+ */
+let previewFrameOffset = 0
+export const setPreviewFrameOffset = (frames: number) => {
+  previewFrameOffset = Math.max(0, Math.round(frames) || 0)
+}
+
 export const seekPreviewTo = (frame: number) => {
-  previewPlayerRef.current?.seekTo(Math.max(0, Math.round(frame)))
+  previewPlayerRef.current?.seekTo(Math.max(0, Math.round(frame) + previewFrameOffset))
 }
 
 export const togglePreviewPlay = () => {

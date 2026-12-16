@@ -71,3 +71,25 @@ describe('speech model manager', () => {
     expect(caches.store.size).toBe(1);
   });
 });
+
+describe('storageSummary', () => {
+  it('says how much of the allowance this site uses, from the browser\'s own estimate', async () => {
+    const { storageSummary } = await import('../modelManager.js');
+    const r = await storageSummary({ nav: { storage: { estimate: async () => ({ usage: 350e6, quota: 5e9 }) } } });
+    expect(r.percent).toBe(7);
+    expect(r.text).toMatch(/350 MB of the 5\.0 GB/);
+    expect(r.text).toMatch(/models all count/);
+  });
+  it('caps the percentage and never reports nonsense', async () => {
+    const { storageSummary } = await import('../modelManager.js');
+    expect((await storageSummary({ nav: { storage: { estimate: async () => ({ usage: 2e9, quota: 1e9 }) } } })).percent).toBe(100);
+    for (const est of [{ usage: 'x', quota: 5 }, { usage: 1, quota: 0 }, { usage: -1, quota: 5 }, null]) {
+      expect(await storageSummary({ nav: { storage: { estimate: async () => est } } })).toBeNull();
+    }
+  });
+  it('gives null when the browser has no estimate or it throws', async () => {
+    const { storageSummary } = await import('../modelManager.js');
+    expect(await storageSummary({ nav: {} })).toBeNull();
+    expect(await storageSummary({ nav: { storage: { estimate: async () => { throw new Error('no'); } } } })).toBeNull();
+  });
+});

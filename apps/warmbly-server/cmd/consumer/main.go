@@ -5,6 +5,7 @@ import (
 	"github.com/warmbly/warmbly/internal/app/cloudlink"
 	"github.com/warmbly/warmbly/internal/app/consumermetrics"
 	emailverifyapp "github.com/warmbly/warmbly/internal/app/emailverify"
+	"github.com/warmbly/warmbly/internal/app/entitlement"
 	"github.com/warmbly/warmbly/internal/app/mailpush"
 	"github.com/warmbly/warmbly/internal/app/slackapp"
 	"log"
@@ -110,6 +111,16 @@ func main() {
 		log.Fatal(err)
 	}
 	log.Println("Database schema ready")
+	// SmartVideo paid access (local to this deployment, see UPSTREAM.md).
+	entitlementMode, entitlementErr := entitlement.ModeFromEnv(os.Getenv("APP_ENV"))
+	if entitlementErr != nil {
+		log.Fatalf("Refusing to start: %v", entitlementErr)
+	}
+	var smartvideoGate *entitlement.Gate
+	if entitlementMode == entitlement.ModeRequired {
+		maxAge, backgroundAge := entitlement.MaxAgesFromEnv()
+		smartvideoGate = entitlement.NewGate(entitlement.NewPGStore(primaryDB.Pool), maxAge, backgroundAge)
+	}
 
 	// Redis
 	primaryRedis, err := cfg.LoadPrimaryRedisEndpoint(ctx)
@@ -590,6 +601,9 @@ func main() {
 	}
 
 	// Inbox arrivals are mirrored into the workspace's Slack inbox channel here.
+	if smartvideoGate != nil {
+		jobsService.Entitlement = smartvideoGate
+	}
 	jobsService.SlackInbox = slackapp.NewInboxPoster(slackapp.InboxDeps{
 		Integrations: integrationServiceC, Repo: slackRepoC, Redis: redisCache.Client,
 		Threads: uniboxRepo, Tasks: taskRepo, Campaigns: campaignRepo,

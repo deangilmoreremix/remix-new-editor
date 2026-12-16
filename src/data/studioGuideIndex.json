@@ -8,7 +8,7 @@
         "slug": "ai-influencer",
         "name": "AI Influencer",
         "route": "influencer",
-        "shortDescription": "Design a consistent AI influencer and their content",
+        "shortDescription": "Design a consistent AI influencer and their content.",
         "features": 15,
         "thumbnail": "/guides/ai-influencer/overview.webp"
       },
@@ -16,7 +16,7 @@
         "slug": "brand-studio",
         "name": "Brand Studio",
         "route": "brand",
-        "shortDescription": "Paste any website URL - get your Brand DNA, on-brand campaigns, product photos and videos",
+        "shortDescription": "Paste any website URL - get your Brand DNA, on-brand campaigns, product photos and videos.",
         "features": 8,
         "thumbnail": "/guides/brand-studio/overview.webp"
       },
@@ -33,7 +33,7 @@
         "name": "Edit Studio",
         "route": "edit",
         "shortDescription": "16 AI photo tools plus 72 one-click apps: remove objects and backgrounds, reframe, ad shots, video effects and more.",
-        "features": 24,
+        "features": 25,
         "thumbnail": "/guides/edit-studio/overview.webp"
       },
       {
@@ -104,7 +104,7 @@
         "name": "Avatar Studio",
         "route": "avatar",
         "shortDescription": "Create talking avatars and lip sync videos.",
-        "features": 12,
+        "features": 13,
         "thumbnail": "/guides/avatar-studio/overview.webp"
       },
       {
@@ -120,7 +120,7 @@
         "name": "Cinema Templates",
         "route": "cinema-template",
         "shortDescription": "Ready-made cinematic templates: pick one, add your media and generate.",
-        "features": 17,
+        "features": 18,
         "thumbnail": "/guides/cinema-templates/overview.webp"
       },
       {
@@ -136,7 +136,7 @@
         "name": "Lip Sync Studio",
         "route": "lipsync",
         "shortDescription": "Make a portrait talk or re-sync any video to new audio.",
-        "features": 14,
+        "features": 15,
         "thumbnail": "/guides/lip-sync-studio/overview.webp"
       },
       {
@@ -160,7 +160,7 @@
         "name": "Video Studio",
         "route": "video",
         "shortDescription": "Create AI videos from text, images or existing videos with a large catalog of models.",
-        "features": 17,
+        "features": 18,
         "thumbnail": "/guides/video-studio/overview.webp"
       },
       {
@@ -237,7 +237,7 @@
         "slug": "asset-editor",
         "name": "Asset Editor",
         "route": "asset-edit",
-        "shortDescription": "Place, style and save the text on a campaign creative",
+        "shortDescription": "Place, style and save the text on a campaign creative.",
         "features": 14,
         "thumbnail": "/guides/asset-editor/overview.webp"
       },
@@ -245,7 +245,7 @@
         "slug": "brand-dna-editor",
         "name": "Brand DNA Editor",
         "route": "brand-dna",
-        "shortDescription": "Review and fix your brand's name, voice, messages, fonts and colors",
+        "shortDescription": "Review and fix your brand's name, voice, messages, fonts and colors.",
         "features": 9,
         "thumbnail": "/guides/brand-dna-editor/overview.webp"
       },
@@ -253,7 +253,7 @@
         "slug": "campaign-studio",
         "name": "Campaign Studio",
         "route": "campaign",
-        "shortDescription": "Pick a goal, get 4 on-brand concepts and creatives for up to 8 platforms",
+        "shortDescription": "Pick a goal, get 4 on-brand concepts and creatives for up to 8 platforms.",
         "features": 10,
         "thumbnail": "/guides/campaign-studio/overview.webp"
       },
@@ -316,8 +316,8 @@
         "slug": "personalizer",
         "name": "Personalizer",
         "route": "personalizer",
-        "shortDescription": "Build a page on a canvas and personalize it per contact with tokens.",
-        "features": 19,
+        "shortDescription": "Make a video for each business in four guided steps, with help on every control.",
+        "features": 20,
         "thumbnail": "/guides/personalizer/overview.webp"
       },
       {
@@ -332,8 +332,8 @@
         "slug": "smart-video-scheduler",
         "name": "Smart Video Scheduler",
         "route": "smart-video-scheduler",
-        "shortDescription": "Page with Calendar, Publish and Analytics tabs (preview). The Publish tab opens Publish to Social.",
-        "features": 3,
+        "shortDescription": "Plan, move and manage scheduled posts to YouTube, TikTok, Instagram and Facebook on a calendar.",
+        "features": 4,
         "thumbnail": "/guides/smart-video-scheduler/overview.webp"
       },
       {
@@ -341,8 +341,16 @@
         "name": "Smart Video Viral",
         "route": "viral",
         "shortDescription": "Continuously refreshed feed of trending AI prompts from X - copy any prompt into your studio and create.",
-        "features": 14,
+        "features": 15,
         "thumbnail": "/guides/smart-video-viral/overview.webp"
+      },
+      {
+        "slug": "smartagentsdr",
+        "name": "SmartAgentSDR",
+        "route": "agentsdr",
+        "shortDescription": "Find leads, enrich them, run email, LinkedIn and WhatsApp outreach, and manage replies in an AI CRM.",
+        "features": 14,
+        "thumbnail": "/guides/smartagentsdr/overview.webp"
       },
       {
         "slug": "smartwarmupai",
@@ -357,7 +365,7 @@
         "name": "Timeline Editor",
         "route": "timeline",
         "shortDescription": "Multi-track timeline for editing and rendering your videos, with built-in AI tools.",
-        "features": 40,
+        "features": 48,
         "thumbnail": "/guides/timeline-editor/overview.webp"
       },
       {
@@ -365,7 +373,7 @@
         "name": "Video Outreach",
         "route": "outreach",
         "shortDescription": "Record once, greet every contact by name in your own voice, and add a booking button.",
-        "features": 57,
+        "features": 66,
         "thumbnail": "/guides/video-outreach/overview.webp"
       },
       {
@@ -373,8 +381,8 @@
         "name": "Video Pages",
         "route": "video-pages",
         "shortDescription": "Turn any video into a branded landing page with a CTA, lead form and analytics.",
-        "features": 3,
-        "thumbnail": "/thumbnails/pages/placeholder.webp"
+        "features": 5,
+        "thumbnail": "/guides/video-pages/overview.webp"
       },
       {
         "slug": "video-render",
@@ -419,8 +427,8 @@
         "slug": "smart-video-academy",
         "name": "Academy",
         "route": "academy",
-        "shortDescription": "Learn AI creator skills in 23 tracks, 128 lessons and 138 templates, then jump into SmartVideo studios to make things.",
-        "features": 27,
+        "shortDescription": "Learn AI creator skills in 24 tracks, 134 lessons and 138 templates, then jump into SmartVideo studios to make things.",
+        "features": 28,
         "thumbnail": "/guides/smart-video-academy/overview.webp"
       },
       {
@@ -444,7 +452,7 @@
         "name": "Templates",
         "route": "templates",
         "shortDescription": "Ready-made templates: pick one, add your media, generate.",
-        "features": 18,
+        "features": 19,
         "thumbnail": "/guides/templates/overview.webp"
       }
     ]
@@ -467,7 +475,7 @@
         "name": "Library",
         "route": "library",
         "shortDescription": "Everything you generated and uploaded, in one place.",
-        "features": 7,
+        "features": 8,
         "thumbnail": "/guides/library/overview.webp"
       },
       {

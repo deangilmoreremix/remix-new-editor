@@ -1,0 +1,20 @@
+[
+ {
+  "from": 7,
+  "src": "swoosh-quick.mp3",
+  "volume": 0.7,
+  "note": "title lands"
+ },
+ {
+  "from": 38,
+  "src": "click-camera.mp3",
+  "volume": 0.35,
+  "note": "recorded click: model picker (lipsync t=18.0s, clip t0=16.5s)"
+ },
+ {
+  "from": 164,
+  "src": "click-camera.mp3",
+  "volume": 0.35,
+  "note": "recorded click: resolution (t=22.2s)"
+ }
+]

@@ -281,6 +281,14 @@ describe('the landing page belongs to the dynamic video (like Sendspark)', async
   it('starts on the plain video page', () => {
     expect(defaultDraft().page).toBeNull();
   });
+  it('keeps the page settings (pictures on their page) apart from the landing page design', () => {
+    expect(defaultDraft().pageSettings.on).toBe(false);
+    const editor = { content: [{ type: 'Hero', props: { id: 'h', headline: 'Hi {{firstname}}' } }], root: { props: {} } };
+    const back = loadDraft(mem({ page: { template: 'editable-enterprise', editor }, pageSettings: { on: true, brand: true, intro: 'Hello' } }));
+    expect(back.page).toEqual({ template: 'editable-enterprise', editor });
+    expect(back.pageSettings).toMatchObject({ on: true, brand: true, intro: 'Hello' });
+    expect(loadDraft(mem({ pageSettings: { on: true } })).page).toBeNull();
+  });
   it('keeps your edited page with the video, and drops anything that is not a design', () => {
     const editor = { content: [{ type: 'Hero', props: { id: 'h', headline: 'Hi {{firstname}}' } }], root: { props: {} } };
     expect(loadDraft(mem({ page: { template: 'editable-enterprise', editor } })).page).toEqual({ template: 'editable-enterprise', editor });

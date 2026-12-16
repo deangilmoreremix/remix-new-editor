@@ -59,6 +59,20 @@ export function calculateTimelineDuration(timeline: Timeline): number {
   return max;
 }
 
+/** [remix] Layout length of the timeline lanes / ruler: the content plus headroom (min 10 s or 50%) so the playhead and clips can go past the last clip. NOT the content end. */
+export function paddedSequenceDuration(timelineDuration: number): number {
+  return Math.max(timelineDuration + Math.max(10, timelineDuration * 0.5), 1);
+}
+
+/**
+ * [remix] End of the content as the viewer shows it (end timecode, scrubber, go-to-end): the real timeline duration or the last timed overlay's end,
+ * whichever is later (publishing counts overlay ends the same way), with none of the lane headroom. The List Builder wall covers the whole video, so it is skipped.
+ */
+export function viewerEndTime(timeline: Pick<Timeline, 'duration'>, overlays: ReadonlyArray<{ type?: string; end?: number }> = []): number {
+  const overlayEnds = overlays.filter((o) => o && o.type !== 'list-builder' && Number.isFinite(o.end)).map((o) => o.end as number);
+  return Math.max(0, Number.isFinite(timeline.duration) ? timeline.duration : 0, ...overlayEnds);
+}
+
 function withDuration(timeline: Timeline): Timeline {
   return { ...timeline, duration: calculateTimelineDuration(timeline) };
 }

@@ -85,7 +85,7 @@ export function TimelinePreview({
     <div className={`timeline-preview ${isFullscreen ? 'timeline-preview--fullscreen' : ''} ${!hasContent ? 'timeline-preview--empty' : ''}`}>
       <div className="timeline-preview__controls">
         {isFullscreen ? (
-          <button
+          <button data-help="spaces preview exit fullscreen"
             type="button"
             className="timeline-preview__control-btn"
             onClick={() => onModeChange('pip')}
@@ -99,7 +99,7 @@ export function TimelinePreview({
             </svg>
           </button>
         ) : (
-          <button
+          <button data-help="spaces preview fullscreen"
             type="button"
             className="timeline-preview__control-btn"
             onClick={() => onModeChange('fullscreen')}
@@ -113,7 +113,7 @@ export function TimelinePreview({
             </svg>
           </button>
         )}
-        <button
+        <button data-help="spaces preview minimize"
           type="button"
           className="timeline-preview__control-btn"
           onClick={() => onModeChange('minimized')}

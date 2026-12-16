@@ -66,21 +66,7 @@ export async function loadImage(src: string): Promise<HTMLImageElement> {
 
 export const naturalSize = (img: DrawableImage) => ({ w: (img.naturalWidth ?? (img.width as number)) || 1, h: (img.naturalHeight ?? (img.height as number)) || 1 });
 
-let measureCtx: CanvasRenderingContext2D | null | undefined;
-/** A text measure backed by an off-screen canvas; falls back to a rough per-character width when canvas is unavailable. */
-export function makeMeasure(): Measure {
-  return (text, font) => {
-    if (measureCtx === undefined) {
-      try { measureCtx = document.createElement('canvas').getContext('2d'); } catch { measureCtx = null; }
-    }
-    if (measureCtx) {
-      measureCtx.font = font;
-      return measureCtx.measureText(text).width;
-    }
-    const size = Number(/(\d+(?:\.\d+)?)px/.exec(font)?.[1] ?? 16);
-    return text.length * size * 0.55;
-  };
-}
+export { makeMeasure } from './measure';
 
 export const measureText = (l: TextLayer, measure: Measure) => measure(l.text, fontString(l));
 

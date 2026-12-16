@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import {
+  addImageLayer,
+  findAddedImageLayers,
+  isAddedImageLayer,
+  MAX_ADDED_IMAGES,
+  removeImageLayer,
   applyLayoutPreset,
   clampLayer,
   createDefaultPreviewSettings,
@@ -17,6 +22,8 @@ import {
   layoutLayerGeometry,
   reflowLayersForAspect,
 } from '../presets'
+import { addDesignWithRules, canAddDesign } from '../designAddons'
+import { listRemotionDesignTemplates } from '../../templates'
 import { DEFAULT_PREVIEW_BRAND_COLORS } from '../types'
 import { DESIGN_FONT_STACK } from '../../templates/typography'
 
@@ -738,5 +745,73 @@ describe('layer rotation in saved settings', () => {
   it('clampLayer keeps a rotation normalized and removes a zero one', () => {
     expect(clampLayer({ ...createLayer('logo'), rotation: 400 }).rotation).toBe(40)
     expect('rotation' in clampLayer({ ...createLayer('logo'), rotation: 0 })).toBe(false)
+  })
+})
+
+
+describe('pictures added on top of the layout (background-removed cutouts)', () => {
+  const base = () => applyLayoutPreset(createDefaultPreviewSettings(), 'product-showcase')
+
+  it('adds a movable layer after every layout layer, with no frame so transparency is kept', () => {
+    const prev = base()
+    const result = addImageLayer(prev, 'data:image/png;base64,AAA')
+    if ('error' in result && result.error) throw new Error(result.error)
+    const { settings, layerId } = result as { settings: typeof prev; layerId: string }
+    expect(layerId).toBe('image-1')
+    expect(settings.layers.slice(0, prev.layers.length)).toEqual(prev.layers)
+    const added = settings.layers[settings.layers.length - 1]
+    expect(added).toMatchObject({ id: 'image-1', kind: 'productImage', visible: true, imageUrl: 'data:image/png;base64,AAA', placementSource: 'manual' })
+    expect(added.imageStyle).toMatchObject({ shape: 'square', fit: 'contain', shadow: 'none', borderWidth: 0, auto: false })
+    expect(isAddedImageLayer(added)).toBe(true)
+    // the layout's own product slot is still the first productImage layer
+    expect(settings.layers.find((l) => l.kind === 'productImage')!.id).toBe('productImage')
+  })
+
+  it('staggers a second picture, refuses an empty url and stops at the cap', () => {
+    let s = base()
+    for (let i = 0; i < MAX_ADDED_IMAGES; i += 1) {
+      const r = addImageLayer(s, `data:image/png;base64,${i}`)
+      expect('error' in r && r.error).toBeFalsy()
+      s = (r as { settings: typeof s }).settings
+    }
+    const [a, b] = findAddedImageLayers(s)
+    expect(a.x === b.x && a.y === b.y).toBe(false)
+    expect(addImageLayer(s, 'data:image/png;base64,Z')).toEqual({ error: expect.stringMatching(/up to 6 added pictures/) })
+    expect(addImageLayer(base(), '  ')).toEqual({ error: expect.any(String) })
+  })
+
+  it('removes only the added picture and leaves slot layers alone', () => {
+    const added = (addImageLayer(base(), 'data:image/png;base64,AAA') as { settings: ReturnType<typeof base> }).settings
+    expect(removeImageLayer(added, 'productImage')).toBe(added)
+    const removed = removeImageLayer(added, 'image-1')
+    expect(findAddedImageLayers(removed)).toHaveLength(0)
+    expect(removed.layers).toHaveLength(base().layers.length)
+  })
+
+  it('survives a layout switch, a restore of the default layout and a save/load round trip', () => {
+    const added = (addImageLayer(base(), 'data:image/png;base64,AAA') as { settings: ReturnType<typeof base> }).settings
+    expect(findAddedImageLayers(applyLayoutPreset(added, 'business-introduction'))).toHaveLength(1)
+    expect(findAddedImageLayers(resetLayoutToDefaults(added, 'business-introduction'))).toHaveLength(1)
+    const round = normalizePreviewSettings(JSON.parse(JSON.stringify(added)))
+    expect(findAddedImageLayers(round)).toHaveLength(1)
+    expect(findAddedImageLayers(round)[0].imageUrl).toBe('data:image/png;base64,AAA')
+  })
+
+  it('adding an overlay design and restoring the default layout keeps the added pictures', () => {
+    const added = (addImageLayer(base(), 'data:image/png;base64,AAA') as { settings: ReturnType<typeof base> }).settings
+    const avail = { logo: true, product: true, service: true }
+    const design = listRemotionDesignTemplates().find((d) => canAddDesign(added, d, avail).ok)!
+    const withDesign = addDesignWithRules(added, design.id, { logoUrl: 'logo.png', productUrl: 'p.png', serviceUrl: 's.png' })
+    expect('error' in withDesign && withDesign.error).toBeFalsy()
+    const settings = (withDesign as { settings: typeof added }).settings
+    expect(findAddedImageLayers(settings)).toHaveLength(1)
+    expect(findAddedImageLayers(resetLayoutToDefaults(settings, 'product-showcase'))).toHaveLength(1)
+  })
+
+  it('a moved or resized added picture keeps its place when the layout changes', () => {
+    const added = (addImageLayer(base(), 'data:image/png;base64,AAA') as { settings: ReturnType<typeof base> }).settings
+    const moved = { ...added, layers: added.layers.map((l) => (l.id === 'image-1' ? { ...l, x: 0.7, y: 0.6, scale: 0.3 } : l)) }
+    const after = findAddedImageLayers(applyLayoutPreset(moved, 'business-introduction'))[0]
+    expect(after).toMatchObject({ x: 0.7, y: 0.6, scale: 0.3 })
   })
 })

@@ -65,7 +65,7 @@ function FieldSelect({
   if (showCustom) {
     return (
       <div className="music-popup__field-wrap">
-        <input
+        <input data-help="edit music custom value"
           className="music-popup__field"
           placeholder={`Custom ${label.toLowerCase()}...`}
           value={value}
@@ -73,7 +73,7 @@ function FieldSelect({
           disabled={disabled}
           autoFocus
         />
-        <button
+        <button data-help="edit music back to list"
           type="button"
           className="music-popup__field-back"
           onClick={() => { setShowCustom(false); onChange(''); }}
@@ -87,7 +87,7 @@ function FieldSelect({
   }
 
   return (
-    <select
+    <select data-help="edit music option"
       className="music-popup__field music-popup__select"
       value={value}
       onChange={handleSelect}
@@ -438,7 +438,7 @@ export function MusicGenerationPopup({
         <div className="music-popup__analyze">
           <label className="music-popup__toggle">
             <span className="music-popup__toggle-label">Analyze Video</span>
-            <button
+            <button data-help="edit music analyze video"
               type="button"
               role="switch"
               aria-checked={analyzeVideo}
@@ -468,7 +468,7 @@ export function MusicGenerationPopup({
       </div>
 
       {/* Prompt */}
-      <textarea
+      <textarea data-help="edit music prompt"
         className="music-popup__prompt"
         rows={3}
         placeholder="Describe the music, or leave blank to auto-generate from fields above..."
@@ -482,7 +482,7 @@ export function MusicGenerationPopup({
         <div className="music-popup__controls">
           <label className="music-popup__toggle">
             <span className="music-popup__toggle-label">Instrumental</span>
-            <button
+            <button data-help="edit music instrumental"
               type="button"
               role="switch"
               aria-checked={instrumental}

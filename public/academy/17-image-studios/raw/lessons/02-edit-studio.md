@@ -106,6 +106,15 @@ Edit Studio opens on a grid of 16 tool cards. Clicking a card opens that tool's 
 - Pexels stock photo browser as a source (button titled 'Browse stock photos from Pexels').
 - Cancel button while an edit is running.
 - 72 apps in 7 categories, each with its own presets, sliders and price on the Generate button; 27 make images and 45 make short videos.
+- Source image panel: upload, Pexels stock photos, 'Remove' to clear it, and 'More reference images' for models that take several.
+- 'Apply Edit' button with a progress bar and a Cancel button while an edit runs.
+- Preview panel with Compare, Before and After buttons, a BEFORE/AFTER slider and a 'Result' title.
+- Result buttons Download, Generate Again and 'Use result as new source', plus a 'This session' strip of earlier results.
+- Studio header with '← All tools', a 'Switch tool' dropdown and tool links that stay in the address bar.
+- 'Apps' section under the tools with a 'Search apps…' box, category chips and VIDEO / IMAGE badges.
+- Apps have a Style/Preset picker, adjustment sliders, a 3D camera (Angles, Zooms), optional extra inputs and a price on the Generate button.
+- 'Video Pages' button in the preview header that puts the latest result on a landing page.
+- Open PSD, TIFF and (in browsers that can) HEIC files on your own device, using the 'Use a file from this device (not uploaded; also PSD, TIFF, HEIC)…' link under the source.
 
 ## Modes
 
@@ -118,7 +127,7 @@ Edit Studio opens on a grid of 16 tool cards. Clicking a card opens that tool's 
 
 ### Remove Object
 
-Upload a photo, then paint over what you want gone using the mask painter (hint: 'Paint over everything you want removed.'). Tools: Brush, Erase, Clear and a Brush size slider (default 48). You can instead upload a ready-made mask under 'Mask image (optional)': white means remove, black means keep.
+Upload a photo, then paint over what you want gone using the mask painter (hint: 'Paint over everything you want removed.'). Tools: Brush, Erase, Clear and a Brush size slider (default 48). You can instead upload a ready-made mask under 'Mask image (optional)': white means remove, black means keep. Free: an on-device AI model fills the gap (first use downloads about 200 MB); no credits.
 
 **Why use it:** Clean up photobombers, wires, text or clutter.
 
@@ -128,13 +137,13 @@ Upload a photo, then paint over what you want gone using the mask painter (hint:
 
 ### Remove Background
 
-Upload a photo and get a clean cut-out with a transparent background.
+Upload a photo and get a clean cut-out with a transparent background. Free: it runs on your own device with an on-device AI model, so it needs no credits and no API key.
 
 **Why use it:** Product shots, profile pictures, stickers.
 
 **You need:** Source image only.
 
-**Watch out:** No settings. Works best when the subject is clearly separated from the background.
+**Watch out:** No settings. The first use downloads the model (about 190 MB) and is slower; after that it takes a few seconds. Works best when the subject is clearly separated from the background.
 
 ### Extend Image
 
@@ -158,13 +167,13 @@ Instruction-based editing: upload a photo and describe the change, for example '
 
 ### Reframe
 
-Pick a new aspect ratio and AI fills the new space. Settings: Aspect Ratio (16:9, 9:16, 1:1, 4:3, 3:4; default 1:1), Render Speed (Turbo, Balanced, Quality; default Balanced), Style (Auto, General, Realistic, Design; default Auto), Variations (1 to 4).
+Pick a new aspect ratio and the photo is reframed. Free: it runs on your own device and uses no credits. Settings: Aspect Ratio (16:9, 9:16, 1:1, 4:3, 3:4, 21:9; default 1:1) and New space (Blurred background, Black bars, or Crop to fit; default Blurred background).
 
 **Why use it:** Turn a landscape photo into a vertical one or the reverse.
 
 **You need:** Source image.
 
-**Watch out:** No prompt.
+**Watch out:** It does not invent new picture content: the new space is a blurred copy of the photo, black bars, or the photo is cropped. It does not make several variations.
 
 ### Change Dress
 
@@ -198,7 +207,7 @@ Adds color to a black-and-white photo.
 
 ### Add Watermark
 
-Overlay your logo on a photo. Settings: Position (top-left, top-right, bottom-left, bottom-right, center; default bottom-right), Opacity (0-100%, default 70%), Size (5-100%, default 20%).
+Overlay your logo on a photo. Free: it runs on your own device and uses no credits. Settings: Position (top-left, top-right, bottom-left, bottom-right, center; default bottom-right), Opacity (0-100%, default 70%), Size (5-100%, default 20%).
 
 **Why use it:** Brand or protect photos.
 
@@ -208,13 +217,13 @@ Overlay your logo on a photo. Settings: Position (top-left, top-right, bottom-le
 
 ### Upscale (inside Edit Studio)
 
-Sharpens and increases resolution. Model dropdown: AI Image Upscaler (quick, clean, good default), Topaz Image Upscale (choose factor 1, 2, 4 or 8; default 2) and Seedvr2 Image Upscale (resolution 2k, 4k or 8k; default 4k).
+Increases resolution, free and on your own device (no credits, no API key). Settings: Scale (2x or 4x) and Method. Fast (sharp resize, instant) works on photos of any normal size. AI detail (slower, small photos) runs an on-device AI model that restores extra detail; it downloads a small model the first time and is limited to small photos (about 0.5 megapixels at 2x, about 0.12 megapixels at 4x).
 
 **Why use it:** Quick resolution boost without leaving Edit Studio.
 
 **You need:** Source image.
 
-**Watch out:** The 'Upscale Suite' (#/upscale) is the dedicated studio for this.
+**Watch out:** The paid upscalers (AI Image Upscaler, Topaz, SeedVR2) are not in this tool. For those use the Upscale Suite (#/upscale), which is still the dedicated studio for paid upscaling.
 
 ### Face Swap
 
@@ -276,6 +285,96 @@ Upload a person, product or style as the 'Reference image', then describe a new 
 
 **Watch out:** If empty: 'Describe the scene you want the reference placed in.'
 
+### Source image, Pexels and Remove
+
+The 'Source image' panel (called 'Reference image' in Character & Reference) has the upload picker button, the Pexels button (tooltip 'Browse stock photos from Pexels') and a status line: 'Upload the image to edit', then 'Uploading <file name>…', then 'Image ready'. A red 'Remove' link clears the image. For models that take more than one image (for example Nano Banana 2 Edit) an extra 'More reference images (up to N)' panel appears with its own upload button, an 'Optional' / 'N added' note and a small remove button on each thumbnail.
+
+**Why use it:** Get the photo you want to change into the tool, and add extra references when the model supports them.
+
+**You need:** One image (extra reference images are optional).
+
+**Watch out:** Images only in the built-in tools (no video or documents), up to 10MB each. If you click Apply Edit with no image you get 'Upload a source image first.' Extra reference images are cleared whenever you open another tool, and the list is cut down if you switch to a model that takes fewer.
+
+### Apply Edit, progress and Cancel
+
+'Apply Edit' starts the edit. The button shows 'Processing...', a spinner covers the preview and a progress bar with 'Processing... N%' appears under it. A red 'Cancel' button appears under the bar. Missing inputs show a red message above the button instead of starting.
+
+**Why use it:** Run the tool, and stop waiting if you picked the wrong settings.
+
+**You need:** The inputs the open tool asks for.
+
+**Watch out:** The percentage is an estimate that stops at about 90% until the result arrives. Cancel stops waiting for the result and frees the button; it does not promise that the server job is stopped. If no account key is present the sign-in dialog opens. A failed edit shows the error text on the preview.
+
+### Before / After preview
+
+The Preview panel shows your photo as soon as it is uploaded. After an edit the title becomes 'Result' and three buttons appear: 'Compare' (drag across the picture, the line splits BEFORE from AFTER), 'Before' and 'After'. Video results show a video player tagged 'RESULT' instead (a video you upload shows 'SOURCE VIDEO').
+
+**Why use it:** Check exactly what the edit changed.
+
+**You need:** A finished edit.
+
+**Watch out:** Compare, Before and After only exist for image results. Before the first image the panel says 'Upload an image to start. Your before/after preview appears here.'
+
+### Result actions and This session
+
+Under the preview: 'Download' (opens the file so you can save it), 'Generate Again' (runs the same tool again with your current settings) and 'Use result as new source' (makes the result the new source image, with the toast 'Result is now the source image', so you can chain another edit). From the second result on, a 'This session' strip of small thumbnails appears; click one to show it again.
+
+**Why use it:** Save, retry, chain edits, or go back to an earlier result.
+
+**You need:** A finished edit.
+
+**Watch out:** 'Use result as new source' is hidden for video results. The strip is only kept until you refresh the page; each result is also added to your generation history.
+
+### Switch tool, All tools and deep links
+
+Inside a tool, '← All tools' returns to the gallery. The 'Switch tool' dropdown lists the 16 tools and, in groups named 'Apps · <category>', every app. The tool you open is written to the address bar as ?tool=<name>, so the browser Back button returns to the gallery and a copied link opens the same tool.
+
+**Why use it:** Move between tools quickly and share a link to one tool.
+
+**You need:** None.
+
+**Watch out:** Opening an app from a tool keeps your source image only if it is the right kind of file (image or video); otherwise it is cleared. Extra reference images and the second image are cleared on every switch.
+
+### Apps gallery
+
+Below the 16 tools the gallery has an 'Apps' section ('72 one-click effects and video apps, each with its own styles and advanced controls'). A 'Search apps…' box filters by name and description ('No apps match your search.' when nothing fits). Chips filter by category: All apps, Professional, Enhance & Style, Face & Identity, Video Editing, Ads & Products, Games & Characters and Trending. Each card carries a green IMAGE or blue VIDEO badge (27 apps make images, 45 make short videos).
+
+**Why use it:** Find a ready-made look or ad/video template without writing a prompt.
+
+**You need:** None to browse; click a card to open the app.
+
+**Watch out:** Apps open in the same studio screen as the tools, so everything below about uploads, preview and results applies to them too.
+
+### App studio: presets, sliders, 3D camera and price
+
+An opened app shows its own upload slot ('Upload your photo' or 'Upload the video'), sometimes a second input marked '(optional)' (a face, a last frame or a video), and a settings panel. The panel is called 'Adjustments & controls' when the app has sliders, otherwise 'Settings'. It can hold a 'Style' picker (or 'Preset' with 'Custom' first when sliders exist; choosing a preset moves the sliders and moving a slider by hand switches back to 'Custom'), sliders, drop-downs such as duration, and for Angles and Zooms a '3D camera' widget (drag to rotate and tilt, scroll to zoom, arrow keys, 'Reset all'). 'Prompt refinement (optional)' lets you add your own words. The main button reads 'Generate ($x.xx)', first with a default price (marked ≈) and then updated for your settings.
+
+**Why use it:** Steer an app without writing a full prompt and see what it costs before you click.
+
+**You need:** The app's main photo or video (it says which); a second input only where it is not marked optional.
+
+**Watch out:** Missing inputs show a red message in the form 'Upload <the app's input name> first.' The price shown is an estimate; if it cannot be looked up the default price stays. Video apps take longer and the bar moves more slowly. Results are added to your generation history as edit studio items.
+
+### Video Pages
+
+The 'Video Pages' button next to the Compare buttons (tooltip 'Put this video or picture on a landing page') opens the landing page picker and editor. It loads your current result; if there is none it uses the newest picture or video from this session, else your generation history.
+
+**Why use it:** Turn an edited picture or app video into a shareable page.
+
+**You need:** None (a result or earlier creation to load).
+
+**Watch out:** Only finished results with a secure https link are carried over; your source photo is never sent as the output.
+
+### Finished video viewer
+
+An edited video result plays in the shared viewer with Improve Picture, captions, zoom, frame stepping, mini-player and frame capture.
+
+**Why use it:** To check an edited video closely before you download it.
+
+**You need:** A finished video result.
+
+**Watch out:** Viewing-only: the downloaded file is not changed. The source-video preview stays a plain player.
+
 ## How to use it
 
 1. Choose a tool card or an app card (or use 'Switch tool' later).
@@ -323,7 +422,7 @@ Upload a person, product or style as the 'Reference image', then describe a new 
 ### Turn a landscape photo into a vertical story
 
 1. Open Reframe and upload the photo.
-2. Set Aspect Ratio to 9:16 and Render Speed to Quality.
+2. Set Aspect Ratio to 9:16 and New space to Blurred background.
 3. Click Apply Edit, then Download.
 
 ### Add your logo to photos
@@ -397,7 +496,7 @@ Click 'Use result as new source', then open another tool.
 
 **What is the difference between Upscale here and Upscale Suite?**
 
-Both run the same three upscalers (AI Image Upscaler, Topaz, SeedVR2). Edit Studio shows each model's own settings (Topaz factor 1/2/4/8, SeedVR2 resolution 2k/4k/8k). Upscale Suite is a dedicated page with its own method picker.
+Upscale here is free and runs on your own device (Scale 2x or 4x, Method Fast or AI detail), with no credits or API key. Upscale Suite is the dedicated page with the paid upscalers (AI Image Upscaler, Topaz, SeedVR2) and its own method picker.
 
 **Which model should I use for AI Edit?**
 
@@ -414,6 +513,22 @@ It appears while an edit runs so you can stop waiting and start again.
 **What are the apps in Edit Studio?**
 
 One-click looks, ad shots and effects built on a preset style. Open the Apps section below the tool cards, search or filter by category, and click an app to open its studio. Each app shows its price on the Generate button. 27 apps make an image and 45 make a short video.
+
+**Which Edit Studio tools are free?**
+
+Remove Background, Upscale, Reframe and Add Watermark run on your own device, so they cost no credits and need no API key (a badge says 'Free · runs on your device'). The other tools (for example AI Edit, Colorize, Face Swap) use AI models in the cloud and spend credits.
+
+**How does the free Remove Object work?**
+
+Paint over what you want gone, then Apply Edit. An on-device AI model fills the gap. The first use downloads a model of about 200 MB (kept for later), and one pass takes roughly 25 to 40 seconds. Paint slightly beyond the object's edge for the best result; quality varies with the scene.
+
+**What does Apply LUT / Look do?**
+
+It gives a photo a colour look. Pick one of 8 built-in looks (Teal & orange, Bleach bypass, Warm film, Cool matte, Faded black, High-contrast B&W, Cross-process, Sepia) or choose 'My own LUT (.cube file)' and pick a .cube file from your computer, then set Strength (0-100%) to mix the look with the original. 1D and 3D .cube LUTs work (including DOMAIN_MIN/DOMAIN_MAX). Other kinds of LUT are refused with a message saying what is not supported. It runs on your device.
+
+**Which LUT files can I load?**
+
+Text .cube files with a LUT_1D_SIZE or a LUT_3D_SIZE line (up to 129 points per side for 3D). A file with both a 1D and a 3D table, a LUT_2D_SIZE file, a file whose number of entries does not match its size, or a non-.cube file shows an error that says what is wrong.
 
 ## Tips
 

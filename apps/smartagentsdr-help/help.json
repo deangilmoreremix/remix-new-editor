@@ -1,0 +1,5 @@
+{
+  "paths": { "help": "/smartagentsdr-help/" },
+  "upstream": { "name": "AgentSDR", "repo": "https://github.com/Kandid-ai/AgentSDR", "commit": "968a4c4", "license": "MIT" },
+  "notes": "The product name comes from ../agentsdr/brand/brand.json. The pages are read from ../agentsdr/docs (vendored upstream, never edited) and rebranded at build time."
+}

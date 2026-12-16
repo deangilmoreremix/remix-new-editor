@@ -26,12 +26,14 @@ import {
   hexLuminance,
   zoneToPx,
 } from './geometry'
+import { COLLISION_RATIO } from './collisions'
+import { collidingFixed } from './fixedBoxes'
 import { boxOf, samplesFor, visibleSeconds, worstContrast } from './engine'
 import { hasTextScrim, peakFromLuminance, scrimAlphaOverBox, scrimForBox } from '../scrim'
+import { layoutQualityScore } from './layoutQa'
 import type { PlacementInput, PlacementLayer, QualityIssue, QualityReport } from './types'
 
 const MIN_CONTRAST = 3
-const COLLISION_RATIO = 0.15
 const SUBJECT_RATIO = 0.1
 const MAX_TEXT_LINES = 3
 
@@ -52,7 +54,7 @@ export function evaluateLayoutQuality(input: PlacementInput): QualityReport {
   // missing media, but never takes part in box checks: there is nothing to collide.
   const visible = input.layers.filter((l) => l.layer.visible)
   const drawn = visible.filter((l) => !isImageRole(l) || (l.imageUrl ?? '').trim() !== '')
-  const boxes = new Map(drawn.map((l) => [l.layer.id, boxOf(l.layer, l.text, l.layer.x, l.layer.y, width, height, l.imageAspect)]))
+  const boxes = new Map(drawn.map((l) => [l.layer.id, boxOf(l.layer, l.text, l.layer.x, l.layer.y, width, height, l.imageAspect, input.brandFonts)]))
   const window = (l: PlacementLayer) => visibleSeconds(l.layer, input.fps, input.durationInFrames, input.endCardStartFrame)
   const dur = (l: PlacementLayer) => ({ tStart: window(l)[0], tEnd: window(l)[1] })
 
@@ -102,8 +104,8 @@ export function evaluateLayoutQuality(input: PlacementInput): QualityReport {
       }
     }
     if (l.text) {
-      const m = layerBoxMetrics(l.layer, width, height, l.text)
-      const lines = Math.round(m.heightPx / Math.max(1, m.fontSizePx * 1.15))
+      const m = layerBoxMetrics(l.layer, width, height, l.text, input.brandFonts)
+      const lines = m.lines?.length ?? Math.round(m.heightPx / Math.max(1, m.fontSizePx * 1.15))
       if (lines > MAX_TEXT_LINES) {
         issues.push({ code: 'text-overflow', severity: 'adjust', layerId: l.layer.id, ...dur(l), fixable: false,
           message: `${contract.label} wraps onto ${lines} lines. Shorten the text.` })
@@ -147,6 +149,17 @@ export function evaluateLayoutQuality(input: PlacementInput): QualityReport {
           tStart: Math.max(as, bs), tEnd: Math.min(ae, be), fixable: movable(a) || movable(b),
           message: `${contractFor(b.role).label} overlaps ${contractFor(a.role).label.toLowerCase()}.` })
       }
+    }
+  }
+
+  // text and pictures against shapes and Lottie clips (placed by the customer, so they are the ones that stay put)
+  for (const l of drawn) {
+    if (l.layer.kind === 'design' || contractFor(l.role).mayCoverSubject) continue
+    const box = boxes.get(l.layer.id)
+    if (!box) continue
+    for (const f of collidingFixed(box, l.bleedPx ?? 0, window(l), input.fixedBoxes, COLLISION_RATIO)) {
+      issues.push({ code: 'overlay-collision', severity: 'adjust', layerId: l.layer.id, tStart: Math.max(window(l)[0], f.tStart), tEnd: Math.min(window(l)[1], f.tEnd),
+        fixable: movable(l), message: `${contractFor(l.role).label} overlaps ${f.kind === 'lottie' ? 'the animation' : 'the shape'} “${f.label}”.` })
     }
   }
 
@@ -226,6 +239,7 @@ export function evaluateLayoutQuality(input: PlacementInput): QualityReport {
     status: hasCritical || hasAdjust ? 'needs-adjustment' : hasReview ? 'review-required' : 'ready',
     issues,
     blocksExport: hasCritical,
+    score: layoutQualityScore(issues),
     notes: [BAKED_IN_NOTE],
     analysis: {
       protectedZones: input.zones.length,

@@ -60,20 +60,20 @@ export function BeatsheetEditor({ beatSheet, selectedBeatId, pendingBeatEdits, o
     <div key={n.id} className="dbs-card dbs-card--diffadd">
       <div className="dbs-head">
         <span className="dbs-num">+ NEW BEAT</span>
-        <input value={n.location} placeholder="INT./EXT. Location" readOnly tabIndex={-1} />
+        <input data-help="director beat location" value={n.location} placeholder="INT./EXT. Location" readOnly tabIndex={-1} />
       </div>
       <div className="dbs-fields">
         <div className="full">
           <label className="dbs-flabel">Action — what happens</label>
-          <textarea value={n.action} readOnly tabIndex={-1} />
+          <textarea data-help="director beat action" value={n.action} readOnly tabIndex={-1} />
         </div>
         <div>
           <label className="dbs-flabel">Shot / camera</label>
-          <input value={n.shot} readOnly tabIndex={-1} />
+          <input data-help="director beat shot" value={n.shot} readOnly tabIndex={-1} />
         </div>
         <div>
           <label className="dbs-flabel">Mood</label>
-          <input value={n.mood ?? ''} readOnly tabIndex={-1} />
+          <input data-help="director beat mood" value={n.mood ?? ''} readOnly tabIndex={-1} />
         </div>
       </div>
     </div>
@@ -87,14 +87,14 @@ export function BeatsheetEditor({ beatSheet, selectedBeatId, pendingBeatEdits, o
       <div className="dxf-stickybar">
         <span className="lbl">assistant edit · {changeCount} change{changeCount === 1 ? '' : 's'}</span>
         <div className="dxf-stickybar__btns">
-          <button type="button" className="director-tab__btn director-tab__btn--accent" onClick={onAcceptEdits}>✓ Accept all</button>
-          <button type="button" className="director-tab__btn" onClick={onDeclineEdits}>✕ Decline all</button>
+          <button data-help="director accept all edits" type="button" className="director-tab__btn director-tab__btn--accent" onClick={onAcceptEdits}>✓ Accept all</button>
+          <button data-help="director decline all edits" type="button" className="director-tab__btn" onClick={onDeclineEdits}>✕ Decline all</button>
         </div>
       </div>
     ) : (
       <div className="dbs-diffbar">
-        <button type="button" className="director-tab__btn director-tab__btn--accent" onClick={onAcceptEdits}>✓ Accept</button>
-        <button type="button" className="director-tab__btn" onClick={onDeclineEdits}>✕ Decline</button>
+        <button data-help="director accept edit" type="button" className="director-tab__btn director-tab__btn--accent" onClick={onAcceptEdits}>✓ Accept</button>
+        <button data-help="director decline edit" type="button" className="director-tab__btn" onClick={onDeclineEdits}>✕ Decline</button>
         <span className="director-tab__meta">assistant edit · {changeCount} change{changeCount === 1 ? '' : 's'}</span>
       </div>
     );
@@ -134,21 +134,21 @@ export function BeatsheetEditor({ beatSheet, selectedBeatId, pendingBeatEdits, o
                   aria-hidden="true"
                 >⠿</span>
                 <span className="dbs-num">BEAT {b.n}</span>
-                <input value={b.location} placeholder="INT./EXT. Location" onChange={(e) => setField(b.id, 'location', e.target.value)} disabled={hasPending} />
+                <input data-help="director beat location" value={b.location} placeholder="INT./EXT. Location" onChange={(e) => setField(b.id, 'location', e.target.value)} disabled={hasPending} />
                 <button type="button" className="director-tab__btn" onClick={() => removeBeat(b.id)} disabled={hasPending} title="Remove">✕</button>
               </div>
               <div className="dbs-fields">
                 <div className="full">
                   <label className="dbs-flabel">Action — what happens</label>
-                  <textarea value={b.action} onChange={(e) => setField(b.id, 'action', e.target.value)} disabled={hasPending} />
+                  <textarea data-help="director beat action" value={b.action} onChange={(e) => setField(b.id, 'action', e.target.value)} disabled={hasPending} />
                 </div>
                 <div>
                   <label className="dbs-flabel">Shot / camera</label>
-                  <input value={b.shot} onChange={(e) => setField(b.id, 'shot', e.target.value)} disabled={hasPending} />
+                  <input data-help="director beat shot" value={b.shot} onChange={(e) => setField(b.id, 'shot', e.target.value)} disabled={hasPending} />
                 </div>
                 <div>
                   <label className="dbs-flabel">Mood</label>
-                  <input value={b.mood ?? ''} onChange={(e) => setField(b.id, 'mood', e.target.value)} disabled={hasPending} />
+                  <input data-help="director beat mood" value={b.mood ?? ''} onChange={(e) => setField(b.id, 'mood', e.target.value)} disabled={hasPending} />
                 </div>
               </div>
             </div>
@@ -162,7 +162,7 @@ export function BeatsheetEditor({ beatSheet, selectedBeatId, pendingBeatEdits, o
       </div>
       {!hasPending && (
         <div className="dbs-add">
-          <button type="button" className="director-tab__btn" onClick={addBeat}>+ Add beat</button>
+          <button data-help="director add beat" type="button" className="director-tab__btn" onClick={addBeat}>+ Add beat</button>
         </div>
       )}
     </div>

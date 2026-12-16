@@ -8,6 +8,7 @@
  * Clerk `sub`); public reads go straight to the REST API with the anon key.
  */
 
+import { normalizePage } from '../../outreach/pageProfile.js';
 import { cleanTranscript } from '../../outreach/transcript.js';
 import { isUnreplacedMergeTag } from '../personalize/emailMergeLink.js';
 import { isImageTokenKey, shareableImageValue } from '../../personalization/imageReadiness.js';
@@ -200,7 +201,7 @@ export function cleanLanding(landing = {}) {
     const labelB = typeof landing.cta.labelB === 'string' ? str(landing.cta.labelB, 60) : '';
     if (url && label) cta = { label, url, ...(landing.cta.embed === true ? { embed: true } : {}), ...(labelB && labelB.toLowerCase() !== label.toLowerCase() ? { labelB } : {}) };
   }
-  return { header: str(landing.header, 200), message: String(landing.message ?? '').trim().slice(0, 1000), fallbacks, cta };
+  return { header: str(landing.header, 200), message: String(landing.message ?? '').trim().slice(0, 1000), fallbacks, cta, ...(landing.page && landing.page.on ? { page: normalizePage(landing.page) } : {}) };
 }
 
 /**
@@ -469,7 +470,7 @@ export async function saveRecipients(client, videoId, rows, { replace = false } 
 
 /** Owner: how many recipients a video has. */
 export async function countRecipients(client, videoId) {
-  const { count, error } = await client.from('video_recipients').select('recipient_id', { count: 'exact', head: true }).eq('video_id', videoId);
+  const { count, error } = await client.from('video_campaign_recipients').select('recipient_id', { count: 'exact', head: true }).eq('video_id', videoId);
   fail(error, 'Could not count the recipients');
   return count || 0;
 }

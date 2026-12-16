@@ -23,6 +23,7 @@ import {
 import { buildSubscriptionDownloadOptions } from '@vidbee/subscriptions-core/download-options'
 
 import { getDatabaseConnection } from './database'
+import { assertPublicHttpUrl, fetchPublicHttp } from './host-lockdown'
 import { taskQueue } from './task-queue-host'
 import { toWebDownloadRuntimeSettings, webSettingsStore } from './web-settings-store'
 
@@ -37,6 +38,18 @@ let removeTaskListener: (() => void) | null = null
  * single long-lived better-sqlite3 connection so leader-election CAS runs
  * inside one process's transaction, not split across re-opened handles.
  */
+// [host patch] every redirect hop is checked too, and each connection goes only to an address checked at connect time
+// (host-lockdown.ts fetchPublicHttp), so a public feed cannot redirect or rebind the server to an internal address.
+const rssFetcher = new RssParserFeedFetcher({
+  httpGet: (url, init) => fetchPublicHttp(url, { headers: init.headers, signal: init.signal, maxRedirects: 20 })
+})
+const publicFeedFetcher: Pick<RssParserFeedFetcher, 'fetch'> = {
+  fetch: async (feedUrl, signal) => {
+    await assertPublicHttpUrl(feedUrl)
+    return rssFetcher.fetch(feedUrl, signal)
+  }
+}
+
 export const getApiSubscriptions = (): SubscriptionsApi => {
   if (api) {
     return api
@@ -51,7 +64,8 @@ export const getApiSubscriptions = (): SubscriptionsApi => {
     pid: process.pid,
     store,
     metaStore,
-    fetcher: new RssParserFeedFetcher(),
+    // [host patch] feeds are fetched by the server: public http(s) hosts only (host-lockdown.ts).
+    fetcher: publicFeedFetcher,
     // `get` is this process's startup snapshot. A task Desktop wrote to the
     // shared database after that is still a real download.
     taskExists: (taskId) => taskQueue.hasTask(taskId),

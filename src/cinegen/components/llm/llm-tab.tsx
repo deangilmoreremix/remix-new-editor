@@ -812,7 +812,7 @@ function injectCitations(
           : timelineIdByName.has(tLabel.toLowerCase());
         if (!resolvable) return resolved.raw;
         return (
-          <button
+          <button data-help="llm citation link"
             key={`cite-${i}`}
             type="button"
             className="copilot__citation"
@@ -1369,7 +1369,7 @@ export function LLMTab({
 
     return (
       <div className="copilot__model-select-wrap">
-        <select
+        <select data-help="llm model picker"
           className={`${className} copilot__model-select--display-overlay`}
           value={hasSelectedOption ? selectedModelKey : ''}
           onChange={(event) => handleUnifiedModelSelect(event.target.value)}
@@ -2859,7 +2859,7 @@ export function LLMTab({
             : timelineIdByName.has(timelineLabel.toLowerCase());
           if (!resolvable) return <span key={`c-${index}`}>{resolvedPart.raw}</span>;
           return (
-            <button
+            <button data-help="llm citation link"
               key={`c-${index}`}
               type="button"
               className="copilot__citation"
@@ -3296,7 +3296,7 @@ export function LLMTab({
                 <div className="copilot__skill-draft-title">Skill draft ready</div>
                 <div className="copilot__skill-draft-name">{message.skillDraft.name}</div>
               </div>
-              <button
+              <button data-help="llm save skill draft"
                 type="button"
                 className="copilot__btn copilot__btn--accent"
                 onClick={() => handleSaveSkillFromChat(message.id)}
@@ -3328,7 +3328,7 @@ export function LLMTab({
                   activeTimelineId,
                 })}</div>
               </div>
-              <button
+              <button data-help="llm skill action"
                 type="button"
                 className="copilot__btn copilot__btn--accent"
                 onClick={() => handleExecuteSkillAction(message.id)}
@@ -3347,14 +3347,14 @@ export function LLMTab({
                 <div className="copilot__skill-action-desc">Turn this shot list into storyboard panels or video clips on Spaces.</div>
               </div>
               <div className="copilot__shot-list-fork-actions">
-                <button
+                <button data-help="llm shot list storyboards"
                   type="button"
                   className="copilot__btn copilot__btn--accent"
                   onClick={() => handleShotListFork(message.id, 'storyboard')}
                 >
                   Create storyboards
                 </button>
-                <button
+                <button data-help="llm shot list videos"
                   type="button"
                   className="copilot__btn"
                   onClick={() => handleShotListFork(message.id, 'videos')}
@@ -3393,35 +3393,35 @@ export function LLMTab({
             <div className="copilot__brief-grid">
               <label className="copilot__brief-field">
                 <span>Piece Type</span>
-                <input
+                <input data-help="llm brief piece type"
                   value={workflow.editorialBrief.pieceType}
                   onChange={(event) => handleUpdateBriefField(message.id, 'pieceType', event.target.value)}
                 />
               </label>
               <label className="copilot__brief-field">
                 <span>Audience</span>
-                <input
+                <input data-help="llm brief audience"
                   value={workflow.editorialBrief.audience}
                   onChange={(event) => handleUpdateBriefField(message.id, 'audience', event.target.value)}
                 />
               </label>
               <label className="copilot__brief-field">
                 <span>Tone</span>
-                <input
+                <input data-help="llm brief tone"
                   value={workflow.editorialBrief.tone}
                   onChange={(event) => handleUpdateBriefField(message.id, 'tone', event.target.value)}
                 />
               </label>
               <label className="copilot__brief-field">
                 <span>Pacing</span>
-                <input
+                <input data-help="llm brief pacing"
                   value={workflow.editorialBrief.pacing}
                   onChange={(event) => handleUpdateBriefField(message.id, 'pacing', event.target.value)}
                 />
               </label>
               <label className="copilot__brief-field">
                 <span>Duration (sec)</span>
-                <input
+                <input data-help="llm brief duration"
                   type="number"
                   min={5}
                   value={workflow.editorialBrief.targetDurationSeconds}
@@ -3430,7 +3430,7 @@ export function LLMTab({
               </label>
               <label className="copilot__brief-field">
                 <span>Variants</span>
-                <select
+                <select data-help="llm brief variants"
                   value={workflow.editorialBrief.variantCount ?? 3}
                   onChange={(event) => handleUpdateBriefField(message.id, 'variantCount', Number(event.target.value) <= 1 ? 1 : 3)}
                 >
@@ -3440,7 +3440,7 @@ export function LLMTab({
               </label>
               <label className="copilot__brief-field">
                 <span>Persona</span>
-                <select
+                <select data-help="llm brief persona"
                   value={workflow.editorialBrief.persona}
                   onChange={(event) => handleUpdateBriefField(message.id, 'persona', event.target.value)}
                 >
@@ -3453,7 +3453,7 @@ export function LLMTab({
               </label>
               <label className="copilot__brief-field copilot__brief-field--wide">
                 <span>Story Goal</span>
-                <textarea
+                <textarea data-help="llm brief story goal"
                   rows={2}
                   value={workflow.editorialBrief.storyGoal}
                   onChange={(event) => handleUpdateBriefField(message.id, 'storyGoal', event.target.value)}
@@ -3461,7 +3461,7 @@ export function LLMTab({
               </label>
               <label className="copilot__brief-field copilot__brief-field--wide">
                 <span>Hook</span>
-                <textarea
+                <textarea data-help="llm brief hook"
                   rows={2}
                   value={workflow.editorialBrief.hook}
                   onChange={(event) => handleUpdateBriefField(message.id, 'hook', event.target.value)}
@@ -3469,7 +3469,7 @@ export function LLMTab({
               </label>
               <label className="copilot__brief-field copilot__brief-field--wide">
                 <span>Reference Timeline</span>
-                <select
+                <select data-help="llm brief reference timeline"
                   value={workflow.editorialBrief.referenceTimelineId ?? ''}
                   onChange={(event) => {
                     const timeline = timelines.find((entry) => entry.id === event.target.value);
@@ -3494,7 +3494,7 @@ export function LLMTab({
                     {question.help && <div className="copilot__question-help">{question.help}</div>}
                     <div className="copilot__question-options">
                       {question.options.map((option) => (
-                        <button
+                        <button data-help="llm clarifying option"
                           key={option.id}
                           type="button"
                           className={`copilot__question-chip${question.selectedOptionId === option.id ? ' copilot__question-chip--active' : ''}`}
@@ -3505,7 +3505,7 @@ export function LLMTab({
                       ))}
                     </div>
                     {question.allowCustom !== false && (
-                      <input
+                      <input data-help="llm clarifying custom answer"
                         className="copilot__question-custom"
                         placeholder="Custom answer"
                         value={question.customAnswer ?? ''}
@@ -3522,7 +3522,7 @@ export function LLMTab({
                 {(() => {
                   const variantCount = workflow.editorialBrief.variantCount ?? 3;
                   return (
-                    <button className="copilot__btn copilot__btn--accent" onClick={() => void handleGenerateCutVariants(message.id)}>
+                    <button data-help="llm generate variants" className="copilot__btn copilot__btn--accent" onClick={() => void handleGenerateCutVariants(message.id)}>
                       {variantCount === 1 ? 'Generate Variant' : `Generate ${variantCount} Variants`}
                     </button>
                   );
@@ -3569,10 +3569,10 @@ export function LLMTab({
                           {variant.combinedTimelineId ? (
                             <>
                               <span className="copilot__cut-applied">{variant.combinedTimelineName ?? 'Combined timeline'}</span>
-                              <button className="copilot__btn copilot__btn--ghost" onClick={() => handleOpenAppliedTimeline(variant.combinedTimelineId)}>Open Combined</button>
+                              <button data-help="llm open combined timeline" className="copilot__btn copilot__btn--ghost" onClick={() => handleOpenAppliedTimeline(variant.combinedTimelineId)}>Open Combined</button>
                             </>
                           ) : (
-                            <button className="copilot__btn copilot__btn--ghost" onClick={() => handleApplyWorkflowCombinedVariant(message.id, variantIndex)}>
+                            <button data-help="llm create combined timeline" className="copilot__btn copilot__btn--ghost" onClick={() => handleApplyWorkflowCombinedVariant(message.id, variantIndex)}>
                               Create Combined Timeline
                             </button>
                           )}
@@ -3598,9 +3598,9 @@ export function LLMTab({
                           </div>
                           <div className="copilot__cut-toolbar">
                             <div className="copilot__cut-preview-toggle" role="tablist" aria-label="Cut preview mode">
-                              <button type="button" className={`copilot__cut-preview-btn${previewMode === 'paper' ? ' copilot__cut-preview-btn--active' : ''}`} onClick={() => handleSetCutPreviewMode(message.id, (variantIndex * 100) + planIndex, 'paper')}>Paper Edit</button>
-                              <button type="button" className={`copilot__cut-preview-btn${previewMode === 'timeline' ? ' copilot__cut-preview-btn--active' : ''}`} onClick={() => handleSetCutPreviewMode(message.id, (variantIndex * 100) + planIndex, 'timeline')}>Visual Preview</button>
-                              <button type="button" className={`copilot__cut-preview-btn${previewMode === 'raw' ? ' copilot__cut-preview-btn--active' : ''}`} onClick={() => handleSetCutPreviewMode(message.id, (variantIndex * 100) + planIndex, 'raw')}>Raw Plan</button>
+                              <button data-help="llm cut view paper edit" type="button" className={`copilot__cut-preview-btn${previewMode === 'paper' ? ' copilot__cut-preview-btn--active' : ''}`} onClick={() => handleSetCutPreviewMode(message.id, (variantIndex * 100) + planIndex, 'paper')}>Paper Edit</button>
+                              <button data-help="llm cut view visual preview" type="button" className={`copilot__cut-preview-btn${previewMode === 'timeline' ? ' copilot__cut-preview-btn--active' : ''}`} onClick={() => handleSetCutPreviewMode(message.id, (variantIndex * 100) + planIndex, 'timeline')}>Visual Preview</button>
+                              <button data-help="llm cut view raw plan" type="button" className={`copilot__cut-preview-btn${previewMode === 'raw' ? ' copilot__cut-preview-btn--active' : ''}`} onClick={() => handleSetCutPreviewMode(message.id, (variantIndex * 100) + planIndex, 'raw')}>Raw Plan</button>
                             </div>
                             <span className="copilot__cut-duration">{formatSeconds(totalDuration)} planned</span>
                           </div>
@@ -3665,10 +3665,10 @@ export function LLMTab({
                             {cutPlan.appliedTimelineId ? (
                               <>
                                 <span className="copilot__cut-applied">{cutPlan.appliedTimelineName ?? 'New timeline'}</span>
-                                <button className="copilot__btn copilot__btn--ghost" onClick={() => handleOpenAppliedTimeline(cutPlan.appliedTimelineId)}>Open in Edit</button>
+                                <button data-help="llm open cut in edit" className="copilot__btn copilot__btn--ghost" onClick={() => handleOpenAppliedTimeline(cutPlan.appliedTimelineId)}>Open in Edit</button>
                               </>
                             ) : (
-                              <button className="copilot__btn copilot__btn--accent" onClick={() => handleApplyWorkflowCutPlan(message.id, variantIndex, planIndex)}>Create Timeline</button>
+                              <button data-help="llm create timeline from cut" className="copilot__btn copilot__btn--accent" onClick={() => handleApplyWorkflowCutPlan(message.id, variantIndex, planIndex)}>Create Timeline</button>
                             )}
                           </div>
                         </div>
@@ -3694,10 +3694,10 @@ export function LLMTab({
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                     {message.combinedTimelineName ?? 'Combined timeline'}
                   </span>
-                  <button className="copilot__btn copilot__btn--ghost" onClick={() => handleOpenAppliedTimeline(message.combinedTimelineId)}>Open Combined</button>
+                  <button data-help="llm open combined timeline" className="copilot__btn copilot__btn--ghost" onClick={() => handleOpenAppliedTimeline(message.combinedTimelineId)}>Open Combined</button>
                 </>
               ) : (
-                <button className="copilot__btn copilot__btn--ghost" onClick={() => handleApplyCombinedCutMessage(message, messageCutPlans.map((cutPlan) => cutPlan.proposal))}>
+                <button data-help="llm create combined timeline" className="copilot__btn copilot__btn--ghost" onClick={() => handleApplyCombinedCutMessage(message, messageCutPlans.map((cutPlan) => cutPlan.proposal))}>
                   Create Combined Timeline
                 </button>
               )}
@@ -3725,21 +3725,21 @@ export function LLMTab({
 
               <div className="copilot__cut-toolbar">
                 <div className="copilot__cut-preview-toggle" role="tablist" aria-label="Cut preview mode">
-                  <button
+                  <button data-help="llm cut view paper edit"
                     type="button"
                     className={`copilot__cut-preview-btn${previewMode === 'paper' ? ' copilot__cut-preview-btn--active' : ''}`}
                     onClick={() => handleSetCutPreviewMode(message.id, planIndex, 'paper')}
                   >
                     Paper Edit
                   </button>
-                  <button
+                  <button data-help="llm cut view visual preview"
                     type="button"
                     className={`copilot__cut-preview-btn${previewMode === 'timeline' ? ' copilot__cut-preview-btn--active' : ''}`}
                     onClick={() => handleSetCutPreviewMode(message.id, planIndex, 'timeline')}
                   >
                     Visual Preview
                   </button>
-                  <button
+                  <button data-help="llm cut view raw plan"
                     type="button"
                     className={`copilot__cut-preview-btn${previewMode === 'raw' ? ' copilot__cut-preview-btn--active' : ''}`}
                     onClick={() => handleSetCutPreviewMode(message.id, planIndex, 'raw')}
@@ -3822,10 +3822,10 @@ export function LLMTab({
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                       {cutPlan.appliedTimelineName ?? 'New timeline'}
                     </span>
-                    <button className="copilot__btn copilot__btn--ghost" onClick={() => handleOpenAppliedTimeline(cutPlan.appliedTimelineId)}>Open in Edit</button>
+                    <button data-help="llm open cut in edit" className="copilot__btn copilot__btn--ghost" onClick={() => handleOpenAppliedTimeline(cutPlan.appliedTimelineId)}>Open in Edit</button>
                   </>
                 ) : (
-                  <button className="copilot__btn copilot__btn--accent" onClick={() => handleApplyCutMessage(message, cutPlan.proposal, planIndex)}>Create Timeline</button>
+                  <button data-help="llm create timeline from cut" className="copilot__btn copilot__btn--accent" onClick={() => handleApplyCutMessage(message, cutPlan.proposal, planIndex)}>Create Timeline</button>
                 )}
               </div>
             </div>
@@ -3898,7 +3898,7 @@ export function LLMTab({
                 : <span key={`composer-text-${index}`}>{part.text}</span>
             ))}
           </div>
-          <textarea
+          <textarea data-help="llm message box"
             ref={composerRef}
             className="copilot__composer-input"
             value={draft}
@@ -3993,7 +3993,7 @@ export function LLMTab({
         {(mentionQuery !== null && mentionResults.length > 0) || (skillPickerOpen && skillPickerResults.length > 0) ? (
           <div className="copilot__mention-dropdown">
             {(skillPickerOpen ? skillPickerResults : mentionResults).map((item, i) => (
-              <button
+              <button data-help="llm mention item"
                 key={`${item.type}-${item.id || item.label}`}
                 className={`copilot__mention-item${i === (skillPickerOpen ? skillPickerIndex : mentionIndex) ? ' copilot__mention-item--active' : ''}`}
                 onMouseDown={(e) => {
@@ -4014,7 +4014,7 @@ export function LLMTab({
         ) : null}
         <div className="copilot__composer-footer">
           <div className="copilot__composer-actions">
-            <button
+            <button data-help="llm enhance prompt"
               type="button"
               className={`copilot__composer-enhance${canEnhancePrompt ? ' copilot__composer-enhance--ready' : ''}`}
               onClick={() => void handleEnhancePrompt()}
@@ -4063,7 +4063,7 @@ export function LLMTab({
 
   return (
     <div className={`copilot${hasMessages ? ' copilot--active' : ''}`} data-sidebar-open={sidebarOpen ? 'true' : undefined}>
-      <button
+      <button data-help="llm close chat history"
         type="button"
         className="copilot__sidebar-backdrop"
         onClick={() => setSidebarOpen(false)}
@@ -4100,7 +4100,7 @@ export function LLMTab({
               onKeyDown={(e) => { if (e.key === 'Enter') handleLoadSession(session.id); }}
             >
               <span className="copilot__sidebar-item-text">{session.title}</span>
-              <button
+              <button data-help="llm delete chat"
                 className="copilot__sidebar-item-delete"
                 onClick={(e) => { e.stopPropagation(); handleDeleteSession(session.id); }}
                 title="Delete chat"
@@ -4174,7 +4174,7 @@ export function LLMTab({
         <div className="copilot__shell">
           {/* Sidebar toggle for landing state */}
           {!hasMessages && !sidebarOpen && (
-            <button className="copilot__landing-sidebar-btn" onClick={() => setSidebarOpen(true)} title="Open sidebar">
+            <button data-help="llm open chat history" className="copilot__landing-sidebar-btn" onClick={() => setSidebarOpen(true)} title="Open sidebar">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
             </button>
           )}
@@ -4198,7 +4198,7 @@ export function LLMTab({
 
               <div className="copilot__suggestions">
                 {modePromptExamples.map((example) => (
-                  <button
+                  <button data-help="llm example prompt"
                     key={example}
                     className="copilot__suggestion"
                     onClick={() => { setDraft(example); composerRef.current?.focus(); }}
@@ -4238,7 +4238,7 @@ export function LLMTab({
 
               <div className="copilot__suggestions">
                 {modePromptExamples.map((example) => (
-                  <button
+                  <button data-help="llm example prompt"
                     key={example}
                     className="copilot__suggestion"
                     onClick={() => { setDraft(example); composerRef.current?.focus(); }}
@@ -4268,7 +4268,7 @@ export function LLMTab({
 
               <div className="copilot__suggestions">
                 {modePromptExamples.map((example) => (
-                  <button
+                  <button data-help="llm example prompt"
                     key={example}
                     className="copilot__suggestion"
                     onClick={() => { setDraft(example); composerRef.current?.focus(); }}
@@ -4287,13 +4287,13 @@ export function LLMTab({
               <header className="copilot__topbar">
                 <div className="copilot__topbar-left">
                   {!sidebarOpen && (
-                    <button className="copilot__topbar-btn" onClick={() => setSidebarOpen(true)} title="Open sidebar">
+                    <button data-help="llm open chat history" className="copilot__topbar-btn" onClick={() => setSidebarOpen(true)} title="Open sidebar">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
                     </button>
                   )}
                   <span className="copilot__topbar-label">Copilot</span>
                   <div className="copilot__topbar-mode-menu" ref={workModeMenuRef}>
-                    <button
+                    <button data-help="llm work mode badge"
                       type="button"
                       className={`copilot__topbar-mode-badge copilot__topbar-mode-badge--button${workModeMenuOpen ? ' copilot__topbar-mode-badge--open' : ''}`}
                       title={workModeOverride === 'auto' ? 'Auto-routed workflow' : 'Manual workflow override'}
@@ -4306,7 +4306,7 @@ export function LLMTab({
                     </button>
                     {workModeMenuOpen && (
                       <div className="copilot__index-popover copilot__index-popover--mode">
-                        <button
+                        <button data-help="llm work mode auto"
                           type="button"
                           className="copilot__index-popover-head copilot__index-popover-head--btn"
                           onClick={() => {
@@ -4319,7 +4319,7 @@ export function LLMTab({
                         </button>
                         <div className="copilot__index-popover-list">
                           {(['ask', 'search', 'cut', 'timeline'] as LLMWorkMode[]).map((option) => (
-                            <button
+                            <button data-help="llm work mode option"
                               key={option}
                               type="button"
                               className={`copilot__index-popover-item${workModeOverride === option ? ' copilot__index-popover-item--active' : ''}`}
@@ -4349,17 +4349,17 @@ export function LLMTab({
                     )
                   )}
                   <div className="copilot__topbar-index">
-                    <button
+                    <button data-help="llm index list"
                       className={`copilot__topbar-stat${indexPopover === 'assets' ? ' copilot__topbar-stat--active' : ''}`}
                       onClick={() => setIndexPopover(indexPopover === 'assets' ? null : 'assets')}
                     >{assets.length} assets</button>
                     <span className="copilot__topbar-dot" />
-                    <button
+                    <button data-help="llm index list"
                       className={`copilot__topbar-stat${indexPopover === 'transcripts' ? ' copilot__topbar-stat--active' : ''}`}
                       onClick={() => setIndexPopover(indexPopover === 'transcripts' ? null : 'transcripts')}
                     >{transcriptReadyCount} transcripts</button>
                     <span className="copilot__topbar-dot" />
-                    <button
+                    <button data-help="llm index list"
                       className={`copilot__topbar-stat${indexPopover === 'clips' ? ' copilot__topbar-stat--active' : ''}`}
                       onClick={() => setIndexPopover(indexPopover === 'clips' ? null : 'clips')}
                     >{totalClipCount} clips</button>
@@ -4382,7 +4382,7 @@ export function LLMTab({
                       </>
                     )}
                     <span className="copilot__topbar-dot" />
-                    <button
+                    <button data-help="llm analyze project audio"
                       className="copilot__topbar-stat"
                       onClick={() => void analyzeProjectAcoustics()}
                       disabled={acousticBatch !== null}
@@ -4391,7 +4391,7 @@ export function LLMTab({
                       {acousticBatch ? `Analyzing ${acousticBatch.done}/${acousticBatch.total}…` : 'Analyze entire project'}
                     </button>
                     <span className="copilot__topbar-dot" />
-                    <button
+                    <button data-help="llm humanize cut"
                       className={`copilot__topbar-stat${humanizeCuts ? ' copilot__topbar-stat--active' : ''}`}
                       onClick={() => setHumanizeCuts((v) => !v)}
                       title="When on, generated cuts snap to silence/breaths and add J/L cuts using the analyzed silence map"
@@ -4409,13 +4409,13 @@ export function LLMTab({
                           {indexPopover === 'transcripts' && 'Transcripts'}
                           {indexPopover === 'clips' && 'Clips'}
                         </span>
-                        <button className="copilot__index-popover-close" onClick={() => setIndexPopover(null)}>
+                        <button data-help="llm close index list" className="copilot__index-popover-close" onClick={() => setIndexPopover(null)}>
                           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                         </button>
                       </div>
                       <div className="copilot__index-popover-list">
                         {indexPopover === 'assets' && mediaPoolMentionAssets.map((asset) => (
-                          <button
+                          <button data-help="llm index list item"
                             key={asset.id}
                             className="copilot__index-popover-item"
                             onClick={() => insertComposerToken('/', asset.name)}
@@ -4425,7 +4425,7 @@ export function LLMTab({
                           </button>
                         ))}
                         {indexPopover === 'transcripts' && transcriptAssets.map((asset) => (
-                          <button
+                          <button data-help="llm index list item"
                             key={asset.id}
                             className="copilot__index-popover-item"
                             onClick={() => insertComposerToken('/', asset.name)}
@@ -4435,7 +4435,7 @@ export function LLMTab({
                           </button>
                         ))}
                         {indexPopover === 'clips' && clipsList.map((clip) => (
-                          <button
+                          <button data-help="llm index list item"
                             key={clip.id}
                             className="copilot__index-popover-item"
                             onClick={() => insertComposerToken('/', clip.clipName)}
@@ -4493,7 +4493,7 @@ export function LLMTab({
             <div className="copilot__settings-panel">
               <div className="copilot__settings-header">
                 <span className="copilot__settings-title">Settings</span>
-                <button className="copilot__settings-close" onClick={() => setShowSettings(false)}>
+                <button data-help="llm close settings" className="copilot__settings-close" onClick={() => setShowSettings(false)}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
               </div>
@@ -4502,7 +4502,7 @@ export function LLMTab({
                   <label className="copilot__settings-label">Backend</label>
                   <div className="copilot__backend-toggle" role="tablist">
                     {CLI_LLM_PROVIDER_IDS.filter((providerId) => cliProviders[providerId].installed).map((providerId) => (
-                      <button
+                      <button data-help="llm backend tab"
                         key={providerId}
                         className={`copilot__backend-btn${mode === providerId ? ' copilot__backend-btn--active' : ''}`}
                         onClick={() => handleSelectCliMode(providerId)}
@@ -4522,15 +4522,15 @@ export function LLMTab({
                 </div>
                 <div className="copilot__settings-cell copilot__settings-cell--wide">
                   <label className="copilot__settings-label">System Prompt</label>
-                  <textarea className="copilot__settings-textarea" value={systemPrompt} onChange={(e) => setSystemPrompt(e.target.value)} rows={3} />
+                  <textarea data-help="llm system prompt" className="copilot__settings-textarea" value={systemPrompt} onChange={(e) => setSystemPrompt(e.target.value)} rows={3} />
                 </div>
                 <div className="copilot__settings-cell">
                   <label className="copilot__settings-label">Max Tokens <span className="copilot__settings-val">{maxTokens}</span></label>
-                  <input className="copilot__settings-range" type="range" min={64} max={8192} step={64} value={maxTokens} onChange={(e) => setMaxTokens(Math.max(64, Number(e.target.value) || 1200))} />
+                  <input data-help="llm max tokens" className="copilot__settings-range" type="range" min={64} max={8192} step={64} value={maxTokens} onChange={(e) => setMaxTokens(Math.max(64, Number(e.target.value) || 1200))} />
                 </div>
                 <div className="copilot__settings-cell">
                   <label className="copilot__settings-label">Temperature <span className="copilot__settings-val">{temperature.toFixed(1)}</span></label>
-                  <input className="copilot__settings-range" type="range" min={0} max={2} step={0.1} value={temperature} onChange={(e) => setTemperature(Number(e.target.value))} />
+                  <input data-help="llm temperature" className="copilot__settings-range" type="range" min={0} max={2} step={0.1} value={temperature} onChange={(e) => setTemperature(Number(e.target.value))} />
                 </div>
               </div>
               {totalSessionUsage.requestCount > 0 && (
@@ -4561,7 +4561,7 @@ export function LLMTab({
         {!hasMessages && (
           <div className="copilot__landing-backend">
             {CLI_LLM_PROVIDER_IDS.filter((providerId) => cliProviders[providerId].installed).map((providerId) => (
-              <button
+              <button data-help="llm backend choice"
                 key={providerId}
                 className={`copilot__landing-toggle${mode === providerId ? ' copilot__landing-toggle--active' : ''}`}
                 onClick={() => handleSelectCliMode(providerId)}

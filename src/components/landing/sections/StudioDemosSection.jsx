@@ -3,8 +3,10 @@
 // One featured player plus a tabbed picker (Featured, All, then one tab per category).
 // A tour only downloads when its play button is clicked.
 import GUIDE_INDEX from '../../../data/studioGuideIndex.json';
-import { createDemoPlayer, tourFor, formatDuration } from '../common/demoPlayer.js';
+import { createDemoPlayer, tourFor, reelFor, promoFor, formatDuration } from '../common/demoPlayer.js';
 import { attachClipPreviews, startClip, stopClip } from '../common/clipPreview.js';
+import { onAnchorClick } from '../common/scrollToSection.js';
+import { upgradeProductFor, openUpgradePricing, upgradePriceSummary, watchUpgradeExit } from '../common/upgradePricing.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -24,7 +26,7 @@ function buildTabs() {
     for (const g of c.guides) {
       const tour = tourFor(g.slug);
       if (!tour) continue;
-      const entry = { guide: g, tour };
+      const entry = { guide: g, tour, reel: reelFor(g.slug), promo: promoFor(g.slug) };
       bySlug.set(g.slug, entry);
       items.push(entry);
     }
@@ -64,12 +66,29 @@ export function StudioDemosSection() {
 
       <div class="max-w-4xl mx-auto">
         <div data-demo-stage></div>
+        <div data-demo-mode class="mt-4 flex gap-2" role="group" aria-label="Video type" hidden>
+          <button type="button" data-demo-mode-btn="reel" aria-pressed="true" class="px-4 py-1.5 rounded-full text-sm font-medium text-gray-300">Step-by-step reel</button>
+          <button type="button" data-demo-mode-btn="tour" aria-pressed="false" class="px-4 py-1.5 rounded-full text-sm font-medium text-gray-300">Narrated tour</button>
+          <button type="button" data-demo-mode-btn="promo" aria-pressed="false" hidden class="px-4 py-1.5 rounded-full text-sm font-medium text-gray-300">Promo video</button>
+        </div>
+        <div data-demo-upgrade-card hidden class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-400/30 bg-gradient-to-r from-cyan-400/10 to-purple-500/10 p-4">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.25em] text-cyan-300">Upgrade</p>
+            <p data-demo-upgrade-name class="text-lg font-black text-white"></p>
+            <p data-demo-upgrade-price class="text-sm text-white/70"></p>
+          </div>
+          <button type="button" data-demo-upgrade-cta class="rounded-full bg-gradient-to-r from-cyan-400 to-purple-500 px-5 py-2 text-sm font-bold text-black hover:opacity-90">See every feature and buy</button>
+        </div>
         <div class="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2" aria-live="polite">
           <div>
             <h3 data-demo-name class="text-xl font-bold text-white"></h3>
             <p data-demo-desc class="text-sm text-gray-400 mt-1"></p>
           </div>
-          <a data-demo-guide href="#" class="text-sm font-semibold text-cyan-300 hover:text-cyan-200 whitespace-nowrap">Read the full guide →</a>
+          <span class="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+            <button type="button" data-demo-upgrade hidden class="text-sm font-bold rounded-full bg-gradient-to-r from-cyan-400 to-purple-500 text-black px-4 py-1.5 whitespace-nowrap hover:opacity-90">Upgrade: see pricing</button>
+            <a data-demo-features href="#timeline-editor-demos" hidden class="text-sm font-semibold text-cyan-300 hover:text-cyan-200 whitespace-nowrap">See all feature demos →</a>
+            <a data-demo-guide href="#" class="text-sm font-semibold text-cyan-300 hover:text-cyan-200 whitespace-nowrap">Read the full guide →</a>
+          </span>
         </div>
       </div>
 
@@ -89,10 +108,21 @@ export function StudioDemosSection() {
   const nameEl = section.querySelector('[data-demo-name]');
   const descEl = section.querySelector('[data-demo-desc]');
   const guideEl = section.querySelector('[data-demo-guide]');
+  // The Timeline Editor also has one demo clip per feature (the Timeline Editor section below): link to it from its tile.
+  const featuresEl = section.querySelector('[data-demo-features]');
+  featuresEl.addEventListener('click', onAnchorClick('timeline-editor-demos'));
+  const upgradeEl = section.querySelector('[data-demo-upgrade]');
+  upgradeEl.addEventListener('click', () => openUpgradePricing(currentSlug));
+  const upgradeCard = section.querySelector('[data-demo-upgrade-card]');
+  section.querySelector('[data-demo-upgrade-cta]').addEventListener('click', () => openUpgradePricing(currentSlug));
   const picker = section.querySelector('[data-demo-picker]');
   const tabButtons = Array.from(section.querySelectorAll('[data-demo-tab]'));
+  const modeBox = section.querySelector('[data-demo-mode]');
+  const modeButtons = Array.from(section.querySelectorAll('[data-demo-mode-btn]'));
   let current = null;
   let currentSlug = null;
+  // 'reel' (a short music-only walkthrough) when the studio has one, else the narrated tour.
+  let mode = 'reel';
 
   const markSelected = () => {
     picker.querySelectorAll('[data-demo-slug]').forEach((b) => {
@@ -107,21 +137,42 @@ export function StudioDemosSection() {
   const select = (slug) => {
     const entry = all.find((s) => s.guide.slug === slug);
     if (!entry) return;
-    const { guide, tour } = entry;
+    const { guide, tour, reel, promo } = entry;
     if (current) current.stop();
     currentSlug = slug;
+    // The modes this studio offers. A studio without the chosen mode falls back to reel, then tour.
+    const available = { reel: Boolean(reel), tour: true, promo: Boolean(promo) };
+    const shown = available[mode] ? mode : (reel ? 'reel' : 'tour');
+    const media = shown === 'promo' ? promo : shown === 'reel' ? reel : tour;
     current = createDemoPlayer({
-      label: `${guide.name} tour`,
-      poster: tour.poster,
+      label: shown === 'promo' ? `${promo.name} promo video` : shown === 'reel' ? `${guide.name} step-by-step reel` : `${guide.name} tour`,
+      poster: media.poster,
       fallbackPoster: guide.thumbnail,
-      src: tour.mp4,
-      captions: tour.captions,
+      src: media.mp4,
+      captions: media.captions, // the reel has none; tour and promo do
       className: 'rounded-2xl border border-white/10 shadow-2xl shadow-cyan-400/10',
     });
     stage.replaceChildren(current);
-    nameEl.textContent = `${guide.name} · ${formatDuration(tour.seconds)}`;
+    modeBox.hidden = Object.values(available).filter(Boolean).length < 2;
+    modeButtons.forEach((b) => {
+      const key = b.getAttribute('data-demo-mode-btn');
+      b.hidden = !available[key];
+      const on = key === shown;
+      b.setAttribute('aria-pressed', String(on));
+      b.classList.toggle('ring-2', on);
+      b.classList.toggle('ring-cyan-400', on);
+    });
+    nameEl.textContent = `${guide.name} · ${formatDuration(media.seconds)}`;
     descEl.textContent = guide.shortDescription || '';
     guideEl.href = `/studios/${guide.slug}/`;
+    featuresEl.hidden = guide.slug !== 'timeline-editor';
+    const up = upgradeProductFor(guide.slug);
+    upgradeEl.hidden = !up;
+    upgradeCard.hidden = !up;
+    if (up) {
+      section.querySelector('[data-demo-upgrade-name]').textContent = up.name;
+      section.querySelector('[data-demo-upgrade-price]').textContent = upgradePriceSummary(up);
+    }
     markSelected();
   };
 
@@ -143,12 +194,16 @@ export function StudioDemosSection() {
             <span data-clip-frame class="absolute inset-0 block"></span>
             <span class="absolute bottom-1.5 right-1.5 rounded bg-black/75 px-1.5 py-0.5 text-[11px] font-semibold text-white">${formatDuration(tour.seconds)}</span>
           </span>
-          <span class="block px-3 py-2 text-sm font-semibold text-gray-200 group-hover:text-white">${esc(guide.name)}</span>
+          <span class="block px-3 py-2 text-sm font-semibold text-gray-200 group-hover:text-white">${esc(guide.name)}${upgradeProductFor(guide.slug) ? ' <span class="ml-1 rounded-full bg-cyan-400/15 px-1.5 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wider text-cyan-200">Upgrade</span>' : ''}</span>
         </button>
       </li>`).join('');
     markSelected();
   };
 
+  modeButtons.forEach((b) => b.addEventListener('click', () => {
+    mode = b.getAttribute('data-demo-mode-btn');
+    if (currentSlug) select(currentSlug);
+  }));
   tabButtons.forEach((b) => b.addEventListener('click', () => showTab(b.getAttribute('data-demo-tab'))));
   picker.addEventListener('click', (e) => {
     const b = e.target.closest('[data-demo-slug]');
@@ -160,7 +215,26 @@ export function StudioDemosSection() {
   showTab(tabs[0].key);
   select(tabs[0].items[0].guide.slug);
 
+  // Deep links: the header's "All studios" menu points at #studio-demos-<guide slug>. The section is lazy,
+  // so it also reads the hash when it is first built; later picks arrive as a hashchange or a studio-demos:select event.
+  const slugFromHash = () => (/^#studio-demos-([a-z0-9-]+)$/.exec(window.location.hash) || [])[1];
+  const openSlug = (slug) => {
+    if (!slug || !all.some((s) => s.guide.slug === slug)) return;
+    showTab('all');
+    select(slug);
+  };
+  const onHash = () => openSlug(slugFromHash());
+  const onSelect = (e) => openSlug(e.detail && e.detail.slug);
+  openSlug(slugFromHash());
+  window.addEventListener('hashchange', onHash);
+  window.addEventListener('studio-demos:select', onSelect);
+
+  const stopExitWatch = watchUpgradeExit(() => currentSlug);
+
   section.cleanup = () => {
+    stopExitWatch();
+    window.removeEventListener('hashchange', onHash);
+    window.removeEventListener('studio-demos:select', onSelect);
     if (current) current.stop();
     picker.querySelectorAll('[data-demo-slug]').forEach(stopClip);
   };

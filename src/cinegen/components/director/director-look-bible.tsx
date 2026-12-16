@@ -74,7 +74,7 @@ export function DirectorLookBiblePanel({ show, writing, error, onChange, onWrite
           <span className="director-tab__label">Genre</span>
           <div className="dgen-seg" role="group" aria-label="Genre">
             {DIRECTOR_GENRES.map((genre) => (
-              <button
+              <button data-help="director genre"
                 key={genre.id}
                 type="button"
                 className={`dgen-seg-btn${show.genre === genre.id ? ' dgen-seg-btn--on' : ''}`}
@@ -90,7 +90,7 @@ export function DirectorLookBiblePanel({ show, writing, error, onChange, onWrite
         <div className="dbible-field">
           <label className="director-tab__label" htmlFor="director-film">Film references</label>
           <div className="dbible-composer">
-            <input
+            <input data-help="director film reference input"
               id="director-film"
               value={filmDraft}
               placeholder="Type a title and press Enter"
@@ -102,14 +102,14 @@ export function DirectorLookBiblePanel({ show, writing, error, onChange, onWrite
                 }
               }}
             />
-            <button type="button" className="dbible-composer-add" onClick={commitFilm} disabled={!filmDraft.trim()}>
+            <button data-help="director add film reference" type="button" className="dbible-composer-add" onClick={commitFilm} disabled={!filmDraft.trim()}>
               Add
             </button>
           </div>
           {bible.filmRefs.length > 0 && (
             <div className="director-tab__chips">
               {bible.filmRefs.map((film) => (
-                <button
+                <button data-help="director film chip"
                   key={film}
                   type="button"
                   className="director-tab__chip"
@@ -126,7 +126,7 @@ export function DirectorLookBiblePanel({ show, writing, error, onChange, onWrite
 
         <div className="dbible-field">
           <span className="director-tab__label">Mood board · {bible.moodBoards.length}/{MAX_LOOK_BIBLE_STILLS}</span>
-          <input
+          <input data-help="director mood board file"
             ref={inputRef}
             type="file"
             accept="image/*"
@@ -147,7 +147,7 @@ export function DirectorLookBiblePanel({ show, writing, error, onChange, onWrite
             {bible.moodBoards.length > 0 ? (
               <div className="director-tab__boards dbible-boards">
                 {bible.moodBoards.map((still) => (
-                  <button
+                  <button data-help="director mood still"
                     key={still.id}
                     type="button"
                     className="director-tab__board dbible-board"
@@ -158,7 +158,7 @@ export function DirectorLookBiblePanel({ show, writing, error, onChange, onWrite
                   </button>
                 ))}
                 {remaining > 0 && (
-                  <button
+                  <button data-help="director add mood still"
                     type="button"
                     className="dbible-addtile"
                     onClick={() => inputRef.current?.click()}
@@ -170,7 +170,7 @@ export function DirectorLookBiblePanel({ show, writing, error, onChange, onWrite
                 )}
               </div>
             ) : (
-              <button
+              <button data-help="director upload mood still"
                 type="button"
                 className="dbible-empty"
                 onClick={() => inputRef.current?.click()}
@@ -192,7 +192,7 @@ export function DirectorLookBiblePanel({ show, writing, error, onChange, onWrite
           </div>
           <div className="dbible-doc-actions">
             {stale && (
-              <button
+              <button data-help="director update look notes"
                 type="button"
                 className="director-tab__btn"
                 onClick={() => onChange(syncLookNotes(show, { force: true }))}
@@ -205,13 +205,13 @@ export function DirectorLookBiblePanel({ show, writing, error, onChange, onWrite
                 Cancel
               </button>
             ) : (
-              <button type="button" className="director-tab__btn director-tab__btn--accent" onClick={onWrite}>
+              <button data-help="director rewrite look notes" type="button" className="director-tab__btn director-tab__btn--accent" onClick={onWrite}>
                 Rewrite with LLM
               </button>
             )}
           </div>
         </div>
-        <textarea
+        <textarea data-help="director look notes"
           id="director-bible-notes"
           className="dbible-notes"
           value={bible.notes}

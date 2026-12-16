@@ -1,0 +1,10 @@
+# SmartSales AI host layer: database selection. SQLite stays the default (DATABASE_URL=sqlite:///...); a postgresql:// URL selects
+# PostgreSQL. Both histories are registered; App\Host\Database\PlatformMigrationFinder offers only the one that matches the
+# connection, so upstream's SQLite migrations are never run against PostgreSQL and the other way round.
+#
+#   DATABASE_URL="postgresql://smartsales_app:PASSWORD@HOST:5432/postgres?serverVersion=16&sslmode=require&search_path=smartsales"
+doctrine_migrations:
+    migrations_paths:
+        'DoctrineMigrationsPgsql': '%kernel.project_dir%/migrations_pgsql'
+    services:
+        'Doctrine\Migrations\Finder\MigrationFinder': 'App\Host\Database\PlatformMigrationFinder'

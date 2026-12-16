@@ -3865,7 +3865,7 @@ const BASE_ASSETS = [
     "src": "/landing-videos/before-3-video-page.poster.webp",
     "thumbnail": "/landing-videos/before-3-video-page.poster.webp",
     "lesson": "studio-guides::01-video-analytics-and-retarget",
-    "description": "Upload a video to a new Video Page, pick a design, then save and publish it. Turn Retarget on for the page's video, and it appears in Published & analytics.",
+    "description": "Open a new Video Page, choose and upload a video, pick a design, then save and publish it. Turn Retarget on for the page's video, and it appears in Published & analytics.",
     "tags": [
       "studio-guides"
     ],

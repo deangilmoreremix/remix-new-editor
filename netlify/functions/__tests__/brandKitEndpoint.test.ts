@@ -3,10 +3,12 @@ import http from 'node:http'
 import type { AddressInfo } from 'node:net'
 
 let port = 0
+let robots = { status: 404 as number | null, body: '' }
 // Real HTTP to a local fixture site; the production fetcher (which blocks private addresses) is swapped for one
 // that reads from it, so everything after the fetch (link picking, parsing, merging, the handler) runs for real.
 vi.mock('../_personalization/src/server/discoverAssets', () => ({
   fetchStylesheet: async () => null,
+  fetchTextFile: async () => robots,
   fetchPageWithFinalUrl: async (url: string) => {
     const u = new URL(url)
     // node:http, not fetch: the shared test setup stubs the global fetch.
@@ -73,5 +75,28 @@ describe('POST /api/brand-kit', () => {
     expect((await call({})).status).toBe(400)
     expect((await call({ url: 'x'.repeat(3000) })).status).toBe(400)
     expect((await call(null, 'GET')).status).toBe(405)
+  })
+
+  it('respects robots.txt: a site that disallows everything is not read, and a disallowed page is skipped', async () => {
+    robots = { status: 200, body: 'User-agent: *\nDisallow: /' }
+    const blocked = await call({ url: 'https://robots-blocked.example/' })
+    expect(blocked.status).toBe(403)
+    expect((await blocked.json()).error).toMatch(/asks automated tools not to read/)
+    robots = { status: 200, body: 'User-agent: *\nDisallow: /reviews' }
+    const partial = await call({ url: 'https://robots-partial.example/' })
+    expect(partial.status).toBe(200)
+    expect((await partial.json()).profile.pages.map((p: any) => p.kind)).not.toContain('reviews')
+    robots = { status: 503, body: '' } // robots.txt unreadable because of a server error: do not read
+    expect((await call({ url: 'https://robots-down.example/' })).status).toBe(403)
+    robots = { status: 404, body: '' }
+  })
+
+  it('answers a repeat scan of the same site from a short cache', async () => {
+    robots = { status: 404, body: '' }
+    const first = await (await call({ url: 'https://cached.example/' })).json()
+    expect(first.cached).toBeUndefined()
+    const second = await (await call({ url: 'https://cached.example/menu' })).json()
+    expect(second.cached).toBe(true)
+    expect(second.profile).toEqual(first.profile)
   })
 })

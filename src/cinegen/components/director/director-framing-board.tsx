@@ -48,7 +48,7 @@ export function DirectorFramingBoard({
       <label className="dsl-scenefield">
         <span className="dsl-scenefield-label">{heading}</span>
         {framings.length > 0 && (
-          <input
+          <input data-help="director framing search"
             ref={searchRef}
             value={query}
             placeholder="/ to search · click a card to match this shot"
@@ -61,7 +61,7 @@ export function DirectorFramingBoard({
         {visible.map((entry) => {
           const thumb = toFileUrl(framingThumb(entry.map));
           return (
-            <button
+            <button data-help="director framing card"
               key={entry.id}
               type="button"
               role="option"
@@ -116,7 +116,7 @@ export function DirectorShotFramingPick({
           const label = labels.get(entry.id) ?? 'Framing';
           const on = entry.id === boundId;
           return (
-            <button
+            <button data-help="director framing card"
               key={entry.id}
               type="button"
               role="option"

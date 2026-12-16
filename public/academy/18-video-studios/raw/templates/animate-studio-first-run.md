@@ -11,7 +11,7 @@
 ## Steps
 
 - [ ] Open #/animate.
-- [ ] Pick Upload image or From Photo Studio and add your source.
+- [ ] Pick Upload image, From Photo Studio or From campaign asset and add your source.
 - [ ] Write a Motion Prompt or tap a suggestion chip.
 - [ ] Set Duration and Resolution.
 - [ ] Optionally press the Model button to Choose a model.

@@ -4,8 +4,8 @@
   "route": "#/video",
   "description": "Video Studio makes AI videos from a text prompt, from a still image you upload, or from a video you upload (edit, extend, motion transfer, watermark removal and similar tools). It is the one studio behind the #/video route and the aliases #/text-to-video, #/image-to-video, #/video-to-video and #/video-watermark.",
   "shortDescription": "Create AI videos from text, images or existing videos with a large catalog of models.",
-  "fullDescription": "Video Studio is a prompt bar with a model picker. If you only type a prompt it runs a text-to-video model. If you attach a start-frame image it switches to an image-to-video model and animates your picture. If you attach a video it switches to a video-to-video tool (the default tool for an uploaded video is the AI Video Watermark Remover; you can pick others such as editing, extending, motion transfer, upscaling). Controls for aspect ratio, duration, resolution and quality appear and change depending on which model is selected, so not every control is available for every model. After a run you get a result screen with Regenerate, Download, Extend (when the model supports it), Open in Render, Publish to Social and Add AI Captions, and a History strip of your earlier results. The routes #/text-to-video, #/image-to-video, #/video-to-video and #/video-watermark are explanatory landing pages whose buttons send you into this same studio.",
-  "bestFor": "Beginners and creators who want to turn a prompt or a single picture into a short clip, try different video models side by side, extend a clip, or clean up an existing video (for example remove a watermark) without leaving one screen.",
+  "fullDescription": "Video Studio is a prompt bar with a model picker. If you only type a prompt, it runs a text-to-video model. If you attach a start-frame image, it switches to an image-to-video model and animates your picture. If you attach a video, it switches to a video-to-video tool. The default tool for an uploaded video is the AI Video Watermark Remover. You can pick others, such as editing, extending, motion transfer and upscaling.\n\nControls for aspect ratio, duration, resolution and quality appear and change depending on which model is selected. Not every control is available for every model.\n\nAfter a run you get a result screen with Regenerate, Download, Extend (when the model supports it), Open in Render, Publish to Social and Add AI Captions. A History strip shows your earlier results. The routes #/text-to-video, #/image-to-video, #/video-to-video and #/video-watermark are explanatory landing pages. Their buttons send you into this same studio.",
+  "bestFor": "Beginners and creators who want to turn a prompt or a single picture into a short clip. It also suits those who want to try different video models side by side, extend a clip, or clean up an existing video (for example, remove a watermark) without leaving one screen.",
   "whenToUse": [
     "You want a short AI video clip from a text description (text-to-video).",
     "You have a photo, product shot, character or illustration and want it to move (image-to-video, 'Animate image').",
@@ -25,9 +25,9 @@
   "keyFeatures": [
     "Three automatic modes: text-to-video (prompt only), image-to-video (an image is attached) and video-to-video (a video is attached). The studio switches model lists for you when you attach or clear media.",
     "A workflow menu with these exact options: 'Text to video', 'Animate image', 'Keyframes (start + end)', 'References', 'Edit video', 'Extend uploaded video', 'Motion transfer'.",
-    "A catalog model picker (button labelled with the current model name, tooltip 'Select AI video model') with a large list of text-to-video, image-to-video and video-to-video models.",
+    "A catalog model picker (button labeled with the current model name, tooltip 'Select AI video model') with a large list of text-to-video, image-to-video and video-to-video models.",
     "Per-model controls: aspect ratio, duration (shown like '5s'), resolution (default label '720p' if the model gives none) and quality (default label 'basic'). Only the values the selected model supports are offered.",
-    "Attachment buttons for start frame, end frame, image, video; a button to browse stock photos for the reference image, one to browse stock videos for video-to-video, and a button that pulls the last frame out of a video file for image-to-video.",
+    "Attachment buttons for start frame, end frame, image and video. A button to browse stock photos for the reference image, one to browse stock videos for video-to-video, and a button that pulls the last frame out of a video file for image-to-video.",
     "Advanced panel with 'Native Audio' and 'Character Lock' toggles plus extra model-specific controls such as negative prompt and seed when the model supports them.",
     "Motion & Style panel with a 'Camera Speed' slider and a Style Preset row (None, Cinematic, Anime, Realistic, Watercolor, Noir).",
     "Prompt helpers in a three-dot menu: GTM Boost, Recipes, Prompts. Also a Personalize button and a Thumbnail button.",
@@ -85,14 +85,14 @@
     },
     {
       "feature": "Extend / Upscale to 4K",
-      "explanation": "After a result appears, an Extend button shows when a compatible continuation model exists for the model you used. With one target it is labelled for that target (for example 'Upscale to 4K' or 'Extend (Seedance 2.0)'); with several it reads 'Extend / 4K' and opens a small menu. For Seedance 2.0 a banner reads 'Extending previous Seedance 2.0 generation - add an optional prompt to guide the continuation'.",
+      "explanation": "After a result appears, an Extend button shows when a compatible continuation model exists for the model you used. With one target it is labeled for that target (for example 'Upscale to 4K' or 'Extend (Seedance 2.0)'); with several it reads 'Extend / 4K' and opens a small menu. For Seedance 2.0 a banner reads 'Extending previous Seedance 2.0 generation - add an optional prompt to guide the continuation'.",
       "whyToUse": "Make a clip longer or higher resolution without starting over. Clicking Extend does not generate by itself: it puts the continuation model into the prompt bar (prompt placeholder 'Optional: describe how to continue the video...') and you press Generate. With several targets the menu is titled 'Continue this video'.",
       "inputRequired": "A finished generation from a supported model. Otherwise: 'No Seedance 2.0 generation found to extend. Generate a video first.'",
       "restrictions": "Not every model has a continuation model. If the continuation model is missing from the catalog you get 'Extend model not found in catalog'."
     },
     {
       "feature": "Advanced: Native Audio and Character Lock",
-      "explanation": "Open the Advanced button to reveal two toggles. Native Audio asks audio-capable models to produce sound. Character Lock reuses a stored character reference so the same character carries across clips: switching it on while a start frame image is attached stores that image as the reference, and later runs send it along as a reference image. Native Audio is hidden for models without an audio input and in video-to-video mode; Character Lock is hidden for models without character or reference-image input.",
+      "explanation": "Open the Advanced button to reveal two toggles. Native Audio asks audio-capable models to produce sound. Character Lock reuses a stored character reference so the same character carries across clips.\n\nSwitching Character Lock on while a start frame image is attached stores that image as the reference. Later runs send it along as a reference image. Native Audio is hidden for models without an audio input and in video-to-video mode. Character Lock is hidden for models without character or reference-image input.",
       "whyToUse": "Keep a character consistent or ask for generated sound.",
       "inputRequired": "None, just switch them on.",
       "restrictions": "Only has an effect on models that support the matching input; which models do is not confirmed here."
@@ -106,31 +106,31 @@
     },
     {
       "feature": "Result actions",
-      "explanation": "Regenerate re-runs, Download (the 'Download MP4' button) saves the file, Get link saves it to your library and shows a File link, a Watch page and your link, with Copy and Open buttons, Create landing page opens the landing-page builder with the clip, Open in Render saves the video as an asset and opens Render, + New returns to the prompt bar, Publish to Social opens the social publish dialog, Add AI Captions adds captions and updates the preview ('Preview updated with captions').",
+      "explanation": "Regenerate re-runs the generation. Download (the 'Download MP4' button) saves the file. Get link saves it to your library and shows a File link, a Watch page and your link, with Copy and Open buttons. Create landing page opens the landing-page builder with the clip.\n\nOpen in Render saves the video as an asset and opens Render. + New returns to the prompt bar. Publish to Social opens the social publish dialog. Add AI Captions adds captions and updates the preview ('Preview updated with captions').",
       "whyToUse": "Finish, share or continue editing your clip.",
       "inputRequired": "A completed result.",
       "restrictions": "Open in Render can fail with 'Could not open in Render: ...' followed by the reason."
     },
     {
       "feature": "Source button and model picker",
-      "explanation": "The pill labelled 'Source' (tooltip 'Video source / workflow') opens the menu titled 'Source' with the seven workflows. The model button (tooltip 'Select AI video model') opens a split-pane picker with category tabs All, Text to Video, Image to Video and Video Tools, an 'All Providers' filter and a 'Search models...' box. Choosing a model in another tab switches the studio between text, image and video modes and refreshes the ratio, duration, resolution and quality buttons.",
+      "explanation": "The pill labeled 'Source' (tooltip 'Video source / workflow') opens the menu titled 'Source' with the seven workflows. The model button (tooltip 'Select AI video model') opens a split-pane picker with category tabs All, Text to Video, Image to Video and Video Tools, an 'All Providers' filter and a 'Search models...' box. Choosing a model in another tab switches the studio between text, image and video modes and refreshes the ratio, duration, resolution and quality buttons.",
       "whyToUse": "Move between modes without leaving the page and find a model quickly.",
       "inputRequired": "None.",
       "restrictions": "The Seedance entries also offer a speed (Standard speed or Fast) and profile choices (such as International, VIP, Mini, Spicy). Typing in the search box resets the provider filter to All."
     },
     {
       "feature": "Aspect ratio, duration, resolution and quality buttons",
-      "explanation": "Up to four buttons next to the model button: aspect ratio (tooltip 'Change aspect ratio'), duration ('Set video duration', shown like '5s'), resolution ('Set output resolution', '720p' when the model gives none) and quality ('Set output quality', 'basic' by default). Each opens a small list of the values the selected model supports.",
+      "explanation": "Up to four buttons appear next to the model button. They are aspect ratio (tooltip 'Change aspect ratio'), duration ('Set video duration', shown like '5s'), resolution ('Set output resolution', '720p' when the model gives none) and quality ('Set output quality', 'basic' by default). Each opens a small list of the values the selected model supports.",
       "whyToUse": "Choose shape, length and sharpness before generating.",
       "inputRequired": "Optional; the first value of the model is picked automatically when you change model.",
       "restrictions": "A button is hidden when the model has no such option. In video-to-video mode all four are hidden. Duration and resolution are only sent when the model has them."
     },
     {
       "feature": "Start frame helpers (stock photos, last frame, end frame)",
-      "explanation": "Next to the image picker are three helpers: a stock photo button (tooltip 'Browse stock photos for i2v reference'), a button that takes a video file and uses its last frame as the start image (tooltip 'Use last frame of a video as I2V source'; toast 'Last frame loaded for I2V'), and the end-frame button ('Upload end frame image for I2V'; toast 'End frame loaded'). A video button ('Browse stock videos for v2v input') offers stock clips for video-to-video.",
+      "explanation": "Next to the image picker are three helpers. The first is a stock photo button (tooltip 'Browse stock photos for i2v reference'). The second is a button that takes a video file and uses its last frame as the start image (tooltip 'Use last frame of a video as I2V source'; toast 'Last frame loaded for I2V'). The third is the end-frame button ('Upload end frame image for I2V'; toast 'End frame loaded'). A video button ('Browse stock videos for v2v input') offers stock clips for video-to-video.",
       "whyToUse": "Get a start image without leaving the studio, or chain clips by reusing the last frame.",
       "inputRequired": "An image or a video file, or a stock pick.",
-      "restrictions": "Frame extraction can fail with 'Failed to extract last frame: ...'; end-frame upload errors read 'Failed to upload end frame: ...'. Uploading these files needs an API key or sign-in; otherwise the sign-in window opens."
+      "restrictions": "Frame extraction can fail with 'Failed to extract last frame: ...'. End-frame upload errors read 'Failed to upload end frame: ...'. Uploading these files needs an API key or sign-in. Otherwise the sign-in window opens."
     },
     {
       "feature": "Generate, cost estimate, Cancel and Retry",
@@ -155,13 +155,20 @@
     },
     {
       "feature": "Prefill and hand-offs",
-      "explanation": "Video Studio can open with things already filled in: a prompt and model chosen on the Text to Video / Image to Video / Video to Video pages or in GTM Boost, a sketch sent from Image Studio as the start frame, links with template, academy-template, prompt, style, aspect_ratio or duration, and 'Edit in Video Studio' hand-offs that can carry a start image, a 9:16 or 16:9 ratio and even start Generate automatically.",
+      "explanation": "Video Studio can open with things already filled in. This includes a prompt and model chosen on the Text to Video, Image to Video or Video to Video pages or in GTM Boost. It also includes a sketch sent from Image Studio as the start frame.\n\nLinks with template, academy-template, prompt, style, aspect_ratio or duration also prefill the studio. So do 'Edit in Video Studio' hand-offs. These can carry a start image and a 9:16 or 16:9 ratio, and they can even start Generate automatically.",
       "whyToUse": "Continue work from another studio without retyping.",
       "inputRequired": "None.",
       "restrictions": "A model name that Video Studio does not have is ignored and the default model is used. The remembered prompt is used once."
+    },
+    {
+      "feature": "Finished video viewer",
+      "explanation": "The generated video plays in the shared viewer with Improve Picture, captions, zoom, frame stepping, Loop Section, mini-player, frame capture (PNG/JPEG/copy) and a short GIF.",
+      "whyToUse": "To check colours, captions and detail on a result before you download or publish it.",
+      "inputRequired": "A finished video result.",
+      "restrictions": "Viewing-only and in your browser: the downloaded or published file is not changed. Captured frames and GIFs are saved only when you choose to download them."
     }
   ],
-  "howToUse": "1. Open Video Studio from the side menu (#/video). 2. Type what you want in the prompt box ('Describe the video you want to create'), or attach a start-frame image, or attach a video. 3. Optionally open the workflow menu and pick 'Text to video', 'Animate image', 'Keyframes (start + end)', 'References', 'Edit video', 'Extend uploaded video' or 'Motion transfer'. 4. Click the model button (tooltip 'Select AI video model') and pick a model. 5. Set the aspect ratio, duration, resolution and quality buttons that the model offers. 6. Optionally open Advanced (Native Audio, Character Lock, extra controls) or Motion & Style (Camera Speed, Style Preset). 7. Click Generate. A progress overlay with a cancel option appears while the clip renders. 8. When the result appears use Regenerate, Download, Extend, Open in Render, Publish to Social or Add AI Captions, or click + New to start another.",
+  "howToUse": "1. Open Video Studio from the side menu (#/video). 2. Type what you want in the prompt box ('Describe the video you want to create'), or attach a start-frame image, or attach a video. 3. Optionally open the workflow menu and pick 'Text to video', 'Animate image', 'Keyframes (start + end)', 'References', 'Edit video', 'Extend uploaded video' or 'Motion transfer'.\n\n4. Click the model button (tooltip 'Select AI video model') and pick a model. 5. Set the aspect ratio, duration, resolution and quality buttons that the model offers. 6. Optionally open Advanced (Native Audio, Character Lock, extra controls) or Motion & Style (Camera Speed, Style Preset).\n\n7. Click Generate. A progress overlay with a cancel option appears while the clip renders. 8. When the result appears, use Regenerate, Download, Extend, Open in Render, Publish to Social or Add AI Captions. You can also click + New to start another.",
   "howToSteps": [
     "Open Video Studio (#/video) from the side menu.",
     "Type your prompt in 'Describe the video you want to create', or attach media first.",
@@ -197,7 +204,7 @@
     {"mode": "Video-to-video", "description": "A video is attached. The studio switches to the video-to-video list; the first entry is AI Video Watermark Remover.", "useCase": "Edit, extend, motion transfer, remove watermark, upscale."},
     {"mode": "Extend", "description": "Continues a previous result using a continuation model (for Seedance 2.0 it uses the stored request id of your last generation).", "useCase": "Make a clip longer or upscale to 4K."}
   ],
-  "modelCapabilities": "The catalog (public/api/model-catalog.json) lists 115 text-to-video, 188 image-to-video and 74 video-to-video entries. Main families by name: Seedance (ByteDance; Lite, Pro, Pro Fast, v1.5 Pro, v2.0, 2.5, plus Seedance 2.0 Extend and first/last-frame and reference variants), Kling (v2.1 Master, v2.5 Turbo Pro, v2.6 Pro, O1 Pro, v3.0 Pro and Standard, plus motion-control and edit tools), Google Veo (Veo 3, Veo 3 Fast, Veo 3.1, Veo 3.1 Fast, Veo 4), OpenAI Sora (Sora 2, Sora 2 Pro), Wan (2.1, 2.2, 2.5, 2.6 and Fast variants, Wan 2.2 Animate, Wan 2.2 Edit Video, Wan 2.7 Extend), Hunyuan, Runway (Gen-3, Aleph, Act Two), Pixverse (v4.5, v5, v5.5), MiniMax Hailuo, Vidu, LTX 2, OVI, Grok Imagine, Midjourney v7 image-to-video, and Flux 3 video models. Video-to-video entries include AI Video Watermark Remover, Video Background Remover, AI Video Upscaler / Topaz upscalers, AI Captions, AI Video Face Swap, Remix Video, MMAudio v2, Luma Flash Reframe and several Kling O1 / Happy Horse / Seedance 2.5 edit and extend tools. The in-app model descriptions are short one-liners, for example Seedance 2.0 is 'ByteDance Seedance 2.0 latest text-to-video generation', Kling V3.0 Pro is 'cinematic text-to-video generation', Kling O1 is 'high-resolution', Veo 3.1 is 'Google Veo 3.1 text-to-video generation', Wan 2.2 5B Fast is 'fast'. The comparison table in the app uses relative numbers (price, speed 1-6, quality 1-5 scale; not real currency) for a few video models, for example Wan 2.5 price 2 speed 3 quality 4, Seedance 2.0 price 3 speed 4 quality 5, Kling V3.0 Pro, Sora 2 and Veo 3 each price 5 speed 6 quality 5. These are relative guides, not exact prices or timings. Which models are active on your account is not confirmed.",
+  "modelCapabilities": "The catalog (public/api/model-catalog.json) lists 115 text-to-video, 188 image-to-video and 74 video-to-video entries. The main families by name are listed below.\n\nSeedance (ByteDance) has Lite, Pro, Pro Fast, v1.5 Pro, v2.0 and 2.5, plus Seedance 2.0 Extend and first/last-frame and reference variants. Kling has v2.1 Master, v2.5 Turbo Pro, v2.6 Pro, O1 Pro, and v3.0 Pro and Standard, plus motion-control and edit tools. Google Veo has Veo 3, Veo 3 Fast, Veo 3.1, Veo 3.1 Fast and Veo 4. OpenAI Sora has Sora 2 and Sora 2 Pro. Wan has 2.1, 2.2, 2.5, 2.6 and Fast variants, Wan 2.2 Animate, Wan 2.2 Edit Video and Wan 2.7 Extend. The other families are Hunyuan, Runway (Gen-3, Aleph, Act Two), Pixverse (v4.5, v5, v5.5), MiniMax Hailuo, Vidu, LTX 2, OVI, Grok Imagine, Midjourney v7 image-to-video and Flux 3 video models.\n\nVideo-to-video entries include AI Video Watermark Remover, Video Background Remover, AI Video Upscaler and Topaz upscalers, AI Captions, AI Video Face Swap, Remix Video, MMAudio v2 and Luma Flash Reframe. They also include several Kling O1, Happy Horse and Seedance 2.5 edit and extend tools.\n\nThe in-app model descriptions are short one-liners. Seedance 2.0 is 'ByteDance Seedance 2.0 latest text-to-video generation'. Kling V3.0 Pro is 'cinematic text-to-video generation'. Kling O1 is 'high-resolution'. Veo 3.1 is 'Google Veo 3.1 text-to-video generation'. Wan 2.2 5B Fast is 'fast'.\n\nThe comparison table in the app uses relative numbers for a few video models. Price, speed (scale 1-6) and quality (scale 1-5) are not real currency. For example, Wan 2.5 has price 2, speed 3 and quality 4. Seedance 2.0 has price 3, speed 4 and quality 5. Kling V3.0 Pro, Sora 2 and Veo 3 each have price 5, speed 6 and quality 5. These are relative guides, not exact prices or timings. Which models are active on your account is not confirmed.",
   "outputs": ["A generated video clip shown on the result screen", "Downloadable video file", "History entry (kept in the History strip)", "Optional captioned preview", "Optional saved asset in Render"],
   "limitations": [
     "Controls depend on the selected model; not every model has quality, resolution, end frame, audio or seed options.",
@@ -225,7 +232,7 @@
     "'Network error. Check your connection and retry.': check your internet connection and retry.",
     "'Service temporarily unavailable. Try again shortly.': the model provider is busy or returned no video; try again or pick a different model.",
     "The aspect ratio or duration you want is missing: the selected model does not support it; choose another model.",
-    "Frame extraction failed ('Failed to extract last frame: ...'): use a different video file or take a screenshot of the last frame and upload it as an image."
+    "Frame extraction failed ('Failed to extract last frame: ...'): use a different video file, or take a screenshot of the last frame and upload it as an image."
   ],
   "troubleshootingSteps": [
     {"issue": "Generate does nothing or asks me to sign in", "steps": ["Check that you are signed in.", "Confirm your account has credits.", "Click Generate again after the sign-in box closes."]},

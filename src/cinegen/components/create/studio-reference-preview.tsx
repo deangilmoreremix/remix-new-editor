@@ -88,7 +88,7 @@ export function StudioReferencePreview({ reference, onClose }: { reference: Refe
       }}>
       <header className="studio-reference-preview__head">
         <div><span>Reference preview</span><h2 id={titleId}>{reference.name}</h2></div>
-        <button type="button" className="studio-reference-preview__close" aria-label="Close reference preview" onClick={onClose}><Cross2Icon /></button>
+        <button data-help="spaces reference close" type="button" className="studio-reference-preview__close" aria-label="Close reference preview" onClick={onClose}><Cross2Icon /></button>
       </header>
       <div className="studio-reference-preview__body">
         <div className="studio-reference-preview__stage"
@@ -102,14 +102,14 @@ export function StudioReferencePreview({ reference, onClose }: { reference: Refe
         </div>
         {reference.media.length > 1 && <nav className="studio-reference-preview__navigation" aria-label="Reference images">
           {/* Keep focus at either end so arrow keys still navigate after a click. */}
-          <button type="button" aria-label="Previous reference image" aria-disabled={index === 0} onClick={() => navigate(-1)}><ChevronLeftIcon /></button>
+          <button data-help="spaces reference previous" type="button" aria-label="Previous reference image" aria-disabled={index === 0} onClick={() => navigate(-1)}><ChevronLeftIcon /></button>
           <span aria-live="polite">{index + 1} <span>of {reference.media.length}</span></span>
-          <button type="button" aria-label="Next reference image" aria-disabled={index === reference.media.length - 1} onClick={() => navigate(1)}><ChevronRightIcon /></button>
+          <button data-help="spaces reference next" type="button" aria-label="Next reference image" aria-disabled={index === reference.media.length - 1} onClick={() => navigate(1)}><ChevronRightIcon /></button>
         </nav>}
         <div className="studio-reference-preview__info">
           {(reference.category || reference.look) && <p className="studio-reference-preview__context">{[reference.category, reference.look].filter(Boolean).join(' · ')}</p>}
-          {reference.description && <details className="studio-reference-preview__details"><summary>About this element</summary><p>{reference.description}</p></details>}
-          {item?.prompt && <details className="studio-reference-preview__details"><summary>Prompt</summary><p>{item.prompt}</p></details>}
+          {reference.description && <details className="studio-reference-preview__details"><summary data-help="spaces reference about">About this element</summary><p>{reference.description}</p></details>}
+          {item?.prompt && <details className="studio-reference-preview__details"><summary data-help="spaces reference prompt">Prompt</summary><p>{item.prompt}</p></details>}
         </div>
       </div>
     </dialog>, document.body,

@@ -95,9 +95,9 @@ Click Open in Motion Workbench, fix text with the Edit agent, then click Export 
 
 **Studio:** Animation Agent
 
-**Buttons:** What do you want to create?, Prompt Examples, GPT-5.2 (Low Reasoning), Attach images
+**Buttons:** What do you want to create?, Prompt Examples, GPT-6.1 Sol (Low Reasoning), Attach images
 
-Open Video Agent from the Agents group in the side menu (#/video-agent). On 'What do you want to create?' type a specific description: the words on screen, colors, layout, and any numbers for charts. If you want a starting point, click one of the Prompt Examples chips (Typewriter text, Chat messages, Metric counters, Bar chart) and edit the wording. Leave the model on GPT-5.2 (Low Reasoning) for a first try, and use the paperclip (Attach images) only for looks you want to copy: up to 4 images, 10 MB each, and they are reference only, not placed in the video. If you want a logo in the animation, put its public web address in the prompt. Press Enter or click the arrow button.
+Open Video Agent from the Agents group in the side menu (#/video-agent). On 'What do you want to create?' type a specific description: the words on screen, colors, layout, and any numbers for charts. If you want a starting point, click one of the Prompt Examples chips (Typewriter text, Chat messages, Metric counters, Bar chart) and edit the wording. Leave the model on GPT-6.1 Sol (Low Reasoning) for a first try, and use the paperclip (Attach images) only for looks you want to copy: up to 4 images, 10 MB each, and they are reference only, not placed in the video. If you want a logo in the animation, put its public web address in the prompt. Press Enter or click the arrow button.
 
 **Result:** The agent writes the animation and it starts playing in the live preview.
 

@@ -111,6 +111,11 @@ Workbench (the Motion Workbench) is a post-production editor shown inside SmartV
 - Export JSON and Import for the project file; Undo and Redo; Reset to the sample project.
 - Interface language: English, Chinese or Russian.
 - Autosave in your browser.
+- Preview player with Play / Pause, timecode, Loop, frame stepping and a clickable ruler.
+- Click any library item to preview it on its own, then go Back to project.
+- Keyboard shortcuts: Space, S, Ctrl/Cmd+D, Delete, Ctrl/Cmd+Z, arrow keys.
+- Themes tab: presets, Replace colors editor, and Save, Import and Export palette.
+- Drag the dividers to resize panels; right panel tabs Inspector and AI Chat.
 
 ## Modes
 
@@ -182,7 +187,7 @@ Describe an edit such as 'Cut the intro to 2s and add a caption "Summer sale"'. 
 
 ### Upload from computer
 
-Drop or choose a video, image or audio file in the Media tab. It is stored so the clip keeps working after reload. The status text shows 'Uploading <name>...' then '<name> saved', or 'Couldn't save <name> - <reason>'.
+Drop or choose a video, image or audio file in the Media tab ('Upload from computer' area), or use the top bar Upload button, or drag files onto the timeline or anywhere else in the editor. It is stored so the clip keeps working after reload. The status text shows 'Uploading <name>...' then '<name> saved', or 'Couldn't save <name> - <reason>'.
 
 **Why use it:** Use your own footage, pictures or music.
 
@@ -192,7 +197,7 @@ Drop or choose a video, image or audio file in the Media tab. It is stored so th
 
 ### Export video
 
-The top bar Export video button renders the project to MP4 in your browser (tooltip 'Render the current project to MP4 in your browser'). It shows 'Exporting N%', then 'Exported - Download again'; on failure 'Export failed - Retry' or 'Export failed to start'. The finished MP4 is also uploaded to your library, with status text 'Saving export to your library...' then 'Export saved to your library'.
+The top bar Export video button renders the project to MP4 in your browser (tooltip 'Render the current project to MP4 in your browser'). It shows 'Exporting N%' with a Cancel button next to it, then 'Exported - Download again' (plus an Export again button); on failure 'Export failed - Retry' or 'Export failed to start'. The file also downloads to your computer and the finished MP4 is uploaded to your library, with status text 'Saving export to your library...' then 'Export saved to your library'.
 
 **Why use it:** Get your finished video.
 
@@ -202,13 +207,63 @@ The top bar Export video button renders the project to MP4 in your browser (tool
 
 ### Project tools
 
-Project name (click to edit), Undo and Redo (Ctrl/Cmd+Z and Shift+Ctrl/Cmd+Z), Export JSON, Import (project JSON) and Reset to sample. Interface language selector. Changes autosave in your browser.
+Project name (click to edit), Undo and Redo (Ctrl/Cmd+Z and Shift+Ctrl/Cmd+Z), Export JSON, Import (project JSON) and Reset demo (asks 'Reset to the demo project? Current content will be replaced (undoable).'). An Interface language selector offers English, Chinese and Russian. Changes autosave in your browser.
 
 **Why use it:** Back up and manage your project.
 
 **You need:** A project JSON for Import.
 
 **Watch out:** Invalid files show 'Import failed: not a valid project JSON'.
+
+### Preview player and playback controls
+
+The centre of the editor shows a live preview of the whole project at its own size, with a bar below it: a go-to-start button, Play / Pause (Space), a timecode showing the current time and the total length, a Loop checkbox and the project size and frame rate (for example 1920x1080 and 30fps). Clicking the picture also plays or pauses. Left and Right arrow keys step one frame, and Shift plus an arrow steps ten frames. Click or drag the ruler at the top of the timeline to jump the playhead.
+
+**Why use it:** Check timing and the look of the edit before you export.
+
+**You need:** None.
+
+**Watch out:** Loop is on by default. The frame-step keys and Space do nothing while you are typing in a text box.
+
+### Preview a library item
+
+Clicking any item in the Library (a motion card, video, image or sound) replaces the preview with just that item playing on a loop, with a 'Preview' tag, the item name, the hint 'Drag media onto the timeline to add it' and a 'Back to project' button. Audio items show a small audio player. Audio cards show 'Audio card'.
+
+**Why use it:** Listen to or watch an item before you add it to the timeline.
+
+**You need:** Click an item in the Library.
+
+**Watch out:** The playback bar for the project is hidden while an item preview is open. Opening the Themes tab returns you to the project preview.
+
+### Keyboard shortcuts
+
+Space plays or pauses; Left and Right arrows step one frame (Shift for ten); S splits the selected clip at the playhead; Ctrl/Cmd+D duplicates the selected clip; Delete or Backspace removes it; Ctrl/Cmd+Z undoes and Shift+Ctrl/Cmd+Z redoes. The Properties panel lists the main ones when nothing is selected.
+
+**Why use it:** Edit faster without reaching for buttons.
+
+**You need:** A selected clip for split, duplicate and delete.
+
+**Watch out:** Shortcuts are ignored while you type in a text field, number box or drop-down.
+
+### Themes and palette editor
+
+The Themes tab shows Presets (the project's styles, with a tick on the active one), then 'My themes' (palettes you saved), then a 'Replace colors' editor with a colour swatch and HEX box for Background, Card, Text, Secondary text, Accent, Light fill and Border. It also has an optional Palette name box and the buttons Save palette, Import palette (a JSON file under 64 KB) and Export palette, plus Reset preset. Palette changes apply to preview and export and can be undone; colours you set on an individual clip win over the palette.
+
+**Why use it:** Restyle a whole film in one place and keep palettes you like.
+
+**You need:** A project that provides themes; a HEX colour like #RRGGBB.
+
+**Watch out:** If the project has no themes the tab says 'This project provides no themes yet.' Saved palettes live only in this browser (up to 50: '50 palettes saved. Delete unused ones first.'). Switching presets resets the palette, and the original paper theme keeps its screenshots, so its full palette is not editable.
+
+### Resizable panels and side tabs
+
+The editor has the Library on the left, the preview in the middle, a right-hand panel and the timeline at the bottom. Drag the dividers to resize the library width, the right panel width or the timeline height (tooltips 'Drag to resize the library', 'Drag to resize the properties panel', 'Drag to resize the timeline'); sizes are remembered. The right panel has two tabs, 'Inspector' (the Properties editor) and 'AI Chat'.
+
+**Why use it:** Give the timeline or preview more room, and switch between manual and AI editing.
+
+**You need:** None.
+
+**Watch out:** Panels have minimum and maximum sizes, so they cannot be dragged to zero.
 
 ## How to use it
 

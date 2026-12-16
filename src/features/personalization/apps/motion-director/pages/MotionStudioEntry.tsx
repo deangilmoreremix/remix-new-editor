@@ -458,6 +458,8 @@ export default function MotionStudioEntry() {
           >
             {activeClient ? 'Brand Kit · On' : 'Brand Kit'}
           </PillButton>
+          {/* The shared Video Pages button goes in this empty element (components/studio/videoPagesFallback.js). */}
+          <span data-video-pages-slot="" style={{ display: 'inline-flex' }} />
           {activeClient && (
             <button
               type="button"

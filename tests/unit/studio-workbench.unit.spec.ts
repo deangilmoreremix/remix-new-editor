@@ -397,3 +397,16 @@ describe('hover help (tooltips) on the workbench controls', () => {
     expect(findHelp(mk('vi-tone'))?.entry.summary).toBeTruthy();
   });
 });
+
+describe('generation toast + result row layout classes', () => {
+  it('toast wraps its buttons and keeps a minimum text width', async () => {
+    const m = await import('../../src/components/studio/generationNotifications.js');
+    m.__resetGenerationNotifications();
+    m.mountGenerationNotifications(() => {});
+    window.dispatchEvent(new CustomEvent('generation:saved', { detail: { studio: 'template', entry: { type: 'image', url: 'https://x.test/a.png', prompt: 'p', id: '1' } } }));
+    const card = document.querySelector('[data-notification]') as HTMLElement;
+    expect(card.className).toContain('flex-wrap');
+    expect(card.querySelector('.truncate')!.parentElement!.className).toContain('basis-32');
+    m.__resetGenerationNotifications();
+  });
+});

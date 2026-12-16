@@ -10,6 +10,9 @@ from director.db.postgres.initialize import initialize_postgres
 
 logger = logging.getLogger(__name__)
 
+# Set once this process has created the tables and run the sessions.owner_id migration.
+_schema_ready = False
+
 
 class PostgresDB(BaseDB):
     def __init__(self):
@@ -22,7 +25,11 @@ class PostgresDB(BaseDB):
         except ImportError:
             raise ImportError("Please install psycopg2 library to use PostgreSQL.")
 
+        global _schema_ready
         self.db_type = DBType.POSTGRES
+        if not _schema_ready:
+            initialize_postgres()
+            _schema_ready = True
         self.conn = psycopg2.connect(
             dbname=os.getenv("POSTGRES_DB", "postgres"),
             user=os.getenv("POSTGRES_USER", "postgres"),
@@ -40,6 +47,7 @@ class PostgresDB(BaseDB):
         created_at: int = None,
         updated_at: int = None,
         metadata: dict = {},
+        owner_id: str = None,
         **kwargs,
     ) -> None:
         created_at = created_at or int(time.time())
@@ -47,8 +55,8 @@ class PostgresDB(BaseDB):
 
         self.cursor.execute(
             """
-            INSERT INTO sessions (session_id, video_id, collection_id, created_at, updated_at, metadata)
-            VALUES (%s, %s, %s, %s, %s, %s)
+            INSERT INTO sessions (session_id, video_id, collection_id, created_at, updated_at, metadata, owner_id)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
             ON CONFLICT (session_id) DO NOTHING
             """,
             (
@@ -58,13 +66,16 @@ class PostgresDB(BaseDB):
                 created_at,
                 updated_at,
                 json.dumps(metadata),
+                owner_id,
             ),
         )
         self.conn.commit()
 
-    def get_session(self, session_id: str) -> dict:
+    def get_session(self, session_id: str, owner_id: str = None) -> dict:
+        if not owner_id:
+            return {}
         self.cursor.execute(
-            "SELECT * FROM sessions WHERE session_id = %s", (session_id,)
+            "SELECT * FROM sessions WHERE session_id = %s AND owner_id = %s", (session_id, owner_id)
         )
         row = self.cursor.fetchone()
         if row is not None:
@@ -72,8 +83,15 @@ class PostgresDB(BaseDB):
             return session
         return {}
 
-    def get_sessions(self) -> list:
-        self.cursor.execute("SELECT * FROM sessions ORDER BY updated_at DESC")
+    def get_session_owner(self, session_id: str) -> tuple:
+        self.cursor.execute("SELECT owner_id FROM sessions WHERE session_id = %s", (session_id,))
+        row = self.cursor.fetchone()
+        return (row is not None, row["owner_id"] if row is not None else None)
+
+    def get_sessions(self, owner_id: str = None) -> list:
+        if not owner_id:
+            return []
+        self.cursor.execute("SELECT * FROM sessions WHERE owner_id = %s ORDER BY updated_at DESC", (owner_id,))
         rows = self.cursor.fetchall()
         return [dict(r) for r in rows]
 
@@ -195,14 +213,16 @@ class PostgresDB(BaseDB):
         self.conn.commit()
         return self.cursor.rowcount > 0
 
-    def delete_session(self, session_id: str) -> bool:
+    def delete_session(self, session_id: str, owner_id: str = None) -> bool:
+        if not self.get_session(session_id, owner_id):
+            return False, ["session"]
         failed_components = []
         if not self.delete_conversation(session_id):
             failed_components.append("conversation")
         if not self.delete_context(session_id):
             failed_components.append("context")
 
-        self.cursor.execute("DELETE FROM sessions WHERE session_id = %s", (session_id,))
+        self.cursor.execute("DELETE FROM sessions WHERE session_id = %s AND owner_id = %s", (session_id, owner_id))
         self.conn.commit()
         if not self.cursor.rowcount > 0:
             failed_components.append("session")

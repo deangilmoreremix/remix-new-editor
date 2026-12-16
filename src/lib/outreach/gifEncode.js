@@ -9,7 +9,7 @@
  * 128 colours, so email apps can show it.
  * @returns {Promise<Uint8Array>}
  */
-export async function encodeGifBytes(frames, width, height, fps, { maxBytes = Infinity } = {}) {
+export async function encodeGifBytes(frames, width, height, fps, { maxBytes = Infinity, colors = 256 } = {}) {
   const { GIFEncoder, quantize, applyPalette } = await import('gifenc');
   const encode = (list, rate, colors) => {
     const gif = GIFEncoder();
@@ -21,13 +21,14 @@ export async function encodeGifBytes(frames, width, height, fps, { maxBytes = In
     gif.finish();
     return gif.bytes();
   };
-  let bytes = encode(frames, fps, 256);
+  const palette = Math.max(2, Math.min(256, Math.round(colors) || 256));
+  let bytes = encode(frames, fps, palette);
   if (bytes.length > maxBytes && frames.length > 2) {
     // 12 -> 8 frames a second: keep two frames in every three (the first frame always stays).
     const fewer = frames.filter((_, i) => i % 3 !== 2);
     const rate = fps * (2 / 3);
-    bytes = encode(fewer, rate, 256);
-    if (bytes.length > maxBytes) bytes = encode(fewer, rate, 128);
+    bytes = encode(fewer, rate, palette);
+    if (bytes.length > maxBytes && palette > 128) bytes = encode(fewer, rate, 128);
   }
   return bytes;
 }

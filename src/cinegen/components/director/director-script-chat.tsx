@@ -136,13 +136,13 @@ export function DirectorScriptChat({ doc, provider, selectedId, selectedText, qu
         {quote?.text ? (
           <span className="dch-sel">
             <span className="dch-sel-text">{chipLabel(quote)}</span>
-            <button type="button" className="dch-sel-x" onClick={onClearQuote} title="Clear selection" aria-label="Clear selection">✕</button>
+            <button data-help="director clear selection" type="button" className="dch-sel-x" onClick={onClearQuote} title="Clear selection" aria-label="Clear selection">✕</button>
           </span>
         ) : selectedId ? (
           <span className="dch-sel">◉ Selected: {(selectedText ?? '').slice(0, 42) || 'element'}</span>
         ) : null}
         <div className="dch-inputbox">
-          <textarea
+          <textarea data-help="director chat message"
             value={draft}
             placeholder={`Ask about your ${isBeatKind ? 'beat sheet' : 'script'}, or tell me what to write / change…`}
             onChange={(e) => setDraft(e.target.value)}

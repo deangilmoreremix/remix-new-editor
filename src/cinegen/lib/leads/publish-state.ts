@@ -37,3 +37,8 @@ export function countScenes(tl: Timeline | undefined): number {
   const videoTracks = new Set(tl.tracks.filter((t) => t.kind === 'video').map((t) => t.id));
   return tl.clips.filter((c) => videoTracks.has(c.trackId)).length;
 }
+
+/** True when the built project has something to play: a clip with media, an overlay (CTA, form, text) or a list-builder wall. */
+export function publishHasContent(built: ReturnType<typeof buildPublishState>): boolean {
+  return !!built.listBuilder || built.tracks.some((t) => t.items.length > 0);
+}

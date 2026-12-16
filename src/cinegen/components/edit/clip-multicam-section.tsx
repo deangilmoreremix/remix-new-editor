@@ -29,7 +29,7 @@ export function ClipMulticamSection({ clip, timeline, currentTime, onTimelineEdi
         <div className="clip-properties-panel__section-title">Multicam group · {group.name}</div>
         <div className="clip-properties-panel__row">
           <span className="clip-properties-panel__label">Length</span>
-          <input type="range" className="clip-properties-panel__slider" min={0.5} max={Math.max(0.5, Math.min(60, group.end - group.start))} step={0.5} value={len} onChange={(e) => setLen(parseFloat(e.target.value))} />
+          <input data-help="edit multicam length" type="range" className="clip-properties-panel__slider" min={0.5} max={Math.max(0.5, Math.min(60, group.end - group.start))} step={0.5} value={len} onChange={(e) => setLen(parseFloat(e.target.value))} />
           <span className="clip-properties-panel__value">{len.toFixed(1)}s</span>
         </div>
         {group.angles.map((a) => (
@@ -48,7 +48,7 @@ export function ClipMulticamSection({ clip, timeline, currentTime, onTimelineEdi
         ))}
         <div className="clip-properties-panel__row">
           <button {...btn} onClick={() => edit((tl) => deleteGroup(tl, group.id, true), 'Group removed; the original cameras are back.')}>Remove group (restore cameras)</button>
-          <button {...btn} onClick={() => edit((tl) => deleteGroup(tl, group.id, false), 'Group removed; the current cut stays.')}>Ungroup (keep cut)</button>
+          <button data-help="edit multicam ungroup" {...btn} onClick={() => edit((tl) => deleteGroup(tl, group.id, false), 'Group removed; the current cut stays.')}>Ungroup (keep cut)</button>
         </div>
         <div style={{ fontSize: 10.5, opacity: 0.6 }}>Group clips are re-built from the group's cameras when you switch; trim the cameras by changing switches rather than editing the pieces.</div>
         {msg && <div role="status" style={{ fontSize: 11, opacity: 0.85 }}>{msg}</div>}
@@ -63,11 +63,11 @@ export function ClipMulticamSection({ clip, timeline, currentTime, onTimelineEdi
       <div style={{ fontSize: 11, opacity: 0.7, marginBottom: 4 }}>{others.length} other camera clip{others.length === 1 ? '' : 's'} overlap this stretch.</div>
       <div className="clip-properties-panel__row">
         <span className="clip-properties-panel__label">Length</span>
-        <input type="range" className="clip-properties-panel__slider" data-testid="multicam-length" min={0.5} max={Math.max(0.5, Math.min(60, clipEffectiveDuration(clip)))} step={0.5} value={len} onChange={(e) => setLen(parseFloat(e.target.value))} />
+        <input data-help="edit multicam length" type="range" className="clip-properties-panel__slider" data-testid="multicam-length" min={0.5} max={Math.max(0.5, Math.min(60, clipEffectiveDuration(clip)))} step={0.5} value={len} onChange={(e) => setLen(parseFloat(e.target.value))} />
         <span className="clip-properties-panel__value">{len.toFixed(1)}s</span>
       </div>
       <div className="clip-properties-panel__row">
-        <button className="clip-properties-panel__toggle-btn" data-testid="cut-to-camera" disabled={available < 0.1} onClick={() => {
+        <button data-help="edit multicam cut to camera" className="clip-properties-panel__toggle-btn" data-testid="cut-to-camera" disabled={available < 0.1} onClick={() => {
           let note = '';
           onTimelineEdit((tl) => {
             const r = cutToCamera(tl, clip.id, from, to);

@@ -54,7 +54,13 @@ type JobsService struct {
 	CloudLink            CloudLinkVerifier
 	WarmupContentRepo    repository.WarmupContentRepository
 	WarmupEngagementRepo repository.WarmupEngagementRepository
-	WarmupRecoveryRepo   repository.WarmupRecoveryRepository
+	// Entitlement is the SmartVideo paid-access gate (local to this
+	// deployment): warmup engagement stops for workspaces whose owner lost
+	// it. Nil only when the gate is off (development).
+	Entitlement interface {
+		MailboxAllowed(ctx context.Context, mailboxID uuid.UUID) (bool, error)
+	}
+	WarmupRecoveryRepo repository.WarmupRecoveryRepository
 	// WarmupPlacementRepo keeps each sender's daily placement history. Optional.
 	WarmupPlacementRepo repository.WarmupPlacementRepository
 	// PlacementRepo resolves placement test probes from worker send results.

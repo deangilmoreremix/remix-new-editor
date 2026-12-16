@@ -12,6 +12,7 @@ import { clearTokens, saveTokens } from "./auth";
 import type Token from "./api/models/auth/Token";
 import exchangeClerk from "./api/client/auth/exchangeClerk";
 import type { LoginResult } from "./api/models/auth/LoginResult";
+import { isNotEntitled, tellHostNotEntitled } from "./hostSessionAccess";
 
 export const HOST_SIGN_IN_URL = (import.meta.env.VITE_HOST_SIGN_IN_URL as string | undefined) || "/signin";
 const WAIT_FOR_CLERK_MS = 10_000;
@@ -140,13 +141,53 @@ export async function signOutOfHost(): Promise<void> {
     hostWindow().location.replace(HOST_SIGN_IN_URL);
 }
 
+type FailureDetail = { reason: string; reference?: string };
+
+const clip = (text: string, max = 200) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
+
 /**
- * Shown when the host session could not be turned into a dashboard session (the backend is asleep or
- * unreachable, or this account needs a step the dashboard has no screen for). It does not send the
- * person back to the host sign-in: they are signed in there, so that would loop.
+ * Says what actually went wrong, in words a person can act on. The exchange can fail for very different reasons that
+ * need different next steps: the backend is asleep or unreachable (waiting helps), the service refused the sign-in
+ * (waiting does not help), or the account needs a step this dashboard has no screen for.
+ */
+export function describeHostSessionFailure(err: unknown): FailureDetail {
+    if (err instanceof Error) return { reason: clip(err.message) };
+
+    const e = (err ?? {}) as { status?: number; message?: string; code?: string; request_id?: string };
+    const reference = [e.code, e.request_id].filter(Boolean).join(" · ") || undefined;
+    const said = e.message ? ` It said: "${clip(e.message)}"` : "";
+    const status = e.status;
+
+    if (isNotEntitled(e)) {
+        return { reason: "SmartWarmupAI is included with SmartVideo full access. Upgrade your SmartVideo plan, then open SmartWarmupAI again." };
+    }
+
+    if (status === undefined) {
+        return { reason: "The service did not answer (a network error or a timeout). It may be starting up, so try again in a moment." };
+    }
+    if (status >= 500) {
+        return { reason: `The service answered with an error (HTTP ${status}). It may still be starting up, so try again in a moment.`, reference };
+    }
+    if (status === 400 || status === 401 || status === 403) {
+        return {
+            reason: `The service refused your sign-in (HTTP ${status}).${said} Trying again will not help until that is fixed: sign out of the app and back in, and if it keeps happening, send the reference below to support.`,
+            reference,
+        };
+    }
+    return { reason: `The service gave an unexpected answer (HTTP ${status}).${said}`, reference };
+}
+
+/**
+ * Shown when the host session could not be turned into a dashboard session. It says why (see
+ * describeHostSessionFailure) and does not send the person back to the host sign-in: they are signed in
+ * there, so that would loop.
  */
 export function showHostSessionFailure(err: unknown): void {
-    console.error("[host session]", err);
+    const notEntitled = isNotEntitled(err);
+    // Not an error: the studio around the dashboard swaps in its sample screens and upgrade offer.
+    if (notEntitled) tellHostNotEntitled();
+    else console.error("[host session]", err);
+    const { reason, reference } = describeHostSessionFailure(err);
     const root = document.getElementById("root") ?? document.body;
     root.replaceChildren();
     root.classList.add("app-ready"); // the page keeps #root invisible until the app is ready, which never comes here
@@ -154,12 +195,24 @@ export function showHostSessionFailure(err: unknown): void {
     box.setAttribute("role", "alert");
     box.style.cssText = "font:14px system-ui,sans-serif;max-width:28rem;margin:20vh auto;padding:0 1rem;text-align:center";
     const msg = document.createElement("p");
-    msg.textContent = "We couldn't connect you to SmartWarmupAI. The service may be starting up. Please try again in a moment.";
-    const retry = document.createElement("button");
-    retry.textContent = "Try again";
-    retry.style.cssText = "margin-top:.75rem;padding:.5rem 1rem;cursor:pointer";
-    retry.onclick = () => window.location.reload();
-    box.append(msg, retry);
+    msg.textContent = notEntitled ? "SmartWarmupAI needs SmartVideo full access." : "We couldn't connect you to SmartWarmupAI.";
+    msg.style.cssText = "font-weight:600";
+    const why = document.createElement("p");
+    why.textContent = reason;
+    box.append(msg, why);
+    if (reference) {
+        const ref = document.createElement("p");
+        ref.textContent = `Reference: ${reference}`;
+        ref.style.cssText = "font-size:12px;opacity:.7;word-break:break-all";
+        box.append(ref);
+    }
+    if (!notEntitled) {
+        const retry = document.createElement("button");
+        retry.textContent = "Try again";
+        retry.style.cssText = "margin-top:.75rem;padding:.5rem 1rem;cursor:pointer";
+        retry.onclick = () => window.location.reload();
+        box.append(retry);
+    }
     root.append(box);
 }
 

@@ -1,0 +1,30 @@
+/* global process */
+// The presenter check in the real studio with the real models (see tests/e2e/outreach-scale/outreach-presenter.spec.js).
+//   OUTREACH_VISION_DIR=<folder with the model files and moving.webm> PW_CHROMIUM_PATH=/opt/pw-browsers/chromium \
+//   npx playwright test --config=playwright.outreach-presenter.config.js --trace off
+import os from 'node:os';
+import path from 'node:path';
+import { defineConfig } from '@playwright/test';
+
+const port = Number(process.env.OUTREACH_SCALE_PORT || 5198);
+
+export default defineConfig({
+  testDir: './tests/e2e/outreach-scale',
+  testMatch: /outreach-presenter\.spec\.js/,
+  timeout: 10 * 60_000,
+  workers: 1,
+  outputDir: path.join(os.tmpdir(), 'outreach-presenter-results'),
+  reporter: [['list']],
+  use: {
+    baseURL: `http://127.0.0.1:${port}`,
+    viewport: { width: 1440, height: 900 },
+    actionTimeout: 30_000,
+    launchOptions: { executablePath: process.env.PW_CHROMIUM_PATH || undefined, args: ['--no-sandbox'] },
+  },
+  webServer: {
+    command: `npx vite --port ${port} --strictPort --host 127.0.0.1`,
+    url: `http://127.0.0.1:${port}/robots.txt`,
+    reuseExistingServer: true,
+    timeout: 180_000,
+  },
+});

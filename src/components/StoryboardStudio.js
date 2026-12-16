@@ -46,6 +46,7 @@ import { resolveTemplate, loadTemplatePrompt } from '../lib/showcaseTemplateReso
 import { getAcademyCreateTarget } from '../data/academyStudioAdapters.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 const SHOT_PRESETS = {
   'Wide Shot': 'Establishing shot, wide angle, epic landscape, professional cinematography',
@@ -376,6 +377,9 @@ export function StoryboardStudio(options = {}) {
       <button id="new-storyboard" type="button" class="${BTN_CLASS}">New storyboard</button>
     </div>
   `;
+  // Video Pages in the brief's action row (the board toolbar has its own, next to Personalize, once there is a storyboard)
+  const briefVideoPages = createStudioVideoPagesButton({ studioId: 'storyboard' });
+  brief.querySelector('#vi-generate-btn').after(briefVideoPages);
   container.appendChild(brief);
 
   // How-to steps: under the brief like Image/Video Studio, folded away until wanted.
@@ -816,6 +820,7 @@ export function StoryboardStudio(options = {}) {
     briefSummary.classList.toggle('flex', onBoard);
     briefCard.classList.toggle('hidden', onBoard && !editingBrief);
     brief.querySelector('#start-blank').classList.toggle('hidden', onBoard);
+    briefVideoPages.classList.toggle('hidden', onBoard); // the board toolbar has its own: never two
     refreshProjectList();
     updateBriefSummary();
   }

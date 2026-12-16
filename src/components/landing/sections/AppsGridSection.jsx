@@ -4,19 +4,21 @@ import { attachClipPreviews } from '../common/clipPreview.js';
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const APP_CLIPS = {
-  video: ['c01-hero-prompt', 'Typing a prompt in Video Studio'],
-  image: ['c04-image-studio', 'Image Studio with a typed prompt and the Advanced panel'],
-  cinema: ['c05-cinema-studio', 'Cinema Studio with the camera and lens prompt builder'],
-  director: ['c06-director', 'The Director studio'],
-  edit: ['c07-edit-tools', 'Edit Studio before and after examples'],
-  character: ['c08-character', 'Character Studio'],
-  avatar: ['c09-avatar', 'Avatar Studio'],
-  'lip-sync': ['c10-lip-sync', 'Lip Sync Studio'],
-  lipsync: ['c10-lip-sync', 'Lip Sync Studio'],
-  'ai-vfx': ['c11-vfx-effects', 'AI VFX and Effects studios'],
-  vfx: ['c11-vfx-effects', 'AI VFX and Effects studios'],
-  effects: ['c11-vfx-effects', 'AI VFX and Effects studios'],
-  templates: ['c12-templates', 'The template library']
+  video: ['loop-video-studio', 'Video Studio: a step-by-step walkthrough'],
+  image: ['loop-image-studio', 'Image Studio: a step-by-step walkthrough'],
+  cinema: ['loop-cinema-studio', 'Cinema Studio: a step-by-step walkthrough'],
+  director: ['loop-director', 'The Director studio: a step-by-step walkthrough'],
+  edit: ['loop-edit-studio', 'Edit Studio: a step-by-step walkthrough'],
+  character: ['loop-character-studio', 'Character Studio: a step-by-step walkthrough'],
+  avatar: ['loop-avatar-studio', 'Avatar Studio: a step-by-step walkthrough'],
+  'lip-sync': ['loop-lip-sync-studio', 'Lip Sync Studio: a step-by-step walkthrough'],
+  lipsync: ['loop-lip-sync-studio', 'Lip Sync Studio: a step-by-step walkthrough'],
+  'ai-vfx': ['loop-ai-vfx-studio', 'AI VFX Studio: a step-by-step walkthrough'],
+  vfx: ['loop-ai-vfx-studio', 'AI VFX Studio: a step-by-step walkthrough'],
+  effects: ['loop-effects-studio', 'Effects Studio: a step-by-step walkthrough'],
+  'video-agent': ['loop-video-agent', 'The Video Agent: a step-by-step walkthrough'],
+  'website-builder': ['c14-website-builder', 'Website Builder studio prompt screen'],
+  templates: ['loop-templates', 'Templates: a step-by-step walkthrough']
 };
 
 export function AppsGridSection({ apps }) {

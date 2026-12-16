@@ -33,6 +33,8 @@ export interface Stage1Params {
   /** the file loaded in the source monitor, whether opened from the media pool or from a timeline clip (null when nothing is loaded) */
   sourceAsset: Asset | null;
   sourceVisible: boolean;
+  /** [remix] told whenever the range loop is switched on or off, so playback can keep running to the loop's end instead of stopping first */
+  onRangeLoop?: (on: boolean) => void;
 }
 
 const RANGE_HINT = 'Timeline in / out: I and O when the timeline is focused, Alt+X clears. Sets the loop and export range.';
@@ -48,7 +50,7 @@ export function pickTargetTrack(tl: Timeline, asset: Pick<Asset, 'type'>, select
 }
 
 export function useStage1Editing(p: Stage1Params) {
-  const { timeline, dispatch, selectedClipIds, setSelectedClipIds, currentTime, seek, isPlaying, play, pause, setSpeed, sourceAsset, sourceVisible } = p;
+  const { timeline, dispatch, selectedClipIds, setSelectedClipIds, currentTime, seek, isPlaying, play, pause, setSpeed, sourceAsset, sourceVisible, onRangeLoop } = p;
   const [marksById, setMarksById] = useState<Record<string, SourceMarks>>({});
   const [rate, setRate] = useState(0);
   const [notice, setNotice] = useState('');
@@ -107,6 +109,7 @@ export function useStage1Editing(p: Stage1Params) {
   const rangeOut = useCallback((t?: number) => setRange((r, d) => setRangeOut(r, t ?? live.current.currentTime, d)), [setRange]);
   const rangeClear = useCallback(() => { if (live.current.timeline.range) { setRange(() => null); say('Range cleared'); } }, [setRange, say]);
   const activeRange = resolveTimelineRange(timeline.range, timeline.duration);
+  useEffect(() => { onRangeLoop?.(loop); return () => onRangeLoop?.(false); }, [loop, onRangeLoop]);
   useEffect(() => { // loop playback inside the range
     if (!loop || !isPlaying) return;
     const to = loopTarget(resolveTimelineRange(live.current.timeline.range, live.current.timeline.duration), currentTime);
@@ -265,10 +268,10 @@ export function useStage1Editing(p: Stage1Params) {
       <span data-testid="range-controls" style={{ display: 'flex', gap: 4, alignItems: 'center', borderLeft: '1px solid rgba(255,255,255,0.18)', paddingLeft: 6 }} title={RANGE_HINT}>
         <button type="button" data-testid="range-in" onClick={() => rangeIn()}>In</button>
         <button type="button" data-testid="range-out" onClick={() => rangeOut()}>Out</button>
-        <button type="button" data-testid="range-clear" disabled={!timeline.range} onClick={rangeClear}>Clear</button>
+        <button data-help="edit range clear" type="button" data-testid="range-clear" disabled={!timeline.range} onClick={rangeClear}>Clear</button>
         <button type="button" data-testid="range-lift" disabled={!activeRange} onClick={() => removeRange(false)} title="Lift the in-out range (delete it and leave a gap)">Lift</button>
         <button type="button" data-testid="range-extract" disabled={!activeRange} onClick={() => removeRange(true)} title="Extract the in-out range (delete it and close the gap)">Extract</button>
-        <label style={{ display: 'flex', gap: 2, alignItems: 'center' }}><input type="checkbox" data-testid="range-loop" checked={loop} onChange={(e) => setLoop(e.target.checked)} />Loop</label>
+        <label style={{ display: 'flex', gap: 2, alignItems: 'center' }}><input data-help="edit range loop" type="checkbox" data-testid="range-loop" checked={loop} onChange={(e) => setLoop(e.target.checked)} />Loop</label>
         <span data-testid="range-readout" style={{ opacity: activeRange ? 1 : 0.6 }}>{activeRange ? `${formatTimecode(activeRange.start)} - ${formatTimecode(activeRange.end)}` : 'no range'}</span>
         {activeRange && timeline.duration > 0 && <span data-testid="range-strip" aria-hidden style={{ position: 'relative', width: 90, height: 6, background: 'rgba(255,255,255,0.15)', borderRadius: 3 }}><span style={{ position: 'absolute', top: 0, bottom: 0, left: `${(activeRange.start / timeline.duration) * 100}%`, width: `${((activeRange.end - activeRange.start) / timeline.duration) * 100}%`, background: '#0fd7f1', borderRadius: 3 }} /></span>}
       </span>

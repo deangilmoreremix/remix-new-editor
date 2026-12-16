@@ -42,6 +42,17 @@ export function drawQr(ctx, matrix, size, { quiet = 2 } = {}) {
   return total;
 }
 
+/** The QR of a link as a canvas, for a thumbnail layout (https links only; null when there is no canvas, the link is not https, or it cannot be drawn). */
+export function qrCanvasFor(link, size = 256, doc = globalThis.document) {
+  try {
+    const m = qrMatrix(link);
+    const total = qrPixels(m.length, size);
+    const c = doc.createElement('canvas'); c.width = total; c.height = total;
+    drawQr(c.getContext('2d'), m, total);
+    return c;
+  } catch { return null; }
+}
+
 /** The QR as a PNG Blob (needs a canvas, so browsers only). Resolves null where canvas is not available. */
 export async function qrPngBlob(link, { size = 512, doc = globalThis.document } = {}) {
   const matrix = qrMatrix(link);

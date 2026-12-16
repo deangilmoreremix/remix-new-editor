@@ -25,8 +25,8 @@ const TABS = [
 // Where a video can come from before Retarget applies. Each card plays its clip in the same player and links to that feature's guide.
 const BEFORE_STEPS = [
   { id: 'before-editor-scenes', title: 'Timeline Editor', text: 'Add a video, drop it on the video track and split it into scenes with the Blade tool. Retarget needs at least two scenes.', guide: '/studios/timeline-editor/', guideLabel: 'Timeline Editor guide' },
-  { id: 'before-library-retarget', title: 'Library or a studio', text: 'Open a finished video in your Library and press Retarget. A single clip has no scenes, so you type its sections by time.', guide: '/studios/library/', guideLabel: 'Library guide' },
-  { id: 'before-video-page', title: 'Video Page', text: 'Upload a video to a Video Page, publish it, then turn Retarget on for the page\u2019s video.', guide: '/studios/video-pages/', guideLabel: 'Video Pages guide' },
+  { id: 'before-library-retarget', title: 'Library or a studio', text: 'Open a finished video in your Library and press Retarget. A single clip has no scenes, so you type its sections by time. A sample video stands in for a studio result here.', guide: '/studios/library/', guideLabel: 'Library guide' },
+  { id: 'before-video-page', title: 'Video Page', text: 'Open a new Video Page, choose a video, publish the page, then turn Retarget on for the page\u2019s video.', guide: '/studios/video-pages/', guideLabel: 'Video Pages guide' },
 ];
 
 const STEPS = [
@@ -74,7 +74,7 @@ export function VideoAnalyticsRetargetSection() {
           </div>
           <a href="${GUIDE_URL}" class="text-sm font-semibold text-cyan-300 hover:text-cyan-200 whitespace-nowrap">Read the full guide →</a>
         </div>
-        <p class="mt-3 text-xs text-gray-500">Screen recordings of the real app, using sample footage.</p>
+        <p class="mt-3 text-xs text-gray-500">Screen recordings of the real app with a voiceover, using sample footage. Press play to hear it.</p>
       </div>
 
       <div class="mt-8 flex flex-wrap justify-center gap-2" role="group" aria-label="Video analytics and Retarget videos" data-va-tabs>

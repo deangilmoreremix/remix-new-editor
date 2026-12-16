@@ -1,5 +1,6 @@
 import { BUILTIN_BACKGROUNDS, effectsActive, loadEffects, saveEffects, applyCameraEffects } from '../../lib/recorder/effects.js';
 import { BaseModal } from './BaseModal.jsx';
+import { EmbeddedMediaViewer } from './EmbeddedMediaViewer.jsx';
 import { keepAwake } from '../../lib/recorder/wakeLock.js';
 import { mediaPermissions, permissionMessage, watchMediaPermissions } from '../../lib/recorder/permissions.js';
 import { COLORS as DRAW_COLORS, pointOnPicture } from '../../lib/recorder/annotate.js';
@@ -7,6 +8,9 @@ import { createTeleprompterClock, loadTeleprompter, readingPosition, saveTelepro
 import { openMonitorWindow, monitorSupported } from '../../lib/recorder/monitorWindow.js';
 import { createLevelMeter, levelHint, loadAudioSettings, mixAudioTracks, recordMicTest, saveAudioSettings } from '../../lib/recorder/audio.js';
 import { createCountdown } from '../../lib/recorder/countdown.js';
+import { createPresenterAssist, loadCoach, saveCoach } from '../../lib/recorder/presenterAssist.js';
+import { ACTIONS, GESTURES, GESTURE_LABEL, loadSettings as loadGestureSettings, saveSettings as saveGestureSettings } from '../../lib/outreach/gestureControls.js';
+import { lineStartMs } from '../../lib/recorder/teleprompter.js';
 
 // Camera quality. Screen recordings use the screen's own size; audio takes have none.
 const QUALITY_OPTIONS = [
@@ -97,10 +101,11 @@ const RECORDER_STYLES = `
   .quality-btn.active { border-color: var(--primary); color: var(--primary); }
   .quality-res { color: var(--muted); font-size: 11px; }
   .recorder-notice { font-size: 13px; color: var(--muted); text-align: center; max-width: 720px; }
-  .rec-review-video { width: min(100%, calc((100vh - 330px) * 16 / 9)); max-height: calc(100vh - 330px); border-radius: 14px; background: #000; border: 1px solid var(--border); }
+  .rec-review-host { width: min(100%, 900px); --pm-max-h: max(200px, calc(100vh - 480px)); }
   .rec-busy { display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
   .rec-spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255,255,255,.15); border-top-color: var(--primary); animation: rec-spin .8s linear infinite; }
   @keyframes rec-spin { to { transform: rotate(360deg); } }
+  .rec-transcribe { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; width: min(100%, 720px); font-size: 12px; color: var(--muted); }
   .rec-trim { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; width: min(100%, 720px); font-size: 12px; color: var(--muted); }
   .rec-trim-track { position: relative; height: 28px; }
   .rec-trim-track input { position: absolute; inset: 0; width: 100%; margin: 0; background: transparent; pointer-events: none; -webkit-appearance: none; appearance: none; }
@@ -165,10 +170,21 @@ export class RecorderModal extends BaseModal {
     this.effects = loadEffects();
     this.showEffects = false;
     this.showSettings = false;
+    // Optional presenter help (src/lib/recorder/presenterAssist.js): short hints while you set up and record, and hand-gesture controls.
+    // Both are off until switched on, run on this device, and never store or send a frame.
+    this.coachOn = loadCoach();
+    this.gesture = loadGestureSettings();
+    this.assist = null;
+    this.hints = [];
+    this.gestureProgress = null;
+    this.assistNote = '';
+    this.marks = []; // { t: seconds into the take, kind: 'good' | 'edit' }
     // Teleprompter (src/lib/recorder/teleprompter.js): the script over the preview, never recorded.
     // A script passed in (Video Outreach's Script card) wins over the last one used.
     this.prompter = teleprompterSettings({ ...loadTeleprompter(), ...(options.script ? { script: options.script, on: true } : {}) });
     this.onScriptChange = options.onScriptChange || null;
+    // Research notes about the prospect (Video Outreach research card): shown beside the script in the setup panel only, never over the preview and never recorded.
+    this.researchNotes = Array.isArray(options.notes) ? options.notes.map((n) => String(n ?? '').slice(0, 160)).filter(Boolean).slice(0, 8) : [];
     this.showPrompterPanel = false;
     this.prompterClock = createTeleprompterClock();
     this.prompterClock.onFrame((ms) => this.paintPrompter(ms));
@@ -186,6 +202,9 @@ export class RecorderModal extends BaseModal {
     this.recordedBlob = null;
     this.previewUrl = null;
     this.takeLength = 0;            // seconds of the finished take
+    this.reviewTranscript = null;   // on-device transcript of this take: memory only, never saved or uploaded
+    this.transcribeStatus = '';
+    this.transcribeAbort = null;
     this.trim = { start: 0, end: null };
     // Raw per-source recordings from a Both take, kept so a later editor can
     // re-layout screen and camera independently. { screen?: Blob, camera?: Blob }
@@ -287,6 +306,7 @@ export class RecorderModal extends BaseModal {
       : `<div class="preview-placeholder">${icon('screen', 40)}<span>${live ? 'Recording your screen' : 'Pick a screen, window or tab to see it here. You can also pick it when you press record.'}</span>${live ? '' : choose}</div>`;
     return `
       <div class="preview-viewport ${this.isPaused ? 'is-paused' : ''}">
+        ${this.renderLiveStrip()}
         ${this.recordingType === 'screen' ? `
           <div class="screen-preview">${screenArea}</div>
         ` : this.recordingType === 'camera' ? `
@@ -333,7 +353,7 @@ export class RecorderModal extends BaseModal {
     return `
       ${audioOnly
         ? `<div class="audio-preview" style="padding:40px 0;">${icon('audio', 44)}<audio class="recorded-playback" src="${this.getPreviewUrl()}" controls style="width:min(520px,100%);"></audio></div>`
-        : `<video class="recorded-playback rec-review-video" src="${this.getPreviewUrl()}" controls playsinline></video>`}
+        : `<div class="rec-review-host" data-review-host data-src="${this.getPreviewUrl()}"></div>`}
       ${len > 1 ? `
         <div class="rec-trim" data-trim>
           <span>Trim</span>
@@ -344,7 +364,20 @@ export class RecorderModal extends BaseModal {
             <input type="range" min="0" max="${len.toFixed(2)}" step="0.1" value="${end}" data-trim-end aria-label="Trim end">
           </div>
           <span data-trim-label>${this.formatTime(Math.round(start))} – ${this.formatTime(Math.round(end))}</span>
-        </div>` : ''}`;
+        </div>` : ''}
+      ${this.renderTranscribe(audioOnly)}`;
+  }
+
+  /** Optional, on-device transcript of the take for the viewer's Chapters/transcript tool. Video takes only. */
+  renderTranscribe(audioOnly) {
+    if (audioOnly) return '';
+    const busy = !!this.transcribeAbort;
+    return `
+      <div class="rec-transcribe" data-transcribe>
+        <button type="button" class="rec-btn" data-action="transcribe" ${busy ? 'disabled' : ''} data-tooltip="Make a searchable transcript of this take. It runs on this computer and nothing is uploaded or saved.">${this.reviewTranscript ? 'Transcribe again' : 'Transcribe on this device'}</button>
+        <button type="button" class="rec-btn" data-action="transcribe-cancel" ${busy ? '' : 'hidden'}>Stop</button>
+        <span data-transcribe-status role="status" aria-live="polite">${escAttr(this.transcribeStatus)}</span>
+      </div>`;
   }
 
   renderSidePanel(phase) {
@@ -387,11 +420,142 @@ export class RecorderModal extends BaseModal {
           <div class="quality-options">
             ${QUALITY_OPTIONS.map(q => `<button type="button" class="quality-btn ${this.selectedQuality === q.id ? 'active' : ''}" data-quality="${q.id}"><span class="quality-name">${q.name}</span><span class="quality-res">${q.resolution}</span></button>`).join('')}
           </div>` : ''}
+        ${this.usesCamera() ? this.renderAssistSettings() : ''}
         <h4>Countdown</h4>
         <div style="display:flex;gap:6px;">
           ${[0, 3, 5].map((n) => `<button type="button" class="preview-toggle ${this.countdownSeconds === n ? 'active' : ''}" data-countdown-set="${n}">${n ? `${n} seconds` : 'Off'}</button>`).join('')}
         </div>
       </div>`;
+  }
+
+  // ---- Presenter help: hints and hand gestures ----
+
+  renderLiveStrip() {
+    if (!this.usesCamera() || (!this.coachOn && !this.gesture.on)) return '';
+    const hints = this.hints.map((h) => `<div class="rec-hint-chip" style="background:rgba(20,20,24,.82);color:#fde68a;border:1px solid rgba(253,230,138,.35);border-radius:8px;padding:4px 10px;font-size:12px;">${escAttr(h.text)}</div>`).join('');
+    const p = this.gestureProgress;
+    const prog = p && p.gesture ? `<div data-gesture-bar style="background:rgba(20,20,24,.82);color:#fff;border-radius:8px;padding:4px 10px;font-size:12px;">${escAttr(GESTURE_LABEL[p.gesture] || p.gesture)}: ${escAttr(ACTIONS[p.action] || '')} <span style="display:inline-block;vertical-align:middle;width:60px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);margin-left:6px;overflow:hidden;"><span style="display:block;height:100%;width:${Math.round(p.fraction * 100)}%;background:#34d399;"></span></span></div>` : '';
+    return `<div data-live-strip role="status" aria-live="polite" style="position:absolute;top:8px;left:8px;right:8px;z-index:6;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none;">${hints}${prog}</div>`;
+  }
+
+  paintLiveStrip() {
+    const strip = this.overlay?.querySelector('[data-live-strip]');
+    if (strip) strip.outerHTML = this.renderLiveStrip();
+    else if (this.overlay?.querySelector('.preview-viewport') && (this.hints.length || this.gestureProgress?.gesture)) this.overlay.querySelector('.preview-viewport').insertAdjacentHTML('afterbegin', this.renderLiveStrip());
+  }
+
+  renderAssistSettings() {
+    const g = this.gesture;
+    const mapRow = GESTURES.map((name) => `
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px;">
+        <span style="width:130px;">${escAttr(GESTURE_LABEL[name])}</span>
+        <select class="rec-select" data-gesture-map="${name}" aria-label="${escAttr(GESTURE_LABEL[name])}" style="max-width:none;flex:1;">
+          ${Object.entries(ACTIONS).map(([k, label]) => `<option value="${k}" ${g.map[name] === k ? 'selected' : ''}>${escAttr(label)}</option>`).join('')}
+        </select>
+      </label>`).join('');
+    return `
+      <h4>Presenter help (optional)</h4>
+      <label class="rec-switch"><input type="checkbox" data-assist="coach" ${this.coachOn ? 'checked' : ''}><span>Tell me when I drift out of the picture</span><small>Short hints on the preview: your face leaving the picture, your head tilted, the camera too low or high. Runs on this computer; nothing is stored or sent. The first time downloads a face model of about 4 MB.</small></label>
+      <label class="rec-switch"><input type="checkbox" data-assist="gestures" ${g.on ? 'checked' : ''}><span>Control the recording with hand gestures</span><small>Hold a gesture to the camera for about ${(g.holdMs / 1000).toFixed(1)} seconds to act; stopping needs ${(g.stopHoldMs / 1000).toFixed(1)}. These are this studio's own choices, set below. The first time downloads a hand model of about 8 MB, whose licence could not be verified here.</small></label>
+      ${g.on ? `<div style="display:flex;flex-direction:column;gap:6px;" data-gesture-map-box>${mapRow}</div>` : ''}
+      ${this.assistNote ? `<span class="rec-hint" data-assist-note role="status">${escAttr(this.assistNote)}</span>` : ''}`;
+  }
+
+  async setAssist(which, on) {
+    this.assistNote = '';
+    if (on) {
+      try {
+        const [{ ensureVisionConsent }, { askConfirm }] = await Promise.all([import('../../lib/outreach/vision/consent.js'), import('../outreach/AskDialog.js')]);
+        const keys = which === 'gestures' ? ['gesture'] : ['face'];
+        await ensureVisionConsent(keys, { ask: (q) => askConfirm({ title: q.title, message: q.message, details: q.details, confirmLabel: 'Download', cancelLabel: 'Not now' }) });
+      } catch (err) {
+        this.assistNote = err?.name === 'AbortError' ? 'Not switched on: the model was not downloaded.' : `Could not switch this on: ${err?.message || err}`;
+        this.rerender(); return;
+      }
+    }
+    if (which === 'coach') { this.coachOn = !!on; saveCoach(this.coachOn); this.hints = []; } else { this.gesture = { ...this.gesture, on: !!on }; saveGestureSettings(this.gesture); this.gestureProgress = null; }
+    this.syncAssist();
+    this.rerender();
+  }
+
+  setGestureMap(name, action) {
+    if (!GESTURES.includes(name) || !Object.hasOwn(ACTIONS, action)) return; // an unknown gesture or action changes nothing
+    this.gesture = { ...this.gesture, map: { ...this.gesture.map, [name]: action } };
+    saveGestureSettings(this.gesture);
+    this.gesture = loadGestureSettings();
+    this.syncAssist();
+  }
+
+  setRecordingType(type) {
+    this.recordingType = type;
+    if (!this.usesScreen()) this.releaseChosenDisplay();
+    this.notice = '';
+    this.rerender();
+    this.syncAssist(); // a remembered coaching or gesture choice starts (or stops) with the camera
+  }
+
+  assistPhase() {
+    if (this.counting) return 'countdown';
+    if (this.isRecording) return this.isPaused ? 'paused' : 'recording';
+    if (this.recordedBlob || this.stopping || this.combining) return 'review';
+    return 'setup';
+  }
+
+  /** (Re)start or stop the live hints and gesture reading to match what is switched on and whether the camera is in use. */
+  async syncAssist() {
+    if (this.destroyed) return;
+    if (!this.usesCamera() || (!this.coachOn && !this.gesture.on)) { this.assist?.stop(); this.hints = []; this.gestureProgress = null; return; }
+    let vision;
+    try { ({ vision } = await import('../../lib/outreach/vision/loader.js')); } catch (err) { this.assistNote = `Could not load the model: ${err?.message || err}`; return; }
+    if (this.destroyed) return;
+    if (!this.assist) {
+      this.assist = createPresenterAssist({
+        getVideo: () => this.overlay?.querySelector('.webcam-feed') || null,
+        getPhase: () => this.assistPhase(),
+        prompterOn: () => !!(this.prompter.on && this.prompter.script.trim()),
+        takeSeconds: () => this.recordingTime || 0,
+        coachOn: () => this.coachOn,
+        gestureSettings: () => this.gesture,
+        vision,
+        actions: {
+          pause: () => this.pauseRecording(), resume: () => this.resumeRecording(), stop: () => this.stopRecording(),
+          countdown: () => this.startRecording(), nextLine: () => this.advanceTeleprompter(),
+          mark: (kind, t) => this.addMark(kind, t),
+        },
+        onHints: (hints) => { const same = hints.length === this.hints.length && hints.every((h, i) => h.id === this.hints[i].id && h.text === this.hints[i].text); this.hints = hints; if (!same) this.paintLiveStrip(); },
+        onProgress: (p) => { this.gestureProgress = p; this.paintLiveStrip(); },
+        onAction: ({ action }) => { if (action === 'markGood' || action === 'markEdit') this.paintMarkNote(action); },
+        onError: (err) => { this.assistNote = `Presenter help stopped: ${err?.message || err}`; this.hints = []; this.gestureProgress = null; this.rerender(); },
+      });
+    }
+    this.assist.sync();
+  }
+
+  addMark(kind, seconds) {
+    this.marks.push({ t: Math.max(0, Math.round(seconds)), kind: kind === 'edit' ? 'edit' : 'good' });
+  }
+
+  paintMarkNote(action) {
+    const n = this.marks.filter((m) => m.kind === (action === 'markEdit' ? 'edit' : 'good')).length;
+    this.notice = `${action === 'markEdit' ? 'Marked a part to edit' : 'Marked a good part'} at ${this.formatTime(this.recordingTime)} (${n} so far).`;
+    this.rerender();
+  }
+
+  // Gesture "move the teleprompter on": jump to the start of the next line.
+  advanceTeleprompter() {
+    const lines = scriptLines(this.prompter.script);
+    if (!lines.length) return;
+    if (this.prompter.follow) {
+      import('../../lib/recorder/voiceFollow.js').then((m) => {
+        const words = this.followWords || m.scriptWords(lines);
+        const now = m.lineForWord(words, this.followAt || 0);
+        const next = words.findIndex((w) => w.line > now);
+        if (next >= 0) { this.followAt = next; this.paintPrompter(this.prompterClock.elapsed()); }
+      });
+      return;
+    }
+    const { index } = readingPosition(lines, this.prompterClock.elapsed(), this.prompter.wpm);
+    this.prompterClock.seek(lineStartMs(lines, Math.min(index + 1, lines.length), this.prompter.wpm));
   }
 
   renderBar(phase) {
@@ -584,6 +748,7 @@ export class RecorderModal extends BaseModal {
           <button class="preview-toggle" data-tp-reset>Back to start</button>
           ${typeof window !== 'undefined' && 'documentPictureInPicture' in window ? `<button class="preview-toggle" data-tp-popout>${this.pipWin ? 'Close floating script' : 'Float over other windows'}</button>` : ''}
         </div>
+        ${this.researchNotes.length ? `<details data-tp-research style="font-size:12px;border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:6px 10px;"><summary style="cursor:pointer;opacity:.8;">Notes about this business (not shown on screen or recorded)</summary><ul style="margin:6px 0 0 16px;padding:0;">${this.researchNotes.map((n) => `<li>${escAttr(n)}</li>`).join('')}</ul></details>` : ''}
         <span style="font-size:11px;opacity:.5;">Scrolls on its own when you start recording; pauses with the recording.${this.recordingType === 'screen' || this.recordingType === 'both' ? ' Sharing another window? Float the script so it stays on top while you record.' : ''}</span>
       </div>`;
   }
@@ -680,11 +845,91 @@ export class RecorderModal extends BaseModal {
     await this.refreshPreviewEffects();
   }
 
+  /**
+   * The review player is the shared media viewer. It renders into a host and keeps the old element's class, so the trim
+   * controls (seek, play inside the kept part) keep working on the very same <video>. The recorder redraws often, so
+   * the previous viewer is always released before a new one is made.
+   */
+  mountReviewViewer() {
+    this.unmountReviewViewer();
+    const host = this.overlay?.querySelector('[data-review-host]');
+    if (!host) return;
+    this.reviewViewer = new EmbeddedMediaViewer({ mediaUrl: host.dataset.src, mediaType: 'video', mediaClass: 'recorded-playback', compact: true, ...(this.reviewTranscript ? { transcript: this.reviewTranscript } : null) });
+    this.reviewViewer.mount(host);
+  }
+
+  unmountReviewViewer() {
+    try { this.reviewViewer?.unmount(); } catch { /* host already gone with the redraw */ }
+    this.reviewViewer = null;
+  }
+
+  setTranscribeStatus(message) {
+    this.transcribeStatus = message;
+    const el = this.overlay?.querySelector('[data-transcribe-status]');
+    if (el) el.textContent = message;
+  }
+
+  /** Stops a running transcription and forgets any transcript: used when the take goes away or the recorder closes. */
+  cancelTranscribe() {
+    try { this.transcribeAbort?.abort(); } catch { /* already stopped */ }
+    this.transcribeAbort = null;
+  }
+
+  /**
+   * Transcribes the take with Whisper in this browser (src/lib/captionStudio/transcribeClient.js, which asks before
+   * downloading the speech model). Nothing is uploaded, nothing is saved, and the server transcriber is never used.
+   * The whole take is transcribed, because the viewer's timeline is the untrimmed take.
+   */
+  async transcribeTake() {
+    if (this.transcribeAbort || !this.recordedBlob) return;
+    const controller = new AbortController();
+    this.transcribeAbort = controller;
+    this.rerender();
+    this.setTranscribeStatus('Starting on this device…');
+    try {
+      const [{ transcribeInBrowser }, { transcriptLines }] = await Promise.all([
+        import('../../lib/captionStudio/transcribeClient.js'),
+        import('../../lib/outreach/transcript.js'),
+      ]);
+      const { captions } = await transcribeInBrowser(this.getPreviewUrl(), {
+        signal: controller.signal,
+        onProgress: (p) => this.setTranscribeStatus(p?.stage === 'download' ? `Downloading the speech model… ${Math.round((p.progress || 0) * 100)}%` : 'Transcribing on this device…'),
+      });
+      if (this.destroyed || this.transcribeAbort !== controller) return; // closed, retaken or stopped while it ran
+      const lines = transcriptLines(captions);
+      if (!lines.length) { this.transcribeAbort = null; this.rerender(); this.setTranscribeStatus('No speech was found in this take.'); return; }
+      this.reviewTranscript = { lang: 'en', lines, translations: {} };
+      this.transcribeAbort = null;
+      this.rerenderKeepingPlace();
+      this.setTranscribeStatus(`Transcript ready: ${lines.length} lines. Open Chapters in the viewer to search or jump.`);
+    } catch (err) {
+      if (this.destroyed || (this.transcribeAbort && this.transcribeAbort !== controller)) return;
+      this.transcribeAbort = null;
+      const msg = String(err?.message || '');
+      const text = err?.name === 'AbortError'
+        ? (/declined/i.test(msg) ? 'The speech model was not downloaded, so nothing was transcribed. You can try again any time.' : 'Stopped.')
+        : /no audio/i.test(msg) ? 'This take has no audio to transcribe.' : "Couldn't transcribe this take on this device.";
+      this.rerender();
+      this.setTranscribeStatus(text);
+    }
+  }
+
+  /** Redraws the review (which re-binds the trim controls to the new viewer) and puts playback back where it was. */
+  rerenderKeepingPlace() {
+    const old = this.overlay?.querySelector('video.recorded-playback');
+    const t = old ? old.currentTime : 0;
+    this.rerender();
+    const next = this.overlay?.querySelector('video.recorded-playback');
+    if (next && t > 0) next.addEventListener('loadedmetadata', () => { try { next.currentTime = t; } catch { /* not seekable yet */ } }, { once: true });
+  }
+
   setupEventListeners() {
     super.setupEventListeners();
     const on = (sel, ev, fn) => this.overlay.querySelector(sel)?.addEventListener(ev, fn);
     const onAll = (sel, ev, fn) => this.overlay.querySelectorAll(sel).forEach((el) => el.addEventListener(ev, (e) => fn(el, e)));
 
+    on('[data-action="transcribe"]', 'click', () => this.transcribeTake());
+    on('[data-action="transcribe-cancel"]', 'click', () => this.transcribeAbort?.abort());
     on('[data-action="delete-take"]', 'click', () => this.discardTake());
     on('[data-action="restart-take"]', 'click', () => this.discardTake({ restart: true }));
     on('[data-action="spotlight"]', 'click', () => this.toggleSpotlight());
@@ -746,6 +991,8 @@ export class RecorderModal extends BaseModal {
       this.rerender();
     });
     onAll('[data-audio-setting]', 'change', (el) => this.setAudio({ [el.dataset.audioSetting]: el.checked }));
+    onAll('[data-assist]', 'change', (el) => this.setAssist(el.dataset.assist, el.checked));
+    onAll('[data-gesture-map]', 'change', (el) => this.setGestureMap(el.dataset.gestureMap, el.value));
     on('[data-action="mic-test"]', 'click', () => this.testMic());
     onAll('[data-countdown-set]', 'click', (b) => {
       this.countdownSeconds = Number(b.dataset.countdownSet);
@@ -755,10 +1002,7 @@ export class RecorderModal extends BaseModal {
 
     onAll('.type-btn', 'click', (btn) => {
       if (this.phase !== 'setup' || btn.dataset.type === this.recordingType) return;
-      this.recordingType = btn.dataset.type;
-      if (!this.usesScreen()) this.releaseChosenDisplay();
-      this.notice = '';
-      this.rerender();
+      this.setRecordingType(btn.dataset.type);
     });
     onAll('[data-shape]', 'click', (btn) => { this.camShape = btn.dataset.shape; this.rerender(); });
     onAll('.quality-btn', 'click', (btn) => { this.selectedQuality = btn.dataset.quality; this.rerender(); });
@@ -789,6 +1033,7 @@ export class RecorderModal extends BaseModal {
     on('[data-action="save"]', 'click', () => this.saveRecording());
     on('[data-action="use-recording"]', 'click', () => this.useRecording());
 
+    this.mountReviewViewer(); // creates the .recorded-playback <video> the trim controls below look for
     const trimStart = this.overlay.querySelector('[data-trim-start]');
     const trimEnd = this.overlay.querySelector('[data-trim-end]');
     const seek = (t) => { const v = this.overlay.querySelector('.recorded-playback'); if (v && Number.isFinite(t)) { try { v.currentTime = t; } catch { /* not ready */ } } };
@@ -1039,6 +1284,7 @@ export class RecorderModal extends BaseModal {
     if (mode) this.setTitle(mode.title);
     this.syncCameraPreview();
     this.syncMeter();
+    this.syncAssist();
     if (navigator.mediaDevices?.addEventListener) {
       this.onDeviceChange = () => this.loadMicDevices();
       navigator.mediaDevices.addEventListener('devicechange', this.onDeviceChange);
@@ -1210,6 +1456,7 @@ export class RecorderModal extends BaseModal {
       this.stopFollowing();
       this.startFollowing();
       this.recordingTime = 0;
+      this.marks = [];
       this.recordingInterval = setInterval(() => {
         if (!this.isPaused) {
           this.recordingTime++;
@@ -1388,6 +1635,10 @@ export class RecorderModal extends BaseModal {
   // screen capture, otherwise the browser's recording indicators stay on.
   destroy() {
     this.destroyed = true;
+    this.assist?.stop(); this.assist = null;
+    this.cancelTranscribe();
+    this.reviewTranscript = null;
+    this.unmountReviewViewer();
     this.closeMonitorWindow();
     this.counting?.cancel();
     clearInterval(this.recordingInterval);
@@ -1422,6 +1673,9 @@ export class RecorderModal extends BaseModal {
 
   // Retake: back to the camera, ready to record again.
   discardRecording() {
+    this.cancelTranscribe();
+    this.reviewTranscript = null;
+    this.transcribeStatus = '';
     this.recordedBlob = null;
     this.trackBlobs = {};
     this.trim = { start: 0, end: null };
@@ -1452,6 +1706,13 @@ export class RecorderModal extends BaseModal {
     if (kept && len) { kept.style.left = `${(start / len) * 100}%`; kept.style.width = `${((end - start) / len) * 100}%`; }
     const label = this.overlay?.querySelector('[data-trim-label]');
     if (label) label.textContent = `${this.formatTime(Math.round(start))} – ${this.formatTime(Math.round(end))}`;
+  }
+
+  /** The marks made while recording, moved to match a trimmed take and dropped when they fall outside it. */
+  takeMarks() {
+    const from = this.isTrimmed() ? this.trim.start : 0;
+    const to = this.isTrimmed() ? this.trimmedSeconds() + from : Infinity;
+    return (this.marks || []).filter((m) => m.t >= from && m.t <= to).map((m) => ({ kind: m.kind, t: Math.max(0, Math.round((m.t - from) * 10) / 10) }));
   }
 
   isTrimmed() { return this.trim.start > 0.05 || this.trim.end != null; }
@@ -1516,6 +1777,8 @@ export class RecorderModal extends BaseModal {
       type: this.recordingType,
       quality: this.selectedQuality,
       hasAudio: this.hasAudio,
+      // Parts marked by gesture while recording (seconds into the finished video), if any.
+      marks: this.takeMarks(),
       // Present only for Both: the untouched screen and camera files.
       tracks: { ...this.trackBlobs }
     });

@@ -109,6 +109,166 @@ describe('openLandingPagePicker', () => {
     expect([...document.querySelectorAll('button')].find((b) => b.textContent === 'Save as my page').disabled).toBe(false);
   });
 
+  describe("the editor's own Publish button", () => {
+    const setup = (opts = {}) => {
+      let editorOpts;
+      const mountPageEditor = vi.fn((_h, o) => { editorOpts = o; return { destroy: vi.fn() }; });
+      const createPageFromVideo = vi.fn(async (_c, v, o) => ({ id: 'abcd123456', config: { template: o.template, editor: TEMPLATES.find((t) => t.id === o.template).editorData }, video_url: v.url }));
+      const updatePage = vi.fn(async (_c, id, patch) => ({ id, published: !!patch.published, config: patch.config ?? { editor: {} } }));
+      openLandingPagePicker({ video: opts.video, deps: { loadVideoSources: async () => [], mountPageEditor, createPageFromVideo, updatePage } });
+      return { createPageFromVideo, updatePage, editor: () => editorOpts };
+    };
+
+    it('with no video chosen, says so instead of doing nothing', async () => {
+      const { createPageFromVideo, updatePage, editor } = setup();
+      grid().querySelector('button').click();
+      await tick(); await tick();
+      editor().onPublish();
+      await tick();
+      expect(document.body.textContent).toContain('Choose a video first');
+      expect(createPageFromVideo).not.toHaveBeenCalled();
+      expect(updatePage).not.toHaveBeenCalled();
+    });
+
+    it('with a video, saves the page and then publishes it', async () => {
+      vi.spyOn(window, 'confirm').mockReturnValue(true);
+      const { createPageFromVideo, updatePage, editor } = setup({ video: VIDEO });
+      grid().querySelector('button').click();
+      await tick();
+      editor().onPublish();
+      await vi.waitFor(() => expect(document.body.textContent).toContain('Saved to Video Pages'));
+      expect(createPageFromVideo).toHaveBeenCalledTimes(1);
+      expect(updatePage.mock.calls.some((c) => c[2]?.published === true)).toBe(true);
+      expect(document.body.textContent).toContain('and published');
+    });
+
+    it('keeps the page as a draft when the sample-content warning is declined', async () => {
+      vi.spyOn(window, 'confirm').mockReturnValue(false);
+      const { updatePage, editor } = setup({ video: VIDEO });
+      grid().querySelector('button').click();
+      await tick();
+      editor().onPublish();
+      await vi.waitFor(() => expect(document.body.textContent).toContain('Saved to Video Pages'));
+      expect(window.confirm).toHaveBeenCalled();
+      expect(updatePage.mock.calls.some((c) => c[2]?.published === true)).toBe(false);
+      expect(document.body.textContent).toContain('as a draft');
+    });
+
+    it('cannot go back and pick another design while a save is running, so the page keeps its own design and warning', async () => {
+      vi.spyOn(window, 'confirm').mockReturnValue(false);
+      let release; const gate = new Promise((r) => { release = r; });
+      let editorOpts;
+      const mountPageEditor = vi.fn((_h, o) => { editorOpts = o; return { destroy: vi.fn() }; });
+      const createPageFromVideo = vi.fn(async (_c, v, o) => { await gate; return { id: 'abcd123456', config: { template: o.template, editor: TEMPLATES.find((t) => t.id === o.template).editorData }, video_url: v.url }; });
+      const updatePage = vi.fn(async (_c, id, patch) => ({ id, published: !!patch.published, config: patch.config ?? { editor: {} } }));
+      openLandingPagePicker({ video: VIDEO, deps: { loadVideoSources: async () => [], mountPageEditor, createPageFromVideo, updatePage } });
+      grid().querySelector('button').click(); await tick();
+      editorOpts.onPublish(); await tick();                              // saving the first design (held open)
+      [...document.querySelectorAll('button')].find((b) => b.textContent === '← All pages').click(); await tick();
+      expect(grid()).toBeNull();                                         // still in the editor: going back did nothing
+      expect(mountPageEditor).toHaveBeenCalledTimes(1);
+      release();
+      await vi.waitFor(() => expect(document.body.textContent).toContain('Saved to Video Pages'));
+      expect(window.confirm).toHaveBeenCalled();                         // still warned about that design's sample content
+      expect(updatePage.mock.calls.some((c) => c[2]?.published === true)).toBe(false);
+    });
+  });
+
+  describe('leaving while a save is running', () => {
+    // Holds the first save open, with the editor showing the design's own sample content.
+    const holdSave = () => {
+      let release; const gate = new Promise((r) => { release = r; });
+      let editorOpts;
+      const mountPageEditor = vi.fn((_h, o) => { editorOpts = o; return { destroy: vi.fn() }; });
+      const createPageFromVideo = vi.fn(async (_c, v, o) => { await gate; return { id: 'abcd123456', config: { template: o.template, editor: TEMPLATES.find((t) => t.id === o.template).editorData }, video_url: v.url }; });
+      const updatePage = vi.fn(async (_c, id, patch) => ({ id, published: !!patch.published, config: patch.config ?? { editor: {} } }));
+      const onClose = vi.fn();
+      openLandingPagePicker({ video: VIDEO, onClose, deps: { loadVideoSources: async () => [], mountPageEditor, createPageFromVideo, updatePage } });
+      grid().querySelector('button').click();
+      return { release, editor: () => editorOpts, createPageFromVideo, updatePage, onClose };
+    };
+    const esc = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    it('Escape does not close the window mid-save, so the warning and the publish still have somewhere to land', async () => {
+      vi.spyOn(window, 'confirm').mockReturnValue(true);
+      const { release, editor, onClose, updatePage } = holdSave();
+      await tick(); editor().onPublish(); await tick();
+      esc(); await tick();
+      expect(document.querySelector('[data-editor-host]')).not.toBeNull();   // still open
+      expect(onClose).not.toHaveBeenCalled();
+      release();
+      await vi.waitFor(() => expect(document.body.textContent).toContain('Saved to Video Pages'));
+      expect(window.confirm).toHaveBeenCalled();
+      expect(updatePage.mock.calls.some((c) => c[2]?.published === true)).toBe(true);
+    });
+
+    it('the close button does nothing mid-save either, and works again afterwards', async () => {
+      vi.spyOn(window, 'confirm').mockReturnValue(false);
+      const { release, editor, onClose } = holdSave();
+      await tick(); editor().onPublish(); await tick();
+      document.querySelector('button[aria-label="Close"]').click(); await tick();
+      expect(onClose).not.toHaveBeenCalled();
+      release();
+      await vi.waitFor(() => expect(document.body.textContent).toContain('Saved to Video Pages'));
+      document.querySelector('button[aria-label="Close"]').click();
+      expect(onClose).toHaveBeenCalled();
+    });
+
+    it('Escape still goes back to the designs when nothing is saving, and closes the window from there', async () => {
+      const { onClose } = holdSave();
+      await tick();
+      esc();
+      expect(document.querySelector('[data-editor-host]')).toBeNull();       // back at the designs
+      expect(grid()).not.toBeNull();
+      expect(onClose).not.toHaveBeenCalled();
+      esc();
+      expect(onClose).toHaveBeenCalledTimes(1);                              // from the designs it closes
+    });
+
+    it('Escape, the close button, the backdrop, Done and Open all wait for "Publish and copy link" on the saved screen', async () => {
+      const confirm = vi.spyOn(window, 'confirm').mockClear().mockReturnValue(false);   // decline: the page is saved as a draft
+      let releasePublish; const publishGate = new Promise((r) => { releasePublish = r; });
+      const createPageFromVideo = vi.fn(async (_c, v, o) => ({ id: 'abcd123456', config: { template: o.template, editor: TEMPLATES.find((t) => t.id === o.template).editorData }, video_url: v.url }));
+      const updatePage = vi.fn(async (_c, id, patch) => { if (patch.published) await publishGate; return { id, published: !!patch.published, config: patch.config ?? { editor: {} } }; });
+      let editorOpts; const onClose = vi.fn(); const onPick = vi.fn();
+      openLandingPagePicker({ video: VIDEO, onClose, onPick, deps: { loadVideoSources: async () => [], mountPageEditor: (_h, o) => { editorOpts = o; return { destroy() {} }; }, createPageFromVideo, updatePage } });
+      grid().querySelector('button').click(); await tick();
+      editorOpts.onPublish();
+      await vi.waitFor(() => expect(document.body.textContent).toContain('Saved to Video Pages'));
+      expect(confirm).toHaveBeenCalled();
+      confirm.mockReturnValue(true);                                         // now accept it
+      [...document.querySelectorAll('button')].find((b) => b.textContent === 'Publish and copy link').click();
+      await tick();
+      esc(); document.querySelector('button[aria-label="Close"]').click(); await tick();
+      const overlay = document.querySelector('[role="dialog"]')?.parentElement;
+      overlay?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));  // click on the backdrop
+      [...document.querySelectorAll('button')].filter((b) => b.textContent === 'Done' || b.textContent === 'Open in Video Pages').forEach((b) => b.click());
+      await tick();
+      expect(onClose).not.toHaveBeenCalled();                                // still open while the publish runs
+      releasePublish();
+      await vi.waitFor(() => expect(onPick).toHaveBeenCalled());
+      await vi.waitFor(() => expect([...document.querySelectorAll('button')].some((b) => b.textContent === 'Copy link')).toBe(true));   // the saved screen has redrawn as published
+      document.querySelector('button[aria-label="Close"]').click();
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('a save that fails does not leave Publish armed: the next plain Save only saves', async () => {
+      vi.spyOn(window, 'confirm').mockClear().mockReturnValue(true);
+      let editorOpts; let calls = 0;
+      const mountPageEditor = vi.fn((_h, o) => { editorOpts = o; return { destroy: vi.fn() }; });
+      const createPageFromVideo = vi.fn(async (_c, v, o) => { calls += 1; if (calls === 1) throw new Error('Upload failed'); return { id: 'abcd123456', config: { template: o.template, editor: TEMPLATES.find((t) => t.id === o.template).editorData }, video_url: v.url }; });
+      const updatePage = vi.fn(async (_c, id, patch) => ({ id, published: !!patch.published, config: patch.config ?? { editor: {} } }));
+      openLandingPagePicker({ video: VIDEO, deps: { loadVideoSources: async () => [], mountPageEditor, createPageFromVideo, updatePage } });
+      grid().querySelector('button').click(); await tick();
+      editorOpts.onPublish();
+      await vi.waitFor(() => expect(document.body.textContent).toContain('Upload failed'));
+      [...document.querySelectorAll('button')].find((b) => b.textContent === 'Save as my page').click();
+      await vi.waitFor(() => expect(document.body.textContent).toContain('Saved to Video Pages'));
+      expect(window.confirm).not.toHaveBeenCalled();
+      expect(updatePage.mock.calls.some((c) => c[2]?.published === true)).toBe(false);
+    });
+  });
+
   const btn = (text) => [...document.querySelectorAll('button')].find((b) => b.textContent === text);
   const LIB = [{ key: 'gen:1', url: 'https://cdn.test/made.mp4', posterUrl: null, title: 'Made in Video', duration: 8, source: { kind: 'generation', studio: 'video' }, permanent: false }];
 
@@ -356,12 +516,45 @@ describe('personalizing for a customer', () => {
     expect(addContacts).not.toHaveBeenCalled();
   });
 
+  it('while a publish is still pending, a second editor cannot save a different page over it', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    let release; const gate = new Promise((r) => { release = r; });
+    let editorOpts;
+    const mountPageEditor = vi.fn((_h, o) => { editorOpts = o; return { destroy() {} }; });
+    const createPageFromVideo = vi.fn(async (_c, v, o) => ({ id: `pg${createPageFromVideo.mock.calls.length}12345678`, config: { template: o.template, editor: TEMPLATES.find((t) => t.id === o.template).editorData }, video_url: v.url }));
+    const updatePage = vi.fn(async (_c, id, patch) => { if (patch.published) await gate; return { id, published: !!patch.published, config: patch.config ?? { editor: {} } }; });
+    openLandingPagePicker({ video: VIDEO, deps: { loadCustomers, mountPageEditor, addContacts: vi.fn(async () => []), createPageFromVideo, updatePage, mountEditablePage: () => ({ destroy() {} }) } });
+    await flushAll();
+    pickDesign(); await flushAll();
+    editorOpts.onPublish(); await flushAll();            // saved, now waiting on the publish request
+    expect(createPageFromVideo).toHaveBeenCalledTimes(1);
+    [...document.querySelectorAll('button')].find((b) => b.textContent === 'Use the plain design').click(); await flushAll();
+    expect(mountPageEditor).toHaveBeenCalledTimes(1);    // "Use the plain design" is ignored too: it would swap the design under the page being saved
+    editorOpts.onPublish(); await flushAll();            // second editor: must be ignored while the first publish runs
+    expect(createPageFromVideo).toHaveBeenCalledTimes(1);
+    release(); await flushAll();
+    expect(document.body.textContent).toContain('and published');
+  });
+
   it('"Use the plain design" re-opens the editor without their brand', async () => {
     const { mountPageEditor } = open(); await flushAll();
     pickDesign(); await flushAll();
     [...document.querySelectorAll('button')].find((b) => b.textContent === 'Use the plain design').click(); await flushAll();
     expect(mountPageEditor).toHaveBeenCalledTimes(2);
     expect(mountPageEditor.mock.calls[1][1].data.root.props.accent).not.toBe('#ff8a1f');
+  });
+
+  it('switching to the plain design after a failed save makes a new page, so the customer\'s brand is not kept', async () => {
+    const { createPageFromVideo, updatePage } = open(); await flushAll();
+    pickDesign(); await flushAll();
+    updatePage.mockRejectedValueOnce(new Error('Network down'));
+    save(); await flushAll();
+    expect(document.body.textContent).toContain('Network down');
+    [...document.querySelectorAll('button')].find((b) => b.textContent === 'Use the plain design').click(); await flushAll();
+    save(); await flushAll();
+    expect(createPageFromVideo).toHaveBeenCalledTimes(2);
+    expect(createPageFromVideo.mock.calls[1][2].brand).not.toEqual(createPageFromVideo.mock.calls[0][2].brand);
+    expect(document.body.textContent).toContain('Saved to Video Pages');
   });
 
   it('keeps the page when the personal links fail, and says so', async () => {
@@ -397,5 +590,50 @@ describe('toPickerVideo with pictures', () => {
     expect(toPickerVideo({ url: 'https://cdn.test/a.png', type: 'image' })).toMatchObject({ title: 'My picture', source: { kind: 'image' } });
     expect(toPickerVideo({ url: 'https://cdn.test/b.webp?x=1' })).toMatchObject({ source: { kind: 'image' } });
     expect(toPickerVideo({ url: 'https://cdn.test/c.mp4' })).toMatchObject({ title: 'My video', source: { kind: 'video' } });
+  });
+});
+
+describe('Save again after a failed save', () => {
+  beforeEach(() => { document.body.innerHTML = ''; document.body.style.overflow = ''; });
+  const grid = () => document.querySelector('[data-design-grid]');
+  const setup = (updatePage) => {
+    const mountPageEditor = vi.fn(() => ({ destroy: vi.fn() }));
+    const createPageFromVideo = vi.fn(async (_c, v, o) => ({ id: 'abcd123456', config: { template: o.template, editor: TEMPLATES.find((t) => t.id === o.template).editorData }, video_url: v.url }));
+    openLandingPagePicker({ video: VIDEO, deps: { loadVideoSources: async () => [], mountPageEditor, createPageFromVideo, updatePage } });
+    return { createPageFromVideo };
+  };
+  const btn = (label) => [...document.querySelectorAll('button')].find((b) => b.textContent === label);
+  const save = async () => { btn('Save as my page').click(); await tick(); await tick(); await tick(); };
+
+  it('reuses the page it already created instead of making a second draft', async () => {
+    const updatePage = vi.fn()
+      .mockRejectedValueOnce(new Error('Network down'))
+      .mockImplementation(async (_c, id) => ({ id, published: false, config: {} }));
+    const { createPageFromVideo } = setup(updatePage);
+    grid().querySelector('button').click(); await tick(); await tick();
+    await save();
+    expect(document.body.textContent).toContain('Network down');
+    await save();
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Saved to Video Pages'));
+    expect(createPageFromVideo).toHaveBeenCalledTimes(1);
+    expect(updatePage).toHaveBeenCalledTimes(2);
+    expect(updatePage.mock.calls[1][1]).toBe('abcd123456');
+  });
+
+  it('creates a new page when another design is picked after the failure', async () => {
+    const updatePage = vi.fn()
+      .mockRejectedValueOnce(new Error('Network down'))
+      .mockImplementation(async (_c, id) => ({ id, published: false, config: {} }));
+    const { createPageFromVideo } = setup(updatePage);
+    const cards = () => [...grid().querySelectorAll('[data-template]')];
+    cards()[0].click(); await tick(); await tick();
+    await save();
+    expect(document.body.textContent).toContain('Network down');
+    btn('← All pages').click(); await tick();
+    cards()[1].click(); await tick(); await tick();
+    await save();
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Saved to Video Pages'));
+    expect(createPageFromVideo).toHaveBeenCalledTimes(2);
+    expect(createPageFromVideo.mock.calls[0][2].template).not.toBe(createPageFromVideo.mock.calls[1][2].template);
   });
 });

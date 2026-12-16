@@ -204,7 +204,7 @@ export function setAlertType(enabledTypes, pushTypes, type, on) {
 }
 
 export const DEFAULT_PREFERENCES = Object.freeze({
-  enabled_types: NOTIFICATION_TYPES.map(([k]) => k), in_app: true, email: false, digest_frequency: 'daily', interest_threshold: 60, quiet_hours: null, push: false, push_types: null,
+  enabled_types: NOTIFICATION_TYPES.map(([k]) => k), in_app: true, email: false, digest_frequency: 'daily', interest_threshold: 60, hot_prospect_threshold: 100, quiet_hours: null, push: false, push_types: null,
 });
 
 export async function loadPreferences(client) {
@@ -221,6 +221,7 @@ export function cleanPreferences(p) {
     in_app: !!p.in_app, email: !!p.email,
     digest_frequency: ['off', 'daily', 'weekly'].includes(p.digest_frequency) ? p.digest_frequency : 'daily',
     interest_threshold: Math.min(500, Math.max(10, Math.round(Number(p.interest_threshold) || 60))),
+    hot_prospect_threshold: Math.min(1000, Math.max(20, Math.round(Number(p.hot_prospect_threshold) || 100))), // the score a prospect must reach to count as hot
     quiet_hours: cleanQuietHours(p.quiet_hours),
     push: !!p.push,
     push_types: effectivePushTypes({ enabled_types: enabled, push_types: p.push_types }), // always an explicit array; null is resolved to its legacy meaning
@@ -234,14 +235,25 @@ export const isMissingPushTypes = (err) => !!err && (/push_types/i.test(String(e
  * Upsert the preferences. If the database predates the push_types column, retry without it and call
  * `onPushTypesMissing()` so the UI can say per-type push choices need a database update.
  */
-export async function savePreferences(client, prefs, { onPushTypesMissing } = {}) {
+/** Same, for the hot-prospect score column (the engagement-scores migration is not applied yet). */
+export const isMissingHotThreshold = (err) => !!err && (/hot_prospect_threshold/i.test(String(err.message || err.details || '')) || err.code === 'PGRST204' || err.code === '42703');
+
+export async function savePreferences(client, prefs, { onPushTypesMissing, onHotThresholdMissing } = {}) {
   const row = cleanPreferences(prefs);
-  let { error } = await client.from('retarget_preferences').upsert(row, { onConflict: 'clerk_user_id' });
+  const upsert = (r) => client.from('retarget_preferences').upsert(r, { onConflict: 'clerk_user_id' });
+  let { error } = await upsert(row);
+  // A column the database does not have yet is dropped from the write (and reported), one at a time, so every other preference still saves.
+  let saved = row;
+  if (error && /hot_prospect_threshold/i.test(String(error.message || error.details || ''))) {
+    const { hot_prospect_threshold: _omit, ...rest } = saved; saved = rest;
+    ({ error } = await upsert(saved));
+    if (!error) onHotThresholdMissing?.();
+  }
   if (error && isMissingPushTypes(error)) {
-    const { push_types: _omit, ...legacy } = row;
-    ({ error } = await client.from('retarget_preferences').upsert(legacy, { onConflict: 'clerk_user_id' }));
-    if (!error) { onPushTypesMissing?.(); return legacy; }
+    const { push_types: _omit, ...legacy } = saved; saved = legacy;
+    ({ error } = await upsert(saved));
+    if (!error) onPushTypesMissing?.();
   }
   if (error) throw new Error(error.message || 'Could not save preferences');
-  return row;
+  return saved;
 }

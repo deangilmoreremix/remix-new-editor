@@ -4,7 +4,7 @@
   "route": "#/upscale",
   "description": "Upscale Suite makes a low-resolution or soft image larger and sharper with AI. You upload an image, pick one of three upscale methods, click Upscale Image and download the bigger result.",
   "shortDescription": "Enlarge and sharpen images with AI (AI Upscaler, Topaz, Seed Upscale).",
-  "fullDescription": "Upscale Suite is a small, single-purpose studio. At the top you choose a method with a button that defaults to 'AI Upscaler'; the method list has three entries: AI Upscaler (general-purpose, with a 2x or 4x scale factor), Topaz Upscale (premium Topaz-quality enhancement) and Seed Upscale (SeedVR2 high-fidelity upscaling). You upload an image (or pick a Pexels stock photo), click 'Upscale Image', and the enlarged image appears below with a Download link and a Publish to Social button. The header reads 'Upscale and enhance images up to 4x with AI'. The studio upscales still images; the three methods are image-upscale models.",
+  "fullDescription": "Upscale Suite is a small, single-purpose studio. At the top you choose a method with a button that defaults to 'AI Upscaler'. The method list has three entries. AI Upscaler is general-purpose, with a 2x or 4x scale factor. Topaz Upscale is premium Topaz-quality enhancement. Seed Upscale is SeedVR2 high-fidelity upscaling.\n\nYou upload an image (or pick a Pexels stock photo) and click 'Upscale Image'. The enlarged image appears below with a Download link and a Publish to Social button. The header reads 'Upscale and enhance images up to 4x with AI'. The studio upscales still images, and the three methods are image-upscale models.",
   "bestFor": "Anyone with a good picture that is too small, blurry or low resolution for print, a website banner or a presentation: old photos, AI images generated at a small size, screenshots, product photos.",
   "whenToUse": [
     "A picture is too small or pixelated for where you want to use it.",
@@ -75,7 +75,7 @@
     },
     {
       "feature": "Video Pages",
-      "explanation": "The 'Video Pages' button in the action row (tooltip 'Put this video or picture on a landing page') opens the landing page picker and editor. If you have upscaled an image on this page it is loaded; otherwise the newest picture or video you made this session is used, and if there is none, your newest item in the generation history.",
+      "explanation": "The 'Video Pages' button in the action row (tooltip 'Put this video or picture on a landing page') opens the landing page picker and editor. If you have upscaled an image on this page, it is loaded. Otherwise the newest picture or video you made this session is used. If there is none, your newest item in the generation history is used.",
       "whyToUse": "Turn an enlarged image into a shareable landing page without leaving the studio.",
       "inputRequired": "None (a finished upscale or an earlier creation to load).",
       "restrictions": "Only finished results with a secure https link are carried over; the picture you uploaded as the source is never sent as the output."
@@ -88,7 +88,7 @@
       "restrictions": "Information only; the text comes from the studio instructions and does not change any setting."
     }
   ],
-  "howToUse": "1. Open Upscale Suite from the side menu (Upscale). 2. Click the method button at the top (it shows 'AI Upscaler') and choose AI Upscaler, Topaz Upscale or Seed Upscale. 3. Click the upload button at the left of the form and add your image (or click the Pexels button to choose a stock photo). 4. If you chose AI Upscaler, click Advanced and pick 2x or 4x under Scale Factor. 5. Click 'Upscale Image'. 6. Wait while the button says 'Upscaling...'. 7. When the result card appears, click Download to save the larger image, or Publish to Social to share it.",
+  "howToUse": "1. Open Upscale Suite from the side menu (Upscale). 2. Click the method button at the top (it shows 'AI Upscaler') and choose AI Upscaler, Topaz Upscale or Seed Upscale. 3. Click the upload button at the left of the form and add your image (or click the Pexels button to choose a stock photo).\n\n4. If you chose AI Upscaler, click Advanced and pick 2x or 4x under Scale Factor. 5. Click 'Upscale Image'. 6. Wait while the button says 'Upscaling...'. 7. When the result card appears, click Download to save the larger image, or Publish to Social to share it.",
   "howToSteps": [
     "Choose a method with the method button.",
     "Upload the image (or pick one from Pexels).",
@@ -169,7 +169,7 @@
       "useCase": "Restoring and enlarging images to a target resolution."
     }
   ],
-  "modelCapabilities": "Upscale Suite offers exactly three methods, each tied to one model id: AI Upscaler = ai-image-upscaler (MuAPI; 'general-purpose AI upscaling with 2x/4x factor'), Topaz Upscale = topaz-image-upscale (Topaz; 'premium Topaz-quality enhancement'), Seed Upscale = seedvr2-image-upscale (ByteDance SeedVR2; 'high-fidelity upscaling'). The public model catalog also lists other upscalers (Topaz Upscale Image Creative, Generative and Precision) but they are not offered in this studio. Edit Studio's note for the same models: AI Image Upscaler is a 'quick, clean upscale, good everyday default'; Topaz Image Upscale is 'pro-grade enlargement (choose 2x, 4x or 8x) that recovers fine detail'; Seedvr2 Image Upscale 'upscales to a resolution you choose, up to 4K' (the model schema lists 2k, 4k and 8k). No price, speed or quality scores for these three models are stated in the code or in the model comparison data, so none are given here.",
+  "modelCapabilities": "Upscale Suite offers exactly three methods, each tied to one model id. AI Upscaler is ai-image-upscaler (MuAPI), described as 'general-purpose AI upscaling with 2x/4x factor'. Topaz Upscale is topaz-image-upscale (Topaz), described as 'premium Topaz-quality enhancement'. Seed Upscale is seedvr2-image-upscale (ByteDance SeedVR2), described as 'high-fidelity upscaling'.\n\nThe public model catalog also lists other upscalers (Topaz Upscale Image Creative, Generative and Precision). They are not offered in this studio.\n\nEdit Studio has a note for the same models. AI Image Upscaler is a 'quick, clean upscale, good everyday default'. Topaz Image Upscale is 'pro-grade enlargement (choose 2x, 4x or 8x) that recovers fine detail'. Seedvr2 Image Upscale 'upscales to a resolution you choose, up to 4K', and the model schema lists 2k, 4k and 8k.\n\nNo price, speed or quality scores for these three models are stated in the code or in the model comparison data, so none are given here.",
   "outputs": [
     "An upscaled image shown in a result card",
     "A Download link for the image",

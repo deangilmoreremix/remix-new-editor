@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vitest';
 import UTIF from 'utif';
-import { writePsd } from 'ag-psd';
+import { writePsd, initializeCanvas } from 'ag-psd';
 import { sniffFormat, decodeToPixels, decodeAnyImage, readPsdLayers, SPECIAL_FORMAT_EXT } from '../importFormats.js';
 import { buildPsd } from './fixtures/exifJpeg.js';
 
@@ -43,6 +43,14 @@ describe('TIFF', () => {
 });
 
 describe('PSD', () => {
+  // ag-psd makes its pixel buffers on a canvas, and jsdom has no canvas (getContext returns null). A real browser has one;
+  // here, give ag-psd plain buffers the way its docs set it up outside a browser.
+  beforeAll(() => {
+    initializeCanvas(
+      (width, height) => Object.assign(document.createElement('canvas'), { width, height }),
+      (width, height) => ({ width, height, data: new Uint8ClampedArray(width * height * 4) }),
+    );
+  });
   it('decodes a hand-built PSD composite', async () => {
     const { kind, pixels } = await decodeToPixels(new Blob([buildPsd(3, 2, RGBA)]));
     expect(kind).toBe('psd'); expect(pixels.width).toBe(3); expect(pixels.height).toBe(2);

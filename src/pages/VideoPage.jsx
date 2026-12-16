@@ -16,7 +16,7 @@ import { createHeatCollector } from '../lib/landingPages/heat.js';
 import { renderLandingPage } from '../lib/landingPages/render.js';
 import { tokensFromQuery, sanitizeConfig } from '../lib/landingPages/templates.js';
 import { pageVideoId } from '../lib/landingPages/retargetLink.js';
-import { createAnalytics } from '../lib/editor/publish/analyticsClient.js';
+import { createAnalytics, consentMode } from '../lib/editor/publish/analyticsClient.js';
 
 function message(container, title, text) {
   container.replaceChildren();
@@ -61,7 +61,11 @@ export async function mountVideoPage(container, id, deps = {}) {
   const tokens = { ...fromUrl, ...fromContact };
 
   document.title = page.title || 'Video';
-  const track = (kind) => (deps.recordEvent || recordPageEvent)(page.id, { kind, contactId });
+  // Same consent rules as the /watch analytics: with Do-Not-Track, Global Privacy Control or consent=off nothing is recorded; with an
+  // essential-only choice events are counted but not tied to the contact. The page itself still personalizes and the lead form still works.
+  const consent = (deps.consent || consentMode)();
+  const trackContact = consent === 'full' ? contactId : null;
+  const track = (kind) => (consent === 'off' ? undefined : (deps.recordEvent || recordPageEvent)(page.id, { kind, contactId: trackContact }));
   // The page's video is also a published video: its plays, watch time and retention go to the video analytics that Analytics, Heatmaps
   // and Retarget read (only for pages whose video was linked when the page was made).
   const videoId = pageVideoId(page);
@@ -81,9 +85,9 @@ export async function mountVideoPage(container, id, deps = {}) {
   };
   // Heat samples (clicks, scroll depth, watched seconds) for the owner's heat maps. Embeds and previews are skipped.
   const startHeat = () => {
-    if (deps.noHeat || /(?:^|[?&])embed=1(?:&|$)/.test(globalThis.location?.search || '')) return;
+    if (deps.noHeat || consent === 'off' || /(?:^|[?&])embed=1(?:&|$)/.test(globalThis.location?.search || '')) return;
     const session = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`.slice(0, 24).padEnd(8, '0');
-    createHeatCollector({ send: (events) => (deps.recordHeat || recordPageHeat)(page.id, { session, events, contactId }) });
+    createHeatCollector({ send: (events) => (deps.recordHeat || recordPageHeat)(page.id, { session, events, contactId: trackContact }) });
   };
   const cfg = sanitizeConfig(page.config);
   if (cfg.editor) {

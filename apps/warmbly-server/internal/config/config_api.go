@@ -21,10 +21,10 @@ func (c *Config) LoadApiConfig(ctx context.Context) (*ApiConfig, error) {
 	// For API host, check env vars first with sensible defaults
 	hostName := c.GetStringOptional(ctx, "API_HOST", "api/host", "0.0.0.0:8080")
 
-	websocketUri, err := c.GetString(ctx, "WEBSOCKET_URL", "api/websocket_uri")
-	if err != nil {
-		return nil, err
-	}
+	// Optional in this deployment (local change, see UPSTREAM.md): with no
+	// realtime service running, an unset value tells clients there is no
+	// socket instead of pointing them at one that does not exist.
+	websocketUri := c.GetStringOptional(ctx, "WEBSOCKET_URL", "api/websocket_uri", "")
 
 	allowedOrigins := splitCSV(os.Getenv("CORS_ALLOW_ORIGINS"))
 	if len(allowedOrigins) == 0 {

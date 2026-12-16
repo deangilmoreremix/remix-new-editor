@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { initRouter, navigate, getCurrentPage, academyKey } from '../../../lib/router.js';
-import { ACADEMY_TRACKS, ACADEMY_LESSONS } from '../../../data/academy/catalog.js';
+import { ACADEMY_TRACKS, ACADEMY_LESSONS } from '../../../data/academy/catalogExtended.js';
 import { STUDIO_ACADEMY, academyLessonUrl, academyTrackUrl } from '../../../data/askAcademyMap.js';
 
 const index = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../../data/askIndex.json'), 'utf8'));

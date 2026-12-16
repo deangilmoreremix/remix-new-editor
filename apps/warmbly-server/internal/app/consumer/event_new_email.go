@@ -673,6 +673,11 @@ func (s *JobsService) performWarmupActions(ctx context.Context, e *models.JobEve
 			Msg("Warmup actions skipped: recipient mailbox has no assigned worker")
 		return false
 	}
+	// Nothing below is published for a workspace without paid access, the
+	// immediate leg included.
+	if !s.warmupEngagementAllowed(ctx, e.Message.EmailID) {
+		return false
+	}
 
 	// Immediate, durable leg (folder + spam-rescue): publish to the worker now.
 	if len(immediate) > 0 {

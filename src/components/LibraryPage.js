@@ -1,9 +1,10 @@
 import { createStudioHeader } from '../lib/thumbnails.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
-import { loadGenerationHistory, confirmDeleteGeneration } from '../lib/generationHistory.js';
+import { loadGenerationHistory, confirmDeleteGeneration, setGenerationThumbnail } from '../lib/generationHistory.js';
 import { showToast } from '../lib/loading.js';import { createSafeImage, createSafeVideo, safeSetText } from '../lib/security.js';
 import { MediaDetailView } from './MediaDetailView.js';
 import { queueAssetForStudio } from './UploadPicker.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 // Studios that accept an Asset Library reference handed over from the Library.
 // Ids match the `studioId` passed to createUploadPicker() by each studio.
@@ -65,6 +66,7 @@ export function LibraryPage() {
   pagesLink.textContent = 'My Video Pages';
   pagesLink.onclick = async () => { const { openMyVideoPages } = await import('./modals/MyVideoPagesModal.js'); openMyVideoPages(); };
   controls.appendChild(pagesLink);
+  controls.appendChild(createStudioVideoPagesButton({ studioId: 'library' }));
 
   const right = document.createElement('div');
   right.className = 'ml-auto flex items-center gap-2';
@@ -86,6 +88,7 @@ export function LibraryPage() {
 
   const gridArea = document.createElement('div');
   gridArea.className = 'studio-short-body flex-1 overflow-y-auto px-4 md:px-8 pb-8';
+  gridArea.dataset.tour = 'library-grid'; // guided tours (src/lib/tours)
   container.appendChild(gridArea);
 
   async function loadHistory() {
@@ -111,11 +114,11 @@ export function LibraryPage() {
     try {
       const { apiKeyManager } = await import('../lib/apiKeyManager.js');
       if (apiKeyManager.getKey()) {
-        const [{ muapi }, { fetchServerHistory, mergeServerHistory }] = await Promise.all([
+        const [{ muapi }, { fetchAllServerHistory, mergeServerHistory }] = await Promise.all([
           import('../lib/muapi.js'),
           import('../lib/serverHistory.js'),
         ]);
-        items = mergeServerHistory(items, (await fetchServerHistory(muapi)).filter((i) => i.type !== 'audio'));
+        items = mergeServerHistory(items, await fetchAllServerHistory(muapi));
       }
     } catch { /* server history is optional */ }
 
@@ -198,6 +201,8 @@ export function LibraryPage() {
         card.appendChild(wrap);
       } else if (item.type === 'video') {
         const video = createSafeVideo(item.url, 'w-full h-full object-cover');
+        // A thumbnail added to this video shows before it plays.
+        if (customThumb(item)) video.poster = customThumb(item);
         card.appendChild(video);
         
         const badge = document.createElement('div');
@@ -205,7 +210,7 @@ export function LibraryPage() {
         badge.textContent = 'VIDEO';
         card.appendChild(badge);
       } else {
-        const img = createSafeImage(item.url, 'Generated image', 'w-full h-full object-cover');
+        const img = createSafeImage(customThumb(item) || item.url, 'Generated image', 'w-full h-full object-cover');
         img.loading = 'lazy';
         card.appendChild(img);
       }
@@ -250,6 +255,12 @@ export function LibraryPage() {
         saveToContent({ url: item.url, type: typeOf(item), prompt: item.prompt || '', model: item.model || '', studio: item.studio || '' });
         showToast('Saved to Content', 'success');
       });
+      if (typeOf(item) !== 'audio') {
+        mk('Thumbnail', '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>', () => openThumbnailFor(item));
+        if (customThumb(item)) {
+          mk('Remove thumbnail', '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="16"/><line x1="16" y1="8" x2="8" y2="16"/></svg>', () => keepThumbnail(item, null));
+        }
+      }
       mk('Delete', '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>', () => {
         if (!confirmDeleteGeneration(item.url, item.type)) return;
         // Keep MuAPI's own history from restoring it on the next load.
@@ -427,6 +438,53 @@ export function LibraryPage() {
     a.click();
   }
 
+  // The thumbnail added to a saved result, or null when it only has its own picture.
+  function customThumb(item) {
+    const t = item && item.thumbnail_url;
+    return typeof t === 'string' && /^https:\/\//i.test(t) && t !== item.url ? t : null;
+  }
+
+  // Keeps (or, with null, removes) the thumbnail on a saved result, and says where it went.
+  async function keepThumbnail(item, thumbnailUrl) {
+    try {
+      const saved = await setGenerationThumbnail(item.url, thumbnailUrl, item);
+      historyCache = (historyCache || []).map((i) => (i.url === item.url ? { ...i, thumbnail_url: saved.thumbnail_url } : i));
+      renderGrid();
+      if (!thumbnailUrl) showToast('Thumbnail removed', 'success');
+      else if (saved.account === 'failed') showToast('Thumbnail saved on this browser. Your account could not be reached; it will be tried again.', 'warning', 4000);
+      else if (saved.account === 'queued') showToast('Thumbnail saved on this browser. Your account will catch up when it can be reached.', 'info', 4000);
+      else if (saved.account === 'unavailable') showToast('Thumbnail saved on this browser. Sign in to keep it with your account.', 'info', 4000);
+      else showToast('Thumbnail added', 'success');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'The thumbnail could not be saved.', 'error', 4000);
+    }
+  }
+
+  // Opens the same Thumbnail drawer the studios use, and keeps what the person applies on this saved result.
+  async function openThumbnailFor(item) {
+    try {
+      const { TemplateThumbnailModal, mountThumbnailModal } = await import('./modals/TemplateThumbnailModal.jsx');
+      const isVideo = item.type === 'video';
+      const modal = new TemplateThumbnailModal({
+        appTheme: 'library',
+        layout: 'panel',
+        studioId: 'library',
+        studioName: 'Library',
+        aspectRatio: item.aspect_ratio || item.parameters?.aspect_ratio || (isVideo ? '16:9' : '1:1'),
+        outputType: isVideo ? 'video' : 'image',
+        // The video itself, so its frames can be used as thumbnails without choosing the file again.
+        videoUrl: isVideo && /^https?:\/\//i.test(item.url || '') ? item.url : '',
+        brief: item.prompt || '',
+        onApply: ({ imageUrl }) => keepThumbnail(item, imageUrl),
+        onClear: () => keepThumbnail(item, null),
+      });
+      mountThumbnailModal(modal);
+      modal.open();
+    } catch {
+      showToast('The thumbnail studio could not be opened. Try again.', 'error', 4000);
+    }
+  }
+
   function showPreview(item) {
     const detailView = new MediaDetailView({
       mediaUrl: item.url,
@@ -446,6 +504,16 @@ export function LibraryPage() {
           label: 'Download',
           onClick: () => downloadItem(item),
         },
+        ...(typeOf(item) !== 'audio' ? [{
+          id: 'thumbnail',
+          label: customThumb(item) ? 'Change thumbnail' : 'Add thumbnail',
+          onClick: () => { detailView.hide(); openThumbnailFor(item); },
+        }] : []),
+        ...(customThumb(item) ? [{
+          id: 'remove-thumbnail',
+          label: 'Remove thumbnail',
+          onClick: () => { detailView.hide(); keepThumbnail(item, null); },
+        }] : []),
         // Any generated video can become a landing page (public link, CTA, lead form, analytics).
         ...(item.type === 'video' || item.type === 'image' ? [{
           id: 'landing-page',

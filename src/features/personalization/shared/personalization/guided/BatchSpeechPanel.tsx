@@ -6,6 +6,8 @@ import { idbBlobStore, speechProcessor, type SpeechJobResult } from '../localAI/
 import { KOKORO_VOICES } from '../localAI/voice/LocalVoiceEngine'
 import { useLocalVoice } from '../localAI/voice/useLocalVoice'
 import { validateTemplates } from '../registry/variableRegistry'
+import { batchRecordsFromClients, suggestBatchLines } from '../localAI/batch/clientRecords'
+import { loadClients } from '../clientProfile'
 // Saved contacts (Lead Finder + Personalizer): the existing localStorage store, imported directly so the heavy overlay module is not pulled in.
 // @ts-ignore -- untyped JS module
 import { listProfiles } from '../../../../../lib/contactStore.js'
@@ -24,9 +26,9 @@ const STATUS_LABEL: Record<BatchJob['status'], string> = { queued: 'Waiting', ru
  * pause, resume, cancel and retry; finished audio and the job list are checkpointed, so after a reload the batch can be resumed.
  * Nothing runs after the browser is closed. Cloud voices are not used here.
  */
-export function BatchSpeechPanel(): React.JSX.Element {
+export function BatchSpeechPanel({ defaultOpen = false }: { defaultOpen?: boolean } = {}): React.JSX.Element {
   const { engine, state, ensure } = useLocalVoice()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(defaultOpen)
   const [script, setScript] = useState('Hi {{first_name}}, I made this video for {{business_name}}.')
   const [voice, setVoice] = useState(KOKORO_VOICES[0].id)
   const [, tick] = useState(0)
@@ -37,10 +39,15 @@ export function BatchSpeechPanel(): React.JSX.Element {
 
   const records: BatchRecord[] = useMemo(() => {
     if (!open) return []
-    return (listProfiles() as Array<{ id: string; name?: string; variables?: Record<string, unknown> }>)
+    const contacts = (listProfiles() as Array<{ id: string; name?: string; variables?: Record<string, unknown> }>)
       .filter((p) => p && p.id)
       .map((p) => ({ id: String(p.id), profile: p as never, label: String(p.name || p.variables?.businessName || p.id) }))
+    // Businesses saved from the Find your business step carry their own website facts (product, service, offer, location, call to action), exactly as in
+    // OpenHiggsBolt. They are spoken to in the same batch; the queue skips one that repeats a contact (same business and website).
+    const businesses = batchRecordsFromClients(loadClients()).map((r) => ({ ...r, id: `business:${r.id}` }))
+    return [...contacts, ...businesses]
   }, [open])
+  const lines = useMemo(() => suggestBatchLines(records), [records])
   const missing = useMemo(() => records.filter((r) => validateTemplates([script], r.profile).some((i) => i.severity === 'missing')).length, [records, script])
   const consent = state?.consent ?? false
 
@@ -118,6 +125,16 @@ export function BatchSpeechPanel(): React.JSX.Element {
             <>
               <label style={labelStyle} htmlFor="batch-script">Line for each contact</label>
               <textarea id="batch-script" data-testid="batch-script" rows={2} value={script} onChange={(e) => setScript(e.target.value)} style={{ ...inputStyle, padding: 8, resize: 'vertical' }} />
+              {lines.length > 1 && (
+                <div data-testid="batch-lines" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  {lines.map((l) => (
+                    <button key={l.id} type="button" data-testid={`batch-line-${l.id}`} aria-pressed={script === l.text} onClick={() => setScript(l.text)} title={l.text}
+                      style={{ ...secondaryButtonStyle, minHeight: 26, fontSize: 11, padding: '0 8px' }}>
+                      {l.label} · {l.ready} of {l.total}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
                 <select data-testid="batch-voice" aria-label="Voice" value={voice} onChange={(e) => setVoice(e.target.value)} style={{ ...inputStyle, minHeight: 28, width: 'auto', fontSize: 11 }}>
                   {KOKORO_VOICES.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
@@ -126,7 +143,7 @@ export function BatchSpeechPanel(): React.JSX.Element {
               </div>
               {!consent && <button type="button" data-testid="batch-download" onClick={() => void download()} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11 }}>Download the voice model (93 MB, once)</button>}
               <button type="button" data-testid="batch-start" disabled={!records.length || !consent} onClick={() => void start()} style={{ ...primaryButtonStyle, minHeight: 30, fontSize: 12 }}>Speak for {records.length} contact{records.length === 1 ? '' : 's'}</button>
-              {!records.length && <div style={hintStyle}>No saved contacts yet. Add them with Lead Finder or the Personalizer.</div>}
+              {!records.length && <div style={hintStyle}>No saved contacts or businesses yet. Add contacts with Lead Finder or the Personalizer, or find a business in step 1.</div>}
             </>
           )}
           {q && counts && (

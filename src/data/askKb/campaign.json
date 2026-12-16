@@ -3,8 +3,8 @@
   "name": "Campaign Studio",
   "route": "#/campaign",
   "description": "Campaign Studio turns a saved Brand DNA and a goal into 4 on-brand campaign concepts, then writes and illustrates assets sized for up to 8 platforms.",
-  "shortDescription": "Pick a goal, get 4 on-brand concepts and creatives for up to 8 platforms",
-  "fullDescription": "Campaign Studio (#/campaign) is part of Brand Studio. It opens for one of your saved brands (the brand you came from, otherwise the brand you used last, otherwise your first brand). You pick a Campaign Goal (Product Launch, Lead Generation, Brand Awareness, Engagement, Thought Leadership or Direct Sales), can add an optional direction, and click Generate Concepts. The goal cards and direction box stay on the page, so you can change either before generating again to get 4 concepts written in your brand's voice. Select one concept, toggle the platforms you need (Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / Twitter, Web Banner, Email Header, YouTube Thumbnail) and click Generate Assets. Each asset gets a headline, body and call to action trimmed to that platform's word limits and a matching picture with no text baked in. Each goal's run is saved as a campaign: generating concepts again for the same goal updates that campaign, while picking a different goal starts a new one. The 'View campaign' button and the 'Past campaigns' cards on the Brand DNA page open the campaign page (#/campaign-page), which shows the saved goal, direction, concepts and assets with Edit and Animate buttons. Campaigns and assets are stored in your browser.",
+  "shortDescription": "Pick a goal, get 4 on-brand concepts and creatives for up to 8 platforms.",
+  "fullDescription": "Campaign Studio (#/campaign) is part of Brand Studio. It opens for one of your saved brands. This is the brand you came from, otherwise the brand you used last, otherwise your first brand.\n\nYou pick a Campaign Goal (Product Launch, Lead Generation, Brand Awareness, Engagement, Thought Leadership or Direct Sales). You can add an optional direction, and then click Generate Concepts. The goal cards and direction box stay on the page, so you can change either before generating again. You get 4 concepts written in your brand's voice.\n\nSelect one concept and toggle the platforms you need (Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / Twitter, Web Banner, Email Header, YouTube Thumbnail). Then click Generate Assets. Each asset gets a headline, body and call to action trimmed to that platform's word limits. It also gets a matching picture with no text baked in.\n\nEach goal's run is saved as a campaign. Generating concepts again for the same goal updates that campaign, while picking a different goal starts a new one. The 'View campaign' button and the 'Past campaigns' cards on the Brand DNA page open the campaign page (#/campaign-page). That page shows the saved goal, direction, concepts and assets with Edit and Animate buttons. Campaigns and assets are stored in your browser.",
   "bestFor": "Marketers, founders and agencies who already have a Brand DNA and want matching campaign ideas and platform-sized creatives quickly.",
   "whenToUse": [
     "You have analysed your brand in Brand Studio and want campaign ideas for a specific goal.",
@@ -45,7 +45,7 @@
     },
     {
       "feature": "Generate Concepts",
-      "explanation": "In the Concepts step, the 'Generate Concepts' button asks the AI for exactly 4 distinct concepts for your brand and goal. While it runs the button reads 'Generating…' and an overlay says 'Generating campaign concepts...'. Each concept card shows its title, key message, CTA and Tone Notes. The concepts are written from your Brand DNA (name, industry, tagline, value proposition, audience, tone, personality, key messages, primary colors, imagery and layout style). The campaign is saved as soon as the concepts arrive.",
+      "explanation": "In the Concepts step, the 'Generate Concepts' button asks the AI for exactly 4 distinct concepts for your brand and goal. While it runs, the button reads 'Generating…' and an overlay says 'Generating campaign concepts...'. Each concept card shows its title, key message, CTA and Tone Notes.\n\nThe concepts are written from your Brand DNA. This includes name, industry, tagline, value proposition, audience, tone, personality, key messages, primary colors, imagery and layout style. The campaign is saved as soon as the concepts arrive.",
       "whyToUse": "Get four different on-brand angles to choose from.",
       "inputRequired": "A goal (the button does nothing without one).",
       "restrictions": "Needs a connected API key. Errors appear as a red toast with the error text, e.g. 'Concepts response had no concepts'. Clicking Generate Concepts again for the same goal replaces the concepts and updates the same campaign instead of saving a new one."
@@ -59,14 +59,14 @@
     },
     {
       "feature": "Platform chips",
-      "explanation": "Eight toggle chips: Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / Twitter, Web Banner, Email Header and YouTube Thumbnail. A selected chip turns highlighted; click again to deselect. Each platform has its own picture shape (Instagram Feed, LinkedIn and Facebook Ad 1:1; Instagram Story 9:16; X / Twitter, Web Banner, Email Header and YouTube Thumbnail 16:9) and its own copy limits (for example Instagram Feed: headline 8, body 30, CTA 3 words; YouTube Thumbnail: headline 5 words, no body, CTA 2 words).",
+      "explanation": "Eight toggle chips are available: Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / Twitter, Web Banner, Email Header and YouTube Thumbnail. A selected chip turns highlighted. Click it again to deselect.\n\nEach platform has its own picture shape. Instagram Feed, LinkedIn and Facebook Ad use 1:1. Instagram Story uses 9:16. X / Twitter, Web Banner, Email Header and YouTube Thumbnail use 16:9. Each platform also has its own copy limits. For example, Instagram Feed allows a headline of 8 words, a body of 30 words and a CTA of 3 words. YouTube Thumbnail allows a headline of 5 words, no body and a CTA of 2 words.",
       "whyToUse": "Get creatives sized and worded for where they will run.",
       "inputRequired": "A selected concept.",
       "restrictions": "At least one chip must be on, otherwise Generate Assets does nothing."
     },
     {
       "feature": "Generate Assets",
-      "explanation": "Makes one asset per selected platform, up to three platforms at a time. A status row per platform shows running, done or error (with the error text). The overlay reads 'Generating platform assets...'. For each platform the AI writes a headline, body and CTA in your brand voice (cut to the platform's word limits) and makes a picture with no text in it, because the copy is laid over it later in the Asset Editor. If your brand has a PNG, JPG or WebP logo it is sent as a reference image; otherwise the picture is made from the text prompt alone. Toasts: 'Generated N assets' and 'N platform(s) failed'.",
+      "explanation": "This step makes one asset per selected platform, up to three platforms at a time. A status row per platform shows running, done or error (with the error text). The overlay reads 'Generating platform assets...'.\n\nFor each platform, the AI writes a headline, body and CTA in your brand voice, cut to the platform's word limits. It also makes a picture with no text in it, because the copy is laid over it later in the Asset Editor. If your brand has a PNG, JPG or WebP logo, it is sent as a reference image. Otherwise the picture is made from the text prompt alone. Toasts read 'Generated N assets' and 'N platform(s) failed'.",
       "whyToUse": "Turn one concept into a full set of platform creatives in one go.",
       "inputRequired": "A selected concept and at least one platform.",
       "restrictions": "Needs a connected API key. Assets are saved to your brand store and image results are also added to your generation history. An SVG, ICO or GIF logo is not used as a reference."
@@ -87,7 +87,7 @@
     },
     {
       "feature": "Campaign page (saved campaigns)",
-      "explanation": "The campaign page (#/campaign-page) shows a saved campaign: a 'Campaign' header with the brand name and goal (for example 'Product Launch'), Goal, Created and Direction cards, the Concepts (each with Concept number, title, theme, key message, hook, CTA and Tone notes) and the Assets ('N generated assets for this campaign.'), each card with its platform name, Edit and Animate buttons. Its 'Generate Assets' button opens Campaign Studio for the same brand and 'Back to Brand' opens the Brand DNA page. You reach it from 'View campaign' or from a card under 'Past campaigns' on the Brand DNA page.",
+      "explanation": "The campaign page (#/campaign-page) shows a saved campaign. It has a 'Campaign' header with the brand name and goal (for example 'Product Launch'), plus Goal, Created and Direction cards. It lists the Concepts, each with Concept number, title, theme, key message, hook, CTA and Tone notes.\n\nIt also lists the Assets ('N generated assets for this campaign.'). Each card has its platform name, Edit and Animate buttons. Its 'Generate Assets' button opens Campaign Studio for the same brand, and 'Back to Brand' opens the Brand DNA page. You reach the page from 'View campaign' or from a card under 'Past campaigns' on the Brand DNA page.",
       "whyToUse": "Come back to an earlier campaign and keep working on its assets.",
       "inputRequired": "A saved campaign.",
       "restrictions": "A link to a campaign that no longer exists shows 'Campaign not found'. 'Generate Assets' starts a fresh Campaign Studio run; it does not add assets to the campaign you were viewing. Shows 'No assets generated yet.' when the campaign has none."
@@ -100,7 +100,7 @@
       "restrictions": "Concepts and assets are already saved when they are generated, but the selected concept and platform chips are not kept when you leave."
     }
   ],
-  "howToUse": "1. Open Brand Studio and analyse your website, or open an existing brand, then click 'New campaign' on the Brand DNA page (or the Campaigns card under 'Brand tools' in Brand Studio). 2. Click a Campaign Goal card. 3. Optionally type a direction in 'Optional direction or theme...'. 4. Click Generate Concepts and wait for the 4 concept cards. 5. Click Select on the concept you like. 6. Turn on the platform chips you need. 7. Click Generate Assets and watch the status rows. 8. Use Edit on an asset to adjust it in the Asset Editor, or Animate to send it to Animate Studio. 9. Click View campaign to see the saved campaign page.",
+  "howToUse": "1. Open Brand Studio and analyse your website, or open an existing brand. Then click 'New campaign' on the Brand DNA page (or the Campaigns card under 'Brand tools' in Brand Studio). 2. Click a Campaign Goal card. 3. Optionally type a direction in 'Optional direction or theme...'. 4. Click Generate Concepts and wait for the 4 concept cards.\n\n5. Click Select on the concept you like. 6. Turn on the platform chips you need. 7. Click Generate Assets and watch the status rows. 8. Use Edit on an asset to adjust it in the Asset Editor, or Animate to send it to Animate Studio. 9. Click View campaign to see the saved campaign page.",
   "howToSteps": [
     "Open Campaign Studio from the Brand DNA page ('New campaign').",
     "Click a Campaign Goal.",
@@ -181,7 +181,7 @@
   "modelCapabilities": "Concept and copy writing use the app's text call, which defaults to the 'gpt-6-luna' model (OpenAI GPT-6 Luna through MuAPI). Asset pictures use 'nano-banana-edit' with your logo as a reference when the logo is a PNG, JPG or WebP image, and 'nano-banana' text-to-image otherwise (or if the logo request fails). Pictures follow the platform aspect ratio (1:1, 9:16 or 16:9). No resolution, price or speed is set in Campaign Studio's code.",
   "outputs": [
     "A saved campaign (goal, direction, 4 concepts)",
-    "One asset per selected platform: picture, headline, body, CTA and an editable layout",
+    "One asset per selected platform: picture, headline, body, CTA and an editable layout.",
     "Generation history entries for asset pictures",
     "A campaign page listing the concepts and assets"
   ],

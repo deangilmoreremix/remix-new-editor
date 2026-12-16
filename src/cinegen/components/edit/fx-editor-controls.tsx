@@ -38,11 +38,11 @@ export function FxEditorControls({ clip, index, fx, def, clipT, editing, onToggl
         <div className="clip-properties-panel__row" style={{ flexWrap: 'wrap', gap: 4 }}>
           <button className="clip-properties-panel__toggle-btn" style={btn} data-testid="fx-edit-toggle" aria-pressed={editing} onClick={onToggleEdit}>{editing ? 'Done editing' : 'Edit path on preview'}</button>
           {editing && <button className="clip-properties-panel__toggle-btn" style={btn} data-testid="mask-pen" aria-pressed={tool === 'pen'} title="Pen: click on the preview to add points, drag to pull bezier handles" onClick={() => setMaskTool(tool === 'pen' ? 'edit' : 'pen')}>{tool === 'pen' ? 'Pen: on' : 'Pen: off'}</button>}
-          {editing && <button className="clip-properties-panel__toggle-btn" style={btn} data-testid="mask-delete-point" disabled={selected < 0 || !path[selected]} onClick={() => setStructure(removeVertex(path, selected))}>Delete point</button>}
+          {editing && <button data-help="edit mask delete point" className="clip-properties-panel__toggle-btn" style={btn} data-testid="mask-delete-point" disabled={selected < 0 || !path[selected]} onClick={() => setStructure(removeVertex(path, selected))}>Delete point</button>}
         </div>
         <div className="clip-properties-panel__row" style={{ flexWrap: 'wrap', gap: 4 }}>
-          <button className="clip-properties-panel__toggle-btn" style={btn} data-testid="mask-new-ellipse" onClick={() => setStructure(ellipsePath())}>Ellipse</button>
-          <button className="clip-properties-panel__toggle-btn" style={btn} data-testid="mask-new-rect" onClick={() => setStructure(rectPath())}>Rectangle</button>
+          <button data-help="edit mask new ellipse" className="clip-properties-panel__toggle-btn" style={btn} data-testid="mask-new-ellipse" onClick={() => setStructure(ellipsePath())}>Ellipse</button>
+          <button data-help="edit mask new rect" className="clip-properties-panel__toggle-btn" style={btn} data-testid="mask-new-rect" onClick={() => setStructure(rectPath())}>Rectangle</button>
           <button className="clip-properties-panel__toggle-btn" style={btn} data-testid="mask-clear" title="Remove all points, then draw with the pen" onClick={() => { setStructure([]); if (editing) setMaskTool('pen'); }}>Clear</button>
           <button className="clip-properties-panel__toggle-btn" style={btn} data-testid="mask-key-points" disabled={path.length < 3} title="Add a keyframe for every point at the playhead; then move the points at other times" onClick={() => onPatch(keyAllAnchorsPatch(clip, index, clipT))}>Key points</button>
           {animated && <button className="clip-properties-panel__toggle-btn" style={btn} data-testid="mask-clear-keys" title="Remove point animation (keeps the shape at the playhead)" onClick={() => onPatch(bakeVertexKeys(clip, index, clipT))}>Clear point keys</button>}

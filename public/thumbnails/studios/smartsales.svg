@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1408" height="768" viewBox="0 0 1408 768" role="img" aria-label="SmartSales AI: a sales call being rehearsed and scored">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101216"/>
+      <stop offset="0.55" stop-color="#0b0c0f"/>
+      <stop offset="1" stop-color="#151a12"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d9ff00" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#d9ff00" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#181b20"/>
+      <stop offset="1" stop-color="#121418"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+
+  <rect width="1408" height="768" fill="url(#bg)"/>
+  <circle cx="1180" cy="120" r="300" fill="url(#glow)"/>
+  <circle cx="170" cy="700" r="260" fill="#d9ff00" opacity="0.03" filter="url(#soft)"/>
+
+  <!-- call panel -->
+  <g transform="translate(96 132)">
+    <rect width="720" height="504" rx="28" fill="url(#card)" stroke="#262a31" stroke-width="2"/>
+    <!-- header -->
+    <circle cx="56" cy="56" r="22" fill="#22262d"/>
+    <path d="M46 56a10 10 0 0 1 20 0" fill="none" stroke="#d9ff00" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="56" cy="56" r="4.5" fill="#d9ff00"/>
+    <rect x="96" y="42" width="190" height="12" rx="6" fill="#3a404a"/>
+    <rect x="96" y="64" width="120" height="9" rx="4.5" fill="#2b3038"/>
+    <circle cx="650" cy="56" r="8" fill="#d9ff00"/>
+
+    <!-- waveform -->
+    <g fill="#d9ff00" opacity="0.9">
+      <rect x="56" y="196" width="7" height="34" rx="3.5"/>
+      <rect x="72" y="176" width="7" height="74" rx="3.5"/>
+      <rect x="88" y="156" width="7" height="114" rx="3.5"/>
+      <rect x="104" y="186" width="7" height="54" rx="3.5"/>
+      <rect x="120" y="146" width="7" height="134" rx="3.5"/>
+      <rect x="136" y="182" width="7" height="62" rx="3.5"/>
+      <rect x="152" y="160" width="7" height="106" rx="3.5"/>
+      <rect x="168" y="190" width="7" height="46" rx="3.5"/>
+      <rect x="184" y="170" width="7" height="86" rx="3.5"/>
+      <rect x="200" y="200" width="7" height="26" rx="3.5"/>
+    </g>
+    <g fill="#3d434d">
+      <rect x="228" y="196" width="7" height="34" rx="3.5"/>
+      <rect x="244" y="176" width="7" height="74" rx="3.5"/>
+      <rect x="260" y="186" width="7" height="54" rx="3.5"/>
+      <rect x="276" y="160" width="7" height="106" rx="3.5"/>
+      <rect x="292" y="190" width="7" height="46" rx="3.5"/>
+      <rect x="308" y="172" width="7" height="82" rx="3.5"/>
+      <rect x="324" y="198" width="7" height="30" rx="3.5"/>
+    </g>
+
+    <!-- objectives -->
+    <g>
+      <rect x="56" y="300" width="16" height="16" rx="4" fill="#d9ff00"/>
+      <rect x="88" y="303" width="232" height="10" rx="5" fill="#3a404a"/>
+      <rect x="56" y="336" width="16" height="16" rx="4" fill="none" stroke="#3a404a" stroke-width="2"/>
+      <rect x="88" y="339" width="186" height="10" rx="5" fill="#2b3038"/>
+      <rect x="56" y="372" width="16" height="16" rx="4" fill="none" stroke="#3a404a" stroke-width="2"/>
+      <rect x="88" y="375" width="258" height="10" rx="5" fill="#2b3038"/>
+    </g>
+
+    <!-- call controls -->
+    <g transform="translate(56 440)">
+      <circle cx="28" cy="28" r="28" fill="#22262d"/>
+      <path d="M20 36l16-16M20 20l16 16" stroke="#8a929e" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="112" cy="28" r="28" fill="#22262d"/>
+      <rect x="102" y="20" width="20" height="16" rx="4" fill="none" stroke="#8a929e" stroke-width="3"/>
+      <circle cx="196" cy="28" r="28" fill="#f04438"/>
+      <path d="M184 20a12 12 0 0 1 24 0v6h-24z" fill="none" stroke="#fff" stroke-width="3"/>
+      <path d="M196 38v6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- scorecard panel -->
+  <g transform="translate(856 132)">
+    <rect width="456" height="504" rx="28" fill="url(#card)" stroke="#262a31" stroke-width="2"/>
+    <rect x="40" y="40" width="128" height="10" rx="5" fill="#3a404a"/>
+    <text x="40" y="126" font-family="Inter, system-ui, sans-serif" font-size="72" font-weight="700" fill="#f4f5f7">82</text>
+    <text x="132" y="126" font-family="Inter, system-ui, sans-serif" font-size="22" fill="#8a929e">/ 100</text>
+    <rect x="40" y="158" width="376" height="2" fill="#24282f"/>
+
+    <g font-family="Inter, system-ui, sans-serif" font-size="18" fill="#b6bdc8">
+      <text x="40" y="204">Discovery</text>
+      <text x="40" y="258">Listening</text>
+      <text x="40" y="312">Objections</text>
+      <text x="40" y="366">Closing</text>
+    </g>
+    <g fill="#24282f">
+      <rect x="196" y="190" width="220" height="10" rx="5"/>
+      <rect x="196" y="244" width="220" height="10" rx="5"/>
+      <rect x="196" y="298" width="220" height="10" rx="5"/>
+      <rect x="196" y="352" width="220" height="10" rx="5"/>
+    </g>
+    <g fill="#d9ff00">
+      <rect x="196" y="190" width="176" height="10" rx="5"/>
+      <rect x="196" y="244" width="132" height="10" rx="5"/>
+      <rect x="196" y="298" width="110" height="10" rx="5"/>
+      <rect x="196" y="352" width="154" height="10" rx="5"/>
+    </g>
+
+    <rect x="40" y="412" width="376" height="52" rx="14" fill="#1b1f25" stroke="#2b3038" stroke-width="2"/>
+    <circle cx="68" cy="438" r="9" fill="#d9ff00" opacity="0.85"/>
+    <rect x="90" y="430" width="238" height="8" rx="4" fill="#3a404a"/>
+    <rect x="90" y="446" width="164" height="8" rx="4" fill="#2b3038"/>
+  </g>
+
+  <!-- title lockup -->
+  <g transform="translate(96 700)" font-family="Inter, system-ui, sans-serif">
+    <rect x="0" y="-8" width="34" height="34" rx="9" fill="#d9ff00"/>
+    <text x="17" y="16" font-size="15" font-weight="800" fill="#0b0c0f" text-anchor="middle">SS</text>
+    <text x="52" y="18" font-size="24" font-weight="700" fill="#f4f5f7">SmartSales AI</text>
+  </g>
+</svg>

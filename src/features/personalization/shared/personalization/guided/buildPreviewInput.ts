@@ -15,6 +15,7 @@ import type {
 } from '../types'
 import type { ImageHints } from '../preview/imageStyle'
 import { endCardExtraLine } from '../preview/ctaSuggestions'
+import { cleanFieldText, displayPhone, displayWebsite } from '../preview/businessLayout'
 import { imageRoleFromCategory } from '../preview/imagePresets'
 import { getCachedSamples, sampleCacheKey } from '../preview/placement/frameSampler'
 import type {
@@ -47,11 +48,14 @@ export function buildPreviewInput(
 ): PreviewInputProps {
   const { source, previewSettings, previewVideo, clientForm, assets } = ctx
 
-  const businessName = clientForm.businessName || clientForm.name || ''
+  const businessName = cleanFieldText(clientForm.businessName || clientForm.name || '')
   const website = clientForm.website || ''
+  // The default call to action says the address the way a person reads it (no scheme, www or tracking parameters), and only for a real value.
+  const shownSite = displayWebsite(website)
+  const shownPhone = displayPhone(clientForm.phone)
   const callToAction =
-    clientForm.callToAction ||
-    (website ? `Visit ${website}` : clientForm.phone ? `Call ${clientForm.phone}` : '')
+    cleanFieldText(clientForm.callToAction) ||
+    (shownSite ? `Visit ${shownSite}` : shownPhone ? `Call ${shownPhone}` : '')
 
   // What the assets themselves say about each image (the measured hints saved with the
   // settings take precedence). `isHeadshot` is set ONLY for an asset the discovery

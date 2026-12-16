@@ -5,8 +5,6 @@ description: How plans unlock features, how to upgrade from anywhere in the dash
 
 Each owner's first hosted workspace starts with a 14-day [free trial](#the-free-trial), no card needed: two mailboxes warming, `20` sends a day, the unified inbox, contacts and campaigns. After the trial, connecting and warming mailboxes needs a paid plan, and the plan decides what else is on: sending from Warmbly Cloud, the unified inbox, contacts, the CRM, automations and integrations come with the plans compared [below](#plans).
 
-![Settings > Billing: the plan card, usage against limits, and the subscription actions](/guides/billing.webp)
-
 ## Upgrade your plan
 
 <Steps>
@@ -34,9 +32,8 @@ With no subscription yet, finish in Stripe Checkout. An existing subscription sw
 ## Good to know
 
 - A new workspace gets a 14-day free trial with up to 2 mailboxes, once per owner. Every other workspace that owner creates starts without one.
-- After the trial, a workspace without a paid plan cannot connect or warm mailboxes. Paid plans start at $29 a month with unlimited mailboxes and unlimited warmup in the premium pool.
+- After the trial, a workspace without a paid plan cannot connect or warm mailboxes. Paid plans include unlimited mailboxes and unlimited warmup in the premium pool.
 - A workspace that already had the free plan keeps it: up to 10 mailboxes warming in the free pool, no card and no time limit.
-- Annual billing is 20% off the monthly price.
 - Only the workspace owner can change the plan.
 - Cancelling keeps the plan active until the end of the paid period. The workspace keeps its mailboxes and settings after that, and warmup stops until it picks a plan again.
 - The Warmup plan is no longer sold. A workspace already on it keeps it while it stays subscribed.
@@ -81,28 +78,26 @@ A [self-hosted instance](/development/install/) has no billing and no allowance:
 
 Dedicated reviewer workspaces show **Test** in the header instead of a customer plan. They have operator-granted, time-limited access, not a purchased subscription. Joining an existing workspace as a tester does not change its plan badge. See [reviewer accounts](/development/accounts-and-access/#which-workspace-a-tester-lands-in).
 
-| Plan | Monthly | Annual (per month) | Sends per day | Includes |
-| --- | --- | --- | --- | --- |
-| Starter | $29 | $23 | 150 | Unlimited warmup, unlimited mailboxes, unified inbox, team invitations, bulk contact operations |
-| Grow | $89 | $71 | 3,000 | Everything in Starter, the CRM, the API and webhooks |
-| Business | $329 | $263 | 15,000 | Everything in Grow, sending kept apart from other customers, advanced outreach |
-| Enterprise | Custom | Custom | 15,000+ | Everything in Business, dedicated support |
-
-Annual billing is 20% off the monthly price. The same lineup is on the [pricing page](https://warmbly.com/pricing).
+| Plan | Sends per day | Includes |
+| --- | --- | --- |
+| Starter | 150 | Unlimited warmup, unlimited mailboxes, unified inbox, team invitations, bulk contact operations |
+| Grow | 3,000 | Everything in Starter, the CRM, the API and webhooks |
+| Business | 15,000 | Everything in Grow, sending kept apart from other customers, advanced outreach |
+| Enterprise | 15,000+ | Everything in Business, dedicated support |
 
 Unlimited mailboxes means exactly that, under a fair-use allowance of one mailbox for every send a day the plan includes: Grow holds `3,000`, Business `15,000`, and either can be raised on request. See [mailbox allowance](/guides/mailboxes/#mailbox-allowance).
 
 ### Agency plans
 
-Agencies running outreach for many clients buy one plan for the whole agency instead of one per workspace. There is no per-client fee, and every client workspace sends from one shared monthly pool rather than a daily cap. An agency plan is chosen on the agency, under **Agency > Billing**, not in a workspace's settings. In a workspace that is not an agency's client, **Settings > Billing > Plans** lists the agency plans below the regular ones, with their price, shared sends and AI allowance, and links to the agency's billing, or to setting an agency up. A client workspace has no Plans tab: its billing page shows **Billed through** with a link to the agency's billing. See [agencies](/guides/agencies/#billing-and-top-ups).
+Agencies running outreach for many clients buy one plan for the whole agency instead of one per workspace. There is no per-client fee, and every client workspace sends from one shared monthly pool rather than a daily cap. An agency plan is chosen on the agency, under **Agency > Billing**, not in a workspace's settings. In a workspace that is not an agency's client, **Settings > Billing > Plans** lists the agency plans below the regular ones, with their shared sends and AI allowance, and links to the agency's billing, or to setting an agency up. A client workspace has no Plans tab: its billing page shows **Billed through** with a link to the agency's billing. See [agencies](/guides/agencies/#billing-and-top-ups).
 
-| Plan | Monthly | Annual (per month) | Shared sends a month | Includes |
-| --- | --- | --- | --- | --- |
-| Agency | $249 | $199 | 150,000 | Unlimited clients, the API and webhooks in every client workspace, logo, accent colour and portal domain on client pages, $10 of shared AI a month |
-| Agency Pro | $599 | $479 | 500,000 | Everything in Agency, no "Powered by Warmbly" line, sending kept apart from other customers, $30 of shared AI a month |
-| Agency Scale | Custom | Custom | 1,000,000+ | Everything in Agency Pro, with a pool and AI allowance sized to the agency |
+| Plan | Shared sends a month | Includes |
+| --- | --- | --- |
+| Agency | 150,000 | Unlimited clients, the API and webhooks in every client workspace, logo, accent colour and portal domain on client pages and a monthly shared AI allowance |
+| Agency Pro | 500,000 | Everything in Agency, no "Powered by Warmbly" line, sending kept apart from other customers, a larger monthly shared AI allowance |
+| Agency Scale | 1,000,000+ | Everything in Agency Pro, with a pool and AI allowance sized to the agency |
 
-Top-up packs add 50,000 sends to the current period: $85 on Agency, $60 on Agency Pro. A client workspace's billing page shows **Billed through** and the agency's name, and its plan is managed from the agency. Each client spends its own AI balance first and then the agency's shared AI balance, which includes $10 a month on Agency and $30 on Agency Pro. See [the shared AI balance](/guides/agencies/#the-shared-ai-balance).
+Top-up packs add 50,000 sends to the current period. A client workspace's billing page shows **Billed through** and the agency's name, and its plan is managed from the agency. Each client spends its own AI balance first and then the agency's shared AI balance, which includes a monthly allowance on each agency plan. See [the shared AI balance](/guides/agencies/#the-shared-ai-balance).
 
 ### The Warmup plan
 
@@ -112,7 +107,7 @@ The plan warms mailboxes and does not send from Warmbly Cloud. It puts every mai
 
 ### The Partnership plan
 
-The Partnership plan is a warmup plan for partners who bring mailboxes from their own product: the premium warmup pool, its reputation protection and no mailbox cap, at $90 a month. It adds the API that connects mailboxes and starts their warmup, Google and Microsoft sign-in through the workspace's own OAuth app, API keys and placement tests. Campaign sending, the inbox, AI and integrations stay locked, and the server refuses them the same way. It runs on Warmbly Cloud only. See [Partnership plan](/guides/partnership/).
+The Partnership plan is a warmup plan for partners who bring mailboxes from their own product: the premium warmup pool, its reputation protection and no mailbox cap. It adds the API that connects mailboxes and starts their warmup, Google and Microsoft sign-in through the workspace's own OAuth app, API keys and placement tests. Campaign sending, the inbox, AI and integrations stay locked, and the server refuses them the same way. It runs on Warmbly Cloud only. See [Partnership plan](/guides/partnership/).
 
 It is not for sale to everyone. A workspace can buy it only after Warmbly has [offered it](#plans-offered-to-a-workspace), and it then appears on that workspace's billing overview. Once active the header badge reads **Partnership**.
 
@@ -153,7 +148,7 @@ Need a single limit raised without moving plan? Request an increase from **Setti
 
 **Plans** compares the lineup as full plan cards, with the best value plan highlighted. For an existing Stripe subscription, monthly plan cards preview the estimated proration and next billing date. Stripe calculates annual proration when you switch. Promo codes and the codes this workspace has redeemed live here too.
 
-**Balance** covers the dollar balance that pays for AI and other metered work: the monthly allowance your plan includes (Starter $5, Grow $15, Business $50), adding money on your saved card or through Stripe Checkout, automatic reload, spend limits, the history of every charge, and the invoices for each payment. See [Balance and usage](/guides/ai-credits/).
+**Balance** covers the dollar balance that pays for AI and other metered work: the monthly allowance your plan includes, adding money on your saved card or through Stripe Checkout, automatic reload, spend limits, the history of every charge, and the invoices for each payment. See [Balance and usage](/guides/ai-credits/).
 
 **Payment** links out to the Stripe billing portal. Cards and the billing email are held by Stripe and never touch Warmbly, so they are read and changed there. Invoices and PDF receipts live in the portal too, and the latest are also listed on the Balance tab. Account credit on your Stripe balance, such as a reward from the former referral program, comes off your next invoices on its own.
 

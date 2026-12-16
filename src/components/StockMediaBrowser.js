@@ -17,14 +17,20 @@
 import { searchPhotos, searchVideos, getCuratedPhotos, getPopularVideos, getFeaturedCollections, getMyCollections, getCollectionMedia, clearPexelsCache } from '../lib/pexelsApi.js';
 import { searchPixabayImages, searchPixabayVideos, getCuratedPixabayImages, getPopularPixabayVideos, clearPixabayCache } from '../lib/pixabayApi.js';
 import { searchGiphy, getTrendingGiphy, clearGiphyCache, normalizeGiphyItem } from '../lib/giphyApi.js';
+import { searchOpenverseImages, searchWikimediaImages, normalizeOpenMedia } from '../lib/openMediaApi.js';
 import { createSafeImage, safeSetText } from '../lib/security.js';
 import { showToast } from '../lib/loading.js';
 
 const PROVIDERS = {
   PEXELS: 'pexels',
   PIXABAY: 'pixabay',
+  OPENVERSE: 'openverse',
+  WIKIMEDIA: 'wikimedia',
   GIPHY: 'giphy',
 };
+
+// Openly licensed sources: photos only, a search word is needed (no "popular" list), shown with licence and credit.
+const OPEN_PROVIDERS = new Set(['openverse', 'wikimedia']);
 
 const MEDIA_TYPES = {
   IMAGE: 'image',
@@ -49,6 +55,7 @@ export function openStockMediaBrowser({
     if (accept.includes('image') || accept.includes('video')) {
       availableProviders.push(PROVIDERS.PEXELS);
       availableProviders.push(PROVIDERS.PIXABAY);
+      if (accept.includes('image')) availableProviders.push(PROVIDERS.OPENVERSE, PROVIDERS.WIKIMEDIA);
     }
     if (accept.includes('gif') || accept.includes('sticker')) {
       availableProviders.push(PROVIDERS.GIPHY);
@@ -125,7 +132,7 @@ export function openStockMediaBrowser({
   const footer = document.createElement('div');
   footer.className = 'px-4 md:px-8 py-3 border-t border-white/5 shrink-0 flex items-center justify-between';
   footer.innerHTML = `
-    <span class="text-[10px] text-muted">Media provided by <a href="https://www.pexels.com" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">Pexels</a>, <a href="https://pixabay.com" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">Pixabay</a>, and <a href="https://giphy.com" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">Giphy</a></span>
+    <span class="text-[10px] text-muted">Media provided by <a href="https://www.pexels.com" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">Pexels</a>, <a href="https://pixabay.com" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">Pixabay</a>, <a href="https://openverse.org" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">Openverse</a>, <a href="https://commons.wikimedia.org" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">Wikimedia Commons</a> and <a href="https://giphy.com" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">Giphy</a>. Openverse and Wikimedia files allow commercial use and changes; some need a credit, shown on each item.</span>
   `;
   overlay.appendChild(footer);
 
@@ -150,6 +157,8 @@ export function openStockMediaBrowser({
   const providerTabs = {
     [PROVIDERS.PEXELS]: ['search', 'curated', 'popular', 'collections', 'my-collections'],
     [PROVIDERS.PIXABAY]: ['search', 'curated'],
+    [PROVIDERS.OPENVERSE]: ['search'],
+    [PROVIDERS.WIKIMEDIA]: ['search'],
     [PROVIDERS.GIPHY]: ['search', 'trending'],
   };
 
@@ -224,7 +233,23 @@ export function openStockMediaBrowser({
       const emptySearch = activeTab === 'search' && !searchQuery.trim();
       const tab = emptySearch ? (activeProvider === PROVIDERS.GIPHY ? 'trending' : 'curated') : activeTab;
 
-      if (activeProvider === PROVIDERS.PEXELS) {
+      if (OPEN_PROVIDERS.has(activeProvider)) {
+        // No "popular" list and no videos here: wait for a search word, and say so rather than showing an empty grid.
+        if (!searchQuery.trim()) {
+          if (seq !== requestSeq) return;
+          setLoading(false); hasMore = false; currentItems = [];
+          showError('Type what you are looking for to search ' + (activeProvider === PROVIDERS.OPENVERSE ? 'Openverse' : 'Wikimedia Commons') + '.');
+          return;
+        }
+        if (filterType === 'video') { items = []; total = 0; } else {
+          const search = activeProvider === PROVIDERS.OPENVERSE ? searchOpenverseImages : searchWikimediaImages;
+          const data = await search({ query: searchQuery, page: currentPage, per_page: 20 });
+          items = (data.results || []).map((h) => normalizeOpenMedia(h, activeProvider)).filter(Boolean);
+          // Both providers page by number; stop when a page has nothing usable left after the licence filter.
+          moreOverride = activeProvider === PROVIDERS.WIKIMEDIA ? !!data.hasMore : (data.pageCount ? currentPage < data.pageCount : items.length > 0);
+          total = items.length + (moreOverride ? 1 : 0) + currentItems.length;
+        }
+      } else if (activeProvider === PROVIDERS.PEXELS) {
         if (tab === 'search') {
           const type = filterType === 'video' ? 'videos' : 'photos';
           if (filterType === 'all') {
@@ -525,7 +550,7 @@ export function openStockMediaBrowser({
     `;
     // Untrusted API text goes in via textContent; the thumbnail is a DOM node, not markup.
     safeSetText(el.querySelector('.item-name'), item.name || '');
-    safeSetText(el.querySelector('.item-meta'), `${item.provider || item.source} · ${item.type}`);
+    safeSetText(el.querySelector('.item-meta'), `${item.provider || item.source} · ${item.type}${item.license?.label ? ` · ${item.license.label}${item.license.attributionRequired ? ' · credit needed' : ''}` : ''}`);
     el.querySelector('.aspect-video')?.prepend(
       createSafeImage(item.thumbnail || item.url, item.name || 'Stock media', 'w-full h-full object-cover')
     );

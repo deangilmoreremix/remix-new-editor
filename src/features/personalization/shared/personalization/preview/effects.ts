@@ -1,13 +1,17 @@
 /**
  * Color and effects, as plain data plus pure functions that turn it into CSS the in-browser exporter can draw.
  *
- * Verified in the real exporter (still frames compared with the browser's own rendering, on an image, a canvas,
- * text, a video and a wrapper element): brightness, contrast, saturate, grayscale, sepia, hue-rotate, blur and
- * drop-shadow all export. Things that do NOT export (blend modes, backdrop filters, radial CSS gradients) are not
- * used: temperature and tint are flat low-opacity color overlays, and the vignette is drawn on a canvas.
+ * Verified in the real exporter (Chromium 158, @remotion/web-renderer 4.0.540; still frames compared with the live preview, see
+ * docs/remotion-upgrade/effects-export-matrix.md): brightness, contrast, saturate, grayscale, sepia, hue-rotate, blur, drop-shadow,
+ * mix-blend-mode, linear/radial CSS gradients, linear-gradient and raster-URL masks, clip-path, canvas drawing and text-shadow all export.
+ * Do NOT export (preview only): backdrop-filter, SVG `filter: url(#...)`, radial-gradient `mask-image`, stacked `mask-composite`.
+ * Temperature and tint stay flat low-opacity color overlays and the vignette stays a canvas (both work and are verified); they were
+ * built when blend modes were believed not to export.
  *
  * Nothing here changes a file: effects are settings applied when drawing, and Reset removes them.
  */
+
+import { isMotionBlurActive, normalizeMotionBlur, type MotionBlurSettings } from './motionBlur'
 
 export interface LookOverlay {
   color: string
@@ -32,7 +36,33 @@ export interface LookSettings {
   /** 0 none .. 1 strong dark edges. */
   vignette: number
   overlay?: LookOverlay
+  /**
+   * A light leak (the warm film flare of `@remotion/light-leaks`) over the footage, on screen blend. Verified in the real exporter:
+   * the draw matches the preview (docs/remotion-upgrade/effects-export-matrix.md). Optional so saved projects restore unchanged.
+   */
+  lightLeak?: LightLeakSettings
+  /** Rotate the colours, degrees -180..180 (CSS hue-rotate). Optional; absent = 0. */
+  hue?: number
+  /** 0..1 fade to grayscale / to a sepia tone (CSS filters, verified in the exporter). Optional; absent = 0. */
+  grayscale?: number
+  sepia?: number
+  /** 0..1 film grain: seeded noise drawn on a canvas, different on every frame (verified in the exporter). Optional; absent = 0. */
+  grain?: number
 }
+
+export interface LightLeakSettings {
+  /** Which leak: the same seed always draws the same shapes. 0..100. */
+  seed: number
+  /** Rotates the leak's colours, degrees 0..360. */
+  hueShift: number
+  /** 0..1 how strongly it shows. */
+  strength: number
+  /** First frame of the main video it plays on, and how many frames it plays (it swells and fades over that time). */
+  startFrame: number
+  durationInFrames: number
+}
+
+export const DEFAULT_LIGHT_LEAK: LightLeakSettings = { seed: 3, hueShift: 0, strength: 0.6, startFrame: 0, durationInFrames: 60 }
 
 export const NEUTRAL_LOOK: LookSettings = { exposure: 0, contrast: 1, saturation: 1, temperature: 0, tint: 0, blur: 0, vignette: 0 }
 
@@ -46,6 +76,8 @@ export interface LayerEffects {
   glow?: { color: string; amount: number }
   /** A soft dark drop shadow, 0..1. */
   shadow?: number
+  /** Motion blur or a trail while the layer moves with keyframes (`@remotion/motion-blur`). Optional so saved projects restore unchanged. */
+  motionBlur?: MotionBlurSettings
 }
 
 export const NEUTRAL_LAYER_EFFECTS: LayerEffects = { brightness: 1, contrast: 1, saturation: 1, blur: 0 }
@@ -72,6 +104,18 @@ export const LOOK_PRESETS: LookPreset[] = [
   { id: 'vivid', label: 'Vivid', look: base({ contrast: 1.08, saturation: 1.4 }) },
   { id: 'cool', label: 'Cool', look: base({ temperature: -0.5, saturation: 1.05, contrast: 1.05 }) },
   { id: 'warm', label: 'Warm', look: base({ temperature: 0.5, saturation: 1.08 }) },
+  // The Timeline Editor's film looks, approximated with the same sliders (no WebGL here). Same names as its Looks library.
+  { id: 'teal-orange', label: 'Teal and orange', look: base({ contrast: 1.15, saturation: 1.2, temperature: 0.2, tint: -0.1, vignette: 0.2, overlay: { color: '#1f7a8c', opacity: 0.08 } }) },
+  { id: 'sunset', label: 'Sunset', look: base({ contrast: 1.05, saturation: 1.25, temperature: 0.6, tint: 0.1, overlay: { color: '#ff7a3d', opacity: 0.1 } }) },
+  { id: 'cyber', label: 'Cyber', look: base({ contrast: 1.2, saturation: 1.35, temperature: -0.4, tint: 0.35, vignette: 0.25, overlay: { color: '#3a2bff', opacity: 0.1 } }) },
+  { id: 'bleach', label: 'Bleach bypass', look: base({ contrast: 1.3, saturation: 0.45, vignette: 0.3, exposure: 0.05 }) },
+  { id: 'fuji-chrome', label: 'Fuji Classic Chrome', look: base({ contrast: 1.1, saturation: 0.8, temperature: -0.1, vignette: 0.2 }) },
+  { id: 'fuji-portra', label: 'Portra', look: base({ contrast: 0.95, saturation: 0.95, temperature: 0.2, exposure: 0.1, overlay: { color: '#f2c9a0', opacity: 0.06 } }) },
+  { id: 'fuji-velvia', label: 'Velvia', look: base({ contrast: 1.15, saturation: 1.55, vignette: 0.15 }) },
+  { id: 'ricoh-gr', label: 'High-contrast mono', look: base({ contrast: 1.4, saturation: 0.15, vignette: 0.3, exposure: -0.1 }) },
+  { id: 'kodak-gold', label: 'Kodak Gold', look: base({ contrast: 1.0, saturation: 1.1, temperature: 0.45, exposure: 0.05, overlay: { color: '#e8b64a', opacity: 0.09 } }) },
+  { id: 'disposable', label: 'Disposable camera', look: base({ contrast: 1.18, saturation: 1.1, temperature: 0.25, tint: 0.1, vignette: 0.5, exposure: 0.15 }) },
+  { id: 'cinestill', label: 'CineStill', look: base({ contrast: 1.1, saturation: 1.05, temperature: -0.2, tint: -0.1, vignette: 0.35, overlay: { color: '#ff4d4d', opacity: 0.05 } }) },
 ]
 
 export function applyLookPreset(id: string): LookSettings | undefined {
@@ -96,6 +140,26 @@ export function normalizeLook(raw: unknown): LookSettings | undefined {
     const opacity = num(raw.overlay.opacity, 0, 0, 0.8)
     if (opacity > 0) look.overlay = { color: color(raw.overlay.color, '#000000'), opacity }
   }
+  const hue = num(raw.hue, 0, -180, 180)
+  if (hue !== 0) look.hue = hue
+  const grayscale = num(raw.grayscale, 0, 0, 1)
+  if (grayscale > 0) look.grayscale = grayscale
+  const sepia = num(raw.sepia, 0, 0, 1)
+  if (sepia > 0) look.sepia = sepia
+  const grain = num(raw.grain, 0, 0, 1)
+  if (grain > 0) look.grain = grain
+  if (isRecord(raw.lightLeak)) {
+    const strength = num(raw.lightLeak.strength, DEFAULT_LIGHT_LEAK.strength, 0, 1)
+    if (strength > 0) {
+      look.lightLeak = {
+        seed: Math.round(num(raw.lightLeak.seed, DEFAULT_LIGHT_LEAK.seed, 0, 100)),
+        hueShift: num(raw.lightLeak.hueShift, 0, 0, 360),
+        strength,
+        startFrame: Math.round(num(raw.lightLeak.startFrame, 0, 0, 360000)),
+        durationInFrames: Math.round(num(raw.lightLeak.durationInFrames, DEFAULT_LIGHT_LEAK.durationInFrames, 2, 3600)),
+      }
+    }
+  }
   return isNeutralLook(look) ? undefined : look
 }
 
@@ -113,16 +177,18 @@ export function normalizeLayerEffects(raw: unknown): LayerEffects | undefined {
   }
   const shadow = num(raw.shadow, 0, 0, 1)
   if (shadow > 0) fx.shadow = shadow
+  const mb = normalizeMotionBlur(raw.motionBlur)
+  if (mb) fx.motionBlur = mb
   return isNeutralLayerEffects(fx) ? undefined : fx
 }
 
 // ── neutrality ───────────────────────────────────────────────────────────────────────────────────────────────
 export function isNeutralLook(l: LookSettings | undefined): boolean {
-  return !l || (l.exposure === 0 && l.contrast === 1 && l.saturation === 1 && l.temperature === 0 && l.tint === 0 && l.blur === 0 && l.vignette === 0 && !(l.overlay && l.overlay.opacity > 0))
+  return !l || (l.exposure === 0 && l.contrast === 1 && l.saturation === 1 && l.temperature === 0 && l.tint === 0 && l.blur === 0 && l.vignette === 0 && !(l.overlay && l.overlay.opacity > 0) && !(l.lightLeak && l.lightLeak.strength > 0) && !l.hue && !l.grayscale && !l.sepia && !l.grain)
 }
 
 export function isNeutralLayerEffects(e: LayerEffects | undefined): boolean {
-  return !e || (e.brightness === 1 && e.contrast === 1 && e.saturation === 1 && e.blur === 0 && !e.glow && !e.shadow)
+  return !e || (e.brightness === 1 && e.contrast === 1 && e.saturation === 1 && e.blur === 0 && !e.glow && !e.shadow && !isMotionBlurActive(e.motionBlur))
 }
 
 // ── CSS ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -135,6 +201,9 @@ export function lookFilter(look: LookSettings | undefined): string | undefined {
   if (look.exposure !== 0) parts.push(`brightness(${r(2 ** look.exposure)})`)
   if (look.contrast !== 1) parts.push(`contrast(${r(look.contrast)})`)
   if (look.saturation !== 1) parts.push(`saturate(${r(look.saturation)})`)
+  if (look.hue) parts.push(`hue-rotate(${r(look.hue)}deg)`)
+  if (look.grayscale) parts.push(`grayscale(${r(look.grayscale)})`)
+  if (look.sepia) parts.push(`sepia(${r(look.sepia)})`)
   if (look.blur > 0) parts.push(`blur(${r(look.blur)}px)`)
   return parts.length ? parts.join(' ') : undefined
 }
