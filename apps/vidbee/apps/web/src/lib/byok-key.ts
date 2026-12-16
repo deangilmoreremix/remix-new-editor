@@ -76,6 +76,9 @@ export const parentOrigin = (): string => {
 	}
 };
 
+/** True inside the SmartVid frame, where the key is entered once in the embedding app (Settings → API keys), not here. */
+export const keyManagedByParent = (): boolean => parentOrigin() !== "";
+
 let sharedKey = "";
 
 /**

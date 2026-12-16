@@ -4,7 +4,7 @@
   "route": "#/media-hub",
   "description": "SmartVidDownloader saves video, audio and subtitles from 1000+ sites by link, follows channels and feeds, and makes transcripts you can export or ask AI about.",
   "shortDescription": "Download videos and audio from links, then transcribe them and ask AI about them.",
-  "fullDescription": "SmartVidDownloader (side menu, Utilities group; addresses #/media-hub and #/smartviddownloader) opens a full download and transcript app inside the page. It is built on the open-source VidBee app, but its screens say SmartVidDownloader.\n\nPaste one or more links to download video, audio or subtitles. It works with YouTube, TikTok, Instagram, X, Vimeo, Twitch, SoundCloud and many other sites, and it uses yt-dlp. You pick the format and quality. You can download whole playlists. You can also follow channels or RSS feeds, so new uploads are downloaded for you.\n\nEvery download can be turned into a transcript with speaker labels. You can search, edit and translate the transcript. You can export it as text, Markdown, SRT subtitles or a video with captions.\n\nThe built-in AI is OpenAI, provided by SmartVid, so there is nothing to set up. You can run AI skills on a transcript, such as overview, bullet points, FAQ, mind map, translate and article. You can also chat with an agent that can download, convert, clip and transcribe for you.\n\nThe app's sidebar has Home (downloads and history), Chat, Subscribe (subscriptions), Tools, Preferences (Settings) and About.\n\nImportant: SmartVidDownloader runs on the SmartVidDownloader server, not on your computer. Downloads, transcripts and speech models are stored on that server. Open File opens a file in a new browser tab, and exports arrive as browser downloads. Everyone who is allowed in shares one SmartVidDownloader, with the same download history, subscriptions and settings. You must be signed in, and your account must be on the allowlist.",
+  "fullDescription": "SmartVidDownloader (side menu, Utilities group; addresses #/media-hub and #/smartviddownloader) opens a full download and transcript app inside the page. It is built on the open-source VidBee app, but its screens say SmartVidDownloader.\n\nPaste one or more links to download video, audio or subtitles. It works with YouTube, TikTok, Instagram, X, Vimeo, Twitch, SoundCloud and many other sites, and it uses yt-dlp. You pick the format and quality. You can download whole playlists. You can also follow channels or RSS feeds, so new uploads are downloaded for you.\n\nEvery download can be turned into a transcript with speaker labels. You can search, edit and translate the transcript. You can export it as text, Markdown, SRT subtitles or a video with captions.\n\nThe AI is OpenAI and uses your own key, the one you add under Settings → API keys in SmartVid, so there is nothing to enter inside the downloader. You can run AI skills on a transcript, such as overview, bullet points, FAQ, mind map, translate and article. You can also chat with an agent that can download, convert, clip and transcribe for you.\n\nThe app's sidebar has Home (downloads and history), Chat, Subscribe (subscriptions), Tools, Preferences (Settings) and About.\n\nImportant: SmartVidDownloader runs on the SmartVidDownloader server, not on your computer. Downloads, transcripts and speech models are stored on that server. Open File opens a file in a new browser tab, and exports arrive as browser downloads. Everyone who is allowed in shares one SmartVidDownloader, with the same download history, subscriptions and settings. You must be signed in, and your account must be on the allowlist.",
   "bestFor": "Creators and teams who need to save source videos or audio from the web, keep up with channels, and get searchable transcripts, subtitles or AI summaries of what they downloaded.",
   "whenToUse": [
     "You have a video link and want the video or just the audio as a file.",
@@ -35,7 +35,7 @@
     "Search, edit and translate a transcript; bilingual view; built-in player",
     "Export as .txt, .md or .srt, or a video with soft or burned-in subtitles",
     "AI skills: Overview, Bullet Points, Generate FAQ, Create a mindmap, Translate, Rewrite as an article and more; custom skills",
-    "Built-in AI powered by OpenAI, with no API key or setup",
+    "AI powered by OpenAI with your own key from Settings → API keys (nothing to enter inside the downloader)",
     "Chat with an agent that can download, convert, clip and transcribe, with your approval",
     "Settings for theme, language, downloads, metadata, transcription models, proxy and MCP",
     "Supported Sites list",
@@ -127,7 +127,7 @@
       "explanation": "The transcript page plays the video next to the text and highlights the line being spoken. Use 'Search transcript' to find words and jump to them. Hover a line to 'Edit', 'Insert before', 'Insert after' or 'Delete' it, or 'Add line'. 'Bilingual transcript' shows a second subtitle track, and 'Translate in a new chat…' asks the AI to translate. 'Copy transcript' copies all the text. The player has play speed, back and forward 15 seconds, subtitles on or off and full screen.",
       "whyToUse": "Fix mistakes and find the moments you need.",
       "inputRequired": "A transcript.",
-      "restrictions": "Deleting captions is permanent ('This permanently removes N captions from the transcript.'). Translation uses the built-in AI."
+      "restrictions": "Deleting captions is permanent ('This permanently removes N captions from the transcript.'). Translation uses your OpenAI key."
     },
     {
       "feature": "Export",
@@ -141,20 +141,20 @@
       "explanation": "In the transcript sidebar, run a skill on the transcript. The skills are Overview, Bullet Points, Improve Grammar & Punctuation, Generate FAQ, Extract Statistics, Paraphrase Content, Create a mindmap, Translate, Rewrite as an article, Video FAQ and Troubleshoot a task. 'All skills' lists them.\n\nResults can be copied, run again, or saved with 'Export as PDF' or 'Export as Markdown'.\n\nIn Settings → Skills, you can search skills and use 'Add skill', 'Upload a skill', 'Import skill from GitHub' and 'Create custom copy'. You can also choose 'Show in transcript sidebar' or 'Auto-run'.",
       "whyToUse": "Turn a long video into notes, FAQs, a mind map, an article or another language.",
       "inputRequired": "A finished transcript.",
-      "restrictions": "Skills run on SmartVid's OpenAI access. Uploaded skills must be a SKILL.md or ZIP up to 10 MB."
+      "restrictions": "Skills run on your own OpenAI key (Settings → API keys), so they need that key and OpenAI bills them to your account. Uploaded skills must be a SKILL.md or ZIP up to 10 MB."
     },
     {
-      "feature": "Built-in AI (OpenAI)",
-      "explanation": "AI skills, Chat and the agent run on OpenAI through SmartVid's own account (GPT-6.1 Sol by default). There is no Providers page and nothing to set up: the model shows at the bottom of Chat.",
-      "whyToUse": "Use AI on your downloads and transcripts without signing up for an AI service or pasting a key.",
-      "inputRequired": "None.",
-      "restrictions": "Transcript text and chat messages are sent to OpenAI when you run an AI action. If the AI service fails, the card says so and offers Try again."
+      "feature": "AI with your OpenAI key",
+      "explanation": "AI skills, Chat and the agent run on OpenAI with the key you saved under Settings → API keys in SmartVid. The downloader picks it up automatically and there is no second key form or Providers page. Without a key, the AI panel says to add one there.",
+      "whyToUse": "Use AI on your downloads and transcripts with the same key as the rest of SmartVid, entered once.",
+      "inputRequired": "An OpenAI key saved in SmartVid under Settings → API keys.",
+      "restrictions": "Transcript text and chat messages are sent to OpenAI with your key when you run an AI action, and OpenAI bills the usage to your account. Your key is sent with each AI request and is not stored on the downloader's server. If OpenAI rejects the key or the AI service fails, the card says so and offers Try again."
     },
     {
       "feature": "Chat and agent",
       "explanation": "Click 'Chat' in the app's sidebar and type in 'Ask anything…'. You can also start from a suggestion: Download a video, Extract audio, Compress a video, Convert a format, Transcribe a download or Create a subscription. On a transcript, ask follow-ups in 'Ask a follow-up about this video…'.\n\nThe agent can create downloads and conversions, read and search transcripts, capture frames, make clips and write articles. When it needs permission, it asks with Allow, Allow and remember or Deny. 'Attach images' adds up to 10 PNG, JPEG or WebP images. 'Stop agent' stops a run. Past chats are under History.",
       "whyToUse": "Describe what you want in plain words instead of finding each setting.",
-      "inputRequired": "None; the built-in AI supports the agent's tools.",
+      "inputRequired": "An OpenAI key saved in SmartVid under Settings → API keys.",
       "restrictions": "'Agent permissions' in Settings sets Full access, Manual approval or Automatic review; Manual approval is the safest on a shared server."
     },
     {
@@ -176,7 +176,7 @@
       "explanation": "Beside the video, the transcript sidebar has a tab strip. 'Transcript' comes first. Then come one tab for each AI skill you have set to show there, and any chat tabs you opened. 'All skills' lists every skill, and picking one opens or runs it.\n\nThe 'History' button opens a panel titled History ('Agent conversations from every video'), grouped by Today and Yesterday. Each conversation has Rename ('Choose a short title for this chat tab.') and Delete ('Delete this conversation?'). The video and transcript stay. 'New chat' starts a fresh one.\n\nTabs show if they are running, completed or failed. 'Close tab' hides a chat tab without deleting it.",
       "whyToUse": "Keep your summaries and questions about a video organized and come back to them later.",
       "inputRequired": "A transcript.",
-      "restrictions": "Skill results need the built-in AI. Deleting a conversation removes only the chat, not the video or transcript."
+      "restrictions": "Skill results need your OpenAI key. Deleting a conversation removes only the chat, not the video or transcript."
     },
     {
       "feature": "Speakers and Info tabs",
@@ -197,10 +197,10 @@
       "explanation": "A download's row has a 'Troubleshoot' button. It opens a chat where the agent inspects that task's status, error details and logs, explains the likely cause and recommends next steps before taking any action. A completed download that ended on a lower quality than the one you picked also shows a notice titled 'Selected format unavailable' explaining that the best available format was used.",
       "whyToUse": "Get a plain-language explanation when a download fails or is not what you expected.",
       "inputRequired": "A download in the list.",
-      "restrictions": "Uses the built-in AI. If it cannot start you see 'Could not start troubleshooting. Please try again.'"
+      "restrictions": "Uses your OpenAI key. If it cannot start you see 'Could not start troubleshooting. Please try again.'"
     }
   ],
-  "howToUse": "1. Sign in and click SmartVidDownloader in the side menu (Utilities group). Wait for the app to appear. 2. On Home, click 'Add URL' and paste a link. 3. Click 'Fetch'. Choose 'Download Video' or 'Download Audio' and a format, then click 'Start Download'.\n\n4. Watch it in the queue. When it finishes, click 'Open File' or open its transcript. 5. Click 'Transcribe' to get the text with speaker labels. Then click 'Export' for .txt, .md, .srt or a captioned video. 6. Optional: run AI skills or ask in Chat (AI is built in). Note: the embedded app still calls itself VidBee, and files are stored on the server.",
+  "howToUse": "1. Sign in and click SmartVidDownloader in the side menu (Utilities group). Wait for the app to appear. 2. On Home, click 'Add URL' and paste a link. 3. Click 'Fetch'. Choose 'Download Video' or 'Download Audio' and a format, then click 'Start Download'.\n\n4. Watch it in the queue. When it finishes, click 'Open File' or open its transcript. 5. Click 'Transcribe' to get the text with speaker labels. Then click 'Export' for .txt, .md, .srt or a captioned video. 6. Optional: run AI skills or ask in Chat (needs your OpenAI key from Settings → API keys). Note: the embedded app still calls itself VidBee, and files are stored on the server.",
   "howToSteps": [
     "Sign in and open SmartVidDownloader from the side menu.",
     "Click 'Add URL' and paste one link (or turn on One-Click Download for several).",
@@ -215,7 +215,7 @@
     "Turn on 'Transcribe after download' if you want text for everything you download.",
     "The first transcript takes longer because the server downloads the speech model.",
     "Set up a cookies file only when a download says it needs a signed-in session.",
-    "AI skills and Chat work straight away; there is no AI provider or key to set up."
+    "Add your OpenAI key under Settings → API keys in SmartVid first; AI skills and Chat then work with nothing to set up inside the downloader."
   ],
   "inputs": [
     "Video, playlist or channel link",
@@ -225,7 +225,7 @@
     "Feed URL for subscriptions",
     "Audio or video file to transcribe",
     "Cookies file",
-    "Nothing for AI: it runs on SmartVid's OpenAI account",
+    "OpenAI key for AI (saved in SmartVid Settings → API keys, not entered here)",
     "Chat message"
   ],
   "requiredInputs": [
@@ -239,7 +239,8 @@
     "Keyword filter and auto tags for subscriptions",
     "Cookies file",
     "Speaker count",
-    "Images attached to a chat message"
+    "Images attached to a chat message",
+    "OpenAI key from Settings → API keys (needed only for AI)"
   ],
   "inputDetails": [
     {
@@ -317,7 +318,7 @@
       "useCase": "Doing several steps by asking in plain words."
     }
   ],
-  "modelCapabilities": "Downloads use yt-dlp with ffmpeg. Transcripts use speech models that run on the server: Whisper (Tiny, Base, Small, Medium, Turbo), SenseVoice, Parakeet TDT, FireRedASR, Qwen3-ASR and others, downloaded the first time they are used. AI skills and Chat run on OpenAI (GPT-6.1 Sol by default) through SmartVid's own account; users do not choose a provider or enter a key.",
+  "modelCapabilities": "Downloads use yt-dlp with ffmpeg. Transcripts use speech models that run on the server: Whisper (Tiny, Base, Small, Medium, Turbo), SenseVoice, Parakeet TDT, FireRedASR, Qwen3-ASR and others, downloaded the first time they are used. AI skills and Chat run on OpenAI with your own key from Settings → API keys, using the app's default OpenAI model; there is no provider picker and no key form inside the downloader.",
   "outputs": [
     "Video and audio files (stored on the server; open in a browser tab)",
     "Subtitle files",
@@ -328,7 +329,7 @@
     "Chat conversations and files the agent creates"
   ],
   "limitations": [
-    "Everyone allowed in shares one SmartVidDownloader: the same history, subscriptions, settings, cookies file and AI keys.",
+    "Everyone allowed in shares one SmartVidDownloader: the same history, subscriptions, settings and cookies file.",
     "Files are stored on the server, not your computer; deleting a file deletes it for everyone, permanently.",
     "Only a cookies file works; the server cannot read your browser's cookies.",
     "Several links at once need One-Click Download.",
@@ -340,8 +341,8 @@
   "limitationDetails": [
     {
       "limitation": "Shared instance",
-      "impact": "Other users see your downloads and can change settings or AI keys.",
-      "workaround": "Agree with your team on settings and keys; do not add personal keys or cookies you do not want shared."
+      "impact": "Other users see your downloads and can change settings.",
+      "workaround": "Agree with your team on settings; do not add cookies you do not want shared. Your OpenAI key is not shared: it comes from your own browser."
     },
     {
       "limitation": "Server storage",
@@ -356,7 +357,7 @@
     {
       "limitation": "No VidBee Cloud",
       "impact": "Cloud sign-in, credits and paid cloud transcription in the embedded app do not apply.",
-      "workaround": "Transcription runs on the server and AI uses SmartVid's built-in OpenAI access."
+      "workaround": "Transcription runs on the server and AI uses your own OpenAI key from Settings → API keys."
     },
     {
       "limitation": "Cookies file only",
@@ -372,7 +373,8 @@
     "'SmartVidDownloader unavailable (<code>)': the server could not start a session; try again later.",
     "'This download needs a signed-in session. Set up cookies, then retry.': add a cookies file in Settings → Cookies.",
     "'Turn on One-Click Download to add multiple links at once': turn it on or paste one link.",
-    "'AI is not set up on this server yet': the server has no OpenAI key configured; contact SmartVid support."
+    "'Add an OpenAI API key in AI settings first.' or 'Add your OpenAI key in SmartVid under Settings → API keys.': no OpenAI key is saved. Add it in SmartVid Settings → API keys, then run the AI action again.",
+    "'OpenAI rejected the key': the saved key is wrong, expired or out of credit. Replace it in SmartVid Settings → API keys."
   ],
   "troubleshootingSteps": [
     {
@@ -445,7 +447,7 @@
       "title": "Turn a talk into an article",
       "steps": [
         "Download and transcribe the talk.",
-        "Open the transcript sidebar (AI is already set up).",
+        "Open the transcript sidebar (your OpenAI key is added in Settings → API keys).",
         "Run 'Rewrite as an article' and 'Export as Markdown'."
       ]
     }
@@ -493,7 +495,7 @@
     },
     {
       "question": "Can other people see my downloads?",
-      "answer": "Yes. Everyone allowed into SmartVidDownloader shares one app, with the same history, subscriptions, settings and AI keys."
+      "answer": "Yes. Everyone allowed into SmartVidDownloader shares one app, with the same history, subscriptions and settings. Your OpenAI key stays yours: it comes from your own browser."
     },
     {
       "question": "Why can't I open SmartVidDownloader?",
@@ -501,7 +503,7 @@
     },
     {
       "question": "Does transcription cost anything?",
-      "answer": "Transcription uses speech models on the server. AI skills and Chat run on SmartVid's OpenAI account; you don't need your own key."
+      "answer": "Transcription uses speech models on the server and costs nothing extra. AI skills and Chat use your own OpenAI key (Settings → API keys), so OpenAI bills them to your account."
     },
     {
       "question": "Can I download several videos at once?",
@@ -588,13 +590,17 @@
     "How the Share image buttons behave (that feature is not ported to the web version).",
     "Whether 'Open Download Folder' and the sidebar Tools page (an external VidBee site) are useful here.",
     "Download and transcript limits or storage quotas on the server.",
-    "The app was reviewed in code only; it was not run and no screenshots were taken."
+    "The app was reviewed in code only; it was not run and no screenshots were taken.",
+    "How the key hand-off from Settings → API keys behaves in a real browser (the AI panel picking it up, a rejected key message); it was added and unit-tested but not run.",
+    "The deployed downloader is built from the VidBee web edition (apps/web); parts of this guide (Chat history, the Skills settings page, Providers) were described from the desktop UI and may look different there."
   ],
   "sourceFiles": [
     "src/components/MediaHubPage.js",
     "backend/services/vidbeeProxy.js",
     "src/lib/router.js",
     "src/lib/studioRoutes.js",
+    "src/lib/vidbeeOpenAiKey.js",
+    "apps/vidbee/apps/web/src/lib/byok-key.ts",
     "vite.config.js",
     "apps/vidbee/UPSTREAM.md",
     "apps/vidbee/apps/desktop/host/server.ts",

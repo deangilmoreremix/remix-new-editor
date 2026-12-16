@@ -4,7 +4,7 @@ import type { WebAiConnectionTest, WebAiSettings } from "@vidbee/transcription/w
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { clearOpenAiKey, saveOpenAiKey } from "../../lib/byok-key";
+import { clearOpenAiKey, keyManagedByParent, saveOpenAiKey } from "../../lib/byok-key";
 import { aiClient } from "../../lib/orpc-client";
 
 const messageOf = (error: unknown): string =>
@@ -78,6 +78,43 @@ export const AiSettingsForm = ({
 			setTesting(false);
 		}
 	};
+
+	// [host patch] Inside SmartVid the one OpenAI key lives in the embedding app (Settings → API keys): no second key form here.
+	if (settings.byok && keyManagedByParent()) {
+		return (
+			<div className="max-w-md space-y-3 rounded-md border p-4 text-sm" data-testid="ai-settings-managed">
+				<div className="font-medium">
+					{t("webTranscripts.ai.settings", { defaultValue: "OpenAI settings" })}
+				</div>
+				<p>
+					{settings.hasApiKey
+						? t("webTranscripts.ai.managedKey", {
+								defaultValue: "AI uses the OpenAI key from your SmartVid Settings → API keys.",
+							})
+						: t("webTranscripts.ai.managedNoKey", {
+								defaultValue:
+									"Add your OpenAI key in SmartVid under Settings → API keys. It is picked up here automatically.",
+							})}
+				</p>
+				{settings.hasApiKey && (
+					<div className="flex flex-wrap gap-2">
+						<Button disabled={testing} onClick={() => void runTest()} size="sm" variant="outline">
+							{testing
+								? t("webTranscripts.ai.testing", { defaultValue: "Testing…" })
+								: t("webTranscripts.ai.test", { defaultValue: "Test connection" })}
+						</Button>
+					</div>
+				)}
+				{test && (
+					<p className={test.ok ? "text-emerald-600" : "text-destructive"} data-testid="ai-test-result">
+						{test.ok
+							? `${t("webTranscripts.ai.testOk", { defaultValue: "Connected. Reply:" })} “${test.reply}”`
+							: test.error}
+					</p>
+				)}
+			</div>
+		);
+	}
 
 	return (
 		<div className="max-w-md space-y-3 rounded-md border p-4 text-sm" data-testid="ai-settings">
