@@ -140,6 +140,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
   let editor = null;
   let data = startData && typeof startData === 'object' ? JSON.parse(JSON.stringify(startData)) : null;
   let saved = null;
+  let createdFor = null; // { key, row }: the draft a failed save already created, so Save again does not make a second one
   let chosen = null;
   const state = { q: '', chip: 'all' };
   let back = null; // where the video chooser returns to: () => showGrid() or the editor
@@ -554,7 +555,16 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
       try {
         await primeSupabaseIdentity();
         const create = deps.createPageFromVideo || createPageFromVideo;
-        const row = await create(supabase, src, { template: chosen.id, brand: withBrand ? brandForConfig(one) : brandDefaults(), deps: { upload }, onStep: (l) => { saveBtn.textContent = `${l}…`; } });
+        // A retry after a later step failed must reuse the draft already created for this video and design, not insert a second one.
+        // The brand is part of the key: the page keeps the brand it was created with, so switching to the plain design must make a new page.
+        const brand = withBrand ? brandForConfig(one) : brandDefaults();
+        const key = `${src.url}|${chosen.id}|${JSON.stringify(brand)}`;
+        let row = createdFor?.key === key ? createdFor.row : null;
+        if (!row) {
+          createdFor = null;
+          row = await create(supabase, src, { template: chosen.id, brand, deps: { upload }, onStep: (l) => { saveBtn.textContent = `${l}…`; } });
+          createdFor = { key, row };
+        }
         // Placed studio items still have temporary provider links: store them and swap the links before the page is saved.
         saveBtn.textContent = 'Saving pictures…';
         const persisted = await persistTrayMedia(sanitizeEditorData(data) || row.config?.editor, { tray, upload });
@@ -579,6 +589,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
             } catch (err) { saved.mediaWarning = `${saved.mediaWarning ? `${saved.mediaWarning} ` : ''}The page is saved as a draft, but could not be published: ${err?.message || 'try Publish and copy link'}.`; }
           }
         }
+        createdFor = null;   // fully saved: the next save is a new page
         busy = false;
         try { onPick?.(saved); } catch { /* caller bug */ }
         showDone();
