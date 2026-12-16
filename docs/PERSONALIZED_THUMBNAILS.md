@@ -226,3 +226,9 @@ The Movement box lists only effects that would change your design: pulsing play 
 ## From a personalized image to a thumbnail
 
 When the Personalization Modal finishes a personalized image that has a web address, a **Design a thumbnail** button sits beside Download and Edit in Image Studio. It opens the same free thumbnail designer with that picture as the background, and shows a link to the saved thumbnail when you finish. If the picture exists only inside your browser the button is not shown. Nothing is sent to an AI model.
+
+## Fields in your own text, and My templates
+
+In the text editor under Layers, **Insert a field** puts a contact's name, business, website, location, offer or call to action into the text where your cursor is. The design keeps the field (for example `{{firstName}}`); the preview, the checks and every export (PNG, JPEG, WebP, GIF, MP4) show the value of the contact you chose in Personalize. A field with no value is left out, so a placeholder never reaches an export. Words that came with a layout are plain text, not fields.
+
+**My templates** (top of the Personalize tab) lists your saved designs, newest version of each. Open one to put it on the canvas; its fields fill in from the contact you chose last. Save a design under Layers › Saved designs to add it. They are the same saved designs as before (this browser, plus your account when signed in).

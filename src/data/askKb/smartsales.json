@@ -1,0 +1,238 @@
+{
+  "id": "smartsales",
+  "name": "SmartSales AI",
+  "route": "#/smartsales",
+  "description": "Practice sales calls out loud against an AI buyer and get a scorecard. Free Practice and the Academy run in your browser with no AI credits; the Advanced AI call is the hosted version and uses your own AI provider key.",
+  "shortDescription": "Rehearse sales calls against an AI buyer, learn in the Academy and track your scores.",
+  "fullDescription": "SmartSales AI (#/smartsales, under Marketing & Outreach in the side menu) is a sales training studio. Free Practice is a scripted customer that reacts to what you actually say; it runs on your device and sends nothing anywhere. Local AI runs a small language model inside your browser after you agree to download it. The Advanced AI call opens the full hosted app, which reads a real business website, builds a buyer with a hidden budget and objections, streams the conversation and scores you; it starts only when you open it and uses your own AI provider key. The Academy has 22 lessons with exercises and knowledge checks, and the Practice library holds 25 industries and 12 objection types. Progress shows your past calls, trends and personal best, with downloadable reports. Everything saved in the browser is kept per signed-in customer.",
+  "bestFor": "Sales people, founders and agency owners who want to rehearse calls, objections and pitches before talking to real prospects.",
+  "whenToUse": [
+    "You want to practice a cold call, discovery call or objection before a real one.",
+    "You want lessons on selling, pricing, negotiating and closing.",
+    "You want to turn a business you found in Lead Finder into a practice call.",
+    "You want a sales pitch for a video you made."
+  ],
+  "whenToUseAnother": [
+    "Use Video Outreach (#/outreach) to send personalized videos to real contacts.",
+    "Use SmartAgentSDR (#/agentsdr) to find leads and run outreach.",
+    "Use Personalizer (#/personalizer) to create the personalized video itself."
+  ],
+  "keyFeatures": [
+    "Free practice: a scripted customer that reacts to your words, on your device, no credits.",
+    "Local AI: a small model that runs in your browser after you confirm the download.",
+    "Advanced AI call: the hosted app, started only when you open it, with your own provider key.",
+    "Academy: 22 lessons with exercises, knowledge checks and saved progress.",
+    "Practice library: 25 industries and 12 objection types, with scripts you can copy.",
+    "Progress: past calls, trends, personal best and recommended exercises.",
+    "Reports: download a PDF, a CSV or the transcript of a call.",
+    "Recording: record your side of a call, play it back, download or delete it.",
+    "Handoffs: practice a call for a business from Lead Finder, send a pitch to the teleprompter or to a personalized video."
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Free practice",
+      "explanation": "Pick an industry, an objection and a difficulty, then talk to a simulated customer. It runs in your browser, uses no AI credits and sends nothing anywhere. When you end the call you get a scorecard.",
+      "whyToUse": "Repeat a hard moment as often as you like at no cost."
+    },
+    {
+      "feature": "Local AI",
+      "explanation": "Runs a small language model inside your browser. You are asked before anything is downloaded, the model is cached for next time, and you can remove it. On a device that cannot run it you are offered Free practice instead.",
+      "whyToUse": "More natural replies than the script, still private and free."
+    },
+    {
+      "feature": "Advanced AI call",
+      "explanation": "Opens the hosted SmartSales app: website discovery, offer analysis, generated scenarios, customer personas with hidden budgets, a streamed conversation and an AI coach. It starts only when you open it and uses your own AI provider key, never a shared one.",
+      "whyToUse": "The most realistic practice, built on a real business."
+    },
+    {
+      "feature": "Academy",
+      "explanation": "Twenty-two lessons from sales fundamentals to white-label software sales, each with exercises and knowledge checks. Your progress is saved on this device for your account.",
+      "whyToUse": "Learn the craft, then practice it."
+    },
+    {
+      "feature": "Practice library",
+      "explanation": "Browse 25 industries and 12 objection types, read what may come up and start a call from any of them.",
+      "whyToUse": "Prepare for the exact customer you are about to meet."
+    },
+    {
+      "feature": "Progress",
+      "explanation": "Your finished calls with scores, a trend over time, your personal best and the skill to work on next. Download a PDF or CSV report or the transcript.",
+      "whyToUse": "See whether you are improving."
+    },
+    {
+      "feature": "This device",
+      "explanation": "Shows what SmartSales AI has saved in this browser: calls, recordings and downloaded models. You can export it all or delete it.",
+      "whyToUse": "Stay in control of your data."
+    },
+    {
+      "feature": "Preferences",
+      "explanation": "Choose the customer voice, the microphone, the default difficulty and whether the customer speaks aloud.",
+      "whyToUse": "Make practice fit your setup."
+    }
+  ],
+  "howToUse": "1. Open SmartSales AI at #/smartsales. 2. In Free practice choose an industry, an objection and a difficulty. 3. Press Start call and reply by typing or speaking. 4. End the call and read your scorecard. 5. Open the Academy for lessons or the Practice library for scripts. 6. Open Advanced AI call when you want the hosted version.",
+  "howToSteps": [
+    "Open #/smartsales.",
+    "Pick an industry, objection and difficulty.",
+    "Press Start call.",
+    "Reply to the customer.",
+    "End the call and read the scorecard.",
+    "Open Progress to see your trend."
+  ],
+  "gettingStarted": [
+    "Free practice and the Academy need no setup.",
+    "For speech, allow the microphone when the browser asks.",
+    "For the Advanced AI call, add your own AI provider key in your SmartVideo settings first."
+  ],
+  "inputs": [
+    "An industry and an objection",
+    "A difficulty",
+    "Your replies, typed or spoken"
+  ],
+  "requiredInputs": [
+    "Your replies during a call"
+  ],
+  "optionalInputs": [
+    "A business name",
+    "A microphone",
+    "Your own AI provider key, for the Advanced AI call only"
+  ],
+  "inputDetails": [
+    {
+      "name": "AI provider key",
+      "description": "Your own key, saved in your SmartVideo settings. It is never sent through the page or shared with other customers.",
+      "required": false,
+      "whenToUse": "Only for the Advanced AI call.",
+      "restrictions": "Free practice, Local AI and the Academy never use it."
+    }
+  ],
+  "generationModes": [],
+  "modeExplanations": [],
+  "modelCapabilities": "",
+  "outputs": [
+    "A scorecard for each call",
+    "Training history and trends",
+    "PDF and CSV reports and transcripts",
+    "Recordings of your side of a call"
+  ],
+  "limitations": [
+    "Free practice is scripted, so it cannot follow every unusual reply.",
+    "Local AI needs a browser and device that can run a model.",
+    "The Advanced AI call needs your own AI provider key and starts a hosted app, so the first open can take a moment."
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "Advanced AI call needs your key",
+      "impact": "Without your own AI provider key the hosted call does not run.",
+      "workaround": "Use Free practice or Local AI, which need no key."
+    }
+  ],
+  "troubleshooting": [
+    "The microphone does not work: allow it in the browser and check Preferences.",
+    "Local AI says the device is not supported: use Free practice.",
+    "The Advanced AI call does not start: check that your AI provider key is saved."
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "The microphone is silent",
+      "steps": [
+        "Allow the microphone when the browser asks.",
+        "Pick the right microphone in Preferences.",
+        "Watch the input level while you speak.",
+        "Type your answer instead if it still fails."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "Local AI will not load",
+      "whyItHappens": "The browser or device cannot run the model, or the download was cancelled.",
+      "howToFix": "Use Free practice, or try again on a computer with a recent browser."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Prepare for a real prospect",
+      "steps": [
+        "Find a business in Lead Finder.",
+        "Open Practice a sales call for it.",
+        "Run a Free practice call.",
+        "Read the scorecard and repeat the weakest moment."
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Rehearse a price objection",
+      "description": "Practice answering It is too expensive for us before a real call.",
+      "steps": [
+        "Choose the industry.",
+        "Choose the price objection.",
+        "Start the call.",
+        "Compare scores across tries."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Free practice cost credits?",
+      "answer": "No. It runs on your device and sends nothing anywhere."
+    },
+    {
+      "question": "Do I sign in separately?",
+      "answer": "No. SmartSales AI opens with your SmartVideo account."
+    },
+    {
+      "question": "Whose AI key does the Advanced AI call use?",
+      "answer": "Your own. SmartVideo never falls back to a shared key."
+    },
+    {
+      "question": "Does it contact real prospects?",
+      "answer": "No. Every call is practice. Nothing is sent to a real person."
+    }
+  ],
+  "glossary": {
+    "Objection": "A reason a customer gives for not buying yet.",
+    "Scorecard": "The score and feedback you get after a call.",
+    "Discovery": "Asking questions to understand the customer's problem."
+  },
+  "tips": [
+    "Do a short Free practice call first to warm up.",
+    "Repeat the same objection until the score stops improving.",
+    "Read the Academy lesson for the skill you scored lowest on."
+  ],
+  "bestPractices": [
+    "Ask questions before you present.",
+    "Name the customer's problem in their words.",
+    "Ask for the next step at the end."
+  ],
+  "relatedStudios": [
+    "outreach",
+    "agentsdr",
+    "personalizer",
+    "leadfinder"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "leadfinder",
+      "relationship": "Finds the businesses you practice for",
+      "whenToMove": "You want a practice call about a real business.",
+      "why": "It hands the discovered details to SmartSales AI so they are not looked up twice."
+    }
+  ],
+  "notConfirmed": [
+    "The Advanced AI call with a live provider key, which has not been exercised against a real provider from this environment.",
+    "Speech recognition and on-device model speed on physical phones and tablets."
+  ],
+  "sourceFiles": [
+    "src/components/SmartSalesPage.js",
+    "src/components/SmartSales/PracticeHome.tsx",
+    "src/lib/smartsales/handoffs.ts"
+  ],
+  "verification": {
+    "status": "tested-locally",
+    "evidence": "Studio tests and a local production build of the app; screens captured from the dev server with a test sign-in. The live sign-in, a real provider key and physical devices have not been exercised.",
+    "verifiedAt": "2026-12-16",
+    "verifiedBy": "Claude Code"
+  }
+}

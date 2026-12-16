@@ -31,6 +31,7 @@ export const GUIDE_ROUTES = {
   smartviddownloader: 'media-hub',
   smartwarmupai: 'smartwarmupai',
   smartagentsdr: 'agentsdr',
+  smartsales: 'smartsales',
   'smartvid-studio': 'muapi-studio',
   'storyboard-studio': 'storyboard',
   templates: 'templates',

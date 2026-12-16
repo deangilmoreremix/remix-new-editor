@@ -1,10 +1,10 @@
 {
  "recorded": "2026-12-16",
- "testFiles": 546,
+ "testFiles": 562,
  "failedFiles": 1,
- "tests": 5668,
- "passed": 5657,
+ "tests": 5787,
+ "passed": 5776,
  "failed": 1,
  "skipped": 10,
- "note": "1 failure in the full run: DemoPersonalizeProvider.test.tsx (asset import / durable upload partial-batch test). Re-run alone: 85 of 85 passed. Treated as load-dependent flakiness in a test this slice does not touch; not investigated further."
+ "note": "Command: npx vitest run src/features/personalization --exclude '**/.claude/**' --exclude '**/node_modules/**' (JSON reporter, run once in full). 1 failure: DemoPersonalizeProvider.test.tsx, 'asset import / durable upload keeps the images that finished downloading when a later batch fails, and leaves the rest to retry' (expected [] to have length 5). The same test failed in the earlier recorded full run too; re-running the pattern DemoPersonalizeProvider.test.tsx alone (9 files matched) passed 765 of 765. Not investigated further, so it is an unresolved load-dependent flake, not a proven pass. An earlier timed-out foreground attempt (600 s limit) was discarded."
 }

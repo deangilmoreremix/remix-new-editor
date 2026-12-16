@@ -403,7 +403,7 @@ export const loadOnce = (load) => {
 export const templateBridge = loadOnce(() => import('../../features/personalization/components/social-publishing/thumbnail/designer/personalized/index.ts'));
 
 export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings = thumbSettings(), seconds = 0, signal, contact = null, pictureUrl = '', shotUrl = '', qrLink = '', fallbacks = {} }) {
-  if (settings.template && contact) return renderTemplateThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact });
+  if (settings.template && contact) return renderTemplateThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact, qrLink });
   if (googleFontName(settings.fontFamily)) await loadWebFont(settings.fontFamily); // a failed load keeps the normal font
   const [site, logo, picture, shot] = await Promise.all([
     siteUrl ? loadImage(siteUrl).catch(() => null) : null,
@@ -431,9 +431,16 @@ export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings
 }
 
 /** The same output as renderThumbnail (a JPEG still or a GIF) drawn with one of the 30 templates. */
-async function renderTemplateThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact }) {
+async function renderTemplateThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact, qrLink = '' }) {
   const B = await templateBridge();
   await B.ensureTemplateFonts?.(); // stills and GIFs use the same display fonts as the preview
+  // A QR style is drawn with a QR of this prospect's own link. With no link it is NOT drawn with a hole where the code goes: say so.
+  let qr = null;
+  if (B.templateNeedsQr(settings.template)) {
+    const dataUrl = qrLink ? await B.makeQrDataUrl(qrLink) : null;
+    if (!dataUrl) throw new Error('The QR code style needs this prospect’s personal link. Generate the links first, or choose another look.');
+    qr = await loadImage(dataUrl);
+  }
   const [site, logo] = await Promise.all([
     siteUrl ? loadImage(siteUrl).catch(() => null) : null,
     settings.logo && logoUrl ? loadImage(logoUrl).catch(() => null) : null,
@@ -444,7 +451,7 @@ async function renderTemplateThumbnail({ frames, siteUrl, logoUrl, text, setting
   const canvas = document.createElement('canvas');
   canvas.width = width; canvas.height = height;
   const ctx = canvas.getContext('2d', { willReadFrequently: !still });
-  const input = { templateId: settings.template, contact, headline: text || '', site, logo, width, height, durationSeconds: settings.duration?.show ? seconds : 0, showPlay: settings.play?.show !== false };
+  const input = { templateId: settings.template, contact, headline: text || '', site, logo, qr, width, height, durationSeconds: settings.duration?.show ? seconds : 0, showPlay: settings.play?.show !== false };
   if (still) {
     B.drawOutreachTemplate(ctx, { ...input, frame: frames[0] }, 0);
     return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not make the thumbnail.'))), 'image/jpeg', 0.86));

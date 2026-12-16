@@ -1,11 +1,13 @@
 import { useRef, useCallback, useState, useEffect } from 'react';
-import { PlaybackEngine, type ActiveClipEntry, type PlaybackProxyMode } from '@cinegen/lib/editor/playback-engine';
+import { PlaybackEngine, playbackStopTime, type ActiveClipEntry, type PlaybackProxyMode } from '@cinegen/lib/editor/playback-engine';
 import type { Timeline } from '@cinegen/types/timeline';
 import type { Asset } from '@cinegen/types/project';
 
 interface UsePlaybackEngineOptions {
   initialProxyMode?: PlaybackProxyMode;
   onProxyFallbackRequest?: (assetIds: string[]) => void;
+  /** [remix] Where playback stops (the end the viewer shows); omit for the padded stop. */
+  playbackEnd?: number | null;
 }
 
 export function usePlaybackEngine(timeline: Timeline, assets: Asset[], options: UsePlaybackEngineOptions = {}) {
@@ -34,6 +36,8 @@ export function usePlaybackEngine(timeline: Timeline, assets: Asset[], options: 
   const engine = engineRef.current;
 
   useEffect(() => { engine.setTimeline(timeline); }, [engine, timeline]);
+  const playbackEnd = options.playbackEnd ?? null;
+  useEffect(() => { engine.setPlaybackEnd(playbackEnd); }, [engine, playbackEnd]);
   useEffect(() => { engine.setAssets(assets); }, [engine, assets]);
   useEffect(() => { return () => { engine.destroy(); }; }, [engine]);
 
@@ -42,9 +46,8 @@ export function usePlaybackEngine(timeline: Timeline, assets: Asset[], options: 
   const togglePlayPause = useCallback(() => {
     if (engine.isPlaying) engine.pause();
     else {
-      const duration = timeline.duration || 0;
-      const maxPlayback = duration + Math.max(10, duration * 0.5);
-      if (engine.currentTime >= maxPlayback) engine.seek(0);
+      const maxPlayback = playbackStopTime(timeline.duration || 0, engine.playbackEnd);
+      if (engine.currentTime >= maxPlayback - 0.05) engine.seek(0);
       engine.play();
     }
   }, [engine, timeline.duration]);

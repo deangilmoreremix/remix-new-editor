@@ -42,11 +42,16 @@ function fakeClerk({ signedIn = true, features = [], legacy = false } = {}) {
 }
 const respond = (status, body) => vi.fn(async () => ({ ok: status === 200, status, json: async () => body }));
 
-async function mount() {
+// The hosted app starts only when the Advanced AI tab is opened (lazy backend), so most tests open it first.
+async function mount({ openAdvanced = true } = {}) {
   const { SmartSalesPage } = await import('../components/SmartSalesPage.js');
   page = SmartSalesPage();
   document.body.appendChild(page);
   await flush();
+  if (openAdvanced) {
+    tab('practice').click();
+    await flush();
+  }
   return page;
 }
 const preview = () => page.querySelector('[data-smartsales-preview]');
@@ -140,6 +145,35 @@ describe('SmartSalesPage: buyers', () => {
     expect(preview()).toBeNull();
   });
 
+  it('stops saying the workspace is opening once it has loaded', async () => {
+    window.Clerk = fakeClerk({ features: ['smartsalesai'] });
+    vi.stubGlobal('fetch', respond(200, { url: URL1 }));
+    await mount();
+    expect(page.querySelector('[data-smartsales-status]').textContent).toMatch(/opening/i);
+    frame().dispatchEvent(new window.Event('load'));
+    await flush();
+    expect(page.querySelector('[data-smartsales-status]').textContent).not.toMatch(/opening/i);
+  });
+
+  it('fills the page so the hosted app is not squeezed to the tab bar', async () => {
+    window.Clerk = fakeClerk({ features: ['smartsalesai'] });
+    vi.stubGlobal('fetch', respond(200, { url: URL1 }));
+    await mount();
+    const root = page.querySelector('.ssai');
+    expect(root.style.flexGrow).toBe('1');
+    expect(root.style.flexBasis).toMatch(/^0/);
+    expect(root.style.minHeight).toMatch(/^0/);
+  });
+
+  it('lets the long panels scroll and pads the plain views', async () => {
+    window.Clerk = fakeClerk({ features: ['smartsalesai'] });
+    vi.stubGlobal('fetch', respond(200, { url: URL1 }));
+    await mount();
+    const css = [...document.querySelectorAll('style')].map((n) => n.textContent).join('\n');
+    expect(css).toMatch(/\.ssai-panel\{overflow-y:auto\}/);
+    expect(css).toMatch(/#ssai-panel-academy,#ssai-panel-library\{padding:16px 20px\}/);
+  });
+
   it('allows legacy access without the billing feature', async () => {
     window.Clerk = fakeClerk({ legacy: true });
     const fetchMock = respond(200, { url: URL1 });
@@ -200,13 +234,13 @@ describe('SmartSalesPage: tabs and deep links', () => {
   it('switches tabs by click and by arrow keys', async () => {
     window.Clerk = fakeClerk({ signedIn: false });
     vi.stubGlobal('fetch', vi.fn());
-    await mount();
-    expect(tab('practice').getAttribute('aria-selected')).toBe('true');
+    await mount({ openAdvanced: false });
+    expect(tab('free').getAttribute('aria-selected')).toBe('true');
     tab('academy').click();
     await flush();
     expect(tab('academy').getAttribute('aria-selected')).toBe('true');
     expect(panel('academy').hidden).toBe(false);
-    expect(panel('practice').hidden).toBe(true);
+    expect(panel('free').hidden).toBe(true);
     tab('academy').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     expect(tab('library').getAttribute('aria-selected')).toBe('true');
   });
@@ -263,5 +297,39 @@ describe('SmartSalesPage: security', () => {
     page.cleanup();
     expect(remove).toHaveBeenCalledWith('message', expect.any(Function));
     remove.mockRestore();
+  });
+});
+
+describe('SmartSalesPage: lazy hosted app and browser-only panels', () => {
+  it('makes no session request and mounts no frame until Advanced AI is opened', async () => {
+    window.Clerk = fakeClerk({ features: ['smartsalesai'] });
+    const fetchMock = respond(200, { url: URL1 });
+    vi.stubGlobal('fetch', fetchMock);
+    await mount({ openAdvanced: false });
+    expect(tab('free').getAttribute('aria-selected')).toBe('true');
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(frame()).toBeNull();
+    tab('practice').click();
+    await flush();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(frame()).not.toBeNull();
+  });
+
+  it('shows an unlock card instead of the free practice for someone without the plan', async () => {
+    window.Clerk = fakeClerk({ signedIn: false });
+    vi.stubGlobal('fetch', vi.fn());
+    await mount({ openAdvanced: false });
+    expect(page.querySelector('[data-smartsales-locked="free"]')).not.toBeNull();
+    expect(page.querySelector('[data-smartsales-local]')).toBeNull();
+  });
+
+  it('mounts the React free practice for a buyer without any network request', async () => {
+    window.Clerk = fakeClerk({ features: ['smartsalesai'] });
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    await mount({ openAdvanced: false });
+    await vi.waitFor(() => expect(page.querySelector('[data-smartsales-local]')).not.toBeNull(), { timeout: 15000 });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(frame()).toBeNull();
   });
 });

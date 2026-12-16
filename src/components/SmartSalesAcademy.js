@@ -128,7 +128,7 @@ export function lessonProgress() {
 
 export function SmartSalesAcademy({ onPractice = null } = {}) {
   const root = document.createElement('div');
-  root.className = 'smartsales-academy flex min-w-0 flex-col gap-5 text-white';
+  root.className = 'smartsales-academy flex min-w-0 flex-col gap-5 text-ss-ink';
   root.dataset.smartsalesAcademy = '';
 
   let state = readState();
@@ -220,14 +220,14 @@ export function SmartSalesAcademy({ onPractice = null } = {}) {
   }
 
   function section(id, title) {
-    const wrap = el('section', 'flex flex-col gap-2 border-t border-white/10 pt-4');
+    const wrap = el('section', 'flex flex-col gap-2 border-t border-ss-line pt-4');
     wrap.dataset.section = id;
-    const heading = el('h4', 'text-sm font-bold text-primary', title);
+    const heading = el('h4', 'text-sm font-bold text-ss-brandtext', title);
     wrap.append(heading);
     return wrap;
   }
 
-  function paragraphs(text, className = 'text-sm leading-relaxed text-white/80') {
+  function paragraphs(text, className = 'text-sm leading-relaxed text-ss-ink2') {
     return String(text)
       .split(/\n\n+/)
       .filter(Boolean)
@@ -242,13 +242,13 @@ export function SmartSalesAcademy({ onPractice = null } = {}) {
       el('h2', 'text-xl font-bold sm:text-2xl', 'SmartSales Academy'),
       el(
         'p',
-        'text-sm text-white/60',
+        'text-sm text-ss-ink3',
         'Twenty-two practical modules on selling smart video and AI video services. Read the lesson, answer the check, then practise the scenario.',
       ),
     );
     const reset = el(
       'button',
-      'self-start rounded-full border border-white/20 px-3 py-1.5 text-xs font-bold text-white/70 transition-colors hover:border-white/40 hover:text-white',
+      'self-start rounded-full border border-ss-line2 px-3 py-1.5 text-xs font-bold text-ss-ink2 transition-colors hover:border-ss-line2 hover:text-ss-ink',
       'Reset progress',
     );
     reset.type = 'button';
@@ -262,20 +262,20 @@ export function SmartSalesAcademy({ onPractice = null } = {}) {
     progress.dataset.progress = '';
     const label = el(
       'div',
-      'flex flex-wrap items-center justify-between gap-2 text-xs text-white/60',
+      'flex flex-wrap items-center justify-between gap-2 text-xs text-ss-ink3',
     );
     label.append(
-      el('span', 'font-semibold text-white/80', `${TRACK_LABELS[activeTrack]} track: ${stats.done} of ${stats.total} complete`),
+      el('span', 'font-semibold text-ss-ink2', `${TRACK_LABELS[activeTrack]} track: ${stats.done} of ${stats.total} complete`),
     );
     label.append(el('span', '', `Academy total: ${overallDone} of ${LESSONS.length}`));
-    const bar = el('div', 'h-2 w-full overflow-hidden rounded-full bg-white/10');
+    const bar = el('div', 'h-2 w-full overflow-hidden rounded-full bg-ss-sunken');
     bar.setAttribute('role', 'progressbar');
     bar.setAttribute('aria-label', `${TRACK_LABELS[activeTrack]} track progress`);
     bar.setAttribute('aria-valuemin', '0');
     bar.setAttribute('aria-valuemax', String(stats.total));
     bar.setAttribute('aria-valuenow', String(stats.done));
     bar.setAttribute('aria-valuetext', `${stats.done} of ${stats.total} ${TRACK_LABELS[activeTrack]} lessons complete`);
-    const fill = el('div', 'h-full rounded-full bg-primary transition-[width] duration-300');
+    const fill = el('div', 'h-full rounded-full bg-ss-action transition-[width] duration-300');
     fill.style.width = `${stats.percent}%`;
     bar.append(fill);
     progress.dataset.progressNow = String(stats.done);
@@ -295,8 +295,8 @@ export function SmartSalesAcademy({ onPractice = null } = {}) {
       const button = el(
         'button',
         selected
-          ? 'rounded-full border border-primary bg-primary/15 px-3 py-1.5 text-xs font-bold text-primary'
-          : 'rounded-full border border-white/15 px-3 py-1.5 text-xs font-bold text-white/70 transition-colors hover:border-white/30 hover:text-white',
+          ? 'rounded-full border border-ss-action bg-ss-action/15 px-3 py-1.5 text-xs font-bold text-ss-brandtext'
+          : 'rounded-full border border-ss-line px-3 py-1.5 text-xs font-bold text-ss-ink2 transition-colors hover:border-ss-line2 hover:text-ss-ink',
         `${TRACK_LABELS[track]} · ${stats.done}/${stats.total}`,
       );
       button.type = 'button';
@@ -309,8 +309,8 @@ export function SmartSalesAcademy({ onPractice = null } = {}) {
   }
 
   function renderLessonList() {
-    const panel = el('div', 'min-w-0 rounded-2xl border border-white/10 bg-white/[0.03] p-2');
-    const heading = el('h3', 'px-2 pb-2 pt-1 text-xs font-bold uppercase tracking-wide text-white/50', `${TRACK_LABELS[activeTrack]} modules`);
+    const panel = el('div', 'min-w-0 rounded-2xl border border-ss-line bg-ss-surface p-2');
+    const heading = el('h3', 'px-2 pb-2 pt-1 text-xs font-bold uppercase tracking-wide text-ss-ink3', `${TRACK_LABELS[activeTrack]} modules`);
     const list = el('ol', 'flex flex-col gap-1');
     list.setAttribute('aria-label', `${TRACK_LABELS[activeTrack]} modules`);
     trackLessons(activeTrack).forEach((lesson) => {
@@ -320,8 +320,8 @@ export function SmartSalesAcademy({ onPractice = null } = {}) {
       const button = el(
         'button',
         current
-          ? 'flex w-full items-start gap-3 rounded-xl bg-white/10 px-3 py-2 text-left text-sm font-semibold text-white'
-          : 'flex w-full items-start gap-3 rounded-xl px-3 py-2 text-left text-sm text-white/75 transition-colors hover:bg-white/5 hover:text-white',
+          ? 'flex w-full items-start gap-3 rounded-xl bg-ss-sunken px-3 py-2 text-left text-sm font-semibold text-ss-ink'
+          : 'flex w-full items-start gap-3 rounded-xl px-3 py-2 text-left text-sm text-ss-ink2 transition-colors hover:bg-ss-sunken hover:text-ss-ink',
       );
       button.type = 'button';
       button.dataset.lessonId = lesson.id;
@@ -333,8 +333,8 @@ export function SmartSalesAcademy({ onPractice = null } = {}) {
       const tick = el(
         'span',
         done
-          ? 'grid h-6 w-6 flex-none place-items-center rounded-full border border-primary text-xs font-bold text-primary'
-          : 'grid h-6 w-6 flex-none place-items-center rounded-full border border-white/20 text-xs text-white/50',
+          ? 'grid h-6 w-6 flex-none place-items-center rounded-full border border-ss-action text-xs font-bold text-ss-brandtext'
+          : 'grid h-6 w-6 flex-none place-items-center rounded-full border border-ss-line2 text-xs text-ss-ink3',
         done ? '\u2713' : String(lesson.number),
       );
       tick.setAttribute('aria-hidden', 'true');
@@ -351,22 +351,22 @@ export function SmartSalesAcademy({ onPractice = null } = {}) {
 
   function renderDetail(lesson) {
     if (!lesson) {
-      const empty = el('div', 'rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-sm text-white/60');
+      const empty = el('div', 'rounded-2xl border border-ss-line bg-ss-surface p-6 text-sm text-ss-ink3');
       empty.textContent = 'No lessons in this track yet.';
       return empty;
     }
-    const detail = el('article', 'min-w-0 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-6');
+    const detail = el('article', 'min-w-0 rounded-2xl border border-ss-line bg-ss-surface p-4 sm:p-6');
     detail.dataset.lessonDetail = lesson.id;
 
     const heading = el('div', 'flex flex-col gap-1');
     heading.append(
-      el('p', 'text-xs font-bold uppercase tracking-wide text-white/45', `Module ${lesson.number} of ${LESSONS.length} · ${TRACK_LABELS[lesson.track]}`),
+      el('p', 'text-xs font-bold uppercase tracking-wide text-ss-ink3', `Module ${lesson.number} of ${LESSONS.length} · ${TRACK_LABELS[lesson.track]}`),
     );
-    const title = el('h3', 'text-lg font-bold text-white sm:text-xl', lesson.title);
+    const title = el('h3', 'text-lg font-bold text-ss-ink sm:text-xl', lesson.title);
     title.id = 'smartsales-academy-lesson-title';
     title.dataset.lessonTitle = '';
     title.tabIndex = -1;
-    heading.append(title, el('p', 'text-sm font-semibold text-primary', lesson.objective));
+    heading.append(title, el('p', 'text-sm font-semibold text-ss-brandtext', lesson.objective));
     detail.append(heading);
 
     const lessonSection = section('lesson', 'The lesson');
@@ -378,12 +378,12 @@ export function SmartSalesAcademy({ onPractice = null } = {}) {
     detail.append(exampleSection);
 
     const scriptSection = section('script', 'Say it like this');
-    const quote = el('blockquote', 'rounded-xl border-l-2 border-primary/70 bg-white/[0.04] px-4 py-3 text-sm italic leading-relaxed text-white/85', lesson.script);
+    const quote = el('blockquote', 'rounded-xl border-l-2 border-ss-action/70 bg-ss-surface px-4 py-3 text-sm italic leading-relaxed text-ss-ink2', lesson.script);
     scriptSection.append(quote);
     detail.append(scriptSection);
 
     const mistakesSection = section('mistakes', 'Common mistakes');
-    const mistakesList = el('ul', 'flex list-disc flex-col gap-1 pl-5 text-sm leading-relaxed text-white/80');
+    const mistakesList = el('ul', 'flex list-disc flex-col gap-1 pl-5 text-sm leading-relaxed text-ss-ink2');
     lesson.mistakes.forEach((mistake) => mistakesList.append(el('li', '', mistake)));
     mistakesSection.append(mistakesList);
     detail.append(mistakesSection);
@@ -399,13 +399,13 @@ export function SmartSalesAcademy({ onPractice = null } = {}) {
       ['Objection', lesson.practice.objection.replace(/-/g, ' ')],
       ['Difficulty', DIFFICULTY_LABELS[lesson.practice.difficulty] || lesson.practice.difficulty],
     ].forEach(([term, value]) => {
-      const fact = el('div', 'rounded-xl bg-white/[0.04] px-3 py-2');
-      fact.append(el('dt', 'text-xs uppercase tracking-wide text-white/45', term), el('dd', 'font-semibold capitalize text-white/85', value));
+      const fact = el('div', 'rounded-xl bg-ss-surface px-3 py-2');
+      fact.append(el('dt', 'text-xs uppercase tracking-wide text-ss-ink3', term), el('dd', 'font-semibold capitalize text-ss-ink2', value));
       facts.append(fact);
     });
     const practiceButton = el(
       'button',
-      'mt-1 self-start rounded-full bg-primary px-4 py-2 text-sm font-bold text-black transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40',
+      'mt-1 self-start rounded-full bg-ss-action px-4 py-2 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40',
       'Practise this scenario',
     );
     practiceButton.type = 'button';
@@ -419,14 +419,14 @@ export function SmartSalesAcademy({ onPractice = null } = {}) {
     detail.append(practiceSection);
 
     const evaluationSection = section('evaluation', 'How your practice call is graded');
-    const evaluationList = el('ul', 'flex list-disc flex-col gap-1 pl-5 text-sm leading-relaxed text-white/80');
+    const evaluationList = el('ul', 'flex list-disc flex-col gap-1 pl-5 text-sm leading-relaxed text-ss-ink2');
     lesson.evaluation.forEach((criterion) => evaluationList.append(el('li', '', criterion)));
     evaluationSection.append(evaluationList);
     detail.append(evaluationSection);
 
     const checkSection = section('knowledge-check', 'Knowledge check');
     const check = lesson.knowledgeCheck;
-    const question = el('p', 'text-sm font-semibold text-white', check.question);
+    const question = el('p', 'text-sm font-semibold text-ss-ink', check.question);
     question.id = `smartsales-academy-question-${lesson.id}`;
     const options = el('div', 'flex flex-col gap-2');
     options.setAttribute('role', 'group');
@@ -435,11 +435,11 @@ export function SmartSalesAcademy({ onPractice = null } = {}) {
     const answered = feedback && feedback.lessonId === lesson.id ? feedback : null;
     check.options.forEach((option, index) => {
       let className =
-        'w-full rounded-xl border border-white/15 px-3 py-2 text-left text-sm text-white/80 transition-colors hover:border-white/35 hover:text-white';
+        'w-full rounded-xl border border-ss-line px-3 py-2 text-left text-sm text-ss-ink2 transition-colors hover:border-ss-line2 hover:text-ss-ink';
       if (answered && answered.index === index) {
         className = answered.correct
-          ? 'w-full rounded-xl border border-primary bg-primary/10 px-3 py-2 text-left text-sm font-semibold text-primary'
-          : 'w-full rounded-xl border border-red-400/70 bg-red-400/10 px-3 py-2 text-left text-sm font-semibold text-red-300';
+          ? 'w-full rounded-xl border border-ss-action bg-ss-action/10 px-3 py-2 text-left text-sm font-semibold text-ss-brandtext'
+          : 'w-full rounded-xl border border-red-400/70 bg-red-400/10 px-3 py-2 text-left text-sm font-semibold text-ss-bad';
       }
       const button = el('button', className, option);
       button.type = 'button';
@@ -458,29 +458,29 @@ export function SmartSalesAcademy({ onPractice = null } = {}) {
       feedbackNode.append(
         el(
           'p',
-          answered.correct ? 'text-sm font-bold text-primary' : 'text-sm font-bold text-red-300',
+          answered.correct ? 'text-sm font-bold text-ss-brandtext' : 'text-sm font-bold text-ss-bad',
           answered.correct ? 'Correct.' : 'Not quite. Try again.',
         ),
       );
     } else if (mastered) {
       feedbackNode.dataset.state = 'correct';
       feedbackNode.setAttribute('role', 'status');
-      feedbackNode.append(el('p', 'text-sm font-bold text-primary', 'Correct — you have already answered this one correctly.'));
+      feedbackNode.append(el('p', 'text-sm font-bold text-ss-brandtext', 'Correct — you have already answered this one correctly.'));
     }
     if (answered || mastered) {
-      const explanation = el('p', 'text-sm leading-relaxed text-white/75', check.explanation);
+      const explanation = el('p', 'text-sm leading-relaxed text-ss-ink2', check.explanation);
       explanation.dataset.checkExplanation = '';
       feedbackNode.append(explanation);
     }
     checkSection.append(feedbackNode);
     detail.append(checkSection);
 
-    const actions = el('div', 'mt-1 flex flex-col gap-2 border-t border-white/10 pt-4 sm:flex-row sm:items-center sm:justify-between');
+    const actions = el('div', 'mt-1 flex flex-col gap-2 border-t border-ss-line pt-4 sm:flex-row sm:items-center sm:justify-between');
     const complete = el(
       'button',
       state.completed[lesson.id]
-        ? 'rounded-full border border-primary bg-primary/15 px-4 py-2 text-sm font-bold text-primary'
-        : 'rounded-full border border-white/20 px-4 py-2 text-sm font-bold text-white/80 transition-colors hover:border-white/40 hover:text-white',
+        ? 'rounded-full border border-ss-action bg-ss-action/15 px-4 py-2 text-sm font-bold text-ss-brandtext'
+        : 'rounded-full border border-ss-line2 px-4 py-2 text-sm font-bold text-ss-ink2 transition-colors hover:border-ss-line2 hover:text-ss-ink',
       state.completed[lesson.id] ? 'Completed \u2014 click to undo' : 'Mark lesson complete',
     );
     complete.type = 'button';
@@ -490,7 +490,7 @@ export function SmartSalesAcademy({ onPractice = null } = {}) {
 
     const next = el(
       'button',
-      'rounded-full bg-white px-4 py-2 text-sm font-bold text-black transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/40',
+      'rounded-full bg-white px-4 py-2 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:bg-ss-sunken disabled:text-ss-ink3',
       'Next lesson',
     );
     next.type = 'button';
