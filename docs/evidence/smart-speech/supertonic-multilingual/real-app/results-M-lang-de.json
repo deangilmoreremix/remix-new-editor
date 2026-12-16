@@ -1,0 +1,31 @@
+{
+  "languages": [
+    {
+      "language": "de",
+      "voice": "F5",
+      "exportedMp4": {
+        "video": "h264",
+        "audio": "aac",
+        "duration": 10.517333,
+        "meanDb": -28.8,
+        "maxDb": -8.8
+      },
+      "previewSeconds": 4.543,
+      "previewDurationSec": 4.701587,
+      "libraryRowsForLanguage": 24,
+      "libraryPreviewDispatch": [
+        {
+          "provider": "multi",
+          "voice": "F5",
+          "language": "de",
+          "mode": "wasm",
+          "at": 1797441912228
+        }
+      ],
+      "addDispatch": [],
+      "expected": "Hallo Anna, das Treffen beginnt in 3 Minuten. Bist du bereit?",
+      "heard": "Hallo Anna, das Treffen beginnt in drei Minuten. Bist du bereit?",
+      "similarity": 1
+    }
+  ]
+}

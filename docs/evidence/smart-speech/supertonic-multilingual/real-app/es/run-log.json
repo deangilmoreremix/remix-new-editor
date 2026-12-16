@@ -1,0 +1,93 @@
+[
+  {
+    "t": "2026-12-16T17:59:19.720Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T17:59:28.307Z",
+    "k": "console.log",
+    "v": "[native-video] renderer playback backend: HTML video"
+  },
+  {
+    "t": "2026-12-16T17:59:28.825Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/uploads/smartvideo/anonymous/1797443968822_w7cezjau.mp4' violates the following Content Security Policy directive: \"connect-src 'self' https: bl"
+  },
+  {
+    "t": "2026-12-16T17:59:29.743Z",
+    "k": "http 404",
+    "v": "http://127.0.0.1:3210/api/timeline-llm"
+  },
+  {
+    "t": "2026-12-16T17:59:38.618Z",
+    "k": "library rows for the language (all providers)",
+    "v": {
+      "count": 25,
+      "providers": [
+        "piper",
+        "multi",
+        "chatterbox",
+        "qwen3"
+      ]
+    }
+  },
+  {
+    "t": "2026-12-16T17:59:38.940Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3210/src/lib/editor/ml/supertonic.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T17:59:46.237Z",
+    "k": "library preview dispatched",
+    "v": [
+      {
+        "provider": "multi",
+        "voice": "F5",
+        "language": "es",
+        "mode": "wasm",
+        "at": 1797443978924
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T17:59:51.240Z",
+    "k": "add dispatched",
+    "v": []
+  },
+  {
+    "t": "2026-12-16T17:59:56.869Z",
+    "k": "pageerror",
+    "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+  },
+  {
+    "t": "2026-12-16T17:59:57.481Z",
+    "k": "worker",
+    "v": "blob:null/97898661-72f4-42c4-bd85-5a1f4891a4f6"
+  },
+  {
+    "t": "2026-12-16T17:59:57.554Z",
+    "k": "worker",
+    "v": "blob:null/058da73f-bb8a-4f70-9d05-6525507a5c4d"
+  },
+  {
+    "t": "2026-12-16T18:00:05.325Z",
+    "k": "worker closed",
+    "v": "blob:null/058da73f-bb8a-4f70-9d05-6525507a5c4d"
+  },
+  {
+    "t": "2026-12-16T18:00:05.363Z",
+    "k": "worker closed",
+    "v": "blob:null/97898661-72f4-42c4-bd85-5a1f4891a4f6"
+  },
+  {
+    "t": "2026-12-16T18:00:05.636Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at Object.internalRegisterUsageEvent (http://127.0.0.1:3210/node_"
+  },
+  {
+    "t": "2026-12-16T18:00:05.666Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3210/src/lib/editor/ml/supertonic.worker.js?worker_fi"
+  }
+]

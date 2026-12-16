@@ -4,6 +4,8 @@
  * production path (audioGen.generateAudio -> speechRegistry.dispatchSpeech -> the engine), have Whisper listen to it, and record the verdict.
  *
  *   NODE_USE_ENV_PROXY=1 APP=http://127.0.0.1:3205 node scripts/speech-live/voiceMatrix.mjs [--providers local,head,multi,piper] [--chunk 10] [--limit N] [--retest]
+ *   --grid   Supertonic full grid: EVERY language x EVERY preset voice (scope 'grid', Whisper language forced to the target); written into results.json too
+ *   --long   Supertonic long scripts (> 300 characters) in five script families; also scope 'grid', kind 'long'
  *   --node   run the local (Kokoro) provider in Node instead of the browser (no lock needed)
  *   node scripts/speech-live/voiceMatrix.mjs --report        (no browser: rebuild the generated files from results.json)
  *
@@ -25,6 +27,7 @@ import { managedDir, assertFreeMB, removeManaged } from './tempDirs.mjs';
 import { PROVIDER_IDS, providerDef, providerVoices, languageList, languageName, voiceKey } from '../../src/lib/editor/agent/speechRegistry.js';
 import { SAMPLE_LINES } from '../../src/lib/editor/agent/speechSamples.js';
 import { JAZH_TEST_LINES, kokoroJaZhLang } from '../../src/lib/editor/agent/kokoroJaZhVoices.js';
+import { GRID_LINES, LONG_LINES } from './supertonicGridLines.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const OUT = path.join(ROOT, 'docs/evidence/smart-speech/voice-matrix');
@@ -41,8 +44,17 @@ const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i
 // ---- the cases: what is generated -----------------------------------------------------------------------------------------------------
 
 /** One case = one generated line. `scope`: 'voice' decides whether the voice stays on; 'language' only reports on a language of a multilingual engine. */
-export function buildCases({ includeDisabled = false } = {}) {
+export function buildCases({ includeDisabled = false, grid = false, long = false } = {}) {
   const cases = [];
+  if (long) {
+    // one long script (> 300 characters, several sentences) per script family, so the model's chunking and joining is heard, not just unit-tested
+    Object.entries(LONG_LINES).forEach(([code, text], i) => { const v = providerVoices('multi')[(i * 2) % 10]; cases.push({ id: `multi:${v.id}:${code}:long`, key: voiceKey('multi', v.id), provider: 'multi', voice: v.id, language: code, scope: 'grid', kind: 'long', text }); });
+    return cases;
+  }
+  if (grid) {
+    for (const [code] of providerDef('multi').settings.languages) for (const v of providerVoices('multi')) cases.push({ id: `multi:${v.id}:${code}:grid`, key: voiceKey('multi', v.id), provider: 'multi', voice: v.id, language: code, scope: 'grid', text: GRID_LINES[code].text, spoken: GRID_LINES[code].spoken });
+    return cases;
+  }
   const add = (provider, voice, language, scope, text = SAMPLE_LINES[language]) => cases.push({ id: `${provider}:${voice}:${language}`, key: voiceKey(provider, voice), provider, voice, language, scope, text });
   const enabled = (p) => providerVoices(p).filter((v) => includeDisabled || !isOff(p, v.id));
   // Japanese / Mandarin Kokoro voices speak their own language, with a natural line that has a name and a number (their sample line is a brand name in English)
@@ -102,7 +114,7 @@ async function listen(wavPath, language) {
   if (!asr) { const { pipeline } = await import('@huggingface/transformers'); asr = await pipeline('automatic-speech-recognition', WHISPER, { dtype: 'q8' }); }
   const wav = readWav(fs.readFileSync(wavPath));
   const rms = Math.sqrt(wav.samples.reduce((a, v) => a + v * v, 0) / Math.max(1, wav.samples.length));
-  const out = await asr(resample16k(wav), { language: whisperLang(language), task: 'transcribe' });
+  const out = await asr(resample16k(wav), { language: whisperLang(language), task: 'transcribe', chunk_length_s: 30, stride_length_s: 5 });
   return { heard: out.text.trim(), rms: +rms.toFixed(4), durationSec: +(wav.samples.length / wav.rate).toFixed(2) };
 }
 
@@ -170,8 +182,8 @@ async function main() {
   const results = load();
   statusNow = Object.fromEntries(results.cases.filter((c) => c.scope === 'voice' && !c.ok && c.provider !== 'multi-language').map((c) => [c.key, 1]));
   if (!flag('report')) {
-    const wanted = (opt('providers', 'local,head,multi,piper')).split(',');
-    let todo = buildCases({ includeDisabled: flag('retest') }).filter((c) => wanted.includes(c.provider));
+    const wanted = (opt('providers', flag('grid') || flag('long') ? 'multi' : 'local,head,multi,piper')).split(',');
+    let todo = buildCases({ includeDisabled: flag('retest'), grid: flag('grid'), long: flag('long') }).filter((c) => wanted.includes(c.provider));
     if (!flag('retest')) { const done = new Set(results.cases.map((c) => c.id)); todo = todo.filter((c) => !done.has(c.id)); }
     if (opt('limit')) todo = todo.slice(0, Number(opt('limit')));
     console.log(`voice matrix: ${todo.length} lines to generate (${[...new Set(todo.map((c) => c.provider))].join(', ')})`);
@@ -198,7 +210,7 @@ async function main() {
           if (!m || (m.error && INFRA.test(m.error))) { console.log(`SKIP ${c.id}: ${m ? m.error.slice(0, 90) : 'the page stopped'} (not recorded)`); continue; }
           if (m.error) { row.error = m.error; row.genSec = m.genSec; } else {
             const heard = await listen(path.join(dir, m.file), c.language);
-            const sim = +similarity(heard.heard, c.text, c.language).toFixed(2);
+            const sim = +Math.max(similarity(heard.heard, c.text, c.language), c.spoken ? similarity(heard.heard, c.spoken, c.language) : 0).toFixed(2);
             Object.assign(row, { genSec: m.genSec, ...heard, similarity: sim });
             row.ok = sim >= THRESHOLD && heard.durationSec >= MIN_SEC && heard.rms >= MIN_RMS;
             if (!row.ok) row.error = heard.durationSec < MIN_SEC ? 'audio shorter than 0.8 s' : heard.rms < MIN_RMS ? 'silent audio' : `Whisper heard something else (agreement ${sim}, needs ${THRESHOLD})`;

@@ -67,17 +67,35 @@ export function encodeText(text: string, indexer: ArrayLike<number>): { ids: num
 /** The reference speed mapping: duration scales by 1 / (speed + 0.05). */
 export const speedToDurationFactor = (speed: number) => 1 / (speed + 0.05)
 
-/** Split long text on sentence ends so each chunk stays within the model's comfortable length. */
+/**
+ * Split long text on sentence ends so each chunk stays within the model's comfortable length. Never drops text.
+ * Sentence ends cover every script the model speaks: Latin . ! ?, CJK 。！？, Arabic ؟, Devanagari danda । ॥, ellipsis …. Scripts written
+ * without spaces (Japanese) have no whitespace after the end mark, so a space is only required after the Latin marks.
+ */
 export function chunkText(text: string, maxLen = 300): string[] {
-  const sentences = text.trim().split(/(?<=[.!?。！？])\s+/).filter(Boolean)
+  const sentences = text.trim().split(/(?<=[.!?…؟])\s+|(?<=[。！？।॥])\s*/u).filter(Boolean)
   const out: string[] = []
   let cur = ''
   for (const s of sentences) {
     if (cur && (cur + ' ' + s).length > maxLen) { out.push(cur); cur = s } else cur = cur ? `${cur} ${s}` : s
   }
   if (cur) out.push(cur)
-  // A single sentence longer than maxLen is split on commas, then hard-wrapped, never dropped.
-  return out.flatMap((c) => (c.length <= maxLen ? [c] : c.match(new RegExp(`.{1,${maxLen}}(?:[,;\\s]|$)`, 'g')) ?? [c]))
+  return out.flatMap((c) => (c.length <= maxLen ? [c] : wrapLong(c, maxLen)))
+}
+
+/** A single sentence longer than maxLen: cut after a clause mark (, ; : and their CJK / Arabic forms) or a space when one is in range, else hard-cut. */
+function wrapLong(c: string, maxLen: number): string[] {
+  const out: string[] = []
+  let rest = c
+  while (rest.length > maxLen) {
+    const window = rest.slice(0, maxLen)
+    const m = [...window.matchAll(/[,;:，、；：،؛]\s*|\s+/gu)].pop()
+    const at = m && m.index !== undefined && m.index + m[0].length > maxLen * 0.4 ? m.index + m[0].length : maxLen
+    out.push(rest.slice(0, at).trim())
+    rest = rest.slice(at)
+  }
+  if (rest.trim()) out.push(rest.trim())
+  return out.filter(Boolean)
 }
 
 function gaussian(): number { return Math.sqrt(-2 * Math.log(Math.random() || 1e-12)) * Math.cos(2 * Math.PI * Math.random()) }

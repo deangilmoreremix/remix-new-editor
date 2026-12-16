@@ -89,3 +89,12 @@ The Caption Studio and the brand-font feature embed Latin-subset woff2 fonts fro
   (linked from the Audio mix panel and the Smart Speech window). Separate from the older vendored copy under `src/cinegen/vendor-soundtouch/`.
 - **@jitsi/rnnoise-wasm** 0.2.1 (npm, unmodified) — Apache License 2.0 for the wrapper; **RNNoise** itself is BSD 3-Clause (Xiph.Org Foundation, Mozilla,
   Jean-Marc Valin). On-device background noise reduction (`src/lib/audio/noiseReduce.js`), loaded on demand as `vendor-rnnoise`.
+
+## Smart Speech "Multilingual voice": Supertonic 3 (`src/lib/editor/ml/supertonic.worker.js`)
+
+- **Supertone/supertonic-3** (Hugging Face, pinned revision `3cadd1ee6394adea1bd021217a0e650ede09a323`) — **BigScience OpenRAIL-M** licence (not a plain open-source licence).
+  Four ONNX model files (398 MB) and 10 preset voice styles, downloaded to the user's browser from huggingface.co only after an explicit yes, size and SHA-256 checked, never
+  bundled in the app. Runs on-device with onnxruntime-web (MIT). **Use restrictions travel with the model**: it may not be used for the purposes in the licence's Attachment A
+  (for example harming, defrauding or deceiving people, impersonation or deceptive synthetic media presented as real, discrimination, breaking the law), and anyone given the
+  model must receive the same restrictions. Only the 10 preset voices are used; no voice is cloned or fine-tuned. Full text: https://huggingface.co/Supertone/supertonic-3.
+  The owner has still to confirm these restrictions are acceptable for the product (see `SMART_SPEECH_BLOCKERS.md`).

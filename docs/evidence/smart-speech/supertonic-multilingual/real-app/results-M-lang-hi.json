@@ -1,0 +1,31 @@
+{
+  "languages": [
+    {
+      "language": "hi",
+      "voice": "M2",
+      "exportedMp4": {
+        "video": "h264",
+        "audio": "aac",
+        "duration": 10.517333,
+        "meanDb": -28.5,
+        "maxDb": -5.7
+      },
+      "previewSeconds": 4.544,
+      "previewDurationSec": 4.68644,
+      "libraryRowsForLanguage": 11,
+      "libraryPreviewDispatch": [
+        {
+          "provider": "multi",
+          "voice": "M2",
+          "language": "hi",
+          "mode": "wasm",
+          "at": 1797442123603
+        }
+      ],
+      "addDispatch": [],
+      "expected": "नमस्ते अन्ना, बैठक 3 मिनट में शुरू होगी। क्या आप तैयार हैं?",
+      "heard": "नमस्ते अन्ना बैटक त्री मिन्नट्मे शुरूए होगी क्या आप देया हैं?",
+      "similarity": 0.79
+    }
+  ]
+}
