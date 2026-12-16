@@ -1,10 +1,10 @@
 {
  "recorded": "2026-12-16",
- "testFiles": 562,
- "failedFiles": 1,
- "tests": 5787,
- "passed": 5776,
- "failed": 1,
+ "testFiles": 585,
+ "failedFiles": 0,
+ "tests": 5934,
+ "passed": 5924,
+ "failed": 0,
  "skipped": 10,
- "note": "Command: npx vitest run src/features/personalization --exclude '**/.claude/**' --exclude '**/node_modules/**' (JSON reporter, run once in full). 1 failure: DemoPersonalizeProvider.test.tsx, 'asset import / durable upload keeps the images that finished downloading when a later batch fails, and leaves the rest to retry' (expected [] to have length 5). The same test failed in the earlier recorded full run too; re-running the pattern DemoPersonalizeProvider.test.tsx alone (9 files matched) passed 765 of 765. Not investigated further, so it is an unresolved load-dependent flake, not a proven pass. An earlier timed-out foreground attempt (600 s limit) was discarded."
+ "note": "Command: npx vitest run src/features/personalization --exclude '**/.claude/**' --exclude '**/node_modules/**' (JSON reporter, run once in full, after the media, tplfix and journey slices were merged). 585 files, 5934 tests: 5924 passed, 0 failed, 10 skipped. The earlier load-dependent failure in DemoPersonalizeProvider.test.tsx did not occur in this run; one passing run does not prove it is fixed. The coordinator's full run (npm run lint: 0 errors, 185 warnings; npm run build: ok) is not re-run or recorded by this file."
 }
