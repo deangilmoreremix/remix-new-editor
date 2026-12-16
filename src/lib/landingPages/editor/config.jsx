@@ -10,7 +10,9 @@ import { FONT_OPTIONS, fontStack } from './fontChoices.js';
 import { ICON_KEYS } from '../siteIcons.js';
 import { EDITABLE_TEMPLATES } from './designs.js';
 import { slotFields, SLOT_DEFAULTS } from './slotFields.js';
-import { ThanksContext, AfterSubmitContext } from './context.js';
+import { ThanksContext, AfterSubmitContext, InteractiveContext } from './context.js';
+import { interactiveField, formDefField, defaultFormDef } from './InteractiveFields.jsx';
+import { sanitizeInteractive } from '../interactive/cues.js';
 import { AFTER_SUBMIT_OPTIONS } from '../afterSubmit.js';
 import { choicesField } from './choicesField.jsx';
 import { formOptionsField } from './formOptions.jsx';
@@ -50,10 +52,11 @@ export const editorConfig = {
       afterSubmitUrl: T('Button / redirect link (https, mailto: or tel:)'),
       afterSubmitButtonText: T('Button text (for "Show a button")'),
       formError: T('Message when a form cannot send'),
+      interactive: interactiveField(),
       greeting: T('Greeting strip shown only on a personal link (e.g. "A personal video for {{firstname|you}}"; empty = none)'),
     },
-    defaultProps: { design: 'clean', accent: '#2563eb', background: '#ffffff', text: '#0f172a', surface: '', headingFont: '', bodyFont: '', thanks: 'Thanks! Check your inbox.', afterSubmitAction: 'message', afterSubmitUrl: '', afterSubmitButtonText: '', greeting: '', formError: 'Could not send. Please try again.' },
-    render: ({ children, design, accent, background, text, surface, headingFont, bodyFont, thanks, greeting, formError, afterSubmitAction, afterSubmitUrl, afterSubmitButtonText }) => {
+    defaultProps: { design: 'clean', accent: '#2563eb', background: '#ffffff', text: '#0f172a', surface: '', headingFont: '', bodyFont: '', thanks: 'Thanks! Check your inbox.', afterSubmitAction: 'message', afterSubmitUrl: '', afterSubmitButtonText: '', interactive: {}, greeting: '', formError: 'Could not send. Please try again.' },
+    render: ({ children, design, accent, background, text, surface, headingFont, bodyFont, thanks, greeting, formError, afterSubmitAction, afterSubmitUrl, afterSubmitButtonText, interactive }) => {
       const ok = (v, d) => (/^#[0-9a-f]{6}$/i.test(String(v || '')) ? v : d);
       const acc = ok(accent, '#2563eb');
       // Button text: white on dark accents, near-black on light ones, so every accent stays readable.
@@ -64,11 +67,11 @@ export const editorConfig = {
       const fh = fontStack(headingFont); const fb = fontStack(bodyFont);
       if (fh) style['--pk-fh'] = fh;
       if (fb) style['--pk-fb'] = fb;
-      return <ContactAccent className={`pk-page pk-d-${String(design || 'clean').replace(/[^a-z0-9-]/gi, '')}`} style={style} {...(fh ? { 'data-fh': '' } : {})} {...(fb ? { 'data-fb': '' } : {})}><ThanksContext.Provider value={thanks || 'Thanks! Check your inbox.'}><AfterSubmitContext.Provider value={{ afterSubmitAction, afterSubmitUrl, afterSubmitButtonText, formError }}><C.LeadAnchorFallback /><C.PersonalGreeting text={greeting} />{children}</AfterSubmitContext.Provider></ThanksContext.Provider></ContactAccent>;
+      return <ContactAccent className={`pk-page pk-d-${String(design || 'clean').replace(/[^a-z0-9-]/gi, '')}`} style={style} {...(fh ? { 'data-fh': '' } : {})} {...(fb ? { 'data-fb': '' } : {})}><ThanksContext.Provider value={thanks || 'Thanks! Check your inbox.'}><AfterSubmitContext.Provider value={{ afterSubmitAction, afterSubmitUrl, afterSubmitButtonText, formError }}><InteractiveContext.Provider value={sanitizeInteractive(interactive)}><C.LeadAnchorFallback /><C.PersonalGreeting text={greeting} />{children}</InteractiveContext.Provider></AfterSubmitContext.Provider></ThanksContext.Provider></ContactAccent>;
     },
   },
   categories: {
-    sections: { title: 'Sections', components: ['NavBar', 'Hero', 'Strip', 'TextBlock', 'Grid', 'Band', 'ContactBand', 'CtaBar', 'Showcase', 'Footer', 'PageImage'] },
+    sections: { title: 'Sections', components: ['NavBar', 'Hero', 'MultiStepForm', 'Strip', 'TextBlock', 'Grid', 'Band', 'ContactBand', 'CtaBar', 'Showcase', 'Footer', 'PageImage'] },
     extras: { title: 'Design extras', components: Object.keys(EXT_COMPONENTS), defaultExpanded: false },
     cards: { title: 'Cards (drop into a Grid)', components: ['LeadMagnetCard', 'TableCard', 'StatsCard', 'ChecklistCard', 'QuoteCard', 'StepsCard', 'FeaturesCard', 'FaqCard', 'KpiCard', 'ScheduleCard', 'ButtonCard'] },
   },
@@ -108,6 +111,12 @@ export const editorConfig = {
         formFields: HERO_FIELDS, submitLabel: 'Send', privacy: '',
       },
       render: (p) => <C.Hero {...p} />,
+    },
+    MultiStepForm: {
+      label: 'Multi-step form (steps, progress, qualification)',
+      fields: { title: T('Form title'), anchor: T('Link name (a-z, 0-9, - or _; lets a button scroll here)'), def: formDefField() },
+      defaultProps: { title: 'Tell us what you need', anchor: '', def: defaultFormDef() },
+      render: (p) => <C.MultiStepForm {...p} />,
     },
     Strip: {
       label: 'Strip (logos, icons or numbers)',
