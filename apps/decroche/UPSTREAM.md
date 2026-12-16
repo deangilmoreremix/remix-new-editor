@@ -44,7 +44,7 @@ Provider-path hardening and its test seams (all BYOK-side, none touches a prompt
 git clone --depth 1 https://github.com/mbetixio/decroche /tmp/decroche-new
 rsync -a --delete --exclude '.git/' --exclude '.github/' --exclude 'host/' --exclude 'UPSTREAM.md' \
       --exclude 'Dockerfile.beam' --exclude 'docker/beam-entrypoint.sh' /tmp/decroche-new/ apps/decroche/
-# see which anchors are pending for the new upstream tree (44 patches, 60 overlay files). The build applies them; the repository
+# see which anchors are pending for the new upstream tree (44 patches, 61 overlay files). The build applies them; the repository
 # keeps upstream files pristine. A changed anchor is reported by file and patch id, and fails the Docker build.
 node apps/decroche/host/apply.mjs
 # prove the overlay still applies cleanly, on a copy:
