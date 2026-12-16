@@ -9,7 +9,7 @@
   --card-foreground: 0 0% 98%;
   --popover: 0 0% 8%;
   --popover-foreground: 0 0% 98%;
-  --primary: 68 100% 50%;           /* #d9ff00 */
+  --primary: 68.9 100% 50%;           /* #d9ff00 */
   --primary-foreground: 0 0% 2%;
   --secondary: 240 4% 14%;
   --secondary-foreground: 0 0% 98%;
@@ -21,7 +21,7 @@
   --destructive-foreground: 0 0% 98%;
   --border: 240 4% 16%;             /* #27272a */
   --input: 240 4% 16%;
-  --ring: 68 100% 50%;
+  --ring: 68.9 100% 50%;
   --radius: 0.625rem;
   color-scheme: dark;
 }

@@ -52,7 +52,8 @@ function note(text, action) {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = action.label;
-    b.setAttribute('style', 'margin-top:12px;padding:8px 16px;border-radius:8px;border:1px solid currentColor;background:none;color:inherit;cursor:pointer;font:inherit;font-weight:600');
+    // A filled lime button in the SmartVideo look (dark text on #d9ff00), not an outline.
+    b.setAttribute('style', 'margin-top:12px;padding:10px 20px;border-radius:8px;border:1px solid #d9ff00;background:#d9ff00;color:#050505;cursor:pointer;font:inherit;font-weight:700');
     b.addEventListener('click', action.run);
     box.appendChild(b);
   }
