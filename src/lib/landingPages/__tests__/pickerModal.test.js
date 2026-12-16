@@ -225,7 +225,7 @@ describe('openLandingPagePicker', () => {
       expect(onClose).toHaveBeenCalledTimes(1);                              // from the designs it closes
     });
 
-    it('Escape and the close button also wait for "Publish and copy link" on the saved screen', async () => {
+    it('Escape, the close button, the backdrop, Done and Open all wait for "Publish and copy link" on the saved screen', async () => {
       const confirm = vi.spyOn(window, 'confirm').mockClear().mockReturnValue(false);   // decline: the page is saved as a draft
       let releasePublish; const publishGate = new Promise((r) => { releasePublish = r; });
       const createPageFromVideo = vi.fn(async (_c, v, o) => ({ id: 'abcd123456', config: { template: o.template, editor: TEMPLATES.find((t) => t.id === o.template).editorData }, video_url: v.url }));
@@ -240,6 +240,10 @@ describe('openLandingPagePicker', () => {
       [...document.querySelectorAll('button')].find((b) => b.textContent === 'Publish and copy link').click();
       await tick();
       esc(); document.querySelector('button[aria-label="Close"]').click(); await tick();
+      const overlay = document.querySelector('[role="dialog"]')?.parentElement;
+      overlay?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));  // click on the backdrop
+      [...document.querySelectorAll('button')].filter((b) => b.textContent === 'Done' || b.textContent === 'Open in Video Pages').forEach((b) => b.click());
+      await tick();
       expect(onClose).not.toHaveBeenCalled();                                // still open while the publish runs
       releasePublish();
       await vi.waitFor(() => expect(onPick).toHaveBeenCalled());

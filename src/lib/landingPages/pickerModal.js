@@ -189,7 +189,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
   document.addEventListener('keydown', onKey, true);
-  overlay.addEventListener('mousedown', (e) => { if (e.target === overlay && view !== 'edit') close(); });
+  overlay.addEventListener('mousedown', (e) => { if (e.target === overlay && view !== 'edit' && !busy) close(); });
 
   const setHead = (title, extras = []) => {
     head.replaceChildren();
@@ -488,6 +488,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
           const v = sel.value;
           sel.value = '';
           if (!v || busy) return;
+          busy = true;   // Escape, Back, ✕ and Save wait for the placement, so it never lands on a closed or swapped editor
           sel.disabled = true; msg.style.color = ''; msg.textContent = 'Saving to your account…';
           try {
             if (v === '__main') {
@@ -505,7 +506,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
           } catch (err) {
             msg.textContent = err?.message || 'Could not place that.';
             sel.disabled = false;
-          }
+          } finally { busy = false; }
         });
         card.append(thumb, box('div', 'overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px;opacity:.75', item.title || ''), sel);
         strip.appendChild(card);
@@ -626,7 +627,6 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
         try {
           const page = await (deps.updatePage || updatePage)(supabase, saved.id, { published: true });
           saved = { ...saved, published: !!page.published, page };
-          busy = false;
           try { onPick?.(saved); } catch { /* caller bug */ }
           await copy();
           showDone();
@@ -638,12 +638,13 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
     const open = el('button', BTN, 'Open in Video Pages');
     open.type = 'button';
     open.addEventListener('click', async () => {
+      if (busy) return;
       close();
       try { const { openMyVideoPages } = await import('../../components/modals/MyVideoPagesModal.js'); openMyVideoPages({ zIndex: zIndex + 100 }); } catch { showToast('Open My Video Pages from the Library.', 'info', 3000); }
     });
     const done = el('button', doneLabel ? BTN_PRIMARY : BTN, doneLabel || 'Done');
     done.type = 'button';
-    done.addEventListener('click', close);
+    done.addEventListener('click', () => { if (busy) return; close(); });
     row.append(open, done);
     box.append(note, row);
     body.replaceChildren(box);
