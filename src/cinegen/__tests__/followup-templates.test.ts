@@ -57,4 +57,11 @@ describe('buildTemplateTimeline', () => {
     expect(assets.map((a) => a.name)).toEqual(['a', 'b']);
     expect(assets[0].metadata).toMatchObject({ source: 'template-videos', templateId: 'a' });
   });
+
+  it('resets mute, solo and hidden flags left over from the old footage so the new picture plays', () => {
+    const tl = timeline();
+    tl.tracks = [{ ...track('v1', 'video'), muted: true, visible: false }, { ...track('a1', 'audio'), solo: true }];
+    const { timeline: out } = buildTemplateTimeline(tl, [clip('a', { duration: 4 })]);
+    for (const t of out.tracks) expect({ muted: t.muted, solo: t.solo, visible: t.visible }).toEqual({ muted: false, solo: false, visible: true });
+  });
 });

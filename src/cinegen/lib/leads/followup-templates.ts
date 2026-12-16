@@ -68,7 +68,9 @@ export function matchTemplateClips(brief: { interest?: unknown; interestType?: u
  * MAX_CLIP_SECONDS. Markers, transitions and the in/out range belonged to the old footage and are dropped. Returns the new assets to add to the project.
  */
 export function buildTemplateTimeline(tl: Timeline, clips: LibraryClip[]): { timeline: Timeline; assets: Asset[] } {
-  let timeline: Timeline = { ...tl, clips: [], transitions: [], markers: [], duration: 0, range: undefined };
+  // Mute/solo/hidden belonged to the old footage: a muted V1 or a soloed, now empty track would hide the new picture.
+  const tracks = tl.tracks.map((t) => ({ ...t, muted: false, solo: false, visible: true }));
+  let timeline: Timeline = { ...tl, tracks, clips: [], transitions: [], markers: [], duration: 0, range: undefined };
   const assets: Asset[] = [];
   let cursor = 0;
   for (const clip of clips) {

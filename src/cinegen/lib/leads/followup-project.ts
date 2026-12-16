@@ -28,7 +28,11 @@ function timelineToRow(row: Record<string, unknown>, tl: Timeline): Record<strin
   return {
     ...row,
     duration: tl.duration,
-    tracks: tl.tracks.map((t, i) => known.get(t.id) ?? trackToRow(t, tl.id, i)),
+    // Keep the saved track row but take the playback flags from the rebuilt timeline (the follow-up resets mute/solo/hidden).
+    tracks: tl.tracks.map((t, i) => {
+      const saved = known.get(t.id);
+      return saved ? { ...saved, muted: t.muted ? 1 : 0, solo: t.solo ? 1 : 0, visible: t.visible ? 1 : 0 } : trackToRow(t, tl.id, i);
+    }),
     clips: tl.clips.map((clip) => ({
       ...clipToRow(clip, tl.id),
       created_at: '',
