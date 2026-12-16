@@ -86,4 +86,23 @@ export const ENTRIES: Record<string, HelpEntry> = {
 };
 
 export const CLIPS: Record<string, string> = {
+  'llm message box': 'llm-composer',
+  'llm mention item': 'llm-composer',
+  'llm enhance prompt': 'llm-enhance-prompt',
+  'llm model picker': 'llm-model-settings',
+  'llm backend tab': 'llm-model-settings',
+  'llm backend choice': 'llm-model-settings',
+  'llm system prompt': 'llm-model-settings',
+  'llm max tokens': 'llm-model-settings',
+  'llm temperature': 'llm-model-settings',
+  'llm close settings': 'llm-model-settings',
+  'llm new skill': 'llm-skill-builder',
+  'llm skill template': 'llm-skill-builder',
+  'llm skill idea': 'llm-skill-builder',
+  'llm build skill with ai': 'llm-skill-builder',
+  'llm skill name': 'llm-skill-builder',
+  'llm skill description': 'llm-skill-builder',
+  'llm save skill': 'llm-skill-builder',
+  'llm use skill in chat': 'llm-skill-builder',
+  'llm open chat history': 'llm-chat-history',
 };

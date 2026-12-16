@@ -18,7 +18,7 @@ const setup = readJson(`${dir}/setup2.json`, null);
 if (!setup?.project || !fs.existsSync(`${dir}/world2.json`)) { console.log('Run setup2.mjs first (setup2.json or world2.json is missing).'); process.exit(2); }
 const captions = readJson(new URL('./captions.json', import.meta.url).pathname, {});
 const only = (process.env.CHAPTERS || '').split(',').map((s) => s.trim()).filter(Boolean);
-const out = `${dir}/out2`;
+const out = `${dir}/${process.env.OUT_NAME || 'out2'}`; // OUT_NAME=out3 keeps a later batch (the LLM clips) apart from batch 2's chapters.json
 for (const d of ['clips', 'raw', 'failures', 'downloads']) fs.mkdirSync(`${out}/${d}`, { recursive: true });
 const IMG = [`${dir}/inputs/ref1.jpg`, `${dir}/inputs/ref2.jpg`];
 if (!IMG.every((f) => fs.existsSync(f))) {
@@ -66,6 +66,17 @@ async function makeElement(page, name = 'Help Demo Character', brief = 'A calm p
 }
 const openElementStudio = async (page) => { await press(page, H(page, 'elements card')); await sleep(1500); await press(page, H(page, 'elements continuity looks')); await sleep(1800); };
 const studioStep = (page, n) => press(page, H(page, 'elements studio step').nth(n));
+
+// LLM tab helpers. Nothing here presses Send, Enhance Prompt, Analyze entire project, Generate variants or Build with AI: they are only pointed at.
+const llmTab = async (page) => { await navTab(page, 'LLM').click(); await sleep(2500); };
+/** Click a range slider at a fraction of its width with the real mouse. */
+const slideTo = async (page, loc, frac) => {
+  const el = loc.filter({ visible: true }).first();
+  const box = await el.boundingBox({ timeout: 4000 });
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 24 }); await sleep(450);
+  await page.mouse.click(box.x + box.width * frac, box.y + box.height / 2);
+};
+const sendButton = (page) => page.locator('button[aria-label="Send message"]');
 
 // ------------------------------------------------------------------------------------------------ chapter bodies
 // Each body gets { page, step }. `prep` runs before the clip starts. `viewport` narrows the window (clip is padded to 1920x1080).
@@ -211,6 +222,74 @@ const CHAPTERS = [
     await step('scroll-stats', async () => { await page.mouse.move(960, 600); for (let i = 0; i < 4; i++) { await page.mouse.wheel(0, 120); await sleep(300); } await sleep(1200); });
     await step('back-to-projects', async () => { await press(page, H(page, 'home all projects')); await sleep(1500); });
   } },
+
+  { id: 'llm-composer', title: 'Chat composer: @ and / mentions and skills (up to Send)', prep: async (page) => { await makeElement(page); }, body: async ({ page, step }) => {
+    await step('open-llm', async () => { await llmTab(page); await point(page, H(page, 'llm message box'), { pause: 1000 }); });
+    await step('type-request', async () => { await press(page, H(page, 'llm message box')); await page.keyboard.type('Cut a 30-second teaser. Keep the red dress from ', { delay: 40 }); });
+    await step('mention-element', async () => {
+      await page.keyboard.type('@', { delay: 60 }); await sleep(1400); await page.mouse.move(1500, 800, { steps: 8 }); await sleep(1200);
+      await pressMenuItem(page, H(page, 'llm mention item').first()); await sleep(900);
+    });
+    await step('mention-clip', async () => {
+      await page.keyboard.type(' and use ', { delay: 40 }); await page.keyboard.type('/', { delay: 60 }); await sleep(1400); await page.mouse.move(1500, 800, { steps: 8 }); await sleep(1200);
+      await pressMenuItem(page, H(page, 'llm mention item').nth(1)); await sleep(900);
+    });
+    await step('skill-picker', async () => {
+      await page.keyboard.press('Shift+Space'); await sleep(1500); await page.mouse.move(1500, 800, { steps: 8 }); await sleep(1500);
+      await pressMenuItem(page, H(page, 'llm mention item').filter({ hasText: /editorial-brief/ })); await sleep(1000);
+    });
+    await step('point-at-send', async () => { await point(page, sendButton(page), { pause: 2200 }); });
+  } },
+
+  { id: 'llm-enhance-prompt', title: 'Enhance Prompt (up to the button)', body: async ({ page, step }) => {
+    await step('open-llm', async () => { await llmTab(page); await point(page, H(page, 'llm enhance prompt'), { pause: 1200 }); });
+    await step('type-rough', async () => { await press(page, H(page, 'llm message box')); await page.keyboard.type('make my video shorter and punchier for instagram', { delay: 40 }); await page.mouse.move(1500, 800, { steps: 8 }); });
+    await step('choose-model', async () => {
+      const picker = H(page, 'llm model picker').first(); await point(page, picker, { pause: 700 });
+      const labels = await picker.locator('option').allTextContents(); const pick = labels.find((l) => /qwen|llama|gemma|mistral|phi/i.test(l));
+      if (!pick) throw new Error('no local model in the picker: ' + labels.join(' | ').slice(0, 120));
+      await picker.selectOption({ label: pick }); await page.mouse.move(1500, 800, { steps: 8 }); await sleep(900);
+    });
+    await step('point-at-enhance', async () => { await point(page, H(page, 'llm enhance prompt'), { pause: 2500 }); });
+  } },
+
+  { id: 'llm-model-settings', title: 'Model picker and chat Settings', body: async ({ page, step }) => {
+    await step('point-at-picker', async () => { await llmTab(page); await point(page, H(page, 'llm model picker').first(), { pause: 900 }); });
+    await step('open-settings', async () => { await press(page, page.getByRole('button', { name: /^Settings$/ })); await sleep(900); });
+    await step('backend', async () => {
+      const toggle = page.locator('.copilot__backend-toggle button');
+      await press(page, toggle.filter({ hasText: /^\s*Local\s*$/ })); await sleep(1000);
+      await press(page, toggle.filter({ hasText: /^\s*Cloud\s*$/ }), { pause: 250 });
+    });
+    await step('system-prompt', async () => { await point(page, H(page, 'llm system prompt'), { pause: 600 }); });
+    await step('sliders', async () => { await slideTo(page, H(page, 'llm max tokens'), 0.6); await sleep(500); await slideTo(page, H(page, 'llm temperature'), 0.25); });
+    await step('close-settings', async () => { await press(page, H(page, 'llm close settings'), { pause: 250 }); });
+  } },
+
+  { id: 'llm-skill-builder', title: 'Skill builder: from a template, edit, save, use in chat', body: async ({ page, step }) => {
+    await step('open-skills', async () => { await llmTab(page); await press(page, page.locator('button').filter({ hasText: /^\s*Skills\s*$/ }), { pause: 300 }); await sleep(900); await press(page, H(page, 'llm new skill'), { pause: 250 }); });
+    await step('describe-idea', async () => { await typeIn(page, H(page, 'llm skill idea'), 'Check my timeline for gaps before export', { delay: 25 }); await point(page, H(page, 'llm build skill with ai'), { pause: 500 }); });
+    await step('from-template', async () => {
+      await press(page, page.getByRole('button', { name: 'Cancel', exact: true }), { pause: 250 }); await sleep(500);
+      const sel = H(page, 'llm skill template').first(); await point(page, sel, { pause: 300 });
+      const labels = await sel.locator('option').allTextContents(); const i = labels.findIndex((l) => /delivery-prep/.test(l));
+      if (i < 0) throw new Error('no delivery-prep template option in the skill picker');
+      await sel.selectOption({ index: i }); await page.mouse.move(1500, 700, { steps: 10 });
+    });
+    await step('edit-skill', async () => {
+      await typeIn(page, H(page, 'llm skill name'), 'my-delivery-check', { delay: 30 });
+      await typeIn(page, H(page, 'llm skill description'), 'Checks gaps and loudness before I export. Use for a final check.', { delay: 12 });
+    });
+    await step('save-skill', async () => { await press(page, H(page, 'llm save skill'), { pause: 250 }); });
+    await step('use-in-chat', async () => { await press(page, H(page, 'llm use skill in chat'), { pause: 250 }); await sleep(800); });
+  } },
+
+  { id: 'llm-chat-history', title: 'Chat list: collapse, open and New chat', body: async ({ page, step }) => {
+    await step('chat-list', async () => { await llmTab(page); await point(page, page.locator('.copilot__sidebar-list'), { pause: 1800 }); });
+    await step('collapse-list', async () => { await press(page, page.locator('button.copilot__sidebar-collapse')); await sleep(1500); });
+    await step('open-list', async () => { await press(page, H(page, 'llm open chat history')); await sleep(1500); });
+    await step('new-chat', async () => { await press(page, page.locator('button.copilot__sidebar-new')); await sleep(1500); });
+  } },
 ];
 
 // ------------------------------------------------------------------------------------------------ runner
@@ -251,6 +330,7 @@ for (const [index, chapter] of CHAPTERS.entries()) {
   if (chapter.capTop) await ctx.addInitScript(() => { const s = document.createElement('style'); s.textContent = '#__cap{bottom:auto!important;top:6px!important}'; document.addEventListener('DOMContentLoaded', () => document.head.appendChild(s)); });
   const page = await ctx.newPage();
   page.on('dialog', (d) => d.dismiss().catch(() => {}));
+  if (process.env.LOG_NET) page.on('request', (r) => { if (r.method() !== 'GET' && r.method() !== 'OPTIONS') console.log(`    net ${r.method()} ${new URL(r.url()).host}${new URL(r.url()).pathname.slice(0, 60)}`); });
   const recStart = Date.now();
   if (chapter.home) { await page.goto(`${SITE}/timeline`, { waitUntil: 'domcontentloaded' }); await sleep(6000); await skipWelcome(page); }
   else { await openProject(page); if (chapter.prep) await quietly(() => chapter.prep(page)); }
@@ -272,6 +352,7 @@ for (const [index, chapter] of CHAPTERS.entries()) {
       await page.keyboard.press('Escape').catch(() => {});
     }
     const hold = say ? captionHold(say) : 0.9; // same rule as the voice-over runner: the step lasts at least as long as its line
+    if (process.env.LOG_NET) console.log(`    (${((Date.now() - began) / 1000).toFixed(1)} s of action, hold ${hold} s)`);
     await sleep(Math.max(900, hold * 1000 - (Date.now() - began)));
   };
   await caption(page, '');

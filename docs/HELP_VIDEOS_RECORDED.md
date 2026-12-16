@@ -19,7 +19,7 @@ Still without a clip, so those help cards link to the closest older clip or to n
 
 # Batch 2: silent clips (elements, export, settings, workspace, home)
 
-These 13 clips were recorded on smartvid.app as the QA account, SILENT (no voice-over, no audio track), each step with an on-screen caption held about 60 ms per character and at least 2.5 s (`tests/e2e/help-videos/hold.mjs`). Recorder: `tests/e2e/help-videos/record2.mjs` (set up by `setup2.mjs`, undone by `cleanup2.mjs`); captions: `tests/e2e/help-videos/captions.json`; publish with `SILENT=1 TIMELINE_DEMO_DIR=<dir>/out2 node scripts/timeline-demo/publish-clips.mjs`. Clips are 20 to 40 s because of the caption hold times. The project is browser-local, so a demo project was made in the recorder's own browser and the only things left in the account's storage were uploads, which cleanup2 removed.
+These 13 clips were recorded on smartvid.app as the QA account, SILENT (no voice-over, no audio track), each step with an on-screen caption held about 60 ms per character and at least 2.5 s (`tests/e2e/help-videos/hold.mjs`). Recorder: `tests/e2e/help-videos/record2.mjs` (set up by `setup2.mjs`, undone by `cleanup2.mjs`); captions: `tests/e2e/help-videos/captions.json`; publish with `SILENT=1 TIMELINE_DEMO_DIR=<dir>/out2 node scripts/timeline-demo/publish-clips.mjs`. Clips run about 17 to 66 s because of the caption hold times. The project is browser-local, so a demo project was made in the recorder's own browser and the only things left in the account's storage were uploads, which cleanup2 removed.
 
 - elements-new-element, elements-folders, elements-web-kinds: complete.
 - elements-llm-write (partial): stops before Send. elements-casting-setup (partial): stops before Generate. elements-continuity-looks (partial): scripted look created and made default; no references built. elements-voice (partial): direction, sample line, language; Design voices is disabled and is only pointed at.
@@ -29,3 +29,14 @@ These 13 clips were recorded on smartvid.app as the QA account, SILENT (no voice
 - home-published-import-export (partial): project grid and the Published & analytics view; Import and Export are greyed out there.
 
 Not recorded (card stays text-only): Check the finished export, because it needs a real render.
+
+# Batch 3: silent clips (LLM tab)
+
+These 5 clips were recorded on smartvid.app as the QA account, SILENT (no audio track), captions held about 60 ms per character and at least 2.5 s, by the same recorder (`tests/e2e/help-videos/record2.mjs`, `OUT_NAME=out3`). Nothing was sent to the LLM: Send, Enhance Prompt, Build with AI and Analyze entire project are only pointed at or not shown. Chats and skills of this tab live in the browser, not on the account.
+
+- llm-composer (partial): typed request, @ element, / clip, Shift+Space skill, stops before Send. llm-enhance-prompt (partial): typed rough request, stops before Enhance Prompt (local model chosen so the button is active).
+- llm-model-settings (partial): model picker, Cloud and Local, system prompt, max tokens, temperature. The CLI backends are not installed in the recording browser.
+- llm-skill-builder (partial): New skill form (Build with AI only pointed at), template copy, edit, Save, Use in chat.
+- llm-chat-history (partial): hide and show the list, New chat. The account has no past chats, so reopening and deleting are not shown.
+
+Not recorded (the cards stay text-only, they need a sent message): Work mode badge, Project index and Analyze entire project, Humanize cut, Editorial brief and Generate variants, Cut plan views and Create Timeline, Shot list follow-up buttons, Delete chat.

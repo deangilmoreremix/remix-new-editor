@@ -100,5 +100,41 @@
     "published-and-analytics": "Published & analytics shows how your published videos are doing",
     "scroll-stats": "Totals for plays, leads and alerts sit above your projects",
     "back-to-projects": "All projects takes you back to the grid"
+  },
+  "llm-composer": {
+    "open-llm": "The LLM tab is a chat that knows your project",
+    "type-request": "Write the request in plain words",
+    "mention-element": "Type @ to point at an element, then pick it",
+    "mention-clip": "Type / to point at a media asset or timeline clip",
+    "skill-picker": "Shift+Space picks a skill: saved instructions",
+    "point-at-send": "Enter or the arrow sends it. We stop here"
+  },
+  "llm-enhance-prompt": {
+    "open-llm": "Enhance Prompt rewrites a rough request into a clearer one. It is grey while the box is empty",
+    "type-rough": "Type a rough request. It does not need to be polished",
+    "choose-model": "It needs a model to do the rewriting: your own key on Cloud, or a local model",
+    "point-at-enhance": "Enhance Prompt replaces the draft, it does not send it. We stop here: it calls the model, then you edit and send"
+  },
+  "llm-model-settings": {
+    "point-at-picker": "The model picker chooses which AI answers you",
+    "open-settings": "Settings holds the backend, prompt and length",
+    "backend": "Backend: Cloud uses your key, Local runs on this computer",
+    "system-prompt": "The system prompt is a standing instruction",
+    "sliders": "Max tokens limits answer length; temperature sets variety",
+    "close-settings": "Close it. Changes apply to your next message"
+  },
+  "llm-skill-builder": {
+    "open-skills": "Skills are saved instructions. New skill starts one",
+    "describe-idea": "Describe it. Build with AI would draft it: not pressed here",
+    "from-template": "Or cancel and start from a template: your own copy",
+    "edit-skill": "Edit the name and when the assistant should use it",
+    "save-skill": "Press Save to keep it",
+    "use-in-chat": "Use in chat makes it the skill for your chats"
+  },
+  "llm-chat-history": {
+    "chat-list": "The left panel lists your past chats. They appear here once you have sent a message",
+    "collapse-list": "Press the panel button to hide the chat list",
+    "open-list": "Press the same button on the chat page to show it again",
+    "new-chat": "New chat starts a blank conversation. Nothing is sent"
   }
 }
