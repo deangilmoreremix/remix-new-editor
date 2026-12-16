@@ -406,13 +406,42 @@
       "title": "Original Bulk Create dialog wired to the video adapter and real renderer",
       "category": "SmartVideo integration",
       "shared": {
-        "status": "not-started"
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0002-smartvideo-bulk-create-video-output.patch",
+            "symbol": "bulk-video"
+          },
+          {
+            "file": "services/postmill/bridge/src/verifier.ts",
+            "symbol": "createHostVerifier"
+          }
+        ],
+        "tests": [
+          "services/postmill/bridge/test/dialog.test.tsx",
+          "services/postmill/bridge/test/engine.integration.test.ts"
+        ],
+        "note": "Patched upstream dialog exercised in jsdom with stubs against the real bridge host; fake renderer. No real browser, no running Postmill frontend; host token minting and host mount not built."
       },
       "remix": {
-        "status": "not-started"
+        "status": "dependencies-adapted",
+        "targets": [
+          {
+            "file": "services/postmill/bridge/src/hostAdapters.ts",
+            "symbol": "FIELD_TARGETS_IN_STEP"
+          }
+        ],
+        "note": "Host adapter type-checks against this repo modules; nothing mounts the host bridge in the host app yet."
       },
       "ohb": {
-        "status": "not-started"
+        "status": "dependencies-adapted",
+        "targets": [
+          {
+            "file": "services/postmill/bridge/src/hostAdapters.ts",
+            "symbol": "FIELD_TARGETS_IN_STEP"
+          }
+        ],
+        "note": "Host adapter type-checks against this repo modules; nothing mounts the host bridge in the host app yet."
       }
     },
     {
@@ -423,10 +452,50 @@
         "status": "not-started"
       },
       "remix": {
-        "status": "not-started"
+        "status": "integration-tested",
+        "targets": [
+          {
+            "file": "src/features/personalization/shared/personalization/bulkVideoFactory.ts",
+            "symbol": "buildFactoryProjects"
+          }
+        ],
+        "tests": [
+          "src/features/personalization/shared/personalization/__tests__/bulkVideoFactory.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/render-remix/remix-16x9-report.json"
+        ],
+        "claim": {
+          "report": "docs/postmill/evidence/render-remix/remix-16x9-report.json",
+          "projects": 10,
+          "videosRendered": 10,
+          "failed": 0,
+          "paidGenerationRequests": 0
+        },
+        "note": "RENDERER PATH ONLY: real exportPersonalizedVideo in headless Chromium via tools/postmill-render-harness, 10 MP4 (H.264+AAC), 0 paid requests. Bypasses the original Postmill Bulk Create dialog, so PM-17 is NOT met. MP4s are not committed. remix 9:16/1:1 not rendered."
       },
       "ohb": {
-        "status": "not-started"
+        "status": "integration-tested",
+        "targets": [
+          {
+            "file": "src/shared/personalization/bulkVideoFactory.ts",
+            "symbol": "buildFactoryProjects"
+          }
+        ],
+        "tests": [
+          "src/shared/personalization/__tests__/bulkVideoFactory.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/render-ohb/ohb-16x9-report.json"
+        ],
+        "claim": {
+          "report": "docs/postmill/evidence/render-ohb/ohb-16x9-report.json",
+          "projects": 10,
+          "videosRendered": 10,
+          "failed": 0,
+          "paidGenerationRequests": 0
+        },
+        "note": "RENDERER PATH ONLY: real exportPersonalizedVideo in headless Chromium via tools/postmill-render-harness, 10 MP4 (H.264+AAC), 0 paid requests. Bypasses the original Postmill Bulk Create dialog, so PM-17 is NOT met. MP4s are not committed. Also 2 rows each at 9:16 and 1:1 (render-ohb reports)."
       }
     },
     {
@@ -448,7 +517,18 @@
       "title": "MuAPI media generation provider adapter",
       "category": "SmartVideo integration",
       "shared": {
-        "status": "not-started"
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "services/postmill/muapi/src/generationAdapter.ts",
+            "symbol": "generation"
+          }
+        ],
+        "tests": [
+          "services/postmill/muapi/test/generation.test.ts",
+          "services/postmill/muapi/test/spend.test.ts"
+        ],
+        "note": "Adapter + spend gates unit-tested with injected fake transport; no live MuAPI call."
       },
       "remix": {
         "status": "not-started"
@@ -462,7 +542,18 @@
       "title": "MuAPI publishing adapter with explicit approval",
       "category": "SmartVideo integration",
       "shared": {
-        "status": "not-started"
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "services/postmill/muapi/src/publish/service.ts",
+            "symbol": "publish"
+          }
+        ],
+        "tests": [
+          "services/postmill/muapi/test/publishService.test.ts",
+          "services/postmill/muapi/test/publishApproval.test.ts"
+        ],
+        "note": "Publish adapter with PublishApproval gate, fake transport only; no live publish. UI wiring not done."
       },
       "remix": {
         "status": "not-started"
@@ -476,7 +567,22 @@
       "title": "Original agents extended with executable SmartVideo tools",
       "category": "SmartVideo integration",
       "shared": {
-        "status": "not-started"
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "services/postmill/agent-tools/registry.ts",
+            "symbol": "createSmartVideoToolBundle"
+          },
+          {
+            "file": "services/postmill/patches/0003-smartvideo-agent-tools-hook.patch",
+            "symbol": "smartvideo.hook"
+          }
+        ],
+        "tests": [
+          "services/postmill/agent-tools/test/permissions.test.ts",
+          "services/postmill/agent-tools/test/publish.test.ts"
+        ],
+        "note": "14 tools behind a permission layer, unit-level. @mastra/core not installed so real createTool/commsGate/firewall never exercised; no composition root; no OpenAI agent run."
       },
       "remix": {
         "status": "not-started"
@@ -521,10 +627,36 @@
         "status": "not-started"
       },
       "remix": {
-        "status": "not-started"
+        "status": "integration-tested",
+        "targets": [
+          {
+            "file": "src/features/personalization/shared/personalization/preview/presets.ts",
+            "symbol": "IMAGE_LAYOUT_GEOMETRY"
+          }
+        ],
+        "tests": [
+          "src/features/personalization/shared/personalization/__tests__/bulkVideoFactory.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/render-remix/remix-16x9-report.json"
+        ],
+        "note": "Landscape product-showcase alignment fixed and re-inspected on rendered frames (contact sheets in evidence). Not covered: font substitution audit, 4:5, long headlines at 9:16/1:1, preview-vs-export pixel comparison."
       },
       "ohb": {
-        "status": "not-started"
+        "status": "integration-tested",
+        "targets": [
+          {
+            "file": "src/shared/personalization/preview/presets.ts",
+            "symbol": "IMAGE_LAYOUT_GEOMETRY"
+          }
+        ],
+        "tests": [
+          "src/shared/personalization/__tests__/bulkVideoFactory.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/render-ohb/ohb-16x9-report.json"
+        ],
+        "note": "Landscape product-showcase alignment fixed and re-inspected on rendered frames (contact sheets in evidence). Not covered: font substitution audit, 4:5, long headlines at 9:16/1:1, preview-vs-export pixel comparison."
       }
     },
     {
@@ -532,7 +664,17 @@
       "title": "Backend, SDK, MCP and agent-tool level proof that nothing publishes without approval",
       "category": "SmartVideo integration",
       "shared": {
-        "status": "not-started"
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "services/postmill/agent-tools/tools/publish.ts",
+            "symbol": "smartvideoPostmillPublish"
+          }
+        ],
+        "tests": [
+          "services/postmill/agent-tools/test/publish.test.ts"
+        ],
+        "note": "Agent publish tool returns approval_required without a trusted PublishApproval; no schedule arg. Backend/SDK/MCP enforcement beyond the agent tool is not verified."
       },
       "remix": {
         "status": "not-started"
@@ -558,8 +700,17 @@
         ]
       },
       "ohb": {
-        "status": "not-started",
-        "note": "Verified missing in src/shared/personalization/webExport.ts"
+        "status": "unit-tested",
+        "note": "Ported from remix; 4 contract tests. Parity of the busy guard beyond claimRenderSlot not checked.",
+        "targets": [
+          {
+            "file": "src/shared/personalization/webExport.ts",
+            "symbol": "claimRenderSlot"
+          }
+        ],
+        "tests": [
+          "src/shared/personalization/__tests__/renderSlot.test.ts"
+        ]
       }
     },
     {
@@ -1131,12 +1282,40 @@
         "status": "not-started"
       },
       "remix": {
-        "status": "not-started",
-        "note": "Client and normalizer exist (openverseMedia.ts normalizeOpenverseAudio, real audio fixture); no UI."
+        "status": "unit-tested",
+        "note": "jsdom only. No real audio playback/decoding, real Openverse hosts or 429 behaviour verified; PersonalizationModal does not yet pass audio/onAudio.",
+        "targets": [
+          {
+            "file": "src/features/personalization/shared/personalization/OpenverseAudioPicker.tsx",
+            "symbol": "OpenverseAudioPicker"
+          },
+          {
+            "file": "src/features/personalization/shared/personalization/audioPickerModel.ts",
+            "symbol": "parseRetryAfter"
+          }
+        ],
+        "tests": [
+          "src/features/personalization/shared/personalization/__tests__/OpenverseAudioPicker.test.tsx",
+          "src/features/personalization/shared/personalization/__tests__/audioPickerModel.test.ts"
+        ]
       },
       "ohb": {
-        "status": "not-started",
-        "note": "Same: normalizer only."
+        "status": "unit-tested",
+        "note": "jsdom only. No real audio playback/decoding, real Openverse hosts or 429 behaviour verified; PersonalizationModal does not yet pass audio/onAudio.",
+        "targets": [
+          {
+            "file": "src/shared/personalization/OpenverseAudioPicker.tsx",
+            "symbol": "OpenverseAudioPicker"
+          },
+          {
+            "file": "src/shared/personalization/audioPickerModel.ts",
+            "symbol": "parseRetryAfter"
+          }
+        ],
+        "tests": [
+          "src/shared/personalization/__tests__/OpenverseAudioPicker.test.tsx",
+          "src/shared/personalization/__tests__/audioPickerModel.test.ts"
+        ]
       }
     },
     {
@@ -1150,35 +1329,27 @@
         "status": "unit-tested",
         "targets": [
           {
-            "file": "netlify/functions/openverse.js",
-            "symbol": "licenseType"
-          },
-          {
-            "file": "src/features/personalization/shared/personalization/openverseMedia.ts",
-            "symbol": "usableInOutput"
+            "file": "src/features/personalization/shared/personalization/assetProvenance.ts",
+            "symbol": "usageVerdict"
           }
         ],
         "tests": [
-          "netlify/functions/__tests__/openverse-proxy.test.js",
-          "src/features/personalization/shared/personalization/__tests__/openverseMedia.test.ts"
-        ]
+          "src/features/personalization/shared/personalization/__tests__/assetProvenance.test.ts"
+        ],
+        "note": "Usage verdicts + provenance restore (normalizePreviewSettings). Not yet wired into duplication/export paths."
       },
       "ohb": {
         "status": "unit-tested",
         "targets": [
           {
-            "file": "netlify/functions/openverse.js",
-            "symbol": "licenseType"
-          },
-          {
-            "file": "src/shared/personalization/openverseMedia.ts",
-            "symbol": "usableInOutput"
+            "file": "src/shared/personalization/assetProvenance.ts",
+            "symbol": "usageVerdict"
           }
         ],
         "tests": [
-          "netlify/functions/__tests__/openverse-proxy.test.js",
-          "src/shared/personalization/__tests__/openverseMedia.test.ts"
-        ]
+          "src/shared/personalization/__tests__/assetProvenance.test.ts"
+        ],
+        "note": "Usage verdicts + provenance restore (normalizePreviewSettings). Not yet wired into duplication/export paths."
       }
     }
   ]
