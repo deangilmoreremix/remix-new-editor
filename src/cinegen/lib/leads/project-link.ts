@@ -128,6 +128,22 @@ export async function listOrphanedPublished(client: Client, ownerId: string): Pr
   return orphans;
 }
 
+/**
+ * Take an orphaned video offline, but only if its project is still gone. The list was read earlier: if support restored the
+ * project since, the video is no longer an orphan and must stay live, so say so instead of taking it offline.
+ */
+export async function unpublishOrphanedVideo(client: Client, videoId: string): Promise<void> {
+  const { data: video, error } = await client.from('published_videos').select('id, project_id').eq('id', videoId).maybeSingle();
+  if (error) throw new Error(error.message || 'Could not read the video');
+  if (!video) return; // already gone
+  if (video.project_id) {
+    const live = await client.from('timeline_projects').select('id').eq('id', video.project_id).is('deleted_at', null).maybeSingle();
+    if (live.error) throw new Error(live.error.message || 'Could not check the project');
+    if (live.data) throw new Error('This video\'s project was restored, so it was left published.');
+  }
+  await unpublishVideo(client, videoId);
+}
+
 /** Take one published video offline: its public link stops working. */
 export async function unpublishVideo(client: Client, videoId: string): Promise<void> {
   const { error } = await client.from('published_videos').update({ published: false }).eq('id', videoId);

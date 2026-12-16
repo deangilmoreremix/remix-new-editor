@@ -421,6 +421,17 @@ describe('projects panel', () => {
       vi.unstubAllGlobals();
     });
 
+    it('warns that a linked video goes offline even when the card does not show one as published', async () => {
+      const seen = [];
+      vi.stubGlobal('confirm', (m) => { seen.push(m); return false; });
+      renderProjectsPanel(host, { ...deps, getClient: async () => recordingClient(), getPublished: async () => ({}) });
+      await tick(); await tick();
+      await remove('b');
+      expect(seen).toHaveLength(1);
+      expect(seen[0]).toContain('that video will be unpublished too');
+      vi.unstubAllGlobals();
+    });
+
     it('says so when the video could not be taken offline', async () => {
       const client = recordingClient(true);
       vi.stubGlobal('confirm', () => true);
