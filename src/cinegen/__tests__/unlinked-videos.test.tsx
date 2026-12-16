@@ -96,6 +96,18 @@ describe('Published videos whose project was deleted', () => {
     await waitFor(() => expect(orphans).toHaveBeenCalledTimes(2));
     expect(container).toBeEmptyDOMElement(); // the refreshed list no longer has it
   });
+  it('keeps the newest result when two loads overlap and the older one finishes last', async () => {
+    list.mockResolvedValue([]);
+    let releaseOld: (v: unknown[]) => void = () => {};
+    orphans.mockReturnValueOnce(new Promise((r) => { releaseOld = r; })).mockResolvedValue([{ id: 'o9', title: 'Just deleted' }]);
+    render(<UnlinkedVideos />);
+    await waitFor(() => expect(orphans).toHaveBeenCalledTimes(1));
+    window.dispatchEvent(new CustomEvent('remix:projects-changed')); // a second, newer load
+    expect(await screen.findByText('Just deleted')).toBeInTheDocument();
+    releaseOld([]); // the first, older load now finishes with a stale empty list
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.getByText('Just deleted')).toBeInTheDocument();
+  });
   it('shows both lists together, each with its own button', async () => {
     list.mockResolvedValue([{ id: 'a1', title: 'Promo', published: true }]);
     orphans.mockResolvedValue([{ id: 'o1', title: 'Old promo' }]);

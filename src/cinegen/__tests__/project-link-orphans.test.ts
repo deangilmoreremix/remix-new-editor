@@ -102,6 +102,12 @@ describe('unpublishOrphanedVideo', () => {
     await expect(unpublishOrphanedVideo(c, 'v-soft')).rejects.toThrow('was restored');
     expect(c.tables.published_videos.find((r) => r.id === 'v-soft')!.published).toBe(true);
   });
+  it('refuses a video that has no project link: that kind is live on purpose, not an orphan', async () => {
+    const c = fake({ published_videos: videos(), timeline_projects: projects() });
+    await expect(unpublishOrphanedVideo(c, 'v-null')).rejects.toThrow('not linked to a deleted project');
+    expect(c.tables.published_videos.find((r) => r.id === 'v-null')!.published).toBe(true);
+    expect(c.calls).not.toContain('update:published_videos');
+  });
   it('does nothing when the video is already gone', async () => {
     const c = fake({ published_videos: videos(), timeline_projects: projects() });
     await unpublishOrphanedVideo(c, 'missing');
