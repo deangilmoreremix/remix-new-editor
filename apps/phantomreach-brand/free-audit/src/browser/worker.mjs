@@ -57,7 +57,7 @@ export function createWorker({ executablePath = findChromium(), allowPrivate = f
       for (const page of lighthousePages) {
         const left = deadline - Date.now();
         if (left < 25_000) { result.lighthouseErrors.push({ url: page, message: 'Skipped: the time budget for this audit was used up.' }); continue; }
-        try { result.lighthouse.push(await lighthouse(page, { port: debugPort, maxWaitMs: Math.min(40_000, left - 10_000) })); } catch (e) { result.lighthouseErrors.push({ url: page, message: String(e.message || e).split('\n')[0].slice(0, 160) }); }
+        try { result.lighthouse.push({ ...(await lighthouse(page, { port: debugPort, maxWaitMs: Math.min(40_000, left - 10_000) })), requestedUrl: page }); } catch (e) { result.lighthouseErrors.push({ url: page, message: String(e.message || e).split('\n')[0].slice(0, 160) }); }
       }
       result.blocked = [...blocked];
       return result;

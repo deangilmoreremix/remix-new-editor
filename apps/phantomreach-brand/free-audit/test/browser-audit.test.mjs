@@ -29,7 +29,7 @@ const side = (over = {}, shots = ['fold', 'full']) => ({
 const lighthouse = (perf = 62) => ({ url: 'http://x/', scores: { performance: perf, accessibility: 90, bestPractices: 80, seo: 95 }, totalBytes: 900_000,
   metrics: [{ id: 'largest-contentful-paint', label: 'LCP', value: 4800, score: 0.2 }, { id: 'cumulative-layout-shift', label: 'CLS', value: 0.02, score: 1 }, { id: 'total-blocking-time', label: 'TBT', value: 120, score: 0.9 }],
   opportunities: [{ title: 'Properly size images', display: 'Potential savings of 300 KiB', savingsMs: 900 }], diagnostics: [], failed: { accessibility: [], bestPractices: ['Uses deprecated APIs'], seo: [] } });
-const fakeBrowser = (over = {}) => async () => ({ errors: {}, desktop: side({ kind: 'desktop' }), mobile: side({ kind: 'mobile', words: 400 }, ['fold']), lighthouse: [lighthouse()], lighthouseErrors: [], blocked: [], ...over });
+const fakeBrowser = (over = {}) => async (url) => ({ errors: {}, desktop: side({ kind: 'desktop' }), mobile: side({ kind: 'mobile', words: 400 }, ['fold']), lighthouse: [{ ...lighthouse(), requestedUrl: url }], lighthouseErrors: [], blocked: [], ...over });
 
 describe('audit with a browser', () => {
   let site; let sitePort;
@@ -55,6 +55,27 @@ describe('audit with a browser', () => {
     assert.ok(r.priorityFixes.some((x) => x.category === 'performance'));
     assert.match(r.notes[0], /real browser/);
     assert.equal(r.version, 3);
+  });
+
+  it('never reports another page\'s Lighthouse scores as the homepage\'s when the homepage run failed', async () => {
+    const home = url();
+    const browser = async (u) => ({ ...(await fakeBrowser()(u)), lighthouse: [{ ...lighthouse(99), requestedUrl: `${home}about` }], lighthouseErrors: [{ url: home, message: 'Timed out loading the page' }] });
+    const r = await runAudit(home, { ...fakes, browser, saveAsset: async () => true });
+    const perf = r.categories.find((c) => c.id === 'performance');
+    assert.ok(!perf.findings.some((f) => /99\/100/.test(f.text)), 'the /about score must not be shown as the homepage\'s');
+    assert.ok(perf.findings.some((f) => /Lighthouse could not score the homepage \(Timed out/.test(f.text)));
+    assert.equal(perf.data.homeIndex, -1);
+    assert.equal(perf.data.lighthouse.length, 1, 'the other page\'s run is still kept, labelled by its own address');
+  });
+
+  it('uses the homepage run even when it is not the first one', async () => {
+    const home = url();
+    const browser = async (u) => ({ ...(await fakeBrowser()(u)), lighthouse: [{ ...lighthouse(99), requestedUrl: `${home}about` }, { ...lighthouse(41), requestedUrl: home }], lighthouseErrors: [] });
+    const r = await runAudit(home, { ...fakes, browser, saveAsset: async () => true });
+    const perf = r.categories.find((c) => c.id === 'performance');
+    assert.equal(perf.data.homeIndex, 1);
+    assert.ok(perf.findings.some((f) => /homepage 41\/100/.test(f.text)));
+    assert.ok(!perf.findings.some((f) => /99\/100/.test(f.text)));
   });
 
   it('measures colour contrast in the real page and says so', async () => {

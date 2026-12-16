@@ -133,13 +133,15 @@
     var perf = r.categories.filter(function (c) { return c.id === 'performance'; })[0];
     var runs = perf && perf.data && perf.data.lighthouse || [];
     if (!runs.length) return null;
-    var lh = runs[0];
-    var s = lh.scores;
+    // The homepage run is the one whose requested address was the homepage; when that run failed, another page's scores are never shown as the homepage's.
+    // (Reports saved before this carry no homeIndex; their first run was the homepage's.)
+    var lh = runs[typeof perf.data.homeIndex === 'number' ? perf.data.homeIndex : 0] || null;
+    var s = lh ? lh.scores : null;
     return h('div', { class: 'card' }, h('h3', null, 'Lighthouse (phone)'),
-      h('div', { class: 'gauges' }, gauge('Speed', s.performance), gauge('Accessibility', s.accessibility), gauge('Best practices', s.bestPractices), gauge('SEO', s.seo)),
-      lh.metrics.length ? h('dl', { class: 'kv' }, lh.metrics.map(function (m) { return [h('dt', null, m.label), h('dd', null, metricText(m))]; })) : null,
-      lh.opportunities.length ? h('div', null, h('h3', null, 'Biggest time savings'), h('ul', { class: 'plain' }, lh.opportunities.map(function (o) { return h('li', null, o.title, o.display ? h('span', { class: 'muted' }, ' — ' + o.display) : null); }))) : null,
-      runs.length > 1 ? h('table', { class: 'pages' }, h('thead', null, h('tr', null, ['Page', 'Speed', 'Access.', 'Practices', 'SEO'].map(function (x) { return h('th', null, x); }))),
+      lh ? h('div', { class: 'gauges' }, gauge('Speed', s.performance), gauge('Accessibility', s.accessibility), gauge('Best practices', s.bestPractices), gauge('SEO', s.seo)) : h('p', { class: 'muted' }, 'Lighthouse could not score the homepage, so only the other pages it could score are listed below.'),
+      lh && lh.metrics.length ? h('dl', { class: 'kv' }, lh.metrics.map(function (m) { return [h('dt', null, m.label), h('dd', null, metricText(m))]; })) : null,
+      lh && lh.opportunities.length ? h('div', null, h('h3', null, 'Biggest time savings'), h('ul', { class: 'plain' }, lh.opportunities.map(function (o) { return h('li', null, o.title, o.display ? h('span', { class: 'muted' }, ' — ' + o.display) : null); }))) : null,
+      runs.length > 1 || !lh ? h('table', { class: 'pages' }, h('thead', null, h('tr', null, ['Page', 'Speed', 'Access.', 'Practices', 'SEO'].map(function (x) { return h('th', null, x); }))),
         h('tbody', null, runs.map(function (x) { return h('tr', null, h('td', null, h('span', { class: 'muted' }, x.url)), [x.scores.performance, x.scores.accessibility, x.scores.bestPractices, x.scores.seo].map(function (n) { return h('td', null, n === null ? '–' : String(n)); })); }))) : null);
   }
 

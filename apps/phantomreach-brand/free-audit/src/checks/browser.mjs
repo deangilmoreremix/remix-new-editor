@@ -6,12 +6,16 @@ const pass = (ok, warnOk) => (ok ? 'pass' : warnOk ? 'warn' : 'fail');
 const sec = (ms) => `${(ms / 1000).toFixed(1)} s`;
 const mb = (b) => `${(b / 1_048_576).toFixed(1)} MB`;
 
+/** The Lighthouse run for the homepage, found by the address that was asked for (a failed homepage run must not hand its place to another page's). */
+export const homeRunIndex = (runs, homeUrl) => (runs || []).findIndex((x) => x && x.requestedUrl === homeUrl);
+
 export function performance(ctx) {
   const b = ctx.browser;
   if (!b) return null;
-  const lh = (b.lighthouse || [])[0];
+  const homeIndex = homeRunIndex(b.lighthouse, ctx.home.url);
+  const lh = homeIndex >= 0 ? b.lighthouse[homeIndex] : null;
   const out = [];
-  const data = { lighthouse: b.lighthouse || [], lighthouseErrors: b.lighthouseErrors || [] };
+  const data = { lighthouse: b.lighthouse || [], lighthouseErrors: b.lighthouseErrors || [], homeIndex };
   if (lh) {
     const p = lh.scores.performance;
     if (p !== null) out.push(f(pass(p >= 90, p >= 50), `Lighthouse gives the homepage ${p}/100 for speed on a phone.`, p < 90 ? 'Work through the biggest savings listed below, usually images, unused code and render-blocking files.' : undefined, 4));
@@ -23,7 +27,10 @@ export function performance(ctx) {
     const { accessibility, bestPractices, seo } = lh.scores;
     out.push(f('info', `Lighthouse also scores the homepage: accessibility ${accessibility ?? '–'}, best practices ${bestPractices ?? '–'}, SEO ${seo ?? '–'}.`));
     if (lh.failed.bestPractices.length) out.push(f('warn', `Lighthouse best-practice failures: ${lh.failed.bestPractices.slice(0, 3).map((x) => clip(x, 60)).join('; ')}.`, 'Fix these in your site template; most are one-line changes.'));
-  } else if ((b.lighthouseErrors || []).length) out.push(f('info', `Lighthouse could not score the homepage (${clip(b.lighthouseErrors[0].message, 100)}).`));
+  } else {
+    const why = (b.lighthouseErrors || []).find((x) => x && x.url === ctx.home.url);
+    if (why) out.push(f('info', `Lighthouse could not score the homepage (${clip(why.message, 100)}).`));
+  }
 
   const d = b.desktop && b.desktop.metrics;
   if (d) {
