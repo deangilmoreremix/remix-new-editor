@@ -46,8 +46,9 @@ import { FocusBackdrop } from './FocusBackdrop'
 import { effectiveTracks, isAudible, trackGainAt, trackWindow, videoGainAt } from './audioMix'
 import { TextBackgroundBox } from './TextBackgroundBox'
 import { applyTextCase, needsOutlineUnderlay, outlineUnderlayCss, textGroupOpacity } from './textTypography'
+import { OutlineStrokeUnderlay, strokeUnderlayEligible } from './OutlineStrokeUnderlay'
 import { TextOpacityGroup } from './TextOpacityGroup'
-import { accentRuleStyle, ctaPillStyle, endCardBackground, isSingleLineBox, layerTextStyle, roleFontWeight, textAlignFor, type TextStyleKind } from './textStyle'
+import { accentRuleStyle, ctaPillStyle, endCardBackground, isSingleLineBox, layerTextStyle, roleFontWeight, textAlignFor, TEXT_SHADOW, type TextStyleKind } from './textStyle'
 import { hasTextScrim, scrimForBox, scrimPeakAt, scrimStyle, withScrimFloor } from './scrim'
 import { layerBoxMetrics } from '../guided/overlayGeometry'
 import { resolveDesignSlotValues } from './designSlots'
@@ -1054,9 +1055,12 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                   <TextBackgroundBox background={layer.typography.background} metrics={typoMetrics} align={align} rotation={layer.rotation} origin={{ leftPx: box.leftPx, topPx: box.topPx }} />
                 ) : null}
                 {(() => {
+                  // A true SVG stroke under the text where the lines are plain left-to-right rows (see OutlineStrokeUnderlay); the ring of hard shadows otherwise.
+                  const strokeUnder = strokeUnderlayEligible({ typography: layer.typography, lines: drawLines, align, rtl: isRtlText(text), mixed: mixedText, wordMode, unitMode: Boolean(unitMode) })
                   const textStyle: React.CSSProperties = {
                     ...layerTextStyle(layer.kind as TextStyleKind, {
                       typography: layer.typography,
+                      strokeUnderlay: strokeUnder,
                       ink: typoMetrics ? { offsetLeftPx: (typoMetrics.inkLeftPx ?? typoMetrics.leftPx) - typoMetrics.leftPx, widthPx: typoMetrics.inkWidthPx ?? typoMetrics.widthPx, heightPx: typoMetrics.heightPx } : undefined,
                       fontSizePx: box.fontSizePx,
                       color: textColor,
@@ -1086,12 +1090,15 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                   return (
                     <TextOpacityGroup opacity={textGroupOpacity(layer.typography)}>
                       {/* Gradient text with an outline: the ring comes from a copy of the text UNDER the (opaque) gradient copy, because the exporter paints a shadow ring over a gradient fill. */}
-                      {layer.typography && needsOutlineUnderlay(layer.typography) ? (
+                      {strokeUnder && layer.typography && drawLines ? (
+                        <OutlineStrokeUnderlay typography={layer.typography} fontSizePx={box.fontSizePx} widthPx={box.widthPx} hostStyle={textStyle} lines={drawLines} defaultShadow={TEXT_SHADOW}>{body(true)}</OutlineStrokeUnderlay>
+                      ) : layer.typography && needsOutlineUnderlay(layer.typography) ? (
                         <div aria-hidden="true" data-testid="text-outline-underlay" style={{ position: 'absolute', left: 0, top: 0, width: '100%', pointerEvents: 'none' }}>
                           <div style={{ ...textStyle, ...(outlineUnderlayCss(layer.typography, box.fontSizePx) as React.CSSProperties), ...(textReveal.blurPx > 0.05 ? { filter: `blur(${textReveal.blurPx}px)` } : {}) }}>{body(true)}</div>
                         </div>
                       ) : null}
-                      <div style={textStyle}>{body(false)}</div>
+                      {/* Above its outline underlay (an absolutely positioned sibling paints over an unpositioned one, which hid multi-line text in the live view). */}
+                      <div style={strokeUnder || (layer.typography && needsOutlineUnderlay(layer.typography)) ? { ...textStyle, position: textStyle.position ?? 'relative', zIndex: 1 } : textStyle}>{body(false)}</div>
                     </TextOpacityGroup>
                   )
                 })()}

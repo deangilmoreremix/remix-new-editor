@@ -64,6 +64,7 @@ export function drawCaptionFrame(ctx, frame, style = {}) {
     if (w.box) { ctx.fillStyle = w.box.color; roundRect(ctx, w.box.x, w.box.y, w.box.w, w.box.h, w.box.r); ctx.fill(); }
     const draw = (color, clipFraction) => {
       ctx.save();
+      if ('letterSpacing' in ctx) ctx.letterSpacing = w.spacingPx ? `${w.spacingPx}px` : '0px';
       if (clipFraction != null) { ctx.beginPath(); ctx.rect(w.rtl ? lx + w.width * (1 - clipFraction) : lx, -lineH, w.width * clipFraction, lineH * 2); ctx.clip(); }
       if (w.outlinePx) {
         ctx.lineWidth = w.outlinePx * 2; // the stroke is centred on the glyph edge, so half of it shows outside
@@ -71,7 +72,7 @@ export function drawCaptionFrame(ctx, frame, style = {}) {
         ctx.shadowColor = 'transparent';
         ctx.strokeText(w.text, lx, baseline);
       }
-      if (w.shadow) { ctx.shadowColor = w.shadow.color; ctx.shadowBlur = w.shadow.blur; ctx.shadowOffsetY = w.shadow.offsetY; }
+      if (w.shadow) { ctx.shadowColor = w.shadow.color; ctx.shadowBlur = w.shadow.blur; ctx.shadowOffsetY = w.shadow.offsetY; ctx.shadowOffsetX = w.shadow.offsetX || 0; }
       ctx.fillStyle = color;
       ctx.fillText(w.text, lx, baseline);
       ctx.restore();

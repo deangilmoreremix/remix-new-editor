@@ -76,10 +76,12 @@ import {
   sceneLengths,
 } from '../preview/presets'
 import { TextBackgroundBox } from '../preview/TextBackgroundBox'
+import { OutlineStrokeUnderlay, strokeUnderlayEligible } from '../preview/OutlineStrokeUnderlay'
+import { usesWordEntrance, staggerModeFor } from '../preview/motion'
 import { applyTextCase, needsOutlineUnderlay, outlineUnderlayCss, patchTypography, textGroupOpacity } from '../preview/textTypography'
 import { TextOpacityGroup } from '../preview/TextOpacityGroup'
-import { accentRuleStyle, ctaPillStyle, isSingleLineBox, isTextStyleKind, layerTextStyle, textAlignFor } from '../preview/textStyle'
-import { isRtlText } from '../preview/textLayout'
+import { accentRuleStyle, ctaPillStyle, isSingleLineBox, isTextStyleKind, layerTextStyle, TEXT_SHADOW, textAlignFor } from '../preview/textStyle'
+import { hasMixedDirection, isRtlText } from '../preview/textLayout'
 import { hasTextScrim, scrimForBox, scrimStyle } from '../preview/scrim'
 import { getRemotionDesignTemplate } from '../templates'
 import type {
@@ -984,9 +986,11 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                       <TextBackgroundBox background={layer.typography.background} metrics={textMetrics} align={stageAlign} factor={factor} origin={{ leftPx: textMetrics.leftPx, topPx: textMetrics.topPx }} />
                     ) : null}
                     {(() => {
+                      const strokeUnder = !repeatsName && strokeUnderlayEligible({ typography: layer.typography, lines: box.lines, align: stageAlign, rtl: isRtlText(text), mixed: hasMixedDirection(text), wordMode: usesWordEntrance(layer), unitMode: Boolean(staggerModeFor(layer)) })
                       const stageStyle: React.CSSProperties = {
                         ...layerTextStyle(isTextStyleKind(layer.kind) ? layer.kind : 'headline', {
                           typography: repeatsName ? undefined : layer.typography,
+                          strokeUnderlay: strokeUnder,
                           ink: textMetrics ? { offsetLeftPx: (textMetrics.inkLeftPx ?? textMetrics.leftPx) - textMetrics.leftPx, widthPx: textMetrics.inkWidthPx ?? textMetrics.widthPx, heightPx: textMetrics.heightPx, scale: factor } : undefined,
                           fontSizePx: box.fontSize,
                           color,
@@ -1004,12 +1008,14 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                           : decorative ? text : text
                       return (
                         <TextOpacityGroup opacity={repeatsName ? undefined : textGroupOpacity(layer.typography)}>
-                          {!repeatsName && layer.typography && needsOutlineUnderlay(layer.typography) ? (
+                          {strokeUnder && layer.typography && box.lines ? (
+                            <OutlineStrokeUnderlay typography={layer.typography} fontSizePx={box.fontSize} widthPx={box.width} hostStyle={stageStyle} lines={box.lines} defaultShadow={TEXT_SHADOW}>{rows(true)}</OutlineStrokeUnderlay>
+                          ) : !repeatsName && layer.typography && needsOutlineUnderlay(layer.typography) ? (
                             <div aria-hidden="true" data-testid="text-outline-underlay" style={{ position: 'absolute', left: 0, top: 0, width: '100%', pointerEvents: 'none' }}>
                               <div style={{ ...stageStyle, ...(outlineUnderlayCss(layer.typography, box.fontSize) as React.CSSProperties) }}>{rows(true)}</div>
                             </div>
                           ) : null}
-                          <div style={stageStyle} data-testid={repeatsName ? 'overlay-repeat-placeholder' : undefined}>
+                          <div style={strokeUnder || (!repeatsName && layer.typography && needsOutlineUnderlay(layer.typography)) ? { ...stageStyle, position: stageStyle.position ?? 'relative', zIndex: 1 } : stageStyle} data-testid={repeatsName ? 'overlay-repeat-placeholder' : undefined}>
                             {/* The measured layout's own rows, exactly what the render draws, so the stage never wraps differently from the video. */}
                             {rows(false)}
                           </div>

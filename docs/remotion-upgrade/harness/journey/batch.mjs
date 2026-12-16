@@ -1,6 +1,6 @@
 import { launch, sleep, BASE, FX } from './common.mjs'
 import fs from 'node:fs'
-const MODE='simple', CASE='short', OUT='o-batch'
+const MODE='simple', CASE='short', OUT=process.argv[2] ?? 'o-batch'
 const TEXT = {
   short: { name: 'Acme Plumbing', headline: 'Fast, friendly repairs', offer: '20% off this week', cta: 'Call {{phone}}' },
   long: { name: 'The International Association of Certified Heating, Ventilation and Air Conditioning Contractors of Greater Metropolitan Springfield', headline: 'Reliable comfort for every home and every season of the year, installed by certified local technicians', offer: 'Save $250 on any new system installed before the end of the month', cta: 'Request your free in-home estimate today' },
@@ -50,6 +50,7 @@ await page.addInitScript(() => { localStorage.setItem('remix_contact_profiles', 
   { id: 'c2', name: 'سباكة النور', variables: { businessName: 'سباكة النور', phone: '555-0102' } },
   { id: 'c3', name: 'No Phone Bakery', variables: { businessName: 'No Phone Bakery' } },
   { id: 'c4', name: 'Zed Roofing & Gutters Ltd.', variables: { businessName: 'Zed Roofing & Gutters Ltd.', phone: '555-0104' } },
+  { id: 'c5', name: 'Müller & Söhne Heizung', variables: { businessName: 'Müller & Söhne Heizung', phone: '555-0105' } },
 ])) })
 const downloads = []
 page.on('download', async (d) => { const p = `${OUT}/dl-${downloads.length}-${d.suggestedFilename()}`; downloads.push({ name: d.suggestedFilename(), path: p }); await d.saveAs(p) })
@@ -94,7 +95,7 @@ await step('3 start: progress visible, cancel mid-run', async () => {
 })
 await step('4 retry (cancelled/failed jobs re-queued), runs to completion', async () => {
   await bq('batchoverlay-retry').click()
-  await page.waitForFunction(() => { const js = [...document.querySelectorAll('[data-testid=batchoverlay-job]')]; return js.length >= 4 && js.every((e) => ['done', 'failed', 'cancelled'].includes(e.getAttribute('data-status'))) && !document.querySelector('[data-testid=batchoverlay-cancel]') }, null, { timeout: 420000 })
+  await page.waitForFunction(() => { const js = [...document.querySelectorAll('[data-testid=batchoverlay-job]')]; return js.length >= 5 && js.every((e) => ['done', 'failed', 'cancelled'].includes(e.getAttribute('data-status'))) && !document.querySelector('[data-testid=batchoverlay-cancel]') }, null, { timeout: 420000 })
   await shot('b4-finished'); return { summary: await summary(), jobs: await jobs() }
 })
 await step('5 download all (naming pattern applied)', async () => {

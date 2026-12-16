@@ -39,9 +39,17 @@ const RTL_CHAR = /[\u0590-\u05ff\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb1d-\u
 /** A line reads right-to-left when most of its words are Hebrew / Arabic script. */
 const isRtlLine = (line) => line.words.filter((w) => RTL_CHAR.test(w.text)).length * 2 > line.words.length;
 
+/** `mode` is true / 'upper', 'lower', 'title' or falsy (as typed). */
+const applyCase = (text, mode) => {
+  if (!mode) return text;
+  if (mode === 'lower') return text.toLowerCase();
+  if (mode === 'title') return text.toLowerCase().replace(/(^|[\s'\u2019(-])(\p{L})/gu, (_m, a, b) => a + b.toUpperCase());
+  return text.toUpperCase();
+};
+
 /** Word-wrap a page's tokens into lines that fit maxWidth. `measure(text) => width` is the only thing that touches a font. */
 export function layoutWords(tokens, measure, maxWidth, uppercase) {
-  const words = tokens.map((t) => ({ token: t, text: uppercase ? t.text.trim().toUpperCase() : t.text.trim() })).filter((w) => w.text);
+  const words = tokens.map((t) => ({ token: t, text: applyCase(t.text.trim(), uppercase) })).filter((w) => w.text);
   const space = measure(' ');
   const lines = [];
   let line = null;
@@ -82,6 +90,30 @@ export function fitToMaxLines(tokens, measure, maxWidth, uppercase, requestedPx,
 }
 
 /**
+ * Splits a page's words into consecutive pieces that each wrap into at most `limit` lines at the requested size. Used when even the
+ * smallest allowed font cannot bring the whole page inside the limit: the page is then shown piece by piece (each piece while its own
+ * words are spoken) instead of breaking the limit or shrinking the text below the readable floor.
+ */
+export function splitForLineLimit(tokens, measure, maxWidth, caseMode, limit) {
+  const fits = (list) => layoutWords(list, measure, maxWidth * FIT_SAFETY, caseMode).lines.length <= limit;
+  const pieces = [];
+  let cur = [];
+  tokens.forEach((t) => {
+    const next = cur.concat([t]);
+    if (cur.length && !fits(next)) { pieces.push(cur); cur = [t]; } else cur = next;
+  });
+  if (cur.length) pieces.push(cur);
+  return pieces;
+}
+
+/** The piece (see splitForLineLimit) to show at `ms`: the one holding the word being spoken, else the last that has started, else the first. */
+export function pieceAt(pieces, ms) {
+  let idx = 0;
+  pieces.forEach((p, i) => { if (ms >= p[0].fromMs) idx = i; });
+  return idx;
+}
+
+/**
  * Lay out one frame.
  * @param {object} o
  * @param {{ tokens: { text: string, fromMs: number, toMs: number }[] }} o.page  the page to show (see activePageAt)
@@ -102,7 +134,20 @@ export function layoutCaptionFrame({ page, style = {}, ms, width: W, height: H, 
   const lineBgColor = style.background && !boxed ? (style.backgroundColor || 'rgba(0,0,0,0.6)') : null;
   const base = style.color || '#FFFFFF';
   const hi = style.highlightColor || '#FFE14D';
-  const fit = fitToMaxLines(page.tokens, measure, W * 0.88, !!style.uppercase, requestedPx, H, style.maxLines);
+  // Optional typography (all absent = the look this had before): tracking in em, a letter case, an outline width in em and a shadow.
+  const caseMode = style.textCase === 'upper' || style.textCase === 'lower' || style.textCase === 'title' ? style.textCase : (style.uppercase ? 'upper' : false);
+  const tracking = Number.isFinite(style.letterSpacing) ? Math.max(-0.1, Math.min(0.5, style.letterSpacing)) : 0;
+  const tracked = tracking ? (t) => measure(t) + Array.from(t).length * tracking * requestedPx : measure;
+  let fit = fitToMaxLines(page.tokens, tracked, W * 0.88, caseMode, requestedPx, H, style.maxLines);
+  // The limit cannot be met even at the smallest allowed font: show the page in pieces that each fit it (the words are never dropped).
+  const limit = Number.isFinite(style.maxLines) && style.maxLines >= 1 ? Math.round(style.maxLines) : 0;
+  let regrouped = null;
+  if (limit && fit.layout.lines.length > limit && page.tokens.length > 1) {
+    const pieces = splitForLineLimit(page.tokens, tracked, W * 0.88, caseMode, limit);
+    const at = pieceAt(pieces, ms);
+    regrouped = { piece: at, pieces: pieces.length };
+    fit = fitToMaxLines(pieces[at], tracked, W * 0.88, caseMode, requestedPx, H, style.maxLines);
+  }
   const fontPx = fit.fontPx;
   const lineH = fontPx * 1.25;
   const { lines, space } = fit.layout;
@@ -112,6 +157,8 @@ export function layoutCaptionFrame({ page, style = {}, ms, width: W, height: H, 
   const centreY = Number.isFinite(style.positionY) ? clamp01(style.positionY) : (POSITION_Y[style.position] ?? POSITION_Y.bottom);
   const top = Math.max(H * 0.02, Math.min(H * 0.98 - blockH, centreY * H - blockH / 2));
   const outlined = !!style.stroke && !lineBgColor && !boxed;
+  const outlineEm = Number.isFinite(style.strokeWidth) ? Math.max(0, Math.min(0.2, style.strokeWidth)) : 0.06;
+  const custom = style.shadow && typeof style.shadow === 'object' ? style.shadow : null;
 
   const lineBoxes = [];
   const words = [];
@@ -149,11 +196,15 @@ export function layoutCaptionFrame({ page, style = {}, ms, width: W, height: H, 
         box: boxed ? { x: -w.width / 2 - fontPx * 0.15, y: -lineH / 2 + fontPx * 0.1, w: w.width + fontPx * 0.3, h: lineH - fontPx * 0.2, r: fontPx * 0.15, color: active ? hi : (style.backgroundColor || 'rgba(0,0,0,0.6)') } : null,
         color: boxed ? '#FFFFFF' : anim === 'karaoke' ? base : ((active || spoken) ? hi : base),
         wipe,
-        outlinePx: outlined ? fontPx * 0.06 : 0,
+        outlinePx: outlined ? fontPx * outlineEm : 0,
+        spacingPx: tracking * fontPx,
         outlineColor: outlined ? (style.strokeColor || '#000000') : null,
-        shadow: !lineBgColor && !boxed ? { color: glow ? hi : 'rgba(0,0,0,0.55)', blur: glow ? fontPx * 0.5 : fontPx * 0.2, offsetY: glow ? 0 : 2 } : null,
+        shadow: custom && !glow
+          ? { color: custom.color || 'rgba(0,0,0,0.55)', blur: (Number(custom.blur) || 0) * fontPx, offsetY: (Number(custom.distance) || 0) * fontPx, offsetX: (Number(custom.distance) || 0) * fontPx }
+          : style.shadow === false && !glow ? null
+          : !lineBgColor && !boxed ? { color: glow ? hi : 'rgba(0,0,0,0.55)', blur: glow ? fontPx * 0.5 : fontPx * 0.2, offsetY: glow ? 0 : 2 } : null,
       });
     });
   });
-  return { fontPx, requestedPx, lineH, anim, lineBoxes, words };
+  return { fontPx, requestedPx, lineH, anim, lineBoxes, words, ...(regrouped ? { regrouped } : {}) };
 }

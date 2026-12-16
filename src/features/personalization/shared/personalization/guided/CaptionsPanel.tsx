@@ -9,11 +9,13 @@ import { captionsToStudioInput, studioToCaptionSettings } from '../preview/capti
 import { cleanStudioCaptions, withPositionY } from '../captions/studioCaptions'
 import { transcriptText } from '../captions/textTools'
 import { clearCaptions } from '../captions/captionReflow'
+import { pagesShownInPieces } from '../captions/studioMeasure'
 import { captionAvoid, clearOf, coveredNow, coversSubject } from './captionAvoid'
 import { CAPTION_LANGUAGES, applyTranslation, switchCaptionLanguage, translatableUnits, variantLabel } from '../captions/captionTranslate'
 import { translateTexts } from '../localAI/engine'
 import { useLocalAI } from '../localAI/useLocalAI'
 import { LocalAINotice } from './LocalAINotice'
+import { CaptionTypographyControls } from './CaptionTypographyControls'
 import { translateOnDevice } from '../intelligence/localAvailability'
 import { useTracking } from '../intelligence/trackStore'
 import { captionSubjectRect, trackFromStored } from '../intelligence/trackQuality'
@@ -119,6 +121,7 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
   }, [track, caps, previewSettings])
   // What the captions cover: other layers that are on screen while a caption is, and the followed subject.
   const avoid = caps ? captionAvoid({ layers: previewSettings.layers, width: previewSettings.width, height: previewSettings.height, fps: previewSettings.fps, captions: clearCaptions(caps, inputProps.brand, { width: previewSettings.width, height: previewSettings.height, fps: previewSettings.fps, layers: previewSettings.layers, brandFonts: previewSettings.brandFonts }) ?? caps, brandFonts: previewSettings.brandFonts }, inputProps.brand, subject) : null
+  const inPieces = caps?.studio ? pagesShownInPieces(caps.studio, previewSettings.width, previewSettings.height) : 0
   const covered = avoid ? coveredNow(avoid) : 0
   const onSubject = avoid ? coversSubject(avoid) : false
   const clear = avoid && (covered > 0 || onSubject) ? clearOf(avoid) : null
@@ -146,7 +149,8 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
           const { settings, truncated } = studioToCaptionSettings(payload, brand)
           const made = cleanStudioCaptions(payload)
           // The Studio does not know the line limit: keep the one chosen here.
-          const studio = made && caps?.studio?.style.maxLines ? { ...made, style: { ...made.style, maxLines: caps.studio.style.maxLines } } : made
+          const kept = caps?.studio?.style
+          const studio = made && kept ? { ...made, style: { ...made.style, ...(kept.maxLines ? { maxLines: kept.maxLines } : {}), ...(kept.letterSpacing ? { letterSpacing: kept.letterSpacing } : {}), ...(kept.textCase ? { textCase: kept.textCase } : {}), ...(kept.strokeWidth !== undefined ? { strokeWidth: kept.strokeWidth } : {}), ...(kept.shadow !== undefined ? { shadow: kept.shadow } : {}) } } : made
           if (settings.cues.length === 0 || !studio) { setNotice('No captions were made, so nothing was changed.'); return }
           set({ ...settings, studio, ...(caps?.language ? { language: caps.language } : {}) })
           setNotice(`${settings.cues.length} line${settings.cues.length > 1 ? 's' : ''} written from the video’s speech${truncated ? `. A project keeps at most ${MAX_CUES} lines, so the rest were left out` : ''}.`)
@@ -208,6 +212,8 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
               {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n} line{n > 1 ? 's' : ''} (text shrinks to fit)</option>)}
             </select>
           </label>
+          {caps.studio && <CaptionTypographyControls style={caps.studio.style} brand={brand} onChange={(style) => set({ ...caps, studio: { ...caps.studio!, style } })} />}
+          {inPieces > 0 && <p data-testid="captions-pieces" role="status" style={{ ...hintStyle, margin: 0, color: C.text }}>{inPieces} of {caps.studio!.pages.length} captions are too long for {caps.studio!.style.maxLines} line{caps.studio!.style.maxLines === 1 ? '' : 's'} even at the smallest readable size, so each is shown in shorter pieces (the words are kept and timed as spoken). Allow more lines to show them whole.</p>}
           <CaptionTranslateControls caps={caps} set={set} />
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             <button type="button" data-testid="captions-srt" onClick={() => downloadBlob(cuesToSrt(caps.cues), 'captions.srt', 'application/x-subrip')} style={smallButton}><Download size={11} /> Download .srt</button>

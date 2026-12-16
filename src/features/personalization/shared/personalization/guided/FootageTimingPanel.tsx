@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowDown, ArrowUp, Gauge, Scissors, Trash2 } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { C, hintStyle, inputStyle, labelStyle, panelStyle, secondaryButtonStyle } from './tokens'
+import { FootageTimelineStrip } from './FootageTimelineStrip'
 import { MAX_FREEZE_SECONDS, MAX_VIDEO_SEGMENTS, MIN_SEGMENT_SECONDS, normalizeVideoFreeze, normalizeVideoSegments, videoPlaybackRate, videoSegmentsTotalFrames, type VideoSegment } from '../preview/videoTiming'
 
 const RATES = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4]
@@ -61,6 +62,7 @@ export function FootageTimingPanel({ videoUrl }: { videoUrl?: string } = {}): Re
               <span style={labelStyle}>Cuts and order {segments.length ? `· ${segments.length} piece${segments.length === 1 ? '' : 's'}` : ''}</span>
             </div>
             <p style={{ ...hintStyle, margin: '4px 0' }}>Play chosen pieces of the video one after another, in any order. The sound follows each piece. The video's length becomes the total of the pieces; speed, start and freeze below are ignored while there are cuts.</p>
+            {sourceSeconds && <FootageTimelineStrip videoUrl={videoUrl} total={sourceSeconds} segments={segments} onChange={writeSegments} />}
             {segments.map((seg, i) => (
               <div key={i} data-testid={`footage-cut-${i}`} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 64px auto', gap: 4, alignItems: 'center', marginBottom: 4 }}>
                 <input type="number" min={0} step={0.1} aria-label={`Piece ${i + 1} from (seconds)`} data-testid={`footage-cut-start-${i}`} value={seg.start} onChange={(e) => writeSegments(segments.map((x, j) => (j === i ? { ...x, start: Math.max(0, Math.min(num(e.target.value), x.end - MIN_SEGMENT_SECONDS)) } : x)))} style={inputStyle} />
