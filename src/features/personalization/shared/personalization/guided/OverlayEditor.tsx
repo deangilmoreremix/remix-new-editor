@@ -1654,7 +1654,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                   capture={() => captureTextStyle(selected, settings.brandColors)}
                   applyDisabled={Boolean(selected.locked)}
                   defaultName={`${layerLabel(selected)} style`}
-                  onApply={(s) => { if (s.kind === 'text') updatePreviewLayer(selected.id, applyTextStyle(s.style, settings.brandColors)) }}
+                  onApply={(s) => { if (s.kind === 'text') updatePreviewLayer(selected.id, applyTextStyle(s.style, settings.brandColors, selected)) }}
                 />
               )}
 
