@@ -4,8 +4,8 @@
  * flatter than the preview. `InlinePerspective` moves the perspective into the tilted child's own transform.
  */
 import React from 'react'
-import { describe, it, expect, vi } from 'vitest'
-import { render } from '@testing-library/react'
+import { afterEach, describe, it, expect, vi } from 'vitest'
+import { cleanup, render } from '@testing-library/react'
 
 const clock = vi.hoisted(() => ({ frame: 0 }))
 vi.mock('remotion', async (importOriginal) => {
@@ -26,6 +26,8 @@ const Upstream = () => {
 }
 
 describe('InlinePerspective', () => {
+  afterEach(cleanup)
+
   it('moves the parent perspective into the tilted child and keeps its rotation', () => {
     clock.frame = 0
     const { getByTestId } = render(<InlinePerspective perspectivePx={1500}><Upstream /></InlinePerspective>)
