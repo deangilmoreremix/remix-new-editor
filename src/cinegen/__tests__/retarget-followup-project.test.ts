@@ -100,7 +100,7 @@ describe('Create follow-up from the editor\'s real saved state (database rows)',
       clips: [clipRow('c1', 0, 10), clipRow('c2', 10, 10), clipRow('c3', 20, 20)],
       transitions: [],
     }],
-    workflow: { overlays: [{ id: 'old-o', type: 'overlay-text', name: 'Old title' }] },
+    workflow: { overlays: [{ id: 'old-o', type: 'overlay-text', name: 'Old title' }, { id: 'wall', type: 'list-builder', name: 'Sign-up wall' }] },
     exports: [],
   });
   const withMap = { ...original, settings: { ...original.settings, interestMap: [
@@ -135,6 +135,7 @@ describe('Create follow-up from the editor\'s real saved state (database rows)',
     const names = copy.workflow.overlays.map((o: { name?: string }) => o.name);
     expect(names).toContain('Follow-up call to action');
     expect(names).not.toContain('Old title');                                                             // overlays of the old footage are cleared
+    expect(names).toContain('Sign-up wall');                                                               // the registration wall covers the whole video, so it stays
     const added = copy.assets.filter((a: { metadata?: string }) => String(a.metadata).includes('template-videos'));
     expect(added.length).toBe(video.length);                                                              // the library clips are in the project's media
     expect(copy.overlays).toBeUndefined();

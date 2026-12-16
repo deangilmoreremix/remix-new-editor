@@ -71,7 +71,8 @@ function applyBrief(state: SavedProject, timelineId: string, original: OriginalR
     if (built.assets.length) {
       tl = built.timeline;
       mapForTrim = []; // nothing of the original is left to cut
-      if (ownsOverlays) overlays = []; // text and graphics of the old footage; with other timelines the overlays are shared, so they stay
+      // Text and graphics belonged to the old footage; the registration wall (list-builder) covers the whole video, so it stays. With other timelines the overlays are shared, so they all stay.
+      if (ownsOverlays) overlays = overlays.filter((o) => o.type === 'list-builder');
       const projectId = String(state.project?.id ?? '');
       const add = rows ? built.assets.map((a) => assetToRow(a, projectId)) : built.assets;
       const assets = (state as SavedProject & { assets?: unknown[] }).assets;
