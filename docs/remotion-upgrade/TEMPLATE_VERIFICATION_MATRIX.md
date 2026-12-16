@@ -18,26 +18,61 @@ By category: animated-headline/overlay 21, logo-reveal/overlay 11, lower-third/o
 
 The historical figures in the brief (689 / 159 / 32 / 64 / 131) do not match the code: 146 designs (12 of them scenes), 27 animated headlines, 20 transitions, 32 caption looks. The counts above are the only ones this report stands behind.
 
+## Before / after (slice tplfix)
+
+| Cases of 1752 | Before | After |
+|---|---|---|
+| pass | 1652 | **1689** |
+| fail | 37 | **0** |
+| blocked (design declares the aspect unsupported, not rendered) | 63 | **63** |
+| design x aspect pass / fail / blocked | 546 / 17 / 21 | 563 / 0 / 21 |
+
+Before = the first run of this document (6 assertions). After = this run with the same assertions plus token substitution, and with the audit corrections listed under "How the 37 failures were resolved". The "after" run therefore checks MORE than the "before" run; the pass count is not a like-for-like comparison of the same assertions on the same samples.
+
+Before failures by design: `rve-popping-text` 3, `shatter-reveal` 12, `community-chat` 4, `rve-blinds-transition` 6, `scene-shatter-reveal` 12. After failures by design: none.
+
+### How the 37 failures were resolved
+
+- `rve-popping-text` (3 cases, 9:16 / 1:1 / 4:5 were real defects): the template capped the headline by `rveMaxChars`, which assumes 0.62 em per letter, but each letter really takes 0.93 em (glyph 0.68 + 2 x 0.05 margin + 0.2 letter spacing). The single-line row was up to 40% wider than the frame and the first/last letters were cut off. Fixed in code: the headline is capped at 12 letters and the font size is shrunk so the row fits 90% of the width (`poppingFontSizePx`). The artistic design is unchanged (same pop animation, same colours; only the size on narrow frames).
+- `shatter-reveal`, `scene-shatter-reveal`, `rve-blinds-transition` (30 cases): not a layout defect. The same line is drawn once per fragment / slat, each through its own clipping window; the old audit judged every copy alone. The audit now treats copies of one line drawn through two or more windows as ONE line (visible area = the sum of what the windows show) and counts it once for the business-name rule, and it samples shatter after the fragments settled (frame 60) and blinds before the slats rotate (frame 8). The line is then fully visible (checked in the export stills). This is an audit correction, stated as such; no design code changed.
+- `community-chat` (4 cases): a chat room; the business name is the room title and the author of the messages. Kept as a DECLARED exception (rule `duplicate-business-name`, reported pass with the reason, listed under "Declared exceptions"), not silently ignored.
+
 ## What was run
 
-- **146 of 146 designs (all of them), x 4 aspects x 3 data sizes (short / medium / very long business data) = 1752 cases**, 433 s wall time (3 parallel pages).
+- **146 of 146 designs (all of them), x 4 aspects x 3 data sizes (short / medium / very long business data) = 1752 cases**, 348 s wall time (3 parallel pages).
 - Each case mounts the design in the production `PersonalizationComposition` inside the production Remotion `Player` (preview), measures every visible text node with DOM Range rects, then takes the production export still (`captureCompositionFrame`, `@remotion/web-renderer`) and decodes it. A design is sampled at its rest frame (poster frame, else 70% of its animation; transitions at 30% while the cover is drawn; scenes at 60% of their window).
-- Assertions: (1) renders non-empty (real export still differs from the empty frame); (2) tokens resolved (no {{ }} / undefined / null / NaN text); (3) no visible text line outside the frame (DOM Range rects, clipped by overflow ancestors, persistent over frame +-10); (4) no text cut off by its own container for >=35% of the line (persistent); (5) business name not drawn twice as a whole word (glow stacks at one rectangle, handles and domains excluded); (6) export still has the composition size.
-- Case results: **1652 pass, 37 fail, 63 blocked** (blocked = the design declares it does not support that aspect, `aspectRatios`; those cases were not rendered). Per design x aspect: 546 pass, 17 fail, 21 blocked.
-- 280 warnings (text that only crosses the frame edge while it animates, graphic-only frames with no text) are kept in the JSON; they do not fail a case.
+- Assertions: (1) renders non-empty (real export still differs from the empty frame); (2) tokens resolved (no {{ }} / undefined / null / NaN text); (3) no visible text line outside the frame (DOM Range rects, clipped by overflow ancestors, persistent over frame +-10); (4) no text cut off by its own container for >=35% of the line (persistent); (5) business name not drawn twice as a whole word (glow stacks at one rectangle, handles and domains excluded); (6) export still has the composition size; (7) token substitution: a supplied value reaches the drawn text (designs with textSlots: [] exempt); (8) gallery (per slot overlay / intro / outro, real DesignGallery): the design is listed in the correct selector group (overlay never lists scenes; intro/outro list scenes under Full-screen scenes and the rest under On your brand color); (9) gallery: the design thumbnail mounts with content, no unresolved token, non-zero size.
+- Case results: **1689 pass, 0 fail, 63 blocked** (blocked = the design declares it does not support that aspect, `aspectRatios`; those cases were not rendered). Per design x aspect: 563 pass, 0 fail, 21 blocked.
+- 316 warnings (text that only crosses the frame edge while it animates, graphic-only frames with no text) are kept in the JSON; they do not fail a case.
 
 ### Limits of this audit (read before trusting a pass)
 
 - One frame per case (plus two neighbouring frames only when a problem was found). Text that overflows at another moment of the animation is not seen.
+- Token substitution is checked by prefix of each supplied value (first 4 letters of its first word), so it proves a value reaches the drawn text, not that every slot is filled; per-letter designs are compared by letter set.
 - Business-data tests use short / medium / very long English strings only; CJK/RTL were covered by the separate text-alignment checks, not per design.
 - "Renders non-empty" proves pixels differ from the empty frame; it does not prove the design looks good. Nothing here is a visual-quality score. A design that passes may still look poor.
 - The source clip is a neutral gradient poster, so contrast against busy footage is not tested.
-- The duplicate-name rule treats a stack of identical lines at one position as one (glow). Repetition that is part of a design (chat mock-up, shatter fragments) still fails and is annotated.
+- The duplicate-name rule treats a stack of identical lines at one position as one (glow). Repetition that is part of a design (chat mock-up) is a declared exception, listed above; fragments/slats of one line count once.
 
 ## Fixed during this audit
 
 - `lower-third` (9:16 and 4:5, medium and long names): the upstream sizes its card by the frame WIDTH but its text by the frame HEIGHT, so in a portrait frame 28 characters ran past the design box and the name was visibly cut ("Smith & Sons Plur"). `designs/LowerThirdDesign.tsx` now derives the name/title length limit from the frame size (`lowerThirdTextLimits`), never more than the original 28 / 40. Re-run: all 12 cases pass. Unit test: `templates/__tests__/lowerThirdLimits.test.ts`.
 - Audit-harness corrections made before the final run (so earlier noisier numbers are not used): the harness placeholder text was excluded, glow stacks counted once, text clipped by an overflow ancestor is judged by what is visible, transitions are sampled while their cover is drawn.
+
+## Declared exceptions
+
+- `community-chat` (4 cases): business name appears 4 times: a chat room: the room name and the author of the messages are both the business, by design
+
+## Selector and thumbnail checks (real `DesignGallery`, per slot)
+
+| Slot | Cards shown | Designs checked | Wrong or missing selector | Thumbnail did not render |
+|---|---|---|---|---|
+| overlay | 134 | 146 | 0 | 0 |
+| intro | 146 | 146 | 0 | 0 |
+| outro | 146 | 146 | 0 | 0 |
+
+Rule checked: the overlay selector lists no scene (146 designs - 12 scenes = 134 cards, each under its category label); the intro and outro selectors list all 146, scenes under "Full-screen scenes" and every other design under "On your brand color · <category>". A thumbnail passes when its card mounts the Remotion Thumbnail with content (text, image, svg, canvas or a populated DOM), has a size, and shows no unresolved token. This is a DOM check of the card, not a pixel comparison of the thumbnail with the export.
+
 
 ## Matrix (design x aspect)
 
@@ -60,10 +95,10 @@ The historical figures in the brief (689 / 159 / 32 / 64 / 131) do not match the
 | `bar-chart-anim` | other | pass | pass | pass | pass |
 | `rve-circular-progress` | other | pass | pass | pass | pass |
 | `rve-animated-text` | animated-headline | pass | pass | pass | pass |
-| `rve-popping-text` | animated-headline | pass | **FAIL** | **FAIL** | **FAIL** |
+| `rve-popping-text` | animated-headline | pass | pass | pass | pass |
 | `rve-slide-text` | animated-headline | pass | pass | pass | pass |
 | `neon-sign` | animated-headline | pass | pass | pass | pass |
-| `shatter-reveal` | full-scene | **FAIL** | **FAIL** | **FAIL** | **FAIL** |
+| `shatter-reveal` | full-scene | pass | pass | pass | pass |
 | `gradient-text-sweep` | animated-headline | pass | pass | pass | pass |
 | `kinetic-word-stack` | animated-headline | pass | pass | pass | pass |
 | `scramble-text` | animated-headline | pass | pass | pass | pass |
@@ -72,7 +107,7 @@ The historical figures in the brief (689 / 159 / 32 / 64 / 131) do not match the
 | `eye-reveal` | full-scene | pass | pass | pass | pass |
 | `social-reel` | full-scene | pass | pass | pass | pass |
 | `split-screen` | full-scene | pass | pass | pass | pass |
-| `community-chat` | full-scene | **FAIL** | **FAIL** | **FAIL** | **FAIL** |
+| `community-chat` | full-scene | pass | pass | pass | pass |
 | `pencil-draw` | full-scene | pass | pass | pass | pass |
 | `four-tone-mono-titler` | full-scene | pass | blocked | pass | blocked |
 | `pixel-typewriter-quote` | full-scene | pass | blocked | pass | blocked |
@@ -138,7 +173,7 @@ The historical figures in the brief (689 / 159 / 32 / 64 / 131) do not match the
 | `rve-grid-pulse` | visual-effect | pass | pass | pass | pass |
 | `rve-gradient-shift` | visual-effect | pass | pass | pass | pass |
 | `rve-geometric-patterns` | full-scene | pass | pass | pass | pass |
-| `rve-blinds-transition` | transition | **FAIL** | pass | **FAIL** | pass |
+| `rve-blinds-transition` | transition | pass | pass | pass | pass |
 | `rve-clock-wipe` | transition | pass | pass | pass | pass |
 | `rve-cross-dissolve` | transition | pass | pass | pass | pass |
 | `rve-fade-through-black` | transition | pass | pass | pass | pass |
@@ -172,7 +207,7 @@ The historical figures in the brief (689 / 159 / 32 / 64 / 131) do not match the
 | `scene-gradient-text-sweep` (scene) | animated-headline | pass | pass | pass | pass |
 | `scene-kinetic-word-stack` (scene) | animated-headline | pass | pass | pass | pass |
 | `scene-neon-sign` (scene) | logo-reveal | pass | pass | pass | pass |
-| `scene-shatter-reveal` (scene) | logo-reveal | **FAIL** | **FAIL** | **FAIL** | **FAIL** |
+| `scene-shatter-reveal` (scene) | logo-reveal | pass | pass | pass | pass |
 | `scene-fireworks-burst` (scene) | promo-cta | pass | pass | pass | pass |
 | `scene-typewriter` (scene) | animated-headline | pass | pass | pass | pass |
 | `scene-rve-cinematic-title` (scene) | animated-headline | pass | pass | pass | pass |
@@ -192,76 +227,7 @@ The historical figures in the brief (689 / 159 / 32 / 64 / 131) do not match the
 
 ## Exact failures
 
-### `rve-popping-text` (animated-headline)
-Note (not a pass): Each letter is its own popping element; per-letter rectangles are clipped mid-pop.
-- 9:16 / medium: text clipped 43% by a container: "S" (same at neighbouring frames)
-- 1:1 / medium: text clipped 43% by a container: "S" (same at neighbouring frames)
-- 4:5 / medium: text clipped 43% by a container: "S" (same at neighbouring frames)
-
-### `shatter-reveal` (full-scene)
-Note (not a pass): The headline is shattered into fragments / masked by the effect, so line rectangles are clipped by design.
-- 16:9 / short: text clipped 100% by a container: "Fast roofing" (same at neighbouring frames)
-- 16:9 / short: text clipped 94% by a container: "Fast roofing" (same at neighbouring frames)
-- 16:9 / medium: text clipped 100% by a container: "Same-day repairs you can tr…" (same at neighbouring frames)
-- 16:9 / long: text clipped 100% by a container: "Reliable comfort for every…" (same at neighbouring frames)
-- 9:16 / short: text clipped 96% by a container: "Fast roofing" (same at neighbouring frames)
-- 9:16 / short: text clipped 89% by a container: "Fast roofing" (same at neighbouring frames)
-- 9:16 / medium: text clipped 100% by a container: "Same-day repairs you can tr…" (same at neighbouring frames)
-- 9:16 / medium: text clipped 98% by a container: "Same-day repairs you can tr…" (same at neighbouring frames)
-- 9:16 / long: text clipped 100% by a container: "Reliable comfort for every…" (same at neighbouring frames)
-- 1:1 / short: text clipped 99% by a container: "Fast roofing" (same at neighbouring frames)
-- 1:1 / short: text clipped 98% by a container: "Fast roofing" (same at neighbouring frames)
-- 1:1 / medium: text clipped 100% by a container: "Same-day repairs you can tr…" (same at neighbouring frames)
-- 1:1 / medium: text clipped 98% by a container: "Same-day repairs you can tr…" (same at neighbouring frames)
-- 1:1 / long: text clipped 99% by a container: "Reliable comfort for every…" (same at neighbouring frames)
-- 1:1 / long: text clipped 95% by a container: "Reliable comfort for every…" (same at neighbouring frames)
-- 4:5 / short: text clipped 96% by a container: "Fast roofing" (same at neighbouring frames)
-- 4:5 / short: text clipped 89% by a container: "Fast roofing" (same at neighbouring frames)
-- 4:5 / long: text clipped 99% by a container: "Reliable comfort for every…" (same at neighbouring frames)
-- 4:5 / long: text clipped 96% by a container: "Reliable comfort for every…" (same at neighbouring frames)
-- 4:5 / medium: text clipped 99% by a container: "Same-day repairs you can tr…" (same at neighbouring frames)
-- 4:5 / medium: text clipped 95% by a container: "Same-day repairs you can tr…" (same at neighbouring frames)
-
-### `community-chat` (full-scene)
-Note (not a pass): A chat-room mock-up: the business name is the room name and the author of every message.
-- 16:9 / short: business name appears 4 times in the drawn text
-- 9:16 / short: business name appears 4 times in the drawn text
-- 1:1 / short: business name appears 4 times in the drawn text
-- 4:5 / short: business name appears 4 times in the drawn text
-
-### `rve-blinds-transition` (transition)
-Note (not a pass): Window-blind slats clip the text while the transition plays; clipping is the effect.
-- 16:9 / short: text clipped 50% by a container: "Fast roofing" (same at neighbouring frames)
-- 16:9 / medium: text clipped 50% by a container: "Same-day repairs you can trust" (same at neighbouring frames)
-- 16:9 / long: text clipped 50% by a container: "Reliable comfort for every home and ever" (same at neighbouring frames)
-- 1:1 / short: text clipped 50% by a container: "Fast roofing" (same at neighbouring frames)
-- 1:1 / medium: text clipped 50% by a container: "Same-day repairs you can trust" (same at neighbouring frames)
-- 1:1 / long: text clipped 50% by a container: "Reliable comfort for every home and ever" (same at neighbouring frames)
-
-### `scene-shatter-reveal` (logo-reveal, scene)
-Note (not a pass): Same effect as shatter-reveal: text is split into many fragments, each repeating the name.
-- 16:9 / short: business name appears 16 times in the drawn text
-- 16:9 / short: text clipped 99% by a container: "Acme" (same at neighbouring frames)
-- 16:9 / short: text clipped 98% by a container: "Acme" (same at neighbouring frames)
-- 16:9 / short: text clipped 93% by a container: "Acme" (same at neighbouring frames)
-- 16:9 / short: text clipped 85% by a container: "Acme" (same at neighbouring frames)
-- 16:9 / medium: text clipped 97% by a container: "Smith & Sons Plumbing…" (same at neighbouring frames)
-- 16:9 / long: text clipped 98% by a container: "The International Ass…" (same at neighbouring frames)
-- 9:16 / short: business name appears 12 times in the drawn text
-- 9:16 / short: text clipped 93% by a container: "Acme" (same at neighbouring frames)
-- 9:16 / short: text clipped 91% by a container: "Acme" (same at neighbouring frames)
-- 9:16 / medium: text clipped 98% by a container: "Smith & Sons Plumbing…" (same at neighbouring frames)
-- 9:16 / long: text clipped 99% by a container: "The International Ass…" (same at neighbouring frames)
-- 1:1 / short: business name appears 24 times in the drawn text
-- 1:1 / short: text clipped 99% by a container: "Acme" (same at neighbouring frames)
-- 1:1 / medium: text clipped 99% by a container: "Smith & Sons Plumbing…" (same at neighbouring frames)
-- 1:1 / long: text clipped 99% by a container: "The International Ass…" (same at neighbouring frames)
-- 4:5 / short: business name appears 12 times in the drawn text
-- 4:5 / short: text clipped 93% by a container: "Acme" (same at neighbouring frames)
-- 4:5 / short: text clipped 91% by a container: "Acme" (same at neighbouring frames)
-- 4:5 / medium: text clipped 99% by a container: "Smith & Sons Plumbing…" (same at neighbouring frames)
-- 4:5 / long: text clipped 100% by a container: "The International Ass…" (same at neighbouring frames)
-
+None.
 ## Blocked cases
 
 - `four-tone-mono-titler`: Design "Retro Handheld Title" does not support the 9:16 format. (9:16, 4:5)

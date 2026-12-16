@@ -127,6 +127,20 @@ The 20 registered designs of category `transition` were drawn as an opening scen
 
 "Dark at this frame" means the design is between its visible phases at the middle frame; other frames were not sampled, so these 6 are NOT proven to export correctly. The 5 marked mismatch are existing issues of those designs (3D transforms and blend filters are not supported by the web renderer, or a first-frame problem for `transition-circle-wipe`); fixing them is out of scope of this slice and is reported, not hidden.
 
+### 5a. Update (slice tplfix): the five mismatches were reproduced, root-caused and fixed
+
+Measured in real Chromium, preview (Remotion Player screenshot at native size) vs export (`captureCompositionFrame`), 16:9, 8 frames per design, share of pixels that differ by more than a small tolerance (`harness/tplfix-compare.mjs`; reports and image pairs in `evidence/tplfix/`):
+
+| id | Root cause (reproduced by a probe, see `BROWSER_RENDERER_COMPAT.md`) | Max pixel difference before | After |
+|---|---|---|---|
+| card-flip-transition | CSS `perspective` property and `preserve-3d` are ignored; a 3D face is not drawn at all once it is past the horizon of the frame | 97.7% | 0.34 to 0.43% (anti-aliasing) on most frames; frames 49 to 52 (near edge-on) 4 to 10% |
+| flip-page-transition | same, plus the page turn crosses the horizon from frame 58 | 27% | 0.19 to 0.4%; frames 58 to 72 (near edge-on) 5 to 14% |
+| rve-card-flip | same; the mirrored back face showed because `backface-visibility` is judged from the element's own transform only | 99.99% | 0.27 to 0.44%; frame 28 11.9% |
+| rve-film-burn | off-centre `radial-gradient(... at X% Y%)` paints nothing in the web renderer | 92% | 0.30 to 0.35% |
+| transition-circle-wipe | `mask-image: radial-gradient` is ignored (the export drew the full frame) | 100% | 0 to 0.11% |
+
+How: export-only structures in `templates/designs/webExportCompat/` (`CardFlipTransitionExport`, `FlipPageTransitionExport`, `RveCardFlipExport`, `FilmBurnExport`, a clip-path hole for the circle wipe) selected by `useWebExportCompat()`, which is true only inside the web renderer. The preview markup, the animation timing, the colours and the ids are untouched. Residual: a face that is nearly edge-on cannot be drawn by the renderer at the design's perspective; the export variant weakens the perspective on those frames (visually a slightly wider sliver), so those few frames still differ by the percentages above. That is a renderer limit, recorded as export-limited for those frames only.
+
 ## 6. Transform composition audit
 
 Layers are drawn as nested containers, each owning one transform, so no one overwrites another:

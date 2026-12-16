@@ -19,14 +19,18 @@ import { CardFlip } from '../../_upstream/rve-card-flip/CardFlip'
 import type { RemotionDesignComponentProps } from '../../types'
 import { RveDesignStage } from '../rveSharedDesign'
 import { BrandCardContent, brandPalette } from './batch3gShared'
+import { RveCardFlipExport } from '../webExportCompat/RveCardFlipExport'
+import { useWebExportCompat } from '../webExportCompat/compat'
 
 export const CARD_FLIP_HOLD_FRAMES = 24
 
 export const RveCardFlipDesign: React.FC<RemotionDesignComponentProps> = (props) => {
   const palette = brandPalette(props)
+  // Export only: the web renderer ignores `perspective` / `preserve-3d`, so it draws an equivalent structure (see webExportCompat).
+  const Flip = useWebExportCompat() ? RveCardFlipExport : CardFlip
   return (
     <RveDesignStage designId="rve-card-flip" props={props}>
-      <CardFlip
+      <Flip
         cardWidth={`${props.width}px`}
         cardHeight={`${props.height}px`}
         perspective={`${Math.round(Math.max(props.width, props.height) * 1.6)}px`}

@@ -1,0 +1,48 @@
+// Usage: PORT=5312 CHROMIUM_PATH=/opt/pw-browsers/chromium node tplfix-compare.mjs <outDir> <id,id,...|all> [--aspect 16:9] [--n 8] [--shard i/n] [--keep 0|1]
+// For each design: N frames spread over its duration, real preview screenshot (native size) vs real export still (captureCompositionFrame);
+// writes both PNGs for each frame and prints the number of pixels that differ, so a preview/export mismatch is reproduced, not assumed.
+import { chromium } from 'playwright'
+import { PNG } from 'pngjs'
+import fs from 'node:fs'
+import path from 'node:path'
+const argv = process.argv.slice(2)
+const outDir = argv[0]; fs.mkdirSync(outDir, { recursive: true })
+const opt = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d }
+const aspect = opt('aspect', '16:9'), N = Number(opt('n', 8)), shard = opt('shard', '0/1').split('/').map(Number)
+const PORT = process.env.PORT ?? 5312
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+const page = await browser.newPage({ viewport: { width: 2000, height: 1200 } })
+page.on('pageerror', (e) => console.log('pageerror', e.message))
+await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle' })
+await page.waitForFunction(() => window.__ready === true)
+let ids = argv[1].split(',')
+if (argv[1] === 'all') ids = (await page.evaluate(() => window.__auditCatalog())).designs.map((d) => d.id)
+ids = ids.filter((_, i) => i % shard[1] === shard[0])
+const report = []
+for (const id of ids) {
+  const info = await page.evaluate((c) => window.__cmpInfo(c), { id, aspect })
+  if (!(await page.evaluate(([i, a]) => window.__auditSupported(i, a), [id, aspect])).supported) { report.push({ id, aspect, blocked: true }); continue }
+  const rows = []
+  const span = Math.min(info.frames - 1, 120)
+  for (let i = 0; i < N; i++) {
+    const frame = Math.round((span * (i + 0.5)) / N)
+    await page.evaluate((c) => window.__cmpMount(c), { id, aspect, frame })
+    const p = PNG.sync.read(await page.screenshot({ clip: { x: 0, y: 0, width: info.width, height: info.height } }))
+    const r = await page.evaluate((c) => window.__cmpCapture(c), { id, aspect, frame })
+    if (!r.ok) { rows.push({ frame, error: r.error }); continue }
+    const eb = Buffer.from(r.png, 'base64'); const e = PNG.sync.read(eb)
+    let diff = 0, bright = 0, ebright = 0
+    for (let k = 0; k < p.data.length; k += 4) {
+      if (Math.abs(p.data[k] - e.data[k]) + Math.abs(p.data[k + 1] - e.data[k + 1]) + Math.abs(p.data[k + 2] - e.data[k + 2]) > 40) diff++
+      if (p.data[k] + p.data[k + 1] + p.data[k + 2] > 150) bright++
+      if (e.data[k] + e.data[k + 1] + e.data[k + 2] > 150) ebright++
+    }
+    const base = `${id}-${aspect.replace(':', 'x')}-f${frame}`
+    if (opt('keep', '1') === '1' || diff / (p.width * p.height) > 0.01) { fs.writeFileSync(path.join(outDir, base + '-preview.png'), PNG.sync.write(p)); fs.writeFileSync(path.join(outDir, base + '-export.png'), eb) }
+    rows.push({ frame, diffPx: diff, diffPct: +(100 * diff / (p.width * p.height)).toFixed(2), previewBright: bright, exportBright: ebright })
+  }
+  report.push({ id, aspect, frames: info.frames, rows })
+  console.log(id.padEnd(26), rows.map((r) => r.error ? 'ERR' : `${r.frame}:${r.diffPct}%`).join(' '))
+}
+fs.writeFileSync(path.join(outDir, `compare-report-${shard[0]}.json`), JSON.stringify(report, null, 1))
+await browser.close()
