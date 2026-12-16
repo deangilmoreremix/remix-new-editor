@@ -25,7 +25,7 @@ describe('camera effects', () => {
   });
 
   it('backgrounds: built-ins by id, uploaded images by data URL, anything else falls back', () => {
-    expect(backgroundSrc('studio')).toBe('/recorder/backgrounds/studio.jpg');
+    expect(backgroundSrc('studio')).toBe('/recorder/backgrounds/studio.svg');
     expect(backgroundSrc('data:image/png;base64,AAA')).toBe('data:image/png;base64,AAA');
     expect(backgroundSrc('javascript:alert(1)')).toBe(BUILTIN_BACKGROUNDS[0].src);
   });

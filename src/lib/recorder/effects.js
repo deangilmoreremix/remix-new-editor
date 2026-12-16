@@ -13,9 +13,9 @@ import wasmBinaryPath from '@mediapipe/tasks-vision/vision_wasm_internal.wasm?ur
 export const SEGMENTER_MODEL = '/recorder/models/selfie_segmenter.tflite';
 
 export const BUILTIN_BACKGROUNDS = [
-  { id: 'office', label: 'Office', src: '/recorder/backgrounds/office.jpg' },
-  { id: 'studio', label: 'Studio', src: '/recorder/backgrounds/studio.jpg' },
-  { id: 'gradient', label: 'Gradient', src: '/recorder/backgrounds/gradient.jpg' },
+  { id: 'office', label: 'Office', src: '/recorder/backgrounds/office.svg' },
+  { id: 'studio', label: 'Studio', src: '/recorder/backgrounds/studio.svg' },
+  { id: 'gradient', label: 'Gradient', src: '/recorder/backgrounds/gradient.svg' },
 ];
 
 const STORE_KEY = 'recorder-camera-effects';

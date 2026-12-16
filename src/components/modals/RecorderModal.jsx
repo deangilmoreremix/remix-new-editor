@@ -316,6 +316,12 @@ export class RecorderModal extends BaseModal {
     return `position:absolute;left:${(l.left * 100).toFixed(2)}%;bottom:${(l.bottom * 100).toFixed(2)}%;width:${(l.size * 100).toFixed(2)}%;aspect-ratio:1/1;overflow:hidden;border:3px solid #fff;border-radius:${css};z-index:4;${this.phase === 'setup' ? 'cursor:grab;touch-action:none;' : ''}`;
   }
 
+  // The corner handle that resizes the presenter window. A circle or rounded frame clips its corner, so the handle sits inside.
+  camHandleHtml() {
+    const inset = { circle: '15%', rounded: '4%' }[this.camShape] || '0';
+    return `<div data-cam-resize aria-label="Resize camera window" style="position:absolute;right:${inset};bottom:${inset};width:18px;height:18px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,#fff 50%);opacity:.85;"></div>`;
+  }
+
   renderViewport() {
     const phase = this.phase;
     const live = phase === 'countdown' || phase === 'recording';
@@ -337,7 +343,7 @@ export class RecorderModal extends BaseModal {
             <div class="screen-area">${screenArea}</div>
             <div class="webcam-overlay" data-cam-window style="${this.camWindowStyle()}">
               <video class="webcam-feed" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover;pointer-events:none;"></video>
-              ${phase === 'setup' ? '<div data-cam-resize aria-label="Resize camera window" style="position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,#fff 50%);opacity:.85;"></div>' : ''}
+              ${phase === 'setup' ? this.camHandleHtml() : ''}
             </div>
           </div>
         ` : `
