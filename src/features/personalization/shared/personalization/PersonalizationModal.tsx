@@ -101,6 +101,9 @@ import { isImageEditSupported } from './image-editor/imageEditSupport'
 import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from './DiscoveredAssetGrid'
 import { ResumeProjectBanner } from './ResumeProjectBanner'
 import { SimpleModeWizard } from './guided/SimpleModeWizard'
+import { VideoPracticeAction } from './guided/VideoPracticeAction'
+// @ts-ignore -- untyped JS module; the profile/id contract is tested with the action
+import { videoPracticeProfile } from '../../../../lib/smartsalesLinks.js'
 import { OverlayEditor } from './guided/OverlayEditor'
 import { MediaViewerEmbed } from '../../../../components/modals/MediaViewerEmbed'
 import { saveToRemixAssetLibrary } from '../../lib/remixAssetLibrary'
@@ -826,6 +829,14 @@ export default function PersonalizationModal() {
   // step 2 lets the person pick one.
   const hasGuidedWizard = source?.mediaType !== 'prompt-only' || source?.sourceType === 'studio-project'
   const simpleModeActive = viewMode === 'simple' && guidedApiAvailable && hasGuidedWizard
+
+  // Practice selling this video: the business's own id and the saved project row, when this session has them.
+  // Partial test contexts have no loadedProject; the helper omits anything that is not a real id.
+  const practiceProfile = videoPracticeProfile({
+    clientId: clientForm?.id || selectedClientId || ctx.loadedProject?.clientId || null,
+    videoId: ctx.loadedProject?.id || null,
+    businessName: clientForm?.businessName || clientForm?.name || null,
+  })
 
   // Access mode for this session ('anonymous' on the free landing surface).
   // The server remains the authority; this decides which paid/AI affordances
@@ -1714,6 +1725,7 @@ export default function PersonalizationModal() {
               eligibleModes={eligibleModes}
               mode={mode}
               setMode={setMode}
+              practiceProfile={practiceProfile}
             />
           ) : generation.status === 'error' ? (
             <ErrorView
@@ -1961,6 +1973,7 @@ export function ResultView(props: any) {
     editInImageStudio, editInVideoStudio, publish,
     sharedMediaCount, isVideo, eligibleModes, mode, setMode,
     canPublish = true, canEditInVideoStudio = true, publishNote = '', captions, previewSettings,
+    practiceProfile = null,
   } = props
   // The captions the video was made with become the viewer's transcript (none if it has no captions).
   const viewerTranscript = useMemo(() => captionsToTranscript(captions), [captions])
@@ -2148,6 +2161,8 @@ export function ResultView(props: any) {
               Back to editing
             </button>
           </div>
+          {/* Practice this finished video for the business it was made for. No email, no project change. */}
+          <VideoPracticeAction profile={practiceProfile} />
         </div>
       )}
 
