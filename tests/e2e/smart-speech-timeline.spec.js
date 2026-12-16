@@ -10,7 +10,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { disableTours, watchNetwork, makeTestVideo, verifyMp4 } from './smart-speech-helpers.js';
+import { disableTours, watchNetwork, makeTestVideo, verifyMp4, warmDevServer } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3100';
 const PROVIDER = process.env.SPEECH_PROVIDER || 'piper';
@@ -28,6 +28,7 @@ test(`Smart Speech (${PROVIDER}) in the real Timeline Editor exports an MP4 whos
   const source = makeTestVideo(OUT);
   const context = await browser.newContext({ viewport: { width: 1500, height: 1000 }, acceptDownloads: true });
   await disableTours(context);
+  await warmDevServer(context, APP);
   // Diagnostics only: keep what the sandboxed export runner posts back (type and progress) so a stall can be read, not guessed.
   await context.addInitScript(() => { window.__runnerMsgs = []; window.addEventListener('message', (e) => { const d = e.data; if (d && typeof d === 'object' && d.type && window.__runnerMsgs.length < 400) window.__runnerMsgs.push({ t: Date.now(), type: String(d.type), progress: d.progress, message: d.message ? String(d.message).slice(0, 160) : undefined }); }); });
   const { seen, paid } = watchNetwork(context);

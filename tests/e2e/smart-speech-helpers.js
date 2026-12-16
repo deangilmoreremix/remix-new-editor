@@ -243,3 +243,16 @@ export function loudness(file) {
   const sum = out.slice(out.lastIndexOf('Summary:'));
   return { lufs: Number((/I:\s+(-?[\d.]+) LUFS/.exec(sum) || [])[1]), truePeak: Number((/Peak:\s+(-?[\d.]+) dBFS/.exec(sum.slice(sum.indexOf('True peak'))) || [])[1]), lra: Number((/LRA:\s+([\d.]+) LU/.exec(sum) || [])[1]) };
 }
+
+/**
+ * On a cold Vite dev server the first import of a heavy dependency (onnxruntime-web, first used by the Piper worker) makes Vite
+ * re-optimise and RELOAD the page, which closes the Smart Speech window mid-generation. That is a dev-server artifact (a
+ * production build is bundled ahead of time). Requesting the worker modules once, before the test opens a page, lets Vite finish
+ * optimising first. Harmless against a built site (the requests just 404).
+ */
+export async function warmDevServer(context, app) {
+  for (const f of ['piper.worker.js', 'supertonic.worker.js']) {
+    await context.request.get(`${app}/src/lib/editor/ml/${f}`, { timeout: 60000 }).catch(() => {});
+  }
+  await new Promise((r) => setTimeout(r, 6000));
+}
