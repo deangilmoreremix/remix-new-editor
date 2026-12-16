@@ -157,7 +157,9 @@ export function useSpokenLine() {
           const speech: SpeechTrackInfo | undefined = timing && timing.words?.length
             ? { language: tts.language || 'en', script: String(tts.fallback || tts.text || ''), source: timing.source, verified: !!timing.verified, confidence: timing.confidence, words: timing.words, ...(fit ? { fit: { rate: fit.rate, extendSec: fit.extendSec } } : {}) }
             : undefined
-          await addAudioTrack(new File([blob], `${name.slice(0, 60) || 'Speech'}.${/wav/.test(blob.type) ? 'wav' : /ogg/.test(blob.type) ? 'ogg' : 'mp3'}`, { type: blob.type || 'audio/mpeg' }), 'voiceover', {
+          // the file name becomes a storage object name and shows in network logs, so it never carries the script; the track keeps its readable name
+          await addAudioTrack(new File([blob], `Speech.${/wav/.test(blob.type) ? 'wav' : /ogg/.test(blob.type) ? 'ogg' : 'mp3'}`, { type: blob.type || 'audio/mpeg' }), 'voiceover', {
+            ...(name.trim() ? { name: name.slice(0, 60) } : {}),
             start: startSec,
             ...(fit?.trimStartSec ? { trimStart: fit.trimStartSec } : {}),
             ...(fit?.lengthSec ? { length: fit.lengthSec } : {}),

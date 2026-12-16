@@ -1,0 +1,127 @@
+[
+  {
+    "t": "2026-12-16T11:28:58.777Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-16T11:29:04.626Z",
+    "k": "dialog",
+    "v": "The Piper voice en_US-lessac-medium needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you type stays on your device. Download now?"
+  },
+  {
+    "t": "2026-12-16T11:29:12.663Z",
+    "k": "window: paid-request line",
+    "v": {
+      "status": "pass",
+      "text": "✓ No paid AI used. 1834 requests this session; none to a paid AI service."
+    }
+  },
+  {
+    "t": "2026-12-16T11:29:12.929Z",
+    "k": "dialog",
+    "v": "To check what is actually spoken (wrong name, price, address, missing or repeated words), the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. Download it? If not, noth"
+  },
+  {
+    "t": "2026-12-16T11:29:23.823Z",
+    "k": "window: first listen",
+    "v": {
+      "seconds": 10.987,
+      "dialogs": [
+        "The Piper voice en_US-lessac-medium needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you type stays on your device. Download now?",
+        "To check what is actually spoken (wrong name, price, address, missing or repeated words), the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. Download it? If not, nothing is checked and nothing is shown as passed."
+      ]
+    }
+  },
+  {
+    "t": "2026-12-16T11:29:23.830Z",
+    "k": "window: listen rows (clean line)",
+    "v": [
+      {
+        "id": "heard-agree",
+        "cls": "is-pass",
+        "text": "✓ Heard by an independent listener. The recogniser matched 100% of the words in the script (16 of 16)."
+      },
+      {
+        "id": "heard-missing",
+        "cls": "is-pass",
+        "text": "✓ No words missing. Every word of the script was heard."
+      },
+      {
+        "id": "heard-repeat",
+        "cls": "is-pass",
+        "text": "✓ No repeated words. No word was heard twice in a row."
+      },
+      {
+        "id": "heard-extra",
+        "cls": "is-pass",
+        "text": "✓ No unexpected words. Nothing was heard that is not in the script."
+      },
+      {
+        "id": "say-price",
+        "cls": "is-pass",
+        "text": "✓ Says the price. \"$50\" was heard in the audio."
+      },
+      {
+        "id": "say-url",
+        "cls": "is-pass",
+        "text": "✓ Says the web address. \"acmedental.com\" was heard in the audio."
+      },
+      {
+        "id": "heard-language",
+        "cls": "is-pass",
+        "text": "✓ Spoken in the right language. The words heard look like en."
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T11:29:24.008Z",
+    "k": "window: heard",
+    "v": "The recogniser heard: \"Hi Sarah, welcome to AcneDental. Book your cleaning for $50 at Acmedental.com today.\""
+  },
+  {
+    "t": "2026-12-16T11:29:28.665Z",
+    "k": "window: listen rows (price changed, old audio)",
+    "v": [
+      {
+        "id": "heard-agree",
+        "cls": "is-pass",
+        "text": "✓ Heard by an independent listener. The recogniser matched 94% of the words in the script (15 of 16)."
+      },
+      {
+        "id": "heard-missing",
+        "cls": "is-review",
+        "text": "? No words missing. 1 word in the script were not heard: \"fifteen\". Listen to the line; speak it again if words are skipped."
+      },
+      {
+        "id": "heard-repeat",
+        "cls": "is-pass",
+        "text": "✓ No repeated words. No word was heard twice in a row."
+      },
+      {
+        "id": "heard-extra",
+        "cls": "is-pass",
+        "text": "✓ No unexpected words. One extra word (\"fifty\"), within what the recogniser mishears."
+      },
+      {
+        "id": "say-price",
+        "cls": "is-warn",
+        "text": "! Says the price. the recogniser did not hear \"$15\" (it heard \"Hi Sarah, welcome to AcneDental. Book your cleaning for $50 at Acmedental.com today.\"). Listen to the line. Listen to the line; speak it again if it is wrong."
+      },
+      {
+        "id": "say-url",
+        "cls": "is-pass",
+        "text": "✓ Says the web address. \"acmedental.com\" was heard in the audio."
+      },
+      {
+        "id": "heard-language",
+        "cls": "is-pass",
+        "text": "✓ Spoken in the right language. The words heard look like en."
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T11:29:28.910Z",
+    "k": "console lines",
+    "v": 67
+  }
+]

@@ -1200,7 +1200,7 @@ export type DemoPersonalizeContextValue = {
   exportQa: QaCheck[] | null
   /** The finished file and the line(s) it should say, so the export check can listen to it ("Listen and check" on the finished video). */
   exportListen: { url: string; script: string; language: string } | null
-  addAudioTrack: (file: File, kind: AudioTrackKind, opts?: Partial<Pick<AudioTrack, 'start' | 'length' | 'trimStart' | 'speech' | 'volume'>>) => Promise<boolean>
+  addAudioTrack: (file: File, kind: AudioTrackKind, opts?: Partial<Pick<AudioTrack, 'start' | 'length' | 'trimStart' | 'speech' | 'volume' | 'name'>>) => Promise<boolean>
    removeAudioTrack: (id: string) => void
    /** Adds an animation from the library: over the video, or as an intro/outro for full-frame ones (see preview/libraryAnimations.ts). */
    addLibraryAnimation: (blockId: string, placement?: import('./preview/libraryAnimations').LibraryPlacement) => Promise<void>
@@ -6966,7 +6966,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   useEffect(() => {
     audioTrackCountRef.current = (previewSettings.audioTracks ?? []).length
   }, [previewSettings.audioTracks])
-  const addAudioTrack = useCallback(async (file: File, kind: AudioTrackKind, opts?: Partial<Pick<AudioTrack, 'start' | 'length' | 'trimStart' | 'speech' | 'volume'>>): Promise<boolean> => {
+  const addAudioTrack = useCallback(async (file: File, kind: AudioTrackKind, opts?: Partial<Pick<AudioTrack, 'start' | 'length' | 'trimStart' | 'speech' | 'volume' | 'name'>>): Promise<boolean> => {
     if (audioTrackCountRef.current >= MAX_AUDIO_TRACKS) {
       setPreviewAudioError(`A video holds up to ${MAX_AUDIO_TRACKS} audio tracks. Remove one to add another.`)
       return false
@@ -6975,6 +6975,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     markSessionStarted()
     setPreviewAudioError(null)
     const blobUrl = URL.createObjectURL(file)
+    // the track may be shown under its own name (opts.name) while the file, which becomes a storage object name, stays neutral
     const track = newAudioTrack({ url: blobUrl, name: file.name, kind, ...(opts ?? {}) })
     const audioAsset: PersonalizationAsset = {
       id: `asset_${track.id}`,

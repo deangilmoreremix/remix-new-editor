@@ -1,8 +1,8 @@
 {
   "manifestVersion": 1,
-  "batchId": "batch-mxpxap4p",
-  "createdAt": "2026-12-16T09:23:28.057Z",
-  "exportedAt": "2026-12-16T09:23:45.024Z",
+  "batchId": "batch-mxq1jnhz",
+  "createdAt": "2026-12-16T11:22:24.311Z",
+  "exportedAt": "2026-12-16T11:22:41.239Z",
   "note": "One MP4 per recipient, made in the browser with a free local voice. Spoken text and recipient fields are the data you supplied.",
   "config": {
     "provider": "piper",
@@ -27,14 +27,14 @@
     "running": 0,
     "duplicate": 0,
     "madeThisSession": 3,
-    "wallMs": 16411,
-    "avgVideoMs": 5467,
-    "avgRenderMs": 2399,
-    "avgSpeechMs": 3038,
+    "wallMs": 16251,
+    "avgVideoMs": 5415,
+    "avgRenderMs": 2455,
+    "avgSpeechMs": 2930,
     "speechCacheHits": 0,
     "speechCacheMisses": 3,
     "speechCacheHitRate": 0,
-    "peakHeapMB": 194
+    "peakHeapMB": 199
   },
   "items": [
     {
@@ -43,8 +43,8 @@
       "email": "sarah0@example.test",
       "status": "done",
       "file": "row-2__Maple_Dental.mp4",
-      "bytes": 108739,
-      "sha256": "88e17aecf1e4e0b1c3aeb34819a366bf3207feaef4e7d17765e7d859a462631b",
+      "bytes": 111026,
+      "sha256": "296099b0945bc5a553522b1b654cdcdb9048ace05c95474c05c4ac8b698229a4",
       "spokenText": "Hi Sarah, this video is for Maple Dental.",
       "onScreen": {
         "businessName": "Maple Dental",
@@ -58,7 +58,7 @@
       "modelRevision": "piper-voices@main(unpinned)+vits-web@vendored",
       "speechKey": "2774094ca895433ac4ec17fba2a3915b10dd2081337050131194da47e7404feb",
       "speechCacheHit": false,
-      "speechSec": 2.47,
+      "speechSec": 2.59,
       "qa": {
         "ok": true,
         "summary": {
@@ -111,7 +111,7 @@
             "id": "overflow",
             "label": "Speech fits its scene",
             "status": "pass",
-            "detail": "Ends at 2.67 s of 5.00 s."
+            "detail": "Ends at 2.75 s of 5.00 s."
           },
           {
             "id": "container",
@@ -153,13 +153,13 @@
             "id": "exportSilent",
             "label": "Audio is not silent",
             "status": "pass",
-            "detail": "Level 0.073 (RMS), 53% silent windows."
+            "detail": "Level 0.072 (RMS), 51% silent windows."
           },
           {
             "id": "exportClip",
             "label": "Audio is not clipped",
             "status": "pass",
-            "detail": "Peak 0.63."
+            "detail": "Peak 0.67."
           }
         ]
       },
@@ -174,8 +174,8 @@
         "audioCodec": "aac",
         "durationSec": 5.01,
         "plannedSec": 5,
-        "outputRms": 0.0727,
-        "outputPeak": 0.629,
+        "outputRms": 0.0715,
+        "outputPeak": 0.674,
         "checks": [
           {
             "id": "silent",
@@ -215,25 +215,25 @@
           {
             "id": "exportSilent",
             "status": "pass",
-            "detail": "Level 0.073 (RMS), 53% silent windows."
+            "detail": "Level 0.072 (RMS), 51% silent windows."
           },
           {
             "id": "exportClip",
             "status": "pass",
-            "detail": "Peak 0.63."
+            "detail": "Peak 0.67."
           },
           {
             "id": "outputAudible",
             "status": "pass",
-            "detail": "Audio in the finished file: level 0.073, peak 0.63."
+            "detail": "Audio in the finished file: level 0.072, peak 0.67."
           }
         ]
       },
       "ms": {
-        "speech": 4456,
-        "render": 2610,
+        "speech": 4253,
+        "render": 2963,
         "verify": 30,
-        "total": 7099
+        "total": 7248
       },
       "warnings": [
         "Word timing is estimated, so captions and on-screen timing were not synchronised to the speech."
@@ -245,8 +245,8 @@
       "email": "marcus1@example.test",
       "status": "done",
       "file": "row-3__Blue_Lake_Veterinary.mp4",
-      "bytes": 118566,
-      "sha256": "ea1d5e0bd2bf18cc7d29e44c71451a4ae6c03ad34215f82b553edb1c5bc1eafc",
+      "bytes": 118855,
+      "sha256": "3785291455c72f42d7fca52bdc4ee5f062ba33329738a5cff19cf7107ab022ec",
       "spokenText": "Hi Marcus, this video is for Blue Lake, Veterinary.",
       "onScreen": {
         "businessName": "Blue Lake, Veterinary",
@@ -260,7 +260,7 @@
       "modelRevision": "piper-voices@main(unpinned)+vits-web@vendored",
       "speechKey": "1d5a9eb3611b9f2156d940bc55603eae2fe4f1d379231433857ea78073e7ae18",
       "speechCacheHit": false,
-      "speechSec": 3.13,
+      "speechSec": 3.17,
       "qa": {
         "ok": true,
         "summary": {
@@ -313,7 +313,7 @@
             "id": "overflow",
             "label": "Speech fits its scene",
             "status": "pass",
-            "detail": "Ends at 3.27 s of 5.00 s."
+            "detail": "Ends at 3.41 s of 5.00 s."
           },
           {
             "id": "container",
@@ -355,13 +355,13 @@
             "id": "exportSilent",
             "label": "Audio is not silent",
             "status": "pass",
-            "detail": "Level 0.077 (RMS), 44% silent windows."
+            "detail": "Level 0.073 (RMS), 45% silent windows."
           },
           {
             "id": "exportClip",
             "label": "Audio is not clipped",
             "status": "pass",
-            "detail": "Peak 0.62."
+            "detail": "Peak 0.65."
           }
         ]
       },
@@ -376,8 +376,8 @@
         "audioCodec": "aac",
         "durationSec": 5.01,
         "plannedSec": 5,
-        "outputRms": 0.0763,
-        "outputPeak": 0.621,
+        "outputRms": 0.0729,
+        "outputPeak": 0.649,
         "checks": [
           {
             "id": "silent",
@@ -417,25 +417,25 @@
           {
             "id": "exportSilent",
             "status": "pass",
-            "detail": "Level 0.077 (RMS), 44% silent windows."
+            "detail": "Level 0.073 (RMS), 45% silent windows."
           },
           {
             "id": "exportClip",
             "status": "pass",
-            "detail": "Peak 0.62."
+            "detail": "Peak 0.65."
           },
           {
             "id": "outputAudible",
             "status": "pass",
-            "detail": "Audio in the finished file: level 0.076, peak 0.62."
+            "detail": "Audio in the finished file: level 0.073, peak 0.65."
           }
         ]
       },
       "ms": {
-        "speech": 2374,
-        "render": 2438,
-        "verify": 26,
-        "total": 4839
+        "speech": 2276,
+        "render": 2309,
+        "verify": 27,
+        "total": 4616
       },
       "warnings": [
         "Word timing is estimated, so captions and on-screen timing were not synchronised to the speech."
@@ -447,8 +447,8 @@
       "email": "priya2@example.test",
       "status": "done",
       "file": "row-4__Iron_Anchor_Roofing.mp4",
-      "bytes": 117105,
-      "sha256": "92b35aaa766bb5da0b17a2b46d0837e3a2a95076d35046d5aa7158a991bbeaae",
+      "bytes": 116803,
+      "sha256": "6d06e7736623957565a839de09c1a0468ede77f7aec95d489b9cbd19eb395cd9",
       "spokenText": "Hi Priya, this video is for Iron Anchor Roofing.",
       "onScreen": {
         "businessName": "Iron Anchor Roofing",
@@ -462,7 +462,7 @@
       "modelRevision": "piper-voices@main(unpinned)+vits-web@vendored",
       "speechKey": "4012c2270df7be0931d6d9794a402470419cd6d7cafed32b4af44a4a3415e632",
       "speechCacheHit": false,
-      "speechSec": 3.04,
+      "speechSec": 3.03,
       "qa": {
         "ok": true,
         "summary": {
@@ -515,7 +515,7 @@
             "id": "overflow",
             "label": "Speech fits its scene",
             "status": "pass",
-            "detail": "Ends at 3.14 s of 5.00 s."
+            "detail": "Ends at 3.13 s of 5.00 s."
           },
           {
             "id": "container",
@@ -557,13 +557,13 @@
             "id": "exportSilent",
             "label": "Audio is not silent",
             "status": "pass",
-            "detail": "Level 0.082 (RMS), 47% silent windows."
+            "detail": "Level 0.084 (RMS), 46% silent windows."
           },
           {
             "id": "exportClip",
             "label": "Audio is not clipped",
             "status": "pass",
-            "detail": "Peak 0.64."
+            "detail": "Peak 0.70."
           }
         ]
       },
@@ -578,8 +578,8 @@
         "audioCodec": "aac",
         "durationSec": 5.01,
         "plannedSec": 5,
-        "outputRms": 0.0821,
-        "outputPeak": 0.642,
+        "outputRms": 0.0837,
+        "outputPeak": 0.7,
         "checks": [
           {
             "id": "silent",
@@ -619,25 +619,25 @@
           {
             "id": "exportSilent",
             "status": "pass",
-            "detail": "Level 0.082 (RMS), 47% silent windows."
+            "detail": "Level 0.084 (RMS), 46% silent windows."
           },
           {
             "id": "exportClip",
             "status": "pass",
-            "detail": "Peak 0.64."
+            "detail": "Peak 0.70."
           },
           {
             "id": "outputAudible",
             "status": "pass",
-            "detail": "Audio in the finished file: level 0.082, peak 0.64."
+            "detail": "Audio in the finished file: level 0.084, peak 0.70."
           }
         ]
       },
       "ms": {
-        "speech": 2283,
-        "render": 2149,
-        "verify": 27,
-        "total": 4462
+        "speech": 2260,
+        "render": 2092,
+        "verify": 26,
+        "total": 4380
       },
       "warnings": [
         "Word timing is estimated, so captions and on-screen timing were not synchronised to the speech."
