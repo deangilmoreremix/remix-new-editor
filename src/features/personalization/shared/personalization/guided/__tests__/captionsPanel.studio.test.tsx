@@ -97,6 +97,57 @@ describe('CaptionsPanel: the Caption Studio is the one place to make captions', 
   })
 })
 
+describe('CaptionsPanel: Studio caption typography', () => {
+  const saved = () => (updatePreviewComposition.mock.calls.at(-1)![0].captions as CaptionSettings).studio!.style as unknown as Record<string, unknown>
+  // The mocked provider does not re-render the panel, so each next step reopens it on what was just saved (as the real provider would).
+  const again = () => { const c = updatePreviewComposition.mock.calls.at(-1)![0].captions as CaptionSettings; cleanup(); open(input(), c) }
+  it('shows the controls only for Studio captions', () => {
+    open(input(), withStudio())
+    expect(screen.getByTestId('caption-typography')).not.toBeNull()
+    cleanup()
+    open(input(), normalizeCaptions({ enabled: true, cues: [{ id: 'c1', start: 0, end: 1, text: 'hi there' }], style: {} })!)
+    expect(screen.queryByTestId('caption-typography')).toBeNull()
+  })
+  it('font, letter case, size and letter spacing are saved in the project style', () => {
+    open(input(), withStudio())
+    fireEvent.change(screen.getByTestId('captypo-font'), { target: { value: 'Oswald' } }); again()
+    expect(saved()).toMatchObject({ fontFamily: 'Oswald' })
+    fireEvent.change(screen.getByTestId('captypo-case'), { target: { value: 'title' } }); again()
+    expect(saved()).toMatchObject({ textCase: 'title', uppercase: false })
+    fireEvent.change(screen.getByTestId('captypo-case'), { target: { value: 'upper' } }); again()
+    expect(saved()).toMatchObject({ textCase: 'upper', uppercase: true })
+    fireEvent.change(screen.getByTestId('captypo-size'), { target: { value: '9' } }); again()
+    expect(saved().fontSize).toBe(9)
+    fireEvent.change(screen.getByTestId('captypo-spacing'), { target: { value: '0.1' } }); again()
+    expect(saved().letterSpacing).toBe(0.1)
+    fireEvent.change(screen.getByTestId('captypo-spacing'), { target: { value: '0' } })
+    expect('letterSpacing' in saved()).toBe(false)
+  })
+  it('outline, shadow and background switches write their fields and reveal their settings', () => {
+    open(input(), withStudio({ stroke: true }))
+    fireEvent.change(screen.getByTestId('captypo-outline-width'), { target: { value: '0.12' } }); again()
+    expect(saved().strokeWidth).toBe(0.12)
+    fireEvent.click(screen.getByTestId('captypo-outline')); again()
+    expect(saved().stroke).toBe(false)
+    fireEvent.click(screen.getByTestId('captypo-shadow')); again()
+    expect(saved().shadow).toBe(false)
+    fireEvent.click(screen.getByTestId('captypo-shadow')); again()
+    expect(saved().shadow).toEqual({ color: '#000000', blur: 0.2, distance: 0.05 })
+    fireEvent.click(screen.getByTestId('captypo-background')); again()
+    expect(saved().background).toBe(true)
+    fireEvent.change(screen.getByTestId('captypo-bg-opacity'), { target: { value: '0.5' } })
+    expect(String(saved().backgroundColor)).toMatch(/^rgba\(\d+,\d+,\d+,0\.5\)$/)
+  })
+  it('re-applying the Caption Studio keeps the typography chosen here', async () => {
+    open(input(), withStudio({ letterSpacing: 0.08, textCase: 'upper', strokeWidth: 0.1, shadow: false }))
+    fireEvent.click(screen.getByTestId('captions-open-studio'))
+    await waitFor(() => expect(studio.open).toHaveBeenCalled())
+    act(() => { request().onApply({ captions: [{ text: 'Call', startMs: 0, endMs: 400 }], captionStyle: { fontFamily: 'Anton', fontSize: 7 } }) })
+    await waitFor(() => expect(updatePreviewComposition).toHaveBeenCalled())
+    expect(saved()).toMatchObject({ letterSpacing: 0.08, textCase: 'upper', strokeWidth: 0.1, shadow: false })
+  })
+})
+
 describe('CaptionsPanel: what is made', () => {
   it('can be switched off and on, and removed', () => {
     open(input(), withStudio())

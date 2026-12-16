@@ -6,13 +6,13 @@ import type { StudioCaptions } from '../captions/studioCaptions'
 import { canvasMeasurer } from '../captions/studioMeasure'
 
 /** Hard 8-direction outline (no filters, so it rasterizes reliably in the browser exporter), plus the soft shadow. */
-function textShadow(outlinePx: number, outlineColor: string | null, shadow: { color: string; blur: number; offsetY: number } | null): string | undefined {
+function textShadow(outlinePx: number, outlineColor: string | null, shadow: { color: string; blur: number; offsetY: number; offsetX?: number } | null): string | undefined {
   const parts: string[] = []
   if (outlinePx > 0 && outlineColor) {
     const d = outlinePx
     ;[[-d, -d], [0, -d], [d, -d], [-d, 0], [d, 0], [-d, d], [0, d], [d, d]].forEach(([x, y]) => parts.push(`${x}px ${y}px 0 ${outlineColor}`))
   }
-  if (shadow) parts.push(`0 ${shadow.offsetY}px ${shadow.blur}px ${shadow.color}`)
+  if (shadow) parts.push(`${shadow.offsetX ?? 0}px ${shadow.offsetY}px ${shadow.blur}px ${shadow.color}`)
   return parts.length ? parts.join(', ') : undefined
 }
 
@@ -60,10 +60,10 @@ export const StudioCaptionLine: React.FC<{ studio: StudioCaptions; ms: number; w
           return (
             <div key={`w${i}`} style={{ position: 'absolute', left: w.cx, top: w.cy, width: w.width, height: frame.lineH, transform: `translate(-50%, -50%) scale(${w.scale})` }}>
               {w.box && <div style={{ position: 'absolute', left: w.width / 2 + w.box.x, top: frame.lineH / 2 + w.box.y, width: w.box.w, height: w.box.h, borderRadius: w.box.r, background: w.box.color }} />}
-              <span style={{ ...text, ...(w.weight ? { fontWeight: w.weight, width: '100%', textAlign: 'center' as const } : {}), color: w.color, textShadow: shadow }}>{w.text}</span>
+              <span style={{ ...text, ...(w.weight ? { fontWeight: w.weight, width: '100%', textAlign: 'center' as const } : {}), color: w.color, textShadow: shadow, ...(w.spacingPx ? { letterSpacing: w.spacingPx } : {}) }}>{w.text}</span>
               {w.wipe && (
                 <div style={{ position: 'absolute', ...(w.rtl ? { right: 0 } : { left: 0 }), top: 0, width: w.width * w.wipe.fraction, height: frame.lineH, overflow: 'hidden' }}>
-                  <span style={{ ...text, ...(w.weight ? { fontWeight: w.weight, width: '100%', textAlign: 'center' as const } : {}), ...(w.rtl ? { left: 'auto', right: 0 } : {}), color: w.wipe.color, textShadow: shadow }}>{w.text}</span>
+                  <span style={{ ...text, ...(w.weight ? { fontWeight: w.weight, width: '100%', textAlign: 'center' as const } : {}), ...(w.rtl ? { left: 'auto', right: 0 } : {}), color: w.wipe.color, textShadow: shadow, ...(w.spacingPx ? { letterSpacing: w.spacingPx } : {}) }}>{w.text}</span>
                 </div>
               )}
             </div>

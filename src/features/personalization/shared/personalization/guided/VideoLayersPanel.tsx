@@ -47,6 +47,18 @@ export function VideoLayersPanel({ selectedId: controlledId, onSelectedChange }:
     setUrl('')
   }
 
+  /** Add a clip from the computer: a blob address that lives in this browser tab (nothing is uploaded). */
+  const addFile = (file: File | undefined) => {
+    setMessage(null)
+    if (!file) return
+    if (layers.length >= MAX_VIDEO_LAYERS) return setMessage(`You can add up to ${MAX_VIDEO_LAYERS} video layers. Remove one first.`)
+    if (!file.type.startsWith('video/')) return setMessage('Choose a video file (for example .mp4 or .webm).')
+    const id = nextVideoLayerId(layers)
+    write([...layers, defaultVideoLayer(id, file.name.slice(0, 40) || 'Video layer', URL.createObjectURL(file))])
+    setSelectedId(id)
+    setMessage('Added from your computer. It stays in this browser tab, so add it again after reloading the page.')
+  }
+
   const slider = (id: string, label: string, value: number, min: number, max: number, step: number, onChange: (v: number) => void) => (
     <div>
       <label style={labelStyle} htmlFor={id}>{label}</label>
@@ -69,7 +81,11 @@ export function VideoLayersPanel({ selectedId: controlledId, onSelectedChange }:
             <input data-testid="video-layer-url" aria-label="Link to the extra video" placeholder="https://.../clip.mp4" value={url} onChange={(e) => setUrl(e.target.value)} style={{ ...inputStyle, flex: 1 }} />
             <button type="button" data-testid="video-layer-add" onClick={add} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11, padding: '0 10px' }}>Add</button>
           </div>
-          {message && <p role="alert" data-testid="video-layer-message" style={{ ...hintStyle, margin: 0, color: C.danger }}>{message}</p>}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <label htmlFor="video-layer-file" style={{ ...labelStyle, margin: 0, fontSize: 11 }}>or choose a file</label>
+            <input id="video-layer-file" data-testid="video-layer-file" type="file" accept="video/*" onChange={(e) => { addFile(e.target.files?.[0]); e.target.value = '' }} style={{ ...inputStyle, flex: 1, fontSize: 11 }} />
+          </div>
+          {message && <p role={message.startsWith('Added') ? 'status' : 'alert'} data-testid="video-layer-message" style={{ ...hintStyle, margin: 0, color: message.startsWith('Added') ? C.muted : C.danger }}>{message}</p>}
           {layers.length > 0 && (
             <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 4 }}>
               {layers.map((l) => (

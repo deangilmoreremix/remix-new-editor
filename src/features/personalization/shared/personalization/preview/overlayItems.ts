@@ -44,6 +44,10 @@ export interface OverlayItem {
   h: number
   resize: ItemResizeMode
   rotatable: boolean
+  /** Video layers only: the clip, where its poster frame is taken (seconds into the clip) and the corner radius (fraction of the shorter side). */
+  posterSrc?: string
+  posterTime?: number
+  posterRadius?: number
 }
 
 export interface ItemSettings {
@@ -100,6 +104,7 @@ function videoItem(c: VideoLayer, compW: number): OverlayItem {
     id: c.id, source: 'video', kind: 'video', label: c.name || 'Video', visible: c.visible, locked: !!c.locked,
     x: c.x, y: c.y, rotation: c.rotation, opacity: c.opacity, startFrame: c.startFrame, endFrame: c.endFrame, animationDelay: 0,
     keyframes: c.keyframes, front: !!c.front, w: b.width, h: b.height, resize: 'uniform', rotatable: true,
+    posterSrc: c.src, posterTime: c.trimStart, posterRadius: c.radius,
   }
 }
 

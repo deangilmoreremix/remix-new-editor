@@ -86,7 +86,7 @@ export function isSingleLineBox(widthPx: number, compW: number): boolean {
 /** Style for a plain text layer (headline, tagline, business name, offer). */
 export function layerTextStyle(
   kind: TextStyleKind,
-  opts: { fontSizePx: number; color: string; fontFamily?: string; fontWeight?: number; fontStyle?: 'normal' | 'italic'; align?: TextAlign; singleLine?: boolean; rotation?: number; rtl?: boolean; typography?: LayerTypography; /** Glyph extent for a gradient fill (px, in the units the text is drawn in) when the element is wider than its text. */ ink?: { offsetLeftPx: number; widthPx: number; heightPx: number; scale?: number } },
+  opts: { fontSizePx: number; color: string; fontFamily?: string; fontWeight?: number; fontStyle?: 'normal' | 'italic'; align?: TextAlign; singleLine?: boolean; rotation?: number; rtl?: boolean; typography?: LayerTypography; /** The outline and shadow are drawn by `OutlineStrokeUnderlay` under the text (true stroke), so the text itself carries neither. */ strokeUnderlay?: boolean; /** Glyph extent for a gradient fill (px, in the units the text is drawn in) when the element is wider than its text. */ ink?: { offsetLeftPx: number; widthPx: number; heightPx: number; scale?: number } },
 ): React.CSSProperties {
   const role = ROLE_STYLE[kind]
   const align = opts.align ?? 'center'
@@ -121,7 +121,7 @@ export function layerTextStyle(
     textShadow: TEXT_SHADOW,
     ...(transform ? { transform, transformOrigin: 'center center' } : {}),
     // Opacity, outline, shadow and gradient. Comes last so a customer's shadow replaces the default one.
-    ...(opts.typography ? (typographyCss(opts.typography, opts.fontSizePx, TEXT_SHADOW, opts.singleLine ? undefined : opts.ink) as React.CSSProperties) : {}),
+    ...(opts.typography ? (typographyCss(opts.typography, opts.fontSizePx, TEXT_SHADOW, opts.singleLine ? undefined : opts.ink, opts.strokeUnderlay) as React.CSSProperties) : {}),
   }
 }
 

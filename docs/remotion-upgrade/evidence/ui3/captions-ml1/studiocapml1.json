@@ -1,0 +1,866 @@
+[
+ {
+  "aspect": "9:16",
+  "maxLines": "none",
+  "allWordsSeen": true,
+  "rows": [
+   {
+    "sec": 0.2,
+    "lines": 7,
+    "fontPx": 172.8,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     148.7,
+     369.6,
+     931.4,
+     1881.6
+    ],
+    "exportInk": [
+     150,
+     406,
+     926,
+     1838
+    ],
+    "frameW": 1080
+   },
+   {
+    "sec": 0.6,
+    "lines": 7,
+    "fontPx": 172.8,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     148.7,
+     369.6,
+     931.4,
+     1881.6
+    ],
+    "exportInk": [
+     150,
+     407,
+     926,
+     1838
+    ],
+    "frameW": 1080
+   },
+   {
+    "sec": 1,
+    "lines": 7,
+    "fontPx": 172.8,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     148.7,
+     369.6,
+     931.4,
+     1881.6
+    ],
+    "exportInk": [
+     150,
+     406,
+     926,
+     1838
+    ],
+    "frameW": 1080
+   },
+   {
+    "sec": 1.4,
+    "lines": 7,
+    "fontPx": 172.8,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     148.7,
+     369.6,
+     931.4,
+     1881.6
+    ],
+    "exportInk": [
+     150,
+     406,
+     926,
+     1838
+    ],
+    "frameW": 1080
+   },
+   {
+    "sec": 1.8,
+    "lines": 7,
+    "fontPx": 172.8,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     148.7,
+     369.6,
+     931.4,
+     1881.6
+    ],
+    "exportInk": [
+     150,
+     406,
+     926,
+     1838
+    ],
+    "frameW": 1080
+   },
+   {
+    "sec": 2.2,
+    "lines": 7,
+    "fontPx": 172.8,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     148.7,
+     369.6,
+     931.4,
+     1881.6
+    ],
+    "exportInk": [
+     150,
+     406,
+     926,
+     1838
+    ],
+    "frameW": 1080
+   },
+   {
+    "sec": 2.6,
+    "lines": 7,
+    "fontPx": 172.8,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     148.7,
+     369.6,
+     931.4,
+     1881.6
+    ],
+    "exportInk": [
+     150,
+     406,
+     926,
+     1838
+    ],
+    "frameW": 1080
+   },
+   {
+    "sec": 3,
+    "lines": 7,
+    "fontPx": 172.8,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     148.7,
+     369.6,
+     931.4,
+     1881.6
+    ],
+    "exportInk": [
+     150,
+     406,
+     926,
+     1838
+    ],
+    "frameW": 1080
+   },
+   {
+    "sec": 3.4,
+    "lines": 7,
+    "fontPx": 172.8,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     148.7,
+     369.6,
+     931.4,
+     1881.6
+    ],
+    "exportInk": [
+     150,
+     406,
+     926,
+     1838
+    ],
+    "frameW": 1080
+   },
+   {
+    "sec": 3.8,
+    "lines": 7,
+    "fontPx": 172.8,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     148.7,
+     369.6,
+     931.4,
+     1881.6
+    ],
+    "exportInk": [
+     150,
+     406,
+     926,
+     1838
+    ],
+    "frameW": 1080
+   },
+   {
+    "sec": 4.2,
+    "lines": 7,
+    "fontPx": 172.8,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     148.7,
+     369.6,
+     931.4,
+     1881.6
+    ],
+    "exportInk": [
+     150,
+     406,
+     926,
+     1838
+    ],
+    "frameW": 1080
+   }
+  ]
+ },
+ {
+  "aspect": "9:16",
+  "maxLines": 1,
+  "allWordsSeen": true,
+  "rows": [
+   {
+    "sec": 0.2,
+    "lines": 1,
+    "fontPx": 172.8,
+    "text": "We fix",
+    "domUnion": [
+     269.8,
+     1466.4,
+     810.2,
+     1682.4
+    ],
+    "exportInk": [
+     274,
+     1502,
+     807,
+     1638
+    ],
+    "frameW": 1080
+   },
+   {
+    "sec": 0.6,
+    "lines": 1,
+    "fontPx": 172.8,
+    "text": "We fix",
+    "domUnion": [
+     269.8,
+     1466.4,
+     810.2,
+     1682.4
+    ],
+    "exportInk": [
+     274,
+     1503,
+     807,
+     1638
+    ],
+    "frameW": 1080
+   },
+   {
+    "sec": 1,
+    "lines": 1,
+    "fontPx": 172.8,
+    "text": "heating",
+    "domUnion": [
+     214,
+     1466.4,
+     866,
+     1682.4
+    ],
+    "exportInk": [
+     224,
+     1502,
+     856,
+     1673
+    ],
+    "frameW": 1080
+   },
+   {
+    "sec": 1.4,
+    "lines": 1,
+    "fontPx": 172.8,
+    "text": "and",
+    "domUnion": [
+     379.2,
+     1466.4,
+     700.8,
+     1682.4
+    ],
+    "exportInk": [
+     385,
+     1510,
+     691,
+     1638
+    ],
+    "frameW": 1080
+   },
+   {
+    "sec": 1.8,
+    "lines": 1,
+    "fontPx": 172.8,
+    "text": "cooling",
+    "domUnion": [
+     222.5,
+     1466.4,
+     857.5,
+     1682.4
+    ],
+    "exportInk": [
+     229,
+     1502,
+     848,
+     1673
+    ],
+    "frameW": 1080
+   },
+   {
+    "sec": 2.2,
+    "lines": 1,
+    "fontPx": 172.8,
+    "text": "the same",
+    "domUnion": [
+     148.7,
+     1466.4,
+     931.4,
+     1682.4
+    ],
+    "exportInk": [
+     150,
+     1510,
+     926,
+     1638
+    ],
+    "frameW": 1080
+   },
+   {
+    "sec": 2.6,
+    "lines": 1,
+    "fontPx": 172.8,
+    "text": "the same",
+    "domUnion": [
+     148.7,
+     1466.4,
+     931.4,
+     1682.4
+    ],
+    "exportInk": [
+     150,
+     1510,
+     926,
+     1638
+    ],
+    "frameW": 1080
+   },
+   {
+    "sec": 3,
+    "lines": 1,
+    "fontPx": 172.8,
+    "text": "day you",
+    "domUnion": [
+     203,
+     1466.4,
+     876.9,
+     1682.4
+    ],
+    "exportInk": [
+     209,
+     1510,
+     868,
+     1672
+    ],
+    "frameW": 1080
+   },
+   {
+    "sec": 3.4,
+    "lines": 1,
+    "fontPx": 172.8,
+    "text": "day you",
+    "domUnion": [
+     203,
+     1466.4,
+     876.9,
+     1682.4
+    ],
+    "exportInk": [
+     209,
+     1510,
+     867,
+     1672
+    ],
+    "frameW": 1080
+   },
+   {
+    "sec": 3.8,
+    "lines": 1,
+    "fontPx": 172.8,
+    "text": "call us",
+    "domUnion": [
+     264.7,
+     1466.4,
+     815.4,
+     1682.4
+    ],
+    "exportInk": [
+     271,
+     1510,
+     810,
+     1638
+    ],
+    "frameW": 1080
+   },
+   {
+    "sec": 4.2,
+    "lines": 1,
+    "fontPx": 172.8,
+    "text": "call us",
+    "domUnion": [
+     264.7,
+     1466.4,
+     815.4,
+     1682.4
+    ],
+    "exportInk": [
+     271,
+     1510,
+     810,
+     1638
+    ],
+    "frameW": 1080
+   }
+  ]
+ },
+ {
+  "aspect": "16:9",
+  "maxLines": "none",
+  "allWordsSeen": true,
+  "rows": [
+   {
+    "sec": 0.2,
+    "lines": 2,
+    "fontPx": 97.2,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     234.3,
+     764.1,
+     1685.7,
+     1007.1
+    ],
+    "exportInk": [
+     237,
+     785,
+     1683,
+     1002
+    ],
+    "frameW": 1920
+   },
+   {
+    "sec": 0.6,
+    "lines": 2,
+    "fontPx": 97.2,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     234.3,
+     764.1,
+     1685.7,
+     1007.1
+    ],
+    "exportInk": [
+     237,
+     785,
+     1683,
+     1002
+    ],
+    "frameW": 1920
+   },
+   {
+    "sec": 1,
+    "lines": 2,
+    "fontPx": 97.2,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     234.3,
+     764.1,
+     1685.7,
+     1007.1
+    ],
+    "exportInk": [
+     237,
+     785,
+     1683,
+     1002
+    ],
+    "frameW": 1920
+   },
+   {
+    "sec": 1.4,
+    "lines": 2,
+    "fontPx": 97.2,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     234.3,
+     764.1,
+     1685.7,
+     1007.1
+    ],
+    "exportInk": [
+     237,
+     785,
+     1683,
+     1002
+    ],
+    "frameW": 1920
+   },
+   {
+    "sec": 1.8,
+    "lines": 2,
+    "fontPx": 97.2,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     234.3,
+     764.1,
+     1685.7,
+     1007.1
+    ],
+    "exportInk": [
+     237,
+     785,
+     1683,
+     1002
+    ],
+    "frameW": 1920
+   },
+   {
+    "sec": 2.2,
+    "lines": 2,
+    "fontPx": 97.2,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     234.3,
+     764.1,
+     1685.7,
+     1007.1
+    ],
+    "exportInk": [
+     237,
+     785,
+     1683,
+     1002
+    ],
+    "frameW": 1920
+   },
+   {
+    "sec": 2.6,
+    "lines": 2,
+    "fontPx": 97.2,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     234.3,
+     764.1,
+     1685.7,
+     1007.1
+    ],
+    "exportInk": [
+     237,
+     785,
+     1683,
+     1002
+    ],
+    "frameW": 1920
+   },
+   {
+    "sec": 3,
+    "lines": 2,
+    "fontPx": 97.2,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     234.3,
+     764.1,
+     1685.7,
+     1007.1
+    ],
+    "exportInk": [
+     237,
+     785,
+     1683,
+     1002
+    ],
+    "frameW": 1920
+   },
+   {
+    "sec": 3.4,
+    "lines": 2,
+    "fontPx": 97.2,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     234.3,
+     764.1,
+     1685.7,
+     1007.1
+    ],
+    "exportInk": [
+     237,
+     785,
+     1683,
+     1002
+    ],
+    "frameW": 1920
+   },
+   {
+    "sec": 3.8,
+    "lines": 2,
+    "fontPx": 97.2,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     234.3,
+     764.1,
+     1685.7,
+     1007.1
+    ],
+    "exportInk": [
+     237,
+     785,
+     1683,
+     1002
+    ],
+    "frameW": 1920
+   },
+   {
+    "sec": 4.2,
+    "lines": 2,
+    "fontPx": 97.2,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     234.3,
+     764.1,
+     1685.7,
+     1007.1
+    ],
+    "exportInk": [
+     237,
+     785,
+     1683,
+     1002
+    ],
+    "frameW": 1920
+   }
+  ]
+ },
+ {
+  "aspect": "16:9",
+  "maxLines": 1,
+  "allWordsSeen": true,
+  "rows": [
+   {
+    "sec": 0.2,
+    "lines": 1,
+    "fontPx": 63.9,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     149.1,
+     845.6,
+     1770.9,
+     925.6
+    ],
+    "exportInk": [
+     151,
+     860,
+     1769,
+     923
+    ],
+    "frameW": 1920
+   },
+   {
+    "sec": 0.6,
+    "lines": 1,
+    "fontPx": 63.9,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     149.1,
+     845.6,
+     1770.9,
+     925.6
+    ],
+    "exportInk": [
+     151,
+     860,
+     1769,
+     923
+    ],
+    "frameW": 1920
+   },
+   {
+    "sec": 1,
+    "lines": 1,
+    "fontPx": 63.9,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     149.1,
+     845.6,
+     1770.9,
+     925.6
+    ],
+    "exportInk": [
+     151,
+     860,
+     1769,
+     923
+    ],
+    "frameW": 1920
+   },
+   {
+    "sec": 1.4,
+    "lines": 1,
+    "fontPx": 63.9,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     149.1,
+     845.6,
+     1770.9,
+     925.6
+    ],
+    "exportInk": [
+     151,
+     860,
+     1769,
+     923
+    ],
+    "frameW": 1920
+   },
+   {
+    "sec": 1.8,
+    "lines": 1,
+    "fontPx": 63.9,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     149.1,
+     845.6,
+     1770.9,
+     925.6
+    ],
+    "exportInk": [
+     151,
+     860,
+     1769,
+     923
+    ],
+    "frameW": 1920
+   },
+   {
+    "sec": 2.2,
+    "lines": 1,
+    "fontPx": 63.9,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     149.1,
+     845.6,
+     1770.9,
+     925.6
+    ],
+    "exportInk": [
+     151,
+     860,
+     1769,
+     923
+    ],
+    "frameW": 1920
+   },
+   {
+    "sec": 2.6,
+    "lines": 1,
+    "fontPx": 63.9,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     149.1,
+     845.6,
+     1770.9,
+     925.6
+    ],
+    "exportInk": [
+     151,
+     860,
+     1769,
+     923
+    ],
+    "frameW": 1920
+   },
+   {
+    "sec": 3,
+    "lines": 1,
+    "fontPx": 63.9,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     149.1,
+     845.6,
+     1770.9,
+     925.6
+    ],
+    "exportInk": [
+     151,
+     860,
+     1769,
+     923
+    ],
+    "frameW": 1920
+   },
+   {
+    "sec": 3.4,
+    "lines": 1,
+    "fontPx": 63.9,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     149.1,
+     845.6,
+     1770.9,
+     925.6
+    ],
+    "exportInk": [
+     151,
+     860,
+     1769,
+     923
+    ],
+    "frameW": 1920
+   },
+   {
+    "sec": 3.8,
+    "lines": 1,
+    "fontPx": 63.9,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     149.1,
+     845.6,
+     1770.9,
+     925.6
+    ],
+    "exportInk": [
+     151,
+     860,
+     1769,
+     923
+    ],
+    "frameW": 1920
+   },
+   {
+    "sec": 4.2,
+    "lines": 1,
+    "fontPx": 63.9,
+    "text": "We fix heating and cooling the same day you call us",
+    "domUnion": [
+     149.1,
+     845.6,
+     1770.9,
+     925.6
+    ],
+    "exportInk": [
+     151,
+     860,
+     1769,
+     923
+    ],
+    "frameW": 1920
+   }
+  ]
+ }
+]

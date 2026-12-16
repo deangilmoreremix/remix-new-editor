@@ -214,9 +214,29 @@ export function typographyCss(
   fontSizePx: number,
   defaultShadow: string,
   ink?: { offsetLeftPx: number; widthPx: number; heightPx: number; scale?: number },
+  /** The outline and the shadow are drawn by a true-stroke SVG copy under the text (`OutlineStrokeUnderlay`): the text itself carries neither. */
+  strokeUnderlay?: boolean,
 ): Record<string, string | number> {
   const css: Record<string, string | number> = {}
   if (!t) return css
+  if (strokeUnderlay && t.outline) {
+    css.textShadow = 'none'
+    if (t.gradient) {
+      const g = t.gradient
+      css.backgroundImage = `linear-gradient(${g.angle}deg, ${g.from}, ${g.to})`
+      css.WebkitBackgroundClip = 'text'
+      css.backgroundClip = 'text'
+      css.WebkitTextFillColor = 'transparent'
+      css.color = 'transparent'
+      if (ink) {
+        const k = ink.scale ?? 1
+        css.backgroundRepeat = 'no-repeat'
+        css.backgroundSize = `${(ink.widthPx * k).toFixed(2)}px ${(ink.heightPx * k).toFixed(2)}px`
+        css.backgroundPosition = `${(ink.offsetLeftPx * k).toFixed(2)}px 0px`
+      }
+    }
+    return css
+  }
   // The text's own opacity is NOT set here: the exporter fades each draw operation (text, every shadow of a ring) on its own, so a text with a
   // ring or a shadow came out far brighter than the preview. The caller wraps the text in `TextOpacityGroup` instead, which the exporter
   // composes as one group (verified in the real export, slice-typo2.md), so a translucent text has the same ring, shadow and gradient as an opaque one.
@@ -291,6 +311,20 @@ export function outlineUnderlayCss(t: LayerTypography, fontSizePx: number): Reco
     filter: 'none',
     pointerEvents: 'none',
   }
+}
+
+/**
+ * The drop shadow of outlined text drawn with a stroke underlay, as a CSS `filter` for the SVG copy (the shadow is then the shadow of the
+ * outlined letters, under them). Undefined = none. Blur is the shadow's radius, halved for the filter's standard deviation.
+ */
+export function strokeUnderlayShadowFilter(t: LayerTypography, fontSizePx: number, defaultShadow: string): string | undefined {
+  const sh = t.shadow
+  if (sh) {
+    if (sh.distance === 0 && sh.softness === 0) return undefined
+    const offset = sh.distance * fontSizePx * 0.7071
+    return `drop-shadow(${offset.toFixed(2)}px ${offset.toFixed(2)}px ${(sh.softness * fontSizePx * 0.5).toFixed(2)}px ${sh.color})`
+  }
+  return defaultShadow === 'none' ? undefined : DEFAULT_DROP_SHADOW
 }
 
 export interface TextBackgroundShape {
