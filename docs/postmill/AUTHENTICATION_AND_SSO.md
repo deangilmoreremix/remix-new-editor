@@ -16,12 +16,12 @@ Goal: existing SmartVideo customers open the shared Postmill service from smartv
 | Claim | Evidence | Limit |
 |---|---|---|
 | Handoff function: entitlement, verified email, signature, TTL, config errors | `netlify/functions/__tests__/postmill-session.test.js`; ran in both repos on 2026-12-16 as part of a 43-test run, all passing | unit tests with fake Clerk |
-| Broker token and identity logic, namespacing, one app cannot mint the other's identities | `services/postmill/broker/test/broker.test.mjs`, 7 tests, pass in both repos on 2026-12-16 | no network, no real Clerk |
+| Broker token and identity logic, namespacing, one app cannot mint the other's identities | `services/postmill/broker/test/broker.test.mjs`, 10 tests (3 cover replay), pass in both repos on 2026-12-16 | no network, no real Clerk |
 | Real upstream Postmill accepts the broker as its generic OIDC provider | `docs/integrations/evidence/postmill-sso-loggedin.png` (landed in Postmill's first-run setup; stored `providerId = smartvid:user_QA1`) | simulated host app, local self-signed TLS proxy, not deployed |
 | Real Clerk session -> handoff -> Postmill | **Not run.** No Clerk sign-in against a deployed handoff, no entitlement check on real accounts | blocked on deployment and approval to use QA accounts |
 
 ## Known gaps (stated, not hidden)
-- **No replay protection:** the handoff carries a `jti`, but the broker source has no used-token store; only the 60 s expiry limits reuse.
+- **Replay protection is per process:** the broker requires a `jti` of at least 16 characters on the handoff token and refuses a second use (`replayed`), and each OIDC authorization code is single use (`invalid_grant` on the second exchange). Both stores are in memory (`createReplayGuard` in `services/postmill/broker/src/tokens.mjs`, fail-closed when full, entries dropped after expiry). They are not shared between instances and are lost on restart; a multi-instance deployment needs sticky routing or a shared store. Verified locally in `evidence/backend-e2e/README.md`.
 - **Session re-validation:** Postmill's own session cookie is long-lived (about one year per the architecture record); there is no re-check against Clerk or entitlements, and no revocation path. Not built.
 - **Org/workspace mapping and permissions** (agency, client, member roles): not designed or built; `org` is passed through but unused by Postmill.
 - First-time SSO users are asked for a company name by Postmill; no pre-provisioning step exists.

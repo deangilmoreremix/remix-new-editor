@@ -28,8 +28,26 @@
 | `SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS` | carried patch | empty by default: **0 social providers register** |
 | `MAIN_URL`, `FRONTEND_URL`, `NEXT_PUBLIC_BACKEND_URL`, `BACKEND_INTERNAL_URL`, `JWT_SECRET`, `REDIS_URL`, `UPLOAD_DIRECTORY`, `USE_INNGEST`, Inngest event/signing keys, `INNGEST_DEV` | upstream (`docker-compose.yaml`, `docs/operations-guide/configuration.md`) | provider credentials and AI keys are per-organization in the app, not env vars |
 | `SSRF_ALLOWED_PRIVATE_CIDRS` | upstream | used locally only with a loopback proxy; **must not be set in production** |
+| `SMARTVIDEO_FRAME_ANCESTORS` | carried patch `0004-smartvideo-frame-ancestors.patch` (Postmill frontend, **build time**) | unset = upstream default `frame-ancestors 'none'` (cannot be framed). Comma-separated exact origins that may embed Postmill. See "Embedding Postmill in a host page" |
 
 `start.sh` mentions an `env.example`; **no such file exists** in the repository. Writing one is open work.
+
+## Embedding Postmill in a host page (frame-ancestors)
+Upstream Postmill sends `Content-Security-Policy: frame-ancestors 'none'` from the Next.js frontend (`apps/frontend/next.config.ts`) and sends no `X-Frame-Options`. The Social pages of both host apps put Postmill in an iframe (`<postmill>/sso/handoff?token=...`), so a deployment must allow exactly the host origins. Patch `0004-smartvideo-frame-ancestors.patch` does this and nothing else.
+
+- **Variable:** `SMARTVIDEO_FRAME_ANCESTORS`, comma-separated, for example `https://smartvid.app,https://go.smartvid.app`.
+- **Build time, not runtime.** Next bakes `headers()` into `.next/routes-manifest.json` during `next build`. Changing the variable needs a rebuild of the frontend (the same applies to `NEXT_PUBLIC_*` variables).
+- **Unset or empty:** header is exactly `frame-ancestors 'none'` (upstream behaviour, deny).
+- **Set:** header becomes `frame-ancestors 'self' <origin> <origin>`. No `X-Frame-Options` is emitted (upstream emits none; `ALLOW-FROM` is obsolete and `SAMEORIGIN` would contradict the list).
+- **Accepted entries:** `https://` origins with a dotted host name, plus `http://localhost` (any port) for development. Normalised through `URL.origin` and de-duplicated; at most 10.
+- **Rejected entries** (dropped with a `console.warn`, the rest still apply; if none survive the result is `'none'`): `*` or any wildcard host, `http://` other than localhost, `data:`/`blob:`/`javascript:` and other schemes, credentials, a path other than `/`, query or fragment, single-label or IP-literal https hosts, whitespace, quotes, semicolons and other CSP syntax characters.
+- **Test:** `apps/frontend/src/frame-ancestors.spec.ts` (27 tests, added to `apps/frontend/vitest.config.ts` by the patch).
+- **Verified in Chromium** (`evidence/backend-e2e/README.md`): a page on a listed origin renders the Postmill login in an iframe; an unlisted origin, an unlisted port on a listed host, and a default (unset) build are all blocked by the browser with the `frame-ancestors` violation.
+- **Host side:** remix production sends no `frame-src` restriction (see the comment in `vite.config`); OpenHiggsBolt `middleware.js` appends the https origin of `POSTMILL_URL` to `frame-src`. Both therefore already allow framing the Postmill origin; the Postmill origin must be the same value as `POSTMILL_URL`.
+- **Cookies in the iframe:** Postmill sets `auth`, `refresh_token` and `csrf_token` as `Secure; SameSite=None; Domain=.<registrable domain>`. With the planned hosts (`smartvid.app`, `go.smartvid.app`) and `social.smartvid.app` the iframe is same-site, so SameSite and third-party-cookie blocking do not apply. A host on a different registrable domain (for example a `*.netlify.app` deploy preview) would be cross-site and its Postmill cookies are third-party cookies: that case was **not** tested under Chromium's third-party-cookie blocking and should be expected to fail. For such hosts use the top-level path (open Postmill in a new tab or redirect), not the iframe.
+- **Login is a popup:** Postmill's "Sign in with SmartVideo" opens a popup to the broker's `/sso/authorize` and reports completion through `localStorage`. The iframe handoff therefore ends on Postmill's sign-in page and needs one click; it is not silent. Popup blockers apply.
+- **Backend origin:** the browser must reach the Postmill backend on its own origin (for example `https://api.social.smartvid.app`), set as `NEXT_PUBLIC_BACKEND_URL` **at frontend build time**. With a path prefix such as `https://social.smartvid.app/api` the AI Designer socket.io client requests `/socket.io` on the frontend and namespace `/api/ai-designer`, and fails with `Invalid namespace` (observed).
+- **Registration:** the Postmill sign-in page also shows the e-mail/password sign-up form (`/auth/can-register` returned `{"register":true}` locally). Set `DISABLE_REGISTRATION=true` in production so SSO is the only way in.
 
 ## Undecided (not evaluated)
 - Hosting runtime: Beam, other scale-to-zero platforms, an always-on VM/container. No WebSocket, streaming, cold-start, shutdown or idle-cost measurement exists. See `COST_AND_INFRASTRUCTURE_REPORT.md`.

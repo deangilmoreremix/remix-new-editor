@@ -1605,6 +1605,187 @@
           "src/shared/personalization/__tests__/provenanceWiring.test.ts"
         ]
       }
+    },
+    {
+      "id": "PM-SV-pm17-dialog-real-render",
+      "title": "PM-17: original Bulk Create dialog drives the real renderer (10 MP4s) on a local rig",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "browser-verified",
+        "verifiedWith": "real Chromium, upstream Postmill build, real exportPersonalizedVideo and IndexedDB batch store; 10 real H.264+AAC MP4s per repo (distinct sha256, full decode, 0 paid requests); cancel, reload resume, selective retry, edited re-render",
+        "note": "Local rig only: upload sink, signing key, Postmill login, media allow-list and assets are throwaway or synthetic. Editor UI not opened. Not production proof; PM-18 through the dialog still open.",
+        "targets": [
+          {
+            "file": "services/postmill/bridge/src/runner.ts",
+            "symbol": "QueueCountsLike"
+          }
+        ],
+        "tests": [
+          "services/postmill/bridge/test/runner.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/pm17-remix/README.md"
+        ]
+      },
+      "remix": {
+        "status": "browser-verified",
+        "verifiedWith": "real Chromium, real renderer, 10 MP4s through the original dialog",
+        "targets": [
+          {
+            "file": "src/features/personalization/shared/personalization/postmillHostEngine.ts",
+            "symbol": "createPostmillHostEngine"
+          }
+        ],
+        "tests": [
+          "src/features/personalization/shared/personalization/__tests__/postmillHostEngine.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/pm17-remix/contact-sheet.jpg"
+        ]
+      },
+      "ohb": {
+        "status": "browser-verified",
+        "verifiedWith": "real Chromium, real renderer, 10 MP4s through the original dialog",
+        "targets": [
+          {
+            "file": "src/shared/personalization/postmillBatchBridge.ts",
+            "symbol": "PersistentBridgeDeps"
+          }
+        ],
+        "tests": [
+          "src/shared/personalization/__tests__/postmillBatchBridge.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/pm17-ohb/pm17-contact-sheet-rows-01-05-16x9.jpg"
+        ]
+      }
+    },
+    {
+      "id": "PM-SV-frame-ancestors",
+      "title": "Env-driven frame-ancestors patch for embedding Postmill (default deny)",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "integrated",
+        "note": "Verified in a real Chromium against a scratch build (listed origin loads; unlisted, different-port and unset builds are blocked). The patch's own 27-test spec lives inside the patch, not in this repo, so this scope is capped at integrated. Cross-site cookies under third-party-cookie blocking not run.",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0004-smartvideo-frame-ancestors.patch",
+            "symbol": "SMARTVIDEO_FRAME_ANCESTORS"
+          }
+        ]
+      },
+      "remix": {
+        "status": "integrated",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0004-smartvideo-frame-ancestors.patch",
+            "symbol": "SMARTVIDEO_FRAME_ANCESTORS"
+          }
+        ]
+      },
+      "ohb": {
+        "status": "integrated",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0004-smartvideo-frame-ancestors.patch",
+            "symbol": "SMARTVIDEO_FRAME_ANCESTORS"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PM-SV-sso-e2e-local",
+      "title": "SSO handoff, broker and Postmill OIDC end to end locally (simulated Clerk) with replay guard",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "integration-tested",
+        "verifiedWith": "real broker and real Postmill OIDC flow in a real browser; Clerk simulated over HTTPS; throwaway keys, local Postgres",
+        "note": "No live Clerk. Replay guard is in memory per process. Setup wizard and first-login prompts still need a decision.",
+        "targets": [
+          {
+            "file": "services/postmill/broker/src/tokens.mjs",
+            "symbol": "jti"
+          }
+        ],
+        "tests": [
+          "services/postmill/broker/test/broker.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/backend-e2e/README.md"
+        ]
+      },
+      "remix": {
+        "status": "integration-tested",
+        "targets": [
+          {
+            "file": "netlify/functions/postmill-session.js",
+            "symbol": "signHandoffJwt"
+          }
+        ],
+        "tests": [
+          "netlify/functions/__tests__/postmill-session.test.js"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/backend-e2e/README.md"
+        ]
+      },
+      "ohb": {
+        "status": "integration-tested",
+        "targets": [
+          {
+            "file": "netlify/functions/postmill-session.js",
+            "symbol": "signHandoffJwt"
+          }
+        ],
+        "tests": [
+          "netlify/functions/__tests__/postmill-session.test.js"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/backend-e2e/README.md"
+        ]
+      }
+    },
+    {
+      "id": "PM-SV-original-features-local",
+      "title": "Original Postmill features run locally in a real browser (Designer, video editor, composer, calendar draft, campaigns, brand, analytics, inbox)",
+      "category": "Original Postmill",
+      "shared": {
+        "status": "integrated",
+        "note": "Opened and operated against a local build with no AI key and no providers. Server video render, AI Designer calls, AI studios, stock, analytics data and inbox replies were NOT run. Publishing is prevented by the Inngest function filter (29 of 74 functions registered); the Post now button was not exercised and no live Inngest was run.",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0001-smartvideo-publish-gate.patch",
+            "symbol": "post-publish"
+          }
+        ],
+        "evidence": [
+          "docs/postmill/evidence/backend-e2e/README.md"
+        ]
+      },
+      "remix": {
+        "status": "integrated",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0001-smartvideo-publish-gate.patch",
+            "symbol": "post-publish"
+          }
+        ],
+        "evidence": [
+          "docs/postmill/evidence/backend-e2e/README.md"
+        ]
+      },
+      "ohb": {
+        "status": "integrated",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0001-smartvideo-publish-gate.patch",
+            "symbol": "post-publish"
+          }
+        ],
+        "evidence": [
+          "docs/postmill/evidence/backend-e2e/README.md"
+        ]
+      }
     }
   ]
 }
