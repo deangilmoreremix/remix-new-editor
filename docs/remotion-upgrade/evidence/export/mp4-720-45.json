@@ -1,0 +1,17 @@
+{
+ "opts": {
+  "aspect": "4:5",
+  "seconds": 2,
+  "scale": 0.6667,
+  "tag": "mp4-720-45"
+ },
+ "seconds": 1.878,
+ "ok": true,
+ "ext": "mp4",
+ "mime": "video/mp4",
+ "warning": null,
+ "ms": 1863,
+ "bytes": 114436,
+ "frames": 60,
+ "fps": 30
+}

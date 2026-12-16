@@ -352,7 +352,7 @@ export function NavBar({ brand, logo, logoAlt, links, loginLabel, loginUrl, ctaL
       <a className="pk-brand" href="#top">{logoUrl ? <img src={logoUrl} alt={t(logoAlt) || ''} width="34" height="34" /> : null}<span>{t(brand)}</span></a>
       <ul className="pk-nav-links">
         {asList(links).map((l, i) => (
-          <li key={i}>{safeUrl(l.url) ? <SafeLink href={l.url}>{t(l.label)}</SafeLink> : <span>{t(l.label)}</span>}</li>
+          <li key={i}>{safeUrl(l.url) ? <SafeLink href={l.url}>{t(l.label)}</SafeLink> : anchor(l.url) ? <a href={anchor(l.url)}>{t(l.label)}</a> : <span>{t(l.label)}</span>}</li>
         ))}
       </ul>
       <div className="pk-nav-right">

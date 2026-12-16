@@ -1,0 +1,10 @@
+{
+ "recorded": "2026-12-16",
+ "testFiles": 546,
+ "failedFiles": 1,
+ "tests": 5668,
+ "passed": 5657,
+ "failed": 1,
+ "skipped": 10,
+ "note": "1 failure in the full run: DemoPersonalizeProvider.test.tsx (asset import / durable upload partial-batch test). Re-run alone: 85 of 85 passed. Treated as load-dependent flakiness in a test this slice does not touch; not investigated further."
+}

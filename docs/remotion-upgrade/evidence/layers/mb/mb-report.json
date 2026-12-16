@@ -1,0 +1,51 @@
+[
+ {
+  "id": "shape-off",
+  "ext": "mp4",
+  "exportMs": 3229,
+  "frames": 60,
+  "fps": 30
+ },
+ {
+  "id": "shape-blur",
+  "ext": "mp4",
+  "exportMs": 17699,
+  "frames": 60,
+  "fps": 30
+ },
+ {
+  "id": "shape-trail",
+  "ext": "mp4",
+  "exportMs": 3504,
+  "frames": 60,
+  "fps": 30
+ },
+ {
+  "id": "lottie-off",
+  "ext": "mp4",
+  "exportMs": 2697,
+  "frames": 60,
+  "fps": 30
+ },
+ {
+  "id": "lottie-blur",
+  "ext": "mp4",
+  "exportMs": 19259,
+  "frames": 60,
+  "fps": 30
+ },
+ {
+  "id": "text-off",
+  "ext": "mp4",
+  "exportMs": 1860,
+  "frames": 60,
+  "fps": 30
+ },
+ {
+  "id": "text-blur",
+  "ext": "mp4",
+  "exportMs": 21168,
+  "frames": 60,
+  "fps": 30
+ }
+]

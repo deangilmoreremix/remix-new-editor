@@ -176,7 +176,7 @@ export function normalizeCustomer(raw, kind, extra = {}) {
     // a row imported in the Personalize hub / contact importer: { firstName, lastName, email, phone, company, title, city }
     const n = splitName(raw.name);
     Object.assign(c.tokens, { firstname: first(raw.firstName, raw.firstname, n.firstname), lastname: first(raw.lastName, raw.lastname, n.lastname), company: first(raw.company), role: first(raw.title, raw.role), city: first(raw.city, raw.location), companylogo: httpsUrl(raw.companylogo || raw.logoUrl) });
-    Object.assign(c.business, { name: first(raw.company), phone: phoneNumber(raw.phone), website: websiteUrl(raw.website) });
+    Object.assign(c.business, { name: first(raw.company), industry: first(raw.industry), phone: phoneNumber(raw.phone), website: websiteUrl(raw.website) });
     c.email = emailOk(raw.email);
     c.brand = { accent: '', logoUrl: c.tokens.companylogo };
     return finish(c, 'contact', raw.id);

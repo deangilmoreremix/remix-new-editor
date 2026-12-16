@@ -1,5 +1,5 @@
 // [remix] Left column of the Leads tab: publish / unpublish, link + embed, what the video includes.
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useWorkspace } from '@cinegen/components/workspace/workspace-shell';
 import { publishIncludes } from '@cinegen/lib/leads/leads';
 import { buildPublishState, countScenes, publishHasContent } from '@cinegen/lib/leads/publish-state';
@@ -33,7 +33,11 @@ export function PublishCard({ pub, leadCount }: { pub: ReturnType<typeof usePubl
   const activeTl = state.timelines.find((t) => t.id === state.activeTimelineId) ?? state.timelines[0];
   const scenes = countScenes(activeTl);
   // Same test the Publish action makes, so the warning shows before the click.
-  const empty = !activeTl || !publishHasContent(buildPublishState(activeTl, state.assets ?? [], state.overlays ?? [], pub.title));
+  // Worked out once per change, not on every render; a timeline that cannot be read must never take the whole tab down, so it just shows no warning.
+  const empty = useMemo(() => {
+    if (!activeTl) return true;
+    try { return !publishHasContent(buildPublishState(activeTl, state.assets ?? [], state.overlays ?? [], pub.title)); } catch { return false; }
+  }, [activeTl, state.assets, state.overlays, pub.title]);
   // The readable /v/<business>/<slug> link once set, else /watch/<id>.
   const shareLink = pub.info ? canonicalUrl({ ...pub.info, id: pub.id }) : '';
   const domainLink = pub.info ? customDomainUrl(pub.info) : null;

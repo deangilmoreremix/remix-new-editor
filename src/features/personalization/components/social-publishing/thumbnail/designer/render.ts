@@ -143,6 +143,14 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 }
 
 function drawImageLayer(ctx: CanvasRenderingContext2D, l: ImageLayer, assets: RenderAssets) {
+  if (!l.flipX && !l.flipY) { drawImageLayerUnflipped(ctx, l, assets); return }
+  ctx.save()
+  ctx.scale(l.flipX ? -1 : 1, l.flipY ? -1 : 1)
+  drawImageLayerUnflipped(ctx, l, assets)
+  ctx.restore()
+}
+
+function drawImageLayerUnflipped(ctx: CanvasRenderingContext2D, l: ImageLayer, assets: RenderAssets) {
   const img = assets[l.src]
   if (!img) return
   const { w, h } = sizeOf(img)
@@ -289,6 +297,16 @@ function drawShapeLayer(ctx: CanvasRenderingContext2D, l: ShapeLayer) {
     case 'divider':
       ctx.fillRect(-hw, -hh, l.w, l.h)
       break
+    case 'spotlight': {
+      // Everything outside the box is dimmed (the box is cut out of a canvas-sized cover), with an optional ring round the opening.
+      const rad = Math.min(l.w, l.h) * Math.max(0, Math.min(0.5, l.radius ?? 0.12))
+      ctx.beginPath()
+      ctx.rect(-50000, -50000, 100000, 100000)
+      roundRect(ctx, -hw, -hh, l.w, l.h, rad, false)
+      ctx.fill('evenodd')
+      if (l.strokeWidth > 0 && l.stroke !== 'rgba(0,0,0,0)') { roundRect(ctx, -hw, -hh, l.w, l.h, rad); ctx.stroke() }
+      break
+    }
     case 'badge':
     case 'rect':
     default: {

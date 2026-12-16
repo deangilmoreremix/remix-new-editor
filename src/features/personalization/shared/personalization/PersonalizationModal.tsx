@@ -104,8 +104,6 @@ import { SimpleModeWizard } from './guided/SimpleModeWizard'
 import { VideoPracticeAction } from './guided/VideoPracticeAction'
 // @ts-ignore -- untyped JS module; the profile/id contract is tested with the action
 import { videoPracticeProfile } from '../../../../lib/smartsalesLinks.js'
-import { PracticeCallAction } from './guided/PracticeCallAction'
-import { briefingFromLead } from '../../../../lib/smartsales/briefing'
 import { OverlayEditor } from './guided/OverlayEditor'
 import { MediaViewerEmbed } from '../../../../components/modals/MediaViewerEmbed'
 import { saveToRemixAssetLibrary } from '../../lib/remixAssetLibrary'
@@ -1983,6 +1981,22 @@ export function ResultView(props: any) {
   // the video, the end card and a closing scene are real parts of it. A plain AI clip has none, so it gets none.
   const rendered = (result?.metadata as { exportStatus?: { render?: string } } | undefined)?.exportStatus?.render === 'ok'
   const viewerChapters = useMemo(() => chaptersFromSettings(previewSettings, { rendered }), [previewSettings, rendered])
+  // "Design a thumbnail": opens the app's one free thumbnail designer on this personalized picture (drawn in the browser, no credits).
+  // Offered only for a web address the designer can load; a picture that exists only inside this browser cannot be handed over.
+  const designable = result?.type === 'image' && typeof result?.url === 'string' && /^https:\/\//i.test(result.url)
+  const [thumb, setThumb] = useState<{ busy: boolean; url: string; error: string }>({ busy: false, url: '', error: '' })
+  const designThumbnail = useCallback(async () => {
+    if (!designable) return
+    setThumb((t) => ({ ...t, busy: true, error: '' }))
+    try {
+      // @ts-expect-error plain JS module
+      const { openThumbnailDesigner } = await import('../../../../components/thumbnail-free/designerDialog.js')
+      const r = await openThumbnailDesigner({ source: 'personalized-image', backgroundImageUrl: result.url })
+      setThumb({ busy: false, url: r?.url || '', error: '' })
+    } catch (e) {
+      setThumb({ busy: false, url: '', error: e instanceof Error ? e.message : 'The thumbnail designer could not open.' })
+    }
+  }, [designable, result?.url])
   // "Get share link" publishes a one-clip public watch page, only when the person clicks it.
   const [share, setShare] = useState<{ busy: boolean; url: string; message: string }>({ busy: false, url: '', message: '' })
   const getShareLink = useCallback(async () => {
@@ -2097,11 +2111,22 @@ export function ResultView(props: any) {
             <button onClick={editInImageStudio} className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold border border-white/10 text-white hover:bg-white/5">
               Edit in Image Studio
             </button>
+            {designable && (
+              <button type="button" data-testid="pz-design-thumbnail" onClick={designThumbnail} disabled={thumb.busy} className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold border border-white/10 text-white hover:bg-white/5 disabled:opacity-50">
+                {thumb.busy ? 'Opening…' : 'Design a thumbnail'}
+              </button>
+            )}
             {/* Only offered where publishing is available on this page. */}
             {canPublish && (
               <button onClick={publish} className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold" style={{ background: 'transparent', border: `1px solid ${C.cyan}`, color: C.cyan }}>
                 <Share2 size={14} /> Publish
               </button>
+            )}
+            {thumb.error && <span role="alert" data-testid="pz-design-error" className="self-center text-xs text-red-300">{thumb.error}</span>}
+            {thumb.url && (
+              <span data-testid="pz-design-result" className="self-center text-xs" style={{ color: C.muted }}>
+                Thumbnail saved: <a href={thumb.url} target="_blank" rel="noopener noreferrer" className="underline" style={{ color: C.cyan }}>open it</a>
+              </span>
             )}
             {!canPublish && publishNote && (
               <span data-testid="pz-publish-note" className="self-center text-xs" style={{ color: C.muted }}>{publishNote}</span>
@@ -3651,8 +3676,6 @@ function ConfigurationView(props: any) {
                             }}
                           />
                           <div style={{ display: 'flex', gap: 6 }}>
-                            {/* Saved lead -> SmartSales AI: this saved record only, no new lookup. */}
-                            <PracticeCallAction briefing={briefingFromLead(lead, 'leadfinder')} compact />
                             <button
                               type="button"
                               onClick={() => handleOpenSavedLead(lead)}

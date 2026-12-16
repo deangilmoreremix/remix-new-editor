@@ -21,6 +21,7 @@ import { RemoveBrandingControl } from './RemoveBrandingControl'
 import { videoBeforeRecast } from '../DemoPersonalizeProvider'
 import { LayoutQualityPanel } from './LayoutQualityPanel'
 import { useLayoutQuality } from './useLayoutQuality'
+import { severeBeforeExport } from '../preview/placement/layoutQa'
 import { C, badgeStyle, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle, softPanelStyle } from './tokens'
 import { PREVIEW_ASPECT_RATIOS } from '../preview/types'
 import { PREVIEW_LAYOUTS } from '../preview/presets'
@@ -30,7 +31,6 @@ import { FinalChecksPanel } from './SmartTools'
 import { collectTokens } from '../intelligence/tokenGate'
 import { PersonalizationOptions } from './PersonalizationOptions'
 import { VideoPracticeAction } from './VideoPracticeAction'
-import { briefingFromProfile, withVideo } from '../../../../../lib/smartsales/briefing'
 import { MediaViewerEmbed } from '../../../../../components/modals/MediaViewerEmbed'
 import { landingPageVideo } from '../landingPageHandoff'
 // @ts-ignore -- untyped JS module; the profile/id contract is tested with the component
@@ -99,14 +99,6 @@ export function StepPreviewApprove(): React.JSX.Element {
     videoId: loadedProject?.id || null,
     businessName: clientForm.businessName || clientForm.name || null,
   })
-  // What the modal already discovered (no new request), plus the title of the video being sold, for the SmartSales briefing.
-  const practiceName = clientForm.businessName || clientForm.name || null
-  const practiceBriefing = practiceName
-    ? withVideo(
-        briefingFromProfile(ctx.discoveredProfile, { source: 'video', name: practiceName, category: clientForm.industry, website: clientForm.website, businessId: practiceProfile.businessId ?? null, assetCount: (ctx.discoveredAssets ?? []).filter((a: { rejected?: boolean }) => !a.rejected).length }) as NonNullable<ReturnType<typeof briefingFromProfile>>,
-        source?.title,
-      )
-    : null
   const quality = useLayoutQuality(inputProps)
   // Only a CONFIRMED critical rendering failure blocks the branded render; layout
   // judgments (Needs adjustment / Review required) only warn.
@@ -151,7 +143,17 @@ export function StepPreviewApprove(): React.JSX.Element {
     }
   }
 
-  const handleRender = () => runPath('branded-render')
+  // Severe unresolved layout problems (unreadable or cut-off text, critical failures) warn before export; they never silently block it.
+  const severe = severeBeforeExport(quality.report)
+  const severeKey = severe.map((i) => `${i.code}:${i.layerId ?? ''}`).join('|')
+  const [severeAckKey, setSevereAckKey] = useState('')
+  const [showSevere, setShowSevere] = useState(false)
+  const severeAcked = severe.length === 0 || severeAckKey === severeKey
+  const handleRender = () => {
+    if (!severeAcked) { setShowSevere(true); return }
+    setShowSevere(false)
+    void runPath('branded-render')
+  }
 
   const handleGenerateAi = () => {
     // AI generation needs the visitor's own key: ask for it in place.
@@ -230,7 +232,7 @@ export function StepPreviewApprove(): React.JSX.Element {
       </div>
 
       {/* Practice the pitch for THIS video and THIS business in SmartSales AI. Navigation only. */}
-      <VideoPracticeAction profile={practiceProfile} briefing={practiceBriefing} />
+      <VideoPracticeAction profile={practiceProfile} />
 
       <PersonalizationOptions mode="review" />
 
@@ -478,6 +480,18 @@ export function StepPreviewApprove(): React.JSX.Element {
                 <p data-testid="guided-export-blocked" style={{ ...hintStyle, color: C.danger }}>
                   The render is blocked: {quality.report.issues.filter((i) => i.severity === 'critical').map((i) => i.message).join(' ')}
                 </p>
+              )}
+              {showSevere && !severeAcked && severe.length > 0 && (
+                <div data-testid="guided-severe-warning" role="alert" style={{ ...hintStyle, color: '#fcd34d', border: `1px solid ${C.border}`, borderRadius: 8, padding: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <strong style={{ fontWeight: 800 }}>{severe.length} layout problem{severe.length === 1 ? '' : 's'} may show in the finished video:</strong>
+                  <ul style={{ margin: 0, paddingLeft: 16 }}>{severe.slice(0, 5).map((i, n) => <li key={`${i.code}-${n}`}>{i.message}</li>)}</ul>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    {quality.applyAllSafe && (
+                      <button type="button" data-testid="guided-severe-fix" onClick={() => { quality.applyAllSafe?.(); setShowSevere(false) }} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11 }}>Apply all safe corrections</button>
+                    )}
+                    <button type="button" data-testid="guided-severe-anyway" onClick={() => { setSevereAckKey(severeKey); setShowSevere(false); void runPath('branded-render') }} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11 }}>Render anyway</button>
+                  </div>
+                </div>
               )}
               {isBrandedPath && !previewApproved && !generating && (
                 <p data-testid="guided-render-needs-approval" style={{ ...hintStyle, color: '#fcd34d' }}>

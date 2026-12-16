@@ -1,0 +1,109 @@
+{
+  "analytics-views": {
+    "open-analytics": "Open the Analytics tab and pick your published video. Analytics has four views.",
+    "view-analytics": "Analytics shows plays, viewers and how people watched, in tiles you can scroll through.",
+    "view-audience": "Audience separates new viewers from returning ones.",
+    "view-retarget": "Retarget suggests a follow-up video for the people who showed interest.",
+    "view-alerts": "Alerts keeps the history of every alert this video has raised.",
+    "create-follow-up": "Press Create follow-up when you want to start a new video from a suggestion."
+  },
+  "analytics-overview": {
+    "open-overview": "The Overview report sums up how your video is doing.",
+    "tile-plays": "Plays counts every time someone started the video.",
+    "tile-unique-viewers": "Unique viewers counts each person once.",
+    "tile-completion": "Completion shows how much of the video people watched, on average.",
+    "tile-watch-time": "Watch time shows the average time spent watching.",
+    "tile-cta-clicks": "CTA clicks counts taps on your buttons and links.",
+    "tile-leads": "Leads counts every sign-up, repeat sign-ups included.",
+    "plays-chart": "The chart shows plays for each day.",
+    "period-buttons": "Switch between today, seven, thirty and ninety days.",
+    "custom-range": "Or choose Custom to set your own dates."
+  },
+  "analytics-engagement": {
+    "open-engagement": "Engagement shows where people stay and where they leave.",
+    "retention-curve": "The retention curve shows how many viewers are still watching at each moment.",
+    "read-the-dips": "Move along it to find dips. A steep drop means people left at that point.",
+    "forms-and-buttons": "Markers under the curve show where a form or a button appears.",
+    "section-list": "Below, the sections are ranked by attention, with the most engaged on top.",
+    "jump-to-section": "Press a section to jump to it in the video."
+  },
+  "analytics-heatmaps": {
+    "open-heatmaps": "Heatmaps show where viewers click, watch and scroll.",
+    "type-click": "Click shows where people pressed. This sample has no clicks yet.",
+    "type-cta": "CTA shows how your buttons performed.",
+    "type-video-engagement": "Video engagement shows the sections people watched most.",
+    "type-scroll": "Scroll shows how far down the page people read.",
+    "filter-device": "Filter by device. With too few mobile sessions, the app tells you it needs more data.",
+    "filter-button": "Or filter by a single button.",
+    "export-csv": "Export CSV saves the numbers to a file.",
+    "print-report": "Print report makes a copy you can share."
+  },
+  "analytics-demo-videos": {
+    "open-analytics": "New accounts see demo videos with sample data, marked with a badge.",
+    "open-a-demo": "Open one to see example numbers.",
+    "demo-heatmaps": "Every tab works, including heatmaps.",
+    "close-the-demo": "Press it again to close it.",
+    "remove-demo-videos": "When you have your own data, press Remove demo videos.",
+    "show-demo-videos": "Show demo videos brings them back."
+  },
+  "publish-share-leads": {
+    "open-publish": "Share and Leads is where you publish. Your video card is on the left and your leads are on the right.",
+    "publish-state": "A Live badge means it is public. Update republishes your changes, and Unpublish takes it offline.",
+    "copy-link": "Copy the public link to share it anywhere.",
+    "custom-link": "Type a business name to make the link easier to read, then save it.",
+    "tracked-link": "Pick a preset like Email and name a campaign to get a tracked link. Analytics then shows which campaign each viewer came from.",
+    "qr-end-card": "Add QR end card shows a QR code at the end of the video."
+  },
+  "publish-social": {
+    "open-social": "Social is where you send a video to your social accounts.",
+    "choose-source": "Choose where to start: your exports, the media pool or template videos.",
+    "filter-by-shape": "Filter by shape, such as nine by sixteen for vertical video.",
+    "pick-a-video": "Pick a video and the Publish to Social window opens.",
+    "stop-before-posting": "Choose the media, then press Publish. We stop here, so nothing is posted."
+  },
+  "publish-contacts": {
+    "open-contacts": "Contacts collects the people you can follow up with, imported contacts and video leads together.",
+    "import-csv": "Import CSV adds a spreadsheet of names and emails.",
+    "filter-by-source": "Filter by where each contact came from.",
+    "search": "Search by name or email.",
+    "download-csv": "Download CSV exports the list."
+  },
+  "publish-email": {
+    "open-email": "Email sends your video to a MailerLite list, in four steps.",
+    "step-1-connect": "Step one: paste your MailerLite key to connect your account.",
+    "step-2-who": "Step two: choose who to include: everyone, imported contacts, video leads or landing pages.",
+    "step-3-link": "Step three: this is the video link they will receive.",
+    "step-4-add": "Step four adds them to MailerLite. It stays off until your account is connected."
+  },
+  "leads-table": {
+    "open-leads": "The Leads table lists everyone who signed up through your video.",
+    "totals-and-chart": "At the top are your total leads and leads per day.",
+    "filter-by-form": "Filter by form.",
+    "filter-by-status": "Filter by status, such as new or contacted.",
+    "sort-by-score": "Press Score to sort by how interested a lead seems.",
+    "search-leads": "Search to find someone quickly.",
+    "set-status": "Set a status as you follow up.",
+    "add-a-tag": "Add tags to group your leads.",
+    "write-a-note": "Write a note to remember the details.",
+    "download-buttons": "Download CSV or Excel to take your leads with you."
+  },
+  "personal-links": {
+    "open-personal-links": "Personal links give each contact their own link to your video.",
+    "create-links": "Create a link for each contact makes them all at once.",
+    "copy-a-link": "Copy a link to send it.",
+    "edit-a-link": "Edit opens the fields for that link, so you can change them.",
+    "new-address": "New link gives a fresh address. The old one stops working, so the app asks you to confirm.",
+    "turn-off": "Turn off stops a link from working. You can turn it on again."
+  },
+  "alert-preferences": {
+    "open-alerts": "Alerts shows your history, and below it your alert preferences.",
+    "alert-and-push-per-type": "For each type, choose whether you get an alert, and whether you get a push.",
+    "push-needs-a-device": "The push boxes stay grey until push is on for this device.",
+    "quiet-hours": "Quiet hours pause pushes and emails. Pick the times and your time zone.",
+    "thresholds": "Raise the thresholds to get fewer alerts. The hot-prospect score decides when someone counts as hot.",
+    "digest": "Choose a digest, such as weekly.",
+    "save-preferences": "Press Save preferences.",
+    "push-switch": "To get push on this device, switch on browser push notifications at the bottom.",
+    "test-notification": "Once push is on, Send test notification checks that it works."
+  }
+}
