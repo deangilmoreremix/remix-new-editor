@@ -20,6 +20,15 @@ No infrastructure was created or bought, no usage was metered, and no price list
 | MuAPI generation | Hybrid / Full AI modes | credits are spent per call | per-model price: not read; `planGeneration` leaves cost `null` when unknown |
 | Per-organization AI keys inside Postmill | agents, AI Designer | configured in the app | who pays, how usage is capped |
 
+## Always-on host (chosen 2026-12-16; nothing provisioned)
+The owner chose a standard always-on container host over Beam. Beam's scale-to-zero was never tested, so it stays an open question rather than a finding. The deploy bundle now includes `services/postmill/deploy/host/` (Caddy, Postmill, co-located Redis) and a runbook section with sizing and provider prices.
+
+**Known (from upstream docs and this repo):** minimum 2 vCPU / 4 GB RAM / 20 GB disk for 1 to 5 users, 4 vCPU / 8 GB / 50 GB for 5 to 50; Redis under 100 MB; server video render is capped at one at a time here (`VIDEO_RENDER_CONCURRENCY=1`).
+
+**Reported, unverified (secondary sources, 2026-12-16, they conflict; see the runbook table):** a 2 vCPU / 4 GB VPS runs from about EUR 5.5 a month (Hetzner) to about USD 25 a month (DigitalOcean, Fly.io). Redis co-located on the VPS adds no line item. Hosted Inngest's free tier is reported at 50,000 executions a month against roughly 130,000 a month from three every-minute cron jobs, so a paid plan or self-hosting is likely.
+
+**Not measured:** actual CPU and memory at idle and during a render, image size, boot time, Inngest run counts, Redis memory, Supabase connection load from the runtime role, and any invoice. **No total monthly cost is claimed.**
+
 ## Measurements that would be needed (none exist)
 Idle and peak memory/CPU of the three processes; cold-start time; graceful shutdown with open sockets; Inngest run counts for a typical customer per day; database size after the baseline; render time and memory per video (the only data point: ten 5-second 1080p MP4s took 76 s wall on a development machine in headless Chromium, which is **not** a cost figure); egress.
 

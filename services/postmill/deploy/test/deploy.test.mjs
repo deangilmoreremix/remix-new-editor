@@ -118,3 +118,27 @@ test('preflight accepts the Supabase session pooler for the runtime role and rej
   assert.deepEqual(fails(checkService(pooled('postmill_runtime.bzxohkrxcwodllketcpz'))), [])
   assert.ok(fails(checkService(pooled('postmill_runtime.someotherprojectref'))).includes('DATABASE_URL (guard)'))
 })
+
+test('always-on host: --redis-local gives matching Redis URL and compose password; preflight accepts it; remote plain redis:// is refused', () => {
+  const { files } = buildFiles({ socialHost: 'social.smartvid.app', apiHost: 'api.social.smartvid.app', redisLocal: true })
+  const svc = parseEnv(files['service.env']), compose = parseEnv(files['compose.env'])
+  assert.equal(new URL(svc.REDIS_URL).host, 'redis:6379')
+  assert.equal(decodeURIComponent(new URL(svc.REDIS_URL).password), compose.REDIS_PASSWORD)
+  assert.ok(compose.REDIS_PASSWORD.length >= 32)
+  const ready = { ...svc, DATABASE_URL: filled(svc).DATABASE_URL, INNGEST_EVENT_KEY: 'evt', INNGEST_SIGNING_KEY: 'sig' }
+  assert.deepEqual(fails(checkService(ready)), [])
+  assert.ok(fails(checkService({ ...ready, REDIS_URL: 'redis://:pw@cache.example.com:6379' })).includes('REDIS_URL'), 'plain redis:// to a remote host must be refused')
+  assert.ok(fails(checkService({ ...ready, REDIS_URL: 'rediss://cache.example.com:6379' })).includes('REDIS_URL has a password'))
+  assert.equal(svc.VIDEO_RENDER_CONCURRENCY, '1')
+  assert.equal(buildFiles({ socialHost: 'a.example', apiHost: 'b.example' }).files['compose.env'], undefined)
+})
+
+test('always-on host files: only Caddy publishes ports; one Postmill replica; both host names are served', () => {
+  const compose = readFileSync(join(here, '../host/docker-compose.yml'), 'utf8')
+  const caddy = readFileSync(join(here, '../host/Caddyfile'), 'utf8')
+  assert.equal((compose.match(/^\s+ports:/gm) || []).length, 1, 'exactly one service (caddy) publishes ports')
+  assert.doesNotMatch(compose, /\n\s+replicas:|scale:/)
+  assert.doesNotMatch(compose, /\n\s+build:/, 'the compose file must never build on the server')
+  assert.match(caddy, /^social\.smartvid\.app, api\.social\.smartvid\.app \{/m)
+  assert.match(caddy, /reverse_proxy postmill:5000/)
+})

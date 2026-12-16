@@ -73,6 +73,8 @@ COPY --chown=app:app services/postmill/broker /app/smartvideo/broker
 COPY --chown=app:app services/postmill/deploy/entrypoint.sh /app/smartvideo/entrypoint.sh
 # Upstream's entrypoint reads /app/docker/nginx.prod.conf; point it at the SmartVideo-derived file instead.
 RUN cp /app/docker/nginx.smartvideo.conf /app/docker/nginx.prod.conf
+# A named volume mounted at /uploads starts out owned by whatever the image has there; make that the app user.
+RUN mkdir -p /uploads && chown app:app /uploads
 USER app
 EXPOSE 5000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \

@@ -51,7 +51,8 @@ export function checkService(env) {
     ok('DATABASE_URL (guard)', d.ok, d.problems.join(' '))
     ok('DATABASE_URL role', /^postmill_runtime(\.|$)/.test(decodeURIComponent(new URL(env.DATABASE_URL).username)), 'the service must connect as postmill_runtime, not the migrator or an owner')
   }
-  need('POSTMILL_ALLOWED_DB_HOST'); need('REDIS_URL', (v) => /^rediss?:\/\//.test(v))
+  need('POSTMILL_ALLOWED_DB_HOST'); need('REDIS_URL', (v) => /^rediss:\/\//.test(v) || /^redis:\/\/[^@]*@(redis|localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(v))
+  ok('REDIS_URL has a password', unset(env.REDIS_URL) || /:\/\/[^/@]*:[^@]+@/.test(env.REDIS_URL), 'the Redis URL must carry a password (redis://:password@host:6379 or rediss://default:password@host:6379)')
   for (const k of ['SSO_SIGNING_SECRET', 'SSO_CLIENT_ID', 'SSO_CLIENT_SECRET']) need(k)
   ok('SSO_SIGNING_SECRET length', (env.SSO_SIGNING_SECRET || '').length >= 32, 'use at least 32 characters')
   let apps = null

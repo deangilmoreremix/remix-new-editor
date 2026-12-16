@@ -12,7 +12,7 @@
 | Host side (both apps): `postmill-session`, `postmill-bridge-token`, `/social` page | Code merged on the working branch; **not deployed**; env keys not set |
 
 ## What the bundle proves (and what it does not)
-Files: `services/postmill/deploy/{Dockerfile, entrypoint.sh, render-nginx.mjs, gen-keys.mjs, preflight.mjs, make-templates.mjs, env.example, env.hosts.example, test/deploy.test.mjs}`.
+Files: `services/postmill/deploy/{Dockerfile, host/docker-compose.yml, host/Caddyfile, entrypoint.sh, render-nginx.mjs, gen-keys.mjs, preflight.mjs, make-templates.mjs, env.example, env.hosts.example, test/deploy.test.mjs}`.
 
 | Claim | Evidence | Limit |
 |---|---|---|
@@ -20,14 +20,15 @@ Files: `services/postmill/deploy/{Dockerfile, entrypoint.sh, render-nginx.mjs, g
 | nginx config derived from upstream's is valid and routes correctly | `nginx -t` ok; real nginx in front of stub servers: `/sso/*` -> broker, `/api/*` -> backend (prefix stripped), everything else -> frontend, API host `/*` -> backend with the WebSocket `Upgrade` header forwarded, unknown host -> frontend | stub backends, not Postmill |
 | Entrypoint refuses unsafe config and stops cleanly | stub run: missing secret exits 64; `SSO_INSECURE_COOKIE` / `SSRF_ALLOWED_PRIVATE_CIDRS` / `INNGEST_DEV` exit 65; SIGTERM stops both children; one child dying exits non-zero and stops the other | stub processes |
 | Generated keys work with the real broker | `test/deploy.test.mjs`: each host's generated key signs a handoff the broker accepts; one app's key cannot sign as the other | not a Clerk session |
-| Preflight catches the mistakes that break sign-in | 10 tests; key mismatch, wrong DB role/schema/project, registration open, local-testing flags set | checks configuration, not services |
+| The always-on compose file and Caddyfile are well-formed | `docker compose config` with generated keys (no daemon needed), `caddy validate`, tests on ports, replicas and Redis password | not started: no `compose up`, no certificate |
+| Preflight catches the mistakes that break sign-in | 12 tests; key mismatch, wrong DB role/schema/project, registration open, local-testing flags set | checks configuration, not services |
 | Upstream's entrypoint never migrates | read `vendor/postmill/docker/entrypoint.sh` | the schema is applied once, separately (done) |
-| **Not tested:** `docker build`, the image's size/boot time, memory, the Next.js build inside the image, Inngest callbacks, Redis, the Supabase pooler connection, DNS/TLS, any host app deploy | | |
+| **Not tested:** `docker build`, the image's size/boot time, memory, the Next.js build inside the image, Inngest callbacks, the Redis container, the Supabase pooler connection, DNS/TLS, any host app deploy | | |
 
 ## Decisions only the owner can make
-1. **Hosting runtime.** Postmill needs a Node 24 container with chromium and ffmpeg, WebSockets, one long-lived instance (the broker's replay guard is in memory) and a persistent `/uploads` volume (or S3). **Whether Beam can scale this to zero is unmeasured**; do not assume it. Upstream also ships a `railway.toml`, and any container host that supports WebSockets and a volume qualifies. Prices were not looked up; get quotes and measure (section "Measure").
-2. **Redis.** None was found. Needs a TCP `redis://`/`rediss://` URL (upstream uses it for cache, pub/sub and one-time OAuth state). A managed free allowance may be enough; unverified.
-3. **Inngest.** Hosted Inngest (free allowance, unverified for this usage) needs an account with an event key and signing key.
+1. **Hosting runtime. Decided: a standard always-on container host** (one VPS, Docker Compose; files in `services/postmill/deploy/host/`). Beam was not chosen and its scale-to-zero behaviour stays unmeasured. Which provider, size and region, and the purchase, are still yours (see "Always-on host" below). Postmill needs a Node 24 container with chromium and ffmpeg, WebSockets, one long-lived instance (the broker's replay guard is in memory) and a persistent `/uploads` volume (or S3). **Whether Beam can scale this to zero is unmeasured**; do not assume it. Upstream also ships a `railway.toml`, and any container host that supports WebSockets and a volume qualifies. Prices were not looked up; get quotes and measure (section "Measure").
+2. **Redis.** None was found. Needs a TCP `redis://`/`rediss://` URL (upstream uses it for cache, pub/sub and one-time OAuth state). **Default in the compose file: a Redis container on the same VPS** (no extra cost, password-protected, not published). A managed free tier is the alternative, but the free allowances found (about 30 MB / 100 ops per second at Redis Cloud, about 500K commands a month at Upstash) look too small for an always-on Postmill; that is unmeasured.
+3. **Inngest.** Hosted Inngest needs an account with an event key and signing key. **The free allowance is probably too small:** three of upstream's functions are cron jobs that fire every minute (`comments-collection`, `comms-matrix-sync`, `media-jobs-poll`), about 130,000 runs a month from those three alone, against a reported free limit of 50,000 executions a month (sources disagree on the limit and on what happens at the cap; whether a skipped run counts is unknown). Options: pay for hosted Inngest, self-host the Inngest engine (upstream documents it; it wants its own Postgres and Redis persistence, so a database or schema decision comes with it), or patch the cron intervals. None is done; measure before choosing.
 4. **Setup wizard.** Postmill asks a new organization for a customer AI key before the dashboard (observed in the local run). SSO users would hit it. Choose: patch it out, or pre-create the organizations.
 5. **Batch store default** for remix, and OpenHiggsBolt reload-resume (see the tracker).
 6. **Hostnames.** Default plan: `social.smartvid.app` (frontend, `/sso/*`, `/api/*`) and `api.social.smartvid.app` (backend on its own origin, required for the AI Designer socket). Both point to the **same container, port 5000**; nginx separates them by `Host`.
@@ -53,7 +54,7 @@ Append `?schema=postmill`. Neither form was connected to from this environment.
 ```bash
 node services/postmill/deploy/gen-keys.mjs            # writes .postmill-secrets/ (git-ignored, mode 0600); prints only fingerprints
 ```
-Edit `.postmill-secrets/service.env`: replace `DATABASE_URL`, `REDIS_URL`, `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY`. Then:
+For the always-on host add `--redis-local` (`node services/postmill/deploy/gen-keys.mjs --redis-local`): it also sets `REDIS_URL` for the Redis container and writes `compose.env` with the matching password. Edit `.postmill-secrets/service.env`: replace `DATABASE_URL`, `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY` (and `REDIS_URL` if you did not use `--redis-local`); add `ACME_EMAIL=<your address>` to `compose.env`. `VIDEO_RENDER_CONCURRENCY=1` is set for you. Then:
 ```bash
 node services/postmill/deploy/preflight.mjs all \
   --service .postmill-secrets/service.env --remix .postmill-secrets/host-remix.env --ohb .postmill-secrets/host-ohb.env
@@ -68,13 +69,43 @@ docker build -f services/postmill/deploy/Dockerfile -t smartvideo-postmill \
   --build-arg SMARTVIDEO_FRAME_ANCESTORS="$SMARTVIDEO_FRAME_ANCESTORS" \
   --build-arg NEXT_PUBLIC_SMARTVIDEO_BRIDGE_HOSTS="$NEXT_PUBLIC_SMARTVIDEO_BRIDGE_HOSTS" .
 ```
-One image per environment: the frame-ancestor list and bridge hosts are baked in. The Next.js build may stop once with a security-advisory message after compiling; the Dockerfile retries once. Expect a long build and a large image (not measured).
+Build with at least 4 GB of free memory (the Next.js build uses a 4 GB heap; add swap on a small VPS) or build on your own machine and copy it over: `docker save smartvideo-postmill | ssh <host> docker load`, which needs no registry. One image per environment: the frame-ancestor list and bridge hosts are baked in. The Next.js build may stop once with a security-advisory message after compiling; the Dockerfile retries once. Expect a long build and a large image (not measured).
 
 ### 5. Run it
+On the always-on host (see "Always-on host" below for what to provision first) the whole step is:
+```bash
+cd services/postmill/deploy/host
+docker compose --env-file ../../../../.postmill-secrets/compose.env up -d
+docker compose --env-file ../../../../.postmill-secrets/compose.env ps   # postmill must reach "healthy"
+```
+The generic requirements, for any other host:
 - One instance only. Port 5000 (HTTP), health check `GET /api/health/live`.
 - Environment: everything in `service.env`. Mount a volume at `/uploads` (or set the `S3_*` variables).
 - Route **both** hostnames to port 5000, forward WebSockets, and keep the original `Host` header (nginx routes by it). Terminate TLS at the platform.
 - Do not set `SSRF_ALLOWED_PRIVATE_CIDRS`, `SSO_INSECURE_COOKIE`, `INNGEST_DEV` or `NODE_EXTRA_CA_CERTS`; the entrypoint refuses the first three.
+
+## Always-on host (the chosen runtime)
+What `services/postmill/deploy/host/` gives you: Caddy (automatic HTTPS for both host names, forwards to the container, keeps the `Host` header, passes WebSockets), the Postmill image, and a password-protected Redis. Only Caddy publishes ports (80, 443). One Postmill replica. Uploads live in the `uploads` volume.
+
+Checked here: `docker compose config` resolves with generated keys (the SSO JSON and PEMs survive, the Redis password matches `REDIS_URL`, only Caddy publishes ports), and `caddy validate` accepts the Caddyfile. **Not run:** `docker compose up`, a real TLS certificate, or anything with a container daemon.
+
+What to set up, in order (all yours: nothing here was provisioned or bought):
+1. A Linux VPS with Docker and Compose. Sizing from upstream's operations guide: **2 vCPU, 4 GB RAM, 20 GB disk for 1 to 5 users; 4 vCPU, 8 GB, 50 GB for 5 to 50.** Our Bulk Video Factory renders in the customer's browser, so the server mostly idles; the heavy server job is a Designer video export (headless Chromium plus ffmpeg), capped here at one at a time. Put the host near the Supabase project (us-east-1) because every request hits that database.
+2. DNS: `A` (and `AAAA`) records for `social.smartvid.app` and `api.social.smartvid.app` to the VPS. Caddy cannot get certificates until both resolve and ports 80 and 443 are open.
+3. A firewall that allows only 22 (restricted to your address if you can), 80 and 443. Redis and Postmill are not published, but do not rely on that alone.
+4. Back up the `uploads` volume (local storage is the default; the alternative is the `S3_*` variables). Redis data is a cache and queue state; losing it is recoverable, losing uploads is not.
+5. Updating: build or load the new image, then `docker compose up -d postmill` (about a minute of downtime; one replica by design).
+
+Indicative prices, **not verified** (found 2026-12-16 in secondary search results that disagreed with each other; read the provider pages before deciding):
+
+| Option | Size | Reported price | Check at |
+|---|---|---|---|
+| Hetzner Cloud CX23 | 2 vCPU / 4 GB / 40 GB | about EUR 5.5 to 6 a month after a 2026 increase; confirm the plan exists in a US East location | hetzner.com/cloud |
+| DigitalOcean Droplet, Basic | 2 vCPU / 4 GB | about USD 24 a month | digitalocean.com/pricing/droplets |
+| Fly.io Machine | shared 2 vCPU / 4 GB, always on | about USD 25 a month plus a volume | fly.io/docs/about/pricing |
+| Railway | usage-billed | roughly USD 20 per vCPU and USD 10 per GB a month, plus a plan fee | railway.com/pricing |
+
+On top of the host: hosted Inngest (see decision 3), the domain's DNS, and MuAPI / OpenAI usage, which are pay-per-use and unchanged by this choice. Supabase is the existing project. A realistic fixed cost is the VPS plus possibly Inngest; the Inngest line is the largest unknown.
 
 ### 6. Inngest
 In the Inngest dashboard register the app URL (the backend's public origin; `INNGEST_SERVE_ORIGIN` is set to it, default path `/api/inngest`). **Verify the callback is reachable: this is the first smoke test.** With the backend on its own origin the exact path was never tested end to end.
