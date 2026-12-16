@@ -90,11 +90,7 @@ Open Analytics to see sends, opens, replies and meetings over time. Only add lea
 
 ## What it is
 
-SmartAgentSDR (#/agentsdr, under Marketing & Outreach in the side menu) is a full AI sales development app that opens inside SmartVideo. It has its own sections. These are Analytics, Leads (people, companies and tables with enrichment), Outreach (email campaigns, inbox, tasks), LinkedIn, WhatsApp, a CRM (actions, pipeline, sequences) and Settings.
-
-There is no login page. When you open it, SmartVideo checks your account and your plan and signs you in to your own private workspace. Each customer gets a separate workspace, so leads and campaigns are not shared between accounts.
-
-It is sold on its own, so it appears in your plan only if you have added it. It is based on the open-source AgentSDR project and renamed SmartAgentSDR.
+SmartAgentSDR (#/agentsdr, under Marketing & Outreach in the side menu) is a full AI sales development app that opens inside SmartVideo. It has its own sections: Analytics, Leads (people, companies and tables with enrichment), Outreach (email campaigns, inbox, tasks), LinkedIn, WhatsApp, a CRM (actions, pipeline, sequences) and Settings. There is no login page: when you open it, SmartVideo checks your account and your plan and signs you in to your own private workspace. Each customer gets a separate workspace, so leads and campaigns are not shared between accounts. It is sold on its own, so it appears in your plan only if you have added it. It is based on the open-source AgentSDR project and renamed SmartAgentSDR.
 
 **Best for:** Sales teams and founders who want one tool for finding leads, contacting them on several channels and tracking replies.
 
@@ -107,20 +103,20 @@ It is sold on its own, so it appears in your plan only if you have added it. It 
 
 ## Key features
 
-- Analytics: Open Analytics from the side menu.
-- Action required queue: Open CRM, then Actions.
-- Pipeline board: Open CRM, then Pipeline.
-- Follow-up sequences: Open CRM, then Sequences.
+- Analytics: Open Analytics from the side menu
+- Action required queue: Open CRM, then Actions
+- Pipeline board: Open CRM, then Pipeline
+- Follow-up sequences: Open CRM, then Sequences
 - Leads database: Open Leads
-- Companies: Open Leads, then the Companies tab.
-- Email campaigns: Open Outreach, then Campaigns.
-- Email inbox: Open Outreach, then Inbox.
-- LinkedIn campaigns: Open LinkedIn, then Campaigns.
-- WhatsApp campaigns: Open WhatsApp, then Campaigns.
-- Tasks: Open Outreach, then Tasks.
-- Knowledge base: Open Settings, then Knowledge.
-- Connect your mailboxes: Open Settings, then Email accounts.
-- Tables and enrichment: Open Tables.
+- Companies: Open Leads, then the Companies tab
+- Email campaigns: Open Outreach, then Campaigns
+- Email inbox: Open Outreach, then Inbox
+- LinkedIn campaigns: Open LinkedIn, then Campaigns
+- WhatsApp campaigns: Open WhatsApp, then Campaigns
+- Tasks: Open Outreach, then Tasks
+- Knowledge base: Open Settings, then Knowledge
+- Connect your mailboxes: Open Settings, then Email accounts
+- Tables and enrichment: Open Tables
 
 ## Every feature, one by one
 
@@ -188,7 +184,7 @@ Open Leads, then the Companies tab. It groups your people by employer, with each
 
 Open Outreach, then Campaigns. Create an email campaign, write or generate the steps, pick the leads and the sending mailboxes, and start it. Each campaign shows its own sends and replies.
 
-**Why use it:** The core of outbound: a multi-step email sequence with personalization.
+**Why use it:** The core of outbound: a multi-step email sequence with personalisation.
 
 **You need:** Leads, a connected mailbox, and a message for each step.
 
@@ -329,10 +325,6 @@ No. Each customer has a separate workspace.
 **Will the AI send messages on its own?**
 
 Drafted replies wait for your approval; campaign steps send on the schedule you set.
-
-**Where is the SmartAgentSDR documentation?**
-
-Click SmartAgentSDR Help at the top right of the SmartAgentSDR page (#/agentsdr), or open /smartagentsdr-help/. It has Guides (leads, tables and enrichment, email, LinkedIn, WhatsApp, the AI CRM, analytics and workspace settings), Self-hosting and Developers tabs, and a search box. Anyone can read it, with or without the plan.
 
 ## Tips
 

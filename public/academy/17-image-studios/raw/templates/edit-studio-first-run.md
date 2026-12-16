@@ -20,8 +20,8 @@
 
 ## What you should see
 
-- An edited image shown in the Preview with a before/after comparison.
-- A Download link for the result.
+- An edited image shown in the Preview with a before/after comparison
+- A Download link for the result
 - A 'This session' thumbnail strip of your results (after the second result)
 - The result is also registered in your generation history (Library)
 

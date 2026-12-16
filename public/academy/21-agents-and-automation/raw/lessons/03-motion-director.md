@@ -78,11 +78,7 @@ Click Open in Motion Workbench, change the headline with the Edit agent, then cl
 
 ## What it is
 
-Motion Director is an AI film director for product and launch videos. You describe the film, and you usually give your website address. The director captures your real web pages and proposes a storyboard built from motion shot recipes. The recipes include title cards, product-page shots, camera moves, data shots, transitions and outros. The director then builds an editable film and lets you play it in the chat.
-
-You can click Open in Motion Workbench to fine-tune the timeline, text, colors and music with an Edit agent. You can then export an MP4.
-
-It has two views on the same route family. The chat is at #/motion-director, and the editor (Motion Workbench) is at #/motion-director/workbench. It is in the AI Agents group of the side menu, and it also opens by its address. It needs your own OpenAI key for the director AI and a plan that includes SmartVideo GO to start a film.
+Motion Director is an AI film director for product and launch videos. You describe the film (and usually give your website address); the director captures your real web pages, proposes a storyboard built from motion shot recipes (title cards, product-page shots, camera moves, data shots, transitions, outros), builds an editable film, and lets you play it in the chat. You can then click Open in Motion Workbench to fine-tune the timeline, text, colors and music with an Edit agent, and export an MP4. It has two views on the same route family: the chat at #/motion-director and the editor (Motion Workbench) at #/motion-director/workbench. It is in the AI Agents group of the side menu, and also opens by its address. It needs your own OpenAI key for the director AI and a plan that includes SmartVideo GO to start a film.
 
 **Best for:** Founders, marketers and agencies who want a polished launch or promo film made from their own website pages without building a timeline by hand, and who want to edit the result afterwards.
 
@@ -120,7 +116,7 @@ It has two views on the same route family. The chat is at #/motion-director, and
 
 - **Use Ink Press**: A validated launch-film template: a bold paper-and-ink title card, your real pages in product shots with caption strips, flash cuts on the beat, whoosh and impact sound design, and a launch outro. Default colors are a paper background (#f7f4ee), ink text (#1c1a17) and amber accent (#b5651d) unless brand colors are given. Use it for: The fastest path to a polished launch film.
 - **Let the director pick shots**: The director chooses shots from the whole library to fit your product. Use it for: When you have no strong preference.
-- **Work it out together**: The director reads your site and proposes a product check, a visual direction (up to three options labeled A, B, C) and a shot plan; you confirm each step before it writes the storyboard. Use it for: When you want to steer the creative direction.
+- **Work it out together**: The director reads your site and proposes a product check, a visual direction (up to three options labelled A, B, C) and a shot plan; you confirm each step before it writes the storyboard. Use it for: When you want to steer the creative direction.
 - **Named or picked shot cards**: You name shot cards in chat (for example deck-deal-flyin and row-embed) or pick them in Templates. Use it for: When you know exactly which effects you want.
 - **Edit agent (in Workbench)**: A panel where you tell the agent what to change in the film (for example make text bigger). It proposes edits to clips and text. Use it for: Quick changes without manual timeline work.
 
@@ -178,7 +174,7 @@ The attach button (label 'Attach image / video / audio') adds local files from y
 
 ### Use My Brand
 
-The Brand Kit button at the top left opens the shared personalization modal for your brand kit. It reads 'Brand Kit - On' once a company is chosen. The brand kit holds the business name, colors, logos, images and reference frames. A chip then shows the Brand Kit company in use, with Logo, Frames or Assets noted. Clicking the chip clears it.
+The Brand Kit button at the top left (it reads 'Brand Kit - On' once a company is chosen) opens the shared personalization modal for your brand kit: business name, colors, logos, images and reference frames. A chip then shows the Brand Kit company in use (with Logo, Frames or Assets noted); clicking the chip clears it.
 
 **Why use it:** To make the film follow your brand colors and logo, especially if you have no site address.
 
@@ -218,9 +214,7 @@ The Workbench top bar also offers Undo, Redo, Export JSON (saves the project as 
 
 ### Example prompts and Recent Projects
 
-Before you start chatting, four one-click example prompts sit under the box. One example is 'Make a launch film for https://your-product.com with the Ink Press template.' Clicking an example fills the box.
-
-Below the chat is a Recent Projects grid. It has a New project tile, which jumps to the box. It has a 'Continue editing' tile for the film currently loaded in the Workbench. It also shows your saved film conversations, up to 7. Each one shows its message count and date, and has a delete button.
+Before you start chatting, four one-click example prompts sit under the box (for example 'Make a launch film for https://your-product.com with the Ink Press template.'); clicking one fills the box. Below the chat is a Recent Projects grid with a New project tile (jumps to the box), a 'Continue editing' tile for the film currently loaded in the Workbench, and your saved film conversations (up to 7, each showing its message count and date, with a delete button).
 
 **Why use it:** Get an idea of what to type, and return to earlier films.
 
@@ -230,7 +224,7 @@ Below the chat is a Recent Projects grid. It has a New project tile, which jumps
 
 ### Film progress steps
 
-Once the director starts, a row of seven steps stays pinned above the chat: Product, Capture, Storyboard, Animate, Beat sync, Frame QA and Deliver. Each box shows its state (Waiting, Working..., Done, Skipped or Problem) and a one-line detail. A list of what the director is doing is shown as it works, and the site logo and images it captured appear as small pictures labeled 'From <site>'.
+Once the director starts, a row of seven steps stays pinned above the chat: Product, Capture, Storyboard, Animate, Beat sync, Frame QA and Deliver. Each box shows its state (Waiting, Working..., Done, Skipped or Problem) and a one-line detail. A list of what the director is doing is shown as it works, and the site logo and images it captured appear as small pictures labelled 'From <site>'.
 
 **Why use it:** See where the film is and what the director found on your site.
 
@@ -240,9 +234,7 @@ Once the director starts, a row of seven steps stays pinned above the chat: Prod
 
 ### Approve, revise, stop or start over
 
-The storyboard card ('MOTION DIRECTOR STORYBOARD' or 'INK PRESS STORYBOARD') lists each scene with a preview that plays on hover. It also shows the scene count and length. Its buttons are 'Approve & build film' (shows 'Building...' while working) and 'Revise' to change it.
-
-During planning or building, a red 'Stop' button halts the work. 'New film' clears the conversation. In the guided flow, you can also use You decide and Use A / B / C for the look options, which are shown with styleframes. Choose shot cards... opens the Templates picker.
+The storyboard card ('MOTION DIRECTOR STORYBOARD' or 'INK PRESS STORYBOARD') lists each scene with a preview that plays on hover, and shows the scene count and length. Its buttons are 'Approve & build film' (shows 'Building...' while working) and 'Revise' to change it. During planning or building a red 'Stop' button halts the work. 'New film' clears the conversation. In the guided flow you can also use You decide, Use A / B / C (for the look options, shown with styleframes), and Choose shot cards... to open the Templates picker.
 
 **Why use it:** Stay in control before time is spent building, and recover from a wrong direction.
 
@@ -252,9 +244,7 @@ During planning or building, a red 'Stop' button halts the work. 'New film' clea
 
 ### Finished film card and render options
 
-The finished film appears as a 'FINAL FILM' card with a player, its size and its frame rate. The buttons are 'Render MP4', 'Fast draft' and 'Render without music'. 'Render MP4' renders in your browser tab. It shows 'Rendering... N%' with a Cancel button and a time left note. 'Fast draft' renders the same film at two thirds size. 'Render without music' appears only if the film has music.
-
-When rendering is done, 'Download MP4' appears. A 'Design spec' link downloads the film's plan as a Markdown file. A draft can be re-rendered at full size. A short audio check is shown after rendering. An estimate '~N min to render' is shown before you start.
+The finished film appears as a 'FINAL FILM' card with a player, its size and frame rate. Buttons: 'Render MP4' (renders in your browser tab, shows 'Rendering... N%' with a Cancel button and a time left note), 'Fast draft' (the same film at two thirds size), and 'Render without music' (only if the film has music). When done, 'Download MP4' appears, a 'Design spec' link downloads the film's plan as a Markdown file, and a draft can be re-rendered at full size. A short audio check is shown after rendering. An estimate '~N min to render' is shown before you start.
 
 **Why use it:** Get a file straight from the chat without opening the editor.
 
@@ -264,11 +254,7 @@ When rendering is done, 'Download MP4' appears. A 'Design spec' link downloads t
 
 ### Edit agent commands
 
-In the Workbench, the 'Edit agent' button in the top bar opens a left panel titled Motion Agent. The panel has a box 'Tell the agent what to change' and a Send button.
-
-Simple commands are handled directly. Examples are 'make the text bigger', 'set the title to Hello', 'increase the duration to 8s', 'slow down by 0.5x', 'change the background to red', 'move the logo to the right', 'add a caption clip', 'render the MP4', 'open this in the Motion Workbench' and removing the music. Other requests are sent to the AI director to edit the film.
-
-Starting a film request here runs the same storyboard flow as the chat. Suggestion chips fill the box, and every turn is saved in the film's session.
+In the Workbench the 'Edit agent' button in the top bar opens a left panel titled Motion Agent, with a box 'Tell the agent what to change' and a Send button. Simple commands are handled directly, such as 'make the text bigger', 'set the title to Hello', 'increase the duration to 8s', 'slow down by 0.5x', 'change the background to red', 'move the logo to the right', 'add a caption clip', 'render the MP4', 'open this in the Motion Workbench' and removing the music. Other requests are sent to the AI director to edit the film. Starting a film request here runs the same storyboard flow as the chat. Suggestion chips fill the box, and every turn is saved in the film's session.
 
 **Why use it:** Change the film by describing it instead of clicking through panels.
 
@@ -278,9 +264,7 @@ Starting a film request here runs the same storyboard flow as the chat. Suggesti
 
 ### Workbench library: Templates, My Motion Recipes, Media, Sound
 
-The Workbench library has four pills. Templates holds the shot cards, grouped, with category filters and a 'Search recipes...' box. My Motion Recipes holds your saved recipes. Media has 'Search media...'. Sound has 'Search sound...' and offers BGM plus sound effects by category.
-
-On a shot card, click to use it in the chat, drag it onto the timeline, or press the plus 'Add to timeline'. The options menu offers 'Save to My Recipes' and 'Add to timeline'. Cards with several shot versions can be expanded, and each version has Use and Add buttons. In My Motion Recipes, the menu offers Rename and Delete. Media and Sound items preview on click and can be dragged to the timeline.
+The Workbench library has four pills: Templates (the shot cards, grouped, with category filters and a 'Search recipes...' box), My Motion Recipes, Media ('Search media...') and Sound ('Search sound...', BGM plus sound effects by category). On a shot card, click to use it in the chat, drag it onto the timeline, or press the plus 'Add to timeline'; the options menu offers 'Save to My Recipes' and 'Add to timeline'. Cards with several shot versions can be expanded, each version having Use and Add buttons. In My Motion Recipes the menu offers Rename and Delete. Media and Sound items preview on click and can be dragged to the timeline.
 
 **Why use it:** Add or swap shots, pictures and sounds after the film is built.
 
@@ -290,13 +274,7 @@ On a shot card, click to use it in the chat, drag it onto the timeline, or press
 
 ### Workbench timeline, preview and Properties
 
-The Workbench has a live preview with a go-to-start button, Play / Pause (Space), timecode and a Loop checkbox. Clicking a library item previews it alone.
-
-The multi-track timeline toolbar has Split (S), Duplicate (Ctrl/Cmd+D), Delete, + Track, Fit and a Zoom slider. Track headers can be dragged to reorder, hidden or deleted. Clips can be dragged, trimmed from both ends and snapped.
-
-The right panel has two tabs. Properties has Content & style, Timing & speed with Start, Duration, Speed and In point, and Layer with Opacity, Scale, Offset X and Offset Y. 'Film theme' has presets and a Replace colors palette editor with Save, Import and Export palette.
-
-A 'Back to chat' button returns to the chat, and the dividers between panels can be dragged. The language selector offers English, Chinese and Russian.
+The Workbench has a live preview with a go-to-start button, Play / Pause (Space), timecode and a Loop checkbox; clicking a library item previews it alone. The multi-track timeline toolbar has Split (S), Duplicate (Ctrl/Cmd+D), Delete, + Track, Fit and a Zoom slider; track headers can be dragged to reorder, hidden or deleted, and clips can be dragged, trimmed from both ends and snapped. The right panel has two tabs: Properties (Content & style, Timing & speed with Start, Duration, Speed and In point, and Layer with Opacity, Scale, Offset X and Offset Y) and 'Film theme' (presets and a Replace colors palette editor with Save, Import and Export palette). A 'Back to chat' button returns to the chat, and the dividers between panels can be dragged. The language selector offers English, Chinese and Russian.
 
 **Why use it:** Precise manual editing of the generated film.
 
@@ -342,7 +320,7 @@ A 'Back to chat' button returns to the chat, and the dividers between panels can
 3. Optionally set the Aspect ratio, and open Templates to pick shot cards tagged 'Shows your site's pages' so the real page appears in the film.
 4. Click Generate. The progress list shows 'Capturing https://customer-site.com' with a running seconds counter while the page is read and screenshotted; this usually takes about 2 minutes.
 5. Read the director's message: it says what it read from the page (title, headline, calls to action) and what it captured (pages, card crops, found pictures, site images, the logo).
-6. Answer the director's questions (for example Use Ink Press, Let the director pick shots or Work it out together) and review the storyboard. It says 'using your captured pages' when the real screenshots are in it.
+6. Answer the director's questions (for example Use Ink Press, Let the director pick shots or Work it out together) and review the storyboard; it says 'using your captured pages' when the real screenshots are in it.
 7. Ask for changes in the chat, then approve to build and play the film.
 8. Click Open in Motion Workbench to edit text and timing, then click Export video.
 
@@ -402,11 +380,7 @@ Present one feature with specific shot cards.
 
 **How do I add a customer's landing page to the video?**
 
-Paste the page's full web address into 'Describe your motion video', for example 'Make a 30 second promo for https://customer-site.com', and click Generate.
-
-Motion Director captures the page in the background. The progress list shows 'Capturing <address>' with a seconds counter, normally about 2 minutes. The director reads the page's title, headline and calls to action. It takes page screenshots, card crops, pictures and the logo. It then writes a storyboard that uses them. The director's message lists what it captured, and the storyboard says it uses your captured pages.
-
-If you have no address, attach screenshots with 'Attach image / video / audio' instead. Shots tagged 'Shows your site's pages' use the real screenshots. Shots tagged 'Draws a sample screen; your site appears beside it' show a sample screen next to your site.
+Paste the page's full web address into 'Describe your motion video', for example 'Make a 30 second promo for https://customer-site.com', and click Generate. Motion Director captures the page in the background (the progress list shows 'Capturing <address>' with a seconds counter, normally about 2 minutes), reads its title, headline and calls to action, takes page screenshots, card crops, pictures and the logo, and then writes a storyboard that uses them. The director's message lists what it captured, and the storyboard says it uses your captured pages. If you have no address, attach screenshots with 'Attach image / video / audio' instead. Shots tagged 'Shows your site's pages' use the real screenshots; shots tagged 'Draws a sample screen; your site appears beside it' show a sample screen next to your site.
 
 **Where is Motion Director in the menu?**
 
@@ -453,6 +427,6 @@ Yes. Use the Edit agent, or select a clip in the timeline and change its text an
 - **Workbench**: Workbench edits your generated media on a timeline; Motion Director builds a film from your site. Move there when: When you want to combine AI clips, images and audio from other studios.
 - **Timeline Editor**: Multi-track timeline for editing and rendering your videos, with built-in AI tools.
 - **Director**: AI agentic editor with 48 agents that analyse and edit an existing video through chat.
-- **Brand Studio**: Paste any website URL - get your Brand DNA, on-brand campaigns, product photos and videos.
+- **Brand Studio**: Paste any website URL - get your Brand DNA, on-brand campaigns, product photos and videos
 - **Find My Brand**: Brand discovery from your site. Move there when: When you want brand colors and logos set up before making films.
 - **Video Studio**: Create AI videos from text, images or existing videos with a large catalog of models.

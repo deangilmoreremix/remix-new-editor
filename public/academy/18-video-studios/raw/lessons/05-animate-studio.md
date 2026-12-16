@@ -82,13 +82,7 @@ Switch the source to 'From Photo Studio', select a saved photoshoot and animate 
 
 ## What it is
 
-Animate Studio is a simple image-to-video page. The source can be an uploaded image or a photoshoot you made earlier in Photo Studio.
-
-You write a Motion Prompt, or tap one of five suggestion chips such as Slow pan across the scene with subtle motion. You then pick a Duration (3, 5, 10 or 12 seconds) and a Resolution (480p, 720p or 1080p), and press Animate. In the default mode the studio calls the Seedance Lite image-to-video model with your prompt, duration and resolution.
-
-If you want another model, press the Model button so it reads Choose a model. Then pick from the MuAPI Model (I2V) list. You can optionally open extra controls (Negative Prompt, Seed, Steps, Guidance Scale, Denoise Strength, CFG Scale, Thumbnail URL, Prompt Extend).
-
-The finished video plays in a result card with a Download button. It is saved to your generation history, and when a brand exists it appears under Animation History. A Use My Brand row lets you connect brand details through a personalization window. Storyboard Studio can also send a frame and its motion prompt straight to this page.
+Animate Studio is a simple image-to-video page. The source can be an uploaded image or a photoshoot you made earlier in Photo Studio. You write a Motion Prompt (or tap one of five suggestion chips such as Slow pan across the scene with subtle motion), pick a Duration (3, 5, 10 or 12 seconds) and a Resolution (480p, 720p or 1080p), and press Animate. In the default mode the studio calls the Seedance Lite image-to-video model with your prompt, duration and resolution. If you want another model, press the Model button so it reads Choose a model, pick from the MuAPI Model (I2V) list and optionally open extra controls (Negative Prompt, Seed, Steps, Guidance Scale, Denoise Strength, CFG Scale, Thumbnail URL, Prompt Extend). The finished video plays in a result card with a Download button, is saved to your generation history, and (when a brand exists) appears under Animation History. A Use My Brand row lets you connect brand details through a personalization window. Storyboard Studio can also send a frame and its motion prompt straight to this page.
 
 **Best for:** Anyone who wants to bring a photo, product shot, poster or generated image to life with a short camera move or ambient motion, and wants control over the motion prompt, length and model.
 
@@ -137,7 +131,7 @@ Uses the upload picker to add one image. After you choose it a small preview app
 
 ### Source: From Photo Studio
 
-Shows a drop-down labeled Select a photoshoot... listing photoshoots you created in Photo Studio for your current brand, in the form category and style.
+Shows a drop-down labelled Select a photoshoot... listing photoshoots you created in Photo Studio for your current brand, in the form category and style.
 
 **Why use it:** Animate a branded product image you already made.
 
@@ -147,15 +141,13 @@ Shows a drop-down labeled Select a photoshoot... listing photoshoots you created
 
 ### Motion Prompt and suggestion chips
 
-A text area with the placeholder 'Describe the motion or effect (optional)'. Five chips fill it for you. They are 'Slow pan across the scene with subtle motion', 'Zoom into the subject with gentle focus pull', 'Drift camera to the right with parallax'. The last two are 'Fade in from black with soft light bloom' and 'Particle dust floating in light beams'.
+Textarea with the placeholder Describe the motion or effect (optional). Five chips fill it for you: Slow pan across the scene with subtle motion; Zoom into the subject with gentle focus pull; Drift camera to the right with parallax; Fade in from black with soft light bloom; Particle dust floating in light beams.
 
 **Why use it:** Quick, safe motion ideas.
 
 **You need:** Optional.
 
-**Watch out:** The first chip looks highlighted from the start. However, the text box is pre-filled with a default sentence for the active source tab, not with that chip. The defaults are 'Cinematic motion that suits the image...' for Upload image, 'Slow rotational camera move around the product...' for From Photo Studio, and 'Subtle hero motion...' for From campaign asset.
-
-Switching tabs swaps the default only while you have not edited it. If you clear the box, the default Seedance Lite mode uses the first suggestion (Slow pan across the scene with subtle motion).
+**Watch out:** The first chip looks highlighted from the start, but the text box is pre-filled with a default sentence for the active source tab (Upload image: Cinematic motion that suits the image...; From Photo Studio: Slow rotational camera move around the product...; From campaign asset: Subtle hero motion...), not with that chip. Switching tabs swaps the default only while you have not edited it. If you clear the box, the default Seedance Lite mode uses the first suggestion (Slow pan across the scene with subtle motion).
 
 ### Duration and Resolution
 
@@ -175,7 +167,7 @@ A toggle button beside the label Model. In the default state it reads Seedance L
 
 **You need:** Pick a model after switching, otherwise the studio quietly uses the default Seedance Lite.
 
-**Watch out:** The list is built from the image-to-video models in the catalog, excluding the effect presets. It contains well over 100 entries (184 at the time of review), such as Kling, Veo, Seedance, Wan, Runway, Pixverse, Vidu, MiniMax Hailuo, Sora, LTX and others. Some entries need extra inputs, such as reference or first and last frames, that this page does not provide.
+**Watch out:** The list is built from the image-to-video models in the catalog, excluding the effect presets, so it contains well over 100 entries (184 at the time of review) such as Kling, Veo, Seedance, Wan, Runway, Pixverse, Vidu, MiniMax Hailuo, Sora, LTX and others. Some entries need extra inputs (reference or first and last frames) that this page does not provide.
 
 ### Advanced model fields
 
@@ -189,7 +181,7 @@ After Choose a model is on: Negative Prompt (Things to avoid...), Seed (-1 for r
 
 ### Use My Brand
 
-A card labeled Use My Brand with the text Connect your brand: business name, colors, logos and reference frames. The Connect Personalization button opens the personalization window.
+A card labelled Use My Brand with the text Connect your brand: business name, colors, logos and reference frames. The Connect Personalization button opens the personalization window.
 
 **Why use it:** Keep animations on-brand.
 
@@ -209,7 +201,7 @@ After Animate, a card shows the looping video with the length and resolution (fo
 
 ### Source: From campaign asset
 
-The third source tab. It shows a drop-down labeled Select a campaign asset... listing every campaign asset of your current brand that has an image, in the form format (or platform) and headline (or Untitled). Choosing one loads its image and shows a small preview.
+The third source tab. It shows a drop-down labelled Select a campaign asset... listing every campaign asset of your current brand that has an image, in the form format (or platform) and headline (or Untitled). Choosing one loads its image and shows a small preview.
 
 **Why use it:** Turn an ad or post image from a campaign you already generated into a short motion clip.
 
@@ -404,5 +396,5 @@ A button that opens a personalization window to connect your business name, colo
 - **Image Studio**: Generate images from text or reference photos with 80+ AI models.
 - **Video Tools**: Post-processing for finished clips. Move there when: To upscale or caption an animation.
 - **Lip Sync Studio**: Makes an image or video speak. Move there when: When the subject should talk.
-- **Brand Studio**: Paste any website URL - get your Brand DNA, on-brand campaigns, product photos and videos.
+- **Brand Studio**: Paste any website URL - get your Brand DNA, on-brand campaigns, product photos and videos
 - **Timeline Editor**: Multi-track timeline for editing and rendering your videos, with built-in AI tools.

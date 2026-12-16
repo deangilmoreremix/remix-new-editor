@@ -76,9 +76,7 @@ For Topaz factors or SeedVR2 resolution, open Edit Studio and use its Upscale to
 
 ## What it is
 
-Upscale Suite is a small, single-purpose studio. At the top you choose a method with a button that defaults to 'AI Upscaler'. The method list has three entries. AI Upscaler is general-purpose, with a 2x or 4x scale factor. Topaz Upscale is premium Topaz-quality enhancement. Seed Upscale is SeedVR2 high-fidelity upscaling.
-
-You upload an image (or pick a Pexels stock photo) and click 'Upscale Image'. The enlarged image appears below with a Download link and a Publish to Social button. The header reads 'Upscale and enhance images up to 4x with AI'. The studio upscales still images, and the three methods are image-upscale models.
+Upscale Suite is a small, single-purpose studio. At the top you choose a method with a button that defaults to 'AI Upscaler'; the method list has three entries: AI Upscaler (general-purpose, with a 2x or 4x scale factor), Topaz Upscale (premium Topaz-quality enhancement) and Seed Upscale (SeedVR2 high-fidelity upscaling). You upload an image (or pick a Pexels stock photo), click 'Upscale Image', and the enlarged image appears below with a Download link and a Publish to Social button. The header reads 'Upscale and enhance images up to 4x with AI'. The studio upscales still images; the three methods are image-upscale models.
 
 **Best for:** Anyone with a good picture that is too small, blurry or low resolution for print, a website banner or a presentation: old photos, AI images generated at a small size, screenshots, product photos.
 
@@ -172,7 +170,7 @@ Thumbnail opens a generator for a custom studio thumbnail. The three-dots menu h
 
 ### Video Pages
 
-The 'Video Pages' button in the action row (tooltip 'Put this video or picture on a landing page') opens the landing page picker and editor. If you have upscaled an image on this page, it is loaded. Otherwise the newest picture or video you made this session is used. If there is none, your newest item in the generation history is used.
+The 'Video Pages' button in the action row (tooltip 'Put this video or picture on a landing page') opens the landing page picker and editor. If you have upscaled an image on this page it is loaded; otherwise the newest picture or video you made this session is used, and if there is none, your newest item in the generation history.
 
 **Why use it:** Turn an enlarged image into a shareable landing page without leaving the studio.
 

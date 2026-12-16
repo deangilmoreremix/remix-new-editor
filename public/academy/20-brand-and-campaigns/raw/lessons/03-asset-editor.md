@@ -80,11 +80,7 @@ Click Save and look for the "Asset saved" toast, since there is no undo or auto-
 
 ## What it is
 
-The Asset Editor (#/asset-edit) opens one campaign asset. You reach it in one of two ways. You can use the Edit button on an asset in Campaign Studio or on a campaign page. You can also use the Asset Editor card in Brand Studio, which opens your brand's most recent asset.
-
-The editor shows a canvas in the asset's platform shape, for example 1:1 for Instagram Feed or 16:9 for Web Banner. The picture fills the canvas, and the Headline, Body and CTA are laid on top on a 3 x 3 grid. Pick a block with the Headline / Body / CTA tabs or by clicking it on the canvas. Then change its Text, Position, Size, Align, Color, Background and Font in the right-hand panel.
-
-The top bar has Swap image and Clean background, where AI makes a new picture. It also has Upload image, Animate →, a status message and Save. Your brand's colors and fonts are offered as choices. Changes are kept only when you click Save ('Asset saved').
+The Asset Editor (#/asset-edit) opens one campaign asset, from the Edit button on an asset in Campaign Studio or on a campaign page, or from the Asset Editor card in Brand Studio (which opens your brand's most recent asset). It shows a canvas in the asset's platform shape (for example 1:1 for Instagram Feed, 16:9 for Web Banner) with the picture filling it and the Headline, Body and CTA laid on top on a 3 x 3 grid. Pick a block with the Headline / Body / CTA tabs or by clicking it on the canvas, then change its Text, Position, Size, Align, Color, Background and Font in the right-hand panel. The top bar has Swap image and Clean background (AI makes a new picture), Upload image, Animate →, a status message and Save. Your brand's colors and fonts are offered as choices. Changes are kept only when you click Save ('Asset saved').
 
 **Best for:** Anyone finishing a Campaign Studio creative who wants the copy placed and styled on the picture.
 
@@ -114,11 +110,7 @@ The top bar has Swap image and Clean background, where AI makes a new picture. I
 
 ### Canvas
 
-The main area shows the asset in its platform's shape, with the picture filling it. Instagram Feed, LinkedIn and Facebook Ad are 1:1. Instagram Story is 9:16. X / Twitter, Web Banner, Email Header and YouTube Thumbnail are 16:9.
-
-The headline, body and CTA are drawn on top. Click a text block to select it. The selected block has a dashed outline.
-
-New campaign assets start with all three blocks at the bottom left. The headline is huge and white. The body is small and white. The CTA is medium black text with a white background.
+The main area shows the asset in its platform's shape (Instagram Feed, LinkedIn and Facebook Ad 1:1; Instagram Story 9:16; X / Twitter, Web Banner, Email Header and YouTube Thumbnail 16:9) with the picture filling it. The headline, body and CTA are drawn on top; Click a text block to select it; the selected block has a dashed outline. New campaign assets start with all three blocks at the bottom left, the headline huge and white, the body small and white, and the CTA medium black text with a white background.
 
 **Why use it:** See exactly how the creative will look while you edit.
 
@@ -168,7 +160,7 @@ Four sizes: small, medium, large and huge. Sizes scale with the canvas width.
 
 ### Align
 
-Left, center or right text alignment for the selected block.
+left, center or right text alignment for the selected block.
 
 **Why use it:** Match the alignment to the block's position.
 
@@ -267,7 +259,7 @@ Save stores the headline, body and CTA text, the picture and the full layout (po
 ## Inputs
 
 - **Position** (optional): One of nine spots on a 3 x 3 grid.
-- **Size** (optional): Small, medium, large or huge.
+- **Size** (optional): small, medium, large or huge.
 - **Uploaded image** (optional): Your own picture behind the text.
 
 ## What you get
@@ -315,9 +307,7 @@ Polish an AI creative with brand fonts and colors.
 
 **How do I open the Asset Editor?**
 
-Click Edit on an asset in Campaign Studio or on a campaign page.
-
-The Asset Editor card in Brand Studio opens your brand's most recent asset. If the brand has no assets, it opens Campaign Studio ('Create a campaign first to edit its assets'). If you have no brand, it shows 'Analyze a brand first, then create a campaign to edit its assets'.
+Click Edit on an asset in Campaign Studio or on a campaign page. The Asset Editor card in Brand Studio opens your brand's most recent asset; if the brand has none it opens Campaign Studio ('Create a campaign first to edit its assets'), and with no brand it shows 'Analyze a brand first, then create a campaign to edit its assets'.
 
 **Can I download the result?**
 
@@ -347,6 +337,6 @@ Yes. They make a new picture from the asset's campaign concept; Clean background
 
 - **Campaign Studio**: Creates the assets Move there when: You need new assets or platforms.
 - **Brand DNA Editor**: Supplies colors and fonts Move there when: The swatches or fonts are wrong.
-- **Brand Studio**: Paste any website URL - get your Brand DNA, on-brand campaigns, product photos and videos.
+- **Brand Studio**: Paste any website URL - get your Brand DNA, on-brand campaigns, product photos and videos
 - **Animate Studio**: Motion Move there when: You want a video of the picture.
 - **Edit Studio**: 16 AI photo tools plus 72 one-click apps: remove objects and backgrounds, reframe, ad shots, video effects and more.

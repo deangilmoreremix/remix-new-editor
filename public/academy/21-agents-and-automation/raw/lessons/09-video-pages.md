@@ -76,15 +76,7 @@ Publish, copy the /p/<slug> link and open it in a private window. Submit the for
 
 ## What it is
 
-Any video or picture you made can become a landing page from any studio. There are two ways to start. You can press the inline Video Pages button in the studio's own action row. It sits next to Personalize where the studio has it, and it opens the design grid with your latest creation loaded. The top bar has no Video Pages button.
-
-Or you can choose Create landing page on a video (in Library, on a finished generation, or in the media preview). Then you pick a page design, and a page is built around it.
-
-My Video Pages is where your pages are listed and managed. You open it with the button next to the filters in Library, or with the My pages button in the design picker. You need to be signed in to save and publish pages.
-
-You can edit the page sections, apply your brand, add a call to action and a lead form. You can also attach a customer, so the page is personalized with tokens such as the first name and company.
-
-Pages are published at /p/<slug>. You can copy the link or an embed code, view page statistics, and manage the contacts collected. An AI rewrite option proposes new copy for the page sections, and you can accept or reject it.
+Any video or picture you made can become a landing page from any studio: press the inline Video Pages button in the studio's own action row (next to Personalize where the studio has it; it opens the design grid with your latest creation loaded, and the top bar has no Video Pages button), or choose Create landing page on a video (Library, a finished generation, or the media preview), pick a page design, and a page is built around it. My Video Pages (the button next to the filters in Library, or the My pages button in the design picker) is where your pages are listed and managed. You need to be signed in to save and publish pages. You can edit the page sections, apply your brand, add a call to action and a lead form, and attach a customer so the page is personalised with tokens such as the first name and company. Pages are published at /p/<slug>; you can copy the link or an embed code, view page statistics, and manage the contacts collected. An AI rewrite option proposes new copy for the page sections that you can accept or reject.
 
 **Best for:** Creators and agencies who want a shareable page around a video, with a lead form and basic analytics, without building a website.
 
@@ -92,7 +84,7 @@ Pages are published at /p/<slug>. You can copy the link or an embed code, view p
 
 - You have a finished video and want a page you can send or embed.
 - You want to collect leads (name, email) next to a video.
-- You want a page personalized for one customer using tokens like first name and company.
+- You want a page personalised for one customer using tokens like first name and company.
 - You want to see how many people viewed a page.
 
 ## Key features
@@ -101,11 +93,10 @@ Pages are published at /p/<slug>. You can copy the link or an embed code, view p
 - Video from your library, from generated videos, or uploaded from your computer.
 - Brand styling from your saved brands.
 - Call to action and lead form on the page.
-- Customer panel: personalize the page for one customer with tokens such as first name and company.
+- Customer panel: personalise the page for one customer with tokens such as first name and company.
 - Public link at /p/<slug> and an embed code.
 - Page statistics and a contacts list (CSV import).
 - AI copy rewrite for page sections with accept or reject.
-- Create from a website: reads a business website with the free quick scan (or reuses saved research) and prepares an editable draft page from only what the site publishes, with a recommended design, approvals for pictures and quotes, and checks before publishing.
 
 ## Modes
 
@@ -121,7 +112,7 @@ Choose a template; the preview shows how your video and sections look.
 
 **You need:** A video.
 
-### Customer personalization
+### Customer personalisation
 
 Attach a customer so tokens in the page text are replaced with that customer's details.
 
@@ -136,14 +127,6 @@ Visitors can leave their details next to the video; they show up in your contact
 **Why use it:** Collect leads from a video.
 
 **You need:** None.
-
-### Create from a website
-
-+ From a website reads the business’s public pages and builds an editable draft. It adds only the sections the website supports, uses a picture only after you tick it, and shows a quote only if you confirm you have permission. It recommends designs with reasons, and lists problems to fix before you publish.
-
-**Why use it:** Start a page for a business without typing its details in.
-
-**You need:** The business website and a permanent https link to your video.
 
 ## How to use it
 
@@ -200,26 +183,22 @@ A page with your video and a form to capture leads.
 
 At /p/<slug> on your site; copy the link from the studio.
 
-**Can I personalize a page for one customer?**
+**Can I personalise a page for one customer?**
 
 Yes, attach a customer and tokens such as first name and company are filled in.
-
-**Does Create from a website publish the page?**
-
-No. It creates a draft. Open it, review it, and publish when you are ready.
 
 ## Tips
 
 - Keep the CTA to one clear action.
 - Preview as a customer before sending.
-- Your latest creations ride along in the editor's content tray ('From your studio'). In any picture or video field, tap one to use it. It is saved to your account, so the link never expires.
+- Your latest creations ride along in the editor's content tray ('From your studio'): in any picture or video field, tap one to use it, and it is saved to your account so the link never expires.
 - Every picture field has Create with AI (Images 2.6), and every text field can write copy that fits its box.
 - Publish, then test the public link yourself before sharing.
 
 ## Related studios
 
 - **Timeline Editor**: Edit the video before building a page. Move there when: When the video needs changes.
-- **Personalizer**: Make a video for each business in four guided steps, with help on every control.
+- **Personalizer**: Build a page on a canvas and personalize it per contact with tokens.
 - **Website Builder**: Build and publish a full website from a prompt using your own AI key.
 - **Library**: Everything you generated and uploaded, in one place.
 - **Video Analytics & Retarget**: Viewer analytics and follow-up for a page's video Move there when: You want to see who watched the page's video and what to follow up on.

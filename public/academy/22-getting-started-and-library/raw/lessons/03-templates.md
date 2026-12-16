@@ -72,11 +72,7 @@ Click Advanced and fill the optional fields, such as Business Type, Audience, Vi
 
 ## What it is
 
-Templates (route #/templates) shows the line "Ready-to-use templates. Pick one, add your media, and generate." Under it are a "Search templates..." box, filter chips, a short how-to strip, and sections of template cards. The filter chips are All, Favorites, Recent, Prompts, Standard, the template categories, then a divider and the industry/niche names.
-
-Each card has a thumbnail, an icon, the template name, a one-line description and a small "Video" or "Image" tag. Clicking a card opens it in the Template Studio at #/template/<template id>. The side-menu highlight stays on Templates.
-
-The library currently holds 292 templates (counted from the code). There are 52 standard templates in these categories: Social Media, Style Transfer, Entertainment, Commercial, VFX & Action, Portrait & Creator, Decade & Era, and Camera & Cinematic. There are also 240 industry templates across 12 industries. The studio has Media Sources, AI Enhancer, Advanced controls, Generate, Download and Regenerate.
+Templates (route #/templates) shows the line "Ready-to-use templates. Pick one, add your media, and generate." Under it are a "Search templates..." box, filter chips (All, Favorites, Recent, Prompts, Standard, the template categories, then a divider and the industry/niche names), a short how-to strip, and sections of template cards. Each card has a thumbnail, an icon, the template name, a one-line description and a small "Video" or "Image" tag. Clicking a card opens it in the Template Studio at #/template/<template id> (the side-menu highlight stays on Templates). The library currently holds 292 templates (counted from the code): 52 standard templates (Social Media, Style Transfer, Entertainment, Commercial, VFX & Action, Portrait & Creator, Decade & Era, Camera & Cinematic) and 240 industry templates across 12 industries. The studio has Media Sources, AI Enhancer, Advanced controls, Generate, Download and Regenerate.
 
 **Best for:** Getting a polished look or format fast without writing a long prompt: social videos and thumbnails, style conversions, product shots, VFX moments, and promo videos for local businesses.
 
@@ -125,11 +121,7 @@ Eight categories with 52 templates: Social Media (8), Style Transfer (9), Entert
 
 ### Industry (niche) templates
 
-There are 240 video templates across 12 industries. The industries are Restaurant & Cafe, Med Spa & Beauty, Salon & Barbershop, Gym & Fitness, Real Estate and Dental Office. The others are Chiropractic & Wellness, Legal & Attorney, Automotive & Car, Fashion & Style, Events & Celebrations and Luxury & Premium. Each industry has two sets of 10.
-
-Examples from the first set are Midnight Table Film, Signature Plate Showcase and Opening Night Trailer for Restaurant & Cafe. Velvet Glow Film is for Med Spa & Beauty. Final Cut Film is for Salon & Barbershop. Iron Frame Film is for Gym & Fitness. Open Door Film is for Real Estate. Smile Frame Film is for Dental Office. Authority Case Film is for Legal. Chrome Story Film is for Automotive. House of Light Film is for Luxury.
-
-The second set is named per industry, for example Salon Brand Film, Salon Process Doc, Salon Transformation and Salon Testimonial. It shows under lowercase industry headings such as "salon" and "real-estate" in the All view.
+240 video templates across 12 industries: Restaurant & Cafe, Med Spa & Beauty, Salon & Barbershop, Gym & Fitness, Real Estate, Dental Office, Chiropractic & Wellness, Legal & Attorney, Automotive & Car, Fashion & Style, Events & Celebrations, Luxury & Premium. Each industry has two sets of 10. Examples: Restaurant & Cafe: Midnight Table Film, Signature Plate Showcase, Opening Night Trailer; Med Spa & Beauty: Velvet Glow Film; Salon & Barbershop: Final Cut Film; Gym & Fitness: Iron Frame Film; Real Estate: Open Door Film; Dental Office: Smile Frame Film; Legal: Authority Case Film; Automotive: Chrome Story Film; Luxury: House of Light Film. The second set is named per industry (for example Salon Brand Film, Salon Process Doc, Salon Transformation, Salon Testimonial) and shows under lowercase industry headings such as "salon" and "real-estate" in the All view.
 
 **Why use it:** Ready-made business storytelling for local-service brands.
 
@@ -199,7 +191,7 @@ Every template card has a star button in its corner (☆ add, ★ remove). The �
 
 ### Prompt Library chip
 
-The ✨ Prompts chip replaces the template cards with the Prompt Library: 12 curated image prompts, each labeled "Category / model" with a "Try this prompt" button that opens Image Studio with the prompt pre-filled. The search box also filters these prompts.
+The ✨ Prompts chip replaces the template cards with the Prompt Library: 12 curated image prompts, each labelled "Category / model" with a "Try this prompt" button that opens Image Studio with the prompt pre-filled. The search box also filters these prompts.
 
 **Why use it:** Start from a proven prompt instead of a template.
 
@@ -219,9 +211,7 @@ Hover a template card to reveal a small 🖼 "Custom thumbnail" button. Inside a
 
 ### Try an example and Copy link
 
-In a template, "✨ Try an example" fills every text and drop-down field with sample values (toast: "Example filled in. Edit anything, then press Generate."). "🔗 Copy link with these inputs" copies a link that reopens the template with your current text and select values filled in (toast: "Link copied. Anyone who opens it gets these inputs filled in.").
-
-The studio also remembers what you typed the last time you used that template. A shared link's values win over the remembered ones. A dismissible "How it works" strip (close with ✕) explains the three steps.
+In a template, "✨ Try an example" fills every text and drop-down field with sample values (toast: "Example filled in. Edit anything, then press Generate."). "🔗 Copy link with these inputs" copies a link that reopens the template with your current text and select values filled in (toast: "Link copied. Anyone who opens it gets these inputs filled in."). The studio also remembers what you typed the last time you used that template, and a shared link's values win over the remembered ones. A dismissible "How it works" strip (close with ✕) explains the three steps.
 
 **Why use it:** See what a good input looks like, or share a ready-to-run setup with a teammate.
 
@@ -231,7 +221,7 @@ The studio also remembers what you typed the last time you used that template. A
 
 ### Presets
 
-Under the form, a "Presets" drop-down ("Choose a preset…" or "No presets yet") loads a saved set of field values. "Save as…" asks for a name and saves the current text and select values. "Delete" appears once a preset is selected and removes it. Toasts confirm "Preset ... loaded.", "Preset ... saved." and "Preset deleted."
+Under the form a "Presets" drop-down ("Choose a preset…" or "No presets yet") loads a saved set of field values. "Save as…" asks for a name and saves the current text and select values; "Delete" appears once a preset is selected and removes it. Toasts confirm "Preset ... loaded.", "Preset ... saved." and "Preset deleted."
 
 **Why use it:** Reuse the same brand or business details across runs.
 
@@ -241,9 +231,7 @@ Under the form, a "Presets" drop-down ("Choose a preset…" or "No presets yet")
 
 ### Video settings, cost estimate and shortcut
 
-Video templates show Duration, Resolution and Effect drop-downs and a "♪ Native audio on/off" toggle next to the Model picker. The options change with the chosen model. A note appears if the model's longest clip is shorter than the template's intended length.
-
-Under Generate, a small line shows an estimated price for one generation with these settings when it can be priced. Press Ctrl+Enter (Cmd+Enter on Mac) in the form to Generate.
+Video templates show Duration, Resolution and Effect drop-downs and a "♪ Native audio on/off" toggle next to the Model picker; the options change with the chosen model, and a note appears if the model's longest clip is shorter than the template's intended length. Under Generate a small line shows an estimated price for one generation with these settings when it can be priced. Press Ctrl+Enter (Cmd+Enter on Mac) in the form to Generate.
 
 **Why use it:** Control length and quality and see roughly what a run costs before you spend credits.
 
@@ -253,9 +241,7 @@ Under Generate, a small line shows an estimated price for one generation with th
 
 ### Enhance buttons and More tools menu
 
-Each text field has an "Enhance" button. It does not call the AI. It appends the style words ", cinematic style, professional quality, premium aesthetic" to what is in that field and briefly shows "Enhanced ✓".
-
-Beside the main prompt, a ⋯ "More enhancement tools" menu offers "🎯 GTM Boost", "📋 Recipes" and "📚 Prompts". GTM Boost opens a go-to-market prompt builder for the template and puts the result in the prompt field. Prompts is a prompt gallery whose pick fills the prompt field. A prompt toolbar also lets you attach a start or end frame, an image or a video.
+Each text field has an "Enhance" button. It does not call the AI: it appends the style words ", cinematic style, professional quality, premium aesthetic" to what is in that field and briefly shows "Enhanced ✓". Beside the main prompt, a ⋯ "More enhancement tools" menu offers "🎯 GTM Boost" (opens a go-to-market prompt builder for the template and puts the result in the prompt field), "📋 Recipes" and "📚 Prompts" (a prompt gallery whose pick fills the prompt field). A prompt toolbar also lets you attach a start or end frame, an image or a video.
 
 **Why use it:** Add polish words quickly, or borrow a ready-made prompt.
 
@@ -275,9 +261,7 @@ A "Creative Intelligence" panel shows five editable tiles: Auto-Detected Niche, 
 
 ### Generate, Cancel and progress
 
-Generate checks that required fields are filled. It also checks that an image or video is attached when the route needs one. The messages are "Please enter a prompt or description before generating.", "Please upload an image before generating." and "Please upload a video before generating."
-
-While it runs, a progress indicator shows and a "Cancel" button appears next to Generate ("Generation cancelled."). Errors offer a retry. If you leave the page, a finished generation is recovered when you return. A badge shows "API key set" or "No API key".
+Generate checks that required fields are filled and that an image or video is attached when the route needs one ("Please enter a prompt or description before generating.", "Please upload an image before generating.", "Please upload a video before generating."). While it runs a progress indicator shows and a "Cancel" button appears next to Generate ("Generation cancelled."). Errors offer a retry. If you leave the page, a finished generation is recovered when you return. A badge shows "API key set" or "No API key".
 
 **Why use it:** Know what is missing and stop a run you do not want.
 
@@ -287,9 +271,7 @@ While it runs, a progress indicator shows and a "Cancel" button appears next to 
 
 ### Result actions and history
 
-A finished result shows "Generated Result" with Download, "Publish to Social" and "↻ Regenerate" (re-runs the exact request that made it). Video results add a frame scrubber, "✎ Use these inputs" and "↗ Extend". "Use these inputs" puts that result's form values back in the form. "Extend" works for Seedance 2.0 videos only, with an optional continuation prompt, a Duration choice and "Extend ✨".
-
-A History strip of past results sits above. Click one to view it again, with small Download and Delete buttons on each. "💬 Add AI Captions" on video templates adds captions to the latest video.
+A finished result shows "Generated Result" with Download, "Publish to Social" and "↻ Regenerate" (re-runs the exact request that made it). Video results add a frame scrubber, "✎ Use these inputs" (puts that result's form values back in the form) and "↗ Extend" (Seedance 2.0 videos only: optional continuation prompt, a Duration choice and "Extend ✨"). A History strip of past results sits above; click one to view it again, with small Download and Delete buttons on each. "💬 Add AI Captions" on video templates adds captions to the latest video.
 
 **Why use it:** Save, post, redo or lengthen what you made without re-entering anything.
 
@@ -299,7 +281,7 @@ A History strip of past results sits above. Click one to view it again, with sma
 
 ### Personalize
 
-The studio's action row has a Personalize button. It sends the current prompt (with the template id, name and output type) to the Personalizer so you can make many versions with your own data. It then returns to Templates.
+The studio's action row has a Personalize button that sends the current prompt (with the template id, name and output type) to the Personalizer so you can make many versions with your own data, then returns to Templates.
 
 **Why use it:** Turn one template prompt into many personalized variants.
 
@@ -357,13 +339,7 @@ The generated video (the preview and the Generated Result card) plays in the sha
 
 **What template categories and templates exist?**
 
-The standard categories and templates are listed below.
-
-Social Media (8): TikTok Video Creator, Instagram Reel Generator, YouTube Thumbnail, Reaction Thumbnail, Short-Form Ad, Story Highlight Cover, Profile Picture Generator, Banner Creator. Style Transfer (9): Anime Converter, Comic Book Style, GTA Loading Screen, Pixel Art Creator, Ghibli Style, Cyberpunk Style, VHS Retro, Film Noir, Glass Ball. Entertainment (9): Movie Poster, Magazine Cover, Bullet Time Scene, Action Figure, Disney / Pixar Style, Superhero Transform, Lego Style, Squid Game Style, 3D Figurine.
-
-Commercial (6): Product Hero Shot, Product Photography, Billboard Ad, ASMR Video, Product Placement, Unboxing Scene. VFX & Action (6): Building Explosion, Car Explosion, Disintegration, Electricity / Lightning, Tornado, Fire Breath. Portrait & Creator (6): Face Swap, Gender Swap, Age Progression, Younger Self, Fashion Stride, Glamour Portrait. Decade & Era (4): 1920s Style, 1950s Style, 1970s Style, 1980s Style. Camera & Cinematic (4): Drone FPV Shot, Dolly Zoom, Car Chase Scene, Matrix Shot.
-
-The industries are Restaurant & Cafe, Med Spa & Beauty, Salon & Barbershop, Gym & Fitness, Real Estate and Dental Office. The others are Chiropractic & Wellness, Legal & Attorney, Automotive & Car, Fashion & Style, Events & Celebrations and Luxury & Premium.
+Standard categories and templates: Social Media (8): TikTok Video Creator, Instagram Reel Generator, YouTube Thumbnail, Reaction Thumbnail, Short-Form Ad, Story Highlight Cover, Profile Picture Generator, Banner Creator. Style Transfer (9): Anime Converter, Comic Book Style, GTA Loading Screen, Pixel Art Creator, Ghibli Style, Cyberpunk Style, VHS Retro, Film Noir, Glass Ball. Entertainment (9): Movie Poster, Magazine Cover, Bullet Time Scene, Action Figure, Disney / Pixar Style, Superhero Transform, Lego Style, Squid Game Style, 3D Figurine. Commercial (6): Product Hero Shot, Product Photography, Billboard Ad, ASMR Video, Product Placement, Unboxing Scene. VFX & Action (6): Building Explosion, Car Explosion, Disintegration, Electricity / Lightning, Tornado, Fire Breath. Portrait & Creator (6): Face Swap, Gender Swap, Age Progression, Younger Self, Fashion Stride, Glamour Portrait. Decade & Era (4): 1920s Style, 1950s Style, 1970s Style, 1980s Style. Camera & Cinematic (4): Drone FPV Shot, Dolly Zoom, Car Chase Scene, Matrix Shot. Industries: Restaurant & Cafe, Med Spa & Beauty, Salon & Barbershop, Gym & Fitness, Real Estate, Dental Office, Chiropractic & Wellness, Legal & Attorney, Automotive & Car, Fashion & Style, Events & Celebrations, Luxury & Premium.
 
 **What does AI Enhancer do?**
 
@@ -392,4 +368,4 @@ Templates (#/templates) is this library. Cinema Templates (#/cinema-template) is
 - **Cinema Templates**: Sibling template app Move there when: You want cinematic camera-style templates.
 - **Cinema Studio**: Cinematic shots with real camera, lens and movement controls.
 - **Library**: Where results go Move there when: After generating.
-- **Personalizer**: Make a video for each business in four guided steps, with help on every control.
+- **Personalizer**: Build a page on a canvas and personalize it per contact with tokens.

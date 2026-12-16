@@ -70,11 +70,7 @@ Type the client name into "Search saved content...", then click an item to open 
 
 ## What it is
 
-Content (route #/content-library, shown in the menu as "Content") is headed "Content" with the line "Your saved content — generations you saved, uploads, PDFs and stock media". Filter tabs are All, Saved, Images, Videos, Audio and PDFs. There is a search box ("Search saved content..."), a "Browse Stock Media" button (Pexels), and an upload button. The upload picker accepts up to 10 images, and videos are accepted. A status line shows the count, for example "3 items in saved".
-
-The empty state says "Nothing saved yet - Use Save to Content on any result in a studio or in your Library, or upload files here."
-
-When you are signed in and the deployment has its shared database, saved generations are kept with your account, so they appear in Content on any browser or device you sign in on. Until the account has an item (for example after a network error), it waits in this browser, is still shown here, and is sent again each time Content opens. Signed out, saved generations are kept in this browser. The first account that signs in on this browser takes over what was saved there before; items saved signed out after that stay in this browser. Uploads and stock-media entries go to the cloud content library when the deployment has it configured. Otherwise they are kept in the browser too.
+Content (route #/content-library, shown in the menu as "Content") is headed "Content" with the line "Your saved content — generations you saved, uploads, PDFs and stock media". Filter tabs are All, Saved, Images, Videos, Audio and PDFs. There is a search box ("Search saved content..."), a "Browse Stock Media" button (Pexels), and an upload button (upload picker, up to 10 images, videos accepted). A status line shows the count, for example "3 items in saved". Empty state: "Nothing saved yet - Use Save to Content on any result in a studio or in your Library, or upload files here." Saved generations are kept in your browser (local storage), so saving always works; uploads and stock-media entries go to the cloud content library when the deployment has it configured, otherwise they are kept in the browser too.
 
 **Best for:** Keeping and reusing the files you care about: favourites, reference uploads, PDFs and licensed stock clips/photos.
 
@@ -104,7 +100,7 @@ In a studio result or in Library, press Save (the toast says "Saved to Content")
 
 **You need:** None
 
-**Watch out:** Signed in, saved items are kept with your account and follow you to other browsers and devices once the account has them; an item whose save failed waits in this browser and is sent again when Content opens. Signed out, they are kept in this browser only. The first account that signs in on this browser takes over what was saved there before, and no other account sees it; items saved signed out later stay in this browser.
+**Watch out:** Saved generations are stored in this browser, so they do not follow you to another browser or device.
 
 ### Browse Stock Media
 
@@ -118,7 +114,7 @@ Opens a stock picker titled "Stock Media" for images and videos from Pexels. Cho
 
 ### Upload
 
-Use the upload button to add files. Each file is saved to Content. Cloud uploads accept PDF, video and audio files. Other types are refused with "Only PDF, video and audio files are allowed." The picker offers up to 10 files at a time, with Upload files, From URL and Library sources.
+Use the upload button to add files; each is saved to Content. Cloud uploads accept PDF, video and audio files; other types are refused with "Only PDF, video and audio files are allowed." The picker offers up to 10 files at a time, with Upload files, From URL and Library sources.
 
 **Why use it:** Keep references and documents.
 
@@ -134,7 +130,7 @@ Hover an item and press the red delete button. For saved items the prompt is "Re
 
 **You need:** Confirm
 
-**Watch out:** Deleting a saved item only removes it from Content (and from your account when signed in); the original result and its file are not deleted. If the account removal fails, the item stays hidden in this browser and the removal is tried again each time Content opens; until then other devices may still show it.
+**Watch out:** Deleting a saved item only removes it from Content.
 
 ### Preview
 
@@ -148,7 +144,7 @@ Click an item to see it large (image, video with controls, audio player or PDF v
 
 ### Filters, search and item count
 
-Round tabs labeled All, Saved, Images, Videos, Audio and PDFs narrow the grid (Saved shows only items you saved from a studio or Library). The search box "Search saved content..." matches filename, prompt and model text. A line above the grid shows the count, for example "3 items in images". Cards carry badges (IMAGE, VIDEO, PDF, PEXELS) and the hover caption shows the prompt or filename plus "Saved · model" or the file size. Audio items show an icon card.
+Round tabs labelled All, Saved, Images, Videos, Audio and PDFs narrow the grid (Saved shows only items you saved from a studio or Library). The search box "Search saved content..." matches filename, prompt and model text. A line above the grid shows the count, for example "3 items in images". Cards carry badges (IMAGE, VIDEO, PDF, PEXELS) and the hover caption shows the prompt or filename plus "Saved · model" or the file size. Audio items show an icon card.
 
 **Why use it:** Find one saved item quickly in a growing collection.
 
@@ -195,7 +191,7 @@ Save the best generations.
 
 ## Limits to know about
 
-- **Saved items made while signed out stay in this browser**: Signed out, saved items disappear if you clear site data or switch device. Workaround: Sign in: saved items are then kept with your account. What this browser saved while signed out moves to the first account that signs in here; later signed-out saves stay in this browser, so save them again while signed in.
+- **Saved items do not sync across browsers**: Saved items disappear if you clear site data or switch device. Workaround: Download important files from the preview.
 
 ## Troubleshooting
 
@@ -219,15 +215,11 @@ Press Save on a result in a studio or hover an item in Library and press Save.
 
 The code credits the photographer ("Name on Pexels") and shows a PEXELS badge. Pexels licence terms are not described in the app, so check Pexels before commercial use.
 
-**Do my saved items follow me to another device?**
-
-Yes, when you are signed in: saved items are kept with your account once it has them (one that failed to send waits in this browser and is sent again when Content opens). The first account that signs in on a browser takes over what was saved there while signed out; anything saved signed out after that stays in that browser.
-
 ## Tips
 
 - Use the Saved tab for a quick favourites view.
 - Keep attribution text when publishing Pexels media.
-- Sign in so saved items are kept with your account; download critical files too.
+- Download critical files; saved items are stored in this browser.
 
 ## Related studios
 

@@ -76,11 +76,7 @@ Click Cancel in the header if you picked the wrong agent, and Clear Chat to wipe
 
 ## What it is
 
-Director (also labeled DIRECTOR - AI Agentic Editor - REASONING ENGINE on the page) works on a video you already have. You open it with a video loaded, normally by going to Director from the Render studio. Then you click one of the 48 agent cards, click a Quick Action, or type a command such as 'Summarize this video'.
-
-Director matches your words to an agent. It shows processing steps and a progress bar, and returns a result in the RESULT panel. The result can be a summary, highlights, scenes, subtitles, a dubbed or processed video, a timeline and so on.
-
-Most agents run as jobs on the backend using VideoDB and OpenAI keys. A few agents use FFmpeg-based actions. These are B-roll, shorts, color correction, upscaling, stabilization, speed and reverse. You need your own VideoDB and OpenAI keys saved in Settings, and an active plan.
+Director (also labelled DIRECTOR - AI Agentic Editor - REASONING ENGINE on the page) works on a video you already have. You open it with a video loaded (normally by going to Director from the Render studio), then either click one of the 48 agent cards, click a Quick Action, or type a command such as 'Summarize this video'. Director matches your words to an agent, shows processing steps and a progress bar, and returns a result (a summary, highlights, scenes, subtitles, a dubbed or processed video, a timeline and so on) in the RESULT panel. Most agents run as jobs on the backend using VideoDB and OpenAI keys; a few (B-roll, shorts, color correction, upscaling, stabilization, speed, reverse) use FFmpeg-based actions. You need your own VideoDB and OpenAI keys saved in Settings, and an active plan.
 
 **Best for:** People who already have a video and want AI help understanding, cutting, captioning, translating or enhancing it, rather than generating new footage from scratch.
 
@@ -201,13 +197,7 @@ Clear Chat wipes the saved conversation and restores the greeting. The back arro
 
 ### The 48 agents by category
 
-Every agent card shows an icon, a name and a one-line description. The agents are grouped as follows.
-
-Analysis has Video Summarizer, Scene Detector, Comparison Agent and Sales Assistant. Search has Video Search, Keyword Search & Compilation and Visual Search. Extract has Clip Creator, Highlight Extractor and Automated Video Highlights. Translate has Video Dubbing. Accessibility has Subtitle Generator and Subtitle Agent.
-
-Enhance has B-Roll Adder, Video Enhancer, Color Correction, Video Stabilize, Profanity Remover and Brand Elements. Audio has Voiceover, Voice Cloning, Gen AI Audio Overlays and AI Voiceovers. Edit has Video Editor, Speed Control and Reverse Video.
-
-Create has Content Compiler, Meme Generator, Music Video Maker, Trailer Creator, Compilation Builder, Preview Generator, Montage Builder, Story Builder, Intelligent Output Formatting and Thumbnail Agent. It also has Text to Movie, Storyboarding Agent, Faceless Video Creator, AI Ad Films, Trailer Narration, Kids Storyteller, Year in Frames, Dynamic Ads Generator and Intro/Outro Maker. Social has Social Media Clip, Slack Agent and TikTok Lyric Video.
+Every agent card shows an icon, a name and a one-line description. Analysis: Video Summarizer, Scene Detector, Comparison Agent, Sales Assistant. Search: Video Search, Keyword Search & Compilation, Visual Search. Extract: Clip Creator, Highlight Extractor, Automated Video Highlights. Translate: Video Dubbing. Accessibility: Subtitle Generator, Subtitle Agent. Enhance: B-Roll Adder, Video Enhancer, Color Correction, Video Stabilize, Profanity Remover, Brand Elements. Audio: Voiceover, Voice Cloning, Gen AI Audio Overlays, AI Voiceovers. Edit: Video Editor, Speed Control, Reverse Video. Create: Content Compiler, Meme Generator, Music Video Maker, Trailer Creator, Compilation Builder, Preview Generator, Montage Builder, Story Builder, Intelligent Output Formatting, Thumbnail Agent, Text to Movie, Storyboarding Agent, Faceless Video Creator, AI Ad Films, Trailer Narration, Kids Storyteller, Year in Frames, Dynamic Ads Generator, Intro/Outro Maker. Social: Social Media Clip, Slack Agent, TikTok Lyric Video.
 
 **Why use it:** Know what each agent is called and which job it does before you run it.
 
@@ -217,7 +207,7 @@ Create has Content Compiler, Meme Generator, Music Video Maker, Trailer Creator,
 
 ### Video preview and loading a video
 
-The centre of the page shows the video Director is working on in a player with standard controls. The video comes from the Render studio: open Director from there (the video address is passed to it). With nothing loaded the player area says 'No video loaded' and 'Open Director with a video URL to load a video'. The header shows 'DIRECTOR', the agent count and a REASONING ENGINE badge, and the chat is labeled 'Powered by VideoDB'.
+The centre of the page shows the video Director is working on in a player with standard controls. The video comes from the Render studio: open Director from there (the video address is passed to it). With nothing loaded the player area says 'No video loaded' and 'Open Director with a video URL to load a video'. The header shows 'DIRECTOR', the agent count and a REASONING ENGINE badge, and the chat is labelled 'Powered by VideoDB'.
 
 **Why use it:** Check the source video while you choose and run agents.
 
@@ -319,7 +309,7 @@ Add subtitles for viewers who watch without sound.
 
 - **No video loaded**: Agent cards will not run and show 'No video loaded'. Workaround: Go to the Render studio, load a video, then open Director from there.
 - **Keyword matching**: A sentence without a recognised keyword gets 'I couldn't match that to a specific agent'. Workaround: Click an agent card or use words like summarize, subtitle, dub, highlight, shorts, color or stabilize.
-- **Plan required**: Anyone can open and look around Director, but running an agent needs SmartVideo full access. Without it, the upgrade screen opens (sign in with your SmartVideo account, then pick a plan) and the chat says 'Running Director agents needs SmartVideo full access. Sign in or upgrade to continue.' Workaround: Sign in with the SmartVideo account you bought with, or upgrade in the screen that opens.
+- **Plan required**: Anyone can look around Director, but running an agent needs SmartVideo full access. Without it the upgrade screen opens and the chat says 'Running Director agents needs SmartVideo full access. Sign in or upgrade to continue.' Workaround: Sign in with the SmartVideo account you bought with, or upgrade in that screen.
 
 ## Troubleshooting
 

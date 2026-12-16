@@ -84,11 +84,7 @@ Click Export video and keep the tab open, then click Export JSON for a project b
 
 ## What it is
 
-Workbench (the Motion Workbench) is a post-production editor shown inside SmartVideo. It has a library on the left (Media, Motion, Sound and Themes tabs), a live preview in the middle, a Properties inspector on the right and a multi-track timeline at the bottom.
-
-You bring in your own generations (images, videos and audio made in other studios) with the + Add your generations button or the Edit in Workbench option that appears after generating. You can also upload files from your computer. You can drag motion cards onto the timeline. These include title cards, caption strips, transitions and about 150 demo animation cards. You can trim, split, change speed, adjust opacity and position, and change card text and colors.
-
-An AI chat called 'Edit with AI' applies edits you describe in plain language, and every AI edit can be undone. Export video renders an MP4 in your own browser and saves it to your library. The older CineGen Studio route (#/cinegen) now opens the Workbench. Note that Workbench is a timeline editor. It is not a node graph for chaining generation steps.
+Workbench (the Motion Workbench) is a post-production editor shown inside SmartVideo. It has a library on the left (Media, Motion, Sound and Themes tabs), a live preview in the middle, a Properties inspector on the right and a multi-track timeline at the bottom. You bring in your own generations (images, videos and audio made in other studios) with the + Add your generations button or the Edit in Workbench option that appears after generating, or upload files from your computer. You can drag motion cards (title cards, caption strips, transitions and about 150 demo animation cards) onto the timeline, trim, split, change speed, adjust opacity and position, and change card text and colors. An AI chat called 'Edit with AI' applies edits you describe in plain language, and every AI edit can be undone. Export video renders an MP4 in your own browser and saves it to your library. The older CineGen Studio route (#/cinegen) now opens the Workbench. Note: Workbench is a timeline editor; it is not a node graph for chaining generation steps.
 
 **Best for:** Creators who already have clips, images and audio from the other SmartVideo studios and want to assemble, caption and polish them into a finished video without leaving the app.
 
@@ -181,9 +177,7 @@ Select a clip to edit it. Content & style shows the card's own fields (text, col
 
 ### Edit with AI (chat)
 
-Describe an edit such as 'Cut the intro to 2s and add a caption "Summer sale"'. The AI replies briefly and returns edit operations. These can update a clip, set card text, add, remove, split or move clips, add or remove tracks, rename the project or set its background.
-
-The app checks every operation and applies only valid ones. It then shows a note such as '2 changes applied - Ctrl/Cmd+Z to undo' and, if some were skipped, how many. While it works it shows 'Editing...'. Suggestion buttons include 'Trim the first clip to 3 seconds', 'Add a title card at the start that says "Hello"', 'Slow the second clip down to half speed' and 'Fade the music to 40% volume'.
+Describe an edit such as 'Cut the intro to 2s and add a caption "Summer sale"'. The AI replies briefly and returns edit operations (update a clip, set card text, add, remove, split or move clips, add or remove tracks, rename the project or set its background). The app checks every operation and applies only valid ones, then shows a note such as '2 changes applied - Ctrl/Cmd+Z to undo' and, if some were skipped, how many. While it works it shows 'Editing...'. Suggestion buttons include 'Trim the first clip to 3 seconds', 'Add a title card at the start that says "Hello"', 'Slow the second clip down to half speed' and 'Fade the music to 40% volume'.
 
 **Why use it:** Faster than clicking through panels for simple edits.
 
@@ -193,19 +187,17 @@ The app checks every operation and applies only valid ones. It then shows a note
 
 ### Upload from computer
 
-Drop or choose a video, image or audio file in the Media tab ('Upload from computer' area). You can also use the top bar Upload button, or drag files onto the timeline or anywhere else in the editor. The file is stored so the clip keeps working after reload. The status text shows 'Uploading <name>...' then '<name> saved', or 'Couldn't save <name> - <reason>'.
+Drop or choose a video, image or audio file in the Media tab ('Upload from computer' area), or use the top bar Upload button, or drag files onto the timeline or anywhere else in the editor. It is stored so the clip keeps working after reload. The status text shows 'Uploading <name>...' then '<name> saved', or 'Couldn't save <name> - <reason>'.
 
 **Why use it:** Use your own footage, pictures or music.
 
 **You need:** A media file.
 
-**Watch out:** Maximum sizes are 50 MB for video, 10 MB for images and 10 MB for audio. Wrong types show '<name> isn't a video, image or audio file.' Large files show '<name> is too large (max N MB for <type>).' Accepted extensions include mp4, mov, webm, m4v, mkv, ogv and 3gp (video). Images accept jpg, jpeg, png, gif, webp, svg, bmp, avif and heic. Audio accepts mp3, wav, aac, ogg, flac, m4a, opus, aiff and aif.
+**Watch out:** Maximum sizes are 50 MB for video, 10 MB for images and 10 MB for audio. Wrong types show '<name> isn't a video, image or audio file.' and large files show '<name> is too large (max N MB for <type>).' Accepted extensions include mp4, mov, webm, m4v, mkv, ogv, 3gp (video), jpg, jpeg, png, gif, webp, svg, bmp, avif, heic (image) and mp3, wav, aac, ogg, flac, m4a, opus, aiff, aif (audio).
 
 ### Export video
 
-The top bar Export video button renders the project to MP4 in your browser (tooltip 'Render the current project to MP4 in your browser'). It shows 'Exporting N%' with a Cancel button next to it. Then it shows 'Exported - Download again' (plus an Export again button). On failure it shows 'Export failed - Retry' or 'Export failed to start'.
-
-The file also downloads to your computer, and the finished MP4 is uploaded to your library. The status text reads 'Saving export to your library...' and then 'Export saved to your library'.
+The top bar Export video button renders the project to MP4 in your browser (tooltip 'Render the current project to MP4 in your browser'). It shows 'Exporting N%' with a Cancel button next to it, then 'Exported - Download again' (plus an Export again button); on failure 'Export failed - Retry' or 'Export failed to start'. The file also downloads to your computer and the finished MP4 is uploaded to your library, with status text 'Saving export to your library...' then 'Export saved to your library'.
 
 **Why use it:** Get your finished video.
 
@@ -225,9 +217,7 @@ Project name (click to edit), Undo and Redo (Ctrl/Cmd+Z and Shift+Ctrl/Cmd+Z), E
 
 ### Preview player and playback controls
 
-The centre of the editor shows a live preview of the whole project at its own size. A bar below it has a go-to-start button, Play / Pause (Space), and a timecode showing the current time and the total length. It also has a Loop checkbox and the project size and frame rate (for example 1920x1080 and 30fps).
-
-Clicking the picture also plays or pauses. Left and Right arrow keys step one frame, and Shift plus an arrow steps ten frames. Click or drag the ruler at the top of the timeline to jump the playhead.
+The centre of the editor shows a live preview of the whole project at its own size, with a bar below it: a go-to-start button, Play / Pause (Space), a timecode showing the current time and the total length, a Loop checkbox and the project size and frame rate (for example 1920x1080 and 30fps). Clicking the picture also plays or pauses. Left and Right arrow keys step one frame, and Shift plus an arrow steps ten frames. Click or drag the ruler at the top of the timeline to jump the playhead.
 
 **Why use it:** Check timing and the look of the edit before you export.
 
@@ -237,7 +227,7 @@ Clicking the picture also plays or pauses. Left and Right arrow keys step one fr
 
 ### Preview a library item
 
-Clicking any item in the Library (a motion card, video, image or sound) replaces the preview with just that item playing on a loop. The preview shows a 'Preview' tag, the item name, the hint 'Drag media onto the timeline to add it' and a 'Back to project' button. Audio items show a small audio player. Audio cards show 'Audio card'.
+Clicking any item in the Library (a motion card, video, image or sound) replaces the preview with just that item playing on a loop, with a 'Preview' tag, the item name, the hint 'Drag media onto the timeline to add it' and a 'Back to project' button. Audio items show a small audio player. Audio cards show 'Audio card'.
 
 **Why use it:** Listen to or watch an item before you add it to the timeline.
 
@@ -247,7 +237,7 @@ Clicking any item in the Library (a motion card, video, image or sound) replaces
 
 ### Keyboard shortcuts
 
-Space plays or pauses. Left and Right arrows step one frame (Shift for ten). S splits the selected clip at the playhead. Ctrl/Cmd+D duplicates the selected clip. Delete or Backspace removes it. Ctrl/Cmd+Z undoes and Shift+Ctrl/Cmd+Z redoes. The Properties panel lists the main shortcuts when nothing is selected.
+Space plays or pauses; Left and Right arrows step one frame (Shift for ten); S splits the selected clip at the playhead; Ctrl/Cmd+D duplicates the selected clip; Delete or Backspace removes it; Ctrl/Cmd+Z undoes and Shift+Ctrl/Cmd+Z redoes. The Properties panel lists the main ones when nothing is selected.
 
 **Why use it:** Edit faster without reaching for buttons.
 
@@ -257,9 +247,7 @@ Space plays or pauses. Left and Right arrows step one frame (Shift for ten). S s
 
 ### Themes and palette editor
 
-The Themes tab shows Presets (the project's styles, with a tick on the active one). Next comes 'My themes' (palettes you saved). Then comes a 'Replace colors' editor with a colour swatch and HEX box for Background, Card, Text, Secondary text, Accent, Light fill and Border.
-
-The tab also has an optional Palette name box and the buttons Save palette, Import palette (a JSON file under 64 KB) and Export palette, plus Reset preset. Palette changes apply to preview and export and can be undone. Colours you set on an individual clip win over the palette.
+The Themes tab shows Presets (the project's styles, with a tick on the active one), then 'My themes' (palettes you saved), then a 'Replace colors' editor with a colour swatch and HEX box for Background, Card, Text, Secondary text, Accent, Light fill and Border. It also has an optional Palette name box and the buttons Save palette, Import palette (a JSON file under 64 KB) and Export palette, plus Reset preset. Palette changes apply to preview and export and can be undone; colours you set on an individual clip win over the palette.
 
 **Why use it:** Restyle a whole film in one place and keep palettes you like.
 
@@ -269,7 +257,7 @@ The tab also has an optional Palette name box and the buttons Save palette, Impo
 
 ### Resizable panels and side tabs
 
-The editor has the Library on the left, the preview in the middle, a right-hand panel and the timeline at the bottom. Drag the dividers to resize the library width, the right panel width or the timeline height (tooltips 'Drag to resize the library', 'Drag to resize the properties panel', 'Drag to resize the timeline'). Sizes are remembered. The right panel has two tabs, 'Inspector' (the Properties editor) and 'AI Chat'.
+The editor has the Library on the left, the preview in the middle, a right-hand panel and the timeline at the bottom. Drag the dividers to resize the library width, the right panel width or the timeline height (tooltips 'Drag to resize the library', 'Drag to resize the properties panel', 'Drag to resize the timeline'); sizes are remembered. The right panel has two tabs, 'Inspector' (the Properties editor) and 'AI Chat'.
 
 **Why use it:** Give the timeline or preview more room, and switch between manual and AI editing.
 

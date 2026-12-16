@@ -77,11 +77,7 @@ Play the result next to your original and check motion, faces and edges. Keep bo
 
 ## What it is
 
-Video to Video (#/video-to-video) is a starting page, not an editor. It shows a banner titled 'Video to Video' ('Transform and enhance your videos with AI-powered tools').
-
-It also has a 'Transform Your Videos' section ('Start editing your videos with powerful AI tools. Upload a clip in Video Studio to restyle it, extend it or remove a watermark.') with two buttons. 'Get Started Free' opens Video Studio (#/video). '🎯 GTM Boost' helps you write a marketing prompt and then opens Video Studio with it in the prompt box.
-
-There is no upload, prompt box or Generate button on this page. In Video Studio, attach a video with the video button (tooltip 'Upload video to remove watermark'). The studio then switches to its video-to-video model list. The list has 77 entries, and the first is AI Video Watermark Remover. It offers workflows such as Edit video, Extend uploaded video and Motion transfer.
+Video to Video (#/video-to-video) is a starting page, not an editor. It shows a banner titled 'Video to Video' ('Transform and enhance your videos with AI-powered tools') and a 'Transform Your Videos' section ('Start editing your videos with powerful AI tools. Upload a clip in Video Studio to restyle it, extend it or remove a watermark.') with two buttons: 'Get Started Free' opens Video Studio (#/video), and '🎯 GTM Boost' helps you write a marketing prompt and then opens Video Studio with it in the prompt box. There is no upload, prompt box or Generate button on this page. In Video Studio, attach a video with the video button (tooltip 'Upload video to remove watermark'): the studio switches to its video-to-video model list (77 entries; the first is AI Video Watermark Remover), with workflows such as Edit video, Extend uploaded video and Motion transfer.
 
 **Best for:** Anyone who wants to transform a clip they already have; this page points you to Video Studio, where the video-to-video tools are.
 
@@ -130,7 +126,7 @@ The '🎯 GTM Boost' button next to 'Get Started Free' opens the GTM Boost windo
 
 **Why use it:** Turn a rough marketing idea into a ready-to-use prompt before you start.
 
-**You need:** An idea in step 1. Otherwise the window says 'Add your ... idea first.'
+**You need:** An idea in step 1 (otherwise the window says 'Add your ... idea first.').
 
 **Watch out:** Without an OpenAI key the window shows 'Add your OpenAI key for AI-written results. Until then GTM Boost uses a built-in template.' The prompt is not attached to any video: add your clip in Video Studio yourself.
 

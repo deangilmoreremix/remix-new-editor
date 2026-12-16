@@ -20,10 +20,10 @@
 
 ## What you should see
 
-- A generated image shown on the result canvas.
+- A generated image shown on the result canvas
 - Download of the image file (named like muapi-<id>.jpg)
-- Entries in the History strip and in the Library.
-- An optional Publish to Social hand-off.
+- Entries in the History strip and in the Library
+- Optional Publish to Social hand-off
 
 ## Notes for next time
 

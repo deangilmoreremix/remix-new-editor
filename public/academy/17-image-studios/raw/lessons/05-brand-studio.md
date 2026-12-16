@@ -78,11 +78,7 @@ Open Photo Studio, upload a product image, choose your brand and pick Resolution
 
 ## What it is
 
-Brand Studio (#/brand, 'Brand' in the Image group of the side menu) is a home page for five connected brand tools. You paste your website address and click Analyze. The app reads the site and builds a Brand DNA record saved in your browser.
-
-From the Brand DNA editor (#/brand-dna) you can review and edit the identity. From there you can open four other tools. Campaign Studio (#/campaign) generates concepts and platform-specific creatives. The Asset Editor (#/asset-edit) places and styles the headline, body and CTA on a campaign asset. Photo Studio (#/photo-studio, also reachable as #/brand-photo-studio) generates product photos from 30 presets. Animate (#/animate) brings branded assets to life.
-
-Only Brand Studio appears in the side menu. The sub-tools are reached from its Brand tools cards, from buttons on the Brand DNA page and from the asset cards in Campaign Studio. Brand data is stored locally in your browser.
+Brand Studio (#/brand, 'Brand' in the Image group of the side menu) is a home page for five connected brand tools. You paste your website address and click Analyze; the app reads the site and builds a Brand DNA record saved in your browser. From the Brand DNA editor (#/brand-dna) you can review and edit the identity, then open Campaign Studio (#/campaign) to generate concepts and platform-specific creatives, the Asset Editor (#/asset-edit) to place and style the headline, body and CTA on a campaign asset, Photo Studio (#/photo-studio, also reachable as #/brand-photo-studio) to generate product photos from 30 presets, or Animate (#/animate) to bring branded assets to life. Only Brand Studio appears in the side menu; the sub-tools are reached from its Brand tools cards, from buttons on the Brand DNA page and from the asset cards in Campaign Studio. Brand data is stored locally in your browser.
 
 **Best for:** Marketers, founders, agencies and e-commerce sellers who want on-brand social, ad and product visuals generated from their own website without designing from scratch.
 
@@ -131,9 +127,7 @@ Five cards under 'Brand tools': Brand DNA ('Review and edit your brand identity'
 
 **You need:** None.
 
-**Watch out:** Brand DNA and Campaigns open the brand you used last, otherwise your first saved brand. 'Brand not found' only appears when you have no saved brands. Asset Editor opens the most recent asset of that brand's campaigns.
-
-If the brand has no assets yet, it shows 'Create a campaign first to edit its assets' and opens Campaign Studio. With no saved brand, it shows 'Analyze a brand first, then create a campaign to edit its assets' and stays on Brand Studio.
+**Watch out:** Brand DNA and Campaigns open the brand you used last, otherwise your first saved brand; 'Brand not found' only appears when you have no saved brands. Asset Editor opens the most recent asset of that brand's campaigns. If the brand has no assets yet it shows 'Create a campaign first to edit its assets' and opens Campaign Studio; with no saved brand it shows 'Analyze a brand first, then create a campaign to edit its assets' and stays on Brand Studio.
 
 ### Recent Brands
 
@@ -147,11 +141,7 @@ Up to six cards titled 'Recent Brands' showing brand name (or 'Untitled Brand') 
 
 ### Brand DNA editor
 
-The page shows the brand name and industry, a website screenshot and the logo. Below them are editable fields: Brand Name, Industry, Tagline, Value Proposition, Target Audience, Imagery Style, Layout Style and Logo URL.
-
-Chip editors cover Tone of Voice, Brand Personality, Key Messages and Detected Fonts. Type, then Add or press Enter. Click × to remove a chip. A Colors section has Primary and Secondary palettes.
-
-The header buttons are New campaign, Photo Studio, Animate and Save. Save shows 'Saved!' for a moment. When the brand has campaigns, 'Past campaigns' lists them by goal (for example 'Product Launch').
+Shows brand name and industry, website screenshot and logo, then editable fields: Brand Name, Industry, Tagline, Value Proposition, Target Audience, Imagery Style, Layout Style and Logo URL; chip editors for Tone of Voice, Brand Personality, Key Messages and Detected Fonts (type then Add or press Enter; click × to remove); and a Colors section with Primary and Secondary palettes. Header buttons: New campaign, Photo Studio, Animate and Save (shows 'Saved!' for a moment). When the brand has campaigns, 'Past campaigns' lists them by goal (for example 'Product Launch').
 
 **Why use it:** Correct anything the AI got wrong before generating assets.
 
@@ -161,27 +151,17 @@ The header buttons are New campaign, Photo Studio, Animate and Save. Save shows 
 
 ### Campaign Studio
 
-Pick a Campaign Goal (Product Launch, Lead Generation, Brand Awareness, Engagement, Thought Leadership, Direct Sales). Optionally type 'Optional direction or theme...'. Then click Generate Concepts to get 4 on-brand concepts. Each has a title, key message, CTA and Tone Notes. The goal cards stay visible, so you can switch goals before generating again.
-
-Click Select on one concept. Choose platform chips (Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / Twitter, Web Banner, Email Header, YouTube Thumbnail) and click Generate Assets. Up to three platforms run at once, and each row shows running, done or error. Each asset card shows the picture, platform, format, headline, body and CTA, with Edit and Animate buttons.
+Pick a Campaign Goal (Product Launch, Lead Generation, Brand Awareness, Engagement, Thought Leadership, Direct Sales), optionally type 'Optional direction or theme...', then click Generate Concepts to get 4 on-brand concepts each with title, key message, CTA and Tone Notes. The goal cards stay visible, so you can switch goals before generating again. Click Select on one, choose platform chips (Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / Twitter, Web Banner, Email Header, YouTube Thumbnail) and click Generate Assets. Up to three platforms run at once and each row shows running, done or error. Each asset card shows the picture, platform, format, headline, body and CTA, with Edit and Animate buttons.
 
 **Why use it:** Fast multi-platform campaign creatives with matching copy.
 
 **You need:** A goal; a selected concept; at least one platform.
 
-**Watch out:** Copy is trimmed to per-platform word limits. For example, Instagram Feed allows a headline of 8 words, a body of 30 and a CTA of 3.
-
-Pictures follow the platform's aspect ratio (1:1, 9:16 or 16:9). They contain no text, because the copy is laid over them in the Asset Editor. They use your brand logo as a reference when it is a PNG, JPG or WebP image.
-
-Generating concepts again for the same goal updates one campaign. A different goal starts a new one. 'Back to Brand' returns to the Brand DNA page.
+**Watch out:** Copy is trimmed to per-platform word limits (for example Instagram Feed: headline 8, body 30, CTA 3 words). Pictures follow the platform's aspect ratio (1:1, 9:16 or 16:9), contain no text (the copy is laid over them in the Asset Editor) and use your brand logo as a reference when it is a PNG, JPG or WebP image. Generating concepts again for the same goal updates one campaign; a different goal starts a new one. 'Back to Brand' returns to the Brand DNA page.
 
 ### Asset Editor
 
-This opens one campaign asset, from an asset's Edit button or the Asset Editor card for your brand's latest asset. The canvas shows the picture in the asset's platform shape with the Headline, Body and CTA on top.
-
-Pick a block with the Headline / Body / CTA tabs or by clicking it. Then change its Text, Position (3 x 3 grid), Size (small, medium, large, huge), Align, Color, Background and Font. Fonts are your brand fonts plus system fonts.
-
-The top bar has '← Back to campaign', Swap image and Clean background. These give a new AI picture, with or without the headline drawn in. The bar also has Upload image, 'Animate →', a status message and Save (toast 'Asset saved').
+Opens one campaign asset (from an asset's Edit button, or the Asset Editor card for your brand's latest asset). The canvas shows the picture in the asset's platform shape with the Headline, Body and CTA on top. Pick a block with the Headline / Body / CTA tabs or by clicking it, then change its Text, Position (3 x 3 grid), Size (small, medium, large, huge), Align, Color, Background and Font (your brand fonts plus system fonts). The top bar has '← Back to campaign', Swap image and Clean background (new AI picture, with or without the headline drawn in), Upload image, 'Animate →', a status message and Save (toast 'Asset saved').
 
 **Why use it:** Finish a campaign creative: place the copy where the picture has space and keep it on-brand.
 
@@ -191,11 +171,7 @@ The top bar has '← Back to campaign', Swap image and Clean background. These g
 
 ### Photo Studio
 
-Upload a product image (images only). Optionally choose a brand from a dropdown (first option: No brand logo). Type an optional Direction ('Describe the look, mood, or specific details...') and pick Resolution (1k, 2k default, 4k).
-
-Then select presets in six categories: General, Beauty, Fashion, Food & Beverage, Home & Living and Tech & Hardware. Each category has five styles, for example Studio white, Marble clean, Urban street, Restaurant plated, Scandi living and Dark techy. Each preset button shows its aspect ratio (1:1, 4:5 or 16:9). 'Select all' picks a whole category, and 'Clear' undoes it.
-
-Generate Product Photos makes one image per selected preset, two at a time. Each result shows Download, Personalize and 'Animate →'.
+Upload a product image (images only), optionally choose a brand from a dropdown (first option: No brand logo), type an optional Direction ('Describe the look, mood, or specific details...'), pick Resolution (1k, 2k default, 4k), then select presets in six categories: General, Beauty, Fashion, Food & Beverage, Home & Living and Tech & Hardware, five styles each (for example Studio white, Marble clean, Urban street, Restaurant plated, Scandi living, Dark techy). Each preset button shows its aspect ratio (1:1, 4:5 or 16:9); 'Select all' picks a whole category and 'Clear' undoes it. Generate Product Photos makes one image per selected preset, two at a time. Each result shows Download, Personalize and 'Animate →'.
 
 **Why use it:** Many product visuals from one photo.
 
@@ -205,7 +181,7 @@ Generate Product Photos makes one image per selected preset, two at a time. Each
 
 ### Photo Studio: Generation Mode (Brand API / Direct MuAPI)
 
-A toggle button labeled Brand API (default) or Direct MuAPI. Brand API uses the brand photo recipe with the Nano Banana 2 edit model, your product image and your brand logo. Direct MuAPI shows 'MuAPI Model (I2I)' (a list of image-edit models) and advanced fields: Negative Prompt, Seed, Steps, Guidance Scale, Denoise Strength, CFG Scale, Style, Strength and Prompt Extend.
+A toggle button labelled Brand API (default) or Direct MuAPI. Brand API uses the brand photo recipe with the Nano Banana 2 edit model, your product image and your brand logo. Direct MuAPI shows 'MuAPI Model (I2I)' (a list of image-edit models) and advanced fields: Negative Prompt, Seed, Steps, Guidance Scale, Denoise Strength, CFG Scale, Style, Strength and Prompt Extend.
 
 **Why use it:** Power users who want a specific model or tuning.
 

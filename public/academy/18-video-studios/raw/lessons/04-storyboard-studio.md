@@ -89,11 +89,7 @@ On a frame that has an image click '▶ Animate' to open Animate Studio, or clic
 
 ## What it is
 
-Storyboard Studio has two stages. In the first stage ('Describe your storyboard') you write what you want to make. You can also customize video type, tone, total length, number of frames, audience, call to action, characters and look. Then press 'Generate storyboard'. The studio plans the shots, using your OpenAI key if you have one and otherwise a built-in story-arc template. If 'Also generate frame images' is ticked, it also draws every frame.
-
-In the second stage you see the board, with one card per frame. Each card has Shot, Camera, Seconds, 'What we see', 'Narration / dialogue' and 'Director notes'. It also has a reference image option, a generate button and Animate / Publish actions.
-
-A toolbar offers Save, Load, Export (PDF shot sheet, CSV shot list, JSON), Add frame, Undo, Redo and Layout (Horizontal, Grid, Story). It also has model and aspect ratio choices and 'Generate all frames'. A menu holds GTM Boost, Recipes, Prompts and Compare frames. 'Send to video studio' passes the frames to Cinema Templates.
+Storyboard Studio has two stages. In the first stage ('Describe your storyboard') you write what you want to make, optionally customise video type, tone, total length, number of frames, audience, call to action, characters and look, and press 'Generate storyboard'. The studio plans the shots (using your OpenAI key if you have one, otherwise a built-in story-arc template) and, if 'Also generate frame images' is ticked, draws every frame. In the second stage you see the board: one card per frame with Shot, Camera, Seconds, 'What we see', 'Narration / dialogue', 'Director notes', a reference image option, a generate button and Animate / Publish actions. A toolbar offers Save, Load, Export (PDF shot sheet, CSV shot list, JSON), Add frame, Undo, Redo, Layout (Horizontal, Grid, Story), model and aspect ratio choices, 'Generate all frames', and a menu with GTM Boost, Recipes, Prompts and Compare frames. 'Send to video studio' passes the frames to Cinema Templates.
 
 **Best for:** Anyone who wants to plan a video before making it: ad concepts, short films, explainers, social reels and client pitches. Also useful for keeping characters and look consistent across frames.
 
@@ -147,9 +143,7 @@ Type your idea in 'What do you want your storyboard to be about?' (example place
 
 ### Customize panel
 
-The optional fields are 'Title or subject (optional)' and Video type. Video type offers Commercial, Brand Film, Trailer, Social Reel, Testimonial, Documentary, Short Film and Explainer. Tone offers Dramatic, Cinematic, Upbeat, Luxury, Gritty, Minimal, Emotional and Humorous.
-
-'Total length (sec)' has a minimum of 6, a maximum of 300 and a default of 60. 'Frames (3-12)' sets the number of frames. The other fields are Audience, 'Call to action (optional)' and 'Characters, setting and look (kept the same in every frame)'. Visual style, Lighting and Color grade complete the list.
+Optional fields: 'Title or subject (optional)', Video type (Commercial, Brand Film, Trailer, Social Reel, Testimonial, Documentary, Short Film, Explainer), Tone (Dramatic, Cinematic, Upbeat, Luxury, Gritty, Minimal, Emotional, Humorous), 'Total length (sec)' (minimum 6, maximum 300; default 60), 'Frames (3-12)', Audience, 'Call to action (optional)', 'Characters, setting and look (kept the same in every frame)', Visual style, Lighting and Color grade.
 
 **Why use it:** Steer the story and keep the same character and look in every frame.
 
@@ -169,9 +163,7 @@ A checkbox next to the Generate button, ticked by default. When ticked and an im
 
 ### Frame cards
 
-Each frame has move earlier/later arrows, duplicate and delete buttons, and an image area. The Shot list offers Wide Shot, Medium Shot, Close-Up, Extreme Close-Up, POV, Overhead and Low Angle. The Camera list offers Static, Pan Left, Pan Right, Tilt Up, Tilt Down, Dolly In, Dolly Out, Tracking, Handheld, Crane / Drone, Zoom In and Orbit.
-
-A frame also has Seconds (1 to 60), 'What we see' ('Describe this shot...'), 'Narration / dialogue', 'Director notes' and a reference image option. A button reads 'Generate frame', or 'Regenerate' once there is an image. The actions '▶ Animate' and 'Publish' complete the card.
+Each frame has move earlier/later arrows, duplicate and delete buttons, an image area, a Shot list (Wide Shot, Medium Shot, Close-Up, Extreme Close-Up, POV, Overhead, Low Angle), a Camera list (Static, Pan Left, Pan Right, Tilt Up, Tilt Down, Dolly In, Dolly Out, Tracking, Handheld, Crane / Drone, Zoom In, Orbit), Seconds (1 to 60), 'What we see' ('Describe this shot...'), 'Narration / dialogue', 'Director notes', a reference image option, a button reading 'Generate frame' (or 'Regenerate' once there is an image) and the actions '▶ Animate' and 'Publish'.
 
 **Why use it:** Fine control over each shot.
 
@@ -211,19 +203,13 @@ A collapsed 'Generation settings' panel. 'Negative prompt' (example: blurry, tex
 
 ### Save, Load and Export
 
-Type a name in 'Project name' and press Save (Ctrl+S), Load or Delete. Save writes the project on this device and, when you are signed in, to your account too. Saved boards are listed under 'Saved storyboards' with an Open button. Ones that are in your account are marked with a cloud (☁). Load opens the newer of the device copy and the account copy. Delete asks for confirmation and removes the project from this device and your account.
-
-A small status next to the buttons says what sync is doing. It can read '☁ Synced', '☁ N in your account', 'Sign in to sync across devices', 'Saved on this device only' or 'Offline: saved on this device'.
-
-The Export menu offers 'PDF shot sheet', 'CSV shot list' and 'JSON'. The PDF opens in a new window. If it is blocked, you see 'Popup blocked. Please allow popups to export PDF.'
+Type a name in 'Project name' and press Save (Ctrl+S), Load or Delete. Save writes the project on this device and, when you are signed in, to your account too. Saved boards are listed under 'Saved storyboards' with an Open button, and ones that are in your account are marked with a cloud (☁). Load opens the newer of the device copy and the account copy. Delete asks for confirmation and removes the project from this device and your account. A small status next to the buttons says what sync is doing ('☁ Synced', '☁ N in your account', 'Sign in to sync across devices', 'Saved on this device only', 'Offline: saved on this device'). Export menu: 'PDF shot sheet', 'CSV shot list', 'JSON'. The PDF opens in a new window ('Popup blocked. Please allow popups to export PDF.' if blocked).
 
 **Why use it:** Keep your plan, pick it up on another device, and share it.
 
 **You need:** A project name; frames to export ('Nothing to export yet. Generate a storyboard first.'). Sign in to sync to your account.
 
-**Watch out:** Account sync needs you to be signed in and online. Otherwise the project is saved on this device only (browser storage). Names longer than 120 characters do not sync, and an account holds up to 100 storyboards.
-
-Generated images that come back as inline data (for example from OpenAI) are not uploaded. The toast tells you how many stay on this device only. If storage is full or blocked, you see 'Could not save: browser storage is full or blocked. Export JSON instead.' Large images may be left out of a saved project ('Saved "name" on this device without N large image(s). Export a PDF to keep them.').
+**Watch out:** Account sync needs you to be signed in and online; otherwise the project is saved on this device only (browser storage). Names longer than 120 characters do not sync, and an account holds up to 100 storyboards. Generated images that come back as inline data (for example from OpenAI) are not uploaded: the toast tells you how many stay on this device only. If storage is full or blocked: 'Could not save: browser storage is full or blocked. Export JSON instead.' Large images may be left out of a saved project ('Saved "name" on this device without N large image(s). Export a PDF to keep them.').
 
 ### Layout, Undo and Redo
 
@@ -287,7 +273,7 @@ Besides the move earlier / later arrows you can drag a frame card onto another c
 
 ### GTM Boost and per-frame Enhance
 
-The Tools menu item '🎯 GTM Boost' opens the go-to-market concept window. The result is applied as the concept in front of every frame you generate afterwards (toast 'GTM concept will be applied to every frame you generate.'). Each frame also has '🎯 Enhance', which changes to '🎯 Enhanced' once applied. It does the same for that one frame.
+The Tools menu item '🎯 GTM Boost' opens the go-to-market concept window; the result is applied as the concept in front of every frame you generate afterwards (toast 'GTM concept will be applied to every frame you generate.'). Each frame also has '🎯 Enhance' (it changes to '🎯 Enhanced' once applied) that does the same for that one frame.
 
 **Why use it:** Make frames follow a marketing concept without rewriting each description.
 
@@ -317,9 +303,7 @@ The '⋮ Tools' menu lists '🎯 GTM Boost', '📋 Recipes', '📚 Prompts' and 
 
 ### Timeline strip
 
-Under the toolbar a strip headed 'Timeline · Ns' shows every frame as a block drawn to scale by its seconds. Each block shows its number, shot abbreviation and the generated picture dimmed behind. Hovering shows 'Frame N: shot · camera · Ns'. Clicking a block scrolls to that frame card and highlights it.
-
-Drag a block's right edge to change that frame's length in whole seconds. The hint reads 'Drag a frame's right edge to change its length, or focus the edge and use ← →'. The card's seconds box, the timeline total and the summary update as you drag. With the keyboard, focus the edge, which is a slider labeled 'Frame N length'. Then press the arrow keys (Shift = 5 seconds), Home or End.
+Under the toolbar a strip headed 'Timeline · Ns' shows every frame as a block drawn to scale by its seconds, with its number, shot abbreviation and the generated picture dimmed behind. Hovering shows 'Frame N: shot · camera · Ns'. Clicking a block scrolls to that frame card and highlights it. Drag a block's right edge ('Drag a frame's right edge to change its length, or focus the edge and use ← →') to change that frame's length in whole seconds; the card's seconds box, the timeline total and the summary update as you drag. With the keyboard, focus the edge (it is a slider labelled 'Frame N length') and press the arrow keys (Shift = 5 seconds), Home or End.
 
 **Why use it:** Retime frames visually and jump to a frame.
 
@@ -359,9 +343,7 @@ Once a project has a name (after Save or Load), edits are saved automatically ab
 
 ### Account sync across devices
 
-When you are signed in, saving a storyboard also stores it in your account. Autosave follows about 8 seconds after your last edit for a project you have saved or loaded.
-
-If the same project was changed on another device, Save asks 'This storyboard was changed on another device. Overwrite the cloud copy with this version?' Autosave simply pauses with 'Cloud copy changed elsewhere. Press Save to choose.' Your device copy is never lost. The Delete button removes the project from both places. If the account copy cannot be removed, nothing is deleted.
+When you are signed in, saving a storyboard also stores it in your account, and autosave follows about 8 seconds after your last edit for a project you have saved or loaded. If the same project was changed on another device, Save asks 'This storyboard was changed on another device. Overwrite the cloud copy with this version?' and autosave simply pauses with 'Cloud copy changed elsewhere. Press Save to choose.' Your device copy is never lost. The Delete button removes the project from both places; if the account copy cannot be removed, nothing is deleted.
 
 **Why use it:** Continue a storyboard on another computer or phone and keep a backup outside the browser.
 
@@ -390,7 +372,7 @@ If the same project was changed on another device, Save asks 'This storyboard wa
 
 ## What you get
 
-- A board of 3-12 (up to 40) frames with images, shot, camera, duration, description, narration and notes.
+- A board of 3-12 (up to 40) frames with images, shot, camera, duration, description, narration and notes
 - PDF shot sheet
 - CSV shot list
 - JSON file

@@ -75,9 +75,7 @@ On AI Effects pick a transformation with a clear half-body photo, keep 9:16 for 
 
 ## What it is
 
-AI VFX Studio is a native in-app version of the open-source AI-VFX app. The page has an input bar at the top with an image box, an optional prompt, an image URL field, four dropdowns and a Generate button. Underneath is a gallery of effect cards, grouped in three tabs. These are AI Effects (64 presets), Motion Controls (47 camera moves) and VFX (9 elements and destruction effects).
-
-Everything runs through the MuAPI generate_wan_ai_effects endpoint, so you need a MuAPI key. Defaults are 9:16 portrait, 5 seconds, 480p and Medium quality, which keeps first tests quick. Finished videos appear in a results grid on the page with a Download link. They are also saved to your generation history.
+AI VFX Studio is a native in-app version of the open-source AI-VFX app. The page has an input bar at the top (image box, optional prompt, image URL field, four dropdowns and a Generate button) and a gallery of effect cards underneath, grouped in three tabs: AI Effects (64 presets), Motion Controls (47 camera moves) and VFX (9 elements and destruction effects). Everything runs through the MuAPI generate_wan_ai_effects endpoint, so you need a MuAPI key. Defaults are 9:16 portrait, 5 seconds, 480p and Medium quality, which keeps first tests quick. Finished videos appear in a results grid on the page with a Download link, and are also saved to your generation history.
 
 **Best for:** Creators who want fast cinematic camera moves, explosion or elemental VFX and viral-style AI transformations from a single photo, with simple controls for aspect ratio, length and quality.
 
@@ -109,11 +107,7 @@ Everything runs through the MuAPI generate_wan_ai_effects endpoint, so you need 
 
 ### AI Effects tab
 
-There are 64 transformation presets. They include 360 Rotation, Abandoned Places, Angry, Animal Documentary, Assassin It, Baby It, Boxing, Bride It, Cakeify, Cartoon Jaw Drop, Cats and Crush It. More presets are Crying, Cyberpunk 2077, Deflate It, Disney Princess It, Dogs, Eye Close-Up, Fantasy Landscapes, Film Noir, Fire, Glamor, Goblin and Gun Reveal.
-
-Further presets are Hulk Transformation, Inflate It, Jungle It, Jumpscare, Kamehameha, Kiss Cam, Kissing, Lego, Laughing, Little Planet, Live Wallpaper and Looping Pixel Art.
-
-The list continues with Melt It, Mona Lisa It, Museum It, Muscle Show Off, Orc, Pixar, Pirate Captain, POV Driving, Samurai It, Sharingan Eyes, Skyrim Fus-Ro-Dah and Squish It. The last presets are Steamboat Willie, Super Saiyan Transformation, Tsunami, Ultra Wide, VHS Footage, Wind Blast, Younger Self Selfie, Zen It and Zoom Call.
+64 transformation presets such as 360 Rotation, Abandoned Places, Angry, Animal Documentary, Assassin It, Baby It, Boxing, Bride It, Cakeify, Cartoon Jaw Drop, Cats, Crush It, Crying, Cyberpunk 2077, Deflate It, Disney Princess It, Dogs, Eye Close-Up, Fantasy Landscapes, Film Noir, Fire, Glamor, Goblin, Gun Reveal, Hulk Transformation, Inflate It, Jungle It, Jumpscare, Kamehameha, Kiss Cam, Kissing, Lego, Laughing, Little Planet, Live Wallpaper, Looping Pixel Art, Melt It, Mona Lisa It, Museum It, Muscle Show Off, Orc, Pixar, Pirate Captain, POV Driving, Samurai It, Sharingan Eyes, Skyrim Fus-Ro-Dah, Squish It, Steamboat Willie, Super Saiyan Transformation, Tsunami, Ultra Wide, VHS Footage, Wind Blast, Younger Self Selfie, Zen It, Zoom Call.
 
 **Why use it:** Fun, attention-grabbing transformations for short-form content.
 
@@ -123,9 +117,7 @@ The list continues with Melt It, Mona Lisa It, Museum It, Muscle Show Off, Orc, 
 
 ### Motion Controls tab
 
-There are 47 camera moves. They include 360 Orbit, Arc Shot, Car Chase, Car Mount Cam, Crash Zoom In/Out, Crane Down, Crane Overhead, Crane Punch-In, Crane Up, Dirty Lens and Dolly In/Out/Left/Right. More moves are Dolly Zoom In/Out, Fast Dolly Zoom In/Out, Dutch Angle, Fisheye Lens, Focus Shift, FPV Drone Cam, Handheld Cam, Head Tracking, Hero Run, Human Timelapse and Landscape Timelapse.
-
-Further moves are Lazy Susan, Lens Crack, Lens Flare, Matrix Shot, Motion Blur, Object POV, Overhead, Rap Video Cam, Robotic Cam, Snorricam and Tilt Down. The last moves are Tilt Up, Whip Pan, Wiggle, Zoom In, Zoom In Through Object, Zoom Into Mouth, Zoom Out and Zoom Out Through Object.
+47 camera moves: 360 Orbit, Arc Shot, Car Chase, Car Mount Cam, Crash Zoom In/Out, Crane Down, Crane Overhead, Crane Punch-In, Crane Up, Dirty Lens, Dolly In/Out/Left/Right, Dolly Zoom In/Out, Fast Dolly Zoom In/Out, Dutch Angle, Fisheye Lens, Focus Shift, FPV Drone Cam, Handheld Cam, Head Tracking, Hero Run, Human Timelapse, Landscape Timelapse, Lazy Susan, Lens Crack, Lens Flare, Matrix Shot, Motion Blur, Object POV, Overhead, Rap Video Cam, Robotic Cam, Snorricam, Tilt Down, Tilt Up, Whip Pan, Wiggle, Zoom In, Zoom In Through Object, Zoom Into Mouth, Zoom Out, Zoom Out Through Object.
 
 **Why use it:** Give a still shot a professional camera move without describing it.
 
@@ -145,7 +137,7 @@ Further moves are Lazy Susan, Lens Crack, Lens Flare, Matrix Shot, Motion Blur, 
 
 ### Image input (upload or URL)
 
-Click the dashed box labeled Add image to upload a JPEG, PNG, WebP or GIF. You can also paste a link into the field with the placeholder '...or paste an image URL (https://)'. While uploading, the box shows 'Uploading...'.
+Click the dashed box labelled Add image to upload a JPEG, PNG, WebP or GIF, or paste a link into the field with the placeholder: ...or paste an image URL (https://). While uploading the box shows Uploading....
 
 **Why use it:** Use upload for your own photos and the URL box for images already online.
 

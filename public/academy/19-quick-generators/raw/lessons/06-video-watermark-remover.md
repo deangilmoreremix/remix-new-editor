@@ -69,15 +69,7 @@ Leave the prompt alone and click Generate. Play the output all the way through, 
 
 ## What it is
 
-Video Watermark Remover (#/video-watermark, 'Watermark Remover' in the app menu) is an information page. Its title is 'Video Watermark Remover - Remove watermarks, logos, and unwanted elements from your videos with AI'.
-
-The page has a 'Remove Watermarks Free' button. It has a 'Powerful Removal Tools' section (Smart Removal, Precise Editing, Fast Processing, Professional Results) and a 'How It Works' section (01 Upload Video, 02 AI Processing, 03 Download). An 'Available Tools' section has four cards: AI Video Watermark Remover, AI Video Logo Remover, Seedance 2 Watermark Remover and Video Background Remover. A closing 'Clean Your Videos Today' box has 'Get Started Free'.
-
-Nothing is uploaded or processed on this page. Every button and card opens Video Studio (#/video), and each card also picks its model there in video-to-video mode.
-
-The removal itself happens in Video Studio. Click the video button left of the prompt (tooltip 'Upload video to remove watermark') and choose a video. The studio switches to the 'AI Video Watermark Remover' model and greys out the prompt with 'Video ready — click Generate to remove watermark'. Generate then makes the clean video.
-
-Video Studio also lists 'Seedance 2 Video Watermark Remover Pro'. The Logo Remover card uses the AI Video Watermark Remover, which also clears logos. There is no separate object-remover model for video.
+Video Watermark Remover (#/video-watermark, 'Watermark Remover' in the app menu) is an information page titled 'Video Watermark Remover - Remove watermarks, logos, and unwanted elements from your videos with AI'. It has a 'Remove Watermarks Free' button, a 'Powerful Removal Tools' section (Smart Removal, Precise Editing, Fast Processing, Professional Results), a 'How It Works' section (01 Upload Video, 02 AI Processing, 03 Download), an 'Available Tools' section with four cards (AI Video Watermark Remover, AI Video Logo Remover, Seedance 2 Watermark Remover, Video Background Remover) and a closing 'Clean Your Videos Today' box with 'Get Started Free'. Nothing is uploaded or processed on this page: every button and card opens Video Studio (#/video), and each card also picks its model there in video-to-video mode. The removal itself happens there: click the video button left of the prompt (tooltip 'Upload video to remove watermark'), choose a video, and the studio switches to the 'AI Video Watermark Remover' model, greys out the prompt with 'Video ready — click Generate to remove watermark', and Generate makes the clean video. Video Studio also lists 'Seedance 2 Video Watermark Remover Pro'. The Logo Remover card uses the AI Video Watermark Remover, which also clears logos; there is no separate object-remover model for video.
 
 **Best for:** Anyone who wants to remove a watermark, logo, caption or overlaid text from a video they have the right to edit.
 
@@ -88,10 +80,10 @@ Video Studio also lists 'Seedance 2 Video Watermark Remover Pro'. The Logo Remov
 
 ## Key features
 
-- 'Remove Watermarks Free' and 'Get Started Free' buttons open Video Studio.
-- 'Powerful Removal Tools' and 'How It Works' overview sections.
-- Available Tools cards: AI Video Watermark Remover, AI Video Logo Remover, Seedance 2 Watermark Remover, Video Background Remover.
-- The actual removal in Video Studio: upload a video and Generate with the AI Video Watermark Remover model.
+- 'Remove Watermarks Free' and 'Get Started Free' buttons open Video Studio
+- 'Powerful Removal Tools' and 'How It Works' overview sections
+- Available Tools cards: AI Video Watermark Remover, AI Video Logo Remover, Seedance 2 Watermark Remover, Video Background Remover
+- The actual removal in Video Studio: upload a video and Generate with the AI Video Watermark Remover model
 
 ## Modes
 
@@ -201,7 +193,7 @@ In Video Studio, click the video button left of the prompt (tooltip 'Upload vide
 
 Remove a watermark or logo from a clip you have rights to.
 
-1. Open Video Studio from this page.
+1. Open Video Studio from this page
 2. Upload the clip
 3. Generate
 

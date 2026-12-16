@@ -82,318 +82,354 @@ Click Save Canvas to keep your work in this browser, then Export HTML for a stan
 
 ## What it is
 
-Personalizer opens the personalization window, where you make a video for one business at a time. Simple Mode has four steps: Find your business, Your video, Personalize, and Preview and approve. Advanced Editing adds the Client, Assets, Full Body Recast and Overlays & Create tabs. Many tools run free on your device; actions that use AI say 'uses credits' before they run. Hover any control for a short explanation, or press the ? button in the header for a searchable list of every feature.
+Personalizer is a visual canvas editor. You add elements (Heading, Text, Image, Button, Form, Video, Spacer, Container) from the left sidebar, position them freely, and type tokens like {{firstName}} or {{company}} into text and link fields. Choose an Active Contact and the canvas shows the page with that person's details filled in; Preview Personalized refreshes it and Export HTML produces a standalone page. A Personalization hub in the sidebar holds client profiles, an asset library, AI Assist and website discovery. Content sent from other studios arrives as a Source panel with a Return button. The top bar also has Personalize (the personalization window, also used by the Personalize buttons in other studios), Video Pages and Record a video. The personalization window opens in Simple Mode with four steps (Find your business, Your video, Personalize, Preview and approve), and an Advanced Editing toggle adds the tabs Client, Assets, Full Body Recast and Overlays & Create. Its result view has Prompt, Images or Videos, and (when your words contain {{tokens}}) an Email tab that builds one merge-tag link for an email campaign.
 
-**Best for:** Marketers, agencies and freelancers who make many versions of one video, each with a business's own name, logo, colours and offer.
+**Best for:** Marketers, agencies and freelancers who need many personalized variants of one page or creative, each filled with a contact's or client's own name, company, logo and offer.
 
 ## When to use it
 
-- You want one video to show a different business's name, logo, colours and offer.
-- You want to check a video for soft focus, low sound or long pauses before sending it.
-- You want captions, a translation or an audio mix on the video.
-- You need to approve a finished version and download it or share it by email merge link.
-- You want to see every feature the window offers in plain words.
+- You want one landing page or creative that shows a different name, company or offer per contact.
+- You want to preview how a page looks for a specific contact before sending.
+- You received content from another studio and want to personalize it.
+- You need a quick standalone HTML export of a designed page.
+- You want to store client profiles and brand assets once and reuse them.
 
 ## Key features
 
-- Find your business
-- Optimize assets
-- Choose and check your video
-- Personalize
-- Captions and audio
-- Remove branding
-- Video shape
-- Fix and approve
-- Download video
-- Advanced editing and help
-- Create with or without AI
-- Full Body Recast
-- Email merge links
-- Business discovery in the personalization modal: Quick, Deep or Complete profile, a 12-category checklist, and a review panel where every fact shows its source page and nothing is used until you click it
-- Prepare from the website: tick the products or services a video is about and apply their own photos, headline, call to action, offer and brand colors in one step, with undo
-- Bulk business plans: one sourced plan per business for the video you picked (photos from that business's own pages, what is missing), exportable as CSV; nothing is applied or generated
-- Website discovery depth in the personalization window: Quick, Deep or Complete profile, a 12-category checklist, live partial results and Cancel (Deep and Complete use the shared Scrapling worker)
-- Business overview and profile panel: identity, brand, products, services, locations, marketing proof and readiness in one place, every fact with its source page and a Use button
-- Prepare this video from the website: tick products or services, then apply sourced logo, photos, colors, headline, CTA, intro and outro suggestions in one click, with Undo
-- Brand fonts: a discovered font is matched to the nearest bundled font and can be applied to headlines, CTA, captions and titles (preview and export use the same embedded font)
-- Tone-aware wording: pick or confirm a brand tone and the suggested headlines, CTA, script lines and captions change with it; nothing is invented
-- Spoken lines from the business facts, added to the audio mix as a voiceover, plus an optional lip-sync step that uses MuAPI credits and only starts after you confirm
-- Bulk campaigns of 30, 100, 250 or 500 businesses with a server queue, per-business photo picks, readiness, review, retry and approvals that follow your account across devices
-- Source video picker in Advanced mode, the same one as Simple mode, with a notice of which of your choices a newly chosen video cannot show
-- Recommended videos for the business: ranked existing demos with the reason, from the exact niche down to general-purpose business videos
-- Dub the chosen video into another language (178 languages) with the provider's translate model: speech translated, voice cloned and lips matched, only after a cost note and a confirmation, with Undo
-- Text styling and arrange tools in Advanced Editing: letter and line spacing, upper/lower/title case, text opacity, outline, shadow, gradient and a rounded text background box, a manual font size with a fit-text switch, a nine-point text anchor, and align, distribute, match-size, fit-text and automatic layout tools for the layers you select
+- Canvas with 8 element types: Heading, Text, Image, Button, Form, Video, Spacer, Container
+- Canvas size presets: Blank 1280x720, Landing Page 1280x800, Email 600x800, Social Post 1080x1080, Story 1080x1920, Banner 728x90, plus custom W and H with Apply Size
+- Token chips such as {{firstName}} that insert into the selected element
+- Active Contact dropdown (default - None -) to preview with real contact data
+- Preview Personalized and Export HTML actions
+- Save Canvas and Load Canvas (stored in your browser, with an integrity check)
+- Properties panel per element (position in percent, size in pixels, text, source URL, link URL, colors, fonts)
+- Upload image... / Replace asset... stored in your Asset Library
+- Personalization hub: client profiles, asset library, AI Assist, Discover from website
+- Source panel with Return to <studio> and Dismiss Source for content sent from other studios
+- Delete or Backspace removes the selected element
+- Drag tiles onto the canvas, move and resize elements, double-click text to edit, × button to delete.
+- Clear Canvas button with a confirmation prompt.
+- Social profile tokens such as {{social.linkedin.url}} from the active profile.
+- Personalize and Video Pages buttons in the top bar (Video Pages opens the landing page picker with your newest video or picture).
+- Record a video button: opens the Recorder studio.
+- Personalization window: Simple Mode in four steps with an optional free Captions panel in Step 3, or Advanced Editing.
+- Email tab: one merge-tag link for Mailchimp, Klaviyo, HubSpot and other providers, with recipient id, UTM, a checklist, an email snippet and one link per saved lead.
+- Optimize assets (Step 1): finds duplicate, blurry and small pictures, likely logos and products and a suggested brand palette, with product crop and optional text reading, all on this device.
+- Check my video (Step 2): scene changes, sharpness, brightness, loudness, clipping and silent pauses, plus one-click Fix audio, Voice clarity, Improve video and background looks.
+- Follow the subject: tracks the main person or object so the crop follows it and overlays move out of its way, with Undo and approval for layers you placed or locked.
+- One-click fixes and Final checks (Step 4): fixes for placement, readability, cropping, audio and assets, a checklist that says what was verified, safe-zone guides for social apps, and a block on unfilled {{tokens}}.
+- Captions tools: translate captions keeping their timing and the original, find words, suggested chapters, highlights and cuts, with captions that stay off the subject.
 
 ## Modes
 
-- **Simple Mode**: Four guided steps from finding the business to approving the video. Use it for: Most videos.
-- **Advanced Editing**: Adds the Client, Assets, Full Body Recast and Overlays & Create tabs. Use it for: Full control; your choices carry over when you switch.
+- **Canvas editor**: Free-form page building with tokens. Use it for: Personalized landing pages and creatives.
+- **Personalization modal (other studios)**: Prompt and asset personalization for generated images and videos. Use it for: Client-specific versions of demos.
 
 ## Every feature, one by one
 
-### Find your business
+### Element palette
 
-Step 1. Search by name and city, or paste a website with Find My Brand. The window collects the logo, photos, colours and social links, and you review them before anything is used.
+Click Heading, Text, Image, Button, Form, Video, Spacer or Container in the sidebar to add that element. A toast says 'Added <name>'. New text elements start with the text 'Double-click to edit text. Use {{token}} for personalization.'
 
-**Why use it:** Gets the business's own material into the video.
-
-**You need:** A business name and city, or a website.
-
-**Watch out:** Search uses public map data; website reading uses the public page.
-
-### Optimize assets
-
-Checks on your device for duplicates, blurry or small pictures and likely logos, and suggests brand colours. Nothing changes until you choose.
-
-**Why use it:** Tidies what was found.
-
-**You need:** Found pictures.
-
-**Watch out:** Free; runs on your device.
-
-### Choose and check your video
-
-Step 2. Pick the clip, then Check my video to find scene changes, soft focus, brightness, loudness, clipping and long pauses.
-
-**Why use it:** Finds problems before you personalize.
-
-**You need:** A video.
-
-**Watch out:** Free and on-device; it reports and does not edit the clip.
-
-### Personalize
-
-Step 3. Edit each layer's text, picture and shape and the preview updates straight away. Save this look reuses the colours and fonts on another video.
-
-**Why use it:** Makes the video specific to the business.
-
-**You need:** Layer text and pictures.
-
-**Watch out:** Saved looks live in this browser.
-
-### Captions and audio
-
-Caption Studio adds captions on your device, translation keeps their timing, and the audio mix sets voice, music and original sound levels.
-
-**Why use it:** Makes the video readable and balanced.
-
-**You need:** Captions or an audio file (MP3, M4A, WAV, OGG or AAC).
-
-**Watch out:** Free; no credits.
-
-### Remove branding
-
-Uses AI to erase an existing logo or watermark from a clip that carries one. It uses credits, the window asks you to confirm first, and your original is kept.
-
-**Why use it:** Cleans a clip that already shows someone else's logo.
-
-**You need:** A video.
-
-**Watch out:** Uses credits. Clips with no logo do not need it.
-
-### Video shape
-
-Step 4. Choose 16:9, 9:16, 1:1 or 4:5 to match where it will be posted: wide for YouTube, tall for Reels, TikTok and Shorts.
-
-**Why use it:** Fits the video to the platform.
+**Why use it:** Builds the page layout.
 
 **You need:** None.
 
-**Watch out:** Changes the shape of the output.
+**Watch out:** Spacer and similar elements do not support tokens.
 
-### Fix and approve
+### Canvas size
 
-Fix all safe issues applies every low-risk fix at once, with one Undo. Approve marks this version as final.
+Pick a preset (Blank, Landing Page, Email, Social Post, Story, Banner) or type W and H and click Apply Size. If a field is empty it falls back to 1280 by 720.
 
-**Why use it:** Finishes the video with a clear sign-off.
+**Why use it:** Match the page to where it will be used.
+
+**You need:** Optional width and height in pixels.
+
+**Watch out:** None stated.
+
+### Tokens
+
+Tokens are placeholders in double curly braces. The chips in the sidebar cover names (firstName, lastName, fullName), company (company, companyName), title, email, location, industry, companySummary, painPoint, product, service, interest, buyingSignal, tone, brandColor, logoUrl, avatarUrl, image tokens (productImageUrl, brandImageUrl, ctaImageUrl, firstFrameUrl, lastFrameUrl), social links (github, linkedin, twitter, website) and business fields (businessName, businessPhone, productService, offer, ctaHeadline, callToAction, brandDescription). Select an element and click a chip, or type the token yourself. Older labels like {{First Name}} also still work.
+
+**Why use it:** One design, many personalized results.
+
+**You need:** A selected element and a contact with data.
+
+**Watch out:** If no element is selected you get 'Select an element first'; some element types give 'This element type does not support tokens'. Without a contact you see 'No contact selected - showing base content'.
+
+### Active Contact and preview
+
+The Active Contact dropdown lists your saved profiles. Choosing one fills tokens with that contact's data. Preview Personalized refreshes the view and shows 'Preview updated'.
+
+**Why use it:** Check the result for each recipient.
+
+**You need:** At least one saved contact profile.
+
+**Watch out:** Empty token values may stay blank or show the base text.
+
+### Export HTML
+
+Export HTML opens the personalized page in a new window as a standalone page titled Personalized Page.
+
+**Why use it:** Share or host the page elsewhere.
+
+**You need:** A built canvas.
+
+**Watch out:** If the browser blocks the window you see 'Popup blocked - please allow popups for this site'.
+
+### Save Canvas / Load Canvas
+
+Save Canvas stores your elements and size in this browser and says 'Canvas saved'. Load Canvas restores it ('Canvas loaded'). The saved data has a checksum so damaged data is rejected.
+
+**Why use it:** Continue later on the same browser.
 
 **You need:** None.
 
-**Watch out:** Changing anything after approval asks you to approve again.
+**Watch out:** Saved only in this browser (local storage); not shared across devices. Messages: 'Save failed - storage may be full', 'No saved canvas found', 'Saved canvas appears corrupted', 'Saved canvas integrity check failed', 'Failed to load canvas'.
 
-### Download video
+### Properties panel
 
-Saves the finished video file from your browser.
+Selecting an element shows '<type> Properties' with X (%), Y (%), Width (px), Height (px), plus Text, Source URL, Link URL, Background, Color, Font Size, Font Family and Font Weight where they apply, and 'Tokens in this element' listing detected tokens. X and Y are limited to 0-95 percent and width and height to at least 40.
 
-**Why use it:** Gets the file out of the window.
+**Why use it:** Fine tune each element.
 
-**You need:** An approved video.
+**You need:** A selected element.
 
-**Watch out:** The file is saved from this browser.
+**Watch out:** If nothing is selected: 'Select an element to edit its properties.'
 
-### Advanced editing and help
+### Image upload
 
-Advanced Editing opens every tab. The ? button opens a searchable list of every feature, and Show me jumps to its step.
+On an Image element, Upload image... stores the file in your Asset Library so it can be reused across studios without re-uploading (hint: 'Stored in your Asset Library - reused across studios without re-uploading.'). The button then reads Replace asset...
 
-**Why use it:** Gives full control and a way to find any feature.
+**Why use it:** Use your own logos and photos.
 
-**You need:** None.
+**You need:** An image file.
 
-**Watch out:** Your choices carry over when you switch modes.
+**Watch out:** If the upload fails the button shows an error message or 'Upload failed'.
 
-### Create with or without AI
+### Personalization hub
 
-Create without AI renders your overlays, text and assets on the chosen video in this browser for free. Generate with AI uses credits to change people or scenes.
+At the bottom of the sidebar. It holds client profiles ('No client profile yet. Create one to personalize every studio render.'), an asset library with categories such as Person, Logo, Product, Brand, First frame and Last frame, an AI Assist box (placeholder: describe the edit, e.g. 'remove the background and brighten the logo') and 'Discover from website', where you paste a website URL to import its images.
 
-**Why use it:** Chooses between a free render and an AI change.
+**Why use it:** Reuse client data and brand assets everywhere.
 
-**You need:** A video.
+**You need:** Optional: client details, website URL.
 
-**Watch out:** AI generation uses credits.
+**Watch out:** Website discovery needs sign-in ('Sign in to run website discovery'). Messages include 'Enter a website URL to discover its images.', 'The discovery service is busy - try again in a moment.', 'Discovery timed out. The site may be too slow - try again.', 'No assets found on that page.'
 
-### Full Body Recast
+### Source handoff from other studios
 
-Replaces the person in a video with someone from your photos. The credit notice is shown before it runs and the original video stays selectable.
+When another studio sends content here, a Source section lists the fields. Return to <studio> goes back, and Dismiss Source clears it ('Source content dismissed').
 
-**Why use it:** Swaps in a different presenter.
+**Why use it:** Move generated content into personalization and back.
 
-**You need:** A video and photos of the person.
+**You need:** Content sent from another studio.
 
-**Watch out:** Uses credits.
+**Watch out:** Handoff lives only in the current tab (session storage). A bad route shows 'Invalid return route'.
 
-### Email merge links
+### Personalization modal in other studios
 
-The Email tab gives paste-ready text and an image with one merge-tag link that works in Mailchimp, Klaviyo, HubSpot and others.
+Personalize buttons in other studios open a full-screen modal. It opens in Simple Mode with four steps: Find your business, Your video, Personalize and Preview and approve. The Advanced Editing button switches to the tabs Client (Find business, Profile), Assets (Your assets, Found on website, Business content), Full Body Recast, and Overlays & Create (Overlays, Prompt, Output & engine); the same button then reads Simple Mode. You can pick Me, My Business or Client, save a client ('Save Client' or 'Update Client'), write a prompt and click Personalize Prompt, then generate. Output choices include Prompt, Video or Image, and Everything (prompt plus media plus assets plus CTA). Modes include Face Only, Full Presenter, Recreate For Client and Complete Personalization for video, and Keep This Design, Replace Face, Replace Person, Recreate For Client and Complete Personalization for images. The Engine section offers SmartVideo Recommended plus aspect ratio, resolution, quality and duration selectors.
 
-**Why use it:** Shares each person's own version by email.
+**Why use it:** Turn a demo or creative into a version for a specific business.
 
-**You need:** An approved video.
+**You need:** Business or client details and assets.
 
-**Watch out:** The window does not send email; you paste the link into your email tool.
+**Watch out:** Results show Original and Personalized side by side; failures say 'We Could Not Complete This Personalization' while keeping your inputs.
 
-### Business discovery depth
+### Place, move, resize and delete elements
 
-In the personalization modal, Find My Brand and the Business Finder offer Quick, Deep and Complete profile discovery. Deep and Complete use a shared cloud crawler to read more pages and return products, services, offers, testimonials, FAQs, opening hours and brand details, each with the page it came from. Facts that are expired or have no end date are flagged. The crawler is free software; hosting it still has a cost.
+Besides clicking an element in the sidebar, you can drag its tile from the sidebar onto the canvas (a dashed outline shows the drop area) and it lands where you let go. Click an element to select it (it gets a highlighted outline and its Properties panel opens). Heading and Text elements are edited right on the canvas: double-click and type. Selected or hovered elements show a small red × button at the top-right corner to delete them, and pressing Delete or Backspace removes the selected element (toast "Element deleted") unless you are typing in a field. Where the drag library loads, elements can be dragged to move them and pulled by their right or bottom edge to resize them (never smaller than 40 px).
 
-### Prepare from the website
+**Why use it:** Lay out the page by hand instead of typing numbers.
 
-After a business is found, the Personalize step can propose what to place on the video: the photo for each selected product or service, a headline, a call to action, the offer, brand colors and the end screen. Each line says why it was proposed and links its source. You choose what to apply, and you can undo it. Spokesperson photos are only listed for review and are never selected for you.
+**You need:** None
 
-### Website discovery depth
+**Watch out:** Dragging and edge-resizing depend on a helper script loading; if it is missing you can still place elements and set X, Y, Width and Height in the Properties panel. Dragged positions are limited to 0-95 percent of the canvas.
 
-In Find your business, Quick uses the existing lightweight discovery, Deep crawls more pages (products, services, team, locations, offers, reviews, FAQs, events) and Complete profile collects everything. Pick the categories to search; with none ticked everything is searched. Results appear while it runs and can be cancelled.
+### Clear Canvas
 
-**Why use it:** Gets products, services, photos and facts for a business without typing them.
+The "Clear Canvas" button in the Actions group removes every element after you confirm "Clear all elements from the canvas?".
 
-**You need:** The business website address. Deep and Complete need you to be signed in.
+**Why use it:** Start a fresh layout quickly.
 
-**Watch out:** Discovery only reads public pages and respects robots.txt. It reports what a site publishes; a site that publishes no prices or reviews returns none. Deep and Complete need the shared Scrapling worker to be deployed and reachable.
+**You need:** Confirm the prompt
 
-### Prepare this video from the website
+**Watch out:** It clears the canvas on screen. A canvas you saved earlier with Save Canvas stays in your browser until you save over it.
 
-A plan of sourced suggestions for the chosen video: logo, product and service photos, backgrounds, colors, headline, offer, CTA, opening and closing scenes and script lines. Tick what you want and press Apply selected; Undo restores what was there. Manual choices are never overwritten without asking.
+### Social profile tokens
 
-**Why use it:** Fills the video's slots from the business in one step instead of applying facts one at a time.
+When the active profile has social profiles (for example LinkedIn or GitHub), extra token chips appear below a divider in the Tokens list, one for each platform and field: {{social.<platform>.username}} and {{social.<platform>.url}}. The chip tooltip reads for example "Linkedin url". Click one with an element selected to add it, like any other token.
 
-**You need:** A finished website discovery and a chosen video.
+**Why use it:** Insert a contact's own social handle or link into a page or button.
 
-**Watch out:** Suggestions only; offers past their end date are hidden, testimonials and opening hours need your confirmation, and a spokesperson is always chosen by you.
+**You need:** A profile with social profiles saved
 
-### Lip sync for a spoken line
+**Watch out:** The chips only appear for profiles that have social profiles. If no element is selected the toast says "Select an element first"; elements without text, link or image fields say "This element type does not support tokens".
 
-After a spoken line is in the audio mix, 'Match lips to this speech' sends the speech and your hosted video to the premium lip-sync model on your MuAPI account and brings the result back into the preview with an undo.
+### Personalize and Video Pages buttons
 
-**Why use it:** Makes the speaker's lips follow the personalized audio.
+In the top bar, Personalize (its label becomes the first name of your active contact) opens the personalization window. Next to it, Video Pages (tooltip 'Put this video or picture on a landing page') opens the landing page picker with your newest video or picture already loaded: the latest one made in this session, otherwise the newest in your generation history. The Personalizer has no finished video of its own to pass, so it never sends the canvas.
 
-**You need:** A voiceover in the audio mix, a video at a public https address, and your MuAPI key.
+**Why use it:** Turn something you already made into a landing page without leaving the Personalizer.
 
-**Watch out:** Uses credits and uploads the speech audio (a copy is kept in the Asset Library). Nothing starts until you tick the confirmation and press Start. Stop waiting cannot recall a job the provider already accepted. Dubbing into another language is a separate step (see 'Dub the video into another language').
+**You need:** A video or picture made earlier (in any studio) for Video Pages; a contact for Personalize.
 
-### Bulk campaigns and approvals
+**Watch out:** Video Pages uses your newest creation, not what is on the canvas. If you have never made anything, the picker starts from its upload chooser.
 
-Choose 30, 100, 250 or 500 businesses; the queue discovers each one, picks its own photos and shows a readiness count of the details found. Review, approve, retry failed ones, and your approvals are saved to your account so they appear on your other devices; two devices that disagree are asked which to keep.
+### Record a video
 
-**Why use it:** Prepares many businesses from one source video without opening each one.
+The 'Record a video' button in the top bar (tooltip 'Open the Recorder to record your screen and camera') opens the Recorder studio (#/recorder) as an ordinary page. There you record, edit and export a video.
 
-**You need:** A list of businesses with websites and a signed-in account.
+**Why use it:** Make a video for your page or email without leaving the app.
 
-**Watch out:** Preparing does not generate any paid video or send any message. The sizes are limits, not measured speeds.
+**You need:** Camera, microphone or screen permission in the Recorder.
 
-### Dub the video into another language
+**Watch out:** It only opens the Recorder: the exported video is not sent back to the canvas. 'Use this video' appears only when the Recorder is opened from Video Outreach, so download the export and add it yourself (for example as a Video element's Source URL).
 
-'Dub this video into another language' sends your hosted video to the premium translate model on your MuAPI account. It translates the speech, clones the voice and matches the lips in one step, and the dubbed video replaces the one in the preview with an Undo.
+### Simple Mode steps in the personalization window
 
-**Why use it:** Reach customers in their own language without re-recording the video.
+Step 1 'Find your business' takes a business name, website, type or city and finds its assets (logo, social links); 'Find business assets' reads the website. Step 2 'Your video' picks a demo video or your own ('Use this video'; an uploaded video stays in this browser preview). Step 3 'Personalize' sets the Headline, Call to action and Business name, 'Shade behind text' and 'Personalize automatically', and has the optional Captions panel. Step 4 'Preview and approve' shows the preview; after 'Approve this personalization' you can 'Render branded video', set 'Opening and closing scenes', 'Remove branding' and 'Also export other shapes'.
 
-**You need:** A video at a public https address (up to 120 seconds), a language from the list, and your MuAPI key.
+**Why use it:** Get a branded, personalized video in four guided steps.
 
-**Watch out:** Uses credits; the note shows the provider's estimate when it has one and never an invented price. Nothing starts until you tick the confirmation and press Start. Stop waiting cannot recall a job the provider already accepted. Check names, numbers and pronunciation before you approve it. Not yet run against the real provider.
+**You need:** A business (name or website) and a video.
+
+**Watch out:** Step 1 says 'Pick or enter your business to continue.' until a business is chosen. Step 2 says 'Choose a video to brand.' until a video is chosen.
+
+### Captions (optional) in Step 3
+
+Step 3 has a 'Captions (optional)' panel marked 'Free · no credits'. 'Open Caption Studio' opens the on-device Caption Studio on your video; apply it with 'Use these captions in the video'. Once captions exist the button reads 'Edit in the Caption Studio' and you can 'Download .srt', 'Download .vtt', 'Download .txt' or 'Download .ass', 'Copy text', 'Remove captions', and 'Move them clear' when the captions cover other text. You can keep editing them in Step 4.
+
+**Why use it:** Add animated captions now, without leaving the window or paying credits.
+
+**You need:** A video with speech (or your own subtitles).
+
+**Watch out:** Captions are made on your device from the video's speech; without a video it says 'Add a video first. The Caption Studio writes captions from its speech.' A project keeps at most 200 caption lines; extra lines are left out and it tells you.
+
+### Email tab and merge-tag links
+
+When the personalized result contains {{tokens}}, the result window has an Email tab. Paste your published video's link under 'Video link' (remembered in this browser), pick the 'Email provider' and 'Copy link': you get one link with your provider's merge tags (for example firstName and company) that the provider fills in for each recipient when it sends. The list has Mailchimp, ActiveCampaign, Klaviyo, HubSpot, Constant Contact, Brevo, MailerLite, Kit, GetResponse, Campaign Monitor, Salesforce Marketing Cloud, AWeber, Drip, Zoho Campaigns and 'Custom (your own format)' (set 'Starts with', 'Ends with' and optional field names such as firstName=FirstName), plus 'More providers (not checked)'. 'Preload video' can be switched off. 'Campaign options' has a 'Recipient id tag (to see views per recipient)', a 'Campaign name for analytics (UTM, optional)' and 'Put email and phone in the link (they will be visible in the URL)'. A 'Before you send' list checks the recipient id, that every token has a field in your provider, that every token has a fallback (write {{d firstName "there"}}) and offers 'Preview as a recipient ↗'. 'Email snippet' gives HTML with a picture or button that opens the video (optional poster image URL) with 'Copy snippet'. 'One link per saved lead' loads your saved leads ('Load saved leads') and 'Download CSV (N)' saves personal-links.csv with a link per lead.
+
+**Why use it:** Send one personalized video to a whole email list from your own email tool.
+
+**You need:** A published video link (https), a personalized result with {{tokens}}, and an email provider.
+
+**Watch out:** Without tokens it says to use {{tokens}} such as {{firstName}}. Image tokens cannot be merge tags and are left out. Providers under 'More providers (not checked)' are not checked against their own docs: send yourself a test. Email and phone are left out of the link unless you tick the box. The link must point to a page that reads token values from the link. Saved leads need sign-in ('Sign in to use your saved leads.'). When the sender has stored a recipient's details, the watch page looks them up from the recipient id instead of the address.
+
+### Optimize assets, duplicates and brand colours
+
+In Step 1, 'Optimize discovered assets' checks the found pictures on your device and lists near-duplicates, blurry or small ones, likely logos and products, and a suggested brand palette. Nothing changes until you choose: 'Hide duplicates' only hides them (Restore all brings them back), 'Use these brand colours' asks before replacing your colours, and 'Assign best pictures to the video' only fills empty slots. 'Detect product' and 'Crop to product' add a cropped copy and keep the original; Advanced adds 'Crop by hand'. 'Read text' reads words in a picture after you agree to a one-time download; prices and offers must be ticked as accurate before they can be copied.
+
+**Why use it:** Pick the best pictures quickly without losing any original.
+
+### Check my video, audio and pauses
+
+In Step 2, 'Analyze video' samples frames and the sound on your device and reports scenes, sharpness, brightness, loudness, clipping and long pauses. 'Fix audio' only lowers a clipping sound, 'Voice clarity' makes a cleaner voice track (low-cut, presence and even levels, not AI noise removal) and 'Undo' restores the original, 'Improve video' applies a gentle look over a neutral one, and 'Blur / Brand colour / Brand gradient' use the in-browser background removal. Pauses are suggestions only: nothing is cut, and you can copy or download the list. 'Time overlays to scenes' times only overlays you have not timed yourself.
+
+**Why use it:** Catch distorted sound, soft footage and dead air before you approve.
+
+### Follow the subject
+
+'Track the subject' finds the main person or object in sampled frames with a free on-device detector (it asks before downloading it) and shows how many frames it was found in. 'Make the crop follow the subject' moves the crop of narrow video shapes, and 'Keep overlays clear of the subject' adds keyframes that move overlays away. Locked, hand-placed or already keyframed layers are only changed if you tick them in Advanced, and Undo restores everything. The crop is re-planned for each shape when you change shape or export other formats.
+
+**Why use it:** Keep faces and products visible in 9:16, 1:1 and 4:5 versions.
+
+### One-click fixes, final checks and safe zones
+
+Step 4 has 'One-click fixes' for placement, readability, cropping, audio and assets with 'Fix all safe issues', 'Review all' and one Undo; a fix whose check was not run says 'not checked'. 'Final checks' lists what was verified, flags overlays that cover the subject or text inside a picture, and blocks Approve and export while a raw placeholder such as {{firstname}} remains; you choose the replacement text. 'Show guides for' draws a social app's covered area on the preview, as an estimate, and Advanced lets you adjust the margins.
+
+**Why use it:** Publish with nothing hidden under app buttons and no raw placeholders.
 
 ## How to use it
 
-1. Open the window with the Personalize button.
-2. Step 1: search for the business or paste its website, then pick its assets.
-3. Step 2: choose the video and run Check my video.
-4. Step 3: personalize the layers, captions and audio.
-5. Step 4: choose the video shape, apply the safe fixes and approve.
-6. Download the video or copy the email merge links.
+1. Pick a canvas size.
+2. Add elements from the palette.
+3. Insert tokens into text or link fields.
+4. Choose an Active Contact.
+5. Click Preview Personalized.
+6. Click Save Canvas and then Export HTML.
 
 ## Inputs
 
-- **Business search** (optional): A business name and city, or a website to read.
-- **Video** (optional): The clip you personalize.
-- **Audio file** (optional): An MP3, M4A, WAV, OGG or AAC file to add.
+- **Active Contact** (optional): Which saved profile fills the tokens.
+- **Canvas size** (optional): Width and height in pixels.
+- **Tokens** (optional): Placeholders like {{company}} in text or URL fields.
+- **Image file** (optional): Uploaded to your Asset Library from an Image element.
+- **Website URL** (optional): Used by Discover from website to import images.
 
 ## What you get
 
-- A personalized, approved video you can download
-- Email merge-tag links for Mailchimp, Klaviyo, HubSpot and others
-- Captions, translations and audio mixes applied to the video
+- Standalone HTML page (Export HTML)
+- Saved canvas in the browser
+- Personalized prompts, images or videos (from the personalization modal in generative studios)
 
 ## Example workflows
 
-### A video for one business
+### Personalized landing page
 
-1. Search the business by name and city.
-2. Run Optimize assets and pick the logo and photos.
-3. Check my video.
-4. Personalize the layers and add captions.
-5. Choose the video shape, apply Fix all safe issues and Approve.
-6. Download video.
+1. Choose the Landing Page preset.
+2. Add a Heading with 'Hi {{firstName}}'.
+3. Add Text mentioning {{company}}.
+4. Add a Button linking to your offer.
+5. Pick an Active Contact and click Preview Personalized.
+6. Click Export HTML.
+
+### Brand-based personalization
+
+1. Open the Personalization hub.
+2. Use Discover from website with the client's URL.
+3. Import the logo and photos.
+4. Drop the logo into an Image element and export.
 
 ## Use cases
 
-### Outreach video per prospect
+### Cold outreach page
 
-One video with each prospect's name, logo and colours.
+A page per prospect with their company and pain point.
 
-1. Find the business.
-2. Personalize the layers.
-3. Approve and download.
+1. Create tokens for company and painPoint.
+2. Preview each contact.
+3. Export HTML.
 
-**Result:** One approved video per business.
+**Result:** One HTML page per contact.
 
 ## Limits to know about
 
-- **On-device checks are estimates**: A check can miss a subject or mishear speech. Workaround: Watch the preview and fix anything it missed.
-- **Approval resets on change**: Changing anything after you approve asks for approval again. Workaround: Make your edits first, then approve.
+- **Local-only save**: Clearing browser data loses the canvas. Workaround: Export HTML when finished.
+- **Popup blocked**: Export HTML window does not open. Workaround: Allow popups for this site and click again.
 
 ## Troubleshooting
 
-- **Captions look wrong to me but not in the saved video** Why: Caption controls change only what you see in the player. Fix: Use Reset captions to return to the project design.
+- **Preview shows no personal details** Why: No contact is selected or the profile lacks that field. Fix: Pick a contact and fill in the missing field.
+- **Element cannot be moved off the edge** Why: X and Y are limited to 0-95 percent. Fix: Use width and height to resize instead.
 
 ## FAQ
 
-**Does it cost credits?**
+**What are tokens?**
 
-Most tools run free on your device. Actions that use AI, such as Remove branding, say 'uses credits' and ask you to confirm before they run.
+Placeholders written like {{firstName}} that are replaced with a contact's real details when you preview or export.
 
-**Can I undo the safe fixes?**
+**Where is my canvas saved?**
 
-Yes. One Undo reverses Fix all safe issues.
+Save Canvas stores it in your browser. It is not synced to other devices.
 
-**Where do I see every feature?**
+**How do I delete an element?**
 
-Press the ? button in the window header for a searchable list with a Show me button that jumps to the step.
+Select it and press Delete or Backspace; you will see 'Element deleted'.
+
+**What canvas sizes are available?**
+
+Blank 1280x720, Landing Page 1280x800, Email 600x800, Social Post 1080x1080, Story 1080x1920 and Banner 728x90, or any custom size.
 
 ## Tips
 
-- Hover a control for a quick explanation.
-- Run Check my video before you personalize.
-- Approve last: changing anything afterwards asks for approval again.
-- Review what was found before using it.
-- Watch the preview after applying Fix all safe issues.
-- Choose the video shape for where it will be posted.
+- Keep a few sample contacts so you can flip between them while previewing.
+- Use short, clear tokens like {{company}} in headings.
+- Save before you leave the page.
+- Preview with at least two different contacts.
+- Export HTML as your backup copy.
+- Reuse uploaded images through the Asset Library.
 
 ## Related studios
 

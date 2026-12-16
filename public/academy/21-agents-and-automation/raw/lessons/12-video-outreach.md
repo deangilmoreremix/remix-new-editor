@@ -84,53 +84,7 @@ Open Campaigns to see videos, how many watched and button clicks, and per-contac
 
 ## What it is
 
-Video Outreach (#/outreach, under Marketing & Outreach in the side menu) runs a whole outreach campaign in six steps, without opening any editor.
-
-Record opens the recorder (Screen, Camera, Both or Audio) or takes an uploaded video. AI intro (the Voice step) clones your own voice from the recording or a separate sample, after you tick 'This is my own voice'. It can also use a stock voice. You write the greeting (for example 'Hi {{firstname}}!'), choose a fallback (there or friend) and click Generate greeting. Page sets the landing page header, message, company fallback and a booking button with an https link, with a live preview.
-
-Prospects takes a CSV (with a column-matching table and a downloadable template) or contacts added one at a time. Generate & share voices the greeting for each contact on your MuAPI key and publishes the campaign as one video page. It lists every contact's personal link with Copy link, Download .csv of links and Open landing page. Videos lists your outreach campaigns with videos, watched and button clicks, and per-contact views, plays and clicks.
-
-Each personal link opens the public video page (/watch/<id>) with that contact's greeting. The header and message are filled with their details, and your booking button is shown.
-
-The landing page works like Sendspark: the page belongs to the dynamic video. On the Page step, click 'Choose landing page' to pick one of your 33 landing pages (with live pictures of each) or the plain video page. Then click 'Edit page' to change its words, pictures and sections in the visual editor, with your recording playing in it. Finish with 'Save page'. Each prospect's link opens that page with their own personal video in it. Write {{firstname}} or {{company}} in the page's text to personalize it.
-
-After Generate, any change updates the campaign's page at once. This covers Edit page and choosing another page. Every prospect's link shows the change without generating again. Nothing is saved in Video Pages, and campaign pages are not listed there. The calendar option only applies to the plain video page.
-
-Video Outreach needs SmartVideo full access. Anyone can open it and look around, and a banner says it is a preview. Recording, uploading, generating greetings and campaigns, AI writing and making your first video open the upgrade screen with the plans. Buying there carries on with what you clicked.
-
-The first time you open Video Outreach, a SmartVideo welcome asks what you want to do first. It has five questions, then a last Find My Brand step. The questions ask what you want to do first (Record personal videos or Dynamic videos), who else on your team might use SmartVideo, and how many videos you expect to send per month. They also ask where you work (company, website, job title) and how you heard about SmartVideo. The last step reads your website to build a Brand Kit you can save or skip.
-
-Back and Skip move between questions, but where you work cannot be skipped. Leaving half-way picks up at the same question. Your answers are saved to your account, so the welcome never shows again. Your company, job title and website fill in here.
-
-Then 'Your first video' makes a personalized video for you as the first prospect. Check your first name, company and website, and click 'Make my video'. It takes about 2 minutes and uses one short speech request on your MuAPI key. You watch it being made (your website, your name in the voice, the video, your landing page). Then you can watch it or open it on your landing page. 'Make one for my prospects' opens Create Dynamic Videos, and 'Do this later' skips it.
-
-Create Dynamic Video (on the Dynamic Videos page) asks for a campaign name and a kind. Multiple variables means the greeting says several details, like name and company. AI greeting means 'Hi Name' in your voice. Same audio means everyone hears your recording as it is, with no AI voice, and the AI intro step is skipped. Get started then shows how to record for that kind. It covers the language, fallback words for variables or a pause for the greeting, and a length of 10 seconds to 2 minutes. The options are Record (Camera, Screen, Camera and screen, or Upload a video), 'Test with our sample video' (the SmartVideo sample presenter) and 'Go Back' to change the name or kind.
-
-The Record step is a video editor. On the left are Camera, Screen and Both, then Upload or select a video you made. Next is Template, where Apply template picks the landing page and Edit page changes it. Then comes Customize, with Header and Message (with Free suggestions) and the Call-to-action, Calendar embed, Talk live and Transcript switches. The video is on the right. Tools run along the top.
-
-The Thumbnail designer has Sendspark's three tabs. The Thumbnail tab has a text overlay of about 5 words with First name, Company and Job title, and fallbacks such as 'there'. It also has the logo overlay: each prospect's logo, one logo found by website or uploaded, or none. The Edit Preview tab has Animated GIF or Still image, Select preview, and what is behind your camera bubble. The Edit Styles tab has text and banner colors, play button and duration badge.
-
-GIFs are 600 by 338, 3 seconds, loop forever and stay under about 1.5 MB. Each GIF also gets an Outlook still (its first frame), because Outlook on Windows does not animate GIFs. Each prospect's row has Download GIF, and the mail-merge .csv has GIF URL and Outlook still URL columns.
-
-The thumbnail is the picture in your emails. You choose Animated GIF or Still image, the moment from your video, and what is behind your camera bubble. That can be as in the video, just your video, or an image you upload. You also set the words with First name, Company and Job title chips, the play button and each prospect's logo. A live preview works for any prospect. You can Download this picture, and Make or Remake thumbnails once the campaign is generated. The Email card's Design thumbnail opens the designer too.
-
-The other tools along the top are CC (captions and transcript), the language, the script and teleprompter, and trim and cut. There are also buttons to copy a prospect link and preview the page. The last ones are Browser check, Share video (on to the next step) and Close.
-
-The studio opens on Videos, your library of dynamic videos (like Sendspark). 'Create Dynamic Video' starts one, and your voice, details and booking button carry over. Each generated video is a card with its thumbnail, prospects, watched and clicks. Open brings it back with its links, and 'New prospects, same video' reuses the recording for a new list.
-
-The steps are Record, AI intro (voice and greeting), Page, Prospects and Generate & share. Variable chips (First name, Company, Job title, Last name) insert {{firstname}} and the others into the greeting, header and message. While generating, each prospect shows Waiting, Generating or Ready. Each prospect's row has Copy link, Copy email, Gmail (opens a ready Gmail draft) and LinkedIn. LinkedIn copies a short message with their link and opens their profile from the LinkedIn URL column, or LinkedIn messages. The row also has Copy GIF, Embed, MP4 and Email.
-
-Page design (Page step) picks the plain video page or one of your Video Pages designs. One Generate click then voices every intro and publishes the campaign. It also publishes the prospect pages on that design and makes every prospect's thumbnail.
-
-Website backgrounds and errors work as follows. On the Prospects step, 'Check websites' captures every prospect's website now (free) and shows each prospect's status. The status is Website ready, 'URL returned an error. Please use a different URL.', or No website. Error handling (on Prospects and in the Background card) chooses what happens to those prospects. 'Generate video using fallback data' means their video shows your Fallback URL. 'Don't generate: show an error so I can update it' means Generate stops before anything is voiced or paid for and names them, so you can fix their website or remove them. In the prospect table, an orange Fallback tag marks prospects whose video uses the fallback website. LinkedIn profiles are never connected to or captured. Use the Profile card background instead.
-
-Social pages can be used as backgrounds. The Website column is shown as 'Website or social page'. CSV columns named Social, Social URL, YouTube, TikTok, Facebook or Instagram match it. It also takes a prospect's social profile link. Their own profile page is captured (free, by SmartVideo's own browser) instead of the network's home page. YouTube channels (youtube.com/@name or /channel/...) and TikTok profiles (tiktok.com/@name) work.
-
-Facebook, Instagram and X show visitors a login page or block them. Those prospects get 'Page is content restricted. Please try a different page.', and the Error handling choice applies (fallback website, or stop and fix). LinkedIn links are not captured ('LinkedIn pages can't be captured. Use the Profile card background instead.'). A social page gives no logo for thumbnails.
-
-Capture with my browser (Prospects step, Website background) is for pages that need you signed in (Facebook, Instagram, X). Click 'Capture with my browser', which opens a tab named 'SmartVideo capture tab'. Go back, click 'Start capturing', choose that tab in Chrome's share window and click Share. Each prospect's page loads in that tab, in your own signed-in browser, and a picture is kept. This takes about 6 seconds a page. Keep the tab open. Stop capturing keeps what was captured.
-
-SmartVideo never sees your password. The top bar of each page, where your own name and photo show, is cut off. This works in Chrome and Edge on a computer only, and LinkedIn is never captured. Each prospect shows a small picture of their background, so a wrong one is easy to spot. Upload screenshot (on each prospect) uses your own picture of their page instead of a capture, also for prospects without a link. 'Use their link instead' removes it.
+Video Outreach (#/outreach, under Marketing & Outreach in the side menu) runs a whole outreach campaign in six steps, without opening any editor. Record opens the recorder (Screen, Camera, Both or Audio) or takes an uploaded video. AI intro (the Voice step) clones your own voice from the recording or a separate sample, after you tick 'This is my own voice', or uses a stock voice; you write the greeting (for example 'Hi {{firstname}}!'), choose a fallback (there or friend) and click Generate greeting. Page sets the landing page header, message, company fallback and a booking button with an https link, with a live preview. Prospects takes a CSV (with a column-matching table and a downloadable template) or contacts added one at a time. Generate & share voices the greeting for each contact on your MuAPI key, publishes the campaign as one video page, and lists every contact's personal link with Copy link, Download .csv of links and Open landing page. Videos lists your outreach campaigns with videos, watched and button clicks, and per-contact views, plays and clicks. Each personal link opens the public video page (/watch/<id>) with that contact's greeting, the header and message filled with their details, and your booking button. Landing page: like Sendspark, the page belongs to the dynamic video. On the Page step click 'Choose landing page' to pick one of your 33 landing pages (live pictures of each) or the plain video page, then 'Edit page' to change its words, pictures and sections in the visual editor with your recording playing in it, and 'Save page'. Each prospect's link opens that page with their own personal video in it; write {{firstname}} or {{company}} in the page's text to personalize it. After Generate, any change (Edit page, or choosing another page) updates the campaign's page at once, so every prospect's link shows it without generating again. Nothing is saved in Video Pages, and campaign pages are not listed there. The calendar option only applies to the plain video page. Video Outreach needs SmartVideo full access: anyone can open it and look around (a banner says it is a preview), and recording, uploading, generating greetings and campaigns, AI writing and making your first video open the upgrade screen with the plans; buying there carries on with what you clicked. The first time you open Video Outreach, a SmartVideo welcome (five questions, then a last Find My Brand step) asks what you want to do first (Record personal videos or Dynamic videos), who else on your team might use SmartVideo, how many videos you expect to send per month, where you work (company, website, job title) and how you heard about SmartVideo; the last step reads your website to build a Brand Kit you can save or skip. Back and Skip move between questions (where you work cannot be skipped), leaving half-way picks up at the same question, and your answers are saved to your account so it never shows again. Your company, job title and website fill in here. Then 'Your first video' makes a personalized video for you as the first prospect: check your first name, company and website, click 'Make my video' (about 2 minutes, one short speech request on your MuAPI key), watch it being made (your website, your name in the voice, the video, your landing page), then watch it or open it on your landing page. 'Make one for my prospects' opens Create Dynamic Videos; 'Do this later' skips it. Create Dynamic Video (on the Dynamic Videos page) asks for a campaign name and a kind: Multiple variables (the greeting says several details, like name and company), AI greeting ('Hi Name' in your voice) or Same audio (everyone hears your recording as it is, no AI voice; the AI intro step is skipped). Get started then shows how to record for that kind (language, fallback words for variables or a pause for the greeting, 10 seconds to 2 minutes), with Record (Camera, Screen, Camera and screen, or Upload a video), 'Test with our sample video' (the SmartVideo sample presenter) and 'Go Back' to change the name or kind. The Record step is a video editor: on the left Camera, Screen and Both, Upload or select a video you made, Template (Apply template picks the landing page; Edit page changes it), and Customize (Header and Message with Free suggestions, and the Call-to-action, Calendar embed, Talk live and Transcript switches); the video on the right; and tools along the top: the Thumbnail designer, in Sendspark's three tabs - Thumbnail (text overlay of about 5 words with First name, Company and Job title, the fallbacks such as 'there', and the logo overlay: each prospect's logo, one logo found by website or uploaded, or none), Edit Preview (Animated GIF or Still image, Select preview, what is behind your camera bubble) and Edit Styles (text and banner colours, play button, duration badge); GIFs are 600 by 338, 3 seconds, loop forever and stay under about 1.5 MB, and each GIF also gets an Outlook still (its first frame) because Outlook on Windows does not animate GIFs; each prospect's row has Download GIF and the mail-merge .csv has GIF URL and Outlook still URL columns (the picture in your emails: Animated GIF or Still image, the moment from your video, what is behind your camera bubble - as in the video, just your video, or an image you upload - the words with First name, Company and Job title chips, the play button and each prospect's logo, a live preview for any prospect, Download this picture, and Make or Remake thumbnails once the campaign is generated; the Email card's Design thumbnail opens it too), CC (captions and transcript), the language, the script and teleprompter, trim and cut, copy a prospect link, preview the page, Browser check, Share video (on to the next step) and Close. The studio opens on Videos, your library of dynamic videos (like Sendspark): 'Create Dynamic Video' starts one (your voice, details and booking button carry over), each generated video is a card with its thumbnail, prospects, watched and clicks, Open brings it back with its links, and 'New prospects, same video' reuses the recording for a new list. The steps are Record, AI intro (voice and greeting), Page, Prospects and Generate & share. Variable chips (First name, Company, Job title, Last name) insert {{firstname}} and the others into the greeting, header and message. While generating, each prospect shows Waiting, Generating or Ready. Each prospect's row has Copy link, Copy email, Gmail (opens a ready Gmail draft), LinkedIn (copies a short message with their link and opens their profile from the LinkedIn URL column, or LinkedIn messages), Copy GIF, Embed, MP4 and Email. Page design (Page step) picks the plain video page or one of your Video Pages designs; one Generate click then voices every intro, publishes the campaign, publishes the prospect pages on that design and makes every prospect's thumbnail. Website backgrounds and errors: on the Prospects step, 'Check websites' captures every prospect's website now (free) and shows each prospect's status: Website ready, 'URL returned an error. Please use a different URL.', or No website. Error handling (on Prospects and in the Background card) chooses what happens to those prospects: 'Generate video using fallback data' (their video shows your Fallback URL) or 'Don't generate: show an error so I can update it' (Generate stops before anything is voiced or paid for and names them, so you can fix their website or remove them). In the prospect table, an orange Fallback tag marks prospects whose video uses the fallback website. LinkedIn profiles are never connected to or captured; use the Profile card background instead. Social pages as backgrounds: the Website column (shown as 'Website or social page'; CSV columns named Social, Social URL, YouTube, TikTok, Facebook or Instagram match it) also takes a prospect's social profile link, and their own profile page is captured (free, by SmartVideo's own browser) instead of the network's home page. YouTube channels (youtube.com/@name or /channel/...) and TikTok profiles (tiktok.com/@name) work. Facebook, Instagram and X show visitors a login page or block them, so those prospects get 'Page is content restricted. Please try a different page.' and the Error handling choice applies (fallback website, or stop and fix). LinkedIn links are not captured ('LinkedIn pages can't be captured. Use the Profile card background instead.'). A social page gives no logo for thumbnails. Capture with my browser (Prospects step, Website background): for pages that need you signed in (Facebook, Instagram, X), click 'Capture with my browser', which opens a tab named 'SmartVideo capture tab'; go back, click 'Start capturing', choose that tab in Chrome's share window and click Share. Each prospect's page loads in that tab, in your own signed-in browser, and a picture is kept (about 6 seconds a page; keep the tab open; Stop capturing keeps what was captured). SmartVideo never sees your password; the top bar of each page, where your own name and photo show, is cut off. Chrome and Edge on a computer only; LinkedIn is never captured. Each prospect shows a small picture of their background so a wrong one is easy to spot. Upload screenshot (on each prospect) uses your own picture of their page instead of a capture, also for prospects without a link; 'Use their link instead' removes it.
 
 **Best for:** Sales people, founders and agencies who send personalized video to prospects and want each person to hear their own name in the sender's voice.
 
@@ -159,9 +113,6 @@ SmartVideo never sees your password. The top bar of each page, where your own na
 - MP4 per contact: download that contact's finished video as a file
 - Lip-sync the greeting (optional, paid): your mouth says each contact's name
 - Thumbnails: animated GIF (3 seconds, choose where it starts) or still image; play button show/hide, style, colour and opacity; each prospect's company logo; text with {{firstname}}, {{company}}, {{jobtitle}}; Copy GIF and Embed per contact; Opened/Watched/Clicked per contact
-- Thumbnail looks: in the thumbnail designer, Look picks the classic picture or one of 30 free templates (website spotlight, personal greeting, before and after, real estate, restaurant, QR card and more) drawn in your browser from your caption, each prospect's website picture and logo, and a frame of your video; nothing is invented when a prospect lacks a logo or website
-- Compare two looks: choose a second look and each prospect gets one of the two by a fixed rule; the Generated videos step then shows how many of each opened their page, with the sample size and no predicted results
-- Bulk thumbnails: one failed prospect no longer stops the rest; Retry failed, Make the missing, Stop, and Download all thumbnails (.zip) with each GIF and its Outlook still
 - Camera effects in the recorder: background blur, virtual backgrounds (Office, Studio, Gradient or your own image), touch-up and mirror, recorded into the video
 - Script card with an AI writer (Script, Email and Page tabs, language picker) and a teleprompter in the recorder
 - Edit in the Record step: trim the start and end, cut sections out, add a clip before or after
@@ -198,44 +149,9 @@ SmartVideo never sees your password. The top bar of each page, where your own na
 - QR code and Share in the Share window; Download share pack (.zip) with links.csv, emails.txt and QR codes.
 - Get notified: browser push notifications for watches and clicks.
 - Needs attention with Try the failed ones again, upload retries and a draft backup you can Restore.
-- Browser check: Before you record, Sound check of your recording, Eye contact in your recording and What this browser can do.
+- Browser check: Before you record, Sound check of your recording and What this browser can do.
 - Transcript search (studio and prospect page), Speech model on this device (choose or Remove), Saved presets, Device presets, Portrait 4:5, Suggest best moments, Profile card looks.
 - Recorder: Even out my voice, Camera quality, Float controls and Float over other windows; take length written into WebM files.
-- Research card on the Prospects step: read each prospect's website (one, selected or all), see every detail with the page it came from, and approve what is used
-- Brand details on the research card: colors, fonts seen, slogan, headline, description, social pages, a suggested tone and testimonials (a quote is unusable until you record permission). Refresh selected re-reads the site and lists what changed.
-
-A chosen color and picture apply to that prospect's thumbnail only, and approved facts show as notes in the recorder setup panel. A customer quote can go in your text once you tick permission and choose it (Use in my text). Withdrawing permission removes it. Each logo says what its file type can do.
-
-Fonts every computer has (Arial, Georgia and similar) can be used on the thumbnail text. A custom font is shown by name but not used. Product picture and Service picture buttons put a picture the scan labeled that way behind the thumbnail bubble.
-
-A note under each prospect says which background they will get, including a failed capture.
-- Pictures card (under the research card). For each prospect, choose an opening frame, closing frame, product, service or location picture, and their logo, from what the scan found.
-
-They become clips in the video (a whole-screen scene or a corner picture for the seconds you set) and a logo overlay, filled per prospect from their own link. A prospect with no picture simply gets no clip.
-
-The card also has page settings (brand color and logo, galleries, a background, an introduction, proposal and offer in your own words) and saved setups you can reuse. Other tools are Prepare pictures for the selected prospects and Preview all messages with what was left out.
-
-There are also an introduction email and saved brand profiles. Find website helps for a prospect with none, and a branch picker serves multi-location businesses.
-- Contact details found on a prospect's site can fill empty fields (never overwriting), with undo
-- Pitch ideas with their evidence, marked "not checked" where the scan cannot tell
-- Scripts, subject lines, closings and call-to-action ideas built only from approved details
-- A product, service, offer or location page (or image) from their site as the video background. Or a brand card (their logo and colors, drawn in your browser and uploaded with your other files), and their logo on the thumbnail once you choose it. In the Brand Kit window, Look deeper runs the same scan and fills only empty fields. It also lists the other logos it found.
-- City and industry on the landing-page link; group prospects by approved industry, city or service; talking points beside the follow-up list
-- Keep my face in the frame (Look tool) and Eye contact in your recording (Browser check): both run a face model in your browser, nothing is uploaded.
-- Presenter check (Browser check tool): looks at your recording in your browser and reports your face (how long it was in view, head tilt and direction, smile, blinks, more than one person), your hands (a timeline of when they are in view or cut off, how much they move, with Relaxed, Normal and Strict limits, and moments you pointed with an Add an arrow here button) and your posture (shoulder level and position). It also ranks the best thumbnail moments and offers Follow my face.
-- Follow my face: the crop glides to keep you in a tall or square picture as you move, optionally keeping your hands in and zooming in when you sit back. Thumbnails can be cropped around your face from a moment the check liked.
-- Presenter help while recording (optional, off until you turn it on): live coaching hints when your face leaves the picture or the camera is badly placed, and hand-gesture controls with a hold bar. Open palm pauses or resumes, Thumbs up marks a good moment, Thumbs down marks a moment to cut, Closed fist stops, Victory starts a countdown, a finger pointing up moves the teleprompter on, and I love you is yours to set. A gesture only counts after you hold it for about a second (a bit over two for Stop). Marks appear in the Cut tool.
-- Thumbnail fonts: a font every computer has, or one of 46 listed Google Fonts, can be used on the thumbnail text. A business's own custom font is shown by name only.
-- A Video Page for one prospect: from the Research card, make a draft page from what was found about them and the pictures you chose, with their own video. Publish it in Video Pages, press Check, and their personal link replaces the campaign link for them.
-- Video Pages button in the step bar: opens the full Video Pages window (all designs, the visual editor, My pages) with this campaign's own recording on the page and the campaign's contacts listed first under Personalize for. Closing the window returns you to the campaign as you left it. It no longer opens with your newest creation from the history.
-- Research saved to your account: business profiles and each prospect’s approvals are kept in your account as well as this browser, with a status line on the Research card. If another device saved a prospect first, that version is kept and you are told.
-- Long lists and a campaign review: a quick read can take up to 50 new websites in one run (a longer list runs in several rounds, because the browser keeps 60 research profiles) (deep and complete-profile reads stay at 30), and Campaign review shows who is ready, who is missing something and who failed, with a CSV of the exceptions to work through.
-- Speech coach: after captions are made, open Speech coach to see your pace, how much of the recording is speech, and every "um", repeated word and long pause marked on a timeline. Tick the ones to cut, press Cut, and they go into the same cut list as Cut and tidy, with Undo.
-- Browser storage readout: the speech-model panel shows how much of your browser's storage the site is using, so you know before downloading a model.
-- Sound check goes further: it also says how steady your voice is and marks any stretch that is much quieter than the rest, and you can download your original recording or just the sound as a .wav, all made in your browser.
-- Captions timing: if the words show a little early or late, press 0.5 s earlier or 0.5 s later (up to 5 seconds) and every caption line and the speech coach's word times move together.
-- Finishing touches for sound (Edit, Audio): mild steady-noise reduction, a clearer-voice curve, an even-out for loud and quiet words, fade in and fade out, and turning the sound off for chosen seconds. They run in your browser with FFmpeg when you press Apply, and loudness (if you chose it) is set last.
-- Finishing touches for the picture (Edit, Look): sharpen, shadows and highlights, even out the exposure, reduce grain and a mild steady for shaky shots. These are ordinary filters, not AI, and skin smoothing is not offered.
 
 ## Modes
 
@@ -246,9 +162,7 @@ There are also an introduction email and saved brand profiles. Find website help
 
 ### Record
 
-Click Record to open the recorder. It defaults to Both (screen with a round camera bubble), and you can switch to Screen, Camera or Audio. After you stop, the take plays large. Drag the Trim handles to cut the start or end. Then click Use this take (or Retake, or Download), and the video is uploaded to your storage.
-
-You can also click Upload a video. The Your recording card shows the length and whether it has sound. Or click Full Recorder (captions, scenes, B-roll) to open the Recorder studio, export there, and click Use this video.
+Click Record to open the recorder; it defaults to Both (screen with a round camera bubble) and you can switch to Screen, Camera or Audio. After you stop, the take plays large; drag the Trim handles to cut the start or end, then click Use this take (or Retake, or Download) and the video is uploaded to your storage. Or click Upload a video. The Your recording card shows the length and whether it has sound. Or click Full Recorder (captions, scenes, B-roll) to open the Recorder studio, export there, and click Use this video.
 
 **Why use it:** Every campaign starts from one video.
 
@@ -288,9 +202,7 @@ Set the Header and Message with {{firstname}} and {{company}}, what to say if th
 
 ### Contacts
 
-Click Upload a .csv, match your columns (First name, Last name, Email, Company, Website) and click Import. Or fill the Or add one fields and click Add contact. Download template gives a ready CSV.
-
-The list on the right shows everyone, with Remove and Remove all. Under it are Add more contacts and Download .CSV (your contact list as a file). Below the list, the 'Check your list' card flags problems.
+Click Upload a .csv, match your columns (First name, Last name, Email, Company, Website) and click Import, or fill the Or add one fields and click Add contact. Download template gives a ready CSV. The list on the right shows everyone with Remove and Remove all, and under it Add more contacts and Download .CSV (your contact list as a file). Below the list the 'Check your list' card flags problems.
 
 **Why use it:** Each contact gets their own personal link.
 
@@ -300,11 +212,7 @@ The list on the right shows everyone, with Remove and Remove all. Under it are A
 
 ### Generate campaign
 
-This panel shows how many contacts there are and how many are greeted by name. It also shows the voice and the booking button. Generate campaign then voices each contact's greeting, publishes the video page and lists every personal link. Contacts without a first name get the fallback greeting. Stop cancels before anything is published. Regenerate and republish updates the same campaign.
-
-Once generated, the same row also has Download .csv of links and Open landing page. It also has See engagement (jumps to the prospect table), Share campaign (opens the Share window for the first prospect) and Download share pack (.zip).
-
-A note under the facts says what the pages record. They record that the page was opened, how far the video was watched and which buttons were clicked. Nothing is recorded for viewers whose browser sends Do Not Track or Global Privacy Control.
+Shows how many contacts there are, how many are greeted by name, the voice and the booking button, then Generate campaign voices each contact's greeting, publishes the video page and lists every personal link. Contacts without a first name get the fallback greeting. Stop cancels before anything is published. Regenerate and republish updates the same campaign. Once generated, the same row also has Download .csv of links, Open landing page, See engagement (jumps to the prospect table), Share campaign (opens the Share window for the first prospect) and Download share pack (.zip). A note under the facts says what the pages record: that the page was opened, how far the video was watched and which buttons were clicked, and that nothing is recorded for viewers whose browser sends Do Not Track or Global Privacy Control.
 
 **Why use it:** Gets every contact a link that greets them by name.
 
@@ -314,7 +222,7 @@ A note under the facts says what the pages record. They record that the page was
 
 ### Personal links
 
-Each link opens the public video page with the contact's greeting. The header and message are filled with their details, and your booking button is shown. Use Copy link, or Download .csv of links to paste into your email tool.
+Each link opens the public video page with the contact's greeting, the header and message filled with their details, and your booking button. Use Copy link, or Download .csv of links to paste into your email tool.
 
 **Why use it:** Send in emails or messages.
 
@@ -354,11 +262,7 @@ In Contacts, click Add from Lead Finder, tick the saved leads and click Add. Eac
 
 ### Email and thumbnails
 
-After generating, the Email card sets the thumbnail and the email. For the thumbnail, you can choose Animated GIF (3 seconds from the point you pick with Select preview) or Still image (pick the frame). You can also set the play button (Show, Solid/Outline/Glass, color, opacity). Logo shows each prospect's company logo found on their website.
-
-Make thumbnails creates one per prospect. Contacts who would get the same picture share one.
-
-Each personal link then has several buttons. Copy GIF copies the clickable thumbnail for pasting into an email. Embed gives HTML for email tools. Copy email copies the whole email with the thumbnail. Email opens your mail app. The prospect table also shows a status (Generating, Generated, Sent or Watched, with the percentage watched).
+After generating, the Email card sets the thumbnail and the email. Thumbnail: Animated GIF (3 seconds from the point you pick with Select preview) or Still image (pick the frame); the play button (Show, Solid/Outline/Glass, colour, opacity); Logo shows each prospect's company logo found on their website. Make thumbnails creates one per prospect (contacts who would get the same picture share one). Each personal link then has Copy GIF (the clickable thumbnail for pasting into an email), Embed (HTML for email tools), Copy email (the whole email with the thumbnail), Email (your mail app) and a status in the prospect table (Generating, Generated, Sent or Watched, with the percentage watched).
 
 **Why use it:** Video emails get more clicks with a personalized thumbnail.
 
@@ -398,9 +302,7 @@ In the recorder's Camera or Both mode, click Effects. Background: None, Blur (wi
 
 ### Script and teleprompter
 
-In Record, the Script card holds what you'll say. Write with AI drafts it from who it's for and what you want to say, in the language you pick. The Email and Page tabs draft the email (Generate step) and the landing page text (Customize).
-
-In the recorder, Teleprompter shows the script over the preview and highlights the current line. It scrolls while you record, with Speed and Font size settings, and Practice lets you try it first. It is never recorded. Tick Follow my voice to have it scroll to where you are as you speak, instead of at a set speed. Speech is recognized on your device with the Moonshine model, which is downloaded once and is about 50 MB.
+In Record, the Script card holds what you'll say. Write with AI drafts it from who it's for and what you want to say, in the language you pick; the Email and Page tabs draft the email (Generate step) and the landing page text (Customize). In the recorder, Teleprompter shows the script over the preview, highlights the current line and scrolls while you record (Speed and Font size; Practice to try it first). It is never recorded. Tick Follow my voice to have it scroll to where you are as you speak instead of at a set speed (speech is recognised on your device with the Moonshine model, downloaded once, about 50 MB).
 
 **Why use it:** Keep eye contact and say it right the first time.
 
@@ -420,7 +322,7 @@ Under your recording, Edit sets Start at and End at, cuts sections out (from and
 
 ### Captions and transcript
 
-Make captions transcribes your recording in your browser (Whisper, downloaded once). Click any line to fix it. Search the transcript finds lines. Download .srt, .vtt and .txt save them. Add translation creates captions in another language, also in your browser. The transcript shows under the video on each contact's page.
+Make captions transcribes your recording in your browser (Whisper, downloaded once). Click any line to fix it. Search the transcript finds lines, and Download .srt, .vtt and .txt save them. Add translation creates captions in another language, also in your browser. The transcript shows under the video on each contact's page.
 
 **Why use it:** Viewers can read along, search and translate.
 
@@ -430,7 +332,7 @@ Make captions transcribes your recording in your browser (Whisper, downloaded on
 
 ### Draw, spotlight, restart
 
-While recording Screen or Both, the preview shows your screen: draw with Pen, Arrow or Box in a color; marks fade after a few seconds and are recorded. In Both, Spotlight makes your camera big in the middle until you click it again. Delete throws the take away; Restart throws it away and starts again.
+While recording Screen or Both, the preview shows your screen: draw with Pen, Arrow or Box in a colour; marks fade after a few seconds and are recorded. In Both, Spotlight makes your camera big in the middle until you click it again. Delete throws the take away; Restart throws it away and starts again.
 
 **Why use it:** Point things out and keep attention on you.
 
@@ -470,19 +372,13 @@ In Voice, Output language sets the language the greeting is spoken in (your clon
 
 ### Editor tools
 
-On the Record step, click the scissors icon. The editor has these tabs.
-
-Cut: trim, cut sections, add a clip before or after, Remove silences (keeps the greeting pause at the start) and transitions. Look: shape (Same as recording, Landscape 16:9, Square 1:1, Portrait 4:5, Vertical 9:16), rotate, flip, zoom, brightness, contrast, saturation, warmth and vignette. Background: blur, a picture or a solid color behind you (MediaPipe, frame by frame). Audio: waveform, volume, Make it louder (FFmpeg loudness) and background music. Captions: burned-in captions in 5 styles, plus .srt and .vtt downloads.
-
-Text & graphics: text, name and title, logo or picture (optionally with its background removed by BG0, in your browser), animated stickers, and Saved presets. B-roll: a clip, a picture, or each prospect's own website, full screen or in a corner. Chapters: made from your captions and shown under the video. Export: Device presets (Light, Balanced, Best quality) and File size (Small file, Standard, High quality).
-
-The video area plays your edits live. Apply edits renders them from your original recording into a new video. New text, logos and stickers are placed where they cover nothing else, and a card warns you if something overlaps.
+On the Record step click the scissors icon. Cut: trim, cut sections, add a clip before or after, Remove silences (keeps the greeting pause at the start) and transitions. Look: shape (Same as recording, Landscape 16:9, Square 1:1, Portrait 4:5, Vertical 9:16), rotate, flip, zoom, brightness, contrast, saturation, warmth, vignette. Background: blur, a picture or a solid colour behind you (MediaPipe, frame by frame). Audio: waveform, volume, Make it louder (FFmpeg loudness), background music. Captions: burned-in captions in 5 styles plus .srt and .vtt downloads. Text & graphics: text, name and title, logo or picture (optionally with its background removed by BG0, in your browser), animated stickers, and Saved presets. B-roll: a clip, a picture, or each prospect's own website, full screen or in a corner. Chapters: made from your captions and shown under the video. Export: Device presets (Light, Balanced, Best quality) and File size (Small file, Standard, High quality). The video area plays your edits live; Apply edits renders them from your original recording into a new video; new text, logos and stickers are placed where they cover nothing else, and a card warns you if something overlaps.
 
 **Why use it:** Polish one recording before it becomes hundreds of personal videos, with free tools that run in your browser.
 
 ### Personal text and their website
 
-Some items are not burned into the video. These are a text with {{firstname}} or {{company}}, and B-roll set to Their website. They are added to every prospect's video when you generate, so each prospect sees their own name, company and website.
+A text with {{firstname}} or {{company}}, and B-roll set to Their website, are not burned into the video: they are added to every prospect's video when you generate, so each prospect sees their own name, company and website.
 
 **Why use it:** Personalize what is on screen, not just what is said.
 
@@ -494,17 +390,13 @@ On Generate & share, tick Lip-sync the greeting. The first seconds of your video
 
 ### Live alerts
 
-A prospect may start watching, get to 75% or click your button. When that happens, the bell at the top updates at once and pulses. On Generate & share, the Alerts card shows it (for example “Mike Ross is watching your video · just now”) and adds it to Recent activity. If the live connection drops, the bell still refreshes every few minutes.
+When a prospect starts watching, gets to 75% or clicks your button, the bell at the top updates at once and pulses, and on Generate & share the Alerts card shows it (for example “Mike Ross is watching your video · just now”) and adds it to Recent activity. If the live connection drops, the bell still refreshes every few minutes.
 
 **Why use it:** Follow up while they are still on your page.
 
 ### Talk live
 
-Turn on “Let prospects call me live” in the Page step (or the editor's Talk live switch), then generate. Click “Live calls off” at the top of Video Outreach to make it “Available for live calls”. While that tab is open, the prospect's page shows “Talk live with <your first name> now”.
-
-When they click, you get “Mike Ross wants to talk live” with Accept and Decline. On Accept, you are in a video call (Mute, Camera off, Hang up). If you don't answer in 30 seconds, you decline, or the call can't connect, their page points them to your booking button.
-
-Every call is listed under “Live calls” in Generate & share. The list shows who called, when, and whether it was answered (with how long it lasted), missed, declined or didn't connect.
+Turn on “Let prospects call me live” in the Page step (or the editor's Talk live switch), then generate. Click “Live calls off” at the top of Video Outreach to make it “Available for live calls”. While that tab is open, the prospect's page shows “Talk live with <your first name> now”. When they click, you get “Mike Ross wants to talk live” with Accept and Decline; on Accept you are in a video call (Mute, Camera off, Hang up). If you don't answer in 30 seconds, decline, or the call can't connect, their page points them to your booking button. Every call is listed under “Live calls” in Generate & share: who called, when, and whether it was answered (with how long it lasted), missed, declined or didn't connect.
 
 **Why use it:** Turn a warm viewer into a conversation on the spot.
 
@@ -522,37 +414,19 @@ If Video Outreach is open in two tabs, only one edits the campaign. The other sh
 
 ### Recorder layout and recording
 
-The recorder opens full screen. Pick Screen, Camera, Screen + Camera or Audio at the top. The bottom bar has your camera and microphone, a live level meter and the round record button.
-
-Recording starts after a 3-2-1 countdown. Click to start at once, or press Esc to cancel. You can change it to Off or 5 seconds in Settings. While recording, Space pauses and resumes and Esc stops. In Screen and Screen + Camera, 'Choose what to share' shows your screen in the preview before you record.
-
-After you stop, the take plays large with Trim handles. Retake records again, Download saves it, and Use this take keeps it (trimmed if you moved the handles). The take's length is written into the file, so a downloaded WebM take seeks and shows its length everywhere.
-
-While recording, Pause/Resume, Restart, Delete and (Screen + Camera) Spotlight are on the bottom bar. In Chrome and Edge, Float controls opens a small always-on-top window.
+The recorder opens full screen. Pick Screen, Camera, Screen + Camera or Audio at the top. The bottom bar has your camera and microphone, a live level meter and the round record button. Recording starts after a 3-2-1 countdown (click to start at once, Esc to cancel; change it to Off or 5 seconds in Settings). While recording, Space pauses and resumes and Esc stops. In Screen and Screen + Camera, 'Choose what to share' shows your screen in the preview before you record. After you stop, the take plays large with Trim handles; Retake records again, Download saves it, Use this take keeps it (trimmed if you moved the handles). The take's length is written into the file, so a downloaded WebM take seeks and shows its length everywhere. While recording, Pause/Resume, Restart, Delete and (Screen + Camera) Spotlight are on the bottom bar, and in Chrome and Edge Float controls opens a small always-on-top window.
 
 **Why use it:** You see yourself clearly, know your mic works before you start, and only keep the part you want.
 
 ### Recorder audio settings
 
-Click Settings in the recorder. Microphone picks the mic, with a level meter. 'No sound' means the mic isn't picking you up. 'Too loud' means your voice is distorting, so move back or lower the mic volume.
-
-Noise suppression removes steady background noise. Echo cancellation stops speaker sound coming back into the mic. Automatic volume evens out loud and quiet speech. Turn it off if your volume pumps up and down.
-
-In Screen and Screen + Camera, Include computer sound records the tab's or screen's sound mixed with your voice. Tick 'Share tab audio' or 'Share system audio' in Chrome's share window. Even out my voice (off by default) turns room hiss down between sentences, lifts a quiet voice and stops loud moments from distorting as you record. If the browser cannot do it, the take is recorded as usual.
-
-Test my microphone records 4 seconds and plays it back, so you can hear how you'll sound. With a camera, Camera quality offers 1080p HD, 720p and 480p, and Countdown offers Off, 3 seconds or 5 seconds. Settings are remembered.
+Click Settings in the recorder. Microphone picks the mic, with a level meter: 'No sound' means the mic isn't picking you up; 'Too loud' means your voice is distorting, so move back or lower the mic volume. Noise suppression removes steady background noise, Echo cancellation stops speaker sound coming back into the mic, and Automatic volume evens out loud and quiet speech (turn it off if your volume pumps up and down). In Screen and Screen + Camera, Include computer sound records the tab's or screen's sound mixed with your voice; tick 'Share tab audio' or 'Share system audio' in Chrome's share window. Even out my voice (off by default) turns room hiss down between sentences, lifts a quiet voice and stops loud moments from distorting as you record; if the browser cannot do it, the take is recorded as usual. Test my microphone records 4 seconds and plays it back so you can hear how you'll sound. With a camera, Camera quality offers 1080p HD, 720p and 480p, and Countdown offers Off, 3 seconds or 5 seconds. Settings are remembered.
 
 **Why use it:** Clean, even sound without needing an audio editor.
 
 ### Prospect table and Share window
 
-After Generate, the 'Generated videos' card lists one row per prospect. Each row shows a thumbnail, name and email (with the line "Hears: ..." showing the exact greeting they get), company and website. An orange "Fallback" tag appears when their video uses your fallback website. The row also shows a status (Generating, Generated, Sent or Watched) and the percentage watched. Hover the percentage to see "Clicked your button" when they clicked. Filter buttons All, Generated, Sent and Watched show counts.
-
-Each row has "Share", a "⋯" menu and "Delete". Delete asks to confirm and removes their row and link.
-
-Share opens a window with three tabs. Link is their personal page, with Copy link, Open, Share where the browser has a share sheet, and a QR code with Download PNG and Download SVG. GIF (or Thumbnail, when the picture is not a GIF) has Copy GIF or Copy thumbnail, Download GIF or Download image, and Download Outlook still. Embed has Copy code snippet for email platforms that take HTML.
-
-The ⋯ menu offers Copy link, Copy email, Gmail, Outlook, Email app (only when the prospect has an email), LinkedIn and Download MP4. LinkedIn opens their profile or LinkedIn messages and copies a short message with their link. Using Copy link, Copy email, Gmail, Outlook, Email app or LinkedIn marks the prospect as Sent.
+After Generate, the 'Generated videos' card lists one row per prospect: thumbnail, name and email (with the line "Hears: ..." showing the exact greeting they get), company, website (an orange "Fallback" tag when their video uses your fallback website), a status (Generating, Generated, Sent or Watched), and the percentage watched (hover it to see "Clicked your button" when they clicked). Filter buttons All, Generated, Sent and Watched show counts. Each row has "Share", a "⋯" menu and "Delete" (asks to confirm and removes their row and link). Share opens a window with three tabs: Link (their personal page, with Copy link, Open, Share where the browser has a share sheet, and a QR code with Download PNG and Download SVG), GIF (or Thumbnail, when the picture is not a GIF; Copy GIF or Copy thumbnail, Download GIF or Download image, and Download Outlook still) and Embed (Copy code snippet for email platforms that take HTML). The ⋯ menu offers Copy link, Copy email, Gmail, Outlook, Email app (only when the prospect has an email), LinkedIn (opens their profile or LinkedIn messages and copies a short message with their link) and Download MP4. Using Copy link, Copy email, Gmail, Outlook, Email app or LinkedIn marks the prospect as Sent.
 
 **Why use it:** See who has seen their video and send each personal link the way you prefer.
 
@@ -562,9 +436,7 @@ The ⋯ menu offers Copy link, Copy email, Gmail, Outlook, Email app (only when 
 
 ### Email and Slack alerts
 
-The Alerts card on Generate & share says alerts always show in the bell. Tick "Send alerts by email or Slack" to also get them elsewhere. Choose "When they watch (starts, and 75%)" and/or "When they click your button". Then type "Email me at" (you@company.com) and/or a Slack incoming-webhook link (https://hooks.slack.com/services/…). In Slack, use Apps → Incoming Webhooks → add to a channel. Then press "Save alerts" (it reads "Saved" for a moment).
-
-A "Recent activity" list under it shows the latest alerts for the campaign. Each watch or click raises one alert. An email or Slack message is sent once, even if sending has to be retried.
+The Alerts card on Generate & share says alerts always show in the bell; tick "Send alerts by email or Slack" to also get them elsewhere. Choose "When they watch (starts, and 75%)" and/or "When they click your button", type "Email me at" (you@company.com) and/or a Slack incoming-webhook link (https://hooks.slack.com/services/…; in Slack use Apps → Incoming Webhooks → add to a channel), then press "Save alerts" (it reads "Saved" for a moment). A "Recent activity" list under it shows the latest alerts for the campaign. Each watch or click raises one alert, and an email or Slack message is sent once even if sending has to be retried.
 
 **Why use it:** Follow up the moment a prospect watches or clicks.
 
@@ -574,11 +446,7 @@ A "Recent activity" list under it shows the latest alerts for the campaign. Each
 
 ### Welcome questions and Your first video
 
-The first time you open Video Outreach, a full-screen welcome asks one question per screen. It has a progress bar, Back and Skip. The first question is what to do first ("Record personal videos" or "Dynamic videos", plus "Not sure? Learn it in the SmartVideo Academy"). The second is who else on your team might use SmartVideo (Just myself, 2-5, 6-25, 25+ team members or My agency clients). The third is how many videos you expect to send per month (Just a few, 100+, 1,000+, 5,000+, 10,000+ or Not sure). The fourth is where you work (Company name, Website, Job title). The fifth is how you heard about SmartVideo (a list or "Something else…").
-
-A last step, "Find My Brand", reads your website for logo, colors and images. Press "Save my Brand Kit and finish", "Review it in Find My Brand", or Skip. Answers are saved to your account, and leaving half-way resumes at the same question.
-
-Then "Your first video" makes a personalized sample for you as the first prospect. Check your first name, company and website, and click "Make my video". Watch the steps: capture your website, add your name to the voice, render your video and build your landing page. Then watch it or open it on your landing page. "Make one for my prospects" opens Create Dynamic Videos, and "Do this later" skips it.
+The first time you open Video Outreach a full-screen welcome asks, one question per screen with a progress bar, Back and Skip: what to do first ("Record personal videos" or "Dynamic videos", plus "Not sure? Learn it in the SmartVideo Academy"), who else on your team might use SmartVideo (Just myself, 2-5, 6-25, 25+ team members or My agency clients), how many videos you expect to send per month (Just a few, 100+, 1,000+, 5,000+, 10,000+ or Not sure), where you work (Company name, Website, Job title) and how you heard about SmartVideo (a list or "Something else…"). A last step, "Find My Brand", reads your website for logo, colours and images; press "Save my Brand Kit and finish", "Review it in Find My Brand", or Skip. Answers are saved to your account and leaving half-way resumes at the same question. Then "Your first video" makes a personalized sample for you as the first prospect: check your first name, company and website, click "Make my video", watch the steps (capture your website, add your name to the voice, render your video, build your landing page), then watch it or open it on your landing page. "Make one for my prospects" opens Create Dynamic Videos and "Do this later" skips it.
 
 **Why use it:** Get set up with your own company details and see a finished personalized video before you record anything.
 
@@ -588,9 +456,7 @@ Then "Your first video" makes a personalized sample for you as the first prospec
 
 ### Create dynamic video: kinds and guidelines
 
-"Create Dynamic Video" asks for a campaign name and a kind. Multiple variables means the greeting says several details such as name and company. AI greeting means "Hi Name" in your voice. Same audio means everyone hears your recording as it is, with no AI voice, and the AI intro step is skipped.
-
-"Get started" then shows the guidelines for that kind ("Multiple Variables Video Guidelines", "AI Greeting Video Guidelines" or "Same Audio Video Guidelines"). They cover the language, fallback words or a pause for the greeting, and a length of 10 seconds to 2 minutes. From there you can Record (Camera, Screen, Camera and screen, or Upload a video). You can also press "Test with our sample video" (the SmartVideo sample presenter), or "Go Back" to change the name or kind.
+"Create Dynamic Video" asks for a campaign name and a kind: Multiple variables (the greeting says several details such as name and company), AI greeting ("Hi Name" in your voice) or Same audio (everyone hears your recording as it is, with no AI voice; the AI intro step is skipped). "Get started" then shows the guidelines for that kind ("Multiple Variables Video Guidelines", "AI Greeting Video Guidelines" or "Same Audio Video Guidelines"): language, fallback words or a pause for the greeting, and a length of 10 seconds to 2 minutes. From there you can Record (Camera, Screen, Camera and screen, or Upload a video), press "Test with our sample video" (the SmartVideo sample presenter) or "Go Back" to change the name or kind.
 
 **Why use it:** Pick the right kind of dynamic video and record it the way that kind needs.
 
@@ -600,9 +466,7 @@ Then "Your first video" makes a personalized sample for you as the first prospec
 
 ### Check websites and Error handling
 
-On the Prospects step, "Check websites (N)" captures every prospect's website now (free) and shows each prospect's status. The status is Website ready, "URL returned an error. Please use a different URL." or No website. The button then reads "Websites checked".
-
-"Error handling" decides what happens to prospects without a working website. "Generate video using fallback data" means their video shows your Fallback URL. "Don't generate: show an error so I can update it" means Generate stops before anything is voiced or paid for, and names them. Prospects using the fallback get an orange "Fallback" tag in the table. Each prospect also shows a small picture of their background, so a wrong one is easy to spot.
+On the Prospects step, "Check websites (N)" captures every prospect's website now (free) and shows each prospect's status: Website ready, "URL returned an error. Please use a different URL." or No website (the button then reads "Websites checked"). "Error handling" decides what happens to prospects without a working website: "Generate video using fallback data" (their video shows your Fallback URL) or "Don't generate: show an error so I can update it" (Generate stops before anything is voiced or paid for and names them). Prospects using the fallback get an orange "Fallback" tag in the table. Each prospect also shows a small picture of their background so a wrong one is easy to spot.
 
 **Why use it:** Catch bad or missing websites before you spend credit.
 
@@ -612,11 +476,7 @@ On the Prospects step, "Check websites (N)" captures every prospect's website no
 
 ### Social pages, Capture with my browser and Upload screenshot
 
-The Website column is shown as "Website or social page". CSV columns named Social, Social URL, YouTube, TikTok, Facebook or Instagram match it. The column also accepts a prospect's social profile link, and their own profile page is captured instead of the network's home page. YouTube channels and TikTok profiles work. Facebook, Instagram and X show a login page or block visitors. Those prospects get "Page is content restricted. Please try a different page." and your Error handling choice applies.
-
-For pages that need you signed in, click "Capture with my browser". It opens a tab named "SmartVideo capture tab". Go back, click "Start capturing", choose that tab in Chrome's share window and click Share. Each page loads in your own signed-in browser, and a picture is kept. This takes about 6 seconds a page, so keep the tab open. "Stop capturing" keeps what was captured.
-
-"Upload screenshot" on a prospect uses your own picture of their page, also for prospects without a link. "Use their link instead" removes it.
+The Website column (shown as "Website or social page"; CSV columns named Social, Social URL, YouTube, TikTok, Facebook or Instagram match it) also accepts a prospect's social profile link, and their own profile page is captured instead of the network's home page. YouTube channels and TikTok profiles work; Facebook, Instagram and X show a login page or block visitors, so those prospects get "Page is content restricted. Please try a different page." and your Error handling choice applies. For pages that need you signed in, click "Capture with my browser": it opens a tab named "SmartVideo capture tab"; go back, click "Start capturing", choose that tab in Chrome's share window and click Share. Each page loads in your own signed-in browser and a picture is kept (about 6 seconds a page; keep the tab open; "Stop capturing" keeps what was captured). "Upload screenshot" on a prospect uses your own picture of their page (also for prospects without a link); "Use their link instead" removes it.
 
 **Why use it:** Show each prospect their own social profile or a page you captured yourself behind your camera bubble.
 
@@ -626,23 +486,17 @@ For pages that need you signed in, click "Capture with my browser". It opens a t
 
 ### Thumbnail designer
 
-The Thumbnail designer opens from the Record step toolbar or the Email card's "Design thumbnail". It has three tabs.
-
-Thumbnail has a text overlay of about 5 words with First name, Company and Job title chips, and fallback words such as "there". It also has the logo overlay: each prospect's logo, one logo found by website or uploaded, or none. Edit Preview has Animated GIF or Still image, "Select preview" for the moment in your video, and what is behind your camera bubble. Edit Styles has text and banner colors, play button and Timestamp badge (Show Timestamp, with its own color and opacity).
-
-The designer shows a live preview for any prospect and a "Download this picture" button. Once the campaign is generated, it also offers "Make thumbnails" or "Remake".
+The Thumbnail designer (from the Record step toolbar or the Email card's "Design thumbnail") has three tabs. Thumbnail: a text overlay of about 5 words with First name, Company and Job title chips, fallback words such as "there", and the logo overlay (each prospect's logo, one logo found by website or uploaded, or none). Edit Preview: Animated GIF or Still image, "Select preview" for the moment in your video, and what is behind your camera bubble. Edit Styles: text and banner colours, play button and Timestamp badge (Show Timestamp, with its own colour and opacity). It shows a live preview for any prospect, "Download this picture", and "Make thumbnails" or "Remake" once the campaign is generated.
 
 **Why use it:** Make the picture in your email look personal for each prospect.
 
 **You need:** Your video recorded first ("Add your video first.")
 
-**Watch out:** GIFs are 600 by 338, 3 seconds, loop forever and stay under about 1.5 MB. Each GIF also gets an Outlook still. The mail-merge .csv has GIF URL and Outlook still URL columns.
+**Watch out:** GIFs are 600 by 338, 3 seconds, loop forever and stay under about 1.5 MB; each GIF also gets an Outlook still. The mail-merge .csv has GIF URL and Outlook still URL columns.
 
 ### Videos home: search, sort and In progress
 
-Videos is the first pill in the step bar. It opens 'Dynamic Videos' with a Create Dynamic Video button. Once you have saved videos, a 'Search your videos' box, a sort menu (Newest first, Name A to Z, Most watched) and Clear filters appear.
-
-A video you have started but not generated shows as an 'In progress' card with a Continue button. Each generated video is a card with its thumbnail, date, prospects, watched and clicks, an Open button and 'New prospects, same video'. The one that is open is tagged 'Open now'. With nothing yet, you see the sample presenter video and 'Turn one video into thousands'.
+Videos is the first pill in the step bar. It opens 'Dynamic Videos' with a Create Dynamic Video button. Once you have saved videos, a 'Search your videos' box, a sort menu (Newest first, Name A to Z, Most watched) and Clear filters appear. A video you have started but not generated shows as an 'In progress' card with a Continue button. Each generated video is a card with its thumbnail, date, prospects, watched and clicks, an Open button and 'New prospects, same video'; the one that is open is tagged 'Open now'. With nothing yet you see the sample presenter video and 'Turn one video into thousands'.
 
 **Why use it:** Find an earlier campaign fast, pick up unfinished work, or reuse one recording for a new list.
 
@@ -652,19 +506,17 @@ A video you have started but not generated shows as an 'In progress' card with a
 
 ### Totals and How far prospects watched
 
-On the Videos step, tiles show Campaigns, Contacts, Watched and Button clicks across your campaigns. Under them, 'How far prospects watched' shows bars for 'Reached 25%', 'Reached 50%', 'Reached 75%' and 'Watched to the end'. Each bar shows how many prospects got that far. The card also shows the line 'Average N% of the video among N prospects who pressed play.' and a summary such as 'N opened their link · N form leads · N button clicks'.
+On the Videos step, tiles show Campaigns, Contacts, Watched and Button clicks across your campaigns. Under them, 'How far prospects watched' shows bars for 'Reached 25%', 'Reached 50%', 'Reached 75%' and 'Watched to the end', with how many prospects got that far, the line 'Average N% of the video among N prospects who pressed play.' and a summary such as 'N opened their link · N form leads · N button clicks'.
 
 **Why use it:** See where viewers drop off, not only who pressed play.
 
 **You need:** Sign in and prospects who have opened their links.
 
-**Watch out:** Appears once prospects open their links. Only what the pages really recorded is counted. Nothing is recorded for viewers whose browser sends Do Not Track or Global Privacy Control. If your account has no progress data, the card says 'How far each prospect watched is not available for this account yet.'
+**Watch out:** Appears once prospects open their links. Only what the pages really recorded is counted. If your account has no progress data it says 'How far each prospect watched is not available for this account yet.' Nothing is recorded for viewers whose browser sends Do Not Track or Global Privacy Control.
 
 ### Check your list
 
-On the Prospects step, once there are contacts, the 'Check your list' card checks them on your device. It counts duplicates and contacts 'with an unusual email', 'with a website that does not look right', 'without a first name (fallback used)', 'without a company (fallback used)' and 'without an email'.
-
-The first 20 warnings are listed as 'Row N, name: ...'. 'Everything looks good.' shows when nothing is wrong. 'Remove N duplicates' removes repeated contacts, and Undo puts them back.
+On the Prospects step, once there are contacts, the 'Check your list' card checks them on your device and counts duplicates, 'with an unusual email', 'with a website that does not look right', 'without a first name (fallback used)', 'without a company (fallback used)' and 'without an email'. The first 20 warnings are listed as 'Row N, name: ...'; 'Everything looks good.' shows when nothing is wrong. 'Remove N duplicates' removes repeated contacts and Undo puts them back.
 
 **Why use it:** Fix a messy list before you spend credit on greetings.
 
@@ -674,9 +526,7 @@ The first 20 warnings are listed as 'Row N, name: ...'. 'Everything looks good.'
 
 ### Check the personal fields
 
-Before the first Generate, the 'Check the personal fields' card lists every {{token}} you use in the greeting, header, message, email subject, email body and thumbnail text. It then checks every prospect. There are three possible messages. One is '{{token}} is empty for N prospects and has no fallback, so it will be left blank.' Another is '{{token}} uses its fallback for N prospects.' The third is 'Every prospect has a value for every field.'
-
-'See each prospect' (first 50) shows the value each token gets, or '(empty)'. With no tokens, it says 'You are not using any {{tokens}}, so every prospect gets the same words.'
+Before the first Generate, the 'Check the personal fields' card lists every {{token}} you use in the greeting, header, message, email subject, email body and thumbnail text, and checks every prospect: '{{token}} is empty for N prospects and has no fallback, so it will be left blank.', '{{token}} uses its fallback for N prospects.' or 'Every prospect has a value for every field.' 'See each prospect' (first 50) shows the value each token gets, or '(empty)'. With no tokens it says 'You are not using any {{tokens}}, so every prospect gets the same words.'
 
 **Why use it:** Catch blanks in a greeting or email before it goes out.
 
@@ -706,9 +556,7 @@ With the Call-to-action on, tick 'Test a second button text (each viewer sees on
 
 ### Who to follow up first
 
-After prospects start opening links, the 'Who to follow up first' card on Generate & share ranks them by what the pages really recorded. It shows each score with its reasons: 'Sent the form', 'Clicked the button', 'Watched to the end', 'Watched at least 75%', 'Played the video', 'Opened the page' and 'Active in the last day'. Prospects with nothing show 'No activity recorded yet'.
-
-'Mark followed up' moves a prospect to the bottom, and the button reads 'Followed up'. Click it again to undo.
+After prospects start opening links, the 'Who to follow up first' card on Generate & share ranks them by what the pages really recorded and shows each score with its reasons: 'Sent the form', 'Clicked the button', 'Watched to the end', 'Watched at least 75%', 'Played the video', 'Opened the page' and 'Active in the last day'. Prospects with nothing show 'No activity recorded yet'. 'Mark followed up' moves a prospect to the bottom and the button reads 'Followed up'; click it again to undo.
 
 **Why use it:** Spend your follow-up time on the people who showed interest.
 
@@ -718,7 +566,7 @@ After prospects start opening links, the 'Who to follow up first' card on Genera
 
 ### QR code in the Share window
 
-In a prospect's Share window, the Link tab has Copy link and Open. It also has a Share button, which appears only in browsers with a share sheet, mostly phones and Safari. A 'QR code' of their personal link comes with 'Download PNG' and 'Download SVG', to print or put on a card.
+In a prospect's Share window the Link tab has Copy link and Open, a Share button (only in browsers with a share sheet, mostly phones and Safari) and a 'QR code' of their personal link with 'Download PNG' and 'Download SVG' to print or put on a card.
 
 **Why use it:** Hand a prospect their personal video on paper or on screen.
 
@@ -728,7 +576,7 @@ In a prospect's Share window, the Link tab has Copy link and Open. It also has a
 
 ### Download share pack (.zip)
 
-After generating, 'Download share pack (.zip)' makes one file named <campaign>-share-pack.zip. It holds links.csv (first name, last name, email, company, link, thumbnail and QR file) and emails.txt (every prospect's email, ready to paste). It also holds a QR code per prospect as SVG and PNG. The message afterwards says 'Share pack downloaded: links, emails and a QR code for each prospect.'
+After generating, 'Download share pack (.zip)' makes one file named <campaign>-share-pack.zip with links.csv (first name, last name, email, company, link, thumbnail and QR file), emails.txt (every prospect's email ready to paste) and a QR code per prospect as SVG and PNG. The message afterwards says 'Share pack downloaded: links, emails and a QR code for each prospect.'
 
 **Why use it:** Give an assistant or a mail tool everything for the whole list in one file.
 
@@ -748,9 +596,7 @@ On Generate & share the 'Get notified' card, 'A notification on this device when
 
 ### Needs attention and retries
 
-Some prospects may not finish a generation. This happens with a website that could not be captured while the background is Website, or a lip-sync that failed. A 'Needs attention' card then lists each as 'Name: reason' (first 30).
-
-'Try the failed ones again' runs Generate again. Greetings, website pictures and lip-sync clips that already finished are reused, and only what failed or changed is made again. Uploading your recording also retries: 'The upload did not go through. Trying again (1 of 3)…'.
+If some prospects did not finish a generation (a website that could not be captured while the background is Website, or a lip-sync that failed) a 'Needs attention' card lists each as 'Name: reason' (first 30). 'Try the failed ones again' runs Generate again: greetings, website pictures and lip-sync clips that already finished are reused, and only what failed or changed is made again. Uploading your recording also retries: 'The upload did not go through. Trying again (1 of 3)…'.
 
 **Why use it:** Fix a few failures without paying for everything again.
 
@@ -770,29 +616,27 @@ Your draft is also copied to this browser's IndexedDB. If the normal copy is emp
 
 ### Browser check
 
-The Browser check tool in the editor's top bar has four parts. 'Before you record' lists Secure page, Camera and microphone support, Video format, Camera and microphone found, Camera permission, Microphone permission, Space for the recording, Battery and Connection, each marked Ready, Check or Fix first with one sentence on what to do. 'Sound check of your recording' has 'Check the sound' (then 'Check again') and gives 'N out of 100' with Good, Could be better or Needs work, notes, and 'Voice about N dB, background about N dB, N% distorted'. 'Eye contact in your recording' has 'Check eye contact' (then 'Check again'): it looks at 12 frames in your browser and says how often you looked toward the camera, as 'N% toward the camera' with Good, Could be better or Needs work, the stretches where you looked away, and a note that it is an estimate. It says 'Not sure' when your face is not clear in enough frames. 'What this browser can do' lists each feature (recording, media, on-device AI, sharing, notifications, storage, device) as Ready, Needs permission, Not available or Unknown.
+The Browser check tool in the editor's top bar has three parts. 'Before you record' lists Secure page, Camera and microphone support, Video format, Camera and microphone found, Camera permission, Microphone permission, Space for the recording, Battery and Connection, each marked Ready, Check or Fix first with one sentence on what to do. 'Sound check of your recording' has 'Check the sound' (then 'Check again') and gives 'N out of 100' with Good, Could be better or Needs work, notes, and 'Voice about N dB, background about N dB, N% distorted'. 'What this browser can do' lists each feature (recording, media, on-device AI, sharing, notifications, storage, device) as Ready, Needs permission, Not available or Unknown.
 
 **Why use it:** Find out before you record that the camera, microphone, space and browser are fine, and whether the sound is good enough.
 
-**You need:** A recording with sound for the sound check, and a recording showing your face for the eye contact check.
+**You need:** A recording with sound for the sound check.
 
-**Watch out:** Nothing is requested, opened or uploaded by these checks. Check the sound says 'There is no sound in this recording to check.' for silent videos. It is a guide only: it does not predict replies. Eye contact is an estimate from a few frames, not a judgment: reading a script naturally looks away briefly. The first check downloads a face model of about 4 MB, which your browser then keeps; no frame leaves your device.
+**Watch out:** Nothing is requested, opened or uploaded by these checks. Check the sound says 'There is no sound in this recording to check.' for silent videos. It is a guide only: it does not predict replies.
 
 ### Transcript search and speech model
 
-In the Captions tool, once captions exist, 'Search the transcript' hides lines that do not match and shows 'N matches' or 'No matches'. Enter plays the first match in the preview. A box with the same name sits above the transcript on each prospect's page.
-
-'Speech model on this device' (under Make captions and under the captions list) lets you choose a model. Accurate is about 80 MB and Fast is about 40 MB. Best accuracy is about 250 MB, or about 590 MB on GPU. It shows whether the model is on this device and has Remove to free the space.
+In the Captions tool, once captions exist, 'Search the transcript' hides lines that do not match and shows 'N matches' or 'No matches'; Enter plays the first match in the preview. A box with the same name sits above the transcript on each prospect's page. 'Speech model on this device' (under Make captions and under the captions list) lets you choose Accurate (about 80 MB), Fast (about 40 MB) or Best accuracy (about 250 MB; about 590 MB on GPU), shows whether it is on this device and has Remove to free the space.
 
 **Why use it:** Find a spot in a long video, and control how much storage the caption model uses.
 
 **You need:** Captions made from your recording.
 
-**Watch out:** Search runs on your device. The first time you press Make captions (and again after Remove) a dialog in the studio asks before the speech model downloads, naming its size and where it comes from (huggingface.co, Whisper, Apache-2.0 licence); Download remembers your yes, and Not now, Escape or clicking outside downloads nothing and says so. The chosen model is remembered in this browser if it allows it ('This browser would not keep the choice for next time.').
+**Watch out:** Search runs on your device. After Remove you are asked before the model downloads again. The chosen model is remembered in this browser if it allows it ('This browser would not keep the choice for next time.').
 
 ### Saved presets for text and graphics
 
-In the editor's Text & graphics tab, 'Saved presets' keeps a set of text, name straps, logos, pictures and stickers. 'Save these as a preset' stores what is on this video (positions, colors, words and how long each shows). 'Add “name” (N)' places fresh copies on a new video, starting where you are. Delete removes a preset.
+In the editor's Text & graphics tab, 'Saved presets' keeps a set of text, name straps, logos, pictures and stickers. 'Save these as a preset' stores what is on this video (positions, colours, words and how long each shows), 'Add “name” (N)' places fresh copies on a new video starting where you are, and Delete removes a preset.
 
 **Why use it:** Reuse your intro kit on every new video.
 
@@ -812,9 +656,7 @@ On the editor's Export tab, 'Suggested for this device' recommends Light, Balanc
 
 ### Suggest best moments and Logo Search
 
-In the Thumbnail designer, next to 'Select preview', 'Suggest best moments' samples frames of your video in your browser. It ranks them by sharpness, lighting and contrast and shows them as moments to click (Cancel stops it).
-
-Under 'Logo Search', type a company site such as acme.com and click 'Find logo' to use that one logo on every prospect's thumbnail. 'Remove the logo' clears it.
+In the Thumbnail designer, next to 'Select preview', 'Suggest best moments' samples frames of your video in your browser, ranks them by sharpness, lighting and contrast and shows them as moments to click (Cancel stops it). Under 'Logo Search', type a company site such as acme.com and click 'Find logo' to use that one logo on every prospect's thumbnail; 'Remove the logo' clears it.
 
 **Why use it:** Pick a sharp, well-lit still, and put a logo on without uploading.
 
@@ -824,7 +666,7 @@ Under 'Logo Search', type a company site such as acme.com and click 'Find logo' 
 
 ### Profile card looks
 
-With the Profile card background, 'Card look' offers Classic, Midnight, Soft and Brand color. The card shows each contact's name, job title, company, logo or initials and LinkedIn address behind your camera bubble.
+With the Profile card background, 'Card look' offers Classic, Midnight, Soft and Brand colour. The card shows each contact's name, job title, company, logo or initials and LinkedIn address behind your camera bubble.
 
 **Why use it:** Match the card behind you to your brand.
 
@@ -834,9 +676,7 @@ With the Profile card background, 'Card look' offers Classic, Midnight, Soft and
 
 ### What viewers see on a prospect's page
 
-A prospect's page shows your brand row (logo or initial and company or name from Your details), the header and message, the video, the booking button and, while you are available, Talk live. With Calendar embed on, 'Pick a time that suits you' shows your booking page. Chapters and the transcript sit beside the video, with 'Search the transcript'. The footer says 'Video message by <you>'.
-
-A 'What this page records' note says in plain words what is tracked. It tracks whether the page was opened, whether the video was played and how far, and which buttons were clicked. It also says that it can tell the link was made for them.
+A prospect's page shows your brand row (logo or initial and company or name from Your details), the header and message, the video, the booking button and, while you are available, Talk live. With Calendar embed on, 'Pick a time that suits you' shows your booking page. Chapters and the transcript sit beside the video, with 'Search the transcript'. The footer says 'Video message by <you>'. A 'What this page records' note says in plain words what is tracked: that the page was opened, whether the video was played and how far, and which buttons were clicked, and that it can tell the link was made for them.
 
 **Why use it:** Know exactly what your prospects see, including the privacy note.
 
@@ -846,83 +686,13 @@ A 'What this page records' note says in plain words what is tracked. It tracks w
 
 ### Floating controls and script while recording
 
-While recording, 'Float controls' opens a small always-on-top window. It works only in browsers that support it, such as Chrome and Edge. The window shows the time, your sound level, Pause or Resume and Stop, so you can record another window. The button then reads 'Close floating controls'. In the Script panel, 'Float over other windows' does the same for the teleprompter ('Close floating script').
+While recording, 'Float controls' (only in browsers that support it, such as Chrome and Edge) opens a small always-on-top window with the time, your sound level, Pause or Resume and Stop, so you can record another window; the button then reads 'Close floating controls'. In the Script panel, 'Float over other windows' does the same for the teleprompter ('Close floating script').
 
 **Why use it:** Run a screen recording from another window without losing the controls or your script.
 
 **You need:** Chrome or Edge (Document Picture-in-Picture).
 
 **Watch out:** Only one floating window can be open per tab, so opening one closes the other. The buttons are hidden where the browser can't do it.
-
-### Research card
-
-On Prospects, choose prospects (or Research all) and press Start. Each detail shows the page it came from. Nothing is used in a script, message, thumbnail or page until you approve or type it. Offers need an end date or a same-day confirmation. You can stop, resume or retry only the failed ones. Nothing is sent or paid for automatically.
-
-### Keep my face in the frame
-
-On the editor's Look tool, after you choose a Shape other than 'Same as recording', 'Keep my face in the frame' finds your face in 12 frames of the recording, in your browser, and moves the crop so your face is in the middle of a tall, square or wide frame instead of the middle of the picture being cut through. It says how many frames your face was found in. 'Find my face again' repeats it, and 'Centre crop instead' goes back to the plain middle crop. The picture is shown whole, scaled up to fill the frame and moved, never past its own edge, so no empty bars appear. Zoom, flip and the other look settings still apply.
-
-**Why use it:** A recording where you sit to one side does not lose your face when you post it as Portrait 4:5, Vertical 9:16 or Square.
-
-**You need:** A recording that shows your face, and a Shape other than 'Same as recording'.
-
-**Watch out:** One position for the whole video, not a moving track: if you walk across the frame it will not follow you. It does nothing when the face is found in too few frames (then the middle crop stays and it says so), when the picture is rotated, or for the 'Same as recording' shape. An intro or outro clip you added is not moved. The first use downloads a face model of about 4 MB, which your browser then keeps; no frame leaves your device.
-
-### Presenter check and presenter help
-
-In the Browser check tool, the card 'How you look on camera' has 'Check my framing, hands and posture' (then 'Check again'), which studies your recording in your browser. The first time, the studio asks before downloading the face model (about 4 MB), the hand and gesture model (about 8 MB) and the posture model (about 6 MB); 'Not now' downloads nothing and stores no consent, and your browser keeps the models afterwards. The result has Face and camera, Hands (a bar with green for hands in view and amber for a hand cut off by the edge; Relaxed, Normal and Strict set how much movement is flagged; each moment you pointed has an 'Add an arrow here' button that puts an arrow on the screen), Posture, and 'Best thumbnail moments' with a 'Use' button for each. 'Follow my face' (with 'Keep my hands in too' and 'Zoom in when I sit far back') makes the crop glide with you; it switches the shape to 9:16 if it was on Same as recording, and the Look tool shows 'Following you' with 'Stop following'. In the recorder, 'Presenter help (optional)' has two switches, 'Tell me when I drift out of the picture' and 'Control the recording with hand gestures', each asking before anything is downloaded; a hold bar fills while you hold a gesture, and the gesture-to-action list can be changed.
-
-**Why use it:** Find out before you send whether your face, hands and posture look good on camera, keep yourself in the frame in a vertical video, pick the best thumbnail, and control a recording without touching the keyboard.
-
-**You need:** A recording that shows you. For the recorder switches, a camera.
-
-**Watch out:** Everything runs in your browser and nothing is uploaded. These are estimates from a sample of frames, not judgments, and the limits are not calibrated on many people. A face turned far from the camera, tilted a lot or half hidden is reported as unknown. The gesture and hand model's licence could not be verified, and the download question says so. It was tested in Chromium on one face; Safari and Firefox were not tested. Gestures are off by default and never act on a single frame: a gesture held before it was allowed must be put down and raised again. A custom business font is not drawn on thumbnails; listed Google Fonts are.
-
-### A page for this prospect
-
-On a researched prospect, Make a page draft builds an editable Video Page with their own video and only what was found about their business plus the pictures you chose. It is saved as a draft: you review and publish it in Video Pages. After you publish, Check if published brings their personal link back onto the prospect.
-
-**Why use it:** Give an important prospect a page that is about their business.
-
-**You need:** A published campaign and research for the prospect.
-
-### Speech coach
-
-Uses the word times from your captions. It lists fillers (um, uh), repeated words and pauses over 1.2 seconds, plus words like "like" or "basically" as 'maybe' that it never cuts for you. Play jumps the preview to a spot, Cut adds the ticked ones to your cut list, and Undo puts the list back. Nothing is uploaded.
-
-**Why use it:** Tighten a recording before it goes to every prospect, without a paid service.
-
-### Captions timing
-
-Under the caption download buttons, 0.5 s earlier and 0.5 s later move every line and the speech coach's saved word times by the same amount. A line never starts before the video does and never gets shorter.
-
-**Why use it:** Fix captions that appear slightly before or after the words are spoken.
-
-### Finishing touches
-
-In Edit, the Audio tab has noise reduction, a clearer voice, even out loud and quiet words, fades, and Turn the sound off between two times (seconds on the finished video, after your cuts). The Look tab has sharpen, shadows, highlights, even out exposure, reduce grain and steady. Nothing changes until you press Apply, and the first Apply downloads the FFmpeg tool once.
-
-**Why use it:** Tidy a recording's sound and picture, or bleep a slip of the tongue, without leaving the studio or paying for anything.
-
-### Thumbnail layouts (30 designs)
-
-In the Thumbnail designer, the 'Layouts' tab lists 30 ready-made designs in groups (Presenter, Website, Proof, Local, Video and more) next to 'Classic design'. Pick one and the picture updates for the prospect shown under 'Preview for'. Type the words a design can show: an offer, a quote you may use, an event line, a call to action, a city, a star rating and up to four services. 'Make thumbnails' then draws each prospect their own picture with their name, company, logo, website picture, a picture of their business you chose on the research card, and a QR code of their own link. The 'Text colour' under Edit Styles applies to a design's plain text when it stays readable on that design. Under 'A pick applies to', choose 'Only the prospect shown' to give one prospect their own design; 'Use the campaign's layout for this prospect' undoes it.
-
-**Why use it:** Give each prospect a thumbnail that looks made for them, in the style that fits your message, without paid image generation.
-
-**You need:** A recorded video. Some designs also need a website picture, a picture of their business, or one of the words above.
-
-**Watch out:** Everything is drawn in your browser from real pictures and the words you typed; nothing is made up. A design that is missing something is not drawn and that prospect gets the classic design: the tab says what is missing, for example 'needs an offer line'. A QR code is made only for secure (https) links. The designs are our own layouts, not copies of any other product.
-
-### Edit on the picture (your own text, shapes and pictures)
-
-In the Thumbnail designer's Layouts tab, 'Your own text, shapes and pictures' lets you add text, shapes and pictures on top of the thumbnail. Turn on 'Edit on the picture' to drag an item into place, drag a corner to resize it and drag the round handle to rotate it; arrow keys nudge it and Delete removes it. The list and the boxes below do the same with numbers (position, size, rotation, colour, text size, weight, alignment, opacity), plus Duplicate, Bring forward, Send back and Delete. Words can use {{firstname}} and {{company}} and are filled in for each prospect. A picture item shows that prospect's own logo, a picture of their business, their website or your presenter.
-
-**Why use it:** Fine-tune any design by hand: add a badge, a second line, a logo in a different place, without a separate design tool.
-
-**You need:** A recorded video. A picture item needs the prospect to have that picture.
-
-**Watch out:** Up to 12 items. The items are the same for every prospect (their words and pictures change); you cannot give one prospect different items. The design's own text and shapes cannot be moved, only what you add on top. A picture item is left out for a prospect who has no such picture, and the list says so. It loads a small editing library only when you turn editing on.
 
 ## How to use it
 
@@ -982,11 +752,11 @@ The fallback greeting, for example 'Hi there!'.
 
 **Do the editor tools cost anything?**
 
-No. Silence removal, color, background blur, captions (Whisper), picture background removal (BG0), stickers, B-roll and FFmpeg all run in your browser. Only the AI voice and lip-sync use your MuAPI key.
+No. Silence removal, colour, background blur, captions (Whisper), picture background removal (BG0), stickers, B-roll and FFmpeg all run in your browser. Only the AI voice and lip-sync use your MuAPI key.
 
 **Can I change my edits after applying them?**
 
-Yes. Edits are always made from your original recording, so you can change, move or remove any text, caption or graphic and click Apply edits again. The new video replaces the old one, and nothing is burned in twice. The background change is done first, before text and graphics, so they stay sharp. It is reused when you only change other things.
+Yes. Edits are always made from your original recording, so you can change, move or remove any text, caption or graphic and click Apply edits again: the new video replaces the old one (nothing is burned in twice). The background change is done first, before text and graphics, so they stay sharp, and it is reused when you only change other things.
 
 **Why does my second tab say the campaign is open in another tab?**
 
@@ -1010,23 +780,7 @@ In the recorder click Settings. Keep Noise suppression and Echo cancellation on 
 
 **Can I record the sound playing on my computer?**
 
-Yes, in Screen or Screen + Camera. Turn on Settings → Include computer sound. Then, in Chrome's share window, tick 'Share tab audio' (for a tab) or 'Share system audio' (for the whole screen, Windows and ChromeOS). It is mixed with your microphone.
-
-**Does the research card write things that are not true, or send anything?**
-
-No. It only uses details found on the prospect's own pages that you approve or type, and it never sends or generates anything for a fee by itself.
-
-**Does the app publish a prospect’s page for me?**
-
-No. It makes a draft. You review it and publish it in Video Pages, then press Check if published to bring their link back.
-
-**Is my prospect research saved to my account?**
-
-Yes when you are signed in: business profiles (shared by every campaign) and each prospect’s approvals are saved a few seconds after a change. A device that opens the same campaign brings them back. If the same prospect was changed on two devices, the version saved first is kept and the Research card says so. Contact lists and drafts themselves are still saved in this browser.
-
-**How many prospects can I research at once?**
-
-A quick read takes up to 50 new websites in one run (a longer list runs in several rounds, because the browser keeps 60 research profiles), a few at a time; a long run has not been timed on a real list yet, you can stop it at any time, and anything that fails can be retried. Deep and Complete profile reads use paid worker time and stay at 30 per run. Campaign review lists the prospects that still need something and downloads them as a CSV.
+Yes, in Screen or Screen + Camera: turn on Settings → Include computer sound, then in Chrome's share window tick 'Share tab audio' (for a tab) or 'Share system audio' (for the whole screen, Windows and ChromeOS). It is mixed with your microphone.
 
 ## Tips
 
@@ -1040,7 +794,7 @@ A quick read takes up to 50 new websites in one run (a longer list runs in sever
 ## Related studios
 
 - **Lead Finder**: Finds the contacts to send to Move there when: Before recording, to build your list.
-- **Personalizer**: Make a video for each business in four guided steps, with help on every control.
+- **Personalizer**: Build a page on a canvas and personalize it per contact with tokens.
 - **Avatar Studio**: Create talking avatars and lip sync videos.
 - **Recorder**: Record webcam and screen together, add captions and scenes, export a finished video.
 - **Video Pages**: Turn any video into a branded landing page with a CTA, lead form and analytics.

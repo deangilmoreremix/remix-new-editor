@@ -85,11 +85,7 @@ If the motion is too wild, soften the wording with words like gentle or slow. If
 
 ## What it is
 
-Image to Video (#/image-to-video) is a starting page, not a generator. It has an 'Animate Any Image' section with 'Animate Your Images' and '🎯 GTM Boost'. It also has four highlight cards and an 'Available Models' grid ('19 featured models out of 188 image-to-video models in Video Studio'). Five 'Example Animations' have 'Try this →', and a 'Bring Images to Life' section has 'Get Started Free'.
-
-There is no image upload or Generate button here. Everything opens Video Studio (#/video). An example puts its motion prompt into Video Studio's prompt box.
-
-The model you click is not selected in Video Studio. It opens on its text-to-video list, and the page passes no model. No image is passed either. In Video Studio, add your start image, which switches it to image-to-video, and then pick the model.
+Image to Video (#/image-to-video) is a starting page, not a generator. It has an 'Animate Any Image' section with 'Animate Your Images' and '🎯 GTM Boost', four highlight cards, an 'Available Models' grid ('19 featured models out of 188 image-to-video models in Video Studio'), five 'Example Animations' with 'Try this →', and a 'Bring Images to Life' section with 'Get Started Free'. There is no image upload or Generate button here: everything opens Video Studio (#/video). An example puts its motion prompt into Video Studio's prompt box. The model you click is not selected in Video Studio (it opens on its text-to-video list, and the page passes no model), and no image is passed, so in Video Studio you add your start image, which switches it to image-to-video, then pick the model.
 
 **Best for:** Users who want ideas for animating a still image and a quick way into Video Studio.
 
@@ -129,7 +125,7 @@ The '🎯 GTM Boost' button opens the GTM Boost window ('🎯 GTM Boost · Image
 
 **Why use it:** Turn a rough marketing idea into a ready-to-use prompt before you start.
 
-**You need:** An idea in step 1. Otherwise the window says 'Add your ... idea first.'
+**You need:** An idea in step 1 (otherwise the window says 'Add your ... idea first.').
 
 **Watch out:** Without an OpenAI key the window shows 'Add your OpenAI key for AI-written results. Until then GTM Boost uses a built-in template.'
 
@@ -145,7 +141,7 @@ Four information cards: 'Image to Video', '188 Models', 'Motion Effects' and 'Sm
 
 ### Available Models
 
-A grid of 19 cards ('19 featured models out of 188 image-to-video models in Video Studio'). The cards are Kling I2V (and 1.2, 1.5, 1.6, 2.0), Veo3 I2V, Runway I2V, Wan I2V, Midjourney v7 I2V, Hunyuan I2V and Seedance I2V. The others are Pixverse I2V, Vidu Q1/Q2 Reference, Hailuo I2V, Sora 2 I2V, OVI I2V, LTX 2 I2V and Leonardoai Motion 2.0. Clicking a card opens Video Studio.
+A grid of 19 cards ('19 featured models out of 188 image-to-video models in Video Studio'): Kling I2V (and 1.2, 1.5, 1.6, 2.0), Veo3 I2V, Runway I2V, Wan I2V, Midjourney v7 I2V, Hunyuan I2V, Seedance I2V, Pixverse I2V, Vidu Q1/Q2 Reference, Hailuo I2V, Sora 2 I2V, OVI I2V, LTX 2 I2V and Leonardoai Motion 2.0. Clicking a card opens Video Studio.
 
 **Why use it:** See which animation model families exist.
 
@@ -206,7 +202,7 @@ In 'Bring Images to Life', 'Get Started Free' opens Video Studio.
 Find a motion idea and open Video Studio ready to animate.
 
 1. Pick an example
-2. Attach image in Video Studio.
+2. Attach image in Video Studio
 3. Generate
 
 **Result:** Video Studio with the motion prompt filled in.

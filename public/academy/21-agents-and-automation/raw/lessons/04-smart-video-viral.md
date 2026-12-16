@@ -82,13 +82,9 @@ Use the export button to save the filtered prompts for later. Keep the Source li
 
 ## What it is
 
-Smart Video Viral does not generate media itself. It is a prompt-inspiration library. It loads a feed of prompts from several sources. These are an upstream visual prompt feed on GitHub, a bundled Seedance prompt list and a bundled overflow list.
+Smart Video Viral does not generate media itself. It is a prompt-inspiration library. It loads a feed of prompts from several sources (an upstream visual prompt feed on GitHub, a bundled Seedance prompt list and a bundled overflow list), shows each one as a card with a preview image or video, tags, a recommended model and a link to the original post, and lets you search, filter and sort. At the top you see counts of prompts, videos, images and providers and a carousel preview; below the controls are horizontal rails for Trending, Categories and Providers. On any card you can copy the prompt, open it in a creation studio with the prompt prefilled (Create This Style), personalize the demo for a business (Personalize This Demo), or open the original post (Source). The feed refreshes itself every 5 minutes and you can refresh it manually or export the filtered list as JSON.
 
-Each prompt is shown as a card with a preview image or video, tags, a recommended model and a link to the original post. You can search, filter and sort the cards. At the top you see counts of prompts, videos, images and providers, and a carousel preview. Below the controls are horizontal rails for Trending, Categories and Providers.
-
-On any card you can copy the prompt, or open it in a creation studio with the prompt prefilled (Create This Style). You can also personalize the demo for a business (Personalize This Demo), or open the original post (Source). The feed refreshes itself every 5 minutes. You can refresh it manually or export the filtered list as JSON.
-
-**Best for:** Anyone who wants prompt ideas that are already working for other creators. This includes beginners who do not know what to write, marketers looking for ad and product prompt styles, and creators who want to recreate a trending look.
+**Best for:** Anyone who wants prompt ideas that are already working for other creators: beginners who do not know what to write, marketers looking for ad and product prompt styles, and creators who want to recreate a trending look.
 
 ## When to use it
 
@@ -244,7 +240,7 @@ Three horizontal rows sit above the feed, each with left and right arrow buttons
 
 ### Prompt viewer
 
-"View Full Prompt ›" on a long prompt, or a video card from the Trending rail, opens a detail viewer. It shows the title, full prompt, model, author, category, date and tags. A video prompt also plays its video. The viewer's buttons are "Copy Prompt" (toast "Prompt copied!", or "Failed to copy") and "Create This Style".
+"View Full Prompt ›" on a long prompt, or a video card from the Trending rail, opens a detail viewer showing the title, full prompt, model, author, category, date and tags (a video prompt also plays its video). Its buttons are "Copy Prompt" (toast "Prompt copied!", or "Failed to copy") and "Create This Style".
 
 **Why use it:** Read a long prompt in full and act on it without leaving the viewer.
 
@@ -254,9 +250,7 @@ Three horizontal rows sit above the feed, each with left and right arrow buttons
 
 ### Filters bottom sheet and empty states
 
-On small screens, the "Filters" button opens a bottom sheet titled for filtering prompts. It has Media Type (All, Images, Videos), Category, Model, Sort, an "Exclude Chinese content" On/Off toggle and an "Apply Filters" button.
-
-If nothing matches, the feed says "No prompts match your filters." with a "Reset All Filters" button. If the online feed cannot be reached, the page falls back to the bundled list when there is one. Otherwise it shows "Failed to load the prompt feed" with a "Retry" button. While loading, it shows "Loading viral prompt feed…".
+On small screens the "Filters" button opens a bottom sheet titled for filtering prompts with Media Type (All, Images, Videos), Category, Model, Sort, an "Exclude Chinese content" On/Off toggle and an "Apply Filters" button. If nothing matches, the feed says "No prompts match your filters." with a "Reset All Filters" button. If the online feed cannot be reached, the page falls back to the bundled list when there is one; otherwise it shows "Failed to load the prompt feed" with a "Retry" button. While loading it shows "Loading viral prompt feed…".
 
 **Why use it:** Use all filters on a phone and recover from an empty result or a failed load.
 

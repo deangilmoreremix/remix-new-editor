@@ -10,18 +10,18 @@
 
 ## Steps
 
-- [ ] Open the window with the Personalize button.
-- [ ] Step 1: search for the business or paste its website, then pick its assets.
-- [ ] Step 2: choose the video and run Check my video.
-- [ ] Step 3: personalize the layers, captions and audio.
-- [ ] Step 4: choose the video shape, apply the safe fixes and approve.
-- [ ] Download the video or copy the email merge links.
+- [ ] Pick a canvas size.
+- [ ] Add elements from the palette.
+- [ ] Insert tokens into text or link fields.
+- [ ] Choose an Active Contact.
+- [ ] Click Preview Personalized.
+- [ ] Click Save Canvas and then Export HTML.
 
 ## What you should see
 
-- A personalized, approved video you can download
-- Email merge-tag links for Mailchimp, Klaviyo, HubSpot and others
-- Captions, translations and audio mixes applied to the video
+- Standalone HTML page (Export HTML)
+- Saved canvas in the browser
+- Personalized prompts, images or videos (from the personalization modal in generative studios)
 
 ## Notes for next time
 
