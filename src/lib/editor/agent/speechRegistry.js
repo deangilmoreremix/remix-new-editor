@@ -347,3 +347,5 @@ export async function dispatchSpeech(params, opts = {}) {
 }
 /** The last engine calls, newest last. The window shows the latest ("what actually ran"); tests and the browser proof read it. */
 export const dispatchLog = [];
+// Read-only window onto the log, so a real-browser check reads the log the running app writes (a second import of this module would be a second, empty log).
+if (typeof globalThis !== 'undefined') globalThis.__smartSpeechDispatchLog ??= dispatchLog;

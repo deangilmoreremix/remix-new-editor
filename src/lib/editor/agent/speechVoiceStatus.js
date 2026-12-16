@@ -3,4 +3,121 @@
  * `disabled`: voices whose generated line Whisper did not hear back; the Smart Speech window and the registry refuse them.
  * `verified`: voices that passed (key -> { similarity, language }).
  */
-export const VOICE_STATUS = { generatedAt: null, disabled: {}, verified: {} };
+export const VOICE_STATUS = {
+  "generatedAt": "2026-12-16T09:09:13.832Z",
+  "disabled": {},
+  "verified": {
+    "local:af_heart": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:af_alloy": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:af_aoede": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:af_bella": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:af_jessica": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:af_kore": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:af_nicole": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:af_nova": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:af_river": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:af_sarah": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:af_sky": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:am_adam": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:am_echo": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:am_eric": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:am_fenrir": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:am_liam": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:am_michael": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:am_onyx": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:am_puck": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:am_santa": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:bf_alice": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:bf_emma": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:bf_isabella": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:bf_lily": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:bm_daniel": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:bm_fable": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:bm_george": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "local:bm_lewis": {
+      "similarity": 1,
+      "language": "en"
+    }
+  }
+};

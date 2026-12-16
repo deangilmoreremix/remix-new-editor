@@ -1,0 +1,17 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "en",
+      "similarity": 1,
+      "expected": "Hello, and welcome to Acme Dental.",
+      "heard": "Hello and welcome to Acme Dental."
+    },
+    {
+      "lang": "es",
+      "similarity": 1,
+      "expected": "Gracias por ver este video. Hasta pronto.",
+      "heard": "Gracias por ver este vídeo. Hasta pronto."
+    }
+  ]
+}

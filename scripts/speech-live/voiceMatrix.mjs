@@ -4,6 +4,7 @@
  * production path (audioGen.generateAudio -> speechRegistry.dispatchSpeech -> the engine), have Whisper listen to it, and record the verdict.
  *
  *   NODE_USE_ENV_PROXY=1 APP=http://127.0.0.1:3205 node scripts/speech-live/voiceMatrix.mjs [--providers local,head,multi,piper] [--chunk 10] [--limit N] [--retest]
+ *   --node   run the local (Kokoro) provider in Node instead of the browser (no lock needed)
  *   node scripts/speech-live/voiceMatrix.mjs --report        (no browser: rebuild the generated files from results.json)
  *
  * Writes (all GENERATED, never edited by hand):
@@ -49,7 +50,10 @@ export function buildCases({ includeDisabled = false } = {}) {
   for (const v of multi) add('multi', v.id, 'en', 'voice');
   providerDef('multi').settings.languages.forEach(([code], i) => { if (multi.length) add('multi', multi[i % multi.length].id, code, 'language'); });
   // Piper: every voice in its own language.
-  for (const v of enabled('piper')) add('piper', v.id, v.languages[0], 'voice');
+  // first voice of every locale (accent) first, so a partial run still covers every language and accent; the rest follow
+  const seenLocale = new Set(); const piper = enabled('piper');
+  const firsts = piper.filter((v) => { const k = v.locale || v.id.split('-')[0]; if (seenLocale.has(k)) return false; seenLocale.add(k); return true; });
+  for (const v of [...firsts, ...piper.filter((v) => !firsts.includes(v))]) add('piper', v.id, v.languages[0], 'voice');
   return cases.filter((c, i) => cases.findIndex((x) => x.id === c.id) === i);
 }
 let statusNow = {};
@@ -125,7 +129,16 @@ async function runChunk(cases, dir, { app }) {
         const t0 = performance.now();
         const file = `${c.id.replace(/[^\w.-]+/g, '_')}.wav`;
         try {
-          const url = await generateAudio('tts', { provider: c.provider, voice: c.voice, language: c.language, text: c.text, speed: 1 });
+          // the shared model host rate-limits (HTTP 429) when several jobs download at once: wait and try again, up to 3 times
+          let url, lastErr;
+          for (let attempt = 1; attempt <= 3 && !url; attempt++) {
+            try { url = await generateAudio('tts', { provider: c.provider, voice: c.voice, language: c.language, text: c.text, speed: 1 }); } catch (e) {
+              lastErr = e;
+              if (!/429|too many|failed to (fetch|load)|network|timed out/i.test(String(e?.message || e)) || attempt === 3) throw e;
+              await new Promise((r) => setTimeout(r, 20000 * attempt));
+            }
+          }
+          if (!url) throw lastErr;
           const blob = await (await fetch(url)).blob();
           const b64 = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
           await window.__vmReport({ id: c.id, file, genSec: +((performance.now() - t0) / 1000).toFixed(1), b64 });
@@ -136,6 +149,15 @@ async function runChunk(cases, dir, { app }) {
     }, cases);
   } finally { await browser.close().catch(() => {}); }
   return out;
+}
+
+/** Kokoro runs in Node (ONNX Runtime): same model and voice files as the app, no browser and no lock needed. */
+async function runNode(cases, dir) {
+  const { spawnSync } = await import('node:child_process');
+  fs.writeFileSync(path.join(dir, 'cases.json'), JSON.stringify(cases.map((c) => ({ id: c.id, voice: c.voice, text: c.text }))));
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/speech-live/kokoroNode.mjs'), path.join(dir, 'cases.json'), dir], { stdio: 'inherit', env: process.env });
+  if (r.status !== 0) throw new Error('kokoroNode.mjs failed');
+  return JSON.parse(fs.readFileSync(path.join(dir, 'kokoro-node.json'), 'utf8'));
 }
 
 async function main() {
@@ -160,10 +182,11 @@ async function main() {
       const dir = managedDir('vmatrix');
       try {
         console.log(`chunk ${first}: ${chunk.length} lines`);
-        const made = await withBrowserLock('agentD-voiceMatrix', () => runChunk(chunk, dir, { app }));
+        const viaNode = first === 'local' && flag('node');
+        const made = viaNode ? await runNode(chunk, dir) : await withBrowserLock('agentD-voiceMatrix', () => runChunk(chunk, dir, { app }));
         for (const c of chunk) {
           const m = made.find((x) => x.id === c.id);
-          const row = { ...c, ok: false };
+          const row = { ...c, ok: false, ran: viaNode ? 'node: kokoro-js on ONNX Runtime (same model and voice files as the app)' : 'browser: the app\'s own generateAudio' };
           if (!m) row.error = 'not generated (the page stopped)';
           else if (m.error) { row.error = m.error; row.genSec = m.genSec; } else {
             const heard = await listen(path.join(dir, m.file), c.language);
