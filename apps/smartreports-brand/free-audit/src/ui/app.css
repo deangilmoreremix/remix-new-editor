@@ -110,3 +110,22 @@ a.btn { display: inline-block; text-decoration: none; } a.btn:hover { text-decor
   details.cat > * { display: block; } details.cat:not([open]) .findings { display: grid; }
   a { color: #111; }
 }
+/* market scan */
+select { background: var(--bg); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 12px 14px; font: inherit; min-width: 0; }
+select:focus { outline: 2px solid var(--lime); outline-offset: 1px; border-color: transparent; }
+.mform { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-top: 14px; align-items: end; }
+.mform label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.mform input[type=text], .mform select { width: 100%; flex: none; }
+.mapbox { display: block; width: 100%; max-width: 520px; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.map-grid { fill: #d9ff00; stroke: #27272a; stroke-width: 0.6; }
+.map-gap { fill: none; stroke: #f59e0b; stroke-width: 1.2; stroke-dasharray: 4 3; }
+.map-ring { fill: none; stroke: #52525b; stroke-width: 1.2; }
+.map-biz { fill: #fafafa; stroke: #050505; stroke-width: 1; }
+.map-biz.nosite { fill: #f59e0b; }
+.map-me { fill: #d9ff00; stroke: #050505; stroke-width: 2; }
+.agebar { display: grid; grid-template-columns: minmax(90px, 130px) minmax(0, 1fr) 48px; gap: 10px; align-items: center; font-size: 13px; margin: 4px 0; }
+.agebar .track { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; } .agebar .fill { height: 100%; background: var(--lime); }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; background: #fafafa; } .legend i.o { background: #f59e0b; } .legend i.l { background: #d9ff00; }
+.pts.up { color: var(--good); font-weight: 700; } .pts.down { color: var(--bad); font-weight: 700; }
+@media print { .noprint { display: none !important; } .mapbox { max-width: 380px; } }

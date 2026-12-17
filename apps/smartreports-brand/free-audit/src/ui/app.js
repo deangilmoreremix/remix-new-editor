@@ -165,6 +165,53 @@
       cards.push(h('div', { class: 'card' }, h('h3', null, 'Public records'),
         h('ul', { class: 'plain' }, d.records.map(function (x) { return h('li', null, h('strong', null, x.source + ': '), x.name, x.detail ? h('span', { class: 'muted' }, ' — ' + x.detail) : null); }))));
     }
+    var idn = d.identity;
+    if (idn) {
+      var irows = [];
+      var money = function (n) { return '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 }); };
+      if (idn.gleif) {
+        irows.push(['Registered legal entity', idn.gleif.name]);
+        if (idn.gleif.status) irows.push(['Entity status', idn.gleif.status.toLowerCase()]);
+        if (idn.gleif.jurisdiction) irows.push(['Jurisdiction', idn.gleif.jurisdiction]);
+        if (idn.gleif.registeredAt) irows.push(['Registered', String(idn.gleif.registeredAt).slice(0, 10)]);
+      }
+      if (idn.wikidata) {
+        var w = idn.wikidata;
+        if (w.founded) irows.push(['Founded', String(w.founded)]);
+        if (w.industries.length) irows.push(['Industry', w.industries.slice(0, 3).join(', ')]);
+        if (w.headquarters.length) irows.push(['Headquarters', w.headquarters[0]]);
+        if (w.parents.length) irows.push(['Parent', w.parents.join(', ')]);
+        if (w.subsidiaries.length) irows.push(['Subsidiaries', w.subsidiaries.slice(0, 4).join(', ')]);
+        if (w.employees) irows.push(['Employees', Number(w.employees).toLocaleString('en-US')]);
+      }
+      if (idn.edgar) {
+        var e = idn.edgar;
+        if (e.tickers.length) irows.push(['Listed as', e.tickers.join(', ') + (e.exchanges.length ? ' (' + e.exchanges.join(', ') + ')' : '')]);
+        if (e.industry) irows.push(['SEC industry', e.industry]);
+        if (e.revenue) irows.push(['Annual revenue', money(e.revenue.value) + ' (' + e.revenue.end.slice(0, 4) + ')']);
+        if (e.netIncome) irows.push(['Net income', money(e.netIncome.value)]);
+        if (e.filings.length) irows.push(['Latest filing', e.filings[0].form + ', ' + e.filings[0].date]);
+      }
+      if (irows.length) {
+        cards.push(h('div', { class: 'card' }, h('h3', null, 'Business identity'),
+          h('dl', { class: 'kv' }, irows.map(function (x) { return [h('dt', null, x[0]), h('dd', null, x[1])]; })),
+          h('p', { class: 'muted' }, 'Sources: the GLEIF legal entity register, Wikidata and SEC EDGAR. Matched by name, so check it is the same business.')));
+      }
+    }
+    if (d.profiles && d.profiles.length) {
+      cards.push(h('div', { class: 'card' }, h('h3', null, 'Social activity'),
+        d.profiles.map(function (p) {
+          var rc = p.recent;
+          var rows = [['Followers', p.followers === null ? '\u2013' : Number(p.followers).toLocaleString('en-US')], ['Posts a month', rc ? String(rc.perMonth) : '\u2013'], ['Likes per post', rc ? String(rc.avgLikes) : '\u2013'], ['Last post', p.lastPost ? String(p.lastPost).slice(0, 10) : '\u2013']];
+          return h('div', null, h('h4', null, p.platform + ' ' + p.handle), h('dl', { class: 'kv' }, rows.map(function (x) { return [h('dt', null, x[0]), h('dd', null, x[1])]; })));
+        }),
+        h('p', { class: 'muted' }, 'Public profiles only, read from each network\u2019s open API. Facebook, Instagram, LinkedIn and TikTok do not offer this without a login.')));
+    }
+    if (d.research && d.research.length) {
+      cards.push(h('div', { class: 'card noprint' }, h('h3', null, 'Research further'),
+        h('ul', { class: 'plain' }, d.research.map(function (l) { return h('li', null, h('a', { href: l.url, target: '_blank', rel: 'noopener noreferrer' }, l.label), h('span', { class: 'muted' }, ' \u2014 ' + l.note)); })),
+        h('p', { class: 'muted' }, 'These open in the other service. They have no free data feed, so nothing was fetched.')));
+    }
     var mk = d.market;
     if (mk) {
       var rows = [];
@@ -255,6 +302,47 @@
       h('p', { class: 'muted' }, 'An illustration for a conversation with the client, not a forecast. Change the numbers to the business’s own; the Excel file has the same sheet with live formulas.'), grid, out);
   }
 
+  // Search performance from the client's own Search Console export. The file is read here in the browser and goes nowhere.
+  function gscCard(r) {
+    var G = window.SmartGsc;
+    if (!G) return null;
+    var base = String(r.host || '').replace(/^www\./, '').split('.')[0];
+    var loc = r.categories.filter(function (c) { return c.id === 'local'; })[0];
+    var bizName = loc && loc.data && typeof loc.data.name === 'string' ? loc.data.name.replace(/[,]/g, ' ').trim() : '';
+    var words = [bizName, base].filter(function (x, i, a) { return x && /[a-z]{3}/i.test(x) && a.indexOf(x) === i; });
+    var brand = h('input', { type: 'text', value: words.join(', '), 'aria-label': 'Words in the business name' });
+    var out = h('div', { 'aria-live': 'polite' });
+    var last = null;
+    var fmt = function (n) { return Number(n).toLocaleString('en-US'); };
+    function table(title, rows, note) {
+      if (!rows.length) return null;
+      return h('div', null, h('h4', null, title), note ? h('p', { class: 'muted' }, note) : null,
+        h('table', { class: 'pages' }, h('thead', null, h('tr', null, ['Search or page', 'Impressions', 'Clicks', 'CTR', 'Position'].map(function (x) { return h('th', null, x); }))),
+          h('tbody', null, rows.map(function (x) { return h('tr', null, h('td', null, x.key), h('td', null, fmt(x.impressions)), h('td', null, fmt(x.clicks)), h('td', null, x.ctr + '%'), h('td', null, x.position === null ? '\u2013' : String(x.position))); }))));
+    }
+    function show(text) {
+      while (out.firstChild) out.removeChild(out.firstChild);
+      var a = G.analyze(text, brand.value.split(',').map(function (x) { return x.trim(); }));
+      if (!a) { out.appendChild(h('p', { class: 'muted' }, 'That file does not look like a Search Console Queries or Pages export. It needs columns for Clicks and Impressions.')); return; }
+      var t = a.totals;
+      out.appendChild(h('dl', { class: 'kv' }, [['Clicks', fmt(t.clicks)], ['Impressions', fmt(t.impressions)], ['Average CTR', t.ctr + '%'], ['Average position', t.position === null ? '\u2013' : String(t.position)], ['Rows read', fmt(a.rowCount) + ' (' + a.kind + ')']].map(function (x) { return [h('dt', null, x[0]), h('dd', null, x[1])]; })));
+      if (a.brandSplit) out.appendChild(h('p', null, a.brandSplit.brandShare === 0 ? 'No clicks come from searches that include the words above; check they match how people search for the business.' : 'About ' + a.brandSplit.brandShare + '% of clicks come from searches that include the business name. ' + (a.brandSplit.brandShare === 0 ? '' : a.brandSplit.brandShare >= 70 ? 'Most visitors already know the business; there is room to be found by people who do not.' : 'A healthy share of visitors found the business without knowing its name.')));
+      [table('Close to the top of page one', a.quickWins, 'Positions 4 to 10. A better title, clearer page or a link or two can win these.'), table('Just off the first page', a.pageTwo, 'Positions 11 to 20, where few people look.'), table('Ranked well, clicked little', a.lowCtr, 'These earn well under half the usual clicks for their position, which usually points to a weak title or description.'), table('Most clicks', a.top)].forEach(function (x) { if (x) out.appendChild(x); });
+    }
+    var file = h('input', { type: 'file', accept: '.csv,text/csv', 'aria-label': 'Search Console export', onchange: function () {
+      var f = file.files && file.files[0];
+      if (!f) return;
+      if (f.size > 5000000) { while (out.firstChild) out.removeChild(out.firstChild); out.appendChild(h('p', { class: 'muted' }, 'That file is over 5 MB. Export the top rows only.')); return; }
+      var rd = new FileReader();
+      rd.onload = function () { last = String(rd.result || ''); show(last); };
+      rd.readAsText(f);
+    } });
+    brand.addEventListener('change', function () { if (last) show(last); });
+    return h('div', { class: 'card noprint' }, h('h3', null, 'Search performance (Search Console export)'),
+      h('p', { class: 'muted' }, 'In the client\u2019s Google Search Console open Performance, then Export, Download CSV, and choose the file here. It is read in this browser and not uploaded. Connecting Search Console directly needs the client to sign in to Google, which this service does not do.'),
+      h('label', { class: 'roi-f' }, h('span', { class: 'muted' }, 'Words in the business name (comma separated)'), brand), h('label', { class: 'roi-f' }, h('span', { class: 'muted' }, 'Queries.csv or Pages.csv'), file), out);
+  }
+
   function report(r, id) {
     var top = r.priorityFixes || [];
     return h('section', { class: 'report' },
@@ -277,6 +365,7 @@
       changes(r, id),
       speed(r),
       roiCard(),
+      gscCard(r),
       h('div', { class: 'grid2' }, snapshot(r), palette(r)),
       footprintCards(r),
       h('h3', { class: 'sect' }, 'Every check'),
@@ -345,6 +434,8 @@
     h('p', { class: 'muted' }, 'Enter any business website. SmartReports reads its public pages and checks search visibility, security, accessibility, broken links, email setup, conversion, content, video and brand. No API keys needed.'),
     h('div', { class: 'row' }, input, go), status);
 
+  // The market scan links here with ?url=<address>; it only fills the box, the person still presses Audit.
+  try { var pre = new URLSearchParams(location.search).get('url'); if (pre && /^https?:\/\//i.test(pre) && pre.length <= 2048) input.value = pre; } catch (e) { /* ignore */ }
   app.appendChild(form); app.appendChild(out); app.appendChild(history);
   loadHistory();
   if (/^#[a-f0-9]{32}$/.test(location.hash)) open(location.hash.slice(1));

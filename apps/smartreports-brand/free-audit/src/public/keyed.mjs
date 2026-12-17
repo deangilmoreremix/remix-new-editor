@@ -13,12 +13,15 @@ const SLOW = { ttl: DAY / 2 };
 
 const KEY_SHAPE = /^[A-Za-z0-9._-]{8,120}$/;
 const USER_SHAPE = /^[A-Za-z0-9_.-]{2,40}$/;
+const SEC_SHAPE = /^[A-Za-z0-9 ._&'()-]{2,50} [A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{3,80}\.[A-Za-z]{2,}$/;
 
 /** Reads the optional keys from the pod's environment. A value that does not look like a key is ignored, so a typo cannot be sent anywhere. */
 export function keyedConfig(env = process.env) {
   const pick = (name, shape = KEY_SHAPE) => { const v = String(env[name] || '').trim(); return shape.test(v) ? v : ''; };
   return {
     youtube: pick('YOUTUBE_API_KEY'), census: pick('CENSUS_API_KEY'), geonames: pick('GEONAMES_USERNAME', USER_SHAPE), fred: pick('FRED_API_KEY'), bls: pick('BLS_API_KEY'),
+    // The SEC requires callers to say who they are (a name and an email); the operator supplies it, e.g. "SmartReports ops@yourcompany.com".
+    secContact: pick('SEC_EDGAR_CONTACT', SEC_SHAPE),
     censusYear: /^20\d\d$/.test(String(env.CENSUS_ACS_YEAR || '')) ? String(env.CENSUS_ACS_YEAR) : '2023',
   };
 }

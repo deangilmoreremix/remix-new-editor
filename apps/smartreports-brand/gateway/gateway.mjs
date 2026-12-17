@@ -251,6 +251,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const { createFreeAuditRoutes } = await import('../free-audit/src/routes.mjs');
       // Optional free-tier keys for the market-context lookups (YouTube, Census, GeoNames, FRED, BLS); each is off unless the operator set it.
       const { keyedConfig } = await import('../free-audit/src/public/keyed.mjs');
+      const { createGuardedApi } = await import('../free-audit/src/public/api.mjs');
+      const keyConfig = keyedConfig(process.env);
+      // One shared public-data client for the site audit and the market scan, so their pauses between calls to one service add up correctly. With
+      // SEC_EDGAR_CONTACT set (a name and an email, which the SEC requires) it also reads SEC EDGAR; without it that source stays off.
+      const publicApi = createGuardedApi({ secContact: keyConfig.secContact });
+      const edgar = Boolean(keyConfig.secContact);
       // The browser worker (screenshots, Lighthouse, colour contrast) is a separate local process; with no BROWSER_WORKER_URL the audit runs without it.
       let browser = null;
       try { browser = (await import('../free-audit/src/browser/client.mjs')).createBrowserClient(); } catch (e) { console.warn(`browser worker not used: ${e.message}`); }
@@ -259,7 +265,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const { createNarrator, createSpeaker } = await import('../free-audit/src/narrate.mjs');
       const narrate = createNarrator({ keys, ollamaUrl: process.env.OLLAMA_URL || '', ollamaModel: process.env.OLLAMA_MODEL || 'llama3.2', openaiModel: process.env.OPENAI_MODEL || 'gpt-4o-mini' });
       const speak = createSpeaker({ keys, model: process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts' });
-      freeAudit = (frameAncestors) => createFreeAuditRoutes({ dir: process.env.FREE_AUDIT_DIR || '/data/free-audits', frameAncestors, auditOptions: { ...(browser ? { browser } : {}), keys: keyedConfig(process.env) }, narrate,
+      freeAudit = (frameAncestors) => createFreeAuditRoutes({ dir: process.env.FREE_AUDIT_DIR || '/data/free-audits', frameAncestors, auditOptions: { ...(browser ? { browser } : {}), keys: keyConfig, publicApi, edgar }, marketOptions: { keys: keyConfig, pub: publicApi, edgar }, narrate,
         // The video report's optional voiceover (the person's own OpenAI key only) and the Remotion licence key the operator holds ('free-license' by default).
         speak, keys, remotionLicense: process.env.REMOTION_LICENSE_KEY || 'free-license' });
     } catch (e) { console.warn(`free site audit not loaded: ${e.message}`); }

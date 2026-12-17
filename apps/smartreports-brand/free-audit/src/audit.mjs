@@ -12,6 +12,9 @@ import { local } from './checks/local.mjs';
 import { reputation } from './checks/reputation.mjs';
 import { security } from './checks/security.mjs';
 import { seo } from './checks/seo.mjs';
+import { structured } from './checks/structured.mjs';
+import { offerings } from './checks/offerings.mjs';
+import { technology } from './checks/technology.mjs';
 import { social } from './checks/social.mjs';
 import { crawl } from './crawl.mjs';
 import { annotate } from './annotate.mjs';
@@ -24,7 +27,7 @@ import { clip, finding, result } from './util.mjs';
 export const REPORT_VERSION = 3;
 
 // How much each category counts towards the overall score.
-const WEIGHT = { seo: 20, security: 14, accessibility: 14, conversion: 16, content: 10, links: 8, domain: 6, social: 6, brand: 3, local: 3, images: 5, reputation: 3, performance: 14, visual: 6, footprint: 4 };
+const WEIGHT = { seo: 20, security: 14, accessibility: 14, conversion: 16, content: 10, links: 8, domain: 6, social: 6, brand: 3, local: 3, images: 5, reputation: 3, performance: 14, visual: 6, footprint: 4, structured: 6, offerings: 8, technology: 3 };
 const IMPACT_WORD = (n) => (n >= 6 ? 'high' : n >= 3 ? 'medium' : 'low');
 
 /** Turns whatever a person typed into an https address, or throws FetchError('BAD_URL'). */
@@ -45,6 +48,7 @@ export const gradeOf = (n) => (n === null ? '–' : n >= 90 ? 'A' : n >= 80 ? 'B
 const CHECKS = [
   ['seo', seo], ['social', social], ['security', security], ['domain', domain], ['links', links],
   ['accessibility', accessibility], ['conversion', conversion], ['content', content], ['brand', brand], ['images', images], ['reputation', reputation], ['local', local],
+  ['structured', structured], ['offerings', offerings], ['technology', technology],
 ];
 
 /**

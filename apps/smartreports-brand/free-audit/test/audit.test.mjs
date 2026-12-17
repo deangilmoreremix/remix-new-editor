@@ -245,7 +245,7 @@ describe('a reasonably built site', () => {
   after(() => site.close());
 
   it('produces the whole report and survives JSON (no parsed pages leak out)', () => {
-    assert.equal(report.categories.length, 12);
+    assert.equal(report.categories.length, 15);
     assert.doesNotThrow(() => JSON.stringify(report));
     assert.ok(JSON.stringify(report).length < 250_000);
     assert.ok(report.overall >= 60 && report.overall <= 100, `overall ${report.overall}`);
@@ -341,7 +341,7 @@ describe('a bare shell of a site', () => {
     const { server, port } = await listen(goodSite);
     try {
       const r = await runAudit(`http://127.0.0.1:${port}/`, { ...fakes, allowPrivate: ['127.0.0.1'], resolver: { resolveMx: async () => { throw new Error('dns down'); }, resolveTxt: async () => { throw new Error('dns down'); } }, rdap: async () => { throw new Error('rdap down'); } });
-      assert.equal(r.categories.length, 12);
+      assert.equal(r.categories.length, 15);
       assert.ok(r.overall > 0);
     } finally { server.close(); }
   });

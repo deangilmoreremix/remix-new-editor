@@ -1,4 +1,5 @@
 import { finding as f, hostOf, result } from '../util.mjs';
+import { observatory } from '../public/intel.mjs';
 
 const HEADERS = [
   ['strict-transport-security', 'HSTS (Strict-Transport-Security)', 'Add a Strict-Transport-Security header so browsers only ever use https.', 'https'],
@@ -51,5 +52,20 @@ export async function security(ctx) {
     });
     out.push(mixed.length ? f('fail', `${mixed.length} resource${mixed.length > 1 ? 's load' : ' loads'} over plain http on an https page (mixed content), which browsers block or flag.`, 'Change those addresses to https://.', 2) : f('pass', 'No mixed content on the homepage.'));
   }
-  return result('security', 'Security and trust', out, { https: isHttps, tls, headers: Object.fromEntries(HEADERS.map(([n]) => [n, Boolean(home.headers[n])])) });
+  // Mozilla's HTTP Observatory grades the live site's security headers and cookies. It is a public service that scans from its own side, so it
+  // is skipped when public lookups are off, and a failure never fails the audit.
+  let observed = null;
+  if (ctx.pub && isHttps && ctx.host.includes('.')) {
+    try {
+      observed = await Promise.race([observatory(ctx.pub, ctx.host), new Promise((_, rej) => { const t = setTimeout(() => rej(new Error('timed out')), 20_000); t.unref(); })]);
+    } catch { observed = null; }
+    if (observed) {
+      const letter = observed.grade[0];
+      const detail = `${observed.testsPassed !== null && observed.testsTotal !== null ? ` It passed ${observed.testsPassed} of ${observed.testsTotal} checks.` : ''}`;
+      if (letter === 'A' || letter === 'B') out.push(f('pass', `Mozilla’s HTTP Observatory grades the site’s security headers ${observed.grade}.${detail}`));
+      else if (letter === 'C' || letter === 'D') out.push(f('warn', `Mozilla’s HTTP Observatory grades the site’s security headers ${observed.grade}.${detail}`, 'Work through the failed tests in the Observatory report: usually a Content-Security-Policy, secure cookies and Referrer-Policy.', 1.5));
+      else out.push(f('fail', `Mozilla’s HTTP Observatory grades the site’s security headers ${observed.grade}.${detail}`, 'Add the missing security headers (Content-Security-Policy, Strict-Transport-Security, X-Content-Type-Options) and re-scan.', 1.5));
+    }
+  }
+  return result('security', 'Security and trust', out, { observatory: observed, https: isHttps, tls, headers: Object.fromEntries(HEADERS.map(([n]) => [n, Boolean(home.headers[n])])) });
 }

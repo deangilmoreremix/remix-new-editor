@@ -18,6 +18,9 @@ const PITCH = {
   performance: ['Speed optimisation', 'Cut page weight and blocking scripts so the site loads fast on phones.'],
   visual: ['Mobile-first redesign', 'Fix layout, tap targets and the first screen so the site works well on a phone.'],
   reputation: ['Review generation', 'Collect and showcase genuine customer reviews and respond to critical ones.'],
+  structured: ['Structured data (schema) setup', 'Add valid business, service, product and FAQ markup so search engines can show rich results for the business.'],
+  offerings: ['Service and pricing pages', 'Give each service its own page with a clear description, price guide and call to action so the site sells what the business sells.'],
+  technology: ['Website platform upgrade', 'Replace outdated libraries and platform versions and switch on compression and caching so the site is faster and safer.'],
   footprint: ['Local citation clean-up', 'Make the address and details match the business’s map and directory listings.'],
 };
 const WEEK = (n) => `Week${n > 1 ? 's' : ''} ${n === 1 ? '1' : n === 2 ? '2–3' : '4–6'}`;

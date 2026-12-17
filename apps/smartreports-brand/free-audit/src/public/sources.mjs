@@ -28,22 +28,45 @@ export async function gdelt(api, name) {
   return arr(r && r.articles).slice(0, 10).filter((a) => a && typeof a === 'object').map((a) => ({ title: str(a.title, 140), domain: str(a.domain, 80), date: str(a.seendate, 20), url: /^https?:\/\//.test(a.url || '') ? str(a.url, 300) : '' })).filter((a) => a.title);
 }
 
-/** A public Bluesky profile: followers, posts and when it last posted. */
-export async function bluesky(api, handle) {
+// How a profile has been publishing lately, from its recent public posts: how many, how often, and the average reaction per post.
+function activity(items, now) {
+  const rows = items.filter((x) => x && Number.isFinite(Date.parse(x.at)));
+  if (!rows.length) return null;
+  const times = rows.map((x) => Date.parse(x.at)).sort((a, b) => a - b);
+  const spanDays = Math.max(7, ((now || Date.now()) - times[0]) / 86_400_000);
+  const avg = (k) => Math.round((rows.reduce((t, x) => t + (num(x[k]) || 0), 0) / rows.length) * 10) / 10;
+  return { count: rows.length, perMonth: Math.round((rows.length / spanDays) * 30 * 10) / 10, avgLikes: avg('likes'), avgReplies: avg('replies'), avgShares: avg('shares') };
+}
+
+/** A public Bluesky profile: followers, posts, when it last posted and how its recent posts have done. */
+export async function bluesky(api, handle, now) {
   if (!/^[a-z0-9.-]{3,253}$/i.test(handle)) return null;
   const p = await api.json(`https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=${q(handle)}`);
   if (!p || !p.handle) return null;
-  let last = null;
-  try { const f = await api.json(`https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=${q(handle)}&limit=1`); last = f && f.feed && f.feed[0] && f.feed[0].post ? str(f.feed[0].post.indexedAt, 30) : null; } catch { /* the profile alone is enough */ }
-  return { platform: 'Bluesky', handle: str(p.handle, 80), followers: num(p.followersCount), posts: num(p.postsCount), lastPost: last };
+  let last = null; let recent = null;
+  try {
+    const f = await api.json(`https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=${q(handle)}&limit=20&filter=posts_no_replies`);
+    const items = arr(f && f.feed).filter((x) => x && typeof x === 'object' && x.post && typeof x.post === 'object' && !x.reason);
+    const own = items.map((x) => ({ at: str(x.post.indexedAt, 30), likes: x.post.likeCount, replies: x.post.replyCount, shares: x.post.repostCount }));
+    last = own[0] ? own[0].at || null : null;
+    recent = activity(own, now);
+  } catch { /* the profile alone is enough */ }
+  return { platform: 'Bluesky', handle: str(p.handle, 80), followers: num(p.followersCount), posts: num(p.postsCount), lastPost: last, recent };
 }
 
-/** A public Mastodon account, looked up on the server the site links to. */
-export async function mastodon(api, host, user) {
+/** A public Mastodon account: followers, posts, when it last posted and how its recent posts have done. */
+export async function mastodon(api, host, user, now) {
   if (!/^[a-z0-9.-]{3,253}$/i.test(host) || !/^[A-Za-z0-9_]{1,40}$/.test(user)) return null;
   const a = await api.json(`https://${host}/api/v1/accounts/lookup?acct=${q(user)}`);
   if (!a || !a.acct) return null;
-  return { platform: 'Mastodon', handle: `@${str(a.acct, 60)}@${host}`, followers: num(a.followers_count), posts: num(a.statuses_count), lastPost: str(a.last_status_at, 30) || null };
+  let recent = null;
+  if (/^\d{1,20}$/.test(str(a.id, 24))) {
+    try {
+      const rows = arr(await api.json(`https://${host}/api/v1/accounts/${a.id}/statuses?limit=20&exclude_replies=true&exclude_reblogs=true`));
+      recent = activity(rows.filter((x) => x && typeof x === 'object').map((x) => ({ at: str(x.created_at, 30), likes: x.favourites_count, replies: x.replies_count, shares: x.reblogs_count })), now);
+    } catch { /* the account alone is enough */ }
+  }
+  return { platform: 'Mastodon', handle: `@${str(a.acct, 60)}@${host}`, followers: num(a.followers_count), posts: num(a.statuses_count), lastPost: str(a.last_status_at, 30) || null, recent };
 }
 
 /** An address's place on the map, from OpenStreetMap's Nominatim. */
@@ -74,6 +97,9 @@ const KINDS = [
   [/insurance/i, 'office=insurance', 'insurance agents'], [/gym|fitness|health.?club/i, 'leisure=fitness_centre', 'gyms'], [/photograph/i, 'craft=photographer', 'photographers'],
 ];
 
+/** The business kinds the market scan offers, one entry per map tag: [{ tag, plural }]. */
+export const INDUSTRIES = [...new Map(KINDS.map(([, tag, plural]) => [tag, { tag, plural }])).values()];
+
 export function kindOf(text) { const k = KINDS.find(([re]) => re.test(text || '')); return k ? { tag: k[1], plural: k[2] } : null; }
 
 const rad = (d) => (d * Math.PI) / 180;
@@ -91,7 +117,7 @@ export async function nearby(api, place, tag, { radius = 5000, limit = 40 } = {}
   return arr(r && r.elements).filter((e) => e && typeof e === 'object').map((e) => {
     const at = { lat: num(e.lat ?? (e.center && e.center.lat)), lon: num(e.lon ?? (e.center && e.center.lon)) };
     const t = e.tags && typeof e.tags === 'object' ? e.tags : {};
-    return { name: str(t.name, 80), website: /^https?:\/\//i.test(t.website || t['contact:website'] || '') ? str(t.website || t['contact:website'], 200) : '', phone: str(t.phone || t['contact:phone'], 40), distanceM: at.lat !== null && at.lon !== null ? distanceM(place, at) : null };
+    return { name: str(t.name, 80), website: /^https?:\/\//i.test(t.website || t['contact:website'] || '') ? str(t.website || t['contact:website'], 200) : '', phone: str(t.phone || t['contact:phone'], 40), distanceM: at.lat !== null && at.lon !== null ? distanceM(place, at) : null, lat: at.lat, lon: at.lon };
   }).filter((x) => x.name).sort((a, b) => (a.distanceM ?? 9e9) - (b.distanceM ?? 9e9));
 }
 

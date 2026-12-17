@@ -164,7 +164,7 @@ describe('audit with a browser', () => {
     const boom = await runAudit(url(), { ...fakes, browser: async () => { throw new Error('The browser worker is not running.'); } });
     assert.ok(!boom.categories.some((c) => c.id === 'performance' || c.id === 'visual'));
     assert.ok(boom.notes.some((n) => /skipped: The browser worker is not running/.test(n)));
-    assert.equal(boom.categories.length, 12);
+    assert.equal(boom.categories.length, 15);
   });
 
   it('a browser that was refused (403, 429) measures nothing: the audit says so and scores nothing from the refusal page', async () => {

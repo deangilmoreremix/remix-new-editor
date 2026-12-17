@@ -9,6 +9,8 @@
 //   GET    /_gate/free-audit/api/jobs/<id>/video-script   the scenes and words of that video
 //   POST   /_gate/free-audit/api/jobs/<id>/voiceover      an MP3 voiceover for it, made with the person's own OpenAI key (optional)
 //   DELETE /_gate/free-audit/api/jobs/<id>   remove one of your audits
+//   GET    /_gate/free-audit/market          the market scan page; its API is under /api/market (POST { place, industry, radiusKm, business }, GET list,
+//          GET /api/market/<id>, GET /api/market/<id>/prospects.csv, DELETE /api/market/<id>, GET /api/market/industries)
 // An audit takes up to a minute and the Netlify proxy in front of the pod cuts requests at about 26 seconds, so audits run as background jobs and
 // the page polls. People only ever see their own audits.
 import { createHash, randomBytes } from 'node:crypto';
@@ -22,6 +24,9 @@ import { xlsxBuffer } from './export/xlsx.mjs';
 import { FOLD_IMAGES } from './export/model.mjs';
 import { VOICES } from './narrate.mjs';
 import { videoScript } from './video-script.mjs';
+import { INDUSTRIES } from './public/sources.mjs';
+import { prospectsCsv } from './market/scan.mjs';
+import { StoreError, createMarketStore } from './market/store.mjs';
 
 export const BASE = '/_gate/free-audit';
 const ID = /^[a-f0-9]{32}$/;
@@ -40,6 +45,8 @@ const ASSETS = {
   '/app.css': ['app.css', 'text/css; charset=utf-8'],
   '/nav.js': ['nav.js', 'text/javascript; charset=utf-8'],
   '/roi.js': ['roi.js', 'text/javascript; charset=utf-8'],
+  '/gsc.js': ['gsc.js', 'text/javascript; charset=utf-8'],
+  '/market.js': ['market.js', 'text/javascript; charset=utf-8'],
 };
 
 const ownerOf = (sub) => createHash('sha256').update(String(sub)).digest('hex').slice(0, 16);
@@ -237,8 +244,9 @@ function readBody(req, limit = 4096) {
 }
 
 /** Builds the handler the gateway calls for everything under /_gate/free-audit. Returns { handle(req, res, session) -> boolean, store }. */
-export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, speak = null, keys = null, remotionLicense = 'free-license', now = Date.now, ...storeOptions } = {}) {
+export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, marketStore, marketOptions = {}, marketRun, speak = null, keys = null, remotionLicense = 'free-license', now = Date.now, ...storeOptions } = {}) {
   const jobs = store || createJobStore({ dir, now, ...storeOptions });
+  const markets = marketStore || createMarketStore({ dir: dir ? join(dir, 'market') : undefined, scanOptions: marketOptions, now, ...(marketRun ? { run: marketRun } : {}) });
   const files = {};
   for (const [path, [name, type]] of Object.entries(ASSETS)) files[path] = { body: readFileSync(new URL(name, ASSET_DIR)), type };
   // The video maker's script and styles ship with the code; its bundle (video/video.js) is built from video/ by build-video.mjs when the image is built.
@@ -250,6 +258,7 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, s
   const voiceUse = new Map(); // owner -> start times of voiceovers, so one person cannot run up a large bill on their own key by accident
   let voicing = 0;
   const page = readFileSync(new URL('index.html', ASSET_DIR));
+  const marketPage = readFileSync(new URL('market.html', ASSET_DIR));
   const common = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
   const pageCsp = `default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors ${frameAncestors}`;
   // The video page renders in the browser: its own script, blob: URLs for the pictures, the voiceover and the finished video, and a blob: worker for decoding.
@@ -268,6 +277,24 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, s
       return json(res, 403, { error: 'FORBIDDEN', message: 'Start audits from the SmartReports page.' });
     }
     try {
+      if (rest === '/api/market/industries' && req.method === 'GET') return json(res, 200, { industries: INDUSTRIES });
+      if (rest === '/api/market' && req.method === 'POST') {
+        let body;
+        try { body = JSON.parse(await readBody(req)); } catch (e) { if (e instanceof Refusal) throw e; throw new Refusal(400, 'BAD_REQUEST', 'Send { "place": "Austin, Texas", "industry": "craft=plumber", "radiusKm": 5 }.'); }
+        return json(res, 202, markets.submit(session.sub, body));
+      }
+      if (rest === '/api/market' && req.method === 'GET') return json(res, 200, { jobs: markets.list(session.sub) });
+      const mk = /^\/api\/market\/([a-f0-9]{32})$/.exec(rest);
+      if (mk && req.method === 'GET') { const j = markets.get(session.sub, mk[1]); return j ? json(res, 200, markets.publicView(j)) : json(res, 404, { error: 'NOT_FOUND', message: 'No such scan.' }); }
+      if (mk && req.method === 'DELETE') return markets.remove(session.sub, mk[1]) ? json(res, 200, { ok: true }) : json(res, 404, { error: 'NOT_FOUND', message: 'No such finished scan.' });
+      const mc = /^\/api\/market\/([a-f0-9]{32})\/prospects\.csv$/.exec(rest);
+      if (mc && req.method === 'GET') {
+        const j = markets.get(session.sub, mc[1]);
+        if (!j || j.status !== 'done' || !j.report) return json(res, 404, { error: 'NOT_FOUND', message: 'No such finished scan.' });
+        const csv = Buffer.from(prospectsCsv(j.report), 'utf8');
+        res.writeHead(200, { ...common, 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="smartreports-prospects.csv"', 'Cache-Control': 'no-store', 'Content-Length': csv.length });
+        return res.end(csv);
+      }
       if (rest === '/api/jobs' && req.method === 'POST') {
         let body;
         try { body = JSON.parse(await readBody(req)); } catch (e) { if (e instanceof Refusal) throw e; throw new Refusal(400, 'BAD_REQUEST', 'Send { "url": "example.com" }.'); }
@@ -328,7 +355,7 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, s
       if (m && req.method === 'DELETE') return jobs.remove(session.sub, m[1]) ? json(res, 200, { ok: true }) : json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
       return json(res, 404, { error: 'NOT_FOUND', message: 'Not found.' });
     } catch (e) {
-      if (e instanceof Refusal) return json(res, e.status, { error: e.code, message: e.message });
+      if (e instanceof Refusal || e instanceof StoreError) return json(res, e.status, { error: e.code, message: e.message });
       return json(res, 500, { error: 'INTERNAL', message: 'Something went wrong. Try again.' });
     }
   }
@@ -340,6 +367,9 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, s
     if (rest === '/' && (req.method === 'GET' || req.method === 'HEAD')) {
       res.writeHead(200, { ...common, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': pageCsp, 'Content-Length': page.length });
       res.end(req.method === 'HEAD' ? undefined : page);
+    } else if (rest === '/market' && (req.method === 'GET' || req.method === 'HEAD')) {
+      res.writeHead(200, { ...common, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': pageCsp, 'Content-Length': marketPage.length });
+      res.end(req.method === 'HEAD' ? undefined : marketPage);
     } else if (rest === '/video' && (req.method === 'GET' || req.method === 'HEAD')) {
       res.writeHead(200, { ...common, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': videoCsp, 'Content-Length': videoPage.length });
       res.end(req.method === 'HEAD' ? undefined : videoPage);
@@ -351,5 +381,5 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, s
     return true;
   }
 
-  return { handle, store: jobs };
+  return { handle, store: jobs, markets };
 }

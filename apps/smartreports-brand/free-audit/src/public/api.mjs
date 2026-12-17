@@ -5,7 +5,7 @@ import { safeFetch } from '../safeFetch.mjs';
 
 export const USER_AGENT = 'SmartReportsSiteAudit/1.0 (website audit tool)';
 // Minimum gap between calls to one host, in ms. OpenStreetMap's servers ask for at most one request a second; GDELT for one every five.
-const GAPS = { 'nominatim.openstreetmap.org': 1100, 'overpass-api.de': 1100, 'api.gdeltproject.org': 5200 };
+const GAPS = { 'nominatim.openstreetmap.org': 1100, 'overpass-api.de': 1100, 'api.gdeltproject.org': 5200, 'data.sec.gov': 150, 'efts.sec.gov': 150, 'geocoding.geo.census.gov': 300, 'data.bls.gov': 600, 'www.wikidata.org': 250 };
 const CACHE_MS = 60 * 60_000;
 const CACHE_MAX = 300;
 const cache = new Map();
@@ -14,10 +14,14 @@ const lastCall = new Map();
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Builds the client: json(url) -> parsed JSON, or null when the service has nothing; throws when it cannot be reached. */
-export function createPublicApi({ fetchImpl = safeFetch, now = Date.now, wait = sleep, gaps = GAPS, headers = {}, timeoutMs = 9000 } = {}) {
-  async function json(url, { ttl = CACHE_MS } = {}) {
-    const hit = cache.get(url);
+/**
+ * Builds the client: json(url) -> parsed JSON and text(url) -> the body as text, either null when the service has nothing (a 404); both throw when
+ * the service cannot be reached. `hostHeaders` adds headers for one host only (the SEC asks callers to name a contact, which only that host sees).
+ */
+export function createPublicApi({ fetchImpl = safeFetch, now = Date.now, wait = sleep, gaps = GAPS, headers = {}, hostHeaders = {}, timeoutMs = 9000 } = {}) {
+  async function get(url, { ttl = CACHE_MS, method = 'GET', maxBytes = 600_000, accept = 'application/json', parse = true } = {}) {
+    const key = `${method} ${url}`;
+    const hit = cache.get(key);
     if (hit && now() - hit.t < ttl) return hit.v;
     const host = new URL(url).hostname;
     const gap = gaps[host] || 0;
@@ -27,19 +31,28 @@ export function createPublicApi({ fetchImpl = safeFetch, now = Date.now, wait = 
       const since = now() - (lastCall.get(host) || 0);
       if (gap && since < gap) await wait(gap - since);
       lastCall.set(host, now());
-      const r = await fetchImpl(url, { headers: { accept: 'application/json', 'user-agent': USER_AGENT, ...headers }, timeoutMs, maxBytes: 600_000, followRedirects: true, maxRedirects: 2 });
+      const r = await fetchImpl(url, { method, headers: { accept, 'user-agent': USER_AGENT, ...headers, ...(hostHeaders[host] || {}) }, timeoutMs: parse ? timeoutMs : timeoutMs * 2, maxBytes, followRedirects: true, maxRedirects: 2 });
       if (r.status === 404) return null;
       if (r.status !== 200) throw new Error(`${host} answered ${r.status}`);
       let v = null;
-      try { v = r.text ? JSON.parse(r.text) : null; } catch { v = null; }
+      if (parse) { try { v = r.text ? JSON.parse(r.text) : null; } catch { v = null; } } else v = typeof r.text === 'string' ? r.text : null;
       if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value);
-      cache.set(url, { v, t: now() });
+      cache.set(key, { v, t: now() });
       return v;
     });
     chains.set(host, run.catch(() => {}));
     return run;
   }
-  return { json };
+  return {
+    json: (url, o = {}) => get(url, o),
+    text: (url, o = {}) => get(url, { accept: 'text/csv,text/plain', ...o, parse: false, maxBytes: o.maxBytes || 4_000_000 }),
+  };
+}
+
+/** The client used on the pod: every call goes through safeFetch; with a contact string the SEC's two hosts also receive it as the User-Agent (their rule). */
+export function createGuardedApi({ secContact = '' } = {}) {
+  const ua = secContact ? { 'user-agent': secContact } : null;
+  return createPublicApi({ hostHeaders: ua ? { 'data.sec.gov': ua, 'efts.sec.gov': ua } : {} });
 }
 
 export const clearPublicCache = () => { cache.clear(); chains.clear(); lastCall.clear(); };

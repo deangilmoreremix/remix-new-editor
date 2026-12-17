@@ -24,6 +24,17 @@ export function seo(ctx) {
 
   out.push($('link[rel="canonical"]').attr('href') ? f('pass', 'A canonical address is declared.') : f('warn', 'No canonical address is declared, so duplicate versions of the page can compete with each other.', 'Add <link rel="canonical"> pointing at the preferred address.'));
   out.push($('html').attr('lang') ? f('pass', `The page language is declared (${$('html').attr('lang')}).`) : f('warn', 'The page does not declare its language.', 'Add lang="en" (or the right code) to the <html> tag.'));
+  // Alternate-language versions (hreflang): only checked when the site declares any. Codes must be valid, and the set should name the page itself and an x-default.
+  const alts = $('link[rel="alternate"][hreflang]').toArray().map((e) => ({ lang: ($(e).attr('hreflang') || '').trim(), href: ($(e).attr('href') || '').trim() }));
+  if (alts.length) {
+    const badCodes = alts.filter((x) => !/^(x-default|[a-z]{2,3}(-[A-Za-z]{4})?(-([A-Za-z]{2}|\d{3}))?)$/.test(x.lang)).map((x) => clip(x.lang, 16));
+    const own = new URL(home.url);
+    const selfRef = alts.some((x) => { try { const u = new URL(x.href, home.url); return u.host === own.host && u.pathname.replace(/\/$/, '') === own.pathname.replace(/\/$/, ''); } catch { return false; } });
+    if (badCodes.length) out.push(f('warn', `${badCodes.length} hreflang code${badCodes.length > 1 ? 's are' : ' is'} not valid (${badCodes.slice(0, 3).join(', ')}), so search engines ignore ${badCodes.length > 1 ? 'them' : 'it'}.`, 'Use language codes such as en, en-GB or fr-CA, or x-default.'));
+    else if (!selfRef) out.push(f('warn', 'The hreflang set does not include the page itself. Each language version must list every version, itself included.', 'Add a hreflang link for this page’s own address as well.'));
+    else if (!alts.some((x) => x.lang === 'x-default')) out.push(f('info', `The page declares ${alts.length} language versions but no x-default, the fallback for visitors whose language is not listed.`, 'Add <link rel="alternate" hreflang="x-default" href="…"> pointing at the version to show everyone else.'));
+    else out.push(f('pass', `Language versions are declared correctly (${alts.length} hreflang entries including x-default).`));
+  }
   out.push($('meta[name="viewport"]').length ? f('pass', 'The page declares a mobile viewport.', undefined, 2) : f('fail', 'The page has no mobile viewport tag, so phones show a shrunken desktop page.', 'Add <meta name="viewport" content="width=device-width, initial-scale=1">.', 2));
   if (/noindex/i.test($('meta[name="robots"]').attr('content') || '') || /noindex/i.test(String(home.headers['x-robots-tag'] || ''))) out.push(f('fail', 'The homepage tells search engines not to index it (noindex).', 'Remove noindex from the robots meta tag or X-Robots-Tag header.', 3));
 
