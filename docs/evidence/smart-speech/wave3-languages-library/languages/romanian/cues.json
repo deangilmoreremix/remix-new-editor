@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "language": "ro",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.79
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.72,
+      "end": 3,
+      "text": "Bună Anna ședința începe în 3 minute",
+      "words": [
+        {
+          "text": "Bună",
+          "start": 0.72,
+          "end": 1.04
+        },
+        {
+          "text": "Anna",
+          "start": 1.04,
+          "end": 1.48
+        },
+        {
+          "text": "ședința",
+          "start": 1.48,
+          "end": 1.88
+        },
+        {
+          "text": "începe",
+          "start": 1.88,
+          "end": 2.22
+        },
+        {
+          "text": "în",
+          "start": 2.22,
+          "end": 2.38
+        },
+        {
+          "text": "3",
+          "start": 2.38,
+          "end": 2.68
+        },
+        {
+          "text": "minute",
+          "start": 2.68,
+          "end": 3
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 3,
+      "end": 3.88,
+      "text": "Ești gata",
+      "words": [
+        {
+          "text": "Ești",
+          "start": 3,
+          "end": 3.52
+        },
+        {
+          "text": "gata",
+          "start": 3.52,
+          "end": 3.88
+        }
+      ]
+    }
+  ]
+}

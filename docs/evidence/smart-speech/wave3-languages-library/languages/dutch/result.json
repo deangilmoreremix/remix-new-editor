@@ -1,0 +1,53 @@
+{
+  "row": "Dutch",
+  "language": "nl",
+  "provider": "multi",
+  "voice": "M2",
+  "text": "Hallo Anna, de vergadering begint over 3 minuten. Ben je klaar?",
+  "dispatched": {
+    "provider": "multi",
+    "voice": "M2",
+    "language": "nl",
+    "mode": "wasm",
+    "at": 1797505557508
+  },
+  "generatedSec": 9.189,
+  "previewDurationSec": 4.972358,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Hallo Anna de vergadering begint over 3",
+    "minuten",
+    "Ben je klaar"
+  ],
+  "cueCount": 3,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -26.6,
+    "maxDb": -4.6
+  },
+  "whisper": {
+    "heard": "Hallo Anna, de verkadering begint over drie minuten. Ben je klaar?",
+    "similarity": 0.98,
+    "matrixSimilarity": null
+  },
+  "ocr": {
+    "lang": "nld",
+    "frames": {
+      "frame-0.png": "Your personalized video preview HALLO ANNA DE VERGADERING BEGINT OVER 3",
+      "frame-1.png": "Your personalized video preview Select a video or image to preview your branding",
+      "frame-2.png": "Your personalized video preview Select a video or image to preview your branding BEN JE KLAAR"
+    },
+    "letterRecall": 1
+  }
+}

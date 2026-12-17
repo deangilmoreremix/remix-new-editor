@@ -1,0 +1,51 @@
+{
+  "row": "Brazilian Portuguese",
+  "language": "pt",
+  "provider": "piper",
+  "voice": "pt_BR-edresson-low",
+  "text": "Olá Alex, este vídeo foi feito só para você e para a ABC Roofing.",
+  "dispatched": {
+    "provider": "piper",
+    "voice": "pt_BR-edresson-low",
+    "language": "pt",
+    "mode": "wasm",
+    "at": 1797503561955
+  },
+  "generatedSec": 6.159,
+  "previewDurationSec": 4.64,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Olá Alex este vídeo foi feito só",
+    "para você e para a ABC Roofing"
+  ],
+  "cueCount": 2,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -37.1,
+    "maxDb": -15.2
+  },
+  "whisper": {
+    "heard": "Olá, Alex! Esse vídeo foi feito só para você para BC Wolfing.",
+    "similarity": 0.88,
+    "matrixSimilarity": 0.92
+  },
+  "ocr": {
+    "lang": "por",
+    "frames": {
+      "frame-0.png": "Your personalized video preview Select a video or image to preview your branding OLÁ ALEX ESTE VÍDEO FOI FEITO SO",
+      "frame-1.png": "Your personalized video preview Select a video or image to preview your branding PARA VOCÊ E PARA A ABC ROOFING"
+    },
+    "letterRecall": 1
+  }
+}

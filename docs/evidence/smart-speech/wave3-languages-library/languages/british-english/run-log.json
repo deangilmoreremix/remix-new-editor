@@ -1,0 +1,148 @@
+[
+  {
+    "t": "2026-12-17T10:22:39.291Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-17T10:22:40.874Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T10:22:41.875Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T10:22:43.877Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T10:22:47.880Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T10:23:04.292Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-17T10:23:04.411Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-17T10:23:04.492Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-17T10:23:04.831Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-17T10:23:06.628Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T10:23:08.773Z",
+    "k": "dialog",
+    "v": "The Piper voice en_GB-alan-low needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you ty"
+  },
+  {
+    "t": "2026-12-17T10:23:08.855Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-17T10:23:16.398Z",
+    "k": "window quality check",
+    "v": {
+      "qa": [
+        {
+          "id": "timing",
+          "cls": "is-not-checked",
+          "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+        }
+      ],
+      "paid": "pass"
+    }
+  },
+  {
+    "t": "2026-12-17T10:24:46.922Z",
+    "k": "dialog",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is do"
+  },
+  {
+    "t": "2026-12-17T10:24:47.063Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-17T10:24:58.863Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-17T10:25:00.706Z",
+    "k": "caption lines",
+    "v": [
+      "Hello Alex this video was made just",
+      "for you and ABC Roofing"
+    ]
+  },
+  {
+    "t": "2026-12-17T10:25:01.930Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T10:25:03.957Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3222/008a08bb-ab7f-4703-a8c8-13df349ade08"
+  },
+  {
+    "t": "2026-12-17T10:25:04.237Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3222/ab04aeaf-47b4-48b7-926f-d0b983f7012a"
+  },
+  {
+    "t": "2026-12-17T10:25:05.809Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T10:25:15.306Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3222/ab04aeaf-47b4-48b7-926f-d0b983f7012a"
+  },
+  {
+    "t": "2026-12-17T10:25:15.323Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3222/008a08bb-ab7f-4703-a8c8-13df349ade08"
+  },
+  {
+    "t": "2026-12-17T10:25:15.537Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3222/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-17T10:25:27.499Z",
+    "k": "result",
+    "v": {
+      "whisper": 1,
+      "ocrRecall": 1,
+      "mp4": {
+        "video": "h264 1080x1080",
+        "audio": "aac",
+        "duration": 8,
+        "meanDb": -20.1,
+        "maxDb": -1.2
+      }
+    }
+  }
+]

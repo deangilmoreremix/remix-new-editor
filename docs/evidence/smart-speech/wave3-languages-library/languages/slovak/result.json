@@ -1,0 +1,53 @@
+{
+  "row": "Slovak",
+  "language": "sk",
+  "provider": "multi",
+  "voice": "F4",
+  "text": "Ahoj Anna, stretnutie sa začína o 3 minúty. Si pripravená?",
+  "dispatched": {
+    "provider": "multi",
+    "voice": "F4",
+    "language": "sk",
+    "mode": "wasm",
+    "at": 1797515368531
+  },
+  "generatedSec": 20.142,
+  "previewDurationSec": 4.986304,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Ahoj Anna stretnutie sa začína o 3",
+    "minúty",
+    "Si pripravená"
+  ],
+  "cueCount": 3,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -28.1,
+    "maxDb": -7.8
+  },
+  "whisper": {
+    "heard": "Ahoj Anna, stretnutie sa začína o 3 minuty. Si pripravená?",
+    "similarity": 1,
+    "matrixSimilarity": null
+  },
+  "ocr": {
+    "lang": "slk",
+    "frames": {
+      "frame-0.png": "Your personalized video preview Select a video or image to preview your branding AHOJ ANNA STRETNUTIE SA ZACINA O 3",
+      "frame-1.png": "Your personalized video preview Select a video or image to preview your branding",
+      "frame-2.png": "Your personalized video preview Select a video or image to preview your branding SI PRIPRAVENA"
+    },
+    "letterRecall": 1
+  }
+}

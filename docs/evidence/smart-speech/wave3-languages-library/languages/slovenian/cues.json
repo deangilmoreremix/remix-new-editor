@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "language": "sl",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.65
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.19,
+      "end": 2.97,
+      "text": "Živjo Anna sestanek se začne čez 3",
+      "words": [
+        {
+          "text": "Živjo",
+          "start": 0.19,
+          "end": 0.81
+        },
+        {
+          "text": "Anna",
+          "start": 0.81,
+          "end": 1.29
+        },
+        {
+          "text": "sestanek",
+          "start": 1.29,
+          "end": 1.37
+        },
+        {
+          "text": "se",
+          "start": 1.37,
+          "end": 1.55
+        },
+        {
+          "text": "začne",
+          "start": 1.55,
+          "end": 2.26
+        },
+        {
+          "text": "čez",
+          "start": 2.26,
+          "end": 2.733
+        },
+        {
+          "text": "3",
+          "start": 2.733,
+          "end": 2.97
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 2.97,
+      "end": 3.73,
+      "text": "minute",
+      "words": [
+        {
+          "text": "minute",
+          "start": 2.97,
+          "end": 3.73
+        }
+      ]
+    },
+    {
+      "id": "speech-3",
+      "start": 3.81,
+      "end": 4.531,
+      "text": "Si pripravljena",
+      "words": [
+        {
+          "text": "Si",
+          "start": 3.81,
+          "end": 3.99
+        },
+        {
+          "text": "pripravljena",
+          "start": 3.99,
+          "end": 4.531
+        }
+      ]
+    }
+  ]
+}

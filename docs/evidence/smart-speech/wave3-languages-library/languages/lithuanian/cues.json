@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "language": "lt",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.55
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.169,
+      "end": 3.563,
+      "text": "Sveika Anna susitikimas prasideda po 3 minučių",
+      "words": [
+        {
+          "text": "Sveika",
+          "start": 0.169,
+          "end": 0.745
+        },
+        {
+          "text": "Anna",
+          "start": 1.003,
+          "end": 1.32
+        },
+        {
+          "text": "susitikimas",
+          "start": 1.32,
+          "end": 2.035
+        },
+        {
+          "text": "prasideda",
+          "start": 2.035,
+          "end": 2.631
+        },
+        {
+          "text": "po",
+          "start": 2.631,
+          "end": 2.869
+        },
+        {
+          "text": "3",
+          "start": 2.869,
+          "end": 3.008
+        },
+        {
+          "text": "minučių",
+          "start": 3.008,
+          "end": 3.563
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 3.563,
+      "end": 4.881,
+      "text": "Ar esi pasiruošusi",
+      "words": [
+        {
+          "text": "Ar",
+          "start": 3.563,
+          "end": 3.771
+        },
+        {
+          "text": "esi",
+          "start": 3.771,
+          "end": 4.048
+        },
+        {
+          "text": "pasiruošusi",
+          "start": 4.048,
+          "end": 4.881
+        }
+      ]
+    }
+  ]
+}

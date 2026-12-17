@@ -58,7 +58,10 @@
     "Smart Speech token check: old spellings such as {{first_name}} are listed and can be updated to the current names in one click; unknown details are flagged and never spoken",
     "Captions: timing .json download, bilingual .srt, .vtt and .ass, editable words and times for each line, and a label that says where the timing came from (native, forced, transcribed or estimated)",
     "Translate captions to another language on this device (names, numbers and links kept): a visible progress, a download question first, Cancel, and a plain Try again after a failure; the original is kept and both languages can be drawn in the video, including Arabic (right to left) and Chinese",
-    "Batch videos: a Language column in the CSV plus Translate each recipient's line gives each recipient their own translated spoken line, on-screen headline, offer and call to action, voice and captions; words you list under Words to keep as written stay unchanged"
+    "Batch videos: a Language column in the CSV plus Translate each recipient's line gives each recipient their own translated spoken line, on-screen headline, offer and call to action, voice and captions; words you list under Words to keep as written stay unchanged",
+    "Smart Speech About this engine: every voice engine lists its model and version, languages, locales, voices, accents, where it runs, hardware needed, download size and state, and what it can or cannot do (word, phoneme and mouth-shape times, speed, pitch, expression, pronunciation, streaming, batch, progress, cancel). Nothing is claimed beyond what the engine does.",
+    "Smart Speech Last line: after each voice line the window shows the engine, voice, language, how long the audio really is, its sample rate and format (read from the finished audio), how long it took and the download percentage while a voice model downloads. Cancel stops the engine, and a failed download shows the reason and changes nothing.",
+    "Smart Speech Pick an engine for me: choose by language, by a voice you want to keep, by needed mouth shapes, phoneme or word times, by speed or pronunciation control, by voices already downloaded, and by what the browser and the device memory can run. A need no free engine meets is refused in words and no paid engine is tried."
   ],
   "featureExplanations": [
     {
@@ -224,6 +227,12 @@
       "explanation": "Under Captions in the Personalize step: the label says whether the word timing is native, forced, transcribed or estimated (estimated is never shown as verified). Each line has start, end and words you can edit. Download .srt, .vtt, .txt, .ass or the timing .json; after translating the captions, Bilingual .srt and .vtt stack both languages.",
       "whyToUse": "Fix a line, then reuse the files elsewhere.",
       "inputs": "Captions made from the speech or the Caption Studio."
+    },
+    {
+      "feature": "About this engine, Last line and engine pick (Smart Speech)",
+      "explanation": "In the Smart Speech window, open About this engine under the voice settings to see what the chosen engine is and can do, as a list of facts read from the engine. After Preview, Last line shows the measured length, sample rate and format of the audio that was made. While a voice model downloads the line shows its percentage and Cancel stops it. Open Pick an engine for me, tick what you need (exact word times, mouth shapes, a speed control, the pronunciation dictionary, only voices already downloaded, keep my voice) and press the button: the window picks a free engine and says why, or says nothing can do it and changes nothing.",
+      "whyToUse": "Choose an engine on facts, and see what really came out.",
+      "inputs": "A line of text, a language and a voice."
     }
   ],
   "howToUse": "1. Open the personalization window with the Personalize button. 2. Step 1, Find your business: search by name and city or paste a website, then pick the logo, photos and colours to use. 3. Step 2, Your video: pick the clip and run Check my video. 4. Step 3, Personalize: edit the layers, captions and audio. 5. Step 4, Preview and approve: choose the video shape, apply Fix all safe issues, then Approve. 6. Click Download video, or use the Email tab for merge links. Press the ? button any time for the feature list.",

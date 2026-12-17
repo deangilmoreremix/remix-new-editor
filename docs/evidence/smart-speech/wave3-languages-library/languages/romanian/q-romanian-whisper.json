@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "ro__ro",
+      "similarity": 0.97,
+      "expected": "Bună, Anna, ședința începe în 3 minute. Ești gata?",
+      "heard": "Bună Anna și dința începe în 3 minute. Ești gata!"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "row": "Latvian",
+  "language": "lv",
+  "provider": "multi",
+  "voice": "F1",
+  "text": "Sveika, Anna, sapulce sākas pēc 3 minūtēm. Vai esi gatava?",
+  "dispatched": {
+    "provider": "multi",
+    "voice": "F1",
+    "language": "lv",
+    "mode": "wasm",
+    "at": 1797515987563
+  },
+  "generatedSec": 10.69,
+  "previewDurationSec": 5.712902,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Sveika Anna sapulce sākas pēc 3 minūtēm",
+    "Vai esi gatava"
+  ],
+  "cueCount": 2,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -26.5,
+    "maxDb": -8.1
+  },
+  "whisper": {
+    "heard": "Sveika, Anna sapulca sākas pēc trīs minūtēm. Vai esi gatava?",
+    "similarity": 0.98,
+    "matrixSimilarity": null
+  },
+  "ocr": {
+    "lang": "lav",
+    "frames": {
+      "frame-0.png": "Your personalized video preview SVEIKA ANNA SAPULCE SAKAS PEC 3 MINUTEM",
+      "frame-1.png": "Your personalized video preview Select a video or image to preview your branding VAI ESI GATAVA"
+    },
+    "letterRecall": 1
+  }
+}

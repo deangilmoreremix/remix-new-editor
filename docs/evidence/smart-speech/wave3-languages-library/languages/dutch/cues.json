@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "language": "nl",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.81
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.82,
+      "end": 3.04,
+      "text": "Hallo Anna de vergadering begint over 3",
+      "words": [
+        {
+          "text": "Hallo",
+          "start": 0.82,
+          "end": 1.18
+        },
+        {
+          "text": "Anna",
+          "start": 1.18,
+          "end": 1.54
+        },
+        {
+          "text": "de",
+          "start": 1.6,
+          "end": 1.72
+        },
+        {
+          "text": "vergadering",
+          "start": 1.72,
+          "end": 2.314
+        },
+        {
+          "text": "begint",
+          "start": 2.314,
+          "end": 2.66
+        },
+        {
+          "text": "over",
+          "start": 2.66,
+          "end": 2.86
+        },
+        {
+          "text": "3",
+          "start": 2.86,
+          "end": 3.04
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 3.04,
+      "end": 3.64,
+      "text": "minuten",
+      "words": [
+        {
+          "text": "minuten",
+          "start": 3.04,
+          "end": 3.64
+        }
+      ]
+    },
+    {
+      "id": "speech-3",
+      "start": 3.76,
+      "end": 4.86,
+      "text": "Ben je klaar",
+      "words": [
+        {
+          "text": "Ben",
+          "start": 3.76,
+          "end": 3.86
+        },
+        {
+          "text": "je",
+          "start": 3.86,
+          "end": 4
+        },
+        {
+          "text": "klaar",
+          "start": 4.08,
+          "end": 4.86
+        }
+      ]
+    }
+  ]
+}

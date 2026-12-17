@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "language": "ne",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.4
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.06,
+      "end": 3.365,
+      "text": "नमस्ते एलेक्स यो भिडियो तपाईंको लागि मात्र",
+      "words": [
+        {
+          "text": "नमस्ते",
+          "start": 0.06,
+          "end": 0.598
+        },
+        {
+          "text": "एलेक्स",
+          "start": 0.598,
+          "end": 1.136
+        },
+        {
+          "text": "यो",
+          "start": 1.136,
+          "end": 1.367
+        },
+        {
+          "text": "भिडियो",
+          "start": 1.367,
+          "end": 1.905
+        },
+        {
+          "text": "तपाईंको",
+          "start": 1.905,
+          "end": 2.52
+        },
+        {
+          "text": "लागि",
+          "start": 2.52,
+          "end": 2.904
+        },
+        {
+          "text": "मात्र",
+          "start": 2.904,
+          "end": 3.365
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 3.365,
+      "end": 4.211,
+      "text": "बनाइएको हो",
+      "words": [
+        {
+          "text": "बनाइएको",
+          "start": 3.365,
+          "end": 3.98
+        },
+        {
+          "text": "हो",
+          "start": 3.98,
+          "end": 4.211
+        }
+      ]
+    }
+  ]
+}
