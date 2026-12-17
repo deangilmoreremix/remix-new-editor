@@ -107,14 +107,17 @@ export async function listUnlinkedVideos(client: Client, ownerId: string): Promi
  * Videos that are still published (their public link works) but whose project was deleted, so no card shows them and the
  * owner has no other way to take them offline. A project row that is missing or soft-deleted counts as gone.
  */
-export async function listOrphanedPublished(client: Client, ownerId: string): Promise<{ id: string; title: string }[]> {
+export async function listOrphanedPublished(client: Client, ownerId: string): Promise<{ items: { id: string; title: string }[]; capped: boolean }> {
   // The limit applies after the orphan check, not before: page through the owner's published videos so an old orphan is
-  // not hidden behind 100 newer videos whose projects are fine. Capped so one account can never trigger endless reads.
+  // not hidden behind 100 newer videos whose projects are fine. Capped so one account can never trigger endless reads;
+  // when the cap is reached with videos still unchecked, say so (capped) instead of silently showing a partial list.
   const PAGE = 100;
   const MAX_PAGES = 10;
+  const candidates = () => client.from('published_videos').select('id, title, project_id').eq('clerk_user_id', ownerId).eq('published', true).not('project_id', 'is', null).order('updated_at', { ascending: false }).order('id', { ascending: true });
   const orphans = new Map<string, { id: string; title: string }>(); // keyed by id: an unstable page boundary can repeat a row
+  let capped = false;
   for (let page = 0; page < MAX_PAGES; page += 1) {
-    const { data, error } = await client.from('published_videos').select('id, title, project_id').eq('clerk_user_id', ownerId).eq('published', true).not('project_id', 'is', null).order('updated_at', { ascending: false }).order('id', { ascending: true }).range(page * PAGE, page * PAGE + PAGE - 1);
+    const { data, error } = await candidates().range(page * PAGE, page * PAGE + PAGE - 1);
     if (error) throw new Error(error.message || 'Could not list your published videos');
     const rows = (data || []) as { id: string; title: string | null; project_id: string }[];
     if (rows.length) {
@@ -124,8 +127,14 @@ export async function listOrphanedPublished(client: Client, ownerId: string): Pr
       for (const r of rows) if (!alive.has(r.project_id)) orphans.set(r.id, { id: r.id, title: r.title || 'Untitled video' });
     }
     if (rows.length < PAGE) break;
+    if (page === MAX_PAGES - 1) {
+      // Every page was full: only call it capped if one more video really exists past the last page (exactly 1,000 is not).
+      const probe = await candidates().range(MAX_PAGES * PAGE, MAX_PAGES * PAGE);
+      if (probe.error) throw new Error(probe.error.message || 'Could not list your published videos');
+      capped = (probe.data || []).length > 0;
+    }
   }
-  return [...orphans.values()];
+  return { items: [...orphans.values()], capped };
 }
 
 /**
