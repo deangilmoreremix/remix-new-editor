@@ -1188,7 +1188,7 @@
         "docs/personalization/evidence/footage/two-clips-1.5s.png"
       ],
       "blocker": null,
-      "lastVerifiedCommit": "f6097238"
+      "lastVerifiedCommit": "1b031c5ba"
     },
     {
       "id": "PM-02-21",
@@ -12428,7 +12428,7 @@
         "docs/personalization/evidence/preview-vs-export/product-showcase-side-by-side.png"
       ],
       "blocker": "Proved for brand fonts on a canvas encoded to WebM, not for the full composition through the app's own export.",
-      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
+      "lastVerifiedCommit": "1b031c5ba"
     },
     {
       "id": "PM-16-01",
