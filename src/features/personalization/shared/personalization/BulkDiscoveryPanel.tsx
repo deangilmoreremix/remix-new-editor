@@ -158,7 +158,7 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCam
       it ? it.status : sv === 'queued' ? 'queued' : sv === 'running' ? 'running' : sv === 'failed' ? 'failed' : sv === 'cancelled' ? 'cancelled' : sp ? 'done' : undefined
     const refs = sp ? restoreAssetRefs(sp, client?.website) : (it?.assets ?? [])
     const prep = prepareBusiness({ host, website: r.website || '', profile: sp?.profile ?? null, refs, roles: planRoles, strategy, review: reviews[host], runStatus, sourceVideoId: sourceVideo?.id ?? null })
-    const plan = sp ? summarizeBusinessPlan({ name: r.name, website: r.website ?? '' }, sp.profile, planRoles, new Date(), prep, { candidates: libraryTemplateCandidates(), assets: assetsFromRefs(refs, host) }) : null
+    const plan = sp ? summarizeBusinessPlan({ name: r.name, website: r.website ?? '' }, sp.profile, planRoles, new Date(), prep, { candidates: libraryTemplateCandidates(), assets: assetsFromRefs(refs, host), ...(sourceVideo ? { sourceVideo: { title: sourceVideo.title } } : {}) }) : null
     return [{ r, host, client, prep, plan }]
   })
   const plans = rows.flatMap((x) => (x.plan ? [x.plan] : []))
@@ -383,9 +383,19 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCam
                 )}
                 {plan && plan.problems.length > 0 && <div data-testid="bulk-problems" style={{ fontSize: 10, color: colors.muted }}>Needs attention: {plan.problems.join(' · ')}</div>}
                 {plan && <div data-testid="bulk-landing" style={{ fontSize: 10, color: colors.muted }}>Landing page: {plan.landingPage.ready ? `can start with ${plan.landingPage.includes.join(', ')}` : 'not enough published detail yet'}{plan.landingPage.heldBack.length > 0 ? `. Held back until you confirm: ${plan.landingPage.heldBack.join('; ')}` : ''}</div>}
+                {plan && (plan.price || plan.link || plan.benefits.length > 0) && (
+                  <div data-testid={`bulk-featured-${host}`} style={{ fontSize: 10, color: colors.muted, overflowWrap: 'anywhere' }}>
+                    {[`Featured: ${plan.product ?? plan.service ?? ''}`, plan.price && `price ${plan.price}`, plan.link && `link ${plan.link}`, plan.benefits.length > 0 && `benefits ${plan.benefits.join(' · ')}`].filter(Boolean).join(' · ')}
+                  </div>
+                )}
+                {plan && (
+                  <div data-testid={`bulk-footage-${host}`} data-status={plan.footage.status} style={{ fontSize: 10, color: colors.muted, overflowWrap: 'anywhere' }}>
+                    {plan.footage.status === 'missing' ? `No footage: ${plan.footage.reason}` : plan.footage.status === 'source' ? `Footage: ${plan.footage.reason}` : `Footage (suggested, not downloaded): ${plan.footage.video?.title ?? ''} — ${plan.footage.reason}`}
+                  </div>
+                )}
                 {plan && (plan.brand.colors.length > 0 || plan.brand.headingFont || plan.brand.bodyFont) && (
                   <div data-testid={`bulk-brand-${host}`} style={{ fontSize: 10, color: colors.muted, overflowWrap: 'anywhere' }}>
-                    {['Brand', plan.brand.colors.length > 0 && `colors ${plan.brand.colors.join(' ')}`, plan.brand.headingFont && `headings ${plan.brand.headingFont}`, plan.brand.bodyFont && `text ${plan.brand.bodyFont}`, plan.brand.tone && `tone (our guess) ${plan.brand.tone}`].filter(Boolean).join(' · ')}
+                    {['Brand', plan.brand.colors.length > 0 && `colors ${plan.brand.colors.join(' ')}`, plan.brand.headingFont && `headings ${plan.brand.headingFont}${plan.brand.headingLook ? ` ${plan.brand.headingLook}` : ''}`, plan.brand.bodyFont && `text ${plan.brand.bodyFont}${plan.brand.bodyLook ? ` ${plan.brand.bodyLook}` : ''}`, plan.brand.tone && `tone (our guess) ${plan.brand.tone}`].filter(Boolean).join(' · ')}
                   </div>
                 )}
                 {plan && plan.speech.length > 0 && (

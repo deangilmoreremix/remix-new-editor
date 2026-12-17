@@ -9923,7 +9923,8 @@
       "acceptanceCriteria": null,
       "behaviorTest": [
         "src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::a plumber is offered only general-purpose clips, each labelled as such, because the library has none made for plumbing",
-        "src/shared/personalization/__tests__/bulkVideoSuggestions.test.tsx::each business shows the videos that suit it: a restaurant its niche clips, a plumber only general-purpose ones, labelled"
+        "src/shared/personalization/__tests__/bulkVideoSuggestions.test.tsx::each business shows the videos that suit it: a restaurant its niche clips, a plumber only general-purpose ones, labelled",
+        "src/features/personalization/shared/personalization/__tests__/bulkFootageAndFonts.test.tsx::five businesses, one source video: each gets its own footage or the source video, never another business’s"
       ],
       "entryPoint": [
         "videos"
@@ -10160,7 +10161,8 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/__tests__/bulkPlans.test.ts::lists the site's own colors once, the nearest embedded font and the tone as a guess"
+        "src/shared/personalization/__tests__/bulkPlans.test.ts::lists the site's own colors once, the nearest embedded font and the tone as a guess",
+        "src/features/personalization/shared/personalization/__tests__/bulkFootageAndFonts.test.tsx::says when a style or weight is not available in the embedded font"
       ],
       "entryPoint": [
         "font",

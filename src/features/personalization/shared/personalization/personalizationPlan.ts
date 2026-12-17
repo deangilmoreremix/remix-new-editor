@@ -144,7 +144,7 @@ function bestPhotos(pool: readonly DiscoveredAsset[], item: ProfileProduct): Dis
  * The weight and style a website draws a role in, snapped to a face the matched embedded font really ships. Nothing is returned for a
  * weight or style the site did not give, so the role keeps its own look. `notes` says, in plain words, anything that is drawn differently.
  */
-function siteTypography(fontName: string | null | undefined, weight: unknown, style: unknown, role: string): { weight?: number; style?: BrandFontStyle; notes: string[] } {
+export function siteTypography(fontName: string | null | undefined, weight: unknown, style: unknown, role: string): { weight?: number; style?: BrandFontStyle; notes: string[] } {
   const wantedWeight = isCssWeight(weight) ? weight : undefined
   const wantedStyle: BrandFontStyle | undefined = typeof style === 'string' && /italic|oblique/i.test(style) ? 'italic' : undefined
   if (!fontName || (wantedWeight === undefined && !wantedStyle)) return { notes: [] }

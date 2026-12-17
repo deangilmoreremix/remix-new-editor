@@ -12,7 +12,7 @@ import { bulkReadiness, type BulkReadiness } from './bulkDiscovery'
 import { STATUS_LABEL, type BusinessPrep } from './bulkPrep'
 import { recommendFonts } from './fontRecommend'
 import { recommendTemplates, templateSignal, type TemplateCandidate } from './guided/templateMatch'
-import { buildPlan, catalogChoices, type PlanItem } from './personalizationPlan'
+import { buildPlan, catalogChoices, siteTypography, type PlanItem } from './personalizationPlan'
 import { discoveredVariables, voiceoverVariables } from './profileSuggestions'
 import { recommendVideo, type VideoRecommendation } from './discoveredVideos'
 import type { VideoRole } from './roleSuggestions'
@@ -62,6 +62,9 @@ export interface BusinessBrandPrep {
   /** Nearest embedded font for headings and for text, with the discovered family when it differs ("Closest to Gotham"). */
   headingFont?: string
   bodyFont?: string
+  /** The weight and style the site states for each, as they will be drawn ("700", "700 italic"); a weight or style the embedded font lacks is said so. Absent when the site states none. */
+  headingLook?: string
+  bodyLook?: string
   /** Inferred from the wording of the site, not stated by the business. */
   tone?: string
 }
@@ -139,7 +142,18 @@ function prepareBrand(profile: BeamBusinessProfile | null | undefined): Business
   const rec = fonts || b?.heading_font || b?.body_font ? recommendFonts(fonts, { heading: b?.heading_font, body: b?.body_font }) : null
   const describe = (r: { nearest: string; exact: boolean; found: string } | null | undefined): string | undefined => (r?.nearest ? `${r.nearest}${r.exact || !r.found ? '' : ` (closest to ${r.found})`}` : undefined)
   const tone = (b?.tone_of_voice ?? b?.personality ?? '').trim()
-  return { colors, ...(describe(rec?.heading) ? { headingFont: describe(rec?.heading) } : {}), ...(describe(rec?.body) ? { bodyFont: describe(rec?.body) } : {}), ...(tone ? { tone } : {}) }
+  const look = (nearest: string | undefined, weight: unknown, style: unknown, role: string): string | undefined => {
+    if (!nearest) return undefined
+    const t = siteTypography(nearest, weight, style, role)
+    const shown = [t.weight, t.style === 'italic' ? 'italic' : ''].filter(Boolean).join(' ')
+    return shown || t.notes.length ? [shown, ...t.notes.map((n) => `(${n})`)].filter(Boolean).join(' ') : undefined
+  }
+  const headingLook = look(rec?.heading?.nearest, b?.heading_weight, b?.heading_style, 'Headings')
+  const bodyLook = look(rec?.body?.nearest, b?.body_weight, b?.body_style, 'Text')
+  return {
+    colors, ...(describe(rec?.heading) ? { headingFont: describe(rec?.heading) } : {}), ...(describe(rec?.body) ? { bodyFont: describe(rec?.body) } : {}),
+    ...(headingLook ? { headingLook } : {}), ...(bodyLook ? { bodyLook } : {}), ...(tone ? { tone } : {}),
+  }
 }
 
 /** The same variables the existing spoken-personalization controls read, filled from this business only. */
@@ -148,15 +162,25 @@ function prepareSpeech(profile: BeamBusinessProfile | null | undefined, name: st
   return Object.entries(vars).flatMap(([key, v]) => (v?.value ? [{ key, label: SPEECH_LABELS[key] ?? key, value: v.value, ...(v.sourceUrl ? { sourceUrl: v.sourceUrl } : {}) }] : []))
 }
 
+/**
+ * Last in the footage order (own demonstration, promotional, facility, other published footage): when the business published nothing importable, the
+ * campaign's own source video is kept as it is. Said as such, never as footage found on the business's site. Without a source video the plan still says "missing".
+ */
+function withSourceFallback(rec: VideoRecommendation, sourceVideo?: { title?: string }): VideoRecommendation {
+  if (rec.status !== 'missing' || !sourceVideo) return rec
+  const name = sourceVideo.title?.trim() ? ` “${sourceVideo.title.trim()}”` : ''
+  return { status: 'source', video: null, reason: `${rec.reason} The campaign’s source video${name} is used as it is.` }
+}
+
 /** The featured item's own price, destination, benefits and footage, read from this business's profile only. */
-function featuredFacts(profile: BeamBusinessProfile | null | undefined, featured: string | undefined, name: string, now: Date): { price?: string; link?: string; benefits: string[]; footage: VideoRecommendation } {
+function featuredFacts(profile: BeamBusinessProfile | null | undefined, featured: string | undefined, name: string, now: Date, sourceVideo?: { title?: string }): { price?: string; link?: string; benefits: string[]; footage: VideoRecommendation } {
   const vars = discoveredVariables(profile, { businessName: name, productService: featured }, now)
   const item = featured ? [...(profile?.products ?? []), ...(profile?.services ?? [])].find((i) => (i.name ?? '').trim().toLowerCase() === featured.trim().toLowerCase()) : undefined
   const price = featured ? vars.price : undefined
   return {
     ...(price ? { price } : {}), ...(vars.bookingUrl ? { link: vars.bookingUrl } : {}),
     benefits: (item?.benefits ?? []).filter((b): b is string => typeof b === 'string' && b.trim().length > 0).slice(0, 2),
-    footage: recommendVideo(profile, featured),
+    footage: withSourceFallback(recommendVideo(profile, featured), sourceVideo),
   }
 }
 
@@ -167,7 +191,7 @@ export function summarizeBusinessPlan(
   now: Date = new Date(),
   prep?: BusinessPrep,
   /** The demo library to suggest videos from, and this business's own pictures (for what each suggested video would still lack). */
-  library?: { candidates: readonly TemplateCandidate[]; assets?: readonly DiscoveredAsset[] },
+  library?: { candidates: readonly TemplateCandidate[]; assets?: readonly DiscoveredAsset[]; /** The video this campaign personalizes; kept as the footage when a business published none of its own. */ sourceVideo?: { title?: string } },
 ): BusinessPlanSummary {
   const { products, services } = catalogChoices(profile)
   // With a strategy the copy follows the same choice as the photos: a product for "best product" and "offer", the first service for "selected service", neither for "general".
@@ -194,7 +218,7 @@ export function summarizeBusinessPlan(
     product, service, productsWithPhoto: products.filter((p) => p.image_url).length,
     sources: [...new Set(used.map((i) => i.sourceUrl).filter(Boolean) as string[])],
     brand: prepareBrand(profile), speech: prepareSpeech(profile, target.name, now, product ?? service),
-    ...featuredFacts(profile, product ?? service, target.name, now),
+    ...featuredFacts(profile, product ?? service, target.name, now, library?.sourceVideo),
     videos: library ? suggestVideos(target.name, profile, library) : [],
     ...(prep ? { prep } : {}),
   }
@@ -235,6 +259,6 @@ const cell = (v: unknown): string => {
 export function plansToCsv(plans: readonly BusinessPlanSummary[]): string {
   const head = ['business', 'website', 'status', 'strategy', 'details_found', 'headline', 'supporting_line', 'call_to_action', 'offer', 'phone', 'product', 'service', 'products_with_photo', 'logo', 'product_photos', 'service_photo', 'background_photo', 'opening_photo', 'closing_photo', 'brand_colors', 'heading_font', 'body_font', 'tone', 'spoken_variables', 'suggested_videos', 'price', 'link', 'benefits', 'footage', 'problems', 'landing_page', 'sources']
   const photo = (p: BusinessPlanSummary, key: string) => p.prep?.slots.find((s) => s.key === key)?.pick?.url
-  const rows = plans.map((p) => [p.name, p.website, p.prep ? STATUS_LABEL[p.prep.status] : '', p.prep?.strategy ?? '', `${p.readiness.found}/${p.readiness.of}`, p.headline, p.support, p.cta, p.offer, p.phone, p.product, p.service, p.productsWithPhoto, p.picks.find((x) => x.role === 'logo')?.url, ['product-1', 'product-2', 'product-3'].map((k) => photo(p, k)).filter(Boolean).join(' '), photo(p, 'service'), photo(p, 'background'), photo(p, 'opening'), photo(p, 'closing'), p.brand.colors.join(' '), p.brand.headingFont, p.brand.bodyFont, p.brand.tone, p.speech.map((v) => `${v.label}: ${v.value}`).join('; '), p.videos.map((v) => v.title).join(' | '), p.price, p.link, p.benefits.join(' | '), p.footage.status === 'missing' ? 'none: ' + p.footage.reason : `${p.footage.status}: ${p.footage.video?.url}`, p.problems.join('; '), p.landingPage.ready ? `ready: ${p.landingPage.includes.join(', ')}` : 'not enough yet', p.sources.join(' ')].map(cell).join(','))
+  const rows = plans.map((p) => [p.name, p.website, p.prep ? STATUS_LABEL[p.prep.status] : '', p.prep?.strategy ?? '', `${p.readiness.found}/${p.readiness.of}`, p.headline, p.support, p.cta, p.offer, p.phone, p.product, p.service, p.productsWithPhoto, p.picks.find((x) => x.role === 'logo')?.url, ['product-1', 'product-2', 'product-3'].map((k) => photo(p, k)).filter(Boolean).join(' '), photo(p, 'service'), photo(p, 'background'), photo(p, 'opening'), photo(p, 'closing'), p.brand.colors.join(' '), p.brand.headingFont, p.brand.bodyFont, p.brand.tone, p.speech.map((v) => `${v.label}: ${v.value}`).join('; '), p.videos.map((v) => v.title).join(' | '), p.price, p.link, p.benefits.join(' | '), p.footage.status === 'missing' || p.footage.status === 'source' ? `${p.footage.status === 'missing' ? 'none' : 'source video'}: ${p.footage.reason}` : `${p.footage.status}: ${p.footage.video?.url}`, p.problems.join('; '), p.landingPage.ready ? `ready: ${p.landingPage.includes.join(', ')}` : 'not enough yet', p.sources.join(' ')].map(cell).join(','))
   return [head.join(','), ...rows].join('\r\n') + '\r\n'
 }

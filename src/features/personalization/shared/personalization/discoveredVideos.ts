@@ -107,7 +107,8 @@ export function videosForSelection(videos: readonly DiscoveredVideo[], productSe
   return { own, general, unavailableFor, chosen }
 }
 
-export type VideoRecommendationStatus = 'selected_item' | 'general' | 'missing'
+/** `source`: the business published nothing usable, so the campaign's own source video is kept as it is (only said by a bulk plan, which knows the source video). */
+export type VideoRecommendationStatus = 'selected_item' | 'general' | 'source' | 'missing'
 export interface VideoRecommendation { status: VideoRecommendationStatus; video: DiscoveredVideo | null; reason: string }
 
 /**
