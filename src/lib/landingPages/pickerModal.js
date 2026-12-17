@@ -9,6 +9,7 @@
 // `doneLabel` adds a button on the "Page saved" screen that just closes.
 // Edit only (Video Outreach, where the page belongs to the video): `onEdit(data)` with `template` and `data` opens
 // straight in the editor; "Save page" hands back the edited page and closes. Nothing is saved in Video Pages.
+import { peekSalesHandoff, clearSalesHandoff, applyPageCopyToEditor } from '../smartsales/handoffs.ts';
 import { supabase, primeSupabaseIdentity, getClerkUserId } from '../supabase.js';
 import { uploadFileToSupabase } from '../uploadService.js';
 import { listBrands } from '../brandStore.js';
@@ -140,6 +141,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
   let editor = null;
   let data = startData && typeof startData === 'object' ? JSON.parse(JSON.stringify(startData)) : null;
   let saved = null;
+  let createdFor = null; // { key, row }: the draft a failed save already created, so Save again does not make a second one
   let chosen = null;
   const state = { q: '', chip: 'all' };
   let back = null; // where the video chooser returns to: () => showGrid() or the editor
@@ -173,7 +175,9 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
   function onKey(e) {
     if (e.key === 'Escape') {
       e.stopPropagation();
-      if (view === 'edit' && !busy && !onEdit) showGrid();
+      // A save is running: leaving now would orphan it (the confirm and the publish would land with no window). Same rule as Back and Change video.
+      if (busy) return;
+      if (view === 'edit' && !onEdit) showGrid();
       else if (view === 'video' && src && back) back();
       else close();
       return;
@@ -187,7 +191,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
   document.addEventListener('keydown', onKey, true);
-  overlay.addEventListener('mousedown', (e) => { if (e.target === overlay && view !== 'edit') close(); });
+  overlay.addEventListener('mousedown', (e) => { if (e.target === overlay && view !== 'edit' && !busy) close(); });
 
   const setHead = (title, extras = []) => {
     head.replaceChildren();
@@ -214,7 +218,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
     const x = el('button', BTN, '✕');
     x.type = 'button';
     x.setAttribute('aria-label', 'Close');
-    x.addEventListener('click', close);
+    x.addEventListener('click', () => { if (busy) return; close(); });
     head.appendChild(x);
   };
 
@@ -408,6 +412,24 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
     } else {
       data = defaultConfig(chosen.id, { title: src?.title || '', brand: brandDefaults() }).editor;
     }
+    // "Use as Video Pages copy" from SmartSales AI: the customer's own approved pitch fills the hero's text (the editor still edits
+    // everything). One local slot, cleared once used so a later page never picks up the same copy by accident.
+    let salesNote = null;
+    if (!same) {
+      try {
+        const copy = peekSalesHandoff('page-copy');
+        if (copy) {
+          const r = applyPageCopyToEditor(data, copy);
+          if (r.applied.length) {
+            data = r.data;
+            clearSalesHandoff('page-copy');
+            salesNote = el('div', 'px-4 md:px-6 pt-1 text-xs', `From your SmartSales AI pitch for ${copy.businessName}: ${r.applied.join(', ')} filled in. Check it before you save.`);
+            salesNote.dataset.smartsalesCopyNote = '';
+            salesNote.style.cssText = 'color:var(--lp-accent, #d9ff00)';
+          }
+        }
+      } catch { /* the hand-off is optional: the page opens with its normal text */ }
+    }
     const previewTokens = sel.length ? customerTokens(sel[0]) : SAMPLE_TOKENS;
     view = 'edit';
     msg.textContent = '';
@@ -430,7 +452,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
       if (withBrand || withImage) {
         const undo = el('button', '', 'Use the plain design'); undo.type = 'button';
         undo.style.cssText = 'background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;font-size:12px';
-        undo.addEventListener('click', () => showEdit(templateId, { plain: true }));
+        undo.addEventListener('click', () => { if (busy) return; showEdit(templateId, { plain: true }); });
         note.appendChild(undo);
       }
       noteEl = note;
@@ -449,7 +471,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
     // video slot on the page (it is saved to the account first if its link is temporary).
     const trayHost = el('div');
     trayHost.dataset.contentTrayHost = '';
-    body.replaceChildren(...[hint, noteEl, onEdit ? null : trayHost, aiPanel, host].filter(Boolean));
+    body.replaceChildren(...[hint, noteEl, salesNote, onEdit ? null : trayHost, aiPanel, host].filter(Boolean));
     async function refreshTray() {
       trayHost.replaceChildren();
       if (onEdit || !tray.length || view !== 'edit') return;
@@ -486,6 +508,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
           const v = sel.value;
           sel.value = '';
           if (!v || busy) return;
+          busy = true;   // Escape, Back, ✕ and Save wait for the placement, so it never lands on a closed or swapped editor
           sel.disabled = true; msg.style.color = ''; msg.textContent = 'Saving to your account…';
           try {
             if (v === '__main') {
@@ -503,7 +526,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
           } catch (err) {
             msg.textContent = err?.message || 'Could not place that.';
             sel.disabled = false;
-          }
+          } finally { busy = false; }
         });
         card.append(thumb, box('div', 'overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px;opacity:.75', item.title || ''), sel);
         strip.appendChild(card);
@@ -551,7 +574,16 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
       try {
         await primeSupabaseIdentity();
         const create = deps.createPageFromVideo || createPageFromVideo;
-        const row = await create(supabase, src, { template: chosen.id, brand: withBrand ? brandForConfig(one) : brandDefaults(), deps: { upload }, onStep: (l) => { saveBtn.textContent = `${l}…`; } });
+        // A retry after a later step failed must reuse the draft already created for this video and design, not insert a second one.
+        // The brand is part of the key: the page keeps the brand it was created with, so switching to the plain design must make a new page.
+        const brand = withBrand ? brandForConfig(one) : brandDefaults();
+        const key = `${src.url}|${chosen.id}|${JSON.stringify(brand)}`;
+        let row = createdFor?.key === key ? createdFor.row : null;
+        if (!row) {
+          createdFor = null;
+          row = await create(supabase, src, { template: chosen.id, brand, deps: { upload }, onStep: (l) => { saveBtn.textContent = `${l}…`; } });
+          createdFor = { key, row };
+        }
         // Placed studio items still have temporary provider links: store them and swap the links before the page is saved.
         saveBtn.textContent = 'Saving pictures…';
         const persisted = await persistTrayMedia(sanitizeEditorData(data) || row.config?.editor, { tray, upload });
@@ -576,6 +608,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
             } catch (err) { saved.mediaWarning = `${saved.mediaWarning ? `${saved.mediaWarning} ` : ''}The page is saved as a draft, but could not be published: ${err?.message || 'try Publish and copy link'}.`; }
           }
         }
+        createdFor = null;   // fully saved: the next save is a new page
         busy = false;
         try { onPick?.(saved); } catch { /* caller bug */ }
         showDone();
@@ -620,6 +653,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
         const samples = tpl ? sampleSections(saved.page?.config?.editor, tpl.editorData, tpl.sampleTypes || []) : [];
         if (samples.length && !window.confirm(`${samples.length} section${samples.length === 1 ? ' still uses' : 's still use'} sample content (made-up names, numbers or quotes). Publish anyway?`)) return;
         b.disabled = true;
+        busy = true;   // Escape and ✕ wait for the publish, so the result never lands on a closed window
         try {
           const page = await (deps.updatePage || updatePage)(supabase, saved.id, { published: true });
           saved = { ...saved, published: !!page.published, page };
@@ -627,18 +661,20 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
           await copy();
           showDone();
         } catch (err) { b.disabled = false; msg.textContent = err?.message || 'Could not publish'; }
+        finally { busy = false; }
       });
       row.appendChild(b);
     }
     const open = el('button', BTN, 'Open in Video Pages');
     open.type = 'button';
     open.addEventListener('click', async () => {
+      if (busy) return;
       close();
       try { const { openMyVideoPages } = await import('../../components/modals/MyVideoPagesModal.js'); openMyVideoPages({ zIndex: zIndex + 100 }); } catch { showToast('Open My Video Pages from the Library.', 'info', 3000); }
     });
     const done = el('button', doneLabel ? BTN_PRIMARY : BTN, doneLabel || 'Done');
     done.type = 'button';
-    done.addEventListener('click', close);
+    done.addEventListener('click', () => { if (busy) return; close(); });
     row.append(open, done);
     box.append(note, row);
     body.replaceChildren(box);

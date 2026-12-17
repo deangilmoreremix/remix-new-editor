@@ -1,0 +1,335 @@
+// @vitest-environment jsdom
+/**
+ * The SmartSales AI page has no sign-in page. Visitors and people who have not bought it get a locked preview whose actions open the
+ * shared UpgradePrompt; buyers see the preview while netlify/functions/smartsales-session.js returns their signed URL and the pod
+ * wakes, then their workspace replaces it. The academy and the industry library are readable without the plan; practising from either
+ * asks for it. These tests fake Clerk, the function and the UpgradePrompt (no network).
+ */
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+
+vi.mock('../lib/studioChrome.js', () => ({ mountStudioChrome: vi.fn() }));
+vi.mock('../lib/clerkInit.js', () => ({ ensureClerkLoaded: vi.fn(async () => window.Clerk) }));
+vi.mock('../components/UpgradePrompt.js', () => ({ default: vi.fn(async () => false) }));
+vi.mock('../lib/smartsalesKeySync.js', () => ({
+  installSmartSalesKeySync: vi.fn(() => ({ run: vi.fn(), stop: vi.fn() })),
+}));
+
+import UpgradePrompt from '../components/UpgradePrompt.js';
+
+const POD = 'https://smartsales.smartvid.app';
+const URL1 = `${POD}/api/host/sso/exchange?token=abc&brand=remix`;
+const flush = async (n = 5) => { for (let i = 0; i < n; i++) await new Promise((r) => setTimeout(r, 0)); };
+let page;
+
+/** A fake Clerk: `features` are the billing features in the session, `legacy` sets legacy access. */
+function fakeClerk({ signedIn = true, features = [], legacy = false } = {}) {
+  const listeners = new Set();
+  const clerk = {
+    loaded: true,
+    listeners,
+    user: null,
+    session: null,
+    addListener(cb) { listeners.add(cb); return () => listeners.delete(cb); },
+    emit() { for (const cb of [...listeners]) cb({ user: clerk.user, session: clerk.session }); },
+    signIn({ features: f = [], legacy: l = false } = {}) {
+      clerk.user = { id: 'user_1', publicMetadata: l ? { legacy_access: true } : {} };
+      clerk.session = { getToken: vi.fn(async () => 'clerk-jwt'), checkAuthorization: ({ feature }) => f.includes(feature) };
+    },
+    signOut() { clerk.user = null; clerk.session = null; },
+  };
+  if (signedIn) clerk.signIn({ features, legacy });
+  return clerk;
+}
+const respond = (status, body) => vi.fn(async () => ({ ok: status === 200, status, json: async () => body }));
+
+// The hosted app starts only when the Advanced AI tab is opened (lazy backend), so most tests open it first.
+async function mount({ openAdvanced = true } = {}) {
+  const { SmartSalesPage } = await import('../components/SmartSalesPage.js');
+  page = SmartSalesPage();
+  document.body.appendChild(page);
+  await flush();
+  if (openAdvanced) {
+    tab('practice').click();
+    await flush();
+  }
+  return page;
+}
+const preview = () => page.querySelector('[data-smartsales-preview]');
+const status = () => page.querySelector('[data-smartsales-status]')?.textContent;
+const frame = () => page.querySelector('iframe');
+const tab = (id) => page.querySelector(`#ssai-tab-${id}`);
+const panel = (id) => page.querySelector(`#ssai-panel-${id}`);
+const upgradePrompt = () => UpgradePrompt;
+
+beforeEach(() => {
+  document.body.innerHTML = '';
+  window.history.replaceState({}, '', '/smartsales');
+  UpgradePrompt.mockReset();
+  UpgradePrompt.mockResolvedValue(false);
+});
+afterEach(() => { page?.cleanup?.(); delete window.Clerk; vi.unstubAllGlobals(); });
+
+describe('SmartSalesPage: visitors and people who have not bought it', () => {
+  it('shows a locked preview: no sign-in form, no server call, no frame', async () => {
+    window.Clerk = fakeClerk({ signedIn: false });
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    await mount();
+    expect(preview()).not.toBeNull();
+    expect(status()).toBe('Preview — unlock SmartSales AI to practise calls');
+    expect(page.querySelector('input[type="password"], input[type="email"], form')).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(frame()).toBeNull();
+  });
+
+  it('opens the UpgradePrompt for SmartSales AI when a visitor clicks the preview action', async () => {
+    window.Clerk = fakeClerk({ signedIn: false });
+    vi.stubGlobal('fetch', vi.fn());
+    await mount();
+    const action = preview().querySelector('[data-preview-action="unlock"]');
+    expect(action).not.toBeNull();
+    action.click();
+    await flush();
+    expect(upgradePrompt()).toHaveBeenCalledWith(expect.objectContaining({ feature: 'SmartSales AI', title: 'Unlock SmartSales AI' }));
+  });
+
+  it('keeps the academy and the practice library readable, but practising asks for the plan', async () => {
+    window.Clerk = fakeClerk({ signedIn: false });
+    vi.stubGlobal('fetch', vi.fn());
+    await mount();
+    expect(panel('academy').textContent.length).toBeGreaterThan(100);
+    expect(panel('library').textContent.length).toBeGreaterThan(100);
+    const practiceButton = panel('academy').querySelector('[data-practice-start], [data-lesson-practise]');
+    if (practiceButton) {
+      practiceButton.click();
+      await flush();
+      expect(upgradePrompt()).toHaveBeenCalled();
+    }
+    expect(frame()).toBeNull();
+  });
+
+  it('treats a signed-in account without the feature as locked, including a near-miss feature', async () => {
+    window.Clerk = fakeClerk({ features: ['smartsalesai_pro', 'smartvideo_full_access'] });
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    await mount();
+    expect(preview()).not.toBeNull();
+    expect(status()).toMatch(/Preview/);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('SmartSalesPage: buyers', () => {
+  it('requests the session and mounts the returned URL', async () => {
+    window.Clerk = fakeClerk({ features: ['smartsalesai'] });
+    const fetchMock = respond(200, { url: URL1 });
+    vi.stubGlobal('fetch', fetchMock);
+    await mount();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('/.netlify/functions/smartsales-session');
+    expect(init.method).toBe('POST');
+    expect(init.headers.Authorization).toBe('Bearer clerk-jwt');
+    expect(status()).toBe('Opening your SmartSales AI workspace…');
+    expect(frame()).not.toBeNull();
+    expect(frame().src).toBe(URL1);
+    expect(frame().getAttribute('allow')).toMatch(/microphone/);
+  });
+
+  it('drops the preview once the workspace has loaded', async () => {
+    window.Clerk = fakeClerk({ features: ['smartsalesai'] });
+    vi.stubGlobal('fetch', respond(200, { url: URL1 }));
+    await mount();
+    frame().dispatchEvent(new window.Event('load'));
+    await flush();
+    expect(preview()).toBeNull();
+  });
+
+  it('stops saying the workspace is opening once it has loaded', async () => {
+    window.Clerk = fakeClerk({ features: ['smartsalesai'] });
+    vi.stubGlobal('fetch', respond(200, { url: URL1 }));
+    await mount();
+    expect(page.querySelector('[data-smartsales-status]').textContent).toMatch(/opening/i);
+    frame().dispatchEvent(new window.Event('load'));
+    await flush();
+    expect(page.querySelector('[data-smartsales-status]').textContent).not.toMatch(/opening/i);
+  });
+
+  it('fills the page so the hosted app is not squeezed to the tab bar', async () => {
+    window.Clerk = fakeClerk({ features: ['smartsalesai'] });
+    vi.stubGlobal('fetch', respond(200, { url: URL1 }));
+    await mount();
+    const root = page.querySelector('.ssai');
+    expect(root.style.flexGrow).toBe('1');
+    expect(root.style.flexBasis).toMatch(/^0/);
+    expect(root.style.minHeight).toMatch(/^0/);
+  });
+
+  it('lets the long panels scroll and pads the plain views', async () => {
+    window.Clerk = fakeClerk({ features: ['smartsalesai'] });
+    vi.stubGlobal('fetch', respond(200, { url: URL1 }));
+    await mount();
+    const css = [...document.querySelectorAll('style')].map((n) => n.textContent).join('\n');
+    expect(css).toMatch(/\.ssai-panel\{overflow-y:auto\}/);
+    expect(css).toMatch(/#ssai-panel-academy,#ssai-panel-library\{padding:16px 20px\}/);
+  });
+
+  it('allows legacy access without the billing feature', async () => {
+    window.Clerk = fakeClerk({ legacy: true });
+    const fetchMock = respond(200, { url: URL1 });
+    vi.stubGlobal('fetch', fetchMock);
+    await mount();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(frame()).not.toBeNull();
+  });
+
+  it('falls back to the locked preview when the server says not_entitled', async () => {
+    window.Clerk = fakeClerk({ features: ['smartsalesai'] });
+    vi.stubGlobal('fetch', respond(403, { error: 'not_entitled' }));
+    await mount();
+    expect(frame()).toBeNull();
+    expect(status()).toBe('Preview — unlock SmartSales AI to practise calls');
+  });
+
+  it('explains an unverified email and offers Retry', async () => {
+    window.Clerk = fakeClerk({ features: ['smartsalesai'] });
+    vi.stubGlobal('fetch', respond(403, { error: 'email_not_verified' }));
+    await mount();
+    expect(status()).toMatch(/Confirm your email address/);
+    const retry = page.querySelector('[data-smartsales-retry]');
+    expect(retry.hidden).toBe(false);
+    vi.stubGlobal('fetch', respond(200, { url: URL1 }));
+    retry.click();
+    await flush();
+    expect(frame()).not.toBeNull();
+  });
+
+  it('shows a recoverable error on a network failure, then Retry works', async () => {
+    window.Clerk = fakeClerk({ features: ['smartsalesai'] });
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
+    await mount();
+    expect(status()).toMatch(/Could not open/);
+    expect(page.querySelector('[data-smartsales-retry]').hidden).toBe(false);
+    vi.stubGlobal('fetch', respond(200, { url: URL1 }));
+    page.querySelector('[data-smartsales-retry]').click();
+    await flush();
+    expect(frame()).not.toBeNull();
+  });
+
+  it('never lets a stale request open a workspace after sign-out', async () => {
+    window.Clerk = fakeClerk({ features: ['smartsalesai'] });
+    let resolve;
+    vi.stubGlobal('fetch', vi.fn(() => new Promise((r) => { resolve = r; })));
+    await mount();
+    window.Clerk.signOut();
+    window.Clerk.emit();
+    await flush();
+    resolve({ ok: true, status: 200, json: async () => ({ url: URL1 }) });
+    await flush();
+    expect(frame()).toBeNull();
+  });
+});
+
+describe('SmartSalesPage: tabs and deep links', () => {
+  it('switches tabs by click and by arrow keys', async () => {
+    window.Clerk = fakeClerk({ signedIn: false });
+    vi.stubGlobal('fetch', vi.fn());
+    await mount({ openAdvanced: false });
+    expect(tab('free').getAttribute('aria-selected')).toBe('true');
+    tab('academy').click();
+    await flush();
+    expect(tab('academy').getAttribute('aria-selected')).toBe('true');
+    expect(panel('academy').hidden).toBe(false);
+    expect(panel('free').hidden).toBe(true);
+    tab('academy').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(tab('library').getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('opens the academy for intent=academy and the library for intent=industry', async () => {
+    window.Clerk = fakeClerk({ signedIn: false });
+    vi.stubGlobal('fetch', vi.fn());
+    window.history.replaceState({}, '', '/smartsales?intent=academy&lessonId=l04');
+    page = (await import('../components/SmartSalesPage.js')).SmartSalesPage();
+    document.body.appendChild(page);
+    await flush();
+    expect(tab('academy').getAttribute('aria-selected')).toBe('true');
+
+    page.cleanup();
+    document.body.innerHTML = '';
+    window.history.replaceState({}, '', '/smartsales?intent=industry&industryId=dentists');
+    page = (await import('../components/SmartSalesPage.js')).SmartSalesPage();
+    document.body.appendChild(page);
+    await flush();
+    expect(tab('library').getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('forwards the deep-link context to the app URL', async () => {
+    window.Clerk = fakeClerk({ features: ['smartsalesai'] });
+    vi.stubGlobal('fetch', respond(200, { url: URL1 }));
+    window.history.replaceState({}, '', '/smartsales?intent=practice&source=leadfinder&businessId=biz_42');
+    page = (await import('../components/SmartSalesPage.js')).SmartSalesPage();
+    document.body.appendChild(page);
+    await flush();
+    const src = new URL(frame().src);
+    expect(src.searchParams.get('source')).toBe('leadfinder');
+    expect(src.searchParams.get('businessId')).toBe('biz_42');
+    expect(src.searchParams.get('token')).toBe('abc');
+  });
+});
+
+describe('SmartSalesPage: security', () => {
+  it('ignores a reauth message from another origin', async () => {
+    window.Clerk = fakeClerk({ features: ['smartsalesai'] });
+    const fetchMock = respond(200, { url: URL1 });
+    vi.stubGlobal('fetch', fetchMock);
+    await mount();
+    const before = fetchMock.mock.calls.length;
+    window.dispatchEvent(new window.MessageEvent('message', { data: { type: 'smartsales:reauth' }, origin: 'https://evil.test', source: null }));
+    await flush();
+    expect(fetchMock.mock.calls.length).toBe(before);
+  });
+
+  it('removes its global listener on cleanup', async () => {
+    window.Clerk = fakeClerk({ signedIn: false });
+    vi.stubGlobal('fetch', vi.fn());
+    const remove = vi.spyOn(window, 'removeEventListener');
+    await mount();
+    page.cleanup();
+    expect(remove).toHaveBeenCalledWith('message', expect.any(Function));
+    remove.mockRestore();
+  });
+});
+
+describe('SmartSalesPage: lazy hosted app and browser-only panels', () => {
+  it('makes no session request and mounts no frame until Advanced AI is opened', async () => {
+    window.Clerk = fakeClerk({ features: ['smartsalesai'] });
+    const fetchMock = respond(200, { url: URL1 });
+    vi.stubGlobal('fetch', fetchMock);
+    await mount({ openAdvanced: false });
+    expect(tab('free').getAttribute('aria-selected')).toBe('true');
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(frame()).toBeNull();
+    tab('practice').click();
+    await flush();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(frame()).not.toBeNull();
+  });
+
+  it('shows an unlock card instead of the free practice for someone without the plan', async () => {
+    window.Clerk = fakeClerk({ signedIn: false });
+    vi.stubGlobal('fetch', vi.fn());
+    await mount({ openAdvanced: false });
+    expect(page.querySelector('[data-smartsales-locked="free"]')).not.toBeNull();
+    expect(page.querySelector('[data-smartsales-local]')).toBeNull();
+  });
+
+  it('mounts the React free practice for a buyer without any network request', async () => {
+    window.Clerk = fakeClerk({ features: ['smartsalesai'] });
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    await mount({ openAdvanced: false });
+    await vi.waitFor(() => expect(page.querySelector('[data-smartsales-local]')).not.toBeNull(), { timeout: 15000 });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(frame()).toBeNull();
+  });
+});

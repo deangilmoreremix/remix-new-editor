@@ -37,4 +37,21 @@ export const ENTRIES: Record<string, HelpEntry> = {
   'share delete analytics': e('Delete all analytics', 'Erase the viewer data for this video.', 'Permanently deletes the sessions, events and daily totals collected for this video. Alerts and leads are kept. It cannot be undone.', ['Press the button.', 'Confirm when asked.']),
 };
 
-export const CLIPS: Record<string, string> = {};
+// Demo clip recorded on production. Push was left off while recording, so the test notification card has no clip.
+export const CLIPS: Record<string, string> = {
+  'alerts group alert': 'alert-preferences',
+  'alerts group push': 'alert-preferences',
+  'alerts type alert': 'alert-preferences',
+  'alerts type push': 'alert-preferences',
+  'alerts quiet enable': 'alert-preferences',
+  'alerts quiet from': 'alert-preferences',
+  'alerts quiet until': 'alert-preferences',
+  'alerts quiet zone': 'alert-preferences',
+  'alerts quiet summary': 'alert-preferences',
+  'alerts interest threshold': 'alert-preferences',
+  'alerts hot prospect score': 'alert-preferences',
+  'alerts digest': 'alert-preferences',
+  'alerts save': 'alert-preferences',
+  'alerts push toggle': 'alert-preferences',
+  'alerts push pref': 'alert-preferences',
+};

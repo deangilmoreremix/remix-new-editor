@@ -236,6 +236,21 @@ export function compileThumbnail(tpl: ThumbTemplate, d: ThumbData, o: CompileOpt
     add({ ...b, x: W - w - Math.round(W * 0.03), y: H - h - Math.round(H * 0.035), w, h, label: duration, fill: 'rgba(0,0,0,0.78)', stroke: 'rgba(0,0,0,0)', strokeWidth: 0, name: 'Duration' })
   }
 
+  /** Co-branded thumbnails carry the sender's logo as a small plate in the bottom-left corner, over everything else. */
+  const coBrandBadge = () => {
+    const url = d.coLogoUrl
+    if (!url) return
+    const k = o.assetSizes?.[url]
+    const asp = k && k.h > 0 ? k.w / k.h : 1
+    const h = Math.round(H * (tall ? 0.05 : 0.085)), pad = Math.round(h * 0.14)
+    const w = Math.max(h, Math.min(Math.round(h * asp), Math.round(W * 0.22)))
+    const box = R_(Math.round(W * 0.03), H - h - pad * 2 - Math.round(H * 0.035), w + pad * 2, h + pad * 2)
+    rect(box, { fill: 'rgba(255,255,255,0.94)', radius: 0.2, shadow: { color: 'rgba(0,0,0,0.3)', blur: Math.round(h * 0.3), offsetX: 0, offsetY: Math.round(h * 0.1) }, name: 'Sender logo plate' })
+    const s = size(url, fallbackSize.logo)
+    const base = makeImageLayer(project, url, s.w, s.h, 'logo')
+    add({ ...base, x: box.x + pad, y: box.y + pad, w, h, rotation: 0, fit: 'contain', name: 'Sender logo' } as ImageLayer)
+  }
+
   // ---- mockups
   const grp = (cx: number, cy: number, deg: number) => (r: R): R & { rotation: number } => {
     const a = (deg * Math.PI) / 180
@@ -336,6 +351,7 @@ export function compileThumbnail(tpl: ThumbTemplate, d: ThumbData, o: CompileOpt
     stdText('subtitle', subtitle, zone.sub, { color: tpl.look === 'follow-up' ? ink : accent, fontWeight: 800, ...(zone.subExtra ?? {}) })
   }
   durationBadge()
+  coBrandBadge()
   // Report every needed picture that is absent, whether or not this layout drew a placeholder for it.
   for (const s of tpl.needs) if (!has(s) && !missing.includes(s)) missing.push(s)
   return { project, text: { headline, subtitle, badge }, used, missing, animation: tpl.animation ?? null, slotLayers, playLayers }
@@ -362,6 +378,10 @@ export function animationFrames(c: Compiled, count: number, opts: { backgrounds?
       if (kind === 'presenter-bob' && (c.slotLayers.presenter === l.id)) return { ...l, y: l.y - c.project.height * 0.02 * phase }
       if (kind === 'website-pan' && c.slotLayers.screenshot === l.id) return { ...l, y: l.y - c.project.height * 0.015 * phase }
       if (kind === 'greeting-sweep' && l.kind === 'text' && l.name === 'Headline') return { ...l, opacity: 1 - 0.12 * phase }
+      // These start from the plain, fully readable design (phase 0), so the first frame is still the static fallback.
+      if (kind === 'headline-pop' && l.kind === 'text' && l.name === 'Headline') { const k = 1 + 0.06 * phase; return { ...l, fontSize: l.fontSize * k, w: l.w * k, h: l.h * k } as Layer }
+      if (kind === 'headline-drift' && l.kind === 'text' && (l.name === 'Headline' || l.name === 'Subtitle')) return { ...l, x: l.x + c.project.width * 0.012 * phase }
+      if (kind === 'badge-bounce' && l.name === 'Badge') return { ...l, y: l.y - c.project.height * 0.025 * phase }
       return l
     }) }
   })

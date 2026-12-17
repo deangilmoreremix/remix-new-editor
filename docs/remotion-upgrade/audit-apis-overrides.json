@@ -1,0 +1,574 @@
+{
+ "exports": {
+  "remotion:Audio": {
+   "class": "not-relevant",
+   "note": "Deprecated/legacy media components; personalization renders audio/video with @remotion/media (Audio, Video)"
+  },
+  "remotion:Video": {
+   "class": "not-relevant",
+   "note": "Deprecated/legacy media components; personalization renders audio/video with @remotion/media (Audio, Video)"
+  },
+  "remotion:Html5Audio": {
+   "class": "not-relevant",
+   "note": "Deprecated/legacy media components; personalization renders audio/video with @remotion/media (Audio, Video)"
+  },
+  "remotion:Html5Video": {
+   "class": "not-relevant",
+   "note": "Deprecated/legacy media components; personalization renders audio/video with @remotion/media (Audio, Video)"
+  },
+  "remotion:OffthreadVideo": {
+   "class": "not-relevant",
+   "note": "Server-render video component; personalization uses @remotion/media Video. Web-renderer acceptance of OffthreadVideo was not tested here"
+  },
+  "remotion:Config": {
+   "class": "not-relevant",
+   "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps"
+  },
+  "remotion:getInputProps": {
+   "class": "not-relevant",
+   "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps"
+  },
+  "remotion:getStaticFiles": {
+   "class": "not-relevant",
+   "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps"
+  },
+  "remotion:watchStaticFile": {
+   "class": "not-relevant",
+   "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps"
+  },
+  "remotion:VERSION": {
+   "class": "not-relevant",
+   "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps"
+  },
+  "remotion:Experimental": {
+   "class": "not-relevant",
+   "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps"
+  },
+  "remotion:OverrideIdsToNodePathsGettersContext": {
+   "class": "not-relevant",
+   "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps"
+  },
+  "remotion:OverrideIdsToNodePathsSettersContext": {
+   "class": "not-relevant",
+   "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps"
+  },
+  "remotion:assertValidInterpolateEasingOption": {
+   "class": "not-relevant",
+   "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps"
+  },
+  "remotion:assertValidInterpolatePosterizeOption": {
+   "class": "not-relevant",
+   "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps"
+  },
+  "remotion:absoluteFillSchema": {
+   "class": "not-relevant",
+   "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps"
+  },
+  "remotion:useIsInsideNonPremountFreeze": {
+   "class": "not-relevant",
+   "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps"
+  },
+  "remotion:Still": {
+   "class": "not-relevant",
+   "note": "Still compositions are not used; stills are produced with renderStillOnWeb on the normal composition"
+  },
+  "remotion:Folder": {
+   "class": "not-relevant",
+   "note": "Studio sidebar grouping only"
+  },
+  "remotion:FolderContext": {
+   "class": "not-relevant",
+   "note": "Studio sidebar grouping only"
+  },
+  "remotion:Loop": {
+   "class": "custom-equivalent",
+   "note": "Audio loop is computed in preview/audioMix.ts; Lottie loop in LottieLayer; no <Loop> wrapper"
+  },
+  "remotion:random": {
+   "class": "custom-equivalent",
+   "note": "Film grain seeds per frame in LookLayers; no random() calls"
+  },
+  "remotion:HtmlInCanvas": {
+   "class": "missing",
+   "note": "HTML-in-canvas / effect pipeline not evaluated against the web-renderer in this change"
+  },
+  "remotion:isHtmlInCanvasSupported": {
+   "class": "missing",
+   "note": "HTML-in-canvas / effect pipeline not evaluated against the web-renderer in this change"
+  },
+  "remotion:getHtmlInCanvasUnsupportedMessage": {
+   "class": "missing",
+   "note": "HTML-in-canvas / effect pipeline not evaluated against the web-renderer in this change"
+  },
+  "remotion:HTML_IN_CANVAS_UNSUPPORTED_MESSAGE": {
+   "class": "missing",
+   "note": "HTML-in-canvas / effect pipeline not evaluated against the web-renderer in this change"
+  },
+  "remotion:createEffect": {
+   "class": "missing",
+   "note": "HTML-in-canvas / effect pipeline not evaluated against the web-renderer in this change"
+  },
+  "remotion:createEffectImplementation": {
+   "class": "missing",
+   "note": "HTML-in-canvas / effect pipeline not evaluated against the web-renderer in this change"
+  },
+  "remotion:AnimatedImage": {
+   "class": "missing",
+   "note": "No personalization feature built on it (see capability matrix for the related feature row)"
+  },
+  "remotion:CanvasImage": {
+   "class": "missing",
+   "note": "No personalization feature built on it (see capability matrix for the related feature row)"
+  },
+  "remotion:Solid": {
+   "class": "missing",
+   "note": "No personalization feature built on it (see capability matrix for the related feature row)"
+  },
+  "remotion:Interactive": {
+   "class": "missing",
+   "note": "No personalization feature built on it (see capability matrix for the related feature row)"
+  },
+  "remotion:Track": {
+   "class": "missing",
+   "note": "No personalization feature built on it (see capability matrix for the related feature row)"
+  },
+  "remotion:IFrame": {
+   "class": "missing",
+   "note": "No personalization feature built on it (see capability matrix for the related feature row)"
+  },
+  "remotion:prefetch": {
+   "class": "missing",
+   "note": "No personalization feature built on it (see capability matrix for the related feature row)"
+  },
+  "remotion:useBufferState": {
+   "class": "missing",
+   "note": "No personalization feature built on it (see capability matrix for the related feature row)"
+  },
+  "remotion:usePixelDensity": {
+   "class": "missing",
+   "note": "No personalization feature built on it (see capability matrix for the related feature row)"
+  },
+  "remotion:MediaPlaybackError": {
+   "class": "missing",
+   "note": "No personalization feature built on it (see capability matrix for the related feature row)"
+  },
+  "remotion:measureSpring": {
+   "class": "missing",
+   "note": "No personalization feature built on it (see capability matrix for the related feature row)"
+  },
+  "remotion:Artifact": {
+   "class": "missing",
+   "note": "No personalization feature built on it (see capability matrix for the related feature row)"
+  },
+  "@remotion/player:PlayerInternals": {
+   "class": "not-relevant",
+   "note": "Internal API"
+  },
+  "@remotion/layout-utils:fitText": {
+   "class": "custom-equivalent",
+   "note": "preview/textLayout.ts layoutText bisects on measureText with role limits and an injectable measurer; official functions not called"
+  },
+  "@remotion/layout-utils:fitTextOnNLines": {
+   "class": "custom-equivalent",
+   "note": "preview/textLayout.ts layoutText bisects on measureText with role limits and an injectable measurer; official functions not called"
+  },
+  "@remotion/layout-utils:fillTextBox": {
+   "class": "custom-equivalent",
+   "note": "preview/textLayout.ts layoutText bisects on measureText with role limits and an injectable measurer; official functions not called"
+  },
+  "@remotion/fonts:loadFont": {
+   "class": "custom-equivalent",
+   "note": "templates/brandFont.ts + embeddedFontRegistry load fonts (FontFace); only the timeline editor imports loadFont"
+  },
+  "@remotion/google-fonts:getAvailableFonts": {
+   "class": "custom-equivalent",
+   "note": "fontRecommend.ts + brandFont.ts choose and load fonts from the bundled/brand catalog"
+  },
+  "@remotion/light-leaks:lightLeak": {
+   "class": "missing",
+   "note": "Look panel uses the deprecated <LightLeak> component; the lightLeak() effect was not evaluated"
+  },
+  "@remotion/light-leaks:lightLeakEffectSchema": {
+   "class": "missing",
+   "note": "Look panel uses the deprecated <LightLeak> component; the lightLeak() effect was not evaluated"
+  },
+  "@remotion/light-leaks:LightLeakInternals": {
+   "class": "missing",
+   "note": "Look panel uses the deprecated <LightLeak> component; the lightLeak() effect was not evaluated"
+  },
+  "@remotion/lottie:getLottieMetadata": {
+   "class": "custom-equivalent",
+   "note": "preview/lottie.ts validateLottie reads fr/w/h/ip/op itself"
+  },
+  "@remotion/media:experimental_Audio": {
+   "class": "not-relevant",
+   "note": "Experimental/internal"
+  },
+  "@remotion/media:experimental_Video": {
+   "class": "not-relevant",
+   "note": "Experimental/internal"
+  },
+  "@remotion/media:AudioForPreview": {
+   "class": "not-relevant",
+   "note": "Experimental/internal"
+  },
+  "@remotion/media:getTargetSampleRate": {
+   "class": "not-relevant",
+   "note": "Experimental/internal"
+  },
+  "@remotion/media-utils:getAudioData": {
+   "class": "custom-equivalent",
+   "note": "AudioPanel decodes with Web Audio for the waveform and file length (stored as fileDuration); image sizes via imageLoadProbe"
+  },
+  "@remotion/media-utils:getAudioDuration": {
+   "class": "custom-equivalent",
+   "note": "AudioPanel decodes with Web Audio for the waveform and file length (stored as fileDuration); image sizes via imageLoadProbe"
+  },
+  "@remotion/media-utils:getAudioDurationInSeconds": {
+   "class": "custom-equivalent",
+   "note": "AudioPanel decodes with Web Audio for the waveform and file length (stored as fileDuration); image sizes via imageLoadProbe"
+  },
+  "@remotion/media-utils:getVideoMetadata": {
+   "class": "custom-equivalent",
+   "note": "AudioPanel decodes with Web Audio for the waveform and file length (stored as fileDuration); image sizes via imageLoadProbe"
+  },
+  "@remotion/media-utils:getWaveformPortion": {
+   "class": "custom-equivalent",
+   "note": "AudioPanel decodes with Web Audio for the waveform and file length (stored as fileDuration); image sizes via imageLoadProbe"
+  },
+  "@remotion/media-utils:getImageDimensions": {
+   "class": "custom-equivalent",
+   "note": "AudioPanel decodes with Web Audio for the waveform and file length (stored as fileDuration); image sizes via imageLoadProbe"
+  },
+  "@remotion/media-utils:audioBufferToDataUrl": {
+   "class": "custom-equivalent",
+   "note": "AudioPanel decodes with Web Audio for the waveform and file length (stored as fileDuration); image sizes via imageLoadProbe"
+  },
+  "@remotion/media-utils:useAudioData": {
+   "class": "missing",
+   "note": "No audio-reactive visuals in personalization"
+  },
+  "@remotion/media-utils:useWindowedAudioData": {
+   "class": "missing",
+   "note": "No audio-reactive visuals in personalization"
+  },
+  "@remotion/media-utils:visualizeAudio": {
+   "class": "missing",
+   "note": "No audio-reactive visuals in personalization"
+  },
+  "@remotion/media-utils:visualizeAudioWaveform": {
+   "class": "missing",
+   "note": "No audio-reactive visuals in personalization"
+  },
+  "@remotion/captions:parseSrt": {
+   "class": "custom-equivalent",
+   "note": "captions/subtitleFiles.ts and preview/captions.ts (parse/export SRT and WebVTT, word times)"
+  },
+  "@remotion/captions:parseVtt": {
+   "class": "custom-equivalent",
+   "note": "captions/subtitleFiles.ts and preview/captions.ts (parse/export SRT and WebVTT, word times)"
+  },
+  "@remotion/captions:serializeSrt": {
+   "class": "custom-equivalent",
+   "note": "captions/subtitleFiles.ts and preview/captions.ts (parse/export SRT and WebVTT, word times)"
+  },
+  "@remotion/captions:createTikTokStyleCaptions": {
+   "class": "custom-equivalent",
+   "note": "Word grouping/active word in preview/capite/activeWord.ts and captions.ts"
+  },
+  "@remotion/captions:CaptionsInternals": {
+   "class": "not-relevant",
+   "note": "Internal API"
+  },
+  "@remotion/animation-utils:makeTransform": {
+   "class": "custom-equivalent",
+   "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)"
+  },
+  "@remotion/animation-utils:translate": {
+   "class": "custom-equivalent",
+   "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)"
+  },
+  "@remotion/animation-utils:translateX": {
+   "class": "custom-equivalent",
+   "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)"
+  },
+  "@remotion/animation-utils:translateY": {
+   "class": "custom-equivalent",
+   "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)"
+  },
+  "@remotion/animation-utils:translateZ": {
+   "class": "custom-equivalent",
+   "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)"
+  },
+  "@remotion/animation-utils:translate3d": {
+   "class": "custom-equivalent",
+   "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)"
+  },
+  "@remotion/animation-utils:rotate": {
+   "class": "custom-equivalent",
+   "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)"
+  },
+  "@remotion/animation-utils:rotate3d": {
+   "class": "custom-equivalent",
+   "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)"
+  },
+  "@remotion/animation-utils:rotateX": {
+   "class": "custom-equivalent",
+   "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)"
+  },
+  "@remotion/animation-utils:rotateY": {
+   "class": "custom-equivalent",
+   "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)"
+  },
+  "@remotion/animation-utils:rotateZ": {
+   "class": "custom-equivalent",
+   "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)"
+  },
+  "@remotion/animation-utils:scale": {
+   "class": "custom-equivalent",
+   "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)"
+  },
+  "@remotion/animation-utils:scale3d": {
+   "class": "custom-equivalent",
+   "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)"
+  },
+  "@remotion/animation-utils:scaleX": {
+   "class": "custom-equivalent",
+   "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)"
+  },
+  "@remotion/animation-utils:scaleY": {
+   "class": "custom-equivalent",
+   "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)"
+  },
+  "@remotion/animation-utils:scaleZ": {
+   "class": "custom-equivalent",
+   "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)"
+  },
+  "@remotion/animation-utils:skew": {
+   "class": "custom-equivalent",
+   "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)"
+  },
+  "@remotion/animation-utils:skewX": {
+   "class": "custom-equivalent",
+   "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)"
+  },
+  "@remotion/animation-utils:skewY": {
+   "class": "custom-equivalent",
+   "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)"
+  },
+  "@remotion/animation-utils:matrix": {
+   "class": "custom-equivalent",
+   "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)"
+  },
+  "@remotion/animation-utils:matrix3d": {
+   "class": "custom-equivalent",
+   "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)"
+  },
+  "@remotion/animation-utils:perspective": {
+   "class": "custom-equivalent",
+   "note": "Composition builds CSS transform strings directly (rotation.ts, keyframes.ts, libraryAnimations.ts)"
+  },
+  "@remotion/transitions:TransitionSeries": {
+   "class": "custom-equivalent",
+   "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template"
+  },
+  "@remotion/transitions:linearTiming": {
+   "class": "custom-equivalent",
+   "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template"
+  },
+  "@remotion/transitions:springTiming": {
+   "class": "custom-equivalent",
+   "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template"
+  },
+  "@remotion/transitions:pushCut": {
+   "class": "custom-equivalent",
+   "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template"
+  },
+  "@remotion/transitions:useTransitionProgress": {
+   "class": "custom-equivalent",
+   "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template"
+  },
+  "@remotion/transitions:makeHtmlInCanvasPresentation": {
+   "class": "custom-equivalent",
+   "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template"
+  },
+  "@remotion/transitions:blurSlide": {
+   "class": "custom-equivalent",
+   "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template"
+  },
+  "@remotion/transitions:crossZoom": {
+   "class": "custom-equivalent",
+   "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template"
+  },
+  "@remotion/transitions:dreamyZoom": {
+   "class": "custom-equivalent",
+   "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template"
+  },
+  "@remotion/transitions:filmBurn": {
+   "class": "custom-equivalent",
+   "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template"
+  },
+  "@remotion/transitions:linearBlur": {
+   "class": "custom-equivalent",
+   "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template"
+  },
+  "@remotion/web-renderer:getEncodableAudioCodecs": {
+   "class": "partially",
+   "note": "webExport.ts/exportFormats.ts probe canRenderMediaOnWeb and keep a codec fallback; these helper functions are not called directly"
+  },
+  "@remotion/web-renderer:getEncodableVideoCodecs": {
+   "class": "partially",
+   "note": "webExport.ts/exportFormats.ts probe canRenderMediaOnWeb and keep a codec fallback; these helper functions are not called directly"
+  },
+  "@remotion/web-renderer:getSupportedAudioCodecsForContainer": {
+   "class": "partially",
+   "note": "webExport.ts/exportFormats.ts probe canRenderMediaOnWeb and keep a codec fallback; these helper functions are not called directly"
+  },
+  "@remotion/web-renderer:getSupportedVideoCodecsForContainer": {
+   "class": "partially",
+   "note": "webExport.ts/exportFormats.ts probe canRenderMediaOnWeb and keep a codec fallback; these helper functions are not called directly"
+  },
+  "@remotion/web-renderer:getDefaultAudioCodecForContainer": {
+   "class": "partially",
+   "note": "webExport.ts/exportFormats.ts probe canRenderMediaOnWeb and keep a codec fallback; these helper functions are not called directly"
+  },
+  "@remotion/web-renderer:getDefaultVideoCodecForContainer": {
+   "class": "partially",
+   "note": "webExport.ts/exportFormats.ts probe canRenderMediaOnWeb and keep a codec fallback; these helper functions are not called directly"
+  },
+  "@remotion/web-renderer:getDefaultContainerForCodec": {
+   "class": "partially",
+   "note": "webExport.ts/exportFormats.ts probe canRenderMediaOnWeb and keep a codec fallback; these helper functions are not called directly"
+  },
+  "@remotion/web-renderer:isAudioOnlyContainer": {
+   "class": "partially",
+   "note": "webExport.ts/exportFormats.ts probe canRenderMediaOnWeb and keep a codec fallback; these helper functions are not called directly"
+  },
+  "@remotion/web-renderer:renderFramesOnWeb": {
+   "class": "missing",
+   "note": "Per-frame rendering not used; export goes through renderMediaOnWeb"
+  },
+  "@remotion/install-whisper-cpp:convertToCaptions": {
+   "class": "not-relevant",
+   "note": "Node-only (spawns whisper.cpp); the app is browser-only"
+  },
+  "@remotion/install-whisper-cpp:downloadWhisperModel": {
+   "class": "not-relevant",
+   "note": "Node-only (spawns whisper.cpp); the app is browser-only"
+  },
+  "@remotion/install-whisper-cpp:installWhisperCpp": {
+   "class": "not-relevant",
+   "note": "Node-only (spawns whisper.cpp); the app is browser-only"
+  },
+  "@remotion/install-whisper-cpp:toCaptions": {
+   "class": "not-relevant",
+   "note": "Node-only (spawns whisper.cpp); the app is browser-only"
+  },
+  "@remotion/install-whisper-cpp:transcribe": {
+   "class": "not-relevant",
+   "note": "Node-only (spawns whisper.cpp); the app is browser-only"
+  },
+  "@remotion/whisper-web:canUseWhisperWeb": {
+   "class": "other-studio-only",
+   "note": "Template-generator captions worker; personalization has its own local engine (localAI)"
+  },
+  "@remotion/whisper-web:deleteModel": {
+   "class": "other-studio-only",
+   "note": "Template-generator captions worker; personalization has its own local engine (localAI)"
+  },
+  "@remotion/whisper-web:downloadWhisperModel": {
+   "class": "other-studio-only",
+   "note": "Template-generator captions worker; personalization has its own local engine (localAI)"
+  },
+  "@remotion/whisper-web:getAvailableModels": {
+   "class": "other-studio-only",
+   "note": "Template-generator captions worker; personalization has its own local engine (localAI)"
+  },
+  "@remotion/whisper-web:getLoadedModels": {
+   "class": "other-studio-only",
+   "note": "Template-generator captions worker; personalization has its own local engine (localAI)"
+  },
+  "@remotion/whisper-web:resampleTo16Khz": {
+   "class": "other-studio-only",
+   "note": "Template-generator captions worker; personalization has its own local engine (localAI)"
+  },
+  "@remotion/whisper-web:toCaptions": {
+   "class": "other-studio-only",
+   "note": "Template-generator captions worker; personalization has its own local engine (localAI)"
+  },
+  "@remotion/whisper-web:transcribe": {
+   "class": "other-studio-only",
+   "note": "Template-generator captions worker; personalization has its own local engine (localAI)"
+  },
+  "@remotion/whisper-web:WhisperWebUnsupportedReason": {
+   "class": "other-studio-only",
+   "note": "Template-generator captions worker; personalization has its own local engine (localAI)"
+  },
+  "@remotion/whisper-webgpu:canUseWhisperWebGpu": {
+   "class": "other-studio-only",
+   "note": "Template-generator worker; not personalization"
+  },
+  "@remotion/whisper-webgpu:clearStaleModels": {
+   "class": "other-studio-only",
+   "note": "Template-generator worker; not personalization"
+  },
+  "@remotion/whisper-webgpu:disposeWhisperModel": {
+   "class": "other-studio-only",
+   "note": "Template-generator worker; not personalization"
+  },
+  "@remotion/whisper-webgpu:downloadWhisperModel": {
+   "class": "other-studio-only",
+   "note": "Template-generator worker; not personalization"
+  },
+  "@remotion/whisper-webgpu:getAvailableModels": {
+   "class": "other-studio-only",
+   "note": "Template-generator worker; not personalization"
+  },
+  "@remotion/whisper-webgpu:isWhisperModelCached": {
+   "class": "other-studio-only",
+   "note": "Template-generator worker; not personalization"
+  },
+  "@remotion/whisper-webgpu:loadWhisperModel": {
+   "class": "other-studio-only",
+   "note": "Template-generator worker; not personalization"
+  },
+  "@remotion/whisper-webgpu:removeWhisperModel": {
+   "class": "other-studio-only",
+   "note": "Template-generator worker; not personalization"
+  },
+  "@remotion/whisper-webgpu:resampleTo16Khz": {
+   "class": "other-studio-only",
+   "note": "Template-generator worker; not personalization"
+  },
+  "@remotion/whisper-webgpu:toCaptions": {
+   "class": "other-studio-only",
+   "note": "Template-generator worker; not personalization"
+  },
+  "@remotion/whisper-webgpu:transcribe": {
+   "class": "other-studio-only",
+   "note": "Template-generator worker; not personalization"
+  },
+  "@remotion/whisper-webgpu:WHISPER_WEBGPU_MODELS": {
+   "class": "other-studio-only",
+   "note": "Template-generator worker; not personalization"
+  },
+  "@remotion/whisper-webgpu:WHISPER_WEBGPU_SAMPLE_RATE": {
+   "class": "other-studio-only",
+   "note": "Template-generator worker; not personalization"
+  },
+  "@remotion/whisper-webgpu:WhisperWebGpuUnsupportedReason": {
+   "class": "other-studio-only",
+   "note": "Template-generator worker; not personalization"
+  },
+  "@remotion/zod-types:ZodZypesInternals": {
+   "class": "not-relevant",
+   "note": "Internal API"
+  },
+  "@remotion/rounded-text-box:createRoundedTextBox": {
+   "class": "used",
+   "note": "Text background (preview/textTypography.ts, TextBackgroundBox.tsx); package not installed in this sandbox, so this row comes from imports only"
+  }
+ },
+ "patterns": [],
+ "packageDefault": {}
+}

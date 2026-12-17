@@ -6,12 +6,12 @@ import { hostOpenverse, openverseAudioFixture, openverseImagesFixture } from './
 const call = (deps: any, name: string, args: unknown) => tools(deps)[name].execute(args, ctx());
 
 describe('Openverse', () => {
-  it('calls the existing /api/openverse proxy with commercial-only licences and bounded paging', async () => {
+  it('calls the existing /api/openverse/picker proxy with commercial-only licences and bounded paging', async () => {
     const deps = makeDeps();
     deps.http.request.mockResolvedValue({ status: 200, body: { results: [], page_count: 3 } });
     const out = await call(deps, 'smartvideoOpenverseSearch', { kind: 'audio', query: ' rain ', page: 2 });
     expect(deps.smartvideoFor).toHaveBeenCalledWith({ orgId: 'org_1', userId: 'user_1' });
-    expect(deps.http.request).toHaveBeenCalledWith({ method: 'GET', path: '/api/openverse/audio/search', query: { q: 'rain', page: 2, page_size: 20, license_type: 'commercial' } });
+    expect(deps.http.request).toHaveBeenCalledWith({ method: 'GET', path: '/api/openverse/picker/audio/search', query: { q: 'rain', page: 2, page_size: 20, license_type: 'commercial' } });
     expect(out).toMatchObject({ status: 'ok', items: [], hasMore: true, page: 2 });
   });
   it('can be narrowed to licences that allow editing', async () => {

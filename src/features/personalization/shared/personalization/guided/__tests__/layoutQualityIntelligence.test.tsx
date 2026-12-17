@@ -43,9 +43,9 @@ describe('layout check + text found in pictures (OCR)', () => {
     const m = layerBoxMetrics(img, 1920, 1080, undefined)
     const entry = { size: { w: 900, h: 500 }, lines: [line('Large pizza $12.99', { x: 0.07, y: 0.4, w: 0.37, h: 0.07 })] }
     const region = textRegionsInComposition(entry, { x: m.leftPx / 1920, y: m.topPx / 1080, w: m.widthPx / 1920, h: m.heightPx / 1080 }, 'contain')[0]!.rect
-    // park the headline right over that line
+    // park the headline centered over that line (the box height is the role's real line height now, so a marginal edge overlap no longer counts)
     const head = settings.layers.find((l) => l.kind === 'headline')!
-    ;(settings.layers as { id: string; x: number; y: number }[]).forEach((l) => { if (l.id === head.id) { l.x = region.x; l.y = region.y - 0.01 } })
+    ;(settings.layers as { id: string; x: number; y: number }[]).forEach((l) => { if (l.id === head.id) { l.x = region.x + region.w / 2; l.y = region.y + region.h / 2 } })
     setOcr(URL_, entry)
     const { result } = hook()
     const issue = result.current.report.issues.find((i) => i.source === 'ocr' && i.layerId === head.id)!
@@ -65,7 +65,7 @@ describe('layout check + text found in pictures (OCR)', () => {
     const entry = { size: { w: 900, h: 500 }, lines: [line('Open daily', { x: 0.07, y: 0.4, w: 0.37, h: 0.07 })] }
     const region = textRegionsInComposition(entry, { x: m.leftPx / 1920, y: m.topPx / 1080, w: m.widthPx / 1920, h: m.heightPx / 1080 }, 'contain')[0]!.rect
     const head = settings.layers.find((l) => l.kind === 'headline')!
-    ;(settings.layers as { id: string; x: number; y: number }[]).forEach((l) => { if (l.id === head.id) { l.x = region.x; l.y = region.y - 0.01 } })
+    ;(settings.layers as { id: string; x: number; y: number }[]).forEach((l) => { if (l.id === head.id) { l.x = region.x + region.w / 2; l.y = region.y + region.h / 2 } })
     setOcr(URL_, entry)
     const { result } = hook()
     const issue = result.current.report.issues.find((i) => i.source === 'ocr')!

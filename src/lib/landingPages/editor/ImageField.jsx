@@ -12,6 +12,9 @@ const labelStyle = { display: 'block', fontSize: 12, fontWeight: 600, marginBott
 const inputStyle = { width: '100%', boxSizing: 'border-box', padding: '8px 10px', border: '1px solid var(--lp-field-border, #cbd5e1)', borderRadius: 6, background: 'var(--lp-field-bg, #fff)', color: 'var(--lp-field-text, inherit)', font: 'inherit' };
 const btnStyle = { marginTop: 6, padding: '6px 10px', border: '1px solid var(--lp-field-border, #cbd5e1)', borderRadius: 6, background: 'var(--lp-field-bg-alt, #f8fafc)', color: 'var(--lp-field-text, inherit)', cursor: 'pointer', font: 'inherit', fontSize: 12 };
 
+/** The picture fields that act as a video's cover: the designer is offered beside them. */
+const THUMB_LABEL = /video slot|poster|thumbnail|cover picture/i;
+
 export const isHttpsImage = (e) => e && e.type !== 'video' && e.type !== 'audio' && typeof e.url === 'string' && /^https:\/\//i.test(e.url);
 export const isHttpsVideo = (e) => e && e.type === 'video' && typeof e.url === 'string' && /^https:\/\//i.test(e.url);
 
@@ -75,6 +78,8 @@ export function imageField(label, kind = 'image') {
       const { page, getStyle, getTray } = usePage(); // eslint-disable-line react-hooks/rules-of-hooks
       const tray = (getTray?.() || []).filter((t) => (kind === 'video' ? t.type === 'video' : t.type === 'image')); // eslint-disable-line react-hooks/rules-of-hooks
       const [saving, setSaving] = useState(''); // eslint-disable-line react-hooks/rules-of-hooks
+      const [designing, setDesigning] = useState(false); // eslint-disable-line react-hooks/rules-of-hooks
+      const [designErr, setDesignErr] = useState(''); // eslint-disable-line react-hooks/rules-of-hooks
       const [trayError, setTrayError] = useState(''); // eslint-disable-line react-hooks/rules-of-hooks
       const useItem = async (item) => { // eslint-disable-line react-hooks/rules-of-hooks
         setTrayError('');
@@ -95,6 +100,18 @@ export function imageField(label, kind = 'image') {
           {trayError ? <p data-tray-error style={{ margin: '6px 0 0', fontSize: 12, color: '#f87171' }}>{trayError}</p> : null}
           <button type="button" style={btnStyle} onClick={() => setOpen((o) => !o)}>{open ? 'Hide library' : kind === 'video' ? 'Choose a video I made' : 'Choose from my library'}</button>
           {kind !== 'video' ? <button type="button" data-ai-image style={aiBtnStyle} onClick={() => { import('../aiImageModal.js').then((mod) => mod.openAiImageModal({ label, pageTitle: page?.title || '', brief: readBrief(page), style: getStyle?.() || null, onUse: (url, info) => { rememberPictureLabel(url, info?.prompt); onChange(url); } })); }}>Create with AI</button> : null}
+          {kind !== 'video' && THUMB_LABEL.test(label) ? (
+            <button type="button" data-design-thumbnail style={aiBtnStyle} disabled={designing} onClick={async () => {
+              setDesignErr(''); setDesigning(true);
+              try {
+                const [{ openThumbnailDesigner }, { rememberThumbProject, thumbProjectFor }] = await Promise.all([import('../../../components/thumbnail-free/designerDialog.js'), import('../../../components/thumbnail-free/thumbProjects.js')]);
+                const r = await openThumbnailDesigner({ source: 'video-pages', videoUrl: page?.video_url || '', headline: page?.title || '', initialProject: thumbProjectFor(value) });
+                if (r?.url) { rememberThumbProject(r.url, r.project); rememberPictureLabel(r.url, 'Thumbnail'); onChange(r.url); }
+              } catch (e) { setDesignErr(e?.message || 'The thumbnail designer could not open.'); }
+              setDesigning(false);
+            }}>{designing ? 'Designing…' : value ? 'Edit / redesign thumbnail' : 'Design a thumbnail'}</button>
+          ) : null}
+          {designErr ? <p data-design-error style={{ margin: '6px 0 0', fontSize: 12, color: '#f87171' }}>{designErr}</p> : null}
           {open ? <Library kind={kind} onPick={(u, entry) => { rememberPictureLabel(u, entry?.prompt || entry?.title); onChange(u); setOpen(false); }} onClose={() => setOpen(false)} /> : null}
         </div>
       );

@@ -12,7 +12,7 @@ import { AccountAlerts } from './account-alerts';
 import { DemoVideos, DemoRestore, useDemosHidden } from './demo-videos';
 import { captureRowThumbnail } from '@cinegen/lib/leads/thumbnail';
 import { ensureProjectRow, linkVideoToProject, linkedProjectId, rowName } from '@cinegen/lib/leads/project-link';
-import { openCinegenFollowup } from '@cinegen/lib/leads/followup-project';
+import { useFollowupChooser } from './use-followup-chooser';
 import { OPEN_RETARGET_EVENT } from '@cinegen/lib/leads/open-retarget';
 // @ts-expect-error plain JS
 import { audienceTab, retargetTab, notificationsTab } from '../../../lib/editor/projectLibrary/projectTabs.js';
@@ -80,6 +80,7 @@ export function AnalyticsTab() {
   const hostRef = useRef<HTMLDivElement>(null);
   const tl = state.timelines.find((t) => t.id === state.activeTimelineId) ?? state.timelines[0];
   const latest = useRef({ tl, state, title: pub.title }); latest.current = { tl, state, title: pub.title };
+  const { openFollowup, chooserNode } = useFollowupChooser(() => latest.current.tl?.aspect);
 
   const openView = useCallback((v: View, o: Record<string, unknown> = {}) => { setOpts(o); setView(v); }, []);
 
@@ -142,7 +143,9 @@ export function AnalyticsTab() {
       navigate: (page: string) => import('../../../lib/router.js').then((m) => m.navigate(page)),
       onToast: (msg: string) => setToast(msg),
       onUnreadChanged: () => window.dispatchEvent(new Event('remix:notifications-changed')),
-      openFollowup: openCinegenFollowup, // Create follow-up builds a CineGen project and opens it (the classic editor keeps the Personalizer handoff)
+      // Create follow-up builds a CineGen project and opens it (the classic editor keeps the Personalizer handoff). With library clips for the interest the owner
+      // first chooses them in the clip chooser.
+      openFollowup,
     };
     let stop: (() => void) | null = null; let cancelled = false;
     if (view === 'analytics') {
@@ -212,6 +215,7 @@ export function AnalyticsTab() {
             <div ref={hostRef} className="cg-analytics__host" />
           </>
         )}
+      {chooserNode}
     </div>
   );
 }

@@ -989,6 +989,81 @@ export default {
       "Hard: Run a campaign to 25 real, relevant leads and report sends, replies and meetings after a week. Success: you state what you would change before scaling."
     ]
   },
+  "smartsales": {
+    "title": "Practice a Sales Call and Read Your Scorecard",
+    "summary": "Pick a situation, talk to a simulated customer, end the call and use your scorecard and the Academy to get better before a real prospect.",
+    "time": "~20 minutes",
+    "problem": "You have a call with a real prospect coming up and you are not sure how you will handle a price objection or a customer who says they already have a supplier. Practising on a real prospect costs you the deal. You need a safe place to say it out loud, see how it landed and try again.",
+    "concept": [
+      "SmartSales AI (#/smartsales) is a sales practice studio. Free practice is a scripted customer that reacts to what you actually say; it runs on your device, uses no AI credits and sends nothing anywhere.",
+      "Local AI runs a small language model inside your browser. It asks before it downloads anything, saves the model for next time and can be removed; on a device that cannot run it you are offered Free practice instead.",
+      "The Advanced AI call is the full hosted app. It starts only when you open it and uses your own AI provider key, never a shared one.",
+      "The Academy has 22 lessons with exercises and knowledge checks, and the Practice library holds 25 industries and 12 objection types to practise against.",
+      "Every call is practice. Nothing you say is sent to a real person, and your history is kept on this device for your account."
+    ],
+    "steps": [
+      {
+        "title": "Choose the situation",
+        "body": "Open #/smartsales and stay on Free practice. Pick an industry, an objection and a difficulty, and add a business name if you want one; leave it blank and a made-up one is used.",
+        "example": "Dentists, It's too expensive for us, Medium.",
+        "expect": "The Start call button is ready under the three choices.",
+        "feature": "free-practice"
+      },
+      {
+        "title": "Have the call",
+        "body": "Press Start call and reply to the customer by typing or speaking. The customer reacts to what you actually say, so ask a question before you present anything.",
+        "example": "What does a missed appointment cost you in a typical month?",
+        "expect": "The customer answers and the conversation continues turn by turn.",
+        "feature": "free-practice"
+      },
+      {
+        "title": "Read the scorecard",
+        "body": "End the call to see your score, the skills behind it and what to work on next. The call is saved in Progress on this device.",
+        "expect": "A scorecard with an overall score and a weakest skill.",
+        "feature": "progress"
+      },
+      {
+        "title": "Learn the skill you scored lowest on",
+        "body": "Open the Academy, find the lesson that matches your weakest skill, read it and answer the knowledge check. Your progress is saved on this device.",
+        "expect": "The lesson shows as complete in the Academy list.",
+        "feature": "academy"
+      },
+      {
+        "title": "Rehearse a specific customer",
+        "body": "Open the Practice library, read what may come up for an industry and start a call from it. Use the same objection again to see whether your score improves.",
+        "expect": "A new call starts with the scenario you chose.",
+        "feature": "practice-library"
+      },
+      {
+        "title": "Try it with a model on your device",
+        "body": "Open Local AI and read the device check. If your browser can run a model, confirm the download and practise against it; if not, keep using Free practice.",
+        "expect": "Either a ready model with a progress bar, or a clear message that this device is not supported.",
+        "feature": "local-ai"
+      },
+      {
+        "title": "Set your voice and microphone",
+        "body": "Open Preferences to choose the customer voice, your microphone and your default difficulty. Allow the microphone when the browser asks.",
+        "expect": "The input level moves when you speak.",
+        "feature": "preferences"
+      },
+      {
+        "title": "Check or clear what is saved",
+        "body": "Open This device to see the calls, recordings and downloaded models kept in this browser. Export them or delete them from there.",
+        "expect": "A list of what is saved with export and delete controls.",
+        "feature": "this-device"
+      }
+    ],
+    "launchIt": [
+      "Before a real call, run one Free practice call on the objection you fear most and repeat it until the score stops improving.",
+      "Open the Advanced AI call only when you want the hosted version; it needs your own AI provider key saved in your SmartVideo settings.",
+      "Never treat practice scores as a performance review; they are training evaluations."
+    ],
+    "exercises": [
+      "Easy: Run one Free practice call and end it. Success: you can read your overall score and name your weakest skill.",
+      "Medium: Repeat the same industry and objection three times. Success: you can say what you changed between calls and whether the score moved.",
+      "Hard: Finish two Academy lessons for your weakest skill, then practise the same scenario again. Success: you can show a higher score and explain which lesson helped."
+    ]
+  },
   "zackd": {
     "title": "Go from One Question to a Finished Short Video",
     "summary": "Type a question, approve the script, then run characters, keyframes, clips and final cut step by step, with free on-device captions.",

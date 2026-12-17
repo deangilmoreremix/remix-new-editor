@@ -2,6 +2,7 @@ import { muapi } from '../lib/muapi.js';
 import { runFreeEdit, isFreeEditTool, FILL_MODES, UPSCALE_METHODS, FREE_ENGINE_TOOLS } from '../lib/freeImageEdit/index.js';
 import { extForType } from '../lib/freeImageEdit/exportImage.js';
 import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
+import { createStudioThumbnailButton } from './studio/studioThumbnailButton.js';
 import { registerGeneration } from '../lib/generationHistory.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { AuthModal } from './AuthModal.js';
@@ -1095,7 +1096,8 @@ export function EditStudio({ embed = false } = {}) {
   editorBtn.className = `flex-1 min-w-[120px] ${BTN_GHOST}`;
   editorBtn.textContent = 'Open in SmartVid Photo Editor';
   editorBtn.onclick = () => { if (resultUrl) openLayeredEditor(resultUrl); };
-  resultActions.append(downloadBtn, regenBtn, reuseBtn, editorBtn);
+  const thumbBtn = createStudioThumbnailButton({ studioId: 'edit', studioName: 'Edit Studio', getResult: () => resultUrl || '', getType: () => resultKind });
+  resultActions.append(downloadBtn, regenBtn, reuseBtn, editorBtn, thumbBtn);
 
   const historyPanel = document.createElement('div');
   historyPanel.className = 'hidden flex flex-col gap-2';

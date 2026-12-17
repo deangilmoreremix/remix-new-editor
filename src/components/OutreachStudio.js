@@ -1,4 +1,5 @@
 import { goTo } from '../lib/routeUrl.js';
+import { peekPitch, takePitch } from '../lib/smartsalesHandoff.js';
 // src/components/OutreachStudio.js
 //
 // Video Outreach studio (route: #/outreach), a standalone studio: record one
@@ -222,7 +223,17 @@ export function OutreachStudio() {
 
   const stepper = el('div', 'flex flex-wrap gap-2 px-4 md:px-8 pt-5');
   // Video Pages sits in the step bar, after the steps (renderStepper re-adds it on every render).
-  const videoPagesBtn = createStudioVideoPagesButton({ studioId: 'outreach', getAsset: () => ({ type: 'video' }) });
+  // This campaign's own recording goes into Video Pages (not the newest thing in the history), with the campaign's contacts listed first.
+  const videoPagesBtn = createStudioVideoPagesButton({
+    studioId: 'outreach',
+    getAsset: () => ({ type: 'video' }),
+    getResult: () => draft.video?.url || '',
+    getExtra: async () => {
+      const { normalizeCustomer } = await import('../lib/landingPages/customerProfile.js');
+      const customers = (draft.contacts || []).map((c) => normalizeCustomer({ ...c, title: c.jobTitle || c.title, ...research.landingTokensFor(c) }, 'contact')).filter(Boolean);
+      return customers.length ? { customers } : {};
+    },
+  });
   const scroll = el('div', 'studio-short-body flex-1 overflow-y-auto');
   // Bottom padding keeps the footer buttons clear of the floating Ask SmartVideo button.
   const inner = el('div', 'max-w-[1400px] mx-auto w-full px-4 md:px-8 pt-5 pb-4 flex flex-col gap-5');
@@ -1070,6 +1081,24 @@ export function OutreachStudio() {
     ta.placeholder = '[pause]\nI recorded this for you because…';
     ta.value = draft.script || '';
     ta.addEventListener('input', () => { draft.script = ta.value; persist(); });
+    // An approved pitch from SmartSales AI (#/smartsales) can be dropped straight into the script the teleprompter reads.
+    // It is imported once and the slot is cleared, so a later campaign cannot pick up the same pitch by accident.
+    const pendingPitch = peekPitch();
+    if (pendingPitch) {
+      const take = button('Use approved pitch from SmartSales AI', { small: true });
+      take.setAttribute('data-smartsales-import', '');
+      take.title = pendingPitch.businessName
+        ? `From your practice call about ${pendingPitch.businessName}${pendingPitch.score !== null ? ` (scored ${pendingPitch.score})` : ''}`
+        : 'From your last SmartSales AI practice call';
+      take.addEventListener('click', () => {
+        const pitch = takePitch();
+        if (!pitch) return;
+        draft.script = pitch.text;
+        persist();
+        render();
+      });
+      box.append(take);
+    }
     const toggle = button(writer.open ? 'Close AI writer' : 'Write with AI', { small: true });
     toggle.setAttribute('data-outreach-ai-writer', '');
     toggle.addEventListener('click', () => { writer.open = !writer.open; render(); });
@@ -3550,11 +3579,12 @@ export function OutreachStudio() {
         const pictureSettings = { ...extras.settings, layout: layoutId };
         const tokens = research.landingTokensFor(c);
         // A layout shows the prospect's own words and QR, so each prospect has their own picture; the classic design is shared by prospects whose words and pictures match.
-        const key = `${T.thumbnailKey(text, site, logo)}|${extras.settings.bannerColor}|${extras.settings.textColor}|${extras.settings.fontFamily || ''}|${layoutId}${layoutId || pictureSettings.overlay?.length ? `|${c.id}` : ''}${extras.settings.template ? `|${extras.settings.template}|${[c.firstName, c.lastName, c.company, c.website, tokens.industry, tokens.city].join('~')}` : ''}`;
+        const qrNeeded = !!look && (await T.templateBridge()).templateNeedsQr(look);
+        const key = `${T.thumbnailKey(text, site, logo)}${qrNeeded ? `|qr:${personalLink}` : ''}|${extras.settings.bannerColor}|${extras.settings.textColor}|${extras.settings.fontFamily || ''}|${layoutId}${layoutId || pictureSettings.overlay?.length ? `|${c.id}` : ''}${extras.settings.template ? `|${extras.settings.template}|${[c.firstName, c.lastName, c.company, c.website, tokens.industry, tokens.city].join('~')}` : ''}`;
         if (!made.has(key)) {
           setBusy(`Making ${still ? 'thumbnails' : 'GIF thumbnails'} ${i + 1} of ${links.length}…`);
           // A GIF also gets its first frame as a still, for Outlook on Windows (which shows only that frame).
-          const set = await T.renderThumbnailSet({ frames, siteUrl: site, logoUrl: logo, text, settings: pictureSettings, seconds: duration, signal, contact: { ...c, ...tokens }, ...(layoutId || pictureSettings.overlay?.length ? { fallbacks: draft.fallbacks, pictureUrl: extras.image, shotUrl: siteShotFor(c), qrLink: layoutId ? personalLink : '' } : {}) });
+          const set = await T.renderThumbnailSet({ frames, siteUrl: site, logoUrl: logo, text, settings: pictureSettings, seconds: duration, signal, contact: { ...c, ...tokens }, ...(qrNeeded ? { qrLink: personalLink } : {}), ...(layoutId || pictureSettings.overlay?.length ? { fallbacks: draft.fallbacks, pictureUrl: extras.image, shotUrl: siteShotFor(c), qrLink: layoutId ? personalLink : '' } : {}) });
           const stamp = `${Date.now().toString(36)}-${(globalThis.crypto?.randomUUID?.() || String(Math.random()).slice(2)).replace(/-/g, "").slice(0, 16)}`; // random: a public thumbnail address must not be guessable
           const mainUrl = await uploadWithRetry(new File([set.main], `thumb-${stamp}.${still ? 'jpg' : 'gif'}`, { type: set.main.type }));
           const stillUrl = set.still ? await uploadWithRetry(new File([set.still], `thumb-${stamp}-still.jpg`, { type: 'image/jpeg' })) : mainUrl;

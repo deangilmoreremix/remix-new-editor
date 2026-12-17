@@ -1,8 +1,10 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { DEFAULT_FONTS, type ImageLayer, type Layer, type ShapeLayer, type TextLayer } from './model';
+import type { AlignTo } from './layerOps';
 import PictureTools, { type PictureTool } from './PictureTools';
+import { FIELD_CHOICES, hasFieldTokens, insertField } from './personalized';
 import { CheckField, ColorField, Field, Section, SliderField, ToggleGroup, TRANSPARENT, inputStyle, isTransparent, withAlpha } from './designerUi';
 
 export interface InspectorProps {
@@ -10,6 +12,10 @@ export interface InspectorProps {
   onChange: (patch: Partial<Layer>) => void;
   onTool?: (tool: PictureTool) => void;
   toolBusy?: string | null;
+  /** Moves the layer to an edge or the middle of the canvas. */
+  onAlign?: (to: AlignTo) => void;
+  /** Mirrors a picture (not shown for text or shapes). */
+  onFlip?: (axis: 'x' | 'y') => void;
 }
 
 const fontName = (f: string) => f.split(',')[0].trim();
@@ -24,12 +30,25 @@ function TextInspector({ layer, onChange }: { layer: TextLayer; onChange: (patch
     setWordsText((cur) => { const parsed = parseWords(cur); return parsed.length === words.length && parsed.every((w, i) => w === words[i]) ? cur : words.join(', '); });
   }, [words]);
   const set = onChange;
+  const textRef = useRef<HTMLTextAreaElement>(null);
+  const addField = (token: string) => {
+    if (!token) return;
+    const el = textRef.current;
+    const out = insertField(layer.text, el?.selectionStart ?? layer.text.length, el?.selectionEnd ?? layer.text.length, token);
+    set({ text: out.text });
+    requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(out.cursor, out.cursor); });
+  };
   const shadow = layer.shadow;
   const box = layer.box;
   return (
     <>
       <Field label="Text">
-        <textarea id="designer-text-content" value={layer.text} rows={3} onChange={(e) => set({ text: e.target.value })} className="w-full resize-none rounded-lg px-2.5 py-1.5 text-[12px] outline-none" style={inputStyle} />
+        <textarea ref={textRef} id="designer-text-content" value={layer.text} rows={3} onChange={(e) => set({ text: e.target.value })} className="w-full resize-none rounded-lg px-2.5 py-1.5 text-[12px] outline-none" style={inputStyle} />
+        <select aria-label="Insert a field" data-testid="insert-field" value="" onChange={(e) => addField(e.target.value)} title="Put a contact's value in the text. It is filled in from the contact chosen in Personalize, so the same design works for every contact." className="mt-1.5 w-full rounded-lg px-2 py-1.5 text-[11px] outline-none" style={inputStyle}>
+          <option value="">Insert a field (name, business, offer…)</option>
+          {FIELD_CHOICES.map((f) => <option key={f.key} value={f.token}>{f.label}</option>)}
+        </select>
+        {hasFieldTokens(layer.text) && <p data-testid="field-note" className="mt-1 text-[10px] leading-snug text-white/50">Fields are filled in from the chosen contact when you preview and export. A field with no value is left out, never shown as a placeholder.</p>}
       </Field>
       <div className="grid grid-cols-2 gap-2">
         <Field label="Font">
@@ -157,7 +176,7 @@ function ShapeInspector({ layer, onChange }: { layer: ShapeLayer; onChange: (pat
 }
 
 /** Edits for the selected layer: name, opacity and rotation for all, then the controls of its kind. */
-export default function Inspector({ layer, onChange, onTool, toolBusy }: InspectorProps) {
+export default function Inspector({ layer, onChange, onTool, toolBusy, onAlign, onFlip }: InspectorProps) {
   const patch = onChange as (patch: Partial<Layer>) => void;
   return (
     <div className="space-y-3" data-testid="designer-inspector" key={layer.id}>
@@ -168,6 +187,23 @@ export default function Inspector({ layer, onChange, onTool, toolBusy }: Inspect
       {layer.kind === 'text' && <TextInspector layer={layer} onChange={patch as (p: Partial<TextLayer>) => void} />}
       {layer.kind === 'image' && <ImageInspector layer={layer} onChange={patch as (p: Partial<ImageLayer>) => void} onTool={onTool} toolBusy={toolBusy} />}
       {layer.kind === 'shape' && <ShapeInspector layer={layer} onChange={patch as (p: Partial<ShapeLayer>) => void} />}
+      {onAlign && (
+        <Section title="Align to canvas">
+          <div className="flex flex-wrap gap-1" data-testid="inspector-align">
+            {([['left', 'Left'], ['center', 'Centre'], ['right', 'Right'], ['top', 'Top'], ['middle', 'Middle'], ['bottom', 'Bottom']] as const).map(([to, label]) => (
+              <button key={to} type="button" disabled={layer.locked} onClick={() => onAlign(to)} className="rounded-lg px-2 py-1 text-[11px] text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-30" style={{ background: 'rgba(255,255,255,0.05)' }}>{label}</button>
+            ))}
+          </div>
+        </Section>
+      )}
+      {layer.kind === 'image' && onFlip && (
+        <Section title="Flip picture">
+          <div className="flex gap-1" data-testid="inspector-flip">
+            <button type="button" disabled={layer.locked} aria-pressed={!!(layer as ImageLayer).flipX} onClick={() => onFlip('x')} className="rounded-lg px-2 py-1 text-[11px] text-white/70 hover:bg-white/10 hover:text-white disabled:opacity-30" style={{ background: (layer as ImageLayer).flipX ? 'rgba(217,255,0,0.18)' : 'rgba(255,255,255,0.05)' }}>Left ↔ right</button>
+            <button type="button" disabled={layer.locked} aria-pressed={!!(layer as ImageLayer).flipY} onClick={() => onFlip('y')} className="rounded-lg px-2 py-1 text-[11px] text-white/70 hover:bg-white/10 hover:text-white disabled:opacity-30" style={{ background: (layer as ImageLayer).flipY ? 'rgba(217,255,0,0.18)' : 'rgba(255,255,255,0.05)' }}>Top ↕ bottom</button>
+          </div>
+        </Section>
+      )}
       <Section title="Position">
         <SliderField label="Opacity" value={Math.round(layer.opacity * 100)} min={0} max={100} onChange={(v) => patch({ opacity: v / 100 })} unit="%" />
         <SliderField label="Rotation" value={Math.round(layer.rotation)} min={-180} max={180} onChange={(rotation) => patch({ rotation })} unit="°" />

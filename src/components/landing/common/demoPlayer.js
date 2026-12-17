@@ -43,6 +43,16 @@ export function promoFor(slug) {
 }
 
 /**
+ * Every narrated promo video (SmartWarmupAI, Video Outreach, Viral Video), for the demo detail views.
+ * An entry without a video or poster is skipped instead of rendering a dead player.
+ */
+export function allPromos(promos = PROMOS) {
+  return Object.entries(promos?.studios || {})
+    .filter(([, p]) => p?.src && p?.poster)
+    .map(([slug, p]) => ({ slug, name: p.name, seconds: p.seconds, mp4: p.src, poster: p.poster, captions: p.captions }));
+}
+
+/**
  * The Personalization chapter of the platform tour (0:30 to 3:31), for the demo detail views.
  * The captions file covers the whole tour, so its cue times stay valid for the chapter.
  */

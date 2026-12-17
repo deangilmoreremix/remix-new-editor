@@ -8,7 +8,7 @@
 
 export type LayerKind = 'image' | 'text' | 'shape'
 export type ImageRole = 'subject' | 'logo' | 'photo' | 'screenshot'
-export type ShapeType = 'arrow' | 'circle' | 'rect' | 'badge' | 'divider' | 'burst'
+export type ShapeType = 'arrow' | 'circle' | 'rect' | 'badge' | 'divider' | 'burst' | 'spotlight'
 export type TextAlign = 'left' | 'center' | 'right'
 
 interface LayerBase {
@@ -23,6 +23,9 @@ interface LayerBase {
   opacity: number
   locked: boolean
   hidden: boolean
+  /** Layers that share a groupId move, scale, turn, lock and hide together (one level; no nesting). */
+  groupId?: string
+  groupName?: string
 }
 
 export interface ImageLayer extends LayerBase {
@@ -43,6 +46,9 @@ export interface ImageLayer extends LayerBase {
   border?: { color: string; width: number } | null
   /** Which part of a cropped (cover) picture stays in view: 0 = left/top edge, 0.5 = centre (default), 1 = right/bottom. A face-friendly crop keeps y near 0.25. */
   focus?: { x: number; y: number } | null
+  /** Mirror the picture left-right and/or top-bottom (drawn mirrored; a shadow offset is mirrored with it). */
+  flipX?: boolean
+  flipY?: boolean
   /** Optional picture adjustments (100 = unchanged; blur in pixels). */
   adjust?: { brightness: number; contrast: number; saturation: number; blur: number } | null
 }
@@ -137,7 +143,7 @@ export function createProject(width: number, height: number, background?: Partia
   return { version: 1, width, height, background: { ...defaultBackground(), ...background }, layers: [] }
 }
 
-const SHAPES: string[] = ['arrow', 'circle', 'rect', 'badge', 'divider', 'burst']
+const SHAPES: string[] = ['arrow', 'circle', 'rect', 'badge', 'divider', 'burst', 'spotlight']
 const isNum = (n: unknown) => typeof n === 'number' && Number.isFinite(n)
 const isStr = (s: unknown) => typeof s === 'string'
 
@@ -222,11 +228,11 @@ export function makeImageLayer(project: DesignProject, src: string, naturalW: nu
 
 export function makeShapeLayer(project: DesignProject, shape: ShapeType): ShapeLayer {
   const s = Math.round(project.height * 0.2)
-  const dims: Record<ShapeType, [number, number]> = { burst: [s * 1.2, s * 1.2], arrow: [s * 1.4, s], circle: [s, s], rect: [s * 1.6, s], badge: [s * 1.6, s * 0.6], divider: [project.width * 0.4, Math.max(4, Math.round(project.height * 0.01))] }
+  const dims: Record<ShapeType, [number, number]> = { burst: [s * 1.2, s * 1.2], arrow: [s * 1.4, s], circle: [s, s], rect: [s * 1.6, s], badge: [s * 1.6, s * 0.6], spotlight: [s * 2.2, s * 1.4], divider: [project.width * 0.4, Math.max(4, Math.round(project.height * 0.01))] }
   const [w, h] = dims[shape].map(Math.round) as [number, number]
   return {
     ...base('shape', shape[0].toUpperCase() + shape.slice(1), Math.round((project.width - w) / 2), Math.round((project.height - h) / 2), w, h),
-    kind: 'shape', shape, fill: shape === 'circle' || shape === 'arrow' ? 'rgba(0,0,0,0)' : '#ef4444', stroke: shape === 'circle' || shape === 'arrow' ? '#ef4444' : 'rgba(0,0,0,0)', strokeWidth: Math.max(4, Math.round(project.height * 0.012)), label: shape === 'badge' ? 'NEW' : '',
+    kind: 'shape', shape, fill: shape === 'circle' || shape === 'arrow' ? 'rgba(0,0,0,0)' : shape === 'spotlight' ? 'rgba(0,0,0,0.62)' : '#ef4444', stroke: shape === 'circle' || shape === 'arrow' ? '#ef4444' : shape === 'spotlight' ? '#ffffff' : 'rgba(0,0,0,0)', strokeWidth: Math.max(4, Math.round(project.height * 0.012)), label: shape === 'badge' ? 'NEW' : '',
   }
 }
 

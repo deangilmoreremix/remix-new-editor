@@ -376,4 +376,97 @@ describe('projects panel', () => {
       expect(html).toContain('height:7%');
     });
   });
+
+  describe('deleting a project', () => {
+    /** Records every write; reads return the project list. */
+    function recordingClient(failUnpublish = false) {
+      const writes = [];
+      return {
+        writes,
+        from(table) {
+          let patch = null;
+          const b = {
+            select() { return b; }, is() { return b; }, ilike() { return b; }, order() { return b; }, range() { return b; },
+            update(p) { patch = p; return b; },
+            eq(col, v) { b._f = [col, v]; return b; },
+            maybeSingle: async () => ({ data: rows.find((r) => r.id === b._f?.[1]) || null, error: null }),
+            then: (res, rej) => {
+              if (patch) {
+                writes.push(`${table} ${JSON.stringify(patch)} where ${b._f?.join('=')}`);
+                return Promise.resolve({ data: null, error: failUnpublish && table === 'published_videos' ? { message: 'no' } : null }).then(res, rej);
+              }
+              return Promise.resolve({ data: rows, error: null }).then(res, rej);
+            },
+          };
+          return b;
+        },
+      };
+    }
+    const remove = async (id) => {
+      host.querySelector(`[data-id="${id}"] [data-act="details"]`).click();
+      host.querySelector('[data-act="delete"]').click();
+      await tick(); await tick(); await tick();
+    };
+
+    it('takes the project\'s videos offline even when its card did not show one as published', async () => {
+      const client = recordingClient();
+      vi.stubGlobal('confirm', () => true);
+      // card "b" has no published video in the lookup (stale), but a live video still points at it
+      renderProjectsPanel(host, { ...deps, getClient: async () => client, getPublished: async () => ({}) });
+      await tick(); await tick();
+      await remove('b');
+      expect(client.writes.some((w) => w.startsWith('timeline_projects') && w.includes('deleted_at'))).toBe(true);
+      expect(client.writes).toContain('published_videos {"published":false} where project_id=b');
+      expect(deps.onToast).toHaveBeenCalledWith('Project deleted', 'success');
+      vi.unstubAllGlobals();
+    });
+
+    it('warns that a linked video goes offline even when the card does not show one as published', async () => {
+      const seen = [];
+      vi.stubGlobal('confirm', (m) => { seen.push(m); return false; });
+      renderProjectsPanel(host, { ...deps, getClient: async () => recordingClient(), getPublished: async () => ({}) });
+      await tick(); await tick();
+      await remove('b');
+      expect(seen).toHaveLength(1);
+      expect(seen[0]).toContain('that video will be unpublished too');
+      vi.unstubAllGlobals();
+    });
+
+    it('deletes the project first, then takes its videos offline, by project and by the card\'s own video id', async () => {
+      const client = recordingClient();
+      vi.stubGlobal('confirm', () => true);
+      renderProjectsPanel(host, { ...deps, getClient: async () => client, getPublished: async (ids) => Object.fromEntries(ids.map((id) => [id, { id: `v-${id}`, published: true }])) });
+      await tick(); await tick();
+      await remove('b');
+      const del = client.writes.findIndex((w) => w.startsWith('timeline_projects') && w.includes('deleted_at'));
+      const byProject = client.writes.indexOf('published_videos {"published":false} where project_id=b');
+      const byVideo = client.writes.indexOf('published_videos {"published":false} where id=v-b');
+      expect(del).toBeGreaterThanOrEqual(0);
+      expect(byProject).toBeGreaterThan(del);
+      expect(byVideo).toBeGreaterThan(del);
+      vi.unstubAllGlobals();
+    });
+
+    it('says so when the video could not be taken offline', async () => {
+      const client = recordingClient(true);
+      vi.stubGlobal('confirm', () => true);
+      renderProjectsPanel(host, { ...deps, getClient: async () => client, getPublished: async () => ({}) });
+      await tick(); await tick();
+      await remove('b');
+      expect(deps.onToast).toHaveBeenCalledWith(expect.stringContaining('could not be unpublished'), 'error');
+      vi.unstubAllGlobals();
+    });
+
+    it('tells the page a project is gone, including when its video could not be taken offline', async () => {
+      const heard = vi.fn();
+      window.addEventListener('remix:projects-changed', heard);
+      vi.stubGlobal('confirm', () => true);
+      renderProjectsPanel(host, { ...deps, getClient: async () => recordingClient(true), getPublished: async () => ({}) });
+      await tick(); await tick();
+      await remove('b');
+      expect(heard).toHaveBeenCalledTimes(1);
+      window.removeEventListener('remix:projects-changed', heard);
+      vi.unstubAllGlobals();
+    });
+  });
 });

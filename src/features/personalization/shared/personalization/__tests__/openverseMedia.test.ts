@@ -73,7 +73,7 @@ describe('searchOpenverse', () => {
     const r = await searchOpenverse('images', ' sunset ', { fetchImpl: f as unknown as typeof fetch, params: { aspect_ratio: 'wide' } })
     expect(r.ok && r.items.length).toBe(2)
     const url = String((f.mock.calls[0] as unknown[])[0])
-    expect(url.startsWith('/api/openverse/images/search?')).toBe(true)
+    expect(url.startsWith('/api/openverse/picker/images/search?')).toBe(true)
     expect(url).toContain('q=sunset')
     expect(url).toContain('aspect_ratio=wide')
     expect(url).not.toContain('api.openverse.org')

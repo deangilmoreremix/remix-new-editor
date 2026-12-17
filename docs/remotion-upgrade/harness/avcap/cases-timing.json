@@ -1,0 +1,4 @@
+[
+ {"id":"a1-music-basic","aspect":"16:9","brand":{"businessName":"Acme","headline":"Hello"},"patch":{"audioTracks":[{"id":"m","url":"/__a/music.wav","name":"m","kind":"music","volume":1,"fadeIn":0,"fadeOut":0,"start":0,"trimStart":0,"muted":false}]}},
+ {"id":"a2-music-start1","aspect":"16:9","brand":{"businessName":"Acme","headline":"Hello"},"patch":{"audioTracks":[{"id":"m","url":"/__a/music.wav","name":"m","kind":"music","volume":0.5,"fadeIn":0,"fadeOut":0,"start":1,"trimStart":0.5,"muted":false}]}}
+]

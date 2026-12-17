@@ -307,7 +307,7 @@ describe('Openverse images', () => {
     fireEvent.click(screen.getByTestId('tab-openverse-images'));
     const first = openverseImages.results[0];
     const card = await screen.findByTestId(`stock-${first.id}`);
-    expect(calls.some((u) => u.startsWith('/api/openverse/images/search?'))).toBe(true);
+    expect(calls.some((u) => u.startsWith('/api/openverse/picker/images/search?'))).toBe(true);
     expect(calls.every((u) => !u.includes('api.openverse.org'))).toBe(true);
     expect(card.textContent).toContain(first.license);
     fireEvent.click(card);

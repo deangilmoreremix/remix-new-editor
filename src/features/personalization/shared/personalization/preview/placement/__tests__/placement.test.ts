@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { createLayer, applyLayoutPreset, createDefaultPreviewSettings, layoutDefaultGeometry } from '../../presets'
-import { recommendPlacement, evaluateLayoutQuality, buildPlacementInput, boxOf, type LumaSample, type ProtectedZone } from '..'
+import { recommendPlacement, reflowCollisions, collidingLayerIds, evaluateLayoutQuality, buildPlacementInput, boxOf, type LumaSample, type ProtectedZone } from '..'
 import type { PersonalizationPreviewSettings, PreviewInputProps } from '../../types'
 
 const BRAND: PreviewInputProps['brand'] = {
@@ -447,5 +447,86 @@ describe('image overlay presets in the quality check', () => {
     const l = build(s).layers.find((x) => x.layer.id === 'productImage')!
     expect(l.bleedPx).toBeGreaterThan(40)
     expect(l.presetId).toBe('polaroid')
+  })
+})
+
+describe('text reflow (stacked text collisions)', () => {
+  const LONG = 'Northwind Heating, Cooling, Plumbing and Electrical Services of Greater Metropolitan Springfield'
+  const longBrand = { ...BRAND, businessName: LONG, headline: 'Reliable comfort for every home and every season' }
+  const textBoxes = (s: PersonalizationPreviewSettings, brand = longBrand) => {
+    const inp = buildPlacementInput({ settings: s, brand, imageAspects: ASPECTS })
+    return inp.layers.filter((l) => l.role === 'text' && l.text).map((l) => ({ id: l.layer.id, box: boxOf(l.layer, l.text, l.layer.x, l.layer.y, inp.width, inp.height, undefined, inp.brandFonts) }))
+  }
+  const overlaps = (bs: ReturnType<typeof textBoxes>) => {
+    let n = 0
+    for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
+      const a = bs[i].box, b = bs[j].box
+      if (Math.min(a.left + a.width, b.left + b.width) > Math.max(a.left, b.left) && Math.min(a.top + a.height, b.top + b.height) > Math.max(a.top, b.top) + 1) n++
+    }
+    return n
+  }
+
+  it('leaves non-colliding text exactly where it is', () => {
+    const s = settingsFor('business-introduction')
+    const r = recommendPlacement(buildPlacementInput({ settings: s, brand: { ...BRAND, businessName: 'Acme', headline: 'Hello' }, imageAspects: ASPECTS }))
+    expect(r.proposals.filter((p) => p.reasons.includes('stacked text overlap'))).toHaveLength(0)
+  })
+
+  it('removes text/text overlaps for a very long name, in every aspect ratio', () => {
+    for (const ratio of ['16:9', '9:16', '1:1', '4:5'] as const) {
+      let s = settingsFor('business-introduction', ratio)
+      const before = overlaps(textBoxes(s))
+      const r = recommendPlacement(buildPlacementInput({ settings: s, brand: longBrand, imageAspects: ASPECTS }))
+      for (const p of r.proposals.filter((x) => x.moved)) s = move(s, p.layerId, { x: p.x, y: p.y, scale: p.scale })
+      const after = overlaps(textBoxes(s))
+      expect(after, ratio).toBeLessThanOrEqual(before)
+      if (before > 0) expect(after, `${ratio} still overlapping`).toBe(0)
+    }
+  })
+
+  it('never moves locked or hand-placed text', () => {
+    let s = settingsFor('business-introduction')
+    s = move(s, 'businessName', { locked: true })
+    s = move(s, 'headline', { placementSource: 'manual' })
+    const r = recommendPlacement(buildPlacementInput({ settings: s, brand: longBrand, imageAspects: ASPECTS }))
+    expect(r.proposals.some((p) => (p.layerId === 'businessName' || p.layerId === 'headline') && p.moved)).toBe(false)
+  })
+})
+
+describe('automatic collision reflow (text vs logo / picture)', () => {
+  const clean = () => settingsFor('product-showcase')
+  const apply = (s: PersonalizationPreviewSettings, items: { layerId: string; x: number; y: number; scale: number }[]) =>
+    items.reduce((acc, p) => move(acc, p.layerId, { x: p.x, y: p.y, scale: p.scale }), s)
+
+  it('does nothing for a layout that does not collide', () => {
+    const s = clean()
+    expect(collidingLayerIds(build(s)).size).toBe(0)
+    expect(reflowCollisions(build(s))).toEqual([])
+  })
+
+  it('takes a picture off the headline it was dropped on', () => {
+    // put the product picture right on top of the headline (not hand-placed, so it may move)
+    const head = clean().layers.find((l) => l.id === 'headline')!
+    const s = move(clean(), 'productImage', { x: head.x, y: head.y })
+    const before = collidingLayerIds(build(s))
+    expect(before.has('productImage') && before.has('headline')).toBe(true)
+    const items = reflowCollisions(build(s))
+    expect(items.length).toBeGreaterThan(0)
+    expect(collidingLayerIds(build(apply(s, items))).size).toBe(0)
+  })
+
+  it('moves only layers that take part in a collision', () => {
+    const head = clean().layers.find((l) => l.id === 'headline')!
+    const s = move(clean(), 'productImage', { x: head.x, y: head.y })
+    const involved = collidingLayerIds(build(s))
+    for (const p of reflowCollisions(build(s))) expect(involved.has(p.layerId)).toBe(true)
+  })
+
+  it('never moves a locked or hand-placed layer', () => {
+    const head = clean().layers.find((l) => l.id === 'headline')!
+    let s = move(clean(), 'productImage', { x: head.x, y: head.y })
+    s = move(s, 'productImage', { placementSource: 'manual' })
+    s = move(s, 'headline', { locked: true })
+    expect(reflowCollisions(build(s)).some((p) => p.layerId === 'productImage' || p.layerId === 'headline')).toBe(false)
   })
 })

@@ -31,6 +31,8 @@ export interface ThumbData {
   brandFont: string
   /** Picture URLs. Empty string = not available (never replaced by a made-up picture). */
   logoUrl: string
+  /** Second logo for co-branded thumbnails (the sender's, shown as a small badge). Empty = none. */
+  coLogoUrl?: string
   screenshotUrl: string
   presenterUrl: string
   contactPhotoUrl: string
@@ -141,7 +143,7 @@ export const SAMPLE_DATA: ThumbData = {
 const TOKEN_KEYS: (keyof ThumbData)[] = ['firstName', 'lastName', 'fullName', 'businessName', 'domain', 'industry', 'location', 'offer', 'cta', 'headline', 'subtitle', 'greeting']
 
 /** The profile shape resolveToken understands, built from ThumbData (used for template strings). */
-const profileOf = (d: ThumbData) => ({ variables: { ...d.custom, ...Object.fromEntries(TOKEN_KEYS.map((k) => [k, d[k] as string])), website: d.website, company: d.businessName } })
+export const profileOf = (d: ThumbData) => ({ variables: { ...d.custom, ...Object.fromEntries(TOKEN_KEYS.map((k) => [k, d[k] as string])), website: d.website, company: d.businessName, callToAction: d.cta } })
 
 /** True when every {{token}} in the text has a value. */
 export function tokensResolve(text: string, d: ThumbData): boolean {

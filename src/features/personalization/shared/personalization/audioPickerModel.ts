@@ -19,7 +19,7 @@ export const AUDIO_LENGTHS: Array<{ id: AudioLength; label: string }> = [
   { id: 'long', label: 'Over 10 min' },
 ]
 
-/** Query and params for the /api/openverse/audio/search proxy. Commercial licences are the proxy default and are sent explicitly. */
+/** Query and params for the /api/openverse/picker/audio/search proxy. Commercial licences are the proxy default and are sent explicitly. */
 export function audioSearchParams(category: AudioCategory, length: AudioLength, editableOnly: boolean, query: string): { q: string; params: Record<string, string> } {
   const params: Record<string, string> = {}
   let q = query.trim()

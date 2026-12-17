@@ -1,0 +1,3881 @@
+{
+ "label": "before",
+ "seconds": 272,
+ "rows": [
+  {
+   "id": "restaurant-16x9-video",
+   "industry": "restaurant",
+   "aspect": "16:9",
+   "stage": "video",
+   "textRuns": 9,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 43,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "restaurant-16x9-endcard",
+   "industry": "restaurant",
+   "aspect": "16:9",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    346,
+    346
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "restaurant-9x16-video",
+   "industry": "restaurant",
+   "aspect": "9:16",
+   "stage": "video",
+   "textRuns": 10,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 77,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "adjust:text-overflow:offer",
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "restaurant-9x16-endcard",
+   "industry": "restaurant",
+   "aspect": "9:16",
+   "stage": "endcard",
+   "textRuns": 5,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 61,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "restaurant-1x1-video",
+   "industry": "restaurant",
+   "aspect": "1:1",
+   "stage": "video",
+   "textRuns": 9,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 43,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "restaurant-1x1-endcard",
+   "industry": "restaurant",
+   "aspect": "1:1",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "restaurant-4x5-video",
+   "industry": "restaurant",
+   "aspect": "4:5",
+   "stage": "video",
+   "textRuns": 9,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 54,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "restaurant-4x5-endcard",
+   "industry": "restaurant",
+   "aspect": "4:5",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 43,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "real-estate-16x9-video",
+   "industry": "real-estate",
+   "aspect": "16:9",
+   "stage": "video",
+   "textRuns": 23,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 49,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "real-estate-16x9-endcard",
+   "industry": "real-estate",
+   "aspect": "16:9",
+   "stage": "endcard",
+   "textRuns": 7,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 30,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    346,
+    346
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "real-estate-9x16-video",
+   "industry": "real-estate",
+   "aspect": "9:16",
+   "stage": "video",
+   "textRuns": 24,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 84,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "adjust:text-overflow:businessName",
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "real-estate-9x16-endcard",
+   "industry": "real-estate",
+   "aspect": "9:16",
+   "stage": "endcard",
+   "textRuns": 14,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 34,
+   "hostRepeats": 0,
+   "midWordBreaks": 1,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "real-estate-1x1-video",
+   "industry": "real-estate",
+   "aspect": "1:1",
+   "stage": "video",
+   "textRuns": 23,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 49,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "adjust:text-overflow:businessName",
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "real-estate-1x1-endcard",
+   "industry": "real-estate",
+   "aspect": "1:1",
+   "stage": "endcard",
+   "textRuns": 9,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 19,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "real-estate-4x5-video",
+   "industry": "real-estate",
+   "aspect": "4:5",
+   "stage": "video",
+   "textRuns": 24,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 55,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "adjust:text-overflow:businessName",
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "real-estate-4x5-endcard",
+   "industry": "real-estate",
+   "aspect": "4:5",
+   "stage": "endcard",
+   "textRuns": 10,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 24,
+   "hostRepeats": 1,
+   "midWordBreaks": 1,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "automotive-16x9-video",
+   "industry": "automotive",
+   "aspect": "16:9",
+   "stage": "video",
+   "textRuns": 5,
+   "images": 2,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 49,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "automotive-16x9-endcard",
+   "industry": "automotive",
+   "aspect": "16:9",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    346,
+    346
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "automotive-9x16-video",
+   "industry": "automotive",
+   "aspect": "9:16",
+   "stage": "video",
+   "textRuns": 6,
+   "images": 2,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 86,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "automotive-9x16-endcard",
+   "industry": "automotive",
+   "aspect": "9:16",
+   "stage": "endcard",
+   "textRuns": 4,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 61,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "automotive-1x1-video",
+   "industry": "automotive",
+   "aspect": "1:1",
+   "stage": "video",
+   "textRuns": 5,
+   "images": 2,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 49,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "automotive-1x1-endcard",
+   "industry": "automotive",
+   "aspect": "1:1",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "automotive-4x5-video",
+   "industry": "automotive",
+   "aspect": "4:5",
+   "stage": "video",
+   "textRuns": 6,
+   "images": 2,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 61,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "automotive-4x5-endcard",
+   "industry": "automotive",
+   "aspect": "4:5",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 43,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "fitness-16x9-video",
+   "industry": "fitness",
+   "aspect": "16:9",
+   "stage": "video",
+   "textRuns": 6,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 43,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "fitness-16x9-endcard",
+   "industry": "fitness",
+   "aspect": "16:9",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "fitness-9x16-video",
+   "industry": "fitness",
+   "aspect": "9:16",
+   "stage": "video",
+   "textRuns": 7,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 77,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "fitness-9x16-endcard",
+   "industry": "fitness",
+   "aspect": "9:16",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 61,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "fitness-1x1-video",
+   "industry": "fitness",
+   "aspect": "1:1",
+   "stage": "video",
+   "textRuns": 6,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 43,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "fitness-1x1-endcard",
+   "industry": "fitness",
+   "aspect": "1:1",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "fitness-4x5-video",
+   "industry": "fitness",
+   "aspect": "4:5",
+   "stage": "video",
+   "textRuns": 6,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 54,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "fitness-4x5-endcard",
+   "industry": "fitness",
+   "aspect": "4:5",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 43,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "beauty-16x9-video",
+   "industry": "beauty",
+   "aspect": "16:9",
+   "stage": "video",
+   "textRuns": 8,
+   "images": 2,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "beauty-16x9-endcard",
+   "industry": "beauty",
+   "aspect": "16:9",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    346,
+    346
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "beauty-9x16-video",
+   "industry": "beauty",
+   "aspect": "9:16",
+   "stage": "video",
+   "textRuns": 8,
+   "images": 2,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 61,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "beauty-9x16-endcard",
+   "industry": "beauty",
+   "aspect": "9:16",
+   "stage": "endcard",
+   "textRuns": 5,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 59,
+   "hostRepeats": 0,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "beauty-1x1-video",
+   "industry": "beauty",
+   "aspect": "1:1",
+   "stage": "video",
+   "textRuns": 8,
+   "images": 2,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "beauty-1x1-endcard",
+   "industry": "beauty",
+   "aspect": "1:1",
+   "stage": "endcard",
+   "textRuns": 4,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": 0,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "beauty-4x5-video",
+   "industry": "beauty",
+   "aspect": "4:5",
+   "stage": "video",
+   "textRuns": 8,
+   "images": 2,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 43,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "beauty-4x5-endcard",
+   "industry": "beauty",
+   "aspect": "4:5",
+   "stage": "endcard",
+   "textRuns": 4,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 43,
+   "hostRepeats": 0,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "medical-16x9-video",
+   "industry": "medical",
+   "aspect": "16:9",
+   "stage": "video",
+   "textRuns": 11,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 49,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "medical-16x9-endcard",
+   "industry": "medical",
+   "aspect": "16:9",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    346,
+    346
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "medical-9x16-video",
+   "industry": "medical",
+   "aspect": "9:16",
+   "stage": "video",
+   "textRuns": 11,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 86,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "medical-9x16-endcard",
+   "industry": "medical",
+   "aspect": "9:16",
+   "stage": "endcard",
+   "textRuns": 6,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 61,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "medical-1x1-video",
+   "industry": "medical",
+   "aspect": "1:1",
+   "stage": "video",
+   "textRuns": 11,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 49,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "medical-1x1-endcard",
+   "industry": "medical",
+   "aspect": "1:1",
+   "stage": "endcard",
+   "textRuns": 4,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "medical-4x5-video",
+   "industry": "medical",
+   "aspect": "4:5",
+   "stage": "video",
+   "textRuns": 11,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 61,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "medical-4x5-endcard",
+   "industry": "medical",
+   "aspect": "4:5",
+   "stage": "endcard",
+   "textRuns": 4,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 43,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "dental-16x9-video",
+   "industry": "dental",
+   "aspect": "16:9",
+   "stage": "video",
+   "textRuns": 2,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 49,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "dental-16x9-endcard",
+   "industry": "dental",
+   "aspect": "16:9",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    346,
+    346
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "dental-9x16-video",
+   "industry": "dental",
+   "aspect": "9:16",
+   "stage": "video",
+   "textRuns": 4,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 86,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "dental-9x16-endcard",
+   "industry": "dental",
+   "aspect": "9:16",
+   "stage": "endcard",
+   "textRuns": 5,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 61,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "dental-1x1-video",
+   "industry": "dental",
+   "aspect": "1:1",
+   "stage": "video",
+   "textRuns": 2,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 49,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "dental-1x1-endcard",
+   "industry": "dental",
+   "aspect": "1:1",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "dental-4x5-video",
+   "industry": "dental",
+   "aspect": "4:5",
+   "stage": "video",
+   "textRuns": 3,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 61,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "dental-4x5-endcard",
+   "industry": "dental",
+   "aspect": "4:5",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 43,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "roofing-16x9-video",
+   "industry": "roofing",
+   "aspect": "16:9",
+   "stage": "video",
+   "textRuns": 16,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 49,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "roofing-16x9-endcard",
+   "industry": "roofing",
+   "aspect": "16:9",
+   "stage": "endcard",
+   "textRuns": 4,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 30,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    346,
+    346
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "roofing-9x16-video",
+   "industry": "roofing",
+   "aspect": "9:16",
+   "stage": "video",
+   "textRuns": 16,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 86,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "adjust:text-overflow:headline",
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "roofing-9x16-endcard",
+   "industry": "roofing",
+   "aspect": "9:16",
+   "stage": "endcard",
+   "textRuns": 8,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 34,
+   "hostRepeats": 0,
+   "midWordBreaks": 1,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "roofing-1x1-video",
+   "industry": "roofing",
+   "aspect": "1:1",
+   "stage": "video",
+   "textRuns": 16,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 49,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "roofing-1x1-endcard",
+   "industry": "roofing",
+   "aspect": "1:1",
+   "stage": "endcard",
+   "textRuns": 6,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 19,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "roofing-4x5-video",
+   "industry": "roofing",
+   "aspect": "4:5",
+   "stage": "video",
+   "textRuns": 16,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 61,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "roofing-4x5-endcard",
+   "industry": "roofing",
+   "aspect": "4:5",
+   "stage": "endcard",
+   "textRuns": 6,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 24,
+   "hostRepeats": 1,
+   "midWordBreaks": 1,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "plumbing-16x9-video",
+   "industry": "plumbing",
+   "aspect": "16:9",
+   "stage": "video",
+   "textRuns": 4,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 49,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "adjust:missing-media:logo",
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "plumbing-16x9-endcard",
+   "industry": "plumbing",
+   "aspect": "16:9",
+   "stage": "endcard",
+   "textRuns": 2,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 39,
+   "hostRepeats": 0,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "plumbing-9x16-video",
+   "industry": "plumbing",
+   "aspect": "9:16",
+   "stage": "video",
+   "textRuns": 4,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 86,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "adjust:missing-media:logo",
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "plumbing-9x16-endcard",
+   "industry": "plumbing",
+   "aspect": "9:16",
+   "stage": "endcard",
+   "textRuns": 2,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 69,
+   "hostRepeats": 0,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "plumbing-1x1-video",
+   "industry": "plumbing",
+   "aspect": "1:1",
+   "stage": "video",
+   "textRuns": 4,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 49,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "adjust:missing-media:logo",
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "plumbing-1x1-endcard",
+   "industry": "plumbing",
+   "aspect": "1:1",
+   "stage": "endcard",
+   "textRuns": 2,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 39,
+   "hostRepeats": 0,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "plumbing-4x5-video",
+   "industry": "plumbing",
+   "aspect": "4:5",
+   "stage": "video",
+   "textRuns": 4,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 61,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "adjust:missing-media:logo",
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "plumbing-4x5-endcard",
+   "industry": "plumbing",
+   "aspect": "4:5",
+   "stage": "endcard",
+   "textRuns": 2,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 49,
+   "hostRepeats": 0,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "hvac-16x9-video",
+   "industry": "hvac",
+   "aspect": "16:9",
+   "stage": "video",
+   "textRuns": 9,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 43,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "hvac-16x9-endcard",
+   "industry": "hvac",
+   "aspect": "16:9",
+   "stage": "endcard",
+   "textRuns": 5,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    346,
+    346
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "hvac-9x16-video",
+   "industry": "hvac",
+   "aspect": "9:16",
+   "stage": "video",
+   "textRuns": 10,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 59,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "hvac-9x16-endcard",
+   "industry": "hvac",
+   "aspect": "9:16",
+   "stage": "endcard",
+   "textRuns": 7,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 42,
+   "hostRepeats": 0,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "hvac-1x1-video",
+   "industry": "hvac",
+   "aspect": "1:1",
+   "stage": "video",
+   "textRuns": 9,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 43,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "hvac-1x1-endcard",
+   "industry": "hvac",
+   "aspect": "1:1",
+   "stage": "endcard",
+   "textRuns": 6,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": 0,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "hvac-4x5-video",
+   "industry": "hvac",
+   "aspect": "4:5",
+   "stage": "video",
+   "textRuns": 12,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 49,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "adjust:text-overflow:offer",
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "hvac-4x5-endcard",
+   "industry": "hvac",
+   "aspect": "4:5",
+   "stage": "endcard",
+   "textRuns": 6,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 43,
+   "hostRepeats": 0,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "landscaping-16x9-video",
+   "industry": "landscaping",
+   "aspect": "16:9",
+   "stage": "video",
+   "textRuns": 6,
+   "images": 2,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "landscaping-16x9-endcard",
+   "industry": "landscaping",
+   "aspect": "16:9",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    346,
+    346
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "landscaping-9x16-video",
+   "industry": "landscaping",
+   "aspect": "9:16",
+   "stage": "video",
+   "textRuns": 6,
+   "images": 2,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 61,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "landscaping-9x16-endcard",
+   "industry": "landscaping",
+   "aspect": "9:16",
+   "stage": "endcard",
+   "textRuns": 5,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 61,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "landscaping-1x1-video",
+   "industry": "landscaping",
+   "aspect": "1:1",
+   "stage": "video",
+   "textRuns": 6,
+   "images": 2,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "landscaping-1x1-endcard",
+   "industry": "landscaping",
+   "aspect": "1:1",
+   "stage": "endcard",
+   "textRuns": 4,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "landscaping-4x5-video",
+   "industry": "landscaping",
+   "aspect": "4:5",
+   "stage": "video",
+   "textRuns": 6,
+   "images": 2,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 43,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "landscaping-4x5-endcard",
+   "industry": "landscaping",
+   "aspect": "4:5",
+   "stage": "endcard",
+   "textRuns": 4,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 43,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "ecommerce-16x9-video",
+   "industry": "ecommerce",
+   "aspect": "16:9",
+   "stage": "video",
+   "textRuns": 6,
+   "images": 2,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [
+    "{{firstname}},",
+    "null"
+   ],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 49,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": false
+  },
+  {
+   "id": "ecommerce-16x9-endcard",
+   "industry": "ecommerce",
+   "aspect": "16:9",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [
+    "Call undefined"
+   ],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    346,
+    346
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": null,
+   "pass": false
+  },
+  {
+   "id": "ecommerce-9x16-video",
+   "industry": "ecommerce",
+   "aspect": "9:16",
+   "stage": "video",
+   "textRuns": 6,
+   "images": 2,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [
+    "{{firstname}},",
+    "null"
+   ],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 86,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": false
+  },
+  {
+   "id": "ecommerce-9x16-endcard",
+   "industry": "ecommerce",
+   "aspect": "9:16",
+   "stage": "endcard",
+   "textRuns": 5,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [
+    "Call undefined"
+   ],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 34,
+   "hostRepeats": 1,
+   "midWordBreaks": 1,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": null,
+   "pass": false
+  },
+  {
+   "id": "ecommerce-1x1-video",
+   "industry": "ecommerce",
+   "aspect": "1:1",
+   "stage": "video",
+   "textRuns": 6,
+   "images": 2,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [
+    "{{firstname}},",
+    "null"
+   ],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 49,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": false
+  },
+  {
+   "id": "ecommerce-1x1-endcard",
+   "industry": "ecommerce",
+   "aspect": "1:1",
+   "stage": "endcard",
+   "textRuns": 4,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [
+    "Call undefined"
+   ],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 31,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": null,
+   "pass": false
+  },
+  {
+   "id": "ecommerce-4x5-video",
+   "industry": "ecommerce",
+   "aspect": "4:5",
+   "stage": "video",
+   "textRuns": 6,
+   "images": 2,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [
+    "{{firstname}},",
+    "null"
+   ],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 61,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": false
+  },
+  {
+   "id": "ecommerce-4x5-endcard",
+   "industry": "ecommerce",
+   "aspect": "4:5",
+   "stage": "endcard",
+   "textRuns": 4,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [
+    "Call undefined"
+   ],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 31,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": null,
+   "pass": false
+  },
+  {
+   "id": "retail-16x9-video",
+   "industry": "retail",
+   "aspect": "16:9",
+   "stage": "video",
+   "textRuns": 10,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 43,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "retail-16x9-endcard",
+   "industry": "retail",
+   "aspect": "16:9",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    346,
+    346
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "retail-9x16-video",
+   "industry": "retail",
+   "aspect": "9:16",
+   "stage": "video",
+   "textRuns": 11,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 77,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "retail-9x16-endcard",
+   "industry": "retail",
+   "aspect": "9:16",
+   "stage": "endcard",
+   "textRuns": 4,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 61,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "retail-1x1-video",
+   "industry": "retail",
+   "aspect": "1:1",
+   "stage": "video",
+   "textRuns": 10,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 43,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "retail-1x1-endcard",
+   "industry": "retail",
+   "aspect": "1:1",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "retail-4x5-video",
+   "industry": "retail",
+   "aspect": "4:5",
+   "stage": "video",
+   "textRuns": 11,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 54,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "retail-4x5-endcard",
+   "industry": "retail",
+   "aspect": "4:5",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 43,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "financial-16x9-video",
+   "industry": "financial",
+   "aspect": "16:9",
+   "stage": "video",
+   "textRuns": 12,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 49,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "financial-16x9-endcard",
+   "industry": "financial",
+   "aspect": "16:9",
+   "stage": "endcard",
+   "textRuns": 5,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 30,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    346,
+    346
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "financial-9x16-video",
+   "industry": "financial",
+   "aspect": "9:16",
+   "stage": "video",
+   "textRuns": 12,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 86,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "adjust:text-overflow:businessName",
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "financial-9x16-endcard",
+   "industry": "financial",
+   "aspect": "9:16",
+   "stage": "endcard",
+   "textRuns": 10,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 34,
+   "hostRepeats": 0,
+   "midWordBreaks": 1,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "financial-1x1-video",
+   "industry": "financial",
+   "aspect": "1:1",
+   "stage": "video",
+   "textRuns": 13,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 49,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "financial-1x1-endcard",
+   "industry": "financial",
+   "aspect": "1:1",
+   "stage": "endcard",
+   "textRuns": 8,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 19,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "financial-4x5-video",
+   "industry": "financial",
+   "aspect": "4:5",
+   "stage": "video",
+   "textRuns": 12,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 49,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "financial-4x5-endcard",
+   "industry": "financial",
+   "aspect": "4:5",
+   "stage": "endcard",
+   "textRuns": 8,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 24,
+   "hostRepeats": 1,
+   "midWordBreaks": 1,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "professional-16x9-video",
+   "industry": "professional",
+   "aspect": "16:9",
+   "stage": "video",
+   "textRuns": 10,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 49,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "professional-16x9-endcard",
+   "industry": "professional",
+   "aspect": "16:9",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    346,
+    346
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "professional-9x16-video",
+   "industry": "professional",
+   "aspect": "9:16",
+   "stage": "video",
+   "textRuns": 10,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 86,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "professional-9x16-endcard",
+   "industry": "professional",
+   "aspect": "9:16",
+   "stage": "endcard",
+   "textRuns": 5,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 61,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "professional-1x1-video",
+   "industry": "professional",
+   "aspect": "1:1",
+   "stage": "video",
+   "textRuns": 10,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 49,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "professional-1x1-endcard",
+   "industry": "professional",
+   "aspect": "1:1",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "professional-4x5-video",
+   "industry": "professional",
+   "aspect": "4:5",
+   "stage": "video",
+   "textRuns": 10,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 61,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "professional-4x5-endcard",
+   "industry": "professional",
+   "aspect": "4:5",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 43,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "agency-16x9-video",
+   "industry": "agency",
+   "aspect": "16:9",
+   "stage": "video",
+   "textRuns": 7,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 49,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "agency-16x9-endcard",
+   "industry": "agency",
+   "aspect": "16:9",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    346,
+    346
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "agency-9x16-video",
+   "industry": "agency",
+   "aspect": "9:16",
+   "stage": "video",
+   "textRuns": 7,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 86,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "agency-9x16-endcard",
+   "industry": "agency",
+   "aspect": "9:16",
+   "stage": "endcard",
+   "textRuns": 4,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 61,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "agency-1x1-video",
+   "industry": "agency",
+   "aspect": "1:1",
+   "stage": "video",
+   "textRuns": 7,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 49,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "agency-1x1-endcard",
+   "industry": "agency",
+   "aspect": "1:1",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 35,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "agency-4x5-video",
+   "industry": "agency",
+   "aspect": "4:5",
+   "stage": "video",
+   "textRuns": 7,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 61,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "agency-4x5-endcard",
+   "industry": "agency",
+   "aspect": "4:5",
+   "stage": "endcard",
+   "textRuns": 3,
+   "images": 1,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 43,
+   "hostRepeats": 1,
+   "midWordBreaks": 0,
+   "logoCompPx": [
+    194,
+    194
+   ],
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "local-services-16x9-video",
+   "industry": "local-services",
+   "aspect": "16:9",
+   "stage": "video",
+   "textRuns": 2,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 59,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "adjust:missing-media:logo",
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "local-services-16x9-endcard",
+   "industry": "local-services",
+   "aspect": "16:9",
+   "stage": "endcard",
+   "textRuns": 1,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 59,
+   "hostRepeats": 0,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1920,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "local-services-9x16-video",
+   "industry": "local-services",
+   "aspect": "9:16",
+   "stage": "video",
+   "textRuns": 2,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 106,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "adjust:missing-media:logo",
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "local-services-9x16-endcard",
+   "industry": "local-services",
+   "aspect": "9:16",
+   "stage": "endcard",
+   "textRuns": 1,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 106,
+   "hostRepeats": 0,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1920
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "local-services-1x1-video",
+   "industry": "local-services",
+   "aspect": "1:1",
+   "stage": "video",
+   "textRuns": 2,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 59,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "adjust:missing-media:logo",
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "local-services-1x1-endcard",
+   "industry": "local-services",
+   "aspect": "1:1",
+   "stage": "endcard",
+   "textRuns": 1,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 59,
+   "hostRepeats": 0,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1080
+   ],
+   "quality": null,
+   "pass": true
+  },
+  {
+   "id": "local-services-4x5-video",
+   "industry": "local-services",
+   "aspect": "4:5",
+   "stage": "video",
+   "textRuns": 2,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 74,
+   "hostRepeats": null,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": {
+    "score": null,
+    "issues": [
+     "adjust:missing-media:logo",
+     "review:subject-unknown:",
+     "review:contrast-unverified:"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "local-services-4x5-endcard",
+   "industry": "local-services",
+   "aspect": "4:5",
+   "stage": "endcard",
+   "textRuns": 1,
+   "images": 0,
+   "outside": [],
+   "imgOutside": 0,
+   "tokens": [],
+   "textOverlaps": 0,
+   "textOverImage": 0,
+   "minFontCompPx": 74,
+   "hostRepeats": 0,
+   "midWordBreaks": 0,
+   "logoCompPx": null,
+   "exportOk": true,
+   "exportSize": [
+    1080,
+    1350
+   ],
+   "quality": null,
+   "pass": true
+  }
+ ]
+}

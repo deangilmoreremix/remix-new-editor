@@ -1,0 +1,19 @@
+{
+ "opts": {
+  "aspect": "16:9",
+  "seconds": 2,
+  "videoCodec": "vp9",
+  "withAudio": true,
+  "scale": 0.6666666666666666,
+  "tag": "webm-vp9-720p-audio"
+ },
+ "seconds": 2.644,
+ "ok": true,
+ "ext": "webm",
+ "mime": "video/webm",
+ "warning": null,
+ "ms": 2617,
+ "bytes": 145429,
+ "frames": 60,
+ "fps": 30
+}

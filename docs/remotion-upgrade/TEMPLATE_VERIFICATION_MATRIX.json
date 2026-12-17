@@ -1,0 +1,2942 @@
+{
+ "generated": "2026-12-16",
+ "registry": {
+  "total": 146,
+  "scenes": 12,
+  "byCategory": {
+   "animated-headline/overlay": 21,
+   "logo-reveal/overlay": 11,
+   "lower-third/overlay": 13,
+   "promo-cta/overlay": 5,
+   "visual-effect/overlay": 14,
+   "other/overlay": 6,
+   "full-scene/overlay": 29,
+   "transition/overlay": 20,
+   "data-visualization/overlay": 15,
+   "logo-reveal/scene": 4,
+   "animated-headline/scene": 6,
+   "promo-cta/scene": 2
+  },
+  "headlines": 27,
+  "transitions": 20,
+  "captionLooks": 32,
+  "captionBuiltin": 5,
+  "captionCapite": 27,
+  "layouts": 5,
+  "aspects": [
+   "16:9",
+   "9:16",
+   "1:1",
+   "4:5"
+  ]
+ },
+ "run": {
+  "designs": 146,
+  "jobs": 1752,
+  "seconds": 433
+ },
+ "assertions": [
+  "renders non-empty (real export still differs from the empty frame)",
+  "tokens resolved (no {{ }} / undefined / null / NaN text)",
+  "no visible text line outside the frame (DOM Range rects, clipped by overflow ancestors, persistent over frame +-10)",
+  "no text cut off by its own container for >=35% of the line (persistent)",
+  "business name not drawn twice as a whole word (glow stacks at one rectangle, handles and domains excluded)",
+  "export still has the composition size"
+ ],
+ "tally": {
+  "pass": 1652,
+  "fail": 37,
+  "blocked": 63
+ },
+ "designAspectTally": {
+  "pass": 546,
+  "fail": 17,
+  "blocked": 21
+ },
+ "designs": [
+  {
+   "id": "animated-headline",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "logo-reveal",
+   "category": "logo-reveal",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "lower-third",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "promo-cta",
+   "category": "promo-cta",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "visual-effect",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "starfield-warp",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "logo-bounce-drop",
+   "category": "logo-reveal",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "logo-mask-wipe",
+   "category": "logo-reveal",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "logo-split-reveal",
+   "category": "logo-reveal",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "brush-stroke-reveal",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "text-mask-reveal",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "glitch-text",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "logo-blur-reveal",
+   "category": "logo-reveal",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "chapter-title",
+   "category": "other",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "bar-chart-anim",
+   "category": "other",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-circular-progress",
+   "category": "other",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-animated-text",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-popping-text",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "fail",
+    "1:1": "fail",
+    "4:5": "fail"
+   },
+   "failures": [
+    {
+     "aspect": "9:16",
+     "data": "medium",
+     "message": "text clipped 43% by a container: \"S\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "medium",
+     "message": "text clipped 43% by a container: \"S\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "medium",
+     "message": "text clipped 43% by a container: \"S\" (same at neighbouring frames)"
+    }
+   ],
+   "blocked": null,
+   "intentNote": "Each letter is its own popping element; per-letter rectangles are clipped mid-pop."
+  },
+  {
+   "id": "rve-slide-text",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "neon-sign",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "shatter-reveal",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "fail",
+    "9:16": "fail",
+    "1:1": "fail",
+    "4:5": "fail"
+   },
+   "failures": [
+    {
+     "aspect": "16:9",
+     "data": "short",
+     "message": "text clipped 100% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "short",
+     "message": "text clipped 100% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "short",
+     "message": "text clipped 100% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "short",
+     "message": "text clipped 100% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "short",
+     "message": "text clipped 94% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "short",
+     "message": "text clipped 94% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "medium",
+     "message": "text clipped 100% by a container: \"Same-day repairs you can tr…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "medium",
+     "message": "text clipped 100% by a container: \"Same-day repairs you can tr…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "medium",
+     "message": "text clipped 100% by a container: \"Same-day repairs you can tr…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "medium",
+     "message": "text clipped 100% by a container: \"Same-day repairs you can tr…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "medium",
+     "message": "text clipped 100% by a container: \"Same-day repairs you can tr…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "medium",
+     "message": "text clipped 100% by a container: \"Same-day repairs you can tr…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "long",
+     "message": "text clipped 100% by a container: \"Reliable comfort for every…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "long",
+     "message": "text clipped 100% by a container: \"Reliable comfort for every…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "long",
+     "message": "text clipped 100% by a container: \"Reliable comfort for every…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "long",
+     "message": "text clipped 100% by a container: \"Reliable comfort for every…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "long",
+     "message": "text clipped 100% by a container: \"Reliable comfort for every…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "long",
+     "message": "text clipped 100% by a container: \"Reliable comfort for every…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "short",
+     "message": "text clipped 96% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "short",
+     "message": "text clipped 89% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "short",
+     "message": "text clipped 89% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "short",
+     "message": "text clipped 89% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "short",
+     "message": "text clipped 89% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "short",
+     "message": "text clipped 96% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "medium",
+     "message": "text clipped 100% by a container: \"Same-day repairs you can tr…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "medium",
+     "message": "text clipped 98% by a container: \"Same-day repairs you can tr…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "medium",
+     "message": "text clipped 98% by a container: \"Same-day repairs you can tr…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "medium",
+     "message": "text clipped 98% by a container: \"Same-day repairs you can tr…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "medium",
+     "message": "text clipped 98% by a container: \"Same-day repairs you can tr…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "medium",
+     "message": "text clipped 100% by a container: \"Same-day repairs you can tr…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "long",
+     "message": "text clipped 100% by a container: \"Reliable comfort for every…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "long",
+     "message": "text clipped 100% by a container: \"Reliable comfort for every…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "long",
+     "message": "text clipped 100% by a container: \"Reliable comfort for every…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "long",
+     "message": "text clipped 100% by a container: \"Reliable comfort for every…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "long",
+     "message": "text clipped 100% by a container: \"Reliable comfort for every…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "long",
+     "message": "text clipped 100% by a container: \"Reliable comfort for every…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "short",
+     "message": "text clipped 99% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "short",
+     "message": "text clipped 98% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "short",
+     "message": "text clipped 98% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "short",
+     "message": "text clipped 98% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "short",
+     "message": "text clipped 98% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "short",
+     "message": "text clipped 99% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "medium",
+     "message": "text clipped 100% by a container: \"Same-day repairs you can tr…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "medium",
+     "message": "text clipped 98% by a container: \"Same-day repairs you can tr…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "medium",
+     "message": "text clipped 98% by a container: \"Same-day repairs you can tr…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "medium",
+     "message": "text clipped 98% by a container: \"Same-day repairs you can tr…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "medium",
+     "message": "text clipped 98% by a container: \"Same-day repairs you can tr…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "medium",
+     "message": "text clipped 100% by a container: \"Same-day repairs you can tr…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "long",
+     "message": "text clipped 99% by a container: \"Reliable comfort for every…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "long",
+     "message": "text clipped 95% by a container: \"Reliable comfort for every…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "long",
+     "message": "text clipped 95% by a container: \"Reliable comfort for every…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "long",
+     "message": "text clipped 95% by a container: \"Reliable comfort for every…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "long",
+     "message": "text clipped 95% by a container: \"Reliable comfort for every…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "long",
+     "message": "text clipped 99% by a container: \"Reliable comfort for every…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "short",
+     "message": "text clipped 96% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "short",
+     "message": "text clipped 89% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "short",
+     "message": "text clipped 89% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "short",
+     "message": "text clipped 89% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "short",
+     "message": "text clipped 89% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "short",
+     "message": "text clipped 96% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "long",
+     "message": "text clipped 99% by a container: \"Reliable comfort for every…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "long",
+     "message": "text clipped 96% by a container: \"Reliable comfort for every…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "long",
+     "message": "text clipped 96% by a container: \"Reliable comfort for every…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "long",
+     "message": "text clipped 96% by a container: \"Reliable comfort for every…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "long",
+     "message": "text clipped 96% by a container: \"Reliable comfort for every…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "long",
+     "message": "text clipped 99% by a container: \"Reliable comfort for every…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "medium",
+     "message": "text clipped 99% by a container: \"Same-day repairs you can tr…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "medium",
+     "message": "text clipped 95% by a container: \"Same-day repairs you can tr…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "medium",
+     "message": "text clipped 95% by a container: \"Same-day repairs you can tr…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "medium",
+     "message": "text clipped 95% by a container: \"Same-day repairs you can tr…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "medium",
+     "message": "text clipped 95% by a container: \"Same-day repairs you can tr…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "medium",
+     "message": "text clipped 99% by a container: \"Same-day repairs you can tr…\" (same at neighbouring frames)"
+    }
+   ],
+   "blocked": null,
+   "intentNote": "The headline is shattered into fragments / masked by the effect, so line rectangles are clipped by design."
+  },
+  {
+   "id": "gradient-text-sweep",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "kinetic-word-stack",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scramble-text",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "typewriter",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "wave-text",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "eye-reveal",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "social-reel",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "split-screen",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "community-chat",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "fail",
+    "9:16": "fail",
+    "1:1": "fail",
+    "4:5": "fail"
+   },
+   "failures": [
+    {
+     "aspect": "16:9",
+     "data": "short",
+     "message": "business name appears 4 times in the drawn text"
+    },
+    {
+     "aspect": "9:16",
+     "data": "short",
+     "message": "business name appears 4 times in the drawn text"
+    },
+    {
+     "aspect": "1:1",
+     "data": "short",
+     "message": "business name appears 4 times in the drawn text"
+    },
+    {
+     "aspect": "4:5",
+     "data": "short",
+     "message": "business name appears 4 times in the drawn text"
+    }
+   ],
+   "blocked": null,
+   "intentNote": "A chat-room mock-up: the business name is the room name and the author of every message."
+  },
+  {
+   "id": "pencil-draw",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "four-tone-mono-titler",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "blocked",
+    "1:1": "pass",
+    "4:5": "blocked"
+   },
+   "failures": [],
+   "blocked": "Design \"Retro Handheld Title\" does not support the 9:16 format.",
+   "intentNote": null
+  },
+  {
+   "id": "pixel-typewriter-quote",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "blocked",
+    "1:1": "pass",
+    "4:5": "blocked"
+   },
+   "failures": [],
+   "blocked": "Design \"Pixel Typewriter Quote\" does not support the 9:16 format.",
+   "intentNote": null
+  },
+  {
+   "id": "pixel-mosaic-transition",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "blocked",
+    "1:1": "pass",
+    "4:5": "blocked"
+   },
+   "failures": [],
+   "blocked": "Design \"Pixel Mosaic Reveal\" does not support the 9:16 format.",
+   "intentNote": null
+  },
+  {
+   "id": "pourover-drip-fill-gauge",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "blocked",
+    "1:1": "pass",
+    "4:5": "blocked"
+   },
+   "failures": [],
+   "blocked": "Design \"Pour-Over Fill Gauge\" does not support the 9:16 format.",
+   "intentNote": null
+  },
+  {
+   "id": "pixel-candlestick-ohlc",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "blocked",
+    "1:1": "pass",
+    "4:5": "blocked"
+   },
+   "failures": [],
+   "blocked": "Design \"Pixel Candlestick Chart\" does not support the 9:16 format.",
+   "intentNote": null
+  },
+  {
+   "id": "pixel-waterfall-cycle",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "card-flip-transition",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "transition-circle-wipe",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "ink-spread-transition",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "blocked",
+    "1:1": "blocked",
+    "4:5": "blocked"
+   },
+   "failures": [],
+   "blocked": "Design \"Ink Spread Intro\" does not support the 9:16 format.",
+   "intentNote": null
+  },
+  {
+   "id": "flip-page-transition",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "slide-wipe",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "blocked",
+    "1:1": "pass",
+    "4:5": "blocked"
+   },
+   "failures": [],
+   "blocked": "Design \"Slide Wipe Reveal\" does not support the 9:16 format.",
+   "intentNote": null
+  },
+  {
+   "id": "whip-pan",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "camera-shake",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "line-chart-anim",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "kpi-counter",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "racing-chart",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "character-jumping",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "thinking-bubble",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "wave-hello",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "fireworks-burst",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "loop-grid-wave",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "parallax-pan",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "particle-snow",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "brito-logo-intro",
+   "category": "logo-reveal",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "brito-lower-thirds",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "brito-kinetic-text",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "brito-bar-chart-race",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "brito-line-chart",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "blocked",
+    "1:1": "blocked",
+    "4:5": "blocked"
+   },
+   "failures": [],
+   "blocked": "Design \"Line Chart Draw\" does not support the 9:16 format.",
+   "intentNote": null
+  },
+  {
+   "id": "brito-captioned-short",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "brito-promo",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "blocked",
+    "1:1": "blocked",
+    "4:5": "blocked"
+   },
+   "failures": [],
+   "blocked": "Design \"Product Promo\" does not support the 9:16 format.",
+   "intentNote": null
+  },
+  {
+   "id": "rve-logo-fade-reveal",
+   "category": "logo-reveal",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-logo-glitch-reveal",
+   "category": "logo-reveal",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-logo-scale-rotate",
+   "category": "logo-reveal",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-logo-spin-reveal",
+   "category": "logo-reveal",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-logo-typewriter",
+   "category": "logo-reveal",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-bounce-text",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-bubble-pop-text",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-cinematic-title-intro",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-floating-bubble-text",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-pulsing-text",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-title-split",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-typewriter-subtitle",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-text-highlight",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-quote-card",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-credits-roll",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-notification-pop",
+   "category": "promo-cta",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-subscribe-reminder",
+   "category": "promo-cta",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-lower-third",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-animated-list",
+   "category": "promo-cta",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-countdown-intro",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-area-chart",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-chart-animation",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-comparison-chart",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-donut-chart",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-line-chart",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-pie-chart",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-progress-bars",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-progress-steps",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-stat-counter",
+   "category": "other",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-countdown-timer",
+   "category": "promo-cta",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-sound-wave",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-grid-pulse",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-gradient-shift",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-geometric-patterns",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-blinds-transition",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "fail",
+    "9:16": "pass",
+    "1:1": "fail",
+    "4:5": "pass"
+   },
+   "failures": [
+    {
+     "aspect": "16:9",
+     "data": "short",
+     "message": "text clipped 50% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "short",
+     "message": "text clipped 50% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "medium",
+     "message": "text clipped 50% by a container: \"Same-day repairs you can trust\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "medium",
+     "message": "text clipped 50% by a container: \"Same-day repairs you can trust\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "long",
+     "message": "text clipped 50% by a container: \"Reliable comfort for every home and ever\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "long",
+     "message": "text clipped 50% by a container: \"Reliable comfort for every home and ever\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "short",
+     "message": "text clipped 50% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "short",
+     "message": "text clipped 50% by a container: \"Fast roofing\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "medium",
+     "message": "text clipped 50% by a container: \"Same-day repairs you can trust\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "medium",
+     "message": "text clipped 50% by a container: \"Same-day repairs you can trust\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "long",
+     "message": "text clipped 50% by a container: \"Reliable comfort for every home and ever\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "long",
+     "message": "text clipped 50% by a container: \"Reliable comfort for every home and ever\" (same at neighbouring frames)"
+    }
+   ],
+   "blocked": null,
+   "intentNote": "Window-blind slats clip the text while the transition plays; clipping is the effect."
+  },
+  {
+   "id": "rve-clock-wipe",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-cross-dissolve",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-fade-through-black",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-film-burn",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-iris-transition",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-letterbox-reveal",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-morph-transition",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-pixel-transition",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-push-transition",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-zoom-through",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-card-flip",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-noise-grain",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-vignette-pulse",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-spotlight-reveal",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-gallery-grid",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-image-carousel",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-image-comparison-slider",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-image-zoom-reveal",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-ken-burns",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-masonry-gallery",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-photo-stack",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-picture-in-picture",
+   "category": "other",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-polaroid-frame",
+   "category": "other",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-rotating-carousel",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-zoom-pulse",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-liquid-wave",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-matrix-rain",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-particle-explosion",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scene-logo-intro",
+   "category": "logo-reveal",
+   "role": "scene",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scene-kinetic-text",
+   "category": "animated-headline",
+   "role": "scene",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scene-gradient-text-sweep",
+   "category": "animated-headline",
+   "role": "scene",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scene-kinetic-word-stack",
+   "category": "animated-headline",
+   "role": "scene",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scene-neon-sign",
+   "category": "logo-reveal",
+   "role": "scene",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scene-shatter-reveal",
+   "category": "logo-reveal",
+   "role": "scene",
+   "aspects": {
+    "16:9": "fail",
+    "9:16": "fail",
+    "1:1": "fail",
+    "4:5": "fail"
+   },
+   "failures": [
+    {
+     "aspect": "16:9",
+     "data": "short",
+     "message": "business name appears 16 times in the drawn text"
+    },
+    {
+     "aspect": "16:9",
+     "data": "short",
+     "message": "text clipped 99% by a container: \"Acme\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "short",
+     "message": "text clipped 98% by a container: \"Acme\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "short",
+     "message": "text clipped 98% by a container: \"Acme\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "short",
+     "message": "text clipped 99% by a container: \"Acme\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "short",
+     "message": "text clipped 93% by a container: \"Acme\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "short",
+     "message": "text clipped 85% by a container: \"Acme\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "medium",
+     "message": "text clipped 97% by a container: \"Smith & Sons Plumbing…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "medium",
+     "message": "text clipped 97% by a container: \"Smith & Sons Plumbing…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "medium",
+     "message": "text clipped 97% by a container: \"Smith & Sons Plumbing…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "medium",
+     "message": "text clipped 97% by a container: \"Smith & Sons Plumbing…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "medium",
+     "message": "text clipped 97% by a container: \"Smith & Sons Plumbing…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "medium",
+     "message": "text clipped 97% by a container: \"Smith & Sons Plumbing…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "long",
+     "message": "text clipped 98% by a container: \"The International Ass…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "long",
+     "message": "text clipped 98% by a container: \"The International Ass…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "long",
+     "message": "text clipped 98% by a container: \"The International Ass…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "long",
+     "message": "text clipped 98% by a container: \"The International Ass…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "long",
+     "message": "text clipped 98% by a container: \"The International Ass…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "16:9",
+     "data": "long",
+     "message": "text clipped 98% by a container: \"The International Ass…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "short",
+     "message": "business name appears 12 times in the drawn text"
+    },
+    {
+     "aspect": "9:16",
+     "data": "short",
+     "message": "text clipped 93% by a container: \"Acme\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "short",
+     "message": "text clipped 91% by a container: \"Acme\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "short",
+     "message": "text clipped 91% by a container: \"Acme\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "short",
+     "message": "text clipped 91% by a container: \"Acme\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "short",
+     "message": "text clipped 91% by a container: \"Acme\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "short",
+     "message": "text clipped 93% by a container: \"Acme\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "medium",
+     "message": "text clipped 98% by a container: \"Smith & Sons Plumbing…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "medium",
+     "message": "text clipped 98% by a container: \"Smith & Sons Plumbing…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "medium",
+     "message": "text clipped 98% by a container: \"Smith & Sons Plumbing…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "medium",
+     "message": "text clipped 98% by a container: \"Smith & Sons Plumbing…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "medium",
+     "message": "text clipped 98% by a container: \"Smith & Sons Plumbing…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "medium",
+     "message": "text clipped 98% by a container: \"Smith & Sons Plumbing…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "long",
+     "message": "text clipped 99% by a container: \"The International Ass…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "long",
+     "message": "text clipped 99% by a container: \"The International Ass…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "long",
+     "message": "text clipped 99% by a container: \"The International Ass…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "long",
+     "message": "text clipped 99% by a container: \"The International Ass…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "long",
+     "message": "text clipped 99% by a container: \"The International Ass…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "9:16",
+     "data": "long",
+     "message": "text clipped 99% by a container: \"The International Ass…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "short",
+     "message": "business name appears 24 times in the drawn text"
+    },
+    {
+     "aspect": "1:1",
+     "data": "short",
+     "message": "text clipped 99% by a container: \"Acme\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "short",
+     "message": "text clipped 99% by a container: \"Acme\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "short",
+     "message": "text clipped 99% by a container: \"Acme\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "short",
+     "message": "text clipped 99% by a container: \"Acme\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "short",
+     "message": "text clipped 99% by a container: \"Acme\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "short",
+     "message": "text clipped 99% by a container: \"Acme\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "medium",
+     "message": "text clipped 99% by a container: \"Smith & Sons Plumbing…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "medium",
+     "message": "text clipped 99% by a container: \"Smith & Sons Plumbing…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "medium",
+     "message": "text clipped 99% by a container: \"Smith & Sons Plumbing…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "medium",
+     "message": "text clipped 99% by a container: \"Smith & Sons Plumbing…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "medium",
+     "message": "text clipped 99% by a container: \"Smith & Sons Plumbing…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "medium",
+     "message": "text clipped 99% by a container: \"Smith & Sons Plumbing…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "long",
+     "message": "text clipped 99% by a container: \"The International Ass…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "long",
+     "message": "text clipped 99% by a container: \"The International Ass…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "long",
+     "message": "text clipped 99% by a container: \"The International Ass…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "long",
+     "message": "text clipped 99% by a container: \"The International Ass…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "long",
+     "message": "text clipped 99% by a container: \"The International Ass…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "1:1",
+     "data": "long",
+     "message": "text clipped 99% by a container: \"The International Ass…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "short",
+     "message": "business name appears 12 times in the drawn text"
+    },
+    {
+     "aspect": "4:5",
+     "data": "short",
+     "message": "text clipped 93% by a container: \"Acme\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "short",
+     "message": "text clipped 91% by a container: \"Acme\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "short",
+     "message": "text clipped 91% by a container: \"Acme\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "short",
+     "message": "text clipped 91% by a container: \"Acme\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "short",
+     "message": "text clipped 91% by a container: \"Acme\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "short",
+     "message": "text clipped 93% by a container: \"Acme\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "medium",
+     "message": "text clipped 99% by a container: \"Smith & Sons Plumbing…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "medium",
+     "message": "text clipped 99% by a container: \"Smith & Sons Plumbing…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "medium",
+     "message": "text clipped 99% by a container: \"Smith & Sons Plumbing…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "medium",
+     "message": "text clipped 99% by a container: \"Smith & Sons Plumbing…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "medium",
+     "message": "text clipped 99% by a container: \"Smith & Sons Plumbing…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "medium",
+     "message": "text clipped 99% by a container: \"Smith & Sons Plumbing…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "long",
+     "message": "text clipped 100% by a container: \"The International Ass…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "long",
+     "message": "text clipped 100% by a container: \"The International Ass…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "long",
+     "message": "text clipped 100% by a container: \"The International Ass…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "long",
+     "message": "text clipped 100% by a container: \"The International Ass…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "long",
+     "message": "text clipped 100% by a container: \"The International Ass…\" (same at neighbouring frames)"
+    },
+    {
+     "aspect": "4:5",
+     "data": "long",
+     "message": "text clipped 100% by a container: \"The International Ass…\" (same at neighbouring frames)"
+    }
+   ],
+   "blocked": null,
+   "intentNote": "Same effect as shatter-reveal: text is split into many fragments, each repeating the name."
+  },
+  {
+   "id": "scene-fireworks-burst",
+   "category": "promo-cta",
+   "role": "scene",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scene-typewriter",
+   "category": "animated-headline",
+   "role": "scene",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scene-rve-cinematic-title",
+   "category": "animated-headline",
+   "role": "scene",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scene-rve-logo-typewriter",
+   "category": "logo-reveal",
+   "role": "scene",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scene-rve-text-highlight",
+   "category": "animated-headline",
+   "role": "scene",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scene-rve-quote-card",
+   "category": "promo-cta",
+   "role": "scene",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rvt-slide-in-bar",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "lib-lt-clean-bar",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "lib-lt-accent-underline",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "lib-lt-bold-block",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "lib-lt-color-block",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "lib-lt-dark-card",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "lib-lt-kicker-name",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "lib-lt-side-rule",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "lib-lt-soft-pill",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "lib-lt-stack-bars",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  }
+ ]
+}
