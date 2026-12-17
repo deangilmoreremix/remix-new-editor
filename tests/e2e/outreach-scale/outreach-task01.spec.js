@@ -1,4 +1,4 @@
-/* global document, window */
+/* global document, window, localStorage, URL */
 // Task 01 (steps 01B to 01J): the Video Outreach studio on the existing Video Pages pieces, in a real browser.
 // Stand-in backend, nothing paid, nothing leaves localhost. Each test names the step it proves.
 import { test, expect } from '@playwright/test';
@@ -51,6 +51,13 @@ test.describe('Task 01: Video Outreach on Video Pages', () => {
     await picker.getByRole('button', { name: /Save page|Save and update/ }).click();
     await expect(picker).toHaveCount(0);
   }
+  async function generate(page) {
+    await page.getByRole('button', { name: /Generate & share/ }).first().click();
+    await expect(page.getByRole('button', { name: 'Generate campaign' })).toBeEnabled({ timeout: 30_000 });
+    await page.getByRole('button', { name: 'Generate campaign' }).click();
+    // the page is the last step of a run: its id is saved on the campaign only once the page is published
+    await page.waitForFunction(() => { const d = JSON.parse(localStorage.getItem('outreach-draft-v1') || 'null'); return !!d?.campaign?.page?.id && /Campaign published/.test(document.body?.innerText || ''); }, null, { timeout: 4 * 60_000, polling: 500 });
+  }
 
   // 01B: the Page step's chooser is the Video Pages template library, nothing else.
   test('01B: the Page step lists the Video Pages template library and a chosen design is kept on the campaign', async ({ browser, baseURL }) => {
@@ -97,6 +104,55 @@ test.describe('Task 01: Video Outreach on Video Pages', () => {
       expect(d.page.editor.content.length).toBe(sections); // the edited page came back into the campaign draft, section for section
       expect((await dbRows(page, 'landing_pages')).length).toBe(0); // nothing is saved in Video Pages until Generate
       expect(clean(errors)).toEqual([]); expect(logged).toEqual([]);
+    } finally { await context.close(); }
+  });
+
+  // 01D + 01H + 01J: Generate publishes the chosen page with the campaign's personal player as its video; each contact's link keeps to
+  // their own details; the page is not live before Generate is pressed.
+  test('01D/01F/01H/01J: Generate puts the campaign video and each prospect\'s thumbnail on the chosen page and gives each prospect their own page link', async ({ browser, baseURL }) => {
+    test.setTimeout(8 * 60_000);
+    const { context, page, errors } = await open(browser, baseURL, {
+      https: true,
+      // Ann's approved city and industry, and an offer the prospect advertises that nobody confirmed (the Research card writes these; here they are given directly)
+      draftExtra: { research: { cann00001: { status: 'done', fetchedAt: new Date().toISOString(), overrides: { city: 'Tampa', industry: 'Plumbing' }, approved: { offer: 'Spring sale 50% off' } } } },
+    });
+    try {
+      const design = (await editableIds(page))[1];
+      await choose(page, design);
+      expect((await dbRows(page, 'landing_pages')).length).toBe(0); // nothing is published before Generate is pressed
+      await generate(page);
+      const d = await savedDraft(page);
+      const rows = await dbRows(page, 'landing_pages');
+      expect(rows).toHaveLength(1);
+      const row = rows[0];
+      // 01D: the page's video is the campaign's personal player, not a fixed file
+      expect(row.video_url).toBe(d.campaign.url);
+      expect(row.video_url).toMatch(/^https:\/\/smartvid\.test\/watch\/[A-Za-z0-9_-]{8,32}$/);
+      expect(row.source).toMatchObject({ kind: 'outreach', studio: 'outreach' });
+      expect(row.config.template).toBe(design);
+      expect(row.config.editor.content.length).toBeGreaterThan(0);
+      // 01J: published only because Generate was pressed; every prospect record has its own link on that one page
+      expect(row.published).toBe(true);
+      expect(d.campaign.page.id).toBe(row.id);
+      const links = d.campaign.links;
+      expect(links).toHaveLength(2);
+      for (const l of links) expect(new URL(l.pageLink).pathname).toBe(`/p/${row.id}`);
+      expect(new Set(links.map((l) => l.pageLink)).size).toBe(2);
+      // 01H: each link carries only that contact's details, and the approved research of Ann only (never the prospect's own, unconfirmed offer)
+      const q = Object.fromEntries(links.map((l) => [l.contactId, new URL(l.pageLink).searchParams]));
+      expect(q.cann00001.get('firstname')).toBe('Ann'); expect(q.cann00001.get('company')).toBe('Co Zero');
+      expect(q.cann00001.get('city')).toBe('Tampa'); expect(q.cann00001.get('industry')).toBe('Plumbing'); expect(q.cann00001.has('offer')).toBe(false); expect(links[0].pageLink).not.toMatch(/Spring|sale/i);
+      expect(q.cbob00002.get('firstname')).toBe('Bob'); expect(q.cbob00002.get('company')).toBe('Co One');
+      expect(q.cbob00002.has('city')).toBe(false); expect(q.cbob00002.has('industry')).toBe(false);
+      expect(links.find((l) => l.contactId === 'cbob00002').pageLink).not.toMatch(/Ann|Co%20Zero|Tampa|Plumbing/);
+      // 01F: the thumbnails the designer makes come back as each prospect's picture, and as the cover of each prospect's own page link
+      // (the page's one shared cover is set only from a still thumbnail; these are animated, so it stays empty, which is how the studio already behaved)
+      const covers = links.map((l) => l.stillUrl || l.thumbnailUrl);
+      expect(covers.every((u) => /^https:\/\/smartvid\.test\//.test(u || ''))).toBe(true);
+      expect(links.map((l) => l.thumbnailUrl).filter(Boolean)).toHaveLength(2);
+      const posters = Object.fromEntries((await dbRows(page, 'landing_page_contacts')).map((r) => [r.id, r.fields?.image]));
+      for (const l of links) expect(posters[l.contactId]).toBe(l.stillUrl || l.thumbnailUrl);
+      expect(clean(errors)).toEqual([]);
     } finally { await context.close(); }
   });
 });

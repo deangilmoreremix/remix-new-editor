@@ -142,7 +142,7 @@ The tracker file named in the brief (`SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_T
 | 01A | Fix the Pages button and modal loading | **Done: verified in a real browser; no source change was needed** (see below) |
 | 01B | Connect the existing Video Pages template library | **Already working and proven** (test `01B`) |
 | 01C | Connect the existing Puck editor | **Already working and proven** (test `01C`) |
-| 01D | Connect the selected outreach video to Video Pages | Not started |
+| 01D | Connect the selected outreach video to Video Pages | **Already working and proven** (test `01D/01F/01H/01J`) |
 | 01E | Fix Personalized Image Designer integration | Not started |
 | 01F | Fix Personalized Thumbnail Designer integration | Not started |
 | 01G | Connect the existing Personalization Modal | Not started |
@@ -167,3 +167,9 @@ The tracker file named in the brief (`SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_T
 - **Finding: already connected.** "Edit page" (`openPageEditor`, `src/components/OutreachStudio.js:3523`) calls the Video Pages window's edit-only mode, `openLandingPagePicker({ template, data, onEdit })` (`OutreachStudio.js:3526`), which mounts the one existing page editor (`mountPageEditor`, `src/lib/landingPages/editor/mount.jsx`, loaded at `pickerModal.js:538`). "Save page" hands the edited page back through `onEdit` (`pickerModal.js:564`) into `draft.page.editor`. There is no second editor. No source change was needed.
 - **Proof:** test `01C` in `outreach-task01.spec.js` (real Chromium): choose a design, click Edit page, exactly one Video Pages window opens and the editor fills in, Save page closes it, and the edited page (same sections) is on the campaign draft; nothing was saved in Video Pages and the browser console stayed clean (apart from refused font files in this sandbox).
 - **Not proven by a test:** typing a change inside the editor and seeing that exact change come back (the editor was opened and saved unchanged, which shows the round trip, not a particular edit).
+
+### 01D: the outreach video on the page
+
+- **Finding: already connected, in two places.** (1) The Video Pages button in the step bar passes the campaign's recording (`getResult: () => draft.video?.url`, `OutreachStudio.js:254`), so the Video Pages window opens with it as the main video (proven for 01A). (2) The campaign's own page (Page step, "Edit page", Generate): `publishCampaignPage` creates the page with `videoUrl: draft.campaign.url` (`OutreachStudio.js:3629`), the campaign's personal player, so each prospect sees their own video in the chosen design. No source change was needed.
+- **Proof:** test `01D/01F/01H/01J` in `outreach-task01.spec.js` (real Chromium, studio served from an https address because Video Pages refuses a video that is not https): after Generate, the stand-in `landing_pages` table holds one row whose `video_url` is the campaign's `/watch/<id>` player, `source.kind` is `outreach`, the design is the chosen one, and nothing was published before Generate was pressed.
+- **Not covered:** the Pages button saves a page in Video Pages with the plain recording, not the per-prospect player; that is by design (the personal video exists only after Generate). Whether the page it saves should be written back to the campaign is the open question under 01J.
