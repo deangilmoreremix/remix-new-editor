@@ -30,7 +30,7 @@ import { defaultDesignRemote } from './personalized/cloudClient';
 import VideoFramesPanel from './VideoFramesPanel';
 import { BulkPanel } from './BulkPanel';
 import PlayButtonPanel from './PlayButtonPanel';
-import { ANNOTATIONS, compileThumbnail, domainOf, isUniformScale, keepLocked, makeAnnotation, resolveProjectFields, restoreFields, scaleProject, toThumbData, useTemplateFonts, type ThumbData, type ThumbTemplate } from './personalized';
+import { ANNOTATIONS, compileThumbnail, domainOf, isUniformScale, keepLocked, makeAnnotationLayers, applyDeviceFrame, removeDeviceFrame, findScreenshot, deviceOf, DEVICES, resolveProjectFields, restoreFields, scaleProject, toThumbData, useTemplateFonts, type ThumbData, type ThumbTemplate } from './personalized';
 import ThumbnailPlatformPreview from '../ThumbnailPlatformPreview';
 import type { DesignerGraphic } from '../ThumbnailExtras';
 
@@ -255,6 +255,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
   // ---- layer operations
   const edit = useCallback((id: string, patch: Partial<Layer>) => commit(updateLayer(projectRef.current, id, patch), `${id}:${Object.keys(patch).join(',')}`), [commit]);
   const addNew = useCallback((layer: Layer) => { commit(addLayer(projectRef.current, layer)); setSelectedId(layer.id); setTab('layers'); }, [commit]);
+  const addMany = useCallback((layers: Layer[]) => { if (!layers.length) return; commit(layers.reduce((p, l) => addLayer(p, l), projectRef.current)); setSelectedId(layers[0].id); setTab('layers'); }, [commit]);
   const onDelete = useCallback((id: string) => { commit(removeLayer(projectRef.current, id)); }, [commit]);
   const onDuplicate = useCallback((id: string) => {
     const r = duplicateLayer(projectRef.current, id);
@@ -503,8 +504,23 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
         <summary className="cursor-pointer text-[11px] font-medium text-white/70">Annotate a website screenshot <Hint tip={{ title: 'Annotate a screenshot', body: 'Draw attention to parts of the screenshot: boxes, circles, arrows, numbered markers, a spotlight, callouts and the web address. Each one is a layer you can move, resize, turn and recolour.' }} /></summary>
         <div className="mt-2 flex flex-wrap gap-1.5" role="toolbar" aria-label="Annotations">
           {ANNOTATIONS.map((a) => (
-            <button key={a.kind} type="button" title={a.tip} className={addBtn} style={addStyle} data-annotation={a.kind} onClick={() => addNew(makeAnnotation(projectRef.current, a.kind, { text: a.kind === 'url' ? domainOf(applied.current?.data.website ?? '') : undefined }))}>{a.label}</button>
+            <button key={a.kind} type="button" title={a.tip} className={addBtn} style={addStyle} data-annotation={a.kind} onClick={() => addMany(makeAnnotationLayers(projectRef.current, a.kind, { text: a.kind === 'url' ? domainOf(applied.current?.data.website ?? '') : undefined }))}>{a.label}</button>
           ))}
+        </div>
+        <div className="mt-2 border-t pt-2" style={{ borderColor: 'rgba(255,255,255,0.08)' }} data-testid="device-frames">
+          <p className="text-[11px] font-medium text-white/60">Put the screenshot in a device <Hint tip={{ title: 'Device frames', body: 'Places the website screenshot inside a browser window, laptop, phone or tablet. The frame is a few ordinary layers grouped with the screenshot, so you can move, resize or recolour them, and the screenshot picture itself is never changed. Remove the frame to give the screenshot its full space back.' }} /></p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5" role="toolbar" aria-label="Device frames">
+            {DEVICES.map((d) => {
+              const shot = findScreenshot(project, selectedId);
+              const on = !!shot && deviceOf(project, shot.id) === d.kind;
+              return (
+                <button key={d.kind} type="button" title={shot ? d.tip : 'Add a website screenshot first (Images tab)'} disabled={!shot} aria-pressed={on} className={addBtn} style={{ ...addStyle, ...(on ? { outline: '1px solid #d9ff00' } : {}) }} data-device={d.kind}
+                  onClick={() => { if (shot) { commit(applyDeviceFrame(projectRef.current, shot.id, d.kind, { domain: domainOf(applied.current?.data.website ?? '') })); setSelectedId(shot.id); } }}>{d.label}</button>
+              );
+            })}
+            {(() => { const shot = findScreenshot(project, selectedId); return shot && deviceOf(project, shot.id) ? <button type="button" className={addBtn} style={addStyle} data-device="none" onClick={() => { commit(removeDeviceFrame(projectRef.current, shot.id)); setSelectedId(shot.id); }}>Remove frame</button> : null; })()}
+          </div>
+          {!findScreenshot(project, selectedId) && <p className="mt-1 text-[10px] text-white/40" data-testid="device-empty">Add a website screenshot first (Personalize, then Images), then pick a device.</p>}
         </div>
       </details>
 

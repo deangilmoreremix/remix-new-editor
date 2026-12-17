@@ -155,7 +155,9 @@ function drawImageLayerUnflipped(ctx: CanvasRenderingContext2D, l: ImageLayer, a
   if (!img) return
   const { w, h } = sizeOf(img)
   if (w <= 0 || h <= 0) return
-  const scale = (l.fit === 'cover' ? Math.max : Math.min)(l.w / w, l.h / h)
+  // A cropped (cover) picture can also be magnified, to zoom into one part of a screenshot (`focus` then chooses which part).
+  const zoom = l.fit === 'cover' && Number.isFinite(l.zoom) ? Math.max(1, Math.min(MAX_ZOOM, l.zoom as number)) : 1
+  const scale = (l.fit === 'cover' ? Math.max : Math.min)(l.w / w, l.h / h) * zoom
   const dw = w * scale
   const dh = h * scale
   // A cropped (cover) picture can keep a chosen part in view (the top of a page, a face) instead of always the centre.
@@ -245,6 +247,27 @@ function shapeFill(ctx: CanvasRenderingContext2D, l: ShapeLayer): string | Canva
   return grad
 }
 
+/** The most a cropped picture can be magnified. */
+export const MAX_ZOOM = 4
+const DEFAULT_BEND = 0.45
+
+/** Two short strokes that make an arrow head at (x, y) pointing along `angle` (radians). `skew` tilts the head a little, for a hand-drawn look. */
+function arrowHead(ctx: CanvasRenderingContext2D, x: number, y: number, angle: number, size: number, skew = 0) {
+  const spread = 0.62
+  ctx.beginPath()
+  ctx.moveTo(x - Math.cos(angle - spread + skew) * size, y - Math.sin(angle - spread + skew) * size)
+  ctx.lineTo(x, y)
+  ctx.lineTo(x - Math.cos(angle + spread + skew) * size, y - Math.sin(angle + spread + skew) * size)
+  ctx.stroke()
+}
+
+/** A repeatable stream of numbers in [0, 1) from a text seed (so a hand-drawn line looks the same every time it is drawn). */
+function seeded(seed: string): () => number {
+  let h = 2166136261
+  for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619) }
+  return () => { h += 0x6d2b79f5; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
+}
+
 function drawShapeLayer(ctx: CanvasRenderingContext2D, l: ShapeLayer) {
   const hw = l.w / 2
   const hh = l.h / 2
@@ -292,6 +315,37 @@ function drawShapeLayer(ctx: CanvasRenderingContext2D, l: ShapeLayer) {
       ctx.lineTo(hw, 0)
       ctx.lineTo(hw - head, head)
       ctx.stroke()
+      break
+    }
+    case 'curve': {
+      // A curved arrow: a quadratic curve from the left end to the right end, bowed by `bend`, with the head along the curve's last direction.
+      const bend = Number.isFinite(l.bend) ? Math.max(-1, Math.min(1, l.bend as number)) : DEFAULT_BEND
+      const cx = 0
+      const cy = -bend * l.h
+      ctx.beginPath()
+      ctx.moveTo(-hw, hh * 0.5)
+      ctx.quadraticCurveTo(cx, cy, hw, hh * 0.5)
+      ctx.stroke()
+      arrowHead(ctx, hw, hh * 0.5, Math.atan2(hh * 0.5 - cy, hw - cx), Math.max(l.strokeWidth * 2.4, Math.min(l.h * 0.4, l.w * 0.3)))
+      break
+    }
+    case 'scribble': {
+      // A hand-drawn arrow: a wobbly line (the wobble is fixed by the layer's id, so the preview and every export match) and a two-stroke head.
+      const rnd = seeded(l.id)
+      const pts: Array<[number, number]> = []
+      const steps = 9
+      for (let i = 0; i <= steps; i++) pts.push([-hw + (l.w * i) / steps, (Math.sin((i / steps) * Math.PI * 1.6) * hh * 0.25) + (rnd() - 0.5) * hh * 0.28])
+      ctx.beginPath()
+      ctx.moveTo(pts[0][0], pts[0][1])
+      for (let i = 1; i < pts.length - 1; i++) ctx.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2)
+      ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1])
+      ctx.stroke()
+      const tip = pts[pts.length - 1]
+      const prev = pts[pts.length - 3]
+      const head = Math.max(l.strokeWidth * 2.6, Math.min(l.h * 0.5, l.w * 0.3))
+      const ang = Math.atan2(tip[1] - prev[1], tip[0] - prev[0])
+      arrowHead(ctx, tip[0], tip[1], ang, head, rnd() * 0.18 - 0.09)
+      arrowHead(ctx, tip[0] - Math.cos(ang) * head * 0.1, tip[1] - Math.sin(ang) * head * 0.1, ang, head * 0.92, rnd() * 0.18 - 0.09)
       break
     }
     case 'divider':

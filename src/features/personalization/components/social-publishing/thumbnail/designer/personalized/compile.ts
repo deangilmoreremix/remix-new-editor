@@ -9,6 +9,7 @@ import {
 } from '../model'
 import { clampText, pickWording, scrubTokens, type ThumbData } from './data'
 import { type AnimationKind, type FontStyle, type Slot, type ThumbTemplate } from './templates'
+import { pulsed, scrolled } from './annotationMotion'
 import { LOOKS, type LookCtx, type R, type Zone } from './looks'
 
 export interface OutputFormat { id: string; label: string; width: number; height: number; usage: string }
@@ -393,6 +394,8 @@ export function animationFrames(c: Compiled, count: number, opts: { backgrounds?
         return { ...l, x: l.x - (l.w * (k - 1)) / 2, y: l.y - (l.h * (k - 1)) / 2, w: l.w * k, h: l.h * k, ...(l.kind === 'text' ? { fontSize: (l as TextLayer).fontSize * k } : {}) } as Layer
       }
       if (kind === 'presenter-bob' && (c.slotLayers.presenter === l.id)) return { ...l, y: l.y - c.project.height * 0.02 * phase }
+      if (kind === 'website-scroll' && l.kind === 'image' && c.slotLayers.screenshot === l.id) return scrolled(l, phase)
+      if (kind === 'annotation-pulse') { const q = pulsed(l, phase, c.project.width); if (q !== l) return q }
       if (kind === 'website-pan' && c.slotLayers.screenshot === l.id) return { ...l, y: l.y - c.project.height * 0.015 * phase }
       if (kind === 'greeting-sweep' && l.kind === 'text' && l.name === 'Headline') return { ...l, opacity: 1 - 0.12 * phase }
       // These start from the plain, fully readable design (phase 0), so the first frame is still the static fallback.

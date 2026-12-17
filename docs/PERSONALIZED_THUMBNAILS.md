@@ -279,3 +279,14 @@ Open **Find pictures** in the Personalize panel and type the business's website.
 - If you change the website to another business, pictures, headline, offer, city and colour taken from the old business are held back or cleared, and a note says so. Anything you typed yourself stays.
 
 Not checked: Deep against the live research worker (needs a signed-in session), and Firefox or Safari.
+
+## Annotating a website screenshot
+
+Add a website screenshot first (Personalize, then Images). Then open the **Layers** tab and **Annotate a website screenshot**.
+
+- **Show it in a device.** Pick Browser, Laptop, Phone or Tablet and the screenshot is placed inside that device. The frame is a set of ordinary layers grouped with the picture, so you can move, resize or recolour it. Picking another device swaps the frame; **Remove frame** puts the picture back exactly as it was.
+- **Point at things.** Add a box, circle, arrow, curved arrow, handwritten arrow, underline, highlighter, spotlight, callout or a numbered note. Each one is its own layer, so you can move it, resize it, change its colour and opacity, edit its text, and undo or redo it. The curved arrow has a **Bend** slider. The website picture underneath is never drawn on: hide the annotations and the picture is exactly as it was.
+- **Zoom and crop.** Select the screenshot and use **Zoom**, **Left to right** and **Top to bottom** to show the part of the page you mean. **Reset zoom and crop** undoes it.
+- **Animate it.** In the GIF panel, **Scrolling website** moves a long page up inside its screen, and **Pulsing arrows and highlights** makes the annotations breathe. The first frame is always the complete thumbnail, so an email app that does not play GIFs still shows the full message.
+
+Everything here runs in your browser and uses no credits. Not checked: Firefox and Safari. A layout that already draws its own browser window will show both if you add a device frame on top.
