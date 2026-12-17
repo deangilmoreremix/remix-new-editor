@@ -26,11 +26,12 @@ import QualityPanel from './QualityPanel';
 import ExportPanel from './ExportPanel';
 import SavedDesignsPanel from './SavedDesignsPanel';
 import MyTemplates from './MyTemplates';
+import TemplateLibrary from './TemplateLibrary';
 import { defaultDesignRemote } from './personalized/cloudClient';
 import VideoFramesPanel from './VideoFramesPanel';
 import { BulkPanel } from './BulkPanel';
 import PlayButtonPanel from './PlayButtonPanel';
-import { ANNOTATIONS, compileThumbnail, domainOf, isUniformScale, keepLocked, makeAnnotationLayers, applyDeviceFrame, removeDeviceFrame, findScreenshot, deviceOf, DEVICES, resolveProjectFields, restoreFields, scaleProject, toThumbData, useTemplateFonts, type ThumbData, type ThumbTemplate } from './personalized';
+import { type AnimationKind, ANNOTATIONS, compileThumbnail, domainOf, isUniformScale, keepLocked, makeAnnotationLayers, applyDeviceFrame, removeDeviceFrame, findScreenshot, deviceOf, DEVICES, resolveProjectFields, restoreFields, scaleProject, toThumbData, useTemplateFonts, type ThumbData, type ThumbTemplate } from './personalized';
 import ThumbnailPlatformPreview from '../ThumbnailPlatformPreview';
 import type { DesignerGraphic } from '../ThumbnailExtras';
 
@@ -134,6 +135,8 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // A new design opens on the layouts, where the templates are (the headline from the post is only a starting layer);
   // reopening a saved design opens on its layers.
+  const [bulkCustom, setBulkCustom] = useState<{ name: string; project: DesignProject } | null>(null);
+  const [customAnim, setCustomAnim] = useState<AnimationKind | null>(null);
   const [tab, setTab] = useState<Tab>(() => (sanitizeProject(initialProject) ? 'layers' : 'personalize'));
   const [assets, setAssets] = useState<RenderAssets>({});
   const [loadErrors, setLoadErrors] = useState<Record<string, string>>({});
@@ -599,6 +602,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
           </div>
 
           <div role="tabpanel" id="designer-panel-personalize" aria-labelledby="designer-tab-personalize" hidden={tab !== 'personalize'}>
+              <TemplateLibrary project={project} remote={designRemote} refreshKey={tab} bulkName={bulkCustom?.name ?? null} onUseInBulk={(d) => { setBulkCustom(d ? { name: d.name, project: structuredClone(d.project) } : null); if (d) setMessage(`Bulk will use your template "${d.name}". Open the Bulk tab to choose the contacts.`); }} onOpen={(p, anim) => { applied.current = null; gifGen.current += 1; setGifFrames([]); setCustomAnim((anim as AnimationKind | null) ?? null); commit(p); setSelectedId(null); setTab('layers'); setMessage('Your template is open: fields fill in from the chosen contact.'); }} />
               <MyTemplates refreshKey={tab} onOpen={(p) => { applied.current = null; gifGen.current += 1; setGifFrames([]); commit(p); setSelectedId(null); setTab('layers'); setMessage('Your template is open: fields fill in from the chosen contact.'); }} />
               <PersonalizePanel width={project.width} height={project.height} editStamp={project} measure={measure} initialData={personalization} onApply={(next, info) => { lastData.current = info.data; const out = info.keepLocked ? keepLocked(project, next) : next; applied.current = { template: info.template, data: info.data, sizes: info.sizes, layers: layersKey(out) }; commit(out); setSelectedId(null); setMessage(`${info.template.name} applied: every part is still editable in Layers.`); showStage(); }} />
             </div>
@@ -645,7 +649,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
           )}
           {tab === 'bulk' && (
             <div role="tabpanel" id="designer-panel-bulk" aria-labelledby="designer-tab-bulk">
-              <BulkPanel template={applied.current?.template ?? null} baseData={applied.current?.data ?? null} width={project.width} height={project.height} measure={measure} />
+              <BulkPanel custom={bulkCustom} template={applied.current?.template ?? null} baseData={applied.current?.data ?? null} width={project.width} height={project.height} measure={measure} />
             </div>
           )}
           {tab === 'checks' && (
@@ -669,7 +673,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       </div>
 
       <SavedDesignsPanel remote={designRemote} project={project} onOpen={(p) => { applied.current = null; gifGen.current += 1; setGifFrames([]); commit(p); setTab('layers'); }} />
-      <ExportPanel videoFrames={gifFrames} project={shown} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? null} pictureProblem={gifPictureProblem} />
+      <ExportPanel videoFrames={gifFrames} project={shown} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? customAnim} pictureProblem={gifPictureProblem} />
       <div className="flex flex-wrap items-end gap-4 rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="designer-export">
         <PhonePreview project={shown} assets={assets} />
         <div className="min-w-[200px] flex-1 space-y-2">

@@ -157,6 +157,31 @@ export interface DesignProject {
   variants?: string[]
   /** The video moment the design's video frame came from (see VideoFrameRef). */
   videoFrame?: VideoFrameRef
+  /** Present when the design was saved as a reusable template of the user's own. */
+  template?: TemplateMeta
+}
+
+/** What makes a saved design a template: a category and tags to find it by, a small preview, and the motion it uses. */
+export interface TemplateMeta {
+  category: string
+  tags: string[]
+  /** A small https/data picture of the design, made when it was saved as a template. */
+  preview?: string
+  /** The built-in motion to play when a GIF is made from it ('' = none). */
+  animation?: string
+}
+
+export const MAX_TEMPLATE_TAGS = 8
+const cleanLabel = (s: unknown, max: number): string => (typeof s === 'string' ? s.normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, max) : '')
+
+export function sanitizeTemplateMeta(v: unknown): TemplateMeta | null {
+  const m = v as Partial<TemplateMeta> | null
+  if (!m || typeof m !== 'object') return null
+  const category = cleanLabel(m.category, 30) || 'My templates'
+  const tags = Array.isArray(m.tags) ? Array.from(new Set(m.tags.map((t) => cleanLabel(t, 24).toLowerCase()).filter(Boolean))).slice(0, MAX_TEMPLATE_TAGS) : []
+  const preview = typeof m.preview === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.preview) && m.preview.length < 120_000 ? m.preview : undefined
+  const animation = typeof m.animation === 'string' && /^[\w-]{1,40}$/.test(m.animation) ? m.animation : undefined
+  return { category, tags, ...(preview ? { preview } : {}), ...(animation ? { animation } : {}) }
 }
 
 export const MAX_VARIANTS = 12
@@ -209,7 +234,8 @@ export function sanitizeProject(value: unknown): DesignProject | null {
     ? Array.from(new Set(v.variants.filter((u): u is string => typeof u === 'string' && /^(data:image\/|https?:\/\/)/.test(u)))).slice(0, MAX_VARIANTS)
     : []
   const videoFrame = sanitizeVideoFrame(v.videoFrame)
-  return { version: 1, width: v.width as number, height: v.height as number, background: { ...defaultBackground(), ...v.background }, layers, ...(variants.length ? { variants } : {}), ...(videoFrame ? { videoFrame } : {}) }
+  const template = v.template == null ? null : sanitizeTemplateMeta(v.template)
+  return { version: 1, width: v.width as number, height: v.height as number, background: { ...defaultBackground(), ...v.background }, layers, ...(variants.length ? { variants } : {}), ...(videoFrame ? { videoFrame } : {}), ...(template ? { template } : {}) }
 }
 
 /** Remember the current background picture as a variant (no duplicates, newest last, capped). */
@@ -397,16 +423,37 @@ export type Measure = (text: string, font: string) => number
 export const fontString = (l: Pick<TextLayer, 'fontWeight' | 'fontSize' | 'fontFamily'>) => `${l.fontWeight} ${l.fontSize}px ${l.fontFamily}`
 
 /** Wrap text to a width. Explicit line breaks are kept; a single word longer than the width stays whole. */
+/** Cuts one word that is wider than the box into pieces that each fit (by whole characters, so a name or a Chinese or Japanese line without spaces never runs off the edge). */
+export function breakLongWord(word: string, maxWidth: number, font: string, measure: Measure): string[] {
+  const segs: string[] = typeof Intl !== 'undefined' && 'Segmenter' in Intl
+    ? Array.from(new (Intl as unknown as { Segmenter: new (l?: string, o?: object) => { segment(s: string): Iterable<{ segment: string }> } }).Segmenter(undefined, { granularity: 'grapheme' }).segment(word), (x) => x.segment)
+    : Array.from(word)
+  const out: string[] = []
+  let cur = ''
+  for (const g of segs) {
+    if (cur && measure(cur + g, font) > maxWidth) { out.push(cur); cur = g } else cur += g
+  }
+  if (cur) out.push(cur)
+  return out.length ? out : [word]
+}
+
 export function wrapText(text: string, maxWidth: number, font: string, measure: Measure): string[] {
   const out: string[] = []
   for (const para of text.split('\n')) {
     const words = para.split(/\s+/).filter(Boolean)
     if (words.length === 0) { out.push(''); continue }
-    let line = words[0]
-    for (let i = 1; i < words.length; i++) {
-      const next = `${line} ${words[i]}`
-      if (measure(next, font) <= maxWidth) line = next
-      else { out.push(line); line = words[i] }
+    let line = ''
+    for (const w of words) {
+      if (measure(w, font) > maxWidth && maxWidth > 8) {
+        if (line) { out.push(line); line = '' }
+        const parts = breakLongWord(w, maxWidth, font, measure)
+        out.push(...parts.slice(0, -1))
+        line = parts[parts.length - 1]
+        continue
+      }
+      const next = line ? `${line} ${w}` : w
+      if (!line || measure(next, font) <= maxWidth) line = next
+      else { out.push(line); line = w }
     }
     out.push(line)
   }
