@@ -110,7 +110,8 @@
     "Thumbnail click tracking: the picture in each email links to the prospect's page with a short design tag; the page records one click per viewing session (nothing when the viewer opts out), and the report compares thumbnail designs",
     "Campaign comparison: campaigns side by side with rates that need a real denominator; a winner is named only when each side has at least 10 prospects",
     "Browser check: a banner and the Checks list say what this browser lacks (WebGPU, WebCodecs, SIMD, shared memory, OffscreenCanvas, recording formats, camera, storage) and what happens instead",
-    "Calendar booking tracking: a time booked in the embedded Calendly calendar counts as a button click labelled \"Booked a time\" (the invitee's details are never read); other calendars cannot be detected"
+    "Calendar booking tracking: a time booked in the embedded Calendly calendar counts as a button click labelled \"Booked a time\" (the invitee's details are never read); other calendars cannot be detected",
+    "Recovery: pieces of a recording are kept in this browser while you record, so after a refresh or crash the Videos page and Record step offer \"Recover unfinished recording\" (with its length and size) or Discard; a recording stops safely, keeping what was recorded, when the browser runs low on storage; a speech-model download that did not finish is shown under \"Speech model on this device\" with Start over; a failed or cancelled edit export keeps its settings and offers Retry (as WebM when the browser cannot make MP4)"
   ],
   "featureExplanations": [
     {
@@ -582,6 +583,10 @@
       "whyToUse": "To see who is engaging, whether pausing or replaying signals interest, and which thumbnail design gets people to press play.",
       "inputRequired": "A generated campaign whose links have been opened.",
       "restrictions": "It reads what the page recorded. Unique viewers count a random id kept in the viewer's own browser, only when they allow analytics, so it is an estimate and never a person. Viewers who opt out (Do Not Track, Global Privacy Control, consent off) are not counted. Thumbnail clicks need emails or embeds made after this feature; older links carry no design tag. Form contents are never recorded. The database update for the report must be applied; until then the card says so."
+    },
+    {
+      "feature": "Recovery after an interruption",
+      "explanation": "While you record, each few seconds of the take is also saved in this browser (IndexedDB, this device only). If the page is refreshed or the browser crashes, the Videos page and the Record step show 'Unfinished recording found' with its length and size: Recover unfinished recording puts it in as your campaign video, Discard deletes it. A finished take that you use or throw away leaves nothing behind. Before recording starts the studio checks how much storage the browser has left; if it is almost full the recording is not started, and if it runs out during a take the take stops and keeps what was recorded. A speech-model download that was cancelled or cut off is listed under 'Speech model on this device' with Start over; making captions again carries on with the files already stored. If rendering your edits fails or is cancelled, your edit settings stay and Retry export repeats it without re-recording; if the browser cannot make MP4, Retry as WebM renders a WebM video."
     }
   ],
   "howToUse": "1. Open Video Outreach at #/outreach. 2. Record (or upload) your video with a two-second pause at the start. 3. Clone your voice (tick 'This is my own voice') or pick a stock voice, write the greeting and click Generate greeting. 4. Write the header, message and booking button. 5. Upload a CSV of contacts or add them one by one. 6. Click Generate campaign and confirm. 7. Copy each personal link or download the CSV of links and send them. 8. Open Campaigns to see who watched and clicked.",
@@ -695,7 +700,8 @@
     "The free local voice speaks English only and cannot clone your voice. It needs a one-time download of about 93 MB, and voicing many prospects on a slow computer takes a while.",
     "Write with a model on this device uses a small model (about 360 million parameters). Its drafts often need editing, English works best, and on a computer without WebGPU it can take half a minute or more per draft. The facts check lists unsupported numbers, names, places, claims and unusual words, but it can miss an invented claim made of ordinary words.",
     "Thumbnail click tracking works only for pictures copied or exported after the design tag existed, and a click is recorded when the page opens from that link. A mail app that loads the page in advance can add a click.",
-    "Browser support is verified in Chromium only. Firefox, Safari (WebKit), Edge, Android and iPhone have not been run; docs/BROWSER_COMPATIBILITY_MATRIX.md lists the real status of each feature."
+    "Browser support is verified in Chromium only. Firefox, Safari (WebKit), Edge, Android and iPhone have not been run; docs/BROWSER_COMPATIBILITY_MATRIX.md lists the real status of each feature.",
+    "Recovery copies of an unfinished recording stay in this browser only, and the browser may clear them if it needs space. A recovered WebM take has no editing marks from gestures."
   ],
   "limitationDetails": [
     {
@@ -707,6 +713,11 @@
       "limitation": "Browser-only draft",
       "impact": "Switching browsers loses the unfinished draft.",
       "workaround": "Generate the campaign; published campaigns show in Campaigns on any device when signed in."
+    },
+    {
+      "limitation": "Recovery needs browser storage",
+      "impact": "The recovery copy uses extra browser storage while you record (about the size of the recording).",
+      "workaround": "Free browser storage or delete downloaded models if recording will not start or stops early."
     }
   ],
   "troubleshooting": [
@@ -714,7 +725,10 @@
     "'The voice sample needs at least 10 seconds of speech': record a longer sample.",
     "'Sign in to publish your campaign': sign in, then click Generate campaign again.",
     "A message about the MuAPI key: add your key in Settings > API keys.",
-    "Import is grayed out: match at least a first name or an email column."
+    "Import is grayed out: match at least a first name or an email column.",
+    "The page closed or crashed while recording: open Video Outreach again. An 'Unfinished recording found' bar appears on the Videos page and the Record step (a few seconds after the crash); click Recover unfinished recording.",
+    "'Recording was not started' with a storage message: the browser has very little space left. Delete a speech model under 'Speech model on this device' or free other browser data, then record again.",
+    "Apply edits stopped or failed: your settings are kept; click Retry export (or Retry as WebM when the browser cannot make MP4)."
   ],
   "troubleshootingSteps": [
     "Check the message at the bottom of the step.",
@@ -856,7 +870,8 @@
     "Campaign tiers above 300 contacts: 500 is the limit in the code but a 500-contact campaign has not been generated end to end in a real browser. Campaign review approvals reach the account tables through the existing sync, which has been tested against a stand-in, not a live signed-in session.",
     "Speed of the on-device writer with WebGPU: measured only on a CPU in a test machine (about 5 to 10 tokens a second), not on a GPU or in a browser. The quality of drafts in other languages was not tested.",
     "Recording, export and the studio in Firefox, Safari, Edge, Android and iPhone: not run. Only Chromium was tested.",
-    "A recording interrupted by a crash or a closed tab: chunks are saved to the browser's private storage every 10 seconds, but nothing offers them back on the next visit."
+    "A recording interrupted by a crash or a closed tab is offered back on the next visit (Recover unfinished recording), from pieces kept every 3 seconds in this browser. Only what had been written is recovered, and the browser may clear it if it needs space.",
+    "Interrupted-recording recovery, model download resume and export retry were tested in a simulated and a fake-camera Chromium run; not with a real camera, screen or microphone, other browsers or phones."
   ],
   "sourceFiles": [
     "src/components/OutreachStudio.js",
@@ -897,7 +912,11 @@
     "src/lib/outreach/thumbnailTrack.js",
     "src/lib/outreach/capabilities.js",
     "supabase/migrations/20261216110000_outreach_engagement_thumbnail_clicks.sql",
-    "src/lib/outreach/bookingTrack.js"
+    "src/lib/outreach/bookingTrack.js",
+    "src/lib/outreach/recordingRecovery.js",
+    "src/lib/outreach/storageGuard.js",
+    "src/lib/outreach/modelRecovery.js",
+    "src/lib/outreach/exportRecovery.js"
   ],
   "verification": {
     "status": "code-review",

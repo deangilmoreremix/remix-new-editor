@@ -11,7 +11,9 @@ export const MEDIA_RECORDER_OPTIONS = {
 };
 export const SAVE_EVERY_MS = 10_000;
 
-export async function startMediaRecorder({ prefix, timestamp, stream, audioOnly = false, Recorder = globalThis.MediaRecorder, storage, recorderOptions = {} }) {
+// `journal` (optional, Video Outreach): { open(info) } returns a keeper of every piece as it arrives (src/lib/outreach/recordingRecovery.js),
+// so an interrupted recording can be recovered. `sliceMs` is then how often pieces are handed over.
+export async function startMediaRecorder({ prefix, timestamp, stream, audioOnly = false, Recorder = globalThis.MediaRecorder, storage, recorderOptions = {}, journal = null, sliceMs = SAVE_EVERY_MS }) {
   const mimeType = findGoodSupportedCodec(stream.getAudioTracks().length > 0, { audioOnly, Recorder });
   const extension = audioOnly ? 'webm' : getExtension(mimeType);
   const filename = `${prefix}${timestamp}.${extension}`;
@@ -19,9 +21,11 @@ export async function startMediaRecorder({ prefix, timestamp, stream, audioOnly 
   const options = audioOnly ? { audioBitsPerSecond: MEDIA_RECORDER_OPTIONS.audioBitsPerSecond, mimeType, ...recorderOptions } : { ...MEDIA_RECORDER_OPTIONS, mimeType, ...recorderOptions };
   const recorder = new Recorder(stream, options);
   const writer = await createFileStorage(filename, mimeType, { storage });
+  let kept = null;
+  if (journal?.open) { try { kept = await journal.open({ id: filename.replace(/\.[^.]+$/, ''), prefix, mimeType, startedAt: timestamp }); } catch { kept = null; } }
 
   const periodic = new AbortController();
-  recorder.addEventListener('dataavailable', ({ data }) => { if (data?.size) writer.write(data); }, { signal: periodic.signal });
+  recorder.addEventListener('dataavailable', ({ data }) => { if (data?.size) { writer.write(data); kept?.append(data); } }, { signal: periodic.signal });
 
   let stopped = null;
   const stopAndWaitUntilDone = () => {
@@ -31,8 +35,9 @@ export async function startMediaRecorder({ prefix, timestamp, stream, audioOnly 
     stopped = new Promise((resolve, reject) => {
       recorder.addEventListener('error', () => reject(new Error(`Error recording ${prefix}`)), { once: true, signal: controller.signal });
       recorder.addEventListener('dataavailable', ({ data }) => {
+        if (data?.size) kept?.append(data);
         writer.write(data).then(() => resolve({
-          prefix, mimeType, endDate: Date.now(),
+          prefix, mimeType, endDate: Date.now(), journal: kept,
           data: () => writer.save(),
           releaseData: () => writer.release(),
         })).catch(reject);
@@ -46,6 +51,6 @@ export async function startMediaRecorder({ prefix, timestamp, stream, audioOnly 
 
   for (const track of stream.getTracks()) track.addEventListener('ended', () => { stopAndWaitUntilDone().catch(() => {}); }, { once: true });
 
-  recorder.start(SAVE_EVERY_MS);
+  recorder.start(kept ? sliceMs : SAVE_EVERY_MS);
   return { recorder, stream, mimeType, stopAndWaitUntilDone };
 }

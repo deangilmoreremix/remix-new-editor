@@ -154,6 +154,11 @@ export class RecorderModal extends BaseModal {
       ...options
     });
 
+    // Video Outreach turns this on: every piece of a take is also kept in IndexedDB, so an interrupted take can be recovered
+    // (src/lib/outreach/recordingRecovery.js). Off for every other studio.
+    this.recovery = !!options.recovery;
+    this.recoveryJournals = [];
+    this.recoveryHandedOff = false;
     this.recordingType = 'screen';
     this.selectedQuality = '1080p';
     this.selectedFps = 30;
@@ -1503,6 +1508,15 @@ export class RecorderModal extends BaseModal {
     if (this.isRecording || this.starting) return;
     this.starting = true;
     this.notice = '';
+    let lowStorageWarning = '';
+    if (this.recovery) {
+      // Check the room first: stop here, in plain words, instead of failing half way through a take.
+      try {
+        const room = await (await import('../../lib/outreach/storageGuard.js')).checkBeforeRecording();
+        if (!room.allow) { this.notice = room.text; this.starting = false; this.rerender(); return; }
+        lowStorageWarning = room.warn;
+      } catch { /* no estimate: record anyway */ }
+    }
     this.stopPreviewCamera();
     this.releaseMeter();
     if (this.micTestUrl) { URL.revokeObjectURL(this.micTestUrl); this.micTestUrl = null; }
@@ -1563,7 +1577,8 @@ export class RecorderModal extends BaseModal {
 
       const { startSession } = await import('../../lib/recorder/session.js');
       if (this.destroyed) { this.stopAllStreams(); return; }
-      this.session = await startSession(sources);
+      this.session = await startSession(sources, this.recovery ? { journal: this.recoveryJournal(), sliceMs: (await import('../../lib/outreach/recordingRecovery.js')).JOURNAL_SLICE_MS } : undefined);
+      if (lowStorageWarning) this.notice = lowStorageWarning;
       // Like Recorder: when any track ends (e.g. the browser's "Stop sharing" button), stop everything.
       // A leveled stream has a processed track, so also watch the original microphone: if it is unplugged, the take stops instead of recording silence.
       for (const s of this.liveStreams) for (const t of [...s.getTracks(), ...(s.sourceTracks || [])]) t.addEventListener('ended', () => { if (this.isRecording) this.stopRecording(); }, { once: true });
@@ -1790,6 +1805,7 @@ export class RecorderModal extends BaseModal {
         .catch(() => {});
     }
     this.stopAllStreams();
+    if (this.recovery && !this.recoveryHandedOff) this.dropRecovery(); // closed on purpose; a crash never gets here, which is what recovery is for
     this.previewFx?.stop();
     this.previewFx = null;
     if (this.previewUrl) {
@@ -1800,8 +1816,39 @@ export class RecorderModal extends BaseModal {
     super.destroy();
   }
 
+  // The keeper of each recorded file's pieces (see recovery above).
+  recoveryJournal() {
+    this.recoveryJournals = [];
+    return {
+      open: async (info) => {
+        const m = await import('../../lib/outreach/recordingRecovery.js');
+        const j = await m.openJournal({ ...info, onProblem: (p) => this.onRecoveryProblem(p) });
+        this.recoveryJournals.push(j);
+        return j;
+      },
+    };
+  }
+
+  // Out of room: keep what is recorded and say so, instead of failing silently. Other problems only lose the recovery copy.
+  onRecoveryProblem(p) {
+    if (this.destroyed) return;
+    if (p.kind === 'low-storage' && this.isRecording) {
+      this.stopRecording().then(() => { this.notice = p.text; this.rerender(); });
+      return;
+    }
+    this.notice = p.kind === 'low-storage' ? p.text : `${p.text} The recording itself goes on.`;
+    this.rerender();
+  }
+
+  /** The take was used elsewhere or thrown away: the recovery copy is no longer needed. */
+  async dropRecovery() {
+    const js = this.recoveryJournals; this.recoveryJournals = [];
+    await Promise.all(js.map((j) => j.discard().catch(() => {})));
+  }
+
   // Retake: back to the camera, ready to record again.
   discardRecording() {
+    if (this.recovery) this.dropRecovery();
     this.cancelTranscribe();
     this.reviewTranscript = null;
     this.transcribeStatus = '';
@@ -1909,8 +1956,11 @@ export class RecorderModal extends BaseModal {
       // Parts marked by gesture while recording (seconds into the finished video), if any.
       marks: this.takeMarks(),
       // Present only for Both: the untouched screen and camera files.
-      tracks: { ...this.trackBlobs }
+      tracks: { ...this.trackBlobs },
+      // The studio deletes the recovery copy once it has saved the take; until then a failed save can still be recovered.
+      recoveryIds: this.recovery ? this.recoveryJournals.map((j) => j.id) : [],
     });
+    this.recoveryHandedOff = this.recovery;
     this.close();
   }
 }
