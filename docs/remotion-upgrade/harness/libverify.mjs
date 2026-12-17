@@ -24,11 +24,13 @@ const newPage = async (url, vp) => {
   return p
 }
 let exportPage = await newPage('ml.html', { width: 1000, height: 1800 })
-const previewPage = await newPage('libprev.html', { width: 960, height: 540 })
+let previewPage = await newPage('libprev.html', { width: 960, height: 540 })
 const PER_ITEM_MS = Number(process.env.ITEM_TIMEOUT_MS ?? 150000)
 const exp = async (id, patch) => {
   const timeout = new Promise((res) => setTimeout(() => res({ ok: false, error: `timed out after ${PER_ITEM_MS} ms (no result from the exporter)`, reason: 'timeout' }), PER_ITEM_MS))
-  const r = await Promise.race([timeout, exportPage.evaluate((c) => window.__exportVideo(c), { id, aspect: '16:9', kind: 'headline', hideText: true, videoUrl: '/fixtures/ml-ramp.mp4', isImageSource: false, posterUrl: null, noDim: true, patch, ...(process.env.EXPORT_SCALE ? { exportScale: Number(process.env.EXPORT_SCALE) } : {}) })])
+  const call = () => exportPage.evaluate((c) => window.__exportVideo(c), { id, aspect: '16:9', kind: 'headline', hideText: true, videoUrl: '/fixtures/ml-ramp.mp4', isImageSource: false, posterUrl: null, noDim: true, patch, ...(process.env.EXPORT_SCALE ? { exportScale: Number(process.env.EXPORT_SCALE) } : {}) })
+  const safe = async () => { try { return await call() } catch (e) { await exportPage.close({ runBeforeUnload: false }).catch(() => {}); exportPage = await newPage('ml.html', { width: 1000, height: 1800 }); try { return await call() } catch (e2) { return { ok: false, error: `harness: ${String(e2.message).slice(0, 160)}`, reason: 'harness' } } } }
+  const r = await Promise.race([timeout, safe()])
   if (r.reason === 'timeout') { await exportPage.close({ runBeforeUnload: false }).catch(() => {}); exportPage = await newPage('ml.html', { width: 1000, height: 1800 }) }
   if (!r.ok) return { ok: false, error: r.error, reason: r.reason, ms: r.ms }
   const f = `${outDir}/_tmp.${r.ext}`; fs.writeFileSync(f, Buffer.from(r.b64, 'base64')); return { ok: true, f, ms: r.ms, bytes: r.bytes }
@@ -65,6 +67,7 @@ for (const id of IDS) {
   const expFrames = TS.map((t, i) => decode(r.f, t, `${outDir}/_e${i}.png`))
   // ---- preview
   const prev = []
+  for (let attempt = 0; attempt < 2; attempt++) { prev.length = 0; delete row.previewError
   try {
     await previewPage.evaluate((u) => window.__setBg(u), b64(baseFrames[0].f))
     await previewPage.evaluate(([a, f]) => window.__show(a, f), [[anim], 0]); await previewPage.waitForTimeout(Number(process.env.PREVIEW_MOUNT_MS ?? 3500))
@@ -73,7 +76,7 @@ for (const id of IDS) {
       await previewPage.evaluate(([a, f]) => window.__show(a, f), [[anim], Math.round(TS[i] * 30)]); await previewPage.waitForTimeout(Number(process.env.PREVIEW_SEEK_MS ?? 900))
       const f = `${outDir}/_p${i}.png`; await previewPage.locator('#stage').screenshot({ path: f }); prev.push(PNG.sync.read(fs.readFileSync(f)))
     }
-  } catch (e) { row.previewError = String(e.message).slice(0, 200) }
+  break } catch (e) { row.previewError = String(e.message).slice(0, 200); await previewPage.close({ runBeforeUnload: false }).catch(() => {}); previewPage = await newPage('libprev.html', { width: 960, height: 540 }) } }
   row.times = TS.map((t, i) => {
     const e = diffMask(expFrames[i], baseFrames[i].png); const p = prev[i] ? diffMask(prev[i], baseFrames[i].png) : { m: new Uint8Array(W * H), n: 0 }
     const eD = dilate(e.m, 4), pD = dilate(p.m, 4)

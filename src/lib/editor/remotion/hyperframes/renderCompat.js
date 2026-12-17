@@ -82,14 +82,15 @@ export function parseRadialMask(value, w, h) {
     if (!sm) return null;
     const alpha = parseColor(sm[1]);
     if (alpha === null) return null;
+    const color = /^transparent$/i.test(sm[1]) ? 'rgba(0,0,0,0)' : sm[1];
     const posToks = sm[2].trim() ? sm[2].trim().split(/\s+/) : [];
     const ps = posToks.map((t) => len(t, rx));
     if (ps.some((p) => p === null)) return null;
-    return { alpha, ps };
+    return { alpha, color, ps };
   });
   if (raw.some((r) => r === null) || raw.length < 2) return null;
   const stops = [];
-  for (const r of raw) for (const p of (r.ps.length ? r.ps : [null])) stops.push({ alpha: r.alpha, pos: p });
+  for (const r of raw) for (const p of (r.ps.length ? r.ps : [null])) stops.push({ alpha: r.alpha, color: r.color, pos: p });
   if (stops[0].pos === null) stops[0].pos = 0;
   if (stops[stops.length - 1].pos === null) stops[stops.length - 1].pos = rx;
   let prev = stops[0].pos;
@@ -187,6 +188,28 @@ export function applyMaskCompat(root, hooks = {}, doc = typeof document !== 'und
   return n;
 }
 
+
+/**
+ * Shows `url` as the element's background. The renderer paints <img> elements but NOT `background-image: url(...)`, so the picture goes in a
+ * child <img> that fills the element (behind its content: it is the first child), and the element's own background-image is cleared. An <img>
+ * from an earlier call is reused, so a background that changes every frame costs no extra nodes. `hooks.begin/end` hold the frame while it decodes.
+ */
+function setBackgroundImg(el, url, key, hooks, doc) {
+  let img = [...el.children].find((c) => c.hasAttribute('data-hf-bg'));
+  if (!img) {
+    img = doc.createElement('img');
+    img.setAttribute('data-hf-bg', ''); img.setAttribute('data-hf-layer', ''); img.alt = '';
+    img.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;pointer-events:none;border-radius:inherit';
+    el.prepend(img);
+  }
+  if (img.dataset.key !== key) {
+    img.dataset.key = key; img.src = url;
+    if (hooks?.begin && img.decode) { const h = hooks.begin(); img.decode().catch(() => {}).finally(() => hooks.end?.(h)); }
+  }
+  el.style.backgroundImage = 'none';
+  if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+}
+
 // ---- repeating-linear-gradient backgrounds -----------------------------------------------------------------------------------------
 // The renderer parses `repeating-linear-gradient(...)` as a plain linear gradient (one smooth ramp across the box instead of stripes: ruled
 // paper, hatching, progress stripes). The element's background is re-drawn as a 1:1 PNG, no-repeat at 0 0 (the renderer ignores
@@ -260,7 +283,7 @@ export function repeatingLinearToDataUrl(value, w, h, px = 0, py = 0, doc = type
 }
 
 /** Re-draws every single-layer `repeating-linear-gradient` background under `root` as a PNG (see above). Returns how many were converted. */
-export function applyGradientCompat(root, doc = typeof document !== 'undefined' ? document : null) {
+export function applyGradientCompat(root, hooks = {}, doc = typeof document !== 'undefined' ? document : null) {
   if (!doc) return 0;
   let n = 0;
   for (const el of [root, ...root.querySelectorAll('*')]) {
@@ -273,9 +296,11 @@ export function applyGradientCompat(root, doc = typeof document !== 'undefined' 
     if (cs.backgroundSize !== 'auto' && cs.backgroundSize !== 'auto auto') continue;
     const pos = cs.backgroundPosition.split(' ');
     const lenOf = (t, ref) => (t.endsWith('%') ? (parseFloat(t) / 100) * ref : parseFloat(t) || 0);
-    const url = repeatingLinearToDataUrl(v, w, h, lenOf(pos[0] ?? '0px', 0), lenOf(pos[1] ?? '0px', 0), doc);
+    const key = `${v}|${w}x${h}|${cs.backgroundPosition}`;
+    const have = [...el.children].find((c) => c.hasAttribute('data-hf-bg'));
+    const url = have && have.dataset.key === key ? have.src : repeatingLinearToDataUrl(v, w, h, lenOf(pos[0] ?? '0px', 0), lenOf(pos[1] ?? '0px', 0), doc);
     if (!url) continue;
-    el.style.backgroundImage = `url("${url}")`; el.style.backgroundRepeat = 'no-repeat'; el.style.backgroundPosition = '0px 0px'; el.style.backgroundSize = 'auto';
+    setBackgroundImg(el, url, key, hooks, doc);
     n++;
   }
   return n;
@@ -348,7 +373,7 @@ export function applyPaintOrderCompat(root) {
     if (parent.tagName.toLowerCase() === 'svg' || parent.children.length < 2) continue;
     if ([...parent.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) continue; // mixed text and elements: moving would reorder the text
     const kids = [...parent.children].filter((k) => k.tagName !== 'STYLE' && k.tagName !== 'SCRIPT');
-    const info = kids.map((k) => { const cs = getComputedStyle(k); return paintBucket(cs.position, cs.zIndex); });
+    const info = kids.map((k) => { if (k.hasAttribute('data-hf-bg')) return { bucket: -1, z: -1e9 }; const cs = getComputedStyle(k); return paintBucket(cs.position, cs.zIndex); }); // our own background <img> stays behind the content
     if (!info.some((i) => i !== null)) continue;
     const front = [], flow = [], mid = [], top = [];
     kids.forEach((k, i) => {
@@ -367,5 +392,120 @@ export function applyPaintOrderCompat(root) {
 
 /** Everything the web renderer needs re-expressed before a frame is drawn (rendering only): stripes, paint order, masks. */
 export function applyRenderCompat(root, hooks = {}, doc = typeof document !== 'undefined' ? document : null) {
-  return applyGradientCompat(root, doc) + applyPaintOrderCompat(root) + applyMaskCompat(root, hooks, doc);
+  return applyBackgroundCompat(root, hooks, doc) + applyGradientCompat(root, hooks, doc) + applyPaintOrderCompat(root) + applyMaskCompat(root, hooks, doc);
+}
+
+// ---- stacked / radial / linear gradient backgrounds -----------------------------------------------------------------------------------
+// The renderer draws one centred radial gradient, but an `at X Y` position or a % size renders blank, and an element with several stacked
+// gradient layers loses all of them. An element whose whole background-image is made of radial / linear / repeating-linear gradients is
+// therefore drawn once into a 1:1 PNG (all layers, in order), no-repeat at 0 0, keeping the element's background colour.
+
+/** One linear layer (computed value) for a box of w x h: { angle, stops: [{ pos (px along the gradient line), color }], repeating } or null. */
+export function parseLinearLayer(value, w, h) {
+  const m = /^\s*(repeating-)?linear-gradient\((.*)\)\s*$/is.exec(String(value || ''));
+  if (!m) return null;
+  const parts = splitTop(m[2]);
+  if (parts.length < 2) return null;
+  let angle = 180, from = 0;
+  const head = parts[0].trim();
+  const dm = /^(-?[\d.]+)deg$/i.exec(head);
+  if (dm) { angle = parseFloat(dm[1]); from = 1; }
+  else if (/^to\s/i.test(head)) {
+    const dir = { 'to top': 0, 'to right': 90, 'to bottom': 180, 'to left': 270 }[head.toLowerCase().replace(/\s+/g, ' ')];
+    if (dir === undefined) return null;
+    angle = dir; from = 1;
+  }
+  const th = (angle * Math.PI) / 180;
+  const len = Math.abs(w * Math.sin(th)) + Math.abs(h * Math.cos(th));
+  const stops = [];
+  for (const s of parts.slice(from)) {
+    const sm = /^(rgba?\([^)]*\)|transparent|[a-z]+)\s*(.*)$/i.exec(s.trim());
+    if (!sm) return null;
+    const color = /^transparent$/i.test(sm[1]) ? 'rgba(0,0,0,0)' : sm[1];
+    const toks = sm[2].trim() ? sm[2].trim().split(/\s+/) : [];
+    const ps = toks.map((t) => { const x = /^(-?[\d.]+)(px|%)$/.exec(t); return x ? (x[2] === '%' ? (parseFloat(x[1]) / 100) * len : parseFloat(x[1])) : null; });
+    if (ps.some((p) => p === null)) return null;
+    for (const p of (ps.length ? ps : [null])) stops.push({ color, pos: p });
+  }
+  if (stops[0].pos === null) stops[0].pos = 0;
+  if (stops[stops.length - 1].pos === null) stops[stops.length - 1].pos = len;
+  let prev = stops[0].pos;
+  for (const s of stops) { if (s.pos !== null) { s.pos = Math.max(prev, s.pos); prev = s.pos; } }
+  for (let i = 0; i < stops.length; i++) {
+    if (stops[i].pos !== null) continue;
+    let j = i; while (stops[j].pos === null) j++;
+    const a = stops[i - 1].pos, b = stops[j].pos;
+    for (let k = i; k < j; k++) stops[k].pos = a + ((b - a) * (k - i + 1)) / (j - i + 1);
+  }
+  return { angle, len, stops, repeating: !!m[1] };
+}
+
+/** Paints the layers (CSS order: first = top) into a new w x h canvas; null when a layer cannot be expressed. */
+export function bakeGradientLayers(layers, w, h, doc = typeof document !== 'undefined' ? document : null) {
+  if (!doc) return null;
+  const c = doc.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); if (!g) return null;
+  for (const layer of [...layers].reverse()) {
+    if (/^\s*radial-gradient\(/i.test(layer)) {
+      const p = parseRadialMask(layer, w, h);
+      if (!p) return null;
+      const last = Math.max(p.rx, p.stops[p.stops.length - 1].pos);
+      g.save(); g.translate(p.cx, p.cy); g.scale(1, p.ry / p.rx);
+      const grad = g.createRadialGradient(0, 0, 0, 0, 0, last);
+      for (const s of p.stops) grad.addColorStop(Math.min(1, s.pos / last), s.color);
+      g.fillStyle = grad; g.fillRect(-1e5, -1e5, 2e5, 2e5); g.restore();
+    } else {
+      const p = parseLinearLayer(layer, w, h);
+      if (!p) return null;
+      const th = (p.angle * Math.PI) / 180;
+      g.save(); g.translate(w / 2, h / 2); g.rotate(th - Math.PI / 2);
+      const big = Math.hypot(w, h);
+      const s0 = p.stops[0].pos, s1 = p.stops[p.stops.length - 1].pos, period = s1 - s0;
+      if (p.repeating) {
+        if (!(period > 0.5)) { g.restore(); return null; }
+        const k0 = Math.floor((-p.len / 2 - (-p.len / 2 + s0)) / period) - 1, k1 = Math.ceil((p.len / 2 - (-p.len / 2 + s0)) / period) + 1;
+        if (k1 - k0 > 4000) { g.restore(); return null; }
+        for (let k = k0; k <= k1; k++) {
+          const o = -p.len / 2 + s0 + k * period;
+          const lg = g.createLinearGradient(o, 0, o + period, 0);
+          for (const s of p.stops) lg.addColorStop((s.pos - s0) / period, s.color);
+          g.fillStyle = lg; g.fillRect(o, -big, period, 2 * big);
+        }
+      } else {
+        const L = p.len || 1;
+        const lg = g.createLinearGradient(-L / 2, 0, L / 2, 0);
+        for (const s of p.stops) lg.addColorStop(Math.min(1, Math.max(0, s.pos / L)), s.color);
+        g.fillStyle = lg; g.fillRect(-big, -big, 2 * big, 2 * big);
+      }
+      g.restore();
+    }
+  }
+  return c;
+}
+
+/** Re-draws gradient backgrounds that contain a radial gradient or stacked layers as one PNG (see above). Returns how many were converted. */
+export function applyBackgroundCompat(root, hooks = {}, doc = typeof document !== 'undefined' ? document : null) {
+  if (!doc) return 0;
+  let n = 0;
+  for (const el of [root, ...root.querySelectorAll('*')]) {
+    const cs = getComputedStyle(el);
+    const bi = cs.backgroundImage;
+    if (!bi || !bi.includes('gradient(')) continue;
+    const layers = splitTop(bi).filter((x) => x !== 'none');
+    const hasRadial = layers.some((l) => /^radial-gradient\(/i.test(l));
+    if (!hasRadial && layers.length < 2) continue; // a single linear gradient is drawn correctly
+    if (!layers.every((l) => /^(repeating-)?(linear|radial)-gradient\(/i.test(l))) continue; // conic, url() layers ...: left alone
+    const w = el.offsetWidth, h = el.offsetHeight;
+    if (!(w > 0 && h > 0) || w * h > 4096 * 4096) continue;
+    if (!cs.backgroundSize.split(',').every((t) => /^\s*auto(\s+auto)?\s*$/.test(t))) continue; // a sized tile: left alone
+    if (/-?text/.test(cs.backgroundClip) || cs.webkitBackgroundClip === 'text') continue; // gradient text: the glyphs are the clip
+    const key = `${bi}|${w}x${h}`;
+    const have = [...el.children].find((c) => c.hasAttribute('data-hf-bg'));
+    if (have && have.dataset.key === key) { el.style.backgroundImage = 'none'; continue; }
+    const c = bakeGradientLayers(layers, w, h, doc);
+    if (!c) continue;
+    setBackgroundImg(el, c.toDataURL('image/png'), key, hooks, doc);
+    n++;
+  }
+  return n;
 }
