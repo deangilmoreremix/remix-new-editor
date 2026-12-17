@@ -27,6 +27,7 @@ export function applySmartSocialIcons(doc = document) {
   for (const i of SMARTSOCIAL_ICONS) { const l = doc.createElement('link'); for (const [k, v] of Object.entries(i)) l.setAttribute(k, v); doc.head.appendChild(l); }
 }
 export const SMARTSOCIAL_OPEN_URL = '/#/social';
+export const SMARTSOCIAL_DEMO_URL = '/#/smartsocial-demo';
 export const UPSTREAM_URL = 'https://github.com/postmill-ai/postmill-app';
 
 export const SMARTSOCIAL_HERO = {
@@ -117,7 +118,7 @@ export function renderSmartSocialHtml() {
     <a class="ss-btn" href="${SMARTSOCIAL_OPEN_URL}">Open ${SMARTSOCIAL_NAME}</a></header>
   <main>
     <section class="ss-hero"><h1>${esc(SMARTSOCIAL_HERO.title)}</h1><p>${esc(SMARTSOCIAL_HERO.sub)}</p>
-      <div class="ss-cta"><a class="ss-btn" href="${SMARTSOCIAL_OPEN_URL}">Open ${SMARTSOCIAL_NAME}</a><a class="ss-btn ghost" href="#features">See what is inside</a></div>
+      <div class="ss-cta"><a class="ss-btn" href="${SMARTSOCIAL_OPEN_URL}">Open ${SMARTSOCIAL_NAME}</a><a class="ss-btn ghost" href="${SMARTSOCIAL_DEMO_URL}">Try the demo</a><a class="ss-btn ghost" href="#features">See what is inside</a></div>
       <div class="ss-shot"><img src="/social-preview/calendar.webp" alt="${esc(SMARTSOCIAL_SCREENS[0].alt)}" decoding="async"></div></section>
     <section class="ss-sec" id="features"><h2>Everything for your social content</h2><div class="ss-grid">${SMARTSOCIAL_FEATURES.map(feature).join('')}</div></section>
     <section class="ss-sec" id="how"><h2>How it works</h2><ol class="ss-steps">${SMARTSOCIAL_STEPS.map(step).join('')}</ol></section>

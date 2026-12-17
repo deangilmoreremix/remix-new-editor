@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { renderSmartSocialHtml, smartsocialHead, SMARTSOCIAL_SCREENS, SMARTSOCIAL_FEATURES, SMARTSOCIAL_NAME, SMARTSOCIAL_OPEN_URL, SMARTSOCIAL_ICONS, SMARTSOCIAL_MARK, SMARTSOCIAL_LOGO } from '../components/guides/renderSmartSocial.js';
+import { renderSmartSocialHtml, smartsocialHead, SMARTSOCIAL_SCREENS, SMARTSOCIAL_FEATURES, SMARTSOCIAL_NAME, SMARTSOCIAL_OPEN_URL, SMARTSOCIAL_ICONS, SMARTSOCIAL_MARK, SMARTSOCIAL_LOGO, SMARTSOCIAL_DEMO_URL } from '../components/guides/renderSmartSocial.js';
 import { mountSmartSocialPage } from '../components/guides/mountSmartSocialPage.js';
 
 describe('SmartSocial public page', () => {
@@ -45,6 +45,10 @@ describe('SmartSocial public page', () => {
     expect(buf[25]).toBe(6); // PNG colour type 6 = RGBA
     expect(html).toContain('src="/smartsocial/logo.png"');
     expect(fs.existsSync(path.join(process.cwd(), 'public/smartsocial/logo-light.png'))).toBe(true);
+  });
+  it('links to the public demo page, which needs no sign-in', () => {
+    expect(SMARTSOCIAL_DEMO_URL).toBe('/#/smartsocial-demo');
+    expect(html).toContain(`href="${SMARTSOCIAL_DEMO_URL}">Try the demo`);
   });
   it('head has a canonical URL for the origin', () => {
     expect(smartsocialHead('https://smartvid.app/').canonical).toBe('https://smartvid.app/smartsocial/');
