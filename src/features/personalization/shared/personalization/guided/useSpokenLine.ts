@@ -66,6 +66,13 @@ export function useSpokenLine() {
       } } : {}),
       // From the website: what the Scrapling profile found, never approved until the person ticks it.
       ...(demoRef.current.discoveredProfile ? { profileFacts: () => ({ facts: factsFromProfile(demoRef.current.discoveredProfile, demoRef.current.discoveredAssets ?? []), typed: typed() }) } : {}),
+      // the studio's existing website screenshot service (one capture of the home page); the picture is only used once the person ticks it
+      siteShot: async (website: string) => {
+        const res = await fetch('/api/outreach/site-shot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: website }), credentials: 'same-origin' })
+        const data = await res.json().catch(() => ({})) as { imageUrl?: string; error?: string; message?: string }
+        if (!res.ok) throw new Error(data.error || data.message || `The screenshot could not be taken (HTTP ${res.status}).`)
+        return { imageUrl: data.imageUrl, pageUrl: /^https?:/i.test(website) ? website : `https://${website}` }
+      },
       transcribeSource: () => {
         try { const input = buildPreviewInput(demoRef.current as never); const url = input?.videoUrl && !input.isImageSource ? input.videoUrl : null; return url ? { url, name: demoRef.current.previewVideo?.title } : { reason: 'Choose a video first.' } } catch { return { reason: 'Choose a video first.' } }
       },
@@ -78,8 +85,10 @@ export function useSpokenLine() {
         const fpsNow = live.current.previewSettings.fps > 0 ? live.current.previewSettings.fps : 30
         const used = new Set<string>()
         const notes: string[] = []
+        const placed: string[] = []
         for (const cue of cues) {
           if (cue.planned && cue.layerId && cue.apply) {
+            placed.push(`${cue.kind} at ${cue.startSec.toFixed(2)} s`)
             // planBusinessCues already chose a real layer and a verified time: draw the fact's own picture or plain text there
             live.current.updatePreviewLayer(cue.layerId, { visible: true, startFrame: cue.startFrame ?? 0, ...(cue.endFrame !== undefined ? { endFrame: cue.endFrame } : {}), ...(cue.apply.text ? { text: cue.apply.text } : { imageUrl: cue.apply.imageUrl }) })
             continue
@@ -90,6 +99,8 @@ export function useSpokenLine() {
           used.add(layerId)
           live.current.updatePreviewLayer(layer.id, { visible: true, imageUrl: cue.imageUrl ?? '', startFrame: Math.round(cue.startSec * fpsNow), endFrame: Math.round(cue.endSec * fpsNow) })
         }
+        // what the person is told: each picture or text and the second it appears (the same times the preview and the export use)
+        if (placed.length) setStatus((prev) => `${prev ? `${prev} ` : ''}Website items now appear when spoken: ${placed.join(', ')}.`)
         return { note: notes.join(' ') }
       },
       ...(personalizeWordsAvailable() ? { personalizeWords: () => { requestWordEditor() } } : {}),
@@ -122,6 +133,8 @@ export function useSpokenLine() {
         const text = (kind: string) => live.current.previewSettings.layers.find((l) => l.kind === kind && l.visible)?.text
         return { businessName: businessName || text('businessName'), offer: text('offer'), cta: text('cta') }
       },
+      // what could not be placed (and why) is told to the person next to what was placed
+      afterAdd: ({ warnings }: { warnings: string[] }) => { if (warnings.length) setStatus((prev) => `${prev ? `${prev} ` : ''}Not placed: ${warnings.join(' ')}`) },
       cueControls: true,
       // Word timing needs a speech recogniser. It is only downloaded after a yes.
       confirmTimingDownload: ({ sizeMB, model, forced, license, purpose }: { sizeMB: number; model?: string; forced?: boolean; license?: string; purpose?: string }) => !!globalThis.confirm?.(purpose === 'listen' ? `To check what is actually spoken (wrong name, price, address, missing or repeated words), the speech recogniser ${model || 'Whisper base'} (about ${sizeMB} MB) is downloaded once to this browser. Download it? If not, nothing is checked and nothing is shown as passed.` : forced ? `To fit your script to the audio word by word, the alignment model ${model || ''} (about ${sizeMB} MB${license ? `, ${license}` : ''}) is downloaded once to this browser. The audio and text stay on this device. Download it? If not, the timing stays as it is.` : `To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser ${model || 'Whisper base'} (about ${sizeMB} MB) is downloaded once to this browser. Download it? If not, the timing stays estimated and nothing is moved automatically.`),

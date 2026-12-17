@@ -1,0 +1,345 @@
+{
+  "video": "R2-acme-service.mp4",
+  "transcript": " Welcome to Accidental in 12 Main Street Springfield. Root Canal is one of the services offered. Visit acnedental.test.com. 555-010-2020",
+  "words": [
+    {
+      "word": "Welcome",
+      "startSec": 0.4,
+      "endSec": 0.76
+    },
+    {
+      "word": "to",
+      "startSec": 0.76,
+      "endSec": 0.94
+    },
+    {
+      "word": "Accidental",
+      "startSec": 0.94,
+      "endSec": 1.76
+    },
+    {
+      "word": "in",
+      "startSec": 1.76,
+      "endSec": 2.06
+    },
+    {
+      "word": "12",
+      "startSec": 2.06,
+      "endSec": 2.44
+    },
+    {
+      "word": "Main",
+      "startSec": 2.44,
+      "endSec": 2.88
+    },
+    {
+      "word": "Street",
+      "startSec": 2.88,
+      "endSec": 3.4
+    },
+    {
+      "word": "Springfield.",
+      "startSec": 3.4,
+      "endSec": 4.4
+    },
+    {
+      "word": "Root",
+      "startSec": 4.52,
+      "endSec": 4.9
+    },
+    {
+      "word": "Canal",
+      "startSec": 4.9,
+      "endSec": 5.24
+    },
+    {
+      "word": "is",
+      "startSec": 5.24,
+      "endSec": 5.5
+    },
+    {
+      "word": "one",
+      "startSec": 5.5,
+      "endSec": 5.64
+    },
+    {
+      "word": "of",
+      "startSec": 5.64,
+      "endSec": 5.78
+    },
+    {
+      "word": "the",
+      "startSec": 5.78,
+      "endSec": 6.28
+    },
+    {
+      "word": "services",
+      "startSec": 6.28,
+      "endSec": 6.8
+    },
+    {
+      "word": "offered.",
+      "startSec": 6.8,
+      "endSec": 7.36
+    },
+    {
+      "word": "Visit",
+      "startSec": 7.58,
+      "endSec": 7.96
+    },
+    {
+      "word": "acnedental",
+      "startSec": 7.96,
+      "endSec": 8.6
+    },
+    {
+      "word": ".test",
+      "startSec": 8.6,
+      "endSec": 9.26
+    },
+    {
+      "word": ".com.",
+      "startSec": 9.26,
+      "endSec": 9.56
+    },
+    {
+      "word": "555",
+      "startSec": 10.22,
+      "endSec": 11.4
+    },
+    {
+      "word": "-010",
+      "startSec": 11.4,
+      "endSec": 13.1
+    },
+    {
+      "word": "-2020",
+      "startSec": 13.1,
+      "endSec": 14.36
+    }
+  ],
+  "cues": [
+    {
+      "kind": "logo",
+      "spoken": [
+        "Acme",
+        "Acne",
+        "Accidental",
+        "AcmeDental"
+      ],
+      "show": [
+        "ACME"
+      ],
+      "startSec": 0.87,
+      "region": [
+        0.01,
+        0.01,
+        0.17,
+        0.1
+      ],
+      "ocrRegion": [
+        0,
+        0,
+        0.25,
+        0.2
+      ],
+      "heardAt": {
+        "word": "Accidental",
+        "startSec": 0.94,
+        "endSec": 1.76
+      },
+      "offsetSec": -0.07,
+      "appearsAt": 1.27,
+      "appearsAfterCueSec": 0.4,
+      "stableBefore": true,
+      "before": {
+        "file": "cue0-logo-before.png",
+        "text": "Te"
+      },
+      "after": {
+        "file": "cue0-logo-after.png",
+        "text": "ACME Te"
+      },
+      "afterT": 2.27,
+      "shownAfter": [
+        "ACME"
+      ],
+      "shownBefore": [],
+      "pixelChange": 62.65,
+      "curve": [
+        {
+          "t": 0.27,
+          "diff": 0
+        },
+        {
+          "t": 0.47,
+          "diff": 0
+        },
+        {
+          "t": 0.67,
+          "diff": 0
+        },
+        {
+          "t": 0.87,
+          "diff": 0
+        },
+        {
+          "t": 1.07,
+          "diff": 0
+        },
+        {
+          "t": 1.27,
+          "diff": 30.87
+        },
+        {
+          "t": 1.47,
+          "diff": 55.68
+        },
+        {
+          "t": 1.67,
+          "diff": 62.65
+        },
+        {
+          "t": 1.87,
+          "diff": 62.65
+        },
+        {
+          "t": 2.07,
+          "diff": 62.65
+        },
+        {
+          "t": 2.27,
+          "diff": 62.65
+        },
+        {
+          "t": 2.47,
+          "diff": 62.65
+        },
+        {
+          "t": 2.67,
+          "diff": 62.65
+        },
+        {
+          "t": 2.87,
+          "diff": 62.65
+        },
+        {
+          "t": 3.07,
+          "diff": 62.65
+        },
+        {
+          "t": 3.27,
+          "diff": 62.65
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "kind": "service",
+      "spoken": [
+        "Root",
+        "Canal"
+      ],
+      "show": [
+        "ROOTCANAL"
+      ],
+      "startSec": 4.4,
+      "region": [
+        0.25,
+        0.54,
+        0.75,
+        0.85
+      ],
+      "heardAt": {
+        "word": "Root",
+        "startSec": 4.52,
+        "endSec": 4.9
+      },
+      "offsetSec": -0.12,
+      "appearsAt": 5.6,
+      "appearsAfterCueSec": 1.2,
+      "stableBefore": true,
+      "before": {
+        "file": "cue1-service-before.png",
+        "text": "RSrAFL 6d WISTS) PLSIRRICAY See SARIN So WIN EY FASRAl RITA BIEL"
+      },
+      "after": {
+        "file": "cue1-service-after.png",
+        "text": "ROOTCANAL"
+      },
+      "afterT": 6.6,
+      "shownAfter": [
+        "ROOTCANAL"
+      ],
+      "shownBefore": [],
+      "pixelChange": 69.22,
+      "curve": [
+        {
+          "t": 3.8,
+          "diff": 0
+        },
+        {
+          "t": 4,
+          "diff": 0
+        },
+        {
+          "t": 4.2,
+          "diff": 0
+        },
+        {
+          "t": 4.4,
+          "diff": 0
+        },
+        {
+          "t": 4.6,
+          "diff": 0
+        },
+        {
+          "t": 4.8,
+          "diff": 0
+        },
+        {
+          "t": 5,
+          "diff": 0.06
+        },
+        {
+          "t": 5.2,
+          "diff": 0.06
+        },
+        {
+          "t": 5.4,
+          "diff": 0.06
+        },
+        {
+          "t": 5.6,
+          "diff": 39.11
+        },
+        {
+          "t": 5.8,
+          "diff": 69.22
+        },
+        {
+          "t": 6,
+          "diff": 69.11
+        },
+        {
+          "t": 6.2,
+          "diff": 68.97
+        },
+        {
+          "t": 6.4,
+          "diff": 68.97
+        },
+        {
+          "t": 6.6,
+          "diff": 68.97
+        },
+        {
+          "t": 6.8,
+          "diff": 68.97
+        }
+      ],
+      "verdict": "PASS"
+    }
+  ]
+}
