@@ -65,6 +65,11 @@
   external_node_modules = ["@sparticuz/chromium", "playwright-core", "playwright"]
 
 # Brand Kit deep scan (POST /api/brand-kit): plain SSRF-validated fetches of the site's own pages; no browser.
+# Public intel (competitor Open Graph, feeds, Bluesky public reads, GDELT news): cheerio and rss-parser stay external.
+[functions."bizintel-public-intel"]
+  node_bundler = "esbuild"
+  external_node_modules = ["cheerio", "rss-parser"]
+
 [functions."brand-kit"]
   node_bundler = "esbuild"
 
