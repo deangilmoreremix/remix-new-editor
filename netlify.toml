@@ -65,6 +65,12 @@
   external_node_modules = ["@sparticuz/chromium", "playwright-core", "playwright"]
 
 # Brand Kit deep scan (POST /api/brand-kit): plain SSRF-validated fetches of the site's own pages; no browser.
+# Site audit (Lead Finder): parses with cheerio/jsdom/axe-core/html-validate, which must not be bundled; screenshots use the
+# same packaged Chromium as brand-scrape. A synchronous function, so the crawl keeps its own time budget.
+[functions."bizintel-site-audit"]
+  node_bundler = "esbuild"
+  external_node_modules = ["jsdom", "axe-core", "html-validate", "cheerio", "compromise", "@sparticuz/chromium", "playwright-core", "playwright"]
+
 # Public intel (competitor Open Graph, feeds, Bluesky public reads, GDELT news): cheerio and rss-parser stay external.
 [functions."bizintel-public-intel"]
   node_bundler = "esbuild"

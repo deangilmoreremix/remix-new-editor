@@ -38,6 +38,7 @@ const SIMPLE_MODE_DROP_ZONES: DiscoveredAssetDropZone[] = [
 ]
 import { C, badgeStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle, softPanelStyle } from './tokens'
 import { AssetIntelligencePanel } from './SmartTools'
+import { SiteAuditPanel } from '../../../../../components/bizintel/audit/SiteAuditPanel'
 
 const RADIUS_OPTIONS = [5, 15, 50]
 
@@ -428,6 +429,7 @@ export function StepFindBusiness({
         <p style={hintStyle}>
           We read the public page for your logo, photos and business details. Nothing is generated and nothing is charged.
         </p>
+        {!isAnonymous && website.trim() && <SiteAuditPanel website={website} accent={C.cyan} />}
         {websiteHint && (
           <p style={{ ...hintStyle, color: C.danger }}>{websiteHint}</p>
         )}
