@@ -172,6 +172,13 @@ export function applyMaskCompat(root, hooks = {}, doc = typeof document !== 'und
     if (v.startsWith('radial-gradient(')) {
       const url = radialMaskToDataUrl(v, w, h, doc);
       if (url) { setMask(el, url); n++; }
+    } else if (v.startsWith('linear-gradient(') && splitTop(v).length === 1) {
+      // The renderer draws a hard-stop linear mask as one smooth ramp (a solid band becomes a gradient): bake it 1:1.
+      const p = parseLinearLayer(v, w, h);
+      if (p && p.stops.some((s, i) => i > 0 && Math.abs(s.pos - p.stops[i - 1].pos) < 0.5)) {
+        const c = bakeGradientLayers([v], w, h, doc);
+        if (c) { setMask(el, c.toDataURL('image/png')); n++; }
+      }
     } else if (/^url\(\s*["']?data:image\/svg\+xml/i.test(v)) {
       const key = `${v}|${w}x${h}`;
       if (PNG_CACHE.has(key)) { const png = PNG_CACHE.get(key); if (png) { setMask(el, png); n++; } }
