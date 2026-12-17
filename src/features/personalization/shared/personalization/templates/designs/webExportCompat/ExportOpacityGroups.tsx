@@ -25,11 +25,35 @@ export const OPACITY_GROUPS_OPT_OUT: ReadonlySet<string> = new Set(['promo-cta',
 
 export const GROUP_MARKER_ATTRIBUTE = 'data-export-opacity-marker'
 
+/** The inline `<svg>` element's own opacity is applied TWICE by the web renderer (probe d4-svgop-svg: 0.5 exports as 0.25), a `<g>`'s or a wrapper's once. */
+export const SVG_OPACITY_APPLIED_ATTRIBUTE = 'data-export-svg-opacity'
+
+/**
+ * Slice designs4: makes an `<svg>` element with opacity o draw at o (not o squared) by writing sqrt(o) as its inline opacity. React rewrites the
+ * style only when its value changes, so the written value is remembered in an attribute: if the inline opacity still equals it, it is ours and
+ * is left alone; otherwise React has written a new design value, which is compensated once. Returns true when a value was written.
+ */
+export function compensateSvgOpacity(el: Element, view: Pick<Window, 'getComputedStyle'> = window): boolean {
+  if (el.tagName.toLowerCase() !== 'svg') return false
+  const style = (el as SVGElement).style
+  if (!style) return false
+  const applied = el.getAttribute(SVG_OPACITY_APPLIED_ATTRIBUTE)
+  if (applied !== null && style.opacity === applied) return false
+  const raw = style.opacity !== '' ? style.opacity : view.getComputedStyle(el).opacity
+  const own = parseFloat(raw)
+  if (!Number.isFinite(own) || !(own < 1) || !(own > 0)) { el.removeAttribute(SVG_OPACITY_APPLIED_ATTRIBUTE); return false }
+  const written = String(Math.round(Math.sqrt(own) * 1e4) / 1e4)
+  style.opacity = written
+  el.setAttribute(SVG_OPACITY_APPLIED_ATTRIBUTE, style.opacity)
+  return true
+}
+
 /** Appends a group marker to every element under `root` (and `root` itself) whose opacity is below 1. Returns how many were added. */
 export function markFadedElements(root: Element, view: Pick<Window, 'getComputedStyle'> = window): number {
   let added = 0
   const all: Element[] = [root, ...Array.from(root.querySelectorAll('*'))]
   for (const el of all) {
+    compensateSvgOpacity(el, view)
     if (el.hasAttribute(GROUP_MARKER_ATTRIBUTE) || el.hasAttribute('data-export-group-marker')) continue
     if (/^(svg|path|rect|circle|ellipse|line|polyline|polygon|g|defs|use|image|text|tspan|clippath|mask|lineargradient|radialgradient|stop|filter|style|script|canvas|img|video|audio|i)$/i.test(el.tagName)) continue
     // The element's OWN opacity (inline style first: cheap and exact for the designs; computed style for stylesheet-driven fades).

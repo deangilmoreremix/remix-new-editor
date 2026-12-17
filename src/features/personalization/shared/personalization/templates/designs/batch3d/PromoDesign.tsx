@@ -29,9 +29,12 @@
  * feature is 70 + 90 + 80 − 40 = `BRITO_PROMO_FRAMES` (200 frames). It is a
  * `full-scene` intro: the layer ends there and reveals the customer's video.
  *
- * FORMAT: 16:9 only. The upstream's type is fixed px (170 px product name,
- * a 42 % callout column with 90 px padding) laid out for 1920x1080; on a
- * 1080-wide canvas the callout column is too narrow for its copy.
+ * FORMAT: the upstream's type is fixed px (170 px product name, a 42 %
+ * callout column with 90 px padding) laid out for 1920x1080. On narrow frames
+ * (width / height < 1.2: 9:16, 4:5, 1:1) the copy of the upstream (D5) stacks
+ * the callout above the screenshot and shrinks and wraps the hook and CTA
+ * type; the adapter then allows the product name two lines of the smaller
+ * size. Wider frames are laid out exactly as before.
  */
 
 import React from 'react'
@@ -55,10 +58,14 @@ function mediaUrl(value: string | null | undefined): string {
 }
 
 export const BritoPromoDesign: React.FC<DesignAdapterProps> = (props) => {
+  const narrow = props.width / props.height < 1.2
   const w = props.width * 0.9
   // The name is shown at 170 px (hook) and 120 px (CTA); the hook is the tighter fit.
-  const productName = truncateText(slotValue(props, 'productName'), britoFitChars(w, 170, 24, 0.62))
-  const tagline = truncateText(slotText(props, 'tagline'), britoFitChars(w, 52, 60, 0.55))
+  const productName = truncateText(
+    slotValue(props, 'productName'),
+    narrow ? 2 * britoFitChars(w - 120, 120, 14, 0.62) : britoFitChars(w, 170, 24, 0.62),
+  )
+  const tagline = truncateText(slotText(props, 'tagline'), britoFitChars(narrow ? w - 120 : w, narrow ? 44 : 52, 60, 0.55) * (narrow ? 2 : 1))
   const featureTitle = truncateText(
     slotValue(props, 'featureTitle') || slotText(props, 'tagline'),
     40,
@@ -67,7 +74,7 @@ export const BritoPromoDesign: React.FC<DesignAdapterProps> = (props) => {
     [slotValue(props, 'website'), slotValue(props, 'phone')].filter(Boolean).join(' · '),
     90,
   )
-  const cta = truncateText(slotValue(props, 'cta'), britoFitChars(w - 120, 46, 36, 0.6))
+  const cta = truncateText(slotValue(props, 'cta'), britoFitChars(w - 120, narrow ? 40 : 46, 36, 0.6) * (narrow ? 2 : 1))
 
   const primary = pickColor([props.colors?.primary, props.colors?.accent], '#2563EB')
   const accent = pickColor([props.colors?.accent, props.colors?.primary], '#0EA5E9')

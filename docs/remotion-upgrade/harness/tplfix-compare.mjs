@@ -1,4 +1,4 @@
-// Usage: PORT=5312 CHROMIUM_PATH=/opt/pw-browsers/chromium node tplfix-compare.mjs <outDir> <id,id,...|all> [--aspect 16:9] [--n 8] [--frames 50,52,54] [--shard i/n] [--span full|120] [--keep 0|1]
+// Usage: PORT=5312 CHROMIUM_PATH=/opt/pw-browsers/chromium node tplfix-compare.mjs <outDir> <id,id,...|all> [--aspect 16:9] [--n 8] [--frames 50,52,54] [--shard i/n] [--span full|120] [--raster 1] [--keep 0|1]
 // For each design: N frames spread over its duration, real preview screenshot (native size) vs real export still (captureCompositionFrame);
 // writes both PNGs for each frame and prints the number of pixels that differ, so a preview/export mismatch is reproduced, not assumed.
 import { chromium } from 'playwright'
@@ -15,6 +15,7 @@ const page = await browser.newPage({ viewport: { width: 2000, height: 1200 } })
 page.on('pageerror', (e) => console.log('pageerror', e.message))
 await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle' })
 await page.waitForFunction(() => window.__ready === true)
+if (opt('raster', '0') === '1') await page.evaluate(() => window.__useRasterFixtures(true)) // slice designs4: raster (PNG) pictures instead of the SVG fixtures
 let ids = argv[1].split(',')
 if (argv[1] === 'all') ids = (await page.evaluate(() => window.__auditCatalog())).designs.map((d) => d.id)
 ids = ids.filter((_, i) => i % shard[1] === shard[0])

@@ -4,7 +4,7 @@
 // upstream    : https://github.com/deangilmoreremix/free-remotion-templates (main @ f648980e528defb7594e24c6447055f0540f340b)
 // upstream src: src/components/ink-spread-transition/InkSpreadTransition.tsx
 // license     : MIT License — Copyright (c) 2026 Trimora Inc. (RenderComp). The MIT copyright notice and permission notice must be retained in all copies or substantial portions of the software.
-// Upstream code is reproduced verbatim apart from this header comment and the export-only additions marked `ADDED (export only)` (slice designs2: edited copy, hash re-pinned on purpose).
+// Upstream code is reproduced verbatim apart from this header comment and the export-only additions marked `ADDED (export only)` (slice designs2: edited copy, hash re-pinned on purpose) and the optional `labelFontSize` prop (slice designs4, re-pinned on purpose).
 // ---------------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2026 Trimora Inc.
 // SPDX-License-Identifier: MIT
@@ -63,6 +63,8 @@ export type InkSpreadTransitionProps = {
   labelBefore: string;
   labelAfter: string;
   textColor: string;
+  /** Edited copy (slice designs4): label size in px, default 220 (the upstream value); tall frames pass a smaller size so the labels fit. */
+  labelFontSize?: number;
 };
 
 export const defaultInkSpreadTransitionProps: InkSpreadTransitionProps = {
@@ -78,7 +80,8 @@ const PageLayer: React.FC<{
   bg: string;
   label: string;
   textColor: string;
-}> = ({ bg, label, textColor }) => (
+  fontSize?: number;
+}> = ({ bg, label, textColor, fontSize = 220 }) => (
   <AbsoluteFill
     style={{
       backgroundColor: bg,
@@ -90,7 +93,8 @@ const PageLayer: React.FC<{
     <div
       style={{
         fontFamily: FONT,
-        fontSize: 220,
+        fontSize,
+        ...(fontSize < 220 ? { textAlign: "center" as const, padding: "0 40px" } : {}),
         fontWeight: 800,
         letterSpacing: 16,
         color: textColor,
@@ -165,6 +169,7 @@ export const InkSpreadTransition: React.FC<InkSpreadTransitionProps> = ({
   labelBefore,
   labelAfter,
   textColor,
+  labelFontSize = 220,
 }) => {
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
@@ -202,7 +207,7 @@ export const InkSpreadTransition: React.FC<InkSpreadTransitionProps> = ({
   return (
     <AbsoluteFill style={{ backgroundColor: colorAfter }}>
       {/* Before scene. */}
-      <PageLayer bg={colorBefore} label={labelBefore} textColor={textColor} />
+      <PageLayer bg={colorBefore} label={labelBefore} textColor={textColor} fontSize={labelFontSize} />
 
       {/* Ink: wicking halo first, then the merged core on top. */}
       {inkVisible && (
@@ -340,7 +345,8 @@ export const InkSpreadTransition: React.FC<InkSpreadTransitionProps> = ({
         <div
           style={{
             fontFamily: FONT,
-            fontSize: 220,
+            fontSize: labelFontSize,
+            ...(labelFontSize < 220 ? { textAlign: "center" as const, padding: "0 40px" } : {}),
             fontWeight: 800,
             letterSpacing: afterLabelSpacing,
             color: colorBefore,

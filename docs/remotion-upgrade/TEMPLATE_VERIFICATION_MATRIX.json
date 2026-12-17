@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-16",
+ "generated": "2026-12-17",
  "registry": {
   "total": 146,
   "scenes": 12,
@@ -33,7 +33,7 @@
  "run": {
   "designs": 146,
   "jobs": 1752,
-  "seconds": 372
+  "seconds": 669
  },
  "assertions": [
   "renders non-empty (real export still differs from the empty frame)",
@@ -47,9 +47,9 @@
   "gallery: the design thumbnail mounts with content, no unresolved token, non-zero size"
  ],
  "tally": {
-  "pass": 1689,
+  "pass": 1752,
   "fail": 0,
-  "blocked": 63
+  "blocked": 0
  },
  "before": {
   "tally": {
@@ -71,9 +71,9 @@
   }
  },
  "designAspectTally": {
-  "pass": 563,
+  "pass": 584,
   "fail": 0,
-  "blocked": 21
+  "blocked": 0
  },
  "declared": [
   {
@@ -562,12 +562,12 @@
    "role": "overlay",
    "aspects": {
     "16:9": "pass",
-    "9:16": "blocked",
+    "9:16": "pass",
     "1:1": "pass",
-    "4:5": "blocked"
+    "4:5": "pass"
    },
    "failures": [],
-   "blocked": "Design \"Retro Handheld Title\" does not support the 9:16 format.",
+   "blocked": null,
    "intentNote": null
   },
   {
@@ -576,12 +576,12 @@
    "role": "overlay",
    "aspects": {
     "16:9": "pass",
-    "9:16": "blocked",
+    "9:16": "pass",
     "1:1": "pass",
-    "4:5": "blocked"
+    "4:5": "pass"
    },
    "failures": [],
-   "blocked": "Design \"Pixel Typewriter Quote\" does not support the 9:16 format.",
+   "blocked": null,
    "intentNote": null
   },
   {
@@ -590,12 +590,12 @@
    "role": "overlay",
    "aspects": {
     "16:9": "pass",
-    "9:16": "blocked",
+    "9:16": "pass",
     "1:1": "pass",
-    "4:5": "blocked"
+    "4:5": "pass"
    },
    "failures": [],
-   "blocked": "Design \"Pixel Mosaic Reveal\" does not support the 9:16 format.",
+   "blocked": null,
    "intentNote": null
   },
   {
@@ -604,12 +604,12 @@
    "role": "overlay",
    "aspects": {
     "16:9": "pass",
-    "9:16": "blocked",
+    "9:16": "pass",
     "1:1": "pass",
-    "4:5": "blocked"
+    "4:5": "pass"
    },
    "failures": [],
-   "blocked": "Design \"Pour-Over Fill Gauge\" does not support the 9:16 format.",
+   "blocked": null,
    "intentNote": null
   },
   {
@@ -618,12 +618,12 @@
    "role": "overlay",
    "aspects": {
     "16:9": "pass",
-    "9:16": "blocked",
+    "9:16": "pass",
     "1:1": "pass",
-    "4:5": "blocked"
+    "4:5": "pass"
    },
    "failures": [],
-   "blocked": "Design \"Pixel Candlestick Chart\" does not support the 9:16 format.",
+   "blocked": null,
    "intentNote": null
   },
   {
@@ -674,12 +674,12 @@
    "role": "overlay",
    "aspects": {
     "16:9": "pass",
-    "9:16": "blocked",
-    "1:1": "blocked",
-    "4:5": "blocked"
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
    },
    "failures": [],
-   "blocked": "Design \"Ink Spread Intro\" does not support the 9:16 format.",
+   "blocked": null,
    "intentNote": null
   },
   {
@@ -702,12 +702,12 @@
    "role": "overlay",
    "aspects": {
     "16:9": "pass",
-    "9:16": "blocked",
+    "9:16": "pass",
     "1:1": "pass",
-    "4:5": "blocked"
+    "4:5": "pass"
    },
    "failures": [],
-   "blocked": "Design \"Slide Wipe Reveal\" does not support the 9:16 format.",
+   "blocked": null,
    "intentNote": null
   },
   {
@@ -940,12 +940,12 @@
    "role": "overlay",
    "aspects": {
     "16:9": "pass",
-    "9:16": "blocked",
-    "1:1": "blocked",
-    "4:5": "blocked"
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
    },
    "failures": [],
-   "blocked": "Design \"Line Chart Draw\" does not support the 9:16 format.",
+   "blocked": null,
    "intentNote": null
   },
   {
@@ -968,12 +968,12 @@
    "role": "overlay",
    "aspects": {
     "16:9": "pass",
-    "9:16": "blocked",
-    "1:1": "blocked",
-    "4:5": "blocked"
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
    },
    "failures": [],
-   "blocked": "Design \"Product Promo\" does not support the 9:16 format.",
+   "blocked": null,
    "intentNote": null
   },
   {

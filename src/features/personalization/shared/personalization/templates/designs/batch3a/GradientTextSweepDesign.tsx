@@ -49,8 +49,8 @@ export const GradientTextSweepDesign: React.FC<DesignAdapterProps> = (props) => 
   const sub = Math.round(fitted * 0.2)
   const css =
     fitted < upstreamSize
-      ? `${wrapper} > span:first-child { font-size: ${fitted}px !important; }\n` +
-        `${wrapper} > span:nth-child(3) { font-size: ${sub}px !important; letter-spacing: ${Math.round(sub * 0.35)}px !important; }`
+      ? `${wrapper} > span[data-gts-title], ${wrapper} > span[data-export-glow] { font-size: ${fitted}px !important; letter-spacing: ${Math.round(fitted * 0.01)}px !important; }\n` +
+        `${wrapper} > span[data-gts-sub] { font-size: ${sub}px !important; letter-spacing: ${Math.round(sub * 0.35)}px !important; }`
       : ''
 
   return (

@@ -25,9 +25,21 @@ export const AUDIT_DATA: Record<string, Record<string, string>> = {
 }
 const svg = (w: number, h: number, fill: string, label: string) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" rx="24" fill="${fill}"/><text x="50%" y="55%" font-size="${Math.round(h / 4)}" font-family="sans-serif" font-weight="700" fill="#fff" text-anchor="middle">${label}</text></svg>`)}`
 const POSTER = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3140"/><stop offset="1" stop-color="#4a4f5c"/></linearGradient></defs><rect width="1600" height="1600" fill="url(#g)"/></svg>')}`
-const IMG = { logo: svg(600, 200, '#e11d48', 'LOGO'), product: svg(600, 600, '#2563eb', 'PRODUCT'), service: svg(600, 400, '#059669', 'SERVICE') }
+const IMG: Record<'logo' | 'product' | 'service', string> = { logo: svg(600, 200, '#e11d48', 'LOGO'), product: svg(600, 600, '#2563eb', 'PRODUCT'), service: svg(600, 400, '#059669', 'SERVICE') }
 
 const w = window as unknown as Record<string, unknown>
+// Slice designs4: swaps the SVG fixture pictures for PNG rasters of the same drawings (vector pictures are re-rasterised by the browser at the
+// displayed scale in the preview, a bitmap is scaled in the export; real customer pictures are rasters).
+w.__useRasterFixtures = async (on: boolean) => {
+  if (!on) { IMG.logo = svg(600, 200, '#e11d48', 'LOGO'); IMG.product = svg(600, 600, '#2563eb', 'PRODUCT'); IMG.service = svg(600, 400, '#059669', 'SERVICE'); return true }
+  for (const k of ['logo', 'product', 'service'] as const) {
+    const img = new Image(); img.src = IMG[k]; await img.decode()
+    const cv = document.createElement('canvas'); cv.width = img.naturalWidth * 2; cv.height = img.naturalHeight * 2
+    cv.getContext('2d')!.drawImage(img, 0, 0, cv.width, cv.height)
+    IMG[k] = cv.toDataURL('image/png')
+  }
+  return true
+}
 w.__auditCatalog = () => ({
   designs: listRemotionDesignTemplates().map((t) => ({ id: t.id, category: t.category, role: t.role ?? 'overlay', aspects: t.aspectRatios ?? PREVIEW_ASPECT_RATIOS })),
   captionLooks: ALL_CAPTION_PRESETS.length,

@@ -302,7 +302,10 @@ describe('batch 3e — adapters render with brand data', () => {
           // No broken image: none of these designs draws one.
           expect(container.querySelector('img'), id).toBeNull()
           // No hardcoded SVG ids inside the design.
-          expect(container.querySelector('[data-remotion-design-canvas] [id]'), id).toBeNull()
+          // (The export-only pulsing-text glow carries ids from React.useId(); they must be unique.)
+          const ids = Array.from(container.querySelectorAll('[data-remotion-design-canvas] [id]')).map((el) => el.id)
+          expect(new Set(ids).size, `${id} duplicate ids`).toBe(ids.length)
+          expect(ids.filter((value) => !/^pt-(glow|hole)-/.test(value)), id).toEqual([])
           unmount()
         }
       }

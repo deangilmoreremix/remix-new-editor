@@ -206,6 +206,26 @@ export const ImageZoomReveal: React.FC<ImageZoomRevealProps> = ({
         >
           {label}
         </span>
+        {exportCompat ? (
+          // ADDED (export only): the web renderer clips the scaled content to the border box and so paints it over the frame's own border
+          // (measured: a 1-3 px ring, 1.5 % of the frame). The border is redrawn on top, outside the padding box the content is clipped to.
+          <div
+            aria-hidden
+            style={(() => {
+              const width = parseFloat(String(frameBorder).trim().split(/\s+/)[0]) || 0;
+              return {
+                position: "absolute" as const,
+                left: -width,
+                top: -width,
+                right: -width,
+                bottom: -width,
+                border: frameBorder,
+                borderRadius: frameRadius,
+                pointerEvents: "none" as const,
+              };
+            })()}
+          />
+        ) : null}
       </div>
     </div>
   );
