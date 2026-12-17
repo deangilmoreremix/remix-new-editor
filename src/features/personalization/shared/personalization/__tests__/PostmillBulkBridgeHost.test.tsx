@@ -56,6 +56,19 @@ describe('PostmillBulkBridgeHost', () => {
     expect(stop).toHaveBeenCalledTimes(1)
   })
 
+  it('AG-01: hands the bridge a channel discovery (the given one, or the real default) without calling it until Postmill asks', async () => {
+    const start = vi.fn(() => () => {})
+    const given = vi.fn(async () => ({ status: 'no_key' as const, accounts: [], ignored: 0, fetchedAt: '2026-12-17T10:00:00.000Z' }))
+    await mount({ config, loadCatalog: async () => catalog(1), startBridge: start as never, getApiKey: () => 'k', discoverChannels: given })
+    const withGiven = (start.mock.calls[0] as unknown as [{ discoverChannels?: (s?: AbortSignal) => Promise<unknown> }])[0]
+    expect(given).not.toHaveBeenCalled()
+    await expect(withGiven.discoverChannels!()).resolves.toMatchObject({ status: 'no_key' })
+    expect(given).toHaveBeenCalledTimes(1)
+    start.mockClear()
+    await mount({ config, loadCatalog: async () => catalog(1), startBridge: start as never, getApiKey: () => 'k' })
+    expect(typeof (start.mock.calls[0] as unknown as [{ discoverChannels?: unknown }])[0].discoverChannels).toBe('function')
+  })
+
   it('uses the durable batch-store bridge only when asked, with the same options and the embedder\'s reattach', async () => {
     durableStarter.mockClear()
     const reattach = vi.fn(() => null)

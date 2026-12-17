@@ -23,8 +23,10 @@ export function normalizeAccounts(raw: unknown): { accounts: ConnectedAccount[];
   return { accounts, ignored }
 }
 
+export const accountsPath = (externalUserId: string): string => `social/ext/accounts?external_user_id=${encodeURIComponent(externalUserId)}`
+
 export async function discoverAccounts(transport: MuapiTransport, externalUserId: string, signal?: AbortSignal): Promise<{ accounts: ConnectedAccount[]; ignored: number }> {
   if (!externalUserId) throw new TypeError('externalUserId is required to list connected accounts')
-  const raw = await transport.getJson(`social/ext/accounts?external_user_id=${encodeURIComponent(externalUserId)}`, { signal, purpose: 'social' })
+  const raw = await transport.getJson(accountsPath(externalUserId), { signal, purpose: 'social' })
   return normalizeAccounts(raw)
 }

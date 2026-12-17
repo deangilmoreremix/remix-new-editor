@@ -54,6 +54,8 @@ export interface PostmillHostEngineOptions {
   heartbeatMs?: number
   postTo?: HostRuntime<PreviewInputProps>['postTo']
   onEvent?: HostRuntime<PreviewInputProps>['onEvent']
+  /** AG-01: answers Postmill's `channels.request` (see hostAdapters.ts). */
+  discoverChannels?: HostRuntime<PreviewInputProps>['discoverChannels']
   onStoreError?: (message: string) => void
   now?: () => number
 }
@@ -184,6 +186,7 @@ export function createPostmillHostEngine(o: PostmillHostEngineOptions) {
     upload: o.upload,
     postTo: o.postTo ?? ((source, message, origin) => (source as Window).postMessage(message, origin)),
     onEvent: o.onEvent,
+    discoverChannels: o.discoverChannels,
     now: o.now,
   }
   const host: RenderBridgeHost = createRenderBridgeHost(runtime)

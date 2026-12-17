@@ -35,6 +35,12 @@ export interface HostBridgeOptions {
   /** The signed-in person's own key for the host's storage upload. Omit to hand results back as blob URLs. */
   getApiKey?: () => string | null;
   workspaceId?: string;
+  /**
+   * AG-01: reads the customer's connected MuAPI accounts with the customer's own key (the host composition root,
+   * src/lib/postmill/postmillHost.ts `discoverChannels`) and answers Postmill's `channels.request`. Omit and the host answers
+   * `channels-unavailable`. Only ids, platforms and names are returned; the key never enters a bridge message.
+   */
+  discoverChannels?: HostRuntime<PreviewInputProps>['discoverChannels'];
   onEvent?: HostRuntime<PreviewInputProps>['onEvent'];
 }
 
@@ -60,6 +66,7 @@ export function createHostBridge(o: HostBridgeOptions): RenderBridgeHost {
     createObjectUrl: (blob) => URL.createObjectURL(blob),
     revokeObjectUrl: (url) => URL.revokeObjectURL(url),
     postTo: (source, message, origin) => (source as Window).postMessage(message, origin),
+    discoverChannels: o.discoverChannels,
     onEvent: o.onEvent,
   };
   return createRenderBridgeHost(runtime);

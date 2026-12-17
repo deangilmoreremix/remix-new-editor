@@ -35,8 +35,8 @@ export const BRIDGE_AUDIENCE = 'smartvideo-render-bridge';
 export const BRIDGE_APP_IDS = ['smartvid', 'go'] as const;
 export type BridgeAppId = (typeof BRIDGE_APP_IDS)[number];
 
-export const POSTMILL_TO_HOST = ['hello', 'start-batch', 'cancel', 'retry-row', 'status'] as const;
-export const HOST_TO_POSTMILL = ['capabilities', 'progress', 'row-done', 'error'] as const;
+export const POSTMILL_TO_HOST = ['hello', 'start-batch', 'cancel', 'retry-row', 'status', 'channels.request'] as const;
+export const HOST_TO_POSTMILL = ['capabilities', 'progress', 'row-done', 'error', 'channels.snapshot'] as const;
 export type PostmillToHostType = (typeof POSTMILL_TO_HOST)[number];
 export type HostToPostmillType = (typeof HOST_TO_POSTMILL)[number];
 export type BridgeMessageType = PostmillToHostType | HostToPostmillType;
@@ -146,6 +146,28 @@ export interface RowDonePayload {
 export type RetryRowPayload = { rowIndex: number; aspect?: VideoAspect } | { all: true };
 export interface ErrorPayload { code: string; message: string; rowIndex?: number; fatal: boolean }
 
+// ---- Channel snapshot (AG-01: the agent's `integrationList` reads the customer's MuAPI-connected accounts) --------------
+// Not a batch: the batchId slot of the envelope carries a one-off id. The host reads MuAPI with the customer's own key, which never
+// crosses the bridge; only account ids, platforms and names do. services/postmill/muapi/src/publish/channelRows.ts owns the
+// canonical lists; test/channelsProtocol.test.ts fails if these copies drift from it.
+export const CHANNEL_SYNC_STATUSES = ['ok', 'empty', 'no_key', 'rate_limited', 'provider_error', 'unauthorized'] as const;
+export type ChannelSyncStatus = (typeof CHANNEL_SYNC_STATUSES)[number];
+export const CHANNEL_PLATFORM_IDS = ['youtube', 'instagram', 'tiktok', 'facebook', 'linkedin', 'pinterest', 'threads', 'x'] as const;
+export type ChannelPlatformId = (typeof CHANNEL_PLATFORM_IDS)[number];
+export const MAX_CHANNEL_ACCOUNTS = 200;
+export const CHANNEL_REQUEST_REASONS = ['load', 'refresh'] as const;
+export interface ChannelsRequestPayload { reason: (typeof CHANNEL_REQUEST_REASONS)[number] }
+export interface ChannelAccountPayload { id: string; platform: ChannelPlatformId; name?: string; usable: boolean }
+export interface ChannelsSnapshotPayload {
+  status: ChannelSyncStatus;
+  /** Empty unless `status` is `ok`, and never empty for `ok`. */
+  accounts: ChannelAccountPayload[];
+  /** MuAPI entries the host skipped (unknown platform, no id, duplicates, over the cap). */
+  ignored: number;
+  /** ISO-8601, when the host got MuAPI's answer. */
+  fetchedAt: string;
+}
+
 export interface PayloadByType {
   hello: HelloPayload;
   capabilities: CapabilitiesPayload;
@@ -157,6 +179,9 @@ export interface PayloadByType {
   /** Asks the host for the batch's current progress. Answered with `progress`, or `error` `unknown-batch` when the host has no such batch. */
   status: Record<string, never>;
   error: ErrorPayload;
+  /** Asks the host to read the customer's connected MuAPI accounts. Answered with `channels.snapshot`, or `error`. Needs no token (like `hello`); the origin allow-list is the gate. */
+  'channels.request': ChannelsRequestPayload;
+  'channels.snapshot': ChannelsSnapshotPayload;
 }
 
 export interface BridgeEnvelope<T extends BridgeMessageType = BridgeMessageType> {
@@ -320,6 +345,24 @@ export function validatePayload(type: BridgeMessageType, p: unknown): string | n
       return Object.keys(p).length === 0 ? null : 'cancel takes no payload';
     case 'status':
       return Object.keys(p).length === 0 ? null : 'status takes no payload';
+    case 'channels.request':
+      return Object.keys(p).length === 1 && (CHANNEL_REQUEST_REASONS as readonly unknown[]).includes(p.reason) ? null : 'bad channels.request';
+    case 'channels.snapshot': {
+      if (Object.keys(p).some((k) => !['status', 'accounts', 'ignored', 'fetchedAt'].includes(k))) return 'bad channels.snapshot';
+      if (!(CHANNEL_SYNC_STATUSES as readonly unknown[]).includes(p.status)) return 'bad channel status';
+      if (!Number.isInteger(p.ignored) || (p.ignored as number) < 0 || (p.ignored as number) > 100_000) return 'bad ignored count';
+      if (!str(p.fetchedAt, 40) || !/^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(p.fetchedAt as string) || Number.isNaN(Date.parse(p.fetchedAt as string))) return 'bad fetchedAt';
+      if (!Array.isArray(p.accounts) || p.accounts.length > MAX_CHANNEL_ACCOUNTS) return `accounts must be at most ${MAX_CHANNEL_ACCOUNTS}`;
+      if ((p.status === 'ok') !== (p.accounts.length > 0)) return 'accounts must be non-empty exactly when status is ok';
+      const ids = new Set<string>();
+      for (const a of p.accounts) {
+        if (!isRecord(a) || Object.keys(a).some((k) => !['id', 'platform', 'name', 'usable'].includes(k))) return 'bad channel account';
+        if (!str(a.id, 128) || ids.has(a.id as string) || !(CHANNEL_PLATFORM_IDS as readonly unknown[]).includes(a.platform) || typeof a.usable !== 'boolean') return 'bad channel account';
+        if (a.name !== undefined && !(typeof a.name === 'string' && a.name.length > 0 && a.name.length <= 120)) return 'bad channel account name';
+        ids.add(a.id as string);
+      }
+      return null;
+    }
     case 'retry-row':
       if (p.all !== undefined) return p.all === true && Object.keys(p).length === 1 ? null : 'bad retry-row';
       return Number.isInteger(p.rowIndex) && (p.rowIndex as number) >= 0 && (p.aspect === undefined || isAspect(p.aspect)) ? null : 'bad retry-row';

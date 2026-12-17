@@ -26,6 +26,8 @@ Envelope: `{ v:1, type, appId:'smartvid'|'go', batchId, nonce, expiresAt(ms, <= 
 | `start-batch` | Postmill -> host | `{masterId, mode:'free'\|'hybrid'\|'full', aspectRatios, fieldMap, rows}` (rows already keyed by video field) |
 | `progress` | host -> Postmill | `{state, counts, current?}` |
 | `row-done` | host -> Postmill | `{rowIndex, aspect\|null, status:'done'\|'failed'\|'invalid'\|'cancelled', label, error?, issues?, delivery?}` |
+| `channels.request` | Postmill -> host | `{reason:'load'\|'refresh'}`. AG-01. **Tokenless** (nothing is rendered or spent); the origin allow-list, envelope, expiry and replay checks still apply, and a host answers at most 6 a minute per origin, sharing one MuAPI read between concurrent requests. |
+| `channels.snapshot` | host -> Postmill | `{status:'ok'\|'empty'\|'no_key'\|'rate_limited'\|'provider_error'\|'unauthorized', accounts:[{id, platform, name?, usable}] (max 200), ignored, fetchedAt}`. Ids, platforms and names only: never a key, URL or organisation. The Postmill frontend posts it to its own backend (`POST /smartvideo/channels/sync`, patch 0008); only `ok` / `empty` change the stored channels. |
 | `cancel` / `status` | Postmill -> host | `{}` (token required). `status` is the dialog's liveness poll: the host answers `progress`, or `error unknown-batch` if it no longer knows the batch. |
 | `retry-row` | Postmill -> host | `{rowIndex, aspect?}` or `{all:true}` (token required). Retries `failed` **and `cancelled`** rows only (finished rows are never re-rendered); `{all:true}` needs the `retry-all` feature. Answers `error nothing-to-retry` / `busy` / `unknown-batch`. |
 | `error` | host -> Postmill | `{code, message, fatal}` |

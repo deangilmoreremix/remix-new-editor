@@ -3,11 +3,11 @@
  * `buildFactoryProjects`, `createBulkRenderQueue` and `bulkBatchStore` (in memory), with only the browser renderer and the uploader
  * faked. The real renderer and IndexedDB are exercised by tools/postmill-render-harness/pm17-run.mjs, not here.
  */
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createPostmillHostEngine, type PostmillHostEngineOptions } from '../postmillHostEngine'
 import { countBatch, createMemoryBatchStore, type BatchStore } from '../bulkBatchStore'
 import type { PreviewInputProps } from '../preview/types'
-import type { BridgeMessage } from '../../../../../../services/postmill/bridge/src/protocol'
+import { buildEnvelope, type BridgeMessage } from '../../../../../../services/postmill/bridge/src/protocol'
 import { signBridgeToken } from '../../../../../../services/postmill/bridge/src/token'
 import { POSTMILL, claims, edKeys, envelope, startPayload } from '../../../../../../services/postmill/bridge/test/helpers'
 
@@ -313,5 +313,26 @@ describe('postmillHostEngine: cancelled rows can be retried (dialog gaps)', () =
     await second.engine.whenIdle(); await second.engine.flush()
     await status(second)
     expect(last(second.of('progress'))?.payload).toMatchObject({ state: 'finished', counts: { rendered: 3 } })
+  })
+})
+
+describe('AG-01: channels.request through the durable host engine (stub MuAPI read)', () => {
+  it('answers Postmill with the host-supplied snapshot and ignores an origin that is not allowed', async () => {
+    const keys = await edKeys()
+    const posted: BridgeMessage[] = []
+    const discover = vi.fn(async () => ({ status: 'ok' as const, ignored: 0, fetchedAt: '2026-12-17T10:00:00.000Z', accounts: [{ id: '11', platform: 'youtube' as const, name: 'Main', usable: true }] }))
+    const engine = createPostmillHostEngine({
+      verifier: { apps: { smartvid: { origins: [POSTMILL], key: keys.verify } } },
+      issueToken: async () => { throw new Error('channels.request is tokenless') },
+      masters: [], resolveMaster: async () => null, store: createMemoryBatchStore(), ownerId: 'owner-ag01', heartbeatMs: 0,
+      postTo: (_to, message) => { posted.push(message) }, discoverChannels: discover,
+    })
+    const req = (id: string) => buildEnvelope('channels.request', 'smartvid', id, { reason: 'load' })
+    await engine.host.handleEvent({ origin: POSTMILL, source: WINDOW, data: req('c0123456789abcdef') })
+    expect(discover).toHaveBeenCalledTimes(1)
+    expect(posted.map((m) => m.type)).toEqual(['channels.snapshot'])
+    await engine.host.handleEvent({ origin: 'https://evil.example', source: WINDOW, data: req('c0123456789abcdee') })
+    expect(discover).toHaveBeenCalledTimes(1)
+    expect(posted).toHaveLength(1)
   })
 })

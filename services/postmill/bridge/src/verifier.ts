@@ -32,6 +32,9 @@ export type VerifyResult =
 
 const SCOPE_FOR: Record<PostmillToHostType, BridgeScope | null> = {
   hello: null, 'start-batch': 'render', cancel: 'render', 'retry-row': 'render', status: 'render',
+  // Read-only and answered to the asking origin only; like `hello` it carries no token. The exact-origin allow-list, the envelope checks
+  // and the replay cache still apply in full.
+  'channels.request': null,
 };
 
 export interface HostVerifier { verify(event: InboundEvent): Promise<VerifyResult>; isOriginAllowed(origin: string): boolean }
@@ -72,7 +75,7 @@ export function createHostVerifier(config: HostVerifierConfig): HostVerifier {
         if (!verdict.ok) return { ok: false, code: verdict.code, detail: verdict.detail };
         claims = verdict.claims;
       } else if (message.token !== undefined) {
-        return { ok: false, code: 'bad-envelope', detail: 'hello must not carry a token' };
+        return { ok: false, code: 'bad-envelope', detail: 'a tokenless message must not carry a token' };
       }
       // Reserve last and synchronously: only fully authenticated messages consume the cache, and two concurrent copies cannot both pass.
       const reserved = cache.reserve(`${message.appId}:${event.origin}:${message.nonce}`, message.expiresAt, now());

@@ -27,6 +27,7 @@ import { buildPublishPayload } from '../../features/personalization/shared/api/s
 import { muapi } from '../muapi'
 import { apiKeyManager } from '../apiKeyManager.js'
 import { createProxyPublishDeps } from './proxyPublishDeps'
+import { currentClerkUserId, readCustomerChannels } from './channelDiscovery'
 
 export const APPROVALS_ENDPOINT = '/.netlify/functions/postmill-approvals'
 
@@ -39,7 +40,7 @@ export const clerkToken = async (): Promise<string | null> => {
 }
 
 /** The signed-in Clerk user id: the tenant of every Postmill record and the `approvedBy` of every approval. */
-export const currentClerkUserId = (): string | null => (globalThis as { window?: { Clerk?: { user?: { id?: string } } } }).window?.Clerk?.user?.id ?? null
+export { currentClerkUserId }
 
 export interface PostmillHostOptions {
   /** Clerk user id (see currentClerkUserId). */
@@ -87,6 +88,14 @@ export function createPostmillHost(opts: PostmillHostOptions) {
     services,
     approvals,
     verifyApproval,
+    /**
+     * AG-01: the customer's connected MuAPI accounts as the `channels.snapshot` the Postmill bridge sends (ids, platforms, names;
+     * never the key). Built on THIS host's `services.transport`, the same `external_user_id` the publish adapter uses and the same
+     * `getApiKey`. No key = `no_key` with no network call. Read-only: it lists, it never connects, publishes or spends.
+     */
+    discoverChannels(signal?: AbortSignal) {
+      return readCustomerChannels({ transport: services.transport, externalUserId: opts.externalUserId ?? opts.userId, getApiKey, signal })
+    },
     /**
      * Publish Now with a server-signed approval. MuAPI checks the approval against THIS content (human, window, exact hash,
      * platforms) and then asks the server to verify the signature and consume it, so it works once. The trigger is always

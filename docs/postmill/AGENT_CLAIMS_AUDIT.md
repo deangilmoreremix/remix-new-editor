@@ -1,6 +1,6 @@
 # Agent claims audit (what the upstream agents say they can do, against what this deployment does)
 
-> Read-only audit of the pinned upstream snapshot (`vendor/postmill`, commit `21505377e1fd`) and of our patches 0001 to 0007. Nothing was run against a live
+> Read-only audit of the pinned upstream snapshot (`vendor/postmill`, commit `21505377e1fd`) and of our patches 0001 to 0007 (patch 0008, AG-01, is covered in its own section at the end; the findings table below was written before it). Nothing was run against a live
 > service: no agent was started with a customer AI key, nothing is deployed. "Works" below means "its code path needs nothing we removed", not "verified".
 
 ## Where the claims come from
@@ -11,14 +11,14 @@
 
 ## What we removed or never built (the reason most claims fail)
 - Patch 0001 never registers the 45 direct social-network providers (`SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS` is empty) and removes the three publishing workflows (`post-publish-*`, `autopost-process`, `missing-post-finder`). Publishing is meant to go through MuAPI only, behind an explicit approval.
-- The MuAPI provider adapter for Postmill's ProviderKernel is **not built** (BLOCKERS #7). So the workspace has **no channels**.
+- The MuAPI provider adapter for Postmill's ProviderKernel is **not built** (BLOCKERS #7). So the workspace has **no publish channels**. Since AG-01 (patch 0008) it can hold read-only `muapi-<platform>` channel rows that `integrationList` lists (see "AG-01" at the end).
 
 ## Findings
 | Claim in the agent text | Depends on | Status here |
 |---|---|---|
 | "Schedule posts to connected channels now or in the future" (flat prompt, ops specialist, `schedulePostTool` with type `schedule` / `now`) | a registered social provider, then a publish workflow | **False.** No channel exists, so `integrationList` is empty and `schedulePostTool` throws "Integration not found". If a channel is ever added without the adapter, `createPost` still saves the row and `startWorkflow` sends events that nothing handles: the post would sit as queued, never published, and the agent would report success. |
 | "publish now" (type `now`) | same | **Misleading.** It only sets the date to now; nothing publishes. |
-| "List the connected channels (integrationList)", "how many channels are configured" | social providers | Returns an empty list. Accurate, but the prompt implies there are channels. |
+| "List the connected channels (integrationList)", "how many channels are configured" | `Integration` rows | **AG-01: now lists the customer's MuAPI-connected accounts** (from the sync, see the end of this file). Before AG-01: an empty list. |
 | Analytics: overview, best time, recommendations, per-post metrics, competitor watchlist | synced analytics from social providers (collection jobs also need Inngest) | **Nothing to report** until the MuAPI adapter supplies data. Not a false claim in code, but the specialist will promise it. |
 | Comments inbox and reply ("list and reply to synced social comments") | synced comments from social providers | **Empty inbox**; reply has nothing to reply to. |
 | Campaigns: create, update, dashboard, tag | database only | **Works** (planning data only). |
@@ -45,3 +45,11 @@ only when `SMARTVIDEO_AGENT_TOOLS_MODULE` is set; the composition root that bind
 3. decide on upstream media providers (keep with customer keys, or route through MuAPI);
 4. decide on the chat-app (comms) providers;
 5. run a real agent session with a customer key and compare each claim above with what the tool returns.
+
+## AG-01 findings (patch 0008, 2026-12-17): `integrationList` now lists the customer's MuAPI accounts
+- **Source of the list:** the `Integration` table, filled by `POST /smartvideo/channels/sync` from a snapshot the host page's browser reads from MuAPI with the customer's own key and hands over the existing bridge. The original tool and `IntegrationService` are untouched. `platform` reads `muapi-<platform>`.
+- **Client-asserted:** the backend cannot check the list against MuAPI (the key never leaves the browser; remix never stores it). Anything a signed-in customer's browser reports is accepted for that customer's organisation (strict body validation, platform allow-list, at most 200 accounts, permission `channels:create`, organisation from the session only). Worst case a customer misleads their own agent.
+- **Staleness:** as fresh as the last sync (page load, at most once per 5 minutes per browser). A failed read (`no_key`, 401/403, 429, other) keeps the previous rows; only a successful read (`ok`, `empty`) adds, renames or soft-deletes. Rows reappear with the same id when an account comes back.
+- **Still false or misleading:** the agent prompts still say "schedule posts to connected channels": the channels exist as rows, but no provider is registered and no publish workflow exists, so scheduling to one answers 404 "Unknown integration: muapi-<platform>". Calendar/composer channel pickers (`/integrations/list`) still show none (rows with an unregistered provider are filtered). Analytics and comments still have nothing to report.
+- **Unregistered-provider risk:** checked, no code change needed (details in `evidence/ag-01/README.md`): unchecked lookups skip unknown providers, checked lookups answer a clean 404, token refresh never selects the rows, 23 read endpoints plus per-row endpoints and the dashboard, calendar, agents, posts and settings pages worked with synced rows present.
+- **Unverified:** live MuAPI response, real Clerk/broker SSO, the iframe path, the host pages in a real deployment, an agent run with an AI key, the Inngest sweeps. A customer may disable a synced channel in Postmill; the next sync restores the MuAPI-derived flag.

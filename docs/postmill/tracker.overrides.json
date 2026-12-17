@@ -593,6 +593,106 @@
       }
     },
     {
+      "id": "PM-AG-01-muapi-channels",
+      "title": "Original integrationList agent tool lists the customer's MuAPI-connected accounts (channel sync into the original Integration table)",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "browser-verified",
+        "verifiedWith": "real Chromium against the real patched Postmill frontend and backend (nest build / next build of a fresh patched copy) and a real local Postgres 16 with the original integrationList tool called through the backend's MCP entry; SIMULATED: the host page (a local page that answers the bridge), authentication (forged JWT cookie, not Clerk or the broker SSO), popup/opener instead of an iframe; MuAPI never contacted",
+        "note": "Not live-provider-verified: no MuAPI key was available, so the accounts response was never read from real MuAPI. The list is client-asserted by the customer's browser and as fresh as the last sync (page load, at most every 5 minutes). Rows are read-only channels: no provider is registered, publish workflows stay removed, scheduling to one answers 404. Unregistered-provider risk checked, no code change needed (see evidence).",
+        "targets": [
+          {
+            "file": "services/postmill/muapi/src/publish/channels.ts",
+            "symbol": "discoverChannels"
+          },
+          {
+            "file": "services/postmill/muapi/src/publish/channelRows.ts",
+            "symbol": "toChannelRows"
+          },
+          {
+            "file": "services/postmill/bridge/src/channelSync.ts",
+            "symbol": "createChannelSync"
+          },
+          {
+            "file": "services/postmill/patches/0008-smartvideo-channel-sync.patch",
+            "symbol": "SmartVideoChannelsService"
+          },
+          {
+            "file": "services/postmill/patches/0008-smartvideo-channel-sync.patch",
+            "symbol": "smartvideo/channels/sync"
+          }
+        ],
+        "tests": [
+          "services/postmill/muapi/test/channels.test.ts",
+          "services/postmill/muapi/test/channelsPatch.test.ts",
+          "services/postmill/bridge/test/channels.test.ts",
+          "services/postmill/bridge/test/channelSyncPatch.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/ag-01/README.md",
+          "docs/postmill/evidence/ag-01/browser-run.txt",
+          "docs/postmill/evidence/ag-01/integrationList-through-mcp.txt",
+          "docs/postmill/evidence/ag-01/risk-probe-endpoints.txt",
+          "docs/postmill/evidence/ag-01/backend-specs-sync-and-realdb.txt",
+          "docs/postmill/evidence/ag-01/screenshots/agents-smartvid-with-synced-rows.png"
+        ]
+      },
+      "remix": {
+        "status": "unit-tested",
+        "verifiedWith": "stub fetch for the muapi-proxy edge function (vitest); the host code was not run in a real browser with a real MuAPI key or Clerk session",
+        "note": "Host side only: src/lib/postmill/channelDiscovery.ts (readCustomerChannels, createBrowserChannelDiscovery) and createPostmillHost().discoverChannels, wired into PostmillBulkBridgeHost (and the durable engine). No key = no_key with no request. remix never stores the key server-side, so it cannot discover server-side.",
+        "targets": [
+          {
+            "file": "src/lib/postmill/channelDiscovery.ts",
+            "symbol": "readCustomerChannels"
+          },
+          {
+            "file": "src/lib/postmill/postmillHost.ts",
+            "symbol": "discoverChannels"
+          },
+          {
+            "file": "src/features/personalization/shared/personalization/PostmillBulkBridgeHost.tsx",
+            "symbol": "discoverChannels"
+          }
+        ],
+        "tests": [
+          "src/test/postmillChannelDiscovery.test.ts",
+          "src/features/personalization/shared/personalization/__tests__/PostmillBulkBridgeHost.test.tsx",
+          "src/features/personalization/shared/personalization/__tests__/postmillHostEngine.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/ag-01/README.md"
+        ]
+      },
+      "ohb": {
+        "status": "unit-tested",
+        "verifiedWith": "stub fetch for MuAPI's REST API and this app's /api/v1 route (vitest); the host code was not run in a real browser with a real MuAPI key or Clerk session",
+        "note": "Host side only: src/lib/postmill/channelDiscovery.ts and createPostmillHost().discoverChannels (direct transport), wired into PostmillBulkBridgeHost and postmillBatchBridge. The encrypted server-side key (app/api/auth/muapi-key) is not used by this design.",
+        "targets": [
+          {
+            "file": "src/lib/postmill/channelDiscovery.ts",
+            "symbol": "readCustomerChannels"
+          },
+          {
+            "file": "src/lib/postmill/postmillHost.ts",
+            "symbol": "discoverChannels"
+          },
+          {
+            "file": "src/shared/personalization/PostmillBulkBridgeHost.tsx",
+            "symbol": "discoverChannels"
+          }
+        ],
+        "tests": [
+          "tests/postmill-channel-discovery.vitest.test.ts",
+          "src/shared/personalization/__tests__/PostmillBulkBridgeHost.test.tsx",
+          "src/shared/personalization/__tests__/postmillBatchBridge.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/ag-01/README.md"
+        ]
+      }
+    },
+    {
       "id": "PM-SV-hosting-eval",
       "title": "Shared service hosting evaluation and measured idle behavior",
       "category": "SmartVideo integration",

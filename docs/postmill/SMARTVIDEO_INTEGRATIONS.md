@@ -7,7 +7,8 @@
 | SSO handoff (Clerk -> Postmill) | `netlify/functions/postmill-session.js` (host id `smartvid`) | same file (host id `go`) | built, unit-tested, not run against real Clerk or a deployed Postmill |
 | Identity broker | `services/postmill/broker/` (shared service; same code in both repos) | same | built, 7 tests, simulated-host login against real Postmill locally |
 | Database isolation | `services/postmill/db/` | same | rehearsed on a throwaway Postgres; **not applied to Supabase** |
-| Publish gate patch | `services/postmill/patches/` | same | verified on a locally patched backend (0 social providers, 29 Inngest functions) |
+| Publish gate patch | `services/postmill/patches/` (carried patches 0001 to 0008) | same | verified on a locally patched backend (0 social providers, 29 Inngest functions) |
+| Agent channel list (`integrationList`, AG-01) | `src/lib/postmill/channelDiscovery.ts` (+ `postmillHost.ts` `discoverChannels`), `PostmillBulkBridgeHost.tsx`; shared `services/postmill/muapi/src/publish/channels.ts`, bridge `channels.request` / `channels.snapshot`, patch 0008 | `src/lib/postmill/channelDiscovery.ts`, `src/shared/personalization/PostmillBulkBridgeHost.tsx` | real Postgres + real browser with a simulated host and forged auth; host code stub-tested; not live-verified (`evidence/ag-01/`) |
 | Bulk Video Factory + render queue | `src/features/personalization/shared/personalization/` | `src/shared/personalization/` | modules + tests; no UI |
 | Openverse proxy | `netlify/functions/openverse.js`, `netlify.toml` route | same | unit-tested with fake upstream; one anonymous live probe recorded in `OPENVERSE_INTEGRATION.md` |
 | Openverse image picker | `src/cinegen/components/edit/stock-media-popup.tsx` | stock picker (see OPENVERSE doc) | jsdom tests only; audio UI not built |

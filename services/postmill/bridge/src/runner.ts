@@ -15,7 +15,7 @@
  *    `blob:` URL that only the host window can open (`blob-url`). Never file bytes, never keys.
  */
 import {
-  type BatchCounts, type BatchState, type BridgeAppId, type BridgeMessage, type ErrorPayload, type PayloadByType,
+  type BatchCounts, type BatchState, type BridgeAppId, type BridgeMessage, type ChannelsSnapshotPayload, type ErrorPayload, type PayloadByType,
   type BridgeMessageType, type RowDelivery, type StartBatchPayload, type VideoAspect, type VideoFieldTarget,
   HOST_FEATURES, MAX_BRIDGE_ROWS, VIDEO_ASPECTS, VIDEO_FIELDS, buildEnvelope, isRecord, parseEnvelope, urlSchemeOf,
 } from './protocol';
@@ -79,6 +79,12 @@ export interface HostRuntime<P> {
   revokeObjectUrl?(url: string): void;
   /** Optional paid-generation hook (Hybrid / Full). Without it those modes are not offered and are refused. */
   generate?(ctx: GenerateContext): Promise<GenerateResult>;
+  /**
+   * AG-01. Reads the customer's connected MuAPI accounts with the customer's own key (host side; the key never crosses the bridge) and
+   * answers a `channels.request`. Failures must come back as a snapshot with a non-`ok` status, not as a throw. Without this hook the
+   * host answers `channels-unavailable`.
+   */
+  discoverChannels?(signal: AbortSignal): Promise<ChannelsSnapshotPayload>;
   postTo(source: unknown, message: BridgeMessage, origin: string): void;
   now?: () => number;
   maxRows?: number;
@@ -97,6 +103,9 @@ interface BatchRec<P> {
 }
 
 const HELLOS_PER_MINUTE = 30;
+/** One snapshot request reads MuAPI once; a page that asks more often than this is refused (the Postmill side asks once per load). */
+const CHANNEL_REQUESTS_PER_MINUTE = 6;
+const CHANNEL_DISCOVERY_TIMEOUT_MS = 20_000;
 
 /**
  * A URL on which the STORAGE SERVER sends `Content-Disposition: attachment`, so an ordinary link downloads the file without CORS
@@ -117,6 +126,9 @@ export function createRenderBridgeHost<P>(rt: HostRuntime<P>) {
   const now = rt.now ?? (() => Date.now());
   const batches = new Map<string, BatchRec<P>>();
   const helloLog = new Map<string, number[]>();
+  const channelLog = new Map<string, number[]>();
+  /** Concurrent snapshot requests share one MuAPI read. */
+  let channelsInFlight: { promise: Promise<ChannelsSnapshotPayload>; abort: AbortController } | null = null;
   const maxRows = Math.min(rt.maxRows ?? MAX_BRIDGE_ROWS, MAX_BRIDGE_ROWS);
 
   const send = <T extends BridgeMessageType>(to: { target: ReplyTarget; appId: BridgeAppId; batchId: string }, type: T, payload: PayloadByType[T]): boolean => {
@@ -227,6 +239,29 @@ export function createRenderBridgeHost<P>(rt: HostRuntime<P>) {
       fields: [...VIDEO_FIELDS], masters: rt.masters, maxRows, features: [...HOST_FEATURES],
       ...(issued.spend ? { spendAuthorization: issued.spend } : {}),
     });
+  };
+
+  /** `channels.request`: read-only. One shared MuAPI read, answered only to the asking window, and only after the verifier accepted the origin. */
+  const handleChannels = async (v: Extract<VerifyResult, { ok: true }>, target: ReplyTarget) => {
+    const to = { target, appId: v.message.appId, batchId: v.message.batchId };
+    if (!rt.discoverChannels) return sendError(to, 'channels-unavailable', 'This host cannot list connected accounts.');
+    const log = (channelLog.get(v.origin) ?? []).filter((t) => t > now() - 60_000);
+    if (log.length >= CHANNEL_REQUESTS_PER_MINUTE) return sendError(to, 'rate-limited', 'Too many channel requests.');
+    channelLog.set(v.origin, [...log, now()]);
+    if (!channelsInFlight) {
+      const abort = new AbortController();
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      // The race ends a hook that ignores the abort signal, so one stuck read cannot block every later request.
+      const timeout = new Promise<never>((_, reject) => { timer = setTimeout(() => { abort.abort(); reject(new Error('timeout')); }, CHANNEL_DISCOVERY_TIMEOUT_MS); });
+      const promise = Promise.race([Promise.resolve().then(() => rt.discoverChannels!(abort.signal)), timeout]).finally(() => { clearTimeout(timer); channelsInFlight = null; });
+      channelsInFlight = { promise, abort };
+    }
+    let snapshot: ChannelsSnapshotPayload;
+    try { snapshot = await channelsInFlight.promise; } catch { return sendError(to, 'channels-failed', 'Connected accounts could not be read.'); }
+    if (send(to, 'channels.snapshot', snapshot)) return;
+    // An account name that trips the content guard (a URL or a key-shaped string) must not cost the whole list: send it without names.
+    const bare: ChannelsSnapshotPayload = { ...snapshot, accounts: snapshot.accounts.map(({ name: _name, ...rest }) => rest) };
+    if (!send(to, 'channels.snapshot', bare)) sendError(to, 'channels-failed', 'Connected accounts could not be reported.');
   };
 
   const handleStart = async (v: Extract<VerifyResult, { ok: true }>, p: StartBatchPayload, target: ReplyTarget) => {
@@ -359,6 +394,7 @@ export function createRenderBridgeHost<P>(rt: HostRuntime<P>) {
       else if (m.type === 'cancel') handleCancel(result, target);
       else if (m.type === 'retry-row') handleRetry(result, m.payload, target);
       else if (m.type === 'status') handleStatus(result, target);
+      else if (m.type === 'channels.request') await handleChannels(result, target);
     } catch {
       sendError({ target, appId: result.message.appId, batchId: result.message.batchId }, 'internal-error', 'The request failed.', false);
     }
@@ -376,6 +412,7 @@ export function createRenderBridgeHost<P>(rt: HostRuntime<P>) {
     async whenIdle(): Promise<void> { await Promise.all([...batches.values()].map((b) => b.done)); },
     /** Stop everything and release blob URLs. */
     dispose(): void {
+      channelsInFlight?.abort.abort();
       for (const rec of batches.values()) {
         rec.cancelled = true;
         if (rec.running) rec.queue.cancel();
