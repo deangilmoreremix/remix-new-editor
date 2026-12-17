@@ -147,7 +147,7 @@ The tracker file named in the brief (`SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_T
 | 01F | Fix Personalized Thumbnail Designer integration | **Already working and proven** (tests `01D/01F/01H/01J`, `outreach-layouts-studio`, `outreach-layouts`) |
 | 01G | Connect the existing Personalization Modal | **Blocked** (product question below) |
 | 01H | Connect approved prospect assets and variables | **Fixed and proven** (tests `01D/01F/01H/01J`, `landingPage.test.js`, `prospectpage.test.ts`) |
-| 01I | Complete saving and reopening projects | Not started |
+| 01I | Complete saving and reopening projects | **Already working and proven** (test `01I`) |
 | 01J | Complete the publishing workflow | Not started |
 
 ### 01A: the Pages button
@@ -204,3 +204,9 @@ The tracker file named in the brief (`SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_T
 - **The gap:** a prospect's own page (Research card, "Check if published") built its personal link with an empty research object, so that link lacked the city and industry the campaign page's links carry. `src/components/outreach/ResearchPanel.js` now passes `landingTokensFor(c)`. One line.
 - **Proof:** (1) unit, `landingPage.test.js` (a contact's link carries only that contact's approved city and industry, never the offer, and a contact with nothing approved gets nothing of anyone else's) and `research/prospectpage.test.ts` (the prospect-page link now carries that prospect's city and industry and not another's; this test fails without the one-line fix); (2) real Chromium, test `01D/01F/01H/01J`: with approved city and industry for one of two contacts and an unconfirmed researched offer, the two links on the published page carry each contact's own name and company, only the first carries a city and industry, no link carries the offer, and neither mentions the other contact.
 - **Not verified:** profile data from a live Scrapling worker (it is not deployed); the research values in these tests come from the fixture the existing research tests use and from approvals given directly.
+
+### 01I: saving and reopening
+
+- **Finding: already working.** The studio saves the whole draft on every change (`persist`, `OutreachStudio.js:~288`: `saveDraft` to the browser, a second copy in IndexedDB through `draftBackup.js`, and, once a campaign exists, an entry in your Videos library through `saveToLibrary`). The draft holds the recording, the chosen page and its edits (`draft.page`), the contacts and variables, the thumbnails and the campaign's links with each prospect's page link. On opening, the studio restores it (`loadDraft`, `src/lib/outreach/draft.js:154`). No source change was needed.
+- **Proof:** test `01I` in `outreach-task01.spec.js` (real Chromium): choose a design, Edit page and Save page, Generate (page published, thumbnails made); then open the studio again in a fresh tab of the same browser profile. The page choice and its edits, the video, the name and header, the contacts, the campaign's page reference and every prospect's link, page link and thumbnail are identical, the Page step offers "Edit page" on "Your edited page", and the Generate step links the live page. Unit: `library.test.js`, `draft.test.js`, `retryBackup.test.js`, `outreach-studio-restore.test.js`, 53 passed.
+- **Not verified:** reopening on another device or after clearing the browser (needs a signed-in account; the cloud copy covers only the research approvals and prospect pages, not the whole draft), and a real Supabase library.

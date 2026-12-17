@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { makeRecording, startSiteRenderer, openStudio, savedDraft, log, warmUp } from './studio.js';
+import { makeRecording, startSiteRenderer, openStudio, savedDraft, log, warmUp, HTTPS_ORIGIN } from './studio.js';
 
 const IGNORE = /fonts\.(googleapis|gstatic)\.com|clerk\.|challenges\.cloudflare\.com/;
 const contacts = [
@@ -152,6 +152,36 @@ test.describe('Task 01: Video Outreach on Video Pages', () => {
       expect(links.map((l) => l.thumbnailUrl).filter(Boolean)).toHaveLength(2);
       const posters = Object.fromEntries((await dbRows(page, 'landing_page_contacts')).map((r) => [r.id, r.fields?.image]));
       for (const l of links) expect(posters[l.contactId]).toBe(l.stillUrl || l.thumbnailUrl);
+      expect(clean(errors)).toEqual([]);
+    } finally { await context.close(); }
+  });
+
+  // 01I: close the studio and open it again: the page, video, thumbnails, variables and links are all still there.
+  test('01I: closing and reopening the studio restores the page, video, contacts, thumbnails and links', async ({ browser, baseURL }) => {
+    test.setTimeout(8 * 60_000);
+    const { context, page, errors } = await open(browser, baseURL, { https: true });
+    try {
+      const design = (await editableIds(page))[1];
+      await choose(page, design);
+      await editAndSave(page);
+      await generate(page);
+      const d = await savedDraft(page);
+      const snap = (x) => ({ page: x.page, video: x.video?.url, name: x.name, header: x.header, contacts: x.contacts.map((c) => [c.id, c.firstName, c.company]), pageRef: x.campaign.page, links: x.campaign.links.map((l) => [l.contactId, l.link, l.pageLink, l.thumbnailUrl || '']) });
+      expect(d.campaign.links.every((l) => l.thumbnailUrl)).toBe(true); // thumbnails are part of what must survive
+      const before = snap(d);
+      // a fresh tab on the same browser profile: the studio opens from what it saved
+      const again = await context.newPage();
+      await again.goto(`${HTTPS_ORIGIN}/tests/e2e/outreach-scale/harness.html`);
+      await again.waitForFunction(() => window.__harnessReady === true, null, { timeout: 60_000 });
+      await page.close();
+      expect(snap(await savedDraft(again))).toEqual(before);
+      // and the studio shows it, not only the storage: the Page step offers Edit page on the same design, the Generate step the live page
+      await pageStep(again).click();
+      await expect(again.locator('[data-outreach-my-pages]')).toContainText('Your edited page', { timeout: 30_000 });
+      await expect(again.locator('[data-outreach-edit-page]')).toBeVisible({ timeout: 15_000 });
+      await again.getByRole('button', { name: /Generate & share/ }).first().click();
+      await expect(again.locator('[data-outreach-landing]')).toContainText('Open the live page', { timeout: 30_000 });
+      expect(await again.locator('[data-outreach-landing] a').first().getAttribute('href')).toBe(d.campaign.page.url);
       expect(clean(errors)).toEqual([]);
     } finally { await context.close(); }
   });
