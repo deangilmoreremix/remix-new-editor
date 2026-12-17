@@ -155,7 +155,7 @@ const aiOptions: VoiceOptions = {
 };
 const openAiRequest = validateVoiceRequest({
   provider: 'openai',
-  text: 'Hello from OpenChatCut',
+  text: 'Hello from SmartChat',
   voiceId: 'alloy',
   instructions: 'Speak calmly',
   speed: 1.1,

@@ -104,7 +104,7 @@ This is an OpenChatCut-native workflow. Use the current project's assets, transc
 - 保证每一个保留片段都有明确的信息价值，在内容完整的前提下提高信息密度。
 - 不添加花字/滤镜/转场特效；可用基础叠化避免硬切，但以新闻克制为原则。
 
-## OpenChatCut 工具对应
+## SmartChat 工具对应
 
 - `read_project` / `read_timeline`：先读工程与时间线状态，按上述范围记录允许来源的 `sourceAssetId` 与 `src`；禁止把媒体池全部资产自动列入。
 - `transcribe_track` + 文字稿词级编辑：讲话语义完整切割、删口头语/重复。

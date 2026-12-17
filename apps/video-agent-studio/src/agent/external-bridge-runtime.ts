@@ -27,7 +27,7 @@ import { effectiveToolInvocationArgs } from './execution-policy';
 import { executeExternalGlobalReadTool } from './external-global-read';
 export interface ExternalProposalSnapshot { proposal: Proposal | null; stale: boolean }
 /** Confirmation request for a real-project tool (generation/export/import/…)
- * issued from an external session; the user decides in the OpenChatCut UI. */
+ * issued from an external session; the user decides in the SmartChat UI. */
 export interface ExternalGuardRequest { id: string; sessionId: string; tool: string; summary: string; details: readonly ApprovalDetail[]; argsDigest: string; operationId?: string }
 export interface ExternalBridgeBinding { projectId: string; editorInstanceId: string; baseRevision: string }
 const INDEX_UPDATE_WARNING = 'The edit was applied, but the project list timestamp could not be updated.';
@@ -209,7 +209,7 @@ export class ExternalBridgeRuntime {
       needs_confirmation: true,
       confirmationId: guard.guardId,
       tool,
-      note: '这个操作会作用于真实工程。请在 OpenChatCut 中确认后重试同一次调用。',
+      note: '这个操作会作用于真实工程。请在 SmartChat 中确认后重试同一次调用。',
     };
   }
   async confirmRealTool(guardId: string, allow: boolean): Promise<void> {

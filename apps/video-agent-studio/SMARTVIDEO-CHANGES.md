@@ -30,6 +30,9 @@ SmartVideo as **SmartChat**. It is otherwise upstream. Every file SmartVideo edi
 | `src/i18n/locale.ts` | SmartChat opens in English for everyone. The default no longer follows the browser language (upstream switched to Chinese, Italian or Russian from `navigator.language`); a language chosen in Settings is still remembered. The agent replies in the UI language, so it answers in English by default. |
 | `src/i18n/dict/en/chat.ts` | English summaries for three built-in skills (Livestream to Clips, News Rough Cut, Skill Creator) that showed Chinese in the Skills tab. |
 | `src/app/appShell.ts`, `src/app/appShell.verify.ts` | The seeded demo project is named "Sample Project" (was `示例工程`). |
+| Product name "OpenChatCut" → "SmartChat" | Every user-facing occurrence in `src/`, `server/` and `shared/` (UI strings, i18n dictionary keys and values in en/it/ru/zh, the agent system prompt, the bundled skills' text, the Codex/MCP runtime prompts and error messages, the mobile-upload page, FCPXML event/title names) and in `assets/agent/openchatcut-tool-schemas.json` (the generated server tool catalog, still passes `npm run verify:server-tool-catalog`). The matching `*.verify.ts` assertions were updated with it. |
+
+**Kept as "OpenChatCut" on purpose:** code identifiers (`executeOpenChatCutTool`, `OpenChatCutWordmark`), the `X-OpenChatCut-*` HTTP headers, `OPENCHATCUT_*` env vars, the `openchatcut` MCP server / skill / folder names, GitHub and upstream URLs, localStorage keys, the `# OpenChatCut MCP token` marker that `client-connect.ts` writes to shell profiles (renaming it would duplicate entries already written), the `OpenChatCut` User-Agent sent to the Sonilo API, `src/agent/skills/NOTICE.md` and the README, LICENSE, NOTICE, desktop and config files (attribution and licensing).
 
 ## Known gaps (not fixed here)
 

@@ -144,7 +144,7 @@ export function BrandMark({ size = 16 }: { size?: number }) {
   );
 }
 
-/** SmartChat word mark: "Smart" in text colour, "Chat" in the accent colour. [smartvideo] was the OPEN-badge OpenChatCut mark. */
+/** SmartChat word mark: "Smart" in text colour, "Chat" in the accent colour. [smartvideo] was the OPEN-badge SmartChat mark. */
 export function OpenChatCutWordmark({ width = 126 }: { width?: number }) {
   return (
     <svg
