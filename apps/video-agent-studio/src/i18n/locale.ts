@@ -4,7 +4,7 @@
 // Rules: Use useT() (subscription switching) in React components; pure helper modules can directly import { t }
 //  — As long as the component that renders its output calls useT(), it will be recalculated when switching languages.
 // LLM interface (systemPrompt/tool ​​description/skill content) and persistent dynamic history tags do not enter i18n.
-// Default language: the saved choice wins; otherwise the system language (zh/ru), and English for everything else.
+// Default language: the saved choice wins; otherwise English ([smartvideo]: the system language is ignored).
 import { useSyncExternalStore } from 'react';
 import { ensureLocaleDict, localeDictReady, localeDicts } from './dictRegistry';
 
@@ -22,16 +22,10 @@ const DOCUMENT_LANG: Record<Locale, string> = {
   ru: 'ru',
 };
 
+// [smartvideo] SmartChat opens in English for everyone. The browser language is no longer used to pick a locale
+// (upstream picked zh/it/ru from navigator.language); a language the person chose in Settings is still remembered.
 function systemLocale(): Locale {
-  try {
-    const tag = String(navigator.language ?? '').toLowerCase();
-    if (tag.startsWith('zh')) return 'zh';
-    if (tag.startsWith('it')) return 'it';
-    if (tag.startsWith('ru')) return 'ru';
-    return 'en';
-  } catch {
-    return 'en';
-  }
+  return 'en';
 }
 
 function readInitial(): Locale {

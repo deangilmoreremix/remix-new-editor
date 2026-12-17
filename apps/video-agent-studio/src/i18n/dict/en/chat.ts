@@ -289,6 +289,10 @@ export default {
 
   // ── Creation skill summary (the skill name is in the catalog and comes with its own English name, not in the dictionary) ──
   '把一条长播客、访谈、课程或直播剪成适合社媒发布的短视频和高光。': 'Cut one long podcast, interview, course, or livestream into social-ready shorts and highlights.',
+  // [smartvideo] Built-in skills whose English summary was missing, so the Skills tab showed Chinese.
+  '把带货、游戏、访谈、教学、娱乐、体育、音乐或混合直播录屏剪成有证据、可发布的高光切片。': 'Cut a livestream recording of any genre (commerce, gaming, interview, teaching, entertainment, sports, music or mixed) into evidence-backed, publishable highlight clips.',
+  '把新闻素材粗剪为一条内容完整、逻辑清晰、节奏紧凑的新闻短视频，不加任何外部声音。': 'Rough-cut news footage into one complete, logical, tightly paced news short, without adding any outside audio.',
+  '把重复流程或想法做成可复用的自定义技能（SKILL.md），并安装到本机技能目录。': 'Turn a repeated workflow or an idea into a reusable custom skill (SKILL.md) and install it in the local skills folder.',
   '把产品、活动、旅行或游戏素材剪成适合社媒发布的 Reels。': 'Turn product, event, travel, or gameplay footage into social-ready reels.',
   '规划并制作 AI 电影感短片，覆盖故事、镜头、提示词、连续性和最终检查。': 'Plan and produce AI cinematic shorts — story, shots, prompts, continuity, and final checks.',
   '把产品或页面转成广告角度、开头钩子、分镜、字幕、CTA 和视觉方向。': 'Turn a product or page into ad angles, hooks, storyboards, captions, CTAs, and visual direction.',

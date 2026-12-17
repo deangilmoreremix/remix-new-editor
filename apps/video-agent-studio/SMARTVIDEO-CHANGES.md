@@ -27,6 +27,8 @@ SmartVideo as **SmartChat**. It is otherwise upstream. Every file SmartVideo edi
 | File | Change |
 |---|---|
 | `src/components/Dashboard.tsx` | The upstream-release banner ("OpenChatCut vX is available… visit the project repository") is no longer mounted. SmartChat updates ship with SmartVideo. |
+| `src/i18n/locale.ts` | SmartChat opens in English for everyone. The default no longer follows the browser language (upstream switched to Chinese, Italian or Russian from `navigator.language`); a language chosen in Settings is still remembered. The agent replies in the UI language, so it answers in English by default. |
+| `src/i18n/dict/en/chat.ts` | English summaries for three built-in skills (Livestream to Clips, News Rough Cut, Skill Creator) that showed Chinese in the Skills tab. |
 | `src/app/appShell.ts`, `src/app/appShell.verify.ts` | The seeded demo project is named "Sample Project" (was `示例工程`). |
 
 ## Known gaps (not fixed here)
