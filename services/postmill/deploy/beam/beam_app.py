@@ -17,6 +17,9 @@ Refuses to run if FRONTEND_URL is a *.beam.cloud address: upstream sets the logi
 Put the service on an origin we control (a custom domain on Beam, or a proxy in front) before deploying.
 
 Exactly one container: the identity broker keeps its replay guard in memory.
+
+Sleeping: SMARTVIDEO_SCALE_TO_ZERO=1 (set below) turns on carried patch 0005, which stops Postmill's minutely and hourly Inngest jobs and makes media-job
+polling event-driven, so the only scheduled wake-ups left are the daily purges. See docs/postmill/DEPLOYMENT_RUNBOOK.md ("Beam").
 """
 import os
 from urllib.parse import urlparse
@@ -52,6 +55,8 @@ ENV = {
     "DISABLE_REGISTRATION": "true",
     "USE_INNGEST": "true",
     "VIDEO_RENDER_CONCURRENCY": "1",
+    # Without this, upstream's minutely Inngest jobs call the service every minute and it never sleeps (patch 0005 removes them).
+    "SMARTVIDEO_SCALE_TO_ZERO": "1",
     "UPLOAD_DIRECTORY": "/uploads",
     "POSTMILL_ALLOWED_DB_HOST": "bzxohkrxcwodllketcpz",
     "POSTMILL_ALLOWED_DB_NAME": "postgres",

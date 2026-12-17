@@ -1852,6 +1852,51 @@
           "docs/postmill/evidence/pm18-ohb/README.md"
         ]
       }
+    },
+    {
+      "id": "PM-SV-scale-to-zero",
+      "title": "Scale-to-zero schedules: Postmill's Inngest jobs stop waking a sleeping host (carried patch 0005)",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "integrated",
+        "note": "12 new specs and the neighbouring suites pass in a scratch tree, and the patched backend adds no type errors (evidence/scale-to-zero). The specs live inside the patch, not in this repo, so this is capped at integrated. nest build, a real Inngest and a Beam Pod that actually sleeps are not verified.",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0005-smartvideo-scale-to-zero-schedules.patch",
+            "symbol": "SMARTVIDEO_SCALE_TO_ZERO"
+          },
+          {
+            "file": "services/postmill/deploy/beam/beam_app.py",
+            "symbol": "SMARTVIDEO_SCALE_TO_ZERO"
+          }
+        ]
+      },
+      "remix": {
+        "status": "integrated",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0005-smartvideo-scale-to-zero-schedules.patch",
+            "symbol": "SMARTVIDEO_SCALE_TO_ZERO"
+          },
+          {
+            "file": "services/postmill/deploy/beam/beam_app.py",
+            "symbol": "SMARTVIDEO_SCALE_TO_ZERO"
+          }
+        ]
+      },
+      "ohb": {
+        "status": "integrated",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0005-smartvideo-scale-to-zero-schedules.patch",
+            "symbol": "SMARTVIDEO_SCALE_TO_ZERO"
+          },
+          {
+            "file": "services/postmill/deploy/beam/beam_app.py",
+            "symbol": "SMARTVIDEO_SCALE_TO_ZERO"
+          }
+        ]
+      }
     }
   ]
 }

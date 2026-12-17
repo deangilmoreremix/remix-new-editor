@@ -7,7 +7,7 @@
 #     --build-arg NEXT_PUBLIC_SMARTVIDEO_BRIDGE_HOSTS=https://smartvid.app=smartvid,https://go.smartvid.app=go .
 #
 # What differs from upstream's own Dockerfile (vendor/postmill/Dockerfile, which this follows stage for stage):
-#   * the five carried patches are applied to a COPY of the verbatim snapshot (vendor/postmill is never edited);
+#   * the six carried patches are applied to a COPY of the verbatim snapshot (vendor/postmill is never edited);
 #   * nginx gets two additions (see render-nginx.mjs): /sso/ -> broker, and the backend's own API host;
 #   * the identity broker (services/postmill/broker, zero dependencies) runs next to upstream's three processes;
 #   * NO migration step: upstream's entrypoint does not migrate either, and the schema is applied once, separately.

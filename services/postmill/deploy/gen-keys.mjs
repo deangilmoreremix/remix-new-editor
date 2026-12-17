@@ -45,6 +45,8 @@ export function buildFiles({ socialHost, apiHost, redisLocal = false, redisHost 
     'IS_GENERAL=true', 'DISABLE_REGISTRATION=true', 'USE_INNGEST=true',
     '# One render at a time: the Bulk Video Factory renders in the customer browser, and a headless-Chromium render is the only heavy server job.',
     'VIDEO_RENDER_CONCURRENCY=1',
+    '# Hosts that sleep when idle (Beam): do not register the Inngest jobs that only wake the service to do nothing (patch 0005). 0 or unset = upstream schedule.',
+    'SMARTVIDEO_SCALE_TO_ZERO=1',
     `JWT_SECRET=${b64(48)}`,
     "# Filled in by hand: the runtime role's connection string (...@<project host>:5432/postgres?schema=postmill), the Redis URL, Inngest keys.",
     'DATABASE_URL=REPLACE_ME', 'POSTMILL_ALLOWED_DB_HOST=bzxohkrxcwodllketcpz', 'POSTMILL_ALLOWED_DB_NAME=postgres', `REDIS_URL=${redisLocal ? `redis://:${redisPassword}@${redisHost}:6379` : 'REPLACE_ME'}`,
