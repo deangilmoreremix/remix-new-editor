@@ -1,4 +1,4 @@
-/* global document, localStorage, window, indexedDB */
+/* global localStorage, window, indexedDB, process */
 // An interrupted recording, in the REAL studio in a REAL browser with a fake camera and microphone (Chromium's own test devices, nothing
 // real is used): record, refresh the page while the recording is still running, and the studio offers to recover the unfinished
 // recording from the pieces kept in this browser's IndexedDB. Recover puts it in as the campaign video; Discard deletes it.
