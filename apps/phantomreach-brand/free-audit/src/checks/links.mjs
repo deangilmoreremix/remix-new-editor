@@ -18,7 +18,9 @@ export async function links(ctx) {
   const internal = all.filter(([u]) => sameSite(u, home.url));
   const external = all.filter(([u]) => !sameSite(u, home.url));
   const crawled = new Set(pages.map((p) => p.url));
-  const queue = [...internal.filter(([u]) => !crawled.has(u)), ...external].slice(0, ctx.linkLimit || 45);
+  // The site's robots.txt applies to these probes just as it did to the crawl: a page it asks crawlers to stay out of is not requested here either.
+  const allowed = ([u]) => { try { return ctx.robots?.rules?.allows ? ctx.robots.rules.allows(new URL(u).pathname) : true; } catch { return true; } };
+  const queue = [...internal.filter(([u]) => !crawled.has(u) && allowed([u])), ...external].slice(0, ctx.linkLimit || 45);
 
   const broken = [];
   // A page can be both crawled (under its final address) and probed (under the address that was linked, before a redirect), so count by a normalized key.

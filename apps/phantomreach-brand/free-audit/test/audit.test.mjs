@@ -73,6 +73,27 @@ describe('links to pages that refuse robots', () => {
   });
 });
 
+describe('link checks honour robots.txt', () => {
+  it('a linked page robots.txt forbids is never requested, and an allowed one still is', async () => {
+    const body = '<html><head><title>Robots fixture</title></head><body><h1>Robots fixture</h1><p>' + 'A page with enough words to read. '.repeat(20) + '</p><a href="/private/area">Private</a> <a href="/open">Open</a></body></html>';
+    const hits = [];
+    const { server, port } = await listen((p) => http.createServer((req, res) => {
+      const path = new URL(req.url, `http://127.0.0.1:${p}`).pathname;
+      hits.push(`${req.method} ${path}`);
+      if (path === '/robots.txt') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('User-agent: *\nDisallow: /private'); }
+      if (path === '/') { res.writeHead(200, { 'content-type': 'text/html' }); return res.end(body); }
+      if (path === '/open') { res.writeHead(200, { 'content-type': 'text/html' }); return res.end('<h1>Open</h1>'); }
+      res.writeHead(404, { 'content-type': 'text/html' }); return res.end('<h1>Not found</h1>');
+    }).listen(p, '127.0.0.1'));
+    try {
+      const r = await runAudit(`http://127.0.0.1:${port}/`, { ...fakes, allowPrivate: ['127.0.0.1'] });
+      assert.deepEqual(hits.filter((h) => h.includes('/private')), [], `requested: ${hits.join(', ')}`);
+      assert.ok(hits.some((h) => h.endsWith('/open')), 'an allowed internal link is still checked');
+      assert.deepEqual(find(r, 'links').data.broken, []);
+    } finally { server.close(); }
+  });
+});
+
 describe('a page that refuses robots is counted once', () => {
   it('linked with and without a trailing slash, and also crawled, it is one blocked link', async () => {
     const body = '<html><head><title>Dedupe fixture</title></head><body><h1>Dedupe fixture</h1><p>' + 'A page with enough words to read. '.repeat(20) + '</p><a href="/members">Members</a> <a href="/members/">Members again</a> <a href="/members#top">Members top</a></body></html>';
