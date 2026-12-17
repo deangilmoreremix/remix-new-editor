@@ -1,6 +1,6 @@
 // The checks that need a real browser: speed (Lighthouse, page weight, requests), how the page looks and behaves for a visitor (desktop and phone),
 // and colour contrast, which jsdom cannot measure. All of them read what the browser worker measured; none of them touches the network.
-import { clip, finding as f, result, pageText, wordsOf } from '../util.mjs';
+import { clip, finding as f, result, renderedTokenCount } from '../util.mjs';
 
 const pass = (ok, warnOk) => (ok ? 'pass' : warnOk ? 'warn' : 'fail');
 const sec = (ms) => `${(ms / 1000).toFixed(1)} s`;
@@ -55,7 +55,8 @@ export function visual(ctx) {
   const out = [];
   const d = b.desktop && b.desktop.metrics;
   const m = b.mobile && b.mobile.metrics;
-  const served = wordsOf(pageText(ctx.home.$)).length;
+  // Counted the way the browser counts (whole page, same tokens), so a menu or footer is on both sides of the comparison.
+  const served = renderedTokenCount(ctx.home.$);
   // A measured zero (a blank page, an app shell whose scripts failed) is a result, not a missing measurement: only skip the check when neither size reported a count.
   // Each size is judged on its own: content that shows on a desktop screen but is hidden or broken on a phone must not be covered up by the other size.
   const sizes = [['a desktop screen', d], ['a phone', m]].filter(([, x]) => x && typeof x.words === 'number').map(([label, x]) => ({ label, words: x.words }));

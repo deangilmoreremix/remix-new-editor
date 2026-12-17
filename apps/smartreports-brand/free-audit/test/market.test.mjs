@@ -164,6 +164,23 @@ describe('failures and other countries', () => {
     assert.ok(r2.notes.some((n) => /not compared with the state/.test(n)), r2.notes.join('|'));
   });
 
+  it('does not call squares empty, score them or recommend on them when the business list was cut at the limit', async () => {
+    // Overpass cuts the list at 150 in no useful order, so a full list is a sample. Here every business sits near the centre, so the outer squares would look empty.
+    const crowd = (n) => ({ elements: Array.from({ length: n }, (_, i) => ({ type: 'node', lat: CENTER.lat + ((i % 10) - 5) * 0.0004, lon: CENTER.lon + (Math.floor(i / 10) % 10 - 5) * 0.0004, tags: { name: `Plumber ${i}` } })) });
+    const full = await scan({}, { over: { 'overpass-api.de': () => crowd(150) } });
+    assert.equal(full.businesses.length, 150);
+    assert.equal(full.density.truncated, true);
+    assert.deepEqual(full.density.gaps, [], 'a cut list cannot show which squares are empty');
+    assert.ok(!full.recommendations.some((x) => /No listed .* serve the map squares/.test(x.text)), 'no gap recommendation from a cut list');
+    assert.ok(!full.opportunity.factors.some((f) => /no listed competitor/i.test(f.label)), 'no gap points from a cut list');
+    assert.ok(full.notes.some((n) => /stops at 150 businesses, so the map cannot show which squares have none/.test(n)), full.notes.join('|'));
+    // Under the limit the list is the whole picture, so the gaps are real.
+    const whole = await scan({}, { over: { 'overpass-api.de': () => crowd(149) } });
+    assert.ok(!whole.density.truncated);
+    assert.ok(whole.density.gaps.length >= 3, 'the same crowd under the limit does leave real gaps');
+    assert.ok(whole.recommendations.some((x) => /No listed .* serve the map squares/.test(x.text)));
+  });
+
   it('still reports what it has when one source is down, and lists the skipped source', async () => {
     const r = await scan({}, { over: { 'overpass-api.de': () => { throw new Error('overpass answered 504'); }, 'data.bls.gov': () => { throw new Error('down'); } } });
     assert.deepEqual(r.businesses, []); assert.equal(r.density, null); assert.equal(r.growth, null);

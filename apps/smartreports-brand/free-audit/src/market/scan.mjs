@@ -196,11 +196,18 @@ export async function runMarketScan(input, opts = {}) {
   progress(`Finding ${spec.industry.plural} nearby`, 0.15);
   const nearJob = run('OpenStreetMap nearby businesses', () => src.nearby(api, geo, spec.industry.tag, { radius: spec.radiusKm * 1000, limit: 150 }), 40_000).then((r) => {
     if (r.error) return;
+    // Overpass cuts the list at the limit in no useful order, so a full list is a sample of the area, not the whole of it.
+    const capped = r.value.length >= 150;
     report.businesses = r.value.slice(0, 150).map((x) => ({ name: clip(x.name, 80), website: x.website || '', phone: x.phone || '', distanceM: x.distanceM, lat: x.lat, lon: x.lon }));
     report.density = densityGrid(geo, spec.radiusKm, report.businesses);
     report.density.count = report.businesses.length;
     report.density.perKm2 = round1(report.businesses.length / report.density.areaKm2);
-    if (report.businesses.length >= 150) notes.push('The list stops at 150 businesses; use a smaller radius to see them all.');
+    if (capped) {
+      // The squares whose businesses were left out would look empty. Do not call them gaps, and do not score or recommend on them.
+      report.density.truncated = true;
+      report.density.gaps = [];
+      notes.push('The list stops at 150 businesses, so the map cannot show which squares have none and the count is a minimum. Use a smaller radius to see them all.');
+    }
   });
 
   const placeJobs = [];

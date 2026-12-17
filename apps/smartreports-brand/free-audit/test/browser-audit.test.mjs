@@ -124,6 +124,27 @@ describe('audit with a browser', () => {
     assert.equal(plain.partial, false, 'no browser configured is a different, already-noted mode, not a refused one');
   });
 
+  it('compares the same text on both sides, so a big menu and footer are not reported as content added by JavaScript', async () => {
+    const words = (n, w) => Array.from({ length: n }, (_, i) => `${w}${i}`).join(' ');
+    const html = (main) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Acme</title></head><body><header>${words(60, 'head')}</header><nav>${words(200, 'menu')}</nav><main><h1>Acme</h1><p>${main}</p></main><footer>${words(200, 'foot')}</footer></body></html>`;
+    const serve = async (body) => { const { server, port } = await listen((p) => new Promise((resolve) => { const srv = http.createServer((req, res) => { res.writeHead(200, { 'content-type': 'text/html' }); res.end(body); }); srv.listen(p, '127.0.0.1', () => resolve(srv)); })); return { server, home: `http://127.0.0.1:${port}/` }; };
+    const browser = (n) => async (u) => ({ ...(await fakeBrowser()(u)), desktop: side({ kind: 'desktop', words: n }), mobile: side({ kind: 'mobile', words: n }, ['fold']) });
+    const visual = async (home, n) => (await runAudit(home, { ...fakes, browser: browser(n), saveAsset: async () => true })).categories.find((c) => c.id === 'visual');
+    // Server-rendered: 200 words of main text, 460 more in the header, menu and footer. The browser sees all 660 (+ the 1-word heading). Nothing was added by scripts.
+    const ssr = await serve(html(words(200, 'main')));
+    try {
+      const v = await visual(ssr.home, 661);
+      assert.ok(!v.findings.some((x) => /added by JavaScript/.test(x.text)), v.findings.map((x) => x.text).join(' | '));
+      assert.ok(v.findings.some((x) => x.severity === 'pass' && /the page itself carries the content/.test(x.text)));
+    } finally { ssr.server.close(); }
+    // The same page with the content really drawn by scripts: the served page has almost no text, the browser sees plenty. The warning must still appear.
+    const shell = await serve(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Acme</title></head><body><div id="app"></div></body></html>`);
+    try {
+      const v = await visual(shell.home, 661);
+      assert.ok(v.findings.some((x) => x.severity === 'warn' && /added by JavaScript/.test(x.text)), v.findings.map((x) => x.text).join(' | '));
+    } finally { shell.server.close(); }
+  });
+
   it('counts a speed result with no score (Lighthouse failed, nothing else measured) as a missing measurement', async () => {
     const home = url();
     const base = fakeBrowser();

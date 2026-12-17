@@ -55,6 +55,18 @@ export function pageText($) {
   return body.text().replace(/\s+/g, ' ').trim();
 }
 
+/**
+ * The number of words a visitor's browser would show for the served HTML, counted the way the browser worker counts them (every run of non-space
+ * characters in the whole page, navigation, header and footer included), so the two numbers can be compared. pageText() leaves those parts out on purpose
+ * for the content checks, which would make a server-rendered page with a big menu or footer look as if JavaScript supplied most of its text.
+ */
+export function renderedTokenCount($) {
+  const body = $('body').clone();
+  body.find('script,style,noscript,svg,template').remove();
+  body.find(BLOCKS).each((_, el) => { const e = $(el); e.before(' '); e.after(' '); });
+  return (body.text().match(/\S+/g) || []).length;
+}
+
 export const wordsOf = (t) => t.match(/[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ'’-]*/g) || [];
 
 export function syllables(word) {
