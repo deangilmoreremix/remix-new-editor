@@ -22,7 +22,10 @@
 export const ENDPOINT = '/api/video-events';
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
 const MILESTONES = [0.25, 0.5, 0.75, 0.9];
-const SEGMENT_FLUSH_SECONDS = 10;
+// A lost final send (page left while the beacon is dropped) costs at most this much watch time and one flush
+// interval of queued events, so both stay short. Per-video request limit is 1200/min (video-events.js).
+const SEGMENT_FLUSH_SECONDS = 5;
+export const DEFAULT_FLUSH_MS = 8000;
 const MAX_BATCH = 20;
 const MAX_ATTEMPTS = 3;
 const STORAGE_KEY = 'sv_viewer';
@@ -68,7 +71,7 @@ export function createAnalytics(o = {}) {
   const beacon = o.beacon !== undefined ? o.beacon : (globalThis.navigator?.sendBeacon ? (u, b) => globalThis.navigator.sendBeacon(u, b) : null);
   const setTimer = o.setTimer || ((fn, ms) => setTimeout(fn, ms));
   const clearTimer = o.clearTimer || ((t) => clearTimeout(t));
-  const flushMs = o.flushMs ?? 15000;
+  const flushMs = o.flushMs ?? DEFAULT_FLUSH_MS;
   const sections = Array.isArray(o.sections) ? o.sections.filter((s) => s && s.id && s.end > s.start) : [];
 
   const sessionId = randomId(24, o.rand);
