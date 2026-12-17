@@ -1,6 +1,6 @@
 // Demo capture (host tool): screenshots of the feature screens shown in upstream's marketing images, taken from this app.
 // usage: node capture.cjs <app url ending in /vidbee/> <out dir>
-const { chromium } = require('playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const APP = process.argv[2];
 const OUT = process.argv[3];
 const ipc = (ctx, channel, args = []) => ctx.request.post(new URL('ipc/invoke', APP).href, { data: { channel, args } }).then((r) => r.json());

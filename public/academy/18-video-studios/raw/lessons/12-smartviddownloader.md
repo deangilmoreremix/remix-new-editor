@@ -89,7 +89,7 @@ In the transcript sidebar run 'Overview', then 'Rewrite as an article', and use 
 
 ## What it is
 
-SmartVidDownloader (side menu, Utilities group; addresses #/media-hub and #/smartviddownloader) opens a full download and transcript app inside the page. It is built on the open-source VidBee app; its screens say SmartVidDownloader. Paste one or more links to download video, audio or subtitles from YouTube, TikTok, Instagram, X, Vimeo, Twitch, SoundCloud and many other sites (it uses yt-dlp), pick the format and quality, download whole playlists, and follow channels or RSS feeds so new uploads are downloaded for you. Every download can be turned into a transcript with speaker labels, which you can search, edit, translate and export as text, Markdown, SRT subtitles or a video with captions. With the built-in AI (OpenAI, provided by SmartVid; nothing to set up) you can run AI skills on a transcript (overview, bullet points, FAQ, mind map, translate, article and more) or chat with an agent that can download, convert, clip and transcribe for you. The app's sidebar has Home (downloads and history), Chat, Subscribe (subscriptions), Tools, Preferences (Settings) and About. Important: SmartVidDownloader runs on the SmartVidDownloader server, not on your computer. Downloads, transcripts and speech models are stored on that server; Open File opens a file in a new browser tab and exports arrive as browser downloads. Everyone who is allowed in shares one SmartVidDownloader: the same download history, subscriptions and settings. You must be signed in and your account must be on the allowlist.
+SmartVidDownloader (side menu, Utilities group; addresses #/media-hub and #/smartviddownloader) opens a full download and transcript app inside the page. It is built on the open-source VidBee project (credited on the About page), and every screen says SmartVidDownloader. Help pages for every screen live at /smartviddownloader-help/. Paste one or more links to download video, audio or subtitles from YouTube, TikTok, Instagram, X, Vimeo, Twitch, SoundCloud and many other sites (it uses yt-dlp), pick the format and quality, download whole playlists, and follow channels or RSS feeds so new uploads are downloaded for you. Every download can be turned into a transcript with speaker labels, which you can search, edit, translate and export as text, Markdown, SRT subtitles or a video with captions. With the built-in AI (OpenAI, provided by SmartVid; nothing to set up) you can run AI skills on a transcript (overview, bullet points, FAQ, mind map, translate, article and more) or chat with an agent that can download, convert, clip and transcribe for you. The app's sidebar has Home (downloads and history), Chat, Subscribe (subscriptions), Tools, Preferences (Settings) and About. Important: SmartVidDownloader runs on the SmartVidDownloader server, not on your computer. Downloads, transcripts and speech models are stored on that server; Open File opens a file in a new browser tab and exports arrive as browser downloads. Everyone who is allowed in shares one SmartVidDownloader: the same download history, subscriptions and settings. You must be signed in and your account must be on the allowlist.
 
 **Best for:** Creators and teams who need to save source videos or audio from the web, keep up with channels, and get searchable transcripts, subtitles or AI summaries of what they downloaded.
 
@@ -306,7 +306,7 @@ Open Preferences (the gear in the app's sidebar). General: Theme (Light, Dark or
 
 **You need:** None.
 
-**Watch out:** Settings are shared by everyone using SmartVidDownloader; a change affects all users. The Account tab and VidBee Cloud options come from the original desktop app; cloud sign-in is not part of SmartVidDownloader.
+**Watch out:** Settings are shared by everyone using SmartVidDownloader; a change affects all users. There is no cloud account or sign-in inside SmartVidDownloader; your SmartVid account is all you need.
 
 ### Supported Sites
 
@@ -443,7 +443,7 @@ Read a foreign-language video in your language.
 - **Shared instance**: Other users see your downloads and can change settings or AI keys. Workaround: Agree with your team on settings and keys; do not add personal keys or cookies you do not want shared.
 - **Server storage**: Files are not on your computer until you save them. Workaround: Use 'Open File' and save it from the browser tab, or export.
 - **Permanent delete**: 'Also delete files' and 'Delete File' remove files for everyone, with no recycle bin. Workaround: Use Remove without 'Also delete files' to only hide an item from the list.
-- **No VidBee Cloud**: Cloud sign-in, credits and paid cloud transcription in the embedded app do not apply. Workaround: Transcription runs on the server and AI uses SmartVid's built-in OpenAI access.
+- **No separate cloud account**: SmartVidDownloader has no cloud sign-in, credits or paid cloud transcription of its own. Workaround: Transcription runs on the server and AI uses SmartVid's built-in OpenAI access.
 - **Cookies file only**: 'Use Chrome'/'Read from browser' options cannot reach your own browser. Workaround: Export a cookies.txt and choose it in Settings → Cookies.
 
 ## Troubleshooting
@@ -455,9 +455,9 @@ Read a foreign-language video in your language.
 
 ## FAQ
 
-**Why does the app inside the page say VidBee?**
+**Is SmartVidDownloader the same as VidBee?**
 
-SmartVidDownloader is built on the open-source VidBee app, and its own screens still show that name. It is the same tool.
+SmartVidDownloader is built on the open-source VidBee project (MIT License), which the About page credits. Everything you see is branded SmartVidDownloader, and its help pages are at /smartviddownloader-help/.
 
 **Where are my downloads saved?**
 

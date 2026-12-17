@@ -54,6 +54,13 @@
     "transcript.promptSolutions.emptyOutput.s3": "Your download and transcript are not affected.",
     "transcript.promptSolutions.unknown.s1": "Try again in a moment.",
     "transcript.promptSolutions.unknown.s2": "If it keeps happening, contact %HOST% support.",
-    "transcript.promptSolutions.unknown.s3": "Your download and transcript are not affected."
+    "transcript.promptSolutions.unknown.s3": "Your download and transcript are not affected.",
+    "about.resources.feedbackDescription": "Report a problem or share an idea by email.",
+    "about.resources.website": "Help and guides",
+    "about.resources.websiteDescription": "Guides for downloads, transcripts, AI, subscriptions and more.",
+    "subscriptions.rssHub.openDocs": "Open the Subscriptions guide",
+    "subscriptions.rssHub.learnMore": "Read the Subscriptions guide",
+    "settings.cookiesGuideDescription": "Learn why some links need a sign-in and what to do instead",
+    "settings.cookiesGuideLink": "Open the guide"
   }
 }

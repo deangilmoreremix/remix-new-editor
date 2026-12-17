@@ -2,6 +2,16 @@
   "name": "SmartVidDownloader",
   "sidebarName": "SmartVid​Downloader",
   "host": "SmartVid",
-  "upstream": { "name": "VidBee", "repo": "https://github.com/nexmoe/VidBee", "commit": "6542ebd", "license": "MIT" },
-  "notes": "Change `name` and rebuild (npm run vidbee:build). The vendored VidBee sources are never edited; brand/rebrand.mjs rewrites user-facing text while Vite (renderer) and esbuild (host/main process) read them. VIDBEE_BRAND=off builds pristine upstream text."
+  "upstream": {
+    "name": "VidBee",
+    "repo": "https://github.com/nexmoe/VidBee",
+    "commit": "6542ebd",
+    "license": "MIT"
+  },
+  "notes": "Change `name` and rebuild (npm run vidbee:build). The vendored VidBee sources are never edited; brand/rebrand.mjs rewrites user-facing text while Vite (renderer) and esbuild (host/main process) read them. VIDBEE_BRAND=off builds pristine upstream text. The Help site (brand/help/*.md, built by brand/build-help.mjs into public/smartviddownloader-help) replaces every vidbee.org docs/tools link; icons/ holds the logo set.",
+  "supportEmail": "support@smartvid.app",
+  "help": {
+    "path": "/smartviddownloader-help"
+  },
+  "siteUrl": "https://smartvid.app"
 }

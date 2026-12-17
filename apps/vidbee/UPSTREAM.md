@@ -19,11 +19,11 @@ So the screens, features, downloads, transcripts with speaker labels, AI prompts
 | `electron-log-stub.mjs`, `electron-toolkit-stub.mjs`, `electron-updater-stub.mjs`, `better-auth-electron-stub.mjs`, `ga4-renderer-stub.js` | Inert stand-ins for Electron-only/telemetry modules (no analytics, crash reporting, auto-update or cloud sign-in) |
 | `build-host.mjs`, `vite.web.config.ts` | esbuild bundle of the main process + workers; Vite build of the renderer (mirrors upstream's electron-vite renderer config) |
 | `docker/` | Dockerfile + compose for the browser host (**not tested**: no Docker in the build sandbox) |
-| `demo/` | Optional demo tooling for feature screenshots (seed data, throttled live downloads, local RSS feeds, a stand-in AI provider, `capture.cjs`); not used in normal operation |
+| `demo/` | Optional demo tooling for feature screenshots (seed data, throttled live downloads, local RSS feeds, a stand-in AI provider, `capture.cjs`, `capture-set.cjs` for the docs screenshots); not used in normal operation |
 | `setup-binaries.mjs` | Links the server's yt-dlp / ffmpeg / ffprobe / node into `resources/` (upstream bundles them for Electron) |
 
 ## Rebrand (`brand/`, not upstream)
-Shown in SmartVid as **SmartVidDownloader**. `brand/rebrand.mjs` rewrites user-facing text at build time (hooked into `host/vite.web.config.ts` and `host/build-host.mjs`; `VIDBEE_BRAND=off` disables it) and hides the VidBee Cloud / GitHub sign-in UI, so the upstream files below stay untouched. See `brand/README.md`.
+Shown in SmartVid as **SmartVidDownloader**. `brand/rebrand.mjs` rewrites user-facing text at build time (hooked into `host/vite.web.config.ts` and `host/build-host.mjs`; `VIDBEE_BRAND=off` disables it) and hides the VidBee Cloud / GitHub sign-in UI, so the upstream files below stay untouched. It also maps every vidbee.org link to the original SmartVidDownloader Help site (`brand/help/*.md` → `public/smartviddownloader-help/`, built by `brand/build-help.mjs`), swaps in SmartVid's icons and manifest, and removes upstream's product promos from both About pages, for the desktop-host edition and `apps/web`. See `brand/README.md`.
 
 ## `[host patch]` edits to upstream files
 - `src/renderer/src/lib/local-file-src.ts`: media URLs use the host `/media` route instead of `file://`.

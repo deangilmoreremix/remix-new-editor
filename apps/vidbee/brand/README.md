@@ -21,10 +21,9 @@ built with `apps/vidbee` as its context.
 - **Name**: every `VidBee` in renderer/main/package sources, built-in skills and all 14 locale files becomes `brand.json` → `name`
   (window title, title bar, sidebar logo text, About, Settings, notifications, agent identity, export footers, the optional
   "via …" filename suffix; files saved with the old "via VidBee" suffix are still found).
-- **Kept on purpose**: links to the upstream repo/issue tracker and feedback mail (attribution), HTTP headers and user agents,
+- **Kept on purpose**: the About-page attribution to the upstream repo (MIT), HTTP headers and user agents,
   on-disk folder names (`Downloads/VidBee`, the CLI/extension `VidBee` config folder), the MCP auth realm, internal labels,
-  code identifiers/package names/env vars. The About text ends with "Based on the open-source VidBee project (MIT License)",
-  and the About page's "follow the developer"/"share" texts still name VidBee, because they promote the upstream author.
+  code identifiers/package names/env vars. The About text ends with "Based on the open-source VidBee project (MIT License)".
 - **Cloud / GitHub sign-in hidden** (no cloud account in the hosted embed): the Settings → Account tab (and `?tab=account`
   links), the cloud transcription block, the "VidBee Cloud" provider card, the "Sign in with GitHub" button in Ask AI guidance.
   The composer's cloud placeholder is removed (it reads "AI is not configured on this server" only when no key is set).
@@ -40,6 +39,24 @@ built with `apps/vidbee` as its context.
   (`fromWebKey`) and otherwise fall back to the corrected English text; add `"de": { … }` maps to translate.
 
 Patches are exact-match and fail the build if upstream moves the code, so a sync cannot silently bring the removed UI back.
+
+## Site content, icons and both editions
+
+The brand layer covers the **desktop-host edition** and the **web edition** (`apps/web`, BYOK, deployed by `Dockerfile.beam`, including its Tools page).
+
+- **vidbee.org links** (`SITE_MAP` in `rebrand.mjs`): docs (download, transcribe, ai-prompts, rss, formats, cookies, faq), tools, supported sites,
+  download page, share target, export URL and feedback mail map to `/smartviddownloader-help/...` or `brand.json` (`siteUrl`, `supportEmail`).
+  Exact-match like the patches; a miss fails the build.
+- **Help site**: `help/*.md` (original text, front matter `title`, `description`, `order`) → `build-help.mjs` →
+  `public/smartviddownloader-help/<slug>/index.html` (gitignored, part of the root `npm run build`; `npm run build:vidbee-help` alone).
+  `build-help.nodetest.mjs` checks pages, internal links, and that no page mentions vidbee.org (run by `npm run test:vidbee-gate`).
+  The path is reserved in `src/lib/__tests__/routeReserved.test.js` and is public static (the access gate covers only `/vidbee/*`).
+- **Promos removed** from both About pages: other-products cards, share card, GitHub / check-updates / download buttons, changelog link
+  (desktop: yt-dlp releases), GitHub issues button, and the kernel-preparation GitHub link (now a mailto to support).
+- **Icons**: `icons/` (`make-icons.cjs` renders the SmartVid mark; honours `PLAYWRIGHT_MODULE`). The Vite plugin inlines `app-icon.png`;
+  `brandPublicFiles()` writes icons, favicon and `manifest.json` into the built output (desktop `out-web`, web `dist/client`).
+- **Screenshots** (`docs/media-hub-screenshots/`): `capture-set.cjs` (desktop host, with `host/demo/demo.sh`) and `capture-web.cjs` (web edition).
+- **Not covered**: `apps/extension` and the Electron tray icon.
 
 ## Checking
 

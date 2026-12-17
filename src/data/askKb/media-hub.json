@@ -4,7 +4,7 @@
   "route": "#/media-hub",
   "description": "SmartVidDownloader saves video, audio and subtitles from 1000+ sites by link, follows channels and feeds, and makes transcripts you can export or ask AI about.",
   "shortDescription": "Download videos and audio from links, then transcribe them and ask AI about them.",
-  "fullDescription": "SmartVidDownloader (side menu, Utilities group; addresses #/media-hub and #/smartviddownloader) opens a full download and transcript app inside the page. It is built on the open-source VidBee app, but its screens say SmartVidDownloader.\n\nPaste one or more links to download video, audio or subtitles. It works with YouTube, TikTok, Instagram, X, Vimeo, Twitch, SoundCloud and many other sites, and it uses yt-dlp. You pick the format and quality. You can download whole playlists. You can also follow channels or RSS feeds, so new uploads are downloaded for you.\n\nEvery download can be turned into a transcript with speaker labels. You can search, edit and translate the transcript. You can export it as text, Markdown, SRT subtitles or a video with captions.\n\nThe built-in AI is OpenAI, provided by SmartVid, so there is nothing to set up. You can run AI skills on a transcript, such as overview, bullet points, FAQ, mind map, translate and article. You can also chat with an agent that can download, convert, clip and transcribe for you.\n\nThe app's sidebar has Home (downloads and history), Chat, Subscribe (subscriptions), Tools, Preferences (Settings) and About.\n\nImportant: SmartVidDownloader runs on the SmartVidDownloader server, not on your computer. Downloads, transcripts and speech models are stored on that server. Open File opens a file in a new browser tab, and exports arrive as browser downloads. Everyone who is allowed in shares one SmartVidDownloader, with the same download history, subscriptions and settings. You must be signed in, and your account must be on the allowlist.",
+  "fullDescription": "SmartVidDownloader (side menu, Utilities group; addresses #/media-hub and #/smartviddownloader) opens a full download and transcript app inside the page. It is built on the open-source VidBee project (credited on the About page), and every screen says SmartVidDownloader. Help pages for every screen live at /smartviddownloader-help/.\n\nPaste one or more links to download video, audio or subtitles. It works with YouTube, TikTok, Instagram, X, Vimeo, Twitch, SoundCloud and many other sites, and it uses yt-dlp. You pick the format and quality. You can download whole playlists. You can also follow channels or RSS feeds, so new uploads are downloaded for you.\n\nEvery download can be turned into a transcript with speaker labels. You can search, edit and translate the transcript. You can export it as text, Markdown, SRT subtitles or a video with captions.\n\nThe built-in AI is OpenAI, provided by SmartVid, so there is nothing to set up. You can run AI skills on a transcript, such as overview, bullet points, FAQ, mind map, translate and article. You can also chat with an agent that can download, convert, clip and transcribe for you.\n\nThe app's sidebar has Home (downloads and history), Chat, Subscribe (subscriptions), Tools, Preferences (Settings) and About.\n\nImportant: SmartVidDownloader runs on the SmartVidDownloader server, not on your computer. Downloads, transcripts and speech models are stored on that server. Open File opens a file in a new browser tab, and exports arrive as browser downloads. Everyone who is allowed in shares one SmartVidDownloader, with the same download history, subscriptions and settings. You must be signed in, and your account must be on the allowlist.",
   "bestFor": "Creators and teams who need to save source videos or audio from the web, keep up with channels, and get searchable transcripts, subtitles or AI summaries of what they downloaded.",
   "whenToUse": [
     "You have a video link and want the video or just the audio as a file.",
@@ -96,10 +96,10 @@
     },
     {
       "feature": "Cookies for sign-in-only videos",
-      "explanation": "Some videos (private, age-restricted or members-only) need a signed-in session. The app then says 'This download needs a signed-in session. Set up cookies, then retry.' Open Settings → Cookies ('Set up cookies'), export a cookies.txt file from your browser (for example with the Get cookies.txt LOCALLY extension) and click 'Choose cookies file'. The app checks it and shows its status.",
-      "whyToUse": "Raises the success rate for videos that need an account.",
-      "inputRequired": "A Netscape cookies.txt export from a browser where you are signed in.",
-      "restrictions": "Because SmartVidDownloader runs on a server, it cannot read cookies from the browser on your computer; use a cookies file. The file is shared with everyone using the app, and cookies expire, so redo it when downloads start failing. Only use accounts you are allowed to use."
+      "explanation": "Some videos (private, age-restricted or members-only) need a signed-in session. The app then says 'This download needs a signed-in session. Set up cookies, then retry.' On SmartVid's hosted app cookie files and browser cookies are turned off, so these links cannot be downloaded here. Try a public link to the same video, or download it on your own computer and use the Tools page or the transcript from a file. The Cookies guide in the Help site (/smartviddownloader-help/cookies/) explains why.",
+      "whyToUse": "Tells you why a link failed and what to do instead.",
+      "inputRequired": "None.",
+      "restrictions": "SmartVidDownloader runs on SmartVid's servers, which cannot read cookies from your browser, and uploaded cookie files are not accepted. Private, age-restricted and members-only videos therefore usually fail."
     },
     {
       "feature": "Subscriptions",
@@ -162,7 +162,7 @@
       "explanation": "Open Preferences, which is the gear in the app's sidebar. It has these sections.\n\nGeneral has Theme (Light, Dark or System; also a switch in the title bar), Language, 'Maximum number of active downloads', 'Download notifications' and One-Click Download defaults. Metadata has 'Embed chapters', 'Embed metadata', 'Embed subtitles', 'Embed thumbnail', 'Filename style' and subtitle languages. Cookies is its own section. Skills is described under AI skills.\n\nTranscription has speech models and 'Transcribe after download'. Advanced has Proxy, 'Use configuration file' (for yt-dlp) and 'Enable MCP access' for outside AI agents.",
       "whyToUse": "Set how files are named and tagged, and how downloads and transcripts behave.",
       "inputRequired": "None.",
-      "restrictions": "Settings are shared by everyone using SmartVidDownloader; a change affects all users. The Account tab and VidBee Cloud options come from the original desktop app; cloud sign-in is not part of SmartVidDownloader."
+      "restrictions": "Settings are shared by everyone using SmartVidDownloader; a change affects all users. There is no cloud account or sign-in inside SmartVidDownloader; your SmartVid account is all you need."
     },
     {
       "feature": "Supported Sites",
@@ -200,7 +200,7 @@
       "restrictions": "Uses the built-in AI. If it cannot start you see 'Could not start troubleshooting. Please try again.'"
     }
   ],
-  "howToUse": "1. Sign in and click SmartVidDownloader in the side menu (Utilities group). Wait for the app to appear. 2. On Home, click 'Add URL' and paste a link. 3. Click 'Fetch'. Choose 'Download Video' or 'Download Audio' and a format, then click 'Start Download'.\n\n4. Watch it in the queue. When it finishes, click 'Open File' or open its transcript. 5. Click 'Transcribe' to get the text with speaker labels. Then click 'Export' for .txt, .md, .srt or a captioned video. 6. Optional: run AI skills or ask in Chat (AI is built in). Note: the embedded app still calls itself VidBee, and files are stored on the server.",
+  "howToUse": "1. Sign in and click SmartVidDownloader in the side menu (Utilities group). Wait for the app to appear. 2. On Home, click 'Add URL' and paste a link. 3. Click 'Fetch'. Choose 'Download Video' or 'Download Audio' and a format, then click 'Start Download'.\n\n4. Watch it in the queue. When it finishes, click 'Open File' or open its transcript. 5. Click 'Transcribe' to get the text with speaker labels. Then click 'Export' for .txt, .md, .srt or a captioned video. 6. Optional: run AI skills or ask in Chat (AI is built in). Note: files are stored on the server. Guides for every screen are in the Help site at /smartviddownloader-help/.",
   "howToSteps": [
     "Sign in and open SmartVidDownloader from the side menu.",
     "Click 'Add URL' and paste one link (or turn on One-Click Download for several).",
@@ -332,7 +332,7 @@
     "Files are stored on the server, not your computer; deleting a file deletes it for everyone, permanently.",
     "Only a cookies file works; the server cannot read your browser's cookies.",
     "Several links at once need One-Click Download.",
-    "VidBee Cloud (sign-in, cloud credits, cloud transcription) is not part of SmartVidDownloader.",
+    "There is no separate cloud account, credits or paid cloud transcription; transcription and AI run on SmartVid's servers.",
     "Share image buttons from the original desktop app are not supported here.",
     "The first transcript downloads a speech model and is slower.",
     "The session lasts 8 hours."
@@ -354,14 +354,14 @@
       "workaround": "Use Remove without 'Also delete files' to only hide an item from the list."
     },
     {
-      "limitation": "No VidBee Cloud",
-      "impact": "Cloud sign-in, credits and paid cloud transcription in the embedded app do not apply.",
+      "limitation": "No separate cloud account",
+      "impact": "SmartVidDownloader has no cloud sign-in, credits or paid cloud transcription of its own.",
       "workaround": "Transcription runs on the server and AI uses SmartVid's built-in OpenAI access."
     },
     {
-      "limitation": "Cookies file only",
-      "impact": "'Use Chrome'/'Read from browser' options cannot reach your own browser.",
-      "workaround": "Export a cookies.txt and choose it in Settings → Cookies."
+      "limitation": "No sign-in downloads",
+      "impact": "'Use Chrome'/'Read from browser' options cannot reach your own browser, and cookie files are not accepted.",
+      "workaround": "Use a public link, or download the video on your own computer. See the Help site's Cookies page."
     }
   ],
   "troubleshooting": [
@@ -484,8 +484,8 @@
   ],
   "faqs": [
     {
-      "question": "Why does the app inside the page say VidBee?",
-      "answer": "SmartVidDownloader is built on the open-source VidBee app, and its own screens still show that name. It is the same tool."
+      "question": "Is SmartVidDownloader the same as VidBee?",
+      "answer": "SmartVidDownloader is built on the open-source VidBee project (MIT License), which the About page credits. Everything you see is branded SmartVidDownloader, and its help pages are at /smartviddownloader-help/."
     },
     {
       "question": "Where are my downloads saved?",
@@ -509,7 +509,7 @@
     }
   ],
   "glossary": {
-    "VidBee": "The open-source app SmartVidDownloader is built on; its name still shows inside the app.",
+    "VidBee": "The open-source project SmartVidDownloader is built on; the About page credits it.",
     "yt-dlp": "The open-source download engine behind SmartVidDownloader.",
     "One-Click Download": "Download with your default settings, skipping the format step.",
     "Subscription": "A followed channel or feed whose new uploads are queued for you.",
@@ -581,12 +581,12 @@
   ],
   "notConfirmed": [
     "How many sites really work from the server's network (the app says 1000+; yt-dlp's list changes often).",
-    "Whether the 'Read from browser' cookie options or the VidBee browser extension do anything in SmartVidDownloader (the server cannot reach your browser).",
-    "What the Account tab and 'Continue with GitHub' show or do, since VidBee Cloud sign-in is removed.",
+    "Whether the 'Read from browser' cookie options or the browser extension do anything in SmartVidDownloader (the server cannot reach your browser).",
+    "Whether the Subscriptions guide link and the other Help links open the Help site in every browser.",
     "Whether the MCP configuration can be used by agents outside the server.",
     "Which speech models fit the server's memory and how long transcripts take.",
     "How the Share image buttons behave (that feature is not ported to the web version).",
-    "Whether 'Open Download Folder' and the sidebar Tools page (an external VidBee site) are useful here.",
+    "Whether 'Open Download Folder' is useful here (files live on the server). The sidebar Tools page runs in your browser.",
     "Download and transcript limits or storage quotas on the server.",
     "The app was reviewed in code only; it was not run and no screenshots were taken."
   ],

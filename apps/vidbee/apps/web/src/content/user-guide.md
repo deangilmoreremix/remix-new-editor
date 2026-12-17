@@ -23,7 +23,7 @@ AI features use **your own OpenAI account**. To add the key:
 ## Download videos (Home)
 - Press **Add URL**, paste a video or playlist link, choose the format, and start. Progress appears in the list.
 - Downloads are stored on the SmartVidDownloader server, not on your computer.
-- If a site needs you to be signed in, open **Settings → Cookies** (the banner on Home links there). See upstream's Cookies guide for how.
+- Some links need you to be signed in to the site, which SmartVidDownloader cannot do for you. See [Sites that need a sign-in](/smartviddownloader-help/cookies/) for what to try instead.
 
 ## Transcribe
 There are two ways. Both end up in **Transcripts**.
@@ -71,9 +71,9 @@ Press **Export video**. Only one export runs at a time.
 **Tools** has **Trim, Convert, Extract audio, Resize / compress** and **Crop & rotate**. They run **in your browser**: your files are not uploaded. A recent Chrome or Edge works best. Large files need enough free memory.
 
 ## Subscribe, Settings and About
-- **Subscribe:** follow feeds and queue new videos automatically.
-- **Settings:** download location, theme (Light, Dark or System), language, cookies, and the transcription model.
-- The upstream guide (see the end of this page) covers these in more detail.
+- **Subscribe:** follow channels and feeds and queue new videos automatically. See [Subscriptions (RSS)](/smartviddownloader-help/rss/).
+- **Settings:** theme (Light, Dark or System), language, download defaults and the transcription model.
+- **About:** version, the download engine and how to contact support.
 
 ## Troubleshooting
 | You see | Try this |
@@ -85,12 +85,14 @@ Press **Export video**. Only one export runs at a time.
 | Export or translation seems stuck | Long videos take time. Press **Cancel** and retry, or try the soft subtitle style. |
 | A tool does not run | Your browser may lack a feature it needs. Try a recent Chrome or Edge. |
 
-## Upstream guide
-SmartVidDownloader is built on **nexmoe/VidBee**, an open-source app (MIT licence). VidBee's own guide describes its desktop app. This is the web edition, so some of the desktop guide does not apply (the `vidbee://` protocol and the browser-extension cookie flow). These pages do:
-- Download: https://vidbee.org/docs/download/
-- Transcripts: https://vidbee.org/docs/transcribe/
-- AI Prompts: https://vidbee.org/docs/ai-prompts/
-- Subscriptions: https://vidbee.org/docs/rss/
-- Formats and containers: https://vidbee.org/docs/formats/
-- Cookies: https://vidbee.org/docs/cookies/
-- FAQ: https://vidbee.org/docs/faq/
+## More help
+The full SmartVidDownloader Help has a page for each part of the app:
+- [Download videos and audio](/smartviddownloader-help/download/)
+- [Transcripts](/smartviddownloader-help/transcribe/)
+- [AI prompts and chat](/smartviddownloader-help/ai-prompts/)
+- [Subscriptions (RSS)](/smartviddownloader-help/rss/)
+- [Formats and containers](/smartviddownloader-help/formats/)
+- [Video and audio tools](/smartviddownloader-help/tools/)
+- [FAQ](/smartviddownloader-help/faq/)
+
+Questions or a problem? Email support@smartvid.app. SmartVidDownloader is built on the open-source VidBee project (MIT License).

@@ -1,7 +1,6 @@
-# Media Hub (VidBee desktop app, run as a web app)
+# Media Hub (SmartVidDownloader: the VidBee desktop app, run as a web app)
 
-Media Hub is **upstream's VidBee desktop app** ([nexmoe/VidBee](https://github.com/nexmoe/VidBee), MIT) vendored in `apps/vidbee` and served to the browser, **looking exactly like upstream**
-(light theme, orange accent, upstream's buttons and layout). Every screen and feature is upstream's own code: downloads queue, transcript viewer with speaker labels, the AI skills
+Media Hub is **upstream's VidBee desktop app** ([nexmoe/VidBee](https://github.com/nexmoe/VidBee), MIT) vendored in `apps/vidbee` and served to the browser, with upstream's layout and features, re-branded as SmartVidDownloader. Every screen and feature is upstream's own code: downloads queue, transcript viewer with speaker labels, the AI skills
 (Overview, Bullet Points, Mindmap, FAQ, translate, …), the AI Chat agent, RSS subscriptions and Settings.
 
 **Fidelity check** (byte-for-byte against the upstream repo at commit `6542ebd`): 520 of the 521 source files in the desktop app's `main`, `renderer` and `shared` folders are identical,
@@ -9,12 +8,22 @@ and `packages/`, `skills/` and `patches/` have zero differences. The one changed
 Everything else added is in `apps/vidbee/apps/desktop/host/` (see `apps/vidbee/UPSTREAM.md`). Mounted at `#/media-hub` (Video menu), as an iframe of `/vidbee/`.
 
 
-## Feature screenshots
-`docs/media-hub-screenshots/compare-*.png` put upstream's official screenshots (from the upstream repo's `screenshots/`, the images used on vidbee.org) next to the same screens in this app:
-downloads queue with a live progress row, transcript with four speakers, AI "Bullet Points" summary, RSS subscriptions, transcript search. `ours-*.png` are the raw captures.
-vidbee.org itself could not be opened from the build sandbox, so the upstream repo's screenshots were the reference. Titles, people, thumbnails and text in the captures are **invented demo data**
-(`apps/vidbee/apps/desktop/host/demo/`: seeded downloads and transcript, a throttled local download for real progress/speed, local RSS feeds, a stand-in AI provider). The sidebar labels differ from the reference
-because those images come from another upstream build ("Download / Transcripts / RSS" vs "Home / Chat / Subscribe" at the vendored commit).
+## Branding: SmartVidDownloader (build-time rebrand)
+Users see **SmartVidDownloader**, not "VidBee". The vendored upstream sources are never edited for this: `apps/vidbee/brand/` rewrites names, links, icons and About-page promos while the app is built
+(`rebrand.mjs`, `brand.json`, `locale-overrides.json`; `VIDBEE_BRAND=off` builds pristine upstream; `node apps/vidbee/brand/check.mjs` fails if an upstream patch no longer applies). Both editions get it:
+the desktop-host edition (this page, embedded in the Media Hub) and the web edition (`apps/web`, the BYOK build that `Dockerfile.beam` deploys, including its **Tools** page "Video and audio tools").
+- **Help site:** every link that pointed at vidbee.org (docs, RSS guide, tools, supported sites, download page) now opens an original SmartVidDownloader page under `/smartviddownloader-help/`
+  (sources: `apps/vidbee/brand/help/*.md`, built by `apps/vidbee/brand/build-help.mjs` into the gitignored `public/smartviddownloader-help/`, part of `npm run build`; `npm run build:vidbee-help` builds only this). The text states the hosted limits and that sign-in-only downloads and cookie files are not supported.
+- **Icons and manifest:** SmartVid's mark replaces upstream's icon (`brand/icons/`, regenerated with `brand/make-icons.cjs`).
+- **Removed for the hosted app:** upstream's product promos, share card, GitHub / update buttons. Support goes to support@smartvid.app. The About page keeps the MIT attribution to nexmoe/VidBee on purpose.
+- **Not rebranded:** the browser extension (`apps/extension`) and the Electron tray icon, which are not shipped in the hosted app.
+
+## Screenshots
+Both folders are retaken from the rebranded builds (invented demo data: seeded downloads and transcript, a throttled local download, local RSS feeds, a stand-in AI provider; server paths are masked).
+- `docs/media-hub-screenshots/media-hub/` desktop-host edition, dark and light: `{dark,light}-{home,transcript,subscribe,chat,settings,about}.png`, plus `downloads-live.png` (live progress row).
+  Regenerate with `apps/vidbee/apps/desktop/host/demo/demo.sh` then `capture-set.cjs`.
+- `docs/media-hub-screenshots/web-edition/` web edition: `web-{home,transcripts,subscribe,tools,guide,settings,about}.png`. Regenerate with `apps/vidbee/brand/capture-web.cjs`.
+Both scripts need a browser: set `PLAYWRIGHT_MODULE` to a Playwright install that matches it.
 
 ## Run it
 Needs yt-dlp, ffmpeg/ffprobe and node on the server, and pnpm 11.
@@ -71,4 +80,4 @@ real video sites, Docker.
 ## Colour scheme and light / dark mode
 Upstream's layout and components are unchanged; only its design tokens are re-coloured with this app's palette (neon yellow-green #d9ff00 on dark, a deeper olive #6b7d00 on light), in **both** a light and a dark mode, and its buttons are outlined like the rest of this app's studios
 (`host-theme.css`, the button patches and the title-bar toggle `host-theme-toggle.tsx`, all listed in `apps/vidbee/UPSTREAM.md`). Modes follow upstream's own *Settings → Theme* (Light / Dark / System), and VidBee's own title bar has a button that cycles Light → Dark → System (top right, next to the page's actions; it saves the same `theme` setting, which is shared by everyone using the same library). Default: dark. The host pages (Media Hub tab) carry no theme controls of their own.
-Screenshots: `docs/media-hub-screenshots/theme-{dark,light}-{home,transcript,settings}.png`. Regenerate the vendored copy with: `HOST_THEME=1 python3 vendor.py apps/vidbee`
+Screenshots: `docs/media-hub-screenshots/media-hub/{dark,light}-*.png`. Regenerate the vendored copy with: `HOST_THEME=1 python3 vendor.py apps/vidbee`

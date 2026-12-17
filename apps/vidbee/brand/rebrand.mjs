@@ -13,6 +13,23 @@ const UP = brand.upstream.name
 export const enabled = process.env.VIDBEE_BRAND !== 'off'
 
 const word = new RegExp(`\\b${UP}\\b`, 'g')
+const HELP = brand.help.path
+
+// Links to upstream's website and contact details. They are replaced with SmartVid's own Help site (brand/help, built by
+// build-help.mjs into public${HELP}) and support address, so nothing in the app sends people to vidbee.org. Exact strings,
+// longest first; the quoted site root is matched with its quotes so `https://vidbee.org/docs/...` is left to its own entry.
+const SITE_MAP = [
+  ...['download', 'transcribe', 'ai-prompts', 'rss', 'formats', 'cookies', 'faq'].map((page) => [`https://vidbee.org/docs/${page}/`, `${HELP}/${page}/`]),
+  ['https://vidbee.org/tools/', `${HELP}/tools/`],
+  ['https://vidbee.org/supported-sites/', `${HELP}/supported-sites/`],
+  ['"https://vidbee.org/"', `"${HELP}/"`],
+  ['"https://vidbee.org/download/"', `"${HELP}/"`],
+  ['SHARE_TARGET_URL = "https://vidbee.org"', `SHARE_TARGET_URL = "${brand.siteUrl}"`],
+  ["VIDBEE_EXPORT_URL = 'https://vidbee.org'", `VIDBEE_EXPORT_URL = '${brand.siteUrl}'`],
+  ['team@vidbee.org', brand.supportEmail],
+  ['subject=VidBee%20feedback', `subject=${NAME}%20feedback`],
+  ["'vidbee-diagnostics.txt'", "'smartviddownloader-diagnostics.txt'"]
+]
 
 // Technical identifiers that contain the upstream name and must survive: links (repo / issue tracker attribution,
 // feedback mail), HTTP headers and user agents, on-disk folder names (existing data and the CLI/extension handshake),
@@ -35,6 +52,7 @@ const PROTECT = [
 export function renameText(text) {
   const kept = []
   let out = text
+  for (const [from, to] of SITE_MAP) out = out.replaceAll(from, to)
   for (const re of PROTECT) out = out.replace(re, (m) => `\u0000${kept.push(m) - 1}\u0000`)
   out = out.replace(word, NAME)
   return out.replace(/\u0000(\d+)\u0000/g, (_m, i) => kept[Number(i)])
@@ -110,6 +128,44 @@ class AiStore {` },
     find: `[\`\${safeTitle} via ${NAME}.\${format}\`, `,
     replace: `[\`\${safeTitle} via ${NAME}.\${format}\`, \`\${safeTitle} via ${UP}.\${format}\`, `
   })),
+  // About pages (both apps): upstream's promotion is removed. That is its author's other products (lmspeed, clipii), the
+  // share-to-X/Facebook card, "follow the developer", the GitHub repo button and the update checks, which compare against
+  // upstream's releases and send people to upstream's download page. SmartVidDownloader updates itself on the server.
+  // Attribution stays: the About text ends with "Based on the open-source VidBee project (MIT License)".
+  ...[
+    { file: '/renderer/src/pages/About.tsx', q: "'" },
+    { file: '/web/src/components/pages/about-page.tsx', q: '"' }
+  ].flatMap(({ file, q }) => [
+    { file, find: new RegExp(String.raw`\s*<div className="grid gap-4 sm:grid-cols-2">\s*\{OTHER_PRODUCTS\.map\(\(product\) => \([\s\S]*?\)\)\}\s*</div>`), replace: '' },
+    { file, find: new RegExp(String.raw`\s*<Card>\s*<CardHeader>\s*<CardTitle>\{t\(${q}about\.shareTitle${q}\)\}</CardTitle>[\s\S]*?</Card>`), replace: '' },
+    { file, find: new RegExp(String.raw`\s*<Button asChild size="sm" variant="outline">\s*<a\s+aria-label=\{t\(${q}about\.actions\.openRepo${q}\)\}[\s\S]*?</Button>`), replace: '' }
+  ]),
+  { file: '/renderer/src/pages/About.tsx', find: '{isStoreManaged === false && updateReady.ready ? (', replace: '{false ? (' },
+  { file: '/renderer/src/pages/About.tsx', find: "{isStoreManaged === false && latestVersionState?.status === 'available' ? (", replace: '{false ? (' },
+  { file: '/renderer/src/pages/About.tsx', find: '{shouldShowCheckUpdates ? (', replace: '{false ? (' },
+  { file: '/renderer/src/pages/About.tsx', find: /<div className="flex items-center justify-between gap-4 px-6 py-3">\s*<div className="min-w-0 space-y-1">\s*<p className="font-medium leading-none">\{t\('about\.autoUpdateTitle'\)\}<\/p>[\s\S]*?\) : null\}\s*<\/div>\s*<ItemSeparator \/>\s*/, replace: '' },
+  // The "Changelog" button next to the download engine's version row now opens the engine's own release notes (as in the web edition).
+  { file: '/renderer/src/pages/About.tsx', find: 'href={withDesktopUtm(changelogUrl)}', replace: 'href="https://github.com/yt-dlp/yt-dlp/releases"' },
+  { file: '/web/src/components/pages/about-page.tsx', find: '{latestVersionState?.status === "available" ? (', replace: '{false ? (' },
+  { file: '/web/src/components/pages/about-page.tsx', find: /\s*<Button\s+className="gap-2"\s+onClick=\{handleCheckForUpdates\}[\s\S]*?<\/Button>/, replace: '' },
+  { file: '/web/src/components/pages/about-page.tsx', find: /\s*\{\s*icon: FileText,[\s\S]*?external: true,\s*\},/, replace: '' },
+  // Every upstream website URL the desktop code builds ("/", "/download/", "/changelog/") becomes the Help site.
+  { file: '/renderer/src/lib/url.ts', find: 'return new URL(localizedPath, VIDBEE_ORIGIN).toString()', replace: `void localizedPath\n  void VIDBEE_ORIGIN\n  return '${HELP}/'` },
+  // The web edition's Tools page footer pointed at upstream's online tools: it now explains these tools in the Help site.
+  {
+    file: '/web/src/components/pages/tools-page.tsx',
+    find: /\{t\("webTools\.more", \{ defaultValue: "More online tools:" \}\)\}\{" "\}\s*<a className="underline" href="[^"]*"([^>]*)>\s*vidbee\.org\/tools\s*<\/a>/,
+    replace: `{t("webTools.more", { defaultValue: "How these tools work:" })}{" "}\n\t\t\t\t\t<a className="underline" href="${HELP}/tools/"$1>\n\t\t\t\t\t\t{t("webTools.moreLink", { defaultValue: "SmartVidDownloader Help" })}\n\t\t\t\t\t</a>`
+  },
+  // The web edition ships no favicon link or install manifest of its own (browsers fell back to /favicon.ico at the site root).
+  { file: '/web/src/routes/__root.tsx', find: /(href: appCss,\s*\},)/, replace: '$1\n\t\t\t{ rel: "icon", href: `${import.meta.env.BASE_URL}favicon.ico` },\n\t\t\t{ rel: "manifest", href: `${import.meta.env.BASE_URL}manifest.json` },' },
+  // The in-app guide links to the Help site by its root-relative path; the markdown renderer only lets http(s) and mailto links through.
+  { file: '/web/src/components/pages/markdown-view.tsx', find: '/^(https?:|mailto:)/i.test(href)', replace: `/^(https?:|mailto:|${HELP.replaceAll('/', '\\/')}\\/)/i.test(href)` },
+  // Problem reports go to SmartVid support, not to upstream's public issue tracker (which would also publish the user's diagnostics).
+  { file: '/ui/src/components/ui/feedback-link-buttons.tsx', find: /\{\s*icon: Github,\s*label: t\('about\.resources\.githubIssues'\),\s*href: githubUrl,\s*group: 'feedback'\s*\},\s*/, replace: '' },
+  { file: '/kernel/KernelPreparationScreen.tsx', find: 'href={issueUrl}', replace: 'href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`${SUPPORT_SUBJECT} download engine`)}&body=${encodeURIComponent(errorReport.slice(0, 1500))}`}' },
+  { file: '/kernel/KernelPreparationScreen.tsx', find: '<Github />', replace: '{null}' },
+  { file: '/kernel/KernelPreparationScreen.tsx', find: '\nexport ', replace: `\nconst SUPPORT_EMAIL = ${JSON.stringify(brand.supportEmail)}\nconst SUPPORT_SUBJECT = ${JSON.stringify(NAME)}\nexport ` },
   // SmartVid gate (backend/services/vidbeeProxy.js): an expired session (401) or a stopped service (502) answers API calls
   // with plain text + `X-SmartVid-Reconnect: 1`, which upstream's IPC calls (web-shim.js → fetch) would only show as errors.
   // Ask the embedding page (MediaHubPage) to start a new session and reload this frame; opened on its own, just reload
@@ -208,6 +264,26 @@ export function rebrandLocale(text, lang) {
   return JSON.stringify(json)
 }
 
+// Files the apps copy verbatim from their public/ folders: the logo, favicon and the web app's install manifest.
+const ICON_FILES = ['app-icon.png', 'logo192.png', 'logo512.png', 'favicon.ico']
+
+/** Overwrite upstream's logo files in a finished build output with SmartVid's (only files the build actually has), and name the web manifest. */
+export function brandPublicFiles(outDir) {
+  // TanStack Start builds the browser files into <outDir>/client (and the server into <outDir>/server): brand whichever exist.
+  for (const dir of new Set([outDir, path.join(outDir, 'client'), path.join(path.dirname(outDir), 'client')])) {
+    for (const name of ICON_FILES) {
+      if (fs.existsSync(path.join(dir, name))) fs.copyFileSync(path.join(here, 'icons', name), path.join(dir, name))
+    }
+    // The starter template's own logos (unused by the app) are not shipped.
+    for (const name of ['tanstack-circle-logo.png', 'tanstack-word-logo-white.svg']) fs.rmSync(path.join(dir, name), { force: true })
+    const manifest = path.join(dir, 'manifest.json')
+    if (fs.existsSync(manifest)) {
+      const json = JSON.parse(fs.readFileSync(manifest, 'utf8'))
+      fs.writeFileSync(manifest, `${JSON.stringify({ ...json, short_name: NAME, name: NAME, theme_color: '#050505', background_color: '#050505' }, null, 2)}\n`)
+    }
+  }
+}
+
 /** Vite plugin for the renderer build. */
 export function vitePlugin() {
   let outDir
@@ -215,6 +291,11 @@ export function vitePlugin() {
     name: 'vidbee:brand',
     enforce: 'pre',
     configResolved(c) { outDir = c.build.outDir },
+    // The "Made with …" logo on share cards and diagram exports is imported as an inlined PNG: serve SmartVid's mark instead.
+    load(id) {
+      if (!enabled || !/\/packages\/ui\/src\/assets\/vidbee-logo\.png\?inline$/.test(id)) return null
+      return `export default ${JSON.stringify(`data:image/png;base64,${fs.readFileSync(path.join(here, 'icons/app-icon.png')).toString('base64')}`)}`
+    },
     transform(code, id) {
       const file = id.split('?')[0]
       if (!enabled || !isBranded(file)) return null
@@ -223,9 +304,11 @@ export function vitePlugin() {
     },
     transformIndexHtml(html) { return enabled ? renameText(html) : html },
     closeBundle() {
+      if (!enabled || !outDir) return
       // public/web-shim.js is copied verbatim (notification fallback title).
-      const shim = outDir && path.join(outDir, 'web-shim.js')
-      if (enabled && shim && fs.existsSync(shim)) fs.writeFileSync(shim, fs.readFileSync(shim, 'utf8').replace(/'VidBee'/g, JSON.stringify(NAME)))
+      const shim = path.join(outDir, 'web-shim.js')
+      if (fs.existsSync(shim)) fs.writeFileSync(shim, fs.readFileSync(shim, 'utf8').replace(/'VidBee'/g, JSON.stringify(NAME)))
+      brandPublicFiles(outDir)
     }
   }
 }

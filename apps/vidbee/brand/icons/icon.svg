@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="SmartVidDownloader">
+  <rect width="512" height="512" rx="112" fill="#d4ec4f"/>
+  <path d="M154 128 L376 256 L154 384 Z" fill="#050505"/>
+  <rect x="408" y="72" width="40" height="40" fill="#050505"/>
+</svg>

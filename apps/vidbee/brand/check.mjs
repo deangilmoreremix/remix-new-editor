@@ -19,7 +19,7 @@ const walk = (d) => {
     else if (isBranded(p)) files.push(p)
   }
 }
-for (const d of ['apps/desktop/src', 'packages', 'skills']) walk(path.join(root, d))
+for (const d of ['apps/desktop/src', 'apps/web/src', 'packages', 'skills']) walk(path.join(root, d))
 
 let changed = 0
 const left = []
