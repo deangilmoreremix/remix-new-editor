@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { renderSmartSocialHtml, smartsocialHead, SMARTSOCIAL_SCREENS, SMARTSOCIAL_FEATURES, SMARTSOCIAL_NAME, SMARTSOCIAL_OPEN_URL, SMARTSOCIAL_ICONS, SMARTSOCIAL_MARK } from '../components/guides/renderSmartSocial.js';
+import { renderSmartSocialHtml, smartsocialHead, SMARTSOCIAL_SCREENS, SMARTSOCIAL_FEATURES, SMARTSOCIAL_NAME, SMARTSOCIAL_OPEN_URL, SMARTSOCIAL_ICONS, SMARTSOCIAL_MARK, SMARTSOCIAL_LOGO } from '../components/guides/renderSmartSocial.js';
 import { mountSmartSocialPage } from '../components/guides/mountSmartSocialPage.js';
 
 describe('SmartSocial public page', () => {
@@ -35,6 +35,16 @@ describe('SmartSocial public page', () => {
     const hrefs = [...document.head.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]')].map((l) => l.getAttribute('href'));
     expect(hrefs).not.toContain('/favicon.ico');
     expect(hrefs).toContain('/smartsocial/icon-192.png');
+  });
+  it('the header uses the supplied logo file, which exists and is a transparent PNG', () => {
+    expect(SMARTSOCIAL_LOGO).toBe('/smartsocial/logo.png');
+    const file = path.join(process.cwd(), 'public', SMARTSOCIAL_LOGO);
+    expect(fs.existsSync(file)).toBe(true);
+    const buf = fs.readFileSync(file);
+    expect(buf.subarray(1, 4).toString()).toBe('PNG');
+    expect(buf[25]).toBe(6); // PNG colour type 6 = RGBA
+    expect(html).toContain('src="/smartsocial/logo.png"');
+    expect(fs.existsSync(path.join(process.cwd(), 'public/smartsocial/logo-light.png'))).toBe(true);
   });
   it('head has a canonical URL for the origin', () => {
     expect(smartsocialHead('https://smartvid.app/').canonical).toBe('https://smartvid.app/smartsocial/');
