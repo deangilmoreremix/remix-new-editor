@@ -99,7 +99,10 @@
     "Sound check goes further: it also says how steady your voice is and marks any stretch that is much quieter than the rest, and you can download your original recording or just the sound as a .wav, all made in your browser.",
     "Captions timing: if the words show a little early or late, press 0.5 s earlier or 0.5 s later (up to 5 seconds) and every caption line and the speech coach's word times move together.",
     "Finishing touches for sound (Edit, Audio): mild steady-noise reduction, a clearer-voice curve, an even-out for loud and quiet words, fade in and fade out, and turning the sound off for chosen seconds. They run in your browser with FFmpeg when you press Apply, and loudness (if you chose it) is set last.",
-    "Finishing touches for the picture (Edit, Look): sharpen, shadows and highlights, even out the exposure, reduce grain and a mild steady for shaky shots. These are ordinary filters, not AI, and skin smoothing is not offered."
+    "Finishing touches for the picture (Edit, Look): sharpen, shadows and highlights, even out the exposure, reduce grain and a mild steady for shaky shots. These are ordinary filters, not AI, and skin smoothing is not offered.",
+    "Email kit: nine branded email templates, copy HTML, .html download and a mail-merge file, with no sending from our servers",
+    "Domain health check (SPF, DKIM, DMARC, MX, website certificate, RDAP registration) and contact data quality check",
+    "Free AI (on this device) section for drafts, voiceover and captions in your browser"
   ],
   "featureExplanations": [
     {
@@ -535,6 +538,34 @@
       "whyToUse": "Fine-tune any design by hand: add a badge, a second line, a logo in a different place, without a separate design tool.",
       "inputRequired": "A recorded video. A picture item needs the prospect to have that picture.",
       "restrictions": "Up to 12 items. The items are the same for every prospect (their words and pictures change); you cannot give one prospect different items. The design's own text and shapes cannot be moved, only what you add on top. A picture item is left out for a prospect who has no such picture, and the list says so. It loads a small editing library only when you turn editing on."
+    },
+    {
+      "feature": "Email kit",
+      "explanation": "Tabs: 'Email templates', 'Domain health' and 'Contact data quality'. Templates are Personalized business intro, Sales outreach, Follow-up sequence (4 steps), Video outreach email, Promotional newsletter, Customer reactivation, Lead nurturing sequence (5 steps), Appointment booking and Marketing proposal follow-up. Under 'Brand and sample contact' set business name, logo URL, background colour, footer, sample first name and company, thumbnail URL and your name; the preview updates. Copy the HTML or use 'Download .html' or the mail-merge file.",
+      "whyToUse": "Send a personal-looking email around your video without building one by hand.",
+      "inputRequired": "Your brand details and a sample contact.",
+      "restrictions": "Nothing here sends mail from our servers: paste the finished email or the mail-merge file into your own email tool. Multi-step sequences list the delay in days between steps for you to schedule yourself."
+    },
+    {
+      "feature": "Domain health check",
+      "explanation": "Enter your sending domain on the 'Domain health' tab. It checks SPF, DKIM, DMARC and MX records, the website certificate and the domain registration (RDAP) and lists what to fix.",
+      "whyToUse": "Catch setup gaps before sending a campaign.",
+      "inputRequired": "A domain name; you must be signed in.",
+      "restrictions": "It reports readiness from public settings. It cannot say whether mail will reach the inbox or the spam folder. DKIM can only be confirmed for the selectors it tries."
+    },
+    {
+      "feature": "Contact data quality",
+      "explanation": "Paste email addresses (separated by spaces, commas or new lines) on the 'Contact data quality' tab to see invalid, duplicate or risky entries.",
+      "whyToUse": "Clean a list before you send.",
+      "inputRequired": "Pasted email addresses.",
+      "restrictions": "It checks the format and patterns only; it does not confirm that a mailbox exists."
+    },
+    {
+      "feature": "Free AI (on this device)",
+      "explanation": "The same on-device section as in the Personalizer: drafts, voiceover and captions in your browser, after you agree to a small model download; without it, built-in rules are used.",
+      "whyToUse": "Draft email copy and captions without a hosted AI.",
+      "inputRequired": "A device able to run the model, for model-based output.",
+      "restrictions": "Drafts need review. Falls back to built-in rules if the model cannot run."
     }
   ],
   "howToUse": "1. Open Video Outreach at #/outreach. 2. Record (or upload) your video with a two-second pause at the start. 3. Clone your voice (tick 'This is my own voice') or pick a stock voice, write the greeting and click Generate greeting. 4. Write the header, message and booking button. 5. Upload a CSV of contacts or add them one by one. 6. Click Generate campaign and confirm. 7. Copy each personal link or download the CSV of links and send them. 8. Open Campaigns to see who watched and clicked.",
@@ -545,7 +576,9 @@
     "Page: write the header and message, your details and the booking button.",
     "Prospects: add a CSV (LinkedIn URL column optional), Lead Finder leads, or one at a time.",
     "Generate & share: generate, then send each prospect their link by email, Gmail or LinkedIn.",
-    "Back on Videos, open any dynamic video again and see who watched and clicked."
+    "Back on Videos, open any dynamic video again and see who watched and clicked.",
+    "Optional: open the Email kit, pick a template, set your brand under 'Brand and sample contact', then copy the HTML or download the .html or mail-merge file.",
+    "Optional: run 'Domain health' for your sending domain and clean your list on 'Contact data quality'."
   ],
   "gettingStarted": [
     "Add your MuAPI key in Settings > API keys first: cloning and speech use it.",
@@ -617,7 +650,9 @@
     "A published video page per campaign",
     "A voiced greeting per contact",
     "A personal link per contact, and a CSV of links",
-    "Views, plays and clicks per contact"
+    "Views, plays and clicks per contact",
+    "Branded email HTML, .html download and mail-merge file",
+    "Domain health and contact quality reports"
   ],
   "limitations": [
     "Voice cloning and per-contact greetings need your own MuAPI key and use its credit.",
@@ -637,7 +672,8 @@
     "Prospect research is saved to your account, but the campaign draft (contacts, recording, settings) is kept in this browser, so another device sees a campaign’s approvals only when it has the same campaign.",
     "Speech coach needs captions made after it was added; older captions keep only sentences, so it asks you to make them again. Word times are estimates from the speech model, which sometimes leaves out an \"um\". Cut history for Undo lasts until you leave the page.",
     "The audio-only download is speech quality (16 kHz mono) of the whole recording, not of your edited cut, and it is not a replacement for the full export.",
-    "Noise reduction is mild (a steady hum or fan, not other voices), steady crops a little and is not a professional stabilizer, and sound edits are not previewed before you press Apply."
+    "Noise reduction is mild (a steady hum or fan, not other voices), steady crops a little and is not a professional stabilizer, and sound edits are not previewed before you press Apply.",
+    "The email kit does not send mail; the domain health check shows readiness, not inbox placement."
   ],
   "limitationDetails": [
     {
@@ -732,6 +768,18 @@
     {
       "question": "How many prospects can I research at once?",
       "answer": "A quick read takes up to 50 new websites in one run (a longer list runs in several rounds, because the browser keeps 60 research profiles), a few at a time; a long run has not been timed on a real list yet, you can stop it at any time, and anything that fails can be retried. Deep and Complete profile reads use paid worker time and stay at 30 per run. Campaign review lists the prospects that still need something and downloads them as a CSV."
+    },
+    {
+      "question": "Does Video Outreach send the emails?",
+      "answer": "No. The email kit gives you HTML and a mail-merge file to use in your own email tool; nothing is sent from our servers."
+    },
+    {
+      "question": "Does the domain health check tell me if my emails will land in the inbox?",
+      "answer": "No. It checks SPF, DKIM, DMARC, MX, the certificate and registration, so it shows readiness, not inbox placement."
+    },
+    {
+      "question": "Do I need to sign in for the domain check?",
+      "answer": "Yes. The panel asks you to sign in to run it."
     }
   ],
   "glossary": [
@@ -793,12 +841,17 @@
     "src/lib/outreach/captionTiming.js",
     "src/lib/outreach/finishFilters.js",
     "src/lib/outreach/thumbnail.js",
-    "src/features/personalization/components/social-publishing/thumbnail/designer/personalized/outreachBridge.ts"
+    "src/features/personalization/components/social-publishing/thumbnail/designer/personalized/outreachBridge.ts",
+    "src/components/emailMarketing/EmailKitPanel.tsx",
+    "src/lib/emailMarketing/emailTemplates.ts",
+    "src/lib/emailMarketing/domainCheck.ts",
+    "src/lib/emailMarketing/contactQuality.ts",
+    "src/components/freeAI/FreeAiPanel.tsx"
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Written from the studio, draft, watch page and publish sources; steps rendered in a local dev build. A real voice clone and publish were not run.",
-    "verifiedAt": "2026-11-15",
+    "evidence": "Written from the studio, draft, watch page and publish sources; steps rendered in a local dev build. A real voice clone and publish were not run. Added the email kit and Free AI section (read their source).",
+    "verifiedAt": "2026-12-17",
     "verifiedBy": "Code review (LLM-assisted)"
   }
 }

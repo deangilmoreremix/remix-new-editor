@@ -254,7 +254,7 @@
         "name": "Campaign Studio",
         "route": "campaign",
         "shortDescription": "Pick a goal, get 4 on-brand concepts and creatives for up to 8 platforms.",
-        "features": 10,
+        "features": 12,
         "thumbnail": "/guides/campaign-studio/overview.webp"
       },
       {
@@ -301,7 +301,7 @@
         "name": "Lead Finder",
         "route": "leadfinder",
         "shortDescription": "Search local businesses by niche and location and save them as leads.",
-        "features": 18,
+        "features": 22,
         "thumbnail": "/guides/lead-finder/overview.webp"
       },
       {
@@ -317,7 +317,7 @@
         "name": "Personalizer",
         "route": "personalizer",
         "shortDescription": "Make a video for each business in four guided steps, with help on every control.",
-        "features": 20,
+        "features": 23,
         "thumbnail": "/guides/personalizer/overview.webp"
       },
       {
@@ -381,7 +381,7 @@
         "name": "Video Outreach",
         "route": "outreach",
         "shortDescription": "Record once, greet every contact by name in your own voice, and add a booking button.",
-        "features": 66,
+        "features": 70,
         "thumbnail": "/guides/video-outreach/overview.webp"
       },
       {
