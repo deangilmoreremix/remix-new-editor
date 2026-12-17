@@ -163,12 +163,14 @@ Choose the customer voice, the microphone, the default difficulty and whether th
 
 ## How to use it
 
-1. Open #/smartsales.
-2. Pick an industry, objection and difficulty.
-3. Press Start call.
-4. Reply to the customer.
-5. End the call and read the scorecard.
-6. Open Progress to see your trend.
+1. Open the SmartSales AI tab (/studio/smartsales). If it shows an upgrade prompt, SmartSales AI is not part of your account yet.
+2. You land on Free Practice ("Ready for a call?"). Choose an industry, the kind of customer (their objection) and a difficulty.
+3. Press Start call. The customer speaks first.
+4. Reply by typing, or press Speak your reply to use the microphone. Press Show hint if you are stuck.
+5. Press End call when you are finished. A coaching report shows your score and what to practise next.
+6. Open Progress to see every call you have saved on this device, with trends and your best score.
+7. To learn first, open Academy (22 lessons). To drill one objection, open Library (25 industries, 12 objections), then practise it in Free Practice.
+8. For an AI model on your own device, open Local AI and agree to the one-time model download. For live AI customers, open Advanced AI and click Start Advanced AI. The first start can take up to a minute.
 
 ## Inputs
 
@@ -211,21 +213,17 @@ Practice answering It is too expensive for us before a real call.
 
 ## FAQ
 
-**Does Free practice cost credits?**
+**How do I use SmartSales AI?**
 
-No. It runs on your device and sends nothing anywhere.
+Open Free Practice, choose an industry, a customer type and a difficulty, press Start call, reply by typing or speaking, then press End call to read your coaching report. Progress shows your history.
 
-**Do I sign in separately?**
+**Do I need an API key?**
 
-No. SmartSales AI opens with your SmartVideo account.
+Not for Free Practice, Local AI, Academy, Library or Progress. Advanced AI uses your own OpenAI key from your SmartVideo API settings.
 
-**Whose AI key does the Advanced AI call use?**
+**Why does Advanced AI take a while to start?**
 
-Your own. SmartVideo never falls back to a shared key.
-
-**Does it contact real prospects?**
-
-No. Every call is practice. Nothing is sent to a real person.
+It runs on a separate server that starts only when you click Start Advanced AI, so the first start can take up to a minute.
 
 ## Tips
 
