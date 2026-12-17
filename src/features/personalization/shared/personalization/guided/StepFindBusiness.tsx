@@ -13,6 +13,7 @@ import type { BusinessOwnership, DiscoveredAsset } from '../types'
 import { DiscoveredAssetGrid, discoveredAssetDisplayUrl, type DiscoveredAssetDropZone } from '../DiscoveredAssetGrid'
 import { DiscoveryDepthControl } from '../DiscoveryDepthControl'
 import { BulkDiscoveryPanel } from '../BulkDiscoveryPanel'
+import { DiscoveryIntelPanel } from '../../../../../components/bizintel/discovery/DiscoveryIntelPanel'
 import { BusinessPreview } from './BusinessPreview'
 import { FoundBusinessCard, type ReadyItem } from './FoundBusinessCard'
 import { FoundBusinessRow } from './FoundBusinessRow'
@@ -357,6 +358,7 @@ export function StepFindBusiness({
           </div>
         )}
         {!isAnonymous && businessSearchResults.length > 1 && (
+        {businessSearchResults.length > 1 && <DiscoveryIntelPanel businesses={businessSearchResults} radiusMiles={searchRadius} location={searchLocation} niche={searchNiche} accent="#d9ff00" />}
           <BulkDiscoveryPanel renderPreview={(a) => <BusinessPreview name={a.name} plan={a.plan} prep={a.prep} />} roles={bulkRoles} video={ctx.previewVideo} results={businessSearchResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} onOpenBusiness={(id, opts) => selectClient?.(id, { withPhotos: true, preferred: opts.preferred })} colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }} />
         )}
       </div>

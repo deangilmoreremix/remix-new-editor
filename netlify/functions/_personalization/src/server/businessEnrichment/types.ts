@@ -35,6 +35,8 @@ export interface BusinessEnrichment {
   notes: string[]
   /** Observations about how the business does business online (form, booking, video, site quality). */
   siteSignals?: import('./siteSignals').SiteSignals
+  /** Products/services/prices, offers, testimonials, FAQs, CTAs, headlines and blog/feed links read from the pages visited. Discovered, each with its source page. */
+  siteContent?: import('../../lib/bizintel/discovery/siteContent').SiteContent
   /** When this result was produced (ISO). Lets the UI say how fresh it is; set by the enrichment run. */
   enrichedAt?: string
 }
