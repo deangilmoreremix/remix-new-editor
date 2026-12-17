@@ -4,6 +4,7 @@ import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { discoveredVariables } from '../profileSuggestions'
 import { C, badgeStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle } from './tokens'
 import { profileFromClient } from '../registry/variableRegistry'
+import { usePlanSelection, withFeaturedItem } from '../planUiStore'
 import {
   LANGUAGE_NAMES, LocalTranslationEngine, TranslationError, defaultConfirmDownload, transformersLoader, verifiedPairs, type LangCode, type TranslateResult,
 } from '../localAI/translation/LocalTranslationEngine'
@@ -15,7 +16,8 @@ import {
  */
 export function TranslatePanel({ defaultOpen = false }: { defaultOpen?: boolean } = {}): React.JSX.Element {
   const { clientForm = {}, discoveredProfile = null } = useDemoPersonalize()
-  const profile = useMemo(() => profileFromClient(clientForm, discoveredVariables(discoveredProfile, clientForm)), [clientForm, discoveredProfile])
+  const [featured] = usePlanSelection()
+  const profile = useMemo(() => profileFromClient(clientForm, discoveredVariables(discoveredProfile, withFeaturedItem(clientForm as { productService?: string }, featured) as never)), [clientForm, featured, discoveredProfile])
   const engine = useRef<LocalTranslationEngine | null>(null)
   const pairs = useMemo(() => verifiedPairs(), [])
   const sources = useMemo(() => [...new Set(pairs.map((p) => p.from))], [pairs])

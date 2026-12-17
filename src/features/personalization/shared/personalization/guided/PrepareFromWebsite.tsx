@@ -15,7 +15,7 @@ import { VideoChangeNotice } from './VideoChangeNotice'
 import { deriveVideoRoles, type VideoRoleId, endScreenPlan, suggestForRoles, type EndScreenPlan, type RoleSuggestion } from '../roleSuggestions'
 import { setSpokenScriptDraft } from './SpokenPersonalizationPanel'
 import { researchedPalette } from '../researchHelpers'
-import { usePlanSelection, usePlanTone } from '../planUiStore'
+import { usePlanSelection, usePlanTone, withFeaturedItem } from '../planUiStore'
 import type { DiscoveredAsset } from '../types'
 import { aspectOf } from '../assetFit'
 import type { PreviewLayerKind } from '../preview/types'
@@ -31,6 +31,8 @@ export function PrepareFromWebsite({ onEditAsset, colors }: {
     discoveredAssets = [], discoveredProfile = null, importDiscoveredAssets, deleteLibraryAsset,
   } = ctx
   const layers = previewSettings.layers
+  // What the customer featured (shared with the Business Overview and the plan below); declared first because the role suggestions read it too.
+  const [planSelection, setPlanSelection] = usePlanSelection()
 
   // "For this video": the video's own roles matched to what the business's website offers. Suggestions only.
   const roleRows = useMemo(() => {
@@ -42,11 +44,11 @@ export function PrepareFromWebsite({ onEditAsset, colors }: {
       hasVoiceover: (previewSettings.audioTracks ?? []).some((t) => t.kind === 'voiceover'),
     })
     return suggestForRoles(roles, {
-      assets: discoveredAssets, profile: discoveredProfile, client: clientForm,
+      assets: discoveredAssets, profile: discoveredProfile, client: withFeaturedItem(clientForm, planSelection),
       placed: { logo: Boolean(assets?.primaryLogo), products: (assets?.products?.length || 0) > 0 },
       brandColors: previewSettings.brandColors,
     })
-  }, [discoveredAssets, discoveredProfile, previewSettings.layers, previewSettings.showEndCard, previewSettings.audioTracks, previewSettings.brandColors, previewVideo?.kind, clientForm, assets?.primaryLogo, assets?.products?.length])
+  }, [discoveredAssets, discoveredProfile, previewSettings.layers, previewSettings.showEndCard, previewSettings.audioTracks, previewSettings.brandColors, previewVideo?.kind, clientForm, planSelection, assets?.primaryLogo, assets?.products?.length])
 
   const endScreen = useMemo(() => {
     if (discoveredAssets.length === 0 && !discoveredProfile) return null
@@ -64,7 +66,6 @@ export function PrepareFromWebsite({ onEditAsset, colors }: {
 
   // "Prepare this video": the chosen products and services, and the plan built from them.
   // Shared with the Business Overview, so a pick made there is the pick used here.
-  const [planSelection, setPlanSelection] = usePlanSelection()
   // Tone: the business's own words (extracted), a guess at their tone (inferred), and the tone a person chose.
   const [tone, setTone] = usePlanTone()
   // Permission to use a customer's words, per review. Never assumed, never remembered across a new run of the website.

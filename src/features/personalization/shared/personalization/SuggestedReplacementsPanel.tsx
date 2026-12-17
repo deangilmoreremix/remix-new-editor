@@ -8,6 +8,7 @@ import { useMemo, useState } from 'react'
 import { introOutroData, recommendAssets, suggestText, type SuggestedSection, type TextSuggestion } from './profileSuggestions'
 import type { BeamBusinessProfile } from './beamProfileContent'
 import type { DiscoveredAsset } from './types'
+import { usePlanSelection, withFeaturedItem } from './planUiStore'
 
 const SLOT_LABEL: Record<SuggestedSection, string> = {
   logo: 'Logo', products: 'Products and services', brand: 'Background and brand photos',
@@ -27,8 +28,11 @@ interface Props {
   colors: { cyan: string; muted: string; border: string }
 }
 
-export function SuggestedReplacementsPanel({ assets, profile, client, onUseAsset, onUseText, colors }: Props) {
+export function SuggestedReplacementsPanel({ assets, profile, client: formClient, onUseAsset, onUseText, colors }: Props) {
   const [used, setUsed] = useState<Set<string>>(new Set())
+  // What the customer featured wins over the form's (often auto-filled) product/service list.
+  const [featured] = usePlanSelection()
+  const client = useMemo(() => withFeaturedItem(formClient, featured), [formClient, featured])
   const recs = useMemo(() => recommendAssets(assets, { productService: client.productService, perSection: 2 }), [assets, client.productService])
   const texts = useMemo(() => suggestText(profile, client), [profile, client])
   const intro = useMemo(() => introOutroData(assets, profile), [assets, profile])

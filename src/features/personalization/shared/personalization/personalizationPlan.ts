@@ -372,7 +372,9 @@ export function buildPlan(ctx: PlanContext): PlanItem[] {
   // ── Text: the business's own words first, then plain templates over verified facts ──────
   // The featured item steers which benefits come first and whether a purchase or a booking action leads: the person's own list when they
   // typed one, else the product or service this plan features.
-  const featuredNames = (ctx.client.productService ?? '').trim() ? ctx.client.productService : [...chosenProducts, ...chosenServices].map((i) => i.name).filter(Boolean).slice(0, 1).join(', ')
+  const chosenFirst = [...chosenProducts, ...chosenServices].map((i) => i.name).filter(Boolean).slice(0, 1).join(', ')
+  // The item the customer featured wins over the form's product/service (often an auto-filled list of everything the site sells); with none featured the form's value is used.
+  const featuredNames = chosenFirst || ((ctx.client.productService ?? '').trim() ? ctx.client.productService : '')
   const own = suggestText(profile, { ...ctx.client, productService: featuredNames || undefined }, now)
   const ownText = (field: 'headline' | 'callToAction' | 'offer') => own.find((t) => t.field === field)
   const first = chosenProducts[0] ?? chosenServices[0]

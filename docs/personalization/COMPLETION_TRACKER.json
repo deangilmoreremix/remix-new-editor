@@ -2564,7 +2564,8 @@
       "acceptanceCriteria": "A catalog photo is tied to its product; the plan gives each product its own photo and never an unrelated one.",
       "behaviorTest": [
         "services/scrapling-worker/tests/test_business_extractor.py::test_assets_matching_catalog_images_get_product_names",
-        "src/shared/personalization/__tests__/personalizationPlan.test.ts::gives each selected product its own photo, in order, and never an unrelated one"
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::gives each selected product its own photo, in order, and never an unrelated one",
+        "src/features/personalization/shared/personalization/__tests__/selectedItemConsumers.test.tsx::the plan: the shelf’s own photos become its scenes and no copy names the desk"
       ],
       "entryPoint": [
         "associate_assets",

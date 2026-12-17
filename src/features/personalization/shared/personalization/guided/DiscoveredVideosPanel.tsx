@@ -7,6 +7,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
+import { firstFeaturedItem, usePlanSelection } from '../planUiStore'
 import type { BeamBusinessProfile } from '../beamProfileContent'
 import { approvalFor, discoveredVideos, recommendVideo, videoFit, videosForSelection, type DiscoveredVideo, type VideoPurpose } from '../discoveredVideos'
 import { importVideo, probeVideo, type VideoProbe } from '../videoImport'
@@ -33,7 +34,9 @@ export function DiscoveredVideosPanel({ profile }: { profile: BeamBusinessProfil
   const ctx = useDemoPersonalize() as ReturnType<typeof useDemoPersonalize> & { fitPreviewToVideo?: (url: string, fallback?: { durationSec?: number; aspectRatio?: string }) => void }
   const { clientForm, previewVideo, setPreviewVideo, approvedFootage, setApprovedFootage, previewSettings } = ctx
   const all = useMemo(() => discoveredVideos(profile), [profile])
-  const productService = (clientForm as { productService?: string }).productService
+  // The item this video is about: what the customer featured, else the form's value. One clip is recommended, so the first featured item.
+  const [featured] = usePlanSelection()
+  const productService = firstFeaturedItem(featured, (clientForm as { productService?: string }).productService)
   const selection = useMemo(() => videosForSelection(all, productService), [all, productService])
   const rec = useMemo(() => recommendVideo(profile, productService), [profile, productService])
   const [filter, setFilter] = useState<Filter>('suggested')

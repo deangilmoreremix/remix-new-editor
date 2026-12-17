@@ -7,7 +7,7 @@ import { TranscriptVariableEditor } from './TranscriptVariableEditor'
 import { useSpokenLine } from './useSpokenLine'
 import { discoveredVariables } from '../profileSuggestions'
 import { suggestSpeechScripts } from '../speechScripts'
-import { usePlanTone } from '../planUiStore'
+import { usePlanSelection, usePlanTone, withFeaturedItem } from '../planUiStore'
 import { LipSyncFromMix } from './LipSyncFromMix'
 import { DubFromMix } from './DubFromMix'
 
@@ -33,7 +33,10 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
   const { openSpeech, status } = useSpokenLine()
   const [tone] = usePlanTone()
   // Business details found on the website (product, service, offer, call to action, location) join the variables, never overriding what was typed.
-  const profile = useMemo(() => profileFromClient(clientForm as never, discoveredVariables(discoveredProfile, clientForm as never)), [clientForm, discoveredProfile])
+  // A product or service the customer featured is the item the spoken price, link and lines are about, ahead of the form's (often auto-filled) list.
+  const [featured] = usePlanSelection()
+  const aboutClient = useMemo(() => withFeaturedItem(clientForm as { productService?: string }, featured), [clientForm, featured])
+  const profile = useMemo(() => profileFromClient(clientForm as never, discoveredVariables(discoveredProfile, aboutClient as never)), [clientForm, aboutClient, discoveredProfile])
   useEffect(() => {
     const on = (e: Event) => { const t = (e as CustomEvent<string>).detail; if (typeof t === 'string') { setOpen(true); openSpeech(t) } }
     window.addEventListener('spoken-script-draft', on)
@@ -42,14 +45,14 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
   const businessName = String((clientForm as { businessName?: string }).businessName ?? '').trim()
   // Reviewable lines from the website's own facts, in the tone a person chose. Plain text: nothing is spoken until Generate in Smart Speech.
   const suggested = useMemo(() => {
-    const c = clientForm as { businessName?: string; productService?: string; offer?: string; website?: string; location?: string; phone?: string }
+    const c = aboutClient as { businessName?: string; productService?: string; offer?: string; website?: string; location?: string; phone?: string }
     return suggestSpeechScripts({
       business: c.businessName || discoveredProfile?.name || undefined,
       item: c.productService?.split(',')[0]?.trim() || discoveredProfile?.services?.[0]?.name || discoveredProfile?.products?.[0]?.name || undefined,
       offer: c.offer || (discoveredProfile?.offers ?? []).find((o) => !o.valid_until || Date.parse(o.valid_until) >= Date.now())?.text || undefined,
       website: c.website, location: c.location, phone: c.phone, slogan: discoveredProfile?.brand?.slogan ?? undefined, tone,
     })
-  }, [clientForm, discoveredProfile, tone])
+  }, [aboutClient, discoveredProfile, tone])
 
   return (
     <div data-testid="spoken-panel" style={{ ...panelStyle, padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
