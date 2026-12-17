@@ -78,6 +78,19 @@ describe('audit with a browser', () => {
     assert.ok(!perf.findings.some((f) => /99\/100/.test(f.text)));
   });
 
+  it('marks the score provisional when the browser measured nothing, and not when it did', async () => {
+    const refused = await runAudit(url(), { ...fakes, browser: async () => ({ errors: { desktop: 'The site answered the browser with HTTP 403', mobile: 'The site answered the browser with HTTP 403' }, blocked: [], lighthouse: [], lighthouseErrors: [] }), saveAsset: async () => true });
+    assert.equal(refused.partial, true);
+    assert.deepEqual(refused.missing.map((x) => x.id), ['performance', 'visual']);
+    const down = await runAudit(url(), { ...fakes, browser: async () => { throw new Error('browser worker is down'); }, saveAsset: async () => true });
+    assert.equal(down.partial, true);
+    const measured = await runAudit(url(), { ...fakes, browser: fakeBrowser(), saveAsset: async () => true });
+    assert.equal(measured.partial, false);
+    assert.deepEqual(measured.missing, []);
+    const plain = await runAudit(url(), { ...fakes });
+    assert.equal(plain.partial, false, 'no browser configured is a different, already-noted mode, not a refused one');
+  });
+
   it('matches the homepage run when Lighthouse wrote the address without the trailing slash', async () => {
     const home = url();
     const bare = home.replace(/\/$/, ''); // same address, written the other way

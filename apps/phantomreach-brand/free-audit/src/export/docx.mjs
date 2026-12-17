@@ -31,7 +31,7 @@ export async function docxBuffer(report, images = {}) {
   kids.push(para([run(`${m.url}  ·  ${m.date}`, { color: '52525B', size: 20 })]));
   kids.push(new Paragraph({ spacing: { before: 200, after: 200 }, shading: { type: ShadingType.CLEAR, fill: BRAND.lime, color: 'auto' }, children: [
     run(m.overall === null ? '  No score  ' : `  ${m.overall} / 100  `, { bold: true, size: 44, color: '000000' }),
-    run(m.overall === null ? '' : `  Grade ${m.grade}  `, { bold: true, size: 28, color: '000000' }),
+    run(m.overall === null ? '' : `  Grade ${m.grade}${m.partial ? ' (provisional)' : ''}  `, { bold: true, size: 28, color: '000000' }),
   ] }));
   kids.push(para(`${m.counts.fail} problems and ${m.counts.warn} improvements found.`));
 

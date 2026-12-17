@@ -260,6 +260,7 @@
     return h('section', { class: 'report' },
       h('div', { class: 'card hero' }, ring(r.overall, r.grade),
         h('div', { class: 'hero-t' }, h('h2', null, r.host), h('p', { class: 'muted' }, r.finalUrl),
+          r.partial ? h('p', null, h('span', { class: 'chip medium' }, 'Provisional'), ' ', (r.missing || []).map(function (x) { return x.title; }).join(' and ') + ' could not be measured, so this score covers the other checks only.') : null,
           h('p', null, h('strong', null, r.counts.fail + ' problems'), ' and ', h('strong', null, r.counts.warn + ' improvements'), ' found. Audited ' + date(r.startedAt) + ' in ' + Math.round(r.durationMs / 1000) + ' seconds.'),
           h('div', { class: 'actions noprint' },
             h('button', { class: 'btn ghost', onclick: function () { window.print(); } }, 'Print / save as PDF'),

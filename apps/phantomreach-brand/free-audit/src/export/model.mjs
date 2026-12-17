@@ -14,6 +14,7 @@ export function exportModel(report) {
     date: new Date(report.startedAt || Date.now()).toISOString().slice(0, 10),
     overall: report.overall,
     grade: report.grade,
+    partial: Boolean(report.partial),
     counts: report.counts || { fail: 0, warn: 0 },
     headline: cut(s.headline, 600),
     narrative: s.narrative && s.narrative.text ? String(s.narrative.text).slice(0, 2000) : '',

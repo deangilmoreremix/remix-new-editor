@@ -132,6 +132,8 @@ export async function runAudit(input, opts = {}) {
   const ORDER = [...CHECKS.map(([i]) => i), 'performance', 'visual', 'footprint'];
   categories.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 
+  // A browser was asked for but speed and look were not measured (refused page, browser down): the overall score is then over the other checks only.
+  const missing = browserRun ? ['performance', 'visual'].filter((id) => !categories.some((c) => c.id === id)).map((id) => ({ id, title: id === 'performance' ? 'Speed' : 'Look and mobile' })) : [];
   const scored = categories.filter((c) => c.score !== null);
   const wsum = scored.reduce((n, c) => n + c.weight, 0);
   const overall = wsum ? Math.round(scored.reduce((n, c) => n + c.score * c.weight, 0) / wsum) : null;
@@ -158,6 +160,7 @@ export async function runAudit(input, opts = {}) {
     business: (categories.find((c) => c.id === 'local') || {}).data || {},
     startedAt: new Date(started).toISOString(), durationMs: now() - started,
     overall, grade: gradeOf(overall),
+    partial: missing.length > 0, missing, // true: the score covers only the checks that could be measured, so read the grade as provisional
     categories: categories.map(({ id, title, score, weight, findings, data }) => ({ id, title, score, grade: gradeOf(score), weight, findings, data })),
     priorityFixes: fixes.slice(0, 12).map(({ rank, ...rest }) => rest),
     counts: { fail: fixes.filter((x) => x.severity === 'fail').length, warn: fixes.filter((x) => x.severity === 'warn').length },
