@@ -141,6 +141,8 @@ debug_signin.cjs
 # ...and the vendored Décroche docs poster (apps/decroche/docs), which upstream ships with its README
 !apps/decroche/docs/demo-poster.jpg
 !/public/occ-templates/thumbs/*.jpg
+# ...and the plain stand-in pictures the library blocks load (avatar, desk backdrop, share-sheet slides)
+!/public/hyperframes/blocks/assets/*.jpg
 # ...and the landing page's poster frames (personalized reels, caption looks, design looks); the clips' <img> posters 404 without them
 !/public/landing/**/*.jpg
 !/public/overlay-templates/thumbs/*.jpg

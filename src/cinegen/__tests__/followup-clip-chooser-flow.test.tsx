@@ -78,7 +78,7 @@ describe('Create follow-up opens the clip chooser in the Analytics tab', () => {
     await screen.findByTestId('followup-clip-chooser');
     const picksOf = () => within(screen.getByTestId('followup-picks')).getAllByRole('listitem').map((li) => li.getAttribute('data-testid'));
     const firstPicks = picksOf();
-    fireEvent.click(within(screen.getByTestId('followup-picks')).getAllByRole('button')[0]); // change the first brief's picks
+    fireEvent.click(within(screen.getByTestId('followup-picks')).getAllByRole('button', { name: /^Remove / })[0]); // change the first brief's picks
     const edited = picksOf();
     expect(edited).not.toEqual(firstPicks);
     const second = hooks.openFollowup!({ client: {}, original, followup: { interest: 'Pricing', interestType: 'pricing' } });
