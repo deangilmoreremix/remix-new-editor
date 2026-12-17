@@ -124,6 +124,21 @@ describe('audit with a browser', () => {
     assert.equal(plain.partial, false, 'no browser configured is a different, already-noted mode, not a refused one');
   });
 
+  it('counts a speed result with no score (Lighthouse failed, nothing else measured) as a missing measurement', async () => {
+    const home = url();
+    const base = fakeBrowser();
+    const browser = async (u) => {
+      const b = await base(u);
+      return { ...b, lighthouse: [], lighthouseErrors: [{ url: home, message: 'Timed out loading the page' }], desktop: { ...b.desktop, metrics: { ...b.desktop.metrics, bytes: 0, requests: 0, consoleErrors: [], failed: 0 } } };
+    };
+    const r = await runAudit(home, { ...fakes, browser, saveAsset: async () => true });
+    const perf = r.categories.find((c) => c.id === 'performance');
+    assert.equal(perf.score, null, 'only info lines, so no score');
+    assert.ok(perf.findings.some((f) => /Lighthouse could not score the homepage/.test(f.text)));
+    assert.equal(r.partial, true, 'the report must carry the provisional warning');
+    assert.deepEqual(r.missing.map((x) => x.id), ['performance']);
+  });
+
   it('matches the homepage run when Lighthouse wrote the address without the trailing slash', async () => {
     const home = url();
     const bare = home.replace(/\/$/, ''); // same address, written the other way

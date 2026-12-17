@@ -136,8 +136,8 @@ export async function runAudit(input, opts = {}) {
   const ORDER = [...CHECKS.map(([i]) => i), 'performance', 'visual', 'footprint'];
   categories.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 
-  // A browser was asked for but speed and look were not measured (refused page, browser down): the overall score is then over the other checks only.
-  const missing = browserRun ? ['performance', 'visual'].filter((id) => !categories.some((c) => c.id === id)).map((id) => ({ id, title: id === 'performance' ? 'Speed' : 'Look and mobile' })) : [];
+  // A browser was asked for but speed and look were not measured (refused page, browser down, or a category with only info lines such as "Lighthouse could not score the homepage", which has no score): the overall score is then over the other checks only.
+  const missing = browserRun ? ['performance', 'visual'].filter((id) => !categories.some((c) => c.id === id && c.score !== null)).map((id) => ({ id, title: id === 'performance' ? 'Speed' : 'Look and mobile' })) : [];
   const scored = categories.filter((c) => c.score !== null);
   const wsum = scored.reduce((n, c) => n + c.weight, 0);
   const overall = wsum ? Math.round(scored.reduce((n, c) => n + c.score * c.weight, 0) / wsum) : null;
