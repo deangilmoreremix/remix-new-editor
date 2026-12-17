@@ -8,10 +8,11 @@
  * passes the static gate in ../agent/codeGate.js, and it runs with browser
  * globals shadowed and only a whitelisted Remotion scope in reach.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { applyRenderCompat } from './hyperframes/renderCompat.js';
 import {
   AbsoluteFill, Sequence, Series, Loop, Freeze, Img, useCurrentFrame, useVideoConfig, interpolate, interpolateColors,
-  spring, Easing, random, delayRender, continueRender,
+  spring, Easing, random, delayRender, continueRender, useRemotionEnvironment,
 } from 'remotion';
 import { Video, Audio } from '@remotion/media';
 import { Lottie } from '@remotion/lottie';
@@ -104,10 +105,20 @@ export function CodeLayer({ layer }) {
       .finally(() => { if (handle !== null) continueRender(handle); });
     return () => { done = true; };
   }, [layer.code, layer.id, sandboxed, handle]);
+  // Masks the web renderer cannot paint (radial gradients, SVG masks) are re-expressed as raster masks after EVERY commit: a template may
+  // change its mask per frame (a growing hole), and an SVG one is decoded asynchronously, so the frame is held until it is ready.
+  // Only while rendering the video: the live preview is a real browser, which already paints them.
+  const fill = useRef(null);
+  const [tick, setTick] = useState(0);
+  const rendering = useRemotionEnvironment().isRendering;
+  useLayoutEffect(() => {
+    if (rendering && fill.current) applyRenderCompat(fill.current, { begin: () => delayRender(`Mask for ${layer.id}`), end: (h) => continueRender(h), rerun: () => setTick((t) => t + 1) });
+  });
+  void tick;
   if (!sandboxed || !Comp) return null;
   return (
     <Boundary id={layer.id} key={layer.code}>
-      <AbsoluteFill>
+      <AbsoluteFill ref={fill}>
         <Comp props={layer.props || {}} />
       </AbsoluteFill>
     </Boundary>

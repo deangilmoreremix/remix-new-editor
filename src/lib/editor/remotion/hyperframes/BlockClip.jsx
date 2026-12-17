@@ -12,14 +12,14 @@
  *  5. Emulate the HyperFrames runtime's clip visibility (data-start / data-duration on .clip).
  */
 import React, { useLayoutEffect, useRef } from 'react';
-import { useCurrentFrame, useVideoConfig, useDelayRender } from 'remotion';
+import { useCurrentFrame, useVideoConfig, useDelayRender, useRemotionEnvironment } from 'remotion';
 import { gsap } from 'gsap';
 import { TextPlugin } from 'gsap/TextPlugin';
 import { validateAssetUrl, stripUnsafeAttributes, validateOverrides } from './security.js';
 import { applyOverrides, stampHfIds } from './overrides.js';
 import { patchConfig, patchDataBlob } from './config.js';
 import { parseVariableDecls, resolveVariables, bindVariables } from './variables.js';
-import { applyRadialMasks } from './radialMask.js';
+import { applyRenderCompat, applyPseudoCompat } from './renderCompat.js';
 import { normalizeRel, computeWindows, childTime, instanceOverrides } from './nested.js';
 
 let cdnMapPromise;
@@ -516,6 +516,8 @@ export function BlockClip({ name, width, height, overrides, expectedSha256, proj
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const host = useRef(null);
+  const rendering = useRef(false);
+  rendering.current = useRemotionEnvironment().isRendering; // masks the web renderer cannot paint are only re-expressed while rendering the video (the preview is a real browser)
   const state = useRef({ tl: null });
   const { delayRender, continueRender } = useDelayRender();
   const handle = useRef(null);
@@ -614,7 +616,6 @@ export function BlockClip({ name, width, height, overrides, expectedSha256, proj
         state.current.bars = extractInsetBars(css);
         const styleEl = document.createElement('style'); styleEl.textContent = `.hf-hidden{visibility:hidden!important}.hf-off{display:none!important}${css}`; el.prepend(styleEl);
         convertVideos(el);
-        applyRadialMasks(el); // the web renderer ignores radial-gradient masks: re-expressed as SVG url() masks (radialMask.js)
         // Script-built nodes (innerHTML from block scripts) get the same relative-URL rebasing.
         const rebaseNode = (n) => { if (n.nodeType !== 1) return; for (const im of (n.tagName === 'IMG' ? [n] : n.querySelectorAll?.('img') || [])) if (!im.crossOrigin) im.crossOrigin = 'anonymous'; for (const a of ['src', 'poster', 'href']) { const v = n.getAttribute(a); if (v && !/^<|\s/.test(v)) { const r = rebaseUrl(v, base); if (r !== v) n.setAttribute(a, r); } } rebaseElementUrls(n, base); };
         observer = new MutationObserver((muts) => { for (const m of muts) { if (m.type === 'attributes') rebaseNode(m.target); else for (const n of m.addedNodes) rebaseNode(n); } });
@@ -669,6 +670,7 @@ export function BlockClip({ name, width, height, overrides, expectedSha256, proj
         state.current.blurs = rasterBlurShapes(el);
         state.current.rasters = rasterRadials(el);
         state.current.layers = explodeMultiGradients(el);
+        if (rendering.current) { applyPseudoCompat(el); applyRenderCompat(el); } // render-only compat for what the web renderer does not paint like a browser (renderCompat.js): ::before / ::after as real spans, stripes, paint order, radial / SVG masks
         await Promise.all([...el.querySelectorAll('img[data-hf-layer]')].map((i) => i.decode().catch(() => {})));
         state.current.videos = collectVideos(el);
         if (state.current.videos.length) await paintVideos(state.current.videos, frame / fps);

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseRadialMask, radialMaskCanvasPlan } from '../radialMask.js';
+import { parseRadialMask, radialMaskCanvasPlan, parseRepeatingLinear } from '../renderCompat.js';
 
 describe('radial-gradient mask to SVG', () => {
   it('parses the starfield mask (circle 230px, stops beyond the ending shape)', () => {
@@ -28,5 +28,20 @@ describe('radial-gradient mask to SVG', () => {
     const p = radialMaskCanvasPlan('radial-gradient(230px, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 230px, rgb(0, 0, 0) 653px)', 1920, 1080);
     expect(p.last).toBe(653); expect(p.squash).toBe(1);
     expect(p.stops[1].offset).toBeCloseTo(230 / 653); expect(p.stops[2].offset).toBe(1);
+  });
+});
+
+describe('repeating-linear-gradient parsing (ruled paper)', () => {
+  it('parses a computed stripe gradient', () => {
+    const g = parseRepeatingLinear('repeating-linear-gradient(180deg, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 86px, rgba(201, 183, 149, 0.7) 86px, rgba(201, 183, 149, 0.7) 88.5px)');
+    expect(g.angle).toBe(180); expect(g.period).toBe(88.5);
+    expect(g.stops.map((s) => s.pos)).toEqual([0, 86, 86, 88.5]);
+  });
+  it('keywords, missing positions and unsupported forms', () => {
+    expect(parseRepeatingLinear('repeating-linear-gradient(to right, red 0px, blue 10px)').angle).toBe(90);
+    expect(parseRepeatingLinear('repeating-linear-gradient(to top right, red 0px, blue 10px)')).toBeNull();
+    expect(parseRepeatingLinear('repeating-linear-gradient(45deg, red, blue)')).toBeNull(); // last stop needs a length: nothing to repeat
+    expect(parseRepeatingLinear('linear-gradient(red, blue)')).toBeNull();
+    expect(parseRepeatingLinear('repeating-linear-gradient(0deg, red 0%, blue 10%)')).toBeNull(); // computed values are px
   });
 });
