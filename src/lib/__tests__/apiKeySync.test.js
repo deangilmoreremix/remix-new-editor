@@ -301,6 +301,20 @@ describe('keys that are only held for a tab', () => {
   });
 });
 
+describe('a key removed in another tab', () => {
+  it('is not put back on the account by a tab that still holds its own copy', async () => {
+    await manager.setMuapiKey(KEY_A); await flush(); // this tab synced and holds the key
+    // The OTHER tab cleared the key: the shared copy and the account's copy are gone, and it no longer tracks the provider.
+    localStorage.removeItem('muapi_key'); localStorage.removeItem('muapi_key_hash');
+    localStorage.setItem('sv_keys_sync', JSON.stringify({ owner: 'user_a', synced: [], dirty: [], removed: [] }));
+    server.user_a = {};
+    calls = [];
+    await settle(); // this tab reconciles later
+    expect(server.user_a).toEqual({});
+    expect(calls.filter((c) => c.method === 'PUT')).toEqual([]);
+  });
+});
+
 describe('keys that belong to someone else', () => {
   it('does not give a key saved on a browser with no recorded owner (while the account was down) to the next person who signs in', async () => {
     failing = true;
