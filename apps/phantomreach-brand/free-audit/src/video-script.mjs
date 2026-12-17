@@ -27,10 +27,17 @@ export function videoScript(report) {
   const hasShot = (Array.isArray(report.screenshots) ? report.screenshots : []).some((s) => s && s.name === 'desktop-fold.jpg');
   if (score === null && !fixes.length) return null;
 
+  // A provisional audit (the browser could not measure speed or the mobile look) says so in the video too, in the captions and in the voice.
+  const provisional = Boolean(report.partial) && score !== null;
+  const unmeasured = (Array.isArray(report.missing) ? report.missing : []).map((m) => cut(m && m.title, 40)).filter(Boolean);
+  const unmeasuredText = unmeasured.length ? unmeasured.join(' and ') : 'Some checks';
+  const scoreLine = score === null ? 'Website and marketing check' : `Website and marketing check: ${score} out of 100${grade ? `, grade ${grade}` : ''}${provisional ? ' (provisional)' : ''}`;
   const scenes = [];
   scenes.push({
-    id: 'title', heading: host, lines: [score === null ? 'Website and marketing check' : `Website and marketing check: ${score} out of 100${grade ? `, grade ${grade}` : ''}`], image: null,
-    narration: score === null ? `Here is a quick check of ${spoken(host)}.` : `Here is a quick check of ${spoken(host)}. It scores ${score} out of a hundred.`,
+    id: 'title', heading: host, lines: provisional ? [scoreLine, `${unmeasuredText} could not be measured, so this covers the other checks only.`] : [scoreLine], image: null,
+    narration: score === null ? `Here is a quick check of ${spoken(host)}.`
+      : provisional ? `Here is a quick check of ${spoken(host)}. On the checks we could run, it scores ${score} out of a hundred. ${spoken(unmeasuredText)} could not be measured, so treat that score as provisional.`
+        : `Here is a quick check of ${spoken(host)}. It scores ${score} out of a hundred.`,
   });
   if (hasShot) scenes.push({ id: 'screen', heading: 'What visitors see first', lines: ['This is the first screen a visitor gets on a computer.'], image: 'desktop-fold.jpg', narration: 'This is the first screen a visitor sees when they land on your site.' });
   if (strengths.length) {

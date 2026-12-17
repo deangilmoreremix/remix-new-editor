@@ -26,6 +26,19 @@ describe('video script', () => {
     try { report = await runAudit(`http://127.0.0.1:${port}/`, fakes); } finally { server.close(); }
   });
 
+  it('says so, in the captions and the voice, when the score is provisional because the browser measured nothing', () => {
+    const partial = { ...report, overall: 95, grade: 'A', partial: true, missing: [{ id: 'performance', title: 'Speed' }, { id: 'visual', title: 'Look and mobile' }] };
+    const s = videoScript(partial);
+    const title = s.scenes[0];
+    assert.match(title.lines.join(' '), /95 out of 100.*\(provisional\)/);
+    assert.match(title.lines.join(' '), /Speed and Look and mobile could not be measured/);
+    assert.match(title.narration, /On the checks we could run, it scores 95 out of a hundred\. Speed and Look and mobile could not be measured, so treat that score as provisional\./);
+    assert.equal(s.narration, s.scenes.map((x) => x.narration).join(' '), 'captions and voice still say the same thing');
+    // A fully measured report is spoken exactly as before.
+    const full = videoScript({ ...report, overall: 95, grade: 'A', partial: false, missing: [] });
+    assert.doesNotMatch(full.scenes[0].narration, /provisional|could not be measured/);
+    assert.match(full.scenes[0].narration, /It scores 95 out of a hundred\./);
+  });
   it('builds scenes from a real report, ending with a call to action, with the voice and captions saying the same thing', () => {
     const s = videoScript(report);
     assert.ok(s, 'a real audit has a script');
