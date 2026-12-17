@@ -114,6 +114,11 @@ export class ApiKeyManager {
 
     getKeyFor(kind) { return KEY_STORAGE[kind] ? this._getKeyFor(kind) : null; }
 
+    /** The raw saved copy of a key in this browser, shared by every tab (null when none). */
+    _savedValue(kind) {
+        try { return localStorage.getItem(KEY_STORAGE[kind]); } catch { return null; }
+    }
+
     /**
      * The key the person SAVED (kept in this browser), not one held only for this tab by "Test". Only a saved key may go
      * to the account.
@@ -141,9 +146,11 @@ export class ApiKeyManager {
 
         if (!fromRemote) this._changes[kind] += 1;
         const changesBefore = this._changes[kind];
+        const savedBefore = fromRemote ? this._savedValue(kind) : null;
         const hash = await hashKey(trimmedKey);
-        // A key restored from the account must not overwrite a save or removal made while it was being hashed.
-        if (fromRemote && this._changes[kind] !== changesBefore) return;
+        // A key restored from the account must not overwrite a save or removal made while it was being hashed, whether it was
+        // made in this tab or in another one (which only shows in the shared saved copy).
+        if (fromRemote && (this._changes[kind] !== changesBefore || this._savedValue(kind) !== savedBefore)) return;
         this._cache[kind].key = trimmedKey;
         this._cache[kind].hash = hash;
 

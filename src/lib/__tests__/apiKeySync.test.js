@@ -273,6 +273,16 @@ describe('changes made while the sign-in sync is running', () => {
     expect(manager.getMuapiKey()).toBeNull();
   });
 
+  it('a Save made in ANOTHER tab while a restored key is being written is not replaced by the restore', async () => {
+    await manager.setMuapiKey(KEY_B); // stands in for the other tab's save: what it writes to the shared copy
+    const otherTabsCopy = localStorage.getItem('muapi_key');
+    localStorage.removeItem('muapi_key'); localStorage.removeItem('muapi_key_hash');
+    const restoring = manager.applyRemoteKey('muapi', KEY_A); // paused while it hashes ...
+    localStorage.setItem('muapi_key', otherTabsCopy); // ... the other tab saves KEY_B
+    await restoring;
+    expect(manager.getPersistedKeyFor('muapi')).toBe(KEY_B);
+  });
+
   it('a Save made while a restored key is being written is not replaced by the restore', async () => {
     const restoring = manager.applyRemoteKey('muapi', KEY_A);
     const saving = manager.setMuapiKey(KEY_B);
