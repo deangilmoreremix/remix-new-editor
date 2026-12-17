@@ -1,4 +1,4 @@
-import { clip, finding as f, result } from '../util.mjs';
+import { clip, finding as f, readable, result } from '../util.mjs';
 
 const CTA = /\b(get|book|schedule|request|start|call|contact|buy|order|quote|free|sign\s?up|try|reserve|download|learn more|shop|join)\b/i;
 const TRACKERS = [
@@ -15,7 +15,7 @@ export function conversion(ctx) {
   const { home, pages } = ctx;
   const $ = home.$;
   const out = [];
-  const html = pages.map((p) => p.html).join('\n');
+  const html = pages.filter(readable).map((p) => p.html).join('\n');
 
   const ctas = [];
   $('a,button,input[type=submit]').each((_, el) => {
@@ -28,7 +28,7 @@ export function conversion(ctx) {
   const phoneText = /(\+?\d[\d\s().-]{8,}\d)/.test($('body').text());
   out.push(tel ? f('pass', 'The phone number is a tap-to-call link.', undefined, 2) : phoneText ? f('warn', 'A phone number is shown but is not a tap-to-call link, so mobile visitors must copy it.', 'Wrap the number in <a href="tel:+1…">.', 2) : f('warn', 'No phone number found on the homepage.', 'Show a phone number in the header.', 2));
 
-  const forms = pages.reduce((n, p) => n + p.$('form').length, 0);
+  const forms = pages.filter(readable).reduce((n, p) => n + p.$('form').length, 0);
   const contactPage = pages.some((p) => /contact|get-in-touch|quote|book/i.test(new URL(p.url).pathname)) || $('a[href*="contact"]').length > 0;
   out.push(forms ? f('pass', `A form is available to capture enquiries (${forms} found across ${pages.length} pages).`, undefined, 2) : f('warn', 'No contact or enquiry form found on the pages checked.', 'Add a short form (name, email, message) so visitors can reach you out of hours.', 2));
   out.push(contactPage ? f('pass', 'There is a contact page or contact link.') : f('warn', 'No contact page found.', 'Add a Contact page and link it from the header.'));
@@ -36,7 +36,7 @@ export function conversion(ctx) {
   const widgets = WIDGETS.filter(([, re]) => re.test(html)).map(([n]) => n);
   out.push(widgets.length ? f('pass', `Visitors can also reach the business through ${widgets.join(' and ')}.`) : f('info', 'No live chat or online booking widget detected.'));
 
-  const ld = pages.some((p) => /aggregateRating|"review"/i.test(p.html));
+  const ld = pages.filter(readable).some((p) => /aggregateRating|"review"/i.test(p.html));
   out.push(PROOF.test($('body').text()) || ld ? f('pass', 'The site shows social proof (reviews or testimonials).', undefined, 2) : f('warn', 'No reviews or testimonials found on the homepage.', 'Add three to five short customer quotes with names, and link your review profiles.', 2));
   out.push(TRUST.test($('body').text()) ? f('pass', 'Trust signals such as guarantees, licences or years in business are mentioned.') : f('info', 'No guarantees, licences, awards or years-in-business statements found.'));
 

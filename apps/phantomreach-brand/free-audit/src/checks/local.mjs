@@ -1,4 +1,4 @@
-import { finding as f, result } from '../util.mjs';
+import { finding as f, readable, result } from '../util.mjs';
 
 const PHONE = /(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/g;
 const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
@@ -32,7 +32,7 @@ export function local(ctx) {
   const a = biz?.address;
   const address = typeof a === 'string' ? a : a ? [a.streetAddress, a.addressLocality, a.addressRegion, a.postalCode].filter(Boolean).join(', ') : ($('address').first().text().replace(/\s+/g, ' ').trim() || null);
   const hours = biz?.openingHours || biz?.openingHoursSpecification ? 'published' : (/\b(mon|monday)[^.]{0,40}(am|pm|\d{1,2}:\d{2})/i.test($('body').text()) ? 'on page' : null);
-  const map = pages.some((p) => p.$('iframe[src*="google.com/maps"],iframe[src*="maps.google"],iframe[src*="openstreetmap.org"]').length);
+  const map = pages.filter(readable).some((p) => p.$('iframe[src*="google.com/maps"],iframe[src*="maps.google"],iframe[src*="openstreetmap.org"]').length);
   const name = biz?.name || $('meta[property="og:site_name"]').attr('content') || ($('head > title').text().split(/[|–—-]/).pop() || '').trim() || null;
 
   out.push(phones.size ? f('pass', `A phone number is published (${[...phones][0]}).`, undefined, 2) : f('warn', 'No phone number found on the pages checked.', 'Publish a phone number in the header and footer.', 2));

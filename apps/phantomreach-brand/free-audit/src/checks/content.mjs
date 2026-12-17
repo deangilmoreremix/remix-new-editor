@@ -1,5 +1,5 @@
 import * as cheerio from 'cheerio';
-import { abs, finding as f, flesch, pageText, result, topKeywords, wordsOf } from '../util.mjs';
+import { abs, finding as f, flesch, pageText, readable, result, topKeywords, wordsOf } from '../util.mjs';
 
 const VIDEO_EMBED = /(youtube(-nocookie)?\.com\/embed|player\.vimeo\.com|fast\.wistia|wistia\.(com|net)|loom\.com\/embed|vidyard|tiktok\.com\/embed)/i;
 
@@ -9,9 +9,12 @@ export async function content(ctx) {
   const $ = home.$;
   const out = [];
   const text = pageText($);
-  const counts = pages.filter((p) => p.html).map((p) => ({ url: p.url, words: wordsOf(pageText(p.$)).length }));
+  const unreadable = pages.filter((p) => p.html && !readable(p)); // answered with an error (403, 429, 404, ...): their error text is not the site's content
+  const counts = pages.filter(readable).map((p) => ({ url: p.url, words: wordsOf(pageText(p.$)).length }));
   const thin = counts.filter((c) => c.words < 150).length;
   out.push(thin === 0 ? f('pass', 'Every page checked has a healthy amount of text.') : f(thin > counts.length / 2 ? 'fail' : 'warn', `${thin} of ${counts.length} pages checked have fewer than 150 words.`, 'Expand thin pages with specifics: who it is for, what is included, prices, answers to common questions.', 2));
+
+  if (unreadable.length) out.push(f('info', `${unreadable.length} page${unreadable.length > 1 ? 's' : ''} answered with an error or a refusal, so ${unreadable.length > 1 ? 'their' : 'its'} text was left out of the content measurements.`));
 
   const ease = flesch(text);
   if (ease !== null) out.push(ease >= 50 ? f('pass', `The homepage reads easily (reading ease ${ease}; 60 to 70 is plain English).`) : f(ease >= 30 ? 'warn' : 'fail', `The homepage is hard to read (reading ease ${ease}; 60 to 70 is plain English).`, 'Use shorter sentences and everyday words.'));
@@ -25,7 +28,7 @@ export async function content(ctx) {
 
   // Blog and feed
   const feedHref = $('link[rel="alternate"][type*="rss"],link[rel="alternate"][type*="atom"]').attr('href');
-  const blogLink = pages.some((p) => p.$('a[href]').toArray().some((a) => /\/(blog|news|articles|insights|resources)(\/|$)/i.test(p.$(a).attr('href') || '')));
+  const blogLink = pages.filter(readable).some((p) => p.$('a[href]').toArray().some((a) => /\/(blog|news|articles|insights|resources)(\/|$)/i.test(p.$(a).attr('href') || '')));
   let latest = null;
   let posts = 0;
   if (feedHref) {

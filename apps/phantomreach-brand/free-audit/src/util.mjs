@@ -19,6 +19,8 @@ export const result = (id, title, findings, data = {}) => ({ id, title, score: s
 
 export const clip = (s, n = 80) => (String(s).length > n ? `${String(s).slice(0, n - 1)}…` : String(s));
 
+/** A crawled page whose own content can be measured: it has a body and the site did not refuse or fail the request (403, 429, 404, 5xx bodies are error pages, not the site's content). */
+export const readable = (p) => Boolean(p && p.html) && !(p.status >= 400);
 export const hostOf = (u) => { try { return new URL(u).hostname.toLowerCase(); } catch { return ''; } };
 export const bare = (h) => String(h).replace(/^www\./, '');
 export const sameSite = (a, b) => bare(hostOf(a)) === bare(hostOf(b));

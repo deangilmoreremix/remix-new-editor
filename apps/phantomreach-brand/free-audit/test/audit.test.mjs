@@ -91,6 +91,31 @@ describe('a page that refuses robots is counted once', () => {
   });
 });
 
+describe('pages that answered with an error are not measured as the site\'s content', () => {
+  const homeBody = '<html><head><title>Plumbing in Springfield</title></head><body><h1>Plumbing in Springfield</h1><p>' + 'We repair pipes, fit boilers and clear drains across the town with fast friendly service. '.repeat(30) + '</p><a href="/contact">Contact</a> <a href="/blog/">Blog</a></body></html>';
+  const run = async (errorStatus) => {
+    const { server, port } = await listen((p) => http.createServer((req, res) => {
+      const path = new URL(req.url, `http://127.0.0.1:${p}`).pathname;
+      if (path === '/') { res.writeHead(200, { 'content-type': 'text/html' }); return res.end(homeBody); }
+      if (errorStatus && path === '/contact') { res.writeHead(errorStatus, { 'content-type': 'text/html' }); return res.end('<html><body><h1>Forbidden</h1><form><input name="q"></form><a href="/blog/">blog</a></body></html>'); }
+      res.writeHead(404, { 'content-type': 'text/html' }); return res.end('<h1>Not found</h1>');
+    }).listen(p, '127.0.0.1'));
+    try { return await runAudit(`http://127.0.0.1:${port}/`, { ...fakes, allowPrivate: ['127.0.0.1'] }); } finally { server.close(); }
+  };
+
+  it('a 403 or 429 contact page does not make healthy content look thin, add a form, or hide behind a score', async () => {
+    const alone = await run(0);
+    for (const status of [403, 429]) {
+      const r = await run(status);
+      const c = find(r, 'content');
+      assert.equal(c.score, find(alone, 'content').score, `HTTP ${status}: the error page changed the content score`);
+      assert.doesNotMatch(texts(r, 'content'), /fewer than 150 words/);
+      assert.match(texts(r, 'content'), /\d+ pages? answered with an error or a refusal, so (its|their) text was left out/); // the fixture's /blog/ is a 404 too
+      assert.equal(find(r, 'conversion').findings.some((x) => /A form is available/.test(x.text)), find(alone, 'conversion').findings.some((x) => /A form is available/.test(x.text)), 'a form on an error page is not the site\'s form');
+    }
+  });
+});
+
 describe('a reasonably built site', () => {
   let site; let report;
   before(async () => {
