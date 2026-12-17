@@ -103,10 +103,10 @@
     },
     {
       "feature": "Subscriptions",
-      "explanation": "Click 'Subscribe' in the app's sidebar, then 'Add subscription'. Paste a channel or feed link into 'Feed URL', and the app detects the feed ('Detected … feed').\n\nThe optional settings are 'Keyword filter (comma separated)', 'Auto tags', 'Custom directory', 'Custom filename template', 'Auto download' and 'Download only the latest video'. Download type, preferred quality and container can be set per subscription.\n\nEach subscription shows its latest uploads with 'Add to download queue'. It also shows its status and 'Last checked'. 'Refresh' checks now.",
+      "explanation": "Click 'Subscribe' in the app's sidebar, then 'Add subscription'. Paste a link into 'Feed URL' and the app detects the feed ('Detected … feed'). For YouTube use the channel link 'youtube.com/channel/UC…' or its feed address; links that use '@name' are not supported yet and give an empty subscription.\n\nThe optional settings are 'Keyword filter (comma separated)', 'Auto tags', 'Custom directory', 'Custom filename template', 'Auto download' and 'Download only the latest video'. Download type, preferred quality and container can be set per subscription.\n\nEach subscription shows its latest uploads with 'Add to download queue'. It also shows its status and 'Last checked'. 'Refresh' checks now.",
       "whyToUse": "New videos from channels you follow are downloaded without you pasting links.",
       "inputRequired": "A channel, website or RSS feed link.",
-      "restrictions": "For sites without a feed, the app suggests making one with RSSHub. Subscriptions are shared by everyone using the app and fill the server's storage."
+      "restrictions": "For sites without a feed, the app suggests making one with RSSHub. YouTube may refuse to download videos for a server with 'Sign in to confirm you're not a bot', and the hosted app has no cookies option, so a listed YouTube video can still fail to download. Subscriptions are shared by everyone using the app and fill the server's storage."
     },
     {
       "feature": "Transcripts",

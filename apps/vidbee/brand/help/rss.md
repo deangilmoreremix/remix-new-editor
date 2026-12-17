@@ -11,7 +11,7 @@ A subscription watches a channel or feed and adds each new upload to your downlo
 ## Add a subscription
 
 1. Press **Add subscription**.
-2. Paste a channel link or a feed URL into **Feed URL**. SmartVidDownloader tries to detect it ("Detected YouTube feed → …").
+2. Paste a link into **Feed URL**. For YouTube, use the channel link in the form `https://www.youtube.com/channel/UC…` (see "YouTube channels" below). For anything else, paste the feed address. SmartVidDownloader tries to detect it ("Detected YouTube feed → …").
 3. Optional settings:
    - **Keyword filter**: only items whose title contains one of your comma-separated words are kept.
    - **Auto tags**: labels added to everything that comes from this feed.
@@ -25,6 +25,17 @@ The list shows each subscription with its status (*Up to date*, *Checking*, *Fai
 ## Latest uploads
 
 Open a subscription to see its recent items and what happened to each one (*Queued, Not queued, Downloading, Completed, Failed*). On any item you can open it in the browser, **Add to download queue** by hand, or **Copy URL**.
+
+## YouTube channels
+
+SmartVidDownloader finds a YouTube channel's feed from links like these:
+
+- `https://www.youtube.com/channel/UC…` (the channel ID starts with **UC**)
+- `https://www.youtube.com/feeds/videos.xml?channel_id=UC…` (the feed address itself)
+
+Links that use a channel name, such as `youtube.com/@name`, are **not** supported yet: the subscription is created but stays empty ("No recent feed items found"). To get the channel ID, open the channel, press the description at the top, choose **Share channel** and then **Copy channel ID**. Then paste `https://www.youtube.com/channel/` followed by that ID.
+
+YouTube often asks servers to prove they are not a bot. Because SmartVidDownloader runs on our servers and cannot use your YouTube login (see [Cookies](../cookies/)), a YouTube video can fail to download even when its subscription lists it correctly. Subscriptions to other sites, and direct file links, are not affected. If a YouTube download fails, the message under **Show details** says "Sign in to confirm you're not a bot".
 
 ## Channels without a feed (RSSHub)
 

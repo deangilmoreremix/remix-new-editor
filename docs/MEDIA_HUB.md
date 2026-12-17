@@ -88,3 +88,6 @@ The studio guide page `/studios/smartviddownloader/` carries a 55-second step-by
 Re-record: start the host without `VIDBEE_TRANSCRIPTION_BACKEND=fake` (the speech models download on first use, or copy them into the data dir), serve a sample clip over http, run `apps/vidbee/apps/desktop/host/demo/record-demo.cjs <app url> <media url> <out dir>`, and encode the webm with ffmpeg (h264, 1280x720, 30 fps, `-an`). Update the seconds in `guideVideos.json`.
 
 The app has a link in the site footer ("SmartVidDownloader", `FOOTER_LINKS` in `src/components/landing/studioGuidesFooterHtml.js`) and sits under **Edit** in the app dropdown.
+
+## Subscribing to YouTube channels
+Tested with a real channel (in the sandbox, through its proxy): the feed address `https://www.youtube.com/feeds/videos.xml?channel_id=UC…` works, and `youtube.com/channel/UC…` is turned into it by upstream's `feed-resolver.ts`. Links with `@name` are turned into `?user=name`, which YouTube does not accept for handles, so the subscription stays empty. This is upstream's behaviour; it is not patched. The Add subscription hint (`subscriptions.rssHub.hint` in `locale-overrides.json`) and the Help page `rss.md` say so. Downloading a listed YouTube video can be refused with "Sign in to confirm you're not a bot" from a server address, and the hosted edition has no cookies option.
