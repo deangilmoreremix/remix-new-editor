@@ -130,7 +130,13 @@ function runBiquad(x, c) {
  * Returns the new channel and the largest reduction applied (dB).
  */
 export function deEss(x, rate, { freqHz = 6500, thresholdDb = -32, maxReductionDb = 8 } = {}) {
-  const band = runBiquad(runBiquad(x, biquad('highpass', freqHz, 0.707, rate)), biquad('highpass', freqHz, 0.707, rate));
+  // low + band == x exactly. The band is a zero-phase (forward and backward) high-pass, so a low sound leaves almost nothing in it
+  // and with no reduction the sound is untouched.
+  const hp = biquad('highpass', freqHz, 0.707, rate);
+  const fwd = runBiquad(x, hp);
+  const back = runBiquad(Float32Array.from(fwd).reverse(), hp);
+  const band = back.reverse();
+  const low = Float32Array.from(x, (v, i) => v - band[i]);
   const floor = dbToGain(-maxReductionDb), thr = dbToGain(thresholdDb);
   const atk = 1 - Math.exp(-1 / (0.001 * rate)), rel = 1 - Math.exp(-1 / (0.04 * rate));
   const out = new Float32Array(x.length); let env = 0, minG = 1;
@@ -139,7 +145,7 @@ export function deEss(x, rate, { freqHz = 6500, thresholdDb = -32, maxReductionD
     env += (a > env ? atk : rel) * (a - env);
     const g = env > thr ? Math.max(floor, thr / env) : 1;
     if (g < minG) minG = g;
-    out[i] = (x[i] - band[i]) + band[i] * g;
+    out[i] = low[i] + band[i] * g;
   }
   return { channel: out, maxReductionDb: Math.round(-gainToDb(minG) * 10) / 10 };
 }

@@ -14,17 +14,37 @@ const APP = process.env.APP || 'http://127.0.0.1:3224';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/wave3-modes-align-audio/fit');
 test.setTimeout(90 * 60 * 1000);
 
-const LINE = 'Hi there, welcome to Acme Dental. We have been caring for families in this neighbourhood for more than twenty years, and we would love to meet you. '
-  + 'Book a visit this week and we will include a free whitening consultation, a friendly check up, and an honest plan with clear prices. Call us or visit our website to choose a time that suits you.';
+const LINE = 'Hi there, welcome to Acme Dental. We have cared for local families for more than twenty years. Book a visit this week and get a free whitening consultation. Call us or visit our website today.';
 
 /** Mean absolute difference (0-255 luma) between the first frames at time a and time b of the same file. */
 function frameDiff(file, a, b) {
-  const out = execFileSync('sh', ['-c', `ffmpeg -hide_banner -v error -ss ${a} -i "${file}" -ss ${b} -i "${file}" -filter_complex "[0:v][1:v]blend=all_mode=difference,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-" -frames:v 1 -f null - 2>&1`], { encoding: 'utf8' });
+  const out = execFileSync('sh', ['-c', `ffmpeg -hide_banner -v error -ss ${a} -i "${file}" -ss ${b} -i "${file}" -filter_complex "[0:v]crop=iw:ih*0.3:0:0[p];[1:v]crop=iw:ih*0.3:0:0[q];[p][q]blend=all_mode=difference,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-" -frames:v 1 -f null - 2>&1`], { encoding: 'utf8' });
   const m = /YAVG=([\d.]+)/.exec(out);
   return m ? Number(m[1]) : NaN;
 }
 
+
+/** An 8 s WebM (VP8 + Opus; every Chromium plays it) with a picture that keeps moving (frame counter) and a 330 Hz sound. */
+function makeMovingVideo(dir) {
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, 'moving.webm');
+  execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=640x360:rate=24:duration=8', '-f', 'lavfi', '-i', 'sine=frequency=330:sample_rate=48000:duration=8', '-c:v', 'libvpx', '-b:v', '1M', '-c:a', 'libopus', '-shortest', file]);
+  return file;
+}
+
+/** Step 1 -> 2, then the real "Upload" tab with a real video file (it has a picture that moves and a 330 Hz sound). */
+async function useUploadedVideo(page, root, file, note) {
+  await root.getByRole('button', { name: /^continue/i }).first().click();
+  const tab = root.getByRole('tab', { name: /^Upload/ }).first();
+  await tab.waitFor({ timeout: 60000 });
+  await tab.click();
+  await root.locator('#guided-video-upload').setInputFiles(file);
+  await page.waitForTimeout(4000);
+  note?.('uploaded video', path.basename(file));
+}
+
 async function speakLongLine(page, root, note, mode) {
+  await useUploadedVideo(page, root, makeMovingVideo(path.join(OUT, 'fixtures')), note);
   await goToStep3(page, root);
   await root.locator('[data-testid="free-content-toggle"]').click();
   const script = root.locator('[data-testid="fc-script"]');
@@ -82,7 +102,6 @@ for (const mode of ['freeze', 'loop', '']) {
     const log = []; const note = (k, v) => { log.push({ t: new Date().toISOString(), k, v }); console.log(`[fit-${tag}]`, k, typeof v === 'string' ? v : JSON.stringify(v)?.slice(0, 500) ?? ''); };
     const ctx = await newAppContext(browser); await warmDevServer(ctx, APP);
     const net = watchNetwork(ctx); const page = await ctx.newPage(); watchPage(page, note);
-    page.on('dialog', (d) => { note('dialog', d.message().slice(0, 100)); d.accept(); });
     const root = await openPersonalizationModal(page, APP, note);
     const sp = await speakLongLine(page, root, note, mode);
     const heldNote = (await root.locator('[data-testid="spoken-status"], [role="status"]').allInnerTexts().catch(() => [])).join(' | ').replace(/\s+/g, ' ');
@@ -111,8 +130,8 @@ for (const mode of ['freeze', 'loop', '']) {
       expect(probes.afterEndA, 'frozen: two frames after the old end are the same').toBeLessThan(1);
       expect(probes.afterEndVsLast, 'frozen: the held frame is the last frame of the picture').toBeLessThan(2.5);
     } else if (mode === 'loop') {
-      expect(probes.afterEndVsStart, 'loop: the picture restarts from its first frame').toBeLessThan(2.5);
-      expect(probes.afterEndA, 'loop: the picture keeps moving after the old end').toBeGreaterThan(2);
+      expect(probes.afterEndVsStart, 'loop: the picture restarts from its first frame').toBeLessThan(0.6);
+      expect(probes.afterEndA, 'loop: the picture keeps moving after the old end (a frozen picture measures 0.0002)').toBeGreaterThan(0.5);
     } else {
       note('plain extension: nothing is asserted about the picture here', 'the host decides what plays after the source ends');
     }

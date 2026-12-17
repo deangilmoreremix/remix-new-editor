@@ -420,7 +420,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       // (OffthreadVideo is not supported there). `muted={false}` keeps the
       // source video's audio track in the composition so it survives export;
       // playback muting stays a Player-level concern.
-      const hold = settings.videoHold && settings.videoHold.fromFrame > 0 ? settings.videoHold : null
+      const holdFrames = settings.videoHold && settings.videoHold.fromSec > 0 ? Math.max(1, Math.round(settings.videoHold.fromSec * (settings.fps > 0 ? settings.fps : 30))) : 0
+      const hold = holdFrames > 0 && settings.videoHold ? { kind: settings.videoHold.kind, fromFrame: holdFrames } : null
       const mainVideo = (
         <Video
           // Remote CDNs without CORS (e.g. the AI-viral demo library) are

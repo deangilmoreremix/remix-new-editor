@@ -38,7 +38,6 @@ test('ALN native: the voice reports word, phoneme and mouth-shape times; they ma
     URL.createObjectURL = (b) => { const u = orig(b); if (b && b.size > 2000 && (/audio|wav|octet/.test(b.type || '') || !b.type)) window.__audioBlobs.push({ blob: b, type: b.type, size: b.size }); return u; };
   });
   const net = watchNetwork(ctx); const page = await ctx.newPage(); watchPage(page, note);
-  page.on('dialog', (d) => { note('dialog', d.message().slice(0, 140)); d.accept(); });
   const root = await openPersonalizationModal(page, APP, note);
   await goToStep3(page, root);
   await root.locator('[data-testid="free-content-toggle"]').click();
@@ -63,6 +62,9 @@ test('ALN native: the voice reports word, phoneme and mouth-shape times; they ma
   }
   note('generated in s', (Date.now() - t0) / 1000);
   await page.waitForTimeout(2500);
+  // "Verify timing" with a voice that measured its own timing returns that timing at once (no recogniser is downloaded)
+  await modal.locator('[data-act="verify"]').click();
+  await expect(modal.locator('[data-timing-label]')).toHaveAttribute('data-verified', 'true', { timeout: 60000 });
   const label = (await modal.locator('[data-timing-label]').innerText()).replace(/\s+/g, ' ');
   const verified = await modal.locator('[data-timing-label]').getAttribute('data-verified');
   note('timing label', { label, verified });
@@ -90,12 +92,15 @@ test('ALN native: the voice reports word, phoneme and mouth-shape times; they ma
   expect(attrs.phonemes, 'phoneme times came from the voice').toBeGreaterThan(rows.length);
   expect(attrs.visemes, 'mouth-shape times came from the voice').toBeGreaterThan(rows.length);
   expect(Math.abs(spokenStart - span.first), 'first word starts where the sound starts (<=0.25 s)').toBeLessThanOrEqual(0.25);
-  expect(Math.abs(spokenEnd - span.last), 'last word ends where the sound ends (<=0.25 s)').toBeLessThanOrEqual(0.25);
+  // the voice's last word interval must contain the last sound (its end may run on into the quiet tail of the file, never stop short of the sound)
+  expect(rows[rows.length - 1].start, 'the last word starts before the last sound').toBeLessThan(span.last);
+  expect(spokenEnd, 'the last word ends at or after the last sound').toBeGreaterThanOrEqual(span.last - 0.05);
+  expect(spokenEnd, 'and not past the end of the file').toBeLessThanOrEqual(span.total + 0.1);
   // added to the video: captions are made from the voice's own words
   await modal.locator('[data-act="add"]').click();
   await modal.waitFor({ state: 'detached', timeout: 90000 }).catch(() => {});
   await page.waitForTimeout(2500);
-  const status = (await root.locator('[data-testid="spoken-status"]').innerText().catch(() => '')).replace(/\s+/g, ' ');
+  const status = (await root.locator('[data-testid="spoken-status"], [role="status"]').allInnerTexts().catch(() => [])).join(' | ').replace(/\s+/g, ' ');
   note('host status after Add', status);
   await page.screenshot({ path: path.join(OUT, 'aln-native-added.png') });
   expect(status).toMatch(/Captions were created from the spoken words|Your existing captions were kept/);

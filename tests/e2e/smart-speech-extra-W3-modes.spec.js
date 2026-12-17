@@ -39,7 +39,6 @@ test('MODE write: eight script kinds, create for me, call-to-action lines, rewri
     URL.createObjectURL = (b) => { const u = orig(b); if (b && b.size > 2000 && (/audio|wav|octet/.test(b.type || '') || !b.type)) window.__audioBlobs.push({ blob: b, type: b.type, size: b.size }); return u; };
   });
   const net = watchNetwork(ctx); const page = await ctx.newPage(); watchPage(page, note);
-  page.on('dialog', (d) => d.accept());
   await openEditor(page, 'Write mode');
   const source = makeTestVideo(OUT, 12);
   await uploadViaCard(page, source);
@@ -77,9 +76,9 @@ test('MODE write: eight script kinds, create for me, call-to-action lines, rewri
     expect(all).not.toMatch(/\b(best|#1|number one|guarantee[d]?|award|cheapest|lowest price)\b/i);
     if (kind === 'service') expect(all).toContain('Acme Dental');
     if (kind === 'vsl' || kind === 'cta') expect(all).toContain('Book your visit this week');
-    if (kind === 'testimonial') { expect(all).toContain('They were kind and quick with my kids'); expect(all).toContain('Maria'); }
-    if (kind === 'product') expect(all).toContain('Come in for a check up');
-    if (kind === 'educational') expect(all).toContain('how a check up works');
+    if (kind === 'testimonial') { expect(all.toLowerCase()).toContain('they were kind and quick with my kids'); expect(all).toContain('Maria'); }
+    if (kind === 'product') expect(all.toLowerCase()).toContain('come in for a check up');
+    if (kind === 'educational') expect(all.toLowerCase()).toContain('how a check up works');
     if (kind === 'outreach') {
       expect(all, 'outreach keeps the recipient tokens').toMatch(/\{\{firstName\}\}/);
       const fb = await modal.locator('[data-seg-fallback]').evaluateAll((els) => els.map((e) => e.value || e.textContent));
@@ -117,25 +116,33 @@ test('MODE write: eight script kinds, create for me, call-to-action lines, rewri
   expect(after[0], 'the facts stay').toContain('Acme Dental');
   expect(after.slice(1), 'other lines were not touched').toEqual(before.slice(1));
 
-  // scene-aware shorten / expand
-  await modal.locator('[data-write-scene]').fill('3');
-  await modal.locator('[data-write-scene]').blur();
+  // scene-aware shorten / expand: type a wordy line, give the scene 11 s, and the filler words go while the facts stay
+  const wc = (t) => t.trim().split(/\s+/).filter(Boolean).length;
+  const first = modal.locator('[data-seg] textarea').first();
+  const wordy = 'Welcome to Acme Dental, where we really are very happy to help families with simple and friendly dentistry. Book your visit this week and get a free whitening consultation.';
+  await first.fill(wordy); await first.blur();
+  await modal.locator('[data-write-scene]').fill('9'); await modal.locator('[data-write-scene]').blur();
   await page.waitForTimeout(300);
   const row = modal.locator('[data-fit-row]').first();
   await row.waitFor({ timeout: 10000 });
   const countBefore = (await row.locator('[data-fit-count]').innerText()).replace(/\s+/g, ' ');
-  await row.locator('[data-act="write-expand"]').click();
-  await page.waitForTimeout(300);
-  note('after Expand to the scene', { count: (await row.locator('[data-fit-count]').innerText()).replace(/\s+/g, ' '), note: await row.locator('[data-fit-note]').innerText().catch(() => '') });
-  await modal.locator('[data-write-scene]').fill('1.5');
-  await modal.locator('[data-write-scene]').blur();
-  await page.waitForTimeout(300);
-  await modal.locator('[data-fit-row]').first().locator('[data-act="write-shorten"]').click();
-  await page.waitForTimeout(300);
+  await row.locator('[data-act="write-shorten"]').click();
+  await page.waitForTimeout(400);
+  const shortText = (await lines(modal))[0];
   const shortNote = await modal.locator('[data-fit-note]').first().innerText().catch(() => '');
-  const afterShort = await lines(modal);
-  note('after Shorten to the scene', { countBefore, note: shortNote, first: afterShort[0] });
-  expect(afterShort[0], 'protected names stay').toContain('Acme Dental');
+  note('after Shorten to the scene', { countBefore, wordsBefore: wc(wordy), wordsAfter: wc(shortText), note: shortNote, text: shortText });
+  expect(wc(shortText), 'the line got shorter').toBeLessThan(wc(wordy));
+  for (const k of ['Acme Dental', 'Book your visit this week']) expect(shortText, 'protected words stay: ' + k).toContain(k);
+  await first.fill('Welcome to Acme Dental.'); await first.blur();
+  await modal.locator('[data-write-scene]').fill('9'); await modal.locator('[data-write-scene]').blur();
+  await page.waitForTimeout(300);
+  await modal.locator('[data-fit-row]').first().locator('[data-act="write-expand"]').click();
+  await page.waitForTimeout(400);
+  const longText = (await lines(modal))[0];
+  const expandNote = await modal.locator('[data-fit-note]').first().innerText().catch(() => '');
+  note('after Expand to the scene', { wordsBefore: 4, wordsAfter: wc(longText), note: expandNote, text: longText });
+  expect(wc(longText), 'the line got longer, from the typed facts only').toBeGreaterThan(4);
+  expect(longText).toContain('Acme Dental');
   await page.screenshot({ path: path.join(OUT, 'mode-write-fit.png') });
 
   // approve, speak, add: Whisper hears the first line
@@ -160,9 +167,9 @@ test('MODE write: eight script kinds, create for me, call-to-action lines, rewri
   const wavs = files.map((x, i) => { const f = path.join(OUT, `mode-write-audio-${i}.wav`); fs.writeFileSync(f, Buffer.from(x.b64, 'base64')); return f; });
   note('audio blobs', wavs.map((f) => path.basename(f)));
   expect(wavs.length, 'real speech was generated').toBeGreaterThan(0);
-  const w = whisperFiles(OUT, 'mode-write', wavs.slice(0, 3).map((f, i) => ({ id: `w${i}`, file: f, text: spoken.join(' '), lang: 'en' })));
+  const w = whisperFiles(OUT, 'mode-write', wavs.slice(0, 1).map((f, i) => ({ id: `w${i}`, file: f, text: spoken[0], lang: 'en' })));
   note('whisper', w);
-  fs.writeFileSync(path.join(OUT, 'mode-write-results.json'), JSON.stringify({ written, auto, cta, regen: { before: before[0], after: after[0] }, shortNote, whisper: w }, null, 2));
+  fs.writeFileSync(path.join(OUT, 'mode-write-results.json'), JSON.stringify({ written, auto, cta, regen: { before: before[0], after: after[0] }, shorten: { wordsBefore: wc(wordy), wordsAfter: wc(shortText), shortText, shortNote }, expand: { wordsAfter: wc(longText), longText, expandNote }, whisper: w }, null, 2));
   fs.writeFileSync(path.join(OUT, 'mode-write-run-log.json'), JSON.stringify(log, null, 2));
   expect(net.paid).toEqual([]);
   await ctx.close();
@@ -173,12 +180,12 @@ test('MODE hand-off: Translate and dub and Personalized in several languages ope
   const log = []; const note = (k, v) => { log.push({ t: new Date().toISOString(), k, v }); console.log('[mode-handoff]', k, typeof v === 'string' ? v : JSON.stringify(v)?.slice(0, 500) ?? ''); };
   const ctx = await newAppContext(browser); await warmDevServer(ctx, APP);
   const net = watchNetwork(ctx); const page = await ctx.newPage(); watchPage(page, note);
-  page.on('dialog', (d) => d.accept());
   const root = await openPersonalizationModal(page, APP, note);
   await goToStep3(page, root);
+  await tickFeature(root, 'spoken-variables');
   await tickFeature(root, 'batch-video-mp4');
   const open = async () => {
-    await root.locator('[data-testid="free-content-toggle"]').click().catch(() => {});
+    if (!(await root.locator('[data-testid="fc-script"]').isVisible().catch(() => false))) await root.locator('[data-testid="free-content-toggle"]').click();
     const script = root.locator('[data-testid="fc-script"]');
     await script.waitFor({ timeout: 20000 });
     await script.fill('Hello and welcome.');
@@ -192,8 +199,12 @@ test('MODE hand-off: Translate and dub and Personalized in several languages ope
   note('modes in the Personalize window', modes);
   expect(modes).toEqual(expect.arrayContaining(['write', 'dub', 'multilingual']));
   await page.screenshot({ path: path.join(OUT, 'mode-handoff-selector.png') });
+  const dubToggle = root.locator('[data-testid="dub-local-toggle"]');
+  const before = await dubToggle.getAttribute('aria-expanded').catch(() => null);
+  note('dub panel expanded before', before);
   await modal.locator('[data-mode="dub"]').click();
-  await modal.waitFor({ state: 'detached', timeout: 15000 }).catch(() => {});
+  await modal.waitFor({ state: 'detached', timeout: 15000 });
+  await expect(dubToggle).toHaveAttribute('aria-expanded', 'true', { timeout: 15000 });
   const dub = root.locator('[data-testid="dub-local-panel"]');
   await dub.waitFor({ timeout: 20000 });
   note('dub panel visible', await dub.isVisible());
@@ -201,7 +212,7 @@ test('MODE hand-off: Translate and dub and Personalized in several languages ope
   expect(await dub.isVisible()).toBe(true);
   modal = await open();
   await modal.locator('[data-mode="multilingual"]').click();
-  await modal.waitFor({ state: 'detached', timeout: 15000 }).catch(() => {});
+  await modal.waitFor({ state: 'detached', timeout: 15000 });
   const batch = root.locator('[data-testid="batchvid-panel"]');
   await batch.waitFor({ timeout: 20000 });
   note('batch panel visible', await batch.isVisible());

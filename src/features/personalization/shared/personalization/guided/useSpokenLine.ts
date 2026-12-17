@@ -176,7 +176,7 @@ export function useSpokenLine() {
             const was = target.videoHold
             live.current.updatePreviewComposition({
               durationInFrames: target.durationInFrames + Math.ceil(fit.extendSec * fps),
-              ...(hold ? { videoHold: { kind: hold, fromFrame: was?.fromFrame ?? target.durationInFrames } } : {}),
+              ...(hold ? { videoHold: { kind: hold, fromSec: was?.fromSec ?? target.durationInFrames / fps } } : {}),
             })
             notes.push(hold === 'freeze' ? `The last frame was held for ${fit.extendSec.toFixed(1)} s.` : hold === 'loop' ? `The video plays again from the start for ${fit.extendSec.toFixed(1)} s.` : `The video was extended by ${fit.extendSec.toFixed(1)} s.`)
           }

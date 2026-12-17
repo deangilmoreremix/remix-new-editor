@@ -1,0 +1,102 @@
+{
+  "written": {
+    "marketing": [
+      "Welcome to Acme Dental.",
+      "Acme Dental offers family dentistry.",
+      "It is made for busy parents.",
+      "The main benefit: visits that fit around school hours.",
+      "Here is the offer: a free whitening consultation.",
+      "Book your visit this week."
+    ],
+    "product": [
+      "Acme Dental offers family dentistry.",
+      "First, pick a time online.",
+      "Then, come in for a check up.",
+      "Next, leave with a clear plan.",
+      "The main benefit: visits that fit around school hours.",
+      "Book your visit this week."
+    ],
+    "service": [
+      "Acme Dental offers family dentistry.",
+      "It is made for busy parents.",
+      "The main benefit: visits that fit around school hours.",
+      "Here is the offer: a free whitening consultation.",
+      "Book your visit this week.",
+      "Call 555 0100."
+    ],
+    "outreach": [
+      "Hi {{firstName}}, this short video is for {{companyName}}.",
+      "Acme Dental offers family dentistry.",
+      "The main benefit: visits that fit around school hours.",
+      "Here is the offer: a free whitening consultation.",
+      "Book your visit this week.",
+      "Thank you, {{firstName}}."
+    ],
+    "vsl": [
+      "Struggling with long waits at the dentist?",
+      "Acme Dental offers family dentistry.",
+      "The main benefit: visits that fit around school hours.",
+      "Here is what Maria says about Acme Dental.",
+      "“They were kind and quick with my kids.”",
+      "Here is the offer: a free whitening consultation.",
+      "Book your visit this week."
+    ],
+    "educational": [
+      "In this video you will learn how a check up works.",
+      "First, pick a time online.",
+      "Then, come in for a check up.",
+      "Next, leave with a clear plan.",
+      "To recap: pick a time online, then come in for a check up, then leave with a clear plan.",
+      "Thanks for watching."
+    ],
+    "testimonial": [
+      "Here is what Maria says about Acme Dental.",
+      "“They were kind and quick with my kids.”"
+    ],
+    "cta": [
+      "Book your visit this week.",
+      "Here is the offer: a free whitening consultation.",
+      "Visit acmedental.example.",
+      "Call 555 0100."
+    ]
+  },
+  "auto": [
+    "Struggling with long waits at the dentist?",
+    "Acme Dental offers family dentistry.",
+    "The main benefit: visits that fit around school hours.",
+    "Here is what Maria says about Acme Dental.",
+    "“They were kind and quick with my kids.”",
+    "Here is the offer: a free whitening consultation.",
+    "Book your visit this week."
+  ],
+  "cta": [
+    "Book your visit this week.",
+    "Here is the offer: a free whitening consultation.",
+    "Visit acmedental.example.",
+    "Call 555 0100."
+  ],
+  "regen": {
+    "before": "Acme Dental offers family dentistry.",
+    "after": "With Acme Dental, you get family dentistry."
+  },
+  "shorten": {
+    "wordsBefore": 29,
+    "wordsAfter": 27,
+    "shortText": "Welcome to Acme Dental, where we are happy to help families with simple and friendly dentistry. Book your visit this week and get a free whitening consultation.",
+    "shortNote": "Shortened from 29 to 27 words (removed: very, really); room for 22. Shortened as far as is safe; the line is still longer than the scene. Nothing was cut off. Approve it again."
+  },
+  "expand": {
+    "wordsAfter": 21,
+    "longText": "Welcome to Acme Dental. The main benefit: visits that fit around school hours. Here is the offer: a free whitening consultation.",
+    "expandNote": "Expanded from 4 to 21 words using only what you typed (benefit, offer); room for 22. Approve it again."
+  },
+  "whisper": [
+    {
+      "lang": "w0__en",
+      "similarity": 1,
+      "expected": "Book your visit this week.",
+      "heard": "Book your visit this week.",
+      "id": "w0"
+    }
+  ]
+}
