@@ -57,7 +57,7 @@ class Refusal extends Error {
 
 /** Runs audits in the background, a couple at a time, and keeps finished ones on disk. */
 export function createJobStore({
-  dir, run = runAudit, auditOptions = {}, maxRunning = 2, maxQueued = 20, perUserPerHour = 12, perUserActive = 2, jobTimeoutMs = auditOptions.browser ? 300_000 : 150_000,
+  dir, run = runAudit, auditOptions = {}, maxRunning = 2, maxQueued = 20, perUserPerHour = 12, perUserActive = 2, jobTimeoutMs = auditOptions.browser ? 480_000 : 150_000,
   retentionMs = 60 * DAY, keep = 300, now = Date.now, narrate = null,
 } = {}) {
   const jobs = new Map();

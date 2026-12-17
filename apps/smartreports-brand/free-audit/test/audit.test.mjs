@@ -5,7 +5,7 @@ import { gradeOf, normalizeUrl, runAudit } from '../src/audit.mjs';
 import { domain } from '../src/checks/domain.mjs';
 import { crawl, parseRobots, parseSitemap } from '../src/crawl.mjs';
 import * as cheerio from 'cheerio';
-import { flesch, pageText, topKeywords, wordsOf } from '../src/util.mjs';
+import { flesch, pageText, pathAndQuery, topKeywords, wordsOf } from '../src/util.mjs';
 import { bareSite, goodSite, listen } from './fixture.mjs';
 
 const NOW = Date.parse('2026-06-01T12:00:00Z');
@@ -136,6 +136,33 @@ describe('link checks honour robots.txt', () => {
       assert.deepEqual(hits.filter((h) => h.includes('/private')), [], `requested: ${hits.join(', ')}`);
       assert.ok(hits.some((h) => h.endsWith('/open')), 'an allowed internal link is still checked');
       assert.deepEqual(find(r, 'links').data.broken, []);
+    } finally { server.close(); }
+  });
+});
+
+describe('robots.txt rules that name a query string', () => {
+  it('match the path with its query, so /catalog?sort=price is excluded by Disallow: /*?sort=', () => {
+    const rules = parseRobots('User-agent: *\nDisallow: /*?sort=\nDisallow: /search?');
+    assert.equal(rules.allows(pathAndQuery('https://a.example/catalog?sort=price')), false);
+    assert.equal(rules.allows(pathAndQuery('https://a.example/search?q=pipes')), false);
+    assert.equal(rules.allows(pathAndQuery('https://a.example/catalog')), true);
+    assert.equal(rules.allows(pathAndQuery('https://a.example/catalog?page=2')), true);
+    assert.equal(rules.allows('/catalog'), true, 'the path alone would have said yes');
+  });
+  it('are honoured by the crawl and by the link check: such a URL is never requested', async () => {
+    const body = '<html><head><title>Query fixture</title></head><body><h1>Query fixture</h1><p>' + 'A page with enough words to read. '.repeat(20) + '</p><a href="/catalog?sort=price">Sorted</a> <a href="/catalog">Catalog</a></body></html>';
+    const hits = [];
+    const { server, port } = await listen((p) => http.createServer((req, res) => {
+      hits.push(`${req.method} ${req.url}`);
+      if (req.url === '/robots.txt') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('User-agent: *\nDisallow: /*?sort='); }
+      if (req.url === '/') { res.writeHead(200, { 'content-type': 'text/html' }); return res.end(body); }
+      if (req.url === '/catalog') { res.writeHead(200, { 'content-type': 'text/html' }); return res.end('<h1>Catalog</h1><p>' + 'Things we sell. '.repeat(30) + '</p>'); }
+      res.writeHead(404, { 'content-type': 'text/html' }); return res.end('<h1>Not found</h1>');
+    }).listen(p, '127.0.0.1'));
+    try {
+      await runAudit(`http://127.0.0.1:${port}/`, { ...fakes, allowPrivate: ['127.0.0.1'] });
+      assert.deepEqual(hits.filter((h) => h.includes('sort=')), [], `requested: ${hits.join(', ')}`);
+      assert.ok(hits.some((h) => h.endsWith(' /catalog')), 'the allowed page is still fetched');
     } finally { server.close(); }
   });
 });

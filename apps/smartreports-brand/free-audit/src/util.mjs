@@ -100,3 +100,6 @@ export function topKeywords(text, n = 10) {
   });
   return [...counts.entries()].filter(([k, c]) => c >= 2 || !k.includes(' ')).sort((a, b) => b[1] - a[1] || b[0].length - a[0].length).slice(0, n).map(([word, count]) => ({ word, count }));
 }
+
+/** What robots.txt rules are matched against: the path and its query string, so `Disallow: /*?sort=` applies to /catalog?sort=price. */
+export function pathAndQuery(u) { const x = new URL(u); return x.pathname + x.search; }

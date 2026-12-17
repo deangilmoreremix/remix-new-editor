@@ -1,4 +1,4 @@
-import { abs, baseOf, clip, finding as f, readable, result, sameSite } from '../util.mjs';
+import { abs, baseOf, clip, finding as f, pathAndQuery, readable, result, sameSite } from '../util.mjs';
 
 const BLOCKS_BOTS = new Set([401, 403, 429, 999]); // answers that mean "I won't tell a robot", not "this is broken"
 
@@ -20,7 +20,7 @@ export async function links(ctx) {
   const external = all.filter(([u]) => !sameSite(u, home.url));
   const crawled = new Set(pages.map((p) => p.url));
   // The site's robots.txt applies to these probes just as it did to the crawl: a page it asks crawlers to stay out of is not requested here either.
-  const allowed = ([u]) => { try { return ctx.robots?.rules?.allows ? ctx.robots.rules.allows(new URL(u).pathname) : true; } catch { return true; } };
+  const allowed = ([u]) => { try { return ctx.robots?.rules?.allows ? ctx.robots.rules.allows(pathAndQuery(u)) : true; } catch { return true; } };
   const queue = [...internal.filter(([u]) => !crawled.has(u) && allowed([u])), ...external].slice(0, ctx.linkLimit || 45);
 
   const broken = [];

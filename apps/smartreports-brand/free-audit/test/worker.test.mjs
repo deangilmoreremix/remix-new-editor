@@ -121,3 +121,41 @@ test('finds the problems on the first screen and returns their boxes', opts, asy
     assert.ok(out.desktop.axe.violations.every((v) => v.targets === undefined), 'selectors are not left in the report data');
   } finally { page.close(); }
 });
+
+// A stand-in for the real worker's queue: one render at a time, in order, each taking `ms`. It records what it was asked and how many were in flight.
+async function fakeWorker(ms) {
+  const seen = []; let active = 0; let tail = Promise.resolve();
+  const server = http.createServer((q, r) => {
+    seen.push(q.url);
+    const run = tail.then(async () => { active++; await new Promise((ok) => setTimeout(ok, ms)); active--; });
+    tail = run.catch(() => {});
+    run.then(() => { r.writeHead(200, { 'content-type': 'application/json' }); r.end('{"errors":{}}'); });
+  });
+  await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+  return { server, seen, port: server.address().port, active: () => active };
+}
+
+test('two audits sharing one worker both get their browser results: the wait for a turn is not counted against the render timeout', async () => {
+  const w = await fakeWorker(250);
+  // Each render takes 250 ms and the request timeout is 400 ms: sent together, the second would wait 250 and render 250, and be cut off at 400.
+  const c = createBrowserClient({ url: `http://127.0.0.1:${w.port}`, timeoutMs: 400, maxWaitMs: 5_000 });
+  try {
+    const [a, b] = await Promise.allSettled([c('http://a.example/'), c('http://b.example/')]);
+    assert.equal(a.status, 'fulfilled', a.reason && a.reason.message);
+    assert.equal(b.status, 'fulfilled', b.reason && b.reason.message);
+    assert.equal(w.seen.filter((u) => u === '/v1/render').length, 2);
+  } finally { w.server.close(); }
+});
+
+test('a render that cannot get a turn in time gives up without sending anything the worker would still run', async () => {
+  const w = await fakeWorker(400);
+  const c = createBrowserClient({ url: `http://127.0.0.1:${w.port}`, timeoutMs: 5_000, maxWaitMs: 100 });
+  try {
+    const first = c('http://a.example/');
+    const second = c('http://b.example/');
+    await assert.rejects(second, /busy with another audit/);
+    await first;
+    await new Promise((ok) => setTimeout(ok, 500)); // long enough for an abandoned request to have been sent and run
+    assert.equal(w.seen.filter((u) => u === '/v1/render').length, 1, 'only the first render ever reached the worker');
+  } finally { w.server.close(); }
+});

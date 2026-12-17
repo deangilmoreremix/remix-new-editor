@@ -2,7 +2,7 @@
 // pages at most, three requests at a time.
 import * as cheerio from 'cheerio';
 import { FetchError, safeFetch } from './safeFetch.mjs';
-import { abs, bare, baseOf, hostOf, sameSite } from './util.mjs';
+import { abs, bare, baseOf, hostOf, pathAndQuery, sameSite } from './util.mjs';
 
 /** Parses a robots.txt: the group for our crawler (or for everyone), and any Sitemap lines. */
 export function parseRobots(text) {
@@ -101,7 +101,7 @@ export async function crawl(startUrl, { maxPages = 8, concurrency = 3, fetchOpti
     const a = abs(u, home.url);
     if (a && !wanted.includes(a) && a.replace(/\/$/, '') !== home.url.replace(/\/$/, '') && !SKIP_EXT.test(new URL(a).pathname)) wanted.push(a);
   }
-  const allowed = wanted.filter((u) => robots.rules.allows(new URL(u).pathname));
+  const allowed = wanted.filter((u) => robots.rules.allows(pathAndQuery(u)));
   const blocked = wanted.length - allowed.length;
 
   const pages = [home];
