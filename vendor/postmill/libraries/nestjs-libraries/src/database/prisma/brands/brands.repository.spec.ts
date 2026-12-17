@@ -1,0 +1,209 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { BrandsRepository } from './brands.repository';
+
+function makeModel() {
+  return {
+    aIBrandProfile: {
+      findMany: vi.fn(),
+      findFirst: vi.fn(),
+      findUnique: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+      updateMany: vi.fn(),
+      delete: vi.fn(),
+      count: vi.fn(),
+    },
+  };
+}
+
+function makeRepo(model = makeModel()) {
+  return {
+    repo: new BrandsRepository({ model } as any),
+    model,
+  };
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+describe('BrandsRepository — tenant isolation', () => {
+  describe('setBrandAsDefault', () => {
+    it('returns null and does not update when the brand belongs to another org', async () => {
+      const { repo, model } = makeRepo();
+      model.aIBrandProfile.findFirst.mockResolvedValue(null);
+
+      const result = await repo.setBrandAsDefault('org-1', 'foreign-brand');
+
+      expect(result).toBeNull();
+      expect(model.aIBrandProfile.findFirst).toHaveBeenCalledWith({
+        where: { id: 'foreign-brand', organizationId: 'org-1' },
+      });
+      expect(model.aIBrandProfile.updateMany).not.toHaveBeenCalled();
+      expect(model.aIBrandProfile.update).not.toHaveBeenCalled();
+    });
+
+    it('unsets defaults within the org and marks the matching brand as default', async () => {
+      const { repo, model } = makeRepo();
+      model.aIBrandProfile.findFirst.mockResolvedValue({
+        id: 'brand-1',
+        organizationId: 'org-1',
+      });
+      model.aIBrandProfile.updateMany.mockResolvedValue({ count: 1 });
+      model.aIBrandProfile.update.mockResolvedValue({
+        id: 'brand-1',
+        isDefault: true,
+      });
+
+      const result = await repo.setBrandAsDefault('org-1', 'brand-1');
+
+      expect(model.aIBrandProfile.findFirst).toHaveBeenCalledWith({
+        where: { id: 'brand-1', organizationId: 'org-1' },
+      });
+      expect(model.aIBrandProfile.updateMany).toHaveBeenCalledWith({
+        where: { organizationId: 'org-1', isDefault: true },
+        data: { isDefault: false },
+      });
+      expect(model.aIBrandProfile.update).toHaveBeenCalledWith({
+        where: { id: 'brand-1', organizationId: 'org-1' },
+        data: { isDefault: true },
+      });
+      expect(result).toEqual({ id: 'brand-1', isDefault: true });
+    });
+  });
+
+  describe('updateBrand', () => {
+    it('returns null and does not update when the brand belongs to another org', async () => {
+      const { repo, model } = makeRepo();
+      model.aIBrandProfile.findFirst.mockResolvedValue(null);
+
+      const result = await repo.updateBrand('org-1', 'foreign-brand', {
+        name: 'New name',
+      });
+
+      expect(result).toBeNull();
+      expect(model.aIBrandProfile.findFirst).toHaveBeenCalledWith({
+        where: { id: 'foreign-brand', organizationId: 'org-1' },
+      });
+      expect(model.aIBrandProfile.update).not.toHaveBeenCalled();
+    });
+
+    it('scopes the update by organizationId', async () => {
+      const { repo, model } = makeRepo();
+      model.aIBrandProfile.findFirst.mockResolvedValue({
+        id: 'brand-1',
+        organizationId: 'org-1',
+      });
+      model.aIBrandProfile.update.mockResolvedValue({
+        id: 'brand-1',
+        name: 'Updated',
+      });
+
+      await repo.updateBrand('org-1', 'brand-1', { name: 'Updated' });
+
+      expect(model.aIBrandProfile.update).toHaveBeenCalledWith({
+        where: { id: 'brand-1', organizationId: 'org-1' },
+        data: { name: 'Updated' },
+      });
+    });
+    it('passes role-bearing JSON through the org-scoped update', async () => {
+      const { repo, model } = makeRepo();
+      model.aIBrandProfile.findFirst.mockResolvedValue({ id: 'brand-1', organizationId: 'org-1' });
+      model.aIBrandProfile.update.mockResolvedValue({ id: 'brand-1' });
+      const data = {
+        palette: ['#111111', { hex: '#222222', role: 'primary' as const }],
+        logoFileIds: [{ fileId: 'logo-main', role: 'main' as const }],
+      };
+
+      await repo.updateBrand('org-1', 'brand-1', data);
+
+      expect(model.aIBrandProfile.update).toHaveBeenCalledWith({
+        where: { id: 'brand-1', organizationId: 'org-1' },
+        data,
+      });
+    });
+  });
+
+  describe('deleteBrand', () => {
+    it('returns null and does not delete when the brand belongs to another org', async () => {
+      const { repo, model } = makeRepo();
+      model.aIBrandProfile.findFirst.mockResolvedValue(null);
+
+      const result = await repo.deleteBrand('org-1', 'foreign-brand');
+
+      expect(result).toBeNull();
+      expect(model.aIBrandProfile.findFirst).toHaveBeenCalledWith({
+        where: { id: 'foreign-brand', organizationId: 'org-1' },
+      });
+      expect(model.aIBrandProfile.delete).not.toHaveBeenCalled();
+    });
+
+    it('scopes the delete by organizationId', async () => {
+      const { repo, model } = makeRepo();
+      model.aIBrandProfile.findFirst.mockResolvedValue({
+        id: 'brand-1',
+        organizationId: 'org-1',
+      });
+      model.aIBrandProfile.delete.mockResolvedValue({ id: 'brand-1' });
+
+      await repo.deleteBrand('org-1', 'brand-1');
+
+      expect(model.aIBrandProfile.delete).toHaveBeenCalledWith({
+        where: { id: 'brand-1', organizationId: 'org-1' },
+      });
+    });
+  });
+
+  describe('addCustomFont', () => {
+    const font = {
+      family: 'Acme Sans',
+      fileId: 'file-1',
+      path: 'http://localhost/uploads/acme.ttf',
+      weights: [400],
+    };
+
+    it('appends the font to the org default brand profile', async () => {
+      const { repo, model } = makeRepo();
+      model.aIBrandProfile.findFirst.mockResolvedValue({
+        id: 'brand-1',
+        organizationId: 'org-1',
+        isDefault: true,
+        customFonts: [],
+      });
+      model.aIBrandProfile.update.mockResolvedValue({});
+
+      const result = await repo.addCustomFont('org-1', font);
+
+      expect(model.aIBrandProfile.create).not.toHaveBeenCalled();
+      expect(model.aIBrandProfile.update).toHaveBeenCalledWith({
+        where: { id: 'brand-1', organizationId: 'org-1' },
+        data: { customFonts: [font] },
+      });
+      expect(result).toEqual([font]);
+    });
+
+    it('auto-creates the default brand profile when the org has none (upload must not vanish)', async () => {
+      const { repo, model } = makeRepo();
+      // No default and no first brand — the pre-fix path silently returned [].
+      model.aIBrandProfile.findFirst.mockResolvedValue(null);
+      model.aIBrandProfile.create.mockResolvedValue({
+        id: 'brand-new',
+        organizationId: 'org-1',
+        isDefault: true,
+        customFonts: [],
+      });
+      model.aIBrandProfile.update.mockResolvedValue({});
+
+      const result = await repo.addCustomFont('org-1', font);
+
+      expect(model.aIBrandProfile.create).toHaveBeenCalledWith({
+        data: { organizationId: 'org-1', name: 'Default Brand', isDefault: true },
+      });
+      expect(model.aIBrandProfile.update).toHaveBeenCalledWith({
+        where: { id: 'brand-new', organizationId: 'org-1' },
+        data: { customFonts: [font] },
+      });
+      expect(result).toEqual([font]);
+    });
+  });
+});

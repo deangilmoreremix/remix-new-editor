@@ -81,6 +81,7 @@ export const RETIRED_ROUTES = {
 const pageLoaders = {
   image: () => import('../components/ImageStudio.js').then(m => m.ImageStudio()),
   'thumbnail-demo': () => import('../components/ThumbnailDemoPage.js').then(m => m.ThumbnailDemoPage()),
+  'smartsocial-demo': () => import('../components/SmartSocialDemoPage.js').then(m => m.SmartSocialDemoPage()),
   video: () => import('../components/VideoStudio.js').then(m => m.VideoStudio()),
   cinema: () => import('../components/CinemaStudio.js').then(m => m.CinemaStudio()),
   'cinema-template': () => import('../components/CinemaTemplateStudio.js').then(m => m.CinemaTemplateStudio()),
@@ -141,6 +142,8 @@ const pageLoaders = {
   smartwarmupai: () => import('../components/studios/SmartWarmupAIStudio/SmartWarmupAIStudio.js').then(m => m.SmartWarmupAIStudio()),
   // SmartAgentSDR (upstream AgentSDR): AI sales development platform (apps/agentsdr), framed from its own origin (VITE_AGENTSDR_URL).
   agentsdr: () => import('../components/AgentSDRPage.js').then(m => m.AgentSDRPage()),
+  // Social: the shared Postmill service framed from its own origin, plus the host side of its Bulk Create video output (render bridge). No menu entry yet.
+  social: () => import('../components/SocialPage.js').then(m => m.SocialPage()),
   // SmartSales AI (upstream Décroche): AI sales-call rehearsal (apps/decroche), framed from its own origin (VITE_SMARTSALES_URL),
   // plus the SmartVideo-native academy and industry practice library.
   smartsales: () => import('../components/SmartSalesPage.js').then(m => m.SmartSalesPage()),

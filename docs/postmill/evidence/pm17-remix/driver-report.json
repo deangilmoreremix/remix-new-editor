@@ -1,0 +1,1426 @@
+{
+  "startedAt": "2026-12-16T07:09:29.487Z",
+  "steps": {
+    "csv": {
+      "path": "/tmp/pm17-remix/out/businesses-pm17.csv",
+      "sha256": "dabe2677b9bf2d87d71757aa6a2067589e038218d1a2ed99db7145d15923817b",
+      "sourceSha256": "1ec64c9b67ef331801fb3cd5e1f3c76ffa4df6826b5c034aed36a5572c344db5",
+      "rows": 10
+    },
+    "host-capabilities": {
+      "videoEncoder": "function",
+      "audioEncoder": "function",
+      "secure": true,
+      "indexedDB": "object"
+    },
+    "window-open": true,
+    "output-radios-before": [
+      {
+        "v": "png",
+        "checked": true
+      },
+      {
+        "v": "video",
+        "checked": false
+      }
+    ],
+    "rows-loaded-text": [
+      "10 data rows loaded"
+    ],
+    "options-text": "Personalized video options\nMaster video\nQA master (product showcase, 16:9)\nGeneration mode\nFree\nHybrid\nFull\n\nFree renders with your own assets and makes no paid calls. Hybrid and Full unlock when SmartVideo provides a spend authorization.\n\nAspect ratios\n16:9\n9:16\n1:1\nMap spreadsheet columns to video fields\nBusiness name * · text\nDo not assign\nbusiness_name\nlogo_url\nproduct_image_url\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nHeadline · text\nDo not assign\nbusiness_name\nlogo_url\nproduct_image_url\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nOffer · text\nDo not assign\nbusiness_name\nlogo_url\nproduct_image_url\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nweb",
+    "mode-radios": [
+      {
+        "v": "free",
+        "disabled": false,
+        "checked": true
+      },
+      {
+        "v": "hybrid",
+        "disabled": true,
+        "checked": false
+      },
+      {
+        "v": "full",
+        "disabled": true,
+        "checked": false
+      }
+    ],
+    "aspect-boxes": [
+      {
+        "label": "16:9",
+        "checked": true
+      },
+      {
+        "label": "9:16",
+        "checked": false
+      },
+      {
+        "label": "1:1",
+        "checked": false
+      }
+    ],
+    "master-options": [
+      "QA master (product showcase, 16:9)"
+    ],
+    "auto-mapping": [
+      [
+        "Column for Business name",
+        "business_name"
+      ],
+      [
+        "Column for Headline",
+        "headline"
+      ],
+      [
+        "Column for Offer",
+        "offer"
+      ],
+      [
+        "Column for Call to action",
+        "cta"
+      ],
+      [
+        "Column for Phone",
+        "phone"
+      ],
+      [
+        "Column for Website",
+        "website"
+      ],
+      [
+        "Column for Extra contact line",
+        ""
+      ],
+      [
+        "Column for Logo image",
+        "logo_url"
+      ],
+      [
+        "Column for Product image",
+        "product_image_url"
+      ],
+      [
+        "Column for Service image",
+        ""
+      ],
+      [
+        "Column for Background video or image",
+        ""
+      ],
+      [
+        "Column for Audio track",
+        ""
+      ],
+      [
+        "Column for Primary color",
+        "primary_color"
+      ],
+      [
+        "Column for Accent color",
+        "accent_color"
+      ],
+      [
+        "Column for Text color",
+        ""
+      ]
+    ],
+    "start-button": "Create 10 videos",
+    "mid-dialog": [
+      "Business name * · text",
+      "Headline · text",
+      "Offer · text",
+      "Call to action · text",
+      "Phone · text",
+      "Website · text",
+      "Extra contact line · text",
+      "Logo image · image",
+      "Product image · image",
+      "Service image · image",
+      "Background video or image · video",
+      "Audio track · audio",
+      "Primary color · color",
+      "Accent color · color"
+    ],
+    "before-reload": {
+      "rendered": 4,
+      "lines": [
+        "4 rendered · 0 failed · 6 waiting"
+      ]
+    },
+    "resume-report": {
+      "resumed": {
+        "batchId": "bAvilWEskBhT0qi8N",
+        "pendingItems": 6,
+        "doneItems": 4,
+        "recovery": {
+          "requeuedFromRendering": [
+            "qa-master:684b1079@16:9"
+          ],
+          "requeuedMissingOutput": [],
+          "liveElsewhere": [],
+          "preserved": 4
+        }
+      },
+      "skipped": []
+    },
+    "batchA-first-pass-seconds": 108,
+    "first-pass-dialog": [
+      "Generate editable design variations from CSV or TSV data. Map columns to text, image, and color variables, preview one row, then create the batch.",
+      "10 data rows loaded",
+      "Business name * · text",
+      "Headline · text",
+      "Offer · text",
+      "Call to action · text",
+      "Phone · text",
+      "Website · text",
+      "Extra contact line · text",
+      "Logo image · image",
+      "Product image · image",
+      "Service image · image",
+      "Background video or image · video",
+      "Audio track · audio",
+      "Primary color · color",
+      "Accent color · color",
+      "Text color · color",
+      "9 rendered · 1 failed · 0 waiting",
+      "Row 1 · 16:9 · Bright Smile Dental",
+      "Row 2 · 16:9 · Harbor Coffee Roasters",
+      "Row 3 · 16:9 · Summit Roofing Co",
+      "Row 4 · 16:9 · Green Leaf Landscaping",
+      "Row 5 · 16:9 · Pixel Perfect Print",
+      "Row 6 · 16:9 · Maple Street Bakery",
+      "Row 7 · 16:9 · Northwind Plumbing",
+      "INJECTED FAULT (QA harness): this row was told to fail on its first attempt.",
+      "Retry",
+      "Row 8 · 16:9 · Lotus Yoga Studio",
+      "Row 9 · 16:9 · Ironclad Auto Repair",
+      "Row 10 · 16:9 · Sunrise Realty Group"
+    ],
+    "retry-buttons": 1,
+    "final-dialog": [
+      "Business name * · text",
+      "Headline · text",
+      "Offer · text",
+      "Call to action · text",
+      "Phone · text",
+      "Website · text",
+      "Extra contact line · text",
+      "Logo image · image",
+      "Product image · image",
+      "Service image · image",
+      "Background video or image · video",
+      "Audio track · audio",
+      "Primary color · color",
+      "Accent color · color",
+      "Text color · color",
+      "Videos rendered",
+      "10 rendered · 0 failed · 0 waiting",
+      "Row 1 · 16:9 · Bright Smile Dental",
+      "Open video",
+      "Row 2 · 16:9 · Harbor Coffee Roasters",
+      "Open video",
+      "Row 3 · 16:9 · Summit Roofing Co",
+      "Open video",
+      "Row 4 · 16:9 · Green Leaf Landscaping",
+      "Open video",
+      "Row 5 · 16:9 · Pixel Perfect Print",
+      "Open video",
+      "Row 6 · 16:9 · Maple Street Bakery",
+      "Open video",
+      "Row 7 · 16:9 · Northwind Plumbing",
+      "Open video",
+      "Row 8 · 16:9 · Lotus Yoga Studio",
+      "Open video",
+      "Row 9 · 16:9 · Ironclad Auto Repair",
+      "Open video",
+      "Row 10 · 16:9 · Sunrise Realty Group",
+      "Open video"
+    ],
+    "retry-rendered-count": {
+      "successfulRendersBefore": 9,
+      "after": 10,
+      "retryMessages": [
+        "in:retry-row#6",
+        "out:progress:running",
+        "out:progress:running",
+        "out:progress:running",
+        "out:progress:running",
+        "out:progress:running",
+        "out:progress:running",
+        "out:progress:running",
+        "out:progress:running",
+        "out:progress:running",
+        "out:progress:running",
+        "out:progress:running",
+        "out:progress:running",
+        "out:progress:running",
+        "out:progress:running",
+        "out:progress:running",
+        "out:progress:running",
+        "out:progress:running",
+        "out:progress:running",
+        "out:row-done:done#6",
+        "out:progress:finished"
+      ]
+    },
+    "open-links": [
+      {
+        "href": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row01-16x9.mp4",
+        "row": "Row 1 · 16:9 · Bright Smile Dental Open video"
+      },
+      {
+        "href": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row02-16x9.mp4",
+        "row": "Row 2 · 16:9 · Harbor Coffee Roasters Open video"
+      },
+      {
+        "href": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row03-16x9.mp4",
+        "row": "Row 3 · 16:9 · Summit Roofing Co Open video"
+      },
+      {
+        "href": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row04-16x9.mp4",
+        "row": "Row 4 · 16:9 · Green Leaf Landscaping Open video"
+      },
+      {
+        "href": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row05-16x9.mp4",
+        "row": "Row 5 · 16:9 · Pixel Perfect Print Open video"
+      },
+      {
+        "href": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row06-16x9.mp4",
+        "row": "Row 6 · 16:9 · Maple Street Bakery Open video"
+      },
+      {
+        "href": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row07-16x9.mp4",
+        "row": "Row 7 · 16:9 · Northwind Plumbing Open video"
+      },
+      {
+        "href": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row08-16x9.mp4",
+        "row": "Row 8 · 16:9 · Lotus Yoga Studio Open video"
+      },
+      {
+        "href": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row09-16x9.mp4",
+        "row": "Row 9 · 16:9 · Ironclad Auto Repair Open video"
+      },
+      {
+        "href": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row10-16x9.mp4",
+        "row": "Row 10 · 16:9 · Sunrise Realty Group Open video"
+      }
+    ],
+    "downloaded": 10,
+    "browser-playback-of-open-link": {
+      "readyState": 4,
+      "duration": 5.013333,
+      "w": 1920,
+      "h": 1080,
+      "currentTime": 1.203324,
+      "error": null
+    },
+    "store-batchA": {
+      "batchId": "bAvilWEskBhT0qi8N",
+      "counts": {
+        "items": 10,
+        "done": 10,
+        "queued": 0,
+        "rendering": 0,
+        "failed": 0,
+        "cancelled": 0,
+        "withSavedOutput": 10
+      },
+      "items": [
+        {
+          "row": 1,
+          "label": "Bright Smile Dental",
+          "status": "done",
+          "attempts": 1,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": true,
+          "sha256": "c94ded6e0eb7d69330ec59622a25730c683ae8a97a7b6e84bce5d4c8aefd65c9",
+          "bytes": 1889218,
+          "durationSec": 5.013,
+          "renderMs": 12895
+        },
+        {
+          "row": 2,
+          "label": "Harbor Coffee Roasters",
+          "status": "done",
+          "attempts": 1,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": true,
+          "sha256": "60ef077e17c77a24454db96d3e0b09073a6150f0ffc0f7952e90c3da8d3e1829",
+          "bytes": 1893291,
+          "durationSec": 5.013,
+          "renderMs": 12038
+        },
+        {
+          "row": 3,
+          "label": "Summit Roofing Co",
+          "status": "done",
+          "attempts": 1,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": true,
+          "sha256": "0ea19cad3a833c11428b0dea576251142a3c545989b1f1b315823129db0ad116",
+          "bytes": 1892313,
+          "durationSec": 5.013,
+          "renderMs": 10939
+        },
+        {
+          "row": 4,
+          "label": "Green Leaf Landscaping",
+          "status": "done",
+          "attempts": 1,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": true,
+          "sha256": "3483a159a49d357294236db286ebcffda06029dbd513e7b94c5d1d2574c411a9",
+          "bytes": 1889783,
+          "durationSec": 5.013,
+          "renderMs": 10853
+        },
+        {
+          "row": 5,
+          "label": "Pixel Perfect Print",
+          "status": "done",
+          "attempts": 2,
+          "interruptions": 1,
+          "error": null,
+          "hasOutput": true,
+          "sha256": "144f89dc60644994e80fd034849f13911f5bdc6d21c0ce8a07dcc5e316064b42",
+          "bytes": 1873139,
+          "durationSec": 5.013,
+          "renderMs": 13575
+        },
+        {
+          "row": 6,
+          "label": "Maple Street Bakery",
+          "status": "done",
+          "attempts": 1,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": true,
+          "sha256": "339e829f4215eeb5eb3a06708a39cf785a5a35c45eeb5490fd4afccc7e8aa7c3",
+          "bytes": 1905252,
+          "durationSec": 5.013,
+          "renderMs": 13231
+        },
+        {
+          "row": 7,
+          "label": "Northwind Plumbing",
+          "status": "done",
+          "attempts": 2,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": true,
+          "sha256": "1790f6cfebb17969b452f6fb852cdbb83c2e7054a7fdce2db6840c9a9ddaef9e",
+          "bytes": 1885234,
+          "durationSec": 5.013,
+          "renderMs": 12208
+        },
+        {
+          "row": 8,
+          "label": "Lotus Yoga Studio",
+          "status": "done",
+          "attempts": 1,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": true,
+          "sha256": "88c65b216406fc928eb7771aefdb78449e31d8f268a1513fbe4c6e777451eb43",
+          "bytes": 1867298,
+          "durationSec": 5.013,
+          "renderMs": 10483
+        },
+        {
+          "row": 9,
+          "label": "Ironclad Auto Repair",
+          "status": "done",
+          "attempts": 1,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": true,
+          "sha256": "9f1fa5abc1513eb28d0a20198f33fe84e5321ec85979a6c5e50312946a430141",
+          "bytes": 1873195,
+          "durationSec": 5.013,
+          "renderMs": 10354
+        },
+        {
+          "row": 10,
+          "label": "Sunrise Realty Group",
+          "status": "done",
+          "attempts": 1,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": true,
+          "sha256": "3576de97e3292d636bb13a30b92a227ea919c983e2c0fec7abb21c57b49ab033",
+          "bytes": 1886116,
+          "durationSec": 5.013,
+          "renderMs": 11126
+        }
+      ]
+    },
+    "store-readback": {
+      "rows": 10,
+      "allOk": true
+    },
+    "after-cancel-dialog": {
+      "lines": [
+        "Create 10 videos",
+        "Rendering cancelled",
+        "2 rendered · 0 failed · 0 waiting",
+        "Open video",
+        "Open video",
+        "Cancelled",
+        "Cancelled",
+        "Cancelled",
+        "Cancelled",
+        "Cancelled",
+        "Cancelled",
+        "Cancelled",
+        "Cancelled"
+      ],
+      "secondsToCancel": 2.618
+    },
+    "store-batchB-after-cancel": {
+      "batchId": "bY7zNGOnVhHyOXc_2",
+      "counts": {
+        "items": 10,
+        "done": 2,
+        "queued": 0,
+        "rendering": 0,
+        "failed": 0,
+        "cancelled": 8,
+        "withSavedOutput": 2
+      },
+      "statuses": [
+        "1:done",
+        "2:done",
+        "3:cancelled",
+        "4:cancelled",
+        "5:cancelled",
+        "6:cancelled",
+        "7:cancelled",
+        "8:cancelled",
+        "9:cancelled",
+        "10:cancelled"
+      ]
+    },
+    "reload-after-cancel-resume-report": {
+      "resumed": null,
+      "skipped": []
+    },
+    "editable-check": {
+      "rows": 10,
+      "ready": 10,
+      "roundTripOk": 10,
+      "distinctIds": 10,
+      "distinctNames": 10,
+      "problems": []
+    },
+    "re-render-edited-row3": {
+      "name": "edited-row03.mp4",
+      "url": "https://localhost:5700/pm17/sink/edited-row03.mp4",
+      "bytes": 1877127,
+      "ms": 10708,
+      "edits": {
+        "headline": "EDITED headline: spring special",
+        "offer": "EDITED offer: 30% off this week",
+        "cta": "EDITED call to action"
+      },
+      "from": {
+        "businessName": "Summit Roofing Co",
+        "headline": "Summit Roofing Co: Free roof inspection this week",
+        "offer": "Free roof inspection this week",
+        "cta": "Call for a free quote",
+        "phone": "(555) 010-0103",
+        "website": "summitroofing.example",
+        "logoUrl": "https://localhost:5700/pm17-assets/biz03-logo.png",
+        "productUrl": "https://localhost:5700/pm17-assets/biz03-product.jpg",
+        "serviceUrl": null
+      },
+      "ok": true
+    },
+    "paid-requests": {
+      "pageFetchBoundary": 0,
+      "networkLevel": 0,
+      "totalRequests": 1509,
+      "paidUrls": []
+    }
+  },
+  "errors": [],
+  "batchA": {
+    "batchId": "bAvilWEskBhT0qi8N",
+    "files": [
+      {
+        "name": "bAvilWEskBhT0qi8N-row01-16x9.mp4",
+        "url": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row01-16x9.mp4",
+        "status": 200,
+        "contentType": "video/mp4",
+        "bytes": 1889218,
+        "sha256": "c94ded6e0eb7d69330ec59622a25730c683ae8a97a7b6e84bce5d4c8aefd65c9",
+        "dialogRow": "Row 1 · 16:9 · Bright Smile Dental Open video"
+      },
+      {
+        "name": "bAvilWEskBhT0qi8N-row02-16x9.mp4",
+        "url": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row02-16x9.mp4",
+        "status": 200,
+        "contentType": "video/mp4",
+        "bytes": 1893291,
+        "sha256": "60ef077e17c77a24454db96d3e0b09073a6150f0ffc0f7952e90c3da8d3e1829",
+        "dialogRow": "Row 2 · 16:9 · Harbor Coffee Roasters Open video"
+      },
+      {
+        "name": "bAvilWEskBhT0qi8N-row03-16x9.mp4",
+        "url": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row03-16x9.mp4",
+        "status": 200,
+        "contentType": "video/mp4",
+        "bytes": 1892313,
+        "sha256": "0ea19cad3a833c11428b0dea576251142a3c545989b1f1b315823129db0ad116",
+        "dialogRow": "Row 3 · 16:9 · Summit Roofing Co Open video"
+      },
+      {
+        "name": "bAvilWEskBhT0qi8N-row04-16x9.mp4",
+        "url": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row04-16x9.mp4",
+        "status": 200,
+        "contentType": "video/mp4",
+        "bytes": 1889783,
+        "sha256": "3483a159a49d357294236db286ebcffda06029dbd513e7b94c5d1d2574c411a9",
+        "dialogRow": "Row 4 · 16:9 · Green Leaf Landscaping Open video"
+      },
+      {
+        "name": "bAvilWEskBhT0qi8N-row05-16x9.mp4",
+        "url": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row05-16x9.mp4",
+        "status": 200,
+        "contentType": "video/mp4",
+        "bytes": 1873139,
+        "sha256": "144f89dc60644994e80fd034849f13911f5bdc6d21c0ce8a07dcc5e316064b42",
+        "dialogRow": "Row 5 · 16:9 · Pixel Perfect Print Open video"
+      },
+      {
+        "name": "bAvilWEskBhT0qi8N-row06-16x9.mp4",
+        "url": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row06-16x9.mp4",
+        "status": 200,
+        "contentType": "video/mp4",
+        "bytes": 1905252,
+        "sha256": "339e829f4215eeb5eb3a06708a39cf785a5a35c45eeb5490fd4afccc7e8aa7c3",
+        "dialogRow": "Row 6 · 16:9 · Maple Street Bakery Open video"
+      },
+      {
+        "name": "bAvilWEskBhT0qi8N-row07-16x9.mp4",
+        "url": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row07-16x9.mp4",
+        "status": 200,
+        "contentType": "video/mp4",
+        "bytes": 1885234,
+        "sha256": "1790f6cfebb17969b452f6fb852cdbb83c2e7054a7fdce2db6840c9a9ddaef9e",
+        "dialogRow": "Row 7 · 16:9 · Northwind Plumbing Open video"
+      },
+      {
+        "name": "bAvilWEskBhT0qi8N-row08-16x9.mp4",
+        "url": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row08-16x9.mp4",
+        "status": 200,
+        "contentType": "video/mp4",
+        "bytes": 1867298,
+        "sha256": "88c65b216406fc928eb7771aefdb78449e31d8f268a1513fbe4c6e777451eb43",
+        "dialogRow": "Row 8 · 16:9 · Lotus Yoga Studio Open video"
+      },
+      {
+        "name": "bAvilWEskBhT0qi8N-row09-16x9.mp4",
+        "url": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row09-16x9.mp4",
+        "status": 200,
+        "contentType": "video/mp4",
+        "bytes": 1873195,
+        "sha256": "9f1fa5abc1513eb28d0a20198f33fe84e5321ec85979a6c5e50312946a430141",
+        "dialogRow": "Row 9 · 16:9 · Ironclad Auto Repair Open video"
+      },
+      {
+        "name": "bAvilWEskBhT0qi8N-row10-16x9.mp4",
+        "url": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row10-16x9.mp4",
+        "status": 200,
+        "contentType": "video/mp4",
+        "bytes": 1886116,
+        "sha256": "3576de97e3292d636bb13a30b92a227ea919c983e2c0fec7abb21c57b49ab033",
+        "dialogRow": "Row 10 · 16:9 · Sunrise Realty Group Open video"
+      }
+    ],
+    "storeVerify": [
+      {
+        "row": 1,
+        "label": "Bright Smile Dental",
+        "ok": true,
+        "sha256": "c94ded6e0eb7d69330ec59622a25730c683ae8a97a7b6e84bce5d4c8aefd65c9",
+        "bytes": 1889218
+      },
+      {
+        "row": 2,
+        "label": "Harbor Coffee Roasters",
+        "ok": true,
+        "sha256": "60ef077e17c77a24454db96d3e0b09073a6150f0ffc0f7952e90c3da8d3e1829",
+        "bytes": 1893291
+      },
+      {
+        "row": 3,
+        "label": "Summit Roofing Co",
+        "ok": true,
+        "sha256": "0ea19cad3a833c11428b0dea576251142a3c545989b1f1b315823129db0ad116",
+        "bytes": 1892313
+      },
+      {
+        "row": 4,
+        "label": "Green Leaf Landscaping",
+        "ok": true,
+        "sha256": "3483a159a49d357294236db286ebcffda06029dbd513e7b94c5d1d2574c411a9",
+        "bytes": 1889783
+      },
+      {
+        "row": 5,
+        "label": "Pixel Perfect Print",
+        "ok": true,
+        "sha256": "144f89dc60644994e80fd034849f13911f5bdc6d21c0ce8a07dcc5e316064b42",
+        "bytes": 1873139
+      },
+      {
+        "row": 6,
+        "label": "Maple Street Bakery",
+        "ok": true,
+        "sha256": "339e829f4215eeb5eb3a06708a39cf785a5a35c45eeb5490fd4afccc7e8aa7c3",
+        "bytes": 1905252
+      },
+      {
+        "row": 7,
+        "label": "Northwind Plumbing",
+        "ok": true,
+        "sha256": "1790f6cfebb17969b452f6fb852cdbb83c2e7054a7fdce2db6840c9a9ddaef9e",
+        "bytes": 1885234
+      },
+      {
+        "row": 8,
+        "label": "Lotus Yoga Studio",
+        "ok": true,
+        "sha256": "88c65b216406fc928eb7771aefdb78449e31d8f268a1513fbe4c6e777451eb43",
+        "bytes": 1867298
+      },
+      {
+        "row": 9,
+        "label": "Ironclad Auto Repair",
+        "ok": true,
+        "sha256": "9f1fa5abc1513eb28d0a20198f33fe84e5321ec85979a6c5e50312946a430141",
+        "bytes": 1873195
+      },
+      {
+        "row": 10,
+        "label": "Sunrise Realty Group",
+        "ok": true,
+        "sha256": "3576de97e3292d636bb13a30b92a227ea919c983e2c0fec7abb21c57b49ab033",
+        "bytes": 1886116
+      }
+    ],
+    "items": [
+      {
+        "row": 1,
+        "label": "Bright Smile Dental",
+        "status": "done",
+        "attempts": 1,
+        "interruptions": 0,
+        "error": null,
+        "hasOutput": true,
+        "sha256": "c94ded6e0eb7d69330ec59622a25730c683ae8a97a7b6e84bce5d4c8aefd65c9",
+        "bytes": 1889218,
+        "durationSec": 5.013,
+        "renderMs": 12895
+      },
+      {
+        "row": 2,
+        "label": "Harbor Coffee Roasters",
+        "status": "done",
+        "attempts": 1,
+        "interruptions": 0,
+        "error": null,
+        "hasOutput": true,
+        "sha256": "60ef077e17c77a24454db96d3e0b09073a6150f0ffc0f7952e90c3da8d3e1829",
+        "bytes": 1893291,
+        "durationSec": 5.013,
+        "renderMs": 12038
+      },
+      {
+        "row": 3,
+        "label": "Summit Roofing Co",
+        "status": "done",
+        "attempts": 1,
+        "interruptions": 0,
+        "error": null,
+        "hasOutput": true,
+        "sha256": "0ea19cad3a833c11428b0dea576251142a3c545989b1f1b315823129db0ad116",
+        "bytes": 1892313,
+        "durationSec": 5.013,
+        "renderMs": 10939
+      },
+      {
+        "row": 4,
+        "label": "Green Leaf Landscaping",
+        "status": "done",
+        "attempts": 1,
+        "interruptions": 0,
+        "error": null,
+        "hasOutput": true,
+        "sha256": "3483a159a49d357294236db286ebcffda06029dbd513e7b94c5d1d2574c411a9",
+        "bytes": 1889783,
+        "durationSec": 5.013,
+        "renderMs": 10853
+      },
+      {
+        "row": 5,
+        "label": "Pixel Perfect Print",
+        "status": "done",
+        "attempts": 2,
+        "interruptions": 1,
+        "error": null,
+        "hasOutput": true,
+        "sha256": "144f89dc60644994e80fd034849f13911f5bdc6d21c0ce8a07dcc5e316064b42",
+        "bytes": 1873139,
+        "durationSec": 5.013,
+        "renderMs": 13575
+      },
+      {
+        "row": 6,
+        "label": "Maple Street Bakery",
+        "status": "done",
+        "attempts": 1,
+        "interruptions": 0,
+        "error": null,
+        "hasOutput": true,
+        "sha256": "339e829f4215eeb5eb3a06708a39cf785a5a35c45eeb5490fd4afccc7e8aa7c3",
+        "bytes": 1905252,
+        "durationSec": 5.013,
+        "renderMs": 13231
+      },
+      {
+        "row": 7,
+        "label": "Northwind Plumbing",
+        "status": "done",
+        "attempts": 2,
+        "interruptions": 0,
+        "error": null,
+        "hasOutput": true,
+        "sha256": "1790f6cfebb17969b452f6fb852cdbb83c2e7054a7fdce2db6840c9a9ddaef9e",
+        "bytes": 1885234,
+        "durationSec": 5.013,
+        "renderMs": 12208
+      },
+      {
+        "row": 8,
+        "label": "Lotus Yoga Studio",
+        "status": "done",
+        "attempts": 1,
+        "interruptions": 0,
+        "error": null,
+        "hasOutput": true,
+        "sha256": "88c65b216406fc928eb7771aefdb78449e31d8f268a1513fbe4c6e777451eb43",
+        "bytes": 1867298,
+        "durationSec": 5.013,
+        "renderMs": 10483
+      },
+      {
+        "row": 9,
+        "label": "Ironclad Auto Repair",
+        "status": "done",
+        "attempts": 1,
+        "interruptions": 0,
+        "error": null,
+        "hasOutput": true,
+        "sha256": "9f1fa5abc1513eb28d0a20198f33fe84e5321ec85979a6c5e50312946a430141",
+        "bytes": 1873195,
+        "durationSec": 5.013,
+        "renderMs": 10354
+      },
+      {
+        "row": 10,
+        "label": "Sunrise Realty Group",
+        "status": "done",
+        "attempts": 1,
+        "interruptions": 0,
+        "error": null,
+        "hasOutput": true,
+        "sha256": "3576de97e3292d636bb13a30b92a227ea919c983e2c0fec7abb21c57b49ab033",
+        "bytes": 1886116,
+        "durationSec": 5.013,
+        "renderMs": 11126
+      }
+    ],
+    "links": [
+      "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row01-16x9.mp4",
+      "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row02-16x9.mp4",
+      "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row03-16x9.mp4",
+      "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row04-16x9.mp4",
+      "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row05-16x9.mp4",
+      "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row06-16x9.mp4",
+      "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row07-16x9.mp4",
+      "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row08-16x9.mp4",
+      "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row09-16x9.mp4",
+      "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row10-16x9.mp4"
+    ]
+  },
+  "edited": {
+    "name": "edited-row03.mp4",
+    "url": "https://localhost:5700/pm17/sink/edited-row03.mp4",
+    "bytes": 1877127,
+    "ms": 10708,
+    "edits": {
+      "headline": "EDITED headline: spring special",
+      "offer": "EDITED offer: 30% off this week",
+      "cta": "EDITED call to action"
+    },
+    "from": {
+      "businessName": "Summit Roofing Co",
+      "headline": "Summit Roofing Co: Free roof inspection this week",
+      "offer": "Free roof inspection this week",
+      "cta": "Call for a free quote",
+      "phone": "(555) 010-0103",
+      "website": "summitroofing.example",
+      "logoUrl": "https://localhost:5700/pm17-assets/biz03-logo.png",
+      "productUrl": "https://localhost:5700/pm17-assets/biz03-product.jpg",
+      "serviceUrl": null
+    },
+    "ok": true
+  },
+  "postmillRequests": {
+    "bulkCreatePngEndpointCalls": 0,
+    "nonStatic": [
+      "GET https://js.stripe.com",
+      "GET http://localhost:3300",
+      "GET /fonts/WendyOne-Regular.ttf",
+      "GET /",
+      "GET /dashboard",
+      "GET /agents",
+      "GET /analytics",
+      "GET /brands",
+      "GET /campaigns",
+      "GET /files",
+      "GET /media",
+      "GET /posts",
+      "GET /replies",
+      "GET /settings",
+      "GET /media/queue",
+      "GET /media/ai-designer",
+      "GET /media/stock-icons",
+      "GET /media/stock-stickers",
+      "GET /media/stock-audio",
+      "GET /media/stock-photos",
+      "GET /media/stock-videos",
+      "GET /media/stock-vectors",
+      "GET /uploads/99999999-2222-4333-8444-555555555555/2026/12/16/91190e6527b866b506aab1df9c0ae7fa.jpg",
+      "GET /uploads/99999999-2222-4333-8444-555555555555/2026/12/16/3f8aa0cf6be632ae2eeb049c384b788a.jpg",
+      "GET /icons/platforms/instagram.png",
+      "GET /icons/platforms/facebook.png",
+      "GET /icons/platforms/x.png",
+      "GET /icons/platforms/linkedin.png",
+      "GET /icons/platforms/threads.png",
+      "GET /icons/platforms/youtube.png",
+      "GET /icons/platforms/pinterest.png",
+      "GET https://fonts.googleapis.com",
+      "GET https://fonts.gstatic.com",
+      "POST http://localhost:3300"
+    ]
+  },
+  "hosts": [
+    "",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "js.stripe.com",
+    "localhost:3300",
+    "localhost:4300",
+    "localhost:5700",
+    "www.remotion.pro"
+  ],
+  "metrics": [
+    {
+      "label": "Bright Smile Dental",
+      "attempt": 1,
+      "injected": false,
+      "ok": true,
+      "ms": 12776,
+      "heapAfter": 93396387,
+      "bytes": 1889218,
+      "at": 1797405012191
+    },
+    {
+      "label": "Harbor Coffee Roasters",
+      "attempt": 1,
+      "injected": false,
+      "ok": true,
+      "ms": 11985,
+      "heapAfter": 112074239,
+      "bytes": 1893291,
+      "at": 1797405024221
+    },
+    {
+      "label": "Summit Roofing Co",
+      "attempt": 1,
+      "injected": false,
+      "ok": true,
+      "ms": 10887,
+      "heapAfter": 113598093,
+      "bytes": 1892313,
+      "at": 1797405035120
+    },
+    {
+      "label": "Green Leaf Landscaping",
+      "attempt": 1,
+      "injected": false,
+      "ok": true,
+      "ms": 10775,
+      "heapAfter": 99590948,
+      "bytes": 1889783,
+      "at": 1797405045909
+    },
+    {
+      "label": "Pixel Perfect Print",
+      "attempt": 1,
+      "injected": false,
+      "ok": true,
+      "ms": 13485,
+      "heapAfter": 106331613,
+      "bytes": 1873139,
+      "at": 1797405061637
+    },
+    {
+      "label": "Maple Street Bakery",
+      "attempt": 1,
+      "injected": false,
+      "ok": true,
+      "ms": 13143,
+      "heapAfter": 94536528,
+      "bytes": 1905252,
+      "at": 1797405074799
+    },
+    {
+      "label": "Northwind Plumbing",
+      "attempt": 1,
+      "injected": true,
+      "ok": false,
+      "ms": 201,
+      "heapAfter": 99406840,
+      "bytes": null,
+      "at": 1797405075052
+    },
+    {
+      "label": "Lotus Yoga Studio",
+      "attempt": 1,
+      "injected": false,
+      "ok": true,
+      "ms": 10399,
+      "heapAfter": 120223294,
+      "bytes": 1867298,
+      "at": 1797405085452
+    },
+    {
+      "label": "Ironclad Auto Repair",
+      "attempt": 1,
+      "injected": false,
+      "ok": true,
+      "ms": 10279,
+      "heapAfter": 99707566,
+      "bytes": 1873195,
+      "at": 1797405095753
+    },
+    {
+      "label": "Sunrise Realty Group",
+      "attempt": 1,
+      "injected": false,
+      "ok": true,
+      "ms": 11057,
+      "heapAfter": 97601008,
+      "bytes": 1886116,
+      "at": 1797405106831
+    },
+    {
+      "label": "Northwind Plumbing",
+      "attempt": 2,
+      "injected": false,
+      "ok": true,
+      "ms": 12163,
+      "heapAfter": 116832453,
+      "bytes": 1885234,
+      "at": 1797405120145
+    },
+    {
+      "label": "Bright Smile Dental",
+      "attempt": 1,
+      "injected": false,
+      "ok": true,
+      "ms": 10991,
+      "heapAfter": 107240679,
+      "bytes": 1884551,
+      "at": 1797405139288
+    },
+    {
+      "label": "Harbor Coffee Roasters",
+      "attempt": 1,
+      "injected": false,
+      "ok": true,
+      "ms": 12950,
+      "heapAfter": 119626563,
+      "bytes": 1891757,
+      "at": 1797405152257
+    },
+    {
+      "label": "Summit Roofing Co",
+      "attempt": 1,
+      "injected": false,
+      "ok": false,
+      "ms": 2835,
+      "heapAfter": 107479980,
+      "bytes": null,
+      "at": 1797405155117
+    }
+  ],
+  "traffic": [],
+  "hostEvents": [],
+  "storeErrors": [],
+  "batches": [
+    {
+      "batchId": "bAvilWEskBhT0qi8N",
+      "counts": {
+        "items": 10,
+        "done": 10,
+        "queued": 0,
+        "rendering": 0,
+        "failed": 0,
+        "cancelled": 0,
+        "withSavedOutput": 10
+      },
+      "items": [
+        {
+          "row": 1,
+          "label": "Bright Smile Dental",
+          "status": "done",
+          "attempts": 1,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": true,
+          "sha256": "c94ded6e0eb7d69330ec59622a25730c683ae8a97a7b6e84bce5d4c8aefd65c9",
+          "bytes": 1889218,
+          "durationSec": 5.013,
+          "renderMs": 12895
+        },
+        {
+          "row": 2,
+          "label": "Harbor Coffee Roasters",
+          "status": "done",
+          "attempts": 1,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": true,
+          "sha256": "60ef077e17c77a24454db96d3e0b09073a6150f0ffc0f7952e90c3da8d3e1829",
+          "bytes": 1893291,
+          "durationSec": 5.013,
+          "renderMs": 12038
+        },
+        {
+          "row": 3,
+          "label": "Summit Roofing Co",
+          "status": "done",
+          "attempts": 1,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": true,
+          "sha256": "0ea19cad3a833c11428b0dea576251142a3c545989b1f1b315823129db0ad116",
+          "bytes": 1892313,
+          "durationSec": 5.013,
+          "renderMs": 10939
+        },
+        {
+          "row": 4,
+          "label": "Green Leaf Landscaping",
+          "status": "done",
+          "attempts": 1,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": true,
+          "sha256": "3483a159a49d357294236db286ebcffda06029dbd513e7b94c5d1d2574c411a9",
+          "bytes": 1889783,
+          "durationSec": 5.013,
+          "renderMs": 10853
+        },
+        {
+          "row": 5,
+          "label": "Pixel Perfect Print",
+          "status": "done",
+          "attempts": 2,
+          "interruptions": 1,
+          "error": null,
+          "hasOutput": true,
+          "sha256": "144f89dc60644994e80fd034849f13911f5bdc6d21c0ce8a07dcc5e316064b42",
+          "bytes": 1873139,
+          "durationSec": 5.013,
+          "renderMs": 13575
+        },
+        {
+          "row": 6,
+          "label": "Maple Street Bakery",
+          "status": "done",
+          "attempts": 1,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": true,
+          "sha256": "339e829f4215eeb5eb3a06708a39cf785a5a35c45eeb5490fd4afccc7e8aa7c3",
+          "bytes": 1905252,
+          "durationSec": 5.013,
+          "renderMs": 13231
+        },
+        {
+          "row": 7,
+          "label": "Northwind Plumbing",
+          "status": "done",
+          "attempts": 2,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": true,
+          "sha256": "1790f6cfebb17969b452f6fb852cdbb83c2e7054a7fdce2db6840c9a9ddaef9e",
+          "bytes": 1885234,
+          "durationSec": 5.013,
+          "renderMs": 12208
+        },
+        {
+          "row": 8,
+          "label": "Lotus Yoga Studio",
+          "status": "done",
+          "attempts": 1,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": true,
+          "sha256": "88c65b216406fc928eb7771aefdb78449e31d8f268a1513fbe4c6e777451eb43",
+          "bytes": 1867298,
+          "durationSec": 5.013,
+          "renderMs": 10483
+        },
+        {
+          "row": 9,
+          "label": "Ironclad Auto Repair",
+          "status": "done",
+          "attempts": 1,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": true,
+          "sha256": "9f1fa5abc1513eb28d0a20198f33fe84e5321ec85979a6c5e50312946a430141",
+          "bytes": 1873195,
+          "durationSec": 5.013,
+          "renderMs": 10354
+        },
+        {
+          "row": 10,
+          "label": "Sunrise Realty Group",
+          "status": "done",
+          "attempts": 1,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": true,
+          "sha256": "3576de97e3292d636bb13a30b92a227ea919c983e2c0fec7abb21c57b49ab033",
+          "bytes": 1886116,
+          "durationSec": 5.013,
+          "renderMs": 11126
+        }
+      ]
+    },
+    {
+      "batchId": "bY7zNGOnVhHyOXc_2",
+      "counts": {
+        "items": 10,
+        "done": 2,
+        "queued": 0,
+        "rendering": 0,
+        "failed": 0,
+        "cancelled": 8,
+        "withSavedOutput": 2
+      },
+      "items": [
+        {
+          "row": 1,
+          "label": "Bright Smile Dental",
+          "status": "done",
+          "attempts": 1,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": true,
+          "sha256": "73c359b9393c7dc00c0593fcad5e54f76da6aa5e6c5510786eaf502695426934",
+          "bytes": 1884551,
+          "durationSec": 5.013,
+          "renderMs": 11087
+        },
+        {
+          "row": 2,
+          "label": "Harbor Coffee Roasters",
+          "status": "done",
+          "attempts": 1,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": true,
+          "sha256": "b6decca1cf78d0b9e8340ff82dc249cda48ce74d8ecd83ca14e725524283096d",
+          "bytes": 1891757,
+          "durationSec": 5.013,
+          "renderMs": 13114
+        },
+        {
+          "row": 3,
+          "label": "Summit Roofing Co",
+          "status": "cancelled",
+          "attempts": 1,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": false,
+          "sha256": null,
+          "bytes": null,
+          "durationSec": null,
+          "renderMs": null
+        },
+        {
+          "row": 4,
+          "label": "Green Leaf Landscaping",
+          "status": "cancelled",
+          "attempts": 0,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": false,
+          "sha256": null,
+          "bytes": null,
+          "durationSec": null,
+          "renderMs": null
+        },
+        {
+          "row": 5,
+          "label": "Pixel Perfect Print",
+          "status": "cancelled",
+          "attempts": 0,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": false,
+          "sha256": null,
+          "bytes": null,
+          "durationSec": null,
+          "renderMs": null
+        },
+        {
+          "row": 6,
+          "label": "Maple Street Bakery",
+          "status": "cancelled",
+          "attempts": 0,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": false,
+          "sha256": null,
+          "bytes": null,
+          "durationSec": null,
+          "renderMs": null
+        },
+        {
+          "row": 7,
+          "label": "Northwind Plumbing",
+          "status": "cancelled",
+          "attempts": 0,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": false,
+          "sha256": null,
+          "bytes": null,
+          "durationSec": null,
+          "renderMs": null
+        },
+        {
+          "row": 8,
+          "label": "Lotus Yoga Studio",
+          "status": "cancelled",
+          "attempts": 0,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": false,
+          "sha256": null,
+          "bytes": null,
+          "durationSec": null,
+          "renderMs": null
+        },
+        {
+          "row": 9,
+          "label": "Ironclad Auto Repair",
+          "status": "cancelled",
+          "attempts": 0,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": false,
+          "sha256": null,
+          "bytes": null,
+          "durationSec": null,
+          "renderMs": null
+        },
+        {
+          "row": 10,
+          "label": "Sunrise Realty Group",
+          "status": "cancelled",
+          "attempts": 0,
+          "interruptions": 0,
+          "error": null,
+          "hasOutput": false,
+          "sha256": null,
+          "bytes": null,
+          "durationSec": null,
+          "renderMs": null
+        }
+      ]
+    }
+  ],
+  "consoleErrors": [
+    "postmill: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:5700/tools/postmill-render-harness/pm17-host-main.ts:28:10)\n    at Object.internalRegisterUsageEvent (https://localhost:5700/node_modules/.vite/deps/@remotion_web-renderer.js?v=f1d4028f:1927:25)\n    at async",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:5700/tools/postmill-render-harness/pm17-host-main.ts:28:10)\n    at Object.internalRegisterUsageEvent (https://localhost:5700/node_modules/.vite/deps/@remotion_web-renderer.js?v=f1d4028f:1927:25)\n    at async",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:5700/tools/postmill-render-harness/pm17-host-main.ts:28:10)\n    at Object.internalRegisterUsageEvent (https://localhost:5700/node_modules/.vite/deps/@remotion_web-renderer.js?v=f1d4028f:1927:25)\n    at async",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:5700/tools/postmill-render-harness/pm17-host-main.ts:28:10)\n    at Object.internalRegisterUsageEvent (https://localhost:5700/node_modules/.vite/deps/@remotion_web-renderer.js?v=f1d4028f:1927:25)\n    at async",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:5700/tools/postmill-render-harness/pm17-host-main.ts:28:10)\n    at Object.internalRegisterUsageEvent (https://localhost:5700/node_modules/.vite/deps/@remotion_web-renderer.js?v=f1d4028f:1927:25)\n    at async",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:5700/tools/postmill-render-harness/pm17-host-main.ts:28:10)\n    at Object.internalRegisterUsageEvent (https://localhost:5700/node_modules/.vite/deps/@remotion_web-renderer.js?v=f1d4028f:1927:25)\n    at async",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:5700/tools/postmill-render-harness/pm17-host-main.ts:28:10)\n    at Object.internalRegisterUsageEvent (https://localhost:5700/node_modules/.vite/deps/@remotion_web-renderer.js?v=f1d4028f:1927:25)\n    at async",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:5700/tools/postmill-render-harness/pm17-host-main.ts:28:10)\n    at Object.internalRegisterUsageEvent (https://localhost:5700/node_modules/.vite/deps/@remotion_web-renderer.js?v=f1d4028f:1927:25)\n    at async",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:5700/tools/postmill-render-harness/pm17-host-main.ts:28:10)\n    at Object.internalRegisterUsageEvent (https://localhost:5700/node_modules/.vite/deps/@remotion_web-renderer.js?v=f1d4028f:1927:25)\n    at async",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:5700/tools/postmill-render-harness/pm17-host-main.ts:28:10)\n    at Object.internalRegisterUsageEvent (https://localhost:5700/node_modules/.vite/deps/@remotion_web-renderer.js?v=f1d4028f:1927:25)\n    at async",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+  ],
+  "finishedAt": "2026-12-16T07:12:49.115Z"
+}

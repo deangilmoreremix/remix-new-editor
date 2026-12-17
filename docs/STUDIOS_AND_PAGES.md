@@ -123,6 +123,8 @@ Aliases and redirects for pages that are in the menus. Pages that no menu leads 
 | #/zackd-studio | Alias of Zack D Studio | /studios/zack-d-studio |
 | #/thumbnail-demo | Public demo and explainer for personalized thumbnails: pick a sample contact and layout, see what is left off when information is missing, one layout for six contacts, every field explained, and the deep-dive video | /studios/personalizer |
 | /outcomes | Public "Pick your outcome" page: goals such as selling a product with video or building an AI influencer, each linking to its studio guides (prerendered, in the sitemap; header link "Outcomes") | /outcomes/ |
+| /smartsocial | Public page for SmartSocial (the Social workspace, an app/service framed from its own origin): what it does, how it works, screenshots and FAQ; prerendered and in the sitemap, with an "Open SmartSocial" button to #/social. People without full access see a locked preview there | n/a (not a studio; not in a menu yet) |
+| #/smartsocial-demo | Public demo for SmartSocial: four working samples on made-up data (a week calendar where moving a post only changes its plan, a composer with per-channel previews and limits, Bulk Create with a sample spreadsheet mapped to video layers and a zero paid-generation counter, and an approval flow whose publish step needs an explicit tick); no sign-in, nothing saved, generated or posted | /smartsocial |
 | #/timeline-classic | Redirects to the Timeline Editor (CineGen) | /studios/timeline-editor |
 | #/campaign-page | Saved-campaign view of Campaign Studio (covered in its guide) | /studios/campaign-studio |
 | #/brand-photo-studio | Alias of Photo Studio | /studios/photo-studio |

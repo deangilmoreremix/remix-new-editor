@@ -1,0 +1,355 @@
+--- /home/user/remix-new-editor/vendor/postmill/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx	2026-12-16 01:35:33.992948878 +0000
++++ /tmp/postmill-run/dialog.patched.orig	2026-12-16 05:39:01.025724773 +0000
+@@ -14,6 +14,9 @@
+ import { Button } from '@postmill-ai/react/form/button';
+ import SafeImage from '@postmill-ai/react/helpers/safe.image';
+ import { buildBulkTemplateCsv, inferBulkHeaderKind } from './bulk-create-template';
++import { createBridgeClient, DEFAULT_BRIDGE_HOSTS, type BridgeClient, type BridgeClientState, type BridgeRowResult } from './bulk-video/client';
++import { VIDEO_ASPECTS, VIDEO_FIELDS, type BridgeAppId, type FactoryModeId, type VideoAspect } from './bulk-video/protocol';
++import { buildStartPayload, inferVideoFieldMap, videoModeAvailability, videoStartBlockers } from './bulk-video/videoOptions';
+ 
+ type Store = ReturnType<typeof import('./designer.store').createDesignerStore>;
+ type Row = Record<string, string>;
+@@ -51,6 +54,20 @@
+ 
+ const MAX_FILE_BYTES = 5 * 1024 * 1024;
+ 
++type OutputKind = 'png' | 'video';
++
++/** `NEXT_PUBLIC_SMARTVIDEO_BRIDGE_HOSTS="https://smartvid.app=smartvid,https://go.smartvid.app=go"` overrides the host origins. */
++const bridgeHosts = (): Record<string, BridgeAppId> => {
++  const raw = process.env.NEXT_PUBLIC_SMARTVIDEO_BRIDGE_HOSTS;
++  if (!raw) return { ...DEFAULT_BRIDGE_HOSTS };
++  const hosts: Record<string, BridgeAppId> = {};
++  for (const entry of raw.split(',')) {
++    const [origin, app] = entry.trim().split('=');
++    if (origin && (app === 'smartvid' || app === 'go')) hosts[origin] = app;
++  }
++  return hosts;
++};
++
+ const mapBulkRows = (
+   sourceRows: Row[],
+   doc: ReturnType<Store['getState']>['doc'],
+@@ -81,6 +98,14 @@
+   const [starting, setStarting] = useState(false);
+   const startingRef = useRef(false);
+   const [job, setJob] = useState<BulkJob | null>(null);
++  const [output, setOutput] = useState<OutputKind>('png');
++  const [videoMode, setVideoMode] = useState<FactoryModeId>('free');
++  const [videoAspects, setVideoAspects] = useState<VideoAspect[]>(['16:9']);
++  const [videoColumns, setVideoColumns] = useState<Record<string, string>>({});
++  const [videoMasterId, setVideoMasterId] = useState('');
++  const [bridge, setBridge] = useState<BridgeClientState | null>(null);
++  const bridgeRef = useRef<BridgeClient | null>(null);
++  const png = output === 'png';
+   const doc = store((state) => state.doc);
+   const designName = store((state) => state.designName);
+   const resolvedSource = source || { kind: 'draft' as const, name: designName };
+@@ -113,6 +138,33 @@
+     if (pollTimer.current) clearTimeout(pollTimer.current);
+   }, []);
+ 
++  // Personalized video output: talk to the SmartVideo host window over the rendering bridge. Created only when the person
++  // picks the video output, so the original PNG flow never touches it.
++  useEffect(() => {
++    if (output !== 'video' || bridgeRef.current) return;
++    const host = window.parent !== window ? window.parent : window.opener as Window | null;
++    const client = createBridgeClient({
++      hosts: bridgeHosts(),
++      target: host,
++      listen: {
++        addEventListener: (type, fn) => window.addEventListener(type, fn),
++        removeEventListener: (type, fn) => window.removeEventListener(type, fn),
++      },
++    });
++    bridgeRef.current = client;
++    client.subscribe(setBridge);
++    client.connect();
++    setBridge(client.getState());
++  }, [output]);
++
++  useEffect(() => () => {
++    const client = bridgeRef.current;
++    if (!client) return;
++    if (client.getState().phase === 'running') client.cancel();
++    client.dispose();
++    bridgeRef.current = null;
++  }, []);
++
+   const poll = useCallback((jobId: string) => {
+     const tick = async () => {
+       try {
+@@ -185,6 +237,7 @@
+             ? nextHeaders.find((header) => inferBulkHeaderKind(header) === target.kind) || ''
+             : '',
+         ])));
++        setVideoColumns(inferVideoFieldMap(nextHeaders));
+       } catch (cause) {
+         setError((cause as Error).message || t('designer_bulk_parse_failed', 'Could not parse the spreadsheet.'));
+       }
+@@ -271,6 +324,41 @@
+     }
+   };
+ 
++  const videoCaps = bridge?.capabilities ?? null;
++  const videoMaster = videoMasterId || videoCaps?.masters[0]?.id || '';
++  const videoModes = videoModeAvailability(videoCaps);
++  const videoBlockers = videoStartBlockers({
++    caps: videoCaps, rowCount: sourceRows.length, columnFor: videoColumns, aspects: videoAspects, masterId: videoMaster, mode: videoMode,
++  });
++  const videoPhase = bridge?.phase ?? 'idle';
++  const videoBusy = videoPhase === 'running';
++
++  const startVideo = async () => {
++    const client = bridgeRef.current;
++    if (!client || startingRef.current || videoBlockers.length) return;
++    startingRef.current = true;
++    setStarting(true);
++    setError('');
++    try {
++      const result = await client.startBatch(buildStartPayload({
++        caps: videoCaps, rowCount: sourceRows.length, columnFor: videoColumns, aspects: videoAspects, masterId: videoMaster,
++        mode: videoMode, sourceRows, nameBase: store.getState().designName || 'Bulk video',
++      }));
++      if (!result.ok) setError(result.error);
++    } finally {
++      startingRef.current = false;
++      setStarting(false);
++    }
++  };
++
++  const toggleVideoAspect = (aspect: VideoAspect) => setVideoAspects((current) => (
++    current.includes(aspect) ? current.filter((value) => value !== aspect) : VIDEO_ASPECTS.filter((value) => value === aspect || current.includes(value))
++  ));
++
++  const videoRowLabel = (row: BridgeRowResult) => (row.aspect
++    ? t('designer_bulk_video_row', 'Row {{row}} · {{aspect}}', { row: row.rowIndex + 1, aspect: row.aspect })
++    : t('designer_bulk_row', 'Row {{row}}', { row: row.rowIndex + 1 }));
++
+   const downloadTemplate = () => {
+     const csv = buildBulkTemplateCsv(headers, (header) =>
+       variables.find((variable) => mapping[variable.name] === header)?.kind ||
+@@ -315,6 +403,19 @@
+       </details>
+       {!job && (
+         <>
++          <fieldset className="space-y-2" disabled={videoBusy}>
++            <legend className="text-[12px] font-medium text-textColor/70">{t('designer_bulk_output', 'Output')}</legend>
++            <div className="flex flex-wrap gap-4 text-[12px] text-textColor/80">
++              <label className="flex items-center gap-2">
++                <input type="radio" name="bulk-output" value="png" checked={png} onChange={() => { setOutput('png'); setError(''); }} />
++                {t('designer_bulk_output_png', 'Static PNG (original)')}
++              </label>
++              <label className="flex items-center gap-2">
++                <input type="radio" name="bulk-output" value="video" checked={output === 'video'} onChange={() => { setOutput('video'); setError(''); }} />
++                {t('designer_bulk_output_video', 'Personalized video (SmartVideo)')}
++              </label>
++            </div>
++          </fieldset>
+           <input
+             ref={fileInput}
+             type="file"
+@@ -337,7 +438,168 @@
+               {t('designer_bulk_rows_loaded', '{{count}} data rows loaded', { count: sourceRows.length })}
+             </div>
+           )}
+-          {!!variables.length && !!headers.length && (
++          {output === 'video' && (
++            <div className="space-y-3 rounded-md border border-studioBorder p-3" aria-label={t('designer_bulk_video_options', 'Personalized video options')}>
++              <div className="text-[12px] font-medium text-textColor/70">{t('designer_bulk_video_options', 'Personalized video options')}</div>
++              {videoPhase === 'connecting' && (
++                <p className="text-[11px] text-textColor/60">{t('designer_bulk_video_connecting', 'Connecting to SmartVideo…')}</p>
++              )}
++              {videoPhase === 'no-host' && (
++                <p role="alert" className="text-[11px] text-dangerText">
++                  {t('designer_bulk_video_no_host', 'SmartVideo is not connected. Open Bulk Create from SmartVideo to render personalized videos.')}
++                </p>
++              )}
++              {!!videoCaps && (
++                <>
++                  <label className="grid grid-cols-[1fr_1.4fr] items-center gap-3 text-[12px]">
++                    <span className="text-textColor/70">{t('designer_bulk_video_master', 'Master video')}</span>
++                    <select
++                      aria-label={t('designer_bulk_video_master', 'Master video')}
++                      value={videoMaster}
++                      onChange={(event) => setVideoMasterId(event.target.value)}
++                      className="h-[30px] px-2 rounded-md bg-newBgColor border border-studioBorder text-textColor"
++                    >
++                      {videoCaps.masters.map((master) => <option key={master.id} value={master.id}>{master.label}</option>)}
++                    </select>
++                  </label>
++                  <fieldset className="space-y-1" disabled={videoBusy}>
++                    <legend className="text-[12px] text-textColor/70">{t('designer_bulk_video_mode', 'Generation mode')}</legend>
++                    <div className="flex flex-wrap gap-4 text-[12px] text-textColor/80">
++                      {([
++                        ['free', t('designer_bulk_video_mode_free', 'Free')],
++                        ['hybrid', t('designer_bulk_video_mode_hybrid', 'Hybrid')],
++                        ['full', t('designer_bulk_video_mode_full', 'Full')],
++                      ] as Array<[FactoryModeId, string]>).map(([mode, label]) => (
++                        <label key={mode} className="flex items-center gap-2" title={videoModes[mode].reason}>
++                          <input
++                            type="radio"
++                            name="bulk-video-mode"
++                            value={mode}
++                            checked={videoMode === mode}
++                            disabled={!videoModes[mode].enabled}
++                            onChange={() => setVideoMode(mode)}
++                          />
++                          {label}
++                        </label>
++                      ))}
++                    </div>
++                    <p className="text-[11px] text-textColor/55">
++                      {videoModes.hybrid.enabled || videoModes.full.enabled
++                        ? t('designer_bulk_video_mode_paid', 'Hybrid and Full generate media with AI inside the spend limit you approved in SmartVideo.')
++                        : t('designer_bulk_video_mode_free_only', 'Free renders with your own assets and makes no paid calls. Hybrid and Full unlock when SmartVideo provides a spend authorization.')}
++                    </p>
++                  </fieldset>
++                  <fieldset className="space-y-1" disabled={videoBusy}>
++                    <legend className="text-[12px] text-textColor/70">{t('designer_bulk_video_aspects', 'Aspect ratios')}</legend>
++                    <div className="flex flex-wrap gap-4 text-[12px] text-textColor/80">
++                      {VIDEO_ASPECTS.filter((aspect) => videoCaps.aspectRatios.includes(aspect)).map((aspect) => (
++                        <label key={aspect} className="flex items-center gap-2">
++                          <input type="checkbox" checked={videoAspects.includes(aspect)} onChange={() => toggleVideoAspect(aspect)} />
++                          {aspect}
++                        </label>
++                      ))}
++                    </div>
++                  </fieldset>
++                  {!!headers.length && (
++                    <div className="space-y-2">
++                      <div className="text-[12px] font-medium text-textColor/70">{t('designer_bulk_video_map_columns', 'Map spreadsheet columns to video fields')}</div>
++                      {VIDEO_FIELDS.filter((field) => videoCaps.fields.some((allowed) => allowed.target === field.target)).map((field) => (
++                        <label key={field.target} className="grid grid-cols-[1fr_1.4fr] items-center gap-3 text-[12px]">
++                          <span className="text-textColor/70">
++                            {field.label}{field.required ? ' *' : ''} · {t(`designer_bulk_kind_${field.kind}`, field.kind)}
++                          </span>
++                          <select
++                            aria-label={t('designer_bulk_video_mapping_for', 'Column for {{name}}', { name: field.label })}
++                            value={videoColumns[field.target] || ''}
++                            disabled={videoBusy}
++                            onChange={(event) => setVideoColumns((current) => ({ ...current, [field.target]: event.target.value }))}
++                            className="h-[30px] px-2 rounded-md bg-newBgColor border border-studioBorder text-textColor"
++                          >
++                            <option value="">{t('designer_bulk_not_assigned', 'Do not assign')}</option>
++                            {headers.map((header) => <option key={header} value={header}>{header}</option>)}
++                          </select>
++                        </label>
++                      ))}
++                    </div>
++                  )}
++                  {!!sourceRows.length && (
++                    <div className="flex flex-wrap items-center gap-2">
++                      <Button loading={starting} disabled={!!videoBlockers.length || videoBusy} onClick={startVideo}>
++                        {t('designer_bulk_video_start', 'Create {{count}} videos', { count: sourceRows.length * videoAspects.length })}
++                      </Button>
++                      {videoBusy && (
++                        <Button secondary onClick={() => bridgeRef.current?.cancel()}>
++                          {t('designer_bulk_video_cancel', 'Cancel')}
++                        </Button>
++                      )}
++                      {!!videoBlockers.length && <span className="text-[11px] text-textColor/60">{videoBlockers[0]}</span>}
++                    </div>
++                  )}
++                </>
++              )}
++              {(videoPhase === 'running' || videoPhase === 'finished' || videoPhase === 'cancelled') && (
++                <div className="space-y-2">
++                  <div className="text-[13px] font-medium text-textColor">
++                    {videoPhase === 'finished'
++                      ? t('designer_bulk_video_complete', 'Videos rendered')
++                      : videoPhase === 'cancelled'
++                        ? t('designer_bulk_video_cancelled', 'Rendering cancelled')
++                        : t('designer_bulk_video_running', 'Rendering videos one at a time…')}
++                  </div>
++                  {bridge?.counts && (
++                    <div className="text-[12px] text-textColor/60">
++                      {t('designer_bulk_video_progress', '{{done}} rendered · {{failed}} failed · {{queued}} waiting', {
++                        done: bridge.counts.rendered, failed: bridge.counts.failed, queued: bridge.counts.queued,
++                      })}
++                    </div>
++                  )}
++                  <div className="max-h-[260px] overflow-y-auto rounded-md border border-studioBorder divide-y divide-studioBorder">
++                    {(bridge?.rows || []).map((row) => (
++                      <div key={`${row.rowIndex}:${row.aspect ?? '-'}`} className="flex items-center justify-between gap-3 p-2 text-[12px]">
++                        <span className="text-textColor/70">{videoRowLabel(row)} · {row.label}</span>
++                        {row.status === 'done' && row.delivery?.kind === 'uploaded' && (
++                          <a href={row.delivery.url} target="_blank" rel="noreferrer" className="text-btnPrimaryAccent hover:underline">
++                            {t('designer_bulk_video_open', 'Open video')}
++                          </a>
++                        )}
++                        {row.status === 'done' && row.delivery?.kind === 'blob-url' && (
++                          <span className="text-textColor/60">{t('designer_bulk_video_in_host', 'Rendered in SmartVideo')}</span>
++                        )}
++                        {row.status === 'rendering' && (
++                          <span className="text-textColor/60">{Math.round((row.progress ?? 0) * 100)}%</span>
++                        )}
++                        {row.status === 'cancelled' && <span className="text-textColor/60">{t('designer_bulk_video_row_cancelled', 'Cancelled')}</span>}
++                        {row.status === 'invalid' && (
++                          <span className="text-dangerText">{row.issues?.map((issue) => issue.message).join(' ') || t('designer_bulk_row_failed', 'Failed')}</span>
++                        )}
++                        {row.status === 'failed' && (
++                          <span className="flex items-center gap-2">
++                            <span className="text-dangerText">{row.error || t('designer_bulk_row_failed', 'Failed')}</span>
++                            {!videoBusy && (
++                              <button
++                                type="button"
++                                className="text-btnPrimaryAccent hover:underline"
++                                onClick={() => { void bridgeRef.current?.retryRow(row.rowIndex, row.aspect || undefined); }}
++                              >
++                                {t('designer_bulk_video_retry', 'Retry')}
++                              </button>
++                            )}
++                          </span>
++                        )}
++                      </div>
++                    ))}
++                  </div>
++                  {!videoBusy && (
++                    <Button secondary onClick={() => bridgeRef.current?.reset()}>
++                      {t('designer_bulk_video_another', 'Start another batch')}
++                    </Button>
++                  )}
++                </div>
++              )}
++              {bridge?.error && <div role="alert" className="text-[11px] text-dangerText">{bridge.error.message}</div>}
++            </div>
++          )}
++          {png && !!variables.length && !!headers.length && (
+             <div className="space-y-2">
+               <div className="text-[12px] font-medium text-textColor/70">{t('designer_bulk_map_columns', 'Map spreadsheet columns')}</div>
+               {variables.map((variable: BulkVariable) => (
+@@ -360,7 +622,7 @@
+               ))}
+             </div>
+           )}
+-          {!!rows.length && !!assignmentTargets.length && (
++          {png && !!rows.length && !!assignmentTargets.length && (
+             <div className="space-y-2 rounded-md border border-studioBorder p-3">
+               <div className="text-[12px] font-medium text-textColor/70">
+                 {t('designer_bulk_assign_elements', 'Assign design elements')}
+@@ -416,12 +678,12 @@
+               </Button>
+             </div>
+           )}
+-          {!!rows.length && !variables.length && !assignmentTargets.length && (
++          {png && !!rows.length && !variables.length && !assignmentTargets.length && (
+             <p className="text-[11px] text-dangerText">
+               {t('designer_bulk_no_variables', 'Add an editable text, image, or color element before creating variations.')}
+             </p>
+           )}
+-          {!!rows.length && (
++          {png && !!rows.length && (
+             <div className="flex gap-2">
+               <Button secondary loading={previewLoading} disabled={!variables.length || starting} onClick={generatePreview}>
+                 {t('designer_bulk_preview', 'Preview first row')}
+@@ -431,7 +693,7 @@
+               </Button>
+             </div>
+           )}
+-          {previewUrl && (
++          {png && previewUrl && (
+             <div className="rounded-md border border-studioBorder p-2 bg-designerCanvas flex justify-center">
+               {/* eslint-disable-next-line @next/next/no-img-element -- server-rendered row preview */}
+               <img src={previewUrl} alt={t('designer_bulk_preview_alt', 'First Bulk Create row')} className="max-h-[300px] object-contain" />

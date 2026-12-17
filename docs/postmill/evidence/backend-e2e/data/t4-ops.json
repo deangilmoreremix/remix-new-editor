@@ -1,0 +1,28 @@
+{
+  "campaignDialog": "New Campaign | Name | COLOR | Custom color | Description | Client | Project | Tags | Start Date | End Date | Auto-append UTM tags | Add utm_campaign, utm_source and utm_medium to links in campaign posts | Goals & Targets | Add goal | No goals set yet. | Cancel | Create | Home | Agent | Analytics | Brand Studio | Campaigns | Files | Media | Posts | Replies | Settings | Campaigns | A campaign keeps everything behind one marketing push in a single place — its posts, channels, files, brand assets, and planning notes. Plan it all together, track how it performs as a whole, hit your goals, and share a polished report with your team or clients. | New | Filters | Sort by | Newest | Oldest | Name A–Z | Name Z–A | Most posts | Fewest posts | Status: | All | Active | Archived | Clear all | Done | No campaigns yet | Campaigns let you group related posts together to track their collective performance and measure the impact of your marketing initiatives. | Create your first campaign",
+  "campaignButtons": [
+    "Add goal",
+    "Cancel",
+    "Create",
+    "New",
+    "All",
+    "Active",
+    "Archived",
+    "Clear all",
+    "Done",
+    "Create your first campaign"
+  ],
+  "campaignSubmit": "Create",
+  "campaignAfter": "Home | Agent | Analytics | Brand Studio | Campaigns | Files | Media | Posts | Replies | Settings | Campaigns | A campaign keeps everything behind one marketing push in a single place — its posts, channels, files, brand assets, and planning notes. Plan it all together, track how it performs as a whole, hit your goals, and share a polished report with your team or clients. | New | Filters | Sort by | Newest | Oldest | Name A–Z | Name Z–A | Most posts | Fewest posts | Status: | All | Active | Archived | Clear all | Done | E2E Winter Campaign | 0 Posts | Campaign created",
+  "campaignReqs": [],
+  "brandDialog": "Home | Agent | Analytics | Brand Studio | Campaigns | Files | Media | Posts | Replies | Settings | Brand Studio | Brand Studio | Keep each brand’s voice, visuals, formats, templates, and knowledge together — then use the same Brand Kit everywhere you create. | Unassigned Knowledge | Create Brand | Save | No brands yet. Create your first brand to define your brand voice.",
+  "brandButtons": [
+    "Unassigned Knowledge",
+    "Create Brand",
+    "Save",
+    "More"
+  ],
+  "brandSubmit": "Create Brand",
+  "brandAfter": "Home | Agent | Analytics | Brand Studio | Campaigns | Files | Media | Posts | Replies | Settings | Brand Studio | Brand Studio | Keep each brand’s voice, visuals, formats, templates, and knowledge together — then use the same Brand Kit everywhere you create. | Unassigned Knowledge | Create Brand | No brands yet. Create your first brand to define your brand voice.",
+  "brandReqs": []
+}

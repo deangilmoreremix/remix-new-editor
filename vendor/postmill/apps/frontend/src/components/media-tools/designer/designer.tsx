@@ -1,0 +1,2066 @@
+'use client';
+
+import React, { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createDesignerStore, migrateDoc, type DesignerStore, type DesignerDoc, type DesignerAttribution, type VideoOutput, type VideoClip, type DesignerOutput, type DesignerElement } from './designer.store';
+import { createAutosaveSubscription, createDesignAutosave } from './designer-autosave';
+import { manualSaveToastKind, runManualSave } from './manual-save';
+import { applyRemoteDoc, useCollaboration } from './collaboration';
+import { subscribeToBaseDocument } from './collaboration-doc';
+import type { TimelineAwareness, ImageAwareness } from './collaboration';
+import { CollaborationCursors, type PeerTimelineState } from './collaboration-cursors';
+import { DesignerCanvas } from './canvas';
+import { setImageFetch, clearImageCache, probeImageNaturalSize } from './elements';
+import { addImageElementFromMedia } from './insert-image';
+import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
+import {
+  useDecisionModal,
+  useModals,
+} from '@postmill-ai/frontend/components/layout/new-modal';
+import { useToaster } from '@postmill-ai/react/toaster/toaster';
+import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
+import { useAiActive } from '@postmill-ai/frontend/components/layout/use-ai-active';
+import { useMediaToolsStatus } from '@postmill-ai/frontend/components/layout/use-media-tools-status';
+import { TemplatesPanel } from './panels/templates-panel';
+import { MyDesignsPanel } from './panels/my-designs-panel';
+import { LayersPanel } from './panels/layers-panel';
+import { HistoryPanel } from './panels/history-panel';
+import { VersionsPanel, SaveVersionDialog } from './panels/versions-panel';
+import { TemplateFillPanel } from './panels/template-fill-panel';
+import { LayersFooter } from './panels/layers-footer';
+import { usePixelOps } from './use-pixel-ops';
+import { FloatingPanel } from './floating-panel';
+import { useFloatingPanelState } from './use-floating-panel-state';
+import { ToolRail } from './tool-rail';
+import { ToolOptionsBar, defaultToolOptions } from './tool-options-bar';
+import { AiPanel } from './panels/ai-panel';
+import { BrandPanel } from './panels/brand-panel';
+import { IconsPanel } from './panels/icons-panel';
+import { InspectorPanel } from './panels/inspector-panel';
+import { SelectionToolbar } from './selection-toolbar';
+import { OutputTabs } from './output-tabs';
+import { PagesPanel } from './panels/pages-panel';
+import { ShortcutsOverlay } from './shortcuts';
+import { CommandPalette } from './command-palette';
+import { ExportDialog } from './export-dialog';
+import { renderLibraryPreview } from './output-thumbnail';
+import { VideoTimeline } from './video-timeline';
+import { fitWithin } from './panels/fit-within';
+import { MenuBar } from './menu-bar';
+import { MAX_VIDEO_DURATION_MS } from '@postmill-ai/nestjs-libraries/media/designer-doc/designer-doc.limits';
+import { pageChildren } from '@postmill-ai/nestjs-libraries/media/designer-doc/designer-doc.pages';
+import { useDesignerActions, type DesignerActionCtx } from './actions';
+import { NewDesignDialog } from './new-design-dialog';
+import { CanvasInspector } from './panels/canvas-inspector';
+import {
+  DesktopWorkspacePanel,
+  isMobileDesignerViewport,
+  readDesktopWorkspacePreference,
+  writeDesktopWorkspacePreference,
+  type WorkspaceTab,
+} from './workspace-panel';
+import { HistoryIcon, VersionsIcon } from '@postmill-ai/frontend/components/ui/icons/designer-tools';
+import { useMediaPicker } from '../use-media-picker';
+import { StartDialog } from './start-dialog';
+import { aiRemoveBackground, applyAiRemoveBackground, aiUpscale, aiDetectSubject } from './ai-image-actions';
+import { OutpaintDialog } from './outpaint-dialog';
+import { applyAiOutpaint, applyWholePageOutpaint, cleanupOutpaintCandidate, prepareAiOutpaint, prepareWholePageOutpaint } from './outpaint';
+import { BackgroundRemovalDialog } from './background-removal-dialog';
+import { QrCodeDialog } from './qr-code-dialog';
+import { ShareDialog } from './share-dialog';
+import { fetchDesignForEditor } from './load-design';
+import { downloadPdesignArtifact, replaceDesignerDesignId } from './pdesign-file';
+import { BulkCreateDialog, type BulkCreateSource } from './bulk-create-dialog';
+import { EditAsVideoDialog } from './edit-as-video-dialog';
+import { MobileQuickActions, MobileSheetHeader, MobileToolsDialog, MobileWorkspaceSheet, type MobileSheetSnap } from './mobile-designer-tools';
+import { addMediaToTimeline } from './add-media-to-timeline';
+import { writeDesignerMediaDrag } from './stock-media-drag';
+import { useDesignerMediaInsertion, type DesignerMediaKind } from './use-designer-media-insertion';
+import { Logo } from '@postmill-ai/frontend/components/new-layout/logo';
+import { FullscreenButton } from '@postmill-ai/frontend/components/media-tools/fullscreen-button';
+import { useFullscreenSurface } from '@postmill-ai/frontend/components/media-tools/use-fullscreen';
+import { getBrandViolations } from './brand-compliance';
+import { useBrandColors } from './panels/use-brand-colors';
+import { BrandKitModalProvider, BrandKitProvider } from './brand-kit-context';
+import { useBrandFonts } from './panels/use-brand-fonts';
+import { captureStageThumbnail } from './stage-thumbnail';
+import { useUser } from '@postmill-ai/frontend/components/layout/user.context';
+import { KebabMenu } from '@postmill-ai/frontend/components/ui/kebab-menu';
+import { DropdownArrowIcon } from '@postmill-ai/frontend/components/ui/icons';
+import { useMediaQuery } from '@mantine/hooks';
+import { SellDesignDialog } from './sell-design/sell-design-dialog';
+import { usePermissions } from '@postmill-ai/frontend/components/layout/use-permissions';
+
+// 4.4: hoisted so the memoized onPeerTimeline callback has no changing closure dep.
+const PEER_COLORS = ['#f43f5e', '#8b5cf6', '#06b6d4', '#f59e0b', '#22c55e', '#ec4899'];
+
+interface DesignerProps {
+  setMedia?: (media: { id: string; path: string }[]) => void;
+  closeModal?: () => void;
+  width?: number;
+  height?: number;
+  initialAsset?: {
+    url: string;
+    thumbUrl?: string;
+    type: 'photo' | 'video';
+    author?: string;
+    authorUrl?: string;
+    downloadLocation?: string;
+    source?: string;
+    // The chosen CANVAS size (drives the doc).
+    width?: number;
+    height?: number;
+    // The image's NATURAL pixel size — used to place it aspect-correct inside
+    // the doc (same as adding a photo from a panel). Falls back to filling the
+    // canvas when absent.
+    naturalWidth?: number;
+    naturalHeight?: number;
+  };
+  // Multiple assets opened together as elements (e.g. "Open all in Designer"
+  // from the Files library). Each is placed as a cascaded image element.
+  initialAssets?: Array<{
+    url: string;
+    type?: 'photo' | 'video';
+    thumbUrl?: string;
+    naturalWidth?: number;
+    naturalHeight?: number;
+    source?: string;
+  }>;
+  // Caption handoff (from the Deepgram studio): open a video project with this clip on
+  // the timeline and a caption track pre-built from the word timings (start/end in
+  // seconds), so the user never re-transcribes.
+  initialCaptionVideo?: {
+    url: string;
+    fileId?: string;
+    width?: number;
+    height?: number;
+    words: { word: string; start: number; end: number }[];
+  };
+  // Timeline handoff: land a video/audio artifact directly on the timeline.
+  initialTimelineMedia?: {
+    type: 'video' | 'audio';
+    url: string;
+    fileId?: string;
+    width?: number;
+    height?: number;
+    durationMs?: number;
+  };
+  designId?: string;
+  batchId?: string;
+}
+
+// Phrase-group word timings into caption clips — mirrors the video-timeline's
+// auto-caption grouping so a Deepgram handoff yields the same caption shape.
+function buildCaptionClips(
+  words: { word: string; start: number; end: number }[],
+  width: number,
+  height: number,
+  durationMs: number
+): VideoClip[] {
+  const phrases: { word: string; start: number; end: number }[][] = [];
+  let current: { word: string; start: number; end: number }[] = [];
+  const maxWordsPerCaption = 6;
+  for (const w of words) {
+    current.push(w);
+    if (/[.!?]$/.test(w.word) || current.length >= maxWordsPerCaption) {
+      phrases.push(current);
+      current = [];
+    }
+  }
+  if (current.length) phrases.push(current);
+
+  const clips: VideoClip[] = [];
+  for (const phrase of phrases) {
+    const startMs = Math.round(phrase[0].start * 1000);
+    const endMs = Math.min(Math.round(phrase[phrase.length - 1].end * 1000), durationMs);
+    if (startMs >= durationMs) break;
+    clips.push({
+      id: `clip-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      startMs,
+      endMs,
+      text: phrase.map((w) => w.word).join(' '),
+      words: phrase.map((w) => ({
+        word: w.word,
+        startMs: Math.round(w.start * 1000) - startMs,
+        endMs: Math.round(w.end * 1000) - startMs,
+      })),
+      fontFamily: 'Arial',
+      fontSize: 28,
+      fontWeight: 700,
+      fill: '#ffffff',
+      x: (width - 300) / 2,
+      y: height - 120,
+      width: 300,
+      height: 70,
+    });
+  }
+  return clips;
+}
+
+// Decode a data: URL to a Blob directly. The designer's `useFetch` prefixes the
+// backend baseUrl onto any URL, so `fetch(dataUrl)` there throws — the thumbnail
+// upload silently died and every save shipped the full base64 in the JSON.
+export const dataUrlToBlob = (dataUrl: string): Blob | null => {
+  const match = /^data:([^;,]+)?(;base64)?,([\s\S]*)$/.exec(dataUrl);
+  if (!match) return null;
+  const mime = match[1] || 'application/octet-stream';
+  const isBase64 = !!match[2];
+  const data = match[3];
+  if (isBase64) {
+    const binary = atob(data);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new Blob([bytes], { type: mime });
+  }
+  return new Blob([decodeURIComponent(data)], { type: mime });
+};
+
+// Re-exported so existing importers (export-dialog, templates-panel) keep working.
+export { getThumbnailDataUrl } from './stage-thumbnail';
+
+const DesignerContent: FC<
+  DesignerProps & { store: ReturnType<typeof createDesignerStore> }
+> = ({
+  store,
+  setMedia,
+  closeModal,
+  width,
+  height,
+  initialAsset,
+  initialAssets,
+  initialCaptionVideo,
+  initialTimelineMedia,
+  designId,
+  batchId: initialBatchId,
+}) => {
+  const fetch = useFetch();
+  const toaster = useToaster();
+  const translate = useT();
+  const modals = useModals();
+  const decision = useDecisionModal();
+  const permissions = usePermissions();
+  const [showSafeZones, setShowSafeZones] = useState(false);
+  const [showRulers, setShowRulers] = useState(true);
+  const [touchpadMode, setTouchpadMode] = useState(false);
+  // Pages-bar visibility override: null = never toggled (auto — hidden for
+  // single-page designs, shown for multi-page), true/false = the user's
+  // explicit choice, persisted per org and adopted in the effect below.
+  const [pagesBarOverride, setPagesBarOverride] = useState<boolean | null>(null);
+  // Start mobile with the full canvas visible; the inline Inspector opens at
+  // half height on demand. Desktop stays expanded and docked.
+  const [inspectorCollapsed, setInspectorCollapsed] = useState(isMobileDesignerViewport);
+  const [inspectorSnap, setInspectorSnap] = useState<MobileSheetSnap>('half');
+  const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
+  const [workspaceTab, setWorkspaceTab] = useState<WorkspaceTab>('inspector');
+  const [workspacePreferenceReady, setWorkspacePreferenceReady] = useState(false);
+  const mobileLayout = useMediaQuery('(max-width: 1025px)');
+  const mobileInspectorRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!mobileLayout || inspectorCollapsed) return;
+    const frame = requestAnimationFrame(() => {
+      mobileInspectorRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [inspectorCollapsed, mobileLayout]);
+  // Required startup picker on a fresh editor (no deep-linked asset/design and
+  // no caller-supplied size) — forces an explicit format choice instead of the
+  // silent 1080² "Instagram Post" default.
+  const [showStart, setShowStart] = useState(
+    () =>
+      !initialAsset &&
+      !initialAssets?.length &&
+      !initialCaptionVideo &&
+      !initialTimelineMedia &&
+      !designId &&
+      !(width && height)
+  );
+  const [designLoadError, setDesignLoadError] = useState(false);
+  const aiActive = useAiActive();
+  // Per-operation media-tool availability gates the AI generation actions (remove-bg,
+  // upscale, inpaint, generate). `status` is a stable SWR ref so the accessor (and the
+  // action ctx) stay memo-stable; optimistic while loading, fail-open on error.
+  const { status: mediaToolsStatus } = useMediaToolsStatus();
+  const mediaOperationAvailable = useCallback(
+    (operation: string): boolean =>
+      mediaToolsStatus ? !!mediaToolsStatus.operations?.[operation]?.available : true,
+    [mediaToolsStatus]
+  );
+  // Video/audio generation is described under `tools`, not `operations` — the
+  // two halves of the payload are keyed differently.
+  const mediaToolAvailable = useCallback(
+    (category: string): boolean =>
+      mediaToolsStatus ? !!mediaToolsStatus.tools?.[category]?.available : true,
+    [mediaToolsStatus]
+  );
+  const user = useUser();
+  // Mobile keeps the pre-tabs floating Layers surface and its per-org preference.
+  const layersPanel = useFloatingPanelState('layers', user?.orgId, {
+    x: 72,
+    y: 16,
+    height: 360,
+    open: false,
+  });
+  // Brand remains an inline sheet on mobile; desktop uses the workspace tabs.
+  const brandPanel = useFloatingPanelState('brand', user?.orgId, {
+    x: 360,
+    y: 16,
+    height: 420,
+    open: false,
+  });
+  useEffect(() => {
+    setWorkspacePreferenceReady(false);
+    if (mobileLayout || isMobileDesignerViewport()) return;
+    const preference = readDesktopWorkspacePreference(localStorage, user?.orgId);
+    setWorkspaceTab(preference.activeTab);
+    setInspectorCollapsed(preference.collapsed);
+    setWorkspacePreferenceReady(true);
+  }, [mobileLayout, user?.orgId]);
+  useEffect(() => {
+    if (!workspacePreferenceReady || mobileLayout) return;
+    writeDesktopWorkspacePreference(localStorage, user?.orgId, {
+      activeTab: workspaceTab,
+      collapsed: inspectorCollapsed,
+    });
+  }, [inspectorCollapsed, mobileLayout, user?.orgId, workspacePreferenceReady, workspaceTab]);
+  // History floats as well: it is a navigation surface you keep open while
+  // experimenting, and it needs the room a rail cannot give it.
+  const historyPanel = useFloatingPanelState('history', user?.orgId, {
+    x: 360,
+    y: 16,
+    height: 360,
+    open: false,
+  });
+  // Versions (server-side snapshots) floats like History — same "keep open
+  // while experimenting" surface, backed by the DB rather than the undo stack.
+  const versionsPanel = useFloatingPanelState('versions', user?.orgId, {
+    x: 660,
+    y: 16,
+    height: 400,
+    open: false,
+  });
+  // The fill-in-the-blanks form for a slotted template. Floats like the rest,
+  // and stays closed until a template actually has slots.
+  const templatePanel = useFloatingPanelState('template', user?.orgId, {
+    x: 660,
+    y: 16,
+    height: 320,
+    open: false,
+  });
+  const openWorkspaceTab = useCallback((tab: WorkspaceTab) => {
+    if (mobileLayout) {
+      if (tab === 'inspector') {
+        setMobileToolsOpen(false);
+        brandPanel.setOpen(false);
+        setInspectorCollapsed(false);
+      } else if (tab === 'layers') {
+        setMobileToolsOpen(false);
+        layersPanel.toggle();
+      } else if (tab === 'brand') {
+        setMobileToolsOpen(false);
+        setInspectorCollapsed(true);
+        brandPanel.setOpen(true);
+      } else {
+        modals.openModal({
+          title: translate('ai', 'AI'),
+          children: (close: () => void) => <AiPanel store={store as any} onClose={close} />,
+        });
+      }
+      return;
+    }
+    setWorkspaceTab(tab);
+    setInspectorCollapsed(false);
+    setMobileToolsOpen(false);
+  }, [mobileLayout, brandPanel, layersPanel, modals, store, translate]);
+  const brandColors = useBrandColors();
+  const brandFonts = useBrandFonts();
+  const {
+    url: initialAssetUrl,
+    source: initialAssetSource,
+    downloadLocation: initialAssetDownloadLocation,
+    author: initialAssetAuthor,
+    authorUrl: initialAssetAuthorUrl,
+    width: initialAssetWidth,
+    height: initialAssetHeight,
+  } = initialAsset || {};
+  const {
+    width: captionWidth,
+    height: captionHeight,
+  } = initialCaptionVideo || {};
+
+  // Select / Fill / Stroke / Filter — they need the stage and the modals, which
+  // the action layer can't reach, so they are built here and passed in.
+  const pixelOps = usePixelOps({ store, fetchFn: fetch });
+
+  const designName = store((s) => s.designName);
+  const currentDesignId = store((s) => s.designId);
+  const currentBatchId = store((s) => s.batchId);
+  const isDirty = store((s) => s.isDirty);
+  const isSaving = store((s) => s.isSaving);
+  const saveFailed = store((s) => s.saveFailed);
+  const saveRetryPaused = store((s) => s.saveRetryPaused);
+  // Narrow slices instead of the whole doc: a root-level `doc` subscription
+  // re-rendered the entire app chrome on every edit. Anything that needs the
+  // full doc reads it imperatively (store.getState()) or subscribes outside
+  // React below.
+  const docMode = store((s) => s.doc.mode);
+  // Best-matching channel preset for safe-zone overlays (E7).
+  const safeZonePreset = store(
+    (s) => (s.doc.outputs[s.currentOutput] as any)?.formatId || null
+  );
+  const currentOutputDurationMs = store((s) =>
+    s.doc.mode === 'video'
+      ? (s.doc.outputs[s.currentOutput] as any)?.durationMs
+      : undefined
+  );
+  const currentOutputSizeKey = store((s) => {
+    const o = s.doc.outputs[s.currentOutput] as any;
+    return o ? `${o.width}x${o.height}` : '';
+  });
+  const activeTool = store((s) => s.activeTool);
+  const lastToolPerGroup = store((s) => s.lastToolPerGroup);
+  const toolOptions = store((s) => s.toolOptions);
+  const setActiveTool = store((s) => s.setActiveTool);
+  const setToolOption = store((s) => s.setToolOption);
+  const currentOutput = store((s) => s.currentOutput);
+  const currentOutputFrozen = store(
+    (s) => s.doc.outputs[s.currentOutput]?.frozen === true
+  );
+  // Extra pages on the active image output drive the Pages bar's auto-visibility.
+  const activeOutputPageCount = store((s) => {
+    const out = s.doc.outputs[s.currentOutput] as any;
+    return out && 'children' in out ? (out.pages?.length ?? 0) : 0;
+  });
+
+  // Adopt the stored per-org Pages-bar override after mount — reading
+  // localStorage during render would hydrate-mismatch. Guarded like
+  // use-floating-panel-state: a malformed value falls back to auto (null).
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(`designer-pages-bar-${user?.orgId}`);
+      const parsed = raw === null ? null : JSON.parse(raw);
+      setPagesBarOverride(typeof parsed === 'boolean' ? parsed : null);
+    } catch {
+      setPagesBarOverride(null);
+    }
+  }, [user?.orgId]);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(`designer-touchpad-mode-${user?.orgId}`);
+      const parsed = raw === null ? false : JSON.parse(raw);
+      setTouchpadMode(parsed === true);
+    } catch {
+      setTouchpadMode(false);
+    }
+  }, [user?.orgId]);
+
+  const onToggleTouchpadMode = useCallback(() => {
+    setTouchpadMode((current) => {
+      const next = !current;
+      try {
+        localStorage.setItem(`designer-touchpad-mode-${user?.orgId}`, JSON.stringify(next));
+      } catch {
+        // Private mode / quota exceeded — the toggle still works this session.
+      }
+      return next;
+    });
+  }, [user?.orgId]);
+
+  // Effective Pages-bar visibility (image mode only): the explicit override
+  // wins; otherwise auto-visible only for multi-page designs.
+  const showPagesBar = docMode === 'image' && (pagesBarOverride ?? activeOutputPageCount > 0);
+  const onTogglePagesBar = useCallback(() => {
+    setPagesBarOverride(() => {
+      const next = !showPagesBar;
+      try {
+        localStorage.setItem(`designer-pages-bar-${user?.orgId}`, JSON.stringify(next));
+      } catch {
+        // Private mode / quota exceeded — the toggle still works this session.
+      }
+      return next;
+    });
+  }, [showPagesBar, user?.orgId]);
+  const onPagesContentAdded = useCallback(() => {
+    // Only a saved hide stops the automatic rule; a saved "show" already shows the strip.
+    if (pagesBarOverride !== false) return;
+    setPagesBarOverride(null);
+    try {
+      localStorage.removeItem(`designer-pages-bar-${user?.orgId}`);
+    } catch {
+      // The automatic content rule still opens the strip when storage is unavailable.
+    }
+  }, [pagesBarOverride, user?.orgId]);
+  const selectedIds = store((s) => s.selectedIds);
+  const selectedClip = store((s) => s.selectedClip);
+  const brandEnforcement = store((s) => s.brandEnforcement);
+  const brandAdminOverride = store((s) => s.brandAdminOverride);
+  const undo = store((s) => s.undo);
+  const redo = store((s) => s.redo);
+  const maskTargetId = store((s) => s.maskTargetId);
+
+  // Memoized so the memo'd ToolOptionsBar re-renders only when the tool or
+  // its options actually change.
+  const activeToolOptions = useMemo(
+    () => ({
+      ...defaultToolOptions(activeTool),
+      ...(activeTool === 'eraser' && maskTargetId && toolOptions.eraser?.hardness === undefined
+        ? { hardness: 80 }
+        : {}),
+      ...(toolOptions[activeTool] || {}),
+    }),
+    [activeTool, toolOptions, maskTargetId]
+  );
+  const onToolOptionChange = useCallback(
+    (key: string, value: unknown) => setToolOption(activeTool, key, value),
+    [activeTool, setToolOption]
+  );
+
+  const [collabEnabled, setCollabEnabled] = useState(false);
+  const [connectedCount, setConnectedCount] = useState(0);
+  const [peerTimelines, setPeerTimelines] = useState<PeerTimelineState[]>([]);
+  const [peerImages, setPeerImages] = useState<ImageAwareness[]>([]);
+
+  // 4.4: memoize the four collaboration callbacks so `useCollaboration`'s effect
+  // deps are stable. Inline arrows here got a new identity on every doc/selection
+  // render, tearing down and rebuilding the socket + Y.Doc on every keystroke/drag.
+  const onRemoteDoc = useCallback((remoteDoc: any) => {
+    applyRemoteDoc(store, migrateDoc(remoteDoc));
+  }, [store]);
+  const onConnectedChange = useCallback((count: number) => {
+    setConnectedCount(count);
+  }, []);
+  const onPeerTimeline = useCallback((peers: TimelineAwareness[]) => {
+    setPeerTimelines(
+      peers.map((p, i) => ({
+        playheadMs: p.playheadMs,
+        selectedClipId: p.selectedClipId,
+        color: PEER_COLORS[i % PEER_COLORS.length],
+      })),
+    );
+  }, []);
+  const onPeerImage = useCallback((peers: ImageAwareness[]) => {
+    setPeerImages(peers);
+  }, []);
+
+  const collabData = useCollaboration({
+    designId: currentDesignId,
+    enabled: collabEnabled,
+    onRemoteDoc,
+    onConnectedChange,
+    onPeerTimeline,
+    onPeerImage,
+  });
+  const { sendUpdate } = collabData;
+  const handleShare = useCallback(() => {
+    const id = store.getState().designId;
+    if (!id) return;
+    modals.openModal({
+      title: translate('designer_share_design', 'Share design'),
+      size: 640,
+      children: (
+        <ShareDialog
+          designId={id}
+          initialCollabEnabled={collabEnabled}
+          connectedCount={connectedCount}
+          onToggleCollaboration={setCollabEnabled}
+        />
+      ),
+    });
+  }, [collabEnabled, connectedCount, modals, store, translate]);
+
+  useEffect(() => {
+    if (!collabEnabled || !currentDesignId) return;
+    return subscribeToBaseDocument(store, sendUpdate);
+  }, [collabEnabled, currentDesignId, sendUpdate, store]);
+
+  // Let the canvas image loader use the authenticated proxy for cross-origin
+  // hosts (stock images) that don't send CORS headers (otherwise blank canvas).
+  useEffect(() => {
+    setImageFetch(fetch);
+    return () => setImageFetch(null);
+  }, [fetch]);
+
+  // Brand violations are read only by the save/export flows, so compute them
+  // on demand against the live doc rather than subscribing the root to it.
+  const getBrandViolationsNow = useCallback(
+    () =>
+      getBrandViolations(store.getState().doc, {
+        enforcement: brandEnforcement,
+        adminOverride: brandAdminOverride,
+        brandColors,
+        brandFonts,
+      }),
+    [store, brandEnforcement, brandAdminOverride, brandColors, brandFonts]
+  );
+  const canAdminOverride = user?.role === 'owner' || user?.role === 'admin';
+
+  // Warn on tab-close while there are unsaved changes. Re-subscribes when
+  // `isDirty` changes — but must NOT reset the doc here (that cleanup would run
+  // on every isDirty change and wipe the canvas the moment anything is added).
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isDirty) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isDirty]);
+
+  // Reset the store ONLY on real unmount (store is stable from useMemo, so this
+  // cleanup runs once when the Designer closes — never on edits).
+  useEffect(() => {
+    return () => {
+      store.getState().reset();
+      clearImageCache();
+    };
+  }, [store]);
+
+  useEffect(() => {
+    if (!designId || store.getState().designId === designId) return;
+    let cancelled = false;
+    setDesignLoadError(false);
+    setShowStart(false);
+    fetchDesignForEditor(fetch, designId)
+      .then((design) => {
+        if (!design) throw new Error('Design unavailable');
+        if (!cancelled) store.getState().loadDesign(design.doc, design.id, design.name, null, design.batch);
+      })
+      .catch(() => {
+        if (!cancelled) setDesignLoadError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [designId, fetch, store]);
+
+  // Snapshot the stage canvas to a small JPEG and upload it as a File. Falls
+  // back to the raw data URL when the upload fails so a preview is never lost.
+  // ANY failure here (incl. a SecurityError from a tainted cross-origin canvas)
+  // must degrade to "no preview" — the doc save is never gated on a thumbnail.
+  const uploadPreview = useCallback(async (doc: DesignerDoc): Promise<{
+    previewFileId?: string;
+    previewDataUrl?: string;
+  }> => {
+    if (doc.mode === 'video') return {};
+    try {
+      // The design thumbnail is ALWAYS page 1 of output 0 (multi-page docs,
+      // doc v8) — not whatever page/output the stage happens to be showing.
+      const first = doc.outputs[0] as DesignerOutput | undefined;
+      const previewDataUrl = first && 'children' in first
+        ? await renderLibraryPreview(
+            { ...first, children: pageChildren(first, 0) },
+            doc.symbols as never
+          )
+        : undefined;
+      const previewBlob = previewDataUrl ? dataUrlToBlob(previewDataUrl) : null;
+      if (previewBlob) {
+        try {
+          const form = new FormData();
+          form.append('file', previewBlob, 'thumbnail.jpg');
+          // System artifact: the design references the row by FK, but it must
+          // not appear in the user's Files library.
+          form.append('internal', 'design-preview');
+          const uploadRes = await fetch('/files/upload-simple', { method: 'POST', body: form });
+          if (uploadRes.ok) {
+            const uploadData = await uploadRes.json();
+            return { previewFileId: uploadData.id };
+          }
+        } catch {
+          // Fall back to the data URL below.
+        }
+      }
+      return previewDataUrl ? { previewDataUrl } : {};
+    } catch {
+      return {};
+    }
+  }, [fetch]);
+
+  // Autosave pipeline (create-on-first-edit, then PUT) — hoisted so both the
+  // debounced-doc effect and manual Save share the same in-flight create guard.
+  const designAutosave = useMemo(
+    () => createDesignAutosave({ store, fetchFn: fetch, uploadPreview }),
+    [store, fetch, uploadPreview]
+  );
+
+  // Autosave runs on a store subscription, not on render (see
+  // createAutosaveSubscription): moving it out of React is what lets the root
+  // stop subscribing to `doc`.
+  useEffect(
+    () => createAutosaveSubscription(store, designAutosave),
+    [store, designAutosave]
+  );
+
+  const openExportDialog = useCallback(
+    (initialAction?: 'save' | 'create-post') => {
+      const s = store.getState();
+      if (s.brandEnforcement && !s.brandAdminOverride && getBrandViolationsNow().length > 0) {
+        toaster.show(translate('export_blocked_off_brand', 'Export blocked: off-brand elements detected. Fix them or use admin override.'), 'warning');
+        return;
+      }
+      modals.openModal({
+        children: (
+          <BrandKitModalProvider store={store}>
+            <ExportDialog store={store} initialAction={initialAction} onClose={() => modals.closeAll()} />
+          </BrandKitModalProvider>
+        ),
+      });
+    },
+    [modals, store, getBrandViolationsNow, toaster, translate]
+  );
+
+  // Legacy entry (composer-embedded "Use in post"): current output, opt-in
+  // export-all. The dropdown actions always export every variant.
+  const handleExport = useCallback(() => openExportDialog(), [openExportDialog]);
+  const handleSaveToFiles = useCallback(() => openExportDialog('save'), [openExportDialog]);
+  const handleCreatePost = useCallback(() => openExportDialog('create-post'), [openExportDialog]);
+  const openBulkCreate = useCallback((source?: BulkCreateSource) => {
+    const current = store.getState();
+    if ((source?.doc?.mode || current.doc.mode) !== 'image') {
+      toaster.show(translate('designer_bulk_static_only', 'Bulk Create is available for image designs.'), 'warning');
+      return;
+    }
+    const resolvedSource: BulkCreateSource = source || (current.designId
+      ? { kind: 'design', id: current.designId, name: current.designName }
+      : current.templateId
+        ? { kind: 'template', id: current.templateId, name: current.designName }
+        : { kind: 'draft', name: current.designName });
+    const dialogStore = source?.doc ? createDesignerStore() : store;
+    if (source?.doc) dialogStore.getState().loadDesign(source.doc, null, source.name, source.id);
+    modals.openModal({
+      title: translate('designer_bulk_title', 'Bulk Create'),
+      size: 800,
+      children: (close: () => void) => (
+        <BulkCreateDialog store={dialogStore} source={resolvedSource} onClose={close} />
+      ),
+    });
+  }, [modals, store, toaster, translate]);
+
+  const handleSave = useCallback(async () => {
+    const s = store.getState();
+    if (s.brandEnforcement && !s.brandAdminOverride && getBrandViolationsNow().length > 0) {
+      toaster.show(translate('save_blocked_off_brand', 'Save blocked: off-brand elements detected. Fix them or use admin override.'), 'warning');
+      return;
+    }
+    try {
+      const result = await runManualSave(store, designAutosave);
+      const toastKind = manualSaveToastKind(result);
+      if (toastKind === 'warning') {
+        toaster.show(translate('save_failed', 'Failed to save'), 'warning');
+        return;
+      }
+      if (toastKind === 'neutral') {
+        toaster.show(translate('designer_saving_ellipsis', 'Saving…'), 'warning');
+        return;
+      }
+      toaster.show(translate('design_saved', 'Design saved'), 'success');
+    } catch {
+      toaster.show(translate('save_failed', 'Failed to save'), 'warning');
+    }
+  }, [toaster, store, getBrandViolationsNow, translate, designAutosave]);
+
+  const sellDesignDirtyRef = useRef(false);
+  const onSellDesignDirtyChange = useCallback((dirty: boolean) => {
+    sellDesignDirtyRef.current = dirty;
+  }, []);
+  const openSellDesign = useCallback(() => {
+    const preview = captureStageThumbnail(900);
+    sellDesignDirtyRef.current = false;
+    modals.openModal({
+      removeLayout: true,
+      askClose: () => sellDesignDirtyRef.current,
+      children: (close: () => void) => (
+        <SellDesignDialog
+          store={store}
+          initialPreview={preview}
+          onClose={close}
+          onDirtyChange={onSellDesignDirtyChange}
+          saveDesign={async () => {
+            await handleSave();
+            const current = store.getState();
+            return !!current.designId && !current.isDirty;
+          }}
+        />
+      ),
+    });
+  }, [handleSave, modals, onSellDesignDirtyChange, store]);
+
+  const handleSaveAsTemplate = useCallback(async () => {
+    const s = store.getState();
+    if (s.brandEnforcement && !s.brandAdminOverride && getBrandViolationsNow().length > 0) {
+      toaster.show(translate('save_blocked_off_brand', 'Save blocked: off-brand elements detected. Fix them or use admin override.'), 'warning');
+      return;
+    }
+    s.setSaving(true);
+    let thumbnailFileId: string | undefined;
+    try {
+      const previewDataUrl = s.doc.mode === 'image' ? captureStageThumbnail() : undefined;
+      const previewBlob = previewDataUrl ? dataUrlToBlob(previewDataUrl) : null;
+      if (previewBlob) {
+        try {
+          const form = new FormData();
+          form.append('file', previewBlob, 'thumbnail.jpg');
+          form.append('internal', 'design-preview');
+          const uploadRes = await fetch('/files/upload-simple', { method: 'POST', body: form });
+          if (uploadRes.ok) {
+            const uploadData = await uploadRes.json();
+            thumbnailFileId = uploadData.id;
+          }
+        } catch {}
+      }
+      const payload: Record<string, unknown> = {
+        name: s.designName,
+        category: s.doc.mode === 'video' ? 'Video' : s.doc.outputs[0]?.formatId || 'custom',
+        doc: s.doc,
+      };
+      if (thumbnailFileId) payload.thumbnailFileId = thumbnailFileId;
+      if (s.templateId) {
+        const res = await fetch(`/media/design-templates/${s.templateId}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error('Save as template failed');
+      } else {
+        const res = await fetch('/media/design-templates', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error('Save as template failed');
+        const data = await res.json();
+        s.setTemplateId(data.id);
+      }
+      toaster.show(translate('saved_as_template', 'Saved as template'), 'success');
+    } catch {
+      if (thumbnailFileId) {
+        fetch(`/files/${thumbnailFileId}/trash`, { method: 'POST' }).catch(() => {});
+      }
+      toaster.show(translate('failed_to_save_as_template', 'Failed to save as template'), 'warning');
+    } finally {
+      s.setSaving(false);
+    }
+  }, [fetch, toaster, store, getBrandViolationsNow, translate]);
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+        e.preventDefault();
+        handleSave();
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [handleSave]);
+
+  useEffect(() => {
+    if (initialAssets && initialAssets.length) {
+      const state = store.getState();
+      const active = state.doc.outputs[state.currentOutput];
+      initialAssets.forEach((asset, i) => {
+        if (!asset.url) return;
+        const imgUrl = asset.type === 'video' ? (asset.thumbUrl || asset.url) : asset.url;
+        const place = (natW?: number, natH?: number) => {
+          const { width: w, height: h } = fitWithin(
+            natW || active.width * 0.5,
+            natH || active.height * 0.5,
+            active.width,
+            active.height
+          );
+          // Cascade each element from the top-left so they don't fully overlap.
+          const off = i * 32;
+          store.getState().addElement({
+            id: '',
+            type: 'image',
+            x: Math.min(40 + off, Math.max(0, active.width - w)),
+            y: Math.min(40 + off, Math.max(0, active.height - h)),
+            width: w,
+            height: h,
+            rotation: 0,
+            opacity: 1,
+            locked: false,
+            hidden: false,
+            src: imgUrl,
+            naturalWidth: natW,
+            naturalHeight: natH,
+          });
+        };
+        if (asset.naturalWidth && asset.naturalHeight) {
+          place(asset.naturalWidth, asset.naturalHeight);
+        } else {
+          // The half-canvas guess distorted anything whose aspect differed.
+          probeImageNaturalSize(imgUrl).then((dims) =>
+            place(dims?.width, dims?.height)
+          );
+        }
+      });
+      return;
+    }
+    if (initialAsset && initialAsset.url) {
+      const imgUrl = initialAsset.type === 'video'
+        ? (initialAsset.thumbUrl || initialAsset.url)
+        : initialAsset.url;
+      const state = store.getState();
+      const active = state.doc.outputs[state.currentOutput];
+      // Place the asset aspect-correct and centred — identical to adding a
+      // photo from a panel. Only fills the canvas when natural dims are unknown
+      // or the image already matches the canvas (e.g. "Original size").
+      const { width: w, height: h } = fitWithin(
+        initialAsset.naturalWidth || active.width,
+        initialAsset.naturalHeight || active.height,
+        active.width,
+        active.height
+      );
+      store.getState().addElement({
+        id: '',
+        type: 'image',
+        x: (active.width - w) / 2,
+        y: (active.height - h) / 2,
+        width: w,
+        height: h,
+        rotation: 0,
+        opacity: 1,
+        locked: false,
+        hidden: false,
+        src: imgUrl,
+      });
+    }
+  }, [initialAssets, initialAsset, store]);
+
+  // Caption handoff (Deepgram studio): open a video project — the source clip on a video
+  // track + a caption track pre-built from the word timings. Loads the video's metadata
+  // for duration/natural size; falls back to 10s if metadata can't load (e.g. CORS).
+  const captionInitRef = useRef(false);
+  useEffect(() => {
+    if (!initialCaptionVideo || captionInitRef.current) return;
+    captionInitRef.current = true;
+    const { url, fileId, words } = initialCaptionVideo;
+
+    const build = (rawDurationMs: number) => {
+      store.getState().setMode('video');
+      const out = store.getState().currentOutput;
+      // Cap + extend the output duration BEFORE adding the clip: addClip silently
+      // drops any clip whose endMs exceeds the current (seeded ~10 s) duration, and
+      // setVideoDuration hard-clamps to MAX_VIDEO_DURATION_MS — so the clip's endMs must be capped too.
+      const durationMs = Math.min(rawDurationMs, MAX_VIDEO_DURATION_MS);
+      store.getState().setVideoDuration(out, durationMs);
+      let s = store.getState();
+      const vo = () => s.doc.outputs[out] as VideoOutput;
+      const videoTrack = vo().tracks.find((t) => t.type === 'video');
+      if (videoTrack) {
+        s.addClip(out, videoTrack.id, {
+          id: `clip-${Date.now()}-v`,
+          startMs: 0,
+          endMs: durationMs,
+          src: url,
+          fileId,
+          // Known video (caption handoff) — pin it so an extensionless src is
+          // never mis-sniffed as an image by the canvas overlay.
+          mediaType: 'video',
+        });
+      }
+
+      if (words?.length) {
+        store.getState().addTrack(out, 'caption');
+        s = store.getState();
+        const v = s.doc.outputs[out] as VideoOutput;
+        const captionTrack = v.tracks.find((t) => t.type === 'caption');
+        if (captionTrack) {
+          for (const clip of buildCaptionClips(words, v.width, v.height, durationMs)) {
+            store.getState().addClip(out, captionTrack.id, clip);
+          }
+        }
+      }
+      store.getState().pushHistory();
+    };
+
+    // Build once, from whichever fires first: metadata (real duration), error (10s
+    // fallback), or a timeout guard so a hanging/slow source can't block the project.
+    let built = false;
+    const finish = (durationMs: number) => {
+      if (built) return;
+      built = true;
+      build(durationMs);
+    };
+    const probe = document.createElement('video');
+    probe.preload = 'metadata';
+    probe.onloadedmetadata = () => finish(Math.max(1000, Math.round((probe.duration || 10) * 1000)));
+    probe.onerror = () => finish(10000);
+    probe.src = url;
+    const guard = window.setTimeout(() => finish(10000), 5000);
+    return () => {
+      window.clearTimeout(guard);
+      // Detach handlers and release the probe so a slow metadata load can't fire
+      // after unmount (and the element can be GC'd).
+      probe.onloadedmetadata = null;
+      probe.onerror = null;
+      probe.removeAttribute('src');
+      probe.load();
+    };
+  }, [initialCaptionVideo, store]);
+
+  // Timeline handoff: land a video/audio artifact directly on the timeline.
+  const timelineInitRef = useRef(false);
+  useEffect(() => {
+    if (!initialTimelineMedia || timelineInitRef.current) return;
+    timelineInitRef.current = true;
+    addMediaToTimeline(store, initialTimelineMedia)
+      .then((landed) => {
+        if (landed?.probeFailed) {
+          toaster.show(
+            translate('couldnt_read_video_metadata', "Couldn't read the video's metadata — placed with a default duration"),
+            'warning'
+          );
+        }
+      })
+      .catch(() => {
+        toaster.show(translate('could_not_add_media_to_timeline', 'Could not add media to timeline'), 'warning');
+      });
+  }, [initialTimelineMedia, store, toaster, translate]);
+
+  // --- Unsaved-changes guard shared by New / Open / Templates (D-7b) ---
+  const confirmDiscardIfDirty = useCallback(async () => {
+    if (store.getState().isDirty) {
+      // Title/labels are left at the decision modal's defaults so the copy the
+      // user sees is exactly what the native confirm() showed (message only).
+      return decision.open({
+        description: translate('discard_unsaved_changes_confirm', 'Discard unsaved changes? Your current design will be replaced.'),
+      });
+    }
+    return true;
+  }, [store, translate, decision]);
+
+  // --- .pdesign import/export (stage 2: bundled interchange file) ---
+  const importInputRef = useRef<HTMLInputElement>(null);
+  const [pdesignExporting, setPdesignExporting] = useState(false);
+  const syncDesignLocation = useCallback((id: string) => {
+    if (setMedia || closeModal) return;
+    replaceDesignerDesignId(id);
+  }, [setMedia, closeModal]);
+
+  // Export is an async job bundling the SAVED design + all its assets (the
+  // server zips the stored doc), so an unsaved canvas has nothing to export —
+  // point the user at Save first.
+  const handleExportPostmill = useCallback(async () => {
+    const s = store.getState();
+    if (!s.designId) {
+      toaster.show(
+        translate('designer_export_pdesign_save_first', 'Save the design first, then export it as .pdesign'),
+        'warning'
+      );
+      return;
+    }
+    if (pdesignExporting) return;
+    setPdesignExporting(true);
+    try {
+      const startRes = await fetch(`/media/designs/${s.designId}/export`, { method: 'POST' });
+      const startData = await startRes.json().catch(() => null);
+      if (!startRes.ok) {
+        throw new Error(startData?.message || translate('designer_export_pdesign_failed', 'Failed to export the design file'));
+      }
+      const jobId = startData.id;
+
+      // Poll the job every 2s (the render-video polling idiom) until the
+      // artifact lands or the job reports its own failure.
+      const deadline = Date.now() + 10 * 60 * 1000;
+      let artifactUrl: string | undefined;
+      for (;;) {
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        const res = await fetch(`/media/designs/export/${jobId}`);
+        const data = await res.json().catch(() => null);
+        if (!res.ok) {
+          throw new Error(data?.message || translate('designer_export_pdesign_failed', 'Failed to export the design file'));
+        }
+        if (data.status === 'completed') {
+          artifactUrl = data.artifactUrl;
+          break;
+        }
+        if (data.status === 'failed') {
+          throw new Error(data.errorMessage || translate('designer_export_pdesign_failed', 'Failed to export the design file'));
+        }
+        if (Date.now() > deadline) {
+          throw new Error(translate('designer_export_pdesign_timeout', 'Export is taking too long — try again'));
+        }
+      }
+      if (!artifactUrl) {
+        throw new Error(translate('designer_export_pdesign_failed', 'Failed to export the design file'));
+      }
+
+      await downloadPdesignArtifact(artifactUrl, s.designName || 'design');
+      toaster.show(translate('designer_export_pdesign_ready', 'Design file download started'), 'success');
+    } catch (err) {
+      toaster.show(
+        (err as Error)?.message || translate('designer_export_pdesign_failed', 'Failed to export the design file'),
+        'warning'
+      );
+    } finally {
+      setPdesignExporting(false);
+    }
+  }, [store, fetch, toaster, translate, pdesignExporting]);
+
+  const handleImportDesignFile = useCallback(
+    async (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      // Reset so picking the SAME file twice still fires onChange.
+      e.target.value = '';
+      if (!file) return;
+      if (file.size > 1024 * 1024 * 1024) {
+        toaster.show(
+          translate('designer_import_too_large', 'Design file is too large (max 1 GB)'),
+          'warning'
+        );
+        return;
+      }
+      if (!(await confirmDiscardIfDirty())) return;
+      try {
+        const form = new FormData();
+        form.append('file', file, file.name);
+        const res = await fetch('/media/designs/import', { method: 'POST', body: form });
+        const data = await res.json().catch(() => null);
+        if (!res.ok) {
+          throw new Error(data?.message || translate('designer_import_failed', 'Failed to import the design file'));
+        }
+        store.getState().loadDesign(data.doc, data.id, data.name, null);
+        syncDesignLocation(data.id);
+        toaster.show(translate('designer_import_success', 'Design imported'), 'success');
+      } catch (err) {
+        toaster.show(
+          (err as Error)?.message || translate('designer_import_failed', 'Failed to import the design file'),
+          'warning'
+        );
+      }
+    },
+    [confirmDiscardIfDirty, fetch, store, syncDesignLocation, toaster, translate]
+  );
+
+  // Reusable image-from-media placement (centered + aspect-correct) — shared by
+  // the Insert/Import media modal and the canvas "Add Image" (D-8).
+  /**
+   * Convert the selected text layer to `path` outlines.
+   *
+   * Server-side: glyph contours live in the font file, which no canvas API
+   * exposes. The text layer is replaced, so this is a one-way conversion — the
+   * same as every vector editor, and undo still puts it back.
+   */
+  const onTextToOutlines = useCallback(async () => {
+    const state = store.getState();
+    const out = state.doc.outputs[state.currentOutput] as DesignerOutput | undefined;
+    const el = (out ? pageChildren(out, state.currentPage) : []).find(
+      (c: DesignerElement) => state.selectedIds.includes(c.id) && c.type === 'text'
+    );
+    if (!el) return;
+
+    const res = await fetch('/designs/text-outlines', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ element: el, perGlyph: true }),
+    }).catch(() => null);
+
+    const data = res?.ok ? ((await res.json()) as { elements?: DesignerElement[]; reason?: string }) : null;
+    if (!data?.elements?.length) {
+      toaster.show(
+        data?.reason === 'font-unavailable'
+          ? translate('outlines_font_unavailable', "That font isn't available for outlining")
+          : translate('couldnt_convert_to_outlines', "Couldn't convert that to outlines"),
+        'warning'
+      );
+      return;
+    }
+
+    for (const outline of data.elements) {
+      store.getState().addElement({ id: '', ...outline } as DesignerElement);
+    }
+    store.getState().removeElements([el.id]);
+  }, [store, fetch, toaster, translate]);
+
+  // Placement is instant even when the intrinsic size is unknown — the helper
+  // drops the element at the canvas fit and corrects the box when the (cache-
+  // shared) probe resolves.
+  const addImageFromMedia = useCallback(
+    (item: { url: string; fileId?: string; width?: number; height?: number }) => {
+      addImageElementFromMedia(store, item);
+    },
+    [store]
+  );
+
+  // The picker owns its own dialog; wrapping it in `openModal` stacked a titled
+  // modal around an untitled one.
+  const mediaPicker = useMediaPicker({
+    title: translate('add_media', 'Add media'),
+    onSelect: (item) => addImageFromMedia(item as any),
+  });
+  const onOpenMedia = mediaPicker.open;
+
+  /**
+   * Insert ▸ Image / Sticker / Vector / Video / Audio.
+   *
+   * One picker instance, narrowed per call through `openWith` — which is what
+   * that API exists for. In an image document, image-kind picks become elements;
+   * in a video document static image picks become image clips at the playhead via
+   * `addImageClipToTimeline`; in video mode, videos (including animated stickers)
+   * and audio go to `addMediaToTimeline`. Image mode rejects timeline-only media
+   * and uses an animated sticker's static thumbnail without changing the document mode.
+   */
+  const insertMedia = useDesignerMediaInsertion(store);
+  const onInsertMedia = useCallback(
+    (kind: DesignerMediaKind) => {
+      const TABS = {
+        image: ['My Files', 'Stock Photos'],
+        sticker: ['Stock Stickers'],
+        vector: ['Stock Vectors'],
+        // Iconify was reachable from Replace image but not from Insert, so the
+        // whole catalog was one indirection away and simply unwired.
+        icon: ['Stock Icons'],
+        video: ['My Files', 'Stock Videos'],
+        audio: ['My Files', 'Stock Audio'],
+      } as const;
+      const TITLES = {
+        image: translate('insert_image', 'Insert image'),
+        sticker: translate('insert_sticker', 'Insert sticker'),
+        vector: translate('insert_vector', 'Insert vector'),
+        icon: translate('insert_stock_icon', 'Insert icon'),
+        video: translate('insert_video', 'Insert video'),
+        audio: translate('insert_audio', 'Insert audio'),
+      };
+      mediaPicker.openWith({
+        title: TITLES[kind],
+        tabs: TABS[kind],
+        requireFile: kind === 'vector',
+        onMediaDragStart: (item, event) => {
+          event.dataTransfer.effectAllowed = 'copyMove';
+          writeDesignerMediaDrag(event.dataTransfer, kind, item);
+        },
+        onSelect: (item) => insertMedia(kind, item),
+      });
+    },
+    [mediaPicker, translate, insertMedia]
+  );
+
+  const selectedImageId = useCallback(() => {
+    const st = store.getState();
+    const out = st.doc.outputs[st.currentOutput] as any;
+    const els = (out && 'children' in out ? pageChildren(out, st.currentPage) : []).filter((c: any) => st.selectedIds.includes(c.id));
+    return els.length === 1 && els[0].type === 'image' ? (els[0].id as string) : null;
+  }, [store]);
+
+  const runAi = useCallback(
+    async <T,>(fn: (id: string) => Promise<T>, failMsg: string): Promise<T | undefined> => {
+      const id = selectedImageId();
+      if (!id) return undefined;
+      try {
+        return await fn(id);
+      } catch (err) {
+        // The shared AI actions throw the server's error message (502/409 envelope);
+        // show it so an upstream failure isn't reported as a bare "failed".
+        toaster.show((err as Error)?.message || failMsg, 'warning');
+      }
+    },
+    [selectedImageId, toaster]
+  );
+
+  const ctx: DesignerActionCtx = useMemo(
+    () => ({
+      showSafeZones,
+      showRulers,
+      showPagesBar,
+      touchpadMode,
+      aiActive,
+      mediaOperationAvailable,
+      mediaToolAvailable,
+      canShare: !!currentDesignId,
+      collabEnabled,
+      inModal: !!(setMedia || closeModal),
+      onNew: async (mode) => {
+        if (!(await confirmDiscardIfDirty())) return;
+        const st = store.getState();
+        st.reset(1080, 1080);
+        if (mode === 'video') st.setMode('video');
+      },
+      onNewCustom: () =>
+        modals.openModal({
+          title: translate('new_design_dialog_title', 'New design'),
+          children: (close: () => void) => (
+            <NewDesignDialog store={store} onClose={close} guard={confirmDiscardIfDirty} />
+          ),
+        }),
+      onOpenDesigns: () =>
+        modals.openModal({
+          title: translate('open_design', 'Open design'),
+          size: 1200,
+          maxSize: 'calc(100vw - 24px)',
+          children: (close: () => void) => (
+            <MyDesignsPanel
+              onOpen={async (d) => {
+                if (!(await confirmDiscardIfDirty())) return;
+                const res = await fetch(`/media/designs/${d.id}`);
+                if (!res.ok) return;
+                const full = await res.json();
+                store.getState().loadDesign(full.doc, full.id, full.name, null, full.batch);
+                close();
+              }}
+            />
+          ),
+        }),
+      onBrowseTemplates: () =>
+        modals.openModal({
+          title: translate('browse_templates', 'Browse templates'),
+          size: 1200,
+          maxSize: 'calc(100vw - 24px)',
+          children: (close: () => void) => (
+            <BrandKitModalProvider store={store}>
+              <TemplatesPanel
+                store={store as any}
+                onClose={close}
+                guard={confirmDiscardIfDirty}
+                onBulkCreate={openBulkCreate}
+              />
+            </BrandKitModalProvider>
+          ),
+        }),
+      onSave: handleSave,
+      onSaveVersion: () =>
+        modals.openModal({
+          title: translate('designer_save_version', 'Save Version'),
+          children: (close: () => void) => (
+            <SaveVersionDialog store={store} onClose={close} saveDesign={handleSave} />
+          ),
+        }),
+      onSaveAsTemplate: handleSaveAsTemplate,
+      onOpenMedia,
+      onInsertMedia,
+      onInsertQrCode: () =>
+        modals.openModal({
+          title: translate('designer_qr_title', 'QR code'),
+          size: 560,
+          children: (close: () => void) => <QrCodeDialog store={store} onClose={close} />,
+        }),
+      onExport: handleSaveToFiles,
+      onBulkCreate: () => openBulkCreate(),
+      onExportPostmill: handleExportPostmill,
+      pdesignExporting,
+      onImportDesign: () => importInputRef.current?.click(),
+      onUseInPost: setMedia ? handleExport : undefined,
+      onClose: closeModal,
+      onCanvasProperties: () => {
+        store.getState().setSelectedIds([]);
+        openWorkspaceTab('inspector');
+      },
+      onTogglePanel: (id) => {
+        if (id === 'layers' || id === 'brand' || id === 'ai') {
+          openWorkspaceTab(id);
+          return;
+        }
+        if (id === 'history') {
+          historyPanel.toggle();
+          return;
+        }
+        if (id === 'versions') {
+          versionsPanel.toggle();
+          return;
+        }
+        if (id === 'template') {
+          templatePanel.toggle();
+          return;
+        }
+        if (id === 'icons') {
+          modals.openModal({
+            title: translate('panel_icons', 'Icons'),
+            children: (close: () => void) => (
+              <IconsPanel store={store as any} onClose={close} />
+            ),
+          });
+        }
+      },
+      onToggleInspector: () => {
+        if (mobileLayout || workspaceTab !== 'inspector') {
+          if (mobileLayout) setInspectorCollapsed((collapsed) => !collapsed);
+          else openWorkspaceTab('inspector');
+          return;
+        }
+        setInspectorCollapsed((collapsed) => !collapsed);
+      },
+      onToggleSafeZones: () => setShowSafeZones((v) => !v),
+      onToggleRulers: () => setShowRulers((v) => !v),
+      onTogglePagesBar,
+      onToggleTouchpadMode,
+      onToggleSnap: () => {
+        const st = store.getState();
+        st.setSnapEnabled(!st.snapEnabled);
+      },
+      onFitToScreen: () => store.getState().requestFit(),
+      onActualSize: () => store.getState().setZoom(1),
+      onShortcuts: () =>
+        modals.openModal({
+          children: (close: () => void) => (
+            <ShortcutsOverlay
+              onClose={close}
+              videoMode={store.getState().doc.mode === 'video'}
+              touchpadMode={touchpadMode}
+            />
+          ),
+        }),
+      onTextToOutlines,
+      onConvertMode: async () => {
+        const st = store.getState();
+        if (st.doc.mode === 'image') {
+          modals.openModal({
+            title: translate('edit_as_video_title', 'Edit as Video'),
+            size: 560,
+            withCloseButton: false,
+            closeOnEscape: false,
+            closeOnClickOutside: false,
+            children: (close: () => void) => (
+              <EditAsVideoDialog
+                store={store}
+                designAutosave={designAutosave}
+                fetchFn={fetch}
+                onConverted={(design) => {
+                  store.getState().loadDesign(design.doc, design.id, design.name, null);
+                  syncDesignLocation(design.id);
+                }}
+                onClose={close}
+              />
+            ),
+          });
+          return;
+        }
+        const msg = translate('convert_to_image_mode_confirm', 'Convert to image mode? All video tracks and clips will be lost.');
+        if (await decision.open({ description: msg })) st.setMode('image');
+      },
+      onToggleShare: handleShare,
+      onSelectAll: pixelOps.onSelectAll,
+      onSelectInverse: pixelOps.onSelectInverse,
+      canEditPixels: pixelOps.canEditPixels,
+      onFill: pixelOps.onFill,
+      onStroke: pixelOps.onStroke,
+      onFilter: pixelOps.onFilter,
+      onLastFilter: pixelOps.onLastFilter,
+      hasLastFilter: pixelOps.hasLastFilter,
+      lastFilterLabel: pixelOps.lastFilterLabel,
+      onFlattenFilters: pixelOps.onFlattenFilters,
+      hasSmartFilters: pixelOps.hasSmartFilters,
+      onAiGenerate: () => openWorkspaceTab('ai'),
+      onAiRemoveBg: () =>
+        runAi(async (id) => {
+          const candidate = await aiRemoveBackground({ fetch, store, elementId: id });
+          if (!candidate) throw new Error(translate('designer_bg_result_outdated', 'The design changed while this result was being prepared. Please generate it again.'));
+          modals.openModal({
+            title: translate('designer_review_background_removal', 'Review background removal'),
+            size: 720,
+            children: (close: () => void) => (
+              <BackgroundRemovalDialog
+                originalUrl={candidate.before.src!}
+                asset={candidate.asset}
+                onCancel={close}
+                onApply={async (fit) => {
+                  const state = store.getState();
+                  const output = state.doc.outputs[state.currentOutput];
+                  const applied = await applyAiRemoveBackground({ store, candidate, output, fit, fetch });
+                  if (applied) close();
+                  else throw new Error(translate('designer_bg_result_outdated', 'The design changed while this result was being prepared. Please generate it again.'));
+                }}
+              />
+            ),
+          });
+        }, translate('background_removal_failed', 'Background removal failed')),
+      onAiUpscale: (scale) =>
+        runAi((id) => aiUpscale({ fetch, store, elementId: id }, scale), translate('upscale_failed', 'Upscale failed')),
+      onAiInpaint: () => {
+        const id = selectedImageId();
+        if (!id) return;
+        openWorkspaceTab('inspector');
+        toaster.show(translate('draw_mask_ai_tools_inpaint', 'Draw a mask in the inspector’s AI Tools, then Inpaint'), 'success');
+      },
+      onAiOutpaint: () => {
+        const id = selectedImageId();
+        if (!id) return;
+        modals.openModal({
+          title: translate('designer_expand_image_ai', 'Expand Image (AI)'),
+          children: (close: () => void) => (
+            <OutpaintDialog
+              pageWidth={store.getState().doc.outputs[store.getState().currentOutput].width}
+              pageHeight={store.getState().doc.outputs[store.getState().currentOutput].height}
+              onCancel={close}
+              onPrepare={(request) => request.scope === 'page'
+                ? prepareWholePageOutpaint({
+                    fetch,
+                    store,
+                    elementId: id,
+                    targetWidth: request.targetWidth!,
+                    targetHeight: request.targetHeight!,
+                    prompt: request.prompt,
+                  })
+                : prepareAiOutpaint({
+                    fetch,
+                    store,
+                    elementId: id,
+                    mode: request.mode!,
+                    prompt: request.prompt,
+                  })}
+              onApply={async (candidate) => candidate.kind === 'page'
+                ? applyWholePageOutpaint({ store, candidate })
+                : applyAiOutpaint({ store, candidate })}
+              onDiscard={(candidate) => cleanupOutpaintCandidate(fetch, candidate)}
+            />
+          ),
+        });
+      },
+      onAiDetectSubject: () =>
+        runAi((id) => aiDetectSubject({ fetch, store, elementId: id }), translate('subject_detection_failed', 'Subject detection failed')),
+      onPathfinderFailure: () =>
+        toaster.show(translate('designer_pathfinder_failed', 'Pathfinder could not combine the selected shapes. Try a different selection or operation.'), 'warning'),
+    }),
+    [
+      showSafeZones,
+      showRulers,
+      showPagesBar,
+      touchpadMode,
+      onTogglePagesBar,
+      onToggleTouchpadMode,
+      aiActive,
+      mediaOperationAvailable,
+      mediaToolAvailable,
+      currentDesignId,
+      collabEnabled,
+      handleShare,
+      setMedia,
+      closeModal,
+      store,
+      modals,
+      decision,
+      historyPanel,
+      versionsPanel,
+      templatePanel,
+      pixelOps,
+      fetch,
+      toaster,
+      handleSave,
+      handleSaveAsTemplate,
+      handleExport,
+      handleSaveToFiles,
+      openBulkCreate,
+      handleExportPostmill,
+      pdesignExporting,
+      designAutosave,
+      syncDesignLocation,
+      onTextToOutlines,
+      onOpenMedia,
+      onInsertMedia,
+      confirmDiscardIfDirty,
+      selectedImageId,
+      runAi,
+      translate,
+      openWorkspaceTab,
+      mobileLayout,
+      workspaceTab,
+    ]
+  );
+
+  const actions = useDesignerActions(store, ctx);
+
+  const hasInspectorTarget =
+    selectedIds.length >= 1 || (docMode === 'video' && !!selectedClip);
+
+  // Global ⌘E → Export and ? → Keyboard Shortcuts (⌘S/⌘K already handled
+  // elsewhere; the rest of the shortcut map is canvas-focus-scoped). Ignore
+  // while typing in a field.
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      const tag = t?.tagName;
+      const typing = tag === 'INPUT' || tag === 'TEXTAREA' || t?.isContentEditable;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'e') {
+        if (typing) return;
+        e.preventDefault();
+        handleSaveToFiles();
+        return;
+      }
+      // `?` was advertised in the Help menu but never bound.
+      if (e.key === '?' && !e.metaKey && !e.ctrlKey && !e.altKey && !typing) {
+        e.preventDefault();
+        modals.openModal({
+          children: (close: () => void) => (
+            <ShortcutsOverlay
+              onClose={close}
+              videoMode={store.getState().doc.mode === 'video'}
+              touchpadMode={touchpadMode}
+            />
+          ),
+        });
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [handleSaveToFiles, modals, store, touchpadMode]);
+
+  // Full screen fills the browser window, not the display: the root goes immersive
+  // (fixed inset-0) to cover the app chrome. Modals/dialogs mount at the app root
+  // (z 200+) and stay above this z-100 layer.
+  const surface = useFullscreenSurface('relative mobile:h-[calc(100dvh-200px)]');
+  const mobileWorkspaceSheetOpen = !inspectorCollapsed || mobileToolsOpen || brandPanel.state.open;
+
+  return (
+    <div className={`flex flex-col h-full w-full overflow-hidden bg-newBgColorInner ${surface}`}>
+      <div className="flex items-center gap-3 px-3 py-1.5 border-b border-studioBorder bg-newBgColorInner shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
+          <Logo size={26} className="" />
+          {currentBatchId && (
+            <a
+              href={`/media/designer?batchId=${encodeURIComponent(currentBatchId)}`}
+              className="px-2 py-1 rounded-md text-[12px] text-btnPrimaryAccent hover:bg-designerAccent/10 whitespace-nowrap"
+            >
+              {translate('designer_back_to_batch', '← Back to batch')}
+            </a>
+          )}
+          <input
+            value={designName}
+            onChange={(e) => store.getState().setDesignName(e.target.value)}
+            aria-label={translate('design_name_label', 'Design name')}
+            className="w-[150px] mobile:w-[110px] min-w-0 bg-transparent border-none text-textColor text-[14px] font-medium outline-hidden focus:border-b focus:border-designerAccent px-1 py-0.5"
+          />
+        </div>
+
+        <MenuBar actions={actions} />
+
+        <div className="mobile:hidden flex items-center text-[11px] min-w-0 shrink-0">
+          {/* A smart-filter re-bake replays the whole stack and uploads; on a
+              large layer that is seconds of apparently nothing happening. */}
+          {pixelOps.baking && (
+            <span className="text-btnPrimaryAccent">
+              {translate('designer_applying_filters', 'Applying filters…')}
+            </span>
+          )}
+          {!pixelOps.baking && saveFailed && (
+            <span className="px-2 py-0.5 rounded-full bg-red-500/10 text-dangerText">
+              {saveRetryPaused
+                ? translate('designer_save_failed_paused', 'Save failed — will retry on next edit')
+                : translate('designer_save_failed_retrying', 'Save failed — retrying')}
+            </span>
+          )}
+          {!pixelOps.baking && !saveFailed && isSaving && <span className="text-newTextColor/60">{translate('saving_ellipsis', 'Saving…')}</span>}
+          {!pixelOps.baking && !saveFailed && !isSaving && !isDirty && currentDesignId && (
+            <span className="text-green-500">{translate('saved_status', 'Saved')}</span>
+          )}
+          {!pixelOps.baking && !saveFailed && !isSaving && isDirty && <span className="text-amber-600">{translate('unsaved_status', 'Unsaved')}</span>}
+        </div>
+
+        <div className="flex-1" />
+
+        <div className="flex items-center gap-1 shrink-0 min-w-0">
+          {/* Secondary quick actions collapse on mobile (all reachable via the
+              menus / ⌘ shortcuts); only Export + contextual actions stay. */}
+          <div className="contents mobile:hidden">
+          <button
+            onClick={() => undo()}
+            className="w-8 h-8 flex items-center justify-center rounded-sm text-textColor hover:bg-studioBorder/30 text-[13px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-designerAccent"
+            title={translate('undo_ctrl_z', 'Undo (Ctrl+Z)')}
+            aria-label={translate('undo_ctrl_z', 'Undo (Ctrl+Z)')}
+          >
+            ↩
+          </button>
+          <button
+            onClick={() => redo()}
+            className="w-8 h-8 flex items-center justify-center rounded-sm text-textColor hover:bg-studioBorder/30 text-[13px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-designerAccent"
+            title={translate('redo_ctrl_shift_z', 'Redo (Ctrl+Shift+Z)')}
+            aria-label={translate('redo_ctrl_shift_z', 'Redo (Ctrl+Shift+Z)')}
+          >
+            ↪
+          </button>
+          <button
+            onClick={historyPanel.toggle}
+            aria-pressed={historyPanel.state.open}
+            className="w-8 h-8 flex items-center justify-center rounded-sm text-textColor hover:bg-studioBorder/30 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-designerAccent"
+            title={translate('designer_history', 'History')}
+            aria-label={translate('designer_history', 'History')}
+          >
+            <HistoryIcon size={17} />
+          </button>
+          <button
+            onClick={versionsPanel.toggle}
+            disabled={!currentDesignId}
+            aria-pressed={versionsPanel.state.open}
+            className="w-8 h-8 flex items-center justify-center rounded-sm text-textColor hover:bg-studioBorder/30 disabled:opacity-40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-designerAccent"
+            title={translate('designer_versions', 'Versions')}
+            aria-label={translate('designer_versions', 'Versions')}
+          >
+            <VersionsIcon size={17} />
+          </button>
+          {currentDesignId && (
+            <button
+              className={`px-2.5 py-1 text-xs rounded border transition-colors ${
+                collabEnabled
+                  ? 'bg-green-500/20 border-green-500/30 text-green-700 dark:text-green-400'
+                  : 'border-studioBorder text-textColor/70 hover:text-textColor'
+              }`}
+              onClick={handleShare}
+              title={collabEnabled ? translate('peers_connected_count', '{{count}} connected', { count: connectedCount }) : translate('enable_realtime_collaboration', 'Enable real-time collaboration')}
+            >
+              {collabEnabled ? `👥 ${connectedCount}` : translate('share', 'Share')}
+            </button>
+          )}
+          <div className="w-px h-6 bg-studioBorder mx-1" />
+          <button
+            onClick={ctx.onBrowseTemplates}
+            className="px-3 py-1.5 rounded-md text-[12px] border border-studioBorder text-textColor hover:bg-boxHover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-designerAccent"
+          >
+            {translate('browse_templates', 'Templates')}
+          </button>
+          <button
+            onClick={handleSave}
+            disabled={isSaving}
+            className="px-3 py-1.5 rounded-md text-[12px] border border-studioBorder text-textColor hover:bg-boxHover disabled:opacity-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-designerAccent"
+            aria-label={translate('save_ctrl_s', 'Save (Ctrl+S)')}
+          >
+            {translate('save', 'Save')}
+          </button>
+          </div>
+          <FullscreenButton className="w-8 h-8 flex items-center justify-center rounded-sm text-textColor hover:bg-studioBorder/30 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-designerAccent shrink-0" />
+          <KebabMenu
+            ariaLabel={translate('export', 'Export')}
+            align="right"
+            triggerClassName={`px-4 py-1.5 rounded-md text-[12px] bg-designerAccent text-white hover:bg-designerAccent/80 font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white gap-1 ${
+              isSaving ? 'opacity-50 pointer-events-none' : ''
+            }`}
+            trigger={
+              <>
+                {translate('export', 'Export')}
+                <DropdownArrowIcon size={12} className="text-white" />
+              </>
+            }
+            items={[
+              ...(docMode === 'image' ? [{
+                label: translate('designer_bulk_title', 'Bulk Create'),
+                onClick: () => openBulkCreate(),
+              }] : []),
+              {
+                label: translate('designer_save_to_files', 'Save to Files'),
+                onClick: handleSaveToFiles,
+              },
+              {
+                label: translate('designer_create_post', 'Create Post'),
+                onClick: handleCreatePost,
+              },
+              ...((!permissions.isResolved || permissions.hasPermission('media', 'create')) ? [
+                { divider: true as const },
+                {
+                  label: translate('sell_design', 'Sell Design'),
+                  onClick: openSellDesign,
+                },
+              ] : []),
+            ]}
+          />
+          {setMedia && (
+            <button
+              onClick={handleExport}
+              disabled={isSaving}
+              className="px-4 py-1.5 rounded-md text-[12px] bg-green-600 text-white hover:bg-green-700 disabled:opacity-50 font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
+              aria-label={translate('use_in_post', 'Use in post')}
+            >
+              {translate('use_in_post', 'Use in post')}
+            </button>
+          )}
+          {closeModal && (
+            <>
+              <div className="w-px h-6 bg-studioBorder mx-1" />
+              <button
+                onClick={closeModal}
+                className="w-8 h-8 flex items-center justify-center rounded-sm text-textColor hover:bg-studioBorder/30 text-[15px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-designerAccent"
+                title={translate('close', 'Close')}
+                aria-label={translate('close_designer', 'Close designer')}
+              >
+                ✕
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Tool options for the active tool — Photoshop's options bar. Image mode
+          only: video mode drives the timeline, which owns its own bindings. */}
+      <div className="contents mobile:hidden">
+        <ToolOptionsBar
+          activeTool={activeTool}
+          options={activeToolOptions}
+          onChange={onToolOptionChange}
+        />
+      </div>
+
+      <div className="relative flex flex-1 min-h-0 w-full overflow-hidden">
+        {/* The tools apply to video as much as to images — a clip is a canvas
+            object like any other. */}
+        <div className="contents mobile:hidden">
+          <ToolRail
+            activeTool={activeTool}
+            lastToolPerGroup={lastToolPerGroup}
+            onSelect={setActiveTool}
+            aiAvailable={aiActive}
+            onOpenBrand={() => openWorkspaceTab('brand')}
+            brandOpen={!inspectorCollapsed && workspaceTab === 'brand'}
+          />
+        </div>
+
+        {templatePanel.state.open && (
+          <FloatingPanel
+            title={translate('designer_template_fields', 'Template fields')}
+            onClose={() => templatePanel.setOpen(false)}
+            position={templatePanel.state}
+            onPositionChange={templatePanel.setPosition}
+            width={280}
+          >
+            <TemplateFillPanel store={store as any} />
+          </FloatingPanel>
+        )}
+
+        {historyPanel.state.open && (
+          <FloatingPanel
+            title={translate('designer_history', 'History')}
+            onClose={() => historyPanel.setOpen(false)}
+            position={historyPanel.state}
+            onPositionChange={historyPanel.setPosition}
+            width={260}
+          >
+            <HistoryPanel store={store as any} />
+          </FloatingPanel>
+        )}
+
+        {versionsPanel.state.open && (
+          <FloatingPanel
+            title={translate('designer_versions', 'Versions')}
+            onClose={() => versionsPanel.setOpen(false)}
+            position={versionsPanel.state}
+            onPositionChange={versionsPanel.setPosition}
+            width={320}
+          >
+            <VersionsPanel store={store as any} />
+          </FloatingPanel>
+        )}
+
+        {mobileLayout && layersPanel.state.open && (
+          <FloatingPanel
+            title={translate('panel_layers', 'Layers')}
+            onClose={() => layersPanel.setOpen(false)}
+            position={layersPanel.state}
+            onPositionChange={layersPanel.setPosition}
+            footer={<LayersFooter store={store as any} />}
+          >
+            <LayersPanel
+              store={store as any}
+              onClose={() => layersPanel.setOpen(false)}
+            />
+          </FloatingPanel>
+        )}
+
+        <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-y-auto">
+          <div className={`relative flex-1 flex min-h-[240px] min-w-0 mobile:min-h-0 ${mobileWorkspaceSheetOpen ? 'mobile:grid mobile:flex-none mobile:grid-rows-[120px_auto] mobile:overflow-hidden' : 'mobile:flex-[1_0_auto]'}`}>
+            <DesignerCanvas
+              store={store}
+              mobileSheetOpen={mobileWorkspaceSheetOpen}
+              showSafeZones={showSafeZones}
+              showRulers={showRulers}
+              safeZonePreset={safeZonePreset}
+              touchpadMode={touchpadMode}
+              onAddImage={onOpenMedia}
+              onInsertMedia={insertMedia}
+              sendImageAwareness={collabEnabled ? collabData.sendImageAwareness : undefined}
+            />
+            <SelectionToolbar
+              store={store}
+              aiActive={aiActive}
+              onAiRemoveBg={ctx.onAiRemoveBg}
+              onAiUpscale={ctx.onAiUpscale}
+              onAiInpaint={ctx.onAiInpaint}
+            />
+            <CollaborationCursors
+              connectedCount={connectedCount}
+              peers={docMode === 'video' ? peerTimelines : undefined}
+              peerImages={docMode === 'image' ? peerImages : undefined}
+              mode={docMode}
+              durationMs={currentOutputDurationMs}
+              store={store}
+            />
+
+            {/* Desktop docks over the canvas edge; mobile is an inline sheet so
+                its height participates in layout and leaves the canvas visible. */}
+            {!mobileLayout && (
+              <DesktopWorkspacePanel
+                store={store}
+                activeTab={workspaceTab}
+                onTabChange={setWorkspaceTab}
+                onClose={() => setInspectorCollapsed(true)}
+                hasInspectorTarget={hasInspectorTarget}
+                currentOutput={currentOutput}
+                currentOutputSizeKey={currentOutputSizeKey}
+                onInsertMedia={insertMedia}
+                collapsed={inspectorCollapsed}
+              />
+            )}
+
+            {!inspectorCollapsed && mobileLayout && (
+              <div
+                ref={mobileInspectorRef}
+                role="region"
+                aria-label={hasInspectorTarget ? translate('inspector_panel_label', 'Inspector') : translate('canvas_panel_label', 'Canvas')}
+                className={`relative flex w-full shrink-0 flex-col rounded-t-xl border-t border-studioBorder bg-newBgColorInner ${inspectorSnap === 'half' ? 'h-[32dvh]' : 'h-[65dvh]'}`}
+              >
+                <MobileSheetHeader
+                  title={hasInspectorTarget ? translate('inspector_panel_label', 'Inspector') : translate('canvas_panel_label', 'Canvas')}
+                  snap={inspectorSnap}
+                  onSnapChange={setInspectorSnap}
+                  onClose={() => setInspectorCollapsed(true)}
+                />
+                <div className="min-h-0 flex-1 overflow-y-auto p-3" aria-disabled={currentOutputFrozen}>
+                  <fieldset disabled={currentOutputFrozen} className="contents">
+                    {hasInspectorTarget ? (
+                      <InspectorPanel store={store} />
+                    ) : (
+                      <CanvasInspector
+                        key={`canvas-${currentOutput}-${currentOutputSizeKey}`}
+                        store={store}
+                      />
+                    )}
+                  </fieldset>
+                </div>
+              </div>
+            )}
+
+            {inspectorCollapsed && (
+              <button
+                onClick={() => openWorkspaceTab(workspaceTab)}
+                className="absolute end-0 top-2 z-20 px-1.5 py-3 rounded-s-md border border-e-0 border-studioBorder bg-newBgColorInner text-textColor/60 hover:text-textColor shadow-xl text-[14px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-designerAccent focus-visible:ring-inset mobile:hidden"
+                title={translate('show_properties', 'Show properties')}
+                aria-label={translate('expand_properties_panel', 'Expand properties panel')}
+              >
+                <span className="inline-block rtl:rotate-180">‹</span>
+              </button>
+            )}
+          </div>
+          <MobileToolsDialog
+            open={mobileToolsOpen}
+            onClose={() => setMobileToolsOpen(false)}
+            activeTool={activeTool}
+            lastToolPerGroup={lastToolPerGroup}
+            aiAvailable={aiActive}
+            onSelect={setActiveTool}
+            activeToolOptions={activeToolOptions}
+            onToolOptionChange={onToolOptionChange}
+            onOpenBrand={() => {
+              setMobileToolsOpen(false);
+              setInspectorCollapsed(true);
+              brandPanel.setOpen(true);
+            }}
+          />
+          <MobileWorkspaceSheet
+            open={mobileLayout && brandPanel.state.open}
+            title={translate('brand_label', 'Brand')}
+            onClose={() => brandPanel.setOpen(false)}
+          >
+            <BrandPanel store={store as any} />
+          </MobileWorkspaceSheet>
+          <MobileQuickActions
+            store={store}
+            onSave={handleSave}
+            onOpenTools={() => {
+              setInspectorCollapsed(true);
+              brandPanel.setOpen(false);
+              setMobileToolsOpen(true);
+            }}
+            onToggleInspector={() => {
+              setMobileToolsOpen(false);
+              brandPanel.setOpen(false);
+              setInspectorCollapsed((collapsed) => !collapsed);
+            }}
+          />
+          {docMode === 'video' && <VideoTimeline store={store} sendTimelineAwareness={collabData.sendTimelineAwareness} />}
+          <PagesPanel store={store} visible={showPagesBar} onContentAdded={onPagesContentAdded} />
+          <OutputTabs store={store} onPagesContentAdded={onPagesContentAdded} />
+        </div>
+      </div>
+      <CommandPalette actions={actions} />
+      {designLoadError && (
+        <div role="alert" className="absolute inset-x-0 top-0 z-40 border-b border-studioBorder bg-newBgColorInner px-4 py-3 text-center text-[13px] text-textColor">
+          {translate('designer_design_unavailable', 'This design could not be found or is unavailable in this organization.')}
+          <a href="/media/designer" className="ml-2 text-btnPrimaryAccent hover:underline">
+            {translate('designer_open_designer_home', 'Open Designer home')}
+          </a>
+        </div>
+      )}
+      {showStart && (
+        <StartDialog
+          store={store}
+          fetchFn={fetch}
+          onImportSuccess={syncDesignLocation}
+          onBulkCreate={openBulkCreate}
+          initialBatchId={initialBatchId}
+          onDone={() => setShowStart(false)}
+        />
+      )}
+      {mediaPicker.element}
+      <input
+        ref={importInputRef}
+        type="file"
+        accept=".pdesign,.json,application/zip,application/json"
+        className="hidden"
+        aria-hidden="true"
+        onChange={handleImportDesignFile}
+      />
+    </div>
+  );
+};
+
+export const Designer: FC<DesignerProps> = (props) => {
+  const fetch = useFetch();
+  const {
+    url: initialAssetUrl,
+    source: initialAssetSource,
+    downloadLocation: initialAssetDownloadLocation,
+    author: initialAssetAuthor,
+    authorUrl: initialAssetAuthorUrl,
+    width: initialAssetWidth,
+    height: initialAssetHeight,
+  } = props.initialAsset || {};
+  const {
+    width: captionWidth,
+    height: captionHeight,
+  } = props.initialCaptionVideo || {};
+  const store = useMemo(() => {
+    let w = props.width || 1080;
+    let h = props.height || 1080;
+    if (initialAssetWidth && initialAssetHeight) {
+      w = initialAssetWidth;
+      h = initialAssetHeight;
+    }
+    if (captionWidth && captionHeight) {
+      w = captionWidth;
+      h = captionHeight;
+    }
+    const attribution: DesignerAttribution | undefined = initialAssetUrl
+      ? {
+          source: initialAssetSource,
+          url: initialAssetUrl,
+          downloadLocation: initialAssetDownloadLocation,
+          author: initialAssetAuthor,
+          authorUrl: initialAssetAuthorUrl,
+        }
+      : undefined;
+    return createDesignerStore(w, h, attribution, fetch);
+  }, [
+    props.width,
+    props.height,
+    initialAssetUrl,
+    initialAssetSource,
+    initialAssetDownloadLocation,
+    initialAssetAuthor,
+    initialAssetAuthorUrl,
+    initialAssetWidth,
+    initialAssetHeight,
+    captionWidth,
+    captionHeight,
+    fetch,
+  ]);
+
+  return (
+    <BrandKitProvider store={store}>
+      <DesignerContent {...props} store={store} />
+    </BrandKitProvider>
+  );
+};
+
+export default Designer;

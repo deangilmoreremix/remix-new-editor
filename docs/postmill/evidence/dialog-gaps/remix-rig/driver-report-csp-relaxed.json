@@ -1,0 +1,424 @@
+{
+  "startedAt": "2026-12-16T08:49:58.725Z",
+  "steps": {
+    "csv": {
+      "sourceSha256": "1ec64c9b67ef331801fb3cd5e1f3c76ffa4df6826b5c034aed36a5572c344db5",
+      "rows": 10
+    },
+    "C-start-button": "Create 2 videos",
+    "C-direct-cors-probe-from-postmill-origin (CSP relaxed by the rig)": {
+      "status": 200,
+      "acao": null,
+      "bytes": 1874046
+    },
+    "C-downloaded-file": {
+      "suggestedFilename": "Bright-Smile-Dental-16x9.mp4",
+      "sha256": "2041e5d8f7cfb4207792a51f0dcc48dbd553633cc2c1bd74c4569ef0f28834cc",
+      "sinkSha256": "2041e5d8f7cfb4207792a51f0dcc48dbd553633cc2c1bd74c4569ef0f28834cc",
+      "video": "h264 1920x1080",
+      "audio": "aac 48000Hz",
+      "duration": 5.013333,
+      "bytes": 1874046,
+      "decode": "ok"
+    },
+    "paid-requests": {
+      "pageFetchBoundary": 0,
+      "networkLevel": 0,
+      "totalRequests": 594
+    }
+  },
+  "errors": [],
+  "checks": [
+    {
+      "name": "C1 with no attachment URL the row shows a Download BUTTON (CORS fetch path) next to Open video",
+      "pass": true,
+      "detail": [
+        "Row 1 · 16:9 · Bright Smile Dental Download Open video",
+        "Row 2 · 16:9 · Harbor Coffee Roasters Download Open video"
+      ]
+    },
+    {
+      "name": "C2 [CSP relaxed by the rig, sink sends CORS] clicking Download saves a file fetched cross-origin",
+      "pass": true,
+      "detail": {
+        "dialogSays": "l\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nText color · color\nDo not assign\nbusiness_name\nlogo_url\nproduct_image_url\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nCreate 2 videos\nVideos rendered\n2 rendered · 0 failed · 0 waiting\nRow 1 · 16:9 · Bright Smile Dental\nDownload\nOpen video\nRow 2 · 16:9 · Harbor Coffee Roasters\nDownload\nOpen video\nStart another batch\nClose"
+      }
+    },
+    {
+      "name": "C3 downloaded bytes == stored bytes; named after the row; ffprobe H.264 + AAC, decode clean",
+      "pass": true,
+      "detail": {
+        "name": "Bright-Smile-Dental-16x9.mp4",
+        "video": "h264 1920x1080",
+        "audio": "aac 48000Hz",
+        "duration": 5.013333,
+        "bytes": 1874046,
+        "decode": "ok"
+      }
+    }
+  ],
+  "postmillPngEndpointCalls": 0,
+  "hosts": [
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "js.stripe.com",
+    "localhost:3600",
+    "localhost:4300",
+    "localhost:4600",
+    "localhost:5600",
+    "www.remotion.pro"
+  ],
+  "traffic": [
+    {
+      "t": 1797411023485,
+      "dir": "in",
+      "type": "hello"
+    },
+    {
+      "t": 1797411023514,
+      "dir": "out",
+      "type": "capabilities"
+    },
+    {
+      "t": 1797411024832,
+      "dir": "in",
+      "type": "start-batch"
+    },
+    {
+      "t": 1797411024838,
+      "dir": "out",
+      "type": "progress",
+      "state": "accepted"
+    },
+    {
+      "t": 1797411024838,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411024839,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411025726,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411026532,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411027082,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411027592,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411028153,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411028670,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411028872,
+      "dir": "in",
+      "type": "status"
+    },
+    {
+      "t": 1797411028873,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411029199,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411029726,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411030288,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411031113,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411031643,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411032193,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411032878,
+      "dir": "in",
+      "type": "status"
+    },
+    {
+      "t": 1797411032880,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411033320,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411034252,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411035135,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411035711,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411036542,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411036888,
+      "dir": "in",
+      "type": "status"
+    },
+    {
+      "t": 1797411036889,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411037053,
+      "dir": "out",
+      "type": "row-done",
+      "status": "done",
+      "row": 0
+    },
+    {
+      "t": 1797411037054,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411037173,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411037990,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411038554,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411039082,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411039701,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411040223,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411040893,
+      "dir": "in",
+      "type": "status"
+    },
+    {
+      "t": 1797411040894,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411041014,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411041564,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411042376,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411042962,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411043756,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411044292,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411044881,
+      "dir": "in",
+      "type": "status"
+    },
+    {
+      "t": 1797411044882,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411045123,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411045987,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411046828,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411047785,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411048604,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411048900,
+      "dir": "in",
+      "type": "status"
+    },
+    {
+      "t": 1797411048901,
+      "dir": "out",
+      "type": "progress",
+      "state": "running"
+    },
+    {
+      "t": 1797411049376,
+      "dir": "out",
+      "type": "row-done",
+      "status": "done",
+      "row": 1
+    },
+    {
+      "t": 1797411049377,
+      "dir": "out",
+      "type": "progress",
+      "state": "finished"
+    }
+  ],
+  "consoleErrors": [
+    "postmill requestfailed https://js.stripe.com/clover/stripe.js net::ERR_TUNNEL_CONNECTION_FAILED",
+    "postmill: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "postmill: Loading the image 'http://localhost:4300/uploads/99999999-2222-4333-8444-555555555555/2026/12/16/f268b0a6f0fdf2179411f7a5660bad2d.jpg' violates the following Content Security Policy directive: \"img-src 'self' data: blob: https:\". The action has been blocked.",
+    "postmill requestfailed http://localhost:4300/uploads/99999999-2222-4333-8444-555555555555/2026/12/16/f268b0a6f0fdf2179411f7a5660bad2d.jpg csp",
+    "postmill: Loading the image 'http://localhost:4300/uploads/99999999-2222-4333-8444-555555555555/2026/12/16/91190e6527b866b506aab1df9c0ae7fa.jpg' violates the following Content Security Policy directive: \"img-src 'self' data: blob: https:\". The action has been blocked.",
+    "postmill requestfailed http://localhost:4300/uploads/99999999-2222-4333-8444-555555555555/2026/12/16/91190e6527b866b506aab1df9c0ae7fa.jpg csp",
+    "postmill: Loading the image 'http://localhost:4300/uploads/99999999-2222-4333-8444-555555555555/2026/12/16/3f8aa0cf6be632ae2eeb049c384b788a.jpg' violates the following Content Security Policy directive: \"img-src 'self' data: blob: https:\". The action has been blocked.",
+    "postmill requestfailed http://localhost:4300/uploads/99999999-2222-4333-8444-555555555555/2026/12/16/3f8aa0cf6be632ae2eeb049c384b788a.jpg csp",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:5600/tools/postmill-render-harness/gaps-host-main.ts:25:10)\n    at Object.internalRegisterUsageEvent (https://localhost:5600/node_modules/.vite/deps/@remotion_web-renderer.js?v=f1d4028f:1927:25)\n    at async",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+  ],
+  "finishedAt": "2026-12-16T08:50:52.148Z",
+  "summary": {
+    "passed": 3,
+    "failed": 0
+  }
+}

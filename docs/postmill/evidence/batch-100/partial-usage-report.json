@@ -1,0 +1,19 @@
+{
+  "batchId": "qa-remix-100",
+  "mode": "free",
+  "generatedAt": "2026-12-16T06:12:20.304Z",
+  "rows": 100,
+  "invalidRows": 0,
+  "duplicateRowsSkipped": 0,
+  "rendersAttempted": 102,
+  "rendersCompleted": 99,
+  "rendersFailed": 1,
+  "cancelled": 0,
+  "stillQueued": 0,
+  "interruptedAndRequeued": 1,
+  "totalRenderMs": 912441,
+  "paidGenerationRequests": 0,
+  "paidGenerationCostUsd": 0,
+  "freeModeViolation": false,
+  "note": "Free Personalization mode: no paid generation was requested."
+}

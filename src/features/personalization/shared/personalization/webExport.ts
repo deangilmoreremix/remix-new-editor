@@ -32,6 +32,7 @@ import type { PreviewInputProps } from './preview/types'
 import { PersonalizationComposition } from './preview/PersonalizationComposition'
 import { keepViewerAdjustments, stripViewerOverride } from './preview/viewerOverride'
 import { totalDurationInFrames } from './preview/presets'
+import { creditsForInput } from './provenanceWiring'
 import {
   PERSONALIZATION_COMPOSITION_ID,
   WEB_RENDER_EXTENSION,
@@ -77,6 +78,11 @@ export interface WebExportOptions {
    * and cover changes in the file. Default false: the file is exactly the project's design.
    */
   applyViewerAdjustments?: boolean
+  /**
+   * Written into the file's metadata as its description (MP4 `desc`): the credits for openly licensed media used in the video
+   * (see `creditsForInput`). Absent: derived from the project's provenance; empty string writes nothing. Not carried through the library-animation second pass.
+   */
+  description?: string
   /**
    * OPTIONAL output size factor, 0.25..1 (default 1 = the project's own size). A 720p file from a 1080p project is
    * `scale: exportScaleForResolution(settings, '720p')`. The composition is laid out at its own size and the renderer scales the result.
@@ -517,6 +523,8 @@ export async function exportPersonalizedVideo(
   }
 
   const withLibrary = hasLibraryAnimations(settings)
+  // The credits for openly licensed media in this video, unless the caller supplied its own text (empty string = write none).
+  const creditsText = (options.description ?? creditsForInput(inputProps)).trim()
   try {
     const result = await renderer.renderMediaOnWeb({
       composition: {
@@ -535,6 +543,7 @@ export async function exportPersonalizedVideo(
       videoCodec: plan.profile.videoCodec,
       audioCodec: plan.audioCodec,
       muted: plan.muted,
+      metadata: creditsText ? { description: creditsText.slice(0, 4000) } : null,
       // Remotion 4.x asks every web render for a licence key. A company licence can be supplied through
       // VITE_REMOTION_LICENSE_KEY; otherwise the free licence applies (same as the recorder and export runner).
       licenseKey: REMOTION_LICENSE_KEY,
