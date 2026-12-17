@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState } from 'react'
 import type { PublicIntelResult } from '../../../lib/bizintel/content/publicIntelCore'
 import { Btn, DEFAULT_ACCENT, inputStyle, muted, Tabs, surface } from '../reputation/ui'

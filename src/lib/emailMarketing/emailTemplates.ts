@@ -236,7 +236,9 @@ export function getPurifier(): Promise<Purifier> {
     purifierPromise = (async () => {
       const mod = (await import('dompurify')) as unknown as { default: Purifier & ((w: unknown) => Purifier) };
       if (typeof window !== 'undefined' && typeof document !== 'undefined') return mod.default;
-      const { JSDOM } = await import('jsdom');
+      // Server only: the specifier is kept out of the browser bundle (jsdom is huge and not needed there).
+      const serverOnly = 'jsdom';
+      const { JSDOM } = (await import(/* webpackIgnore: true */ /* @vite-ignore */ serverOnly)) as typeof import('jsdom');
       return mod.default(new JSDOM('').window);
     })();
   }

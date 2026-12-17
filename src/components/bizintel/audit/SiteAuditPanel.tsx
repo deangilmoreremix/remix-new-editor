@@ -2,7 +2,6 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { AuditReportView } from './AuditReportView'
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 interface Props { website?: string; accent?: string }
 
 async function authHeaders(): Promise<Record<string, string>> {

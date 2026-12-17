@@ -4,7 +4,6 @@ import { reportToCsv, reportToMarkdown } from '../../../lib/bizintel/audit/repor
 import { reportToPrintHtml } from '../../../lib/bizintel/audit/reportHtml.js'
 import { AnnotatedShot, type ShotData } from './AnnotatedShot'
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 type Report = any
 const SEV_COLOR: Record<string, string> = { high: '#f87171', medium: '#fbbf24', low: '#94a3b8' }
 const TABS = [['checklist', 'Checklist'], ['links', 'Links'], ['speed', 'Speed plan'], ['keywords', 'Keywords & topics'], ['access', 'Accessibility'], ['conversion', 'Conversion ideas'], ['shots', 'Screenshots']] as const

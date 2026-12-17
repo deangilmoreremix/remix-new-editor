@@ -16,8 +16,9 @@ let axeText = '';
  */
 export function axeSource() {
   if (axeText) return axeText;
-  let req;
-  try { req = createRequire(import.meta.url); req.resolve('axe-core/axe.min.js'); } catch { req = createRequire(join(process.cwd(), 'noop.js')); }
+  // Resolved from the working directory (project root on the Next server, the function folder on Netlify): this file is
+  // compiled to CommonJS by Next, where import.meta is a syntax error.
+  const req = createRequire(join(process.cwd(), 'noop.js'));
   axeText = readFileSync(req.resolve('axe-core/axe.min.js'), 'utf8');
   return axeText;
 }

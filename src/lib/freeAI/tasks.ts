@@ -41,7 +41,7 @@ const done = (value: string, model: boolean, note?: string): TaskResult => ({ va
 
 const STOP = new Set('a an the and or but if then of to in on at for with from by as is are was were be been it its this that these those i you he she we they them his her our your their not no so do does did have has had will would can could should may might about into over than very just also more most some any each which who whom what when where how'.split(' '));
 const sentences = (t: string) => (t.replace(/\s+/g, ' ').match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g) || []).map((s) => s.trim()).filter((s) => s.length > 3);
-const words = (s: string) => (s.toLowerCase().match(/[a-z0-9']+/g) || []);
+const words = (s: string): string[] => s.toLowerCase().match(/[a-z0-9']+/g) ?? [];
 
 /** Extractive summary: the highest-scoring sentences by word frequency, kept in the order they were written. */
 export function summarizeByRules(text: string, maxSentences = 3): string {
