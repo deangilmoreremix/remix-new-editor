@@ -46,7 +46,7 @@ import { FocusBackdrop } from './FocusBackdrop'
 import { effectiveTracks, isAudible, trackGainAt, trackWindow, videoGainAt } from './audioMix'
 import { TextBackgroundBox } from './TextBackgroundBox'
 import { applyTextCase, needsOutlineUnderlay, outlineUnderlayCss, textGroupOpacity } from './textTypography'
-import { OutlineStrokeUnderlay, strokeUnderlayEligible } from './OutlineStrokeUnderlay'
+import { OutlineStrokeUnderlay, StrokedCtaLabel, strokeUnderlayEligible, strokeUnitEligible } from './OutlineStrokeUnderlay'
 import { TextOpacityGroup } from './TextOpacityGroup'
 import { accentRuleStyle, ctaPillStyle, endCardBackground, isSingleLineBox, layerTextStyle, roleFontWeight, textAlignFor, TEXT_SHADOW, type TextStyleKind } from './textStyle'
 import { hasTextScrim, scrimForBox, scrimPeakAt, scrimStyle, withScrimFloor } from './scrim'
@@ -950,25 +950,29 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           }
 
           if (layer.kind === 'cta') {
+            const ctaStroke = Boolean(layer.typography?.outline && box.lines && box.lines.length > 0)
+            const ctaPill = ctaPillStyle({
+              background: textColor,
+              color: readableTextOn(textColor, PILL_TEXT_COLOR),
+              fontSizePx: box.fontSizePx,
+              ...effectiveLayerTypography(layer, settings.brandFonts, roleFontWeight('cta')),
+              rotation: layer.rotation,
+              typography: layer.typography,
+              strokeLabel: ctaStroke,
+            })
             return (
               <AbsoluteFill key={layer.id} style={layerStyle}>
                 {/* Flex centering keeps a pill wider than its estimated box centered on both sides. */}
                 <div style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
                   <span
-                    style={ctaPillStyle({
-                      // The layer's color is the button color (default: accent);
-                      // the label is dark or white, whichever reads on it.
-                      background: textColor,
-                      color: readableTextOn(textColor, PILL_TEXT_COLOR),
-                      fontSizePx: box.fontSizePx,
-                      ...effectiveLayerTypography(layer, settings.brandFonts, roleFontWeight('cta')),
-                      rotation: layer.rotation,
-                      typography: layer.typography,
-                    })}
+                    style={ctaPill}
                   >
                     {/* The measured rows, so the pill is exactly as wide/tall as its box and never leaves the frame. */}
                     <TextOpacityGroup inline opacity={textGroupOpacity(layer.typography)}>
-                      {box.lines && box.lines.length > 0
+                      {ctaStroke && layer.typography && box.lines ? (
+                        // Outlined label: a true SVG stroke under the label rows (the pill's text-shadow ring is not used).
+                        <StrokedCtaLabel typography={layer.typography} fontSizePx={box.fontSizePx} pillStyle={ctaPill} lines={box.lines} defaultShadow="none" rows={(decorative) => box.lines!.map((line, li) => <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap' }}>{line}</div>)} />
+                      ) : box.lines && box.lines.length > 0
                         ? box.lines.map((line, li) => <div key={li} data-testid="text-line" style={{ whiteSpace: 'nowrap' }}>{line}</div>)
                         : text}
                     </TextOpacityGroup>
@@ -1018,7 +1022,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           // one run. Decided for the whole text, not per line: a wrapped line that holds only the Latin words of an Arabic sentence would
           // otherwise be drawn as atomic inline-blocks in a right-to-left paragraph and read backwards.
           const mixedText = hasMixedDirection(text)
-          const renderWords = (segment: string, offset: number, decorative = false) => {
+          const renderWords = (segment: string, offset: number, decorative = false, stroke?: (t: string) => React.ReactNode) => {
             const mixed = mixedText
             return wordsOf(segment).map((word, i) => {
               const w = wordEntrance(offset + i, words.length, frame, entryFrame, settings.fps, box.fontSizePx)
@@ -1027,8 +1031,9 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                   {i > 0 ? ' ' : null}
                   <span
                     data-testid={decorative ? undefined : 'entrance-word'}
-                    style={mixed ? { opacity: w.opacity } : { display: 'inline-block', opacity: w.opacity, transform: w.translateY ? `translateY(${w.translateY}px)` : undefined }}
+                    style={mixed ? { opacity: w.opacity } : { display: 'inline-block', opacity: w.opacity, transform: w.translateY ? `translateY(${w.translateY}px)` : undefined, ...(stroke ? { position: 'relative' as const } : {}) }}
                   >
+                    {stroke ? stroke(word) : null}
                     {word}
                   </span>
                 </React.Fragment>
@@ -1058,7 +1063,11 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                 ) : null}
                 {(() => {
                   // A true SVG stroke under the text where the lines are plain left-to-right rows (see OutlineStrokeUnderlay); the ring of hard shadows otherwise.
-                  const strokeUnder = strokeUnderlayEligible({ typography: layer.typography, lines: drawLines, align, rtl: isRtlText(text), mixed: mixedText, wordMode, unitMode: Boolean(unitMode) })
+                  const eligible = { typography: layer.typography, lines: drawLines, align, rtl: isRtlText(text), mixed: mixedText, wordMode, unitMode: Boolean(unitMode) }
+                  const strokeRows = strokeUnderlayEligible(eligible)
+                  // Per-word / per-character / per-line entrance and justified text: every unit carries its own stroke (see OutlineStrokeUnderlay).
+                  const strokeUnits = !strokeRows && strokeUnitEligible(eligible)
+                  const strokeUnder = strokeRows || strokeUnits
                   const textStyle: React.CSSProperties = {
                     ...layerTextStyle(layer.kind as TextStyleKind, {
                       typography: layer.typography,
@@ -1077,23 +1086,33 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     ...(textReveal.blurPx > 0.05 ? { filter: `blur(${textReveal.blurPx}px)` } : {}),
                     ...(textReveal.opacity < 1 ? { opacity: textReveal.opacity } : {}),
                   }
-                  const body = (decorative: boolean) =>
+                  const body = (decorative: boolean, stroke?: (t: string) => React.ReactNode) =>
                     unitMode
-                      ? <MotionText lines={drawLines ?? [text]} rows={Boolean(drawLines)} mode={unitMode} frame={frame} startFrame={entryFrame} fps={settings.fps} motion={layer.motion} animation={layer.animation} fontSizePx={box.fontSizePx} decorative={decorative} />
+                      ? <MotionText lines={drawLines ?? [text]} rows={Boolean(drawLines)} mode={unitMode} frame={frame} startFrame={entryFrame} fps={settings.fps} motion={layer.motion} animation={layer.animation} fontSizePx={box.fontSizePx} decorative={decorative} stroke={stroke} />
                       : drawLines
                       ? drawLines.map((line, li) => (
                           <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap' }}>
-                            {wordMode ? renderWords(line, drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0), decorative) : line || '\u00A0'}
+                            {wordMode ? renderWords(line, drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0), decorative, stroke) : line || '\u00A0'}
                           </div>
                         ))
                       : wordMode
-                        ? renderWords(text, 0, decorative)
-                        : text
+                        ? renderWords(text, 0, decorative, stroke)
+                        : strokeUnits
+                          // Justified outlined text: the same word boxes in the text and its stroke copy, so the browser justifies both identically.
+                          ? wordsOf(text).map((word, i) => (
+                              <React.Fragment key={i}>
+                                {i > 0 ? ' ' : null}
+                                <span style={{ display: 'inline-block', position: 'relative' }}>{stroke ? stroke(word) : null}{word}</span>
+                              </React.Fragment>
+                            ))
+                          : text
                   return (
                     <TextOpacityGroup opacity={textGroupOpacity(layer.typography)}>
                       {/* Gradient text with an outline: the ring comes from a copy of the text UNDER the (opaque) gradient copy, because the exporter paints a shadow ring over a gradient fill. */}
-                      {strokeUnder && layer.typography && drawLines ? (
-                        <OutlineStrokeUnderlay typography={layer.typography} fontSizePx={box.fontSizePx} widthPx={box.widthPx} hostStyle={textStyle} lines={drawLines} defaultShadow={TEXT_SHADOW}>{body(true)}</OutlineStrokeUnderlay>
+                      {strokeRows && layer.typography && drawLines ? (
+                        <OutlineStrokeUnderlay typography={layer.typography} fontSizePx={box.fontSizePx} widthPx={box.widthPx} hostStyle={textStyle} lines={drawLines} rtl={isRtlText(text)} defaultShadow={TEXT_SHADOW}>{body(true)}</OutlineStrokeUnderlay>
+                      ) : strokeUnits && layer.typography ? (
+                        <OutlineStrokeUnderlay units typography={layer.typography} fontSizePx={box.fontSizePx} widthPx={box.widthPx} hostStyle={textStyle} rtl={isRtlText(text)} defaultShadow={TEXT_SHADOW}>{(stroke) => body(true, stroke)}</OutlineStrokeUnderlay>
                       ) : layer.typography && needsOutlineUnderlay(layer.typography) ? (
                         <div aria-hidden="true" data-testid="text-outline-underlay" style={{ position: 'absolute', left: 0, top: 0, width: '100%', pointerEvents: 'none' }}>
                           <div style={{ ...textStyle, ...(outlineUnderlayCss(layer.typography, box.fontSizePx) as React.CSSProperties), ...(textReveal.blurPx > 0.05 ? { filter: `blur(${textReveal.blurPx}px)` } : {}) }}>{body(true)}</div>

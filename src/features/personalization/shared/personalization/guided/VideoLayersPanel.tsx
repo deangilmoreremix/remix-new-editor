@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { PictureInPicture2, Trash2 } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { C, hintStyle, inputStyle, labelStyle, panelStyle, secondaryButtonStyle } from './tokens'
+import { registerLocalVideo } from '../preview/localVideoFiles'
 import { MAX_VIDEO_LAYERS, defaultVideoLayer, isSafeVideoSrc, nextVideoLayerId, type VideoLayer } from '../preview/videoLayers'
 
 const RATES = [0.25, 0.5, 1, 1.5, 2, 4]
@@ -54,7 +55,7 @@ export function VideoLayersPanel({ selectedId: controlledId, onSelectedChange }:
     if (layers.length >= MAX_VIDEO_LAYERS) return setMessage(`You can add up to ${MAX_VIDEO_LAYERS} video layers. Remove one first.`)
     if (!file.type.startsWith('video/')) return setMessage('Choose a video file (for example .mp4 or .webm).')
     const id = nextVideoLayerId(layers)
-    write([...layers, defaultVideoLayer(id, file.name.slice(0, 40) || 'Video layer', URL.createObjectURL(file))])
+    write([...layers, defaultVideoLayer(id, file.name.slice(0, 40) || 'Video layer', registerLocalVideo(file))])
     setSelectedId(id)
     setMessage('Added from your computer. It stays in this browser tab, so add it again after reloading the page.')
   }

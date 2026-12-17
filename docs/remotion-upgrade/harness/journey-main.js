@@ -8,3 +8,6 @@ window.__journeyOpen = (opts = {}) => {
   openPersonalization({ ...opts, source: buildRemixSource({ studioId: 'personalizer', studioName: 'Personalizer', prompt: 'Brand a local business video' }), access: opts.access || 'authenticated' })
 }
 window.__ready = true
+// Test seam for the journey scripts: drive the live preview the way its transport controls do (seek / play / pause).
+import * as PreviewControls from '../../../src/features/personalization/shared/personalization/preview/PreviewControls'
+window.__pz = { seek: PreviewControls.seekPreviewTo, play: PreviewControls.togglePreviewPlay, pause: PreviewControls.pausePreview, player: () => PreviewControls.previewPlayerRef.current }

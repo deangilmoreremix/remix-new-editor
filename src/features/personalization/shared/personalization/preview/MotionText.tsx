@@ -22,9 +22,11 @@ export interface MotionTextProps {
   fontSizePx: number
   /** Drawn only as a decoration (the outline underlay): no test ids, so measurements and tests see the text once. */
   decorative?: boolean
+  /** The outline copy of the text (OutlineStrokeUnderlay, per-unit mode): draws that unit's stroke inside its own span, so it enters with the unit. */
+  stroke?: (text: string) => React.ReactNode
 }
 
-export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, animation, fontSizePx, decorative }: MotionTextProps): React.JSX.Element {
+export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, animation, fontSizePx, decorative, stroke }: MotionTextProps): React.JSX.Element {
   const plan = staggerPlan(lines, mode)
   const renderLine = (units: (typeof plan.lines)[number]['units']) =>
     units.map((u, i) => {
@@ -35,8 +37,9 @@ export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, 
         <span
           key={i}
           data-testid={decorative ? undefined : 'motion-unit'}
-          style={{ display: 'inline-block', whiteSpace: 'pre', opacity: m.opacity, transform, filter: m.blurPx > 0.05 ? `blur(${m.blurPx}px)` : undefined }}
+          style={{ display: 'inline-block', whiteSpace: 'pre', opacity: m.opacity, transform, filter: m.blurPx > 0.05 ? `blur(${m.blurPx}px)` : undefined, ...(stroke ? { position: 'relative' as const } : {}) }}
         >
+          {stroke ? stroke(u.text) : null}
           {u.text}
         </span>
       )

@@ -96,7 +96,13 @@ export function collisionKey(c: DesignCollision): string {
 /** Quality issues for measured collisions. `layerIdForText` ties an ordinary layer's text to its layer so "Show" can select it. */
 export function designCollisionIssues(
   collisions: readonly DesignCollision[],
-  options: { designName?: (designId: string) => string; layerIdForText?: (text: string) => string | undefined; atSeconds?: number } = {},
+  options: {
+    designName?: (designId: string) => string
+    layerIdForText?: (text: string, item?: MeasuredItem) => string | undefined
+    atSeconds?: number
+    /** The move of the customer's layer that clears this collision, if one fits (see designCollisionFix.ts). */
+    planFor?: (collision: DesignCollision, layerId: string) => import('./designCollisionFix').DesignCollisionMove | null | undefined
+  } = {},
 ): QualityIssue[] {
   const issues: QualityIssue[] = []
   const seen = new Set<string>()
@@ -109,13 +115,15 @@ export function designCollisionIssues(
     const other = c.a.owner ? c.b : c.a
     const own = c.a.owner ? c.a : c.b
     const sameDesign = c.a.owner && c.a.owner === c.b.owner
-    const layerId = !other.owner ? options.layerIdForText?.(other.text) : undefined
+    const layerId = !other.owner ? options.layerIdForText?.(other.text, other) : undefined
+    const move = layerId ? options.planFor?.(c, layerId) ?? undefined : undefined
     issues.push({
       code: 'design-collision',
       severity: 'adjust',
       ...(layerId ? { layerId } : {}),
       ...(typeof options.atSeconds === 'number' ? { tStart: options.atSeconds, tEnd: options.atSeconds } : {}),
       fixable: false,
+      ...(move ? { move } : {}),
       message: sameDesign
         ? `Inside the design “${name}”, ${desc(c.a)} overlaps ${desc(c.b)} (${Math.round(c.ratio * 100)}% of the smaller line). Shorten the text or choose another design or video shape.`
         : `The design “${name}” draws ${desc(own)} where ${desc(other)} sits (${Math.round(c.ratio * 100)}% of the smaller line). Move your layer away from the design, shorten the text, or choose another design.`,

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { strokeUnderlayEligible } from '../OutlineStrokeUnderlay'
+import React from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { OutlineStrokeUnderlay, StrokedCtaLabel, strokeUnderlayEligible, strokeUnitEligible } from '../OutlineStrokeUnderlay'
 import { strokeUnderlayShadowFilter, typographyCss } from '../textTypography'
 
 const ok = { typography: { outline: { color: '#ff0000', width: 0.08 } }, lines: ['A line'], align: 'center', rtl: false, mixed: false, wordMode: false, unitMode: false }
@@ -8,16 +10,59 @@ describe('true-stroke outline: when it is used', () => {
   it('is used for plain left-to-right rows with an outline', () => {
     expect(strokeUnderlayEligible(ok)).toBe(true)
   })
+  it('is used for static right-to-left rows too (Arabic, Hebrew)', () => {
+    expect(strokeUnderlayEligible({ ...ok, rtl: true })).toBe(true)
+  })
   it.each([
     ['no outline', { typography: { shadow: { color: '#000000', distance: 0.1, softness: 0 } } }],
     ['no measured rows', { lines: null }],
-    ['justified text', { align: 'justify' }],
-    ['right-to-left text', { rtl: true }],
+    ['justified text (stroked per word instead)', { align: 'justify' }],
     ['mixed direction text', { mixed: true }],
-    ['word-by-word entrance', { wordMode: true }],
-    ['per-character / word / line stagger', { unitMode: true }],
-  ])('falls back to the ring of hard shadows for %s', (_name, over) => {
+    ['word-by-word entrance (stroked per word instead)', { wordMode: true }],
+    ['per-character / word / line stagger (stroked per unit instead)', { unitMode: true }],
+  ])('single-SVG rows are not used for %s', (_name, over) => {
     expect(strokeUnderlayEligible({ ...ok, ...over } as never)).toBe(false)
+  })
+})
+
+describe('true-stroke outline: per-unit mode (entrance, stagger, justified, right-to-left)', () => {
+  it.each([
+    ['word entrance', { wordMode: true }],
+    ['stagger', { unitMode: true }],
+    ['justified', { align: 'justify', lines: null }],
+    ['word entrance in Arabic', { wordMode: true, rtl: true }],
+  ])('is used for %s', (_name, over) => {
+    expect(strokeUnitEligible({ ...ok, ...over } as never)).toBe(true)
+  })
+  it.each([
+    ['plain static rows', {}],
+    ['no outline', { typography: {}, wordMode: true }],
+    ['mixed direction (keeps the ring: one bidi run)', { wordMode: true, mixed: true }],
+  ])('is not used for %s', (_name, over) => {
+    expect(strokeUnitEligible({ ...ok, ...over } as never)).toBe(false)
+  })
+  const host: React.CSSProperties = { fontFamily: 'sans-serif', fontSize: 40, fontWeight: 700, lineHeight: 1.1, letterSpacing: '0.02em', textAlign: 'center' }
+  const typography = { outline: { color: '#ff0000', width: 0.08 } }
+  it('puts one stroke svg inside every unit span, in the underlay only', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(OutlineStrokeUnderlay, { units: true, typography, fontSizePx: 40, widthPx: 400, hostStyle: host, defaultShadow: 'none', children: (stroke: (t: string) => React.ReactNode) => ['one', 'two', 'three'].map((w) => React.createElement('span', { key: w, style: { display: 'inline-block', position: 'relative' } }, stroke(w), w)) }),
+    )
+    expect(html.match(/data-testid="unit-stroke"/g)?.length).toBe(3)
+    expect(html).toContain('data-outline-kind="svg-stroke-units"')
+    expect(html).toContain('stroke-linejoin="round"')
+  })
+  it('a right-to-left unit is stroked with direction rtl', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(OutlineStrokeUnderlay, { units: true, rtl: true, typography, fontSizePx: 40, widthPx: 400, hostStyle: host, defaultShadow: 'none', children: (stroke: (t: string) => React.ReactNode) => stroke('مرحبا') }),
+    )
+    expect(html).toContain('direction="rtl"')
+  })
+  it('the CTA label is stroked as centred rows under the label', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(StrokedCtaLabel, { typography, fontSizePx: 40, pillStyle: host, lines: ['Book now', 'today'], defaultShadow: 'none', rows: (d: boolean) => ['Book now', 'today'].map((l) => React.createElement('div', { key: l, 'data-testid': d ? undefined : 'text-line' }, l)) }),
+    )
+    expect(html.match(/<text /g)?.length).toBe(2)
+    expect(html.match(/data-testid="text-line"/g)?.length).toBe(2)
   })
 })
 

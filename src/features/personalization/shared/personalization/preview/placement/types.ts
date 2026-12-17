@@ -153,6 +153,8 @@ export interface QualityIssue {
   fixable: boolean
   /** `track` = found by following the subject through the video (can be fixed with keyframes). */
   source?: 'track' | 'ocr'
+  /** `design-collision` only: the planned move of the customer's own layer that clears the design (see designCollisionFix.ts). Absent when none fits. */
+  move?: import('./designCollisionFix').DesignCollisionMove
 }
 
 export interface QualityReport {

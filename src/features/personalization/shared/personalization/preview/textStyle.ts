@@ -217,6 +217,8 @@ export function ctaPillStyle(opts: {
   fontStyle?: 'normal' | 'italic'
   rotation?: number
   typography?: LayerTypography
+  /** The label's outline and shadow are drawn by a true-stroke SVG copy under the label (`StrokedCtaLabel`): the pill itself carries no text-shadow. */
+  strokeLabel?: boolean
 }): React.CSSProperties {
   const role = ROLE_STYLE.cta
   const lineHeight = effectiveLineHeight(role.lineHeight, opts.typography)
@@ -225,7 +227,7 @@ export function ctaPillStyle(opts: {
   // translucent highlight over a solid color would lose the color in exported videos.
   const lit = lightenHex(opts.background, 0.22)
   // Outline ring and custom shadow of the label (the pill is the background, so there is no box or gradient). Same ring/shadow CSS as text.
-  const labelShadow = opts.typography && (opts.typography.outline || opts.typography.shadow)
+  const labelShadow = !(opts.strokeLabel && opts.typography?.outline) && opts.typography && (opts.typography.outline || opts.typography.shadow)
     ? String(typographyCss({ outline: opts.typography.outline, shadow: opts.typography.shadow }, opts.fontSizePx, 'none').textShadow ?? 'none')
     : 'none'
   return {
