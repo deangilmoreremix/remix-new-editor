@@ -95,6 +95,22 @@ describe('audit with a browser', () => {
     assert.ok(!c.categories.find((x) => x.id === 'visual').findings.some((x) => /blank|Visitors see|shows about/.test(x.text)));
   });
 
+  it('judges the homepage content for each screen size, so one size cannot hide a blank other size', async () => {
+    const run = (browser) => runAudit(url(), { ...fakes, browser, saveAsset: async () => true }).then((r) => r.categories.find((c) => c.id === 'visual'));
+    const phoneBlank = await run(fakeBrowser({ desktop: side({ kind: 'desktop', words: 500 }), mobile: side({ kind: 'mobile', words: 0 }, ['fold']) }));
+    const phoneThin = await run(fakeBrowser({ desktop: side({ kind: 'desktop', words: 500 }), mobile: side({ kind: 'mobile', words: 12 }, ['fold']) }));
+    const deskBlank = await run(fakeBrowser({ desktop: side({ kind: 'desktop', words: 0 }), mobile: side({ kind: 'mobile', words: 400 }, ['fold']) }));
+    const fine = await run(fakeBrowser({ desktop: side({ kind: 'desktop', words: 500 }), mobile: side({ kind: 'mobile', words: 480 }, ['fold']) }));
+    const text = (v) => v.findings.map((x) => `${x.severity}: ${x.text}`).join('\n');
+    assert.match(text(phoneBlank), /fail: On a phone the homepage was blank when the browser loaded it, while on a desktop screen it shows about 500 words/);
+    assert.match(text(phoneThin), /fail: On a phone the homepage shows very little \(about 12 words once it has loaded\), while on a desktop screen it shows about 500 words/);
+    assert.match(text(deskBlank), /fail: On a desktop screen the homepage was blank when the browser loaded it, while on a phone it shows about 400 words/);
+    for (const v of [phoneBlank, phoneThin, deskBlank]) assert.ok(!/pass: The homepage shows about/.test(text(v)), 'a thin size must not also be reported as carrying its content');
+    assert.match(text(fine), /pass: The homepage shows about 500 words to visitors/);
+    assert.ok(!/very little|was blank/.test(text(fine)));
+    assert.ok(phoneBlank.score < fine.score, 'a blank phone render must lower the score');
+  });
+
   it('marks the score provisional when the browser measured nothing, and not when it did', async () => {
     const refused = await runAudit(url(), { ...fakes, browser: async () => ({ errors: { desktop: 'The site answered the browser with HTTP 403', mobile: 'The site answered the browser with HTTP 403' }, blocked: [], lighthouse: [], lighthouseErrors: [] }), saveAsset: async () => true });
     assert.equal(refused.partial, true);

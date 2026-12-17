@@ -57,11 +57,17 @@ export function visual(ctx) {
   const m = b.mobile && b.mobile.metrics;
   const served = wordsOf(pageText(ctx.home.$)).length;
   // A measured zero (a blank page, an app shell whose scripts failed) is a result, not a missing measurement: only skip the check when neither size reported a count.
-  const counted = [d, m].filter((x) => x && typeof x.words === 'number').map((x) => x.words);
-  const seen = counted.length ? Math.max(...counted) : null;
+  // Each size is judged on its own: content that shows on a desktop screen but is hidden or broken on a phone must not be covered up by the other size.
+  const sizes = [['a desktop screen', d], ['a phone', m]].filter(([, x]) => x && typeof x.words === 'number').map(([label, x]) => ({ label, words: x.words }));
+  const seen = sizes.length ? Math.max(...sizes.map((x) => x.words)) : null;
+  const thin = sizes.filter((x) => x.words < 60);
   if (seen !== null) {
-    if (seen < 60) out.push(f('fail', seen === 0 ? 'The homepage was blank when the browser loaded it: visitors see no text at all.' : `Visitors see very little on the homepage (about ${seen} words once it has loaded).`, 'Make sure the page actually shows what the business does, and that nothing hides it behind a script that fails.', 3));
-    else if (served < seen * 0.4 && seen - served > 100) out.push(f('warn', `Most of the homepage text (about ${seen - served} of ${seen} words) is added by JavaScript, so search engines and link previews may not see it.`, 'Render the main content on the server so it is in the page itself.', 2));
+    if (thin.length === sizes.length) out.push(f('fail', seen === 0 ? 'The homepage was blank when the browser loaded it: visitors see no text at all.' : `Visitors see very little on the homepage (about ${seen} words once it has loaded).`, 'Make sure the page actually shows what the business does, and that nothing hides it behind a script that fails.', 3));
+    else if (thin.length) {
+      const [bad] = thin;
+      const good = sizes.find((x) => x !== bad);
+      out.push(f('fail', `On ${bad.label} the homepage ${bad.words === 0 ? 'was blank when the browser loaded it' : `shows very little (about ${bad.words} words once it has loaded)`}, while on ${good.label} it shows about ${good.words} words.`, 'Check the styles and scripts that run at that screen size: content hidden by responsive styles, or a script that fails there, never reaches those visitors.', 3));
+    } else if (served < seen * 0.4 && seen - served > 100) out.push(f('warn', `Most of the homepage text (about ${seen - served} of ${seen} words) is added by JavaScript, so search engines and link previews may not see it.`, 'Render the main content on the server so it is in the page itself.', 2));
     else out.push(f('pass', `The homepage shows about ${seen} words to visitors, and the page itself carries the content.`, undefined, 2));
   }
   if (m) {
