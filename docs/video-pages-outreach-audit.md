@@ -132,3 +132,27 @@ only add the Beam client to RNE. Neither deploys anything; deploying needs your 
 | One Scrapling worker, deployed from this repo | Source and Beam client merged here (Deep and Complete profile scans, status sync, cancel); **not deployed**, needs Beam credentials; with no Beam settings every scan stays on the free quick path | `services/scrapling-worker`, `src/server/discoveryBeam*.ts`, `discover-assets/cancel`; 11 route tests, 43 of 45 worker tests (2 need real DNS) |
 | Campaign tiers (30, 100, 250, 500) and campaign-wide review | Implemented and tested; the review decision is stored in each prospect's research record and travels through the same account sync (tested against a stand-in table, not a live signed-in session) | `src/lib/outreach/campaignReview.js`, `src/components/outreach/CampaignReviewPanel.js`; 45 + 5 + 15 tests and a 30-contact real-Chromium run (`outreach-campaign-review.spec.js`) |
 | Still open | A server-side (cross-device) version history; interactive video inside pages; multi-step forms; (QR codes: a live page now has Download QR, an SVG made in the browser with the existing `qrcode` package, https links only; the "Download QR" button is covered by one jsdom test); a 500-contact campaign run end to end; the worker's usage, FAQ, event and rating routes. Built in the slices merged here and described in their own rows: scheduled publish and expiry, lead scoring, form funnel, A/B test, campaign tiers and review | |
+
+## 9. Task 01: Video Outreach integration (one step at a time)
+
+The tracker file named in the brief (`SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_TRACKER.md`) does not exist in this repository, so this section is where Task 01 is tracked. Only the step marked "Done" below has been worked on.
+
+| Step | Assignment | State |
+|---|---|---|
+| 01A | Fix the Pages button and modal loading | **Done: verified in a real browser; no source change was needed** (see below) |
+| 01B | Connect the existing Video Pages template library | Not started |
+| 01C | Connect the existing Puck editor | Not started |
+| 01D | Connect the selected outreach video to Video Pages | Not started |
+| 01E | Fix Personalized Image Designer integration | Not started |
+| 01F | Fix Personalized Thumbnail Designer integration | Not started |
+| 01G | Connect the existing Personalization Modal | Not started |
+| 01H | Connect approved prospect assets and variables | Not started |
+| 01I | Complete saving and reopening projects | Not started |
+| 01J | Complete the publishing workflow | Not started |
+
+### 01A: the Pages button
+
+- **The button:** the "Video Pages" button in the Outreach step bar (`src/components/OutreachStudio.js`, built by `createStudioVideoPagesButton` in `src/components/studio/studioVideoPagesButton.js`). It opens the existing Video Pages window (`openLandingPagePicker`, `src/lib/landingPages/pickerModal.js`). No second window exists.
+- **What was found:** the button was already repaired by the earlier change that makes it open with this campaign's recording and contacts (pull request 565). On the current code it opens the one existing window, shows the campaign's recording and contacts, and closing it leaves the campaign unchanged. No source change was needed.
+- **Evidence:** `tests/e2e/outreach-scale/outreach-pages-button.spec.js`, run in real Chromium against the real studio with the stand-in backend (nothing paid, nothing leaves localhost). A new test opens and closes the window three times in a row and checks that exactly one window shows each time, the saved draft and the visible step are identical after each close, and the console has no errors other than refused stand-in network calls.
+- **Not verified:** a signed-in session on smartvid.app (no account is available here), and browsers other than Chromium.

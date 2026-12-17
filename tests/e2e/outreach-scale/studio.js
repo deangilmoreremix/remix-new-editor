@@ -20,9 +20,9 @@ export async function startSiteRenderer() {
   return { browser, page };
 }
 
-/** @param {{ contacts:object[], greeting?:string, lipsync?:boolean, recording:string, sitePage:import('@playwright/test').Page, draftExtra?:object }} o */
-export async function openStudio(browser, baseURL, { contacts, greeting = 'Hi {{firstname}} at {{company}}', lipsync = false, recording, sitePage, draftExtra = {} }) {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+/** @param {{ contacts:object[], greeting?:string, lipsync?:boolean, recording:string, sitePage:import('@playwright/test').Page, draftExtra?:object, deviceScaleFactor?:number }} o */
+export async function openStudio(browser, baseURL, { contacts, greeting = 'Hi {{firstname}} at {{company}}', lipsync = false, recording, sitePage, draftExtra = {}, deviceScaleFactor = 1 }) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor, acceptDownloads: true });
   const backend = await installBackend(context, { origin: baseURL, recording, siteBrowserPage: sitePage });
   const draft = {
     name: 'Retry test campaign', kind: 'variables', language: 'English', greeting,
