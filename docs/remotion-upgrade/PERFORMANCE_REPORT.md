@@ -57,5 +57,18 @@ Same machine class (4 vCPU, no GPU), one run each, production `exportPersonalize
 
 JS heap peaks were 52 MB (20 s 1080p) and 66 MB (20 s 720p 60 fps), the same range as the 65 MB peak of the 100-video batch above; only two long runs exist, so no scaling claim is made. Library-animation sweep (slice ui3): 147 items at 3 s 1080p, timing not recorded per item; the exporter stalled on some items in three runs (a 100 s timeout and fresh page were added; cause not found).
 
+## Same export in three engines (slice browsers, `evidence/browsers/`)
+
+One 5 s, 1080p, 30 fps, 150-frame project, production `exportPersonalizedVideo` to MP4 (H.264 + AAC), single run each, same 4 vCPU machine, no GPU (software GL: Chromium SwiftShader, Firefox and WebKitGTK Mesa llvmpipe in Xvfb). Indicative only, not a statement about these browsers on real hardware.
+
+| Engine | Wall time | Output |
+|---|---|---|
+| Chromium 158 | **8.5 s** | 313 KB |
+| WebKitGTK 2.52.6 (not Safari; needs `AllowWebGLInWorkers`) | 29.0 s | 370 KB |
+| Firefox 162.0.1 (headed in Xvfb) | **61.8 s** (about 7 times Chromium) | 264 KB |
+
+## Library sweep (slice libanim)
+665 ids, 3 s 1080p export each through the production path; 3 heavy `mg:` items did not finish within the 150-420 s per-item test limit on this shared 4-core box (they are among the 7 FAIL ids); per-item timing was not recorded.
+
 ## Not measured
-Memory of a real source video / audio in a batch (the batch used an image poster as the source), process memory (RSS) of long exports, exports longer than 20 s, Firefox/Safari timings, a GPU-backed browser, and batches above 100.
+Memory of a real source video / audio in a batch (the batch used an image poster as the source), process memory (RSS) of long exports, exports longer than 20 s, Safari timings, Firefox/WebKit batches or other aspect ratios, a GPU-backed browser, and batches above 100.

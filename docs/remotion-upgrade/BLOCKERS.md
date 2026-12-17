@@ -1,6 +1,6 @@
 # Blockers and open items (reconciled with every slice report, final state of the branch)
 
-Merged from the "NOT done" lists of every `slice-*.md` (typo, avcap, fx, motion, catbatch, layers, biz, cert, media, tplfix, journey, docsapi, vlayers, exportui, designs2, typo2, export2, ui3, designs3). Status of each capability: `REMOTION_FEATURE_MATRIX.md` (row ids below). Anything listed under "Not built", "Known failures" or "Not verified" is NOT DONE or NOT VERIFIED.
+Merged from the "NOT done" lists of every `slice-*.md` (typo, avcap, fx, motion, catbatch, layers, biz, cert, media, tplfix, journey, docsapi, vlayers, exportui, designs2, typo2, export2, ui3, designs3, browsers, designs4, libanim, text4). Status of each capability: `REMOTION_FEATURE_MATRIX.md` (row ids below). Anything listed under "Not built", "Known failures" or "Not verified" is NOT DONE or NOT VERIFIED.
 
 ## Resolved since the first version of this file (no longer open)
 - **Export**: H.264/AAC MP4, WebM VP9/VP8, PNG and JPEG still, animated GIF (decoded; EXP-001, EXP-003, EXP-006, EXP-010), 20 s exports with A/V sync (EXP-013, AUD-009), 4:3 and 21:9 at 720p/1080p (ASP-003).
@@ -9,25 +9,29 @@ Merged from the "NOT done" lists of every `slice-*.md` (typo, avcap, fx, motion,
 - **Typography and captions**: saved text styles (TYP-009), true SVG text stroke for solid and gradient text (TYP-011), CTA pill outline/shadow/opacity (TYP-012), outline and shadow on gradient/translucent text (TYP-013), Studio caption `maxLines`, shrink and one-line pieces (CAPT-008), Studio caption typography controls (CAPT-010), U+2011/hyphen in RTL text (ML-019), typography harness at all six aspect ratios (1,551 assertions, 0 failed).
 - **Effects**: rim glow now exports like the preview (FX-007), `lightLeak()` from `@remotion/effects` as an opt-in light-leak engine (FX-010), `StaticLookFx` unit test (FX-011), `ExportOpacityGroups` (EXP-015).
 - **Lottie**: 12 real third-party files rendered through the product; compatibility classifier and amber warning for the untested features (LOT-003, LOT-005).
-- **Template catalog**: designs above 5% preview-vs-export: 19 -> 0 (CAT-006); every gallery thumbnail checked at pixel level (CAT-007); headline caps 48 (CAT-008); audit 1689 pass / 0 fail / 63 blocked (CAT-002).
-- **Quality**: "Apply safe corrections" no longer darkens text (COL-009); design-collision detector (COL-008).
-- **Library animations**: 145 of 147 HyperFrames items rendered through the production export path; 9 missing pinned assets vendored (ANI-001).
+- **Template catalog**: designs above 5% preview-vs-export: 19 -> 0 (CAT-006); every gallery thumbnail checked at pixel level (CAT-007); headline caps 48 (CAT-008); audit now **1752 pass / 0 fail / 0 blocked** after the nine blocked designs became responsive for 9:16, 1:1 and 4:5 (CAT-002, CAT-009, slice designs4); 13 of the 16 designs that differed 1% to 3% are now at or below 1% (CAT-010).
+- **Quality**: "Apply safe corrections" no longer darkens text (COL-009); design-collision detector (COL-008) now measures the real stage and "Apply all safe corrections" can clear a headline overlap with a preview and Undo (WF-006). Simple step 1 counts library logos, so "No logo found yet" no longer shows after a successful find (WF-005).
+- **Library animations**: all 665 library ids (232 mg, 168 rui, 118 tpl, 147 HyperFrames) were rendered through the production export path: 558 pass, 100 weak, 7 fail (ANI-006); camcorder-hud and starfield now PASS (ANI-007, ANI-001); weak and failing ids are marked on their cards in the Library panel. 9 missing pinned assets vendored.
+- **Browsers**: Firefox 162.0.1 and WebKitGTK 2.52.6 were run for real for one 16:9 project (CERT-004); a compatibility message replaces the false "MP4/WebM available" in browsers without OffscreenCanvas WebGL (EXP-007). Looped audio restarted its fades and ducking at every repeat: fixed (AUD-002).
+- **Text outline**: true SVG stroke for word entrance, stagger, RTL, justified and CTA text (TYP-014).
+- **Picture-in-picture from a local file** exports, dead blob URLs are recovered or refused with a message (MED-017).
 - **Licensing**: recorded below. **Docs review** against remotion.dev (4.0.550 pages fetched by the coordinator) done: `REMOTION_DOCS_REVIEW.md`.
 
 ## Environment blockers
 1. `https://www.remotion.dev/docs` did not resolve for the agent tools; the coordinator fetched 31 pages with curl and slice `docsapi` reviewed them. Pages not fetched (per-effect pages, web-renderer browser-support details, licence eligibility text) are not reviewed.
 2. `www.remotion.pro` (licence telemetry) is blocked by the sandbox proxy; renders still complete, logs are noisy.
-3. Only headless Chromium 158 (Linux, no GPU) is installed in `/opt/pw-browsers`. **Firefox and WebKit/Safari are not installed**, so nothing was run in them (CERT-004 BLOCKED, `BROWSER_COMPATIBILITY_MATRIX.md`). Every result in this folder is Chromium only.
-4. No audio device: **audible live-preview playback was never listened to** (AUD-007 BLOCKED).
+3. `/opt/pw-browsers` holds only Chromium 158 (Linux, no GPU). Firefox 162.0.1 (Mozilla PPA `.deb`) and WebKitGTK 2.52.6 (Ubuntu packages) were installed with apt in this sandbox for slice browsers and run for one 16:9 project (CERT-004, `BROWSER_COMPATIBILITY_MATRIX.md`). **Safari on macOS and iOS was not run** (CERT-005 BLOCKED): WebKitGTK is not Safari. There is no real GPU (software GL only). Everything else in this folder is Chromium only.
+4. No audio device or speakers: **nobody listened to live playback**. It was recorded from a PulseAudio null sink and analysed numerically (AUD-007 BROWSER_VERIFIED, not heard). The live Player's gain ramps arrive about 0.1 s (3 frames) late (max error 0.167 of 0.4 full scale); the cause was not investigated.
 5. The repo's pinned Playwright cannot find its own Chromium; the harness uses `/opt/pw-browsers/chromium` via `CHROMIUM_PATH`.
 6. Root `tsc -p tsconfig.json` is not usable (pre-existing syntax errors in `packages/layout`, `packages/tokens`); changed files were type-checked individually.
-7. `eslint` on the `.mjs` harness files reports Node/browser globals; the harness is outside `npm run lint`.
+7. `eslint` on the `.mjs` harness files reports `no-undef` for Node/browser globals; the harness is outside `npm run lint`.
+7b. The OpenHiggsBolt Next build was not verified (its `ai-agent` workspace package is not built in this sandbox).
 8. Harness port clash: another agent's vite held port 5324, so slice vlayers used 5341/5342 and slice ui3 5333 (harness only).
 
 ## Not built (NOT_STARTED / NOT DONE)
-- **True text stroke for word-by-word entrance, stagger, RTL / mixed-direction, justified and CTA text** (TYP-014): these still draw the outline as the old ring of hard text-shadows. Very thick outlines on thin glyph counters look slightly different; translucent text still shows the inner half of the stroke through the fill.
+- **True text stroke for mixed-direction text** (Latin inside Arabic, TYP-014): still the old ring of hard text-shadows (word entrance, stagger, RTL, justified and CTA text now use the true stroke). Translucent text still shows the inner half of the stroke through the fill. **Gradient fill with character stagger is broken in the live preview** even with no outline (only the first unit box paints); pre-existing, not fixed.
 - **Animated WebP as an export format** (EXP-016). GIF is built but limited (EXP-010): 480 px wide, 12.5 fps, 400 frames (32 s) max, no audio, disabled for library-animation projects, verified by harness and decode (not by clicking the real UI), result shown as an image.
-- **Blob PiP export** (MED-017): a picture-in-picture layer added from a local file was not exported in the harness (the export page cannot read the tab's blob); blob layers do not survive a reload. Link-based layers are export-verified.
+- **PiP from a local file after a reload**: a project reopened after a reload needs the file chosen again (MED-017); the export itself is verified.
 - **Real human voice / lip-sync clip** (AUD-010): sync proofs use a synthetic click track and ffmpeg-synthesised speech-like bursts.
 - **Justified text** uses one browser-wrapped box, not measured rows (TYP-010, TXT-005). Fit text uses a `layoutText` bisect, not the official `fitText`/`fitTextOnNLines`/`fillTextBox`: compared on 21 strings, official worse or equal, so not replaced (TXT-002, INV-004).
 - **Multilingual limits**: non-Latin scripts and emoji depend on host fonts (this machine only; tofu where a script has no font); Tamil, Bengali, Georgian, Armenian, Khmer, Tibetan and other scripts not run; no kinsoku enforcement beyond the browser; Arabic drawn in a regular-weight fallback at weight 800; per-character stagger on Thai/Indic text and captions not run; mixed-direction text loses the per-word lift.
@@ -43,20 +47,18 @@ Merged from the "NOT done" lists of every `slice-*.md` (typo, avcap, fx, motion,
 - `closestAspectRatio` now returns 4:3 / 21:9 for such clips (behaviour change, tested).
 
 ## Known failures and open defects (not fixed)
-- **camcorder-hud library animation FAILS to export** ("drawImage ... OffscreenCanvas with a width or height of 0"; the export refuses it, not investigated) and **starfield is WEAK** (576 px of change) (ANI-007, ANI-001).
-- **Library items not rendered by any check**: the RemotionUI catalog (217 items) and the template catalog (138 items) were only sampled (3 items); motion graphics (`mg:`, `/occ-templates`) were not rendered (ANI-006). Library preview in `code-preview.html` was not compared with the export. The sweep exporter stalled on some items in three runs (cause not found).
-- **16 designs still differ 1.09% to 3.03% between preview and export** (CAT-010; camera-shake 3.03% cause not identified; rve-image-comparison-slider shows a different label; blur extent differs for pulsing-text, brito-logo-intro, logo-blur-reveal). 12 frames per design, 16:9 only. Zero designs exceed 5%.
-- **63 design/aspect cases stay blocked** (21 pairs of 9 designs without 9:16 / 4:5 / 1:1): bypassing the check passes the audit (80 of 81) but the stills are letterboxed or clipped, so they were not unblocked; needs a per-design vertical layout (CAT-009).
-- **Simple-run journey**: after a scripted headline drag the headline stays over the third bullet of the added design and "Apply all safe corrections" does not clear it (status "Review required") (WF-006). Design collisions are only reported, never moved (COL-008).
-- **Simple step 1 shows "No logo found yet"** after Advanced find-my-brand although the assets exist (WF-005).
+- **Library animations: 107 of 665 ids are not PASS** (100 WEAK, 7 FAIL), all marked on their card in the Library panel ("Check the downloaded video" / "Cannot be added", Add disabled for FAIL). The 7 FAIL ids: 6 `mg:` (two Finance Explainer items need an image that is not shipped; `mg:17a91a44` renders blank; `mg:c8675840` taints the renderer canvas, not narrowed; 3 heavy items did not finish in the 150-420 s test limit) and `rui:cursor-path` (missing in the export). Weak clusters (31 mg, 22 rui, 11 tpl, 36 HyperFrames: handwriting `hw-*`, map blocks, others) were not diagnosed one by one. `starfield` 1 px stars have about 70% of the preview brightness. HyperFrames `visibility:hidden` is not compensated. Parity measured on frames, not live playback (ANI-006, ANI-001, ANI-007). Note: the task brief spoke of 124 weak/fail ids; the machine-written sweep (`LIBRARY_ANIMATION_VERIFICATION.json`) has 100 weak + 7 fail = 107, which is the figure used here.
+- **Designs: 3 designs still above 1% preview-vs-export** (12 frames, 16:9): shatter-reveal 1.09, scene-shatter-reveal 1.27 (one pixel anti-aliasing hairlines along 36 rotated clipped fragments) and rve-rotating-carousel 1.16 (second card text and picture drawn over the front card in the export; not isolated with a probe). rve-ken-burns, rve-zoom-pulse and rve-image-comparison-slider are above 1% (up to about 1.2%) only with SVG pictures, because the renderer scales one bitmap where the browser re-rasterises an SVG; customer SVG logos would show it. The `logo-blur-reveal` fix (blur / sqrt(2)) is empirical. Zero designs exceed 5% (CAT-010, CAT-006).
+- **Browsers**: Firefox 162.0.1 export limited-range colours are about 25/255 off in saturated areas; a 5 s 1080p export took 61.8 s vs Chromium 8.5 s (software GL). WebKitGTK needs the `AllowWebGLInWorkers` flag, writes 84 non-monotonic-dts warnings on the AAC stream and its audio is 48 ms late. Not run in Firefox/WebKit: 9:16 and 1:1, WebM, GIF, the ImageDecoder-absent fallback, the typography suites and live preview audio. Safari on macOS/iOS not run; no real GPU (CERT-004, CERT-005).
+- **Simple Mode**: two design collisions stay report-only (the offer text over a picture, the website text over a design bullet): no clearing position exists inside the margin and cost cap (COL-008, WF-006). The headline collision is fixed.
 - Non-ASCII contact names are downloaded as `download` by Chromium in the batch (not investigated).
 - Upstream design copies under `templates/_upstream/` carry export-only props and re-pinned hashes (slices designs2/3, on purpose).
 - Exporter stalls: three runs of the library sweep stalled without returning on some items; cause not found.
 - One blob URL leaked per render by `mediabunny` (third party, not fixed). `ExactAnimatedImage` falls back to Remotion's `AnimatedImage` above 400 frames or 160 M pixels (half-length frame defect remains there).
 
 ## Not verified
-- **Firefox and WebKit/Safari: not run at all**; GIF (`gifenc`), `ImageDecoder` (animated WebP), `OffscreenCanvas`, WebCodecs behaviour are Chromium-only results.
-- **Template audit**: one frame per case; thresholds tuned on the first run; no per-template animated MP4 export. Wide shapes (4:3, 21:9) audit: 847 pass, 20 fail, 9 blocked.
+- **Safari (macOS/iOS): not run.** Firefox 162.0.1 and WebKitGTK 2.52.6 ran one 16:9 project only; GIF (`gifenc`), WebM, 9:16 / 1:1, the `ImageDecoder` fallback and the typography suites are Chromium-only results.
+- **Template audit**: one frame per case; thresholds tuned on the first run; no per-template animated MP4 export. Wide shapes (4:3, 21:9) full audit (older run): 847 pass, 20 fail, 9 blocked; only the nine formerly blocked designs were re-run there (54 pass).
 - **Real source footage**: no run used real footage of people; subject detection, adaptive scrim, video presenter cut-out and sampled low-contrast paths are unit-tested or synthetic only (MED-003). Busy-footage evidence is a synthetic ffmpeg pattern.
 - **Lottie untested features** (labelled with an amber warning, never claimed compatible): radial gradients, gradient strokes, matte modes 2-4, non-add or inverted masks, layer effects, 3D layers, embedded pictures, blend modes other than normal/10, text without embedded glyphs. Files above 400 KB are refused.
 - **Journey**: business lookup and asset discovery stubbed from local fixtures; source clip 6 s; text checks are rectangle checks on decoded frames; batch failure and retry-of-failed proven in jsdom only; no larger real batch through the UI.
@@ -65,6 +67,7 @@ Merged from the "NOT done" lists of every `slice-*.md` (typo, avcap, fx, motion,
 - **Exports**: 8-bit `plus-lighter` blends differ slightly; batch outputs: only the first file per perf run decoded; unequal-duration GIF through `ExactAnimatedImage` not run; memory is JS heap only (process RSS unreliable).
 - **Performance**: single runs, indicative only; no GPU; real video/audio in a batch not measured; batches above 100 not measured; about +12 MB heap after GC not investigated.
 - **Test suite**: see `test-run.json` for the last full run recorded in this folder.
+- **Audio**: nobody listened to playback; the live Player's ramps are about 0.1 s late and the cause is not known (AUD-007). Real GPU not available.
 
 ## Licensing decision (recorded by the owner)
 

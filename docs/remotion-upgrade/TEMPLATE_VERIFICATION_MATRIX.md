@@ -12,7 +12,7 @@ Generated 2026-12-16 from a real Chromium run (`harness/audit-templates.mjs`, ra
 | Transitions | **20** | category `transition` (all overlays) |
 | Caption looks | **32** | `ALL_CAPTION_PRESETS` (5 built-in + 27 Capite styles) |
 | Layouts | **5** | `PREVIEW_LAYOUTS` |
-| Aspect ratios supported | **4** (16:9, 9:16, 1:1, 4:5) | `PREVIEW_ASPECT_RATIOS` (the 1752-case audit covers these four). 4:3 and 21:9 are also supported (`ALL_PREVIEW_ASPECT_RATIOS`, journey slice) and were audited separately: 847 pass / 20 fail / 9 blocked, see BLOCKERS.md |
+| Aspect ratios supported | **4** (16:9, 9:16, 1:1, 4:5) | `PREVIEW_ASPECT_RATIOS` (the 1752-case audit covers these four). 4:3 and 21:9 are also supported (`ALL_PREVIEW_ASPECT_RATIOS`, journey slice) and were audited separately in an earlier slice: 847 pass / 20 fail / 9 blocked (before slice designs4); after slice designs4 the nine formerly blocked designs also pass at 4:3 and 21:9 (54 cases, 0 fail); the full 4:3/21:9 audit was not re-run |
 
 By category: animated-headline/overlay 21, logo-reveal/overlay 11, lower-third/overlay 13, promo-cta/overlay 5, visual-effect/overlay 14, other/overlay 6, full-scene/overlay 29, transition/overlay 20, data-visualization/overlay 15, logo-reveal/scene 4, animated-headline/scene 6, promo-cta/scene 2.
 
@@ -39,10 +39,10 @@ Before failures by design: `rve-popping-text` 3, `shatter-reveal` 12, `community
 
 ## What was run
 
-- **146 of 146 designs (all of them), x 4 aspects x 3 data sizes (short / medium / very long business data) = 1752 cases**, 372 s wall time (re-run of slice designs3; earlier runs 348 s and 427 s) (3 parallel pages).
+- **146 of 146 designs (all of them), x 4 aspects x 3 data sizes (short / medium / very long business data) = 1752 cases**, 669 s wall time (re-run of slice designs4; earlier runs 372 s, 427 s and 348 s) (3 parallel pages).
 - Each case mounts the design in the production `PersonalizationComposition` inside the production Remotion `Player` (preview), measures every visible text node with DOM Range rects, then takes the production export still (`captureCompositionFrame`, `@remotion/web-renderer`) and decodes it. A design is sampled at its rest frame (poster frame, else 70% of its animation; transitions at 30% while the cover is drawn; scenes at 60% of their window).
 - Assertions: (1) renders non-empty (real export still differs from the empty frame); (2) tokens resolved (no {{ }} / undefined / null / NaN text); (3) no visible text line outside the frame (DOM Range rects, clipped by overflow ancestors, persistent over frame +-10); (4) no text cut off by its own container for >=35% of the line (persistent); (5) business name not drawn twice as a whole word (glow stacks at one rectangle, handles and domains excluded); (6) export still has the composition size; (7) token substitution: a supplied value reaches the drawn text (designs with textSlots: [] exempt); (8) gallery (per slot overlay / intro / outro, real DesignGallery): the design is listed in the correct selector group (overlay never lists scenes; intro/outro list scenes under Full-screen scenes and the rest under On your brand color); (9) gallery: the design thumbnail mounts with content, no unresolved token, non-zero size.
-- Case results (slice designs4 re-run: **1752 pass, 0 fail, 0 blocked**, 669 s; the line that follows is the older slice-tplfix result): **1689 pass, 0 fail, 63 blocked** (blocked = the design declares it does not support that aspect, `aspectRatios`; those cases were not rendered). Per design x aspect: 563 pass, 0 fail, 21 blocked.
+- Case results (slice designs4 re-run, current): **1752 pass, 0 fail, 0 blocked**; per design x aspect 584 pass, 0 fail, 0 blocked. (Earlier runs, kept in the slice sections below for history: slice tplfix, designs2 and designs3 gave 1689 pass, 0 fail, 63 blocked, where blocked meant the design declared the aspect unsupported and was not rendered.)
 - 316 warnings (text that only crosses the frame edge while it animates, graphic-only frames with no text) are kept in the JSON; they do not fail a case.
 
 ## Slice designs2: re-run, thumbnail pixels and animated preview

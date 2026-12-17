@@ -73,7 +73,7 @@ Export settings panel (`guided/ExportSettingsPanel.tsx`, preferences in `exportP
 - **Capability detection.** MP4 and WebM buttons are disabled with a plain message when `canRenderMediaOnWeb` says the codec cannot be encoded, naming the format that does work (unit tested with a refusing stub; this Chromium supports both so the disabled state was not seen in a real browser).
 - **Animated GIF.** At the time of this slice the GIF was only the player's preview; slice export2 built GIF as a final export format (next section).
 - **Library-animation second pass (superseded).** Scale and quality were ignored at that time; slice export2 forwards both (EXP-012, next section).
-- Only Chromium was run; Firefox and Safari were not.
+- Only Chromium was run at this stage; Firefox and WebKitGTK were run later (slice browsers, below); Safari was not.
 
 ## Slice export2: GIF, fps duration, library size, long exports, rim glow, lightLeak, Lottie (real Chromium 158, harness `harness/export2/`, evidence `evidence/export2/`)
 
@@ -96,17 +96,38 @@ Not verified: GIF through the UI, Firefox/Safari, real footage of people, proces
 - Cuts [6-8], [1-3], [9-11 at 2x] of a 12 s source: exported 5.013 s; audio tone windows measured 900 / 1000 / 400 / 500 Hz (expected the same); source clicks at output 0.01, 1.02, 2.02, 3.02, 4.5 s (expected 0, 1, 2, 3, 4.5) (MED-011).
 - Picture-in-picture: pixel difference box vs a no-PiP export at 1.5 s is exactly x 1152..1728, y 648..972 (576x324); zero changed pixels before (0.5 s) and after (3.5 s); trimmed clip red 84 / 107 vs source 88 / 109 (untrimmed would be 19 / 39); unmuted export carries the PiP's 700 Hz tone, muted does not (MED-010).
 - Animated WebP (red 1.5 s, blue 0.5 s, green 1.0 s): `ExactAnimatedImage` 1 of 49 samples wrong (the reveal fade-in), Remotion `AnimatedImage` 22 of 49 wrong (MED-012). Not run: unequal-duration GIF through the new component, files above 400 frames / 160 M pixels (fall back to Remotion's component).
-- A PiP layer from a local file (blob) was NOT exported (the harness export page cannot read the tab's blob) (MED-017).
+- A PiP layer from a local file (blob): not exported at this stage; verified later in slice text4 (section below) (MED-017).
 
 ## Export-only compatibility (slices designs2, designs3; stills, not MP4)
 
-Real preview screenshot vs real `captureCompositionFrame` still for all 146 designs, 12 frames over the whole clip: above 5%: 0; above 2%: 7; above 1%: 16 (CAT-006, CAT-010). `ExportOpacityGroups` (EXP-015) fixes text inside faded elements; promo-cta and lower-third are opted out because they got worse. Flip transitions are drawn as 48 strips (card-flip-transition max 0.68%, flip-page-transition 0.49%, rve-card-flip 0.40%, rve-blinds-transition 2.62%), an approximation.
+Real preview screenshot vs real `captureCompositionFrame` still for all 146 designs, 12 frames over the whole clip: above 5%: 0; above 2%: 7; above 1%: 16 (CAT-006); after slice designs4 13 of those 16 are at or below 1% and 3 remain (shatter-reveal 1.09, scene-shatter-reveal 1.27, rve-rotating-carousel 1.16; CAT-010), and the audit is 1752 pass / 0 fail / 0 blocked (CAT-009). `ExportOpacityGroups` (EXP-015) fixes text inside faded elements; promo-cta and lower-third are opted out because they got worse. Flip transitions are drawn as 48 strips (card-flip-transition max 0.68%, flip-page-transition 0.49%, rve-card-flip 0.40%, rve-blinds-transition 2.62%), an approximation.
 
 ## Library animations through the production export (slice ui3, `harness/libanim.mjs`)
 
 3 s 1080p exports through `exportPersonalizedVideo` + `addLibraryAnimationsToVideo`, MP4 decoded, frames at 0.8 / 1.6 / 2.4 s vs a baseline export (pass = more than 2,000 changed pixels in one frame): all 147 enabled HyperFrames items: 145 PASS, 1 WEAK (starfield, 576 px), 1 FAIL (camcorder-hud: zero-size OffscreenCanvas in drawImage). Examples at 1.6 s: lt-clean-bar 51,518 px; news-ticker 365,115; yt-lower-third 85,908; snow 9,664. Nine pinned asset files were missing from `public/hyperframes/blocks/assets/` and were vendored (sha256 matched the catalog). RemotionUI (217), template (138) and `mg:` catalogs were only sampled (3 items) or not rendered. Each export attempted the blocked `POST https://www.remotion.pro/api/track/register-usage-point`.
 
+## Slice browsers: MP4 export in Firefox and WebKitGTK (not Safari), audio after the loop fix
+
+Same 5 s, 1080p, 30 fps, 150-frame project, production `exportPersonalizedVideo`, one 16:9 project, software GL (`BROWSER_COMPATIBILITY_MATRIX.md`, `evidence/browsers/`):
+
+| Engine | Result |
+|---|---|
+| Chromium 158 | 8.5 s, 313 KB, 150 frames, 5.013 s, full decode, 0 warnings |
+| Firefox 162.0.1 (headed, Xvfb) | **61.8 s**, 264 KB, 150 frames, 5.013 s, full decode, 0 warnings; limited-range colours (about 25/255 off in saturated areas); audio curve identical to Chromium (max error 0.021, correlation 0.9991) |
+| WebKitGTK 2.52.6 (NOT Safari), with `AllowWebGLInWorkers` | 29.0 s, 370 KB, 150 frames, 5.05 s, full decode but 84 non-monotonic-dts warnings on the AAC stream; audio 48 ms late (max error 0.022, correlation 0.9990) |
+| WebKitGTK as shipped, Firefox `-headless` | no WebGL on OffscreenCanvas: export refused with one sentence naming the browser (EXP-007); nothing rendered |
+
+Audio: `<Audio loop>` restarted the fade-in, volume points and ducking at every loop pass (correlation with the gain curve 0.18 live / 0.12 export, max error 0.39 of 0.40); fixed with `loopVolumeCurveBehavior="extend"`. After the fix the export has correlation 0.9991, max error 0.021; the live Player (recorded from a PulseAudio null sink with a real click on Play, then analysed numerically; nobody listened) has correlation 0.980, max error 0.167, with gain ramps about 0.1 s late (cause not investigated) (AUD-002, AUD-007). Not run in Firefox/WebKit: 9:16, 1:1, WebM, GIF, ImageDecoder fallback, typography suites.
+
+## Slice text4: picture-in-picture from a local file (MP4 decoded)
+
+A live blob URL and a revoked one (re-made from the kept File for that export only) both export: changed-pixel box x 1152..1728, y 648..972 (the expected 576x324 window), nothing before the start or after the end, trim from second 4 matches the source, unmuted 700 Hz tone, muted 0; no File-backed blob URL left after export; an unknown dead blob is refused in 7 ms with a message naming the clip. 11 of 11 checks (`evidence/text4/pip/vlayers-blob-report.json`, MED-017). Outline on word-entrance, stagger, RTL, justified and CTA text is now a true SVG stroke, 64 of 64 checks of live Player vs export frame (`evidence/text4/stroke/verify.txt`, TYP-014).
+
+## Slice libanim: every library id through the production export
+
+665 ids (232 mg, 168 rui, 118 tpl, 147 HyperFrames), 3 s 1080p each, frames decoded at 0.8 / 1.6 / 2.4 s and compared with the production preview layer: 558 PASS, 100 WEAK, 7 FAIL (`LIBRARY_ANIMATION_VERIFICATION.md`). camcorder-hud and starfield now PASS. Fail ids: 6 mg (including mg:17a91a44 blank and mg:c8675840 tainted canvas) and rui:cursor-path. Weak and fail ids are marked in the Library panel.
+
 ## Still not verified (all export sections)
 
-Firefox and Safari, GPU-backed Chrome, hardware H.264, real source footage of people / a real voice, animated WebP as an export format, GIF through the UI, blob PiP export, the three library catalogs above, audible playback.
+Safari on macOS and iOS (Firefox 162.0.1 and WebKitGTK 2.52.6 ran one 16:9 MP4 project only; no 9:16/1:1, WebM or GIF there), a real GPU (all engines used software GL), hardware H.264, real source footage of people / a real voice, animated WebP as an export format, GIF through the UI, the 107 weak or failing library ids, and listening to audible playback (live ramps about 0.1 s late, cause not investigated).
 
