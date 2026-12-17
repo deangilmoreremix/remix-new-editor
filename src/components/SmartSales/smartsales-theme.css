@@ -76,3 +76,36 @@
 .ss-theme button[class*="border-ss-line"]:not(#_):not(#_):not(#_) { background-color: transparent !important; color: rgb(255 255 255 / 0.75) !important; border: 1px solid rgb(255 255 255 / 0.10) !important; }
 .ss-theme button[class*="border-ss-line"]:hover:not(:disabled):not(#_):not(#_):not(#_) { color: #fff !important; border-color: rgb(255 255 255 / 0.25) !important; box-shadow: 0 0 10px rgb(255 255 255 / 0.04); }
 .ss-theme button:disabled:not(#_):not(#_):not(#_) { opacity: 0.4; cursor: not-allowed; }
+
+/*
+ * UI-02: the same sizes, type scale, spacing and shape as the original Décroche stylesheet (assets/styles/app.css), in this app's
+ * own colours. Upstream: button 40px (small 32px, large 48px), 6px radius shape scale (4 / 6 / 10px), form controls 44px with a 16px
+ * font, a 3px focus ring, headings in Space Grotesk at 40 / 22 / 18px, content at most 1200px wide on a 4px spacing grid.
+ */
+.ss-theme { --ss-radius-s: 4px; --ss-radius: 6px; --ss-radius-l: 10px; --ss-text-xs: 13px; --ss-text-s: 14px; --ss-text-m: 16px; --ss-text-l: 18px; --ss-text-xl: 22px; --ss-text-3xl: clamp(30px, 3.2vw, 40px); }
+.ss-theme .ss-card { border-radius: var(--ss-radius-l); }
+
+/* Buttons: one size ladder. text-xs controls are the small size, the rest the default; px-8 / py-3 calls to action are the large size. */
+.ss-theme button:not([role="tab"]):not([role="switch"]):not([class*="ssai-"]):not([class*="rounded-full"]):not([aria-haspopup]):not(#_):not(#_):not(#_),
+.ss-theme a[class*="bg-ss-action"]:not(#_):not(#_):not(#_) {
+  min-height: 40px !important; padding: 8px 16px !important; font-size: 15px !important; line-height: 1.2 !important; letter-spacing: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--ss-radius) !important;
+}
+.ss-theme button[class*="text-xs"]:not([role="tab"]):not([class*="ssai-"]):not(#_):not(#_):not(#_) { min-height: 32px !important; padding: 5px 11px !important; font-size: var(--ss-text-s) !important; }
+.ss-theme button[class*="px-8"]:not([role="tab"]):not(#_):not(#_):not(#_), .ss-theme button[class*="py-3"]:not([role="tab"]):not(#_):not(#_):not(#_) { min-height: 48px !important; padding: 12px 22px !important; font-size: var(--ss-text-m) !important; }
+.ss-theme button svg { width: 17px; height: 17px; flex: none; }
+
+/* Form controls: 44px, 16px type (also stops phones zooming in), 1px strong border, 3px brand focus ring, labels 14px / 600. */
+.ss-theme input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]):not([type=file]):not(#_):not(#_),
+.ss-theme select:not(#_):not(#_), .ss-theme textarea:not(#_):not(#_) {
+  width: 100%; min-height: 44px; padding: 10px 12px; font-size: var(--ss-text-m); line-height: 1.45; border-radius: var(--ss-radius);
+  background-color: rgb(var(--ss-surface)); border: 1px solid rgb(var(--ss-line-2)); transition: border-color .12s, box-shadow .12s;
+}
+.ss-theme textarea:not(#_):not(#_) { min-height: 120px; resize: vertical; }
+.ss-theme input:focus:not(#_), .ss-theme select:focus:not(#_), .ss-theme textarea:focus:not(#_) { outline: none; border-color: rgb(var(--ss-ink)); box-shadow: 0 0 0 3px rgb(var(--ss-brand) / 0.25); }
+.ss-theme input[type=checkbox], .ss-theme input[type=radio] { accent-color: rgb(var(--ss-action)); width: 18px; height: 18px; flex: none; }
+.ss-theme label { font-size: var(--ss-text-s); font-weight: 600; }
+
+/* Content: no panel stretches wider than 1200px (the hosted app frame keeps the whole page). */
+.ss-theme [role="tabpanel"]:not(#smartsales-panel-advanced):not(#ssai-panel-practice) > * { max-width: 1200px; margin-inline: auto; width: 100%; }
+@media (max-width: 640px) { .ss-theme .ss-card { padding: 16px; } }
