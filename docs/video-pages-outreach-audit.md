@@ -146,7 +146,7 @@ The tracker file named in the brief (`SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_T
 | 01E | Fix Personalized Image Designer integration | **Blocked** (product question below) |
 | 01F | Fix Personalized Thumbnail Designer integration | **Already working and proven** (tests `01D/01F/01H/01J`, `outreach-layouts-studio`, `outreach-layouts`) |
 | 01G | Connect the existing Personalization Modal | **Blocked** (product question below) |
-| 01H | Connect approved prospect assets and variables | Not started |
+| 01H | Connect approved prospect assets and variables | **Fixed and proven** (tests `01D/01F/01H/01J`, `landingPage.test.js`, `prospectpage.test.ts`) |
 | 01I | Complete saving and reopening projects | Not started |
 | 01J | Complete the publishing workflow | Not started |
 
@@ -197,3 +197,10 @@ The tracker file named in the brief (`SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_T
   2. open the modal for one prospect to find and approve that business's assets, with the approved values written to that prospect's Research record (this overlaps the Research card, which already does it with the same discovery service), or
   3. nothing more: the Research card and Lead Finder import are the connection.
   Adding a menu-visible button also requires the Outreach guide (`src/data/askKb/outreach.json`) and `npm run docs:studios` to be updated in the same change.
+
+### 01H: approved prospect data and variables on the page
+
+- **Finding: mostly connected, one real gap, now fixed.** Only what you approved or typed on the Research card is used: `researchValues` (`src/lib/outreach/research/personalize.js:33`) reads the contact's `approved` and `overrides` values, never the raw profile. The landing page can read two of them, city and industry (`RESEARCH_PAGE_TOKENS`, `src/lib/outreach/landingPage.js:43`); the prospect's own advertised offer is deliberately never passed. Each contact's page link is built from that contact's own record: `landingLink(..., research.landingTokensFor(contact))` for the campaign page (`OutreachStudio.js:3195`, `3641`), and the Video Pages button lists the contacts with the same values (`OutreachStudio.js:254-262`). A value fills a token only when the contact record does not already carry it.
+- **The gap:** a prospect's own page (Research card, "Check if published") built its personal link with an empty research object, so that link lacked the city and industry the campaign page's links carry. `src/components/outreach/ResearchPanel.js` now passes `landingTokensFor(c)`. One line.
+- **Proof:** (1) unit, `landingPage.test.js` (a contact's link carries only that contact's approved city and industry, never the offer, and a contact with nothing approved gets nothing of anyone else's) and `research/prospectpage.test.ts` (the prospect-page link now carries that prospect's city and industry and not another's; this test fails without the one-line fix); (2) real Chromium, test `01D/01F/01H/01J`: with approved city and industry for one of two contacts and an unconfirmed researched offer, the two links on the published page carry each contact's own name and company, only the first carries a city and industry, no link carries the offer, and neither mentions the other contact.
+- **Not verified:** profile data from a live Scrapling worker (it is not deployed); the research values in these tests come from the fixture the existing research tests use and from approvals given directly.
