@@ -103,24 +103,21 @@ export async function exportGif(c: Compiled, assets: RenderAssets, deps: ExportD
   return { gif: blob, still, settings, frames: n, bytes: blob.size, maxBytes, fits: blob.size <= maxBytes, reduced, attempts }
 }
 
-/** Browser implementations: draw with the same renderer as the editor, encode with the app's worker-backed GIF encoder. */
+/** Browser implementations: draw with the same renderer as the editor, encode with the shared core's worker-backed GIF encoder. */
 export async function browserDeps(): Promise<ExportDeps> {
   const { renderProject } = await import('../render')
-  // @ts-expect-error plain JS module
-  const { encodeGif } = await import('../../../../../../../lib/outreach/thumbnail.js')
+  const { encodeGif } = await import('../../../../../../../lib/thumbnailCore/gif.js')
+  const { makeCanvas, get2d, canvasToBlobOrThrow } = await import('../../../../../../../lib/thumbnailCore/canvas.js')
   const draw = (p: DesignProject, assets: RenderAssets, w: number, h: number) => {
-    const canvas = document.createElement('canvas')
-    canvas.width = w
-    canvas.height = h
-    const ctx = canvas.getContext('2d', { willReadFrequently: true })
-    if (!ctx) throw new Error('Drawing is not supported in this browser.')
+    const canvas = makeCanvas(w, h)
+    const ctx = get2d(canvas, { willReadFrequently: true })
     ctx.scale(w / p.width, h / p.height)
     renderProject(ctx, p, assets)
     return { canvas, ctx }
   }
   return {
     renderRgba: (p, assets, w, h) => { const { ctx } = draw(p, assets, w, h); ctx.setTransform(1, 0, 0, 1, 0, 0); return ctx.getImageData(0, 0, w, h).data },
-    renderJpeg: (p, assets, w, h) => new Promise((resolve, reject) => draw(p, assets, w, h).canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('The still picture could not be made.'))), 'image/jpeg', 0.88)),
+    renderJpeg: (p, assets, w, h) => canvasToBlobOrThrow(draw(p, assets, w, h).canvas, 'image/jpeg', 0.88, 'The still picture could not be made.'),
     encode: (frames, w, h, fps, o) => encodeGif(frames, w, h, fps, { maxBytes: o.maxBytes, colors: o.colors, signal: o.signal }),
   }
 }

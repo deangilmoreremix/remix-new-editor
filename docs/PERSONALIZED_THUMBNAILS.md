@@ -209,6 +209,9 @@ In "Find pictures", pick a picture and choose where it goes: business logo, your
 
 - **Select several layers**: drag a box on empty canvas (anything it touches is selected, turned layers by their turned outline), Shift-click to add, Ctrl or Cmd-click to toggle, Escape to clear. Locked and hidden layers are not selected by the box. This is the same selection as the ticks in Layers.
 - **Groups**: with two or more selected, Group (under the canvas) makes a named group. Clicking any member selects the whole group; dragging moves it, the corner squares scale it with its proportions (text size scales too) and the round knob turns it as one. Duplicate, Lock, Hide, Forward, Backward, To front and To back act on the whole group; Ungroup frees the layers; the name can be changed. Groups are one level: no groups inside groups.
+- **Snapping guides**: while you drag a layer or a group, its edges and middle pull onto the canvas edges and middle and onto the edges and middle of other layers, and a pink line shows what it caught. The lines are only on screen and never in the exported picture. Hold Alt while dragging to skip the pull, or switch it off with the Snap button. Snapping applies to dragging, not to resizing, turning or arrow-key nudges.
+- **Touch**: pinch with two fingers to zoom, move two fingers together to move the view, tap to select and drag with one finger to move a layer.
+- **Shortcuts** (click the canvas first so it has focus): Ctrl or Cmd with G groups, with Shift+G ungroups, with D duplicates, with A selects everything, with 0 fits the canvas, with + or − zooms, with Z undoes and with Shift+Z or Y redoes. Group changes undo and redo in one step.
 - **Move around a zoomed canvas**: Ctrl or Cmd with the wheel (or a trackpad pinch) zooms about the pointer, up to 4 times. Hold Space and drag, use the Hand button, or drag with the middle mouse button to move the view; Reset view returns to Fit.
 
 ## MP4 preview of an animated thumbnail
@@ -232,3 +235,58 @@ When the Personalization Modal finishes a personalized image that has a web addr
 In the text editor under Layers, **Insert a field** puts a contact's name, business, website, location, offer or call to action into the text where your cursor is. The design keeps the field (for example `{{firstName}}`); the preview, the checks and every export (PNG, JPEG, WebP, GIF, MP4) show the value of the contact you chose in Personalize. A field with no value is left out, so a placeholder never reaches an export. Words that came with a layout are plain text, not fields.
 
 **My templates** (top of the Personalize tab) lists your saved designs, newest version of each. Open one to put it on the canvas; its fields fill in from the contact you chose last. Save a design under Layers › Saved designs to add it. They are the same saved designs as before (this browser, plus your account when signed in).
+
+## One engine for Video Outreach and the designer
+
+Video Outreach and the Thumbnail designer used to carry their own copies of the same plumbing. They now share one set of parts in `src/lib/thumbnailCore/`, so a fix made once helps both:
+
+- **Canvas and pictures.** One way to make a canvas (on the page, or an OffscreenCanvas inside a worker), one picture loader with a small cache, and one place that explains why a picture cannot be used.
+- **Video frames.** One way to open a video, jump to a time and grab a frame. A jump that can never finish now ends with a clear message instead of hanging.
+- **GIFs.** One GIF encoder (the existing gifenc worker) with the same size limit and frame settings.
+- **Text and cropping.** One text-wrap and cover-crop calculation.
+- **Contact fields.** One adapter, `thumbDataFromContact`, turns a contact into the fields a design uses. Outreach keeps its own wording for missing fields.
+
+Bulk export draws each thumbnail in a background worker when the browser can (so a big batch does not take over the page) and draws on the page when it cannot. A design set in Inter goes to the worker only when the page has Inter loaded as well; designs that use an uploaded brand font are drawn on the page.
+
+What this does not do: Outreach's classic thumbnail look still has its own drawing code on top of the shared parts, and the worker is skipped when you run the app with `npm run dev` (the production build uses it). The speed gain is modest: 60 thumbnails in the worker took 1162 ms against 1389 ms on the page, and the page can still pause briefly while many are queued at once.
+
+## Business branding
+
+In **Personalize**, the branding block lets one design wear the prospect's look, yours, or both.
+
+- **Modes.** *Their brand* uses the contact's logo and colours. *My brand* uses yours. *Both* keeps their colours and adds your logo as a small badge. The three small previews show the same design in each mode before you apply it.
+- **Three colours.** Each side has a main, a second and an accent colour. *From logo* reads them from the logo in your browser (no AI, no credits). You can change any of them by hand. The line under the row says whether white or dark text is used on the main colour, and its contrast.
+- **Readable by rule.** A brand never turns a dark template light or a light one dark. If the accent cannot be read on the picture, the template's own accent is used instead. Very bright brand colours therefore give a deeper, calmer background on dark templates.
+- **Logo corner.** In *Both* mode, pick which corner your badge sits in. It moves clear of the duration badge.
+- **Apply business branding.** One click updates the logo, colours and font. Layers you locked are left alone, and Ctrl+Z undoes it.
+- **Brand fonts.** An uploaded font is loaded and checked before the lettering is drawn, so the picture never shows a fallback by mistake.
+- **Saved brands.** *Save brand* keeps the mode, corner, three colours and your logo in this browser (up to 12). It holds no font file and nothing leaves your device.
+- **Bulk.** Choose the mode once and every contact follows it. In *Both* mode a contact with a logo gets the colours of their own logo, never yours.
+
+Limits: presets are stored in this browser only; the prospect's logo position is set by the template; tested in Chromium only.
+
+## Finding pictures and facts from a website
+
+Open **Find pictures** in the Personalize panel and type the business's website.
+
+- **Quick** uses the picture search the designer already had. **Deep** reads many more pages through the research service and also finds the headline, offer, city and brand colours. Deep needs a sign-in, takes a few minutes and uses research-worker time; Quick does not.
+- Each picture shows what the scan called it (for example "Product picture"), the page it was found on, how well it matched and its description. **Open the page** goes to that page.
+- **Suggested for this design** names the best picture for each empty spot. One click places it and approves it.
+- **Not this one: hide it** takes a picture out of the list. **Hidden pictures** brings it back. Approvals and hidden pictures are kept per business, so Smile Co never sees what you approved for Nair Dental.
+- **Crop** lets you drag the part of the picture to keep, or use the arrow keys, before it is placed. **Upload a picture to choose from** adds your own.
+- **Remove background** (under the picture slots) cuts a person out on your device. It uses no credits.
+- **What the website says** offers the headline, offer, city and brand colours, each with its page. An offer is read from the site, so check it is still current. A public review is only offered whole, and only after you confirm you may use it.
+- If you change the website to another business, pictures, headline, offer, city and colour taken from the old business are held back or cleared, and a note says so. Anything you typed yourself stays.
+
+Not checked: Deep against the live research worker (needs a signed-in session), and Firefox or Safari.
+
+## Annotating a website screenshot
+
+Add a website screenshot first (Personalize, then Images). Then open the **Layers** tab and **Annotate a website screenshot**.
+
+- **Show it in a device.** Pick Browser, Laptop, Phone or Tablet and the screenshot is placed inside that device. The frame is a set of ordinary layers grouped with the picture, so you can move, resize or recolour it. Picking another device swaps the frame; **Remove frame** puts the picture back exactly as it was.
+- **Point at things.** Add a box, circle, arrow, curved arrow, handwritten arrow, underline, highlighter, spotlight, callout or a numbered note. Each one is its own layer, so you can move it, resize it, change its colour and opacity, edit its text, and undo or redo it. The curved arrow has a **Bend** slider. The website picture underneath is never drawn on: hide the annotations and the picture is exactly as it was.
+- **Zoom and crop.** Select the screenshot and use **Zoom**, **Left to right** and **Top to bottom** to show the part of the page you mean. **Reset zoom and crop** undoes it.
+- **Animate it.** In the GIF panel, **Scrolling website** moves a long page up inside its screen, and **Pulsing arrows and highlights** makes the annotations breathe. The first frame is always the complete thumbnail, so an email app that does not play GIFs still shows the full message.
+
+Everything here runs in your browser and uses no credits. Not checked: Firefox and Safari. A layout that already draws its own browser window will show both if you add a device frame on top.

@@ -54,7 +54,7 @@ describe('approving, rejecting and giving roles to found pictures', () => {
     fireEvent.click(within(box).getByRole('button', { name: 'Product photo' }))
     await waitFor(() => expect(screen.getByTestId('website-picture-done').textContent).toBe('Added as product photo.'))
     expect(within(box).getByRole('button', { name: /Picture chair-ok\.jpg/ }).textContent).toContain('Product photo')
-    expect(JSON.parse(localStorage.getItem('smartvideo-thumb-roles-v1') as string)['https://nair.example/chair-ok.jpg']).toBe('product')
+    expect(JSON.parse(localStorage.getItem('smartvideo-thumb-roles-v1:site:nairdental.com') as string)['https://nair.example/chair-ok.jpg']).toBe('product')
   })
 
   it('offers your own logo as a destination and rejecting forgets an earlier role', async () => {
@@ -66,7 +66,7 @@ describe('approving, rejecting and giving roles to found pictures', () => {
     await waitFor(() => expect(screen.getByTestId('website-picture-done').textContent).toBe('Added as your logo.'))
     fireEvent.click(within(box).getByRole('button', { name: /Picture logo-ok\.png/ }))
     fireEvent.click(within(box).getByTestId('asset-reject'))
-    expect(JSON.parse(localStorage.getItem('smartvideo-thumb-roles-v1') as string)).toEqual({})
+    expect(JSON.parse(localStorage.getItem('smartvideo-thumb-roles-v1:site:nairdental.com') as string)).toEqual({})
   })
 
   it('a picture used as a product photo reaches the layouts as a product, not a generic photo', async () => {

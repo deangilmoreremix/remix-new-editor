@@ -9,6 +9,7 @@ import {
 } from '../model'
 import { clampText, pickWording, scrubTokens, type ThumbData } from './data'
 import { type AnimationKind, type FontStyle, type Slot, type ThumbTemplate } from './templates'
+import { pulsed, scrolled } from './annotationMotion'
 import { LOOKS, type LookCtx, type R, type Zone } from './looks'
 
 export interface OutputFormat { id: string; label: string; width: number; height: number; usage: string }
@@ -102,12 +103,26 @@ export function compileThumbnail(tpl: ThumbTemplate, d: ThumbData, o: CompileOpt
   const tall = H / W > 0.9
   const brand = d.brandColor ? expand(d.brandColor) : ''
   // The template keeps its own look; a contact's brand colour tints it and supplies the accent when it reads well.
-  const from = brand ? mix(tpl.palette.from, brand, 0.42) : tpl.palette.from
-  const to = brand ? mix(tpl.palette.to, brand, 0.42) : tpl.palette.to
-  const brandAccentOk = !!brand && (contrastRatio(brand, from) ?? 0) >= 3 && !isLight(brand)
-  const accent = d.accentColor ? expand(d.accentColor) : brandAccentOk ? mix(brand, '#ffffff', 0.18) : tpl.palette.accent
-  const light = isLight(from) && isLight(to)
+  const second = d.secondaryColor ? expand(d.secondaryColor) : ''
+  // The second brand colour tints the far end of the background, so two colours show instead of one colour twice.
+  let from = brand ? mix(tpl.palette.from, brand, 0.42) : tpl.palette.from
+  let to = second ? mix(tpl.palette.to, second, 0.42) : brand ? mix(tpl.palette.to, brand, 0.42) : tpl.palette.to
+  // A template is either a dark design (white text, light accent) or a light one (dark text). A brand colour must not turn one into the other:
+  // a bright yellow would leave a mid-tone background where neither text colour reads. So the tinted background is pushed back to the
+  // template's side (darker or lighter) until its text colour has a contrast of 4.5:1 on the middle of it.
+  const light = brand || second ? isLight(tpl.palette.from) && isLight(tpl.palette.to) : isLight(from) && isLight(to)
   const ink = light ? '#0f172a' : '#ffffff'
+  if (brand || second) {
+    for (let k = 0; k < 10 && (contrastRatio(ink, mix(from, to, 0.5)) ?? 21) < 4.5; k++) {
+      from = mix(from, light ? '#ffffff' : '#000000', 0.12); to = mix(to, light ? '#ffffff' : '#000000', 0.12)
+    }
+  }
+  const brandAccentOk = !!brand && (contrastRatio(brand, from) ?? 0) >= 3 && !isLight(brand)
+  const rawAccent = d.accentColor ? expand(d.accentColor) : brandAccentOk ? mix(brand, '#ffffff', 0.18) : tpl.palette.accent
+  // A brand's accent colour is used only when it can be read on both ends of the background; otherwise the template's own accent, and failing that the text colour.
+  // Designs without a brand are left exactly as they were.
+  const readsOnBackground = (col: string) => Math.min(contrastRatio(col, from) ?? 0, contrastRatio(col, to) ?? 0) >= 3
+  const accent = brand || d.accentColor ? [rawAccent, tpl.palette.accent].find(readsOnBackground) ?? ink : rawAccent
   const fonts: Record<'display' | 'serif' | 'sans' | 'hand' | 'marker', string> = { display: FONTS.impact, serif: FONTS.serif, sans: FONTS.sans, hand: FONTS.hand, marker: FONTS.marker }
   const family = [brandFamily(d.brandFont), FONTS[tpl.font]].filter(Boolean).join(', ')
   /** The uploaded brand font leads every text stack, so text is fitted with the face that is finally drawn. */
@@ -236,7 +251,7 @@ export function compileThumbnail(tpl: ThumbTemplate, d: ThumbData, o: CompileOpt
     add({ ...b, x: W - w - Math.round(W * 0.03), y: H - h - Math.round(H * 0.035), w, h, label: duration, fill: 'rgba(0,0,0,0.78)', stroke: 'rgba(0,0,0,0)', strokeWidth: 0, name: 'Duration' })
   }
 
-  /** Co-branded thumbnails carry the sender's logo as a small plate in the bottom-left corner, over everything else. */
+  /** Co-branded thumbnails carry the sender's logo as a small plate in the chosen corner (bottom left unless set), over everything else. */
   const coBrandBadge = () => {
     const url = d.coLogoUrl
     if (!url) return
@@ -244,7 +259,10 @@ export function compileThumbnail(tpl: ThumbTemplate, d: ThumbData, o: CompileOpt
     const asp = k && k.h > 0 ? k.w / k.h : 1
     const h = Math.round(H * (tall ? 0.05 : 0.085)), pad = Math.round(h * 0.14)
     const w = Math.max(h, Math.min(Math.round(h * asp), Math.round(W * 0.22)))
-    const box = R_(Math.round(W * 0.03), H - h - pad * 2 - Math.round(H * 0.035), w + pad * 2, h + pad * 2)
+    const bw = w + pad * 2, bh = h + pad * 2, mx = Math.round(W * 0.03), my = Math.round(H * 0.035)
+    const pos = d.coLogoPos ?? 'bottom-left'
+    const durH = duration && pos === 'bottom-right' ? Math.round(H * (tall ? 0.04 : 0.07)) + Math.round(H * 0.015) : 0
+    const box = R_(pos.endsWith('right') ? W - bw - mx : mx, pos.startsWith('top') ? my : H - bh - my - durH, bw, bh)
     rect(box, { fill: 'rgba(255,255,255,0.94)', radius: 0.2, shadow: { color: 'rgba(0,0,0,0.3)', blur: Math.round(h * 0.3), offsetX: 0, offsetY: Math.round(h * 0.1) }, name: 'Sender logo plate' })
     const s = size(url, fallbackSize.logo)
     const base = makeImageLayer(project, url, s.w, s.h, 'logo')
@@ -376,6 +394,8 @@ export function animationFrames(c: Compiled, count: number, opts: { backgrounds?
         return { ...l, x: l.x - (l.w * (k - 1)) / 2, y: l.y - (l.h * (k - 1)) / 2, w: l.w * k, h: l.h * k, ...(l.kind === 'text' ? { fontSize: (l as TextLayer).fontSize * k } : {}) } as Layer
       }
       if (kind === 'presenter-bob' && (c.slotLayers.presenter === l.id)) return { ...l, y: l.y - c.project.height * 0.02 * phase }
+      if (kind === 'website-scroll' && l.kind === 'image' && c.slotLayers.screenshot === l.id) return scrolled(l, phase)
+      if (kind === 'annotation-pulse') { const q = pulsed(l, phase, c.project.width); if (q !== l) return q }
       if (kind === 'website-pan' && c.slotLayers.screenshot === l.id) return { ...l, y: l.y - c.project.height * 0.015 * phase }
       if (kind === 'greeting-sweep' && l.kind === 'text' && l.name === 'Headline') return { ...l, opacity: 1 - 0.12 * phase }
       // These start from the plain, fully readable design (phase 0), so the first frame is still the static fallback.

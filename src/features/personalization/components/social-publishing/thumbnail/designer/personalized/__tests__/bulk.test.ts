@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BULK_FIELDS, contactData, contactsFromTable, findDuplicates, guessMapping, manifestCsv, parseTable } from '../bulk'
+import { applyBranding } from '../branding'
 
 const sample = 'Name,Company,URL,Logo,Brand Colour\r\n"Nair, Priya",Nair Dental,https://nairdental.com,https://x.test/logo.png,#1a73e8\r\nSam Lee,"Lee ""Best"" Bakery",leebakery.com,http://insecure.test/l.png,red\r\n'
 
@@ -89,5 +90,35 @@ describe('savedContactsTable', () => {
     const m = guessMapping(parsed[0])
     expect(Object.values(m)).toEqual(['firstName', 'lastName', 'business', 'website'])
     expect(savedContactsTable([])).toBe('')
+  })
+})
+
+describe('branding carried into a bulk list', () => {
+  const sender = { logoUrl: 'https://me.test/agency.png', color: '#6d28d9', secondary: '#f472b6', accent: '#14b8a6', logoPos: 'top-right' as const }
+  const baseFor = (mode: 'prospect' | 'sender' | 'both') => applyBranding({ ...contactData({ key: 'b', line: 1, values: { name: 'Base' } }, null).data }, mode, sender)
+  const row = (values: Record<string, string>) => ({ key: 'r', line: 2, values })
+  it('my brand: every contact wears my logo and colours, never their own logo', () => {
+    const d = contactData(row({ name: 'Priya', business: 'Nair Dental', logo: 'https://nair.test/logo.png', brandColor: '#112233' }), baseFor('sender')).data
+    expect(d.logoUrl).toBe(sender.logoUrl); expect([d.brandColor, d.secondaryColor, d.accentColor]).toEqual(['#6d28d9', '#f472b6', '#14b8a6']); expect(d.coLogoUrl).toBe('')
+  })
+  it('both brands: a contact keeps their own colour and gets my badge in my chosen corner', () => {
+    const d = contactData(row({ name: 'Priya', business: 'Nair Dental', logo: 'https://nair.test/logo.png', brandColor: '#112233' }), baseFor('both')).data
+    expect(d.logoUrl).toBe('https://nair.test/logo.png'); expect(d.brandColor).toBe('#112233'); expect(d.coLogoUrl).toBe(sender.logoUrl); expect(d.coLogoPos).toBe('top-right')
+  })
+  it('both brands: a contact with a logo and no colour is left for their own logo to colour, not painted in my colours', () => {
+    const d = contactData(row({ name: 'Marco', business: 'Sunrise', logo: 'https://sun.test/logo.png' }), baseFor('both')).data
+    expect([d.brandColor, d.secondaryColor, d.accentColor]).toEqual(['', '', '']); expect(d.coLogoUrl).toBe(sender.logoUrl)
+  })
+  it('both brands: a contact with neither a logo nor a colour falls back to my colours', () => {
+    const d = contactData(row({ name: 'Dana', business: 'Redline' }), baseFor('both')).data
+    expect([d.brandColor, d.secondaryColor, d.accentColor]).toEqual(['#6d28d9', '#f472b6', '#14b8a6'])
+  })
+  it('their brand (the default): no badge, and each contact keeps only their own values', () => {
+    const d = contactData(row({ name: 'Priya', logo: 'https://nair.test/logo.png', brandColor: '#112233' }), baseFor('prospect')).data
+    expect(d.coLogoUrl).toBe(''); expect(d.brandColor).toBe('#112233'); expect(d.logoUrl).toBe('https://nair.test/logo.png')
+  })
+  it('without any open design the list behaves as before', () => {
+    const d = contactData(row({ name: 'Priya', logo: 'https://nair.test/logo.png' }), null).data
+    expect(d.brandMode).toBe('prospect'); expect(d.coLogoUrl).toBe(''); expect(d.brandColor).toBe('')
   })
 })

@@ -4,11 +4,12 @@
  *
  * Pure functions only (no DOM), so they can be tested. Nothing is invented: a blank cell stays blank, and a picture link that
  * is not https, data or blob is ignored with a warning rather than fetched. Each contact gets its own values; the only things
- * carried over from the open design are campaign-level wording (headline, subtitle, offer, call to action), the presenter and
- * the sender's own font, never another contact's logo or website picture.
+ * carried over from the open design are campaign-level wording (headline, subtitle, offer, call to action), the presenter, the
+ * sender's own font and the branding choice (their brand, my brand or both, with the sender's logo and colours), never another contact's logo or website picture.
  */
 import { TOKEN_DEFS } from '../../../../../../../components/personalize/tokenSchema.js'
 import { domainOf, pickWording, safeImageUrl, toThumbData, type ThumbData } from './data'
+import { applyBranding } from './branding'
 
 export const MAX_BULK_ROWS = 2000
 const MAX_CELL = 8192
@@ -177,7 +178,14 @@ export function contactData(c: BulkContact, base: ThumbData | null, wording: Bul
   const worded = (own: string | undefined, shared: string | undefined, carried: string | undefined): string => pickWording([own || shared || carried || ''], data)
   data.headline = worded(v.headline, wording.headline, base?.headline)
   data.subtitle = worded(v.subtitle, wording.subtitle, base?.subtitle)
-  return { data, warnings, errors }
+  // The open design's branding choice (their brand, my brand or both) is applied to every contact the same way, each with their own logo.
+  const mode = base?.brandMode ?? 'prospect'
+  const sender = base?.senderBrand ?? { logoUrl: '', color: '' }
+  const branded = applyBranding(data, mode, sender)
+  // "Both brands": a contact with a logo but no colour column gets the colours of their own logo (read when the thumbnail is made),
+  // not the sender's. The sender's colours are only the fallback for a contact with neither a colour nor a readable logo.
+  if (mode === 'both' && !brandColor && data.logoUrl) { branded.brandColor = ''; branded.secondaryColor = ''; branded.accentColor = '' }
+  return { data: branded, warnings, errors }
 }
 
 /** Contacts that repeat an earlier row (same name, business and website). Returns key -> the line it repeats. */

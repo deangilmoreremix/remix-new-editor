@@ -12,7 +12,7 @@ import { exportProject, type ExportFormat } from './exportImage';
 import { renderProject, type RenderAssets } from './render';
 import { MAX_UPLOAD_BYTES, canvasSizeFor, fileToDataUrl, loadImage, makeMeasure, naturalSize, plannedBackdrop, plannedLook } from './designerAssets';
 import { chip, Hint, inputStyle } from './designerUi';
-import DesignerStage from './DesignerStage';
+import DesignerStage, { MAX_ZOOM, MIN_ZOOM, type StageCommand } from './DesignerStage';
 import LayerPanel from './LayerPanel';
 import Inspector from './Inspector';
 import { alignLayer, alignMany, distributeMany, removeMany, copyLayer, copiedLayer, flipLayer, pasteLayer, type AlignTo } from './layerOps';
@@ -30,7 +30,7 @@ import { defaultDesignRemote } from './personalized/cloudClient';
 import VideoFramesPanel from './VideoFramesPanel';
 import { BulkPanel } from './BulkPanel';
 import PlayButtonPanel from './PlayButtonPanel';
-import { ANNOTATIONS, compileThumbnail, domainOf, isUniformScale, keepLocked, makeAnnotation, resolveProjectFields, restoreFields, scaleProject, toThumbData, useTemplateFonts, type ThumbData, type ThumbTemplate } from './personalized';
+import { ANNOTATIONS, compileThumbnail, domainOf, isUniformScale, keepLocked, makeAnnotationLayers, applyDeviceFrame, removeDeviceFrame, findScreenshot, deviceOf, DEVICES, resolveProjectFields, restoreFields, scaleProject, toThumbData, useTemplateFonts, type ThumbData, type ThumbTemplate } from './personalized';
 import ThumbnailPlatformPreview from '../ThumbnailPlatformPreview';
 import type { DesignerGraphic } from '../ThumbnailExtras';
 
@@ -255,6 +255,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
   // ---- layer operations
   const edit = useCallback((id: string, patch: Partial<Layer>) => commit(updateLayer(projectRef.current, id, patch), `${id}:${Object.keys(patch).join(',')}`), [commit]);
   const addNew = useCallback((layer: Layer) => { commit(addLayer(projectRef.current, layer)); setSelectedId(layer.id); setTab('layers'); }, [commit]);
+  const addMany = useCallback((layers: Layer[]) => { if (!layers.length) return; commit(layers.reduce((p, l) => addLayer(p, l), projectRef.current)); setSelectedId(layers[0].id); setTab('layers'); }, [commit]);
   const onDelete = useCallback((id: string) => { commit(removeLayer(projectRef.current, id)); }, [commit]);
   const onDuplicate = useCallback((id: string) => {
     const r = duplicateLayer(projectRef.current, id);
@@ -287,6 +288,21 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
   const allLocked = setLayers.length > 0 && setLayers.every((l) => l.locked);
   const allHidden = setLayers.length > 0 && setLayers.every((l) => l.hidden);
   const onDeleteMany = useCallback((ids: string[]) => { commit(removeMany(projectRef.current, ids)); setGroupIds([]); setSelectedId(null); }, [commit]);
+  const [snapOn, setSnapOn] = useState(true);
+  // The buttons under the canvas and the keyboard shortcuts (Ctrl/Cmd+G, +Shift+G, +D, +A, +0, +plus, +minus) run the same functions.
+  const doGroup = () => { const g = groupLayers(projectRef.current, setIds); if (g.groupId) commit(g.project); };
+  const doUngroup = () => { let q = projectRef.current; for (const g of groupsIn(q)) if (g.ids.some((id) => setIds.includes(id))) q = ungroup(q, g.id); commit(q); };
+  const doDuplicate = () => { const d = duplicateMany(projectRef.current, setIds); if (d.ids.length) { commit(d.project); setGroupIds(d.ids.length >= 2 ? d.ids : []); setSelectedId(d.ids[d.ids.length - 1]); } };
+  const zoomBy = (step: number) => setZoom((z) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round((z + step) * 100) / 100)));
+  const runCommand = (c: StageCommand) => {
+    if (c === 'group') { if (setIds.length >= 2 && !sharedGroup) doGroup(); }
+    else if (c === 'ungroup') { if (anyGrouped) doUngroup(); }
+    else if (c === 'duplicate') { if (setIds.length >= 2) doDuplicate(); else if (selectedId) onDuplicate(selectedId); }
+    else if (c === 'selectAll') { const ids = projectRef.current.layers.filter((l) => !l.hidden && !l.locked).map((l) => l.id); setGroupIds(ids.length >= 2 ? ids : []); setSelectedId(ids.length ? ids[ids.length - 1] : null); }
+    else if (c === 'fit') { setZoom(1); setHandTool(false); }
+    else if (c === 'zoomIn') zoomBy(0.5);
+    else zoomBy(-0.5);
+  };
   const onAlign = useCallback((id: string, to: AlignTo) => commit(alignLayer(projectRef.current, id, to)), [commit]);
   const onFlip = useCallback((id: string, axis: 'x' | 'y') => commit(flipLayer(projectRef.current, id, axis)), [commit]);
   const onMove = useCallback((id: string, dir: MoveDirection) => commit(moveLayer(projectRef.current, id, dir)), [commit]);
@@ -488,8 +504,23 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
         <summary className="cursor-pointer text-[11px] font-medium text-white/70">Annotate a website screenshot <Hint tip={{ title: 'Annotate a screenshot', body: 'Draw attention to parts of the screenshot: boxes, circles, arrows, numbered markers, a spotlight, callouts and the web address. Each one is a layer you can move, resize, turn and recolour.' }} /></summary>
         <div className="mt-2 flex flex-wrap gap-1.5" role="toolbar" aria-label="Annotations">
           {ANNOTATIONS.map((a) => (
-            <button key={a.kind} type="button" title={a.tip} className={addBtn} style={addStyle} data-annotation={a.kind} onClick={() => addNew(makeAnnotation(projectRef.current, a.kind, { text: a.kind === 'url' ? domainOf(applied.current?.data.website ?? '') : undefined }))}>{a.label}</button>
+            <button key={a.kind} type="button" title={a.tip} className={addBtn} style={addStyle} data-annotation={a.kind} onClick={() => addMany(makeAnnotationLayers(projectRef.current, a.kind, { text: a.kind === 'url' ? domainOf(applied.current?.data.website ?? '') : undefined }))}>{a.label}</button>
           ))}
+        </div>
+        <div className="mt-2 border-t pt-2" style={{ borderColor: 'rgba(255,255,255,0.08)' }} data-testid="device-frames">
+          <p className="text-[11px] font-medium text-white/60">Put the screenshot in a device <Hint tip={{ title: 'Device frames', body: 'Places the website screenshot inside a browser window, laptop, phone or tablet. The frame is a few ordinary layers grouped with the screenshot, so you can move, resize or recolour them, and the screenshot picture itself is never changed. Remove the frame to give the screenshot its full space back.' }} /></p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5" role="toolbar" aria-label="Device frames">
+            {DEVICES.map((d) => {
+              const shot = findScreenshot(project, selectedId);
+              const on = !!shot && deviceOf(project, shot.id) === d.kind;
+              return (
+                <button key={d.kind} type="button" title={shot ? d.tip : 'Add a website screenshot first (Images tab)'} disabled={!shot} aria-pressed={on} className={addBtn} style={{ ...addStyle, ...(on ? { outline: '1px solid #d9ff00' } : {}) }} data-device={d.kind}
+                  onClick={() => { if (shot) { commit(applyDeviceFrame(projectRef.current, shot.id, d.kind, { domain: domainOf(applied.current?.data.website ?? '') })); setSelectedId(shot.id); } }}>{d.label}</button>
+              );
+            })}
+            {(() => { const shot = findScreenshot(project, selectedId); return shot && deviceOf(project, shot.id) ? <button type="button" className={addBtn} style={addStyle} data-device="none" onClick={() => { commit(removeDeviceFrame(projectRef.current, shot.id)); setSelectedId(shot.id); }}>Remove frame</button> : null; })()}
+          </div>
+          {!findScreenshot(project, selectedId) && <p className="mt-1 text-[10px] text-white/40" data-testid="device-empty">Add a website screenshot first (Personalize, then Images), then pick a device.</p>}
         </div>
       </details>
 
@@ -516,11 +547,14 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       <div className={compact ? 'grid gap-4' : 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]'}>
         {/* Sticky so the picture stays in view while the long Personalize / Checks panels scroll (side by side only). */}
         <div ref={stageRef} data-testid="designer-stage-wrap" className={compact ? `min-w-0 scroll-mt-2 space-y-2${templatesFirst ? ' order-2' : ''}` : 'min-w-0 space-y-2 lg:sticky lg:top-2 lg:self-start'}>
-          <DesignerStage project={shown} assets={assets} selectedId={selectedId} onSelect={setSelectedId} onGestureStart={pushHistory} onChange={(n) => apply(restoreFields(n, projectRef.current))} onDelete={onDelete} onUndo={undo} onRedo={redo} onCopy={onCopy} onPaste={onPaste} zoom={zoom} onZoomChange={setZoom} multiIds={groupIds} onMulti={setGroupIds} onDeleteMany={onDeleteMany} handTool={handTool} />
+          <DesignerStage project={shown} assets={assets} selectedId={selectedId} onSelect={setSelectedId} onGestureStart={pushHistory} onChange={(n) => apply(restoreFields(n, projectRef.current))} onDelete={onDelete} onUndo={undo} onRedo={redo} onCopy={onCopy} onPaste={onPaste} zoom={zoom} onZoomChange={setZoom} multiIds={groupIds} onMulti={setGroupIds} onDeleteMany={onDeleteMany} handTool={handTool} snap={snapOn} onCommand={runCommand} />
           <div className="flex items-center justify-center gap-1" role="group" aria-label="Zoom" data-testid="designer-zoom">
+            <button type="button" data-testid="zoom-out" aria-label="Zoom out" disabled={zoom <= MIN_ZOOM} onClick={() => zoomBy(-0.5)} title="Zoom out (Ctrl or Cmd and minus)" className="rounded-lg px-2.5 py-1 text-[11px] text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-40" style={{ background: 'rgba(255,255,255,0.05)' }}>−</button>
             {[1, 1.5, 2].map((z) => (
               <button key={z} type="button" aria-pressed={zoom === z} onClick={() => setZoom(z)} className="rounded-lg px-2.5 py-1 text-[11px] text-white/70 transition-colors hover:bg-white/10 hover:text-white" style={{ background: zoom === z ? 'rgba(217,255,0,0.18)' : 'rgba(255,255,255,0.05)' }}>{z === 1 ? 'Fit' : `${z * 100}%`}</button>
             ))}
+            <button type="button" data-testid="zoom-in" aria-label="Zoom in" disabled={zoom >= MAX_ZOOM} onClick={() => zoomBy(0.5)} title="Zoom in (Ctrl or Cmd and plus)" className="rounded-lg px-2.5 py-1 text-[11px] text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-40" style={{ background: 'rgba(255,255,255,0.05)' }}>+</button>
+            <button type="button" data-testid="snap-toggle" aria-pressed={snapOn} onClick={() => setSnapOn((v) => !v)} title="Snap: pull a layer onto the canvas edges and centre and onto other layers while you drag it. Hold Alt while dragging to skip it once." className="rounded-lg px-2.5 py-1 text-[11px] text-white/70 transition-colors hover:bg-white/10 hover:text-white" style={{ background: snapOn ? 'rgba(217,255,0,0.18)' : 'rgba(255,255,255,0.05)' }}>Snap</button>
             <button type="button" data-testid="hand-tool" aria-pressed={handTool} onClick={() => setHandTool((v) => !v)} title="Hand tool: drag to move around a zoomed canvas. Holding Space or the middle mouse button does the same." className="rounded-lg px-2.5 py-1 text-[11px] text-white/70 transition-colors hover:bg-white/10 hover:text-white" style={{ background: handTool ? 'rgba(217,255,0,0.18)' : 'rgba(255,255,255,0.05)' }}>Hand</button>
             <button type="button" data-testid="reset-view" disabled={zoom === 1} onClick={() => { setZoom(1); setHandTool(false); }} title="Fit the whole canvas and go back to the start position" className="rounded-lg px-2.5 py-1 text-[11px] text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-40" style={{ background: 'rgba(255,255,255,0.05)' }}>Reset view</button>
           </div>
@@ -536,9 +570,9 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
               </div>
               <div className="flex flex-wrap gap-1">
                 {([
-                  ['Group', 'group', setIds.length >= 2 && !sharedGroup, () => { const g = groupLayers(projectRef.current, setIds); if (g.groupId) commit(g.project); }],
-                  ['Ungroup', 'ungroup', anyGrouped, () => { let q = projectRef.current; for (const g of groupsIn(q)) if (g.ids.some((id) => setIds.includes(id))) q = ungroup(q, g.id); commit(q); }],
-                  ['Duplicate', 'duplicate', true, () => { const d = duplicateMany(projectRef.current, setIds); if (d.ids.length) { commit(d.project); setGroupIds(d.ids.length >= 2 ? d.ids : []); setSelectedId(d.ids[d.ids.length - 1]); } }],
+                  ['Group', 'group', setIds.length >= 2 && !sharedGroup, doGroup],
+                  ['Ungroup', 'ungroup', anyGrouped, doUngroup],
+                  ['Duplicate', 'duplicate', true, doDuplicate],
                   [allLocked ? 'Unlock' : 'Lock', 'lock', true, () => commit(setLockedMany(projectRef.current, setIds, !allLocked))],
                   [allHidden ? 'Show' : 'Hide', 'hide', true, () => commit(setHiddenMany(projectRef.current, setIds, !allHidden))],
                   ['Forward', 'forward', true, () => commit(reorderMany(projectRef.current, setIds, 'forward'))],
@@ -552,7 +586,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
               </div>
             </div>
           )}
-          <p className="text-center text-[10px] text-white/30">Drag to move, use the squares to resize and the round knob to turn. Drag a box round several layers to select them; Shift-click adds and Ctrl-click toggles. Hold Space to move the view, Ctrl and the wheel zooms. Arrow keys nudge, Delete removes.</p>
+          <p className="text-center text-[10px] text-white/30">Drag to move, use the squares to resize and the round knob to turn. Drag a box round several layers to select them; Shift-click adds and Ctrl-click toggles. Hold Space to move the view, Ctrl and the wheel zooms; on a touch screen pinch with two fingers. Layers snap to the canvas and to each other (hold Alt to skip). Arrow keys nudge, Delete removes. Ctrl or Cmd with G groups, Shift+G ungroups, D duplicates, A selects all, 0 fits the view.</p>
         </div>
 
         <div data-testid="designer-panels" className={`min-w-0 space-y-3 rounded-xl p-3${templatesFirst ? ' order-1' : ''}`} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}>

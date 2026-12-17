@@ -58,3 +58,13 @@ export function applyBrandFont(p: DesignProject, family: string): DesignProject 
   const stack = `"${family}", Inter, system-ui, sans-serif`
   return { ...p, layers: p.layers.map((l: Layer) => (l.kind === 'text' && l.name !== 'Play icon' ? ({ ...(l as TextLayer), fontFamily: stack } as Layer) : l)) }
 }
+
+/** Waits (at most a few seconds) for an uploaded brand font to be ready before text is measured or exported. False means it is not usable, so the fallback font is what gets drawn. */
+export async function brandFontReady(family: string, doc: Document = document, timeoutMs = 3000): Promise<boolean> {
+  if (!family || !doc.fonts?.load) return false
+  const safe = family.replace(/["\\]/g, '')
+  try {
+    await Promise.race([doc.fonts.load(`16px "${safe}"`), new Promise((res) => setTimeout(res, timeoutMs))])
+    return doc.fonts.check(`16px "${safe}"`)
+  } catch { return false }
+}
