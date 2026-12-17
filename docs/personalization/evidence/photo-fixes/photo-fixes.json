@@ -1,0 +1,183 @@
+{
+  "at": "2026-12-17T10:52:49.461Z",
+  "note": "Component-level: real canvas adapter in headless Chromium on generated pictures.",
+  "results": {
+    "color": {
+      "ok": true,
+      "fileName": "warm-colour.png",
+      "format": "png",
+      "notes": [
+        "Removed a colour cast of about 69%.",
+        "Stretched the brightness range from 14% to full."
+      ],
+      "w": 240,
+      "h": 160,
+      "type": "image/png",
+      "px": [
+        [
+          139,
+          129,
+          106,
+          255
+        ]
+      ]
+    },
+    "outline": {
+      "ok": true,
+      "fileName": "disc-outline.png",
+      "format": "png",
+      "notes": [
+        "Added a 6px outline."
+      ],
+      "w": 212,
+      "h": 212,
+      "type": "image/png",
+      "px": [
+        [
+          220,
+          30,
+          30,
+          255
+        ],
+        [
+          255,
+          255,
+          255,
+          255
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "background": {
+      "ok": true,
+      "fileName": "disc-background.png",
+      "format": "png",
+      "notes": [
+        "Placed the cutout on the new background."
+      ],
+      "w": 200,
+      "h": 200,
+      "type": "image/png",
+      "px": [
+        [
+          220,
+          30,
+          30,
+          255
+        ],
+        [
+          17,
+          34,
+          51,
+          255
+        ]
+      ]
+    },
+    "logoMark": {
+      "ok": true,
+      "fileName": "shop-marked.png",
+      "format": "png",
+      "notes": [
+        "Added the logo as a small mark in the corner."
+      ],
+      "w": 300,
+      "h": 200,
+      "type": "image/png",
+      "px": [
+        [
+          255,
+          255,
+          255,
+          255
+        ],
+        [
+          30,
+          110,
+          30,
+          255
+        ]
+      ]
+    },
+    "jpeg": {
+      "ok": true,
+      "fileName": "disc-converted.jpg",
+      "format": "jpeg",
+      "notes": [
+        "JPEG cannot be see-through, so the transparent area was filled with white.",
+        "Saved as JPEG."
+      ],
+      "w": 200,
+      "h": 200,
+      "type": "image/jpeg",
+      "px": [
+        [
+          255,
+          255,
+          255,
+          255
+        ],
+        [
+          220,
+          30,
+          30,
+          255
+        ]
+      ]
+    },
+    "webp": {
+      "ok": true,
+      "fileName": "shop-converted.webp",
+      "format": "webp",
+      "notes": [
+        "Saved as WEBP."
+      ],
+      "w": 300,
+      "h": 200,
+      "type": "image/webp",
+      "px": [
+        [
+          29,
+          110,
+          30,
+          255
+        ]
+      ]
+    },
+    "png": {
+      "ok": true,
+      "fileName": "shop-converted.png",
+      "format": "png",
+      "notes": [
+        "Saved as PNG."
+      ],
+      "w": 300,
+      "h": 200,
+      "type": "image/png",
+      "px": [
+        [
+          30,
+          110,
+          30,
+          255
+        ]
+      ]
+    },
+    "outlineNoCutout": {
+      "ok": false,
+      "error": "Remove the background first. An outline needs a see-through cutout to follow."
+    },
+    "backgroundNoCutout": {
+      "ok": false,
+      "error": "Remove the background first. There is no see-through area to fill."
+    },
+    "colorAlreadyFine": {
+      "ok": false,
+      "error": "The colours and brightness range already look balanced."
+    }
+  }
+}
