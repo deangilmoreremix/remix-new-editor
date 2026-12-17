@@ -45,7 +45,7 @@ export const STUDIO_MENU_GROUPS = [
     label: 'Finish',
     hint: 'Cut, polish and get it seen',
     sections: [
-      { label: 'Edit', items: ['timeline', 'workbench', 'videotools', 'media-hub'] },
+      { label: 'Edit', items: ['timeline', 'smartchat', 'workbench', 'videotools', 'media-hub'] },
       { label: 'Your work', items: ['library', 'content-library'] },
     ],
   },
@@ -86,6 +86,7 @@ export const STUDIO_MENU_ITEMS = {
   lipsync: ['Lip Sync', 'Make a portrait or video speak any audio'],
   audio: ['Audio Studio', 'Music, speech and sound effects'],
   timeline: ['Timeline Editor', 'Multi-track editing and rendering with AI tools'],
+  smartchat: ['SmartChat', 'Edit a video by chatting with an AI agent, with a full timeline editor'],
   workbench: ['Workbench', 'Edit generations with motion cards, sound and AI chat'],
   videotools: ['Video Tools', 'Upscale, extend, translate and clean up videos'],
   'media-hub': ['SmartDownloader', 'Bring in video you have the right to use from a link'],

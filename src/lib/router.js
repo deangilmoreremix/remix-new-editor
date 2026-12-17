@@ -32,6 +32,7 @@ const ROUTE_MAP = {
   'Animation Agent': 'video-agent',
   'Video Agent': 'video-agent',
   'Video Agent Studio': 'video-agent-studio',
+  'SmartChat': 'smartchat',
   'Zack D Studio': 'zackd',
   'SmartWarmupAI': 'smartwarmupai',
   'SmartReports': 'smartreports',
@@ -135,6 +136,8 @@ const pageLoaders = {
   // Video Agent = port of Remotion's prompt-to-motion-graphics (apps/motion-agent).
   'video-agent': () => import('../components/studios/VideoAgentStudio/VideoAgentStudio.js').then(m => m.VideoAgentStudio()),
   'video-agent-studio': () => import('../components/studios/VideoAgentStudio/VideoAgentStudio.js').then(m => m.VideoAgentStudio()),
+  // SmartChat = the OpenChatCut editor (apps/video-agent-studio), framed by its own shell.
+  smartchat: () => import('../components/VideoAgentStudioShell.js').then(m => m.VideoAgentStudioShell()),
   zackd: () => import('../components/studios/ZackDStudio/ZackDStudio.js').then(m => m.ZackDStudio()),
   'zackd-studio': () => import('../components/studios/ZackDStudio/ZackDStudio.js').then(m => m.ZackDStudio()),
   director: () => import('../components/DirectorPage.js').then(m => m.DirectorPage()),

@@ -2,7 +2,8 @@ import { applyLibraryToClip, applyLibraryToTrack } from '../components/timeline/
 import { makeDraft } from '../editor/store';
 import type { MediaAsset, TimelineState } from '../editor/types';
 import type { LibraryDragPayload } from '../library/drag';
-import { pluginResourceItems, pluginTemplates } from '../library/pluginResources';
+import { pluginResourceItems } from '../library/pluginResources';
+import { pluginTemplates } from '../library/pluginTemplateCatalog';
 import { docFromTimeline } from '../persist/projectStore';
 import {
   HOVER_DURATION_MS,
@@ -100,7 +101,7 @@ function buildMg(pack: InstalledPack): TimelineState {
     0,
     false,
   );
-  if (!applied) throw new Error('MG template was rejected by OpenChatCut');
+  if (!applied) throw new Error('MG template was rejected by SmartChat');
   return draft.getState();
 }
 
@@ -157,7 +158,7 @@ function buildVisual(
     resourcePayload(pack, category),
     item,
   );
-  if (!applied) throw new Error(notice || `${category} was rejected by OpenChatCut`);
+  if (!applied) throw new Error(notice || `${category} was rejected by SmartChat`);
   if (category === 'transition') {
     const transition = draft.getState().transitions?.find(
       (candidate) => candidate.incomingItemId === itemId,

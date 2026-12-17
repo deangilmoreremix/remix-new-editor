@@ -353,6 +353,14 @@
         "thumbnail": "/guides/smartagentsdr/overview.webp"
       },
       {
+        "slug": "smartchat",
+        "name": "SmartChat",
+        "route": "smartchat",
+        "shortDescription": "Edit a video by chatting with an AI agent, with a full timeline editor beside it.",
+        "features": 7,
+        "thumbnail": "/guides/smartchat/overview.webp"
+      },
+      {
         "slug": "smartreports",
         "name": "SmartReports",
         "route": "smartreports",
@@ -397,7 +405,7 @@
         "name": "Video Pages",
         "route": "video-pages",
         "shortDescription": "Turn any video into a branded landing page with a CTA, lead form and analytics.",
-        "features": 5,
+        "features": 6,
         "thumbnail": "/guides/video-pages/overview.webp"
       },
       {
