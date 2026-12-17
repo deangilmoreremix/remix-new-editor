@@ -234,59 +234,40 @@ When the Personalization Modal finishes a personalized image that has a web addr
 
 In the text editor under Layers, **Insert a field** puts a contact's name, business, website, location, offer or call to action into the text where your cursor is. The design keeps the field (for example `{{firstName}}`); the preview, the checks and every export (PNG, JPEG, WebP, GIF, MP4) show the value of the contact you chose in Personalize. A field with no value is left out, so a placeholder never reaches an export. Words that came with a layout are plain text, not fields.
 
-**My templates** (top of the Personalize tab) lists your saved designs, newest version of each. Open one to put it on the canvas; its fields fill in from the contact you chose last. Save a design under Layers › Saved designs to add it. They are the same saved designs as before (this browser, plus your account when signed in).
+**My templates** (top of the Personalize tab) holds the designs you saved as reusable templates. Open **Save the open design as a template**, give it a name, a category (type a new one or pick an existing one), a few tags and, if you like, a movement for its GIF, then press **Save as template**. Each template shows a small picture drawn by the same renderer as your exports, its category, size, how many fields it has and whether it has motion. You can search by name, category or tag (capitals and accents are ignored), filter by category, star the ones you use most (Starred filter), make a copy, delete one (with its earlier versions), or open one to keep editing. Saving the same name again keeps the earlier version.
 
-## One engine for Video Outreach and the designer
+- **Fields and pictures.** Put fields like `{{firstName}}` or `{{businessName}}` in the text with **Insert a field**. A template with a logo or a website picture holds a slot for each: for every contact their own logo and website picture go in, and a slot a contact has nothing for is left empty. One contact never gets another's picture, and a field with no value is left out, so no `{{token}}` or placeholder reaches a thumbnail. Text that names the sender (not a field) stays the same for everyone, so turn those into fields too; the save form warns when a design has no fields at all.
+- **Fitting.** Text that gets longer for a contact (a long business name) is made smaller, down to half its size, until it fits its box. A single very long word, or Chinese and Japanese text with no spaces, is broken between characters instead of running off the picture. Bulk tells you which text was made smaller.
+- **Motion.** The movement you chose becomes the GIF default when you open the template.
+- **Bulk.** Press the people icon on a template, then open **Bulk**: it says "Your template: ..." and uses the template's own size. Each contact's values, logo and website picture are used. A batch made with your own template is not kept across a reload (the built-in layouts are).
+- **Favorites follow your account.** Starred layouts (built-in and your own) are saved in this browser and, when you are signed in, in your account profile, so another device shows the same stars. The newer of the two lists wins; only template ids are stored. Signed out, they stay in this browser.
+- A picture pasted into a Bulk list that is too long for one cell (about 8,000 characters, so most real photos) is now ignored with a message instead of being cut off and drawn blank. Use an https link to it.
 
-Video Outreach and the Thumbnail designer used to carry their own copies of the same plumbing. They now share one set of parts in `src/lib/thumbnailCore/`, so a fix made once helps both:
+Saved designs without template details are still listed under **Saved designs to reuse**.
 
-- **Canvas and pictures.** One way to make a canvas (on the page, or an OffscreenCanvas inside a worker), one picture loader with a small cache, and one place that explains why a picture cannot be used.
-- **Video frames.** One way to open a video, jump to a time and grab a frame. A jump that can never finish now ends with a clear message instead of hanging.
-- **GIFs.** One GIF encoder (the existing gifenc worker) with the same size limit and frame settings.
-- **Text and cropping.** One text-wrap and cover-crop calculation.
-- **Contact fields.** One adapter, `thumbDataFromContact`, turns a contact into the fields a design uses. Outreach keeps its own wording for missing fields.
+Not checked: Firefox and Safari. Templates are stored with your saved designs, so they follow the same limits (200 per account, 10 versions of each name).
 
-Bulk export draws each thumbnail in a background worker when the browser can (so a big batch does not take over the page) and draws on the page when it cannot. A design set in Inter goes to the worker only when the page has Inter loaded as well; designs that use an uploaded brand font are drawn on the page.
+## Video Pages: the contact's details, an animated cover and the share image
 
-What this does not do: Outreach's classic thumbnail look still has its own drawing code on top of the shared parts, and the worker is skipped when you run the app with `npm run dev` (the production build uses it). The speed gain is modest: 60 thumbnails in the worker took 1162 ms against 1389 ms on the page, and the page can still pause briefly while many are queued at once.
+In the Video Pages editor, the video slot's picture field opens the designer with the page's video and title and, when you are previewing a contact ("Preview as"), that contact's name, business, website, offer and logo. Only what the contact has is filled in. Because the picture is shown to everyone who opens the page, a note under the field says whose details it opened with; a contact's own picture (set in Video Outreach) still replaces it on their personal link.
 
-## Business branding
+The **Animated cover picture** field has "Make an animated cover". Make a GIF in the designer's "Animated GIF and email-ready picture" box, then press "Use as animated cover". The GIF is saved to your account with its first frame as a JPEG. On the page the GIF moves over the video until the video is played; the play button stays on top. With "reduce motion" the browser shows the GIF's still first frame instead. It needs an https address and is ignored otherwise.
 
-In **Personalize**, the branding block lets one design wear the prospect's look, yours, or both.
+"Earlier thumbnails" under the picture field lists up to six you made for this page and field in this browser; click one to bring it back. They are not kept in your account.
 
-- **Modes.** *Their brand* uses the contact's logo and colours. *My brand* uses yours. *Both* keeps their colours and adds your logo as a small badge. The three small previews show the same design in each mode before you apply it.
-- **Three colours.** Each side has a main, a second and an accent colour. *From logo* reads them from the logo in your browser (no AI, no credits). You can change any of them by hand. The line under the row says whether white or dark text is used on the main colour, and its contrast.
-- **Readable by rule.** A brand never turns a dark template light or a light one dark. If the accent cannot be read on the picture, the template's own accent is used instead. Very bright brand colours therefore give a deeper, calmer background on dark templates.
-- **Logo corner.** In *Both* mode, pick which corner your badge sits in. It moves clear of the duration badge.
-- **Apply business branding.** One click updates the logo, colours and font. Layers you locked are left alone, and Ctrl+Z undoes it.
-- **Brand fonts.** An uploaded font is loaded and checked before the lettering is drawn, so the picture never shows a fallback by mistake.
-- **Saved brands.** *Save brand* keeps the mode, corner, three colours and your logo in this browser (up to 12). It holds no font file and nothing leaves your device.
-- **Bulk.** Choose the mode once and every contact follows it. In *Both* mode a contact with a logo gets the colours of their own logo, never yours.
+The page poster in the Video Pages media box has "Design a thumbnail" too. The poster is what link previews show (og:image and twitter:image) for the published page, so it opens without any contact's details. A personal link (`?c=`) always gets the page's generic preview.
 
-Limits: presets are stored in this browser only; the prospect's logo position is set by the template; tested in Chromium only.
+## The house look and portraits
 
-## Finding pictures and facts from a website
+Fifteen of the 30 layouts (the website, presenter, brand, meeting, follow-up, onboarding, QR and profile families) share one navy background with a lime accent, so a campaign looks like one family. The presenter is a large upright portrait with a ring. Industry and offer layouts keep their own colours. A contact's brand colour still takes over the background (70% on the navy layouts, 42% on the others).
 
-Open **Find pictures** in the Personalize panel and type the business's website.
+## Choosing a frame from your video
 
-- **Quick** uses the picture search the designer already had. **Deep** reads many more pages through the research service and also finds the headline, offer, city and brand colours. Deep needs a sign-in, takes a few minutes and uses research-worker time; Quick does not.
-- Each picture shows what the scan called it (for example "Product picture"), the page it was found on, how well it matched and its description. **Open the page** goes to that page.
-- **Suggested for this design** names the best picture for each empty spot. One click places it and approves it.
-- **Not this one: hide it** takes a picture out of the list. **Hidden pictures** brings it back. Approvals and hidden pictures are kept per business, so Smile Co never sees what you approved for Nair Dental.
-- **Crop** lets you drag the part of the picture to keep, or use the arrow keys, before it is placed. **Upload a picture to choose from** adds your own.
-- **Remove background** (under the picture slots) cuts a person out on your device. It uses no credits.
-- **What the website says** offers the headline, offer, city and brand colours, each with its page. An offer is read from the site, so check it is still current. A public review is only offered whole, and only after you confirm you may use it.
-- If you change the website to another business, pictures, headline, offer, city and colour taken from the old business are held back or cleared, and a note says so. Anything you typed yourself stays.
+Open the **Video frames** tab and choose a video, or use the video the app already has. Everything runs in your browser: nothing is uploaded and no credits are used.
 
-Not checked: Deep against the live research worker (needs a signed-in session), and Firefox or Safari.
+- **Find the best frames** looks at 12 to 30 moments, throws away frames that are too dark, blurry, flat or almost the same as another, and shows up to six, each with a score and the reasons in plain words. Face checks run on your device and ask before downloading the small face model once. **Cancel** stops the search at any time.
+- **Use as background** or **Add as picture** takes the full-size frame at that moment. **First frame** and **Last frame** jump the slider to the two ends, or drag it to any moment.
+- **The design remembers the moment.** The tab shows "This design's video frame: 0:12 of intro.mp4". The frame itself is on the design either way. If the video had a web address, **Open that video** brings it back at that moment. If you chose a file from your computer, choose the same file again and the slider returns to the saved moment; a browser cannot reopen a file by its path. Choosing a video of a different length warns you.
+- Your video file is only read, never changed.
 
-## Annotating a website screenshot
-
-Add a website screenshot first (Personalize, then Images). Then open the **Layers** tab and **Annotate a website screenshot**.
-
-- **Show it in a device.** Pick Browser, Laptop, Phone or Tablet and the screenshot is placed inside that device. The frame is a set of ordinary layers grouped with the picture, so you can move, resize or recolour it. Picking another device swaps the frame; **Remove frame** puts the picture back exactly as it was.
-- **Point at things.** Add a box, circle, arrow, curved arrow, handwritten arrow, underline, highlighter, spotlight, callout or a numbered note. Each one is its own layer, so you can move it, resize it, change its colour and opacity, edit its text, and undo or redo it. The curved arrow has a **Bend** slider. The website picture underneath is never drawn on: hide the annotations and the picture is exactly as it was.
-- **Zoom and crop.** Select the screenshot and use **Zoom**, **Left to right** and **Top to bottom** to show the part of the page you mean. **Reset zoom and crop** undoes it.
-- **Animate it.** In the GIF panel, **Scrolling website** moves a long page up inside its screen, and **Pulsing arrows and highlights** makes the annotations breathe. The first frame is always the complete thumbnail, so an email app that does not play GIFs still shows the full message.
-
-Everything here runs in your browser and uses no credits. Not checked: Firefox and Safari. A layout that already draws its own browser window will show both if you add a device frame on top.
+Not checked: Firefox and Safari. Where a browser cannot report that a video frame is ready, the picture is drawn as soon as the browser says it has moved.

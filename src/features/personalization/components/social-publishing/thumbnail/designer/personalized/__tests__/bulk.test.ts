@@ -35,6 +35,14 @@ describe('bulk contact list', () => {
     expect(b.warnings.join(' ')).toMatch(/Brand colour ignored/)
     expect(b.data.domain).toBe('leebakery.com')
   })
+  it('ignores, with a warning, a pasted picture that was too long for a cell and so was cut off (it would draw blank)', () => {
+    const huge = `data:image/png;base64,${'A'.repeat(20000)}`;
+    const table = parseTable(`name,business,screenshot\nPriya,Nair Dental,"${huge}"`);
+    const c = contactsFromTable(table, guessMapping(table[0])).contacts[0];
+    const b = contactData(c, null);
+    expect(b.data.screenshotUrl).toBe('');
+    expect(b.warnings.join(' ')).toMatch(/Website screenshot ignored: the picture is too large to paste/);
+  });
   it('carries only campaign wording from the open design and never another contact\'s pictures', () => {
     const base = { ...contactData({ key: 'k', line: 2, values: { name: 'Sender', logo: 'https://x.test/mine.png', headline: 'Watch this', offer: 'Free consult' } }, null).data, presenterUrl: 'https://x.test/me.png' }
     const c = contactData({ key: 'row-2', line: 2, values: { business: 'ABC Dental' } }, base)

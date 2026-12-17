@@ -145,8 +145,11 @@ export function contactData(c: BulkContact, base: ThumbData | null, wording: Bul
   const fullName = v.name || [firstName, lastName].filter(Boolean).join(' ')
   const pic = (id: BulkFieldId, raw: string | undefined): string => {
     if (!raw) return ''
+    const label = BULK_FIELDS.find((f) => f.id === id)?.label.replace(/ \(.*/, '') ?? id
+    // A pasted picture longer than a cell is cut off by the reader and would draw as a broken or blank picture; say so instead.
+    if (raw.length >= MAX_CELL && /^data:/i.test(raw)) { warnings.push(`${label} ignored: the picture is too large to paste into a list. Use an https:// link to it instead`); return '' }
     const ok = safeImageUrl(raw)
-    if (!ok) warnings.push(`${BULK_FIELDS.find((f) => f.id === id)?.label.replace(/ \(.*/, '') ?? id} link ignored: it must start with https://`)
+    if (!ok) warnings.push(`${label} link ignored: it must start with https://`)
     return ok
   }
   const brandColor = colour(v.brandColor)

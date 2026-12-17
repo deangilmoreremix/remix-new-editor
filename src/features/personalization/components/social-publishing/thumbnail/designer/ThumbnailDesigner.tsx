@@ -6,7 +6,7 @@ import type { CanvasAdjustments } from '../thumbnailPrompt';
 import { THUMBNAIL_MAX_BYTES } from '@ohb/lib/thumbnailUpload';
 import {
   addLayer, createProject, designChecks, duplicateLayer, makeImageLayer, makeShapeLayer, makeTextLayer, moveLayer, platformsForCanvas, removeLayer, sanitizeProject, saveVariant, swapBackgroundImage, updateLayer,
-  type DesignBackground, type DesignProject, type ImageLayer, type ImageRole, type Layer, type MoveDirection, type ShapeType,
+  type DesignBackground, type DesignProject, type VideoFrameRef, type ImageLayer, type ImageRole, type Layer, type MoveDirection, type ShapeType,
 } from './model';
 import { exportProject, type ExportFormat } from './exportImage';
 import { renderProject, type RenderAssets } from './render';
@@ -26,11 +26,12 @@ import QualityPanel from './QualityPanel';
 import ExportPanel from './ExportPanel';
 import SavedDesignsPanel from './SavedDesignsPanel';
 import MyTemplates from './MyTemplates';
+import TemplateLibrary from './TemplateLibrary';
 import { defaultDesignRemote } from './personalized/cloudClient';
 import VideoFramesPanel from './VideoFramesPanel';
 import { BulkPanel } from './BulkPanel';
 import PlayButtonPanel from './PlayButtonPanel';
-import { ANNOTATIONS, compileThumbnail, domainOf, isUniformScale, keepLocked, makeAnnotationLayers, applyDeviceFrame, removeDeviceFrame, findScreenshot, deviceOf, DEVICES, resolveProjectFields, restoreFields, scaleProject, toThumbData, useTemplateFonts, type ThumbData, type ThumbTemplate } from './personalized';
+import { type AnimationKind, ANNOTATIONS, compileThumbnail, domainOf, isUniformScale, keepLocked, makeAnnotationLayers, applyDeviceFrame, removeDeviceFrame, findScreenshot, deviceOf, DEVICES, resolveProjectFields, restoreFields, scaleProject, toThumbData, useTemplateFonts, type ThumbData, type ThumbTemplate } from './personalized';
 import ThumbnailPlatformPreview from '../ThumbnailPlatformPreview';
 import type { DesignerGraphic } from '../ThumbnailExtras';
 
@@ -68,6 +69,8 @@ export interface ThumbnailDesignerProps {
   /** Stack the picture above the panels. For a narrow host (a side panel), where the viewport width says nothing about the room. */
   compact?: boolean;
   onDone: (result: DesignerResult) => void;
+  /** A host that wants the animated GIF (not just the picture): when set, a made GIF can be handed over with its still. */
+  onGifDone?: (result: { gif: Blob; still: Blob; width: number; height: number; project: DesignProject }) => void;
   onCancel?: () => void;
 }
 
@@ -116,7 +119,7 @@ function PhonePreview({ project, assets }: { project: DesignProject; assets: Ren
 
 const designRemote = defaultDesignRemote();
 
-export default function ThumbnailDesigner({ personalization, videoUrl, initialProject, backgroundImageUrl, aspectRatio, headline, adjustments, model, graphics, openEditRegion, compact, onDone, onCancel }: ThumbnailDesignerProps) {
+export default function ThumbnailDesigner({ personalization, videoUrl, initialProject, backgroundImageUrl, aspectRatio, headline, adjustments, model, graphics, openEditRegion, compact, onDone, onGifDone, onCancel }: ThumbnailDesignerProps) {
   const [project, setProject] = useState<DesignProject>(() => {
     const saved = sanitizeProject(initialProject);
     if (saved) return saved;
@@ -134,6 +137,8 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // A new design opens on the layouts, where the templates are (the headline from the post is only a starting layer);
   // reopening a saved design opens on its layers.
+  const [bulkCustom, setBulkCustom] = useState<{ name: string; project: DesignProject } | null>(null);
+  const [customAnim, setCustomAnim] = useState<AnimationKind | null>(null);
   const [tab, setTab] = useState<Tab>(() => (sanitizeProject(initialProject) ? 'layers' : 'personalize'));
   const [assets, setAssets] = useState<RenderAssets>({});
   const [loadErrors, setLoadErrors] = useState<Record<string, string>>({});
@@ -370,16 +375,18 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
     if (wasTemplatesFirst.current && !templatesFirst) stageRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
     wasTemplatesFirst.current = templatesFirst;
   }, [templatesFirst]);
-  const fromVideoFrame = useCallback(async (dataUrl: string, as: 'background' | 'picture') => {
+  const fromVideoFrame = useCallback(async (dataUrl: string, as: 'background' | 'picture', ref: VideoFrameRef) => {
     try {
       const img = await loadImage(dataUrl);
       if (!mounted.current) return;
       setAssets((prev) => ({ ...prev, [dataUrl]: img }));
-      if (as === 'background') editBackground({ mode: 'image', imageSrc: dataUrl });
-      else { const { w, h } = naturalSize(img); addNew(makeImageLayer(projectRef.current, dataUrl, w, h, 'photo')); }
+      // The picture and the note of which video moment it is go in together, so undo takes both and a saved design keeps both.
+      const p = projectRef.current;
+      if (as === 'background') commit({ ...p, background: { ...p.background, mode: 'image', imageSrc: dataUrl }, videoFrame: ref }, 'bg:video');
+      else { const { w, h } = naturalSize(img); const layer = makeImageLayer(p, dataUrl, w, h, 'photo'); commit({ ...addLayer(p, layer), videoFrame: ref }); setSelectedId(layer.id); setTab('layers'); }
       showStage();
     } catch { if (mounted.current) setMessage('That video frame could not be used.'); }
-  }, [addNew, editBackground, showStage]);
+  }, [commit, showStage]);
   const gifGen = useRef(0);
   const chooseGifFrames = useCallback(async (urls: string[]) => {
     const gen = gifGen.current;
@@ -597,11 +604,12 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
           </div>
 
           <div role="tabpanel" id="designer-panel-personalize" aria-labelledby="designer-tab-personalize" hidden={tab !== 'personalize'}>
+              <TemplateLibrary project={project} remote={designRemote} refreshKey={tab} bulkName={bulkCustom?.name ?? null} onUseInBulk={(d) => { setBulkCustom(d ? { name: d.name, project: structuredClone(d.project) } : null); if (d) setMessage(`Bulk will use your template "${d.name}". Open the Bulk tab to choose the contacts.`); }} onOpen={(p, anim) => { applied.current = null; gifGen.current += 1; setGifFrames([]); setCustomAnim((anim as AnimationKind | null) ?? null); commit(p); setSelectedId(null); setTab('layers'); setMessage('Your template is open: fields fill in from the chosen contact.'); }} />
               <MyTemplates refreshKey={tab} onOpen={(p) => { applied.current = null; gifGen.current += 1; setGifFrames([]); commit(p); setSelectedId(null); setTab('layers'); setMessage('Your template is open: fields fill in from the chosen contact.'); }} />
               <PersonalizePanel width={project.width} height={project.height} editStamp={project} measure={measure} initialData={personalization} onApply={(next, info) => { lastData.current = info.data; const out = info.keepLocked ? keepLocked(project, next) : next; applied.current = { template: info.template, data: info.data, sizes: info.sizes, layers: layersKey(out) }; commit(out); setSelectedId(null); setMessage(`${info.template.name} applied: every part is still editable in Layers.`); showStage(); }} />
             </div>
           <div role="tabpanel" id="designer-panel-video" aria-labelledby="designer-tab-video" hidden={tab !== 'video'}>
-              <VideoFramesPanel videoUrl={videoUrl} onUseBackground={(u) => void fromVideoFrame(u, 'background')} onUsePicture={(u) => void fromVideoFrame(u, 'picture')} onUseForGif={(u) => void chooseGifFrames(u)} />
+              <VideoFramesPanel videoUrl={videoUrl} savedFrame={project.videoFrame ?? null} onUseBackground={(u, r) => void fromVideoFrame(u, 'background', r)} onUsePicture={(u, r) => void fromVideoFrame(u, 'picture', r)} onUseForGif={(u) => void chooseGifFrames(u)} />
             </div>
           {tab === 'layers' && (
             <div role="tabpanel" id="designer-panel-layers" aria-labelledby="designer-tab-layers" className="space-y-3">
@@ -643,7 +651,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
           )}
           {tab === 'bulk' && (
             <div role="tabpanel" id="designer-panel-bulk" aria-labelledby="designer-tab-bulk">
-              <BulkPanel template={applied.current?.template ?? null} baseData={applied.current?.data ?? null} width={project.width} height={project.height} measure={measure} />
+              <BulkPanel custom={bulkCustom} template={applied.current?.template ?? null} baseData={applied.current?.data ?? null} width={project.width} height={project.height} measure={measure} />
             </div>
           )}
           {tab === 'checks' && (
@@ -667,7 +675,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       </div>
 
       <SavedDesignsPanel remote={designRemote} project={project} onOpen={(p) => { applied.current = null; gifGen.current += 1; setGifFrames([]); commit(p); setTab('layers'); }} />
-      <ExportPanel videoFrames={gifFrames} project={shown} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? null} pictureProblem={gifPictureProblem} />
+      <ExportPanel videoFrames={gifFrames} project={shown} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? customAnim} pictureProblem={gifPictureProblem} onUseGif={onGifDone ? (r) => onGifDone({ gif: r.gif, still: r.still, width: r.settings.width, height: r.settings.height, project: projectRef.current }) : undefined} />
       <div className="flex flex-wrap items-end gap-4 rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="designer-export">
         <PhonePreview project={shown} assets={assets} />
         <div className="min-w-[200px] flex-1 space-y-2">

@@ -18,7 +18,8 @@ import { deletePreset, loadPresets, savePreset, type BrandPreset } from './perso
 import { BrandPaletteRow, PresetBar, shrinkLogo } from './BrandControls';
 import { brandFontReady } from './personalized/brandFont';
 import { type AssetRole } from './personalized/assetPrefs';
-import { getFavorites, getRecent, noteRecent, toggleFavorite } from './personalized/shortlist';
+import { getFavorites, getFavoritesAt, getRecent, noteRecent, toggleFavorite } from './personalized/shortlist';
+import { pushFavorites, syncFavorites } from './personalized/favoritesSync';
 import {
   CATEGORIES, SAMPLE_DATA, TEMPLATES, TIPS, type TipKey, applyBrandFont, compileThumbnail, getTemplate, loadBrandFont, makeQrDataUrl, recommendTemplates, searchTemplates, type Category, type ThumbData, type ThumbTemplate,
 } from './personalized';
@@ -131,6 +132,8 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
   const [notice, setNotice] = useState<string | null>(null);
   const [applied, setApplied] = useState<string | null>(null);
   const [favorites, setFavorites] = useState<string[]>(() => getFavorites());
+  // Signed in, the starred layouts follow the account: the newer of this browser's list and the account's is kept.
+  useEffect(() => { let live = true; void syncFavorites().then((ids) => { if (live) setFavorites(ids); }); return () => { live = false; }; }, []);
   const [recent, setRecent] = useState<string[]>(() => getRecent());
   /** Layouts come first: most people choose a look, then fill in the contact. Both views stay mounted so nothing typed is lost. */
   const [view, setView] = useState<'layouts' | 'details'>('layouts');
@@ -384,7 +387,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
       <span className="mt-1 block truncate text-[11px] font-medium text-white/85">{tpl.number}. {tpl.name}</span>
       {why?.length ? <span className="block truncate text-[10px] text-white/45">{why.join(' · ')}</span> : null}
     </button>
-    <button type="button" aria-pressed={favorites.includes(tpl.id)} aria-label={favorites.includes(tpl.id) ? `Remove ${tpl.name} from favorites` : `Add ${tpl.name} to favorites`} title={favorites.includes(tpl.id) ? 'Remove from favorites' : 'Add to favorites'} data-testid={`favorite-${tpl.id}`} onClick={() => setFavorites(toggleFavorite(tpl.id))} className="absolute right-2.5 top-2.5 flex h-6 w-6 items-center justify-center rounded-full" style={{ background: 'rgba(0,0,0,0.55)', color: favorites.includes(tpl.id) ? '#d9ff00' : 'rgba(255,255,255,0.7)' }}><Star size={12} fill={favorites.includes(tpl.id) ? 'currentColor' : 'none'} /></button>
+    <button type="button" aria-pressed={favorites.includes(tpl.id)} aria-label={favorites.includes(tpl.id) ? `Remove ${tpl.name} from favorites` : `Add ${tpl.name} to favorites`} title={favorites.includes(tpl.id) ? 'Remove from favorites' : 'Add to favorites'} data-testid={`favorite-${tpl.id}`} onClick={() => { const next = toggleFavorite(tpl.id); setFavorites(next); void pushFavorites({ ids: next, at: getFavoritesAt() }); }} className="absolute right-2.5 top-2.5 flex h-6 w-6 items-center justify-center rounded-full" style={{ background: 'rgba(0,0,0,0.55)', color: favorites.includes(tpl.id) ? '#d9ff00' : 'rgba(255,255,255,0.7)' }}><Star size={12} fill={favorites.includes(tpl.id) ? 'currentColor' : 'none'} /></button>
     </div>
   );
 
