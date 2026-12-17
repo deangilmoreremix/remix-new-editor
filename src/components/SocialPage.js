@@ -20,6 +20,9 @@ const ERROR_LINES = {
   not_configured: 'Social is not set up on this site yet.',
 };
 const GENERIC_ERROR = 'Could not open Social.';
+export const STARTING_NOTE = 'Starting Social… the first open after a quiet period can take up to a minute.';
+export const NOT_RESPONDING_NOTE = 'Social is not responding. Try again in a minute.';
+export const START_WAIT_LIMIT_MS = 120000;
 
 /** Asks the server for a signed Postmill sign-in URL. Resolves to { url } or { error } (a server error code, or something unexpected). */
 export async function requestPostmillUrl(clerk, fetchImpl = fetch) {
@@ -29,6 +32,8 @@ export async function requestPostmillUrl(clerk, fetchImpl = fetch) {
     const res = await fetchImpl(SESSION_ENDPOINT, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
     const body = await res.json().catch(() => ({}));
     if (res.ok && typeof body.url === 'string') return { url: body.url };
+    // The service was asleep and is starting (the server's health check is what woke it): ask again shortly.
+    if (res.status === 202 && body.status === 'starting') return { starting: true, retryAfter: Number(body.retry_after) > 0 ? Number(body.retry_after) : 3 };
     return { error: body.error || `http_${res.status}` };
   } catch {
     return { error: 'network' };
@@ -81,7 +86,15 @@ export function SocialPage() {
   const open = async () => {
     ticket += 1;
     const mine = ticket;
-    const result = await requestPostmillUrl(clerkNow());
+    const startedAt = Date.now();
+    let result = await requestPostmillUrl(clerkNow());
+    while (result.starting && !closed && mine === ticket) {
+      if (Date.now() - startedAt > START_WAIT_LIMIT_MS) { note.textContent = NOT_RESPONDING_NOTE; return; }
+      note.textContent = STARTING_NOTE;
+      await new Promise((resolve) => setTimeout(resolve, result.retryAfter * 1000));
+      if (closed || mine !== ticket) return;
+      result = await requestPostmillUrl(clerkNow());
+    }
     if (closed || mine !== ticket) return;
     if (!result.url) { note.textContent = ERROR_LINES[result.error] || GENERIC_ERROR; return; }
     const frame = document.createElement('iframe');
