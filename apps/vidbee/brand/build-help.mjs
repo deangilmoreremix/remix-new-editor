@@ -67,7 +67,7 @@ const render = (page) => {
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escape(title)}</title><meta name="description" content="${escape(page.description)}">
 <link rel="icon" href="${BASE}icon.svg" type="image/svg+xml"><style>${CSS}</style></head>
-<body><header><div class="bar"><a class="brand" href="${BASE}">${MARK}${escape(brand.name)} <span>Help</span></a><span class="spacer"></span><a class="open" href="/smartviddownloader">Open ${escape(brand.name)}</a></div></header>
+<body><header><div class="bar"><a class="brand" href="${BASE}">${MARK}${escape(brand.name)} <span>Help</span></a><span class="spacer"></span><a class="open" href="/#/media-hub">Open ${escape(brand.name)}</a></div></header>
 <div class="layout"><nav aria-label="Help pages"><ul>${nav}</ul></nav><main>${body}</main></div>
 <footer><div class="bar">${escape(brand.name)} is part of ${escape(brand.host)}. Based on the open-source ${escape(brand.upstream.name)} project (${escape(brand.upstream.license)} License). Support: <a href="mailto:${brand.supportEmail}">${brand.supportEmail}</a></div></footer>
 </body></html>

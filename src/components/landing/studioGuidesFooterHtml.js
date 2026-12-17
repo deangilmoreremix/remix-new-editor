@@ -8,6 +8,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 export const FOOTER_LINKS = [
   { href: '/apps', label: 'Explore All Apps' },
   { href: '/studios/', label: 'Studio Feature Guides' },
+  // The downloader app itself (hash route; the app is a client-side shell). Its guide is /studios/smartviddownloader/.
+  { href: '/#/media-hub', label: 'SmartVidDownloader' },
   { href: '/privacy/', label: 'Privacy Policy' },
   { href: '/terms/', label: 'Terms of Service' },
 ];

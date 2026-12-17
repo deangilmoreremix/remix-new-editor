@@ -81,3 +81,8 @@ real video sites, Docker.
 Upstream's layout and components are unchanged; only its design tokens are re-coloured with this app's palette (neon yellow-green #d9ff00 on dark, a deeper olive #6b7d00 on light), in **both** a light and a dark mode, and its buttons are outlined like the rest of this app's studios
 (`host-theme.css`, the button patches and the title-bar toggle `host-theme-toggle.tsx`, all listed in `apps/vidbee/UPSTREAM.md`). Modes follow upstream's own *Settings → Theme* (Light / Dark / System), and VidBee's own title bar has a button that cycles Light → Dark → System (top right, next to the page's actions; it saves the same `theme` setting, which is shared by everyone using the same library). Default: dark. The host pages (Media Hub tab) carry no theme controls of their own.
 Screenshots: `docs/media-hub-screenshots/media-hub/{dark,light}-*.png`. Regenerate the vendored copy with: `HOST_THEME=1 python3 vendor.py apps/vidbee`
+
+## Guide reel and footer link
+The studio guide page `/studios/smartviddownloader/` carries a 42-second step-by-step reel (`public/guide-reels/smartviddownloader.mp4`, poster `.poster.webp`, registered in `src/data/guideVideos.json`). It is silent and shows demo data only. Re-record it with the demo host (`apps/vidbee/apps/desktop/host/demo/demo.sh`) running, then `record-demo.cjs <app url> <out dir>`, and encode the webm with ffmpeg (h264, 1280x720, 30 fps, `-an`).
+
+The app has a link in the site footer ("SmartVidDownloader", `FOOTER_LINKS` in `src/components/landing/studioGuidesFooterHtml.js`) and sits under **Edit** in the app dropdown.

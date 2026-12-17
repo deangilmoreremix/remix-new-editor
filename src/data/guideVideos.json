@@ -265,7 +265,12 @@
       "seconds": 120
     },
     "smartviddownloader": {
-      "seconds": 151
+      "seconds": 151,
+      "reel": {
+        "src": "/guide-reels/smartviddownloader.mp4",
+        "poster": "/guide-reels/smartviddownloader.poster.webp",
+        "seconds": 42
+      }
     },
     "smartwarmupai": {
       "seconds": 137
