@@ -779,5 +779,12 @@
       "post-composer": "/guides/smartsocial/post-composer.webp"
     },
     "overview": "/guides/smartsocial/overview.webp"
+  },
+  "smartchat": {
+    "features": {
+      "agent-chat": "/guides/smartchat/agent-chat.webp",
+      "timeline": "/guides/smartchat/timeline.webp"
+    },
+    "overview": "/guides/smartchat/overview.webp"
   }
 }

@@ -345,6 +345,7 @@ const STUDIO_THUMBNAILS = {
   social: '/thumbnails/studios/social.webp',
   director: '/thumbnails/studios/director.webp',
   timeline: '/thumbnails/studios/timeline.webp',
+  smartchat: '/thumbnails/studios/smartchat.webp',
   workbench: '/thumbnails/studios/workbench.webp',
   'website-builder': '/thumbnails/studios/website-builder.webp',
   'video-pages': '/thumbnails/studios/video-pages.webp',

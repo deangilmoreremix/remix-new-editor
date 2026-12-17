@@ -40,6 +40,7 @@ export const STUDIO_DESCRIPTIONS = {
   explore: { name: 'Explore', text: 'Browse example prompts and try them.' },
   templates: { name: 'Templates', text: 'Ready-to-use image and video templates: pick one, add your media, generate' },
   academy: { name: 'Academy', text: 'Courses and guides for making AI video, with templates to try' },
+  smartchat: { name: 'SmartChat', text: 'Edit a video by chatting with an AI agent, with a full timeline editor' },
   zackd: { name: 'Zack D Studio', text: 'Turn one question into a 3D animated explainer short' },
   render: { name: 'Video Render', text: 'Export, queue and publish finished videos' },
   leadfinder: { name: 'Lead Finder', text: 'Find prospects to send personalized videos to' },

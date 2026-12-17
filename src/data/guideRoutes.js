@@ -45,6 +45,7 @@ export const GUIDE_ROUTES = {
   'video-tools': 'videotools',
   workbench: 'workbench',
   'zack-d-studio': 'zackd',
+  smartchat: 'smartchat',
 };
 
 export const getGuide = (slug) => screenshots[slug] || null;

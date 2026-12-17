@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { createServer, type Server } from 'node:http';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { ToolListChangedNotificationSchema } from '@modelcontextprotocol/sdk/types.js';
 import {
   pendingEditorCallsForTest,
@@ -26,6 +28,7 @@ import {
   waitForPending,
   type ConnectedClient,
 } from './mcp-session-verifier.ts';
+import { setMcpTaskRuntimeForTest } from './mcp-tasks.ts';
 
 
 async function listen(server: Server): Promise<number> {
@@ -36,6 +39,18 @@ async function listen(server: Server): Promise<number> {
   const address = server.address();
   assert(address && typeof address !== 'string');
   return address.port;
+}
+
+async function connectTaskCapableClient(url: URL, name: string): Promise<ConnectedClient> {
+  const before = new Set(mcpSessionsForTest().map((session) => session.id));
+  const client = new Client(
+    { name, version: '1.0.0' },
+    { capabilities: { tasks: {} } },
+  );
+  await client.connect(new StreamableHTTPClientTransport(url));
+  const session = mcpSessionsForTest().find((candidate) => !before.has(candidate.id));
+  assert(session, 'task capability client initialization registers one MCP session');
+  return { client, sessionId: session.id };
 }
 
 
@@ -79,6 +94,8 @@ const extraTool = {
   input_schema: { type: 'object' as const, properties: {} },
 };
 const editTools = [
+  { name: 'list_edit_sessions', input_schema: { type: 'object' as const, properties: {} } },
+  { name: 'recover_edit_session', input_schema: { type: 'object' as const, properties: {} } },
   {
     name: 'begin_edit_session',
     input_schema: { type: 'object' as const, properties: {} },
@@ -181,6 +198,24 @@ try {
   const initialProgressive = await progressiveA.client.listTools();
   assert.equal(initialProgressive.tools.some((tool) => tool.name === 'ToolSearch'), true);
   assert.equal(initialProgressive.tools.some((tool) => tool.name === dynamicTool.name), false);
+  const native = await connectClient(mcpUrl, 'openchatcut-claude-discovery', {
+    'x-openchatcut-tool-exposure': 'claude-code',
+  });
+  clients.push(native);
+  const nativeList = (await native.client.listTools()).tools;
+  assert.equal(nativeList.some((tool) => tool.name === 'ToolSearch'), false);
+  assert.equal(nativeList.find((tool) => tool.name === 'target_project')?._meta?.['anthropic/alwaysLoad'], true);
+  assert.equal(nativeList.find((tool) => tool.name === dynamicTool.name)?._meta?.['anthropic/alwaysLoad'], false);
+  await native.client.callTool({ name: 'target_project', arguments: { projectId: projectA } });
+  const nativePending = native.client.callTool({ name: dynamicTool.name, arguments: {} });
+  const nativeCall = await nextEditorCall(projectA, editorA, revisionA, AbortSignal.timeout(1_000));
+  assert.equal(nativeCall?.name, dynamicTool.name, 'native discovery can call a tool without app activation');
+  settleEditorCall(nativeCall!.id, 'applied', { ok: true });
+  assert.notEqual((await nativePending).isError, true);
+  assert.equal((await native.client.callTool({ name: 'ToolSearch', arguments: { query: 'dynamic' } })).isError, true,
+    'the duplicate application search is not callable in the native session');
+  assert.equal((await progressiveA.client.listTools()).tools.some((tool) => tool.name === dynamicTool.name), false,
+    'native sessions do not expand another client\'s progressive exposure');
   await progressiveA.client.callTool({ name: 'target_project', arguments: { projectId: projectA } });
   await progressiveB.client.callTool({ name: 'target_project', arguments: { projectId: projectA } });
   const hiddenBeforeSearch = await progressiveA.client.callTool({
@@ -258,26 +293,71 @@ try {
   assert.equal(callOutcome(crossProject), 'rejected');
   assert.equal(pendingEditorCallsForTest().length, 0, 'wrong-project calls never reach another editor queue');
 
+  const beginPending = boundA.client.callTool({ name: 'begin_edit_session', arguments: {} });
+  const begin = await nextEditorCall(projectA, editorA, revisionA, AbortSignal.timeout(1_000));
+  assert.equal(begin?.name, 'begin_edit_session');
+  settleEditorCall(begin!.id, 'applied', { editSessionId: 'recovery-draft', status: 'drafting' });
+  await beginPending;
   registerEditor(projectA, editorA, 'v2-mcp-project-a', editorTools);
-  const staleSession = await boundA.client.callTool({
-    name: 'openchatcut_status',
-    arguments: {},
-  });
-  assert.equal(staleSession.isError, true);
-  assert.equal(callOutcome(staleSession), 'stale', 'every tool call revalidates editor instance and base revision');
-  // After a stale error the transport is closed so subsequent requests fail
-  // with a session-not-found error instead of returning another stale result.
+  const statusAfterSave = await boundA.client.callTool({ name: 'openchatcut_status', arguments: {} });
+  assert.notEqual(statusAfterSave.isError, true, 'read-only status survives autosave revision changes');
+  const adoptedPending = boundA.client.callTool({ name: dynamicTool.name, arguments: {} });
+  const adopted = await nextEditorCall(projectA, editorA, 'v2-mcp-project-a', AbortSignal.timeout(1_000));
+  settleEditorCall(adopted!.id, 'applied', { ok: true });
+  await adoptedPending;
+  await boundA.client.callTool({ name: 'target_project', arguments: { projectId: projectA } });
+  const listPending = boundA.client.callTool({ name: 'list_edit_sessions', arguments: {} });
+  const listing = await nextEditorCall(projectA, editorA, 'v2-mcp-project-a', AbortSignal.timeout(1_000));
+  settleEditorCall(listing!.id, 'applied', [{ editSessionId: 'recovery-draft', status: 'drafting', stale: true }]);
+  const listed = (await listPending).structuredContent?.result as Array<{ orphaned: boolean; ownerOnline: boolean; recoveryActions: string[] }>;
+  assert.ok(Array.isArray(listed));
+  assert.equal(listed[0]!.orphaned, true, 'adopting a new revision must not strand the old draft under a live owner');
+  assert.equal(listed[0]!.ownerOnline, false);
+  assert.deepEqual(listed[0]!.recoveryActions, ['discard'], 'stale drafts can only be explicitly discarded');
+  const discardPending = boundA.client.callTool({ name: 'recover_edit_session', arguments: { editSessionId: 'recovery-draft', action: 'discard' } });
+  const discard = await nextEditorCall(projectA, editorA, 'v2-mcp-project-a', AbortSignal.timeout(1_000));
+  assert.equal(discard?.name, 'recover_edit_session');
+  settleEditorCall(discard!.id, 'applied', { editSessionId: 'recovery-draft', status: 'discarded' });
+  assert.notEqual((await discardPending).isError, true);
+  const healthyPending = boundA.client.callTool({ name: 'begin_edit_session', arguments: {} });
+  const healthy = await nextEditorCall(projectA, editorA, 'v2-mcp-project-a', AbortSignal.timeout(1_000));
+  settleEditorCall(healthy!.id, 'applied', { editSessionId: 'healthy-draft', status: 'drafting' });
+  await healthyPending;
+  await boundA.client.callTool({ name: 'target_project', arguments: { projectId: projectA } });
+  const healthyRead = boundA.client.callTool({ name: 'get_edit_session', arguments: { editSessionId: 'healthy-draft' } });
+  const read = await nextEditorCall(projectA, editorA, 'v2-mcp-project-a', AbortSignal.timeout(1_000));
+  settleEditorCall(read!.id, 'applied', { editSessionId: 'healthy-draft', status: 'drafting' });
+  assert.notEqual((await healthyRead).isError, true, 'repeated targeting preserves healthy draft ownership');
+
+  registerEditor(projectA, 'refreshed-editor-a', 'v2-mcp-project-a', editorTools);
+  // A reloaded editor no longer strands the agent on a stale binding: an
+  // ordinary call re-binds to the editor now serving the same project.
+  const reboundPending = boundA.client.callTool({ name: dynamicTool.name, arguments: {} });
+  const rebound = await nextEditorCall(projectA, 'refreshed-editor-a', 'v2-mcp-project-a', AbortSignal.timeout(1_000));
+  assert.equal(rebound?.name, dynamicTool.name, 'replacement editors are re-bound automatically');
+  settleEditorCall(rebound!.id, 'applied', { ok: true });
+  assert.notEqual((await reboundPending).isError, true);
+  assert.equal(mcpSessionsForTest().find((session) => session.id === boundA.sessionId)?.binding?.editorInstanceId,
+    'refreshed-editor-a');
+  assert.notEqual((await boundA.client.callTool({ name: 'openchatcut_status', arguments: {} })).isError, true);
+  assert.equal((await rawSessionRequest(mcpUrl, boundA.sessionId, 'POST')).status, 200);
+  assert.equal(mcpSessionsForTest().some((session) => session.id === boundA.sessionId), true,
+    'a stale editor binding must not evict the MCP transport session');
+  assert.equal(callOutcome(await boundA.client.callTool({
+    name: 'target_project', arguments: { projectId: projectB },
+  })), 'rejected', 'recovery never switches to another project');
+  const recovered = await boundA.client.callTool({ name: 'target_project', arguments: { projectId: projectA } });
+  assert.notEqual(recovered.isError, true);
+  assert.equal(mcpSessionsForTest().find((session) => session.id === boundA.sessionId)?.binding?.editorInstanceId, 'refreshed-editor-a');
+  const oldDraft = await boundA.client.callTool({ name: 'review_edit_session', arguments: { editSessionId: 'healthy-draft' } });
+  assert.equal(oldDraft.isError, true, 'recovery cannot silently apply an old editor draft');
+  assert.equal(pendingEditorCallsForTest(boundA.sessionId).length, 0);
+  const resumedPending = boundA.client.callTool({ name: dynamicTool.name, arguments: {} });
+  const resumed = await nextEditorCall(projectA, 'refreshed-editor-a', 'v2-mcp-project-a', AbortSignal.timeout(1_000));
+  assert.equal(resumed?.name, dynamicTool.name);
+  settleEditorCall(resumed!.id, 'applied', { ok: true });
+  assert.notEqual((await resumedPending).isError, true, 'the same transport can call the recovered editor');
   registerEditor(projectA, editorA, revisionA, editorTools);
-  await assert.rejects(
-    boundA.client.callTool({ name: 'openchatcut_status', arguments: {} }),
-    (error: unknown) => error instanceof Error && /session not found or expired/i.test(error.message),
-    'a stale transport is closed and its session is evicted',
-  );
-  assert.equal(
-    mcpSessionsForTest().some((session) => session.id === boundA.sessionId),
-    false,
-    'stale transport session is removed from the sessions map',
-  );
 
   const switchClient = await connectClient(mcpUrl, 'openchatcut-mcp-switch');
   clients.push(switchClient);
@@ -325,6 +405,231 @@ try {
     editorId: editorA,
     editorTools,
   });
+
+  // ---- MCP Tasks (SEP-1686) over the real streamable HTTP transport ----
+  const exportVideoTool = {
+    name: 'export_video',
+    description: 'Server render fixture',
+    input_schema: { type: 'object' as const, properties: {} },
+  };
+  // The broker exposes the tool schema of the first registered editor (project
+  // B after A was switched during the edit-session checks), so refresh it with
+  // the task-capable export fixture.
+  await registerEditor(projectB, editorB, revisionB, [...editorTools, exportVideoTool]);
+
+  const taskSnapshots = new Map<string, {
+    id: string;
+    status: 'queued' | 'running' | 'succeeded' | 'failed';
+    progress: number;
+    phase?: string;
+  }>();
+  const snapshotCalls = new Map<string, number>();
+  const cancelledRenderIds: string[] = [];
+  setMcpTaskRuntimeForTest({
+    getJobSnapshot: (renderId) => {
+      snapshotCalls.set(renderId, (snapshotCalls.get(renderId) ?? 0) + 1);
+      return taskSnapshots.get(renderId);
+    },
+    cancelJob: async (renderId) => { cancelledRenderIds.push(renderId); },
+  });
+
+  // A client that never asks for a task keeps the legacy polling contract.
+  const legacyTaskClient = await connectClient(mcpUrl, 'openchatcut-mcp-task-legacy');
+  clients.push(legacyTaskClient);
+  const legacyTarget = await legacyTaskClient.client.callTool({
+    name: 'target_project',
+    arguments: { projectId: projectB },
+  });
+  assert.notEqual(legacyTarget.isError, true, JSON.stringify(legacyTarget.structuredContent));
+  const legacyToolNames = (await legacyTaskClient.client.listTools()).tools.map((tool) => tool.name);
+  assert.equal(legacyToolNames.includes('export_video'), true, JSON.stringify(legacyToolNames));
+  const legacyPending = legacyTaskClient.client.callTool({
+    name: 'export_video',
+    arguments: {},
+  });
+  await waitForPending(legacyTaskClient.sessionId);
+  const legacyCall = await nextEditorCall(projectB, editorB, revisionB, AbortSignal.timeout(1_000));
+  assert.equal(legacyCall?.name, 'export_video');
+  settleEditorCall(legacyCall!.id, 'applied', {
+    ok: true,
+    renderId: 'legacy-render',
+    status: 'running',
+    progress: 20,
+    waitExpired: true,
+    background: true,
+  });
+  const legacyResult = await legacyPending;
+  assert.notEqual(legacyResult.isError, true);
+  assert.equal(legacyResult.structuredContent?.status, 'running');
+  assert.equal(legacyResult.structuredContent?.waitExpired, true);
+  assert.equal('task' in legacyResult, false, 'a non-task call returns the old polling result');
+
+  const taskClient = await connectTaskCapableClient(mcpUrl, 'openchatcut-mcp-tasks');
+  clients.push(taskClient);
+  assert.deepEqual(taskClient.client.getServerCapabilities()?.tasks, {
+    list: {},
+    cancel: {},
+    requests: { tools: { call: {} } },
+  });
+  const taskToolList = (await taskClient.client.listTools()).tools;
+  assert.equal(
+    taskToolList.find((tool) => tool.name === 'export_video')?.execution?.taskSupport,
+    'optional',
+    'export_video advertises optional task augmentation',
+  );
+  assert.equal(taskToolList.find((tool) => tool.name === dynamicTool.name)?.execution, undefined);
+  await taskClient.client.callTool({
+    name: 'target_project',
+    arguments: { projectId: projectB },
+  });
+
+  // Create a task, observe working/progress, then retrieve the final result.
+  taskSnapshots.set('task-render-1', {
+    id: 'task-render-1',
+    status: 'running',
+    progress: 25,
+    phase: 'rendering',
+  });
+  const taskStream = taskClient.client.experimental.tasks.callToolStream(
+    { name: 'export_video', arguments: { name: 'task.mp4' } },
+    undefined,
+    { task: { pollInterval: 20 } },
+  );
+  const taskIterator = taskStream[Symbol.asyncIterator]();
+  const createdMessage = await taskIterator.next();
+  assert.equal(createdMessage.done, false);
+  assert.equal(createdMessage.value.type, 'taskCreated');
+  if (createdMessage.value.type !== 'taskCreated') throw new Error('expected taskCreated');
+  const taskId = createdMessage.value.task.taskId;
+  assert.equal(createdMessage.value.task.status, 'working');
+  assert.equal(typeof createdMessage.value.task.ttl, 'number');
+  let taskStreamResult = false;
+  const consumeTaskStream = (async () => {
+    for (;;) {
+      const next = await taskIterator.next();
+      if (next.done) break;
+      if (next.value.type !== 'result') continue;
+      taskStreamResult = true;
+      assert.equal(next.value.result.structuredContent?.status, 'completed');
+      assert.equal(next.value.result.structuredContent?.path, '/media/uploads/task.mp4');
+    }
+  })();
+  await waitForPending(taskClient.sessionId);
+  const probeCall = await nextEditorCall(projectB, editorB, revisionB, AbortSignal.timeout(1_000));
+  assert.equal(probeCall?.name, 'export_video');
+  assert.equal(probeCall?.arguments.timeoutSeconds, 0.001, 'task mode starts the render with a bounded probe');
+  settleEditorCall(probeCall!.id, 'applied', {
+    ok: true,
+    renderId: 'task-render-1',
+    status: 'running',
+    progress: 10,
+  });
+  for (let attempt = 0; attempt < 200; attempt += 1) {
+    const task = await taskClient.client.experimental.tasks.getTask(taskId);
+    if (task.statusMessage?.includes('rendering')) break;
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  const workingTask = await taskClient.client.experimental.tasks.getTask(taskId);
+  assert.equal(workingTask.status, 'working');
+  assert.equal(workingTask.statusMessage, 'render task-render-1: rendering 25%');
+  assert.equal('renderId' in workingTask, false, 'tasks/get follows the Task schema');
+  taskSnapshots.set('task-render-1', {
+    id: 'task-render-1',
+    status: 'succeeded',
+    progress: 100,
+    phase: 'completed',
+  });
+  await waitForPending(taskClient.sessionId);
+  const finalizeCall = await nextEditorCall(projectB, editorB, revisionB, AbortSignal.timeout(1_000));
+  assert.equal(finalizeCall?.name, 'export_video');
+  assert.equal(finalizeCall?.arguments.renderId, 'task-render-1');
+  assert.equal(finalizeCall?.arguments.timeoutSeconds, 0);
+  settleEditorCall(finalizeCall!.id, 'applied', {
+    ok: true,
+    renderId: 'task-render-1',
+    status: 'completed',
+    path: '/media/uploads/task.mp4',
+    name: 'task.mp4',
+  });
+  await consumeTaskStream;
+  assert.equal(taskStreamResult, true, 'tasks/result returns the completed tool result');
+  assert.equal((await taskClient.client.experimental.tasks.getTask(taskId)).status, 'completed');
+
+  // tasks/cancel marks the task cancelled and aborts the render job.
+  taskSnapshots.set('task-render-cancel', {
+    id: 'task-render-cancel',
+    status: 'running',
+    progress: 40,
+    phase: 'rendering',
+  });
+  const cancelStream = taskClient.client.experimental.tasks.callToolStream(
+    { name: 'export_video', arguments: { name: 'cancel.mp4' } },
+    undefined,
+    { task: { pollInterval: 20 } },
+  );
+  const cancelIterator = cancelStream[Symbol.asyncIterator]();
+  const cancelCreated = await cancelIterator.next();
+  assert.equal(cancelCreated.value.type, 'taskCreated');
+  if (cancelCreated.done || cancelCreated.value.type !== 'taskCreated') throw new Error('expected taskCreated');
+  const cancelTaskId = cancelCreated.value.task.taskId;
+  await waitForPending(taskClient.sessionId);
+  const cancelProbe = await nextEditorCall(projectB, editorB, revisionB, AbortSignal.timeout(1_000));
+  settleEditorCall(cancelProbe!.id, 'applied', {
+    ok: true,
+    renderId: 'task-render-cancel',
+    status: 'running',
+    progress: 5,
+  });
+  for (let attempt = 0; attempt < 200; attempt += 1) {
+    if ((snapshotCalls.get('task-render-cancel') ?? 0) > 0) break;
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  assert.ok((snapshotCalls.get('task-render-cancel') ?? 0) > 0);
+  assert.equal(
+    (await taskClient.client.experimental.tasks.cancelTask(cancelTaskId)).status,
+    'cancelled',
+  );
+  for (let attempt = 0; attempt < 200 && !cancelledRenderIds.includes('task-render-cancel'); attempt += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  assert.equal(cancelledRenderIds.includes('task-render-cancel'), true);
+  assert.equal(
+    (await taskClient.client.experimental.tasks.getTask(cancelTaskId)).status,
+    'cancelled',
+  );
+  let cancelStreamErrored = false;
+  for (;;) {
+    const next = await cancelIterator.next();
+    if (next.done) break;
+    if (next.value.type === 'error') cancelStreamErrored = true;
+  }
+  assert.equal(cancelStreamErrored, true);
+
+  // Task IDs stay inside their owning MCP transport session.
+  const otherTaskClient = await connectTaskCapableClient(mcpUrl, 'openchatcut-mcp-tasks-other');
+  clients.push(otherTaskClient);
+  await assert.rejects(
+    () => otherTaskClient.client.experimental.tasks.getTask(cancelTaskId),
+    /Task not found/i,
+  );
+  assert.equal(
+    (await otherTaskClient.client.experimental.tasks.listTasks()).tasks
+      .some((task) => task.taskId === cancelTaskId),
+    false,
+  );
+
+  // Only task-capable tools accept task augmentation; others fail the call.
+  let unsupportedMessage = '';
+  for await (const message of taskClient.client.experimental.tasks.callToolStream(
+    { name: dynamicTool.name, arguments: {} },
+    undefined,
+    { task: {} },
+  )) {
+    if (message.type === 'error') unsupportedMessage = message.error.message;
+  }
+  assert.match(unsupportedMessage, /does not support task-augmented execution/);
+  assert.equal(pendingEditorCallsForTest(taskClient.sessionId).length, 0);
+  setMcpTaskRuntimeForTest(null);
 
   const expiredClient = await connectClient(mcpUrl, 'openchatcut-mcp-expired');
   clients.push(expiredClient);
