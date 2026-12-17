@@ -12,13 +12,14 @@
  *  5. Emulate the HyperFrames runtime's clip visibility (data-start / data-duration on .clip).
  */
 import React, { useLayoutEffect, useRef } from 'react';
-import { useCurrentFrame, useVideoConfig, useDelayRender } from 'remotion';
+import { useCurrentFrame, useVideoConfig, useDelayRender, useRemotionEnvironment } from 'remotion';
 import { gsap } from 'gsap';
 import { TextPlugin } from 'gsap/TextPlugin';
 import { validateAssetUrl, stripUnsafeAttributes, validateOverrides } from './security.js';
 import { applyOverrides, stampHfIds } from './overrides.js';
 import { patchConfig, patchDataBlob } from './config.js';
 import { parseVariableDecls, resolveVariables, bindVariables } from './variables.js';
+import { applyRenderCompat, applyPseudoCompat } from './renderCompat.js';
 import { normalizeRel, computeWindows, childTime, instanceOverrides } from './nested.js';
 
 let cdnMapPromise;
@@ -32,6 +33,23 @@ export const scopeCss = (css) =>
   css
     .replace(/(^|[},;\s])(html|body|:root)(?=\s*[,{:.\s>+~[])/g, '$1.hf-host')
     .replace(/\.hf-host\s+\.hf-host/g, '.hf-host');
+
+/**
+ * Compat transform: viewport units (vw / vh / vmin / vmax) mean the size of the window the block runs in. The export runner is a
+ * 1x1 px frame, so `2.2vmin` was 0.02 px there: every element sized in vmin collapsed to nothing and the web renderer then asked for
+ * a 0-pixel canvas for its shadow ("drawImage ... OffscreenCanvas with a width or height of 0", `camcorder-hud`). A block is
+ * authored for its composition size (the frame it is mounted in is `width` x `height`), so the units are resolved against that
+ * size: identical to the browser at full size, and independent of the host window in the export, the preview and the small
+ * preview frames. Source files are not edited.
+ */
+export function viewportUnitsToPx(css, width, height) {
+  const w = Number(width) > 0 ? Number(width) : 1920, h = Number(height) > 0 ? Number(height) : 1080;
+  const k = { vw: w / 100, vh: h / 100, vmin: Math.min(w, h) / 100, vmax: Math.max(w, h) / 100 };
+  return String(css).replace(/([+-]?(?:\d+\.?\d*|\.\d+))(vw|vh|vmin|vmax|svw|svh|lvw|lvh|dvw|dvh)\b/gi, (_, n, u) => {
+    const base = u.toLowerCase().replace(/^[sld]/, '');
+    return `${Math.round(parseFloat(n) * k[base] * 1000) / 1000}px`;
+  });
+}
 
 /**
  * Compat transform: Remotion's web renderer does not paint `box-shadow: inset ...`, pseudo-elements,
@@ -498,6 +516,8 @@ export function BlockClip({ name, width, height, overrides, expectedSha256, proj
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const host = useRef(null);
+  const rendering = useRef(false);
+  rendering.current = useRemotionEnvironment().isRendering; // masks the web renderer cannot paint are only re-expressed while rendering the video (the preview is a real browser)
   const state = useRef({ tl: null });
   const { delayRender, continueRender } = useDelayRender();
   const handle = useRef(null);
@@ -590,6 +610,8 @@ export function BlockClip({ name, width, height, overrides, expectedSha256, proj
         };
         await loadNested(el, 0);
         if (project) { sizeCompositions(el, width, height); stampHfIds(el); applyEl(); } // nested projects only: plain blocks keep their verified layout and ids
+        css = viewportUnitsToPx(css, width, height);
+        el.querySelectorAll('style').forEach((st) => { if (/\d(vw|vh|vmin|vmax)\b/i.test(st.textContent)) st.textContent = viewportUnitsToPx(st.textContent, width, height); });
         css = await inlineBlockFonts(css);
         state.current.bars = extractInsetBars(css);
         const styleEl = document.createElement('style'); styleEl.textContent = `.hf-hidden{visibility:hidden!important}.hf-off{display:none!important}${css}`; el.prepend(styleEl);
@@ -648,6 +670,7 @@ export function BlockClip({ name, width, height, overrides, expectedSha256, proj
         state.current.blurs = rasterBlurShapes(el);
         state.current.rasters = rasterRadials(el);
         state.current.layers = explodeMultiGradients(el);
+        if (rendering.current) { applyPseudoCompat(el); applyRenderCompat(el); } // render-only compat for what the web renderer does not paint like a browser (renderCompat.js): ::before / ::after as real spans, stripes, paint order, radial / SVG masks
         await Promise.all([...el.querySelectorAll('img[data-hf-layer]')].map((i) => i.decode().catch(() => {})));
         state.current.videos = collectVideos(el);
         if (state.current.videos.length) await paintVideos(state.current.videos, frame / fps);
