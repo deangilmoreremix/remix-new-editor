@@ -114,6 +114,11 @@ export class ApiKeyManager {
 
     getKeyFor(kind) { return KEY_STORAGE[kind] ? this._getKeyFor(kind) : null; }
 
+    /** How many times the person saved or cleared this key, counted across tabs (null when no account store is installed). */
+    _remoteVersion(kind) {
+        try { return this._remote?.version?.(kind) ?? null; } catch { return null; }
+    }
+
     /** The raw saved copy of a key in this browser, shared by every tab (null when none). */
     _savedValue(kind) {
         try { return localStorage.getItem(KEY_STORAGE[kind]); } catch { return null; }
@@ -147,10 +152,14 @@ export class ApiKeyManager {
         if (!fromRemote) this._changes[kind] += 1;
         const changesBefore = this._changes[kind];
         const savedBefore = fromRemote ? this._savedValue(kind) : null;
+        const versionBefore = fromRemote ? this._remoteVersion(kind) : null;
         const hash = await hashKey(trimmedKey);
         // A key restored from the account must not overwrite a save or removal made while it was being hashed, whether it was
-        // made in this tab or in another one (which only shows in the shared saved copy).
-        if (fromRemote && (this._changes[kind] !== changesBefore || this._savedValue(kind) !== savedBefore)) return;
+        // made in this tab or in another one. Another tab's change shows in the shared saved copy, and in the shared change
+        // count (which also catches saving the very same key again).
+        if (fromRemote && (this._changes[kind] !== changesBefore
+            || this._savedValue(kind) !== savedBefore
+            || this._remoteVersion(kind) !== versionBefore)) return;
         this._cache[kind].key = trimmedKey;
         this._cache[kind].hash = hash;
 

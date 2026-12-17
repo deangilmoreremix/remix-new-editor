@@ -141,7 +141,7 @@ function removeRemote(kind) {
 
 /** Start mirroring key saves and removals to the account. Call once at app start. */
 export function initAccountKeySync() {
-  apiKeyManager.setRemote({ save: saveRemote, remove: removeRemote });
+  apiKeyManager.setRemote({ save: saveRemote, remove: removeRemote, version: (kind) => loadState().rev[kind] || 0 });
 }
 
 // ---- sign-in reconciliation ---------------------------------------------------
