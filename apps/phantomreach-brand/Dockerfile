@@ -11,7 +11,7 @@ RUN npm ci --no-audit --no-fund
 ENV PR_REACT=19.3.1
 RUN npm install --no-save --no-audit --no-fund react@$PR_REACT react-dom@$PR_REACT
 COPY phantomreach/ ./
-# Build-time patches (per-person AI key; public-only fetch): patch this COPY of upstream (apps/phantomreach stays byte-identical to it) so its AI writing uses the signed-in person's own
+# Build-time patches (per-person AI key; public-only fetch; zero-value Web Vitals): patch this COPY of upstream (apps/phantomreach stays byte-identical to it) so its AI writing uses the signed-in person's own
 # OpenAI key and never one of the pod's, and so its fetches refuse private addresses. Fails the build if upstream has changed enough that the patch no longer fits.
 COPY phantomreach-brand/patches/per-person-openai.mjs /tmp/patches/per-person-openai.mjs
 COPY phantomreach-brand/patches/files/ /tmp/patches/files/

@@ -13,6 +13,10 @@
 // server's global fetch refuse private, loopback and metadata addresses on every request and every redirect. Nothing existing is edited for it. If upstream ever
 // ships its own src/instrumentation.ts the patch refuses to overwrite it and fails, which is the signal to merge the two by hand.
 //
+// Web Vitals zero values (src/lib/agents/tools/pagespeed.ts): upstream decides each Core Web Vital "passes" with `value ? value <= limit : false`, so a measured
+// value of exactly 0 (a perfect layout shift, CLS 0) is read as a failure and reported as such. The patch tests for a number instead: `typeof value === "number"`.
+// A metric that was not measured at all still counts as not passed, as before.
+//
 // Each edit must match exactly one place. If an upstream update moves the code, this script fails loudly (and so does verify-upstream.mjs), which is
 // the signal to re-check the patch; it never half-applies.
 //
@@ -23,6 +27,7 @@ import { fileURLToPath } from 'node:url';
 
 export const MARK = 'SmartVideo patch: per-person OpenAI key';
 export const FETCH_MARK = 'SmartVideo patch: public-only fetch';
+export const VITALS_MARK = 'SmartVideo patch: zero-value Web Vitals';
 
 // New files: path under the service root -> contents (kept as real, type-checked TypeScript next to this script).
 const read = (name) => fs.readFileSync(new URL(`./files/${name}`, import.meta.url), 'utf8');
@@ -109,6 +114,20 @@ function buildPersonClient(apiKey: string): OpenAI {
       replace: `export function isUsingCodex(): boolean {
   if (PERSON_KEYS_ONLY) return false; // ${MARK}
   return !_codexFailed && getCodexCredentials() !== null;`,
+    },
+  ],
+  'src/lib/agents/tools/pagespeed.ts': [
+    {
+      find: `    const lcpPass = lcp ? lcp <= 2500 : false;
+    const clsPass = cls ? cls <= 0.1 : false;
+    const inpPass = inp ? inp <= 200 : false;
+`,
+      // A value of 0 is a measurement (and the best possible one); only a missing value is "not passed".
+      replace: `    // ${VITALS_MARK}: 0 is a real, passing measurement; only a missing value is "not passed"
+    const lcpPass = typeof lcp === "number" ? lcp <= 2500 : false;
+    const clsPass = typeof cls === "number" ? cls <= 0.1 : false;
+    const inpPass = typeof inp === "number" ? inp <= 200 : false;
+`,
     },
   ],
   'src/app/api/audit/route.ts': [

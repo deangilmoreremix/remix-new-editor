@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { applyTo, FILES, MARK } from './per-person-openai.mjs';
+import { applyTo, FILES, MARK, VITALS_MARK } from './per-person-openai.mjs';
 
 const vendored = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../phantomreach');
 const dirs = [];
@@ -21,13 +21,34 @@ describe('per-person OpenAI patch', () => {
   it('applies to the vendored upstream files and changes nothing in the vendored copy', () => {
     const before = Object.keys(FILES).map((f) => read(vendored, f));
     const root = copy();
-    assert.equal(applyTo(root), 4); // two edited files and two new ones
+    assert.equal(applyTo(root), 5); // three edited files and two new ones
     assert.deepEqual(Object.keys(FILES).map((f) => read(vendored, f)), before);
     const provider = read(root, 'src/lib/ai/providers/openai.ts');
     const route = read(root, 'src/app/api/audit/route.ts');
     assert.ok(provider.includes(MARK) && route.includes(MARK));
     assert.match(route, /runWithPersonOpenAIKey\(request\.headers\.get\("x-pr-openai-key"\), \(\) => runAuditPipeline\(\{/);
     assert.match(route, /\}\)\)\n\s+\.then\(async \(\{ result, scores \}\)/);
+  });
+
+  it('counts a measured zero (a perfect layout shift) as passing, and a missing measurement as not passed', () => {
+    const root = copy(); applyTo(root);
+    const code = read(root, 'src/lib/agents/tools/pagespeed.ts');
+    assert.ok(code.includes(VITALS_MARK));
+    assert.match(code, /const clsPass = typeof cls === "number" \? cls <= 0\.1 : false;/);
+    // Evaluate the three patched lines the way the file does, with the values the PageSpeed response can give.
+    const lines = code.split('\n').filter((l) => /^\s*const (lcp|cls|inp)Pass = /.test(l)).map((l) => l.trim().replace(/^const /, 'var ')).join('\n');
+    const pass = (lcp, cls, inp) => new Function('lcp', 'cls', 'inp', `${lines}\nreturn [lcpPass, clsPass, inpPass];`)(lcp, cls, inp);
+    assert.deepEqual(pass(1200, 0, 80), [true, true, true], 'CLS 0 passes');
+    assert.deepEqual(pass(0, 0, 0), [true, true, true], 'zero is a measurement');
+    assert.deepEqual(pass(3000, 0.3, 500), [false, false, false], 'real failures still fail');
+    assert.deepEqual(pass(undefined, undefined, undefined), [false, false, false], 'not measured is not passed');
+    assert.deepEqual(pass(null, null, null), [false, false, false]);
+    // The findings below the flags only speak when a value exists and failed, so a zero adds no false finding.
+    assert.match(code, /if \(!clsPass && cls\)/);
+    // Everything else in the file is untouched.
+    const upstream = read(vendored, 'src/lib/agents/tools/pagespeed.ts').split('\n');
+    const patched = code.split('\n');
+    assert.equal(patched.length - upstream.length, 1, 'one comment line added, three lines changed in place');
   });
 
   it('leaves no way to use a key of the pod\'s own', () => {
