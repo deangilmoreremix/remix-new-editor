@@ -369,6 +369,14 @@
         "thumbnail": "/guides/smartsales/overview.webp"
       },
       {
+        "slug": "smartsocial",
+        "name": "SmartSocial",
+        "route": "social",
+        "shortDescription": "Plan, create, approve and publish social content in one workspace that signs you in with your SmartVideo account.",
+        "features": 5,
+        "thumbnail": "/guides/smartsocial/overview.webp"
+      },
+      {
         "slug": "smartwarmupai",
         "name": "SmartWarmupAI",
         "route": "smartwarmupai",
@@ -389,7 +397,7 @@
         "name": "Video Outreach",
         "route": "outreach",
         "shortDescription": "Record once, greet every contact by name in your own voice, and add a booking button.",
-        "features": 73,
+        "features": 66,
         "thumbnail": "/guides/video-outreach/overview.webp"
       },
       {
@@ -397,7 +405,7 @@
         "name": "Video Pages",
         "route": "video-pages",
         "shortDescription": "Turn any video into a branded landing page with a CTA, lead form and analytics.",
-        "features": 8,
+        "features": 6,
         "thumbnail": "/guides/video-pages/overview.webp"
       },
       {
