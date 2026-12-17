@@ -4,7 +4,7 @@ import { selectAgentModel } from '../../agent/model-selection';
 import { Icon } from '../icons';
 import { ComposerPopover } from './ComposerPopover';
 import type { ComposerModelView } from './useComposerModelView';
-import codexPng from '../../../assets/vendor-icons/codex-color.png';
+import codexPng from '../../../assets/vendor-icons/codex-color.svg';
 
 function ChoiceLogo({ backend }: { backend: 'api' | 'codex' }) {
   if (backend !== 'codex') return null;

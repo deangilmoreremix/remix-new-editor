@@ -3,7 +3,7 @@ import { useT } from '../../i18n/locale';
 import { theme } from '../../theme';
 import { Icon, type IconName } from '../icons';
 import type { ChatMode } from './ChatComposer';
-import codexPng from '../../../assets/vendor-icons/codex-color.png';
+import codexPng from '../../../assets/vendor-icons/codex-color.svg';
 
 export type ComposerPopover =
   | 'mode' | 'model' | 'skill' | 'settings' | 'assets' | 'templates' | 'more' | null;

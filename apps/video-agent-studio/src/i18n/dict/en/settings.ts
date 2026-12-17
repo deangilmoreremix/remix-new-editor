@@ -355,6 +355,7 @@ export default {
 
   // ── SkinPicker (skin photo official theme name) ──
   '皮肤': 'Skin',
+  '智聊': 'SmartChat',
   '石墨': 'Graphite',
   '墨黑': 'Midnight',
   '摩卡': 'Mocha',

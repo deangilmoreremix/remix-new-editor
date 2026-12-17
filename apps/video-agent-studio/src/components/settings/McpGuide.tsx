@@ -6,7 +6,7 @@ import { theme, themeAlpha } from '../../theme';
 import { useT } from '../../i18n/locale';
 import { Icon } from '../icons';
 import claudeSvg from '../../../assets/vendor-icons/claude-color.svg?raw';
-import codexPng from '../../../assets/vendor-icons/codex-color.png';
+import codexPng from '../../../assets/vendor-icons/codex-color.svg';
 import cursorPng from '../../../assets/vendor-icons/cursor-color.png';
 import antigravityPng from '../../../assets/vendor-icons/antigravity-color.png';
 

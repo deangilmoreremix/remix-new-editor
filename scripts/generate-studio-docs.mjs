@@ -51,7 +51,6 @@ const NOT_IN_MENUS = new Set([
   'onboarding', 'admin/onboarding',
 ]);
 const NOT_IN_MENUS_APPS = new Set([
-  'video-agent-studio', // OpenChatCut: not built with the app, no menu entry loads it (#/video-agent-studio just opens Animation Agent)
   'vimax',              // vendored, no menu entry or route
   // Décroche (AGPL): its own Symfony/PHP container on Beam. The #/smartsales studio frames that origin through
   // src/components/SmartSalesPage.js; no menu entry imports this folder, and it is not part of the Vite build.

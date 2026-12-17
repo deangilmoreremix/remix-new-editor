@@ -134,33 +134,34 @@ export function Icon({ name, size = 16, color = 'currentColor', strokeWidth = 1.
 /** Brand logo: dialogue bubble + play button (conversational video cutting). Bubble = accent color, play button = onAccent
  * (Skin Discipline Guaranteed ≥4.5 vs.). Use this when replacing sparkles before wordmark. */
 export function BrandMark({ size = 16 }: { size?: number }) {
+  // [smartvideo] was <img src="/openchatcut-icon.png"> — that file is not part of the vendored tree (broken image).
+  // Inline SVG instead: bubble = accent, play triangle = onAccent, so it follows the active skin.
   return (
-    <img src="/openchatcut-icon.png" alt="" aria-hidden width={size} height={size} style={{ display: 'block' }} />
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden style={{ display: 'block', flexShrink: 0 }}>
+      <path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="var(--cc-accent)" />
+      <path d="M10 7.5v6l5-3z" fill="var(--cc-on-accent)" />
+    </svg>
   );
 }
 
-/** OpenChatCut word mark: OPEN reverse white badge + Chat Cut solid word mark. */
+/** SmartChat word mark: "Smart" in text colour, "Chat" in the accent colour. [smartvideo] was the OPEN-badge OpenChatCut mark. */
 export function OpenChatCutWordmark({ width = 126 }: { width?: number }) {
   return (
     <svg
-      aria-label="OpenChatCut"
+      aria-label="SmartChat"
       role="img"
       width={width}
       height={width / 4}
       viewBox="0 0 504 126"
       style={{ display: 'block', flexShrink: 0 }}
     >
-      <rect x="0" y="13" width="166" height="92" rx="14" fill="currentColor" />
       <text
+        x="0" y="92"
         fontFamily="Inter, Geist, system-ui, sans-serif"
-        dominantBaseline="alphabetic"
+        fontSize="84" fontWeight="800" letterSpacing="-0.04em"
       >
-        <tspan x="83" y="82" textAnchor="middle" fill="var(--cc-panel)" fontSize="58" fontWeight="850" letterSpacing="-0.045em">
-          OPEN
-        </tspan>
-        <tspan x="188" y="79" fill="currentColor" fontSize="62" fontWeight="720" letterSpacing="-0.045em">
-          Chat Cut
-        </tspan>
+        <tspan fill="currentColor">Smart</tspan>
+        <tspan fill="var(--cc-accent)">Chat</tspan>
       </text>
     </svg>
   );

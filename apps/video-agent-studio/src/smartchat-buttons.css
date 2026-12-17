@@ -1,0 +1,201 @@
+/* [smartvideo] SmartChat button design: OUTLINE ONLY, the same design as the studios on smartvid.app
+   (see src/styles/outline-buttons.css in the host app and the .btn-primary-modern / .btn-secondary-modern rules).
+   A button is never filled, at rest, on hover or when primary. It is a transparent surface with a thin border:
+     rest       thin neutral border, soft text
+     hover      brighter border and text (primary also lifts 1px and gets a faint accent glow)
+     primary    accent text, accent border at 55%, a 2px solid accent edge on the left
+     active     scale 0.98
+     focus      2px gap + 4px accent ring
+   Applies only while the default (brand) skin is active: skins.ts removes data-cc-skin for the default, so
+   `html:not([data-cc-skin])` leaves Graphite, Mocha, etc. exactly as upstream draws them. Colours come from the
+   --cc-* tokens, so the same file restyles itself for any host palette (lime here, cyan in SmartVideo GO). */
+
+html:not([data-cc-skin]) {
+  --sc-border: rgba(255, 255, 255, 0.12);
+  --sc-border-hover: rgba(255, 255, 255, 0.32);
+  --sc-accent-border: rgba(var(--cc-accent-rgb), 0.55);
+  --sc-ring: 0 0 0 2px var(--cc-bg), 0 0 0 4px rgba(var(--cc-accent-rgb), 0.4);
+}
+
+/* ---- Primary actions --------------------------------------------------------------------------------------- */
+html:not([data-cc-skin]) .cc-modal button.primary,
+html:not([data-cc-skin]) .cc-export-cta,
+html:not([data-cc-skin]) .cc-insp-btn.primary,
+html:not([data-cc-skin]) .cc-caption-preset-name-row button:first-of-type,
+html:not([data-cc-skin]) .cc-transcript-viewer-actions button.primary,
+html:not([data-cc-skin]) .cc-proposal-apply,
+html:not([data-cc-skin]) .cc-widget-submit,
+html:not([data-cc-skin]) .cc-tx-btn.primary,
+html:not([data-cc-skin]) .cc-tx-btn.active,
+html:not([data-cc-skin]) .cc-cap-btn.primary,
+html:not([data-cc-skin]) .cc-audiofx-btn.primary,
+/* shortcut: ~23 primary buttons are styled inline (background: var(--cc-accent)) with borderRadius 4, so the
+   only way to outline them without editing every component is this attribute selector + !important;
+   upgrade by moving them to a shared .cc-btn-primary class when upstream allows. */
+html:not([data-cc-skin]) button[style*='background: var(--cc-accent)'] {
+  background: transparent !important;
+  background-image: none !important;
+  color: var(--cc-accent) !important;
+  border: 1px solid var(--sc-accent-border) !important;
+  border-left: 2px solid var(--cc-accent) !important;
+  border-radius: 10px !important;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: none;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+html:not([data-cc-skin]) .cc-modal button.primary:hover:not(:disabled),
+html:not([data-cc-skin]) .cc-export-cta:hover:not(:disabled),
+html:not([data-cc-skin]) .cc-insp-btn.primary:hover:not(:disabled),
+html:not([data-cc-skin]) .cc-caption-preset-name-row button:first-of-type:hover:not(:disabled),
+html:not([data-cc-skin]) .cc-transcript-viewer-actions button.primary:hover:not(:disabled),
+html:not([data-cc-skin]) .cc-proposal-apply:hover:not(:disabled),
+html:not([data-cc-skin]) .cc-widget-submit:hover:not(:disabled),
+html:not([data-cc-skin]) .cc-tx-btn.primary:hover:not(:disabled),
+html:not([data-cc-skin]) .cc-tx-btn.active:hover:not(:disabled),
+html:not([data-cc-skin]) .cc-cap-btn.primary:hover:not(:disabled),
+html:not([data-cc-skin]) .cc-audiofx-btn.primary:hover:not(:disabled),
+html:not([data-cc-skin]) button[style*='background: var(--cc-accent)']:hover:not(:disabled) {
+  background: transparent !important;
+  border-color: rgba(var(--cc-accent-rgb), 0.5) rgba(var(--cc-accent-rgb), 0.5) rgba(var(--cc-accent-rgb), 0.5) var(--cc-accent) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 0 16px rgba(var(--cc-accent-rgb), 0.08);
+}
+
+html:not([data-cc-skin]) .cc-modal button.primary:active:not(:disabled),
+html:not([data-cc-skin]) .cc-export-cta:active:not(:disabled),
+html:not([data-cc-skin]) .cc-insp-btn.primary:active:not(:disabled),
+html:not([data-cc-skin]) .cc-proposal-apply:active:not(:disabled),
+html:not([data-cc-skin]) .cc-widget-submit:active:not(:disabled),
+html:not([data-cc-skin]) .cc-tx-btn.primary:active:not(:disabled),
+html:not([data-cc-skin]) .cc-tx-btn.active:active:not(:disabled),
+html:not([data-cc-skin]) .cc-cap-btn.primary:active:not(:disabled),
+html:not([data-cc-skin]) .cc-audiofx-btn.primary:active:not(:disabled),
+html:not([data-cc-skin]) button[style*='background: var(--cc-accent)']:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+/* ---- Danger: same outline, in the danger colour -------------------------------------------------------------- */
+html:not([data-cc-skin]) .cc-modal button.danger,
+html:not([data-cc-skin]) .cc-skill-actions .cc-skill-delete-confirm {
+  background: transparent !important;
+  color: var(--cc-danger) !important;
+  border: 1px solid color-mix(in srgb, var(--cc-danger) 55%, transparent) !important;
+  border-left: 2px solid var(--cc-danger) !important;
+  border-radius: 10px;
+  font-weight: 700;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+html:not([data-cc-skin]) .cc-modal button.danger:hover:not(:disabled),
+html:not([data-cc-skin]) .cc-skill-actions .cc-skill-delete-confirm:hover:not(:disabled) {
+  background: transparent !important;
+  border-color: var(--cc-danger) !important;
+  transform: translateY(-1px);
+}
+
+/* ---- Secondary buttons: transparent, thin neutral border, same radius so a pair reads as one set ------------ */
+html:not([data-cc-skin]) .cc-modal button:not(.primary):not(.danger) {
+  background: transparent;
+  color: rgba(255, 255, 255, 0.75);
+  border: 1px solid var(--sc-border);
+  border-radius: 10px;
+  padding-inline: 14px;
+  font-weight: 700;
+  transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+html:not([data-cc-skin]) .cc-modal button:not(.primary):not(.danger):hover:not(:disabled) {
+  background: transparent;
+  color: #ffffff;
+  border-color: var(--sc-border-hover);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.04);
+}
+
+/* ---- Disabled and keyboard focus ------------------------------------------------------------------------------ */
+html:not([data-cc-skin]) .cc-modal button:disabled,
+html:not([data-cc-skin]) .cc-export-cta:disabled,
+html:not([data-cc-skin]) .cc-insp-btn.primary:disabled,
+html:not([data-cc-skin]) button[style*='background: var(--cc-accent)']:disabled {
+  opacity: 0.4;
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+html:not([data-cc-skin]) .cc-modal button:focus-visible,
+html:not([data-cc-skin]) .cc-export-cta:focus-visible,
+html:not([data-cc-skin]) .cc-insp-btn.primary:focus-visible,
+html:not([data-cc-skin]) button[style*='background: var(--cc-accent)']:focus-visible {
+  outline: none;
+  box-shadow: var(--sc-ring);
+}
+
+/* ---- Other controls the upstream stylesheet fills ------------------------------------------------------------- */
+/* Chat send / stop: a round outline button (accent border, accent icon). Inline styles set the fill, so !important. */
+html:not([data-cc-skin]) .cc-chat-send-btn {
+  background: transparent !important;
+  color: var(--cc-accent) !important;
+  border: 1px solid var(--sc-accent-border) !important;
+  border-radius: 50% !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+html:not([data-cc-skin]) .cc-chat-send-btn:hover:not(:disabled) {
+  border-color: var(--cc-accent) !important;
+  box-shadow: 0 0 14px rgba(var(--cc-accent-rgb), 0.12);
+}
+html:not([data-cc-skin]) .cc-chat-send-btn:active:not(:disabled) { transform: scale(0.96); }
+html:not([data-cc-skin]) .cc-chat-send-btn:disabled {
+  color: var(--cc-text-dim) !important;
+  border-color: var(--sc-border) !important;
+  opacity: 0.6;
+}
+html:not([data-cc-skin]) .cc-chat-send-btn:focus-visible { outline: none; box-shadow: var(--sc-ring); }
+
+/* Thin secondary buttons with a panel fill: banner action, caption toggle, preview-quality chip.
+   A selected one (caption toggle .active, quality = original) shows it with an accent border and text, not a fill. */
+html:not([data-cc-skin]) .cc-chat-capability-banner > button:not(.cc-chat-capability-banner-close),
+html:not([data-cc-skin]) .cc-caption-toggle,
+html:not([data-cc-skin]) button[style*='background: var(--cc-panel-alt)'] {
+  background: transparent !important;
+  border: 1px solid var(--sc-border) !important;
+  border-radius: 10px !important;
+  font-weight: 700;
+  transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+html:not([data-cc-skin]) .cc-chat-capability-banner > button:not(.cc-chat-capability-banner-close):hover,
+html:not([data-cc-skin]) .cc-caption-toggle:hover,
+html:not([data-cc-skin]) button[style*='background: var(--cc-panel-alt)']:hover {
+  background: transparent !important;
+  border-color: var(--sc-border-hover) !important;
+  color: #ffffff;
+}
+html:not([data-cc-skin]) .cc-caption-toggle.active,
+html:not([data-cc-skin]) button[style*='background: var(--cc-panel-alt)'] {
+  color: var(--cc-accent);
+  border-color: var(--sc-accent-border) !important;
+}
+html:not([data-cc-skin]) .cc-chat-capability-banner > button:focus-visible,
+html:not([data-cc-skin]) .cc-caption-toggle:focus-visible,
+html:not([data-cc-skin]) button[style*='background: var(--cc-panel-alt)']:focus-visible {
+  outline: none;
+  box-shadow: var(--sc-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-cc-skin]) .cc-modal button,
+  html:not([data-cc-skin]) .cc-export-cta,
+  html:not([data-cc-skin]) .cc-insp-btn.primary,
+  html:not([data-cc-skin]) button[style*='background: var(--cc-accent)'] {
+    transition: none;
+  }
+  html:not([data-cc-skin]) .cc-modal button:hover,
+  html:not([data-cc-skin]) .cc-modal button:active,
+  html:not([data-cc-skin]) .cc-export-cta:hover,
+  html:not([data-cc-skin]) .cc-export-cta:active,
+  html:not([data-cc-skin]) .cc-insp-btn.primary:hover,
+  html:not([data-cc-skin]) .cc-insp-btn.primary:active,
+  html:not([data-cc-skin]) button[style*='background: var(--cc-accent)']:hover,
+  html:not([data-cc-skin]) button[style*='background: var(--cc-accent)']:active {
+    transform: none !important;
+  }
+}
