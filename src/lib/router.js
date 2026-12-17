@@ -1,6 +1,7 @@
 import { buildUrl } from './routeUrl.js';
 import { applyStudioFocus } from './studioFocus.js';
 import { claimSavedItemsIfSignedIn } from './savedClaim.js';
+import { isStaleChunkError, loadWithRetry } from './staleVersion.js';
 
 const ROUTE_MAP = {
   'Explore': 'explore',
@@ -290,10 +291,10 @@ export async function navigate(page, params = {}, opts = {}) {
 
     if (page.startsWith('template/')) {
       const templateId = page.replace('template/', '');
-      const mod = await import('../components/TemplateStudio.js');
+      const mod = await loadWithRetry(() => import('../components/TemplateStudio.js'));
       element = mod.TemplateStudio(templateId);
     } else if (pageLoaders[academyKey(page)]) {
-      element = await pageLoaders[academyKey(page)]();
+      element = await loadWithRetry(() => pageLoaders[academyKey(page)]());
     } else {
       const mod = await import('../components/PlaceholderPage.js');
       element = mod.PlaceholderPage(page);
@@ -320,8 +321,22 @@ export async function navigate(page, params = {}, opts = {}) {
     currentPageEl?.cleanup?.();
     currentPageEl = null;
     const errEl = document.createElement('div');
-    errEl.className = 'w-full h-full flex items-center justify-center text-red-400 text-sm';
-    errEl.textContent = `Failed to load ${page}: ${err.message}`;
+    if (isStaleChunkError(err)) {
+      // A code file could not be fetched (new version just went live, or a dropped connection). Offer a way out
+      // instead of a dead page.
+      errEl.className = 'w-full h-full flex flex-col items-center justify-center gap-3 text-center text-sm text-white/80 p-6';
+      errEl.setAttribute('role', 'alert');
+      const msg = document.createElement('p');
+      msg.textContent = "This page didn't finish loading. Your work is safe. Reload to try again.";
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'Reload';
+      btn.addEventListener('click', () => window.location.reload());
+      errEl.append(msg, btn);
+    } else {
+      errEl.className = 'w-full h-full flex items-center justify-center text-red-400 text-sm';
+      errEl.textContent = `Failed to load ${page}: ${err.message}`;
+    }
     applyStudioFocus(null); // never leave a failed page without the menu
     contentArea.appendChild(errEl);
   } finally {
