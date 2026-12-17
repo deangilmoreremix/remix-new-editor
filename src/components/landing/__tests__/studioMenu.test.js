@@ -16,6 +16,12 @@ describe('landing header: All studios menu', () => {
     });
   });
 
+  it('lists every studio in the side menu, so none is missing from the dropdown', () => {
+    const inMenu = new Set(menuItemIds());
+    const missing = NAV_GROUPS.slice(1).flatMap((g) => g.items.map((i) => i.id)).filter((id) => !inMenu.has(id));
+    expect(missing).toEqual([]);
+  });
+
   it('lists the outreach and sales studios together, with the add-ons tagged', () => {
     for (const id of ['smartwarmupai', 'smartreports', 'agentsdr', 'smartsales']) expect(ids, id).toContain(id);
     // the paid add-ons carry the tag; SmartWarmupAI is one of them
