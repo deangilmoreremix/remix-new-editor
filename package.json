@@ -84,7 +84,17 @@
     "publish:timeline-demo": "node scripts/timeline-demo/publish-clips.mjs",
     "assemble:videos": "node scripts/guide-videos/assemble.mjs",
     "check:narration": "node scripts/guide-videos/validate-narration.mjs",
-    "capture:guides": "playwright test tests/e2e/guide-screenshots.spec.js --config=playwright.screenshots.config.js --trace off --output=node_modules/.cache/guide-capture"
+    "capture:guides": "playwright test tests/e2e/guide-screenshots.spec.js --config=playwright.screenshots.config.js --trace off --output=node_modules/.cache/guide-capture",
+    "beam:status": "node scripts/beam-manifest.mjs status",
+    "beam:audit": "node scripts/beam-manifest.mjs audit",
+    "beam:cost": "node scripts/beam-manifest.mjs cost",
+    "beam:optimize": "node scripts/beam-manifest.mjs optimize",
+    "beam:deploy:changed": "node scripts/beam-manifest.mjs changed",
+    "beam:deploy:all": "node scripts/beam-manifest.mjs deploy --all",
+    "beam:verify": "bash scripts/verify-beam.sh",
+    "beam:verify:idle": "node scripts/beam-manifest.mjs idle",
+    "beam:rollback": "node scripts/beam-manifest.mjs rollback",
+    "test:beam": "node --test scripts/beam-manifest.nodetest.mjs apps/video-agent-studio/beam/supervisor.nodetest.mjs"
   },
   "devDependencies": {
     "@babel/eslint-parser": "^7.29.9",

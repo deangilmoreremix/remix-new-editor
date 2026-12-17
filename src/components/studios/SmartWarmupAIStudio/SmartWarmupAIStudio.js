@@ -103,7 +103,7 @@ export async function waitForBackend({ onWaiting, onDemoBuild, maxMs = 120000, s
     const ok = await withinMs(Math.min(until - Date.now(), 30000), async (signal) => (await fetchImpl('/smartwarmupai-api/health', { cache: 'no-store', signal })).ok);
     if (ok) return true;
     if (Date.now() >= until) return false;
-    await sleep(stepMs);
+    await sleep(globalThis.document?.hidden ? stepMs * 5 : stepMs); // a hidden tab checks less often
   }
   return false;
 }

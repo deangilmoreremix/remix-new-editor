@@ -1,5 +1,11 @@
 # Beam Service Inventory
 
+> **Live state as of 2026-12-17 (supersedes the older tables below where they differ).** Run `npm run beam:status` for the current list.
+> 12 active service names, 15 active versions: agentsdr v3, decroche v8, director-backend v3, director-db v1, openchatcut v5 (always on), opengrab-worker v4 (port 8000, not 8080),
+> smartvid-downloader v11, smartvid-vidbee-gate v5 (+ v1, v2, v3 still active), smartvideo-personalization-discovery v11, smartvideo-smartsales-ai v8, smartwarmupai-backend v6, videoagent-backend v1.
+> The machine-readable list is `deploy/beam-manifest.json`; sizes and costs are in `docs/BEAM_COST_BASELINE.md`.
+
+
 Repository: https://github.com/deangilmoremix/remix-new-editor
 Branch: develop
 Production environment: https://smartvid.app/, https://go.smartvid.app/

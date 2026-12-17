@@ -1,0 +1,90 @@
+{
+  "_comment": "Single list of the Beam services SmartVideo runs. `desired` is what the repo source sets today; `candidate` is a cost option that needs a benchmark and your approval before anything is deployed. Read by scripts/beam-manifest.mjs. No secret values live here.",
+  "workspaceId": "c5880882-d0df-4abf-99df-d2febbc5d8a0",
+  "rates": {
+    "_note": "Reference rates quoted by the owner on 2026-12-17. Not verified against this workspace: use for ratios only, never as billing.",
+    "shared": { "vcpuHour": 0.011, "gibHour": 0.0055 },
+    "performance": { "vcpuHour": 0.05, "gibHour": 0.01 }
+  },
+  "services": [
+    {
+      "name": "smartvid-vidbee-gate", "kind": "service", "deployable": true,
+      "source": "backend/beam-gate/app.py", "deployCmd": "scripts/deploy-beam.sh smartvid-vidbee-gate",
+      "watch": ["backend/beam-gate/"],
+      "desired": { "tier": "performance", "cpu": 1, "memoryGiB": 1, "keepWarm": 120, "minContainers": 0 },
+      "candidate": { "tier": "shared", "note": "Auth gateway: benchmark cold start and latency first. Netlify replacement is a separate test (Package D)." },
+      "allowMultipleActiveVersions": false
+    },
+    {
+      "name": "smartvid-downloader", "kind": "service", "deployable": true,
+      "source": "backend/beam-gate/downloader_app.py", "deployCmd": "scripts/deploy-beam.sh smartvid-downloader",
+      "watch": ["backend/beam-gate/downloader_app.py", "apps/vidbee/"],
+      "desired": { "tier": "performance", "cpu": 2, "memoryGiB": 4, "keepWarm": 120, "minContainers": 0 },
+      "candidate": { "tier": "shared", "note": "Measure ffmpeg job time on shared before moving." }
+    },
+    {
+      "name": "smartvideo-personalization-discovery", "kind": "service", "deployable": true,
+      "source": "services/scrapling-worker/beam_app.py", "deployCmd": "scripts/deploy-beam.sh smartvideo-personalization-discovery",
+      "watch": ["services/scrapling-worker/"],
+      "desired": { "tier": "shared", "cpu": 2, "memoryGiB": 4, "keepWarm": 10, "minContainers": 0 }
+    },
+    {
+      "name": "agentsdr", "kind": "service", "deployable": true,
+      "source": "apps/agentsdr/beam/app.py", "deployCmd": "scripts/deploy-beam.sh agentsdr",
+      "watch": ["apps/agentsdr/"],
+      "desired": { "tier": "shared", "cpu": 2, "memoryGiB": 4, "keepWarm": 300, "minContainers": 0 }
+    },
+    {
+      "name": "smartwarmupai-backend", "kind": "service", "deployable": true,
+      "source": "apps/smartwarmupai-brand/beam/app.py", "deployCmd": "scripts/deploy-beam.sh smartwarmupai-backend",
+      "watch": ["apps/smartwarmupai-brand/"],
+      "desired": { "tier": "performance", "cpu": 2, "memoryGiB": 4, "keepWarm": 600, "minContainers": 0 },
+      "candidate": { "tier": "shared", "keepWarm": 120, "note": "Scheduled sending must keep working while scaled to zero: confirm what wakes it before cutting keep-warm (Package F)." }
+    },
+    {
+      "name": "director-backend", "kind": "service", "deployable": true,
+      "source": "apps/director/beam/app.py", "deployCmd": "scripts/deploy-beam.sh director-backend",
+      "watch": ["apps/director/"],
+      "desired": { "tier": "performance", "cpu": 1, "memoryGiB": 2, "keepWarm": 600, "minContainers": 0 },
+      "candidate": { "tier": "shared", "keepWarm": 120 }
+    },
+    {
+      "name": "opengrab-worker", "kind": "service", "deployable": false,
+      "source": "services/opengrab-worker/ (gateway/app.py, Dockerfile.beam)", "deployCmd": null,
+      "watch": ["services/opengrab-worker/"],
+      "desired": { "tier": "performance", "cpu": 1, "memoryGiB": 2, "keepWarm": 600, "minContainers": 0 },
+      "candidate": { "tier": "shared", "keepWarm": 120 },
+      "note": "No deploy script in this repo for it yet, so it is not deployed by beam:deploy:*."
+    },
+    {
+      "name": "videoagent-backend", "kind": "service", "deployable": false,
+      "source": null, "deployCmd": null, "watch": [],
+      "desired": { "tier": "performance", "cpu": 1, "memoryGiB": 2, "keepWarm": 300, "minContainers": 0 },
+      "note": "Source not located in either repo. Find its repository before changing it."
+    },
+    {
+      "name": "director-db", "kind": "database", "deployable": false,
+      "source": null, "deployCmd": null, "watch": [],
+      "desired": { "tier": "performance", "cpu": 1, "memoryGiB": 0.5, "keepWarm": 300, "minContainers": 0 },
+      "note": "Production database. Never stopped, resized, redeployed or migrated by these tools."
+    },
+    {
+      "name": "smartvideo-smartsales-ai", "kind": "service", "deployable": true,
+      "source": "scripts/deploy-smartsales-beam.sh", "deployCmd": "scripts/deploy-smartsales-beam.sh",
+      "watch": ["apps/decroche/"],
+      "desired": { "tier": "performance", "cpu": 2, "memoryGiB": 4, "keepWarm": 900, "minContainers": 0 },
+      "candidate": { "tier": "shared", "keepWarm": 300 },
+      "note": "Same app as the `decroche` deployment (OpenHiggsBolt): decide which one stays."
+    },
+    {
+      "name": "chatcut", "kind": "service", "deployable": true,
+      "source": "apps/video-agent-studio/beam/app.py", "deployCmd": "beam deploy apps/video-agent-studio/beam/app.py:pod",
+      "watch": ["apps/video-agent-studio/"],
+      "desired": { "tier": "shared", "cpu": 2, "memoryGiB": 8, "keepWarm": 120, "minContainers": 0 },
+      "note": "Not deployed yet. Replaces the always-on `openchatcut` v5 (not in this manifest on purpose)."
+    }
+  ],
+  "retiredCandidates": [
+    { "name": "openchatcut", "reason": "Always on (min containers 1), public, no disk, no sign-in. Replaced by `chatcut`.", "needsApproval": true }
+  ]
+}

@@ -18,3 +18,15 @@ A local test is never "Verified".
 | K. Final production verification | Not started | |
 
 Related, outside this plan: ChatCut (`chatcut`, scale to zero, per-person) is committed but not deployed; it replaces the always-on `openchatcut` v5.
+
+## Update 2026-12-17 (second pass)
+
+| Item | State | Notes |
+|---|---|---|
+| Package B: unnecessary startups | **Implemented** (small), audit done | The sites already wake Beam only on demand: the tokenless health probes are answered by Netlify edge functions without waking Beam, retries are bounded, polls stop when a job ends. One change made: the SmartWarmupAI health loop now checks 5x less often in a hidden tab. Remaining items in the brief (lazy loading of every card, request deduplication, adaptive polling elsewhere) were not found to be wake-ups and were not changed. |
+| `npm run beam:*` commands | **Implemented** | `scripts/beam-manifest.mjs`, `deploy/beam-manifest.json`, 8 unit tests. `status`, `audit`, `cost`, `optimize`, `verify:idle`, `rollback` (plan) were run against the live workspace and are read-only. `deploy:*` were run as dry runs only. |
+| Package C-G benchmarks and redeploys | **Blocked** | Need the Beam CLI (not usable from the cloud sandbox), real traffic, and your approval per service. |
+| Package H: database and storage | Not started | `director-db` is excluded from every command. |
+| Package I: cost dashboard, spending alerts | Not started | Beam exposes no billing data to read, so a dashboard could only show estimates and container counts. |
+| Package J: GitHub Actions auto-deploy | **Blocked** | Conflicts with `CLAUDE.md` ("Netlify only"). |
+| Package K: final production verification | Not started | See `docs/BEAM_PRODUCTION_VERIFICATION.md`. |
