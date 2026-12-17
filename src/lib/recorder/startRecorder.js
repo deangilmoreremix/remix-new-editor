@@ -10,6 +10,12 @@ export const MEDIA_RECORDER_OPTIONS = {
   videoKeyFrameIntervalDuration: 2 * 1000,
 };
 export const SAVE_EVERY_MS = 10_000;
+/** How long Stop waits for the last piece to reach the recovery journal before carrying on. */
+export const JOURNAL_FLUSH_WAIT_MS = 5000;
+const withinMs = (promise, ms) => new Promise((resolve) => {
+  const timer = setTimeout(resolve, ms);
+  promise.then(() => { clearTimeout(timer); resolve(); }, () => { clearTimeout(timer); resolve(); });
+});
 
 // `journal` (optional, Video Outreach): { open(info) } returns a keeper of every piece as it arrives (src/lib/outreach/recordingRecovery.js),
 // so an interrupted recording can be recovered. `sliceMs` is then how often pieces are handed over.
@@ -36,7 +42,8 @@ export async function startMediaRecorder({ prefix, timestamp, stream, audioOnly 
       recorder.addEventListener('error', () => reject(new Error(`Error recording ${prefix}`)), { once: true, signal: controller.signal });
       recorder.addEventListener('dataavailable', ({ data }) => {
         // The last piece must be in the journal before the take counts as finished, or it could land after the journal is cleared.
-        const keptLast = Promise.resolve(data?.size ? kept?.append(data) : undefined).catch(() => {});
+        // Bounded, so a journal that never answers (IndexedDB blocked) cannot hang Stop.
+        const keptLast = withinMs(Promise.resolve(data?.size ? kept?.append(data) : undefined), JOURNAL_FLUSH_WAIT_MS);
         writer.write(data).then(() => keptLast).then(() => resolve({
           prefix, mimeType, endDate: Date.now(), journal: kept,
           data: () => writer.save(),

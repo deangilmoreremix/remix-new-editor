@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 // The recorder keeps every piece in the journal when one is given (Video Outreach), and behaves exactly as before when none is.
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { startSession } from '../session.js';
-import { SAVE_EVERY_MS } from '../startRecorder.js';
+import { SAVE_EVERY_MS, JOURNAL_FLUSH_WAIT_MS } from '../startRecorder.js';
 import { FakeRecorder, FakeStream, FakeTrack, fakeOpfs } from './fakes.js';
 
 const stream = () => new FakeStream([new FakeTrack('video'), new FakeTrack('audio')]);
@@ -43,5 +43,18 @@ describe('recorder journal wiring', () => {
     expect(done).toBe(false); // still waiting for the journal write
     release(); const r = await stopping;
     expect(done).toBe(true); expect(r.takes.length).toBe(1);
+  });
+  it('a journal that never answers cannot hang Stop: it carries on after the wait', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const hung = { open: async () => ({ pieces: [], append: () => new Promise(() => {}) }) };
+      const s = await startSession([{ prefix: 'webcam', stream: stream() }], { Recorder: FakeRecorder, storage: fakeOpfs().storage, now: () => 4, journal: hung, sliceMs: 3000 });
+      let done = false; const stopping = s.stop().then((r) => { done = true; return r; });
+      await vi.advanceTimersByTimeAsync(JOURNAL_FLUSH_WAIT_MS - 100);
+      expect(done).toBe(false);
+      await vi.advanceTimersByTimeAsync(200);
+      const r = await stopping;
+      expect(done).toBe(true); expect(r.takes.length).toBe(1);
+    } finally { vi.useRealTimers(); }
   });
 });
