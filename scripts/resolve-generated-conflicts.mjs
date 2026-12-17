@@ -43,7 +43,8 @@ run('npm', ['run', 'docs:studios']);
 restoreKept();
 run('npm', ['run', 'build:ask-index']);
 run('npm', ['run', 'build:studio-guides', '--', '--index-only']);
-const toAdd = [...new Set([...staged, ...ASK_PAIR])].filter((f) => fs.existsSync(f));
+// Stage every regenerated output, including files that merged cleanly but needed a new count, and skip the ones kept for manual resolution.
+const toAdd = [...new Set([...staged, ...ASK_PAIR, ...WHOLE, ...BLOCK])].filter((f) => fs.existsSync(f) && !left.includes(f));
 if (toAdd.length) git('add', '--', ...toAdd);
 console.log(`\ndocs:resolve: resolved and staged ${toAdd.length} generated file(s): ${toAdd.join(', ') || 'none'}`);
 if (left.length) console.log(`docs:resolve: NOT touched (conflicts outside the generated block, fix by hand): ${left.join(', ')}`);
