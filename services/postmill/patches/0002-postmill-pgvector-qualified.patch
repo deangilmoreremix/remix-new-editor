@@ -1,0 +1,201 @@
+diff --git a/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.spec.ts b/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.spec.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.spec.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.spec.ts
+@@ -52,30 +52,35 @@
+   });
+ 
+   describe('ensurePgvectorTable', () => {
+-    it('runs CREATE EXTENSION, CREATE TABLE, and both indexes with the given dimension', async () => {
++    it('only checks the existing side table (no DDL) and accepts a matching dimension', async () => {
++      model.$queryRawUnsafe.mockResolvedValue([{ dim: 1536 }]);
+       await repository.ensurePgvectorTable(1536);
+ 
+-      expect(model.$executeRawUnsafe).toHaveBeenCalledTimes(4);
+-      const sqls = model.$executeRawUnsafe.mock.calls.map((c) => c[0] as string);
++      expect(model.$executeRawUnsafe).not.toHaveBeenCalled();
++      const sql = model.$queryRawUnsafe.mock.calls[0][0] as string;
++      expect(sql).toContain(`to_regclass('"AIContentEmbedding"')`);
++      expect(sql).not.toMatch(/CREATE|EXTENSION/i);
++    });
++
++    it('throws when the table is missing so the caller falls back to text search', async () => {
++      model.$queryRawUnsafe.mockResolvedValue([]);
++      await expect(repository.ensurePgvectorTable(1536)).rejects.toThrow('AIContentEmbedding table is missing');
++      expect(model.$executeRawUnsafe).not.toHaveBeenCalled();
++    });
++
++    it('throws when the table dimension differs from the configured one', async () => {
++      model.$queryRawUnsafe.mockResolvedValue([{ dim: 1536 }]);
++      await expect(repository.ensurePgvectorTable(1024)).rejects.toThrow('vector(1536)');
++    });
++
++    it('rejects non-positive-integer dimensions before touching the database', async () => {
++      await expect(repository.ensurePgvectorTable(0)).rejects.toThrow('Invalid pgvector dimension');
++      expect(model.$queryRawUnsafe).not.toHaveBeenCalled();
++    });
+ 
+-      expect(sqls[0]).toBe('CREATE EXTENSION IF NOT EXISTS vector');
+-      expect(sqls[1]).toContain('CREATE TABLE IF NOT EXISTS "AIContentEmbedding"');
+-      expect(sqls[1]).toContain('"contentIndexId" text PRIMARY KEY REFERENCES "AIContentIndex"(id) ON DELETE CASCADE');
+-      expect(sqls[1]).toContain('"embedding" vector(1536) NOT NULL');
+-      expect(sqls[2]).toContain('CREATE INDEX IF NOT EXISTS idx_ai_content_embedding_org');
+-      expect(sqls[3]).toContain('USING hnsw (embedding vector_cosine_ops)');
+-      expect(sqls[3]).toContain('WITH (m = 16, ef_construction = 200)');
+-    });
+-
+-    it('embeds a custom dimension into the table DDL', async () => {
+-      await repository.ensurePgvectorTable(1024);
+-      const sqls = model.$executeRawUnsafe.mock.calls.map((c) => c[0] as string);
+-      expect(sqls[1]).toContain('"embedding" vector(1024) NOT NULL');
+-    });
+-
+-    it('propagates DDL errors so the caller can fall back', async () => {
+-      model.$executeRawUnsafe.mockRejectedValue(new Error('pgvector not installed'));
+-      await expect(repository.ensurePgvectorTable(1536)).rejects.toThrow('pgvector not installed');
++    it('propagates query errors so the caller can fall back', async () => {
++      model.$queryRawUnsafe.mockRejectedValue(new Error('boom'));
++      await expect(repository.ensurePgvectorTable(1536)).rejects.toThrow('boom');
+     });
+   });
+ 
+@@ -130,7 +135,7 @@
+       expect(model.$executeRawUnsafe).not.toHaveBeenCalled();
+     });
+ 
+-    it('upserts embeddings on the same tx client with $1/$2/$3::vector params when pgvector is available', async () => {
++    it('upserts embeddings on the same tx client with $1/$2/$3::extensions.vector params when pgvector is available', async () => {
+       await repository.replaceSourceChunks({
+         organizationId: 'org-1',
+         sourceType: 'post',
+@@ -145,7 +150,7 @@
+       expect(model.$executeRawUnsafe).toHaveBeenCalledTimes(2);
+       const [sql, p1, p2, p3] = model.$executeRawUnsafe.mock.calls[0];
+       expect(sql).toBe(
+-        `INSERT INTO "AIContentEmbedding" ("contentIndexId", "organizationId", "embedding") VALUES ($1, $2, $3::vector) ON CONFLICT ("contentIndexId") DO UPDATE SET "embedding" = $3::vector`,
++        `INSERT INTO "AIContentEmbedding" ("contentIndexId", "organizationId", "embedding") VALUES ($1, $2, $3::extensions.vector) ON CONFLICT ("contentIndexId") DO UPDATE SET "embedding" = $3::extensions.vector`,
+       );
+       expect(p1).toBe('idx-0');
+       expect(p2).toBe('org-1');
+@@ -219,7 +224,7 @@
+   });
+ 
+   describe('vectorSearch', () => {
+-    it('issues the cosine search with $1::vector / org / limit and normalizes scores', async () => {
++    it('issues the cosine search with $1::extensions.vector / org / limit and normalizes scores', async () => {
+       model.$queryRawUnsafe.mockResolvedValue([
+         { text: 't', sourceType: 'post', sourceId: 'p1', score: 0.9 },
+       ]);
+@@ -227,11 +232,11 @@
+       const result = await repository.vectorSearch('org-1', '[0.1,0.2]', 5);
+ 
+       const [sql, p1, p2, p3] = model.$queryRawUnsafe.mock.calls[0];
+-      expect(sql).toContain('(1 - (e.embedding <=> $1::vector)) AS score');
++      expect(sql).toContain('(1 - (e.embedding OPERATOR(extensions.<=>) $1::extensions.vector)) AS score');
+       expect(sql).toContain('FROM "AIContentEmbedding" e');
+       expect(sql).toContain('JOIN "AIContentIndex" ci ON ci.id = e."contentIndexId"');
+       expect(sql).toContain('WHERE e."organizationId" = $2');
+-      expect(sql).toContain('ORDER BY e.embedding <=> $1::vector');
++      expect(sql).toContain('ORDER BY e.embedding OPERATOR(extensions.<=>) $1::extensions.vector');
+       expect(sql).toContain('LIMIT $3');
+       expect(p1).toBe('[0.1,0.2]');
+       expect(p2).toBe('org-1');
+diff --git a/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.ts b/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.ts
+@@ -29,7 +29,7 @@
+  * ════════════════════════════════════════════════════════════════════════════
+  * PARAMETERIZATION INVARIANT (3W):
+  * Only integer-validated values may be directly interpolated into RAG SQL
+- * (`vector(${dimension})`, `${terms.length}::float`). All other inputs must be
++ * (`${terms.length}::float`). All other inputs must be
+  * bound parameters ($1..$n). The runtime assertions in `ensurePgvectorTable`
+  * and `textSearchTerms` enforce that interpolated values are positive integers.
+  * ════════════════════════════════════════════════════════════════════════════
+@@ -44,37 +44,35 @@
+   }
+ 
+   /**
+-   * Idempotently provisions the out-of-band pgvector side table + HNSW index for
+-   * the given embedding dimension. Throws if pgvector / DDL is unavailable so the
+-   * caller can fall back to text search.
+-   *
+-   * SAFETY: `dimension` is interpolated into DDL (`vector(${dimension})`) because
+-   * it cannot be a bound parameter. It MUST be validated as a positive integer
+-   * before reaching this method — assertions below enforce this at runtime.
++   * SMARTVIDEO (carried patch 0002-postmill-pgvector-qualified): verifies that the out-of-band pgvector side table
++   * exists with the expected embedding dimension. It NEVER runs DDL: the shared database's `postmill` runtime role has
++   * no CREATE rights, and the table is created by the reviewed migration
++   * services/postmill/db/migrations/0002_postmill_pgvector.sql (pgvector lives in the `extensions` schema, which
++   * Prisma's forced `search_path = "postmill"` cannot see, so every vector reference is `extensions.`-qualified).
++   * Throws when the table is missing or has another dimension so the caller falls back to text search.
+    */
+   async ensurePgvectorTable(dimension: number): Promise<void> {
+     if (!Number.isInteger(dimension) || dimension <= 0) {
+       throw new Error(`Invalid pgvector dimension: ${dimension} — must be a positive integer`);
+     }
+-    await this._raw.$executeRawUnsafe(`CREATE EXTENSION IF NOT EXISTS vector`);
+-
+-    await this._raw.$executeRawUnsafe(`
+-        CREATE TABLE IF NOT EXISTS "AIContentEmbedding" (
+-          "contentIndexId" text PRIMARY KEY REFERENCES "AIContentIndex"(id) ON DELETE CASCADE,
+-          "organizationId" text NOT NULL,
+-          "embedding" vector(${dimension}) NOT NULL
+-        )
+-      `);
+-
+-    await this._raw.$executeRawUnsafe(`
+-        CREATE INDEX IF NOT EXISTS idx_ai_content_embedding_org ON "AIContentEmbedding"("organizationId")
+-      `);
+-
+-    await this._raw.$executeRawUnsafe(`
+-        CREATE INDEX IF NOT EXISTS idx_ai_content_embedding_hnsw ON "AIContentEmbedding"
+-        USING hnsw (embedding vector_cosine_ops)
+-        WITH (m = 16, ef_construction = 200)
+-      `);
++    const rows = (await this._raw.$queryRawUnsafe(
++      `SELECT a.atttypmod AS dim
++         FROM pg_attribute a
++        WHERE a.attrelid = to_regclass('"AIContentEmbedding"')
++          AND a.attname = 'embedding'
++          AND NOT a.attisdropped`,
++    )) as Array<{ dim: number | string }>;
++    if (!rows || rows.length === 0) {
++      throw new Error(
++        'AIContentEmbedding table is missing: apply the reviewed migration 0002_postmill_pgvector.sql (the runtime role cannot create it)',
++      );
++    }
++    const actual = Number(rows[0].dim);
++    if (actual !== dimension) {
++      throw new Error(
++        `AIContentEmbedding has vector(${actual}) but the configured embedding dimension is ${dimension}: a new reviewed migration is needed`,
++      );
++    }
+   }
+ 
+   /**
+@@ -162,7 +160,7 @@
+ 
+           const vectorStr = formatVector(emb);
+           await tx.$executeRawUnsafe(
+-            `INSERT INTO "AIContentEmbedding" ("contentIndexId", "organizationId", "embedding") VALUES ($1, $2, $3::vector) ON CONFLICT ("contentIndexId") DO UPDATE SET "embedding" = $3::vector`,
++            `INSERT INTO "AIContentEmbedding" ("contentIndexId", "organizationId", "embedding") VALUES ($1, $2, $3::extensions.vector) ON CONFLICT ("contentIndexId") DO UPDATE SET "embedding" = $3::extensions.vector`,
+             indices[i].id,
+             organizationId,
+             vectorStr,
+@@ -204,14 +202,14 @@
+           ci.chunk AS text,
+           ci."sourceType" AS "sourceType",
+           ci."sourceId" AS "sourceId",
+-          (1 - (e.embedding <=> $1::vector)) AS score
++          (1 - (e.embedding OPERATOR(extensions.<=>) $1::extensions.vector)) AS score
+         FROM "AIContentEmbedding" e
+         JOIN "AIContentIndex" ci ON ci.id = e."contentIndexId"
+         WHERE e."organizationId" = $2
+           AND ci.chunk IS NOT NULL
+           AND ci.chunk != ''
+           ${brandProfileId ? 'AND ci."brandProfileId" = $4' : ''}
+-        ORDER BY e.embedding <=> $1::vector
++        ORDER BY e.embedding OPERATOR(extensions.<=>) $1::extensions.vector
+         LIMIT $3`,
+       queryVector,
+       organizationId,

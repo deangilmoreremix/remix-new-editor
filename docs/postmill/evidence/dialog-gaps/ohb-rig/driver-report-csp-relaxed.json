@@ -1,0 +1,94 @@
+{
+  "startedAt": "2026-12-16T08:55:33.562Z",
+  "steps": {
+    "csv": {
+      "sourceSha256": "1ec64c9b67ef331801fb3cd5e1f3c76ffa4df6826b5c034aed36a5572c344db5",
+      "rows": 10
+    },
+    "C-start-button": "Create 2 videos",
+    "C-direct-cors-probe-from-postmill-origin (CSP relaxed by the rig)": {
+      "status": 200,
+      "acao": null,
+      "bytes": 1886241
+    },
+    "C-downloaded-file": {
+      "suggestedFilename": "Bright-Smile-Dental-16x9.mp4",
+      "sha256": "f1e760c40ff83c7e20c5471cea70189e2978e7006c3190e3d7dce72087f2d5b8",
+      "sinkSha256": "f1e760c40ff83c7e20c5471cea70189e2978e7006c3190e3d7dce72087f2d5b8",
+      "video": "h264 1920x1080",
+      "audio": "aac 48000Hz",
+      "duration": 5.013333,
+      "bytes": 1886241,
+      "decode": "ok"
+    },
+    "paid-requests": {
+      "pageFetchBoundary": 0,
+      "networkLevel": 2,
+      "totalRequests": 1021
+    }
+  },
+  "errors": [],
+  "checks": [
+    {
+      "name": "C1 with no attachment URL the row shows a Download BUTTON (CORS fetch path) next to Open video",
+      "pass": true,
+      "detail": [
+        "Row 1 · 16:9 · Bright Smile Dental Download Open video",
+        "Row 2 · 16:9 · Harbor Coffee Roasters Download Open video"
+      ]
+    },
+    {
+      "name": "C2 [CSP relaxed by the rig, sink sends CORS] clicking Download saves a file fetched cross-origin",
+      "pass": true,
+      "detail": {
+        "dialogSays": "l\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nText color · color\nDo not assign\nbusiness_name\nlogo_url\nproduct_image_url\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nCreate 2 videos\nVideos rendered\n2 rendered · 0 failed · 0 waiting\nRow 1 · 16:9 · Bright Smile Dental\nDownload\nOpen video\nRow 2 · 16:9 · Harbor Coffee Roasters\nDownload\nOpen video\nStart another batch\nClose"
+      }
+    },
+    {
+      "name": "C3 downloaded bytes == stored bytes; named after the row; ffprobe H.264 + AAC, decode clean",
+      "pass": true,
+      "detail": {
+        "name": "Bright-Smile-Dental-16x9.mp4",
+        "video": "h264 1920x1080",
+        "audio": "aac 48000Hz",
+        "duration": 5.013333,
+        "bytes": 1886241,
+        "decode": "ok"
+      }
+    }
+  ],
+  "sinkPuts": 2,
+  "postmillPngEndpointCalls": 0,
+  "hosts": [
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "js.stripe.com",
+    "localhost:3600",
+    "localhost:4300",
+    "localhost:4600",
+    "localhost:5601",
+    "www.remotion.pro"
+  ],
+  "consoleErrors": [
+    "postmill requestfailed https://js.stripe.com/clover/stripe.js net::ERR_TUNNEL_CONNECTION_FAILED",
+    "postmill: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "postmill: Loading the image 'http://localhost:4300/uploads/99999999-2222-4333-8444-555555555555/2026/12/16/f268b0a6f0fdf2179411f7a5660bad2d.jpg' violates the following Content Security Policy directive: \"img-src 'self' data: blob: https:\". The action has been blocked.",
+    "postmill requestfailed http://localhost:4300/uploads/99999999-2222-4333-8444-555555555555/2026/12/16/f268b0a6f0fdf2179411f7a5660bad2d.jpg csp",
+    "postmill: Loading the image 'http://localhost:4300/uploads/99999999-2222-4333-8444-555555555555/2026/12/16/91190e6527b866b506aab1df9c0ae7fa.jpg' violates the following Content Security Policy directive: \"img-src 'self' data: blob: https:\". The action has been blocked.",
+    "postmill requestfailed http://localhost:4300/uploads/99999999-2222-4333-8444-555555555555/2026/12/16/91190e6527b866b506aab1df9c0ae7fa.jpg csp",
+    "postmill: Loading the image 'http://localhost:4300/uploads/99999999-2222-4333-8444-555555555555/2026/12/16/3f8aa0cf6be632ae2eeb049c384b788a.jpg' violates the following Content Security Policy directive: \"img-src 'self' data: blob: https:\". The action has been blocked.",
+    "postmill requestfailed http://localhost:4300/uploads/99999999-2222-4333-8444-555555555555/2026/12/16/3f8aa0cf6be632ae2eeb049c384b788a.jpg csp",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:5601/tools/postmill-render-harness/pm17-instrument.ts:30:10)\n    at Object.internalRegisterUsageEvent (https://localhost:5601/node_modules/.vite/deps/@remotion_web-renderer.js?v=2410140b:1929:25)\n    at asyn",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+  ],
+  "finishedAt": "2026-12-16T08:56:18.176Z",
+  "summary": {
+    "passed": 3,
+    "failed": 0
+  }
+}

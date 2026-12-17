@@ -10,12 +10,14 @@
 
 ## Steps
 
-- [ ] Open #/smartsales.
-- [ ] Pick an industry, objection and difficulty.
-- [ ] Press Start call.
-- [ ] Reply to the customer.
-- [ ] End the call and read the scorecard.
-- [ ] Open Progress to see your trend.
+- [ ] Open the SmartSales AI tab (/studio/smartsales). If it shows an upgrade prompt, SmartSales AI is not part of your account yet.
+- [ ] You land on Free Practice ("Ready for a call?"). Choose an industry, the kind of customer (their objection) and a difficulty.
+- [ ] Press Start call. The customer speaks first.
+- [ ] Reply by typing, or press Speak your reply to use the microphone. Press Show hint if you are stuck.
+- [ ] Press End call when you are finished. A coaching report shows your score and what to practise next.
+- [ ] Open Progress to see every call you have saved on this device, with trends and your best score.
+- [ ] To learn first, open Academy (22 lessons). To drill one objection, open Library (25 industries, 12 objections), then practise it in Free Practice.
+- [ ] For an AI model on your own device, open Local AI and agree to the one-time model download. For live AI customers, open Advanced AI and click Start Advanced AI. The first start can take up to a minute.
 
 ## What you should see
 

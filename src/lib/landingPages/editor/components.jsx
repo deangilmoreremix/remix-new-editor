@@ -120,7 +120,11 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   }
   const pageImage = !pageVideo && httpsMedia(page?.video_url) && IMAGE_PATH.test(pathOf(page.video_url)) ? httpsMedia(page.video_url) : '';
   // A picture can carry a token ({{custom3}}), so every contact's personal link shows their own picture.
-  const userImage = contactImage || safeImageUrl(t(slotImage)) || pageImage;
+  // An animated cover (a GIF made in the thumbnail designer) moves over the picture until the video is played. A contact's own
+  // picture beats it, so a personal link never shows another person's cover. With "reduce motion" the browser's still first frame is used.
+  const coverUrl = contactImage ? '' : safeImageUrl(viewer.cover) || '';
+  const reduceMotion = typeof globalThis.matchMedia === 'function' && globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const userImage = contactImage || safeImageUrl(t(slotImage)) || pageImage || coverUrl;
   const designPoster = safeImageUrl(poster) || (/^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(poster) ? poster : '');
   const posterUrl = userImage || safeImageUrl(page?.poster_url) || designPoster;
   const ownPicture = !!(userImage || safeImageUrl(page?.poster_url));
@@ -180,6 +184,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
       >
         {subtitles ? <track kind="subtitles" src={subtitles} srcLang="en" label="Captions" default /> : null}
       </video>
+      {coverUrl && !reduceMotion && !started ? <img className="pk-video-cover" src={coverUrl} alt={viewer.alt ? t(viewer.alt) : page?.title ? `Preview of ${page.title}` : 'Video preview'} decoding="async" onClick={src ? play : undefined} /> : null}
       {hlsError ? <p className="pk-status" role="alert">{hlsError}</p> : null}
       {overlay ? <span className="pk-video-overlay">{overlay}</span> : null}
       {ctaOn && (preview || ctaShown) ? <SafeLink className="pk-btn pk-btn--primary pk-video-cta" href={viewer.ctaUrl} onClick={() => { if (!preview) handlers.onCta?.(); }}>{t(viewer.ctaLabel)}</SafeLink> : null}

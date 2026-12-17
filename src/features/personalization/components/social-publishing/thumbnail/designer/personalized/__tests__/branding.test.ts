@@ -54,3 +54,28 @@ describe('co-branded compile', () => {
     expect(logo.kind).toBe('image'); expect(logo.x).toBeGreaterThanOrEqual(0); expect(logo.y + logo.h).toBeLessThanOrEqual(720)
   })
 })
+
+describe('applyBranding: palette, corner and what travels to Bulk', () => {
+  const full = { logoUrl: 'https://s.example/me.png', color: '#aa00bb', secondary: '#0a0b0c', accent: '#ffcc00', logoPos: 'top-right' as const }
+  const theirs = { ...prospect, secondaryColor: '#334455', accentColor: '#11ff11' }
+  it('my brand uses all three of my colours and none of the contact accent', () => {
+    const d = applyBranding(theirs, 'sender', full)
+    expect([d.brandColor, d.secondaryColor, d.accentColor]).toEqual(['#aa00bb', '#0a0b0c', '#ffcc00'])
+    const bare = applyBranding(theirs, 'sender', { logoUrl: '', color: '#aa00bb' })
+    expect(bare.accentColor).toBe(''); expect(bare.secondaryColor).toBe('')
+  })
+  it('both keeps their three colours and puts my logo in the chosen corner', () => {
+    const d = applyBranding(theirs, 'both', full)
+    expect([d.brandColor, d.secondaryColor, d.accentColor]).toEqual(['#112233', '#334455', '#11ff11']); expect(d.coLogoPos).toBe('top-right')
+    expect(applyBranding(theirs, 'both', { ...full, logoPos: undefined }).coLogoPos).toBe('bottom-left')
+  })
+  it('both falls back to my colours only when the contact has none', () => {
+    const d = applyBranding({ ...theirs, brandColor: '' }, 'both', full)
+    expect([d.brandColor, d.secondaryColor, d.accentColor]).toEqual(['#aa00bb', '#0a0b0c', '#ffcc00'])
+  })
+  it('carries the mode and the sender brand so Bulk can brand every contact the same way', () => {
+    const d = applyBranding(theirs, 'both', full)
+    expect(d.brandMode).toBe('both'); expect(d.senderBrand).toEqual(full)
+    expect(applyBranding(theirs, 'prospect', full).coLogoPos).toBeUndefined()
+  })
+})

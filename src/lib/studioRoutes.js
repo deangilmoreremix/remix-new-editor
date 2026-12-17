@@ -251,7 +251,6 @@ const NAV_ALIASES = {
   recorder: 'outreach',
   'find-my-brand': 'outreach',
   'smart-video-scheduler': 'library',
-  brightbean: 'library',
   render: 'library',
   cinegen: 'workbench',
   'video-agent-studio': 'video-agent',

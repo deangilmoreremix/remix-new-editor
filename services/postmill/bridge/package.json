@@ -1,0 +1,9 @@
+{
+  "name": "smartvideo-postmill-render-bridge",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "postMessage rendering bridge between the SmartVideo host apps and the Postmill Bulk Create dialog. Framework-agnostic TypeScript; src/hostAdapters.ts is the only per-repo file.",
+  "scripts": { "test": "vitest run --config vitest.config.mjs" },
+  "engines": { "node": ">=22" }
+}

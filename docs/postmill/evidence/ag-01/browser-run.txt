@@ -1,0 +1,21 @@
+--- A: smartvid host answers ok (3 accounts); popup visits /agents /dashboard /posts /launches /settings
+pages: [{"path":"/agents","url":"/agents/new","status":200,"errorBoundary":false,"chars":210},{"path":"/dashboard","url":"/dashboard","status":200,"errorBoundary":false,"chars":1438},{"path":"/posts","url":"/posts","status":200,"errorBoundary":false,"chars":210},{"path":"/launches","url":"/posts","status":200,"errorBoundary":false,"chars":210},{"path":"/settings","url":"/settings","status":200,"errorBoundary":false,"chars":2298}]
+errors: none
+PASS host was asked exactly once across 5 page loads (throttle) :: {"requests":1,"answered":1}
+PASS exactly one POST /smartvideo/channels/sync, with the CSRF header, status 200 :: [{"s":200,"csrf":true}]
+PASS POST body has exactly {status, accounts} and no key/org
+PASS rows landed in this customer organisation only :: before=0/0 after=3/3
+PASS other organisations untouched :: 1/1 2/2
+PASS every page rendered (no error boundary, no 5xx, content present)
+PASS no page errors / console errors from the sync
+--- B: host has no key (no_key) -> rows kept
+PASS no_key snapshot posted and accepted :: [200]
+PASS rows kept after no_key :: 3/3
+--- C: not embedded (top-level, no opener): nothing is requested, page loads
+PASS top-level /agents loads and sends no sync :: status 200 posts 0
+--- D: a host origin that is not on the allow-list never gets asked and nothing is posted
+PASS unlisted host: no request delivered, no POST :: {"requests":0,"answered":0}
+PASS rows still intact :: 3/3
+--- E: go host (port 4611) for the go organisation
+PASS go host sync lands in the go organisation, smartvid organisation unchanged :: 1/2 3/3
+ALL BROWSER CHECKS PASSED

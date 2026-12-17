@@ -1,0 +1,392 @@
+# Security invariants (do not break)
+
+LLM-facing ruleset for the Postmill monorepo. Each rule: statement, why (one clause),
+enforcement point (exact file/symbol). Cross-refs: `agents/backend.md`,
+`agents/database.md`, `agents/providers/overview.md`, `agents/jobs.md`.
+
+## AI keys — no env fallback
+
+- **Never read `OPENAI_API_KEY` or any env AI key as a tenant fallback.** Why: a
+  deployment's env key must never be silently billed/used as a tenant's AI. Enforcement:
+  `AIModelProvider._resolveConfig` throws `AI_NOT_CONFIGURED_MESSAGE` when
+  `OrgAiSettingsService.getActiveProvider(orgId)` returns null —
+  `libraries/nestjs-libraries/src/ai/ai-model.provider.ts:241-248` (comment: the
+  pre-v3.6.0 env-`OPENAI_API_KEY` fallback was removed in v3.6.3).
+- No active AI provider for an org ⇒ AI is **OFF** for that org on all four surfaces:
+  `AiScope = 'utility' | 'generator' | 'agent' | 'mcp'`
+  (`libraries/providers/kernel/src/domains/ai.ts:58`; per-surface model defaults in
+  `SURFACE_DEFAULTS`, `ai-model.provider.ts:48-53`).
+- AI keys live in `AIOrgProviderConfig`, encrypted at rest (see Encryption below);
+  decrypted per-request via `OrgAiSettingsService` → `EncryptionService`.
+
+## ProviderKernel is the sole resolution path
+
+- All provider domains resolve through `ProviderResolutionService`
+  (`libraries/nestjs-libraries/src/providers/provider-resolution.service.ts`) backed by
+  `ProviderKernel` (`@postmill-ai/provider-kernel`). Why: version pinning
+  (`domain/providerId@version`) and lifecycle (`preview → active → deprecated →
+  retired`; retired → `GoneException`) only work if nothing bypasses the kernel.
+- The legacy in-memory registries and the `PROVIDER_KERNEL=legacy` kill switch were
+  **removed** — do not reference them as live. (`PROVIDER_KERNEL` survives only as a
+  Nest DI token, `libraries/nestjs-libraries/src/providers/provider-kernel.token.ts`.)
+
+## Outbound HTTP — safeFetch only
+
+- **All user-influenced outbound HTTP goes through `safeFetch`**
+  (`libraries/nestjs-libraries/src/dtos/webhooks/safe.fetch.ts:99`). No bare
+  `fetch(userUrl)` — DTO validation alone doesn't survive DNS rebinding or 30x
+  redirects.
+- Pipeline (enforced inside `safeFetch`): per-hop `isSafePublicHttpsUrl`
+  (`./webhook.url.validator.ts`) → undici `fetch` with `redirect: 'manual'` +
+  `dispatcher: ssrfSafeDispatcher` (`./ssrf.safe.dispatcher.ts`, DNS-pinned) → manual
+  redirect loop (`MAX_REDIRECTS = 5`) re-validating every hop. Optional per-request
+  `ipFamily: 4 | 6` selects a cached dispatcher with the same DNS filtering/pinning.
+  Credential-class headers (`authorization`, `cookie`, `x-api-key`, …
+  `CREDENTIAL_HEADER_NAMES`, :41-49) are stripped once a redirect leaves the original origin.
+- Must use **npm undici's** `fetch`, not the global one — the v8 `Agent` dispatcher is
+  incompatible with Node's built-in undici (comment :93-98).
+- Timeouts: default 30 s (`OUTBOUND_HTTP_TIMEOUT_MS`), webhooks 10 s
+  (`WEBHOOK_TIMEOUT_MS`), per-call `timeoutMs` capped at 300 s. `timeoutMs: 0` together with
+  a caller `signal` disables the built-in timer; it is only for a streaming caller that
+  enforces its own stall timer on that signal (`MediaStreamService`). Without a signal the
+  default still applies.
+- `SSRF_ALLOWED_PRIVATE_CIDRS` (comma-separated CIDRs) is the opt-in for self-hosted
+  internal targets; unset = all private ranges blocked (`.env.example:27`). Template-store
+  calls additionally pass `allowLoopbackHttp` only when the operator-configured
+  `TEMPLATE_STORE_URL` is itself loopback HTTP; this supports the documented two-repo local
+  acceptance flow without permitting loopback redirects from a public store or relaxing any
+  other `safeFetch` caller. The CIDR allowlist and DNS-pinned dispatcher still apply.
+
+## Secrets at rest — EncryptionService
+
+- **Never store secrets plaintext.** Encrypt via `EncryptionService`
+  (`libraries/nestjs-libraries/src/encryption/encryption.service.ts`) — a thin wrapper
+  over `AuthService.fixedEncryption`/`fixedDecryption`
+  (`libraries/helpers/src/auth/auth.service.ts:100-113`).
+- Algorithm: AES-256-GCM, random 12-byte IV, stored value prefixed `v2:`
+  (`V2_PREFIX`, `auth.service.ts:5-8`). `fixedDecryption` is **GCM-only** (v1.0.0):
+  it throws on any non-`v2:` value — the legacy AES-256-CBC read path and the
+  deterministic CBC writer (`encryptDeterministic`) were removed. Pre-v1 stored
+  values are rewritten to `v2:` at boot by the ledger-gated **"legacy secret
+  re-encryption"** backfill step (`backfill.service.ts`, CBC reader:
+  `database/seeds/legacy-cbc.crypto.ts`).
+- Key: `ENCRYPTION_KEY` (base64/hex/raw, normalized to 32 bytes) if set, else derived
+  as `sha256(JWT_SECRET)` (`getEncryptionKey`, `auth.service.ts:10-33`).
+- **Single-key model:** one deployment-wide key encrypts every secret — there is NO
+  per-org crypto key. "Org-scoped" means DB-column-scoped; cross-org isolation is
+  enforced by query scoping (repositories filtering by `organizationId`), not by
+  crypto. Per-org reads go through `EncryptionService`, global reads through
+  `AuthService.fixedEncryption` — same key behind two routes; never cross them for one
+  row.
+
+## Redis — no blocking commands on the shared client
+
+- **Never run `BRPOP`/`BLPOP`/`BRPOPLPUSH` on the shared `ioRedis` client.** Why: a
+  blocked shared client stalls every pipelined command, including the per-request
+  throttler check (`ThrottlerStorageRedisService(ioRedis)`,
+  `apps/backend/src/app.module.ts:72`). Enforcement pattern: `ioRedis.duplicate()` for
+  the blocking worker — exemplar `rag.service.ts:708`
+  (`private readonly _workerRedis = ioRedis.duplicate()`).
+
+## Inngest — idempotency ids must be event-unique
+
+- A constant event `id` black-holes reschedules (Inngest dedupes on it). Why: refresh
+  chains and recurring sends must each land as a new event. Enforcement examples:
+  `apps/backend/src/inngest/functions/refresh-token.ts:81-83`
+  (`` `refresh_${integrationId}_${randomUUID()}` ``, F3 comment);
+  `autopost-process.ts:21` deliberately sends **no** id so hourly hops are not deduped;
+  `post-publish.ts:512` keys repeats by post/index/createdAt. See `agents/jobs.md`.
+
+## JWT
+
+- Verification pins `algorithms: ['HS256']` — no `alg: none` / algorithm confusion.
+  Enforcement: `AuthService.verifyJWT`, `libraries/helpers/src/auth/auth.service.ts:97`.
+- New tokens carry `exp` (`signJWT` → `expiresIn: '30d'`, :93-94) with sliding renewal.
+  v1.0.0: session-auth verify sites **require** `exp` (`auth-context.resolver.ts`, the
+  collaboration socket in `apps/backend/src/main.ts`) — legacy exp-less session tokens
+  are rejected. Non-session flows (invite/reset/activation/webhook/extension) verify
+  only tokens they minted via `signJWT`, which always embeds `exp`.
+- IDs/secrets use CSPRNG (`crypto.randomBytes`, `crypto.randomUUID`) — never
+  `Math.random` for tokens.
+
+## Federation (Postmill ID)
+
+- `id_token`s for first-party SSO are **RS256** with the auto-generated instance key
+  (`InstanceIdentity` table, private PEM encrypted via `EncryptionService`) — never
+  the HS256 `JWT_SECRET` session key, and never shared between instances.
+  Enforcement: `libraries/nestjs-libraries/src/database/prisma/federation/federation.service.ts`.
+- There is **no client registration**: the audience is fixed
+  (`postmill-template-store`) and codes are only sent to redirect URIs on the
+  `FEDERATION_TRUSTED_REDIRECT_URIS` allow-list (exact match). PKCE S256 is
+  mandatory; codes/`posf_` tokens are sha256-hashed at rest, codes single-use.
+- Claims are **scope-gated** (`profile`/`email`/`org` only — never `mcp:*`); the org
+  claim is always the consent-context org from the `FederationGrant` row, never
+  client-supplied.
+- `templates:install` is the first **capability** (write) scope: it grants no claims
+  and authorizes `POST /federation/install-template` (install a `.pdesign` into the
+  granting org). It is never in the omitted-`scope` default (identity scopes only),
+  is persisted on the grant at consent time, and is re-checked from the stored grant
+  on every call — a revoked grant or expired token fails closed
+  (`FederationRepository.findByAccessToken`).
+- **Discovery uses the entered public app host.** `apps/frontend/src/proxy.ts` rewrites the exact
+  `/.well-known/postmill-identity` path to `BACKEND_INTERNAL_URL` before auth redirects; both
+  bundled nginx configurations route it directly to NestJS as a fast path. Advertised endpoints
+  come from environment configuration, never a hostname derived from the request. Same-host
+  instances need no API subdomain; separate API hosts remain supported and advertise their
+  configured issuer. `FEDERATION_ISSUER` remains the explicit override, followed by
+  `NEXT_PUBLIC_OVERRIDE_BACKEND_URL`, `BACKEND_URL`, then `NEXT_PUBLIC_BACKEND_URL`.
+
+## Template store OAuth client
+
+- `TemplateStoreService` is the only pairing/token path. Registration covers all seven store scopes, while selling consent requests only `profile:read templates:publish`; registration eligibility never implies grant consent.
+- Instance registration secrets use `AuthService.fixedEncryption`; organization access/refresh tokens use `EncryptionService`. Neither route may return credentials to the browser. Redis OAuth state is CSPRNG-generated, PKCE-S256-bound, org/user-bound, one-time and ten-minute-lived.
+- Refresh uses a per-grant lock and conditional persisted rotation. Never retry an unread refresh outcome; mark the pairing for explicit repair. Store API 401/403 responses likewise surface repair rather than leaking tokens or retrying indefinitely.
+- `TEMPLATE_STORE_URL` and the effective federation trusted redirect list must agree on the exact store Postmill ID callback. `/settings/templates/callback` must retain its explicit pre-login proxy rule so a store code is never sent to the GitHub/Generic login exchange.
+
+## Public design-share capabilities
+
+- Client preview URLs carry a `randomBytes(32)` token in `/share/design/<token>` and
+  `/public/design-share/:token`; management reads/writes require `media:update`, so viewers cannot lift
+  or change the link. Team Can view remains session-authenticated and requires `media:read`.
+- Public reads return only design/output/page display metadata, bounded comments, and approval. Never
+  return the editable DesignerDoc, organization metadata, or asset URLs; preview PNGs render server-side
+  with `private, no-store`. Resolve enabled + unexpired + non-soft-deleted design on every metadata,
+  image, comment, and approval call, using a uniform 404 for invalid tokens.
+- Comment/approval names cap at 80 characters and comment bodies at 2,000. Disabling comments rejects new
+  submissions but preserves existing feedback. Approval is an atomic first-write-wins update. Public
+  routes have tighter per-IP throttles and no session middleware; anonymous and authenticated image
+  rendering share the same 600/hour budget. Preview components cache each output/page Blob for their
+  lifetime, so back-navigation does not trigger another render and HTTP remains `private, no-store`.
+  Team Can
+  view is a read-only route, not an ACL for teammates who already have edit permission. Re-enabling a
+  disabled link rotates its token and clears approval; every document update atomically clears approval
+  for the new revision while retaining comments. Organization import regenerates and disables
+  DesignShare tokens while retaining feedback.
+
+## CSRF
+
+- Required on cookie-authenticated mutating routes. Enforcement: every controller in
+  the `authenticatedController` array (`apps/backend/src/api/api.module.ts:102`) gets
+  `AuthMiddleware` + `CsrfMiddleware` via `consumer.apply(...).forRoutes(...)`
+  (`api.module.ts:213-214`) — a new authenticated controller MUST be added to that
+  array.
+- `CsrfMiddleware` (`apps/backend/src/services/auth/csrf.middleware.ts`): unsafe
+  methods only (POST/PUT/PATCH/DELETE, :14); only when auth came from the `auth`
+  cookie (:20-30) — header/API-key clients are exempt; double-submit compare of
+  `csrf_token` cookie vs `x-csrf-token` header with `crypto.timingSafeEqual`; mismatch
+  → 403.
+
+## Global ValidationPipe
+
+- `whitelist: true` + `forbidNonWhitelisted: true` (+ `transform`)
+  (`apps/backend/src/main.ts:112-118`). Why: undeclared body fields are rejected, so
+  mass-assignment of unexpected columns fails closed. Consequence: declare every new
+  optional field on its DTO (with a validator) or requests carrying it 400.
+
+## Throttling
+
+- Effective by default: `ThrottlerModule.forRoot` ttl 3 600 000 ms, limit
+  `API_LIMIT || 600` per hour, Redis-backed (`apps/backend/src/app.module.ts:58-73`);
+  applied globally as `APP_GUARD → ThrottlerBehindProxyGuard` (`app.module.ts:81-84`).
+- **Bucket scope — read this before assuming a global budget.** The key is
+  `${controllerName}-${handlerName}-${throttlerName}` (base `ThrottlerGuard.generateKey`,
+  not overridden) combined with the tracker from
+  `ThrottlerBehindProxyGuard.getTracker`, which returns `req.org?.id || clientIp` (plus a
+  coarse `posts`/`other` suffix). So the limit is **per (handler, org)** for authenticated
+  routes and **per (handler, client IP)** only for unauthenticated ones; `clientIp` comes
+  from `X-Forwarded-For` via `TRUST_PROXY_HOPS` (never blanket-trusted).
+- Sensitive routes carry tighter per-minute `@Throttle()` overrides (login 10/min,
+  register 5/min, AI 10-30/min, billing native verify 10/min — comment :62-68). Endpoints the
+  frontend **polls** at a few seconds (job status, notifications) must raise the hourly cap
+  instead — a 5s poll is 720/h and blows the 600/h default on its own.
+- CopilotKit `/copilot/chat` is policy-, guardrail- and budget-gated:
+  `@CheckPolicies([AuthorizationActions.Create, Sections.MCP])`, `AiGuardMiddleware`
+  (reads user messages out of the `{ method, params, body }` single-route envelope), and the
+  model itself — the route builds `new CopilotRuntime({ agents: { default: new BuiltInAgent({
+  model }) } })` on `AIModelProvider.governedLanguageModel('agent', orgId)`, which carries the
+  budget check + usage recording and prompt guardrails + telemetry
+  (`apps/backend/src/api/routes/copilot.controller.ts` `_chatModel`). **No CopilotKit service
+  adapter**: since `@copilotkit/runtime` 1.69 the single-route transport never calls
+  `serviceAdapter.process()`, so any gate wrapped around it is dead code (Sentry
+  POSTMILL-APP-D) — never reintroduce one.
+- The budget check is two-layered: the org-wide
+  ceiling (`Organization.aiBudget*`, reason `org_budget_exceeded`, applies even when the call
+  resolves no single provider) and the per-provider cap (`provider_budget_exceeded`); both map to
+  **429** with `{ error: 'BudgetExceeded', message: <reason> }` so the frontend's
+  `ai-error-display` recognises it.
+
+## NOT_SECURED — dev-only toggle
+
+- `NOT_SECURED` relaxes transport hardening **only when
+  `NODE_ENV === 'development'`**: `notSecuredDev = NOT_SECURED && NODE_ENV ===
+  'development'` skips helmet (CSP/HSTS/frameguard/noSniff) (`main.ts:127-161`) and
+  drops `Secure`/`sameSite` on auth/CSRF cookies (`csrf.middleware.ts:56-63`). Why the
+  re-guard: a stray prod `NOT_SECURED` must not strip hardening wholesale.
+- Accuracy note: `CsrfMiddleware`'s token check itself has no `NOT_SECURED` branch, and
+  `copilot.controller.ts` contains no `NOT_SECURED` reference — the toggle relaxes
+  cookie/helmet transport flags (and selected dev shortcuts elsewhere); it is not a
+  general middleware bypass. Dev/local only, regardless.
+- The AI Designer Socket.IO handshake (`apps/backend/src/api/gateways/ai-designer.gateway.ts`
+  `_authenticate`) skips its CSRF check under the same `NOT_SECURED && NODE_ENV ===
+  'development'` gate — never on `NOT_SECURED` alone (pinned by `ai-designer.gateway.spec.ts`).
+  Any new `NOT_SECURED` branch must use this dev-only form.
+- AI Designer `start`, `message` and `revise` attachment IDs are bounded DTO fields, but DTO validation is not
+  authorization. The conductor's read-only preparation resolves every submitted live File through the current
+  org, enforces count/type bounds and extracts documents before `start` creates/announces a session or writes
+  config. Message/revise turns acquire the session turn before committing that preparation; busy or invalid
+  requests release the claimed nonce with a typed, nonce'd error and never persist rejected attachments.
+  Cross-org and soft-deleted IDs must never be merged or sent to an agent. Validated contexts are cached in the
+  server-owned brief rather than re-extracted on every turn; Brand Knowledge is retrieved at planning with
+  the actual intent, not during every intake turn. Recovery emits fixed category-specific text. Logs include
+  the category and error name; typed provider failures add provider id/upstream status but omit response
+  detail. Other error messages may appear in logs only after kernel `redactError` truncation and signed-URL
+  masking. Raw errors never reach chat; credentials, attachment contents and stacks must not be logged or
+  sent to Sentry.
+
+## MCP scopes — `allowedScopes` is a ceiling
+
+- Every MCP request must hold `mcp:read` (`DEFAULT_MCP_SCOPES`); that is the only required
+  scope. `mcpsettings.allowedScopes` is an allow-list **ceiling**: `createMcpScopeStrategy`
+  (`libraries/nestjs-libraries/src/chat/start.mcp.ts`) strips any token scope outside it
+  before the scopes reach `access.scopes`, which the per-tool gate (`requireWrite` in
+  `chat/tools/tool.helpers.ts`) checks. `mcp:read` is always inside the ceiling; unset
+  `allowedScopes` = no ceiling. Never turn `allowedScopes` back into a required set — that
+  locks read-only `pos_` tokens and non-admin API keys out of MCP entirely.
+
+## Sentry / logs — no secrets or PII
+
+- Optional Epure mirroring uses the Sentry multiplexed transport, never a second SDK init. The primary
+  Sentry DSN receives every envelope; only error `event` envelopes (exceptions and `captureMessage`) also go to Epure, after the same
+  `beforeSend`/breadcrumb scrubbing. Replay, traces, profiles and logs stay Sentry-only. Epure failures
+  or a 3-second secondary timeout cannot fail the primary Sentry result. `EPURE_DSN` and
+  `NEXT_PUBLIC_EPURE_DSN` are public ingest keys, never PATs; unset/invalid means Sentry-only. Roll back
+  by unsetting both and redeploying. The Epure origin is separately allowlisted in frontend CSP.
+- Capture is disabled at source where possible; the scrubber is the backstop:
+  `initializeSentry` (`libraries/nestjs-libraries/src/sentry/initialize.sentry.ts`).
+  Enforcement points: `SENSITIVE_FIELDS` set (:8-13) redacting headers/cookies/body
+  fields via `beforeSend` / `beforeSendTransaction` (:158-164) and `beforeBreadcrumb`
+  (:166-176); `user.email`/`user.username` always `[REDACTED]` (:95-100); Inngest
+  request bodies dropped (:89-92); `openAIIntegration({ recordInputs: false,
+  recordOutputs: false })` (:146-149).
+- Use Nest `Logger`, scrub values before logging; never log decrypted credentials,
+  tokens, or request bodies. (Email service logs a sha256-truncated recipient id, not
+  the address — `email.service.ts:174-176`.)
+
+## Two orthogonal access gates
+
+- **Billing gate** — `@CheckPolicies(...)`
+  (`apps/backend/src/services/auth/permissions/permissions.ability.ts`) +
+  `PoliciesGuard` (global `APP_GUARD`, `app.module.ts:85-88`) → throws
+  `SubscriptionException`, rendered as HTTP **402** by `SubscriptionExceptionFilter`
+  (`main.ts:162`). Question: "has this org paid?"
+- **RBAC gate** — `@RequirePermission(resource, action)`
+  (`apps/backend/src/services/auth/rbac/require-permission.decorator.ts`) +
+  `OrgRbacGuard` (global `APP_GUARD`, `app.module.ts:89-92`) → `ForbiddenException`
+  HTTP **403** (`org-rbac.guard.ts:98`). Question: "is this member allowed?"
+- `User.isSuperAdmin` bypasses RBAC (`org-rbac.guard.ts:75`) — **not** billing. A route
+  may carry both decorators.
+- `@CheckPolicies` alone is **not** RBAC: a viewer on a paid plan passes it. `OrgRbacGuard`
+  is allow-by-default, so every org-resource mutation needs `@RequirePermission` (or a
+  justified `INTENTIONALLY_UNGATED` entry) — enforced by
+  `apps/backend/src/api/routes/__tests__/rbac-coverage.spec.ts`, which counts only
+  `REQUIRE_PERMISSION` metadata. `POST /copilot/agent` requires `posts:create` because its
+  Mastra tools run in `access.mode: 'user'`, which permits writes.
+
+## Brand Kits and Knowledge isolation
+
+- Brand reads require `brands:read`; brand, font, template, and Knowledge mutations require the
+  corresponding brand write action (`create`/`update`/`delete`), which the editor system role has.
+  Members/viewers are read-only. The legacy `/ai/brand-profile` route uses the same permissions;
+  it is not an `ai-config` bypass. Explicit brand ids are always resolved by `BrandsService` in the
+  current org. Missing/disabled brands fail new writes/sessions, while existing Knowledge list/delete
+  and in-flight visual runs degrade safely. Brand-kit quotas limit only creation, never existing reads.
+- Org Knowledge enablement is not deployment enablement. Effective access is
+  `globalEnabled && Organization.ragEnabled !== false`; an org cannot override an operator off-switch.
+  Only `ai-config:update` may change the current org's setting. Platform vector settings and their
+  read/write/test endpoints require `SuperAdminGuard` plus the explicit super-admin check.
+  Brand-owned chunks carry `brandProfileId`; every brand-scoped index/search/list/delete path filters
+  by org + brand, including native external-vector metadata filters. Legacy NULL rows require the
+  explicit unassigned scope; omitted scope intentionally means org-wide and public IDs are stripped
+  of internal prefixes. Disabled Knowledge is a typed client error and optional for visual generation,
+  not an internal server error.
+
+## Channel credentials — org config wins, env fallback is channels-only
+
+- Resolution funnels through `IntegrationManager.getClientInformation(integration,
+  orgId, configId?)` (`libraries/nestjs-libraries/src/integrations/integration.manager.ts:345-380`):
+  1. per-org `OrgProviderConfiguration` (encrypted at rest) always wins (:359-367);
+  2. platform OAuth app from deployment env via `getEnvClientInfo`
+     (`libraries/nestjs-libraries/src/integrations/channel-env-credentials.ts`, called
+     at :370) powers click-connect when the org brought no keys.
+- The env path is **live, per-request, presence-based, never persisted** to a tenant
+  row — and **channels only**. AI, short-link, and other provider domains get NO env
+  fallback (their creds come from encrypted org config rows via the kernel).
+
+## Inbound comms webhooks — signed, token-routed, uniform 404
+
+- `POST /webhooks/comms/:identifier/:token`
+  (`apps/backend/src/api/routes/comms-webhooks.controller.ts`) is deliberately
+  unauthenticated (registered in `controllers:` but NOT `authenticatedController`).
+  Routing is the per-config CSPRNG `webhookToken` URL segment; any token/identifier/
+  disabled mismatch returns a **uniform 404** (no oracle distinguishing "unknown token"
+  from "disabled config").
+- Every provider's own signature scheme is verified against the raw body BEFORE
+  parsing: Slack HMAC (`v0:{ts}:{body}`, 5-min skew guard), Telegram secret-token
+  header, Discord ed25519, LINE base64 HMAC — all via constant-time compares
+  (`timingSafeStringEqual`, `kernel/src/domains/comms-verify.ts`). Bad signature → 401.
+- The handler only verifies + enqueues Inngest events and responds immediately
+  (Slack/Discord 3-second ack) — never run AI or DB-heavy work in-request. Connect
+  codes are single-use, 15-min-TTL, claimed via an atomic guarded `updateMany`; the
+  claim notifies the linked Postmill user in-app so a mis-delivered code is noticed.
+- Comms credentials live encrypted on `CommsProviderConfig.credentials`; settings GETs
+  mask them to per-field booleans; connect codes are returned only from link
+  create/regenerate responses. Never log tokens, secrets, codes, or raw webhook bodies.
+
+## Organization portability — owner-only, encrypted, private
+
+- `/org-portability/*` management routes require the actual `owner` role and are in
+  `authenticatedController` (session + CSRF). The separate `/org-portability/download/:token`
+  controller is public only for a CSPRNG, five-minute, one-time token issued by that owner.
+- New exports use `postmill.org-export.v1.1`; import accepts v1 and v1.1. They store NDJSON domain
+  payloads and content-addressed file and custom-brand-font assets. Provider credentials are removed
+  from domain payloads and encrypted with a CSPRNG archive key using AES-256-GCM. The passphrase
+  wraps only that key with scrypt (N=32768, r=8, p=1); no passphrase or plaintext secret is stored
+  in jobs, logs, Sentry, or archive metadata. HMAC-SHA256 protects the manifest and asset inventory.
+- In-flight archive keys exist only as `EncryptionService` ciphertext and are cleared on
+  completion, failure, or expiry. Archives are mode-0600 files in `ORG_PORTABILITY_SPOOL_DIR`
+  (default `${TMPDIR}/postmill-org-archives`, re-chmod-ed to 0700 on every use via `ensureOrgSpoolDir`), never public `/uploads` or public buckets; hourly
+  cleanup removes expired archives. The manifest authenticates each domain's exact NDJSON SHA-256
+  as well as the asset inventory. Missing source objects are explicitly marked in the manifest.
+- Billing entitlements, passwords, sessions, API keys, OAuth grants, and runtime state are excluded.
+  Signed URL query strings are stripped. Archive/asset limits are configurable positive byte
+  counts. The streaming writer has no ZIP64 support, so the archive ceiling is 4 GiB minus 1 MiB
+  (4,293,918,720 bytes) and 65,000 entries, including when a larger override is supplied.
+- Setup import is owner-only, CSRF-protected, and restricted to an empty organization whose setup is
+  incomplete. Uploads use sequential chunks into the same private spool. HTTP reads only the
+  central-directory manifest; full domain/asset authentication runs in Inngest. The passphrase is
+  used only to unwrap the key, which is stored as deployment-encrypted ciphertext and cleared on
+  completion, failure and expiry. A transient validation failure also clears the key but preserves
+  the spool for a fresh validation event without another upload; invalid archives are deleted. The
+  worker verifies the archive SHA-256 before staging. All database changes and job completion share
+  one transaction; staged paths are recorded for retry cleanup. Imported integrations/providers/
+  automation are disabled, missing File rows are skipped with their references nulled, missing font
+  entries are removed, thumbnails regenerate, and source bucket paths are never retained. Existing
+  destination users are never auto-joined: active members receive the standard team invite flow,
+  disabled memberships are skipped, and historical authorship falls back to the importing owner.
+
+## Checklist
+
+- [ ] No env AI-key read added anywhere; AI-off path still throws `AI_NOT_CONFIGURED_MESSAGE`.
+- [ ] Provider resolution goes through `ProviderResolutionService` — no legacy registry references.
+- [ ] New outbound HTTP to user-influenced URLs uses `safeFetch` (undici), not global `fetch`.
+- [ ] New secrets encrypted via `EncryptionService` (`v2:` GCM); no plaintext secret columns.
+- [ ] No `BRPOP`/`BLPOP`/`BRPOPLPUSH` on shared `ioRedis` — used `ioRedis.duplicate()`.
+- [ ] New Inngest events have event-unique idempotency ids (or deliberately none).
+- [ ] JWT verification still pins `['HS256']`; new tokens are CSPRNG-generated.
+- [ ] New authenticated controllers are in `authenticatedController` (CSRF-covered).
+- [ ] New DTO fields declared with validators (global pipe rejects unknown fields).
+- [ ] New routes considered against `API_LIMIT` 600/h global throttle; sensitive ones got tighter `@Throttle`.
+- [ ] No `NOT_SECURED` behavior assumed beyond dev; prod hardening untouched.
+- [ ] No secrets/PII in Sentry breadcrumbs, logs, or stored errors.
+- [ ] New gated routes chose the right gate(s): `@CheckPolicies` (402) and/or `@RequirePermission` (403); `isSuperAdmin` not treated as a billing bypass.
+- [ ] Channel credential changes keep org-config-wins order and channels-only env fallback.

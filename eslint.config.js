@@ -10,6 +10,8 @@ export default [
       'out',
       'public/static/js/lamejs',
       'dist',
+      // verbatim upstream Postmill snapshot (AGPL-3.0), pinned in vendor/postmill/SMARTVIDEO_PROVENANCE.md
+      'vendor/postmill',
       // vendored third-party source (RemotionUI, MIT), pinned and hashed in src/lib/remotionui/registry.lock.json
       'src/lib/editor/remotion/remotionui/vendored',
       // frozen upstream animation sources (verbatim copies, byte-checked by templates/__tests__/starfieldUpstreamIntegrity.test.tsx)

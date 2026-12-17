@@ -52,25 +52,36 @@ const projects = (): Row[] => [
 describe('listOrphanedPublished', () => {
   it('lists only my videos that are still published and whose project is deleted or missing', async () => {
     const c = fake({ published_videos: videos(), timeline_projects: projects() });
-    const out = await listOrphanedPublished(c, 'me');
+    const out = (await listOrphanedPublished(c, 'me')).items;
     expect(out).toEqual([{ id: 'v-soft', title: 'Project deleted' }, { id: 'v-gone', title: 'Untitled video' }]);
   });
   it('is empty (and checks no projects) when there is nothing published', async () => {
     const c = fake({ published_videos: [{ id: 'x', title: 't', clerk_user_id: 'me', published: false, project_id: 'p-soft' }], timeline_projects: projects() });
-    expect(await listOrphanedPublished(c, 'me')).toEqual([]);
+    expect((await listOrphanedPublished(c, 'me')).items).toEqual([]);
     expect(c.calls).toEqual(['select:published_videos']);
   });
   it('finds an old orphan hidden behind more than a page of newer videos whose projects are fine', async () => {
     const live = Array.from({ length: 100 }, (_, i) => ({ id: `v${i}`, title: `Live ${i}`, clerk_user_id: 'me', published: true, project_id: 'p-live' }));
     const old = { id: 'v-old', title: 'Old orphan', clerk_user_id: 'me', published: true, project_id: 'p-soft' };
     const c = fake({ published_videos: [...live, old], timeline_projects: projects() });
-    expect(await listOrphanedPublished(c, 'me')).toEqual([{ id: 'v-old', title: 'Old orphan' }]);
+    expect((await listOrphanedPublished(c, 'me')).items).toEqual([{ id: 'v-old', title: 'Old orphan' }]);
+  });
+  it('says the scan was capped when there are more published videos than it will read', async () => {
+    const many = Array.from({ length: 1001 }, (_, i) => ({ id: `v${i}`, title: `Live ${i}`, clerk_user_id: 'me', published: true, project_id: 'p-live' }));
+    const out = await listOrphanedPublished(fake({ published_videos: many, timeline_projects: projects() }), 'me');
+    expect(out.capped).toBe(true);
+    expect(out.items).toEqual([]);
+  });
+  it('does not say capped when it read every video, even with exactly a full last page', async () => {
+    const exact = Array.from({ length: 1000 }, (_, i) => ({ id: `v${i}`, title: `Live ${i}`, clerk_user_id: 'me', published: true, project_id: 'p-live' }));
+    expect((await listOrphanedPublished(fake({ published_videos: exact, timeline_projects: projects() }), 'me')).capped).toBe(false);
+    expect((await listOrphanedPublished(fake({ published_videos: videos(), timeline_projects: projects() }), 'me')).capped).toBe(false);
   });
   it('stops after a bounded number of pages', async () => {
     const many = Array.from({ length: 1500 }, (_, i) => ({ id: `v${i}`, title: `Live ${i}`, clerk_user_id: 'me', published: true, project_id: 'p-live' }));
     const c = fake({ published_videos: many, timeline_projects: projects() });
     await listOrphanedPublished(c, 'me');
-    expect(c.calls.filter((x) => x === 'select:published_videos')).toHaveLength(10);
+    expect(c.calls.filter((x) => x === 'select:published_videos')).toHaveLength(11); // 10 pages + one probe past the cap
   });
   it('says so when it cannot read', async () => {
     await expect(listOrphanedPublished(fake({ published_videos: videos(), timeline_projects: projects() }, 'select:published_videos'), 'me')).rejects.toThrow('boom');

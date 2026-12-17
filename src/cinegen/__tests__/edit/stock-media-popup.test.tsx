@@ -4,6 +4,8 @@ import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/re
 import { StockMediaPopup, isAiAsset } from '@cinegen/components/edit/stock-media-popup';
 import { MEDIA_CATEGORIES, MEDIA_GROUPS, FLUX_SIZE, aiPrompt, fluxSize } from '@cinegen/components/edit/stock-categories';
 import type { Asset } from '@cinegen/types/project';
+import openverseImages from '../../../features/personalization/shared/personalization/__tests__/fixtures/openverse-images.real.json';
+import openverseCommercial from '../../../features/personalization/shared/personalization/__tests__/fixtures/openverse-images-commercial.real.json';
 
 const px = vi.hoisted(() => ({
   searchPixabayVideos: vi.fn(), searchPixabayImages: vi.fn(), searchPexelsVideos: vi.fn(), searchPexelsPhotos: vi.fn(),
@@ -103,7 +105,7 @@ describe('main tabs', () => {
     setup();
     const header = screen.getByRole('tablist', { name: 'Media' });
     const ids = [...header.querySelectorAll('[data-testid]')].map((e) => e.getAttribute('data-testid'));
-    expect(ids).toEqual(['tab-pexels-videos', 'tab-pexels-images', 'tab-pixabay-videos', 'tab-pixabay-images']);
+    expect(ids).toEqual(['tab-pexels-videos', 'tab-pexels-images', 'tab-pixabay-videos', 'tab-pixabay-images', 'tab-openverse-images']);
     expect(header.textContent).not.toMatch(/AI/);
     const groups = screen.getByRole('tablist', { name: 'Groups' });
     const first = [...groups.querySelectorAll('[data-testid]')].map((e) => e.getAttribute('data-testid')).slice(0, 3);
@@ -294,5 +296,42 @@ describe('AI options', () => {
     fireEvent.click(screen.getByTestId('ai-generate'));
     await waitFor(() => expect(p.onGenerate).toHaveBeenCalled());
     expect(p.onGenerate.mock.calls[0][4]).toMatchObject({ resolution: '1080p', duration: 8 });
+  });
+});
+
+describe('Openverse images', () => {
+  it('searches our proxy, shows creator and licence, and hands the provenance to onAdd', async () => {
+    const calls: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (u: string) => { calls.push(String(u)); return { ok: true, status: 200, json: async () => openverseImages } as Response; }));
+    const p = setup();
+    fireEvent.click(screen.getByTestId('tab-openverse-images'));
+    const first = openverseImages.results[0];
+    const card = await screen.findByTestId(`stock-${first.id}`);
+    expect(calls.some((u) => u.startsWith('/api/openverse/picker/images/search?'))).toBe(true);
+    expect(calls.every((u) => !u.includes('api.openverse.org'))).toBe(true);
+    expect(card.textContent).toContain(first.license);
+    fireEvent.click(card);
+    await waitFor(() => expect(p.onAdd).toHaveBeenCalled());
+    const [item, kind] = p.onAdd.mock.calls[0];
+    expect(kind).toBe('images');
+    expect(item).toMatchObject({ source: 'openverse', mustCopy: true, attribution: first.attribution, licenseUrl: first.license_url, pageURL: first.foreign_landing_url });
+    vi.unstubAllGlobals();
+  });
+  it('shows an honest error when Openverse is rate limited', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 429, json: async () => ({}) }) as Response));
+    setup();
+    fireEvent.click(screen.getByTestId('tab-openverse-images'));
+    expect((await screen.findByRole('alert')).textContent).toMatch(/busy/i);
+    vi.unstubAllGlobals();
+  });
+  it('a commercial-licence result keeps its credit and licence through onAdd', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => openverseCommercial }) as Response));
+    const p = setup();
+    fireEvent.click(screen.getByTestId('tab-openverse-images'));
+    const first = openverseCommercial.results[0];
+    fireEvent.click(await screen.findByTestId(`stock-${first.id}`));
+    await waitFor(() => expect(p.onAdd).toHaveBeenCalled());
+    expect(p.onAdd.mock.calls[0][0]).toMatchObject({ source: 'openverse', commercialOk: true, creditLine: first.attribution, user: first.creator, license: `${first.license} ${first.license_version}` });
+    vi.unstubAllGlobals();
   });
 });
