@@ -35,6 +35,7 @@ import { analytics } from './lib/analytics.js';
 import { showToast } from './lib/loading.js';
 import { escapeHtml } from './lib/security.js';
 import { isDevBypass, apiKeyManager } from './lib/apiKeyManager.js';
+import { initAccountKeySync, syncKeysWithAccount, whenAccountKeysSynced } from './lib/apiKeySync.js';
 import { setupGlobalErrorHandlers } from './lib/errorBoundary.js';
 import { skipsSetupPopup } from './lib/setupPopupRoutes.js';
 import { ErrorBoundary } from './components/ErrorBoundary.jsx';
@@ -395,6 +396,12 @@ try {
   const openAppAtOnce = isAppPage(initialPage);
   // Saved items kept on this browser while signed out go to the first account that signs in, whichever way it does.
   onClerkSignedIn(() => claimSavedItemsIfSignedIn());
+  // API keys follow the account: saved/removed keys are mirrored to it, and signing in restores them (src/lib/apiKeySync.js).
+  // Never in the local-development bypass, whose placeholder key is not a real one.
+  if (!isDevBypass) {
+    initAccountKeySync();
+    onClerkSignedIn((userId) => { syncKeysWithAccount(userId); });
+  }
   if (!isDevBypass && initialPage !== 'landing' && !['signin','signup','forgot-password','reset-password','account','profile'].includes(initialPage)) {
     try {
       const clerkReady = ensureClerkLoaded();
@@ -458,11 +465,14 @@ function preloadAppsWhenIdle() {
  * Uses sessionStorage so reloading the tab won't re-trigger it, but a fresh
  * session will. Users can also reopen it anytime from the Settings action.
  *
- * Skips the popup entirely if the user already has API keys stored.
+ * Skips the popup entirely if the user already has API keys stored, in this browser or on their account. It decides after
+ * the sign-in sync (waiting up to a few seconds for it), not before: the sync restores this account's keys, and removes keys
+ * another account left in a shared browser, which must not count as this person's.
  */
-function showSetupModalOnce() {
+async function showSetupModalOnce() {
   const SESSION_FLAG = 'setup_popup_shown';
   try {
+    await whenAccountKeysSynced();
     // If keys are already configured, never show the setup popup again.
     if (apiKeyManager.hasAnyKey()) {
       console.info('[App] API keys already configured — skipping setup popup.');
@@ -487,6 +497,8 @@ function showSetupModalOnce() {
 window.addEventListener('navigate', (e) => {
   if (e.detail.page === 'settings') {
     import('./components/SettingsModal.js').then(({ SettingsModal }) => {
+      // Two quick clicks both reach this point before the first window exists: never stack a second one.
+      if (document.querySelector('[data-api-keys-modal]')) return;
       document.body.appendChild(SettingsModal());
     });
   } else {

@@ -7,7 +7,7 @@
  */
 
 // Storage keys for the supported providers.
-const KEY_STORAGE = {
+export const KEY_STORAGE = {
   muapi: 'muapi_key',
   openai: 'openai_key',
   videodb: 'videodb_key',
@@ -72,9 +72,73 @@ export class ApiKeyManager {
             pixabay: { key: null, hash: null },
         };
         this._listeners = new Set();
+        // Optional account store ({ save(kind, key), remove(kind) }) installed by src/lib/apiKeySync.js. Keys
+        // that are saved (persist = true) or removed here are mirrored to it, so every window that saves or
+        // clears a key goes through the one place. Its failures never block saving in this browser.
+        this._remote = null;
+        // Counts the saves and removals made here (not the ones that came from the account), per provider. A key restored
+        // from the account is written after an `await`, so it checks that nothing was saved or cleared meanwhile.
+        this._changes = { muapi: 0, openai: 0, videodb: 0, pexels: 0, pixabay: 0 };
     }
 
-    async _setKeyFor(kind, key, persist = true) {
+    setRemote(remote) { this._remote = remote || null; }
+
+    _tellRemote(action, ...args) {
+        try {
+            Promise.resolve(this._remote?.[action]?.(...args)).catch(() => {});
+        } catch {
+            // The account store is best-effort; the key is already saved in this browser.
+        }
+    }
+
+    /** Apply a key that came FROM the account: store it here without sending it back. `null` clears it. */
+    applyRemoteKey(kind, key) {
+        return key ? this._setKeyFor(kind, key, true, { fromRemote: true }) : this._clearKeyFor(kind, { fromRemote: true });
+    }
+
+    /**
+     * Forget THIS tab's own copy of a key (memory and tab storage) so the next read comes from the shared copy again.
+     * Used when another tab may have changed which account the saved keys belong to. The shared copy is untouched.
+     */
+    dropTabCopy(kind) {
+        if (!KEY_STORAGE[kind]) return;
+        this._cache[kind].key = null;
+        this._cache[kind].hash = null;
+        try {
+            sessionStorage.removeItem(KEY_STORAGE[kind]);
+            sessionStorage.removeItem(KEY_HASH_STORAGE[kind]);
+        } catch {
+            // Storage may be disabled.
+        }
+    }
+
+    getKeyFor(kind) { return KEY_STORAGE[kind] ? this._getKeyFor(kind) : null; }
+
+    /** How many times the person saved or cleared this key, counted across tabs (null when no account store is installed). */
+    _remoteVersion(kind) {
+        try { return this._remote?.version?.(kind) ?? null; } catch { return null; }
+    }
+
+    /** The raw saved copy of a key in this browser, shared by every tab (null when none). */
+    _savedValue(kind) {
+        try { return localStorage.getItem(KEY_STORAGE[kind]); } catch { return null; }
+    }
+
+    /**
+     * The key the person SAVED (kept in this browser), not one held only for this tab by "Test". Only a saved key may go
+     * to the account.
+     */
+    getPersistedKeyFor(kind) {
+        if (!KEY_STORAGE[kind]) return null;
+        try {
+            const raw = localStorage.getItem(KEY_STORAGE[kind]);
+            return raw ? normalizeKeyValue(deobfuscate(raw)) : null;
+        } catch {
+            return null;
+        }
+    }
+
+    async _setKeyFor(kind, key, persist = true, { fromRemote = false } = {}) {
         if (!KEY_STORAGE[kind]) throw new Error(`Unknown key kind: ${kind}`);
         if (!key || typeof key !== 'string') {
             throw new Error('Invalid API key');
@@ -85,7 +149,17 @@ export class ApiKeyManager {
             throw new Error('API key too short');
         }
 
+        if (!fromRemote) this._changes[kind] += 1;
+        const changesBefore = this._changes[kind];
+        const savedBefore = fromRemote ? this._savedValue(kind) : null;
+        const versionBefore = fromRemote ? this._remoteVersion(kind) : null;
         const hash = await hashKey(trimmedKey);
+        // A key restored from the account must not overwrite a save or removal made while it was being hashed, whether it was
+        // made in this tab or in another one. Another tab's change shows in the shared saved copy, and in the shared change
+        // count (which also catches saving the very same key again).
+        if (fromRemote && (this._changes[kind] !== changesBefore
+            || this._savedValue(kind) !== savedBefore
+            || this._remoteVersion(kind) !== versionBefore)) return;
         this._cache[kind].key = trimmedKey;
         this._cache[kind].hash = hash;
 
@@ -107,6 +181,7 @@ export class ApiKeyManager {
             }
         }
 
+        if (persist && !fromRemote) this._tellRemote('save', kind, trimmedKey);
         this._notifyListeners();
     }
 
@@ -175,7 +250,8 @@ export class ApiKeyManager {
         }
     }
 
-    _clearKeyFor(kind) {
+    _clearKeyFor(kind, { fromRemote = false } = {}) {
+        if (!fromRemote) this._changes[kind] += 1;
         this._cache[kind].key = null;
         this._cache[kind].hash = null;
         try {
@@ -190,6 +266,7 @@ export class ApiKeyManager {
         } catch {
             // Storage may be disabled.
         }
+        if (!fromRemote) this._tellRemote('remove', kind);
         this._notifyListeners();
     }
 

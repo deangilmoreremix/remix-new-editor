@@ -145,6 +145,35 @@ describe('SmartSalesPage: buyers', () => {
     expect(preview()).toBeNull();
   });
 
+  it('stops saying the workspace is opening once it has loaded', async () => {
+    window.Clerk = fakeClerk({ features: ['smartsalesai'] });
+    vi.stubGlobal('fetch', respond(200, { url: URL1 }));
+    await mount();
+    expect(page.querySelector('[data-smartsales-status]').textContent).toMatch(/opening/i);
+    frame().dispatchEvent(new window.Event('load'));
+    await flush();
+    expect(page.querySelector('[data-smartsales-status]').textContent).not.toMatch(/opening/i);
+  });
+
+  it('fills the page so the hosted app is not squeezed to the tab bar', async () => {
+    window.Clerk = fakeClerk({ features: ['smartsalesai'] });
+    vi.stubGlobal('fetch', respond(200, { url: URL1 }));
+    await mount();
+    const root = page.querySelector('.ssai');
+    expect(root.style.flexGrow).toBe('1');
+    expect(root.style.flexBasis).toMatch(/^0/);
+    expect(root.style.minHeight).toMatch(/^0/);
+  });
+
+  it('lets the long panels scroll and pads the plain views', async () => {
+    window.Clerk = fakeClerk({ features: ['smartsalesai'] });
+    vi.stubGlobal('fetch', respond(200, { url: URL1 }));
+    await mount();
+    const css = [...document.querySelectorAll('style')].map((n) => n.textContent).join('\n');
+    expect(css).toMatch(/\.ssai-panel\{overflow-y:auto\}/);
+    expect(css).toMatch(/#ssai-panel-academy,#ssai-panel-library\{padding:16px 20px\}/);
+  });
+
   it('allows legacy access without the billing feature', async () => {
     window.Clerk = fakeClerk({ legacy: true });
     const fetchMock = respond(200, { url: URL1 });

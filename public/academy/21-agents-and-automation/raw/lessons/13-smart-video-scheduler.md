@@ -82,7 +82,7 @@ Open the platform and confirm the post, caption and thumbnail are live. Note wha
 
 ## What it is
 
-Smart Video Scheduler (#/smart-video-scheduler, also opened by #/brightbean) lets you schedule social posts and follow them. Calendar (open by default) lists your scheduled posts grouped by day, each with its time, platform and status (Scheduled, Publishing, Published or Failed). A failed post shows the reason, a published post has a 'View post' link when the platform returned one, and a post that has not started publishing has a Cancel button. Cancelled posts are hidden. Schedule has a 'Schedule a post' button that opens the same Publish to Social window the studios use, set to schedule: you choose the media, thumbnail, copy, account and a time (1 hour, 3 hours, tomorrow 9 AM, or a date and time you pick up to 90 days ahead). Analytics shows counts of scheduled, published, failed and total posts, with a count per platform. It does not show views or engagement from the platforms. The page refreshes every 30 seconds while it is open. Scheduling needs you to be signed in with SmartVideo AI access, a Muapi key added in Settings, and a connected YouTube, TikTok or Instagram account.
+Smart Video Scheduler (#/smart-video-scheduler) lets you schedule social posts and follow them. Calendar (open by default) lists your scheduled posts grouped by day, each with its time, platform and status (Scheduled, Publishing, Published or Failed). A failed post shows the reason, a published post has a 'View post' link when the platform returned one, and a post that has not started publishing has a Cancel button. Cancelled posts are hidden. Schedule has a 'Schedule a post' button that opens the same Publish to Social window the studios use, set to schedule: you choose the media, thumbnail, copy, account and a time (1 hour, 3 hours, tomorrow 9 AM, or a date and time you pick up to 90 days ahead). Analytics shows counts of scheduled, published, failed and total posts, with a count per platform. It does not show views or engagement from the platforms. The page refreshes every 30 seconds while it is open. Scheduling needs you to be signed in with SmartVideo AI access, a Muapi key added in Settings, and a connected YouTube, TikTok or Instagram account.
 
 **Best for:** Planning posts ahead for YouTube, TikTok and Instagram and checking whether they went out.
 
@@ -204,10 +204,6 @@ Yes. Add it in Settings. It is stored encrypted only until your scheduled posts 
 **Can I edit or reschedule a post?**
 
 Not yet. Cancel it and schedule it again.
-
-**What is #/brightbean?**
-
-Another address for the same Smart Video Scheduler page.
 
 ## Tips
 

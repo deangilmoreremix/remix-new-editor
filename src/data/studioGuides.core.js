@@ -37,6 +37,7 @@ export const UNLISTED_GUIDES = new Set(['smart-video-studio']);
 // Slugs that should not just be the slugified studio name.
 const SLUG_OVERRIDES = {
   'muapi-studio': 'smartvid-studio',
+  smartsales: 'smartsales',
   'content-library': 'content-library',
   academy: 'smart-video-academy',
   // Renamed to Animation Agent; keep the guide's URL, screenshots and tour under the old slug.
