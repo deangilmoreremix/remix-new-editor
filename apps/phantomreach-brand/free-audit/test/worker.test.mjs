@@ -54,9 +54,27 @@ test('a page on a private address is never fetched, and nothing internal is read
     const out = await c(`http://127.0.0.1:${evil.address().port}/`);
     assert.deepEqual(hits, [], 'neither server was reached');
     assert.ok(out.blocked.includes('127.0.0.1'));
-    assert.equal(out.desktop.metrics.status, 403);
-    assert.ok(!JSON.stringify(out.desktop.metrics).includes('INTERNAL-SECRET'));
+    // The proxy's own refusal answers 403, and a refusal is not measured as if it were the page.
+    assert.equal(out.desktop, undefined);
+    assert.match(out.errors.desktop, /HTTP 403/);
+    assert.ok(!JSON.stringify(out).includes('INTERNAL-SECRET'));
   } finally { await strict.close(); evil.close(); secret.close(); }
+});
+
+test('a page that answers the browser with 403 or 429 is not measured as the homepage', opts, async () => {
+  const body = '<!doctype html><title>Blocked</title><h1>Access denied</h1><p>' + 'You do not have permission to view this page. '.repeat(4) + '</p>';
+  let status = 403;
+  const refuser = http.createServer((q, r) => { r.writeHead(status, { 'content-type': 'text/html' }); r.end(body); });
+  await new Promise((r) => refuser.listen(0, '127.0.0.1', r));
+  try {
+    for (status of [403, 429, 503]) {
+      const out = await client(`http://127.0.0.1:${refuser.address().port}/`);
+      assert.equal(out.desktop, undefined, `desktop ${status}`);
+      assert.equal(out.mobile, undefined, `mobile ${status}`);
+      assert.match(out.errors.desktop, new RegExp(`HTTP ${status}`));
+      assert.match(out.errors.mobile, new RegExp(`HTTP ${status}`));
+    }
+  } finally { refuser.close(); }
 });
 
 test('runs Lighthouse on the fixture home page', opts, async () => {

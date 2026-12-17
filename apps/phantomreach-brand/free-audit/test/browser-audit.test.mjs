@@ -109,6 +109,16 @@ describe('audit with a browser', () => {
     assert.equal(boom.categories.length, 12);
   });
 
+  it('a browser that was refused (403, 429) measures nothing: the audit says so and scores nothing from the refusal page', async () => {
+    const msg = 'The site answered the browser with HTTP 403, so the page was not measured';
+    const refused = await runAudit(url(), { ...fakes, browser: async (u) => ({ errors: { desktop: msg, mobile: msg }, lighthouse: [], lighthouseErrors: [{ url: u, message: 'Status code: 403' }], blocked: [] }), saveAsset: async () => true });
+    assert.ok(!refused.categories.some((c) => c.id === 'visual'), 'no look-and-mobile card was invented');
+    assert.deepEqual(refused.screenshots, []);
+    assert.ok(refused.notes.some((n) => /could not be opened in the browser \(The site answered the browser with HTTP 403/.test(n) && /not measured/.test(n)), refused.notes.join(' | '));
+    const none = await runAudit(url(), { ...fakes });
+    assert.equal(refused.categories.length, none.categories.length + (refused.categories.some((c) => c.id === 'performance') ? 1 : 0));
+  });
+
   it('keeps screenshots out of the report when nothing can store them', async () => {
     const r = await runAudit(url(), { ...fakes, browser: fakeBrowser() });
     assert.deepEqual(r.screenshots, []);

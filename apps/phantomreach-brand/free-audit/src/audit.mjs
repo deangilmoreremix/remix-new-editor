@@ -19,7 +19,7 @@ import { buildSummary } from './summary.mjs';
 import { createPublicApi } from './public/api.mjs';
 import { dnsResolver, probeTls, rdapLookup } from './probes.mjs';
 import { FetchError, safeFetch } from './safeFetch.mjs';
-import { finding, result } from './util.mjs';
+import { clip, finding, result } from './util.mjs';
 
 export const REPORT_VERSION = 3;
 
@@ -90,6 +90,7 @@ export async function runAudit(input, opts = {}) {
     return r;
   }))).filter(Boolean);
   let browserNote = null;
+  let renderNote = null;
   const screenshots = [];
   const annotations = {};
   if (browserRun) {
@@ -122,6 +123,9 @@ export async function runAudit(input, opts = {}) {
         if (r) { r.weight = WEIGHT[id]; if (id === 'visual') r.data.screenshots = r.data.screenshots.filter((x) => screenshots.some((y) => y.name === x.name)); categories.push(r); }
       }
       mergeContrast(categories.find((c) => c.id === 'accessibility'), b.r.desktop && b.r.desktop.axe);
+      // Refused at both sizes (a 403 or 429 answer, say): nothing was measured, so say so instead of leaving the cards out without a word.
+      const refused = b.r.errors && (b.r.errors.desktop || b.r.errors.mobile);
+      if (!b.r.desktop && !b.r.mobile && refused) renderNote = `The page could not be opened in the browser (${clip(refused, 110)}), so the screenshots, the look-and-mobile checks and colour contrast were not measured.`;
       if (b.r.blocked && b.r.blocked.length) browserNote = `The browser was stopped from loading ${b.r.blocked.length} address${b.r.blocked.length > 1 ? 'es' : ''} that are not public websites.`;
     }
   }
@@ -144,6 +148,7 @@ export async function runAudit(input, opts = {}) {
     ? 'The page checks read what the site serves without running its JavaScript; speed, screenshots and colour contrast come from a real browser.'
     : 'This audit reads the public pages the site serves, without running its JavaScript, so sites that draw their content in the browser are only partly visible.'];
   if (browserNote) notes.push(browserNote);
+  if (renderNote) notes.push(renderNote);
   if (site.robotsBlocked) notes.push(`${site.robotsBlocked} page${site.robotsBlocked > 1 ? 's were' : ' was'} skipped because the site’s robots.txt asks crawlers to stay out.`);
   if (site.home.truncated) notes.push('The homepage was very large, so only the first part was read.');
 

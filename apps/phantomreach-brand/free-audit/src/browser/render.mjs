@@ -127,8 +127,12 @@ async function renderOne(browser, url, kind, { withAxe, timeoutMs }) {
     page.on('console', (m) => { if (m.type() === 'error' && seen.consoleErrors.length < 5) seen.consoleErrors.push(m.text().slice(0, 160)); });
     page.on('pageerror', () => { seen.pageErrors++; });
     const resp = await page.goto(url, { waitUntil: 'load', timeout: timeoutMs });
+    const status = resp ? resp.status() : null;
+    // goto resolves for a 403 or 429 too. What a refusal page shows is not the business's homepage, so it is not measured, scored or run through axe:
+    // the error becomes the "could not be opened in the browser" note instead.
+    if (status !== null && status >= 400) throw new Error(`The site answered the browser with HTTP ${status}, so the page was not measured`);
     await settle(page);
-    const metrics = { ...(await measure(page, spec.isMobile, spec.viewport)), ...seen, status: resp ? resp.status() : null };
+    const metrics = { ...(await measure(page, spec.isMobile, spec.viewport)), ...seen, status };
     let marks = [];
     try { marks = await collectMarks(page, spec.isMobile, spec.viewport); } catch { marks = []; }
     const shots = [{ name: `${kind}-fold.jpg`, label: kind === 'desktop' ? 'Desktop, first screen' : 'Phone, first screen', width: spec.viewport.width, buffer: await page.screenshot({ type: 'jpeg', quality: 72 }) }];
