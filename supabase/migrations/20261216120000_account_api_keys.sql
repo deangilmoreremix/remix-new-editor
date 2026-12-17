@@ -1,5 +1,5 @@
 -- =====================================================================
--- user_api_keys: the provider API keys a person enters in the "API keys"
+-- account_api_keys: the provider API keys a person enters in the "API keys"
 -- windows (MuAPI, OpenAI, VideoDB, Pexels, Pixabay), saved against their
 -- account so they survive sign-out / sign-in and follow them across
 -- browsers and devices until they remove them.
@@ -13,7 +13,7 @@
 -- Idempotent: safe to re-apply.
 -- =====================================================================
 
-create table if not exists public.user_api_keys (
+create table if not exists public.account_api_keys (
   clerk_user_id  text        not null,
   provider       text        not null check (provider in ('muapi', 'openai', 'videodb', 'pexels', 'pixabay')),
   key_ciphertext text        not null check (char_length(key_ciphertext) between 1 and 4096),
@@ -22,7 +22,7 @@ create table if not exists public.user_api_keys (
   primary key (clerk_user_id, provider)
 );
 
-alter table public.user_api_keys enable row level security;
-revoke all on public.user_api_keys from public, anon, authenticated;
+alter table public.account_api_keys enable row level security;
+revoke all on public.account_api_keys from public, anon, authenticated;
 -- The live project has revoked default privileges for new tables, so the server role is granted explicitly.
-grant select, insert, update, delete on public.user_api_keys to service_role;
+grant select, insert, update, delete on public.account_api_keys to service_role;

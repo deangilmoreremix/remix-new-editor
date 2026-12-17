@@ -14,7 +14,7 @@ function fakeTable() {
   const fetchImpl = async (url, init = {}) => {
     const [path, query = ''] = String(url).split('/rest/v1/')[1].split('?');
     const res = (status, data) => ({ ok: status < 300, status, text: async () => (data === undefined ? '' : JSON.stringify(data)) });
-    if (path !== 'user_api_keys') return res(404);
+    if (path !== 'account_api_keys') return res(404);
     const params = new URLSearchParams(query);
     const hit = (r) => [...params].every(([k, v]) => !['clerk_user_id', 'provider'].includes(k) || r[k] === v.replace(/^eq\./, ''));
     const method = init.method || 'GET';

@@ -8,7 +8,7 @@
  *   PUT    { provider, key }  -> save one key (replaces the previous one for that provider)
  *   DELETE ?provider=muapi    -> remove that key; without `provider`, remove all of this account's keys
  *
- * Storage: public.user_api_keys, AES-256-GCM ciphertext bound to the owner AND the provider (a row copied to another
+ * Storage: public.account_api_keys, AES-256-GCM ciphertext bound to the owner AND the provider (a row copied to another
  * account or provider does not decrypt), no client policy. Same secret as the other stored keys (SCHEDULER_KEY_SECRET).
  * Keys are never logged and never put in an error message.
  *
@@ -46,7 +46,7 @@ export async function handle(event, { env = process.env, fetchImpl = fetch } = {
     if (event.httpMethod === 'GET') {
       // Without the encryption secret nothing can be stored or read: say so, and the browser keeps its own copy.
       if (!secretKey(env)) return json(200, { available: false, keys: {}, unreadable: [] });
-      const rows = (await call(`user_api_keys?select=provider,key_ciphertext&${me}`)) || [];
+      const rows = (await call(`account_api_keys?select=provider,key_ciphertext&${me}`)) || [];
       const keys = {};
       const unreadable = [];
       for (const row of rows) {
@@ -64,7 +64,7 @@ export async function handle(event, { env = process.env, fetchImpl = fetch } = {
       if (!PROVIDERS.includes(body.provider)) return json(400, { error: 'unknown_provider' });
       const key = cleanKey(body.key);
       if (!key) return json(400, { error: 'invalid_key' });
-      await call('user_api_keys?on_conflict=clerk_user_id,provider', {
+      await call('account_api_keys?on_conflict=clerk_user_id,provider', {
         method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
         body: { clerk_user_id: owner, provider: body.provider, key_ciphertext: encryptKey(key, binding(owner, body.provider), env), updated_at: new Date().toISOString() },
       });
@@ -74,7 +74,7 @@ export async function handle(event, { env = process.env, fetchImpl = fetch } = {
     if (event.httpMethod === 'DELETE') {
       const provider = event.queryStringParameters?.provider;
       if (provider !== undefined && !PROVIDERS.includes(provider)) return json(400, { error: 'unknown_provider' });
-      await call(`user_api_keys?${me}${provider ? `&provider=eq.${provider}` : ''}`, { method: 'DELETE', prefer: 'return=minimal' });
+      await call(`account_api_keys?${me}${provider ? `&provider=eq.${provider}` : ''}`, { method: 'DELETE', prefer: 'return=minimal' });
       return json(200, { removed: provider || 'all' });
     }
 
