@@ -1,0 +1,18 @@
+{
+  "mode": "loop",
+  "room": "Fit to the scene 5.0 s of room the whole video",
+  "fixedStatus": "Needs review: Narration is 7.77s longer than the scene after every allowed adjustment. Nothing was cut off. To fix it: unlock the scene so it may run about 7.8s longer (the length is fixed now). Or shorten the line by about 61% (names, prices, web addresses and the call to action must stay). Or approve the overflow by hand if the line is allowed to run past the scene.",
+  "status": "Fitted: Scene extended 7.8 s · 5.0 s of room the whole video.",
+  "steps": "Fit to the scene 5.0 s of room the whole video Video length Fixed: the video keeps its length Flexible: the last scene may grow to fit the line Lock this scene's length (never extend it) Fastest natural speech speed Never speed up 1.10× 1.25× (natural, default) 1.40× (hurried) 1.50× (fast) Speed override Automatic (only as much as needed) 1.00× (pitch kept) 1.10× (pitch kept) 1.20× (pitch kept) 1.30× (pitch kept) 1.50× (pitch kept) Stretch the sound if the voice cannot go faster Never stretch (pitch kept) Up to 1.10× (pitch kept) Up to 1.25× (default) (pitch kept) Up to 1.40× (pitch kept) Stretching uses SoundTouch (open source, LGPL-2.1, replaceable): licence. Longest the video may grow Not at all Up to 2 s longer Up to 5 s longer Up to 10 s longer If the line is longer than the picture Make the video longer Hold the last frame Play the video again On-screen text stays for Until the end of the video 2 seconds 3 seconds 5 seconds 8 seconds Fitted: Scene extended 7.8 s · 5.0 s of room the whole video. Speed 1.00x set by you. The video plays again from the start for 7.77s. Timing not measured yet. Verify timing Uses Whisper base (about 80 MB, downloaded once). It asks before downloading anything. Align to script Fits the exact script to the audio with English letter model (wav2vec2 base, 8-bit) (about 91 MB, Apache-2.0, downloaded once, asked first). Gives a confidence for every word.",
+  "heldNote": "Added to the audio mix as a voiceover. The video plays again from the start for 7.6 s. Fitted: Scene extended 7.6 s · 5.0 s of room the whole video. Captions were created from the spoken words. No on-screen business name, headline, offer or call-to-action text was found to sync (layers: logo (no text), serviceImage (no text), headline (no text), tagline (no text)). | Timing: transcribed (heard by Whisper), verified.",
+  "roomSec": 5,
+  "extra": 7.6,
+  "renderSeconds": 14,
+  "probes": {
+    "beforeEndMotion": 11.4362,
+    "afterEndA": 1.55592,
+    "afterEndVsLast": 1.27037,
+    "afterEndVsStart": 0.143027
+  },
+  "durationSec": 14.016
+}

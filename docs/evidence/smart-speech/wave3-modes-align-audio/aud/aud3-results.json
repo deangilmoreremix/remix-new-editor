@@ -1,0 +1,124 @@
+{
+  "clipMeter": {
+    "peak": "Peak 0.0 dBTP",
+    "clip": "154800 clipped samples in the file",
+    "silence": "Silence 0%"
+  },
+  "gapMeter": {
+    "silence": "Silence 45%",
+    "peak": "Peak 0.0 dBTP"
+  },
+  "trimmed": {
+    "status": "Done. Removed 2.87 s of silence.",
+    "notes": "Applied: removed silences longer than 0.4 s (below -45 dB), keeping 0.12 s around speech"
+  },
+  "lenAfter": "5.13",
+  "sil": {
+    "pauseBefore": -91,
+    "pauseAfter": -17.2,
+    "silDet": [
+      "size=       0kB time=00:00:00.00 bitrate=N/A speed=N/A    \r[silencedetect @ 0x55d4b43f3340] silence_start: 5.1281",
+      "[silencedetect @ 0x55d4b43f3340] silence_end: 6.00031 | silence_duration: 0.872208"
+    ]
+  },
+  "split": {
+    "s1": -40.7,
+    "s2": -46.7,
+    "s3": -42.8
+  },
+  "xfade": {
+    "x880a": -68.9,
+    "x880b": -47.1,
+    "x880c": -40.6,
+    "x440a": -46.8,
+    "x440b": -52.4,
+    "x440c": -62.7
+  },
+  "dup": {
+    "dupWin": -42.1,
+    "afterDup": -91
+  },
+  "m2Start": "9",
+  "xfNote": "\"tone-440.wav (2)\" fades out while \"tone-880.wav\" fades in over 1.0 s (9.00 s to 10.00 s).",
+  "hearInfo": "Final soundtrack: 14.0 s, 5 sources, the same levels, fades, ducking and limiter as the exported video.",
+  "downloads": {
+    "wav": {
+      "name": "soundtrack.wav",
+      "codec": "pcm_s16le",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 14,
+      "bytes": 1234844,
+      "file": "aud3-soundtrack-44100-1.wav"
+    },
+    "mp3": {
+      "name": "soundtrack.mp3",
+      "codec": "mp3",
+      "sampleRate": 22050,
+      "channels": 2,
+      "duration": 14.08,
+      "bytes": 281260,
+      "file": "aud3-soundtrack-22050-2.mp3"
+    },
+    "m4a": {
+      "name": "soundtrack.m4a",
+      "codec": "aac",
+      "sampleRate": 16000,
+      "channels": 1,
+      "duration": 14.016,
+      "bytes": 96915,
+      "file": "aud3-soundtrack-16000-1.m4a"
+    },
+    "flac": {
+      "name": "soundtrack.flac",
+      "codec": "flac",
+      "sampleRate": 32000,
+      "channels": 2,
+      "duration": 14,
+      "bytes": 524650,
+      "file": "aud3-soundtrack-32000-2.flac"
+    }
+  },
+  "cmp": {
+    "440 at 7.6-7.95": {
+      "mp4": -40.7,
+      "soundtrackPreview": -40.7
+    },
+    "440 at 8.05-8.4": {
+      "mp4": -46.7,
+      "soundtrackPreview": -46.7
+    },
+    "880 at 9.4-9.6": {
+      "mp4": -47.1,
+      "soundtrackPreview": -47
+    },
+    "880 at 11.3-12.7": {
+      "mp4": -42.1,
+      "soundtrackPreview": -42
+    },
+    "speech 0.5-2.5 s": {
+      "mp4": -32.6,
+      "soundtrackPreview": -32.6
+    }
+  },
+  "loud": {
+    "mp4": "    I:         -14.1 LUFS\n    Peak:       -1.0 dBFS\n",
+    "soundtrack": "    I:         -14.1 LUFS\n    Peak:       -1.5 dBFS\n"
+  },
+  "heard": [
+    {
+      "lang": "narration-a__en",
+      "similarity": 0.9,
+      "expected": "Hi Sarah, welcome to Acme Dental.",
+      "heard": "Hi Sarah, welcome to Acme Dental, Gej-",
+      "id": "narration-a"
+    },
+    {
+      "lang": "narration-b__en",
+      "similarity": 1,
+      "expected": "Hi Sarah, welcome to Acme Dental.",
+      "heard": "Hi Sarah, welcome to Acme Dental.",
+      "id": "narration-b"
+    }
+  ]
+}

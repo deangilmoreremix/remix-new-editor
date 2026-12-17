@@ -1,0 +1,57 @@
+{
+  "part": "b",
+  "table": {
+    "reference": {
+      "100": -41.1,
+      "440": -41.1,
+      "1000": -41.1,
+      "3000": -41,
+      "9000": -41.1
+    },
+    "compressor-45dB-12to1": {
+      "100": -55.1,
+      "440": -55.1,
+      "1000": -55.1,
+      "3000": -55,
+      "9000": -55
+    },
+    "pan-right-100": {
+      "100": -44.2,
+      "440": -44.1,
+      "1000": -44.1,
+      "3000": -44.1,
+      "9000": -44.1
+    },
+    "deesser-12dB": {
+      "100": -41.2,
+      "440": -41.1,
+      "1000": -41.1,
+      "3000": -41.3,
+      "9000": -49.5
+    }
+  },
+  "applied": {
+    "compressor-45dB-12to1": {
+      "status": "Done.",
+      "notes": "Applied: compressor -45 dB, 12:1, makeup 0 dB"
+    },
+    "pan-right-100": {
+      "status": "Done.",
+      "notes": "Applied: pan right 100%"
+    },
+    "deesser-12dB": {
+      "status": "Done. De-esser turned the sibilance down by up to 12 dB.",
+      "notes": "Applied: de-esser at 6500 Hz, up to 12 dB"
+    }
+  },
+  "pan": {
+    "refL": -41.1,
+    "refR": -41.1,
+    "panL": -91,
+    "panR": -41.1
+  },
+  "comp": {
+    "wholeRef": -34.1,
+    "wholeComp": -48
+  }
+}

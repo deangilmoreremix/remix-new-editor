@@ -34,6 +34,14 @@ export interface AudioTrack {
   /** Set when "Reduce background noise" replaced `url` with a cleaned copy; the file it came from, so the person can go back. */
   originalUrl?: string
   denoised?: boolean
+  /**
+   * Sound shaping (guided/TrackFx.tsx, lib/audio/trackFx.js): the settings that were rendered into `url`, and the file they were applied to.
+   * `url` is the shaped copy, so the preview and the export play the same sound; `fxBaseUrl` lets the person change or undo the shaping.
+   */
+  fx?: Record<string, unknown>
+  fxBaseUrl?: string
+  /** What the shaping did, in words (kept with the track so the panel can show it again). */
+  fxNotes?: string[]
   /** What the last measurement of this clip found (see localAI/audio/loudness.ts). Measured on the whole file, before `gainDb`. */
   loudness?: TrackLoudness
   /** For a Smart Speech voiceover: the script and word timing it was voiced from, so captions and visual cues can follow the speech. */

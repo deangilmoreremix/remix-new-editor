@@ -76,7 +76,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   const startProvider = isFreeProvider(services.initialProvider) ? services.initialProvider : 'minimax'; // callers that want the free in-browser voice first say so
   const projectId = String(services.projectId?.() || 'this-project');
   const d = { provider: startProvider, voice: PROVIDER_SETTINGS[startProvider].defaultVoice, language: PROVIDER_SETTINGS[startProvider].defaultLanguage ?? 'en', exec: 'auto', projectId, businessName: String(services.getBrand?.()?.businessName || ''), speed: 1, pitch: 0, instructions: '', pronunciation: '', text: String(services.initialText ?? ''), fallback: '' }; // initialText: "Convert to Smart Speech" from a Smart Text
-  const ui = { vl: newLibraryState(), notice: '', caps: knownCapabilities(), autoNeeds: false, autoMsg: '', sceneLock: !!services.getTarget?.()?.locked, manualRate: null, maxStretch: Number.isFinite(services.maxStretch) ? services.maxStretch : DEFAULT_MAX_STRETCH, cueSec: 0, timing: null, timingKey: null, timingIssues: [], verifying: false, cutAckKey: null, xlang: 'es', localize: true, detected: null, glossaryOpen: false, undo: null, translating: false, allowExtend: 0, maxSpeedUp: 1.25, lengthMode: 'fixed', shortenUndo: null, fitAckKey: null, qa: null, qaAckKey: null, tab: 'create', libTab: 'voice', busy: false, errors: [], tokenMenu: false, caret: null,
+  const ui = { vl: newLibraryState(), notice: '', caps: knownCapabilities(), autoNeeds: false, autoMsg: '', sceneLock: !!services.getTarget?.()?.locked, manualRate: null, maxStretch: Number.isFinite(services.maxStretch) ? services.maxStretch : DEFAULT_MAX_STRETCH, cueSec: 0, timing: null, timingKey: null, timingIssues: [], verifying: false, cutAckKey: null, xlang: 'es', localize: true, detected: null, glossaryOpen: false, undo: null, translating: false, allowExtend: 0, hold: '', maxSpeedUp: 1.25, lengthMode: 'fixed', shortenUndo: null, fitAckKey: null, qa: null, qaAckKey: null, tab: 'create', libTab: 'voice', busy: false, errors: [], tokenMenu: false, caret: null,
     view: 'form', selected: null, progress: null, controller: null };
   // The person's default voice for this project (else for this language), set in the voice library. Said out loud, never silent.
   if (services.initialLanguage) d.language = String(services.initialLanguage); // a caller's preset (Timeline Editor simple mode, Regenerate narration) beats the stored defaults
@@ -123,7 +123,8 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
         <td><input type="number" step="0.01" min="0" aria-label="Start of ${esc(w.word)} in seconds" data-word-i="${i}" data-word-edge="start" value="${Number(w.startSec).toFixed(2)}"></td>
         <td><input type="number" step="0.01" min="0" aria-label="End of ${esc(w.word)} in seconds" data-word-i="${i}" data-word-edge="end" value="${Number(w.endSec).toFixed(2)}"></td>
         <td>${typeof w.confidence === 'number' ? `${Math.round(w.confidence * 100)}%${w.confidence < 0.5 ? ' (check)' : ''}` : '-'}${w.edited ? ' edited' : ''}</td></tr>`).join('');
-    return `<details class="speech-modal__words" data-word-times><summary>Word times (${esc(t.source)}${t.verified ? '' : ', estimated'})</summary>
+    const ph = t.phonemes?.length || 0, vis = t.visemes?.length || 0;
+    return `<details class="speech-modal__words" data-word-times data-timing-source="${esc(t.source)}" data-phonemes="${ph}" data-visemes="${vis}"><summary>Word times (${esc(t.source)}${t.verified ? '' : ', estimated'})${ph || vis ? ` · ${ph} phonemes, ${vis} mouth shapes timed by the voice` : ''}</summary>
       <table><thead><tr><th>Word</th><th>Start s</th><th>End s</th><th>Sure</th></tr></thead><tbody>${rows}</tbody></table></details>`;
   };
 
@@ -142,7 +143,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     const tg = target();
     if (!tg || !last?.duration || !Number.isFinite(tg.availableSec)) return null;
     const timing = ui.timing && ui.timingKey === last.key ? ui.timing : null;
-    const fit = planSpeechFit({ audioSec: last.duration, timing, target: tg, speed: d.speed, speedMax: speedCeiling(), maxStretch: ui.maxStretch, maxSpeedUp: ui.maxSpeedUp, allowExtendSec: extendLimit(), manualRate: ui.manualRate });
+    const fit = planSpeechFit({ audioSec: last.duration, timing, target: tg, speed: d.speed, speedMax: speedCeiling(), maxStretch: ui.maxStretch, maxSpeedUp: ui.maxSpeedUp, allowExtendSec: extendLimit(), hold: ui.hold, manualRate: ui.manualRate });
     const phrases = protectedPhrases(spokenFor(true), brandNow());
     const problems = timing?.verified ? protectedCut({ words: timing.words, phrases, trimStartSec: fit.trimStartSec || 0, lengthSec: fit.lengthSec, audioSec: last.duration }) : [];
     // step 1 of the chain, offered (never applied silently: the words are the person's): a shorter wording that keeps every protected phrase
@@ -167,6 +168,8 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       <small class="speech-modal__hint" data-stretch-credit>Stretching uses SoundTouch (open source, LGPL-2.1, replaceable): <a href="/licenses/third-party-audio.txt" target="_blank" rel="noreferrer">licence</a>.</small>
       ${tg.canExtend && ui.lengthMode === 'flexible' ? `<label class="speech-modal__field"><span>Longest the video may grow</span>
         <select data-k="allowExtend" data-testid="fit-extend-limit">${[[0, 'Not at all'], [2, 'Up to 2 s longer'], [5, 'Up to 5 s longer'], [10, 'Up to 10 s longer']].map(([v, t]) => `<option value="${v}"${Number(ui.allowExtend) === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>` : ''}
+      ${tg.canExtend && ui.lengthMode === 'flexible' && services.holdPicture ? `<label class="speech-modal__field"><span>If the line is longer than the picture</span>
+        <select data-fit="hold" data-testid="fit-hold">${[['', 'Make the video longer'], ['freeze', 'Hold the last frame'], ['loop', 'Play the video again']].map(([v, t]) => `<option value="${v}"${ui.hold === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
       ${services.cueControls ? `<label class="speech-modal__field"><span>On-screen text stays for</span>
         <select data-fit="cueSec">${[[0, 'Until the end of the video'], [2, '2 seconds'], [3, '3 seconds'], [5, '5 seconds'], [8, '8 seconds']].map(([v, t]) => `<option value="${v}"${Number(ui.cueSec) === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
       ${pf ? `<p class="speech-modal__fit-result is-${esc(pf.shown.status)}" role="status" data-fit-status="${esc(pf.shown.status)}">${esc(pf.shown.headline)}</p>
@@ -673,6 +676,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     const fitKey = e.target.dataset?.fit;
     if (fitKey) {
       if (fitKey === 'lengthMode') { ui.lengthMode = e.target.value === 'flexible' ? 'flexible' : 'fixed'; if (ui.lengthMode === 'fixed') ui.allowExtend = 0; else if (!ui.allowExtend) ui.allowExtend = 2; }
+      if (fitKey === 'hold') ui.hold = e.target.value === 'freeze' || e.target.value === 'loop' ? e.target.value : '';
       if (fitKey === 'maxSpeedUp') ui.maxSpeedUp = Number(e.target.value) || 1.25;
       if (fitKey === 'sceneLock') { ui.sceneLock = !!e.target.checked; if (ui.sceneLock) ui.allowExtend = 0; }
       if (fitKey === 'manualRate') ui.manualRate = e.target.value ? Number(e.target.value) : null;
@@ -897,7 +901,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
         if (target && Number.isFinite(target.availableSec)) {
           const spoken = mc.speakable(tts.personalized ? String(d.fallback).trim() : previewLine(d, services.resolveTokens));
           const speedMax = PROVIDER_SETTINGS[d.provider].speed[1];
-          fit = planSpeechFit({ audioSec: place.duration, timing, target, speed: d.speed, speedMax, maxStretch: ui.maxStretch, maxSpeedUp: ui.maxSpeedUp, allowExtendSec: extendLimit(), manualRate: ui.manualRate });
+          fit = planSpeechFit({ audioSec: place.duration, timing, target, speed: d.speed, speedMax, maxStretch: ui.maxStretch, maxSpeedUp: ui.maxSpeedUp, allowExtendSec: extendLimit(), hold: ui.hold, manualRate: ui.manualRate });
           if (fit.rate > 1.001) {
             // speak it again, faster: the voice models speed up natively, so the pitch is kept
             ui.busy = true; draw();
@@ -905,8 +909,8 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
               const faster = await services.generate(speechRequest({ ...d, speed: Math.min(speedMax, d.speed * fit.rate) }, spoken));
               place = { ...faster };
               timing = await buildTtsTiming({ url: place.url, ...timingOpts2 });
-              const after = planSpeechFit({ audioSec: place.duration, timing, target, speed: speedMax, speedMax, maxStretch: ui.maxStretch, maxSpeedUp: 1, allowExtendSec: extendLimit() });
-              fit = { ...after, rate: fit.rate, steps: [...fit.steps.filter((x) => !/^Scene extended|^Narration is/.test(x)), ...after.steps] };
+              const after = planSpeechFit({ audioSec: place.duration, timing, target, speed: speedMax, speedMax, maxStretch: ui.maxStretch, maxSpeedUp: 1, allowExtendSec: extendLimit(), hold: ui.hold });
+              fit = { ...after, rate: fit.rate, steps: [...fit.steps.filter((x) => !/^Scene extended|^Last frame held|^The video plays again|^Narration is/.test(x)), ...after.steps] };
             } catch (err) {
               ui.errors = [err?.message || 'Could not speak the line faster']; return;
             } finally { ui.busy = false; draw(); }

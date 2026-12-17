@@ -13,6 +13,7 @@
  * data: it is sanitized (speechScript.sanitizeUntrusted) and only ever placed inside a template as quoted words.
  */
 import { sanitizeUntrusted, hasToken } from './speechScript.js';
+import { renderScriptGen, scriptGenVariants } from './speechScriptTypes.js';
 
 /** Every mode, in menu order. `needs` names the services the host must provide; a mode whose service is missing is not shown. */
 export const MODES = [
@@ -25,6 +26,9 @@ export const MODES = [
   { id: 'human', label: 'Record or upload', hint: 'Use a human voice: record with the microphone or choose an audio file, then align and caption it.', needs: ['persistAudio'] },
   { id: 'hybrid', label: 'Keep original + add', hint: 'Add a voiceover and keep the original sound, lowered under the voice.', needs: ['setOriginalVolume'] },
   { id: 'bookends', label: 'Intro and outro', hint: 'A personalized opening at the start and closing at the end of the video.', needs: [] },
+  { id: 'write', label: 'Write a script', hint: 'Pick a kind of script (marketing, product demo, service, outreach, sales letter, educational, testimonial, call to action), type the facts, then approve each line.', needs: [] },
+  { id: 'dub', label: 'Translate and dub', hint: 'Translate the narration into other languages and speak it with a voice for each language (the Dub panel).', needs: ['openDub'] },
+  { id: 'multilingual', label: 'Personalized in several languages', hint: 'One personalized narration per recipient, each in the language in the recipient list (the Batch panel).', needs: ['openBatch'] },
   { id: 'website', label: 'From the website', hint: 'A script from website facts you approve, with the product pictures shown when they are spoken.', needs: ['profileFacts'] },
 ];
 
@@ -78,6 +82,7 @@ export function renderGen(gen, variant = 0) {
       const bank = BANK.scene[a.source] || ['{text}'];
       return stop(fill(pick(bank, variant), { text: a.text.replace(/[.!?]+$/, ''), lower: a.text.replace(/^./, (c) => c.toLowerCase()).replace(/[.!?]+$/, '') }));
     }
+    case 'script': return renderScriptGen(gen, variant);
     default: return '';
   }
 }
@@ -92,6 +97,7 @@ export function variantCount(gen) {
     case 'cta': return BANK.cta.length;
     case 'closing': return BANK.visit.length;
     case 'scene': return (BANK.scene[gen.args?.source] || [1]).length;
+    case 'script': return scriptGenVariants(gen);
     default: return 1;
   }
 }

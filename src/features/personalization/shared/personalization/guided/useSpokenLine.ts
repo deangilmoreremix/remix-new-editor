@@ -10,7 +10,7 @@ import { makeSceneRewriter } from '../localAI/analysis/narrationLlmRun'
 import { currentVideoIndex } from '../localAI/analysis/videoIndexBridge'
 import { factsFromProfile } from '../scraplingFacts'
 import { buildPreviewInput } from './buildPreviewInput'
-import { personalizeWordsAvailable, requestWordEditor } from './spokenWordsBridge'
+import { openSpokenPanel, personalizeWordsAvailable, requestWordEditor, spokenPanelAvailable } from './spokenWordsBridge'
 import { readSpeechSelection } from './speechSelection'
 // The same Smart Speech window the Timeline Editor uses (plain-DOM modal, styled by timeline-addons.css).
 // @ts-ignore -- untyped JS modules
@@ -104,6 +104,8 @@ export function useSpokenLine() {
         return { note: notes.join(' ') }
       },
       ...(personalizeWordsAvailable() ? { personalizeWords: () => { requestWordEditor() } } : {}),
+      ...(spokenPanelAvailable('dub') ? { openDub: () => { openSpokenPanel('dub'); return true } } : {}),
+      ...(spokenPanelAvailable('batch') ? { openBatch: () => { openSpokenPanel('batch'); return true } } : {}),
       initialProvider: 'local', // free, in-browser voice first; paid voices are one explicit click away
       ...(initialText ? { initialText } : {}),
       hasKey: (provider: string) => {
@@ -136,6 +138,7 @@ export function useSpokenLine() {
       // what could not be placed (and why) is told to the person next to what was placed
       afterAdd: ({ warnings }: { warnings: string[] }) => { if (warnings.length) setStatus((prev) => `${prev ? `${prev} ` : ''}Not placed: ${warnings.join(' ')}`) },
       cueControls: true,
+      holdPicture: true,
       // Word timing needs a speech recogniser. It is only downloaded after a yes.
       confirmTimingDownload: ({ sizeMB, model, forced, license, purpose }: { sizeMB: number; model?: string; forced?: boolean; license?: string; purpose?: string }) => !!globalThis.confirm?.(purpose === 'listen' ? `To check what is actually spoken (wrong name, price, address, missing or repeated words), the speech recogniser ${model || 'Whisper base'} (about ${sizeMB} MB) is downloaded once to this browser. Download it? If not, nothing is checked and nothing is shown as passed.` : forced ? `To fit your script to the audio word by word, the alignment model ${model || ''} (about ${sizeMB} MB${license ? `, ${license}` : ''}) is downloaded once to this browser. The audio and text stay on this device. Download it? If not, the timing stays as it is.` : `To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser ${model || 'Whisper base'} (about ${sizeMB} MB) is downloaded once to this browser. Download it? If not, the timing stays estimated and nothing is moved automatically.`),
       listContacts: () => [{ id: CURRENT_BUSINESS_ID, name: businessName || 'This business', variables: profile.variables }],
@@ -181,8 +184,14 @@ export function useSpokenLine() {
           })
           const notes: string[] = ['Added to the audio mix as a voiceover.']
           if (fit?.extendSec) {
-            live.current.updatePreviewComposition({ durationInFrames: target.durationInFrames + Math.ceil(fit.extendSec * fps) })
-            notes.push(`The video was extended by ${fit.extendSec.toFixed(1)} s.`)
+            const hold = (fit as { hold?: 'freeze' | 'loop' }).hold
+            // the picture is held (or played again) from where it used to end; a later line keeps the first point
+            const was = target.videoHold
+            live.current.updatePreviewComposition({
+              durationInFrames: target.durationInFrames + Math.ceil(fit.extendSec * fps),
+              ...(hold ? { videoHold: { kind: hold, fromSec: was?.fromSec ?? target.durationInFrames / fps } } : {}),
+            })
+            notes.push(hold === 'freeze' ? `The last frame was held for ${fit.extendSec.toFixed(1)} s.` : hold === 'loop' ? `The video plays again from the start for ${fit.extendSec.toFixed(1)} s.` : `The video was extended by ${fit.extendSec.toFixed(1)} s.`)
           }
           if (fitSummary) notes.push(fitSummary)
           else if (fit?.steps.length) notes.push(fit.steps.join(' '))
