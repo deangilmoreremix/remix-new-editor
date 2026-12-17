@@ -1,20 +1,26 @@
-import { useCallback, useRef } from 'react';
-import { makeDraft, replayActions } from '../editor/store';
-import type { ProjectDoc } from '../editor/types';
-import { saveAutomaticVersion } from '../persist/versionStore';
-import type { AgentContext } from './context';
+import { t } from '../i18n/locale';
 import {
-  buildOperation,
-  partitionProposalActions,
-  projectDocsDiffer,
-} from './proposal';
+  turnContext,
+  applyToolActions,
+  rebaseTurn,
+  restoreToolActions,
+  durableToolMap,
+} from './serverRunProposalRecovery';
+export { restoreToolActions, serverRunDraftBaseChanged } from './serverRunProposalRecovery';
+import { useCallback, useRef } from 'react';
+import { replayActions } from '../editor/store';
+import type { ProjectDoc } from '../editor/types';
+import type { AgentContext } from './context';
 import {
   commitPersistentOperations,
   createPendingProposal,
   discardUnexposedProposal,
   exposePendingProposal,
+  finalizeRunSession,
+  landProposedOperations,
   type AgentTurn,
 } from './useAgentRun';
+import { agentAutoApply } from './approval-mode';
 import { settleServerRun } from './serverRunSettleClient';
 import type { AgentHookState, MutableValue } from './useAgentState';
 import { isFailedToolResult } from './toolFailure';
@@ -23,15 +29,17 @@ import {
   loadServerRunDraft,
   saveServerRunDraftBase,
   saveServerRunDraftTool,
-  type ServerRunDraftToolBody,
 } from './serverRunDraftStore';
 import { ServerRunTerminalHandoffs } from './serverRunTerminalHandoff';
+import { landableOperations, projectWriteOutcome } from './serverRunProjectWrite';
+import { revisionOf } from './external-edit-session';
 import { permanentServerRunRecoveryError } from './serverRunRecovery';
 import type {
   ServerRunPreparation,
   ServerRunRecovery,
   ServerRunStart,
   ServerRunTerminal,
+  ServerRunProjectWrite,
   ServerRunTerminalResolution,
   ServerRunToolAction,
 } from './serverRunProtocol';
@@ -43,37 +51,6 @@ interface ProposalRunState {
 }
 
 type ProposalRunRef = MutableValue<ProposalRunState>;
-export function serverRunDraftBaseChanged(
-  baseDoc: ProjectDoc,
-  currentDoc: ProjectDoc,
-): boolean {
-  return projectDocsDiffer(baseDoc, currentDoc);
-}
-
-
-function turnContext(ctx: AgentContext, doc: ProjectDoc) {
-  const draft = makeDraft(doc);
-  return {
-    draft,
-    draftCtx: {
-      commands: draft.commands,
-      getState: draft.getState,
-      getDoc: draft.getDoc,
-      getCreativeMode: ctx.getCreativeMode,
-      setCreativeMode: ctx.setCreativeMode,
-      templates: ctx.templates,
-      audio: ctx.audio,
-      getProjectId: ctx.getProjectId,
-      openProject: ctx.openProject,
-      onProjectRenamed: ctx.onProjectRenamed,
-      getUndoTarget: ctx.getUndoTarget,
-      getRedoTarget: ctx.getRedoTarget,
-      getApprovalMode: ctx.getApprovalMode,
-      getOfflineMediaSrcs: ctx.getOfflineMediaSrcs,
-    },
-  };
-}
-
 function createTurn(
   state: AgentHookState,
   ctx: AgentContext,
@@ -103,6 +80,11 @@ function createTurn(
     ops: [],
     persistentOps: [],
     persistentBeforeDoc: null,
+    runSessionId: null,
+    // Auto-apply is what the composer would do with the proposal anyway; landing the edits
+    // as they happen just stops the user from waiting for the end of the run to see them.
+    liveEdits: !input.askOnly
+      && (ctx.getApprovalMode?.() ?? (agentAutoApply() ? 'auto' : 'manual')) === 'auto',
     persistentSnapshot: Promise.resolve(),
     persistentSaveError: undefined,
     draftInvalidated: false,
@@ -113,33 +95,6 @@ function createTurn(
     runId: input.runId,
     abortController,
   };
-}
-
-function applyToolActions(
-  turn: AgentTurn,
-  input: ServerRunToolAction,
-  projectId: string,
-): void {
-  if (input.error !== undefined || isFailedToolResult(input.result) || !input.actions.length) return;
-  const { persistent, proposed } = partitionProposalActions(input.actions);
-  if (persistent.length) {
-    const observed = turn.state.ctxRef.current.getDoc();
-    if (!turn.persistentBeforeDoc) {
-      turn.persistentBeforeDoc = turn.baseDoc;
-      turn.persistentSnapshot = saveAutomaticVersion(projectId, 'Agent 修改前', turn.baseDoc).then(
-        () => undefined,
-        (error) => { turn.persistentSaveError = error; },
-      );
-    }
-    if (serverRunDraftBaseChanged(turn.baseDoc, observed)) turn.draftInvalidated = true;
-    turn.proposalBaseDoc = replayActions(turn.proposalBaseDoc, persistent);
-    turn.persistentOps.push(buildOperation(input.name, input.args, persistent));
-  }
-  if (proposed.length) turn.ops.push(buildOperation(input.name, input.args, proposed));
-  const nextDoc = replayActions(turn.draft.getDoc(), input.actions);
-  const next = turnContext(turn.state.ctxRef.current, nextDoc);
-  turn.draft = next.draft;
-  turn.draftCtx = next.draftCtx;
 }
 
 function draftBase(
@@ -181,29 +136,6 @@ async function loadStartDraft(projectId: string, input: ServerRunStart) {
   return { recovered, baseDoc };
 }
 
-function restoreToolActions(
-  turn: AgentTurn,
-  input: ServerRunStart,
-  tools: readonly ServerRunDraftToolBody[],
-  baseDoc: ProjectDoc,
-  ref: ProposalRunRef,
-  projectId: string,
-): void {
-  for (const tool of tools) {
-    ref.current.seenToolCalls.add(tool.toolCallId);
-    applyToolActions(turn, {
-      runId: input.runId,
-      toolCallId: tool.toolCallId,
-      argsDigest: tool.argsDigest,
-      name: tool.name,
-      args: tool.args,
-      ...(tool.error === undefined ? { result: tool.result } : { error: tool.error }),
-      actions: [...tool.actions],
-      baseDoc,
-    }, projectId);
-  }
-}
-
 async function startServerRun(
   state: AgentHookState,
   ctx: AgentContext,
@@ -216,8 +148,17 @@ async function startServerRun(
   const tools = recovered?.tools ?? [];
   ref.current.turn = turn;
   ref.current.seenToolCalls = new Set();
-  restoreToolActions(turn, input, tools, baseDoc, ref, projectId);
+  const restored = restoreToolActions(
+    turn,
+    input,
+    tools,
+    baseDoc,
+    ref,
+    projectId,
+    durableToolMap(input.durableTools),
+  );
   return {
+    blocked: !restored,
     tools: tools.map((tool) => ({
       name: tool.name,
       toolCallId: tool.toolCallId,
@@ -233,12 +174,12 @@ async function persistToolAction(
   projectId: string,
   input: ServerRunToolAction,
   ref: ProposalRunRef,
-): Promise<void> {
+): Promise<ServerRunProjectWrite> {
   const turn = ref.current.turn;
   if (!turn || turn.runId !== input.runId) {
     throw new Error('Server run proposal state is unavailable.');
   }
-  if (ref.current.seenToolCalls.has(input.toolCallId)) return;
+  if (ref.current.seenToolCalls.has(input.toolCallId)) return 'none';
   if (input.error === undefined && !isFailedToolResult(input.result) && input.actions.length) {
     replayActions(turn.draft.getDoc(), input.actions);
   }
@@ -251,7 +192,41 @@ async function persistToolAction(
     actions: input.actions,
   });
   ref.current.seenToolCalls.add(input.toolCallId);
+  const before = landableOperations(turn);
   applyToolActions(turn, input, projectId);
+  const added = landableOperations(turn);
+  // Pool imports land now, not when the run ends: the file is already on disk and the
+  // model reads the pool back on its next step, so the user sees it at the same time.
+  if (turn.persistentOps.length) await commitPersistentOperations(turn);
+  if (turn.liveEdits && turn.ops.length) await landLiveEdits(turn, input, projectId);
+  return projectWriteOutcome(before, added, landableOperations(turn));
+}
+
+/**
+ * Auto-apply: land this call's timeline edits and continue from the live project, so the
+ * next tool sees what the user sees (including anything they changed meanwhile). The
+ * draft record marks the call as landed so a resumed run does not apply it twice.
+ */
+async function landLiveEdits(
+  turn: AgentTurn,
+  input: ServerRunToolAction,
+  projectId: string,
+): Promise<void> {
+  const landed = await landProposedOperations(turn);
+  if (!landed) return;
+  rebaseTurn(turn, landed);
+  await saveServerRunDraftTool(projectId, input.runId, {
+    toolCallId: input.toolCallId,
+    argsDigest: input.argsDigest,
+    name: input.name,
+    args: input.args,
+    ...(input.error === undefined ? { result: input.result } : { error: input.error }),
+    actions: input.actions,
+    landed: true,
+    // The revision makes the landing claim checkable: a restart can compare it
+    // with the live project instead of trusting the marker.
+    landedRevision: revisionOf(landed),
+  }).catch(() => undefined);
 }
 
 function beginTerminal(turn: AgentTurn, input: ServerRunTerminal): void {
@@ -269,9 +244,14 @@ async function finalizeCompletedTurn(
   try {
     committed = await commitPersistentOperations(turn);
   } catch (error) {
+    const summary = error instanceof Error ? error.message : String(error);
+    turn.state.setMessages((messages) => [
+      ...messages,
+      { role: 'error', text: t('Agent 已停止，但素材池改动提交失败：{summary}', { summary }) },
+    ]);
     await settleServerRun(turn.projectId, input.runId, {
       status: 'failed',
-      summary: error instanceof Error ? error.message : String(error),
+      summary,
     });
     return 'finalized';
   }
@@ -284,7 +264,31 @@ async function finalizeCompletedTurn(
   }
   turn.persistentOps = [];
   turn.persistentBeforeDoc = null;
+  if (turn.liveEdits && turn.ops.length) await landProposedOperations(turn);
+  finalizeRunSession(turn);
   if (!turn.ops.length) {
+    // A run may legitimately end with no proposed edits (pure reads, or only
+    // pool imports committed above). toolCallCount counts only tools that
+    // contributed proposal operations, so a non-zero count here means their
+    // ops failed to survive to settle time — surface it instead of showing
+    // the model's success reply while the timeline stays empty.
+    if (turn.toolCallCount > 0) {
+      // Mutating tools executed successfully, but no proposal operations
+      // survived to settle time. Settling "completed" here would show the
+      // model's success reply while the timeline stays empty — surface it.
+      turn.state.setMessages((messages) => [
+        ...messages,
+        {
+          role: 'error',
+          text: t('Agent 已完成运行，但本次编辑未被记录为可应用的操作（提案为空），时间线未改动。请重试，或打开运行检查器查看详情。'),
+        },
+      ]);
+      await settleServerRun(turn.projectId, input.runId, {
+        status: 'failed',
+        summary: 'server run completed with no recorded proposal operations',
+      });
+      return 'finalized';
+    }
     await settleServerRun(turn.projectId, input.runId, {
       status: 'completed',
       summary: input.assistantText || 'server run completed',
@@ -295,9 +299,14 @@ async function finalizeCompletedTurn(
   try {
     proposal = await createPendingProposal(turn, undefined, false);
   } catch (error) {
+    const summary = error instanceof Error ? error.message : String(error);
+    turn.state.setMessages((messages) => [
+      ...messages,
+      { role: 'error', text: t('Agent 已停止，但提案生成失败，编辑未应用：{summary}', { summary }) },
+    ]);
     await settleServerRun(turn.projectId, input.runId, {
       status: 'failed',
-      summary: error instanceof Error ? error.message : String(error),
+      summary,
     });
     return 'finalized';
   }
@@ -326,7 +335,12 @@ async function resolveTerminalDisposition(
     });
     return 'waiting_approval';
   }
-  if (input.status === 'awaiting_user') {
+  // A run that ends with a follow-up question still owns its recorded edits:
+  // dropping them here settled "completed" while the model reported success
+  // and the timeline stayed empty. Only question-only runs settle directly;
+  // runs with recorded work go through the same proposal path as completed.
+  const hasPendingWork = turn.ops.length > 0 || turn.persistentOps.length > 0;
+  if (input.status === 'awaiting_user' && !hasPendingWork) {
     turn.completionStatus = 'awaiting_user';
     await settleServerRun(turn.projectId, input.runId, {
       status: 'completed',
@@ -334,7 +348,7 @@ async function resolveTerminalDisposition(
     });
     return 'finalized';
   }
-  if (input.status !== 'completed') {
+  if (input.status !== 'completed' && input.status !== 'awaiting_user') {
     turn.completionStatus = input.status === 'cancelled' ? 'aborted' : 'failed';
     await settleServerRun(turn.projectId, input.runId, {
       status: turn.completionStatus,

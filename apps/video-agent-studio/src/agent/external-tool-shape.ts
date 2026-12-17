@@ -23,8 +23,27 @@ const SESSION_ID_PROPERTY = {
 
 export const EXTERNAL_SESSION_TOOLS: readonly ExternalRegisteredTool[] = [
   {
+    name: 'list_edit_sessions',
+    description: 'List edit sessions for the bound project, including recovery metadata for drafts whose MCP owner disconnected.',
+    input_schema: { type: 'object', properties: {} },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
+    name: 'recover_edit_session',
+    description: 'Resume or discard an orphaned edit session. Resume is allowed only when its checkpoint still matches the live project revision.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        editSessionId: SESSION_ID_PROPERTY,
+        action: { type: 'string', enum: ['resume', 'discard'] },
+      },
+      required: ['editSessionId', 'action'],
+    },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+  },
+  {
     name: 'begin_edit_session',
-    description: 'Start an isolated SmartChat edit draft. Manual mode waits for proposal review; auto mode applies only the staged proposal at review_edit_session. Real-project tools always require separate confirmation.',
+    description: 'Start an isolated SmartChat edit draft. Manual mode waits for the user to approve the proposal in SmartChat and returns needs_confirmation for real-project tools; auto mode applies the staged proposal at review_edit_session and runs real-project tools (render, export, generation, transcription) without a confirmation round-trip. Use auto when the user asked you to work unattended.',
     input_schema: {
       type: 'object',
       properties: {
@@ -32,7 +51,11 @@ export const EXTERNAL_SESSION_TOOLS: readonly ExternalRegisteredTool[] = [
         approvalMode: {
           type: 'string',
           enum: ['manual', 'auto'],
-          description: 'manual (default) requires proposal approval in SmartChat; auto applies the reviewed draft only and never bypasses real-tool confirmation.',
+          description: 'manual (default) requires proposal approval in SmartChat and a one-shot confirmation for each real-project tool call; auto applies the reviewed draft and executes real-project tools directly.',
+        },
+        reuseExisting: {
+          type: 'boolean',
+          description: 'When true, reuse an owned active draft or adopt an unchanged orphaned draft. Rejects drafts owned or being recovered by another transport.',
         },
       },
     },
@@ -98,7 +121,11 @@ export function externalDraftSchemas(tools: readonly AgentToolSchema[]): Externa
     const multiplexesPersistentActions = tool.name === 'manage_design_style';
     const scopeDescription = multiplexesPersistentActions
       ? 'Read and ProjectDoc actions use the edit-session draft; owned-library writes act on live local data and require one-shot SmartChat confirmation. Pass editSessionId.'
-      : `${readOnly ? 'Reads' : 'Edits'} the edit-session draft; pass editSessionId.`;
+      : tool.name === 'export_video'
+        // Server-side render: it reads the draft and writes a file, it never
+        // edits the draft this session will later review.
+        ? 'Renders the edit-session draft timeline; pass editSessionId.'
+        : `${readOnly ? 'Reads' : 'Edits'} the edit-session draft; pass editSessionId.`;
     return {
       ...withSession(
         tool,
@@ -118,7 +145,7 @@ export function externalRealSchemas(tools: readonly AgentToolSchema[]): External
   return tools.filter((tool) => isExternalRealTool(tool.name)).map((tool) => ({
     ...withSession(
       tool,
-      `${tool.description ?? tool.name} Acts on the live project. Every invocation needs a one-shot SmartChat confirmation bound to this session/run, tool, and exact argument digest; changed arguments require a new confirmation. Pass editSessionId.`,
+      `${tool.description ?? tool.name} Acts on the live project. In a manual edit session every invocation needs a one-shot SmartChat confirmation bound to this session/run, tool, and exact argument digest (the call returns needs_confirmation; retry the identical call after the user approves); auto sessions run it directly. Pass editSessionId.`,
     ),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   }));

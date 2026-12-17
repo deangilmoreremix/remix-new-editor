@@ -9,6 +9,9 @@ import { extractBlobContactSheet, extractBlobImagePreview, isBlobishSrc } from '
 import { prepareBrowserRenderSnapshots } from './renderSnapshotMedia';
 import { resolveTimeline } from './timeline-target';
 import { maybeDescribeFramesResult } from '../vision';
+import { allTimelineCutTimesSeconds } from '../../export/quality';
+import { framePage, finishFramePage, type FramePage } from './frame-sampling';
+import { MAX_FRAMES, pickFrames } from './frames-pick';
 
 // view_timeline_frames + view_asset_frames provide visual inspection tools.
 //
@@ -22,7 +25,6 @@ import { maybeDescribeFramesResult } from '../vision';
 
 type Args = Record<string, unknown>;
 
-const MAX_FRAMES = 8;
 /** Default sample count for a broad media scan. */
 const DEFAULT_ASSET_SCAN = 6;
 const DEFAULT_TIMELINE_SCAN = 4;
@@ -43,44 +45,6 @@ export function explicitSourceTimesMs(args: Args, fps: number): number[] | undef
   return normalized?.length ? normalized : undefined;
 }
 
-/** Midpoints of n equal blocks in [0, total). */
-function evenMidpoints(total: number, count: number): number[] {
-  const n = Math.max(1, Math.min(MAX_FRAMES, Math.round(count)));
-  const t = Math.max(1, total);
-  return Array.from({ length: n }, (_, i) => Math.round(((i + 0.5) / n) * t));
-}
-
-/** Resolve which frames to render: sourceTimesMs → frames → seconds → range midpoints → full midpoints. */
-function pickFrames(
-  args: Args,
-  total: number,
-  fps: number,
-  defaultCount: number,
-): number[] {
-  let frames: number[];
-  if (Array.isArray(args.sourceTimesMs) && args.sourceTimesMs.length) {
-    frames = args.sourceTimesMs.map((ms) => Math.round((Number(ms) / 1000) * fps));
-  } else if (Array.isArray(args.frames) && args.frames.length) {
-    frames = args.frames.map(Number);
-  } else if (Array.isArray(args.seconds) && args.seconds.length) {
-    frames = args.seconds.map((s) => Math.round(Number(s) * fps));
-  } else {
-    const fromS = typeof args.fromSeconds === 'number' ? args.fromSeconds : null;
-    const toS = typeof args.toSeconds === 'number' ? args.toSeconds : null;
-    const count = Math.max(1, Math.min(MAX_FRAMES, Math.round(Number(args.count) || defaultCount)));
-    if (fromS != null && toS != null && toS > fromS) {
-      const fromF = Math.max(0, Math.round(fromS * fps));
-      const toF = Math.min(total, Math.round(toS * fps));
-      const span = Math.max(1, toF - fromF);
-      frames = evenMidpoints(span, count).map((f) => fromF + f);
-    } else {
-      frames = evenMidpoints(total, count);
-    }
-  }
-  return [...new Set(
-    frames.map((f) => Math.max(0, Math.min(Math.max(0, total - 1), Math.round(f)))),
-  )].slice(0, MAX_FRAMES);
-}
 /** Clamp source-coordinate arguments to a half-open visible source window. */
 export function constrainSourceFrameArgs(
   args: Args,
@@ -121,7 +85,7 @@ interface AssetFrameTarget {
   sourceWindow: SourceFrameWindow;
 }
 
-function resolveAssetFrameTarget(args: Args, ctx: AgentContext): AssetFrameTarget | { error: string } {
+export function resolveAssetFrameTarget(args: Args, ctx: AgentContext): AssetFrameTarget | { error: string } {
   const assetQuery = typeof args.assetId === 'string' ? args.assetId.trim() : '';
   const itemQuery = typeof args.itemId === 'string' ? args.itemId.trim() : '';
   if (!assetQuery && !itemQuery) {
@@ -130,7 +94,7 @@ function resolveAssetFrameTarget(args: Args, ctx: AgentContext): AssetFrameTarge
   const doc = ctx.getDoc();
   let base: Timeline;
   try {
-    base = resolveTimeline(ctx, typeof args.timelineId === 'string' ? args.timelineId : undefined);
+    base = resolveTimeline(ctx, typeof args.timelineId === 'string' && args.timelineId !== 'active' ? args.timelineId : undefined);
   } catch (error) {
     return { error: error instanceof Error ? error.message : String(error) };
   }
@@ -231,17 +195,22 @@ async function renderStills(
   note: string,
   project?: ProjectDoc,
   timelineId?: string,
+  page?: FramePage,
 ): Promise<ImagePayload | { error: string }> {
   let prepared: Awaited<ReturnType<typeof prepareBrowserRenderSnapshots>> | undefined;
   try {
     prepared = await prepareBrowserRenderSnapshots({ state, project, timelineId });
+    // Bound the render so a composition that never settles (very large source
+    // images, a stuck decoder) returns an error instead of pinning the agent
+    // call; the server's request-abort binding stops the render too.
     const res = await fetch('/render-still', {
       method: 'POST',
+      signal: AbortSignal.timeout(renderStillBudgetMs(frames.length)),
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         state: prepared.state,
         frames,
-        grid: true,
+        grid: page?.grid ?? true, longEdge: page?.resolution,
         fps: prepared.state.fps,
         ...(prepared.project && timelineId ? { project: prepared.project, timelineId } : {}),
       }),
@@ -257,10 +226,21 @@ async function renderStills(
     };
     return packImages(data.frames, data.gridBase64, note, { renderedBy: data.renderedBy ?? 'remotion' });
   } catch (e) {
+    if (e instanceof DOMException && e.name === 'TimeoutError') {
+      return {
+        error: `render-still timed out after ${Math.round(renderStillBudgetMs(frames.length) / 1000)}s for ${frames.length} frame(s). `
+          + 'Request fewer frames per call; very large source images (e.g. >4K photos) render slowly, so downscale them before placing them.',
+      };
+    }
     return { error: `render-still 请求失败: ${e instanceof Error ? e.message : String(e)}` };
   } finally {
     await prepared?.cleanup();
   }
+}
+
+/** Time budget for one /render-still request: 60s plus 15s per frame, capped at 4 minutes. */
+export function renderStillBudgetMs(frameCount: number): number {
+  return Math.min(240_000, 60_000 + Math.max(1, frameCount) * 15_000);
 }
 
 /** Fast path: ffmpeg contact sheet for uploaded video masters. */
@@ -270,12 +250,13 @@ async function extractAssetContactSheet(
   asset: MediaAsset,
   fps: number,
   metadata: Pick<ImagePayload, 'coordinateSpace' | 'assetId' | 'itemId' | 'sourceWindow'>,
+  page?: FramePage,
 ): Promise<ImagePayload | { error: string } | null> {
   if (!src.startsWith('/media/uploads/')) return null;
   if (asset.kind !== 'video' && asset.kind !== 'gif') return null;
 
-  const body: Record<string, unknown> = { src };
-  const sourceTimesMs = explicitSourceTimesMs(args, fps);
+  const body: Record<string, unknown> = { src, resolution: page?.resolution, individual: page && !page.grid };
+  const sourceTimesMs = page?.times ?? explicitSourceTimesMs(args, fps);
   if (sourceTimesMs) {
     body.sourceTimesMs = sourceTimesMs;
   } else {
@@ -295,6 +276,7 @@ async function extractAssetContactSheet(
       return null;
     }
     const data = (await res.json()) as {
+      samples?: { timeMs: number; base64: string }[];
       base64?: string;
       sampleCount?: number;
       sourceTimesMs?: number[];
@@ -302,6 +284,11 @@ async function extractAssetContactSheet(
       renderedBy?: string;
       note?: string;
     };
+    if (data.samples?.length) {
+      const images = data.samples.map(s => ({ frame: Math.round(s.timeMs * fps / 1000), base64: s.base64 }));
+      return packImages(images, undefined, '', { ...metadata, renderedBy: 'ffmpeg',
+        sourceTimesMs: data.samples.map(s => s.timeMs) });
+    }
     if (!data.base64) return null;
     const labels = data.labels ?? [];
     const labelLine = labels.length
@@ -367,9 +354,11 @@ function assetPreviewState(base: TimelineState, asset: MediaAsset, track: TrackI
 async function viewTimelineFrames(args: Args, ctx: AgentContext): Promise<unknown> {
   let state: Timeline;
   let total: number;
-  const project = ctx.getDoc();
+  let project = ctx.getDoc();
   try {
-    state = resolveTimeline(ctx, typeof args.timelineId === 'string' ? args.timelineId : undefined);
+    state = resolveTimeline(ctx, typeof args.timelineId === 'string' && args.timelineId !== 'active' ? args.timelineId : undefined);
+    if (state.id === project.activeTimelineId) state = resolveTimeline(ctx);
+    project = { ...project, timelines: project.timelines.map(t => t.id === state.id ? state : t) };
     total = resolveTimelineRenderPlan(project, state.id).durationInFrames;
   } catch (error) {
     return { error: error instanceof Error ? error.message : String(error) };
@@ -377,9 +366,17 @@ async function viewTimelineFrames(args: Args, ctx: AgentContext): Promise<unknow
   if (total <= 0 || !state.items.length) {
     return { error: 'timeline is empty — nothing to render' };
   }
-  const frames = pickFrames(args, total, state.fps, DEFAULT_TIMELINE_SCAN);
+  const cuts = args.cuts ? [...new Set(allTimelineCutTimesSeconds(state).flatMap(time => {
+    const frame = Math.round(time * state.fps);
+    return [frame - 1, frame];
+  }))].sort((a, b) => a - b) : undefined;
+  const page = framePage(args, state.fps, 0, total, DEFAULT_TIMELINE_SCAN, cuts, undefined, true);
+  const frames = page ? [...new Set(page.frames)] : pickFrames(args, total, state.fps, DEFAULT_TIMELINE_SCAN);
+  if (!frames.length) return { note: 'No visible cuts in this interval.', frames: [] };
   const note = `时间线「${state.name}」${frames.length} 帧（绝对时间线坐标 f${frames.join(', f')}，共 ${total} @${state.fps}fps）——目标时间线草稿合成画面（含未提交编辑）`;
-  const rendered = await renderStills(state, frames, note, project, state.id);
+  const rendered = await renderStills(state, frames, note, project, state.id, page);
+  if (page && !('error' in rendered)) return { ...finishFramePage(rendered, page, state.fps),
+    coordinateSpace: 'timeline', timelineId: state.id };
   return 'error' in rendered
     ? rendered
     : { ...rendered, coordinateSpace: 'timeline', timelineId: state.id };
@@ -405,8 +402,11 @@ async function viewAssetFrames(args: Args, ctx: AgentContext): Promise<unknown> 
     ? `item ${item.id} 可见源窗口 [${sourceWindow.startFrame}, ${sourceWindow.endFrame})`
     : `完整源窗口 [${sourceWindow.startFrame}, ${sourceWindow.endFrame})`;
 
+  const page = framePage(args, fps, sourceWindow.startFrame, sourceWindow.endFrame,
+    asset.kind === 'video' || asset.kind === 'gif' ? DEFAULT_ASSET_SCAN : 1, undefined,
+    explicitSourceTimesMs(constrainedArgs, fps));
   // Upload-in-progress placeholder: sample from blob: in the browser (no server path yet).
-  if (isBlobishSrc(asset.src)) {
+  if (!page && isBlobishSrc(asset.src)) {
     if (asset.kind === 'image' || asset.kind === 'svg') {
       const base64 = await extractBlobImagePreview(asset.src);
       if (base64) {
@@ -459,9 +459,10 @@ async function viewAssetFrames(args: Args, ctx: AgentContext): Promise<unknown> 
       constrainedArgs,
       asset,
       fps,
-      metadata,
+      metadata, page,
     );
     if (sheet && !('error' in sheet)) {
+      if (page) return finishFramePage(sheet, page, fps);
       return { ...sheet, note: `${sheet.note} · ${windowNote}` };
     }
   }
@@ -469,7 +470,7 @@ async function viewAssetFrames(args: Args, ctx: AgentContext): Promise<unknown> 
   const track = defaultTrackId(base, 'video');
   if (!track) return { error: 'no video track to render the asset preview on' };
   const total = Math.max(1, asset.durationInFrames);
-  const frames = pickFrames(
+  const frames = page ? [...new Set(page.frames)] : pickFrames(
     constrainedArgs,
     total,
     fps,
@@ -477,16 +478,17 @@ async function viewAssetFrames(args: Args, ctx: AgentContext): Promise<unknown> 
   );
   const state = assetPreviewState(base, asset, track);
   const note = `源资产「${asset.name}」${frames.length} 帧（源坐标 f${frames.join(', f')}，共 ${total}）——单独预览，未合成到时间线 · ${windowNote}`;
-  const rendered = await renderStills(state, frames, note);
+  const rendered = await renderStills(state, frames, note, undefined, undefined, page);
+  if (page && !('error' in rendered)) return { ...finishFramePage(rendered, page, fps), ...metadata };
   return 'error' in rendered ? rendered : { ...rendered, ...metadata };
 }
 
 export async function execFramesTool(name: string, args: Args, ctx: AgentContext): Promise<unknown> {
-  const result = name === 'view_timeline_frames'
-    ? await viewTimelineFrames(args, ctx)
+  const result = await (name === 'view_timeline_frames'
+    ? viewTimelineFrames(args, ctx)
     : name === 'view_asset_frames'
-      ? await viewAssetFrames(args, ctx)
-      : { error: `unknown tool ${name}` };
+      ? viewAssetFrames(args, ctx)
+      : Promise.resolve({ error: `unknown tool ${name}` })).catch(error => ({ error: String(error) }));
   return await maybeDescribeFramesResult(
     result,
     name === 'view_asset_frames' ? 'asset-frames' : 'timeline-frames',

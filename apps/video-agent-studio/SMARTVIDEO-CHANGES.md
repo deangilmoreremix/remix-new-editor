@@ -28,7 +28,7 @@ SmartVideo as **SmartChat**. It is otherwise upstream. Every file SmartVideo edi
 |---|---|
 | `src/components/Dashboard.tsx` | The upstream-release banner ("OpenChatCut vX is available… visit the project repository") is no longer mounted. SmartChat updates ship with SmartVideo. |
 | `src/i18n/locale.ts` | SmartChat opens in English for everyone. The default no longer follows the browser language (upstream switched to Chinese, Italian or Russian from `navigator.language`); a language chosen in Settings is still remembered. The agent replies in the UI language, so it answers in English by default. |
-| `src/i18n/dict/en/chat.ts` | English summaries for three built-in skills (Livestream to Clips, News Rough Cut, Skill Creator) that showed Chinese in the Skills tab. |
+| `src/i18n/dict/en/chat.ts` | English summaries for four built-in skills (Livestream to Clips, News Rough Cut, Skill Creator, Cut Review) that showed Chinese in the Skills tab. |
 | `src/app/appShell.ts`, `src/app/appShell.verify.ts` | The seeded demo project is named "Sample Project" (was `示例工程`). |
 | Product name "OpenChatCut" → "SmartChat" | Every user-facing occurrence in `src/`, `server/` and `shared/` (UI strings, i18n dictionary keys and values in en/it/ru/zh, the agent system prompt, the bundled skills' text, the Codex/MCP runtime prompts and error messages, the mobile-upload page, FCPXML event/title names) and in `assets/agent/openchatcut-tool-schemas.json` (the generated server tool catalog, still passes `npm run verify:server-tool-catalog`). The matching `*.verify.ts` assertions were updated with it. |
 | `src/persist/projectStore.ts` | New projects get English names ("Quiet Prism", "Light Dome") from English word lists; upstream's lists were Chinese, so every new project was named in Chinese. |
@@ -56,18 +56,45 @@ Copied unchanged from upstream OpenChatCut, only the files our code references:
 Check the licences of the music, speech sample and caption fonts before shipping them in a commercial product; they come
 from upstream's repository and were not reviewed here.
 
+## Upgrade to upstream 0.2.18
+
+The vendored tree was moved from upstream 0.2.13 to 0.2.18 (upstream commit `b9826ab`) with a three-way merge, taking
+upstream's side everywhere and then re-applying every SmartVideo change listed in this file. What differs from a plain
+upstream 0.2.18 checkout:
+
+| File | Change |
+|---|---|
+| `src/export/browserExport.ts` | `licenseKey: 'free-license'` passed to `renderMediaOnWeb` (Remotion's free licence, for companies of up to three people). Remotion's licence terms must be re-checked if the team grows past three. |
+| `src/i18n/locale.ts`, `src/app/appShell.ts`, `server/media-binaries.ts` | The English-default, "Sample Project" and `usableBinary()` changes listed above, re-applied on top of 0.2.18. |
+| `src/agent/serverRun*.ts`, `src/agent/useAgentRun.ts`, `src/i18n/dict/en/agentRun.ts` (new), `src/i18n/dict/en/index.ts` | About 60 agent-run status and error messages (paused task, recovery, re-check, save failures, the Ralph loop) were hard-coded Chinese that bypassed `t()`, so an English user saw them whenever a run paused or failed. They now go through `t()` with English entries in `agentRun.ts`. `PAUSED_RUN_NOTICE` became the function `pausedRunNotice()` and `RUN_SESSION_PLACEHOLDER` became `runSessionPlaceholder()`, so they follow the active language. |
+| `src/i18n/dict/en/chat.ts`, `src/i18n/dict/en/settings.ts` | English for the new "Cut Review" skill summary and for the `智聊` skin name (the merge had dropped the latter). |
+| `package.json` | `server/render-crash-guard.verify.ts` added to the end of `test:serial`. |
+| `tsconfig.app.json`, `tsconfig.node.json` | `src/agent/external-edit-session.verify.ts` and `cli/cli.verify.ts` are excluded. They import `*.check.ts` helper files that upstream's `.gitignore` hides and never committed, so they cannot compile (an upstream defect). |
+| `scripts/build-cli.mjs`, `scripts/sync-shader-sources.mjs`, `scripts/whisper-darwin.mjs` | Added with `git add -f`: upstream's `/scripts/*` ignore rule hides them from a plain `git add`. |
+| `Dockerfile`, `docker/entrypoint.sh`, `docker-compose.yml`, `.dockerignore` | New in upstream 0.2.18, copied unchanged. They match this version and are the starting point for hosting. |
+| `.github/ISSUE_TEMPLATE/*`, `.github/workflows/*` (remix copy only) | Refreshed to upstream 0.2.18 so the version-sync checks agree. They sit in a subfolder, so GitHub does not run them, and SmartVideo builds on Netlify only. The OpenHiggsBolt copy has no `.github`. |
+| `scripts/verify-gate-coverage.verify.mjs` | Skips the CI-workflow assertions when `.github/workflows/ci.yml` is absent; exempts `src/i18n/dict/it/settings.ts` (509 lines, pure data) and `server/key-probes.ts` (503 lines upstream) from the 500-line ceiling. |
+| `scripts/issue-template-version.verify.mjs` | Skips itself when the issue templates are absent. |
+| `server/keystore.verify.ts`, `server/key-probes.verify.ts`, `src/agent/ai-sdk.verify.ts`, `src/theme-tokenization.verify.ts` | Upstream's own expectation lists had drifted from its source at 0.2.18 (12 routing names, 4 decision-service probe pages, the OpenAI default model, one logo-backing colour). The lists now match the source. |
+| `server/mobile-upload-service.verify.ts` | Brand assertions changed from "OpenChatCut" to "SmartChat". |
+
+Checks that still fail here, and why:
+
+- `cli/cli.verify.ts`, `server/external-agent/offline-runtime.verify.ts`, `src/agent/external-edit-session.verify.ts`:
+  import `*.check.*` files that exist nowhere in upstream's history (see the tsconfig row above).
+- `server/plugins/hf-proxy.verify.ts`: needs live access to ModelScope, which the build sandbox blocks.
+
+These pass once the sandbox is taken out of the way: `desktop/embedded-project-store-http.verify.ts` (the in-process
+server routes the test's own requests through the system proxy; passes with the proxy variables unset),
+`server/mcp-token.verify.ts` (fails only when run as root; passes as an ordinary user) and
+`server/plugins/normalize-media.verify.ts` (needs `FFMPEG_PATH` / `FFPROBE_PATH`).
+
 ## Known gaps (not fixed here)
 
-- Upstream is newer than this snapshot (this tree is 0.2.13, upstream was 0.2.18 when checked): about 420 source files
-  (agent-run recovery, Claude Code integration, an AAC encoder-delay fix, new icons and sound effects) are not here.
-  Taking them is a version upgrade of the whole editor, not a gap fix, so it was not done.
-- `LA is not a function` appears in the browser console during export in browsers with no native AAC encoder
-  (Chromium, Linux Chrome). It comes from `@mediabunny/aac-encoder` (pinned exactly by `@remotion/web-renderer`): a
-  `flush` message reaches a WASM worker that never initialised its encoder. The exported audio is complete and the export
-  finishes, so it is harmless; it is not patched here.
 - Hosting needs `ffmpeg` and `ffprobe` (the bundled binaries are skipped when absent), Chrome for server-side Remotion,
   and Node 24. Exports that write to disk (FCPXML media paths, JianYing drafts) refer to the server's own filesystem,
   so on a hosted server they are not usable from a user's machine.
-- `npm install` pulls 28 packages whose lockfile URLs point at `registry.npmmirror.com`. On a network that cannot reach
+- `npm install` pulls 3 packages whose lockfile URLs point at `registry.npmmirror.com`. On a network that cannot reach
   that host, use `npm install --replace-registry-host=always`.
-- `package.json` asks for Node 24; checks here ran on Node 22 (typecheck, i18n and skin gates, and the production build pass).
+- `package.json` asks for Node 24 (upstream 0.2.18 requires >= 24.22.1); the checks and builds in this file ran on Node 24.24.
+- The upstream 0.2.18 export dialog and the new skills were checked with a mock OpenAI-compatible model (plain reply and a tool-call round trip). Replies from real models were not tested.

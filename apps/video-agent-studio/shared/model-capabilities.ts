@@ -1,8 +1,9 @@
 import modelsDevCatalog from '../assets/model-capabilities/models-dev.json' with { type: 'json' };
 import { LLM_PROVIDER_PRESETS, type LlmProvider } from './llm-providers.js';
+import { filterSelectableModels } from './model-retirements.js';
 
 export const MODEL_CAPABILITY_OVERRIDES_KEY = 'AGENT_MODEL_CAPABILITY_OVERRIDES';
-export type ModelBackend = 'api' | 'codex';
+export type ModelBackend = 'api' | 'codex' | 'copilot' | 'claude-code';
 export type ModelCapabilitySource = 'catalog' | 'provider-fallback' | 'settings-override';
 
 export interface ModelIdentity {
@@ -34,6 +35,7 @@ export interface ModelCapabilityOverride extends ModelIdentity {
   readonly maxOutputTokens?: number;
   readonly supportsTools?: boolean;
   readonly supportsImages?: boolean;
+  readonly allowAudioInput?: boolean;
   readonly supportsReasoning?: boolean;
   readonly reasoningEfforts?: readonly string[];
   readonly defaultReasoningEffort?: string;
@@ -56,7 +58,7 @@ const MAX_CAPABILITY_TOKENS = 4_000_000;
 const EFFORT_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 const CAPABILITY_FIELDS = [
   'contextWindowTokens', 'maxInputTokens', 'maxOutputTokens', 'supportsTools',
-  'supportsImages', 'supportsReasoning', 'reasoningEfforts', 'defaultReasoningEffort',
+  'supportsImages', 'allowAudioInput', 'supportsReasoning', 'reasoningEfforts', 'defaultReasoningEffort',
 ] as const;
 const ALLOWED_FIELDS = new Set(['backend', 'provider', 'modelId', ...CAPABILITY_FIELDS]);
 const PROVIDERS = new Set<string>(LLM_PROVIDER_PRESETS.map((preset) => preset.id));
@@ -68,14 +70,38 @@ const PROVIDERS = new Set<string>(LLM_PROVIDER_PRESETS.map((preset) => preset.id
 // override them in the capability editor.
 const UNKNOWN_CONTEXT_TOKENS = 409_600;
 const UNKNOWN_OUTPUT_TOKENS = 65_536;
+// Claude Code CLI caps output below the raw API ceiling the catalog records:
+// a real `claude -p --model sonnet` turn reports maxOutputTokens 64000 in its
+// result event, where the catalog lists 128000 for claude-sonnet-5/opus-5.
+// Everything else (1M context, tools, images, reasoning efforts) is correct in
+// the catalog, so only the output cap is corrected here. User settings
+// overrides still win — these are consulted only when the user has none.
+const CLAUDE_CODE_MAX_OUTPUT_TOKENS = 64_000;
+const CLAUDE_CODE_BUILTIN_OVERRIDES: readonly ModelCapabilityOverride[] = [
+  'claude-sonnet-5', 'claude-opus-5', 'claude-haiku-4-5',
+].map((modelId) => ({
+  backend: 'claude-code' as const,
+  provider: 'anthropic' as LlmProvider,
+  modelId,
+  maxOutputTokens: CLAUDE_CODE_MAX_OUTPUT_TOKENS,
+}));
 const catalogProviders = modelsDevCatalog.providers as unknown as Partial<
   Record<LlmProvider, Readonly<Record<string, CatalogModel>>>
 >;
 
-/** The xAI subscription provider shares the xai catalog entries. */
-function catalogProviderId(provider: LlmProvider): LlmProvider {
+/** Subscription and gateway models reuse their known upstream catalog entries. */
+function catalogProviderId(provider: LlmProvider, modelId?: string): LlmProvider {
+  // Gateways with namespaced/custom ids resolve to the upstream provider that owns the model.
+  if ((provider === 'cheaperinference' || provider === 'api-route' || provider === 'opper') && modelId) {
+    const providers = [copilotProviderForModel(modelId), ...Object.keys(catalogProviders) as LlmProvider[]];
+    // Exact ids win over snapshot prefixes, including non-Copilot model families.
+    return providers.find((id) => catalogProviders[id]?.[modelId])
+      ?? providers.find((id) => Object.keys(catalogProviders[id] ?? {}).some((base) => modelId.startsWith(`${base}-`)))
+      ?? provider;
+  }
   return provider === 'xai-oauth' ? 'xai' : provider;
 }
+
 
 type OverridePatch = Partial<Omit<ModelCapabilityOverride, keyof ModelIdentity>>;
 
@@ -97,9 +123,14 @@ function parseIdentity(value: Record<string, unknown>): ModelIdentity {
   const backend = value.backend;
   const provider = value.provider;
   const modelId = typeof value.modelId === 'string' ? value.modelId.trim() : '';
-  if (backend !== 'api' && backend !== 'codex') throw new Error('Invalid model capability backend.');
+  if (backend !== 'api' && backend !== 'codex' && backend !== 'copilot' && backend !== 'claude-code') {
+    throw new Error('Invalid model capability backend.');
+  }
   if (typeof provider !== 'string' || !PROVIDERS.has(provider)) throw new Error('Invalid model capability provider.');
   if (backend === 'codex' && provider !== 'openai') throw new Error('Codex capabilities require the OpenAI provider.');
+  if (backend === 'claude-code' && provider !== 'anthropic') {
+    throw new Error('Claude Code capabilities require the Anthropic provider.');
+  }
   if (!modelId || modelId.length > 256 || [...modelId].some((ch) => {
     const code = ch.charCodeAt(0);
     return code < 0x20 || code === 0x7f;
@@ -140,6 +171,7 @@ function parseOverride(value: unknown): ModelCapabilityOverride {
   if (context !== undefined && input !== undefined && input > context) throw new Error('Model input limit exceeds its context window.');
   if (context !== undefined && output !== undefined && output > context) throw new Error('Model output limit exceeds its context window.');
   const supportsTools = optionalBoolean(record.supportsTools, 'supportsTools');
+  const allowAudioInput = optionalBoolean(record.allowAudioInput, 'allowAudioInput');
   const supportsImages = optionalBoolean(record.supportsImages, 'supportsImages');
   const supportsReasoning = optionalBoolean(record.supportsReasoning, 'supportsReasoning');
   const efforts = parseEfforts(record.reasoningEfforts);
@@ -155,6 +187,7 @@ function parseOverride(value: unknown): ModelCapabilityOverride {
     ...(input ? { maxInputTokens: input } : {}),
     ...(output ? { maxOutputTokens: output } : {}),
     ...(supportsTools !== undefined ? { supportsTools } : {}),
+    ...(allowAudioInput !== undefined ? { allowAudioInput } : {}),
     ...(supportsImages !== undefined ? { supportsImages } : {}),
     ...(supportsReasoning !== undefined ? { supportsReasoning } : {}),
     ...(efforts ? { reasoningEfforts: efforts } : {}),
@@ -168,13 +201,17 @@ function identityKey(identity: ModelIdentity): string {
   return JSON.stringify([identity.backend, identity.provider, identity.modelId]);
 }
 
-export function parseModelCapabilityOverrides(raw: unknown): readonly ModelCapabilityOverride[] {
+export function parseModelCapabilityOverrides(
+  raw: unknown,
+  { ignoreUnavailableProviders = false }: { ignoreUnavailableProviders?: boolean } = {},
+): readonly ModelCapabilityOverride[] {
   if (raw === undefined || raw === null || raw === '') return [];
   if (typeof raw !== 'string' || new TextEncoder().encode(raw).byteLength > MAX_OVERRIDE_BYTES) throw new Error('Model capability overrides are too large.');
   let decoded: unknown;
   try { decoded = JSON.parse(raw); } catch { throw new Error('Model capability overrides must be valid JSON.'); }
   if (!Array.isArray(decoded) || decoded.length > MAX_OVERRIDE_RECORDS) throw new Error('Invalid model capability override list.');
-  const records = decoded.map(parseOverride);
+  const records = decoded.filter((record) => !ignoreUnavailableProviders
+    || typeof record?.provider !== 'string' || PROVIDERS.has(record.provider)).map(parseOverride);
   const keys = records.map(identityKey);
   if (new Set(keys).size !== keys.length) throw new Error('Duplicate model capability override.');
   return records.sort((a, b) => identityKey(a).localeCompare(identityKey(b)));
@@ -218,8 +255,17 @@ export function listVisionModels(
   provider: LlmProvider,
   configuredModel?: string,
 ): readonly string[] {
-  const catalog = catalogProviders[catalogProviderId(provider)] ?? {};
-  const ids = Object.keys(catalog).filter((id) => (catalog[id]?.input ?? []).includes('image'));
+  if (provider === 'cheaperinference' || provider === 'opper') {
+    return configuredModel && resolveModelCapabilities({ backend: 'api', provider, modelId: configuredModel }).supportsImages.value
+      ? [configuredModel] : [];
+  }
+  const catalog = catalogProviders[catalogProviderId(provider, configuredModel ?? (provider === 'api-route' ? 'gpt-5.5' : undefined))] ?? {};
+  // The catalog still lists models the provider has shut down (models.dev has no
+  // deprecation field), so the picker list drops them; a configured retired
+  // model is appended below and therefore stays visible rather than vanishing.
+  const ids = filterSelectableModels(
+    Object.keys(catalog).filter((id) => (catalog[id]?.input ?? []).includes('image')),
+  );
   if (ids.length === 0 && provider !== 'ollama' && provider !== 'lmstudio') return [];
   if (configuredModel && !ids.includes(configuredModel)) return [...ids, configuredModel];
   return ids;
@@ -228,10 +274,11 @@ export function listVisionModels(
 export function resolveModelCapabilities(
   identity: ModelIdentity,
   records: readonly ModelCapabilityOverride[] = [],
+  codexImageInput?: boolean,
 ): ModelCapabilities {
   // Snapshot model ids (e.g. qwen3.7-plus-2026-05-26) share the base model's
   // catalog entry: match exact first, then the longest `base-` prefix.
-  const catalog = catalogProviders[catalogProviderId(identity.provider)] ?? {};
+  const catalog = catalogProviders[catalogProviderId(identity.provider, identity.modelId)] ?? {};
   const model = catalog[identity.modelId]
     ?? (() => {
       const snapshotBase = Object.keys(catalog)
@@ -239,7 +286,12 @@ export function resolveModelCapabilities(
         .sort((a, b) => b.length - a.length)[0];
       return snapshotBase ? catalog[snapshotBase] : undefined;
     })();
-  const override = findModelCapabilityOverride(records, identity);
+  // User settings override wins; the built-in table only fills gaps.
+  const userOverride = findModelCapabilityOverride(records, identity);
+  const builtinOverride = findModelCapabilityOverride(CLAUDE_CODE_BUILTIN_OVERRIDES, identity);
+  const override = userOverride || builtinOverride
+    ? { ...builtinOverride, ...userOverride } as ModelCapabilityOverride
+    : undefined;
   const context = override?.contextWindowTokens !== undefined
     ? exact(override.contextWindowTokens, 'settings-override')
     : model?.contextWindowTokens
@@ -265,6 +317,7 @@ export function resolveModelCapabilities(
   const tools = override?.supportsTools !== undefined ? exact(override.supportsTools, 'settings-override')
     : typeof model?.supportsTools === 'boolean' ? exact(model.supportsTools, 'catalog') : fallback(false);
   const images = override?.supportsImages !== undefined ? exact(override.supportsImages, 'settings-override')
+    : identity.backend === 'codex' && codexImageInput !== undefined ? exact(codexImageInput, 'catalog')
     : model ? exact(model.input.includes('image'), 'catalog') : fallback(false);
   const reasoning = override?.supportsReasoning !== undefined ? exact(override.supportsReasoning, 'settings-override')
     : typeof model?.reasoning === 'boolean' ? exact(model.reasoning, 'catalog') : fallback(false);
@@ -276,4 +329,91 @@ export function resolveModelCapabilities(
     supportsTools: tools, supportsImages: images, supportsReasoning: reasoning,
     reasoningEfforts: efforts,
     ...(defaultEffort ? { defaultReasoningEffort: defaultEffort } : {}) };
+}
+
+/**
+ * Facts the Copilot runtime reports for one model via `client.listModels()`.
+ * These come from the Copilot service itself, so they outrank the bundled
+ * models.dev catalog and are recorded as exact rather than estimated.
+ */
+export interface CopilotModelFacts {
+  readonly contextWindowTokens: number | null;
+  readonly maxInputTokens: number | null;
+  readonly maxOutputTokens: number | null;
+  readonly supportsTools: boolean;
+  readonly supportsVision: boolean;
+  readonly reasoningEfforts: readonly string[];
+}
+
+/**
+ * Copilot serves models from several vendors behind one endpoint. Attributing
+ * each model id to its upstream provider keeps capability overrides and the
+ * vision-model picker working the same way they do for the `api` backend.
+ */
+export function copilotProviderForModel(modelId: string): LlmProvider {
+  const id = modelId.toLowerCase();
+  if (id.startsWith('claude')) return 'anthropic';
+  if (id.startsWith('gemini')) return 'gemini';
+  if (id.startsWith('grok')) return 'xai';
+  return 'openai';
+}
+
+export function resolveCopilotModelCapabilities(
+  identity: ModelIdentity,
+  facts: CopilotModelFacts,
+  records: readonly ModelCapabilityOverride[] = [],
+): ModelCapabilities {
+  const override = findModelCapabilityOverride(records, identity);
+  const reported = positiveInteger(facts.contextWindowTokens);
+  const context = override?.contextWindowTokens !== undefined
+    ? exact(override.contextWindowTokens, 'settings-override')
+    : reported
+      ? exact(reported, 'catalog')
+      : fallback(UNKNOWN_CONTEXT_TOKENS);
+  const reportedOutput = positiveInteger(facts.maxOutputTokens);
+  const outputValue = Math.min(
+    override?.maxOutputTokens ?? reportedOutput ?? UNKNOWN_OUTPUT_TOKENS,
+    context.value,
+  );
+  const output = override?.maxOutputTokens !== undefined
+    ? exact(outputValue, 'settings-override')
+    : reportedOutput
+      ? exact(outputValue, 'catalog')
+      : fallback(outputValue);
+  const reportedInput = positiveInteger(facts.maxInputTokens);
+  const inputValue = Math.min(
+    override?.maxInputTokens ?? reportedInput ?? Math.max(1, context.value - output.value),
+    context.value,
+  );
+  const input = override?.maxInputTokens !== undefined
+    ? exact(inputValue, 'settings-override')
+    : reportedInput
+      ? exact(inputValue, 'catalog')
+      : fallback(inputValue);
+  const tools = override?.supportsTools !== undefined
+    ? exact(override.supportsTools, 'settings-override')
+    : exact(facts.supportsTools, 'catalog');
+  const images = override?.supportsImages !== undefined
+    ? exact(override.supportsImages, 'settings-override')
+    : exact(facts.supportsVision, 'catalog');
+  const supportsReasoning = facts.reasoningEfforts.length > 0;
+  const reasoning = override?.supportsReasoning !== undefined
+    ? exact(override.supportsReasoning, 'settings-override')
+    : exact(supportsReasoning, 'catalog');
+  const efforts = override?.reasoningEfforts !== undefined
+    ? exact(override.reasoningEfforts, 'settings-override')
+    : exact(facts.reasoningEfforts, 'catalog');
+  const defaultEffort = override?.defaultReasoningEffort
+    ? exact(override.defaultReasoningEffort, 'settings-override')
+    : undefined;
+  return {
+    contextWindowTokens: context,
+    maxInputTokens: input,
+    maxOutputTokens: output,
+    supportsTools: tools,
+    supportsImages: images,
+    supportsReasoning: reasoning,
+    reasoningEfforts: efforts,
+    ...(defaultEffort ? { defaultReasoningEffort: defaultEffort } : {}),
+  };
 }

@@ -117,6 +117,7 @@ export default {
   '正在渲染': 'Rendering',
   '浏览器渲染中…': 'Rendering in browser…',
   'WebCodecs 浏览器加速': 'WebCodecs browser acceleration',
+  '浏览器快导卡住无进度': 'browser export stopped making progress',
   '切换兼容渲染…': 'Switching to compatibility renderer…',
   '浏览器快导不可用：{reason}，已切换兼容渲染': 'Browser fast export unavailable: {reason}. Switched to compatibility rendering.',
   '历史实测显示浏览器路径更快': 'Previous local exports measured the browser path as faster',
@@ -130,6 +131,8 @@ export default {
   '包含 WebGL 片段特效': 'Contains WebGL clip effects',
   '包含 WebGL 转场': 'Contains WebGL transitions',
   '浏览器快导暂不转换时间线帧率': 'Browser fast export cannot retime the timeline yet',
+  '浏览器编码器不支持此导出规格': "The browser's video encoder can't produce this export",
+  '浏览器快导未能完成': 'The browser export did not finish',
   '当前浏览器不支持此编码配置': 'This browser does not support the selected encoding settings',
   '浏览器快导失败': 'Browser fast export failed',
   '已取消导出': 'Export cancelled',
@@ -197,4 +200,5 @@ export default {
   '正在生成草稿…': 'Creating draft…',
   '自定义路径': 'Custom path',
   '草稿库路径': 'Draft store path',
+  '切换 WebCodecs…': 'Switching to WebCodecs…',
 } as Record<string, string>;

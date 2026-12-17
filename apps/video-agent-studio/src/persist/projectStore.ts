@@ -1,3 +1,6 @@
+export { loadProjectThumb, saveProjectThumb } from './projectThumbStore';
+export { flushChatWrites } from './chat-persist';
+import { flushChatWrites, resetChatWriteQueues, serializeChatWrite } from './chat-persist';
 import type { ProjectDoc, TimelineState } from '../editor/types';
 import type { LlmProvider } from '../../shared/llm-providers';
 import { CURRENT_PROJECT_VERSION } from '../../shared/project-version';
@@ -70,7 +73,7 @@ export const projectSaveCoordinator = new SaveCoordinator(persistProjectSnapshot
 export function resetProjectStoreMemory(): void {
   projectSaveCoordinator.reset();
   projectIndexCoordinator.reset();
-  chatWriteQueues.clear();
+  resetChatWriteQueues();
   resetSharedKvMemory();
   resetAgentSessionGenerationMemory();
 }
@@ -107,20 +110,7 @@ export type { ProjectMigrationOptions, ProjectMigrationProgress };
 const chatKey = (id: string, generation = 'legacy') => generation === 'legacy'
   ? `chat:${id}`
   : `agent-session-chat:${id}:${generation}`;
-const chatWriteQueues = new Map<string, Promise<void>>();
 const MAX_CHAT_SERVER_RUN_TURN_IDS = 256;
-
-
-function serializeChatWrite<T>(projectId: string, work: () => Promise<T>): Promise<T> {
-  const previous = chatWriteQueues.get(projectId) ?? Promise.resolve();
-  const run = previous.catch(() => undefined).then(work);
-  const settled = run.then(() => undefined, () => undefined);
-  chatWriteQueues.set(projectId, settled);
-  void settled.finally(() => {
-    if (chatWriteQueues.get(projectId) === settled) chatWriteQueues.delete(projectId);
-  });
-  return run;
-}
 
 export interface PersistedChat {
   messages: unknown[];
@@ -153,7 +143,7 @@ export async function loadChatResult(projectId: string): Promise<ChatLoadResult>
   let raw: unknown;
   let generation: Awaited<ReturnType<typeof currentAgentSessionGeneration>>;
   try {
-    await chatWriteQueues.get(projectId);
+    await flushChatWrites(projectId);
     generation = await currentAgentSessionGeneration(projectId);
     // The server store is authoritative after serverization (chat survives
     // origin/browser changes); kvGet falls back to local IndexedDB offline.
@@ -192,7 +182,7 @@ export function saveChat(projectId: string, chat: PersistedChat): Promise<void> 
       ...(priorIds.length ? { serverRunTurnIds: priorIds } : {}),
       sessionGeneration,
     });
-  });
+  }, () => saveChat(projectId, chat));
 }
 
 export function saveServerRunChat(
@@ -214,18 +204,14 @@ export function saveServerRunChat(
       throw new Error('Server run model history could not be persisted.');
     }
     return true;
-  });
-}
-
-export async function flushChatWrites(projectId: string): Promise<void> {
-  await chatWriteQueues.get(projectId);
+  }, () => saveServerRunChat(projectId, runId, chat));
 }
 
 export function clearChat(projectId: string): Promise<void> {
   return serializeChatWrite(projectId, async () => {
     const generation = await currentAgentSessionGeneration(projectId);
     await idbDel(chatKey(projectId, generation));
-  });
+  }, () => clearChat(projectId));
 }
 
 // ── Creative mode: which skill is active for a project.
@@ -416,21 +402,6 @@ export async function duplicateProject(id: string, name?: string): Promise<Proje
 }
 
 /** Soft-delete: hide from dashboard/list; data kept for restore_project. */
-// ── Project card poster frame cache (key=updatedAt, re-rendering will be invalidated as soon as the project changes) ──────────────────
-interface ProjectThumb {
-  key: number;
-  dataUrl: string;
-}
-
-export async function loadProjectThumb(id: string): Promise<ProjectThumb | null> {
-  const v = await idbGet<ProjectThumb>(`thumb:${id}`);
-  return v && typeof v.dataUrl === 'string' && typeof v.key === 'number' ? v : null;
-}
-
-export async function saveProjectThumb(id: string, key: number, dataUrl: string): Promise<void> {
-  await idbSet(`thumb:${id}`, { key, dataUrl });
-}
-
 export async function deleteProject(id: string): Promise<void> {
   await mutateProjectIndex((index) => {
     if (!index.some((meta) => meta.id === id)) return { next: null, value: undefined };

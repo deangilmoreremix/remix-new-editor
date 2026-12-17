@@ -1,6 +1,20 @@
 // EN dictionary (field fragmentation, key = Chinese original text). Data files are exempt from the upper limit of row count.
 // Override: components/settings/* + shortcuts/ShortcutsDialog + media/MediaCleanupDialog.
 export default {
+  '决策模型': 'Decision models',
+  '决策服务': 'Decision providers',
+  '当前决策服务': 'Active decision provider',
+  '可选增强。只使用左侧指定的服务，功能开关全局生效。未配置时保留原有剪辑流程。': 'Optional. Only the selected provider receives requests. Feature switches apply to all providers. Editing works without setup.',
+  '仅检查本地配置，不调用付费接口。': 'Checks local settings without making a paid request.',
+  '本地凭据已填写，未验证鉴权或消耗额度。': 'Credentials are present. No authentication test or paid request was made.',
+  '素材与口播检索': 'Asset and speech search',
+  '字幕翻译复查': 'Subtitle translation review',
+  '发布文案复查': 'Publishing copy review',
+  '检查配置': 'Check configuration',
+  '高光会发送候选文字稿、主题和筛选要求，精剪会发送当前片段文字稿。工具补选会发送本次请求或工具查询、工具名和简短用途。检索会发送查询、候选说明或口播片段，复查会发送字幕原译文或发布标题与简介。不上传音视频。': 'Highlights sends candidate transcripts, the topic and selection criteria. Speech cleanup sends the selected clip’s transcript. Tool suggestions send the current request or tool query, tool names and short descriptions. Searches send the query and descriptions or spoken excerpts. Reviews send subtitle pairs or the draft title and description. No audio or video is uploaded.',
+  '智能高光筛选': 'Highlight selection',
+  '口播精剪建议': 'Speech cleanup suggestions',
+  'Agent 工具补选': 'Additional Agent tool suggestions',
   '当前版本号：{version}': 'Current version: {version}',
   '检查更新': 'Check for updates',
   '检查中…': 'Checking…',
@@ -36,6 +50,27 @@ export default {
   '增强工具': 'Power Tools',
   '沙箱执行': 'Sandbox Execution',
   '网页抓取': 'Web Scraping',
+  '网页搜索提供商': 'Web search provider',
+  'Parallel 免 Key 即可搜索网页；Firecrawl 需要 API Key。停用后 web_search / web_browser 直接报错。留空等同 Firecrawl。':
+    'Parallel searches the web with no key; Firecrawl needs its API key. When disabled, web_search / web_browser fail fast. Leaving it empty behaves like Firecrawl.',
+  '默认（Firecrawl，需 Key）': 'Default (Firecrawl, key required)',
+  'Firecrawl（需 Key）': 'Firecrawl (key required)',
+  'Parallel（免 Key）': 'Parallel (no key needed)',
+  'Keenable（免 Key）': 'Keenable (no key needed)',
+  '停用网页搜索': 'Disable web search',
+  '同一个 Key 也给「在线图库」兜底：官方图库没搜到的图片由 Firecrawl 补上，未配置 Pixabay 时也会补视频。它不是图库的 provider / platforms 值，搜图时不用填写。':
+    'The same key also backs Stock Media: Firecrawl fills image searches the official stock platforms did not return, and supplies video when Pixabay is not configured. It is not a stock provider/platforms value, so leave it out of stock searches.',
+  '发布到社交平台': 'Social Publishing',
+  'publish_to_social · 把导出的成片发布到 TikTok、Instagram、YouTube 等平台。': 'publish_to_social · Publish finished exports to TikTok, Instagram, YouTube and more.',
+  '一个 Key 发布到 TikTok、Instagram、YouTube、LinkedIn、Facebook、X、Threads、Pinterest、Bluesky。先在 Upload-Post 创建一个 Profile 并连接各平台账号，再把 Profile 名称填在下面。Agent 发布前总会先预览平台、标题与视频，等你确认后才上传；YouTube 默认私密。':
+    'One key publishes to TikTok, Instagram, YouTube, LinkedIn, Facebook, X, Threads, Pinterest and Bluesky. Create a profile in Upload-Post, connect your accounts to it, then enter the profile name below. The Agent always previews the platforms, title and video and waits for your confirmation before uploading; YouTube defaults to private.',
+  '在 Upload-Post 控制台创建、已连接社交账号的 Profile 名称。': 'The Upload-Post profile name (created in the Upload-Post dashboard, with your social accounts connected).',
+  '自建 / 代理部署时填写自己的 Upload-Post 地址。': 'Enter your own Upload-Post endpoint when self-hosting or going through a proxy.',
+  '音效 / SFX': 'Sound / SFX',
+  'submit_sound · 文字生成音效，或按成片生成音效，任一厂商即可。': 'submit_sound · Generate effects from text or from the finished cut; any one vendor works.',
+  '与「配音 / TTS」共用 ELEVENLABS_API_KEY；eleven_text_to_sound_v2 支持 loop 循环与 0.5–30 秒时长。': 'Shares ELEVENLABS_API_KEY with Voice / TTS; eleven_text_to_sound_v2 supports looping and 0.5–30 s durations.',
+  '按成片生成音效：把渲染好的视频交给 Sonilo，免版税、可商用（以条款为准）；同一个 Key 也用于按成片生成配乐。': 'Effects from the finished cut: the rendered video goes to Sonilo, royalty-free and commercially usable (see terms); the same key also scores the cut.',
+  '音效模型': 'Sound model',
   'Anthropic / 兼容 API': 'Anthropic / Compatible API',
   'Anthropic / OpenAI': 'Anthropic / OpenAI',
   '模型供应商': 'Model providers',
@@ -44,6 +79,7 @@ export default {
   '可灵 Kling': 'Kling',
   'MiniMax 海螺': 'MiniMax Hailuo',
   '本地磁盘': 'Local Disk',
+  '选择 Fal.ai 作为默认厂商，然后选择模型。聊天中指定的模型优先于此默认值。': 'Select Fal.ai as the default provider, then choose a model. An explicit model request in chat overrides this default.',
 
   // ── capability group hint ──
   '对话与工具调用的核心，未配置无法对话。': 'Core of chat and tool calls — chat is unavailable until configured.',
@@ -56,6 +92,11 @@ export default {
   '素材的本地保存目录，与可选的 R2 云备份。': 'Local save directory for media, plus optional R2 cloud backup.',
   'run_code · 云端沙箱运行 ffmpeg / node / python。': 'run_code · Run ffmpeg / node / python in a cloud sandbox.',
   'web_browser · 抓取网页内容供 Agent 参考。': 'web_browser · Fetch web pages for the Agent to reference.',
+  'web_browser · web_search · 网页检索与抓取（Keenable 免 Key）。': 'web_browser · web_search · Web search and page reads (Keenable needs no key).',
+  'Firecrawl（默认）': 'Firecrawl (default)',
+  'API Key（可选，仅提升限流）': 'API key (optional, only raises rate limits)',
+  '免账号、免 API Key 的网页检索与阅读：web_search 返回标题、URL 和摘要，web_browser 返回页面 Markdown。在「搜索 / 网页阅读」中选择 Keenable 后，无需填 Key 即可用；匿名接口按 IP 限流（每秒 10 次、每小时 1000 次）。可选填 Keenable API Key 仅用于提升限流，不填也能用。截图、页面动作、结构化提取、其它格式与站点映射/爬取/批量抓取始终走 Firecrawl。':
+    'Web search and page reading with no account and no API key: web_search returns titles, URLs and snippets, web_browser returns the page as Markdown. Pick Keenable under "Search / page reading" and it works with no key; the anonymous endpoints are rate-limited per IP (10 per second, 1,000 per hour). A Keenable API key is optional and only raises those limits. Screenshots, page actions, structured extraction, other formats and mapping / crawling / batch scraping always go through Firecrawl.',
 
   // ── Field label ──
   '默认厂商': 'Default vendor',
@@ -69,6 +110,7 @@ export default {
   '模型能力': 'Model capabilities',
   '最大输出（tokens）': 'Maximum output (tokens)',
   '工具调用': 'Tool calling',
+  '允许按需发送音频片段（实验性，仅 Gemini 或 OpenAI Chat 的音频模型）': 'Allow audio clips on demand (experimental, audio models on Gemini or OpenAI Chat only)',
   '图片输入': 'Image input',
   '推理能力': 'Reasoning',
   '继承模型目录': 'Use model catalog',
@@ -85,8 +127,6 @@ export default {
   'API Key（Nano Banana）': 'API Key (Nano Banana)',
   '生图模型': 'Image model',
   '配音模型': 'Voice model',
-  '音效模型': 'Sound model',
-  '音色资源 ID': 'Voice resource ID',
   '视频模型': 'Video model',
   '音乐模型': 'Music model',
   '云同步': 'Cloud sync',
@@ -94,6 +134,7 @@ export default {
   '模板 ID（可选）': 'Template ID (optional)',
   '转写模型': 'Transcription model',
   '转写语言': 'Transcription language',
+  '跟随界面语言': 'Follow the UI language',
   '说话人分离': 'Speaker diarization',
 
   // ── routing options ──
@@ -104,6 +145,7 @@ export default {
   '选中未配置的厂商时，Agent 会回退为先询问。': 'If the chosen vendor is not configured, the Agent falls back to asking first.',
   'AssemblyAI（云端）': 'AssemblyAI (cloud)',
   'AssemblyAI（默认）': 'AssemblyAI (default)',
+  '本地模型（默认）': 'Local model (default)',
   '本地模型（免费 · 离线）': 'Local model (free · offline)',
   'OpenAI（云端）': 'OpenAI (cloud)',
   'Mistral Voxtral（云端）': 'Mistral Voxtral (cloud)',
@@ -120,11 +162,13 @@ export default {
   '法语（fr）': 'French (fr)',
   '德语（de）': 'German (de)',
   '俄语（ru）': 'Russian (ru)',
+  '葡萄牙语（pt）': 'Portuguese (pt)',
   '启用': 'On',
   '停用': 'Off',
   '本地模型（whisper）': 'Local model (Whisper)',
-  '转写在本机完成：免费、离线、素材不出本机。模型按需下载（见下方列表），自动选择设备优势后端：WebGPU 不可用时回退 CPU。本地转写不含说话人分离（全部归为同一位说话人）。':
-    'Transcription runs on this machine: free, offline, and private. Download models on demand below. SmartChat selects the best available backend and falls back to CPU when WebGPU is unavailable. Local transcription does not support speaker diarization.',
+  '转写在本机完成：免费、离线、素材不出本机。模型需先下载，下载与删除在 本地模型 → 本地转写 页（点下方按钮前往）。自动选择设备优势后端：WebGPU 不可用时回退 CPU。本地转写不含说话人分离（全部归为同一位说话人）。':
+    'Transcription runs on this machine: free, offline, and private. Models must be downloaded first; download or delete them on the Local models → Local transcription page (use the button below). SmartChat selects the best available backend and falls back to CPU when WebGPU is unavailable. Local transcription does not support speaker diarization.',
+  '下载 / 管理本地模型': 'Download / manage local models',
 
   // ──Page Note/Field Note──
   'MiniMax 同一个 Key，配置一次全能力（生图 / 配音 / 视频 / 音乐）通用。': 'One MiniMax key covers every capability (image / voice / video / music) — configure once.',
@@ -136,6 +180,7 @@ export default {
   '每个厂商独立保存地址、密钥与模型。先测试连接，成功后可从接口返回的模型中选择。': 'Each provider keeps its own endpoint, key, and model. Test the connection, then choose from the models returned by that API.',
   '填写完整 API 前缀；可使用官方地址、自建网关或兼容中转。': 'Enter the complete API prefix. You can use the official endpoint, your own gateway, or a compatible relay.',
   '测试连接后可直接选择接口返回的模型，也可以手动填写模型 ID。': 'After testing, choose a returned model or enter a model ID manually.',
+  '也可以手动填写厂商的其它模型 ID，建议列表仅为常用模型。': 'You can also enter any other model ID from this vendor; the suggestion list covers common models only.',
   '选择服务实际支持的协议；OpenAI 使用 Responses API，兼容服务使用 Chat Completions API。': 'Choose the protocol your service actually supports. OpenAI uses the Responses API; compatible services use Chat Completions.',
   '选择厂商后会自动使用官方 API 地址、接口格式和推荐模型，也可以在下方覆盖。': 'Choose a provider to use its official endpoint, protocol, and recommended model automatically, or override them below.',
   '填写完整 API 前缀（可含 /v1、/v1beta/openai 等路径）；切换厂商会重置地址与模型，并立即生效。': 'Enter the full API prefix, including paths such as /v1 or /v1beta/openai. Switching providers resets the Base URL and model and takes effect immediately.',
@@ -168,6 +213,9 @@ export default {
   '本地转写、节拍与音乐分析、画面语义搜索。模型按需安装，数据不出本机。':
     'Local transcription, beat/music analysis, and visual semantic search. Models are installed on demand and data stays on this machine.',
   '默认 https://api.fish.audio': 'Default https://api.fish.audio',
+  'Agnes Image 2.5 Flash，文生图与图生图。尺寸档位 1K/2K/3K/4K，支持多种宽高比。': 'Agnes Image 2.5 Flash: text-to-image and image-to-image. Size tiers 1K/2K/3K/4K, with many aspect ratios.',
+  'Agnes Video 2.5 Flash，文生视频、首尾帧控制与图片/音频参考。固定 720P，时长 4–12 秒。': 'Agnes Video 2.5 Flash: text-to-video, first/last-frame control and image/audio references. Fixed 720p, 4–12 seconds.',
+  '默认 https://apihub.agnes-ai.com/v1': 'Default https://apihub.agnes-ai.com/v1',
   '默认 https://api.inworld.ai': 'Default https://api.inworld.ai',
   '默认 https://api.sws.speechify.com': 'Default https://api.sws.speechify.com',
   '默认 https://api.wavespeed.ai': 'Default https://api.wavespeed.ai',
@@ -176,6 +224,12 @@ export default {
 
   // ── OpenAI Codex account ──
   'Codex 模型': 'Codex model',
+  'Copilot 模型': 'Copilot model',
+  'Copilot 默认模型': 'Copilot default model',
+  '使用 GitHub Copilot 订阅：官方 Copilot CLI 管理登录与凭据（终端运行 copilot login），SmartChat 通过 Copilot SDK 直接驱动编辑工具，不会读取或显示凭据。会话状态隔离在 ~/.openchatcut/copilot，不影响你自己的 ~/.copilot。':
+    'Use a GitHub Copilot subscription: the official Copilot CLI manages sign-in and credentials (run `copilot login` in a terminal). SmartChat drives the editing tools directly through the Copilot SDK and never reads or displays credentials. Session state is isolated in ~/.openchatcut/copilot and does not affect your own ~/.copilot.',
+  '登录后可读取当前订阅可用的模型，也可以手动填写模型 ID。仅支持工具调用的模型可用于编辑。':
+    'After signing in, load the models available to this subscription or enter a model ID manually. Only tool-calling models can be used for editing.',
   'Codex 默认模型': 'Codex default model',
   '推理强度': 'Reasoning effort',
   '模型默认': 'Model default',
@@ -210,6 +264,28 @@ export default {
   '请在登录页面完成授权，完成后会自动刷新。': 'Finish authorization on the sign-in page. This status will refresh automatically.',
   '已登录 ChatGPT': 'Signed in to ChatGPT',
   '凭据与续期均由 Codex CLI 管理。': 'Credentials and renewal are managed by the Codex CLI.',
+  // ── GitHub Copilot ──
+  '版本过低': 'Version too old',
+  '正在检查 Copilot CLI…': 'Checking Copilot CLI…',
+  '正在读取本机 Copilot 运行时状态。': 'Reading the local Copilot runtime status.',
+  '未检测到 Copilot CLI': 'Copilot CLI was not found',
+  '安装后重试：npm i -g @github/copilot（或 brew install copilot）。':
+    'Install it and retry: npm i -g @github/copilot (or brew install copilot).',
+  'Copilot CLI 版本过低': 'Copilot CLI is out of date',
+  '在终端运行 copilot update 后重试。': 'Run `copilot update` in a terminal, then retry.',
+  '尚未登录 Copilot': 'Not signed in to Copilot',
+  '在终端运行 copilot login 完成登录后点击刷新。':
+    'Run `copilot login` in a terminal, then refresh.',
+  '已登录 GitHub Copilot': 'Signed in to GitHub Copilot',
+  '凭据与续期均由 Copilot CLI 管理。': 'Credentials and renewal are managed by the Copilot CLI.',
+  '无法连接 Copilot': 'Could not reach Copilot',
+  '请确认开发服务正在运行后重试。': 'Make sure the development server is running, then retry.',
+  '账号': 'Account',
+  '登录方式': 'Sign-in method',
+  '主机': 'Host',
+  '无法连接 Copilot 服务，请确认开发服务正在运行。':
+    'Could not reach the Copilot service. Make sure the development server is running.',
+  '无法读取 Copilot 模型列表，请稍后重试。': 'Could not load Copilot models. Please try again.',
   'Codex CLI 正在使用 API Key': 'Codex CLI is using an API key',
   '此页面仅启用 ChatGPT 订阅；API Key 请使用 OpenAI 厂商页。':
     'This page enables ChatGPT subscriptions only. Use the OpenAI provider page for API keys.',
@@ -235,9 +311,32 @@ export default {
   '已复制': 'Copied',
   'Codex 返回了无效的登录地址。': 'Codex returned an invalid sign-in URL.',
   'Codex 返回了无效的验证地址。': 'Codex returned an invalid verification URL.',
-  '内置 Agent 需要 Anthropic API Key。Claude Code 订阅用户请通过「外部 Agent 接入 (MCP)」连接；SmartChat 不接收 Claude OAuth。':
-    'The built-in Agent requires an Anthropic API key. Claude Code subscription users should connect through “External agents (MCP)”; SmartChat does not accept Claude OAuth.',
   '复制失败': 'Copy failed',
+  // ── Claude Code account (TODO: not yet translated for it/ru/zh locales) ──
+  '内置 Agent 可使用 Anthropic API Key，也可以在下方「Anthropic · Claude Code」页用 Claude 订阅登录（无需 API Key）。独立运行的 Claude Code 会话也可以通过「外部 Agent 接入 (MCP)」驱动 SmartChat。':
+    'The built-in Agent can use an Anthropic API key, or sign in with a Claude subscription on the “Anthropic · Claude Code” page below (no API key needed). A standalone Claude Code session can also drive SmartChat through “External agents (MCP)”.',
+  '使用 Claude 订阅登录，由官方 Claude Code CLI 管理凭据、续期与退出，SmartChat 不会读取或显示 OAuth 凭据。在终端运行 claude auth login（或 claude setup-token 获取长期令牌）完成登录后，点击“重新检测”。':
+    'Sign in with a Claude subscription. The official Claude Code CLI manages credentials, renewal, and logout; SmartChat never reads or displays OAuth credentials. Run claude auth login (or claude setup-token for a long-lived token) in a terminal, then click “Recheck”.',
+  'Claude Code 模型': 'Claude Code model',
+  'Claude Code 默认模型': 'Claude Code default model',
+  '登录后可从可用模型中选择，也可以手动填写别名（如 sonnet / opus / haiku）。':
+    'After signing in, choose from the available models or enter an alias manually (e.g. sonnet / opus / haiku).',
+  '正在检查 Claude Code CLI…': 'Checking Claude Code CLI…',
+  '正在读取本机 Claude Code 运行时状态。': 'Reading the local Claude Code runtime status.',
+  '未检测到 Claude Code CLI': 'Claude Code CLI was not found',
+  '请先安装官方 Claude Code CLI，然后刷新状态。': 'Install the official Claude Code CLI, then refresh the status.',
+  '尚未登录 Claude': 'Not signed in to Claude',
+  '在终端完成登录后点击“重新检测”。': 'After signing in from a terminal, click “Recheck”.',
+  '已登录 Claude': 'Signed in to Claude',
+  '凭据与续期均由 Claude Code CLI 管理。': 'Credentials and renewal are managed by the Claude Code CLI.',
+  'Claude Code 暂时不可用': 'Claude Code is temporarily unavailable',
+  'Claude Code CLI {version}': 'Claude Code CLI {version}',
+  '无法连接 Claude Code 服务，请确认开发服务正在运行。':
+    'Could not reach the Claude Code service. Make sure the development server is running.',
+  '无法读取 Claude Code 模型，请稍后重试。': 'Could not load Claude Code models. Please try again.',
+  '重新检测': 'Recheck',
+  '登录': 'Sign in',
+  '长期令牌': 'Long-lived token',
   // ──Provider page status/test connection/field rendering──
   '已配置': 'Configured',
   '未配置': 'Not configured',
@@ -260,6 +359,13 @@ export default {
     'Generates images with your xAI subscription session (SuperGrok / X Premium+, preferred) or LLM_XAI_API_KEY. Text-to-image: up to 4 images, 1K / 2K.',
   '使用 xAI 订阅会话（SuperGrok / X Premium+，优先）或 LLM_XAI_API_KEY 生成视频。文生视频：1–15 秒，自带音轨，480p / 720p / 1080p。':
     'Generates videos with your xAI subscription session (SuperGrok / X Premium+, preferred) or LLM_XAI_API_KEY. Text-to-video: 1–15s, audio track included, 480p / 720p / 1080p.',
+  '使用 GEMINI_API_KEY（与 Nano Banana 生图相同）。文生视频 / 图生视频 / 首尾帧 / 最多 6 张参考图；比例仅 16:9 与 9:16；分辨率 360p / 720p / 1080p / 4k；时长 3–15 秒（首尾帧 3–10 秒，不填默认 10 秒）。默认模型 gemini-omni-1.2-flash。':
+    'Uses GEMINI_API_KEY (same key as Nano Banana images). Text-to-video / image-to-video / first and last frame / up to 6 reference images; 16:9 and 9:16 only; 360p / 720p / 1080p / 4k; 3–15 seconds (3–10 with first and last frames, 10 when unset). Default model gemini-omni-1.2-flash.',
+  'Google AI Studio / Gemini API 的 Omni 视频模型 ID。': 'Omni video model ID from Google AI Studio / the Gemini API.',
+  'OFox · 多模型': 'OFox · Multi-model',
+  'OFox · 多模型网关': 'OFox · Multi-model Gateway',
+  '使用 LLM_OFOX_API_KEY（在 Agent 供应商里配置 OFox）生成视频。一个 Key 覆盖 Seedance、Wan 等视频模型；支持文生视频、首帧/首尾帧图生视频与图片参考（最多 9 张）；时长/分辨率按模型由 API 校验，2–30 秒。':
+    'Generates videos with LLM_OFOX_API_KEY (configure OFox under Agent providers). One key covers Seedance, Wan and other video models; supports text-to-video, first-frame / first-and-last-frame image-to-video, and up to 9 reference images; duration/resolution are validated per model by the API, 2–30 seconds.',
   'xAI · Grok Imagine (视频)': 'xAI · Grok Imagine (Video)',
   '验证地址与密钥，并读取该接口可用的模型': 'Verifies the endpoint and key, then loads the models available from that API',
   '选择模型': 'Choose model',
@@ -299,9 +405,13 @@ export default {
   '按厂商使用官方默认地址': 'Use the selected provider’s official endpoint',
   '按厂商自动选择': 'Auto by provider',
   '默认 https://api.openai.com': 'Default https://api.openai.com',
+  '默认 https://api.upload-post.com': 'Default https://api.upload-post.com',
   '默认 https://generativelanguage.googleapis.com': 'Default https://generativelanguage.googleapis.com',
   '默认 https://api.elevenlabs.io': 'Default https://api.elevenlabs.io',
   '默认 https://openspeech.bytedance.com': 'Default https://openspeech.bytedance.com',
+  '音色 ID（speaker）': 'Voice ID (speaker)',
+  '由对话选择': 'Chosen in chat',
+  '粘贴火山控制台复制的音色 ID（如 S_5wulnA7i2）；填写后豆包配音默认用它，对话里指定其它音色仍可覆盖。': 'Paste the voice ID copied from the Volcengine console (for example S_5wulnA7i2). When set, Doubao TTS uses it by default; naming another voice in chat still overrides it.',
   '默认 https://ark.cn-beijing.volces.com/api/v3': 'Default https://ark.cn-beijing.volces.com/api/v3',
   '默认 https://api-singapore.klingai.com': 'Default https://api-singapore.klingai.com',
   '默认 https://api.mureka.ai': 'Default https://api.mureka.ai',
@@ -355,7 +465,7 @@ export default {
 
   // ── SkinPicker (skin photo official theme name) ──
   '皮肤': 'Skin',
-  '智聊': 'SmartChat',
+  '智聊': 'SmartChat', // [smartvideo] the SmartChat skin
   '石墨': 'Graphite',
   '墨黑': 'Midnight',
   '摩卡': 'Mocha',
@@ -393,15 +503,23 @@ export default {
   'OpenAI CLI，通过环境变量携带令牌。': 'Official OpenAI CLI, carries the token via environment variable.',
   '写入 ~/.cursor/mcp.json 的全局配置。': 'Writes a global config to ~/.cursor/mcp.json.',
   '写入 ~/.gemini/antigravity/mcp_config.json。': 'Writes a global config to ~/.gemini/antigravity/mcp_config.json.',
+  '写入 ~/.qoder/settings.json，国内版同时写 ~/.qoder-cn。': 'Writes ~/.qoder/settings.json, plus ~/.qoder-cn for the China build.',
+  '千问办公': 'Qwen Work',
+  '自定义 MCP 只存在应用内，复制 JSON 后在连接器里粘贴。': 'Custom MCP servers live inside the app: copy this JSON and paste it into its connector.',
+  '复制配置': 'Copy config',
+  '配置已复制，粘贴到客户端的自定义 MCP 输入框。': 'Config copied; paste it into the client’s custom MCP input.',
+  '复制失败，请手动选择配置文本。': 'Copy failed; select the config text manually.',
   '连接': 'Connect',
   '连接中…': 'Connecting…',
   '已连接': 'Connected',
   '连接失败': 'Connect failed',
   '已写入 {paths}': 'Wrote {paths}',
+  '已写入 {paths}。请完全退出并重新打开 Codex，令牌才会生效。': 'Wrote {paths}. Fully quit and reopen Codex so it picks up the token.',
   '连接后重启对应客户端生效；Codex 需新开终端使环境变量生效。': 'Restart the client after connecting; Codex needs a new terminal for the env var.',
   '目标配置文件不是有效 JSON，为避免覆盖未写入。': 'Target config file is not valid JSON; nothing was written to avoid overwriting it.',
   '写入配置文件失败。': 'Failed to write the config file.',
   '执行 codex mcp add 失败。': 'Running codex mcp add failed.',
+  '已在 Codex 注册，但令牌未能保存为 Windows 用户环境变量，连接未完成。': 'Registered with Codex, but the token could not be saved as a Windows user environment variable, so the connection is incomplete.',
   'SmartChat 暴露一个 Streamable HTTP MCP 端点。Claude Code / Codex / Cursor 等外部 Agent 接入后,与内置 Agent 共用同一套编辑工具,可直接读写当前工程。':
     'SmartChat exposes a Streamable HTTP MCP endpoint. External agents such as Claude Code, Codex, and Cursor share the same editing tools as the built-in agent and can read and edit the current project directly.',
   '端点地址': 'Endpoint',
@@ -444,7 +562,7 @@ export default {
     'Settings → Connectors → Add custom connector, then paste the endpoint above.',
   '端点默认仅监听本机;对外暴露时请配置 OPENCHATCUT_MCP_TOKEN 鉴权。桌面端 5199 端口被占用时会回退随机端口,以启动日志与本页地址为准。':
     'The endpoint listens on localhost only by default; configure OPENCHATCUT_MCP_TOKEN before exposing it. If port 5199 is taken, the desktop app falls back to a random port — trust the startup log and the address shown here.',
-  // Local ASR model management (Settings → 转写 → 本地模型)
+  // Local ASR model management (Settings → 本地模型 → 本地转写)
   '本地转写': 'Local transcription',
   '节拍与音乐分析': 'Beat and music analysis',
   '画面语义搜索': 'Visual semantic search',
@@ -465,12 +583,18 @@ export default {
   '未下载': 'Not downloaded',
   '删除': 'Delete',
   '下载': 'Download',
+  '补全': 'Complete',
+  '桌面引擎已就绪；补全浏览器引擎文件，供桌面推理失败时回退':
+    'The desktop engine is ready. Download the browser-engine files too, as a fallback when desktop inference fails.',
   '模型按需下载到本机，不随应用打包。首次使用或下载模型时自动加速下载。':
     'Models are downloaded to this machine on demand — they are not bundled with the app. Downloads use the accelerated pipeline automatically.',
   '桌面原生推理加速': 'Native desktop inference acceleration',
   '启用后，转写使用 macOS Metal 或原生 CPU；画面语义、节拍与音乐语义模型自动选择 Windows DirectML、Linux CUDA、macOS CoreML 或浏览器 WebGPU；失败时回退 CPU 或浏览器引擎。':
     'When enabled, transcription uses macOS Metal or native CPU. Visual-semantic, rhythm, and music-semantic models select Windows DirectML, Linux CUDA, macOS CoreML, or browser WebGPU. Failures fall back to CPU or the browser engine.',
   'WebGPU 转写加速': 'WebGPU transcription acceleration',
+  '删除静音（本地 VAD）': 'Remove silence (local VAD)',
+  '启用后，Agent 的删除静音用本机 Silero VAD 判定语音区间，只删除确认无人说话的片段；关闭时不执行删除。模型随应用内置，无需下载。':
+    'When enabled, the agent\'s silence removal uses the on-device Silero VAD to locate speech and only deletes spans confirmed to contain none; when disabled it deletes nothing. The model ships with the app, so there is no download.',
   '无法读取模型列表：{err}': 'Cannot load the model list: {err}',
   '默认模型': 'Default model',
   '自动（按设备内存选择）': 'Auto (by device memory)',
@@ -481,6 +605,48 @@ export default {
   'Whisper Small（约 250MB · 推荐）': 'Whisper Small (~250MB · recommended)',
   'Whisper Medium（约 1.1GB · 精度最高）': 'Whisper Medium (~1.1GB · highest accuracy)',
   'Whisper Large v3 Turbo（约 1.1GB · 多语言最强）': 'Whisper Large v3 Turbo (~1.1GB · best multilingual)',
+  // Desktop-only custom whisper.cpp GGML model (#127)
+  '自定义 GGML 模型（桌面端）': 'Custom GGML model (desktop)',
+  '选择本机已有的 whisper.cpp GGML 模型文件（例如 voicebox 下载的 ggml-*.bin）。仅桌面原生推理使用，内置模型与浏览器回退保持原样；选择或清除后，下一次转写生效。':
+    'Use an existing whisper.cpp GGML model file on this machine (for example a ggml-*.bin downloaded by voicebox). It is used only by desktop native inference; built-in models and the browser fallback stay unchanged. Changes apply to the next transcription.',
+  '选择自定义 GGML 文件…': 'Choose a custom GGML file…',
+  '已启用自定义模型：{name}': 'Custom model enabled: {name}',
+  '自定义模型不可用：{err}': 'Custom model unavailable: {err}',
+  '当前桌面环境无法使用原生 whisper.cpp，自定义模型暂不生效。':
+    'Native whisper.cpp is unavailable in this desktop environment, so the custom model has no effect yet.',
+  '自定义模型仅在开启「桌面原生推理加速」时生效。':
+    'The custom model is used only when Native desktop inference acceleration is enabled.',
+  '所选文件路径不可用。': 'The selected file path is unavailable.',
+  '使用自定义 GGML 模型': 'Using the custom GGML model',
+  '请先选择自定义 GGML 文件。': 'Choose a custom GGML file first.',
+  '模型路径过长，请把模型移到更短的路径后重试。':
+    'The model path is too long. Move the model to a shorter path and try again.',
+  '模型路径包含无效字符，请重新选择文件。':
+    'The model path contains invalid characters. Choose the file again.',
+  '请提供模型的完整绝对路径。': 'Provide the full absolute path to the model file.',
+  '所选文件不存在或已被移动，请重新选择自定义 GGML 文件。':
+    'The selected file does not exist or was moved. Choose the custom GGML file again.',
+  '所选文件无法读取（权限不足），请检查文件权限后重试。':
+    'The selected file cannot be read (permission denied). Check its permissions and try again.',
+  '所选路径不是普通文件，请选择 ggml-*.bin 模型文件。':
+    'The selected path is not a regular file. Choose a ggml-*.bin model file.',
+  '模型文件太小，不像完整的 Whisper GGML 模型，请重新下载或选择其他文件。':
+    'The model file is too small to be a complete Whisper GGML model. Download it again or choose another file.',
+  '模型文件过大，请确认选择的是 Whisper GGML 模型。':
+    'The model file is too large. Check that it is a Whisper GGML model.',
+  '模型文件不完整或不是 Whisper GGML 模型，请重新选择文件。':
+    'The model file is incomplete or not a Whisper GGML model. Choose the file again.',
+  '检测到 GGUF 格式；当前 whisper.cpp 需要 GGML 格式的 .bin 文件（例如 ggml-*.bin）。':
+    'Detected the GGUF format; the bundled whisper.cpp needs a GGML .bin file (for example ggml-*.bin).',
+  '所选文件不是 whisper.cpp GGML 模型（文件头校验失败），请选择 voicebox 等工具下载的 ggml-*.bin 文件。':
+    'The selected file is not a whisper.cpp GGML model (header validation failed). Choose a ggml-*.bin file such as a voicebox Whisper download.',
+  '所选文件不是 Whisper GGML 模型（模型参数校验失败），请重新选择文件。':
+    'The selected file is not a Whisper GGML model (model parameters failed validation). Choose the file again.',
+  '已保存的自定义模型设置已损坏，请重新选择文件或清除设置。':
+    'The saved custom model setting is damaged. Choose the file again or clear the setting.',
+  '保存自定义模型设置失败，请检查磁盘权限后重试。':
+    'Saving the custom model setting failed. Check disk permissions and try again.',
+  '自定义模型校验失败：{err}': 'Custom model validation failed: {err}',
   // Downloadable music intelligence model packs
   '本地智能模型': 'Local intelligence models',
   '模型不会自动安装。安装后，节拍与音乐语义分析只在本机运行。':
@@ -506,31 +672,12 @@ export default {
   '未安装': 'Not installed',
   '重新安装': 'Reinstall',
   '安装': 'Install',
-  // ── Storage migration dialog ──
-  '数据存储': 'Data storage',
-  '当前存储': 'Current storage',
-  'SQLite 数据库': 'SQLite database',
-  'JSON 文件目录': 'JSON file directory',
-  '本地数据键': 'Local data entries',
-  '迁移时间': 'Migrated at',
-  'SQLite 键数': 'SQLite entries',
-  '迁移到 SQLite': 'Migrate to SQLite',
-  '迁移中…': 'Migrating…',
-  '迁移失败': 'Migration failed',
-  '迁移尚未完成，仍在使用 JSON 文件目录': 'Migration is not complete; the JSON file directory remains active',
-  '已迁移 {imported} 个数据键，跳过 {skipped} 个': 'Migrated {imported} entries, skipped {skipped}',
-  '，今后项目将默认使用 SQLite 存储工程数据': ', and new projects will now use SQLite by default',
-  '迁移后，工程数据保存到单一 SQLite 数据库文件：写入更可靠（事务）、加载更快、支持全文搜索。原始 JSON 文件将【只读保留】，旧版本、回滚与数据救援始终可用。': 'After migration, project data lives in a single SQLite database: transactional writes, faster loads and full-text search. The original JSON files stay read-only, so older versions, rollbacks and data rescue always work.',
-  '迁移后新编辑写入 SQLite；如需回滚到旧版本，迁移后新增的编辑不会出现在旧版本中。': 'New edits go to SQLite after migration; if you roll back to an older version, edits made after migration will not appear there.',
-  '可将工程数据迁移到 SQLite：写入更可靠、加载更快、支持全文搜索。原始 JSON 文件只读保留，随时可回滚。': 'Migrate project data to SQLite: more reliable writes, faster loading, full-text search. Original JSON files stay read-only, so you can always roll back.',
-  '忽略': 'Dismiss',
   '不描述图片，一律剥离。': 'Do not describe images; always strip them.',
   '主模型不支持图片时维持现状（图片剥离为文本）。': 'Keep current behavior when the main model cannot see images (images stripped to text).',
   '厂商（已配置 API Key）': 'Provider (API key configured)',
   '图片与时间线帧由所选视觉模型理解后以文本注入。': 'Images and timeline frames are understood by the selected vision model and injected as text.',
   '图片会发送给所选视觉模型厂商用于描述；视觉调用失败时自动回退为剥离文本，不阻塞对话。': 'Images are sent to the selected vision provider for description; on vision failure it falls back to stripping text and never blocks the conversation.',
   '基底模型不支持图片输入时（如 DeepSeek 系），图片由所选视觉模型理解后以文本注入。': 'When the base model cannot accept images (e.g. DeepSeek family), the chosen vision model understands them and injects text.',
-  '工程数据存储方式': 'Project data storage',
   '已指定': 'Custom',
   '已禁用': 'Disabled',
   '指定视觉模型': 'Use a specific vision model',
@@ -539,11 +686,6 @@ export default {
   '视觉模型': 'Vision model',
   '视觉理解': 'Vision understanding',
   '跟随主模型': 'Follow main model',
-  '清理旧 JSON 数据（{n} 个文件）': 'Clean up old JSON data ({n} files)',
-  '我确认已迁移完成，且不需要回滚到旧版本（删除后旧版本软件将看到空数据）': 'I confirm the migration is complete and I do not need to roll back to the old version (old versions will see empty data after deletion)',
-  '确认清理': 'Confirm cleanup',
-  '清理中…': 'Cleaning up…',
-  '已清理 {removed} 个旧 JSON 文件': 'Removed {removed} old JSON files',
   '默认工程位置': 'Default project location',
   '应用默认数据目录': 'Default app data folder',
   '新工程和生成素材的默认保存位置，以及可选的 R2 云备份。':
@@ -555,4 +697,36 @@ export default {
   '桌面端点击“选择目录”；也可手动输入绝对路径（可用 ~/ 开头）。清除后回到默认目录。': 'On desktop, click "Choose folder"; you can also type an absolute path (~/ accepted). Clear it to return to the default folder.',
   '已保存 · 重启应用后新的工程存储目录才会生效': 'Saved · the new project storage folder takes effect after a restart',
   '该模型不在内置目录，以上数值为估算（上下文 {context} / 输出 {output}）。若与实际不符，点「展开」手动修改。': 'This model is not in the built-in catalog, so these values are estimates (context {context} / output {output}). If they do not match the real model, expand and adjust them manually.',
+  '该模型已于 {date} 停用': 'This model was shut down on {date}',
+  '该模型将于 {date} 停用': 'This model will be shut down on {date}',
+  '建议改用 {model}': 'Use {model} instead',
+  "无法准备迁移": "Could not prepare storage relocation",
+  "保存迁移任务？\n工程目录：{data}\n媒体目录：{media}\n将复制 {count} 个必要文件，约 {size} GiB。\n随后点击“关闭工程库并重启迁移”执行，原目录会保留。": "Save relocation task?\nProject folder: {data}\nMedia folder: {media}\nCopy {count} required files, approximately {size} GiB.\nThen close the project store and restart to migrate. The original folder is retained.",
+  "已保存迁移任务 · 请在存储设置中关闭工程库并重启迁移": "Relocation scheduled · close the project store and restart from Storage settings",
+  "取消迁移失败": "Could not cancel relocation",
+  "当前工程目录": "Current project folder",
+  "当前媒体目录": "Current media folder",
+  "媒体磁盘剩余空间": "Free space on media drive",
+  "待迁移工程目录": "Pending project folder",
+  "待迁移媒体目录": "Pending media folder",
+  "迁移将在程序退出后、工程库重新打开前执行。原目录保留，校验成功后才切换。": "Relocation runs after exit, before the project store reopens. The original folder is retained; switching occurs only after verification.",
+  "关闭工程库并重启迁移": "Close project store and restart to migrate",
+  "取消迁移任务": "Cancel relocation task",
+  "桌面端选择目录后保存，确认迁移清单，再关闭工程库并重启迁移。清除后迁回默认目录。": "Choose a folder on desktop, save and review the relocation plan, then close the project store and restart to migrate. Clearing relocates back to the default folder.",
+  "媒体保存位置": "Media storage folder",
+  "跟随默认工程位置": "Follow the default project location",
+  "上传副本、兼容视频及生成素材保存在这里。引用原文件仍可能生成兼容文件；清除后跟随工程位置。": "Uploaded copies, compatible videos and generated media are stored here. Referenced originals may still require compatible files. Clear to follow the project location.",
+  "程序取消了退出。请保存工程后重试；已停止的文件夹监听需要重新启动。": "Exit was cancelled. Save your work and retry; stopped folder watches need to be started again.",
+  "存储迁移重启正在进行，请稍候。": "A storage relocation restart is already in progress. Please wait.",
+  "没有待执行的存储迁移任务。": "No storage relocation is queued.",
+  "请在桌面应用中重启迁移。": "Restart the desktop app to relocate storage.",
+  "无法安全重启迁移。请确认工程和聊天已保存，媒体处理及发布任务已完成后重试。": "Could not safely restart for relocation. Ensure projects and chats are saved and media processing and publishing have finished, then retry.",
+  "无法读取有效的工程目录记录。请保留原目录并检查 data-dir.json。": "The project location record is unreadable or invalid. Keep the original folder and check data-dir.json.",
+  "迁移目录或任务无效，请重新选择绝对路径。": "The relocation path or task is invalid. Choose an absolute path again.",
+  "当前运行模式不支持迁移，请在未固定存储路径的桌面应用中重试。": "Relocation is unavailable in this runtime. Retry in the desktop app without an environment-pinned storage path.",
+  "目标磁盘空间不足，请释放空间或选择其他目录。": "Not enough space on the destination drive. Free space or choose another folder.",
+  "迁移目录存在冲突。请选择空目录，并避免路径重叠或符号链接。": "The relocation folders conflict. Choose an empty folder and avoid overlapping paths or symbolic links.",
+  "工程库或迁移任务正在使用中，请完成当前操作后重试。": "The project store or relocation task is busy. Finish the current operation and retry.",
+  "目录切换尚未恢复。请保留原目录与迁移记录，检查恢复状态后重试。": "Directory-switch recovery is incomplete. Keep the original folder and relocation records, then check recovery before retrying.",
+  "存储迁移失败，原目录已保留。请检查目标目录和应用日志。": "Storage relocation failed; the original folder is retained. Check the destination folder and application logs.",
 } as Record<string, string>;
