@@ -2,6 +2,8 @@
 
 Written 2026-12-16 on the integration branch. Nothing here was tested at smartvid.app.
 
+Updated 2026-12-17: the sections "Slices added by pull request 579" and "Status of the browser and device checks" were added at the end. The tables above were not changed.
+
 ## What was and was not run
 
 | Browser | Run? | How |
@@ -68,3 +70,35 @@ These are one run each on a developer machine with a fake camera. They show the 
 ## Not verified
 
 Firefox, Safari, Edge, Android, iPhone; real GPU WebGPU; real long recordings; a real slow device; anything at smartvid.app.
+
+## Slices added by pull request 579 (updated 2026-12-17)
+
+Same rule as above: "Verified" means a spec under `tests/e2e/` drove the feature in a real Chromium and a repo document records the run. The Status column uses the five statuses of `SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_TRACKER.md`. Firefox, Safari, Edge, Android and iPhone were **not run** for any row; the status describes Chromium only. This author did not re-run the specs.
+
+| Feature | API it needs | Source | Test evidence | Status | What was and was not seen |
+|---|---|---|---|---|---|
+| Interactive video layer and multi-step form on a page | `TextTrack`/`VTTCue`, `ResizeObserver`, Constraint Validation | `src/lib/landingPages/interactive/cues.js`, `src/lib/landingPages/editor/InteractiveLayer.jsx` | `tests/e2e/interactive-video.spec.js` | Verified in real browser | Chromium, a generated clip, a faked network edge; a phone-width viewport in Chromium (not a phone) |
+| Video response recording by a visitor | `getUserMedia`, `MediaRecorder` | `src/lib/landingPages/videoResponse.js`, `src/lib/landingPages/editor/videoResponse.jsx` | `tests/e2e/video-response.spec.js` | Verified in real browser | Fake devices, a stubbed endpoint, a harness build of the component (not the full page); the live function was not called |
+| Recorder effects: blur, backgrounds, presenter window, screen plus camera | `MediaRecorder`, Canvas `captureStream`, MediaPipe Image Segmenter | `src/lib/recorder/effects.js`, `src/lib/recorder/composeBoth.jsx` | `tests/e2e/recorder/recording-background.spec.js` | Verified in real browser | Fake camera (a test pattern, no person); software rendering (4 to 8 frames per second with effects on); no real screen picker |
+| Editing tools through FFmpeg.wasm (split, reorder, freeze, speed, filters) | WebAssembly | `src/lib/outreach/finishFilters.js`, `src/lib/outreach/mediaTools.js` | `tests/e2e/outreach-scale/outreach-finish.spec.js` | Verified in real browser | The real wasm core accepted the filters and the durations were measured; the look and sound were not judged. The core is fetched from unpkg unless `VITE_FFMPEG_CORE_BASE` is set |
+| Speech coach and cuts | Whisper words already made | `src/lib/outreach/speechCoach.js` | `tests/e2e/outreach-scale/outreach-speech.spec.js` | Verified in real browser | No request left localhost |
+| Presenter check, Follow my face, eye-contact estimate | MediaPipe Face and Pose Landmarker, WebAssembly | `src/lib/outreach/faceFrame.js`, `src/lib/outreach/reframe.js` | `tests/e2e/outreach-scale/outreach-presenter.spec.js` | Verified in real browser | Real models, fake camera, one face |
+| 30 thumbnail layouts and the on-picture editor | Canvas, Konva | `src/lib/outreach/thumbnailLayouts.js`, `src/components/outreach/ThumbnailOverlayEditor.js` | `tests/e2e/outreach-scale/outreach-layouts.spec.js`, `tests/e2e/outreach-scale/outreach-layouts-studio.spec.js` | Verified in real browser | Mouse drag only; touch not tested |
+| RNNoise noise removal: live in the recorder (AudioWorklet at 48 kHz) and after recording | `AudioWorklet`, `AudioContext({ sampleRate: 48000 })`, WebAssembly, Cache API | `src/lib/outreach/rnnoise.js`, `src/lib/recorder/rnnoise.worklet.js` | `src/lib/recorder/__tests__/rnnoiseWorklet.test.js` | Unit-tested only | A one-off Chromium harness run on a synthetic clip is described in `docs/slices/rnnoise.md`, but no spec for it is committed. Any failure falls back to the normal sound; Safari and Firefox behaviour of a 48 kHz context is untested |
+| Floating recording controls | Document Picture-in-Picture (Chromium only) | `src/lib/recorder/monitorWindow.js` | `src/lib/recorder/__tests__/monitorWindow.test.js` | Unit-tested only | Fake window; never run in a real browser |
+| Free local voiceovers (Kokoro) | WebAssembly, optionally WebGPU, IndexedDB | `src/lib/outreach/localVoiceover.js` | `src/lib/outreach/__tests__/localVoiceover.test.js` | Unit-tested only | Real inference was timed in Node CPU only; no browser speed was measured |
+| Local writer (SmolLM2) | WebAssembly, optionally WebGPU, IndexedDB, module worker | `src/lib/outreach/localLlm.js`, `src/lib/outreach/localWriter.js` | `src/lib/outreach/__tests__/localWriter.test.js` | Unit-tested only | Never run in a browser, a worker or on WebGPU |
+| Calendly booking detection | `postMessage` from the calendar frame | `src/lib/outreach/bookingTrack.js` | `src/lib/outreach/__tests__/bookingTrack.test.js` | Unit-tested only | Not run against a real Calendly embed |
+| Gesture controls | MediaPipe Gesture Recognizer | `src/lib/outreach/gestureControls.js` | `src/lib/outreach/__tests__/handPose.test.js` | Unit-tested only | Model licence unverified; off by default |
+| Recovery of an interrupted recording | OPFS | `src/lib/recorder/fileStorage.js` | none | Missing | The partial file may survive a crash but nothing offers it back |
+| Recovery of an interrupted model download | Cache API | `src/lib/outreach/modelManager.js` | none | Missing | No resume code of our own |
+
+## Status of the browser and device checks
+
+| Check | Status | Blocker or reason |
+|---|---|---|
+| Chromium 158 headless (Linux) | Verified in real browser | See the tables above |
+| Firefox, Safari (WebKit), Edge | Blocked | `npx playwright install firefox webkit` was refused by the network policy (HTTP 403). Edge is not installed |
+| Android Chrome, iPhone Safari, any real phone | Implemented, not verified | No device or emulator available; Playwright phone profiles in Chromium would not show phone behaviour |
+| Real camera, real microphone, real screen capture | Implemented, not verified | Only Chromium's fake devices were used |
+| smartvid.app with a signed-in account | Blocked | Pull request 579 is not merged or deployed and no signed-in account was available |
