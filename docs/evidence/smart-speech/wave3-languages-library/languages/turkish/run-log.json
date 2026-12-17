@@ -1,0 +1,84 @@
+[
+  {
+    "t": "2026-12-17T16:48:55.732Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-17T16:48:58.253Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T16:48:59.250Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T16:49:01.252Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T16:49:04.320Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-17T16:49:04.442Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-17T16:49:04.458Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-17T16:49:04.522Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-17T16:49:05.263Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T16:49:06.376Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T16:49:09.413Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/lib/editor/ml/supertonic.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-17T16:49:19.894Z",
+    "k": "window quality check",
+    "v": {
+      "qa": [
+        {
+          "id": "timing",
+          "cls": "is-not-checked",
+          "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+        }
+      ],
+      "paid": "pass"
+    }
+  },
+  {
+    "t": "2026-12-17T16:49:51.178Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3222/src/features/personalization/shared/personalizat"
+  },
+  {
+    "t": "2026-12-17T16:49:51.206Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3222/src/lib/editor/ml/supertonic.worker.js?worker_fi"
+  },
+  {
+    "t": "2026-12-17T16:49:51.334Z",
+    "k": "PAGE CRASHED"
+  }
+]

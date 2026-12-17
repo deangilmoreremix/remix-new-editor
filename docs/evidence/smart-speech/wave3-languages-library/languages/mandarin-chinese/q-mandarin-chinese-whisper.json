@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "zh__zh",
+      "similarity": 0.8,
+      "expected": "你好，王明。今天下午3点，我们在北京火车站见面。",
+      "heard": "你好王明,今天下午3點,我們在北京火車站見面。"
+    }
+  ]
+}

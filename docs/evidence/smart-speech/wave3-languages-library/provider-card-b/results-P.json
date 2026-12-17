@@ -1,0 +1,172 @@
+{
+  "cards": {
+    "head": {
+      "before": {
+        "providerId": "head",
+        "modelId": "HeadTTS (Kokoro with timing)",
+        "modelVersion": "Kokoro-82M v1.0 timestamped (8-bit ONNX, pinned revision)",
+        "languages": "1: English",
+        "locales": "en_US",
+        "voices": "20 in total, 20 for English",
+        "characteristics": "female, male",
+        "accents": "American",
+        "environments": "WASM (CPU)",
+        "hardware": "WebAssembly required (no WebGPU path); browser storage for the 92 MB model; a device reporting 4 GB of memory or less is steered away from models over 200 MB",
+        "downloadSize": "92 MB, one time",
+        "downloadState": "Not downloaded yet",
+        "synthesis": "Text to speech (no voice cloning)",
+        "duration": "Measured from the finished audio after each line (shown under \"Last line\")",
+        "sampleRate": "Read from the finished audio after each line (shown under \"Last line\")",
+        "format": "Read from the finished audio after each line (shown under \"Last line\")",
+        "wordTimestamps": "Yes, measured by the engine itself",
+        "phonemeTimestamps": "Yes, measured by the engine itself",
+        "visemeTimestamps": "Yes, measured by the engine itself",
+        "timestampSource": "native (the engine reports them)",
+        "speed": "0.6x to 1.5x",
+        "pitch": "No: this engine has no pitch control",
+        "expression": "No: this engine has no expression control",
+        "pronunciation": "Yes: the pronunciation dictionary",
+        "streaming": "No: a line is made whole, then played",
+        "batch": "Yes: one line per recipient (Batch panel and \"Voice all\")",
+        "progress": "Yes, while a line is made",
+        "cancel": "Yes: the Cancel button stops the engine",
+        "errors": "never used by fallback: a free engine that fails reports the failure, it does not call a paid one; never replaced: an unavailable voice is an error the person fixes"
+      },
+      "after": {
+        "providerId": "head",
+        "modelId": "HeadTTS (Kokoro with timing)",
+        "modelVersion": "Kokoro-82M v1.0 timestamped (8-bit ONNX, pinned revision)",
+        "languages": "1: English",
+        "locales": "en_US",
+        "voices": "20 in total, 20 for English",
+        "characteristics": "female, male",
+        "accents": "American",
+        "environments": "WASM (CPU)",
+        "hardware": "WebAssembly required (no WebGPU path); browser storage for the 92 MB model; a device reporting 4 GB of memory or less is steered away from models over 200 MB",
+        "downloadSize": "92 MB, one time",
+        "downloadState": "Downloaded in this browser",
+        "synthesis": "Text to speech (no voice cloning)",
+        "duration": "Measured from the finished audio after each line (shown under \"Last line\")",
+        "sampleRate": "Read from the finished audio after each line (shown under \"Last line\")",
+        "format": "Read from the finished audio after each line (shown under \"Last line\")",
+        "wordTimestamps": "Yes, measured by the engine itself",
+        "phonemeTimestamps": "Yes, measured by the engine itself",
+        "visemeTimestamps": "Yes, measured by the engine itself",
+        "timestampSource": "native (the engine reports them)",
+        "speed": "0.6x to 1.5x",
+        "pitch": "No: this engine has no pitch control",
+        "expression": "No: this engine has no expression control",
+        "pronunciation": "Yes: the pronunciation dictionary",
+        "streaming": "No: a line is made whole, then played",
+        "batch": "Yes: one line per recipient (Batch panel and \"Voice all\")",
+        "progress": "Yes, while a line is made",
+        "cancel": "Yes: the Cancel button stops the engine",
+        "errors": "never used by fallback: a free engine that fails reports the failure, it does not call a paid one; never replaced: an unavailable voice is an error the person fixes"
+      }
+    }
+  },
+  "runs": {
+    "head": {
+      "native": {
+        "words": 6,
+        "phonemes": 23,
+        "visemes": 23,
+        "source": "native",
+        "keys": [
+          "source",
+          "verified",
+          "confidence",
+          "speechStartSec",
+          "speechEndSec",
+          "words",
+          "visemes",
+          "phonemes"
+        ]
+      },
+      "shown": {
+        "engine": "Timed · af_heart · English · WASM",
+        "duration": "2.97 s measured",
+        "sampleRate": "44100 Hz",
+        "format": "WAV PCM 16-bit mono",
+        "took": "made in 18.6 s",
+        "progress": "progress shown: timer"
+      },
+      "ffprobe": {
+        "sampleRate": 44100,
+        "duration": 2.974989,
+        "codec": "pcm_s16le",
+        "channels": 1
+      },
+      "seconds": 18.986,
+      "downloadProgressPercentsSeen": [],
+      "busyTexts": [
+        "Generating voice…",
+        "Generating voice… Ns"
+      ],
+      "dispatched": [
+        {
+          "provider": "head",
+          "voice": "af_heart",
+          "mode": "wasm",
+          "at": 1797531408238
+        }
+      ]
+    }
+  },
+  "cancel": null,
+  "error": null,
+  "auto": {
+    "byLanguageKo": {
+      "msg": "Chose Multilingual (Multilingual speaks Korean; needs a one-time 398 MB download; runs on WASM; this device reports 16 GB of memory).",
+      "chosen": "multi",
+      "language": "ko",
+      "voice": "F1"
+    },
+    "byLanguageIs": {
+      "msg": "Chose Piper (Piper speaks Icelandic; needs a one-time 76 MB download; runs on WASM; this device reports 16 GB of memory).",
+      "chosen": "piper",
+      "language": "is",
+      "voice": "is_IS-bui-medium"
+    },
+    "byVoice": {
+      "msg": "Chose Timed (Timed speaks English; already downloaded; runs on WASM; this device reports 16 GB of memory).",
+      "chosen": "head",
+      "language": "en",
+      "voice": "af_heart"
+    },
+    "byVisemes": {
+      "msg": "Chose Timed (Timed speaks English; it measures word timing itself; already downloaded; runs on WASM; this device reports 16 GB of memory).",
+      "chosen": "head",
+      "language": "en",
+      "voice": "af_heart"
+    },
+    "byTimestamps": {
+      "msg": "Chose Timed (Timed speaks English; it measures word timing itself; already downloaded; runs on WASM; this device reports 16 GB of memory).",
+      "chosen": "head",
+      "language": "en",
+      "voice": "af_heart"
+    },
+    "byDownloaded": {
+      "msg": "Chose Timed (Timed speaks English; already downloaded; runs on WASM; this device reports 16 GB of memory).",
+      "chosen": "head",
+      "language": "en",
+      "voice": "af_heart"
+    },
+    "unmet": {
+      "msg": "No free in-browser voice can do this (Local: no Korean; Timed: no Korean; Piper: no Korean; Multilingual: no visemes). Nothing was changed, and no paid engine is tried for you.",
+      "chosen": "multi",
+      "language": "ko",
+      "voice": "F1"
+    },
+    "caps": {
+      "webgpu": false,
+      "wasm": true,
+      "wasmSimd": true,
+      "worker": true,
+      "storageFreeMB": 10240,
+      "deviceMemoryGB": 16
+    },
+    "lowMemory": "Chose Multilingual (Multilingual speaks Korean; needs a one-time 398 MB download; runs on WASM; this device reports 2 GB of memory, so models over 200 MB are ranked last (still the only one that can do this)).",
+    "lowMemoryEnginePick": "multi"
+  }
+}

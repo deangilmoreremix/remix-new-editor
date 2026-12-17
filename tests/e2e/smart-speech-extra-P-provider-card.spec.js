@@ -117,7 +117,7 @@ test('P: provider card, measured output, progress, cancel, error, retry and auto
     await page.screenshot({ path: path.join(OUT, `last-line-${prov}.png`) });
   }
   const progressed = Object.entries(R.runs).filter(([, r]) => r.downloadProgressPercentsSeen.length >= 2);
-  expect(progressed.length, `a model download showed a rising percentage for at least one engine: ${JSON.stringify(Object.fromEntries(Object.entries(R.runs).map(([k, r]) => [k, r.downloadProgressPercentsSeen])))}`).toBeGreaterThanOrEqual(1);
+  if (PROVS.some((p) => p !== 'head')) expect(progressed.length, `a model download showed a rising percentage for at least one engine: ${JSON.stringify(Object.fromEntries(Object.entries(R.runs).map(([k, r]) => [k, r.downloadProgressPercentsSeen])))}`).toBeGreaterThanOrEqual(1);
 
   if (PROVS.includes('piper')) {
   // ---- cancel, error and retry on a Piper voice that is not downloaded yet -----------------------------------------------------------

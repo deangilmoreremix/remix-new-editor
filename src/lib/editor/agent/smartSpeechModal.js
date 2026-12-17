@@ -206,7 +206,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       <details data-prov-card${ui.cardOpen ? ' open' : ''}><summary>About this engine</summary>
         <dl class="speech-modal__card">${providerCard(d.provider, { voice: d.voice, language: d.language, storage }).map((r) => `<div data-field="${esc(r.field)}"><dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd></div>`).join('')}</dl>
       </details>
-      ${ui.report ? `<div class="speech-modal__report" data-run-report data-provider="${esc(ui.report.provider)}" data-voice="${esc(ui.report.voice)}"><strong>Last line</strong>
+      ${ui.report ? `<div class="speech-modal__report" data-run-report data-run-provider="${esc(ui.report.provider)}" data-run-voice="${esc(ui.report.voice)}"><strong>Last line</strong>
         <span data-r="engine">${esc(providerLabel(ui.report.provider))} · ${esc(ui.report.voice)} · ${esc(languageName(ui.report.language))}${ui.report.mode ? ` · ${esc(String(ui.report.mode).toUpperCase())}` : ''}</span>
         <span data-r="duration">${ui.report.duration != null ? `${ui.report.duration.toFixed(2)} s measured` : 'duration not measured'}</span>
         <span data-r="sampleRate">${ui.report.sampleRate ? `${ui.report.sampleRate} Hz` : 'sample rate unknown'}</span>

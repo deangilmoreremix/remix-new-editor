@@ -1,0 +1,144 @@
+[
+  {
+    "t": "2026-12-17T16:43:44.063Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-17T16:43:46.010Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T16:43:47.011Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T16:43:49.012Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T16:43:51.754Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-17T16:43:51.884Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-17T16:43:51.962Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-17T16:43:52.197Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-17T16:43:53.013Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T16:43:53.823Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T16:43:57.212Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/lib/editor/ml/supertonic.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-17T16:44:07.678Z",
+    "k": "window quality check",
+    "v": {
+      "qa": [
+        {
+          "id": "timing",
+          "cls": "is-not-checked",
+          "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+        }
+      ],
+      "paid": "pass"
+    }
+  },
+  {
+    "t": "2026-12-17T16:45:38.184Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-17T16:45:47.665Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-17T16:45:47.748Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/725ce0d4a67ba49fe7bb5f590d1ffa097ff793e7/Speech.wav' violates the following Content Security"
+  },
+  {
+    "t": "2026-12-17T16:45:49.772Z",
+    "k": "caption lines",
+    "v": [
+      "Γεια σου Άννα η συνάντηση ξεκινά σε",
+      "3 λεπτά",
+      "Είσαι έτοιμη"
+    ]
+  },
+  {
+    "t": "2026-12-17T16:45:51.355Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T16:45:53.071Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3222/cc568b57-57df-48e3-99e3-7b070d2c9ced"
+  },
+  {
+    "t": "2026-12-17T16:45:53.451Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3222/d79e9a51-3a5d-483d-81c7-e58a532c1195"
+  },
+  {
+    "t": "2026-12-17T16:45:55.031Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T16:46:05.398Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3222/d79e9a51-3a5d-483d-81c7-e58a532c1195"
+  },
+  {
+    "t": "2026-12-17T16:46:05.608Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3222/cc568b57-57df-48e3-99e3-7b070d2c9ced"
+  },
+  {
+    "t": "2026-12-17T16:46:05.707Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3222/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-17T16:46:15.291Z",
+    "k": "result",
+    "v": {
+      "whisper": 0.93,
+      "ocrRecall": 1,
+      "mp4": {
+        "video": "h264 1080x1080",
+        "audio": "aac",
+        "duration": 8,
+        "meanDb": -28.3,
+        "maxDb": -9.4
+      }
+    }
+  }
+]
