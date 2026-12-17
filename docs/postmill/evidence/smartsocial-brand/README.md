@@ -12,5 +12,5 @@ Nothing is deployed and the image has not been built with Docker.
 
 Left as "Postmill" on purpose: billing and marketing text, "Postmill Templates", "Postmill ID", the liability disclaimer, the CLI package, the
 Reel.Farm studio text (its spec compares it with a descriptor), `autopost_description`, `default_agent_description`.
-Known gap: the agent welcome message still says "I can schedule posts to your channels"; in this deployment scheduled posts are calendar entries only.
+The agent welcome message no longer promises scheduling: it says it plans posts on the content calendar and that nothing is published until approved (English text in every language until translated).
 One upstream spec, `designer/export-format.spec.ts` ("retries a transient 504 once"), fails in this sandbox on unmodified upstream files too (a Blob realm mismatch); it does not touch branding.

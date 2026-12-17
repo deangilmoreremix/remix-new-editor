@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
-import { BRANDS, ICON_FILES, INLINE_ONLY_KEYS, MIN_DEFAULTS, MIN_TITLE_FILES, RENAMED_KEYS, applyBrand, renameDataDeletionPage, renameDefaults, renameStrings, renameTitles } from '../apply-brand.mjs'
+import { BRANDS, ICON_FILES, INLINE_ONLY_KEYS, MIN_DEFAULTS, OVERRIDES, MIN_TITLE_FILES, RENAMED_KEYS, applyBrand, renameDataDeletionPage, renameDefaults, overrideTexts, renameStrings, renameTitles } from '../apply-brand.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, '../../../..')
@@ -147,5 +147,30 @@ test('data-deletion page: title and heading renamed, and a moved or changed page
     assert.equal(renameDataDeletionPage(d), 1)
     assert.equal(readFileSync(join(dir, 'route.ts'), 'utf8'), 'const h = `<title>SmartSocial — ${t}</title><h1>SmartSocial — ${t}</h1>`')
     assert.throws(() => renameDataDeletionPage(d), /no longer says Postmill/)
+  } finally { rmSync(d, { recursive: true, force: true }) }
+})
+
+test('overrides: the agent greeting is replaced whole in every language and in the source default, and upstream drift stops the build', () => {
+  const d = tmp()
+  try {
+    const key = Object.keys(OVERRIDES)[0]
+    for (const loc of ['en', 'de']) {
+      mkdirSync(join(d, `libraries/react-shared-libraries/src/translation/locales/${loc}`), { recursive: true })
+      writeFileSync(join(d, `libraries/react-shared-libraries/src/translation/locales/${loc}/translation.json`), `{\n  "a": "x",\n  "${key}": "I can schedule posts to your channels",\n  "z": "y"\n}\n`)
+    }
+    mkdirSync(join(d, 'apps/frontend/src/components/agents'), { recursive: true })
+    const src = join(d, 'apps/frontend/src/components/agents/chat.tsx')
+    writeFileSync(src, `x(t('${key}', \`Hello, I can schedule posts to your channels.\n\`))`)
+    assert.equal(overrideTexts(d), 3)
+    for (const loc of ['en', 'de']) {
+      const json = JSON.parse(readFileSync(join(d, `libraries/react-shared-libraries/src/translation/locales/${loc}/translation.json`), 'utf8'))
+      assert.equal(json[key], OVERRIDES[key])
+      assert.equal(json.z, 'y')
+    }
+    const text = readFileSync(src, 'utf8')
+    assert.ok(text.includes('plan posts on your content calendar') && !text.includes('schedule posts'))
+    assert.ok(OVERRIDES[key].includes('Nothing is published until you approve it'))
+    rmSync(src)
+    assert.throws(() => overrideTexts(d), /no inline default/)
   } finally { rmSync(d, { recursive: true, force: true }) }
 })

@@ -155,6 +155,49 @@ export function renameDefaults(target) {
   return changed
 }
 
+/**
+ * Texts that are replaced whole, in every language, because renaming the product is not enough: the upstream sentence promises something
+ * this deployment does not do. The agent greeting said it can "schedule posts to your channels", but publishing is only ever done by
+ * an explicit, approved action through MuAPI and scheduled posts are calendar entries (patch 0001), so the greeting now says that.
+ * Other languages show this English text until someone translates it; a wrong promise in a translation is worse than English.
+ */
+export const OVERRIDES = {
+  agent_welcome_message: 'Hello, I am your SmartSocial agent 🙌🏻.\n\nI can plan posts on your content calendar, generate images and videos, analyze your performance, manage campaigns, and reply to comments. Nothing is published until you approve it.\n\nPick the channels to work with from the channel selector in the top toolbar. Your previous conversations live in the menu on the left (open it with the toolbar button).\n\nYou can also use me as an MCP Server — see Settings >> Public API.',
+}
+
+export function overrideTexts(target) {
+  const root = join(target, 'libraries/react-shared-libraries/src/translation/locales')
+  let changed = 0
+  for (const [key, text] of Object.entries(OVERRIDES)) {
+    const json = JSON.stringify(text)
+    let found = 0
+    for (const loc of readdirSync(root)) {
+      const file = join(root, loc, 'translation.json')
+      if (!existsSync(file)) continue
+      const out = readFileSync(file, 'utf8').split('\n').map((line) => {
+        const m = /^(\s*"([^"]+)":\s*)"(?:\\.|[^"\\])*"(,?)\s*$/.exec(line)
+        if (!m || m[2] !== key) return line
+        found += 1
+        return `${m[1]}${json}${m[3]}`
+      })
+      writeFileSync(file, out.join('\n'))
+    }
+    if (!found) throw new Error(`override key ${key} is not in any locale file any more, review brand/apply-brand.mjs`)
+    const literal = '`' + text.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${') + '`'
+    const re = new RegExp('([\'"`])' + key + String.raw`\1(\s*,\s*)(` + STRING_LITERAL + ')', 'g')
+    let inline = 0
+    for (const f of walk(join(target, 'apps/frontend/src')).filter((x) => /\.tsx?$/.test(x) && !/\.spec\.tsx?$/.test(x))) {
+      const before = readFileSync(f, 'utf8')
+      if (!before.includes(key)) continue
+      const after = before.replace(re, (_m, q, sep) => { inline += 1; return `${q}${key}${q}${sep}${literal}` })
+      if (after !== before) writeFileSync(f, after)
+    }
+    if (!inline) throw new Error(`override key ${key} has no inline default in the frontend any more, review brand/apply-brand.mjs`)
+    changed += found + inline
+  }
+  return changed
+}
+
 /** The Meta data-deletion callback page is a bare HTML string, outside the translation catalog. */
 export function renameDataDeletionPage(target) {
   const f = join(target, 'apps/frontend/src/app/(app)/integrations/social/meta/data-deletion/route.ts')
@@ -173,6 +216,7 @@ export function applyBrand(target) {
   const strings = renameStrings(target)
   const defaults = renameDefaults(target)
   renameDataDeletionPage(target)
+  overrideTexts(target)
   return { assets, titles, strings, defaults }
 }
 
