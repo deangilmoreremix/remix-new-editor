@@ -104,10 +104,93 @@ export const hostOf = (website: string | undefined | null): string => {
 
 const isHttp = (v: unknown): v is string => typeof v === 'string' && /^https?:\/\//i.test(v)
 
+const str = (v: unknown): v is string => typeof v === 'string'
+const nonEmpty = (v: unknown): v is string => typeof v === 'string' && v.trim() !== ''
+const isRecord = (v: unknown): v is Record<string, unknown> => Boolean(v) && typeof v === 'object' && !Array.isArray(v)
+
+/**
+ * What type each field of a record must have. A worker or a stored copy can carry a field of the wrong type (a number where text goes, a text
+ * where a list goes); every reader assumes the declared type, so one bad field would otherwise take a whole screen down. A field of the wrong
+ * type is removed (never guessed at); a record missing the field that makes it meaningful (a product's name, an offer's text) is dropped.
+ * Fields this table does not name pass through untouched.
+ */
+interface RecordShape { need: string[]; needAny?: string[]; needHttp?: string[]; text: string[]; lists: string[]; numbers: string[]; flags: string[] }
+const shape = (need: string[], o: Partial<Omit<RecordShape, 'need'>> = {}): RecordShape => ({ need, text: [], lists: [], numbers: [], flags: [], ...o })
+const ITEM = ['description', 'price', 'image_url', 'amount', 'currency', 'availability', 'category', 'item_url', 'area_served', 'purchase_url', 'booking_url', 'method', 'source_url']
+const SHAPES: Record<string, RecordShape> = {
+  products: shape(['name'], { text: ITEM, lists: ['variants', 'image_urls', 'features', 'benefits', 'video_urls'], numbers: ['confidence'], flags: ['featured'] }),
+  services: shape(['name'], { text: ITEM, lists: ['variants', 'image_urls', 'features', 'benefits', 'video_urls'], numbers: ['confidence'], flags: ['featured'] }),
+  offers: shape(['text'], { text: ['valid_until', 'season', 'discount', 'promo_code', 'conditions', 'method', 'source_url'], numbers: ['confidence'], flags: ['limited'] }),
+  ctas: shape(['text', 'url'], { text: ['intent', 'detail', 'method', 'source_url'], numbers: ['confidence'] }),
+  testimonials: shape(['text'], { text: ['author', 'kind', 'date', 'about', 'method', 'source_url'], numbers: ['rating', 'confidence'] }),
+  selling_points: shape(['text'], { text: ['kind', 'method', 'source_url'], numbers: ['confidence'] }),
+  faqs: shape(['question', 'answer'], { text: ['method', 'source_url'], numbers: ['confidence'] }),
+  events: shape(['name'], { text: ['start_date', 'end_date', 'location', 'url', 'method', 'source_url'], numbers: ['confidence'] }),
+  opening_hours: shape(['day'], { text: ['open', 'close', 'method', 'source_url'], numbers: ['confidence'] }),
+  locations: shape([], { needAny: ['name', 'address', 'city'], text: ['location_id', 'name', 'address', 'city', 'phone', 'method', 'source_url'], numbers: ['confidence'] }),
+  video_items: shape(['video_id'], { needHttp: ['url'], text: ['kind', 'provider', 'title', 'description', 'poster_url', 'purpose', 'product', 'service', 'note', 'method', 'source_url'], numbers: ['duration_seconds', 'width', 'height', 'confidence'], flags: ['import_eligible'] }),
+  history: shape(['text'], { text: ['method', 'source_url'], numbers: ['year', 'confidence'] }),
+  people: shape(['name'], { text: ['role', 'image_url', 'method', 'source_url'], numbers: ['confidence'] }),
+}
+
+function cleanRecord(raw: unknown, sh: RecordShape): Record<string, unknown> | null {
+  if (!isRecord(raw)) return null
+  const r: Record<string, unknown> = { ...raw }
+  for (const k of sh.need) if (!nonEmpty(r[k])) return null
+  if (sh.needAny && !sh.needAny.some((k) => nonEmpty(r[k]))) return null
+  for (const k of sh.needHttp ?? []) if (!isHttp(r[k])) return null
+  for (const k of sh.text) if (k in r && r[k] != null && !str(r[k])) delete r[k]
+  for (const k of sh.lists) if (k in r && r[k] != null) { r[k] = Array.isArray(r[k]) ? (r[k] as unknown[]).filter(nonEmpty) : undefined; if (r[k] === undefined) delete r[k] }
+  for (const k of sh.numbers) if (k in r && r[k] != null && !(typeof r[k] === 'number' && Number.isFinite(r[k]))) delete r[k]
+  for (const k of sh.flags) if (k in r && r[k] != null && typeof r[k] !== 'boolean') delete r[k]
+  return r
+}
+
+const BRAND_TEXT = ['messaging', 'headline', 'slogan', 'tagline', 'primary_color', 'secondary_color', 'accent_color', 'background_color', 'typography', 'heading_font', 'body_font', 'heading_style', 'body_style', 'tone_of_voice', 'personality', 'source_url']
+
+/** The profile with every field of the wrong type removed and every record that lost what made it meaningful dropped. Well-formed data comes back equal. */
+export function cleanProfileTypes<T>(input: T): T {
+  if (!isRecord(input)) return input
+  const p: Record<string, unknown> = { ...input }
+  for (const k of ['name', 'category', 'address', 'website', 'extraction_method', 'about_text', 'about_source_url', 'content_hash']) if (k in p && p[k] != null && !str(p[k])) delete p[k]
+  for (const k of ['phone', 'email']) if (k in p && p[k] != null && !(isRecord(p[k]) && nonEmpty((p[k] as Record<string, unknown>).value))) delete p[k]
+  if ('social_profiles' in p && p.social_profiles != null) {
+    p.social_profiles = isRecord(p.social_profiles) ? Object.fromEntries(Object.entries(p.social_profiles).filter(([, v]) => nonEmpty(v))) : undefined
+    if (p.social_profiles === undefined) delete p.social_profiles
+  }
+  for (const [name, sh] of Object.entries(SHAPES)) {
+    if (!(name in p) || p[name] == null) continue
+    p[name] = Array.isArray(p[name]) ? (p[name] as unknown[]).map((it) => cleanRecord(it, sh)).filter((x): x is Record<string, unknown> => x !== null) : []
+  }
+  if ('videos' in p && p.videos != null) p.videos = Array.isArray(p.videos) ? p.videos.filter(isHttp) : []
+  if ('edited_fields' in p && p.edited_fields != null) p.edited_fields = Array.isArray(p.edited_fields) ? p.edited_fields.filter(str) : []
+  const rs = p.rating_summary
+  if (rs != null) {
+    if (isRecord(rs)) {
+      const r = { ...rs }
+      for (const k of ['count', 'best']) if (k in r && r[k] != null && !(typeof r[k] === 'number' && Number.isFinite(r[k]))) delete r[k]
+      p.rating_summary = r
+    } else delete p.rating_summary
+  }
+  if ('brand' in p && p.brand != null) {
+    if (!isRecord(p.brand)) delete p.brand
+    else {
+      const b: Record<string, unknown> = { ...p.brand }
+      for (const k of BRAND_TEXT) if (k in b && b[k] != null && !str(b[k])) delete b[k]
+      for (const k of ['palette', 'logo_variants']) if (k in b && b[k] != null) b[k] = Array.isArray(b[k]) ? (b[k] as unknown[]).filter(k === 'logo_variants' ? isHttp : nonEmpty) : []
+      for (const k of ['heading_weight', 'body_weight']) if (k in b && b[k] != null && !(typeof b[k] === 'number' && Number.isFinite(b[k]) && b[k] >= 1 && b[k] <= 1000)) delete b[k]
+      if ('confidence' in b && b.confidence != null && !(typeof b.confidence === 'number' && Number.isFinite(b.confidence))) delete b.confidence
+      p.brand = b
+    }
+  }
+  // Well-formed data comes back as the very same object, so nothing downstream sees a needless copy.
+  return JSON.stringify(p) === JSON.stringify(input) ? input : (p as T)
+}
+
 /** Keep only well-formed, sourced facts. Anything without an http(s) source page is dropped, not repaired. */
 export function sanitizeProfile(input: unknown): BeamBusinessProfile | null {
   if (!input || typeof input !== 'object') return null
-  const p = input as Record<string, unknown>
+  const p = cleanProfileTypes(input as Record<string, unknown>)
   const out: Record<string, unknown> = { ...p }
   for (const s of SECTIONS) {
     const list = p[s]

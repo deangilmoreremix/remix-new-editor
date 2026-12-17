@@ -1966,7 +1966,8 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "Opening hours are listed per day.",
       "behaviorTest": [
-        "services/scrapling-worker/tests/test_business_intel.py::test_opening_hours_are_listed_per_day"
+        "services/scrapling-worker/tests/test_business_intel.py::test_opening_hours_are_listed_per_day",
+        "src/features/personalization/shared/personalization/__tests__/workerFieldByField.test.ts::hours, events, FAQs, testimonials and selling points reach the export with their sources"
       ],
       "entryPoint": [
         "opening_hours"
@@ -2082,7 +2083,8 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "Two branches become two locations.",
       "behaviorTest": [
-        "services/scrapling-worker/tests/test_business_intel.py::test_two_branches_become_two_locations_each_with_its_own_phone"
+        "services/scrapling-worker/tests/test_business_intel.py::test_two_branches_become_two_locations_each_with_its_own_phone",
+        "src/features/personalization/shared/personalization/__tests__/workerFieldByField.test.ts::locations: both branches are listed with address and phone, and the branch video idea appears"
       ],
       "entryPoint": [
         "multi_location",
@@ -2112,7 +2114,8 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "Each location has its own phone and address.",
       "behaviorTest": [
-        "services/scrapling-worker/tests/test_business_intel.py::test_two_branches_become_two_locations_each_with_its_own_phone"
+        "services/scrapling-worker/tests/test_business_intel.py::test_two_branches_become_two_locations_each_with_its_own_phone",
+        "src/features/personalization/shared/personalization/__tests__/workerFieldByField.test.ts::locations: both branches are listed with address and phone, and the branch video idea appears"
       ],
       "entryPoint": [
         "locations",
@@ -2381,7 +2384,8 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "Several offers on one item become its options with price and stock.",
       "behaviorTest": [
-        "services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_several_offers_on_one_item_are_its_options_with_price_and_stock"
+        "services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_several_offers_on_one_item_are_its_options_with_price_and_stock",
+        "src/features/personalization/shared/personalization/__tests__/workerFieldByField.test.ts::product variants and availability stay on the product the customer chooses"
       ],
       "entryPoint": [
         "variants"
@@ -2411,7 +2415,8 @@
       "acceptanceCriteria": "In stock when any option is; unknown stays unknown.",
       "behaviorTest": [
         "services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_several_offers_on_one_item_are_its_options_with_price_and_stock",
-        "services/scrapling-worker/tests/test_catalog_detail.py::test_unknown_availability_is_not_guessed"
+        "services/scrapling-worker/tests/test_catalog_detail.py::test_unknown_availability_is_not_guessed",
+        "src/features/personalization/shared/personalization/__tests__/workerFieldByField.test.ts::product variants and availability stay on the product the customer chooses"
       ],
       "entryPoint": [
         "availability"
@@ -3472,7 +3477,8 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "A weight is reported only when a rule states it.",
       "behaviorTest": [
-        "services/scrapling-worker/tests/test_brand_roles.py::test_weight_and_style_come_from_the_rules_that_state_them"
+        "services/scrapling-worker/tests/test_brand_roles.py::test_weight_and_style_come_from_the_rules_that_state_them",
+        "src/features/personalization/shared/personalization/__tests__/workerFieldByField.test.ts::brand fonts: Oswald 700 italic and Lato 400 become the plan row, with italic dropped where Oswald has none"
       ],
       "entryPoint": [
         "weight"

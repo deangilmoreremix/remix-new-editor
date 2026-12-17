@@ -102,8 +102,8 @@ export interface PlanContext {
   now?: Date
 }
 
-const norm = (v: string | undefined | null): string => (v ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
-const clean = (v: string | undefined | null): string => (v ?? '').replace(/\s+/g, ' ').trim()
+const norm = (v: string | undefined | null): string => (typeof v === 'string' ? v : '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+const clean = (v: string | undefined | null): string => (typeof v === 'string' ? v : '').replace(/\s+/g, ' ').trim()
 const same = (a?: string, b?: string) => norm(a) === norm(b)
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i
 const digits = (v?: string) => (v ?? '').replace(/\D+/g, '')

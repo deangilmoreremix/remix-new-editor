@@ -9,7 +9,7 @@
  *  - Every item keeps its own source_url and method. Nothing is rewritten, so nothing can be fabricated here.
  */
 import type { BeamBusinessProfile } from './beamProfileContent'
-import { hostOf } from './savedProfile'
+import { cleanProfileTypes, hostOf } from './savedProfile'
 
 type Obj = Record<string, unknown>
 const norm = (v: unknown): string => String(v ?? '').toLowerCase().replace(/\s+/g, ' ').trim()
@@ -96,6 +96,7 @@ export function combineSameSite(
   fresh: BeamBusinessProfile | null | undefined,
 ): BeamBusinessProfile | null {
   if (!fresh) return null // a run that found no profile clears it, as before: it cannot be known which site the earlier one was for
+  fresh = cleanProfileTypes(fresh) // a field of the wrong type is removed here, once, so no screen downstream has to guard against it
   if (!previous) return fresh
   const a = hostOf(previous.website)
   const b = hostOf(fresh.website)
