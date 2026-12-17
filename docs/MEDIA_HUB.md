@@ -14,7 +14,7 @@ Users see **SmartVidDownloader**, not "VidBee". The vendored upstream sources ar
 the desktop-host edition (this page, embedded in the Media Hub) and the web edition (`apps/web`, the BYOK build that `Dockerfile.beam` deploys, including its **Tools** page "Video and audio tools").
 - **Help site:** every link that pointed at vidbee.org (docs, RSS guide, tools, supported sites, download page) now opens an original SmartVidDownloader page under `/smartviddownloader-help/`
   (sources: `apps/vidbee/brand/help/*.md`, built by `apps/vidbee/brand/build-help.mjs` into the gitignored `public/smartviddownloader-help/`, part of `npm run build`; `npm run build:vidbee-help` builds only this). The text states the hosted limits and that sign-in-only downloads and cookie files are not supported.
-- **Icons and manifest:** SmartVid's mark replaces upstream's icon (`brand/icons/`, regenerated with `brand/make-icons.cjs`).
+- **Icons and manifest:** SmartVid's own favicon (the site's `public/favicon.svg`, `.ico` and 192/512 PNGs, copied to `brand/icons/`) replaces upstream's icon in the sidebar, About page, tab favicon and install manifest.
 - **Removed for the hosted app:** upstream's product promos, share card, GitHub / update buttons. Support goes to support@smartvid.app. The About page keeps the MIT attribution to nexmoe/VidBee on purpose.
 - **Not rebranded:** the browser extension (`apps/extension`) and the Electron tray icon, which are not shipped in the hosted app.
 

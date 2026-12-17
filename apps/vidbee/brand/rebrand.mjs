@@ -158,7 +158,7 @@ class AiStore {` },
     replace: `{t("webTools.more", { defaultValue: "How these tools work:" })}{" "}\n\t\t\t\t\t<a className="underline" href="${HELP}/tools/"$1>\n\t\t\t\t\t\t{t("webTools.moreLink", { defaultValue: "SmartVidDownloader Help" })}\n\t\t\t\t\t</a>`
   },
   // The web edition ships no favicon link or install manifest of its own (browsers fell back to /favicon.ico at the site root).
-  { file: '/web/src/routes/__root.tsx', find: /(href: appCss,\s*\},)/, replace: '$1\n\t\t\t{ rel: "icon", href: `${import.meta.env.BASE_URL}favicon.ico` },\n\t\t\t{ rel: "manifest", href: `${import.meta.env.BASE_URL}manifest.json` },' },
+  { file: '/web/src/routes/__root.tsx', find: /(href: appCss,\s*\},)/, replace: '$1\n\t\t\t{ rel: "icon", type: "image/svg+xml", href: `${import.meta.env.BASE_URL}favicon.svg` },\n\t\t\t{ rel: "icon", href: `${import.meta.env.BASE_URL}favicon.ico`, sizes: "any" },\n\t\t\t{ rel: "manifest", href: `${import.meta.env.BASE_URL}manifest.json` },' },
   // The in-app guide links to the Help site by its root-relative path; the markdown renderer only lets http(s) and mailto links through.
   { file: '/web/src/components/pages/markdown-view.tsx', find: '/^(https?:|mailto:)/i.test(href)', replace: `/^(https?:|mailto:|${HELP.replaceAll('/', '\\/')}\\/)/i.test(href)` },
   // Problem reports go to SmartVid support, not to upstream's public issue tracker (which would also publish the user's diagnostics).
@@ -274,6 +274,11 @@ export function brandPublicFiles(outDir) {
     for (const name of ICON_FILES) {
       if (fs.existsSync(path.join(dir, name))) fs.copyFileSync(path.join(here, 'icons', name), path.join(dir, name))
     }
+    // SmartVid's favicon files ship in every build that has a logo
+    // (the desktop renderer's public/ has app-icon.png but no favicon at all, so it gets both files).
+    if (fs.existsSync(path.join(dir, 'favicon.ico')) || fs.existsSync(path.join(dir, 'app-icon.png'))) {
+      for (const name of ['favicon.svg', 'favicon.ico']) fs.copyFileSync(path.join(here, 'icons', name), path.join(dir, name))
+    }
     // The starter template's own logos (unused by the app) are not shipped.
     for (const name of ['tanstack-circle-logo.png', 'tanstack-word-logo-white.svg']) fs.rmSync(path.join(dir, name), { force: true })
     const manifest = path.join(dir, 'manifest.json')
@@ -302,7 +307,12 @@ export function vitePlugin() {
       const out = rebrandSource(code, file)
       return out === code ? null : { code: out, map: null }
     },
-    transformIndexHtml(html) { return enabled ? renameText(html) : html },
+    // The desktop renderer's index.html has no favicon link (the tab showed the browser default): point it at SmartVid's favicon files.
+    transformIndexHtml(html) {
+      if (!enabled) return html
+      const out = renameText(html)
+      return out.includes('rel="icon"') ? out : out.replace('</head>', '    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />\n    <link rel="icon" href="./favicon.ico" sizes="any" />\n  </head>')
+    },
     closeBundle() {
       if (!enabled || !outDir) return
       // public/web-shim.js is copied verbatim (notification fallback title).

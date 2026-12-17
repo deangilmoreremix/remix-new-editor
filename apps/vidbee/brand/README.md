@@ -53,8 +53,8 @@ The brand layer covers the **desktop-host edition** and the **web edition** (`ap
   The path is reserved in `src/lib/__tests__/routeReserved.test.js` and is public static (the access gate covers only `/vidbee/*`).
 - **Promos removed** from both About pages: other-products cards, share card, GitHub / check-updates / download buttons, changelog link
   (desktop: yt-dlp releases), GitHub issues button, and the kernel-preparation GitHub link (now a mailto to support).
-- **Icons**: `icons/` (`make-icons.cjs` renders the SmartVid mark; honours `PLAYWRIGHT_MODULE`). The Vite plugin inlines `app-icon.png`;
-  `brandPublicFiles()` writes icons, favicon and `manifest.json` into the built output (desktop `out-web`, web `dist/client`).
+- **Icons**: `icons/` are copies of SmartVid's own favicon set from the site's `public/` (`favicon.svg`, `favicon.ico`, `icon-192.png`, `icon-512.png`); refresh them from there if the favicon changes. The Vite plugin inlines `app-icon.png`;
+  `brandPublicFiles()` writes icons, `favicon.ico`/`favicon.svg` and `manifest.json` into the built output (desktop `out-web`, web `dist/client`).
 - **Screenshots** (`docs/media-hub-screenshots/`): `capture-set.cjs` (desktop host, with `host/demo/demo.sh`) and `capture-web.cjs` (web edition).
 - **Not covered**: `apps/extension` and the Electron tray icon.
 
