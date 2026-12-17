@@ -1,0 +1,75 @@
+# Always-on single-host deployment of the ONE shared Postmill service (serves smartvid.app and go.smartvid.app).
+# NOT started anywhere yet: nothing is provisioned or bought by this file. See docs/postmill/DEPLOYMENT_RUNBOOK.md.
+#
+#   docker compose --env-file ../../../../.postmill-secrets/compose.env -f docker-compose.yml up -d
+#
+# Three containers: Caddy (TLS), Postmill (nginx + Next.js + NestJS + identity broker, one image), Redis (co-located).
+# The database is the existing Supabase project (schema "postmill"); nothing here runs a database.
+# Only Caddy publishes ports. ONE postmill replica: the identity broker keeps its replay guard in memory.
+name: smartvideo-postmill
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in compose.env (certificate renewal contact)}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      postmill:
+        condition: service_healthy
+
+  postmill:
+    # Build it once (see the runbook) and tag it; this file never builds, so a typo cannot start a build on the server.
+    image: ${POSTMILL_IMAGE:-smartvideo-postmill:local}
+    restart: unless-stopped
+    env_file:
+      - ${POSTMILL_SERVICE_ENV:-../../../../.postmill-secrets/service.env}
+    volumes:
+      # Local storage for uploaded and generated media (UPLOAD_DIRECTORY=/uploads). Back this volume up.
+      - uploads:/uploads
+    depends_on:
+      redis:
+        condition: service_healthy
+    # No published ports: Caddy reaches it on the compose network at postmill:5000.
+    expose:
+      - "5000"
+    # Chromium needs shared memory for server-side renders (Designer video export).
+    shm_size: "1gb"
+    stop_grace_period: 30s
+    init: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:5000/api/health/live || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?run gen-keys.mjs with --redis-local, or set REDIS_PASSWORD in compose.env}
+    # The password is read from the container environment, not the command line, so it is not in the process list.
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --appendonly yes --maxmemory 256mb --maxmemory-policy noeviction"]
+    volumes:
+      - redis_data:/data
+    expose:
+      - "6379"
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  uploads:
+  redis_data:
+  caddy_data:
+  caddy_config:

@@ -56,6 +56,7 @@ const ICONS = {
    openthorn: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>',
    'video-agent': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>',
    'motion-director': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 6l3-4M12 6l3-4M18 6l3-4"/><path d="M10 13.5l4 2.5-4 2.5z" fill="currentColor"/></svg>',
+   smartchat: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M10 7.5v6l5-3z" fill="currentColor"/></svg>',
    'video-agent-studio': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>',
    zackd: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="m2 7 3-5h4l-3 5M10 7l3-5h4l-3 5"/></svg>',
    'zackd-studio': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="m2 7 3-5h4l-3 5M10 7l3-5h4l-3 5"/></svg>',
@@ -105,6 +106,7 @@ export const STUDIO_ROUTES = {
   avatar: { label: 'Avatar Studio', category: 'Video' },
   audio: { label: 'Audio Studio', category: 'Video' },
   'video-agent': { label: 'Animation Agent', category: 'Agents' },
+  smartchat: { label: 'SmartChat', category: 'Agents' },
   zackd: { label: 'Zack D Studio', category: 'Agents' },
   'motion-director': { label: 'Motion Director', category: 'Agents' },
   director: { label: 'Director', category: 'Agents' },
@@ -220,6 +222,7 @@ export const NAV_GROUPS = [
   ] },
   { title: 'Editors', items: [
     { id: 'timeline', label: 'Timeline' },
+    { id: 'smartchat', label: 'SmartChat' },
     { id: 'workbench', label: 'Workbench' },
   ] },
   { title: 'Marketing & Outreach', items: [

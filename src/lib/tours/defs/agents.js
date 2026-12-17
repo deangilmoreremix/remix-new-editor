@@ -12,6 +12,14 @@ export default [
     ],
   },
   {
+    id: 'smartchat', route: 'smartchat', version: 1,
+    steps: [
+      { title: 'SmartChat', body: 'A video editor you drive by chatting with an AI agent, with a full timeline beside the chat.', target: header('smartchat'), side: 'bottom' },
+      { title: 'The editor', body: 'Chat on the left, media and preview in the middle, timeline below. Pick a starter or describe the edit you want, then fine-tune it on the timeline.', target: '#va-iframe', side: 'over' },
+      { title: 'Back to SmartVideo', body: 'Your SmartChat projects stay inside the editor. Use this button to return to SmartVideo.', target: '#va-back', side: 'bottom' },
+    ],
+  },
+  {
     id: 'zackd', route: 'zackd', version: 1,
     steps: [
       { title: 'Zack D Studio', body: 'One curiosity question becomes a script, 3D character sheets, keyframes, video clips and a final cut.', target: header('zackd'), side: 'bottom' },

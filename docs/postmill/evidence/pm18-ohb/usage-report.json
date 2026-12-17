@@ -1,0 +1,19 @@
+{
+  "batchId": "pm-e6d9192437219d13adc3c3bc9e9d9ad4",
+  "mode": "free",
+  "generatedAt": "2026-12-16T09:33:47.630Z",
+  "rows": 100,
+  "invalidRows": 0,
+  "duplicateRowsSkipped": 0,
+  "rendersAttempted": 102,
+  "rendersCompleted": 100,
+  "rendersFailed": 0,
+  "cancelled": 0,
+  "stillQueued": 0,
+  "interruptedAndRequeued": 1,
+  "totalRenderMs": 1057023,
+  "paidGenerationRequests": 0,
+  "paidGenerationCostUsd": 0,
+  "freeModeViolation": false,
+  "note": "Free Personalization mode: no paid generation was requested."
+}

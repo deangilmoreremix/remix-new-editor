@@ -1,8 +1,10 @@
 import { contractFor, layerZIndex, roleForLayer } from './mediaRoles'
 import { CutoutBackdrop } from './cutout/CutoutBackdrop'
 import { ownText, resolveLayerImageUrl, resolveLayerText } from './layerContent'
-import { endCardFrames } from './endCard'
-import { cleanCta, cleanFieldText, dedupeOffer, endCardContactLine, endCardLogoBox } from './businessLayout'
+import { contactRows, endCardFrames } from './endCard'
+import { logoPlateStyle } from './logoPlate'
+import { useLogoNeedsPlate } from './useLogoPlate'
+import { cleanCta, cleanFieldText, dedupeOffer, endCardContactLine, endCardContactParts, endCardLogoBox } from './businessLayout'
 import { fitEndCardText } from './endCardFit'
 import { isRtlText, textLayoutEpoch, type TextLayoutResult } from './textLayout'
 import { exitFactors, revealFactors } from './imageStyle'
@@ -215,12 +217,16 @@ const EndCard: React.FC<{
   const ctaText = cleanCta(brand.cta)
   // A very wide or very tall logo gets a box in its own shape instead of a thin sliver inside a square.
   const logoBox = endCardLogoBox(logoUrl ? settings.imageHints?.[logoUrl]?.aspect : undefined, settings.width, settings.height)
+  // A logo tile in the brand colour vanishes on the brand-coloured card: give it a light plate.
+  const logoNeedsPlate = useLogoNeedsPlate(logoUrl, settings.brandColors.primary)
   // Dark text on a light brand color, white on a dark one (was always dark).
   const onPrimary = readableTextOn(settings.brandColors.primary, PILL_TEXT_COLOR)
   const rise = Math.round(settings.height * 0.03)
   // Measured fit per element (see endCardFit.ts): the design size when it fits, smaller when a long name, URL or offer would not.
   const fitName = fitEndCardText('name', nameText, settings.width, settings.height, settings.brandFonts)
   const fitContact = fitEndCardText('contact', contactLine, settings.width, settings.height, settings.brandFonts)
+  // Phone and website share a row only when it fits; on a narrow card they stack without a separator (no dangling dot).
+  const contactLines = contactRows(endCardContactParts(brand).parts, settings.width * 0.88, fitContact.fontSizePx)
   const fitExtra = fitEndCardText('extra', extraText, settings.width, settings.height, settings.brandFonts)
   const fitCta = fitEndCardText('cta', ctaText, settings.width, settings.height, settings.brandFonts)
   const item = (index: number): React.CSSProperties => {
@@ -244,10 +250,13 @@ const EndCard: React.FC<{
       {logoUrl ? (
         <Img
           src={logoUrl}
+          data-testid="pz-endcard-logo"
+          data-plate={logoNeedsPlate ? 'true' : 'false'}
           style={{
             width: logoBox.width,
             height: logoBox.height,
             objectFit: 'contain',
+            ...(logoNeedsPlate ? logoPlateStyle(Math.min(logoBox.width, logoBox.height)) : null),
             ...item(0),
           }}
         />
@@ -273,6 +282,7 @@ const EndCard: React.FC<{
       ) : null}
       {contactLine ? (
         <div
+          data-testid="pz-endcard-contact"
           style={{
             fontFamily: fontStackById(settings.brandFonts?.body),
             color: onPrimary,
@@ -283,10 +293,14 @@ const EndCard: React.FC<{
             lineHeight: 1.2,
             letterSpacing: '0.02em',
             textAlign: 'center',
+            maxWidth: '92%',
+            wordBreak: 'break-word',
             ...item(2),
           }}
         >
-          <FitLines fit={fitContact} text={contactLine} />
+          {contactLines.map((line) => (
+            <div key={line} style={{ whiteSpace: line.length * fitContact.fontSizePx * 0.6 > settings.width * 0.9 ? 'normal' : 'nowrap' }}>{line}</div>
+          ))}
         </div>
       ) : null}
       {extraText ? (

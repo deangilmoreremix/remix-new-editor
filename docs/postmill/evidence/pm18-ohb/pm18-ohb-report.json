@@ -1,0 +1,2973 @@
+{
+ "run": "PM-18 OpenHiggsBolt: 100 businesses through the ORIGINAL Postmill Bulk Create dialog, real browser renderer, Free mode, 16:9",
+ "date": "2026-12-16",
+ "mode": "free",
+ "aspect": "16:9",
+ "paidGenerationRequests": 0,
+ "counts": {
+  "csvRows": 100,
+  "dialogRowCapConfirmed": "200 data rows (201 rows refused with \"Bulk Create is limited to 200 data rows.\", 200 accepted)",
+  "projectsEditable_completePreviewInputProps": 100,
+  "distinctProjectIds": 100,
+  "projectJsonRoundTrips": 100,
+  "completedMp4InHostStore": 100,
+  "mp4InZipManifest": 100,
+  "mp4PlayableVerifiedFromZip": 100,
+  "distinctSha256": 100,
+  "failedFinal": 0,
+  "cancelledFinal": 0,
+  "storeStatusCounts": {
+   "items": 100,
+   "done": 100,
+   "queued": 0,
+   "rendering": 0,
+   "failed": 0,
+   "cancelled": 0,
+   "withSavedOutput": 100
+  }
+ },
+ "batchId": "pm-e6d9192437219d13adc3c3bc9e9d9ad4",
+ "timing": {
+  "dialogStartToFinal100Of100Sec": 1094.2,
+  "perRenderMs": {
+   "n": 100,
+   "min": 8320,
+   "median": 10344,
+   "p90": 11995,
+   "max": 13202,
+   "mean": 10476,
+   "first10Mean": 10187,
+   "last10Mean": 10894
+  },
+  "renderStarts": 103,
+  "completedRenders": 100,
+  "cacheHitsServedFromStore": 50,
+  "nonSuccessfulRenderEnds": [
+   {
+    "label": "Prairie Fitness",
+    "ms": 1551,
+    "error": "Render cancelled."
+   },
+   {
+    "label": "Saffron Fitness",
+    "ms": 401,
+    "error": "INJECTED FAULT (QA): this row was told to fail its first render attempt."
+   }
+  ]
+ },
+ "memory": {
+  "samples": 24,
+  "intervalSec": 60,
+  "rssMB": {
+   "first": 845,
+   "peak": 1918,
+   "last": 1730,
+   "firstHalfMean": 1646,
+   "secondHalfMean": 1713,
+   "slopeMBPerMin": 16.5
+  },
+  "rssByKindAtPeakMB": {
+   "browser": 150,
+   "zygote": 84,
+   "gpu-process": 146,
+   "utility": 137,
+   "renderer": 1401
+  },
+  "jsHeapUsedMB": {
+   "first": 75,
+   "peak": 122,
+   "last": 97,
+   "firstHalfMean": 91,
+   "secondHalfMean": 103
+  },
+  "jsHeapTotalMB": {
+   "first": 102,
+   "peak": 164,
+   "last": 163
+  },
+  "indexedDbMB": {
+   "first": 4,
+   "last": 130,
+   "peak": 130
+  },
+  "storageEstimateMB": {
+   "first": 0,
+   "last": 191,
+   "quotaMB": 10431
+  },
+  "loadAvg1": {
+   "min": 2.68,
+   "max": 6.12,
+   "mean": 4.42
+  },
+  "quotaOrStoreErrors": []
+ },
+ "scenarios": {
+  "a_cancel_at_20_then_retry_all": {
+   "result": "PASS",
+   "cancelClickedAt": {
+    "rendered": 20,
+    "inFlight": [
+     "Row 21 \u00b7 16:9 \u00b7 Prairie Fitness 0%"
+    ]
+   },
+   "afterCancel": {
+    "rendered": 20,
+    "failed": 0,
+    "waiting": 0
+   },
+   "retryAllLabel": "Retry all failed or cancelled (80)",
+   "storeAtCancel": {
+    "counts": {
+     "items": 100,
+     "done": 20,
+     "queued": 0,
+     "rendering": 0,
+     "failed": 0,
+     "cancelled": 80,
+     "withSavedOutput": 20
+    },
+    "doneAttempts": [
+     1
+    ],
+    "statuses": {
+     "done": 20,
+     "cancelled": 80,
+     "queued": 0,
+     "rendering": 0,
+     "failed": 0
+    }
+   },
+   "afterRetryAllClick": {
+    "counts": {
+     "rendered": 21,
+     "failed": 0,
+     "waiting": 79
+    },
+    "rendering": [
+     "Row 22 \u00b7 16:9 \u00b7 Lantern Tailoring 0%"
+    ]
+   }
+  },
+  "b_host_reload_at_50": {
+   "result": "dialog did NOT reattach; showed \"SmartVideo window restarted\" state; new batch with same rows served all 50 finished rows from the store (0 re-rendered)",
+   "before": {
+    "counts": {
+     "rendered": 50,
+     "failed": 0,
+     "waiting": 50
+    },
+    "inFlight": [
+     "Row 51 \u00b7 16:9 \u00b7 Prairie Coffee 0%"
+    ],
+    "storeCounts": {
+     "items": 100,
+     "done": 50,
+     "queued": 49,
+     "rendering": 1,
+     "failed": 0,
+     "cancelled": 0,
+     "withSavedOutput": 50
+    },
+    "doneInStore": 50
+   },
+   "dialog": {
+    "hostReadyAfterMs": 1035,
+    "phasesSeen": [
+     {
+      "phase": "running",
+      "atSec": 1,
+      "counts": {
+       "rendered": 50,
+       "failed": 0,
+       "waiting": 50
+      }
+     },
+     {
+      "phase": "reconnecting",
+      "atSec": 3.9,
+      "counts": {
+       "rendered": 50,
+       "failed": 0,
+       "waiting": 50
+      }
+     },
+     {
+      "phase": "lost",
+      "atSec": 27.8,
+      "counts": {
+       "rendered": 50,
+       "failed": 0,
+       "waiting": 50
+      }
+     }
+    ],
+    "final": {
+     "phase": "lost",
+     "counts": {
+      "rendered": 50,
+      "failed": 0,
+      "waiting": 50
+     },
+     "alerts": [
+      "The SmartVideo window restarted; this batch is no longer running there.\n\nVideos that finished keep their links below. Start a new batch to render the rest; if SmartVideo picks this batch up again, this list updates by itself."
+     ],
+     "text": "Bright Auto Repair\nCancelled\nRow 92 \u00b7 16:9 \u00b7 Harbor Fitness\nCancelled\nRow 93 \u00b7 16:9 \u00b7 Summit Tailoring\nCancelled\nRow 94 \u00b7 16:9 \u00b7 Green Print\nCancelled\nRow 95 \u00b7 16:9 \u00b7 Pixel Florist\nCancelled\nRow 96 \u00b7 16:9 \u00b7 Maple Pizza\nCancelled\nRow 97 \u00b7 16:9 \u00b7 Northwind Dental\nCancelled\nRow 98 \u00b7 16:9 \u00b7 Lotus Yoga\nCancelled\nRow 99 \u00b7 16:9 \u00b7 Ironclad Cleaning\nCancelled\nRow 100 \u00b7 16:9 \u00b7 Sunrise Pharmacy\nCancelled\nStart a new batch\nClose",
+     "cancelPresent": 0,
+     "interruptedRows": 1,
+     "openLinks": 50
+    }
+   },
+   "storeAfterReload": {
+    "counts": {
+     "items": 100,
+     "done": 50,
+     "queued": 49,
+     "rendering": 1,
+     "failed": 0,
+     "cancelled": 0,
+     "withSavedOutput": 50
+    },
+    "statuses": {
+     "done": 50,
+     "cancelled": 0,
+     "queued": 49,
+     "rendering": 1,
+     "failed": 0
+    }
+   },
+   "newBatchFirstView": {
+    "counts": {
+     "rendered": 0,
+     "failed": 0,
+     "waiting": 100
+    },
+    "phase": "running"
+   },
+   "newBatchEvents": {
+    "cacheHits": 50,
+    "renderStarts": 50,
+    "injectedFailures": 1
+   }
+  },
+  "c_injected_failure_selective_retry": {
+   "result": "PASS",
+   "armed": {
+    "row": 85,
+    "business": "Saffron Fitness",
+    "label": "INJECTED (QA fault injector in the host page, first render attempt only)"
+   },
+   "failedRowInDialog": {
+    "counts": {
+     "rendered": 99,
+     "failed": 1,
+     "waiting": 0
+    },
+    "failedRows": [
+     "Row 85 \u00b7 16:9 \u00b7 Saffron Fitness INJECTED FAULT (QA): this row was told to fail its first render attempt. Retry"
+    ],
+    "alerts": []
+   },
+   "retry": {
+    "row": 85,
+    "renderStartsAfterRetryClick": [
+     "Saffron Fitness"
+    ],
+    "cacheHits": 0,
+    "finalCounts": {
+     "rendered": 100,
+     "failed": 0,
+     "waiting": 0
+    }
+   }
+  },
+  "d_download_one_row": {
+   "result": "PASS",
+   "detail": {
+    "row": 7,
+    "clicked": true,
+    "started": true,
+    "href": "/storage/v1/object/public/personalization-assets/bGZu49m6n6NiMGVb2-row7-16x9.mp4?download=Northwind-Plumbing-16x9.mp4",
+    "target": "_blank",
+    "suggestedFilename": "Northwind-Plumbing-16x9.mp4",
+    "bytes": 1301643,
+    "sha256": "50a3b905f2c71251e8bab15b1995b2dee8161129bb40295745fe8dbf748097d1",
+    "sinkSha256": "50a3b905f2c71251e8bab15b1995b2dee8161129bb40295745fe8dbf748097d1",
+    "equalToDelivered": true,
+    "video": "h264 1920x1080",
+    "audio": "aac",
+    "durationSec": 5.013333,
+    "decode": "ok"
+   }
+  }
+ },
+ "neverRenderedTwice": {
+  "businessesWithExactlyOneSuccessfulRender": 100,
+  "businessesWithMoreThanOneSuccessfulRender": [],
+  "businessesWithMoreThanOneStart": [
+   {
+    "label": "Prairie Fitness",
+    "starts": 2,
+    "okRenders": 1,
+    "failedRenders": 1,
+    "cacheHits": 1
+   },
+   {
+    "label": "Prairie Coffee",
+    "starts": 2,
+    "okRenders": 1,
+    "failedRenders": 0,
+    "cacheHits": 0
+   },
+   {
+    "label": "Saffron Fitness",
+    "starts": 2,
+    "okRenders": 1,
+    "failedRenders": 1,
+    "cacheHits": 0
+   }
+  ]
+ },
+ "zip": {
+  "archives": [
+   {
+    "name": "pm18-ohb-100-part01-of-02.zip",
+    "bytes": 104711734,
+    "sha256": "9f2efce360fbde90005278bd7cc27d0f7cd09d535073254b46205d349b20fbf5",
+    "unzipTestPass": true,
+    "unzipTestTail": "No errors detected in compressed data of /tmp/pm18-ohb/out/zip/pm18-ohb-100-part01-of-02.zip.",
+    "entries": 84,
+    "mp4s": 81,
+    "hasManifest": true,
+    "hasErrorReport": true,
+    "hasUsageReport": true
+   },
+   {
+    "name": "pm18-ohb-100-part02-of-02.zip",
+    "bytes": 24597221,
+    "sha256": "3961aa9db4f173f3b1b562b069073b4150bcb9c7dafabb783804dac829218526",
+    "unzipTestPass": true,
+    "unzipTestTail": "No errors detected in compressed data of /tmp/pm18-ohb/out/zip/pm18-ohb-100-part02-of-02.zip.",
+    "entries": 22,
+    "mp4s": 19,
+    "hasManifest": true,
+    "hasErrorReport": true,
+    "hasUsageReport": true
+   }
+  ],
+  "manifestIdenticalAcrossArchives": true,
+  "manifestCounts": {
+   "rows": 100,
+   "projects": 100,
+   "videosInManifest": 100,
+   "problems": 0
+  },
+  "usage": {
+   "batchId": "pm-e6d9192437219d13adc3c3bc9e9d9ad4",
+   "mode": "free",
+   "generatedAt": "2026-12-16T09:33:47.630Z",
+   "rows": 100,
+   "invalidRows": 0,
+   "duplicateRowsSkipped": 0,
+   "rendersAttempted": 102,
+   "rendersCompleted": 100,
+   "rendersFailed": 0,
+   "cancelled": 0,
+   "stillQueued": 0,
+   "interruptedAndRequeued": 1,
+   "totalRenderMs": 1057023,
+   "paidGenerationRequests": 0,
+   "paidGenerationCostUsd": 0,
+   "freeModeViolation": false,
+   "note": "Free Personalization mode: no paid generation was requested."
+  },
+  "errorReportCsv": "row,project_id,business,status,attempts,error"
+ },
+ "verification": {
+  "allShaMatchManifest": true,
+  "allBytesMatchManifest": true,
+  "distinctSha256": 100,
+  "allH264": true,
+  "allAac": true,
+  "allDecodeClean": true,
+  "sizes": [
+   "1920x1080"
+  ],
+  "durationsSec": [
+   5.013333
+  ],
+  "framesPerFile": [
+   150
+  ],
+  "totalMp4Bytes": 129113483,
+  "allDurationsMatchManifest": true,
+  "deliveredByDialogEqualsZip": 100,
+  "deliveredByDialogDiffers": []
+ },
+ "editability": {
+  "editorUiOpened": false,
+  "rebuild": {
+   "batchId": "pm-e6d9192437219d13adc3c3bc9e9d9ad4",
+   "keyRecomputedFromPersistedRows": "pm-e6d9192437219d13adc3c3bc9e9d9ad4",
+   "keyMatchesRenderedBatch": true,
+   "projects": 100,
+   "distinctIds": 100,
+   "distinctBusinessNames": 100,
+   "jsonRoundTrips": 100,
+   "problems": []
+  },
+  "reRender": {
+   "row": 42,
+   "originalName": "Willow Electric",
+   "originalHeadline": "Willow Electric: 15% off this month",
+   "newName": "Ember Pizza Kitchen (edited)",
+   "newHeadline": "EDITED: free garlic knots with every large pizza",
+   "sinkName": "reedit-row42-1797413650175.mp4",
+   "sinkOk": true,
+   "bytes": 1321595,
+   "ms": 10798,
+   "sha256": "614e031e7627e1e4e4009f57be649ef0f552b18896fc41bccc30048d1adb5a81"
+  },
+  "editedFile": [
+   {
+    "file": "edited/row042-edited-16x9.mp4",
+    "row": 42,
+    "bytes": 1321595,
+    "sha256": "614e031e7627e1e4e4009f57be649ef0f552b18896fc41bccc30048d1adb5a81",
+    "differsFromOriginal": true,
+    "video": "h264",
+    "audio": "aac",
+    "durationSec": 5.013333,
+    "decodeClean": true
+   }
+  ]
+ },
+ "paidRequests": {
+  "hostPageFetchBoundary": 0,
+  "serverLoggedPaidRequests": 0,
+  "networkRequestsInWholeBrowserContext": 2782,
+  "networkRequestsToPaidProviders": 0,
+  "paidUrls": [],
+  "muapiNamedModuleFileLoads": [
+   "/src/lib/muapiUpload.ts"
+  ],
+  "externalHostsContacted": [
+   "js.stripe.com",
+   "www.gravatar.com",
+   "fonts.googleapis.com",
+   "fonts.gstatic.com",
+   "www.remotion.pro"
+  ]
+ },
+ "storeAfterBrowserRestart": {
+  "outputsReadableAndHashEqual": 100,
+  "outputsTotal": 100
+ },
+ "storeReadback": {
+  "total": 100,
+  "ok": 100,
+  "bad": []
+ },
+ "files": [
+  {
+   "row": 1,
+   "business": "Bright Smile Dental",
+   "file": "row-001-bright-smile-dental.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1338917,
+   "sha256": "dea8dcf876ad5545ee882fb23220240a49f76456d59b0f7e2e35e159d089f7f4",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 2,
+   "business": "Harbor Coffee Roasters",
+   "file": "row-002-harbor-coffee-roasters.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1299552,
+   "sha256": "a2d32dcc135a20335f2cddb67d993b247aa6de35d26ae08edaa8f341bf018263",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 3,
+   "business": "Summit Roofing Co",
+   "file": "row-003-summit-roofing-co.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1357197,
+   "sha256": "32b6cc2441f549cb3c127e1559e55fb95ef783c3b423344174c5abbca46e0165",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 4,
+   "business": "Green Leaf Landscaping",
+   "file": "row-004-green-leaf-landscaping.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1323923,
+   "sha256": "4ee94c11b86fd2e0f178f4cc797a37c8327a16ef4e5a3fb5a4ba4403b68943e0",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 5,
+   "business": "Pixel Perfect Print",
+   "file": "row-005-pixel-perfect-print.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1284650,
+   "sha256": "5f560379ecd8352a756a33f28eb7db9f74c781a76c109c408307e1af9955818e",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 6,
+   "business": "Maple Street Bakery",
+   "file": "row-006-maple-street-bakery.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1352107,
+   "sha256": "453c408a8253cb33fd898bc15596b630f889ff761217b800b95874c555ec92d9",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 7,
+   "business": "Northwind Plumbing",
+   "file": "row-007-northwind-plumbing.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1301643,
+   "sha256": "50a3b905f2c71251e8bab15b1995b2dee8161129bb40295745fe8dbf748097d1",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 8,
+   "business": "Lotus Yoga Studio",
+   "file": "row-008-lotus-yoga-studio.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1259385,
+   "sha256": "6fec3a63763440ca2ab915f27e82e485dd373ae5f057fb02051cc33ee79d7972",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 9,
+   "business": "Ironclad Auto Repair",
+   "file": "row-009-ironclad-auto-repair.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1257369,
+   "sha256": "5a3c71dedd5cb031e54a358f57c8626893c928603dad54351c093645cfaae395",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 10,
+   "business": "Sunrise Realty Group",
+   "file": "row-010-sunrise-realty-group.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1329189,
+   "sha256": "d1b91252617e4de8928a378b22a06788987b6e7e7c26d3fe599077a824229fa4",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 11,
+   "business": "Cedar Accounting",
+   "file": "row-011-cedar-accounting.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1276602,
+   "sha256": "dce142382a955990fac9fbed2a13fb9c5600dbfaf1ae75ed165640cd1a70687e",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 12,
+   "business": "Willow Roofing",
+   "file": "row-012-willow-roofing.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1306676,
+   "sha256": "a4f25e68b218a206df42b356058bb170262bfceba9074d1f8b50b30168e5d873",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 13,
+   "business": "Granite Realty",
+   "file": "row-013-granite-realty.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1336334,
+   "sha256": "766b86603c04fb564048439b82af0d57c7ed469163dc565f1e0035294553701d",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 14,
+   "business": "Coral Photography",
+   "file": "row-014-coral-photography.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1296092,
+   "sha256": "3a4395a41d871218037a0c9fec6870de8e51034499f13e34f08d6060d1f8356d",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 15,
+   "business": "Falcon Hardware",
+   "file": "row-015-falcon-hardware.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1269220,
+   "sha256": "cf0f38391eecdeeaefdd66f13567df61a43408d97dd72ff6457059ac17067851",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 16,
+   "business": "Meadow Bakery",
+   "file": "row-016-meadow-bakery.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1339150,
+   "sha256": "7b1251b7ecd13f2680fb99b09dd74d59e77e85eb781de3053b9a5dafe4c23acc",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 17,
+   "business": "Copper Pet Care",
+   "file": "row-017-copper-pet-care.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1283911,
+   "sha256": "392f3da312fb4555c6d6192059e03a74a11dc2120baa707315e43e1f6715592b",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 18,
+   "business": "Alder Legal",
+   "file": "row-018-alder-legal.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1261173,
+   "sha256": "a2dc28bfc210753704af145fd8562beb2afb5b1774c49d2a140bada94b1d0d6e",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 19,
+   "business": "Juniper Coffee",
+   "file": "row-019-juniper-coffee.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1271164,
+   "sha256": "fc52a13065cc1f5f024271ee29e75f1a1a790d39021dac05255187c06e62fa71",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 20,
+   "business": "Onyx Auto Repair",
+   "file": "row-020-onyx-auto-repair.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1275887,
+   "sha256": "c32e476017793551bc554d759eaebe52316bcc410b82fcb99be3c19f8a8cdad8",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 21,
+   "business": "Prairie Fitness",
+   "file": "row-021-prairie-fitness.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1283018,
+   "sha256": "8ff3f2d63a0096fbe9bf2096bee16ed597b845cd6d7643e94ec1f5ef018e3635",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 22,
+   "business": "Lantern Tailoring",
+   "file": "row-022-lantern-tailoring.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1281533,
+   "sha256": "bdf282f3a91401f951bc9d5523a1fc7ab9b8d9017e8946302973d4c56454a1e0",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 23,
+   "business": "Quartz Print",
+   "file": "row-023-quartz-print.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1337324,
+   "sha256": "f780fa6686254cc0c60aa84efe092c12cd105fbe9acc44a9d66cb22397e60ec5",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 24,
+   "business": "Birch Florist",
+   "file": "row-024-birch-florist.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1279237,
+   "sha256": "e4c119a929627517c601d74c0fac29d0b35af1271348fe0039133c3c810a89ef",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 25,
+   "business": "Saffron Pizza",
+   "file": "row-025-saffron-pizza.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1325668,
+   "sha256": "29997b323950922900700f5a93a49357bd02d12e1601693f529b5ef6cc40ea78",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 26,
+   "business": "Tidewater Dental",
+   "file": "row-026-tidewater-dental.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1332328,
+   "sha256": "c3b1e339baab2f91fc0be57de8809af54b1d37c7fd6d170c05c43679fd8c9ad9",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 27,
+   "business": "Aspen Yoga",
+   "file": "row-027-aspen-yoga.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1261724,
+   "sha256": "b44cc82bb5b5a27400c6ab553bc58863c615f4db75c64e56f2e764c5820985e9",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 28,
+   "business": "Cobalt Cleaning",
+   "file": "row-028-cobalt-cleaning.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1272819,
+   "sha256": "6738528454224d0338f13955d09f8edc83fcd35dcf11c495ae539c5a24efbaa0",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 29,
+   "business": "Ember Pharmacy",
+   "file": "row-029-ember-pharmacy.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1334685,
+   "sha256": "e9a5cdfa35999a16f9a08d58a142beb7b386516989f8a1f66bcfdf5b3678d7db",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 30,
+   "business": "Fjord Landscaping",
+   "file": "row-030-fjord-landscaping.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1257044,
+   "sha256": "fe29f041e18e7a52c0d53db4836eeefce0fbcde809f387890a1bf757adf6f2a9",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 31,
+   "business": "Bright Florist",
+   "file": "row-031-bright-florist.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1263282,
+   "sha256": "37c9436437647effedde72d586deec8a1d3231b766f4e244adac2553950ebe91",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 32,
+   "business": "Harbor Pizza",
+   "file": "row-032-harbor-pizza.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1258670,
+   "sha256": "07302a6a6a5ac2a197b4bf4dffafc37343ab5dfa8d2f5239e9096b1091a55b3c",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 33,
+   "business": "Summit Dental",
+   "file": "row-033-summit-dental.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1341831,
+   "sha256": "af5d72fd7ba4401ca7cc340ff911c535830110ae69b0104a6621d9e9cfaebc6b",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 34,
+   "business": "Green Yoga",
+   "file": "row-034-green-yoga.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1286847,
+   "sha256": "272012315cd12a14834f2b26fda5e6df25f5457f3663dc4b592caf85bc12c75c",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 35,
+   "business": "Pixel Cleaning",
+   "file": "row-035-pixel-cleaning.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1279240,
+   "sha256": "23cdedca64049be1ae8ba685053bb3107c7968b0e7701046ce52e907cbf17416",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 36,
+   "business": "Maple Pharmacy",
+   "file": "row-036-maple-pharmacy.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1347897,
+   "sha256": "b2f8c6f05da0b18d8df14f833de6f4d28df54593c5574392eb62c1f4148fa89f",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 37,
+   "business": "Northwind Landscaping",
+   "file": "row-037-northwind-landscaping.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1267359,
+   "sha256": "459964de834d2c9b0dcc88bb83b15262361538da23f60db760ca06167a32b691",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 38,
+   "business": "Lotus Bikes",
+   "file": "row-038-lotus-bikes.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1265540,
+   "sha256": "1837f7970eb071b2017a1833e1a16c350b66e56011435dd120684bd22bd142a9",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 39,
+   "business": "Ironclad Tutoring",
+   "file": "row-039-ironclad-tutoring.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1282002,
+   "sha256": "97051e16e84ac5b512acece4349c248134eb9d0caa044ac7687df3faccfd5c54",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 40,
+   "business": "Sunrise Books",
+   "file": "row-040-sunrise-books.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1266520,
+   "sha256": "d4ef2e2d9f473a2c58a6b99877f6e6c8d341b375ed50d8c608d62460b21faa45",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 41,
+   "business": "Cedar Plumbing",
+   "file": "row-041-cedar-plumbing.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1274771,
+   "sha256": "4d98529dfaa870d41425f3a0e161f526896a68a0974488e566ca9032115e639c",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 42,
+   "business": "Willow Electric",
+   "file": "row-042-willow-electric.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1276680,
+   "sha256": "9658a9c1809d05cb41492b42d98b22e32fcaba56785ded0dd87687ab929ecb88",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 43,
+   "business": "Granite Accounting",
+   "file": "row-043-granite-accounting.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1346610,
+   "sha256": "51e0462b614c95680bba75607e3267551f14033f51cf177b09af447f04fbe0d0",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 44,
+   "business": "Coral Roofing",
+   "file": "row-044-coral-roofing.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1285837,
+   "sha256": "bb25c8348f0c5a27592e4640b858cf28a02184b2c7ef22462f24d11a3c91babc",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 45,
+   "business": "Falcon Realty",
+   "file": "row-045-falcon-realty.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1254045,
+   "sha256": "8522a5e080686f1e314519e32be4aadc434075c0f68afef8eba84a44cf829f96",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 46,
+   "business": "Meadow Photography",
+   "file": "row-046-meadow-photography.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1345806,
+   "sha256": "73d7c83a042ff9c5fd7c473d473ac675d9be0d402e2fdc847c485ad3a7d73cec",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 47,
+   "business": "Copper Hardware",
+   "file": "row-047-copper-hardware.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1266208,
+   "sha256": "4d18df62af9f23174ea16af2d1d7089fa82c0d00e3ebbf3737474193e6dc0d68",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 48,
+   "business": "Alder Bakery",
+   "file": "row-048-alder-bakery.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1257501,
+   "sha256": "c054fc30e4c496a4664a169a403f5847088341ecd2aad82ee15495eddf299706",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 49,
+   "business": "Juniper Pet Care",
+   "file": "row-049-juniper-pet-care.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1341609,
+   "sha256": "163c0d69bc462412ff5ed0827e93047901335d355d58f2915bca54eb61268f1c",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 50,
+   "business": "Onyx Legal",
+   "file": "row-050-onyx-legal.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1268111,
+   "sha256": "f84dc44d2b5f9aa2aaf60c590844f979266bd423a1d154e403a3f2dec07099ea",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 51,
+   "business": "Prairie Coffee",
+   "file": "row-051-prairie-coffee.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1276670,
+   "sha256": "cfef94547f06800482e961a2e3d202b666d380bf4b23f4a01737d7704549a70d",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 52,
+   "business": "Lantern Auto Repair",
+   "file": "row-052-lantern-auto-repair.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1273945,
+   "sha256": "b92b7da488d2358548367b0101f19e87b8210cd25de67f515506dbfb7b60c16d",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 53,
+   "business": "Quartz Fitness",
+   "file": "row-053-quartz-fitness.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1275287,
+   "sha256": "9f3bde0e3a1d1af87448379526dc5e9edf33db07e1afc6fb39e84a94adcd15ac",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 54,
+   "business": "Birch Tailoring",
+   "file": "row-054-birch-tailoring.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1296163,
+   "sha256": "30f53e62330823544c3a75926148df971b3bfff95890a5f5cab60aec7434b0fc",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 55,
+   "business": "Saffron Print",
+   "file": "row-055-saffron-print.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1286875,
+   "sha256": "0b1af77b6bf64d66a1d5e476b78054a39d3b30f2b1098f82166f9d3742f78385",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 56,
+   "business": "Tidewater Florist",
+   "file": "row-056-tidewater-florist.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1286811,
+   "sha256": "efe54a933cc36dd8e2236b7ef4f81f0a643740c44199621e6191f86407ebca49",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 57,
+   "business": "Aspen Pizza",
+   "file": "row-057-aspen-pizza.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1272566,
+   "sha256": "260e1789152c77df4a70d13aaedf0e2df85f6f3bf7ba6a3cf7e06d4e01bfa16f",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 58,
+   "business": "Cobalt Dental",
+   "file": "row-058-cobalt-dental.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1245347,
+   "sha256": "6900def8460ca2fedcaee6c68af50318013c46598af65f7167c41ddfe0d174c8",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 59,
+   "business": "Ember Yoga",
+   "file": "row-059-ember-yoga.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1310373,
+   "sha256": "b417c3fe91c7f4811b31ee5cc4952428e2661798b92dff04936b34cea0077043",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 60,
+   "business": "Fjord Cleaning",
+   "file": "row-060-fjord-cleaning.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1258246,
+   "sha256": "428241fcd42d895edcb1cb3164698eaf276d489694429f11b37ed49216ec7fbe",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 61,
+   "business": "Bright Tailoring",
+   "file": "row-061-bright-tailoring.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1267908,
+   "sha256": "b5b5a72b2274cd41fbc4b439cdbbd055faeaf4d4b51823df07364b9c505b0ff8",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 62,
+   "business": "Harbor Print",
+   "file": "row-062-harbor-print.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1272132,
+   "sha256": "3fd79af55f58339cc2b4037f27e99c9405c45178324b756091ff1ec4be88a0ed",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 63,
+   "business": "Summit Florist",
+   "file": "row-063-summit-florist.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1328254,
+   "sha256": "53348e352330ed1d79a76dea51eae9246a464fdf033b2767eb63da3aa5b5fb46",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 64,
+   "business": "Green Pizza",
+   "file": "row-064-green-pizza.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1294219,
+   "sha256": "c0f74b721d1f2e9e2ec0788d4e070ec2238cbfc41b1242eb184aae66789a3974",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 65,
+   "business": "Pixel Dental",
+   "file": "row-065-pixel-dental.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1290555,
+   "sha256": "d3420a70c8aa4c9f8a5f8ec35fba5d1568fc816f5e3dbbdd826be33d9fc4ee50",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 66,
+   "business": "Maple Yoga",
+   "file": "row-066-maple-yoga.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1311977,
+   "sha256": "c173aa886ad4268394c326f7e4b00007cebbbb5f74d557e211ead9bdf82e22d5",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 67,
+   "business": "Northwind Cleaning",
+   "file": "row-067-northwind-cleaning.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1289568,
+   "sha256": "94675533680797f8c70079610000f498fc362f8a7974ec95a2937c6f7ccd7474",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 68,
+   "business": "Lotus Pharmacy",
+   "file": "row-068-lotus-pharmacy.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1250129,
+   "sha256": "6ff303a6c45b180e4ee74e157ba89167593f1154df1d377239e6e3635e8f211d",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 69,
+   "business": "Ironclad Landscaping",
+   "file": "row-069-ironclad-landscaping.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1321514,
+   "sha256": "93fe4817f357f604c73440f49478fe2220207ba96d66a3742a0249e61d4bef20",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 70,
+   "business": "Sunrise Bikes",
+   "file": "row-070-sunrise-bikes.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1269098,
+   "sha256": "32ff1964f922413e4c06d6290177c3efa7520b312922b867bc59d00ff30b5c70",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 71,
+   "business": "Cedar Tutoring",
+   "file": "row-071-cedar-tutoring.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1254992,
+   "sha256": "cd829eb4df72c85f2540172e61ea3f02dd628822677b638061f8a715bab60f16",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 72,
+   "business": "Willow Books",
+   "file": "row-072-willow-books.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1292864,
+   "sha256": "3619917266ce5221b0b0f9ba2b67465d4ccb560c762ad080eb3215aa0e7300eb",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 73,
+   "business": "Granite Plumbing",
+   "file": "row-073-granite-plumbing.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1329828,
+   "sha256": "a6b58f5aa45e97add38a8ff2a61a76c0e4062c05b935c0d4a9fddd14cd45412c",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 74,
+   "business": "Coral Electric",
+   "file": "row-074-coral-electric.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1275128,
+   "sha256": "06274461bc00249f8387d3173dba305765630b0c99db0bff05ea905b947a6adb",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 75,
+   "business": "Falcon Accounting",
+   "file": "row-075-falcon-accounting.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1281768,
+   "sha256": "7e536df98ca23d1d3a08a926f49f47161a4e47df65038c7c00752036299b6282",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 76,
+   "business": "Meadow Roofing",
+   "file": "row-076-meadow-roofing.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1345982,
+   "sha256": "358a22768d5f543078a2ee8911673825e72db964ff8103b232b126304276757f",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 77,
+   "business": "Copper Realty",
+   "file": "row-077-copper-realty.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1280502,
+   "sha256": "138a2b899992eb671504388ac6ef4d29c91e533ed7ca3b2d4bd7d6ee675dbf77",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 78,
+   "business": "Alder Photography",
+   "file": "row-078-alder-photography.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1267282,
+   "sha256": "5cebcd20253511c9471d479401b67802996b76cdd4078fa09347675ded6a977c",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 79,
+   "business": "Juniper Hardware",
+   "file": "row-079-juniper-hardware.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1284642,
+   "sha256": "eba9d9052c93d7a9bb026fadf9bf91457b02e6cab83c3753b36ce7f0f547ed0c",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 80,
+   "business": "Onyx Bakery",
+   "file": "row-080-onyx-bakery.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1274017,
+   "sha256": "db27a46e91207f78945a54ae7f85198c480009e1dfe5f16d7e6bd23bd96375e9",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 81,
+   "business": "Prairie Pet Care",
+   "file": "row-081-prairie-pet-care.mp4",
+   "archive": "pm18-ohb-100-part01-of-02.zip",
+   "bytes": 1283433,
+   "sha256": "0f4b5938e85e8b2754d1fc9cb1e1b7abd6964522ac59059bfd9b7090aa386dee",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 82,
+   "business": "Lantern Legal",
+   "file": "row-082-lantern-legal.mp4",
+   "archive": "pm18-ohb-100-part02-of-02.zip",
+   "bytes": 1269729,
+   "sha256": "923c50c8c28f3f424d1fb28e6759d97f8f27bf3037345277b5fcb15da21ff412",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 83,
+   "business": "Quartz Coffee",
+   "file": "row-083-quartz-coffee.mp4",
+   "archive": "pm18-ohb-100-part02-of-02.zip",
+   "bytes": 1358827,
+   "sha256": "6da457e2a07d5b2aad677b0c84f321f5e2cf9287887f2076a45be2dea214116e",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 84,
+   "business": "Birch Auto Repair",
+   "file": "row-084-birch-auto-repair.mp4",
+   "archive": "pm18-ohb-100-part02-of-02.zip",
+   "bytes": 1289571,
+   "sha256": "a74438e4bdb01bbb1595ee4a8999aef86c8ddbd6ec5a17f4586c16863b227b5c",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 85,
+   "business": "Saffron Fitness",
+   "file": "row-085-saffron-fitness.mp4",
+   "archive": "pm18-ohb-100-part02-of-02.zip",
+   "bytes": 1281825,
+   "sha256": "93fe778fe5b598ac01641738052ab7ae9c9128288f67fbe237296e8b487921bf",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 86,
+   "business": "Tidewater Tailoring",
+   "file": "row-086-tidewater-tailoring.mp4",
+   "archive": "pm18-ohb-100-part02-of-02.zip",
+   "bytes": 1340017,
+   "sha256": "d9d08ef4d51de34fb3187a7cd8a330a1bcdcee2778f912f205fa4d035194f9ee",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 87,
+   "business": "Aspen Print",
+   "file": "row-087-aspen-print.mp4",
+   "archive": "pm18-ohb-100-part02-of-02.zip",
+   "bytes": 1257749,
+   "sha256": "cd110a64d3a3efbaa7ea0432aeebf4d74fb4eabc7efa29760f37b458e6e63c63",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 88,
+   "business": "Cobalt Florist",
+   "file": "row-088-cobalt-florist.mp4",
+   "archive": "pm18-ohb-100-part02-of-02.zip",
+   "bytes": 1253714,
+   "sha256": "6ca5bd7d760959c98ac7e7e506a1ccc005ef79d96e75ca46e257dc28d638aa97",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 89,
+   "business": "Ember Pizza",
+   "file": "row-089-ember-pizza.mp4",
+   "archive": "pm18-ohb-100-part02-of-02.zip",
+   "bytes": 1320064,
+   "sha256": "bff0574f49308fe12babc4d8def5faa553fc4e6982c2e88d920696d974c6b2e1",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 90,
+   "business": "Fjord Dental",
+   "file": "row-090-fjord-dental.mp4",
+   "archive": "pm18-ohb-100-part02-of-02.zip",
+   "bytes": 1258524,
+   "sha256": "9068810284a1dec6916802f3338661c8e6c10610b6a9d24a23c7b3ab5e99f9ff",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 91,
+   "business": "Bright Auto Repair",
+   "file": "row-091-bright-auto-repair.mp4",
+   "archive": "pm18-ohb-100-part02-of-02.zip",
+   "bytes": 1285574,
+   "sha256": "e245e82c295f9a7d18daf7c58a81ba544a6b4707ee2d8e8a97d4aaa5dbbb36f2",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 92,
+   "business": "Harbor Fitness",
+   "file": "row-092-harbor-fitness.mp4",
+   "archive": "pm18-ohb-100-part02-of-02.zip",
+   "bytes": 1263898,
+   "sha256": "9be48e273cbd7b6662153032631b6bc13dca301e5cbccefe361ae6e0db36bb71",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 93,
+   "business": "Summit Tailoring",
+   "file": "row-093-summit-tailoring.mp4",
+   "archive": "pm18-ohb-100-part02-of-02.zip",
+   "bytes": 1342697,
+   "sha256": "c196e6fb92fef0557ff7d9b35d25b3d6c8794cc44148708e602616b674a8590a",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 94,
+   "business": "Green Print",
+   "file": "row-094-green-print.mp4",
+   "archive": "pm18-ohb-100-part02-of-02.zip",
+   "bytes": 1281099,
+   "sha256": "84da18ef2d82c7f4721dd9971f72cf0077faf27c773a47d8ece8c18ecea84c3e",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 95,
+   "business": "Pixel Florist",
+   "file": "row-095-pixel-florist.mp4",
+   "archive": "pm18-ohb-100-part02-of-02.zip",
+   "bytes": 1264323,
+   "sha256": "a454bd9cb986e4f982fbfc3186609b2f75855805e7126fe129756427c0388cde",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 96,
+   "business": "Maple Pizza",
+   "file": "row-096-maple-pizza.mp4",
+   "archive": "pm18-ohb-100-part02-of-02.zip",
+   "bytes": 1346951,
+   "sha256": "4ef14b1758c60cd182e30eacf83d213baf3557bf5b216f55b4fb07dc9be5195a",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 97,
+   "business": "Northwind Dental",
+   "file": "row-097-northwind-dental.mp4",
+   "archive": "pm18-ohb-100-part02-of-02.zip",
+   "bytes": 1274242,
+   "sha256": "a6e9b2cefc3383b3e412f7e0b85418380eb84a9a3ea14eccc525292b253f256d",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 98,
+   "business": "Lotus Yoga",
+   "file": "row-098-lotus-yoga.mp4",
+   "archive": "pm18-ohb-100-part02-of-02.zip",
+   "bytes": 1254519,
+   "sha256": "1057a56b0fd731b54396459a49aa21d34ba9b89ab718d68e25d4f403b984ecc1",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 99,
+   "business": "Ironclad Cleaning",
+   "file": "row-099-ironclad-cleaning.mp4",
+   "archive": "pm18-ohb-100-part02-of-02.zip",
+   "bytes": 1301048,
+   "sha256": "56ea8efe3a3d08acefab1b2f6fb214ea5a8b9b4c6716b70239b96a93d20fbe85",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  },
+  {
+   "row": 100,
+   "business": "Sunrise Pharmacy",
+   "file": "row-100-sunrise-pharmacy.mp4",
+   "archive": "pm18-ohb-100-part02-of-02.zip",
+   "bytes": 1259150,
+   "sha256": "361d2702d104664519a79a72537bfe421cf49bdc583179973f28666461f8ee74",
+   "durationSec": 5.013333,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "decodeErrors": 0,
+   "shaMatchesManifest": true,
+   "equalsDeliveredByDialog": true
+  }
+ ]
+}

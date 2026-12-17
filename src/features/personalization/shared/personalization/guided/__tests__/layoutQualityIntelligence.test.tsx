@@ -28,7 +28,7 @@ const line = (text: string, box: { x: number; y: number; w: number; h: number })
 function setup(headlinePatch: object = {}, layout: 'product-showcase' | 'business-introduction' = 'product-showcase') {
   const base = applyLayoutPreset(createDefaultPreviewSettings(), layout)
   const layers = base.layers.map((l) => ({ ...l, visible: true, startFrame: 0, endFrame: undefined,
-    ...(l.kind === 'productImage' ? { imageUrl: URL_, x: 0.5, y: 0.1, scale: 0.4 } : {}), ...(l.kind === 'headline' ? headlinePatch : {}) }))
+    ...(l.kind === 'productImage' ? { imageUrl: URL_, x: 0.5, y: 0.1, scale: 0.4 } : {}), ...(l.kind === 'headline' ? { scale: 0.045, ...headlinePatch } : {}) }))
   const settings = { ...base, aspectRatio: '16:9' as const, width: 1920, height: 1080, fps: 30, durationInFrames: 300, layers, protectedZones: [] }
   const updatePreviewLayer = vi.fn()
   Object.assign(ctx, { previewSettings: settings, source: null, setPreviewProtectedZones: vi.fn(), applyPreviewPlacements: vi.fn(), updatePreviewLayer })

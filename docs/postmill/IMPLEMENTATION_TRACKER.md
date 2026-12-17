@@ -1,0 +1,26 @@
+# Implementation tracker
+
+> Written 2026-12-16 from the working trees. `remix-new-editor` HEAD `2fa5d8d8513e942d1ce16b63e30b8a0d06e1c0ab` (base `develop`), `OpenHiggsBolt` HEAD `b73133338bcc996636db47b12de9f19f0b207fae` (base `main`); later commits supersede these SHAs, use `git log`. Pinned upstream: `postmill-ai/postmill-app` `21505377e1fdb4560b26856d86c9ab19465953c4` (v1.6.0). This file is identical in both repositories; host-specific facts are in clearly labelled rows or sections. Statuses follow the ladder in `scripts/postmill-tracker-verify.mjs`; where nothing was run, the document says so.
+
+The tracker is data, not prose:
+
+| File | Role |
+|---|---|
+| `docs/postmill/feature-inventory.json` | generated from `vendor/postmill` by `scripts/postmill-inventory.mjs` (428 entries) |
+| `docs/postmill/tracker.overrides.json` | hand-kept rules and SmartVideo requirements (`PM-SV-*`) and acceptance tests (`PM-TEST-PM-01` to `PM-37`), each with per-scope status: `shared`, `remix`, `ohb` |
+| `scripts/postmill-tracker-verify.mjs` | accepts a status only if its evidence exists |
+
+## Status ladder
+`not-started` < `source-identified` < `source-imported` < `dependencies-adapted` < `integrated` < `unit-tested` < `integration-tested` < `browser-verified` < `live-provider-verified`; plus `blocked` and `excluded` (both need a reason).
+
+What the verifier enforces: `integrated` and above need target files containing named symbols; `unit-tested` and above need existing test files; `integration-tested` and above need existing, non-empty evidence files; `browser-verified` needs a `verifiedWith` that describes a real browser run; `live-provider-verified` needs recorded provider evidence and rejects stubs or mocks; real-media-rendered claims are checked against their report JSON (see the script header). What it **cannot** check: that a test passes or that an evidence file says what the claim says beyond the report-count check. Passing the verifier is necessary, not sufficient.
+
+## How to read current status
+Run `node scripts/postmill-tracker-verify.mjs` (add `--json` for machine output, `--parity <other repo path>` for the cross-repo check). The counts are intentionally not copied here.
+
+## Summary of the real situation (qualitative, from the override file as committed)
+- Done to `integration-tested` (local throwaway Postgres only): database isolation (`PM-SV-db-isolation`).
+- Done to `unit-tested` in both hosts: SSO handoff function, Bulk Video Factory adapter, bulk render queue, Openverse proxy, Openverse licence guard, Openverse image picker (jsdom).
+- Not started: original Bulk Create dialog wired to video, ten and 100-project runs through Bulk Create, MuAPI media/publish adapters, agent tools, hosting evaluation, notifications, publish-approval gate at SDK/MCP/agent level, Openverse audio UI, and almost all `PM-TEST-*` acceptance tests.
+- Nothing is `browser-verified` through the **original Postmill UI**, and nothing is `live-provider-verified`.
+- A separate real-renderer check (headless Chromium, 10 MP4s, remix only) exists as evidence for the renderer path; it bypasses Postmill's Bulk Create dialog and is labelled as such in its README.

@@ -1,0 +1,724 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { MediaStudioService, StudioGenerateParams } from './media-studio.service';
+import { ProviderUpstreamError } from '@postmill-ai/provider-kernel';
+
+function makeService() {
+  const orgSettings = {
+    getConfigForProvider: vi.fn().mockImplementation((_orgId: string, _provider: string, version?: string) =>
+      Promise.resolve({
+        credentials: { apiKey: 'test-key' },
+        storageProviderId: null,
+        storageRootFolderId: null,
+        version: version ?? 'v1',
+      })
+    ),
+    getProviders: vi.fn().mockResolvedValue([]),
+    isProviderEnabledForOperation: vi.fn().mockResolvedValue(true),
+  };
+
+  const lifecycle = {
+    createPendingJob: vi.fn().mockResolvedValue({ id: 'job-1' }),
+    completeJob: vi.fn().mockResolvedValue(true),
+    landExtraArtifacts: vi.fn().mockResolvedValue(undefined),
+    attachProviderJob: vi.fn().mockResolvedValue(undefined),
+    failJob: vi.fn().mockResolvedValue(undefined),
+    webhookUrlFor: vi.fn().mockReturnValue('https://api.example.com/webhook/job-1'),
+    processJob: vi.fn().mockResolvedValue('completed'),
+  };
+
+  const aiSettings = {
+    getMediaJobsByProvider: vi.fn().mockResolvedValue([]),
+  };
+
+  const adapter = {
+    identifier: 'test-provider',
+    capabilities: { image: true, video: true, audio: false, avatar: false, tts: false, stt: false, upscale: false, bgRemove: false, inpaint: false, outpaint: false },
+    generateImage: vi.fn(),
+    generateVideo: vi.fn(),
+    generateAudio: vi.fn(),
+    listModels: vi.fn(),
+  };
+  const resolution = {
+    resolveMedia: vi.fn().mockReturnValue(adapter),
+  };
+
+  const kernel = {
+    getMetadata: vi.fn().mockReturnValue(undefined),
+  };
+
+  const storage = {
+    resolveAdapterForFolder: vi.fn(),
+    getLocalAdapterForOrg: vi.fn(),
+  };
+
+  const fileService = {
+    getFileById: vi.fn(),
+    getFileByPath: vi.fn(),
+    getFilesByPaths: vi.fn().mockResolvedValue([]),
+  };
+
+  const redis = {
+    get: vi.fn().mockResolvedValue(null),
+    set: vi.fn().mockResolvedValue('OK'),
+  };
+
+  const service = new MediaStudioService(
+    orgSettings as never,
+    lifecycle as never,
+    aiSettings as never,
+    resolution as never,
+    kernel as never,
+    storage as never,
+    fileService as never,
+    redis as never,
+  );
+
+  return {
+    service,
+    orgSettings,
+    lifecycle,
+    aiSettings,
+    adapter,
+    resolution,
+    kernel,
+    storage,
+    fileService,
+    redis,
+  };
+}
+
+describe('MediaStudioService', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  describe('listModels', () => {
+    it('resolves the adapter through ProviderKernel with stored version/credentials/org', async () => {
+      const { service, orgSettings, resolution, adapter, redis } = makeService();
+      adapter.listModels.mockResolvedValue([{ id: 'm1', label: 'M1' }]);
+
+      const models = await service.listModels('org-1', 'test-provider', 'image');
+
+      expect(redis.get).toHaveBeenCalledWith('studio:models:test-provider:image:org-1:default');
+      expect(orgSettings.getConfigForProvider).toHaveBeenCalledWith('org-1', 'test-provider', undefined);
+      expect(resolution.resolveMedia).toHaveBeenCalledWith('test-provider', {
+        version: 'v1',
+        credentials: { apiKey: 'test-key' },
+        orgId: 'org-1',
+      });
+      expect(models).toEqual([{ id: 'm1', label: 'M1' }]);
+    });
+
+    it('passes explicit version query to config resolution', async () => {
+      const { service, orgSettings, resolution, adapter, redis } = makeService();
+      adapter.listModels.mockResolvedValue([{ id: 'm2', label: 'M2' }]);
+
+      const models = await service.listModels('org-1', 'test-provider', 'image', 'v2');
+
+      expect(redis.get).toHaveBeenCalledWith('studio:models:test-provider:image:org-1:v2');
+      expect(orgSettings.getConfigForProvider).toHaveBeenCalledWith('org-1', 'test-provider', 'v2');
+      expect(resolution.resolveMedia).toHaveBeenCalledWith('test-provider', {
+        version: 'v2',
+        credentials: { apiKey: 'test-key' },
+        orgId: 'org-1',
+      });
+      expect(models).toEqual([{ id: 'm2', label: 'M2' }]);
+    });
+
+    it('returns [] when the org has no credentials', async () => {
+      const { service, orgSettings, resolution } = makeService();
+      orgSettings.getConfigForProvider.mockResolvedValue({
+        credentials: {},
+        storageProviderId: null,
+        storageRootFolderId: null,
+        version: 'v1',
+      });
+
+      const models = await service.listModels('org-1', 'test-provider', 'image');
+      expect(models).toEqual([]);
+      expect(resolution.resolveMedia).not.toHaveBeenCalled();
+    });
+
+    it('falls back to static metadata models when the live catalog is empty', async () => {
+      const { service, kernel, adapter, redis } = makeService();
+      adapter.listModels.mockResolvedValue([]);
+      kernel.getMetadata.mockReturnValue({
+        mediaModels: {
+          'text-to-image': [
+            { id: 'model-a', label: 'Model A', fields: [] },
+            { id: 'model-b', label: 'Model B', fields: [] },
+          ],
+        },
+      });
+
+      const models = await service.listModels('org-1', 'test-provider', 'image');
+
+      expect(models).toEqual([
+        { id: 'model-a', label: 'Model A' },
+        { id: 'model-b', label: 'Model B' },
+      ]);
+      expect(redis.set).toHaveBeenCalledWith(
+        'studio:models:test-provider:image:org-1:default',
+        JSON.stringify([
+          { id: 'model-a', label: 'Model A' },
+          { id: 'model-b', label: 'Model B' },
+        ]),
+        60,
+      );
+    });
+
+    it('falls back to static metadata models when the adapter has no listModels', async () => {
+      const { service, kernel, adapter } = makeService();
+      adapter.listModels = undefined;
+      kernel.getMetadata.mockReturnValue({
+        mediaModels: {
+          'text-to-video': [{ id: 'vid-1', label: 'Vid 1', fields: [] }],
+        },
+      });
+
+      const models = await service.listModels('org-1', 'test-provider', 'video');
+
+      expect(models).toEqual([{ id: 'vid-1', label: 'Vid 1' }]);
+    });
+  });
+
+  describe('generate', () => {
+    it('creates a pending job tagged with the stored version and resolves the adapter via ProviderKernel', async () => {
+      const { service, orgSettings, resolution, lifecycle, adapter } = makeService();
+      adapter.generateImage.mockResolvedValue({ multi: false, image: 'https://provider.test/out.png' });
+
+      const params: StudioGenerateParams = {
+        operation: 'image',
+        input: { prompt: 'a cat' },
+      };
+
+      const result = await service.generate('org-1', 'user-1', 'test-provider', params);
+
+      expect(result).toEqual({ jobId: 'job-1' });
+      expect(lifecycle.createPendingJob).toHaveBeenCalledWith(
+        expect.objectContaining({
+          organizationId: 'org-1',
+          provider: 'test-provider',
+          operation: 'image',
+          version: 'v1',
+        }),
+      );
+      expect(orgSettings.getConfigForProvider).toHaveBeenCalledWith('org-1', 'test-provider', undefined);
+      expect(resolution.resolveMedia).toHaveBeenCalledWith('test-provider', {
+        version: 'v1',
+        credentials: { apiKey: 'test-key' },
+        orgId: 'org-1',
+      });
+      expect(adapter.generateImage).toHaveBeenCalledWith('a cat', expect.objectContaining({
+        credentials: { apiKey: 'test-key' },
+        webhookUrl: 'https://api.example.com/webhook/job-1',
+      }));
+      expect(lifecycle.completeJob).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'job-1' }),
+        'https://provider.test/out.png',
+        undefined,
+        undefined,
+      );
+    });
+
+    it('passes explicit version query to config resolution and job ledger', async () => {
+      const { service, orgSettings, resolution, lifecycle, adapter } = makeService();
+      adapter.generateImage.mockResolvedValue({ multi: false, image: 'https://provider.test/out.png' });
+
+      const params: StudioGenerateParams = {
+        operation: 'image',
+        input: { prompt: 'a cat' },
+        version: 'v2',
+      };
+
+      const result = await service.generate('org-1', 'user-1', 'test-provider', params);
+
+      expect(result).toEqual({ jobId: 'job-1' });
+      expect(lifecycle.createPendingJob).toHaveBeenCalledWith(
+        expect.objectContaining({
+          organizationId: 'org-1',
+          provider: 'test-provider',
+          operation: 'image',
+          version: 'v2',
+        }),
+      );
+      expect(orgSettings.getConfigForProvider).toHaveBeenCalledWith('org-1', 'test-provider', 'v2');
+      expect(resolution.resolveMedia).toHaveBeenCalledWith('test-provider', {
+        version: 'v2',
+        credentials: { apiKey: 'test-key' },
+        orgId: 'org-1',
+      });
+    });
+
+    // Sentry POSTMILL-APP-P: the provider's failure must (a) be stored on the
+    // job in its attributed form for the render queue and (b) propagate as the
+    // same typed error so the HTTP layer answers 502, not a Postmill 500.
+    it('marks the job failed with the attributed provider message and rethrows the typed error', async () => {
+      const { service, adapter, lifecycle } = makeService();
+      const upstream = new ProviderUpstreamError(
+        { domain: 'media', providerId: 'test-provider', providerName: 'Test Provider', operation: 'image' },
+        'quota',
+        'You exceeded your current quota',
+        429,
+      );
+      adapter.generateImage.mockRejectedValue(upstream);
+
+      await expect(
+        service.generate('org-1', 'user-1', 'test-provider', {
+          operation: 'image',
+          input: { prompt: 'a cat' },
+        }),
+      ).rejects.toBe(upstream);
+
+      expect(lifecycle.failJob).toHaveBeenCalledWith(
+        { id: 'job-1' },
+        "Test Provider reports the account's quota or billing limit was reached (HTTP 429): You exceeded your current quota",
+        { notify: false, kind: 'quota' },
+      );
+    });
+
+    it('normalizes an unstructured exhausted-balance failure and rethrows the typed error', async () => {
+      const { service, adapter, lifecycle } = makeService();
+      adapter.generateVideo.mockRejectedValue(new Error('Account balance is insufficient'));
+
+      await expect(
+        service.generate('org-1', 'user-1', 'test-provider', {
+          operation: 'video',
+          input: { prompt: 'a cat' },
+        }),
+      ).rejects.toMatchObject({ name: 'ProviderUpstreamError', kind: 'quota' });
+
+      expect(lifecycle.failJob).toHaveBeenCalledWith(
+        { id: 'job-1' },
+        expect.stringContaining('quota or billing limit'),
+        { notify: false, kind: 'quota' },
+      );
+    });
+
+    it('rejects when the provider is not configured', async () => {
+      const { service, orgSettings } = makeService();
+      orgSettings.getConfigForProvider.mockResolvedValue({
+        credentials: {},
+        storageProviderId: null,
+        storageRootFolderId: null,
+        version: 'v1',
+      });
+
+      await expect(
+        service.generate('org-1', 'user-1', 'test-provider', {
+          operation: 'image',
+          input: { prompt: 'a cat' },
+        }),
+      ).rejects.toThrow('not configured');
+    });
+
+    it('blocks generation for a disabled provider before resolving credentials (1.7)', async () => {
+      const { service, orgSettings, resolution } = makeService();
+      orgSettings.isProviderEnabledForOperation.mockResolvedValue(false);
+
+      await expect(
+        service.generate('org-1', 'user-1', 'test-provider', {
+          operation: 'image',
+          input: { prompt: 'a cat' },
+        }),
+      ).rejects.toThrow('disabled');
+      // never reaches credential resolution / adapter dispatch
+      expect(orgSettings.getConfigForProvider).not.toHaveBeenCalled();
+      expect(resolution.resolveMedia).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('generate sync image multi-artifact fan-out', () => {
+    it('lands every extra image from result.images as a sibling job after the primary completes', async () => {
+      const { service, lifecycle, adapter } = makeService();
+      const metadata = { provider: 'test-provider', model: 'm1' };
+      adapter.generateImage.mockResolvedValue({
+        multi: true,
+        image: 'https://provider.test/a.png',
+        images: ['https://provider.test/a.png', 'https://provider.test/b.png', 'https://provider.test/c.png'],
+        metadata,
+      });
+
+      const result = await service.generate('org-1', 'user-1', 'test-provider', {
+        operation: 'image',
+        input: { prompt: 'a cat' },
+      });
+
+      expect(result).toEqual({ jobId: 'job-1' });
+      expect(lifecycle.completeJob).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'job-1' }),
+        'https://provider.test/a.png',
+        metadata,
+        undefined,
+      );
+      expect(lifecycle.landExtraArtifacts).toHaveBeenCalledTimes(1);
+      expect(lifecycle.landExtraArtifacts).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'job-1' }),
+        ['https://provider.test/b.png', 'https://provider.test/c.png'],
+        metadata,
+      );
+      // primary-first: the extra fan-out only runs after the primary completed
+      expect(lifecycle.completeJob.mock.invocationCallOrder[0]).toBeLessThan(
+        lifecycle.landExtraArtifacts.mock.invocationCallOrder[0],
+      );
+    });
+
+    it('does not fan out when the provider returns a single image', async () => {
+      const { service, lifecycle, adapter } = makeService();
+      adapter.generateImage.mockResolvedValue({
+        multi: false,
+        image: 'https://provider.test/a.png',
+        images: ['https://provider.test/a.png'],
+      });
+
+      await service.generate('org-1', 'user-1', 'test-provider', {
+        operation: 'image',
+        input: { prompt: 'a cat' },
+      });
+
+      expect(lifecycle.landExtraArtifacts).not.toHaveBeenCalled();
+    });
+
+    it('does not fan out extras when the primary completion fails', async () => {
+      const { service, lifecycle, adapter } = makeService();
+      lifecycle.completeJob.mockResolvedValue(false);
+      adapter.generateImage.mockResolvedValue({
+        multi: true,
+        image: 'https://provider.test/a.png',
+        images: ['https://provider.test/a.png', 'https://provider.test/b.png'],
+      });
+
+      await expect(
+        service.generate('org-1', 'user-1', 'test-provider', {
+          operation: 'image',
+          input: { prompt: 'a cat' },
+        }),
+      ).rejects.toThrow('Failed to store generated image');
+      expect(lifecycle.landExtraArtifacts).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('generate model validation', () => {
+    const staticCatalog = {
+      hasModelList: false,
+      mediaModels: {
+        'text-to-video': [
+          { id: 'fal-ai/kling-video/v2.5-turbo/pro/text-to-video', label: 'Kling 2.5 Turbo Pro', fields: [] },
+          { id: 'fal-ai/kling-video/v2.6/pro/text-to-video', label: 'Kling 2.6 Pro', fields: [] },
+        ],
+      },
+    };
+
+    it('rejects a model from another provider before creating the job (stale cross-provider model)', async () => {
+      const { service, kernel, lifecycle, adapter } = makeService();
+      kernel.getMetadata.mockReturnValue(staticCatalog);
+
+      await expect(
+        service.generate('org-1', 'user-1', 'test-provider', {
+          operation: 'video',
+          model: 'veo-3.1-generate-001',
+          input: { prompt: 'a rocket' },
+        }),
+      ).rejects.toThrow(
+        'Model "veo-3.1-generate-001" is not available for media provider "test-provider"',
+      );
+
+      expect(lifecycle.createPendingJob).not.toHaveBeenCalled();
+      expect(adapter.generateVideo).not.toHaveBeenCalled();
+    });
+
+    it('accepts a model from the provider static catalog', async () => {
+      const { service, kernel, lifecycle, adapter } = makeService();
+      kernel.getMetadata.mockReturnValue(staticCatalog);
+      adapter.generateVideo.mockResolvedValue({ jobId: 'upstream-1' });
+
+      const result = await service.generate('org-1', 'user-1', 'test-provider', {
+        operation: 'video',
+        model: 'fal-ai/kling-video/v2.6/pro/text-to-video',
+        input: { prompt: 'a rocket' },
+      });
+
+      expect(result).toEqual({ jobId: 'job-1' });
+      expect(adapter.generateVideo).toHaveBeenCalledWith(
+        'a rocket',
+        expect.objectContaining({ model: 'fal-ai/kling-video/v2.6/pro/text-to-video' }),
+      );
+      expect(lifecycle.attachProviderJob).toHaveBeenCalledWith('job-1', 'upstream-1', 'org-1');
+    });
+
+    it('skips validation when the provider declares no static model list', async () => {
+      const { service, kernel, adapter } = makeService();
+      kernel.getMetadata.mockReturnValue({ hasModelList: false });
+      adapter.generateVideo.mockResolvedValue({ jobId: 'upstream-1' });
+
+      const result = await service.generate('org-1', 'user-1', 'test-provider', {
+        operation: 'video',
+        model: 'any-free-form-model-id',
+        input: { prompt: 'a rocket' },
+      });
+
+      expect(result).toEqual({ jobId: 'job-1' });
+      expect(adapter.generateVideo).toHaveBeenCalled();
+    });
+
+    it('skips validation for hub providers with a live catalog (hasModelList), whose static list is only a fallback', async () => {
+      const { service, kernel, adapter } = makeService();
+      kernel.getMetadata.mockReturnValue({ ...staticCatalog, hasModelList: true });
+      adapter.generateVideo.mockResolvedValue({ jobId: 'upstream-1' });
+
+      const result = await service.generate('org-1', 'user-1', 'test-provider', {
+        operation: 'video',
+        model: 'some-live-catalog-model',
+        input: { prompt: 'a rocket' },
+      });
+
+      expect(result).toEqual({ jobId: 'job-1' });
+      expect(adapter.generateVideo).toHaveBeenCalled();
+    });
+
+    it('skips validation when no model is requested', async () => {
+      const { service, kernel, adapter } = makeService();
+      kernel.getMetadata.mockReturnValue(staticCatalog);
+      adapter.generateVideo.mockResolvedValue({ jobId: 'upstream-1' });
+
+      const result = await service.generate('org-1', 'user-1', 'test-provider', {
+        operation: 'video',
+        input: { prompt: 'a rocket' },
+      });
+
+      expect(result).toEqual({ jobId: 'job-1' });
+      expect(adapter.generateVideo).toHaveBeenCalled();
+    });
+  });
+
+  describe('generate mediaInputs resolution', () => {
+    it('resolves a media-library file id to its provider-reachable URL', async () => {
+      const { service, fileService, adapter } = makeService();
+      fileService.getFileById.mockResolvedValue({
+        id: 'file-1',
+        path: 'https://cdn.test/cat.png',
+        folderId: null,
+      });
+      adapter.generateImage.mockResolvedValue({ multi: false, image: 'https://provider.test/out.png' });
+
+      const result = await service.generate('org-1', 'user-1', 'test-provider', {
+        operation: 'image',
+        input: { prompt: 'make it night' },
+        mediaInputs: { image: 'file-1' },
+      });
+
+      expect(result).toEqual({ jobId: 'job-1' });
+      expect(adapter.generateImage).toHaveBeenCalledWith(
+        'make it night',
+        expect.objectContaining({ input: { image: 'https://cdn.test/cat.png' } }),
+      );
+    });
+
+    it('accepts an artifact URL that matches an org File row (agents hand over URLs, not ids)', async () => {
+      const { service, fileService, adapter } = makeService();
+      const url = 'https://app.example.com/uploads/org-1/cat.png';
+      fileService.getFileById.mockRejectedValue(new Error('File not found'));
+      fileService.getFilesByPaths.mockResolvedValue([{ path: url, id: 'file-1' }]);
+      adapter.generateImage.mockResolvedValue({ multi: false, image: 'https://provider.test/out.png' });
+
+      const result = await service.generate('org-1', 'user-1', 'test-provider', {
+        operation: 'image',
+        input: { prompt: 'make it night' },
+        mediaInputs: { image: url },
+      });
+
+      expect(result).toEqual({ jobId: 'job-1' });
+      expect(fileService.getFilesByPaths).toHaveBeenCalledWith('org-1', [url]);
+      expect(adapter.generateImage).toHaveBeenCalledWith(
+        'make it night',
+        expect.objectContaining({ input: { image: url } }),
+      );
+    });
+
+    it('rejects an unknown external URL instead of passing it through to the provider', async () => {
+      const { service, fileService, adapter } = makeService();
+      fileService.getFileById.mockRejectedValue(new Error('File not found'));
+      fileService.getFilesByPaths.mockResolvedValue([]);
+
+      await expect(
+        service.generate('org-1', 'user-1', 'test-provider', {
+          operation: 'image',
+          input: { prompt: 'make it night' },
+          mediaInputs: { image: 'https://evil.test/spy.png' },
+        }),
+      ).rejects.toThrow('File not found');
+      expect(adapter.generateImage).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('listJobs drive-on-read fan-out (§3.3)', () => {
+    it('bounds concurrent processJob calls to the drive-concurrency limit (≤3) with 20 pending', async () => {
+      const { service, aiSettings, lifecycle } = makeService();
+      const pending = Array.from({ length: 20 }, (_, i) => ({
+        id: `job-${i}`,
+        status: 'pending',
+        operation: 'video',
+        artifactUrl: null,
+        error: null,
+        createdAt: new Date(),
+      }));
+      aiSettings.getMediaJobsByProvider.mockResolvedValue(pending);
+
+      let inFlight = 0;
+      let maxInFlight = 0;
+      lifecycle.processJob.mockImplementation(async () => {
+        inFlight++;
+        maxInFlight = Math.max(maxInFlight, inFlight);
+        await new Promise((r) => setTimeout(r, 0));
+        inFlight--;
+        return 'pending';
+      });
+
+      await service.listJobs('org-1', 'test-provider');
+
+      // every pending job is driven, but never more than the concurrency cap at once
+      expect(lifecycle.processJob).toHaveBeenCalledTimes(20);
+      expect(maxInFlight).toBeLessThanOrEqual(3);
+    });
+  });
+
+  describe('listModels enabled gate (1.7)', () => {
+    it('returns [] for a disabled provider without resolving the adapter', async () => {
+      const { service, orgSettings, resolution } = makeService();
+      orgSettings.isProviderEnabledForOperation.mockResolvedValue(false);
+
+      const models = await service.listModels('org-1', 'test-provider', 'image');
+      expect(models).toEqual([]);
+      expect(orgSettings.getConfigForProvider).not.toHaveBeenCalled();
+      expect(resolution.resolveMedia).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('listJobs file lookup (M-03)', () => {
+    it('issues a single batched findMany for all completed artifact paths', async () => {
+      const { service, aiSettings, fileService, lifecycle } = makeService();
+      const completedJobs = [
+        {
+          id: 'job-1',
+          status: 'completed',
+          operation: 'image',
+          model: 'model-a',
+          artifactUrl: '/uploads/org-1/a.png',
+          error: null,
+          createdAt: new Date(),
+        },
+        {
+          id: 'job-2',
+          status: 'completed',
+          operation: 'image',
+          artifactUrl: '/uploads/org-1/b.png',
+          error: null,
+          createdAt: new Date(),
+        },
+      ];
+      aiSettings.getMediaJobsByProvider.mockResolvedValue(completedJobs);
+      fileService.getFilesByPaths.mockResolvedValue([
+        { id: 'file-1', path: '/uploads/org-1/a.png', type: 'image' },
+        { id: 'file-2', path: '/uploads/org-1/b.png', type: 'image' },
+      ]);
+
+      const result = await service.listJobs('org-1', 'test-provider');
+
+      expect(lifecycle.processJob).not.toHaveBeenCalled();
+      expect(fileService.getFilesByPaths).toHaveBeenCalledTimes(1);
+      expect(fileService.getFilesByPaths).toHaveBeenCalledWith('org-1', [
+        '/uploads/org-1/a.png',
+        '/uploads/org-1/b.png',
+      ]);
+      expect(fileService.getFileByPath).not.toHaveBeenCalled();
+      expect(result).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ id: 'job-1', model: 'model-a', fileId: 'file-1', fileType: 'image' }),
+          expect.objectContaining({ id: 'job-2', fileId: 'file-2', fileType: 'image' }),
+        ]),
+      );
+    });
+
+    it('exposes only safe canonical video metadata from the batched file rows', async () => {
+      const { service, aiSettings, fileService } = makeService();
+      aiSettings.getMediaJobsByProvider.mockResolvedValue([
+        {
+          id: 'job-video',
+          status: 'completed',
+          operation: 'video',
+          artifactUrl: '/uploads/org-1/a.mp4',
+          error: null,
+          createdAt: new Date(),
+        },
+      ]);
+      fileService.getFilesByPaths.mockResolvedValue([
+        {
+          id: 'file-video',
+          path: '/uploads/org-1/a.mp4',
+          type: 'video',
+          metadata: {
+            dimensions: { width: 1920, height: 1080 },
+            durationMs: 6250,
+            mime: 'video/mp4',
+            prompt: 'private prompt',
+            provenance: 'internal provenance',
+          },
+        },
+      ]);
+
+      const result = await service.listJobs('org-1', 'test-provider');
+
+      expect(fileService.getFileByPath).not.toHaveBeenCalled();
+      expect(result).toEqual([
+        expect.objectContaining({
+          id: 'job-video',
+          metadata: {
+            dimensions: { width: 1920, height: 1080 },
+            durationMs: 6250,
+            mime: 'video/mp4',
+          },
+        }),
+      ]);
+      expect(result[0].metadata).not.toHaveProperty('prompt');
+      expect(result[0].metadata).not.toHaveProperty('provenance');
+    });
+
+    it('uses batched canonical metadata without another query and returns null for pending jobs', async () => {
+      const { service, aiSettings, fileService } = makeService();
+      aiSettings.getMediaJobsByProvider.mockResolvedValue([
+        {
+          id: 'job-video',
+          status: 'completed',
+          operation: 'video',
+          artifactUrl: '/uploads/org-1/a.mp4',
+          error: null,
+          createdAt: new Date(),
+        },
+        {
+          id: 'job-pending',
+          status: 'pending',
+          operation: 'video',
+          artifactUrl: 'pending://upstream',
+          error: null,
+          createdAt: new Date(),
+        },
+      ]);
+      fileService.getFilesByPaths.mockResolvedValue([
+        {
+          id: 'file-video',
+          path: '/uploads/org-1/a.mp4',
+          type: 'video',
+          metadata: { durationMs: 1000 },
+        },
+      ]);
+
+      const result = await service.listJobs('org-1', 'test-provider');
+
+      expect(fileService.getFileByPath).not.toHaveBeenCalled();
+      expect(result.find((job) => job.id === 'job-video')?.metadata).toEqual({
+        durationMs: 1000,
+      });
+      expect(result.find((job) => job.id === 'job-pending')).toEqual(
+        expect.objectContaining({ artifactUrl: null, metadata: null }),
+      );
+    });
+  });
+});

@@ -1,0 +1,23 @@
+{
+  "steps": [
+    {
+      "label": "1 after first automatic attempt (code exchange fails)",
+      "url": "https://social.smartvid.test:5601/auth?code=<code>&provider=GENERIC",
+      "text": "Sign-in failed | Internal server error | Back to login | Create. Post. Track. Engage. | 45+ social & chat channels, one composer | AI writer & design studio — on your own keys | Visual calendar, timezone-aware scheduling | Daily analytics snapshots & a priorit"
+    },
+    {
+      "label": "2 after clicking Back to login: second automatic attempt, fails again",
+      "url": "https://social.smartvid.test:5601/auth?code=<code>&provider=GENERIC",
+      "text": "Sign-in failed | Internal server error | Back to login | Create. Post. Track. Engage. | 45+ social & chat channels, one composer | AI writer & design studio — on your own keys | Visual calendar, timezone-aware scheduling | Daily analytics snapshots & a priorit"
+    },
+    {
+      "label": "3 after Back to login again: automatic attempts are capped",
+      "url": "https://social.smartvid.test:5601/auth/login",
+      "text": "Sign-in did not finish | We could not sign you in automatically. Open Social again from your SmartVideo app, or try again. | Try again | Create. Post. Track. Engage. | 45+ social & chat channels, one composer | AI writer & design studio — on your own keys | Vi"
+    }
+  ],
+  "cappedMessageShown": true,
+  "retryLinkPresent": true,
+  "attemptsStored": "{\"n\":2,\"ts\":1797494716263}",
+  "frameUrlsSeen": 8
+}

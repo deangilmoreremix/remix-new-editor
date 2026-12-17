@@ -1,0 +1,343 @@
+{
+  "generatedAt": "2026-12-16T07:13:46.183Z",
+  "batchId": "bAvilWEskBhT0qi8N",
+  "counts": {
+    "csvRows": 10,
+    "mp4FilesFromDialogLinks": 10,
+    "playable": 10,
+    "distinctSha256": 10,
+    "totalBytes": 18854839
+  },
+  "files": [
+    {
+      "row": 1,
+      "name": "bAvilWEskBhT0qi8N-row01-16x9.mp4",
+      "label": "Bright Smile Dental",
+      "bytes": 1889218,
+      "sha256": "c94ded6e0eb7d69330ec59622a25730c683ae8a97a7b6e84bce5d4c8aefd65c9",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": "30/1",
+        "pixFmt": "yuvj420p",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": 48000,
+        "channels": 2,
+        "meanVolumeDb": -21.1
+      },
+      "durationSec": 5.013333,
+      "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+      "fullDecodeErrors": "",
+      "fullDecodeExit": 0,
+      "equalsDownloadedHash": true,
+      "equalsSinkHash": true,
+      "equalsIndexedDbHash": true
+    },
+    {
+      "row": 2,
+      "name": "bAvilWEskBhT0qi8N-row02-16x9.mp4",
+      "label": "Harbor Coffee Roasters",
+      "bytes": 1893291,
+      "sha256": "60ef077e17c77a24454db96d3e0b09073a6150f0ffc0f7952e90c3da8d3e1829",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": "30/1",
+        "pixFmt": "yuvj420p",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": 48000,
+        "channels": 2,
+        "meanVolumeDb": -21.1
+      },
+      "durationSec": 5.013333,
+      "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+      "fullDecodeErrors": "",
+      "fullDecodeExit": 0,
+      "equalsDownloadedHash": true,
+      "equalsSinkHash": true,
+      "equalsIndexedDbHash": true
+    },
+    {
+      "row": 3,
+      "name": "bAvilWEskBhT0qi8N-row03-16x9.mp4",
+      "label": "Summit Roofing Co",
+      "bytes": 1892313,
+      "sha256": "0ea19cad3a833c11428b0dea576251142a3c545989b1f1b315823129db0ad116",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": "30/1",
+        "pixFmt": "yuvj420p",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": 48000,
+        "channels": 2,
+        "meanVolumeDb": -21.1
+      },
+      "durationSec": 5.013333,
+      "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+      "fullDecodeErrors": "",
+      "fullDecodeExit": 0,
+      "equalsDownloadedHash": true,
+      "equalsSinkHash": true,
+      "equalsIndexedDbHash": true
+    },
+    {
+      "row": 4,
+      "name": "bAvilWEskBhT0qi8N-row04-16x9.mp4",
+      "label": "Green Leaf Landscaping",
+      "bytes": 1889783,
+      "sha256": "3483a159a49d357294236db286ebcffda06029dbd513e7b94c5d1d2574c411a9",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": "30/1",
+        "pixFmt": "yuvj420p",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": 48000,
+        "channels": 2,
+        "meanVolumeDb": -21.1
+      },
+      "durationSec": 5.013333,
+      "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+      "fullDecodeErrors": "",
+      "fullDecodeExit": 0,
+      "equalsDownloadedHash": true,
+      "equalsSinkHash": true,
+      "equalsIndexedDbHash": true
+    },
+    {
+      "row": 5,
+      "name": "bAvilWEskBhT0qi8N-row05-16x9.mp4",
+      "label": "Pixel Perfect Print",
+      "bytes": 1873139,
+      "sha256": "144f89dc60644994e80fd034849f13911f5bdc6d21c0ce8a07dcc5e316064b42",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": "30/1",
+        "pixFmt": "yuvj420p",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": 48000,
+        "channels": 2,
+        "meanVolumeDb": -21.1
+      },
+      "durationSec": 5.013333,
+      "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+      "fullDecodeErrors": "",
+      "fullDecodeExit": 0,
+      "equalsDownloadedHash": true,
+      "equalsSinkHash": true,
+      "equalsIndexedDbHash": true
+    },
+    {
+      "row": 6,
+      "name": "bAvilWEskBhT0qi8N-row06-16x9.mp4",
+      "label": "Maple Street Bakery",
+      "bytes": 1905252,
+      "sha256": "339e829f4215eeb5eb3a06708a39cf785a5a35c45eeb5490fd4afccc7e8aa7c3",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": "30/1",
+        "pixFmt": "yuvj420p",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": 48000,
+        "channels": 2,
+        "meanVolumeDb": -21.1
+      },
+      "durationSec": 5.013333,
+      "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+      "fullDecodeErrors": "",
+      "fullDecodeExit": 0,
+      "equalsDownloadedHash": true,
+      "equalsSinkHash": true,
+      "equalsIndexedDbHash": true
+    },
+    {
+      "row": 7,
+      "name": "bAvilWEskBhT0qi8N-row07-16x9.mp4",
+      "label": "Northwind Plumbing",
+      "bytes": 1885234,
+      "sha256": "1790f6cfebb17969b452f6fb852cdbb83c2e7054a7fdce2db6840c9a9ddaef9e",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": "30/1",
+        "pixFmt": "yuvj420p",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": 48000,
+        "channels": 2,
+        "meanVolumeDb": -21.1
+      },
+      "durationSec": 5.013333,
+      "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+      "fullDecodeErrors": "",
+      "fullDecodeExit": 0,
+      "equalsDownloadedHash": true,
+      "equalsSinkHash": true,
+      "equalsIndexedDbHash": true
+    },
+    {
+      "row": 8,
+      "name": "bAvilWEskBhT0qi8N-row08-16x9.mp4",
+      "label": "Lotus Yoga Studio",
+      "bytes": 1867298,
+      "sha256": "88c65b216406fc928eb7771aefdb78449e31d8f268a1513fbe4c6e777451eb43",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": "30/1",
+        "pixFmt": "yuvj420p",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": 48000,
+        "channels": 2,
+        "meanVolumeDb": -21.1
+      },
+      "durationSec": 5.013333,
+      "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+      "fullDecodeErrors": "",
+      "fullDecodeExit": 0,
+      "equalsDownloadedHash": true,
+      "equalsSinkHash": true,
+      "equalsIndexedDbHash": true
+    },
+    {
+      "row": 9,
+      "name": "bAvilWEskBhT0qi8N-row09-16x9.mp4",
+      "label": "Ironclad Auto Repair",
+      "bytes": 1873195,
+      "sha256": "9f1fa5abc1513eb28d0a20198f33fe84e5321ec85979a6c5e50312946a430141",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": "30/1",
+        "pixFmt": "yuvj420p",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": 48000,
+        "channels": 2,
+        "meanVolumeDb": -21.1
+      },
+      "durationSec": 5.013333,
+      "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+      "fullDecodeErrors": "",
+      "fullDecodeExit": 0,
+      "equalsDownloadedHash": true,
+      "equalsSinkHash": true,
+      "equalsIndexedDbHash": true
+    },
+    {
+      "row": 10,
+      "name": "bAvilWEskBhT0qi8N-row10-16x9.mp4",
+      "label": "Sunrise Realty Group",
+      "bytes": 1886116,
+      "sha256": "3576de97e3292d636bb13a30b92a227ea919c983e2c0fec7abb21c57b49ab033",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": "30/1",
+        "pixFmt": "yuvj420p",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": 48000,
+        "channels": 2,
+        "meanVolumeDb": -21.1
+      },
+      "durationSec": 5.013333,
+      "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+      "fullDecodeErrors": "",
+      "fullDecodeExit": 0,
+      "equalsDownloadedHash": true,
+      "equalsSinkHash": true,
+      "equalsIndexedDbHash": true
+    }
+  ],
+  "editedReRender": {
+    "name": "edited-row03.mp4",
+    "url": "https://localhost:5700/pm17/sink/edited-row03.mp4",
+    "bytes": 1877127,
+    "ms": 10708,
+    "edits": {
+      "headline": "EDITED headline: spring special",
+      "offer": "EDITED offer: 30% off this week",
+      "cta": "EDITED call to action"
+    },
+    "from": {
+      "businessName": "Summit Roofing Co",
+      "headline": "Summit Roofing Co: Free roof inspection this week",
+      "offer": "Free roof inspection this week",
+      "cta": "Call for a free quote",
+      "phone": "(555) 010-0103",
+      "website": "summitroofing.example",
+      "logoUrl": "https://localhost:5700/pm17-assets/biz03-logo.png",
+      "productUrl": "https://localhost:5700/pm17-assets/biz03-product.jpg",
+      "serviceUrl": null
+    },
+    "ok": true,
+    "sha256": "4cd42fbe275398a50cee2751371098d1b49d34b9d7da09cf76b0bc8812180b28",
+    "probe": {
+      "programs": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "codec_name": "aac"
+        }
+      ],
+      "format": {
+        "duration": "5.013333"
+      }
+    }
+  }
+}

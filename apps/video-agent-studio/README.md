@@ -18,12 +18,22 @@
 </p>
 
 <p align="center">
+  <a href="https://openchatcut.com/pro">
+    <img src="https://img.shields.io/badge/OpenChatCut_Pro-Download_for_Desktop-FF5A1F?style=for-the-badge&logo=windows&logoColor=white" alt="Download OpenChatCut Pro for Desktop" height="40" />
+  </a>
+</p>
+
+<p align="center">
+  <sub>One-click desktop edition · local models · hardware-accelerated export · 7-day free trial</sub>
+</p>
+
+<p align="center">
   <a href="#what-is-openchatcut">Introduction</a> ·
   <a href="#product-tour">Product Tour</a> ·
   <a href="#quick-start">Quick Start</a> ·
   <a href="#using-openchatcut-with-codex--claude-code">Agent / MCP</a> ·
   <a href="#community">Community</a> ·
-  <a href="#sponsor">Sponsor</a> ·
+  <a href="#sponsors">Sponsors</a> ·
   <a href="#changelog">Changelog</a> ·
   <a href="#star-growth">Star Growth</a> ·
   <a href="#contributing">Contributing</a>
@@ -39,6 +49,7 @@
   <img alt="Remotion" src="https://img.shields.io/badge/Remotion-4-0B84F3?style=flat" />
   <img alt="Electron" src="https://img.shields.io/badge/Electron-43-47848F?style=flat&logo=electron&logoColor=white" />
   <img alt="MCP" src="https://img.shields.io/badge/MCP-Agent_native-7C3AED?style=flat" />
+  <a href="https://atomgit.com/Oxsline/openchatcut"><img alt="AtomGit G-Star" src="https://img.shields.io/badge/AtomGit-G--Star-DA203E?logo=gitcode&logoColor=white" /></a>
 </p>
 
 <p align="center">
@@ -55,6 +66,49 @@
 
 <p align="center">
   <sub>From a single instruction to a real timeline: agents, media, previews, motion graphics, transitions, effects, and multitrack audio all work together in one project.</sub>
+</p>
+
+> [!TIP]
+> **OpenChatCut Pro — desktop edition, ready in one click.** Local models, native drag & drop, hardware-accelerated export, and a 7-day free trial. The open-source edition stays free and local. [Download OpenChatCut Pro →](https://openchatcut.com/pro)
+
+---
+## Sponsors
+
+<p align="center">
+  <a href="https://ofox.ai/?utm_source=github&utm_medium=sponsorship&utm_content=openchatcut"><img src="assets/readme-pic/ofox-logo.svg" width="300" alt="OfoxAI" /></a>
+</p>
+
+**OfoxAI: Text, image, and video AI in one platform**
+
+OfoxAI is a unified API platform for text, image, and video AI, with video models from the Seedance, MiniMax (Hailuo), and Wan families. Choose models for AI applications, agents, creative ideation, image generation, and video assets through one platform.
+
+[Explore OfoxAI models and APIs →](https://ofox.ai/?utm_source=github&utm_medium=sponsorship&utm_content=openchatcut)
+
+<br />
+
+<p align="center">
+  <a href="https://apixo.ai/?utm_source=github&utm_medium=sponsorship&utm_campaign=0xsline&utm_content=openchatcut_logo"><img src="assets/readme-pic/apixo-seedream-en.svg" width="170" alt="APIXO AI" /></a>
+</p>
+
+**[APIXO AI](https://apixo.ai/?utm_source=github&utm_medium=sponsorship&utm_campaign=0xsline&utm_content=openchatcut_text_brand): AI Image & Video Creation in One Place**
+
+Create cover images and video assets with **APIXO AI**. Work directly in your browser with no coding required, or connect your apps and automated workflows through the API.
+
+**[Seedream 5.5](https://apixo.ai/models/seedream-5-5?utm_source=github&utm_medium=sponsorship&utm_campaign=0xsline&utm_content=openchatcut_text_model) text-to-image API: from $0.014/image, 30% off the official starting price for a limited time.** The discount applies automatically; no promo code needed.
+
+[Explore APIXO AI Models & Deals →](https://apixo.ai/deals/black-friday?utm_source=github&utm_medium=sponsorship&utm_campaign=0xsline&utm_content=openchatcut_text_deals)
+
+<br />
+
+If OpenChatCut helps you, you can support its continued development on Ko-fi or Afdian.
+
+<p align="center">
+  <a href="https://ko-fi.com/Y5N2241IP5">
+    <img alt="Support me on Ko-fi" src="https://img.shields.io/badge/Support_me_on-Ko--fi-72a4f2?logo=kofi&amp;logoColor=white" />
+  </a>
+  <a href="https://www.ifdian.net/a/sline?utm_source=copylink&amp;utm_medium=link">
+    <img alt="Support OpenChatCut on Afdian" src="https://img.shields.io/badge/Support_on-Afdian-946CE6" />
+  </a>
 </p>
 
 ---
@@ -91,22 +145,7 @@ Join the OpenChatCut community to discuss workflows, share feedback, and follow 
 
 <p align="center">
   <br />
-  <img src="assets/readme-pic/wechat-community.png" width="220" alt="OpenChatCut WeChat community QR code" />
-</p>
-
----
-
-## Sponsor
-
-If OpenChatCut helps you, you can support its continued development on Ko-fi or Afdian.
-
-<p align="center">
-  <a href="https://ko-fi.com/Y5N2241IP5">
-    <img alt="Support me on Ko-fi" src="https://img.shields.io/badge/Support_me_on-Ko--fi-72a4f2?logo=kofi&amp;logoColor=white" />
-  </a>
-  <a href="https://www.ifdian.net/a/sline?utm_source=copylink&amp;utm_medium=link">
-    <img alt="Support OpenChatCut on Afdian" src="https://img.shields.io/badge/Support_on-Afdian-946CE6" />
-  </a>
+  <img src="assets/readme-pic/wechat-community.jpg" width="220" alt="OpenChatCut WeChat community QR code" />
 </p>
 
 ---
@@ -186,6 +225,7 @@ Describe the goal → Agent reads the project → Produces verifiable edits → 
 | AI generation | Image, video, speech, music, and sound-effect jobs with progress tracking |
 | Media | Uploads, folders, online image/video/audio search, and Firecrawl visual-media fallback |
 | Export | MP4, audio, captions, FCPXML, project import/export, export history, hardware-aware H.264 acceleration, and resource-aware export queueing |
+| Publishing | Agent-driven publishing of finished renders to TikTok, Instagram, YouTube, LinkedIn, Facebook, X, Threads, Pinterest, and Bluesky via Upload-Post, with a preview and explicit confirmation first |
 | Agent | Built-in conversational agent, skills, proposal-based edits, and external Streamable HTTP MCP |
 
 ---
@@ -247,6 +287,8 @@ These are early builds. The macOS packages are not yet signed or notarized, so t
 
 Requires Node.js 24.x and npm. The supported Node.js range is enforced by `package.json`, and `.nvmrc` selects the matching major version for Node version managers.
 
+On Linux x64, `npm install` also downloads ONNX Runtime's optional CUDA provider (several hundred MB from NuGet). For a CPU-only install, run `ONNXRUNTIME_NODE_INSTALL=skip npm install` instead.
+
 ```bash
 git clone https://github.com/0xsline/OpenChatCut.git
 cd OpenChatCut
@@ -261,6 +303,8 @@ Open:
 http://localhost:5199
 ```
 
+The editor needs a browser [secure context](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Secure_Contexts): open OpenChatCut at `http://localhost` or `http://127.0.0.1` on the machine running it, or serve it over HTTPS. Over plain HTTP from another device (a LAN IP or reverse proxy), browsers disable Web Crypto, WebCodecs, and the clipboard, so the project list still loads but the editor shows this requirement instead of opening.
+
 Only add the model or media-service credentials you actually use to `.env.local`. Features without configured third-party credentials report the missing key explicitly; local timeline editing, built-in media, and other configured capabilities continue to work.
 
 Development launches are isolated per Git checkout/worktree by default. `npm run dev` and
@@ -268,6 +312,45 @@ Development launches are isolated per Git checkout/worktree by default. `npm run
 credentials, settings, and local authorization state under its own profile in
 `~/.openchatcut/dev-profiles/`. Use `npm run dev:shared` only when you intentionally need
 the legacy shared development store.
+
+### Run with Docker
+
+Requires Docker with Compose v2.24 or newer (Docker Desktop on macOS/Windows, or Docker Engine on Linux). The image builds the source checkout on Node.js 24 and runs the same web editor as `npm run dev`.
+
+```bash
+git clone https://github.com/0xsline/OpenChatCut.git
+cd OpenChatCut
+docker compose up -d --build
+```
+
+Then open `http://localhost:5199` on the same machine. The first build downloads dependencies and runtime assets (MediaPipe models, whisper.cpp, and Remotion's headless Chromium), so it takes a few minutes; later builds reuse the cached layers.
+
+Everyday commands:
+
+```bash
+docker compose logs -f          # follow the server log
+docker compose down             # stop; your data stays in the volume
+docker compose up -d --build    # rebuild and restart after `git pull`
+```
+
+**API keys and settings.** Add keys in **Settings** inside the editor; they are saved in the data volume and survive restarts and rebuilds. Alternatively, `cp .env.example .env.local` and fill in the keys you use; Compose passes `.env.local` to the container when it exists (values saved in Settings take precedence). Do not set host paths such as `MEDIA_DIR` or `OPENCHATCUT_DATA_DIR` there: inside the container they point nowhere.
+
+**Data.** Projects, versions, imported media, generation jobs, saved settings, the MCP token, and custom skills live in the `openchatcut-data` volume, mounted at `/home/node/.openchatcut`. `docker compose down` keeps it; `docker compose down -v` deletes it. Back it up with:
+
+```bash
+docker run --rm -v openchatcut_openchatcut-data:/data -v "$PWD":/backup busybox tar czf /backup/openchatcut-data.tgz -C /data .
+```
+
+**Port and network access.** The container publishes the editor on `127.0.0.1:5199` only. Editor endpoints trust requests that reach them as local requests, and the editor also needs a browser [secure context](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Secure_Contexts), so open it from the machine running Docker. For another host port, start it with `OPENCHATCUT_HOST_PORT=8080 docker compose up -d` and open `http://localhost:8080`. Do not change the mapping to `0.0.0.0` or a LAN address.
+
+**Agent local media import.** In the browser editor, the Agent's local-path tools need an allowlist. To give the Agent a host folder, uncomment the `./media-import:/import:ro` volume and `AGENT_IMPORT_ROOTS: /import` in [`docker-compose.yml`](docker-compose.yml), then run `docker compose up -d`. Uploading through the editor works without this.
+
+**External agents (Claude Code / Codex via MCP).** The MCP endpoint is the same `http://localhost:5199/api/external-mcp/mcp`. To get a stable token, set `OPENCHATCUT_MCP_TOKEN` in `docker-compose.yml` or `.env.local`; otherwise the generated token is kept in the data volume. Built-in Agent backends that drive a locally installed CLI (OpenAI · Codex, Claude Code, GitHub Copilot) are not installed in the image; use API-key providers in the container, or the desktop app or a source checkout for those backends.
+
+**Notes.**
+
+- The container renders and encodes on the CPU (no VideoToolbox/NVENC); tune `OPENCHATCUT_RENDER_CONCURRENCY` if exports compete with other work.
+- In mainland China, build with an npm mirror: `docker compose build --build-arg NPM_REGISTRY=https://registry.npmmirror.com/`.
 
 ### Built-in Agent authentication
 
@@ -277,14 +360,46 @@ the legacy shared development store.
 
 The built-in Agent always runs the model loop on the local server. Chat, drafts, and proposals survive page refreshes and local service restarts. Timeline changes still go through the active editor's validated, undoable commands.
 
+If an API or Codex task stops with an error, send another message to continue the **same run**. The next attempt keeps the original task, draft, structured model history and confirmed tool results, and adds your new instruction—for example, “Continue, and use English subtitles.” A paused task waits for your message after a page refresh or service restart; it does not automatically repeat the failed attempt. Each attempt records its error and continuation identity, so retrying a message after a lost response cannot start the same attempt twice.
+
+Confirmed operations remain in the task history. When a tool's effects are uncertain, the task waits for reconciliation before any continuation can run. The chat offers **Recheck** and **End task**; end the unfinished task before starting a different one. Completed or explicitly ended tasks close normally, and subsequent messages create new runs. Runs interrupted by a service restart while still executing can also recover from their durable checkpoints.
+
+Keep both the server data and the browser's local run records. Recovery and attempt records live in the profile's `run-recovery-v1.sqlite3`, outside project exports. Completing or ending a task clears its replay input; deleting the project or clearing the chat session removes its recovery records. Earlier runs whose checkpoints were already cleared cannot be resumed.
+
+### Optional decision models
+
+In **Settings → Decision models → Decision providers**, choose the active service, enter its credentials, select a model and enable the features you want. All six feature switches default to off. Without a configured service, normal editing remains available. Switching providers retains their separate credentials and selections. No other provider is called as a fallback. **Check configuration** only checks local settings. Requests may incur usage charges and send the relevant text, never audio or video.
+
+For environment configuration, set `DECISION_PROVIDER` in `.env.local`, set each desired switch below to `1` and restart. Leave the provider blank to retain existing Jev settings or set it to `off` to disable decision requests.
+
+| Service | Provider | Credentials |
+| --- | --- | --- |
+| TypeSafe Jev | `typesafe` | `TYPESAFE_API_KEY` |
+| Liquid AI | `liquid` | `LIQUID_DECISION_API_KEY` |
+| Cloudflare Workers AI | `cloudflare` | `CLOUDFLARE_DECISION_ACCOUNT_ID` and `CLOUDFLARE_DECISION_TOKEN` |
+| OpenRouter | `openrouter` | `OPENROUTER_DECISION_API_KEY` |
+
+See [the example environment](.env.example) for per-service model overrides. The bundled [OpenRouter catalog](https://openrouter.ai/api/v1/models?output_modalities=decisions) includes decision endpoints only. Free tiers and aliases may change, and access depends on your account.
+
+- **Highlight selection** (`JEV_HIGHLIGHTS`) sends candidate transcript excerpts, the topic and selection criteria for `find_highlights`. Transcribe the clip first, then try “Find three highlights about pricing in this podcast.” The tool samples up to 240 candidates and reports the pool and sample sizes. No shorts are created on a topic miss, uncertain selection or provider failure.
+- **Speech cleanup suggestions** (`JEV_CLEANUP`) sends the visible transcript of the selected clip when you click **Review speech** in the transcript panel. Split clips longer than 240 passages first. Check the repetitions or retakes you want removed, then confirm. One undo restores the entire change.
+- **Additional Agent tool suggestions** (`JEV_ROUTING`) sends the current request or tool query, tool names and short hints for ambiguous routing or empty tool searches. Suggestions add up to four tools within the allowed catalog. Local results remain available on failure.
+- **Asset and speech search** (`DECISION_SEARCH`) ranks up to 24 descriptions on the current `browse_library` or `search_stock_media` page. If `search_media` finds no exact speech match, it can check up to 24 transcript excerpts, reporting the number evaluated and the pool size. These are semantic matches with original source times. Exact lookups, visual indexing and asset downloads do not require a decision service.
+- **Subtitle translation review** (`DECISION_TRANSLATION`) compares original and translated subtitles or transcript phrases. Warnings point to subtitle lines or source ranges. No text is changed. Oversized batches (over 240 pairs), unavailable services and partial responses leave the translation as delivered.
+- **Publishing copy review** (`DECISION_PUBLISH`) checks the title and description for leftover notes or contradictions when previewing a new post. Review cannot authorize a post. Confirmation and status checks do not repeat it.
+
+Run `npm run verify:jev` for offline checks with synthetic inputs and no key.
+
 ### Agent local-path access (advanced)
 
-`import_asset` and `import_folder` can read only explicitly allowed local roots. On first use, the desktop app opens the system folder picker; the selected folder is remembered and the import resumes automatically. Media files are imported; document files such as TXT, Markdown, DOCX, and PDF should be attached to chat instead.
+Desktop agents can browse any local directory allowed by the operating system by default, including mounted media drives. `browse_local_media` lists folders and supported media, searches by filename or relative path and media type, and returns paginated results without importing. The agent can then use `import_assets` for up to 100 selected paths, `import_asset` for one path, or `import_folder` for a whole folder. Imports reuse media probing and reference registration, preserve source files, and skip duplicate content, including duplicates within one batch. Document files such as TXT, Markdown, DOCX, and PDF should be attached to chat instead. In the desktop app these tools are enabled by default; in a browser session they also work, but only for directories listed in `AGENT_IMPORT_ROOTS` and while the editor is served from the same machine that runs OpenChatCut.
 
-For advanced/manual configuration, set a comma-separated value such as `AGENT_IMPORT_ROOTS=/Volumes/Media,D:\Projects` in `.env.local`. Source checkouts read the repository file at startup. Packaged desktop builds read it from Electron's user-data directory: `~/Library/Application Support/OpenChatCut/` on macOS, `%APPDATA%\OpenChatCut\` on Windows, and `$XDG_CONFIG_HOME/OpenChatCut/` (normally `~/.config/OpenChatCut/`) on Linux. Restart after editing the file.
+To restrict local access, set a comma-separated value such as `AGENT_IMPORT_ROOTS=/Volumes/Media,D:\Projects` in `.env.local`; leave it empty for default unrestricted directory access in the desktop app (a browser session requires the allowlist and refuses these tools while it is empty). Explicit restrictions apply to both browsing and import. Source checkouts read the repository file at startup. Packaged desktop builds read it from Electron's user-data directory: `~/Library/Application Support/OpenChatCut/` on macOS, `%APPDATA%\OpenChatCut\` on Windows, and `$XDG_CONFIG_HOME/OpenChatCut/` (normally `~/.config/OpenChatCut/`) on Linux. Restart after editing the file.
 
 
 Local H.264 exports automatically prefer VideoToolbox on macOS and NVENC on compatible Windows systems, then fall back to software encoding. Tune render concurrency and the heavy-export limit with `OPENCHATCUT_RENDER_CONCURRENCY` and `OPENCHATCUT_MAX_ACTIVE_EXPORTS`, disable hardware encoding with `OPENCHATCUT_DISABLE_HARDWARE_ENCODING`, or override FFmpeg-side encoder selection with `OPENCHATCUT_H264_ENCODER`; see [`.env.example`](.env.example).
+
+On Apple Silicon, more render workers can slow down video-heavy exports even when VideoToolbox encoding is active. See [macOS render tuning](MACOS-RENDER-TUNING.md) for an M4 Max benchmark and a way to test your own workload. These measurements do not establish a default for other Macs or Windows.
 
 ### Desktop development
 
@@ -375,6 +490,50 @@ approve it in OpenChatCut before reporting that the edit was applied.
 
 External agents invoke the same internal editing tools and `EditorCore` commands as the editor itself. There are no separate project formats that can drift apart, and the live timeline is not changed while an external draft is being prepared.
 
+### Qoder
+
+Qoder is one-click too: the guide's **Connect** button writes the endpoint and
+bearer token into Qoder's own settings file, keeping any unrelated settings and
+MCP servers already there.
+
+```text
+~/.qoder/settings.json        (international build)
+~/.qoder-cn/settings.json     (China build — written as well when installed)
+```
+
+```json
+{
+  "mcpServers": {
+    "openchatcut": {
+      "type": "http",
+      "url": "http://localhost:5199/api/external-mcp/mcp",
+      "headers": { "Authorization": "Bearer <token>" }
+    }
+  }
+}
+```
+
+Restart Qoder afterwards to load the server.
+
+### Qwen Work (千问办公)
+
+千问办公 keeps custom MCP servers inside its own connector store rather than a
+config file, so OpenChatCut cannot write this one for you. In the guide, use
+**Copy config** on the 千问办公 card, then in 千问办公 open
+连接器 → 自定义 MCP → 添加, paste the JSON, and save:
+
+```json
+{
+  "mcpServers": {
+    "openchatcut": {
+      "type": "streamable-http",
+      "url": "http://localhost:5199/api/external-mcp/mcp",
+      "headers": { "Authorization": "Bearer <token>" }
+    }
+  }
+}
+```
+
 ### Protecting MCP access
 
 When exposing the MCP endpoint yourself, configure:
@@ -402,9 +561,10 @@ Clients must send `Authorization: Bearer <token>`. The current bridge is designe
 |---|---|
 | Frontend | React 19, TypeScript 6, Vite 8 |
 | Editing core | Immutable timeline state, command layer, and proposal-based application |
-| Agent | Vercel AI SDK 7 (Anthropic, OpenAI, Gemini, Kimi, Qwen, GLM, DeepSeek, MiniMax, Xiaomi MiMo, Mistral, xAI Grok by API key or SuperGrok/X Premium+ subscription sign-in, and compatible APIs), Agent Skills, MCP SDK |
+| Agent | Vercel AI SDK 7 (Anthropic, OpenAI, Gemini, Kimi, Qwen, GLM, DeepSeek, MiniMax, Xiaomi MiMo, Mistral, xAI Grok by API key or SuperGrok/X Premium+ subscription sign-in, OpenRouter, OrcaRouter, OFox, Requesty, Cheaper Inference, Opper, and compatible APIs), Agent Skills, MCP SDK |
 | Preview and visuals | Remotion Player, WebGL / GLSL |
-| Server | Dual-host Vite / Electron plugins and a server-side keystore |
+| Agent | Vercel AI SDK 7 (Anthropic, OpenAI, Gemini, Kimi, Qwen, GLM, DeepSeek, MiniMax, Xiaomi MiMo, Mistral, xAI Grok by API key or SuperGrok/X Premium+ subscription sign-in, OpenRouter, OrcaRouter, OFox, Requesty, API Route, and compatible APIs), Agent Skills, MCP SDK |
+| Agent | Vercel AI SDK 7 (Anthropic, OpenAI, Gemini, Kimi, Qwen, GLM, DeepSeek, MiniMax, Xiaomi MiMo, Mistral, xAI Grok by API key or SuperGrok/X Premium+ subscription sign-in, OpenRouter, OrcaRouter, OFox, Requesty, Cheaper Inference, Runcrate, and compatible APIs), Agent Skills, MCP SDK || Preview and visuals | Remotion Player, WebGL / GLSL || Server | Dual-host Vite / Electron plugins and a server-side keystore |
 | Persistence | Shared local project store under `~/.openchatcut`, IndexedDB cache, configurable local media directory, optional Cloudflare R2 |
 | Desktop | Electron 43 |
 | Export | Remotion, FFmpeg, FCPXML, SRT |
@@ -448,6 +608,13 @@ Clients must send `Authorization: Bearer <token>`. The current bridge is designe
 
 ---
 
+### Fal.ai image and video generation
+
+Fal.ai is an optional generation provider with an explicit image/video model catalog.
+Configure it under **Settings → AI Generation → Image or Video → Fal.ai**.
+See [Fal setup, supported models, and extension guide](FAL.md) for supported modes,
+server-only credentials, and checks that do not spend generation credits.
+
 ## Development and Verification
 
 ```bash
@@ -484,6 +651,8 @@ OpenChatCut is built with the following core projects and specifications:
 | [Vercel AI SDK](https://ai-sdk.dev/) | Provider-neutral model streaming and tool calling for the built-in Agent. |
 | [tt-a1i/archify](https://github.com/tt-a1i/archify) | Tool used to define, validate, and generate the README's runtime architecture diagram. |
 
+JianYing / CapCut draft export is powered by [capcut-cli](https://github.com/renezander030/capcut-cli).
+
 This list covers the project's major technical foundations. It does not replace the licenses bundled with individual dependencies, fonts, or binaries. See `package-lock.json` for JavaScript dependency versions and [`assets/fonts/LICENSES.md`](assets/fonts/LICENSES.md) for font licenses.
 
 ---
@@ -515,6 +684,30 @@ Third-party components and assets remain subject to their respective licenses.
 
 ---
 
+
+## Web research in the built-in agent
+
+`web_search` and basic `web_browser` page reading use Firecrawl, which needs a
+`FIRECRAWL_API_KEY`. To use a provider that needs no account or API key, set
+`WEB_SEARCH_PROVIDER` in `.env.local` and restart: `parallel` for
+[Parallel Search MCP](https://docs.parallel.ai/integrations/mcp/search-mcp), or
+`keenable` for [Keenable](https://docs.keenable.ai). Keenable search returns
+source URLs, titles and markdown snippets, and its page reading returns the page
+as markdown. Parallel search returns URLs, titles and relevant excerpts, and its
+page reading returns markdown excerpts. Queries and requested URLs are sent to the
+selected provider. Anonymous access has per-IP quotas; provider errors are returned
+without switching providers. An optional `KEENABLE_API_KEY` only lifts Keenable's
+anonymous rate limits; Keenable works without it.
+
+Leaving `WEB_SEARCH_PROVIDER` empty or setting `firecrawl` keeps Firecrawl, and
+`disabled` turns basic search and page reading off. A tool call can pick
+`provider: "firecrawl"`, and `"parallel"`/`"keenable"` only once that provider is
+enabled. Search locale and time filters, screenshots, browser actions, structured
+extraction, full-page formats, mapping, crawling and batch scraping always need
+Firecrawl and its key.
+
+Related search and page-reading calls reuse an opaque conversation ID. Clearing
+the chat starts a new ID; the project ID and chat text are never used as that ID.
 
 ## Contributing
 

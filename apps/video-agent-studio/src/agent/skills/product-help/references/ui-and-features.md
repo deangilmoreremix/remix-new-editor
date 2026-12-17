@@ -1,4 +1,4 @@
-# OpenChatCut UI & Features
+# SmartChat UI & Features
 
 ## Project Entry & Dashboard
 

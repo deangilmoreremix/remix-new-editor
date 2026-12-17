@@ -195,6 +195,11 @@ try {
     mountLegalPage(app, legalPath);
     return;
   }
+  if (legalPath === 'smartsocial') {
+    const { mountSmartSocialPage } = await import('./components/guides/mountSmartSocialPage.js');
+    mountSmartSocialPage(app);
+    return;
+  }
   if (legalPath === 'outcomes') {
     const { mountOutcomesPage } = await import('./components/guides/mountOutcomesPage.js');
     mountOutcomesPage(app);

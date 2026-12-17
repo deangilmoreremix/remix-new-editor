@@ -1,0 +1,79 @@
+diff --git a/libraries/nestjs-libraries/src/chat/load.tools.service.ts b/libraries/nestjs-libraries/src/chat/load.tools.service.ts
+index 1111111..2222222 100644
+--- a/libraries/nestjs-libraries/src/chat/load.tools.service.ts
++++ b/libraries/nestjs-libraries/src/chat/load.tools.service.ts
+@@ -17,6 +17,7 @@
+ import { AnalyticsAgentBuilder } from '@postmill-ai/nestjs-libraries/chat/agents/analytics.agent';
+ import { OpsAgentBuilder } from '@postmill-ai/nestjs-libraries/chat/agents/ops.agent';
+ import { CommsConfirmationGate } from '@postmill-ai/nestjs-libraries/chat/tools/comms-confirmation.gate';
++import { loadSmartVideoTools } from '@postmill-ai/nestjs-libraries/chat/tools/smartvideo.hook';
+ 
+ // The supervisor holds only this tool directly; specialists partition the
+ // rest. Exported so the MCP/A2A tool-union and the parity eval can build the full
+@@ -119,7 +120,23 @@
+     return `\n      Brand voice:\n        - ${parts.join('\n        - ')}\n`;
+   }
+ 
++  /**
++   * SMARTVIDEO AGENT TOOLS (carried patch 0003). Adds the SmartVideo tools (services/postmill/agent-tools) when
++   * SMARTVIDEO_AGENT_TOOLS_MODULE is set; with it unset this returns exactly what upstream returns. They get the same
++   * chain as every other tool (comms gate outside, firewall inside) and carry their own permission layer inside that.
++   */
+   async loadTools() {
++    const tools = await this._loadUpstreamTools();
++    for (const [name, tool] of Object.entries(await loadSmartVideoTools())) {
++      if (name in tools) {
++        throw new Error(`SmartVideo tool "${name}" collides with an existing tool`);
++      }
++      tools[name] = this._commsGate.wrap(name, this._toolFirewall.wrap(name, tool));
++    }
++    return tools;
++  }
++
++  private async _loadUpstreamTools(): Promise<Record<string, any>> {
+     return (
+       await Promise.all<{ name: string; tool: any }>(
+         toolList
+diff --git a/libraries/nestjs-libraries/src/chat/tools/smartvideo.hook.ts b/libraries/nestjs-libraries/src/chat/tools/smartvideo.hook.ts
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/libraries/nestjs-libraries/src/chat/tools/smartvideo.hook.ts
+@@ -0,0 +1,37 @@
++import { createTool } from '@mastra/core/tools';
++import { MEDIA_TOOL_NAMES } from '@postmill-ai/nestjs-libraries/chat/agents/media.agent';
++import { OPS_TOOL_NAMES } from '@postmill-ai/nestjs-libraries/chat/agents/ops.agent';
++
++/**
++ * SMARTVIDEO AGENT TOOLS HOOK (carried patch 0003, see services/postmill/patches).
++ *
++ * Off unless SMARTVIDEO_AGENT_TOOLS_MODULE names a module (absolute path or package) that exports
++ *   createSmartVideoTools({ createTool }): Promise<{ tools: Record<string, Tool>; assignment: { media: string[]; ops: string[] } }>
++ * That module is SmartVideo's composition root: it binds services/postmill/agent-tools to the SmartVideo API, Postmill's own
++ * services, MuAPI and the approval store. If the variable is set and the module does not load or does not honour the
++ * contract, this throws at agent build time: a half-registered tool set is never used silently.
++ *
++ * The assigned names are appended to the media and ops specialists' tool lists (the supervisor reaches tools only through
++ * specialists, and `pickTools` throws on a name that is not in the map).
++ */
++export async function loadSmartVideoTools(): Promise<Record<string, any>> {
++  const modulePath = process.env.SMARTVIDEO_AGENT_TOOLS_MODULE;
++  if (!modulePath) return {};
++  const mod = await import(/* webpackIgnore: true */ modulePath);
++  if (typeof mod?.createSmartVideoTools !== 'function') {
++    throw new Error(`${modulePath} does not export createSmartVideoTools`);
++  }
++  const { tools, assignment } = await mod.createSmartVideoTools({ createTool });
++  if (!tools || typeof tools !== 'object' || !assignment) {
++    throw new Error('createSmartVideoTools must return { tools, assignment }');
++  }
++  const add = (target: string[], names: string[]) => {
++    for (const name of names) {
++      if (!tools[name]) throw new Error(`SmartVideo assignment names unknown tool "${name}"`);
++      if (!target.includes(name)) target.push(name);
++    }
++  };
++  add(MEDIA_TOOL_NAMES, assignment.media ?? []);
++  add(OPS_TOOL_NAMES, assignment.ops ?? []);
++  return tools;
++}

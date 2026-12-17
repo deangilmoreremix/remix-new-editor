@@ -1,3 +1,15 @@
+import { SERVER_RUN_CAPABILITY_HEADER, type ServerRunMetadata } from './serverRunRecoveryProtocol';
+export {
+  SERVER_RUN_CAPABILITY_HEADER,
+  serverRunNeedsResume,
+  serverRunResumeCursor,
+  serverRunRecoveryBlocked,
+  serverRunUnreconciledTools,
+  requestServerRunResume,
+  type ServerRunMetadata,
+  type ServerRunRecoveryMetadata,
+} from './serverRunRecoveryProtocol';
+
 import type { ModelMessage } from 'ai';
 import type { AgentReference } from './context';
 import { TOOL_SCHEMAS } from './tools';
@@ -9,14 +21,14 @@ import {
   normalizeAcceptanceIterations,
   type AgentCacheMode,
 } from './settings/agentSettings';
-
+import { DEFAULT_RALPH_ITERATIONS, normalizeRalphIterations } from '../../shared/agent-ralph';
 
 import type { AgentSend, AgentSendOptions } from './useAgentRun';
 import type { AnyAction } from '../editor/store';
 import type { ProjectDoc } from '../editor/types';
 import type { DisplayMessage, LiveTool } from './agent-session';
+import type { CodexReasoningOverride } from './model-selection';
 import type { AgentContextUsage } from './context-compaction';
-
 
 export interface ServerRunStart {
   readonly runId: string;
@@ -26,9 +38,21 @@ export interface ServerRunStart {
   readonly references: readonly AgentReference[];
   readonly baseDoc: ProjectDoc;
   readonly resumed: boolean;
+  /**
+   * Server-side durable tool records for this run, when it has a recovery row.
+   * They are what the browser reconciles its draft against: a draft action
+   * proves intent, only an outcome proves the edit is settled.
+   */
+  readonly durableTools?: readonly {
+    readonly toolCallId: string;
+    readonly name: string;
+    readonly argsDigest: string;
+    readonly state?: 'intent' | 'claimed' | 'outcome';
+    readonly result?: unknown;
+    readonly error?: string;
+  }[];
 }
 export type ServerRunPreparation = Omit<ServerRunStart, 'recorder' | 'resumed'>;
-
 
 export interface ServerRunToolAction {
   readonly runId: string;
@@ -42,7 +66,16 @@ export interface ServerRunToolAction {
   readonly baseDoc: ProjectDoc;
 }
 
+/**
+ * What happened to the project edits of one tool call. `none` when the call
+ * landed nothing (reads, proposal-only edits, tools outside the project);
+ * `queued` when its save failed and the edits wait in the run for the next
+ * landing, so repeating the call would apply them twice.
+ */
+export type ServerRunProjectWrite = 'none' | 'saved' | 'queued';
+
 export interface ServerRunRecovery {
+  readonly blocked?: boolean;
   readonly tools: readonly Pick<
     ServerRunToolAction,
     'toolCallId' | 'argsDigest' | 'name' | 'result' | 'error'
@@ -66,8 +99,6 @@ export type ServerRunTerminalResolution =
   | ServerRunTerminalDisposition
   | ServerRunTerminalHandoff;
 
-
-
 export interface ServerRunSession {
   readonly hydrated: boolean;
   readonly messages: DisplayMessage[];
@@ -85,13 +116,16 @@ export interface ServerRunSession {
 
 export interface ServerRunOptions {
   readonly enabled: boolean;
+  readonly codexReasoningOverride?: CodexReasoningOverride;
   readonly session?: ServerRunSession;
   readonly onRunPrepare?: (input: ServerRunPreparation) => void | Promise<void>;
   readonly onRunAbandon?: (runId: string) => void | Promise<void>;
   readonly onRunStart?: (
     start: ServerRunStart,
   ) => ServerRunRecovery | void | Promise<ServerRunRecovery | void>;
-  readonly onToolAction?: (action: ServerRunToolAction) => void | Promise<void>;
+  readonly onToolAction?: (
+    action: ServerRunToolAction,
+  ) => ServerRunProjectWrite | void | Promise<ServerRunProjectWrite | void>;
   readonly onTerminal?: (
     terminal: ServerRunTerminal,
   ) => ServerRunTerminalResolution | false | Promise<ServerRunTerminalResolution | false>;
@@ -104,10 +138,11 @@ export interface ServerRunController {
   readonly liveTool: LiveTool | null;
   readonly contextUsage: AgentContextUsage | null;
   readonly stop: () => void;
+  readonly recheckFrozenRun: () => Promise<void>;
+  readonly endFrozenRun: () => Promise<void>;
 }
 
-export type ServerRunBackend = 'api' | 'codex';
-
+export type ServerRunBackend = 'api' | 'codex' | 'copilot' | 'claude-code';
 export interface ServerRunPayload {
   readonly projectId: string;
   readonly runId: string;
@@ -120,12 +155,18 @@ export interface ServerRunPayload {
   readonly provider?: string;
   readonly model?: string;
   readonly backend?: ServerRunBackend;
+  readonly reasoningEffort?: string;
+  readonly turnTimeoutMinutes?: number;
   readonly cacheMode: AgentCacheMode;
   readonly maxOutputTokens: number;
   readonly autonomousAcceptance: boolean;
   readonly maxAcceptanceIterations: number;
+  readonly ralphLoop: boolean;
+  readonly ralphMaxIterations: number;
   readonly externalSessionId?: string;
   readonly openAiApiMode?: string;
+  /** claude-code only: the composer's auto-apply state, enforced on that turn's MCP server. */
+  readonly approvalMode?: 'manual' | 'auto';
 }
 
 interface ServerRunTransportContext {
@@ -134,12 +175,17 @@ interface ServerRunTransportContext {
   readonly provider?: string;
   readonly model?: string;
   readonly backend?: ServerRunBackend;
+  readonly reasoningEffort?: string;
+  readonly turnTimeoutMinutes?: number;
   readonly cacheMode: AgentCacheMode;
   readonly maxOutputTokens: number;
   readonly autonomousAcceptance?: boolean;
   readonly maxAcceptanceIterations?: number;
+  readonly ralphLoop?: boolean;
+  readonly ralphMaxIterations?: number;
   readonly openAiApiMode?: string;
   readonly externalSessionId?: string;
+  readonly approvalMode?: 'manual' | 'auto';
 }
 function createServerRunIdentity(): Pick<ServerRunPayload, 'runId' | 'capability'> {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
@@ -149,7 +195,7 @@ function createServerRunIdentity(): Pick<ServerRunPayload, 'runId' | 'capability
     .replace(/=+$/, '');
   return { runId: crypto.randomUUID(), capability };
 }
-const MAX_SERVER_RUN_BODY_BYTES = 960 * 1024;
+export const MAX_SERVER_RUN_BODY_BYTES = 960 * 1024;
 const MAX_SERVER_RUN_HISTORY_MESSAGES = 63;
 const MAX_SERVER_RUN_HISTORY_MESSAGE_CHARS = 32_000;
 // Base64 budget for visual parts (user-pasted image attachments / rendered
@@ -272,7 +318,6 @@ export function projectedHistory(history: readonly ModelMessage[]): ModelMessage
   return out.slice(-MAX_SERVER_RUN_HISTORY_MESSAGES);
 }
 
-
 function payloadByteLength(value: unknown): number {
   return utf8Encoder.encode(JSON.stringify(value)).byteLength;
 }
@@ -316,16 +361,23 @@ export function buildServerRunPayload(
     ...(transport.provider ? { provider: transport.provider } : {}),
     ...(transport.model ? { model: transport.model } : {}),
     ...(transport.backend ? { backend: transport.backend } : {}),
+    ...(transport.reasoningEffort ? { reasoningEffort: transport.reasoningEffort } : {}),
+    ...(transport.turnTimeoutMinutes !== undefined ? { turnTimeoutMinutes: transport.turnTimeoutMinutes } : {}),
     cacheMode: transport.cacheMode,
     maxOutputTokens: transport.maxOutputTokens,
     autonomousAcceptance: transport.autonomousAcceptance === true,
     maxAcceptanceIterations: transport.autonomousAcceptance === true
       ? normalizeAcceptanceIterations(transport.maxAcceptanceIterations)
       : DEFAULT_ACCEPTANCE_ITERATIONS,
+    ralphLoop: transport.ralphLoop === true,
+    ralphMaxIterations: transport.ralphLoop === true
+      ? normalizeRalphIterations(transport.ralphMaxIterations)
+      : DEFAULT_RALPH_ITERATIONS,
     ...(transport.openAiApiMode ? { openAiApiMode: transport.openAiApiMode } : {}),
     ...(transport.externalSessionId
       ? { externalSessionId: transport.externalSessionId }
       : {}),
+    ...(transport.approvalMode ? { approvalMode: transport.approvalMode } : {}),
   };
   const retainedHistory = budgetedHistory(payloadWithoutHistory, history);
   return {
@@ -368,19 +420,11 @@ export function serverRunShouldResume(
   return enabled && storedProjectId === currentProjectId;
 }
 
-export const SERVER_RUN_CAPABILITY_HEADER = 'X-OpenChatCut-Run-Capability';
-
 export interface CreatedServerRunResponse {
   readonly id: string;
   readonly capability: string;
 }
 
-export interface ServerRunMetadata {
-  readonly status?: 'created' | 'running' | 'awaiting-confirmation'
-    | 'awaiting-user' | 'completed' | 'failed' | 'cancelled';
-  readonly firstEventId?: number;
-  readonly lastEventId?: number;
-}
 export function recoveredServerRunTerminal(
   metadata: ServerRunMetadata,
   cursor: number,
@@ -393,7 +437,6 @@ export function recoveredServerRunTerminal(
     ? metadata.status
     : null;
 }
-
 
 export async function loadServerRunMetadata(
   projectId: string,
