@@ -21,7 +21,9 @@ export async function links(ctx) {
   const queue = [...internal.filter(([u]) => !crawled.has(u)), ...external].slice(0, ctx.linkLimit || 45);
 
   const broken = [];
-  const blocked = [];
+  // A page can be both crawled (under its final address) and probed (under the address that was linked, before a redirect), so count by a normalized key.
+  const blockedKeys = new Set();
+  const noteBlocked = (u) => blockedKeys.add(String(u).replace(/#.*$/, '').replace(/\/+$/, ''));
   let next = 0;
   const probe = async (u) => {
     const base = { timeoutMs: 8000, maxBytes: 30_000, followRedirects: true, maxRedirects: 4 };
@@ -36,14 +38,14 @@ export async function links(ctx) {
       const [u, from] = queue[next++];
       const s = await probe(u);
       if (s === 'skipped') continue;
-      if (typeof s === 'number' && BLOCKS_BOTS.has(s)) blocked.push(u);
+      if (typeof s === 'number' && BLOCKS_BOTS.has(s)) noteBlocked(u);
       else if (typeof s !== 'number' || s >= 400) broken.push({ url: u, status: s, from, internal: sameSite(u, home.url) });
     }
   }));
   for (const p of pages) {
     if (p.status >= 400 || p.error) {
       // A crawled page gets the same benefit of the doubt as a probed link: "I won't tell a robot" is not "broken".
-      if (BLOCKS_BOTS.has(p.status)) blocked.push(p.url);
+      if (BLOCKS_BOTS.has(p.status)) noteBlocked(p.url);
       else broken.push({ url: p.url, status: p.status || p.error, from: home.url, internal: true });
     }
   }
@@ -54,12 +56,12 @@ export async function links(ctx) {
     out.push(f(broken.length > 3 ? 'fail' : 'warn', `${broken.length} broken link${broken.length > 1 ? 's' : ''} found.`, 'Fix or remove each broken link; they cost visitors’ trust and search ranking.', 3));
     for (const b of broken.slice(0, 8)) out.push(f('info', `${b.internal ? 'Internal' : 'External'} link ${clip(b.url, 90)} answers ${b.status} (found on ${clip(b.from, 60)}).`));
   }
-  if (blocked.length) out.push(f('info', `${blocked.length} link${blocked.length > 1 ? 's' : ''} refuse automated checks (LinkedIn and some others always do), so could not be verified.`));
+  if (blockedKeys.size) out.push(f('info', `${blockedKeys.size} link${blockedKeys.size > 1 ? 's' : ''} refuse automated checks (LinkedIn and some others always do), so could not be verified.`));
 
   try {
     const r = await ctx.fetch(`${ctx.origin}/phantomreach-check-${Math.random().toString(36).slice(2, 10)}`, { timeoutMs: 8000, maxBytes: 50_000 });
     out.push(r.status === 404 || r.status === 410 ? f('pass', 'Unknown addresses return a proper “not found” page.') : r.status === 200 ? f('warn', 'Unknown addresses return a normal page (a “soft 404”), which confuses search engines.', 'Make missing pages answer with a 404 status.') : f('info', `Unknown addresses answer ${r.status}.`));
   } catch { /* skip */ }
 
-  return result('links', 'Broken links', out, { checked: queue.length, found: all.length, broken, blocked: blocked.length });
+  return result('links', 'Broken links', out, { checked: queue.length, found: all.length, broken, blocked: blockedKeys.size });
 }

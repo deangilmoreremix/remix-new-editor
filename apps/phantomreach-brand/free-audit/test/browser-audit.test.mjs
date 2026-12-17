@@ -78,6 +78,18 @@ describe('audit with a browser', () => {
     assert.ok(!perf.findings.some((f) => /99\/100/.test(f.text)));
   });
 
+  it('matches the homepage run when Lighthouse wrote the address without the trailing slash', async () => {
+    const home = url();
+    const bare = home.replace(/\/$/, ''); // same address, written the other way
+    assert.notEqual(bare, home);
+    const browser = async (u) => ({ ...(await fakeBrowser()(u)), lighthouse: [{ ...lighthouse(41), requestedUrl: bare }], lighthouseErrors: [] });
+    const r = await runAudit(home, { ...fakes, browser, saveAsset: async () => true });
+    const perf = r.categories.find((c) => c.id === 'performance');
+    assert.equal(perf.data.homeIndex, 0);
+    assert.ok(perf.findings.some((f) => /homepage 41\/100/.test(f.text)));
+    assert.ok(!perf.findings.some((f) => /could not score the homepage/.test(f.text)));
+  });
+
   it('measures colour contrast in the real page and says so', async () => {
     const axe = { passes: 30, violations: [{ id: 'color-contrast', impact: 'serious', help: 'x', count: 6, sample: [{ target: 'p', ratio: 2.3, needs: 4.5 }] }] };
     const r = await runAudit(url(), { ...fakes, browser: fakeBrowser({ desktop: { ...side({ kind: 'desktop' }), axe } }), saveAsset: async () => true });

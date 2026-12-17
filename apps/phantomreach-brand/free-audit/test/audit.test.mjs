@@ -73,6 +73,24 @@ describe('links to pages that refuse robots', () => {
   });
 });
 
+describe('a page that refuses robots is counted once', () => {
+  it('linked with and without a trailing slash, and also crawled, it is one blocked link', async () => {
+    const body = '<html><head><title>Dedupe fixture</title></head><body><h1>Dedupe fixture</h1><p>' + 'A page with enough words to read. '.repeat(20) + '</p><a href="/members">Members</a> <a href="/members/">Members again</a> <a href="/members#top">Members top</a></body></html>';
+    const { server, port } = await listen((p) => http.createServer((req, res) => {
+      const path = new URL(req.url, `http://127.0.0.1:${p}`).pathname;
+      if (path === '/') { res.writeHead(200, { 'content-type': 'text/html' }); return res.end(body); }
+      res.writeHead(403, { 'content-type': 'text/html' }); return res.end('<h1>Forbidden</h1>');
+    }).listen(p, '127.0.0.1'));
+    try {
+      const r = await runAudit(`http://127.0.0.1:${port}/`, { ...fakes, allowPrivate: ['127.0.0.1'] });
+      const l = find(r, 'links');
+      assert.equal(l.data.blocked, 1, `blocked: ${l.data.blocked}`);
+      assert.match(texts(r, 'links'), /1 link refuse automated checks/);
+      assert.deepEqual(l.data.broken, []);
+    } finally { server.close(); }
+  });
+});
+
 describe('a reasonably built site', () => {
   let site; let report;
   before(async () => {

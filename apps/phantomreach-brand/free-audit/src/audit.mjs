@@ -96,7 +96,7 @@ export async function runAudit(input, opts = {}) {
   if (browserRun) {
     progress('Waiting for the browser checks (screenshots and Lighthouse)', 0.95);
     const b = await browserRun;
-    if (b.error || !b.r) browserNote = `The browser checks (screenshots, Lighthouse, colour contrast) were skipped: ${b.error || 'no answer from the browser'}.`;
+    if (b.error || !b.r) browserNote = `The browser checks (screenshots, Lighthouse, colour contrast) were skipped: ${b.error || 'no answer from the browser'}, and the overall score leaves them out.`;
     else {
       ctx.browser = b.r;
       for (const side of ['desktop', 'mobile']) {
@@ -125,7 +125,7 @@ export async function runAudit(input, opts = {}) {
       mergeContrast(categories.find((c) => c.id === 'accessibility'), b.r.desktop && b.r.desktop.axe);
       // Refused at both sizes (a 403 or 429 answer, say): nothing was measured, so say so instead of leaving the cards out without a word.
       const refused = b.r.errors && (b.r.errors.desktop || b.r.errors.mobile);
-      if (!b.r.desktop && !b.r.mobile && refused) renderNote = `The page could not be opened in the browser (${clip(refused, 110)}), so the screenshots, the look-and-mobile checks and colour contrast were not measured.`;
+      if (!b.r.desktop && !b.r.mobile && refused) renderNote = `The page could not be opened in the browser (${clip(refused, 110)}), so speed, the screenshots, the look-and-mobile checks and colour contrast were not measured, and the overall score leaves them out.`;
       if (b.r.blocked && b.r.blocked.length) browserNote = `The browser was stopped from loading ${b.r.blocked.length} address${b.r.blocked.length > 1 ? 'es' : ''} that are not public websites.`;
     }
   }

@@ -341,8 +341,12 @@ test('startup: with FREE_AUDIT=0 the personal key store still works, so the main
   await new Promise((r) => probe.listen(0, '127.0.0.1', r));
   const port = probe.address().port;
   await new Promise((r) => probe.close(r));
+  // A stand-in Phantom Reach server that records the personal-key header of each audit request it receives.
+  const seen = [];
+  const upstream = http.createServer((req, res) => { seen.push({ method: req.method, path: req.url, key: req.headers['x-pr-openai-key'] || null, user: req.headers['x-forwarded-user'] || null }); res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}'); });
+  await new Promise((r) => upstream.listen(0, '127.0.0.1', r));
   const child = spawn(process.execPath, [new URL('./gateway.mjs', import.meta.url).pathname], {
-    env: { PATH: process.env.PATH, PORT: String(port), PHANTOMREACH_SSO_SECRET: secret, FREE_AUDIT: '0', INSECURE_COOKIES: '1' }, stdio: ['ignore', 'pipe', 'pipe'],
+    env: { PATH: process.env.PATH, PORT: String(port), PHANTOMREACH_SSO_SECRET: secret, FREE_AUDIT: '0', INSECURE_COOKIES: '1', UPSTREAM_URL: `http://127.0.0.1:${upstream.address().port}` }, stdio: ['ignore', 'pipe', 'pipe'],
   });
   try {
     await new Promise((resolve, reject) => {
@@ -355,5 +359,14 @@ test('startup: with FREE_AUDIT=0 the personal key store still works, so the main
     const sec = Math.floor(Date.now() / 1000); // claims are in seconds
     const good = signKeyPush({ sub: 'user_9', key: 'sk-' + 'a'.repeat(40), iat: sec, exp: sec + 60, jti: 'startup-test' }, secret);
     assert.equal((await post(good)).status, 204);
-  } finally { child.kill(); }
+
+    // And the key actually reaches the main audits: only the person who saved it, only on POST /api/audit, and never a client-supplied one.
+    const personal = 'sk-' + 'a'.repeat(40);
+    const audit = (sub, extra = {}) => fetch(`http://127.0.0.1:${port}/api/audit`, {
+      method: 'POST', headers: { cookie: `${COOKIE}=${signSession({ sub, exp: sec + 100 }, secret)}`, 'content-type': 'application/json', ...extra }, body: '{}',
+    });
+    assert.equal((await audit('user_9')).status, 200);
+    assert.equal((await audit('user_10', { 'x-pr-openai-key': 'sk-' + 'z'.repeat(40) })).status, 200); // signed in, no saved key, tries to supply one
+    assert.deepEqual(seen.map((x) => [x.user, x.key]), [['user_9', personal], ['user_10', null]]);
+  } finally { child.kill(); upstream.closeAllConnections?.(); upstream.close(); }
 });

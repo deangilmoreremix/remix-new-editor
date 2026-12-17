@@ -7,7 +7,11 @@ const sec = (ms) => `${(ms / 1000).toFixed(1)} s`;
 const mb = (b) => `${(b / 1_048_576).toFixed(1)} MB`;
 
 /** The Lighthouse run for the homepage, found by the address that was asked for (a failed homepage run must not hand its place to another page's). */
-export const homeRunIndex = (runs, homeUrl) => (runs || []).findIndex((x) => x && x.requestedUrl === homeUrl);
+const sameAddress = (a, b) => {
+  const key = (u) => { try { return new URL(u).href; } catch { return String(u); } }; // https://x.test and https://x.test/ are the same address
+  return a != null && b != null && key(a) === key(b);
+};
+export const homeRunIndex = (runs, homeUrl) => (runs || []).findIndex((x) => x && sameAddress(x.requestedUrl, homeUrl));
 
 export function performance(ctx) {
   const b = ctx.browser;
@@ -28,7 +32,7 @@ export function performance(ctx) {
     out.push(f('info', `Lighthouse also scores the homepage: accessibility ${accessibility ?? '–'}, best practices ${bestPractices ?? '–'}, SEO ${seo ?? '–'}.`));
     if (lh.failed.bestPractices.length) out.push(f('warn', `Lighthouse best-practice failures: ${lh.failed.bestPractices.slice(0, 3).map((x) => clip(x, 60)).join('; ')}.`, 'Fix these in your site template; most are one-line changes.'));
   } else {
-    const why = (b.lighthouseErrors || []).find((x) => x && x.url === ctx.home.url);
+    const why = (b.lighthouseErrors || []).find((x) => x && sameAddress(x.url, ctx.home.url));
     if (why) out.push(f('info', `Lighthouse could not score the homepage (${clip(why.message, 100)}).`));
   }
 
