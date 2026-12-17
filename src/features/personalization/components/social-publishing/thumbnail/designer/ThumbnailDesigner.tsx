@@ -6,7 +6,7 @@ import type { CanvasAdjustments } from '../thumbnailPrompt';
 import { THUMBNAIL_MAX_BYTES } from '@ohb/lib/thumbnailUpload';
 import {
   addLayer, createProject, designChecks, duplicateLayer, makeImageLayer, makeShapeLayer, makeTextLayer, moveLayer, platformsForCanvas, removeLayer, sanitizeProject, saveVariant, swapBackgroundImage, updateLayer,
-  type DesignBackground, type DesignProject, type ImageLayer, type ImageRole, type Layer, type MoveDirection, type ShapeType,
+  type DesignBackground, type DesignProject, type VideoFrameRef, type ImageLayer, type ImageRole, type Layer, type MoveDirection, type ShapeType,
 } from './model';
 import { exportProject, type ExportFormat } from './exportImage';
 import { renderProject, type RenderAssets } from './render';
@@ -370,16 +370,18 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
     if (wasTemplatesFirst.current && !templatesFirst) stageRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
     wasTemplatesFirst.current = templatesFirst;
   }, [templatesFirst]);
-  const fromVideoFrame = useCallback(async (dataUrl: string, as: 'background' | 'picture') => {
+  const fromVideoFrame = useCallback(async (dataUrl: string, as: 'background' | 'picture', ref: VideoFrameRef) => {
     try {
       const img = await loadImage(dataUrl);
       if (!mounted.current) return;
       setAssets((prev) => ({ ...prev, [dataUrl]: img }));
-      if (as === 'background') editBackground({ mode: 'image', imageSrc: dataUrl });
-      else { const { w, h } = naturalSize(img); addNew(makeImageLayer(projectRef.current, dataUrl, w, h, 'photo')); }
+      // The picture and the note of which video moment it is go in together, so undo takes both and a saved design keeps both.
+      const p = projectRef.current;
+      if (as === 'background') commit({ ...p, background: { ...p.background, mode: 'image', imageSrc: dataUrl }, videoFrame: ref }, 'bg:video');
+      else { const { w, h } = naturalSize(img); const layer = makeImageLayer(p, dataUrl, w, h, 'photo'); commit({ ...addLayer(p, layer), videoFrame: ref }); setSelectedId(layer.id); setTab('layers'); }
       showStage();
     } catch { if (mounted.current) setMessage('That video frame could not be used.'); }
-  }, [addNew, editBackground, showStage]);
+  }, [commit, showStage]);
   const gifGen = useRef(0);
   const chooseGifFrames = useCallback(async (urls: string[]) => {
     const gen = gifGen.current;
@@ -601,7 +603,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
               <PersonalizePanel width={project.width} height={project.height} editStamp={project} measure={measure} initialData={personalization} onApply={(next, info) => { lastData.current = info.data; const out = info.keepLocked ? keepLocked(project, next) : next; applied.current = { template: info.template, data: info.data, sizes: info.sizes, layers: layersKey(out) }; commit(out); setSelectedId(null); setMessage(`${info.template.name} applied: every part is still editable in Layers.`); showStage(); }} />
             </div>
           <div role="tabpanel" id="designer-panel-video" aria-labelledby="designer-tab-video" hidden={tab !== 'video'}>
-              <VideoFramesPanel videoUrl={videoUrl} onUseBackground={(u) => void fromVideoFrame(u, 'background')} onUsePicture={(u) => void fromVideoFrame(u, 'picture')} onUseForGif={(u) => void chooseGifFrames(u)} />
+              <VideoFramesPanel videoUrl={videoUrl} savedFrame={project.videoFrame ?? null} onUseBackground={(u, r) => void fromVideoFrame(u, 'background', r)} onUsePicture={(u, r) => void fromVideoFrame(u, 'picture', r)} onUseForGif={(u) => void chooseGifFrames(u)} />
             </div>
           {tab === 'layers' && (
             <div role="tabpanel" id="designer-panel-layers" aria-labelledby="designer-tab-layers" className="space-y-3">

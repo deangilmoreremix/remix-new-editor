@@ -121,6 +121,32 @@ export interface DesignBackground {
   saturation: number
 }
 
+/** Which moment of which video the design's chosen video frame came from, kept with the design so it can be found again. The picture itself is in the layer or background. */
+export interface VideoFrameRef {
+  /** The video's file name or a short label. Never a path on the person's computer. */
+  name: string
+  /** Where the video can be opened again. Only a web address is kept: a blob or data address ends with the page, so it is left out. */
+  url?: string
+  /** Seconds into the video. */
+  time: number
+  /** Length of the video in seconds, used to tell that a re-chosen file is the same video. */
+  duration: number
+  width?: number
+  height?: number
+  as: 'background' | 'picture'
+}
+
+/** Cleans a saved reference: a wrong shape is dropped, a blob or data link is removed, nothing is invented. */
+export function sanitizeVideoFrame(v: unknown): VideoFrameRef | null {
+  const r = v as Partial<VideoFrameRef> | null
+  if (!r || typeof r !== 'object' || typeof r.name !== 'string' || !r.name.trim()) return null
+  if (!Number.isFinite(r.time) || (r.time as number) < 0 || !Number.isFinite(r.duration) || (r.duration as number) <= 0) return null
+  if (r.as !== 'background' && r.as !== 'picture') return null
+  const url = typeof r.url === 'string' && /^https:\/\//i.test(r.url) && r.url.length <= 2000 ? r.url : undefined
+  const dim = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) && n > 0 && n < 20000 ? Math.round(n) : undefined)
+  return { name: r.name.trim().slice(0, 200), ...(url ? { url } : {}), time: Math.round((r.time as number) * 100) / 100, duration: Math.round((r.duration as number) * 100) / 100, ...(dim(r.width) ? { width: dim(r.width) } : {}), ...(dim(r.height) ? { height: dim(r.height) } : {}), as: r.as }
+}
+
 export interface DesignProject {
   version: 1
   width: number
@@ -129,6 +155,8 @@ export interface DesignProject {
   layers: Layer[]
   /** Saved background pictures (edited versions of the background) to switch between. */
   variants?: string[]
+  /** The video moment the design's video frame came from (see VideoFrameRef). */
+  videoFrame?: VideoFrameRef
 }
 
 export const MAX_VARIANTS = 12
@@ -180,7 +208,8 @@ export function sanitizeProject(value: unknown): DesignProject | null {
   const variants = Array.isArray(v.variants)
     ? Array.from(new Set(v.variants.filter((u): u is string => typeof u === 'string' && /^(data:image\/|https?:\/\/)/.test(u)))).slice(0, MAX_VARIANTS)
     : []
-  return { version: 1, width: v.width as number, height: v.height as number, background: { ...defaultBackground(), ...v.background }, layers, ...(variants.length ? { variants } : {}) }
+  const videoFrame = sanitizeVideoFrame(v.videoFrame)
+  return { version: 1, width: v.width as number, height: v.height as number, background: { ...defaultBackground(), ...v.background }, layers, ...(variants.length ? { variants } : {}), ...(videoFrame ? { videoFrame } : {}) }
 }
 
 /** Remember the current background picture as a variant (no duplicates, newest last, capped). */

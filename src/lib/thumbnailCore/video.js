@@ -31,22 +31,34 @@ export function release(v) {
   try { v.pause?.(); v.removeAttribute?.('src'); v.load?.(); } catch { /* already released */ }
 }
 
-/** Moves a video to time `t` and resolves when that picture is ready. Ends on error, release, cancel or timeout. */
+/** Moves a video to time `t` and resolves when that picture is ready. Ends on error, release, cancel or timeout.
+ *  After the seek, a browser that has requestVideoFrameCallback is asked for the next presented frame, so the picture drawn next is the
+ *  decoded frame at `t` and not the one before it. It waits at most FRAME_READY_MS for that; a browser without it (Firefox before 132 and
+ *  older Safari) draws straight after "seeked", as before. */
+export const FRAME_READY_MS = 500;
 export function seekTo(v, t, { signal, timeoutMs = SEEK_TIMEOUT_MS } = {}) {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) { reject(abortError()); return; }
-    let timer = null;
+    let timer = null; let ready = null; let handle = null;
     const off = () => {
-      clearTimeout(timer);
-      for (const e of ['seeked', 'error', 'emptied', 'abort']) v.removeEventListener(e, e === 'seeked' ? done : e === 'error' ? fail : gone);
+      clearTimeout(timer); clearTimeout(ready);
+      if (handle !== null) { try { v.cancelVideoFrameCallback?.(handle); } catch { /* already gone */ } handle = null; }
+      for (const e of ['seeked', 'error', 'emptied', 'abort']) v.removeEventListener(e, e === 'seeked' ? seeked : e === 'error' ? fail : gone);
       signal?.removeEventListener('abort', cancel);
     };
     const done = () => { off(); resolve(); };
+    const seeked = () => {
+      clearTimeout(timer);
+      if (typeof v.requestVideoFrameCallback !== 'function') { done(); return; }
+      // The callback is asked for now, after the seek, so it reports the frame that the seek produced; the timer covers a browser that has already shown it.
+      try { handle = v.requestVideoFrameCallback(() => { handle = null; done(); }); } catch { done(); return; }
+      ready = setTimeout(done, FRAME_READY_MS);
+    };
     const fail = () => { off(); reject(new Error('The video could not be read at that point.')); };
     // Releasing the video drops a queued seeked event, so a waiting seek must end here instead of hanging.
     const gone = () => { off(); reject(abortError()); };
     const cancel = () => { off(); reject(abortError()); };
-    v.addEventListener('seeked', done); v.addEventListener('error', fail); v.addEventListener('emptied', gone); v.addEventListener('abort', gone);
+    v.addEventListener('seeked', seeked); v.addEventListener('error', fail); v.addEventListener('emptied', gone); v.addEventListener('abort', gone);
     signal?.addEventListener('abort', cancel, { once: true });
     timer = setTimeout(() => { off(); reject(new Error('The video took too long to reach that point.')); }, timeoutMs);
     v.currentTime = Math.min(Math.max(0, t), Math.max(0, (v.duration || t) - 0.05));

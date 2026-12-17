@@ -290,3 +290,14 @@ Add a website screenshot first (Personalize, then Images). Then open the **Layer
 - **Animate it.** In the GIF panel, **Scrolling website** moves a long page up inside its screen, and **Pulsing arrows and highlights** makes the annotations breathe. The first frame is always the complete thumbnail, so an email app that does not play GIFs still shows the full message.
 
 Everything here runs in your browser and uses no credits. Not checked: Firefox and Safari. A layout that already draws its own browser window will show both if you add a device frame on top.
+
+## Choosing a frame from your video
+
+Open the **Video frames** tab and choose a video, or use the video the app already has. Everything runs in your browser: nothing is uploaded and no credits are used.
+
+- **Find the best frames** looks at 12 to 30 moments, throws away frames that are too dark, blurry, flat or almost the same as another, and shows up to six, each with a score and the reasons in plain words. Face checks run on your device and ask before downloading the small face model once. **Cancel** stops the search at any time.
+- **Use as background** or **Add as picture** takes the full-size frame at that moment. **First frame** and **Last frame** jump the slider to the two ends, or drag it to any moment.
+- **The design remembers the moment.** The tab shows "This design's video frame: 0:12 of intro.mp4". The frame itself is on the design either way. If the video had a web address, **Open that video** brings it back at that moment. If you chose a file from your computer, choose the same file again and the slider returns to the saved moment; a browser cannot reopen a file by its path. Choosing a video of a different length warns you.
+- Your video file is only read, never changed.
+
+Not checked: Firefox and Safari. Where a browser cannot report that a video frame is ready, the picture is drawn as soon as the browser says it has moved.
