@@ -1,5 +1,5 @@
 import * as cheerio from 'cheerio';
-import { abs, finding as f, flesch, pageText, readable, result, topKeywords, wordsOf } from '../util.mjs';
+import { abs, baseOf, finding as f, flesch, pageText, readable, result, topKeywords, wordsOf } from '../util.mjs';
 
 const VIDEO_EMBED = /(youtube(-nocookie)?\.com\/embed|player\.vimeo\.com|fast\.wistia|wistia\.(com|net)|loom\.com\/embed|vidyard|tiktok\.com\/embed)/i;
 
@@ -33,7 +33,7 @@ export async function content(ctx) {
   let posts = 0;
   if (feedHref) {
     try {
-      const r = await ctx.fetch(abs(feedHref, home.url), { maxBytes: 600_000, timeoutMs: 8000 });
+      const r = await ctx.fetch(abs(feedHref, baseOf(home)), { maxBytes: 600_000, timeoutMs: 8000 });
       if (r.status === 200) {
         const x = cheerio.load(r.text, { xmlMode: true });
         const dates = x('item > pubDate, entry > updated, entry > published').toArray().map((e) => new Date(x(e).text().trim()).getTime()).filter(Number.isFinite);

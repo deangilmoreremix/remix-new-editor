@@ -1,4 +1,4 @@
-import { abs, clip, finding as f, result, sameSite } from '../util.mjs';
+import { abs, baseOf, clip, finding as f, result, sameSite } from '../util.mjs';
 
 const BLOCKS_BOTS = new Set([401, 403, 429, 999]); // answers that mean "I won't tell a robot", not "this is broken"
 
@@ -7,10 +7,11 @@ export async function links(ctx) {
   const { pages, home } = ctx;
   const found = new Map(); // address -> first page it was seen on
   for (const p of pages) {
+    const base = baseOf(p);
     p.$('a[href]').each((_, el) => {
       const href = (p.$(el).attr('href') || '').trim();
       if (!href || /^(mailto:|tel:|javascript:|sms:|#)/i.test(href)) return;
-      const u = abs(href, p.url);
+      const u = abs(href, base);
       if (u && !found.has(u)) found.set(u, p.url);
     });
   }

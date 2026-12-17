@@ -1,4 +1,4 @@
-import { abs, finding as f, hostOf, result } from '../util.mjs';
+import { abs, baseOf, finding as f, hostOf, result } from '../util.mjs';
 
 const PLATFORMS = [
   ['Facebook', /(^|\.)facebook\.com$|(^|\.)fb\.com$/], ['Instagram', /(^|\.)instagram\.com$/], ['LinkedIn', /(^|\.)linkedin\.com$/],
@@ -23,8 +23,9 @@ export function social(ctx) {
   const profiles = new Map();
   let shareLinks = 0;
   for (const p of pages) {
+    const base = baseOf(p);
     p.$('a[href]').each((_, el) => {
-      const u = abs(p.$(el).attr('href'), p.url);
+      const u = abs(p.$(el).attr('href'), base);
       if (!u) return;
       if (SHARE.test(u)) { shareLinks++; return; }
       const h = hostOf(u);

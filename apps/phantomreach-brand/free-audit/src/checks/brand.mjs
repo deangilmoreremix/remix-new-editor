@@ -1,4 +1,4 @@
-import { abs, finding as f, result } from '../util.mjs';
+import { abs, baseOf, finding as f, result } from '../util.mjs';
 
 const HEX = /#([0-9a-f]{6}|[0-9a-f]{3})\b/gi;
 const RGB = /rgba?\(\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*[, ]\s*(\d{1,3})/gi;
@@ -17,7 +17,7 @@ export async function brand(ctx) {
   const out = [];
 
   let css = home.$('style').toArray().map((e) => home.$(e).text()).join('\n') + home.$('[style]').toArray().map((e) => home.$(e).attr('style')).join('\n');
-  const sheets = $('link[rel="stylesheet"][href]').toArray().map((e) => abs($(e).attr('href'), home.url)).filter(Boolean).slice(0, 3);
+  const sheets = $('link[rel="stylesheet"][href]').toArray().map((e) => abs($(e).attr('href'), baseOf(home))).filter(Boolean).slice(0, 3);
   for (const s of sheets) {
     try { const r = await ctx.fetch(s, { maxBytes: 400_000, timeoutMs: 8000 }); if (r.status === 200) css += `\n${r.text}`; } catch { /* skip this sheet */ }
   }
@@ -46,5 +46,5 @@ export async function brand(ctx) {
   if (fontList.length > 3) out.push(f('warn', `${fontList.length}+ different fonts are in use.`, 'Stick to two fonts: one for headings, one for text.'));
   else if (fontList.length) out.push(f('pass', `Fonts are consistent (${fontList.map((x) => x.name).join(', ')}).`));
 
-  return result('brand', 'Brand consistency', out, { palette, neutrals, fonts: fontList, logo: logo.length ? abs(logo.attr('src') || '', home.url) : null, themeColor: $('meta[name="theme-color"]').attr('content') || null });
+  return result('brand', 'Brand consistency', out, { palette, neutrals, fonts: fontList, logo: logo.length ? abs(logo.attr('src') || '', baseOf(home)) : null, themeColor: $('meta[name="theme-color"]').attr('content') || null });
 }

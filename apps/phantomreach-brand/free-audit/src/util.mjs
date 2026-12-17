@@ -38,6 +38,12 @@ export function abs(href, base) {
   } catch { return null; }
 }
 
+/** The address a page's relative links, images and stylesheets are resolved against: its first usable <base href>, else the page's own address. */
+export function baseOf(page) {
+  const declared = page && page.$ ? (page.$('base[href]').first().attr('href') || '').trim() : '';
+  return (declared && abs(declared, page.url)) || page.url;
+}
+
 // Elements a browser puts on their own line or in their own cell. Minified HTML has no whitespace between them, and .text() would glue their words together.
 const BLOCKS = 'address,article,blockquote,br,caption,dd,details,div,dl,dt,fieldset,figcaption,figure,h1,h2,h3,h4,h5,h6,hr,li,main,ol,option,p,pre,section,summary,table,tbody,td,tfoot,th,thead,tr,ul';
 

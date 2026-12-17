@@ -2,7 +2,7 @@
 // pages at most, three requests at a time.
 import * as cheerio from 'cheerio';
 import { FetchError, safeFetch } from './safeFetch.mjs';
-import { abs, bare, hostOf, sameSite } from './util.mjs';
+import { abs, bare, baseOf, hostOf, sameSite } from './util.mjs';
 
 /** Parses a robots.txt: the group for our crawler (or for everyone), and any Sitemap lines. */
 export function parseRobots(text) {
@@ -48,8 +48,9 @@ const PRIORITY = [/contact/, /about/, /service|solution|what-we-do/, /pric|plan|
 function pickLinks(home, limit) {
   const seen = new Set([home.url.replace(/\/$/, '')]);
   const found = [];
+  const base = baseOf(home);
   home.$('a[href]').each((_, el) => {
-    const u = abs(home.$(el).attr('href'), home.url);
+    const u = abs(home.$(el).attr('href'), base);
     if (!u || !sameSite(u, home.url) || SKIP_EXT.test(new URL(u).pathname)) return;
     const key = u.replace(/\/$/, '');
     if (seen.has(key)) return;

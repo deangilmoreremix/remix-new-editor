@@ -195,6 +195,44 @@ describe('empty pages and minified markup are measured as what they are', () => 
   });
 });
 
+describe('a page that declares <base href> resolves its relative addresses against it', () => {
+  const page = (inner, base = '<base href="/site/">') => `<html><head><title>Plumbing in Springfield</title>${base}</head><body><h1>Plumbing in Springfield</h1><p>${'We repair pipes, fit boilers and clear drains across the town with fast friendly service. '.repeat(30)}</p>${inner}</body></html>`;
+  const serve = async (home) => {
+    const hits = [];
+    const { server, port } = await listen((p) => http.createServer((req, res) => {
+      const path = new URL(req.url, `http://127.0.0.1:${p}`).pathname;
+      hits.push(path);
+      res.writeHead(path === '/' || path === '/site/' ? 200 : path === '/site/contact' ? 200 : 404, { 'content-type': 'text/html' });
+      res.end(path === '/' ? home : path === '/site/contact' ? page('<p>Call us on any weekday.</p>') : '<h1>Not found</h1>');
+    }).listen(p, '127.0.0.1'));
+    return { server, port, hits };
+  };
+
+  it('does not report a working link as broken, and crawls the page the visitor would reach', async () => {
+    const { server, port, hits } = await serve(page('<a href="contact">Contact us</a>'));
+    try {
+      const r = await runAudit(`http://127.0.0.1:${port}/`, { ...fakes, allowPrivate: ['127.0.0.1'] });
+      assert.ok(r.pages.some((p) => p.url.endsWith('/site/contact') && p.status === 200), `crawled: ${r.pages.map((p) => p.url).join(', ')}`);
+      assert.ok(!hits.includes('/contact'), 'the address without the base was requested');
+      assert.doesNotMatch(texts(r, 'links'), /\/contact/);
+    } finally { server.close(); }
+  });
+
+  it('still reports a link that is broken once the base is applied, and ignores a base that is not a web address', async () => {
+    const { server, port } = await serve(page('<a href="gone">Gone</a>'));
+    try {
+      const r = await runAudit(`http://127.0.0.1:${port}/`, { ...fakes, allowPrivate: ['127.0.0.1'] });
+      assert.match(texts(r, 'links'), /Internal link http:\/\/127\.0\.0\.1:\d+\/site\/gone answers 404/);
+    } finally { server.close(); }
+    const odd = await serve(page('<a href="/site/contact">Contact us</a>', '<base href="javascript:void(0)">'));
+    try {
+      const r = await runAudit(`http://127.0.0.1:${odd.port}/`, { ...fakes, allowPrivate: ['127.0.0.1'] });
+      assert.ok(r.pages.some((p) => p.url.endsWith('/site/contact') && p.status === 200));
+      assert.doesNotMatch(texts(r, 'links'), /answers (404|0)/);
+    } finally { odd.server.close(); }
+  });
+});
+
 describe('a reasonably built site', () => {
   let site; let report;
   before(async () => {

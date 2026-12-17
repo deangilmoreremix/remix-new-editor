@@ -2,7 +2,7 @@
 // enough, how heavy are the pictures on the homepage, and which brand colours does the logo actually use. Pictures come from the audited site, so
 // they are fetched only through ctx.fetch, size-capped, and decoded with a pixel limit (a "decompression bomb" is refused, not decoded).
 import sharp from 'sharp';
-import { abs, clip, finding as f, result } from '../util.mjs';
+import { abs, baseOf, clip, finding as f, result } from '../util.mjs';
 
 const LIMIT = { limitInputPixels: 40_000_000, failOn: 'none' };
 const KB = (n) => `${Math.round(n / 1024)} KB`;
@@ -48,12 +48,13 @@ export async function images(ctx) {
 
   // An empty or missing og:image means "no share picture": resolving '' would point at the homepage itself and score the page as a broken picture.
   const ogRaw = ($('meta[property="og:image"]').attr('content') || '').trim();
-  const ogUrl = ogRaw ? abs(ogRaw, home.url) : null;
+  const base = baseOf(home);
+  const ogUrl = ogRaw ? abs(ogRaw, base) : null;
   const logoEl = $('img[src*="logo" i],img[alt*="logo" i],img[class*="logo" i],a[class*="logo" i] img,header img,.logo img').first();
-  const logoUrl = logoEl.length ? abs(logoEl.attr('src') || '', home.url) : null;
+  const logoUrl = logoEl.length ? abs(logoEl.attr('src') || '', base) : null;
   const seen = new Set([ogUrl, logoUrl]);
   const sample = [];
-  $('main img[src], body img[src]').each((_, el) => { const u = abs($(el).attr('src') || '', home.url); if (u && !seen.has(u) && sample.length < 6 && !/^data:/.test($(el).attr('src'))) { seen.add(u); sample.push(u); } });
+  $('main img[src], body img[src]').each((_, el) => { const u = abs($(el).attr('src') || '', base); if (u && !seen.has(u) && sample.length < 6 && !/^data:/.test($(el).attr('src'))) { seen.add(u); sample.push(u); } });
 
   const [og, logo, ...pics] = await Promise.all([ogUrl ? load(ctx, ogUrl) : null, logoUrl ? load(ctx, logoUrl) : null, ...sample.map((u) => load(ctx, u))]);
 
