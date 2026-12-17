@@ -105,8 +105,10 @@ export function compileThumbnail(tpl: ThumbTemplate, d: ThumbData, o: CompileOpt
   // The template keeps its own look; a contact's brand colour tints it and supplies the accent when it reads well.
   const second = d.secondaryColor ? expand(d.secondaryColor) : ''
   // The second brand colour tints the far end of the background, so two colours show instead of one colour twice.
-  let from = brand ? mix(tpl.palette.from, brand, 0.42) : tpl.palette.from
-  let to = second ? mix(tpl.palette.to, second, 0.42) : brand ? mix(tpl.palette.to, brand, 0.42) : tpl.palette.to
+  // The shared navy house look is a neutral ground, so a contact's brand colour takes over more of it than it does on a template with its own colours.
+  const tint = tpl.palette.from.toLowerCase() === '#0b1736' ? 0.7 : 0.42
+  let from = brand ? mix(tpl.palette.from, brand, tint) : tpl.palette.from
+  let to = second ? mix(tpl.palette.to, second, tint) : brand ? mix(tpl.palette.to, brand, tint) : tpl.palette.to
   // A template is either a dark design (white text, light accent) or a light one (dark text). A brand colour must not turn one into the other:
   // a bright yellow would leave a mid-tone background where neither text colour reads. So the tinted background is pushed back to the
   // template's side (darker or lighter) until its text colour has a contrast of 4.5:1 on the middle of it.

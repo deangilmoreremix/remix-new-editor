@@ -257,6 +257,10 @@ The **Animated cover picture** field has "Make an animated cover". Make a GIF in
 
 The page poster in the Video Pages media box has "Design a thumbnail" too. The poster is what link previews show (og:image and twitter:image) for the published page, so it opens without any contact's details. A personal link (`?c=`) always gets the page's generic preview.
 
+## The house look and portraits
+
+Fifteen of the 30 layouts (the website, presenter, brand, meeting, follow-up, onboarding, QR and profile families) share one navy background with a lime accent, so a campaign looks like one family. The presenter is a large upright portrait with a ring. Industry and offer layouts keep their own colours. A contact's brand colour still takes over the background (70% on the navy layouts, 42% on the others).
+
 ## Choosing a frame from your video
 
 Open the **Video frames** tab and choose a video, or use the video the app already has. Everything runs in your browser: nothing is uploaded and no credits are used.

@@ -39,8 +39,10 @@ describe('the same template with three businesses and all three branding modes',
         const wanted = mode === 'sender' ? SENDER.color : p.brandColor!
         const hue = (h: string) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255] }
         const [r, g, b] = hue(wanted)
-        const near = (x: string | undefined) => { if (!x) return false; const [a, bb, cc] = hue(x.startsWith('#') ? x : '#000000'); return Math.abs(a - r) + Math.abs(bb - g) + Math.abs(cc - b) < 255 }
-        expect(near(bg.from) || near(bg.to)).toBe(true)
+        const dist = (x: string) => { const [a, bb, cc] = hue(x.startsWith('#') ? x : '#000000'); return Math.abs(a - r) + Math.abs(bb - g) + Math.abs(cc - b) }
+        // the brand colour pulls the template's own ground towards it (a navy template tinted by a yellow brand ends up nearer yellow than it began)
+        const closer = (x: string | undefined, base: string) => !!x && dist(x) < dist(base)
+        expect(closer(bg.from, tpl.palette.from) || closer(bg.to, tpl.palette.to)).toBe(true)
       })
     }
   }
