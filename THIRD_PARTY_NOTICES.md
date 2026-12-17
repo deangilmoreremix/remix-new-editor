@@ -65,9 +65,13 @@ The ISC license requires this notice to be kept with copies of the covered mater
 
 The Caption Studio and the brand-font feature embed Latin-subset woff2 fonts from Fontsource packages as data inside the app, so previews and exports make no font request. Each font keeps its own licence (SIL Open Font License 1.1, except Permanent Marker, Apache-2.0), named in the first line of its file in `src/lib/captionStudio/fonts/data/`. Added with `scripts/build-caption-fonts.mjs`: Lora, Manrope, Figtree, Fraunces, Lexend, Nunito, Onest, DM Sans, Newsreader, Work Sans, Caveat, Fredoka, Baloo 2, Be Vietnam Pro, Cormorant Garamond, DM Serif Display and Patrick Hand. A website's own font files are never downloaded or reused: a website's font only decides which embedded font is nearest.
 
-## Phantom Reach free site audit
+## SmartReports service (PhantomReach)
 
-`apps/phantomreach-brand/free-audit` uses, unmodified:
+`apps/smartreports` is the open-source [PhantomReach](https://github.com/calesthio/PhantomReach) project by calesthio, vendored unmodified at the commit pinned in `apps/smartreports-brand/brand.json` and licensed **AGPL-3.0**. Its `LICENSE` and copyright notices are kept as they are, and the SmartReports page links to this repository's copy of the source, which meets the licence's network-use source offer. The name, colours and a few visible strings are changed only at image build time (`apps/smartreports-brand/patches/`), never in the vendored files.
+
+## SmartReports free site audit
+
+`apps/smartreports-brand/free-audit` uses, unmodified:
 
 - **cheerio** 1.x — MIT. <https://github.com/cheeriojs/cheerio>
 - **jsdom** 26.x — MIT. <https://github.com/jsdom/jsdom>
@@ -84,5 +88,5 @@ The Caption Studio and the brand-font feature embed Latin-subset woff2 fonts fro
 - **React** and **react-dom** 19.x — MIT; **esbuild** 0.25.x — MIT (build tool only; it is not in the running image). <https://github.com/facebook/react>, <https://github.com/evanw/esbuild>
 - **Remotion** (`remotion`, `@remotion/web-renderer`, `@remotion/media`) 4.0.x — source-available under the Remotion licence, **not** an open-source licence: free for individuals and companies of up to three people, otherwise a paid company licence. The video report maker bundles it and renders in the visitor's browser; the operator must hold the licence that applies to them and may set its key in `REMOTION_LICENSE_KEY`. While rendering, Remotion's code sends its licence key, the page's host name and whether the render succeeded to `https://www.remotion.pro` (no audit data). <https://www.remotion.dev/license>
 
-It runs on the server inside the Phantom Reach container and calls no paid or keyed API of its own. Optional lookups use free-tier keys the operator sets on the pod (YouTube Data API, US Census Bureau, GeoNames, FRED, BLS; each used under its own terms), and the voiceover and written summary use the signed-in person's own OpenAI key.
+It runs on the server inside the SmartReports container and calls no paid or keyed API of its own. Optional lookups use free-tier keys the operator sets on the pod (YouTube Data API, US Census Bureau, GeoNames, FRED, BLS; each used under its own terms), and the voiceover and written summary use the signed-in person's own OpenAI key.
 Public data the audit can read, each from its own public endpoint with no key and a generic client name, never any contact detail: OpenStreetMap (Nominatim and Overpass; map data © OpenStreetMap contributors, ODbL, shown with that credit), Wikidata (CC0), GLEIF, GDELT, and the public read endpoints of Bluesky and Mastodon. SEC EDGAR is off unless an operator supplies a contact string. Calls are spaced and cached to respect each service's usage policy.

@@ -1,7 +1,7 @@
-# Build context for apps/phantomreach-brand/Dockerfile and its Beam pod (context_dir="apps"): only the two folders it copies.
+# Build context for apps/smartreports-brand/Dockerfile and its Beam pod (context_dir="apps"): only the two folders it copies.
 *
-!phantomreach
-!phantomreach-brand
+!smartreports
+!smartreports-brand
 **/node_modules
 **/.next
 **/data

@@ -1,0 +1,351 @@
+// The free site audit page. Everything an audited website says (titles, addresses, link text) is untrusted, so the page is built with
+// textContent and createElement only, never innerHTML.
+(function () {
+  'use strict';
+  var API = '/_gate/free-audit/api/jobs';
+  var app = document.getElementById('app');
+  var timer = null;
+
+  function h(tag, props) {
+    var el = document.createElement(tag);
+    var kids = Array.prototype.slice.call(arguments, 2);
+    Object.keys(props || {}).forEach(function (k) {
+      if (k === 'class') el.className = props[k];
+      else if (k.indexOf('on') === 0) el.addEventListener(k.slice(2), props[k]);
+      else if (props[k] !== false && props[k] != null) el.setAttribute(k, props[k]);
+    });
+    kids.flat(Infinity).forEach(function (c) { if (c != null && c !== false) el.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c); });
+    return el;
+  }
+  function svg(tag, attrs) {
+    var el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+    return el;
+  }
+  function call(method, url, body) {
+    return fetch(url, {
+      method: method, credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'smartreports', 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+    }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.message || 'Something went wrong.'); return j; }); });
+  }
+  var tone = function (n) { return n === null || n === undefined ? 'none' : n >= 80 ? 'good' : n >= 55 ? 'ok' : 'bad'; };
+  var ICON = { pass: '✓', warn: '!', fail: '✕', info: 'i' };
+  var date = function (s) { try { return new Date(s).toLocaleString(); } catch (e) { return s; } };
+
+  function ring(score, grade) {
+    var r = 52; var c = 2 * Math.PI * r;
+    var box = svg('svg', { viewBox: '0 0 120 120', class: 'ring ' + tone(score), role: 'img', 'aria-label': 'Overall score ' + score + ' out of 100' });
+    box.appendChild(svg('circle', { cx: 60, cy: 60, r: r, class: 'ring-bg' }));
+    var arc = svg('circle', { cx: 60, cy: 60, r: r, class: 'ring-fg', 'stroke-dasharray': ((score || 0) / 100 * c).toFixed(1) + ' ' + c.toFixed(1), transform: 'rotate(-90 60 60)' });
+    box.appendChild(arc);
+    var t = svg('text', { x: 60, y: 62, class: 'ring-n', 'text-anchor': 'middle' }); t.textContent = score === null ? '–' : String(score); box.appendChild(t);
+    var g = svg('text', { x: 60, y: 84, class: 'ring-g', 'text-anchor': 'middle' }); g.textContent = 'Grade ' + grade; box.appendChild(g);
+    return box;
+  }
+
+  function pill(score, grade) { return h('span', { class: 'pill ' + tone(score) }, score === null ? 'not scored' : score + ' · ' + grade); }
+
+  function findings(list) {
+    return h('ul', { class: 'findings' }, list.map(function (f) {
+      return h('li', { class: 'f ' + f.severity }, h('span', { class: 'ico', 'aria-label': f.severity }, ICON[f.severity] || 'i'),
+        h('div', null, h('span', null, f.text), f.fix ? h('div', { class: 'fix' }, 'How to fix: ' + f.fix) : null));
+    }));
+  }
+
+  function category(c) {
+    var d = h('details', { class: 'card cat', open: c.score !== null && c.score < 80 ? '' : false },
+      h('summary', null, h('span', { class: 'cat-t' }, c.title), pill(c.score, c.grade)), findings(c.findings));
+    return d;
+  }
+
+  function snapshot(r) {
+    var b = r.business || {};
+    var social = ((r.categories.filter(function (c) { return c.id === 'social'; })[0] || {}).data || {}).profiles || [];
+    var rows = [['Business', b.name], ['Phone', (b.phones || []).join(', ')], ['Email', (b.emails || []).join(', ')], ['Address', b.address], ['Structured data', b.schema], ['Pages read', String(r.pages.length)]]
+      .filter(function (x) { return x[1]; });
+    return h('div', { class: 'card' }, h('h3', null, 'Business snapshot'),
+      h('dl', { class: 'kv' }, rows.map(function (x) { return [h('dt', null, x[0]), h('dd', null, x[1])]; })),
+      social.length ? h('p', { class: 'muted' }, 'Social profiles: ' + social.map(function (s) { return s.platform; }).join(', ')) : h('p', { class: 'muted' }, 'No social profiles linked.'));
+  }
+
+  function palette(r) {
+    if (!r.palette || !r.palette.length) return null;
+    return h('div', { class: 'card' }, h('h3', null, 'Brand colours found'),
+      h('div', { class: 'swatches' }, r.palette.map(function (p) {
+        var s = h('span', { class: 'sw' }); s.style.background = /^#[0-9a-f]{6}$/i.test(p.hex) ? p.hex : '#000';
+        return h('div', { class: 'swatch' }, s, h('code', null, p.hex));
+      })));
+  }
+
+  function gauge(label, score) {
+    var r = 26; var c = 2 * Math.PI * r;
+    var box = svg('svg', { viewBox: '0 0 64 64', class: 'gauge ' + tone(score), role: 'img', 'aria-label': label + ' ' + (score === null ? 'not scored' : score + ' out of 100') });
+    box.appendChild(svg('circle', { cx: 32, cy: 32, r: r, class: 'ring-bg', 'stroke-width': 6 }));
+    box.appendChild(svg('circle', { cx: 32, cy: 32, r: r, class: 'ring-fg', 'stroke-width': 6, 'stroke-dasharray': ((score || 0) / 100 * c).toFixed(1) + ' ' + c.toFixed(1), transform: 'rotate(-90 32 32)' }));
+    var t = svg('text', { x: 32, y: 38, class: 'gauge-n', 'text-anchor': 'middle' }); t.textContent = score === null ? '–' : String(score); box.appendChild(t);
+    return h('div', { class: 'gauge-box' }, box, h('span', { class: 'muted' }, label));
+  }
+  var ms = function (v) { return v >= 1000 ? (v / 1000).toFixed(1) + ' s' : Math.round(v) + ' ms'; };
+  function metricText(m) { return m.id === 'cumulative-layout-shift' ? m.value.toFixed(2) : ms(m.value); }
+
+  // What the page looked like in a real browser, desktop and phone.
+  function looks(r, id) {
+    var shots = r.screenshots || [];
+    if (!shots.length) return null;
+    var by = {}; shots.forEach(function (x) { by[x.name] = x; });
+    function pic(name, alt) {
+      if (!by[name]) return null;
+      return h('a', { href: API + '/' + id + '/assets/' + name, target: '_blank', rel: 'noopener', class: 'shot-link', 'aria-label': 'Open ' + alt + ' in a new tab' },
+        h('img', { src: API + '/' + id + '/assets/' + name, alt: alt, loading: 'lazy', class: 'shot' }));
+    }
+    var full = ['desktop-full.jpg', 'mobile-full.jpg'].filter(function (n) { return by[n]; }).map(function (n) {
+      return h('a', { href: API + '/' + id + '/assets/' + n, target: '_blank', rel: 'noopener' }, by[n].label + (by[n].cut ? ' (cut off at the bottom)' : ''));
+    });
+    var notes = r.annotations || {};
+    var KEY = { tap: 'tap', text: 'text', alt: 'alt', contrast: 'contrast', overflow: 'overflow' };
+    // The picture with the problems numbered when there is one, plus the key to the numbers and a link to the clean picture.
+    function fig(side, cls, plainAlt, caption) {
+      var plain = side + '-fold.jpg'; var marked = 'annotated-' + side + '-fold.jpg';
+      if (!by[plain]) return null;
+      var items = by[marked] && notes[side] ? notes[side] : [];
+      return h('figure', { class: 'fig ' + cls }, pic(by[marked] ? marked : plain, plainAlt), h('figcaption', { class: 'muted' }, caption + (items.length ? ' (problems numbered)' : '')),
+        items.length ? h('ol', { class: 'key', 'aria-label': 'Key to the numbers' }, items.map(function (it) { return h('li', { value: it.n, class: 'k-' + (KEY[it.kind] || 'tap') }, it.label); })) : null,
+        items.length ? h('a', { href: API + '/' + id + '/assets/' + plain, target: '_blank', rel: 'noopener', class: 'noprint' }, 'Without the numbers') : null);
+    }
+    return h('div', { class: 'card' }, h('h3', null, 'How it looks'),
+      h('div', { class: 'shots' }, fig('desktop', 'desk', 'First screen of the homepage on a desktop', 'Desktop, first screen'), fig('mobile', 'phone', 'First screen of the homepage on a phone', 'Phone, first screen')),
+      full.length ? h('p', { class: 'muted' }, 'Full-page pictures: ', full.map(function (a, i) { return [i ? ' · ' : '', a]; })) : null);
+  }
+
+  // How much the first screen changed since this person's last audit of the same site.
+  function changes(r, id) {
+    var c = r.changes;
+    if (!c) return null;
+    var tone2 = c.percent < 1 ? 'good' : c.percent < 15 ? 'ok' : 'bad';
+    return h('div', { class: 'card' }, h('h3', null, 'Changed since your last audit'),
+      h('p', null, h('span', { class: 'pill ' + tone2 }, c.percent + '% of the first screen differs'), h('span', { class: 'muted' }, ' compared with the audit from ' + date(c.since) + '. Moving banners and ads can show as changes.')),
+      c.diff ? h('a', { href: API + '/' + id + '/assets/' + c.diff, target: '_blank', rel: 'noopener', class: 'shot-link diff' }, h('img', { src: API + '/' + id + '/assets/' + c.diff, alt: 'The first screen with the differences marked in red', loading: 'lazy', class: 'shot' })) : null);
+  }
+
+  // Lighthouse scores and the speed numbers behind them.
+  function speed(r) {
+    var perf = r.categories.filter(function (c) { return c.id === 'performance'; })[0];
+    var runs = perf && perf.data && perf.data.lighthouse || [];
+    if (!runs.length) return null;
+    // The homepage run is the one whose requested address was the homepage; when that run failed, another page's scores are never shown as the homepage's.
+    // (Reports saved before this carry no homeIndex; their first run was the homepage's.)
+    var lh = runs[typeof perf.data.homeIndex === 'number' ? perf.data.homeIndex : 0] || null;
+    var s = lh ? lh.scores : null;
+    return h('div', { class: 'card' }, h('h3', null, 'Lighthouse (phone)'),
+      lh ? h('div', { class: 'gauges' }, gauge('Speed', s.performance), gauge('Accessibility', s.accessibility), gauge('Best practices', s.bestPractices), gauge('SEO', s.seo)) : h('p', { class: 'muted' }, 'Lighthouse could not score the homepage, so only the other pages it could score are listed below.'),
+      lh && lh.metrics.length ? h('dl', { class: 'kv' }, lh.metrics.map(function (m) { return [h('dt', null, m.label), h('dd', null, metricText(m))]; })) : null,
+      lh && lh.opportunities.length ? h('div', null, h('h3', null, 'Biggest time savings'), h('ul', { class: 'plain' }, lh.opportunities.map(function (o) { return h('li', null, o.title, o.display ? h('span', { class: 'muted' }, ' — ' + o.display) : null); }))) : null,
+      runs.length > 1 || !lh ? h('table', { class: 'pages' }, h('thead', null, h('tr', null, ['Page', 'Speed', 'Access.', 'Practices', 'SEO'].map(function (x) { return h('th', null, x); }))),
+        h('tbody', null, runs.map(function (x) { return h('tr', null, h('td', null, h('span', { class: 'muted' }, x.url)), [x.scores.performance, x.scores.accessibility, x.scores.bestPractices, x.scores.seo].map(function (n) { return h('td', null, n === null ? '–' : String(n)); })); }))) : null);
+  }
+
+  // Who is nearby and what the public sources say, from the Public footprint category.
+  function footprintCards(r) {
+    var fp = r.categories.filter(function (c) { return c.id === 'footprint'; })[0];
+    var d = fp && fp.data;
+    if (!d) return null;
+    var cards = [];
+    if (d.competitors && d.competitors.length) {
+      cards.push(h('div', { class: 'card' }, h('h3', null, 'Nearby ' + (d.kind || 'competitors')),
+        h('table', { class: 'pages' }, h('thead', null, h('tr', null, ['Business', 'Distance', 'Website'].map(function (x) { return h('th', null, x); }))),
+          h('tbody', null, d.competitors.map(function (c) { return h('tr', null, h('td', null, c.name), h('td', null, c.distanceM === null ? '–' : c.distanceM < 1000 ? c.distanceM + ' m' : (c.distanceM / 1000).toFixed(1) + ' km'), h('td', null, h('span', { class: 'muted' }, c.website || '–'))); }))),
+        h('p', { class: 'muted' }, 'Map data \u00a9 OpenStreetMap contributors (ODbL). Coverage varies, so treat this as a sample.')));
+    }
+    if (d.news && d.news.length) {
+      cards.push(h('div', { class: 'card' }, h('h3', null, 'In the news (last 3 months)'),
+        h('ul', { class: 'plain' }, d.news.map(function (n) { return h('li', null, n.title, h('span', { class: 'muted' }, ' — ' + n.domain)); }))));
+    }
+    if (d.records && d.records.length) {
+      cards.push(h('div', { class: 'card' }, h('h3', null, 'Public records'),
+        h('ul', { class: 'plain' }, d.records.map(function (x) { return h('li', null, h('strong', null, x.source + ': '), x.name, x.detail ? h('span', { class: 'muted' }, ' — ' + x.detail) : null); }))));
+    }
+    var mk = d.market;
+    if (mk) {
+      var rows = [];
+      var num = function (n) { return Number(n).toLocaleString('en-US'); };
+      if (mk.channel) {
+        rows.push(['YouTube channel', mk.channel.title || 'Linked channel']);
+        if (mk.channel.subscribers !== null && mk.channel.subscribers !== undefined) rows.push(['Subscribers', num(mk.channel.subscribers)]);
+        if (mk.channel.videos !== null && mk.channel.videos !== undefined) rows.push(['Videos', num(mk.channel.videos)]);
+        if (mk.channel.lastUpload) rows.push(['Latest video', String(mk.channel.lastUpload).slice(0, 10)]);
+      }
+      if (mk.area) {
+        rows.push(['ZIP code', mk.area.zip]);
+        if (mk.area.population !== null) rows.push(['Residents', num(mk.area.population)]);
+        if (mk.area.medianIncome !== null) rows.push(['Median household income', '$' + num(mk.area.medianIncome)]);
+      }
+      if (mk.place) rows.push(['Nearest place', [mk.place.place, mk.place.region, mk.place.country].filter(Boolean).join(', ') + (mk.place.population ? ' (' + num(mk.place.population) + ' people)' : '')]);
+      (mk.economy || []).forEach(function (e) { rows.push([e.label, e.value + (e.unit || '') + ' (' + e.date + ')']); });
+      if (rows.length || (mk.off && mk.off.length)) {
+        cards.push(h('div', { class: 'card' }, h('h3', null, 'Market context'),
+          rows.length ? h('dl', { class: 'kv' }, rows.map(function (x) { return [h('dt', null, x[0]), h('dd', null, x[1])]; })) : null,
+          rows.length ? h('p', { class: 'muted' }, 'Sources: YouTube Data API, US Census Bureau, GeoNames, FRED (St. Louis Fed) and the Bureau of Labor Statistics, as far as each applies.') : null,
+          mk.off && mk.off.length ? h('p', { class: 'muted' }, 'Not switched on for this service: ' + mk.off.join(', ') + '.') : null));
+      }
+    }
+    return cards.length ? h('div', { class: 'grid2' }, cards) : null;
+  }
+
+  // Each area's score as a bar, lowest first, so the weak spots show at a glance.
+  function bars(r) {
+    var scored = r.categories.filter(function (c) { return c.score !== null; }).sort(function (a, b) { return a.score - b.score; });
+    if (!scored.length) return null;
+    return h('div', { class: 'card' }, h('h3', null, 'Score by area'),
+      h('div', { class: 'bars', role: 'list' }, scored.map(function (c) {
+        var fill = h('div', { class: 'bar-fill ' + tone(c.score) }); fill.style.width = c.score + '%';
+        return h('div', { class: 'brow', role: 'listitem' }, h('span', { class: 'bl' }, c.title), h('div', { class: 'bar-track thick' }, fill), h('span', { class: 'bn' }, String(c.score)));
+      })));
+  }
+
+  // The plain-English summary: what is strong, what is weak, the services to offer, a proposal outline and, when the person has their own OpenAI key
+  // saved, a written paragraph. The narrative is the model's text, so it is shown as plain text and split into paragraphs only.
+  function summaryCard(r) {
+    var s = r.summary;
+    if (!s) return null;
+    var list = function (items, render) { return h('ul', { class: 'plain' }, items.map(function (x) { return h('li', null, render(x)); })); };
+    var narrative = s.narrative && s.narrative.text
+      ? h('div', { class: 'narrative' }, String(s.narrative.text).split(/\n{2,}/).map(function (para) { return h('p', null, para); }),
+          h('p', { class: 'muted' }, (s.narrative.source || 'Written by a model') + ', from the scores and findings above. Check it before you send it on.'))
+      : h('p', { class: 'muted noprint' }, s.narrativeNote || 'Want a written version? Save your OpenAI key in SmartVideo\u2019s API settings and run the audit again. Your own key is used, and only for your audits.');
+    return h('div', { class: 'card summary' }, h('h3', null, 'In plain English'),
+      h('p', { class: 'lead' }, s.headline),
+      narrative,
+      s.strengths.length || s.weaknesses.length ? h('div', { class: 'grid2 tight' },
+        s.strengths.length ? h('div', null, h('h4', null, 'Strong'), list(s.strengths, function (x) { return [x.title + ' ', h('span', { class: 'pill good' }, String(x.score))]; })) : null,
+        s.weaknesses.length ? h('div', null, h('h4', null, 'Weak'), list(s.weaknesses, function (x) { return [x.title + ' ', h('span', { class: 'pill ' + tone(x.score) }, String(x.score))]; })) : null) : null,
+      s.quickWins.length ? h('div', null, h('h4', null, 'Quick wins'), list(s.quickWins, function (x) { return [h('strong', null, x.category + ': '), x.fix]; })) : null,
+      s.opportunities.length ? h('div', null, h('h4', null, 'Services this points to'),
+        h('div', { class: 'opps' }, s.opportunities.map(function (o) {
+          return h('div', { class: 'opp' }, h('div', null, h('strong', null, o.service), ' ', h('span', { class: 'chip ' + (o.priority === 'high' ? 'high' : 'medium') }, o.priority)),
+            h('div', { class: 'muted' }, o.pitch), o.evidence ? h('div', { class: 'fix' }, 'Seen on the site: ' + o.evidence) : null);
+        }))) : null,
+      s.proposal.length ? h('div', null, h('h4', null, 'Proposal outline'), h('ol', { class: 'plain' }, s.proposal.map(function (x) { return h('li', null, x); }))) : null);
+  }
+
+  // An illustration of what a better enquiry rate could be worth, from numbers typed in here. Nothing is sent anywhere or measured from the site.
+  function roiCard() {
+    var R = window.SmartRoi;
+    if (!R) return null;
+    var d = R.DEFAULTS;
+    var fields = [['visitors', 'Visitors a month', d.visitors, 'people'], ['conversionPct', 'Visitors who enquire now', d.conversionPct, '%'], ['liftPct', 'Improvement in that rate', d.liftPct, '%'], ['closePct', 'Enquiries that become customers', d.closePct, '%'], ['saleValue', 'Average sale value', d.saleValue, '']];
+    var inputs = {};
+    var out = h('dl', { class: 'kv roi-out', 'aria-live': 'polite' });
+    var money = function (n) { return n.toLocaleString(undefined, { maximumFractionDigits: 0 }); };
+    function update() {
+      var v = {}; Object.keys(inputs).forEach(function (k) { v[k] = inputs[k].value; });
+      var r = R.roi(v);
+      while (out.firstChild) out.removeChild(out.firstChild);
+      [['Enquiries a month now', r.leadsNow.toFixed(1)], ['Enquiries a month after', r.leadsAfter.toFixed(1)], ['Extra customers a month', r.extraCustomers.toFixed(1)], ['Extra revenue a month', money(r.monthly)], ['Extra revenue a year', money(r.yearly)]].forEach(function (x, i) {
+        out.appendChild(h('dt', null, x[0])); out.appendChild(h('dd', { class: i >= 3 ? 'roi-big' : '' }, x[1]));
+      });
+    }
+    var grid = h('div', { class: 'roi-in' }, fields.map(function (f) {
+      var el = h('input', { type: 'number', min: '0', step: 'any', value: String(f[2]), 'aria-label': f[1], oninput: update });
+      inputs[f[0]] = el;
+      return h('label', { class: 'roi-f' }, h('span', { class: 'muted' }, f[1] + (f[3] ? ' (' + f[3] + ')' : '')), el);
+    }));
+    update();
+    return h('div', { class: 'card noprint' }, h('h3', null, 'What a better enquiry rate could be worth'),
+      h('p', { class: 'muted' }, 'An illustration for a conversation with the client, not a forecast. Change the numbers to the business’s own; the Excel file has the same sheet with live formulas.'), grid, out);
+  }
+
+  function report(r, id) {
+    var top = r.priorityFixes || [];
+    return h('section', { class: 'report' },
+      h('div', { class: 'card hero' }, ring(r.overall, r.grade),
+        h('div', { class: 'hero-t' }, h('h2', null, r.host), h('p', { class: 'muted' }, r.finalUrl),
+          r.partial ? h('p', null, h('span', { class: 'chip medium' }, 'Provisional'), ' ', (r.missing || []).map(function (x) { return x.title; }).join(' and ') + ' could not be measured, so this score covers the other checks only.') : null,
+          h('p', null, h('strong', null, r.counts.fail + ' problems'), ' and ', h('strong', null, r.counts.warn + ' improvements'), ' found. Audited ' + date(r.startedAt) + ' in ' + Math.round(r.durationMs / 1000) + ' seconds.'),
+          h('div', { class: 'actions noprint' },
+            h('button', { class: 'btn ghost', onclick: function () { window.print(); } }, 'Print / save as PDF'),
+            h('button', { class: 'btn ghost', onclick: function () { download(r); } }, 'Download JSON'),
+            [['docx', 'Word'], ['pptx', 'PowerPoint'], ['xlsx', 'Excel']].map(function (x) { return h('a', { class: 'btn ghost', href: API + '/' + id + '/export.' + x[0], download: '' }, x[1]); }),
+            h('a', { class: 'btn ghost', href: '/_gate/free-audit/video?id=' + id }, 'Video report')))),
+      summaryCard(r),
+      top.length ? h('div', { class: 'card' }, h('h3', null, 'Fix these first'),
+        h('ol', { class: 'fixes' }, top.slice(0, 8).map(function (f) {
+          return h('li', null, h('span', { class: 'chip ' + f.impact }, f.impact), ' ', h('strong', null, f.categoryTitle + ': '), f.text, f.fix ? h('div', { class: 'fix' }, f.fix) : null);
+        }))) : h('div', { class: 'card' }, h('h3', null, 'Nothing urgent to fix'), h('p', { class: 'muted' }, 'This site passes every check that needs no API key.')),
+      bars(r),
+      looks(r, id),
+      changes(r, id),
+      speed(r),
+      roiCard(),
+      h('div', { class: 'grid2' }, snapshot(r), palette(r)),
+      footprintCards(r),
+      h('h3', { class: 'sect' }, 'Every check'),
+      r.categories.map(category),
+      h('div', { class: 'card' }, h('h3', null, 'Pages read'), h('table', { class: 'pages' },
+        h('thead', null, h('tr', null, ['Page', 'Status', 'Size', 'Time'].map(function (x) { return h('th', null, x); }))),
+        h('tbody', null, r.pages.map(function (p) { return h('tr', null, h('td', null, p.title ? p.title + ' — ' : '', h('span', { class: 'muted' }, p.url)), h('td', null, String(p.status || p.error || '–')), h('td', null, Math.round(p.bytes / 1024) + ' KB'), h('td', null, p.ms + ' ms')); })))),
+      h('div', { class: 'card notes' }, h('h3', null, 'How to read this'), r.notes.map(function (n) { return h('p', { class: 'muted' }, n); }),
+        h('p', { class: 'muted' }, 'No API keys were used. Google reviews, competitor data and private analytics are not part of this audit; the Audits page covers those once its keys are set.')));
+  }
+
+  function download(r) {
+    var a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(r, null, 2)], { type: 'application/json' })), download: 'site-audit-' + r.host + '.json' });
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  var out = h('div', { id: 'out' });
+  var status = h('div', { class: 'status', role: 'status', 'aria-live': 'polite' });
+  var input = h('input', { type: 'text', id: 'url', placeholder: 'Enter a business website, e.g. acmeplumbing.com', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Website address' });
+  var go = h('button', { class: 'btn primary', type: 'submit' }, 'Run free audit');
+  var history = h('div', { class: 'card noprint' });
+
+  function setStatus(text, kind, progress) {
+    status.className = 'status ' + (kind || '');
+    status.textContent = '';
+    if (!text) return;
+    status.appendChild(h('span', null, text));
+    if (typeof progress === 'number') { var bar = h('div', { class: 'bar-track' }, h('div', { class: 'bar-fill' })); bar.firstChild.style.width = Math.round(progress * 100) + '%'; status.appendChild(bar); }
+  }
+
+  function poll(id) {
+    clearTimeout(timer);
+    call('GET', API + '/' + id).then(function (j) {
+      if (j.status === 'done') { go.disabled = false; setStatus(''); out.textContent = ''; out.appendChild(report(j.report, id)); location.hash = id; loadHistory(); return; }
+      if (j.status === 'error') { go.disabled = false; setStatus(j.error || 'The audit failed.', 'error'); loadHistory(); return; }
+      setStatus(j.stage || 'Working…', '', j.progress || 0);
+      timer = setTimeout(function () { poll(id); }, 1200);
+    }).catch(function (e) { go.disabled = false; setStatus(e.message, 'error'); });
+  }
+
+  function open(id) { out.textContent = ''; go.disabled = true; setStatus('Loading…'); poll(id); }
+
+  function loadHistory() {
+    call('GET', API).then(function (j) {
+      history.textContent = '';
+      history.appendChild(h('h3', null, 'Recent audits'));
+      if (!j.jobs.length) { history.appendChild(h('p', { class: 'muted' }, 'Audits you run appear here for 60 days.')); return; }
+      history.appendChild(h('ul', { class: 'hist' }, j.jobs.map(function (x) {
+        return h('li', null,
+          h('button', { class: 'link', onclick: function () { open(x.id); } }, x.host || x.url),
+          ' ', x.status === 'done' ? pill(x.overall, x.grade) : h('span', { class: 'chip ' + (x.status === 'error' ? 'high' : 'low') }, x.status),
+          h('span', { class: 'muted' }, ' ' + date(x.createdAt)), ' ',
+          x.status === 'done' || x.status === 'error' ? h('button', { class: 'link danger', onclick: function () { call('DELETE', API + '/' + x.id).then(loadHistory).catch(function () {}); }, 'aria-label': 'Delete audit of ' + (x.host || x.url) }, 'Delete') : null);
+      })));
+    }).catch(function () {});
+  }
+
+  var form = h('form', { class: 'card start noprint', onsubmit: function (e) {
+    e.preventDefault();
+    var v = input.value.trim();
+    if (!v) { setStatus('Enter a website address.', 'error'); return; }
+    out.textContent = ''; go.disabled = true; setStatus('Starting…');
+    call('POST', API, { url: v }).then(function (j) { poll(j.id); }).catch(function (err) { go.disabled = false; setStatus(err.message, 'error'); });
+  } },
+    h('h1', null, 'Free site audit'),
+    h('p', { class: 'muted' }, 'Enter any business website. SmartReports reads its public pages and checks search visibility, security, accessibility, broken links, email setup, conversion, content, video and brand. No API keys needed.'),
+    h('div', { class: 'row' }, input, go), status);
+
+  app.appendChild(form); app.appendChild(out); app.appendChild(history);
+  loadHistory();
+  if (/^#[a-f0-9]{32}$/.test(location.hash)) open(location.hash.slice(1));
+})();

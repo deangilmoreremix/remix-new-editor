@@ -13,7 +13,7 @@ Every studio in the SmartVideo side menu, the pages inside them, and every featu
 - **Audio & Avatars**: [Audio Studio](#audio-studio), [Lip Sync Studio](#lip-sync-studio), [Avatar Studio](#avatar-studio), [Character Studio](#character-studio), [AI Influencer](#ai-influencer), [Zack D Studio](#zack-d-studio)
 - **AI Agents**: [Animation Agent](#animation-agent), [Motion Director](#motion-director), [Director](#director)
 - **Editors**: [Timeline Editor](#timeline-editor), [Video Analytics & Retarget](#video-analytics--retarget), [Workbench](#workbench)
-- **Marketing & Outreach**: [Personalizer](#personalizer), [Video Outreach](#video-outreach), [Find My Brand](#find-my-brand), [Lead Finder](#lead-finder), [Recorder](#recorder), [SmartWarmupAI](#smartwarmupai), [Phantom Reach](#phantom-reach), [SmartAgentSDR](#smartagentsdr), [SmartSales AI](#smartsales-ai), [Website Builder](#website-builder)
+- **Marketing & Outreach**: [Personalizer](#personalizer), [Video Outreach](#video-outreach), [Find My Brand](#find-my-brand), [Lead Finder](#lead-finder), [Recorder](#recorder), [SmartWarmupAI](#smartwarmupai), [SmartReports](#smartreports), [SmartAgentSDR](#smartagentsdr), [SmartSales AI](#smartsales-ai), [Website Builder](#website-builder)
 - **Utilities**: [Smart Video Viral](#smart-video-viral), [SmartVidDownloader](#smartviddownloader)
 - **My Work**: [Library](#library), [Video Render](#video-render), [Content](#content)
 
@@ -1238,9 +1238,9 @@ Warm up mailboxes, send cold email sequences and handle replies.
 | API Keys | API Keys is under Resources in the dashboard's side menu. It is only for people allowed to manage API keys. The page shows a summary strip with Active keys, Requests · 24h, Avg latency · 24h and Last call. A "Traffic · last 24h" chart is split into 2xx, 4xx a… |
 | Audit log | Audit log (under Resources in the side menu) lists the changes made in the workspace over the last 90 days. A strip counts Total events, Creates, Updates and Deletes for the page you see. The filters are a Search box, an Action pick-list, an Entity pick-list… |
 
-### Phantom Reach
+### SmartReports
 
-Route `#/phantomreach` · public guide `/studios/phantom-reach` · 9 features
+Route `#/smartreports` · public guide `/studios/smartreports` · 9 features
 
 Audit a local business and export the report.
 
@@ -1248,7 +1248,7 @@ Audit a local business and export the report.
 
 | Feature | What it does |
 |---|---|
-| Free site audit | Choose Free site audit in the sidebar, type a business website and run it. Phantom Reach reads the site's public pages and returns a 0 to 100 score, a ranked list of what to fix first (each with how to fix it), and checks for search visibility, security and t… |
+| Free site audit | Choose Free site audit in the sidebar, type a business website and run it. SmartReports reads the site's public pages and returns a 0 to 100 score, a ranked list of what to fix first (each with how to fix it), and checks for search visibility, security and th… |
 | Run an audit | Open Audits, choose New audit, type the business name (and city and state if you know them) and start it. The report opens when it is ready and is also kept in the audit history. |
 | Export | A report page offers PDF, DOCX, PPTX and XLSX downloads. |
 | Settings | Settings > Data Sources holds the keys for the Google and other data sources and for the AI provider. A source without a key is shown as unavailable in the report. |

@@ -92,7 +92,7 @@ Grouped as in the side menu. "↳" marks a page that lives inside the menu entry
 | ↳ Lead Finder | #/leadfinder | /studios/lead-finder | 18 | 8 (rest use the studio thumbnail) |
 | ↳ Recorder | #/recorder | /studios/recorder | 14 | 6 (rest use the studio thumbnail) |
 | SmartWarmupAI | #/smartwarmupai | /studios/smartwarmupai | 17 | 15 (rest use the studio thumbnail) |
-| Phantom Reach | #/phantomreach | /studios/phantom-reach | 9 | 0 (rest use the studio thumbnail) |
+| SmartReports | #/smartreports | /studios/smartreports | 9 | 0 (rest use the studio thumbnail) |
 | SmartAgentSDR | #/agentsdr | /studios/smartagentsdr | 14 | 14 |
 | SmartSales AI | #/smartsales | /studios/smartsales | 8 | 8 |
 | Website Builder | #/website-builder | /studios/website-builder | 21 | 0 (rest use the studio thumbnail) |
