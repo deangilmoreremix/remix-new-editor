@@ -145,4 +145,4 @@ docker run -p 3000:3000 -v smartreports-data:/data \
 
 1. Clone upstream at the new commit and replace the contents of `apps/smartreports` with it, leaving out the paths listed in `UPSTREAM.md`.
 2. Update the commit in `UPSTREAM.md` and `brand.json`.
-3. `npm run verify:smartreports -- <clone>` (this also proves the per-person key patch still applies), then build and run the upstream tests in `apps/smartreports` (`npm ci && npm run verify:local`). Then build a patched copy and run `patches/verify-person-key.mjs` against it.
+3. `npm run verify:smartreports -- <clone>` (this also proves the per-person key patch still applies), then build and run the upstream tests in `apps/smartreports` (`npm ci && npm run verify:local`). Then build a patched copy, delete its `src/instrumentation.ts` (the public-only fetch guard refuses the loopback stand-in OpenAI server the check uses) and run `patches/verify-person-key.mjs` against it.

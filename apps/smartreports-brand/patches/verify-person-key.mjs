@@ -1,6 +1,8 @@
 // Manual end-to-end check of the per-person OpenAI key patch (run it after updating upstream, once the patched copy is built).
 //
 //   cp -r apps/smartreports /tmp/pr-patched && node apps/smartreports-brand/patches/per-person-openai.mjs /tmp/pr-patched
+//   rm /tmp/pr-patched/src/instrumentation.ts    # the public-only fetch guard: the stand-in OpenAI server below is on loopback, which the guard rightly refuses
+//                                                # (the guard has its own tests in public-only-fetch.test.mjs; this check is only about whose key each call carries)
 //   (cd /tmp/pr-patched && npm ci && npm run build)
 //   node apps/smartreports-brand/patches/verify-person-key.mjs /tmp/pr-patched
 //
