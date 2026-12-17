@@ -77,7 +77,7 @@ export function parseSSE(buffer) {
 // Pages that belong to a studio's guide without being a side-menu item or having the studio's own id.
 const GUIDE_ALIASES = {
   'timeline-classic': 'timeline', openthorn: 'website-builder',
-  brightbean: 'smart-video-scheduler', 'brand-photo-studio': 'photo-studio',
+  'brand-photo-studio': 'photo-studio',
   'video-agent-studio': 'video-agent', 'zackd-studio': 'zackd', 'campaign-page': 'campaign',
   smartviddownloader: 'media-hub',
 };
