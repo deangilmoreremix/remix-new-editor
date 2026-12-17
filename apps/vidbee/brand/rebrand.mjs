@@ -61,10 +61,52 @@ export function renameText(text) {
 // Targeted edits applied after the name swap. Each must match, so an upstream change that moves the code fails the
 // build loudly instead of silently re-showing the removed UI.
 const PATCHES = [
+  // The hosted editions cannot use cookies (no cookies file, no browser access): hide upstream's "Boost download success with cookies" tip on Home.
+  { file: '/renderer/src/components/download/UnifiedDownloadHistory.tsx', find: '{showCookiesTip && (', replace: '{false && (' },
+  { file: '/web/src/components/pages/download-page.tsx', find: '{!hasCookieConfig ? (', replace: '{false ? (' },
+  // YouTube `@name` links: upstream turns them into `?user=name`, which YouTube rejects for handles (the subscription stays empty).
+  // When a subscription is added from an `@name` link, look the channel up once and subscribe to its channel_id feed instead.
+  { file: '/subscriptions-core/src/feed-resolver.ts', find: 'export const buildFeedKey = ', replace: `/** SmartVid: swap a handle-based YouTube feed (\`?user=name\`, from an \`@name\` link) for the channel_id feed, looked up from the channel page. Falls back to the input on any error. */
+export const upgradeYouTubeHandleFeed = async <T extends { feedUrl: string; sourceUrl?: string }>(input: T): Promise<T> => {
+  const handle = /youtube\\.com\\/feeds\\/videos\\.xml\\?user=([^&]+)/i.exec(input.feedUrl)?.[1]
+  if (!handle || !/youtube\\.com\\/@/i.test(input.sourceUrl ?? '')) {
+    return input
+  }
+  try {
+    const res = await fetch(\`https://www.youtube.com/@\${handle}\`, {
+      redirect: 'follow',
+      signal: AbortSignal.timeout(10_000),
+      headers: { 'accept-language': 'en', cookie: 'CONSENT=YES+1', 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36' }
+    })
+    const html = await res.text()
+    const id = /"channelId":"(UC[A-Za-z0-9_-]{22})"/.exec(html)?.[1] ?? /channel_id=(UC[A-Za-z0-9_-]{22})/.exec(html)?.[1]
+    if (id) {
+      return { ...input, feedUrl: createYouTubeFeedUrl('channel_id', id) }
+    }
+  } catch {
+    // keep the handle feed
+  }
+  return input
+}
+
+export const buildFeedKey = ` },
+  { file: '/subscriptions-core/src/api.ts', find: "import { resolveFeedFromInput } from './feed-resolver'", replace: "import { resolveFeedFromInput, upgradeYouTubeHandleFeed } from './feed-resolver'" },
+  { file: '/subscriptions-core/src/api.ts', find: '  async add(input: SubscriptionCreateInput): Promise<SubscriptionWithItems> {\n    const dup', replace: '  async add(rawInput: SubscriptionCreateInput): Promise<SubscriptionWithItems> {\n    const input = await upgradeYouTubeHandleFeed(rawInput)\n    const dup' },
+  // Cookies cannot be used on the hosted servers (web-settings-store.ts forces cookiesPath empty and browserForCookies none; cookies uploads are refused),
+  // so upstream's whole cookies setup (browser extension, "read from browser", cookies file) is hidden, and the failed-download button opens the Help page instead.
+  { file: '/renderer/src/components/settings/SettingsSectionNav.tsx', find: "  { icon: Cookie, labelKey: 'settings.cookiesTab', value: 'cookies' },\n", replace: '' },
+  { file: '/renderer/src/components/settings/SettingsSectionNav.tsx', find: "values: ['metadata', 'cookies']", replace: "values: ['metadata']" },
+  { file: '/renderer/src/app-layout.tsx', find: '<CookiesSetupDialog />', replace: '{null}' },
+  { file: '/renderer/src/components/download/DownloadItem.tsx', find: /setCookieSetupRequest\(\{\s*downloadId: download\.id,\s*failureKind: cookieFailureKind\s*\}\)/, replace: `window.open('${HELP}/cookies/', '_blank', 'noopener')` },
+  { file: '/renderer/src/components/download/DownloadParseErrorBanner.tsx', find: 'setCookieSetupRequest({ failureKind: cookieFailureKind })', replace: `window.open('${HELP}/cookies/', '_blank', 'noopener')` },
+  { file: '/web/src/components/pages/settings-page.tsx', find: '\t{ icon: Cookie, labelKey: "settings.cookiesTab", value: "cookies" },\n', replace: '' },
+  { file: '/web/src/components/pages/settings-page.tsx', find: 'values: ["metadata", "cookies"]', replace: 'values: ["metadata"]' },
+  // Hydration (React #418): the web client read localStorage while rendering, so its first render differed from the server HTML for anyone with saved settings.
+  { file: '/web/src/hooks/use-web-settings.ts', find: "\tconst [settings, setSettings] = useState<WebAppSettings>(() => {\n\t\tif (typeof window === \"undefined\") {\n\t\t\treturn defaultWebSettings;\n\t\t}\n\t\treturn readWebSettings();\n\t});\n\tconst [remoteReady, setRemoteReady] = useState(false);\n\n\tuseEffect(() => {\n\t\twriteWebSettings(settings);\n\t}, [settings]);\n", replace: "\t// Start from the defaults (what the server renders) and load the saved settings after mount: reading localStorage while rendering\n\t// made the first client render differ from the server HTML (React error #418) for anyone with saved settings.\n\tconst [settings, setSettings] = useState<WebAppSettings>(defaultWebSettings);\n\tconst [localLoaded, setLocalLoaded] = useState(false);\n\tconst [remoteReady, setRemoteReady] = useState(false);\n\n\tuseEffect(() => {\n\t\tsetSettings(readWebSettings());\n\t\tsetLocalLoaded(true);\n\t}, []);\n\n\tuseEffect(() => {\n\t\tif (localLoaded) {\n\t\t\twriteWebSettings(settings);\n\t\t}\n\t}, [localLoaded, settings]);\n" },
   // VidBee Cloud / GitHub sign-in: the hosted embed has no cloud account (host/better-auth-electron-stub.mjs).
   { file: '/renderer/src/components/settings/SettingsSectionNav.tsx', find: "  { icon: UserRound, labelKey: 'settings.account.tab', value: 'account' },\n", replace: '' },
   { file: '/renderer/src/components/settings/SettingsSectionNav.tsx', find: "values: ['account', 'general']", replace: "values: ['general']" },
-  { file: '/renderer/src/router.tsx', find: "const tab = search.tab === 'mcp' ? 'advanced' : search.tab", replace: "const tab = search.tab === 'mcp' ? 'advanced' : search.tab === 'account' || search.tab === 'providers' ? 'general' : search.tab" },
+  { file: '/renderer/src/router.tsx', find: "const tab = search.tab === 'mcp' ? 'advanced' : search.tab", replace: "const tab = search.tab === 'mcp' ? 'advanced' : search.tab === 'account' || search.tab === 'providers' || search.tab === 'cookies' ? 'general' : search.tab" },
   { file: '/renderer/src/pages/Settings.tsx', find: '<AccountPanel />', replace: '{null}' },
   { file: '/renderer/src/pages/Settings.tsx', find: /<CloudTranscriptionSettings\b[\s\S]*?\/>/, replace: '{null}' },
   { file: '/renderer/src/components/settings/AiProvidersPanel.tsx', find: /<div className="space-y-2">(\s*<h3[^>]*>\s*\{t\('settings\.ai\.vidbeeCloudSection'\)\})/, replace: '<div className="space-y-2" hidden>$1' },

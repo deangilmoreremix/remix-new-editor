@@ -60,7 +60,9 @@
     "about.resources.websiteDescription": "Guides for downloads, transcripts, AI, subscriptions and more.",
     "subscriptions.rssHub.openDocs": "Open the Subscriptions guide",
     "subscriptions.rssHub.learnMore": "Read the Subscriptions guide",
-    "subscriptions.rssHub.hint": "For YouTube, paste a channel link like youtube.com/channel/UC… (links with @name are not supported yet). For other sites, use RSSHub to generate a feed.",
+    "subscriptions.rssHub.hint": "For YouTube, paste the channel link (youtube.com/@name or youtube.com/channel/UC…). For other sites, use RSSHub to generate a feed.",
+    "download.cookiesSetupNeeded": "This download needs a signed-in session, which %NAME% cannot use. The guide explains what to do instead.",
+    "download.cookiesSetupAction": "What can I do?",
     "settings.cookiesGuideDescription": "Learn why some links need a sign-in and what to do instead",
     "settings.cookiesGuideLink": "Open the guide"
   }

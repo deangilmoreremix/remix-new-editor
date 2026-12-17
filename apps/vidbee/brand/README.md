@@ -62,3 +62,10 @@ The brand layer covers the **desktop-host edition** and the **web edition** (`ap
 
 `node apps/vidbee/brand/check.mjs [--out <dir>]` runs the rebrand over the sources without building, confirms every patch
 still applies and lists every line that still contains "VidBee" (expected: the kept items above).
+
+## Behaviour patches for the hosted editions (in `PATCHES`)
+- **Cookies are hidden everywhere** (the server forces `cookiesPath` empty and `browserForCookies` to `none`, see `UPSTREAM.md`): the Home tip, the Settings -> Cookies tab (desktop and web), the "Set up cookies" dialog, and the failed-download button now opens the Help page `/cookies/` ("What can I do?").
+- **YouTube `@name` subscriptions**: `upgradeYouTubeHandleFeed` is added to `subscriptions-core/feed-resolver.ts` and called from `SubscriptionsApi.add`, so an `@name` link is stored as the channel's `channel_id` feed (upstream's `?user=name` feed is empty for handles).
+
+## Not rebranded on purpose
+`apps/extension` (the upstream browser extension that hands cookies to the local desktop app) and the Electron tray icon (`apps/desktop/resources/tray-icon.png`, `icon.png`) are not part of the hosted editions: nothing in the built apps links to the extension any more (the only reference was the Cookies setup UI, now hidden), and a server has no tray.
