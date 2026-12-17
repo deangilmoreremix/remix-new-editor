@@ -181,6 +181,56 @@ html:not([data-cc-skin]) button[style*='background: var(--cc-panel-alt)']:focus-
   box-shadow: var(--sc-ring);
 }
 
+/* Selected chip / pill (Library categories, filters): upstream paints the selected one solid white through an inline
+   style. Here "selected" is an accent border and accent text on a transparent surface, never a fill. */
+html:not([data-cc-skin]) button[style*='background: var(--cc-text)'] {
+  background: transparent !important;
+  background-image: none !important;
+  color: var(--cc-accent) !important;
+  border: 1px solid var(--sc-accent-border) !important;
+}
+html:not([data-cc-skin]) button[style*='background: var(--cc-text)']:hover {
+  border-color: var(--cc-accent) !important;
+}
+html:not([data-cc-skin]) button[style*='background: var(--cc-text)']:focus-visible { outline: none; box-shadow: var(--sc-ring); }
+
+/* Transcript toolbar (Pauses, Edit, Import SRT, Caption styles) and the Skills row actions: neutral outline. */
+html:not([data-cc-skin]) .cc-tx-btn:not(.primary):not(.active),
+html:not([data-cc-skin]) .cc-skill-actions button {
+  background: transparent !important;
+  border: 1px solid var(--sc-border) !important;
+  color: rgba(255, 255, 255, 0.75);
+  transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+html:not([data-cc-skin]) .cc-tx-btn:not(.primary):not(.active):hover:not(:disabled),
+html:not([data-cc-skin]) .cc-skill-actions button:hover:not(:disabled) {
+  background: transparent !important;
+  border-color: var(--sc-border-hover) !important;
+  color: #ffffff;
+}
+html:not([data-cc-skin]) .cc-tx-btn:focus-visible,
+html:not([data-cc-skin]) .cc-skill-actions button:focus-visible { outline: none; box-shadow: var(--sc-ring); }
+
+/* Export dialog: the selected output type, quality, resolution and frame-rate options were tinted fills.
+   Selected is an accent border and accent text on a transparent surface. */
+html:not([data-cc-skin]) .cc-export-tab.active,
+html:not([data-cc-skin]) .cc-export-seg.active {
+  background: transparent !important;
+  border: 1px solid var(--sc-accent-border) !important;
+  color: var(--cc-accent) !important;
+}
+html:not([data-cc-skin]) .cc-export-tab:not(.active):hover,
+html:not([data-cc-skin]) .cc-export-seg:not(.active):hover {
+  background: transparent !important;
+  border-color: var(--sc-border-hover) !important;
+}
+
+/* Recessed key caps (keyboard-shortcuts dialog) and the dashboard thumbnail tile are painted with the page
+   background through an inline style: keep them transparent so no button reads as a filled chip. */
+html:not([data-cc-skin]) button[style*='background: var(--cc-bg)'] {
+  background: transparent !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html:not([data-cc-skin]) .cc-modal button,
   html:not([data-cc-skin]) .cc-export-cta,
