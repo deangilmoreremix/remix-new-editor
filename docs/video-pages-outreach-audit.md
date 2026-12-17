@@ -143,7 +143,7 @@ The tracker file named in the brief (`SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_T
 | 01B | Connect the existing Video Pages template library | **Already working and proven** (test `01B`) |
 | 01C | Connect the existing Puck editor | **Already working and proven** (test `01C`) |
 | 01D | Connect the selected outreach video to Video Pages | **Already working and proven** (test `01D/01F/01H/01J`) |
-| 01E | Fix Personalized Image Designer integration | Not started |
+| 01E | Fix Personalized Image Designer integration | **Blocked** (product question below) |
 | 01F | Fix Personalized Thumbnail Designer integration | Not started |
 | 01G | Connect the existing Personalization Modal | Not started |
 | 01H | Connect approved prospect assets and variables | Not started |
@@ -173,3 +173,12 @@ The tracker file named in the brief (`SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_T
 - **Finding: already connected, in two places.** (1) The Video Pages button in the step bar passes the campaign's recording (`getResult: () => draft.video?.url`, `OutreachStudio.js:254`), so the Video Pages window opens with it as the main video (proven for 01A). (2) The campaign's own page (Page step, "Edit page", Generate): `publishCampaignPage` creates the page with `videoUrl: draft.campaign.url` (`OutreachStudio.js:3629`), the campaign's personal player, so each prospect sees their own video in the chosen design. No source change was needed.
 - **Proof:** test `01D/01F/01H/01J` in `outreach-task01.spec.js` (real Chromium, studio served from an https address because Video Pages refuses a video that is not https): after Generate, the stand-in `landing_pages` table holds one row whose `video_url` is the campaign's `/watch/<id>` player, `source.kind` is `outreach`, the design is the chosen one, and nothing was published before Generate was pressed.
 - **Not covered:** the Pages button saves a page in Video Pages with the plain recording, not the per-prospect player; that is by design (the personal video exists only after Generate). Whether the page it saves should be written back to the campaign is the open question under 01J.
+
+### 01E: the Personalized Image Designer
+
+- **Blocked on one product question; nothing was changed.** "Personalized Image" exists in this repository as a Timeline add-on (the "Personalized Image" overlay: one picture per contact, with a crop focus and a logo backing plate; `src/lib/personalization/imageStyle.js`, `src/lib/editor/addons/overlayAddons.js`, `overlayRender.js`; settings screen in `TimelineEditorPage.jsx`). There is no standalone "Personalized Image Designer" screen, and the Outreach studio does not use that add-on today: its editor can place a fixed picture, logo or sticker for everyone (`src/lib/outreach/editTools.js:190-227`), and a per-prospect website picture (`{{websiteShotUrl}}`, `editTools.js:240`), but not a different picture per prospect. The two designers Outreach does reach are the thumbnail designer (see 01F) and the Video Pages editor's picture slots (01C).
+- **The question for you:** which of these is meant by "Outreach opens the existing designer and gets the result back"?
+  1. the Timeline "Personalized Image" overlay, so an Outreach video can show a different picture per prospect (their logo, a photo of their business) inside the video; the result would come back as an overlay track on the campaign (`personalTracks`), or
+  2. a per-prospect picture for the landing page (a hero or section picture that differs per prospect), which would come back as a picture on that prospect's page, or
+  3. the thumbnail designer's picture and text overlay editor, which is already connected (01F)?
+  The answer decides which existing code is reused; a second designer is not needed in any case.
