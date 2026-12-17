@@ -18,6 +18,8 @@
 //            means "entered before accounts existed", so it is uploaded.
 //   dirty    saved here but not delivered yet (offline, signed out): uploaded next sign-in, and wins over the account.
 //   removed  cleared here but not deleted from the account yet: deleted next sign-in, and never pulled back.
+// `sv_keys_sync` is shared by every tab, but each tab also holds its own copy of the keys (memory and tab storage), so a
+// tab remembers which account ITS copy was reconciled with and re-reads the shared copy when that differs (see reconcile).
 import { apiKeyManager, KEY_STORAGE } from './apiKeyManager.js';
 import { getClerkSessionToken, getClerkUserId } from './supabase.js';
 
@@ -79,21 +81,34 @@ const enqueue = (task) => {
 
 // ---- the remote apiKeyManager mirrors to ------------------------------------
 
+// The account this tab's own copy of the keys was last reconciled with ('' until the first sync).
+let tabOwner = '';
+
+// The latest local change (save or removal) per provider in this tab. A request that finishes after a newer change was
+// made has not delivered what is on screen, so it must not mark the provider as delivered.
+const revision = {};
+const bump = (kind) => (revision[kind] = (revision[kind] || 0) + 1);
+
 function saveRemote(kind, key) {
+  const mine = bump(kind);
   updateState((s) => { s.dirty.add(kind); s.removed.delete(kind); });
   return enqueue(async () => {
     const uid = getClerkUserId();
     if (!uid) return; // signed out: it stays `dirty` and goes up at the next sign-in
     const owner = loadState().owner;
     if (owner && owner !== uid) return; // this browser's keys are someone else's until the sign-in sync has run
+    if (revision[kind] !== mine) return; // replaced or removed while waiting: the newer change is queued behind this one
     try {
       await api('PUT', { body: { provider: kind, key } });
+      if (revision[kind] !== mine) return; // a newer change was made during the request: it stays `dirty` until delivered
       updateState((s) => { s.dirty.delete(kind); s.synced.add(kind); s.owner = uid; });
+      tabOwner = uid;
     } catch { /* stays `dirty`: retried at the next sign-in */ }
   });
 }
 
 function removeRemote(kind) {
+  bump(kind);
   updateState((s) => { s.dirty.delete(kind); s.synced.delete(kind); s.removed.add(kind); });
   return enqueue(async () => {
     if (!getClerkUserId()) return; // stays `removed`: deleted from the account at the next sign-in
@@ -139,7 +154,14 @@ async function reconcile(userId) {
     // Keys left in this browser by another account: they are not this person's, so they neither stay nor go up.
     for (const kind of PROVIDERS) await apiKeyManager.applyRemoteKey(kind, null);
     state = { owner: userId, synced: [], dirty: [], removed: [] };
+  } else if (tabOwner !== userId) {
+    // `state.owner` is shared by every tab, but each tab also keeps its own copy of the keys (memory and tab storage). If
+    // another tab already switched this browser to this account it cleared the previous account's keys from the shared
+    // storage and recorded the new owner, which makes the check above pass here while THIS tab still holds the previous
+    // account's keys. Read the shared copy again so those keys are never taken for this account's and uploaded to it.
+    for (const kind of PROVIDERS) apiKeyManager.dropTabCopy(kind);
   }
+  tabOwner = userId;
   const synced = new Set(state.synced);
   const dirty = new Set(state.dirty);
   const removed = new Set(state.removed);

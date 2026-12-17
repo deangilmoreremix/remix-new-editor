@@ -93,6 +93,22 @@ export class ApiKeyManager {
         return key ? this._setKeyFor(kind, key, true, { fromRemote: true }) : this._clearKeyFor(kind, { fromRemote: true });
     }
 
+    /**
+     * Forget THIS tab's own copy of a key (memory and tab storage) so the next read comes from the shared copy again.
+     * Used when another tab may have changed which account the saved keys belong to. The shared copy is untouched.
+     */
+    dropTabCopy(kind) {
+        if (!KEY_STORAGE[kind]) return;
+        this._cache[kind].key = null;
+        this._cache[kind].hash = null;
+        try {
+            sessionStorage.removeItem(KEY_STORAGE[kind]);
+            sessionStorage.removeItem(KEY_HASH_STORAGE[kind]);
+        } catch {
+            // Storage may be disabled.
+        }
+    }
+
     getKeyFor(kind) { return KEY_STORAGE[kind] ? this._getKeyFor(kind) : null; }
 
     async _setKeyFor(kind, key, persist = true, { fromRemote = false } = {}) {

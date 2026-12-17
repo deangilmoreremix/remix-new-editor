@@ -15,12 +15,16 @@ const OPENAI = 'sk-openai-cccccccccc';
 let server;
 let calls;
 let failing;
+// Per-request controls: `hold` delays a PUT until released, `failPut` makes matching PUTs fail.
+let hooks;
 const fetchStub = async (url, init = {}) => {
   const method = init.method || 'GET';
   const provider = new URL(url, 'http://x').searchParams.get('provider');
-  calls.push({ method, provider, body: init.body ? JSON.parse(init.body) : undefined });
+  const sent = init.body ? JSON.parse(init.body) : undefined;
+  calls.push({ method, provider, body: sent });
   const res = (status, data) => ({ ok: status < 300, status, json: async () => data });
-  if (failing) return res(500, { error: 'failed' });
+  if (method === 'PUT' && hooks.hold) { const gate = hooks.hold; hooks.hold = null; await gate; }
+  if (failing || (method === 'PUT' && hooks.failPut?.(sent))) return res(500, { error: 'failed' });
   const mine = (server[uid] ||= {});
   if (method === 'GET') return res(200, { available: server.__available !== false, keys: { ...mine }, unreadable: server.__unreadable || [] });
   if (method === 'PUT') { const b = JSON.parse(init.body); mine[b.provider] = b.key; return res(200, { saved: true }); }
@@ -36,7 +40,7 @@ const flush = async () => { for (let i = 0; i < 10; i++) await new Promise((r) =
 
 beforeEach(async () => {
   localStorage.clear(); sessionStorage.clear();
-  uid = 'user_a'; server = {}; calls = []; failing = false;
+  uid = 'user_a'; server = {}; calls = []; failing = false; hooks = {};
   vi.stubGlobal('fetch', vi.fn(fetchStub));
   vi.resetModules();
   ({ apiKeyManager: manager } = await import('../apiKeyManager.js'));
@@ -159,6 +163,34 @@ describe('signing in', () => {
     expect(manager.getOpenAIKey()).toBeNull(); // user_a's openai key is gone from this browser ...
     expect(server.user_b).toEqual({ muapi: KEY_B }); // ... and was never uploaded to user_b
     expect(server.user_a).toEqual({ muapi: KEY_A, openai: OPENAI }); // user_a's account still has it
+  });
+
+  it("does not upload one person's keys from a second tab that still holds them (another tab already switched the account)", async () => {
+    // This tab synced as user_a and holds the key in memory and tab storage.
+    await manager.setMuapiKey(KEY_A); await flush();
+    expect(server.user_a).toEqual({ muapi: KEY_A });
+    // Meanwhile the OTHER tab saw user_b sign in: it cleared user_a's keys from the shared storage and recorded user_b.
+    localStorage.removeItem('muapi_key'); localStorage.removeItem('muapi_key_hash');
+    localStorage.setItem('sv_keys_sync', JSON.stringify({ owner: 'user_b', synced: [], dirty: [], removed: [] }));
+    uid = 'user_b'; server.user_b = {}; calls = [];
+    await settle();
+    expect(server.user_b).toEqual({}); // user_a's key never reached user_b's account
+    expect(calls.filter((c) => c.method === 'PUT')).toEqual([]);
+    expect(manager.getMuapiKey()).toBeNull();
+  });
+
+  it('keeps a newer save that has not been delivered when an older save finishes (and the newer one then fails)', async () => {
+    let release;
+    hooks.hold = new Promise((r) => { release = r; }); // the first PUT stays in flight
+    hooks.failPut = (body) => body.key === KEY_B; // the second PUT fails
+    await manager.setMuapiKey(KEY_A);
+    await manager.setMuapiKey(KEY_B);
+    release(); await flush();
+    expect(server.user_a).toEqual({ muapi: KEY_A }); // only the older key reached the account so far
+    hooks = {};
+    await settle();
+    expect(manager.getMuapiKey()).toBe(KEY_B); // the account's older key does not overwrite the newer local one
+    expect(server.user_a).toEqual({ muapi: KEY_B });
   });
 
   it('does nothing without a user id', async () => {
