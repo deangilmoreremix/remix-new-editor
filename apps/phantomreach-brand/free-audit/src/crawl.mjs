@@ -64,7 +64,7 @@ function pickLinks(home, limit) {
 const isHtml = (res) => /html/i.test(String(res.headers['content-type'] || '')) || (!res.headers['content-type'] && /<html|<!doctype/i.test(res.text.slice(0, 500)));
 
 function asPage(res) {
-  return { url: res.url, status: res.status, headers: res.headers, ms: res.ms, bytes: res.body.length, truncated: res.truncated, chain: res.chain, certError: res.certError, html: res.text, $: cheerio.load(res.text) };
+  return { url: res.url, status: res.status, headers: res.headers, ms: res.ms, bytes: res.body.length, truncated: res.truncated, chain: res.chain, certError: res.certError, html: res.text, document: true, $: cheerio.load(res.text) };
 }
 
 /** Fetches the homepage and up to maxPages - 1 more pages. Throws FetchError when the homepage cannot be fetched. */

@@ -4,7 +4,8 @@ import { after, before, describe, it } from 'node:test';
 import { gradeOf, normalizeUrl, runAudit } from '../src/audit.mjs';
 import { domain } from '../src/checks/domain.mjs';
 import { parseRobots, parseSitemap } from '../src/crawl.mjs';
-import { flesch, topKeywords } from '../src/util.mjs';
+import * as cheerio from 'cheerio';
+import { flesch, pageText, topKeywords, wordsOf } from '../src/util.mjs';
 import { bareSite, goodSite, listen } from './fixture.mjs';
 
 const NOW = Date.parse('2026-06-01T12:00:00Z');
@@ -158,6 +159,39 @@ describe('pages that answered with an error are not measured as the site\'s cont
       assert.match(texts(r, 'content'), /\d+ pages? answered with an error or a refusal, so (its|their) text was left out/); // the fixture's /blog/ is a 404 too
       assert.equal(find(r, 'conversion').findings.some((x) => /A form is available/.test(x.text)), find(alone, 'conversion').findings.some((x) => /A form is available/.test(x.text)), 'a form on an error page is not the site\'s form');
     }
+  });
+});
+
+describe('empty pages and minified markup are measured as what they are', () => {
+  const homeBody = '<html><head><title>Plumbing in Springfield</title></head><body><h1>Plumbing in Springfield</h1><p>' + 'We repair pipes, fit boilers and clear drains across the town with fast friendly service. '.repeat(30) + '</p><a href="/contact">Contact us</a></body></html>';
+  const run = async (contact) => {
+    const { server, port } = await listen((p) => http.createServer((req, res) => {
+      const path = new URL(req.url, `http://127.0.0.1:${p}`).pathname;
+      if (path === '/') { res.writeHead(200, { 'content-type': 'text/html' }); return res.end(homeBody); }
+      if (path === '/contact' && contact) return contact(res);
+      res.writeHead(404, { 'content-type': 'text/html' }); return res.end('<h1>Not found</h1>');
+    }).listen(p, '127.0.0.1'));
+    try { return await runAudit(`http://127.0.0.1:${port}/`, { ...fakes, allowPrivate: ['127.0.0.1'] }); } finally { server.close(); }
+  };
+
+  it('a page that answers 200 with an empty HTML body counts as a page with no words, while a failed or non-HTML answer does not', async () => {
+    const empty = await run((res) => { res.writeHead(200, { 'content-type': 'text/html' }); res.end(''); });
+    assert.match(texts(empty, 'content'), /warn: 1 of 2 pages checked have fewer than 150 words/, texts(empty, 'content'));
+    assert.doesNotMatch(texts(empty, 'content'), /Every page checked has a healthy amount of text/);
+    const pdf = await run((res) => { res.writeHead(200, { 'content-type': 'application/pdf' }); res.end(''); });
+    assert.doesNotMatch(texts(pdf, 'content'), /fewer than 150 words/, 'a file that is not HTML is not a thin page');
+    const broken = await run((res) => { res.writeHead(500, { 'content-type': 'text/html' }); res.end(''); });
+    assert.doesNotMatch(texts(broken, 'content'), /fewer than 150 words/, 'a failed request is not a thin page');
+  });
+
+  it('keeps the words of neighbouring blocks, list items, cells and line breaks apart', () => {
+    const words = (html) => wordsOf(pageText(cheerio.load(`<html><body>${html}</body></html>`))).length;
+    assert.equal(words('<h1>Our services</h1>' + '<ul>' + '<li>Plumbing</li>'.repeat(160) + '</ul>'), 162);
+    assert.equal(words('<p>Call today</p><p>for a quote</p>'), 5);
+    assert.equal(words('Open daily<br>Closed Sunday<br/>Call us'), 6);
+    assert.equal(words('<table><tr><td>Boiler</td><td>Service</td></tr></table>'), 2);
+    assert.equal(words('<p>Free <b>Plum</b>bing <em>quotes</em></p>'), 3, 'inline markup inside a word must not split it');
+    assert.equal(pageText(cheerio.load('<body><p>a</p><script>var x</script><nav>menu</nav><p>b</p></body>')), 'a b');
   });
 });
 
