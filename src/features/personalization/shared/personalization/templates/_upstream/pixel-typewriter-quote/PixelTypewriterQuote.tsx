@@ -15,6 +15,8 @@
 //   upstream : } from "../../pixel-kit";
 //   this copy: } from "../pixel-kit";
 // No other byte of the upstream body differs.
+// EDITED COPY (slice designs4, hash re-pinned on purpose): the internal canvas height is derived from the frame (tallCanvasHeight), so taller
+// frames (9:16, 4:5, 1:1, 4:3) get more rows instead of a letterbox; at 16:9 the height is the original 270 and nothing else changes.
 // ---------------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2026 Trimora Inc.
 // SPDX-License-Identifier: MIT
@@ -25,17 +27,17 @@
 // pure-deterministic. Distinct from a system-font typewriter: the glyphs ARE rect bitmaps (font.ts).
 // Horizontal 480x270 (lyric card / quote-of-the-day / kinetic-type intro).
 import React from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import {
   PixelStage, PixelDither, CrtScanlines, CrtVignette, CrtNoise,
-  layoutText, GLYPH_W, GLYPH_H, lerpRGB, rgb, type RGB,
+  layoutText, GLYPH_W, GLYPH_H, lerpRGB, rgb, tallCanvasHeight, type RGB,
 } from "../pixel-kit";
 
 export const FPS = 30;
 export const DURATION_FRAMES = 180;
 
 const IW = 480;
-const IH = 270;
+const IH0 = 270;
 const snap = (n: number) => Math.round(n);
 
 export type PixelTypewriterQuoteProps = {
@@ -102,6 +104,9 @@ export const PixelTypewriterQuote: React.FC<PixelTypewriterQuoteProps> = ({
   quote, attribution, backgroundColor, inkColor, accentColor, cps,
 }) => {
   const frame = useCurrentFrame();
+  // Tall frames: the canvas gains rows (no letterbox) and the text block stays vertically centred. 16:9 and wider: IH = 270, unchanged.
+  const { width: VW, height: VH } = useVideoConfig();
+  const IH = tallCanvasHeight(IW, IH0, VW, VH);
   const bg = hexToRgb(backgroundColor);
   const ink = hexToRgb(inkColor);
   const accent = hexToRgb(accentColor);

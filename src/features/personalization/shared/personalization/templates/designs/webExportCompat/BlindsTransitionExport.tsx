@@ -16,6 +16,20 @@ export interface BlindsExportScene {
   content?: React.ReactNode
 }
 
+/**
+ * Slice designs4: on the frames where the perspective had to be weakened (to `weakened` px, 0 = none) the slat's projected height was a few
+ * pixels short of the preview's (the bottom edge of the turned slat is `h sin a` nearer the viewer, so its projected height is
+ * `h cos a / (1 - h sin a / P)`). This is the ratio between the height under the design's perspective and under the weakened one; written
+ * as a `scaleY` applied last, about the slat's top edge, it restores the projected height (the width keystone is left as weakened).
+ */
+export function slatHeightRatio(angleDeg: number, slatHeight: number, designPerspective: number, weakened: number): number {
+  const lift = slatHeight * Math.sin((angleDeg * Math.PI) / 180)
+  const design = 1 - lift / Math.max(1, designPerspective)
+  const flat = weakened > 0 ? 1 - lift / weakened : 1
+  if (!(design > 0.05) || !(flat > 0.05)) return 1
+  return Math.round((flat / design) * 1e4) / 1e4
+}
+
 export const BlindsTransitionExport: React.FC<{
   backgroundColor: string
   blindCount: number
@@ -35,7 +49,8 @@ export const BlindsTransitionExport: React.FC<{
       {Array.from({ length: blindCount }).map((_, i) => {
         const delay = i * 3
         const rotation = interpolate(frame, [fps * 0.5 + delay, fps * 1.5 + delay], [0, 90], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
-        const { transform } = rotateYForWebRenderer({ axis: 'x', angle: rotation, perspective: perspectivePx, frame: { width, height }, transformOrigin: { x: width / 2, y: i * slatHeight } })
+        const rotated = rotateYForWebRenderer({ axis: 'x', angle: rotation, perspective: perspectivePx, frame: { width, height }, transformOrigin: { x: width / 2, y: i * slatHeight } })
+        const transform = rotated.flattened ? `scaleY(${slatHeightRatio(rotation, slatHeight, perspectivePx, rotated.perspective)}) ${rotated.transform}` : rotated.transform
         return (
           <div
             key={i}

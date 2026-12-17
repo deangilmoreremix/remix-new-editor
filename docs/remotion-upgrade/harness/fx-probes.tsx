@@ -419,3 +419,34 @@ D2.push(
   { id: 'd2-gt-shadow-solid', label: 'solid white text + the same text-shadow', group: 'designs2', Component: () => <GText shadow="0 0 16px #28c98b55" fill="#ffffff" extra={{ backgroundImage: 'none' }} /> },
 )
 PROBES.push(...D2)
+
+// ---- Slice designs4: how does the web renderer apply opacity to an <svg> element? (cause of the camera-shake / thinking-bubble differences) ----
+const SvgOp: React.FC<{ mode: 'svg' | 'g' | 'stroke' | 'div' | 'svgTransform' | 'svgNoChild' }> = ({ mode }) => {
+  const o = 0.5
+  const body = (
+    <>
+      <rect x={40} y={40} width={160} height={120} fill="#000" />
+      <circle cx={300} cy={100} r={60} fill="#000" />
+      <line x1={400} y1={40} x2={600} y2={160} stroke="#000" strokeWidth={12} />
+    </>
+  )
+  const wrap = (kids: React.ReactNode, style?: React.CSSProperties) => <svg width={640} height={360} viewBox="0 0 640 360" style={{ position: 'absolute', inset: 0, ...style }}>{kids}</svg>
+  return (
+    <AbsoluteFill style={{ background: '#ffffff' }}>
+      {mode === 'svg' && wrap(body, { opacity: o })}
+      {mode === 'svgTransform' && wrap(body, { opacity: o, transform: 'translateY(10px)' })}
+      {mode === 'g' && wrap(<g opacity={o}>{body}</g>)}
+      {mode === 'stroke' && wrap(<g fillOpacity={o} strokeOpacity={o}>{body}</g>)}
+      {mode === 'div' && <div style={{ position: 'absolute', inset: 0, opacity: o }}>{wrap(body)}</div>}
+      {mode === 'svgNoChild' && wrap(<rect x={40} y={40} width={160} height={120} fill="#000" />, { opacity: o })}
+    </AbsoluteFill>
+  )
+}
+PROBES.push(
+  { id: 'd4-svgop-svg', label: 'svg element opacity .5 (rect+circle+line, black on white)', group: 'designs4', Component: () => <SvgOp mode="svg" /> },
+  { id: 'd4-svgop-svg-transform', label: 'svg element opacity .5 + translateY', group: 'designs4', Component: () => <SvgOp mode="svgTransform" /> },
+  { id: 'd4-svgop-g', label: 'g opacity .5 wrapping the same shapes', group: 'designs4', Component: () => <SvgOp mode="g" /> },
+  { id: 'd4-svgop-strokeop', label: 'fill-opacity / stroke-opacity .5 on a g', group: 'designs4', Component: () => <SvgOp mode="stroke" /> },
+  { id: 'd4-svgop-div', label: 'div opacity .5 wrapping the svg', group: 'designs4', Component: () => <SvgOp mode="div" /> },
+  { id: 'd4-svgop-single', label: 'svg element opacity .5, one rect only', group: 'designs4', Component: () => <SvgOp mode="svgNoChild" /> },
+)

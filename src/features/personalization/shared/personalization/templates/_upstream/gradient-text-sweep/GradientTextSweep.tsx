@@ -169,8 +169,34 @@ export const GradientTextSweep: React.FC<GradientTextSweepProps> = ({
         }}
       >
         <ExportGroupMarker />
+        {exportCompat ? (
+          // ADDED (export only): the renderer paints a `text-shadow` on this gradient-clipped text with the glyph colours (a pale halo
+          // instead of the accent glow; measured 2.24 % vs 0.35 % without it), so the glow is a blurred accent copy of the headline behind it.
+          <span
+            data-export-glow=""
+            aria-hidden
+            style={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: 0,
+                            fontSize,
+              fontWeight: 800,
+              letterSpacing: Math.round(fontSize * 0.01),
+              lineHeight: 1,
+              textAlign: "center",
+              color: `${accentColor}55`,
+              filter: `blur(${Math.round(fontSize * 0.09)}px)`,
+            }}
+          >
+            {title}
+          </span>
+        ) : null}
+
         <span
+          data-gts-title=""
           style={{
+            ...(exportCompat ? { position: "relative" as const } : null),
             fontSize,
             fontWeight: 800,
             letterSpacing: Math.round(fontSize * 0.01),
@@ -181,7 +207,7 @@ export const GradientTextSweep: React.FC<GradientTextSweepProps> = ({
             WebkitBackgroundClip: "text",
             backgroundClip: "text",
             WebkitTextFillColor: sheen ? "transparent" : textColor,
-            textShadow: `0 0 ${Math.round(fontSize * 0.18)}px ${accentColor}55`,
+            textShadow: exportCompat ? undefined : `0 0 ${Math.round(fontSize * 0.18)}px ${accentColor}55`,
           }}
         >
           {title}
@@ -201,6 +227,7 @@ export const GradientTextSweep: React.FC<GradientTextSweepProps> = ({
 
         {sub.length > 0 ? (
           <span
+            data-gts-sub=""
             style={{
               marginTop: Math.round(fontSize * 0.22),
               fontSize: subFontSize,

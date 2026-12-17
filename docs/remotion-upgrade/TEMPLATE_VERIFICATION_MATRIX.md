@@ -22,10 +22,10 @@ The historical figures in the brief (689 / 159 / 32 / 64 / 131) do not match the
 
 | Cases of 1752 | Before | After |
 |---|---|---|
-| pass | 1652 | **1689** |
+| pass | 1652 | **1752** (slice designs4) |
 | fail | 37 | **0** |
-| blocked (design declares the aspect unsupported, not rendered) | 63 | **63** |
-| design x aspect pass / fail / blocked | 546 / 17 / 21 | 563 / 0 / 21 |
+| blocked (design declares the aspect unsupported, not rendered) | 63 | **0** (slice designs4) |
+| design x aspect pass / fail / blocked | 546 / 17 / 21 | 584 / 0 / 0 (slice designs4) |
 
 Before = the first run of this document (6 assertions). After = this run with the same assertions plus token substitution, and with the audit corrections listed under "How the 37 failures were resolved". The "after" run therefore checks MORE than the "before" run; the pass count is not a like-for-like comparison of the same assertions on the same samples.
 
@@ -42,7 +42,7 @@ Before failures by design: `rve-popping-text` 3, `shatter-reveal` 12, `community
 - **146 of 146 designs (all of them), x 4 aspects x 3 data sizes (short / medium / very long business data) = 1752 cases**, 372 s wall time (re-run of slice designs3; earlier runs 348 s and 427 s) (3 parallel pages).
 - Each case mounts the design in the production `PersonalizationComposition` inside the production Remotion `Player` (preview), measures every visible text node with DOM Range rects, then takes the production export still (`captureCompositionFrame`, `@remotion/web-renderer`) and decodes it. A design is sampled at its rest frame (poster frame, else 70% of its animation; transitions at 30% while the cover is drawn; scenes at 60% of their window).
 - Assertions: (1) renders non-empty (real export still differs from the empty frame); (2) tokens resolved (no {{ }} / undefined / null / NaN text); (3) no visible text line outside the frame (DOM Range rects, clipped by overflow ancestors, persistent over frame +-10); (4) no text cut off by its own container for >=35% of the line (persistent); (5) business name not drawn twice as a whole word (glow stacks at one rectangle, handles and domains excluded); (6) export still has the composition size; (7) token substitution: a supplied value reaches the drawn text (designs with textSlots: [] exempt); (8) gallery (per slot overlay / intro / outro, real DesignGallery): the design is listed in the correct selector group (overlay never lists scenes; intro/outro list scenes under Full-screen scenes and the rest under On your brand color); (9) gallery: the design thumbnail mounts with content, no unresolved token, non-zero size.
-- Case results: **1689 pass, 0 fail, 63 blocked** (blocked = the design declares it does not support that aspect, `aspectRatios`; those cases were not rendered). Per design x aspect: 563 pass, 0 fail, 21 blocked.
+- Case results (slice designs4 re-run: **1752 pass, 0 fail, 0 blocked**, 669 s; the line that follows is the older slice-tplfix result): **1689 pass, 0 fail, 63 blocked** (blocked = the design declares it does not support that aspect, `aspectRatios`; those cases were not rendered). Per design x aspect: 563 pass, 0 fail, 21 blocked.
 - 316 warnings (text that only crosses the frame edge while it animates, graphic-only frames with no text) are kept in the JSON; they do not fail a case.
 
 ## Slice designs2: re-run, thumbnail pixels and animated preview
@@ -62,6 +62,10 @@ Audit gaps closed (script `harness/thumb-pixels.mjs`, data `evidence/designs2/th
 
 - **Thumbnail pixel check.** The real `DesignGallery` (overlay slot, 134 cards; the DOM check of every card reports 0 failures) was mounted; 30 cards spread evenly over the gallery were screenshotted (the thumbnail box, still frame) and the pixels analysed: luminance standard deviation above 3, more than 8 distinct colours and more than 3% of pixels away from the placeholder colour. Result: **30 of 30 non-blank** (luminance std-dev 19.6 to 68.9, 82 to 487 distinct colours). This is a sample of 30 of 134 overlay cards, not all of them; the intro/outro slot galleries were checked by DOM only.
 - **Animated preview works.** For the same 30 cards the mouse was moved onto the card (the gallery plays only the hovered card) and the thumbnail was screenshotted at about 350 ms and again at about 950 ms. Result: **30 of 30 animate** (hover frame differs from the still frame by 7.3 to 98.6% of pixels, and the two hover frames differ from each other by 0 to 97.8%; "Film Grain" differs between the still and the hover but its two hover frames are identical 0.00%, so for that card the movement was seen between still and hover only). "Animates" means pixels changed over time; it does not judge whether the motion looks good.
+
+## Slice designs4: the 63 blocked cases are now rendered and pass
+
+Full re-run of the 1752-case audit after nine designs were made responsive and declared for all four shapes (`harness/audit-templates.mjs --workers 3`, 669 s, 3 workers, raw `evidence/designs4/template-audit-raw.json.gz`): **1752 pass, 0 fail, 0 blocked**; design x aspect 584 pass, 0 fail, 0 blocked; 346 warnings (text crossing the frame edge only while it animates, graphic-only frames), all kept in the raw JSON. The rows of the nine designs in the table below now read pass for every shape. The nine: `four-tone-mono-titler`, `pixel-typewriter-quote`, `pixel-mosaic-transition`, `pourover-drip-fill-gauge`, `pixel-candlestick-ohlc`, `slide-wipe`, `ink-spread-transition`, `brito-line-chart`, `brito-promo`. What changed per design and the stills are in `slice-designs4.md`. As before the audit asserts DOM and export-still properties, not preview-vs-export parity (parity of the nine at 9:16, 1:1 and 4:5 is measured separately in the same document). 4:3 and 21:9 were run for the nine designs as well: 54 pass, 0 fail.
 
 ## Slice designs3: re-run after the opacity-group, headline-cap and animated-WebP changes, thumbnails of every card, and the 63 blocked cases
 
@@ -143,17 +147,17 @@ Rule checked: the overlay selector lists no scene (146 designs - 12 scenes = 134
 | `split-screen` | full-scene | pass | pass | pass | pass |
 | `community-chat` | full-scene | pass | pass | pass | pass |
 | `pencil-draw` | full-scene | pass | pass | pass | pass |
-| `four-tone-mono-titler` | full-scene | pass | blocked | pass | blocked |
-| `pixel-typewriter-quote` | full-scene | pass | blocked | pass | blocked |
-| `pixel-mosaic-transition` | transition | pass | blocked | pass | blocked |
-| `pourover-drip-fill-gauge` | data-visualization | pass | blocked | pass | blocked |
-| `pixel-candlestick-ohlc` | data-visualization | pass | blocked | pass | blocked |
+| `four-tone-mono-titler` | full-scene | pass | pass | pass | pass |
+| `pixel-typewriter-quote` | full-scene | pass | pass | pass | pass |
+| `pixel-mosaic-transition` | transition | pass | pass | pass | pass |
+| `pourover-drip-fill-gauge` | data-visualization | pass | pass | pass | pass |
+| `pixel-candlestick-ohlc` | data-visualization | pass | pass | pass | pass |
 | `pixel-waterfall-cycle` | full-scene | pass | pass | pass | pass |
 | `card-flip-transition` | transition | pass | pass | pass | pass |
 | `transition-circle-wipe` | transition | pass | pass | pass | pass |
-| `ink-spread-transition` | transition | pass | blocked | blocked | blocked |
+| `ink-spread-transition` | transition | pass | pass | pass | pass |
 | `flip-page-transition` | transition | pass | pass | pass | pass |
-| `slide-wipe` | transition | pass | blocked | pass | blocked |
+| `slide-wipe` | transition | pass | pass | pass | pass |
 | `whip-pan` | transition | pass | pass | pass | pass |
 | `camera-shake` | transition | pass | pass | pass | pass |
 | `line-chart-anim` | data-visualization | pass | pass | pass | pass |
@@ -170,9 +174,9 @@ Rule checked: the overlay selector lists no scene (146 designs - 12 scenes = 134
 | `brito-lower-thirds` | lower-third | pass | pass | pass | pass |
 | `brito-kinetic-text` | animated-headline | pass | pass | pass | pass |
 | `brito-bar-chart-race` | data-visualization | pass | pass | pass | pass |
-| `brito-line-chart` | data-visualization | pass | blocked | blocked | blocked |
+| `brito-line-chart` | data-visualization | pass | pass | pass | pass |
 | `brito-captioned-short` | animated-headline | pass | pass | pass | pass |
-| `brito-promo` | full-scene | pass | blocked | blocked | blocked |
+| `brito-promo` | full-scene | pass | pass | pass | pass |
 | `rve-logo-fade-reveal` | logo-reveal | pass | pass | pass | pass |
 | `rve-logo-glitch-reveal` | logo-reveal | pass | pass | pass | pass |
 | `rve-logo-scale-rotate` | logo-reveal | pass | pass | pass | pass |

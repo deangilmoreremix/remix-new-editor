@@ -124,6 +124,50 @@ Samples are 12 frames per design, not every frame.
 
 Also found and fixed: social-reel's invented "318" comment count (hidden in the preview by `visibility: hidden` on a scoped selector) was DRAWN in the export, because the renderer ignores `visibility`; the rule now also sets `opacity: 0` and a transparent colour. Verified in the export still.
 
+## Slice designs4: the 16 designs that were still 1.09 to 3.03%, causes proven with probes
+
+Method: `harness/tplfix-compare.mjs <out> <ids> --n 12 --span full` (real preview screenshot vs real `captureCompositionFrame`, 12 frames over the whole clip, same metric as before: a pixel differs when the summed RGB difference is above 40). Each cause below was isolated with a probe (a one-element change, or the `harness/fx-probes.tsx` group `designs4`, `d4-svgop-*`) before the fix. Raw numbers: `evidence/designs4/compare-16-*.json`.
+
+New proven renderer facts (all measured in Chromium):
+
+| Technique | Browser | Web renderer 4.0.540 | Handling |
+|---|---|---|---|
+| `opacity` on an inline `<svg>` element | applied once | applied TWICE (opacity 0.5 exports as 0.25; probes `d4-svgop-svg`, `-svg-transform`, `-single`; `opacity` on a `<g>`, `fill-opacity`, `stroke-opacity` and on a wrapper `div` are exact: `-g`, `-strokeop`, `-div`) | `compensateSvgOpacity` in `ExportOpacityGroups` writes sqrt(opacity) on every svg element, export only; camera-shake passes the opacity to `stroke-opacity` instead |
+| Stylesheet rules that target elements inside an `<svg>` (`svg text { font-size }`) | applied | not applied (the svg is serialised alone), presentation attributes are | `ExportSvgAttributes` writes the attributes (neon-sign) |
+| `box-shadow` spread radius | drawn | ignored (known), the blur is drawn | pulsing-text draws the halo as an SVG circle in the export |
+| `text-shadow` on a `background-clip: text` (transparent fill) headline | accent glow | drawn with the glyph colours (pale halo, 2.24% vs 0.35% with no shadow) | gradient-text-sweep draws the glow as a blurred accent copy behind the headline, export only |
+| `text-shadow` | drawn once | density about 1.9x at the soft edge (rve-image-comparison-slider label) | export uses alpha a with 1-(1-a)^2 = original |
+| `filter` plus `clip-path` on one element | filter, then clip | clip, then filter (the drop shadow is cut off) | brito-logo-intro: clip on an outer element, filter on the inner |
+| Element with `opacity` and `filter: blur()` | sigma as written | the blur is about sqrt(2) times wider (probe by factor: 1.0 gives 1.71%, 0.7 gives 0.00% at frame 19 of logo-blur-reveal; the reason is not isolated, the factor is empirical) | logo-blur-reveal: export blur = blur x scale / sqrt(2) |
+| `radial-gradient(circle at X% Y%)` off centre | drawn | nothing (known) | helper `offCenterRadial` now also used by brito-logo-intro |
+| Scaled content in an `overflow: hidden` frame that has a `border` and a radius | content clipped to the padding box | content clipped to the border box, painted over the border (1-3 px ring, 1.5%) | rve-image-zoom-reveal redraws the border on top, export only |
+| `z-index: 1` on an element inside an absolutely positioned clip-path layer | above the layer's siblings | painted in document order | rve-image-comparison-slider draws the lifted label once more after the clipped layer, export only |
+| Pictures that are SVG files, drawn scaled (rve-ken-burns, rve-zoom-pulse, rve-image-comparison-slider) | re-rasterised crisp at every scale | drawn as one bitmap and scaled | not a code defect: the harness fixtures are SVG pictures. With PNG pictures the same two designs measure 0.00% at all 12 frames (`--raster 1`). Customer SVG logos/pictures would show up to about 1.2% glyph-edge outlines |
+| Weakened 3D perspective (rve-blinds-transition) | slats keep the design height | slats come out short | `slatHeightRatio` scaleY on the flattened slats |
+
+Result, worst of 12 frames, 16:9 (before is from `evidence/designs3/compare-all-full12-after.json`; after with the default SVG test pictures / with PNG test pictures):
+
+| Design | Before | After (SVG pictures) | After (PNG pictures) | Cause |
+|---|---|---|---|---|
+| camera-shake | 3.03 | 0.93 | 0.93 | svg opacity squared (rays) |
+| thinking-bubble | 1.48 | 0.01 | 0.01 | svg opacity squared |
+| neon-sign | 1.21 | 0.01 | 0.01 | svg-internal CSS not exported |
+| rve-pulsing-text | 2.18 | 0.67 | 0.67 | box-shadow spread ignored |
+| rve-blinds-transition | 1.91 | 0.60 | 0.59 | short slats |
+| brito-logo-intro | 2.10 | 0.03 | 0.04 | off-centre gradient, filter/clip order |
+| scene-gradient-text-sweep | 2.85 | 0.40 | 0.39 | text-shadow with gradient text |
+| gradient-text-sweep | 2.24 | 0.47 | 0.47 | text-shadow with gradient text |
+| rve-image-zoom-reveal | 1.66 | 0.72 | 0.15 | border painted under clipped content |
+| rve-image-comparison-slider | 1.61 | 1.07 | 0.54 | lifted label, text-shadow x1.9, SVG pictures |
+| logo-blur-reveal | 1.71 | 0.01 | 0.01 | blur width (empirical sqrt(2)) |
+| rve-ken-burns | 1.25 | 1.25 | 0.00 | SVG picture re-raster limitation |
+| rve-zoom-pulse | 1.09 | 1.09 | 0.00 | SVG picture re-raster limitation |
+| scene-shatter-reveal | 1.27 | 1.27 | 1.27 | not fixed (below) |
+| rve-rotating-carousel | 1.15 | 1.16 | 1.15 | not fixed (below) |
+| shatter-reveal | 1.09 | 1.09 | 1.09 | not fixed (below) |
+
+Not fixed and why: shatter-reveal / scene-shatter-reveal (36 rotated, clipped fragments): the whole residual is a hairline along fragment and glyph edges (anti-aliasing of rotated polygon clips; the difference image is edge-only), no area differs. rve-rotating-carousel frames 6 and 43: in the difference image the second card's text and picture are drawn over the front card in the export (a draw-order difference of the 3D carousel; this reading comes from the images, it was not isolated with a probe); not attempted.
+
 ## Not fixed (remaining, honest list)
 
 - **Nothing is above 5% in the sampled frames.** Sampling is 6 frames per design (and 40 frames for the four flip designs), not every frame, so a frame between the samples could still be higher; this table is evidence for those frames only.
