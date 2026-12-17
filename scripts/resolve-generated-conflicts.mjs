@@ -19,7 +19,11 @@ const BLOCK = ['README.md', 'docs/STUDIOS_AND_PAGES.md'];
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim();
 
 const unmerged = new Set(git('diff', '--name-only', '--diff-filter=U').split('\n').filter(Boolean));
-if (!unmerged.size) { console.log('docs:resolve: no files are in conflict. Nothing to do.'); process.exit(0); }
+// A clean merge can still leave the generated files stale (one branch renames a studio, the other adds a journey for
+// it), so regenerate even when git reports no conflict.
+if (!unmerged.size) console.log('docs:resolve: no files are in conflict. Regenerating to catch stale generated files.');
+// The Ask generator writes both files; stage them together so the commit never carries one without the other.
+const ASK_PAIR = ['src/data/askIndex.json', 'src/data/askJourneyList.json'];
 const ours = (f) => git('checkout', '--ours', '--', f);
 const staged = []; const left = [];
 
@@ -30,11 +34,16 @@ for (const f of BLOCK) {
   if (fixed === null) { left.push(f); } else { fs.writeFileSync(f, fixed); staged.push(f); }
   unmerged.delete(f);
 }
-const run = (cmd, args) => { const r = spawnSync(cmd, args, { stdio: 'inherit' }); if (r.status !== 0) { console.error(`docs:resolve: "${cmd} ${args.join(' ')}" failed`); process.exit(r.status || 1); } };
+// docs:studios rewrites the STUDIO-CATALOG span even when a file still holds conflict markers, which would erase the
+// other branch's hand-written text. Keep a copy of every file we refused to resolve and put it back afterwards.
+const kept = new Map(left.map((f) => [f, fs.readFileSync(f, 'utf8')]));
+const restoreKept = () => { for (const [f, text] of kept) fs.writeFileSync(f, text); };
+const run = (cmd, args) => { const r = spawnSync(cmd, args, { stdio: 'inherit' }); if (r.status !== 0) { restoreKept(); console.error(`docs:resolve: "${cmd} ${args.join(' ')}" failed`); process.exit(r.status || 1); } };
 run('npm', ['run', 'docs:studios']);
+restoreKept();
 run('npm', ['run', 'build:ask-index']);
 run('npm', ['run', 'build:studio-guides', '--', '--index-only']);
-const toAdd = staged.filter((f) => fs.existsSync(f));
+const toAdd = [...new Set([...staged, ...ASK_PAIR])].filter((f) => fs.existsSync(f));
 if (toAdd.length) git('add', '--', ...toAdd);
 console.log(`\ndocs:resolve: resolved and staged ${toAdd.length} generated file(s): ${toAdd.join(', ') || 'none'}`);
 if (left.length) console.log(`docs:resolve: NOT touched (conflicts outside the generated block, fix by hand): ${left.join(', ')}`);
