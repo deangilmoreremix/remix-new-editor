@@ -141,7 +141,7 @@ The tracker file named in the brief (`SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_T
 |---|---|---|
 | 01A | Fix the Pages button and modal loading | **Done: verified in a real browser; no source change was needed** (see below) |
 | 01B | Connect the existing Video Pages template library | **Already working and proven** (test `01B`) |
-| 01C | Connect the existing Puck editor | Not started |
+| 01C | Connect the existing Puck editor | **Already working and proven** (test `01C`) |
 | 01D | Connect the selected outreach video to Video Pages | Not started |
 | 01E | Fix Personalized Image Designer integration | Not started |
 | 01F | Fix Personalized Thumbnail Designer integration | Not started |
@@ -161,3 +161,9 @@ The tracker file named in the brief (`SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_T
 
 - **Finding: already connected.** Outreach's "Choose landing page" (`chooseLandingPage`, `src/components/OutreachStudio.js:3505`, on the Page step) opens the Video Pages chooser (`src/components/landing/TemplateChooser.js`) with `TEMPLATES.filter((t) => t.editable)` from `src/lib/landingPages/templates.js` (`OutreachStudio.js:3451`). The Video Pages window's own design grid uses the same list (`src/lib/landingPages/pickerModal.js:252`). There is no second library. No source change was needed.
 - **Proof:** `tests/e2e/outreach-scale/outreach-task01.spec.js`, test `01B`, in real Chromium against the real studio (stand-in backend, nothing paid, nothing leaves localhost): the chooser shows exactly the 77 editable designs Video Pages offers (none added, none missing) plus the plain video page card; picking one saves it on the campaign draft; picking the plain card drops it; neither saves anything in Video Pages.
+
+### 01C: the Puck editor
+
+- **Finding: already connected.** "Edit page" (`openPageEditor`, `src/components/OutreachStudio.js:3523`) calls the Video Pages window's edit-only mode, `openLandingPagePicker({ template, data, onEdit })` (`OutreachStudio.js:3526`), which mounts the one existing page editor (`mountPageEditor`, `src/lib/landingPages/editor/mount.jsx`, loaded at `pickerModal.js:538`). "Save page" hands the edited page back through `onEdit` (`pickerModal.js:564`) into `draft.page.editor`. There is no second editor. No source change was needed.
+- **Proof:** test `01C` in `outreach-task01.spec.js` (real Chromium): choose a design, click Edit page, exactly one Video Pages window opens and the editor fills in, Save page closes it, and the edited page (same sections) is on the campaign draft; nothing was saved in Video Pages and the browser console stayed clean (apart from refused font files in this sandbox).
+- **Not proven by a test:** typing a change inside the editor and seeing that exact change come back (the editor was opened and saved unchanged, which shows the round trip, not a particular edit).
