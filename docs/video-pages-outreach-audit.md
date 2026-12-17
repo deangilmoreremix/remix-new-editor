@@ -144,7 +144,7 @@ The tracker file named in the brief (`SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_T
 | 01C | Connect the existing Puck editor | **Already working and proven** (test `01C`) |
 | 01D | Connect the selected outreach video to Video Pages | **Already working and proven** (test `01D/01F/01H/01J`) |
 | 01E | Fix Personalized Image Designer integration | **Blocked** (product question below) |
-| 01F | Fix Personalized Thumbnail Designer integration | Not started |
+| 01F | Fix Personalized Thumbnail Designer integration | **Already working and proven** (tests `01D/01F/01H/01J`, `outreach-layouts-studio`, `outreach-layouts`) |
 | 01G | Connect the existing Personalization Modal | Not started |
 | 01H | Connect approved prospect assets and variables | Not started |
 | 01I | Complete saving and reopening projects | Not started |
@@ -182,3 +182,9 @@ The tracker file named in the brief (`SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_T
   2. a per-prospect picture for the landing page (a hero or section picture that differs per prospect), which would come back as a picture on that prospect's page, or
   3. the thumbnail designer's picture and text overlay editor, which is already connected (01F)?
   The answer decides which existing code is reused; a second designer is not needed in any case.
+
+### 01F: the Personalized Thumbnail Designer
+
+- **Finding: already connected.** The Thumbnail tool and the Email card's "Design thumbnail" open the Outreach thumbnail designer (`openThumbnails`, `OutreachStudio.js:3840`; `src/components/outreach/ThumbnailDesigner.js`). It draws with the 30 layouts of `src/lib/outreach/thumbnailLayouts.js` through the bridge into the shared designer code (`src/lib/outreach/thumbnail.js:403` loads `.../social-publishing/thumbnail/designer/personalized/index.ts`), and the result comes back into the campaign: the chosen layout and words are saved on `draft.email.thumb`, "Make thumbnails" writes each prospect's `thumbnailUrl` / `stillUrl` on the campaign links, and those pictures become each prospect's page cover (`syncPagePosters`). There is no second designer. No source change was needed.
+- **Proof (all run in real Chromium, stand-in backend, nothing paid):** `outreach-layouts-studio.spec.js` (2 tests: 31 layout buttons, a layout refused with its reason, the chosen layout saved on the campaign, a different picture per prospect, own text and a layout for one prospect), `outreach-layouts.spec.js` (all 30 layouts draw with real assets: 30 draw, 19 refused when only a headline and presenter exist), and the `01D/01F/01H/01J` test in `outreach-task01.spec.js` (each prospect's thumbnail and still are on the campaign links and each still is the cover on that prospect's own page-contact row; the thumbnails survive a reopen, test `01I`). Unit: `thumbnailLayouts`, `thumbnailTemplate`, `thumbnailTrack`, `thumbnailOverlay` tests, 84 passed.
+- **Observed, not changed:** with animated (GIF) thumbnails the page's single shared cover (`landing_pages.poster_url`) stays empty, because the studio sets it only from a still thumbnail; each prospect's own cover is set. Setting a shared cover from one prospect's picture would show that prospect's name to everyone, so it was left as it is.
