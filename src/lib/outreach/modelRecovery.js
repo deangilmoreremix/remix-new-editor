@@ -53,6 +53,8 @@ export function downloadTracker(id, { storage = browserStorage(), now = Date.now
       if (!started || done) return;
       const reason = err?.name === 'AbortError' ? 'cancelled' : 'failed';
       write(id, { state: 'stopped', reason, startedAt: read(id, storage)?.startedAt ?? now(), stoppedAt: now(), message: String(err?.message || '').slice(0, 200) }, storage);
+      // Settled: no longer downloading, and a later progress message must not wipe the stopped marker.
+      done = true;
     },
     get started() { return started; },
     /** A download is under way (started, and the work has not moved on). */

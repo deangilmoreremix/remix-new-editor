@@ -35,8 +35,9 @@ export async function startMediaRecorder({ prefix, timestamp, stream, audioOnly 
     stopped = new Promise((resolve, reject) => {
       recorder.addEventListener('error', () => reject(new Error(`Error recording ${prefix}`)), { once: true, signal: controller.signal });
       recorder.addEventListener('dataavailable', ({ data }) => {
-        if (data?.size) kept?.append(data);
-        writer.write(data).then(() => resolve({
+        // The last piece must be in the journal before the take counts as finished, or it could land after the journal is cleared.
+        const keptLast = Promise.resolve(data?.size ? kept?.append(data) : undefined).catch(() => {});
+        writer.write(data).then(() => keptLast).then(() => resolve({
           prefix, mimeType, endDate: Date.now(), journal: kept,
           data: () => writer.save(),
           releaseData: () => writer.release(),

@@ -34,4 +34,14 @@ describe('recorder journal wiring', () => {
     expect(FakeRecorder.all[0].timeslice).toBe(SAVE_EVERY_MS); // no journal, the usual timing
     const r = await s.stop(); expect(r.takes.length).toBe(1);
   });
+  it('the take is not finished until its last piece is in the journal', async () => {
+    let release; const gate = new Promise((r) => { release = r; });
+    const slow = { open: async () => ({ pieces: [], append: async function (b) { await gate; this.pieces.push(b); } }) };
+    const s = await startSession([{ prefix: 'webcam', stream: stream() }], { Recorder: FakeRecorder, storage: fakeOpfs().storage, now: () => 3, journal: slow, sliceMs: 3000 });
+    let done = false; const stopping = s.stop().then((r) => { done = true; return r; });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(done).toBe(false); // still waiting for the journal write
+    release(); const r = await stopping;
+    expect(done).toBe(true); expect(r.takes.length).toBe(1);
+  });
 });

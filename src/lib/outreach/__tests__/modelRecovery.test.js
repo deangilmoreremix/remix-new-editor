@@ -60,4 +60,14 @@ describe('model download recovery', () => {
     expect(describeDownloadError(new Error('Model file corrupt'), { online: true })).toBe('Model file corrupt');
     expect(describeDownloadError(new Error(''), { online: true })).toMatch(/could not be downloaded/);
   });
+  it('a stopped download stays stopped: it is not downloading any more, and later progress does not erase the marker', () => {
+    const m = new Map(); const storage = { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) };
+    const t = downloadTracker('tiny', { storage });
+    t.onProgress({ stage: 'download' });
+    expect(t.downloading).toBe(true);
+    t.stop(Object.assign(new Error('x'), { name: 'AbortError' }));
+    expect(t.downloading).toBe(false);
+    t.onProgress({ stage: 'transcribe' }); // a late message from the worker
+    expect(JSON.parse(m.get([...m.keys()][0])).state).toBe('stopped');
+  });
 });
