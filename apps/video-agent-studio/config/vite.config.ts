@@ -137,6 +137,17 @@ export default defineConfig(({ mode }) => {
       host: '127.0.0.1',
       port: 5199,
       strictPort: true,
+      // [smartvideo] Hosting behind a reverse proxy (Beam): Vite rejects Host
+      // headers it does not know. OPENCHATCUT_ALLOWED_HOSTS is a comma-separated
+      // list (a leading dot allows every subdomain, e.g. ".app.beam.cloud").
+      // Unset, Vite's default applies, so local runs are unchanged.
+      ...(process.env.OPENCHATCUT_ALLOWED_HOSTS?.trim()
+        ? {
+            allowedHosts: process.env.OPENCHATCUT_ALLOWED_HOSTS.split(',')
+              .map((host) => host.trim())
+              .filter(Boolean),
+          }
+        : {}),
       // Pre-transform the editor entry graph at startup so the first tab
       // (and chat hydration) renders without a multi-second compile stall.
       warmup: {

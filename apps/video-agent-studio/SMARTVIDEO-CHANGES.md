@@ -89,6 +89,24 @@ server routes the test's own requests through the system proxy; passes with the 
 `server/mcp-token.verify.ts` (fails only when run as root; passes as an ordinary user) and
 `server/plugins/normalize-media.verify.ts` (needs `FFMPEG_PATH` / `FFPROBE_PATH`).
 
+## Hosting on Beam (added for SmartVideo; no deploy has been run yet)
+
+| File | Change |
+| --- | --- |
+| `config/vite.config.ts` | `server.allowedHosts` is read from `OPENCHATCUT_ALLOWED_HOSTS` (comma-separated; a leading dot allows subdomains). Unset, Vite's default applies. |
+| `server/project-store-http-auth.ts` | The write gate also trusts the host of `OPENCHATCUT_EDITOR_URL` (the socket must still be loopback, the Origin must match, and the request must be same-origin). Unset, only loopback hosts are trusted. |
+| `server/project-store-http-auth.verify.ts` | Cases for the hosted host: accepted when configured, rejected when unset, wrong Origin, cross-site, non-loopback socket, and a neighbouring host. |
+| `Dockerfile.beam` (new) | The upstream `Dockerfile` with the container starting as root and `docker/beam-entrypoint.sh` as its entrypoint. |
+| `docker/beam-entrypoint.sh` (new) | Hands the mounted data directory to the `node` user, then starts the upstream entrypoint as `node`. A Beam disk is mounted owned by root, which earlier made SQLite fail at boot. |
+| `.beamignore` (new) | Same intent as `.dockerignore`, for the Beam upload. |
+| `BEAM_DEPLOY.md` (new) | Exact `beam deploy` commands, the two-step URL handshake, host-app variables, and a check list. |
+
+Checked here: the entrypoint (root-owned data directory is handed over, the process drops to an unprivileged user and can
+write), the host allowlist on a running editor (a Beam-style hostname is accepted when configured and refused otherwise),
+and the editor bootstrap endpoint with a Beam-style Host and Origin (accepted only for the configured host). Not checked:
+the image build (no Docker daemon in the build sandbox) and the Beam deploy itself (Beam's CLI is gRPC, which the sandbox's
+proxy does not carry).
+
 ## Known gaps (not fixed here)
 
 - Hosting needs `ffmpeg` and `ffprobe` (the bundled binaries are skipped when absent), Chrome for server-side Remotion,
