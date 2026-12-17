@@ -18,7 +18,7 @@ const FORMAT_EXT: Record<PhotoFormat, string> = { png: 'png', jpeg: 'jpg', webp:
 export type PhotoFix =
   | { kind: 'color' }
   | { kind: 'outline'; color: string; radiusPx?: number }
-  | { kind: 'background'; backdrop: Backdrop }
+  | { kind: 'background'; backdrop: Backdrop | { kind: 'image-url'; url: string } }
   | { kind: 'logo-mark'; logoUrl: string; options?: MarkOptions }
   | { kind: 'convert'; format: PhotoFormat }
 
@@ -102,7 +102,8 @@ export async function applyPhotoFix(url: string, name: string, fix: PhotoFix): P
     }
     case 'background': {
       if (!transparent) throw new PhotoFixError('Remove the background first. There is no see-through area to fill.')
-      const backdrop: Backdrop = fix.backdrop
+      // Another picture from the library: read it at a modest size (it is only a backdrop), then it is scaled to cover the cutout's frame.
+      const backdrop: Backdrop = fix.backdrop.kind === 'image-url' ? { kind: 'image', image: await readPixels(fix.backdrop.url, 1024) } : fix.backdrop
       out = composeOnBackground(src, backdrop)
       notes.push(backdrop.kind === 'image' ? 'Placed the cutout on the other picture.' : 'Placed the cutout on the new background.')
       break

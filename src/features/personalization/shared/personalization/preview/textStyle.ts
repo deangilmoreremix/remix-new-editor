@@ -36,6 +36,9 @@ const ROLE_STYLE: Record<TextStyleKind, RoleStyle> = {
   cta: { fontWeight: 800, lineHeight: 1.15, letterSpacing: '0.01em' },
 }
 
+/** The letter spacing a text role is drawn with (a CSS value), for measuring the text the way it is drawn. */
+export const roleLetterSpacing = (kind: TextStyleKind): string => ROLE_STYLE[kind].letterSpacing
+
 /** The weight a text role is drawn at when the brand sets none. */
 export const roleFontWeight = (kind: TextStyleKind): number => ROLE_STYLE[kind].fontWeight
 

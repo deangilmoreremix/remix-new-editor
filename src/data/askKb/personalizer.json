@@ -48,7 +48,8 @@
     "Dub the chosen video into another language (178 languages) with the provider's translate model: speech translated, voice cloned and lips matched, only after a cost note and a confirmation, with Undo",
     "Bring a business's own published video into the personalization as the source footage: the Videos tab lists the product and service demonstrations found on its website, suggests the chosen item's own one, and imports a plain video file after you confirm you have the right to use it",
     "Reload keeps approved work: after a page reload the window offers Continue with your last project and brings back the text and pictures on the video, the brand fonts and colours, the approved business footage, the business details and the products and services you chose",
-    "Free photo touch-ups: under Your pictures in the video, each picture has a free row of buttons that run on your device. Fix colours removes a colour cast, Outline draws a white outline around a cutout, On brand colour puts a cutout on the business colour, Add logo mark places the business logo in the corner of a photo, and Save as PNG, JPG or WebP adds a copy in that format. Each one adds a new picture next to the original, which is kept, and uses no credits."
+    "Free photo touch-ups: under Your pictures in the video, each picture has a free row of buttons that run on your device. Fix colours removes a colour cast, Outline draws a white outline around a cutout, On brand colour or On brand gradient puts a cutout on the business colour or a colour-to-colour gradient, On another picture puts it on another picture you have, Cut out an object lets you click an object (a small free model on your device outlines it, after a one-time download you agree to) and adds it as a transparent picture, Add logo mark places the business logo in the corner of a photo, and Save as PNG, JPG or WebP adds a copy in that format. Each one adds a new picture next to the original, which is kept, and uses no credits.",
+    "Measured text check: the layout check now measures the real width of each headline, offer and call to action once its font is ready, so a wide brand font that wraps onto an extra line or runs off the edge of the video is reported. Preview and export draw text exactly as before."
   ],
   "featureExplanations": [
     {
@@ -273,7 +274,7 @@
     "Deep and Complete discovery, bulk campaigns and saved business profiles depend on a shared cloud worker and database tables; they are built but not yet verified live, and a site that publishes no price, quote or photo simply returns none of it.",
     "A business's video can only be brought in when its website allows the browser to copy it; otherwise download it and use Upload. Publishing a video does not mean you may use it, so the tab asks you to confirm your rights first. Embedded YouTube and Vimeo videos stay references only.",
     "After a reload the found content (photos, services, offers) is not kept unless you pressed Save this business; search again and your choices are still ticked. Approved footage is kept as a reference to the published video and is brought in again with one press.",
-    "Photo touch-ups are plain pixel changes, not AI: Fix colours is gentle and leaves a picture that already looks balanced alone, Outline and On brand colour need a picture whose background was removed first, pictures over 2048 pixels are scaled down for the copy, and a JPG copy fills any see-through area with white. Perspective correction and object cut-outs are not offered."
+    "Photo touch-ups are plain pixel changes, not AI: Fix colours is gentle and leaves a picture that already looks balanced alone, Outline and On brand colour need a picture whose background was removed first, pictures over 2048 pixels are scaled down for the copy, and a JPG copy fills any see-through area with white. Perspective correction is not offered. Object cut-outs follow what the model thinks the object is, so a click on part of something may need a second click to include the rest."
   ],
   "limitationDetails": [
     {
@@ -412,7 +413,8 @@
     "src/features/personalization/shared/personalization/guided/SmartTools.tsx",
     "src/features/personalization/shared/personalization/guided/RemoveBrandingControl.tsx",
     "src/features/personalization/shared/personalization/guided/FixCenter.tsx",
-    "src/features/personalization/shared/personalization/guided/PhotoFixes.tsx"
+    "src/features/personalization/shared/personalization/guided/PhotoFixes.tsx",
+    "src/features/personalization/shared/personalization/guided/ObjectCutout.tsx"
   ],
   "verification": {
     "status": "code-review",

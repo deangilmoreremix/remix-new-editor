@@ -7,7 +7,7 @@
  * bundle until a tool is actually used. Tests mock this whole module.
  */
 
-export type ModelKey = 'detr' | 'upscale' | 'whisper' | 'translate'
+export type ModelKey = 'detr' | 'upscale' | 'whisper' | 'translate' | 'sam'
 
 export interface ModelInfo {
   key: ModelKey
@@ -89,6 +89,21 @@ export async function detectObjects(frame: FrameImage, opts: { threshold?: numbe
   const data = new Uint8ClampedArray(frame.data)
   const out = await runLocalTask('detr.detect', { image: { width: frame.width, height: frame.height, data }, threshold: opts.threshold ?? 0.6 }, { transfer: [data.buffer], signal: opts.signal })
   return (out as Detection[]).filter((d) => d && d.box)
+}
+
+/** What the person pointed at, in the pixels of the picture that was sent: points to include (label 1) or leave out (label 0), or a box. */
+export interface SegmentPrompt { points?: Array<[number, number]>; labels?: number[]; box?: [number, number, number, number] }
+/** The model's cut-out of the pointed-at object: 255 where the object is, 0 elsewhere, at the size of the picture that was sent. */
+export interface ObjectMask { alpha: Uint8Array; width: number; height: number; score: number; bbox: [number, number, number, number] | null }
+
+/** Cuts out the object the person pointed at (SlimSAM, on this device). The best-scoring of the model's masks is returned. */
+export async function segmentObject(frame: FrameImage, prompt: SegmentPrompt, opts: { onProgress?: (p: Progress) => void; signal?: AbortSignal } = {}): Promise<ObjectMask> {
+  const { runLocalTask } = await loadClient()
+  const data = new Uint8ClampedArray(frame.data)
+  const out = await runLocalTask('sam.mask', { image: { width: frame.width, height: frame.height, data }, ...prompt }, { transfer: [data.buffer], signal: opts.signal, onProgress: opts.onProgress })
+  const m = out as ObjectMask
+  if (!m || !(m.alpha instanceof Uint8Array) || !(m.width > 0) || !(m.height > 0)) throw new Error('The model did not return a cut-out.')
+  return m
 }
 
 /** 2x sharper copy of an image (tiled, so it works on larger pictures). */

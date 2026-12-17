@@ -27,6 +27,7 @@ import {
 } from '../preview/placement'
 import { checkAccessibility, fixForIssue, withAccessibility } from '../preview/placement/a11y'
 import { useSubjectFinder, type SubjectFinder } from './useSubjectFinder'
+import { useMeasuredText } from './useMeasuredText'
 import { AUTO_SUBJECT_ZONE_ID } from '../preview/placement/subjectDetect'
 import { useTracking } from '../intelligence/trackStore'
 import { useOcrStore } from '../intelligence/ocrStore'
@@ -158,7 +159,7 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
     [profile, settings.width, settings.height, settings.protectedZones, presenterZones, track],
   )
 
-  const input: PlacementInput = useMemo(
+  const baseInput: PlacementInput = useMemo(
     () =>
       buildPlacementInput({
         settings,
@@ -174,6 +175,9 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
       }),
     [settings, brand, zones, samples, aspects, profile],
   )
+  // The same input, plus the real width of each text layer's drawn text (Remotion Layout Utils), once the fonts are ready.
+  const measuredText = useMeasuredText(baseInput)
+  const input: PlacementInput = useMemo(() => (measuredText ? { ...baseInput, measuredText } : baseInput), [baseInput, measuredText])
 
   // Free readability checks (worst-case contrast, reading speed) join the placement report; review-only, never blocking.
   const geo = useMemo(() => ({ width: settings.width, height: settings.height, fps: settings.fps, durationInFrames: settings.durationInFrames, videoFocus: settings.videoFocus, videoFocusTrack: settings.videoFocusTrack }), [settings.width, settings.height, settings.fps, settings.durationInFrames, settings.videoFocus, settings.videoFocusTrack])

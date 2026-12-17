@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-17T10:52:49.461Z",
+  "at": "2026-12-17T11:25:47.439Z",
   "note": "Component-level: real canvas adapter in headless Chromium on generated pictures.",
   "results": {
     "color": {
@@ -74,6 +74,68 @@
           17,
           34,
           51,
+          255
+        ]
+      ]
+    },
+    "gradient": {
+      "ok": true,
+      "fileName": "disc-background.png",
+      "format": "png",
+      "notes": [
+        "Placed the cutout on the new background."
+      ],
+      "w": 200,
+      "h": 200,
+      "type": "image/png",
+      "px": [
+        [
+          220,
+          30,
+          30,
+          255
+        ],
+        [
+          252,
+          0,
+          3,
+          255
+        ],
+        [
+          4,
+          0,
+          251,
+          255
+        ]
+      ]
+    },
+    "pictureBg": {
+      "ok": true,
+      "fileName": "disc-background.png",
+      "format": "png",
+      "notes": [
+        "Placed the cutout on the other picture."
+      ],
+      "w": 200,
+      "h": 200,
+      "type": "image/png",
+      "px": [
+        [
+          220,
+          30,
+          30,
+          255
+        ],
+        [
+          255,
+          255,
+          0,
+          255
+        ],
+        [
+          0,
+          255,
+          255,
           255
         ]
       ]

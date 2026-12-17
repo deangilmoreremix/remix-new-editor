@@ -257,7 +257,7 @@ export type MarkCorner = 'bottom-right' | 'bottom-left' | 'top-right' | 'top-lef
 export interface MarkOptions { corner?: MarkCorner; sizePct?: number; opacity?: number; marginPct?: number }
 
 /** Area-average resize (good for shrinking a logo): each output pixel is the mean of the source pixels it covers, weighted by alpha. */
-function shrink(p: Pixels, w: number, h: number): Pixels {
+export function shrinkPixels(p: Pixels, w: number, h: number): Pixels {
   const out = new Uint8ClampedArray(w * h * 4)
   const sx = p.width / w
   const sy = p.height / h
@@ -292,7 +292,7 @@ export function addLogoMark(base: Pixels, logo: Pixels, opts: MarkOptions = {}):
   const margin = Math.round((Math.min(base.width, base.height) * Math.min(10, Math.max(0, opts.marginPct ?? 3))) / 100)
   const w = Math.max(1, Math.min(base.width - 2 * margin, Math.round((base.width * sizePct) / 100)))
   const h = Math.max(1, Math.round((w * logo.height) / Math.max(1, logo.width)))
-  const mark = shrink(logo, w, Math.min(h, base.height - 2 * margin > 0 ? base.height - 2 * margin : h))
+  const mark = shrinkPixels(logo, w, Math.min(h, base.height - 2 * margin > 0 ? base.height - 2 * margin : h))
   const left = corner.endsWith('left') ? margin : base.width - mark.width - margin
   const top = corner.startsWith('top') ? margin : base.height - mark.height - margin
   const out = new Uint8ClampedArray(base.data)

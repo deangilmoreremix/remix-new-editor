@@ -1,0 +1,20 @@
+{
+  "model": "Xenova/slimsam-77-uniform",
+  "dtype": "q8",
+  "photo": "perfume.jpg",
+  "click": [
+    397,
+    480
+  ],
+  "score": 0.916443943977356,
+  "coverage": 0.099090625,
+  "box": [
+    303,
+    283,
+    490,
+    660
+  ],
+  "loadMs": 1469,
+  "inferMs": 2722,
+  "note": "Real SlimSAM in Node, same call sequence as the worker; one photo, one click. Not browser timing."
+}

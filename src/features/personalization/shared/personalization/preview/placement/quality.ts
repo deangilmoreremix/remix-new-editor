@@ -28,6 +28,8 @@ import {
 } from './geometry'
 import { boxOf, samplesFor, visibleSeconds, worstContrast } from './engine'
 import { hasTextScrim, peakFromLuminance, scrimAlphaOverBox, scrimForBox } from '../scrim'
+import { isSingleLineBox } from '../textStyle'
+import { MAX_SINGLE_LINE_SHARE } from './measuredText'
 import type { PlacementInput, PlacementLayer, QualityIssue, QualityReport } from './types'
 
 const MIN_CONTRAST = 3
@@ -103,10 +105,15 @@ export function evaluateLayoutQuality(input: PlacementInput): QualityReport {
     }
     if (l.text) {
       const m = layerBoxMetrics(l.layer, width, height, l.text, input.brandFonts)
-      const lines = Math.round(m.heightPx / Math.max(1, m.fontSizePx * 1.15))
+      const measured = input.measuredText?.[l.layer.id]
+      const lines = measured ? measured.lines : Math.round(m.heightPx / Math.max(1, m.fontSizePx * 1.15))
       if (lines > MAX_TEXT_LINES) {
         issues.push({ code: 'text-overflow', severity: 'adjust', layerId: l.layer.id, ...dur(l), fixable: false,
-          message: `${contract.label} wraps onto ${lines} lines. Shorten the text.` })
+          message: `${contract.label} wraps onto ${lines} lines${measured ? ' (measured)' : ''}. Shorten the text.` })
+      } else if (measured && isSingleLineBox(m.widthPx, width) && measured.naturalWidthPx > width * MAX_SINGLE_LINE_SHARE) {
+        // A single-line layer never wraps, so text wider than the video runs off its edges. The estimate cannot see this for a wide font.
+        issues.push({ code: 'text-overflow', severity: 'adjust', layerId: l.layer.id, ...dur(l), fixable: false,
+          message: `${contract.label} is wider than the video when drawn (measured). Shorten the text or make it smaller.` })
       }
       if (input.samples.length) {
         // The composition draws a soft scrim behind these text kinds; credit it, but only

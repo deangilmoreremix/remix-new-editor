@@ -140,6 +140,8 @@ export function AssetUsagePanel(): React.JSX.Element | null {
             <PhotoFixes
               target={{ assetId: a.assetId, name: a.name, url: a.url, isLogo: logoIds.has(a.assetId) }}
               brandColor={previewSettings.brandColors?.primary}
+              accentColor={previewSettings.brandColors?.accent}
+              others={library.filter((o) => o.id !== a.assetId && !o.url.startsWith('data:image/svg')).slice(0, 30).map((o) => ({ id: o.id, name: o.name, url: o.url }))}
               mainLogoUrl={assets.primaryLogo?.url}
               mainLogoId={assets.primaryLogo?.id}
               onNote={(text) => setTraceNote({ id: a.assetId, text })}

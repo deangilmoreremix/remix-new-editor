@@ -32,6 +32,7 @@ const result = await page.evaluate(async () => {
   // A cutout: a red disc on full transparency.
   const cutout = draw(200, 200, (c) => { c.fillStyle = 'rgb(220,30,30)'; c.beginPath(); c.arc(100, 100, 60, 0, Math.PI * 2); c.fill() })
   const logo = draw(80, 40, (c) => { c.fillStyle = 'rgb(255,255,255)'; c.fillRect(0, 0, 80, 40); c.fillStyle = 'rgb(0,0,160)'; c.fillRect(10, 10, 60, 20) })
+  const backdropPic = draw(400, 100, (c) => { c.fillStyle = 'rgb(255,255,0)'; c.fillRect(0, 0, 200, 100); c.fillStyle = 'rgb(0,255,255)'; c.fillRect(200, 0, 200, 100) })
   const photo = draw(300, 200, (c) => { c.fillStyle = 'rgb(30,110,30)'; c.fillRect(0, 0, 300, 200) })
   const read = async (blob: Blob) => {
     const bmp = await createImageBitmap(blob); const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height
@@ -52,6 +53,8 @@ const result = await page.evaluate(async () => {
   await run('color', warm, 'warm.png', { kind: 'color' }, [[120, 80]])
   await run('outline', cutout, 'disc.png', { kind: 'outline', color: '#ffffff', radiusPx: 6 }, [[100 + 6, 100 + 6], [100 + 6 + 60 + 3, 100 + 6], [2, 2]])
   await run('background', cutout, 'disc.png', { kind: 'background', backdrop: { kind: 'color', color: '#112233' } }, [[100, 100], [3, 3]])
+  await run('gradient', cutout, 'disc.png', { kind: 'background', backdrop: { kind: 'gradient', from: '#ff0000', to: '#0000ff', angleDeg: 180 } }, [[100, 100], [100, 2], [100, 197]])
+  await run('pictureBg', cutout, 'disc.png', { kind: 'background', backdrop: { kind: 'image-url', url: backdropPic } }, [[100, 100], [8, 6], [192, 6]])
   await run('logoMark', photo, 'shop.png', { kind: 'logo-mark', logoUrl: logo, options: { corner: 'bottom-right', sizePct: 20, opacity: 1 } }, [[290, 190], [20, 20]])
   await run('jpeg', cutout, 'disc.png', { kind: 'convert', format: 'jpeg' }, [[2, 2], [100, 100]])
   await run('webp', photo, 'shop.png', { kind: 'convert', format: 'webp' }, [[10, 10]])
@@ -59,7 +62,7 @@ const result = await page.evaluate(async () => {
   await run('outlineNoCutout', photo, 'shop.png', { kind: 'outline', color: '#fff' }, [])
   await run('backgroundNoCutout', photo, 'shop.png', { kind: 'background', backdrop: { kind: 'color', color: '#fff' } }, [])
   await run('colorAlreadyFine', draw(100, 100, (c) => { const g = c.createLinearGradient(0, 0, 100, 0); g.addColorStop(0, 'rgb(0,0,0)'); g.addColorStop(1, 'rgb(255,255,255)'); c.fillStyle = g; c.fillRect(0, 0, 100, 100) }), 'fine.png', { kind: 'color' }, [])
-  out.inputs = { warm, cutout, logo, photo }
+  out.inputs = { warm, cutout, logo, photo, backdropPic }
   return out
 })
 type R = { ok: boolean; error?: string; fileName?: string; format?: string; notes?: string[]; w?: number; h?: number; type?: string; head?: number[]; px?: number[][]; dataUrl?: string }
@@ -81,6 +84,12 @@ check(o.px![2][3] === 0, 'far corner stays transparent')
 // background
 const b = r.background; check(b.ok && b.w === 200 && b.h === 200, 'background keeps the picture size')
 check(b.px![0][0] > 200 && b.px![0][3] === 255, 'the disc is still on top'); check(b.px![1][0] === 17 && b.px![1][1] === 34 && b.px![1][2] === 51 && b.px![1][3] === 255, 'transparent area is now the brand colour (#112233), opaque')
+// gradient and another picture
+const gr = r.gradient; check(gr.ok && gr.px![0][0] > 200 && gr.px![0][1] < 80, 'the disc is still on top of the gradient')
+check(gr.px![1][0] > 200 && gr.px![1][2] < 60, `the gradient starts red at the top (${gr.px![1]})`); check(gr.px![2][2] > 200 && gr.px![2][0] < 60, `and ends blue at the bottom (${gr.px![2]})`)
+const pb = r.pictureBg; check(pb.ok && pb.w === 200 && pb.h === 200, 'another-picture background keeps the cutout size')
+check(pb.px![1][0] > 240 && pb.px![1][1] > 240 && pb.px![1][2] < 60, `left of the backdrop picture shows (yellow) behind the cutout (${pb.px![1]})`)
+check(pb.px![2][0] < 60 && pb.px![2][1] > 240 && pb.px![2][2] > 240, `right of the backdrop picture shows (cyan), cropped not stretched (${pb.px![2]})`)
 // logo mark
 const l = r.logoMark; check(l.ok && l.w === 300 && l.h === 200, 'logo mark keeps the photo size')
 check(l.px![0][2] > 100 || l.px![0][0] > 200, 'the logo sits in the bottom-right corner'); check(l.px![1][0] === 30 && l.px![1][1] === 110, 'the rest of the photo is unchanged')
@@ -96,7 +105,7 @@ check(!r.colorAlreadyFine.ok && /balanced/i.test(r.colorAlreadyFine.error ?? '')
 
 // Contact sheet: input and result side by side.
 const sheet = `<body style="margin:0;background:#1b1f2a;color:#fff;font:12px system-ui;display:flex;gap:14px;padding:14px;flex-wrap:wrap">${[
-  ['Warm photo', r.inputs.warm], ['Fix colours', c.dataUrl], ['Cutout', r.inputs.cutout], ['Outline', o.dataUrl], ['On brand colour', b.dataUrl], ['Photo', r.inputs.photo], ['Logo mark', l.dataUrl],
+  ['Warm photo', r.inputs.warm], ['Fix colours', c.dataUrl], ['Cutout', r.inputs.cutout], ['Outline', o.dataUrl], ['On brand colour', b.dataUrl], ['On gradient', gr.dataUrl], ['Backdrop', r.inputs.backdropPic], ['On a picture', pb.dataUrl], ['Photo', r.inputs.photo], ['Logo mark', l.dataUrl],
 ].map(([t, u]) => `<div style="text-align:center"><div style="width:160px;height:130px;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#555 0 25%,#444 0 50%) 0 0/16px 16px"><img src="${u}" style="max-width:160px;max-height:130px"></div>${t}</div>`).join('')}</body>`
 await page.setContent(sheet); await page.screenshot({ path: `${SHOTS}/photo-fixes.png` })
 fs.writeFileSync(`${SHOTS}/photo-fixes.json`, JSON.stringify({ at: new Date().toISOString(), note: 'Component-level: real canvas adapter in headless Chromium on generated pictures.', results: Object.fromEntries(Object.entries(r).filter(([k]) => k !== 'inputs' && k !== 'warmBefore').map(([k, v]) => [k, { ...(v as R), dataUrl: undefined, head: undefined }])) }, null, 2) + '\n')

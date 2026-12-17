@@ -63,6 +63,8 @@ export interface PlacementInput {
   samples: LumaSample[]
   /** Default text color (hex) used when a layer has none. */
   textColor: string
+  /** Real measurements of each text layer's drawn text (by layer id), when the browser could take them. Without one, the estimate is used. */
+  measuredText?: Record<string, import('./measuredText').MeasuredText>
   /** First frame of the branded end card, or null when there is none. Overlays are judged only before it. */
   endCardStartFrame?: number | null
   /** Facts about the selected source video, when known. */

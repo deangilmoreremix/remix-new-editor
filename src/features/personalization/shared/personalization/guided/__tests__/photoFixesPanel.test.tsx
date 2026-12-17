@@ -34,11 +34,12 @@ const prod = { id: 'P1', role: 'product_image', name: 'chair', url: 'https://x/c
 const logo = { id: 'L1', role: 'logo', name: 'brand-logo', url: 'https://x/logo.png', isPrimary: true, createdAt: '' }
 const settle = () => act(async () => { await Promise.resolve(); await Promise.resolve(); await Promise.resolve() })
 
-function setup(opts: { logos?: unknown[]; products?: unknown[]; primaryLogo?: unknown; brand?: string | null } = {}) {
+function setup(opts: { logos?: unknown[]; products?: unknown[]; primaryLogo?: unknown; brand?: string | null; accent?: string } = {}) {
   const addProductUrl = vi.fn(); const addLogoUrl = vi.fn()
   const settings = applyLayoutPreset(createDefaultPreviewSettings(), 'product-showcase')
   if (opts.brand === null) (settings.brandColors as { primary?: string }).primary = ''
   else if (opts.brand) settings.brandColors.primary = opts.brand
+  if (opts.accent) settings.brandColors.accent = opts.accent
   ctx.assets = { logos: opts.logos ?? [], products: opts.products ?? [prod], primaryLogo: opts.primaryLogo ?? null }
   ctx.previewSettings = settings
   ctx.previewVideo = null; ctx.source = { id: 'S1' }; ctx.clientForm = { id: 'client-A', businessName: 'A' }
@@ -54,21 +55,27 @@ const btn = (el: HTMLElement, id: string, asset: string) => el.querySelector(`[d
 describe('offeredFixes', () => {
   const base = { isLogo: false, isSvg: false, hasBrandColor: true, hasMainLogo: true, isThisTheMainLogo: false }
   it('offers every touch-up for an ordinary photo', () => {
-    expect(offeredFixes(base).map((f) => f.id)).toEqual(['color', 'outline', 'brand-bg', 'logo-mark', 'png', 'jpeg', 'webp'])
+    expect(offeredFixes(base).map((f) => f.id)).toEqual(['color', 'cutout', 'outline', 'brand-bg', 'logo-mark', 'png', 'jpeg', 'webp'])
+  })
+  it('offers a brand gradient only with two brand colours, and "another picture" only when there is another picture', () => {
+    expect(offeredFixes({ ...base, hasAccentColor: true, otherPictures: 2 }).map((f) => f.id)).toEqual(['color', 'cutout', 'outline', 'brand-bg', 'brand-gradient', 'picture-bg', 'logo-mark', 'png', 'jpeg', 'webp'])
+    expect(offeredFixes({ ...base, hasAccentColor: true }).map((f) => f.id)).not.toContain('picture-bg')
+    expect(offeredFixes({ ...base, otherPictures: 1 }).map((f) => f.id)).not.toContain('brand-gradient')
+    expect(offeredFixes({ ...base, isLogo: true, hasAccentColor: true, otherPictures: 3 }).map((f) => f.id)).toEqual(['color', 'png', 'jpeg', 'webp'])
   })
   it('offers nothing for a vector (SVG) picture, which has nothing to retouch', () => { expect(offeredFixes({ ...base, isSvg: true })).toEqual([]) })
   it('does not offer an outline, a background or a logo mark for a logo, and not a logo mark of the logo on itself', () => {
     expect(offeredFixes({ ...base, isLogo: true, isThisTheMainLogo: true }).map((f) => f.id)).toEqual(['color', 'png', 'jpeg', 'webp'])
   })
   it('leaves out the brand-colour background without a brand colour and the logo mark without a main logo', () => {
-    expect(offeredFixes({ ...base, hasBrandColor: false, hasMainLogo: false }).map((f) => f.id)).toEqual(['color', 'outline', 'png', 'jpeg', 'webp'])
+    expect(offeredFixes({ ...base, hasBrandColor: false, hasMainLogo: false }).map((f) => f.id)).toEqual(['color', 'cutout', 'outline', 'png', 'jpeg', 'webp'])
   })
 })
 
 describe('PhotoFixes in the pictures panel', () => {
   it('shows the touch-ups for a product photo, with the brand colour and logo ones when the business has them', () => {
     const { el } = setup({ logos: [logo], primaryLogo: logo, brand: '#8B272D' })
-    for (const id of ['color', 'outline', 'brand-bg', 'logo-mark', 'png', 'jpeg', 'webp']) expect(btn(el, id, 'P1'), id).not.toBeNull()
+    for (const id of ['color', 'cutout', 'outline', 'brand-bg', 'logo-mark', 'png', 'jpeg', 'webp']) expect(btn(el, id, 'P1'), id).not.toBeNull()
     expect(btn(el, 'outline', 'L1')).toBeNull() // a logo gets no outline
   })
 
@@ -87,6 +94,23 @@ describe('PhotoFixes in the pictures panel', () => {
     const { el } = setup({ logos: [logo], primaryLogo: logo, brand: '#8B272D' })
     act(() => { btn(el, 'brand-bg', 'P1')!.click() })
     expect(fix.calls[0].fix).toMatchObject({ kind: 'background', backdrop: { kind: 'color', color: '#8B272D' } })
+  })
+
+  it('On brand gradient runs from the primary to the accent colour', () => {
+    const { el } = setup({ brand: '#8B272D', accent: '#DFBF87' })
+    act(() => { btn(el, 'brand-gradient', 'P1')!.click() })
+    expect(fix.calls[0].fix).toMatchObject({ kind: 'background', backdrop: { kind: 'gradient', from: '#8B272D', to: '#DFBF87' } })
+  })
+
+  it('On another picture lets the person choose one of the OTHER pictures and uses its address as the backdrop', () => {
+    const other = { ...prod, id: 'P2', name: 'showroom', url: 'https://x/showroom.png' }
+    const { el } = setup({ products: [prod, other] })
+    expect(el.querySelector('[data-testid="photo-fix-picture-choice-P1"]')).toBeNull() // closed until asked for
+    act(() => { btn(el, 'picture-bg', 'P1')!.click() })
+    const sel = el.querySelector('[data-testid="photo-fix-picture-choice-P1"]') as HTMLSelectElement
+    expect([...sel.options].map((o) => o.textContent)).toEqual(['Choose a picture…', 'showroom']) // not itself
+    act(() => { sel.value = 'https://x/showroom.png'; sel.dispatchEvent(new Event('change', { bubbles: true })) })
+    expect(fix.calls[0].fix).toMatchObject({ kind: 'background', backdrop: { kind: 'image-url', url: 'https://x/showroom.png' } })
   })
 
   it('a logo photo that is saved in another format is added to the LOGOS, not the products', async () => {
