@@ -35,6 +35,9 @@ import { shiftLines, shiftWords } from '../lib/outreach/captionTiming.js';
 import { analyzeAudio, soundCheckFor, volumeConsistency, encodeWav } from '../lib/outreach/audioQuality.js';
 import { preflight, summarizePreflight, lookupFacts } from '../lib/outreach/preflight.js';
 import { chosenModel, chooseModel, modelStates, clearSpeechModel, storageSummary } from '../lib/outreach/modelManager.js';
+import { createExportRetry, webmFallbackNote } from '../lib/outreach/exportRecovery.js';
+import { checkRoom } from '../lib/outreach/storageGuard.js';
+import { downloadTracker, interruptedDownloads, forgetDownload, checkRoomForModel, describeDownloadError } from '../lib/outreach/modelRecovery.js';
 import { createCallWindow, showIncomingCall } from './outreach/LiveCallPanel.js';
 import { createResearchPanel } from './outreach/ResearchPanel.js';
 import { createSpeechCoachPanel } from './outreach/SpeechCoachPanel.js';
@@ -465,7 +468,7 @@ export function OutreachStudio() {
   // A new recording (or upload, or a video picked from the library) becomes the original that every edit is made
   // from (draft.sourceVideo) and, until edits are applied, the campaign video itself (draft.video).
   async function addVideo(blob, { duration, hasAudio = true, type = 'upload', name = 'outreach.webm', marks = [] } = {}) {
-    if (!(await gate('Video Outreach'))) return;
+    if (!(await gate('Video Outreach'))) return false;
     notice = '';
     setBusy('Uploading your video…');
     try {
@@ -490,7 +493,8 @@ export function OutreachStudio() {
       persist();
       busy = '';
       render();
-    } catch (err) { fail(err); }
+      return true;
+    } catch (err) { fail(err); return false; }
   }
 
   async function openRecorder(type = 'both') {
@@ -501,9 +505,13 @@ export function OutreachStudio() {
       script: draft.script || '',
       onScriptChange: (script) => { draft.script = script; persist(); },
       notes: research.recordingNotesFor(),
-      onComplete: (result) => {
-        if (result?.type === 'audio') return voiceSampleFrom(result.blob);
-        addVideo(result.blob, { duration: result.duration, hasAudio: result.hasAudio, type: result.type, marks: result.marks });
+      recovery: true, // every piece is also kept in IndexedDB, so an interrupted take can be recovered (recordingRecovery.js)
+      onComplete: async (result) => {
+        const saved = result?.type === 'audio'
+          ? await voiceSampleFrom(result.blob)
+          : await addVideo(result.blob, { duration: result.duration, hasAudio: result.hasAudio, type: result.type, marks: result.marks });
+        // The take is saved: its recovery copy is no longer needed. When saving failed it stays, and is offered next time.
+        if (saved && result?.recoveryIds?.length) import('../lib/outreach/recordingRecovery.js').then((m) => Promise.all(result.recoveryIds.map((id) => m.discardJournal(id)))).catch(() => {});
       },
     });
     modal.recordingType = type;
@@ -636,8 +644,15 @@ export function OutreachStudio() {
     const apply = button('Apply edits', { primary: total.changed, small: true });
     apply.setAttribute('data-edit-apply', '');
     apply.disabled = !total.changed || !!busy;
-    apply.addEventListener('click', applyEdits);
+    apply.addEventListener('click', () => applyEdits());
     const personal = tools ? edit.overlays.filter(tools.isPersonal).length + edit.broll.filter(tools.isPersonal).length : 0;
+    if (exportRetry.pending) {
+      // A failed or cancelled render: the settings are kept, so Retry repeats it (as WebM when this browser cannot make MP4).
+      const retry = button(exportRetry.pending.info.kind === 'codec' ? 'Retry as WebM' : 'Retry export', { primary: true, small: true });
+      retry.setAttribute('data-export-retry', ''); retry.disabled = !!busy;
+      retry.addEventListener('click', () => applyEdits({ container: exportRetry.pending.settings.container }));
+      row.append(retry);
+    }
     row.append(apply, el('span', 'text-xs text-white/50', [
       total.changed ? `Renders your recording with these edits: ${fmtS(total.seconds)} long (the recording is ${fmtS(dur)}).` : (draft.appliedKey ? 'Your edits are applied. Change anything and apply again: edits are always made from your original recording.' : 'No changes to render yet.'),
       personal ? `${personal} personal addition${personal === 1 ? '' : 's'} added to each prospect’s video (not burned in).` : '',
@@ -701,11 +716,17 @@ export function OutreachStudio() {
   // Apply edits: always from the original recording, so changing or removing a text later replaces it instead of
   // adding a second one. 1) the background (MediaPipe, kept for next time), 2) everything else on top, so text,
   // captions and graphics stay sharp.
-  async function applyEdits() {
+  // The last failed or cancelled render (src/lib/outreach/exportRecovery.js): what was asked and why it stopped, for Retry.
+  const exportRetry = createExportRetry();
+  async function applyEdits({ container: wanted = 'mp4' } = {}) {
     if (!editModule || !tools) return;
     abort = new AbortController();
     stopPreview();
+    const container = wanted === 'webm' ? 'webm' : 'mp4';
     try {
+      // Rendering needs room for the video before it is saved: say so now instead of failing at the end.
+      const room = await checkRoom({ needBytes: Math.max(50e6, (source().duration || 0) * 4e6) });
+      if (!room.ok) throw Object.assign(new Error(room.text), { name: 'StorageLowError' });
       setBusy('Applying edits…');
       const original = sourceMain();
       const key = tools.recipeKey(edit, original.src);
@@ -739,7 +760,7 @@ export function OutreachStudio() {
         ]);
         const { project, seconds, aspect } = tools.editProject({ main, edit, lines: draft.captions?.lines || [] });
         const model = timelineToComposition(project, { quality: '1080p', aspect });
-        blob = await exportModel(model, { container: 'mp4', signal: abort.signal, onProgress: (p) => busyText(`Rendering your edits… ${Math.round((p || 0) * 100)}%`) });
+        blob = await exportModel(model, { container, signal: abort.signal, onProgress: (p) => busyText(`Rendering your edits… ${Math.round((p || 0) * 100)}%`) });
         if (media.needsFinish({ louder: edit.audio.louder, quality: edit.quality, finish: edit.finish })) {
           busyText('Finishing with FFmpeg…');
           blob = await media.finishVideo(blob, { louder: edit.audio.louder, quality: edit.quality, finish: edit.finish, duration: seconds, hasAudio: source().hasAudio !== false, signal: abort.signal, onProgress: (p) => busyText(`Finishing with FFmpeg… ${Math.round(p * 100)}%`), onNotice: (m) => { finishNote = m; } });
@@ -749,10 +770,13 @@ export function OutreachStudio() {
       // Captions and chapters stay on the original's timeline; these segments map them onto the new video (through the finishing pass too).
       const videoSegs = finishSegments(segs.map((x) => ({ ...x, src: x.src === main.src ? 'source' : 'clip' })), edit.finish, editModule.segmentsDuration(segs));
       await setEditedVideo(blob, { key, duration, videoSegs, size });
+      exportRetry.succeed();
+      if (container === 'webm' && wanted === 'webm') { notice = `${webmFallbackNote} ${notice}`; render(); }
     } catch (err) {
       abort = null;
-      if (err?.name === 'AbortError' || /Stopped|cancel/i.test(err?.message || '')) { busy = ''; notice = 'Stopped.'; render(); return; }
-      fail(err);
+      if (err?.name === 'StorageLowError') { busy = ''; notice = err.message; render(); return; }
+      const info = exportRetry.fail(err, { container });
+      busy = ''; notice = info.kind === 'cancelled' ? `Stopped. ${info.message}` : info.message; render();
     }
   }
 
@@ -996,6 +1020,7 @@ export function OutreachStudio() {
     const msg = el('p', 'text-[11px] text-white/55'); msg.setAttribute('role', 'status');
     const paint = async () => {
       const states = await modelStates().catch(() => []);
+      const stuck = interruptedDownloads({ files: Object.fromEntries(states.map((m) => [m.id, m.files])) });
       body.replaceChildren(el('p', 'text-white/55', 'Captions are made on your computer. The speech model downloads once, after you agree, and stays in this browser until you remove it.'));
       states.forEach((m) => {
         const row = el('div', 'flex flex-wrap items-center gap-2');
@@ -1010,12 +1035,24 @@ export function OutreachStudio() {
           rm.setAttribute('data-model-clear', m.id);
           rm.setAttribute('aria-label', `Remove ${m.label} from this device`);
           rm.addEventListener('click', async () => {
-            try { const r = await clearSpeechModel(m.id); msg.textContent = `Removed ${m.label} (${r.removed} file${r.removed === 1 ? '' : 's'}). You will be asked before it downloads again.`; } catch (err) { msg.textContent = err?.message || 'Could not remove it.'; }
+            try { const r = await clearSpeechModel(m.id); forgetDownload(m.id); msg.textContent = `Removed ${m.label} (${r.removed} file${r.removed === 1 ? '' : 's'}). You will be asked before it downloads again.`; } catch (err) { msg.textContent = err?.message || 'Could not remove it.'; }
             paint();
           });
           row.appendChild(rm);
         }
         body.appendChild(row);
+        // A download that did not finish: say so, and offer to start over (making captions again carries on with the missing files).
+        const note = stuck.find((x) => x.id === m.id);
+        if (note) {
+          const warn = el('div', 'flex flex-wrap items-center gap-2 rounded-lg border border-amber-300/40 bg-[#2a2410] px-3 py-2 text-amber-100');
+          warn.setAttribute('data-model-interrupted', m.id);
+          warn.appendChild(el('span', 'flex-1', note.text));
+          const over = button('Start over', { small: true });
+          over.setAttribute('data-model-start-over', m.id);
+          over.addEventListener('click', async () => { try { await clearSpeechModel(m.id); forgetDownload(m.id); msg.textContent = `Removed what was stored of ${m.label}. You will be asked before it downloads again.`; } catch (err) { msg.textContent = err?.message || 'Could not remove it.'; } paint(); });
+          warn.appendChild(over);
+          body.appendChild(warn);
+        }
       });
       const space = await storageSummary().catch(() => null);
       if (space) { const line = el('p', 'text-[11px] text-white/55', space.text); line.setAttribute('data-outreach-storage', ''); body.appendChild(line); }
@@ -1118,6 +1155,7 @@ export function OutreachStudio() {
 
   async function makeCaptions() {
     abort = new AbortController();
+    let track = null;
     try {
       // The first time, ask inside the studio (not the browser's own box) before a speech model is downloaded; a "yes" is remembered.
       const [{ ensureModelConsent }, { askConfirm }] = await Promise.all([import('../lib/captionStudio/transcribeClient.js'), import('./outreach/AskDialog.js')]);
@@ -1129,6 +1167,11 @@ export function OutreachStudio() {
           confirmLabel: 'Download', cancelLabel: 'Not now',
         }),
       });
+      // Room for the model first, and a note of an unfinished download, so an interruption can be recovered (modelRecovery.js).
+      const model = chosenModel();
+      const stored = (await modelStates().catch(() => [])).find((m) => m.id === model)?.files || 0;
+      if (!stored) { const room = await checkRoomForModel(model); if (!room.ok) throw Object.assign(new Error(room.text), { name: 'StorageLowError' }); }
+      track = downloadTracker(model);
       setBusy('Making captions: reading the audio…');
       const [{ transcribeInBrowser }, { transcriptLines }, { compactWords }] = await Promise.all([
         import('../lib/editor/remotion/transcribe.js'),
@@ -1137,8 +1180,9 @@ export function OutreachStudio() {
       ]);
       const { captions } = await transcribeInBrowser(source().url, {
         signal: abort.signal, model: chosenModel(),
-        onProgress: (p) => { busy = p.stage === 'download' ? `Downloading the speech model… ${Math.round((p.progress || 0) * 100)}%` : 'Making captions…'; const b = container.querySelector('[data-outreach-busy]'); if (b) b.textContent = busy; },
+        onProgress: (p) => { track.onProgress(p); busy = p.stage === 'download' ? `Downloading the speech model… ${Math.round((p.progress || 0) * 100)}%` : 'Making captions…'; const b = container.querySelector('[data-outreach-busy]'); if (b) b.textContent = busy; },
       });
+      track.finish();
       draft.captions = { lang: 'en', lines: transcriptLines(captions), translations: {} };
       draft.speechWords = compactWords(captions); speechCoach.reset(); // local only: the coach reads these, they are never published
       persist();
@@ -1146,8 +1190,10 @@ export function OutreachStudio() {
       render();
     } catch (err) {
       abort = null;
-      if (err?.name === 'AbortError') { busy = ''; notice = /declined/i.test(err.message || '') ? 'No captions were made: the speech model was not downloaded.' : 'Stopped.'; render(); return; }
-      fail(err);
+      track?.stop(err);
+      if (err?.name === 'StorageLowError') { busy = ''; notice = err.message; render(); return; }
+      if (err?.name === 'AbortError') { busy = ''; notice = /declined/i.test(err.message || '') ? 'No captions were made: the speech model was not downloaded.' : track?.downloading ? 'Stopped. The speech model download did not finish; files already stored are kept, and making captions again carries on.' : 'Stopped.'; render(); return; }
+      fail(track?.downloading ? new Error(describeDownloadError(err)) : err);
     }
   }
 
@@ -1404,6 +1450,67 @@ export function OutreachStudio() {
     no.addEventListener('click', () => { restoreOffer = null; import('../lib/outreach/draftBackup.js').then((m) => m.clearBackup()).catch(() => {}); render(); });
     bar.append(yes, no);
     return bar;
+  }
+
+  // An interrupted recording (refresh, crash, closed tab): its pieces were kept in this browser as they arrived
+  // (src/lib/outreach/recordingRecovery.js). Offered on the Videos page and in the editor; recover it or throw it away.
+  let recoveries = []; let recoveryChecks = 0;
+  async function loadRecoveries() {
+    try {
+      const m = await import('../lib/outreach/recordingRecovery.js');
+      const all = await m.listUnfinished();
+      const next = all.filter((g) => !g.live);
+      // A take that was written to a moment ago may still be recording (in another tab): look again shortly.
+      if (all.some((g) => g.live) && recoveryChecks++ < 8 && container.isConnected) setTimeout(loadRecoveries, 5000);
+      const changed = next.map((g) => g.startedAt).join() !== recoveries.map((g) => g.startedAt).join();
+      recoveries = next;
+      if (changed && container.isConnected && !busy && (step === STEPS.length || step === 1)) render();
+    } catch { /* no IndexedDB: nothing to recover */ }
+  }
+  async function recoverTake(group) {
+    setBusy('Recovering your recording…');
+    try {
+      const m = await import('../lib/outreach/recordingRecovery.js');
+      const got = await m.recoverRecording(group);
+      let blob = got.blob;
+      try { blob = await (await import('../lib/recorder/webmDuration.js')).withWebmDuration(blob, group.durationMs); } catch { /* the file plays without it */ }
+      const hasAudio = /opus|vorbis|mp4a|aac/i.test(got.blob.type) || group.kind === 'audio';
+      const ok = group.kind === 'audio'
+        ? await voiceSampleFrom(blob)
+        : await addVideo(blob, { duration: Math.max(1, Math.round(group.durationMs / 1000)), hasAudio, type: group.kind, name: `recovered.${/mp4/.test(got.blob.type) ? 'mp4' : 'webm'}` });
+      if (!ok) return; // the save failed and said why; the pieces stay, so Recover can be tried again
+      await m.discardGroup(group);
+      recoveries = recoveries.filter((g) => g.startedAt !== group.startedAt);
+      busy = '';
+      notice = got.truncated ? `Recovered the first part of your recording (${got.chunks} of ${got.expected} pieces could be read). The rest was not saved.` : 'Your unfinished recording was recovered.';
+      render();
+    } catch (err) { fail(err); }
+  }
+  function renderRecoveryOffer() {
+    if (!recoveries.length) return null;
+    const box = el('div', 'flex flex-col gap-2');
+    box.setAttribute('data-outreach-recovery', '');
+    recoveries.forEach((g) => {
+      const bar = el('div', 'flex flex-wrap items-center gap-3 rounded-2xl border border-amber-300/40 bg-[#2a2410] px-4 py-3 text-sm');
+      bar.setAttribute('data-recovery-take', String(g.startedAt));
+      bar.appendChild(el('span', 'flex-1 text-amber-100', `Unfinished recording found. ${g.text} It was kept on this device only.`));
+      const yes = button('Recover unfinished recording', { small: true, primary: true });
+      yes.setAttribute('data-recovery-recover', ''); yes.disabled = !!busy;
+      yes.addEventListener('click', () => recoverTake(g));
+      const no = button('Discard', { small: true });
+      no.setAttribute('data-recovery-discard', ''); no.disabled = !!busy;
+      no.addEventListener('click', async () => {
+        const { askConfirm } = await import('./outreach/AskDialog.js');
+        const sure = await askConfirm({ title: 'Discard this recording?', message: 'The unfinished recording will be deleted from this browser. This cannot be undone.', details: [g.text], confirmLabel: 'Discard it', cancelLabel: 'Keep it' });
+        if (!sure) return;
+        await (await import('../lib/outreach/recordingRecovery.js')).discardGroup(g);
+        recoveries = recoveries.filter((x) => x.startedAt !== g.startedAt);
+        notice = 'The unfinished recording was discarded.'; render();
+      });
+      bar.append(yes, no);
+      box.appendChild(bar);
+    });
+    return box;
   }
 
   // Browser notifications for real watch and click events: the existing push setup (src/lib/push), not a new one.
@@ -1826,7 +1933,8 @@ export function OutreachStudio() {
     const pro = el('button', 'text-left text-xs text-white/50 hover:text-white', 'Or open the Full Recorder (captions, scenes, B-roll) →');
     pro.type = 'button'; pro.setAttribute('data-outreach-full-recorder', ''); pro.addEventListener('click', openFullRecorder);
     const addBlock = el('div', 'flex flex-col gap-3');
-    addBlock.append(modes, drop, pro);
+    const recoverBox = renderRecoveryOffer();
+    addBlock.append(...(recoverBox ? [recoverBox] : []), modes, drop, pro);
 
     // Template: the landing page prospects open.
     const tpl = el('div', 'flex flex-col gap-2');
@@ -2040,8 +2148,8 @@ export function OutreachStudio() {
 
   // ---- Step 2: Voice -----------------------------------------------------
   async function voiceSampleFrom(blob) {
-    if (!(await gate('voice cloning'))) return;
-    if (!draft.voice.consentChecked) { notice = 'Tick “this is my own voice” first.'; render(); return; }
+    if (!(await gate('voice cloning'))) return false;
+    if (!draft.voice.consentChecked) { notice = 'Tick “this is my own voice” first.'; render(); return false; }
     notice = '';
     try {
       setBusy('Preparing your voice sample…');
@@ -2058,7 +2166,8 @@ export function OutreachStudio() {
       busy = '';
       notice = 'Voice cloned. Now generate the greeting.';
       render();
-    } catch (err) { fail(err); }
+      return true;
+    } catch (err) { fail(err); return false; }
   }
 
   async function speak(text, contactId) {
@@ -4237,6 +4346,7 @@ export function OutreachStudio() {
     // Work added since the offer was made takes the offer away (the backup is never allowed to replace it).
     if (restoreOffer && restoreStillValid && !restoreStillValid(draft, restoreOffer)) restoreOffer = null;
     if (restoreOffer) box.appendChild(renderRestoreOffer());
+    const recoverBox = renderRecoveryOffer(); if (recoverBox) box.appendChild(recoverBox);
     // Like Sendspark's Dynamic Videos page: who you are, what it does, and Create Dynamic Video.
     const head = el('div', 'flex flex-wrap items-center gap-5 border-b border-white/10 pb-6 pt-4');
     const me = globalThis.window?.Clerk?.user || null;
@@ -4745,6 +4855,7 @@ export function OutreachStudio() {
     restoreStillValid = m.shouldOfferRestore;
     if (m.shouldOfferRestore(draft, b)) { restoreOffer = b; if (container.isConnected && step === STEPS.length) render(); }
   }).catch(() => {});
+  loadRecoveries();
   render();
   // Back and Forward move between the studio's steps (each step change is a history entry).
   try { globalThis.history.replaceState({ ...(globalThis.history.state || {}), outreachStep: step }, '', location.href); } catch { /* sandboxed */ }
