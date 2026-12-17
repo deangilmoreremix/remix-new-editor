@@ -3,7 +3,7 @@ import http from 'node:http';
 import { after, before, describe, it } from 'node:test';
 import { gradeOf, normalizeUrl, runAudit } from '../src/audit.mjs';
 import { domain } from '../src/checks/domain.mjs';
-import { parseRobots, parseSitemap } from '../src/crawl.mjs';
+import { crawl, parseRobots, parseSitemap } from '../src/crawl.mjs';
 import * as cheerio from 'cheerio';
 import { flesch, pageText, topKeywords, wordsOf } from '../src/util.mjs';
 import { bareSite, goodSite, listen } from './fixture.mjs';
@@ -20,6 +20,27 @@ const fakes = {
 };
 const find = (report, id) => report.categories.find((c) => c.id === id);
 const texts = (report, id) => find(report, id).findings.map((f) => `${f.severity}: ${f.text}`).join('\n');
+
+describe('crawl', () => {
+  it('does not count a redirect alias of a page it already has as another page', async () => {
+    const pageHtml = (title, links = '') => `<!doctype html><html><head><title>${title}</title></head><body><main><h1>${title}</h1>${links}</main></body></html>`;
+    const { server, port } = await listen((p) => http.createServer((req, res) => {
+      const path = new URL(req.url, `http://127.0.0.1:${p}`).pathname;
+      const html = (b) => { res.writeHead(200, { 'content-type': 'text/html' }); res.end(b); };
+      if (path === '/') return html(pageHtml('Home', '<a href="/index.html">Home again</a> <a href="/about">About</a> <a href="/about/">About, with a slash</a>'));
+      if (path === '/index.html') { res.writeHead(302, { location: '/' }); return res.end(); }
+      if (path === '/about') return html(pageHtml('About'));
+      res.writeHead(404, { 'content-type': 'text/html' }); return res.end('<h1>Not found</h1>');
+    }).listen(p, '127.0.0.1'));
+    try {
+      const site = await crawl(`http://127.0.0.1:${port}/`, { maxPages: 8, fetchOptions: { allowPrivate: ['127.0.0.1'] } });
+      const urls = site.pages.map((x) => new URL(x.url).pathname);
+      assert.equal(new Set(urls.map((u) => u.replace(/\/$/, '') || '/')).size, urls.length, `each page once: ${urls}`);
+      assert.ok(urls.includes('/') && urls.includes('/about'), `the real pages are kept: ${urls}`);
+      assert.ok(!urls.includes('/index.html'), 'the alias is not a page of its own');
+    } finally { server.close(); }
+  });
+});
 
 describe('normalizeUrl', () => {
   it('adds https and cleans the address', () => {

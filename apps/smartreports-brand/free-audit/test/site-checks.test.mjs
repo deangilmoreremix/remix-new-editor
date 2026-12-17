@@ -121,6 +121,7 @@ describe('technology check', () => {
 });
 
 import { content, duplicates, feedDates, publishing } from '../src/checks/content.mjs';
+import { conversion } from '../src/checks/conversion.mjs';
 import { security } from '../src/checks/security.mjs';
 import { seo } from '../src/checks/seo.mjs';
 
@@ -141,6 +142,27 @@ describe('duplicate content', () => {
     const mk = (path) => page(`https://a.example${path}`, `<!doctype html><html><head><title>Same title</title></head><body><main><p>${words(160, 'same')}</p></main></body></html>`);
     const r = await content({ ...ctxOf([mk('/'), mk('/a')]), fetch: async () => ({ status: 404, text: '' }) });
     assert.ok(sev(r, 'warn').some((t) => /used on more than one page/.test(t)) && sev(r, 'warn').some((t) => /almost identical text/.test(t)));
+  });
+});
+
+describe('calls to action', () => {
+  const home = (body) => page('https://a.example/', `<!doctype html><html><head><title>A</title></head><body>${body}</body></html>`);
+  it('counts every call-to-action button, so the same label repeated down the page is not reported as one', () => {
+    const r = conversion(ctxOf([home('<header><a href="/c">Get a quote</a></header><main><p>Text</p><a href="/c">Get a quote</a></main><footer><a href="/c">Get a quote</a></footer>')]));
+    assert.ok(sev(r, 'pass').some((t) => /A clear call to action, repeated 3 times.*Get a quote/.test(t)), r.findings.map((x) => x.text).join(' | '));
+    assert.ok(!sev(r, 'warn').some((t) => /Only one call to action/.test(t)));
+    assert.deepEqual(r.data.ctas, ['Get a quote'], 'the label is listed once');
+    assert.equal(r.data.ctaCount, 3);
+  });
+  it('still warns about a single call to action, and fails when there is none', () => {
+    const one = conversion(ctxOf([home('<main><a href="/c">Get a quote</a></main>')]));
+    assert.ok(sev(one, 'warn').some((t) => /Only one call to action/.test(t)));
+    const none = conversion(ctxOf([home('<main><p>Hello</p></main>')]));
+    assert.ok(sev(none, 'fail').some((t) => /No clear call to action/.test(t)));
+  });
+  it('lists different labels together', () => {
+    const r = conversion(ctxOf([home('<a href="/c">Get a quote</a><a href="/b">Book a call</a>')]));
+    assert.ok(sev(r, 'pass').some((t) => /Clear calls to action on the homepage \(“Get a quote”, “Book a call”\)/.test(t)), r.findings.map((x) => x.text).join(' | '));
   });
 });
 

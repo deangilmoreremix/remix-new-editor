@@ -17,12 +17,15 @@ export function conversion(ctx) {
   const out = [];
   const html = pages.filter(readable).map((p) => p.html).join('\n');
 
-  const ctas = [];
+  const ctas = []; // each distinct label, for display
+  let ctaCount = 0; // every matching button or link: the same label repeated in the header, the middle and the footer is exactly what the advice asks for
   $('a,button,input[type=submit]').each((_, el) => {
     const t = ($(el).text() || $(el).attr('value') || '').replace(/\s+/g, ' ').trim();
-    if (t && t.length <= 40 && CTA.test(t) && !ctas.includes(t)) ctas.push(t);
+    if (!t || t.length > 40 || !CTA.test(t)) return;
+    ctaCount++;
+    if (!ctas.includes(t)) ctas.push(t);
   });
-  out.push(ctas.length >= 2 ? f('pass', `Clear calls to action on the homepage (${ctas.slice(0, 4).map((c) => `“${c}”`).join(', ')}).`, undefined, 3) : ctas.length ? f('warn', `Only one call to action on the homepage (“${ctas[0]}”).`, 'Repeat the main action (book, call, get a quote) in the header, the middle and the end of the page.', 3) : f('fail', 'No clear call to action on the homepage, so visitors are not told what to do next.', 'Add a button such as “Book a call” or “Get a free quote” near the top and again at the bottom.', 3));
+  out.push(ctaCount >= 2 ? f('pass', ctas.length === 1 ? `A clear call to action, repeated ${ctaCount} times on the homepage (“${ctas[0]}”).` : `Clear calls to action on the homepage (${ctas.slice(0, 4).map((c) => `“${c}”`).join(', ')}).`, undefined, 3) : ctaCount ? f('warn', `Only one call to action on the homepage (“${ctas[0]}”).`, 'Repeat the main action (book, call, get a quote) in the header, the middle and the end of the page.', 3) : f('fail', 'No clear call to action on the homepage, so visitors are not told what to do next.', 'Add a button such as “Book a call” or “Get a free quote” near the top and again at the bottom.', 3));
 
   const tel = $('a[href^="tel:"]').length;
   const phoneText = /(\+?\d[\d\s().-]{8,}\d)/.test($('body').text());
@@ -43,5 +46,5 @@ export function conversion(ctx) {
   const trackers = TRACKERS.filter(([, re]) => re.test(html)).map(([n]) => n);
   out.push(trackers.length ? f('pass', `Visitor tracking is installed (${trackers.join(', ')}).`, undefined, 2) : f('warn', 'No analytics or ad pixel found, so the business cannot tell where visitors come from or run retargeting.', 'Install Google Analytics, and a Meta or TikTok pixel if you advertise.', 2));
 
-  return result('conversion', 'Conversion and lead capture', out, { ctas: ctas.slice(0, 8).map((c) => clip(c, 40)), trackers, widgets, forms });
+  return result('conversion', 'Conversion and lead capture', out, { ctas: ctas.slice(0, 8).map((c) => clip(c, 40)), ctaCount, trackers, widgets, forms });
 }

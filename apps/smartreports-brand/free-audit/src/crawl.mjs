@@ -105,15 +105,19 @@ export async function crawl(startUrl, { maxPages = 8, concurrency = 3, fetchOpti
   const blocked = wanted.length - allowed.length;
 
   const pages = [home];
+  // A link and the page it redirects to are one page: /index.html answering with a redirect to / must not be measured, or reported as a duplicate, a second time.
+  const norm = (u) => { try { const x = new URL(u); x.hash = ''; return x.href.replace(/\/$/, ''); } catch { return String(u); } };
+  const seen = new Set([norm(home.url)]);
+  const add = (page) => { const k = norm(page.url); if (seen.has(k)) return; seen.add(k); pages.push(page); };
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(concurrency, allowed.length) }, async () => {
     while (next < allowed.length) {
       const u = allowed[next++];
       try {
         const r = await get(u, { timeoutMs: 10_000 });
-        if (isHtml(r)) pages.push(asPage(r));
-        else pages.push({ url: r.url, status: r.status, headers: r.headers, ms: r.ms, bytes: r.body.length, html: '', $: cheerio.load('') });
-      } catch (e) { pages.push({ url: u, status: 0, error: e.code || 'ERROR', headers: {}, ms: 0, bytes: 0, html: '', $: cheerio.load('') }); }
+        if (isHtml(r)) add(asPage(r));
+        else add({ url: r.url, status: r.status, headers: r.headers, ms: r.ms, bytes: r.body.length, html: '', $: cheerio.load('') });
+      } catch (e) { add({ url: u, status: 0, error: e.code || 'ERROR', headers: {}, ms: 0, bytes: 0, html: '', $: cheerio.load('') }); }
     }
   }));
   return { home, pages, origin, host: bare(hostOf(home.url)), robots, sitemap, robotsBlocked: blocked, requestedHttps: startUrl.startsWith('https:') };
