@@ -9,6 +9,7 @@ const CODE_TTL = 60
 const COOKIE_TTL = 600
 const ACCESS_TTL = 3600
 const COOKIE_NAME = 'sv_sso'
+const BRAND_COOKIE = 'ss_brand'
 
 export function loadConfig(env = process.env) {
   const need = (k) => { if (!env[k]) throw new Error(`${k} is required`); return env[k] }
@@ -47,7 +48,10 @@ export function createHandler(config) {
         if (!handoffs.consume(`${r.claims.iss}:${jti}`, r.claims.exp)) return json(res, 401, { error: 'invalid_handoff', reason: 'replayed' })
         const cookie = signToken(config.secret, 'session', { identity: toPostmillIdentity(r.claims, config.hostApps[r.claims.iss]) }, COOKIE_TTL)
         const flags = `HttpOnly; SameSite=Lax; Path=/sso; Max-Age=${COOKIE_TTL}${config.secureCookie ? '; Secure' : ''}`
-        return redirect(res, `${config.frontendUrl}/`, { 'Set-Cookie': `${COOKIE_NAME}=${cookie}; ${flags}` })
+        // Which SmartVideo app the customer came from, so SmartSocial shows that app's icon set (patch 0007). Not a secret and not
+        // an identity: a plain cookie the page script may read, a year long; the frontend ignores anything but a known value.
+        const brandCookie = /^[a-z0-9_-]{1,16}$/.test(r.claims.iss) ? [`${BRAND_COOKIE}=${r.claims.iss}; SameSite=Lax; Path=/; Max-Age=31536000${config.secureCookie ? '; Secure' : ''}`] : []
+        return redirect(res, `${config.frontendUrl}/`, { 'Set-Cookie': [`${COOKIE_NAME}=${cookie}; ${flags}`, ...brandCookie] })
       }
       // 2. Postmill sends the browser here (generic OIDC authUrl).
       if (req.method === 'GET' && path === '/authorize') {

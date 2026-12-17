@@ -47,3 +47,6 @@ Evidence: `evidence/seamless-login/README.md` (real Chromium, local rig, simulat
 - After a logout inside Postmill, or once the broker's 10-minute cookie has expired, the customer must reopen Social from the host app (the "Open Social from SmartVideo" page says so).
 - Key generation/rotation procedure and the real `SSO_HOST_APPS` values are not set anywhere.
 - Test PM-04 (SSO from both hosts) and PM-05 (entitlements preserved) are `not-started` in the tracker.
+
+## Which app's icon set to show (`ss_brand`, patch 0007)
+One Postmill service serves both SmartVideo apps, and each app has its own SmartSocial icon colours (lime for smartvid.app, cyan-to-violet for go.smartvid.app). At `/sso/handoff` the broker also sets a plain cookie `ss_brand=<host app id>` (`SameSite=Lax; Path=/; Max-Age=31536000`, `Secure` unless local testing, **not** `HttpOnly` because the page script reads it). It only holds the host app's id when that id is a short lowercase token; it carries no identity and no entitlement, and nothing is decided by it except which icon files are drawn. The frontend accepts only `smartvid` or `go` and falls back to `smartvid` for anything else or when the cookie is missing. A customer who uses both apps in one browser sees the icon of the app they entered from most recently.

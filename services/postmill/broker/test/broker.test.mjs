@@ -197,3 +197,13 @@ test('first-time customers get a workspace name from the signed handoff or the a
   assert.equal(u.company, 'Acme Ltd')
   assert.equal(u.sub, 'smartvid:user_2abc')
 })
+
+test('the handoff also sets a plain ss_brand cookie naming the host app, and nothing about identity is in it', async () => {
+  const h = await handoff(signHandoffJwt(A.priv, claims()))
+  const cookies = h.headers.getSetCookie()
+  assert.equal(cookies.length, 2)
+  assert.match(cookies[0], /^sv_sso=.*HttpOnly/)
+  const brand = cookies.find((c) => c.startsWith('ss_brand='))
+  assert.match(brand, /^ss_brand=smartvid; SameSite=Lax; Path=\/; Max-Age=31536000; Secure$/)
+  assert.doesNotMatch(brand, /HttpOnly/) // the page script reads it to pick the icon
+})

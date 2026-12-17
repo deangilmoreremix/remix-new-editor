@@ -16,7 +16,7 @@ Files: `services/postmill/deploy/{Dockerfile, host/docker-compose.yml, host/Cadd
 
 | Claim | Evidence | Limit |
 |---|---|---|
-| All seven carried patch files (0001 to 0006; there are two `0002`) apply to a fresh copy of the snapshot | ran `apply-patches.sh` on a copy, exit 0 | the `Dockerfile` stage that does this was not run |
+| All eight carried patch files (0001 to 0007; there are two `0002`) apply to a fresh copy of the snapshot, then the SmartSocial brand layer runs | ran `apply-patches.sh` on a copy, exit 0 | the `Dockerfile` stage that does this was not run |
 | nginx config derived from upstream's is valid and routes correctly | `nginx -t` ok; real nginx in front of stub servers: `/sso/*` -> broker, `/api/*` -> backend (prefix stripped), everything else -> frontend, API host `/*` -> backend with the WebSocket `Upgrade` header forwarded, unknown host -> frontend | stub backends, not Postmill |
 | Entrypoint refuses unsafe config and stops cleanly | stub run: missing secret exits 64; `SSO_INSECURE_COOKIE` / `SSRF_ALLOWED_PRIVATE_CIDRS` / `INNGEST_DEV` exit 65; SIGTERM stops both children; one child dying exits non-zero and stops the other | stub processes |
 | Generated keys work with the real broker | `test/deploy.test.mjs`: each host's generated key signs a handoff the broker accepts; one app's key cannot sign as the other | not a Clerk session |
@@ -176,4 +176,4 @@ Stop the container and remove the two DNS records: the host apps' `/social` page
 - With `SMARTVIDEO_SSO=1`, a customer who is signed out of Postmill (logout, expired cookie) and opens Postmill directly sees the "Open Social from SmartVideo" page once the broker's 10-minute cookie has gone; there is no Postmill login to fall back on.
 - `NEXT_PUBLIC_BACKEND_URL` is rewritten at boot by upstream's entrypoint, but the frame-ancestor list and bridge hosts are not: changing them needs a rebuild.
 - An iframe on a different registrable domain (for example a `*.netlify.app` preview) is cross-site and its cookies will be third-party cookies; use same-site hosts or open Postmill in a new tab.
-- AGPL-3.0: the running service must offer its corresponding source (including patches 0001 to 0006) to its users.
+- AGPL-3.0: the running service must offer its corresponding source (including patches 0001 to 0007 and the brand layer in `services/postmill/brand`) to its users.

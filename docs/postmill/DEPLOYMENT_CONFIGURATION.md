@@ -60,3 +60,11 @@ Upstream Postmill sends `Content-Security-Policy: frame-ancestors 'none'` from t
 
 ## Licence obligation that affects deployment
 Upstream is AGPL-3.0 and the carried patch modifies it, so the running service must offer its corresponding source to its network users. The licence basis statement is in `docs/integrations/POSTMILL_REQUIREMENT_INVENTORY.md`. Legal review of the obligation was not performed.
+
+## SmartSocial brand layer (patch 0007 and `services/postmill/brand/`)
+Inside the Postmill workspace the product is called **SmartSocial**. Two pieces, both applied to the copy of the snapshot by `apply-patches.sh` (never to `vendor/postmill`):
+- **Patch `0007-smartvideo-smartsocial-brand.patch`** (code): the logo is the SmartSocial icon, the wordmark is "Smart" in the theme colour plus "Social" in the brand accent, the default page title and the `<head>` icon links (favicon, 32 px, 192 px, Apple touch icon) follow the `ss_brand` cookie, and the public preview page uses the same icon and wordmark.
+- **Brand layer `apply-brand.mjs`** (repetitive text): copies the icon files for both apps into `apps/frontend/public/smartsocial/<smartvid|go>/` (and the smartvid favicon as the default `/favicon.ico`), renames the product in the page titles of the app routes, and renames it in a curated list of interface strings in every locale file (keys never change). It stops the build if upstream moved a title or removed one of the curated keys.
+- **Left as "Postmill" on purpose:** billing and marketing text (FAQ, "proudly open-source", customer counts, tutorials), "Postmill Templates" and "Postmill ID" (separate Postmill services), the liability disclaimer, the CLI package name and the upstream project's name. Renaming them would put claims in SmartSocial's mouth that are not true of it. The licence notices stay.
+- **Not covered:** e-mails sent by the backend, the Chrome extension, the docs at docs.postmill.ai (links still point there), Sentry and analytics settings.
+- **Licence:** the rename assumes the owner's Postmill licence allows it (confirmed only as "I have a license" so far). Upstream's AGPL notices are kept, and the corresponding source, including patches 0001 to 0007 and the brand layer, has to be offered to users.

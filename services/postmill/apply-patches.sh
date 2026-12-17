@@ -10,3 +10,5 @@ for p in "$here"/patches/*.patch; do
   git -C "$target" apply --check "$p" 2>/dev/null || (cd "$target" && patch -p1 --dry-run < "$p" >/dev/null)
   (cd "$target" && patch -p1 < "$p")
 done
+# The SmartSocial brand layer (icons, titles, interface strings) runs after the code patches; see brand/apply-brand.mjs.
+node "$here/brand/apply-brand.mjs" "$target"

@@ -7,7 +7,8 @@
 #     --build-arg NEXT_PUBLIC_SMARTVIDEO_BRIDGE_HOSTS=https://smartvid.app=smartvid,https://go.smartvid.app=go .
 #
 # What differs from upstream's own Dockerfile (vendor/postmill/Dockerfile, which this follows stage for stage):
-#   * the seven carried patch files (0001 to 0006) are applied to a COPY of the verbatim snapshot (vendor/postmill is never edited);
+#   * the eight carried patch files (0001 to 0007) and then the SmartSocial brand layer (services/postmill/brand: icons, page titles,
+#     interface strings) are applied to a COPY of the verbatim snapshot (vendor/postmill is never edited);
 #   * nginx gets two additions (see render-nginx.mjs): /sso/ -> broker, and the backend's own API host;
 #   * the identity broker (services/postmill/broker, zero dependencies) runs next to upstream's three processes;
 #   * NO migration step: upstream's entrypoint does not migrate either, and the schema is applied once, separately.
@@ -21,8 +22,9 @@ FROM node:24.19.0-bookworm-slim AS patched
 RUN apt-get update && apt-get install -y --no-install-recommends patch git ca-certificates && rm -rf /var/lib/apt/lists/*
 COPY vendor/postmill /src
 COPY services/postmill/patches /smartvideo/patches
+COPY services/postmill/brand /smartvideo/brand
 COPY services/postmill/apply-patches.sh /smartvideo/apply-patches.sh
-# apply-patches.sh resolves patches relative to its own directory ($here/patches).
+# apply-patches.sh resolves patches and the brand layer relative to its own directory ($here/patches, $here/brand).
 RUN bash /smartvideo/apply-patches.sh /src
 
 # ---------- builder ----------
