@@ -56,15 +56,19 @@ describe('outline on gradient text (underlay copy)', () => {
     const early = await draw(props('Same-day repairs', { animation: 'slide-up', motion: { stagger: 'word' }, typography: { ...GRAD, ...OUT } }), 4)
     const under = early.host.querySelector('[data-testid="text-outline-underlay"]')!
     const mainUnits = [...early.host.querySelectorAll<HTMLElement>('[data-testid="motion-unit"]')]
-    const underUnits = [...under.querySelectorAll<HTMLElement>('span')]
+    // The outline is the true SVG stroke: each unit's own span holds the layout copy of its text and its stroke drawing (so the text is there twice).
+    const underUnits = [...under.querySelectorAll<HTMLElement>('span')].filter((e) => e.querySelector('[data-testid="unit-stroke"]'))
     expect(mainUnits.length).toBeGreaterThan(1)
-    expect(underUnits.map((e) => e.textContent)).toEqual(mainUnits.map((e) => e.textContent))
+    expect(underUnits.map((e) => e.textContent)).toEqual(mainUnits.map((e) => `${e.textContent}${e.textContent}`))
     expect(underUnits.map((e) => e.style.opacity)).toEqual(mainUnits.map((e) => e.style.opacity))
-    expect(under.querySelectorAll('[data-testid]').length).toBe(0)
+    expect([...under.querySelectorAll('[data-testid]')].every((e) => e.getAttribute('data-testid') === 'unit-stroke')).toBe(true)
     await early.done()
     for (const typography of [{ ...GRAD }, { ...OUT }]) {
       const r = await draw(props('Same-day repairs', { typography }), 10)
-      expect(r.host.querySelector('[data-testid="text-outline-underlay"]')).toBeNull()
+      const u = r.host.querySelector('[data-testid="text-outline-underlay"]')
+      // Gradient alone: no underlay. Plain outlined text: the true SVG stroke (never the ring copy).
+      if ('outline' in typography) expect(u?.getAttribute('data-outline-kind')).toMatch(/^svg-stroke/)
+      else expect(u).toBeNull()
       await r.done()
     }
   })

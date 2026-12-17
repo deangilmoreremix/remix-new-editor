@@ -3,6 +3,7 @@
  * PersonalizationComposition in the production Player (preview), renders it through the production export paths (still:
  * captureCompositionFrame, video: exportPersonalizedVideo) and measures real DOM geometry plus a canvas glyph probe.
  */
+import { registerLocalVideo } from '../../../../src/features/personalization/shared/personalization/preview/localVideoFiles'
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { Player } from '@remotion/player'
@@ -66,6 +67,8 @@ w.__capture = async (c: MlCase) => {
   if (!r.ok) return { ok: false, error: r.error }
   return { ok: true, width: r.width, height: r.height, png: b64(new Uint8Array(await r.blob.arrayBuffer())) }
 }
+/** Picture-in-picture from a local file, as the panel does it: the File is remembered next to its object URL. */
+w.__localVideo = async (src: string) => registerLocalVideo(new File([await (await fetch(src)).blob()], 'presenter.mp4', { type: 'video/mp4' }))
 w.__exportVideo = async (c: MlCase) => {
   const props = build(c)
   const t0 = performance.now()

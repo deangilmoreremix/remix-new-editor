@@ -40,7 +40,7 @@ const HELP: Partial<Record<QualityIssueCode, { why: string; fix: string }>> = {
   'platform-safe-area': { why: 'The social app covers this part of the frame with its own buttons and captions.', fix: 'Move the layer inside the safe area.' },
   'low-contrast': { why: 'Light text on light footage (or dark on dark) is hard to read.', fix: 'Add a soft dark band behind the text, or switch to a colour that is clearer on every part of the footage behind it. The correction never makes text harder to read.' },
   'text-contrast-bright': { why: 'On bright footage this colour may be hard to read.', fix: 'Add a stronger soft band behind the text. The text colour is not changed.' },
-  'design-collision': { why: 'Text inside a design runs into other text or a layer you placed, as measured on the preview.', fix: 'Move your text layer away from the design, shorten the text, or pick a different design or video shape. Nothing inside a design is moved for you.' },
+  'design-collision': { why: 'Text inside a design runs into other text or a layer you placed, as measured on the preview.', fix: 'Move your text layer clear of the design (one click moves it by the smallest amount that clears it, and can be undone), shorten the text, or pick a different design or video shape. Nothing inside a design is changed.' },
   'text-overflow': { why: 'Too many lines of text crowd the picture.', fix: 'Shorten the text or make it a little smaller.' },
   'off-frame': { why: 'Part of the layer is cut off by the edge of the video.', fix: 'Move it back inside the frame.' },
   'overlay-collision': { why: 'Two layers are drawn on top of each other.', fix: 'Move one of them.' },
@@ -326,12 +326,29 @@ export function fixPlatformSafeArea(issue: QualityIssue, input: PlacementInput, 
   return { layerId: l.layer.id, patch: { x: l.layer.x + dx / width, y: l.layer.y + dy / height, placementSource: 'recommended' } }
 }
 
+/**
+ * Move the customer's layer clear of the design it collides with, by the smallest shift measured on the preview (see designCollisionFix.ts). Only a
+ * layer a correction may change on its own: a layer the customer placed by hand is offered the same move with a preview instead (`manualDesignMove`).
+ */
+export function fixDesignCollision(issue: QualityIssue, input: PlacementInput): Correction | null {
+  const l = layerById(input, issue.layerId)
+  if (!l || !issue.move || issue.move.layerId !== l.layer.id || !mayAutoCorrect(l.layer)) return null
+  return { layerId: l.layer.id, patch: movePatch(l.layer, issue.move) }
+}
+
+/** The x / y patch of a planned move (kept inside the frame). A layer the customer placed stays theirs ('manual'): they confirmed this move. */
+export function movePatch(layer: Pick<PreviewLayer, 'x' | 'y' | 'placementSource'>, move: { dx: number; dy: number }): Partial<PreviewLayer> {
+  const clamp = (v: number) => Math.min(1, Math.max(0, Math.round(v * 10000) / 10000))
+  return { x: clamp(layer.x + move.dx), y: clamp(layer.y + move.dy), placementSource: layer.placementSource === 'manual' ? 'manual' : 'recommended' }
+}
+
 /** The correction for an issue from these detectors, or null (then no button is shown). */
 export function correctionFor(issue: QualityIssue, input: PlacementInput, zone?: QaOptions['platformZone']): Correction | null {
   switch (issue.code) {
     case 'text-too-small': return fixTextTooSmall(issue, input)
     case 'low-contrast': return fixLowContrast(issue, input)
     case 'platform-safe-area': return zone ? fixPlatformSafeArea(issue, input, zone) : null
+    case 'design-collision': return fixDesignCollision(issue, input)
     default: return null
   }
 }

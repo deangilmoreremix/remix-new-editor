@@ -30,6 +30,7 @@ import type {
 import type React from 'react'
 import type { PreviewInputProps } from './preview/types'
 import { PersonalizationComposition } from './preview/PersonalizationComposition'
+import { missingLocalVideoMessage, prepareLocalVideoLayers } from './preview/localVideoFiles'
 import { keepViewerAdjustments, stripViewerOverride } from './preview/viewerOverride'
 import { totalDurationInFrames } from './preview/presets'
 import {
@@ -412,6 +413,20 @@ export async function probeWebExportSupport(): Promise<WebExportSupport> {
  * browser. Never throws: every failure comes back as a classified result.
  */
 export async function exportPersonalizedVideo(
+  options: WebExportOptions,
+): Promise<WebExportResult> {
+  // Extra videos chosen from the computer are blob: URLs that live in this tab. A dead one used to stall the render for ~28 s and fail
+  // with a frame-extraction error; now it is re-made from the kept File for this export (and revoked after), or reported before rendering.
+  const prepared = await prepareLocalVideoLayers(options.inputProps)
+  if (prepared.missing.length) return { ok: false, reason: 'render-failed', error: missingLocalVideoMessage(prepared.missing) }
+  try {
+    return await exportPersonalizedVideoPrepared(prepared.props === options.inputProps ? options : { ...options, inputProps: prepared.props })
+  } finally {
+    prepared.cleanup()
+  }
+}
+
+async function exportPersonalizedVideoPrepared(
   options: WebExportOptions,
 ): Promise<WebExportResult> {
   const { inputProps: rawInputProps, onProgress, signal } = options
