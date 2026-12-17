@@ -1,0 +1,241 @@
+{
+  "id": "chatcut",
+  "name": "ChatCut",
+  "route": "#/chatcut",
+  "description": "An AI video editor with a real multitrack timeline and an editing agent, opened with your SmartVideo account in your own private workspace",
+  "shortDescription": "Edit video on a real timeline and let an AI agent make the edits for you, in a workspace that is only yours.",
+  "fullDescription": "ChatCut (#/chatcut, under Editors in the side menu) is the OpenChatCut video editor running inside SmartVideo. It pairs a professional multitrack timeline with a chat agent: you describe an edit and the agent changes real tracks, clips, captions, transitions and effects in your project, which you can keep editing by hand, undo or export. There is no separate sign-in. It opens with your SmartVideo account, and every person gets a private editor of their own, with their own projects, uploads, settings and saved API keys that nobody else can see.",
+  "bestFor": "Creators who want to edit by talking to an agent but keep full manual control of a real timeline.",
+  "whenToUse": [
+    "You want to cut, caption and polish a video by describing what you want.",
+    "You want word-level transcript editing and automatic captions.",
+    "You want an editor whose agent changes real clips you can still adjust.",
+    "You want a private workspace with your own saved keys and projects."
+  ],
+  "whenToUseAnother": [
+    "Use Timeline Editor (#/timeline) for the SmartVideo timeline that works with your SmartVideo generations.",
+    "Use Video Studio (#/video) to generate new clips from a prompt.",
+    "Use Director (#/director) to have an AI direct and finish footage."
+  ],
+  "keyFeatures": [
+    "Agent chat: describe an edit and the built-in agent applies it to the timeline.",
+    "Real multitrack timeline: video and audio tracks, transitions, effects, LUTs, zooms and keyframes.",
+    "Transcript editing: word-level transcription, cuts from text, pause handling and linked captions.",
+    "Generation and media: images, video, speech, music, sound effects and online media search, using your own provider keys.",
+    "Motion graphics and effects: editable motion templates, custom shaders and transitions.",
+    "Exports: MP4, audio, captions, FCPXML and full project data."
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Agent chat",
+      "explanation": "Type what you want in the chat panel. The agent edits the project with the same tools you have, so each change lands as a real clip, caption or effect.",
+      "whyToUse": "Rough cuts, caption passes and repetitive edits go much faster.",
+      "inputRequired": "A project with media, and an AI provider key saved in Settings.",
+      "restrictions": "The agent needs your own provider key; SmartVideo does not supply one."
+    },
+    {
+      "feature": "Timeline",
+      "explanation": "A multitrack timeline with transitions, effects, LUTs, zooms and keyframes. Everything the agent does can be adjusted or undone by hand.",
+      "whyToUse": "Keep full control after the agent's first pass.",
+      "inputRequired": "Media added to the project.",
+      "restrictions": "Large projects need a moment to load while your editor wakes."
+    },
+    {
+      "feature": "Transcript editing",
+      "explanation": "Transcribe a clip, then cut by editing the text. Captions stay linked to the words.",
+      "whyToUse": "Fast edits of talking-head and interview footage.",
+      "inputRequired": "A clip with speech.",
+      "restrictions": "Accuracy depends on audio quality."
+    },
+    {
+      "feature": "Export",
+      "explanation": "Render to MP4 or audio, or export captions, FCPXML and the full project data.",
+      "whyToUse": "Deliver a finished video or move the project to another editor.",
+      "inputRequired": "A finished timeline.",
+      "restrictions": "Long renders take time, and your editor stops when idle, so keep the tab open until the export finishes."
+    }
+  ],
+  "howToUse": "1. Open ChatCut at #/chatcut; you are signed in automatically and your own editor starts (the first start can take up to a minute). 2. Add media to your project. 3. In Settings, save an AI provider key if you want the agent or generation. 4. Describe an edit in the chat, or edit the timeline by hand. 5. Export your video.",
+  "howToSteps": [
+    "Open #/chatcut.",
+    "Wait while your private editor starts.",
+    "Add media to a project.",
+    "Save an AI provider key in Settings.",
+    "Ask the agent for an edit or edit by hand.",
+    "Export the result."
+  ],
+  "gettingStarted": [
+    "No separate login: it opens with your SmartVideo account.",
+    "Your projects and keys live in your own workspace and are not shared.",
+    "Save a provider key before using the agent."
+  ],
+  "inputs": [
+    "Video, audio and image files",
+    "A provider key for the agent and generation",
+    "Edit instructions typed in the chat"
+  ],
+  "requiredInputs": [
+    "Media to edit"
+  ],
+  "optionalInputs": [
+    "An AI provider key",
+    "Captions or transcripts",
+    "Background music"
+  ],
+  "inputDetails": [
+    {
+      "name": "Media files",
+      "description": "Video, audio and images added to your project.",
+      "required": true,
+      "whenToUse": "Before editing.",
+      "restrictions": "Upload size and length are limited by your private editor's storage."
+    },
+    {
+      "name": "AI provider key",
+      "description": "A key for the model the agent or generation uses, saved in Settings.",
+      "required": false,
+      "whenToUse": "To use the agent, generation or transcription services.",
+      "restrictions": "Stored in your own workspace only."
+    }
+  ],
+  "generationModes": [],
+  "modeExplanations": [],
+  "modelCapabilities": "",
+  "outputs": [
+    "MP4 and audio exports",
+    "Captions",
+    "FCPXML and project data"
+  ],
+  "limitations": [
+    "It needs SmartVideo full access on your account.",
+    "The agent and generation use your own provider keys.",
+    "Your editor stops when idle and the first open after that takes a little longer.",
+    "At busy times every workspace slot can be in use and you are asked to try again."
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "Full access required",
+      "impact": "Without it you see a card with an Unlock button instead of the editor.",
+      "workaround": "Click Unlock, sign in and add SmartVideo full access; the editor opens without a reload."
+    },
+    {
+      "limitation": "Idle shutdown",
+      "impact": "Your private editor stops after a quiet period and starts again on your next visit.",
+      "workaround": "Save and export before you leave; projects are kept in your workspace."
+    }
+  ],
+  "troubleshooting": [
+    "'Unlock': sign in and add SmartVideo full access.",
+    "'All ChatCut workspaces are in use': wait a minute and press Retry.",
+    "'ChatCut is not set up on this site yet': the site owner has not finished setup."
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "You only see the Unlock card",
+      "steps": [
+        "Click Unlock.",
+        "Sign in with your SmartVideo account if asked.",
+        "Add SmartVideo full access. The editor opens without reloading."
+      ]
+    },
+    {
+      "issue": "It says it could not open your ChatCut editor",
+      "steps": [
+        "Wait a few seconds: the editor may still be starting.",
+        "Press Retry."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "The agent does not respond",
+      "whyItHappens": "No provider key is saved in Settings.",
+      "howToFix": "Open Settings in ChatCut and save a provider key."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Caption and tighten a talking-head clip",
+      "steps": [
+        "Add the clip to a project.",
+        "Transcribe it.",
+        "Ask the agent to remove long pauses and add captions.",
+        "Review and adjust on the timeline.",
+        "Export an MP4."
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Social clip from an interview",
+      "description": "Turn a long interview into a short captioned clip.",
+      "steps": [
+        "Add the interview.",
+        "Transcribe it.",
+        "Cut to the best answer by editing the text.",
+        "Add captions and export."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Do I need a separate login?",
+      "answer": "No. ChatCut opens with your SmartVideo account."
+    },
+    {
+      "question": "Can other customers see my projects or keys?",
+      "answer": "No. Every person gets a private editor with their own folder, projects, settings and saved keys."
+    },
+    {
+      "question": "Who pays for the AI agent?",
+      "answer": "You do, with your own provider key saved in Settings; SmartVideo does not supply one."
+    },
+    {
+      "question": "Where does the source code live?",
+      "answer": "OpenChatCut is AGPL-3.0-or-later. The source this studio runs is in apps/video-agent-studio in this project's repository, linked from the page."
+    }
+  ],
+  "glossary": {
+    "Agent": "The chat assistant that edits your project with the editor's tools.",
+    "Timeline": "The multitrack view where clips, captions and effects are arranged.",
+    "FCPXML": "An export format other editors can import."
+  },
+  "tips": [
+    "Save a provider key first.",
+    "Export before you leave: your editor stops when idle.",
+    "Describe one edit at a time to the agent."
+  ],
+  "bestPractices": [
+    "Review the agent's edits on the timeline.",
+    "Keep project names clear.",
+    "Export finished work."
+  ],
+  "relatedStudios": [
+    "timeline",
+    "video",
+    "director"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "timeline",
+      "relationship": "SmartVideo's own timeline editor",
+      "whenToMove": "You want to edit generations made in other SmartVideo studios.",
+      "why": "It works directly with your SmartVideo library."
+    }
+  ],
+  "notConfirmed": [
+    "How long the first start takes on the live site, and how many people can edit at once, which depend on the deployed settings."
+  ],
+  "sourceFiles": [
+    "src/components/ChatCutPage.js",
+    "netlify/functions/chatcut-session.js",
+    "apps/video-agent-studio/beam/supervisor.mjs",
+    "apps/video-agent-studio/README.md"
+  ],
+  "verification": {
+    "status": "code-review",
+    "evidence": "Page, sign-in function and per-person supervisor are covered by automated tests with faked Clerk and a fake editor. It has not been deployed or opened on the live site yet.",
+    "verifiedAt": "2026-12-17",
+    "verifiedBy": "Claude Code"
+  }
+}

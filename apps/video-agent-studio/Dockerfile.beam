@@ -1,0 +1,29 @@
+# ChatCut on Beam: the vendored OpenChatCut tree plus the per-person supervisor (beam/supervisor.mjs).
+# Build context: this folder.   beam deploy apps/video-agent-studio/beam/app.py:pod   (from the repository root)
+#
+# Host file, not part of the vendored upstream tree. The upstream project ships its own Dockerfile, which is not vendored here; this one
+# follows what the previous deployment recorded (node:24-bookworm-slim, port 5199 internally) and adds the supervisor on port 8080.
+# NOT BUILT YET: add system libraries below if an export, render or transcription feature needs one (see docs/CHATCUT_DEPLOYMENT.md).
+FROM node:24-bookworm-slim
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ffmpeg tini ca-certificates curl util-linux \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+
+COPY . .
+# The editor's own dev prerequisites (predev): MediaPipe and whisper.cpp assets, and the generated server tool catalog check.
+RUN npm run sync:mediapipe && npm run sync:whisper-cli && npm run verify:server-tool-catalog
+
+ENV PORT=8080 \
+    CHATCUT_APP_DIR=/app \
+    CHATCUT_USERS_DIR=/data/users \
+    BROWSER=none
+RUN chmod +x /app/beam/entrypoint.sh && chown -R node:node /app
+
+EXPOSE 8080
+# Starts as root only to give the node user the durable disk, then drops privileges (beam/entrypoint.sh).
+CMD ["/app/beam/entrypoint.sh"]

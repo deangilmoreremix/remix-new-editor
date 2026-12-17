@@ -35,6 +35,8 @@ const ROUTE_MAP = {
   'SmartWarmupAI': 'smartwarmupai',
   'SmartAgentSDR': 'agentsdr',
   'AgentSDR': 'agentsdr',
+  'ChatCut': 'chatcut',
+  'OpenChatCut': 'chatcut',
   'SmartSales AI': 'smartsales',
   'Smart Sales AI': 'smartsales',
   'SmartSales': 'smartsales',
@@ -140,6 +142,8 @@ const pageLoaders = {
   smartwarmupai: () => import('../components/studios/SmartWarmupAIStudio/SmartWarmupAIStudio.js').then(m => m.SmartWarmupAIStudio()),
   // SmartAgentSDR (upstream AgentSDR): AI sales development platform (apps/agentsdr), framed from its own origin (VITE_AGENTSDR_URL).
   agentsdr: () => import('../components/AgentSDRPage.js').then(m => m.AgentSDRPage()),
+  // ChatCut (upstream OpenChatCut): AI video editor (apps/video-agent-studio), one private editor per signed-in person on Beam, framed from its own origin (VITE_CHATCUT_URL).
+  chatcut: () => import('../components/ChatCutPage.js').then(m => m.ChatCutPage()),
   // SmartSales AI (upstream Décroche): AI sales-call rehearsal (apps/decroche), framed from its own origin (VITE_SMARTSALES_URL),
   // plus the SmartVideo-native academy and industry practice library.
   smartsales: () => import('../components/SmartSalesPage.js').then(m => m.SmartSalesPage()),
