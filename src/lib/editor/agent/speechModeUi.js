@@ -20,9 +20,10 @@ import { planSpeechFit } from './speechFit.js';
 import { visualCues } from '../../../features/personalization/shared/personalization/localAI/alignment/alignNarration';
 import { resolveLineFor } from '../personalize/perContact.js';
 import { planBusinessCues } from './speechBusinessCues.js';
+import { createWriteUi } from './speechWriteUi.js';
 
 const PRON_KEY = 'remix.smartSpeech.pronunciations';
-const SEG_MODES = ['replace', 'video', 'scenes', 'speakers', 'bookends', 'website'];
+const SEG_MODES = ['replace', 'video', 'scenes', 'speakers', 'bookends', 'website', 'write'];
 const TEXT_MODES = ['add', 'hybrid'];
 const fmt = (s) => `${Number(s).toFixed(1)}s`;
 const safeHttp = (u) => { try { const x = new URL(String(u)); return x.protocol === 'https:' || x.protocol === 'http:' ? x.href : ''; } catch { return ''; } };
@@ -50,6 +51,7 @@ export function createModeController(api) {
   const pairs = () => [...parsePronunciations(globalPron), ...parsePronunciations(ui.pron)];
   const language = () => d.language || 'en';
   const limits = () => limitsFor(d.provider);
+  const writeUi = createWriteUi({ ui, esc, draw, language }, { makeSegment, version: (l) => version(l), seg: (id) => ui.segs.find((x) => x.id === id) });
 
   /** The lines the window will voice right now. In the text modes this is the one line in the Text box. */
   function lines() {
@@ -73,7 +75,12 @@ export function createModeController(api) {
     else if (id === 'speakers') ui.segs = [makeSegment({ speaker: 'Speaker 1' }), makeSegment({ speaker: 'Speaker 2' })];
     else if (id === 'bookends') ui.segs = bookendSegments();
     else if (id === 'website') loadFacts();
-    else ui.segs = [];
+    else if (id === 'dub' || id === 'multilingual') {
+      ui.segs = [];
+      const ok = id === 'dub' ? services.openDub?.() : services.openBatch?.();
+      ui.note = ok === false ? (id === 'dub' ? 'The Dub panel is not open in this window.' : 'Turn on "Batch personalized MP4 videos" in step 3 first; its panel then opens here.') : '';
+      if (ok !== false) { api.close?.(); return; }
+    } else ui.segs = [];
     draw();
   }
 
@@ -117,7 +124,7 @@ export function createModeController(api) {
   const stateBadge = (s) => (s.approved ? '<em class="speech-seg__badge is-ok">Approved</em>' : s.origin === 'generated' ? '<em class="speech-seg__badge">Written for you: check, then approve</em>' : s.origin === 'edited' ? '<em class="speech-seg__badge">Edited by you</em>' : '');
 
   /** Voice and language for one line (mixed-language speech: each line carries its own language + voice; "Same as the window" keeps the window's). */
-  const VOICE_MODES = ['scenes', 'video', 'bookends', 'replace', 'website'];
+  const VOICE_MODES = ['scenes', 'video', 'bookends', 'replace', 'website', 'write'];
   function segVoiceHtml(s) {
     if (!VOICE_MODES.includes(ui.mode)) return '';
     const L = s.language || d.language;
@@ -226,10 +233,12 @@ export function createModeController(api) {
   function panelHtml() {
     switch (ui.mode) {
       case 'replace': return replaceHtml() + (ui.segs.length ? segListHtml() : '');
-      case 'video': case 'scenes': return analyzeHtml() + llmHtml() + segListHtml(ui.sceneInfo?.source ? `<p class="speech-modal__hint">From ${esc(ui.sceneInfo.source)}. ${ui.mode === 'scenes' ? 'Each line starts where its scene starts.' : 'The lines play one after another.'} <button type="button" class="speech-modal__ghost" data-act="reload-scenes">Read the scenes again</button></p>` : '');
+      case 'video': case 'scenes': return analyzeHtml() + llmHtml() + segListHtml(ui.sceneInfo?.source ? `<p class="speech-modal__hint">From ${esc(ui.sceneInfo.source)}. ${ui.mode === 'scenes' ? 'Each line starts where its scene starts.' : 'The lines play one after another.'} <button type="button" class="speech-modal__ghost" data-act="reload-scenes">Read the scenes again</button></p>` : '') + writeUi.fitHtml();
       case 'speakers': return `<p class="speech-modal__hint">Give each line a speaker name and pick a voice for each speaker. Every line is voiced separately and they play one after another.</p>${segListHtml()}`;
       case 'bookends': return `<p class="speech-modal__hint">The introduction plays at the start and the closing ends the video. Use {{tokens}}; each needs a fallback line.</p>${segListHtml()}`;
       case 'website': return factsHtml() + segListHtml();
+      case 'write': return writeUi.html() + (ui.segs.length ? segListHtml() + writeUi.fitHtml() : '');
+      case 'dub': case 'multilingual': return ui.note ? `<p class="speech-modal__note" role="status">${esc(ui.note)}</p>` : '';
       case 'human': return humanHtml();
       default: return '';
     }
@@ -629,6 +638,7 @@ export function createModeController(api) {
 
   function onInput(e) {
     const t = e.target;
+    if (writeUi.onInput(t)) return true;
     const id = t.dataset?.segText;
     if (id) {
       const s = seg(id); if (!s) return true;
@@ -653,6 +663,7 @@ export function createModeController(api) {
 
   function onChange(e) {
     const t = e.target;
+    if (writeUi.onChange(t)) return true;
     if (t.dataset?.segApprove) { const s = seg(t.dataset.segApprove); if (s) { s.approved = t.checked; draw(); } return true; }
     if (t.dataset?.fact) { if (t.checked) ui.approvedFacts.add(t.dataset.fact); else ui.approvedFacts.delete(t.dataset.fact); rebuildWebsite(); draw(); return true; }
     if (t.dataset?.speakerVoice) { ui.speakerVoices[t.dataset.speakerVoice] = t.value; return true; }
@@ -701,6 +712,7 @@ export function createModeController(api) {
     }
     const act = t.closest('[data-act]')?.dataset.act;
     const id = t.closest('[data-act]')?.dataset.id;
+    if (writeUi.onClick(act, id)) return true;
     switch (act) {
       case 'seg-regen': { const s = seg(id); if (s) { version('Before writing again'); ui.segs = ui.segs.map((x) => (x.id === id ? regenerateSegment(x) : x)); version('Written again'); draw(); } return true; }
       case 'seg-regen-all': version('Before writing again'); ui.segs = regenerateUnapproved(ui.segs); version('Written again'); draw(); return true;

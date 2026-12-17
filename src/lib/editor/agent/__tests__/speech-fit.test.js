@@ -84,4 +84,22 @@ describe('pitch-preserving stretch in the fit chain', () => {
     expect(t.speechEndSec).toBeCloseTo(4); expect(t.words[0].endSec).toBeCloseTo(1.6); expect(t.captions[0].startSec).toBeCloseTo(0.8);
     expect(scaleTiming(null, 1.25)).toBeNull();
   });
+
+  it('holds the last frame or plays the video again, only inside the allowed growth, and says so', () => {
+    const t = { availableSec: 6, canTrim: false, canExtend: true };
+    const frozen = planSpeechFit({ ...base, speed: 1, speedMax: 1, maxSpeedUp: 1, audioSec: 9, target: t, allowExtendSec: 5, hold: 'freeze' });
+    expect(frozen).toMatchObject({ fits: true, hold: 'freeze' });
+    expect(frozen.extendSec).toBeCloseTo(3);
+    expect(frozen.steps.join(' ')).toMatch(/Last frame held 3\.00s/);
+    const looped = planSpeechFit({ ...base, speed: 1, speedMax: 1, maxSpeedUp: 1, audioSec: 9, target: t, allowExtendSec: 5, hold: 'loop' });
+    expect(looped.hold).toBe('loop');
+    expect(looped.steps.join(' ')).toMatch(/plays again from the start for 3\.00s/);
+    const tooLong = planSpeechFit({ ...base, speed: 1, speedMax: 1, maxSpeedUp: 1, audioSec: 12, target: t, allowExtendSec: 2, hold: 'freeze' });
+    expect(tooLong.fits).toBe(false);
+    expect(tooLong.extendSec).toBeCloseTo(2);
+    expect(tooLong.warning).toMatch(/more than the 2\.0s the video may grow/);
+    const fixed = planSpeechFit({ ...base, speed: 1, speedMax: 1, maxSpeedUp: 1, audioSec: 9, target: { ...t, canExtend: false }, allowExtendSec: 5, hold: 'freeze' });
+    expect(fixed.fits).toBe(false);
+    expect(fixed.hold).toBeUndefined();
+  });
 });

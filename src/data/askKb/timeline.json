@@ -74,7 +74,8 @@
     "Export tab: sizes are checked against this browser's video encoder (720p, 1080p, 4K or a custom width and height; a size the encoder refuses is greyed out with the reason), frame rates 24, 25, 30, 50 and 60, aspect ratios including 9:16 and 1:1, MP4 (H.264 + AAC) with WebM (VP9 + Opus) when H.264 is missing, and WAV audio only",
     "Export tab: Cancel stops the real render, Retry runs it again, progress comes from the renderer, the fast path keeps the original picture and writes only the new sound when the picture is untouched, and Captions (.srt, .vtt, .json) plus Timing metadata (.json) save the spoken lines and where everything is placed",
     "Smart Speech Local voices in Japanese (5) and Mandarin Chinese (8): free, in your browser, with a one-time size-shown download of the voice model and a small text front end",
-    "Simple / Advanced mode switch with a one-line step list (video, analyze, narration mode, language and voice, generate, synchronize, preview, render), Undo / Redo, Scene boundaries, word and phrase markers, scene lock, Regenerate narration, Captions from narration, Preview scene / composition"
+    "Simple / Advanced mode switch with a one-line step list (video, analyze, narration mode, language and voice, generate, synchronize, preview, render), Undo / Redo, Scene boundaries, word and phrase markers, scene lock, Regenerate narration, Captions from narration, Preview scene / composition",
+    "Smart Speech Write a script: eight kinds of script (marketing, product demonstration, service promotion, personalized outreach, video sales letter, educational, testimonial introduction, call to action) written only from the details you type; a sentence whose detail is missing is left out, one sentence can be written again, and Shorten / Expand to the scene fit a line to its scene length without touching names, the offer, the call to action, the website or the phone number"
   ],
   "featureExplanations": [
     {

@@ -10,9 +10,11 @@ import { brandRoleTypography, effectiveLayerFont, effectiveLayerTypography, useB
 import {
   AbsoluteFill,
   Easing,
+  Freeze,
   Img,
   interpolate,
   Internals,
+  Loop,
   Sequence,
   useCurrentFrame,
   useVideoConfig,
@@ -418,7 +420,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       // (OffthreadVideo is not supported there). `muted={false}` keeps the
       // source video's audio track in the composition so it survives export;
       // playback muting stays a Player-level concern.
-      return (
+      const hold = settings.videoHold && settings.videoHold.fromFrame > 0 ? settings.videoHold : null
+      const mainVideo = (
         <Video
           // Remote CDNs without CORS (e.g. the AI-viral demo library) are
           // streamed through the same-origin /api/media/remote proxy.
@@ -433,6 +436,30 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           style={{ width: '100%', height: '100%', filter: lookCss }}
         />
       )
+      // A line that is longer than the picture: the picture is held on its last frame, or played again from the start (set in the Smart Speech window).
+      // The preview and the export both draw this, so the extra seconds look the same in both.
+      if (hold?.kind === 'loop') return <Loop durationInFrames={hold.fromFrame}>{mainVideo}</Loop>
+      if (hold?.kind === 'freeze') {
+        return (
+          <>
+            <Sequence durationInFrames={hold.fromFrame} layout="none">{mainVideo}</Sequence>
+            <Sequence from={hold.fromFrame} layout="none">
+              <Freeze frame={hold.fromFrame - 1}>
+                <Video
+                  src={toPlayablePreviewMediaUrl(videoUrl)}
+                  muted
+                  volume={0}
+                  trimBefore={trimBeforeFrames(settings) || undefined}
+                  playbackRate={videoPlaybackRate(settings)}
+                  objectFit="cover"
+                  style={{ width: '100%', height: '100%', filter: lookCss }}
+                />
+              </Freeze>
+            </Sequence>
+          </>
+        )
+      }
+      return mainVideo
     }
     if (mediaFailed && posterUrl) {
       return (

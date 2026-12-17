@@ -8,6 +8,11 @@ import { AUDIO_ACCEPT_ATTRIBUTE, validateAudioFile } from './audioTrack'
 import { SoundEffectsPicker } from './SoundEffectsPicker'
 import { SpeechQaPanel } from './SpeechQaPanel'
 import { TrackLevel } from './TrackLevel'
+import { TrackFx } from './TrackFx'
+import type { PreviewInputProps } from '../preview/types'
+import { decodeForMix } from '../localAI/audio/mixPlan'
+import { encodeSoundtrack, renderSoundtrack, SOUNDTRACK_RATES, type SoundtrackFormat } from '../localAI/audio/soundtrack'
+import { encodeWav16Multi } from '../../../../../lib/audio/wav.js'
 import { C, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle, secondaryButtonStyle } from './tokens'
 import { MAX_AUDIO_TRACKS, SOLO_VIDEO, type AudioTrack, type AudioTrackKind, type DuckingSettings } from '../preview/audioMix'
 
@@ -16,8 +21,10 @@ import { MAX_AUDIO_TRACKS, SOLO_VIDEO, type AudioTrack, type AudioTrackKind, typ
  * solo. A track's waveform sits on a strip the width of the video, so its start and length are visible; the same numbers drive
  * the live preview and the exported video. Uploading is free and uses no credits.
  */
-export function AudioPanel(): React.JSX.Element {
+export function AudioPanel({ inputProps }: { inputProps?: PreviewInputProps } = {}): React.JSX.Element {
   const { previewSettings, updatePreviewComposition, addAudioTrack, removeAudioTrack } = useDemoPersonalize()
+  const videoUrl = inputProps?.videoUrl && !inputProps.isImageSource ? inputProps.videoUrl : null
+  const [editNote, setEditNote] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [pickKind, setPickKind] = useState<AudioTrackKind>('music')
@@ -36,6 +43,50 @@ export function AudioPanel(): React.JSX.Element {
   const setTrack = (id: string, patch: Partial<AudioTrack>) =>
     updatePreviewComposition({ audioTracks: tracks.map((t) => (t.id === id ? { ...t, ...patch } : t)) })
   const toggleSolo = (id: string) => updatePreviewComposition({ audioSolo: solo === id ? undefined : id })
+
+  const newId = () => `audio_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`
+  const fileSeconds = async (t: AudioTrack) => (await loadWaveform(t.url))?.durationSec ?? 0
+  /** Cuts a track in two at a time in the video: both halves play the same file, one after the other, so the sound is unbroken. */
+  const splitTrack = (t: AudioTrack, atSec: number) => {
+    if (tracks.length >= MAX_AUDIO_TRACKS) { setEditNote(`The audio mix is full (${MAX_AUDIO_TRACKS} tracks).`); return }
+    const into = atSec - t.start
+    if (!(into > 0.05) || (t.length !== undefined && !(into < t.length - 0.05))) { setEditNote(`Pick a time inside "${t.name}" (it plays from ${t.start.toFixed(1)} s${t.length !== undefined ? ` to ${(t.start + t.length).toFixed(1)} s` : ''}).`); return }
+    const first: AudioTrack = { ...t, length: into, fadeOut: 0 }
+    const { speech: _s, ...rest } = t
+    const second: AudioTrack = { ...rest, id: newId(), name: `${t.name} (2)`, start: atSec, trimStart: t.trimStart + into, length: t.length !== undefined ? t.length - into : undefined, fadeIn: 0 }
+    updatePreviewComposition({ audioTracks: tracks.flatMap((x) => (x.id === t.id ? [first, second] : [x])) })
+    setEditNote(`Split "${t.name}" at ${atSec.toFixed(2)} s into two pieces.`)
+  }
+  /** A copy of the track that starts where the original ends (so a short music loop can be repeated). */
+  const duplicateTrack = async (t: AudioTrack) => {
+    if (tracks.length >= MAX_AUDIO_TRACKS) { setEditNote(`The audio mix is full (${MAX_AUDIO_TRACKS} tracks).`); return }
+    const len = t.length ?? Math.max(0.1, (await fileSeconds(t)) - t.trimStart)
+    const { speech: _s, ...rest } = t
+    const copy: AudioTrack = { ...rest, id: newId(), name: `${t.name} (copy)`, start: Math.min(Math.max(0, durationSec - 0.1), t.start + len) }
+    updatePreviewComposition({ audioTracks: [...tracks, copy] })
+    setEditNote(`Copied "${t.name}" to start at ${copy.start.toFixed(2)} s.`)
+  }
+  /** Overlaps a track with the one before it and fades one out while the other fades in (the two gains add up to full level). */
+  const crossfadeWithPrevious = async (t: AudioTrack, sec: number) => {
+    const before = tracks.filter((x) => x.id !== t.id && x.start <= t.start).sort((a, b) => b.start - a.start)[0] ?? tracks.filter((x) => x.id !== t.id).sort((a, b) => a.start - b.start)[0]
+    if (!before) { setEditNote('There is no other track to crossfade with.'); return }
+    const prevEnd = before.start + (before.length ?? Math.max(0.1, (await fileSeconds(before)) - before.trimStart))
+    const x = Math.max(0.1, Math.min(sec, 10))
+    const start = Math.max(before.start, prevEnd - x)
+    updatePreviewComposition({ audioTracks: tracks.map((y) => (y.id === t.id ? { ...y, start, fadeIn: x } : y.id === before.id ? { ...y, fadeOut: x } : y)) })
+    setEditNote(`"${before.name}" fades out while "${t.name}" fades in over ${x.toFixed(1)} s (${start.toFixed(2)} s to ${(start + x).toFixed(2)} s).`)
+  }
+  /** Brings the video's own sound into the mix as a track, so every tool here (shaping, split, levels) can work on it. The original sound is switched off. */
+  const videoSoundToTrack = async () => {
+    if (!videoUrl) return
+    setEditNote('Reading the video\'s sound…')
+    const d = await decodeForMix(videoUrl)
+    if (!d) { setEditNote('The video\'s own sound could not be read (it may have no audio).'); return }
+    const wav = encodeWav16Multi(d.channels, d.sampleRate) as Blob
+    const ok = await addAudioTrack(new File([wav], 'Video sound.wav', { type: 'audio/wav' }), 'music', { name: 'Video sound', volume: 1 })
+    if (ok) { updatePreviewComposition({ videoMuted: true }); setEditNote('The video\'s sound is now a track below, and the original sound is muted so it is not heard twice.') }
+    else setEditNote('The video\'s sound could not be added as a track.')
+  }
 
   const onFile = (file: File | undefined) => {
     if (!file) return
@@ -80,6 +131,8 @@ export function AudioPanel(): React.JSX.Element {
                 </label>
               ))}
             </div>
+            {videoUrl && <VideoWave url={videoUrl} muted={previewSettings.videoMuted === true} />}
+            {videoUrl && <button type="button" data-testid="audio-video-to-track" onClick={() => void videoSoundToTrack()} style={{ ...secondaryButtonStyle, minHeight: 24, fontSize: 10, alignSelf: 'flex-start' }}>Edit the video's sound as a track</button>}
           </div>
 
           {tracks.map((t) => (
@@ -101,6 +154,8 @@ export function AudioPanel(): React.JSX.Element {
                 </select>
               </div>
               <TrackLevel track={t} onChange={(patch) => setTrack(t.id, patch)} />
+              <TrackFx track={t} onChange={(patch) => setTrack(t.id, patch)} />
+              <TrackEdits track={t} durationSec={durationSec} onSplit={(at) => splitTrack(t, at)} onDuplicate={() => void duplicateTrack(t)} onCrossfade={(sec) => void crossfadeWithPrevious(t, sec)} canCrossfade={tracks.length > 1} />
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 6 }}>
                 <label htmlFor={`audio-length-${t.id}`} style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: 9, color: C.muted2 }}>
                   Play for (s)
@@ -133,6 +188,8 @@ export function AudioPanel(): React.JSX.Element {
             ))}
             <input ref={fileRef} type="file" hidden data-testid="audio-file" accept={AUDIO_ACCEPT_ATTRIBUTE} onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = '' }} />
           </div>
+          {editNote && <div data-testid="audio-edit-note" role="status" style={{ ...hintStyle, margin: 0, fontSize: 10 }}>{editNote}</div>}
+          <Soundtrack inputProps={inputProps} />
           <SpeechQaPanel />
           {tracks.some((t) => t.kind === 'voiceover') && tracks.some((t) => t.kind === 'music') && (() => {
             const duck = previewSettings.ducking
@@ -188,6 +245,101 @@ function WaveStrip({ track, videoDurationSec }: { track: AudioTrack; videoDurati
           </svg>
         )}
       </div>
+    </div>
+  )
+}
+
+/** Waveform of the video's own sound (decoded from the video file), drawn like the track strips. */
+function VideoWave({ url, muted }: { url: string; muted: boolean }) {
+  const [wave, setWave] = useState<WaveformData | null | undefined>(undefined)
+  useEffect(() => {
+    let live = true
+    void loadWaveform(url).then((w) => { if (live) setWave(w) })
+    return () => { live = false }
+  }, [url])
+  const peak = wave ? Math.max(...wave.peaks) : 0
+  return (
+    <div data-testid="audio-video-wave" data-wave-bars={wave?.peaks.length ?? 0} data-wave-peak={peak.toFixed(3)} data-wave-state={wave === undefined ? 'loading' : wave ? 'ready' : 'none'} aria-label="Waveform of the video's own sound" style={{ position: 'relative', height: 28, background: 'rgba(255,255,255,.04)', borderRadius: 6, overflow: 'hidden', opacity: muted ? 0.5 : 1 }}>
+      {wave ? (
+        <svg viewBox={`0 0 ${wave.peaks.length} 2`} preserveAspectRatio="none" style={{ width: '100%', height: '100%' }}>
+          {wave.peaks.map((p, i) => <rect key={i} x={i} y={1 - p} width={0.7} height={Math.max(0.04, p * 2)} fill={C.cyan} opacity={0.8} />)}
+        </svg>
+      ) : <span style={{ ...hintStyle, margin: 0, fontSize: 9, padding: 6, display: 'block' }}>{wave === undefined ? 'Reading the video\'s sound…' : 'The video has no sound to draw.'}</span>}
+    </div>
+  )
+}
+
+/** Split, duplicate and crossfade controls of one track. */
+function TrackEdits({ track, durationSec, onSplit, onDuplicate, onCrossfade, canCrossfade }: { track: AudioTrack; durationSec: number; onSplit: (atSec: number) => void; onDuplicate: () => void; onCrossfade: (sec: number) => void; canCrossfade: boolean }) {
+  const [at, setAt] = useState<number>(Math.round((track.start + (track.length ?? Math.max(0.2, durationSec - track.start)) / 2) * 10) / 10)
+  const [xf, setXf] = useState(1)
+  const field = (id: string, label: string, v: number, onV: (n: number) => void, min: number, step: number) => (
+    <label htmlFor={id} style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: 9, color: C.muted2 }}>
+      {label}
+      <input id={id} data-testid={id} type="number" min={min} step={step} value={v} onChange={(e) => { if (e.target.value.trim() !== '') onV(Number(e.target.value)) }} style={{ ...inputStyle, minHeight: 26, width: 70, padding: '0 6px', fontSize: 11 }} />
+    </label>
+  )
+  const btn = (id: string, text: string, fn: () => void, off = false) => <button type="button" data-testid={id} disabled={off} onClick={fn} style={{ ...secondaryButtonStyle, minHeight: 26, fontSize: 10 }}>{text}</button>
+  return (
+    <div data-testid={`audio-edits-${track.id}`} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+      {field(`audio-split-at-${track.id}`, 'Split at (s of the video)', at, setAt, 0, 0.1)}
+      {btn(`audio-split-${track.id}`, 'Split', () => onSplit(at))}
+      {btn(`audio-duplicate-${track.id}`, 'Duplicate', onDuplicate)}
+      {field(`audio-xfade-sec-${track.id}`, 'Crossfade (s)', xf, setXf, 0.1, 0.1)}
+      {btn(`audio-crossfade-${track.id}`, 'Crossfade with the track before', () => onCrossfade(xf), !canCrossfade)}
+    </div>
+  )
+}
+
+/** The final soundtrack as one file: hear it, or save it as WAV / MP3 / M4A / FLAC at a chosen sample rate and channel count. */
+function Soundtrack({ inputProps }: { inputProps?: PreviewInputProps }) {
+  const { previewSettings } = useDemoPersonalize()
+  const [format, setFormat] = useState<SoundtrackFormat>('wav')
+  const [rate, setRate] = useState<number>(48000)
+  const [channels, setChannels] = useState<1 | 2>(2)
+  const [busy, setBusy] = useState<'hear' | 'save' | null>(null)
+  const [info, setInfo] = useState<string | null>(null)
+  const [heard, setHeard] = useState<string | null>(null)
+  const videoUrl = inputProps?.videoUrl && !inputProps.isImageSource ? inputProps.videoUrl : null
+  const legacy = inputProps?.audioUrl ?? null
+  const render = async (opts: { sampleRate: number; channels: 1 | 2 }) => renderSoundtrack({ ...previewSettings } as never, videoUrl, legacy, opts)
+  const hear = async () => {
+    setBusy('hear'); setInfo('Mixing the soundtrack…')
+    try {
+      const r = await render({ sampleRate: 48000, channels: 2 })
+      const out = await encodeSoundtrack(r, 'wav')
+      setHeard((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(out.blob) })
+      setInfo(`Final soundtrack: ${r.durationSec.toFixed(1)} s, ${r.trackCount} source${r.trackCount === 1 ? '' : 's'}, the same levels, fades, ducking and limiter as the exported video.${r.notes.length ? ' ' + r.notes.join(' ') : ''}`)
+    } catch (e) { setInfo(`Could not mix the soundtrack: ${(e as Error)?.message || 'unknown error'}.`) } finally { setBusy(null) }
+  }
+  const save = async () => {
+    setBusy('save'); setInfo('Mixing and encoding…')
+    try {
+      const r = await render({ sampleRate: rate, channels })
+      const out = await encodeSoundtrack(r, format)
+      const a = document.createElement('a'); const url = URL.createObjectURL(out.blob)
+      a.href = url; a.download = `soundtrack.${out.extension}`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000)
+      setInfo(`Saved soundtrack.${out.extension}: ${out.label}, ${r.durationSec.toFixed(1)} s, ${(out.blob.size / 1024).toFixed(0)} KB.`)
+    } catch (e) { setInfo(`Could not save the soundtrack: ${(e as Error)?.message || 'unknown error'}.`) } finally { setBusy(null) }
+  }
+  const sel = (id: string, label: string, value: string | number, onV: (v: string) => void, opts: Array<[string | number, string]>) => (
+    <label style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: 9, color: C.muted2 }}>
+      {label}
+      <select data-testid={id} aria-label={label} value={value} onChange={(e) => onV(e.target.value)} style={{ ...inputStyle, minHeight: 26, width: 'auto', fontSize: 11 }}>{opts.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
+    </label>
+  )
+  return (
+    <div data-testid="audio-soundtrack" style={{ display: 'flex', flexDirection: 'column', gap: 6, borderTop: `1px solid ${C.border}`, paddingTop: 8 }}>
+      <div style={labelStyle}>Final soundtrack</div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+        <button type="button" data-testid="soundtrack-hear" disabled={busy !== null} onClick={() => void hear()} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11, borderColor: C.cyan, color: C.cyan }}>{busy === 'hear' ? 'Mixing…' : 'Hear the final soundtrack'}</button>
+        {sel('soundtrack-format', 'File type', format, (v) => setFormat(v as SoundtrackFormat), [['wav', 'WAV'], ['mp3', 'MP3'], ['m4a', 'M4A (AAC)'], ['flac', 'FLAC']])}
+        {sel('soundtrack-rate', 'Sample rate', rate, (v) => setRate(Number(v)), SOUNDTRACK_RATES.map((r) => [r, `${r / 1000} kHz`]))}
+        {sel('soundtrack-channels', 'Channels', channels, (v) => setChannels(Number(v) === 1 ? 1 : 2), [[2, 'Stereo'], [1, 'Mono']])}
+        <button type="button" data-testid="soundtrack-download" disabled={busy !== null} onClick={() => void save()} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11 }}>{busy === 'save' ? 'Saving…' : 'Download the soundtrack'}</button>
+      </div>
+      {heard && <audio data-testid="soundtrack-audio" controls src={heard} style={{ width: '100%', height: 32 }} />}
+      {info && <div data-testid="soundtrack-info" role="status" style={{ ...hintStyle, margin: 0, fontSize: 10 }}>{info}</div>}
     </div>
   )
 }

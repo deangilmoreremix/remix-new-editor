@@ -20,7 +20,7 @@ const MARGIN_AFTER = 0.12;
 /**
  * @param {{ audioSec: number, timing?: {speechStartSec:number, speechEndSec:number}|null, target: {availableSec:number, canTrim?:boolean, canExtend?:boolean}, speed: number, speedMax: number, maxSpeedUp?: number, maxStretch?: number, allowExtendSec?: number }} i
  */
-export function planSpeechFit({ audioSec, timing, target, speed, speedMax, maxSpeedUp = 1.25, maxStretch = 1, allowExtendSec = 0, manualRate = null }) {
+export function planSpeechFit({ audioSec, timing, target, speed, speedMax, maxSpeedUp = 1.25, maxStretch = 1, allowExtendSec = 0, manualRate = null, hold = null }) {
   const measured = !!timing && timing.verified !== false && timing.source !== 'estimated';
   const lead = measured ? Math.max(0, timing.speechStartSec - MARGIN_BEFORE) : 0;
   const tail = measured ? Math.max(0, audioSec - (timing.speechEndSec + MARGIN_AFTER)) : 0;
@@ -29,21 +29,27 @@ export function planSpeechFit({ audioSec, timing, target, speed, speedMax, maxSp
   const extend = target.canExtend ? Math.max(0, allowExtendSec) : 0;
   // A manual speed is the person's decision: it is applied as asked (within the voice's own limit), then the rest of the chain runs on what is left.
   const forced = manualRate && manualRate > 0 ? Math.min(manualRate, Math.max(0.5, speedMax / Math.max(0.01, speed))) : null;
+  // hold: when the line is longer than the picture, the last frame is held ('freeze') or the picture plays again ('loop') instead of the video simply being made longer.
+  const holdKind = hold === 'freeze' || hold === 'loop' ? hold : null;
   const r = fitNarration({
     speechSec: forced ? audioSec / forced : audioSec, trimmableSilenceSec: trimmable, sceneSec: target.availableSec, sceneLocked: extend <= 0,
-    maxSpeed: forced ? 1 : headroom, maxStretch, maxExtendSec: extend, canFreeze: false, canLoopBroll: false,
-    order: ['trim-silence', 'speed-up', 'stretch', 'extend-scene', 'flag'],
+    maxSpeed: forced ? 1 : headroom, maxStretch, maxExtendSec: extend, canFreeze: holdKind === 'freeze', canLoopBroll: holdKind === 'loop',
+    order: ['trim-silence', 'speed-up', 'stretch', holdKind === 'freeze' ? 'freeze-frame' : holdKind === 'loop' ? 'loop-broll' : 'extend-scene', 'flag'],
   });
   const trimmed = r.silenceTrimmedSec > 0;
+  // holding or looping is bounded by the same "longest the video may grow" limit as extending
+  const overHold = !!holdKind && r.extendSec > extend + 1e-3;
+  const steps = r.steps.map((st) => (st.strategy === 'loop-broll' ? `The video plays again from the start for ${r.extendSec.toFixed(2)}s.` : st.detail));
   return {
-    fits: r.fits,
+    ...(holdKind && r.extendSec > 0 ? { hold: holdKind } : {}),
+    fits: r.fits && !overHold,
     rate: forced ?? r.playbackRate,
     stretchRate: r.stretchRate,
     ...(forced ? { manual: true } : {}),
-    extendSec: r.extendSec,
+    extendSec: overHold ? extend : r.extendSec,
     ...(trimmed ? { trimStartSec: lead, lengthSec: Math.max(0.1, audioSec - lead - tail) } : {}),
-    steps: [...(forced ? [`Speed ${forced.toFixed(2)}x set by you.`] : []), ...r.steps.map((s) => s.detail)],
-    warning: r.warning || '',
+    steps: [...(forced ? [`Speed ${forced.toFixed(2)}x set by you.`] : []), ...steps],
+    warning: overHold ? `Holding the picture would add ${r.extendSec.toFixed(1)}s, more than the ${extend.toFixed(1)}s the video may grow. Allow a longer video, or shorten the line.` : r.warning || '',
   };
 }
 
