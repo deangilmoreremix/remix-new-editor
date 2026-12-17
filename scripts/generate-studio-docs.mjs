@@ -49,8 +49,6 @@ const NOT_IN_MENUS = new Set([
   'storyboard-page', 'character-page', 'effects-page', 'cinema-page', 'influencer-page', 'commercial-page', 'upscale-page',
   // the app-wide onboarding (a full page that signed-in people are sent to) and its admin funnel report (hidden, admins only)
   'onboarding', 'admin/onboarding',
-  // Social (the shared Postmill service, framed) with the Bulk Create video render bridge: not finished, so no menu entry and no docs yet
-  'social',
 ]);
 const NOT_IN_MENUS_APPS = new Set([
   'vimax',              // vendored, no menu entry or route

@@ -54,7 +54,7 @@ export const STUDIO_MENU_GROUPS = [
     label: 'Outreach & more',
     hint: 'Reach people and repeat the work',
     sections: [
-      { label: 'Marketing & Outreach', items: ['outreach', 'smartwarmupai', 'smartreports', 'agentsdr', 'smartsales', 'website-builder'] },
+      { label: 'Marketing & Outreach', items: ['outreach', 'smartwarmupai', 'smartreports', 'agentsdr', 'smartsales', 'social', 'website-builder'] },
       { label: 'Discover', items: ['viral', 'apps', 'explore', 'academy'] },
     ],
   },
@@ -97,6 +97,7 @@ export const STUDIO_MENU_ITEMS = {
   smartreports: ['SmartReports', 'Audit a local business, scan a market, export the report'],
   agentsdr: ['SmartAgentSDR', 'AI sales development: leads, outreach, AI CRM', 'Add-on'],
   smartsales: ['SmartSales AI', 'Rehearse sales calls out loud against an AI buyer'],
+  social: ['SmartSocial', 'Plan, create, approve and publish social content in one workspace'],
   'website-builder': ['Website Builder', 'Build and publish a website from a prompt'],
   viral: ['Smart Video Viral', 'A feed of trending prompts to open in a studio', 'Add-on'],
   apps: ['Apps', 'Every tool in one searchable grid', 'New'],

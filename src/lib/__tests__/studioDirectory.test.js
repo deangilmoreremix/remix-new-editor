@@ -12,11 +12,11 @@ const { getGuideOverview, getGuideFeatures, guideSlugs } = await import('../guid
 const pub = (p) => join(process.cwd(), 'public', p);
 const onDisk = (p) => existsSync(pub(p)) || existsSync(pub(`${p}.png`));
 
-describe('studio directory (the 44)', () => {
-  it('has exactly 44 unique studios, every one a known route', () => {
-    expect(STUDIO_DIRECTORY).toHaveLength(44);
-    expect(STUDIO_IDS).toHaveLength(44);
-    expect(new Set(STUDIO_DIRECTORY.map((s) => s.id)).size).toBe(44);
+describe('studio directory (the 45)', () => {
+  it('has exactly 45 unique studios, every one a known route', () => {
+    expect(STUDIO_DIRECTORY).toHaveLength(45);
+    expect(STUDIO_IDS).toHaveLength(45);
+    expect(new Set(STUDIO_DIRECTORY.map((s) => s.id)).size).toBe(45);
     for (const s of STUDIO_DIRECTORY) expect(STUDIO_ROUTES[s.id], `${s.id} has a route`).toBeTruthy();
   });
   it('contains every side-menu item except Apps, whatever the menu groups are called, plus the studios that are not in the menu', () => {

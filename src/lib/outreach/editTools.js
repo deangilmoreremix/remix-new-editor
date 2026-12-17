@@ -129,8 +129,9 @@ export function silencesToCuts(silences = [], { pad = 0.15, minSec = 0.7, keepSt
 export function toOutputTime(t, segs, mainSrc) {
   let at = 0;
   for (const s of segs) {
-    if (s.src === mainSrc && t >= s.from && t < s.to) return round(at + (t - s.from));
-    at += s.to - s.from;
+    const rate = s.rate > 0 ? s.rate : 1; // the finishing pass's playback speed
+    if (s.src === mainSrc && t >= s.from && t < s.to) return round(at + (t - s.from) / rate);
+    at += (s.to - s.from) / rate;
   }
   return null;
 }

@@ -11,7 +11,9 @@ import { outreachPlayerSrc } from '../../outreach/landingPage.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { fillTokens, splitAccent, prefillFor, safeUrl, safeImageUrl } from '../templates.js';
-import { usePage, useThanks, useAfterSubmit, useViewer } from './context.js';
+import { usePage, useThanks, useAfterSubmit, useViewer, useInteractive } from './context.js';
+import { InteractiveLayer } from './InteractiveLayer.jsx';
+import { MultiStepFormView } from './MultiStepForm.jsx';
 import { resolveAfterSubmit, scheduleRedirect, linkTarget } from '../afterSubmit.js';
 import { ICON_PATHS } from '../siteIcons.js';
 import { attachHls, isHlsUrl } from './hlsSource.js';
@@ -67,6 +69,9 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const { page, handlers, preview, tokens } = usePage();
   const viewer = useViewer();
   const t = useTokens();
+  const cues = useInteractive(); // interactive-video cues (null on every page that has none: the player below is then unchanged)
+  const [videoEl, setVideoEl] = useState(null);
+  const [extrasHost, setExtrasHost] = useState(null);
   // A personal link can carry the contact's own video / picture ({{video}}, {{image}}): they beat the slot and the page's.
   const contactVideo = isPlayableVideo(tokens?.video) ? httpsMedia(tokens.video) : '';
   const contactImage = safeImageUrl(tokens?.image) || '';
@@ -88,6 +93,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
       .catch(() => { if (live) setSubtitles(''); });
     return () => { live = false; clearTimeout(timer); controller.abort(); if (made) URL.revokeObjectURL(made); };
   }, [subtitlesLink]);
+  useEffect(() => { if (cues) setVideoEl(ref.current || null); });
   const once = (kind, fn) => {
     if (preview || fired.current.has(kind)) return;
     fired.current.add(kind);
@@ -153,7 +159,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const play = () => { const v = ref.current; if (v && src) { seekToStart(v); void v.play?.(); } };
   // The page's video is also tracked as a published video (plays, watch time, retention), so report the player's state as it changes.
   const report = (e) => { const v = e.currentTarget; if (!preview) handlers.onPlayerChange?.({ playing: !v.paused && !v.ended, time: v.currentTime, duration: v.duration }); };
-  return (
+  const body = (
     <div className={`pk-video${mock ? ' pk-video--mock' : ''}${still ? ' pk-video--still' : ''}`}>
       <video
         ref={ref}
@@ -191,7 +197,27 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
       {showPlay ? <button type="button" className="pk-video-play" aria-label={src ? 'Play video' : 'Video placeholder: your video goes here'} onClick={play} tabIndex={src ? 0 : -1} /> : null}
       {mock && preview ? <span className="pk-video-label">Your video goes here</span> : null}
       {viewer.caption ? <p className="pk-video-caption">{t(viewer.caption)}</p> : null}
+      {cues && src && videoEl ? <InteractiveLayer video={videoEl} cues={cues} handlers={handlers} preview={preview} tokens={tokens} extrasHost={extrasHost} /> : null}
     </div>
+  );
+  if (!cues || !src) return body;
+  return <>{body}<div ref={setExtrasHost} className="pk-iv-extras-host" /></>;
+}
+
+/** Page component: a multi-step lead form (steps, progress, conditional and qualification questions). Answers go through the page's normal lead path. */
+export function MultiStepForm({ title, def, anchor }) {
+  const { tokens, handlers, preview } = usePage();
+  const safeId = String(anchor || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+  const formDef = useMemo(() => ({ ...(def && typeof def === 'object' ? def : {}), title: title || def?.title, id: def?.id || 'msf' }), [def, title]);
+  const fid = String(formDef.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) || 'msf';
+  return (
+    <section className="pk-section pk-msf-section" id={safeId || undefined}>
+      <MultiStepFormView
+        def={formDef} tokens={tokens} preview={preview}
+        onStart={() => handlers.onFormStart?.()}
+        onStep={(n) => handlers.onInteraction?.({ kind: 'cue_shown', componentId: `form-${fid}-s${n}`, value: n })}
+        onSubmit={(answers) => handlers.onLead?.(answers, { kind: 'lead-form' }) ?? { error: 'Form is not available' }} />
+    </section>
   );
 }
 

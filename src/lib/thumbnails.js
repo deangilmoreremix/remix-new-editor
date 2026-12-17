@@ -343,6 +343,7 @@ const STUDIO_THUMBNAILS = {
   agentsdr: '/thumbnails/studios/agentsdr.webp',
   smartsales: '/thumbnails/studios/smartsales.svg',
   smartreports: '/thumbnails/studios/smartreports.svg',
+  social: '/thumbnails/studios/social.webp',
   director: '/thumbnails/studios/director.webp',
   timeline: '/thumbnails/studios/timeline.webp',
   smartchat: '/thumbnails/studios/smartchat.webp',

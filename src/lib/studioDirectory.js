@@ -15,7 +15,7 @@ export const STUDIO_IDS = Object.freeze([
   'image', 'edit', 'upscale', 'character', 'commercial', 'brand', 'influencer',
   'video', 'cinema', 'cinema-template', 'storyboard', 'effects', 'ai-vfx', 'animate', 'lipsync', 'videotools', 'avatar', 'audio',
   'smart-video-studio', 'video-agent', 'zackd', 'director', 'timeline', 'smartchat', 'workbench', 'viral', 'personalizer', 'website-builder',
-  'motion-director', 'leadfinder', 'outreach', 'smartwarmupai', 'smartreports', 'agentsdr', 'smartsales', 'recorder', 'find-my-brand', 'render', 'media-hub',
+  'motion-director', 'leadfinder', 'outreach', 'smartwarmupai', 'smartreports', 'agentsdr', 'smartsales', 'social', 'recorder', 'find-my-brand', 'render', 'media-hub',
   'library', 'content-library',
 ]);
 
@@ -31,7 +31,7 @@ export const SLUG_BY_ROUTE = Object.freeze({
   workbench: 'workbench', viral: 'smart-video-viral', personalizer: 'personalizer',
   'motion-director': 'motion-director', leadfinder: 'lead-finder', outreach: 'video-outreach', recorder: 'recorder',
   'find-my-brand': 'find-my-brand', render: 'video-render', library: 'library', 'content-library': 'content-library',
-  'smart-video-studio': 'smartvid-studio', smartwarmupai: 'smartwarmupai', agentsdr: 'smartagentsdr', smartsales: 'smartsales', 'media-hub': 'smartviddownloader',
+  'smart-video-studio': 'smartvid-studio', smartwarmupai: 'smartwarmupai', agentsdr: 'smartagentsdr', smartsales: 'smartsales', social: 'smartsocial', 'media-hub': 'smartviddownloader',
 });
 
 const DESCRIPTIONS = Object.freeze({
@@ -79,6 +79,7 @@ const DESCRIPTIONS = Object.freeze({
   smartreports: 'Audit a local business, scan a market, and export the report as Word, PowerPoint, Excel or video',
   agentsdr: 'AI sales development: leads, enrichment, email and LinkedIn outreach, AI CRM',
   smartsales: 'Rehearse sales calls out loud against an AI buyer, then get graded on your own scorecard',
+  social: 'Plan, create, approve and publish social content in one workspace',
   'media-hub': 'Download videos and audio from links, with transcripts and AI tools',
 });
 
