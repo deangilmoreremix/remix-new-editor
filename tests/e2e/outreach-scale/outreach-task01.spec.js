@@ -111,7 +111,7 @@ test.describe('Task 01: Video Outreach on Video Pages', () => {
   // their own details; the page is not live before Generate is pressed.
   test('01D/01F/01H/01J: Generate puts the campaign video and each prospect\'s thumbnail on the chosen page and gives each prospect their own page link', async ({ browser, baseURL }) => {
     test.setTimeout(8 * 60_000);
-    const { context, page, errors } = await open(browser, baseURL, {
+    const { context, page, errors, backend } = await open(browser, baseURL, {
       https: true,
       // Ann's approved city and industry, and an offer the prospect advertises that nobody confirmed (the Research card writes these; here they are given directly)
       draftExtra: { research: { cann00001: { status: 'done', fetchedAt: new Date().toISOString(), overrides: { city: 'Tampa', industry: 'Plumbing' }, approved: { offer: 'Spring sale 50% off' } } } },
@@ -152,6 +152,8 @@ test.describe('Task 01: Video Outreach on Video Pages', () => {
       expect(links.map((l) => l.thumbnailUrl).filter(Boolean)).toHaveLength(2);
       const posters = Object.fromEntries((await dbRows(page, 'landing_page_contacts')).map((r) => [r.id, r.fields?.image]));
       for (const l of links) expect(posters[l.contactId]).toBe(l.stillUrl || l.thumbnailUrl);
+      // 01J: nothing was sent anywhere: no mail, no message and no other site was contacted by publishing (every such request is blocked and recorded)
+      expect(backend.stats.blocked.filter((x) => !IGNORE.test(x))).toEqual([]);
       expect(clean(errors)).toEqual([]);
     } finally { await context.close(); }
   });

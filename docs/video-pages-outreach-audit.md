@@ -148,7 +148,7 @@ The tracker file named in the brief (`SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_T
 | 01G | Connect the existing Personalization Modal | **Blocked** (product question below) |
 | 01H | Connect approved prospect assets and variables | **Fixed and proven** (tests `01D/01F/01H/01J`, `landingPage.test.js`, `prospectpage.test.ts`) |
 | 01I | Complete saving and reopening projects | **Already working and proven** (test `01I`) |
-| 01J | Complete the publishing workflow | Not started |
+| 01J | Complete the publishing workflow | **Partly done** (campaign and prospect pages: proven by `01D/01F/01H/01J` and `prospectpage.test.ts`; Video Pages button write-back: open question) |
 
 ### 01A: the Pages button
 
@@ -207,6 +207,26 @@ The tracker file named in the brief (`SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_T
 
 ### 01I: saving and reopening
 
-- **Finding: already working.** The studio saves the whole draft on every change (`persist`, `OutreachStudio.js:~288`: `saveDraft` to the browser, a second copy in IndexedDB through `draftBackup.js`, and, once a campaign exists, an entry in your Videos library through `saveToLibrary`). The draft holds the recording, the chosen page and its edits (`draft.page`), the contacts and variables, the thumbnails and the campaign's links with each prospect's page link. On opening, the studio restores it (`loadDraft`, `src/lib/outreach/draft.js:154`). No source change was needed.
+- **Finding: already working.** The studio saves the whole draft on every change (`persist`, `OutreachStudio.js:277-279`: `saveDraft` to the browser, a second copy in IndexedDB through `draftBackup.js`, and, once a campaign exists, an entry in your Videos library through `saveToLibrary`). The draft holds the recording, the chosen page and its edits (`draft.page`), the contacts and variables, the thumbnails and the campaign's links with each prospect's page link. On opening, the studio restores it (`loadDraft`, `src/lib/outreach/draft.js:154`). No source change was needed.
 - **Proof:** test `01I` in `outreach-task01.spec.js` (real Chromium): choose a design, Edit page and Save page, Generate (page published, thumbnails made); then open the studio again in a fresh tab of the same browser profile. The page choice and its edits, the video, the name and header, the contacts, the campaign's page reference and every prospect's link, page link and thumbnail are identical, the Page step offers "Edit page" on "Your edited page", and the Generate step links the live page. Unit: `library.test.js`, `draft.test.js`, `retryBackup.test.js`, `outreach-studio-restore.test.js`, 53 passed.
 - **Not verified:** reopening on another device or after clearing the browser (needs a signed-in account; the cloud copy covers only the research approvals and prospect pages, not the whole draft), and a real Supabase library.
+
+### 01J: publishing
+
+- **Finding: connected for the pages Outreach itself makes; one open question for the Video Pages window.**
+  1. *The campaign's page.* Choosing a design and editing it publishes nothing. Pressing "Generate campaign" is what publishes the page (`publishCampaignPage`, `OutreachStudio.js:3593`, called as the last step of a run), and every prospect's record then gets its own page link on that one page (`pageLink` on each campaign link, `OutreachStudio.js:3641`). Later page edits update the same page.
+  2. *A page for one prospect.* The Research card makes a draft only; the app never publishes it. You publish it in Video Pages, press "Check if published", and the prospect's own link is saved on that prospect (`ResearchPanel.js:108-139`, `prospectPageLink`, `src/lib/outreach/prospectPage.js`; now with their approved city and industry, see 01H).
+  3. *Nothing is sent.* Generating copies links and builds email text; sending is a click on Copy, Gmail, Outlook, mail or LinkedIn on a prospect's row, and only that click marks the prospect as sent (`markSent`).
+- **Proof:** test `01D/01F/01H/01J` (real Chromium): nothing in Video Pages before Generate; after Generate one published page, two different page links for two prospects, and every request that would leave the machine (mail, messaging, any other site) is blocked and recorded, with none recorded. Unit: `research/prospectpage.test.ts` (a draft is never published by the app, the link comes back only after it is published, a failed save keeps nothing).
+- **Open question (Partly done):** the Video Pages button in the step bar saves a page in Video Pages, with this campaign's recording and personal links for the listed contacts, but nothing is written back to the campaign: Outreach does not pass an `onPick` to the window, so the saved page's address and links are not on the prospect records. Should a page saved from that window be recorded on the campaign (one page for all listed prospects, each prospect's link kept on their row), or is that window only a way to start a page in Video Pages? Writing it back needs a rule for matching the window's personal links to Outreach's prospects, and the answer decides it.
+- **Not verified:** publishing with a real signed-in account and the real database, and a real prospect opening the live link.
+
+### Task 01: questions waiting for you
+
+| Step | Question |
+|---|---|
+| 01E | Which designer is the "Personalized Image Designer": the Timeline "Personalized Image" overlay (a different picture per prospect inside the video), a per-prospect picture on the landing page, or the thumbnail designer (already connected)? |
+| 01G | What should the Personalization Modal do inside Outreach: a Personalize button that opens it on the recording (result stays in your Library), a per-prospect open that writes approved values to the Research record, or nothing beyond the Research card and Lead Finder import that exist? |
+| 01J | Should a page saved from the Video Pages button be written back to the campaign (and how are its personal links matched to prospects), or is that window only a way to start a page in Video Pages? |
+
+Ran and passed for Task 01 (real Chromium unless stated): `outreach-task01.spec.js` 4 tests, `outreach-pages-button.spec.js` (01A), `outreach-layouts-studio.spec.js` 2, `outreach-layouts.spec.js` 1; unit: `src/lib/outreach` research and landing page tests 302, thumbnail tests 84, save and reopen tests 53. Not run: the full build, the full lint of `src`, other browsers, a signed-in account.
