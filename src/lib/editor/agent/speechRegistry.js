@@ -346,7 +346,76 @@ export function selectProvider({ language = 'en', voice, needs = {}, provider, i
   const why = [`${DEFS[best.provider].label} speaks ${languageName(language)}`];
   if (needs.nativeTimestamps || needs.visemes || needs.phonemes) why.push('it measures word timing itself');
   why.push(best.downloaded ? 'already downloaded' : `needs a one-time ${best.sizeMB} MB download`, `runs on ${best.mode.toUpperCase()}`);
+  if (caps?.deviceMemoryGB != null) why.push(isLowMemory(caps) ? `this device reports ${caps.deviceMemoryGB} GB of memory, so models over 200 MB are ranked last${best.sizeMB > 200 ? ' (still the only one that can do this)' : ''}` : `this device reports ${caps.deviceMemoryGB} GB of memory`);
   return { ok: true, ...best, reasons: why, alternatives: candidates.slice(1, 4).map((c) => c.provider), skipped };
+}
+
+
+// ---- provider card: the fields every engine reports, one place -------------------------------------------------------------------------
+
+/** Version, run-time behaviour and where each engine's numbers come from. `progress`/`cancel` are true only where the engine call really reports/accepts them. */
+const FACTS = {
+  minimax: { version: 'service-managed (MuAPI MiniMax speech)', progress: true, cancel: true, hardware: 'No local hardware: runs on the provider\'s servers.' },
+  openai: { version: 'service-managed (gpt-4o-mini-tts)', progress: true, cancel: true, hardware: 'No local hardware: runs on the provider\'s servers.' },
+  local: { version: 'Kokoro-82M v1.0 (ONNX, onnx-community)', progress: false, cancel: true, hardware: 'WebAssembly required, WebGPU optional' },
+  head: { version: 'Kokoro-82M v1.0 timestamped (8-bit ONNX, pinned revision)', progress: true, cancel: true, hardware: 'WebAssembly required (no WebGPU path)' },
+  piper: { version: 'Piper voices (diffusionstudio/piper-voices), one model per voice', progress: true, cancel: true, hardware: 'WebAssembly required (no WebGPU path)' },
+  multi: { version: 'Supertonic 3 (pinned revision, size and SHA-256 checked)', progress: true, cancel: true, hardware: 'WebAssembly required (no WebGPU path)' },
+  sherpa: { version: 'Kokoro multi-language in Sherpa-ONNX (pinned files)', progress: true, cancel: true, hardware: 'WebAssembly required (no WebGPU path)' },
+  chatterbox: { version: 'Chatterbox on your GPU worker', progress: true, cancel: true, hardware: 'Your GPU worker (Beam), not this browser.' },
+  qwen3: { version: 'Qwen3-TTS on your GPU worker', progress: true, cancel: true, hardware: 'Your GPU worker (Beam), not this browser.' },
+};
+const uniq = (a) => [...new Set(a.filter(Boolean))];
+const yesNo = (v, yes, no) => (v ? yes : no);
+
+/**
+ * What one engine is and can do, as rows for the window's "About this engine" panel. Every value is read from the definition, the voice
+ * catalogue and the model state, never typed twice; a feature an engine does not have says so (nothing is claimed beyond `capabilities`).
+ * `field` is the stable key the window prints as data-field and the checklist rows point at.
+ */
+export function providerCard(provider, { voice, language, storage = globalThis.localStorage } = {}) {
+  const def = DEFS[provider];
+  if (!def) return [];
+  const f = FACTS[provider] || {};
+  const c = def.capabilities;
+  const all = providerVoices(provider).filter((v) => !voiceDisabledReason(provider, v.id));
+  const langs = providerLanguages(provider);
+  const forLang = language ? voicesFor(provider, language).length : all.length;
+  const ms = modelStatus(provider, voice, storage);
+  const sp = def.settings.speed;
+  const native = (v) => v === 'native';
+  const rows = [
+    ['providerId', 'Provider ID', provider],
+    ['modelId', 'Model', def.modelName || def.title],
+    ['modelVersion', 'Model version', f.version || 'unknown'],
+    ['languages', 'Languages', `${langs.length}: ${langs.slice(0, 8).map(languageName).join(', ')}${langs.length > 8 ? ', ...' : ''}`],
+    ['locales', 'Locales', uniq(all.map((v) => v.locale)).join(', ') || 'not listed by this engine'],
+    ['voices', 'Voices', `${all.length} in total${language ? `, ${forLang} for ${languageName(language)}` : ''}`],
+    ['characteristics', 'Voice characteristics', `${uniq(all.map((v) => v.gender).filter((g) => g !== 'unknown')).join(', ') || 'gender not listed'}${uniq(all.flatMap((v) => v.characteristics)).length ? `; ${uniq(all.flatMap((v) => v.characteristics)).slice(0, 6).join(', ')}` : ''}`],
+    ['accents', 'Accents', uniq(all.map((v) => v.accent)).join(', ') || 'none listed (the voices do not carry a regional accent label)'],
+    ['environments', 'Runs on', def.envs.map((e) => ({ webgpu: 'WebGPU', wasm: 'WASM (CPU)', worker: 'GPU worker', cloud: 'cloud service' }[e] || e)).join(' or ')],
+    ['hardware', 'Hardware needed', `${f.hardware || ''}${def.kind === 'free' ? `; browser storage for the ${ms.sizeMB} MB model; a device reporting ${LOW_MEMORY_GB} GB of memory or less is steered away from models over 200 MB` : ''}`],
+    ['downloadSize', 'Download size', def.kind === 'free' ? `${ms.sizeMB} MB, one time` : 'none (cloud or worker)'],
+    ['downloadState', 'Download state', ({ downloaded: 'Downloaded in this browser', 'not-downloaded': 'Not downloaded yet', 'not-needed': 'Nothing to download' })[ms.state] || ms.state],
+    ['synthesis', 'Speech synthesis', 'Text to speech (no voice cloning)'],
+    ['duration', 'Audio duration', 'Measured from the finished audio after each line (shown under "Last line")'],
+    ['sampleRate', 'Sample rate', 'Read from the finished audio after each line (shown under "Last line")'],
+    ['format', 'Audio format', 'Read from the finished audio after each line (shown under "Last line")'],
+    ['wordTimestamps', 'Word timestamps', c.wordTimestamps ? (native(c.wordTimestamps) ? 'Yes, measured by the engine itself' : 'Yes, by aligning the words to the finished audio') : 'No'],
+    ['phonemeTimestamps', 'Phoneme timestamps', yesNo(c.phonemeTimestamps, 'Yes, measured by the engine itself', 'No')],
+    ['visemeTimestamps', 'Viseme timestamps', yesNo(c.visemes, 'Yes, measured by the engine itself', 'No')],
+    ['timestampSource', 'Timestamp source', native(c.wordTimestamps) ? 'native (the engine reports them)' : c.wordTimestamps ? 'aligned after speech (forced alignment; never shown as native)' : 'none'],
+    ['speed', 'Speed control', sp && sp[0] !== sp[1] ? `${sp[0]}x to ${sp[1]}x` : 'No'],
+    ['pitch', 'Pitch control', yesNo(c.pitch, 'Yes', 'No: this engine has no pitch control')],
+    ['expression', 'Expression control', yesNo(c.instructions, 'Yes: a Delivery instruction', 'No: this engine has no expression control')],
+    ['pronunciation', 'Pronunciation control', yesNo(c.pronunciation, 'Yes: the pronunciation dictionary', 'No')],
+    ['streaming', 'Streaming', 'No: a line is made whole, then played'],
+    ['batch', 'Batch generation', 'Yes: one line per recipient (Batch panel and "Voice all")'],
+    ['progress', 'Progress shown', yesNo(f.progress, 'Yes, while a line is made', 'Only "Generating voice..." with a timer')],
+    ['cancel', 'Cancel', yesNo(f.cancel, 'Yes: the Cancel button stops the engine', 'No')],
+    ['errors', 'If it fails', `${FALLBACK_POLICY.paid}; ${FALLBACK_POLICY.voice}`],
+  ];
+  return rows.map(([field, label, value]) => ({ field, label, value: String(value) }));
 }
 
 // ---- generation dispatch -----------------------------------------------------------------------------------------------------------------

@@ -1,0 +1,138 @@
+[
+  {
+    "t": "2026-12-17T12:52:54.340Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-17T12:52:56.213Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T12:52:57.215Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T12:52:59.216Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T12:53:01.726Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-17T12:53:01.845Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-17T12:53:01.929Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-17T12:53:01.939Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-17T12:53:03.217Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T12:53:03.783Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T12:53:06.412Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/lib/editor/ml/supertonic.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-17T12:53:16.988Z",
+    "k": "window quality check",
+    "v": {
+      "qa": [
+        {
+          "id": "timing",
+          "cls": "is-not-checked",
+          "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+        }
+      ],
+      "paid": "pass"
+    }
+  },
+  {
+    "t": "2026-12-17T12:54:47.409Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-17T12:58:47.397Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-17T12:58:47.452Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/895b1331825284740016d0e0c2c472824b19a6a4/Speech.wav' violates the following Content Security"
+  },
+  {
+    "t": "2026-12-17T12:58:49.075Z",
+    "k": "caption lines",
+    "v": [
+      "Здравей Анна срещата започва след 3 минути",
+      "Готова ли си"
+    ]
+  },
+  {
+    "t": "2026-12-17T12:58:50.207Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T12:58:51.712Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3222/241eb0d0-f123-4b3e-b20d-fe29cbac7a73"
+  },
+  {
+    "t": "2026-12-17T12:58:52.031Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3222/bc61e57b-7d8f-4d78-b8b8-22e06d97513e"
+  },
+  {
+    "t": "2026-12-17T12:58:53.589Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T12:59:04.141Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3222/bc61e57b-7d8f-4d78-b8b8-22e06d97513e"
+  },
+  {
+    "t": "2026-12-17T12:59:04.169Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3222/241eb0d0-f123-4b3e-b20d-fe29cbac7a73"
+  },
+  {
+    "t": "2026-12-17T12:59:13.337Z",
+    "k": "result",
+    "v": {
+      "whisper": 0.96,
+      "ocrRecall": 1,
+      "mp4": {
+        "video": "h264 1080x1080",
+        "audio": "aac",
+        "duration": 8,
+        "meanDb": -27.1,
+        "maxDb": -8.9
+      }
+    }
+  }
+]

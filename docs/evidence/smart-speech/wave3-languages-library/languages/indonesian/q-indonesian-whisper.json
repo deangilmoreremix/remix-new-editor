@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "id__id",
+      "similarity": 1,
+      "expected": "Halo Anna, rapat dimulai dalam 3 menit. Apakah Anda sudah siap?",
+      "heard": "Halo Anna, rapat dimulai dalam 3 menit. Apakah Anda sudah siap?"
+    }
+  ]
+}

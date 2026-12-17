@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "no__no",
+      "similarity": 1,
+      "expected": "Hei Alex, denne videoen er laget bare for deg.",
+      "heard": "Hei Alex, denne videoen er laget bare for deg."
+    }
+  ]
+}

@@ -145,8 +145,8 @@ export function useSpokenLine() {
       tokens: (TOKEN_DEFS as Array<{ key: string; label: string; kind?: string }>).filter((d) => d.kind !== 'image').map((d) => [d.key, d.label]),
       resolveTokens: (text: string) => resolveTokensInText(text, profile),
       canonicalToken: (name: string) => canonicalTokenKey(name) as string | null,
-      async generate(request: SpeechRequest) {
-        const url: string = await generateAudio('tts', request)
+      async generate(request: SpeechRequest, opts?: { signal?: AbortSignal; onProgress?: (p: Record<string, unknown>) => void }) {
+        const url: string = await generateAudio('tts', request, { signal: opts?.signal, onProgress: opts?.onProgress })
         return { url, duration: (await probeDuration(url)) || 3 }
       },
       async add({ url, tts, name, fit, target: roomTarget, startSec: at, cueSec, fitSummary, review, timingWarnings }: { startSec?: number; target?: { startSec: number; source: string }; cueSec?: number; fitSummary?: string; review?: boolean; timingWarnings?: string[]; url: string; tts: { variants?: Record<string, { url: string }>; timing?: SpeechTiming; language?: string; fallback?: string; text?: string }; name: string; fit?: { rate: number; extendSec: number; trimStartSec?: number; lengthSec?: number; fits: boolean; steps: string[] } }) {

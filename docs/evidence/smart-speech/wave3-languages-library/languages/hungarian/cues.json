@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "language": "hu",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.65
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.05,
+      "end": 2.99,
+      "text": "Szia Anna a megbeszélés 3 perc múlva",
+      "words": [
+        {
+          "text": "Szia",
+          "start": 0.05,
+          "end": 0.59
+        },
+        {
+          "text": "Anna",
+          "start": 0.59,
+          "end": 1.13
+        },
+        {
+          "text": "a",
+          "start": 1.13,
+          "end": 1.31
+        },
+        {
+          "text": "megbeszélés",
+          "start": 1.31,
+          "end": 2.05
+        },
+        {
+          "text": "3",
+          "start": 2.05,
+          "end": 2.227
+        },
+        {
+          "text": "perc",
+          "start": 2.227,
+          "end": 2.67
+        },
+        {
+          "text": "múlva",
+          "start": 2.67,
+          "end": 2.99
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 2.99,
+      "end": 3.51,
+      "text": "kezdődik",
+      "words": [
+        {
+          "text": "kezdődik",
+          "start": 2.99,
+          "end": 3.51
+        }
+      ]
+    },
+    {
+      "id": "speech-3",
+      "start": 3.89,
+      "end": 4.585,
+      "text": "Készen állsz",
+      "words": [
+        {
+          "text": "Készen",
+          "start": 3.89,
+          "end": 4.35
+        },
+        {
+          "text": "állsz",
+          "start": 4.35,
+          "end": 4.585
+        }
+      ]
+    }
+  ]
+}

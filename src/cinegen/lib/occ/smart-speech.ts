@@ -97,8 +97,8 @@ export function openSmartSpeech(host: SmartSpeechHost, initialText = '', preset:
     ...(host.setOriginalVolume ? { setOriginalVolume: (v: number) => host.setOriginalVolume!(v) } : {}),
     persistAudio: async (blob: Blob, name: string) => persistAudio(URL.createObjectURL(blob), { name }),
     ...(host.addImages ? { addCues: (cues: Parameters<NonNullable<SmartSpeechHost['addImages']>>[0]) => ({ note: host.addImages!(cues) || '' }) } : {}),
-    async generate(request: unknown) {
-      const remote = await generateAudio('tts', request);
+    async generate(request: unknown, opts?: { signal?: AbortSignal; onProgress?: (p: Record<string, unknown>) => void }) {
+      const remote = await generateAudio('tts', request, { signal: opts?.signal, onProgress: opts?.onProgress });
       const url = await persistAudio(remote, { name: 'speech' });
       return { url, duration: (await probeDuration(url)) || 3 };
     },

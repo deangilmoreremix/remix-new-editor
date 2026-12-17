@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "language": "it",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.85
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.25,
+      "end": 2.91,
+      "text": "Ciao Anna la riunione inizia tra 3",
+      "words": [
+        {
+          "text": "Ciao",
+          "start": 0.25,
+          "end": 0.65
+        },
+        {
+          "text": "Anna",
+          "start": 0.65,
+          "end": 1.17
+        },
+        {
+          "text": "la",
+          "start": 1.29,
+          "end": 1.49
+        },
+        {
+          "text": "riunione",
+          "start": 1.49,
+          "end": 1.91
+        },
+        {
+          "text": "inizia",
+          "start": 1.91,
+          "end": 2.41
+        },
+        {
+          "text": "tra",
+          "start": 2.41,
+          "end": 2.67
+        },
+        {
+          "text": "3",
+          "start": 2.67,
+          "end": 2.91
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 2.91,
+      "end": 3.53,
+      "text": "minuti",
+      "words": [
+        {
+          "text": "minuti",
+          "start": 2.91,
+          "end": 3.53
+        }
+      ]
+    },
+    {
+      "id": "speech-3",
+      "start": 3.75,
+      "end": 4.57,
+      "text": "Sei pronta",
+      "words": [
+        {
+          "text": "Sei",
+          "start": 3.75,
+          "end": 3.99
+        },
+        {
+          "text": "pronta",
+          "start": 3.99,
+          "end": 4.57
+        }
+      ]
+    }
+  ]
+}

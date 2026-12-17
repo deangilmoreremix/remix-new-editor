@@ -35,7 +35,7 @@ import { contactName, resolveLineFor, voiceForContacts } from '../personalize/pe
 import { createModeController } from './speechModeUi.js';
 import { availableModes } from './speechModes.js';
 import {
-  parseVoiceKey, providerLabel, isFreeProvider, voicesFor, detectCapabilities, knownCapabilities, executionOptions, resolveExecution, modelStatus, selectProvider, languageName, voiceKey, dispatchLog,
+  parseVoiceKey, providerLabel, isFreeProvider, voicesFor, detectCapabilities, knownCapabilities, executionOptions, resolveExecution, modelStatus, selectProvider, languageName, voiceKey, dispatchLog, providerCard,
 } from './speechRegistry.js';
 import { loadEntries } from './pronunciationDictionary.js';
 import { libraryHtml as voiceLibraryHtml, libraryEvent, newLibraryState, noteUsed, defaultVoiceFor, loadLibrary, setLanguageDefault } from './speechVoiceLibrary.js';
@@ -96,7 +96,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   function applyChoice(provider, voice, language, notice) {
     const [lo, hi] = PROVIDER_SETTINGS[provider].speed;
     Object.assign(d, { provider, voice, language, exec: 'auto', speed: Math.max(lo, Math.min(hi, d.speed)) });
-    last = null; ui.errors = []; ui.notice = notice || '';
+    last = null; ui.report = null; ui.errors = []; ui.notice = notice || '';
   }
   const voices = () => voicesFor(d.provider, d.language); // the registry: voices of this provider in this language, minus voices a verification run turned off
   const keyMissing = () => !FREE_PROVIDERS.has(d.provider) && !PROVIDER_SETTINGS[d.provider].worker && services.hasKey && !services.hasKey(d.provider);
@@ -186,6 +186,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     </section>`;
   }
 
+  const AUTO_NEEDS = [['visemes', 'Mouth shapes (visemes) from the voice'], ['phonemes', 'Phoneme times from the voice'], ['speed', 'A speed control'], ['pronunciation', 'The pronunciation dictionary'], ['installed', 'Only voices already downloaded'], ['keepVoice', 'Keep the voice I have chosen']];
   const STATE_TEXT = { downloaded: 'downloaded in this browser', 'not-downloaded': 'not downloaded yet', 'not-needed': '' };
   /** Model size and download state, where this engine runs (and a choice when it can run two ways), and "pick an engine for me". All from the registry. */
   function engineHtml() {
@@ -201,9 +202,21 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       ${free ? `<small data-exec="${ex.ok ? esc(ex.mode) : 'blocked'}">${ex.ok ? `Runs on ${esc(ex.mode.toUpperCase())}${d.exec && d.exec !== 'auto' ? ' (your choice)' : opts.length ? ' (automatic)' : ''}.` : ''}</small>${ex.ok ? '' : `<p class="speech-modal__errors" role="alert" data-exec-error>${esc(ex.reason)}</p>`}` : ''}
       <details data-autopick><summary>Pick an engine for me</summary>
         <label class="speech-modal__check"><input type="checkbox" data-auto-needs${ui.autoNeeds ? ' checked' : ''}/> I need each word's time measured by the voice itself (exact captions)</label>
+        ${AUTO_NEEDS.map(([k, label]) => `<label class="speech-modal__check"><input type="checkbox" data-auto-need="${k}"${ui.autoWants?.[k] ? ' checked' : ''}/> ${esc(label)}</label>`).join('')}
         <button type="button" class="speech-modal__ghost" data-act="auto-pick">Choose a free engine for ${esc(languageName(d.language))}</button>
         ${ui.autoMsg ? `<small role="status" data-auto-msg>${esc(ui.autoMsg)}</small>` : ''}
       </details>
+      <details data-prov-card${ui.cardOpen ? ' open' : ''}><summary>About this engine</summary>
+        <dl class="speech-modal__card">${providerCard(d.provider, { voice: d.voice, language: d.language, storage }).map((r) => `<div data-field="${esc(r.field)}"><dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd></div>`).join('')}</dl>
+      </details>
+      ${ui.report ? `<div class="speech-modal__report" data-run-report data-run-provider="${esc(ui.report.provider)}" data-run-voice="${esc(ui.report.voice)}"><strong>Last line</strong>
+        <span data-r="engine">${esc(providerLabel(ui.report.provider))} · ${esc(ui.report.voice)} · ${esc(languageName(ui.report.language))}${ui.report.mode ? ` · ${esc(String(ui.report.mode).toUpperCase())}` : ''}</span>
+        <span data-r="duration">${ui.report.duration != null ? `${ui.report.duration.toFixed(2)} s measured` : 'duration not measured'}</span>
+        <span data-r="sampleRate">${ui.report.sampleRate ? `${ui.report.sampleRate} Hz` : 'sample rate unknown'}</span>
+        <span data-r="format">${esc(ui.report.format)}</span>
+        <span data-r="took">made in ${ui.report.seconds.toFixed(1)} s</span>
+        ${ui.report.progress ? `<span data-r="progress">${esc(ui.report.progress)}</span>` : ''}
+      </div>` : ''}
     </div>`;
   }
 
@@ -302,7 +315,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
         </aside>
       </div>
       <footer class="speech-modal__foot">
-        ${ui.busy && (p.worker || !mc.isText()) ? '<button type="button" class="speech-modal__btn" data-act="cancel-gen">Cancel</button>' : ''}
+        ${ui.busy ? '<button type="button" class="speech-modal__btn" data-act="cancel-gen">Cancel</button>' : ''}
         <button type="button" class="speech-modal__btn" data-act="preview"${ui.busy ? ' disabled' : ''}>▶ Preview</button>
         <button type="button" class="speech-modal__btn speech-modal__btn--primary" data-act="add"${ui.busy ? ' disabled' : ''}>＋ Add to timeline</button>
       </footer>`;
@@ -544,9 +557,20 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     ui.genController = new AbortController();
     draw();
     try {
-      const onProgress = ({ status, elapsedSec }) => { const li = backdrop.querySelector('.is-busy'); if (li) li.textContent = status ? `Worker: ${status} · ${elapsedSec}s` : `Generating voice… ${elapsedSec}s`; };
+      const t0 = Date.now(); const steps = new Set();
+      const onProgress = ({ status, elapsedSec, progress, stage }) => {
+        const li = backdrop.querySelector('.is-busy');
+        const pct = Number.isFinite(progress) ? Math.round(progress * 100) : null;
+        const text = pct != null ? `${stage === 'download' || !stage ? 'Downloading the voice model' : 'Working'} ${pct}%` : status ? `Worker: ${status} · ${elapsedSec}s` : `Generating voice… ${elapsedSec ?? Math.round((Date.now() - t0) / 1000)}s`;
+        if (li) { li.textContent = text; li.setAttribute('data-progress', pct != null ? String(pct) : ''); }
+        steps.add(pct != null ? 'download %' : 'timer');
+        if (pct != null) ui.progressPct = pct;
+      };
+      ui.progressPct = null;
       const out = await services.generate(req, { signal: ui.genController.signal, onProgress });
       last = { key, ...out };
+      last.report = await describeFinished(out, req, (Date.now() - t0) / 1000, [...steps]);
+      ui.report = last.report;
       ui.errors = [];
       return last;
     } catch (err) {
@@ -556,6 +580,23 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       ui.busy = false;
       draw();
     }
+  }
+
+  /** What the finished audio really is: read from the file, not from the request. */
+  async function describeFinished(out, req, seconds, steps) {
+    const rep = { provider: req.provider, voice: req.voice, language: req.language || d.language, mode: dispatchLog.length ? dispatchLog[dispatchLog.length - 1].mode : null, duration: Number.isFinite(out?.duration) ? out.duration : null, sampleRate: null, format: 'format unknown', seconds, progress: steps.length ? `progress shown: ${steps.join(', ')}` : '' };
+    try {
+      const buf = await (await fetch(out.url)).arrayBuffer();
+      const v = new DataView(buf);
+      const tag = (o) => String.fromCharCode(v.getUint8(o), v.getUint8(o + 1), v.getUint8(o + 2), v.getUint8(o + 3));
+      if (buf.byteLength > 44 && tag(0) === 'RIFF' && tag(8) === 'WAVE') {
+        rep.sampleRate = v.getUint32(24, true);
+        const ch = v.getUint16(22, true), bits = v.getUint16(34, true), fmt = v.getUint16(20, true);
+        rep.format = `WAV ${fmt === 3 ? 'float' : 'PCM'} ${bits}-bit ${ch === 1 ? 'mono' : `${ch} channels`}`;
+        if (rep.duration == null && rep.sampleRate && ch && bits) rep.duration = (buf.byteLength - 44) / (rep.sampleRate * ch * (bits / 8));
+      } else if (buf.byteLength > 3 && (tag(0).startsWith('ID3') || (v.getUint8(0) === 0xff && (v.getUint8(1) & 0xe0) === 0xe0))) rep.format = 'MP3';
+    } catch { /* the report then says what it could not read */ }
+    return rep;
   }
 
   /** Fits the exact script to the audio with the CTC letter model. Asks first (model and size) when it is not already in this browser. */
@@ -663,6 +704,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     if (ui.view === 'voices' && e.target.closest?.('[data-vlib]')) { libraryEvent(e, libApi()); return; }
     if (e.target.dataset?.k === 'exec') { d.exec = e.target.value; last = null; ui.notice = ''; draw(); return; }
     if (e.target.dataset?.autoNeeds !== undefined) { ui.autoNeeds = !!e.target.checked; ui.autoMsg = ''; return; }
+    if (e.target.dataset?.autoNeed) { ui.autoWants = { ...(ui.autoWants || {}), [e.target.dataset.autoNeed]: !!e.target.checked }; ui.autoMsg = ''; return; }
     if (mc.onChange(e)) return;
     if (pronunciationPanelInput(e, { ui, storage, redraw: draw })) return;
     if (e.target.dataset?.k === 'voice') { d.voice = e.target.value; draw(); }
@@ -712,7 +754,8 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     if (t.closest('[data-act="open-voices"]')) { ui.view = 'voices'; ui.vl.f = { ...ui.vl.f, language: ui.vl.f.language || undefined }; if (!ui.vl.f.language) delete ui.vl.f.language; draw(); return; }
     if (t.closest('[data-act="auto-pick"]')) {
       const caps = ui.caps || (await detectCapabilities());
-      const r = selectProvider({ language: d.language, needs: { nativeTimestamps: ui.autoNeeds }, caps, storage });
+      const w = ui.autoWants || {};
+      const r = selectProvider({ language: d.language, voice: w.keepVoice ? d.voice : undefined, needs: { nativeTimestamps: ui.autoNeeds, visemes: !!w.visemes, phonemes: !!w.phonemes, speed: !!w.speed, pronunciation: !!w.pronunciation }, installedOnly: !!w.installed, caps, storage });
       if (!r.ok) { ui.autoMsg = r.reason; draw(); return; }
       applyChoice(r.provider, r.voice, d.language, `Picked ${providerLabel(r.provider)} for ${languageName(d.language)}: ${r.reasons.join('; ')}.`);
       ui.autoMsg = `Chose ${providerLabel(r.provider)} (${r.reasons.join('; ')}).`; draw();

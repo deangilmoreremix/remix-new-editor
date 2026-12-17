@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "sk__sk",
+      "similarity": 1,
+      "expected": "Ahoj Anna, stretnutie sa začína o 3 minúty. Si pripravená?",
+      "heard": "Ahoj Anna, stretnutie sa začína o 3 minuty. Si pripravená?"
+    }
+  ]
+}

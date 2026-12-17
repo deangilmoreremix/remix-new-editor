@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "language": "cs",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.73
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.15,
+      "end": 3.55,
+      "text": "Ahoj Anno schůzka začíná za 3 minuty",
+      "words": [
+        {
+          "text": "Ahoj",
+          "start": 0.15,
+          "end": 0.65
+        },
+        {
+          "text": "Anno",
+          "start": 0.65,
+          "end": 1.119
+        },
+        {
+          "text": "schůzka",
+          "start": 1.119,
+          "end": 1.87
+        },
+        {
+          "text": "začíná",
+          "start": 1.87,
+          "end": 2.35
+        },
+        {
+          "text": "za",
+          "start": 2.35,
+          "end": 2.61
+        },
+        {
+          "text": "3",
+          "start": 2.61,
+          "end": 2.81
+        },
+        {
+          "text": "minuty",
+          "start": 2.81,
+          "end": 3.55
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 3.55,
+      "end": 4.53,
+      "text": "Jsi připravená",
+      "words": [
+        {
+          "text": "Jsi",
+          "start": 3.55,
+          "end": 3.95
+        },
+        {
+          "text": "připravená",
+          "start": 3.95,
+          "end": 4.53
+        }
+      ]
+    }
+  ]
+}

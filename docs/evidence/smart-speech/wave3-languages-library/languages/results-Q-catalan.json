@@ -1,0 +1,53 @@
+{
+  "row": "Catalan",
+  "language": "ca",
+  "provider": "piper",
+  "voice": "ca_ES-upc_ona-x_low",
+  "text": "Hola Àlex, aquest vídeo s'ha fet només per a tu i per a ABC Roofing.",
+  "dispatched": {
+    "provider": "piper",
+    "voice": "ca_ES-upc_ona-x_low",
+    "language": "ca",
+    "mode": "wasm",
+    "at": 1797504121487
+  },
+  "generatedSec": 6.114,
+  "previewDurationSec": 4.752,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Hola Àlex aquest vídeo s'ha fet només",
+    "per a tu i per a ABC",
+    "Roofing"
+  ],
+  "cueCount": 3,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -30.9,
+    "maxDb": -11
+  },
+  "whisper": {
+    "heard": "Hola, Àlex, aquest vídeo s'ha fet només per a tu i per a ABC Roofing.",
+    "similarity": 1,
+    "matrixSimilarity": 0.96
+  },
+  "ocr": {
+    "lang": "cat",
+    "frames": {
+      "frame-0.png": "Your personalized video previevv HOLA ÀLEX AQUEST VÍDEO S'HA FET NOMES",
+      "frame-1.png": "Your personalized video previevv Select a video or image to previevv your branding PER A TU I PER A ABC",
+      "frame-2.png": "Your personalized video previevv Select a video or image to previevv your branding"
+    },
+    "letterRecall": 1
+  }
+}
