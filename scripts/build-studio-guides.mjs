@@ -18,7 +18,7 @@ import { STUDIO_GOALS } from '../src/components/landing/studioGoals.js';
 import { studioGoalsInner, STUDIO_GOALS_ATTRS } from '../src/components/landing/studioGoalsHtml.js';
 import { studioGuidesFooterInner, STUDIO_GUIDES_FOOTER_ATTRS } from '../src/components/landing/studioGuidesFooterHtml.js';
 import { LEGAL_PAGES } from '../src/data/legalPages.js';
-import { renderSmartSocialHtml, smartsocialHead, SMARTSOCIAL_CSS } from '../src/components/guides/renderSmartSocial.js';
+import { renderSmartSocialHtml, smartsocialHead, SMARTSOCIAL_CSS, smartsocialIconLinksHtml } from '../src/components/guides/renderSmartSocial.js';
 import { GUIDE_CSS, LEGAL_CSS, videoUploadDate, renderGuideHtml, renderHubHtml, renderLegalHtml, legalHead, renderOutcomesHtml, outcomesHead, guideHead, headTagsHtml } from '../src/components/guides/renderGuide.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -87,7 +87,11 @@ function write(rel, html) {
 
 write('studios', page(guideHead(null, origin, groups), renderHubHtml(groups, guides.length)));
 for (const p of Object.values(LEGAL_PAGES)) write(p.slug, legalPage(p));
-write('smartsocial', page(smartsocialHead(origin), renderSmartSocialHtml()).replace('</style>', `${SMARTSOCIAL_CSS}</style>`));
+// SmartSocial has its own icon: drop the app's favicon links from this page and add ours.
+write('smartsocial', page(smartsocialHead(origin), renderSmartSocialHtml())
+  .replace('</style>', `${SMARTSOCIAL_CSS}</style>`)
+  .replace(/<link\s+rel="(?:shortcut )?icon"[^>]*>\s*/gi, '').replace(/<link\s+rel="apple-touch-icon"[^>]*>\s*/gi, '')
+  .replace('</head>', `    ${smartsocialIconLinksHtml()}\n  </head>`));
 write('outcomes', page(outcomesHead(origin, STUDIO_GOALS, groups), renderOutcomesHtml(STUDIO_GOALS, groups, videos.studios)));
 for (const g of guides) write(`studios/${g.slug}`, page(guideHead(g, origin, groups), renderGuideHtml(g, guides.length, groups)));
 

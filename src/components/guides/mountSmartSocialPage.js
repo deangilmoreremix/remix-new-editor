@@ -1,5 +1,5 @@
 // Mounts the public SmartSocial page (/smartsocial). Same HTML the build prerenders (scripts/build-studio-guides.mjs).
-import { renderSmartSocialHtml, SMARTSOCIAL_CSS, smartsocialHead } from './renderSmartSocial.js';
+import { renderSmartSocialHtml, SMARTSOCIAL_CSS, smartsocialHead, applySmartSocialIcons } from './renderSmartSocial.js';
 import { applyHead } from './mountGuidePage.js';
 
 /** @param {HTMLElement} app */
@@ -12,6 +12,7 @@ export function mountSmartSocialPage(app) {
   }
   app.innerHTML = renderSmartSocialHtml();
   applyHead(smartsocialHead(window.location.origin));
+  applySmartSocialIcons();
   const hash = window.location.hash.slice(1);
   if (hash && !hash.startsWith('/')) document.getElementById(hash)?.scrollIntoView();
   else window.scrollTo(0, 0);

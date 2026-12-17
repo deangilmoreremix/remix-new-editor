@@ -3,13 +3,29 @@
 // access is SmartVideo full access, sold where every other studio is sold. Prerendered by scripts/build-studio-guides.mjs and mounted
 // by src/main.js from the same HTML, like /outcomes and the legal pages.
 //
-// Brand files (favicon, logo, animated logo) are not here yet: the wordmark is text. When they arrive, put them in public/smartsocial/
-// and set SMARTSOCIAL_LOGO below.
+// Brand files: the favicon/app icon is in (public/smartsocial/). The full logo and the animated logo are not here yet: the wordmark is the
+// icon plus text. When they arrive, put them in public/smartsocial/ and set SMARTSOCIAL_LOGO below.
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export const SMARTSOCIAL_NAME = 'SmartSocial';
-export const SMARTSOCIAL_LOGO = null; // e.g. '/smartsocial/logo.svg'
+export const SMARTSOCIAL_LOGO = null; // e.g. '/smartsocial/logo.svg' (the full wordmark, when it arrives)
+// The app icon (a chat bubble with a spark on lime), supplied for remix-new-editor. Shown beside the text wordmark and used as the page's favicon.
+export const SMARTSOCIAL_MARK = '/smartsocial/icon-192.png';
+export const SMARTSOCIAL_ICONS = [
+  { rel: 'icon', href: '/smartsocial/favicon.ico', sizes: '48x48' },
+  { rel: 'icon', type: 'image/png', href: '/smartsocial/favicon-32.png', sizes: '32x32' },
+  { rel: 'icon', type: 'image/png', href: '/smartsocial/icon-192.png', sizes: '192x192' },
+  { rel: 'apple-touch-icon', href: '/smartsocial/apple-touch-icon.png' },
+];
+const attr = (o) => Object.entries(o).map(([k, v]) => `${k}="${String(v).replace(/"/g, '&quot;')}"`).join(' ');
+/** <link> tags for the page's icons. The prerender swaps them in for the app's own favicon links. */
+export const smartsocialIconLinksHtml = () => SMARTSOCIAL_ICONS.map((i) => `<link ${attr(i)} />`).join('\n    ');
+/** In the browser: replace the app's favicon links with SmartSocial's. */
+export function applySmartSocialIcons(doc = document) {
+  doc.head.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]').forEach((l) => l.remove());
+  for (const i of SMARTSOCIAL_ICONS) { const l = doc.createElement('link'); for (const [k, v] of Object.entries(i)) l.setAttribute(k, v); doc.head.appendChild(l); }
+}
 export const SMARTSOCIAL_OPEN_URL = '/#/social';
 export const UPSTREAM_URL = 'https://github.com/postmill-ai/postmill-app';
 
@@ -56,7 +72,8 @@ export const SMARTSOCIAL_CSS = `
 .ss-wrap{max-width:1120px;margin:0 auto;padding:0 20px}
 .ss-nav{display:flex;align-items:center;gap:20px;padding:16px 0;border-bottom:1px solid var(--line)}
 .ss-brand{font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none}
-.ss-brand img{height:28px;display:block}
+.ss-brand{display:inline-flex;align-items:center;gap:10px}
+.ss-brand img{height:28px;display:block}.ss-brand .ss-mark{width:32px;height:32px;border-radius:8px}
 .ss-nav nav{display:flex;gap:16px;margin-left:auto;font-size:14px;color:var(--mute)}
 .ss-nav nav a{text-decoration:none}.ss-nav nav a:hover{color:#fff}
 .ss-btn{display:inline-block;background:#2563eb;color:#fff!important;font-weight:700;padding:10px 18px;border-radius:10px;text-decoration:none;font-size:15px}
@@ -89,7 +106,7 @@ export const SMARTSOCIAL_CSS = `
 `;
 
 export function renderSmartSocialHtml() {
-  const brand = SMARTSOCIAL_LOGO ? `<img src="${esc(SMARTSOCIAL_LOGO)}" alt="${SMARTSOCIAL_NAME}">` : esc(SMARTSOCIAL_NAME);
+  const brand = SMARTSOCIAL_LOGO ? `<img src="${esc(SMARTSOCIAL_LOGO)}" alt="${SMARTSOCIAL_NAME}">` : `<img class="ss-mark" src="${esc(SMARTSOCIAL_MARK)}" alt="" width="32" height="32">${esc(SMARTSOCIAL_NAME)}`;
   const feature = (f) => `<article class="ss-card" id="${esc(f.id)}"><h3>${esc(f.title)}</h3><p>${esc(f.body)}</p></article>`;
   const step = (s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></li>`;
   const shot = (s) => `<figure><img src="/social-preview/${esc(s.id)}.webp" alt="${esc(s.alt)}" loading="lazy" decoding="async"><figcaption>${esc(s.alt)}</figcaption></figure>`;

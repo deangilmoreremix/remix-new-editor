@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { renderSmartSocialHtml, smartsocialHead, SMARTSOCIAL_SCREENS, SMARTSOCIAL_FEATURES, SMARTSOCIAL_NAME, SMARTSOCIAL_OPEN_URL } from '../components/guides/renderSmartSocial.js';
+import { renderSmartSocialHtml, smartsocialHead, SMARTSOCIAL_SCREENS, SMARTSOCIAL_FEATURES, SMARTSOCIAL_NAME, SMARTSOCIAL_OPEN_URL, SMARTSOCIAL_ICONS, SMARTSOCIAL_MARK } from '../components/guides/renderSmartSocial.js';
 import { mountSmartSocialPage } from '../components/guides/mountSmartSocialPage.js';
 
 describe('SmartSocial public page', () => {
@@ -25,6 +25,16 @@ describe('SmartSocial public page', () => {
   });
   it('has no testimonials, prices or customer-count claims', () => {
     expect(html).not.toMatch(/\$\s?\d|per month|testimonial|trusted by|\d+\s*\+?\s*(customers|users|channels)/i);
+  });
+  it('the supplied icon files exist and the page uses them as its favicon', () => {
+    for (const i of SMARTSOCIAL_ICONS) expect(fs.existsSync(path.join(process.cwd(), 'public', i.href))).toBe(true);
+    expect(fs.existsSync(path.join(process.cwd(), 'public', SMARTSOCIAL_MARK))).toBe(true);
+    const app = document.createElement('div');
+    document.head.insertAdjacentHTML('beforeend', '<link rel="icon" href="/favicon.ico" />');
+    mountSmartSocialPage(app);
+    const hrefs = [...document.head.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]')].map((l) => l.getAttribute('href'));
+    expect(hrefs).not.toContain('/favicon.ico');
+    expect(hrefs).toContain('/smartsocial/icon-192.png');
   });
   it('head has a canonical URL for the origin', () => {
     expect(smartsocialHead('https://smartvid.app/').canonical).toBe('https://smartvid.app/smartsocial/');
