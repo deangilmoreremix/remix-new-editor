@@ -45,7 +45,9 @@ Evidence: live Beam records, `public/_redirects`, the `public.service_endpoints`
 | `openchatcut` v5 | Remove after SmartCut works | Approved on that condition. SmartCut (was ChatCut) is still being fixed. |
 | `smartvid-vidbee-gate` v5, `smartvid-downloader` v11, `smartwarmupai-backend` v6, scrapling v11, `agentsdr` v3 | Keep | In use (`_redirects` or env vars named in the code). The downloader scaled back to zero by itself after a use. |
 | `opengrab-worker` v4, `videoagent-backend` v1 | Keep | Registered in `service_endpoints` and the addresses match the live deployments. |
-| `director-backend` v3 | Keep, **but its registry row is wrong** | The row points at stub ec843dc2 (v2, inactive), not v3 (c45ce665, port 8000). If Netlify resolves Director through the registry, Director calls go to a stopped deployment. Fix is a one-row update of a production table: needs approval. |
+| `director-backend` v3 | Keep. **Registry row fixed 2026-12-17** (owner-approved; was wrong) | The row points at stub ec843dc2 (v2, inactive), not v3 (c45ce665, port 8000). If Netlify resolves Director through the registry, Director calls go to a stopped deployment. Fix is a one-row update of a production table: needs approval. |
 | `director-db` v1 | Keep | Production database. Never removed here. |
 | `decroche` v8 and `smartvideo-smartsales-ai` v8 | Owner decision | Same app twice, two disks. Neither stub is referenced in code (the URL comes from Netlify env `SMARTSALES_URL`). Check which address that holds, then retire the other. |
 | 52 inactive older versions | Leave | They cost nothing while stopped; they are the rollback history. |
+
+- 2026-12-17: `public.service_endpoints` row `director-backend` updated from the stopped v2 address (ec843dc2…-10000) to the live v3 address (c45ce665…-8000). One row, nothing else touched. Old value kept here for rollback: `https://ec843dc2-801d-4064-957b-9732144b8fb5-10000.app.beam.cloud`. A `DIRECTOR_API_URL` set in Netlify still overrides the table. Not yet verified with a live Director request.
