@@ -18,6 +18,8 @@ export function parsePronunciations(text) {
 }
 
 let enginePromise = null;
+/** The shared local voice engine (also used by Video Outreach voiceovers). */
+export function getLocalVoiceEngine() { return getEngine(); }
 function getEngine() {
   enginePromise ??= (async () => {
     const [{ LocalVoiceEngine }, { idbStore }, { getAudioModelManager }] = await Promise.all([

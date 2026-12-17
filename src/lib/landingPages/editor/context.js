@@ -15,3 +15,7 @@ export const useAfterSubmit = () => useContext(AfterSubmitContext);
 /** Viewer options (type, alt text, shape, controls, autoplay, loop, caption) from the component that holds the video slot. */
 export const ViewerContext = createContext({});
 export const useViewer = () => useContext(ViewerContext);
+
+/** The page's interactive-video cues (already sanitised by sanitizeInteractive), or null. Provided by the page root; read by the video slot. */
+export const InteractiveContext = createContext(null);
+export const useInteractive = () => useContext(InteractiveContext);

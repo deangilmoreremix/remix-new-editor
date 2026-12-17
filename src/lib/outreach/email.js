@@ -5,6 +5,7 @@
 // Sending goes through the user's own mail: Copy email (rich HTML for Gmail/Outlook), Open in
 // mail app (mailto), or a mail-merge CSV. Nothing here sends mail from our servers.
 import { fillTemplate, contactValues, DEFAULT_EMAIL } from './draft.js';
+import { tagThumbnailLink } from './thumbnailTrack.js';
 
 export { DEFAULT_EMAIL };
 
@@ -23,13 +24,14 @@ const LINK_TOKEN = /\{\{\s*link\s*\}\}/gi;
  * One contact's email. `link` is their personal page; `thumbnailUrl` their thumbnail image.
  * @returns {{ to, subject, text, html }}
  */
-export function emailFor({ email = DEFAULT_EMAIL, fallbacks = {}, contact = {}, link = '', thumbnailUrl = '' }) {
+export function emailFor({ email = DEFAULT_EMAIL, fallbacks = {}, contact = {}, link = '', thumbnailUrl = '', thumbVariant = '' }) {
   const values = contactValues(contact);
   // fillTemplate treats {{link}} as an unknown token; protect it first.
   const fill = (t) => fillTemplate(String(t || '').replace(LINK_TOKEN, LINK_MARK), values, fallbacks);
   // fillTemplate collapses whitespace, so fill each line on its own to keep paragraphs.
   const lines = String(email.body || '').split(/\r?\n/).map((line) => fill(line));
   const href = safeHttps(link);
+  const thumbHref = thumbVariant ? tagThumbnailLink(href, thumbVariant) : href; // the picture's link says which design was clicked
   const subject = fill(email.subject).split(LINK_MARK).join(href);
   const text = lines.join('\n').split(LINK_MARK).join(href);
   const thumb = safeHttps(thumbnailUrl);
@@ -38,12 +40,12 @@ export function emailFor({ email = DEFAULT_EMAIL, fallbacks = {}, contact = {}, 
   const body = paragraphs.map((p) => {
     // A paragraph that is only the link becomes the thumbnail (with a text link under it).
     if (p === LINK_MARK && thumb && href) {
-      return `<p><a href="${esc(href)}"><img src="${esc(thumb)}" alt="Play the video" width="480" style="display:block;max-width:100%;border-radius:12px;border:0"></a></p><p>${linkHtml}</p>`;
+      return `<p><a href="${esc(thumbHref)}"><img src="${esc(thumb)}" alt="Play the video" width="480" style="display:block;max-width:100%;border-radius:12px;border:0"></a></p><p>${linkHtml}</p>`;
     }
     return `<p>${esc(p).replace(/\n/g, '<br>').split(LINK_MARK).join(linkHtml)}</p>`;
   }).join('\n');
   const thumbFirst = thumb && href && !paragraphs.includes(LINK_MARK)
-    ? `<p><a href="${esc(href)}"><img src="${esc(thumb)}" alt="Play the video" width="480" style="display:block;max-width:100%;border-radius:12px;border:0"></a></p>\n`
+    ? `<p><a href="${esc(thumbHref)}"><img src="${esc(thumb)}" alt="Play the video" width="480" style="display:block;max-width:100%;border-radius:12px;border:0"></a></p>\n`
     : '';
   return { to: contact.email || '', subject, text, html: `<div>${thumbFirst}${body}</div>` };
 }
@@ -75,8 +77,8 @@ export function mailMergeCsv(rows) {
 }
 
 /** The clickable thumbnail alone (Copy GIF): the image linked to the contact's page. */
-export function thumbnailHtml({ link, thumbnailUrl, width = 480, alt = 'Play the video' }) {
-  const href = safeHttps(link);
+export function thumbnailHtml({ link, thumbnailUrl, width = 480, alt = 'Play the video', thumbVariant = '' }) {
+  const href = thumbVariant ? tagThumbnailLink(safeHttps(link), thumbVariant) : safeHttps(link);
   const src = safeHttps(thumbnailUrl);
   if (!href || !src) return '';
   return `<a href="${esc(href)}"><img src="${esc(src)}" alt="${esc(String(alt || 'Play the video').slice(0, 125))}" width="${Number(width) || 480}" style="display:block;max-width:100%;border-radius:12px;border:0"></a>`;
@@ -88,15 +90,16 @@ export function thumbnailHtml({ link, thumbnailUrl, width = 480, alt = 'Play the
  * inside a link to their page — plus a text link under it for inboxes that block images.
  * `videoUrl` is a short muted preview (optional: without it, just the clickable GIF).
  */
-export function embedSnippet({ link, thumbnailUrl, name = '', videoUrl = '' }) {
+export function embedSnippet({ link, thumbnailUrl, name = '', videoUrl = '', thumbVariant = '' }) {
   const href = safeHttps(link);
+  const picHref = thumbVariant ? tagThumbnailLink(href, thumbVariant) : href;
   if (!href) return '';
   const label = name ? `Watch the video for ${name}` : 'Watch the video';
-  const img = thumbnailHtml({ link, thumbnailUrl });
+  const img = thumbnailHtml({ link, thumbnailUrl, thumbVariant });
   const src = safeHttps(videoUrl);
   const poster = safeHttps(thumbnailUrl);
   const media = src && poster
-    ? `<a href="${esc(href)}"><video src="${esc(src)}" poster="${esc(poster)}" width="480" autoplay muted loop playsinline style="display:block;max-width:100%;border-radius:12px"><img src="${esc(poster)}" alt="Play the video" width="480" style="display:block;max-width:100%;border-radius:12px;border:0"></video></a>`
+    ? `<a href="${esc(picHref)}"><video src="${esc(src)}" poster="${esc(poster)}" width="480" autoplay muted loop playsinline style="display:block;max-width:100%;border-radius:12px"><img src="${esc(poster)}" alt="Play the video" width="480" style="display:block;max-width:100%;border-radius:12px;border:0"></video></a>`
     : img;
   return `<div class="video-embed">${media}<p style="margin:8px 0 0"><a href="${esc(href)}">${esc(label)} &#9654;</a></p></div>`;
 }

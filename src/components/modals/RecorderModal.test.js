@@ -12,6 +12,8 @@ vi.mock('../../lib/recorder/convert.js', () => ({ trimTake: (...a) => trimTake(.
 // The voice leveler needs a real AudioWorklet; its own tests fake the audio graph (levelStream.test.js).
 const levelSources = vi.fn(async (sources) => ({ sources, stops: [], leveled: 0, failed: false }));
 vi.mock('../../lib/recorder/levelStream.js', () => ({ levelSources: (...a) => levelSources(...a) }));
+const rnnoiseSources = vi.fn(async (sources) => ({ sources, stops: [], cleaned: 0, failed: false, reason: '' }));
+vi.mock('../../lib/recorder/rnnoiseStream.js', () => ({ rnnoiseSources: (...a) => rnnoiseSources(...a) }));
 const { RecorderModal } = await import('./RecorderModal.jsx');
 
 let requests;
@@ -621,5 +623,53 @@ describe('recording review uses the shared media viewer', () => {
     modal.destroy();
     expect(modal.reviewViewer).toBeNull();
     expect(viewer.overlay).toBeNull();
+  });
+});
+
+describe('Remove background noise (model)', () => {
+  beforeEach(() => { rnnoiseSources.mockClear(); localStorage.removeItem('recorder-audio-settings'); });
+
+  test('is a switch, off by default, with a size note, and a take does not touch it while off', async () => {
+    const { modal } = makeModal('camera');
+    modal.showSettings = true;
+    const html = modal.renderBody();
+    expect(html).toContain('data-audio-setting="rnnoise"');
+    expect(html).toMatch(/149 KB/);
+    expect(html).not.toContain('data-audio-amount');
+    expect(modal.audio.rnnoise).toBe(false);
+    await modal.startRecording();
+    expect(rnnoiseSources).not.toHaveBeenCalled();
+    await modal.stopRecording();
+  });
+
+  test('when on it shows a strength slider, and the microphone goes through it before the leveler; it is stopped with the take', async () => {
+    const stop = vi.fn();
+    rnnoiseSources.mockImplementationOnce(async (sources) => ({ sources, stops: [stop], cleaned: 1, failed: false, reason: '' }));
+    const { modal } = makeModal('camera');
+    modal.showSettings = true;
+    modal.audio = { ...modal.audio, rnnoise: true, rnnoiseAmount: 0.5 };
+    expect(modal.renderBody()).toContain('data-audio-amount="rnnoiseAmount"');
+    await modal.startRecording();
+    expect(rnnoiseSources).toHaveBeenCalledTimes(1);
+    expect(rnnoiseSources.mock.calls[0][1]).toMatchObject({ amount: 0.5 });
+    await modal.stopRecording();
+    expect(stop).toHaveBeenCalledTimes(1);
+  });
+
+  test('when it cannot run (or throws) the take still records with the normal sound and says so', async () => {
+    rnnoiseSources.mockImplementationOnce(async (sources) => ({ sources, stops: [], cleaned: 0, failed: true, reason: 'this browser cannot run it' }));
+    const a = makeModal('camera');
+    a.modal.audio = { ...a.modal.audio, rnnoise: true };
+    await a.modal.startRecording();
+    expect(a.modal.isRecording).toBe(true);
+    expect(a.modal.notice).toMatch(/Background noise removal is not available \(this browser cannot run it\)/);
+    await a.modal.stopRecording();
+    rnnoiseSources.mockRejectedValueOnce(new Error('module would not load'));
+    const b = makeModal('camera');
+    b.modal.audio = { ...b.modal.audio, rnnoise: true };
+    await b.modal.startRecording();
+    expect(b.modal.isRecording).toBe(true);
+    expect(b.modal.notice).toMatch(/not available right now/);
+    await b.modal.stopRecording();
   });
 });

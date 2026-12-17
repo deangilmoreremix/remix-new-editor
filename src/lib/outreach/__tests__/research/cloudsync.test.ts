@@ -5,8 +5,8 @@ import { createCloudSync, stable, syncRecord } from '../../research/cloudSync.js
 type Row = Record<string, any>
 // A tiny in-memory stand-in for the two tables: it applies the same rules as the migration (owner scoping, primary key, revision +1 on update).
 function fakeDb() {
-  const tables: Record<string, Row[]> = { outreach_business_profiles: [], outreach_prospect_approvals: [] }
-  const keyOf = (t: string, r: Row) => (t === 'outreach_business_profiles' ? [r.clerk_user_id, r.identity] : [r.clerk_user_id, r.campaign_id, r.contact_id]).join('|')
+  const tables: Record<string, Row[]> = { outreach_research_profiles: [], outreach_research_approvals: [] }
+  const keyOf = (t: string, r: Row) => (t === 'outreach_research_profiles' ? [r.clerk_user_id, r.identity] : [r.clerk_user_id, r.campaign_id, r.contact_id]).join('|')
   const client = (uid: string) => ({
     from(t: string) {
       const filters: [string, unknown][] = []; let op = 'select'; let payload: Row = {}; let lim = 1e9
@@ -59,7 +59,7 @@ describe('business profiles', () => {
     // a newer local result replaces the account's; an older one never does
     dev1.set('acme.example', { ...dev1.get('acme.example'), fetchedAt: '2026-06-01T00:00:00Z' }); expect((await a.pushProfiles(dev1)).pushed).toBe(1)
     const old = memStore({ 'acme.example': { fetchedAt: '2026-01-01T00:00:00Z', profile } }); expect((await a.pushProfiles(old)).pushed).toBe(0)
-    expect(db.tables.outreach_business_profiles[0].revision).toBe(2)
+    expect(db.tables.outreach_research_profiles[0].revision).toBe(2)
   })
   it('one account never sees another account’s research', async () => {
     const db = fakeDb(); await sync(db, 'u1').pushProfiles(memStore({ 'acme.example': { fetchedAt: '2026-05-01T00:00:00Z', profile } }))
@@ -71,10 +71,10 @@ describe('prospect approvals', () => {
   it('saves a finished prospect, skips unchanged ones, and saves an edit as the next revision', async () => {
     const db = fakeDb(); const a = sync(db, 'u1')
     let r = await a.pushApprovals('camp1234', { research: { c1: rec(), c2: { status: 'running' } } })
-    expect(r.pushed).toBe(1); expect(db.tables.outreach_prospect_approvals).toHaveLength(1)
+    expect(r.pushed).toBe(1); expect(db.tables.outreach_research_approvals).toHaveLength(1)
     expect((await a.pushApprovals('camp1234', { research: { c1: rec() }, revisions: r.revisions })).pushed).toBe(0)
     r = await a.pushApprovals('camp1234', { research: { c1: rec({ overrides: { city: 'Tampa' } }) }, revisions: r.revisions })
-    expect(r.pushed).toBe(1); expect(db.tables.outreach_prospect_approvals[0].revision).toBe(2); expect(db.tables.outreach_prospect_approvals[0].record.overrides.city).toBe('Tampa')
+    expect(r.pushed).toBe(1); expect(db.tables.outreach_research_approvals[0].revision).toBe(2); expect(db.tables.outreach_research_approvals[0].record.overrides.city).toBe('Tampa')
   })
   it('does not overwrite another device’s save: its version is kept and reported', async () => {
     const db = fakeDb(); const a = sync(db, 'u1')
@@ -85,7 +85,7 @@ describe('prospect approvals', () => {
     // device A edits from the old revision
     const late = await a.pushApprovals('camp1234', { research: { c1: rec({ overrides: { city: 'Miami' } }) }, revisions: first.revisions })
     expect(late.pushed).toBe(0); expect(late.conflicts).toEqual(['c1']); expect(late.taken.research.c1.overrides.city).toBe('Orlando')
-    expect(db.tables.outreach_prospect_approvals[0].record.overrides.city).toBe('Orlando'); expect(a.status().state).toBe('conflict')
+    expect(db.tables.outreach_research_approvals[0].record.overrides.city).toBe('Orlando'); expect(a.status().state).toBe('conflict')
   })
   it('a second device brings the prospects, with the page, and a clean pull reports no conflict', async () => {
     const db = fakeDb(); const page = { id: 'page12345', url: 'https://x.example/p/page12345', link: '', published: false, at: '' }

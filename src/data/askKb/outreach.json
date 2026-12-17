@@ -38,7 +38,8 @@
     "Thumbnail looks: in the thumbnail designer, Look picks the classic picture or one of 30 free templates (website spotlight, personal greeting, before and after, real estate, restaurant, QR card and more) drawn in your browser from your caption, each prospect's website picture and logo, and a frame of your video; nothing is invented when a prospect lacks a logo or website",
     "Compare two looks: choose a second look and each prospect gets one of the two by a fixed rule; the Generated videos step then shows how many of each opened their page, with the sample size and no predicted results",
     "Bulk thumbnails: one failed prospect no longer stops the rest; Retry failed, Make the missing, Stop, and Download all thumbnails (.zip) with each GIF and its Outlook still",
-    "Camera effects in the recorder: background blur, virtual backgrounds (Office, Studio, Gradient or your own image), touch-up and mirror, recorded into the video",
+    "Camera effects in the recorder: background blur with an amount slider, virtual backgrounds (Office, Studio, Gradient, your own image or your own looping video), touch-up and mirror, recorded into the video. Fine controls: background brightness, zoom and slide, a shadow behind you, edge softness, steadier edges (less flicker) and a Compare switch with the original on the left. All of it runs in your browser and uses no credits",
+    "Screen + Camera: choose the camera window's shape (Circle, Rounded or Square), put it in a corner or the centre from the Position list, drag it in the preview and resize it with the corner handle or the size slider. Settings has a Frame rate choice (15, 24, 30 or 60 fps) next to the resolution choice",
     "Script card with an AI writer (Script, Email and Page tabs, language picker) and a teleprompter in the recorder",
     "Edit in the Record step: trim the start and end, cut sections out, add a clip before or after",
     "Captions and transcript made in your browser, with translations into other languages",
@@ -98,8 +99,19 @@
     "Browser storage readout: the speech-model panel shows how much of your browser's storage the site is using, so you know before downloading a model.",
     "Sound check goes further: it also says how steady your voice is and marks any stretch that is much quieter than the rest, and you can download your original recording or just the sound as a .wav, all made in your browser.",
     "Captions timing: if the words show a little early or late, press 0.5 s earlier or 0.5 s later (up to 5 seconds) and every caption line and the speech coach's word times move together.",
-    "Finishing touches for sound (Edit, Audio): mild steady-noise reduction, a clearer-voice curve, an even-out for loud and quiet words, fade in and fade out, and turning the sound off for chosen seconds. They run in your browser with FFmpeg when you press Apply, and loudness (if you chose it) is set last.",
-    "Finishing touches for the picture (Edit, Look): sharpen, shadows and highlights, even out the exposure, reduce grain and a mild steady for shaky shots. These are ordinary filters, not AI, and skin smoothing is not offered."
+    "Finishing touches for sound (Edit, Audio): mild steady-noise reduction, a clearer-voice curve, an even-out for loud and quiet words, fade in and fade out, turning the sound off for chosen seconds, and Bass and Treble sliders (about 8 dB either way). They run in your browser with FFmpeg when you press Apply, and loudness (if you chose it) is set last.",
+    "Step, split, reorder and freeze (Edit, Cut): the Previous frame and Next frame buttons under the preview (or the , and . keys) move one frame at a time, at the clip's own frame rate when the browser can tell it, else 30 fps, with a frame number and time shown. Split at playhead cuts the video in two at that moment (up to 12 parts); Earlier and Later change the order and Delete part removes one; Join all parts puts it back. Freeze frame at playhead holds that picture for 0.5 to 5 seconds, with silence meanwhile. FFmpeg builds the new video when you press Apply edits; the finished length, fades, muted seconds and captions follow the new order. The preview itself keeps the original order.",
+    "Finishing touches for the picture (Edit, Look): sharpen, shadows and highlights, even out the exposure, reduce grain and a mild steady for shaky shots, and a Playback speed from half to double (sound and picture stay together; a fade out and the muted seconds count from the finished, faster or slower, video). These are ordinary filters, not AI, and skin smoothing is not offered.",
+    "Campaign size (Prospects step): shows which tier the list is in (30, 100, 250 or 500) and a plain safety plan from the limits in the code and what your browser reports; a list over 500 is never cut, the extra contacts are held aside and offered as a CSV for the next batch",
+    "Campaign review (Generate & share, once a campaign exists): every prospect with a mark for approved profile, script, thumbnail, video fields, page link and message; filter by ready, missing something (or one missing thing), failed, approved, needs an asset; approve one prospect or all that are ready; per-prospect overrides and needs-an-asset exceptions; download only the approved prospects as a CSV or a ZIP",
+    "Free local voice (Voice step): greetings are spoken on your own computer with the Kokoro voice model (Apache-2.0), no credits and no upload; English only. Choose a voice and a speed, add ready-made lines (name, business, place, product, service, offer, call to action), say how a name should sound, and stop, retry or reuse a batch.",
+    "Write with a model on this device (Script tool): an optional small language model that runs in your browser and drafts an outreach script, teleprompter script, video intro, headline, description, call to action, email intro, outreach message, thumbnail headline, landing-page headline, video summary or chapters from the prospect's approved research and your own words; it lists every number, price, name, place or claim it added that is not in your facts, and nothing is used until you press Use this draft",
+    "Engagement report (Campaigns step): pick a campaign and a date range, filter by prospect or business, see plays, pauses, replays, unique viewers, thumbnail clicks and a rule-based score with its reasons, and export the rows on screen as CSV",
+    "Thumbnail click tracking: the picture in each email links to the prospect's page with a short design tag; the page records one click per viewing session (nothing when the viewer opts out), and the report compares thumbnail designs",
+    "Campaign comparison: campaigns side by side with rates that need a real denominator; a winner is named only when each side has at least 10 prospects",
+    "Browser check: a banner and the Checks list say what this browser lacks (WebGPU, WebCodecs, SIMD, shared memory, OffscreenCanvas, recording formats, camera, storage) and what happens instead",
+    "Calendar booking tracking: a time booked in the embedded Calendly calendar counts as a button click labelled \"Booked a time\" (the invitee's details are never read); other calendars cannot be detected",
+    "Recovery: pieces of a recording are kept in this browser while you record, so after a refresh or crash the Videos page and Record step offer \"Recover unfinished recording\" (with its length and size) or Discard; a recording stops safely, keeping what was recorded, when the browser runs low on storage; a speech-model download that did not finish is shown under \"Speech model on this device\" with Start over; a failed or cancelled edit export keeps its settings and offers Retry (as WebM when the browser cannot make MP4)"
   ],
   "featureExplanations": [
     {
@@ -291,8 +303,13 @@
     },
     {
       "feature": "Recorder audio settings",
-      "explanation": "Click Settings in the recorder. Microphone picks the mic, with a level meter. 'No sound' means the mic isn't picking you up. 'Too loud' means your voice is distorting, so move back or lower the mic volume.\n\nNoise suppression removes steady background noise. Echo cancellation stops speaker sound coming back into the mic. Automatic volume evens out loud and quiet speech. Turn it off if your volume pumps up and down.\n\nIn Screen and Screen + Camera, Include computer sound records the tab's or screen's sound mixed with your voice. Tick 'Share tab audio' or 'Share system audio' in Chrome's share window. Even out my voice (off by default) turns room hiss down between sentences, lifts a quiet voice and stops loud moments from distorting as you record. If the browser cannot do it, the take is recorded as usual.\n\nTest my microphone records 4 seconds and plays it back, so you can hear how you'll sound. With a camera, Camera quality offers 1080p HD, 720p and 480p, and Countdown offers Off, 3 seconds or 5 seconds. Settings are remembered.",
+      "explanation": "Click Settings in the recorder. Microphone picks the mic, with a level meter. 'No sound' means the mic isn't picking you up. 'Too loud' means your voice is distorting, so move back or lower the mic volume.\n\nNoise suppression removes steady background noise. Echo cancellation stops speaker sound coming back into the mic. Automatic volume evens out loud and quiet speech. Turn it off if your volume pumps up and down.\n\nIn Screen and Screen + Camera, Include computer sound records the tab's or screen's sound mixed with your voice. Tick 'Share tab audio' or 'Share system audio' in Chrome's share window. Even out my voice (off by default) turns room hiss down between sentences, lifts a quiet voice and stops loud moments from distorting as you record. If the browser cannot do it, the take is recorded as usual.\n\nRemove background noise (model) (off by default) runs a small noise-removal model on your device as you record, so it can also take out a fan, a street or keyboard clicks, not just steady hiss. Its strength slider mixes the cleaned sound with the original. The first time it downloads about 149 KB after asking you, and your browser keeps it. It adds about 20 ms of sound delay. If your browser cannot run it, the take is recorded as usual and says so. It can also be applied afterwards in Edit > Audio.\n\nTest my microphone records 4 seconds and plays it back, so you can hear how you'll sound. With a camera, Camera quality offers 1080p HD, 720p and 480p, and Countdown offers Off, 3 seconds or 5 seconds. Settings are remembered.",
       "whyToUse": "Clean, even sound without needing an audio editor."
+    },
+    {
+      "feature": "Remove background noise (Edit > Audio)",
+      "explanation": "In Edit > Audio, 'Remove background noise (model)' has a Strength slider that is Off at 0. Raise it to clean the sound of the whole video with RNNoise, a small trained noise-removal model that runs in your browser, when you press Apply edits. It can take out a fan, a street, a keyboard or room noise as well as hiss, which the milder 'Reduce steady background noise' filter below it cannot. A voice can sound a little thinner at full strength, so try about 60 to 80 percent first.\n\n'Listen: before and after' cleans the first 12 seconds of your sound and plays it next to the original, so you can judge before applying. The first time you listen or apply, it asks before downloading the model, which is about 149 KB, and your browser keeps it; your sound never leaves your device. If your browser cannot run the model, or it cannot be downloaded, Apply skips noise removal, finishes the rest of your edits and tells you.",
+      "whyToUse": "Remove a fan, street or keyboard noise from a recording you cannot redo, and hear the result first."
     },
     {
       "feature": "Prospect table and Share window",
@@ -519,8 +536,13 @@
     },
     {
       "feature": "Finishing touches",
-      "explanation": "In Edit, the Audio tab has noise reduction, a clearer voice, even out loud and quiet words, fades, and Turn the sound off between two times (seconds on the finished video, after your cuts). The Look tab has sharpen, shadows, highlights, even out exposure, reduce grain and steady. Nothing changes until you press Apply, and the first Apply downloads the FFmpeg tool once.",
+      "explanation": "In Edit, the Audio tab has noise reduction, a clearer voice, even out loud and quiet words, Bass and Treble sliders, fades, and Turn the sound off between two times (seconds on the finished video, after your cuts). The Look tab has sharpen, shadows, highlights, even out exposure, reduce grain, steady and Playback speed (half to double, sound and picture together). Nothing changes until you press Apply, and the first Apply downloads the FFmpeg tool once.",
       "whyToUse": "Tidy a recording's sound and picture, or bleep a slip of the tongue, without leaving the studio or paying for anything."
+    },
+    {
+      "feature": "Frame stepping, split, reorder and freeze frame",
+      "explanation": "In Edit, the Cut tab. Under the preview, Previous frame and Next frame (or the , and . keys) step one frame at a time, at the clip's own frame rate when it can be read, else 30 fps, and show the frame number and time. Split at playhead cuts the video in two there (up to 12 parts). Each part has Earlier, Later and Delete part; Join all parts undoes it. Freeze frame at playhead holds that picture for 0.5 to 5 seconds (silent). FFmpeg builds the new order when you press Apply edits, and the finished length, fades, muted seconds and captions follow it.",
+      "whyToUse": "Move a better take to the front, drop a slip, or hold a frame on an offer or a price, without leaving the studio or paying for anything."
     },
     {
       "feature": "Thumbnail layouts (30 designs)",
@@ -535,6 +557,36 @@
       "whyToUse": "Fine-tune any design by hand: add a badge, a second line, a logo in a different place, without a separate design tool.",
       "inputRequired": "A recorded video. A picture item needs the prospect to have that picture.",
       "restrictions": "Up to 12 items. The items are the same for every prospect (their words and pictures change); you cannot give one prospect different items. The design's own text and shapes cannot be moved, only what you add on top. A picture item is left out for a prospect who has no such picture, and the list says so. It loads a small editing library only when you turn editing on."
+    },
+    {
+      "feature": "Campaign size and tiers",
+      "explanation": "On the Prospects step, the Campaign size card shows which tier your list is in: up to 30, 100, 250 or 500 contacts (500 is the most one campaign holds). Under it is a short plan, each line naming where its number comes from: how many websites research reads per run (50 quick, 30 deep, 3 at a time), how many business profiles this browser keeps (60), how many paid voice and lip-sync requests the greetings need (3 lip-syncs at a time), the largest animated thumbnail (1.5 MB), how big your saved draft is and would be, how much free space this site has and what your device reports. When your browser does not say, the card says unknown. If an import has more contacts than fit, the first ones fill the campaign and the rest are held aside (never dropped): Download the ones that did not fit gives them back as a CSV for the next campaign. Held-aside contacts are kept only until you leave the page. What was run: lists up to 300 contacts have been generated in a real browser with stand-in services; 500 is the limit in the code and has not been run end to end."
+    },
+    {
+      "feature": "Campaign review",
+      "explanation": "After you generate, Campaign review lists every prospect. The marks are for: approved profile (research finished and something from it approved or typed in), script (every detail the greeting, header and message need is known), thumbnail (animated and still made), video fields (a link, the greeting voiced, their own website behind the camera, no failure), page link (only when the campaign uses pages) and message (an email address and a link). A tick is ready, a dash is missing, ! is failed, ~ is overridden. Use the filter to see ready, failed, approved or needs-an-asset prospects, or only those missing one thing. Approve approves one prospect; Approve all ready approves every prospect whose marks are all fine, and only those. Override skips one missing check for one prospect, with a note saying why (a failed check cannot be skipped; retry it). Needs asset flags a prospect that cannot go until a logo, picture or page exists. An approval is kept with the prospect's research, so it is saved in this browser and, when you are signed in, in your account with the same newer-copy-wins rule as the rest of the research (another device that saved first is kept, and you are told). If anything the approval was based on changes (the thumbnail, link, message, approved facts), the prospect shows Changed since approved and must be approved again; Approve all ready does not re-approve it. Download approved links (CSV) and Download approved pack (.zip: the same links as CSV and JSON, plus a README) include only approved prospects, and hold links and picture addresses only. Nothing is sent or published from this card."
+    },
+    {
+      "feature": "Free local voice",
+      "explanation": "On the Voice step choose Free local voice. Pick a voice and a speed (0.6x to 1.5x). 'Add a line' puts a ready-made sentence into the greeting for the prospect's name, business, location, product, service, offer or call to action; a prospect who has no value for a line does not hear that line (nothing is made up). 'How to say words' takes one respelling per line, such as 'Nguyen = win', for the whole campaign, and a second box for just the prospect being previewed, which wins. 'Change one part of this greeting' speaks the greeting a sentence at a time so you can speak one sentence again and keep the others. Generate voices every prospect on your computer: repeated names are voiced once, greetings made before (same words, voice and speed) are reused, a failed prospect is tried again once, and Stop ends the run. Prospects that still failed hear the fallback greeting; Generate again retries only them.",
+      "whyToUse": "Voice every prospect without credits and without sending their names to a speech service.",
+      "inputRequired": "A computer with WebAssembly; about 93 MB for the one-time download.",
+      "restrictions": "English only (other languages need your cloned or stock voice). No voice cloning. Old or low-memory devices can be slow, and the studio says so. Respellings are what you type; they are not guessed."
+    },
+    {
+      "feature": "Write with a model on this device",
+      "explanation": "In the Script tool, under the script box, open 'Write with a model on this device'. Pick who it is for (their approved research facts are listed, and anything not approved is named as left out), type what you want to say, pick the kind of text and press Write. The first time you need to download the model (SmolLM2 360M Instruct, Apache-2.0 licence): the size is shown first (about 277 MB with WebGPU, about 392 MB without), then a progress bar and a Cancel button while it downloads. It is kept in this browser; 'Delete the model from this device' removes it. Writing runs on your computer, sends your facts and notes nowhere and uses no credits. The draft appears in a box with a note listing every number, price, name, place or claim that is not in your facts. If anything is listed you must tick that you checked it before 'Use this draft' turns on. Nothing is applied or sent until you press Use this draft. On a device without WebGPU, with little memory or without browser storage, the same panel writes from the built-in templates instead and says so (you can choose 'Try the model anyway'). Chapters and the summary are written from your captions, and a chapter time the model makes up is dropped."
+    },
+    {
+      "feature": "Engagement report",
+      "explanation": "On the Campaigns step, choose a campaign and a range (7, 30 or 90 days, or all time), then Show report. Each prospect shows sessions, unique viewers, plays, pauses, replays, how far they got, thumbnail clicks, button clicks and form leads. The score is the follow-up score (form, button click, finishing, 75% watched, play, view, activity in the last day) and lists why. Type in the filter to narrow by prospect or business, then Export CSV saves exactly the rows shown. A thumbnail comparison and a campaign comparison sit below.",
+      "whyToUse": "To see who is engaging, whether pausing or replaying signals interest, and which thumbnail design gets people to press play.",
+      "inputRequired": "A generated campaign whose links have been opened.",
+      "restrictions": "It reads what the page recorded. Unique viewers count a random id kept in the viewer's own browser, only when they allow analytics, so it is an estimate and never a person. Viewers who opt out (Do Not Track, Global Privacy Control, consent off) are not counted. Thumbnail clicks need emails or embeds made after this feature; older links carry no design tag. Form contents are never recorded. The database update for the report must be applied; until then the card says so."
+    },
+    {
+      "feature": "Recovery after an interruption",
+      "explanation": "While you record, each few seconds of the take is also saved in this browser (IndexedDB, this device only). If the page is refreshed or the browser crashes, the Videos page and the Record step show 'Unfinished recording found' with its length and size: Recover unfinished recording puts it in as your campaign video, Discard deletes it. A finished take that you use or throw away leaves nothing behind. Before recording starts the studio checks how much storage the browser has left; if it is almost full the recording is not started, and if it runs out during a take the take stops and keeps what was recorded. A speech-model download that was cancelled or cut off is listed under 'Speech model on this device' with Start over; making captions again carries on with the files already stored. If rendering your edits fails or is cancelled, your edit settings stay and Retry export repeats it without re-recording; if the browser cannot make MP4, Retry as WebM renders a WebM video."
     }
   ],
   "howToUse": "1. Open Video Outreach at #/outreach. 2. Record (or upload) your video with a two-second pause at the start. 3. Clone your voice (tick 'This is my own voice') or pick a stock voice, write the greeting and click Generate greeting. 4. Write the header, message and booking button. 5. Upload a CSV of contacts or add them one by one. 6. Click Generate campaign and confirm. 7. Copy each personal link or download the CSV of links and send them. 8. Open Campaigns to see who watched and clicked.",
@@ -543,8 +595,8 @@
     "Record: record or upload your video.",
     "AI intro: clone your voice or choose a stock voice, and write the greeting with the variable chips.",
     "Page: write the header and message, your details and the booking button.",
-    "Prospects: add a CSV (LinkedIn URL column optional), Lead Finder leads, or one at a time.",
-    "Generate & share: generate, then send each prospect their link by email, Gmail or LinkedIn.",
+    "Prospects: add a CSV (LinkedIn URL column optional), Lead Finder leads, or one at a time. The Campaign size card tells you which tier (30, 100, 250, 500) the list is in.",
+    "Generate & share: generate, then send each prospect their link by email, Gmail or LinkedIn. Then use Campaign review to approve each prospect (or all that are ready) before you send, and download the approved list.",
     "Back on Videos, open any dynamic video again and see who watched and clicked."
   ],
   "gettingStarted": [
@@ -600,7 +652,8 @@
   ],
   "generationModes": [
     "My cloned voice",
-    "Stock voice"
+    "Stock voice",
+    "Free local voice"
   ],
   "modeExplanations": [
     {
@@ -610,6 +663,10 @@
     {
       "mode": "Stock voice",
       "explanation": "The greeting uses one of the built-in MiniMax voices; no cloning or consent step."
+    },
+    {
+      "mode": "Free local voice",
+      "explanation": "The greeting is spoken in the browser by the Kokoro 82M voice model after a one-time download of about 93 MB (asked first, and removable). No credits are used and the text stays on your computer. English only."
     }
   ],
   "modelCapabilities": "Voice cloning and speech use MiniMax (speech-2.6-hd) through MuAPI on your own key.",
@@ -637,7 +694,14 @@
     "Prospect research is saved to your account, but the campaign draft (contacts, recording, settings) is kept in this browser, so another device sees a campaign’s approvals only when it has the same campaign.",
     "Speech coach needs captions made after it was added; older captions keep only sentences, so it asks you to make them again. Word times are estimates from the speech model, which sometimes leaves out an \"um\". Cut history for Undo lasts until you leave the page.",
     "The audio-only download is speech quality (16 kHz mono) of the whole recording, not of your edited cut, and it is not a replacement for the full export.",
-    "Noise reduction is mild (a steady hum or fan, not other voices), steady crops a little and is not a professional stabilizer, and sound edits are not previewed before you press Apply."
+    "Noise reduction is mild (a steady hum or fan, not other voices), steady crops a little and is not a professional stabilizer, and sound edits are not previewed before you press Apply.",
+    "Campaign review approvals are kept with each prospect's finished research. A prospect with no research record cannot be approved, and an exception on a prospect whose research failed stays in this browser only (the account stores finished research).",
+    "The campaign size plan uses limits from the code and what the browser reports; the 5 MB draft figure is a cautious planning number, not a measurement, and batches of 100 for small devices are a suggestion, not a tested limit.",
+    "The free local voice speaks English only and cannot clone your voice. It needs a one-time download of about 93 MB, and voicing many prospects on a slow computer takes a while.",
+    "Write with a model on this device uses a small model (about 360 million parameters). Its drafts often need editing, English works best, and on a computer without WebGPU it can take half a minute or more per draft. The facts check lists unsupported numbers, names, places, claims and unusual words, but it can miss an invented claim made of ordinary words.",
+    "Thumbnail click tracking works only for pictures copied or exported after the design tag existed, and a click is recorded when the page opens from that link. A mail app that loads the page in advance can add a click.",
+    "Browser support is verified in Chromium only. Firefox, Safari (WebKit), Edge, Android and iPhone have not been run; docs/BROWSER_COMPATIBILITY_MATRIX.md lists the real status of each feature.",
+    "Recovery copies of an unfinished recording stay in this browser only, and the browser may clear them if it needs space. A recovered WebM take has no editing marks from gestures."
   ],
   "limitationDetails": [
     {
@@ -649,6 +713,11 @@
       "limitation": "Browser-only draft",
       "impact": "Switching browsers loses the unfinished draft.",
       "workaround": "Generate the campaign; published campaigns show in Campaigns on any device when signed in."
+    },
+    {
+      "limitation": "Recovery needs browser storage",
+      "impact": "The recovery copy uses extra browser storage while you record (about the size of the recording).",
+      "workaround": "Free browser storage or delete downloaded models if recording will not start or stops early."
     }
   ],
   "troubleshooting": [
@@ -656,7 +725,10 @@
     "'The voice sample needs at least 10 seconds of speech': record a longer sample.",
     "'Sign in to publish your campaign': sign in, then click Generate campaign again.",
     "A message about the MuAPI key: add your key in Settings > API keys.",
-    "Import is grayed out: match at least a first name or an email column."
+    "Import is grayed out: match at least a first name or an email column.",
+    "The page closed or crashed while recording: open Video Outreach again. An 'Unfinished recording found' bar appears on the Videos page and the Record step (a few seconds after the crash); click Recover unfinished recording.",
+    "'Recording was not started' with a storage message: the browser has very little space left. Delete a speech model under 'Speech model on this device' or free other browser data, then record again.",
+    "Apply edits stopped or failed: your settings are kept; click Retry export (or Retry as WebM when the browser cannot make MP4)."
   ],
   "troubleshootingSteps": [
     "Check the message at the bottom of the step.",
@@ -732,6 +804,34 @@
     {
       "question": "How many prospects can I research at once?",
       "answer": "A quick read takes up to 50 new websites in one run (a longer list runs in several rounds, because the browser keeps 60 research profiles), a few at a time; a long run has not been timed on a real list yet, you can stop it at any time, and anything that fails can be retried. Deep and Complete profile reads use paid worker time and stay at 30 per run. Campaign review lists the prospects that still need something and downloads them as a CSV."
+    },
+    {
+      "question": "Can I use the free voice instead of paying for speech?",
+      "answer": "Yes for English. Choose Free local voice on the Voice step. It runs on your computer after a one-time download of about 93 MB; Remove the voice model deletes it again. For other languages or your own cloned voice use the cloud voices."
+    },
+    {
+      "question": "How do I make the voice say a name correctly?",
+      "answer": "Under the local voice, type the name and how it sounds on one line, for example 'Nguyen = win'. Use the second box for one prospect only. Play the preview to check it; the studio does not guess pronunciations."
+    },
+    {
+      "question": "Does 'Write with a model on this device' use credits or send my data anywhere?",
+      "answer": "No. After the one-time download from huggingface.co the model runs in your browser. Your facts and notes are not sent anywhere and no paid service is called."
+    },
+    {
+      "question": "Can the on-device model make things up?",
+      "answer": "Yes, small models do. That is why every draft is checked against the facts you supplied and anything not in them (a number, price, name, place or claim) is listed, and why nothing is used until you accept it. The check is a safety net, not a guarantee: read each draft before you use it."
+    },
+    {
+      "question": "How are unique visitors counted?",
+      "answer": "By a random id the viewer's browser keeps, only when analytics is allowed. It is not a fingerprint and not personal data. Someone who clears it, uses another device or opts out is not matched, so treat the number as an estimate."
+    },
+    {
+      "question": "Does pausing or replaying mean someone is interested?",
+      "answer": "The report shows the counts and does not interpret them. The score only uses form, button click, finishing, 75% watched, plays, views and recent activity, with the reasons listed. There are no probabilities."
+    },
+    {
+      "question": "Which thumbnail design is better?",
+      "answer": "The thumbnail comparison shows clicks and what those sessions did next. It names a leader only when two designs each have at least 10 clicks; otherwise it says there is too little data."
     }
   ],
   "glossary": [
@@ -766,7 +866,12 @@
   ],
   "notConfirmed": [
     "Exact MuAPI pricing and sample-length limits for voice cloning.",
-    "Cost and speed of research: not measured, so none is stated. The research card has been tested in a simulated browser, not yet on a live deployment."
+    "Cost and speed of research: not measured, so none is stated. The research card has been tested in a simulated browser, not yet on a live deployment.",
+    "Campaign tiers above 300 contacts: 500 is the limit in the code but a 500-contact campaign has not been generated end to end in a real browser. Campaign review approvals reach the account tables through the existing sync, which has been tested against a stand-in, not a live signed-in session.",
+    "Speed of the on-device writer with WebGPU: measured only on a CPU in a test machine (about 5 to 10 tokens a second), not on a GPU or in a browser. The quality of drafts in other languages was not tested.",
+    "Recording, export and the studio in Firefox, Safari, Edge, Android and iPhone: not run. Only Chromium was tested.",
+    "A recording interrupted by a crash or a closed tab is offered back on the next visit (Recover unfinished recording), from pieces kept every 3 seconds in this browser. Only what had been written is recovered, and the browser may clear it if it needs space.",
+    "Interrupted-recording recovery, model download resume and export retry were tested in a simulated and a fake-camera Chromium run; not with a real camera, screen or microphone, other browsers or phones."
   ],
   "sourceFiles": [
     "src/components/OutreachStudio.js",
@@ -793,7 +898,25 @@
     "src/lib/outreach/captionTiming.js",
     "src/lib/outreach/finishFilters.js",
     "src/lib/outreach/thumbnail.js",
-    "src/features/personalization/components/social-publishing/thumbnail/designer/personalized/outreachBridge.ts"
+    "src/features/personalization/components/social-publishing/thumbnail/designer/personalized/outreachBridge.ts",
+    "src/components/outreach/CampaignReviewPanel.js",
+    "src/lib/outreach/campaignReview.js",
+    "src/components/outreach/LocalVoicePanel.js",
+    "src/lib/outreach/localVoiceover.js",
+    "src/components/outreach/LocalWriterPanel.js",
+    "src/lib/outreach/localWriter.js",
+    "src/lib/outreach/localWriterFallback.js",
+    "src/lib/outreach/localLlm.js",
+    "src/lib/outreach/engagementReport.js",
+    "src/components/outreach/EngagementReport.js",
+    "src/lib/outreach/thumbnailTrack.js",
+    "src/lib/outreach/capabilities.js",
+    "supabase/migrations/20261216110000_outreach_engagement_thumbnail_clicks.sql",
+    "src/lib/outreach/bookingTrack.js",
+    "src/lib/outreach/recordingRecovery.js",
+    "src/lib/outreach/storageGuard.js",
+    "src/lib/outreach/modelRecovery.js",
+    "src/lib/outreach/exportRecovery.js"
   ],
   "verification": {
     "status": "code-review",
