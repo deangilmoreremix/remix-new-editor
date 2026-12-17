@@ -1,6 +1,6 @@
 diff -ruN a/apps/frontend/src/app/(app)/(preview)/p/[id]/page.tsx b/apps/frontend/src/app/(app)/(preview)/p/[id]/page.tsx
---- a/apps/frontend/src/app/(app)/(preview)/p/[id]/page.tsx	2026-12-17 08:56:54.758091593 +0000
-+++ b/apps/frontend/src/app/(app)/(preview)/p/[id]/page.tsx	2026-12-17 08:57:30.356075581 +0000
+--- a/apps/frontend/src/app/(app)/(preview)/p/[id]/page.tsx	2026-12-16 01:35:33.937443448 +0000
++++ b/apps/frontend/src/app/(app)/(preview)/p/[id]/page.tsx	2026-12-17 09:06:58.196378057 +0000
 @@ -1,3 +1,4 @@
 +import { Wordmark } from '@postmill-ai/frontend/components/new-layout/wordmark';
  import { internalFetch } from '@postmill-ai/helpers/utils/internal.fetch';
@@ -47,8 +47,8 @@ diff -ruN a/apps/frontend/src/app/(app)/(preview)/p/[id]/page.tsx b/apps/fronten
                  </Link>
                </div>
 diff -ruN a/apps/frontend/src/app/(app)/layout.tsx b/apps/frontend/src/app/(app)/layout.tsx
---- a/apps/frontend/src/app/(app)/layout.tsx	2026-12-17 08:56:54.807452232 +0000
-+++ b/apps/frontend/src/app/(app)/layout.tsx	2026-12-17 08:57:21.718457597 +0000
+--- a/apps/frontend/src/app/(app)/layout.tsx	2026-12-16 01:35:33.946014964 +0000
++++ b/apps/frontend/src/app/(app)/layout.tsx	2026-12-17 09:06:58.196560624 +0000
 @@ -35,14 +35,19 @@
  import Script from 'next/script';
  import { ChangeDirClient } from '@postmill-ai/frontend/components/new-layout/change.dir.client';
@@ -93,9 +93,49 @@ diff -ruN a/apps/frontend/src/app/(app)/layout.tsx b/apps/frontend/src/app/(app)
          {!!process.env.DATAFAST_WEBSITE_ID && (
            <Script
              data-website-id={process.env.DATAFAST_WEBSITE_ID}
+diff -ruN a/apps/frontend/src/components/dashboard/dashboard.component.spec.tsx b/apps/frontend/src/components/dashboard/dashboard.component.spec.tsx
+--- a/apps/frontend/src/components/dashboard/dashboard.component.spec.tsx	2026-12-16 01:35:33.972568291 +0000
++++ b/apps/frontend/src/components/dashboard/dashboard.component.spec.tsx	2026-12-17 09:11:11.455862615 +0000
+@@ -128,7 +128,7 @@
+ 
+     expect(screen.getByText(/Rick/)).toBeTruthy();
+     expect(screen.getByLabelText('Customize dashboard')).toBeTruthy();
+-    expect(screen.getByText('Welcome to Postmill')).toBeTruthy();
++    expect(screen.getByText('Welcome to SmartSocial')).toBeTruthy();
+     expect(screen.getByText('Needs attention')).toBeTruthy();
+     expect(screen.getByText('At a glance')).toBeTruthy();
+     expect(screen.getByText('7-day engagement')).toBeTruthy();
+diff -ruN a/apps/frontend/src/components/dashboard/dashboard.setup.spec.tsx b/apps/frontend/src/components/dashboard/dashboard.setup.spec.tsx
+--- a/apps/frontend/src/components/dashboard/dashboard.setup.spec.tsx	2026-12-16 01:35:33.972568291 +0000
++++ b/apps/frontend/src/components/dashboard/dashboard.setup.spec.tsx	2026-12-17 09:11:11.455283179 +0000
+@@ -66,7 +66,7 @@
+   it('shows all six steps incomplete with empty data and 0/6 progress', () => {
+     render(<DashboardSetup />);
+ 
+-    expect(screen.getByText('Welcome to Postmill')).toBeTruthy();
++    expect(screen.getByText('Welcome to SmartSocial')).toBeTruthy();
+     expect(screen.getByText('0/6')).toBeTruthy();
+     for (const key of ['channel', 'ai', 'storage', 'media', 'team', 'post']) {
+       expect(isStepDone(key)).toBe(false);
+@@ -151,13 +151,13 @@
+     const { container } = render(<DashboardSetup />);
+ 
+     expect(container.firstChild).toBeNull();
+-    expect(screen.queryByText('Welcome to Postmill')).toBeNull();
++    expect(screen.queryByText('Welcome to SmartSocial')).toBeNull();
+   });
+ 
+   it('dismiss persists to localStorage and hides the panel', () => {
+     const { container } = render(<DashboardSetup />);
+ 
+-    expect(screen.getByText('Welcome to Postmill')).toBeTruthy();
++    expect(screen.getByText('Welcome to SmartSocial')).toBeTruthy();
+     fireEvent.click(screen.getByText('Dismiss'));
+ 
+     expect(localStorage.getItem('onboarding_dismissed')).toBe('true');
 diff -ruN a/apps/frontend/src/components/new-layout/logo.tsx b/apps/frontend/src/components/new-layout/logo.tsx
---- a/apps/frontend/src/components/new-layout/logo.tsx	2026-12-17 08:56:54.856568396 +0000
-+++ b/apps/frontend/src/components/new-layout/logo.tsx	2026-12-17 08:57:21.700050428 +0000
+--- a/apps/frontend/src/components/new-layout/logo.tsx	2026-12-16 01:35:34.038139412 +0000
++++ b/apps/frontend/src/components/new-layout/logo.tsx	2026-12-17 09:06:58.196670793 +0000
 @@ -1,5 +1,9 @@
  'use client';
  
@@ -149,7 +189,7 @@ diff -ruN a/apps/frontend/src/components/new-layout/logo.tsx b/apps/frontend/src
  };
 diff -ruN a/apps/frontend/src/components/new-layout/smartsocial-brand.spec.ts b/apps/frontend/src/components/new-layout/smartsocial-brand.spec.ts
 --- a/apps/frontend/src/components/new-layout/smartsocial-brand.spec.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/apps/frontend/src/components/new-layout/smartsocial-brand.spec.ts	2026-12-17 08:58:52.678861321 +0000
++++ b/apps/frontend/src/components/new-layout/smartsocial-brand.spec.ts	2026-12-17 09:06:58.196730700 +0000
 @@ -0,0 +1,37 @@
 +import { describe, it, expect } from 'vitest';
 +import {
@@ -190,7 +230,7 @@ diff -ruN a/apps/frontend/src/components/new-layout/smartsocial-brand.spec.ts b/
 +});
 diff -ruN a/apps/frontend/src/components/new-layout/smartsocial-brand.ts b/apps/frontend/src/components/new-layout/smartsocial-brand.ts
 --- a/apps/frontend/src/components/new-layout/smartsocial-brand.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/apps/frontend/src/components/new-layout/smartsocial-brand.ts	2026-12-17 08:57:21.697784680 +0000
++++ b/apps/frontend/src/components/new-layout/smartsocial-brand.ts	2026-12-17 09:06:58.196772546 +0000
 @@ -0,0 +1,27 @@
 +// SmartSocial branding (SmartVideo's name for this workspace). One shared Postmill service serves two SmartVideo apps, and each app has
 +// its own colours: the identity broker sets a plain `ss_brand` cookie (smartvid | go) when it hands a customer over, and everything
@@ -221,7 +261,7 @@ diff -ruN a/apps/frontend/src/components/new-layout/smartsocial-brand.ts b/apps/
 +};
 diff -ruN a/apps/frontend/src/components/new-layout/use-brand.ts b/apps/frontend/src/components/new-layout/use-brand.ts
 --- a/apps/frontend/src/components/new-layout/use-brand.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/apps/frontend/src/components/new-layout/use-brand.ts	2026-12-17 08:57:21.698980348 +0000
++++ b/apps/frontend/src/components/new-layout/use-brand.ts	2026-12-17 09:06:58.196806158 +0000
 @@ -0,0 +1,13 @@
 +'use client';
 +
@@ -238,8 +278,8 @@ diff -ruN a/apps/frontend/src/components/new-layout/use-brand.ts b/apps/frontend
 +};
 diff -ruN a/apps/frontend/src/components/new-layout/wordmark.spec.tsx b/apps/frontend/src/components/new-layout/wordmark.spec.tsx
 --- a/apps/frontend/src/components/new-layout/wordmark.spec.tsx	1970-01-01 00:00:00.000000000 +0000
-+++ b/apps/frontend/src/components/new-layout/wordmark.spec.tsx	2026-12-17 08:58:52.684300983 +0000
-@@ -0,0 +1,52 @@
++++ b/apps/frontend/src/components/new-layout/wordmark.spec.tsx	2026-12-17 09:07:02.573109525 +0000
+@@ -0,0 +1,56 @@
 +import React from 'react';
 +import { afterEach, describe, expect, it, vi } from 'vitest';
 +import { cleanup, render, screen } from '@testing-library/react';
@@ -277,7 +317,11 @@ diff -ruN a/apps/frontend/src/components/new-layout/wordmark.spec.tsx b/apps/fro
 +    unmount();
 +    setCookie('go');
 +    render(<Wordmark />);
-+    expect(screen.getByText('Social').style.backgroundImage).toMatch(/linear-gradient/);
++    // jsdom's CSS parser drops `background-image: linear-gradient(...)`, so the gradient itself is checked in a real browser; here we
++    // check what jsdom does keep: the text is clipped to the gradient and made transparent instead of taking the flat colour.
++    const gradient = screen.getByText('Social');
++    expect(gradient.style.color).toBe('transparent');
++    expect(gradient.style.backgroundClip).toBe('text');
 +  });
 +
 +  it('draws the icon from the brand folder, defaulting to smartvid, and keeps its size props', () => {
@@ -293,8 +337,8 @@ diff -ruN a/apps/frontend/src/components/new-layout/wordmark.spec.tsx b/apps/fro
 +  });
 +});
 diff -ruN a/apps/frontend/src/components/new-layout/wordmark.tsx b/apps/frontend/src/components/new-layout/wordmark.tsx
---- a/apps/frontend/src/components/new-layout/wordmark.tsx	2026-12-17 08:56:54.856645155 +0000
-+++ b/apps/frontend/src/components/new-layout/wordmark.tsx	2026-12-17 08:57:21.701165981 +0000
+--- a/apps/frontend/src/components/new-layout/wordmark.tsx	2026-12-16 01:35:34.038139412 +0000
++++ b/apps/frontend/src/components/new-layout/wordmark.tsx	2026-12-17 09:06:58.196894106 +0000
 @@ -1,11 +1,12 @@
  'use client';
  
@@ -359,8 +403,8 @@ diff -ruN a/apps/frontend/src/components/new-layout/wordmark.tsx b/apps/frontend
    );
  };
 diff -ruN a/apps/frontend/src/components/ui/logo-text.component.tsx b/apps/frontend/src/components/ui/logo-text.component.tsx
---- a/apps/frontend/src/components/ui/logo-text.component.tsx	2026-12-17 08:56:54.863902221 +0000
-+++ b/apps/frontend/src/components/ui/logo-text.component.tsx	2026-12-17 08:57:21.702276480 +0000
+--- a/apps/frontend/src/components/ui/logo-text.component.tsx	2026-12-16 01:35:34.049566745 +0000
++++ b/apps/frontend/src/components/ui/logo-text.component.tsx	2026-12-17 09:06:58.196966359 +0000
 @@ -1,13 +1,7 @@
  import React from 'react';
 +import { Wordmark } from '@postmill-ai/frontend/components/new-layout/wordmark';
@@ -378,3 +422,125 @@ diff -ruN a/apps/frontend/src/components/ui/logo-text.component.tsx b/apps/front
 -  );
 +  return <Wordmark height={33} />;
  };
+diff -ruN a/apps/frontend/src/proxy.smartsocial.spec.ts b/apps/frontend/src/proxy.smartsocial.spec.ts
+--- a/apps/frontend/src/proxy.smartsocial.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/proxy.smartsocial.spec.ts	2026-12-17 09:30:18.502032512 +0000
+@@ -0,0 +1,22 @@
++import { beforeEach, describe, expect, it } from 'vitest';
++import { NextRequest } from 'next/server';
++import { proxy } from './proxy';
++
++beforeEach(() => {
++  process.env.BACKEND_INTERNAL_URL = 'http://backend.internal:3000/';
++});
++
++// The SmartSocial icons live under /smartsocial/<brand>/. The public preview page (/p/<id>) and the signed-out pages draw them, so
++// a signed-out request for one must be served, not sent to the login page like any other unknown path.
++describe('proxy SmartSocial brand icons', () => {
++  it.each(['smartvid', 'go'])('serves /smartsocial/%s/icon-192.png to a signed-out visitor without a login redirect', async (brand) => {
++    const response = await proxy(new NextRequest(`https://app.example.com/smartsocial/${brand}/icon-192.png`));
++    expect(response.headers.get('location')).toBeNull();
++    expect(response.headers.get('x-middleware-rewrite')).toBeNull();
++  });
++
++  it('still sends a signed-out visitor to the login page for an ordinary app path', async () => {
++    const response = await proxy(new NextRequest('https://app.example.com/settings/channels'));
++    expect(response.headers.get('location')).not.toBeNull();
++  });
++});
+diff -ruN a/apps/frontend/src/proxy.ts b/apps/frontend/src/proxy.ts
+--- a/apps/frontend/src/proxy.ts	2026-12-16 01:35:34.049566745 +0000
++++ b/apps/frontend/src/proxy.ts	2026-12-17 09:30:18.501638630 +0000
+@@ -56,6 +56,8 @@
+     nextUrl.pathname.startsWith('/provider/') ||
+     nextUrl.pathname.startsWith('/share/') ||
+     nextUrl.pathname.startsWith('/icons/') ||
++    // SmartSocial brand icons (public/smartsocial/<brand>/): the public preview page and every signed-out page draw them
++    nextUrl.pathname.startsWith('/smartsocial/') ||
+     nextUrl.pathname.startsWith('/fonts/')
+   ) {
+     return topResponse;
+diff -ruN a/apps/frontend/vitest.config.ts b/apps/frontend/vitest.config.ts
+--- a/apps/frontend/vitest.config.ts	2026-12-17 09:06:58.058060387 +0000
++++ b/apps/frontend/vitest.config.ts	2026-12-17 09:30:18.501957220 +0000
+@@ -78,6 +78,8 @@
+       'src/components/new-layout/layout.component.spec.{ts,tsx}',
+       'src/components/new-layout/user-avatar-menu.spec.{ts,tsx}',
+       'src/components/new-layout/bottom-tab-bar.spec.{ts,tsx}',
++      'src/components/new-layout/smartsocial-brand.spec.{ts,tsx}',
++      'src/components/new-layout/wordmark.spec.{ts,tsx}',
+       'src/components/setup/**/*.spec.{ts,tsx}',
+       'src/components/media-tools/designer/*.spec.{ts,tsx}',
+       'src/components/media-tools/designer/sell-design/*.spec.{ts,tsx}',
+@@ -102,6 +104,7 @@
+       'src/components/comments/**/*.spec.{ts,tsx}',
+       'src/redirects.config.spec.ts',
+       'src/proxy.spec.ts',
++      'src/proxy.smartsocial.spec.ts',
+       'src/frame-ancestors.spec.ts',
+       'src/app/**/*.spec.{ts,tsx}',
+       'src/components/auth/**/*.spec.{ts,tsx}',
+diff -ruN a/apps/frontend/src/components/settings/comms/comms-config.modal.spec.tsx b/apps/frontend/src/components/settings/comms/comms-config.modal.spec.tsx
+--- a/apps/frontend/src/components/settings/comms/comms-config.modal.spec.tsx	2026-12-17 09:48:49.332571452 +0000
++++ b/apps/frontend/src/components/settings/comms/comms-config.modal.spec.tsx	2026-12-17 09:48:49.333839953 +0000
+@@ -262,7 +262,7 @@
+     await renderForm('slack');
+ 
+     expect(await screen.findByText('Connect with Slack')).toBeDefined();
+-    expect(screen.getByText('Uses the Postmill app — no setup needed')).toBeDefined();
++    expect(screen.getByText('Uses the SmartSocial app — no setup needed')).toBeDefined();
+     const advanced = screen.getByRole('button', { name: 'Advanced' });
+     expect(advanced.getAttribute('aria-expanded')).toBe('false');
+     // Setup content is hidden until Advanced is expanded.
+@@ -545,7 +545,7 @@
+   it('env connect POSTs platform-connect and refetches on success', async () => {
+     await renderForm('discord');
+ 
+-    fireEvent.click(await screen.findByText('Use the Postmill app'));
++    fireEvent.click(await screen.findByText('Use the SmartSocial app'));
+ 
+     await waitFor(() =>
+       expect(mockFetchFn).toHaveBeenCalledWith(
+@@ -574,7 +574,7 @@
+     });
+     await renderForm('discord');
+ 
+-    fireEvent.click(await screen.findByText('Use the Postmill app'));
++    fireEvent.click(await screen.findByText('Use the SmartSocial app'));
+ 
+     expect(
+       await screen.findByText('Discord bot token rejected by the gateway'),
+diff -ruN a/apps/frontend/src/components/settings/storage/storage.tab.spec.tsx b/apps/frontend/src/components/settings/storage/storage.tab.spec.tsx
+--- a/apps/frontend/src/components/settings/storage/storage.tab.spec.tsx	2026-12-17 09:48:49.338949389 +0000
++++ b/apps/frontend/src/components/settings/storage/storage.tab.spec.tsx	2026-12-17 09:48:49.340075588 +0000
+@@ -161,8 +161,8 @@
+ 
+       await waitFor(() => {
+         expect(screen.getByText('Storage Providers')).toBeDefined();
+-        // LOCAL provider surfaces as the "Postmill Storage" card.
+-        expect(screen.getByText('Postmill Storage')).toBeDefined();
++        // LOCAL provider surfaces as the "SmartSocial Storage" card.
++        expect(screen.getByText('SmartSocial Storage')).toBeDefined();
+       });
+     });
+ 
+@@ -266,16 +266,16 @@
+       );
+     });
+ 
+-    it('local (Postmill Storage) is display-only: no modal on click, no Test action', async () => {
++    it('local (SmartSocial Storage) is display-only: no modal on click, no Test action', async () => {
+       mockProviders = [localProvider];
+ 
+       const { StorageTab } = await import('./storage.tab');
+       renderWithSWR(<StorageTab />);
+ 
+       await waitFor(() => {
+-        expect(screen.getByText('Postmill Storage')).toBeDefined();
++        expect(screen.getByText('SmartSocial Storage')).toBeDefined();
+       });
+-      fireEvent.click(screen.getByText('Postmill Storage'));
++      fireEvent.click(screen.getByText('SmartSocial Storage'));
+ 
+       expect(mockOpenModal).not.toHaveBeenCalled();
+       // Built-in storage has no settings and no connection test.

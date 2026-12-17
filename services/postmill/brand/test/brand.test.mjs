@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
-import { BRANDS, ICON_FILES, MIN_TITLE_FILES, RENAMED_KEYS, applyBrand, renameStrings, renameTitles } from '../apply-brand.mjs'
+import { BRANDS, ICON_FILES, INLINE_ONLY_KEYS, MIN_DEFAULTS, MIN_TITLE_FILES, RENAMED_KEYS, applyBrand, renameDataDeletionPage, renameDefaults, renameStrings, renameTitles } from '../apply-brand.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, '../../../..')
@@ -27,6 +27,11 @@ function fixture() {
   const json = `{\n${lines.join('\n')}\n}\n`
   writeFileSync(join(d, 'libraries/react-shared-libraries/src/translation/locales/en/translation.json'), json)
   writeFileSync(join(d, 'libraries/react-shared-libraries/src/translation/locales/de/translation.json'), json)
+  // source files that carry the English default next to a curated key, in the three shapes upstream uses
+  mkdirSync(join(d, 'apps/frontend/src/components/x'), { recursive: true })
+  const calls = RENAMED_KEYS.map((k, i) => (i % 3 === 0 ? `t('${k}', 'Use Postmill ${i} here')` : i % 3 === 1 ? `t(\n  "${k}",\n  \`Postmill ${i} agent \\\`quoted\\\`\`\n)` : `{ descKey: '${k}', descDefault:\n  'Postmill\\'s ${i}' }`))
+  writeFileSync(join(d, 'apps/frontend/src/components/x/uses.tsx'), `${calls.join(';\n')};\nt('faq_postmill_is_proudly_open_source', 'Postmill is proudly open-source');\n// t('welcome_to_postmill', 'Postmill comment-only') is code too, and is renamed with the rest\n`)
+  writeFileSync(join(d, 'apps/frontend/src/components/x/uses.spec.tsx'), `t('welcome_to_postmill', 'Welcome to Postmill')\n`)
   return d
 }
 
@@ -57,6 +62,21 @@ test('strings: only the curated keys change, in every locale, and keys themselve
   } finally { rmSync(d, { recursive: true, force: true }) }
 })
 
+test('defaults: the English fallback next to a curated key is renamed in all three shapes, nothing else and no spec file', () => {
+  const d = fixture()
+  try {
+    const n = renameDefaults(d)
+    assert.ok(n >= MIN_DEFAULTS)
+    const code = readFileSync(join(d, 'apps/frontend/src/components/x/uses.tsx'), 'utf8')
+    assert.match(code, /t\('wordmark_aria_label', 'Use SmartSocial 0 here'\)/)
+    assert.match(code, /"welcome_to_postmill",\n {2}`SmartSocial 1 agent \\`quoted\\``/) // escaped quote inside the literal does not end it
+    assert.match(code, /descKey: 'logout_from_postmill', descDefault:\n {2}'SmartSocial\\'s 2'/)
+    assert.match(code, /'faq_postmill_is_proudly_open_source', 'Postmill is proudly open-source'/) // not a curated key: untouched
+    assert.match(readFileSync(join(d, 'apps/frontend/src/components/x/uses.spec.tsx'), 'utf8'), /Welcome to Postmill/) // specs are never edited
+    assert.throws(() => renameDefaults(d), /expected at least/) // nothing left to rename the second time: upstream drift looks like this
+  } finally { rmSync(d, { recursive: true, force: true }) }
+})
+
 test('strings: a curated key that upstream removed stops the build with its name', () => {
   const d = fixture()
   try {
@@ -82,7 +102,7 @@ test('apply-patches.sh on a fresh copy of the snapshot: every patch applies, the
     const r = spawnSync('bash', [join(here, '../../apply-patches.sh'), join(d, 'postmill')], { encoding: 'utf8' })
     assert.equal(r.status, 0, r.stderr)
     assert.match(r.stdout, /applying 0007-smartvideo-smartsocial-brand\.patch/)
-    assert.match(r.stdout, /brand layer: 9 icon files, 16 route files renamed/)
+    assert.match(r.stdout, /brand layer: 9 icon files, 16 route files renamed, \d+ interface strings renamed, 27 inline default texts renamed/)
     const fe = join(d, 'postmill/apps/frontend')
     for (const b of BRANDS) for (const f of ICON_FILES) assert.ok(existsSync(join(fe, 'public/smartsocial', b, f)))
     assert.match(readFileSync(join(fe, 'src/app/(app)/layout.tsx'), 'utf8'), /default: 'SmartSocial'/)
@@ -90,6 +110,9 @@ test('apply-patches.sh on a fresh copy of the snapshot: every patch applies, the
     const en = JSON.parse(readFileSync(join(d, 'postmill/libraries/react-shared-libraries/src/translation/locales/en/translation.json'), 'utf8'))
     assert.equal(en.wordmark_aria_label, 'SmartSocial')
     assert.match(en.logout_from_postmill, /SmartSocial/)
+    // the English fallback text in the source agrees with the catalog (upstream's settings-nav.config.spec.tsx checks the same thing)
+    assert.match(readFileSync(join(fe, 'src/components/settings/settings-nav.config.tsx'), 'utf8'), /publish posts from SmartSocial\./)
+    assert.doesNotMatch(readFileSync(join(fe, 'src/components/layout/logout.component.tsx'), 'utf8'), /Postmill/)
     assert.match(en.faq_postmill_is_proudly_open_source, /Postmill is proudly open-source/) // not ours to claim
     // the code patch: the logo and wordmark are SmartSocial's, and the brand cookie is read by name
     assert.match(readFileSync(join(fe, 'src/components/new-layout/wordmark.tsx'), 'utf8'), /Social/)
@@ -98,4 +121,31 @@ test('apply-patches.sh on a fresh copy of the snapshot: every patch applies, the
   } finally { rmSync(d, { recursive: true, force: true }) }
   // the snapshot itself is untouched
   assert.ok(!existsSync(join(root, 'vendor/postmill/apps/frontend/public/smartsocial')))
+})
+
+test('inline-only keys: the English default is renamed even though the catalog has no entry', () => {
+  const d = tmp()
+  try {
+    mkdirSync(join(d, 'apps/frontend/src/components/y'), { recursive: true })
+    const own = RENAMED_KEYS.slice(0, MIN_DEFAULTS).map((k) => `t('${k}', 'Postmill ${k}')`)
+    const inline = INLINE_ONLY_KEYS.map((k) => `t('${k}', "Uses the Postmill app (${k})")`)
+    writeFileSync(join(d, 'apps/frontend/src/components/y/z.tsx'), `${[...own, ...inline].join(';\n')};\nt('postmill_templates_x', 'Postmill Templates');\n`)
+    assert.equal(renameDefaults(d), MIN_DEFAULTS + INLINE_ONLY_KEYS.length)
+    const out = readFileSync(join(d, 'apps/frontend/src/components/y/z.tsx'), 'utf8')
+    for (const k of INLINE_ONLY_KEYS) assert.match(out, new RegExp(`'${k}', "Uses the SmartSocial app`))
+    assert.match(out, /'Postmill Templates'/) // not curated: stays
+  } finally { rmSync(d, { recursive: true, force: true }) }
+})
+
+test('data-deletion page: title and heading renamed, and a moved or changed page stops the build', () => {
+  const d = tmp()
+  try {
+    assert.throws(() => renameDataDeletionPage(d), /not found/)
+    const dir = join(d, 'apps/frontend/src/app/(app)/integrations/social/meta/data-deletion')
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(join(dir, 'route.ts'), 'const h = `<title>Postmill — ${t}</title><h1>Postmill — ${t}</h1>`')
+    assert.equal(renameDataDeletionPage(d), 1)
+    assert.equal(readFileSync(join(dir, 'route.ts'), 'utf8'), 'const h = `<title>SmartSocial — ${t}</title><h1>SmartSocial — ${t}</h1>`')
+    assert.throws(() => renameDataDeletionPage(d), /no longer says Postmill/)
+  } finally { rmSync(d, { recursive: true, force: true }) }
 })

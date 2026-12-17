@@ -1998,6 +1998,73 @@
         ],
         "note": "Run with this repo's postmill-session function for the go host app (first-time user and same-Clerk-id user); local rig, simulated Clerk."
       }
+    },
+    {
+      "id": "PM-SV-smartsocial-brand",
+      "title": "SmartSocial rename inside the Postmill workspace: logo, wordmark, tab titles, product-naming strings, per-host icon set (patch 0007 + brand layer)",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium (Playwright) on the local rig: patched Postmill frontend and backend, real broker; frontend vitest suite on a patched copy and next build/tsc ran earlier; nothing deployed, image not built with Docker",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0007-smartvideo-smartsocial-brand.patch",
+            "symbol": "ss_brand"
+          },
+          {
+            "file": "services/postmill/brand/apply-brand.mjs",
+            "symbol": "applyBrand"
+          },
+          {
+            "file": "services/postmill/broker/src/server.mjs",
+            "symbol": "ss_brand"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs",
+          "services/postmill/broker/test/broker.test.mjs",
+          "services/postmill/deploy/test/deploy.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/smartsocial-brand/README.md",
+          "docs/postmill/evidence/smartsocial-brand/data/brand.json",
+          "docs/postmill/evidence/smartsocial-brand/screenshots/dashboard-smartvid.jpg",
+          "docs/postmill/evidence/smartsocial-brand/screenshots/dashboard-go.jpg"
+        ],
+        "note": "The frontend specs live inside the patch and ran on a patched copy, not in this repo. Brand layer is applied after the numbered patches and fails the build if upstream moves a title or string. Product-naming strings only: billing/marketing text, Postmill Templates/ID, disclaimer, CLI package and Reel.Farm text stay. NOT verified: a deployed service, docker build, e-mails/Chrome extension/docs links, a licence check (owner to confirm the licence allows renaming). One upstream spec (designer/export-format) fails in this sandbox on unmodified files."
+      },
+      "remix": {
+        "status": "browser-verified",
+        "targets": [
+          {
+            "file": "services/postmill/brand/apply-brand.mjs",
+            "symbol": "applyBrand"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/smartsocial-brand/README.md"
+        ],
+        "verifiedWith": "real headless Chromium (Playwright) on the local rig: patched Postmill frontend and backend, real broker, both host brands (ss_brand cookie smartvid and go); nothing deployed"
+      },
+      "ohb": {
+        "status": "browser-verified",
+        "targets": [
+          {
+            "file": "services/postmill/brand/apply-brand.mjs",
+            "symbol": "applyBrand"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/smartsocial-brand/README.md"
+        ],
+        "verifiedWith": "real headless Chromium (Playwright) on the local rig: patched Postmill frontend and backend, real broker, both host brands (ss_brand cookie smartvid and go); nothing deployed"
+      }
     }
   ]
 }

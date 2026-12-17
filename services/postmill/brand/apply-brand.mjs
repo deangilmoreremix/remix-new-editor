@@ -4,7 +4,9 @@
 //   1. copies the icon files for both SmartVideo apps into the frontend's public/smartsocial/<brand>/ (and the smartvid set as the
 //      default /favicon.ico used by the layouts that have no brand cookie);
 //   2. renames the product in page titles (metadata) in the frontend's app routes;
-//   3. renames the product in a CURATED list of interface strings in every locale file.
+//   3. renames the product in a CURATED list of interface strings in every locale file;
+//   4. renames the product in the English default text written next to those same keys in the source (t('key', 'Default text')), so
+//      the fallback and the catalog never disagree (upstream has a spec that checks exactly this for the settings menu).
 // It never touches vendor/postmill itself (apply-patches.sh refuses that), keeps every translation KEY, and fails loudly when upstream
 // has moved something, instead of silently doing nothing.
 //
@@ -38,7 +40,27 @@ export const RENAMED_KEYS = [
   'webhooks_are_a_way_to_get_notified_when_something_happens_in_postmill_via_an_http_request',
   'use_postmill_api_to_integrate_with_your_tools',
   'connect_your_mcp_client_to_postmill_to_schedule_your_posts_faster',
+  'agent_name_placeholder',
+  'sell_error_packaging',
+  'sell_unknown_description',
 ]
+
+/**
+ * Keys that name the product but only exist as the English text written in the source (t('key', 'Default text')): the catalog has no
+ * entry for them, so there is nothing to look up in the locale files, only the inline default to rename.
+ */
+export const INLINE_ONLY_KEYS = [
+  'postmill_storage',
+  'api_keys_description',
+  'uses_postmill_app_no_setup',
+  'comms_use_postmill_app',
+  'vs_postmill_default',
+  'postmill_default',
+  'vector_store_description_v2',
+]
+
+/** Fewer than this many inline defaults renamed means upstream moved the code that uses the curated keys: stop the build. */
+export const MIN_DEFAULTS = 10
 
 /** Fewer than this many route files with a Postmill title means upstream moved them: stop the build. */
 export const MIN_TITLE_FILES = 15
@@ -107,12 +129,51 @@ export function renameStrings(target) {
   return lines
 }
 
+// One string literal: 'single', "double" or `template`, with backslash escapes.
+const STRING_LITERAL = String.raw`'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|` + '`(?:\\\\.|[^`\\\\])*`'
+
+/**
+ * The English fallback text written next to a curated key in the source: t('key', 'Default'), t('key', `Default`) and the settings
+ * menu's `descKey: 'key', descDefault: 'Default'`. Only the one string literal that follows each curated key is touched.
+ */
+export function renameDefaults(target) {
+  const all = [...RENAMED_KEYS, ...INLINE_ONLY_KEYS]
+  const re = new RegExp('([\'"`])(' + all.join('|') + String.raw`)\1(\s*,\s*(?:descDefault:\s*)?)(` + STRING_LITERAL + ')', 'g')
+  let changed = 0
+  const files = walk(join(target, 'apps/frontend/src')).filter((f) => /\.tsx?$/.test(f) && !/\.spec\.tsx?$/.test(f))
+  for (const f of files) {
+    const before = readFileSync(f, 'utf8')
+    if (!all.some((k) => before.includes(k))) continue
+    const after = before.replace(re, (_m, q, key, sep, text) => {
+      const next = text.replace(/Postmill/g, NAME)
+      if (next !== text) changed += 1
+      return `${q}${key}${q}${sep}${next}`
+    })
+    if (after !== before) writeFileSync(f, after)
+  }
+  if (changed < MIN_DEFAULTS) throw new Error(`expected at least ${MIN_DEFAULTS} inline default texts with the product name next to a curated key, renamed ${changed}: upstream changed, review apps/frontend/src`)
+  return changed
+}
+
+/** The Meta data-deletion callback page is a bare HTML string, outside the translation catalog. */
+export function renameDataDeletionPage(target) {
+  const f = join(target, 'apps/frontend/src/app/(app)/integrations/social/meta/data-deletion/route.ts')
+  if (!existsSync(f)) throw new Error('Meta data-deletion route not found: upstream moved it, review brand/apply-brand.mjs')
+  const before = readFileSync(f, 'utf8')
+  const after = before.replace(/<title>Postmill — /g, `<title>${NAME} — `).replace(/<h1>Postmill — /g, `<h1>${NAME} — `)
+  if (after === before) throw new Error('Meta data-deletion page no longer says Postmill: review brand/apply-brand.mjs')
+  writeFileSync(f, after)
+  return 1
+}
+
 export function applyBrand(target) {
   if (!existsSync(join(target, 'apps/frontend/src'))) throw new Error(`not a Postmill copy: ${target}`)
   const assets = copyAssets(target)
   const titles = renameTitles(target)
   const strings = renameStrings(target)
-  return { assets, titles, strings }
+  const defaults = renameDefaults(target)
+  renameDataDeletionPage(target)
+  return { assets, titles, strings, defaults }
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
@@ -120,6 +181,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (!target) { console.error('usage: apply-brand.mjs <copy of vendor/postmill>'); process.exit(2) }
   try {
     const r = applyBrand(target)
-    console.log(`brand layer: ${r.assets} icon files, ${r.titles} route files renamed, ${r.strings} interface strings renamed`)
+    console.log(`brand layer: ${r.assets} icon files, ${r.titles} route files renamed, ${r.strings} interface strings renamed, ${r.defaults} inline default texts renamed`)
   } catch (e) { console.error(`brand layer failed: ${e.message}`); process.exit(1) }
 }
