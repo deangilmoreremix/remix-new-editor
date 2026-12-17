@@ -7,6 +7,11 @@
 // features/personalization/shared/personalization/PostmillBulkBridgeHost.tsx. The bridge is mounted only after the server has
 // confirmed access, and only on this page.
 //
+// People who are signed out or have not bought full access (the server answers signed_out / not_entitled, before it ever checks or wakes
+// the Postmill service) get a locked preview instead: real screenshots of the workspace, and the shared UpgradePrompt on any click. That
+// costs nothing to serve (no Postmill account is created for them and the sleeping service stays asleep). After they sign in or buy, the
+// page asks the server again and opens the real workspace without a reload.
+//
 // Not in a menu yet (see NOT_IN_MENUS in scripts/generate-studio-docs.mjs); #/social opens it.
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { createEditorBanner } from '../lib/thumbnails.js';
@@ -20,6 +25,20 @@ const ERROR_LINES = {
   not_configured: 'Social is not set up on this site yet.',
 };
 const GENERIC_ERROR = 'Could not open Social.';
+// Server answers that mean "this person has not bought it (or is not signed in)": show the locked preview.
+export const LOCKED_ERRORS = new Set(['signed_out', 'not_signed_in', 'not_entitled']);
+export const PREVIEW_LINE = 'Preview: upgrade to SmartVideo full access to use Social';
+export const UPGRADE = { feature: 'Social', title: 'Unlock Social with SmartVideo full access' };
+// Real screenshots of the Postmill workspace (public/social-preview). Nothing in the preview does anything but open the upgrade prompt.
+export const PREVIEW_SLIDES = [
+  { id: 'calendar', title: 'Calendar', caption: 'Plan every post on one calendar: drafts, approvals and publishing history.' },
+  { id: 'composer', title: 'Composer', caption: 'Write once, tailor it per channel, preview it, save it as a draft.' },
+  { id: 'designer', title: 'Designer', caption: 'Layers, type and brand assets for posts, ads and thumbnails.' },
+  { id: 'video-editor', title: 'Video editor', caption: 'A timeline editor for short videos, with captions, music and export.' },
+  { id: 'media', title: 'Creative Suite', caption: 'Free stock media and your own AI studios in one media hub.' },
+  { id: 'bulk-create', title: 'Bulk Create', caption: 'Turn a spreadsheet into hundreds of personalized designs or videos.' },
+];
+export const previewImageUrl = (slide) => `/social-preview/${slide.id}.webp`;
 export const STARTING_NOTE = 'Starting Social… the first open after a quiet period can take up to a minute.';
 export const NOT_RESPONDING_NOTE = 'Social is not responding. Try again in a minute.';
 export const START_WAIT_LIMIT_MS = 120000;
@@ -38,6 +57,58 @@ export async function requestPostmillUrl(clerk, fetchImpl = fetch) {
   } catch {
     return { error: 'network' };
   }
+}
+
+const previewEl = (tag, css, text) => {
+  const n = document.createElement(tag);
+  if (css) n.style.cssText = css;
+  if (text !== undefined) n.textContent = text;
+  return n;
+};
+
+/** The locked preview: real screenshots, a banner and one Unlock button. `onUnlock` opens the upgrade prompt. */
+export function createSocialPreview(onUnlock) {
+  const wrap = previewEl('div', 'position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:16px;color:#e4e4e7;');
+  wrap.setAttribute('data-social-preview', '');
+  const bar = previewEl('div', 'display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 14px;border:1px solid #27272a;border-radius:12px;background:#111113;');
+  const badge = previewEl('span', 'font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:#f59e0b;color:#111;', 'Preview');
+  const line = previewEl('span', 'flex:1;min-width:200px;font-size:14px;', PREVIEW_LINE);
+  const unlock = previewEl('button', 'font-size:14px;font-weight:700;padding:8px 16px;border-radius:10px;border:0;cursor:pointer;background:#2563eb;color:#fff;', 'Unlock Social');
+  unlock.type = 'button';
+  unlock.setAttribute('data-social-unlock', '');
+  unlock.addEventListener('click', onUnlock);
+  bar.append(badge, line, unlock);
+
+  const shot = previewEl('button', 'display:block;width:100%;max-width:1100px;margin:0 auto;padding:0;border:1px solid #27272a;border-radius:12px;overflow:hidden;background:#09090b;cursor:pointer;');
+  shot.type = 'button';
+  shot.setAttribute('data-social-shot', '');
+  shot.setAttribute('aria-label', 'Unlock Social to use this');
+  const img = previewEl('img', 'display:block;width:100%;height:auto;');
+  img.decoding = 'async';
+  shot.appendChild(img);
+  shot.addEventListener('click', onUnlock);
+  const caption = previewEl('p', 'margin:0 auto;max-width:1100px;width:100%;font-size:14px;color:#a1a1aa;');
+  caption.setAttribute('data-social-caption', '');
+
+  const tabs = previewEl('div', 'display:flex;flex-wrap:wrap;gap:8px;justify-content:center;');
+  const buttons = PREVIEW_SLIDES.map((slide) => {
+    const b = previewEl('button', 'font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid #3f3f46;background:transparent;color:#d4d4d8;cursor:pointer;', slide.title);
+    b.type = 'button';
+    b.setAttribute('data-social-tab', slide.id);
+    b.addEventListener('click', () => select(slide.id));
+    tabs.appendChild(b);
+    return b;
+  });
+  function select(id) {
+    const slide = PREVIEW_SLIDES.find((x) => x.id === id) || PREVIEW_SLIDES[0];
+    img.src = previewImageUrl(slide);
+    img.alt = `${slide.title} in the Social workspace (preview)`;
+    caption.textContent = `${slide.title}: ${slide.caption}`;
+    buttons.forEach((b) => { const on = b.getAttribute('data-social-tab') === slide.id; b.style.background = on ? '#27272a' : 'transparent'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  }
+  select(PREVIEW_SLIDES[0].id);
+  wrap.append(bar, shot, caption, tabs);
+  return wrap;
 }
 
 export function SocialPage() {
@@ -83,6 +154,27 @@ export function SocialPage() {
     }
   };
 
+  let upgrading = false;
+  const showPreview = () => { if (!closed) stage.replaceChildren(createSocialPreview(unlock)); };
+  // The same upgrade screen every studio uses: it signs people in first if needed and lets them buy; closing it checks again.
+  async function unlock() {
+    if (upgrading) return;
+    upgrading = true;
+    try {
+      const { default: UpgradePrompt } = await import('./UpgradePrompt.js');
+      await UpgradePrompt(UPGRADE);
+    } catch {
+      /* the prompt could not load: stay on the preview */
+    } finally {
+      upgrading = false;
+    }
+    if (closed) return;
+    // A sign-in or purchase may have been made: ask the server again (it decides). Still locked = back to the preview.
+    stage.replaceChildren(note);
+    note.textContent = 'Opening Social…';
+    open();
+  }
+
   const open = async () => {
     ticket += 1;
     const mine = ticket;
@@ -96,6 +188,7 @@ export function SocialPage() {
       result = await requestPostmillUrl(clerkNow());
     }
     if (closed || mine !== ticket) return;
+    if (!result.url && LOCKED_ERRORS.has(result.error)) { showPreview(); return; }
     if (!result.url) { note.textContent = ERROR_LINES[result.error] || GENERIC_ERROR; return; }
     const frame = document.createElement('iframe');
     frame.title = 'Social';
