@@ -135,12 +135,12 @@ only add the Beam client to RNE. Neither deploys anything; deploying needs your 
 
 ## 9. Task 01: Video Outreach integration (one step at a time)
 
-The tracker file named in the brief (`SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_TRACKER.md`) does not exist in this repository, so this section is where Task 01 is tracked. Only the step marked "Done" below has been worked on.
+The tracker file named in the brief (`SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_TRACKER.md`) does not exist in this repository, so this section is where Task 01 is tracked. Each step below says what was found in the code, what changed (if anything), and which test proves it. Statuses: Already working and proven, Fixed and proven, Partly done, Blocked.
 
 | Step | Assignment | State |
 |---|---|---|
 | 01A | Fix the Pages button and modal loading | **Done: verified in a real browser; no source change was needed** (see below) |
-| 01B | Connect the existing Video Pages template library | Not started |
+| 01B | Connect the existing Video Pages template library | **Already working and proven** (test `01B`) |
 | 01C | Connect the existing Puck editor | Not started |
 | 01D | Connect the selected outreach video to Video Pages | Not started |
 | 01E | Fix Personalized Image Designer integration | Not started |
@@ -156,3 +156,8 @@ The tracker file named in the brief (`SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_T
 - **What was found:** the button was already repaired by the earlier change that makes it open with this campaign's recording and contacts (pull request 565). On the current code it opens the one existing window, shows the campaign's recording and contacts, and closing it leaves the campaign unchanged. No source change was needed.
 - **Evidence:** `tests/e2e/outreach-scale/outreach-pages-button.spec.js`, run in real Chromium against the real studio with the stand-in backend (nothing paid, nothing leaves localhost). A new test opens and closes the window three times in a row and checks that exactly one window shows each time, the saved draft and the visible step are identical after each close, and the console has no errors other than refused stand-in network calls.
 - **Not verified:** a signed-in session on smartvid.app (no account is available here), and browsers other than Chromium.
+
+### 01B: the template library
+
+- **Finding: already connected.** Outreach's "Choose landing page" (`chooseLandingPage`, `src/components/OutreachStudio.js:3505`, on the Page step) opens the Video Pages chooser (`src/components/landing/TemplateChooser.js`) with `TEMPLATES.filter((t) => t.editable)` from `src/lib/landingPages/templates.js` (`OutreachStudio.js:3451`). The Video Pages window's own design grid uses the same list (`src/lib/landingPages/pickerModal.js:252`). There is no second library. No source change was needed.
+- **Proof:** `tests/e2e/outreach-scale/outreach-task01.spec.js`, test `01B`, in real Chromium against the real studio (stand-in backend, nothing paid, nothing leaves localhost): the chooser shows exactly the 77 editable designs Video Pages offers (none added, none missing) plus the plain video page card; picking one saves it on the campaign draft; picking the plain card drops it; neither saves anything in Video Pages.
