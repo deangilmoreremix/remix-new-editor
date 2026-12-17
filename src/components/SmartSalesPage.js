@@ -17,7 +17,6 @@ import { mountStudioChrome } from '../lib/studioChrome.js';
 import { createEditorBanner, demoteBannerHeading } from '../lib/thumbnails.js';
 import { parseLocation } from '../lib/routeUrl.js';
 import { SmartSalesAcademy } from './SmartSalesAcademy.js';
-import { SmartSalesDashboard } from './SmartSalesDashboard.js';
 import { SmartSalesPracticeLibrary } from './SmartSalesPracticeLibrary.js';
 import { installSmartSalesKeySync } from '../lib/smartsalesKeySync.js';
 import { peekBriefing } from '../lib/smartsales/briefing.ts';
@@ -120,7 +119,7 @@ export function withContext(baseUrl, context = {}) {
 // ---- Styles ---------------------------------------------------------------------------------------------------------------------------
 const STYLE = `
 .ssai{position:absolute;inset:0;display:flex;flex-direction:column;background:#050505;color:#fafafa;font-family:Inter,system-ui,sans-serif;font-size:14px;overflow:hidden}
-.ssai button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:left}
+@layer base{.ssai button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:left}}
 .ssai :focus-visible{outline:2px solid #d9ff00;outline-offset:2px}
 .ssai-tabs{display:flex;gap:4px;padding:8px 14px;background:#050505;border-bottom:1px solid #27272a;flex:none;overflow-x:auto}
 .ssai-tab{display:flex;align-items:center;gap:12px;padding:7px 12px;border-radius:12px;color:#a1a1aa;white-space:nowrap;font-size:15px;text-align:left}
@@ -312,7 +311,7 @@ export function SmartSalesPage() {
     { id: 'history', label: 'This device' },
     { id: 'settings', label: 'Preferences' },
   ];
-  const LOCAL_TABS = new Set(['free', 'local', 'history', 'settings']);
+  const LOCAL_TABS = new Set(['free', 'local', 'dashboard', 'history', 'settings']);
   // Left sidebar from tablet width up (a strip on a phone): the brand mark and the tab list.
   const side = el('aside', 'ssai-side');
   const brand = el('div', 'ssai-brand');
@@ -345,12 +344,6 @@ export function SmartSalesPage() {
       tabButtons[t.id].tabIndex = t.id === id ? 0 : -1;
       panels[t.id].dataset.active = String(t.id === id);
       panels[t.id].hidden = t.id !== id;
-    }
-    if (id === 'dashboard') {
-      // First visit builds it (and starts its fetch); later visits refresh the figures, which a finished call may have changed.
-      const existing = Boolean(dashboardView);
-      ensureDashboard();
-      if (existing) dashboardView?.reload?.();
     }
   };
   tabs.forEach((t, index) => {
@@ -489,8 +482,6 @@ export function SmartSalesPage() {
   // ---- Academy and practice library (SmartVideo-native, free to read) ----
   const academy = makePanel('academy');
   const library = makePanel('library');
-  const dashboard = makePanel('dashboard');
-  let dashboardView = null;
   const academyView = SmartSalesAcademy({
     onPractice: (payload = {}) => {
       const ctx = practiceContext({ source: 'academy', lessonId: payload.lessonId, ...(payload.practice || {}) });
@@ -502,21 +493,11 @@ export function SmartSalesPage() {
       requestPractice(practiceContext({ source: 'library', ...payload }));
     },
   });
-  // The dashboard talks to the pod with the browser's session, so it is built only when the tab is first opened: visitors
-  // keep the page free of server calls, and a locked or failed answer becomes the dashboard's empty/error state, not an
-  // iframe. showTab() calls this before the panel is shown.
-  function ensureDashboard() {
-    if (dashboardView) return;
-    dashboardView = SmartSalesDashboard({
-      onPractice: (payload = {}) => requestPractice(practiceContext({ ...payload, source: 'dashboard' })),
-    });
-    dashboard.append(dashboardView);
-  }
   academy.append(academyView);
   library.append(libraryView);
 
   side.append(brand, tabBar);
-  root.append(side, localPanels.free.panel, localPanels.local.panel, practice, academy, library, dashboard, localPanels.history.panel, localPanels.settings.panel);
+  root.append(side, localPanels.free.panel, localPanels.local.panel, practice, academy, library, localPanels.dashboard.panel, localPanels.history.panel, localPanels.settings.panel);
   container.appendChild(root);
 
   // ---- Clerk / frame state machine (mirrors src/components/AgentSDRPage.js) ----
@@ -799,7 +780,6 @@ export function SmartSalesPage() {
       /* already gone */
     }
     stopListening = null;
-    dashboardView?.cleanup?.();
     for (const id of LOCAL_TABS) localPanels[id].handle?.unmount();
   };
 

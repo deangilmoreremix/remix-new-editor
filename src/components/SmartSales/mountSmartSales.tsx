@@ -17,7 +17,7 @@ import { practiceContext, type PracticeContext } from '../../lib/smartsalesConte
 import { clearBriefing, peekBriefing, type PracticeBriefing } from '../../lib/smartsales/briefing';
 import { relevantObjectionIds } from '../../lib/smartsales/pitch';
 
-export type LocalPanelKind = 'free' | 'local' | 'history' | 'settings';
+export type LocalPanelKind = 'free' | 'local' | 'dashboard' | 'history' | 'settings';
 export interface LocalPanelProps {
   customerId: string;
   /** `?intent=…` query of the deep link (or ''), read once. */
@@ -117,6 +117,7 @@ function Panel({ kind, ...props }: LocalPanelProps & { kind: LocalPanelKind }) {
     switch (kind) {
       case 'free': return <FreeTab {...props} />;
       case 'local': return <Wrap><LocalAI customerId={props.customerId} /></Wrap>;
+      case 'dashboard':
       case 'history': return <HistoryTab {...props} />;
       default: return <SettingsTab {...props} />;
     }
