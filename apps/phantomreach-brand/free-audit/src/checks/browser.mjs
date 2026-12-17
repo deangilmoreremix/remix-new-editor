@@ -56,9 +56,11 @@ export function visual(ctx) {
   const d = b.desktop && b.desktop.metrics;
   const m = b.mobile && b.mobile.metrics;
   const served = wordsOf(pageText(ctx.home.$)).length;
-  const seen = Math.max(d ? d.words : 0, m ? m.words : 0);
-  if (seen) {
-    if (seen < 60) out.push(f('fail', `Visitors see very little on the homepage (about ${seen} words once it has loaded).`, 'Make sure the page actually shows what the business does, and that nothing hides it behind a script that fails.', 3));
+  // A measured zero (a blank page, an app shell whose scripts failed) is a result, not a missing measurement: only skip the check when neither size reported a count.
+  const counted = [d, m].filter((x) => x && typeof x.words === 'number').map((x) => x.words);
+  const seen = counted.length ? Math.max(...counted) : null;
+  if (seen !== null) {
+    if (seen < 60) out.push(f('fail', seen === 0 ? 'The homepage was blank when the browser loaded it: visitors see no text at all.' : `Visitors see very little on the homepage (about ${seen} words once it has loaded).`, 'Make sure the page actually shows what the business does, and that nothing hides it behind a script that fails.', 3));
     else if (served < seen * 0.4 && seen - served > 100) out.push(f('warn', `Most of the homepage text (about ${seen - served} of ${seen} words) is added by JavaScript, so search engines and link previews may not see it.`, 'Render the main content on the server so it is in the page itself.', 2));
     else out.push(f('pass', `The homepage shows about ${seen} words to visitors, and the page itself carries the content.`, undefined, 2));
   }

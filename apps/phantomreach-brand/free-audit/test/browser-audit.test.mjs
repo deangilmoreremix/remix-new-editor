@@ -78,6 +78,23 @@ describe('audit with a browser', () => {
     assert.ok(!perf.findings.some((f) => /99\/100/.test(f.text)));
   });
 
+  it('scores a page the browser measured as blank (zero words) as missing content, not as nothing measured', async () => {
+    const blank = fakeBrowser({ desktop: side({ kind: 'desktop', words: 0 }), mobile: side({ kind: 'mobile', words: 0 }, ['fold']) });
+    const one = fakeBrowser({ desktop: side({ kind: 'desktop', words: 1 }), mobile: side({ kind: 'mobile', words: 1 }, ['fold']) });
+    const a = await runAudit(url(), { ...fakes, browser: blank, saveAsset: async () => true });
+    const b = await runAudit(url(), { ...fakes, browser: one, saveAsset: async () => true });
+    const va = a.categories.find((c) => c.id === 'visual');
+    const vb = b.categories.find((c) => c.id === 'visual');
+    assert.ok(va.findings.some((x) => x.severity === 'fail' && /blank when the browser loaded it/.test(x.text)), va.findings.map((x) => x.text).join(' | '));
+    assert.ok(vb.findings.some((x) => x.severity === 'fail' && /about 1 words/.test(x.text)));
+    assert.equal(va.score, vb.score, 'a blank page must not score better than a nearly blank one');
+    assert.equal(va.data.renderedWords, 0);
+    // Only when neither size reported a count is the check skipped.
+    const none = fakeBrowser({ desktop: { ...side({ kind: 'desktop' }), metrics: { ...side().metrics, words: undefined } }, mobile: { ...side({ kind: 'mobile' }, ['fold']), metrics: { ...side().metrics, words: undefined } } });
+    const c = await runAudit(url(), { ...fakes, browser: none, saveAsset: async () => true });
+    assert.ok(!c.categories.find((x) => x.id === 'visual').findings.some((x) => /blank|Visitors see|shows about/.test(x.text)));
+  });
+
   it('marks the score provisional when the browser measured nothing, and not when it did', async () => {
     const refused = await runAudit(url(), { ...fakes, browser: async () => ({ errors: { desktop: 'The site answered the browser with HTTP 403', mobile: 'The site answered the browser with HTTP 403' }, blocked: [], lighthouse: [], lighthouseErrors: [] }), saveAsset: async () => true });
     assert.equal(refused.partial, true);
