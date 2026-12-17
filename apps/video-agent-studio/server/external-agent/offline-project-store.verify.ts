@@ -2,11 +2,13 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { isolateVerifyHome } from '../../shared/verify-home.ts';
 import { CURRENT_PROJECT_VERSION } from '../../shared/project-version.ts';
 import {
   checkpointExternalEditSession,
   createExternalEditSession,
 } from '../../src/agent/external-edit-session.ts';
+import { mergeProjectEdit } from '../../src/agent/external-edit-merge.ts';
 import type { ProjectDoc } from '../../src/editor/types.ts';
 import type { BrowserOwnershipClaimResult } from './project-edit-ownership.ts';
 
@@ -37,11 +39,12 @@ function entryArray(value: unknown): unknown[] {
 }
 
 const root = await mkdtemp(join(tmpdir(), 'occ-offline-store-'));
-const previousHome = process.env.HOME;
-process.env.HOME = root;
+const restoreHome = isolateVerifyHome(root);
 
 // Store paths are captured at module evaluation, so known modules load only
-// after HOME points at an isolated directory.
+// after the profile home points at an isolated directory.
+const { resetSqliteStoreForTests } = await import('../storage/sqlite-store.ts');
+const { resetSearchForTests } = await import('../storage/fulltext-search.ts');
 
 try {
   const { getStoredEntry, setStoredEntry } = await import('../plugins/project-store.ts');
@@ -55,6 +58,7 @@ try {
   const {
     claimBrowserProjectOwnership,
     claimOfflineProjectOwnership,
+    renewProjectEditOwnership,
     releaseProjectEditOwnership,
   } = await import('./project-edit-ownership.ts');
   const projectId = 'stored-project';
@@ -251,6 +255,13 @@ try {
     serializedCommit.revision!,
   );
   assert.equal(browserTakeover.status, 'claimed');
+  const competingBrowser = await claimBrowserProjectOwnership(
+    projectId,
+    'browser-competing-owner',
+    serializedCommit.revision!,
+  );
+  assert.equal(competingBrowser.status, 'claimed',
+    'a current browser revision can replace a stale browser registration without a window lock');
   // A browser window re-claiming its OWN project (same ownerId, same revision)
   // recovers (claimed) even without a capability, because the route-level
   // capability check (broker capabilityMatches) already rejects forged/mismatched
@@ -283,9 +294,73 @@ try {
   assert.equal(fencedCommit.status, 'browser-takeover');
   assert.deepEqual((await getStoredEntry(`project:${projectId}`)).value, projectDoc(1000, 1000),
     'browser ownership claimed first fences the stale offline writer');
+
+  // A safe concurrent change (selection / unrelated rename) stored while the
+  // offline session holds ownership must be mergeable at commit time, while a
+  // conflicting change to the same field is still refused.
+  const reconcileProject = 'stored-reconcile-project';
+  const reconcileBase = projectDoc();
+  await setStoredEntry(`project:${reconcileProject}`, reconcileBase);
+  await setStoredEntry('projects', [{ id: reconcileProject, name: 'Reconcile', updatedAt: 20 }]);
+  const reconcileClaim = await claimOfflineProjectOwnership(reconcileProject, 'offline-reconcile-owner');
+  assert.equal(reconcileClaim.status, 'claimed');
+  if (reconcileClaim.status !== 'claimed') throw new Error('reconcile ownership claim failed');
+  const liveReconcile = projectDoc();
+  liveReconcile.timelines[0]!.name = 'Human rename';
+  liveReconcile.timelines[0]!.selectedId = 'clip-click';
+  await setStoredEntry(`project:${reconcileProject}`, liveReconcile);
+  const renewedAfterDrift = await renewProjectEditOwnership(reconcileClaim.claim);
+  assert.equal(renewedAfterDrift.status, 'renewed',
+    'renewing an owned lease adopts the stored revision instead of failing on view changes');
+  if (renewedAfterDrift.status !== 'renewed') throw new Error('renewal failed');
+  assert.notEqual(renewedAfterDrift.claim.baseRevision, reconcileClaim.claim.baseRevision,
+    'the renewed claim records the stored project revision');
+  const mergedCommit = await commitOfflineStoredProject({
+    projectId: reconcileProject,
+    expectedRevision: reconcileClaim.revision,
+    doc: projectDoc(1080, 1920),
+    ownership: renewedAfterDrift.claim,
+    reconcileLiveDoc: (liveDoc) => {
+      const result = mergeProjectEdit(reconcileBase, projectDoc(1080, 1920), liveDoc);
+      return result.status === 'merged' ? result.doc : null;
+    },
+    canCommit: () => true,
+  });
+  assert.equal(mergedCommit.status, 'applied');
+  const mergedStored = (await getStoredEntry(`project:${reconcileProject}`)).value as ProjectDoc;
+  assert.equal(mergedStored.timelines[0]!.width, 1080);
+  assert.equal(mergedStored.timelines[0]!.height, 1920);
+  assert.equal(mergedStored.timelines[0]!.name, 'Human rename');
+  assert.equal(mergedStored.timelines[0]!.selectedId, 'clip-click');
+
+  if (!mergedCommit.ownership) throw new Error('merged commit returned no ownership');
+  await releaseProjectEditOwnership(mergedCommit.ownership);
+  await setStoredEntry(`project:${reconcileProject}`, reconcileBase);
+  const conflictClaim = await claimOfflineProjectOwnership(reconcileProject, 'offline-conflict-owner');
+  assert.equal(conflictClaim.status, 'claimed');
+  if (conflictClaim.status !== 'claimed') throw new Error('conflict ownership claim failed');
+  const conflictLive = projectDoc(1280, 720);
+  await setStoredEntry(`project:${reconcileProject}`, conflictLive);
+  const conflictedCommit = await commitOfflineStoredProject({
+    projectId: reconcileProject,
+    expectedRevision: conflictClaim.revision,
+    doc: projectDoc(1080, 1920),
+    ownership: conflictClaim.claim,
+    reconcileLiveDoc: (liveDoc) => {
+      const result = mergeProjectEdit(conflictClaim.doc, projectDoc(1080, 1920), liveDoc);
+      return result.status === 'merged' ? result.doc : null;
+    },
+    canCommit: () => true,
+  });
+  assert.equal(conflictedCommit.status, 'stale');
+  assert.deepEqual((await getStoredEntry(`project:${reconcileProject}`)).value, conflictLive,
+    'conflicting concurrent edits are not overwritten');
 } finally {
-  if (previousHome === undefined) delete process.env.HOME;
-  else process.env.HOME = previousHome;
+  // The store and its search index each keep the SQLite fixture files open;
+  // Windows cannot remove the directory until both close.
+  resetSqliteStoreForTests();
+  resetSearchForTests();
+  restoreHome();
   await rm(root, { recursive: true, force: true });
 }
 

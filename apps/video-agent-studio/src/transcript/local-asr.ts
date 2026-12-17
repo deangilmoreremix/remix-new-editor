@@ -10,9 +10,20 @@ import {
   type AssemblyAiCheckpointWriter, type AssemblyAiResumeCheckpoint, type TranscribeOptions,
 } from './assemblyai';
 import { downsampleMono, hasTranscribableSignal } from './client-asr-extract';
+import { stripDegenerateSegments } from './asr-output';
 import { ASR_INFERENCE_CONTRACT } from '../../shared/asr-inference-contract';
+import { ASR_MODELS } from '../../shared/asr-models';
+import { getLocale, t } from '../i18n/locale';
 import { tryDesktopNativeAsr, warmUpDesktopNativeAsr } from './desktop-native-asr';
 import { desktopNativeInferenceEnabled } from './desktop-inference-preference';
+import {
+  asrEngineReady,
+  assertBrowserAsrReady,
+  fetchLocalAsrCatalogState,
+  type LocalAsrCustomGgmlStatus,
+} from './local-asr-readiness';
+import { assertAnyLocalAsrInstalled } from './local-asr-tier';
+import type { LocalAsrModelStatus } from './local-asr-readiness';
 
 const TARGET_SR = ASR_INFERENCE_CONTRACT.sampleRate;
 /** WebGPU load can hang on software renderers (headless/SwiftShader); force-fail
@@ -36,6 +47,19 @@ type ClientAsrRequest =
   | { type: 'transcribe'; samples: Float32Array; language: string };
 
 let sharedClient: LocalAsrClient | null = null;
+
+/**
+ * onnxruntime-web runs in a 32-bit wasm heap that medium and large tiers can
+ * exhaust. The worker only reports that it happened; say it in the UI language
+ * with the ways out that apply here: a smaller tier, or whisper.cpp, which the
+ * desktop app runs natively without that limit.
+ */
+function wasmOutOfMemoryMessage(modelId: string): string {
+  const model = ASR_MODELS.find((entry) => entry.modelId === modelId)?.label ?? modelId;
+  return typeof window !== 'undefined' && window.openChatCutDesktop?.inference
+    ? t('本地转写模型 {model} 超出了浏览器引擎（wasm）的内存上限。请到 设置 → 本地模型 → 本地转写 改选更小的模型（Base / Small），或开启「桌面原生推理加速」并下载该模型，改由没有此限制的 whisper.cpp 运行。', { model })
+    : t('本地转写模型 {model} 超出了浏览器引擎（wasm）的内存上限。请到 设置 → 本地模型 → 本地转写 改选更小的模型（Base / Small），或改用桌面版，由没有此限制的 whisper.cpp 原生运行。', { model });
+}
 
 export class LocalAsrClient {
   private worker: Worker | null = null;
@@ -63,7 +87,9 @@ export class LocalAsrClient {
       if (!pending) return;
       this.pending.delete(message.id);
       if (message.type === 'error') {
-        pending.reject(new Error(message.message));
+        pending.reject(new Error(message.failure === 'wasm-out-of-memory'
+          ? wasmOutOfMemoryMessage(this.config?.modelId ?? '')
+          : message.message));
       } else if (message.type === 'result') {
         pending.resolve(message.result);
       }
@@ -144,7 +170,16 @@ export class LocalAsrClient {
   }
 
   async transcribe(samples: Float32Array, language: string): Promise<AsrResult> {
-    const result = await this.request({ type: 'transcribe', samples, language });
+    let result: AsrResult;
+    try {
+      result = await this.request({ type: 'transcribe', samples, language });
+    } catch (error) {
+      // The worker drops its pipeline when a run fails (an exhausted wasm heap
+      // leaves the session unusable), so forget the cached load key as well or
+      // the next attempt short-circuits ensureLoaded and finds no model.
+      this.config = null;
+      throw error;
+    }
     // A WebGPU session that yields an empty transcript is silently broken
     // (measured: encoder fp16 on Metal/WebGPU); remember it and retry on wasm
     // once so the user still gets their transcript this run.
@@ -207,17 +242,38 @@ async function decodeSourceToSamples(path: string): Promise<Float32Array> {
 }
 
 function toTranscriptResult(result: AsrResult): TranscriptResult {
-  const words = result.chunks.map((chunk) => ({
+  // A whisper engine invents captions on non-speech audio; degenerate output
+  // (one character, or a short run, repeated) is never speech and must not
+  // become a cue. Everything else is projected unchanged.
+  const kept = stripDegenerateSegments(result.chunks, result.text);
+  const words = kept.segments.map((chunk) => ({
     text: chunk.text,
     start: chunk.start,
     end: Math.max(chunk.start + 1, chunk.end),
     speaker: null,
   }));
-  const text = result.text || words.map((word) => word.text).join('');
+  const text = kept.dropped ? kept.text : (result.text || words.map((word) => word.text).join(''));
   const utterances = words.length
     ? [{ speaker: 'A', text, start: words[0]!.start, end: words[words.length - 1]!.end, words }]
     : [];
   return { text, words, utterances };
+}
+
+/**
+ * Whether the decoded clip contains speech, per the bundled Silero VAD. `null`
+ * when the model cannot run (no page — the wasm session needs the browser —
+ * unavailable backend, blocked wasm): unknown evidence must not block
+ * transcription; the degenerate-output filter in `toTranscriptResult` is then
+ * the only guard.
+ */
+async function clipHasSpeech(samples: Float32Array): Promise<boolean | null> {
+  if (typeof document === 'undefined') return null;
+  try {
+    const { hasSpeechInClip } = await import('../audio/silero-vad');
+    return await hasSpeechInClip(samples, TARGET_SR);
+  } catch {
+    return null;
+  }
 }
 
 function reportModelProgress(
@@ -235,39 +291,52 @@ async function runTranscriptionStage<T>(stage: string, operation: () => Promise<
   } catch (error) {
     if (error instanceof TranscriptionError) throw error;
     const detail = error instanceof Error ? error.message : String(error);
-    throw new TranscriptionError('service-unavailable', `${stage}失败：${detail}`);
+    throw new TranscriptionError('service-unavailable', t('{stage}失败：{detail}', { stage, detail }));
   }
+}
+
+/**
+ * The language the engines transcribe in: the caller's explicit choice, else
+ * the app locale. It used to be a hard-coded `zh`, which made English audio
+ * "auto-detect" as Chinese unless the user changed a setting first.
+ */
+function asrLanguage(languageCode: string | undefined): string {
+  const explicit = languageCode?.trim();
+  return explicit && explicit.length > 0 ? explicit : getLocale();
+}
+
+/**
+ * Run the desktop whisper.cpp engine unless the catalog says its GGML companion
+ * is missing. Returns the result, or why the engine could not produce one.
+ */
+async function tryNativeEngine(
+  path: string,
+  opts: TranscribeOptions,
+  config: AsrConfig,
+  status: LocalAsrModelStatus | null,
+  customGgmlRequested: boolean,
+  onWait?: (note?: string) => void,
+): Promise<{ readonly result?: AsrResult; readonly failure?: Error }> {
+  if (!customGgmlRequested && status && !asrEngineReady(status, 'native')) {
+    onWait?.(t('桌面引擎的模型文件未下载，本次使用浏览器引擎'));
+    return {};
+  }
+  if (customGgmlRequested) onWait?.(t('使用自定义 GGML 模型'));
+  let failure: Error | undefined;
+  const native = await tryDesktopNativeAsr({
+    sourcePath: await transcriptionSourceForPath(path, opts),
+    config,
+    language: asrLanguage(opts.languageCode),
+    onProgress: (progress, file) => reportModelProgress(onWait, progress, file),
+    onFallback: (reason) => {
+      failure = reason;
+      onWait?.(t('桌面原生推理不可用，已回退浏览器引擎'));
+    },
+  });
+  return native ? { result: native.result } : { failure };
 }
 
 /** Transcribe a same-origin media path with the on-device model. */
-/**
- * Refuse to transcribe with a partially downloaded model. A model whose
- * files are incomplete can load into a broken state and produce hallucinated
- * repeated text instead of failing; the server-side catalog reports the
- * sha-verified downloaded state (ONNX tier + GGML companion), so check it
- * before any local engine runs. Server unreachable or unknown model id does
- * not block (the worker layer still surfaces real load errors).
- */
-export async function assertAsrModelDownloaded(config: AsrConfig): Promise<void> {
-  try {
-    const response = await fetch('/api/asr-models', { cache: 'no-store' });
-    if (!response.ok) return;
-    const catalog = await response.json() as {
-      models?: readonly { modelId?: string; downloaded?: boolean }[];
-    };
-    const entry = catalog.models?.find((model) => model.modelId === config.modelId);
-    if (entry && entry.downloaded === false) {
-      throw new TranscriptionError(
-        'service-unavailable',
-        `本地转写模型未完整下载（${config.modelId}）。请到 设置 → 转写 → 本地模型 重新下载后再试。`,
-      );
-    }
-  } catch (error) {
-    if (error instanceof TranscriptionError) throw error;
-    // Catalog unavailable: let the worker surface the load error.
-  }
-}
-
 export async function localTranscribePathResumable(
   path: string,
   resume: LocalAsrCheckpoint = {},
@@ -281,33 +350,54 @@ export async function localTranscribePathResumable(
   onWait?.();
 
   const profile = await detectDeviceProfile();
-  const config = chooseAsrConfig(profile);
-  await assertAsrModelDownloaded(config);
-  if (desktopNativeInferenceEnabled()) {
-    const nativeSource = await transcriptionSourceForPath(path, opts);
-    const native = await tryDesktopNativeAsr({
-      sourcePath: nativeSource,
-      config,
-      language: opts.languageCode ?? 'zh',
-      onProgress: (progress, file) => reportModelProgress(onWait, progress, file),
-      onFallback: () => onWait?.('桌面原生推理不可用，已回退浏览器引擎'),
-    });
-    if (native) {
-      await onCheckpoint({ ...checkpoint, providerStatus: 'completed' });
-      return toTranscriptResult(native.result);
-    }
+  // Read the catalog first: `auto` resolves against what is installed, so a
+  // user who downloaded only `small` runs `small` instead of being sent to the
+  // un-downloaded default tier. One request serves both the resolution and the
+  // per-engine readiness check below.
+  const catalogState = await fetchLocalAsrCatalogState();
+  const catalog = catalogState?.models ?? null;
+  const nativeEnabled = desktopNativeInferenceEnabled();
+  const desktopBridge = typeof window !== 'undefined' && Boolean(window.openChatCutDesktop?.inference);
+  // A configured custom GGML file (valid or not) is an explicit user choice:
+  // let the desktop service validate/use it instead of gating on the built-in
+  // GGML companion. Browsers and disabled native inference keep the existing
+  // built-in path untouched.
+  const customGgmlRequested = nativeEnabled && desktopBridge
+    && catalogState?.customGgml?.configured === true;
+  if (!customGgmlRequested) assertAnyLocalAsrInstalled(catalog ?? undefined);
+  const config = chooseAsrConfig(profile, catalog ?? undefined);
+  // Each engine needs only its own files (#168), so readiness is checked per
+  // engine right before it runs: the companion for whisper.cpp, then the ONNX
+  // export for the browser fallback.
+  const status = catalog?.find((model) => model.modelId === config.modelId) ?? null;
+  const native = nativeEnabled
+    ? await tryNativeEngine(path, opts, config, status, customGgmlRequested, onWait)
+    : {};
+  if (native.result) {
+    await onCheckpoint({ ...checkpoint, providerStatus: 'completed' });
+    return toTranscriptResult(native.result);
   }
-  const source = await runTranscriptionStage('音轨准备', () => transcriptionSourceForPath(path, opts, true));
-  const samples = await runTranscriptionStage('音频解码', () => decodeSourceToSamples(source));
+  assertBrowserAsrReady(config, status, { enabled: nativeEnabled, failure: native.failure });
+  const source = await runTranscriptionStage(t('音轨准备'), () => transcriptionSourceForPath(path, opts, true));
+  const samples = await runTranscriptionStage(t('音频解码'), () => decodeSourceToSamples(source));
   if (!hasTranscribableSignal(samples, TARGET_SR)) {
+    await onCheckpoint({ ...checkpoint, providerStatus: 'completed' });
+    return toTranscriptResult({ text: '', chunks: [] });
+  }
+  // Energy alone cannot tell a tone, a bell or music from speech, and whisper
+  // responds to those with fluent captions instead of nothing: measured on a
+  // 5 s 440 Hz tone, the browser engine returned one 445-character "!!!!…"
+  // chunk. Silero VAD (bundled) is the speech evidence — with no speech window
+  // the clip has nothing to transcribe, so skip inference and produce no cue.
+  if (await clipHasSpeech(samples) === false) {
     await onCheckpoint({ ...checkpoint, providerStatus: 'completed' });
     return toTranscriptResult({ text: '', chunks: [] });
   }
   const client = getSharedClient();
   client.attachProgress((progress, file) => reportModelProgress(onWait, progress, file));
-  await runTranscriptionStage('模型加载', () => client.ensureLoaded(config));
+  await runTranscriptionStage(t('模型加载'), () => client.ensureLoaded(config));
   await onCheckpoint({ ...checkpoint, providerStatus: 'processing' });
-  const result = await runTranscriptionStage('模型推理', () => client.transcribe(samples, opts.languageCode ?? 'zh'));
+  const result = await runTranscriptionStage(t('模型推理'), () => client.transcribe(samples, asrLanguage(opts.languageCode)));
   await onCheckpoint({ ...checkpoint, providerStatus: 'completed' });
   return toTranscriptResult(result);
 }
@@ -326,32 +416,35 @@ export function __resetLocalAsrClient(): void {
   sharedClient = null;
 }
 
-async function fetchDownloadedModelIds(): Promise<string[]> {
-  const body: unknown = await fetch('/api/asr-models', { cache: 'no-store' })
-    .then((response) => (response.ok ? response.json() : null))
-    .catch(() => null);
-  if (typeof body !== 'object' || body === null || !('models' in body)
-    || !Array.isArray(body.models)) return [];
-  return body.models.flatMap((model): string[] => {
-    if (typeof model !== 'object' || model === null
-      || !('downloaded' in model) || model.downloaded !== true
-      || !('modelId' in model) || typeof model.modelId !== 'string') return [];
-    return [model.modelId];
-  });
-}
-
 /**
- * Initialize an already-downloaded model in the desktop utility process or
- * browser worker. Failures stay silent; a real transcription reports them.
+ * Initialize the configured model in the desktop utility process or browser
+ * worker, each only when its own engine files are verified. `catalog` reuses a
+ * GET /api/asr-models snapshot the caller already holds. Failures stay silent;
+ * a real transcription reports them.
  */
-export async function warmUpLocalAsr(downloadedModelIds?: readonly string[]): Promise<void> {
+export async function warmUpLocalAsr(
+  catalog?: readonly LocalAsrModelStatus[],
+  customGgml?: LocalAsrCustomGgmlStatus | null,
+): Promise<void> {
   try {
     const profile = await detectDeviceProfile();
-    const config = chooseAsrConfig(profile);
-    const available = downloadedModelIds ?? await fetchDownloadedModelIds();
-    if (!available.includes(config.modelId)) return;
-    if (await warmUpDesktopNativeAsr(config)) return;
-    await getSharedClient().ensureLoaded(config);
+    let models: readonly LocalAsrModelStatus[];
+    let custom = customGgml ?? null;
+    if (catalog) {
+      models = catalog;
+    } else {
+      const state = await fetchLocalAsrCatalogState();
+      models = state?.models ?? [];
+      custom = state?.customGgml ?? null;
+    }
+    const config = chooseAsrConfig(profile, models);
+    const status = models.find((model) => model.modelId === config.modelId);
+    const customRequested = custom?.configured === true && desktopNativeInferenceEnabled()
+      && typeof window !== 'undefined' && Boolean(window.openChatCutDesktop?.inference);
+    if (!status && !customRequested) return;
+    if ((customRequested || (status && asrEngineReady(status, 'native')))
+      && await warmUpDesktopNativeAsr(config)) return;
+    if (status && asrEngineReady(status, 'browser')) await getSharedClient().ensureLoaded(config);
   } catch {
     // Best-effort only.
   }

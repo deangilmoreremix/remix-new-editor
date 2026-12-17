@@ -1,4 +1,7 @@
 // Provider configuration page, field rendering, and connection tests.
+import './decision-select.css';
+import { DECISIONS, decisionServices, defaultDecisionModel } from '../../../shared/decision';
+import { decisionMark } from '../../../shared/decision-catalog';
 import { useState } from 'react';
 import { theme, themeAlpha } from '../../theme';
 import { t, useT } from '../../i18n/locale';
@@ -6,10 +9,15 @@ import { VendorIcon } from './vendorIcons';
 import { Icon } from '../icons';
 import { CodexAccountCard } from './CodexAccountCard';
 import type { CodexAgentModel } from '../../../shared/codex-agent';
-import type { CodexSettingsController } from './useCodexSettings';
+import { copilotReasoningOptions } from './copilotReasoning';
+import { ClaudeCodeVendorPane } from './ClaudeCodeVendorPane';
+import { FalModelNote } from './FalModelNote';
 import { shouldRenderModelPicker } from './codexReasoning';
 import { llmProviderConfigNames, normalizeLlmProvider } from '../../../shared/llm-providers';
 import { MODEL_CAPABILITY_OVERRIDES_KEY } from '../../../shared/model-capabilities';
+import { filterSelectableModels } from '../../../shared/model-retirements';
+import { ModelInput, RetirementHint, TextInput } from './ModelInput';
+import { CopilotVendorPane } from './CopilotVendorPane';
 import { ModelCapabilityEditor } from './ModelCapabilityEditor';
 import { XaiOauthVendorPane } from './XaiOauthVendorPane';
 import { VisionModelPane } from './VisionModelPane';
@@ -17,6 +25,9 @@ import { LocalAsrPane } from './LocalAsrPane';
 import { LocalModelPackPane } from './LocalModelPackPane';
 import { SemanticModelPackPane } from './SemanticModelPackPane';
 import { SettingsNoteAction } from './SettingsNoteAction.tsx';
+import { StorageLocationStatus } from './StorageLocationStatus';
+import type { FieldCtx } from './settingsFieldContext';
+export type { FieldCtx } from './settingsFieldContext';
 import {
   fieldPlaceholder, isModelField, modelValue, selectOptionLabel, selectOptions, vendorConfigured,
   type KeyStatusResponse, type SelectOption, type SettingsField, type SettingsVendorPage,
@@ -28,19 +39,6 @@ import {
 } from './settingsVendorPane.styles';
 export { ON, WARN } from './settingsVendorPane.styles';
 
-/** Field rendering shared context: server status + temporary storage + plain text switch + temporary storage/clear callback. */
-export interface FieldCtx {
-  status: KeyStatusResponse | null;
-  values: Values;
-  reveal: boolean;
-  onStage: (field: SettingsField, raw: string) => void;
-  onToggleClear: (field: SettingsField) => void;
-  modelOptions: Record<string, readonly string[]>;
-  onModelsDiscovered: (name: string, models: readonly string[]) => void;
-  codex: CodexSettingsController;
-  /** Re-read /api/keys and push the result to the agent runtime (used by connection-style pages after login/logout). */
-  refreshStatus: () => Promise<void>;
-}
 const CAPABILITY_OVERRIDE_FIELD: SettingsField = {
   name: MODEL_CAPABILITY_OVERRIDES_KEY, label: '模型能力', kind: 'text', defaultLabel: '',
 };
@@ -63,10 +61,22 @@ export function VendorPane({ page, hint, ctx }: {
 }) {
   const t = useT();
   if (page.connection === 'codex') return <CodexVendorPane page={page} hint={hint} ctx={ctx} />;
+  if (page.connection === 'copilot') return (
+    <CopilotVendorPane page={page} hint={hint} ctx={ctx} rawOverrides={capabilityOverridesValue(ctx)}
+      onOverridesChange={(value) => ctx.onStage(CAPABILITY_OVERRIDE_FIELD, value)}>
+      {page.fields.map((field) => <FieldRow key={field.name} field={field} ctx={ctx} />)}
+    </CopilotVendorPane>
+  );
+  if (page.connection === 'claude-code') return (
+    <ClaudeCodeVendorPane page={page} hint={hint} ctx={ctx} rawOverrides={capabilityOverridesValue(ctx)}
+      onOverridesChange={(value) => ctx.onStage(CAPABILITY_OVERRIDE_FIELD, value)}>
+      {page.fields.map((field) => <FieldRow key={field.name} field={field} ctx={ctx} />)}
+    </ClaudeCodeVendorPane>
+  );
   if (page.connection === 'xai-oauth') return <XaiOauthVendorPane page={page} hint={hint} ctx={ctx} />;
   if (page.key === 'llm/vision') return <VisionModelPane />;
   if (page.kind === 'local-models') return <LocalModelsPane page={page} fields={page.fields} ctx={ctx} />;
-  const on = vendorConfigured(ctx.status, page, ctx.codex.status);
+  const on = vendorConfigured(ctx.status, page, ctx.codex.status, ctx.copilot.status, ctx.claudeCode.status);
   return (
     <div style={pane}>
       <div>
@@ -78,18 +88,26 @@ export function VendorPane({ page, hint, ctx }: {
         <div style={{ fontSize: 11.5, color: theme.textDim, marginTop: 3, paddingLeft: 26 }}>{t(hint)}</div>
       </div>
       <section style={fieldCardBox}>
+        {page.key === 'storage/projects' && <StorageLocationStatus status={ctx.status} refresh={ctx.refreshStatus} />}
         {page.note && <div style={pageNote}>{t(page.note)}</div>}
-        {page.noteAction && <SettingsNoteAction config={page.noteAction} />}
+        {page.noteAction && <SettingsNoteAction config={page.noteAction} onOpenPage={ctx.openPage} />}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 7, marginTop: page.note ? 9 : 0 }}>
-          {page.fields.map((f) => <FieldRow key={f.name} field={f} ctx={ctx} />)}
+          {page.fields.filter(f => !page.key.startsWith('jev/') || f.kind !== 'toggle')
+            .map(f => <FieldRow key={f.name} field={f} ctx={ctx} />)}
+          {page.key.startsWith('jev/') && (
+            <div className="cc-decision-features">
+              {page.fields.filter(f => f.kind === 'toggle').map(f => <FieldRow key={f.name} field={f} ctx={ctx} />)}
+            </div>
+          )}
         </div>
+        <FalModelNote page={page} status={ctx.status} values={ctx.values} />
         {page.key.startsWith('llm/') && (
           <ModelCapabilityEditor backend="api" provider={normalizeLlmProvider(page.vendor)}
             modelId={apiModelId(page, ctx)} rawOverrides={capabilityOverridesValue(ctx)}
             onChange={(value) => ctx.onStage(CAPABILITY_OVERRIDE_FIELD, value)} />
         )}
       </section>
-      <TestConnectionRow page={page} ctx={ctx} />
+      {page.key !== 'storage/projects' && <TestConnectionRow page={page} ctx={ctx} />}
     </div>
   );
 }
@@ -106,6 +124,7 @@ function CodexVendorPane({ page, hint, ctx }: {
           : status.account ? t('API Key 模式')
             : status.error || ctx.codex.error ? t('连接异常') : t('未登录');
   const on = vendorConfigured(ctx.status, page, status);
+  const selected = selectedCodexModel(ctx);
   const capabilityModelId = (ctx.values.CODEX_MODEL ?? modelValue(ctx.status, 'CODEX_MODEL'))
     || ctx.codex.models.find((model) => model.isDefault)?.id
     || '';
@@ -122,12 +141,12 @@ function CodexVendorPane({ page, hint, ctx }: {
       <CodexAccountCard controller={ctx.codex} />
       <section style={fieldCardBox}>
         {page.note && <div style={pageNote}>{t(page.note)}</div>}
-        {page.noteAction && <SettingsNoteAction config={page.noteAction} />}
+        {page.noteAction && <SettingsNoteAction config={page.noteAction} onOpenPage={ctx.openPage} />}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 7, marginTop: page.note ? 9 : 0 }}>
           {page.fields.map((field) => <FieldRow key={field.name} field={field} ctx={ctx} />)}
         </div>
         {capabilityModelId && (
-          <ModelCapabilityEditor backend="codex" provider="openai"
+          <ModelCapabilityEditor backend="codex" provider="openai" codexImageInput={selected?.supportsImages}
             modelId={capabilityModelId}
             rawOverrides={capabilityOverridesValue(ctx)}
             onChange={(value) => ctx.onStage(CAPABILITY_OVERRIDE_FIELD, value)} />
@@ -162,7 +181,6 @@ function LocalModelsPane({ page, fields, ctx }: {
     </div>
   );
 }
-
 
 // ── Test connection ───────────────────────────────────────────────────────
 
@@ -209,7 +227,10 @@ export function TestConnectionRow({ page, ctx }: { page: SettingsVendorPage; ctx
     try {
       const { body, staged } = await requestProbe(page, ctx, t);
       const suffix = staged && body.ok ? t('（按当前输入测试，记得保存）') : '';
-      setResult({ page: page.key, ok: body.ok, message: t(body.message) + suffix });
+      // The server appends measured latency after the translatable status.
+      const latency = body.message.match(/ · \d+ms$/)?.[0] ?? '';
+      const message = t(body.message.slice(0, body.message.length - latency.length)) + latency;
+      setResult({ page: page.key, ok: body.ok, message: message + suffix });
       const modelField = page.fields.find((field) => field.discoverableModel);
       if (body.ok && modelField && Array.isArray(body.models)) {
         ctx.onModelsDiscovered(modelField.name, body.models);
@@ -223,11 +244,12 @@ export function TestConnectionRow({ page, ctx }: { page: SettingsVendorPage; ctx
 
   const discoversModels = page.fields.some((field) => field.discoverableModel);
   const isProxy = page.key === 'agent/proxy';
+  const localCheck = page.key.startsWith('jev/');
   return (
     <div style={testRow}>
       <button type="button" onClick={() => { void test(); }} disabled={busy}
         style={{ ...testBtn, opacity: busy ? 0.6 : 1, cursor: busy ? 'default' : 'pointer' }}>
-        {busy ? t('测试中…') : discoversModels ? t('测试并读取模型') : isProxy ? t('测试代理连接') : t('测试连接')}
+        {busy ? t('测试中…') : localCheck ? t('检查配置') : discoversModels ? t('测试并读取模型') : isProxy ? t('测试代理连接') : t('测试连接')}
       </button>
       {shown && (
         <span style={{ ...testMsg, color: shown.ok ? ON : WARN }} title={shown.message}>
@@ -236,7 +258,7 @@ export function TestConnectionRow({ page, ctx }: { page: SettingsVendorPage; ctx
       )}
       {!shown && !busy && (
         <span style={{ ...testMsg, color: theme.textDim }}>
-          {discoversModels
+          {localCheck ? t('仅检查本地配置，不调用付费接口。') : discoversModels
             ? t('验证地址与密钥，并读取该接口可用的模型')
             : isProxy ? t('使用当前代理地址访问外网探测端点') : t('发一条最小请求验证 Key 与地址可用')}
         </span>
@@ -267,7 +289,6 @@ function codexReasoningOptions(
   ];
 }
 
-
 export function FieldRow({ field, ctx }: { field: SettingsField; ctx: FieldCtx }) {
   const t = useT();
   const { status, reveal, onStage, onToggleClear } = ctx;
@@ -282,12 +303,21 @@ export function FieldRow({ field, ctx }: { field: SettingsField; ctx: FieldCtx }
   const clearable = configured && field.kind !== 'select' && field.kind !== 'toggle';
   const discovered = field.name === 'CODEX_MODEL'
     ? ctx.codex.models.map((model) => model.id)
-    : field.discoverableModel ? ctx.modelOptions[field.name] ?? [] : [];
+    : field.name === 'COPILOT_MODEL'
+      ? ctx.copilot.models.filter((model) => model.supportsTools).map((model) => model.id)
+      : field.name === 'CLAUDE_CODE_MODEL'
+        ? ctx.claudeCode.models.map((model) => model.id)
+        : field.discoverableModel ? ctx.modelOptions[field.name] ?? [] : [];
+  // Pickers offer only models that still work; a saved value survives filtering
+  // and is warned about below instead of being silently dropped.
+  const models = filterSelectableModels(discovered, { keep: shown });
   const options = field.name === 'CODEX_REASONING_EFFORT'
     ? codexReasoningOptions(ctx, (effort) => effort
       ? t('模型默认（{name}）', { name: effort })
       : t('模型默认'))
-    : undefined;
+    : field.name === 'COPILOT_REASONING_EFFORT'
+      ? copilotReasoningOptions(ctx, t('模型默认'))
+      : undefined;
   return (
     <label style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       <span style={fieldHead}>
@@ -304,9 +334,11 @@ export function FieldRow({ field, ctx }: { field: SettingsField; ctx: FieldCtx }
       </span>
       {field.kind === 'toggle'
         ? <ToggleSwitch field={field} shown={shown} onStage={onStage} />
-        : shouldRenderModelPicker(field, discovered.length)
-          ? <ModelInput field={field} shown={shown} models={discovered} reveal={reveal}
-              loading={field.name === 'CODEX_MODEL' && ctx.codex.modelBusy}
+        : shouldRenderModelPicker(field, models.length)
+          ? <ModelInput field={field} shown={shown} models={models} reveal={reveal}
+              loading={(field.name === 'CODEX_MODEL' && ctx.codex.modelBusy)
+                || (field.name === 'COPILOT_MODEL' && ctx.copilot.modelBusy)
+                || (field.name === 'CLAUDE_CODE_MODEL' && ctx.claudeCode.modelBusy)}
               configured={configured} stagedClear={stagedClear} onStage={onStage} />
           : field.kind === 'select'
           ? <SelectInput field={field} status={status} shown={shown} options={options} onStage={onStage} />
@@ -315,42 +347,8 @@ export function FieldRow({ field, ctx }: { field: SettingsField; ctx: FieldCtx }
             : <TextInput field={field} shown={shown} reveal={reveal} configured={configured}
                 stagedClear={stagedClear} onStage={onStage} />}
       {field.note && <span style={{ fontSize: 10.5, color: theme.textDim }}>{t(field.note)}</span>}
+      {isModelField(field) && <RetirementHint model={shown} />}
     </label>
-  );
-}
-
-function ModelInput({ field, shown, models, reveal, loading, configured, stagedClear, onStage }: {
-  field: SettingsField;
-  shown: string;
-  models: readonly string[];
-  reveal: boolean;
-  loading?: boolean;
-  configured: boolean;
-  stagedClear: boolean;
-  onStage: (field: SettingsField, raw: string) => void;
-}) {
-  const t = useT();
-  return (
-    <div style={{ display: 'flex', alignItems: 'stretch', gap: 7 }}>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <TextInput field={field} shown={shown} reveal={reveal} configured={configured}
-          stagedClear={stagedClear} onStage={onStage} />
-      </div>
-      <select
-        value=""
-        aria-label={t('选择模型')}
-        title={t('选择模型')}
-        disabled={models.length === 0}
-        aria-busy={loading === true}
-        onChange={(event) => {
-          if (event.target.value) onStage(field, event.target.value);
-        }}
-        style={{ ...select, width: 118, flex: '0 0 118px' }}
-      >
-        <option value="">{loading ? t('读取中…') : t('选择模型')}</option>
-        {[...new Set(models)].map((model) => <option key={model} value={model}>{model}</option>)}
-      </select>
-    </div>
   );
 }
 
@@ -361,11 +359,13 @@ function ToggleSwitch({ field, shown, onStage }: {
   onStage: (field: SettingsField, raw: string) => void;
 }) {
   const t = useT();
-  const on = shown !== '0';
+  const optIn = field.defaultValue === '0';
+  const on = optIn ? shown === '1' : shown !== '0';
+  const next = optIn ? (on ? '' : '1') : (on ? '0' : '');
   return (
     <button
-      type="button" role="switch" aria-checked={on}
-      onClick={(e) => { e.preventDefault(); onStage(field, on ? '0' : ''); }}
+      type="button" role="switch" aria-checked={on} aria-label={t(field.label)}
+      onClick={(e) => { e.preventDefault(); onStage(field, next); }}
       style={{
         display: 'inline-flex', alignItems: 'center', gap: 8, alignSelf: 'flex-start',
         font: 'inherit', fontSize: 11.5, color: on ? ON : theme.textDim,
@@ -384,33 +384,6 @@ function ToggleSwitch({ field, shown, onStage }: {
       </span>
       {on ? t('已启用') : t('已停用')}
     </button>
-  );
-}
-
-interface TextInputProps {
-  field: SettingsField; shown: string; reveal: boolean; configured: boolean; stagedClear: boolean;
-  onStage: (field: SettingsField, raw: string) => void;
-}
-
-function TextInput({ field, shown, reveal, configured, stagedClear, onStage }: TextInputProps) {
-  const listId = field.kind === 'text' && field.options ? `cc-dl-${field.name}` : undefined;
-  const displayValue = stagedClear ? shown : shown || field.defaultValue || '';
-  return (
-    <>
-      <input
-        type={field.kind === 'secret' && !reveal ? 'password' : 'text'}
-        autoComplete="off" spellCheck={false} list={listId}
-        value={displayValue}
-        onChange={(e) => onStage(field, e.target.value)}
-        placeholder={fieldPlaceholder(field, configured, stagedClear)}
-        style={stagedClear ? { ...input, border: `0.5px solid ${WARN}` } : input}
-      />
-      {listId && (
-        <datalist id={listId}>
-          {field.options?.map((o) => <option key={o.value} value={o.value} />)}
-        </datalist>
-      )}
-    </>
   );
 }
 
@@ -460,12 +433,21 @@ function SelectInput({ field, status, shown, options, onStage }: {
 }) {
   const opts = options ?? selectOptions(field);
   const unknown = shown !== '' && !opts.some((o) => o.value === shown);  // Manually changing the value of.env.local is also displayed faithfully
-  return (
-    <select value={shown} onChange={(e) => onStage(field, e.target.value)} style={select}>
+  const service = decisionServices.find(id => DECISIONS[id].model === field.name);
+  const picker = (
+    <select value={shown} className={service ? 'cc-decision-select' : undefined} aria-label={t(field.label)} onChange={(e) => onStage(field, e.target.value)} style={select}>
       {unknown && <option value={shown}>{shown}</option>}
       {opts.map((o) => (
-        <option key={o.value} value={o.value}>{selectOptionLabel(status, field, o)}</option>
+        <option key={o.value} value={o.value} style={service ? {
+          backgroundImage: 'url(' + decisionMark(service, o.value || defaultDecisionModel(service)) + ')',
+        } : undefined}>{selectOptionLabel(status, field, o)}</option>
       ))}
     </select>
   );
+  if (!service) return picker;
+  const model = shown || defaultDecisionModel(service);
+  return <div style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 }}>
+    <img alt="" width={20} height={20} src={decisionMark(service, model)} style={{ objectFit: 'contain', borderRadius: 4, background: '#f5f5f5' }} />
+    {picker}
+  </div>;
 }

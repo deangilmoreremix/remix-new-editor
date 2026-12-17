@@ -4,9 +4,35 @@ import type { TimelineCompositionProps } from '../editor/TimelineComposition';
 import { timelineDuration, type ProjectDoc, type TimelineState } from '../editor/types';
 import { resolveTimelineRenderPlan } from '../editor/sequenceGraph';
 import { webScaledExportDimensions, type ExportResolution } from './mediaSettings';
+import {
+  browserEncoderBitrate,
+  browserEncodingContentType,
+  browserHardwareAcceleration,
+  probeBrowserEncoder,
+  type BrowserHardwareAcceleration,
+  type VideoEncoderSupportProbe,
+} from './browserEncoderProbe';
 // The local renderer's per-frame budget, shared so both engines agree.
 import { DEFAULT_RENDER_TIMEOUT_MS } from '../../remotion/render-timeout.mjs';
-const DEFAULT_CAPABILITY_BITRATE_BPS = 12_000_000;
+import { withSoftwareVideoDecode } from '../media/softwareVideoDecode';
+
+/**
+ * Route notices, not errors: each is shown while the local renderer takes
+ * over. The WebCodecs detail behind them stays in the inspection issues and
+ * the console, where it helps diagnose the machine without reading like the
+ * export failed.
+ */
+export const BROWSER_ENCODER_UNSUPPORTED_REASON = '浏览器编码器不支持此导出规格';
+export const BROWSER_RENDER_INCOMPLETE_REASON = '浏览器快导未能完成';
+export const WINDOWS_MULTISTREAM_WEBCODECS_BLOCKER = 'Windows 上多个重叠视频的 WebCodecs 解码可能停滞，请使用本机渲染器';
+// Mediabunny's messages when WebCodecs refuses the encoder the render asked for.
+const ENCODER_REFUSED = /encoder configuration .* is not supported|VideoEncoder is not supported|cannot be encoded by this browser/i;
+// A hardware video decoder that runs out of output frames never errors, it just
+// stops: @remotion/media keeps ~8 decoded frames open and some GPU decoders cap
+// there on B-frame H.264, so the export froze at frame 8 forever. No progress
+// for this long hands the export to the server renderer instead.
+export const BROWSER_STALL_MS = 45_000;
+export const BROWSER_STALL_REASON = '浏览器快导卡住无进度';
 
 
 export type BrowserVideoCodec = 'h264' | 'vp8';
@@ -25,8 +51,11 @@ export interface BrowserExportOptions {
   videoBitrate?: number;
   signal?: AbortSignal;
   onProgress?: (progress: RenderMediaOnWebProgress) => void;
+  stallMs?: number;
   loadRenderer?: () => Promise<WebRendererModule>;
   loadComposition?: () => Promise<{ TimelineComposition: ComponentType<TimelineCompositionProps> }>;
+  /** Stands in for VideoEncoder.isConfigSupported; null means WebCodecs is missing. */
+  probeVideoEncoder?: VideoEncoderSupportProbe | null;
 }
 
 export type BrowserExportAttempt =
@@ -49,6 +78,12 @@ export function isAbortError(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'AbortError';
 }
 
+/** The neutral notice for a browser render that threw before the local renderer took over. */
+export function browserFallbackReason(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error ?? '');
+  return ENCODER_REFUSED.test(message) ? BROWSER_ENCODER_UNSUPPORTED_REASON : BROWSER_RENDER_INCOMPLETE_REASON;
+}
+
 /**
  * Decide whether a timeline can use the in-browser WebCodecs fast-export path.
  *
@@ -67,10 +102,70 @@ export function isAbortError(error: unknown): boolean {
  * Non-raster sources (svg/gif) and frame-rate retiming are handled separately by
  * `staticBrowserBlocker`.
  */
-export function browserTimelineBlocker(state: TimelineState, project?: ProjectDoc, timelineId?: string): string | null {
-  void state;
-  void project;
-  void timelineId;
+function hasOverlappingVideoSources(
+  state: { id?: string; items: TimelineState['items']; tracks?: TimelineState['tracks'] },
+  project?: ProjectDoc,
+): boolean {
+  const nestedTimelines = new Map(project?.timelines.map((timeline) => [timeline.id, timeline]) ?? []);
+  const intervals: Array<{ start: number; end: number }> = [];
+
+  const visit = (
+    timeline: { id?: string; items: TimelineState['items']; tracks?: TimelineState['tracks'] },
+    offset: number,
+    limit: number,
+    scale: number,
+    path: ReadonlySet<string>,
+  ) => {
+    for (const item of timeline.items) {
+      // A hidden track renders neither picture nor sound (TimelineComposition).
+      if (timeline.tracks?.[item.track]?.hidden === true) continue;
+      // Item frames are in this timeline's timebase; divide by `scale` to reach
+      // the root frame (nested sequences play at their playbackRate).
+      const start = offset + item.startFrame / scale;
+      const end = Math.min(limit, start + item.durationInFrames / scale);
+      if (end <= start) continue;
+      if (item.kind === 'video' && item.src) {
+        intervals.push({ start, end });
+      } else if (item.kind === 'sequence' && item.timelineId) {
+        const nested = nestedTimelines.get(item.timelineId);
+        if (nested && !path.has(nested.id)) {
+          // The child renders frame f at start + (f - srcInFrame) / playbackRate,
+          // and only [srcInFrame, srcInFrame + duration × rate) is visible.
+          const rate = Math.max(0.01, item.playbackRate ?? 1);
+          const srcIn = item.srcInFrame ?? 0;
+          visit(nested, start - srcIn / rate, end, rate, new Set([...path, nested.id]));
+        }
+      }
+    }
+  };
+
+  visit(state, 0, Number.POSITIVE_INFINITY, 1, state.id ? new Set([state.id]) : new Set<string>());
+  const events = intervals.flatMap(({ start, end }) => [
+    { frame: start, delta: 1 },
+    { frame: end, delta: -1 },
+  ]).sort((left, right) => left.frame - right.frame || left.delta - right.delta);
+  let active = 0;
+  for (const event of events) {
+    active += event.delta;
+    if (active > 1) return true;
+  }
+  return false;
+}
+
+function currentBrowserPlatform(): string {
+  return typeof window === 'undefined' ? '' : `${window.navigator.platform} ${window.navigator.userAgent}`;
+}
+
+export function browserTimelineBlocker(
+  state: TimelineState,
+  project?: ProjectDoc,
+  timelineId?: string,
+  platform = currentBrowserPlatform(),
+): string | null {
+  if (/windows|win(?:32|64)/i.test(platform)
+    && hasOverlappingVideoSources({ ...state, id: timelineId }, project)) {
+    return WINDOWS_MULTISTREAM_WEBCODECS_BLOCKER;
+  }
   return null;
 }
 
@@ -86,8 +181,11 @@ interface BrowserRenderConfig {
   renderer: WebRendererModule;
   container: 'mp4' | 'webm';
   audioCodec: 'aac' | 'opus';
+  width: number;
+  height: number;
   scale: number;
   videoBitrate: number | 'high';
+  hardwareAcceleration: BrowserHardwareAcceleration;
   issues: string[];
 }
 
@@ -121,7 +219,25 @@ async function loadBrowserRenderConfig(
   if (!capability.canRender) {
     return { status: 'unsupported', reason: issues[0] ?? '当前浏览器不支持此编码配置', issues };
   }
-  return { renderer, container, audioCodec, scale, videoBitrate: resolvedVideoBitrate, issues };
+  // canRenderMediaOnWeb only asks about a 1280x720 frame with no hardware
+  // preference, which passes wherever a software encoder exists. The render
+  // then asks for this size with prefer-hardware and throws when the GPU
+  // encoder is missing (disabled acceleration, GPU-crash fallback, VM/RDP).
+  // Asking that exact question first routes such machines to the local
+  // renderer before any frame is drawn.
+  const hardwareAcceleration = browserHardwareAcceleration(width, height);
+  const encoder = await probeBrowserEncoder(
+    { codec, width, height, videoBitrate: resolvedVideoBitrate, hardwareAcceleration },
+    options.probeVideoEncoder,
+  );
+  throwIfAborted(signal);
+  if (!encoder.supported) {
+    return { status: 'unsupported', reason: BROWSER_ENCODER_UNSUPPORTED_REASON, issues: [...issues, encoder.detail] };
+  }
+  return {
+    renderer, container, audioCodec, width, height, scale,
+    videoBitrate: resolvedVideoBitrate, hardwareAcceleration, issues,
+  };
 }
 function staticBrowserBlocker(
   options: BrowserExportOptions,
@@ -144,21 +260,24 @@ function staticBrowserBlocker(
   return blocker ? { status: 'unsupported', reason: blocker, issues: [blocker] } : null;
 }
 
-async function isBrowserEncodingPowerEfficient(options: BrowserExportOptions): Promise<boolean | undefined> {
+async function isBrowserEncodingPowerEfficient(
+  options: BrowserExportOptions,
+  config: BrowserRenderConfig,
+): Promise<boolean | undefined> {
   const capabilities = globalThis.navigator?.mediaCapabilities;
-  if (!capabilities?.encodingInfo) return undefined;
-  const { width, height } = browserScaledExportDimensions(options.state, options.resolution);
-  const contentType = options.codec === 'h264'
-    ? 'video/mp4; codecs="avc1.640028"'
-    : 'video/webm; codecs="vp8"';
+  if (!capabilities?.encodingInfo || options.codec === 'prores') return undefined;
+  const { width, height } = config;
+  const bitrate = browserEncoderBitrate(options.codec, width, height, config.videoBitrate);
   try {
+    // Chromium only answers type 'record' behind its MediaCapabilitiesEncodingInfo
+    // flag and rejects it otherwise; that lands in the catch below.
     const info = await capabilities.encodingInfo({
       type: 'record',
       video: {
-        contentType,
+        contentType: browserEncodingContentType(options.codec, { width, height, fps: options.fps, bitrate }),
         width,
         height,
-        bitrate: options.videoBitrate ?? DEFAULT_CAPABILITY_BITRATE_BPS,
+        bitrate,
         framerate: options.fps,
       },
     });
@@ -177,7 +296,7 @@ export async function inspectBrowserExport(options: BrowserExportOptions): Promi
   return {
     status: 'supported',
     issues: config.issues,
-    powerEfficient: await isBrowserEncodingPowerEfficient(options),
+    powerEfficient: await isBrowserEncodingPowerEfficient(options, config),
   };
 }
 
@@ -190,10 +309,18 @@ async function executeBrowserRender(
   // Invariant: loadBrowserRenderConfig rejected prores before any render config existed.
   if (codec === 'prores') throw new Error('prores must be rejected by loadBrowserRenderConfig');
   const props: TimelineCompositionProps = { state, project, timelineId, transparent: false, browserRenderer: true };
+  const stall = new AbortController();
+  const renderSignal = signal ? AbortSignal.any([signal, stall.signal]) : stall.signal;
+  let stallTimer: ReturnType<typeof setTimeout> | undefined;
+  const armStall = () => {
+    clearTimeout(stallTimer);
+    stallTimer = setTimeout(() => stall.abort(), options.stallMs ?? BROWSER_STALL_MS);
+  };
+  armStall();
   try {
     const { TimelineComposition } = await (options.loadComposition ?? (() => import('../editor/TimelineComposition')))();
     throwIfAborted(signal);
-    const renderWith = (hardwareAcceleration: 'prefer-hardware' | 'no-preference') => config.renderer.renderMediaOnWeb({
+    const result = await withSoftwareVideoDecode(() => config.renderer.renderMediaOnWeb({
       composition: {
         id: 'openchatcut-timeline-browser',
         component: TimelineComposition,
@@ -208,10 +335,11 @@ async function executeBrowserRender(
       videoCodec: codec,
       audioCodec: config.audioCodec,
       scale: config.scale,
-      signal,
-      onProgress,
-      hardwareAcceleration,
-      // Same Free License key the app's other web-renderer call sites pass; without it Remotion logs a licenseKey warning on every export.
+      signal: renderSignal,
+      onProgress: (progress) => { armStall(); onProgress?.(progress); },
+      // The value the capability probe already confirmed (browserHardwareAcceleration).
+      hardwareAcceleration: config.hardwareAcceleration,
+      // [smartvideo] Remotion Free License (companies of up to 3 people); without a key Remotion logs a licenseKey warning on every export.
       licenseKey: 'free-license',
       pageResponsiveness: 'medium',
       // Without this, @remotion/web-renderer falls back to Remotion's 30s
@@ -226,25 +354,18 @@ async function executeBrowserRender(
       videoBitrate: config.videoBitrate,
       audioBitrate: 'high',
       transparent: false,
-    });
-    let result: Awaited<ReturnType<typeof renderWith>>;
-    try {
-      result = await renderWith('prefer-hardware');
-    } catch (error) {
-      throwIfAborted(signal);
-      // canRenderMediaOnWeb passes on machines with only a software encoder, but 'prefer-hardware' then throws at the first frame
-      // ("This specific encoder configuration ... is not supported"). Retry once letting the browser pick the encoder instead of
-      // dropping a browser-capable export to the server.
-      if (!/encoder configuration .* is not supported/i.test(error instanceof Error ? error.message : String(error))) throw error;
-      result = await renderWith('no-preference');
-    }
+    }));
+    clearTimeout(stallTimer);
     throwIfAborted(signal);
     const blob = await result.getBlob();
     throwIfAborted(signal);
     return { status: 'rendered', blob, issues: config.issues };
   } catch (error) {
     throwIfAborted(signal);
+    if (stall.signal.aborted) throw new Error(BROWSER_STALL_REASON);
     throw error;
+  } finally {
+    clearTimeout(stallTimer);
   }
 }
 

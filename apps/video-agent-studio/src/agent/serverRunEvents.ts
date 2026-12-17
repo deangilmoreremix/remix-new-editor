@@ -1,6 +1,9 @@
+import { t } from '../i18n/locale';
 import type { DisplayMessage } from './agent-session';
 import type { AgentContextUsage } from './context-compaction';
+import { contextOverflowGuidance } from './context-overflow-guidance';
 import type { ServerRunEventStream } from './serverRunFetchEventStream';
+import { parseToolFailures, toolFailureNoteText } from './toolFailureNote';
 
 export type ServerRunTerminalStatus = 'awaiting_user' | 'completed' | 'failed' | 'cancelled';
 export type ServerRunEventCommit = 'committed' | 'replayed' | 'ignored' | 'failed';
@@ -180,8 +183,54 @@ function bindCompletionEvents(
       handlers.appendMessage({ role: 'continue', text: String(data.turns) });
     });
   });
+  source.addEventListener('tool-failures', (event) => {
+    const data = eventData(event);
+    if (!objectRecord(data)) return;
+    const text = toolFailureNoteText(parseToolFailures(data.failures));
+    if (!text) return;
+    handleCommit(commitEvent(event, handlers), runId, handlers, () => {
+      handlers.appendMessage({ role: 'note', text });
+    });
+  });
 }
 
+
+function ralphStopText(reason: unknown): string {
+  switch (reason) {
+    case 'stop-marker': return t('收到结束标记 STOP.');
+    case 'tool-failure': return t('工具调用失败。');
+    case 'confirmation-required': return t('需要用户确认。');
+    case 'max-iterations': return t('达到迭代上限。');
+    case 'no-tool-progress': return t('本轮没有新的工具调用。');
+    default: return String(reason ?? '');
+  }
+}
+
+/** Server-owned Ralph progress: commit the cursor and surface a compact chat note at state changes. */
+function bindRalphEvents(
+  source: ServerRunEventStream,
+  runId: string,
+  handlers: ServerRunEventHandlers,
+): void {
+  source.addEventListener('ralph', (event) => {
+    if (!handlers.enabled()) return;
+    const data = eventData(event);
+    if (!objectRecord(data)) return;
+    handleCommit(commitEvent(event, handlers), runId, handlers, () => {
+      const iteration = typeof data.iteration === 'number' ? data.iteration : 0;
+      const maxIterations = typeof data.maxIterations === 'number' ? data.maxIterations : 0;
+      if (data.event === 'continued') {
+        handlers.appendMessage({ role: 'note', text: t('Ralph 循环 {iteration}/{max}：自动继续下一步。', { iteration, max: maxIterations }) });
+      } else if (data.event === 'stopped') {
+        handlers.appendMessage({ role: 'note', text: t('Ralph 循环已停止：{reason}', { reason: ralphStopText(data.stopReason) }) });
+      } else if (data.event === 'paused') {
+        handlers.appendMessage({ role: 'note', text: t('Ralph 循环已挂起：等待用户回答后自动继续。') });
+      } else if (data.event === 'resumed' && iteration > 0) {
+        handlers.appendMessage({ role: 'note', text: t('Ralph 循环已恢复：已自动继续 {iteration}/{max} 次。', { iteration, max: maxIterations }) });
+      }
+    });
+  });
+}
 function bindContextUsage(
   source: ServerRunEventStream,
   handlers: ServerRunEventHandlers,
@@ -206,7 +255,7 @@ function bindErrorEvent(
       handlers.transportError(source, runId);
       return;
     }
-    handlers.appendMessage({ role: 'error', text: data.message });
+    handlers.appendMessage({ role: 'error', text: contextOverflowGuidance(data.message) ?? data.message });
     handleCommit(commitEvent(event, handlers), runId, handlers);
   });
 }
@@ -220,6 +269,7 @@ export function bindServerRunEvents(
   bindTextEvents(source, runId, handlers);
   bindToolRequest(source, runId, handlers);
   bindCompletionEvents(source, runId, handlers);
+  bindRalphEvents(source, runId, handlers);
   bindContextUsage(source, handlers);
   bindErrorEvent(source, runId, handlers);
   source.onopen = handlers.opened;

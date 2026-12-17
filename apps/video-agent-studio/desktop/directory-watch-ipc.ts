@@ -15,11 +15,11 @@ import {
   normalizeDirectoryImportHashes,
 } from '../shared/directory-import.ts';
 import { assertTrustedDesktopSenderUrl } from './page-origin.ts';
-import { canonicalCurrentUploadDirectory } from './directory-watch-import.ts';
+import { canonicalCurrentUploadDirectory } from '../server/directory-watch-import.ts';
 import {
   DirectoryWatchSession,
   type DirectoryWatchSessionOptions,
-} from './directory-watch.ts';
+} from '../server/directory-watch.ts';
 import {
   DirectoryWatchController,
   type DirectoryWatchSender,
@@ -62,6 +62,11 @@ export function installDirectoryWatchIpc(trustedOrigin: string): DirectoryWatchC
       'start',
       () => controller.start(event.sender, projectId, normalizedHashes),
     );
+  });
+  ipcMain.handle(DIRECTORY_IMPORT_CHANNELS.cancelStart, async (event, projectId: unknown) => {
+    assertTrustedDesktopSenderUrl(event.senderFrame?.url ?? '', trustedOrigin);
+    if (!isDirectoryImportProjectId(projectId)) throw new Error('invalid directory watch cancellation');
+    await invokeDirectoryWatch('stop', () => controller.cancelStart(event.sender, projectId));
   });
   ipcMain.handle(DIRECTORY_IMPORT_CHANNELS.activate, async (event, watchId: unknown) => {
     assertTrustedDesktopSenderUrl(event.senderFrame?.url ?? '', trustedOrigin);

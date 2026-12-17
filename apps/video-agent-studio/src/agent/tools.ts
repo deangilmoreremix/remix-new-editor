@@ -23,8 +23,10 @@ import { PLACE_GRAPHICS_TOOL_NAMES, PLACE_GRAPHICS_TOOL_SCHEMAS } from './tools/
 import { SHADER_TOOL_NAMES, SHADER_TOOL_SCHEMAS } from './tools/schemas/shader-tools';
 import { HIGHLIGHT_TOOL_NAMES, HIGHLIGHT_TOOL_SCHEMAS } from './tools/schemas/highlight-tool';
 import { REFRAME_TOOL_NAMES, REFRAME_TOOL_SCHEMAS } from './tools/schemas/reframe-tools';
+import { OBJECT_TRACKING_TOOL_NAMES, OBJECT_TRACKING_TOOL_SCHEMAS } from './tools/schemas/object-tracking';
 import { EXPORT_TOOL_NAMES, EXPORT_TOOL_SCHEMAS } from './tools/schemas/export-tools';
 import { EXPORT_QA_TOOL_NAMES, EXPORT_QA_TOOL_SCHEMAS } from './tools/schemas/export-qa-tools';
+import { PUBLISH_TOOL_NAMES, PUBLISH_TOOL_SCHEMAS } from './tools/schemas/publish-tools';
 import { TEMPLATE_TOOL_NAMES, TEMPLATE_TOOL_SCHEMAS } from './tools/schemas/template-tools';
 import { LOUDNESS_TOOL_NAMES, LOUDNESS_TOOL_SCHEMAS } from './tools/schemas/loudness-tools';
 import { ISOLATE_VOICE_TOOL_NAMES, ISOLATE_VOICE_TOOL_SCHEMAS } from './tools/schemas/isolate-voice-tools';
@@ -48,6 +50,7 @@ import { PLUGIN_SKILL_TOOL_NAMES, PLUGIN_SKILL_TOOL_SCHEMAS } from './tools/sche
 import { RUN_CODE_TOOL_NAMES, RUN_CODE_TOOL_SCHEMAS } from './tools/schemas/run-code-tools';
 import { PROBE_TOOL_NAMES, PROBE_TOOL_SCHEMAS } from './tools/schemas/probe-tools';
 import { MULTICAM_TOOL_NAMES, MULTICAM_TOOL_SCHEMAS } from './tools/schemas/multicam-tools';
+import { LOCAL_TEXT_TOOL_NAMES, LOCAL_TEXT_TOOL_SCHEMAS } from './tools/schemas/local-text-tools';
 import { UNDO_TOOL_NAMES, UNDO_TOOL_SCHEMAS } from './tools/schemas/undo-tools';
 import { VERSION_TOOL_NAMES, VERSION_TOOL_SCHEMAS } from './tools/schemas/version-tools';
 import { LAYOUT_TOOL_NAMES, LAYOUT_TOOL_SCHEMAS } from './tools/schemas/layout-tools';
@@ -66,7 +69,7 @@ import {
 import {
   TIMELINE_IMPORT_TOOL_NAMES,
   TIMELINE_IMPORT_TOOL_SCHEMAS,
-} from './tools/timeline-import-tools';
+} from './tools/schemas/timeline-import-tools';
 import { withProgressTargets } from './tools/schemas/progress';
 import {
   AGENT_RUNTIME_TOOL_NAMES,
@@ -117,10 +120,14 @@ export const TOOL_SCHEMAS: AgentToolSchema[] = [
   ...HIGHLIGHT_TOOL_SCHEMAS,
   // Auto reframe: sample frames → detect subject focus → setReframeKeyframe through the existing render path.
   ...REFRAME_TOOL_SCHEMAS,
+  // SAM 3.1 object tracking: per-frame normalized boxes (and optional reframe keyframes from a tracked object).
+  ...OBJECT_TRACKING_TOOL_SCHEMAS,
   // Async render jobs: submit_render_job enqueues a long render and track_export polls progress/results.
   ...EXPORT_TOOL_SCHEMAS,
   // Export QA: streams, duration, black/still frames, silence, peaks, and evidence frames around edit points.
   ...EXPORT_QA_TOOL_SCHEMAS,
+  // Social publishing: publish_to_social previews, then uploads a finished render via Upload-Post after user confirmation.
+  ...PUBLISH_TOOL_SCHEMAS,
   // Project templates: manage_template get/list_assets/apply installs a bundled MG and design style set.
   ...TEMPLATE_TOOL_SCHEMAS,
   // Loudness normalization: offline WebAudio analysis → per-clip gain through setItemVolume.
@@ -184,6 +191,7 @@ export const TOOL_SCHEMAS: AgentToolSchema[] = [
   // Cached Beat This + CLAP inspection, deterministic rhythm edit planning, and one-batch video splitting.
   ...MUSIC_INTELLIGENCE_TOOL_SCHEMAS,
   ...AGENT_PATH_IMPORT_SCHEMAS,
+  ...LOCAL_TEXT_TOOL_SCHEMAS,
   ...TIMELINE_IMPORT_TOOL_SCHEMAS,
   // Optional advisory review of multi-scene plans; it has no runtime enforcement role.
   ...SCENE_QUALITY_TOOL_SCHEMAS,
@@ -224,7 +232,12 @@ const EXECUTOR_GROUPS: ReadonlyArray<readonly [ReadonlySet<string>, ToolExecutor
   [TRACK_TOOL_NAMES, async () => (await import('./tools/track-tools')).execTrackTool],
   [MEDIA_POOL_TOOL_NAMES, async () => (await import('./tools/media-pool-tools')).execMediaPoolTool],
   [SCRIPT_TOOL_NAMES, async () => (await import('./tools/script-tools')).execScriptTool],
-  [FRAMES_TOOL_NAMES, async () => (await import('./tools/frames-tool')).execFramesTool],
+  [FRAMES_TOOL_NAMES, async () => async (name, args, ctx) => {
+    if (typeof args.audioReadTicket === 'string') {
+      return (await import('./tools/listening')).resolveAudioTarget(name, args, ctx);
+    }
+    return (await import('./tools/frames-tool')).execFramesTool(name, args, ctx);
+  }],
   [SCENE_DETECTION_TOOL_NAMES, async () => (await import('./tools/scene-detection-tools')).execSceneDetectionTool],
   [GENERATE_TOOL_NAMES, async () => (await import('./tools/generate-tools')).execGenerateTool],
   [LIBRARY_TOOL_NAMES, async () => (await import('./tools/library-tools')).execLibraryTool],
@@ -238,8 +251,10 @@ const EXECUTOR_GROUPS: ReadonlyArray<readonly [ReadonlySet<string>, ToolExecutor
   [SHADER_TOOL_NAMES, async () => (await import('./tools/shader-tools')).execShaderTool],
   [HIGHLIGHT_TOOL_NAMES, async () => (await import('./tools/highlight-tool')).execHighlightTool],
   [REFRAME_TOOL_NAMES, async () => (await import('./tools/reframe-tools')).execReframeTool],
+  [OBJECT_TRACKING_TOOL_NAMES, async () => (await import('./tools/object-tracking-tools')).execObjectTrackingTool],
   [EXPORT_TOOL_NAMES, async () => (await import('./tools/export-tools')).execExportTool],
   [EXPORT_QA_TOOL_NAMES, async () => (await import('./tools/export-qa-tools')).execExportQaTool],
+  [PUBLISH_TOOL_NAMES, async () => (await import('./tools/publish-tools')).execPublishTool],
   [TEMPLATE_TOOL_NAMES, async () => (await import('./tools/template-tools')).execTemplateTool],
   [LOUDNESS_TOOL_NAMES, async () => (await import('./tools/loudness-tools')).execLoudnessTool],
   [ISOLATE_VOICE_TOOL_NAMES, async () => (await import('./tools/isolate-voice-tools')).execIsolateVoiceTool],
@@ -279,6 +294,7 @@ const EXECUTOR_GROUPS: ReadonlyArray<readonly [ReadonlySet<string>, ToolExecutor
   [AGENT_PATH_IMPORT_TOOL_NAMES, async () => (
     await import('./tools/agent-path-import-tools')
   ).execAgentPathImportTool],
+  [LOCAL_TEXT_TOOL_NAMES, async () => (await import('./tools/local-text-tools')).execLocalTextTool],
   [TIMELINE_IMPORT_TOOL_NAMES, async () => (
     await import('./tools/timeline-import-tools')
   ).execTimelineImportTool],
@@ -311,5 +327,5 @@ export async function executeTool(
   const loadExecutor = EXECUTOR_BY_NAME.get(name);
   if (loadExecutor) return (await loadExecutor())(name, args, ctx, harness);
   const { execCoreTool } = await import('./tools/core-tools');
-  return execCoreTool(name, args, ctx, searchCatalog);
+  return execCoreTool(name, args, ctx, searchCatalog, harness?.signal);
 }

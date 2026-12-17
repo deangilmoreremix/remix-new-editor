@@ -1,3 +1,5 @@
+import { generateFalVideo } from './fal-client.ts';
+import { getKey } from '../keystore.ts';
 import { proxyDispatcher } from '../outbound-proxy.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
@@ -18,15 +20,20 @@ import {
   providerMediaUrl,
   ServerReferencePreflightError,
 } from './video-media.ts';
+import { generateGeminiOmniVideo, geminiOmniResultFetch } from './gemini-omni-video-provider.ts';
 import { generateGrokVideo } from './grok-video-provider.ts';
+import { hailuoRequestBody } from './minimax-video.ts';
+import { generateOfoxVideo } from './ofox-video-provider.ts';
+import { generateAgnesVideo } from './agnes-video-provider.ts';
+export { agnesVideoRetrieveUrl } from './agnes-video-provider.ts';
 import { saveVideoResults } from './video-result-save.ts';
+import { getFalVideoEditModel } from '../../shared/fal-video-edit-models.ts';
 import {
-  hailuoApiResolution, seedanceApiResolution, validateVideoRequest, videoSeconds,
+  seedanceApiResolution, validateVideoRequest, validateSavedVideoRequest, videoSeconds,
   type KlingVideoReferType, type ValidVideoRequest, type VideoRequest,
 } from './video-validation.ts';
 export { hailuoApiResolution, seedanceApiResolution, validateVideoRequest } from './video-validation.ts';
-// Proxy-aware fetch: attaches the configured outbound proxy (keystore
-// PROXY_URL or HTTPS_PROXY/HTTP_PROXY env) via undici dispatcher.
+// Attach the configured outbound proxy through undici.
 type FetchInit = Parameters<typeof fetch>[1] & { dispatcher?: unknown };
 const fetchWithProxy = (url: RequestInfo | URL, init?: FetchInit): Promise<Response> =>
   fetch(url, { ...init, dispatcher: proxyDispatcher() } as RequestInit);
@@ -49,6 +56,15 @@ interface VideoOptions {
   xaiBaseUrl: string;
   xaiApiKey: string;
   xaiVideoModel: string;
+  ofoxBaseUrl: string;
+  ofoxApiKey: string;
+  ofoxVideoModel: string;
+  agnesBaseUrl: string;
+  agnesApiKey: string;
+  agnesVideoModel: string;
+  geminiBaseUrl: string;
+  geminiApiKey: string;
+  geminiOmniVideoModel: string;
 }
 
 async function readJson(req: IncomingMessage): Promise<VideoRequest> {
@@ -72,14 +88,15 @@ function sendJson(res: ServerResponse, status: number, body: unknown) {
 async function providerError(response: Response): Promise<string> {
   const text = await response.text();
   try {
-    const data = JSON.parse(text) as { message?: string; error?: { message?: string }; code?: number };
-    return data.error?.message ?? data.message ?? `video provider failed (${data.code ?? response.status})`;
+    const data = JSON.parse(text) as { message?: string; detail?: unknown; error?: { message?: string }; code?: number };
+    const detail = data.detail == null ? undefined
+      : typeof data.detail === 'string' ? data.detail
+        : JSON.stringify(data.detail).slice(0, 300);
+    return data.error?.message ?? data.message ?? detail ?? `video provider failed (${data.code ?? response.status})`;
   } catch {
     return text.slice(0, 300) || `video provider failed (${response.status})`;
   }
 }
-
-const validate = validateVideoRequest;
 
 async function requestJson(url: string, init: RequestInit): Promise<Record<string, unknown>> {
   const response = await fetchWithProxy(url, init);
@@ -95,6 +112,28 @@ interface SeedanceResult { videoUrl: string; lastFrameUrl?: string }
 
 export function expectedVideoResultCount(input: Pick<ValidVideoRequest, 'model' | 'returnLastFrame'>): number {
   return (input.model === 'seedance2' || input.model === 'byteplus') && input.returnLastFrame ? 2 : 1;
+}
+
+/** New generated assets carry non-destructive derivation metadata on the media asset. */
+export function videoEditAssetProps(input: ValidVideoRequest): Record<string, unknown> | undefined {
+  if (input.model !== 'fal' || input.mode !== 'edit' || !input.falModel) return undefined;
+  const model = getFalVideoEditModel(input.falModel);
+  if (!model) return undefined;
+  const source = input.editSource;
+  const roundSeconds = (value: number) => Number(value.toFixed(6));
+  const derivedFrom = {
+    kind: 'video-edit',
+    provider: 'fal',
+    model: input.falModel,
+    endpoint: model.endpoint,
+    prompt: input.prompt,
+    ...((source?.assetId ?? input.sourceAssetId) ? { sourceAssetId: source?.assetId ?? input.sourceAssetId } : {}),
+    ...((source?.clipId ?? input.sourceClipId) ? { sourceClipId: source?.clipId ?? input.sourceClipId } : {}),
+    ...(source?.startSeconds !== undefined ? { sourceStartSeconds: roundSeconds(source.startSeconds) } : {}),
+    ...(source?.endSeconds !== undefined ? { sourceEndSeconds: roundSeconds(source.endSeconds) } : {}),
+    ...(input.keepAudio !== undefined ? { keepAudio: input.keepAudio } : {}),
+  };
+  return { openchatcutDerivedFrom: derivedFrom };
 }
 
 export function seedanceRequestBody(
@@ -289,63 +328,6 @@ function hailuoFileId(raw: string): string {
   return match[1];
 }
 
-/** MiniMax S2V-01 subject-reference path (face/subject lock). Configured via MINIMAX_VIDEO_MODEL. */
-export function isMinimaxSubjectModel(modelName: string): boolean {
-  return /s2v/i.test(modelName);
-}
-
-type MinimaxVideoFamily = 'subject' | 'hailuo02' | 'hailuo23' | 'hailuo23-fast' | 'legacy-t2v' | 'legacy-i2v';
-
-function minimaxVideoFamily(modelName: string): MinimaxVideoFamily {
-  if (/^s2v-01$/i.test(modelName)) return 'subject';
-  if (/hailuo-2\.3-fast/i.test(modelName)) return 'hailuo23-fast';
-  if (/hailuo-2\.3/i.test(modelName)) return 'hailuo23';
-  if (/hailuo-02/i.test(modelName)) return 'hailuo02';
-  if (/^t2v-01(?:-director)?$/i.test(modelName)) return 'legacy-t2v';
-  if (/^i2v-01(?:-director|-live)?$/i.test(modelName)) return 'legacy-i2v';
-  throw new Error(`unsupported MiniMax video model: ${modelName}`);
-}
-
-export function validateMinimaxVideoMode(input: ValidVideoRequest, modelName: string): MinimaxVideoFamily {
-  const family = minimaxVideoFamily(modelName);
-  if (family === 'subject') {
-    if (!input.firstFramePath) throw new Error('MiniMax S2V subject-reference requires firstFrame (subject/face image)');
-    if (input.lastFramePath) throw new Error('MiniMax S2V subject-reference does not support lastFrame');
-    if (input.durationSpecified || input.resolution) throw new Error('MiniMax S2V does not accept durationSeconds or resolution');
-    if (input.fastPretreatment !== undefined) throw new Error('MiniMax S2V does not accept fastPretreatment');
-  }
-  if (family === 'hailuo23-fast' && !input.firstFramePath) throw new Error('MiniMax-Hailuo-2.3-Fast is image-to-video only and requires firstFrame');
-  if (input.lastFramePath && family !== 'hailuo02') throw new Error('MiniMax first-and-last-frame mode requires MiniMax-Hailuo-02');
-  if (input.lastFramePath && input.fastPretreatment !== undefined) throw new Error('MiniMax first-and-last-frame mode does not accept fastPretreatment');
-  if (input.resolution === '512p' && family !== 'hailuo02') throw new Error('hailuo 512p requires the MiniMax-Hailuo-02 model');
-  const legacy = family === 'legacy-t2v' || family === 'legacy-i2v';
-  if (legacy && (input.durationSeconds !== 6 || (input.resolution && input.resolution !== '720p'))) throw new Error('legacy MiniMax video models support 6s at 720p only');
-  if (legacy && input.fastPretreatment !== undefined) throw new Error('legacy MiniMax video models do not accept fastPretreatment');
-  if (family === 'legacy-t2v' && input.firstFramePath) throw new Error(`${modelName} is text-to-video only`);
-  if (family === 'legacy-i2v' && !input.firstFramePath) throw new Error(`${modelName} is image-to-video only and requires firstFrame`);
-  return family;
-}
-
-export function hailuoRequestBody(
-  input: ValidVideoRequest, modelName: string, firstFrameImage?: string, lastFrameImage?: string,
-): Record<string, unknown> {
-  const family = validateMinimaxVideoMode(input, modelName);
-  const body: Record<string, unknown> = { model: modelName, prompt: input.prompt, prompt_optimizer: input.promptOptimizer !== false };
-  if (family === 'subject') {
-    if (!firstFrameImage) throw new Error('MiniMax S2V firstFrame could not be resolved');
-    body.subject_reference = [{ type: 'character', image: [firstFrameImage] }];
-    return body;
-  }
-  if (input.firstFramePath && !firstFrameImage) throw new Error('MiniMax firstFrame could not be resolved');
-  if (input.lastFramePath && !lastFrameImage) throw new Error('MiniMax lastFrame could not be resolved');
-  body.duration = input.durationSeconds;
-  body.resolution = family.startsWith('legacy-') ? '720P' : hailuoApiResolution(input.resolution);
-  if (firstFrameImage) body.first_frame_image = firstFrameImage;
-  if (lastFrameImage) body.last_frame_image = lastFrameImage;
-  if (input.fastPretreatment === true) body.fast_pretreatment = true;
-  return body;
-}
-
 async function generateHailuo(
   input: ValidVideoRequest,
   options: VideoOptions,
@@ -395,7 +377,9 @@ async function runVideoOperation(
   const checkpoint = generationResultCheckpoint(storedResultUrls, expectedResultCount, providerTaskId);
   let urls = checkpoint.urls;
   if (!checkpoint.complete) {
-    if (input.model === 'seedance2' || input.model === 'byteplus') {
+    if (providerTaskId?.startsWith('fal:') || (!providerTaskId && input.model === 'fal')) {
+      urls = requireGenerationResultUrls([await generateFalVideo(input, registerProviderTask, providerTaskId)], expectedResultCount);
+    } else if (input.model === 'seedance2' || input.model === 'byteplus') {
       const generated = await generateSeedance(input, seedanceConfig(input.model, options), registerProviderTask, providerTaskId);
       if (input.returnLastFrame && !generated.lastFrameUrl) {
         throw new IncompleteGenerationResultError(expectedResultCount, 1);
@@ -405,35 +389,46 @@ async function runVideoOperation(
         expectedResultCount,
       );
     } else {
-      const url = input.model === 'grok-imagine-video'
-        ? await generateGrokVideo(input, options, registerProviderTask, providerTaskId)
-        : input.model === 'kling'
-          ? await generateKling(input, options, registerProviderTask, providerTaskId)
-          : await generateHailuo(input, options, registerProviderTask, providerTaskId);
+      const url = input.model === 'gemini-omni'
+        ? await generateGeminiOmniVideo(input, options, registerProviderTask, providerTaskId)
+        : input.model === 'grok-imagine-video'
+          ? await generateGrokVideo(input, options, registerProviderTask, providerTaskId)
+          : input.model === 'ofox'
+            ? await generateOfoxVideo(input, options, registerProviderTask, providerTaskId)
+            : input.model === 'agnes-video'
+              ? await generateAgnesVideo(input, options, registerProviderTask, providerTaskId)
+              : input.model === 'kling'
+                ? await generateKling(input, options, registerProviderTask, providerTaskId)
+                : await generateHailuo(input, options, registerProviderTask, providerTaskId);
       urls = requireGenerationResultUrls([url], expectedResultCount);
     }
   }
   urls = requireGenerationResultUrls(urls, expectedResultCount);
-  const resultFetch = input.model === 'grok-imagine-video' ? fetchWithProxy : undefined;
+  const resultFetch = input.model === 'gemini-omni'
+    ? geminiOmniResultFetch(options)
+    : input.model === 'grok-imagine-video' || input.model === 'ofox' || input.model === 'agnes-video'
+      ? fetchWithProxy
+      : undefined;
   const download = () => saveVideoResults(
     operationId,
     name,
     urls[0],
     (input.model === 'seedance2' || input.model === 'byteplus') && input.returnLastFrame ? urls[1] : undefined,
     resultFetch,
+    videoEditAssetProps(input),
   );
   for (const [index, url] of urls.entries()) await registerDownload(url, download, index);
   return download();
 }
 export function videoGenerationPlugin(options: VideoOptions): Plugin {
-  for (const provider of ['seedance2', 'kling', 'hailuo', 'byteplus', 'grok-imagine-video'] as const) {
+  for (const provider of ['seedance2', 'kling', 'hailuo', 'byteplus', 'grok-imagine-video', 'ofox', 'agnes-video', 'fal', 'gemini-omni'] as const) {
     registerGenerationJobResumer('submit_video', provider, async (
       snapshot: GenerationJobSnapshot,
       _update,
       registerDownload,
       registerProviderTask,
     ) => {
-      const input = validate(snapshot.params as VideoRequest);
+      const input = validateSavedVideoRequest(snapshot.params as VideoRequest);
       const name = snapshot.label
         || String(input.name ?? '').trim()
         || `Video · ${(input.prompt || input.multiPrompts?.[0]?.prompt || input.model).slice(0, 36)}`;
@@ -456,7 +451,13 @@ export function videoGenerationPlugin(options: VideoOptions): Plugin {
         if (req.method !== 'POST') { sendJson(res, 405, { error: 'method not allowed — use POST' }); return; }
         try {
           const raw = await readJson(req);
-          const input = validate(await materializeVideoReferences(raw));
+          if (raw.model === 'fal' && !raw.falModel && raw.mode !== 'edit') raw.falModel = getKey('FAL_VIDEO_MODEL').trim() || undefined;
+          const input = validateVideoRequest(await materializeVideoReferences(raw));
+          // Persist the resolved choice so settings changes cannot redirect a retry.
+          if (input.model === 'fal') raw.falModel = input.falModel;
+          if (input.model === 'fal' && input.mode === 'edit' && !getKey('FAL_KEY').trim()) {
+            throw new Error('Fal is not configured. Set FAL_KEY in .env.local and restart.');
+          }
           const name = String(input.name ?? '').trim() || `Video · ${(input.prompt || input.multiPrompts?.[0]?.prompt || input.model).slice(0, 36)}`;
           const submitArgs = Object.fromEntries(Object.entries(raw).filter(([key]) => key !== 'operationId'));
           const submission = await createGenerationJob(
