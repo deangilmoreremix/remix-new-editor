@@ -15,6 +15,8 @@ export function exportModel(report) {
     overall: report.overall,
     grade: report.grade,
     partial: Boolean(report.partial),
+    // Said the same way in every file: a score that leaves out checks the browser could not run must not look complete.
+    provisionalNote: report.partial ? `${(Array.isArray(report.missing) ? report.missing : []).map((x) => cut(x && x.title, 60)).filter(Boolean).join(' and ') || 'Some checks'} could not be measured, so this score covers the other checks only.` : '',
     counts: report.counts || { fail: 0, warn: 0 },
     headline: cut(s.headline, 600),
     narrative: s.narrative && s.narrative.text ? String(s.narrative.text).slice(0, 2000) : '',

@@ -164,6 +164,28 @@ describe('Word, PowerPoint and Excel files', () => {
     assert.equal(ws.getCell('B14').value.result, expect.yearly);
   });
 
+  it('every file says so when the score is provisional, and says nothing extra when it is not', async () => {
+    const partial = { ...report, partial: true, missing: [{ id: 'performance', title: 'Speed' }, { id: 'visual', title: 'Look and mobile' }] };
+    const note = /Speed and Look and mobile could not be measured, so this score covers the other checks only\./;
+    assert.match(exportModel(partial).provisionalNote, note);
+    assert.equal(exportModel(report).provisionalNote, '');
+    const word = await zipText(await docxBuffer(partial, {}), 'word/document.xml');
+    assert.match(word, note);
+    assert.ok(word.includes('(provisional)'));
+    const deck = await JSZip.loadAsync(await pptxBuffer(partial, {}));
+    const title = await deck.file('ppt/slides/slide1.xml').async('string');
+    assert.match(title, note);
+    assert.ok(title.includes('(provisional)'), 'the grade on the title slide is labelled');
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(await xlsxBuffer(partial));
+    const cells = []; wb.getWorksheet('Summary').eachRow((row) => row.eachCell((c) => cells.push(String(c.value))));
+    assert.ok(cells.some((v) => note.test(v)), 'the workbook summary carries the note');
+    assert.ok(cells.some((v) => /\(provisional\)$/.test(v)), 'and labels the grade');
+    // A fully measured report carries no qualification in any file.
+    assert.doesNotMatch(await zipText(await docxBuffer(report, {}), 'word/document.xml'), /provisional|could not be measured, so this score/);
+    assert.doesNotMatch(await (await JSZip.loadAsync(await pptxBuffer(report, {}))).file('ppt/slides/slide1.xml').async('string'), /provisional/);
+  });
+
   it('files still build for a report with no screenshots, no summary text and no competitors', async () => {
     const bare = { ...report, categories: report.categories.filter((c) => c.id !== 'footprint'), screenshots: [], summary: undefined, priorityFixes: [] };
     for (const f of [() => docxBuffer(bare, {}), () => pptxBuffer(bare, {}), () => xlsxBuffer(bare)]) assert.equal((await f()).subarray(0, 2).toString(), 'PK');

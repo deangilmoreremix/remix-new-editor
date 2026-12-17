@@ -41,7 +41,8 @@ export async function pptxBuffer(report, images = {}) {
   txt(s, `${m.counts.fail} problems and ${m.counts.warn} improvements found`, { x: 0.6, y: 3.7, w: 8.6, h: 0.5, fontSize: 18 });
   s.addShape(pptx.ShapeType.ellipse, { x: 9.6, y: 1.7, w: 3, h: 3, fill: { color: BRAND.card }, line: { color: toneColor(m.overall), width: 8 } });
   txt(s, m.overall === null ? '–' : String(m.overall), { x: 9.6, y: 2.2, w: 3, h: 1.3, fontSize: 66, bold: true, align: 'center', color: toneColor(m.overall) });
-  txt(s, m.overall === null ? 'not scored' : `Grade ${m.grade}`, { x: 9.6, y: 3.5, w: 3, h: 0.5, fontSize: 18, align: 'center', color: BRAND.muted });
+  txt(s, m.overall === null ? 'not scored' : `Grade ${m.grade}${m.partial ? ' (provisional)' : ''}`, { x: 9.6, y: 3.5, w: 3, h: 0.5, fontSize: 18, align: 'center', color: BRAND.muted });
+  if (m.provisionalNote) txt(s, m.provisionalNote, { x: 9.2, y: 4.9, w: 3.8, h: 0.9, fontSize: 12, align: 'center', color: BRAND.ok, valign: 'top', fit: 'shrink' });
 
   // 2. In plain English
   s = frame(pptx, 'In plain English');

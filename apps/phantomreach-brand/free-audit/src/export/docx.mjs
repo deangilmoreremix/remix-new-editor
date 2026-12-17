@@ -33,6 +33,7 @@ export async function docxBuffer(report, images = {}) {
     run(m.overall === null ? '  No score  ' : `  ${m.overall} / 100  `, { bold: true, size: 44, color: '000000' }),
     run(m.overall === null ? '' : `  Grade ${m.grade}${m.partial ? ' (provisional)' : ''}  `, { bold: true, size: 28, color: '000000' }),
   ] }));
+  if (m.provisionalNote) kids.push(para([run(m.provisionalNote, { bold: true, color: '92400E', size: 20 })]));
   kids.push(para(`${m.counts.fail} problems and ${m.counts.warn} improvements found.`));
 
   kids.push(h('In plain English'));

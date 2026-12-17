@@ -27,7 +27,8 @@ export async function xlsxBuffer(report, roiInputs) {
 
   const summary = sheet(wb, 'Summary', [['Item', 26], ['Value', 90]], [
     ['Site', m.host], ['Address', m.url], ['Audited', m.date],
-    ['Score', m.overall === null ? 'not scored' : m.overall], ['Grade', m.grade || ''],
+    ['Score', m.overall === null ? 'not scored' : m.overall], ['Grade', `${m.grade || ''}${m.partial && m.grade ? ' (provisional)' : ''}`],
+    ...(m.provisionalNote ? [['Note', m.provisionalNote]] : []),
     ['Problems', m.counts.fail], ['Improvements', m.counts.warn],
     ['In plain English', m.headline], ...(m.narrative ? [['Written summary', m.narrative]] : []),
     ...m.proposal.map((t, i) => [i === 0 ? 'Proposal outline' : '', t]),
