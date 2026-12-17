@@ -46,8 +46,8 @@
       "name": "director-backend", "kind": "service", "deployable": true,
       "source": "apps/director/beam/app.py", "deployCmd": "scripts/deploy-beam.sh director-backend",
       "watch": ["apps/director/"],
-      "desired": { "tier": "performance", "cpu": 1, "memoryGiB": 2, "keepWarm": 600, "minContainers": 0 },
-      "candidate": { "tier": "shared", "keepWarm": 120 }
+      "desired": { "tier": "shared", "cpu": 1, "memoryGiB": 2, "minContainers": 0 },
+      "note": "Source now sets the shared tier (not yet deployed: audit shows drift until you deploy and benchmark it). Keep-warm left at the default; README says 180 s but app.py sets none."
     },
     {
       "name": "opengrab-worker", "kind": "service", "deployable": false,

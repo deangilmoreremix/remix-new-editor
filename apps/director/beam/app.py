@@ -23,6 +23,7 @@ pod = Pod(
     ports=[8000],
     entrypoint=["python", "/app/beam_serve.py"],
     cpu=1,
+    cpu_tier="shared",  # not preemptible; about a third of the performance tier's price. Benchmark before relying on it: docs/BEAM_COST_OPTIMIZATION.md
     memory="2Gi",
     # gpu is left at its default (none): Director's agents call provider APIs; nothing here needs a GPU.
     disks=[DurableDisk(name="director-data", size="5Gi", mount_path="/data")],
