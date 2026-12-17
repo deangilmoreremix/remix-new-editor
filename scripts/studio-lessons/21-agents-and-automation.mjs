@@ -1064,6 +1064,54 @@ export default {
       "Hard: Finish two Academy lessons for your weakest skill, then practise the same scenario again. Success: you can show a higher score and explain which lesson helped."
     ]
   },
+  "social": {
+      "title": "Plan a Post and Approve It Before It Is Published",
+      "summary": "Open SmartSocial, plan a post on the calendar and approve it yourself before anything is published.",
+      "time": "~10 minutes",
+      "problem": "You want a week of social posts planned in one place, but you do not want anything to go out by accident. A date on a calendar should never publish a post, and every post should be checked by you first.",
+      "concept": [
+          "SmartSocial (#/social, under Utilities) is the social content workspace. It signs you in with your SmartVideo account, so there is no second login.",
+          "If SmartSocial is not part of your plan you see a locked preview with an upgrade prompt, and nothing is created for you.",
+          "The calendar is for planning. Placing a post on a date never publishes it.",
+          "A post is published only after you approve its exact content.",
+          "The first open can take a moment because the shared service starts when someone uses it."
+      ],
+      "steps": [
+          {
+              "title": "Open SmartSocial",
+              "body": "Open SmartSocial from Utilities in the side menu. If you see a preview with an upgrade prompt, SmartSocial is not part of your plan yet.",
+              "expect": "The workspace opens signed in, or a preview with an upgrade prompt."
+          },
+          {
+              "title": "Write a post",
+              "body": "Open the composer and write the post for one channel. Check the preview for that channel and its length limit.",
+              "example": "A short announcement for next week's offer.",
+              "expect": "A preview of the post for the channel you picked.",
+        "feature": "post-composer"
+          },
+          {
+              "title": "Plan it on the calendar",
+              "body": "Add the post to the calendar on the day you want it to go out. The date is a plan only.",
+              "expect": "The post appears on that day and is not published.",
+        "feature": "calendar"
+          },
+          {
+              "title": "Review and approve",
+              "body": "Open the post, read the exact content and approve it when it is right. Nothing is published before this step.",
+              "expect": "The post shows as approved by you."
+          }
+      ],
+      "launchIt": [
+          "Plan a small batch first and approve each post one by one.",
+          "Check the channel preview before approving, because approval publishes exactly what you see.",
+          "If the workspace says it is not set up yet, try again later; the service is switched on separately."
+      ],
+      "exercises": [
+          "Easy: Open SmartSocial and describe what you see. Success: you can say whether you have the workspace or the preview.",
+          "Medium: Plan two posts on different days. Success: both show on the calendar and neither is published.",
+          "Hard: Approve one of them after editing the text. Success: you can explain why approval is needed even though a date was set."
+      ]
+  },
   "zackd": {
     "title": "Go from One Question to a Finished Short Video",
     "summary": "Type a question, approve the script, then run characters, keyframes, clips and final cut step by step, with free on-device captions.",

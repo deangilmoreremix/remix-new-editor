@@ -6600,6 +6600,84 @@ export const LESSONS_STUDIO = [
   ]
  },
  {
+  "id": "21-agents-and-automation::18-smartsocial",
+  "slug": "21-agents-and-automation::18-smartsocial",
+  "order": 18,
+  "title": "Plan a Post and Approve It Before It Is Published",
+  "summary": "Open SmartSocial, plan a post on the calendar and approve it yourself before anything is published.",
+  "time": "~10 minutes",
+  "prerequisites": [],
+  "problem": "You want a week of social posts planned in one place, but you do not want anything to go out by accident. A date on a calendar should never publish a post, and every post should be checked by you first.",
+  "concept": [
+   "SmartSocial (#/social, under Utilities) is the social content workspace. It signs you in with your SmartVideo account, so there is no second login.",
+   "If SmartSocial is not part of your plan you see a locked preview with an upgrade prompt, and nothing is created for you.",
+   "The calendar is for planning. Placing a post on a date never publishes it.",
+   "A post is published only after you approve its exact content.",
+   "The first open can take a moment because the shared service starts when someone uses it."
+  ],
+  "doIt": [
+   "Open SmartSocial",
+   "Write a post",
+   "Plan it on the calendar",
+   "Review and approve"
+  ],
+  "launchIt": [
+   "Plan a small batch first and approve each post one by one.",
+   "Check the channel preview before approving, because approval publishes exactly what you see.",
+   "If the workspace says it is not set up yet, try again later; the service is switched on separately."
+  ],
+  "exercises": [
+   "Easy: Open SmartSocial and describe what you see. Success: you can say whether you have the workspace or the preview.",
+   "Medium: Plan two posts on different days. Success: both show on the calendar and neither is published.",
+   "Hard: Approve one of them after editing the text. Success: you can explain why approval is needed even though a date was set."
+  ],
+  "relatedTemplateIds": [
+   "21-agents-and-automation::smartsocial-first-run"
+  ],
+  "relatedAssetIds": [
+   "21-agents-and-automation::smartsocial-shot-1",
+   "21-agents-and-automation::smartsocial-shot-2",
+   "21-agents-and-automation::smartsocial-shot-3"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Open SmartSocial",
+    "body": "Open SmartSocial from Utilities in the side menu. If you see a preview with an upgrade prompt, SmartSocial is not part of your plan yet.",
+    "expect": "The workspace opens signed in, or a preview with an upgrade prompt."
+   },
+   {
+    "n": 2,
+    "title": "Write a post",
+    "body": "Open the composer and write the post for one channel. Check the preview for that channel and its length limit.",
+    "example": "A short announcement for next week's offer.",
+    "expect": "A preview of the post for the channel you picked.",
+    "media": {
+     "type": "image",
+     "src": "/guides/smartsocial/post-composer.webp",
+     "label": "Post composer"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Plan it on the calendar",
+    "body": "Add the post to the calendar on the day you want it to go out. The date is a plan only.",
+    "expect": "The post appears on that day and is not published.",
+    "media": {
+     "type": "image",
+     "src": "/guides/smartsocial/calendar.webp",
+     "label": "Calendar"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Review and approve",
+    "body": "Open the post, read the exact content and approve it when it is right. Nothing is published before this step.",
+    "expect": "The post shows as approved by you."
+   }
+  ]
+ },
+ {
   "id": "22-getting-started-and-library::01-apps",
   "slug": "22-getting-started-and-library::01-apps",
   "order": 1,
