@@ -33,7 +33,7 @@ for (const f of BLOCK) {
 const run = (cmd, args) => { const r = spawnSync(cmd, args, { stdio: 'inherit' }); if (r.status !== 0) { console.error(`docs:resolve: "${cmd} ${args.join(' ')}" failed`); process.exit(r.status || 1); } };
 run('npm', ['run', 'docs:studios']);
 run('npm', ['run', 'build:ask-index']);
-run('npm', ['run', 'build:studio-guides']);
+run('npm', ['run', 'build:studio-guides', '--', '--index-only']);
 const toAdd = staged.filter((f) => fs.existsSync(f));
 if (toAdd.length) git('add', '--', ...toAdd);
 console.log(`\ndocs:resolve: resolved and staged ${toAdd.length} generated file(s): ${toAdd.join(', ') || 'none'}`);
