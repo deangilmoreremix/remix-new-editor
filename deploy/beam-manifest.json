@@ -32,7 +32,8 @@
       "name": "agentsdr", "kind": "service", "deployable": true,
       "source": "apps/agentsdr/beam/app.py", "deployCmd": "scripts/deploy-beam.sh agentsdr",
       "watch": ["apps/agentsdr/"],
-      "desired": { "tier": "shared", "cpu": 2, "memoryGiB": 4, "keepWarm": 300, "minContainers": 0 }
+      "desired": { "tier": "shared", "cpu": 2, "memoryGiB": 4, "minContainers": 0 },
+      "note": "Scheduled sends and follow-ups run inside this pod (docs/AGENTSDR_DEPLOYMENT.md). Do not cut keep-warm until Package F shows what wakes it."
     },
     {
       "name": "smartwarmupai-backend", "kind": "service", "deployable": true,

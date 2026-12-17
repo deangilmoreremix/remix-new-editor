@@ -31,7 +31,7 @@ The Beam CLI cannot run in the cloud session (it uses gRPC, which the session pr
 | Deployment | Ver | CPU tier | vCPU | RAM GiB | Keep-warm s | Min / max containers | Durable disk | Source file that sets it |
 |---|---|---|---|---|---|---|---|---|
 | openchatcut | 5 | shared | 2 | 8 | 0 | **1** / 1 | none | none in repo (descriptor only); `apps/video-agent-studio/beam/app.py` replaces it |
-| agentsdr | 3 | shared | 2 | 4 | **1800** | 0 / 1 | 20 Gi | `apps/agentsdr/beam/app.py` (file says 300 s: live copy is drifted) |
+| agentsdr | 3 | shared | 2 | 4 | **1800** | 0 / 1 | 20 Gi | `apps/agentsdr/beam/app.py` (this repo's file sets no keep-warm; OpenHiggsBolt's copy says 300 s) |
 | smartvideo-personalization-discovery | 11 | shared | 2 | 4 | 10 | 0 / 1 | none | `services/scrapling-worker/beam_app.py` |
 | decroche | 8 | shared | 2 | 8 | 300 | 0 / 1 | 10 Gi | OpenHiggsBolt `apps/decroche/beam.yaml` |
 | smartvid-downloader | 11 | **performance** | 2 | 4 | 120 | 0 / 1 | 10 Gi | `backend/beam-gate/downloader_app.py` |
@@ -51,7 +51,7 @@ Across all 67 records: 48 use the performance tier, 19 use shared.
 
 1. **One container runs 24/7: `openchatcut` v5** (min containers 1, 2 vCPU, 8 GiB, no disk, no sign-in). It is the only always-on item. Its replacement (`chatcut`, scale to zero, signed in) is committed on `claude/gifted-ride-27leob` but not deployed. Stopping v5 is a production change and needs your approval.
 2. **Eight active deployments are on the performance tier**, the gate (four versions), downloader, warmup, smartsales, director-backend, director-db, opengrab and videoagent. The three Beam apps whose source sets `cpu_tier="shared"` already use it. At the rates quoted in your brief the performance tier costs about 3.2x to 4x the shared tier for the same vCPU and RAM (table below).
-3. **`agentsdr` keeps containers warm 1800 s after every request** while its source says 300 s, so each request is billed for 30 idle minutes.
+3. **`agentsdr` keeps containers warm 1800 s after every request** (OpenHiggsBolt's copy of its source says 300 s; this repo's sets none), so each request is billed for 30 idle minutes. **Do not shorten it blindly:** `docs/AGENTSDR_DEPLOYMENT.md` says the app runs its scheduled sends and follow-ups inside the pod, so scaling it to zero can stop them (see Package F).
 4. **Gate v1, v2 and v3 are still active.** They have `min_containers: 0`, so they should cost nothing while idle, but they are old, unauthenticated-by-Beam public endpoints and any caller still pointing at them is unmeasured (Package D finds the callers).
 5. **Disks:** 7 durable disks, 95 Gi in total (20 + 10 + 10 + 20 + 10 + 5 + 10 + 5; includes `decroche`, which duplicates `smartvideo-smartsales-ai`). Storage price is not published in anything I could read, so storage cost is *Not available*.
 6. **Duplicates:** `decroche` (OpenHiggsBolt, port 80) and `smartvideo-smartsales-ai` (remix-new-editor) are two deployments of the same app, each with its own disk.

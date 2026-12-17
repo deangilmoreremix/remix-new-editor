@@ -10,7 +10,7 @@ No savings are claimed here: nothing has been redeployed or measured in producti
 |---|---|---|---|
 | 1 | Stop the always-on `openchatcut` v5 (min containers 1, 2 vCPU, 8 GiB) | The only service billed every hour (estimate about $0.066/h, about $47.5 per 720 h at the owner-quoted rates) | Deploy `chatcut` (scale to zero, per-person, signed in), check it, then your approval |
 | 2 | Move performance-tier services to shared CPU (gate, downloader, warmup, smartsales, director-backend, opengrab, videoagent) | Estimated 3.2x to 3.6x lower price per running hour for the same size | A benchmark per service (job time, memory, errors, cost per completed job), then a redeploy and your approval. Not safe to do blind: a slower job can cost more than it saves |
-| 3 | Cut long keep-warm: `agentsdr` 1800 s live (repo says 300), smartsales 900 s | Each request currently bills the idle time | `agentsdr`: redeploy the repo source. Others: measure cold-start cost vs idle time first |
+| 3 | Cut long keep-warm: `agentsdr` 1800 s live, smartsales 900 s | Each request currently bills the idle time | `agentsdr`: only after Package F shows what keeps its scheduled sends running (its docs say the scheduler runs inside the pod). Others: measure cold-start cost vs idle time first |
 | 4 | Stop old gate versions v1, v2, v3 (still active, min containers 0) | Little compute while idle, but removes public endpoints and confusion | Prove no caller uses them (the live gate is v5; `public/_redirects` points at one address) and your approval |
 | 5 | Duplicate app: `decroche` and `smartvideo-smartsales-ai` | A second disk and deployment | Decide which one stays |
 

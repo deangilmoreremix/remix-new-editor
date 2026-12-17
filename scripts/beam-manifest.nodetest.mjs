@@ -35,12 +35,13 @@ test('hourly uses the tier rates and returns null for unknown input', () => {
 
 test('analyze flags always-on, old versions, drift and GPUs, and proposes (never runs) stop commands', () => {
   const live = [rec('openchatcut', 5, true, { min: 1, cpu: 2, mem: 8, tier: 'shared' }), rec('agentsdr', 3, true, { tier: 'shared', cpu: 2, mem: 4, keepWarm: 1800 }),
-    rec('smartvid-vidbee-gate', 5, true), rec('smartvid-vidbee-gate', 1, true), rec('mystery', 1, true, { gpu: 'A10' })].map(parseDeployment);
+    rec('smartvid-vidbee-gate', 5, true), rec('smartvid-vidbee-gate', 1, true), rec('smartvid-downloader', 11, true, { cpu: 2, mem: 4, keepWarm: 600 }), rec('mystery', 1, true, { gpu: 'A10' })].map(parseDeployment);
   const f = analyze(manifest, live);
   const codes = (svc) => f.filter((x) => x.service === svc).map((x) => x.code);
   assert.ok(codes('openchatcut').includes('always-on'));
   assert.ok(codes('openchatcut').includes('retire-candidate'));
-  assert.ok(codes('agentsdr').includes('drift') && codes('agentsdr').includes('long-keep-warm'));
+  assert.ok(codes('agentsdr').includes('long-keep-warm') && !codes('agentsdr').includes('drift'), 'no desired keep-warm is set, so only the long value is flagged');
+  assert.ok(codes('smartvid-downloader').includes('drift'));
   assert.ok(codes('smartvid-vidbee-gate').includes('old-active-version'));
   assert.ok(codes('mystery').includes('gpu') && codes('mystery').includes('not-in-manifest'));
   assert.equal(f[0].severity, 'high');

@@ -51,3 +51,7 @@ Evidence: live Beam records, `public/_redirects`, the `public.service_endpoints`
 | 52 inactive older versions | Leave | They cost nothing while stopped; they are the rollback history. |
 
 - 2026-12-17: `public.service_endpoints` row `director-backend` updated from the stopped v2 address (ec843dc2…-10000) to the live v3 address (c45ce665…-8000). One row, nothing else touched. Old value kept here for rollback: `https://ec843dc2-801d-4064-957b-9732144b8fb5-10000.app.beam.cloud`. A `DIRECTOR_API_URL` set in Netlify still overrides the table. Not yet verified with a live Director request.
+
+## Correction (2026-12-17)
+
+Earlier text said `agentsdr`'s source sets a 300 s keep-warm and that redeploying would cut the live 1800 s. That came from OpenHiggsBolt's copy; this repo's `apps/agentsdr/beam/app.py` sets none, and `docs/AGENTSDR_DEPLOYMENT.md` says its scheduled sends, follow-ups and Gmail watch renewals run inside the pod. Cutting keep-warm could stop them. `agentsdr` is therefore **not** a redeploy candidate until Package F finds what wakes its scheduler. Manifest, baseline and cost docs were corrected.
