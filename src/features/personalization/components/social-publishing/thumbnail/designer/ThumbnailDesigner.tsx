@@ -69,6 +69,8 @@ export interface ThumbnailDesignerProps {
   /** Stack the picture above the panels. For a narrow host (a side panel), where the viewport width says nothing about the room. */
   compact?: boolean;
   onDone: (result: DesignerResult) => void;
+  /** A host that wants the animated GIF (not just the picture): when set, a made GIF can be handed over with its still. */
+  onGifDone?: (result: { gif: Blob; still: Blob; width: number; height: number; project: DesignProject }) => void;
   onCancel?: () => void;
 }
 
@@ -117,7 +119,7 @@ function PhonePreview({ project, assets }: { project: DesignProject; assets: Ren
 
 const designRemote = defaultDesignRemote();
 
-export default function ThumbnailDesigner({ personalization, videoUrl, initialProject, backgroundImageUrl, aspectRatio, headline, adjustments, model, graphics, openEditRegion, compact, onDone, onCancel }: ThumbnailDesignerProps) {
+export default function ThumbnailDesigner({ personalization, videoUrl, initialProject, backgroundImageUrl, aspectRatio, headline, adjustments, model, graphics, openEditRegion, compact, onDone, onGifDone, onCancel }: ThumbnailDesignerProps) {
   const [project, setProject] = useState<DesignProject>(() => {
     const saved = sanitizeProject(initialProject);
     if (saved) return saved;
@@ -673,7 +675,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       </div>
 
       <SavedDesignsPanel remote={designRemote} project={project} onOpen={(p) => { applied.current = null; gifGen.current += 1; setGifFrames([]); commit(p); setTab('layers'); }} />
-      <ExportPanel videoFrames={gifFrames} project={shown} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? customAnim} pictureProblem={gifPictureProblem} />
+      <ExportPanel videoFrames={gifFrames} project={shown} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? customAnim} pictureProblem={gifPictureProblem} onUseGif={onGifDone ? (r) => onGifDone({ gif: r.gif, still: r.still, width: r.settings.width, height: r.settings.height, project: projectRef.current }) : undefined} />
       <div className="flex flex-wrap items-end gap-4 rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="designer-export">
         <PhonePreview project={shown} assets={assets} />
         <div className="min-w-[200px] flex-1 space-y-2">

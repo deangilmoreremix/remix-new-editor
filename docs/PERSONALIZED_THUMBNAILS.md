@@ -247,6 +247,16 @@ Saved designs without template details are still listed under **Saved designs to
 
 Not checked: Firefox and Safari. Templates are stored with your saved designs, so they follow the same limits (200 per account, 10 versions of each name).
 
+## Video Pages: the contact's details, an animated cover and the share image
+
+In the Video Pages editor, the video slot's picture field opens the designer with the page's video and title and, when you are previewing a contact ("Preview as"), that contact's name, business, website, offer and logo. Only what the contact has is filled in. Because the picture is shown to everyone who opens the page, a note under the field says whose details it opened with; a contact's own picture (set in Video Outreach) still replaces it on their personal link.
+
+The **Animated cover picture** field has "Make an animated cover". Make a GIF in the designer's "Animated GIF and email-ready picture" box, then press "Use as animated cover". The GIF is saved to your account with its first frame as a JPEG. On the page the GIF moves over the video until the video is played; the play button stays on top. With "reduce motion" the browser shows the GIF's still first frame instead. It needs an https address and is ignored otherwise.
+
+"Earlier thumbnails" under the picture field lists up to six you made for this page and field in this browser; click one to bring it back. They are not kept in your account.
+
+The page poster in the Video Pages media box has "Design a thumbnail" too. The poster is what link previews show (og:image and twitter:image) for the published page, so it opens without any contact's details. A personal link (`?c=`) always gets the page's generic preview.
+
 ## Choosing a frame from your video
 
 Open the **Video frames** tab and choose a video, or use the video the app already has. Everything runs in your browser: nothing is uploaded and no credits are used.
