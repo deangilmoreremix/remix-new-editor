@@ -496,7 +496,20 @@ export function LandingPagesStudio({ embedded = false } = {}) {
           vIn.value = l.url; applyMedia();
         } catch { showToast('Could not load your library.', 'warning', 3000); }
       });
-      mediaBody.append(vIn, pIn, useLatest);
+      // The page's poster is also its social-share picture, so it is designed without any one contact's details.
+      const designPoster = el('button', BTN, 'Design a thumbnail');
+      designPoster.type = 'button';
+      designPoster.dataset.designPoster = '';
+      designPoster.addEventListener('click', async () => {
+        designPoster.disabled = true;
+        try {
+          const [{ openThumbnailDesigner }, { designerContextFor }, { rememberThumbProject, thumbProjectFor }] = await Promise.all([import('./thumbnail-free/designerDialog.js'), import('../lib/landingPages/thumbContext.js'), import('./thumbnail-free/thumbProjects.js')]);
+          const r = await openThumbnailDesigner(designerContextFor({ page: current, tokens: {}, field: 'poster', initialProject: thumbProjectFor(pIn.value.trim()) }));
+          if (r?.url) { rememberThumbProject(r.url, r.project, undefined, { page: current.id, field: 'poster' }); pIn.value = r.url; applyMedia(); showToast('Thumbnail set as the page picture and social share image.', 'success', 3000); }
+        } catch (err) { showToast(err?.message || 'The thumbnail designer could not open.', 'warning', 4000); }
+        designPoster.disabled = false;
+      });
+      mediaBody.append(vIn, pIn, designPoster, useLatest);
       media.append(el('summary', 'cursor-pointer select-none px-3 py-2 font-bold text-primary', 'Page video or picture'), mediaBody);
       box.append(bar, media, host);
       const danger = el('button', 'self-start text-xs text-red-300 hover:underline mt-4', 'Delete this page');

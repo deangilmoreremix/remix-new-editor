@@ -4,7 +4,7 @@ import { rememberPictureLabel } from './altFill.js';
  * made in any studio (generation history). Only https images are offered; the page still runs the
  * value through its own safe-image check when it renders.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { usePage } from './context.js';
 import { readBrief } from './tokenFields.jsx';
 
@@ -68,6 +68,29 @@ export function TrayRow({ items, current, saving, onUse }) {
   );
 }
 
+/** The earlier thumbnails made for this page's field (kept in this browser): click one to bring it back. */
+function EarlierThumbs({ page, field, current, onUse }) {
+  const [list, setList] = useState([]);
+  useEffect(() => {
+    let live = true;
+    import('../../../components/thumbnail-free/thumbProjects.js').then((m) => { if (live) setList(m.thumbHistory(page?.id, { field, limit: 6 }).filter((e) => e.url !== current)); }).catch(() => {});
+    return () => { live = false; };
+  }, [page?.id, field, current]);
+  if (!list.length) return null;
+  return (
+    <div data-earlier-thumbs style={{ marginTop: 8 }}>
+      <div style={{ fontSize: 11, fontWeight: 700, opacity: 0.8, marginBottom: 4 }}>Earlier thumbnails</div>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        {list.map((e, i) => (
+          <button key={e.url} type="button" data-earlier-thumb onClick={() => onUse(e.url)} aria-label={`Bring back earlier thumbnail ${i + 1}`} title={new Date(e.at).toLocaleString()} style={{ padding: 0, width: 64, height: 36, overflow: 'hidden', borderRadius: 6, cursor: 'pointer', background: '#000', border: '1px solid #475569' }}>
+            <img src={e.url} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function imageField(label, kind = 'image') {
   return {
     type: 'custom',
@@ -75,11 +98,12 @@ export function imageField(label, kind = 'image') {
     slotKind: kind === 'video' ? 'video' : 'image',      // a place on the page that takes a picture / video (see contentTray.js listSlots)
     render: ({ value, onChange, name }) => {
       const [open, setOpen] = useState(false); // eslint-disable-line react-hooks/rules-of-hooks
-      const { page, getStyle, getTray } = usePage(); // eslint-disable-line react-hooks/rules-of-hooks
+      const { page, getStyle, getTray, tokens } = usePage(); // eslint-disable-line react-hooks/rules-of-hooks
       const tray = (getTray?.() || []).filter((t) => (kind === 'video' ? t.type === 'video' : t.type === 'image')); // eslint-disable-line react-hooks/rules-of-hooks
       const [saving, setSaving] = useState(''); // eslint-disable-line react-hooks/rules-of-hooks
       const [designing, setDesigning] = useState(false); // eslint-disable-line react-hooks/rules-of-hooks
       const [designErr, setDesignErr] = useState(''); // eslint-disable-line react-hooks/rules-of-hooks
+      const wantGif = /animated cover/i.test(label);
       const [trayError, setTrayError] = useState(''); // eslint-disable-line react-hooks/rules-of-hooks
       const useItem = async (item) => { // eslint-disable-line react-hooks/rules-of-hooks
         setTrayError('');
@@ -101,16 +125,18 @@ export function imageField(label, kind = 'image') {
           <button type="button" style={btnStyle} onClick={() => setOpen((o) => !o)}>{open ? 'Hide library' : kind === 'video' ? 'Choose a video I made' : 'Choose from my library'}</button>
           {kind !== 'video' ? <button type="button" data-ai-image style={aiBtnStyle} onClick={() => { import('../aiImageModal.js').then((mod) => mod.openAiImageModal({ label, pageTitle: page?.title || '', brief: readBrief(page), style: getStyle?.() || null, onUse: (url, info) => { rememberPictureLabel(url, info?.prompt); onChange(url); } })); }}>Create with AI</button> : null}
           {kind !== 'video' && THUMB_LABEL.test(label) ? (
-            <button type="button" data-design-thumbnail style={aiBtnStyle} disabled={designing} onClick={async () => {
+            <button type="button" data-design-thumbnail data-want={wantGif ? 'gif' : 'still'} style={aiBtnStyle} disabled={designing} onClick={async () => {
               setDesignErr(''); setDesigning(true);
               try {
-                const [{ openThumbnailDesigner }, { rememberThumbProject, thumbProjectFor }] = await Promise.all([import('../../../components/thumbnail-free/designerDialog.js'), import('../../../components/thumbnail-free/thumbProjects.js')]);
-                const r = await openThumbnailDesigner({ source: 'video-pages', videoUrl: page?.video_url || '', headline: page?.title || '', initialProject: thumbProjectFor(value) });
-                if (r?.url) { rememberThumbProject(r.url, r.project); rememberPictureLabel(r.url, 'Thumbnail'); onChange(r.url); }
+                const [{ openThumbnailDesigner }, { rememberThumbProject, thumbProjectFor }, { designerContextFor }] = await Promise.all([import('../../../components/thumbnail-free/designerDialog.js'), import('../../../components/thumbnail-free/thumbProjects.js'), import('../thumbContext.js')]);
+                const r = await openThumbnailDesigner(designerContextFor({ page, tokens, field: name, want: wantGif ? 'gif' : 'still', initialProject: thumbProjectFor(value) }));
+                if (r?.url) { rememberThumbProject(r.url, r.project, undefined, { page: page?.id, field: name }); rememberPictureLabel(r.url, wantGif ? 'Animated cover' : 'Thumbnail'); onChange(r.url); }
               } catch (e) { setDesignErr(e?.message || 'The thumbnail designer could not open.'); }
               setDesigning(false);
-            }}>{designing ? 'Designing…' : value ? 'Edit / redesign thumbnail' : 'Design a thumbnail'}</button>
+            }}>{designing ? 'Designing…' : wantGif ? (value ? 'Edit / redesign animated cover' : 'Make an animated cover') : value ? 'Edit / redesign thumbnail' : 'Design a thumbnail'}</button>
           ) : null}
+          {kind !== 'video' && THUMB_LABEL.test(label) && (tokens?.firstname || tokens?.company) ? <p data-design-note style={{ margin: '6px 0 0', fontSize: 11, opacity: 0.8 }}>The designer opens with {[tokens.firstname, tokens.company].filter(Boolean).join(' at ')} from "Preview as". This picture is shared by everyone who opens the page; each contact's own picture (set in Video Outreach) still wins on their personal link.</p> : null}
+          {kind !== 'video' && THUMB_LABEL.test(label) ? <EarlierThumbs page={page} field={name} current={value} onUse={(u) => { rememberPictureLabel(u, 'Thumbnail'); onChange(u); }} /> : null}
           {designErr ? <p data-design-error style={{ margin: '6px 0 0', fontSize: 12, color: '#f87171' }}>{designErr}</p> : null}
           {open ? <Library kind={kind} onPick={(u, entry) => { rememberPictureLabel(u, entry?.prompt || entry?.title); onChange(u); setOpen(false); }} onClose={() => setOpen(false)} /> : null}
         </div>

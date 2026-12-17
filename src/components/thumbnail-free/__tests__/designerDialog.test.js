@@ -33,7 +33,7 @@ describe('openThumbnailDesigner', () => {
     await calls.opts.onDone({ file, type: 'image/png', width: 1280, height: 720, project: { layers: [] } });
     const r = await p;
     expect(upload).toHaveBeenCalledWith(file);
-    expect(r).toEqual({ url: 'https://cdn.example/thumb.png', type: 'image/png', width: 1280, height: 720, project: { layers: [] } });
+    expect(r).toEqual({ url: 'https://cdn.example/thumb.png', type: 'image/png', width: 1280, height: 720, project: { layers: [] }, context: { pageId: '', field: '', contactId: '' } });
     expect(document.querySelector('[data-thumbnail-designer-dialog]')).toBeNull();
     expect(calls.unmounted).toBe(1);
     expect(document.body.style.overflow).toBe('');
@@ -92,5 +92,50 @@ describe('thumbProjects', () => {
     expect(rememberThumbProject('blob:nope', { layers: [] }, storage)).toBe(false);
     for (let i = 0; i < 20; i += 1) rememberThumbProject(`https://x/${i}.png`, { i }, storage);
     expect(JSON.parse(store.get('smartvideo-thumb-projects-v1'))).toHaveLength(12);
+  });
+});
+
+describe('the animated cover (want: gif)', () => {
+  it('offers a GIF hand-over only when asked, and echoes where the result belongs', async () => {
+    const plain = fakeMount();
+    const p1 = openThumbnailDesigner({}, { mount: plain.mount, upload: async () => ({ url: 'https://cdn.example/a.png' }) });
+    await tick();
+    expect(plain.calls.opts.onGifDone).toBeUndefined();
+    document.querySelector('[data-designer-close]').click();
+    await p1;
+
+    const { mount, calls } = fakeMount();
+    const upload = vi.fn(async (f) => ({ url: `https://cdn.example/${f.name}` }));
+    const p = openThumbnailDesigner({ want: 'gif', pageId: 'page-1', field: 'viewerCover', contactId: 'c 9' }, { mount, upload });
+    await tick();
+    expect(typeof calls.opts.onGifDone).toBe('function');
+    await calls.opts.onGifDone({ gif: new Blob(['GIF89a'], { type: 'image/gif' }), still: new Blob(['jpg'], { type: 'image/jpeg' }), width: 600, height: 338, project: { layers: [] } });
+    const r = await p;
+    expect(upload).toHaveBeenCalledTimes(2);
+    expect(upload.mock.calls[0][0].type).toBe('image/gif');
+    expect(upload.mock.calls[1][0].type).toBe('image/jpeg');
+    expect(r.gif).toBe(true);
+    expect(r.url).toMatch(/^https:\/\/cdn\.example\/cover-\d+\.gif$/);
+    expect(r.stillUrl).toMatch(/\.jpg$/);
+    expect(r.context).toEqual({ pageId: 'page-1', field: 'viewerCover', contactId: 'c9' });
+  });
+
+  it('keeps the GIF when only the still fails to save, and stays open when the GIF cannot be saved', async () => {
+    const a = fakeMount();
+    const upA = vi.fn(async (f) => { if (f.type === 'image/jpeg') throw new Error('nope'); return { url: 'https://cdn.example/x.gif' }; });
+    const pA = openThumbnailDesigner({ want: 'gif' }, { mount: a.mount, upload: upA });
+    await tick();
+    await a.calls.opts.onGifDone({ gif: new Blob(['g']), still: new Blob(['j']), width: 1, height: 1, project: {} });
+    const rA = await pA;
+    expect(rA.url).toBe('https://cdn.example/x.gif');
+    expect(rA.stillUrl).toBe('');
+
+    const b = fakeMount();
+    const pB = openThumbnailDesigner({ want: 'gif' }, { mount: b.mount, upload: async () => { throw new Error('Sign in to save.'); } });
+    await tick();
+    await b.calls.opts.onGifDone({ gif: new Blob(['g']), still: new Blob(['j']), width: 1, height: 1, project: {} });
+    expect(document.querySelector('[data-designer-status]').textContent).toBe('Sign in to save.');
+    document.querySelector('[data-designer-close]').click();
+    expect(await pB).toBeNull();
   });
 });
