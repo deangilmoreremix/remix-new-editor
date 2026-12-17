@@ -139,6 +139,31 @@ describe('failures and other countries', () => {
     await assert.rejects(() => scan({}, { over: { 'nominatim.openstreetmap.org': () => { throw new Error('boom'); } } }), (e) => e.code === 'PLACE_NOT_FOUND' && /could not be reached/.test(e.message));
   });
 
+  it('only compares the county with the state for the same industry and year', async () => {
+    // The county has no six-digit figure (it answers for the four-digit group); the state has the six-digit one.
+    const rows = (url, estab) => [['NAME', 'ESTAB', 'EMP', 'PAYANN'], ['X', estab, '1200', '60000']];
+    const mismatched = (stateAnswers) => (url) => {
+      const u = decodeURIComponent(url);
+      if (!u.includes('/cbp?')) return undefined;
+      const county = /county:/.test(u); const code = /NAICS20\d\d=(\d+)/.exec(u)[1];
+      if (county) return code.length === 4 ? rows(url, '150') : null;
+      return stateAnswers(code, url);
+    };
+    const base = fakeApi({}).json;
+    // 1) The state can answer for the county's industry: the second lookup is used and the ratio compares like with like.
+    const api1 = fakeApi({ 'api.census.gov': (url) => (decodeURIComponent(url).includes('/cbp?') ? mismatched((code) => rows(url, code.length === 6 ? '4000' : '11000'))(url) : undefined) });
+    const orig1 = api1.json; api1.json = async (url) => { const r = await orig1(url); return r === undefined ? base(url) : r; };
+    const r1 = await runMarketScan({ place: 'Austin, Texas', industry: 'craft=plumber', radiusKm: 5 }, { pub: api1, keys: KEYS, now: () => NOW });
+    assert.equal(r1.saturation.county.naics.length, 4); assert.equal(r1.saturation.state.naics, r1.saturation.county.naics); assert.equal(r1.saturation.state.year, r1.saturation.county.year);
+    assert.equal(r1.saturation.state.establishments, 11000); assert.equal(r1.saturation.ratio, 0.3);
+    // 2) The state only has the narrower industry: no ratio is made up, and the report says so.
+    const api2 = fakeApi({ 'api.census.gov': (url) => (decodeURIComponent(url).includes('/cbp?') ? mismatched((code) => (code.length === 6 ? rows(url, '4000') : null))(url) : undefined) });
+    const orig2 = api2.json; api2.json = async (url) => { const r = await orig2(url); return r === undefined ? base(url) : r; };
+    const r2 = await runMarketScan({ place: 'Austin, Texas', industry: 'craft=plumber', radiusKm: 5 }, { pub: api2, keys: KEYS, now: () => NOW });
+    assert.equal(r2.saturation.state, null); assert.equal(r2.saturation.ratio, null); assert.equal(r2.saturation.statePerTenK, null);
+    assert.ok(r2.notes.some((n) => /not compared with the state/.test(n)), r2.notes.join('|'));
+  });
+
   it('still reports what it has when one source is down, and lists the skipped source', async () => {
     const r = await scan({}, { over: { 'overpass-api.de': () => { throw new Error('overpass answered 504'); }, 'data.bls.gov': () => { throw new Error('down'); } } });
     assert.deepEqual(r.businesses, []); assert.equal(r.density, null); assert.equal(r.growth, null);

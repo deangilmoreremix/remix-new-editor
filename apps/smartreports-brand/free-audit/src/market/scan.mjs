@@ -232,7 +232,15 @@ export async function runMarketScan(input, opts = {}) {
         if (!keys.census) notes.push('Census data was read without an API key, which allows a limited number of requests a day.');
       }
       if (cbpC.value) {
-        const cnt = cbpC.value; const st = cbpS.value;
+        const cnt = cbpC.value; let st = cbpS.value;
+        // Each lookup falls back on its own (to the four-digit group, or the earlier release), so the two can come back for different
+        // industries or years. Only figures for the same industry and year are compared: ask again for the county's, or leave the ratio out.
+        if (st && (st.naics !== cnt.naics || st.year !== cnt.year)) {
+          const variable = cnt.year === '2023' ? 'NAICS2022' : cnt.year === '2022' ? 'NAICS2017' : null;
+          const again = variable ? await run('County Business Patterns (state, same industry)', () => intel.stateBusinessPatterns(api, { stateFips: county.stateFips, naics: cnt.naics, key, years: [[cnt.year, variable]] }), 25_000) : { value: null };
+          st = again.value && again.value.naics === cnt.naics && again.value.year === cnt.year ? again.value : null;
+          if (!st) notes.push('The state figure for the same industry and year was not available, so the county was not compared with the state.');
+        }
         const pop = cProf.value && cProf.value.population; const sPop = sProf.value && sProf.value.population;
         // The ratio is worked out from the unrounded figures, so rounding the two displayed rates cannot move it.
         const rawCounty = pop ? (cnt.establishments / pop) * 10_000 : null;
