@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState } from 'react'
 import type { PublicIntelResult } from '../../../lib/bizintel/content/publicIntelCore'
 import { Btn, DEFAULT_ACCENT, inputStyle, muted, Tabs, surface } from '../reputation/ui'
@@ -31,8 +32,11 @@ export function PublicIntelPanel({ accent = DEFAULT_ACCENT, endpoint = PUBLIC_IN
   const run = async () => {
     setBusy(true); setError('')
     try {
+      // The endpoint reads other sites for the signed-in customer, so it needs their existing SmartVideo (Clerk) session.
+      let token = ''
+      try { token = (await (window as any).Clerk?.session?.getToken?.()) || '' } catch { token = '' }
       const res = await (fetcher ?? fetch)(endpoint, {
-        method: 'POST', headers: { 'content-type': 'application/json' },
+        method: 'POST', headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
         body: JSON.stringify({ competitorUrl, ownUrl: own, competitorBlueskyHandle: bsky, ownBlueskyHandle: ownBsky, gdeltQuery: news, ownText }),
       })
       const data = await res.json()

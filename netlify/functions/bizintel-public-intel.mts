@@ -12,6 +12,7 @@
 import { createGuardedTextFetcher, createRobotsLookup, type NetSafety } from '../../src/lib/bizintel/content/guardedText'
 import { createMemoryCache, HostLimiter, type PublicIntelDeps } from '../../src/lib/bizintel/content/publicIntelCore'
 import { handlePublicIntel } from '../../src/lib/bizintel/content/publicIntelHandler'
+import { verifyClerkToken } from './_shared/clerkAuth.js'
 import * as net from './_personalization/src/lib/networkSafety'
 import { robotsFromResponse } from './_personalization/src/server/businessEnrichment/robots'
 
@@ -36,9 +37,13 @@ const shared = {
 
 export default async function handler(req: Request): Promise<Response> {
   if (req.method !== 'POST') return json(405, { ok: false, error: 'Method not allowed' })
+  const bearer = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim()
+  let userId = ''
+  if (bearer) { try { userId = (await verifyClerkToken(bearer))?.userId || '' } catch { userId = '' } }
+  if (!userId) return json(401, { ok: false, code: 'UNAUTHENTICATED', error: 'Sign in to run a competitor and social report.' })
   let body: unknown
   try { body = await req.json() } catch { return json(400, { ok: false, error: 'Invalid JSON body' }) }
-  const client = (req.headers.get('x-nf-client-connection-ip') || req.headers.get('x-forwarded-for') || 'unknown').split(',')[0].trim()
+  const client = `user:${userId}`
   const deps: PublicIntelDeps = { fetchText, robots: shared.robots, now: Date.now, sleep: (ms) => new Promise((r) => setTimeout(r, ms)), cache: shared.cache, hostLimiter: shared.hostLimiter, gdeltClock: shared.gdeltClock }
   try {
     const out = await handlePublicIntel(body, client, deps)

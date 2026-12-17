@@ -71,6 +71,11 @@
   node_bundler = "esbuild"
   external_node_modules = ["jsdom", "axe-core", "html-validate", "cheerio", "compromise", "@sparticuz/chromium", "playwright-core", "playwright"]
 
+# Discovery intel (registry lookups, article + feed reader): jsdom and Readability must not be bundled.
+[functions."bizintel-discovery-api"]
+  node_bundler = "esbuild"
+  external_node_modules = ["jsdom", "@mozilla/readability", "cheerio", "rss-parser"]
+
 # Public intel (competitor Open Graph, feeds, Bluesky public reads, GDELT news): cheerio and rss-parser stay external.
 [functions."bizintel-public-intel"]
   node_bundler = "esbuild"

@@ -11,22 +11,28 @@ const io = (addresses: string[] = ['93.184.216.34']): DomainIo => ({
   rdap: async () => null,
 })
 let n = 0
-const post = (body: unknown, h: Record<string, string> = {}) =>
+const verify = async (token: string) => (token === 'good' ? { userId: `user_${n}` } : null)
+const post = (body: unknown, h: Record<string, string> = { authorization: 'Bearer good' }) =>
   new Request('https://x.test/api/bizintel/domain-check', { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body), headers: { 'x-nf-client-connection-ip': `198.51.100.${++n}`, ...h } })
 
 describe('bizintel-domain-check handler', () => {
+  it('requires a signed-in customer', async () => {
+    const res = await handle(post({ domain: 'ok.example.com' }, {}), io(), verify)
+    expect(res.status).toBe(401)
+    expect((await handle(post({ domain: 'ok.example.com' }, { authorization: 'Bearer bad' }), io(), verify)).status).toBe(401)
+  })
   it('rejects non-POST, bad JSON and bad hostnames', async () => {
-    expect((await handle(new Request('https://x.test/', { method: 'GET' }), io())).status).toBe(405)
-    expect((await handle(post('{nope'), io())).status).toBe(400)
-    expect((await handle(post({ domain: '169.254.169.254' }), io())).status).toBe(400)
-    expect((await handle(post({ domain: 'localhost' }), io())).status).toBe(400)
+    expect((await handle(new Request('https://x.test/', { method: 'GET' }), io(), verify)).status).toBe(405)
+    expect((await handle(post('{nope'), io(), verify)).status).toBe(400)
+    expect((await handle(post({ domain: '169.254.169.254' }), io(), verify)).status).toBe(400)
+    expect((await handle(post({ domain: 'localhost' }), io(), verify)).status).toBe(400)
   })
   it('refuses a domain that resolves to an internal address', async () => {
-    const res = await handle(post({ domain: 'rebind.example.com' }), io(['10.0.0.1']))
+    const res = await handle(post({ domain: 'rebind.example.com' }), io(['10.0.0.1']), verify)
     expect(res.status).toBe(422)
   })
   it('returns a report with no-store', async () => {
-    const res = await handle(post({ domain: 'ok.example.com' }), io())
+    const res = await handle(post({ domain: 'ok.example.com' }), io(), verify)
     expect(res.status).toBe(200)
     expect(res.headers.get('cache-control')).toBe('no-store')
     const body = await res.json()

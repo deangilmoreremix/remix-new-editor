@@ -35,7 +35,7 @@ export function rateLimited(key: string, max: number, now = Date.now()): boolean
   return false
 }
 
-export async function handle(req: Request, io: DomainIo): Promise<Response> {
+export async function handle(req: Request, io: DomainIo, verify: (token: string) => Promise<{ userId?: string } | null | undefined> = verifyClerkToken): Promise<Response> {
   if (req.method !== 'POST') return json(405, { ok: false, error: 'Method not allowed' })
   let domain = ''
   try {
@@ -46,9 +46,9 @@ export async function handle(req: Request, io: DomainIo): Promise<Response> {
   }
   const bearer = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '')
   let userId = ''
-  if (bearer) { try { userId = (await verifyClerkToken(bearer))?.userId || '' } catch { userId = '' } }
-  const ip = (req.headers.get('x-nf-client-connection-ip') || req.headers.get('x-forwarded-for') || 'unknown').split(',')[0].trim()
-  if (rateLimited(userId ? `u:${userId}` : `ip:${ip}`, userId ? 10 : 4)) return json(429, { ok: false, error: 'Too many checks, try again in a minute' })
+  if (bearer) { try { userId = (await verify(bearer))?.userId || '' } catch { userId = '' } }
+  if (!userId) return json(401, { ok: false, code: 'UNAUTHENTICATED', error: 'Sign in to check a domain.' })
+  if (rateLimited(`u:${userId}`, 10)) return json(429, { ok: false, error: 'Too many checks, try again in a minute' })
   try {
     return json(200, { ok: true, report: await runDomainCheck(domain, io) })
   } catch (e) {
