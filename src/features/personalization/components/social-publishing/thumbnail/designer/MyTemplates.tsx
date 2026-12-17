@@ -21,14 +21,14 @@ export default function MyTemplates({ onOpen, refreshKey }: { onOpen: (project: 
   const [items, setItems] = useState<SavedDesign[] | null>(null);
   useEffect(() => {
     let live = true;
-    listDesigns().then((l) => { if (live) setItems(latestPerName(l)); }).catch(() => { if (live) setItems([]); });
+    listDesigns().then((l) => { if (live) setItems(latestPerName(l).filter((d) => !d.project.template)); }).catch(() => { if (live) setItems([]); });
     return () => { live = false; };
   }, [refreshKey]);
   const open = async (d: SavedDesign) => { if (d.fonts) await restoreBrandFonts(d.fonts); onOpen(structuredClone(d.project)); };
   if (items === null) return null;
   return (
     <div className="space-y-1.5 rounded-xl p-2.5" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="my-templates">
-      <p className="flex items-center gap-1.5 text-[11px] font-semibold text-white/80"><LayoutTemplate size={12} />My templates</p>
+      <p className="flex items-center gap-1.5 text-[11px] font-semibold text-white/80"><LayoutTemplate size={12} />Saved designs to reuse</p>
       {items.length === 0
         ? <p className="text-[10px] leading-snug text-white/45" data-testid="my-templates-empty">Designs you save show up here to reuse. Save one under Layers › Saved designs; put fields like {'{{firstName}}'} in its text and it fills in for each contact.</p>
         : (
