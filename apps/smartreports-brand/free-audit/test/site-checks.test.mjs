@@ -120,7 +120,7 @@ describe('technology check', () => {
   });
 });
 
-import { content, duplicates, publishing } from '../src/checks/content.mjs';
+import { content, duplicates, feedDates, publishing } from '../src/checks/content.mjs';
 import { security } from '../src/checks/security.mjs';
 import { seo } from '../src/checks/seo.mjs';
 
@@ -149,6 +149,21 @@ describe('publishing cadence', () => {
   it('counts posts in the last 90 days and the typical gap', () => {
     const c = publishing([NOW - 5 * day, NOW - 35 * day, NOW - 65 * day, NOW - 400 * day], NOW);
     assert.deepEqual(c, { total: 4, last90: 3, medianGapDays: 30 });
+  });
+  it('reads one date per feed entry, so an Atom entry with both a published and an updated date is one post', () => {
+    const iso = (d) => new Date(NOW - d * day).toISOString();
+    const atom = `<feed xmlns="http://www.w3.org/2005/Atom">${[7, 14, 21].map((d) => `<entry><title>Post ${d}</title><published>${iso(d)}</published><updated>${iso(d)}</updated></entry>`).join('')}</feed>`;
+    const dates = feedDates(cheerio.load(atom, { xmlMode: true }));
+    assert.equal(dates.length, 3, 'three entries, not six dates');
+    assert.deepEqual(publishing(dates, NOW), { total: 3, last90: 3, medianGapDays: 7 });
+    // A later edit must not make an old post look new: the published date wins over updated.
+    const edited = `<feed><entry><published>${iso(400)}</published><updated>${iso(1)}</updated></entry></feed>`;
+    assert.deepEqual(feedDates(cheerio.load(edited, { xmlMode: true })), [NOW - 400 * day].map((t) => Math.round(t / 1000) * 1000));
+    // Updated is the fallback only when there is no published date; RSS items use pubDate; an entry with no date is skipped.
+    const mixed = `<feed><entry><updated>${iso(3)}</updated></entry><entry><title>No date</title></entry></feed>`;
+    assert.equal(feedDates(cheerio.load(mixed, { xmlMode: true })).length, 1);
+    const rss = `<rss><channel><item><pubDate>${new Date(NOW - 5 * day).toUTCString()}</pubDate></item></channel></rss>`;
+    assert.equal(feedDates(cheerio.load(rss, { xmlMode: true })).length, 1);
   });
   it('ignores dates in the future and handles one or no posts', () => {
     assert.equal(publishing([], NOW), null);

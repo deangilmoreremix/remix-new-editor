@@ -6,6 +6,15 @@ const VIDEO_EMBED = /(youtube(-nocookie)?\.com\/embed|player\.vimeo\.com|fast\.w
 const VIDEO_KINDS = [[/testimonial|review|customer stor|client stor|what (our )?(customers|clients)/i, 'testimonial'], [/demo|how (it|to)|tutorial|walk-?through|tour|in action/i, 'demo'], [/explain|about us|who we are|what we do|introduc|meet |welcome|overview/i, 'explainer']];
 
 /** Posts per period from the dates in a feed: how many in the last 90 days and the typical gap between posts. */
+/** One publication time per feed item: an RSS item's pubDate, or an Atom entry's published date, falling back to its updated date. Entries with neither are left out. */
+export function feedDates(x) {
+  return x('item, entry').toArray().map((e) => {
+    const el = x(e);
+    const text = el.children('pubDate').first().text().trim() || el.children('published').first().text().trim() || el.children('updated').first().text().trim();
+    return text ? new Date(text).getTime() : NaN;
+  }).filter(Number.isFinite);
+}
+
 export function publishing(dates, now) {
   const d = dates.filter((t) => Number.isFinite(t) && t <= now + 86_400_000).sort((a, b) => b - a);
   if (d.length < 2) return d.length ? { total: d.length, last90: d.filter((t) => now - t <= 90 * 86_400_000).length, medianGapDays: null } : null;
@@ -72,7 +81,7 @@ export async function content(ctx) {
       const r = await ctx.fetch(abs(feedHref, baseOf(home)), { maxBytes: 600_000, timeoutMs: 8000 });
       if (r.status === 200) {
         const x = cheerio.load(r.text, { xmlMode: true });
-        const dates = x('item > pubDate, entry > updated, entry > published').toArray().map((e) => new Date(x(e).text().trim()).getTime()).filter(Number.isFinite);
+        const dates = feedDates(x);
         posts = x('item, entry').length;
         latest = dates.length ? Math.max(...dates) : null;
         cadence = publishing(dates, ctx.now());
