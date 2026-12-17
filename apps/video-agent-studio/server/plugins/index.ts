@@ -51,10 +51,12 @@ import { resourcePreviewPlugin } from "./resource-preview.ts";
 import { getKey } from "../keystore.ts";
 
 import { installSystemProxy } from '../net.ts';
+import { installRenderCrashGuard } from '../render-crash-guard.ts';
 import { requestShapeGatePlugin } from './request-shape-gate';
 
 export function serverPlugins(options: { projectStoreHttp?: boolean } = {}): Plugin[] {
   installSystemProxy();
+  installRenderCrashGuard();
   return [
     requestShapeGatePlugin(),
     crossOriginIsolationPlugin(),
