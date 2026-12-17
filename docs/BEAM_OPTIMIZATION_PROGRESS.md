@@ -34,3 +34,18 @@ Related, outside this plan: ChatCut (`chatcut`, scale to zero, per-person) is co
 ## Owner approvals
 
 - 2026-12-17: **Stop `openchatcut` v5** is approved, on one condition: only after `chatcut` is deployed and checked (signed in, two accounts see separate projects, scales to zero). Until then v5 stays running. Command to use then: `npm run beam:audit` prints the exact `beam deployment stop <id>` line. Not yet done.
+
+## Old-deployment review (2026-12-17)
+
+Evidence: live Beam records, `public/_redirects`, the `public.service_endpoints` table, and every `process.env.*URL` the Netlify code reads. Netlify's own environment variables could not be read from the sandbox.
+
+| Deployment | Verdict | Evidence / what blocks removal |
+|---|---|---|
+| `smartvid-vidbee-gate` v1, v2, v3 | **Likely removable, not yet proven** | No reference in the repo, `_redirects` (points at v5, stub 84aaab03) or the registry. Not proven: `VIDBEE_WEB_URL` and other Netlify env values must not contain stubs 6c4ff70a, de53479a or d7bedcad. Owner approval needed. |
+| `openchatcut` v5 | Remove after SmartCut works | Approved on that condition. SmartCut (was ChatCut) is still being fixed. |
+| `smartvid-vidbee-gate` v5, `smartvid-downloader` v11, `smartwarmupai-backend` v6, scrapling v11, `agentsdr` v3 | Keep | In use (`_redirects` or env vars named in the code). The downloader scaled back to zero by itself after a use. |
+| `opengrab-worker` v4, `videoagent-backend` v1 | Keep | Registered in `service_endpoints` and the addresses match the live deployments. |
+| `director-backend` v3 | Keep, **but its registry row is wrong** | The row points at stub ec843dc2 (v2, inactive), not v3 (c45ce665, port 8000). If Netlify resolves Director through the registry, Director calls go to a stopped deployment. Fix is a one-row update of a production table: needs approval. |
+| `director-db` v1 | Keep | Production database. Never removed here. |
+| `decroche` v8 and `smartvideo-smartsales-ai` v8 | Owner decision | Same app twice, two disks. Neither stub is referenced in code (the URL comes from Netlify env `SMARTSALES_URL`). Check which address that holds, then retire the other. |
+| 52 inactive older versions | Leave | They cost nothing while stopped; they are the rollback history. |
