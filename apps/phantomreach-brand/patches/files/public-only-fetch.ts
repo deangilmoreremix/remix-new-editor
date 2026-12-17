@@ -59,6 +59,8 @@ export function isPrivateAddress(ip: string): boolean {
   return true;
 }
 
+const WEB_PORTS = new Set([80, 443, 8080, 8443]);
+
 const unbracket = (h: string) => h.replace(/^\[|\]$/g, "");
 
 /** Throws unless the URL is an http(s) address whose host is public. */
@@ -66,11 +68,19 @@ export async function assertPublicUrl(u: URL, lookup: Lookup = defaultLookup): P
   if (u.protocol !== "http:" && u.protocol !== "https:") throw new PublicOnlyError("BAD_URL", `Only http and https addresses can be fetched (${u.protocol}).`);
   const host = unbracket(u.hostname);
   if (!host) throw new PublicOnlyError("BAD_URL", "The address has no host name.");
+  // Only ordinary web ports (the same set as the free audit's safeFetch): a public host's mail, SSH or database port is not a website.
+  // Checked after the address, so an inward address is still reported as "not a public website".
+  const requireWebPort = () => {
+    const port = u.port ? Number(u.port) : u.protocol === "https:" ? 443 : 80;
+    if (!WEB_PORTS.has(port)) throw new PublicOnlyError("BLOCKED_PORT", "Only ordinary web ports are allowed.");
+  };
   if (net.isIP(host)) {
     if (isPrivateAddress(host)) throw new PublicOnlyError("BLOCKED_ADDRESS", "That address is not a public website.");
+    requireWebPort();
     return;
   }
   if (host === "localhost" || host.endsWith(".localhost")) throw new PublicOnlyError("BLOCKED_ADDRESS", "That address is not a public website.");
+  requireWebPort();
   let addrs: Address[];
   try {
     addrs = await lookup(host);

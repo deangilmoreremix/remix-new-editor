@@ -61,7 +61,7 @@ The free site audit writes its summary with the **signed-in person's own OpenAI 
 ## Public addresses only, and request limits
 The pod fetches web addresses on people's behalf, and upstream only checks that a typed address looks like a URL. Two layers keep a signed-in person from reaching the pod's own services (including `127.0.0.1:3001`), the host's metadata service or the private network:
 1. **The gateway** refuses a private, loopback, link-local or non-web address (and credentials in the address) typed into New audit, before it reaches the service: `gateway/auditInput.mjs`, answering 400 with the field named.
-2. **The build-time patch** adds `src/lib/public-only-fetch.ts` and `src/instrumentation.ts` to the copy of upstream, so every `fetch` in the service, and every redirect hop, is refused unless the host is public. It fails the build rather than overwrite an `instrumentation.ts` upstream ships itself.
+2. **The build-time patch** adds `src/lib/public-only-fetch.ts` and `src/instrumentation.ts` to the copy of upstream, so every `fetch` in the service, and every redirect hop, is refused unless the host is public and the port is an ordinary web port (80, 443, 8080 or 8443). It fails the build rather than overwrite an `instrumentation.ts` upstream ships itself.
 
 Known gap: in the service a name is resolved by the guard and again by the connection, so DNS rebinding can still slip past; the free audit pins the address and has none. The gateway also answers a malformed request target with 400, cuts a request body off at 10 MB (64 KB for starting an audit) and abandons a service that stays silent for 5 minutes.
 

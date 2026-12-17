@@ -41,6 +41,16 @@ describe('assertPublicUrl', () => {
       await assert.rejects(() => assertPublicUrl(new URL(url), lookup), blocked(code), url);
     }
   });
+  it('refuses a public host on a port that is not a web port (mail, SSH, databases), before any lookup, and still calls inward addresses inward', async () => {
+    let lookups = 0;
+    const counting = async (h) => { lookups += 1; return lookup(h); };
+    for (const url of ['http://public.example:25/', 'https://public.example:22/', 'http://public.example:3306/', 'http://93.184.216.34:6379/']) {
+      await assert.rejects(() => assertPublicUrl(new URL(url), counting), blocked('BLOCKED_PORT'), url);
+    }
+    assert.equal(lookups, 0, 'a refused port costs no DNS lookup');
+    await assert.rejects(() => assertPublicUrl(new URL('http://127.0.0.1:25/'), counting), blocked('BLOCKED_ADDRESS'));
+    for (const url of ['http://public.example/', 'https://public.example/', 'http://public.example:80/', 'https://public.example:443/', 'http://public.example:8080/', 'https://public.example:8443/']) await assertPublicUrl(new URL(url), lookup);
+  });
   it('accepts public names and literals', async () => {
     await assertPublicUrl(new URL('https://public.example/a'), lookup);
     await assertPublicUrl(new URL('https://v6.example/'), lookup);
