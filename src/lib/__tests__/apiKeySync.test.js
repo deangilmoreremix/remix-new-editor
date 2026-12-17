@@ -24,7 +24,7 @@ const fetchStub = async (url, init = {}) => {
   calls.push({ method, provider, body: sent });
   const res = (status, data) => ({ ok: status < 300, status, json: async () => data });
   if (method === 'PUT' && hooks.hold) { const gate = hooks.hold; hooks.hold = null; await gate; }
-  if (failing || (method === 'PUT' && hooks.failPut?.(sent))) return res(500, { error: 'failed' });
+  if (failing || (method === 'PUT' && hooks.failPut?.(sent)) || (method === 'DELETE' && hooks.failDelete)) return res(500, { error: 'failed' });
   const mine = (server[uid] ||= {});
   if (method === 'GET') return res(200, { available: server.__available !== false, keys: { ...mine }, unreadable: server.__unreadable || [] });
   if (method === 'PUT') { const b = JSON.parse(init.body); mine[b.provider] = b.key; return res(200, { saved: true }); }
@@ -227,20 +227,43 @@ describe('changes made while the sign-in sync is running', () => {
     expect(server.user_a).toEqual({ muapi: KEY_B });
   });
 
-  it('keeps a removal made during the sync pending until it is delivered', async () => {
-    await manager.setMuapiKey(KEY_A); await flush();
+  it('keeps a removal made during the sync pending until it is delivered (and the queued DELETE then fails)', async () => {
+    await manager.setOpenAIKey(OPENAI); await flush(); // synced, on the account
+    failing = true;
+    await manager.setMuapiKey(KEY_A); await flush(); // saved here, not delivered yet
+    failing = false;
     let release;
-    hooks.hold = new Promise((r) => { release = r; });
-    await manager.setOpenAIKey(OPENAI); // its upload is held in flight ...
+    hooks.hold = new Promise((r) => { release = r; }); // the sync's upload of the Muapi key stays in flight
     const syncing = sync.syncKeysWithAccount(uid);
     await flush();
-    failing = true;
-    manager.clearMuapiKey(); // ... and the person clears the Muapi key during the sync; its DELETE will fail
+    hooks.failDelete = true;
+    manager.clearOpenAIKey(); // cleared during the sync; its DELETE will fail
     release(); await syncing; await flush();
+    expect(manager.getOpenAIKey()).toBeNull(); // the sync did not restore it from the account
+    hooks = {};
+    await settle(); // the next sign-in
+    expect(manager.getOpenAIKey()).toBeNull();
+    expect(server.user_a.openai).toBeUndefined();
+  });
+
+  it('keeps a save made in ANOTHER tab while this tab syncs a provider that was already pending', async () => {
+    failing = true;
+    await manager.setMuapiKey(KEY_A); await flush(); // already pending: dirty
     failing = false;
-    await settle();
-    expect(manager.getMuapiKey()).toBeNull(); // not pulled back from the account
-    expect(server.user_a.muapi).toBeUndefined();
+    let release;
+    hooks.hold = new Promise((r) => { release = r; }); // this tab's upload of KEY_A stays in flight
+    const syncing = sync.syncKeysWithAccount(uid);
+    await flush();
+    // Another tab saves KEY_B now: it writes the shared copy and the shared change count (dirty was already set), and its own
+    // upload fails. This tab cannot see that tab's memory.
+    await manager.applyRemoteKey('muapi', KEY_B);
+    const shared = JSON.parse(localStorage.getItem('sv_keys_sync'));
+    shared.rev.muapi = (shared.rev.muapi || 0) + 1;
+    localStorage.setItem('sv_keys_sync', JSON.stringify(shared));
+    release(); await syncing; await flush();
+    await settle(); // the next sign-in
+    expect(manager.getMuapiKey()).toBe(KEY_B); // not replaced by the account's older key
+    expect(server.user_a.muapi).toBe(KEY_B);
   });
 
   it('a Clear pressed while a restored key is being written is not undone by the restore', async () => {

@@ -18,6 +18,8 @@
 //            means "entered before accounts existed", so it is uploaded.
 //   dirty    saved here but not delivered yet (offline, signed out): uploaded next sign-in, and wins over the account.
 //   removed  cleared here but not deleted from the account yet: deleted next sign-in, and never pulled back.
+//   rev      per provider, how many times the person saved or cleared it. Shared by every tab, so a sign-in sync can tell
+//            that a save or removal was made (in ANY tab) while it was running, even for a provider already marked `dirty`.
 // `sv_keys_sync` is shared by every tab, but each tab also holds its own copy of the keys (memory and tab storage), so a
 // tab remembers which account ITS copy was reconciled with and re-reads the shared copy when that differs (see reconcile).
 import { apiKeyManager, KEY_STORAGE } from './apiKeyManager.js';
@@ -31,12 +33,14 @@ const DEV_PLACEHOLDER = 'dev'; // the local-development stand-in (apiKeyManager.
 // ---- state ----------------------------------------------------------------
 
 function loadState() {
-  const empty = { owner: '', synced: [], dirty: [], removed: [] };
+  const empty = { owner: '', synced: [], dirty: [], removed: [], rev: {} };
   try {
     const raw = JSON.parse(localStorage.getItem(SYNC_STATE_KEY) || 'null');
     if (!raw || typeof raw !== 'object') return empty;
     const list = (v) => (Array.isArray(v) ? v.filter((p) => PROVIDERS.includes(p)) : []);
-    return { owner: typeof raw.owner === 'string' ? raw.owner : '', synced: list(raw.synced), dirty: list(raw.dirty), removed: list(raw.removed) };
+    const rev = {};
+    for (const p of PROVIDERS) if (Number.isFinite(raw.rev?.[p])) rev[p] = raw.rev[p];
+    return { owner: typeof raw.owner === 'string' ? raw.owner : '', synced: list(raw.synced), dirty: list(raw.dirty), removed: list(raw.removed), rev };
   } catch { return empty; }
 }
 
@@ -47,9 +51,9 @@ function saveState(state) {
 /** Edit the stored state in one step: `edit` gets Sets and may set `owner`. */
 function updateState(edit) {
   const s = loadState();
-  const sets = { owner: s.owner, synced: new Set(s.synced), dirty: new Set(s.dirty), removed: new Set(s.removed) };
+  const sets = { owner: s.owner, synced: new Set(s.synced), dirty: new Set(s.dirty), removed: new Set(s.removed), rev: { ...s.rev } };
   edit(sets);
-  saveState({ owner: sets.owner, synced: [...sets.synced], dirty: [...sets.dirty], removed: [...sets.removed] });
+  saveState({ owner: sets.owner, synced: [...sets.synced], dirty: [...sets.dirty], removed: [...sets.removed], rev: sets.rev });
 }
 
 // ---- server calls -----------------------------------------------------------
@@ -102,7 +106,7 @@ function saveRemote(kind, key) {
   const uid0 = getClerkUserId();
   if (!ownsBrowserKeys(uid0)) return Promise.resolve();
   const mine = bump(kind);
-  updateState((s) => { s.dirty.add(kind); s.removed.delete(kind); if (uid0) s.owner = uid0; });
+  updateState((s) => { s.dirty.add(kind); s.removed.delete(kind); s.rev[kind] = (s.rev[kind] || 0) + 1; if (uid0) s.owner = uid0; });
   return enqueue(async () => {
     const uid = getClerkUserId();
     if (!uid) return; // signed out: it stays `dirty` and goes up at the next sign-in
@@ -122,7 +126,7 @@ function removeRemote(kind) {
   const uid0 = getClerkUserId();
   if (!ownsBrowserKeys(uid0)) return Promise.resolve();
   bump(kind);
-  updateState((s) => { s.dirty.delete(kind); s.synced.delete(kind); s.removed.add(kind); if (uid0) s.owner = uid0; });
+  updateState((s) => { s.dirty.delete(kind); s.synced.delete(kind); s.removed.add(kind); s.rev[kind] = (s.rev[kind] || 0) + 1; if (uid0) s.owner = uid0; });
   return enqueue(async () => {
     const uid = getClerkUserId();
     if (!uid) return; // stays `removed`: deleted from the account at the next sign-in
@@ -168,7 +172,7 @@ async function reconcile(userId) {
   if (stored.owner && stored.owner !== userId) {
     // Keys left in this browser by another account: they are not this person's, so they neither stay nor go up.
     for (const kind of PROVIDERS) await apiKeyManager.applyRemoteKey(kind, null);
-    saveState({ owner: userId, synced: [], dirty: [], removed: [] });
+    saveState({ owner: userId, synced: [], dirty: [], removed: [], rev: {} });
   } else if (tabOwner !== userId) {
     // `state.owner` is shared by every tab, but each tab also keeps its own copy of the keys (memory and tab storage). If
     // another tab already switched this browser to this account it cleared the previous account's keys from the shared
@@ -189,6 +193,10 @@ async function reconcile(userId) {
   const unreadable = new Set(data.unreadable || []);
 
   for (const kind of PROVIDERS) {
+    // Saved or cleared since this sync started (in this tab or another)? That change is newer than what was read, and its
+    // own request delivers it: leave this provider alone.
+    if ((loadState().rev[kind] || 0) !== (state.rev[kind] || 0)) continue;
+
     // Only a key that was SAVED counts as this browser's: one held for a tab by "Test" is not uploaded until Save is pressed.
     const saved = apiKeyManager.getPersistedKeyFor(kind);
     const mine = saved && saved !== DEV_PLACEHOLDER ? saved : '';
@@ -223,12 +231,13 @@ async function reconcile(userId) {
   const now = loadState();
   for (const kind of PROVIDERS) {
     const changedHere = (revision[kind] || 0) !== (changesBefore[kind] || 0);
-    const changedElsewhere = ['synced', 'dirty', 'removed'].some((f) => now[f].includes(kind) !== state[f].includes(kind));
+    const changedElsewhere = (now.rev[kind] || 0) !== (state.rev[kind] || 0)
+      || ['synced', 'dirty', 'removed'].some((f) => now[f].includes(kind) !== state[f].includes(kind));
     if (!changedHere && !changedElsewhere) continue;
     const keep = (set, list) => { if (list.includes(kind)) set.add(kind); else set.delete(kind); };
     keep(synced, now.synced); keep(dirty, now.dirty); keep(removed, now.removed);
   }
-  saveState({ owner: userId, synced: [...synced], dirty: [...dirty], removed: [...removed] });
+  saveState({ owner: userId, synced: [...synced], dirty: [...dirty], removed: [...removed], rev: now.rev });
   return { status: 'ok' };
 }
 
