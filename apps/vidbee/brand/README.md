@@ -56,7 +56,7 @@ The brand layer covers the **desktop-host edition** and the **web edition** (`ap
 - **Icons**: `icons/` are copies of SmartVid's own favicon set from the site's `public/` (`favicon.svg`, `favicon.ico`, `icon-192.png`, `icon-512.png`); refresh them from there if the favicon changes. The Vite plugin inlines `app-icon.png`;
   `brandPublicFiles()` writes icons, `favicon.ico`/`favicon.svg` and `manifest.json` into the built output (desktop `out-web`, web `dist/client`).
 - **Screenshots** (`docs/media-hub-screenshots/`): `capture-set.cjs` (desktop host, with `host/demo/demo.sh`) and `capture-web.cjs` (web edition).
-- **Not covered**: `apps/extension` and the Electron tray icon.
+- **Packaging icons** (edited in place, binary files only): the extension's toolbar icons (`apps/extension/public/icon/*`, plain, loading and success variants), the desktop `resources/icon.png` and `tray-icon.png` use SmartVid's logo, and the extension's store name reads "SmartVidDownloader". Neither is built into the hosted editions, so `rebrand.mjs` does not touch them; re-apply them after an upstream sync.
 
 ## Checking
 
@@ -67,5 +67,5 @@ still applies and lists every line that still contains "VidBee" (expected: the k
 - **Cookies are hidden everywhere** (the server forces `cookiesPath` empty and `browserForCookies` to `none`, see `UPSTREAM.md`): the Home tip, the Settings -> Cookies tab (desktop and web), the "Set up cookies" dialog, and the failed-download button now opens the Help page `/cookies/` ("What can I do?").
 - **YouTube `@name` subscriptions**: `upgradeYouTubeHandleFeed` is added to `subscriptions-core/feed-resolver.ts` and called from `SubscriptionsApi.add`, so an `@name` link is stored as the channel's `channel_id` feed (upstream's `?user=name` feed is empty for handles).
 
-## Not rebranded on purpose
-`apps/extension` (the upstream browser extension that hands cookies to the local desktop app) and the Electron tray icon (`apps/desktop/resources/tray-icon.png`, `icon.png`) are not part of the hosted editions: nothing in the built apps links to the extension any more (the only reference was the Cookies setup UI, now hidden), and a server has no tray.
+## Extension and tray (not shipped)
+`apps/extension` (the upstream browser extension that hands cookies to the local desktop app) is not part of the hosted editions: nothing in the built apps links to it any more (the only reference was the Cookies setup UI, now hidden), and a server has no tray. Both it and the tray icon carry SmartVid's logo anyway (see "Packaging icons" above).
