@@ -122,7 +122,8 @@ export function assess(r) {
   }
   if (g && g.wageChangePct !== null && g.wageChangePct >= 4) add('Wages in the industry are rising', 3, `The average weekly wage rose ${pct(g.wageChangePct)} in ${g.year}, a sign of healthy demand.`);
   const u = r.economy && r.economy.unemployment;
-  if (u && u.county && u.nation && u.county.rate !== null && u.nation.rate !== null) {
+  // Only rates for the same month are set against each other; a county figure a month behind the national one would otherwise move the score on a gap in timing.
+  if (u && u.county && u.nation && u.county.rate !== null && u.nation.rate !== null && u.county.month === u.nation.month) {
     if (u.county.rate + 0.5 < u.nation.rate) add('Local unemployment is below the national rate', 4, `${u.county.rate}% locally against ${u.nation.rate}% nationally.`);
     else if (u.county.rate > u.nation.rate + 1) add('Local unemployment is above the national rate', -4, `${u.county.rate}% locally against ${u.nation.rate}% nationally.`);
   }

@@ -191,22 +191,37 @@ export async function qcewIndustry(api, { fips, naics, now = Date.now(), years }
   return null;
 }
 
-/** Unemployment rate (and its value a year earlier) for a county and for the nation, from BLS Local Area Unemployment Statistics. Key optional. */
+/**
+ * Unemployment rate (and its value a year earlier) for a county and for the nation, from BLS Local Area Unemployment Statistics. Key optional.
+ * The two series are published on different schedules, so when both answer they are read for the latest month that both have: the county rate and
+ * the national rate it is set against are then for the same month. (If they share none, each keeps its own latest month, and the opportunity score
+ * leaves the comparison out.)
+ */
 export async function unemployment(api, { fips, key = '' }) {
   if (!/^\d{5}$/.test(fips)) return null;
   const ids = [`LAUCN${fips}0000000003`, 'LNS14000000'];
   const base = key ? 'https://api.bls.gov/publicAPI/v2/timeseries/data/' : 'https://api.bls.gov/publicAPI/v1/timeseries/data/';
-  const out = {};
-  for (const [i, id] of ids.entries()) {
+  const rowsOf = [];
+  for (const id of ids) {
     const r = await api.json(`${base}${id}${key ? `?registrationkey=${q(key)}` : ''}`, SLOW);
     if (r && r.status && r.status !== 'REQUEST_SUCCEEDED') throw new Error('BLS did not return data (daily limit or bad key)');
     const series = obj(arr(obj(r && r.Results).series)[0]);
-    const rows = arr(series.data).filter((d) => d && /^M(0[1-9]|1[0-2])$/.test(d.period) && num(d.value) !== null && /^\d{4}$/.test(d.year));
-    const latest = rows[0];
-    if (!latest) continue;
-    const before = rows.find((d) => Number(d.year) === Number(latest.year) - 1 && d.period === latest.period);
-    out[i === 0 ? 'county' : 'nation'] = { month: `${latest.year}-${latest.period.slice(1)}`, rate: num(latest.value), yearAgo: before ? num(before.value) : null };
+    rowsOf.push(arr(series.data).filter((d) => d && /^M(0[1-9]|1[0-2])$/.test(d.period) && num(d.value) !== null && /^\d{4}$/.test(d.year)));
   }
+  const monthOf = (d) => `${d.year}-${d.period.slice(1)}`;
+  const [countyRows, nationRows] = rowsOf;
+  const nationMonths = new Set(nationRows.map(monthOf));
+  const common = countyRows.find((d) => nationMonths.has(monthOf(d)));
+  const pick = (rows, mine) => {
+    const at = mine ? rows.find((d) => monthOf(d) === monthOf(mine)) : rows[0];
+    if (!at) return null;
+    const before = rows.find((d) => Number(d.year) === Number(at.year) - 1 && d.period === at.period);
+    return { month: monthOf(at), rate: num(at.value), yearAgo: before ? num(before.value) : null };
+  };
+  const out = {};
+  const county = pick(countyRows, common); const nation = pick(nationRows, common);
+  if (county) out.county = county;
+  if (nation) out.nation = nation;
   return out.county || out.nation ? out : null;
 }
 

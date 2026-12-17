@@ -128,6 +128,26 @@ describe('BLS wages and unemployment', () => {
     assert.ok(keyed.calls.every((u) => u.includes('/v2/') && u.includes('registrationkey=blskey1234')));
     await assert.rejects(() => i.unemployment(fake({ 'api.bls.gov': () => ({ status: 'REQUEST_NOT_PROCESSED' }) }), { fips: '48453' }), /BLS did not return data/);
   });
+
+  it('reads both series for the latest month they share, so the county and national rates are for the same month', async () => {
+    const rows = (list) => ({ status: 'REQUEST_SUCCEEDED', Results: { series: [{ data: list.map(([year, period, value]) => ({ year, period, value })) }] } });
+    // The national series already has November; the county series stops at October.
+    const api = fake({ 'api.bls.gov': (url) => (url.includes('LAUCN48453')
+      ? rows([['2026', 'M10', '4.0'], ['2026', 'M09', '3.9'], ['2025', 'M10', '3.6']])
+      : rows([['2026', 'M11', '5.0'], ['2026', 'M10', '4.0'], ['2026', 'M09', '4.1'], ['2025', 'M10', '4.2']])) });
+    const r = await i.unemployment(api, { fips: '48453' });
+    assert.deepEqual(r, { county: { month: '2026-10', rate: 4, yearAgo: 3.6 }, nation: { month: '2026-10', rate: 4, yearAgo: 4.2 } });
+  });
+
+  it('keeps each series own latest month when they share none, and still reports a single series', async () => {
+    const rows = (list) => ({ status: 'REQUEST_SUCCEEDED', Results: { series: [{ data: list.map(([year, period, value]) => ({ year, period, value })) }] } });
+    const apart = fake({ 'api.bls.gov': (url) => (url.includes('LAUCN48453') ? rows([['2026', 'M02', '3.0']]) : rows([['2026', 'M11', '5.0']])) });
+    const r = await i.unemployment(apart, { fips: '48453' });
+    assert.equal(r.county.month, '2026-02'); assert.equal(r.nation.month, '2026-11');
+    const onlyNation = fake({ 'api.bls.gov': (url) => (url.includes('LAUCN48453') ? { status: 'REQUEST_SUCCEEDED', Results: { series: [{ data: [] }] } } : rows([['2026', 'M11', '5.0']])) });
+    const n = await i.unemployment(onlyNation, { fips: '48453' });
+    assert.equal(n.county, undefined); assert.equal(n.nation.rate, 5);
+  });
 });
 
 describe('Wikidata, GLEIF and SEC EDGAR records', () => {

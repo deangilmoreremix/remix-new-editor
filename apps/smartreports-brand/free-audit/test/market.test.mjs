@@ -208,6 +208,14 @@ describe('assessment and recommendations', () => {
     const a = assess({ businesses: [], saturation: { ratio: 1.6 }, demographics: { power: { incomePerHeadIndex: 70 } }, growth: { establishmentsChangePct: -5, year: '2025', wageChangePct: null }, economy: { unemployment: { county: { rate: 6 }, nation: { rate: 4 } } }, density: null });
     assert.ok(a.score < 45 && a.label === 'Challenging market', `${a.score}`);
   });
+  it('does not set a county unemployment rate against a national rate for a different month', () => {
+    const econ = (cm, nm) => ({ unemployment: { county: { rate: 4, month: cm }, nation: { rate: 5, month: nm } } });
+    const same = assess({ businesses: [], economy: econ('2026-10', '2026-10') });
+    assert.ok(same.factors.some((f) => /below the national rate/.test(f.label)), 'same month: scored');
+    const apart = assess({ businesses: [], economy: econ('2026-10', '2026-11') });
+    assert.equal(apart.factors.length, 0, 'different months: left out');
+    assert.equal(apart.score, 50);
+  });
   it('writes a fallback recommendation rather than nothing', () => {
     const r = recommend({ place: { label: 'X', short: 'X' }, industry: { plural: 'plumbers' }, businesses: [], demographics: null, saturation: null, density: null, growth: null });
     assert.equal(r.length, 1); assert.equal(r[0].area, 'General');
