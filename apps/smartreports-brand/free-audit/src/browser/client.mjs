@@ -3,7 +3,13 @@
 import http from 'node:http';
 
 /** Returns async (url, { lighthousePages }) => result, or null when no worker address is configured. */
-export function createBrowserClient({ url = process.env.BROWSER_WORKER_URL, timeoutMs = 240_000, maxWaitMs = 215_000 } = {}) {
+/** The longest a render may wait for its turn, and the longest the request may then take. */
+export const BROWSER_MAX_WAIT_MS = 215_000;
+export const BROWSER_TIMEOUT_MS = 240_000;
+/** How long an audit that uses the browser may run: the longest wait plus the longest render, and a minute to finish the report after either. */
+export const BROWSER_AUDIT_LIMIT_MS = BROWSER_MAX_WAIT_MS + BROWSER_TIMEOUT_MS + 60_000;
+
+export function createBrowserClient({ url = process.env.BROWSER_WORKER_URL, timeoutMs = BROWSER_TIMEOUT_MS, maxWaitMs = BROWSER_MAX_WAIT_MS } = {}) {
   if (!url) return null;
   const base = new URL(url);
   if (!/^(127\.0\.0\.1|localhost|\[::1\])$/.test(base.hostname)) throw new Error('The browser worker must be on this machine.');

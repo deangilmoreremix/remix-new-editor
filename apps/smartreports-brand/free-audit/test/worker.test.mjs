@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { after, before, test } from 'node:test';
-import { createBrowserClient } from '../src/browser/client.mjs';
+import { BROWSER_AUDIT_LIMIT_MS, BROWSER_MAX_WAIT_MS, BROWSER_TIMEOUT_MS, createBrowserClient } from '../src/browser/client.mjs';
 import { findChromium } from '../src/browser/render.mjs';
 import { createWorker } from '../src/browser/worker.mjs';
 import { goodSite, listen } from './fixture.mjs';
@@ -158,4 +158,8 @@ test('a render that cannot get a turn in time gives up without sending anything 
     await new Promise((ok) => setTimeout(ok, 500)); // long enough for an abandoned request to have been sent and run
     assert.equal(w.seen.filter((u) => u === '/v1/render').length, 1, 'only the first render ever reached the worker');
   } finally { w.server.close(); }
+});
+
+test('an audit that uses the browser may run for the longest wait plus the longest render, with a minute to finish the report', () => {
+  assert.ok(BROWSER_AUDIT_LIMIT_MS >= BROWSER_MAX_WAIT_MS + BROWSER_TIMEOUT_MS + 60_000);
 });
