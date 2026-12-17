@@ -43,14 +43,14 @@ function hash(s) { let h = 5381; for (const c of String(s)) h = (Math.imul(h, 33
  * }} i
  * @returns {{ cues: Array<object>, rejected: Array<{ key: string, kind: string, reason: string }>, skipped?: string }}
  */
-export function planBusinessCues({ facts = [], approved = [], assets, typed = {}, layers = [], timing, language = 'en', fps = 30, trackStartSec = 0, totalFrames, cueSec = 0, leadSec = 0.08, now = Date.now() }) {
+export function planBusinessCues({ facts = [], approved = [], assets, typed = {}, layers = [], takenLayers = [], timing, language = 'en', fps = 30, trackStartSec = 0, totalFrames, cueSec = 0, leadSec = 0.08, now = Date.now() }) {
   const rejected = [];
   if (!timing?.verified || timing.source === 'estimated' || !timing.words?.length) {
     return { cues: [], rejected, skipped: 'The word timing is estimated or missing, so nothing was placed at a spoken word. Verify the timing first.' };
   }
   const ok = new Set(approved);
   const all = [...facts, ...assetFacts(assets)].filter((f) => TEXT_KINDS.has(f.kind) || CUE_LAYER[f.kind]);
-  const claimed = new Set(); // one fact per layer
+  const claimed = new Set(takenLayers); // one fact per layer (layers an earlier line of the same Add already uses are not offered again)
   const triggers = []; const meta = new Map();
   for (const f of all) {
     const kind = f.kind;
@@ -64,11 +64,14 @@ export function planBusinessCues({ facts = [], approved = [], assets, typed = {}
     const phrase = kind === 'logo' ? firstWords(typed.businessName) : kind === 'screenshot' ? firstWords(f.phrase) : firstWords(f.name || f.text);
     if (!phrase) { rejected.push({ key: f.key, kind, reason: 'There is no spoken phrase to wait for.' }); continue; }
     const layerKind = CUE_LAYER[kind];
-    const layer = layers.find((l) => l.kind === layerKind && l.visible !== false && !claimed.has(l.id)) ?? layers.find((l) => l.kind === layerKind && !claimed.has(l.id));
+    // a website screenshot takes whichever picture slot is still free (the product picture first, then the service picture)
+    const kindsToTry = kind === 'screenshot' ? [layerKind, 'serviceImage'] : [layerKind];
+    let layer;
+    for (const k of kindsToTry) { layer = layers.find((l) => l.kind === k && l.visible !== false && !claimed.has(l.id)) ?? layers.find((l) => l.kind === k && !claimed.has(l.id)); if (layer) break; }
     if (!layer) { rejected.push({ key: f.key, kind, reason: `This video has no free ${layerKind} layer to show it on.` }); continue; }
     claimed.add(layer.id);
     triggers.push({ trigger: f.key, layerId: layer.id, phrase });
-    meta.set(f.key, { fact: f, layer, layerKind, phrase, apply: wantText ? { text } : { imageUrl } });
+    meta.set(f.key, { fact: f, layer, layerKind: layer.kind, phrase, apply: wantText ? { text } : { imageUrl } });
   }
   const { cues: heard, missing } = visualCues(timing.words, triggers, language, timing.source, Number.MAX_SAFE_INTEGER, leadSec);
   for (const k of missing) { const m = meta.get(k); rejected.push({ key: k, kind: m.fact.kind, reason: `“${m.phrase}” is not in the spoken words, so it was not placed.` }); }

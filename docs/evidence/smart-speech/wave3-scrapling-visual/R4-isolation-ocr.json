@@ -1,0 +1,106 @@
+{
+ "video": "docs/evidence/smart-speech/wave3-scrapling-visual/R4-bright-offer-cta.mp4",
+ "forbidden": [
+  "Acme",
+  "Dental",
+  "Whitening",
+  "Springfield",
+  "Root Canal",
+  "checkup",
+  "Dana"
+ ],
+ "framesChecked": 18,
+ "leaks": [],
+ "frames": [
+  {
+   "t": 0.2,
+   "text": "Sourdough | oaf, Bright Bakery Select a video or image to preview your branding",
+   "found": []
+  },
+  {
+   "t": 1.2,
+   "text": "Sourdough Loaf, Wedding Cakes Bright Bakery WELCOME TO BRIGHT BAKERY IN 4 OVEN",
+   "found": []
+  },
+  {
+   "t": 2.2,
+   "text": "Sourdough Loaf, Wedding Cakes Bright Bakery WELCOME TO BRIGHT BAKERY IN 4 OVEN",
+   "found": []
+  },
+  {
+   "t": 3.2,
+   "text": "Sourdough Loaf, Wedding Cakes Bright Bakery Select a video or image to preview your branding LANE RIVERTOWN",
+   "found": []
+  },
+  {
+   "t": 4.2,
+   "text": "Sourdough Loaf, Wedding Cakes Bright Bakery Select a video or image to preview your branding",
+   "found": []
+  },
+  {
+   "t": 5.2,
+   "text": "Sourdough Loaf, Wedding Cakes Bright Bakery Select a video or image to preview your branding",
+   "found": []
+  },
+  {
+   "t": 6.2,
+   "text": "Sourdough Loaf, Wedding Cakes Bright Bakery Select a video or image to preview your branding",
+   "found": []
+  },
+  {
+   "t": 7.2,
+   "text": "Sourdough Loaf, Wedding Cakes Bright Bakery two croissants for one",
+   "found": []
+  },
+  {
+   "t": 8.2,
+   "text": "Sourdough Loaf, Wedding Cakes Bright Bakery two croissants for one",
+   "found": []
+  },
+  {
+   "t": 9.2,
+   "text": "Sourdough Loaf, Wedding Cakes Bright Bakery two croissants for one",
+   "found": []
+  },
+  {
+   "t": 10.2,
+   "text": "Sourdough Loaf, Wedding Cakes Bright Bakery two croissants for one",
+   "found": []
+  },
+  {
+   "t": 11.2,
+   "text": "Sourdough Loaf, Wedding Cakes Bright Bakery two croissants for one",
+   "found": []
+  },
+  {
+   "t": 12.2,
+   "text": "Sourdough Loaf, Wedding Cakes Bright Bakery two croissants for one",
+   "found": []
+  },
+  {
+   "t": 13.2,
+   "text": "Sourdough Loaf, Wedding Cakes Bright Bakery two croissants for one",
+   "found": []
+  },
+  {
+   "t": 14.2,
+   "text": "Sourdough Loaf, Wedding Cakes Bright Bakery two croissants for one",
+   "found": []
+  },
+  {
+   "t": 15.2,
+   "text": "BRIGHT Bright Bakery +1555 010 3030 - bright-bakery.test hi@brightbakery.test",
+   "found": []
+  },
+  {
+   "t": 16.2,
+   "text": "BRIGHT Bright Bakery +1555 010 3030 - bright-bakery.test hi@brightbakery.test",
+   "found": []
+  },
+  {
+   "t": 17.2,
+   "text": "BRIGHT Bright Bakery +1555 010 3030 - bright-bakery.test hi@brightbakery.test",
+   "found": []
+  }
+ ]
+}

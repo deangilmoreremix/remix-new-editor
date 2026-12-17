@@ -228,7 +228,7 @@ export function buildPlan(ctx: PlanContext): PlanItem[] {
   const chosenProducts = pickByName(profile?.products, ctx.selection.products)
   const chosenServices = pickByName(profile?.services, ctx.selection.services)
 
-  const push = (it: Omit<PlanItem, 'alternatives'> & { alternatives?: PlanAlternative[] }) => items.push({ alternatives: [], ...it })
+  const push = (it: Omit<PlanItem, 'alternatives'> & { alternatives?: PlanAlternative[] }) => items.push({ ...it, alternatives: it.alternatives ?? [] })
 
   /** A client-field item: ready when empty, conflict when the user already has a different value. */
   const fieldItem = (id: string, group: PlanGroup, label: string, field: PlanField, proposed: string | undefined, sourceUrl: string | undefined, reason: string, opts: { layer?: 'headline' | 'offer' | 'cta' | 'tagline'; alternatives?: PlanAlternative[]; compare?: (a: string, b: string) => boolean } = {}) => {

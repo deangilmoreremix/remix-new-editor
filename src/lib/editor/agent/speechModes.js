@@ -72,6 +72,7 @@ export function renderGen(gen, variant = 0) {
     case 'offer': return fill(pick(BANK.offer, variant), { text: stop(a.text) });
     case 'testimonial': return a.author ? fill(pick(BANK.testimonialBy, variant), { author: a.author, text: a.text.replace(/[.!?]+$/, '') }).replace(/([^.!?”])$/, '$1.') : fill(pick(BANK.testimonial, variant), { text: a.text.replace(/[.!?]+$/, '') }).replace(/([^.!?”])$/, '$1.');
     case 'cta': return stop(fill(pick(BANK.cta, variant), { text: stop(a.text).replace(/\.$/, ''), lower: a.text.replace(/\.$/, '').replace(/^./, (c) => c.toLowerCase()) }).replace(/\.\./g, '.'));
+    case 'screenshot': return 'Take a look at our website.';
     case 'closing': return [a.cta && stop(a.cta.replace(/\.$/, '')), a.site && fill(pick(BANK.visit, variant), { site: a.site }), a.phone && fill(pick(BANK.call, variant), { phone: a.phone })].filter(Boolean).join(' ');
     case 'scene': {
       const bank = BANK.scene[a.source] || ['{text}'];
@@ -183,6 +184,13 @@ export function websiteSegments(facts, approved, typed = {}, now = Date.now()) {
     } else if (f.kind === 'testimonial') {
       const gen = { type: 'testimonial', variant: 0, args: { text: clean(f.text), ...(clean(f.author) ? { author: clean(f.author) } : {}) } };
       segs.push(makeSegment({ text: renderGen(gen), gen, origin: 'generated', kind: 'testimonial', provenance: prov(f) }));
+    }
+  }
+  // the website screenshot (approved like any fact): its own short line, so the picture appears while "our website" is spoken
+  for (const f of good) {
+    if (f.kind === 'screenshot') {
+      const gen = { type: 'screenshot', variant: 0, args: {} };
+      segs.push(makeSegment({ text: renderGen(gen), gen, origin: 'generated', kind: 'screenshot', provenance: prov(f) }));
     }
   }
   const cta = good.find((f) => f.kind === 'cta');
