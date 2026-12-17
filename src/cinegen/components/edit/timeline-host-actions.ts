@@ -1,7 +1,7 @@
 // [remix] Host-only timeline behaviour (desktop-file drop, Library drag and drop, Alt-drag rate stretch, Smart Speech, Template Generator,
 // Personalization hub) kept out of timeline-editor.tsx so that file stays close to the vendored CineGen copy (see timeline-parity.test.ts).
 import { useCallback, useEffect, useRef, type MutableRefObject, type RefObject } from 'react';
-import type { Timeline } from '@cinegen/types/timeline';
+import type { Timeline, Clip } from '@cinegen/types/timeline';
 import { clipEffectiveDuration, clipEndTime } from '@cinegen/types/timeline';
 import type { Asset } from '@cinegen/types/project';
 import { generateId } from '@cinegen/lib/utils/ids';
