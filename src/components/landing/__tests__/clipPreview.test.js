@@ -29,6 +29,7 @@ describe('studio clip previews', () => {
 
   it('serves the clips listed under local in the manifest from the site, next to the Timeline Editor one', () => {
     expect(clipUrl('smartagentsdr')).toBe('/guides/smartagentsdr/clip.mp4');
+    expect(clipUrl('smartviddownloader')).toBe('/guides/smartviddownloader/clip.mp4');
     expect(clipUrl('website-builder')).toBe('/guides/website-builder/clip.mp4');
     expect(clipUrl('timeline-editor')).toBe('/timeline-demo/timeline-editor-preview.mp4');
   });
