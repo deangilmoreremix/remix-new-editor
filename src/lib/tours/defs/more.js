@@ -85,6 +85,13 @@ export default [
     ],
   },
   {
+    id: 'smartsales', route: 'smartsales', version: 1,
+    steps: [
+      { title: 'SmartSales AI', body: 'Practise real sales calls out loud against an AI buyer, then get a scorecard on how you did.', target: null, side: 'over' },
+      { title: 'Start with Free Practice', body: 'Free Practice runs in your browser with no AI credits. Open the Academy for lessons and the Library for scripts and objections.', target: null, side: 'over' },
+    ],
+  },
+  {
     id: 'media-hub', route: 'media-hub', version: 1,
     steps: [
       { title: 'SmartVidDownloader', body: 'Paste a link to download a video or its audio, then get a transcript and use AI tools on it.', target: null, side: 'over' },

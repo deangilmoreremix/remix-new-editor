@@ -30,6 +30,32 @@ describe('matchTemplateClips', () => {
     expect(interestTypeOf({ interest: 'pricing' }, map)).toBe('pricing');
     expect(matchTemplateClips({ interest: 'Pricing' }, map, { library }).map((c) => c.id)).toEqual(['shop']);
   });
+  it('puts product reveals, luxury, tech and ads ahead of other commercial footage for a pricing interest', () => {
+    const commercial = { category: 'Commercial', group: 'Products & Brands' };
+    const library = [
+      clip('drink', { ...commercial, title: 'Strawberry Drink Transformation', subcategory: 'Food & Beverage', group: 'Food & Drink' }),
+      clip('car', { ...commercial, title: 'Night Highway Drive', subcategory: 'Automotive & Mobility', group: 'Cars & Vehicles' }),
+      clip('earbuds', { ...commercial, title: 'Wireless Earbuds Launch Ad', subcategory: 'Tech & Gadgets' }),
+      clip('chair', { ...commercial, title: 'Minimal Oak Chair Film', subcategory: 'Product Reveals' }),
+      clip('watch', { ...commercial, title: 'Luxury Watch Promo', subcategory: 'Luxury Goods' }),
+    ];
+    const map = [{ interest: { type: 'pricing', label: 'Pricing' } }];
+    const ids = rankTemplateClips({ interest: 'Pricing' }, map, { library }).map((c) => c.id);
+    expect(ids.slice(0, 3)).toEqual(['earbuds', 'watch', 'chair']); // both wording matches score the same (the tie goes to the id); a plain reveal follows
+    expect(ids.slice(3).sort()).toEqual(['car', 'drink']);
+  });
+  it('treats an offer interest differently from pricing: food and beverage ads count, luxury does not', () => {
+    const commercial = { category: 'Commercial', group: 'Products & Brands' };
+    const library = [clip('luxe', { ...commercial, title: 'Gold Bag', subcategory: 'Luxury Goods' }), clip('cafe', { ...commercial, title: 'Cafe Promo', subcategory: 'Food & Beverage' })];
+    const offer = [{ interest: { type: 'offer', label: 'Free quote' } }];
+    expect(rankTemplateClips({ interest: 'Free quote' }, offer, { library }).map((c) => c.id)[0]).toBe('cafe');
+    const pricing = [{ interest: { type: 'pricing', label: 'Pricing' } }];
+    expect(rankTemplateClips({ interest: 'Pricing' }, pricing, { library }).map((c) => c.id)[0]).toBe('luxe');
+  });
+  it('does not boost a topic interest, so a service interest still ranks by its own words', () => {
+    const library = [clip('ad', { category: 'Commercial', subcategory: 'Product Reveals', title: 'Phone Launch Ad' }), clip('sushi', { title: 'Sushi Chef Closeup' })];
+    expect(rankTemplateClips({ interest: 'Sushi' }, [{ interest: { type: 'service', label: 'Sushi' } }], { library }).map((c) => c.id)).toEqual(['sushi']);
+  });
   it('finds nothing for an interest the library does not cover, so the caller keeps its own cut', () => {
     expect(matchTemplateClips({ interest: 'Zqxv' }, [{ interest: { type: 'topic', label: 'Zqxv' } }], { library: lib })).toEqual([]);
     expect(matchTemplateClips({ interest: '' }, [], { library: lib })).toEqual([]);
