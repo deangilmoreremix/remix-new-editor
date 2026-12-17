@@ -10,6 +10,7 @@ type Orphan = { id: string; title: string };
 export function UnlinkedVideos({ onEnabled }: { onEnabled?: () => void }) {
   const [videos, setVideos] = useState<V[]>([]);
   const [orphans, setOrphans] = useState<Orphan[]>([]);
+  const [capped, setCapped] = useState(false);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [orphanError, setOrphanError] = useState('');
@@ -19,11 +20,11 @@ export function UnlinkedVideos({ onEnabled }: { onEnabled?: () => void }) {
     const mine = ++latest.current;
     const fresh = () => latest.current === mine;
     const me = (window as unknown as { Clerk?: { user?: { id?: string } } }).Clerk?.user?.id;
-    if (!me) { setVideos([]); setOrphans([]); return; }
+    if (!me) { setVideos([]); setOrphans([]); setCapped(false); return; }
     let client: Awaited<ReturnType<typeof getClient>>;
-    try { client = await getClient(); } catch { if (fresh()) { setVideos([]); setOrphans([]); } return; } // sign-in check failed: show neither list
+    try { client = await getClient(); } catch { if (fresh()) { setVideos([]); setOrphans([]); setCapped(false); } return; } // sign-in check failed: show neither list
     try { const v = await listUnlinkedVideos(client, me); if (fresh()) setVideos(v); } catch { if (fresh()) setVideos([]); /* the list is a convenience: the overview below still works */ }
-    try { const o = await listOrphanedPublished(client, me); if (fresh()) setOrphans(o); } catch { if (fresh()) setOrphans([]); }
+    try { const o = await listOrphanedPublished(client, me); if (fresh()) { setOrphans(o.items); setCapped(o.capped); } } catch { if (fresh()) { setOrphans([]); setCapped(false); } }
   }, []);
   useEffect(() => { void load(); }, [load]);
   // A project deleted from the panel below can leave its video live (when unpublishing failed): look again right away.
@@ -44,14 +45,17 @@ export function UnlinkedVideos({ onEnabled }: { onEnabled?: () => void }) {
     catch (e) { setOrphanError((e as Error).message || 'Could not unpublish the video'); void load(); /* the list may be out of date */ }
     finally { setBusy(''); }
   };
-  if (!videos.length && !orphans.length) return null;
+  if (!videos.length && !orphans.length && !capped) return null;
   return (
     <>
-    {orphans.length > 0 && (
+    {(orphans.length > 0 || capped) && (
       <section className="cg-analytics__empty" data-testid="orphaned-videos" style={{ textAlign: 'left' }}>
+        {orphans.length > 0 && (<>
         <h3>Published videos whose project was deleted</h3>
         <p>These videos are still live at their public link, but their project is gone so they have no card below. Unpublish them to take the link offline.</p>
         {orphanError && <p role="alert">{orphanError}</p>}
+        </>)}
+        {capped && <p data-testid="orphan-scan-capped">Only your 1,000 most recently updated published videos were checked for a deleted project. Older ones were not checked, so a deleted project&apos;s video may still be live.</p>}
         <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
           {orphans.map((v) => (
             <li key={v.id} style={{ display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'space-between', padding: '6px 0' }}>
