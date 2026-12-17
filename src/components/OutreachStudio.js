@@ -35,6 +35,7 @@ import { preflight, summarizePreflight, lookupFacts } from '../lib/outreach/pref
 import { chosenModel, chooseModel, modelStates, clearSpeechModel, storageSummary } from '../lib/outreach/modelManager.js';
 import { createCallWindow, showIncomingCall } from './outreach/LiveCallPanel.js';
 import { createResearchPanel } from './outreach/ResearchPanel.js';
+import { createOutreachExtras } from './outreach/OutreachExtras.js';
 import { createSpeechCoachPanel } from './outreach/SpeechCoachPanel.js';
 import { createResearchStore } from '../lib/outreach/research/store.js';
 import { createCloudSync } from '../lib/outreach/research/cloudSync.js';
@@ -331,6 +332,11 @@ export function OutreachStudio() {
     },
     rerender: () => render(), ui: { el, button },
   });
+  // Email kit and Free AI sections (built once; opening one loads its panel).
+  const outreachExtras = createOutreachExtras({
+    getContacts: () => (draft.campaign?.links || []).map((l) => ({ ...contactOf(l), link: linkOf(l), thumbnailUrl: l.thumbnailUrl || '' })),
+    getText: () => String(draft.email?.body || ''),
+  });
   const researchStore = createResearchStore();
   const cloud = createCloudSync({ getClient: ownerClient, getUserId: () => globalThis.window?.Clerk?.user?.id || '' });
   const research = createResearchPanel({
@@ -357,7 +363,7 @@ export function OutreachStudio() {
     },
   });
   // Run when the studio is left (src/lib/router.js calls container.cleanup).
-  const cleanups = [() => guard.destroy(), () => clearTimeout(backupTimer), () => clearTimeout(syncTimer), () => pushCardHandle?.destroy?.()];
+  const cleanups = [() => guard.destroy(), () => clearTimeout(backupTimer), () => clearTimeout(syncTimer), () => pushCardHandle?.destroy?.(), () => outreachExtras.cleanup?.()];
   container.cleanup = () => { while (cleanups.length) { try { cleanups.pop()(); } catch { /* keep going */ } } };
   setTimeout(() => syncNow({ pull: true }), 0); // bring the account's saved research onto this device (does nothing when signed out)
 
@@ -3996,6 +4002,7 @@ export function OutreachStudio() {
     });
     actions.appendChild(merge);
     box.append(actions, el('p', 'text-[11px] text-white/45', 'Copy email puts the finished email (with the thumbnail) on your clipboard to paste into Gmail or Outlook. Share opens each prospect\u2019s Link, GIF (Copy GIF, Download GIF, Outlook still) and Embed code for email tools. GIFs play in Gmail, Apple Mail and Outlook on the web and Mac; Outlook on Windows shows the first frame, so for Outlook-heavy lists use Still image or the .csv\u2019s Outlook still URL. The .csv works with mail-merge tools.'));
+    box.appendChild(outreachExtras);
     return box;
   }
 
