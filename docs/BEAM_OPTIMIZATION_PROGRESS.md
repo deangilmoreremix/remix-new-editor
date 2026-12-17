@@ -30,3 +30,7 @@ Related, outside this plan: ChatCut (`chatcut`, scale to zero, per-person) is co
 | Package I: cost dashboard, spending alerts | Not started | Beam exposes no billing data to read, so a dashboard could only show estimates and container counts. |
 | Package J: GitHub Actions auto-deploy | **Blocked** | Conflicts with `CLAUDE.md` ("Netlify only"). |
 | Package K: final production verification | Not started | See `docs/BEAM_PRODUCTION_VERIFICATION.md`. |
+
+## Owner approvals
+
+- 2026-12-17: **Stop `openchatcut` v5** is approved, on one condition: only after `chatcut` is deployed and checked (signed in, two accounts see separate projects, scales to zero). Until then v5 stays running. Command to use then: `npm run beam:audit` prints the exact `beam deployment stop <id>` line. Not yet done.
