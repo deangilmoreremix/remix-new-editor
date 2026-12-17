@@ -12,7 +12,7 @@ fs.mkdirSync(outDir, { recursive: true })
 const PORT = process.env.PORT ?? 5343
 let IDS = idsArg ? idsArg.split(',') : JSON.parse(fs.readFileSync(process.env.IDS_FILE, 'utf8'))
 if (process.env.SHARD) { const [i, n] = process.env.SHARD.split('/').map(Number); IDS = IDS.filter((_, k) => k % n === i) }
-const TS = [0.8, 1.6, 2.4]
+const TS = (process.env.TS ?? '0.8,1.6,2.4').split(',').map(Number)
 const W = 960, H = 540, THR = 40
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? undefined })
 const errors = [], external = new Set()
@@ -31,7 +31,7 @@ const exp = async (id, patch) => {
   const call = () => exportPage.evaluate((c) => window.__exportVideo(c), { id, aspect: '16:9', kind: 'headline', hideText: true, videoUrl: '/fixtures/ml-ramp.mp4', isImageSource: false, posterUrl: null, noDim: true, patch, ...(process.env.EXPORT_SCALE ? { exportScale: Number(process.env.EXPORT_SCALE) } : {}) })
   const safe = async () => { try { return await call() } catch (e) { await exportPage.close({ runBeforeUnload: false }).catch(() => {}); exportPage = await newPage('ml.html', { width: 1000, height: 1800 }); try { return await call() } catch (e2) { return { ok: false, error: `harness: ${String(e2.message).slice(0, 160)}`, reason: 'harness' } } } }
   const r = await Promise.race([timeout, safe()])
-  if (r.reason === 'timeout') { await exportPage.close({ runBeforeUnload: false }).catch(() => {}); exportPage = await newPage('ml.html', { width: 1000, height: 1800 }) }
+  if (!r.ok) { await exportPage.close({ runBeforeUnload: false }).catch(() => {}); exportPage = await newPage('ml.html', { width: 1000, height: 1800 }) }
   if (!r.ok) return { ok: false, error: r.error, reason: r.reason, ms: r.ms }
   const f = `${outDir}/_tmp.${r.ext}`; fs.writeFileSync(f, Buffer.from(r.b64, 'base64')); return { ok: true, f, ms: r.ms, bytes: r.bytes }
 }
@@ -51,7 +51,7 @@ const base = await exp('libverify-base', { durationInFrames: 90 })
 if (!base.ok) { console.log('BASE FAILED', base); process.exit(1) }
 const baseFrames = TS.map((t, i) => { const f = `${outDir}/_base${i}.png`; return { png: decode(base.f, t, f), f } })
 const report = process.env.REPORT ?? `${outDir}/report.json`
-const rows = fs.existsSync(report) && process.env.RESUME ? JSON.parse(fs.readFileSync(report, 'utf8')).rows : []
+const rows = fs.existsSync(report) && process.env.RESUME ? JSON.parse(fs.readFileSync(report, 'utf8')).rows.filter((r) => !/Another render|timed out|harness/.test(r.reason ?? '')) : []
 const done = new Set(rows.map((r) => r.id))
 const KEEP = new Set((process.env.KEEP_IDS ?? '').split(',').filter(Boolean))
 const flush = () => fs.writeFileSync(report, JSON.stringify({ rows, errors: errors.slice(0, 30), external: [...external] }, null, 1))

@@ -9,7 +9,7 @@
  * globals shadowed and only a whitelisted Remotion scope in reach.
  */
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { applyRenderCompat } from './hyperframes/renderCompat.js';
+import { applyRenderCompat, applyVisibilityCompat } from './hyperframes/renderCompat.js';
 import {
   AbsoluteFill, Sequence, Series, Loop, Freeze, Img, useCurrentFrame, useVideoConfig, interpolate, interpolateColors,
   spring, Easing, random, delayRender, continueRender, useRemotionEnvironment,
@@ -112,6 +112,7 @@ export function CodeLayer({ layer }) {
   const [tick, setTick] = useState(0);
   const rendering = useRemotionEnvironment().isRendering;
   useLayoutEffect(() => {
+    if (rendering && fill.current) applyVisibilityCompat(fill.current);
     if (rendering && fill.current) applyRenderCompat(fill.current, { begin: () => delayRender(`Mask for ${layer.id}`), end: (h) => continueRender(h), rerun: () => setTick((t) => t + 1) });
   });
   void tick;

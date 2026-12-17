@@ -3,7 +3,8 @@
  * preview / export frames like every other animation layer. The component sees the CLIP's length through useVideoConfig (see shim.ts).
  */
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AbsoluteFill, useDelayRender } from 'remotion';
+import { AbsoluteFill, useDelayRender, useRemotionEnvironment } from 'remotion';
+import { applyVisibilityCompat } from '../hyperframes/renderCompat.js';
 import { reportCodeError } from '../codeLayer.jsx';
 import { LOADERS } from './loaders.generated.js';
 import { TEMPLATE_LOADERS } from '../templates/loaders.generated.js';
@@ -30,6 +31,10 @@ export function RemotionUiClip({ layer }) {
   // The wait handle is taken on commit (not while rendering): React may render this component twice before it commits (Suspense), and a handle
   // created during a discarded render is never released, which makes the export wait for its timeout.
   const handle = useRef(null);
+  const fill = useRef(null);
+  const rendering = useRemotionEnvironment().isRendering;
+  // While rendering the video the web renderer paints some CSS differently from a browser: re-express it after every commit (see renderCompat).
+  useLayoutEffect(() => { if (rendering && fill.current) applyVisibilityCompat(fill.current); });
   const release = () => { if (handle.current !== null) { continueRender(handle.current); handle.current = null; } };
   useLayoutEffect(() => { handle.current = delayRender(`rui-${layer.blockId}`, { timeoutInMilliseconds: 60000 }); return release; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const title = layer.title || layer.blockId;
@@ -48,7 +53,7 @@ export function RemotionUiClip({ layer }) {
     <Boundary layerId={layer.id} title={title}>
       <ClipDurationContext.Provider value={layer.durationInFrames}>
         <TemplateTextContext.Provider value={layer.overrides || {}}>
-          <AbsoluteFill><Comp.C {...(Comp.defaults || {})} {...(layer.overrides || {})} /></AbsoluteFill>
+          <AbsoluteFill ref={fill}><Comp.C {...(Comp.defaults || {})} {...(layer.overrides || {})} /></AbsoluteFill>
         </TemplateTextContext.Provider>
       </ClipDurationContext.Provider>
     </Boundary>

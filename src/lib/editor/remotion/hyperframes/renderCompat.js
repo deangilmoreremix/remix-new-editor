@@ -516,3 +516,31 @@ export function applyBackgroundCompat(root, hooks = {}, doc = typeof document !=
   }
   return n;
 }
+
+// ---- visibility: hidden ----------------------------------------------------------------------------------------------------------------
+// The renderer paints `visibility: hidden` elements (typewriter text that reserves its final width, hidden measuring copies...). An element
+// that is hidden but whose parent is not is made fully transparent instead (opacity keeps the layout, like visibility does); children that
+// set `visibility: visible` again inside it are rare and keep working because they are only skipped when they are hidden themselves.
+
+/**
+ * Makes every `visibility: hidden` subtree root below `root` transparent. Re-runnable: an element changed earlier is first given its own inline
+ * values back, then judged again, so it is only kept transparent while it would still be hidden. Returns how many elements are transparent now.
+ */
+export function applyVisibilityCompat(root) {
+  const els = [...root.querySelectorAll('*')];
+  for (const el of els) {
+    if (!el.hasAttribute('data-hf-vis')) continue;
+    const [o, v] = el.getAttribute('data-hf-vis').split('|'); el.style.opacity = o; el.style.visibility = v; el.removeAttribute('data-hf-vis');
+  }
+  let n = 0;
+  for (const el of els) {
+    // Its own choice: an inline `visibility: hidden`, or a computed `hidden` that the parent does not already have (a hidden ancestor, perhaps
+    // outside `root`, makes everything below compute to hidden without anyone asking for it).
+    const own = el.style.visibility === 'hidden' || (getComputedStyle(el).visibility === 'hidden' && el.parentElement && getComputedStyle(el.parentElement).visibility !== 'hidden');
+    if (!own) continue;
+    const parent = el.parentElement;
+    if (parent && parent.hasAttribute('data-hf-vis')) continue; // inside one we already made transparent
+    el.setAttribute('data-hf-vis', `${el.style.opacity}|${el.style.visibility}`); el.style.visibility = 'visible'; el.style.opacity = '0'; n++;
+  }
+  return n;
+}

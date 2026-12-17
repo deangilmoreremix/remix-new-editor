@@ -45,3 +45,26 @@ describe('repeating-linear-gradient parsing (ruled paper)', () => {
     expect(parseRepeatingLinear('repeating-linear-gradient(0deg, red 0%, blue 10%)')).toBeNull(); // computed values are px
   });
 });
+
+import { parseLinearLayer, paintBucket, pseudoContentText } from '../renderCompat.js';
+
+describe('render compat helpers', () => {
+  it('parseLinearLayer resolves % and px stops along the gradient line and keeps hard stops', () => {
+    const g = parseLinearLayer('linear-gradient(180deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 480px, rgba(0, 0, 0, 0) 480px)', 960, 540);
+    expect(g.len).toBeCloseTo(540);
+    expect(g.stops.map((s) => s.pos)).toEqual([0, 480, 480]);
+    const p = parseLinearLayer('linear-gradient(90deg, red 10%, blue 90%)', 1000, 400);
+    expect(p.stops.map((s) => s.pos)).toEqual([100, 900]);
+    expect(parseLinearLayer('conic-gradient(red, blue)', 10, 10)).toBeNull();
+  });
+  it('paintBucket puts out-of-flow children behind / above the in-flow ones', () => {
+    expect(paintBucket('static', 'auto')).toBeNull();
+    expect(paintBucket('absolute', '-1').bucket).toBe(-1);
+    expect(paintBucket('absolute', 'auto').bucket).toBe(0);
+    expect(paintBucket('fixed', '5')).toEqual({ bucket: 1, z: 5 });
+  });
+  it('pseudoContentText unquotes a computed content value', () => {
+    expect(pseudoContentText('"abc"')).toBe('abc');
+    expect(pseudoContentText('none')).toBeNull();
+  });
+});
