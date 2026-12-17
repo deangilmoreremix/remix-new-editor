@@ -1,0 +1,54 @@
+{
+ "browser": "webkit",
+ "steps": {
+  "probe": {
+   "ok": true,
+   "ms": 1403,
+   "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15"
+  },
+  "layoutcmp": {
+   "ok": true,
+   "ms": 3508,
+   "cases": 21
+  },
+  "player-preview": {
+   "ok": true,
+   "ms": 2484,
+   "imgs": 2,
+   "w": 960,
+   "h": 540,
+   "text": "\nSame-day repairs you can trust\n20% off this week"
+  },
+  "still-png": {
+   "ok": true,
+   "ms": 591,
+   "width": 1920,
+   "height": 1080,
+   "bytes": 128045
+  },
+  "lottie-still": {
+   "ok": true,
+   "ms": 2147,
+   "exportBytes": 24588
+  },
+  "export-video": {
+   "ok": true,
+   "ms": 29568,
+   "exportOk": true,
+   "ext": "mp4",
+   "bytes": 369936,
+   "exportMs": 28951,
+   "frames": 150,
+   "fps": 30,
+   "size": "1920x1080",
+   "streams": [
+    "video:h264 1920x1080",
+    "audio:aac"
+   ],
+   "duration": "5.052000",
+   "decode": "full decode ok"
+  }
+ },
+ "version": "2.52.6",
+ "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15"
+}

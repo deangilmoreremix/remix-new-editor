@@ -1,0 +1,43 @@
+{
+ "id": "live",
+ "frame": 0,
+ "aspect": "16:9",
+ "settings": {
+  "durationInFrames": 300,
+  "audioDuck": {
+   "enabled": true,
+   "level": 0.3,
+   "attack": 0.3,
+   "release": 0.6
+  },
+  "audioTracks": [
+   {
+    "id": "m",
+    "url": "/__a/music.wav",
+    "name": "music",
+    "kind": "music",
+    "volume": 0.8,
+    "fadeIn": 1.5,
+    "fadeOut": 1.5,
+    "start": 0,
+    "trimStart": 0,
+    "muted": false,
+    "loop": true
+   },
+   {
+    "id": "v",
+    "url": "/__a/vo.wav",
+    "name": "voiceover",
+    "kind": "voiceover",
+    "volume": 1,
+    "fadeIn": 0,
+    "fadeOut": 0.3,
+    "start": 3,
+    "trimStart": 0,
+    "length": 3,
+    "muted": false,
+    "fileDuration": 3
+   }
+  ]
+ }
+}

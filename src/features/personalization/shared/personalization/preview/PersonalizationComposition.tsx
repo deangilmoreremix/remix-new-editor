@@ -729,6 +729,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
               src={toPlayablePreviewMediaUrl(track.url)}
               trimBefore={w.trimFrames || undefined}
               loop={track.loop === true}
+              // Without this, Remotion hands the volume callback the frame WITHIN the loop pass, so fades, volume points and ducking restarted on every repeat.
+              loopVolumeCurveBehavior="extend"
               volume={(localFrame: number) => trackGainAt(track, localFrame + w.startFrame, settings.fps, settings.durationInFrames, settings.audioSolo, { audioTracks: mixTracks, audioDuck: settings.audioDuck, audioSolo: settings.audioSolo })}
             />
           </Sequence>

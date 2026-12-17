@@ -64,6 +64,13 @@ describe('ExportSettingsPanel', () => {
     expect(q(el, 'export-format-mp4')!.disabled && q(el, 'export-format-webm')!.disabled).toBe(true)
     expect(q(el, 'export-format-unsupported')!.textContent).toMatch(/cannot encode video/)
   })
+  it('shows the browser compatibility message (WebGL missing) in the panel and disables both formats', async () => {
+    const msg = 'Safari cannot export video in the page: WebGL on an OffscreenCanvas is not available here. The video is not rendered on a server instead.'
+    probe.value = { mp4: { ok: false, codec: null, reason: msg }, webm: { ok: false, codec: null, reason: msg }, environment: { ok: false, message: msg, issues: ['webgl-unsupported'] } }
+    const el = await mount(<ExportSettingsPanel inputProps={setup().inputProps} />)
+    expect(q(el, 'export-format-mp4')!.disabled && q(el, 'export-format-webm')!.disabled).toBe(true)
+    expect(q(el, 'export-format-unsupported')!.textContent).toMatch(/not rendered on a server instead/)
+  })
   it('makes a still as PNG or JPEG with a thumbnail', async () => {
     const s = setup()
     ;(URL as unknown as { createObjectURL: () => string }).createObjectURL = () => 'blob:thumb'
