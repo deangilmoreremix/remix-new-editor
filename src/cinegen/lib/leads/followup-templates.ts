@@ -2,6 +2,8 @@
 // lay them out as the follow-up's picture (the original footage is replaced). Deterministic keyword matching, no AI and no network.
 //   - A clip scores by how the interest's words appear in its title (3), subcategory / group / category / topics (2) and tags (1).
 //   - Commercial interests (pricing, offer, call to action, product) also favour "Products & Brands" / "Commercial" clips (+2).
+//   - The library has no pricing or offer clips, so each commercial type also favours the footage closest to it (TYPE_AFFINITY): product
+//     reveals, luxury, tech and brand films (+2 by subcategory) and launch / promo / ad wording in the title (+1 each, up to +2).
 //   - A clip needs a score of 2 to count; clips with a visible logo or watermark are skipped unless asked for.
 //   - The best few (3) are placed one after another, each cut to at most 6 seconds. No match at all means the caller keeps its own cut.
 import type { Asset } from '@cinegen/types/project';
@@ -24,6 +26,13 @@ export const CANDIDATE_LIMIT = 12;
 export const MAX_CLIP_SECONDS = 6;
 const MIN_SCORE = 2;
 const COMMERCIAL_TYPES = new Set(['pricing', 'offer', 'cta', 'product']);
+/** Closest stand-ins for interests the library has no clips for: the subcategories and title words of product and brand ads. */
+const TYPE_AFFINITY: Record<string, { subcategories: Set<string>; titleWords: RegExp }> = {
+  pricing: { subcategories: new Set(['product reveals', 'luxury goods', 'tech & gadgets', 'brand films']), titleWords: /\b(launch|promo|ad|reveal|showcase|campaign|premium|luxury)\b/g },
+  offer: { subcategories: new Set(['product reveals', 'brand films', 'tech & gadgets', 'food & beverage']), titleWords: /\b(launch|promo|ad|campaign|reveal|sale|drop)\b/g },
+  cta: { subcategories: new Set(['brand films', 'product reveals', 'tech & gadgets']), titleWords: /\b(launch|promo|ad|campaign|reveal|spot)\b/g },
+  product: { subcategories: new Set(['product reveals', 'luxury goods', 'tech & gadgets', 'brand films']), titleWords: /\b(launch|reveal|showcase|ad|promo|film)\b/g },
+};
 const STOP = new Set(['the', 'and', 'for', 'with', 'your', 'our', 'how', 'what', 'get', 'free', 'you', 'from', 'that', 'this', 'are', 'has', 'new']);
 
 const norm = (s: unknown) => String(s ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -57,6 +66,11 @@ export function rankTemplateClips(brief: { interest?: unknown; interestType?: un
     let score = 0;
     for (const w of words) score += title.has(w) ? 3 : kind.has(w) ? 2 : tags.has(w) ? 1 : 0;
     if (commercial && (clip.group === 'Products & Brands' || clip.category === 'Commercial')) score += 2;
+    const affinity = TYPE_AFFINITY[type];
+    if (affinity) {
+      if (affinity.subcategories.has(norm(clip.subcategory))) score += 2;
+      score += Math.min(2, (norm(`${clip.title} ${clip.sourceTitle ?? ''}`).match(affinity.titleWords) ?? []).length);
+    }
     if (score < MIN_SCORE) continue;
     if (opts.orientation && clip.orientation === opts.orientation) score += 1;
     scored.push({ clip, score, gap: Math.abs((clip.duration ?? MAX_CLIP_SECONDS) - MAX_CLIP_SECONDS) });

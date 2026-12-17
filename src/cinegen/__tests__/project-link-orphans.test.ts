@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { listOrphanedPublished, unpublishVideo } from '@cinegen/lib/leads/project-link';
+import { listOrphanedPublished, unpublishOrphanedVideo, unpublishVideo } from '@cinegen/lib/leads/project-link';
 
 type Row = Record<string, any>;
 /** In-memory stand-in for the supabase-js query builder: supports the filters these two functions use. */
@@ -17,15 +17,17 @@ function fake(tables: Record<string, Row[]>, failOn = '') {
         not: (c: string, _is: string, v: unknown) => { filters.push((r) => r[c] !== v); return api; },
         is: (c: string, v: unknown) => { filters.push((r) => (r[c] ?? null) === v); return api; },
         in: (c: string, vs: unknown[]) => { filters.push((r) => vs.includes(r[c])); return api; },
+        maybeSingle: () => { op = 'one'; return api; },
         order: () => api, limit: (n: number) => { cap = n; return api; },
         range: (a: number, b: number) => { rng = [a, b]; return api; },
         then: (res: any, rej: any) => {
-          calls.push(`${op}:${t}`);
-          if (failOn === `${op}:${t}`) return Promise.resolve({ data: null, error: { message: 'boom' } }).then(res, rej);
+          calls.push(`${op === 'one' ? 'select' : op}:${t}`);
+          if (failOn === `${op === 'one' ? 'select' : op}:${t}`) return Promise.resolve({ data: null, error: { message: 'boom' } }).then(res, rej);
           let hit = tables[t].filter((r) => filters.every((f) => f(r)));
           if (rng) hit = hit.slice(rng[0], rng[1] + 1);
           else if (cap !== null) hit = hit.slice(0, cap);
           if (op === 'update') hit.forEach((r) => Object.assign(r, patch));
+          if (op === 'one') return Promise.resolve({ data: hit[0] ? { ...hit[0] } : null, error: null }).then(res, rej);
           return Promise.resolve({ data: op === 'select' ? hit.map((r) => ({ ...r })) : null, error: null }).then(res, rej);
         },
       };
@@ -85,5 +87,33 @@ describe('unpublishVideo', () => {
   });
   it('says so when it fails', async () => {
     await expect(unpublishVideo(fake({ published_videos: videos(), timeline_projects: [] }, 'update:published_videos'), 'v-soft')).rejects.toThrow('boom');
+  });
+});
+
+describe('unpublishOrphanedVideo', () => {
+  it('takes the video offline when its project is still deleted', async () => {
+    const c = fake({ published_videos: videos(), timeline_projects: projects() });
+    await unpublishOrphanedVideo(c, 'v-soft');
+    expect(c.tables.published_videos.find((r) => r.id === 'v-soft')!.published).toBe(false);
+  });
+  it('leaves it live, and says why, when the project was restored after the list loaded', async () => {
+    const restored = projects().map((p) => (p.id === 'p-soft' ? { ...p, deleted_at: null } : p));
+    const c = fake({ published_videos: videos(), timeline_projects: restored });
+    await expect(unpublishOrphanedVideo(c, 'v-soft')).rejects.toThrow('was restored');
+    expect(c.tables.published_videos.find((r) => r.id === 'v-soft')!.published).toBe(true);
+  });
+  it('refuses a video that has no project link: that kind is live on purpose, not an orphan', async () => {
+    const c = fake({ published_videos: videos(), timeline_projects: projects() });
+    await expect(unpublishOrphanedVideo(c, 'v-null')).rejects.toThrow('not linked to a deleted project');
+    expect(c.tables.published_videos.find((r) => r.id === 'v-null')!.published).toBe(true);
+    expect(c.calls).not.toContain('update:published_videos');
+  });
+  it('does nothing when the video is already gone', async () => {
+    const c = fake({ published_videos: videos(), timeline_projects: projects() });
+    await unpublishOrphanedVideo(c, 'missing');
+    expect(c.calls).toEqual(['select:published_videos']);
+  });
+  it('says so when it cannot read', async () => {
+    await expect(unpublishOrphanedVideo(fake({ published_videos: videos(), timeline_projects: projects() }, 'select:published_videos'), 'v-soft')).rejects.toThrow('boom');
   });
 });

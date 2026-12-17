@@ -22,7 +22,7 @@ final class HostHardeningTest extends FunctionalTestCase
 
     protected function setUp(): void
     {
-        foreach (['SMARTSALES_HOSTED', 'SMARTSALES_SSO_SECRET', 'AI_BASE_URL'] as $name) {
+        foreach (['SMARTSALES_HOSTED', 'SMARTSALES_SSO_SECRET', 'AI_BASE_URL', 'SMARTSALES_PARENT_URL'] as $name) {
             $this->env[$name] = false === ($v = getenv($name)) ? ($_SERVER[$name] ?? false) : $v;
         }
         $this->setEnv('SMARTSALES_HOSTED', '1');
@@ -98,12 +98,39 @@ final class HostHardeningTest extends FunctionalTestCase
 
     public function testThePublicManagerRegistrationIsUnreachableWhenHosted(): void
     {
-        $this->reachTheAccountStep();
-        self::assertResponseRedirects();
+        // Anonymous, the first-run onboarding is closed altogether; nothing can create a first manager.
+        $this->client->request('GET', '/welcome?lang=en');
+        self::assertResponseStatusCodeSame(403);
         self::assertStringNotContainsString('Create my account', (string) $this->client->getResponse()->getContent());
 
         $this->client->request('POST', '/welcome/account', ['account' => ['name' => 'Eve', 'email' => 'eve@evil.test', 'password' => 'password-123', 'profile' => 'Sales manager.']]);
+        self::assertResponseStatusCodeSame(403);
         self::assertSame(0, $this->members(), 'No public form may create the first manager of a hosted instance.');
+    }
+
+    public function testAHostedCustomerHasNoSecondSignIn(): void
+    {
+        $this->setEnv('SMARTSALES_PARENT_URL', 'https://smartvid.example/app');
+        foreach ([['GET', '/login'], ['POST', '/login'], ['GET', '/login/link'], ['GET', '/login/link?user=a&hash=b&expires=1'], ['GET', '/join/'.str_repeat('a', 48)], ['POST', '/join/'.str_repeat('a', 48)]] as [$method, $uri]) {
+            $this->client->request($method, $uri, 'POST' === $method ? ['_username' => 'a@b.test', '_password' => 'x'] : []);
+            $res = $this->client->getResponse();
+            self::assertSame(403, $res->getStatusCode(), $method.' '.$uri);
+            self::assertStringContainsString('no-store', (string) $res->headers->get('Cache-Control'));
+            self::assertStringContainsString('There is no separate sign-in here', (string) $res->getContent());
+            self::assertStringContainsString('href="https://smartvid.example/app"', (string) $res->getContent());
+            self::assertStringNotContainsString('type="password"', (string) $res->getContent(), $uri);
+        }
+        self::assertSame(0, $this->members());
+        $this->setEnv('SMARTSALES_PARENT_URL', null);
+    }
+
+    public function testTheHandoverStillSignsInAndOnboardingStaysOpenToThatCustomer(): void
+    {
+        $this->signInAs('user_one');
+        $this->client->request('GET', '/welcome?lang=en');
+        self::assertNotSame(403, $this->client->getResponse()->getStatusCode());
+        $this->client->request('GET', '/login');
+        self::assertResponseStatusCodeSame(403, 'Even signed in, the pod\'s own sign-in page stays closed.');
     }
 
     public function testTheRegistrationFormExistsOnAStandaloneInstance(): void

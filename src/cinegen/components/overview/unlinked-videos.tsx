@@ -1,8 +1,8 @@
 // [remix] Published videos that Retarget cannot see yet (published before it existed, or from another editor), each with
 // a "Turn on Retarget" button. Turning it on builds the video's project row, after which it shows in the overview below.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { getClient } from '@cinegen/components/leads/use-publish';
-import { enableRetargetForVideo, listOrphanedPublished, listUnlinkedVideos, unpublishVideo } from '@cinegen/lib/leads/project-link';
+import { enableRetargetForVideo, listOrphanedPublished, listUnlinkedVideos, unpublishOrphanedVideo } from '@cinegen/lib/leads/project-link';
 
 type V = { id: string; title: string; published: boolean };
 type Orphan = { id: string; title: string };
@@ -13,13 +13,17 @@ export function UnlinkedVideos({ onEnabled }: { onEnabled?: () => void }) {
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [orphanError, setOrphanError] = useState('');
+  const latest = useRef(0);
   const load = useCallback(async () => {
+    // Several loads can overlap (mount, a deleted project, a failed unpublish): only the newest one may write the lists.
+    const mine = ++latest.current;
+    const fresh = () => latest.current === mine;
     const me = (window as unknown as { Clerk?: { user?: { id?: string } } }).Clerk?.user?.id;
     if (!me) { setVideos([]); setOrphans([]); return; }
     let client: Awaited<ReturnType<typeof getClient>>;
-    try { client = await getClient(); } catch { setVideos([]); setOrphans([]); return; } // sign-in check failed: show neither list
-    try { setVideos(await listUnlinkedVideos(client, me)); } catch { setVideos([]); /* the list is a convenience: the overview below still works */ }
-    try { setOrphans(await listOrphanedPublished(client, me)); } catch { setOrphans([]); }
+    try { client = await getClient(); } catch { if (fresh()) { setVideos([]); setOrphans([]); } return; } // sign-in check failed: show neither list
+    try { const v = await listUnlinkedVideos(client, me); if (fresh()) setVideos(v); } catch { if (fresh()) setVideos([]); /* the list is a convenience: the overview below still works */ }
+    try { const o = await listOrphanedPublished(client, me); if (fresh()) setOrphans(o); } catch { if (fresh()) setOrphans([]); }
   }, []);
   useEffect(() => { void load(); }, [load]);
   // A project deleted from the panel below can leave its video live (when unpublishing failed): look again right away.
@@ -36,8 +40,8 @@ export function UnlinkedVideos({ onEnabled }: { onEnabled?: () => void }) {
   };
   const unpublish = async (id: string) => {
     setBusy(id); setOrphanError('');
-    try { await unpublishVideo(await getClient(), id); setOrphans((vs) => vs.filter((v) => v.id !== id)); onEnabled?.(); }
-    catch (e) { setOrphanError((e as Error).message || 'Could not unpublish the video'); }
+    try { await unpublishOrphanedVideo(await getClient(), id); setOrphans((vs) => vs.filter((v) => v.id !== id)); onEnabled?.(); }
+    catch (e) { setOrphanError((e as Error).message || 'Could not unpublish the video'); void load(); /* the list may be out of date */ }
     finally { setBusy(''); }
   };
   if (!videos.length && !orphans.length) return null;

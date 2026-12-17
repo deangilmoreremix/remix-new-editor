@@ -2,7 +2,7 @@
 //
 //   video-script  -> the personalization modal's "Spoken personalization" line (SpokenPersonalizationPanel); the modal opens from the
 //                    Personalize button of the Video / Image studios
-//   page-copy     -> the Video Pages editor (Puck): the hero block's eyebrow / headline / sub-headline (LandingPagePickerModal)
+//   page-copy     -> the Video Pages editor: the hero block's eyebrow / headline / sub-headline (LandingPagePickerModal)
 //   image-text    -> the modal's headline / tagline / call-to-action wording, which personalized image templates, thumbnail layouts and the
 //                    free Remotion designs all read (CopySuggestionsPanel)
 //   thumbnail     -> Thumbnail Studio's prompt, through the existing cross-studio transport (src/shared/crossStudio.ts)
@@ -163,14 +163,14 @@ export function subscribeSalesHandoff(fn: () => void): () => void {
 
 // --- receivers' pure helpers ---------------------------------------------------------------------------------------------------------
 
-interface PuckItem { type?: string; props?: Record<string, unknown> }
-interface PuckLike { content?: PuckItem[]; [k: string]: unknown }
+interface EditorItem { type?: string; props?: Record<string, unknown> }
+interface EditorLike { content?: EditorItem[]; [k: string]: unknown }
 
 /**
  * Writes the copy into the page's first block that has a headline (the hero). Copies the data (never mutates the template), leaves
  * every other block, the layout and the design alone, and reports what it changed so the editor can say so.
  */
-export function applyPageCopyToPuck<T extends PuckLike | null | undefined>(data: T, copy: Pick<PageCopyHandoff, 'eyebrow' | 'headline' | 'subhead' | 'ctaLabel'>): { data: T; applied: string[] } {
+export function applyPageCopyToEditor<T extends EditorLike | null | undefined>(data: T, copy: Pick<PageCopyHandoff, 'eyebrow' | 'headline' | 'subhead' | 'ctaLabel'>): { data: T; applied: string[] } {
   if (!data || !Array.isArray(data.content)) return { data, applied: [] };
   const at = data.content.findIndex((b) => b && typeof b.props?.headline === 'string');
   if (at === -1) return { data, applied: [] };
