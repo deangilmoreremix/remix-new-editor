@@ -5,7 +5,8 @@ import { generateKeyPairSync } from 'node:crypto'
 import { createHandler } from '../src/server.mjs'
 import { randomBytes } from 'node:crypto'
 import { signHandoffJwt, verifyHandoffJwt, signToken, verifyToken, nowSec, createReplayGuard } from '../src/tokens.mjs'
-import { toPostmillIdentity } from '../src/identity.mjs'
+import { toPostmillIdentity, workspaceName } from '../src/identity.mjs'
+import { openFromSmartVideoPage } from '../src/pages.mjs'
 
 const keys = () => { const { publicKey, privateKey } = generateKeyPairSync('ed25519'); return { pub: publicKey.export({ type: 'spki', format: 'pem' }), priv: privateKey.export({ type: 'pkcs8', format: 'pem' }) } }
 const A = keys(), B = keys(), EVIL = keys()
@@ -136,4 +137,63 @@ test('replay guard: remembers ids until they expire, ignores bad ids, and fails 
   assert.equal(g.consume('c', 1030), true) // 'a' expired and was pruned
   t = 1021
   assert.equal(g.consume('a', 2000), true) // an expired id may be reused (its token is long dead)
+})
+
+test('opening Postmill without a handoff cookie gets a small branded page, not JSON: 401, no-store, no form, links to the host apps', async () => {
+  const branded = {
+    ...config,
+    hostApps: {
+      smartvid: { publicKeyPem: A.pub, label: 'SmartVideo AI', home: 'https://smartvid.app' },
+      go: { publicKeyPem: B.pub, label: 'SmartVideo <GO> AI', home: 'https://go.smartvid.app/?a=1&b="2"' },
+      bad: { publicKeyPem: B.pub, label: 'Not linked', home: 'javascript:alert(1)' },
+    },
+  }
+  const srv = createServer(createHandler(branded))
+  await new Promise((r) => srv.listen(0, r))
+  try {
+    const url = `http://127.0.0.1:${srv.address().port}/sso/authorize?client_id=cid&response_type=code&redirect_uri=${encodeURIComponent(redirectUri)}`
+    const r = await fetch(url, { redirect: 'manual' })
+    assert.equal(r.status, 401)
+    assert.match(r.headers.get('content-type'), /^text\/html/)
+    assert.equal(r.headers.get('cache-control'), 'no-store')
+    assert.match(r.headers.get('content-security-policy'), /default-src 'none'/)
+    const page = await r.text()
+    assert.doesNotMatch(page, /<form|<input|<button|<script|password/i)
+    assert.match(page, /href="https:\/\/smartvid\.app\/"/)
+    assert.match(page, /SmartVideo AI/)
+    // operator values are escaped, and a non-http(s) home is never linked
+    assert.match(page, /SmartVideo &lt;GO&gt; AI/)
+    assert.match(page, /href="https:\/\/go\.smartvid\.app\/\?a=1&amp;b=%222%22"/)
+    assert.doesNotMatch(page, /javascript:/)
+    // still refused as before for a forged cookie, and a wrong client or redirect_uri stays a JSON 400
+    const forged = await fetch(url, { redirect: 'manual', headers: { cookie: `sv_sso=${signToken('wrong-secret', 'session', { identity: { sub: 'smartvid:admin' } }, 600)}` } })
+    assert.equal(forged.status, 401)
+    assert.match(forged.headers.get('content-type'), /^text\/html/)
+    assert.equal((await fetch(url.replace('client_id=cid', 'client_id=bad'), { redirect: 'manual' })).status, 400)
+  } finally { srv.close() }
+})
+
+test('the no-cookie page works without any configured home and never contains a form', () => {
+  const page = openFromSmartVideoPage({ smartvid: { publicKeyPem: 'x' } })
+  assert.match(page, /Open Social from SmartVideo/)
+  assert.doesNotMatch(page, /<form|<input|<a /)
+  assert.match(openFromSmartVideoPage(undefined), /<h1>/)
+})
+
+test('first-time customers get a workspace name from the signed handoff or the app label, never from the browser', async () => {
+  const hostApp = { label: 'SmartVideo AI' }
+  assert.equal(workspaceName(claims(), hostApp), 'SmartVideo AI workspace')
+  assert.equal(workspaceName(claims({ company: '  Acme   Ltd ' }), hostApp), 'Acme Ltd')
+  assert.equal(workspaceName(claims({ company: '\u0000\n\t ' }), hostApp), 'SmartVideo AI workspace')
+  assert.equal(workspaceName(claims({ company: 'x'.repeat(500) }), hostApp).length, 128)
+  assert.equal(workspaceName(claims({ iss: 'go' }), undefined), 'go workspace')
+  assert.equal(toPostmillIdentity(claims(), hostApp).company, 'SmartVideo AI workspace')
+  // end to end: userinfo (what Postmill reads) carries it; the `company` query parameter of any request is ignored
+  const cookie = cookieOf(await handoff(signHandoffJwt(A.priv, claims({ company: 'Acme Ltd' }))))
+  const a = await fetch(`${base}/sso/authorize?client_id=cid&response_type=code&company=Evil&redirect_uri=${encodeURIComponent(redirectUri)}`, { redirect: 'manual', headers: { cookie } })
+  const code = new URL(a.headers.get('location')).searchParams.get('code')
+  const t = await fetch(`${base}/sso/token`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'authorization_code', client_id: 'cid', client_secret: 'csecret', code, redirect_uri: redirectUri }) })
+  const u = await (await fetch(`${base}/sso/userinfo`, { headers: { authorization: `Bearer ${(await t.json()).access_token}` } })).json()
+  assert.equal(u.company, 'Acme Ltd')
+  assert.equal(u.sub, 'smartvid:user_2abc')
 })

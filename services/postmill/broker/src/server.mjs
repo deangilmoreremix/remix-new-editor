@@ -3,6 +3,7 @@ import { createServer } from 'node:http'
 import { timingSafeEqual, randomBytes } from 'node:crypto'
 import { signToken, verifyToken, verifyHandoffJwt, createReplayGuard } from './tokens.mjs'
 import { toPostmillIdentity } from './identity.mjs'
+import { openFromSmartVideoPage } from './pages.mjs'
 
 const CODE_TTL = 60
 const COOKIE_TTL = 600
@@ -26,6 +27,7 @@ const safeEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(Str
 const readCookie = (req, name) => (req.headers.cookie || '').split(/;\s*/).map((c) => c.split('=')).find(([k]) => k === name)?.[1]
 const readBody = (req) => new Promise((resolve) => { let d = ''; req.on('data', (c) => { d += c; if (d.length > 16_384) req.destroy() }); req.on('end', () => resolve(new URLSearchParams(d))) })
 const json = (res, status, body) => { res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(body)) }
+const html = (res, status, body) => { res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'" }); res.end(body) }
 const redirect = (res, location, headers = {}) => { res.writeHead(302, { Location: location, 'Cache-Control': 'no-store', ...headers }); res.end() }
 
 export function createHandler(config) {
@@ -43,7 +45,7 @@ export function createHandler(config) {
         const jti = r.claims.jti
         if (typeof jti !== 'string' || jti.length < 16) return json(res, 401, { error: 'invalid_handoff', reason: 'no-jti' })
         if (!handoffs.consume(`${r.claims.iss}:${jti}`, r.claims.exp)) return json(res, 401, { error: 'invalid_handoff', reason: 'replayed' })
-        const cookie = signToken(config.secret, 'session', { identity: toPostmillIdentity(r.claims) }, COOKIE_TTL)
+        const cookie = signToken(config.secret, 'session', { identity: toPostmillIdentity(r.claims, config.hostApps[r.claims.iss]) }, COOKIE_TTL)
         const flags = `HttpOnly; SameSite=Lax; Path=/sso; Max-Age=${COOKIE_TTL}${config.secureCookie ? '; Secure' : ''}`
         return redirect(res, `${config.frontendUrl}/`, { 'Set-Cookie': `${COOKIE_NAME}=${cookie}; ${flags}` })
       }
@@ -53,7 +55,9 @@ export function createHandler(config) {
         if (url.searchParams.get('client_id') !== config.clientId || url.searchParams.get('response_type') !== 'code') return json(res, 400, { error: 'invalid_request' })
         if (redirectUri !== `${config.frontendUrl}/settings`) return json(res, 400, { error: 'invalid_redirect_uri' })
         const session = verifyToken(config.secret, 'session', readCookie(req, COOKIE_NAME))
-        if (!session) return json(res, 401, { error: 'login_required', message: 'Open Postmill from inside your SmartVideo app so your sign-in can be passed along.' })
+        // Someone opened Postmill directly (or the 10 minute cookie ran out): there is no login here, so answer with a
+        // small page that sends them back to the SmartVideo app, not raw JSON.
+        if (!session) return html(res, 401, openFromSmartVideoPage(config.hostApps))
         const code = signToken(config.secret, 'code', { identity: session.identity, redirectUri, n: randomBytes(12).toString('hex') }, CODE_TTL)
         const back = new URL(redirectUri)
         back.searchParams.set('code', code)

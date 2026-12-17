@@ -57,6 +57,8 @@ ENV = {
     "VIDEO_RENDER_CONCURRENCY": "1",
     # Without this, upstream's minutely Inngest jobs call the service every minute and it never sleeps (patch 0005 removes them).
     "SMARTVIDEO_SCALE_TO_ZERO": "1",
+    # No Postmill login page, popup, company prompt or setup wizard: the SmartVideo sign-in is passed along (patch 0006).
+    "SMARTVIDEO_SSO": "1",
     "UPLOAD_DIRECTORY": "/uploads",
     "POSTMILL_ALLOWED_DB_HOST": "bzxohkrxcwodllketcpz",
     "POSTMILL_ALLOWED_DB_NAME": "postgres",

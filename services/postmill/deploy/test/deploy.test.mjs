@@ -200,6 +200,19 @@ test('gen-keys: the embedded-Redis host can be loopback (single-container hosts)
   assert.deepEqual(fails(checkService({ ...svc, DATABASE_URL: filled(svc).DATABASE_URL, INNGEST_EVENT_KEY: 'e', INNGEST_SIGNING_KEY: 's' })), [])
 })
 
+test('seamless login: generated config, example env and the Beam pod turn SMARTVIDEO_SSO on; preflight warns when it is off', () => {
+  const { files } = gen()
+  const svc = parseEnv(files['service.env'])
+  assert.equal(svc.SMARTVIDEO_SSO, '1')
+  assert.match(readFileSync(join(here, '../beam/beam_app.py'), 'utf8'), /"SMARTVIDEO_SSO": "1"/)
+  assert.match(readFileSync(join(here, '../env.example'), 'utf8'), /^SMARTVIDEO_SSO=1$/m)
+  const row = (env) => checkService(env).find((r) => r.name === 'SMARTVIDEO_SSO')
+  assert.equal(row(filled(svc)).status, 'PASS')
+  assert.equal(row({ ...filled(svc), SMARTVIDEO_SSO: '' }).status, 'WARN')
+  const patch = readFileSync(join(here, '../../patches/0006-smartvideo-seamless-login.patch'), 'utf8')
+  for (const needle of ['SMARTVIDEO_SSO', 'setupCompletedAt', 'smartvideo-sign-in']) assert.match(patch, new RegExp(needle))
+})
+
 test('scale-to-zero: generated config and the Beam pod both turn it on; preflight warns when it is off', () => {
   const { files } = gen()
   const svc = parseEnv(files['service.env'])

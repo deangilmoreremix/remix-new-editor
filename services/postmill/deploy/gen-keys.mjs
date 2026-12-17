@@ -47,6 +47,8 @@ export function buildFiles({ socialHost, apiHost, redisLocal = false, redisHost 
     'VIDEO_RENDER_CONCURRENCY=1',
     '# Hosts that sleep when idle (Beam): do not register the Inngest jobs that only wake the service to do nothing (patch 0005). 0 or unset = upstream schedule.',
     'SMARTVIDEO_SCALE_TO_ZERO=1',
+    '# No Postmill login: the SmartVideo sign-in is passed along, first sign-ins are registered automatically and skip the setup wizard (patch 0006). Unset = upstream login.',
+    'SMARTVIDEO_SSO=1',
     `JWT_SECRET=${b64(48)}`,
     "# Filled in by hand: the runtime role's connection string (...@<project host>:5432/postgres?schema=postmill), the Redis URL, Inngest keys.",
     'DATABASE_URL=REPLACE_ME', 'POSTMILL_ALLOWED_DB_HOST=bzxohkrxcwodllketcpz', 'POSTMILL_ALLOWED_DB_NAME=postgres', `REDIS_URL=${redisLocal ? `redis://:${redisPassword}@${redisHost}:6379` : 'REPLACE_ME'}`,

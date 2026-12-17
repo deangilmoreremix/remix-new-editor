@@ -1897,6 +1897,107 @@
           }
         ]
       }
+    },
+    {
+      "id": "PM-SV-seamless-login",
+      "title": "Seamless login: no Postmill login page, popup, Company prompt or setup wizard for SSO customers (carried patch 0006)",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium (Playwright) on the local rig: real patched Postmill frontend and backend, real broker, the real postmill-session function of each repo behind the real withClerkAuth; Clerk itself is simulated and nothing is deployed",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0006-smartvideo-seamless-login.patch",
+            "symbol": "SMARTVIDEO_SSO"
+          },
+          {
+            "file": "services/postmill/broker/src/pages.mjs",
+            "symbol": "openFromSmartVideoPage"
+          },
+          {
+            "file": "services/postmill/broker/src/identity.mjs",
+            "symbol": "workspaceName"
+          }
+        ],
+        "tests": [
+          "services/postmill/broker/test/broker.test.mjs",
+          "services/postmill/deploy/test/deploy.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/seamless-login/README.md",
+          "docs/postmill/evidence/seamless-login/data/seamless-login.json",
+          "docs/postmill/evidence/seamless-login/data/failure-no-loop.json",
+          "docs/postmill/evidence/seamless-login/data/ai-designer-gate.json",
+          "docs/postmill/evidence/seamless-login/screenshots/i-first-time-dashboard.png",
+          "docs/postmill/evidence/seamless-login/screenshots/ii-direct-visit-no-cookie.png",
+          "docs/postmill/evidence/seamless-login/screenshots/vi-ai-designer-gated.png"
+        ],
+        "note": "Browser-verified on a local rig only (simulated Clerk, local Postgres and Redis, self-signed TLS): host iframe to dashboard with zero clicks for a first-time and a returning customer, with DISABLE_REGISTRATION=true; direct visit shows the no-form page; replayed handoff refused; the two host apps stay separate users; the AI Designer and Agent keep their not-configured gates. The frontend, backend, provider and repository specs live inside the patch and ran on a patched copy, not in this repo. NOT verified: a real Clerk session, a deployed Postmill, a cross-site embedder, the SmartVideo host pages themselves (the rig uses a stub page with an iframe), non-entitled users beyond the 403 from postmill-session (unchanged)."
+      },
+      "remix": {
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium (Playwright) on the local rig: real patched Postmill frontend and backend, real broker, the real postmill-session function of each repo behind the real withClerkAuth; Clerk itself is simulated and nothing is deployed",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0006-smartvideo-seamless-login.patch",
+            "symbol": "SMARTVIDEO_SSO"
+          },
+          {
+            "file": "services/postmill/broker/src/pages.mjs",
+            "symbol": "openFromSmartVideoPage"
+          },
+          {
+            "file": "services/postmill/broker/src/identity.mjs",
+            "symbol": "workspaceName"
+          }
+        ],
+        "tests": [
+          "services/postmill/broker/test/broker.test.mjs",
+          "services/postmill/deploy/test/deploy.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/seamless-login/README.md",
+          "docs/postmill/evidence/seamless-login/data/seamless-login.json",
+          "docs/postmill/evidence/seamless-login/data/failure-no-loop.json",
+          "docs/postmill/evidence/seamless-login/data/ai-designer-gate.json",
+          "docs/postmill/evidence/seamless-login/screenshots/i-first-time-dashboard.png",
+          "docs/postmill/evidence/seamless-login/screenshots/ii-direct-visit-no-cookie.png",
+          "docs/postmill/evidence/seamless-login/screenshots/vi-ai-designer-gated.png"
+        ],
+        "note": "Run with this repo's postmill-session function and broker; local rig, simulated Clerk."
+      },
+      "ohb": {
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium (Playwright) on the local rig: real patched Postmill frontend and backend, real broker, the real postmill-session function of each repo behind the real withClerkAuth; Clerk itself is simulated and nothing is deployed",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0006-smartvideo-seamless-login.patch",
+            "symbol": "SMARTVIDEO_SSO"
+          },
+          {
+            "file": "services/postmill/broker/src/pages.mjs",
+            "symbol": "openFromSmartVideoPage"
+          },
+          {
+            "file": "services/postmill/broker/src/identity.mjs",
+            "symbol": "workspaceName"
+          }
+        ],
+        "tests": [
+          "services/postmill/broker/test/broker.test.mjs",
+          "services/postmill/deploy/test/deploy.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/seamless-login/README.md",
+          "docs/postmill/evidence/seamless-login/data/seamless-login.json",
+          "docs/postmill/evidence/seamless-login/data/failure-no-loop.json",
+          "docs/postmill/evidence/seamless-login/data/ai-designer-gate.json",
+          "docs/postmill/evidence/seamless-login/screenshots/i-first-time-dashboard.png",
+          "docs/postmill/evidence/seamless-login/screenshots/ii-direct-visit-no-cookie.png",
+          "docs/postmill/evidence/seamless-login/screenshots/vi-ai-designer-gated.png"
+        ],
+        "note": "Run with this repo's postmill-session function for the go host app (first-time user and same-Clerk-id user); local rig, simulated Clerk."
+      }
     }
   ]
 }

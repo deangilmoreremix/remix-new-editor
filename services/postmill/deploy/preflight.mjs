@@ -62,6 +62,7 @@ export function checkService(env) {
   for (const [k, p] of [['POSTMILL_OAUTH_AUTH_URL', '/sso/authorize'], ['POSTMILL_OAUTH_TOKEN_URL', '/sso/token'], ['POSTMILL_OAUTH_USERINFO_URL', '/sso/userinfo']]) ok(k, env[k] === `${env.FRONTEND_URL}${p}`, `must be FRONTEND_URL + ${p}`)
   ok('OIDC client matches broker', env.POSTMILL_OAUTH_CLIENT_ID === env.SSO_CLIENT_ID && env.POSTMILL_OAUTH_CLIENT_SECRET === env.SSO_CLIENT_SECRET && !unset(env.SSO_CLIENT_ID), 'POSTMILL_OAUTH_CLIENT_ID/SECRET must equal SSO_CLIENT_ID/SECRET')
   ok('SMARTVIDEO_SCALE_TO_ZERO', env.SMARTVIDEO_SCALE_TO_ZERO === '1', 'set to 1 on a host that sleeps when idle: otherwise upstream\'s minutely Inngest jobs keep waking it and it bills like an always-on host', 'WARN')
+  ok('SMARTVIDEO_SSO', env.SMARTVIDEO_SSO === '1', 'set to 1: otherwise customers see Postmill\'s own login page, a popup, a Company prompt and the setup wizard (patch 0006)', 'WARN')
   ok('no social providers', unset(env.SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS), 'must be empty: social publishing goes through MuAPI only')
   for (const k of ['SSRF_ALLOWED_PRIVATE_CIDRS', 'SSO_INSECURE_COOKIE', 'INNGEST_DEV', 'NODE_EXTRA_CA_CERTS']) ok(`${k} unset`, unset(env[k]) && !(k === 'SSO_INSECURE_COOKIE' && env[k] === '1'), 'local-testing setting; must not be set in a deployment')
   ok('TLS verification on', env.NODE_TLS_REJECT_UNAUTHORIZED !== '0', 'NODE_TLS_REJECT_UNAUTHORIZED=0 disables certificate checks')

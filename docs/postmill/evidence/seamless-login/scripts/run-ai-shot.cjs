@@ -1,0 +1,16 @@
+const L = require('./lib.cjs')
+;(async () => {
+  const b = await L.launch(); const ctx = await L.newCtx(b)
+  const a = await L.openSocial(ctx, L.HOSTS.remix, 'user_sl_ada')
+  const ai = await ctx.newPage(); await ai.setViewportSize({ width: 1280, height: 860 })
+  const calls = []; ai.on('request', (r) => { const u = r.url(); if (!/smartvid\.test/.test(u) && !/^(data|blob):/.test(u)) calls.push(u.slice(0, 80)) })
+  await ai.goto(L.PM + '/media/ai-designer'); await ai.waitForTimeout(4500)
+  await ai.getByText('Instagram Post').first().click().catch(() => {})
+  await ai.getByText('Prompt', { exact: true }).first().click().catch(() => {})
+  await ai.locator('textarea').first().fill('Launch post for our autumn coffee blend, warm and editorial')
+  await ai.getByRole('button', { name: 'Start designing' }).click(); await ai.waitForTimeout(5000)
+  await ai.getByText("isn't configured").first().scrollIntoViewIfNeeded()
+  await L.shot(ai, 'vi-ai-designer-gated')
+  const R = { gateVisible: await ai.getByText("isn't configured").first().isVisible(), setupRedirect: /\/setup/.test(ai.url()), aiProviderConfigRows: L.sql('select count(*) from postmill."AIOrgProviderConfig"'), aiDesignerSessions: L.sql('select count(*) from postmill."AiDesignerSession"'), nonLocalRequests: [...new Set(calls)] }
+  L.save('ai-designer-gate', R); console.log(R); await b.close()
+})()
