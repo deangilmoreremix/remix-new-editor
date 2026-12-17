@@ -1,4 +1,4 @@
-import { abs, baseOf, clip, finding as f, result, sameSite } from '../util.mjs';
+import { abs, baseOf, clip, finding as f, readable, result, sameSite } from '../util.mjs';
 
 const BLOCKS_BOTS = new Set([401, 403, 429, 999]); // answers that mean "I won't tell a robot", not "this is broken"
 
@@ -6,7 +6,7 @@ const BLOCKS_BOTS = new Set([401, 403, 429, 999]); // answers that mean "I won't
 export async function links(ctx) {
   const { pages, home } = ctx;
   const found = new Map(); // address -> first page it was seen on
-  for (const p of pages) {
+  for (const p of pages.filter(readable)) { // links on an error or refusal page (a challenge page's own links, say) are not the site's links
     const base = baseOf(p);
     p.$('a[href]').each((_, el) => {
       const href = (p.$(el).attr('href') || '').trim();

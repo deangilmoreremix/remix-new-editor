@@ -1,4 +1,4 @@
-import { clip, finding as f, pageText, result, wordsOf } from '../util.mjs';
+import { clip, finding as f, pageText, readable, result, wordsOf } from '../util.mjs';
 
 /** On-page search basics, read from the pages as the site serves them. */
 export function seo(ctx) {
@@ -38,16 +38,18 @@ export function seo(ctx) {
   out.push($('meta[name="viewport"]').length ? f('pass', 'The page declares a mobile viewport.', undefined, 2) : f('fail', 'The page has no mobile viewport tag, so phones show a shrunken desktop page.', 'Add <meta name="viewport" content="width=device-width, initial-scale=1">.', 2));
   if (/noindex/i.test($('meta[name="robots"]').attr('content') || '') || /noindex/i.test(String(home.headers['x-robots-tag'] || ''))) out.push(f('fail', 'The homepage tells search engines not to index it (noindex).', 'Remove noindex from the robots meta tag or X-Robots-Tag header.', 3));
 
+  // A page that answered with an error or a refusal (403, 429, 503) is not the site's content, so its images and markup are not measured.
+  const readablePages = pages.filter(readable);
   let imgs = 0;
   let withAlt = 0;
-  for (const p of pages) p.$('img').each((_, el) => { imgs++; if (p.$(el).attr('alt') !== undefined || p.$(el).attr('role') === 'presentation') withAlt++; });
+  for (const p of readablePages) p.$('img').each((_, el) => { imgs++; if (p.$(el).attr('alt') !== undefined || p.$(el).attr('role') === 'presentation') withAlt++; });
   if (imgs) {
     const ratio = withAlt / imgs;
     out.push(ratio >= 0.9 ? f('pass', `Nearly every image has alt text (${withAlt} of ${imgs}).`) : f(ratio >= 0.6 ? 'warn' : 'fail', `${imgs - withAlt} of ${imgs} images have no alt text.`, 'Describe each meaningful image in its alt attribute; use alt="" for decoration.'));
   }
 
   const ld = [];
-  for (const p of pages) p.$('script[type="application/ld+json"]').each((_, el) => { try { const j = JSON.parse(p.$(el).text()); (Array.isArray(j) ? j : j['@graph'] || [j]).forEach((n) => n && n['@type'] && ld.push([].concat(n['@type']).join('/'))); } catch { /* invalid JSON-LD */ } });
+  for (const p of readablePages) p.$('script[type="application/ld+json"]').each((_, el) => { try { const j = JSON.parse(p.$(el).text()); (Array.isArray(j) ? j : j['@graph'] || [j]).forEach((n) => n && n['@type'] && ld.push([].concat(n['@type']).join('/'))); } catch { /* invalid JSON-LD */ } });
   out.push(ld.length ? f('pass', `Structured data found (${[...new Set(ld)].slice(0, 5).join(', ')}).`) : f('warn', 'No structured data (JSON-LD) found, so search engines get no machine-readable facts about the business.', 'Add Organization or LocalBusiness JSON-LD with the name, address, phone and hours.'));
 
   const words = wordsOf(pageText($)).length;

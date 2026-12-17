@@ -13,7 +13,8 @@ function jsonLd(pages) {
 
 /** The business's public contact details, as published on its own site. */
 export function local(ctx) {
-  const { home, pages } = ctx;
+  const { home } = ctx;
+  const pages = ctx.pages.filter(readable); // contact details on an error or refusal page are not the business's
   const $ = home.$;
   const out = [];
   const nodes = jsonLd(pages);

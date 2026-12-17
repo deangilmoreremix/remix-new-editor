@@ -2,7 +2,7 @@
 // key) scores each quote, and review markup (schema.org Review / AggregateRating) is read for the rating the site claims. Only what the site itself
 // shows is read; Google and Yelp reviews need their own keys and are not part of this audit.
 import vader from 'vader-sentiment';
-import { clip, finding as f, result } from '../util.mjs';
+import { clip, finding as f, readable, result } from '../util.mjs';
 
 const QUOTE = 'blockquote, [class*="testimonial" i], [class*="review" i], [itemprop="reviewBody"], [class*="quote" i]';
 
@@ -36,8 +36,9 @@ function ratingOf(pages) {
 }
 
 export function reputation(ctx) {
-  const quotes = quotesOf(ctx.pages);
-  const rating = ratingOf(ctx.pages);
+  const pages = ctx.pages.filter(readable); // an error page's text is not the business's reviews
+  const quotes = quotesOf(pages);
+  const rating = ratingOf(pages);
   if (!quotes.length && !rating) return null;
   const out = [];
   const data = { quotes: quotes.length, rating, positive: 0, negative: 0, neutral: 0, average: null, examples: [] };

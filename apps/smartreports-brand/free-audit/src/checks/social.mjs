@@ -1,4 +1,4 @@
-import { abs, baseOf, finding as f, hostOf, result } from '../util.mjs';
+import { abs, baseOf, finding as f, hostOf, readable, result } from '../util.mjs';
 
 const PLATFORMS = [
   ['Facebook', /(^|\.)facebook\.com$|(^|\.)fb\.com$/], ['Instagram', /(^|\.)instagram\.com$/], ['LinkedIn', /(^|\.)linkedin\.com$/],
@@ -9,7 +9,8 @@ const SHARE = /(sharer|share|intent\/tweet|dialog\/feed|\/shareArticle|\/pin\/cr
 
 /** Social sharing tags and the public social profiles the site links to. */
 export function social(ctx) {
-  const { home, pages } = ctx;
+  const { home } = ctx;
+  const pages = ctx.pages.filter(readable); // links on an error or refusal page are not the site's own
   const $ = home.$;
   const out = [];
 

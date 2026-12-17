@@ -122,6 +122,10 @@ describe('technology check', () => {
 
 import { content, duplicates, feedDates, publishing } from '../src/checks/content.mjs';
 import { conversion } from '../src/checks/conversion.mjs';
+import { links } from '../src/checks/links.mjs';
+import { local } from '../src/checks/local.mjs';
+import { reputation } from '../src/checks/reputation.mjs';
+import { social } from '../src/checks/social.mjs';
 import { security } from '../src/checks/security.mjs';
 import { seo } from '../src/checks/seo.mjs';
 
@@ -142,6 +146,45 @@ describe('duplicate content', () => {
     const mk = (path) => page(`https://a.example${path}`, `<!doctype html><html><head><title>Same title</title></head><body><main><p>${words(160, 'same')}</p></main></body></html>`);
     const r = await content({ ...ctxOf([mk('/'), mk('/a')]), fetch: async () => ({ status: 404, text: '' }) });
     assert.ok(sev(r, 'warn').some((t) => /used on more than one page/.test(t)) && sev(r, 'warn').some((t) => /almost identical text/.test(t)));
+  });
+});
+
+describe('pages that answered with an error or a refusal', () => {
+  // A challenge or refusal page (403, 429, 503) is HTML, but it is not the business's content: nothing on it may be measured as theirs.
+  const home = page('https://a.example/', '<!doctype html><html lang="en"><head><title>A fairly good title for a site</title></head><body><main><h1>Acme</h1><img src="/a.png" alt="Pipe repair"><img src="/b.png" alt="Boiler"><p>We repair pipes.</p></main></body></html>');
+  const refused = page('https://a.example/blocked', `<!doctype html><html><head><title>Just a moment</title><script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Challenge"}</script></head><body>
+    ${'<img src="/x.png">'.repeat(10)}<iframe src="https://www.youtube.com/embed/abc"></iframe><a href="/c">Watch the video</a>
+    <blockquote>Absolutely brilliant, the best service we have ever had from any company in town.</blockquote>
+    <a href="https://www.facebook.com/challengeprofile">Facebook</a><a href="https://elsewhere.example/gone">Elsewhere</a><p>Call +1 512 555 0188 or write help@challenge-host.com</p></body></html>`, {}, { status: 403 });
+  const ctx = { ...ctxOf([home, refused]), robots: { status: 200, text: '', rules: {} }, sitemap: { status: 200, urls: ['https://a.example/'] }, fetch: async () => ({ status: 404, text: '' }) };
+  const text = (r) => r.findings.map((x) => x.text).join(' | ');
+
+  it('does not count its images or structured data in the SEO check', () => {
+    const r = seo(ctx);
+    assert.ok(sev(r, 'pass').some((t) => /Nearly every image has alt text \(2 of 2\)/.test(t)), text(r));
+    assert.ok(!/no alt text/.test(text(r)));
+    assert.ok(sev(r, 'warn').some((t) => /No structured data/.test(t)), 'the Product markup on the refusal page is not the site\'s');
+    assert.deepEqual(r.data.structuredData, []);
+  });
+  it('does not count its video, reviews, social links or contact details', async () => {
+    const c = await content(ctx);
+    assert.ok(sev(c, 'warn').some((t) => /No video anywhere/.test(t)), text(c));
+    assert.equal(reputation(ctx), null, 'a testimonial on the refusal page is not the business\'s');
+    const s = social(ctx);
+    assert.ok(!/facebook/i.test(JSON.stringify(s.data.profiles)), JSON.stringify(s.data.profiles));
+    const l = local(ctx);
+    assert.deepEqual(l.data.phones, []); assert.deepEqual(l.data.emails, []);
+  });
+  it('does not check the links found on it, but still reports the page itself as failed', async () => {
+    const asked = [];
+    const r = await links({ ...ctx, fetch: async (u) => { asked.push(u); return { status: 200 }; }, linkLimit: 45 });
+    assert.ok(!asked.some((u) => /elsewhere\.example/.test(u)), `probed: ${asked}`);
+    assert.ok(r.data.broken.some((b) => /\/blocked$/.test(b.url)) || /blocked/.test(text(r)) || r.data.blocked, 'the refused page is still accounted for');
+  });
+  it('still measures a readable page', () => {
+    const ok = page('https://a.example/about', '<!doctype html><html><body><img src="/n.png"><img src="/m.png"></body></html>');
+    const r = seo({ ...ctxOf([home, ok]), robots: ctx.robots, sitemap: ctx.sitemap });
+    assert.ok(sev(r, 'fail').some((t) => /2 of 4 images have no alt text/.test(t)) || sev(r, 'warn').some((t) => /2 of 4 images have no alt text/.test(t)), text(r));
   });
 });
 

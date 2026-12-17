@@ -100,7 +100,7 @@ export async function content(ctx) {
   let files = 0;
   const kinds = new Set();
   let homeVideos = 0;
-  for (const p of pages) {
+  for (const p of readablePages) {
     p.$('iframe[src],iframe[data-src]').each((_, el) => {
       const src = p.$(el).attr('src') || p.$(el).attr('data-src') || '';
       if (!VIDEO_EMBED.test(src)) return;
@@ -113,7 +113,7 @@ export async function content(ctx) {
   }
   const hasOgVideo = Boolean($('meta[property="og:video"]').length);
   const videos = embeds + files + (hasOgVideo ? 1 : 0);
-  const videoCta = pages.some((p) => p.$('a[href],button').toArray().some((e) => /\b(watch|see (it|how)|video|demo|tour|play)\b/i.test(p.$(e).text().trim()) && p.$(e).text().trim().length < 40));
+  const videoCta = readablePages.some((p) => p.$('a[href],button').toArray().some((e) => /\b(watch|see (it|how)|video|demo|tour|play)\b/i.test(p.$(e).text().trim()) && p.$(e).text().trim().length < 40));
   const missingKinds = ['explainer', 'demo', 'testimonial'].filter((k) => !kinds.has(k));
   out.push(videos ? f('pass', `The site uses video (${embeds} embedded, ${files} hosted).`, undefined, 2) : f('warn', 'No video anywhere on the pages checked. Pages with video hold visitors longer and convert better.', 'Add a 30 to 60 second intro video to the homepage: who you are, what you do and how to get in touch.', 2));
   if (videos && !homeVideos) out.push(f('warn', 'Video exists on other pages but the homepage, where most visitors start, has none.', 'Put the best video near the top of the homepage.', 1));
