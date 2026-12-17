@@ -1,0 +1,196 @@
+{
+  "id": "social",
+  "name": "SmartSocial",
+  "route": "#/social",
+  "description": "SmartSocial is the workspace for planning, writing, approving and publishing social content. It has a post composer, a content calendar, AI agents, bulk video creation and brand tools. It opens for customers whose plan includes it; everyone else sees a preview.",
+  "shortDescription": "Plan, create, approve and publish social content in one workspace that signs you in with your SmartVideo account.",
+  "fullDescription": "SmartSocial (#/social, under Utilities in the side menu) is the social content workspace. You sign in once with SmartVideo; there is no second login. Customers whose plan includes SmartSocial open the workspace. Everyone else sees a locked preview with an upgrade prompt, and nothing is created for them.\n\nThe calendar is for planning: a date on a post never publishes it. A post goes out only when you approve it, and publishing runs through your own connected accounts. Bulk Create can turn a spreadsheet or your saved business profiles into personalized videos that are rendered in your browser.\n\nThe workspace is hosted as one shared service that starts when someone uses it, so the first open can take a moment. Until that service is switched on for this site, customers with access see a message that Social is not set up yet.",
+  "bestFor": "Agency owners and marketers who want one place to plan content, produce personalized videos in bulk and publish only what has been approved.",
+  "whenToUse": [
+    "You want to plan a week or month of social posts on a calendar.",
+    "You want to turn a list of businesses into personalized videos and drafts.",
+    "You want every post approved before it is published."
+  ],
+  "whenToUseAnother": [
+    "Use Library (#/library) to browse and manage the videos you have already made.",
+    "Use Personalizer (#/personalizer) to make a single personalized video.",
+    "Use Video Outreach (#/outreach) to send personalized videos to contacts."
+  ],
+  "keyFeatures": [
+    "One sign-in: it uses your SmartVideo account.",
+    "Post composer and content calendar. Dates are for planning and never publish on their own.",
+    "Bulk Create: import a spreadsheet or saved business profiles and map the columns to video layers.",
+    "Free mode creates videos in your browser with no paid AI generation.",
+    "Publishing only after you approve each post."
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Post composer",
+      "explanation": "Write a post, see how it looks and how long it can be for each channel, and save it as a draft."
+    },
+    {
+      "feature": "Calendar",
+      "explanation": "Place posts on dates to plan them. A date never publishes a post; you approve and publish it yourself."
+    },
+    {
+      "feature": "Bulk Create",
+      "explanation": "Import a spreadsheet or your saved business profiles and map the columns to video layers to create many personalized videos in your browser."
+    },
+    {
+      "feature": "Approval before publishing",
+      "explanation": "Each post is shown to you with its exact content, and it is published only after you approve it."
+    },
+    {
+      "feature": "Locked preview",
+      "explanation": "If SmartSocial is not part of your plan you see screenshots and an upgrade prompt. No workspace or account is created."
+    }
+  ],
+  "howToUse": "Open SmartSocial from Utilities in the side menu. If you see a preview, SmartSocial is not part of your plan yet and the upgrade prompt explains how to add it. If you have access, the workspace opens with your SmartVideo account already signed in.",
+  "howToSteps": [
+    "Open SmartSocial in the side menu under Utilities.",
+    "If an upgrade prompt appears, SmartSocial is not part of your plan.",
+    "With access, wait for the workspace to open; the first open can take a moment.",
+    "Write a post in the composer and place it on the calendar to plan it.",
+    "Review and approve a post before it is published."
+  ],
+  "gettingStarted": [
+    "SmartSocial must be part of your plan.",
+    "Sign in to SmartVideo as usual; nothing else to sign in to.",
+    "Start in the composer or the calendar."
+  ],
+  "inputs": [
+    "Post text and media",
+    "A spreadsheet or saved business profiles (Bulk Create)"
+  ],
+  "requiredInputs": [
+    "Post content to plan or publish"
+  ],
+  "optionalInputs": [
+    "A spreadsheet or saved business profiles",
+    "Your own AI provider key for AI features"
+  ],
+  "inputDetails": [
+    {
+      "name": "AI provider key",
+      "description": "Your own key, saved in your SmartVideo settings. It is not shared with other customers.",
+      "required": false,
+      "whenToUse": "Only for AI features that use your key.",
+      "requirement": "Optional"
+    }
+  ],
+  "generationModes": [],
+  "modeExplanations": [],
+  "modelCapabilities": "",
+  "outputs": [
+    "Planned posts on a calendar",
+    "Approved posts",
+    "Personalized videos created in your browser (Bulk Create)"
+  ],
+  "limitations": [
+    "The workspace needs the shared SmartSocial service to be switched on for this site; until then a message says Social is not set up yet.",
+    "A calendar date never publishes a post.",
+    "Publishing needs your explicit approval for every post."
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "Service not switched on",
+      "impact": "Customers with access see Social is not set up on this site yet.",
+      "workaround": "Try again later; this is shown until the service is deployed."
+    }
+  ],
+  "troubleshooting": [
+    "You see a preview: SmartSocial is not part of your plan.",
+    "You see Social is not set up on this site yet: the service is not switched on.",
+    "The first open is slow: the service starts when someone uses it."
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "The workspace says it is not set up",
+      "steps": [
+        "Check that you are signed in.",
+        "Try again in a few minutes.",
+        "Contact support if it still shows the message."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "A post did not publish on its date",
+      "whyItHappens": "Calendar dates are for planning only.",
+      "howToFix": "Open the post, review it and approve it to publish."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Plan a week of posts",
+      "steps": [
+        "Write the posts in the composer.",
+        "Place each on the calendar.",
+        "Review and approve the ones that are ready."
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Personalized videos for a client list",
+      "description": "Turn a list of businesses into personalized videos and drafts.",
+      "steps": [
+        "Open Bulk Create.",
+        "Import the list or your saved business profiles.",
+        "Map the columns to video layers.",
+        "Create and review the videos."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Do I need a separate login?",
+      "answer": "No. SmartSocial uses your SmartVideo sign-in."
+    },
+    {
+      "question": "Will a post publish by itself on its calendar date?",
+      "answer": "No. Dates are for planning. A post is published only after you approve it."
+    },
+    {
+      "question": "Why do I see a preview?",
+      "answer": "SmartSocial is not part of your plan yet."
+    }
+  ],
+  "glossary": {
+    "Calendar": "The planning view where posts are placed on dates.",
+    "Bulk Create": "Creates many personalized videos from a list.",
+    "Approval": "Your explicit confirmation that a post may be published."
+  },
+  "tips": [
+    "Plan first on the calendar, then approve posts one by one.",
+    "Start Bulk Create with a small list to check the layout."
+  ],
+  "bestPractices": [
+    "Review the exact content before approving.",
+    "Keep brand colors and logos set before bulk creating videos."
+  ],
+  "relatedStudios": [
+    "library",
+    "personalizer",
+    "outreach"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "personalizer",
+      "relationship": "Makes a single personalized video",
+      "whenToMove": "You want one video, not a list.",
+      "why": "Bulk Create is for lists."
+    }
+  ],
+  "notConfirmed": [
+    "The shared SmartSocial service is not switched on for this site yet, so the full workspace has not been used by customers.",
+    "Live publishing through connected accounts has not been exercised from this environment."
+  ],
+  "sourceFiles": [
+    "src/components/SocialPage.js"
+  ],
+  "verification": {
+    "status": "tested-locally",
+    "evidence": "Page tests for the locked preview, the not-set-up message and paid access; browser check of the built page with a test sign-in. The live service, live sign-in and publishing have not been exercised."
+  }
+}

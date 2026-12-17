@@ -3,6 +3,7 @@
 // the studio guides in src/data/askKb (v1 registry removed).
 
 export const STUDIO_INTENTS = {
+  'social': ['plan my social media posts on a calendar', 'write and schedule a social post', 'make personalized videos for a list of businesses', 'approve a post before it is published', 'use the social content workspace'],
   'smartsales': ['practice a sales call', 'practice handling a price objection', 'rehearse a cold call before I make it', 'learn sales skills in the academy', 'get a score on how my sales call went'],
   'agentsdr': ['find sales leads and enrich them', 'run cold email, LinkedIn and WhatsApp outreach', 'manage replies and deals in an AI CRM', 'set up SmartAgentSDR', 'add leads from a CSV file'],
   'media-hub': ['download a video from a link', 'save just the audio from a video as mp3', 'download a whole youtube playlist', 'automatically download new videos from a channel', 'get a transcript of a video with who said what', 'make subtitles (srt) for a downloaded video'],

@@ -247,6 +247,11 @@ export const STUDIO_LESSON_REFS = {
   "lesson": "17-smartsales",
   "why": "Full lesson with the tour video and screenshots: Rehearse sales calls against an AI buyer, learn in the Academy and track your scores."
  },
+ "social": {
+  "track": "21-agents-and-automation",
+  "lesson": "18-smartsocial",
+  "why": "Full lesson with the tour video and screenshots: Plan, create, approve and publish social content in one workspace that signs you in with your SmartVideo acco…"
+ },
  "apps": {
   "track": "22-getting-started-and-library",
   "lesson": "01-apps",
@@ -597,6 +602,11 @@ export const STUDIO_APPS_DATA = {
     "app_id": "studio-smartsales",
     "app_name": "SmartSales AI",
     "pageId": "smartsales"
+   },
+   "21-agents-and-automation::18-smartsocial": {
+    "app_id": "studio-social",
+    "app_name": "SmartSocial",
+    "pageId": "social"
    }
   }
  },

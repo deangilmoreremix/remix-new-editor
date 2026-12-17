@@ -771,5 +771,13 @@
       "this-device": "/guides/smartsales/this-device.webp"
     },
     "overview": "/guides/smartsales/overview.webp"
+  },
+  "smartsocial": {
+    "features": {
+      "bulk-create": "/guides/smartsocial/bulk-create.webp",
+      "calendar": "/guides/smartsocial/calendar.webp",
+      "post-composer": "/guides/smartsocial/post-composer.webp"
+    },
+    "overview": "/guides/smartsocial/overview.webp"
   }
 }

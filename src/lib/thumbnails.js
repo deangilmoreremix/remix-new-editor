@@ -342,6 +342,7 @@ const STUDIO_THUMBNAILS = {
   smartwarmupai: '/thumbnails/studios/smartwarmupai.webp',
   agentsdr: '/thumbnails/studios/agentsdr.webp',
   smartsales: '/thumbnails/studios/smartsales.svg',
+  social: '/thumbnails/studios/social.webp',
   director: '/thumbnails/studios/director.webp',
   timeline: '/thumbnails/studios/timeline.webp',
   workbench: '/thumbnails/studios/workbench.webp',

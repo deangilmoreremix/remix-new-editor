@@ -114,6 +114,7 @@ export const STUDIO_ROUTES = {
   agentsdr: { label: 'SmartAgentSDR', category: 'Agents' },
   smartsales: { label: 'SmartSales AI', category: 'Agents' },
   viral: { label: 'Smart Video Viral', category: 'Agents' },
+  social: { label: 'SmartSocial', category: 'Agents' },
   personalizer: { label: 'Personalizer', category: 'Agents' },
   // Features of other apps, not menu entries: reached from Video Outreach / Library (see NAV_ALIASES).
   leadfinder: { label: 'Lead Finder', category: 'Agents' },
@@ -233,6 +234,7 @@ export const NAV_GROUPS = [
   { title: 'Utilities', items: [
     { id: 'viral', label: 'Viral' },
     { id: 'media-hub', label: 'SmartVidDownloader' },
+    { id: 'social', label: 'SmartSocial' },
   ] },
   { title: 'My Work', items: [
     { id: 'library', label: 'Library' },
