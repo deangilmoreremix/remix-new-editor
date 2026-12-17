@@ -168,6 +168,17 @@ function FreePracticeInner({ customerId, context, preferences, onOpenProgress, o
         <h2 className="ss-display mt-2 text-4xl font-bold leading-none sm:text-5xl">Ready for a call?</h2>
         <p className="mt-3 max-w-2xl text-[15px] text-ss-ink2">Talk to a simulated customer. They react to what you actually say. It runs on this device: no cost, nothing is sent anywhere.</p>
       </header>
+      <details open={records.length === 0} className="ss-card -mt-4 p-5 text-ss-ink sm:p-6" data-help-name="How Free Practice works" data-help-text="Five steps from choosing a scenario to reading your coaching report.">
+        <summary className="cursor-pointer text-[15px] font-semibold text-ss-brandtext">How this works: five steps</summary>
+        <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-[15px] leading-relaxed text-ss-ink2">
+          <li>Choose an industry, the kind of customer (their objection) and a difficulty below.</li>
+          <li>Press <strong>Start call</strong>. The customer speaks first.</li>
+          <li>Reply by typing, or press <strong>Speak your reply</strong>. Stuck? Press <strong>Show hint</strong>.</li>
+          <li>Press <strong>End call</strong> when you are done. You get a coaching report with a score and what to practise next.</li>
+          <li>Every call is saved on this device. Open <strong>Progress</strong> to see how you improve.</li>
+        </ol>
+        <p className="mt-3 text-sm text-ss-ink3">Want to learn first? <strong>Academy</strong> teaches 22 lessons and <strong>Library</strong> drills one objection at a time. <strong>Local AI</strong> uses an AI model on your device, and <strong>Advanced AI</strong> uses live AI customers (it needs your own OpenAI key).</p>
+      </details>
       {lesson ? <p className="rounded-xl border border-ss-action/40 bg-ss-action/10 px-3 py-2 text-sm text-ss-ink">Practising Academy module: <strong>{lesson.title}</strong>. Your call will be graded on that lesson&apos;s objectives.</p> : null}
       {storageError ? <p role="alert" className="rounded-xl border border-ss-warn/40 bg-ss-warn/10 px-3 py-2 text-sm text-ss-warn">{storageError}</p> : null}
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[3fr_2fr] lg:gap-12">

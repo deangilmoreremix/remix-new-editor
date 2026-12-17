@@ -23,7 +23,7 @@ vanilla DOM and React stack). "Kept" means this repo already had its own, equiva
 | Lead Finder, Scrapling, Asset Finder to practice | no | yes | Connected to the existing Personalization components (`PracticeCallAction`, `StepFindBusiness`, `PersonalizationModal`). |
 | Personalization modal, image and thumbnail templates, video script handoffs | partly | yes | Connected: `CopySuggestionsPanel` image-text chips, `SpokenPersonalizationPanel` video-script handoff. |
 | Video Outreach, Teleprompter | partly | yes | Teleprompter transfer now writes the existing `recorder-teleprompter` store; Outreach reads the approved-pitch slot. |
-| Puck Video Pages | no | yes | Page-copy handoff fills the hero in `src/lib/landingPages/pickerModal.js`. |
+| Video Pages editor | no | yes | Page-copy handoff fills the hero in `src/lib/landingPages/pickerModal.js`. |
 | Remotion free video | yes | no | Kept (original component). |
 | Runtime configuration, env tables | yes | yes | Pod env docs come with the synced tree. `docker/beam-entrypoint.sh` mirrors the `AI_BASE_URL` default fix only. Other Beam files untouched. |
 | Build configuration | yes | yes | Vite `define`, ORT copy step, `.gitignore`, `netlify.toml` header, `fake-indexeddb` dev dependency. |
