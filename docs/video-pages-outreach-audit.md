@@ -135,20 +135,20 @@ only add the Beam client to RNE. Neither deploys anything; deploying needs your 
 
 ## 9. Task 01: Video Outreach integration (one step at a time)
 
-The tracker file named in the brief (`SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_TRACKER.md`) does not exist in this repository, so this section is where Task 01 is tracked. Only the step marked "Done" below has been worked on.
+The tracker file named in the brief (`SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_TRACKER.md`) does not exist in this repository, so this section is where Task 01 is tracked. Each step below says what was found in the code, what changed (if anything), and which test proves it. Statuses: Already working and proven, Fixed and proven, Partly done, Blocked.
 
 | Step | Assignment | State |
 |---|---|---|
 | 01A | Fix the Pages button and modal loading | **Done: verified in a real browser; no source change was needed** (see below) |
-| 01B | Connect the existing Video Pages template library | Not started |
-| 01C | Connect the existing Puck editor | Not started |
-| 01D | Connect the selected outreach video to Video Pages | Not started |
-| 01E | Fix Personalized Image Designer integration | Not started |
-| 01F | Fix Personalized Thumbnail Designer integration | Not started |
-| 01G | Connect the existing Personalization Modal | Not started |
-| 01H | Connect approved prospect assets and variables | Not started |
-| 01I | Complete saving and reopening projects | Not started |
-| 01J | Complete the publishing workflow | Not started |
+| 01B | Connect the existing Video Pages template library | **Already working and proven** (test `01B`) |
+| 01C | Connect the existing Puck editor | **Already working and proven** (test `01C`) |
+| 01D | Connect the selected outreach video to Video Pages | **Already working and proven** (test `01D/01F/01H/01J`) |
+| 01E | Fix Personalized Image Designer integration | **Blocked** (product question below) |
+| 01F | Fix Personalized Thumbnail Designer integration | **Already working and proven** (tests `01D/01F/01H/01J`, `outreach-layouts-studio`, `outreach-layouts`) |
+| 01G | Connect the existing Personalization Modal | **Blocked** (product question below) |
+| 01H | Connect approved prospect assets and variables | **Fixed and proven** (tests `01D/01F/01H/01J`, `landingPage.test.js`, `prospectpage.test.ts`) |
+| 01I | Complete saving and reopening projects | **Already working and proven** (test `01I`) |
+| 01J | Complete the publishing workflow | **Partly done** (campaign and prospect pages: proven by `01D/01F/01H/01J` and `prospectpage.test.ts`; Video Pages button write-back: open question) |
 
 ### 01A: the Pages button
 
@@ -156,3 +156,77 @@ The tracker file named in the brief (`SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_T
 - **What was found:** the button was already repaired by the earlier change that makes it open with this campaign's recording and contacts (pull request 565). On the current code it opens the one existing window, shows the campaign's recording and contacts, and closing it leaves the campaign unchanged. No source change was needed.
 - **Evidence:** `tests/e2e/outreach-scale/outreach-pages-button.spec.js`, run in real Chromium against the real studio with the stand-in backend (nothing paid, nothing leaves localhost). A new test opens and closes the window three times in a row and checks that exactly one window shows each time, the saved draft and the visible step are identical after each close, and the console has no errors other than refused stand-in network calls.
 - **Not verified:** a signed-in session on smartvid.app (no account is available here), and browsers other than Chromium.
+
+### 01B: the template library
+
+- **Finding: already connected.** Outreach's "Choose landing page" (`chooseLandingPage`, `src/components/OutreachStudio.js:3505`, on the Page step) opens the Video Pages chooser (`src/components/landing/TemplateChooser.js`) with `TEMPLATES.filter((t) => t.editable)` from `src/lib/landingPages/templates.js` (`OutreachStudio.js:3451`). The Video Pages window's own design grid uses the same list (`src/lib/landingPages/pickerModal.js:252`). There is no second library. No source change was needed.
+- **Proof:** `tests/e2e/outreach-scale/outreach-task01.spec.js`, test `01B`, in real Chromium against the real studio (stand-in backend, nothing paid, nothing leaves localhost): the chooser shows exactly the 77 editable designs Video Pages offers (none added, none missing) plus the plain video page card; picking one saves it on the campaign draft; picking the plain card drops it; neither saves anything in Video Pages.
+
+### 01C: the Puck editor
+
+- **Finding: already connected.** "Edit page" (`openPageEditor`, `src/components/OutreachStudio.js:3523`) calls the Video Pages window's edit-only mode, `openLandingPagePicker({ template, data, onEdit })` (`OutreachStudio.js:3526`), which mounts the one existing page editor (`mountPageEditor`, `src/lib/landingPages/editor/mount.jsx`, loaded at `pickerModal.js:538`). "Save page" hands the edited page back through `onEdit` (`pickerModal.js:564`) into `draft.page.editor`. There is no second editor. No source change was needed.
+- **Proof:** test `01C` in `outreach-task01.spec.js` (real Chromium): choose a design, click Edit page, exactly one Video Pages window opens and the editor fills in, Save page closes it, and the edited page (same sections) is on the campaign draft; nothing was saved in Video Pages and the browser console stayed clean (apart from refused font files in this sandbox).
+- **Not proven by a test:** typing a change inside the editor and seeing that exact change come back (the editor was opened and saved unchanged, which shows the round trip, not a particular edit).
+
+### 01D: the outreach video on the page
+
+- **Finding: already connected, in two places.** (1) The Video Pages button in the step bar passes the campaign's recording (`getResult: () => draft.video?.url`, `OutreachStudio.js:254`), so the Video Pages window opens with it as the main video (proven for 01A). (2) The campaign's own page (Page step, "Edit page", Generate): `publishCampaignPage` creates the page with `videoUrl: draft.campaign.url` (`OutreachStudio.js:3629`), the campaign's personal player, so each prospect sees their own video in the chosen design. No source change was needed.
+- **Proof:** test `01D/01F/01H/01J` in `outreach-task01.spec.js` (real Chromium, studio served from an https address because Video Pages refuses a video that is not https): after Generate, the stand-in `landing_pages` table holds one row whose `video_url` is the campaign's `/watch/<id>` player, `source.kind` is `outreach`, the design is the chosen one, and nothing was published before Generate was pressed.
+- **Not covered:** the Pages button saves a page in Video Pages with the plain recording, not the per-prospect player; that is by design (the personal video exists only after Generate). Whether the page it saves should be written back to the campaign is the open question under 01J.
+
+### 01E: the Personalized Image Designer
+
+- **Blocked on one product question; nothing was changed.** "Personalized Image" exists in this repository as a Timeline add-on (the "Personalized Image" overlay: one picture per contact, with a crop focus and a logo backing plate; `src/lib/personalization/imageStyle.js`, `src/lib/editor/addons/overlayAddons.js`, `overlayRender.js`; settings screen in `TimelineEditorPage.jsx`). There is no standalone "Personalized Image Designer" screen, and the Outreach studio does not use that add-on today: its editor can place a fixed picture, logo or sticker for everyone (`src/lib/outreach/editTools.js:190-227`), and a per-prospect website picture (`{{websiteShotUrl}}`, `editTools.js:240`), but not a different picture per prospect. The two designers Outreach does reach are the thumbnail designer (see 01F) and the Video Pages editor's picture slots (01C).
+- **The question for you:** which of these is meant by "Outreach opens the existing designer and gets the result back"?
+  1. the Timeline "Personalized Image" overlay, so an Outreach video can show a different picture per prospect (their logo, a photo of their business) inside the video; the result would come back as an overlay track on the campaign (`personalTracks`), or
+  2. a per-prospect picture for the landing page (a hero or section picture that differs per prospect), which would come back as a picture on that prospect's page, or
+  3. the thumbnail designer's picture and text overlay editor, which is already connected (01F)?
+  The answer decides which existing code is reused; a second designer is not needed in any case.
+
+### 01F: the Personalized Thumbnail Designer
+
+- **Finding: already connected.** The Thumbnail tool and the Email card's "Design thumbnail" open the Outreach thumbnail designer (`openThumbnails`, `OutreachStudio.js:3839`; `src/components/outreach/ThumbnailDesigner.js`). It draws with the 30 layouts of `src/lib/outreach/thumbnailLayouts.js` through the bridge into the shared designer code (`src/lib/outreach/thumbnail.js:403` loads `.../social-publishing/thumbnail/designer/personalized/index.ts`), and the result comes back into the campaign: the chosen layout and words are saved on `draft.email.thumb`, "Make thumbnails" writes each prospect's `thumbnailUrl` / `stillUrl` on the campaign links, and those pictures become each prospect's page cover (`syncPagePosters`). There is no second designer. No source change was needed.
+- **Proof (all run in real Chromium, stand-in backend, nothing paid):** `outreach-layouts-studio.spec.js` (2 tests: 31 layout buttons, a layout refused with its reason, the chosen layout saved on the campaign, a different picture per prospect, own text and a layout for one prospect), `outreach-layouts.spec.js` (all 30 layouts draw with real assets: 30 draw, 19 refused when only a headline and presenter exist), and the `01D/01F/01H/01J` test in `outreach-task01.spec.js` (each prospect's thumbnail and still are on the campaign links and each still is the cover on that prospect's own page-contact row; the thumbnails survive a reopen, test `01I`). Unit: `thumbnailLayouts`, `thumbnailTemplate`, `thumbnailTrack`, `thumbnailOverlay` tests, 84 passed.
+- **Observed, not changed:** with animated (GIF) thumbnails the page's single shared cover (`landing_pages.poster_url`) stays empty, because the studio sets it only from a still thumbnail; each prospect's own cover is set. Setting a shared cover from one prospect's picture would show that prospect's name to everyone, so it was left as it is.
+
+### 01G: the Personalization Modal
+
+- **Blocked on one product question; nothing was changed.** The Personalization Modal is one shared React window opened with `openPersonalization()` (`src/features/personalization/mount.jsx:291`); other studios add its "Personalize" button with `mountPersonalizeTrigger` (`src/components/personalize/personalizePopover.js:151`). The Outreach studio has no such button and is not a known origin studio there (`ORIGIN_STUDIO`, `mount.jsx:89`). What Outreach does take from the same personalization system today: the saved leads from Lead Finder ("Add from Lead Finder", `OutreachStudio.js:2594-2834`, `/api/personalization/leads`), the discovery service for the Research card (see 01H), and the logo and website-picture capture. The modal's result type (`PersonalizationCompletion`, `src/features/personalization/shared/personalization/types.ts:392`) is generated images and videos plus a project id; nothing in it is a per-prospect value Outreach can use directly.
+- **The question for you:** what should "Connect the Personalization Modal" do inside Outreach?
+  1. a "Personalize" button in the step bar that opens the modal on the campaign recording (the result is saved in your Videos and Library, and Outreach would not take it back), or
+  2. open the modal for one prospect to find and approve that business's assets, with the approved values written to that prospect's Research record (this overlaps the Research card, which already does it with the same discovery service), or
+  3. nothing more: the Research card and Lead Finder import are the connection.
+  Adding a menu-visible button also requires the Outreach guide (`src/data/askKb/outreach.json`) and `npm run docs:studios` to be updated in the same change.
+
+### 01H: approved prospect data and variables on the page
+
+- **Finding: mostly connected, one real gap, now fixed.** Only what you approved or typed on the Research card is used: `researchValues` (`src/lib/outreach/research/personalize.js:33`) reads the contact's `approved` and `overrides` values, never the raw profile. The landing page can read two of them, city and industry (`RESEARCH_PAGE_TOKENS`, `src/lib/outreach/landingPage.js:43`); the prospect's own advertised offer is deliberately never passed. Each contact's page link is built from that contact's own record: `landingLink(..., research.landingTokensFor(contact))` for the campaign page (`OutreachStudio.js:3195`, `3641`), and the Video Pages button lists the contacts with the same values (`OutreachStudio.js:254-262`). A value fills a token only when the contact record does not already carry it.
+- **The gap:** a prospect's own page (Research card, "Check if published") built its personal link with an empty research object, so that link lacked the city and industry the campaign page's links carry. `src/components/outreach/ResearchPanel.js` now passes `landingTokensFor(c)`. One line.
+- **Proof:** (1) unit, `landingPage.test.js` (a contact's link carries only that contact's approved city and industry, never the offer, and a contact with nothing approved gets nothing of anyone else's) and `research/prospectpage.test.ts` (the prospect-page link now carries that prospect's city and industry and not another's; this test fails without the one-line fix); (2) real Chromium, test `01D/01F/01H/01J`: with approved city and industry for one of two contacts and an unconfirmed researched offer, the two links on the published page carry each contact's own name and company, only the first carries a city and industry, no link carries the offer, and neither mentions the other contact.
+- **Not verified:** profile data from a live Scrapling worker (it is not deployed); the research values in these tests come from the fixture the existing research tests use and from approvals given directly.
+
+### 01I: saving and reopening
+
+- **Finding: already working.** The studio saves the whole draft on every change (`persist`, `OutreachStudio.js:277-279`: `saveDraft` to the browser, a second copy in IndexedDB through `draftBackup.js`, and, once a campaign exists, an entry in your Videos library through `saveToLibrary`). The draft holds the recording, the chosen page and its edits (`draft.page`), the contacts and variables, the thumbnails and the campaign's links with each prospect's page link. On opening, the studio restores it (`loadDraft`, `src/lib/outreach/draft.js:154`). No source change was needed.
+- **Proof:** test `01I` in `outreach-task01.spec.js` (real Chromium): choose a design, Edit page and Save page, Generate (page published, thumbnails made); then open the studio again in a fresh tab of the same browser profile. The page choice and its edits, the video, the name and header, the contacts, the campaign's page reference and every prospect's link, page link and thumbnail are identical, the Page step offers "Edit page" on "Your edited page", and the Generate step links the live page. Unit: `library.test.js`, `draft.test.js`, `retryBackup.test.js`, `outreach-studio-restore.test.js`, 53 passed.
+- **Not verified:** reopening on another device or after clearing the browser (needs a signed-in account; the cloud copy covers only the research approvals and prospect pages, not the whole draft), and a real Supabase library.
+
+### 01J: publishing
+
+- **Finding: connected for the pages Outreach itself makes; one open question for the Video Pages window.**
+  1. *The campaign's page.* Choosing a design and editing it publishes nothing. Pressing "Generate campaign" is what publishes the page (`publishCampaignPage`, `OutreachStudio.js:3593`, called as the last step of a run), and every prospect's record then gets its own page link on that one page (`pageLink` on each campaign link, `OutreachStudio.js:3641`). Later page edits update the same page.
+  2. *A page for one prospect.* The Research card makes a draft only; the app never publishes it. You publish it in Video Pages, press "Check if published", and the prospect's own link is saved on that prospect (`ResearchPanel.js:108-139`, `prospectPageLink`, `src/lib/outreach/prospectPage.js`; now with their approved city and industry, see 01H).
+  3. *Nothing is sent.* Generating copies links and builds email text; sending is a click on Copy, Gmail, Outlook, mail or LinkedIn on a prospect's row, and only that click marks the prospect as sent (`markSent`).
+- **Proof:** test `01D/01F/01H/01J` (real Chromium): nothing in Video Pages before Generate; after Generate one published page, two different page links for two prospects, and every request that would leave the machine (mail, messaging, any other site) is blocked and recorded, with none recorded. Unit: `research/prospectpage.test.ts` (a draft is never published by the app, the link comes back only after it is published, a failed save keeps nothing).
+- **Open question (Partly done):** the Video Pages button in the step bar saves a page in Video Pages, with this campaign's recording and personal links for the listed contacts, but nothing is written back to the campaign: Outreach does not pass an `onPick` to the window, so the saved page's address and links are not on the prospect records. Should a page saved from that window be recorded on the campaign (one page for all listed prospects, each prospect's link kept on their row), or is that window only a way to start a page in Video Pages? Writing it back needs a rule for matching the window's personal links to Outreach's prospects, and the answer decides it.
+- **Not verified:** publishing with a real signed-in account and the real database, and a real prospect opening the live link.
+
+### Task 01: questions waiting for you
+
+| Step | Question |
+|---|---|
+| 01E | Which designer is the "Personalized Image Designer": the Timeline "Personalized Image" overlay (a different picture per prospect inside the video), a per-prospect picture on the landing page, or the thumbnail designer (already connected)? |
+| 01G | What should the Personalization Modal do inside Outreach: a Personalize button that opens it on the recording (result stays in your Library), a per-prospect open that writes approved values to the Research record, or nothing beyond the Research card and Lead Finder import that exist? |
+| 01J | Should a page saved from the Video Pages button be written back to the campaign (and how are its personal links matched to prospects), or is that window only a way to start a page in Video Pages? |
+
+Ran and passed for Task 01 (real Chromium unless stated): `outreach-task01.spec.js` 4 tests, `outreach-pages-button.spec.js` (01A), `outreach-layouts-studio.spec.js` 2, `outreach-layouts.spec.js` 1; unit: `src/lib/outreach` research and landing page tests 302, thumbnail tests 84, save and reopen tests 53. Not run: the full build, the full lint of `src`, other browsers, a signed-in account.

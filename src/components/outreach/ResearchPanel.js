@@ -131,7 +131,8 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
         chk.disabled = true;
         try {
           const live = checkPage ? await checkPage(entry.id) : false;
-          if (live) { const link = prospectPageLink({ ...entry, published: true }, watch(), c, {}); save({ ...entry, published: true, link }); state.message = 'Published. Their personal link is saved on this prospect.'; }
+          // the link carries the same approved city and industry the campaign page's links carry
+          if (live) { const link = prospectPageLink({ ...entry, published: true }, watch(), c, landingTokensFor(c)); save({ ...entry, published: true, link }); state.message = 'Published. Their personal link is saved on this prospect.'; }
           else state.message = 'Not published yet. Publish it in Video Pages, then check again.';
         } catch { state.message = 'Could not check just now. Try again.'; }
         rerender();
