@@ -111,7 +111,10 @@ function removeRemote(kind) {
   bump(kind);
   updateState((s) => { s.dirty.delete(kind); s.synced.delete(kind); s.removed.add(kind); });
   return enqueue(async () => {
-    if (!getClerkUserId()) return; // stays `removed`: deleted from the account at the next sign-in
+    const uid = getClerkUserId();
+    if (!uid) return; // stays `removed`: deleted from the account at the next sign-in
+    const owner = loadState().owner;
+    if (owner && owner !== uid) return; // the keys on screen are someone else's until the sign-in sync has run: not this account's to delete
     try {
       await api('DELETE', { query: { provider: kind } });
       updateState((s) => { s.removed.delete(kind); });

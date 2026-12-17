@@ -193,6 +193,16 @@ describe('signing in', () => {
     expect(server.user_a).toEqual({ muapi: KEY_B });
   });
 
+  it("a removal made before the sign-in sync has run never deletes from the NEW account", async () => {
+    await manager.setMuapiKey(KEY_A); await flush(); // this browser's keys belong to user_a
+    uid = 'user_b'; server.user_b = { muapi: KEY_B }; calls = [];
+    manager.clearMuapiKey(); await flush(); // Clear pressed before user_b's keys were reconciled
+    expect(calls.filter((c) => c.method === 'DELETE')).toEqual([]);
+    expect(server.user_b).toEqual({ muapi: KEY_B });
+    await settle();
+    expect(manager.getMuapiKey()).toBe(KEY_B); // and user_b's own key is restored as usual
+  });
+
   it('does nothing without a user id', async () => {
     expect((await sync.syncKeysWithAccount('')).status).toBe('unavailable');
     expect(calls).toEqual([]);

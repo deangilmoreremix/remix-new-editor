@@ -465,20 +465,17 @@ function preloadAppsWhenIdle() {
  * Uses sessionStorage so reloading the tab won't re-trigger it, but a fresh
  * session will. Users can also reopen it anytime from the Settings action.
  *
- * Skips the popup entirely if the user already has API keys stored, in this browser or on their account (a browser that
- * has none yet waits, up to a few seconds, for the sign-in sync to restore them from the account first).
+ * Skips the popup entirely if the user already has API keys stored, in this browser or on their account. It decides after
+ * the sign-in sync (waiting up to a few seconds for it), not before: the sync restores this account's keys, and removes keys
+ * another account left in a shared browser, which must not count as this person's.
  */
 async function showSetupModalOnce() {
   const SESSION_FLAG = 'setup_popup_shown';
   try {
+    await whenAccountKeysSynced();
     // If keys are already configured, never show the setup popup again.
     if (apiKeyManager.hasAnyKey()) {
       console.info('[App] API keys already configured — skipping setup popup.');
-      return;
-    }
-    await whenAccountKeysSynced();
-    if (apiKeyManager.hasAnyKey()) {
-      console.info('[App] API keys restored from the account — skipping setup popup.');
       return;
     }
     if (sessionStorage.getItem(SESSION_FLAG)) return;
