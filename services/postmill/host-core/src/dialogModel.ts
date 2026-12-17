@@ -5,6 +5,7 @@
  */
 import type { PlanSummary } from './plan'
 import type { PublishSummary } from './content'
+import type { NativePublishSummary } from '../../muapi/src/publish/nativeContent'
 
 export const formatUsd = (n: number): string => `$${n.toFixed(2)}`
 export const shortHash = (h: string): string => (h.length > 16 ? `${h.slice(0, 8)}...${h.slice(-6)}` : h)
@@ -61,5 +62,20 @@ export function publishFacts(s: PublishSummary): Array<{ label: string; value: s
     { label: 'Text', value: s.textPreview || '(none)' },
     { label: 'Fingerprint', value: shortHash(s.contentHash) },
     { label: 'Estimated platform fee', value: s.estimatedPublishCostUsd === 'unknown' ? 'Price unknown' : formatUsd(s.estimatedPublishCostUsd) },
+  ]
+}
+
+/** "Publish now to Bluesky" (PUB-02, native providers). */
+export const nativePublishButtonLabel = (s: Pick<NativePublishSummary, 'providerLabel'>): string => `Publish now to ${s.providerLabel}`
+
+/** Rows for the "exactly what you are approving" list of the native publish dialog. */
+export function nativePublishFacts(s: NativePublishSummary): Array<{ label: string; value: string }> {
+  const account = s.accountName ? `${s.accountName}${s.accountHandle ? ` (${s.accountHandle})` : ''}` : s.accountHandle || `account ${s.integrationId}`
+  return [
+    { label: 'Where', value: `${s.providerLabel} - ${account}` },
+    { label: 'Text', value: s.text || '(none)' },
+    ...(s.media.length ? [{ label: 'Media', value: s.media.map((m) => m.path).join('; ') }] : []),
+    { label: 'Post', value: s.postId },
+    { label: 'Fingerprint', value: shortHash(s.contentHash) },
   ]
 }

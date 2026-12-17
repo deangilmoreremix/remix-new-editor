@@ -1,0 +1,71 @@
+--- 1. connect: the service field is not accepted, the account connects with handle + app password
+PASS sv1 starts with no channels :: status 200
+PASS the original connect endpoint serves Bluesky (state issued) :: status 200
+PASS a free-text service URL is refused server-side :: status 409 body {"msg":"Invalid credentials","code":"CHANNEL_AUTHORIZATION_REJECTED"}
+PASS ...and nothing was sent to any Bluesky host for it
+PASS service http://bsky.social is refused :: status 400
+PASS service https://bsky.social.evil.example is refused :: status 400
+PASS service https://169.254.169.254 is refused :: status 400
+PASS service https://localhost is refused :: status 400
+PASS service https://bsky.social:8443 is refused :: status 400
+PASS none of the refused connects reached a Bluesky host
+PASS connect with handle + app password succeeds :: status 201 {"id":"cmxrjzh2c00987de6pgyqhsi8","internalId":"did:plc:pub02doublexxxxxxxxxxxxx","organizationId":"b52a601e-e7fe-4a50-be16-244931d6cffa","name":"Double Account
+PASS the double saw exactly one login, to its fixed host :: ["bsky.social/xrpc/com.atproto.server.createSession","pds.bsky.network/xrpc/app.bsky.actor.getProfile","cdn.bsky.app/img/avatar/double.jpg"]
+PASS /integrations/list shows the Bluesky account (original composer/calendar picker source) :: [{"identifier":"bluesky","name":"Double Account"}]
+PASS the list never returns the app password or tokens
+--- 2. isolation and the MuAPI rows
+PASS org B cannot list org A's Bluesky account
+PASS org B cannot disconnect it :: status 404
+PASS the same Clerk id under the other host prefix (go) sees nothing
+PASS AG-01 channel sync still works (muapi-youtube row stored) :: status 200
+PASS muapi-youtube is NOT in the composer/calendar list; Bluesky still is :: bluesky
+PASS a post to the muapi-youtube row cannot be created (404, nothing publishable) :: status 400 {"message":["posts.0.\"__type\" must be reddit, lemmy, youtube, pinterest, dribbble, tiktok, discord
+--- 3. calendar planning never publishes
+PASS Add to calendar (schedule) creates a post :: status 201
+PASS ...it stays a QUEUE planning item and nothing reached Bluesky
+PASS creating a "now" post only stores it (no publish workflow exists)
+PASS ...still QUEUE after 4 s, nothing sent
+--- 4. Publish Now: approval gate
+PASS preview returns server-built content + hash + display :: status 200
+PASS no approval -> 403 :: 403 approval_missing
+PASS malformed approval -> refused :: 403 approval_malformed
+PASS nothing was posted by any refusal
+PASS the host (real host-core signer) signs an approval for the signed-in person :: status 200
+PASS a different person gets a hash mismatch from the host (content is bound to the person) :: status 409
+PASS org B cannot publish org A's post, even with a valid approval :: 404 post_not_found
+PASS tampered approval (hash) -> refused :: 403 approval_content_mismatch
+PASS nothing was posted
+PASS valid approval -> published through the real BlueskyProvider against the STUB double :: 200 {"published":true,"recovered":false,"postId":"cmxrjzkdf009e7de6xde90z8n","releaseURL":"https://bsky.app/profile/did:plc:pub02doublexxxxxxxxxxxxx/post/3pub02double007"}
+PASS the double received exactly one createRecord, with the approved text
+PASS the post is PUBLISHED with a release URL in the original fields :: PUBLISHED|https://bsky.app/profile/did:plc:pub02doublexxxxxxxxxxxxx/post/3pub02double007
+PASS replaying the same approval -> refused, no second post :: 409 already_published
+--- 5. edited content invalidates the approval
+PASS content edited after approval -> refused (server recomputes the hash) :: 403 approval_content_mismatch
+--- 6. validation before the provider is called
+PASS 301 characters -> the original composer endpoint refuses it ("post is too long") :: 400 post is too long, please fix it
+PASS 301 characters -> clear refusal, nothing signed or sent :: 422 Bluesky posts can have at most 300 characters. This one has 301.
+PASS 5 images -> composer validation says maximum 4 :: [{"id":"cmxrjzh2c00987de6pgyqhsi8","identifier":"bluesky","name":"Double Account","valid":true,"settingsError":"","errors":"There can be maximum 4 pictures in a post.","emptyContent":false,"tooLong":f
+PASS a .mov video -> "only accepts MP4" :: [{"id":"cmxrjzh2c00987de6pgyqhsi8","identifier":"bluesky","name":"Double Account","valid":true,"settingsError":"","errors":"Bluesky only accepts MP4 video. Convert the video to MP4 and try again.","em
+--- 6b. disconnect and reconnect (original delete route)
+PASS the owner can disconnect the Bluesky account :: status 200 {"id":"cmxrjzh2c00987de6pgyqhsi8","internalId":"did:plc:pub02doublexxxxxxxxxxxxx","organizationId":"
+PASS after disconnecting the list is empty (Bluesky gone from the pickers)
+PASS a post whose channel was disconnected cannot be previewed or published :: 404 post_not_found
+PASS reconnecting works (handle + app password again) :: status 201
+PASS the reconnected account is listed again
+PASS disconnect/reconnect published nothing
+--- 7. credentials never exposed
+PASS the backend log contains neither the app password nor the double's tokens
+PASS the double's own log never recorded a password
+PASS every attempt was audit-logged (AuditLog rows for the native publish) :: 10 rows
+ALL HTTP CHECKS PASSED
+--- audit rows (action | entity | details, no secrets)
+preview | smartvideo_native_publish | {"ok":true}
+publish_now | smartvideo_native_publish | {"ok":false,"code":"approval_missing","uncertain":false}
+publish_now | smartvideo_native_publish | {"ok":false,"code":"approval_malformed","uncertain":false}
+publish_now | smartvideo_native_publish | {"ok":false,"code":"approval_content_mismatch","uncertain":false}
+publish_now | smartvideo_native_publish | {"ok":true,"uncertain":false,"approvalId":"9119045a5a214ced93c2526ef6b41518f89aa1f04e78b3e1b0add19e27164fbc"}
+publish_now | smartvideo_native_publish | {"ok":false,"code":"already_published","uncertain":false}
+preview | smartvideo_native_publish | {"ok":true}
+publish_now | smartvideo_native_publish | {"ok":false,"code":"approval_content_mismatch","uncertain":false}
+preview | smartvideo_native_publish | {"ok":false,"code":"text_too_long"}
+preview | smartvideo_native_publish | {"ok":false,"code":"post_not_found"}

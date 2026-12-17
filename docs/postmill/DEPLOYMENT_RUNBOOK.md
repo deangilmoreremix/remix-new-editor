@@ -16,12 +16,13 @@ Files: `services/postmill/deploy/{Dockerfile, host/docker-compose.yml, host/Cadd
 
 | Claim | Evidence | Limit |
 |---|---|---|
-| All nine carried patch files (0001 to 0008; there are two `0002`) apply to a fresh copy of the snapshot, then the SmartSocial brand layer runs | ran `apply-patches.sh` on a copy, exit 0 | the `Dockerfile` stage that does this was not run |
+| All ten carried patch files (0001 to 0009; there are two `0002`) apply to a fresh copy of the snapshot, then the SmartSocial brand layer runs | ran `apply-patches.sh` on a copy, exit 0 | the `Dockerfile` stage that does this was not run |
 | nginx config derived from upstream's is valid and routes correctly | `nginx -t` ok; real nginx in front of stub servers: `/sso/*` -> broker, `/api/*` -> backend (prefix stripped), everything else -> frontend, API host `/*` -> backend with the WebSocket `Upgrade` header forwarded, unknown host -> frontend | stub backends, not Postmill |
 | Entrypoint refuses unsafe config and stops cleanly | stub run: missing secret exits 64; `SSO_INSECURE_COOKIE` / `SSRF_ALLOWED_PRIVATE_CIDRS` / `INNGEST_DEV` exit 65; SIGTERM stops both children; one child dying exits non-zero and stops the other | stub processes |
 | Generated keys work with the real broker | `test/deploy.test.mjs`: each host's generated key signs a handoff the broker accepts; one app's key cannot sign as the other | not a Clerk session |
 | The always-on compose file and Caddyfile are well-formed | `docker compose config` with generated keys (no daemon needed), `caddy validate`, tests on ports, replicas and Redis password | not started: no `compose up`, no certificate |
 | Preflight catches the mistakes that break sign-in | 12 tests; key mismatch, wrong DB role/schema/project, registration open, local-testing flags set | checks configuration, not services |
+| Preflight checks the native Bluesky approval keys (PUB-02) | `SMARTVIDEO_APPROVAL_PUBLIC_KEYS` unset = WARN (publishing stays off, 503 `not_configured`); malformed JSON, a non-Ed25519 key or an unknown host id = FAIL; `deploy.test.mjs` covers it | before first use, set it from each host app's `POSTMILL_APPROVAL_PUBLIC_KEY` and make sure `REDIS_URL` is set. Nothing was run against a live Bluesky account |
 | Upstream's entrypoint never migrates | read `vendor/postmill/docker/entrypoint.sh` | the schema is applied once, separately (done) |
 | **Not tested:** `docker build`, the image's size/boot time, memory, the Next.js build inside the image, Inngest callbacks, the Redis container, the Supabase pooler connection, DNS/TLS, any host app deploy | | |
 
@@ -176,4 +177,4 @@ Stop the container and remove the two DNS records: the host apps' `/social` page
 - With `SMARTVIDEO_SSO=1`, a customer who is signed out of Postmill (logout, expired cookie) and opens Postmill directly sees the "Open Social from SmartVideo" page once the broker's 10-minute cookie has gone; there is no Postmill login to fall back on.
 - `NEXT_PUBLIC_BACKEND_URL` is rewritten at boot by upstream's entrypoint, but the frame-ancestor list and bridge hosts are not: changing them needs a rebuild.
 - An iframe on a different registrable domain (for example a `*.netlify.app` preview) is cross-site and its cookies will be third-party cookies; use same-site hosts or open Postmill in a new tab.
-- AGPL-3.0: the running service must offer its corresponding source (including patches 0001 to 0008 and the brand layer in `services/postmill/brand`) to its users.
+- AGPL-3.0: the running service must offer its corresponding source (including patches 0001 to 0009 and the brand layer in `services/postmill/brand`) to its users.

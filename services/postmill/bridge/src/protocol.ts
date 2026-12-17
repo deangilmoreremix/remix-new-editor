@@ -35,8 +35,8 @@ export const BRIDGE_AUDIENCE = 'smartvideo-render-bridge';
 export const BRIDGE_APP_IDS = ['smartvid', 'go'] as const;
 export type BridgeAppId = (typeof BRIDGE_APP_IDS)[number];
 
-export const POSTMILL_TO_HOST = ['hello', 'start-batch', 'cancel', 'retry-row', 'status', 'channels.request'] as const;
-export const HOST_TO_POSTMILL = ['capabilities', 'progress', 'row-done', 'error', 'channels.snapshot'] as const;
+export const POSTMILL_TO_HOST = ['hello', 'start-batch', 'cancel', 'retry-row', 'status', 'channels.request', 'publish.request'] as const;
+export const HOST_TO_POSTMILL = ['capabilities', 'progress', 'row-done', 'error', 'channels.snapshot', 'publish.approval'] as const;
 export type PostmillToHostType = (typeof POSTMILL_TO_HOST)[number];
 export type HostToPostmillType = (typeof HOST_TO_POSTMILL)[number];
 export type BridgeMessageType = PostmillToHostType | HostToPostmillType;
@@ -168,6 +168,23 @@ export interface ChannelsSnapshotPayload {
   fetchedAt: string;
 }
 
+// ---- Native Publish Now approval (PUB-02: Bluesky publishes through Postmill itself, never without a person's approval) ------
+// Not a batch: the batchId slot carries a one-off request id. Postmill sends the post as ITS SERVER stored it (the preview the server
+// built, with the server's content hash); the host shows it to the person, who must press the button. The host answers with the
+// host-signed approval, or `declined` / `failed`. The approval is useless without the server recomputing the hash from its own database.
+// services/postmill/muapi/src/publish/nativeContent.ts owns the content shape and the hash.
+export interface PublishRequestPayload {
+  /** Postmill's server-built content (see nativeContent.ts). The host rebuilds and re-hashes it; it never trusts this hash. */
+  content: Record<string, unknown>;
+  contentHash: string;
+  display?: { accountName?: string; accountHandle?: string };
+}
+export type PublishApprovalPayload =
+  | { outcome: 'approved'; approval: Record<string, unknown> }
+  | { outcome: 'declined' }
+  | { outcome: 'failed'; code: string; message: string };
+export const PUBLISH_CONTENT_KEYS = ['v', 'tenantId', 'organizationId', 'provider', 'integrationId', 'postId', 'content', 'media', 'settings'] as const;
+
 export interface PayloadByType {
   hello: HelloPayload;
   capabilities: CapabilitiesPayload;
@@ -182,6 +199,9 @@ export interface PayloadByType {
   /** Asks the host to read the customer's connected MuAPI accounts. Answered with `channels.snapshot`, or `error`. Needs no token (like `hello`); the origin allow-list is the gate. */
   'channels.request': ChannelsRequestPayload;
   'channels.snapshot': ChannelsSnapshotPayload;
+  /** Asks the host to show the person ONE native post and, if they approve, return the host-signed approval. Tokenless like `hello`; the origin allow-list, envelope, replay and rate checks apply, and the person's click is the gate. */
+  'publish.request': PublishRequestPayload;
+  'publish.approval': PublishApprovalPayload;
 }
 
 export interface BridgeEnvelope<T extends BridgeMessageType = BridgeMessageType> {
@@ -361,6 +381,23 @@ export function validatePayload(type: BridgeMessageType, p: unknown): string | n
         if (a.name !== undefined && !(typeof a.name === 'string' && a.name.length > 0 && a.name.length <= 120)) return 'bad channel account name';
         ids.add(a.id as string);
       }
+      return null;
+    }
+    case 'publish.request': {
+      if (Object.keys(p).some((k) => !['content', 'contentHash', 'display'].includes(k))) return 'bad publish.request';
+      if (!isRecord(p.content) || Object.keys(p.content).some((k) => !(PUBLISH_CONTENT_KEYS as readonly string[]).includes(k))) return 'bad publish content';
+      if (typeof p.contentHash !== 'string' || !/^[0-9a-f]{64}$/.test(p.contentHash)) return 'bad contentHash';
+      if (p.display !== undefined && !(isRecord(p.display) && Object.keys(p.display).every((k) => ['accountName', 'accountHandle'].includes(k)) && Object.values(p.display).every((v) => typeof v === 'string' && v.length <= 200))) return 'bad display';
+      return null;
+    }
+    case 'publish.approval': {
+      if (p.outcome === 'declined') return Object.keys(p).length === 1 ? null : 'bad publish.approval';
+      if (p.outcome === 'failed') return Object.keys(p).length === 3 && str(p.code, 64) && typeof p.message === 'string' && p.message.length <= 500 ? null : 'bad publish.approval';
+      if (p.outcome !== 'approved' || Object.keys(p).length !== 2 || !isRecord(p.approval)) return 'bad publish.approval';
+      const a = p.approval;
+      const text = ['postId', 'provider', 'integrationId', 'organizationId', 'contentHash', 'approvedBy', 'approvedAt', 'expiresAt', 'action', 'signature'];
+      if (Object.keys(a).some((k) => ![...text, 'platforms'].includes(k)) || !text.every((k) => str(a[k], 400))) return 'bad approval document';
+      if (!Array.isArray(a.platforms) || a.platforms.length !== 1 || typeof a.platforms[0] !== 'string') return 'bad approval document';
       return null;
     }
     case 'retry-row':

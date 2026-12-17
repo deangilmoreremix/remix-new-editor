@@ -56,6 +56,8 @@ export interface PostmillHostEngineOptions {
   onEvent?: HostRuntime<PreviewInputProps>['onEvent']
   /** AG-01: answers Postmill's `channels.request` (see hostAdapters.ts). */
   discoverChannels?: HostRuntime<PreviewInputProps>['discoverChannels']
+  /** PUB-02: answers `publish.request` (native Bluesky Publish Now approval). */
+  requestNativePublish?: HostRuntime<PreviewInputProps>['requestNativePublish']
   onStoreError?: (message: string) => void
   now?: () => number
 }
@@ -187,6 +189,7 @@ export function createPostmillHostEngine(o: PostmillHostEngineOptions) {
     postTo: o.postTo ?? ((source, message, origin) => (source as Window).postMessage(message, origin)),
     onEvent: o.onEvent,
     discoverChannels: o.discoverChannels,
+    requestNativePublish: o.requestNativePublish,
     now: o.now,
   }
   const host: RenderBridgeHost = createRenderBridgeHost(runtime)

@@ -15,10 +15,16 @@ describe('production code carries no fakes', () => {
       expect(text, f).not.toMatch(/\b(FakeTransport|vi\.fn|vi\.mock|jest\.fn)\b/)
     }
   })
-  it('only the generated catalog and the Node file store are special: no other src file imports node: modules', () => {
+  it('only the Node file store and the server-side native approval verifier import node: modules (the verifier is carried into the Postmill backend and is never imported by host code)', () => {
     for (const f of src) {
       const uses = /from ['"]node:/.test(readFileSync(f, 'utf8'))
-      expect(uses, f).toBe(f.endsWith('fileStore.ts'))
+      expect(uses, f).toBe(f.endsWith('fileStore.ts') || f.endsWith('nativeApproval.ts'))
+    }
+  })
+  it('nothing in the browser-bundled packages imports the Node-only native approval verifier', () => {
+    for (const f of [...src, ...files(join(SRC, '..', '..', 'host-core', 'src')), ...files(join(SRC, '..', '..', 'bridge', 'src'))]) {
+      if (f.endsWith('nativeApproval.ts')) continue
+      expect(readFileSync(f, 'utf8'), f).not.toMatch(/nativeApproval/)
     }
   })
   it('the package index does not export the Node-only store', () => {

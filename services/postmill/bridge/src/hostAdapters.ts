@@ -41,6 +41,11 @@ export interface HostBridgeOptions {
    * `channels-unavailable`. Only ids, platforms and names are returned; the key never enters a bridge message.
    */
   discoverChannels?: HostRuntime<PreviewInputProps>['discoverChannels'];
+  /**
+   * PUB-02: shows the native Publish Now approval dialog for ONE post and returns the host-signed approval (see runner.ts
+   * `requestNativePublish`). Omit and the host answers `publish-unavailable`.
+   */
+  requestNativePublish?: HostRuntime<PreviewInputProps>['requestNativePublish'];
   onEvent?: HostRuntime<PreviewInputProps>['onEvent'];
 }
 
@@ -67,6 +72,7 @@ export function createHostBridge(o: HostBridgeOptions): RenderBridgeHost {
     revokeObjectUrl: (url) => URL.revokeObjectURL(url),
     postTo: (source, message, origin) => (source as Window).postMessage(message, origin),
     discoverChannels: o.discoverChannels,
+    requestNativePublish: o.requestNativePublish,
     onEvent: o.onEvent,
   };
   return createRenderBridgeHost(runtime);

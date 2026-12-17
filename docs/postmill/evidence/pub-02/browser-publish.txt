@@ -1,0 +1,24 @@
+PASS AG-01 MuAPI channel sync stored a muapi-youtube row :: 200
+--- 6. composer channel picker
+PASS the original composer picker offers the connected Bluesky account :: ["Double Account"]
+PASS the synced muapi-youtube channel is NOT in the composer picker
+--- 7. validation in the composer
+PASS 301 characters: the composer shows the "too long" validation and nothing is created :: Double Account: Post exceeds maximum length of 300 characters
+--- 8. Add to Calendar never publishes (planning only)
+PASS "Add to Calendar" created a post row that stays QUEUE (planning item) :: QUEUE|
+PASS ...and nothing reached Bluesky (no createRecord, no publish route call) :: 0 createRecord; calls GET /posts,GET /posts,POST /posts,GET /posts,GET /posts
+--- 8. Post now -> decline in the host approval dialog
+PASS the REAL host approval dialog lists exactly where/what/fingerprint :: SIMULATED SmartVideo host page (smartvid), signed in as user_pub02_A_mxrk5ja9 | open Postmill | Bulk Create video output needs a saved personalized video to copy. Make one in Personalizer first, then reload. | Publish now to Bluesky? |  | This posts to your co
+PASS nothing has been published while the dialog is open
+PASS declining shows "Not published ... planning item" and the post stays QUEUE :: QUEUE|
+PASS declined: no createRecord reached Bluesky
+--- 8. Post now -> approve
+PASS approved: success toast "Published to Bluesky" :: Published to Bluesky
+PASS approved: exactly one createRecord reached the STUB double with the approved text :: createRecord collection=app.bsky.feed.post text="PUB02 approved post" images=0
+PASS approved: the post row is PUBLISHED with a bsky.app release URL (calendar status) :: PUBLISHED|https://bsky.app/profile/did:plc:pub02doublexxxxxxxxxxxxx/post/3pub02double010
+PASS the app password never appears in the page text, the host page or any browser-visible URL
+--- calendar shows the posts and their states
+PASS the calendar lists the approved post, the declined post and the planning item :: rows: QUEUE,QUEUE,PUBLISHED
+PASS final states: planning item QUEUE, declined QUEUE, approved PUBLISHED (and exactly one createRecord overall)
+browser-visible API calls: GET /posts, GET /posts, POST /posts, GET /posts, GET /posts, GET /posts, GET /posts, POST /posts, GET /smartvideo/publish/preview, GET /posts, GET /posts, GET /posts, GET /posts, GET /posts, POST /posts, GET /smartvideo/publish/preview, POST /smartvideo/publish/now, GET /posts, GET /posts, GET /posts
+ALL OK

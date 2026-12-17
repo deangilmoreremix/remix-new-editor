@@ -9,8 +9,9 @@
  *
  * It renders one small status line and nothing else. It never starts when the build has no bridge key / origins.
  */
-import { useEffect, useRef, useState } from 'react'
-import type { BridgeAppId } from '../../../../../services/postmill/bridge/src/protocol'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { BridgeAppId, PublishApprovalPayload, PublishRequestPayload } from '../../../../../services/postmill/bridge/src/protocol'
+import PostmillApprovalDialog from '../../../../../components/modals/PostmillApprovalDialog.jsx'
 import type { HostVerifierConfig } from '../../../../../services/postmill/bridge/src/verifier'
 import type { startHostBridge as StartHostBridge, HostBridgeOptions } from '../../../../../services/postmill/bridge/src/hostAdapters'
 import { getApiKey as readStoredApiKey } from '../../lib/authConfig'
@@ -66,10 +67,34 @@ export interface PostmillBulkBridgeHostProps {
    * only when Postmill asks. No key saved = `no_key`, no network call.
    */
   discoverChannels?: HostBridgeOptions['discoverChannels']
+  /**
+   * PUB-02: answers Postmill's `publish.request` for a native (Bluesky) post. Default: shows the existing approval dialog
+   * (kind "native-publish") and, when the person presses the button, returns the approval that this app's approvals endpoint signed
+   * for the signed-in customer. Declining or closing the dialog answers `declined`. Nothing is published from here.
+   */
+  requestNativePublish?: HostBridgeOptions['requestNativePublish']
+  /** Test seam for the default dialog: the approval client and the signed-in user id (default: the real ones, loaded when first needed). */
+  nativePublishDeps?: () => Promise<{ client: NativeApprovalClientLike; userId: string | null }>
   /** Test seam; default loads the real bridge lazily so the render engine is only fetched on the page that needs it. */
   startBridge?: typeof StartHostBridge
   fetchImpl?: typeof fetch
   onStatus?: (status: PostmillBridgeStatus) => void
+}
+
+export interface NativeApprovalClientLike {
+  approveNativePublish(content: Record<string, unknown>, extra?: { contentHash?: string; display?: { accountName?: string; accountHandle?: string } }): Promise<{ approval: Record<string, unknown> & { contentHash?: string }; summary?: unknown }>
+}
+
+interface PendingNativePublish {
+  req: PublishRequestPayload
+  client: NativeApprovalClientLike
+  userId: string | null
+  finish: (answer: PublishApprovalPayload) => void
+}
+
+async function loadNativePublishDeps(): Promise<{ client: NativeApprovalClientLike; userId: string | null }> {
+  const host = await import('../../../../lib/postmill/postmillHost')
+  return { client: host.createApprovalClient({ endpoint: host.APPROVALS_ENDPOINT, getToken: host.clerkToken }) as unknown as NativeApprovalClientLike, userId: host.currentClerkUserId() }
 }
 
 const LINES: Record<PostmillBridgeStatus, string> = {
@@ -84,6 +109,23 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
   const [status, setStatus] = useState<PostmillBridgeStatus>('starting')
   const latest = useRef(props)
   latest.current = props
+  const [pendingPublish, setPendingPublish] = useState<PendingNativePublish | null>(null)
+  // One approval dialog at a time (the runner also refuses a second `publish.request` while one is open).
+  const requestNativePublish = useCallback<NonNullable<HostBridgeOptions['requestNativePublish']>>(
+    async (req, ctx) => {
+      const custom = latest.current.requestNativePublish
+      if (custom) return custom(req, ctx)
+      const deps = await (latest.current.nativePublishDeps ?? loadNativePublishDeps)()
+      return new Promise<PublishApprovalPayload>((resolve) => {
+        const finish = (answer: PublishApprovalPayload) => { ctx.signal.removeEventListener('abort', onAbort); setPendingPublish(null); resolve(answer) }
+        const onAbort = () => finish({ outcome: 'failed', code: 'timeout', message: 'The approval timed out. Nothing was approved.' })
+        if (ctx.signal.aborted) return onAbort()
+        ctx.signal.addEventListener('abort', onAbort)
+        setPendingPublish({ req, client: deps.client, userId: deps.userId, finish })
+      })
+    },
+    []
+  )
   const appId = props.appId ?? POSTMILL_BRIDGE_APP_ID
 
   useEffect(() => {
@@ -115,6 +157,7 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
           masters: catalog.masters,
           resolveMaster: (masterId) => catalog.resolve(masterId),
           getApiKey: () => (latest.current.getApiKey ? latest.current.getApiKey() : readStoredApiKey()) || null,
+          requestNativePublish,
           discoverChannels: p.discoverChannels ?? (async (signal) => {
             const { createBrowserChannelDiscovery } = await import('../../../../lib/postmill/channelDiscovery')
             return createBrowserChannelDiscovery()(signal)
@@ -126,7 +169,7 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
       }
     })()
     return () => { cancelled = true; stop?.(); stop = null }
-  }, [appId, props.config])
+  }, [appId, props.config, requestNativePublish])
 
   // Finished videos are uploaded with the customer's own storage key; without one the adapter cannot deliver an https URL.
   const needsKey = status === 'ready' && !(props.getApiKey ? props.getApiKey() : readStoredApiKey())
@@ -134,6 +177,19 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
     <div data-postmill-bridge-status={status} role="status" aria-live="polite" style={{ fontSize: 12.5, color: '#a1a1aa' }}>
       {LINES[status]}
       {needsKey ? ' Add your MuAPI key in Settings so finished videos can be delivered.' : ''}
+      {pendingPublish && (
+        <PostmillApprovalDialog
+          open
+          kind="native-publish"
+          userId={pendingPublish.userId}
+          content={pendingPublish.req.content}
+          expectedHash={pendingPublish.req.contentHash}
+          display={pendingPublish.req.display}
+          client={pendingPublish.client}
+          onCancel={() => pendingPublish.finish({ outcome: 'declined' })}
+          onApproved={({ approval }: { approval: Record<string, unknown> }) => pendingPublish.finish({ outcome: 'approved', approval })}
+        />
+      )}
     </div>
   )
 }

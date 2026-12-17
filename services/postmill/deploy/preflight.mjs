@@ -63,7 +63,12 @@ export function checkService(env) {
   ok('OIDC client matches broker', env.POSTMILL_OAUTH_CLIENT_ID === env.SSO_CLIENT_ID && env.POSTMILL_OAUTH_CLIENT_SECRET === env.SSO_CLIENT_SECRET && !unset(env.SSO_CLIENT_ID), 'POSTMILL_OAUTH_CLIENT_ID/SECRET must equal SSO_CLIENT_ID/SECRET')
   ok('SMARTVIDEO_SCALE_TO_ZERO', env.SMARTVIDEO_SCALE_TO_ZERO === '1', 'set to 1 on a host that sleeps when idle: otherwise upstream\'s minutely Inngest jobs keep waking it and it bills like an always-on host', 'WARN')
   ok('SMARTVIDEO_SSO', env.SMARTVIDEO_SSO === '1', 'set to 1: otherwise customers see Postmill\'s own login page, a popup, a Company prompt and the setup wizard (patch 0006)', 'WARN')
-  ok('no social providers', unset(env.SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS), 'must be empty: social publishing goes through MuAPI only')
+  ok('no social providers', unset(env.SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS), 'must be empty: MuAPI platforms publish through MuAPI; the one native provider (Bluesky) is enabled in code (patch 0009), not here')
+  // PUB-02: the public halves of each host's POSTMILL_APPROVAL_SIGNING_KEY. Without them Bluesky Publish Now answers 503 (nothing can publish).
+  let approvalKeys = null
+  try { approvalKeys = JSON.parse(env.SMARTVIDEO_APPROVAL_PUBLIC_KEYS || '') } catch { /* reported below */ }
+  const approvalOk = !!approvalKeys && typeof approvalKeys === 'object' && !Array.isArray(approvalKeys) && Object.keys(approvalKeys).length >= 1 && Object.values(approvalKeys).every((k) => typeof k === 'string' && isEd25519Public(k)) && (!apps || Object.keys(approvalKeys).every((id) => id in apps))
+  ok('SMARTVIDEO_APPROVAL_PUBLIC_KEYS', approvalOk, 'must be JSON of host id (smartvid, go) -> ed25519 SPKI PEM (the public half of that host\'s POSTMILL_APPROVAL_SIGNING_KEY). Unset: Bluesky Publish Now answers 503 not_configured and nothing publishes; MuAPI publishing is not affected', unset(env.SMARTVIDEO_APPROVAL_PUBLIC_KEYS) ? 'WARN' : 'FAIL')
   for (const k of ['SSRF_ALLOWED_PRIVATE_CIDRS', 'SSO_INSECURE_COOKIE', 'INNGEST_DEV', 'NODE_EXTRA_CA_CERTS']) ok(`${k} unset`, unset(env[k]) && !(k === 'SSO_INSECURE_COOKIE' && env[k] === '1'), 'local-testing setting; must not be set in a deployment')
   ok('TLS verification on', env.NODE_TLS_REJECT_UNAUTHORIZED !== '0', 'NODE_TLS_REJECT_UNAUTHORIZED=0 disables certificate checks')
   return r

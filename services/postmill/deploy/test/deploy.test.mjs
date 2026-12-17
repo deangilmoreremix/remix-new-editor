@@ -224,3 +224,21 @@ test('scale-to-zero: generated config and the Beam pod both turn it on; prefligh
   const patch = readFileSync(join(here, '../../patches/0005-smartvideo-scale-to-zero-schedules.patch'), 'utf8')
   for (const id of ['comments-collection', 'comms-matrix-sync', 'analytics-collection']) assert.match(patch, new RegExp(id))
 })
+
+test('PUB-02: Bluesky Publish Now needs the hosts\' approval public keys; unset warns (nothing publishes), malformed fails, the provider allow-list stays empty', async () => {
+  const { generateKeyPairSync } = await import('node:crypto')
+  const pub = () => generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' })
+  const p = parsed(gen().files)
+  const row = (service) => checkService(filled(service)).find((r) => r.name === 'SMARTVIDEO_APPROVAL_PUBLIC_KEYS')
+  assert.equal(row(p.service).status, 'WARN')
+  assert.equal(row({ ...p.service, SMARTVIDEO_APPROVAL_PUBLIC_KEYS: 'not json' }).status, 'FAIL')
+  assert.equal(row({ ...p.service, SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: 'nope' }) }).status, 'FAIL')
+  assert.equal(row({ ...p.service, SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ unknownhost: pub() }) }).status, 'FAIL')
+  assert.equal(row({ ...p.service, SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: pub(), go: pub() }) }).status, 'PASS')
+  // The native provider is enabled in code (patch 0009); the owner's allow-list must stay empty and mastodon & co. stay unregistered.
+  assert.deepEqual(fails(checkService(filled({ ...p.service, SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: 'mastodon' }))), ['no social providers'])
+  const example = readFileSync(join(here, '../env.example'), 'utf8')
+  assert.match(example, /^SMARTVIDEO_APPROVAL_PUBLIC_KEYS=/m)
+  assert.match(example, /^SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS=$/m)
+  assert.match(gen().files['service.env'], /^SMARTVIDEO_APPROVAL_PUBLIC_KEYS=$/m)
+})

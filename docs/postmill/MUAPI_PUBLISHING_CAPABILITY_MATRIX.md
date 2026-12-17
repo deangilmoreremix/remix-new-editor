@@ -22,6 +22,19 @@ Basis: what the **existing SmartVideo code** exposes today. "Exposed" means a fu
 | Draft / approval state held by MuAPI | not exposed | not exposed | no |
 | Delete or edit a published post | not exposed (except YouTube metadata/thumbnail above) | not exposed | no |
 
+## Two publishing methods (approved architecture, PUB-02, 2026-12-17)
+| Method | Platforms | Who holds the developer app | How the account is connected | Postmill provider registered | Status |
+|---|---|---|---|---|---|
+| 1. **MuAPI** | YouTube, TikTok, Instagram, Facebook, LinkedIn, X, Threads, Pinterest | MuAPI (SmartVideo registers nothing) | the customer connects in the host app; AG-01 mirrors the accounts as read-only `muapi-<platform>` rows | **none**: the rows are channels only; they are hidden from the composer and calendar pickers and cannot be published through Postmill | unchanged. The MuAPI publish adapter is still not built (BLOCKERS #7) |
+| 2. **Native Postmill provider** | **Bluesky** (first and only one) | nobody: Bluesky needs no developer app, the customer signs in with handle + app password | the original Postmill connect dialog (handle + app password, service URL fixed to `https://bsky.social`) | `bluesky` only, from the code-level list `SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS` in patch 0009 (X, Mastodon, Telegram, PeerTube and every other provider stay unregistered) | enabled behind **explicit-approval Publish Now only**. Not live-verified (no authorized Bluesky account was available) |
+
+Rules that hold for both methods:
+- **Calendar dates are planning only.** "Add to Calendar", schedule dates, recurring settings and the agent's `schedulePostTool` create planning items; the publish workflows (`post-publish-*`, `autopost-process`, `missing-post-finder`) stay removed and a spec proves none is registered.
+- **The only code path that can call `BlueskyProvider.post` is `SmartVideoNativePublishService`**, reached by `POST /smartvideo/publish/now`, which needs a host-signed Ed25519 approval for this exact post (signed-in person, organisation, short expiry, platform, server-recomputed content hash, single use). Without it the route answers 403 and writes an audit row. The provider itself also refuses to post, comment, reply, like, repost or plug outside the approved context.
+- A `muapi-<platform>` row is refused by the route with 403 `approval_wrong_provider` ("This channel does not publish through Postmill. Publish it from SmartVideo (MuAPI)."); it never reaches a provider, and the original composer cannot even create a post for it.
+- Bluesky media limits come from the pinned `@atproto/api` 0.19.19 lexicons, not from memory: text 300 graphemes, up to 4 images (`image/*`, at most 2,000,000 bytes each), one video (`video/mp4`, at most 100,000,000 bytes). Bluesky's own web documentation could not be reached from the build sandbox, so video length limits and the daily upload quota are **not** enforced and are marked unverified.
+- Evidence: `docs/postmill/evidence/pub-02/README.md`.
+
 ## What this means for the Postmill port
 - Postmill's calendar and queue assume the platform can accept a future publish time or that Postmill itself triggers publishing at that time. The carried patch **removes Postmill's own publish workflows**, and no MuAPI scheduling call exists in the code read. A "scheduled publish" feature would need either a MuAPI capability that has not been confirmed or a SmartVideo-owned scheduler that calls MuAPI only after explicit approval. Neither exists. Calendar dates are planning data only.
 - The MuAPI publish adapter for Postmill's `ProviderKernel` is **not built** (`PM-SV-muapi-publish-adapter`: `not-started`). `PM-SV-publish-approval-gate` (proof at backend, SDK, MCP and agent-tool level) is also `not-started`; only the workflow-registration and provider-registration parts were observed on a patched local backend.

@@ -37,18 +37,139 @@
       }
     },
     {
+      "match": "PM-PROV-SOCIAL-bluesky",
+      "shared": {
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium against the real patched Postmill frontend and backend (nest build / next build of a fresh patched copy: original Add Channel dialog, original composer, Post now) with a real local Postgres 16, a real Redis and the real BlueskyProvider + @atproto/api through the hardened fetch; the original integrationList tool through the real tool registry on the real DB (realdb specs); SIMULATED: the Bluesky service (a local TLS STUB double, never the real Bluesky), the host page (the real PostmillBulkBridgeHost, approval dialog and host-core signer behind a local server; only the signed-in id is simulated), authentication (forged JWT cookie, not Clerk or the broker SSO), DNS for the Bluesky hosts",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "symbol": "SmartVideoNativePublishService"
+          },
+          {
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "symbol": "smartvideo/publish/now"
+          },
+          {
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "symbol": "SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS"
+          },
+          {
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "symbol": "assertApprovedService"
+          },
+          {
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "symbol": "createBlueskyFetch"
+          },
+          {
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "symbol": "runWithApprovedNativePublish"
+          },
+          {
+            "file": "services/postmill/muapi/src/publish/nativeApproval.ts",
+            "symbol": "verifyNativeApproval"
+          },
+          {
+            "file": "services/postmill/muapi/src/publish/nativeContent.ts",
+            "symbol": "buildNativePublishContent"
+          },
+          {
+            "file": "services/postmill/bridge/src/nativePublish.ts",
+            "symbol": "createNativePublishAsk"
+          },
+          {
+            "file": "services/postmill/host-core/src/service.ts",
+            "symbol": "approve_native_publish"
+          }
+        ],
+        "tests": [
+          "services/postmill/muapi/test/nativeContent.test.ts",
+          "services/postmill/muapi/test/nativePublishPatch.test.ts",
+          "services/postmill/host-core/test/nativeApprovals.test.ts",
+          "services/postmill/bridge/test/publish.test.ts",
+          "services/postmill/bridge/test/patch.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/pub-02/README.md",
+          "docs/postmill/evidence/pub-02/http-run.txt",
+          "docs/postmill/evidence/pub-02/browser-connect.txt",
+          "docs/postmill/evidence/pub-02/browser-publish.txt",
+          "docs/postmill/evidence/pub-02/backend-specs-pub02.txt",
+          "docs/postmill/evidence/pub-02/screenshots/01-add-channel-lists-bluesky.png",
+          "docs/postmill/evidence/pub-02/screenshots/03-bluesky-connect-form.png",
+          "docs/postmill/evidence/pub-02/screenshots/06-composer-channel-picker-bluesky-only.png",
+          "docs/postmill/evidence/pub-02/screenshots/09-host-approval-dialog-real.png",
+          "docs/postmill/evidence/pub-02/screenshots/11-approved-published-toast.png"
+        ],
+        "note": "Registered since patch 0009 (the only native social provider, SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS). Publishing only through the approved Publish Now route; see PM-PUB-02-bluesky. Not live-verified."
+      },
+      "remix": {
+        "status": "unit-tested",
+        "note": "Host scope: see PM-PUB-02-bluesky (approval dialog and bridge wiring).",
+        "targets": [
+          {
+            "file": "components/modals/PostmillApprovalDialog.jsx",
+            "symbol": "NativePublishBody"
+          },
+          {
+            "file": "src/features/personalization/shared/personalization/PostmillBulkBridgeHost.tsx",
+            "symbol": "requestNativePublish"
+          },
+          {
+            "file": "services/postmill/bridge/src/hostAdapters.ts",
+            "symbol": "requestNativePublish"
+          }
+        ],
+        "tests": [
+          "src/test/postmill-native-publish-dialog.test.jsx",
+          "src/features/personalization/shared/personalization/__tests__/PostmillBulkBridgeHost.nativePublish.test.tsx",
+          "netlify/functions/__tests__/postmill-approvals.test.js"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/pub-02/README.md"
+        ]
+      },
+      "ohb": {
+        "status": "unit-tested",
+        "note": "Host scope: see PM-PUB-02-bluesky (approval dialog and bridge wiring).",
+        "targets": [
+          {
+            "file": "components/social-publishing/PostmillApprovalDialog.tsx",
+            "symbol": "NativePublishBody"
+          },
+          {
+            "file": "src/shared/personalization/PostmillBulkBridgeHost.tsx",
+            "symbol": "requestNativePublish"
+          },
+          {
+            "file": "services/postmill/bridge/src/hostAdapters.ts",
+            "symbol": "requestNativePublish"
+          }
+        ],
+        "tests": [
+          "tests/postmill-native-publish-dialog.vitest.test.tsx",
+          "src/shared/personalization/__tests__/PostmillBulkBridgeHost.nativePublish.test.tsx",
+          "tests/postmill-approvals-route.vitest.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/pub-02/README.md"
+        ]
+      }
+    },
+    {
       "match": "PM-PROV-SOCIAL-*",
       "shared": {
         "status": "excluded",
-        "reason": "Not registered: MuAPI is the only social publisher. Upstream source is preserved unmodified in vendor/postmill; the publish gate (services/postmill/patches/0001) registers no social provider unless SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS names it, and it is empty."
+        "reason": "Not registered: MuAPI publishes YouTube, TikTok, Instagram, Facebook, LinkedIn, X, Threads and Pinterest, and Bluesky is the only native provider (patch 0009, PM-PUB-02-bluesky). Upstream source is preserved unmodified in vendor/postmill; the publish gate (services/postmill/patches/0001, amended by 0009) registers no other social provider unless SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS names it, and it is empty."
       },
       "remix": {
         "status": "excluded",
-        "reason": "Not registered: MuAPI is the only social publisher. Upstream source is preserved unmodified in vendor/postmill; the publish gate (services/postmill/patches/0001) registers no social provider unless SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS names it, and it is empty."
+        "reason": "Not registered: MuAPI publishes YouTube, TikTok, Instagram, Facebook, LinkedIn, X, Threads and Pinterest, and Bluesky is the only native provider (patch 0009, PM-PUB-02-bluesky). Upstream source is preserved unmodified in vendor/postmill; the publish gate (services/postmill/patches/0001, amended by 0009) registers no other social provider unless SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS names it, and it is empty."
       },
       "ohb": {
         "status": "excluded",
-        "reason": "Not registered: MuAPI is the only social publisher. Upstream source is preserved unmodified in vendor/postmill; the publish gate (services/postmill/patches/0001) registers no social provider unless SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS names it, and it is empty."
+        "reason": "Not registered: MuAPI publishes YouTube, TikTok, Instagram, Facebook, LinkedIn, X, Threads and Pinterest, and Bluesky is the only native provider (patch 0009, PM-PUB-02-bluesky). Upstream source is preserved unmodified in vendor/postmill; the publish gate (services/postmill/patches/0001, amended by 0009) registers no other social provider unless SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS names it, and it is empty."
       }
     },
     {
@@ -2164,6 +2285,131 @@
           "docs/postmill/evidence/smartsocial-brand/README.md"
         ],
         "verifiedWith": "real headless Chromium (Playwright) on the local rig: patched Postmill frontend and backend, real broker, both host brands (ss_brand cookie smartvid and go); nothing deployed"
+      }
+    },
+    {
+      "id": "PM-PUB-02-bluesky",
+      "title": "Original Postmill Bluesky provider enabled (native publishing, app-password login) behind explicit-approval Publish Now only",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium against the real patched Postmill frontend and backend (nest build / next build of a fresh patched copy: original Add Channel dialog, original composer, Post now) with a real local Postgres 16, a real Redis and the real BlueskyProvider + @atproto/api through the hardened fetch; the original integrationList tool through the real tool registry on the real DB (realdb specs); SIMULATED: the Bluesky service (a local TLS STUB double, never the real Bluesky), the host page (the real PostmillBulkBridgeHost, approval dialog and host-core signer behind a local server; only the signed-in id is simulated), authentication (forged JWT cookie, not Clerk or the broker SSO), DNS for the Bluesky hosts",
+        "note": "NOT live-verified: no authorized Bluesky account existed, bsky.social was never contacted, nothing was published anywhere. Publishing is Publish-Now-only behind a host-signed, single-use, content-bound approval; calendar dates, schedule, the agent tool and the removed workflows never publish. The service URL is fixed to https://bsky.social server-side; every outbound call goes through an approved-host allow-list plus the kernel safeFetch; the app password stays in the encrypted token path and never appears in logs, errors, API or tool output (specs). Limits taken from the pinned @atproto/api 0.19.19 lexicons because Bluesky's own docs were unreachable: the app-password/two-factor statement, video length limits and the daily quota are unverified. @atproto traffic is not routed through the per-channel VPN egress. Agent wording is still wrong until AG-03.",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "symbol": "SmartVideoNativePublishService"
+          },
+          {
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "symbol": "smartvideo/publish/now"
+          },
+          {
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "symbol": "SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS"
+          },
+          {
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "symbol": "assertApprovedService"
+          },
+          {
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "symbol": "createBlueskyFetch"
+          },
+          {
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "symbol": "runWithApprovedNativePublish"
+          },
+          {
+            "file": "services/postmill/muapi/src/publish/nativeApproval.ts",
+            "symbol": "verifyNativeApproval"
+          },
+          {
+            "file": "services/postmill/muapi/src/publish/nativeContent.ts",
+            "symbol": "buildNativePublishContent"
+          },
+          {
+            "file": "services/postmill/bridge/src/nativePublish.ts",
+            "symbol": "createNativePublishAsk"
+          },
+          {
+            "file": "services/postmill/host-core/src/service.ts",
+            "symbol": "approve_native_publish"
+          }
+        ],
+        "tests": [
+          "services/postmill/muapi/test/nativeContent.test.ts",
+          "services/postmill/muapi/test/nativePublishPatch.test.ts",
+          "services/postmill/host-core/test/nativeApprovals.test.ts",
+          "services/postmill/bridge/test/publish.test.ts",
+          "services/postmill/bridge/test/patch.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/pub-02/README.md",
+          "docs/postmill/evidence/pub-02/http-run.txt",
+          "docs/postmill/evidence/pub-02/browser-connect.txt",
+          "docs/postmill/evidence/pub-02/browser-publish.txt",
+          "docs/postmill/evidence/pub-02/backend-specs-pub02.txt",
+          "docs/postmill/evidence/pub-02/screenshots/01-add-channel-lists-bluesky.png",
+          "docs/postmill/evidence/pub-02/screenshots/03-bluesky-connect-form.png",
+          "docs/postmill/evidence/pub-02/screenshots/06-composer-channel-picker-bluesky-only.png",
+          "docs/postmill/evidence/pub-02/screenshots/09-host-approval-dialog-real.png",
+          "docs/postmill/evidence/pub-02/screenshots/11-approved-published-toast.png"
+        ]
+      },
+      "remix": {
+        "status": "unit-tested",
+        "verifiedWith": "vitest (jsdom) for the approval dialog, the bridge host wiring and the Netlify approvals handler; the REAL remix PostmillBulkBridgeHost + dialog also ran in the shared Chromium rig (screenshot 09) with a simulated sign-in and a local approvals server backed by the real host-core signer; the Netlify function and Clerk were not run",
+        "note": "Host side: components/modals/PostmillApprovalDialog.jsx kind \"native-publish\" rebuilds the content hash itself and refuses to offer the button when it differs from the one Postmill sent; PostmillBulkBridgeHost.tsx answers publish.request; netlify/functions/postmill-approvals* signs kind \"publish\" action publish_now_native for the signed-in Clerk user.",
+        "targets": [
+          {
+            "file": "components/modals/PostmillApprovalDialog.jsx",
+            "symbol": "NativePublishBody"
+          },
+          {
+            "file": "src/features/personalization/shared/personalization/PostmillBulkBridgeHost.tsx",
+            "symbol": "requestNativePublish"
+          },
+          {
+            "file": "services/postmill/bridge/src/hostAdapters.ts",
+            "symbol": "requestNativePublish"
+          }
+        ],
+        "tests": [
+          "src/test/postmill-native-publish-dialog.test.jsx",
+          "src/features/personalization/shared/personalization/__tests__/PostmillBulkBridgeHost.nativePublish.test.tsx",
+          "netlify/functions/__tests__/postmill-approvals.test.js"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/pub-02/README.md"
+        ]
+      },
+      "ohb": {
+        "status": "unit-tested",
+        "verifiedWith": "vitest for the approval dialog, the bridge host wiring and the approvals route; the OHB host code was not run in a browser (the Chromium rig used the remix host component) and not with a real Clerk session",
+        "note": "Host side: components/social-publishing/PostmillApprovalDialog.tsx kind \"native-publish\", src/shared/personalization/PostmillBulkBridgeHost.tsx and postmillBatchBridge.ts (requestNativePublish), app/api/postmill/approvals (kind publish, action publish_now_native).",
+        "targets": [
+          {
+            "file": "components/social-publishing/PostmillApprovalDialog.tsx",
+            "symbol": "NativePublishBody"
+          },
+          {
+            "file": "src/shared/personalization/PostmillBulkBridgeHost.tsx",
+            "symbol": "requestNativePublish"
+          },
+          {
+            "file": "services/postmill/bridge/src/hostAdapters.ts",
+            "symbol": "requestNativePublish"
+          }
+        ],
+        "tests": [
+          "tests/postmill-native-publish-dialog.vitest.test.tsx",
+          "src/shared/personalization/__tests__/PostmillBulkBridgeHost.nativePublish.test.tsx",
+          "tests/postmill-approvals-route.vitest.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/pub-02/README.md"
+        ]
       }
     }
   ]

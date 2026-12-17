@@ -35,6 +35,8 @@ const SCOPE_FOR: Record<PostmillToHostType, BridgeScope | null> = {
   // Read-only and answered to the asking origin only; like `hello` it carries no token. The exact-origin allow-list, the envelope checks
   // and the replay cache still apply in full.
   'channels.request': null,
+  // Same: the person's click in the host dialog (and the server-side hash check) is the gate, not a token.
+  'publish.request': null,
 };
 
 export interface HostVerifier { verify(event: InboundEvent): Promise<VerifyResult>; isOriginAllowed(origin: string): boolean }

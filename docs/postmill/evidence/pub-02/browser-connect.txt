@@ -1,0 +1,10 @@
+PASS 1. the original "Add Channel" interface lists Bluesky (and nothing else: MuAPI platforms and other native providers are absent) :: Add Channel | Bluesky | 
+tooltip text: "Connect with your Bluesky handle and an app password (not your main password). Create one at https://bsky.app/settings/app-passwords. SmartVideo does not register a Bluesky developer app."
+PASS help text: links the Bluesky app-password page, tells the person to use an app password, and has NO "disable two-factor" instruction :: Connect with your Bluesky handle and an app password (not your main password). Create one at https://bsky.app/settings/app-passwords. SmartVideo does not register a Bluesky developer app.
+form controls: ["INPUT:text:","INPUT:password:"]
+PASS 2. the connect form has exactly handle + app password (password masked) and no service field :: 2 inputs
+navigations: /posts -> /integrations/social/bluesky?state=c83f71255822528a728628216ae65c2b&code=svss.550c0b928d12004153e451c83b57580e -> /posts?added=bluesky&msg=Channel%20Updated
+PASS connect credentials never appear in any URL the browser navigated to or requested (sessionStorage hand-off) :: /posts -> /integrations/social/bluesky?state=c83f71255822528a728628216ae65c2b&code=svss.550c0b928d12 -> /posts?added=bluesky&msg=Channel%20Updated
+after connect (first 600 chars): "Home\nAgent\nAnalytics\nBrand Studio\nCampaigns\nFiles\nMedia\nPosts\nReplies\nSettings\nPosts\nP\nWeek\n12/14/2026 - 12/20/2026\nFilters\nTimeframe\nDATE RANGE\n12/14/2026 - 12/20/2026\nToday\nWINDOW\nDay\nWeek\nMonth\nCustom\nContent\nSEARCH\nMEDIA\nAll\nImages\nVideos\nText only\nStatus & type\nSTATUS:\nAll\nScheduled\nDraft\nPublished\nAPPROVAL\nAny status\nCREATION METHOD\nAny method\nRecurring posts only\nEngagement\nENGAGEMENT\nAll posts\nHas replies\nErrors\nTop performers\nMETRICS\nViews\n≥\n>\n≤\n<\n=\nLikes\n≥\n>\n≤\n<\n=\nReplies\n≥\n>\n≤\n<\n=\nUnread replies only\nChannels & campaigns\nCHANNELS\nClear all\nDone\nMonday\n12/14/2026\nTuesday\n12/15/2026\nW"
+PASS the connected Bluesky account is listed as a channel (Filters > Channels shows its avatar with the Bluesky badge) :: 3 channel avatar(s)
+ALL OK

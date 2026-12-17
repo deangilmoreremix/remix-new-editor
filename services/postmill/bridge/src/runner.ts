@@ -15,7 +15,7 @@
  *    `blob:` URL that only the host window can open (`blob-url`). Never file bytes, never keys.
  */
 import {
-  type BatchCounts, type BatchState, type BridgeAppId, type BridgeMessage, type ChannelsSnapshotPayload, type ErrorPayload, type PayloadByType,
+  type BatchCounts, type BatchState, type BridgeAppId, type BridgeMessage, type ChannelsSnapshotPayload, type ErrorPayload, type PayloadByType, type PublishApprovalPayload, type PublishRequestPayload,
   type BridgeMessageType, type RowDelivery, type StartBatchPayload, type VideoAspect, type VideoFieldTarget,
   HOST_FEATURES, MAX_BRIDGE_ROWS, VIDEO_ASPECTS, VIDEO_FIELDS, buildEnvelope, isRecord, parseEnvelope, urlSchemeOf,
 } from './protocol';
@@ -85,6 +85,12 @@ export interface HostRuntime<P> {
    * host answers `channels-unavailable`.
    */
   discoverChannels?(signal: AbortSignal): Promise<ChannelsSnapshotPayload>;
+  /**
+   * PUB-02. Shows the person ONE native post (the host's approval dialog) and resolves with the host-signed approval, `declined`, or
+   * `failed`. The host rebuilds the content and its hash itself and asks its own approvals endpoint (signed-in session) to sign; the
+   * person's click is the only way an approval is produced. Without this hook the host answers `publish-unavailable`.
+   */
+  requestNativePublish?(req: PublishRequestPayload, ctx: { appId: BridgeAppId; origin: string; signal: AbortSignal }): Promise<PublishApprovalPayload>;
   postTo(source: unknown, message: BridgeMessage, origin: string): void;
   now?: () => number;
   maxRows?: number;
@@ -106,6 +112,10 @@ const HELLOS_PER_MINUTE = 30;
 /** One snapshot request reads MuAPI once; a page that asks more often than this is refused (the Postmill side asks once per load). */
 const CHANNEL_REQUESTS_PER_MINUTE = 6;
 const CHANNEL_DISCOVERY_TIMEOUT_MS = 20_000;
+/** One approval dialog per request; a page that asks more often than this is refused, and two dialogs are never open together. */
+const PUBLISH_REQUESTS_PER_MINUTE = 6;
+/** The person may take a while to read the post; after this the dialog is closed and nothing is approved. */
+const PUBLISH_APPROVAL_TIMEOUT_MS = 10 * 60_000;
 
 /**
  * A URL on which the STORAGE SERVER sends `Content-Disposition: attachment`, so an ordinary link downloads the file without CORS
@@ -127,6 +137,8 @@ export function createRenderBridgeHost<P>(rt: HostRuntime<P>) {
   const batches = new Map<string, BatchRec<P>>();
   const helloLog = new Map<string, number[]>();
   const channelLog = new Map<string, number[]>();
+  const publishLog = new Map<string, number[]>();
+  let publishInFlight: AbortController | null = null;
   /** Concurrent snapshot requests share one MuAPI read. */
   let channelsInFlight: { promise: Promise<ChannelsSnapshotPayload>; abort: AbortController } | null = null;
   const maxRows = Math.min(rt.maxRows ?? MAX_BRIDGE_ROWS, MAX_BRIDGE_ROWS);
@@ -264,6 +276,31 @@ export function createRenderBridgeHost<P>(rt: HostRuntime<P>) {
     if (!send(to, 'channels.snapshot', bare)) sendError(to, 'channels-failed', 'Connected accounts could not be reported.');
   };
 
+  /** `publish.request`: the host dialog decides. At most one open at a time, rate limited per origin, closed after 10 minutes. */
+  const handlePublish = async (v: Extract<VerifyResult, { ok: true }>, p: PublishRequestPayload, target: ReplyTarget) => {
+    const to = { target, appId: v.message.appId, batchId: v.message.batchId };
+    if (!rt.requestNativePublish) return sendError(to, 'publish-unavailable', 'This host cannot ask for a publish approval.');
+    const log = (publishLog.get(v.origin) ?? []).filter((t) => t > now() - 60_000);
+    if (log.length >= PUBLISH_REQUESTS_PER_MINUTE) return sendError(to, 'rate-limited', 'Too many publish requests.');
+    publishLog.set(v.origin, [...log, now()]);
+    if (publishInFlight) return sendError(to, 'publish-busy', 'Another publish approval is already open.');
+    const abort = new AbortController();
+    publishInFlight = abort;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<PublishApprovalPayload>((resolve) => { timer = setTimeout(() => { abort.abort(); resolve({ outcome: 'failed', code: 'timeout', message: 'The approval timed out. Nothing was approved.' }); }, PUBLISH_APPROVAL_TIMEOUT_MS); });
+    let answer: PublishApprovalPayload;
+    try {
+      answer = await Promise.race([Promise.resolve().then(() => rt.requestNativePublish!(p, { appId: v.message.appId, origin: v.origin, signal: abort.signal })), timeout]);
+    } catch {
+      answer = { outcome: 'failed', code: 'approval-failed', message: 'The approval could not be completed. Nothing was approved.' };
+    } finally {
+      clearTimeout(timer);
+      publishInFlight = null;
+    }
+    if (send(to, 'publish.approval', answer)) return;
+    sendError(to, 'approval-failed', 'The approval could not be reported. Nothing was approved.');
+  };
+
   const handleStart = async (v: Extract<VerifyResult, { ok: true }>, p: StartBatchPayload, target: ReplyTarget) => {
     const { message } = v;
     const to = { target, appId: message.appId, batchId: message.batchId };
@@ -395,6 +432,7 @@ export function createRenderBridgeHost<P>(rt: HostRuntime<P>) {
       else if (m.type === 'retry-row') handleRetry(result, m.payload, target);
       else if (m.type === 'status') handleStatus(result, target);
       else if (m.type === 'channels.request') await handleChannels(result, target);
+      else if (m.type === 'publish.request') await handlePublish(result, m.payload, target);
     } catch {
       sendError({ target, appId: result.message.appId, batchId: result.message.batchId }, 'internal-error', 'The request failed.', false);
     }
@@ -413,6 +451,7 @@ export function createRenderBridgeHost<P>(rt: HostRuntime<P>) {
     /** Stop everything and release blob URLs. */
     dispose(): void {
       channelsInFlight?.abort.abort();
+      publishInFlight?.abort();
       for (const rec of batches.values()) {
         rec.cancelled = true;
         if (rec.running) rec.queue.cancel();

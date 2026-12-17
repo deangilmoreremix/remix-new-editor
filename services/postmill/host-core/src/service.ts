@@ -13,6 +13,9 @@ import { assertValidApproval, DEFAULT_MAX_APPROVAL_TTL_MS } from '../../muapi/sr
 import { DEFAULT_MAX_AUTH_TTL_MS, isHumanPrincipal, validateSpendAuthorization, type SpendAuthorization } from '../../muapi/src/spend'
 import type { PublishApproval } from '../../muapi/src/publish/types'
 import { buildPublishContent } from './content'
+import {
+  NATIVE_APPROVAL_ACTION, NATIVE_APPROVAL_DEFAULT_TTL_MS, NATIVE_APPROVAL_MAX_TTL_MS, buildNativePublishContent, type NativePublishApproval,
+} from '../../muapi/src/publish/nativeContent'
 import { DEFAULT_PLAN_LIMITS, buildPlanFromRequest, type PlanLimits } from './plan'
 import { verifyApprovalSignature, type ApprovalSigner } from './signing'
 import type { HostApprovalStore } from './store'
@@ -103,6 +106,46 @@ export function createApprovalService(deps: ApprovalServiceDeps) {
     return { status: 200, body: { ok: true, approval, summary: built.summary } }
   }
 
+  /**
+   * PUB-02: a Publish Now approval for ONE exact native (Bluesky) post. Same trust rules as `approve_publish`: the approver and the
+   * tenant are the authenticated user, the content hash is recomputed here (a client hash is only compared), the window is this
+   * server's clock, at most 15 minutes. Signed as kind `publish` with `action: publish_now_native`, so MuAPI's gate refuses it and
+   * this gate refuses MuAPI's. Recorded in the same single-use store.
+   */
+  async function approveNativePublish(userId: string, body: Record<string, unknown>): Promise<HttpResult> {
+    const raw = isObj(body.content) ? body.content : body
+    const display = isObj(body.display) ? body.display : {}
+    const built = buildNativePublishContent(raw, userId, { accountName: typeof display.accountName === 'string' ? display.accountName : undefined, accountHandle: typeof display.accountHandle === 'string' ? display.accountHandle : undefined })
+    if (!built.ok) return err(422, built.code, built.message, { issues: built.issues })
+    if (body.contentHash !== undefined && body.contentHash !== built.contentHash) {
+      return err(409, 'content_hash_mismatch', 'The post you were shown is not the post the server sees. Review it and confirm Publish Now again.', { serverContentHash: built.contentHash })
+    }
+    const ttl = ttlFrom(body.ttlMinutes, Math.min(NATIVE_APPROVAL_DEFAULT_TTL_MS, limits.publishDefaultTtlMs), Math.min(NATIVE_APPROVAL_MAX_TTL_MS, limits.publishMaxTtlMs))
+    if (typeof ttl !== 'number') return ttl
+    const t = now()
+    const c = built.content
+    const approval: NativePublishApproval = {
+      postId: c.postId,
+      provider: c.provider,
+      integrationId: c.integrationId,
+      organizationId: c.organizationId,
+      platforms: [c.provider],
+      contentHash: built.contentHash,
+      approvedBy: userId,
+      approvedAt: iso(t),
+      expiresAt: iso(t + ttl),
+      action: NATIVE_APPROVAL_ACTION,
+    }
+    approval.signature = deps.signer.sign('publish', approval as unknown as Record<string, unknown>)
+    try {
+      await deps.store.issue('publish', approval as never, approval.signature)
+    } catch (e) {
+      if (!isDuplicate(e)) throw e
+      return err(409, 'approval_already_issued', 'An identical approval was just issued. Try again.')
+    }
+    return { status: 200, body: { ok: true, approval, summary: built.summary } }
+  }
+
   function planFor(userId: string, body: Record<string, unknown>) {
     return buildPlanFromRequest(isObj(body.plan) ? body.plan : body, userId, limits)
   }
@@ -186,6 +229,7 @@ export function createApprovalService(deps: ApprovalServiceDeps) {
       let res: HttpResult
       try {
         if (action === 'approve_publish') res = await approvePublish(userId, body)
+        else if (action === 'approve_native_publish') res = await approveNativePublish(userId, body)
         else if (action === 'preview_spend') res = await previewSpend(userId, body)
         else if (action === 'approve_spend') res = await approveSpend(userId, body)
         else if (action === 'redeem') res = await redeem(userId, body)

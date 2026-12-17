@@ -5,6 +5,7 @@
 import type { PublishApproval } from '../../muapi/src/publish/types'
 import type { SpendAuthorization } from '../../muapi/src/spend'
 import type { PublishSummary } from './content'
+import type { NativePublishApproval, NativePublishDisplay, NativePublishSummary } from '../../muapi/src/publish/nativeContent'
 import type { PlanSummary } from './plan'
 
 export class ApprovalRequestError extends Error {
@@ -42,6 +43,9 @@ export function createApprovalClient(opts: ApprovalClientOptions) {
   return {
     approvePublish: (content: Record<string, unknown>, extra: { contentHash?: string; ttlMinutes?: number } = {}) =>
       post<{ ok: true; approval: PublishApproval; summary: PublishSummary }>({ action: 'approve_publish', content, ...extra }),
+    /** PUB-02: server-signed Publish Now approval for one native (Bluesky) post. `content` is what the Postmill server's preview returned. */
+    approveNativePublish: (content: Record<string, unknown>, extra: { contentHash?: string; display?: NativePublishDisplay; ttlMinutes?: number } = {}) =>
+      post<{ ok: true; approval: NativePublishApproval; summary: NativePublishSummary }>({ action: 'approve_native_publish', content, ...extra }),
     previewSpend: (plan: Record<string, unknown>) => post<{ ok: true; plan: PlanSummary; maxSpendUsdLimit: number }>({ action: 'preview_spend', plan }),
     approveSpend: (plan: Record<string, unknown>, extra: { planHash?: string; maxSpendUsd?: number; acceptUnpriced?: boolean; ttlMinutes?: number } = {}) =>
       post<{ ok: true; authorization: SpendAuthorization; signature: string; plan: PlanSummary }>({ action: 'approve_spend', plan, ...extra }),
