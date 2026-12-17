@@ -353,6 +353,14 @@
         "thumbnail": "/guides/smartagentsdr/overview.webp"
       },
       {
+        "slug": "smartsales",
+        "name": "SmartSales AI",
+        "route": "smartsales",
+        "shortDescription": "Rehearse sales calls against an AI buyer, learn in the Academy and track your scores.",
+        "features": 8,
+        "thumbnail": "/guides/smartsales/overview.webp"
+      },
+      {
         "slug": "smartwarmupai",
         "name": "SmartWarmupAI",
         "route": "smartwarmupai",

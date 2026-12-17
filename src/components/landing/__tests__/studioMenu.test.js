@@ -42,16 +42,18 @@ describe('landing header: All studios menu', () => {
 });
 
 describe('All studios menu: links go to the demo videos', () => {
-  it('every link is /#studio-demos-<guide slug>, and that studio has a tour video', async () => {
+  it('every link is /#studio-demos-<guide slug> when that studio has a tour video, and its own route otherwise', async () => {
     const { guideSlugFor } = await import('../guideLinks.js');
     const { tourFor } = await import('../common/demoPlayer.js');
     const menu = LandingHeader().querySelector('[data-testid="studio-menu"]');
     const links = [...menu.querySelectorAll('a[data-studio]')];
     expect(links.length).toBe(menuItemIds().length);
     links.forEach((a) => {
-      const slug = guideSlugFor(a.getAttribute('data-studio'));
-      expect(a.getAttribute('href')).toBe(`/#studio-demos-${slug}`);
-      expect(tourFor(slug), slug).toBeTruthy();
+      const id = a.getAttribute('data-studio');
+      const slug = guideSlugFor(id);
+      // A studio with a tour video links to its demo; one without (yet) links to the studio itself, never to a demo that is not there.
+      if (slug && tourFor(slug)) expect(a.getAttribute('href')).toBe(`/#studio-demos-${slug}`);
+      else expect(a.getAttribute('href'), id).toBe(`/${id}`);
     });
   });
 

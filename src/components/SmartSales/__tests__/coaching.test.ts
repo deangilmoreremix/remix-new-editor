@@ -15,6 +15,15 @@ describe('coaching engine: timing metrics (measured)', () => {
     expect(r.evidence[0].atMs).toBe(0);
     expect(r.feedback).toContain('150 words per minute');
   });
+  it('does not report a pace for typed answers that took no real time', () => {
+    const typed = m({ turns: [rep(words(40), 0, 1500, 'typed')] }).wordsPerMinute;
+    expect(typed.score).toBeNull();
+    expect(typed.value).toBe(0);
+    expect(typed.feedback).toMatch(/typed/i);
+    const spoken = m({ turns: [rep(words(40), 0, 1500)] }).wordsPerMinute;
+    expect(spoken.score).not.toBeNull();
+  });
+
   it('penalises a pace that is too fast and flags typed input as estimated', () => {
     const fast = m({ turns: [rep(words(240), 0, 60000)] }).wordsPerMinute;
     expect(fast.value).toBe(240);
