@@ -74,14 +74,43 @@ function check(u, allowPrivate) {
   if (!allowPrivate && !WEB_PORTS.has(port)) throw new FetchError('BLOCKED_PORT', 'Only ordinary web ports are allowed.');
 }
 
+/**
+ * Decompresses a response body, never producing more than max bytes. Resolves { body, truncated }.
+ * Output past the limit keeps the first max bytes and is marked truncated, as an oversized plain body is. A stream that is corrupt, or that
+ * was cut off, keeps whatever decoded cleanly and is marked truncated; one that yields nothing at all throws DECODE_FAILED, so a bad
+ * body is reported as an unreadable page and never scored as an empty one.
+ */
 function decode(buf, encoding, max) {
   const enc = String(encoding || '').toLowerCase();
-  try {
-    if (enc === 'gzip' || enc === 'x-gzip') return zlib.gunzipSync(buf, { maxOutputLength: max, finishFlush: zlib.constants.Z_SYNC_FLUSH });
-    if (enc === 'deflate') return zlib.inflateSync(buf, { maxOutputLength: max, finishFlush: zlib.constants.Z_SYNC_FLUSH });
-    if (enc === 'br') return zlib.brotliDecompressSync(buf, { maxOutputLength: max });
-  } catch { return Buffer.alloc(0); }
-  return buf;
+  const make = enc === 'gzip' || enc === 'x-gzip' ? () => zlib.createGunzip()
+    : enc === 'deflate' ? () => zlib.createInflate()
+      : enc === 'br' ? () => zlib.createBrotliDecompress() : null;
+  if (!make || !buf.length) return Promise.resolve({ body: buf, truncated: false }); // nothing to decompress (a HEAD answer, a 204)
+  return new Promise((resolve, reject) => {
+    const stream = make();
+    const chunks = [];
+    let size = 0;
+    let over = false;
+    let failed = false;
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      const body = Buffer.concat(chunks);
+      if (failed && !body.length) reject(new FetchError('DECODE_FAILED', 'The site sent a response that could not be decompressed.'));
+      else resolve({ body, truncated: over || failed });
+    };
+    stream.on('data', (c) => {
+      if (over) return;
+      size += c.length;
+      if (size > max) { chunks.push(c.subarray(0, c.length - (size - max))); over = true; stream.destroy(); return; }
+      chunks.push(c);
+    });
+    stream.on('end', finish);
+    stream.on('close', finish);
+    stream.on('error', () => { failed = true; finish(); });
+    stream.end(buf);
+  });
 }
 
 function requestOnce(u, addr, o) {
@@ -153,10 +182,10 @@ export async function safeFetch(input, opts = {}) {
       if (res.status === 303) method = 'GET';
       continue;
     }
-    const body = decode(res.raw, res.headers['content-encoding'], o.maxBytes * 4);
+    const { body, truncated: cutShort } = await decode(res.raw, res.headers['content-encoding'], o.maxBytes * 4);
     const type = String(res.headers['content-type'] || '');
     return {
-      url: current.href, status: res.status, headers: res.headers, body, chain, certError, truncated: res.truncated, ms: Date.now() - started,
+      url: current.href, status: res.status, headers: res.headers, body, chain, certError, truncated: res.truncated || cutShort, ms: Date.now() - started,
       text: /text|xml|json|javascript/i.test(type) || !type ? body.toString('utf8') : '',
     };
   }
