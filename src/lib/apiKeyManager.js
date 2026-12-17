@@ -76,6 +76,9 @@ export class ApiKeyManager {
         // that are saved (persist = true) or removed here are mirrored to it, so every window that saves or
         // clears a key goes through the one place. Its failures never block saving in this browser.
         this._remote = null;
+        // Counts the saves and removals made here (not the ones that came from the account), per provider. A key restored
+        // from the account is written after an `await`, so it checks that nothing was saved or cleared meanwhile.
+        this._changes = { muapi: 0, openai: 0, videodb: 0, pexels: 0, pixabay: 0 };
     }
 
     setRemote(remote) { this._remote = remote || null; }
@@ -111,6 +114,20 @@ export class ApiKeyManager {
 
     getKeyFor(kind) { return KEY_STORAGE[kind] ? this._getKeyFor(kind) : null; }
 
+    /**
+     * The key the person SAVED (kept in this browser), not one held only for this tab by "Test". Only a saved key may go
+     * to the account.
+     */
+    getPersistedKeyFor(kind) {
+        if (!KEY_STORAGE[kind]) return null;
+        try {
+            const raw = localStorage.getItem(KEY_STORAGE[kind]);
+            return raw ? normalizeKeyValue(deobfuscate(raw)) : null;
+        } catch {
+            return null;
+        }
+    }
+
     async _setKeyFor(kind, key, persist = true, { fromRemote = false } = {}) {
         if (!KEY_STORAGE[kind]) throw new Error(`Unknown key kind: ${kind}`);
         if (!key || typeof key !== 'string') {
@@ -122,7 +139,11 @@ export class ApiKeyManager {
             throw new Error('API key too short');
         }
 
+        if (!fromRemote) this._changes[kind] += 1;
+        const changesBefore = this._changes[kind];
         const hash = await hashKey(trimmedKey);
+        // A key restored from the account must not overwrite a save or removal made while it was being hashed.
+        if (fromRemote && this._changes[kind] !== changesBefore) return;
         this._cache[kind].key = trimmedKey;
         this._cache[kind].hash = hash;
 
@@ -214,6 +235,7 @@ export class ApiKeyManager {
     }
 
     _clearKeyFor(kind, { fromRemote = false } = {}) {
+        if (!fromRemote) this._changes[kind] += 1;
         this._cache[kind].key = null;
         this._cache[kind].hash = null;
         try {

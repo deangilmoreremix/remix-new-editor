@@ -89,9 +89,20 @@ let tabOwner = '';
 const revision = {};
 const bump = (kind) => (revision[kind] = (revision[kind] || 0) + 1);
 
+// A change is recorded only when this browser's keys are the signed-in person's (or nobody's yet). Otherwise they are someone
+// else's: recording it would let the next sync act on it for the wrong account. When a person is signed in, the change also
+// makes this browser theirs, so a save that cannot reach the account yet is not later taken for the next person's.
+function ownsBrowserKeys(uid) {
+  if (!uid) return true; // signed out: recorded, and goes up at the next sign-in
+  const owner = loadState().owner;
+  return !owner || owner === uid;
+}
+
 function saveRemote(kind, key) {
+  const uid0 = getClerkUserId();
+  if (!ownsBrowserKeys(uid0)) return Promise.resolve();
   const mine = bump(kind);
-  updateState((s) => { s.dirty.add(kind); s.removed.delete(kind); });
+  updateState((s) => { s.dirty.add(kind); s.removed.delete(kind); if (uid0) s.owner = uid0; });
   return enqueue(async () => {
     const uid = getClerkUserId();
     if (!uid) return; // signed out: it stays `dirty` and goes up at the next sign-in
@@ -108,8 +119,10 @@ function saveRemote(kind, key) {
 }
 
 function removeRemote(kind) {
+  const uid0 = getClerkUserId();
+  if (!ownsBrowserKeys(uid0)) return Promise.resolve();
   bump(kind);
-  updateState((s) => { s.dirty.delete(kind); s.synced.delete(kind); s.removed.add(kind); });
+  updateState((s) => { s.dirty.delete(kind); s.synced.delete(kind); s.removed.add(kind); if (uid0) s.owner = uid0; });
   return enqueue(async () => {
     const uid = getClerkUserId();
     if (!uid) return; // stays `removed`: deleted from the account at the next sign-in
@@ -149,14 +162,13 @@ export function syncKeysWithAccount(userId) {
 }
 
 async function reconcile(userId) {
-  const data = await api('GET');
-  if (!data.available) return { status: 'unavailable' }; // the server has no encryption secret yet: browser copy only
-
-  let state = loadState();
-  if (state.owner && state.owner !== userId) {
+  // First, before anything is asked of the account: keep this browser from showing or sending another person's keys, even
+  // when the account cannot be reached right now.
+  const stored = loadState();
+  if (stored.owner && stored.owner !== userId) {
     // Keys left in this browser by another account: they are not this person's, so they neither stay nor go up.
     for (const kind of PROVIDERS) await apiKeyManager.applyRemoteKey(kind, null);
-    state = { owner: userId, synced: [], dirty: [], removed: [] };
+    saveState({ owner: userId, synced: [], dirty: [], removed: [] });
   } else if (tabOwner !== userId) {
     // `state.owner` is shared by every tab, but each tab also keeps its own copy of the keys (memory and tab storage). If
     // another tab already switched this browser to this account it cleared the previous account's keys from the shared
@@ -165,17 +177,25 @@ async function reconcile(userId) {
     for (const kind of PROVIDERS) apiKeyManager.dropTabCopy(kind);
   }
   tabOwner = userId;
+
+  const changesBefore = { ...revision };
+  const data = await api('GET');
+  if (!data.available) return { status: 'unavailable' }; // the server has no encryption secret yet: browser copy only
+
+  const state = loadState();
   const synced = new Set(state.synced);
   const dirty = new Set(state.dirty);
   const removed = new Set(state.removed);
   const unreadable = new Set(data.unreadable || []);
 
   for (const kind of PROVIDERS) {
-    if (unreadable.has(kind)) continue; // a stored key that could not be read is "unknown", never "removed"
-    const local = apiKeyManager.getKeyFor(kind);
-    const mine = local && local !== DEV_PLACEHOLDER ? local : '';
+    // Only a key that was SAVED counts as this browser's: one held for a tab by "Test" is not uploaded until Save is pressed.
+    const saved = apiKeyManager.getPersistedKeyFor(kind);
+    const mine = saved && saved !== DEV_PLACEHOLDER ? saved : '';
     const remote = data.keys?.[kind] || '';
 
+    // What the person did here (removed, replaced) is retried whatever the account's copy looks like: neither deleting nor
+    // replacing a row needs to read it.
     if (removed.has(kind)) {
       try { await api('DELETE', { query: { provider: kind } }); removed.delete(kind); } catch { /* retried next sign-in */ }
       continue; // never pulled back while the deletion is pending
@@ -184,6 +204,7 @@ async function reconcile(userId) {
       try { await api('PUT', { body: { provider: kind, key: mine } }); dirty.delete(kind); synced.add(kind); } catch { /* retried next sign-in */ }
       continue;
     }
+    if (unreadable.has(kind)) continue; // a stored key that could not be read is "unknown", never "removed"
     if (remote) {
       if (remote !== mine) await apiKeyManager.applyRemoteKey(kind, remote);
       synced.add(kind); dirty.delete(kind);
@@ -195,6 +216,17 @@ async function reconcile(userId) {
     } else {
       synced.delete(kind);
     }
+  }
+
+  // A save or removal can be made while the requests above are running (here or in another tab). What it recorded is newer
+  // than what was read at the start, so it must survive: if its request fails, it is still pending at the next sign-in.
+  const now = loadState();
+  for (const kind of PROVIDERS) {
+    const changedHere = (revision[kind] || 0) !== (changesBefore[kind] || 0);
+    const changedElsewhere = ['synced', 'dirty', 'removed'].some((f) => now[f].includes(kind) !== state[f].includes(kind));
+    if (!changedHere && !changedElsewhere) continue;
+    const keep = (set, list) => { if (list.includes(kind)) set.add(kind); else set.delete(kind); };
+    keep(synced, now.synced); keep(dirty, now.dirty); keep(removed, now.removed);
   }
   saveState({ owner: userId, synced: [...synced], dirty: [...dirty], removed: [...removed] });
   return { status: 'ok' };

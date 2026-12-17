@@ -221,7 +221,7 @@ export function SettingsModal(onClose) {
     title.className = 'text-lg font-black text-white mb-1 pr-8';
 
     const subtitle = document.createElement('p');
-    subtitle.textContent = 'Add your provider API keys to create content. Each key is saved to your account, so it is still here the next time you sign in, until you remove it. You can change these anytime from Settings.';
+    subtitle.textContent = 'Add your provider API keys to create content. Each key is kept in this browser and sent to your account while you are signed in and online, so it is still here the next time you sign in, until you remove it. You can change these anytime from Settings.';
     subtitle.className = 'text-[12px] text-muted mb-4';
 
     const muapiForm = buildProviderForm({

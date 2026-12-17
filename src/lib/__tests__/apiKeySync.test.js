@@ -209,6 +209,137 @@ describe('signing in', () => {
   });
 });
 
+describe('changes made while the sign-in sync is running', () => {
+  it('keeps a save made during the sync pending until it is delivered (and the queued request then fails)', async () => {
+    failing = true;
+    await manager.setMuapiKey(KEY_A); await flush(); // saved here, not delivered yet
+    failing = false;
+    let release;
+    hooks.hold = new Promise((r) => { release = r; }); // the sync's own upload of KEY_A stays in flight
+    const syncing = sync.syncKeysWithAccount(uid);
+    await flush();
+    hooks.failPut = (body) => body.key === KEY_B; // the save made during the sync will fail to reach the account
+    await manager.setMuapiKey(KEY_B);
+    release(); await syncing; await flush();
+    hooks = {};
+    await settle(); // the next sign-in
+    expect(manager.getMuapiKey()).toBe(KEY_B); // the account's older key does not replace what the person saved last
+    expect(server.user_a).toEqual({ muapi: KEY_B });
+  });
+
+  it('keeps a removal made during the sync pending until it is delivered', async () => {
+    await manager.setMuapiKey(KEY_A); await flush();
+    let release;
+    hooks.hold = new Promise((r) => { release = r; });
+    await manager.setOpenAIKey(OPENAI); // its upload is held in flight ...
+    const syncing = sync.syncKeysWithAccount(uid);
+    await flush();
+    failing = true;
+    manager.clearMuapiKey(); // ... and the person clears the Muapi key during the sync; its DELETE will fail
+    release(); await syncing; await flush();
+    failing = false;
+    await settle();
+    expect(manager.getMuapiKey()).toBeNull(); // not pulled back from the account
+    expect(server.user_a.muapi).toBeUndefined();
+  });
+
+  it('a Clear pressed while a restored key is being written is not undone by the restore', async () => {
+    const restoring = manager.applyRemoteKey('muapi', KEY_A);
+    manager.clearMuapiKey();
+    await restoring;
+    expect(manager.getMuapiKey()).toBeNull();
+  });
+
+  it('a Save made while a restored key is being written is not replaced by the restore', async () => {
+    const restoring = manager.applyRemoteKey('muapi', KEY_A);
+    const saving = manager.setMuapiKey(KEY_B);
+    await Promise.all([restoring, saving]);
+    expect(manager.getMuapiKey()).toBe(KEY_B);
+  });
+});
+
+describe('pending changes the account cannot read around', () => {
+  it('retries a pending removal even when the stored key cannot be read', async () => {
+    await manager.setMuapiKey(KEY_A); await flush();
+    failing = true;
+    manager.clearMuapiKey(); await flush(); // the DELETE fails
+    failing = false;
+    server.__unreadable = ['muapi'];
+    await settle();
+    expect(server.user_a.muapi).toBeUndefined();
+    expect(manager.getMuapiKey()).toBeNull();
+  });
+
+  it('sends a pending replacement key even when the stored key cannot be read', async () => {
+    await manager.setMuapiKey(KEY_A); await flush();
+    failing = true;
+    await manager.setMuapiKey(KEY_B); await flush(); // the PUT fails
+    failing = false;
+    server.__unreadable = ['muapi'];
+    await settle();
+    expect(server.user_a.muapi).toBe(KEY_B);
+  });
+});
+
+describe('keys that are only held for a tab', () => {
+  it('does not upload a key that was only tested (Save was never pressed) when signing in', async () => {
+    await settle(); // the sign-in sync at page load
+    await manager.setMuapiKey(KEY_A, false); // "Test": held for this tab only
+    await settle(); // a later sign-in event for the same person
+    expect(server.user_a).toEqual({});
+    expect(manager.getMuapiKey()).toBe(KEY_A); // still usable in this tab
+  });
+
+  it('does not send a tested key in place of the saved one', async () => {
+    await manager.setMuapiKey(KEY_A); await flush();
+    failing = true;
+    await manager.setMuapiKey(KEY_A); await flush(); // saved again, not delivered
+    failing = false;
+    await manager.setMuapiKey(KEY_B, false); // then a different key is only tested
+    await settle();
+    expect(server.user_a).toEqual({ muapi: KEY_A });
+  });
+});
+
+describe('keys that belong to someone else', () => {
+  it('does not give a key saved on a browser with no recorded owner (while the account was down) to the next person who signs in', async () => {
+    failing = true;
+    await manager.setMuapiKey(KEY_A); await flush(); // user_a saves; the account cannot be reached
+    failing = false;
+    uid = 'user_b'; server.user_b = {}; calls = [];
+    await settle();
+    expect(server.user_b).toEqual({}); // user_a's key never reaches user_b's account
+    expect(manager.getMuapiKey()).toBeNull();
+  });
+
+  it('does not record a removal for someone else’s keys (it would later delete from the new account)', async () => {
+    await manager.setMuapiKey(KEY_A); await flush(); // this browser's keys belong to user_a
+    uid = 'user_b';
+    manager.clearMuapiKey(); await flush();
+    expect(JSON.parse(localStorage.getItem('sv_keys_sync')).removed).toEqual([]);
+  });
+
+  it('does not record a save for someone else’s keys either', async () => {
+    await manager.setMuapiKey(KEY_A); await flush();
+    uid = 'user_b';
+    await manager.setOpenAIKey(OPENAI); await flush();
+    expect(JSON.parse(localStorage.getItem('sv_keys_sync')).dirty).toEqual([]);
+  });
+
+  it('removes the previous person’s keys from the browser even when the account cannot be reached', async () => {
+    await manager.setMuapiKey(KEY_A); await manager.setPexelsKey('pexels-key-0000'); await flush();
+    uid = 'user_b';
+    failing = true;
+    expect((await sync.syncKeysWithAccount('user_b')).status).toBe('error');
+    expect(manager.getMuapiKey()).toBeNull();
+    expect(manager.getPexelsKey()).toBeNull();
+    failing = false; server.__available = false;
+    await manager.setMuapiKey(KEY_B); // user_b's own key afterwards is kept
+    expect((await sync.syncKeysWithAccount('user_b')).status).toBe('unavailable');
+    expect(manager.getMuapiKey()).toBe(KEY_B);
+  });
+});
+
 describe('whenAccountKeysSynced', () => {
   it('resolves at once when Clerk has loaded and nobody is signed in', async () => {
     window.Clerk = { loaded: true, user: null };

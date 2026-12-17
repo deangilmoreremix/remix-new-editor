@@ -497,6 +497,8 @@ async function showSetupModalOnce() {
 window.addEventListener('navigate', (e) => {
   if (e.detail.page === 'settings') {
     import('./components/SettingsModal.js').then(({ SettingsModal }) => {
+      // Two quick clicks both reach this point before the first window exists: never stack a second one.
+      if (document.querySelector('[data-api-keys-modal]')) return;
       document.body.appendChild(SettingsModal());
     });
   } else {
