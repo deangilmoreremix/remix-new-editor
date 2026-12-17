@@ -140,6 +140,26 @@ describe('SocialPage locked preview for people who have not bought', () => {
     page.cleanup();
   });
 
+  it('a customer with access while the Postmill service is not configured (production today) sees a clear message: no frame, no preview, no spinner', async () => {
+    window.Clerk = { user: { id: 'u' }, session: { getToken: async () => 'jwt' } };
+    const fetchMock = stub([[503, { error: 'not_configured' }]]);
+    const page = SocialPage();
+    await vi.waitFor(() => expect(page.querySelector('[data-social-status]').textContent).toBe('Social is not set up on this site yet.'));
+    expect(page.querySelector('iframe')).toBeNull();
+    expect(page.querySelector('[data-social-preview]')).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    page.cleanup();
+  });
+
+  it('an unexpected answer (for example the function is missing: HTML 404) also ends in a plain message, not a blank page', async () => {
+    window.Clerk = { user: { id: 'u' }, session: { getToken: async () => 'jwt' } };
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 404, json: async () => { throw new Error('not json'); } })));
+    const page = SocialPage();
+    await vi.waitFor(() => expect(page.querySelector('[data-social-status]').textContent).toBe('Could not open Social.'));
+    expect(page.querySelector('iframe')).toBeNull();
+    page.cleanup();
+  });
+
   it('closing the prompt without buying keeps the preview', async () => {
     window.Clerk = { user: { id: 'u' }, session: { getToken: async () => 'jwt' } };
     stub([[403, { error: 'not_entitled' }]]);

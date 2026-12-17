@@ -1,10 +1,10 @@
 import { contractFor, layerZIndex, roleForLayer } from './mediaRoles'
 import { CutoutBackdrop } from './cutout/CutoutBackdrop'
 import { ownText, resolveLayerImageUrl, resolveLayerText } from './layerContent'
-import { endCardFrames } from './endCard'
+import { contactRows, endCardFrames } from './endCard'
 import { logoPlateStyle } from './logoPlate'
 import { useLogoNeedsPlate } from './useLogoPlate'
-import { cleanCta, cleanFieldText, dedupeOffer, endCardContactLine, endCardLogoBox } from './businessLayout'
+import { cleanCta, cleanFieldText, dedupeOffer, endCardContactLine, endCardContactParts, endCardLogoBox } from './businessLayout'
 import { fitEndCardText } from './endCardFit'
 import { isRtlText, textLayoutEpoch, type TextLayoutResult } from './textLayout'
 import { exitFactors, revealFactors } from './imageStyle'
@@ -225,6 +225,8 @@ const EndCard: React.FC<{
   // Measured fit per element (see endCardFit.ts): the design size when it fits, smaller when a long name, URL or offer would not.
   const fitName = fitEndCardText('name', nameText, settings.width, settings.height, settings.brandFonts)
   const fitContact = fitEndCardText('contact', contactLine, settings.width, settings.height, settings.brandFonts)
+  // Phone and website share a row only when it fits; on a narrow card they stack without a separator (no dangling dot).
+  const contactLines = contactRows(endCardContactParts(brand).parts, settings.width * 0.88, fitContact.fontSizePx)
   const fitExtra = fitEndCardText('extra', extraText, settings.width, settings.height, settings.brandFonts)
   const fitCta = fitEndCardText('cta', ctaText, settings.width, settings.height, settings.brandFonts)
   const item = (index: number): React.CSSProperties => {
@@ -296,7 +298,9 @@ const EndCard: React.FC<{
             ...item(2),
           }}
         >
-          <FitLines fit={fitContact} text={contactLine} />
+          {contactLines.map((line) => (
+            <div key={line} style={{ whiteSpace: line.length * fitContact.fontSizePx * 0.6 > settings.width * 0.9 ? 'normal' : 'nowrap' }}>{line}</div>
+          ))}
         </div>
       ) : null}
       {extraText ? (
