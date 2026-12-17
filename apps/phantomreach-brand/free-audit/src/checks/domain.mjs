@@ -19,13 +19,17 @@ export async function domain(ctx) {
   out.push(mx.length ? f('pass', `Email is set up for ${name} (${mx.length} mail server${mx.length > 1 ? 's' : ''}).`, undefined, 2) : f('warn', `${name} has no mail servers (MX records), so it cannot receive email at this address.`, 'Add MX records from your email provider.', 2));
 
   const spf = (await txt(r, name)).find((t) => /^v=spf1/i.test(t));
+  // The qualifier on the "all" mechanism decides the policy, and an omitted qualifier means "+" (everyone is allowed). null: no "all" at all.
+  const spfAll = spf ? ((spf.split(/\s+/).map((t) => /^([+?~-]?)all$/i.exec(t)).find(Boolean) || [])[1] ?? null) : null;
   if (!spf) out.push(f(mx.length ? 'fail' : 'info', 'No SPF record, so anyone can send email that claims to come from this domain and receivers cannot tell the difference.', 'Publish a TXT record such as "v=spf1 include:_spf.google.com ~all" for your email provider.', 2));
-  else if (/\s\+all\b|\s\?all\b/i.test(spf)) out.push(f('fail', 'The SPF record allows anyone to send as this domain.', 'End the record with -all or ~all.', 2));
-  else out.push(f('pass', `An SPF record is published (${/-all\b/.test(spf) ? 'strict' : 'soft'} policy).`, undefined, 2));
+  else if (spfAll === '' || spfAll === '+' || spfAll === '?') out.push(f('fail', 'The SPF record allows anyone to send as this domain.', 'End the record with -all or ~all.', 2));
+  else out.push(f('pass', `An SPF record is published (${spfAll === '-' ? 'strict' : 'soft'} policy).`, undefined, 2));
 
   const dmarc = (await txt(r, `_dmarc.${name}`)).find((t) => /^v=DMARC1/i.test(t));
-  const policy = dmarc ? (/;\s*p=(none|quarantine|reject)/i.exec(dmarc) || [])[1] : null;
+  // Only a recognized p= value counts; a record with no valid p= sets no policy at all.
+  const policy = dmarc ? ((/;\s*p=\s*(none|quarantine|reject)\b/i.exec(dmarc) || [])[1] || '').toLowerCase() || null : null;
   if (!dmarc) out.push(f(mx.length ? 'fail' : 'info', 'No DMARC record, so spoofed email from this domain is not blocked and some providers now reject unauthenticated mail.', 'Publish a TXT record at _dmarc with "v=DMARC1; p=quarantine; rua=mailto:you@yourdomain".', 2));
+  else if (!policy) out.push(f('warn', 'The DMARC record has no valid policy (p=), so it does not block spoofed mail.', 'Add p=quarantine (then p=reject) to the _dmarc record, for example "v=DMARC1; p=quarantine; rua=mailto:you@yourdomain".', 2));
   else if (policy === 'none') out.push(f('warn', 'DMARC is set to monitor only (p=none), so spoofed mail is still delivered.', 'Move to p=quarantine, then p=reject, once reports look clean.'));
   else out.push(f('pass', `DMARC is enforced (p=${policy}).`, undefined, 2));
 

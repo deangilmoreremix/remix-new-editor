@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { after, before, describe, it } from 'node:test';
 import { gradeOf, normalizeUrl, runAudit } from '../src/audit.mjs';
+import { domain } from '../src/checks/domain.mjs';
 import { parseRobots, parseSitemap } from '../src/crawl.mjs';
 import { flesch, topKeywords } from '../src/util.mjs';
 import { bareSite, goodSite, listen } from './fixture.mjs';
@@ -70,6 +71,29 @@ describe('links to pages that refuse robots', () => {
       assert.match(texts(r, 'links'), /1 link refuse automated checks/);
       assert.doesNotMatch(texts(r, 'links'), /contact/);
     } finally { server.close(); }
+  });
+});
+
+describe('email-domain checks read SPF and DMARC records exactly', () => {
+  const run = async (spf, dmarc) => {
+    const records = { 'shop.test': spf ? [[spf]] : [], '_dmarc.shop.test': dmarc ? [[dmarc]] : [] };
+    const r = await domain({ host: 'shop.test', now: () => NOW, rdap: async () => null, resolver: { resolveMx: async () => [{ exchange: 'mail.shop.test', priority: 10 }], resolveTxt: async (n) => records[n] || [] } });
+    return Object.fromEntries(['spf', 'dmarc'].map((k) => [k, r.findings.find((x) => (k === 'spf' ? /SPF/ : /DMARC/).test(x.text))]));
+  };
+  it('treats a bare "all" like "+all": everyone may send', async () => {
+    for (const rec of ['v=spf1 all', 'v=spf1 include:_spf.test all', 'v=spf1 +all', 'v=spf1 ?all']) assert.equal((await run(rec, 'v=DMARC1; p=reject')).spf.severity, 'fail', rec);
+    assert.equal((await run('v=spf1 include:_spf.test -all', 'v=DMARC1; p=reject')).spf.text, 'An SPF record is published (strict policy).');
+    assert.equal((await run('v=spf1 include:_spf.test ~all', 'v=DMARC1; p=reject')).spf.text, 'An SPF record is published (soft policy).');
+  });
+  it('does not call a DMARC record without a valid p= tag "enforced"', async () => {
+    for (const rec of ['v=DMARC1; rua=mailto:reports@shop.test', 'v=DMARC1; p=bogus', 'v=DMARC1; sp=reject', 'v=DMARC1; p=']) {
+      const d = (await run('v=spf1 -all', rec)).dmarc;
+      assert.equal(d.severity, 'warn', rec);
+      assert.match(d.text, /no valid policy/);
+    }
+    const ok = await run('v=spf1 -all', 'v=DMARC1; rua=mailto:r@shop.test; p=REJECT');
+    assert.match(ok.dmarc.text, /enforced \(p=reject\)/);
+    assert.match((await run('v=spf1 -all', 'v=DMARC1; p=NONE')).dmarc.text, /monitor only/);
   });
 });
 
