@@ -100,5 +100,234 @@
     "published-and-analytics": "Published & analytics shows how your published videos are doing",
     "scroll-stats": "Totals for plays, leads and alerts sit above your projects",
     "back-to-projects": "All projects takes you back to the grid"
+  },
+  "llm-composer": {
+    "open-llm": "The LLM tab is a chat that knows your project",
+    "type-request": "Write the request in plain words",
+    "mention-element": "Type @ to point at an element, then pick it",
+    "mention-clip": "Type / to point at a media asset or timeline clip",
+    "skill-picker": "Shift+Space picks a skill: saved instructions",
+    "point-at-send": "Enter or the arrow sends it. We stop here"
+  },
+  "llm-enhance-prompt": {
+    "open-llm": "Enhance Prompt rewrites a rough request into a clearer one. It is grey while the box is empty",
+    "type-rough": "Type a rough request. It does not need to be polished",
+    "choose-model": "It needs a model to do the rewriting: your own key on Cloud, or a local model",
+    "point-at-enhance": "Enhance Prompt replaces the draft, it does not send it. We stop here: it calls the model, then you edit and send"
+  },
+  "llm-model-settings": {
+    "point-at-picker": "The model picker chooses which AI answers you",
+    "open-settings": "Settings holds the backend, prompt and length",
+    "backend": "Backend: Cloud uses your key, Local runs on this computer",
+    "system-prompt": "The system prompt is a standing instruction",
+    "sliders": "Max tokens limits answer length; temperature sets variety",
+    "close-settings": "Close it. Changes apply to your next message"
+  },
+  "llm-skill-builder": {
+    "open-skills": "Skills are saved instructions. New skill starts one",
+    "describe-idea": "Describe it. Build with AI would draft it: not pressed here",
+    "from-template": "Or cancel and start from a template: your own copy",
+    "edit-skill": "Edit the name and when the assistant should use it",
+    "save-skill": "Press Save to keep it",
+    "use-in-chat": "Use in chat makes it the skill for your chats"
+  },
+  "llm-chat-history": {
+    "chat-list": "The left panel lists your past chats. They appear here once you have sent a message",
+    "collapse-list": "Press the panel button to hide the chat list",
+    "open-list": "Press the same button on the chat page to show it again",
+    "new-chat": "New chat starts a blank conversation. Nothing is sent"
+  },
+  "director-stages": {
+    "script-stage": "Director turns a script into video in five stages. Script is where the story is written",
+    "breakdown-stage": "Breakdown lists the characters, locations and props. Run breakdown fills it: not pressed here",
+    "shotlist-stage": "Shotlist breaks each scene into clips and shots. It stays empty until it is run",
+    "storyboard-stage": "Storyboard shows one frame for every shot, so it waits for a shotlist",
+    "generate-stage": "Generate makes the video takes for each clip, once a shotlist exists",
+    "auto-sync": "Auto-sync re-runs breakdown and shotlist after every edit. It is off here: turning it on would call the LLM"
+  },
+  "director-start-script": {
+    "start-options": "A new Director project starts with a blank screenplay, a blank beat sheet or an uploaded script file",
+    "type-idea": "Or describe your idea in the box. The chips under it start the sentence for you",
+    "choose-start": "Send only moves to the next question. Draft it and Brainstorm first both call the LLM: we stop here",
+    "back": "Back returns to the start options. Nothing was written or sent",
+    "new-beat-sheet": "New Beat Sheet is a list of beats with no dialogue. Add beat starts the first one",
+    "fill-beat": "Each beat has a location, what happens, the shot and the mood"
+  },
+  "director-script-assistant": {
+    "script-page": "The Script stage is a screenplay editor. Scenes are listed on the left, the script assistant sits on the right",
+    "select-lines": "Drag across lines to show the assistant exactly which part you mean",
+    "clear-selection": "The cross clears the selection",
+    "type-request": "Type what you want changed. Ctrl+Enter or the arrow would send it",
+    "point-at-send": "Sending calls the LLM, and its edits come back as a diff to accept or decline. We stop here"
+  },
+  "director-tag-as": {
+    "run-breakdown": "Run breakdown asks the LLM to find characters, locations and props. It is only pointed at here",
+    "open-breakdown": "The Breakdown stage shows the script, and you can tag words yourself without the LLM",
+    "select-word": "Double-click or select a word and a Tag as menu appears",
+    "tag-prop": "Choose Prop: it is marked in the script and added to the list on the right",
+    "tag-character": "Tag a name as Character the same way",
+    "filter-kinds": "The tabs above the list filter it by kind"
+  },
+  "director-breakdown-cards": {
+    "cards": "Every tagged name becomes a card. It stays a suggestion until it is linked to an element",
+    "assign": "Assign to existing links the card to an element already in your library",
+    "linked": "A linked card can be re-assigned. Add ref opens the Elements tab: only pointed at here",
+    "create-new": "Create new element opens the element window, filled in from the card",
+    "cancel-window": "Its next steps build reference pictures with AI, so we cancel here. The card stays a suggestion"
+  },
+  "director-scene-coverage": {
+    "open-shotlist": "Shotlist Show and Shotlist scene ask the LLM to write the clips. They are only pointed at here",
+    "scene-event": "Scene event: the one thing everyone in the scene takes part in",
+    "physical-action": "Physical action: the surface activity the event plays through",
+    "coverage": "Coverage chooses how the scene is shot, such as singles or a two-shot",
+    "line-of-action": "Line of action says who stays on which side of the screen",
+    "camera-move": "Pick a camera move, and let the Life slider add more motion",
+    "point-at-shotlist": "Shotlist scene would now write the clips from these notes. It calls the LLM: we stop here"
+  },
+  "director-import-json": {
+    "open-shotlist": "Instead of the built-in LLM, a shotlist can come from Claude. Import Claude JSON opens that route",
+    "open-import": "The window has two steps: give Claude the instructions, then bring its answer back",
+    "copy-prompt": "Copy Claude prompt puts your scenes, elements and script in the clipboard. Paste it into Claude yourself",
+    "paste-area": "Claude's JSON goes in this box, or load it from a .json file. We paste nothing here",
+    "import-check": "The import check lists the scenes, clips and shots it found. Import stays grey until the JSON is valid",
+    "cancel": "Cancel closes the window. Nothing was imported"
+  },
+  "director-look-bible": {
+    "open-look-bible": "The Look bible holds the style notes added to the start of every clip prompt",
+    "genre": "Pick a genre and the look notes fill in",
+    "film-reference": "Add films as references. Press Add or Enter",
+    "mood-still": "Upload stills for the palette, lighting and texture you want",
+    "edit-notes": "The notes are plain text. Edit anything you like",
+    "rewrite": "Rewrite with LLM would expand the notes from genre, films and stills. It calls the LLM: not pressed"
+  },
+  "director-setup": {
+    "open-setup": "Setup holds the options that apply to the whole show",
+    "clip-length": "Clip length: how long each generated clip runs",
+    "aspect": "Aspect ratio: the shape of the frame",
+    "resolution": "Output resolution: 480p is fastest, 1080p takes longer and uses more compute",
+    "audio": "Generate audio asks the video model for sound as well as picture",
+    "close-setup": "Press Setup again to close the drawer"
+  },
+  "director-llm-picker": {
+    "point-at-picker": "The Director LLM is the model behind the breakdown, shotlist, look bible and assistant",
+    "open-picker": "Press it to see the models you can use",
+    "look-at-option": "Here only OpenAI is listed, greyed out until a key is added in Settings. Nothing can be chosen yet",
+    "close-picker": "Close the list. Nothing was changed"
+  },
+  "edit-media-pool": {
+    "search": "Type in the search box to filter the media pool by name",
+    "clear-search": "Clear the search to see everything again",
+    "sort": "The Sort button orders the pool by Date, Name or Type",
+    "new-folder": "New folder adds a folder. Type its name and press Enter",
+    "rename": "Right-click an item and choose Rename. Enter saves the new name",
+    "move": "Right-click again and pick a folder under Move to folder",
+    "open-folder": "Double-click a folder to open it, then go up one level",
+    "transcribe-menu": "The menu also lists Transcribe. We do not start one here. View Transcription shows once a transcript exists",
+    "list-view": "Switch between the grid and list views"
+  },
+  "edit-sync-audio": {
+    "open-menu": "Right-click a clip on the timeline and choose Sync Audio",
+    "open-sync": "The Sync Audio window opens",
+    "pick-audio": "Pick the separate audio recording. The app matches it to the clip's own sound",
+    "result": "The match shows its method, the offset in seconds and how sure it is",
+    "nudge": "Fine-tune the offset by 1 or 10 milliseconds. Reset goes back to the match",
+    "scratch": "Replace swaps the clip's own sound. Keep (muted) leaves it on the timeline, silent",
+    "apply": "Press Sync. The audio is moved by the offset and lines up with the picture"
+  },
+  "edit-mask-tool": {
+    "pick-tool": "Pick the Mask tool in the tool bar (X)",
+    "open-clip": "Double-click a clip to open it in the clip viewer with the mask controls",
+    "backend": "Choose where the model runs: Cloud, or Local on this computer",
+    "describe": "Describe the object to mask in words",
+    "modes": "Or switch to a click or a box and mark the object on the picture",
+    "settings": "The settings button sets the mask cutoff, edge blur and feather",
+    "src-mask": "Src shows the picture, Mask shows the result once there is one",
+    "preview": "Preview runs the model on this frame. It is not pressed here: it needs the cloud or a local model"
+  },
+  "edit-clip-properties": {
+    "select-clip": "Select a clip and open the inspector on the right",
+    "speed": "Speed changes how fast the clip plays",
+    "opacity": "Opacity makes the clip see-through",
+    "fade": "Fade in and fade out ease the clip in and out",
+    "transform": "Position, scale and rotation move and size the picture",
+    "fill": "Background fill fills the empty bars with a blurred copy of the clip",
+    "fit": "Fit chooses between the whole picture and filling the frame",
+    "crop": "Crop trims the picture from each edge",
+    "keyframe": "Add keyframe records these values at the playhead. Clear keys removes them",
+    "volume": "An audio clip has a Volume level too"
+  },
+  "edit-transitions-zoom": {
+    "select-clip": "Select a clip that has another clip right after it. Transition to next clip appears in the inspector",
+    "pick-transition": "Pick a transition from the list",
+    "length": "Set how long it lasts. It can be as long as the spare footage at the cut allows",
+    "add-transition": "Add transition puts it on the cut",
+    "zoom-shape": "The Zoom section starts with a zoom shape",
+    "zoom-amount": "Amount sets how far it zooms in",
+    "zoom-focus": "Focus X and Y set the point it zooms towards",
+    "follow-open": "Follow subject opens the tracker. It runs on this device and nothing is uploaded",
+    "follow-box": "Drag a box around the subject and set the zoom amount",
+    "follow-close": "Start tracking follows the subject and Apply turns the track into a zoom. We close the window without tracking"
+  },
+  "edit-captions": {
+    "open-captions": "Open the Captions section of the inspector",
+    "import-srt": "Import .srt loads captions from a subtitle file",
+    "cues": "Each caption line can be edited in the list",
+    "style": "Pick a caption style",
+    "translation": "Add translation puts a second language under the captions. It sends the lines out, so it is not pressed here",
+    "save-look": "Save look stores the style as a preset you can pick again under My presets",
+    "import-font": "Import font adds a font file of your own to the font list",
+    "export": "Export the captions as .srt, .vtt or plain .txt"
+  },
+  "edit-multicam": {
+    "two-cameras": "Multicam needs two video clips that overlap, one on each track",
+    "select": "Select one camera. The Multicam section appears in the inspector",
+    "length": "Length sets how long the switch lasts from the playhead",
+    "group": "Group these cameras keeps both so the switches can be revised later",
+    "group-panel": "The group lists each camera. Click one to switch the picture to it",
+    "ungroup": "Ungroup (keep cut) removes the group and keeps the switches you made"
+  },
+  "edit-packs-health": {
+    "open-library": "Select a clip, then Browse library in the inspector opens the Effects library",
+    "extensions": "The Extensions tab holds plugin packs",
+    "install-fields": "Install a pack from a file, or from a web address. Nothing is installed in this clip",
+    "close-library": "Close the browser",
+    "media-health": "Media tools has a Media health tab",
+    "check-media": "Check media looks for missing files. Relink missing points the app at the moved files",
+    "local-ai": "Local AI lists the models you can download to run on this computer. Download is not pressed here"
+  },
+  "edit-track-controls": {
+    "rename-track": "Right-click a track name and choose Rename Track",
+    "track-colour": "Track Color gives the track its own colour",
+    "track-height": "The track height slider makes the tracks taller or shorter",
+    "timeline-zoom": "The zoom slider stretches or shrinks the timeline",
+    "set-in": "Move the playhead and press In to mark where a range starts",
+    "set-out": "Move the playhead and press Out to mark where it ends",
+    "loop": "Loop repeats the range while it plays. Clear removes the range",
+    "delete-empty": "Delete Empty Tracks removes tracks with nothing on them"
+  },
+  "edit-overlay-settings": {
+    "open-library": "Open the Library and pick an animation or overlay",
+    "add-overlay": "Press the plus on a card. It lands on the timeline and its settings open on the right",
+    "start-end": "Start and End set when the overlay shows, in seconds",
+    "position": "Reset position puts it back where it started",
+    "extend": "Extend to end of video stretches it to the end",
+    "delete": "Delete removes the overlay"
+  },
+  "edit-batch-sync": {
+    "select-both": "To sync many clips at once, select a video and its audio in the media pool",
+    "batch-menu": "Right-click and choose Create Timeline with Synced Audio",
+    "batch-dialog": "Each video is matched to an audio file. Check the match, then name the new timeline",
+    "batch-create": "Create Timeline builds a new timeline with the synced pairs"
+  },
+  "spaces-sidebar-workflows": {
+    "new-space": "The plus button adds a new empty space to the list",
+    "rename": "Double-click a space tab to rename it",
+    "models": "The Models tool opens the model list beside the canvas",
+    "search": "Type part of a model name to filter the list",
+    "add-node": "Click a model to place its node on the canvas. The node is not run",
+    "workflows": "The Workflows tool lists saved workflows",
+    "save-workflow": "Save as workflow keeps this space as a reusable template",
+    "load-workflow": "Right-click a workflow and choose Load into New Space to open it as a new space",
+    "close-panel": "The X closes the side panel"
   }
 }

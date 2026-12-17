@@ -834,6 +834,518 @@
       "featureIds": [
         "project-manager"
       ]
+    },
+    {
+      "id": "llm-composer",
+      "title": "Chat composer: @ and / mentions and skills",
+      "summary": "Type a request in the LLM message box, mention an element with @, a clip with / and pick a skill with Shift+Space. The clip stops before Send.",
+      "keywords": [
+        "message box",
+        "mention",
+        "at mention",
+        "slash mention",
+        "skill picker",
+        "shift space",
+        "llm chat"
+      ],
+      "file": "llm-composer.mp4",
+      "poster": "llm-composer.poster.webp",
+      "seconds": 32,
+      "featureIds": [
+        "llm-tab-copilot",
+        "ai-assistant-chat"
+      ]
+    },
+    {
+      "id": "llm-enhance-prompt",
+      "title": "Enhance Prompt",
+      "summary": "Type a rough request and point at Enhance Prompt, which rewrites the draft into a clearer request. The clip stops before the button is pressed: it needs a key or a local model.",
+      "keywords": [
+        "enhance prompt",
+        "rewrite prompt",
+        "improve prompt",
+        "llm chat"
+      ],
+      "file": "llm-enhance-prompt.mp4",
+      "poster": "llm-enhance-prompt.poster.webp",
+      "seconds": 22,
+      "featureIds": [
+        "llm-tab-copilot"
+      ]
+    },
+    {
+      "id": "llm-model-settings",
+      "title": "Model picker and chat Settings",
+      "summary": "Point at the model picker, open the chat Settings, switch between Cloud and Local, and look at the system prompt, max tokens and temperature.",
+      "keywords": [
+        "model picker",
+        "chat settings",
+        "backend",
+        "cloud",
+        "local",
+        "temperature",
+        "max tokens",
+        "system prompt"
+      ],
+      "file": "llm-model-settings.mp4",
+      "poster": "llm-model-settings.poster.webp",
+      "seconds": 34,
+      "featureIds": [
+        "llm-tab-copilot"
+      ]
+    },
+    {
+      "id": "llm-skill-builder",
+      "title": "Skill builder: template, edit, save, use in chat",
+      "summary": "Open the Skill builder, see the New skill form (Build with AI is only pointed at), copy a template, rename and describe it, save it and use it in chat.",
+      "keywords": [
+        "skill builder",
+        "new skill",
+        "skill template",
+        "save skill",
+        "use in chat"
+      ],
+      "file": "llm-skill-builder.mp4",
+      "poster": "llm-skill-builder.poster.webp",
+      "seconds": 46,
+      "featureIds": [
+        "skill-builder"
+      ]
+    },
+    {
+      "id": "llm-chat-history",
+      "title": "Chat list: hide, show and New chat",
+      "summary": "Hide and show the chat list on the LLM page and press New chat. This account has no past chats yet, so reopening and deleting one are not shown.",
+      "keywords": [
+        "chat history",
+        "chat list",
+        "new chat",
+        "sidebar"
+      ],
+      "file": "llm-chat-history.mp4",
+      "poster": "llm-chat-history.poster.webp",
+      "seconds": 17,
+      "featureIds": [
+        "llm-tab-copilot"
+      ]
+    },
+    {
+      "id": "director-stages",
+      "title": "Director: the five stages and Auto-sync",
+      "summary": "Walk through the Script, Breakdown, Shotlist, Storyboard and Generate stages and point at Auto-sync. Auto-sync is shown switched off, because turning it on re-runs the breakdown and shotlist with the LLM; the later stages are shown empty.",
+      "keywords": [
+        "director stages",
+        "stage tabs",
+        "script breakdown shotlist storyboard generate",
+        "auto-sync",
+        "auto sync"
+      ],
+      "file": "director-stages.mp4",
+      "poster": "director-stages.poster.webp",
+      "seconds": 31,
+      "featureIds": [
+        "director-tab-script-to-generate"
+      ]
+    },
+    {
+      "id": "director-start-script",
+      "title": "Director: start a script",
+      "summary": "See the three ways to start (blank screenplay, blank beat sheet, upload), type an idea and reach the Draft it / Brainstorm first choice, then fill in a beat sheet. The clip stops before Draft it and Brainstorm first, which call the LLM; Upload is only pointed at.",
+      "keywords": [
+        "start your script",
+        "new screenplay",
+        "new beat sheet",
+        "upload script",
+        "idea box",
+        "draft it",
+        "brainstorm"
+      ],
+      "file": "director-start-script.mp4",
+      "poster": "director-start-script.poster.webp",
+      "seconds": 37,
+      "featureIds": [
+        "director-tab-script-to-generate"
+      ]
+    },
+    {
+      "id": "director-script-assistant",
+      "title": "Director: script assistant (up to Send)",
+      "summary": "Select lines in the script so the assistant knows which part you mean, clear the selection and type a request. The clip stops before sending: the answer, and Accept and Decline on its edits, are not shown.",
+      "keywords": [
+        "script assistant",
+        "script chat",
+        "select lines",
+        "accept edits",
+        "decline edits",
+        "director chat"
+      ],
+      "file": "director-script-assistant.mp4",
+      "poster": "director-script-assistant.poster.webp",
+      "seconds": 27,
+      "featureIds": [
+        "director-tab-script-to-generate"
+      ]
+    },
+    {
+      "id": "director-tag-as",
+      "title": "Director: tag words by hand",
+      "summary": "Select a word in the Breakdown script and tag it as a Prop or Character with Tag as, then filter the list by kind. Run breakdown, which asks the LLM, is only pointed at.",
+      "keywords": [
+        "tag as",
+        "breakdown",
+        "run breakdown",
+        "prop",
+        "character",
+        "manual tag"
+      ],
+      "file": "director-tag-as.mp4",
+      "poster": "director-tag-as.poster.webp",
+      "seconds": 30,
+      "featureIds": [
+        "director-tab-script-to-generate"
+      ]
+    },
+    {
+      "id": "director-breakdown-cards",
+      "title": "Director: breakdown cards, assign or create an element",
+      "summary": "Link a breakdown card to an element already in your library with Assign to existing, and open the element window with Create new element. The clip cancels that window before its reference-building step, and only points at Add ref.",
+      "keywords": [
+        "breakdown card",
+        "assign to existing",
+        "create new element",
+        "add ref",
+        "generate ref",
+        "link element"
+      ],
+      "file": "director-breakdown-cards.mp4",
+      "poster": "director-breakdown-cards.poster.webp",
+      "seconds": 35,
+      "featureIds": [
+        "director-tab-script-to-generate"
+      ]
+    },
+    {
+      "id": "director-scene-coverage",
+      "title": "Director: scene notes, coverage and camera",
+      "summary": "On the Shotlist stage, write the scene event and physical action, choose coverage, set the line of action, a camera move and Life. Shotlist show and Shotlist scene, which call the LLM, are only pointed at, so no clips or shots appear.",
+      "keywords": [
+        "shotlist",
+        "scene event",
+        "physical action",
+        "coverage",
+        "line of action",
+        "camera movement",
+        "life slider"
+      ],
+      "file": "director-scene-coverage.mp4",
+      "poster": "director-scene-coverage.poster.webp",
+      "seconds": 35,
+      "featureIds": [
+        "director-tab-script-to-generate"
+      ]
+    },
+    {
+      "id": "director-import-json",
+      "title": "Director: Import Claude JSON (up to pasting)",
+      "summary": "Open Import Claude JSON, copy the Claude prompt, and see the paste box and the import check. Nothing is pasted or imported.",
+      "keywords": [
+        "import claude json",
+        "claude prompt",
+        "shotlist import",
+        "import check",
+        "paste json"
+      ],
+      "file": "director-import-json.mp4",
+      "poster": "director-import-json.poster.webp",
+      "seconds": 38,
+      "featureIds": [
+        "director-tab-script-to-generate"
+      ]
+    },
+    {
+      "id": "director-look-bible",
+      "title": "Director: look bible",
+      "summary": "Open the Look bible, pick a genre, add a film reference and a mood-board still, and edit the look notes. Rewrite with LLM is only pointed at.",
+      "keywords": [
+        "look bible",
+        "genre",
+        "film references",
+        "mood board",
+        "look notes",
+        "rewrite with llm"
+      ],
+      "file": "director-look-bible.mp4",
+      "poster": "director-look-bible.poster.webp",
+      "seconds": 30,
+      "featureIds": [
+        "director-tab-script-to-generate"
+      ]
+    },
+    {
+      "id": "director-setup",
+      "title": "Director: Setup drawer",
+      "summary": "Open Setup and change the clip length, aspect ratio, output resolution and Generate audio.",
+      "keywords": [
+        "setup drawer",
+        "clip length",
+        "aspect ratio",
+        "output resolution",
+        "generate audio"
+      ],
+      "file": "director-setup.mp4",
+      "poster": "director-setup.poster.webp",
+      "seconds": 21,
+      "featureIds": [
+        "director-tab-script-to-generate"
+      ]
+    },
+    {
+      "id": "director-llm-picker",
+      "title": "Director: the Director LLM picker",
+      "summary": "Open the Director LLM picker and see which models it offers. This account lists only OpenAI, greyed out until a key is added in Settings, so no model can be chosen.",
+      "keywords": [
+        "director llm",
+        "llm picker",
+        "openai key",
+        "model picker"
+      ],
+      "file": "director-llm-picker.mp4",
+      "poster": "director-llm-picker.poster.webp",
+      "seconds": 18,
+      "featureIds": [
+        "director-tab-script-to-generate"
+      ]
+    },
+    {
+      "id": "edit-media-pool",
+      "title": "Edit: the media pool",
+      "summary": "Search, sort, make a folder, rename and move an asset, open the folder and go up, and see the right-click menu with the on-device transcription option. Transcribe is only pointed at; View Transcription needs a finished transcript and is not shown.",
+      "keywords": [
+        "media pool",
+        "rename asset",
+        "move to folder",
+        "sort",
+        "search assets",
+        "folders"
+      ],
+      "file": "edit-media-pool.mp4",
+      "poster": "edit-media-pool.poster.webp",
+      "seconds": 52,
+      "featureIds": [
+        "edit-tab-media-pool-and-viewers"
+      ]
+    },
+    {
+      "id": "edit-sync-audio",
+      "title": "Edit: Sync audio",
+      "summary": "Right-click a clip, open Sync Audio, pick a separate recording, see the waveform match, nudge by a few milliseconds, and choose Replace or Keep (muted) before applying.",
+      "keywords": [
+        "sync audio",
+        "audio offset",
+        "nudge",
+        "replace audio",
+        "keep muted",
+        "waveform"
+      ],
+      "file": "edit-sync-audio.mp4",
+      "poster": "edit-sync-audio.poster.webp",
+      "seconds": 35,
+      "featureIds": [
+        "edit-tab-media-pool-and-viewers"
+      ]
+    },
+    {
+      "id": "edit-batch-sync",
+      "title": "Edit: Create Timeline with Synced Audio",
+      "summary": "Select a video and an audio file in the pool, open Create Timeline with Synced Audio, name it and create the new synced timeline.",
+      "keywords": [
+        "batch sync",
+        "synced audio",
+        "create timeline",
+        "sync audio files"
+      ],
+      "file": "edit-batch-sync.mp4",
+      "poster": "edit-batch-sync.poster.webp",
+      "seconds": 24,
+      "featureIds": [
+        "edit-tab-media-pool-and-viewers"
+      ]
+    },
+    {
+      "id": "edit-mask-tool",
+      "title": "Edit: the mask tool",
+      "summary": "Open the mask tool on a clip, pick a backend, type what to mask, see Add and Remove, and open the cutoff, edge blur and edge feather settings. Preview, Auto and clicking the frame run a model, so they are not pressed and the object list, Accept and the mask result are not shown.",
+      "keywords": [
+        "mask tool",
+        "text prompt",
+        "cutoff",
+        "edge blur",
+        "feather",
+        "src mask"
+      ],
+      "file": "edit-mask-tool.mp4",
+      "poster": "edit-mask-tool.poster.webp",
+      "seconds": 42,
+      "featureIds": [
+        "mask-tool"
+      ]
+    },
+    {
+      "id": "edit-clip-properties",
+      "title": "Edit: clip properties",
+      "summary": "Change speed, opacity, fade in and out, position, scale and rotation, fit, crop and volume for a clip, add a keyframe and clear the keys.",
+      "keywords": [
+        "clip properties",
+        "speed",
+        "opacity",
+        "fade",
+        "transform",
+        "crop",
+        "volume",
+        "keyframe"
+      ],
+      "file": "edit-clip-properties.mp4",
+      "poster": "edit-clip-properties.poster.webp",
+      "seconds": 49,
+      "featureIds": [
+        "clip-properties-panel"
+      ]
+    },
+    {
+      "id": "edit-transitions-zoom",
+      "title": "Edit: transitions and zoom",
+      "summary": "Pick a transition between two clips, set its length and add it, then choose a zoom shape, set its amount and focus, and open Follow subject. Start tracking is not pressed.",
+      "keywords": [
+        "transition",
+        "transition length",
+        "zoom",
+        "zoom amount",
+        "zoom focus",
+        "follow subject"
+      ],
+      "file": "edit-transitions-zoom.mp4",
+      "poster": "edit-transitions-zoom.poster.webp",
+      "seconds": 50,
+      "featureIds": [
+        "clip-properties-panel"
+      ]
+    },
+    {
+      "id": "edit-captions",
+      "title": "Edit: captions on a clip",
+      "summary": "Import an .srt file, edit the cues, choose a caption style, see Add translation (not pressed, it sends text out), save a caption look, import your own font and export the captions as .srt, .vtt and .txt. The clip runs longer than most because it covers the whole Captions section.",
+      "keywords": [
+        "captions",
+        "import srt",
+        "caption style",
+        "caption look",
+        "import font",
+        "export srt",
+        "export vtt"
+      ],
+      "file": "edit-captions.mp4",
+      "poster": "edit-captions.poster.webp",
+      "seconds": 76,
+      "featureIds": [
+        "captions"
+      ]
+    },
+    {
+      "id": "edit-multicam",
+      "title": "Edit: multicam groups",
+      "summary": "Put a second camera on another track, select it, set the switch length, group the cameras, switch between them, and ungroup while keeping the cut. Cut to this camera is not shown.",
+      "keywords": [
+        "multicam",
+        "group cameras",
+        "ungroup",
+        "switch camera",
+        "length"
+      ],
+      "file": "edit-multicam.mp4",
+      "poster": "edit-multicam.poster.webp",
+      "seconds": 34,
+      "featureIds": [
+        "clip-properties-panel"
+      ]
+    },
+    {
+      "id": "edit-packs-health",
+      "title": "Edit: plugin packs, media health and local AI",
+      "summary": "Open the Effects library, show the Extensions tab with its install-from-file and install-from-URL fields (nothing is installed), then Media tools: Media health with Check media and Relink missing, and the Local AI model list. Download is not pressed.",
+      "keywords": [
+        "plugin packs",
+        "extensions",
+        "install pack",
+        "media health",
+        "relink",
+        "local ai",
+        "models"
+      ],
+      "file": "edit-packs-health.mp4",
+      "poster": "edit-packs-health.poster.webp",
+      "seconds": 52,
+      "featureIds": [
+        "library-and-add-to-timeline-browsers"
+      ]
+    },
+    {
+      "id": "edit-track-controls",
+      "title": "Edit: track and timeline controls",
+      "summary": "Rename and colour a track, change track height and the timeline zoom, set In and Out, turn Loop on, clear the range and delete empty tracks.",
+      "keywords": [
+        "rename track",
+        "track color",
+        "track height",
+        "timeline zoom",
+        "in out",
+        "loop",
+        "delete empty tracks"
+      ],
+      "file": "edit-track-controls.mp4",
+      "poster": "edit-track-controls.poster.webp",
+      "seconds": 39,
+      "featureIds": [
+        "tracks"
+      ]
+    },
+    {
+      "id": "edit-overlay-settings",
+      "title": "Edit: overlay settings",
+      "summary": "Add an overlay from the Library and open its settings: start and end, reset position, extend to the end of the video, and delete.",
+      "keywords": [
+        "overlay settings",
+        "start end",
+        "reset position",
+        "extend to end",
+        "delete overlay"
+      ],
+      "file": "edit-overlay-settings.mp4",
+      "poster": "edit-overlay-settings.poster.webp",
+      "seconds": 30,
+      "featureIds": [
+        "overlays-and-interactive-add-ons"
+      ]
+    },
+    {
+      "id": "spaces-sidebar-workflows",
+      "title": "Spaces: spaces list, models panel and workflows",
+      "summary": "Add and rename a space, open the Models panel and search it, click a model to place its node (Run Model is not pressed), save the space as a workflow and load it into a new space.",
+      "keywords": [
+        "spaces",
+        "new space",
+        "rename space",
+        "models panel",
+        "search models",
+        "workflows",
+        "save workflow",
+        "load workflow"
+      ],
+      "file": "spaces-sidebar-workflows.mp4",
+      "poster": "spaces-sidebar-workflows.poster.webp",
+      "seconds": 41,
+      "featureIds": [
+        "spaces-tab-sidebar-and-canvas"
+      ]
     }
   ]
 }
