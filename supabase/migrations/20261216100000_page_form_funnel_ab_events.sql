@@ -1,5 +1,5 @@
 -- ===========================================================================
--- page_form_funnel_ab_events.sql   (ADDITIVE; NOT YET APPLIED, for lead review)
+-- page_form_funnel_ab_events.sql   (ADDITIVE; APPLIED to the live project, 2026-12-17)
 --
 -- Adds six counter-only event kinds to landing_page_events (no field values, no personal data):
 --   form_start, form_submit            form funnel (first field touched / successful submit)

@@ -1,5 +1,5 @@
 -- ===========================================================================
--- outreach_engagement_thumbnail_clicks.sql   (ADDITIVE; NOT YET APPLIED, for lead review)
+-- outreach_engagement_thumbnail_clicks.sql   (ADDITIVE; APPLIED to the live project, 2026-12-17)
 --
 -- Outreach analytics gaps (checklist section 19): thumbnail click tracking, thumbnail comparison, pause and replay counts,
 -- and a date-filterable per-prospect engagement report. Counters and ids only: no personal data, no form contents, no
