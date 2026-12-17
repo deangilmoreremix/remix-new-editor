@@ -165,6 +165,7 @@ import { registerGeneratedVideo } from './supabaseGeneratedVideos'
 import { resolveContentSelection, scopeOfSelection } from './discoveryContent'
 import { clampAssetLimit, clampPageLimit } from './DiscoveryDepthControl'
 import { applyProfileEdits, profileEditKey, upsertEdit, type ProfileEdit } from './profileEdits'
+import { MAX_CLIPS, forgetClipBlob, normalizeClips } from './preview/clipLayers'
 import {
   autoFilledKeysOf,
   businessContentFromResearch,
@@ -1214,6 +1215,10 @@ export type DemoPersonalizeContextValue = {
    /** Adds an animation from the library: over the video, or as an intro/outro for full-frame ones (see preview/libraryAnimations.ts). */
    addLibraryAnimation: (blockId: string, placement?: import('./preview/libraryAnimations').LibraryPlacement) => Promise<void>
    removeLibraryAnimation: (id: string) => void
+   /** Business footage placed inside the video (picture-in-picture, framed window, full-screen cut-in); see preview/clipLayers.ts. */
+   addPreviewClip: (clip: import('./preview/clipLayers').PreviewClip) => boolean
+   updatePreviewClip: (id: string, patch: Partial<Omit<import('./preview/clipLayers').PreviewClip, 'id'>>) => void
+   removePreviewClip: (id: string) => void
    updateLibraryAnimation: (id: string, patch: Partial<Pick<import('./preview/libraryAnimations').LibraryAnimation, 'props' | 'startFrame' | 'durationInFrames' | 'placement'>>) => void
    removePreviewAudio: () => void
    previewAudioError: string | null
@@ -7068,6 +7073,34 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     })
   }, [])
 
+  // Business footage placed inside the video. The file itself lives in this tab only (a blob address); the settings and its website address are saved.
+  const addPreviewClip = useCallback((clip: import('./preview/clipLayers').PreviewClip): boolean => {
+    markSessionStarted()
+    if ((previewSettingsRef.current.clips ?? []).length >= MAX_CLIPS) return false
+    setPreviewSettings((prev) => ((prev.clips ?? []).length >= MAX_CLIPS ? prev : { ...prev, clips: [...(prev.clips ?? []), clip] }))
+    return true
+  }, [markSessionStarted])
+
+  const updatePreviewClip = useCallback((id: string, patch: Partial<Omit<import('./preview/clipLayers').PreviewClip, 'id'>>) => {
+    markSessionStarted()
+    setPreviewSettings((prev) => {
+      const next = normalizeClips((prev.clips ?? []).map((c) => (c.id === id ? { ...c, ...patch } : c)))
+      return next ? { ...prev, clips: next } : prev
+    })
+  }, [markSessionStarted])
+
+  const removePreviewClip = useCallback((id: string) => {
+    markSessionStarted()
+    setPreviewSettings((prev) => {
+      const gone = (prev.clips ?? []).find((c) => c.id === id)
+      if (gone?.url) { forgetClipBlob(gone.url); try { URL.revokeObjectURL(gone.url) } catch { /* already released */ } }
+      const next = (prev.clips ?? []).filter((c) => c.id !== id)
+      const { clips: _dropped, ...rest } = prev
+      void _dropped
+      return next.length ? { ...prev, clips: next } : (rest as typeof prev)
+    })
+  }, [markSessionStarted])
+
   const updateLibraryAnimation = useCallback((id: string, patch: Partial<Pick<import('./preview/libraryAnimations').LibraryAnimation, 'props' | 'startFrame' | 'durationInFrames' | 'placement'>>) => {
     setPreviewSettings((prev) => ({
       ...prev,
@@ -7519,6 +7552,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
      removeAudioTrack,
      addLibraryAnimation,
      removeLibraryAnimation,
+     addPreviewClip,
+     updatePreviewClip,
+     removePreviewClip,
      updateLibraryAnimation,
      removePreviewAudio,
      previewAudioError,

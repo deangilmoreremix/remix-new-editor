@@ -77,6 +77,8 @@ export function businessPreviewInput(ctx: BusinessPreviewContext, plan: Business
     // the same way a layer's text does, so they are left off here instead of showing on a different business.
     captions: undefined,
     libraryAnimations: undefined,
+    // Footage the project's own customer brought in belongs to that customer's video, not to the business being previewed.
+    clips: undefined,
   }
   return buildPreviewInput({ source: ctx.source, previewSettings: settings, previewVideo: ctx.previewVideo, clientForm: clientFormForBusiness(plan, name), assets: libraryForBusiness(prep) })
 }

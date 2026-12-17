@@ -8,6 +8,7 @@
 
 import { brandFontStack, layerWidthFactor, normalizeBrandFonts, type BrandFonts } from '../templates/brandFont'
 import { normalizeLibraryAnimations } from './libraryAnimations'
+import { normalizeClips } from './clipLayers'
 import { normalizeCaptions } from './captions'
 import { normalizeTextStyles } from './textStyles'
 import { normalizeAudioTracks, normalizeVideoVolume } from './audioMix'
@@ -1421,6 +1422,8 @@ export function normalizePreviewSettings(raw: unknown): PersonalizationPreviewSe
   if (audioTracks) out.audioTracks = audioTracks
   const libraryAnimations = normalizeLibraryAnimations(raw.libraryAnimations)
   if (libraryAnimations) out.libraryAnimations = libraryAnimations
+  const clips = normalizeClips(raw.clips)
+  if (clips) out.clips = clips
   const videoVolume = normalizeVideoVolume(raw.videoVolume)
   if (videoVolume !== undefined) out.videoVolume = videoVolume
   if (raw.videoMuted === true) out.videoMuted = true

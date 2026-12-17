@@ -102,3 +102,45 @@ export function probeVideo(url: string, opts: { timeoutMs?: number; create?: () 
     el.src = url
   })
 }
+
+export interface DecodeCheck {
+  /** The browser said it can decode this size at a normal frame rate. Null when it could not say. */
+  supported: boolean | null
+  /** The browser expects playback to be smooth. Null when it could not say. */
+  smooth: boolean | null
+  /** A plain explanation, empty when nothing needs saying. */
+  message: string
+}
+
+/** The container this address most likely is, from its ending: a guess only, used to ask the browser the right question. */
+const containerFor = (url: string): { type: string; codec: string } => {
+  const path = (() => { try { return new URL(url, 'https://x.invalid').pathname.toLowerCase() } catch { return url.toLowerCase() } })()
+  if (path.endsWith('.webm')) return { type: 'video/webm', codec: 'vp09.00.10.08' }
+  if (path.endsWith('.mov')) return { type: 'video/mp4', codec: 'avc1.640028' }
+  return { type: 'video/mp4', codec: 'avc1.640028' }
+}
+
+/**
+ * Asks the browser (Media Capabilities) whether it can decode a video of this size, and whether it should play smoothly, before the footage is
+ * used. It is advice, not a gate: a clip the browser already played (`probeVideo`) is usable either way. Without the API nothing is claimed.
+ */
+export async function checkDecoding(
+  url: string,
+  size: { width?: number; height?: number; durationSeconds?: number },
+  opts: { capabilities?: Pick<MediaCapabilities, 'decodingInfo'> | null } = {},
+): Promise<DecodeCheck> {
+  const caps = opts.capabilities === undefined ? (typeof navigator !== 'undefined' ? (navigator as Navigator & { mediaCapabilities?: MediaCapabilities }).mediaCapabilities ?? null : null) : opts.capabilities
+  if (!caps || typeof caps.decodingInfo !== 'function' || !size.width || !size.height) return { supported: null, smooth: null, message: '' }
+  const { type, codec } = containerFor(url)
+  try {
+    const info = await caps.decodingInfo({
+      type: 'file',
+      video: { contentType: `${type}; codecs="${codec}"`, width: size.width, height: size.height, bitrate: Math.max(500_000, Math.round(size.width * size.height * 3)), framerate: 30 },
+    })
+    if (!info.supported) return { supported: false, smooth: false, message: `This browser reports it cannot decode a ${size.width}×${size.height} video of this kind, so it may not play here.` }
+    if (!info.smooth) return { supported: true, smooth: false, message: `This ${size.width}×${size.height} video may play unevenly in the preview on this device. The exported file is not affected.` }
+    return { supported: true, smooth: true, message: '' }
+  } catch {
+    return { supported: null, smooth: null, message: '' }
+  }
+}

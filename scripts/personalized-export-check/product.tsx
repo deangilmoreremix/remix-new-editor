@@ -1,15 +1,20 @@
 // Built by scripts/check-product-export.mts. Carries a saved worker response through the app's own plan -> apply -> preview-input -> export path for one chosen product or service.
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import { Player, type PlayerRef } from '@remotion/player'
 import { exportPersonalizedVideo } from '@ohb/shared/personalization/webExport'
-import { createDefaultPreviewSettings, createLayoutLayers } from '@ohb/shared/personalization/preview/presets'
+import { PersonalizationComposition } from '@ohb/shared/personalization/preview/PersonalizationComposition'
+import { createDefaultPreviewSettings, createLayoutLayers, totalDurationInFrames } from '@ohb/shared/personalization/preview/presets'
 import { buildPlan } from '@ohb/shared/personalization/personalizationPlan'
 import { deriveVideoRoles } from '@ohb/shared/personalization/roleSuggestions'
 import { applyPlanItems } from '@ohb/shared/personalization/planApply'
 import { buildPreviewInput } from '@ohb/shared/personalization/guided/buildPreviewInput'
 import { recommendVideo } from '@ohb/shared/personalization/discoveredVideos'
 import { discoveredVariables } from '@ohb/shared/personalization/profileSuggestions'
+import { newClip, normalizeClips } from '@ohb/shared/personalization/preview/clipLayers'
 import { sanitizeProfile } from '@ohb/shared/personalization/savedProfile'
 
-;(window as any).runProduct = async (opts: { found: { assets: any[]; profile: any }; pick: { kind: 'product' | 'service'; name: string }; noBrandFont?: boolean }) => {
+;(window as any).runProduct = async (opts: { found: { assets: any[]; profile: any }; pick: { kind: 'product' | 'service'; name: string }; noBrandFont?: boolean; clips?: Array<{ mediaUrl: string; mode: 'pip' | 'window' | 'broll'; corner?: string; sizePct?: number; startSec: number; durationSec: number; volume?: number }>; previewFrame?: number }) => {
   const { pick } = opts
   // The saved-profile cleaning the modal applies, run here because this page is bundled with the app's own path aliases.
   const found = { assets: opts.found.assets, profile: sanitizeProfile(opts.found.profile) as any }
@@ -55,8 +60,30 @@ import { sanitizeProfile } from '@ohb/shared/personalization/savedProfile'
   }
   const rec = recommendVideo(found.profile, pick.name)
   const videoUrl = rec.video?.url ?? new URL('/src.mp4', location.href).href
-  const settings = { ...base, layers: st.layers, brandColors: { ...base.brandColors, ...st.colors }, showEndCard: st.endCard, brandFonts: opts.noBrandFont ? undefined : st.fonts }
+  // Footage placed inside the video: each clip is fetched, held as a blob the way the modal holds a brought-in file, and handed to the settings through the app's own helpers.
+  const placed = []
+  for (const [i, c] of (opts.clips ?? []).entries()) {
+    const blob = await (await fetch(c.mediaUrl)).blob()
+    const clip = newClip({ id: 'clip' + i, mediaUrl: c.mediaUrl, url: URL.createObjectURL(blob), title: 'Clip ' + i, mode: c.mode, aspect: 16 / 9 })
+    placed.push({ ...clip, startSec: c.startSec, durationSec: c.durationSec, ...(c.corner ? { corner: c.corner as never } : {}), ...(c.sizePct ? { sizePct: c.sizePct } : {}), ...(c.volume !== undefined ? { volume: c.volume } : {}) })
+  }
+  const settings = { ...base, clips: placed.length ? normalizeClips(placed) : undefined, layers: st.layers, brandColors: { ...base.brandColors, ...st.colors }, showEndCard: st.endCard, brandFonts: opts.noBrandFont ? undefined : st.fonts }
   const built = buildPreviewInput({ source: null, previewSettings: settings as any, previewVideo: { url: videoUrl, poster: null, title: rec.video?.title ?? 'Source video', kind: 'uploaded' } as any, clientForm: st.form as any, assets: lib })
+  // Preview mode: draw the very same input in the browser preview (the Remotion Player the modal uses), paused on one frame, instead of exporting it.
+  if (typeof opts.previewFrame === 'number') {
+    const sset = built.settings as any
+    const W = sset.width, H = sset.height, fps = sset.fps || 30, dur = Math.max(1, totalDurationInFrames(sset))
+    document.body.style.margin = '0'
+    const host = document.createElement('div'); host.id = 'pz-preview'; host.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;background:#000;overflow:hidden;z-index:99999`; document.body.appendChild(host)
+    const ref = React.createRef<PlayerRef>()
+    const Comp = PersonalizationComposition as unknown as React.ComponentType<Record<string, unknown>>
+    createRoot(host).render(React.createElement(Player as any, { ref, component: Comp, inputProps: built, durationInFrames: dur, compositionWidth: W, compositionHeight: H, fps, style: { width: W, height: H }, controls: false, clickToPlay: false, initiallyMuted: true, initialFrame: opts.previewFrame, acknowledgeRemotionLicense: true }))
+    await new Promise((r) => setTimeout(r, 1500)); ref.current?.pause(); ref.current?.seekTo(opts.previewFrame)
+    // Wait until every <video> in the preview has loaded and drawn the frame it was asked for.
+    for (let i = 0; i < 60; i++) { const vs = Array.from(host.querySelectorAll('video')) as HTMLVideoElement[]; if (vs.every((v) => v.readyState >= 2 && !v.seeking)) break; await new Promise((r) => setTimeout(r, 250)) }
+    await new Promise((r) => setTimeout(r, 1200))
+    return { ok: true, preview: true, W, H, videos: host.querySelectorAll('video').length }
+  }
   const r = await exportPersonalizedVideo({ inputProps: built as any })
   const record = {
     applied: applied.applied, failed: applied.failed, form: st.form, layerTexts: Object.fromEntries(st.layers.filter((l) => l.text).map((l) => [l.kind, l.text])), colors: st.colors, fonts: st.fonts ?? null,

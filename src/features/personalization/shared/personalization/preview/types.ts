@@ -203,6 +203,8 @@ export interface PersonalizationPreviewSettings {
   audioTracks?: import('./audioMix').AudioTrack[]
   /** Animations from the Timeline Editor's library, drawn over the video by the timeline's engine (see libraryAnimations.ts). */
   libraryAnimations?: import('./libraryAnimations').LibraryAnimation[]
+  /** Business footage placed inside the video beside the source footage: picture-in-picture, a framed window or a full-screen cut-in (see clipLayers.ts). */
+  clips?: import('./clipLayers').PreviewClip[]
   videoVolume?: number
   /**
    * Where the footage is anchored when the frame is narrower than the video (0..1 from the left/top; default centre).

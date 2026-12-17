@@ -1,0 +1,41 @@
+{
+  "checkedAt": "2026-12-17T10:01:56.124Z",
+  "runtime": "headless Chromium via Playwright; preview = Remotion Player paused on one frame (z-index stacking); export = exportPersonalizedVideo (Remotion web renderer, WebCodecs, drawing-order stacking); frames compared at 480x270 grey; generated flat-colour fixtures; component-level, not a customer export",
+  "failed": 0,
+  "results": {
+    "service-no-clips": {
+      "atSeconds": 1,
+      "meanAbsGreyDifference": 0.44,
+      "shareOfPixelsClearlyDifferent": 0
+    },
+    "service-pip": {
+      "atSeconds": 1.5,
+      "meanAbsGreyDifference": 0.54,
+      "shareOfPixelsClearlyDifferent": 0
+    },
+    "service-cut-in": {
+      "atSeconds": 1.5,
+      "meanAbsGreyDifference": 1.72,
+      "shareOfPixelsClearlyDifferent": 0
+    },
+    "product-showcase": {
+      "atSeconds": 2,
+      "meanAbsGreyDifference": 2.04,
+      "shareOfPixelsClearlyDifferent": 0.0002
+    }
+  },
+  "checks": [
+    "ok   service-no-clips: the preview drew the frame at 1 s (1920x1080)",
+    "ok   service-no-clips: mean grey difference between preview and export is 0.44 (limit 4)",
+    "ok   service-no-clips: 0.00% of pixels differ clearly (limit 1%)",
+    "ok   service-pip: the preview drew the frame at 1.5 s (1920x1080)",
+    "ok   service-pip: mean grey difference between preview and export is 0.54 (limit 4)",
+    "ok   service-pip: 0.00% of pixels differ clearly (limit 1%)",
+    "ok   service-cut-in: the preview drew the frame at 1.5 s (1920x1080)",
+    "ok   service-cut-in: mean grey difference between preview and export is 1.72 (limit 4)",
+    "ok   service-cut-in: 0.00% of pixels differ clearly (limit 1%)",
+    "ok   product-showcase: the preview drew the frame at 2 s (1920x1080)",
+    "ok   product-showcase: mean grey difference between preview and export is 2.04 (limit 4)",
+    "ok   product-showcase: 0.02% of pixels differ clearly (limit 1%)"
+  ]
+}

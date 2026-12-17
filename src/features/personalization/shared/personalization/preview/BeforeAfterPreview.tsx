@@ -162,6 +162,7 @@ export function buildBeforeInputProps(inputProps: PreviewInputProps, beforeVideo
       captions: undefined,
       // ...and none of the library animations (overlays, intros, outros) either.
       libraryAnimations: undefined,
+      clips: undefined,
     },
   }
   // Guard: the comparison is only honest when both panes show one source —

@@ -1150,25 +1150,43 @@
         "website-video-discovery"
       ],
       "ohbSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "src/shared/personalization/preview/clipLayers.ts",
+        "src/shared/personalization/preview/ClipLayers.tsx",
+        "src/shared/personalization/guided/ClipsPanel.tsx"
       ],
       "rneSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "src/features/personalization/shared/personalization/preview/clipLayers.ts",
+        "src/features/personalization/shared/personalization/preview/ClipLayers.tsx",
+        "src/features/personalization/shared/personalization/guided/ClipsPanel.tsx"
       ],
-      "uiLocation": "Found content, Services & offers (videos)",
+      "uiLocation": "Found content > Videos tab: direct files can be brought in as source footage, a picture-in-picture, a window or a full-frame cut-in after the person confirms the rights; embeds stay reference-only",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
       "engineReused": "extract_business_profile",
       "implementation": "implemented_connected",
-      "verification": "behavior_tested",
-      "acceptanceCriteria": "Video files and YouTube/Vimeo embeds are collected without tracking parameters.",
+      "verification": "export_verified",
+      "acceptanceCriteria": "Video files and YouTube/Vimeo embeds are collected without tracking parameters; a brought-in clip shows in the box its placement defines, only while its time window runs, and the same frame is stacked the same way in the preview and in the exported file.",
       "behaviorTest": [
-        "services/scrapling-worker/tests/test_extraction_gaps.py::test_youtube_and_vimeo_embeds_are_collected_without_tracking_params"
+        "services/scrapling-worker/tests/test_extraction_gaps.py::test_youtube_and_vimeo_embeds_are_collected_without_tracking_params",
+        "src/features/personalization/shared/personalization/__tests__/clipLayers.test.ts::a picture-in-picture inset sits in its corner, inside the margin, in 16:9",
+        "src/features/personalization/shared/personalization/guided/__tests__/footageClips.test.tsx::shows what the browser says about decoding it, and nothing when it is fine",
+        "src/features/personalization/shared/personalization/guided/__tests__/footageClips.test.tsx::lists workshop and other business footage, not product demonstrations or promotions",
+        "src/features/personalization/shared/personalization/guided/__tests__/footageClips.test.tsx::every control changes the clip through the provider, and Remove takes it out"
       ],
       "entryPoint": [
-        "videos"
+        "videos",
+        "clipBox",
+        "DiscoveredVideosPanel"
       ],
-      "runtimeEvidence": [],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/footage/footage-export-check.json",
+        "docs/personalization/evidence/footage/pip-1.5s.png",
+        "docs/personalization/evidence/footage/window-1.5s.png",
+        "docs/personalization/evidence/footage/broll-1.5s.png",
+        "docs/personalization/evidence/footage/two-clips-1.5s.png"
+      ],
       "blocker": null,
       "lastVerifiedCommit": "f6097238"
     },
@@ -12393,7 +12411,7 @@
       "engineReused": "Existing Personalization Modal",
       "implementation": "implemented_connected",
       "verification": "export_verified",
-      "acceptanceCriteria": null,
+      "acceptanceCriteria": ". The browser preview and the exported frame at the same instant agree: mean grey difference under 4 and under 1% of pixels clearly different, with and without footage clips.",
       "behaviorTest": [
         "src/shared/personalization/__tests__/fontWidth.test.ts::placement boxes match the drawn box"
       ],
@@ -12403,7 +12421,11 @@
       ],
       "runtimeEvidence": [
         "docs/personalization/evidence/font-export-check.txt",
-        "docs/personalization/evidence/personalized-export.json"
+        "docs/personalization/evidence/personalized-export.json",
+        "docs/personalization/evidence/preview-vs-export/preview-vs-export-check.json",
+        "docs/personalization/evidence/preview-vs-export/service-cut-in-side-by-side.png",
+        "docs/personalization/evidence/preview-vs-export/service-pip-side-by-side.png",
+        "docs/personalization/evidence/preview-vs-export/product-showcase-side-by-side.png"
       ],
       "blocker": "Proved for brand fonts on a canvas encoded to WebM, not for the full composition through the app's own export.",
       "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"

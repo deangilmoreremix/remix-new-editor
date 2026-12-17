@@ -1,0 +1,24 @@
+{
+  "checkedAt": "2026-12-17T10:02:56.150Z",
+  "runtime": "headless Chromium via Playwright; app code: newClip/normalizeClips, buildPreviewInput, exportPersonalizedVideo (Remotion web renderer, WebCodecs); clips are generated flat-colour files; component-level, not a customer export",
+  "failed": 0,
+  "results": [
+    "ok   no clips: the frame at 1.5 s has no orange (1920x1080)",
+    "ok   pip: inside its bottom-right box (1295,707 576x324) the clip shows at 1.5 s",
+    "ok   pip: before its start (0.4 s) the same spot shows the underlying video",
+    "ok   pip: after its end (2.6 s) the same spot shows the underlying video",
+    "ok   pip: the top-left of the frame is not covered",
+    "ok   pip: the top-centre of the frame is not covered",
+    "ok   pip: where the inset overlaps the service photo, the clip is on top (255,133,1)",
+    "ok   window: the centred window (1190x669) shows the clip at 1.5 s",
+    "ok   window: not before it starts",
+    "ok   window: the frame corner outside the window is not covered",
+    "ok   cut-in: at 1.5 s the clip fills the open areas of the frame (all four corners, the lower middle, the top middle)",
+    "ok   cut-in: the business logo is still drawn on top of the clip (231,231,231)",
+    "ok   cut-in: the service photo is still drawn on top of the clip (253,255,0)",
+    "ok   cut-in: the video comes back before and after it",
+    "ok   two clips: the orange one is in the top-left corner",
+    "ok   two clips: the blue one is in the bottom-right corner",
+    "ok   two clips: neither colour leaks into the other corner"
+  ]
+}

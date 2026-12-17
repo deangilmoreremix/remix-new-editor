@@ -10,15 +10,17 @@ import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { firstFeaturedItem, usePlanSelection } from '../planUiStore'
 import type { BeamBusinessProfile } from '../beamProfileContent'
 import { approvalFor, discoveredVideos, recommendVideo, videoFit, videosForSelection, type DiscoveredVideo, type VideoPurpose } from '../discoveredVideos'
-import { importVideo, probeVideo, type VideoProbe } from '../videoImport'
+import { checkDecoding, importVideo, probeVideo, type DecodeCheck, type VideoProbe } from '../videoImport'
+import { CLIP_MODE_HINT, CLIP_MODE_LABEL, MAX_CLIPS, newClip, registerClipBlob, type ClipMode, type PreviewClip } from '../preview/clipLayers'
+import { ClipsPanel } from './ClipsPanel'
 import { C, labelStyle } from './tokens'
 import { displayHost } from '../displayUrl'
 import { FoundEmpty, FoundGroup } from './FoundRows'
 
-type Filter = 'suggested' | 'all' | VideoPurpose
+type Filter = 'suggested' | 'all' | 'background' | VideoPurpose
 const FILTERS: Array<{ id: Filter; label: string }> = [
   { id: 'suggested', label: 'For this video' }, { id: 'all', label: 'All' }, { id: 'product_demo', label: 'Product demos' },
-  { id: 'service_demo', label: 'Service demos' }, { id: 'promotional', label: 'Promotional' },
+  { id: 'service_demo', label: 'Service demos' }, { id: 'promotional', label: 'Promotional' }, { id: 'background', label: 'Background footage' },
 ]
 const PURPOSE_LABEL: Record<VideoPurpose, string> = {
   product_demo: 'Product demonstration', service_demo: 'Service demonstration', promotional: 'Promotional', facility: 'Facility', testimonial: 'Testimonial', other: 'Video',
@@ -32,7 +34,7 @@ const btn = (on = false, disabled = false) => ({
 
 export function DiscoveredVideosPanel({ profile }: { profile: BeamBusinessProfile }) {
   const ctx = useDemoPersonalize() as ReturnType<typeof useDemoPersonalize> & { fitPreviewToVideo?: (url: string, fallback?: { durationSec?: number; aspectRatio?: string }) => void }
-  const { clientForm, previewVideo, setPreviewVideo, approvedFootage, setApprovedFootage, previewSettings } = ctx
+  const { clientForm, previewVideo, setPreviewVideo, approvedFootage, setApprovedFootage, previewSettings, addPreviewClip, updatePreviewClip, removePreviewClip } = ctx
   const all = useMemo(() => discoveredVideos(profile), [profile])
   // The item this video is about: what the customer featured, else the form's value. One clip is recommended, so the first featured item.
   const [featured] = usePlanSelection()
@@ -43,6 +45,8 @@ export function DiscoveredVideosPanel({ profile }: { profile: BeamBusinessProfil
   const [open, setOpen] = useState<string | null>(null)
   const [rights, setRights] = useState<Record<string, boolean>>({})
   const [probes, setProbes] = useState<Record<string, VideoProbe>>({})
+  const [decodes, setDecodes] = useState<Record<string, DecodeCheck>>({})
+  const [clipBusy, setClipBusy] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [message, setMessage] = useState<{ id: string; text: string } | null>(null)
   const importedUrl = useRef<string | null>(null)
@@ -57,6 +61,8 @@ export function DiscoveredVideosPanel({ profile }: { profile: BeamBusinessProfil
   const shown = useMemo(() => {
     if (filter === 'suggested') return [...selection.own, ...selection.general]
     if (filter === 'all') return all
+    // Footage of the business's premises and general scenes: it suits behind or beside a message better than as the demonstration of one item.
+    if (filter === 'background') return all.filter((v) => v.purpose === 'facility' || v.purpose === 'other')
     return all.filter((v) => v.purpose === filter)
   }, [all, filter, selection])
 
@@ -77,7 +83,41 @@ export function DiscoveredVideosPanel({ profile }: { profile: BeamBusinessProfil
     ctx.fitPreviewToVideo?.(r.objectUrl, { durationSec: probe.durationSeconds, aspectRatio: probe.width && probe.height ? `${probe.width}:${probe.height}` : undefined })
     setApprovedFootage(approvalFor(v, probe))
     setProbes((p) => ({ ...p, [v.id]: probe }))
+    void checkDecoding(v.url, { width: probe.width, height: probe.height, durationSeconds: probe.durationSeconds }).then((d) => setDecodes((x) => ({ ...x, [v.id]: d })))
     setBusy(null)
+  }
+
+  const videoSeconds = previewSettings?.fps && previewSettings?.durationInFrames ? previewSettings.durationInFrames / previewSettings.fps : undefined
+  const clips = previewSettings?.clips ?? []
+
+  /** Brings a file in and places it inside the video as a picture-in-picture inset, a framed window or a full-screen cut-in. */
+  const bringInClip = async (v: DiscoveredVideo, mode: ClipMode) => {
+    if (!v.importEligible || !rights[v.id]) return
+    if (clips.length >= MAX_CLIPS) { setMessage({ id: v.id, text: `A video holds up to ${MAX_CLIPS} clips. Remove one first.` }); return }
+    setMessage(null); setBusy(v.id)
+    abort.current?.abort(); abort.current = new AbortController()
+    const r = await importVideo(v.url, { signal: abort.current.signal })
+    if (!r.ok) { setBusy(null); if (r.reason !== 'aborted') setMessage({ id: v.id, text: r.message }); return }
+    const probe = await probeVideo(r.objectUrl)
+    if (!probe.playable) { URL.revokeObjectURL(r.objectUrl); setBusy(null); setMessage({ id: v.id, text: probe.message ?? 'This browser cannot play this video.' }); return }
+    const clip = newClip({
+      id: `clip-${v.id}-${Date.now().toString(36)}`, mediaUrl: v.url, url: r.objectUrl, title: v.title, sourceUrl: v.sourceUrl, videoId: v.id, mode,
+      aspect: compAspect, videoSeconds, clipSeconds: probe.durationSeconds,
+    })
+    if (!addPreviewClip?.(clip)) { URL.revokeObjectURL(r.objectUrl); setBusy(null); setMessage({ id: v.id, text: `A video holds up to ${MAX_CLIPS} clips. Remove one first.` }); return }
+    setProbes((p) => ({ ...p, [v.id]: probe }))
+    void checkDecoding(v.url, { width: probe.width, height: probe.height, durationSeconds: probe.durationSeconds }).then((d) => setDecodes((x) => ({ ...x, [v.id]: d })))
+    setBusy(null)
+  }
+
+  /** After a reload the clip's settings are saved but its file is not loaded: bring it in again from its website address. */
+  const bringClipBack = async (c: PreviewClip) => {
+    setClipBusy(c.id)
+    const r = await importVideo(c.mediaUrl)
+    if (!r.ok) { setClipBusy(null); setMessage({ id: c.videoId ?? c.id, text: r.message }); return }
+    registerClipBlob(r.objectUrl)
+    updatePreviewClip?.(c.id, { url: r.objectUrl })
+    setClipBusy(null)
   }
 
   const remove = () => {
@@ -104,6 +144,8 @@ export function DiscoveredVideosPanel({ profile }: { profile: BeamBusinessProfil
           </div>
         </div>
       )}
+
+      <ClipsPanel clips={clips} videoSeconds={videoSeconds} busyId={clipBusy} onChange={(id, patch) => updatePreviewClip?.(id, patch)} onRemove={(id) => removePreviewClip?.(id)} onBringBack={(c) => void bringClipBack(c)} />
 
       <div style={{ marginTop: 14, display: 'flex', gap: 6, flexWrap: 'wrap' }} role="tablist" aria-label="Video filter">
         {FILTERS.map((f) => (
@@ -161,8 +203,14 @@ export function DiscoveredVideosPanel({ profile }: { profile: BeamBusinessProfil
                   <button type="button" data-testid="video-use" disabled={!rights[v.id] || busy !== null} onClick={() => void bringIn(v)} style={btn(true, !rights[v.id] || busy !== null)}>
                     {busy === v.id ? 'Bringing in…' : approvedFootage?.videoId === v.id && inUse ? 'In use' : 'Use as source footage'}
                   </button>
+                  {(['pip', 'window', 'broll'] as ClipMode[]).map((m) => (
+                    <button key={m} type="button" data-testid={`video-add-${m}`} disabled={!rights[v.id] || busy !== null || !addPreviewClip} title={CLIP_MODE_HINT[m]} onClick={() => void bringInClip(v, m)} style={btn(false, !rights[v.id] || busy !== null || !addPreviewClip)}>
+                      Add as {CLIP_MODE_LABEL[m].toLowerCase()}
+                    </button>
+                  ))}
                 </div>
               )}
+              {decodes[v.id]?.message && <div data-testid="video-decode-note" style={{ fontSize: 12, color: decodes[v.id].supported === false ? C.danger : C.muted, marginTop: 6, lineHeight: 1.5 }}>{decodes[v.id].message}</div>}
               {message?.id === v.id && <div data-testid="video-import-error" role="alert" style={{ fontSize: 12, color: C.danger, marginTop: 8, lineHeight: 1.5 }}>{message.text}</div>}
             </li>
           )
