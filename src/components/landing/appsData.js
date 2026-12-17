@@ -26,7 +26,8 @@ const BLURBS = {
   "templates": "Start faster with prebuilt creative templates for ads, thumbnails, products, social posts, cinematic shots, VFX, and more.",
   "library": "Store, organize, reuse, and manage generated assets, projects, videos, images, templates, and campaign materials.",
   "lipsync": "Generate accurate lip sync for any video, character, or avatar in any language for natural-looking dubbed content.",
-  "video-agent": "Automate video creation with AI agents that handle editing, effects, voiceovers, and publishing from a single prompt."
+  "video-agent": "Automate video creation with AI agents that handle editing, effects, voiceovers, and publishing from a single prompt.",
+  "smartreports": "Audit any local business website, scan a market for competitors and gaps, and hand clients a report as Word, PowerPoint, Excel or a short video."
 };
 
 const ICONS = {
@@ -34,7 +35,7 @@ const ICONS = {
   video: '🎬', cinema: '🎥', templates: '📁', 'cinema-template': '🎞️', storyboard: '📋', animate: '🌀', effects: '🎭',
   'ai-vfx': '✨', videotools: '🔧', audio: '🎵', lipsync: '👄', avatar: '👤', character: '🧑', influencer: '🌟',
   zackd: '🧊', 'video-agent': '🤖', 'motion-director': '🎯', director: '🎬', timeline: '⏱️', workbench: '🧪',
-  personalizer: '💌', outreach: '📨', smartwarmupai: '🔥', agentsdr: '🎯', 'website-builder': '🌐', viral: '📈', 'media-hub': '⬇️',
+  personalizer: '💌', outreach: '📨', smartwarmupai: '🔥', smartreports: '📊', agentsdr: '🎯', 'website-builder': '🌐', viral: '📈', 'media-hub': '⬇️',
   library: '📚', 'content-library': '🗂️',
 };
 

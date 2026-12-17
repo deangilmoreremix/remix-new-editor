@@ -12,11 +12,11 @@ const { getGuideOverview, getGuideFeatures, guideSlugs } = await import('../guid
 const pub = (p) => join(process.cwd(), 'public', p);
 const onDisk = (p) => existsSync(pub(p)) || existsSync(pub(`${p}.png`));
 
-describe('studio directory (the 42)', () => {
-  it('has exactly 42 unique studios, every one a known route', () => {
-    expect(STUDIO_DIRECTORY).toHaveLength(42);
-    expect(STUDIO_IDS).toHaveLength(42);
-    expect(new Set(STUDIO_DIRECTORY.map((s) => s.id)).size).toBe(42);
+describe('studio directory (the 43)', () => {
+  it('has exactly 43 unique studios, every one a known route', () => {
+    expect(STUDIO_DIRECTORY).toHaveLength(43);
+    expect(STUDIO_IDS).toHaveLength(43);
+    expect(new Set(STUDIO_DIRECTORY.map((s) => s.id)).size).toBe(43);
     for (const s of STUDIO_DIRECTORY) expect(STUDIO_ROUTES[s.id], `${s.id} has a route`).toBeTruthy();
   });
   it('contains every side-menu item except Apps, whatever the menu groups are called, plus the studios that are not in the menu', () => {
@@ -38,7 +38,7 @@ describe('studio directory (the 42)', () => {
   });
   it('uses the guide screenshot for the studios that have one, and the thumbnail for the other two', () => {
     const noGuide = STUDIO_DIRECTORY.filter((s) => !s.slug).map((s) => s.id).sort();
-    expect(noGuide).toEqual(['website-builder']);
+    expect(noGuide).toEqual(['smartreports', 'website-builder']);
     for (const s of STUDIO_DIRECTORY.filter((x) => x.slug)) expect(s.image, s.id).toBe(`/guides/${s.slug}/overview.webp`);
     for (const id of noGuide) expect(getStudio(id).image).toBe(getStudio(id).fallback);
   });
