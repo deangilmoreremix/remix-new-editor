@@ -20,6 +20,7 @@ import { SmartSalesAcademy } from './SmartSalesAcademy.js';
 import { SmartSalesPracticeLibrary } from './SmartSalesPracticeLibrary.js';
 import { installSmartSalesKeySync } from '../lib/smartsalesKeySync.js';
 import { peekBriefing } from '../lib/smartsales/briefing.ts';
+import { HOSTED_GROUPS, HOSTED_VIEWS, hostedUrl } from '../lib/smartsales/hostedRoutes.ts';
 import './SmartSales/smartsales-theme.css';
 
 // Sidebar icons (Lucide, ISC licence), the same set the OpenHiggsBolt studio uses, drawn as inline SVG so the page needs no icon package.
@@ -136,6 +137,17 @@ const STYLE = `
 .ssai-bar [data-smartsales-status]{flex:1;min-width:0}
 .ssai-act{padding:4px 11px;border:1px solid #d9ff00;border-radius:8px;color:#d9ff00;font-weight:600;font-size:12.5px}
 .ssai-act:disabled{opacity:.5;cursor:default}
+.ssai-act[aria-pressed="true"]{background:#141414}
+/* One sidebar: with the hosted app open it brings its own original one, so the studio's can step aside (Full workspace). */
+.ssai[data-workspace="true"] .ssai-side{display:none}
+.ssai-screens{position:relative}
+.ssai-screens summary{list-style:none;cursor:pointer}
+.ssai-screens summary::-webkit-details-marker{display:none}
+.ssai-screens-menu{position:absolute;left:0;top:calc(100% + 4px);z-index:30;width:224px;max-width:calc(100vw - 32px);max-height:70vh;overflow-y:auto;background:#0a0a0a;border:1px solid #27272a;border-radius:10px;padding:8px}
+@media (min-width:640px){.ssai-screens-menu{left:auto;right:0}}
+.ssai-screens-menu p{margin:6px 8px 2px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8a8a94;font-weight:600}
+.ssai-screens-menu button{display:block;width:100%;padding:5px 8px;border-radius:6px;color:#a1a1aa;font-size:12.5px}
+.ssai-screens-menu button:hover,.ssai-screens-menu button[aria-current="page"]{background:#141414;color:#fafafa}
 .ssai-spin{width:10px;height:10px;border:2px solid #52525b;border-top-color:#d9ff00;border-radius:50%;animation:ssai-spin .9s linear infinite}
 @media (prefers-reduced-motion: reduce){.ssai-spin{animation:none;border-top-color:#d9ff00}}
 @keyframes ssai-spin{to{transform:rotate(360deg)}}
@@ -333,9 +345,22 @@ export function SmartSalesPage() {
   const stopHelp = watchSmartSalesHelp(root);
 
   let activeTab = 'free';
+  let workspaceOn = false;
+  let workspaceTouched = false; // once the customer picks, never override it
+  let frameLoaded = false;
+  // The studio sidebar steps aside only while the hosted app is open and its tab is showing.
+  const syncWorkspace = () => {
+    const live = frameLoaded && !!iframe;
+    root.dataset.workspace = String(live && workspaceOn && activeTab === 'practice');
+    workspaceBtn.hidden = !live;
+    screens.hidden = !live;
+    workspaceBtn.textContent = workspaceOn ? 'Show studio menu' : 'Full workspace';
+    workspaceBtn.setAttribute('aria-pressed', String(workspaceOn));
+  };
   const showTab = (id) => {
     if (!panels[id]) return;
     activeTab = id;
+    syncWorkspace();
     if (LOCAL_TABS.has(id)) ensureLocal(id);
     // Lazy backend: the hosted app (and its pod) is only woken when the customer opens the Advanced AI tab.
     if (id === 'practice' && started && !iframe && !inFlight && !isLocked(smartsalesAccess(clerkNow()))) start();
@@ -396,9 +421,47 @@ export function SmartSalesPage() {
   retry.hidden = true;
   retry.setAttribute('data-smartsales-retry', '');
   const fullscreen = el('button', 'ssai-act', 'Fullscreen');
+  fullscreen.setAttribute('aria-pressed', 'false');
+  const onFullscreenChange = () => {
+    const on = document.fullscreenElement === root;
+    fullscreen.textContent = on ? 'Exit fullscreen' : 'Fullscreen';
+    fullscreen.setAttribute('aria-pressed', String(on));
+  };
   fullscreen.type = 'button';
   fullscreen.setAttribute('data-smartsales-fullscreen', '');
-  bar.append(spin, status, retry, fullscreen);
+  const workspaceBtn = el('button', 'ssai-act', 'Full workspace');
+  workspaceBtn.type = 'button';
+  workspaceBtn.setAttribute('aria-pressed', 'false');
+  workspaceBtn.setAttribute('data-smartsales-workspace', '');
+  workspaceBtn.hidden = true;
+  const screens = el('details', 'ssai-screens');
+  screens.setAttribute('data-smartsales-screens', '');
+  screens.hidden = true;
+  const screensSummary = el('summary', 'ssai-act', 'All screens');
+  const screensMenu = el('div', 'ssai-screens-menu');
+  screensMenu.setAttribute('role', 'group');
+  screensMenu.setAttribute('aria-label', 'SmartSales AI screens');
+  for (const g of HOSTED_GROUPS) {
+    const label = el('p', '', g.label);
+    screensMenu.append(label);
+    for (const v of HOSTED_VIEWS.filter((x) => x.group === g.id)) {
+      const b = el('button', '', v.label);
+      b.type = 'button';
+      b.title = v.help + (v.manager ? ' Needs a manager account in your workspace.' : '');
+      b.setAttribute('data-hosted-view', v.id);
+      b.addEventListener('click', () => {
+        screens.removeAttribute('open');
+        const target = hostedUrl(frameOrigin, v.id);
+        if (!iframe || !target) return;
+        screensMenu.querySelectorAll('[aria-current]').forEach((n) => n.removeAttribute('aria-current'));
+        b.setAttribute('aria-current', 'page');
+        iframe.src = target;
+      });
+      screensMenu.append(b);
+    }
+  }
+  screens.append(screensSummary, screensMenu);
+  bar.append(spin, status, retry, screens, workspaceBtn, fullscreen);
 
   // The studio runs on the customer's own OpenAI key (Settings modal). This notice appears only when that key is missing
   // or refused; saving a key in Settings re-syncs automatically.
@@ -538,6 +601,8 @@ export function SmartSalesPage() {
   const dropFrame = () => {
     iframe?.remove();
     iframe = null;
+    frameLoaded = false;
+    syncWorkspace();
     frameOrigin = '';
     frameKeyToken = '';
     frameUser = '';
@@ -587,6 +652,9 @@ export function SmartSalesPage() {
           spin.hidden = true;
           retry.hidden = true;
           status.textContent = 'Your SmartSales AI workspace';
+          frameLoaded = true;
+          if (!workspaceTouched) workspaceOn = true; // the hosted app has its own sidebar: one sidebar, not two
+          syncWorkspace();
         }
         startKeySync();
       }, { once: true });
@@ -682,6 +750,8 @@ export function SmartSalesPage() {
   });
   keyAction.addEventListener('click', () => { openSettings().catch(() => {}); });
   retry.addEventListener('click', () => start());
+  workspaceBtn.addEventListener('click', () => { workspaceTouched = true; workspaceOn = !workspaceOn; syncWorkspace(); });
+  document.addEventListener('fullscreenchange', onFullscreenChange);
   fullscreen.addEventListener('click', async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
@@ -774,6 +844,7 @@ export function SmartSalesPage() {
     keySync?.stop();
     keySync = null;
     window.removeEventListener('message', onMessage);
+    document.removeEventListener('fullscreenchange', onFullscreenChange);
     try {
       stopListening?.();
     } catch {

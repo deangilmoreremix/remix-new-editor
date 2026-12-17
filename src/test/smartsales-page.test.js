@@ -155,6 +155,41 @@ describe('SmartSalesPage: buyers', () => {
     expect(page.querySelector('[data-smartsales-status]').textContent).not.toMatch(/opening/i);
   });
 
+  it('UI-01: one sidebar. Before the hosted app loads there is no screens menu; once it loads it takes the page, and the studio menu comes back on request', async () => {
+    window.Clerk = fakeClerk({ features: ['smartsalesai'] });
+    vi.stubGlobal('fetch', respond(200, { url: URL1 }));
+    await mount();
+    const root = page.querySelector('.ssai');
+    const screens = page.querySelector('[data-smartsales-screens]');
+    const toggle = page.querySelector('[data-smartsales-workspace]');
+    expect(screens.hidden).toBe(true);
+    expect(toggle.hidden).toBe(true);
+    expect(root.dataset.workspace).not.toBe('true');
+    frame().dispatchEvent(new window.Event('load'));
+    await flush();
+    expect(screens.hidden).toBe(false);
+    expect(root.dataset.workspace).toBe('true');
+    // every original screen, manager ones included, is reachable from the menu
+    for (const id of ['team', 'company', 'offer', 'account']) expect(screens.querySelector(`[data-hosted-view="${id}"]`)).not.toBeNull();
+    screens.querySelector('[data-hosted-view="team"]').click();
+    expect(frame().src).toBe(`${POD}/team`);
+    toggle.click();
+    expect(root.dataset.workspace).toBe('false');
+    expect(toggle.textContent).toBe('Full workspace');
+  });
+
+  it('UI-01: the studio sidebar is back on every other tab, even in full workspace', async () => {
+    window.Clerk = fakeClerk({ features: ['smartsalesai'] });
+    vi.stubGlobal('fetch', respond(200, { url: URL1 }));
+    await mount();
+    frame().dispatchEvent(new window.Event('load'));
+    await flush();
+    const root = page.querySelector('.ssai');
+    expect(root.dataset.workspace).toBe('true');
+    page.querySelector('#ssai-tab-free, [role="tab"]').click();
+    expect(root.dataset.workspace).toBe('false');
+  });
+
   it('fills the page so the hosted app is not squeezed to the tab bar', async () => {
     window.Clerk = fakeClerk({ features: ['smartsalesai'] });
     vi.stubGlobal('fetch', respond(200, { url: URL1 }));
