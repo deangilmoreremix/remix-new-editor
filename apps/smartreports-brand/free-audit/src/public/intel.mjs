@@ -271,10 +271,15 @@ export async function gleifRecord(api, lei) {
 const pad10 = (cik) => String(cik).replace(/\D/g, '').padStart(10, '0');
 const REVENUE_CONCEPTS = ['Revenues', 'RevenueFromContractWithCustomerExcludingAssessedTax', 'SalesRevenueNet'];
 
-// The latest full-year value of a company-concept answer: a 10-K figure for a fiscal year, newest period end first.
-function latestAnnual(r) {
-  const rows = arr(obj(obj(r).units).USD).filter((x) => x && typeof x === 'object' && x.fp === 'FY' && /^10-K/.test(str(x.form, 12)) && num(x.val) !== null && /^\d{4}-\d\d-\d\d$/.test(str(x.end, 10)));
-  rows.sort((a, b) => (a.end < b.end ? 1 : -1));
+// The latest full-year value of a company-concept answer: a 10-K figure for a fiscal year, newest period end first. A 10-K also carries the fourth
+// quarter on its own (same end date, fp "FY"), so a flow figure (revenue, income) must also span a whole year: it needs a start date about a year
+// before its end. A balance-sheet figure (assets) is a point in time and has no start. Among equal period ends the latest filing wins, so an amended
+// 10-K/A replaces the original and the pick never depends on the order SEC lists the rows in.
+const isDate = (d) => /^\d{4}-\d\d-\d\d$/.test(str(d, 10));
+const wholeYear = (x) => { if (!isDate(x.start) || !isDate(x.end)) return false; const days = (Date.parse(x.end) - Date.parse(x.start)) / 86_400_000; return days >= 340 && days <= 380; };
+function latestAnnual(r, { flow = false } = {}) {
+  const rows = arr(obj(obj(r).units).USD).filter((x) => x && typeof x === 'object' && x.fp === 'FY' && /^10-K/.test(str(x.form, 12)) && num(x.val) !== null && isDate(x.end) && (!flow || wholeYear(x)));
+  rows.sort((a, b) => (a.end !== b.end ? (a.end < b.end ? 1 : -1) : str(b.filed, 10).localeCompare(str(a.filed, 10))));
   return rows[0] ? { value: num(rows[0].val), end: rows[0].end, fiscalYear: num(rows[0].fy) } : null;
 }
 
@@ -291,10 +296,10 @@ export async function edgarCompany(api, cik) {
     cik: id, name: str(s.name, 120), tickers: arr(s.tickers).map((t) => str(t, 10)).filter(Boolean).slice(0, 4), exchanges: arr(s.exchanges).map((t) => str(t, 12)).filter(Boolean).slice(0, 3),
     industry: str(s.sicDescription, 100), fiscalYearEnd: str(s.fiscalYearEnd, 4), filings, revenue: null, netIncome: null, assets: null,
   };
-  const concept = async (name) => { try { return latestAnnual(await api.json(`https://data.sec.gov/api/xbrl/companyconcept/CIK${id}/us-gaap/${name}.json`, SLOW)); } catch { return null; } };
-  for (const name of REVENUE_CONCEPTS) { out.revenue = await concept(name); if (out.revenue) break; }
-  out.netIncome = await concept('NetIncomeLoss');
-  out.assets = await concept('Assets');
+  const concept = async (name, flow) => { try { return latestAnnual(await api.json(`https://data.sec.gov/api/xbrl/companyconcept/CIK${id}/us-gaap/${name}.json`, SLOW), { flow }); } catch { return null; } };
+  for (const name of REVENUE_CONCEPTS) { out.revenue = await concept(name, true); if (out.revenue) break; }
+  out.netIncome = await concept('NetIncomeLoss', true);
+  out.assets = await concept('Assets', false);
   return out;
 }
 

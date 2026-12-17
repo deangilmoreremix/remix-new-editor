@@ -185,7 +185,7 @@ describe('Wikidata, GLEIF and SEC EDGAR records', () => {
   });
 
   it('reads an SEC company profile and its latest full-year figures', async () => {
-    const fy = (end, val, form = '10-K') => ({ end, val, fy: Number(end.slice(0, 4)), fp: 'FY', form });
+    const fy = (end, val, form = '10-K') => ({ start: `${end.slice(0, 4)}-01-01`, end, val, fy: Number(end.slice(0, 4)), fp: 'FY', form });
     const api = fake({ 'data.sec.gov': (url) => {
       if (url.includes('/submissions/')) return { name: 'ACME CORP', tickers: ['ACME'], exchanges: ['Nasdaq'], sicDescription: 'Services-Prepackaged Software', fiscalYearEnd: '1231', filings: { recent: { form: ['8-K', '10-K', 'CORRESP'], filingDate: ['2026-02-01', '2026-01-15', '2026-01-10'] } } };
       if (url.includes('/Revenues.json')) return { units: { USD: [fy('2024-12-31', 900), fy('2025-12-31', 1000), { end: '2025-09-30', val: 5, fp: 'Q3', form: '10-Q' }] } };
@@ -198,6 +198,31 @@ describe('Wikidata, GLEIF and SEC EDGAR records', () => {
     assert.deepEqual(r.filings, [{ form: '8-K', date: '2026-02-01' }, { form: '10-K', date: '2026-01-15' }], 'only recognised filing types are listed');
     assert.equal(await i.edgarCompany(api, 'abc'), null);
     assert.equal(await i.edgarCompany(fake({}), 5), null);
+  });
+
+  it('takes the full-year figure, not the fourth quarter a 10-K also carries, whatever order the rows come in', async () => {
+    const row = (o) => ({ fp: 'FY', form: '10-K', fy: 2025, ...o });
+    const annual = row({ start: '2025-01-01', end: '2025-12-31', val: 1000, filed: '2026-02-10' });
+    const q4 = row({ start: '2025-10-01', end: '2025-12-31', val: 250, filed: '2026-02-10' });
+    const earlier = row({ start: '2024-01-01', end: '2024-12-31', val: 900, fy: 2024, filed: '2025-02-10' });
+    const assets = row({ end: '2025-12-31', val: 5000, filed: '2026-02-10' }); // a balance-sheet figure has no start date
+    const make = (rows) => fake({ 'data.sec.gov': (url) => {
+      if (url.includes('/submissions/')) return { name: 'ACME CORP', filings: { recent: { form: [], filingDate: [] } } };
+      if (url.includes('/Revenues.json') || url.includes('NetIncomeLoss')) return { units: { USD: rows } };
+      if (url.includes('/Assets.json')) return { units: { USD: [assets] } };
+      return null;
+    } });
+    for (const rows of [[annual, q4, earlier], [q4, earlier, annual], [earlier, q4, annual]]) {
+      const r = await i.edgarCompany(make(rows), 12345);
+      assert.equal(r.revenue.value, 1000, `order ${rows.map((x) => x.val)}`);
+      assert.equal(r.netIncome.value, 1000);
+      assert.equal(r.assets.value, 5000, 'an instant fact is still read');
+    }
+    // A fourth quarter on its own is not a year: with nothing else there is no annual figure at all.
+    assert.equal((await i.edgarCompany(make([q4]), 12345)).revenue, null);
+    // An amended filing for the same year replaces the original, and the choice does not depend on row order.
+    const amended = { ...annual, val: 1100, form: '10-K/A', filed: '2026-04-01' };
+    for (const rows of [[annual, amended], [amended, annual]]) assert.equal((await i.edgarCompany(make(rows), 12345)).revenue.value, 1100);
   });
 });
 
