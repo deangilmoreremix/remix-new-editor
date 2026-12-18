@@ -95,6 +95,19 @@ describe('the public API client', () => {
     assert.equal(await api.json('https://www.wikidata.org/missing'), null);
     await assert.rejects(() => api.json('https://www.wikidata.org/boom'), /500/);
   });
+  it('treats a 200 with an unreadable body as a failed source, not as nothing found, and does not remember it', async () => {
+    clearPublicCache();
+    let hits = 0; let body = '{"version":0.6,"elements":[{"type":"node","lat":30.2,';
+    const api = createPublicApi({ fetchImpl: async () => { hits++; return { status: 200, text: body }; } });
+    const url = 'https://overpass-api.de/api/interpreter?data=x';
+    await assert.rejects(() => api.json(url), /could not be read/);
+    await assert.rejects(() => api.json(url), /could not be read/);
+    assert.equal(hits, 2, 'the broken answer was not cached');
+    body = '{"elements":[]}';
+    assert.deepEqual(await api.json(url), { elements: [] }, 'a later good answer is used');
+    clearPublicCache(); body = '';
+    assert.equal(await api.json('https://overpass-api.de/api/interpreter?data=y'), null, 'an empty body is still just nothing');
+  });
   it('identifies itself generically, never with a person’s details', async () => {
     clearPublicCache(); let sent;
     const api = createPublicApi({ fetchImpl: async (u, o) => { sent = o.headers; return { status: 200, text: '{}' }; } });

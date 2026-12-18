@@ -105,6 +105,14 @@ function toUrl(input: Parameters<FetchFn>[0]): URL | null {
   return null;
 }
 
+const CREDENTIAL_HEADERS = ["authorization", "cookie", "proxy-authorization"];
+
+function withoutCredentials(headers: HeadersInit): Headers {
+  const kept = new Headers(headers);
+  for (const name of CREDENTIAL_HEADERS) kept.delete(name);
+  return kept;
+}
+
 /** A fetch that refuses non-public hosts, on the first request and on every redirect (followed here, hop by hop, at most `maxRedirects`). */
 export function createPublicOnlyFetch(base: FetchFn, { lookup = defaultLookup, maxRedirects = 8 }: { lookup?: Lookup; maxRedirects?: number } = {}): FetchFn {
   const guarded = async (input: Parameters<FetchFn>[0], init?: Parameters<FetchFn>[1]): Promise<Response> => {
@@ -127,8 +135,11 @@ export function createPublicOnlyFetch(base: FetchFn, { lookup = defaultLookup, m
         throw new PublicOnlyError("TOO_MANY_REDIRECTS", "Too many redirects.");
       }
       await res.body?.cancel().catch(() => undefined);
+      const previous = url;
       url = new URL(location, url);
       await assertPublicUrl(url, lookup);
+      // Like fetch itself: a hop to another origin leaves the caller's credentials behind (and they stay behind if a later hop returns).
+      if (url.origin !== previous.origin && options.headers) options = { ...options, headers: withoutCredentials(options.headers) };
       // Like a browser: 303 (and a POST answered with 301 or 302) becomes a GET with no body.
       const method = String(options.method || (typeof target === "object" && "method" in (target as Request) ? (target as Request).method : "GET")).toUpperCase();
       if (res.status === 303 || ((res.status === 301 || res.status === 302) && method === "POST")) {

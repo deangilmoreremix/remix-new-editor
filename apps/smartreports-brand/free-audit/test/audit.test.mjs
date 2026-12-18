@@ -140,6 +140,26 @@ describe('link checks honour robots.txt', () => {
   });
 });
 
+describe('robots.txt with the same user agent in several groups', () => {
+  it('counts the rules of every "*" group together, so a later group cannot be forgotten', () => {
+    const rules = parseRobots('User-agent: *\nDisallow: /private/\n\nUser-agent: *\nDisallow: /admin/\n\nUser-agent: *\nAllow: /admin/public/');
+    assert.equal(rules.allows('/private/x'), false);
+    assert.equal(rules.allows('/admin/'), false, 'the second group disallows /admin/');
+    assert.equal(rules.allows('/admin/public/page'), true, 'longest match still wins across groups');
+    assert.equal(rules.allows('/open'), true);
+  });
+  it('merges the groups that name us, and ignores the "*" groups when ours exist', () => {
+    const rules = parseRobots('User-agent: *\nDisallow: /everyone/\n\nUser-agent: SmartReportsSiteAudit\nDisallow: /a/\n\nUser-agent: smartreports\nDisallow: /b/');
+    assert.equal(rules.allows('/a/x'), false);
+    assert.equal(rules.allows('/b/x'), false);
+    assert.equal(rules.allows('/everyone/x'), true, 'a group that names us replaces the wildcard');
+  });
+  it('still reads consecutive User-agent lines as one group', () => {
+    const rules = parseRobots('User-agent: googlebot\nUser-agent: *\nDisallow: /shared/');
+    assert.equal(rules.allows('/shared/x'), false);
+  });
+});
+
 describe('robots.txt rules that name a query string', () => {
   it('match the path with its query, so /catalog?sort=price is excluded by Disallow: /*?sort=', () => {
     const rules = parseRobots('User-agent: *\nDisallow: /*?sort=\nDisallow: /search?');

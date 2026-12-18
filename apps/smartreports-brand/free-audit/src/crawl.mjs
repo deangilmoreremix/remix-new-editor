@@ -20,8 +20,10 @@ export function parseRobots(text) {
     } else if (key === 'sitemap') sitemaps.push(value);
     else if ((key === 'disallow' || key === 'allow') && cur) cur.rules.push({ allow: key === 'allow', path: value });
   }
-  const mine = groups.find((g) => g.agents.some((a) => a !== '*' && 'smartreportssiteaudit'.includes(a.replace(/[^a-z]/g, '')))) || groups.find((g) => g.agents.includes('*'));
-  const rules = (mine ? mine.rules : []).filter((r) => r.path);
+  // A site may repeat a user agent in several groups; the rules of every group that names us count together (RFC 9309), the "*" groups only if none does.
+  const named = groups.filter((g) => g.agents.some((a) => a !== '*' && 'smartreportssiteaudit'.includes(a.replace(/[^a-z]/g, ''))));
+  const mine = named.length ? named : groups.filter((g) => g.agents.includes('*'));
+  const rules = mine.flatMap((g) => g.rules).filter((r) => r.path);
   const toRe = (p) => new RegExp(`^${p.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\\\$$/, '$')}`);
   return {
     sitemaps,

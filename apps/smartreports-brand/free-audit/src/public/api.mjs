@@ -35,7 +35,8 @@ export function createPublicApi({ fetchImpl = safeFetch, now = Date.now, wait = 
       if (r.status === 404) return null;
       if (r.status !== 200) throw new Error(`${host} answered ${r.status}`);
       let v = null;
-      if (parse) { try { v = r.text ? JSON.parse(r.text) : null; } catch { v = null; } } else v = typeof r.text === 'string' ? r.text : null;
+      // A 200 whose body does not parse (a cut-off or garbled answer) is a failed source, not an empty one: it is neither returned as "nothing found" nor remembered.
+      if (parse) { try { v = r.text ? JSON.parse(r.text) : null; } catch { throw new Error(`${host} sent an answer that could not be read`); } } else v = typeof r.text === 'string' ? r.text : null;
       if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value);
       cache.set(key, { v, t: now() });
       return v;

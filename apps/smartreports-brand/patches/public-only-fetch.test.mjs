@@ -5,6 +5,7 @@ import { PublicOnlyError, assertPublicUrl, createPublicOnlyFetch, installPublicO
 
 const lookup = async (host) => {
   if (host === 'public.example') return [{ address: '93.184.216.34', family: 4 }];
+  if (host === 'other.example') return [{ address: '93.184.216.35', family: 4 }];
   if (host === 'mixed.example') return [{ address: '93.184.216.34', family: 4 }, { address: '10.0.0.7', family: 4 }];
   if (host === 'internal.example') return [{ address: '169.254.169.254', family: 4 }];
   if (host === 'v6.example') return [{ address: '2606:2800:220:1:248:1893:25c8:1946', family: 6 }];
@@ -16,7 +17,7 @@ function fakeNet(routes) {
   const calls = [];
   const base = async (input, init = {}) => {
     const url = typeof input === 'string' ? input : input.url || String(input);
-    calls.push({ url, redirect: init.redirect, method: init.method, body: init.body });
+    calls.push({ url, redirect: init.redirect, method: init.method, body: init.body, headers: init.headers });
     const r = routes[url];
     if (!r) throw new Error(`no route ${url}`);
     return new Response(r.body ?? null, { status: r.status ?? 200, headers: r.headers || {} });
@@ -85,6 +86,31 @@ describe('createPublicOnlyFetch', () => {
     assert.ok(calls.every((c) => c.redirect === 'manual'), 'the real fetch is never left to follow redirects on its own');
   });
 
+  it('leaves the caller\'s credentials behind when a redirect goes to another origin, and keeps them for the same origin', async () => {
+    const { base, calls } = fakeNet({
+      'https://public.example/a': { status: 302, headers: { location: '/b' } },
+      'https://public.example/b': { status: 302, headers: { location: 'https://other.example/c' } },
+      'https://other.example/c': { status: 302, headers: { location: 'https://public.example/d' } },
+      'https://public.example/d': { body: 'done' },
+    });
+    const f = createPublicOnlyFetch(base, { lookup });
+    const secret = { Authorization: 'Bearer secret', Cookie: 'sid=1', 'Proxy-Authorization': 'Basic x', 'X-Trace': 'keep' };
+    assert.equal(await (await f('https://public.example/a', { headers: secret })).text(), 'done');
+    const seen = (i) => { const h = new Headers(calls[i].headers); return [h.get('authorization'), h.get('cookie'), h.get('proxy-authorization'), h.get('x-trace')]; };
+    assert.deepEqual(seen(0), ['Bearer secret', 'sid=1', 'Basic x', 'keep'], 'the first request carries them');
+    assert.deepEqual(seen(1), ['Bearer secret', 'sid=1', 'Basic x', 'keep'], 'a redirect inside the same origin keeps them');
+    assert.deepEqual(seen(2), [null, null, null, 'keep'], 'another origin gets no credentials, only the other headers');
+    assert.deepEqual(seen(3), [null, null, null, 'keep'], 'coming back to the first origin does not bring them back');
+  });
+  it('does the same when the headers are given as a Headers object or a list of pairs', async () => {
+    for (const headers of [new Headers({ authorization: 'Bearer secret', 'x-trace': 'keep' }), [['authorization', 'Bearer secret'], ['x-trace', 'keep']]]) {
+      const { base, calls } = fakeNet({ 'https://public.example/a': { status: 301, headers: { location: 'https://other.example/b' } }, 'https://other.example/b': { body: 'ok' } });
+      await createPublicOnlyFetch(base, { lookup })('https://public.example/a', { headers });
+      const h = new Headers(calls[1].headers);
+      assert.equal(h.get('authorization'), null);
+      assert.equal(h.get('x-trace'), 'keep');
+    }
+  });
   it('stops redirect loops, turns 303 into a GET without a body, and returns a redirect with no Location as it is', async () => {
     const loop = { 'https://public.example/l': { status: 302, headers: { location: '/l' } } };
     await assert.rejects(() => createPublicOnlyFetch(fakeNet(loop).base, { lookup, maxRedirects: 3 })('https://public.example/l'), blocked('TOO_MANY_REDIRECTS'));

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { createPublicApi, clearPublicCache } from '../src/public/api.mjs';
 import { ScanError, assess, compass, densityGrid, normalizeScan, prospectsCsv, recommend, runMarketScan } from '../src/market/scan.mjs';
 
 const NOW = Date.parse('2026-12-17T12:00:00Z');
@@ -187,6 +188,19 @@ describe('failures and other countries', () => {
     assert.ok(r.demographics && r.saturation, 'the Census parts are unaffected');
     assert.ok(r.skipped.some((x) => x.startsWith('OpenStreetMap nearby businesses')), r.skipped.join('|'));
     assert.ok(r.opportunity.label.length > 0);
+  });
+
+  it('does not read a cut-off Overpass answer as an empty area: the source is skipped and nothing is scored from it', async () => {
+    const rest = fakeApi();
+    const overpass = createPublicApi({ fetchImpl: async () => ({ status: 200, text: '{"version":0.6,"elements":[{"type":"node","lat":30.268,"lon":-97.74' }) });
+    const pub = { calls: rest.calls, json: (u, o) => (new URL(u).hostname === 'overpass-api.de' ? overpass.json(u, o) : rest.json(u, o)), text: rest.text };
+    clearPublicCache();
+    const r = await runMarketScan({ place: 'Austin, Texas', industry: 'craft=plumber', radiusKm: 5 }, { pub, keys: KEYS, now: () => NOW });
+    assert.ok(r.skipped.some((x) => x.startsWith('OpenStreetMap nearby businesses') && /could not be read/.test(x)), r.skipped.join('|'));
+    assert.deepEqual(r.businesses, []);
+    assert.equal(r.density, null, 'no map of gaps from missing data');
+    assert.ok(!r.recommendations.some((x) => /No listed .* serve the map squares/.test(x.text)), 'no neighbourhood recommendation');
+    assert.ok(!r.opportunity.factors.some((f) => /no listed competitor/i.test(f.label)), 'no gap points');
   });
 
   it('does not ask the US sources about a place outside the US', async () => {
