@@ -29,7 +29,7 @@ coach grades the call. It is **not** part of the root npm install or Vite build 
 
 ### Local deviations in upstream files (not host-layer patches)
 
-Kept deliberately small; re-apply after an upstream rsync (`git diff` against the import shows them): `templates/settings/company.html.twig` (link to the key page), `translations/messages.{en,fr}.yaml` (`settings.ai_key.*`), `docker/entrypoint.sh` (warn instead of exit when `AI_API_KEY` is empty), `.env`, `.env.docker.dist`, `.env.test` (`AI_PROVIDER_MODE`, `OPENAI_ENCRYPTION_KEY*`, `AI_ALLOWED_CREDENTIAL_HOSTS`), `BEAM_DEPLOY.md` and `beam.yaml` (Beam notes). The stylesheet, logo, manifest, theme colours and landing page stay byte-identical to upstream (paper `#f6f5f1`, orange `#cf4019`); the hosted app takes this app's own palette (SmartVideo neon lime on near-black, lime #d9ff00 accent) from the overlay file `host/overlay/assets/styles/host-theme.css`, loaded after `app.css` by the `theme-stylesheet` patch.
+Kept deliberately small; re-apply after an upstream rsync (`git diff` against the import shows them): `templates/settings/company.html.twig` (link to the key page), `translations/messages.{en,fr}.yaml` (`settings.ai_key.*`), `docker/entrypoint.sh` (warn instead of exit when `AI_API_KEY` is empty), `.env`, `.env.docker.dist`, `.env.test` (`AI_PROVIDER_MODE`, `OPENAI_ENCRYPTION_KEY*`, `AI_ALLOWED_CREDENTIAL_HOSTS`), `BEAM_DEPLOY.md` and `beam.yaml` (Beam notes). The stylesheet, logo, manifest, theme colours and landing page stay byte-identical to upstream (paper `#f6f5f1`, orange `#cf4019`); the hosted app takes this app's own palette (SmartVideo GO cyan on near-black, cyan #22d3ee accent) from the overlay file `host/overlay/assets/styles/host-theme.css`, loaded after `app.css` by the `theme-stylesheet` patch.
 
 Provider-path hardening and its test seams (all BYOK-side, none touches a prompt; `tests/Unit/Ai/PromptIntegrityTest.php` pins the SHA-256 of 19 prompt/tool files and `config/packages/ai.yaml` to the upstream import):
 
@@ -44,7 +44,7 @@ Provider-path hardening and its test seams (all BYOK-side, none touches a prompt
 git clone --depth 1 https://github.com/mbetixio/decroche /tmp/decroche-new
 rsync -a --delete --exclude '.git/' --exclude '.github/' --exclude 'host/' --exclude 'UPSTREAM.md' \
       --exclude 'Dockerfile.beam' --exclude 'docker/beam-entrypoint.sh' /tmp/decroche-new/ apps/decroche/
-# see which anchors are pending for the new upstream tree (53 patches, 63 overlay files). The build applies them; the repository
+# see which anchors are pending for the new upstream tree (53 patches, 64 overlay files). The build applies them; the repository
 # keeps upstream files pristine. A changed anchor is reported by file and patch id, and fails the Docker build.
 node apps/decroche/host/apply.mjs
 # prove the overlay still applies cleanly, on a copy:
