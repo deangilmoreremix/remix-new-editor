@@ -322,6 +322,15 @@ export const PATCHES = [
     why: 'the upstream call screen shows the typed-line box; with speech recognition available it stayed hidden behind the Keypad key, so a customer saw no way to type',
   },
   {
+    id: 'call-captions-default-on',
+    file: 'assets/controllers/call_controller.js',
+    find: `        this.subs = pref('subs', '0') === '1';`,
+    replace: `        // SmartSales AI: captions start on, so the customer's words are in the box as they are spoken (upstream: off, and only
+        // shown with Sound off). A seller's own choice, saved by the Captions key, still wins: only the default changes.
+        this.subs = pref('subs', '1') === '1';`,
+    why: 'someone who types their answers needs to read the customer\'s reply; the transcript box stayed empty while the reply was spoken',
+  },
+  {
     id: 'onboarding-hosted-lock',
     file: 'src/Controller/OnboardingController.php',
     find: `    private function account(Request $request, Company $company): Response

@@ -417,3 +417,16 @@ test('the call screen patch lands: the typed line is open from the start, not fo
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('the call screen patch lands: captions start on, a saved choice still wins', () => {
+  const dir = fixture();
+  try {
+    assert.deepEqual(apply({ target: dir }).errors, []);
+    const js = readFileSync(join(dir, 'assets/controllers/call_controller.js'), 'utf8');
+    assert.match(js, /this\.subs = pref\('subs', '1'\) === '1';/);
+    assert.doesNotMatch(js, /pref\('subs', '0'\)/);
+    assert.match(js, /keep\('subs', this\.subs \? '1' : '0'\)/, 'the Captions key must still save the seller\'s choice');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
