@@ -80,3 +80,8 @@ body {
  * whole page scroll sideways on a phone (the team board, 509px in 390px).
  */
 .table-wrap { position: relative; }
+
+/* UI-04: upstream's .section-intro has a negative top margin made for sitting under a section heading. After the
+   debrief's figures grid (which wraps to two rows when words per minute is shown) it pulled the caption up over the
+   second row. Give it normal spacing there. */
+.stats + .section-intro { margin-top: var(--s-4); }
