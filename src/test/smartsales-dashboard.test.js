@@ -12,6 +12,8 @@ vi.mock('../lib/clerkInit.js', () => ({ ensureClerkLoaded: vi.fn(async () => win
 vi.mock('../components/UpgradePrompt.js', () => ({ default: vi.fn(async () => false) }));
 // The page pushes the customer's key on frame load; unrelated to the dashboard, and it would add a fetch to these counts.
 vi.mock('../lib/smartsalesKeySync.js', () => ({
+  removeSmartSalesKey: vi.fn(async () => ({ status: 'removed' })),
+  maskKey: (key) => (typeof key === 'string' && key.trim() ? `${key.slice(0, 4)}…${key.slice(-4)}` : null),
   installSmartSalesKeySync: vi.fn(() => ({ run: vi.fn(), stop: vi.fn() })),
 }));
 

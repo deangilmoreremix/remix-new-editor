@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
-import { maskKey, syncSmartSalesKey, installSmartSalesKeySync } from '../lib/smartsalesKeySync.js';
+import { maskKey, syncSmartSalesKey, installSmartSalesKeySync, removeSmartSalesKey } from '../lib/smartsalesKeySync.js';
 
 const ORIGIN = 'https://smartsales.smartvid.app';
 const KEY = 'sk-proj-abcdefghijklmnopqrstuvwxyz';
@@ -132,5 +132,31 @@ describe('installSmartSalesKeySync', () => {
     apiKeyManager.clearOpenAIKey();
     await new Promise((r) => setTimeout(r, 0));
     expect(onResult.mock.calls.length).toBe(seen);
+  });
+});
+
+describe('removeSmartSalesKey', () => {
+  it('deletes the pod copy with the short-lived token only, never touching the key saved in Settings', async () => {
+    await apiKeyManager.setOpenAIKey(KEY);
+    const { impl, calls } = scripted(json(200, { configured: false }));
+    const result = await removeSmartSalesKey({ origin: ORIGIN, keyToken: KT, fetchImpl: impl });
+    expect(result).toEqual({ status: 'removed' });
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).toBe(`${ORIGIN}/api/host/key`);
+    expect(calls[0].init.method).toBe('DELETE');
+    expect(calls[0].init.credentials).toBe('omit');
+    expect(calls[0].init.headers.Authorization).toBe(`Bearer ${KT}`);
+    expect(calls[0].url).not.toContain('sk-');
+    expect(JSON.stringify(calls[0])).not.toContain(KEY);
+    expect(apiKeyManager.getOpenAIKey()).toBe(KEY);
+  });
+
+  it('treats a missing key as already removed and reports the other outcomes', async () => {
+    expect((await removeSmartSalesKey({ origin: ORIGIN, keyToken: KT, fetchImpl: scripted(json(404, {})).impl })).status).toBe('removed');
+    expect((await removeSmartSalesKey({ origin: ORIGIN, keyToken: KT, fetchImpl: scripted(json(401, {})).impl })).status).toBe('no_key');
+    expect((await removeSmartSalesKey({ origin: ORIGIN, keyToken: KT, fetchImpl: scripted(json(503, {})).impl })).status).toBe('unsupported');
+    expect((await removeSmartSalesKey({ origin: ORIGIN, keyToken: KT, fetchImpl: scripted(json(500, {})).impl })).status).toBe('error');
+    expect((await removeSmartSalesKey({ origin: ORIGIN, keyToken: KT, fetchImpl: scripted(new Error('offline')).impl })).message).toBe('network');
+    expect((await removeSmartSalesKey({ origin: ORIGIN, keyToken: '', fetchImpl: vi.fn() })).message).toBe('missing_key_token');
   });
 });

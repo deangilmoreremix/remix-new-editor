@@ -357,7 +357,7 @@
         "name": "SmartSales AI",
         "route": "smartsales",
         "shortDescription": "Rehearse sales calls against an AI buyer, learn in the Academy and track your scores.",
-        "features": 8,
+        "features": 7,
         "thumbnail": "/guides/smartsales/overview.webp"
       },
       {

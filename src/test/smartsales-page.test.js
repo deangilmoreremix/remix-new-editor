@@ -12,6 +12,8 @@ vi.mock('../lib/clerkInit.js', () => ({ ensureClerkLoaded: vi.fn(async () => win
 vi.mock('../components/UpgradePrompt.js', () => ({ default: vi.fn(async () => false) }));
 vi.mock('../lib/smartsalesKeySync.js', () => ({
   installSmartSalesKeySync: vi.fn(() => ({ run: vi.fn(), stop: vi.fn() })),
+  removeSmartSalesKey: vi.fn(async () => ({ status: 'removed' })),
+  maskKey: (key) => (typeof key === 'string' && key.trim() ? `${key.slice(0, 4)}…${key.slice(-4)}` : null),
 }));
 
 import UpgradePrompt from '../components/UpgradePrompt.js';
@@ -266,6 +268,15 @@ describe('SmartSalesPage: buyers', () => {
 });
 
 describe('SmartSalesPage: tabs and deep links', () => {
+  it('names its tabs like the OpenHiggsBolt studio and has no duplicate "This device" tab', async () => {
+    window.Clerk = fakeClerk({ signedIn: false });
+    vi.stubGlobal('fetch', vi.fn());
+    await mount({ openAdvanced: false });
+    const labels = [...page.querySelectorAll('[role="tab"]')].map((n) => n.textContent.trim());
+    expect(labels).toEqual(['Free Practice', 'Local AI', 'Advanced AI', 'Academy', 'Library', 'Progress', 'Settings']);
+    expect(page.querySelector('[role="tab"][id*="history"]')).toBeNull();
+  });
+
   it('switches tabs by click and by arrow keys', async () => {
     window.Clerk = fakeClerk({ signedIn: false });
     vi.stubGlobal('fetch', vi.fn());
