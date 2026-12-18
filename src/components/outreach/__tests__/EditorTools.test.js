@@ -229,4 +229,17 @@ describe('Video Outreach editor tools', () => {
       expect(edit().quality).toBe('high');
     });
   });
+
+  it('audio: noise model is off by default, has a strength, a size note, and a before/after listen', async () => {
+    const { edit, actions } = mount('audio', {});
+    actions.denoisePreview = vi.fn(async () => ({ before: 'blob:before', after: 'blob:after', seconds: 12 }));
+    expect(edit().finish.rnnoise).toBe(0);
+    expect($('[data-finish-rnnoise-box]').textContent).toMatch(/149 KB/);
+    expect($('[data-finish-rnnoise-box]').textContent).toMatch(/Off/);
+    const r = $('[data-finish-rnnoise]'); r.value = '0.6'; r.dispatchEvent(new Event('change'));
+    expect(edit().finish.rnnoise).toBe(0.6);
+    $('[data-finish-rnnoise-preview]').click();
+    await Promise.resolve(); await Promise.resolve();
+    expect(actions.denoisePreview).toHaveBeenCalledWith(0.6);
+  });
 });

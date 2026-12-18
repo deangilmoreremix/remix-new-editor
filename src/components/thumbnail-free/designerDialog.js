@@ -7,7 +7,10 @@
 //
 //   const r = await openThumbnailDesigner({ source: 'video-pages', videoUrl, headline, personalization, initialProject });
 //   r === null                      -> closed without a picture
-//   r = { url, type, width, height, project, gif? }   -> url is the saved https address; keep `project` to edit it again
+//   r = { url, type, width, height, project, context, gif?, stillUrl? } -> url is the saved https address; keep `project` to edit it again.
+//   With want: 'gif' the designer also offers "Use as animated cover": then url is the saved GIF, stillUrl is its first frame
+//   (a JPEG for email and for browsers that do not play GIFs) and gif is true. `context` echoes pageId / field / contactId so
+//   the caller can put the result back on the right component.
 import { trapFocus } from '../../lib/outreach/focusTrap.js';
 import { lockScroll, unlockScroll } from '../../lib/landingPages/scrollLock.js';
 import { uploadMedia } from '../../lib/landingPages/mediaUpload.js';
@@ -16,6 +19,7 @@ import { uploadMedia } from '../../lib/landingPages/mediaUpload.js';
 export function cleanContext(ctx = {}) {
   const https = (u) => (/^https:\/\/[^\s]+$/i.test(String(u || '')) ? String(u) : '');
   const text = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const ids = (v) => String(v ?? '').replace(/[^\w.:-]/g, '').slice(0, 64);
   return {
     source: text(ctx.source, 40) || 'studio',
     videoUrl: https(ctx.videoUrl),
@@ -24,6 +28,8 @@ export function cleanContext(ctx = {}) {
     aspectRatio: /^\d{1,2}:\d{1,2}$/.test(String(ctx.aspectRatio || '')) ? ctx.aspectRatio : '16:9',
     personalization: ctx.personalization && typeof ctx.personalization === 'object' ? ctx.personalization : undefined,
     initialProject: ctx.initialProject && typeof ctx.initialProject === 'object' ? ctx.initialProject : null,
+    want: ctx.want === 'gif' ? 'gif' : 'still',
+    context: { pageId: ids(ctx.pageId), field: ids(ctx.field), contactId: ids(ctx.contactId) },
   };
 }
 
@@ -81,13 +87,27 @@ export function openThumbnailDesigner(ctx = {}, deps = {}) {
       aspectRatio: c.aspectRatio, videoUrl: c.videoUrl || undefined, headline: c.headline,
       backgroundImageUrl: c.backgroundImageUrl || undefined, initialProject: c.initialProject, personalization: c.personalization,
       onCancel: () => finish(null),
+      onGifDone: c.want === 'gif' ? async (g) => {
+        status.textContent = 'Saving your animated cover…';
+        try {
+          const stamp = Date.now();
+          const gifSaved = await upload(new File([g.gif], `cover-${stamp}.gif`, { type: 'image/gif' }));
+          const gifUrl = typeof gifSaved === 'string' ? gifSaved : gifSaved?.url;
+          if (typeof gifUrl !== 'string' || !/^https:\/\//i.test(gifUrl)) throw new Error('The animated cover could not be saved to your account. Sign in and try again.');
+          let stillUrl = '';
+          try { const st = await upload(new File([g.still], `cover-${stamp}.jpg`, { type: 'image/jpeg' })); stillUrl = typeof st === 'string' ? st : st?.url || ''; } catch { /* the GIF alone still works */ }
+          finish({ url: gifUrl, stillUrl: /^https:\/\//i.test(stillUrl) ? stillUrl : '', gif: true, type: 'image/gif', width: g.width, height: g.height, project: g.project, context: c.context });
+        } catch (e) {
+          status.textContent = e?.message || 'The animated cover could not be saved. Try again.';
+        }
+      } : undefined,
       onDone: async (result) => {
         status.textContent = 'Saving your thumbnail…';
         try {
           const saved = await upload(result.file);
           const url = typeof saved === 'string' ? saved : saved?.url;
           if (typeof url !== 'string' || !/^https:\/\//i.test(url)) throw new Error('The picture could not be saved to your account. Sign in and try again.');
-          finish({ url, type: result.type, width: result.width, height: result.height, project: result.project });
+          finish({ url, type: result.type, width: result.width, height: result.height, project: result.project, context: c.context });
         } catch (e) {
           status.textContent = e?.message || 'The picture could not be saved. Try again.';
         }

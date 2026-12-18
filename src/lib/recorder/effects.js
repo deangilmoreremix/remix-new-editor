@@ -13,14 +13,22 @@ import wasmBinaryPath from '@mediapipe/tasks-vision/vision_wasm_internal.wasm?ur
 export const SEGMENTER_MODEL = '/recorder/models/selfie_segmenter.tflite';
 
 export const BUILTIN_BACKGROUNDS = [
-  { id: 'office', label: 'Office', src: '/recorder/backgrounds/office.jpg' },
-  { id: 'studio', label: 'Studio', src: '/recorder/backgrounds/studio.jpg' },
-  { id: 'gradient', label: 'Gradient', src: '/recorder/backgrounds/gradient.jpg' },
+  { id: 'office', label: 'Office', src: '/recorder/backgrounds/office.svg' },
+  { id: 'studio', label: 'Studio', src: '/recorder/backgrounds/studio.svg' },
+  { id: 'gradient', label: 'Gradient', src: '/recorder/backgrounds/gradient.svg' },
 ];
 
 const STORE_KEY = 'recorder-camera-effects';
 
-/** Effect settings with defaults. mode: 'none' | 'blur' | 'background'. */
+const clamp = (v, lo, hi, d) => { const n = Number(v); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
+
+/**
+ * Effect settings with defaults. mode: 'none' | 'blur' | 'background'.
+ * bgKind: 'image' | 'video' (a looping video background, never saved). bgScale/bgX/bgY place the
+ * background (1 = fills the frame, x/y -1..1 slide it when scaled up), bgBrightness dims or lifts it,
+ * shadow drops a soft shadow behind the person, edge softens the cut-out edge, smooth reduces mask
+ * flicker between frames, compare shows the original on the left half (preview only, never saved).
+ */
 export function effectsSettings(e = {}) {
   const mode = ['blur', 'background'].includes(e.mode) ? e.mode : 'none';
   const background = typeof e.background === 'string' && e.background ? e.background : 'office';
@@ -30,6 +38,15 @@ export function effectsSettings(e = {}) {
     blur: Math.max(0, Math.min(1, Number(e.blur ?? 0.6))),
     touchUp: Math.max(0, Math.min(1, Number(e.touchUp) || 0)),
     mirror: !!e.mirror,
+    bgKind: e.bgKind === 'video' ? 'video' : 'image',
+    bgScale: clamp(e.bgScale, 1, 3, 1),
+    bgX: clamp(e.bgX, -1, 1, 0),
+    bgY: clamp(e.bgY, -1, 1, 0),
+    bgBrightness: clamp(e.bgBrightness, 0.2, 1.8, 1),
+    shadow: clamp(e.shadow, 0, 1, 0),
+    edge: clamp(e.edge, 0, 1, 0.5),
+    smooth: clamp(e.smooth, 0, 0.9, 0.5),
+    compare: !!e.compare,
   };
 }
 
@@ -49,18 +66,47 @@ export function loadEffects(storage = globalThis.localStorage) {
 }
 
 export function saveEffects(s, storage = globalThis.localStorage) {
-  // Uploaded backgrounds are data URLs; keep them out of storage when too large.
-  const keep = String(s.background).length > 1_500_000 ? { ...s, background: 'office' } : s;
+  // Uploaded backgrounds are data URLs; keep them out of storage when too large. A video background is a
+  // temporary object URL and compare is a preview aid, so neither is remembered.
+  const { compare, ...rest } = s; // eslint-disable-line no-unused-vars
+  let keep = String(rest.background).length > 1_500_000 ? { ...rest, background: 'office' } : rest;
+  if (keep.bgKind === 'video') keep = { ...keep, bgKind: 'image', background: 'office' };
   try { storage?.setItem(STORE_KEY, JSON.stringify(keep)); } catch { /* storage full or blocked */ }
 }
 
-const cover = (ctx, img, w, h) => {
+/** Where a background of iw x ih is drawn in a w x h frame: fills it (cover), then scaled and slid. */
+export function backgroundRect(iw, ih, w, h, { scale = 1, x = 0, y = 0 } = {}) {
+  const s = Math.max(w / iw, h / ih) * Math.max(1, scale);
+  const dw = iw * s;
+  const dh = ih * s;
+  // Sliding is limited to the part that overflows the frame, so no edge of the picture ever shows.
+  return { dx: (w - dw) / 2 + (x * (dw - w)) / 2, dy: (h - dh) / 2 + (y * (dh - h)) / 2, dw, dh };
+}
+
+const cover = (ctx, img, w, h, place) => {
   const iw = img.videoWidth || img.naturalWidth || img.width;
   const ih = img.videoHeight || img.naturalHeight || img.height;
   if (!iw || !ih) return;
-  const s = Math.max(w / iw, h / ih);
-  ctx.drawImage(img, (w - iw * s) / 2, (h - ih * s) / 2, iw * s, ih * s);
+  const { dx, dy, dw, dh } = backgroundRect(iw, ih, w, h, place);
+  ctx.drawImage(img, dx, dy, dw, dh);
 };
+
+/**
+ * Temporal smoothing of the person mask (flicker reduction): each pixel is blended with the previous
+ * frame's value, `amount` 0 = no smoothing, 0.9 = heavy. Returns a Float32Array to use this frame;
+ * resets when the mask size changes. Pure, no browser needed.
+ */
+export function createMaskSmoother() {
+  let prev = null;
+  return (confidence, amount) => {
+    if (!(amount > 0) || !prev || prev.length !== confidence.length) {
+      prev = Float32Array.from(confidence);
+      return prev;
+    }
+    for (let i = 0; i < confidence.length; i += 1) prev[i] = prev[i] * amount + confidence[i] * (1 - amount);
+    return prev;
+  };
+}
 
 /**
  * Draw one processed frame. `person` is a canvas holding just the person (the frame masked by
@@ -70,17 +116,29 @@ const cover = (ctx, img, w, h) => {
 export function compositeFrame(ctx, { frame, person = null, settings, backgroundImage = null, width, height }) {
   ctx.save();
   if (settings.mirror) ctx.setTransform(-1, 0, 0, 1, width, 0);
+  const bright = settings.bgBrightness ?? 1;
+  const drawPerson = () => {
+    if ((settings.shadow ?? 0) > 0) {
+      ctx.shadowColor = `rgba(0,0,0,${(0.25 + settings.shadow * 0.5).toFixed(2)})`;
+      ctx.shadowBlur = Math.round(8 + settings.shadow * 40);
+      ctx.shadowOffsetY = Math.round(settings.shadow * 12);
+    }
+    ctx.drawImage(person, 0, 0, width, height);
+    ctx.shadowColor = 'rgba(0,0,0,0)'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  };
   if (settings.mode === 'background' && person) {
     if (settings.mirror) ctx.setTransform(1, 0, 0, 1, 0, 0); // backgrounds (text, logos) stay readable
-    if (backgroundImage) cover(ctx, backgroundImage, width, height);
+    if (bright !== 1) ctx.filter = `brightness(${bright})`;
+    if (backgroundImage) cover(ctx, backgroundImage, width, height, { scale: settings.bgScale, x: settings.bgX, y: settings.bgY });
     else { ctx.fillStyle = '#20232a'; ctx.fillRect(0, 0, width, height); }
+    if (bright !== 1) ctx.filter = 'none';
     if (settings.mirror) ctx.setTransform(-1, 0, 0, 1, width, 0);
-    ctx.drawImage(person, 0, 0, width, height);
+    drawPerson();
   } else if (settings.mode === 'blur' && person) {
-    ctx.filter = `blur(${Math.round(4 + settings.blur * 20)}px)`;
+    ctx.filter = `blur(${Math.round(4 + settings.blur * 20)}px)${bright !== 1 ? ` brightness(${bright})` : ''}`;
     ctx.drawImage(frame, 0, 0, width, height);
     ctx.filter = 'none';
-    ctx.drawImage(person, 0, 0, width, height);
+    drawPerson();
   } else {
     ctx.drawImage(frame, 0, 0, width, height);
   }
@@ -92,15 +150,34 @@ export function compositeFrame(ctx, { frame, person = null, settings, background
     ctx.filter = 'none';
     ctx.globalAlpha = 1;
   }
+  if (settings.compare) {
+    // Before and after: the untouched camera on the left half, the result on the right.
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.beginPath();
+    ctx.rect(0, 0, width / 2, height);
+    ctx.clip();
+    if (settings.mirror) ctx.setTransform(-1, 0, 0, 1, width, 0);
+    ctx.filter = 'none';
+    ctx.drawImage(frame, 0, 0, width, height);
+  }
   ctx.restore();
+  if (settings.compare) {
+    ctx.save();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(Math.round(width / 2) - 1, 0, 2, height);
+    ctx.restore();
+  }
 }
 
 /** Person confidence (0..1 per pixel) → an alpha mask ImageData. */
-export function maskToImageData(confidence, width, height, ImageDataCtor = globalThis.ImageData) {
+export function maskToImageData(confidence, width, height, ImageDataCtor = globalThis.ImageData, edge = 0.5) {
   const data = new Uint8ClampedArray(width * height * 4);
+  // A soft ramp keeps hair edges instead of a hard cut-out. edge 0.5 = the default ramp (0.25..0.75);
+  // 0 = a sharp cut, 1 = a wide feather.
+  const ramp = 0.15 + Math.max(0, Math.min(1, edge)) * 0.7;
+  const lo = 0.5 - ramp / 2;
   for (let i = 0; i < width * height; i += 1) {
-    // A soft ramp keeps hair edges instead of a hard cut-out.
-    const a = Math.max(0, Math.min(1, (confidence[i] - 0.25) / 0.5));
+    const a = Math.max(0, Math.min(1, (confidence[i] - lo) / ramp));
     data[i * 4 + 3] = Math.round(a * 255);
   }
   return new ImageDataCtor(data, width, height);
@@ -166,9 +243,22 @@ export async function applyCameraEffects(source, settings, deps = {}) {
 
   let segmenter = deps.segmenter || null;
   let background = null;
+  let bgVideo = null;
+  const smoother = createMaskSmoother();
+  const releaseBgVideo = () => { if (bgVideo) { bgVideo.pause?.(); bgVideo.removeAttribute?.('src'); bgVideo.srcObject = null; bgVideo = null; } };
   const prepare = async () => {
     if (needsSegmentation(s) && !segmenter) segmenter = await getSegmenter();
-    background = s.mode === 'background' ? await loadImage(backgroundSrc(s.background)) : null;
+    releaseBgVideo();
+    if (s.mode === 'background' && s.bgKind === 'video' && /^(blob:|data:video\/)/.test(s.background)) {
+      // A looping video as the virtual background; plays on the same clock as the camera.
+      bgVideo = doc.createElement('video');
+      bgVideo.muted = true; bgVideo.loop = true; bgVideo.playsInline = true;
+      bgVideo.src = s.background;
+      await bgVideo.play().catch(() => {});
+      background = bgVideo;
+    } else {
+      background = s.mode === 'background' ? await loadImage(backgroundSrc(s.background)) : null;
+    }
   };
   await prepare();
 
@@ -185,7 +275,7 @@ export async function applyCameraEffects(source, settings, deps = {}) {
       if (mask) {
         const mw = mask.width; const mh = mask.height;
         if (maskCanvas.width !== mw || maskCanvas.height !== mh) { maskCanvas.width = mw; maskCanvas.height = mh; }
-        mctx.putImageData(maskToImageData(mask.getAsFloat32Array(), mw, mh), 0, 0);
+        mctx.putImageData(maskToImageData(smoother(mask.getAsFloat32Array(), s.smooth), mw, mh, globalThis.ImageData, s.edge), 0, 0);
         result.close?.();
         pctx.globalCompositeOperation = 'copy';
         pctx.drawImage(video, 0, 0, width, height);
@@ -212,6 +302,7 @@ export async function applyCameraEffects(source, settings, deps = {}) {
     if (stopped) return;
     stopped = true;
     video.srcObject = null;
+    releaseBgVideo();
     if (!deps.keepSource) source.getTracks().forEach((t) => t.stop());
   };
   // Whoever stops the recorded track (end of take, closing the recorder) also releases the camera.

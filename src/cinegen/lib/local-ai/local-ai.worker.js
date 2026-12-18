@@ -83,6 +83,20 @@ async function loadVlm(m, id) {
     return { processor, model };
   });
 }
+async function loadLlm(m, id) {
+  return once(`llm:${m.repo}:${m.backend}`, async () => {
+    const load = (device, dtype) => pipeline("text-generation", m.repo, { device, dtype, progress_callback: progressFor(id) });
+    if (m.backend === "webgpu" && await webgpuOk()) {
+      try {
+        return { gen: await load("webgpu", m.dtypes?.webgpu || "q4f16"), backend: "webgpu" };
+      } catch {
+        /* WebGPU init failed: fall back to WASM below */
+      }
+    }
+    // the WASM runtime has no fp16 kernels: it needs the int8 / q4 file, never the q4f16 one
+    return { gen: await load("wasm", m.dtypes?.wasm || "q4"), backend: "wasm" };
+  });
+}
 const l2 = (v) => {
   let s = 0;
   for (let i = 0; i < v.length; i++) s += v[i] * v[i];
@@ -111,6 +125,11 @@ self.onmessage = async ({ data }) => {
       if (m.kind === "embedding") {
         await loadClip(m, id);
         post({ type: "prepared", id, backend: "wasm" });
+        return;
+      }
+      if (m.kind === "text") {
+        const { backend } = await loadLlm(m, id);
+        post({ type: "prepared", id, backend });
         return;
       }
       await loadVlm(m, id);
@@ -156,6 +175,20 @@ self.onmessage = async ({ data }) => {
       const out = await text(tokens);
       const { out: vectors, dim } = split(out.text_embeds.data, data.texts.length);
       post({ type: "vectors", id, vectors, dim }, vectors.map((v) => v.buffer));
+      return;
+    }
+    if (data.type === "generate") {
+      const { gen, backend } = await loadLlm(data.model, id);
+      const t0 = Date.now();
+      const out = await gen(data.messages, { max_new_tokens: data.maxNewTokens, do_sample: false, repetition_penalty: 1.1 });
+      const reply = out[0].generated_text.at(-1).content;
+      let tokens = 0;
+      try {
+        tokens = (await gen.tokenizer(reply)).input_ids.dims.at(-1);
+      } catch {
+        /* the count is informational only */
+      }
+      post({ type: "generate-result", id, text: String(reply ?? ""), backend, tokens, ms: Date.now() - t0 });
       return;
     }
     if (data.type === "caption") {

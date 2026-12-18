@@ -92,6 +92,13 @@ export default [
     ],
   },
   {
+    id: 'social', route: 'social', version: 1,
+    steps: [
+      { title: 'SmartSocial', body: 'Plan, create, approve and publish social content in one workspace. It opens with your SmartVideo account, so there is no second sign-in.', target: null, side: 'over' },
+      { title: 'Plan first, publish on approval', body: 'The calendar is for planning: a date never publishes a post. Each post goes out only after you approve it.', target: null, side: 'over' },
+    ],
+  },
+  {
     id: 'media-hub', route: 'media-hub', version: 1,
     steps: [
       { title: 'SmartVidDownloader', body: 'Paste a link to download a video or its audio, then get a transcript and use AI tools on it.', target: null, side: 'over' },

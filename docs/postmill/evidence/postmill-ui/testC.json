@@ -1,0 +1,68 @@
+{
+  "steps": [
+    {
+      "k": "attacker-origin",
+      "v": "http://localhost:5601"
+    },
+    {
+      "k": "host-origin",
+      "v": "http://127.0.0.1:5600"
+    },
+    {
+      "k": "legit-token-obtained-for-postmill-origin",
+      "v": true
+    },
+    {
+      "k": "host-bridge-events",
+      "v": [
+        {
+          "kind": "rejected",
+          "code": "bad-origin",
+          "origin": "http://localhost:5601"
+        },
+        {
+          "kind": "rejected",
+          "code": "bad-origin",
+          "origin": "http://localhost:5601"
+        },
+        {
+          "kind": "rejected",
+          "code": "bad-origin",
+          "origin": "http://localhost:5601"
+        }
+      ]
+    },
+    {
+      "k": "host-saw-messages-from",
+      "v": [
+        "http://localhost:5601:hello",
+        "http://localhost:5601:start-batch",
+        "http://localhost:5601:cancel"
+      ]
+    },
+    {
+      "k": "host-renders-started",
+      "v": 0
+    },
+    {
+      "k": "host-sent-anything",
+      "v": 0
+    },
+    {
+      "k": "attacker-received-replies",
+      "v": []
+    },
+    {
+      "k": "postmill-with-wrong-opener-dialog",
+      "v": "Personalized video options\n\nSmartVideo is not connected. Open Bulk Create from SmartVideo to render personalized videos."
+    },
+    {
+      "k": "attacker-received-after-postmill-hello",
+      "v": []
+    },
+    {
+      "k": "standalone-dialog",
+      "v": "Personalized video options\n\nSmartVideo is not connected. Open Bulk Create from SmartVideo to render personalized videos."
+    }
+  ]
+}

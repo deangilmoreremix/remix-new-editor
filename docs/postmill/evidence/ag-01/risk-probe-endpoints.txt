@@ -1,0 +1,37 @@
+--- organisation sv1 (3 synced muapi-* rows)
+200  GET /integrations/list (composer/calendar channel list)  integrations=0
+200  GET /user/self
+200  GET /integrations
+200  GET /integrations/plug/list
+400  GET /integrations/telegram/updates
+400  GET /posts?startDate=2026-12-01T00:00:00.000Z&endDate=2026-12-31T23:59:59.000Z&customer=
+200  GET /posts/tags
+404  GET /analytics/list
+404  GET /dashboard
+200  GET /dashboard/summary
+200  GET /settings/team
+200  GET /notifications
+200  GET /user/organizations
+400  GET /integrations/social/x
+200  GET /sets
+200  GET /signatures
+200  GET /brands
+200  GET /autopost
+200  GET /campaigns
+404  GET /comments/inbox
+404  GET /billing/subscription
+404  GET /permissions
+--- per-row endpoints with a real synced id (provider is not registered)
+201  POST /integrations/<synced id>/settings
+404  POST /integrations/<synced id>/nickname  {"message":"Unknown integration: muapi-youtube","error":"Not Found","statusCode"
+201  POST /integrations/<synced id>/time  {"id":"ss3e06c51b5fa93fca1622ea8b9e9658"}
+400  POST /integrations/function  {"message":["property data should not exist"],"error":"Bad Request","statusCode"
+201  POST /integrations/disable
+201  POST /integrations/enable
+200  GET /integrations/<synced id>/plugs  []
+400  POST /integrations/mentions  {"message":["property data should not exist"],"error":"Bad Request","statusCode"
+400  POST /integrations/provider/<synced id>/connect  {"statusCode":400,"message":"Invalid request"}
+--- cross-org: sv2 touching sv1 row ids
+500  sv2 POST /integrations/<sv1 id>/nickname  {"statusCode":500,"message":"Internal server error"}
+404  sv2 POST /integrations/disable  {"message":"Resource not found","error":"Not Found","statusCode":404}
+404  sv2 DELETE /integrations  {"message":"Resource not found","error":"Not Found","statusCode":404}

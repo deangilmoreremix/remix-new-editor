@@ -14,8 +14,8 @@ export const STUDIO_IDS = Object.freeze([
   'explore', 'templates', 'academy',
   'image', 'edit', 'upscale', 'character', 'commercial', 'brand', 'influencer',
   'video', 'cinema', 'cinema-template', 'storyboard', 'effects', 'ai-vfx', 'animate', 'lipsync', 'videotools', 'avatar', 'audio',
-  'smart-video-studio', 'video-agent', 'zackd', 'director', 'timeline', 'workbench', 'viral', 'personalizer', 'website-builder',
-  'motion-director', 'leadfinder', 'outreach', 'smartwarmupai', 'agentsdr', 'smartsales', 'recorder', 'find-my-brand', 'render', 'media-hub',
+  'smart-video-studio', 'video-agent', 'zackd', 'director', 'timeline', 'smartchat', 'workbench', 'viral', 'personalizer', 'website-builder',
+  'motion-director', 'leadfinder', 'outreach', 'smartwarmupai', 'agentsdr', 'smartsales', 'social', 'recorder', 'find-my-brand', 'render', 'media-hub',
   'library', 'content-library',
 ]);
 
@@ -27,11 +27,11 @@ export const SLUG_BY_ROUTE = Object.freeze({
   video: 'video-studio', cinema: 'cinema-studio', 'cinema-template': 'cinema-templates', storyboard: 'storyboard-studio',
   effects: 'effects-studio', 'ai-vfx': 'ai-vfx-studio', animate: 'animate-studio', lipsync: 'lip-sync-studio',
   videotools: 'video-tools', avatar: 'avatar-studio', audio: 'audio-studio',
-  'video-agent': 'video-agent', zackd: 'zack-d-studio', director: 'director', timeline: 'timeline-editor',
+  'video-agent': 'video-agent', zackd: 'zack-d-studio', director: 'director', timeline: 'timeline-editor', smartchat: 'smartchat',
   workbench: 'workbench', viral: 'smart-video-viral', personalizer: 'personalizer',
   'motion-director': 'motion-director', leadfinder: 'lead-finder', outreach: 'video-outreach', recorder: 'recorder',
   'find-my-brand': 'find-my-brand', render: 'video-render', library: 'library', 'content-library': 'content-library',
-  'smart-video-studio': 'smartvid-studio', smartwarmupai: 'smartwarmupai', agentsdr: 'smartagentsdr', smartsales: 'smartsales', 'media-hub': 'smartviddownloader',
+  'smart-video-studio': 'smartvid-studio', smartwarmupai: 'smartwarmupai', agentsdr: 'smartagentsdr', smartsales: 'smartsales', social: 'smartsocial', 'media-hub': 'smartviddownloader',
 });
 
 const DESCRIPTIONS = Object.freeze({
@@ -60,6 +60,7 @@ const DESCRIPTIONS = Object.freeze({
   zackd: 'Directed, multi-beat AI videos from a template and a short brief',
   director: 'AI editor that cuts and directs your footage',
   timeline: 'Multi-track timeline for editing and rendering',
+  smartchat: 'Edit a video by chatting with an AI agent, with a full timeline editor',
   workbench: 'Node-based workspace to chain generations together',
   viral: 'AI-powered viral video generation',
   personalizer: 'Personalize templates and assets with your data',
@@ -77,6 +78,7 @@ const DESCRIPTIONS = Object.freeze({
   smartwarmupai: 'Email warmup, cold outreach, inbox, CRM and reply automations',
   agentsdr: 'AI sales development: leads, enrichment, email and LinkedIn outreach, AI CRM',
   smartsales: 'Rehearse sales calls out loud against an AI buyer, then get graded on your own scorecard',
+  social: 'Plan, create, approve and publish social content in one workspace',
   'media-hub': 'Download videos and audio from links, with transcripts and AI tools',
 });
 

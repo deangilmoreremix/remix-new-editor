@@ -9,7 +9,7 @@ export interface WorkerLike { postMessage(m: unknown, t?: Transferable[]): void;
 type DistOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 export const abortError = (msg = 'Cancelled'): Error => Object.assign(new Error(msg), { name: 'AbortError' });
 
-export const refOf = (m: ModelEntry, backend: Backend): WorkerModelRef => ({ id: m.id, kind: m.kind, repo: m.repo, backend });
+export const refOf = (m: ModelEntry, backend: Backend): WorkerModelRef => ({ id: m.id, kind: m.kind, repo: m.repo, backend, ...(m.dtype ? { dtypes: m.dtype } : {}) });
 
 export class LocalAiClient implements ModelLoader {
   private worker: WorkerLike | null = null;

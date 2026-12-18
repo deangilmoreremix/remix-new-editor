@@ -58,6 +58,14 @@
 [functions."website-builder-api"]
   node_bundler = "esbuild"
 
+# Postmill rendering-bridge token (Ed25519): imports the bridge's TypeScript token module from services/postmill/bridge.
+[functions."postmill-bridge-token"]
+  node_bundler = "esbuild"
+
+# Postmill approvals (Ed25519-signed Publish Now / spend authorizations): imports the shared TypeScript in services/postmill/host-core.
+[functions."postmill-approvals"]
+  node_bundler = "esbuild"
+
 # Brand Studio site scraper (POST /api/scrape): headless Chromium behind the
 # discovery SSRF guard. Declares its own path, so no redirect is needed.
 [functions."brand-scrape"]

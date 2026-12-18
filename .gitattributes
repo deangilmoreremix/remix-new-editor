@@ -49,3 +49,6 @@ Makefile    text eol=lf
 *.ttf   binary
 *.otf   binary
 *.pdf   binary
+
+# vendor/postmill is a verbatim upstream snapshot: never normalize line endings.
+vendor/postmill/** -text

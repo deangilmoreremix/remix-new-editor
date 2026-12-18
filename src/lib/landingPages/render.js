@@ -564,10 +564,22 @@ export function renderLandingPage({ page, tokens = {}, handlers = {}, preview = 
     listen(video, 'ended', () => once('complete', () => handlers.onComplete?.()));
   }
 
+  // Interactive cues (timed buttons, hotspots, chapters, ...) load lazily and only for a page that has them; every other page is untouched.
+  let interactiveView = null;
+  let destroyed = false;
+  if (config.interactive && src && !outreachSrc) {
+    import('./editor/InteractiveLayer.jsx').then(({ mountInteractiveOverlay }) => {
+      if (destroyed) return;
+      interactiveView = mountInteractiveOverlay({ frame, after: frame, video, interactive: config.interactive, handlers, preview, tokens: own });
+    }).catch(() => { /* the plain player keeps working */ });
+  }
+
   return {
     root,
     video,
     destroy() {
+      destroyed = true;
+      interactiveView?.destroy?.();
       if (countdownTimer) clearInterval(countdownTimer);
       cleanups.forEach((fn) => fn());
       video.pause?.();

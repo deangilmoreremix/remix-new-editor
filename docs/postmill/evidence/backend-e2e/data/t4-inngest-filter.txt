@@ -1,0 +1,9 @@
+== UNFILTERED (createAllFunctions, scratch-only export)
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+registered 74
+blocked-present: ["missing-post-finder","autopost-process","post-publish-akkoma","post-publish-bluesky","post-publish-devto","post-publish-discord","post-publish-discourse","post-publish-dribbble","post-publish-facebook","post-publish-friendica","post-publish-gmb","post-publish-gotosocial","post-publish-hashnode","post-publish-instagram","post-publish-kick","post-publish-lemmy","post-publish-line","post-publish-linkedin","post-publish-listmonk","post-publish-mastodon","post-publish-matrix","post-publish-medium","post-publish-mewe","post-publish-misskey","post-publish-moltbook","post-publish-nostr","post-publish-odysee","post-publish-peertube","post-publish-pinterest","post-publish-pixelfed","post-publish-reddit","post-publish-sharkey","post-publish-skool","post-publish-slack","post-publish-telegram","post-publish-threads","post-publish-tiktok","post-publish-tumblr","post-publish-twitch",
+
+== FILTERED (shipped createFunctions, patch 0001)
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+registered 29
+blocked-present: []

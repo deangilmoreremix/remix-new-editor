@@ -1,3 +1,4 @@
+import { mediaDisplayName, mediaReceiptLabel, publicToolArgs } from '../../../shared/listening';
 import { useState } from 'react';
 import { theme } from '../../theme';
 import { Icon } from '../icons';
@@ -59,9 +60,24 @@ interface ChatMessageProps {
   widgetSubmitted?: boolean;
   /** maxTurns pauses the card "continue"; only the last continue card can be clicked (the old card is read-only)*/
   onContinue?: (() => void) | null;
+  /** Open settings, optionally on a specific vendor page (used by the missing-model-pack action button). */
+  onOpenSettings?: ((route?: string) => void) | null;
+  /** A run frozen because its browser-side write cannot be verified. */
+  onRecheck?: (() => void) | null;
+  onEndTask?: (() => void) | null;
 }
 
-export function ChatMessage({ msg, streaming, running = false, retry, onRetry, onWidgetSubmit, widgetSubmitted, onContinue }: ChatMessageProps) {
+function isMissingModelPacksResult(result: unknown): boolean {
+  return !!result && typeof result === 'object' && (result as Record<string, unknown>).action === 'missing-model-packs';
+}
+
+function missingPacksSettingsRoute(result: unknown): string | undefined {
+  if (!isMissingModelPacksResult(result)) return undefined;
+  const route = (result as Record<string, unknown>).settingsRoute;
+  return typeof route === 'string' ? route : undefined;
+}
+
+export function ChatMessage({ msg, streaming, running = false, retry, onRetry, onWidgetSubmit, widgetSubmitted, onContinue, onOpenSettings, onRecheck, onEndTask }: ChatMessageProps) {
   const t = useT();
   const [copied, setCopied] = useState(false);
   const copy = () => {
@@ -88,25 +104,71 @@ export function ChatMessage({ msg, streaming, running = false, retry, onRetry, o
     const ok = !r || !('error' in r);
     // Summary of key parameters: multiple calls of the tool with the same name (search_templates×7, normalize_loudness×8…)
     // Previously, only the tool name was printed, which looked like repetition; add the distinguishing parameters (query/itemId/category...) for easy identification at a glance.
-    const summary = toolArgSummary(tool.args);
+    const name = mediaDisplayName(tool.name, tool.args);
+    const args = publicToolArgs(tool.args);
+    const media = name === 'listen_media';
+    const summary = (media && mediaReceiptLabel(r)) || toolArgSummary(args);
     return (
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 9, margin: '9px 0', color: theme.textDim, fontSize: 12.5 }}
-        title={typeof tool.args === 'object' ? JSON.stringify(tool.args) : String(tool.args)}>
+        title={media ? JSON.stringify({ args, receipt: r }) : typeof args === 'object' ? JSON.stringify(args) : String(args)}>
         <span style={{ width: 7, height: 7, borderRadius: '50%', background: ok ? GREEN : theme.danger, flexShrink: 0, marginTop: 5 }} />
         {/* Tool name + summary + error in a wrappable block: minWidth:0 to allow it to shrink within the flex parent,
 overflowWrap:anywhere breaks long tokens - long errors/summaries are wrapped in the panel, no longer cut off when a single line overflows.*/}
         <span style={{ minWidth: 0, overflowWrap: 'anywhere', lineHeight: 1.45 }}>
-          <span style={{ fontFamily: 'Geist Mono, ui-monospace, SFMono-Regular, Menlo, monospace', letterSpacing: 0.2 }}>{tool.name}</span>
+          <span style={{ fontFamily: 'Geist Mono, ui-monospace, SFMono-Regular, Menlo, monospace', letterSpacing: 0.2 }}>{name}</span>
           {summary && <span style={{ opacity: 0.8 }}> · {summary}</span>}
           {!ok && <span style={{ color: theme.danger }}>：{String(r!.error)}</span>}
+          {!ok && onOpenSettings && isMissingModelPacksResult(r) && (
+            <button type="button" onClick={() => onOpenSettings(missingPacksSettingsRoute(r))}
+              style={{ marginLeft: 8, border: `0.5px solid ${theme.accent}`, background: 'transparent', color: theme.accent, borderRadius: 6, padding: '2px 10px', fontSize: 12, cursor: 'pointer' }}>
+              {t('去设置安装')}
+            </button>
+          )}
         </span>
       </div>
     );
   }
   if (msg.role === 'error') {
+    // A frozen run is not a failure banner: it is a paused task with two
+    // explicit ways forward, and the text already names the operation.
+    if (msg.reconcile || msg.paused) {
+      return (
+        <div style={{
+          margin: '10px 0', padding: '10px 12px', border: `0.5px solid ${theme.danger}`,
+          borderRadius: 4, background: theme.panelAlt, fontSize: 12.5, color: theme.text,
+        }}>
+          <div style={{ color: theme.danger, marginBottom: 8, overflowWrap: 'anywhere' }}>
+            ⚠ {msg.text}
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {onRecheck && !msg.paused && (
+              <button type="button" onClick={onRecheck}
+                style={{ border: `0.5px solid ${theme.accent}`, background: 'transparent', color: theme.accent, borderRadius: 6, padding: '4px 14px', fontSize: 12.5, cursor: 'pointer' }}>
+                {t('重新核对')}
+              </button>
+            )}
+            {onEndTask && (
+              <button type="button" onClick={onEndTask}
+                style={{ border: `0.5px solid ${theme.border}`, background: 'transparent', color: theme.textDim, borderRadius: 6, padding: '4px 14px', fontSize: 12.5, cursor: 'pointer' }}>
+                {t('结束任务')}
+              </button>
+            )}
+          </div>
+        </div>
+      );
+    }
     return (
       <div style={{ color: theme.danger, fontSize: 12.5, margin: '8px 0', overflowWrap: 'anywhere' }}>
         ⚠ {msg.text}
+      </div>
+    );
+  }
+
+  // Quiet system line (which tool calls failed in a run that still completed).
+  if (msg.role === 'note') {
+    return (
+      <div role="note" style={{ margin: '6px 0', fontSize: 12, color: theme.textDim, overflowWrap: 'anywhere' }}>
+        {msg.text}
       </div>
     );
   }

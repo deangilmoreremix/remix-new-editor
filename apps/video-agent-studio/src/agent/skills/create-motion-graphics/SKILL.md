@@ -1,17 +1,17 @@
 ---
 name: create-motion-graphics
-description: "Use whenever the agent needs to add, create, hand-author, patch, or place Motion Graphic JSX assets in a OpenChatCut project. This is the direct-authoring path: use create_motion_graphic_from_code / edit_asset / edit_item, not motion-graphic-gen or submit_motion_graphic. Covers project/timeline intake, project visual language, editable properties, asset binding, inline JSX authoring, existing asset updates, timeline placement, and verification."
+description: "Use whenever the agent needs to add, create, hand-author, patch, or place Motion Graphic JSX assets in a SmartChat project. This is the direct-authoring path: use create_motion_graphic_from_code / edit_asset / edit_item, not motion-graphic-gen or submit_motion_graphic. Covers project/timeline intake, project visual language, editable properties, asset binding, inline JSX authoring, existing asset updates, timeline placement, and verification."
 ---
 
 # Create Motion Graphics
 
-Use this skill when a OpenChatCut task requires a Motion Graphic asset that the agent will author or patch as inline JSX.
+Use this skill when a SmartChat task requires a Motion Graphic asset that the agent will author or patch as inline JSX.
 
 This skill is for direct authoring. Do not translate the request into a Gemini prompt or generation brief, and do not call `submit_motion_graphic`, when this workflow is active.
 
-Even though `submit_motion_graphic` exists in the tool list, treat it as the generation route, not this one. Ignore that path for MG work; use `create_motion_graphic_from_code` for new JSX assets and `edit_asset` for existing MG JSX. If the direct-authoring tools are missing, stop and report that the OpenChatCut tool surface is out of date.
+Even though `submit_motion_graphic` exists in the tool list, treat it as the generation route, not this one. Ignore that path for MG work; use `create_motion_graphic_from_code` for new JSX assets and `edit_asset` for existing MG JSX. If the direct-authoring tools are missing, stop and report that the SmartChat tool surface is out of date.
 
-Pass source inline through the asset code tools. Do not stage Motion Graphic code in the OpenChatCut repository, `ai-working/`, `/tmp`, a local HTTP server, generated code files, or guessed backend workspace paths.
+Pass source inline through the asset code tools. Do not stage Motion Graphic code in the SmartChat repository, `ai-working/`, `/tmp`, a local HTTP server, generated code files, or guessed backend workspace paths.
 
 ## Core Principles
 
@@ -210,7 +210,7 @@ const Component = ({ item }) => {
 Violations cause runtime crashes. Strict compliance required.
 
 1. **Syntax:** Pure JavaScript JSX. No TypeScript.
-2. **Imports:** No import statements. Globals are pre-injected: `React`, `spring`, `useCurrentFrame`, `useVideoConfig`, `interpolate`, `interpolateColors`, `Math`, `random`, `Easing`, `AbsoluteFill`, `Sequence`, `Series`, `Img`, `Video`, and `Audio`.
+2. **Imports:** No import statements. Globals are pre-injected: `React`, `spring`, `useCurrentFrame`, `useVideoConfig`, `interpolate`, `interpolateColors`, `Math`, `random`, `Easing`, `AbsoluteFill`, `Sequence`, `Series`, `Img`, `Video`, `Audio`, and the framework-owned 3D built-in `Scene3D`.
 3. **No Remotion global:** Never use `Remotion.xxx` or `const { ... } = Remotion`. Hooks and components are pre-injected as standalone globals.
 4. **Exports:** No `export default`. Define `const Component = ...`.
 5. **Timing:** No `Sequence` wrappers inside the component. Use flat frame-driven logic.
@@ -226,6 +226,35 @@ Violations cause runtime crashes. Strict compliance required.
 15. **Property schema:** Declare matching editable properties. Include all visible text content and primary/accent colors.
 16. **Image/video props:** Guard empty URLs; only render `<Img>` or `<Video>` when the URL is truthy.
 17. **Background:** Default background is transparent. If a background surface is added, expose a `transparentBackground` boolean property.
+
+## Built-in 3D Surface
+
+3D scenes use the framework-owned `Scene3D` component. It is already in the sandbox whitelist; do not import Three.js, `@react-three/fiber`, or `@remotion/three`, and do not pass callbacks or scene code. Pass only serializable props from `item.props` (or literal design values), and drive any additional DOM motion with `useCurrentFrame()` as usual.
+
+```jsx
+<Scene3D
+  width={item.width}
+  height={item.height}
+  title={props.title}
+  subtitle={props.subtitle}
+  labels={[props.label1, props.label2, props.label3, props.label4]}
+  values={[props.value1, props.value2, props.value3, props.value4]}
+  accentColor={props.accentColor}
+  secondaryColor={props.secondaryColor}
+  backgroundColor={props.backgroundColor}
+  textColor={props.textColor}
+  fontFamily={props.fontFamily}
+  transparentBackground={props.transparentBackground}
+  cameraAngle={props.cameraAngle}
+  cameraTilt={props.cameraTilt}
+  cameraDistance={props.cameraDistance}
+  cameraOrbit={props.cameraOrbit}
+  speed={props.speed}
+  barHeight={props.barHeight}
+/>
+```
+
+`Scene3D` renders an extruded 3D bar chart with an orbiting camera, floating emblem, and title/legend overlay. Editable inputs: `title`, `subtitle`, `labels[]`, `values[]`, `accentColor`, `secondaryColor`, `backgroundColor`, `textColor`, `fontFamily`, `transparentBackground`, `cameraAngle` (deg), `cameraTilt` (deg), `cameraDistance` (world units), `cameraOrbit` (deg/sec), `speed` (animation multiplier), `barHeight` (max world height). All motion is derived from `useCurrentFrame()`, so preview and export match frame for frame. The starter `3D Bar Chart - Orbit` (library id `mg-3d-bars-orbit`) is the ready-made reference with matching property schema.
 
 ## Placement And Review
 
@@ -264,7 +293,7 @@ Place and review:
 
 ### Create A New Asset
 
-Create new Motion Graphic assets by passing inline JSX and editable property metadata through the current OpenChatCut asset-creation tool. Use the tool schema for the exact field names and accepted duration format.
+Create new Motion Graphic assets by passing inline JSX and editable property metadata through the current SmartChat asset-creation tool. Use the tool schema for the exact field names and accepted duration format.
 
 Choose the MG's natural box, duration, asset name, description, and property schema from the edit requirements. The asset duration should match the intended placed span, including internal entrance, hold, and exit timing. The asset creation step only creates the asset; timeline placement is separate.
 
@@ -280,6 +309,19 @@ Read [`references/canvas-pipeline-rules.md`](references/canvas-pipeline-rules.md
 
 Use the timeline editing workflow for placement, movement, trimming, and per-instance property overrides. Dry-run large or uncertain transactions when the tool surface supports validation.
 
+## Changing an MG that is already on the timeline
+
+Edit what is there — never regenerate to restructure. The author has already approved its look.
+
+- **Separate one MG into several clips** ("don't combine them", "split it into a few"): `split_item`
+  it at the beat frames. Each piece keeps playing the SAME design from the frame where the cut falls —
+  it does not restart from the intro — so the result looks exactly as before, now as separate clips
+  the author can move, trim or delete one at a time. Do NOT recreate the pieces with
+  `create_motion_graphic_from_code`: that throws away the approved design and ships a different one.
+- **Change text, colour or timing:** edit the existing clip's props or asset (`edit_asset`) and say
+  what changed.
+- Generate a new graphic only when the author asks for a new or different design.
+
 ## Implementation Rules
 
 Read [`references/canvas-pipeline-rules.md`](references/canvas-pipeline-rules.md) before any asset-code update, when writing or modifying SVG, or when preview looks correct but export renders black or empty.
@@ -290,7 +332,7 @@ A successful tool call is not verification.
 
 - Re-read asset state after asset creation or update.
 - Re-read timeline state after placement, movement, trimming, or property overrides.
-- For visible changes, inspect a real composed frame using the normal OpenChatCut visual verification path.
+- For visible changes, inspect a real composed frame using the normal SmartChat visual verification path.
 - For a batch, compare the composed settled frames side by side; verify that each visual job has a fitting form, repeated surfaces/anchors/rhythms are intentional, and each placement works for its own target frame.
 - If the result is wrong, classify the failure before retrying: invalid tool shape, invalid JSX, missing/incorrect property key, timeline placement, async asset readiness, or canvas/export safety.
 - Fix placement with timeline edits; fix bad rendering with JSX/property changes; use canvas rules for preview-good/export-black failures.

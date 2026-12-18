@@ -987,5 +987,25 @@
     "video": "/landing/library-clips/mg-c70deeb4-4dbd-4b99-b755-ef391932da88.mp4",
     "poster": "/landing/library-clips/mg-c70deeb4-4dbd-4b99-b755-ef391932da88.jpg",
     "mode": "overlay"
+  },
+  "instagram-follow": {
+    "video": "/landing/library-clips/instagram-follow.mp4",
+    "poster": "/landing/library-clips/instagram-follow.jpg",
+    "mode": "overlay"
+  },
+  "notification-cascade": {
+    "video": "/landing/library-clips/notification-cascade.mp4",
+    "poster": "/landing/library-clips/notification-cascade.jpg",
+    "mode": "overlay"
+  },
+  "share-sheet-carousel": {
+    "video": "/landing/library-clips/share-sheet-carousel.mp4",
+    "poster": "/landing/library-clips/share-sheet-carousel.jpg",
+    "mode": "overlay"
+  },
+  "tiktok-follow": {
+    "video": "/landing/library-clips/tiktok-follow.mp4",
+    "poster": "/landing/library-clips/tiktok-follow.jpg",
+    "mode": "overlay"
   }
 }

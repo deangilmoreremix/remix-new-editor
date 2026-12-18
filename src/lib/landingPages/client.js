@@ -11,11 +11,12 @@ import { safeLeadKind } from './leadPipeline.js';
 import { makeSlug } from '../editor/publish/publishClient.js';
 import { mirrorPublished, refreshPageVideo } from './retargetLink.js';
 import { sanitizeConfig, safeImageUrl } from './templates.js';
+import { isHttpsUrl, validateWindow, MAX_EXPIRED_MESSAGE } from './availability.js';
 import { notify } from '../notifications/index.js';
 
 export const PAGE_ID_RE = /^[A-Za-z0-9_-]{8,32}$/;
 export const CONTACT_ID_RE = /^[A-Za-z0-9_-]{6,40}$/;
-export const PAGE_EVENT_KINDS = Object.freeze(['view', 'play', 'progress_25', 'progress_50', 'progress_75', 'complete', 'cta_click', 'lead', 'like']);
+export const PAGE_EVENT_KINDS = Object.freeze(['view', 'play', 'progress_25', 'progress_50', 'progress_75', 'complete', 'cta_click', 'lead', 'like', 'form_start', 'form_submit', 'ab_view_a', 'ab_view_b', 'ab_cta_a', 'ab_cta_b']);
 
 export const pageUrl = (id, origin = globalThis.location?.origin || '') => `${origin}/p/${encodeURIComponent(id)}`;
 export const personalUrl = (id, contactId, origin) => `${pageUrl(id, origin)}?c=${encodeURIComponent(contactId)}`;
@@ -31,7 +32,7 @@ const fail = (error, fallback) => {
   throw new Error(msg);
 };
 
-const PAGE_COLUMNS = 'id, title, video_url, poster_url, duration, source, config, published, view_count, created_at, updated_at';
+const PAGE_COLUMNS = 'id, title, video_url, poster_url, duration, source, config, published, view_count, created_at, updated_at, go_live_at, expires_at, expired_message, expired_redirect_url';
 
 // ------------------------------------------------------------------ owner API
 
@@ -65,6 +66,15 @@ export async function updatePage(client, id, patch = {}) {
   }
   if ('posterUrl' in patch) row.poster_url = safeImageUrl(patch.posterUrl) || null;
   if ('published' in patch) row.published = !!patch.published;
+  // Schedule: ISO strings or null (null = no limit). The database enforces the window; this only validates early.
+  if ('goLiveAt' in patch) row.go_live_at = patch.goLiveAt || null;
+  if ('expiresAt' in patch) row.expires_at = patch.expiresAt || null;
+  if ('expiredMessage' in patch) row.expired_message = String(patch.expiredMessage || '').trim().slice(0, MAX_EXPIRED_MESSAGE) || null;
+  if ('expiredRedirectUrl' in patch) row.expired_redirect_url = isHttpsUrl(patch.expiredRedirectUrl) ? String(patch.expiredRedirectUrl).trim() : null;
+  if ('goLiveAt' in patch || 'expiresAt' in patch) {
+    const bad = validateWindow({ goLiveAt: row.go_live_at, expiresAt: row.expires_at });
+    if (bad) throw new Error(bad);
+  }
   const { data, error } = await client.from('landing_pages').update(row).eq('id', id).select(PAGE_COLUMNS).single();
   fail(error, 'Could not save the page');
   // The page's video record follows the page: published and hidden with it, and refreshed when the page's video is replaced.
@@ -112,6 +122,14 @@ export async function fetchPageStats(client, id) {
     views: num(r.views), plays: num(r.plays), completes: num(r.completes),
     ctaClicks: num(r.cta_clicks), leads: num(r.leads), likes: num(r.likes), uniqueContacts: num(r.unique_contacts),
   };
+}
+
+/** Form-funnel and A/B counters (page_funnel_stats). Throws if the database update that adds it has not been applied. */
+export async function fetchFunnelStats(client, id) {
+  const { data, error } = await client.rpc('page_funnel_stats', { page_id: id });
+  if (error) throw error;
+  const r = (Array.isArray(data) ? data[0] : data) || {};
+  return { formStarts: num(r.form_starts), formSubmits: num(r.form_submits), views_a: num(r.views_a), views_b: num(r.views_b), cta_a: num(r.cta_a), cta_b: num(r.cta_b) };
 }
 
 export async function fetchContactStats(client, id) {
@@ -236,6 +254,29 @@ export async function fetchPublicPage(id, { url, key, fetchImpl = fetch } = env(
   return Array.isArray(rows) && rows[0] ? rows[0] : null;
 }
 
+/**
+ * Why a page did not load: the database tells a visitor only the status and, once expired, the owner's own
+ * fallback message / https redirect. Never content. Returns { status: 'scheduled'|'expired'|'live'|'missing', message, redirectUrl }.
+ */
+export async function fetchPageAvailability(id, { url, key, fetchImpl = fetch } = env()) {
+  const none = { status: 'missing', message: '', redirectUrl: '' };
+  if (!PAGE_ID_RE.test(String(id || '')) || !url || !key) return none;
+  try {
+    const res = await fetchImpl(`${url}/rest/v1/rpc/landing_page_availability`, {
+      method: 'POST',
+      headers: anonHeaders(key, { 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ p_page_id: id }),
+    });
+    if (!res.ok) return none;
+    const rows = await res.json();
+    const r = Array.isArray(rows) ? rows[0] : rows;
+    if (!r || !['scheduled', 'expired', 'live'].includes(r.status)) return none;
+    return { status: r.status, message: String(r.message || '').slice(0, MAX_EXPIRED_MESSAGE), redirectUrl: isHttpsUrl(r.redirect_url) ? String(r.redirect_url) : '' };
+  } catch {
+    return none;
+  }
+}
+
 /** Display tokens for one contact (?c=<contactId>); never includes email. */
 export async function fetchContactTokens(pageId, contactId, { url, key, fetchImpl = fetch } = env()) {
   if (!url || !key || !CONTACT_ID_RE.test(String(contactId || ''))) return {};
@@ -316,6 +357,22 @@ export async function recordPageHeat(pageId, { session, events, contactId = null
       headers: anonHeaders(key, { 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         p_page_id: pageId, p_session: String(session), p_events: events.slice(0, 40),
+        p_contact_id: contactId && /^[A-Za-z0-9_-]{1,80}$/.test(String(contactId)) ? String(contactId) : null,
+      }),
+    });
+  } catch { /* analytics is best-effort */ }
+}
+
+/** Best-effort viewer interaction events (record_page_interaction): cue shown / clicked, seeks, form steps. A failed send is dropped. */
+export async function recordPageInteraction(pageId, { session, events, contactId = null } = {}, { url, key, fetchImpl = fetch } = env()) {
+  if (!url || !key || !Array.isArray(events) || !events.length || !/^[A-Za-z0-9_-]{6,40}$/.test(String(session || ''))) return;
+  try {
+    await fetchImpl(`${url}/rest/v1/rpc/record_page_interaction`, {
+      method: 'POST',
+      keepalive: true,
+      headers: anonHeaders(key, { 'Content-Type': 'application/json' }),
+      body: JSON.stringify({
+        p_page_id: pageId, p_session: String(session), p_events: events.slice(0, 20),
         p_contact_id: contactId && /^[A-Za-z0-9_-]{1,80}$/.test(String(contactId)) ? String(contactId) : null,
       }),
     });

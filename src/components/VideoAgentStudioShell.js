@@ -1,5 +1,5 @@
 import { goTo } from '../lib/routeUrl.js';
-// SmartVideo Video Agent Studio 2 — integration shell.
+// SmartChat (OpenChatCut) — integration shell.
 //
 // This module is the *only* SmartVideo-side surface for the new
 // `video-agent-studio` route. It embeds the complete OpenChatCut
@@ -37,25 +37,41 @@ const DEFAULT_DEV_URL = 'http://localhost:5199/';
 
 // User-facing branding strings for the SmartVideo Video Agent Studio 2.
 export const VIDEO_AGENT_STUDIO_BRAND = Object.freeze({
-  productName: 'SmartVideo Video Agent Studio 2',
-  shortName: 'Video Agent Studio 2',
-  tagline: 'Edit complete videos with an AI agent',
-  pageTitle: 'Video Agent Studio 2 — SmartVideo',
-  headerSubtitle: 'AI-native editor · powered by OpenChatCut',
-  splashLoadingText: 'Loading Video Agent Studio 2…',
-  splashErrorTitle: 'Video Agent Studio 2 is not running',
-  splashErrorBody:
-    'Start the complete OpenChatCut application, then retry.',
+  productName: 'SmartChat',
+  shortName: 'SmartChat',
+  tagline: 'Edit complete videos by chatting with an AI agent',
+  pageTitle: 'SmartChat — SmartVideo',
+  headerSubtitle: 'AI video editor · powered by OpenChatCut',
+  splashLoadingText: 'Loading SmartChat…',
+  // Shown when a SmartChat address is configured but the page did not load.
+  splashErrorTitle: 'SmartChat did not load',
+  splashErrorBody: 'The editor did not respond. Check your connection and try again.',
+  // Shown when no SmartChat address is configured (the editor is not hosted for this deployment yet).
+  unavailableTitle: 'SmartChat is not available yet',
+  unavailableBody: 'The editor is not connected to this site yet. Please check back soon.',
+  // Local development only (never shown on a deployed site).
   splashErrorCommand: 'npm run dev:video-agent-studio',
   retryLabel: 'Retry',
   backLabel: 'Back to SmartVideo',
 });
 
-function resolveStudioUrl() {
-  const fromEnv =
+function configuredStudioUrl() {
+  return (
     (typeof import.meta !== 'undefined' && import.meta.env?.VITE_VIDEO_AGENT_STUDIO_URL) ||
-    (typeof window !== 'undefined' && window.__VIDEO_AGENT_STUDIO_URL__);
-  const url = (fromEnv || DEFAULT_DEV_URL).toString();
+    (typeof window !== 'undefined' && window.__VIDEO_AGENT_STUDIO_URL__) ||
+    ''
+  );
+}
+
+const IS_DEV = typeof import.meta !== 'undefined' && !!import.meta.env?.DEV;
+
+// A deployed site with no configured SmartChat address has nothing to frame yet.
+function studioAvailable() {
+  return !!configuredStudioUrl() || IS_DEV;
+}
+
+function resolveStudioUrl() {
+  const url = (configuredStudioUrl() || DEFAULT_DEV_URL).toString();
   return url.endsWith('/') ? url : `${url}/`;
 }
 
@@ -85,9 +101,21 @@ function isSameStudioOrigin(origin) {
 export function VideoAgentStudioShell({ initialProjectId } = {}) {
   const container = document.createElement('div');
   container.className =
-    'w-full h-full flex flex-col items-stretch justify-stretch bg-app-bg relative overflow-hidden';
-  container.dataset.route = 'video-agent-studio';
-  mountStudioChrome(container, { currentRoute: 'video-agent-studio' });
+    'studio-short-scroll w-full flex flex-col items-stretch justify-stretch bg-app-bg relative overflow-hidden';
+  container.dataset.route = 'smartchat';
+  // The app shell grows to the sidebar's height; pin the editor to the viewport (same as the other embedded studios).
+  const fit = () => {
+    const bar = document.querySelector('#app > header, header');
+    const top = bar ? Math.round(bar.getBoundingClientRect().height) : 56;
+    container.style.height = `calc(100dvh - ${top}px)`;
+    container.style.position = 'sticky';
+    container.style.top = `${top}px`;
+  };
+  fit();
+  requestAnimationFrame(fit);
+  window.addEventListener('resize', fit);
+  window.addEventListener('sv:chrome-changed', fit);
+  mountStudioChrome(container, { currentRoute: 'smartchat' });
 
   // ---- Header (SmartVideo chrome) ----
   const header = document.createElement('div');
@@ -95,9 +123,10 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
     'flex items-center justify-between px-4 md:px-6 py-3 border-b border-white/5 bg-black/60 backdrop-blur';
   header.innerHTML = `
     <div class="flex items-center gap-3 min-w-0">
-      <div class="w-10 h-10 shrink-0 rounded-xl bg-primary/20 flex items-center justify-center">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" aria-hidden="true">
-          <path d="M3 7l4 10 5-14 5 14 4-10"/>
+      <div class="w-10 h-10 shrink-0 rounded-xl bg-primary/20 flex items-center justify-center text-primary">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/>
+          <path d="M10 7.5v6l5-3z" fill="currentColor"/>
         </svg>
       </div>
       <div class="min-w-0">
@@ -106,7 +135,7 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
       </div>
     </div>
     <div class="flex items-center gap-2">
-      <button id="va-back" type="button" class="px-3 py-2 text-xs text-white/70 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-colors">
+      <button id="va-back" type="button" class="btn-secondary-modern text-xs">
         ${VIDEO_AGENT_STUDIO_BRAND.backLabel}
       </button>
     </div>
@@ -133,7 +162,7 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
   const iframe = document.createElement('iframe');
   iframe.id = 'va-iframe';
   iframe.title = VIDEO_AGENT_STUDIO_BRAND.productName;
-  iframe.src = buildStudioUrl(initialProjectId);
+  if (studioAvailable()) iframe.src = buildStudioUrl(initialProjectId);
   iframe.setAttribute('allow', 'clipboard-write fullscreen camera; microphone; autoplay');
   // The sandbox deliberately allows only what the OpenChatCut
   // application needs to run as its own application: scripts,
@@ -145,7 +174,7 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
     'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads',
   );
   iframe.style.cssText =
-    'position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b0f19;opacity:0;transition:opacity .3s ease-in;';
+    'position:absolute;inset:0;width:100%;height:100%;border:0;background:#050505;opacity:0;transition:opacity .3s ease-in;';
   stage.appendChild(iframe);
 
   container.appendChild(stage);
@@ -155,18 +184,25 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
   errorSplash.id = 'va-error';
   errorSplash.className =
     'absolute inset-0 hidden flex-col items-center justify-center bg-app-bg text-center p-6';
+  const unavailable = !studioAvailable();
   errorSplash.innerHTML = `
     <div class="max-w-lg w-full">
-      <h2 class="text-xl font-black text-white mb-2">${VIDEO_AGENT_STUDIO_BRAND.splashErrorTitle}</h2>
-      <p class="text-sm text-secondary mb-4">${VIDEO_AGENT_STUDIO_BRAND.splashErrorBody}</p>
-      <code class="block text-xs bg-black/40 border border-white/10 rounded-md p-3 text-left text-white/70 mb-4">${VIDEO_AGENT_STUDIO_BRAND.splashErrorCommand}</code>
-      <p class="text-xs text-white/40 mb-6 break-all">${escapeHtml(resolveStudioUrl())}</p>
+      <h2 class="text-xl font-black text-white mb-2">${unavailable ? VIDEO_AGENT_STUDIO_BRAND.unavailableTitle : VIDEO_AGENT_STUDIO_BRAND.splashErrorTitle}</h2>
+      <p class="text-sm text-secondary mb-6">${unavailable ? VIDEO_AGENT_STUDIO_BRAND.unavailableBody : VIDEO_AGENT_STUDIO_BRAND.splashErrorBody}</p>
+      ${IS_DEV ? `<code class="block text-xs bg-black/40 border border-white/10 rounded-md p-3 text-left text-white/70 mb-2">${VIDEO_AGENT_STUDIO_BRAND.splashErrorCommand}</code>
+      <p class="text-xs text-white/40 mb-6 break-all">${escapeHtml(resolveStudioUrl())}</p>` : ''}
       <div class="flex items-center justify-center gap-3">
-        <button id="va-retry" type="button" class="px-4 py-2 text-sm font-bold text-white bg-primary rounded-lg hover:bg-primary/90">${VIDEO_AGENT_STUDIO_BRAND.retryLabel}</button>
+        ${unavailable ? '' : `<button id="va-retry" type="button" class="btn-primary-modern text-sm">${VIDEO_AGENT_STUDIO_BRAND.retryLabel}</button>`}
       </div>
     </div>
   `;
   stage.appendChild(errorSplash);
+  if (unavailable) {
+    // Nothing to load: show the notice at once instead of a spinner that times out.
+    splash.remove();
+    errorSplash.classList.remove('hidden');
+    errorSplash.classList.add('flex');
+  }
 
   // ---- Minimal readiness handshake ----
   // The shell treats the iframe as "ready" when any of:
@@ -194,7 +230,7 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
       // Best-effort: log to console; the existing error splash will
       // surface if the iframe never reaches a usable state.
        
-      console.warn('[VideoAgentStudio2] studio reported error', data);
+      console.warn('[SmartChat] studio reported error', data);
     }
   };
   window.addEventListener('message', onMessage);
@@ -224,7 +260,7 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
   // surface the error splash so the user is never stuck on the
   // spinner alone.
   const readyTimeout = window.setTimeout(() => {
-    if (!revealed) {
+    if (!revealed && !unavailable) {
       splash.classList.add('hidden');
       errorSplash.classList.remove('hidden');
       errorSplash.classList.add('flex');
@@ -252,6 +288,8 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
     window.clearTimeout(readyTimeout);
     window.clearTimeout(healthPing);
     window.removeEventListener('message', onMessage);
+    window.removeEventListener('resize', fit);
+    window.removeEventListener('sv:chrome-changed', fit);
     try {
       iframe.src = 'about:blank';
     } catch (_) {}
@@ -261,14 +299,10 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
 }
 
 function buildStudioUrl(initialProjectId) {
-  const base = resolveStudioUrl();
-  // OpenChatCut uses its own hash routing. We just pass a project
-  // hint through the fragment so the studio can pre-select a
-  // project if it wants to. The studio can ignore the fragment.
-  const hash = initialProjectId
-    ? `#/project/${encodeURIComponent(initialProjectId)}`
-    : '#/';
-  return base + hash.slice(1);
+  const base = resolveStudioUrl(); // always ends with "/"
+  // The editor routes by URL hash (#/editor/<projectId>, see apps/video-agent-studio/src/app/appShell.ts); with no
+  // project the plain address opens its project list. (This used to append "/" or "/project/<id>" to the address.)
+  return initialProjectId ? `${base}#/editor/${encodeURIComponent(initialProjectId)}` : base;
 }
 
 function escapeHtml(s) {

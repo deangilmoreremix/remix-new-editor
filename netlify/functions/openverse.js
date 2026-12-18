@@ -5,6 +5,7 @@
  * source link. Results are cached for an hour.
  */
 import { makeHandler, upstreamGet, cleanParams, requireQuery, num, str, perPage } from './_shared/stockProxy.js';
+import { pickerRoutes } from './_shared/openversePicker.js';
 import { licenseTerms, usableCommercially, attributionText, httpsOnly } from './_shared/mediaLicense.js';
 
 export const OPENVERSE_ORIGIN = 'https://api.openverse.org';
@@ -65,6 +66,8 @@ export const routes = [
   [/^images\/search$/, (q, _m, ctx) => search('image', q, ctx)],
   [/^audio\/search$/, (q, _m, ctx) => search('audio', q, ctx)],
   [/^health$/, async () => ({ status: 'ok', baseUrl: OPENVERSE_ORIGIN, needsKey: false })],
+  // /api/openverse/picker/*: Openverse's own fields passed through for the personalization / cinegen pickers and the Postmill stock tools.
+  ...pickerRoutes,
 ];
 
 export const handler = makeHandler('openverse', routes, { cacheSeconds: 3600 });

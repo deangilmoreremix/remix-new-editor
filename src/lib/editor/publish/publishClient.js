@@ -524,6 +524,27 @@ export async function fetchVideoStats(client, id) {
   }));
 }
 
+const missingRpc = (error, name) => error && (error.code === 'PGRST202' || error.code === '42883' || new RegExp(name).test(String(error.message || '')));
+
+/**
+ * Per-prospect engagement inside a date range (UTC days, inclusive) from video_contact_engagement: sessions, unique viewers, pauses,
+ * replays, thumbnail clicks and the rest. Resolves to null when the database function is not installed yet, so the studio can say so.
+ */
+export async function fetchContactEngagement(client, id, { from, to }) {
+  const { data, error } = await client.rpc('video_contact_engagement', { p_video_id: id, p_from: from, p_to: to });
+  if (missingRpc(error, 'video_contact_engagement')) return null;
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+}
+
+/** Thumbnail designs with their clicks and what those sessions did (video_thumbnail_performance); null when not installed yet. */
+export async function fetchThumbnailPerformance(client, id, { from, to }) {
+  const { data, error } = await client.rpc('video_thumbnail_performance', { p_video_id: id, p_from: from, p_to: to });
+  if (missingRpc(error, 'video_thumbnail_performance')) return null;
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+}
+
 /** Submit a viewer's lead for a published video (stored for its owner). */
 export async function submitViewerLead({ publishedId, clipId, kind, data, attribution = {}, signals = null, variant = '', session = null }, { url, key, fetchImpl = fetch } = env()) {
   if (!url || !key) return { stored: false, error: 'Lead service is not configured' };

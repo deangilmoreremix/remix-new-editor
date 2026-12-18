@@ -3,6 +3,7 @@
 // the studio guides in src/data/askKb (v1 registry removed).
 
 export const STUDIO_INTENTS = {
+  'social': ['plan my social media posts on a calendar', 'write and schedule a social post', 'make personalized videos for a list of businesses', 'approve a post before it is published', 'use the social content workspace'],
   'smartsales': ['practice a sales call', 'practice handling a price objection', 'rehearse a cold call before I make it', 'learn sales skills in the academy', 'get a score on how my sales call went'],
   'agentsdr': ['find sales leads and enrich them', 'run cold email, LinkedIn and WhatsApp outreach', 'manage replies and deals in an AI CRM', 'set up SmartAgentSDR', 'add leads from a CSV file'],
   'media-hub': ['download a video from a link', 'save just the audio from a video as mp3', 'download a whole youtube playlist', 'automatically download new videos from a channel', 'get a transcript of a video with who said what', 'make subtitles (srt) for a downloaded video'],
@@ -44,6 +45,7 @@ export const STUDIO_INTENTS = {
   'motion-director': ['make a promo video from my website link', 'plan a product film from a brief', 'pick shot ideas for my video', 'chat with an AI to plan a video', 'edit the planned shots afterwards', 'turn my website into a promo film', 'add a customer landing page to a video', 'use a landing page in my video', 'capture a website for my film'],
   director: ['let AI edit my footage', 'cut my raw clips automatically', 'get an AI helper to direct my video', 'make a rough edit from lots of clips', 'ask AI to improve my edit', 'let AI pick the best parts of my footage'],
   'video-analytics-retarget': ['see who watched my published video', 'check how much of my video people watched', 'turn on Retarget for my video', 'get an alert when a viewer is interested', 'find out which part of my video viewers replay', 'get a follow-up video suggestion from what people watched', 'get a video to publish with Retarget', 'what do I need before I publish a video', 'split my video into scenes for Retarget'],
+  smartchat: ['edit my video by chatting with an AI agent', 'clean up a talking-head video', 'add captions to my video', 'cut highlights from a long video', 'edit a video with a multi-track timeline', 'connect my own coding agent to a video editor'],
   timeline: ['edit my video clips together', 'put video, music and voice on a timeline', 'find a moment in my video', 'get an AI rough cut', 'ask questions about my video project', 'export my finished video', 'trim and arrange clips'],
   workbench: ['chain several AI steps together', 'build a workflow of generations', 'connect an image step to a video step', 'reuse the same steps again and again', 'ask AI to change my workflow', 'build a repeatable multi-step pipeline'],
   viral: ['make a video for TikTok', 'make a short that could go viral', 'make social videos quickly', 'generate a short-form video for Reels', 'make attention-grabbing shorts', 'make a quick vertical video from an idea'],

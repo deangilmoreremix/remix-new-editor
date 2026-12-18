@@ -1,0 +1,610 @@
+{
+  "task": "PM-17 remix-new-editor: original Postmill Bulk Create dialog -> real renderer -> 10 editable personalized MP4s",
+  "generatedAt": "2026-12-16T07:14:14.503Z",
+  "driverStartedAt": "2026-12-16T07:09:29.487Z",
+  "driverFinishedAt": "2026-12-16T07:12:49.115Z",
+  "driverErrors": [],
+  "batchId": "bAvilWEskBhT0qi8N",
+  "counts": {
+    "csvRows": 10,
+    "mp4FilesFromDialogLinks": 10,
+    "playable": 10,
+    "distinctSha256": 10,
+    "totalBytes": 18854839,
+    "dialogReportedRendered": "10 rendered · 0 failed · 0 waiting",
+    "indexedDbItemsDone": 10,
+    "indexedDbOutputsReadBackAndHashed": 10,
+    "indexedDbHashesAllOk": true,
+    "paidRequestsNetworkLevel": 0,
+    "paidRequestsPageFetch": 0,
+    "pngBulkCreateEndpointCalls": 0
+  },
+  "files": [
+    {
+      "row": 1,
+      "label": "Bright Smile Dental",
+      "path": "/tmp/pm17-remix/out/mp4/bAvilWEskBhT0qi8N-row01-16x9.mp4",
+      "servedUrl": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row01-16x9.mp4",
+      "bytes": 1889218,
+      "sha256": "c94ded6e0eb7d69330ec59622a25730c683ae8a97a7b6e84bce5d4c8aefd65c9",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": "30/1",
+        "pixFmt": "yuvj420p",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": 48000,
+        "channels": 2,
+        "meanVolumeDb": -21.1
+      },
+      "durationSec": 5.013333,
+      "fullDecodeExit": 0,
+      "fullDecodeErrors": "",
+      "equalsSinkHash": true,
+      "equalsIndexedDbHash": true
+    },
+    {
+      "row": 2,
+      "label": "Harbor Coffee Roasters",
+      "path": "/tmp/pm17-remix/out/mp4/bAvilWEskBhT0qi8N-row02-16x9.mp4",
+      "servedUrl": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row02-16x9.mp4",
+      "bytes": 1893291,
+      "sha256": "60ef077e17c77a24454db96d3e0b09073a6150f0ffc0f7952e90c3da8d3e1829",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": "30/1",
+        "pixFmt": "yuvj420p",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": 48000,
+        "channels": 2,
+        "meanVolumeDb": -21.1
+      },
+      "durationSec": 5.013333,
+      "fullDecodeExit": 0,
+      "fullDecodeErrors": "",
+      "equalsSinkHash": true,
+      "equalsIndexedDbHash": true
+    },
+    {
+      "row": 3,
+      "label": "Summit Roofing Co",
+      "path": "/tmp/pm17-remix/out/mp4/bAvilWEskBhT0qi8N-row03-16x9.mp4",
+      "servedUrl": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row03-16x9.mp4",
+      "bytes": 1892313,
+      "sha256": "0ea19cad3a833c11428b0dea576251142a3c545989b1f1b315823129db0ad116",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": "30/1",
+        "pixFmt": "yuvj420p",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": 48000,
+        "channels": 2,
+        "meanVolumeDb": -21.1
+      },
+      "durationSec": 5.013333,
+      "fullDecodeExit": 0,
+      "fullDecodeErrors": "",
+      "equalsSinkHash": true,
+      "equalsIndexedDbHash": true
+    },
+    {
+      "row": 4,
+      "label": "Green Leaf Landscaping",
+      "path": "/tmp/pm17-remix/out/mp4/bAvilWEskBhT0qi8N-row04-16x9.mp4",
+      "servedUrl": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row04-16x9.mp4",
+      "bytes": 1889783,
+      "sha256": "3483a159a49d357294236db286ebcffda06029dbd513e7b94c5d1d2574c411a9",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": "30/1",
+        "pixFmt": "yuvj420p",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": 48000,
+        "channels": 2,
+        "meanVolumeDb": -21.1
+      },
+      "durationSec": 5.013333,
+      "fullDecodeExit": 0,
+      "fullDecodeErrors": "",
+      "equalsSinkHash": true,
+      "equalsIndexedDbHash": true
+    },
+    {
+      "row": 5,
+      "label": "Pixel Perfect Print",
+      "path": "/tmp/pm17-remix/out/mp4/bAvilWEskBhT0qi8N-row05-16x9.mp4",
+      "servedUrl": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row05-16x9.mp4",
+      "bytes": 1873139,
+      "sha256": "144f89dc60644994e80fd034849f13911f5bdc6d21c0ce8a07dcc5e316064b42",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": "30/1",
+        "pixFmt": "yuvj420p",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": 48000,
+        "channels": 2,
+        "meanVolumeDb": -21.1
+      },
+      "durationSec": 5.013333,
+      "fullDecodeExit": 0,
+      "fullDecodeErrors": "",
+      "equalsSinkHash": true,
+      "equalsIndexedDbHash": true
+    },
+    {
+      "row": 6,
+      "label": "Maple Street Bakery",
+      "path": "/tmp/pm17-remix/out/mp4/bAvilWEskBhT0qi8N-row06-16x9.mp4",
+      "servedUrl": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row06-16x9.mp4",
+      "bytes": 1905252,
+      "sha256": "339e829f4215eeb5eb3a06708a39cf785a5a35c45eeb5490fd4afccc7e8aa7c3",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": "30/1",
+        "pixFmt": "yuvj420p",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": 48000,
+        "channels": 2,
+        "meanVolumeDb": -21.1
+      },
+      "durationSec": 5.013333,
+      "fullDecodeExit": 0,
+      "fullDecodeErrors": "",
+      "equalsSinkHash": true,
+      "equalsIndexedDbHash": true
+    },
+    {
+      "row": 7,
+      "label": "Northwind Plumbing",
+      "path": "/tmp/pm17-remix/out/mp4/bAvilWEskBhT0qi8N-row07-16x9.mp4",
+      "servedUrl": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row07-16x9.mp4",
+      "bytes": 1885234,
+      "sha256": "1790f6cfebb17969b452f6fb852cdbb83c2e7054a7fdce2db6840c9a9ddaef9e",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": "30/1",
+        "pixFmt": "yuvj420p",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": 48000,
+        "channels": 2,
+        "meanVolumeDb": -21.1
+      },
+      "durationSec": 5.013333,
+      "fullDecodeExit": 0,
+      "fullDecodeErrors": "",
+      "equalsSinkHash": true,
+      "equalsIndexedDbHash": true
+    },
+    {
+      "row": 8,
+      "label": "Lotus Yoga Studio",
+      "path": "/tmp/pm17-remix/out/mp4/bAvilWEskBhT0qi8N-row08-16x9.mp4",
+      "servedUrl": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row08-16x9.mp4",
+      "bytes": 1867298,
+      "sha256": "88c65b216406fc928eb7771aefdb78449e31d8f268a1513fbe4c6e777451eb43",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": "30/1",
+        "pixFmt": "yuvj420p",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": 48000,
+        "channels": 2,
+        "meanVolumeDb": -21.1
+      },
+      "durationSec": 5.013333,
+      "fullDecodeExit": 0,
+      "fullDecodeErrors": "",
+      "equalsSinkHash": true,
+      "equalsIndexedDbHash": true
+    },
+    {
+      "row": 9,
+      "label": "Ironclad Auto Repair",
+      "path": "/tmp/pm17-remix/out/mp4/bAvilWEskBhT0qi8N-row09-16x9.mp4",
+      "servedUrl": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row09-16x9.mp4",
+      "bytes": 1873195,
+      "sha256": "9f1fa5abc1513eb28d0a20198f33fe84e5321ec85979a6c5e50312946a430141",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": "30/1",
+        "pixFmt": "yuvj420p",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": 48000,
+        "channels": 2,
+        "meanVolumeDb": -21.1
+      },
+      "durationSec": 5.013333,
+      "fullDecodeExit": 0,
+      "fullDecodeErrors": "",
+      "equalsSinkHash": true,
+      "equalsIndexedDbHash": true
+    },
+    {
+      "row": 10,
+      "label": "Sunrise Realty Group",
+      "path": "/tmp/pm17-remix/out/mp4/bAvilWEskBhT0qi8N-row10-16x9.mp4",
+      "servedUrl": "https://localhost:5700/pm17/sink/bAvilWEskBhT0qi8N-row10-16x9.mp4",
+      "bytes": 1886116,
+      "sha256": "3576de97e3292d636bb13a30b92a227ea919c983e2c0fec7abb21c57b49ab033",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": "30/1",
+        "pixFmt": "yuvj420p",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": 48000,
+        "channels": 2,
+        "meanVolumeDb": -21.1
+      },
+      "durationSec": 5.013333,
+      "fullDecodeExit": 0,
+      "fullDecodeErrors": "",
+      "equalsSinkHash": true,
+      "equalsIndexedDbHash": true
+    }
+  ],
+  "renderTimingMs": {
+    "successfulRenders": 12,
+    "min": 10279,
+    "median": 11985,
+    "max": 13485,
+    "mean": 11741,
+    "note": "12 successful renders = 10 batch A + 2 batch B before cancel; plus 1 injected failure and 1 render aborted by Cancel (ok=false, not injected). The edited re-render (1 more) is not in this list."
+  },
+  "scenarios": {
+    "reloadMidBatch": {
+      "renderedBeforeReload": 4,
+      "resume": {
+        "resumed": {
+          "batchId": "bAvilWEskBhT0qi8N",
+          "pendingItems": 6,
+          "doneItems": 4,
+          "recovery": {
+            "requeuedFromRendering": [
+              "qa-master:684b1079@16:9"
+            ],
+            "requeuedMissingOutput": [],
+            "liveElsewhere": [],
+            "preserved": 4
+          }
+        },
+        "skipped": []
+      },
+      "note": "host page reloaded while a row was rendering; the dialog (popup) stayed open and kept receiving progress"
+    },
+    "selectiveRetry": {
+      "injectedFailRow": 7,
+      "retryClicksFromDialog": 1,
+      "retryMessages": "retry-row for row index 6 only",
+      "successfulRendersBefore": 9,
+      "after": 10
+    },
+    "cancelMidBatch": {
+      "dialog": {
+        "lines": [
+          "Create 10 videos",
+          "Rendering cancelled",
+          "2 rendered · 0 failed · 0 waiting",
+          "Open video",
+          "Open video",
+          "Cancelled",
+          "Cancelled",
+          "Cancelled",
+          "Cancelled",
+          "Cancelled",
+          "Cancelled",
+          "Cancelled",
+          "Cancelled"
+        ],
+        "secondsToCancel": 2.618
+      },
+      "store": {
+        "batchId": "bY7zNGOnVhHyOXc_2",
+        "counts": {
+          "items": 10,
+          "done": 2,
+          "queued": 0,
+          "rendering": 0,
+          "failed": 0,
+          "cancelled": 8,
+          "withSavedOutput": 2
+        },
+        "statuses": [
+          "1:done",
+          "2:done",
+          "3:cancelled",
+          "4:cancelled",
+          "5:cancelled",
+          "6:cancelled",
+          "7:cancelled",
+          "8:cancelled",
+          "9:cancelled",
+          "10:cancelled"
+        ]
+      },
+      "reloadAfterCancelResumeReport": {
+        "resumed": null,
+        "skipped": []
+      }
+    }
+  },
+  "editable": {
+    "check": {
+      "rows": 10,
+      "ready": 10,
+      "roundTripOk": 10,
+      "distinctIds": 10,
+      "distinctNames": 10,
+      "problems": []
+    },
+    "reRender": {
+      "name": "edited-row03.mp4",
+      "url": "https://localhost:5700/pm17/sink/edited-row03.mp4",
+      "bytes": 1877127,
+      "ms": 10708,
+      "edits": {
+        "headline": "EDITED headline: spring special",
+        "offer": "EDITED offer: 30% off this week",
+        "cta": "EDITED call to action"
+      },
+      "from": {
+        "businessName": "Summit Roofing Co",
+        "headline": "Summit Roofing Co: Free roof inspection this week",
+        "offer": "Free roof inspection this week",
+        "cta": "Call for a free quote",
+        "phone": "(555) 010-0103",
+        "website": "summitroofing.example",
+        "logoUrl": "https://localhost:5700/pm17-assets/biz03-logo.png",
+        "productUrl": "https://localhost:5700/pm17-assets/biz03-product.jpg",
+        "serviceUrl": null
+      },
+      "ok": true,
+      "sha256": "4cd42fbe275398a50cee2751371098d1b49d34b9d7da09cf76b0bc8812180b28",
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "codec_name": "aac"
+          }
+        ],
+        "format": {
+          "duration": "5.013333"
+        }
+      }
+    }
+  },
+  "paidRequests": {
+    "pageFetchBoundary": 0,
+    "networkLevel": 0,
+    "totalRequests": 1509,
+    "paidUrls": []
+  },
+  "hostsContacted": [
+    "",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "js.stripe.com",
+    "localhost:3300",
+    "localhost:4300",
+    "localhost:5700",
+    "www.remotion.pro"
+  ],
+  "consoleErrorsSample": [
+    "postmill: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:5700/tools/postmill-render-harness/pm17-host-main.ts:28:10)\n    at Object.internalRegisterUsageEvent (https://localhost:5700/node_modules/.vite/deps/@remotion_web-renderer.js?v=f1d4028f:1927:25)\n    at async",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:5700/tools/postmill-render-harness/pm17-host-main.ts:28:10)\n    at Object.internalRegisterUsageEvent (https://localhost:5700/node_modules/.vite/deps/@remotion_web-renderer.js?v=f1d4028f:1927:25)\n    at async",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+  ],
+  "items": [
+    {
+      "row": 1,
+      "label": "Bright Smile Dental",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "hasOutput": true,
+      "sha256": "c94ded6e0eb7d69330ec59622a25730c683ae8a97a7b6e84bce5d4c8aefd65c9",
+      "bytes": 1889218,
+      "durationSec": 5.013,
+      "renderMs": 12895
+    },
+    {
+      "row": 2,
+      "label": "Harbor Coffee Roasters",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "hasOutput": true,
+      "sha256": "60ef077e17c77a24454db96d3e0b09073a6150f0ffc0f7952e90c3da8d3e1829",
+      "bytes": 1893291,
+      "durationSec": 5.013,
+      "renderMs": 12038
+    },
+    {
+      "row": 3,
+      "label": "Summit Roofing Co",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "hasOutput": true,
+      "sha256": "0ea19cad3a833c11428b0dea576251142a3c545989b1f1b315823129db0ad116",
+      "bytes": 1892313,
+      "durationSec": 5.013,
+      "renderMs": 10939
+    },
+    {
+      "row": 4,
+      "label": "Green Leaf Landscaping",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "hasOutput": true,
+      "sha256": "3483a159a49d357294236db286ebcffda06029dbd513e7b94c5d1d2574c411a9",
+      "bytes": 1889783,
+      "durationSec": 5.013,
+      "renderMs": 10853
+    },
+    {
+      "row": 5,
+      "label": "Pixel Perfect Print",
+      "status": "done",
+      "attempts": 2,
+      "interruptions": 1,
+      "error": null,
+      "hasOutput": true,
+      "sha256": "144f89dc60644994e80fd034849f13911f5bdc6d21c0ce8a07dcc5e316064b42",
+      "bytes": 1873139,
+      "durationSec": 5.013,
+      "renderMs": 13575
+    },
+    {
+      "row": 6,
+      "label": "Maple Street Bakery",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "hasOutput": true,
+      "sha256": "339e829f4215eeb5eb3a06708a39cf785a5a35c45eeb5490fd4afccc7e8aa7c3",
+      "bytes": 1905252,
+      "durationSec": 5.013,
+      "renderMs": 13231
+    },
+    {
+      "row": 7,
+      "label": "Northwind Plumbing",
+      "status": "done",
+      "attempts": 2,
+      "interruptions": 0,
+      "error": null,
+      "hasOutput": true,
+      "sha256": "1790f6cfebb17969b452f6fb852cdbb83c2e7054a7fdce2db6840c9a9ddaef9e",
+      "bytes": 1885234,
+      "durationSec": 5.013,
+      "renderMs": 12208
+    },
+    {
+      "row": 8,
+      "label": "Lotus Yoga Studio",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "hasOutput": true,
+      "sha256": "88c65b216406fc928eb7771aefdb78449e31d8f268a1513fbe4c6e777451eb43",
+      "bytes": 1867298,
+      "durationSec": 5.013,
+      "renderMs": 10483
+    },
+    {
+      "row": 9,
+      "label": "Ironclad Auto Repair",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "hasOutput": true,
+      "sha256": "9f1fa5abc1513eb28d0a20198f33fe84e5321ec85979a6c5e50312946a430141",
+      "bytes": 1873195,
+      "durationSec": 5.013,
+      "renderMs": 10354
+    },
+    {
+      "row": 10,
+      "label": "Sunrise Realty Group",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "hasOutput": true,
+      "sha256": "3576de97e3292d636bb13a30b92a227ea919c983e2c0fec7abb21c57b49ab033",
+      "bytes": 1886116,
+      "durationSec": 5.013,
+      "renderMs": 11126
+    }
+  ],
+  "fakes": [
+    "upload: local same-origin sink PUT /pm17/sink/<file> (not uploadPersonalizationAsset / MuAPI / live storage)",
+    "bridge token: throwaway in-memory Ed25519 key in the dev server (not netlify/functions/postmill-bridge-token.js, no Clerk)",
+    "host page: QA page of this repo over HTTPS with a self-signed cert (not smartvid.app / go.smartvid.app); Postmill origin http://localhost:4300 (not production)",
+    "failure injection: row 7 told to fail once on its first attempt (labelled INJECTED in the dialog)",
+    "Postmill session: dev-only fixture JWT signed with a local throwaway JWT_SECRET; local Postgres 16 + Redis, USE_INNGEST=false",
+    "media policy: extraAllowedOrigins=[https://localhost:5700] (QA-only option) so logos/product images/master video can be served from the host origin",
+    "master: synthetic generated video (gen-assets.py), not a customer master"
+  ]
+}
