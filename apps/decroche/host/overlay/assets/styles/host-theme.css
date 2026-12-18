@@ -72,3 +72,11 @@ body {
     background: rgba(217, 255, 0, 0.28);
     color: #fafafa;
 }
+
+/*
+ * UI-05: keep the scrolling table wrapper the containing block of its own
+ * descendants. Without it, the absolutely positioned screen-reader-only text
+ * inside a cell (.visually-hidden) escapes the wrapper's clip and makes the
+ * whole page scroll sideways on a phone (the team board, 509px in 390px).
+ */
+.table-wrap { position: relative; }
