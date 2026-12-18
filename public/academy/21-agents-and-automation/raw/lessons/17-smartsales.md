@@ -88,7 +88,7 @@ Open This device to see the calls, recordings and downloaded models kept in this
 
 ## What it is
 
-SmartSales AI (#/smartsales, under Marketing & Outreach in the side menu) is a sales training studio. Free Practice is a scripted customer that reacts to what you actually say; it runs on your device and sends nothing anywhere. Local AI runs a small language model inside your browser after you agree to download it. The Advanced AI call opens the full hosted app, which reads a real business website, builds a buyer with a hidden budget and objections, streams the conversation and scores you; it starts only when you open it and uses your own AI provider key. The Academy has 22 lessons with exercises and knowledge checks, and the Practice library holds 25 industries and 12 objection types. Progress shows your past calls, trends and personal best, with downloadable reports. Everything saved in the browser is kept per signed-in customer.
+SmartSales AI (#/smartsales, under Marketing & Outreach in the side menu) is a sales training studio. Free Practice is a scripted customer that reacts to what you actually say; it runs on your device and sends nothing anywhere. Local AI runs a small language model inside your browser after you agree to download it. The Advanced AI opens the full hosted app, which reads a real business website, builds a buyer with a hidden budget and objections, streams the conversation and scores you; it starts only when you open it and uses your own AI provider key. The Academy has 22 lessons with exercises and knowledge checks, and the Library holds 25 industries and 12 objection types. Progress shows your past calls, trends and personal best, with downloadable reports. Everything saved in the browser is kept per signed-in customer.
 
 **Best for:** Sales people, founders and agency owners who want to rehearse calls, objections and pitches before talking to real prospects.
 
@@ -101,11 +101,11 @@ SmartSales AI (#/smartsales, under Marketing & Outreach in the side menu) is a s
 
 ## Key features
 
-- Free practice: a scripted customer that reacts to your words, on your device, no credits.
+- Free Practice: a scripted customer that reacts to your words, on your device, no credits.
 - Local AI: a small model that runs in your browser after you confirm the download.
-- Advanced AI call: the hosted app, started only when you open it, with your own provider key.
+- Advanced AI: the hosted app, started only when you open it, with your own provider key.
 - Academy: 22 lessons with exercises, knowledge checks and saved progress.
-- Practice library: 25 industries and 12 objection types, with scripts you can copy.
+- Library: 25 industries and 12 objection types, with scripts you can copy.
 - Progress: past calls, trends, personal best and recommended exercises.
 - Reports: download a PDF, a CSV or the transcript of a call.
 - Recording: record your side of a call, play it back, download or delete it.
@@ -113,7 +113,7 @@ SmartSales AI (#/smartsales, under Marketing & Outreach in the side menu) is a s
 
 ## Every feature, one by one
 
-### Free practice
+### Free Practice
 
 Pick an industry, an objection and a difficulty, then talk to a simulated customer. It runs in your browser, uses no AI credits and sends nothing anywhere. When you end the call you get a scorecard.
 
@@ -125,7 +125,7 @@ Runs a small language model inside your browser. You are asked before anything i
 
 **Why use it:** More natural replies than the script, still private and free.
 
-### Advanced AI call
+### Advanced AI
 
 Opens the hosted SmartSales app: website discovery, offer analysis, generated scenarios, customer personas with hidden budgets, a streamed conversation and an AI coach. It starts only when you open it and uses your own AI provider key, never a shared one.
 
@@ -137,7 +137,7 @@ Twenty-two lessons from sales fundamentals to white-label software sales, each w
 
 **Why use it:** Learn the craft, then practice it.
 
-### Practice library
+### Library
 
 Browse 25 industries and 12 objection types, read what may come up and start a call from any of them.
 
@@ -149,17 +149,11 @@ Your finished calls with scores, a trend over time, your personal best and the s
 
 **Why use it:** See whether you are improving.
 
-### This device
+### Settings
 
-Shows what SmartSales AI has saved in this browser: calls, recordings and downloaded models. You can export it all or delete it.
+Choose the customer voice, the microphone, the default difficulty and whether the customer speaks aloud. It also opens the Advanced AI workspace pages (team and missions, business profile, company settings, account) and shows whether your OpenAI key is connected to Advanced AI, with a button to remove it. Your saved calls, recordings and downloaded models are managed from Progress, where you can export or delete them.
 
-**Why use it:** Stay in control of your data.
-
-### Preferences
-
-Choose the customer voice, the microphone, the default difficulty and whether the customer speaks aloud.
-
-**Why use it:** Make practice fit your setup.
+**Why use it:** Make practice fit your setup and manage your Advanced AI connection.
 
 ## How to use it
 
@@ -205,7 +199,7 @@ Practice answering It is too expensive for us before a real call.
 
 ## Limits to know about
 
-- **Advanced AI call needs your key**: Without your own AI provider key the hosted call does not run. Workaround: Use Free practice or Local AI, which need no key.
+- **Advanced AI needs your key**: Without your own AI provider key the hosted call does not run. Workaround: Use Free practice or Local AI, which need no key.
 
 ## Troubleshooting
 

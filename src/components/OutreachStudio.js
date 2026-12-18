@@ -40,6 +40,7 @@ import { checkRoom } from '../lib/outreach/storageGuard.js';
 import { downloadTracker, interruptedDownloads, forgetDownload, checkRoomForModel, describeDownloadError } from '../lib/outreach/modelRecovery.js';
 import { createCallWindow, showIncomingCall } from './outreach/LiveCallPanel.js';
 import { createResearchPanel } from './outreach/ResearchPanel.js';
+import { createOutreachExtras } from './outreach/OutreachExtras.js';
 import { createSpeechCoachPanel } from './outreach/SpeechCoachPanel.js';
 import { createLocalVoicePanel } from './outreach/LocalVoicePanel.js';
 import { createLocalWriterPanel } from './outreach/LocalWriterPanel.js';
@@ -361,6 +362,11 @@ export function OutreachStudio() {
     },
     rerender: () => render(), ui: { el, button },
   });
+  // Email kit and Free AI sections (built once; opening one loads its panel).
+  const outreachExtras = createOutreachExtras({
+    getContacts: () => (draft.campaign?.links || []).map((l) => ({ ...contactOf(l), link: linkOf(l), thumbnailUrl: l.thumbnailUrl || '' })),
+    getText: () => String(draft.email?.body || ''),
+  });
   // Free local voice (Voice step): Kokoro in the browser, with respellings, a batch that can be stopped and retried, and segment replacement.
   let openingPause; // seconds of silence at the start of the recording, measured once for the placement note
   const localVoicePanel = createLocalVoicePanel({
@@ -412,7 +418,7 @@ export function OutreachStudio() {
     },
   });
   // Run when the studio is left (src/lib/router.js calls container.cleanup).
-  const cleanups = [() => guard.destroy(), () => clearTimeout(backupTimer), () => clearTimeout(syncTimer), () => pushCardHandle?.destroy?.()];
+  const cleanups = [() => guard.destroy(), () => clearTimeout(backupTimer), () => clearTimeout(syncTimer), () => pushCardHandle?.destroy?.(), () => outreachExtras.cleanup?.()];
   container.cleanup = () => { while (cleanups.length) { try { cleanups.pop()(); } catch { /* keep going */ } } };
   setTimeout(() => syncNow({ pull: true }), 0); // bring the account's saved research onto this device (does nothing when signed out)
 
@@ -4274,6 +4280,7 @@ export function OutreachStudio() {
     });
     actions.appendChild(merge);
     box.append(actions, el('p', 'text-[11px] text-white/45', 'Copy email puts the finished email (with the thumbnail) on your clipboard to paste into Gmail or Outlook. Share opens each prospect\u2019s Link, GIF (Copy GIF, Download GIF, Outlook still) and Embed code for email tools. GIFs play in Gmail, Apple Mail and Outlook on the web and Mac; Outlook on Windows shows the first frame, so for Outlook-heavy lists use Still image or the .csv\u2019s Outlook still URL. The .csv works with mail-merge tools.'));
+    box.appendChild(outreachExtras);
     return box;
   }
 

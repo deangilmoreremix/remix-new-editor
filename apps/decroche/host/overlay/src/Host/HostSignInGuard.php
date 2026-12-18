@@ -59,20 +59,23 @@ final class HostSignInGuard implements EventSubscriberInterface
 
     private function page(): Response
     {
+        // There is no sign-in page here: the customer is already signed in to SmartVideo. Inside the studio frame this page asks
+        // the studio for a fresh handover (the same smartsales:reauth message the reauth bridge sends) and the frame reloads
+        // on its own. Opened on its own (not in a frame) it only points back to SmartVideo. The status stays 403, so nothing
+        // can authenticate through these paths.
         $url = $this->signInUrl();
-        $link = '' === $url ? '' : '<p><a href="'.htmlspecialchars($url, ENT_QUOTES).'" target="_top" rel="noopener">Open SmartSales AI in SmartVideo</a></p>';
+        $link = '' === $url ? '' : '<p id="back" hidden><a href="'.htmlspecialchars($url, ENT_QUOTES).'" target="_top" rel="noopener">Open SmartSales AI in SmartVideo</a></p>';
         $html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            .'<meta name="robots" content="noindex"><title>Sign in with SmartVideo · SmartSales AI</title>'
-            .'<style>body{font:16px/1.5 system-ui,sans-serif;margin:0;display:grid;place-items:center;min-height:100vh;background:#fbfaf7;color:#1c1b19}'
-            .'main{max-width:30rem;padding:2rem}h1{font-size:1.4rem;margin:0 0 .5rem}a{color:inherit}</style></head><body><main>'
-            .'<h1>Sign in with your SmartVideo account</h1>'
-            .'<p>SmartSales AI opens from inside SmartVideo, with the account you already use there. There is no separate sign-in here.</p>'
-            .$link.'</main></body></html>';
+            .'<meta name="robots" content="noindex"><title>SmartSales AI</title>'
+            .'<style>body{font:16px/1.5 system-ui,sans-serif;margin:0;display:grid;place-items:center;min-height:100vh;background:#050505;color:#f5f5f4}'
+            .'main{max-width:30rem;padding:2rem;text-align:center}p{margin:0 0 .75rem;color:#a8a29e}a{color:inherit}</style></head><body><main>'
+            .'<p id="msg">Reconnecting to your SmartVideo account…</p>'.$link
+            .'<script>try{if(window.parent!==window){window.parent.postMessage({type:"smartsales:reauth"},"*")}else{var b=document.getElementById("back");if(b){b.hidden=false;document.getElementById("msg").textContent="SmartSales AI opens from inside SmartVideo."}}}catch(e){}</script>'
+            .'</main></body></html>';
 
         return new Response($html, Response::HTTP_FORBIDDEN, ['Content-Type' => 'text/html; charset=utf-8', 'Cache-Control' => 'no-store']);
     }
 
-    /** SMARTSALES_PARENT_URL, else the first origin allowed to frame this app (the studio), else no link. */
     private function signInUrl(): string
     {
         $explicit = false === ($v = getenv('SMARTSALES_PARENT_URL')) ? ($_SERVER['SMARTSALES_PARENT_URL'] ?? '') : $v;

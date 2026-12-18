@@ -111,7 +111,10 @@
     "Campaign comparison: campaigns side by side with rates that need a real denominator; a winner is named only when each side has at least 10 prospects",
     "Browser check: a banner and the Checks list say what this browser lacks (WebGPU, WebCodecs, SIMD, shared memory, OffscreenCanvas, recording formats, camera, storage) and what happens instead",
     "Calendar booking tracking: a time booked in the embedded Calendly calendar counts as a button click labelled \"Booked a time\" (the invitee's details are never read); other calendars cannot be detected",
-    "Recovery: pieces of a recording are kept in this browser while you record, so after a refresh or crash the Videos page and Record step offer \"Recover unfinished recording\" (with its length and size) or Discard; a recording stops safely, keeping what was recorded, when the browser runs low on storage; a speech-model download that did not finish is shown under \"Speech model on this device\" with Start over; a failed or cancelled edit export keeps its settings and offers Retry (as WebM when the browser cannot make MP4)"
+    "Recovery: pieces of a recording are kept in this browser while you record, so after a refresh or crash the Videos page and Record step offer \"Recover unfinished recording\" (with its length and size) or Discard; a recording stops safely, keeping what was recorded, when the browser runs low on storage; a speech-model download that did not finish is shown under \"Speech model on this device\" with Start over; a failed or cancelled edit export keeps its settings and offers Retry (as WebM when the browser cannot make MP4)",
+    "Email kit: nine branded email templates, copy HTML, .html download and a mail-merge file, with no sending from our servers",
+    "Domain health check (SPF, DKIM, DMARC, MX, website certificate, RDAP registration) and contact data quality check",
+    "Free AI (on this device) section for drafts, voiceover and captions in your browser"
   ],
   "featureExplanations": [
     {
@@ -587,6 +590,34 @@
     {
       "feature": "Recovery after an interruption",
       "explanation": "While you record, each few seconds of the take is also saved in this browser (IndexedDB, this device only). If the page is refreshed or the browser crashes, the Videos page and the Record step show 'Unfinished recording found' with its length and size: Recover unfinished recording puts it in as your campaign video, Discard deletes it. A finished take that you use or throw away leaves nothing behind. Before recording starts the studio checks how much storage the browser has left; if it is almost full the recording is not started, and if it runs out during a take the take stops and keeps what was recorded. A speech-model download that was cancelled or cut off is listed under 'Speech model on this device' with Start over; making captions again carries on with the files already stored. If rendering your edits fails or is cancelled, your edit settings stay and Retry export repeats it without re-recording; if the browser cannot make MP4, Retry as WebM renders a WebM video."
+    },
+    {
+      "feature": "Email kit",
+      "explanation": "Tabs: 'Email templates', 'Domain health' and 'Contact data quality'. Templates are Personalized business intro, Sales outreach, Follow-up sequence (4 steps), Video outreach email, Promotional newsletter, Customer reactivation, Lead nurturing sequence (5 steps), Appointment booking and Marketing proposal follow-up. Under 'Brand and sample contact' set business name, logo URL, background colour, footer, sample first name and company, thumbnail URL and your name; the preview updates. Copy the HTML or use 'Download .html' or the mail-merge file.",
+      "whyToUse": "Send a personal-looking email around your video without building one by hand.",
+      "inputRequired": "Your brand details and a sample contact.",
+      "restrictions": "Nothing here sends mail from our servers: paste the finished email or the mail-merge file into your own email tool. Multi-step sequences list the delay in days between steps for you to schedule yourself."
+    },
+    {
+      "feature": "Domain health check",
+      "explanation": "Enter your sending domain on the 'Domain health' tab. It checks SPF, DKIM, DMARC and MX records, the website certificate and the domain registration (RDAP) and lists what to fix.",
+      "whyToUse": "Catch setup gaps before sending a campaign.",
+      "inputRequired": "A domain name; you must be signed in.",
+      "restrictions": "It reports readiness from public settings. It cannot say whether mail will reach the inbox or the spam folder. DKIM can only be confirmed for the selectors it tries."
+    },
+    {
+      "feature": "Contact data quality",
+      "explanation": "Paste email addresses (separated by spaces, commas or new lines) on the 'Contact data quality' tab to see invalid, duplicate or risky entries.",
+      "whyToUse": "Clean a list before you send.",
+      "inputRequired": "Pasted email addresses.",
+      "restrictions": "It checks the format and patterns only; it does not confirm that a mailbox exists."
+    },
+    {
+      "feature": "Free AI (on this device)",
+      "explanation": "The same on-device section as in the Personalizer: drafts, voiceover and captions in your browser, after you agree to a small model download; without it, built-in rules are used.",
+      "whyToUse": "Draft email copy and captions without a hosted AI.",
+      "inputRequired": "A device able to run the model, for model-based output.",
+      "restrictions": "Drafts need review. Falls back to built-in rules if the model cannot run."
     }
   ],
   "howToUse": "1. Open Video Outreach at #/outreach. 2. Record (or upload) your video with a two-second pause at the start. 3. Clone your voice (tick 'This is my own voice') or pick a stock voice, write the greeting and click Generate greeting. 4. Write the header, message and booking button. 5. Upload a CSV of contacts or add them one by one. 6. Click Generate campaign and confirm. 7. Copy each personal link or download the CSV of links and send them. 8. Open Campaigns to see who watched and clicked.",
@@ -597,7 +628,9 @@
     "Page: write the header and message, your details and the booking button.",
     "Prospects: add a CSV (LinkedIn URL column optional), Lead Finder leads, or one at a time. The Campaign size card tells you which tier (30, 100, 250, 500) the list is in.",
     "Generate & share: generate, then send each prospect their link by email, Gmail or LinkedIn. Then use Campaign review to approve each prospect (or all that are ready) before you send, and download the approved list.",
-    "Back on Videos, open any dynamic video again and see who watched and clicked."
+    "Back on Videos, open any dynamic video again and see who watched and clicked.",
+    "Optional: open the Email kit, pick a template, set your brand under 'Brand and sample contact', then copy the HTML or download the .html or mail-merge file.",
+    "Optional: run 'Domain health' for your sending domain and clean your list on 'Contact data quality'."
   ],
   "gettingStarted": [
     "Add your MuAPI key in Settings > API keys first: cloning and speech use it.",
@@ -674,7 +707,9 @@
     "A published video page per campaign",
     "A voiced greeting per contact",
     "A personal link per contact, and a CSV of links",
-    "Views, plays and clicks per contact"
+    "Views, plays and clicks per contact",
+    "Branded email HTML, .html download and mail-merge file",
+    "Domain health and contact quality reports"
   ],
   "limitations": [
     "Voice cloning and per-contact greetings need your own MuAPI key and use its credit.",
@@ -701,7 +736,8 @@
     "Write with a model on this device uses a small model (about 360 million parameters). Its drafts often need editing, English works best, and on a computer without WebGPU it can take half a minute or more per draft. The facts check lists unsupported numbers, names, places, claims and unusual words, but it can miss an invented claim made of ordinary words.",
     "Thumbnail click tracking works only for pictures copied or exported after the design tag existed, and a click is recorded when the page opens from that link. A mail app that loads the page in advance can add a click.",
     "Browser support is verified in Chromium only. Firefox, Safari (WebKit), Edge, Android and iPhone have not been run; docs/BROWSER_COMPATIBILITY_MATRIX.md lists the real status of each feature.",
-    "Recovery copies of an unfinished recording stay in this browser only, and the browser may clear them if it needs space. A recovered WebM take has no editing marks from gestures."
+    "Recovery copies of an unfinished recording stay in this browser only, and the browser may clear them if it needs space. A recovered WebM take has no editing marks from gestures.",
+    "The email kit does not send mail; the domain health check shows readiness, not inbox placement."
   ],
   "limitationDetails": [
     {
@@ -832,6 +868,18 @@
     {
       "question": "Which thumbnail design is better?",
       "answer": "The thumbnail comparison shows clicks and what those sessions did next. It names a leader only when two designs each have at least 10 clicks; otherwise it says there is too little data."
+    },
+    {
+      "question": "Does Video Outreach send the emails?",
+      "answer": "No. The email kit gives you HTML and a mail-merge file to use in your own email tool; nothing is sent from our servers."
+    },
+    {
+      "question": "Does the domain health check tell me if my emails will land in the inbox?",
+      "answer": "No. It checks SPF, DKIM, DMARC, MX, the certificate and registration, so it shows readiness, not inbox placement."
+    },
+    {
+      "question": "Do I need to sign in for the domain check?",
+      "answer": "Yes. The panel asks you to sign in to run it."
     }
   ],
   "glossary": [
@@ -916,12 +964,17 @@
     "src/lib/outreach/recordingRecovery.js",
     "src/lib/outreach/storageGuard.js",
     "src/lib/outreach/modelRecovery.js",
-    "src/lib/outreach/exportRecovery.js"
+    "src/lib/outreach/exportRecovery.js",
+    "src/components/emailMarketing/EmailKitPanel.tsx",
+    "src/lib/emailMarketing/emailTemplates.ts",
+    "src/lib/emailMarketing/domainCheck.ts",
+    "src/lib/emailMarketing/contactQuality.ts",
+    "src/components/freeAI/FreeAiPanel.tsx"
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Written from the studio, draft, watch page and publish sources; steps rendered in a local dev build. A real voice clone and publish were not run.",
-    "verifiedAt": "2026-11-15",
+    "evidence": "Written from the studio, draft, watch page and publish sources; steps rendered in a local dev build. A real voice clone and publish were not run. Added the email kit and Free AI section (read their source).",
+    "verifiedAt": "2026-12-17",
     "verifiedBy": "Code review (LLM-assisted)"
   }
 }

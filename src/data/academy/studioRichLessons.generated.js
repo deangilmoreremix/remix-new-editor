@@ -6502,9 +6502,7 @@ export const LESSONS_STUDIO = [
    "21-agents-and-automation::smartsales-shot-1",
    "21-agents-and-automation::smartsales-shot-2",
    "21-agents-and-automation::smartsales-shot-3",
-   "21-agents-and-automation::smartsales-shot-4",
-   "21-agents-and-automation::smartsales-shot-5",
-   "21-agents-and-automation::smartsales-shot-6"
+   "21-agents-and-automation::smartsales-shot-4"
   ],
   "steps": [
    {
@@ -6516,7 +6514,7 @@ export const LESSONS_STUDIO = [
     "media": {
      "type": "image",
      "src": "/guides/smartsales/free-practice.webp",
-     "label": "Free practice"
+     "label": "Free Practice"
     }
    },
    {
@@ -6528,7 +6526,7 @@ export const LESSONS_STUDIO = [
     "media": {
      "type": "image",
      "src": "/guides/smartsales/free-practice.webp",
-     "label": "Free practice"
+     "label": "Free Practice"
     }
    },
    {
@@ -6557,12 +6555,7 @@ export const LESSONS_STUDIO = [
     "n": 5,
     "title": "Rehearse a specific customer",
     "body": "Open the Practice library, read what may come up for an industry and start a call from it. Use the same objection again to see whether your score improves.",
-    "expect": "A new call starts with the scenario you chose.",
-    "media": {
-     "type": "image",
-     "src": "/guides/smartsales/practice-library.webp",
-     "label": "Practice library"
-    }
+    "expect": "A new call starts with the scenario you chose."
    },
    {
     "n": 6,
@@ -6579,23 +6572,13 @@ export const LESSONS_STUDIO = [
     "n": 7,
     "title": "Set your voice and microphone",
     "body": "Open Preferences to choose the customer voice, your microphone and your default difficulty. Allow the microphone when the browser asks.",
-    "expect": "The input level moves when you speak.",
-    "media": {
-     "type": "image",
-     "src": "/guides/smartsales/preferences.webp",
-     "label": "Preferences"
-    }
+    "expect": "The input level moves when you speak."
    },
    {
     "n": 8,
     "title": "Check or clear what is saved",
     "body": "Open This device to see the calls, recordings and downloaded models kept in this browser. Export them or delete them from there.",
-    "expect": "A list of what is saved with export and delete controls.",
-    "media": {
-     "type": "image",
-     "src": "/guides/smartsales/this-device.webp",
-     "label": "This device"
-    }
+    "expect": "A list of what is saved with export and delete controls."
    }
   ]
  },
