@@ -9,6 +9,7 @@
     "apps/openthorn"
   ],
   "scripts": {
+    "check:smartsales-parity": "node scripts/check-smartsales-parity.mjs",
     "check:personalization-tracker": "node scripts/completion-tracker.mjs check",
     "dev": "vite --port 3100",
     "dev:ui-check": "node scripts/dev-ui-check.mjs",

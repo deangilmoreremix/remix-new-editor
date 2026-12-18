@@ -304,6 +304,24 @@ export const PATCHES = [
     why: 'a scrolling table wrapper must be reachable by keyboard',
   },
   {
+    id: 'call-typed-line-open',
+    file: 'assets/controllers/call_controller.js',
+    find: `        if (!this.Recognition) {
+            this.showKeypad(true);
+            this.hintTarget.textContent = this.label('no_recognition');
+        }`,
+    replace: `        // SmartSales AI: the typed line is open from the first second, as on the upstream screens: the seller can speak or type,
+        // and where the browser's speech recognition is missing or blocked (a frame without the microphone, Firefox) there is
+        // always a way to answer. Not focused, so a phone's keyboard does not cover the call; the Keypad key still closes it.
+        this.keypadTarget.hidden = false;
+        this.toggleKey('keypad', true);
+        if (!this.Recognition) {
+            this.showKeypad(true);
+            this.hintTarget.textContent = this.label('no_recognition');
+        }`,
+    why: 'the upstream call screen shows the typed-line box; with speech recognition available it stayed hidden behind the Keypad key, so a customer saw no way to type',
+  },
+  {
     id: 'onboarding-hosted-lock',
     file: 'src/Controller/OnboardingController.php',
     find: `    private function account(Request $request, Company $company): Response

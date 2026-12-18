@@ -23,6 +23,7 @@ const TOUCHED = [
   'templates/base.html.twig',
   'templates/onboarding/waiting.html.twig',
   'templates/team/board.html.twig',
+  'assets/controllers/call_controller.js',
   'templates/progress/_stats.html.twig',
   'translations/messages.en.yaml',
   'translations/messages.fr.yaml',
@@ -401,6 +402,17 @@ test('the team board patches land: hosted note instead of invitation links, and 
     for (const lang of ['en', 'fr']) {
       assert.match(readFileSync(join(dir, `translations/messages.${lang}.yaml`), 'utf8'), /^ {4}hosted_invites: /m);
     }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the call screen patch lands: the typed line is open from the start, not focused', () => {
+  const dir = fixture();
+  try {
+    assert.deepEqual(apply({ target: dir }).errors, []);
+    const js = readFileSync(join(dir, 'assets/controllers/call_controller.js'), 'utf8');
+    assert.match(js, /this\.keypadTarget\.hidden = false;\s+this\.toggleKey\('keypad', true\);\s+if \(!this\.Recognition\) \{/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
