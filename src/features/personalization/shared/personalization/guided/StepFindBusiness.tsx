@@ -13,6 +13,7 @@ import type { BusinessOwnership, DiscoveredAsset } from '../types'
 import { DiscoveredAssetGrid, discoveredAssetDisplayUrl, type DiscoveredAssetDropZone } from '../DiscoveredAssetGrid'
 import { DiscoveryDepthControl } from '../DiscoveryDepthControl'
 import { BulkDiscoveryPanel } from '../BulkDiscoveryPanel'
+import { DiscoveryIntelPanel } from '../../../../../components/bizintel/discovery/DiscoveryIntelPanel'
 import { BusinessPreview } from './BusinessPreview'
 import { FoundBusinessCard, type ReadyItem } from './FoundBusinessCard'
 import { FoundBusinessRow } from './FoundBusinessRow'
@@ -37,6 +38,7 @@ const SIMPLE_MODE_DROP_ZONES: DiscoveredAssetDropZone[] = [
 ]
 import { C, badgeStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle, softPanelStyle } from './tokens'
 import { AssetIntelligencePanel } from './SmartTools'
+import { SiteAuditPanel } from '../../../../../components/bizintel/audit/SiteAuditPanel'
 
 const RADIUS_OPTIONS = [5, 15, 50]
 
@@ -356,6 +358,7 @@ export function StepFindBusiness({
             )}
           </div>
         )}
+        {businessSearchResults.length > 1 && <DiscoveryIntelPanel businesses={businessSearchResults} radiusMiles={searchRadius} location={searchLocation} niche={searchNiche} accent="#d9ff00" />}
         {!isAnonymous && businessSearchResults.length > 1 && (
           <BulkDiscoveryPanel renderPreview={(a) => <BusinessPreview name={a.name} plan={a.plan} prep={a.prep} />} roles={bulkRoles} video={ctx.previewVideo} results={businessSearchResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} onOpenBusiness={(id, opts) => selectClient?.(id, { withPhotos: true, preferred: opts.preferred })} colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }} />
         )}
@@ -426,6 +429,7 @@ export function StepFindBusiness({
         <p style={hintStyle}>
           We read the public page for your logo, photos and business details. Nothing is generated and nothing is charged.
         </p>
+        {!isAnonymous && website.trim() && <SiteAuditPanel website={website} accent={C.cyan} />}
         {websiteHint && (
           <p style={{ ...hintStyle, color: C.danger }}>{websiteHint}</p>
         )}

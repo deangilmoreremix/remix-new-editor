@@ -83,6 +83,29 @@ export async function syncSmartSalesKey({ origin, keyToken, getKey = () => apiKe
 }
 
 /**
+ * Removes the customer's key from their own SmartSales workspace (the pod deletes its encrypted copy). The key saved in the
+ * SmartVideo Settings modal is not touched. Returns removed | no_key | unsupported | error.
+ */
+export async function removeSmartSalesKey({ origin, keyToken, fetchImpl = fetch } = {}) {
+  if (!origin) return { status: 'error', message: 'missing_origin' };
+  if (!keyToken) return { status: 'error', message: 'missing_key_token' };
+  let response;
+  try {
+    response = await fetchImpl(`${origin}${ENDPOINT}`, {
+      method: 'DELETE',
+      credentials: 'omit',
+      headers: { Authorization: `Bearer ${keyToken}`, Accept: 'application/json' },
+    });
+  } catch {
+    return { status: 'error', message: 'network' };
+  }
+  if (response.status === 401 || response.status === 403) return { status: 'no_key', message: 'not_signed_in' };
+  if (response.status === 503) return { status: 'unsupported' };
+  if (!response.ok && response.status !== 404) return { status: 'error', message: `http_${response.status}` };
+  return { status: 'removed' };
+}
+
+/**
  * Re-syncs whenever the customer saves or clears a key in the Settings modal. Returns an unsubscribe function.
  * `onResult` receives the same object as syncSmartSalesKey.
  */

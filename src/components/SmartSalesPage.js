@@ -17,10 +17,11 @@ import { mountStudioChrome } from '../lib/studioChrome.js';
 import { createEditorBanner, demoteBannerHeading } from '../lib/thumbnails.js';
 import { parseLocation } from '../lib/routeUrl.js';
 import { SmartSalesAcademy } from './SmartSalesAcademy.js';
-import { SmartSalesDashboard } from './SmartSalesDashboard.js';
 import { SmartSalesPracticeLibrary } from './SmartSalesPracticeLibrary.js';
-import { installSmartSalesKeySync } from '../lib/smartsalesKeySync.js';
+import { installSmartSalesKeySync, removeSmartSalesKey, maskKey } from '../lib/smartsalesKeySync.js';
+import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { peekBriefing } from '../lib/smartsales/briefing.ts';
+import { HOSTED_GROUPS, HOSTED_VIEWS, hostedUrl } from '../lib/smartsales/hostedRoutes.ts';
 import './SmartSales/smartsales-theme.css';
 
 // Sidebar icons (Lucide, ISC licence), the same set the OpenHiggsBolt studio uses, drawn as inline SVG so the page needs no icon package.
@@ -31,7 +32,6 @@ const TAB_ICONS = {
   academy: '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
   library: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
   dashboard: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>',
-  history: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
   settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
 };
 const tabIcon = (id) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${TAB_ICONS[id] || ''}</svg>`;
@@ -120,7 +120,7 @@ export function withContext(baseUrl, context = {}) {
 // ---- Styles ---------------------------------------------------------------------------------------------------------------------------
 const STYLE = `
 .ssai{position:absolute;inset:0;display:flex;flex-direction:column;background:#050505;color:#fafafa;font-family:Inter,system-ui,sans-serif;font-size:14px;overflow:hidden}
-.ssai button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:left}
+@layer base{.ssai button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:left}}
 .ssai :focus-visible{outline:2px solid #d9ff00;outline-offset:2px}
 .ssai-tabs{display:flex;gap:4px;padding:8px 14px;background:#050505;border-bottom:1px solid #27272a;flex:none;overflow-x:auto}
 .ssai-tab{display:flex;align-items:center;gap:12px;padding:7px 12px;border-radius:12px;color:#a1a1aa;white-space:nowrap;font-size:15px;text-align:left}
@@ -137,6 +137,17 @@ const STYLE = `
 .ssai-bar [data-smartsales-status]{flex:1;min-width:0}
 .ssai-act{padding:4px 11px;border:1px solid #d9ff00;border-radius:8px;color:#d9ff00;font-weight:600;font-size:12.5px}
 .ssai-act:disabled{opacity:.5;cursor:default}
+.ssai-act[aria-pressed="true"]{background:#141414}
+/* One sidebar: with the hosted app open it brings its own original one, so the studio's can step aside (Full workspace). */
+.ssai[data-workspace="true"] .ssai-side{display:none}
+.ssai-screens{position:relative}
+.ssai-screens summary{list-style:none;cursor:pointer}
+.ssai-screens summary::-webkit-details-marker{display:none}
+.ssai-screens-menu{position:absolute;left:0;top:calc(100% + 4px);z-index:30;width:224px;max-width:calc(100vw - 32px);max-height:70vh;overflow-y:auto;background:#0a0a0a;border:1px solid #27272a;border-radius:10px;padding:8px}
+@media (min-width:640px){.ssai-screens-menu{left:auto;right:0}}
+.ssai-screens-menu p{margin:6px 8px 2px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8a8a94;font-weight:600}
+.ssai-screens-menu button{display:block;width:100%;padding:5px 8px;border-radius:6px;color:#a1a1aa;font-size:12.5px}
+.ssai-screens-menu button:hover,.ssai-screens-menu button[aria-current="page"]{background:#141414;color:#fafafa}
 .ssai-spin{width:10px;height:10px;border:2px solid #52525b;border-top-color:#d9ff00;border-radius:50%;animation:ssai-spin .9s linear infinite}
 @media (prefers-reduced-motion: reduce){.ssai-spin{animation:none;border-top-color:#d9ff00}}
 @keyframes ssai-spin{to{transform:rotate(360deg)}}
@@ -300,19 +311,18 @@ export function SmartSalesPage() {
   container.appendChild(demoteBannerHeading(createEditorBanner('smartsales', 'SmartSales AI', 'Rehearse the call, then get graded')));
 
   // ---- Tabs ----
-  // free / local / history / settings are the browser-only panels (React, mounted on first use; no key, no hosted server).
+  // free / local / dashboard / settings are the browser-only panels (React, mounted on first use; no key, no hosted server).
   // `practice` is Advanced AI: the hosted app, started only when the customer opens it.
   const tabs = [
-    { id: 'free', label: 'Free practice' },
+    { id: 'free', label: 'Free Practice' },
     { id: 'local', label: 'Local AI' },
-    { id: 'practice', label: 'Advanced AI call' },
+    { id: 'practice', label: 'Advanced AI' },
     { id: 'academy', label: 'Academy' },
-    { id: 'library', label: 'Practice library' },
+    { id: 'library', label: 'Library' },
     { id: 'dashboard', label: 'Progress' },
-    { id: 'history', label: 'This device' },
-    { id: 'settings', label: 'Preferences' },
+    { id: 'settings', label: 'Settings' },
   ];
-  const LOCAL_TABS = new Set(['free', 'local', 'history', 'settings']);
+  const LOCAL_TABS = new Set(['free', 'local', 'dashboard', 'settings']);
   // Left sidebar from tablet width up (a strip on a phone): the brand mark and the tab list.
   const side = el('aside', 'ssai-side');
   const brand = el('div', 'ssai-brand');
@@ -334,9 +344,25 @@ export function SmartSalesPage() {
   const stopHelp = watchSmartSalesHelp(root);
 
   let activeTab = 'free';
+  let workspaceOn = false;
+  // What the Settings tab shows about the Advanced AI key. Only the masked form ever reaches a panel, never the key itself.
+  let keyState = { status: 'unknown', mask: null, saved: Boolean(maskKey(apiKeyManager.getOpenAIKey())), busy: '', message: '' };
+  let pendingHosted = '';
+  let workspaceTouched = false; // once the customer picks, never override it
+  let frameLoaded = false;
+  // The studio sidebar steps aside only while the hosted app is open and its tab is showing.
+  const syncWorkspace = () => {
+    const live = frameLoaded && !!iframe;
+    root.dataset.workspace = String(live && workspaceOn && activeTab === 'practice');
+    workspaceBtn.hidden = !live;
+    screens.hidden = !live;
+    workspaceBtn.textContent = workspaceOn ? 'Show studio menu' : 'Full workspace';
+    workspaceBtn.setAttribute('aria-pressed', String(workspaceOn));
+  };
   const showTab = (id) => {
     if (!panels[id]) return;
     activeTab = id;
+    syncWorkspace();
     if (LOCAL_TABS.has(id)) ensureLocal(id);
     // Lazy backend: the hosted app (and its pod) is only woken when the customer opens the Advanced AI tab.
     if (id === 'practice' && started && !iframe && !inFlight && !isLocked(smartsalesAccess(clerkNow()))) start();
@@ -346,15 +372,9 @@ export function SmartSalesPage() {
       panels[t.id].dataset.active = String(t.id === id);
       panels[t.id].hidden = t.id !== id;
     }
-    if (id === 'dashboard') {
-      // First visit builds it (and starts its fetch); later visits refresh the figures, which a finished call may have changed.
-      const existing = Boolean(dashboardView);
-      ensureDashboard();
-      if (existing) dashboardView?.reload?.();
-    }
   };
   tabs.forEach((t, index) => {
-    if (t.id === 'history') {
+    if (t.id === 'settings') {
       const manage = el('p', 'ssai-manage', 'Manage');
       manage.setAttribute('aria-hidden', 'true');
       tabBar.append(manage);
@@ -403,9 +423,47 @@ export function SmartSalesPage() {
   retry.hidden = true;
   retry.setAttribute('data-smartsales-retry', '');
   const fullscreen = el('button', 'ssai-act', 'Fullscreen');
+  fullscreen.setAttribute('aria-pressed', 'false');
+  const onFullscreenChange = () => {
+    const on = document.fullscreenElement === root;
+    fullscreen.textContent = on ? 'Exit fullscreen' : 'Fullscreen';
+    fullscreen.setAttribute('aria-pressed', String(on));
+  };
   fullscreen.type = 'button';
   fullscreen.setAttribute('data-smartsales-fullscreen', '');
-  bar.append(spin, status, retry, fullscreen);
+  const workspaceBtn = el('button', 'ssai-act', 'Full workspace');
+  workspaceBtn.type = 'button';
+  workspaceBtn.setAttribute('aria-pressed', 'false');
+  workspaceBtn.setAttribute('data-smartsales-workspace', '');
+  workspaceBtn.hidden = true;
+  const screens = el('details', 'ssai-screens');
+  screens.setAttribute('data-smartsales-screens', '');
+  screens.hidden = true;
+  const screensSummary = el('summary', 'ssai-act', 'All screens');
+  const screensMenu = el('div', 'ssai-screens-menu');
+  screensMenu.setAttribute('role', 'group');
+  screensMenu.setAttribute('aria-label', 'SmartSales AI screens');
+  for (const g of HOSTED_GROUPS) {
+    const label = el('p', '', g.label);
+    screensMenu.append(label);
+    for (const v of HOSTED_VIEWS.filter((x) => x.group === g.id)) {
+      const b = el('button', '', v.label);
+      b.type = 'button';
+      b.title = v.help + (v.manager ? ' Needs a manager account in your workspace.' : '');
+      b.setAttribute('data-hosted-view', v.id);
+      b.addEventListener('click', () => {
+        screens.removeAttribute('open');
+        const target = hostedUrl(frameOrigin, v.id);
+        if (!iframe || !target) return;
+        screensMenu.querySelectorAll('[aria-current]').forEach((n) => n.removeAttribute('aria-current'));
+        b.setAttribute('aria-current', 'page');
+        iframe.src = target;
+      });
+      screensMenu.append(b);
+    }
+  }
+  screens.append(screensSummary, screensMenu);
+  bar.append(spin, status, retry, screens, workspaceBtn, fullscreen);
 
   // The studio runs on the customer's own OpenAI key (Settings modal). This notice appears only when that key is missing
   // or refused; saving a key in Settings re-syncs automatically.
@@ -479,6 +537,11 @@ export function SmartSalesPage() {
         context: freeContext,
         onOpenLesson: () => showTab('academy'),
         onPractice: (payload = {}) => requestPractice(practiceContext({ ...payload, source: 'dashboard' })),
+        keyState,
+        onOpenHosted: (viewId) => openHosted(viewId),
+        onOpenApiSettings: () => { openSettings().catch(() => {}); },
+        onCheckKey: () => checkAdvancedKey(),
+        onRemoveKey: () => removeAdvancedKey(),
       });
     } catch {
       entry.mounting = false;
@@ -489,8 +552,6 @@ export function SmartSalesPage() {
   // ---- Academy and practice library (SmartVideo-native, free to read) ----
   const academy = makePanel('academy');
   const library = makePanel('library');
-  const dashboard = makePanel('dashboard');
-  let dashboardView = null;
   const academyView = SmartSalesAcademy({
     onPractice: (payload = {}) => {
       const ctx = practiceContext({ source: 'academy', lessonId: payload.lessonId, ...(payload.practice || {}) });
@@ -502,21 +563,11 @@ export function SmartSalesPage() {
       requestPractice(practiceContext({ source: 'library', ...payload }));
     },
   });
-  // The dashboard talks to the pod with the browser's session, so it is built only when the tab is first opened: visitors
-  // keep the page free of server calls, and a locked or failed answer becomes the dashboard's empty/error state, not an
-  // iframe. showTab() calls this before the panel is shown.
-  function ensureDashboard() {
-    if (dashboardView) return;
-    dashboardView = SmartSalesDashboard({
-      onPractice: (payload = {}) => requestPractice(practiceContext({ ...payload, source: 'dashboard' })),
-    });
-    dashboard.append(dashboardView);
-  }
   academy.append(academyView);
   library.append(libraryView);
 
   side.append(brand, tabBar);
-  root.append(side, localPanels.free.panel, localPanels.local.panel, practice, academy, library, dashboard, localPanels.history.panel, localPanels.settings.panel);
+  root.append(side, localPanels.free.panel, localPanels.local.panel, practice, academy, library, localPanels.dashboard.panel, localPanels.settings.panel);
   container.appendChild(root);
 
   // ---- Clerk / frame state machine (mirrors src/components/AgentSDRPage.js) ----
@@ -557,6 +608,8 @@ export function SmartSalesPage() {
   const dropFrame = () => {
     iframe?.remove();
     iframe = null;
+    frameLoaded = false;
+    syncWorkspace();
     frameOrigin = '';
     frameKeyToken = '';
     frameUser = '';
@@ -606,6 +659,14 @@ export function SmartSalesPage() {
           spin.hidden = true;
           retry.hidden = true;
           status.textContent = 'Your SmartSales AI workspace';
+          frameLoaded = true;
+          if (!workspaceTouched) workspaceOn = true; // the hosted app has its own sidebar: one sidebar, not two
+          syncWorkspace();
+          if (pendingHosted) {
+            const next = HOSTED_VIEWS.some((v) => v.id === pendingHosted) ? hostedUrl(frameOrigin, pendingHosted) : '';
+            pendingHosted = '';
+            if (next) frame.src = next;
+          }
         }
         startKeySync();
       }, { once: true });
@@ -701,6 +762,8 @@ export function SmartSalesPage() {
   });
   keyAction.addEventListener('click', () => { openSettings().catch(() => {}); });
   retry.addEventListener('click', () => start());
+  workspaceBtn.addEventListener('click', () => { workspaceTouched = true; workspaceOn = !workspaceOn; syncWorkspace(); });
+  document.addEventListener('fullscreenchange', onFullscreenChange);
   fullscreen.addEventListener('click', async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
@@ -712,7 +775,65 @@ export function SmartSalesPage() {
 
   // ---- Customer BYOK: push the key from the Settings modal into the pod (per tenant, encrypted), once per session ----
   let keySync = null;
+  // Saving or clearing the key in the Settings modal updates what the Settings tab shows (masked form only).
+  let stopKeyWatch = null;
+  try {
+    const watch = apiKeyManager.addListener;
+    if (typeof watch === 'function') stopKeyWatch = watch.call(apiKeyManager, () => pushKeyState({ saved: Boolean(savedMask()) }));
+  } catch {
+    /* an old key manager: the tab refreshes on the next check */
+  }
+  const pushKeyState = (patch = {}) => {
+    keyState = { ...keyState, ...patch };
+    localPanels.settings.handle?.update({ keyState });
+  };
+  const savedMask = () => maskKey(apiKeyManager.getOpenAIKey());
+  const applyKeyResult = (result) => {
+    const status = result?.status;
+    const known = status === 'synced' || status === 'unchanged' ? 'connected'
+      : status === 'rejected' ? 'invalid'
+        : status === 'no_key' ? 'missing'
+          : status === 'unsupported' ? 'unsupported'
+            : status === 'removed' ? 'removed'
+              : 'error';
+    pushKeyState({ status: known, mask: result?.mask || (known === 'connected' ? savedMask() : null), saved: Boolean(savedMask()), busy: '' });
+  };
+  /** Opens one original screen in the Advanced AI frame, starting Advanced AI first when it is not running. */
+  const openHosted = (viewId) => {
+    if (!HOSTED_VIEWS.some((v) => v.id === viewId)) return;
+    showTab('practice');
+    if (iframe && frameLoaded && frameOrigin) {
+      iframe.src = hostedUrl(frameOrigin, viewId);
+      return;
+    }
+    pendingHosted = viewId;
+    start();
+  };
+  /** Checking contacts the Advanced AI server (and may start it): only ever on the customer's click. */
+  const checkAdvancedKey = async () => {
+    pushKeyState({ busy: 'check', message: '' });
+    if (!iframe || !frameKeyToken) {
+      await start();
+      // the frame's first load starts the key sync; wait for it to report
+      pushKeyState({ busy: '' });
+      return;
+    }
+    if (keySync) keySync.run();
+    else startKeySync();
+    pushKeyState({ busy: '' });
+  };
+  const removeAdvancedKey = async () => {
+    if (!frameOrigin || !frameKeyToken) {
+      pushKeyState({ message: 'Open Advanced AI once to open your workspace, then remove the key.' });
+      return;
+    }
+    pushKeyState({ busy: 'remove', message: '' });
+    const result = await removeSmartSalesKey({ origin: frameOrigin, keyToken: frameKeyToken });
+    applyKeyResult(result);
+    if (result.status === 'error') pushKeyState({ message: 'Something went wrong. Try again in a moment.' });
+  };
   const showKeyNotice = (result) => {
+    applyKeyResult(result);
     const message = result?.status === 'no_key'
       ? 'SmartSales AI runs on your OpenAI key. Add it in Settings to practise with a real client.'
       : result?.status === 'rejected'
@@ -792,14 +913,16 @@ export function SmartSalesPage() {
     stopHelp();
     keySync?.stop();
     keySync = null;
+    try { stopKeyWatch?.(); } catch { /* already gone */ }
+    stopKeyWatch = null;
     window.removeEventListener('message', onMessage);
+    document.removeEventListener('fullscreenchange', onFullscreenChange);
     try {
       stopListening?.();
     } catch {
       /* already gone */
     }
     stopListening = null;
-    dashboardView?.cleanup?.();
     for (const id of LOCAL_TABS) localPanels[id].handle?.unmount();
   };
 

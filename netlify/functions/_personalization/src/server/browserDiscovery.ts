@@ -1386,7 +1386,7 @@ interface CollectBrowserCandidatesOptions {
   onSubrequestsBlocked?: (count: number) => void
 }
 
-interface GuardedContextOptions {
+export interface GuardedContextOptions {
   guard: BrowserSsrfGuard
   /** The validated base URL; the browser's resolver is pinned to its addresses. */
   baseTarget: ValidatedBrowserUrl
@@ -1403,7 +1403,7 @@ interface GuardedContextOptions {
  * Shared by asset discovery and Motion Studio page capture so both stay behind
  * exactly the same protections.
  */
-async function withGuardedContext<T>(
+export async function withGuardedContext<T>(
   options: GuardedContextOptions,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   fn: (context: any, counters: { readonly blockedSubrequests: number }) => Promise<T>,
