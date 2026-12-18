@@ -397,7 +397,7 @@
         "name": "Video Outreach",
         "route": "outreach",
         "shortDescription": "Record once, greet every contact by name in your own voice, and add a booking button.",
-        "features": 70,
+        "features": 78,
         "thumbnail": "/guides/video-outreach/overview.webp"
       },
       {
@@ -405,7 +405,7 @@
         "name": "Video Pages",
         "route": "video-pages",
         "shortDescription": "Turn any video into a branded landing page with a CTA, lead form and analytics.",
-        "features": 6,
+        "features": 9,
         "thumbnail": "/guides/video-pages/overview.webp"
       },
       {
