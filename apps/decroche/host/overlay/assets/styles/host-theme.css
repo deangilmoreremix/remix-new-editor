@@ -42,8 +42,8 @@
     /* Call keys keep their meaning (answer / hang up); answer takes the product accent with black ink. */
     --pickup: #d9ff00;
     --pickup-hover: #c4e600;
-    --hangup: #f87171;
-    --hangup-hover: #ef4444;
+    --hangup: #c0302f; /* upstream value: white text on it is 5.7:1 */
+    --hangup-hover: #a32625;
 
     --shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 16px 40px -16px rgb(0 0 0 / 0.75);
     --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
