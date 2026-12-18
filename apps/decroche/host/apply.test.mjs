@@ -22,6 +22,8 @@ const TOUCHED = [
   'templates/components/Brand.html.twig',
   'templates/base.html.twig',
   'templates/onboarding/waiting.html.twig',
+  'templates/team/board.html.twig',
+  'templates/progress/_stats.html.twig',
   'translations/messages.en.yaml',
   'translations/messages.fr.yaml',
   'src/Entity/Company.php',
@@ -63,7 +65,7 @@ test('every anchor still matches the vendored upstream tree', () => {
   const result = plan({ target: APP });
   assert.deepEqual(result.errors, [], 'anchors drifted from upstream: update host/apply.mjs');
   assert.equal(result.patches.length, PATCHES.length);
-  assert.equal(result.copies.length, 61, 'overlay file count changed; keep UPSTREAM.md and the Dockerfile in sync');
+  assert.equal(result.copies.length, 63, 'overlay file count changed; keep UPSTREAM.md and the Dockerfile in sync');
 });
 
 test('applying on a copy patches everything, and checking it then passes', () => {
@@ -381,6 +383,24 @@ test('every customer-facing page says SmartSales AI, and nothing else was rename
     }
     // The upstream tree itself stays pristine: the rename only exists in the build copy.
     assert.match(readFileSync(join(APP, 'templates/base.html.twig'), 'utf8'), /Décroche/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the team board patches land: hosted note instead of invitation links, and focusable scrolling tables', () => {
+  const dir = fixture();
+  try {
+    assert.deepEqual(apply({ target: dir }).errors, []);
+    const board = readFileSync(join(dir, 'templates/team/board.html.twig'), 'utf8');
+    assert.match(board, /\{% if not smartsales_hosted\(\) %\}<div class="page-actions">/);
+    assert.match(board, /\{% if smartsales_hosted\(\) %\}\s*<p class="muted">\{\{ 'team\.hosted_invites'\|trans \}\}<\/p>/);
+    assert.equal((board.match(/class="table-wrap" role="region" aria-labelledby="[a-z-]+" tabindex="0"/g) ?? []).length, 2);
+    const stats = readFileSync(join(dir, 'templates/progress/_stats.html.twig'), 'utf8');
+    assert.match(stats, /class="table-wrap" role="region" aria-labelledby="by-situation-title" tabindex="0"/);
+    for (const lang of ['en', 'fr']) {
+      assert.match(readFileSync(join(dir, `translations/messages.${lang}.yaml`), 'utf8'), /^ {4}hosted_invites: /m);
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

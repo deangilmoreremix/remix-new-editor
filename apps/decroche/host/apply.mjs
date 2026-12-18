@@ -235,6 +235,75 @@ export const PATCHES = [
     why: "load this app's own palette (dark surfaces, accent colour) after the upstream design system; the README layout and fonts are kept",
   },
   {
+    id: 'team-hosted-invite-button',
+    file: 'templates/team/board.html.twig',
+    find: `    <div class="page-actions"><a class="btn primary" href="#invitations"><twig:Icon name="plus" />{{ 'team.invite'|trans }}</a></div>`,
+    replace: `    {% if not smartsales_hosted() %}<div class="page-actions"><a class="btn primary" href="#invitations"><twig:Icon name="plus" />{{ 'team.invite'|trans }}</a></div>{% endif %}`,
+    why: 'a hosted customer has no /join page, so the Invite shortcut would lead to a form that makes dead links',
+  },
+  {
+    id: 'team-hosted-invitations',
+    file: 'templates/team/board.html.twig',
+    find: `        {% if invitations %}<div class="stack">{{ include('team/_invitations.html.twig') }}</div>{% endif %}
+        {{ form_start(inviteForm, {attr: {class: 'form' ~ (invitations ? ' mt-l' : '')}}) }}
+            {{ form_rest(inviteForm) }}
+            <div class="form-actions"><button class="btn">{{ 'team.create_links'|trans }}</button></div>
+        {{ form_end(inviteForm) }}`,
+    replace: `        {% if smartsales_hosted() %}
+            <p class="muted">{{ 'team.hosted_invites'|trans }}</p>
+        {% else %}
+        {% if invitations %}<div class="stack">{{ include('team/_invitations.html.twig') }}</div>{% endif %}
+        {{ form_start(inviteForm, {attr: {class: 'form' ~ (invitations ? ' mt-l' : '')}}) }}
+            {{ form_rest(inviteForm) }}
+            <div class="form-actions"><button class="btn">{{ 'team.create_links'|trans }}</button></div>
+        {{ form_end(inviteForm) }}
+        {% endif %}`,
+    why: 'on a hosted instance /join is closed (one sign-in, the SmartVideo account), so say how people get in instead of offering links that fail',
+  },
+  {
+    id: 'team-hosted-invites-text-en',
+    file: 'translations/messages.en.yaml',
+    find: `    create_links: 'Create the links'`,
+    replace: `    create_links: 'Create the links'
+    hosted_invites: 'There are no invitation links here: everyone signs in with their own SmartVideo account, and each account has its own SmartSales AI workspace.'`,
+    why: 'the note shown in place of the invitation form on a hosted instance',
+  },
+  {
+    id: 'team-hosted-invites-text-fr',
+    file: 'translations/messages.fr.yaml',
+    find: `    create_links: 'Créer les liens'`,
+    replace: `    create_links: 'Créer les liens'
+    hosted_invites: 'Il n''y a pas de lien d''invitation ici : chacun se connecte avec son propre compte SmartVideo, et chaque compte a son propre espace SmartSales AI.'`,
+    why: 'the note shown in place of the invitation form on a hosted instance',
+  },
+  {
+    id: 'table-wrap-focusable-members',
+    file: 'templates/team/board.html.twig',
+    find: `<h2 id="members-title" class="visually-hidden">{{ 'team.members'|trans }}</h2>
+    <div class="table-wrap"><table>`,
+    replace: `<h2 id="members-title" class="visually-hidden">{{ 'team.members'|trans }}</h2>
+    <div class="table-wrap" role="region" aria-labelledby="members-title" tabindex="0"><table>`,
+    why: 'on a phone the table scrolls sideways inside its wrapper; a keyboard user needs to be able to focus it to scroll',
+  },
+  {
+    id: 'table-wrap-focusable-team-situations',
+    file: 'templates/team/board.html.twig',
+    find: `        {% if board.situations %}
+            <div class="table-wrap"><table>`,
+    replace: `        {% if board.situations %}
+            <div class="table-wrap" role="region" aria-labelledby="by-situation-title" tabindex="0"><table>`,
+    why: 'a scrolling table wrapper must be reachable by keyboard',
+  },
+  {
+    id: 'table-wrap-focusable-progress-situations',
+    file: 'templates/progress/_stats.html.twig',
+    find: `<h2 id="by-situation-title">{{ 'progress.by_situation'|trans }}</h2></div>
+        <div class="table-wrap"><table>`,
+    replace: `<h2 id="by-situation-title">{{ 'progress.by_situation'|trans }}</h2></div>
+        <div class="table-wrap" role="region" aria-labelledby="by-situation-title" tabindex="0"><table>`,
+    why: 'a scrolling table wrapper must be reachable by keyboard',
+  },
+  {
     id: 'onboarding-hosted-lock',
     file: 'src/Controller/OnboardingController.php',
     find: `    private function account(Request $request, Company $company): Response
