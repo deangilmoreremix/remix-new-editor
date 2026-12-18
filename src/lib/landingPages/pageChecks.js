@@ -11,6 +11,7 @@
  */
 import { PUBLIC_TOKEN_KEYS } from './templates.js';
 import { contrastRatio } from './businessPage.js';
+import { pageModelFromPuck, selfAuditRules } from '../bizintel/audit/selfAuditRules.js';
 
 const HEX = /^#[0-9a-f]{6}$/i;
 const TOKEN = /\{\{\s*([a-z0-9_]+)\s*(?:\|([^}]*))?\}\}/gi;
@@ -98,6 +99,10 @@ export function prePublishChecks(data, o = {}) {
       if ((text.match(/\{\{/g) || []).length !== (text.match(/\}\}/g) || []).length) add('error', 'broken-token', path, 'A {{personal detail}} is missing a closing }}.');
     }
   });
+
+  // ----- SEO metadata and conversion basics (shared rules module, mirrored in the OpenHiggsBolt quality gate) -----
+  // Metadata rules need the saved page (`o.page`); without it only the conversion rules run. Advice only, never an error.
+  selfAuditRules(pageModelFromPuck({ puck: data, page: o.page || {} })).filter((h) => h.group === 'conversion' || o.page).forEach((h) => add('warning', h.id, ['Page'], `${h.message} ${h.fix}`));
 
   // ----- colour contrast of the page itself -----
   const r = data?.root?.props || {};

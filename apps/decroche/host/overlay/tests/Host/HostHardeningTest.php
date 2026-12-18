@@ -116,7 +116,9 @@ final class HostHardeningTest extends FunctionalTestCase
             $res = $this->client->getResponse();
             self::assertSame(403, $res->getStatusCode(), $method.' '.$uri);
             self::assertStringContainsString('no-store', (string) $res->headers->get('Cache-Control'));
-            self::assertStringContainsString('There is no separate sign-in here', (string) $res->getContent());
+            self::assertStringContainsString('smartsales:reauth', (string) $res->getContent());
+            self::assertStringNotContainsString('type="password"', (string) $res->getContent());
+            self::assertStringNotContainsString('Sign in with', (string) $res->getContent());
             self::assertStringContainsString('href="https://smartvid.example/app"', (string) $res->getContent());
             self::assertStringNotContainsString('type="password"', (string) $res->getContent(), $uri);
         }

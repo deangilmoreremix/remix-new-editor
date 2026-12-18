@@ -46,7 +46,10 @@
     "Source video picker in Advanced mode, the same one as Simple mode, with a notice of which of your choices a newly chosen video cannot show",
     "Recommended videos for the business: ranked existing demos with the reason, from the exact niche down to general-purpose business videos",
     "Dub the chosen video into another language (178 languages) with the provider's translate model: speech translated, voice cloned and lips matched, only after a cost note and a confirmation, with Undo",
-    "Text styling and arrange tools in Advanced Editing: letter and line spacing, upper/lower/title case, text opacity, outline, shadow, gradient and a rounded text background box, a manual font size with a fit-text switch, a nine-point text anchor, and align, distribute, match-size, fit-text and automatic layout tools for the layers you select"
+    "Text styling and arrange tools in Advanced Editing: letter and line spacing, upper/lower/title case, text opacity, outline, shadow, gradient and a rounded text background box, a manual font size with a fit-text switch, a nine-point text anchor, and align, distribute, match-size, fit-text and automatic layout tools for the layers you select",
+    "Customer reputation panel: paste reviews or import a CSV, see an indicative sentiment summary with evidence quotes and nine written outputs",
+    "Free AI (on this device): summaries, classification, sentiment, marketing copy, proposals, business reports, voiceover and captions in your browser, after you agree to a small model download",
+    "Brand and visual tools in the thumbnail designer: brand colour roles from a logo and photos, image optimization with an EXIF report, nine marketing graphic templates and nine video templates"
   ],
   "featureExplanations": [
     {
@@ -182,6 +185,27 @@
       "whyToUse": "Reach customers in their own language without re-recording the video.",
       "inputRequired": "A video at a public https address (up to 120 seconds), a language from the list, and your MuAPI key.",
       "restrictions": "Uses credits; the note shows the provider's estimate when it has one and never an invented price. Nothing starts until you tick the confirmation and press Start. Stop waiting cannot recall a job the provider already accepted. Check names, numbers and pronunciation before you approve it. Not yet run against the real provider."
+    },
+    {
+      "feature": "Customer reputation and sentiment",
+      "explanation": "Paste reviews (separated by a blank line, or one per line) and press 'Analyse pasted reviews', or use 'Import reviews CSV'. 'Clear imported' removes them. Reviews the business published on its own site are included when found. Tabs give nine outputs: reputation report, satisfaction assessment, complaint summary, improvement plan, retention recommendations, reputation proposal, review response templates, testimonial video script and testimonial graphic text. Each carries a label (Indicative, Suggestions or Template) and quotes the reviews it rests on.",
+      "whyToUse": "Turn a pile of reviews into a clear picture and ready drafts for a client.",
+      "inputRequired": "Reviews you paste or import.",
+      "restrictions": "Sentiment is scored with a simple word-based method (VADER), so it is indicative only and can miss sarcasm or context. Pasted and imported reviews stay on your device. Reviews are only quoted in the video script and graphic text when you tick 'permission to quote' for that review. Review-response templates are drafts to edit."
+    },
+    {
+      "feature": "Free AI (on this device)",
+      "explanation": "A section where a small AI model runs in your browser for summaries, classifying, sentiment, marketing copy, a proposal, a business report, a voiceover (.wav) and captions from an audio or video file (.srt). The first time, a card asks before downloading the model ('Download and use'), shows progress and can be cancelled; 'Release memory' frees it.",
+      "whyToUse": "Draft text and captions without a paid AI account or sending your content to a hosted service.",
+      "inputRequired": "A browser and device able to run the model; for captions, an audio or video file.",
+      "restrictions": "Drafts come from a small model: always review them. If your device cannot run it, or you decline the download, the tasks fall back to built-in rules and still work. The download is kept on your device for next time."
+    },
+    {
+      "feature": "Brand and visual tools",
+      "explanation": "In the thumbnail designer, an asset-tools section adds: Brand palette (colour roles from a logo and hero images with contrast-checked text colours), Image optimizer (EXIF metadata report, resize and compress advice, before and after export), nine marketing graphic templates (social post, ad creative, product promo, service promo, testimonial, before and after, statistic, website mock-up, sales slide) in several sizes exported as PNG, and nine video templates (such as business intro, competitor comparison, business statistics, proposal and infographic) previewed in the browser with MP4 and email GIF export.",
+      "whyToUse": "Make consistent branded graphics and short videos for a prospect or client.",
+      "inputRequired": "A logo or photos for the palette; text and images for templates.",
+      "restrictions": "Statistics must be marked as fact (with a source) or estimate. The testimonial template needs you to confirm permission to quote. Video export is made in your browser and can be slow on a weak device."
     }
   ],
   "howToUse": "1. Open the personalization window with the Personalize button. 2. Step 1, Find your business: search by name and city or paste a website, then pick the logo, photos and colours to use. 3. Step 2, Your video: pick the clip and run Check my video. 4. Step 3, Personalize: edit the layers, captions and audio. 5. Step 4, Preview and approve: choose the video shape, apply Fix all safe issues, then Approve. 6. Click Download video, or use the Email tab for merge links. Press the ? button any time for the feature list.",
@@ -191,7 +215,10 @@
     "Step 2: choose the video and run Check my video.",
     "Step 3: personalize the layers, captions and audio.",
     "Step 4: choose the video shape, apply the safe fixes and approve.",
-    "Download the video or copy the email merge links."
+    "Download the video or copy the email merge links.",
+    "Optional: open the customer reputation panel, paste or import reviews and read the nine outputs.",
+    "Optional: use Free AI (on this device) for drafts, agreeing to the small model download first if you want it.",
+    "Optional: in the thumbnail designer, open the brand and visual tools for palette, image, graphic and video templates."
   ],
   "gettingStarted": [
     "Start with Step 1 and search for a business by name and city.",
@@ -252,7 +279,10 @@
   "outputs": [
     "A personalized, approved video you can download",
     "Email merge-tag links for Mailchimp, Klaviyo, HubSpot and others",
-    "Captions, translations and audio mixes applied to the video"
+    "Captions, translations and audio mixes applied to the video",
+    "Nine reputation outputs (reports, plans, response templates, testimonial script and graphic text)",
+    "On-device AI drafts, voiceover (.wav) and captions (.srt)",
+    "Brand colour roles, optimized images, marketing graphics (PNG) and business videos (MP4 or GIF)"
   ],
   "limitations": [
     "The on-device tools estimate; they can miss a subject, misread text or hear speech only partly, so check the preview.",
@@ -260,7 +290,9 @@
     "Remove branding and other AI actions use credits and ask you to confirm first.",
     "Remove branding is for clips that show a logo or watermark; clips with none do not need it.",
     "Cover old captions hides captions that are part of the video picture; it cannot erase them.",
-    "Deep and Complete discovery, bulk campaigns and saved business profiles depend on a shared cloud worker and database tables; they are built but not yet verified live, and a site that publishes no price, quote or photo simply returns none of it."
+    "Deep and Complete discovery, bulk campaigns and saved business profiles depend on a shared cloud worker and database tables; they are built but not yet verified live, and a site that publishes no price, quote or photo simply returns none of it.",
+    "Reputation sentiment is indicative only and drafts such as response templates and testimonial scripts need your review and the customer's permission to quote.",
+    "Free AI (on this device) uses a small model; output needs review, and it falls back to built-in rules if your device cannot run it."
   ],
   "limitationDetails": [
     {
@@ -340,6 +372,22 @@
     {
       "question": "Where do I see every feature?",
       "answer": "Press the ? button in the window header for a searchable list with a Show me button that jumps to the step."
+    },
+    {
+      "question": "Are reviews sent anywhere?",
+      "answer": "Pasted and imported reviews are analysed on your device. Nothing is sent to a hosted AI for the sentiment."
+    },
+    {
+      "question": "How accurate is the sentiment?",
+      "answer": "It is indicative only. It uses a word-based method (VADER) and can misread sarcasm, mixed reviews or slang, so check the evidence quotes."
+    },
+    {
+      "question": "Why does Free AI ask to download something?",
+      "answer": "It runs a small model in your browser. It asks first, can be cancelled, and without it the tasks use built-in rules."
+    },
+    {
+      "question": "Can I quote a customer in a testimonial video?",
+      "answer": "Only when you tick 'permission to quote' for that review. Get the customer's agreement first."
     }
   ],
   "glossary": {
@@ -398,12 +446,17 @@
     "src/features/personalization/help/modalFeatures.js",
     "src/features/personalization/shared/personalization/guided/SmartTools.tsx",
     "src/features/personalization/shared/personalization/guided/RemoveBrandingControl.tsx",
-    "src/features/personalization/shared/personalization/guided/FixCenter.tsx"
+    "src/features/personalization/shared/personalization/guided/FixCenter.tsx",
+    "src/components/bizintel/reputation/ReputationPanel.tsx",
+    "src/components/freeAI/FreeAiPanel.tsx",
+    "src/components/bizintel/visual/VisualAssetTools.tsx",
+    "src/components/bizintel/visual/GraphicTemplatesPanel.tsx",
+    "src/components/bizintel/visual/BizVideoPanel.tsx"
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Read the modal source, HelpDrawer, the modal feature copy and the Remove branding control. Rewrote the guide around the personalization window.",
-    "verifiedAt": "2026-12-11",
+    "evidence": "Read the modal source, HelpDrawer, the modal feature copy and the Remove branding control. Rewrote the guide around the personalization window. Added the reputation, Free AI and visual tools (read their source).",
+    "verifiedAt": "2026-12-17",
     "verifiedBy": "Code review (LLM-assisted)"
   }
 }

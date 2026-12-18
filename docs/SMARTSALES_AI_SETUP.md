@@ -142,7 +142,7 @@ npx vitest run netlify/functions/__tests__/smartsales-session.test.js
 
 ### Frontend
 
-`src/components/SmartSalesPage.js` is the studio page (tabs: Practice call, Academy, Practice library). It reads the
+`src/components/SmartSalesPage.js` is the studio page (tabs: Free Practice, Local AI, Advanced AI, Academy, Library, Progress, Settings). It reads the
 origin from `VITE_SMARTSALES_URL` or the value returned by the session function. Deep links it accepts:
 
 ```

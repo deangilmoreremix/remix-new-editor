@@ -26,7 +26,9 @@
     "8 platform chips with per-platform aspect ratios and copy word limits.",
     "Assets generated up to three platforms at a time with running / done / error status rows.",
     "Asset cards with Edit (Asset Editor) and Animate (Animate Studio) buttons.",
-    "Each goal's run saved as a campaign you can reopen from 'View campaign' or the Brand DNA page's 'Past campaigns'."
+    "Each goal's run saved as a campaign you can reopen from 'View campaign' or the Brand DNA page's 'Past campaigns'.",
+    "Content plan (suggestions): 30, 60 or 90 day plans with a calendar, promo calendar, seasonal campaigns, post ideas and captions and blog ideas",
+    "Competitor and social intel tab: public Open Graph, feeds, Bluesky and news reads for a competitor (sign in required)"
   ],
   "featureExplanations": [
     {
@@ -98,6 +100,20 @@
       "whyToUse": "Fix the brand's details or start something else for the same brand.",
       "inputRequired": "None.",
       "restrictions": "Concepts and assets are already saved when they are generated, but the selected concept and platform chips are not kept when you leave."
+    },
+    {
+      "feature": "Content plan (suggestions)",
+      "explanation": "The 'Content plan (suggestions)' button opens a planner built from your brand profile with no outside calls. Choose Length (30, 60 or 90 days), Region (for holidays), Posts per week (1 to 7) and Start date. Tabs: Calendar (with 'Copy captions'), Promo calendar, Seasonal campaigns, Post ideas and captions, Blog ideas, Campaigns and Competitor and social intel.",
+      "whyToUse": "Plan a quarter of posts and promotions without starting from a blank page.",
+      "inputRequired": "A brand profile; the options above.",
+      "restrictions": "Everything is a suggestion to edit. Holidays and shopping dates come from a built-in list per region; lunar and religious holidays are not calculated. It shows nothing for a window with no dates."
+    },
+    {
+      "feature": "Competitor and social report",
+      "explanation": "On the 'Competitor and social intel' tab, add a competitor website, optionally your own website, Bluesky handles and a brand name for news, then press 'Run public intel'. It reads public Open Graph tags, feeds, public Bluesky posts and GDELT news and gives reports.",
+      "whyToUse": "See how a competitor presents itself and what is being said, from public sources.",
+      "inputRequired": "A competitor website or handle; you must be signed in.",
+      "restrictions": "Only public information is read. Private analytics (reach, followers' details, ad spend) are not available. Sources that block reading or have nothing public return nothing."
     }
   ],
   "howToUse": "1. Open Brand Studio and analyse your website, or open an existing brand. Then click 'New campaign' on the Brand DNA page (or the Campaigns card under 'Brand tools' in Brand Studio). 2. Click a Campaign Goal card. 3. Optionally type a direction in 'Optional direction or theme...'. 4. Click Generate Concepts and wait for the 4 concept cards.\n\n5. Click Select on the concept you like. 6. Turn on the platform chips you need. 7. Click Generate Assets and watch the status rows. 8. Use Edit on an asset to adjust it in the Asset Editor, or Animate to send it to Animate Studio. 9. Click View campaign to see the saved campaign page.",
@@ -109,7 +125,9 @@
     "Click Select on a concept.",
     "Turn on platform chips.",
     "Click Generate Assets.",
-    "Edit or Animate the results, or click View campaign."
+    "Edit or Animate the results, or click View campaign.",
+    "Optional: click 'Content plan (suggestions)', choose length, region, posts per week and start date, and read the tabs; use 'Copy captions' for the calendar.",
+    "Optional: on 'Competitor and social intel', enter a competitor and click 'Run public intel' (sign in first)."
   ],
   "gettingStarted": [
     "Create a brand first in Brand Studio; Campaign Studio needs a saved Brand DNA.",
@@ -183,13 +201,17 @@
     "A saved campaign (goal, direction, 4 concepts)",
     "One asset per selected platform: picture, headline, body, CTA and an editable layout.",
     "Generation history entries for asset pictures",
-    "A campaign page listing the concepts and assets"
+    "A campaign page listing the concepts and assets",
+    "A 30, 60 or 90 day content plan with captions, promos, seasonal campaigns and blog ideas",
+    "A competitor and social report from public sources"
   ],
   "limitations": [
     "Campaigns and assets are stored in your browser (up to 200 campaigns and 500 assets, about 4MB of brand data in total).",
     "Only one concept is turned into assets per run.",
     "Asset pictures contain no text; the copy is shown as text on the card and laid over the picture in the Asset Editor.",
-    "There is no download button in Campaign Studio or on the campaign page."
+    "There is no download button in Campaign Studio or on the campaign page.",
+    "The content plan is a set of suggestions, and lunar and religious holidays are not calculated.",
+    "The competitor and social report uses public sources only and needs sign in."
   ],
   "limitationDetails": [
     {
@@ -318,6 +340,18 @@
     {
       "question": "Can I change the goal after picking it?",
       "answer": "Yes. The goal cards stay on the page; click another goal. That clears the current concepts and the next Generate Concepts saves a new campaign."
+    },
+    {
+      "question": "Does the content plan call an AI or outside service?",
+      "answer": "No. It is built from your brand profile with no outside calls, and is labelled Suggestions."
+    },
+    {
+      "question": "Which holidays are included?",
+      "answer": "Fixed and calendar-based holidays and shopping dates for the region you pick. Lunar and religious holidays are not calculated."
+    },
+    {
+      "question": "What does the competitor and social report use?",
+      "answer": "Public Open Graph tags, feeds, public Bluesky reads and GDELT news. Private analytics are not available, and you need to be signed in."
     }
   ],
   "glossary": {
@@ -387,12 +421,15 @@
     "src/lib/brandStore.js",
     "src/lib/brandNavigation.js",
     "src/lib/router.js",
-    "src/lib/muapi.js"
+    "src/lib/muapi.js",
+    "src/components/bizintel/content/ContentPlanPanel.tsx",
+    "src/components/bizintel/content/PublicIntelPanel.tsx",
+    "src/components/bizintel/content/mountContentPlan.tsx"
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Read CampaignWizard.js (goal cards stay visible and are highlighted; changing goal resets concepts, assets and campaign id; Generate Concepts reuses the campaign id; asset cards show the platform label) and CampaignPage.js (goalLabel and platform labels; the campaign page only shows a campaign made here, so it is covered in this guide) plus campaignGenerator, platforms, layout, imageRefs, brandStore, brandNavigation, router and the muapi text/image/imageEdit calls. Screens checked in the dev build with seeded brand data.",
-    "verifiedAt": "2026-11-20",
+    "evidence": "Read CampaignWizard.js (goal cards stay visible and are highlighted; changing goal resets concepts, assets and campaign id; Generate Concepts reuses the campaign id; asset cards show the platform label) and CampaignPage.js (goalLabel and platform labels; the campaign page only shows a campaign made here, so it is covered in this guide) plus campaignGenerator, platforms, layout, imageRefs, brandStore, brandNavigation, router and the muapi text/image/imageEdit calls. Screens checked in the dev build with seeded brand data. Added the content plan and public intel panels (read their source).",
+    "verifiedAt": "2026-12-17",
     "verifiedBy": "Code review (LLM-assisted)"
   }
 }
