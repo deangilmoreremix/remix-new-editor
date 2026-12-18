@@ -15,7 +15,7 @@ export const STUDIO_IDS = Object.freeze([
   'image', 'edit', 'upscale', 'character', 'commercial', 'brand', 'influencer',
   'video', 'cinema', 'cinema-template', 'storyboard', 'effects', 'ai-vfx', 'animate', 'lipsync', 'videotools', 'avatar', 'audio',
   'smart-video-studio', 'video-agent', 'zackd', 'director', 'timeline', 'smartchat', 'workbench', 'viral', 'personalizer', 'website-builder',
-  'motion-director', 'leadfinder', 'outreach', 'smartwarmupai', 'agentsdr', 'smartsales', 'social', 'recorder', 'find-my-brand', 'render', 'media-hub',
+  'motion-director', 'leadfinder', 'outreach', 'smartwarmupai', 'smartreports', 'agentsdr', 'smartsales', 'social', 'recorder', 'find-my-brand', 'render', 'media-hub',
   'library', 'content-library',
 ]);
 
@@ -76,6 +76,7 @@ const DESCRIPTIONS = Object.freeze({
   'content-library': 'Browse and reuse your saved content',
   'smart-video-studio': 'Every model in one studio: pick a model or app, fill the form and generate',
   smartwarmupai: 'Email warmup, cold outreach, inbox, CRM and reply automations',
+  smartreports: 'Audit a local business, scan a market, and export the report as Word, PowerPoint, Excel or video',
   agentsdr: 'AI sales development: leads, enrichment, email and LinkedIn outreach, AI CRM',
   smartsales: 'Rehearse sales calls out loud against an AI buyer, then get graded on your own scorecard',
   social: 'Plan, create, approve and publish social content in one workspace',

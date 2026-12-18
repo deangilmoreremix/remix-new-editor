@@ -361,6 +361,14 @@
         "thumbnail": "/guides/smartchat/overview.webp"
       },
       {
+        "slug": "smartreports",
+        "name": "SmartReports",
+        "route": "smartreports",
+        "shortDescription": "Audit a local business and export the report.",
+        "features": 11,
+        "thumbnail": "/thumbnails/pages/placeholder.webp"
+      },
+      {
         "slug": "smartsales",
         "name": "SmartSales AI",
         "route": "smartsales",

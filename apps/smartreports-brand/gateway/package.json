@@ -1,0 +1,11 @@
+{
+  "name": "smartreports-gateway",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Single-sign-on gate in front of the vendored service (Node built-ins only)",
+  "scripts": {
+    "start": "node gateway.mjs",
+    "test": "node --test gateway.test.mjs ../patches/per-person-openai.test.mjs ../patches/public-only-fetch.test.mjs"
+  }
+}

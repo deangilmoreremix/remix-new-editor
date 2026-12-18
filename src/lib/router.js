@@ -35,6 +35,7 @@ const ROUTE_MAP = {
   'SmartChat': 'smartchat',
   'Zack D Studio': 'zackd',
   'SmartWarmupAI': 'smartwarmupai',
+  'SmartReports': 'smartreports',
   'SmartAgentSDR': 'agentsdr',
   'AgentSDR': 'agentsdr',
   'SmartSales AI': 'smartsales',
@@ -143,6 +144,8 @@ const pageLoaders = {
   workbench: () => import('../components/studios/WorkbenchStudio/WorkbenchStudio.js').then(m => m.WorkbenchStudio()),
   // SmartWarmupAI studio: email warmup, outreach, inbox, CRM and automations (apps/warmbly-web, rebranded at build time).
   smartwarmupai: () => import('../components/studios/SmartWarmupAIStudio/SmartWarmupAIStudio.js').then(m => m.SmartWarmupAIStudio()),
+  // SmartReports: local business audits (apps/smartreports), framed from its own origin (SMARTREPORTS_URL, via netlify/functions/smartreports-session.mjs).
+  smartreports: () => import('../components/SmartReportsPage.js').then(m => m.SmartReportsPage()),
   // SmartAgentSDR (upstream AgentSDR): AI sales development platform (apps/agentsdr), framed from its own origin (VITE_AGENTSDR_URL).
   agentsdr: () => import('../components/AgentSDRPage.js').then(m => m.AgentSDRPage()),
   // Social: the shared Postmill service framed from its own origin, plus the host side of its Bulk Create video output (render bridge). No menu entry yet.

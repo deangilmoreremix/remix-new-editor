@@ -1,0 +1,62 @@
+// The gateway's side of the browser worker: asks it to render a page and hands back screenshots as buffers. Never throws for "the worker is not
+// there" in a way that fails an audit; the audit treats a thrown error as "skip the browser layer and say so".
+import http from 'node:http';
+
+/** Returns async (url, { lighthousePages }) => result, or null when no worker address is configured. */
+/** The longest a render may wait for its turn, and the longest the request may then take. */
+export const BROWSER_MAX_WAIT_MS = 215_000;
+export const BROWSER_TIMEOUT_MS = 240_000;
+/** How long an audit that uses the browser may run: the longest wait plus the longest render, and a minute to finish the report after either. */
+export const BROWSER_AUDIT_LIMIT_MS = BROWSER_MAX_WAIT_MS + BROWSER_TIMEOUT_MS + 60_000;
+
+export function createBrowserClient({ url = process.env.BROWSER_WORKER_URL, timeoutMs = BROWSER_TIMEOUT_MS, maxWaitMs = BROWSER_MAX_WAIT_MS } = {}) {
+  if (!url) return null;
+  const base = new URL(url);
+  if (!/^(127\.0\.0\.1|localhost|\[::1\])$/.test(base.hostname)) throw new Error('The browser worker must be on this machine.');
+
+  const call = (method, path, body) => new Promise((resolve, reject) => {
+    const data = body ? Buffer.from(JSON.stringify(body)) : null;
+    const req = http.request({ host: base.hostname.replace(/^\[|\]$/g, ''), port: base.port || 80, method, path, headers: data ? { 'Content-Type': 'application/json', 'Content-Length': data.length } : {} }, (res) => {
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => {
+        let parsed = null;
+        try { parsed = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { /* not JSON */ }
+        if (res.statusCode === 200 && parsed) resolve(parsed);
+        else reject(new Error(parsed && parsed.message ? parsed.message : `The browser worker answered ${res.statusCode}.`));
+      });
+    });
+    req.setTimeout(timeoutMs, () => req.destroy(new Error('The browser worker took too long.')));
+    req.on('error', (e) => reject(new Error(e.code === 'ECONNREFUSED' ? 'The browser worker is not running.' : e.message)));
+    if (data) req.write(data);
+    req.end();
+  });
+
+  // The worker renders one page at a time, and two audits can run together. So a render waits here for its turn, and only then is the request sent: the
+  // timeout above covers the render itself, never the wait. The wait is capped (a worker job is limited to about 200 s, so one audit ahead always clears
+  // inside it); past the cap the audit carries on without the browser layer and says so, instead of abandoning a request the worker would still run.
+  let turn = Promise.resolve();
+  const inTurn = (work) => {
+    const mine = turn.then(() => work());
+    turn = mine.catch(() => {});
+    return mine;
+  };
+  const render = async (target, { lighthousePages = [] } = {}) => {
+    const out = await new Promise((resolve, reject) => {
+      let waiting = true;
+      const timer = setTimeout(() => { if (waiting) { waiting = false; reject(new Error('The browser was busy with another audit for too long.')); } }, maxWaitMs);
+      timer.unref?.();
+      inTurn(async () => {
+        clearTimeout(timer);
+        if (!waiting) return null; // gave up while queued: nothing is sent
+        waiting = false;
+        return call('POST', '/v1/render', { url: target, lighthousePages });
+      }).then(resolve, reject);
+    });
+    if (!out) throw new Error('The browser was busy with another audit for too long.');
+    const revive = (side) => (side ? { ...side, shots: side.shots.map(({ b64, ...s }) => ({ ...s, buffer: Buffer.from(b64, 'base64') })) } : undefined);
+    return { ...out, desktop: revive(out.desktop), mobile: revive(out.mobile) };
+  };
+  render.health = () => call('GET', '/health');
+  return render;
+}

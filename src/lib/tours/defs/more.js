@@ -85,6 +85,13 @@ export default [
     ],
   },
   {
+    id: 'smartreports', route: 'smartreports', version: 1,
+    steps: [
+      { title: 'SmartReports', body: 'Audit a local business, scan a market for competitors and gaps, and hand clients a report.', target: null, side: 'over' },
+      { title: 'Start with a free site audit', body: 'Paste a website for a keyless audit with a score and a fix list. Export it as Word, PowerPoint, Excel or a short video.', target: null, side: 'over' },
+    ],
+  },
+  {
     id: 'smartsales', route: 'smartsales', version: 1,
     steps: [
       { title: 'SmartSales AI', body: 'Practise real sales calls out loud against an AI buyer, then get a scorecard on how you did.', target: null, side: 'over' },
