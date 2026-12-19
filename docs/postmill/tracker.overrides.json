@@ -2411,6 +2411,95 @@
           "docs/postmill/evidence/pub-02/README.md"
         ]
       }
+    },
+    {
+      "id": "PM-SV-ui-parity-check",
+      "title": "UI and UX parity of the shipped SmartSocial (patched Postmill) frontend against the pristine upstream frontend at the pinned commit: real-browser A/B render, brand-neutral pixel diff, frontend vitest on both trees",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium 158 (Playwright 1.63) on the local rig: the pristine upstream frontend (pinned commit 21505377) and the patched SmartSocial frontend (patches 0001 to 0009 plus brand layer) each built with next build and rendered one at a time on :4200 against one patched backend, a local PostgreSQL 16 and Redis; 364 states per build (127 page routes at 1440x900 and 390x844, light and dark subsets, 30 scripted interactions, seeded data states), 361 rendered on both builds, 3 not rendered on either; the upstream frontend vitest suite run on both trees (4012/4012 and 4099/4099). SIMULATED or absent: authentication (forged session cookie, no Clerk or broker), all providers and the SmartVideo host page; nothing deployed",
+        "note": "Result: no UNEXPECTED difference among the 361 rendered states. Intended differences found: logo, wordmark and product-name strings (item 1), the Bulk Create Output choice (item 3), a Bluesky provider description string (item 4), SmartVideo sign-in (item 2, only with SMARTVIDEO_SSO=1). After neutralising the brand text and hiding the logos, 353 of 361 screenshots are pixel-identical, 4 differ by Bulk Create Output (intended) and 4 are at the run-to-run noise level. NOT verified (see UI_PARITY_REPORT.md section 7): the agent chat and its welcome text (AI is not configured in the rig), the Publish Now approval flow and provider offering (the rig has no provider credentials, so upstream also lists only Bluesky), the seamless-login success path, iframe embedding and response headers, Stripe-dependent widgets, favicons and the second icon set, locales other than English, setup wizard steps 3 to 8, Chromium only, no real device. The upstream frontend was paired with the patched backend. The known designer/export-format spec failure did not reproduce (it passed on both trees).",
+        "targets": [
+          {
+            "file": "services/postmill/brand/apply-brand.mjs",
+            "symbol": "applyBrand"
+          },
+          {
+            "file": "services/postmill/apply-patches.sh"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/UI_PARITY_REPORT.md",
+          "docs/postmill/evidence/ui-parity/README.md",
+          "docs/postmill/evidence/ui-parity/data/ui-parity-results.json",
+          "docs/postmill/evidence/ui-parity/data/vitest-comparison.json",
+          "docs/postmill/evidence/ui-parity/screenshots/r-dashboard__desktop__dark__upstream.webp",
+          "docs/postmill/evidence/ui-parity/screenshots/r-dashboard__desktop__dark__patched.webp",
+          "docs/postmill/evidence/ui-parity/screenshots/i-designer-bulk-create__desktop__dark__upstream.webp",
+          "docs/postmill/evidence/ui-parity/screenshots/i-designer-bulk-create__desktop__dark__patched.webp",
+          "docs/postmill/evidence/ui-parity/diff-overlays/i-designer-bulk-create__desktop__dark.webp"
+        ]
+      },
+      "remix": {
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium 158 (Playwright 1.63) on the local rig: the pristine upstream frontend (pinned commit 21505377) and the patched SmartSocial frontend (patches 0001 to 0009 plus brand layer) each built with next build and rendered one at a time on :4200 against one patched backend, a local PostgreSQL 16 and Redis; 364 states per build (127 page routes at 1440x900 and 390x844, light and dark subsets, 30 scripted interactions, seeded data states), 361 rendered on both builds, 3 not rendered on either; the upstream frontend vitest suite run on both trees (4012/4012 and 4099/4099). SIMULATED or absent: authentication (forged session cookie, no Clerk or broker), all providers and the SmartVideo host page; nothing deployed",
+        "note": "Host scope: same evidence in both repositories (the check covers the Postmill frontend only, not a host page). See shared.",
+        "targets": [
+          {
+            "file": "services/postmill/brand/apply-brand.mjs",
+            "symbol": "applyBrand"
+          },
+          {
+            "file": "services/postmill/apply-patches.sh"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/UI_PARITY_REPORT.md",
+          "docs/postmill/evidence/ui-parity/README.md",
+          "docs/postmill/evidence/ui-parity/data/ui-parity-results.json",
+          "docs/postmill/evidence/ui-parity/data/vitest-comparison.json",
+          "docs/postmill/evidence/ui-parity/screenshots/r-dashboard__desktop__dark__upstream.webp",
+          "docs/postmill/evidence/ui-parity/screenshots/r-dashboard__desktop__dark__patched.webp",
+          "docs/postmill/evidence/ui-parity/screenshots/i-designer-bulk-create__desktop__dark__upstream.webp",
+          "docs/postmill/evidence/ui-parity/screenshots/i-designer-bulk-create__desktop__dark__patched.webp",
+          "docs/postmill/evidence/ui-parity/diff-overlays/i-designer-bulk-create__desktop__dark.webp"
+        ]
+      },
+      "ohb": {
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium 158 (Playwright 1.63) on the local rig: the pristine upstream frontend (pinned commit 21505377) and the patched SmartSocial frontend (patches 0001 to 0009 plus brand layer) each built with next build and rendered one at a time on :4200 against one patched backend, a local PostgreSQL 16 and Redis; 364 states per build (127 page routes at 1440x900 and 390x844, light and dark subsets, 30 scripted interactions, seeded data states), 361 rendered on both builds, 3 not rendered on either; the upstream frontend vitest suite run on both trees (4012/4012 and 4099/4099). SIMULATED or absent: authentication (forged session cookie, no Clerk or broker), all providers and the SmartVideo host page; nothing deployed",
+        "note": "Host scope: same evidence in both repositories (the check covers the Postmill frontend only, not a host page). See shared.",
+        "targets": [
+          {
+            "file": "services/postmill/brand/apply-brand.mjs",
+            "symbol": "applyBrand"
+          },
+          {
+            "file": "services/postmill/apply-patches.sh"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/UI_PARITY_REPORT.md",
+          "docs/postmill/evidence/ui-parity/README.md",
+          "docs/postmill/evidence/ui-parity/data/ui-parity-results.json",
+          "docs/postmill/evidence/ui-parity/data/vitest-comparison.json",
+          "docs/postmill/evidence/ui-parity/screenshots/r-dashboard__desktop__dark__upstream.webp",
+          "docs/postmill/evidence/ui-parity/screenshots/r-dashboard__desktop__dark__patched.webp",
+          "docs/postmill/evidence/ui-parity/screenshots/i-designer-bulk-create__desktop__dark__upstream.webp",
+          "docs/postmill/evidence/ui-parity/screenshots/i-designer-bulk-create__desktop__dark__patched.webp",
+          "docs/postmill/evidence/ui-parity/diff-overlays/i-designer-bulk-create__desktop__dark.webp"
+        ]
+      }
     }
   ]
 }
