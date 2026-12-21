@@ -78,13 +78,98 @@ export const SMARTSALES_HELP = {
   'reset progress': h('Reset progress', 'Clear your Academy progress on this device. This cannot be undone.'),
   'dismiss': h('Dismiss', 'Close this message.'),
   'cancel': h('Cancel', 'Close without changing anything.'),
+  // UI_HELP_EXTRA: every other control in the studio
+  'the library': h('The library', 'Browse industries, objections and scenarios, then rehearse one.'),
+  'leave blank for a made-up one': h('Business name', 'Optional. Type the name of the business you are calling. Leave it blank and a made-up business is used.'),
+  'customer voice': h('Customer voice', 'Choose the voice the customer speaks with. Preview it before a call.'),
+  'default voice': h('Default voice', 'The customer voice used in new calls. Preview it with Test speaker.'),
+  'animations': h('Animations', 'Follow your device setting, reduce motion, or allow motion in this studio.'),
+  'reset filters': h('Reset filters', 'Clear every filter and show all scenarios again.'),
+  'all screens': h('All screens', 'Open any screen of the hosted workspace, such as Team, Company or Account.'),
+  'show studio menu': h('Show studio menu', 'Bring back the SmartSales AI sidebar next to the workspace.'),
+  'hide studio menu': h('Hide studio menu', 'Give the hosted workspace the whole page. Show the menu again at any time.'),
+  'fullscreen': h('Fullscreen', 'Fill the screen with the hosted workspace for longer calls.'),
+  'exit fullscreen': h('Exit fullscreen', 'Leave fullscreen and return to the page.'),
+  'reset preferences': h('Reset preferences', 'Put voice, microphone, difficulty and motion back to their defaults. Your calls are not touched.'),
+  'read the customer': h('Read the customer', 'The customer reply appears as text only.'),
+  'test microphone': h('Test microphone', 'Say something to check that your microphone is picked up before you start.'),
+  'leave call': h('Leave call', 'Leave this call without scoring it. Nothing is saved.'),
+  'your brief': h('Your brief', 'What you know about this customer before you speak: the situation and what to find out.'),
+  'speak your reply': h('Speak your reply', 'Press and talk instead of typing. Your browser asks for microphone permission, and the audio stays on this device.'),
+  'stop microphone': h('Stop microphone', 'Stop listening. What you said is added to your reply.'),
+  'show hint': h('Show hint', 'See what is behind the objection and a good question to ask. It lowers nothing but your pride.'),
+  'hide hint': h('Hide hint', 'Close the hint and carry on.'),
+  'end call and score': h('End call and score', 'Finish the call and get your coaching report with a score and what to practise next.'),
+  'transcript': h('Transcript', 'Read the full conversation, line by line.'),
+  'download and load model': h('Download and load model', 'Download the model to this browser once. You are asked to confirm first, and it is kept for next time.'),
+  'main objection': h('Main objection', 'The push-back the customer will lead with.'),
+  'speak customer replies': h('Speak customer replies', 'Read the customer replies out loud with a voice from your browser.'),
+  'back to free practice': h('Back to Free Practice', 'Leave the hosted workspace and return to scripted practice.'),
+  'ai customers': h('AI customers', 'Home of the hosted workspace: start a new call and see where you stand.'),
+  'prepare a call': h('Prepare a call', 'Write a rehearsal for a real meeting from an email, notes or a prospect sheet.'),
+  'scenario library': h('Scenario library', 'The call scenarios saved in your workspace.'),
+  'new scenario': h('New scenario', 'Write a new scenario for your business.'),
+  'call history': h('Call history', 'Your past hosted calls and their debriefs.'),
+  'hosted dashboard': h('Hosted dashboard', 'Scores, criteria and results by situation from your hosted calls.'),
+  'call situations': h('Call situations', 'The catalogue of situations calls are drawn from.'),
+  'scorecard': h('Scorecard', 'The criteria the coach grades your calls against.'),
+  'my profile': h('My profile', 'Your profile in the hosted workspace.'),
+  'start advanced ai': h('Start Advanced AI', 'Open the hosted workspace. It starts only now, and the first start can take a little while.'),
+  'use my smartvideo openai key (settings)': h('Use my OpenAI key', 'Go to Settings to connect the OpenAI key you saved in SmartVideo API settings.'),
+  'use my smartvideo openai key for advanced ai': h('Use my OpenAI key', 'Send your saved OpenAI key to your private workspace so Advanced AI can use it. You are asked to consent first.'),
+  'copy script': h('Copy script', 'Copy the example script to the clipboard.'),
+  'save my answer': h('Save my answer', 'Save your exercise answer on this device.'),
+  'mark lesson complete': h('Mark lesson complete', 'Tick this lesson off. It counts towards your track.'),
+  'next lesson': h('Next lesson', 'Open the next lesson in this track.'),
+  'write your answer here. it saves when you leave the box': h('Exercise answer', 'Write your answer to the exercise. It saves when you leave the box.'),
+  'name, buyer or pain point': h('Search scenarios', 'Type a name, a kind of buyer or a pain point to narrow the list.'),
+  'view scenario': h('View scenario', 'Open this scenario to read it, then practise it.'),
+  'all stages': h('Stage', 'Show scenarios for one stage of the call only.'),
+  'download all as csv': h('Download all as CSV', 'Save every call as a spreadsheet file.'),
+  'practise': h('Practise', 'Start a call that trains this skill.'),
+  'choose a call': h('Choose a call', 'Pick a call to look at or compare.'),
+  'load advanced ai results': h('Load Advanced AI results', 'Fetch your hosted call history. This starts the hosted workspace.'),
+  'open hosted dashboard': h('Open hosted dashboard', 'Open your hosted scores and history. This starts the hosted workspace.'),
+  'hosted call history': h('Hosted call history', 'Open the list of your hosted calls.'),
+  'download transcript (.txt)': h('Download transcript', 'Save the conversation as a text file.'),
+  'download pdf report': h('Download PDF report', 'Save a printable report of this call.'),
+  'download csv': h('Download CSV', 'Save this call\'s figures as a spreadsheet file.'),
+  'noise suppression': h('Noise suppression', 'Let your browser filter steady background noise out of your microphone.'),
+  'echo cancellation': h('Echo cancellation', 'Stops the customer voice coming back into your microphone. Keep it on unless you use headphones.'),
+  'auto gain': h('Auto gain', 'Let your browser level your volume automatically.'),
+  'import export file': h('Import file', 'Restore SmartSales data from a file you exported before.'),
 };
+
+// Labels that carry a number or a date, matched by shape.
+const PATTERNS = [
+  [/^module \d+/i, h('Open lesson', 'Open this lesson to read it and do its exercise.')],
+  [/^open module \d+/i, h('Open lesson', 'Open the Academy lesson that trains this skill.')],
+  [/^(beginner|intermediate|advanced) ?[·:]/i, h('Track', 'Show the lessons in this track. The count is lessons you have completed.')],
+  [/^evidence \(\d+\)/i, h('Evidence', 'The lines from your call behind this score.')],
+  [/^(smollm2|qwen)/i, h('Model', 'Choose which model to download. Bigger models answer better and need more memory.')],
+  [/^i allow smartvideo to send my saved openai key/i, h('Consent', 'Tick this to let SmartVideo pass your saved OpenAI key to your private workspace.')],
+  [/^\d{1,2}\/\d{1,2}\/\d{4}/i, h('Choose a call', 'Pick one of your saved calls to read its evidence and transcript.')],
+  [/^[a-z]{3} \d{1,2}, \d{4} ·/i, h('Choose a call', 'Pick a call to compare.')],
+  [/^(easy|medium|hard)\b/i, h('Difficulty', 'How guarded the customer is. Harder customers hold back their real budget.')],
+];
+
+// Controls with no useful label of their own, found by where they sit.
+const STRUCTURE = [
+  ['[data-section="knowledge-check"] button', h('Choose this answer', 'Pick the answer you think is right. You see at once whether it is.')],
+  ['[data-practice-filter="objection"]', h('Filter by objection', 'Show only scenarios that start with this objection. Press it again to clear.')],
+  ['[data-practice-filter="stage"]', h('Filter by stage', 'Show only scenarios for this stage of the call. Press it again to clear.')],
+  ['[data-practice-filter="difficulty"]', h('Filter by level', 'Show only scenarios at this level. Press it again to clear.')],
+  ['input[name="llm-model"]', h('Choose a model', 'Pick which model to download. Bigger models answer better and need more memory and a faster device.')],
+];
 
 const key = (label) => String(label || '').toLowerCase().replace(/\s+/g, ' ').trim().replace(/[….]+$/, '').trim();
 
 export function smartSalesHelp(label) {
   const k = key(label);
-  return k && k.length <= 80 ? SMARTSALES_HELP[k] || null : null;
+  if (!k) return null;
+  if (k.length <= 80 && SMARTSALES_HELP[k]) return SMARTSALES_HELP[k];
+  const hit = PATTERNS.find(([rx]) => rx.test(k));
+  return hit ? hit[1] : null;
 }
 
 const CONTROLS = 'button, a[role="button"], select, input, textarea, [role="tab"], summary';
@@ -93,8 +178,9 @@ function labelsOf(node) {
   const own = (n) => (n?.textContent || '').trim();
   const wrap = node.closest('label');
   const span = wrap?.querySelector(':scope > span, :scope > div');
-  return [node.getAttribute('aria-label'), node.tagName === 'BUTTON' || node.getAttribute('role') ? own(node) : '',
-    node.getAttribute('placeholder'), own(span),
+  return [node.getAttribute('aria-label'), node.tagName === 'BUTTON' || node.tagName === 'SUMMARY' || node.getAttribute('role') ? own(node) : '',
+    node.getAttribute('placeholder'), own(span), own(wrap),
+    node.tagName === 'SELECT' ? own(node.options && node.options[0]) : '',
     // a field is named by the label just before it; a button is named only by its own text
     node.matches('select, input, textarea') ? own(node.previousElementSibling) : ''];
 }
@@ -104,6 +190,8 @@ export function annotateSmartSalesHelp(root) {
   let tagged = 0;
   for (const node of root.querySelectorAll(CONTROLS)) {
     if (node.dataset.helpText) continue;
+    const byPlace = STRUCTURE.find(([sel]) => node.matches(sel));
+    if (byPlace) { node.dataset.helpName = byPlace[1].name; node.dataset.helpText = byPlace[1].text; tagged += 1; continue; }
     for (const label of labelsOf(node)) {
       const entry = smartSalesHelp(label);
       if (!entry) continue;
