@@ -1,0 +1,8 @@
+patching file apps/frontend/next.config.ts
+Hunk #2 succeeded at 110 (offset 10 lines).
+patching file apps/frontend/src/frame-ancestors.spec.ts
+patching file apps/frontend/src/frame-ancestors.ts
+patching file apps/frontend/vitest.config.ts
+Hunk #1 FAILED at 102.
+1 out of 1 hunk FAILED -- saving rejects to file apps/frontend/vitest.config.ts.rej
+rc=1

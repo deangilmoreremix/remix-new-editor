@@ -1,0 +1,97 @@
+file	wrapped_guard_ok	flag_count	first_flag
+20261205174352_add_brand_hashtag_sets.sql	yes	0	
+20261206125000_allow_undated_channelless_drafts.sql	NO	4	ALTER TABLE may only ADD COLUMN or ADD CONSTRAINT (no DROP / ALTER COLUMN / RENAME / SET / | ALTER TABLE "Post" ALTER COLUMN "publishDate" DROP NOT NULL
+20261206210341_add_organization_post_pause.sql	yes	0	
+20261206224037_add_campaign_brand.sql	yes	0	
+20261207022357_add_subscription_reminder_schedule.sql	yes	0	
+20261207022459_add_subscription_cancellation_feedback.sql	yes	0	
+20261207120001_post_paused_at_concurrent_idx.sql	NO	1	Statement is not on the allow-list (unsupported statements are rejected). | CREATE INDEX CONCURRENTLY "Post_pausedAt_idx" ON "Post" ( "p
+20261207123621_add_file_usage.sql	yes	0	
+20261207145957_add_design_folders.sql	yes	0	
+20261207161542_add_calendar_share.sql	yes	0	
+20261207164530_add_brand_timezone.sql	yes	0	
+20261207210000_add_imported_posts.sql	NO	1	Statement is not on the allow-list (unsupported statements are rejected). | ALTER TYPE "CreationMethod" ADD VALUE 'IMPORT'
+20261207210001_post_integration_release_concurrent_idx.sql	NO	1	Statement is not on the allow-list (unsupported statements are rejected). | CREATE UNIQUE INDEX CONCURRENTLY "Post_integrationId_release
+20261208040848_add_subscription_expiry_checked_at.sql	yes	0	
+20261208120001_add_design_user_named.sql	NO	2	ALTER TABLE may only ADD COLUMN or ADD CONSTRAINT (no DROP / ALTER COLUMN / RENAME / SET / | ALTER TABLE "Design" ALTER COLUMN "isUserNamed" SET DEFAULT 
+20261208120001_file_org_last_used_concurrent_idx.sql	NO	1	Statement is not on the allow-list (unsupported statements are rejected). | CREATE INDEX CONCURRENTLY IF NOT EXISTS "File_organizationId
+20261208120002_design_folderId_concurrent_idx.sql	NO	1	Statement is not on the allow-list (unsupported statements are rejected). | CREATE INDEX CONCURRENTLY "Design_folderId_idx" ON "Design" 
+20261208120002_file_org_usage_count_concurrent_idx.sql	NO	1	Statement is not on the allow-list (unsupported statements are rejected). | CREATE INDEX CONCURRENTLY IF NOT EXISTS "File_organizationId
+20261208125420_add_subscription_stale_stripe_checked_at.sql	yes	0	
+20261208222653_inbox_phase1.sql	yes	0	
+20261208223000_inbox_handled_by_concurrent_idx.sql	NO	1	Statement is not on the allow-list (unsupported statements are rejected). | CREATE INDEX CONCURRENTLY IF NOT EXISTS "SocialComment_handl
+20261210121500_repeat_execution_claims.sql	yes	0	
+20261210123200_add_comment_digest_high_water.sql	yes	0	
+20261210124000_resume_dispatch_recovery.sql	yes	0	
+20261210150000_oauth_refresh_token_reuse.sql	yes	0	
+20261210195000_video_render_idempotency.sql	yes	0	
+20261210200000_rename_reserved_custom_role_keys.sql	NO	1	Dynamic SQL (DO / EXECUTE) is never allowed. | DO $$ DECLARE role_row RECORD; candidate TEXT; suffix INTEGE
+20261211120000_used_codes_unique_code.sql	NO	2	DELETE (data access) is not allowed in a migration (touches schema "dupe", "keep"). | DELETE FROM "UsedCodes" AS dupe USING "UsedCodes" AS keep WH
+20261212000000_reconcile_system_roles.sql	NO	5	Statement is not on the allow-list (unsupported statements are rejected). | CREATE TEMP TABLE "_duplicate_system_roles" ON COMMIT DROP A
+20261212020000_provider_config_single_active.sql	NO	9	LOCK is not on the allow-list. | LOCK TABLE "AIOrgProviderConfig" IN SHARE ROW EXCLUSIVE MODE
+20261212091500_instance_identity_singleton.sql	NO	3	UPDATE (data access) is not allowed in a migration. | UPDATE "InstanceIdentity" SET "singletonKey" = 'instance' WH
+20261212100000_template_store_reserved_artifact_bytes.sql	yes	0	
+20261212120000_analytics_org_cascade.sql	NO	2	DELETE (data access) is not allowed in a migration (touches schema "Organization", "Analyt | DELETE FROM "AnalyticsShare" WHERE NOT EXISTS ( SELECT 1 FRO
+20261212130000_brand_default_singleton.sql	NO	2	WITH (data access) is not allowed in a migration (touches schema "brand", "ranked"). | WITH ranked AS ( SELECT id , ROW_NUMBER ( ) OVER ( PARTITION
+20261213150000_notification_target_user.sql	yes	0	
+20261214100000_audit_log_org_deletion_tombstone.sql	NO	2	ALTER TABLE may only ADD COLUMN or ADD CONSTRAINT (no DROP / ALTER COLUMN / RENAME / SET / | ALTER TABLE "AuditLog" ALTER COLUMN "organizationId" DROP NO
+20261215000000_media_job_credit_metering.sql	yes	0	
+20261215120000_file_storage_identity_keys.sql	yes	0	
+20261215120100_file_storage_identity_keys_gin_idx.sql	NO	1	Statement is not on the allow-list (unsupported statements are rejected). | CREATE INDEX CONCURRENTLY IF NOT EXISTS "File_storageIdentit
+20261215120200_file_path_idx.sql	NO	1	Statement is not on the allow-list (unsupported statements are rejected). | CREATE INDEX CONCURRENTLY IF NOT EXISTS "File_path_idx" ON "
+20261215120300_file_thumbnail_idx.sql	NO	1	Statement is not on the allow-list (unsupported statements are rejected). | CREATE INDEX CONCURRENTLY IF NOT EXISTS "File_thumbnail_idx"
+20261216000000_file_storage_identity_keys_empty_idx.sql	NO	1	Statement is not on the allow-list (unsupported statements are rejected). | CREATE INDEX CONCURRENTLY IF NOT EXISTS "File_storageIdentit
+20261216000001_media_job_extra_artifact_batch.sql	yes	0	
+20261217000000_file_save_attempt_key.sql	yes	0	
+20261217120000_subscription_pending_approval_period.sql	yes	0	
+20261217121000_file_storage_identity_keys_current_idx.sql	NO	1	Statement is not on the allow-list (unsupported statements are rejected). | CREATE INDEX CONCURRENTLY IF NOT EXISTS "File_storageIdentit
+20261217130000_notification_deliveries.sql	yes	0	
+20261217140000_file_purge_claimed_at.sql	yes	0	
+20261217140100_add_digest_delivery_claim_lease.sql	yes	0	
+20261217140200_social_comment_platform_comment_id_idx.sql	NO	1	Statement is not on the allow-list (unsupported statements are rejected). | CREATE INDEX CONCURRENTLY IF NOT EXISTS "SocialComment_platf
+20261218090000_org_portability_export_claim_token.sql	yes	0	
+20261218100000_file_storage_identity_keys_v4_idx.sql	NO	1	Statement is not on the allow-list (unsupported statements are rejected). | CREATE INDEX CONCURRENTLY IF NOT EXISTS "File_storageIdentit
+20261218100100_drop_file_storage_identity_keys_legacy_idx.sql	NO	1	DROP is not allowed. | DROP INDEX CONCURRENTLY IF EXISTS "File_storageIdentityKeys_
+20261218100200_drop_file_storage_identity_keys_v3_idx.sql	NO	1	DROP is not allowed. | DROP INDEX CONCURRENTLY IF EXISTS "File_storageIdentityKeys_
+20261218140000_email_log_delivery_identity.sql	NO	5	UPDATE (data access) is not allowed in a migration. | UPDATE "EmailLog" SET "providerMessageId" = NULL WHERE "prov
+20261218150000_email_log_delivery_identity_unique_idx.sql	yes	0	
+20261218170000_subscription_grant_intent.sql	yes	0	
+20261218180000_media_job_post_completion_state.sql	yes	0	
+20261218220000_add_payment_event_applied_at.sql	yes	0	
+20261218230000_add_payment_event_effect.sql	yes	0	
+20261218233000_add_payment_event_effect_completed_at.sql	yes	0	
+20261218234000_email_log_provider_message_idx_drop.sql	NO	1	DROP is not allowed. | DROP INDEX CONCURRENTLY IF EXISTS "EmailLog_provider_provide
+20261218234500_drop_unused_file_storage_identity_keys_empty_idx.sql	NO	1	DROP is not allowed. | DROP INDEX CONCURRENTLY IF EXISTS "File_storageIdentityKeys_
+20261219100000_file_ready_notice_pending_idx.sql	NO	1	Statement is not on the allow-list (unsupported statements are rejected). | CREATE INDEX CONCURRENTLY IF NOT EXISTS "File_readyNoticePen
+20261219120000_user_provider_identity_partial_unique.sql	NO	5	LOCK is not on the allow-list. | LOCK TABLE "User" IN SHARE ROW EXCLUSIVE MODE
+20261219130000_organization_deletion_intent.sql	yes	0	
+20261220000000_payment_refund_decision.sql	yes	0	
+20261220000001_add_template_store_cleanup_error_code.sql	yes	0	
+20261220000002_add_integration_comments_refresh_needed.sql	yes	0	
+20261220000003_add_publish_claim_marker.sql	yes	0	
+20261220000004_redeemed_lifetime_code.sql	NO	1	INSERT (data access) is not allowed in a migration. | INSERT INTO "RedeemedLifetimeCode" ( "code" , "createdAt" ) 
+20261220000005_ai_rag_source_version.sql	yes	0	
+20261220000006_design_template_preview_revision.sql	yes	0	
+20261220000007_storage_cleanup_tasks.sql	yes	0	
+20261220000009_add_file_storage_provider.sql	yes	0	
+20261220000010_file_storage_provider_backfill.sql	NO	1	WITH (data access) is not allowed in a migration (touches schema "f", "a", "p", "resolved" | WITH RECURSIVE ancestry AS ( SELECT f . "id" AS folder_id , 
+20261220000011_file_storage_provider_concurrent_idx.sql	NO	1	Statement is not on the allow-list (unsupported statements are rejected). | CREATE INDEX CONCURRENTLY IF NOT EXISTS "File_storageProvide
+20261220000012_add_digest_delivery_retry.sql	yes	0	
+20261220000013_timeline_job_design_scope.sql	yes	0	
+20261220000014_add_payment_event_lease.sql	yes	0	
+20261220000015_add_post_additional_releases.sql	yes	0	
+20261220000016_notification_recipients.sql	yes	0	
+20261220000017_add_ai_budget_reservations.sql	yes	0	
+20261220000018_template_store_submission_destination.sql	yes	0	
+20261220000019_remove_whisper_text_defaults.sql	NO	3	DELETE (data access) is not allowed in a migration. | DELETE FROM "OrgDefaultModel" WHERE "domain" = 'ai' AND "mod
+20261220000020_backfill_upvote_ratio_percent.sql	NO	3	UPDATE (data access) is not allowed in a migration. | UPDATE "PostAnalyticsSnapshot" SET "value" = "value" * 100 W
+20261220000021_add_user_email_verified.sql	yes	0	
+20261220000022_manual_org_customer_ids.sql	NO	1	UPDATE (data access) is not allowed in a migration. | UPDATE "Organization" SET "paymentId" = 'manual:' || "id" WH
+20261220000023_subscription_provider_subscription_ref.sql	NO	1	UPDATE (data access) is not allowed in a migration (touches schema "o", "s"). | UPDATE "Subscription" AS s SET "providerSubscriptionRef" = o
+20261220000024_campaign_copy_idempotency.sql	yes	0	
+20261220000025_add_digest_delivery_claims.sql	NO	2	INSERT (data access) is not allowed in a migration. | INSERT INTO "NotificationDigestDelivery" ( "id" , "userId" ,
+20261220000026_lifetime_code_legacy_receipt.sql	NO	7	ALTER TABLE may only ADD COLUMN or ADD CONSTRAINT (no DROP / ALTER COLUMN / RENAME / SET / | ALTER TABLE "UsedCodes" ALTER COLUMN "orgId" DROP NOT NULL
+20261220000027_file_save_attempt_key_unique_constraint.sql	yes	0	
+20261220000028_deletion_intent_canceled_subscription.sql	yes	0	
+20261220000030_file_storage_identity_keys_v5_idx.sql	NO	1	Statement is not on the allow-list (unsupported statements are rejected). | CREATE INDEX CONCURRENTLY IF NOT EXISTS "File_storageIdentit
+20261220000031_drop_file_storage_identity_keys_v4_idx.sql	NO	1	DROP is not allowed. | DROP INDEX CONCURRENTLY IF EXISTS "File_storageIdentityKeys_

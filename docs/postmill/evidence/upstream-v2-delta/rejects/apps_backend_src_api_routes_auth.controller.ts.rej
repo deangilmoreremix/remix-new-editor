@@ -1,0 +1,12 @@
+--- apps/backend/src/api/routes/auth.controller.ts
++++ apps/backend/src/api/routes/auth.controller.ts
+@@ -340,7 +340,8 @@ export class AuthController {
+       provider,
+       code,
+       redirect_uri,
+-      state
++      state,
++      { ip, userAgent }
+     );
+ 
+     if (token) {

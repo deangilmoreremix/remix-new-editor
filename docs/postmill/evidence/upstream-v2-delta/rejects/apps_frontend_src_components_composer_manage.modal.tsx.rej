@@ -1,0 +1,88 @@
+--- apps/frontend/src/components/composer/manage.modal.tsx	2026-12-16 01:35:33.963193555 +0000
++++ apps/frontend/src/components/composer/manage.modal.tsx	2026-12-17 12:41:37.076299533 +0000
+@@ -56,6 +56,10 @@
+ import SafeImage from '@postmill-ai/react/helpers/safe.image';
+ import { useRouter } from 'next/navigation';
+ import { ComposerLibraryModal } from '@postmill-ai/frontend/components/composer/composer-library.modal';
++import {
++  isNativePublishIdentifier,
++  useNativePublishNow,
++} from '@postmill-ai/frontend/components/smartvideo/native-publish/use-native-publish-now';
+ 
+ const ColorPick: FC<{
+   initial: string | null;
+@@ -81,6 +85,8 @@
+   const toaster = useToaster();
+   const modal = useModals();
+   const router = useRouter();
++  // SmartVideo (PUB-02): "Post now" for a native Bluesky channel opens the host's approval dialog. Nothing else publishes.
++  const publishNative = useNativePublishNow();
+   const [showSettings, setShowSettings] = useState(false);
+   const [assistantOpen, setAssistantOpen] = useState(false);
+   const [showPreflight, setShowPreflight] = useState(false);
+@@ -711,15 +718,56 @@
+             setLoading(false);
+             return;
+           }
++          if (type === 'now') {
++            createdPosts = await res.json().catch(() => []);
++          }
+         }
+ 
+-        if (!addEditSets) {
++        // SmartVideo (PUB-02): the post above is only a planning item. A Bluesky destination is published ONLY after the person
++        // approves it in the SmartVideo approval dialog and the Postmill server verifies that approval. A declined, expired or
++        // failed approval leaves the planning item in the calendar and says so.
++        const nativeTargets =
++          !addEditSets && type === 'now' && Array.isArray(createdPosts)
++            ? createdPosts.filter(
++                (p: any) =>
++                  typeof p?.postId === 'string' &&
++                  isNativePublishIdentifier(integrationById(p.integration)?.integration?.identifier)
++              )
++            : [];
++        for (const target of nativeTargets) {
++          const outcome = await publishNative(target.postId);
++          if (outcome.state === 'published') {
++            // The calendar shows the release URL; the toaster HTML-escapes text, so a URL in it would read "https:&#x2F;&#x2F;...".
++            toaster.show(t('published_to_bluesky', 'Published to Bluesky'), 'success');
++          } else if (outcome.state === 'declined') {
++            toaster.show(
++              t(
++                'bluesky_publish_declined',
++                'Not published: you did not approve it. The post stays in your calendar as a planning item.'
++              ),
++              'warning'
++            );
++          } else {
++            toaster.show(
++              outcome.uncertain
++                ? outcome.message
++                : t('bluesky_not_published', 'Not published. The post stays in your calendar. {{reason}}', {
++                    reason: outcome.message,
++                  }),
++              'warning'
++            );
++          }
++        }
++
++        if (!addEditSets && nativeTargets.length === 0) {
+           mutate();
+           toaster.show(
+             !existingData.integration
+               ? t('added_successfully', 'Added successfully')
+               : t('updated_successfully', 'Updated successfully')
+           );
++        } else if (!addEditSets) {
++          mutate();
+         }
+         if (customClose) {
+           // 3.8: keep the loading lock until customClose fires so the deferred
+@@ -751,6 +799,7 @@
+       fetch,
+       modal,
+       mutate,
++      publishNative,
+       runPreflight,
+       selectedIntegrations,
+       t,

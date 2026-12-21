@@ -1,0 +1,41 @@
+checking file apps/backend/src/api/routes/auth.controller.spec.ts
+Hunk #1 FAILED at 299.
+1 out of 1 hunk FAILED
+checking file apps/backend/src/api/routes/auth.controller.ts
+Hunk #1 FAILED at 340.
+1 out of 1 hunk FAILED
+checking file apps/backend/src/services/auth/auth.service.spec.ts
+Hunk #1 FAILED at 89.
+Hunk #2 succeeded at 4167 with fuzz 1 (offset 2922 lines).
+1 out of 2 hunks FAILED
+checking file apps/backend/src/services/auth/auth.service.ts
+Hunk #1 FAILED at 331.
+Hunk #2 FAILED at 484.
+Hunk #3 succeeded at 1401 with fuzz 2 (offset 885 lines).
+2 out of 3 hunks FAILED
+checking file apps/backend/src/services/auth/providers.interface.ts
+Hunk #1 succeeded at 19 with fuzz 2 (offset 2 lines).
+checking file apps/frontend/next-env.d.ts
+checking file 'apps/frontend/src/app/(app)/auth/login/page.tsx'
+Hunk #1 FAILED at 1.
+1 out of 1 hunk FAILED
+checking file 'apps/frontend/src/app/(app)/auth/page.tsx'
+Hunk #1 FAILED at 5.
+1 out of 1 hunk FAILED
+checking file apps/frontend/src/components/auth/smartvideo-sign-in.spec.tsx
+checking file apps/frontend/src/components/auth/smartvideo-sign-in.tsx
+checking file libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.spec.ts
+Hunk #1 FAILED at 1.
+Hunk #2 succeeded at 324 (offset 235 lines).
+1 out of 2 hunks FAILED
+checking file libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.ts
+Hunk #1 FAILED at 413.
+1 out of 1 hunk FAILED
+checking file libraries/providers/generic/src/v1/auth.adapter.spec.ts
+Hunk #1 succeeded at 163 (offset 90 lines).
+checking file libraries/providers/generic/src/v1/auth.adapter.ts
+Hunk #1 succeeded at 218 (offset 44 lines).
+Hunk #2 succeeded at 228 (offset 46 lines).
+checking file libraries/providers/kernel/src/domains/auth.ts
+Hunk #1 succeeded at 11 (offset 5 lines).
+rc=1

@@ -14,5 +14,7 @@ Postmill is vendored, not forked: `vendor/postmill` must stay byte-identical to 
 7. Re-run tests (`TEST_REPORT.md` commands), the verifier with `--parity`, and the broker login test against the new build. Note any upstream change to OIDC, Next or Node versions (upstream requires Node >=24 <25).
 8. Record what changed and what was and was not re-verified in `IMPLEMENTATION_TRACKER.md`'s evidence; downgrade any status whose evidence no longer applies.
 
+For the move from the pinned commit to upstream v2.0.0 see `UPSTREAM_V2_DELTA.md` (feature delta, database delta, per-patch carry-forward results, conflicts with our constraints) and `evidence/upstream-v2-delta/`.
+
 ## Licence reminder
 Each update is a new distribution of AGPL-3.0 code; keep `LICENSE` in the snapshot and the licence basis statement in `docs/integrations/POSTMILL_REQUIREMENT_INVENTORY.md`.

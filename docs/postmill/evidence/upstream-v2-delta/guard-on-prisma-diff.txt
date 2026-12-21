@@ -1,0 +1,9 @@
+✗ /tmp/claude-0/s/590833020237/scratchpad/v2delta/ev/prisma-diff-pin-to-v2.wrapped.sql: Statement is not on the allow-list (unsupported statements are rejected). ALTER TYPE "CreationMethod" ADD VALUE 'IMPORT'
+✗ /tmp/claude-0/s/590833020237/scratchpad/v2delta/ev/prisma-diff-pin-to-v2.wrapped.sql: DROP is not allowed. DROP INDEX "UsedCodes_code_idx"
+✗ /tmp/claude-0/s/590833020237/scratchpad/v2delta/ev/prisma-diff-pin-to-v2.wrapped.sql: DROP is not allowed. DROP INDEX "EmailLog_provider_providerMessageId_idx"
+✗ /tmp/claude-0/s/590833020237/scratchpad/v2delta/ev/prisma-diff-pin-to-v2.wrapped.sql: ALTER TABLE may only ADD COLUMN or ADD CONSTRAINT (no DROP / ALTER COLUMN / RENAME / SET / ENABLE / OWNER). ALTER TABLE "UsedCodes" ALTER CO
+✗ /tmp/claude-0/s/590833020237/scratchpad/v2delta/ev/prisma-diff-pin-to-v2.wrapped.sql: Statement is not on the allow-list (unsupported statements are rejected). ALTER TABLE "UsedCodes" ALTER COLUMN "orgId" DROP NOT NULL
+✗ /tmp/claude-0/s/590833020237/scratchpad/v2delta/ev/prisma-diff-pin-to-v2.wrapped.sql: ALTER TABLE may only ADD COLUMN or ADD CONSTRAINT (no DROP / ALTER COLUMN / RENAME / SET / ENABLE / OWNER). ALTER TABLE "Post" ADD COLUMN "a
+✗ /tmp/claude-0/s/590833020237/scratchpad/v2delta/ev/prisma-diff-pin-to-v2.wrapped.sql: Statement is not on the allow-list (unsupported statements are rejected). ALTER TABLE "Post" ADD COLUMN "additionalReleases" JSONB , ADD COL
+✗ /tmp/claude-0/s/590833020237/scratchpad/v2delta/ev/prisma-diff-pin-to-v2.wrapped.sql: ALTER TABLE may only ADD COLUMN or ADD CONSTRAINT (no DROP / ALTER COLUMN / RENAME / SET / ENABLE / OWNER). ALTER TABLE "AuditLog" ALTER COL
+✗ /tmp/claude-0/s/590833020237/scratchpad/v2delta/ev/prisma-diff-pin-to-v2.wrapped.sql: Statement is not on the allow-list (unsupported statements are rejected). ALTER TABLE "AuditLog" ALTER COLUMN "organizationId" DROP NOT NULL

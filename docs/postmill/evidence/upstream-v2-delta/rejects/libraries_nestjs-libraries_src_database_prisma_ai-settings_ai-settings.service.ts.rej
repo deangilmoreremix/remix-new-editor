@@ -1,0 +1,38 @@
+--- libraries/nestjs-libraries/src/database/prisma/ai-settings/ai-settings.service.ts
++++ libraries/nestjs-libraries/src/database/prisma/ai-settings/ai-settings.service.ts
+@@ -8,6 +8,7 @@ import { PROVIDER_KERNEL } from '@postmill-ai/nestjs-libraries/providers/provide
+ import { ProviderKernel, DEFAULT_VERSION } from '@postmill-ai/provider-kernel';
+ import { validateBrandProfileData } from './brand-profile.schema';
+ import { BrandsService } from '@postmill-ai/nestjs-libraries/brands/brands.service';
++import { inngest, isInngestEnabled } from '@postmill-ai/nestjs-libraries/inngest/inngest.client';
+ 
+ export interface OrgAiBudget {
+   monthlyCap: number | null;
+@@ -524,7 +525,7 @@ export class AiSettingsService {
+ 
+   // ── AIMediaJob ──
+ 
+-  createMediaJob(data: {
++  async createMediaJob(data: {
+     organizationId: string;
+     userId?: string;
+     provider: string;
+@@ -540,7 +541,17 @@ export class AiSettingsService {
+     version?: string | null;
+     inputJson?: string | null;
+   }) {
+-    return this._repository.createMediaJob(data);
++    const job = await this._repository.createMediaJob(data);
++    // SMARTVIDEO SCALE-TO-ZERO (patch 0005): the minutely media-jobs-poll cron is not registered, so a new job asks for a sweep
++    // instead. Same-minute requests share one event id, and the sweep run is a singleton (media-jobs-poll.ts).
++    if (process.env.SMARTVIDEO_SCALE_TO_ZERO === '1' && isInngestEnabled()) {
++      try {
++        await inngest.send({ name: 'media/sweep', id: `media-sweep-start-${Math.floor(Date.now() / 60000)}`, data: {} });
++      } catch {
++        // Never fail job creation because the sweep could not be requested; a later job or a restart requests another.
++      }
++    }
++    return job;
+   }
+ 
+   updateMediaJob(

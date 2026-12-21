@@ -1,0 +1,25 @@
+--- apps/backend/src/services/auth/auth.service.ts
++++ apps/backend/src/services/auth/auth.service.ts
+@@ -331,7 +331,11 @@ export class AuthService {
+     // Synthetic addresses (e.g. x_<id>@x.login.postmill.local) are minted by
+     // providers that return no email — never enroll them in the newsletter or
+     // send them any email.
+-    if (!email.endsWith('.login.postmill.local')) {
++    // SmartVideo SSO addresses (<id>@<app>.sso.smartvid.app) are synthetic too.
++    if (
++      !email.endsWith('.login.postmill.local') &&
++      !(process.env.SMARTVIDEO_SSO === '1' && email.endsWith('.sso.smartvid.app'))
++    ) {
+       await NewsletterService.register(email);
+       await this._sendWelcomeEmail(email);
+     }
+@@ -484,7 +488,8 @@ export class AuthService {
+     provider: string,
+     code: string,
+     redirectUri?: string,
+-    state?: string
++    state?: string,
++    client?: { ip: string; userAgent: string }
+   ) {
+     const providerInstance = this._providerManager.getProvider(provider);
+     let token: string;

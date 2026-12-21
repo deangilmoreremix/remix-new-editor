@@ -1,0 +1,19 @@
+checking file apps/backend/src/inngest/functions/index.ts
+Hunk #1 FAILED at 124.
+1 out of 1 hunk FAILED
+checking file apps/backend/src/inngest/functions/media-jobs-poll.ts
+checking file apps/backend/src/inngest/functions/org-portability-export.ts
+Hunk #1 succeeded at 17 with fuzz 1.
+checking file apps/backend/src/inngest/functions/scale-to-zero.spec.ts
+checking file libraries/nestjs-libraries/src/database/prisma/ai-settings/ai-settings.service.ts
+Hunk #1 FAILED at 8.
+Hunk #2 FAILED at 524.
+Hunk #3 FAILED at 540.
+3 out of 3 hunks FAILED
+checking file libraries/nestjs-libraries/src/database/prisma/ai-settings/ai-settings.sweep.spec.ts
+checking file libraries/nestjs-libraries/src/inngest/activities/media-jobs.activity.ts
+Hunk #1 succeeded at 211 with fuzz 1 (offset 37 lines).
+checking file libraries/nestjs-libraries/src/inngest/inngest.types.ts
+Hunk #1 succeeded at 136 (offset 10 lines).
+Hunk #2 succeeded at 236 (offset 18 lines).
+rc=1

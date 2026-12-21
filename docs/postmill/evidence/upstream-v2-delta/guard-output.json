@@ -1,0 +1,952 @@
+[
+ {
+  "file": "20261205174352_add_brand_hashtag_sets.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261206125000_allow_undated_channelless_drafts.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "ALTER TABLE may only ADD COLUMN or ADD CONSTRAINT (no DROP / ALTER COLUMN / RENAME / SET / ENABLE / OWNER).",
+    "statement": "ALTER TABLE \"Post\" ALTER COLUMN \"publishDate\" DROP NOT NULL"
+   },
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "ALTER TABLE \"Post\" ALTER COLUMN \"publishDate\" DROP NOT NULL"
+   },
+   {
+    "why": "ALTER TABLE may only ADD COLUMN or ADD CONSTRAINT (no DROP / ALTER COLUMN / RENAME / SET / ENABLE / OWNER).",
+    "statement": "ALTER TABLE \"Post\" ALTER COLUMN \"integrationId\" DROP NOT NULL"
+   },
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "ALTER TABLE \"Post\" ALTER COLUMN \"integrationId\" DROP NOT NULL"
+   }
+  ]
+ },
+ {
+  "file": "20261206210341_add_organization_post_pause.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261206224037_add_campaign_brand.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261207022357_add_subscription_reminder_schedule.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261207022459_add_subscription_cancellation_feedback.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261207120001_post_paused_at_concurrent_idx.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE INDEX CONCURRENTLY \"Post_pausedAt_idx\" ON \"Post\" ( \"pausedAt\" )"
+   }
+  ]
+ },
+ {
+  "file": "20261207123621_add_file_usage.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261207145957_add_design_folders.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261207161542_add_calendar_share.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261207164530_add_brand_timezone.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261207210000_add_imported_posts.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "ALTER TYPE \"CreationMethod\" ADD VALUE 'IMPORT'"
+   }
+  ]
+ },
+ {
+  "file": "20261207210001_post_integration_release_concurrent_idx.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE UNIQUE INDEX CONCURRENTLY \"Post_integrationId_releaseId_key\" ON \"Post\" ( \"integrationId\" , \"releaseId\" ) WHERE \"releaseId\" IS NOT NUL"
+   }
+  ]
+ },
+ {
+  "file": "20261208040848_add_subscription_expiry_checked_at.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261208120001_add_design_user_named.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "ALTER TABLE may only ADD COLUMN or ADD CONSTRAINT (no DROP / ALTER COLUMN / RENAME / SET / ENABLE / OWNER).",
+    "statement": "ALTER TABLE \"Design\" ALTER COLUMN \"isUserNamed\" SET DEFAULT false"
+   },
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "ALTER TABLE \"Design\" ALTER COLUMN \"isUserNamed\" SET DEFAULT false"
+   }
+  ]
+ },
+ {
+  "file": "20261208120001_file_org_last_used_concurrent_idx.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE INDEX CONCURRENTLY IF NOT EXISTS \"File_organizationId_lastUsedAt_idx\" ON \"File\" ( \"organizationId\" , \"lastUsedAt\" )"
+   }
+  ]
+ },
+ {
+  "file": "20261208120002_design_folderId_concurrent_idx.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE INDEX CONCURRENTLY \"Design_folderId_idx\" ON \"Design\" ( \"folderId\" )"
+   }
+  ]
+ },
+ {
+  "file": "20261208120002_file_org_usage_count_concurrent_idx.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE INDEX CONCURRENTLY IF NOT EXISTS \"File_organizationId_usageCount_idx\" ON \"File\" ( \"organizationId\" , \"usageCount\" )"
+   }
+  ]
+ },
+ {
+  "file": "20261208125420_add_subscription_stale_stripe_checked_at.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261208222653_inbox_phase1.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261208223000_inbox_handled_by_concurrent_idx.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE INDEX CONCURRENTLY IF NOT EXISTS \"SocialComment_handledById_idx\" ON \"SocialComment\" ( \"handledById\" )"
+   }
+  ]
+ },
+ {
+  "file": "20261210121500_repeat_execution_claims.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261210123200_add_comment_digest_high_water.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261210124000_resume_dispatch_recovery.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261210150000_oauth_refresh_token_reuse.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261210195000_video_render_idempotency.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261210200000_rename_reserved_custom_role_keys.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "Dynamic SQL (DO / EXECUTE) is never allowed.",
+    "statement": "DO $$ DECLARE role_row RECORD; candidate TEXT; suffix INTEGER; BEGIN FOR role_row IN SELECT \"id\", \"organizationId\", \"key\" FROM \"AppRole\" WHE"
+   }
+  ]
+ },
+ {
+  "file": "20261211120000_used_codes_unique_code.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "DELETE (data access) is not allowed in a migration (touches schema \"dupe\", \"keep\").",
+    "statement": "DELETE FROM \"UsedCodes\" AS dupe USING \"UsedCodes\" AS keep WHERE dupe . \"code\" = keep . \"code\" AND ( dupe . \"createdAt\" > keep . \"createdAt\" "
+   },
+   {
+    "why": "DROP is not allowed.",
+    "statement": "DROP INDEX \"UsedCodes_code_idx\""
+   }
+  ]
+ },
+ {
+  "file": "20261212000000_reconcile_system_roles.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE TEMP TABLE \"_duplicate_system_roles\" ON COMMIT DROP AS WITH ranked AS ( SELECT \"id\" , first_value ( \"id\" ) OVER ( PARTITION BY \"key\" "
+   },
+   {
+    "why": "INSERT (data access) is not allowed in a migration (touches schema \"duplicates\", \"grants\").",
+    "statement": "INSERT INTO \"AppRolePermission\" ( \"roleId\" , \"permissionId\" ) SELECT duplicates . \"canonicalId\" , grants . \"permissionId\" FROM \"_duplicate_s"
+   },
+   {
+    "why": "UPDATE (data access) is not allowed in a migration (touches schema \"duplicates\", \"memberships\").",
+    "statement": "UPDATE \"UserOrganization\" AS memberships SET \"roleId\" = duplicates . \"canonicalId\" , \"updatedAt\" = CURRENT_TIMESTAMP FROM \"_duplicate_system"
+   },
+   {
+    "why": "DELETE (data access) is not allowed in a migration (touches schema \"roles\", \"duplicates\").",
+    "statement": "DELETE FROM \"AppRole\" AS roles USING \"_duplicate_system_roles\" AS duplicates WHERE roles . \"id\" = duplicates . \"duplicateId\""
+   },
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE UNIQUE INDEX \"AppRole_system_key_unique\" ON \"AppRole\" ( \"key\" ) WHERE \"organizationId\" IS NULL AND \"isSystem\" = true"
+   }
+  ]
+ },
+ {
+  "file": "20261212020000_provider_config_single_active.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "LOCK is not on the allow-list.",
+    "statement": "LOCK TABLE \"AIOrgProviderConfig\" IN SHARE ROW EXCLUSIVE MODE"
+   },
+   {
+    "why": "LOCK is not on the allow-list.",
+    "statement": "LOCK TABLE \"MediaProviderConfig\" IN SHARE ROW EXCLUSIVE MODE"
+   },
+   {
+    "why": "LOCK is not on the allow-list.",
+    "statement": "LOCK TABLE \"OrgShortLinkConfig\" IN SHARE ROW EXCLUSIVE MODE"
+   },
+   {
+    "why": "WITH (data access) is not allowed in a migration (touches schema \"config\", \"ranked\").",
+    "statement": "WITH \"ranked_ai\" AS ( SELECT \"id\" , ROW_NUMBER ( ) OVER ( PARTITION BY \"organizationId\" ORDER BY \"updatedAt\" DESC , \"createdAt\" DESC , \"id\" "
+   },
+   {
+    "why": "WITH (data access) is not allowed in a migration (touches schema \"config\", \"ranked\").",
+    "statement": "WITH \"ranked_media\" AS ( SELECT \"id\" , ROW_NUMBER ( ) OVER ( PARTITION BY \"organizationId\" ORDER BY \"updatedAt\" DESC , \"createdAt\" DESC , \"i"
+   },
+   {
+    "why": "WITH (data access) is not allowed in a migration (touches schema \"config\", \"ranked\").",
+    "statement": "WITH \"ranked_shortlink\" AS ( SELECT \"id\" , ROW_NUMBER ( ) OVER ( PARTITION BY \"organizationId\" ORDER BY \"updatedAt\" DESC , \"createdAt\" DESC "
+   },
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE UNIQUE INDEX \"AIOrgProviderConfig_organizationId_active_key\" ON \"AIOrgProviderConfig\" ( \"organizationId\" ) WHERE \"isActive\" = true"
+   },
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE UNIQUE INDEX \"MediaProviderConfig_organizationId_active_key\" ON \"MediaProviderConfig\" ( \"organizationId\" ) WHERE \"isActive\" = true"
+   },
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE UNIQUE INDEX \"OrgShortLinkConfig_organizationId_active_key\" ON \"OrgShortLinkConfig\" ( \"organizationId\" ) WHERE \"isActive\" = true"
+   }
+  ]
+ },
+ {
+  "file": "20261212091500_instance_identity_singleton.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "UPDATE (data access) is not allowed in a migration.",
+    "statement": "UPDATE \"InstanceIdentity\" SET \"singletonKey\" = 'instance' WHERE \"id\" = ( SELECT \"id\" FROM \"InstanceIdentity\" ORDER BY \"createdAt\" ASC , \"id\""
+   },
+   {
+    "why": "ALTER TABLE may only ADD COLUMN or ADD CONSTRAINT (no DROP / ALTER COLUMN / RENAME / SET / ENABLE / OWNER).",
+    "statement": "ALTER TABLE \"InstanceIdentity\" ALTER COLUMN \"singletonKey\" SET DEFAULT 'instance'"
+   },
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "ALTER TABLE \"InstanceIdentity\" ALTER COLUMN \"singletonKey\" SET DEFAULT 'instance'"
+   }
+  ]
+ },
+ {
+  "file": "20261212100000_template_store_reserved_artifact_bytes.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261212120000_analytics_org_cascade.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "DELETE (data access) is not allowed in a migration (touches schema \"Organization\", \"AnalyticsShare\").",
+    "statement": "DELETE FROM \"AnalyticsShare\" WHERE NOT EXISTS ( SELECT 1 FROM \"Organization\" WHERE \"Organization\" . \"id\" = \"AnalyticsShare\" . \"organizationI"
+   },
+   {
+    "why": "DELETE (data access) is not allowed in a migration (touches schema \"Organization\", \"AnalyticsAlertRule\").",
+    "statement": "DELETE FROM \"AnalyticsAlertRule\" WHERE NOT EXISTS ( SELECT 1 FROM \"Organization\" WHERE \"Organization\" . \"id\" = \"AnalyticsAlertRule\" . \"organ"
+   }
+  ]
+ },
+ {
+  "file": "20261212130000_brand_default_singleton.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "WITH (data access) is not allowed in a migration (touches schema \"brand\", \"ranked\").",
+    "statement": "WITH ranked AS ( SELECT id , ROW_NUMBER ( ) OVER ( PARTITION BY \"organizationId\" ORDER BY \"createdAt\" ASC , \"id\" ASC ) AS rn FROM \"AIBrandPr"
+   },
+   {
+    "why": "WITH (data access) is not allowed in a migration (touches schema \"b\", \"d\", \"brand\", \"ranked\").",
+    "statement": "WITH ranked AS ( SELECT b . id , ROW_NUMBER ( ) OVER ( PARTITION BY b . \"organizationId\" ORDER BY b . \"createdAt\" ASC , b . id ASC ) AS rn F"
+   }
+  ]
+ },
+ {
+  "file": "20261213150000_notification_target_user.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261214100000_audit_log_org_deletion_tombstone.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "ALTER TABLE may only ADD COLUMN or ADD CONSTRAINT (no DROP / ALTER COLUMN / RENAME / SET / ENABLE / OWNER).",
+    "statement": "ALTER TABLE \"AuditLog\" ALTER COLUMN \"organizationId\" DROP NOT NULL"
+   },
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "ALTER TABLE \"AuditLog\" ALTER COLUMN \"organizationId\" DROP NOT NULL"
+   }
+  ]
+ },
+ {
+  "file": "20261215000000_media_job_credit_metering.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261215120000_file_storage_identity_keys.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261215120100_file_storage_identity_keys_gin_idx.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE INDEX CONCURRENTLY IF NOT EXISTS \"File_storageIdentityKeys_idx\" ON \"File\" USING GIN ( \"storageIdentityKeys\" )"
+   }
+  ]
+ },
+ {
+  "file": "20261215120200_file_path_idx.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE INDEX CONCURRENTLY IF NOT EXISTS \"File_path_idx\" ON \"File\" ( \"path\" )"
+   }
+  ]
+ },
+ {
+  "file": "20261215120300_file_thumbnail_idx.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE INDEX CONCURRENTLY IF NOT EXISTS \"File_thumbnail_idx\" ON \"File\" ( \"thumbnail\" )"
+   }
+  ]
+ },
+ {
+  "file": "20261216000000_file_storage_identity_keys_empty_idx.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE INDEX CONCURRENTLY IF NOT EXISTS \"File_storageIdentityKeys_empty_idx\" ON \"File\" ( \"id\" ) WHERE cardinality ( \"storageIdentityKeys\" ) "
+   }
+  ]
+ },
+ {
+  "file": "20261216000001_media_job_extra_artifact_batch.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261217000000_file_save_attempt_key.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261217120000_subscription_pending_approval_period.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261217121000_file_storage_identity_keys_current_idx.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE INDEX CONCURRENTLY IF NOT EXISTS \"File_storageIdentityKeys_current_idx\" ON \"File\" ( \"id\" ) WHERE NOT ( \"storageIdentityKeys\" @> ARRAY"
+   }
+  ]
+ },
+ {
+  "file": "20261217130000_notification_deliveries.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261217140000_file_purge_claimed_at.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261217140100_add_digest_delivery_claim_lease.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261217140200_social_comment_platform_comment_id_idx.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE INDEX CONCURRENTLY IF NOT EXISTS \"SocialComment_platformCommentId_idx\" ON \"SocialComment\" ( \"platformCommentId\" )"
+   }
+  ]
+ },
+ {
+  "file": "20261218090000_org_portability_export_claim_token.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261218100000_file_storage_identity_keys_v4_idx.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE INDEX CONCURRENTLY IF NOT EXISTS \"File_storageIdentityKeys_v4_current_idx\" ON \"File\" ( \"id\" ) WHERE NOT ( \"storageIdentityKeys\" @> AR"
+   }
+  ]
+ },
+ {
+  "file": "20261218100100_drop_file_storage_identity_keys_legacy_idx.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "DROP is not allowed.",
+    "statement": "DROP INDEX CONCURRENTLY IF EXISTS \"File_storageIdentityKeys_current_idx\""
+   }
+  ]
+ },
+ {
+  "file": "20261218100200_drop_file_storage_identity_keys_v3_idx.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "DROP is not allowed.",
+    "statement": "DROP INDEX CONCURRENTLY IF EXISTS \"File_storageIdentityKeys_v3_current_idx\""
+   }
+  ]
+ },
+ {
+  "file": "20261218140000_email_log_delivery_identity.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "UPDATE (data access) is not allowed in a migration.",
+    "statement": "UPDATE \"EmailLog\" SET \"providerMessageId\" = NULL WHERE \"providerMessageId\" IN ( 'no-id' , 'Queued. Thank you.' )"
+   },
+   {
+    "why": "SELECT (data access) is not allowed in a migration.",
+    "statement": "SELECT \"id\" FROM \"EmailLog\" WHERE \"providerMessageId\" IS NOT NULL AND ( \"provider\" , \"providerMessageId\" , \"toAddress\" ) IN ( SELECT \"provid"
+   },
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE TEMP TABLE \"_EmailLog_delivery_duplicates\" ON COMMIT DROP AS WITH ranked AS ( SELECT \"id\" , \"provider\" , \"providerMessageId\" , \"toAdd"
+   },
+   {
+    "why": "DELETE (data access) is not allowed in a migration (touches schema \"log\", \"ranked\").",
+    "statement": "DELETE FROM \"EmailLog\" AS log USING \"_EmailLog_delivery_duplicates\" AS ranked WHERE log . \"id\" = ranked . \"id\" AND ranked . \"rn\" > 1"
+   },
+   {
+    "why": "UPDATE (data access) is not allowed in a migration (touches schema \"log\", \"merged\").",
+    "statement": "UPDATE \"EmailLog\" AS log SET \"campaignId\" = COALESCE ( log . \"campaignId\" , merged . \"campaignId\" ) , \"organizationId\" = COALESCE ( log . \"o"
+   }
+  ]
+ },
+ {
+  "file": "20261218150000_email_log_delivery_identity_unique_idx.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261218170000_subscription_grant_intent.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261218180000_media_job_post_completion_state.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261218220000_add_payment_event_applied_at.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261218230000_add_payment_event_effect.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261218233000_add_payment_event_effect_completed_at.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261218234000_email_log_provider_message_idx_drop.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "DROP is not allowed.",
+    "statement": "DROP INDEX CONCURRENTLY IF EXISTS \"EmailLog_provider_providerMessageId_idx\""
+   }
+  ]
+ },
+ {
+  "file": "20261218234500_drop_unused_file_storage_identity_keys_empty_idx.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "DROP is not allowed.",
+    "statement": "DROP INDEX CONCURRENTLY IF EXISTS \"File_storageIdentityKeys_empty_idx\""
+   }
+  ]
+ },
+ {
+  "file": "20261219100000_file_ready_notice_pending_idx.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE INDEX CONCURRENTLY IF NOT EXISTS \"File_readyNoticePending_createdAt_idx\" ON \"File\" ( \"createdAt\" ) WHERE \"deletedAt\" IS NULL AND ( \"m"
+   }
+  ]
+ },
+ {
+  "file": "20261219120000_user_provider_identity_partial_unique.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "LOCK is not on the allow-list.",
+    "statement": "LOCK TABLE \"User\" IN SHARE ROW EXCLUSIVE MODE"
+   },
+   {
+    "why": "UPDATE (data access) is not allowed in a migration.",
+    "statement": "UPDATE \"User\" SET \"providerId\" = NULL WHERE \"providerId\" = ''"
+   },
+   {
+    "why": "WITH (data access) is not allowed in a migration (touches schema \"u\", \"ranked\").",
+    "statement": "WITH ranked AS ( SELECT \"id\" , ROW_NUMBER ( ) OVER ( PARTITION BY \"providerName\" , \"providerId\" ORDER BY \"createdAt\" ASC , \"id\" ASC ) AS rn "
+   },
+   {
+    "why": "DROP is not allowed.",
+    "statement": "DROP INDEX IF EXISTS \"User_providerName_providerId_key\""
+   },
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE UNIQUE INDEX \"User_providerName_providerId_key\" ON \"User\" ( \"providerName\" , \"providerId\" ) WHERE \"providerId\" IS NOT NULL AND \"provi"
+   }
+  ]
+ },
+ {
+  "file": "20261219130000_organization_deletion_intent.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261220000000_payment_refund_decision.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261220000001_add_template_store_cleanup_error_code.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261220000002_add_integration_comments_refresh_needed.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261220000003_add_publish_claim_marker.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261220000004_redeemed_lifetime_code.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "INSERT (data access) is not allowed in a migration.",
+    "statement": "INSERT INTO \"RedeemedLifetimeCode\" ( \"code\" , \"createdAt\" ) SELECT \"code\" , MIN ( \"createdAt\" ) FROM \"UsedCodes\" GROUP BY \"code\" ON CONFLICT"
+   }
+  ]
+ },
+ {
+  "file": "20261220000005_ai_rag_source_version.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261220000006_design_template_preview_revision.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261220000007_storage_cleanup_tasks.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261220000009_add_file_storage_provider.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261220000010_file_storage_provider_backfill.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "WITH (data access) is not allowed in a migration (touches schema \"f\", \"a\", \"p\", \"resolved\", \"file\", \"config\").",
+    "statement": "WITH RECURSIVE ancestry AS ( SELECT f . \"id\" AS folder_id , f . \"parentId\" AS parent_id , f . \"storageProviderId\" AS provider_id , 0 AS dept"
+   }
+  ]
+ },
+ {
+  "file": "20261220000011_file_storage_provider_concurrent_idx.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE INDEX CONCURRENTLY IF NOT EXISTS \"File_storageProviderId_idx\" ON \"File\" ( \"storageProviderId\" )"
+   }
+  ]
+ },
+ {
+  "file": "20261220000012_add_digest_delivery_retry.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261220000013_timeline_job_design_scope.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261220000014_add_payment_event_lease.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261220000015_add_post_additional_releases.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261220000016_notification_recipients.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261220000017_add_ai_budget_reservations.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261220000018_template_store_submission_destination.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261220000019_remove_whisper_text_defaults.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "DELETE (data access) is not allowed in a migration.",
+    "statement": "DELETE FROM \"OrgDefaultModel\" WHERE \"domain\" = 'ai' AND \"model\" = 'whisper-1'"
+   },
+   {
+    "why": "UPDATE (data access) is not allowed in a migration.",
+    "statement": "UPDATE \"AIOrgProviderConfig\" SET \"defaultModel\" = NULL WHERE \"defaultModel\" = 'whisper-1'"
+   },
+   {
+    "why": "UPDATE (data access) is not allowed in a migration.",
+    "statement": "UPDATE \"AIOrgProviderConfig\" SET \"reasoningModel\" = NULL WHERE \"reasoningModel\" = 'whisper-1'"
+   }
+  ]
+ },
+ {
+  "file": "20261220000020_backfill_upvote_ratio_percent.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "UPDATE (data access) is not allowed in a migration.",
+    "statement": "UPDATE \"PostAnalyticsSnapshot\" SET \"value\" = \"value\" * 100 WHERE \"metric\" = 'upvote_ratio' AND \"value\" >= 0 AND \"value\" <= 1"
+   },
+   {
+    "why": "UPDATE (data access) is not allowed in a migration.",
+    "statement": "UPDATE \"AnalyticsSnapshot\" SET \"value\" = \"value\" * 100 WHERE \"metric\" = 'upvote_ratio' AND \"value\" >= 0 AND \"value\" <= 1"
+   },
+   {
+    "why": "UPDATE (data access) is not allowed in a migration.",
+    "statement": "UPDATE \"AnalyticsAnomaly\" SET \"value\" = \"value\" * 100 , \"baseline\" = \"baseline\" * 100 WHERE \"metric\" = 'upvote_ratio' AND ABS ( \"value\" ) <="
+   }
+  ]
+ },
+ {
+  "file": "20261220000021_add_user_email_verified.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261220000022_manual_org_customer_ids.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "UPDATE (data access) is not allowed in a migration.",
+    "statement": "UPDATE \"Organization\" SET \"paymentId\" = 'manual:' || \"id\" WHERE \"paymentProvider\" = 'manual' AND \"paymentId\" IS NOT NULL AND \"paymentId\" <> "
+   }
+  ]
+ },
+ {
+  "file": "20261220000023_subscription_provider_subscription_ref.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "UPDATE (data access) is not allowed in a migration (touches schema \"o\", \"s\").",
+    "statement": "UPDATE \"Subscription\" AS s SET \"providerSubscriptionRef\" = o . \"paymentId\" FROM \"Organization\" AS o WHERE s . \"organizationId\" = o . \"id\" AN"
+   }
+  ]
+ },
+ {
+  "file": "20261220000024_campaign_copy_idempotency.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261220000025_add_digest_delivery_claims.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "INSERT (data access) is not allowed in a migration.",
+    "statement": "INSERT INTO \"NotificationDigestDelivery\" ( \"id\" , \"userId\" , \"organizationId\" , \"title\" , \"message\" , \"html\" , \"category\" , \"createdAt\" , \"d"
+   },
+   {
+    "why": "DELETE (data access) is not allowed in a migration.",
+    "statement": "DELETE FROM \"NotificationDigestQueue\" WHERE \"deliveryId\" IS NOT NULL"
+   }
+  ]
+ },
+ {
+  "file": "20261220000026_lifetime_code_legacy_receipt.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "ALTER TABLE may only ADD COLUMN or ADD CONSTRAINT (no DROP / ALTER COLUMN / RENAME / SET / ENABLE / OWNER).",
+    "statement": "ALTER TABLE \"UsedCodes\" ALTER COLUMN \"orgId\" DROP NOT NULL"
+   },
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "ALTER TABLE \"UsedCodes\" ALTER COLUMN \"orgId\" DROP NOT NULL"
+   },
+   {
+    "why": "INSERT (data access) is not allowed in a migration.",
+    "statement": "INSERT INTO \"RedeemedLifetimeCode\" ( \"code\" , \"createdAt\" ) SELECT \"code\" , \"createdAt\" FROM \"UsedCodes\" ON CONFLICT ( \"code\" ) DO NOTHING"
+   },
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE OR REPLACE FUNCTION \"keep_used_code_receipt_before_delete\" ( ) RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF OLD.\"orgId\" IS NOT NUL"
+   },
+   {
+    "why": "Dynamic SQL (DO / EXECUTE) is never allowed.",
+    "statement": "CREATE TRIGGER \"UsedCodes_keep_receipt_before_delete\" BEFORE DELETE ON \"UsedCodes\" FOR EACH ROW EXECUTE FUNCTION \"keep_used_code_receipt_bef"
+   },
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE OR REPLACE FUNCTION \"mirror_used_code_to_tombstone\" ( ) RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN INSERT INTO \"RedeemedLifetimeCod"
+   },
+   {
+    "why": "Dynamic SQL (DO / EXECUTE) is never allowed.",
+    "statement": "CREATE TRIGGER \"UsedCodes_mirror_to_tombstone_after_insert\" AFTER INSERT ON \"UsedCodes\" FOR EACH ROW EXECUTE FUNCTION \"mirror_used_code_to_t"
+   }
+  ]
+ },
+ {
+  "file": "20261220000027_file_save_attempt_key_unique_constraint.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261220000028_deletion_intent_canceled_subscription.sql",
+  "rawOk": false,
+  "wrappedOk": true,
+  "wrappedViolations": []
+ },
+ {
+  "file": "20261220000030_file_storage_identity_keys_v5_idx.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "Statement is not on the allow-list (unsupported statements are rejected).",
+    "statement": "CREATE INDEX CONCURRENTLY IF NOT EXISTS \"File_storageIdentityKeys_v5_current_idx\" ON \"File\" ( \"id\" ) WHERE NOT ( \"storageIdentityKeys\" @> AR"
+   }
+  ]
+ },
+ {
+  "file": "20261220000031_drop_file_storage_identity_keys_v4_idx.sql",
+  "rawOk": false,
+  "wrappedOk": false,
+  "wrappedViolations": [
+   {
+    "why": "DROP is not allowed.",
+    "statement": "DROP INDEX CONCURRENTLY IF EXISTS \"File_storageIdentityKeys_v4_current_idx\""
+   }
+  ]
+ }
+]

@@ -1,0 +1,8 @@
+checking file apps/frontend/next.config.ts
+Hunk #2 succeeded at 110 (offset 10 lines).
+checking file apps/frontend/src/frame-ancestors.spec.ts
+checking file apps/frontend/src/frame-ancestors.ts
+checking file apps/frontend/vitest.config.ts
+Hunk #1 FAILED at 102.
+1 out of 1 hunk FAILED
+rc=1

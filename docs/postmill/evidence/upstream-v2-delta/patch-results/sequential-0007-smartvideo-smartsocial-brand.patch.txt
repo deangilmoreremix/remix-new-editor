@@ -1,0 +1,42 @@
+can't find file to patch at input line 4
+Perhaps you used the wrong -p or --strip option?
+The text leading up to this was:
+--------------------------
+|diff -ruN a/apps/frontend/src/app/(app)/(preview)/p/[id]/page.tsx b/apps/frontend/src/app/(app)/(preview)/p/[id]/page.tsx
+|--- a/apps/frontend/src/app/(app)/(preview)/p/[id]/page.tsx	2026-12-16 01:35:33.937443448 +0000
+|+++ b/apps/frontend/src/app/(app)/(preview)/p/[id]/page.tsx	2026-12-17 09:06:58.196378057 +0000
+--------------------------
+File to patch: 
+Skip this patch? [y] 
+Skipping patch.
+2 out of 2 hunks ignored
+patching file 'apps/frontend/src/app/(app)/layout.tsx'
+Hunk #1 FAILED at 35.
+Hunk #2 succeeded at 61 with fuzz 2 (offset 11 lines).
+Hunk #3 succeeded at 80 with fuzz 2 (offset 17 lines).
+1 out of 3 hunks FAILED -- saving rejects to file 'apps/frontend/src/app/(app)/layout.tsx.rej'
+patching file apps/frontend/src/components/dashboard/dashboard.component.spec.tsx
+Hunk #1 succeeded at 281 with fuzz 2 (offset 153 lines).
+patching file apps/frontend/src/components/dashboard/dashboard.setup.spec.tsx
+patching file apps/frontend/src/components/new-layout/logo.tsx
+patching file apps/frontend/src/components/new-layout/smartsocial-brand.spec.ts
+patching file apps/frontend/src/components/new-layout/smartsocial-brand.ts
+patching file apps/frontend/src/components/new-layout/use-brand.ts
+patching file apps/frontend/src/components/new-layout/wordmark.spec.tsx
+patching file apps/frontend/src/components/new-layout/wordmark.tsx
+patching file apps/frontend/src/components/ui/logo-text.component.tsx
+patching file apps/frontend/src/proxy.smartsocial.spec.ts
+patching file apps/frontend/src/proxy.ts
+Hunk #1 succeeded at 75 (offset 19 lines).
+patching file apps/frontend/vitest.config.ts
+Hunk #1 FAILED at 78.
+Hunk #2 FAILED at 102.
+2 out of 2 hunks FAILED -- saving rejects to file apps/frontend/vitest.config.ts.rej
+patching file apps/frontend/src/components/settings/comms/comms-config.modal.spec.tsx
+Hunk #1 succeeded at 290 (offset 28 lines).
+Hunk #2 succeeded at 573 (offset 28 lines).
+Hunk #3 succeeded at 602 (offset 28 lines).
+patching file apps/frontend/src/components/settings/storage/storage.tab.spec.tsx
+Hunk #1 succeeded at 163 (offset 2 lines).
+Hunk #2 succeeded at 294 (offset 28 lines).
+rc=1
