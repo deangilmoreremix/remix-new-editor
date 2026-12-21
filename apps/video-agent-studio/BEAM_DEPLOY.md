@@ -35,7 +35,7 @@ beam whoami
 From `apps/video-agent-studio`:
 
 ```bash
-# 1. First deploy. Prints the service URL, e.g. https://<id>-5199.app.beam.cloud
+# 1. First deploy. Prints a per-version URL, e.g. https://<id>-5199.app.beam.cloud
 beam deploy --dockerfile Dockerfile.beam --name smartchat-remix --port 5199 \
   --cpu 2 --memory 4Gi --cpu-tier shared \
   --min-replicas 0 --max-replicas 1 --keep-warm-seconds 600 \
@@ -44,17 +44,21 @@ beam deploy --dockerfile Dockerfile.beam --name smartchat-remix --port 5199 \
   --rollout replace
 ```
 
-Copy the printed URL, then redeploy with it set so the editor trusts its own
-public address:
+Do not use the per-version URL from step 1: it changes on every deploy. Use the
+stable address instead, which always follows the active version and has `-latest-`
+in it: `https://<app-subdomain>-latest-5199.app.beam.cloud`. The app subdomain is the
+part of the service URL shown in the Beam dashboard for the deployment (for
+smartchat-remix it is `smartchat-remix-9a261f4`). Redeploy with it set so the editor
+trusts its own public address:
 
 ```bash
-# 2. Same command plus the URL from step 1
+# 2. Same command plus the stable -latest- URL
 beam deploy --dockerfile Dockerfile.beam --name smartchat-remix --port 5199 \
   --cpu 2 --memory 4Gi --cpu-tier shared \
   --min-replicas 0 --max-replicas 1 --keep-warm-seconds 600 \
   --disk smartchat-remix-data:/home/node/.openchatcut:10Gi \
   --env OPENCHATCUT_ALLOWED_HOSTS=.app.beam.cloud \
-  --env OPENCHATCUT_EDITOR_URL=https://<id>-5199.app.beam.cloud \
+  --env OPENCHATCUT_EDITOR_URL=https://<app-subdomain>-latest-5199.app.beam.cloud \
   --rollout replace
 beam deployment list
 beam logs smartchat-remix
@@ -72,11 +76,11 @@ old version is stopped first; expect a short outage on each redeploy.
 
 ## Connect the host app
 
-Set this where the host app is built or configured, using the URL from step 1, then
-redeploy the host:
+Set this where the host app is built or configured, using the same stable
+`-latest-` URL, then rebuild the host:
 
 ```bash
-VITE_VIDEO_AGENT_STUDIO_URL=https://<id>-5199.app.beam.cloud   # remix-new-editor build env (Netlify)
+VITE_VIDEO_AGENT_STUDIO_URL=https://<app-subdomain>-latest-5199.app.beam.cloud   # remix-new-editor build env (Netlify)
 ```
 
 Until it is set, the SmartChat tab shows "SmartChat is not available yet".
@@ -105,3 +109,11 @@ iframe cannot send, so it does not fit the iframe model.
 beam deployment list
 beam deployment stop <deployment id>
 ```
+
+## Current deployment
+
+`smartchat-remix` is deployed (version 3) at
+`https://smartchat-remix-9a261f4-latest-5199.app.beam.cloud`, with
+`OPENCHATCUT_EDITOR_URL` set to that same address. Versions 1 and 2 were deployed with
+the per-version URL in `OPENCHATCUT_EDITOR_URL`, which made the editor refuse saves at
+the stable address; version 3 fixes that.
