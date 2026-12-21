@@ -22,6 +22,7 @@ const TOUCHED = [
   'templates/components/Brand.html.twig',
   'templates/base.html.twig',
   'templates/onboarding/waiting.html.twig',
+  'templates/onboarding/company.html.twig',
   'templates/team/board.html.twig',
   'assets/controllers/call_controller.js',
   'templates/progress/_stats.html.twig',
@@ -429,4 +430,17 @@ test('the call screen patch lands: captions start on, a saved choice still wins'
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('a hosted instance never offers or loads the example company or its demo data', () => {
+  const dir = fixture();
+  try {
+    apply({ target: dir });
+    const twig = readFileSync(join(dir, 'templates/onboarding/company.html.twig'), 'utf8');
+    assert.match(twig, /\{% if not smartsales_hosted\(\) %\}[\s\S]*value="example"[\s\S]*\{% endif %\}/);
+    const controller = readFileSync(join(dir, 'src/Controller/OnboardingController.php'), 'utf8');
+    assert.match(controller, /'example' === \$request->request->getString\('action'\) && '1' !== getenv\('SMARTSALES_HOSTED'\)/);
+    const entry = readFileSync(join(APP, 'docker/beam-entrypoint.sh'), 'utf8');
+    assert.doesNotMatch(entry, /app:install --demo/, 'the hosted image must never install the example data');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

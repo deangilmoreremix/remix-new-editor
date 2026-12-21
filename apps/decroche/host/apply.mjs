@@ -348,6 +348,32 @@ export const PATCHES = [
     why: 'no public manager registration on a hosted instance',
   },
   {
+    id: 'onboarding-no-example-company',
+    file: 'src/Controller/OnboardingController.php',
+    find: `            // The example company: no analysis, its offer, situations and library are loaded at once.
+            if ('example' === $request->request->getString('action')) {`,
+    replace: `            // The example company: no analysis, its offer, situations and library are loaded at once.
+            // Hosted SmartSales AI: a customer's workspace is built from their own business. The example company (a made-up business
+            // and its library, which upstream adds without an author) is never loaded, even by a hand-made request.
+            if ('example' === $request->request->getString('action') && '1' !== getenv('SMARTSALES_HOSTED')) {`,
+    why: 'no demo content in a customer workspace: the example company is a standalone-install feature',
+  },
+  {
+    id: 'onboarding-hide-example-panel',
+    file: 'templates/onboarding/company.html.twig',
+    find: `    <div class="panel tinted row between">
+        <div class="grow"><p class="list-title">{{ 'onboarding.company.example_title'|trans }}</p><p class="small muted">{{ 'onboarding.company.example'|trans }}</p></div>
+        <button class="btn" name="action" value="example" formnovalidate>{{ 'onboarding.company.example_button'|trans }}</button>
+    </div>`,
+    replace: `    {% if not smartsales_hosted() %}
+    <div class="panel tinted row between">
+        <div class="grow"><p class="list-title">{{ 'onboarding.company.example_title'|trans }}</p><p class="small muted">{{ 'onboarding.company.example'|trans }}</p></div>
+        <button class="btn" name="action" value="example" formnovalidate>{{ 'onboarding.company.example_button'|trans }}</button>
+    </div>
+    {% endif %}`,
+    why: 'no "Load the example" button in a customer workspace',
+  },
+  {
     id: 'doctrine-host-mapping',
     file: 'config/packages/doctrine.yaml',
     find: `        mappings:
