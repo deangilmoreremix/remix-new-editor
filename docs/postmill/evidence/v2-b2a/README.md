@@ -1,0 +1,13 @@
+# Upstream v2.0.0 move, slice B2a: runtime evidence for patch 0003 (agent-tools hook)
+
+Report: `docs/postmill/AGENT_TOOLS_HOOK.md`, `docs/postmill/V2_MOVE_STATUS.md`. Identical folder in remix-new-editor and OpenHiggsBolt. Rig: fresh copy of `vendor/postmill` (v2.0.0), `SMARTVIDEO_SKIP_BRAND=1 bash services/postmill/apply-patches.sh`, `pnpm install --frozen-lockfile`, `prisma generate`, `nest build` (8 GB heap), a throwaway local Postgres 16 (migrations 0001, 0002, 0003 applied; two seeded local users and API keys) and Redis on :6390. No production database, no Netlify, no deploy, no secrets (the `.env` is a local throwaway and is not stored here).
+
+- `scripts/hook-module.cjs`: a **MOCK** hook module (one read tool, one write tool, each with a policy). `MOCK_VARIANT=publish|nopolicy|collide` makes it violate the contract.
+- `scripts/introspect.cjs <tree> <label> <outDir>`: boots the built `AppModule` without a listener and dumps routes, providers, Inngest ids, `loadTools()` (with JSON schemas), the supervisor and specialists, tool-name constants and agent instructions. `scripts/diff-introspect.cjs a.json b.json out.json`: path-level diff.
+- `scripts/mcp-hook-probe.cjs`: `/mcp/<key>` client: `tools/list`, then calls the two mock tools with a privileged and a read-only key.
+- `data/introspect-patched-unset.json` (hook off), `data/introspect-patched-hook.json` (mock module), `data/diff-unset-vs-hook.json` (additive only: 2 tools, 1 name in each of the media and ops lists and constants, the two tools in the outward/read-only lists and the MCP tool list).
+- `data/diff-upstreamequiv-vs-patchedunset.json`: the same tree built **without** patch 0003's files (`load.tools.service.ts` and `tool-permissions.ts` restored to upstream, hook and specs removed) against the patched tree with the hook off: **identical except the label** (37 tools, schemas, descriptions, specialists, instructions, routes, providers, Inngest).
+- `data/mcp-unset.json`, `data/mcp-upstream-equiv.json`: live `/mcp` `tools/list` (42 names) identical; `data/mcp-hook.json`: 44 names, the hook's two listed; privileged key: read ok, write ok; read-only key: read ok, write refused with `Write access denied: mcp:posts:write scope required`.
+- Contract violations (publishing class, no policy, name collision) each throw at load with the tool named; the messages are quoted in `AGENT_TOOLS_HOOK.md` (console output, not stored as files).
+
+Not covered: a browser, the approval card, a chat app, an LLM run, Inngest. The parking of a hook write tool is proven in the vitest specs with the real gate class and an in-memory Redis, not on the live server.

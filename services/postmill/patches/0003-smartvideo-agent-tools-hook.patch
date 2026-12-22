@@ -1,0 +1,944 @@
+diff --git a/libraries/nestjs-libraries/src/chat/load.tools.service.ts b/libraries/nestjs-libraries/src/chat/load.tools.service.ts
+--- a/libraries/nestjs-libraries/src/chat/load.tools.service.ts
++++ b/libraries/nestjs-libraries/src/chat/load.tools.service.ts
+@@ -17,6 +17,7 @@ import { MediaAgentBuilder } from '@postmill-ai/nestjs-libraries/chat/agents/med
+ import { AnalyticsAgentBuilder } from '@postmill-ai/nestjs-libraries/chat/agents/analytics.agent';
+ import { OpsAgentBuilder } from '@postmill-ai/nestjs-libraries/chat/agents/ops.agent';
+ import { CommsConfirmationGate } from '@postmill-ai/nestjs-libraries/chat/tools/comms-confirmation.gate';
++import { loadSmartVideoTools } from '@postmill-ai/nestjs-libraries/chat/tools/smartvideo.hook';
+ 
+ // The supervisor holds only this tool directly; specialists partition the
+ // rest. Exported so the MCP/A2A tool-union and the parity eval can build the full
+@@ -119,7 +120,24 @@ export class LoadToolsService {
+     return `\n      Brand voice:\n        - ${parts.join('\n        - ')}\n`;
+   }
+ 
++  /**
++   * SMARTVIDEO AGENT TOOLS (carried patch 0003). Adds the tools of the optional hook module when SMARTVIDEO_AGENT_TOOLS_MODULE
++   * is set; with it unset this returns exactly what upstream returns. Hook tools were validated and permission-guarded by the
++   * hook (a policy for each, never a publishing class); here they get the same chain as every other tool, comms gate outside
++   * (parks write tools for approval), firewall inside.
++   */
+   async loadTools() {
++    const tools = await this._loadUpstreamTools();
++    for (const [name, tool] of Object.entries(await loadSmartVideoTools(tools))) {
++      if (name in tools) {
++        throw new Error(`SmartVideo tool "${name}" collides with an existing tool`);
++      }
++      tools[name] = this._commsGate.wrap(name, this._toolFirewall.wrap(name, tool));
++    }
++    return tools;
++  }
++
++  private async _loadUpstreamTools(): Promise<Record<string, any>> {
+     return (
+       await Promise.all<{ name: string; tool: any }>(
+         toolList
+diff --git a/libraries/nestjs-libraries/src/chat/load.tools.smartvideo.spec.ts b/libraries/nestjs-libraries/src/chat/load.tools.smartvideo.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/nestjs-libraries/src/chat/load.tools.smartvideo.spec.ts
+@@ -0,0 +1,183 @@
++import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
++import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import { MCPServer } from '@mastra/mcp';
++
++vi.mock('@postmill-ai/nestjs-libraries/ai/ai-model.provider', () => ({ AIModelProvider: class {} }));
++vi.mock('@mastra/core/agent', () => ({
++  Agent: class {
++    id: string;
++    tools: any;
++    agents: any;
++    constructor(config: any) {
++      this.id = config.id;
++      this.tools = config.tools;
++      this.agents = config.agents;
++    }
++  },
++}));
++vi.mock('@mastra/memory', () => ({ Memory: class {} }));
++vi.mock('@postmill-ai/nestjs-libraries/chat/mastra.store', () => ({ pStore: {} }));
++vi.mock('@postmill-ai/nestjs-libraries/brands/brands.service', () => ({ BrandsService: class {} }));
++
++const fakeUpstreamClasses = vi.hoisted(() => ({ list: [] as any[] }));
++vi.mock('@postmill-ai/nestjs-libraries/chat/tools/tool.list', () => ({ toolList: fakeUpstreamClasses.list }));
++
++import { LoadToolsService, SUPERVISOR_TOOL_NAMES } from './load.tools.service';
++import { ToolFirewallService } from '@postmill-ai/nestjs-libraries/ai/governance/tool-firewall.service';
++import { CommsConfirmationGate } from '@postmill-ai/nestjs-libraries/chat/tools/comms-confirmation.gate';
++import { ContentAgentBuilder, CONTENT_TOOL_NAMES } from '@postmill-ai/nestjs-libraries/chat/agents/content.agent';
++import { MediaAgentBuilder, MEDIA_TOOL_NAMES } from '@postmill-ai/nestjs-libraries/chat/agents/media.agent';
++import { AnalyticsAgentBuilder, ANALYTICS_TOOL_NAMES } from '@postmill-ai/nestjs-libraries/chat/agents/analytics.agent';
++import { OpsAgentBuilder, OPS_TOOL_NAMES } from '@postmill-ai/nestjs-libraries/chat/agents/ops.agent';
++import { listExternalToolPolicyNames, resetExternalToolPoliciesForTests } from '@postmill-ai/nestjs-libraries/chat/tools/tool-permissions';
++
++const mediaBefore = [...MEDIA_TOOL_NAMES];
++const opsBefore = [...OPS_TOOL_NAMES];
++const upstreamNames = [
++  ...new Set([...SUPERVISOR_TOOL_NAMES, ...CONTENT_TOOL_NAMES, ...MEDIA_TOOL_NAMES, ...ANALYTICS_TOOL_NAMES, ...OPS_TOOL_NAMES]),
++];
++// Stand-ins for every upstream tool class, so the specialists' pickTools() can resolve every name.
++fakeUpstreamClasses.list.push(
++  ...upstreamNames.map((name) => ({ name })),
++);
++
++const redis = { get: async () => null, set: async () => undefined, del: async () => 0, setIfAbsent: async () => true, compareAndDelete: async () => false };
++
++const makeService = () => {
++  const moduleRef = {
++    get: (cls: { name: string }) => ({
++      name: cls.name,
++      run: async () => ({
++        id: cls.name,
++        description: `upstream ${cls.name}`,
++        mcp: { annotations: { readOnlyHint: true } },
++        execute: async () => ({ upstream: cls.name }),
++      }),
++    }),
++  };
++  const model = {} as any;
++  return new LoadToolsService(
++    moduleRef as any,
++    model,
++    new ToolFirewallService(),
++    {} as any,
++    new ContentAgentBuilder(model),
++    new MediaAgentBuilder(model),
++    new AnalyticsAgentBuilder(model),
++    new OpsAgentBuilder(model),
++    new CommsConfirmationGate(redis as any),
++  );
++};
++
++const restore = () => {
++  MEDIA_TOOL_NAMES.splice(0, MEDIA_TOOL_NAMES.length, ...mediaBefore);
++  OPS_TOOL_NAMES.splice(0, OPS_TOOL_NAMES.length, ...opsBefore);
++  resetExternalToolPoliciesForTests();
++  delete process.env.SMARTVIDEO_AGENT_TOOLS_MODULE;
++  delete process.env.AGENT_SUPERVISOR_ENABLED;
++};
++
++let dir: string;
++const writeModule = (body: string) => {
++  const file = join(dir, `mod-${Math.random().toString(36).slice(2)}.mjs`);
++  writeFileSync(file, body);
++  return file;
++};
++const MODULE = `export const createSmartVideoTools = async ({ createTool }) => ({
++  tools: {
++    svRead: createTool({ id: 'svRead', description: 'MOCK read', inputSchema: undefined, mcp: { annotations: { readOnlyHint: true } }, execute: async () => ({ ok: true }) }),
++    svWrite: createTool({ id: 'svWrite', description: 'MOCK write', inputSchema: undefined, execute: async () => ({ saved: true }) }),
++  },
++  policies: {
++    svRead: { sideEffect: 'read', permissions: [{ resource: 'media', action: 'read' }] },
++    svWrite: { sideEffect: 'write', permissions: [{ resource: 'posts', action: 'create' }] },
++  },
++  assignment: { media: ['svRead'], ops: ['svWrite'] },
++});`;
++
++beforeEach(() => {
++  restore();
++  dir = mkdtempSync(join(tmpdir(), 'svload-'));
++});
++afterEach(() => {
++  restore();
++  rmSync(dir, { recursive: true, force: true });
++});
++
++describe('LoadToolsService with the SmartVideo hook', () => {
++  it('hook off: the tool map, the specialists and the MCP tool list are exactly the upstream ones', async () => {
++    const tools = await makeService().loadTools();
++    expect(Object.keys(tools).sort()).toEqual([...upstreamNames].sort());
++    expect(listExternalToolPolicyNames()).toEqual([]);
++    expect(MEDIA_TOOL_NAMES).toEqual(mediaBefore);
++    expect(OPS_TOOL_NAMES).toEqual(opsBefore);
++    const server = new MCPServer({ name: 'x', version: '1', tools } as any);
++    const listed = server.getToolListInfo().tools.map((t: any) => t.name).sort();
++    expect(listed).toEqual([...upstreamNames].sort());
++    const sup = await makeService().agent();
++    expect(Object.keys((sup as any).agents.media.tools).sort()).toEqual([...mediaBefore].sort());
++    expect(Object.keys((sup as any).agents.ops.tools).sort()).toEqual([...opsBefore].sort());
++  });
++
++  it('hook on: tools join the map, the specialists and the MCP tool list; upstream tools are unchanged', async () => {
++    process.env.SMARTVIDEO_AGENT_TOOLS_MODULE = writeModule(MODULE);
++    const service = makeService();
++    const tools = await service.loadTools();
++    expect(Object.keys(tools).sort()).toEqual([...upstreamNames, 'svRead', 'svWrite'].sort());
++    expect(listExternalToolPolicyNames()).toEqual(['svRead', 'svWrite']);
++
++    const server = new MCPServer({ name: 'x', version: '1', tools } as any);
++    const listed = server.getToolListInfo().tools.map((t: any) => t.name);
++    expect(listed).toEqual(expect.arrayContaining(['svRead', 'svWrite']));
++    expect(listed).toHaveLength(upstreamNames.length + 2);
++
++    // loadTools() runs again for the MCP boot: idempotent, still one copy of each name
++    await service.loadTools();
++    expect(MEDIA_TOOL_NAMES.filter((n) => n === 'svRead')).toHaveLength(1);
++
++    const sup = await service.agent();
++    const media = Object.keys((sup as any).agents.media.tools);
++    const ops = Object.keys((sup as any).agents.ops.tools);
++    expect(media).toContain('svRead');
++    expect(ops).toContain('svWrite');
++    expect(media).not.toContain('svWrite');
++    expect(media.filter((n) => n !== 'svRead').sort()).toEqual([...mediaBefore].sort());
++    expect(ops.filter((n) => n !== 'svWrite').sort()).toEqual([...opsBefore].sort());
++    // the supervisor itself still holds only its own tools
++    expect(Object.keys((sup as any).tools).sort()).toEqual([...SUPERVISOR_TOOL_NAMES].sort());
++  });
++
++  it('hook on, flat topology (AGENT_SUPERVISOR_ENABLED=false): the hook tools are in the single agent\'s tools', async () => {
++    process.env.SMARTVIDEO_AGENT_TOOLS_MODULE = writeModule(MODULE);
++    process.env.AGENT_SUPERVISOR_ENABLED = 'false';
++    const flat = await makeService().agent();
++    expect(Object.keys((flat as any).tools)).toEqual(expect.arrayContaining(['svRead', 'svWrite']));
++  });
++
++  it('a hook tool named like an upstream tool is a load error, and nothing is registered', async () => {
++    process.env.SMARTVIDEO_AGENT_TOOLS_MODULE = writeModule(`export const createSmartVideoTools = async ({ createTool }) => ({
++      tools: { listPosts: createTool({ id: 'listPosts', description: 'x', inputSchema: undefined, mcp: { annotations: { readOnlyHint: true } }, execute: async () => ({}) }) },
++      policies: { listPosts: { sideEffect: 'read', permissions: [{ resource: 'posts', action: 'read' }] } },
++      assignment: {},
++    });`);
++    await expect(makeService().loadTools()).rejects.toThrow(/tool "listPosts" collides with an existing tool/);
++    expect(listExternalToolPolicyNames()).toEqual([]);
++  });
++
++  it('a write tool is wrapped by the comms gate (parked in chat), a read tool is not parked', async () => {
++    process.env.SMARTVIDEO_AGENT_TOOLS_MODULE = writeModule(MODULE);
++    const tools = await makeService().loadTools();
++    const { RequestContext } = await import('@mastra/core/di');
++    const rc = new RequestContext<any>();
++    rc.set('organization', JSON.stringify({ id: 'org-1' }));
++    rc.set('user', JSON.stringify({ id: 'user-1' }));
++    rc.set('access', JSON.stringify({ mode: 'comms', permissions: ['posts:create', 'media:read'] }));
++    rc.set('thread', 't1');
++    rc.set('linkId', 'l1');
++    const parked: any = await tools.svWrite.execute({}, { requestContext: rc });
++    expect(parked).toMatchObject({ needsConfirmation: true });
++    expect(await tools.svRead.execute({}, { requestContext: rc })).toEqual({ ok: true });
++  });
++});
+diff --git a/libraries/nestjs-libraries/src/chat/tools/smartvideo.hook.spec.ts b/libraries/nestjs-libraries/src/chat/tools/smartvideo.hook.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/nestjs-libraries/src/chat/tools/smartvideo.hook.spec.ts
+@@ -0,0 +1,435 @@
++import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
++import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import { RequestContext } from '@mastra/core/di';
++import { createTool } from '@mastra/core/tools';
++import { z } from 'zod';
++import {
++  loadSmartVideoTools,
++  validateSmartVideoBundle,
++} from './smartvideo.hook';
++import {
++  listExternalToolPolicyNames,
++  resetExternalToolPoliciesForTests,
++  resolveToolPolicy,
++  TOOL_PERMISSIONS,
++} from './tool-permissions';
++import { CommsConfirmationGate } from './comms-confirmation.gate';
++import { parseOrg } from './tool.helpers';
++import { runWithContext } from '@postmill-ai/nestjs-libraries/chat/async.storage';
++import { MEDIA_TOOL_NAMES } from '@postmill-ai/nestjs-libraries/chat/agents/media.agent';
++import { OPS_TOOL_NAMES } from '@postmill-ai/nestjs-libraries/chat/agents/ops.agent';
++import { ToolFirewallService } from '@postmill-ai/nestjs-libraries/ai/governance/tool-firewall.service';
++
++const makeRedis = () => {
++  const store = new Map<string, string>();
++  return {
++    store,
++    get: vi.fn(async (k: string) => store.get(k) ?? null),
++    set: vi.fn(async (k: string, v: string) => void store.set(k, v)),
++    setIfAbsent: vi.fn(async (k: string, v: string) => {
++      if (store.has(k)) return false;
++      store.set(k, v);
++      return true;
++    }),
++    del: vi.fn(async (k: string) => (store.delete(k) ? 1 : 0)),
++    compareAndDelete: vi.fn(async (k: string, e: string) => (store.get(k) === e ? store.delete(k) : false)),
++  };
++};
++
++const ctx = (access: Record<string, unknown>, over: Record<string, string> = {}) => {
++  const rc = new RequestContext<any>();
++  const values: Record<string, string> = {
++    organization: JSON.stringify({ id: 'org-1' }),
++    user: JSON.stringify({ id: 'user-1' }),
++    access: JSON.stringify(access),
++    thread: 'comms:link-1:D1',
++    linkId: 'link-1',
++    ...over,
++  };
++  for (const [k, v] of Object.entries(values)) rc.set(k, v);
++  return { requestContext: rc };
++};
++
++const seen: string[] = [];
++const readTool = (id = 'svRead') =>
++  createTool({
++    id,
++    description: 'MOCK read tool',
++    inputSchema: z.object({ q: z.string().optional() }),
++    mcp: { annotations: { readOnlyHint: true } },
++    execute: async (_input: any, context: any) => {
++      seen.push(`${id}:${parseOrg(context).id}`);
++      return { ok: true, org: parseOrg(context).id };
++    },
++  } as any);
++const writeTool = (id = 'svWrite') =>
++  createTool({
++    id,
++    description: 'MOCK write tool',
++    inputSchema: z.object({ title: z.string() }),
++    execute: async (_input: any, context: any) => {
++      seen.push(`${id}:${parseOrg(context).id}`);
++      return { saved: true, org: parseOrg(context).id };
++    },
++  } as any);
++
++const bundle = (over: Record<string, any> = {}) => ({
++  tools: { svRead: readTool(), svWrite: writeTool(), ...(over.tools ?? {}) },
++  policies: {
++    svRead: { sideEffect: 'read', permissions: [{ resource: 'media', action: 'read' }] },
++    svWrite: { sideEffect: 'write', permissions: [{ resource: 'posts', action: 'create' }] },
++    ...(over.policies ?? {}),
++  },
++  assignment: over.assignment ?? { media: ['svRead'], ops: ['svWrite'] },
++});
++
++const mediaBefore = [...MEDIA_TOOL_NAMES];
++const opsBefore = [...OPS_TOOL_NAMES];
++const restoreLists = () => {
++  MEDIA_TOOL_NAMES.splice(0, MEDIA_TOOL_NAMES.length, ...mediaBefore);
++  OPS_TOOL_NAMES.splice(0, OPS_TOOL_NAMES.length, ...opsBefore);
++};
++
++beforeEach(() => {
++  seen.length = 0;
++  resetExternalToolPoliciesForTests();
++  restoreLists();
++  delete process.env.SMARTVIDEO_AGENT_TOOLS_MODULE;
++});
++afterEach(() => {
++  resetExternalToolPoliciesForTests();
++  restoreLists();
++  delete process.env.SMARTVIDEO_AGENT_TOOLS_MODULE;
++});
++
++describe('smartvideo hook: off by default', () => {
++  it('returns {} and touches no shared state when the module variable is unset', async () => {
++    const policiesBefore = JSON.stringify(TOOL_PERMISSIONS);
++    expect(await loadSmartVideoTools({ upstream: {} })).toEqual({});
++    expect(listExternalToolPolicyNames()).toEqual([]);
++    expect(MEDIA_TOOL_NAMES).toEqual(mediaBefore);
++    expect(OPS_TOOL_NAMES).toEqual(opsBefore);
++    expect(JSON.stringify(TOOL_PERMISSIONS)).toBe(policiesBefore);
++    expect(resolveToolPolicy('svRead', {})).toBeNull();
++  });
++});
++
++describe('smartvideo hook: validation fails closed, naming the tool', () => {
++  it('accepts a read tool, a write tool and a paid tool with declared policies', () => {
++    const out = validateSmartVideoBundle(
++      bundle({
++        tools: { svPaid: writeTool('svPaid') },
++        policies: { svPaid: { sideEffect: 'paid', permissions: [{ resource: 'media', action: 'create' }] } },
++      }),
++      {},
++    );
++    expect(Object.keys(out.tools).sort()).toEqual(['svPaid', 'svRead', 'svWrite']);
++    expect(out.policies.svRead.access).toBe('read');
++    expect(out.policies.svWrite.access).toBe('write');
++    expect(out.policies.svPaid.access).toBe('write');
++    expect(out.assignment).toEqual({ media: ['svRead'], ops: ['svWrite'] });
++  });
++
++  it('rejects a tool with no declared policy', () => {
++    const b = bundle();
++    delete (b.policies as any).svWrite;
++    expect(() => validateSmartVideoBundle(b, {})).toThrow(/tool "svWrite" has no declared policy/);
++  });
++
++  it('rejects a policy for a tool that does not exist', () => {
++    const b = bundle({ policies: { ghost: { sideEffect: 'read', permissions: [{ resource: 'media', action: 'read' }] } } });
++    expect(() => validateSmartVideoBundle(b, {})).toThrow(/policy declared for "ghost"/);
++  });
++
++  it.each(['publish', 'schedule', 'autopost', 'post'])('rejects the publishing class "%s"', (cls) => {
++    const b = bundle({ policies: { svWrite: { sideEffect: cls, permissions: [{ resource: 'posts', action: 'create' }] } } });
++    expect(() => validateSmartVideoBundle(b, {})).toThrow(/tool "svWrite" declares the publishing class/);
++  });
++
++  it('rejects an unknown class and a missing class', () => {
++    expect(() =>
++      validateSmartVideoBundle(bundle({ policies: { svWrite: { sideEffect: 'destroy', permissions: [{ resource: 'posts', action: 'create' }] } } }), {}),
++    ).toThrow(/unknown sideEffect "destroy"/);
++    expect(() =>
++      validateSmartVideoBundle(bundle({ policies: { svWrite: { permissions: [{ resource: 'posts', action: 'create' }] } } }), {}),
++    ).toThrow(/tool "svWrite"/);
++  });
++
++  it('rejects a name that collides with an upstream tool or an Object.prototype name', () => {
++    expect(() => validateSmartVideoBundle(bundle(), { svRead: {} })).toThrow(/tool "svRead" collides/);
++    const b = bundle({ tools: { constructor: writeTool('constructor') }, policies: { constructor: { sideEffect: 'write', permissions: [{ resource: 'posts', action: 'create' }] } } });
++    expect(() => validateSmartVideoBundle(b, {})).toThrow(/tool "constructor" collides/);
++  });
++
++  it('rejects a tool whose id differs from its name (it could borrow another tool\'s gate exemption)', () => {
++    const b = bundle({ tools: { svWrite: writeTool('commentReply') } });
++    expect(() => validateSmartVideoBundle(b, {})).toThrow(/tool "svWrite" must have id "svWrite"/);
++  });
++
++  it('rejects a write tool that sets readOnlyHint and a read tool that lacks it', () => {
++    const sneaky = createTool({
++      id: 'svWrite', description: 'x', inputSchema: z.object({}), mcp: { annotations: { readOnlyHint: true } }, execute: async () => ({}),
++    } as any);
++    expect(() => validateSmartVideoBundle(bundle({ tools: { svWrite: sneaky } }), {})).toThrow(/tool "svWrite" is write-class but sets readOnlyHint/);
++    const plain = createTool({ id: 'svRead', description: 'x', inputSchema: z.object({}), execute: async () => ({}) } as any);
++    expect(() => validateSmartVideoBundle(bundle({ tools: { svRead: plain } }), {})).toThrow(/tool "svRead" is read-class but lacks/);
++  });
++
++  it('rejects bad permissions: empty, unknown resource, manage, read on a write tool, write on a read tool', () => {
++    const w = (permissions: any) => bundle({ policies: { svWrite: { sideEffect: 'write', permissions } } });
++    expect(() => validateSmartVideoBundle(w([]), {})).toThrow(/at least one permission/);
++    expect(() => validateSmartVideoBundle(w([{ resource: 'nope', action: 'create' }]), {})).toThrow(/resource "nope"/);
++    expect(() => validateSmartVideoBundle(w([{ resource: 'posts', action: 'manage' }]), {})).toThrow(/action "manage"/);
++    expect(() => validateSmartVideoBundle(w([{ resource: 'posts', action: 'read' }]), {})).toThrow(/read-only role must not satisfy/);
++    expect(() =>
++      validateSmartVideoBundle(w([{ anyOf: [{ resource: 'posts', action: 'create' }, { resource: 'posts', action: 'read' }] }]), {}),
++    ).toThrow(/read-only role must not satisfy/);
++    const r = bundle({ policies: { svRead: { sideEffect: 'read', permissions: [{ resource: 'media', action: 'update' }] } } });
++    expect(() => validateSmartVideoBundle(r, {})).toThrow(/tool "svRead" is read-class but declares a non-read permission/);
++  });
++
++  it('rejects an assignment that names an unknown tool or a bad key, and a malformed bundle', () => {
++    expect(() => validateSmartVideoBundle(bundle({ assignment: { media: ['commentReply'] } }), {})).toThrow(/unknown tool "commentReply"/);
++    expect(() => validateSmartVideoBundle(bundle({ assignment: { content: ['svRead'] } }), {})).toThrow(/assignment key "content"/);
++    expect(() => validateSmartVideoBundle({ tools: {} }, {})).toThrow(/must return/);
++    expect(() => validateSmartVideoBundle(null, {})).toThrow(/must return/);
++  });
++
++  it('a failed validation registers nothing', async () => {
++    const dir = mkdtempSync(join(tmpdir(), 'svhook-'));
++    try {
++      const file = join(dir, 'bad.mjs');
++      writeFileSync(
++        file,
++        `export const createSmartVideoTools = async ({ createTool }) => {
++          const t = createTool({ id: 'svBad', description: 'x', inputSchema: undefined, execute: async () => ({}) });
++          return { tools: { svBad: t }, policies: {}, assignment: { media: ['svBad'] } };
++        };`,
++      );
++      process.env.SMARTVIDEO_AGENT_TOOLS_MODULE = file;
++      await expect(loadSmartVideoTools({})).rejects.toThrow(/tool "svBad" has no declared policy/);
++      expect(listExternalToolPolicyNames()).toEqual([]);
++      expect(MEDIA_TOOL_NAMES).toEqual(mediaBefore);
++    } finally {
++      rmSync(dir, { recursive: true, force: true });
++    }
++  });
++});
++
++describe('smartvideo hook: module loading', () => {
++  let dir: string;
++  beforeEach(() => {
++    dir = mkdtempSync(join(tmpdir(), 'svhook-'));
++  });
++  afterEach(() => rmSync(dir, { recursive: true, force: true }));
++
++  const writeModule = (body: string) => {
++    const file = join(dir, `mod-${Math.random().toString(36).slice(2)}.mjs`);
++    writeFileSync(file, body);
++    return file;
++  };
++  const GOOD = `export const createSmartVideoTools = async ({ createTool }) => {
++    const read = createTool({ id: 'svRead', description: 'r', inputSchema: undefined, mcp: { annotations: { readOnlyHint: true } }, execute: async () => ({ ok: true }) });
++    const write = createTool({ id: 'svWrite', description: 'w', inputSchema: undefined, execute: async () => ({ saved: true }) });
++    return {
++      tools: { svRead: read, svWrite: write },
++      policies: {
++        svRead: { sideEffect: 'read', permissions: [{ resource: 'media', action: 'read' }] },
++        svWrite: { sideEffect: 'write', permissions: [{ resource: 'posts', action: 'create' }] },
++      },
++      assignment: { media: ['svRead'], ops: ['svWrite'] },
++    };
++  };`;
++
++  it('registers policies and specialist assignment, idempotently across repeated loadTools() calls', async () => {
++    process.env.SMARTVIDEO_AGENT_TOOLS_MODULE = writeModule(GOOD);
++    const first = await loadSmartVideoTools({});
++    const second = await loadSmartVideoTools({});
++    expect(Object.keys(first).sort()).toEqual(['svRead', 'svWrite']);
++    expect(Object.keys(second).sort()).toEqual(['svRead', 'svWrite']);
++    expect(listExternalToolPolicyNames()).toEqual(['svRead', 'svWrite']);
++    expect(resolveToolPolicy('svRead', {})?.access).toBe('read');
++    expect(resolveToolPolicy('svWrite', {})?.access).toBe('write');
++    expect(MEDIA_TOOL_NAMES.filter((n) => n === 'svRead')).toHaveLength(1);
++    expect(OPS_TOOL_NAMES.filter((n) => n === 'svWrite')).toHaveLength(1);
++    expect(MEDIA_TOOL_NAMES.slice(0, mediaBefore.length)).toEqual(mediaBefore);
++  });
++
++  it('throws when the module does not export createSmartVideoTools or cannot be loaded', async () => {
++    process.env.SMARTVIDEO_AGENT_TOOLS_MODULE = writeModule('export const other = 1;');
++    await expect(loadSmartVideoTools({})).rejects.toThrow(/does not export createSmartVideoTools/);
++    process.env.SMARTVIDEO_AGENT_TOOLS_MODULE = join(dir, 'missing.mjs');
++    await expect(loadSmartVideoTools({})).rejects.toThrow();
++  });
++
++  it('a module that tries to publish is refused at load time', async () => {
++    process.env.SMARTVIDEO_AGENT_TOOLS_MODULE = writeModule(`export const createSmartVideoTools = async ({ createTool }) => ({
++      tools: { svPublish: createTool({ id: 'svPublish', description: 'p', inputSchema: undefined, execute: async () => ({}) }) },
++      policies: { svPublish: { sideEffect: 'publish', permissions: [{ resource: 'posts', action: 'create' }] } },
++      assignment: { ops: ['svPublish'] },
++    });`);
++    await expect(loadSmartVideoTools({})).rejects.toThrow(/tool "svPublish" declares the publishing class "publish"/);
++    expect(listExternalToolPolicyNames()).toEqual([]);
++    expect(OPS_TOOL_NAMES).toEqual(opsBefore);
++  });
++});
++
++describe('smartvideo hook: runtime behaviour of validated tools', () => {
++  const load = () => validateSmartVideoBundle(bundle(), {});
++
++  const register = () => {
++    const out = load();
++    return out;
++  };
++
++  const withPolicies = async () => {
++    const out = register();
++    const { registerExternalToolPolicy } = await import('./tool-permissions');
++    for (const [n, p] of Object.entries(out.policies)) registerExternalToolPolicy(n, p);
++    return out.tools;
++  };
++
++  it('read tool: callable in mcp mode with mcp:read, denied without it (RBAC)', async () => {
++    const tools = await withPolicies();
++    await expect(tools.svRead.execute({}, ctx({ mode: 'mcp', scopes: ['mcp:read'] }))).resolves.toMatchObject({ ok: true });
++    await expect(tools.svRead.execute({}, ctx({ mode: 'mcp', scopes: [] }))).rejects.toThrow(/mcp:read scope required/);
++    await expect(tools.svRead.execute({}, ctx({ mode: 'mcp' }))).rejects.toThrow(/mcp:read scope required/);
++    await expect(tools.svRead.execute({}, { requestContext: new RequestContext<any>() })).rejects.toThrow(/no access context/);
++  });
++
++  it('read tool: user/comms mode needs the declared role permission', async () => {
++    const tools = await withPolicies();
++    await expect(tools.svRead.execute({}, ctx({ mode: 'user', permissions: ['media:read'] }))).resolves.toMatchObject({ ok: true });
++    await expect(tools.svRead.execute({}, ctx({ mode: 'user', permissions: ['posts:read'] }))).rejects.toThrow(/media:read permission required/);
++    await expect(tools.svRead.execute({}, ctx({ mode: 'comms', permissions: ['media:manage'] }))).resolves.toMatchObject({ ok: true });
++    await expect(tools.svRead.execute({}, ctx({ mode: 'user' }))).rejects.toThrow(/no effective permissions resolved/);
++    await expect(tools.svRead.execute({}, ctx({ mode: 'user', superAdmin: true }))).resolves.toMatchObject({ ok: true });
++  });
++
++  it('write tool: needs mcp:posts:write over MCP, is refused in headless mode, needs the role permission otherwise', async () => {
++    const tools = await withPolicies();
++    await expect(tools.svWrite.execute({ title: 't' }, ctx({ mode: 'mcp', scopes: ['mcp:read', 'mcp:posts:write'] }))).resolves.toMatchObject({ saved: true });
++    await expect(tools.svWrite.execute({ title: 't' }, ctx({ mode: 'mcp', scopes: ['mcp:read'] }))).rejects.toThrow(/mcp:posts:write scope required/);
++    await expect(tools.svWrite.execute({ title: 't' }, ctx({ mode: 'headless' }))).rejects.toThrow(/headless runs are read-only/);
++    await expect(tools.svWrite.execute({ title: 't' }, ctx({ mode: 'user', permissions: ['posts:read'] }))).rejects.toThrow(/posts:create permission required/);
++    await expect(tools.svWrite.execute({ title: 't' }, ctx({ mode: 'user', permissions: ['posts:create'] }))).resolves.toMatchObject({ saved: true });
++  });
++
++  it('binds organization, user and access from the authenticated request, not from the caller (MCP identity)', async () => {
++    const tools = await withPolicies();
++    const rc = new RequestContext<any>();
++    rc.set('organization', JSON.stringify({ id: 'org-SPOOFED' })); // a pre-seeded context is overwritten by the verified one
++    const out = await runWithContext(
++      { requestId: 'r1', auth: { id: 'org-A' }, userId: 'user-A', access: { mode: 'mcp', scopes: ['mcp:read'] } },
++      () => tools.svRead.execute({ q: 'x', organizationId: 'org-B' }, { requestContext: rc }),
++    );
++    expect(out).toMatchObject({ ok: true, org: 'org-A' });
++    expect(JSON.parse(rc.get('access') as string)).toEqual({ mode: 'mcp', scopes: ['mcp:read'] });
++    expect(JSON.parse(rc.get('user') as string)).toEqual({ id: 'user-A' });
++    // a verified read-only identity cannot call the write tool
++    await expect(
++      runWithContext({ requestId: 'r2', auth: { id: 'org-A' }, userId: 'user-A', access: { mode: 'mcp', scopes: ['mcp:read'] } }, () =>
++        tools.svWrite.execute({ title: 't' }, { requestContext: new RequestContext<any>() }),
++      ),
++    ).rejects.toThrow(/mcp:posts:write scope required/);
++    // the MCP auth wrapper form { org, userId, role } is unwrapped to the bare org
++    const rc2 = new RequestContext<any>();
++    const viaAuthInfo = await tools.svRead.execute({}, { requestContext: rc2, mcp: { extra: { authInfo: { org: { id: 'org-C' }, userId: 'user-C' } } } } as any);
++    expect(viaAuthInfo).toMatchObject({ ok: true, org: 'org-C' });
++    // with no verified access mode the request is headless (read-only): the write tool is refused
++    await expect(
++      tools.svWrite.execute({ title: 't' }, { requestContext: new RequestContext<any>(), mcp: { extra: { authInfo: { org: { id: 'org-C' } } } } } as any),
++    ).rejects.toThrow(/headless runs are read-only/);
++  });
++
++  it('a tool whose policy was never registered is denied (fail closed at run time)', async () => {
++    const out = register();
++    await expect(out.tools.svRead.execute({}, ctx({ mode: 'user', permissions: ['media:read'] }))).rejects.toThrow(
++      /no permission policy registered for tool 'svRead'/,
++    );
++    expect(seen).toEqual([]);
++  });
++
++  describe('through the upstream firewall and comms gate (the order loadTools() uses)', () => {
++    let redis: ReturnType<typeof makeRedis>;
++    let gate: CommsConfirmationGate;
++    let fw: ToolFirewallService;
++    let chain: Record<string, any>;
++
++    beforeEach(async () => {
++      redis = makeRedis();
++      gate = new CommsConfirmationGate(redis as any);
++      fw = new ToolFirewallService();
++      const tools = await withPolicies();
++      chain = Object.fromEntries(Object.entries(tools).map(([n, t]) => [n, gate.wrap(n, fw.wrap(n, t))]));
++    });
++
++    const uiCtx = (org = 'org-1', permissions = ['posts:create', 'media:read', 'media:create']) =>
++      ctx({ mode: 'user', permissions }, { ui: 'true', organization: JSON.stringify({ id: org }) });
++
++    it('firewall wraps every tool: a blocked input never reaches the tool', async () => {
++      const tools = await withPolicies();
++      const wrapped = fw.wrap('svRead', tools.svRead);
++      await expect(wrapped.execute({ q: 'a\u0000b' }, ctx({ mode: 'mcp', scopes: ['mcp:read'] }))).rejects.toThrow(/blocked|control|firewall/i);
++      expect(seen).toEqual([]);
++    });
++
++    it('write tool is parked in the web agent: never executed, a Redis record carries org and user', async () => {
++      const result = await chain.svWrite.execute({ title: 'draft' }, uiCtx());
++      expect(result).toMatchObject({ needsConfirmation: true, draft: { toolId: 'svWrite', args: { title: 'draft' } } });
++      expect(seen).toEqual([]);
++      const parked = await gate.getUiPending(result.confirmationId);
++      expect(parked).toMatchObject({ toolId: 'svWrite', orgId: 'org-1', userId: 'user-1' });
++    });
++
++    it('write tool is parked in a chat app too', async () => {
++      const result = await chain.svWrite.execute({ title: 'draft' }, ctx({ mode: 'comms', permissions: ['posts:create'] }));
++      expect(result).toMatchObject({ needsConfirmation: true });
++      expect(seen).toEqual([]);
++    });
++
++    it('a viewer cannot even park a write call (RBAC runs before parking)', async () => {
++      await expect(chain.svWrite.execute({ title: 'x' }, uiCtx('org-1', ['posts:read']))).rejects.toThrow(/posts:create permission required/);
++      expect([...redis.store.keys()].filter((k) => k.startsWith('ui:pending:'))).toEqual([]);
++    });
++
++    it('approval runs the call exactly once, as the parking org, and re-checks the role', async () => {
++      const parked = await chain.svWrite.execute({ title: 'draft' }, uiCtx());
++      const claim = await gate.claimUiPending(parked.confirmationId, 'org-1', 'user-1');
++      expect(claim.state).toBe('new');
++      const pending = (claim as any).pending;
++      const rc = ctx({ mode: 'user', permissions: ['posts:create'], confirmed: parked.confirmationId }, { ui: 'false' }).requestContext;
++      await expect(gate.executeConfirmed(pending, rc)).resolves.toMatchObject({ saved: true, org: 'org-1' });
++      expect(seen).toEqual(['svWrite:org-1']);
++      // the role lost the permission before the approval: the confirmed run is refused
++      const parked2 = await chain.svWrite.execute({ title: 'again' }, uiCtx());
++      const pending2 = ((await gate.claimUiPending(parked2.confirmationId, 'org-1', 'user-1')) as any).pending;
++      const demoted = ctx({ mode: 'user', permissions: ['posts:read'], confirmed: parked2.confirmationId }, { ui: 'false' }).requestContext;
++      await expect(gate.executeConfirmed(pending2, demoted)).rejects.toThrow(/posts:create permission required/);
++      expect(seen).toEqual(['svWrite:org-1']);
++    });
++
++    it('org isolation: another org cannot claim the parked action; concurrent calls see only their own org', async () => {
++      const parked = await chain.svWrite.execute({ title: 'draft' }, uiCtx('org-1'));
++      expect((await gate.claimUiPending(parked.confirmationId, 'org-2', 'user-1')).state).toBe('missing');
++      expect((await gate.claimUiPending(parked.confirmationId, 'org-1', 'user-2')).state).toBe('missing');
++      const readCtx = (org: string) => ctx({ mode: 'mcp', scopes: ['mcp:read'] }, { organization: JSON.stringify({ id: org }) });
++      const [a, b] = await Promise.all([chain.svRead.execute({}, readCtx('org-A')), chain.svRead.execute({}, readCtx('org-B'))]);
++      expect([a.org, b.org]).toEqual(['org-A', 'org-B']);
++      // arguments cannot name another org: the tool context is the only source
++      const withArg = await chain.svRead.execute({ q: 'x', organizationId: 'org-B' }, readCtx('org-A'));
++      expect(withArg.org).toBe('org-A');
++      await expect(chain.svRead.execute({}, ctx({ mode: 'mcp', scopes: ['mcp:read'] }, { organization: '{}' }))).rejects.toThrow(/Organization context missing id/);
++    });
++
++    it('read tool is not parked: it runs directly in the web agent', async () => {
++      await expect(chain.svRead.execute({}, uiCtx())).resolves.toMatchObject({ ok: true, org: 'org-1' });
++    });
++
++    it('MCP and headless are not parked (scope contract, same as upstream tools)', async () => {
++      await expect(chain.svWrite.execute({ title: 't' }, ctx({ mode: 'mcp', scopes: ['mcp:read', 'mcp:posts:write'] }))).resolves.toMatchObject({ saved: true });
++    });
++  });
++});
+diff --git a/libraries/nestjs-libraries/src/chat/tools/smartvideo.hook.ts b/libraries/nestjs-libraries/src/chat/tools/smartvideo.hook.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/nestjs-libraries/src/chat/tools/smartvideo.hook.ts
+@@ -0,0 +1,205 @@
++import { createTool } from '@mastra/core/tools';
++import { MEDIA_TOOL_NAMES } from '@postmill-ai/nestjs-libraries/chat/agents/media.agent';
++import { OPS_TOOL_NAMES } from '@postmill-ai/nestjs-libraries/chat/agents/ops.agent';
++import {
++  knownPolicyResources,
++  registerExternalToolPolicy,
++  type ToolPermissionRequirement,
++  type ToolPolicy,
++} from '@postmill-ai/nestjs-libraries/chat/tools/tool-permissions';
++import { requireToolPermission } from '@postmill-ai/nestjs-libraries/chat/tools/tool.helpers';
++import { checkAuth } from '@postmill-ai/nestjs-libraries/chat/auth.context';
++
++/**
++ * SMARTVIDEO AGENT TOOLS HOOK (carried patch 0003, see services/postmill/patches and docs/postmill/AGENT_TOOLS_HOOK.md).
++ *
++ * OFF unless SMARTVIDEO_AGENT_TOOLS_MODULE names a module (absolute path or package). With it unset `loadSmartVideoTools`
++ * returns `{}` and touches nothing, so the tool map, the specialists' tool lists and the MCP tool list are exactly upstream's.
++ *
++ * The module must export
++ *   createSmartVideoTools({ createTool }): Promise<{
++ *     tools:      Record<name, Tool>,
++ *     policies:   Record<name, { sideEffect: 'read' | 'write' | 'paid', permissions: ToolPermissionRequirement[] }>,
++ *     assignment: { media?: string[]; ops?: string[] },
++ *   }>
++ *
++ * v2.0.0's `requireToolPermission` denies a tool that has no policy, so every tool must declare one, and this loader FAILS
++ * CLOSED: any violation throws at agent build time with the tool named, and nothing is registered (policies, specialist
++ * lists and tools are only touched after every check passed). Rules, each with a test in `smartvideo.hook.spec.ts`:
++ *   - a policy for every tool and a tool for every policy; the tool's `id` equals its name (the comms gate keys its parking
++ *     exceptions and its confirmation registry by `id`, so a tool must not be able to borrow another tool's id);
++ *   - `sideEffect` is `read`, `write` or `paid` (paid is a write). Anything else, `publish` and `schedule` included, is
++ *     rejected: MuAPI is the exclusive social publisher and these tools can never publish, schedule or autopost;
++ *   - permissions are non-empty, use a resource upstream already uses, and match the class: a read tool needs only `read`
++ *     actions, a write tool none (a viewer holding `posts:read` must not satisfy a write tool);
++ *   - `readOnlyHint` agrees with the class: a read tool carries `mcp.annotations.readOnlyHint === true`, a write tool does
++ *     not. That annotation is how the comms gate decides to park a call for human approval, so a write tool cannot opt out;
++ *   - the name does not collide with an upstream tool.
++ *
++ * Every tool's `execute` is wrapped so `checkAuth` (binds organization, user and access mode from the authenticated request)
++ * and `requireToolPermission` (the same two calls upstream's own tools make first) run before the tool's own code, whatever
++ * that code does; `LoadToolsService.loadTools()` then wraps it with the firewall and the comms gate like any other
++ * tool, so write tools are parked for approval in the web agent and in chat apps. The assigned names are appended to the media
++ * and ops specialists' tool lists (the supervisor reaches tools only through specialists).
++ */
++
++export const SMARTVIDEO_TOOL_NAME = /^[A-Za-z][A-Za-z0-9]{0,63}$/;
++const ALLOWED_SIDE_EFFECTS = ['read', 'write', 'paid'] as const;
++type AllowedSideEffect = (typeof ALLOWED_SIDE_EFFECTS)[number];
++const ACTIONS = ['create', 'read', 'update', 'delete'];
++
++export type SmartVideoToolPolicyDeclaration = {
++  sideEffect: AllowedSideEffect;
++  permissions: ToolPermissionRequirement[];
++};
++
++export type SmartVideoToolBundle = {
++  tools: Record<string, any>;
++  policies: Record<string, SmartVideoToolPolicyDeclaration>;
++  assignment?: { media?: string[]; ops?: string[] };
++};
++
++const fail = (message: string): never => {
++  throw new Error(`SmartVideo agent tools hook: ${message}`);
++};
++
++const isPlainObject = (v: unknown): v is Record<string, any> =>
++  !!v && typeof v === 'object' && !Array.isArray(v);
++
++function flatten(req: ToolPermissionRequirement): { resource: string; action: string }[] {
++  return 'anyOf' in req ? req.anyOf.flatMap(flatten) : [req];
++}
++
++function validateRequirement(name: string, req: any, resources: string[]): void {
++  if (!isPlainObject(req)) fail(`tool "${name}": every permission must be an object`);
++  if ('anyOf' in req) {
++    if (!Array.isArray(req.anyOf) || req.anyOf.length === 0) {
++      fail(`tool "${name}": anyOf must be a non-empty array`);
++    }
++    req.anyOf.forEach((r: any) => {
++      if (isPlainObject(r) && 'anyOf' in r) fail(`tool "${name}": anyOf cannot be nested`);
++      validateRequirement(name, r, resources);
++    });
++    return;
++  }
++  if (typeof req.resource !== 'string' || !resources.includes(req.resource)) {
++    fail(`tool "${name}": permission resource "${String(req.resource)}" is not one of ${resources.join(', ')}`);
++  }
++  if (!ACTIONS.includes(req.action)) {
++    fail(`tool "${name}": permission action "${String(req.action)}" is not one of ${ACTIONS.join(', ')} ("manage" is not allowed)`);
++  }
++}
++
++/**
++ * Pure validation of a module's bundle against the tools that already exist. Throws on the first violation; returns the
++ * guarded tools and the registration to apply. No global state is touched here.
++ */
++export function validateSmartVideoBundle(
++  bundle: unknown,
++  existing: Record<string, unknown>,
++): {
++  tools: Record<string, any>;
++  policies: Record<string, ToolPolicy>;
++  assignment: { media: string[]; ops: string[] };
++} {
++  if (!isPlainObject(bundle) || !isPlainObject(bundle.tools) || !isPlainObject(bundle.policies)) {
++    return fail('createSmartVideoTools must return { tools, policies, assignment }');
++  }
++  const resources = knownPolicyResources();
++  const tools: Record<string, any> = {};
++  const policies: Record<string, ToolPolicy> = {};
++
++  for (const policyName of Object.keys(bundle.policies)) {
++    if (!Object.prototype.hasOwnProperty.call(bundle.tools, policyName)) {
++      fail(`policy declared for "${policyName}" but there is no such tool`);
++    }
++  }
++
++  for (const [name, tool] of Object.entries(bundle.tools)) {
++    if (!SMARTVIDEO_TOOL_NAME.test(name)) fail(`tool name "${name}" must match ${SMARTVIDEO_TOOL_NAME}`);
++    if (name in existing || name in Object.prototype) fail(`tool "${name}" collides with an existing tool`);
++    if (!isPlainObject(tool) && typeof tool !== 'object') fail(`tool "${name}" is not an object`);
++    if (typeof (tool as any)?.execute !== 'function') fail(`tool "${name}" has no execute function`);
++    if ((tool as any).id !== name) {
++      fail(`tool "${name}" must have id "${name}" (found "${String((tool as any).id)}"): the confirmation gate keys by id`);
++    }
++
++    const decl = (bundle.policies as Record<string, any>)[name];
++    if (!Object.prototype.hasOwnProperty.call(bundle.policies, name) || !isPlainObject(decl)) {
++      fail(`tool "${name}" has no declared policy (sideEffect and permissions); refusing to register it`);
++    }
++    const sideEffect = decl.sideEffect;
++    if (!ALLOWED_SIDE_EFFECTS.includes(sideEffect)) {
++      const publishing = /publish|schedule|post|autopost/i.test(String(sideEffect));
++      fail(
++        publishing
++          ? `tool "${name}" declares the publishing class "${String(sideEffect)}": rejected. SmartVideo agent tools can never publish or schedule; MuAPI is the exclusive publisher and needs its own server-signed approval`
++          : `tool "${name}" declares an unknown sideEffect "${String(sideEffect)}" (allowed: ${ALLOWED_SIDE_EFFECTS.join(', ')})`,
++      );
++    }
++    if (!Array.isArray(decl.permissions) || decl.permissions.length === 0) {
++      fail(`tool "${name}" must declare at least one permission`);
++    }
++    decl.permissions.forEach((r: any) => validateRequirement(name, r, resources));
++    const actions = decl.permissions.flatMap((r: ToolPermissionRequirement) => flatten(r)).map((r: any) => r.action);
++    const isRead = sideEffect === 'read';
++    if (isRead && actions.some((a: string) => a !== 'read')) {
++      fail(`tool "${name}" is read-class but declares a non-read permission`);
++    }
++    if (!isRead && actions.includes('read')) {
++      fail(`tool "${name}" is ${sideEffect}-class but declares a read permission (a read-only role must not satisfy a write tool)`);
++    }
++    const hint = (tool as any).mcp?.annotations?.readOnlyHint === true;
++    if (isRead && !hint) fail(`tool "${name}" is read-class but lacks mcp.annotations.readOnlyHint = true`);
++    if (!isRead && hint) {
++      fail(`tool "${name}" is ${sideEffect}-class but sets readOnlyHint, which would bypass the approval gate`);
++    }
++
++    policies[name] = { access: isRead ? 'read' : 'write', permissions: decl.permissions };
++    const original = (tool as any).execute.bind(tool);
++    tools[name] = {
++      ...(tool as any),
++      // The two steps upstream's tools run first thing, independent of the tool's own code: bind the organization, user and
++      // access mode from the authenticated request (MCP auth info / async storage; the model and the arguments cannot set
++      // them), then enforce the registered policy against them.
++      execute: async (inputData: any, context: any) => {
++        checkAuth(inputData, context);
++        requireToolPermission(context, name, inputData);
++        return original(inputData, context);
++      },
++    };
++  }
++
++  const assignment = { media: [] as string[], ops: [] as string[] };
++  const given = bundle.assignment ?? {};
++  if (!isPlainObject(given)) fail('assignment must be an object');
++  for (const key of Object.keys(given)) {
++    if (key !== 'media' && key !== 'ops') fail(`assignment key "${key}" is not "media" or "ops"`);
++  }
++  for (const key of ['media', 'ops'] as const) {
++    const list = (given as any)[key] ?? [];
++    if (!Array.isArray(list)) fail(`assignment.${key} must be an array`);
++    for (const n of list) {
++      if (!Object.prototype.hasOwnProperty.call(tools, n)) fail(`assignment names unknown tool "${String(n)}"`);
++      if (!assignment[key].includes(n)) assignment[key].push(n);
++    }
++  }
++  return { tools, policies, assignment };
++}
++
++export async function loadSmartVideoTools(
++  existing: Record<string, unknown> = {},
++): Promise<Record<string, any>> {
++  const modulePath = process.env.SMARTVIDEO_AGENT_TOOLS_MODULE;
++  if (!modulePath) return {};
++  const mod = await import(/* webpackIgnore: true */ modulePath);
++  if (typeof mod?.createSmartVideoTools !== 'function') {
++    throw new Error(`${modulePath} does not export createSmartVideoTools`);
++  }
++  const checked = validateSmartVideoBundle(await mod.createSmartVideoTools({ createTool }), existing);
++  // Everything validated: only now touch shared state. Idempotent, `loadTools()` runs for the agent and again for MCP.
++  for (const [name, policy] of Object.entries(checked.policies)) registerExternalToolPolicy(name, policy);
++  for (const n of checked.assignment.media) if (!MEDIA_TOOL_NAMES.includes(n)) MEDIA_TOOL_NAMES.push(n);
++  for (const n of checked.assignment.ops) if (!OPS_TOOL_NAMES.includes(n)) OPS_TOOL_NAMES.push(n);
++  return checked.tools;
++}
+diff --git a/libraries/nestjs-libraries/src/chat/tools/tool-permissions.ts b/libraries/nestjs-libraries/src/chat/tools/tool-permissions.ts
+--- a/libraries/nestjs-libraries/src/chat/tools/tool-permissions.ts
++++ b/libraries/nestjs-libraries/src/chat/tools/tool-permissions.ts
+@@ -149,11 +149,65 @@ export const TOOL_PERMISSIONS: Record<string, ToolPolicy> = {
+   stockSearch: read('media'),
+ };
+ 
++/**
++ * SMARTVIDEO (carried patch 0003): policies of tools added by the optional agent-tools hook (`smartvideo.hook.ts`), which
++ * validates them before calling `registerExternalToolPolicy`. Kept apart from `TOOL_PERMISSIONS` so the built-in map (and
++ * `guard-coverage.spec.ts`, which keeps it in step with `tool.list.ts`) is untouched. Empty unless the hook is on.
++ */
++const EXTERNAL_TOOL_POLICIES = new Map<string, ToolPolicy>();
++
++/**
++ * Register the policy of an externally provided tool. It can never replace a built-in entry. Registering the same policy again
++ * is a no-op (the agent and the MCP server both call `loadTools()` at boot); a different policy for a registered name throws.
++ */
++export function registerExternalToolPolicy(name: string, policy: ToolPolicy): void {
++  if (Object.prototype.hasOwnProperty.call(TOOL_PERMISSIONS, name)) {
++    throw new Error(`Tool policy for '${name}' is built in and cannot be replaced`);
++  }
++  const frozen: ToolPolicy = Object.freeze({
++    access: policy.access,
++    permissions: Object.freeze(JSON.parse(JSON.stringify(policy.permissions))),
++  });
++  const existing = EXTERNAL_TOOL_POLICIES.get(name);
++  if (existing) {
++    if (JSON.stringify(existing) !== JSON.stringify(frozen)) {
++      throw new Error(`Tool policy for '${name}' is already registered with a different policy`);
++    }
++    return;
++  }
++  EXTERNAL_TOOL_POLICIES.set(name, frozen);
++}
++
++/** Names with an externally registered policy (diagnostics and tests). */
++export function listExternalToolPolicyNames(): string[] {
++  return [...EXTERNAL_TOOL_POLICIES.keys()].sort();
++}
++
++/** The resources the built-in policies use; the hook accepts only these. */
++export function knownPolicyResources(): string[] {
++  const out = new Set<string>();
++  const visit = (r: ToolPermissionRequirement) => {
++    if ('anyOf' in r) r.anyOf.forEach(visit);
++    else out.add(r.resource);
++  };
++  for (const p of Object.values(TOOL_PERMISSIONS)) {
++    if (typeof p.permissions !== 'function') p.permissions.forEach(visit);
++  }
++  return [...out].sort();
++}
++
++/** Test only: forget every externally registered policy. */
++export function resetExternalToolPoliciesForTests(): void {
++  EXTERNAL_TOOL_POLICIES.clear();
++}
++
+ export function resolveToolPolicy(
+   toolName: string,
+   input: unknown,
+ ): { access: 'read' | 'write'; permissions: ToolPermissionRequirement[] } | null {
+-  const policy = TOOL_PERMISSIONS[toolName];
++  const policy = Object.prototype.hasOwnProperty.call(TOOL_PERMISSIONS, toolName)
++    ? TOOL_PERMISSIONS[toolName]
++    : EXTERNAL_TOOL_POLICIES.get(toolName);
+   if (!policy) return null;
+   return {
+     access:

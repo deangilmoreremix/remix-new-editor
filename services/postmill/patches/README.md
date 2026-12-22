@@ -1,10 +1,9 @@
 # SmartVideo patches on Postmill (carried outside `vendor/postmill`)
 
-> **PARTIAL SET. Do not mistake this for the finished v2.0.0 patch set.** The move from upstream v1.6.0 (`21505377`) to v2.0.0 (`28dbf3bc`) is in progress (see `docs/postmill/V2_MOVE_STATUS.md`). Slice B1 rebased the eight patches below onto pristine v2.0.0. The four that still carry v1.6.0 line numbers and semantics are parked, verbatim and **never applied**, in `pending-v2/`:
+> **PARTIAL SET. Do not mistake this for the finished v2.0.0 patch set.** The move from upstream v1.6.0 (`21505377`) to v2.0.0 (`28dbf3bc`) is in progress (see `docs/postmill/V2_MOVE_STATUS.md`). Slice B1 rebased the eight patches below onto pristine v2.0.0; slice B2a re-ported 0003 (below). The three that still carry v1.6.0 line numbers and semantics are parked, verbatim and **never applied**, in `pending-v2/`:
 >
 > | Parked in `pending-v2/` | Slice | Why it is not applied yet |
 > |---|---|---|
-> | `0003-smartvideo-agent-tools-hook.patch` | B2 | v2.0.0's fail-closed `requireToolPermission` denies any tool without a registered policy; the hook needs a policy-registration seam and a single-vs-double approval decision |
 > | `0009-smartvideo-bluesky-native.patch` | B2 | 28 hunks reject against the rewritten Bluesky adapter; the approved-Publish-Now guard must be re-ported to every write path (`deletePost`, comment replies) and security re-reviewed |
 > | `0006-smartvideo-seamless-login.patch` | B3 | 9 hunks reject in the auth controller/service/repository; must be re-validated against v2.0.0's email verification, browser-bound OAuth state and session revocation |
 > | `0007-smartvideo-smartsocial-brand.patch` | B3 | 3 hunks reject; the brand layer (`../brand/apply-brand.mjs`) fails on the removed `setup_intro_2` key and v2.0.0 has 58 more "Postmill" strings |
@@ -21,12 +20,13 @@
 | 2 | `0002-postmill-pgvector-qualified.patch` | pgvector references qualified with `extensions.`; no runtime DDL (the table comes from the reviewed migration). |
 | 3 | `0002-smartvideo-bulk-create-video-i18n.patch` | The 40 `designer_bulk_*` keys the dialog's `t('key','fallback')` calls use, added to the `en` catalog and (as the English text, for key parity) to the 15 other catalogs. v2.0.0's `i18n-guard.spec.ts` now fails on any used key missing from `en`; kept separate so `0002-...-output` stays limited to the dialog and the three `bulk-video/` files (bridge `patch.test.ts` asserts that). Sorts before `-output`; independent of it. |
 | 3b | `0002-smartvideo-bulk-create-video-output.patch` | Bulk Create dialog video output over the rendering bridge (`bulk-video/`); the Static PNG path stays the default and unchanged. Shared files are kept identical to `services/postmill/bridge/src` by `bridge/scripts/patchSync.mjs`. |
+| 3c | `0003-smartvideo-agent-tools-hook.patch` | Optional agent-tools hook, OFF unless `SMARTVIDEO_AGENT_TOOLS_MODULE` is set. Re-ported in B2a for v2.0.0's fail-closed tool permissions: each hook tool must declare a policy (`read`/`write`/`paid` class plus the permission it needs, registered through `registerExternalToolPolicy` in `tool-permissions.ts`), is guarded by `checkAuth` + `requireToolPermission`, wrapped by the firewall and the comms gate (write tools parked for approval), and a publishing class, a missing policy or a name collision is a load error. Contract: `docs/postmill/AGENT_TOOLS_HOOK.md`. |
 | 4 | `0004-smartvideo-frame-ancestors.patch` | `frame-ancestors` from `SMARTVIDEO_FRAME_ANCESTORS` (build time), `'none'` otherwise. |
 | 5 | `0005-smartvideo-scale-to-zero-schedules.patch` | With `SMARTVIDEO_SCALE_TO_ZERO=1`: no minutely/hourly Inngest jobs, event-driven media sweep from all three media-job creation paths. Depends on the gate module from 0001. |
 | 6 | `0008-smartvideo-channel-sync.patch` | MuAPI channel sync into `integrationList` (`/smartvideo/channels/sync`). |
 | 7 | `0010-smartvideo-calendar-share-switch.patch` | `SMARTVIDEO_CALENDAR_SHARE=1` switch; calendar sharing routes answer 404 unless set. |
 
-Numbering: existing numbers are kept so history and the muapi/bridge tests that name them stay valid (0002 has two files that sort `postmill` before `smartvideo`). The new switch is `0010`, not a reused or inserted number: it sorts after `0009` (reserved for the Bluesky patch that returns in B2), so adding 0003/0006/0007/0009 back later cannot change the order of what already applies. It touches only the two calendar-share controllers and a new file, so it is independent of 0009.
+Numbering: existing numbers are kept so history and the muapi/bridge tests that name them stay valid (0002 has two files that sort `postmill` before `smartvideo`). The new switch is `0010`, not a reused or inserted number: it sorts after `0009` (reserved for the Bluesky patch that returns in B2), so adding 0006/0007/0009 back later cannot change the order of what already applies. It touches only the two calendar-share controllers and a new file, so it is independent of 0009.
 
 Patches 0008 and 0002-bulk are kept in the `diff -ruN` / `diff --git` layouts that `muapi/test/channelsPatch.test.ts`, `bridge/test/channelSyncPatch.test.ts` and `bridge/scripts/patchSync.mjs` parse; do not regenerate them with another diff format.
 

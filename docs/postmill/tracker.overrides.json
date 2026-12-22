@@ -696,15 +696,20 @@
             "symbol": "createSmartVideoToolBundle"
           },
           {
-            "file": "services/postmill/patches/pending-v2/0003-smartvideo-agent-tools-hook.patch",
+            "file": "services/postmill/patches/0003-smartvideo-agent-tools-hook.patch",
             "symbol": "smartvideo.hook"
           }
         ],
         "tests": [
           "services/postmill/agent-tools/test/permissions.test.ts",
-          "services/postmill/agent-tools/test/publish.test.ts"
+          "services/postmill/agent-tools/test/publish.test.ts",
+          "services/postmill/hook/test/hook-patch.test.mjs"
         ],
-        "note": "14 tools behind a permission layer, unit-level. @mastra/core not installed so real createTool/commsGate/firewall never exercised; no composition root; no OpenAI agent run."
+        "evidence": [
+          "docs/postmill/AGENT_TOOLS_HOOK.md",
+          "docs/postmill/evidence/v2-b2a/README.md"
+        ],
+        "note": "14 tools behind a permission layer, unit-level. Hook (patch 0003) re-ported onto upstream v2.0.0 (slice B2a): off by default; fail-closed policy registration (read/write/paid + RBAC permission, publishing class and missing policy are load errors); firewall + comms gate + approval parking; vitest in the patched tree (36 hook specs, src/chat 641 tests), nest build, booted AppModule and live /mcp over HTTP with a MOCK module, local throwaway Postgres/Redis. Not run: the real SmartVideo tools module/composition root (host side; the bundle still lacks policies and includes a publish tool, so the hook would refuse it), a browser or approval card, a chat app, an LLM, Inngest."
       },
       "remix": {
         "status": "not-started"
