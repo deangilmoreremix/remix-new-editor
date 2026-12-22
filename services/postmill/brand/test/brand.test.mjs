@@ -103,7 +103,7 @@ test('PARTIAL SET (v2.0.0 slice B1): apply-patches.sh with SMARTVIDEO_SKIP_BRAND
     cpSync(join(root, 'vendor/postmill'), join(d, 'postmill'), { recursive: true })
     const r = spawnSync('bash', [join(here, '../../apply-patches.sh'), join(d, 'postmill')], { encoding: 'utf8', env: { ...process.env, SMARTVIDEO_SKIP_BRAND: '1' } })
     assert.equal(r.status, 0, r.stderr)
-    for (const p of ['0001-smartvideo-publish-gate', '0002-postmill-pgvector-qualified', '0002-smartvideo-bulk-create-video-output', '0004-smartvideo-frame-ancestors', '0005-smartvideo-scale-to-zero-schedules', '0008-smartvideo-channel-sync', '0010-smartvideo-calendar-share-switch']) assert.match(r.stdout, new RegExp(`applying ${p}\\.patch`))
+    for (const p of ['0001-smartvideo-publish-gate', '0002-postmill-pgvector-qualified', '0002-smartvideo-bulk-create-video-i18n', '0002-smartvideo-bulk-create-video-output', '0004-smartvideo-frame-ancestors', '0005-smartvideo-scale-to-zero-schedules', '0008-smartvideo-channel-sync', '0010-smartvideo-calendar-share-switch']) assert.match(r.stdout, new RegExp(`applying ${p}\\.patch`))
     assert.doesNotMatch(r.stdout, /offset|fuzz|FAILED|rej/i)
     assert.match(r.stderr, /PARTIAL patch set/)
     assert.match(r.stderr, /SMARTVIDEO_SKIP_BRAND=1: brand layer skipped/)
