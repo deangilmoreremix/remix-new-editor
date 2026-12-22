@@ -61,6 +61,9 @@ export const CASES = [
   { id: 'look-blur', label: 'look: blur 8', ...L({ ...N, blur: 8 }), ...baseLayer },
   { id: 'look-vignette', label: 'look: vignette 1', ...L({ ...N, vignette: 1 }), ...baseLayer },
   { id: 'look-overlay', label: 'look: color overlay', ...L({ ...N, overlay: { color: '#ff7a3d', opacity: 0.5 } }), ...baseLayer },
+  { id: 'look-stylize-rgb', label: 'look: stylize RGB split 0.6', ...L({ ...N, stylize: { kind: 'rgb-split', amount: 0.6 } }), ...baseLayer },
+  { id: 'look-stylize-scanlines', label: 'look: stylize scanlines 0.7', ...L({ ...N, stylize: { kind: 'scanlines', amount: 0.7 } }), ...baseLayer },
+  { id: 'look-stylize-pixelate', label: 'look: stylize pixelate 0.4', ...L({ ...N, stylize: { kind: 'pixelate', amount: 0.4 } }), ...baseLayer },
   { id: 'look-light-leak', label: 'look: light leak (frame 30 of 60)', ...L({ ...N, lightLeak: { seed: 3, hueShift: 0, strength: 0.8, startFrame: 0, durationInFrames: 60 } }), ...baseLayer, frame: 30 },
   { id: 'look-light-leak-hue', label: 'look: light leak, hue shift 180', ...L({ ...N, lightLeak: { seed: 7, hueShift: 180, strength: 0.8, startFrame: 0, durationInFrames: 60 } }), ...baseLayer, frame: 30 },
   // Slice export2 (FX-010): the same leak drawn by the official @remotion/effects lightLeak() (engine 'effects').

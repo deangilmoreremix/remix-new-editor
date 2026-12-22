@@ -22,9 +22,13 @@ import { strokeUnderlayShadowFilter, type LayerTypography } from './textTypograp
 
 interface EligibleInput { typography: LayerTypography | undefined; lines: readonly string[] | null | undefined; align: string; rtl: boolean; mixed: boolean; wordMode: boolean; unitMode: boolean }
 
-/** Static rows (no per-unit animation, not justified), left-to-right or right-to-left, one SVG text per row. */
+/**
+ * Static rows (not justified, no per-character / per-line stagger), left-to-right, right-to-left or MIXED, one SVG text per row. A row with both directions
+ * stays ONE `<text>`, so the SVG text engine runs the same Unicode bidi ordering the browser runs for the real text. Word entrance is covered for mixed
+ * text only (its words are plain inline spans that fade, so the SVG fades the same words with per-word tspans, see `rowWords`).
+ */
 export function strokeUnderlayEligible(o: EligibleInput): boolean {
-  return Boolean(o.typography?.outline && o.lines && o.lines.length > 0 && o.align !== 'justify' && !o.mixed && !o.wordMode && !o.unitMode)
+  return Boolean(o.typography?.outline && o.lines && o.lines.length > 0 && o.align !== 'justify' && !o.unitMode && (!o.wordMode || o.mixed))
 }
 
 /** Text drawn as per-word / per-character / per-line units (entrance, stagger) or justified: the stroke is drawn per unit (`UnitStroke`). */
@@ -62,7 +66,7 @@ function strokePad(typography: LayerTypography, fontSizePx: number): number {
 }
 
 /** Letter spacing in em from the host style (`'0.02em'`), 0 when unset. */
-function spacingEm(v: unknown, sizePx: number): number {
+export function spacingEm(v: unknown, sizePx: number): number {
   if (typeof v === 'number') return sizePx > 0 ? v / sizePx : 0
   const m = /^(-?[0-9.]+)(em|px)?$/.exec(String(v ?? '').trim())
   if (!m) return 0
@@ -71,7 +75,7 @@ function spacingEm(v: unknown, sizePx: number): number {
 }
 
 /** Width in px of one unit of text as the browser draws it (the layout engine's own measurement), or a typical estimate. */
-function unitWidth(text: string, host: React.CSSProperties, sizePx: number): number {
+export function unitWidth(text: string, host: React.CSSProperties, sizePx: number): number {
   const w = remotionMeasurer(text, { family: String(host.fontFamily ?? 'sans-serif'), weight: Number(host.fontWeight ?? 400), style: host.fontStyle === 'italic' ? 'italic' : 'normal', letterSpacingEm: spacingEm(host.letterSpacing, sizePx) }, sizePx)
   return w ?? [...text].length * sizePx * 0.58
 }
@@ -105,13 +109,15 @@ export const OutlineStrokeUnderlay: React.FC<{
   /** The style the text block is drawn with (the same object the real text uses), so position, width, alignment, font and rotation are identical. */
   hostStyle: React.CSSProperties
   lines?: readonly string[]
+  /** Mixed-direction word entrance: the words of a row with the opacity each is drawn at, so one `<text>` fades its words like the real text does. */
+  rowWords?: (line: string, index: number) => ReadonlyArray<{ text: string; opacity: number }>
   /** Per-unit mode: the children are drawn by a function that is given `stroke(text)` and puts it inside every unit's own span (see `UnitStroke`). */
   units?: boolean
   rtl?: boolean
   /** Sizes the host exactly like the real text does (an invisible copy of it). */
   children: React.ReactNode | ((stroke: StrokeFn) => React.ReactNode)
   defaultShadow: string
-}> = ({ typography, fontSizePx, widthPx, hostStyle, lines = [], units, rtl, children, defaultShadow }) => {
+}> = ({ typography, fontSizePx, widthPx, hostStyle, lines = [], units, rtl, rowWords, children, defaultShadow }) => {
   const o = typography.outline
   if (!o) return null
   const lineH = (typeof hostStyle.lineHeight === 'number' ? hostStyle.lineHeight : Number(hostStyle.lineHeight) || 1.2) * fontSizePx
@@ -145,7 +151,9 @@ export const OutlineStrokeUnderlay: React.FC<{
         {units ? null : (
           <svg width={boxW} height={boxH} style={{ position: 'absolute', left: -pad, top: -pad, overflow: 'visible', ...(filter ? { filter } : {}) }}>
             {lines.map((line, i) => (
-              <text key={i} x={x + pad} y={baseline(i) + pad} textAnchor={rowAnchor} direction={rtl ? 'rtl' : undefined} fill={o.color} stroke={o.color} strokeWidth={o.width * fontSizePx * 2} strokeLinejoin="round" strokeLinecap="round" style={{ whiteSpace: 'pre', ...(rtl ? { unicodeBidi: 'embed' as const } : {}), ...fontCss }}>{line || ' '}</text>
+              <text key={i} x={x + pad} y={baseline(i) + pad} textAnchor={rowAnchor} direction={rtl ? 'rtl' : undefined} fill={o.color} stroke={o.color} strokeWidth={o.width * fontSizePx * 2} strokeLinejoin="round" strokeLinecap="round" style={{ whiteSpace: 'pre', ...(rtl ? { unicodeBidi: 'embed' as const } : {}), ...fontCss }}>{rowWords ? rowWords(line, i).map((w, k) => (
+                <React.Fragment key={k}>{k > 0 ? ' ' : null}<tspan fillOpacity={w.opacity} strokeOpacity={w.opacity}>{w.text}</tspan></React.Fragment>
+              )) : line || ' '}</text>
             ))}
           </svg>
         )}

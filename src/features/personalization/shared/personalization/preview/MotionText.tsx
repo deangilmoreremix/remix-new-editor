@@ -24,15 +24,25 @@ export interface MotionTextProps {
   decorative?: boolean
   /** The outline copy of the text (OutlineStrokeUnderlay, per-unit mode): draws that unit's stroke inside its own span, so it enters with the unit. */
   stroke?: (text: string) => React.ReactNode
+  /**
+   * Gradient text: the style that paints this unit's own slice of the gradient (see `unitGradient.ts`). The browser's `background-clip: text` of the
+   * block does not reach into inline-block units (they paint atomically), so without it staggered gradient text is invisible in the live preview.
+   */
+  unitGradient?: (rowIndex: number, unit: string, before: string, row: string) => React.CSSProperties
 }
 
-export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, animation, fontSizePx, decorative, stroke }: MotionTextProps): React.JSX.Element {
+export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, animation, fontSizePx, decorative, stroke, unitGradient }: MotionTextProps): React.JSX.Element {
   const plan = staggerPlan(lines, mode)
-  const renderLine = (units: (typeof plan.lines)[number]['units']) =>
-    units.map((u, i) => {
+  const renderLine = (units: (typeof plan.lines)[number]['units'], rowIndex = 0) => {
+    const row = units.map((x) => x.text).join('')
+    let before = ''
+    return units.map((u, i) => {
+      const prefix = before
+      before += u.text
       if (u.space) return <React.Fragment key={i}>{u.text}</React.Fragment>
       const m = unitMotion(u.index, plan.count, frame, startFrame, fps, motion, animation, fontSizePx, mode)
       const transform = m.translateX || m.translateY ? `translate(${m.translateX}px, ${m.translateY}px)` : undefined
+      const gradient = unitGradient && !decorative && rows ? unitGradient(rowIndex, u.text, prefix, row) : null
       return (
         <span
           key={i}
@@ -40,10 +50,12 @@ export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, 
           style={{ display: 'inline-block', whiteSpace: 'pre', opacity: m.opacity, transform, filter: m.blurPx > 0.05 ? `blur(${m.blurPx}px)` : undefined, ...(stroke ? { position: 'relative' as const } : {}) }}
         >
           {stroke ? stroke(u.text) : null}
-          {u.text}
+          {/* The unit's gradient sits on an INNER span: the exporter ignores the opacity of an element that is itself clipped to a gradient, so the fade stays on the outer one. */}
+          {gradient ? <span style={{ display: 'inline-block', whiteSpace: 'pre', ...gradient }}>{u.text}</span> : u.text}
         </span>
       )
     })
+  }
   if (rows) {
     return (
       <>

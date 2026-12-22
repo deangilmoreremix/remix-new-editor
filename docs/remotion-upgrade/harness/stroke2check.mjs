@@ -10,6 +10,8 @@ const SHARP = 'WKYVXZ AXNMe Wow'
 const MULTI = 'Reliable comfort for every home and every season of the year, installed fast'
 const AR = 'خدمات التدفئة والتبريد الموثوقة لكل منزل في كل موسم'
 const HE = 'שירותי חימום וקירור אמינים לכל בית בכל עונה'
+const MIX_AR = 'خدمات التدفئة HVAC والتبريد الموثوقة Smart Home لكل منزل في كل موسم'
+const MIX_LT = 'Same day Heating خدمات التدفئة والتبريد and cooling for every home'
 const JUST = 'Reliable heating and cooling service for every home, every season of the year, with a same day visit and a clear written price before any work starts'
 const RED = { color: '#ff0000', width: 0.06 }
 const GRAD = { from: '#ffffff', to: '#ffff00', angle: 90 }
@@ -27,6 +29,22 @@ const cases = [
   ...head('rtl-ar-char', [E, S], { animation: 'fade', motion: { stagger: 'char', staggerFrames: 2 }, typography: { outline: RED } }, AR),
   ...head('rtl-he-static', [S], { typography: { outline: RED } }, HE),
   ...head('rtl-he-word', [E, S], { animation: 'slide-up', typography: { outline: RED } }, HE),
+  ...head('mixed-rtl-static', [S], { typography: { outline: RED } }, MIX_AR),
+  ...head('mixed-ltr-static', [S], { typography: { outline: RED } }, MIX_LT),
+  ...head('mixed-rtl-word', [E, S], { animation: 'slide-up', typography: { outline: RED } }, MIX_AR),
+  ...head('mixed-ltr-word', [E, S], { animation: 'fade', typography: { outline: RED } }, MIX_LT),
+  ...head('rtl-ar-grad', [S], { typography: { gradient: GRAD, outline: RED } }, AR),
+  ...head('gs-char', [S], { animation: 'fade', motion: { stagger: 'char', staggerFrames: 2 }, typography: { gradient: GRAD } }, MULTI),
+  ...head('gs-char-early', [5, 30], { animation: 'fade', motion: { stagger: 'char', staggerFrames: 2 }, typography: { gradient: GRAD } }, MULTI),
+  ...head('gs-settled-char', [140], { animation: 'fade', motion: { stagger: 'char', staggerFrames: 1 }, typography: { gradient: GRAD } }, MULTI),
+  ...head('gs-settled-word', [140], { animation: 'slide-up', motion: { stagger: 'word', staggerFrames: 2 }, typography: { gradient: GRAD } }, MULTI),
+  ...head('gs-char-outline', [S], { animation: 'fade', motion: { stagger: 'char', staggerFrames: 2 }, typography: { gradient: GRAD, outline: RED } }, MULTI),
+  ...head('gs-word', [S], { animation: 'slide-up', motion: { stagger: 'word', staggerFrames: 4 }, typography: { gradient: GRAD } }, MULTI),
+  ...head('gs-line', [S], { animation: 'fade', motion: { stagger: 'line', staggerFrames: 8 }, typography: { gradient: GRAD } }, MULTI),
+  ...head('gw-plain', [S], { animation: 'slide-up', typography: { gradient: GRAD } }, MULTI),
+  ...head('gw-outline', [S], { animation: 'slide-up', typography: { gradient: GRAD, outline: RED } }, MULTI),
+  ...head('gjust', [S], { textAlign: 'justify', x: 0.5, scale: 0.05, typography: { gradient: GRAD } }, JUST),
+  ...head('mixed-grad', [S], { typography: { gradient: GRAD, outline: RED } }, MIX_AR),
   ...head('static-ref', [S], { typography: { outline: RED } }, SHARP),
   ...head('justify', [S], { textAlign: 'justify', x: 0.5, scale: 0.05, typography: { outline: RED } }, JUST),
   ...head('justify-ar', [S], { textAlign: 'justify', scale: 0.05, typography: { outline: RED } }, AR + ' ' + AR),

@@ -15,6 +15,16 @@ import { blurSlide } from '@remotion/transitions/blur-slide'
 import { fade as fadePresentation } from '@remotion/transitions/fade'
 import { HtmlInCanvasMotionBlur } from '@remotion/motion-blur'
 import { blur as blurEffect } from '@remotion/effects/blur'
+import { Img } from 'remotion'
+import { cornerPin } from '@remotion/effects/corner-pin'
+import { tile } from '@remotion/effects/tile'
+import { chromaticAberration } from '@remotion/effects/chromatic-aberration'
+import { pixelate } from '@remotion/effects/pixelate'
+import { scanlines } from '@remotion/effects/scanlines'
+import { duotone } from '@remotion/effects/duotone'
+import { halftone } from '@remotion/effects/halftone'
+import { gridlines } from '@remotion/effects/gridlines'
+import { starburst } from '@remotion/effects/starburst'
 
 const W = 640
 const H = 360
@@ -449,4 +459,21 @@ PROBES.push(
   { id: 'd4-svgop-strokeop', label: 'fill-opacity / stroke-opacity .5 on a g', group: 'designs4', Component: () => <SvgOp mode="stroke" /> },
   { id: 'd4-svgop-div', label: 'div opacity .5 wrapping the svg', group: 'designs4', Component: () => <SvgOp mode="div" /> },
   { id: 'd4-svgop-single', label: 'svg element opacity .5, one rect only', group: 'designs4', Component: () => <SvgOp mode="svgNoChild" /> },
+)
+
+// Slice final1: official `@remotion/effects` beyond lightLeak, applied to a PICTURE (<Img effects>) and drawn by generators on a <Solid>.
+const FXO_PIC = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><defs><linearGradient id="g"><stop offset="0" stop-color="#1e3a8a"/><stop offset="0.33" stop-color="#059669"/><stop offset="0.66" stop-color="#eab308"/><stop offset="1" stop-color="#dc2626"/></linearGradient></defs><rect width="640" height="360" fill="url(#g)"/><rect x="30" y="30" width="100" height="100" fill="#ff0000"/><rect x="150" y="30" width="100" height="100" fill="#00ff00"/><rect x="270" y="30" width="100" height="100" fill="#0000ff"/><rect x="390" y="30" width="100" height="100" fill="#e0ac69"/><rect x="30" y="160" width="460" height="40" fill="#808080"/><text x="30" y="300" font-size="90" font-weight="800" font-family="sans-serif" fill="#fff">Aa Fx</text><circle cx="520" cy="270" r="60" fill="#111" stroke="#fff" stroke-width="6"/></svg>')
+const fxoImg = (effects?: any[]) => () => <AbsoluteFill style={{ background: '#808080' }}><Img src={FXO_PIC} style={{ width: '100%', height: '100%' }} effects={effects} /></AbsoluteFill>
+PROBES.push(
+  { id: 'fxo-baseline', label: '<Img> with no effect (reference)', group: 'effects', frame: 30, Component: fxoImg() },
+  { id: 'fxo-cornerpin', label: 'cornerPin: picture tilted in perspective', group: 'effects', baseline: 'fxo-baseline', frame: 30, Component: fxoImg([cornerPin({ topLeft: [0.12, 0.08], topRight: [0.95, 0], bottomRight: [0.88, 1], bottomLeft: [0.02, 0.92] })]) },
+  { id: 'fxo-tile', label: 'tile on the picture', group: 'effects', baseline: 'fxo-baseline', frame: 30, Component: fxoImg([tile()]) },
+  { id: 'fxo-chromatic', label: 'chromaticAberration(amount 10)', group: 'effects', baseline: 'fxo-baseline', frame: 30, Component: fxoImg([chromaticAberration({ amount: 10, angle: 0 })]) },
+  { id: 'fxo-pixelate', label: 'pixelate(blockSize 16)', group: 'effects', baseline: 'fxo-baseline', frame: 30, Component: fxoImg([pixelate({ blockSize: 16 })]) },
+  { id: 'fxo-scanlines', label: 'scanlines(amount 0.5, spacing 6, thickness 3)', group: 'effects', baseline: 'fxo-baseline', frame: 30, Component: fxoImg([scanlines({ amount: 0.5, spacing: 6, thickness: 3 })]) },
+  { id: 'fxo-duotone', label: 'duotone(indigo to amber)', group: 'effects', baseline: 'fxo-baseline', frame: 30, Component: fxoImg([duotone({ darkColor: '#1e1b4b', lightColor: '#fde68a', threshold: 0.5 })]) },
+  { id: 'fxo-halftone', label: 'halftone(dot 10)', group: 'effects', baseline: 'fxo-baseline', frame: 30, Component: fxoImg([halftone({ dotSize: 10, dotSpacing: 10 })]) },
+  { id: 'fxo-gridlines', label: 'gridlines generator on a <Solid>', group: 'effects', baseline: 'fxo-solid-baseline', frame: 30, Component: () => <AbsoluteFill><Pattern /><Solid color="#000000" width={640} height={360} effects={[gridlines({ gridSize: 48, lineWidth: 2, lineColor: '#ffffff' })]} style={{ mixBlendMode: 'screen' }} /></AbsoluteFill> },
+  { id: 'fxo-starburst', label: 'starburst generator on a <Solid>', group: 'effects', baseline: 'fxo-solid-baseline', frame: 30, Component: () => <AbsoluteFill><Pattern /><Solid color="#000000" width={640} height={360} effects={[starburst({ rays: 16, colors: ['#ffffff', '#000000'], rotation: 10 })]} style={{ mixBlendMode: 'screen', opacity: 0.5 }} /></AbsoluteFill> },
+  { id: 'fxo-solid-baseline', label: 'pattern + black <Solid> with no effect', group: 'effects', frame: 30, Component: () => <AbsoluteFill><Pattern /><Solid color="#000000" width={640} height={360} style={{ mixBlendMode: 'screen' }} /></AbsoluteFill> },
 )
