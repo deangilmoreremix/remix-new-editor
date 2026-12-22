@@ -1,0 +1,124 @@
+{
+  "native": {
+    "backend routes (status as seen through the edge)": [
+      {
+        "route": "POST /api/auth/register",
+        "status": 404
+      },
+      {
+        "route": "POST /api/auth/login",
+        "status": 404
+      },
+      {
+        "route": "POST /api/auth/forgot",
+        "status": 404
+      },
+      {
+        "route": "POST /api/auth/forgot-return",
+        "status": 404
+      },
+      {
+        "route": "POST /api/auth/activate",
+        "status": 404
+      },
+      {
+        "route": "POST /api/auth/verify-email",
+        "status": 404
+      },
+      {
+        "route": "POST /api/auth/resend-activation",
+        "status": 404
+      },
+      {
+        "route": "POST /api/auth/native/v1/oauth/GENERIC/exists",
+        "status": 404
+      },
+      {
+        "route": "GET /api/auth/oauth-mobile-callback",
+        "status": 404
+      },
+      {
+        "route": "GET /api/auth/oauth/GITHUB",
+        "status": 404
+      },
+      {
+        "route": "GET /api/auth/oauth/GOOGLE",
+        "status": 404
+      },
+      {
+        "route": "GET /api/auth/oauth/LOCAL",
+        "status": 404
+      },
+      {
+        "route": "POST /api/auth/oauth/GITHUB/exists",
+        "status": 404
+      },
+      {
+        "route": "GET /api/auth/oauth/GENERIC",
+        "status": 200
+      },
+      {
+        "route": "GET /api/auth/can-register",
+        "status": 200
+      },
+      {
+        "route": "POST /api/auth/refresh",
+        "status": 401
+      }
+    ],
+    "frontend pages": [
+      {
+        "page": "/auth/register",
+        "rawFetch": 307,
+        "location": "/auth/login",
+        "landed": "/sso/authorize"
+      },
+      {
+        "page": "/auth/forgot",
+        "rawFetch": 307,
+        "location": "/auth/login",
+        "landed": "/sso/authorize"
+      },
+      {
+        "page": "/auth/forgot/abc",
+        "rawFetch": 307,
+        "location": "/auth/login",
+        "landed": "/sso/authorize"
+      },
+      {
+        "page": "/auth/activate/abc",
+        "rawFetch": 307,
+        "location": "/auth/login",
+        "landed": "/sso/authorize"
+      },
+      {
+        "page": "/auth/verify-email/abc",
+        "rawFetch": 307,
+        "location": "/auth/login",
+        "landed": "/sso/authorize"
+      },
+      {
+        "page": "/auth/native/login",
+        "rawFetch": 307,
+        "location": "/auth/login",
+        "landed": "/sso/authorize"
+      },
+      {
+        "page": "/auth/native/register",
+        "rawFetch": 307,
+        "location": "/auth/login",
+        "landed": "/sso/authorize"
+      },
+      {
+        "page": "/auth/callback/apple",
+        "rawFetch": 307,
+        "location": "/auth/login",
+        "landed": "/sso/authorize"
+      }
+    ],
+    "/auth/login content": {
+      "inputs": 0,
+      "url": "https://social.smartvid.test:6601/sso/authorize?client_id=postmill-2860bd9f334e&scope=openid+profile+email&response_type=code&state=<state>&redirect_uri=https%3A%2F%2Fsocial.smartvid.test%3A6601%2Fsettings"
+    }
+  }
+}

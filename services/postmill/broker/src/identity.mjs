@@ -22,6 +22,10 @@ export function toPostmillIdentity(claims, hostApp) {
     email: `${id}@${app}.sso.smartvid.app`,
     name: claims.name || (claims.email ? String(claims.email).split('@')[0] : id),
     picture: claims.picture || null,
+    // The host app only signs a handoff for a customer whose primary e-mail Clerk has verified (postmill-session answers 403
+    // email_not_verified otherwise), so Postmill may treat the account as verified (v2.0.0 `User.emailVerified`). The synthetic
+    // address above is never mailed; this flag is not about it receiving mail, only about Postmill not asking for a proof.
+    email_verified: true,
     // Read by Postmill (patch 0006) to name the organization it creates at first sign-in, so no "Company" prompt is shown.
     company: workspaceName(claims, hostApp),
     // Not read by Postmill; kept for audit and for the adapters.

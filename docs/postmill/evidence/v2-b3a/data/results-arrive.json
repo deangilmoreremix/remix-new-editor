@@ -1,0 +1,118 @@
+{
+  "arrive": {
+    "ada first time (iframe)": {
+      "app": "smartvid",
+      "user": "ada",
+      "mode": "iframe",
+      "clicks": 0,
+      "popups": [],
+      "frameUrls": [
+        "https://app.smartvid.test:6602/social?mode=iframe",
+        "about:blank",
+        "https://social.smartvid.test:6601/auth",
+        "https://social.smartvid.test:6601/auth",
+        "https://social.smartvid.test:6601/auth?code=<code>&state=<state>&provider=GENERIC",
+        "https://social.smartvid.test:6601/auth?code=<code>&state=<state>&provider=GENERIC",
+        "https://social.smartvid.test:6601/dashboard",
+        "https://social.smartvid.test:6601/dashboard"
+      ],
+      "seen": {
+        "signInButton": false,
+        "companyField": false,
+        "passwordOrEmailInput": false,
+        "setupWizard": false,
+        "anyInput": false
+      },
+      "finalPath": "/dashboard",
+      "functionStatus": "200",
+      "functionLine": "postmill-session -> 200 url",
+      "elapsedMs": 2648
+    },
+    "cookies on Postmill origin": [
+      {
+        "name": "ss_brand",
+        "httpOnly": false,
+        "secure": true,
+        "sameSite": "Lax",
+        "path": "/",
+        "domain": "social.smartvid.test",
+        "ttlHours": 8760
+      },
+      {
+        "name": "auth",
+        "httpOnly": true,
+        "secure": true,
+        "sameSite": "None",
+        "path": "/",
+        "domain": ".smartvid.test",
+        "ttlHours": 8760
+      },
+      {
+        "name": "refresh_token",
+        "httpOnly": true,
+        "secure": true,
+        "sameSite": "None",
+        "path": "/",
+        "domain": ".smartvid.test",
+        "ttlHours": 720
+      },
+      {
+        "name": "csrf_token",
+        "httpOnly": false,
+        "secure": true,
+        "sameSite": "None",
+        "path": "/",
+        "domain": ".smartvid.test",
+        "ttlHours": 720
+      }
+    ],
+    "users after ada": "ada@smartvid.sso.smartvid.app|GENERIC|smartvid:ada|t|t|f|SmartVideo AI workspace|t",
+    "role of ada in own org": "owner",
+    "session of ada (hours until expiry, revoked)": "8.00|f",
+    "/user/self": {
+      "status": 200,
+      "setupCompleted": true,
+      "email": "ada@smartvid.sso.smartvid.app"
+    },
+    "ada returning": {
+      "functionStatus": "200",
+      "finalPath": "/dashboard",
+      "elapsedMs": 850,
+      "anyInput": false,
+      "setupWizard": false
+    },
+    "ada user rows": "1",
+    "bo smartvid": {
+      "status": "200",
+      "path": "/dashboard"
+    },
+    "bo go": {
+      "status": "200",
+      "path": "/dashboard"
+    },
+    "separate accounts, same real e-mail": "go:bo|bo@go.sso.smartvid.app|t|SmartVideo GO AI workspace\nsmartvid:ada|ada@smartvid.sso.smartvid.app|t|SmartVideo AI workspace\nsmartvid:bo|bo@smartvid.sso.smartvid.app|t|SmartVideo AI workspace",
+    "org of go:bo differs from smartvid:bo": "2",
+    "direct visit": {
+      "url": "https://social.smartvid.test:6601/sso/authorize?client_id=postmill-2860bd9f334e&scope=openid+profile+email&response_type=code&state=<state>&redirect_uri=https%3A%2F%2Fsocial.smartvid.test%3A6601%2Fsettings",
+      "authorizeResponses": [
+        {
+          "status": 401,
+          "ct": "text/html; charset=utf-8",
+          "cache": "no-store"
+        }
+      ],
+      "inputs": 0,
+      "h1": "Open Social from SmartVideo",
+      "links": [
+        "https://app.smartvid.test:6602/",
+        "https://go.smartvid.test:6603/"
+      ]
+    },
+    "top-level arrival": {
+      "status": null,
+      "finalPath": null,
+      "anyInput": false,
+      "url": "https://social.smartvid.test:6601/dashboard"
+    }
+  }
+}

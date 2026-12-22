@@ -1,0 +1,1290 @@
+diff --git a/apps/backend/src/api/routes/auth.controller.sso.spec.ts b/apps/backend/src/api/routes/auth.controller.sso.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/apps/backend/src/api/routes/auth.controller.sso.spec.ts
+@@ -0,0 +1,74 @@
++import 'reflect-metadata';
++import { describe, expect, it } from 'vitest';
++import { GUARDS_METADATA } from '@nestjs/common/constants';
++import { RequestMethod } from '@nestjs/common';
++import { PATH_METADATA, METHOD_METADATA } from '@nestjs/common/constants';
++import { AuthController } from './auth.controller';
++import { UsersController } from './users.controller';
++import {
++  SsoGenericProviderOnlyGuard,
++  SsoNativeAuthDisabledGuard,
++} from '@postmill-ai/nestjs-libraries/smartvideo/sso';
++
++// SmartVideo SSO (patch 0006): every native sign-in route carries the 404 guard, so a new upstream route without it is noticed here.
++const routes = (controller: { prototype: object }) =>
++  Object.getOwnPropertyNames(controller.prototype)
++    .filter((name) => name !== 'constructor')
++    .map((name) => {
++      const handler = (controller.prototype as Record<string, unknown>)[name] as object;
++      return {
++        name,
++        path: Reflect.getMetadata(PATH_METADATA, handler) as string | undefined,
++        method: Reflect.getMetadata(METHOD_METADATA, handler) as number | undefined,
++        guards: (Reflect.getMetadata(GUARDS_METADATA, handler) ?? []) as unknown[],
++      };
++    })
++    .filter((r) => r.path !== undefined);
++
++const key = (r: { method?: number; path?: string }) => `${RequestMethod[r.method!]} ${r.path}`;
++
++describe('AuthController under SMARTVIDEO_SSO', () => {
++  const all = routes(AuthController);
++  const nativeRoutes = [
++    'POST /register',
++    'POST /login',
++    'POST /forgot',
++    'POST /forgot-return',
++    'GET /oauth-mobile-callback',
++    'POST /activate',
++    'POST /verify-email',
++    'POST /resend-activation',
++    'POST /native/v1/oauth/:provider/exists',
++  ];
++
++  it.each(nativeRoutes)('%s is behind the native-auth 404 guard', (route) => {
++    const found = all.find((r) => key(r) === route);
++    expect(found, route).toBeDefined();
++    expect(found!.guards).toContain(SsoNativeAuthDisabledGuard);
++  });
++
++  it.each(['GET /oauth/:provider', 'POST /oauth/:provider/exists'])(
++    '%s only serves the broker provider (GENERIC)',
++    (route) => {
++      const found = all.find((r) => key(r) === route);
++      expect(found!.guards).toContain(SsoGenericProviderOnlyGuard);
++    }
++  );
++
++  it('the routes left open are exactly the provider list, can-register and refresh (plus the guarded OIDC routes)', () => {
++    const open = all
++      .filter((r) => r.guards.length === 0)
++      .map(key)
++      .sort();
++    expect(open).toEqual(['GET /can-register', 'GET /providers', 'POST /refresh']);
++  });
++
++  it('the account e-mail and password routes of /user are guarded too', () => {
++    const users = routes(UsersController);
++    for (const route of ['POST /email-verification', 'POST /change-password']) {
++      const found = users.find((r) => key(r) === route);
++      expect(found, route).toBeDefined();
++      expect(found!.guards).toContain(SsoNativeAuthDisabledGuard);
++    }
++  });
++});
+diff --git a/apps/backend/src/api/routes/auth.controller.ts b/apps/backend/src/api/routes/auth.controller.ts
+--- a/apps/backend/src/api/routes/auth.controller.ts
++++ b/apps/backend/src/api/routes/auth.controller.ts
+@@ -11,6 +11,7 @@ import {
+   Query,
+   Req,
+   Res,
++  UseGuards,
+ } from '@nestjs/common';
+ import { Response, Request } from 'express';
+ 
+@@ -44,6 +45,10 @@ import { EmailService } from '@postmill-ai/nestjs-libraries/services/email.servi
+ import { RealIP } from 'nestjs-real-ip';
+ import { UserAgent } from '@postmill-ai/nestjs-libraries/user/user.agent';
+ import { Provider } from '@prisma/client';
++import {
++  SsoGenericProviderOnlyGuard,
++  SsoNativeAuthDisabledGuard,
++} from '@postmill-ai/nestjs-libraries/smartvideo/sso';
+ import * as Sentry from '@sentry/nestjs';
+ import { issueCsrfToken } from '@postmill-ai/backend/services/auth/csrf.middleware';
+ import { assertTrustedAuthOrigin } from '@postmill-ai/backend/services/auth/auth.origin';
+@@ -132,6 +137,7 @@ export class AuthController {
+   }
+ 
+   @Post('/register')
++  @UseGuards(SsoNativeAuthDisabledGuard)
+   @Throttle({ default: { limit: 5, ttl: 60000 } })
+   async register(
+     @Req() req: Request,
+@@ -226,6 +232,7 @@ export class AuthController {
+   }
+ 
+   @Post('/login')
++  @UseGuards(SsoNativeAuthDisabledGuard)
+   @Throttle({ default: { limit: 10, ttl: 60000 } })
+   async login(
+     @Req() req: Request,
+@@ -317,6 +324,7 @@ export class AuthController {
+   }
+ 
+   @Post('/forgot')
++  @UseGuards(SsoNativeAuthDisabledGuard)
+   @Throttle({ default: { limit: 3, ttl: 60000 } })
+   async forgot(@Body() body: ForgotPasswordDto) {
+     try {
+@@ -332,6 +340,7 @@ export class AuthController {
+   }
+ 
+   @Post('/forgot-return')
++  @UseGuards(SsoNativeAuthDisabledGuard)
+   @Throttle({ default: { limit: 5, ttl: 60000 } })
+   async forgotReturn(@Body() body: ForgotReturnPasswordDto) {
+     const reset = await this._authService.forgotReturn(body);
+@@ -341,6 +350,7 @@ export class AuthController {
+   }
+ 
+   @Get('/oauth-mobile-callback')
++  @UseGuards(SsoNativeAuthDisabledGuard)
+   @ApiQuery({ name: 'state', type: String, required: false })
+   mobileCallback(
+     @Query('code') code: string,
+@@ -359,6 +369,7 @@ export class AuthController {
+   }
+ 
+   @Get('/oauth/:provider')
++  @UseGuards(SsoGenericProviderOnlyGuard)
+   async oauthLink(
+     @Param('provider') provider: string,
+     @Query() query: OAuthLinkQueryDto,
+@@ -420,6 +431,7 @@ export class AuthController {
+   }
+ 
+   @Post('/activate')
++  @UseGuards(SsoNativeAuthDisabledGuard)
+   @Throttle({ default: { limit: 10, ttl: 60000 } })
+   async activate(
+     @Req() req: Request,
+@@ -462,6 +474,7 @@ export class AuthController {
+   }
+ 
+   @Post('/verify-email')
++  @UseGuards(SsoNativeAuthDisabledGuard)
+   @Throttle({ default: { limit: 5, ttl: 60000 } })
+   async verifyEmail(@Req() req: Request, @Body() body: VerifyEmailDto) {
+     assertTrustedAuthOrigin(req);
+@@ -469,6 +482,7 @@ export class AuthController {
+   }
+ 
+   @Post('/resend-activation')
++  @UseGuards(SsoNativeAuthDisabledGuard)
+   @Throttle({ default: { limit: 3, ttl: 60000 } })
+   async resendActivation(@Body() body: ResendActivationDto) {
+     // Fail closed before any account lookup: with no complete delivery path the
+@@ -498,6 +512,7 @@ export class AuthController {
+   }
+ 
+   @Post('/oauth/:provider/exists')
++  @UseGuards(SsoGenericProviderOnlyGuard)
+   @Throttle({ default: { limit: 10, ttl: 60000 } })
+   async oauthExists(
+     @Req() req: Request,
+@@ -520,6 +535,7 @@ export class AuthController {
+   }
+ 
+   @Post('/native/v1/oauth/:provider/exists')
++  @UseGuards(SsoNativeAuthDisabledGuard)
+   @Throttle({ default: { limit: 10, ttl: 60000 } })
+   async oauthNativeExists(
+     @Req() req: Request,
+diff --git a/apps/backend/src/api/routes/users.controller.ts b/apps/backend/src/api/routes/users.controller.ts
+--- a/apps/backend/src/api/routes/users.controller.ts
++++ b/apps/backend/src/api/routes/users.controller.ts
+@@ -13,8 +13,10 @@ import {
+   Query,
+   Req,
+   Res,
++  UseGuards,
+ } from '@nestjs/common';
+ import { Throttle } from '@nestjs/throttler';
++import { SsoNativeAuthDisabledGuard } from '@postmill-ai/nestjs-libraries/smartvideo/sso';
+ import { AuditService } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service';
+ import { GetUserFromRequest, GetActorFromRequest } from '@postmill-ai/nestjs-libraries/user/user.from.request';
+ import { sign } from 'jsonwebtoken';
+@@ -249,12 +251,14 @@ export class UsersController {
+   }
+ 
+   @Post('/email-verification')
++  @UseGuards(SsoNativeAuthDisabledGuard)
+   @Throttle({ default: { limit: 3, ttl: 60000 } })
+   async requestEmailVerification(@GetActorFromRequest() actor: User) {
+     return this._authService.requestEmailVerification(actor);
+   }
+ 
+   @Post('/change-password')
++  @UseGuards(SsoNativeAuthDisabledGuard)
+   async changePassword(
+     @GetActorFromRequest() actor: User,
+     @Body() body: ChangePasswordDto,
+diff --git a/apps/backend/src/services/auth/auth.middleware.spec.ts b/apps/backend/src/services/auth/auth.middleware.spec.ts
+--- a/apps/backend/src/services/auth/auth.middleware.spec.ts
++++ b/apps/backend/src/services/auth/auth.middleware.spec.ts
+@@ -306,6 +306,34 @@ describe('AuthMiddleware', () => {
+     expect(next).toHaveBeenCalledTimes(1);
+   });
+ 
++  it('SmartVideo SSO: never extends or re-issues a session near expiry (the session ends at its absolute time)', async () => {
++    process.env.SMARTVIDEO_SSO = '1';
++    try {
++      const now = new Date('2026-01-01T00:00:00Z');
++      vi.useFakeTimers();
++      vi.setSystemTime(now);
++      const signJWT = vi.spyOn(AuthService, 'signJWT');
++      resolver.resolve.mockResolvedValue({
++        ok: true,
++        context: {
++          user: { id: 'user-1' },
++          org: { id: 'org-1' },
++          impersonated: false,
++          sessionId: 'session-1',
++          expiresAt: Math.floor(now.getTime() / 1000) + 60,
++          sessionExpiresAt: now.getTime() + 60_000,
++        },
++      });
++      const res = mockRes();
++      await middleware.use(mockReq({ headers: { auth: 'jwt' } }), res, next);
++      expect(usersService.extendSession).not.toHaveBeenCalled();
++      expect(signJWT).not.toHaveBeenCalled();
++      expect(next).toHaveBeenCalledTimes(1);
++    } finally {
++      delete process.env.SMARTVIDEO_SSO;
++    }
++  });
++
+   it('does not issue a renewed JWT when guarded session extension fails', async () => {
+     const signJWT = vi.spyOn(AuthService, 'signJWT');
+     usersService.extendSession.mockResolvedValue({ count: 0 });
+diff --git a/apps/backend/src/services/auth/auth.middleware.ts b/apps/backend/src/services/auth/auth.middleware.ts
+--- a/apps/backend/src/services/auth/auth.middleware.ts
++++ b/apps/backend/src/services/auth/auth.middleware.ts
+@@ -6,6 +6,7 @@ import { getCookieUrlFromDomain } from '@postmill-ai/helpers/subdomain/subdomain
+ import { isNotSecuredDev } from '@postmill-ai/helpers/utils/not.secured';
+ import { HttpForbiddenException } from '@postmill-ai/nestjs-libraries/services/exception.filter';
+ import { issueCsrfToken } from '@postmill-ai/backend/services/auth/csrf.middleware';
++import { ssoEnabled } from '@postmill-ai/nestjs-libraries/smartvideo/sso';
+ import { UsersService } from '@postmill-ai/nestjs-libraries/database/prisma/users/users.service';
+ 
+ const SESSION_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
+@@ -96,7 +97,8 @@ export class AuthMiddleware implements NestMiddleware {
+     // unbound tokens retain their existing expiry and are never renewed.
+     const expMs = result.context.expiresAt;
+     const sessionExpiresAt = result.context.sessionExpiresAt;
+-    if (sessionId && expMs) {
++    // SmartVideo SSO: sessions have an absolute lifetime and are never extended here (see smartvideo/sso.ts).
++    if (sessionId && expMs && !ssoEnabled()) {
+       const renewalAt = Math.min(
+         expMs * 1000,
+         sessionExpiresAt ?? Number.POSITIVE_INFINITY
+diff --git a/apps/backend/src/services/auth/auth.service.spec.ts b/apps/backend/src/services/auth/auth.service.spec.ts
+--- a/apps/backend/src/services/auth/auth.service.spec.ts
++++ b/apps/backend/src/services/auth/auth.service.spec.ts
+@@ -144,6 +144,8 @@ const ENV_KEYS = [
+   'FRONTEND_URL',
+   'ADMIN_NOTIFICATIONS_EMAIL',
+   'JWT_SECRET',
++  'SMARTVIDEO_SSO',
++  'SMARTVIDEO_SSO_SESSION_SECONDS',
+ ] as const;
+ const originalEnv = ENV_KEYS.map((k) => [k, process.env[k]] as const);
+ 
+@@ -3202,6 +3204,140 @@ describe('AuthService (backend)', () => {
+ 
+   // ── OAuth helpers ──
+ 
++  // ── SmartVideo SSO (carried patch 0006) ──
++
++  describe('SmartVideo SSO (SMARTVIDEO_SSO=1)', () => {
++    const state = 'postmill:generic:abcdefghijklmnop';
++    const ssoIdentity = {
++      id: 'smartvid:user_1',
++      email: 'user_1@smartvid.sso.smartvid.app',
++      emailVerified: true,
++      name: 'Pat',
++      company: 'SmartVideo AI workspace',
++    };
++    const exchange = () => service.checkExists('GENERIC', 'code', undefined, state, state, undefined, '1.2.3.4', 'UA');
++    const newAccount = () => {
++      providerInstance.getToken.mockResolvedValue('access-1');
++      providerInstance.getUser.mockResolvedValue(ssoIdentity);
++      usersService.getUserByProvider.mockResolvedValue(null);
++      organizationService.createOrgAndUser.mockResolvedValue({
++        id: 'org-sso',
++        users: [{ user: { id: 'user-sso', email: ssoIdentity.email, activated: true } }],
++      });
++    };
++
++    it('registers a first-time customer on the server (no ticket round trip, no register form) and opens a session', async () => {
++      process.env.SMARTVIDEO_SSO = '1';
++      newAccount();
++      const result = await exchange();
++      expect(result).toMatchObject({ jwt: 'jwt:user-sso', userId: 'user-sso', addedOrg: false });
++      expect((result as { refreshToken?: string }).refreshToken).toMatch(/^[0-9a-f]{128}$/);
++      expect((result as { token?: string }).token).toBeUndefined();
++      expect(organizationService.createOrgAndUser).toHaveBeenCalledWith(
++        expect.objectContaining({
++          company: 'SmartVideo AI workspace',
++          email: ssoIdentity.email,
++          provider: Provider.GENERIC,
++          providerId: 'smartvid:user_1',
++          emailVerified: true,
++          password: '',
++        }),
++        '1.2.3.4',
++        'UA',
++        { enforceBootstrapLimit: false }
++      );
++      expect(authCheckerMock.signJWT).toHaveBeenCalledWith(expect.objectContaining({ sid: 'session-1' }));
++    });
++
++    it('treats the host-verified synthetic address as verified, and never mails it (newsletter, welcome)', async () => {
++      process.env.SMARTVIDEO_SSO = '1';
++      newAccount();
++      await exchange();
++      expect(organizationService.createOrgAndUser.mock.calls[0][0].emailVerified).toBe(true);
++      expect(newsletterRegister).not.toHaveBeenCalled();
++      expect(notificationService.sendEmail).not.toHaveBeenCalledWith(ssoIdentity.email, expect.anything(), expect.anything());
++    });
++
++    it('takes the workspace name only from the broker userinfo, sanitised, with a fallback', async () => {
++      process.env.SMARTVIDEO_SSO = '1';
++      newAccount();
++      providerInstance.getUser.mockResolvedValue({ ...ssoIdentity, company: '  Evil\u0000\nCo ' + 'x'.repeat(200) });
++      await exchange();
++      const name = organizationService.createOrgAndUser.mock.calls[0][0].company as string;
++      expect(name.startsWith('Evil Co x')).toBe(true);
++      expect(name.length).toBeLessThanOrEqual(128);
++      organizationService.createOrgAndUser.mockClear();
++      providerInstance.getUser.mockResolvedValue({ ...ssoIdentity, company: null });
++      await exchange();
++      expect(organizationService.createOrgAndUser.mock.calls[0][0].company).toBe('SmartVideo workspace');
++    });
++
++    it('opens sessions that are capped (default 8 hours, SMARTVIDEO_SSO_SESSION_SECONDS bounded to 5 min..24 h)', async () => {
++      process.env.SMARTVIDEO_SSO = '1';
++      await service.createSession('user-1', 'ip', 'ua');
++      const hours = dayjs(usersService.createSession.mock.calls[0][0].expiresAt).diff(dayjs(), 'hour', true);
++      expect(hours).toBeGreaterThan(7.9);
++      expect(hours).toBeLessThanOrEqual(8);
++      process.env.SMARTVIDEO_SSO_SESSION_SECONDS = '600';
++      await service.createSession('user-1', 'ip', 'ua');
++      expect(dayjs(usersService.createSession.mock.calls[1][0].expiresAt).diff(dayjs(), 'minute', true)).toBeLessThanOrEqual(10);
++      process.env.SMARTVIDEO_SSO_SESSION_SECONDS = '999999999';
++      await service.createSession('user-1', 'ip', 'ua');
++      expect(dayjs(usersService.createSession.mock.calls[2][0].expiresAt).diff(dayjs(), 'hour', true)).toBeLessThanOrEqual(24);
++    });
++
++    it('a refresh rotates the token but never extends an SSO session', async () => {
++      process.env.SMARTVIDEO_SSO = '1';
++      usersService.findSessionByTokenHash.mockResolvedValue({
++        id: 'session-1', userId: 'user-1', tokenHash: 'h', revokedAt: null, expiresAt: dayjs().add(1, 'hour').toDate(),
++      });
++      usersService.getUserById.mockResolvedValue({ id: 'user-1', activated: true });
++      await service.refreshAccessToken('a'.repeat(128), 'ip', 'ua');
++      expect(usersService.rotateSessionToken).toHaveBeenCalled();
++      expect(usersService.extendSession).not.toHaveBeenCalled();
++    });
++
++    it('an expired SSO session cannot be refreshed back to life', async () => {
++      process.env.SMARTVIDEO_SSO = '1';
++      usersService.findSessionByTokenHash.mockResolvedValue({
++        id: 'session-1', userId: 'user-1', tokenHash: 'h', revokedAt: null, expiresAt: dayjs().subtract(1, 'minute').toDate(),
++      });
++      await expect(service.refreshAccessToken('a'.repeat(128), 'ip', 'ua')).rejects.toThrow('Refresh token has expired');
++      expect(usersService.revokeSession).toHaveBeenCalled();
++      expect(usersService.rotateSessionToken).not.toHaveBeenCalled();
++    });
++
++    it('does not apply to other providers: GITHUB keeps the two-step ticket flow even with the flag on', async () => {
++      process.env.SMARTVIDEO_SSO = '1';
++      providerInstance.getToken.mockResolvedValue('t');
++      providerInstance.getUser.mockResolvedValue({ id: 'gh-1', email: 'gh@example.com' });
++      usersService.getUserByProvider.mockResolvedValue(null);
++      const result = (await service.checkExists('GITHUB', 'code', undefined, 'postmill:github:abcdefghijklmnop', 'postmill:github:abcdefghijklmnop')) as { token?: string };
++      expect(result.token).toBeDefined();
++      expect(organizationService.createOrgAndUser).not.toHaveBeenCalled();
++    });
++
++    it('flag off: GENERIC keeps upstream behaviour (ticket, 30 day sessions, extension on refresh)', async () => {
++      newAccount();
++      const result = (await exchange()) as { token?: string };
++      expect(result.token).toBeDefined();
++      expect(organizationService.createOrgAndUser).not.toHaveBeenCalled();
++      await service.createSession('user-1', 'ip', 'ua');
++      expect(dayjs(usersService.createSession.mock.calls[0][0].expiresAt).diff(dayjs(), 'day')).toBeGreaterThanOrEqual(29);
++    });
++
++    it('an existing SSO customer is signed in by (provider, providerId) only: a different Clerk id with the same real e-mail is a different account', async () => {
++      process.env.SMARTVIDEO_SSO = '1';
++      providerInstance.getToken.mockResolvedValue('access-1');
++      providerInstance.getUser.mockResolvedValue({ ...ssoIdentity, id: 'go:user_1', email: 'user_1@go.sso.smartvid.app' });
++      usersService.getUserByProvider.mockResolvedValue(null);
++      organizationService.createOrgAndUser.mockResolvedValue({ id: 'org-go', users: [{ user: { id: 'user-go', activated: true } }] });
++      await exchange();
++      expect(usersService.getUserByProvider).toHaveBeenCalledWith('go:user_1', Provider.GENERIC);
++      expect(usersService.getUserByEmail).not.toHaveBeenCalled();
++    });
++  });
++
+   describe('oauthLink / checkExists', () => {
+     const stateFor = (provider: string) =>
+       `postmill:${provider.toLowerCase()}:abcdefghijklmnop`;
+diff --git a/apps/backend/src/services/auth/auth.service.ts b/apps/backend/src/services/auth/auth.service.ts
+--- a/apps/backend/src/services/auth/auth.service.ts
++++ b/apps/backend/src/services/auth/auth.service.ts
+@@ -29,6 +29,12 @@ import {
+ import { ProvidersManager } from '@postmill-ai/backend/services/auth/providers/providers.manager';
+ import { AuthProviderAbstract } from '@postmill-ai/backend/services/auth/providers.interface';
+ import dayjs from 'dayjs';
++import {
++  isSsoSyntheticEmail,
++  ssoEnabled,
++  ssoSessionSeconds,
++  ssoWorkspaceName,
++} from '@postmill-ai/nestjs-libraries/smartvideo/sso';
+ import { NotificationService } from '@postmill-ai/nestjs-libraries/database/prisma/notifications/notification.service';
+ import { ForgotReturnPasswordDto } from '@postmill-ai/nestjs-libraries/dtos/auth/forgot-return.password.dto';
+ import { OAuthLinkQueryDto } from '@postmill-ai/nestjs-libraries/dtos/auth/oauth-link-query.dto';
+@@ -290,7 +296,10 @@ export class AuthService {
+     const session = await this._userService.createSession({
+       userId,
+       tokenHash,
+-      expiresAt: dayjs().add(30, 'day').toDate(),
++      // SmartVideo SSO: an absolute, short lifetime that is never extended (see smartvideo/sso.ts).
++      expiresAt: ssoEnabled()
++        ? dayjs().add(ssoSessionSeconds(), 'second').toDate()
++        : dayjs().add(30, 'day').toDate(),
+       ip,
+       userAgent,
+     });
+@@ -819,7 +828,8 @@ export class AuthService {
+     // Synthetic addresses (e.g. x_<id>@x.login.postmill.local) are minted by
+     // providers that return no email — never enroll them in the newsletter or
+     // send them any email.
+-    if (!email.endsWith('.login.postmill.local')) {
++    // SmartVideo SSO addresses (<id>@<app>.sso.smartvid.app) are synthetic too.
++    if (!email.endsWith('.login.postmill.local') && !isSsoSyntheticEmail(email)) {
+       await this._registerNewsletter(email);
+       await this._sendWelcomeEmail(email);
+     }
+@@ -1397,6 +1407,34 @@ export class AuthService {
+     // then redeemed exactly once by /auth/register or /auth/login.
+     await this._consumeProviderToken(providerInstance, token);
+ 
++    // SmartVideo (SMARTVIDEO_SSO=1): the generic OIDC provider is our own identity broker, which only issues a code to a customer
++    // whose host app verified the entitlement and the e-mail. Register that customer here, on the server, through the same
++    // single-use login ticket the browser would have carried to /auth/register, with the workspace name taken from the broker's
++    // userinfo response, instead of showing a register form. Only GENERIC; every other provider keeps upstream's two-step flow.
++    if (ssoEnabled() && provider === Provider.GENERIC && user.email) {
++      const ssoTicket = await issueProviderLoginTicket(provider, user);
++      const { user: ssoUser } = await this.loginOrRegisterProvider(
++        provider as Provider,
++        {
++          providerToken: ssoTicket,
++          company: ssoWorkspaceName(user.company),
++          email: user.email,
++          password: '',
++          provider: provider as Provider,
++        } as CreateOrgUserDto,
++        ip,
++        userAgent
++      );
++      const ssoSession = await this.createSession(ssoUser.id, ip, userAgent);
++      return {
++        jwt: await this.jwt(ssoUser, ssoSession.sessionId),
++        refreshToken: ssoSession.refreshToken,
++        userId: ssoUser.id,
++        addedOrg: false as const,
++        inviteError: undefined as InviteJoinFailureReason | undefined,
++      };
++    }
++
+     // The client must not receive the raw provider token — /auth/register and
+     // /auth/login only accept this short-lived, provider-bound signed ticket.
+     const loginTicket = await issueProviderLoginTicket(provider, user);
+@@ -1476,13 +1514,16 @@ export class AuthService {
+     if (!rotation.count) {
+       throw new Error('Invalid refresh token');
+     }
+-    const extension = await this._userService.extendSession(
+-      session.userId,
+-      session.id,
+-      dayjs().add(30, 'day').toDate()
+-    );
+-    if (extension.count !== 1) {
+-      throw new Error('Session is no longer active');
++    // SmartVideo SSO: a refresh rotates the token but never extends the session; only a fresh host handoff opens a new one.
++    if (!ssoEnabled()) {
++      const extension = await this._userService.extendSession(
++        session.userId,
++        session.id,
++        dayjs().add(30, 'day').toDate()
++      );
++      if (extension.count !== 1) {
++        throw new Error('Session is no longer active');
++      }
+     }
+ 
+     return {
+diff --git a/apps/backend/src/services/auth/providers.interface.ts b/apps/backend/src/services/auth/providers.interface.ts
+--- a/apps/backend/src/services/auth/providers.interface.ts
++++ b/apps/backend/src/services/auth/providers.interface.ts
+@@ -19,6 +19,8 @@ export abstract class AuthProviderAbstract {
+     id: string;
+     picture?: string | null;
+     name?: string | null;
++    // SmartVideo: workspace name from the OIDC userinfo response.
++    company?: string | null;
+   }> | false;
+   // Receives the Postmill-signed login ticket, not the provider access token.
+   async postRegistration(
+diff --git a/apps/frontend/src/app/(app)/auth/login/page.tsx b/apps/frontend/src/app/(app)/auth/login/page.tsx
+--- a/apps/frontend/src/app/(app)/auth/login/page.tsx
++++ b/apps/frontend/src/app/(app)/auth/login/page.tsx
+@@ -1,5 +1,6 @@
+ export const dynamic = 'force-dynamic';
+ import { Login } from '@postmill-ai/frontend/components/auth/login';
++import { SmartVideoSignIn } from '@postmill-ai/frontend/components/auth/smartvideo-sign-in';
+ import { Metadata } from 'next';
+ import { sameOriginPath } from '@postmill-ai/frontend/lib/return-url';
+ export const metadata: Metadata = {
+@@ -13,6 +14,10 @@ export default async function Auth(params: {
+   }>;
+ }) {
+   const { error, returnUrl } = await params.searchParams;
++  // SmartVideo mode: no login form, the customer's SmartVideo sign-in is passed along (see smartvideo-sign-in.tsx).
++  if (process.env.SMARTVIDEO_SSO === '1') {
++    return <SmartVideoSignIn />;
++  }
+   return (
+     <Login
+       initialError={typeof error === 'string' ? error : undefined}
+diff --git a/apps/frontend/src/app/(app)/auth/page.tsx b/apps/frontend/src/app/(app)/auth/page.tsx
+--- a/apps/frontend/src/app/(app)/auth/page.tsx
++++ b/apps/frontend/src/app/(app)/auth/page.tsx
+@@ -6,13 +6,19 @@ import Link from 'next/link';
+ import { cookies } from 'next/headers';
+ import { getT } from '@postmill-ai/react/translation/get.translation.service.backend';
+ import { LoginWithOidc } from '@postmill-ai/frontend/components/auth/login.with.oidc';
++import { SmartVideoSignIn } from '@postmill-ai/frontend/components/auth/smartvideo-sign-in';
+ export const metadata: Metadata = {
+   title: `Postmill Register`,
+   description: '',
+ };
+-export default async function Auth(params: {searchParams: Promise<{provider?: string; error?: string}>}) {
++export default async function Auth(params: {searchParams: Promise<{provider?: string; error?: string; code?: string}>}) {
+   const t = await getT();
+-  const { provider, error } = await params.searchParams;
++  const { provider, error, code } = await params.searchParams;
++  // SmartVideo mode: /auth is only ever the OIDC callback (provider + code). Without them there is nothing to register or log
++  // in with here, so start the SmartVideo sign-in instead of showing a sign-up form.
++  if (process.env.SMARTVIDEO_SSO === '1' && !(provider && code)) {
++    return <SmartVideoSignIn />;
++  }
+   if (
+     process.env.DISABLE_REGISTRATION === 'true' &&
+     !(await cookies()).has('org')
+diff --git a/apps/frontend/src/components/auth/smartvideo-sign-in.spec.tsx b/apps/frontend/src/components/auth/smartvideo-sign-in.spec.tsx
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/components/auth/smartvideo-sign-in.spec.tsx
+@@ -0,0 +1,115 @@
++import React from 'react';
++import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
++import { act, render, screen, fireEvent } from '@testing-library/react';
++import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
++import {
++  SmartVideoSignIn,
++  SMARTVIDEO_SSO_ATTEMPTS_KEY,
++  SMARTVIDEO_SSO_MAX_ATTEMPTS,
++  SMARTVIDEO_SSO_WINDOW_MS,
++  takeSsoAttempt,
++} from '@postmill-ai/frontend/components/auth/smartvideo-sign-in';
++import { SSO_FULLPAGE_STORAGE_KEY } from '@postmill-ai/frontend/components/auth/sso-popup';
++
++// SmartVideo mode: the login route starts the generic OIDC flow in the same frame, with no form, no provider button
++// and no popup, and never loops.
++
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({
++  useT: () => (_key: string, fallback: string) => fallback,
++}));
++vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({ useFetch: vi.fn() }));
++
++const mockedUseFetch = useFetch as Mock;
++const AUTHORIZE = 'https://social.example/sso/authorize?client_id=c&response_type=code';
++let assign: Mock;
++
++function mockFetch(response: any) {
++  const fetchMock = vi.fn(async () => response);
++  mockedUseFetch.mockReturnValue(fetchMock);
++  return fetchMock;
++}
++
++describe('SmartVideoSignIn', () => {
++  beforeEach(() => {
++    vi.clearAllMocks();
++    window.sessionStorage.clear();
++    assign = vi.fn();
++    Object.defineProperty(window, 'location', {
++      value: { ...window.location, assign },
++      writable: true,
++      configurable: true,
++    });
++    vi.spyOn(console, 'error').mockImplementation(() => undefined);
++  });
++  afterEach(() => vi.restoreAllMocks());
++
++  it('fetches the generic authorize link, marks the tab as full-page and navigates the same frame', async () => {
++    const fetchMock = mockFetch({ ok: true, text: async () => AUTHORIZE });
++    const open = vi.spyOn(window, 'open');
++
++    render(<SmartVideoSignIn />);
++    await act(async () => {});
++
++    expect(fetchMock).toHaveBeenCalledWith('/auth/oauth/GENERIC');
++    expect(window.sessionStorage.getItem(SSO_FULLPAGE_STORAGE_KEY)).toBe('1');
++    expect(assign).toHaveBeenCalledWith(AUTHORIZE);
++    expect(open).not.toHaveBeenCalled();
++  });
++
++  it('shows only a signing-in state: no form, no provider button, no company or password field', async () => {
++    mockFetch({ ok: true, text: async () => AUTHORIZE });
++    const { container } = render(<SmartVideoSignIn />);
++    await act(async () => {});
++
++    expect(screen.getByRole('status').textContent).toContain('Signing you in');
++    expect(container.querySelector('form, input, button')).toBeNull();
++    expect(screen.queryByText(/Sign in with/i)).toBeNull();
++  });
++
++  it('shows a message and a retry link when the link request fails, without navigating', async () => {
++    mockFetch({ ok: false, status: 500, text: async () => '' });
++    render(<SmartVideoSignIn />);
++    await act(async () => {});
++
++    expect(assign).not.toHaveBeenCalled();
++    expect(screen.getByRole('alert').textContent).toContain('Could not start the sign-in');
++    expect(screen.getByText('Try again').getAttribute('href')).toBe('/auth/login');
++  });
++
++  it('stops after the attempt cap instead of redirecting forever, and the retry link starts again', async () => {
++    const fetchMock = mockFetch({ ok: true, text: async () => AUTHORIZE });
++    // two automatic starts have just happened (the callback failed and sent the user back to /auth/login twice)
++    for (let i = 0; i < SMARTVIDEO_SSO_MAX_ATTEMPTS; i++) {
++      render(<SmartVideoSignIn />).unmount();
++      await act(async () => {});
++    }
++    expect(assign).toHaveBeenCalledTimes(SMARTVIDEO_SSO_MAX_ATTEMPTS);
++
++    fetchMock.mockClear();
++    assign.mockClear();
++    render(<SmartVideoSignIn />);
++    await act(async () => {});
++    expect(fetchMock).not.toHaveBeenCalled();
++    expect(assign).not.toHaveBeenCalled();
++    expect(screen.getByRole('alert').textContent).toContain('could not sign you in automatically');
++
++    await act(async () => {
++      fireEvent.click(screen.getByText('Try again'));
++    });
++    expect(assign).toHaveBeenCalledWith(AUTHORIZE);
++  });
++
++  it('counts attempts per window: old attempts expire, and no usable storage means no automatic attempt', () => {
++    const t0 = 1_000_000;
++    expect(takeSsoAttempt(t0)).toBe(true);
++    expect(takeSsoAttempt(t0 + 1)).toBe(true);
++    expect(takeSsoAttempt(t0 + 2)).toBe(false);
++    expect(takeSsoAttempt(t0 + SMARTVIDEO_SSO_WINDOW_MS + 5)).toBe(true);
++    expect(JSON.parse(window.sessionStorage.getItem(SMARTVIDEO_SSO_ATTEMPTS_KEY)!).n).toBe(1);
++
++    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
++      throw new Error('denied');
++    });
++    expect(takeSsoAttempt(t0)).toBe(false);
++  });
++});
+diff --git a/apps/frontend/src/components/auth/smartvideo-sign-in.tsx b/apps/frontend/src/components/auth/smartvideo-sign-in.tsx
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/components/auth/smartvideo-sign-in.tsx
+@@ -0,0 +1,123 @@
++'use client';
++
++import { useCallback, useEffect, useRef, useState } from 'react';
++import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
++import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
++import { markSsoFullPage } from '@postmill-ai/frontend/components/auth/sso-popup';
++
++// SmartVideo mode (SMARTVIDEO_SSO=1 on the frontend server): there is no Postmill login. A customer arrives from a
++// SmartVideo app that already signed them in, and the identity broker holds that identity in a short cookie. So the
++// login route never shows the e-mail/password form or a provider button: it starts the generic OIDC flow straight
++// away, in THIS frame as a full-page navigation (markSsoFullPage tells the /auth callback it is not a popup), and the
++// callback lands on /auth?code=…&provider=GENERIC exactly as upstream's full-page flow does.
++//
++// No redirect loops: every automatic start is counted in sessionStorage; after SMARTVIDEO_SSO_MAX_ATTEMPTS starts
++// inside SMARTVIDEO_SSO_WINDOW_MS the page stops and shows a message with a retry link instead.
++
++export const SMARTVIDEO_SSO_ATTEMPTS_KEY = 'postmill:smartvideo-sso-attempts';
++export const SMARTVIDEO_SSO_MAX_ATTEMPTS = 2;
++export const SMARTVIDEO_SSO_WINDOW_MS = 2 * 60 * 1000;
++
++// True (and counted) while another automatic attempt is allowed. Without usable storage nothing can bound the
++// attempts, so no automatic attempt is made at all.
++export function takeSsoAttempt(now = Date.now()): boolean {
++  try {
++    const raw = window.sessionStorage.getItem(SMARTVIDEO_SSO_ATTEMPTS_KEY);
++    const saved = raw ? (JSON.parse(raw) as { n?: number; ts?: number }) : null;
++    const fresh = saved && typeof saved.ts === 'number' && now - saved.ts < SMARTVIDEO_SSO_WINDOW_MS;
++    const n = fresh ? Number(saved?.n) || 0 : 0;
++    if (n >= SMARTVIDEO_SSO_MAX_ATTEMPTS) return false;
++    window.sessionStorage.setItem(
++      SMARTVIDEO_SSO_ATTEMPTS_KEY,
++      JSON.stringify({ n: n + 1, ts: fresh ? saved!.ts : now })
++    );
++    return true;
++  } catch {
++    return false;
++  }
++}
++
++export function resetSsoAttempts() {
++  try {
++    window.sessionStorage.removeItem(SMARTVIDEO_SSO_ATTEMPTS_KEY);
++  } catch {
++    /* nothing to reset */
++  }
++}
++
++export function SmartVideoSignIn() {
++  const fetch = useFetch();
++  const t = useT();
++  const [failure, setFailure] = useState<string | null>(null);
++  const startedRef = useRef(false);
++
++  const start = useCallback(
++    async (manual: boolean) => {
++      if (manual) {
++        resetSsoAttempts();
++        takeSsoAttempt();
++      } else if (!takeSsoAttempt()) {
++        setFailure(
++          t(
++            'smartvideo_sso_stopped',
++            'We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.'
++          )
++        );
++        return;
++      }
++      setFailure(null);
++      try {
++        const response = await fetch('/auth/oauth/GENERIC');
++        if (!response.ok) {
++          throw new Error(`Login link request failed with status ${response.status}`);
++        }
++        const link = await response.text();
++        markSsoFullPage();
++        window.location.assign(link);
++      } catch (error) {
++        console.error('Failed to start the SmartVideo sign-in:', error);
++        setFailure(
++          t('smartvideo_sso_start_failed', 'Could not start the sign-in. Please try again.')
++        );
++      }
++    },
++    [fetch, t]
++  );
++
++  useEffect(() => {
++    if (startedRef.current) return;
++    startedRef.current = true;
++    start(false);
++  }, [start]);
++
++  if (failure) {
++    return (
++      <div className="flex flex-col gap-[16px] flex-1" role="alert">
++        <h1 className="text-[28px] font-[500] tracking-[-0.5px]">
++          {t('smartvideo_sso_failed_title', 'Sign-in did not finish')}
++        </h1>
++        <p className="text-[14px] text-red-400 break-words">{failure}</p>
++        <p className="text-[14px]">
++          <a
++            href="/auth/login"
++            className="underline cursor-pointer"
++            onClick={(event) => {
++              event.preventDefault();
++              start(true);
++            }}
++          >
++            {t('smartvideo_sso_retry', 'Try again')}
++          </a>
++        </p>
++      </div>
++    );
++  }
++
++  return (
++    <div className="flex flex-col gap-[8px] flex-1" role="status" aria-live="polite">
++      <h1 className="text-[28px] font-[500] tracking-[-0.5px]">
++        {t('smartvideo_sso_signing_in', 'Signing you in…')}
++      </h1>
++    </div>
++  );
++}
+diff --git a/apps/frontend/src/proxy.sso.spec.ts b/apps/frontend/src/proxy.sso.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/proxy.sso.spec.ts
+@@ -0,0 +1,87 @@
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++import { NextRequest } from 'next/server';
++
++const internalFetchMock = vi.hoisted(() => vi.fn());
++vi.mock('@postmill-ai/helpers/utils/internal.fetch', () => ({
++  internalFetch: internalFetchMock,
++}));
++import { proxy } from './proxy';
++
++const savedEnv = { ...process.env };
++const call = (path: string, cookie?: string) =>
++  proxy(
++    new NextRequest(`https://social.example.com${path}`, {
++      headers: cookie ? { cookie } : {},
++    })
++  );
++
++beforeEach(() => {
++  internalFetchMock.mockReset();
++  process.env.FRONTEND_URL = 'https://social.example.com';
++  process.env.BACKEND_INTERNAL_URL = 'http://backend.internal:3000';
++});
++afterEach(() => {
++  process.env = { ...savedEnv };
++});
++
++// SmartVideo SSO (patch 0006): Postmill has no sign-in of its own.
++describe('proxy with SMARTVIDEO_SSO=1', () => {
++  beforeEach(() => {
++    process.env.SMARTVIDEO_SSO = '1';
++  });
++
++  it.each([
++    '/auth/register',
++    '/auth/forgot',
++    '/auth/forgot/some-token',
++    '/auth/activate/abc',
++    '/auth/verify-email/abc',
++    '/auth/native/login',
++    '/auth/native/register',
++    '/auth/callback/apple',
++  ])('%s redirects to /auth/login whether signed out or signed in', async (path) => {
++    for (const cookie of [undefined, 'auth=x']) {
++      const res = await call(path, cookie);
++      expect(res.status).toBe(307);
++      expect(new URL(res.headers.get('location')!).pathname).toBe('/auth/login');
++    }
++  });
++
++  it('keeps the sign-in start, the OIDC callback page and the login-required page reachable', async () => {
++    for (const path of ['/auth/login', '/auth', '/auth/login-required']) {
++      const res = await call(path);
++      expect(res.headers.get('location'), path).toBeNull();
++    }
++  });
++
++  it('a signed-out visit to a deep link still goes to /auth (which starts the host sign-in)', async () => {
++    const res = await call('/dashboard');
++    expect(new URL(res.headers.get('location')!).pathname).toBe('/auth');
++  });
++
++  it('logout clears the cookies and ends at the identity broker, never at a query-supplied URL', async () => {
++    const res = await call('/auth/logout?returnUrl=https://evil.example/&next=//evil.example', 'auth=x');
++    const loc = new URL(res.headers.get('location')!);
++    expect(loc.origin).toBe('https://social.example.com');
++    expect(loc.pathname).toBe('/sso/logout');
++    expect(loc.search).toBe('');
++    const cookies = res.headers.getSetCookie().join('\n');
++    expect(cookies).toMatch(/auth=;/);
++    expect(cookies).toMatch(/refresh_token=;/);
++  });
++
++  it('a query value that only mentions /auth/logout cannot force a sign-out', async () => {
++    const res = await call('/dashboard?x=/auth/logout', 'auth=x');
++    expect(res.headers.get('location')).toBeNull();
++  });
++});
++
++describe('proxy with SMARTVIDEO_SSO unset (upstream behaviour)', () => {
++  it('leaves /auth/register and /auth/forgot alone and logout goes to /auth/login', async () => {
++    for (const path of ['/auth/register', '/auth/forgot']) {
++      expect((await call(path)).headers.get('location'), path).toBeNull();
++    }
++    const res = await call('/auth/logout', 'auth=x');
++    expect(new URL(res.headers.get('location')!).pathname).toBe('/auth/login');
++  });
++});
+diff --git a/apps/frontend/src/proxy.ts b/apps/frontend/src/proxy.ts
+--- a/apps/frontend/src/proxy.ts
++++ b/apps/frontend/src/proxy.ts
+@@ -94,6 +94,21 @@ export async function proxy(request: NextRequest) {
+     return topResponse;
+   }
+ 
++  // SmartVideo mode (SMARTVIDEO_SSO=1): Postmill has no sign-in, registration, password reset, activation or e-mail verification
++  // of its own. Of the /auth pages only the sign-in start (`/auth/login`), the OIDC callback (`/auth` itself) and logout stay;
++  // any other /auth/* page is sent to `/auth/login`, which starts the host sign-in or points the customer back to the host.
++  const ssoMode = process.env.SMARTVIDEO_SSO === '1';
++  const ssoAuthPaths = ['/auth/login', '/auth/logout', '/auth/login-required'];
++  if (
++    ssoMode &&
++    nextUrl.pathname.startsWith('/auth/') &&
++    !ssoAuthPaths.some(
++      (p) => nextUrl.pathname === p || nextUrl.pathname.startsWith(`${p}/`)
++    )
++  ) {
++    return NextResponse.redirect(new URL('/auth/login', nextUrl.href));
++  }
++
+   // If the route is logout, delete the cookie and redirect to login. Match the
+   // path, not the whole URL: a query value that merely mentions `/auth/logout`
+   // must not be able to force a sign-out. A session that expired on a protected
+@@ -101,12 +116,25 @@ export async function proxy(request: NextRequest) {
+   // it into the login redirect so the visitor resumes where they were after
+   // re-authenticating. Only a same-origin destination is ever forwarded.
+   if (nextUrl.pathname.startsWith('/auth/logout')) {
+-    const loginUrl = new URL('/auth/login', nextUrl.href);
+-    const returnUrl = safeReturnUrl(nextUrl.searchParams);
++    // SmartVideo mode: sign-out ends at the identity broker, which drops its own short cookie (so /auth/login cannot sign the
++    // customer straight back in) and sends the browser back to the SmartVideo app that opened Social. The destination is chosen
++    // by the broker from its own configuration, never from this request.
++    const loginUrl = new URL(ssoMode ? '/sso/logout' : '/auth/login', nextUrl.href);
++    const returnUrl = ssoMode ? null : safeReturnUrl(nextUrl.searchParams);
+     if (returnUrl) {
+       loginUrl.searchParams.set(RETURN_URL_PARAM, returnUrl);
+     }
+     const response = NextResponse.redirect(loginUrl);
++    if (ssoMode) {
++      response.cookies.set('refresh_token', '', {
++        path: '/',
++        ...(!notSecuredDev
++          ? { secure: true, httpOnly: true, sameSite: false }
++          : {}),
++        maxAge: -1,
++        domain: getCookieUrlFromDomain(process.env.FRONTEND_URL!),
++      });
++    }
+     response.cookies.set('auth', '', {
+       path: '/',
+       ...(!notSecuredDev
+diff --git a/libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.spec.ts b/libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.spec.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.spec.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.spec.ts
+@@ -160,6 +160,47 @@ describe('OrganizationRepository', () => {
+     });
+   });
+ 
++  describe('createOrgAndUser — SmartVideo setup wizard', () => {
++    const body = (provider: 'LOCAL' | 'GENERIC') => ({
++      company: 'SmartVideo workspace',
++      email: 'u@x.sso.smartvid.app',
++      password: provider === 'LOCAL' ? 'secret123' : '',
++      provider,
++    });
++    const created = async (provider: 'LOCAL' | 'GENERIC') => {
++      appRoleModel.findFirst.mockResolvedValue({ id: 'role-owner' });
++      orgModel.create.mockResolvedValue({ id: 'org-9', users: [] });
++      await repository.createOrgAndUser(body(provider) as any, false, 'ip', 'ua');
++      return orgModel.create.mock.calls[0][0].data;
++    };
++    afterEach(() => {
++      delete process.env.SMARTVIDEO_SSO;
++    });
++
++    it('marks setup complete for an SSO-provisioned org when SMARTVIDEO_SSO=1', async () => {
++      process.env.SMARTVIDEO_SSO = '1';
++      expect((await created('GENERIC')).setupCompletedAt).toBeInstanceOf(Date);
++    });
++
++    it('leaves the wizard in place without the flag (upstream behaviour)', async () => {
++      expect(await created('GENERIC')).not.toHaveProperty('setupCompletedAt');
++    });
++
++    it('leaves the wizard in place for e-mail/password sign-ups even with the flag', async () => {
++      process.env.SMARTVIDEO_SSO = '1';
++      expect(await created('LOCAL')).not.toHaveProperty('setupCompletedAt');
++    });
++
++    it('gives the customer the owner role of their own organization only (no platform role)', async () => {
++      process.env.SMARTVIDEO_SSO = '1';
++      const data = await created('GENERIC');
++      expect(data.users.create.roleRef).toEqual({ connect: { id: 'role-owner' } });
++      expect(data.users.create.user.create).not.toHaveProperty('isSuperAdmin');
++      expect(data.users.create.user.create.providerName).toBe('GENERIC');
++      expect(data.users.create.user.create.password).toBe('');
++    });
++  });
++
+   describe('markSetupCompleted', () => {
+     it('sets setupCompletedAt to a non-null timestamp', async () => {
+       const now = new Date();
+diff --git a/libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.ts b/libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.ts
+@@ -21,6 +21,7 @@ import {
+   TeamSeatSubscriptionColumns,
+ } from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/effective.limits';
+ import { QuotaExceededException } from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/quota.exception';
++import { ssoEnabled } from '@postmill-ai/nestjs-libraries/smartvideo/sso';
+ 
+ // Terms-of-Service version recorded at account creation (I4 — consent tracking).
+ // Bump when the ToS materially changes so re-acceptance can be detected.
+@@ -742,6 +743,9 @@ export class OrganizationRepository {
+       name: body.company,
+       allowTrial: true,
+       isTrailing: true,
++      // SmartVideo (SMARTVIDEO_SSO=1): organizations provisioned through the SSO provider skip the setup wizard. AI features stay
++      // gated on the customer's own provider key (AIOrgProviderConfig); nothing is supplied here.
++      ...(ssoEnabled() && body.provider === 'GENERIC' ? { setupCompletedAt: new Date() } : {}),
+       users: {
+         create: {
+           roleRef: ownerRole ? { connect: { id: ownerRole.id } } : undefined,
+diff --git a/libraries/nestjs-libraries/src/smartvideo/sso.spec.ts b/libraries/nestjs-libraries/src/smartvideo/sso.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/nestjs-libraries/src/smartvideo/sso.spec.ts
+@@ -0,0 +1,83 @@
++import 'reflect-metadata';
++import { afterEach, describe, expect, it } from 'vitest';
++import { NotFoundException } from '@nestjs/common';
++import {
++  isSsoSyntheticEmail,
++  SsoGenericProviderOnlyGuard,
++  SsoNativeAuthDisabledGuard,
++  ssoEnabled,
++  ssoSessionSeconds,
++  ssoWorkspaceName,
++} from './sso';
++
++const ctx = (provider?: string) =>
++  ({ switchToHttp: () => ({ getRequest: () => ({ params: { provider } }) }) }) as never;
++
++afterEach(() => {
++  delete process.env.SMARTVIDEO_SSO;
++  delete process.env.SMARTVIDEO_SSO_SESSION_SECONDS;
++});
++
++describe('SmartVideo SSO policy', () => {
++  it('is off unless SMARTVIDEO_SSO is exactly "1"', () => {
++    expect(ssoEnabled()).toBe(false);
++    for (const v of ['true', '0', 'yes', '']) {
++      process.env.SMARTVIDEO_SSO = v;
++      expect(ssoEnabled()).toBe(false);
++    }
++    process.env.SMARTVIDEO_SSO = '1';
++    expect(ssoEnabled()).toBe(true);
++  });
++
++  it('native-auth guard: allows when off, answers 404 when on (re-read on every call)', () => {
++    const guard = new SsoNativeAuthDisabledGuard();
++    expect(guard.canActivate()).toBe(true);
++    process.env.SMARTVIDEO_SSO = '1';
++    expect(() => guard.canActivate()).toThrow(NotFoundException);
++    delete process.env.SMARTVIDEO_SSO;
++    expect(guard.canActivate()).toBe(true);
++  });
++
++  it('provider guard: with SSO on only GENERIC (any case) passes, every other provider is 404', () => {
++    const guard = new SsoGenericProviderOnlyGuard();
++    expect(guard.canActivate(ctx('GITHUB'))).toBe(true);
++    process.env.SMARTVIDEO_SSO = '1';
++    expect(guard.canActivate(ctx('GENERIC'))).toBe(true);
++    expect(guard.canActivate(ctx('generic'))).toBe(true);
++    for (const p of ['GITHUB', 'GOOGLE', 'LOCAL', 'WALLET', '', undefined]) {
++      expect(() => guard.canActivate(ctx(p))).toThrow(NotFoundException);
++    }
++  });
++
++  it('session lifetime: default 8 h, clamped to 5 min..24 h, junk falls back', () => {
++    expect(ssoSessionSeconds()).toBe(8 * 3600);
++    const cases: Array<[string, number]> = [
++      ['60', 300],
++      ['3600', 3600],
++      ['9999999', 86400],
++      ['abc', 8 * 3600],
++      ['-5', 8 * 3600],
++      ['0', 8 * 3600],
++    ];
++    for (const [raw, want] of cases) {
++      process.env.SMARTVIDEO_SSO_SESSION_SECONDS = raw;
++      expect(ssoSessionSeconds()).toBe(want);
++    }
++  });
++
++  it('synthetic address only counts in SSO mode and only in the broker namespace', () => {
++    expect(isSsoSyntheticEmail('u@smartvid.sso.smartvid.app')).toBe(false);
++    process.env.SMARTVIDEO_SSO = '1';
++    expect(isSsoSyntheticEmail('U@SmartVid.SSO.smartvid.app')).toBe(true);
++    expect(isSsoSyntheticEmail('u@smartvid.app')).toBe(false);
++    expect(isSsoSyntheticEmail('u@evil.com')).toBe(false);
++    expect(isSsoSyntheticEmail(undefined)).toBe(false);
++  });
++
++  it('workspace name: control characters removed, whitespace collapsed, capped, default when empty', () => {
++    expect(ssoWorkspaceName('  A\u0000b\n c ')).toBe('A b c');
++    expect(ssoWorkspaceName('x'.repeat(300))).toHaveLength(128);
++    expect(ssoWorkspaceName(null)).toBe('SmartVideo workspace');
++    expect(ssoWorkspaceName('   ')).toBe('SmartVideo workspace');
++  });
++});
+diff --git a/libraries/nestjs-libraries/src/smartvideo/sso.ts b/libraries/nestjs-libraries/src/smartvideo/sso.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/nestjs-libraries/src/smartvideo/sso.ts
+@@ -0,0 +1,76 @@
++import {
++  CanActivate,
++  ExecutionContext,
++  Injectable,
++  NotFoundException,
++} from '@nestjs/common';
++
++/**
++ * SMARTVIDEO SEAMLESS LOGIN (carried patch 0006).
++ *
++ * `SMARTVIDEO_SSO=1` turns Postmill into a service that has no login of its own. A customer is signed in by the SmartVideo host app
++ * (Clerk), which hands the browser to our identity broker; the broker is Postmill's generic OIDC provider (provider `GENERIC`) and
++ * only issues a code to a customer whose host app verified the entitlement and the e-mail. Everything in this file is the
++ * Postmill-side policy for that mode. Off (variable unset) nothing here changes upstream behaviour.
++ */
++export const SSO_ENV = 'SMARTVIDEO_SSO';
++export const SSO_SESSION_SECONDS_ENV = 'SMARTVIDEO_SSO_SESSION_SECONDS';
++
++/** Synthetic addresses minted by the broker: `<clerk id>@<app>.sso.smartvid.app`. They are never a mailbox. */
++export const SSO_SYNTHETIC_EMAIL_SUFFIX = '.sso.smartvid.app';
++
++export const ssoEnabled = (): boolean => process.env[SSO_ENV] === '1';
++
++const DEFAULT_SESSION_SECONDS = 8 * 60 * 60;
++const MIN_SESSION_SECONDS = 5 * 60;
++const MAX_SESSION_SECONDS = 24 * 60 * 60;
++
++/**
++ * Absolute lifetime of a Postmill session in SSO mode. The host app re-checks the customer's Clerk session and entitlement every
++ * time it signs a handoff, and Postmill never extends an SSO session (no sliding renewal, no 30 day refresh), so this is the longest a
++ * customer whose entitlement ended, or whose Clerk user was deleted, can keep using a Postmill session that was already open.
++ * Default 8 hours, bounded to 5 minutes .. 24 hours; an unparsable value falls back to the default.
++ */
++export const ssoSessionSeconds = (): number => {
++  const raw = Number(process.env[SSO_SESSION_SECONDS_ENV]);
++  if (!Number.isFinite(raw) || raw <= 0) return DEFAULT_SESSION_SECONDS;
++  return Math.min(MAX_SESSION_SECONDS, Math.max(MIN_SESSION_SECONDS, Math.floor(raw)));
++};
++
++/** The address belongs to the broker's synthetic namespace and must never receive mail (newsletter, welcome, verification). */
++export const isSsoSyntheticEmail = (email: string | null | undefined): boolean =>
++  ssoEnabled() && !!email && email.toLowerCase().endsWith(SSO_SYNTHETIC_EMAIL_SUFFIX);
++
++/** Workspace name for a first-time customer, from the broker's userinfo `company`; control characters removed, capped at 128. */
++export const ssoWorkspaceName = (company: string | null | undefined): string =>
++  String(company ?? '')
++    .replace(/[\u0000-\u001f\u007f]/g, ' ')
++    .replace(/\s+/g, ' ')
++    .trim()
++    .slice(0, 128) || 'SmartVideo workspace';
++
++/**
++ * Native sign-in surfaces: password login/registration, password reset, account activation, e-mail verification, the native-app
++ * exchange. With SSO on they answer 404 as if they did not exist (no 401/403 that would reveal them, no database read). The check reads
++ * the environment on every request.
++ */
++@Injectable()
++export class SsoNativeAuthDisabledGuard implements CanActivate {
++  canActivate(): boolean {
++    if (ssoEnabled()) throw new NotFoundException();
++    return true;
++  }
++}
++
++/** The OAuth login routes stay, but with SSO on only the broker's provider (`GENERIC`) exists; every other provider is 404. */
++@Injectable()
++export class SsoGenericProviderOnlyGuard implements CanActivate {
++  canActivate(context: ExecutionContext): boolean {
++    if (!ssoEnabled()) return true;
++    const provider = context.switchToHttp().getRequest()?.params?.provider;
++    if (typeof provider !== 'string' || provider.toUpperCase() !== 'GENERIC') {
++      throw new NotFoundException();
++    }
++    return true;
++  }
++}
+diff --git a/libraries/providers/generic/src/v1/auth.adapter.spec.ts b/libraries/providers/generic/src/v1/auth.adapter.spec.ts
+--- a/libraries/providers/generic/src/v1/auth.adapter.spec.ts
++++ b/libraries/providers/generic/src/v1/auth.adapter.spec.ts
+@@ -163,3 +163,36 @@ describe('genericAuthModule env bootstrap scopes', () => {
+     );
+   });
+ });
++
++describe('genericAuthModule getUser', () => {
++  const userInfo = async (body: unknown) => {
++    const ctx = makeCtx();
++    ctx.fetch.mockResolvedValue({ ok: true, json: async () => body });
++    return genericAuthModule.create(ctx).getUser('access-token');
++  };
++
++  it('returns the workspace name and the verified flag the OIDC provider supplies', async () => {
++    expect(
++      await userInfo({
++        sub: 'app:u1',
++        email: 'u1@app.example',
++        email_verified: true,
++        name: 'Pat',
++        company: 'Acme Ltd',
++      }),
++    ).toEqual({
++      id: 'app:u1',
++      email: 'u1@app.example',
++      emailVerified: true,
++      picture: null,
++      name: 'Pat',
++      company: 'Acme Ltd',
++    });
++  });
++
++  it('returns company null and emailVerified false when the provider sends neither', async () => {
++    const user = await userInfo({ sub: 'u1', email: 'u1@x.com' });
++    expect(user.company).toBeNull();
++    expect(user.emailVerified).toBe(false);
++  });
++});
+diff --git a/libraries/providers/generic/src/v1/auth.adapter.ts b/libraries/providers/generic/src/v1/auth.adapter.ts
+--- a/libraries/providers/generic/src/v1/auth.adapter.ts
++++ b/libraries/providers/generic/src/v1/auth.adapter.ts
+@@ -218,6 +218,7 @@ class OidcAuthCapability implements AuthCapability {
+       id?: string;
+       picture?: string | null;
+       name?: string | null;
++      company?: string | null;
+     };
+ 
+     return {
+@@ -227,6 +228,7 @@ class OidcAuthCapability implements AuthCapability {
+       id: data.sub || data.id || '',
+       picture: data.picture || null,
+       name: data.name || null,
++      company: data.company || null,
+     };
+   }
+ 
+diff --git a/libraries/providers/kernel/src/domains/auth.ts b/libraries/providers/kernel/src/domains/auth.ts
+--- a/libraries/providers/kernel/src/domains/auth.ts
++++ b/libraries/providers/kernel/src/domains/auth.ts
+@@ -11,6 +11,8 @@ export interface AuthUserInfo {
+   id: string;
+   picture?: string | null;
+   name?: string | null;
++  // SmartVideo: workspace name supplied by the (trusted, server-to-server) OIDC userinfo response.
++  company?: string | null;
+ }
+ 
+ export interface AuthCapability {

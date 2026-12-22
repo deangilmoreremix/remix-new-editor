@@ -209,8 +209,8 @@ test('seamless login: generated config, example env and the Beam pod turn SMARTV
   const row = (env) => checkService(env).find((r) => r.name === 'SMARTVIDEO_SSO')
   assert.equal(row(filled(svc)).status, 'PASS')
   assert.equal(row({ ...filled(svc), SMARTVIDEO_SSO: '' }).status, 'WARN')
-  const patch = readFileSync(join(here, '../../patches/pending-v2/0006-smartvideo-seamless-login.patch' /* PENDING v2 (slice B3): 0006 is not yet rebased onto v2.0.0; it lives in patches/pending-v2/ until then */), 'utf8')
-  for (const needle of ['SMARTVIDEO_SSO', 'setupCompletedAt', 'smartvideo-sign-in']) assert.match(patch, new RegExp(needle))
+  const patch = readFileSync(join(here, '../../patches/0006-smartvideo-seamless-login.patch'), 'utf8')
+  for (const needle of ['SMARTVIDEO_SSO', 'setupCompletedAt', 'smartvideo-sign-in', 'SMARTVIDEO_SSO_SESSION_SECONDS']) assert.match(patch, new RegExp(needle))
 })
 
 test('scale-to-zero: generated config and the Beam pod both turn it on; preflight warns when it is off', () => {

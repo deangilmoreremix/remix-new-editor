@@ -2136,10 +2136,10 @@
       "category": "SmartVideo integration",
       "shared": {
         "status": "browser-verified",
-        "verifiedWith": "real headless Chromium (Playwright) on the local rig: real patched Postmill frontend and backend, real broker, the real postmill-session function of each repo behind the real withClerkAuth; Clerk itself is simulated and nothing is deployed",
+        "verifiedWith": "real headless Chromium (Playwright, DSF 1) on a local rig for Postmill v2.0.0 (vendor + patches 0001-0006, 0008-0010, SMARTVIDEO_SKIP_BRAND=1): the built patched Nest backend and Next frontend, the real broker with a Redis replay store, local Postgres 16 and Redis, and the real remix postmill-session createHandler as a fake host for both app ids; Clerk is simulated (stub user lookup), no production site, nothing deployed",
         "targets": [
           {
-            "file": "services/postmill/patches/pending-v2/0006-smartvideo-seamless-login.patch",
+            "file": "services/postmill/patches/0006-smartvideo-seamless-login.patch",
             "symbol": "SMARTVIDEO_SSO"
           },
           {
@@ -2156,22 +2156,25 @@
           "services/postmill/deploy/test/deploy.test.mjs"
         ],
         "evidence": [
-          "docs/postmill/evidence/seamless-login/README.md",
-          "docs/postmill/evidence/seamless-login/data/seamless-login.json",
-          "docs/postmill/evidence/seamless-login/data/failure-no-loop.json",
-          "docs/postmill/evidence/seamless-login/data/ai-designer-gate.json",
-          "docs/postmill/evidence/seamless-login/screenshots/i-first-time-dashboard.png",
-          "docs/postmill/evidence/seamless-login/screenshots/ii-direct-visit-no-cookie.png",
-          "docs/postmill/evidence/seamless-login/screenshots/vi-ai-designer-gated.png"
-        ],
-        "note": "Browser-verified on a local rig only (simulated Clerk, local Postgres and Redis, self-signed TLS): host iframe to dashboard with zero clicks for a first-time and a returning customer, with DISABLE_REGISTRATION=true; direct visit shows the no-form page; replayed handoff refused; the two host apps stay separate users; the AI Designer and Agent keep their not-configured gates. The frontend, backend, provider and repository specs live inside the patch and ran on a patched copy, not in this repo. NOT verified: a real Clerk session, a deployed Postmill, a cross-site embedder, the SmartVideo host pages themselves (the rig uses a stub page with an iframe), non-entitled users beyond the 403 from postmill-session (unchanged)."
+        "docs/postmill/evidence/v2-b3a/README.md",
+        "docs/postmill/SSO_SECURITY_REVIEW.md",
+        "docs/postmill/evidence/v2-b3a/data/results-arrive.json",
+        "docs/postmill/evidence/v2-b3a/data/results-native.json",
+        "docs/postmill/evidence/v2-b3a/data/results-assertions.json",
+        "docs/postmill/evidence/v2-b3a/data/results-logout.json",
+        "docs/postmill/evidence/v2-b3a/data/redis-down.txt",
+        "docs/postmill/evidence/v2-b3a/screenshots/a1-first-time-dashboard-in-host-iframe.png",
+        "docs/postmill/evidence/v2-b3a/screenshots/a5-direct-visit-no-handoff.png",
+        "docs/postmill/evidence/v2-b3a/screenshots/c1-logout-in-iframe-returns-to-host-link.png"
+      ],
+        "note": "Re-ported to v2.0.0 in B3a (see docs/postmill/SSO_SECURITY_REVIEW.md). Driven in Chromium: host iframe to /dashboard with zero clicks, no login page, no company prompt, no setup wizard (first time, returning, top-level redirect); expired, replayed, tampered, wrong-audience, wrong-key, unknown-issuer, no-jti, alg-none assertions refused; Redis down refuses a valid assertion (fail closed); native login/register/forgot/activate/verify/oauth-other-than-GENERIC routes 404 and the frontend pages bounce to the SSO start; logout revokes every Postmill session and the old cookies then give 401; same Clerk id on the two host apps gives separate users and organizations; unpaid, unverified and signed-out customers never get a URL or a user; sessions have an 8 h absolute cap and refresh does not extend it. Open items (SSO_SECURITY_REVIEW.md): no push revocation (bounded by the cap), constant audience, no rate limit on the broker, Clerk organization mapping not built. NOT verified: real Clerk, a deployed Postmill, the OpenHiggsBolt postmill-session handler (rig ran remix's for both ids), production TLS and domains."
       },
       "remix": {
         "status": "browser-verified",
-        "verifiedWith": "real headless Chromium (Playwright) on the local rig: real patched Postmill frontend and backend, real broker, the real postmill-session function of each repo behind the real withClerkAuth; Clerk itself is simulated and nothing is deployed",
+        "verifiedWith": "real headless Chromium (Playwright, DSF 1) on a local rig for Postmill v2.0.0 (vendor + patches 0001-0006, 0008-0010, SMARTVIDEO_SKIP_BRAND=1): the built patched Nest backend and Next frontend, the real broker with a Redis replay store, local Postgres 16 and Redis, and the real remix postmill-session createHandler as a fake host for both app ids; Clerk is simulated (stub user lookup), no production site, nothing deployed",
         "targets": [
           {
-            "file": "services/postmill/patches/pending-v2/0006-smartvideo-seamless-login.patch",
+            "file": "services/postmill/patches/0006-smartvideo-seamless-login.patch",
             "symbol": "SMARTVIDEO_SSO"
           },
           {
@@ -2188,22 +2191,25 @@
           "services/postmill/deploy/test/deploy.test.mjs"
         ],
         "evidence": [
-          "docs/postmill/evidence/seamless-login/README.md",
-          "docs/postmill/evidence/seamless-login/data/seamless-login.json",
-          "docs/postmill/evidence/seamless-login/data/failure-no-loop.json",
-          "docs/postmill/evidence/seamless-login/data/ai-designer-gate.json",
-          "docs/postmill/evidence/seamless-login/screenshots/i-first-time-dashboard.png",
-          "docs/postmill/evidence/seamless-login/screenshots/ii-direct-visit-no-cookie.png",
-          "docs/postmill/evidence/seamless-login/screenshots/vi-ai-designer-gated.png"
-        ],
-        "note": "Run with this repo's postmill-session function and broker; local rig, simulated Clerk."
+        "docs/postmill/evidence/v2-b3a/README.md",
+        "docs/postmill/SSO_SECURITY_REVIEW.md",
+        "docs/postmill/evidence/v2-b3a/data/results-arrive.json",
+        "docs/postmill/evidence/v2-b3a/data/results-native.json",
+        "docs/postmill/evidence/v2-b3a/data/results-assertions.json",
+        "docs/postmill/evidence/v2-b3a/data/results-logout.json",
+        "docs/postmill/evidence/v2-b3a/data/redis-down.txt",
+        "docs/postmill/evidence/v2-b3a/screenshots/a1-first-time-dashboard-in-host-iframe.png",
+        "docs/postmill/evidence/v2-b3a/screenshots/a5-direct-visit-no-handoff.png",
+        "docs/postmill/evidence/v2-b3a/screenshots/c1-logout-in-iframe-returns-to-host-link.png"
+      ],
+        "note": "Run with this repo's postmill-session function and broker on the v2.0.0 rig; simulated Clerk."
       },
       "ohb": {
-        "status": "browser-verified",
-        "verifiedWith": "real headless Chromium (Playwright) on the local rig: real patched Postmill frontend and backend, real broker, the real postmill-session function of each repo behind the real withClerkAuth; Clerk itself is simulated and nothing is deployed",
+        "status": "integration-tested",
+        "verifiedWith": "Patch 0006, the broker and the deploy tests are identical in both repos and were exercised in remix-new-editor's v2.0.0 rig; the OpenHiggsBolt postmill-session handler (src/lib/postmill/bridgeToken.ts and its route) was NOT driven in a browser on v2.0.0 in B3a",
         "targets": [
           {
-            "file": "services/postmill/patches/pending-v2/0006-smartvideo-seamless-login.patch",
+            "file": "services/postmill/patches/0006-smartvideo-seamless-login.patch",
             "symbol": "SMARTVIDEO_SSO"
           },
           {
@@ -2220,15 +2226,18 @@
           "services/postmill/deploy/test/deploy.test.mjs"
         ],
         "evidence": [
-          "docs/postmill/evidence/seamless-login/README.md",
-          "docs/postmill/evidence/seamless-login/data/seamless-login.json",
-          "docs/postmill/evidence/seamless-login/data/failure-no-loop.json",
-          "docs/postmill/evidence/seamless-login/data/ai-designer-gate.json",
-          "docs/postmill/evidence/seamless-login/screenshots/i-first-time-dashboard.png",
-          "docs/postmill/evidence/seamless-login/screenshots/ii-direct-visit-no-cookie.png",
-          "docs/postmill/evidence/seamless-login/screenshots/vi-ai-designer-gated.png"
-        ],
-        "note": "Run with this repo's postmill-session function for the go host app (first-time user and same-Clerk-id user); local rig, simulated Clerk."
+        "docs/postmill/evidence/v2-b3a/README.md",
+        "docs/postmill/SSO_SECURITY_REVIEW.md",
+        "docs/postmill/evidence/v2-b3a/data/results-arrive.json",
+        "docs/postmill/evidence/v2-b3a/data/results-native.json",
+        "docs/postmill/evidence/v2-b3a/data/results-assertions.json",
+        "docs/postmill/evidence/v2-b3a/data/results-logout.json",
+        "docs/postmill/evidence/v2-b3a/data/redis-down.txt",
+        "docs/postmill/evidence/v2-b3a/screenshots/a1-first-time-dashboard-in-host-iframe.png",
+        "docs/postmill/evidence/v2-b3a/screenshots/a5-direct-visit-no-handoff.png",
+        "docs/postmill/evidence/v2-b3a/screenshots/c1-logout-in-iframe-returns-to-host-link.png"
+      ],
+        "note": "Same patch and broker as remix. Browser run used remix's postmill-session handler for the go app id; the OHB handler still needs its own run against the v2.0.0 rig (open item F11 in SSO_SECURITY_REVIEW.md)."
       }
     },
     {

@@ -56,6 +56,8 @@ export function createReplayGuard({ max = 10_000, now = nowSec } = {}) {
 }
 
 const MAX_HANDOFF_TTL_SEC = 120
+// A token whose `iat` is further in the future than this is refused (a pre-dated token would otherwise stay usable far beyond its 60 s).
+const MAX_IAT_SKEW_SEC = 30
 
 /**
  * Verify a handoff JWT from a host app. Returns `{ ok: true, claims }` or `{ ok: false, reason }`.
@@ -67,7 +69,7 @@ export function verifyHandoffJwt(token, hostApps, { audience = 'postmill', now =
   let head, claims
   try { head = JSON.parse(fromB64u(parts[0]).toString()); claims = JSON.parse(fromB64u(parts[1]).toString()) } catch { return { ok: false, reason: 'malformed' } }
   if (head.alg !== 'EdDSA') return { ok: false, reason: 'bad-alg' }
-  const app = hostApps[claims.iss]
+  const app = Object.hasOwn(hostApps, String(claims.iss)) ? hostApps[claims.iss] : undefined
   if (!app) return { ok: false, reason: 'unknown-app' }
   let valid = false
   try { valid = edVerify(null, Buffer.from(`${parts[0]}.${parts[1]}`), createPublicKey(app.publicKeyPem), fromB64u(parts[2])) } catch { valid = false }
@@ -75,6 +77,7 @@ export function verifyHandoffJwt(token, hostApps, { audience = 'postmill', now =
   if (claims.aud !== audience) return { ok: false, reason: 'bad-audience' }
   if (typeof claims.exp !== 'number' || claims.exp < now) return { ok: false, reason: 'expired' }
   if (typeof claims.iat !== 'number' || claims.exp - claims.iat > MAX_HANDOFF_TTL_SEC) return { ok: false, reason: 'ttl-too-long' }
+  if (claims.iat > now + MAX_IAT_SKEW_SEC) return { ok: false, reason: 'iat-in-future' }
   if (!claims.sub || typeof claims.sub !== 'string') return { ok: false, reason: 'no-subject' }
   if (!Array.isArray(claims.ent) || !claims.ent.includes('social')) return { ok: false, reason: 'not-entitled' }
   return { ok: true, claims }
