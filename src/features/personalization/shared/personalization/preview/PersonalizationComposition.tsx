@@ -236,6 +236,7 @@ const EndCard: React.FC<{
 
   return (
     <AbsoluteFill
+      data-pz-end-card=""
       style={{
         background: endCardBackground(settings.brandColors.primary),
         // Fully opaque once faded in: overlays beneath must not ghost through the card.

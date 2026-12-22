@@ -337,9 +337,11 @@ export function fixDesignCollision(issue: QualityIssue, input: PlacementInput): 
 }
 
 /** The x / y patch of a planned move (kept inside the frame). A layer the customer placed stays theirs ('manual'): they confirmed this move. */
-export function movePatch(layer: Pick<PreviewLayer, 'x' | 'y' | 'placementSource'>, move: { dx: number; dy: number }): Partial<PreviewLayer> {
+export function movePatch(layer: Pick<PreviewLayer, 'x' | 'y' | 'scale' | 'placementSource'>, move: { dx: number; dy: number; scaleBy?: number }): Partial<PreviewLayer> {
   const clamp = (v: number) => Math.min(1, Math.max(0, Math.round(v * 10000) / 10000))
-  return { x: clamp(layer.x + move.dx), y: clamp(layer.y + move.dy), placementSource: layer.placementSource === 'manual' ? 'manual' : 'recommended' }
+  // A resize multiplies the layer's own scale (never below the editor's minimum); the move was planned after the resize.
+  const scale = move.scaleBy !== undefined && move.scaleBy < 1 ? { scale: Math.max(0.05, Math.round(layer.scale * move.scaleBy * 10000) / 10000) } : {}
+  return { x: clamp(layer.x + move.dx), y: clamp(layer.y + move.dy), ...scale, placementSource: layer.placementSource === 'manual' ? 'manual' : 'recommended' }
 }
 
 /** The correction for an issue from these detectors, or null (then no button is shown). */

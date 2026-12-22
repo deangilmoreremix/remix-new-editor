@@ -103,7 +103,7 @@ function MoveThumb({ m }: { m: ManualDesignMove }): React.JSX.Element {
     <svg data-testid="design-move-thumb" width={W} height={Math.round(height * k)} viewBox={`0 0 ${width} ${height}`} style={{ borderRadius: 6, border: `1px solid ${C.border}`, background: '#0b0f14', flexShrink: 0 }} aria-label="Preview of the move">
       {m.move.obstacleRects.map((r, i) => <rect key={`o${i}`} x={r.left} y={r.top} width={r.right - r.left} height={r.bottom - r.top} fill="#94a3b8" fillOpacity={0.55} />)}
       {m.move.ownRects.map((r, i) => <rect key={`b${i}`} x={r.left} y={r.top} width={r.right - r.left} height={r.bottom - r.top} fill="none" stroke="#f87171" strokeWidth={Math.max(2, width / 400)} strokeDasharray={`${width / 80} ${width / 120}`} />)}
-      {m.move.ownRects.map((r, i) => <rect key={`a${i}`} data-testid="design-move-thumb-after" x={r.left + dx} y={r.top + dy} width={r.right - r.left} height={r.bottom - r.top} fill="#4ade80" fillOpacity={0.45} stroke="#4ade80" strokeWidth={Math.max(2, width / 400)} />)}
+      {(m.move.afterRects ?? m.move.ownRects.map((r) => ({ left: r.left + dx, right: r.right + dx, top: r.top + dy, bottom: r.bottom + dy }))).map((r, i) => <rect key={`a${i}`} data-testid="design-move-thumb-after" x={r.left} y={r.top} width={r.right - r.left} height={r.bottom - r.top} fill="#4ade80" fillOpacity={0.45} stroke="#4ade80" strokeWidth={Math.max(2, width / 400)} />)}
     </svg>
   )
 }
@@ -118,7 +118,7 @@ function MoveConfirm({ ctl, quality }: { ctl: MoveConfirmCtl; quality: LayoutQua
           <div key={m.layerId} data-testid="design-move-item" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', flexWrap: 'wrap', marginBottom: 8 }}>
             <MoveThumb m={m} />
             <div style={{ flex: '1 1 180px', fontSize: 12, color: C.text, lineHeight: 1.45 }}>
-              <strong>{m.label}</strong> would move <span data-testid="design-move-text">{describeMove(m.move)}</span>, by the smallest amount that clears the design. Size and text stay the same.
+              <strong>{m.label}</strong> would move <span data-testid="design-move-text">{describeMove(m.move)}</span>, by the smallest amount that clears the design{m.move.scaleBy !== undefined && m.move.scaleBy < 1 ? ', and a little smaller so it fits' : '. Size stays the same'}. The text stays the same.
               <span style={{ display: 'block', color: C.muted, fontSize: 11, marginTop: 3 }}>{m.message}</span>
             </div>
           </div>

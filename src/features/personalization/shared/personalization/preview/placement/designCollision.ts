@@ -135,6 +135,8 @@ export function designCollisionIssues(
 // ── measuring the rendered stage ────────────────────────────────────────────
 
 const DESIGN_ATTR = 'data-remotion-design-id'
+/** The end card counts as covering what is beneath it once it is this opaque (it fades in; below this the layers still show through). */
+export const END_CARD_OPAQUE = 0.9
 
 function effectiveOpacity(node: Element, stop: Element): number {
   let o = 1
@@ -160,13 +162,19 @@ export function measureStageItems(stage: HTMLElement, compWidth: number, compHei
   const rel = (r: DOMRect | DOMRectReadOnly): MeasuredRect => ({ left: (r.left - frame.left) * k, right: (r.right - frame.left) * k, top: (r.top - frame.top) * k, bottom: (r.bottom - frame.top) * k })
   const items: MeasuredItem[] = []
   let nodeId = 0
+  // The branded end card is an opaque cover drawn above every layer and design once it has faded in: whatever lies beneath it is not visible, so it cannot
+  // collide with anything the card shows. (Text a design drew under the card was measured as colliding with the card's own logo / website / call to action.)
+  const card = stage.querySelector('[data-pz-end-card]')
+  const cardCovers = card !== null && effectiveOpacity(card, stage) >= END_CARD_OPAQUE
+  // The card's own pieces are the closing scene's, not a customer layer or a design (nothing there can be moved to clear a design drawn beneath the card), so they are not measured either.
+  const hiddenByCard = (el: Element) => card !== null && (card.contains(el) || cardCovers)
   const ownerOf = (el: Element | null): string => el?.closest(`[${DESIGN_ATTR}]`)?.getAttribute(DESIGN_ATTR) ?? ''
   const walker = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT)
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const text = (n.textContent ?? '').trim()
     const parent = n.parentElement
     if (!text || !parent || parent.closest('[aria-label^="Move "]') || parent.closest('script,style')) continue
-    if (effectiveOpacity(parent, stage) < 0.4) continue
+    if (effectiveOpacity(parent, stage) < 0.4 || hiddenByCard(parent)) continue
     const range = document.createRange()
     range.selectNodeContents(n)
     if (typeof range.getClientRects !== 'function') continue // an environment without layout (no measuring possible)
@@ -176,7 +184,7 @@ export function measureStageItems(stage: HTMLElement, compWidth: number, compHei
     items.push({ kind: owner ? 'design-text' : 'overlay-text', owner, nodeId: nodeId++, text, rects })
   }
   for (const img of stage.querySelectorAll('img')) {
-    if (img.closest('[aria-label^="Move "]') || effectiveOpacity(img, stage) < 0.4) continue
+    if (img.closest('[aria-label^="Move "]') || effectiveOpacity(img, stage) < 0.4 || hiddenByCard(img)) continue
     const r = rel(img.getBoundingClientRect())
     const w = r.right - r.left
     const h = r.bottom - r.top

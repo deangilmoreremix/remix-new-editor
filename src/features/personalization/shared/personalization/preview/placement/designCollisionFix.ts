@@ -18,7 +18,14 @@ export interface DesignCollisionMove {
   ownRects: MeasuredRect[]
   obstacleRects: MeasuredRect[]
   frame: { width: number; height: number }
+  /** Shrink the layer by this factor (0..1, multiplies its scale) before moving; absent = no resize. The move (dx, dy) is measured after the resize. */
+  scaleBy?: number
+  /** Where the layer's measured rectangles end up after the resize and the move (composition px): what the preview draws as "after". */
+  afterRects?: MeasuredRect[]
 }
+
+/** A measured rectangle; `noTrim` marks a picture, whose whole rectangle is ink (a line box of text is trimmed at top and bottom). */
+export type InkRect = MeasuredRect & { noTrim?: boolean }
 
 /** Gap kept between the moved text and what it was colliding with, as a share of the frame height. */
 const GAP = 0.012
@@ -28,7 +35,7 @@ const EDGE = 0.025
 const MAX_COST = 0.5
 const INK_TRIM = 0.14
 
-const ink = (r: MeasuredRect): MeasuredRect => { const h = r.bottom - r.top; return { left: r.left, right: r.right, top: r.top + h * INK_TRIM, bottom: r.bottom - h * INK_TRIM } }
+const ink = (r: InkRect): MeasuredRect => { if (r.noTrim) return r; const h = r.bottom - r.top; return { left: r.left, right: r.right, top: r.top + h * INK_TRIM, bottom: r.bottom - h * INK_TRIM } }
 const shift = (r: MeasuredRect, dx: number, dy: number): MeasuredRect => ({ left: r.left + dx, right: r.right + dx, top: r.top + dy, bottom: r.bottom + dy })
 
 function touches(a: MeasuredRect, b: MeasuredRect, gap: number): boolean {
@@ -46,7 +53,7 @@ export function itemBelongsToLayer(itemText: string, layerText: string): boolean
  * Plans the smallest clearing move for `own` (the layer's measured line boxes) among `obstacles`. Returns null when the layer already
  * clears everything, or when no move within the limits does.
  */
-export function planClearOfObstacles(own: readonly MeasuredRect[], obstacles: readonly MeasuredRect[], width: number, height: number): { dx: number; dy: number } | null {
+export function planClearOfObstacles(own: readonly InkRect[], obstacles: readonly InkRect[], width: number, height: number): { dx: number; dy: number } | null {
   if (!own.length || width <= 0 || height <= 0) return null
   const mine = own.map(ink)
   const others = obstacles.map(ink)
@@ -108,11 +115,76 @@ export function planDesignCollisionMove(args: { layerId: string; layerText: stri
 }
 
 /** "up 14% and right 3%" for a move, in plain words. */
-export function describeMove(m: Pick<DesignCollisionMove, 'dx' | 'dy'>): string {
+export function describeMove(m: Pick<DesignCollisionMove, 'dx' | 'dy'> & { scaleBy?: number }): string {
   const parts: string[] = []
+  if (m.scaleBy !== undefined && m.scaleBy < 1) parts.push(`smaller by ${Math.round((1 - m.scaleBy) * 100)}%`)
   const pct = (v: number) => `${Math.max(1, Math.round(Math.abs(v) * 100))}%`
   if (Math.abs(m.dy) >= 0.004) parts.push(`${m.dy < 0 ? 'up' : 'down'} ${pct(m.dy)}`)
   if (Math.abs(m.dx) >= 0.004) parts.push(`${m.dx < 0 ? 'left' : 'right'} ${pct(m.dx)}`)
   return parts.join(' and ') || 'slightly'
 }
 
+
+// ── several layers together (an end card is a stack of layers that must move as one layout) ─────────────────
+
+/** One customer layer that collides with a design and may be moved (and shrunk) to clear it. */
+export interface JointLayer {
+  layerId: string
+  /** Its measured rectangles now (composition px); pictures carry `noTrim`. */
+  own: readonly InkRect[]
+  /** Its rectangles if drawn at `s` times its size with the same x / y (composition px), or null when it cannot be resized. */
+  rectsAt?: (s: number) => InkRect[] | null
+}
+
+/** Sizes tried, largest first. A text this small is still readable; a bigger cut is a different design, not a correction. */
+export const JOINT_SCALES = [1, 0.88, 0.76, 0.64] as const
+/** Resizing costs this much per unit of shrink, in the same unit as the move distance (share of the diagonal). */
+const SHRINK_COST = 0.6
+
+/**
+ * Plans clearing moves for several colliding layers of one frame at once. `fixed` is everything that does not move (the design's text,
+ * other layers' text, pictures). The layers are placed one after the other and each placement becomes an obstacle for the next, so two
+ * layers never end on the same spot. A layer that fits nowhere (even resized) gets no move and stays report-only.
+ * Layers are tried in the order given; a second pass retries those that failed once the others have moved out of the way.
+ */
+export function planJointMoves(args: { layers: readonly JointLayer[]; fixed: readonly InkRect[]; width: number; height: number }): Map<string, DesignCollisionMove> {
+  const { layers, fixed, width, height } = args
+  const current = new Map<string, InkRect[]>(layers.map((l) => [l.layerId, [...l.own]]))
+  const result = new Map<string, DesignCollisionMove>()
+  const obstaclesFor = (id: string): InkRect[] => [...fixed, ...[...current].filter(([k]) => k !== id).flatMap(([, r]) => r)]
+  for (let pass = 0; pass < 2; pass++) {
+    for (const layer of layers) {
+      if (result.has(layer.layerId)) continue
+      const obstacles = obstaclesFor(layer.layerId)
+      let best: { s: number; rects: InkRect[]; dx: number; dy: number; score: number } | null = null
+      for (const s of JOINT_SCALES) {
+        const rects = s === 1 ? [...layer.own] : layer.rectsAt?.(s) ?? null
+        if (!rects?.length) continue
+        const plan = planClearOfObstacles(rects, obstacles, width, height)
+        // A layer that already clears everything at this size needs only the resize (dx = dy = 0 is encoded by `planClear...` returning null).
+        const touching = rects.some((r) => obstacles.some((o) => rectsTouch(ink(r), ink(o))))
+        const dx = plan?.dx ?? 0, dy = plan?.dy ?? 0
+        if (!plan && touching) continue
+        if (!plan && s === 1) continue // nothing to do at the current size
+        const score = Math.hypot(dx / width, dy / height) + (1 - s) * SHRINK_COST
+        if (!best || score < best.score) best = { s, rects, dx, dy, score }
+      }
+      if (!best) continue
+      const after = best.rects.map((r) => ({ left: r.left + best!.dx, right: r.right + best!.dx, top: r.top + best!.dy, bottom: r.bottom + best!.dy, ...(r.noTrim ? { noTrim: true } : {}) }))
+      current.set(layer.layerId, after)
+      result.set(layer.layerId, {
+        layerId: layer.layerId, dx: best.dx / width, dy: best.dy / height,
+        ownRects: layer.own.map(({ left, right, top, bottom }) => ({ left, right, top, bottom })),
+        obstacleRects: obstacles.map(({ left, right, top, bottom }) => ({ left, right, top, bottom })),
+        frame: { width, height },
+        ...(best.s < 1 ? { scaleBy: best.s } : {}),
+        afterRects: after.map(({ left, right, top, bottom }) => ({ left, right, top, bottom })),
+      })
+    }
+  }
+  return result
+}
+
+function rectsTouch(a: MeasuredRect, b: MeasuredRect): boolean {
+  return touches(a, b, 0)
+}

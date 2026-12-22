@@ -73,4 +73,21 @@ describe('measureStageItems (DOM)', () => {
     expect(items[0].rects[0]).toMatchObject({ left: 20, top: 20, right: 220, bottom: 60 }) // x2: 1920 / 960
     expect(findDesignCollisions(items)).toHaveLength(1)
   })
+
+  it('does not measure text hidden beneath the opaque end card, nor the card\'s own pieces; a card still fading in hides nothing', () => {
+    const build = (cardOpacity: string) => {
+      document.body.innerHTML = `<div id="stage"><div data-remotion-design-id="lt"><span>Offer</span></div><div data-pz-end-card style="opacity:${cardOpacity}"><span>Call us</span></div></div>`
+      const stage = document.getElementById('stage') as HTMLElement
+      stage.getBoundingClientRect = () => ({ left: 0, top: 0, width: 960, height: 540, right: 960, bottom: 540, x: 0, y: 0, toJSON() {} }) as DOMRect
+      const rectFor: Record<string, ReturnType<typeof R>> = { Offer: R(10, 10, 100, 20), 'Call us': R(10, 10, 100, 20) }
+      vi.spyOn(document, 'createRange').mockImplementation(() => {
+        let node: Node | null = null
+        return { selectNodeContents: (n: Node) => { node = n }, getClientRects: () => { const r = rectFor[(node?.textContent ?? '').trim()]; return r ? [{ left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.right - r.left, height: r.bottom - r.top }] : [] } } as unknown as Range
+      })
+      return measureStageItems(stage, 1920, 1080)
+    }
+    expect(build('1')).toEqual([]) // opaque card: the design's text beneath is not visible, the card's own text is not a layer
+    vi.restoreAllMocks()
+    expect(build('0.6').map((i) => i.text)).toEqual(['Offer']) // still fading in: what is beneath shows through
+  })
 })
