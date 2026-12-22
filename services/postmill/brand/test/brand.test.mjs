@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
-import { BRANDS, ICON_FILES, INLINE_ONLY_KEYS, MIN_DEFAULTS, OVERRIDES, MIN_TITLE_FILES, RENAMED_KEYS, applyBrand, renameDataDeletionPage, renameDefaults, overrideTexts, renameStrings, renameTitles } from '../apply-brand.mjs'
+import { BRANDS, ICON_FILES, INLINE_ONLY_KEYS, LEFT_AS_POSTMILL, MIN_DEFAULTS, OVERRIDES, MIN_TITLE_FILES, RENAMED_KEYS, applyBrand, assertNoUnlistedPostmill, renameContentPackIcon, renameReelFarmDescriptor, renameDataDeletionPage, renameDefaults, overrideTexts, renameStrings, renameTitles } from '../apply-brand.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, '../../../..')
@@ -95,51 +95,61 @@ test('the icon files for both SmartVideo apps exist, are real PNG/ICO files, and
 })
 
 // ---- on the real snapshot ------------------------------------------------------------------------------------------------------
-// Slice B1 of the v2.0.0 move: only the rebased top-level patches exist; 0006 and 0007 wait in patches/pending-v2/ (0003 returned in slice B2a, 0009 in slice B2b) and the brand
-// layer (which needs 0007) is skipped explicitly. This is the check that the partial set applies to pristine v2.0.0 with no reject and no fuzz.
-test('PARTIAL SET (v2.0.0 slice B1): apply-patches.sh with SMARTVIDEO_SKIP_BRAND=1 applies every top-level patch with zero offset, fuzz and rejects', () => {
+// Upstream v2.0.0 move: 0006 (seamless login) is still parked in patches/pending-v2/ (slice B3a); everything else, including 0007 (brand
+// code), 0011 (planning labels) and this brand script, applies to pristine v2.0.0 with no reject and no fuzz.
+const PATCHES = ['0001-smartvideo-publish-gate', '0002-postmill-pgvector-qualified', '0002-smartvideo-bulk-create-video-i18n', '0002-smartvideo-bulk-create-video-output', '0003-smartvideo-agent-tools-hook', '0004-smartvideo-frame-ancestors', '0005-smartvideo-scale-to-zero-schedules', '0007-smartvideo-smartsocial-brand', '0008-smartvideo-channel-sync', '0009-smartvideo-bluesky-native', '0010-smartvideo-calendar-share-switch', '0011-smartvideo-planning-labels']
+
+test('SMARTVIDEO_SKIP_BRAND=1: every top-level patch (0007 and 0011 included) applies with zero offset, fuzz and rejects, and only the brand script is skipped', () => {
   const d = tmp()
   try {
     cpSync(join(root, 'vendor/postmill'), join(d, 'postmill'), { recursive: true })
     const r = spawnSync('bash', [join(here, '../../apply-patches.sh'), join(d, 'postmill')], { encoding: 'utf8', env: { ...process.env, SMARTVIDEO_SKIP_BRAND: '1' } })
     assert.equal(r.status, 0, r.stderr)
-    for (const p of ['0001-smartvideo-publish-gate', '0002-postmill-pgvector-qualified', '0002-smartvideo-bulk-create-video-i18n', '0002-smartvideo-bulk-create-video-output', '0003-smartvideo-agent-tools-hook', '0004-smartvideo-frame-ancestors', '0005-smartvideo-scale-to-zero-schedules', '0008-smartvideo-channel-sync', '0009-smartvideo-bluesky-native', '0010-smartvideo-calendar-share-switch']) assert.match(r.stdout, new RegExp(`applying ${p}\\.patch`))
+    for (const p of PATCHES) assert.match(r.stdout, new RegExp(`applying ${p}\\.patch`))
     assert.doesNotMatch(r.stdout, /offset|fuzz|FAILED|rej/i)
-    assert.match(r.stderr, /PARTIAL patch set/)
-    assert.match(r.stderr, /SMARTVIDEO_SKIP_BRAND=1: brand layer skipped/)
-    assert.doesNotMatch(r.stdout + r.stderr, /applying 000[67]-/)
+    assert.match(r.stderr, /SMARTVIDEO_SKIP_BRAND=1: brand script skipped/)
+    assert.ok(!existsSync(join(d, 'postmill/apps/frontend/public/smartsocial')), 'the brand script did not run')
+    assert.ok(existsSync(join(d, 'postmill/apps/frontend/src/components/new-layout/smartsocial-brand.ts')), 'patch 0007 applied')
   } finally { rmSync(d, { recursive: true, force: true }) }
 })
 
-test('PARTIAL SET: without SMARTVIDEO_SKIP_BRAND the brand step still runs and fails loudly (nobody gets a half-branded build by accident)', () => {
+test('apply-patches.sh on a fresh copy of the snapshot: every patch applies, then the brand layer renames the product', () => {
   const d = tmp()
   try {
     cpSync(join(root, 'vendor/postmill'), join(d, 'postmill'), { recursive: true })
     const env = { ...process.env }; delete env.SMARTVIDEO_SKIP_BRAND
     const r = spawnSync('bash', [join(here, '../../apply-patches.sh'), join(d, 'postmill')], { encoding: 'utf8', env })
-    assert.notEqual(r.status, 0)
-  } finally { rmSync(d, { recursive: true, force: true }) }
-})
-
-test('apply-patches.sh on a fresh copy of the snapshot: every patch applies, then the brand layer renames the product', { skip: 'PENDING v2 (slice B3): needs patch 0007 and the brand layer rebased onto upstream v2.0.0 (patches/pending-v2/); the partial-set tests above cover what exists today' }, () => {
-  const d = tmp()
-  try {
-    cpSync(join(root, 'vendor/postmill'), join(d, 'postmill'), { recursive: true })
-    const r = spawnSync('bash', [join(here, '../../apply-patches.sh'), join(d, 'postmill')], { encoding: 'utf8' })
     assert.equal(r.status, 0, r.stderr)
-    assert.match(r.stdout, /applying 0007-smartvideo-smartsocial-brand\.patch/)
-    assert.match(r.stdout, /brand layer: 9 icon files, 16 route files renamed, \d+ interface strings renamed, 27 inline default texts renamed/)
+    for (const p of PATCHES) assert.match(r.stdout, new RegExp(`applying ${p}\\.patch`))
+    assert.doesNotMatch(r.stdout, /offset|fuzz|FAILED|rej/i)
+    assert.match(r.stdout, new RegExp(`brand layer: 9 icon files, 18 route files renamed, \\d+ interface strings renamed, \\d+ inline default texts renamed, ${Object.keys(LEFT_AS_POSTMILL).length} catalog entries left as Postmill on purpose`))
     const fe = join(d, 'postmill/apps/frontend')
     for (const b of BRANDS) for (const f of ICON_FILES) assert.ok(existsSync(join(fe, 'public/smartsocial', b, f)))
     assert.match(readFileSync(join(fe, 'src/app/(app)/layout.tsx'), 'utf8'), /default: 'SmartSocial'/)
     assert.match(readFileSync(join(fe, 'src/app/(app)/auth/login/page.tsx'), 'utf8'), /SmartSocial Login/)
+    assert.match(readFileSync(join(fe, 'src/app/global-not-found.tsx'), 'utf8'), /title: 'SmartSocial'/)
     const en = JSON.parse(readFileSync(join(d, 'postmill/libraries/react-shared-libraries/src/translation/locales/en/translation.json'), 'utf8'))
     assert.equal(en.wordmark_aria_label, 'SmartSocial')
     assert.match(en.logout_from_postmill, /SmartSocial/)
+    assert.doesNotMatch(readFileSync(join(fe, 'src/components/media-tools/reelfarm/descriptor.ts'), 'utf8'), /Postmill/)
+    assert.equal(en.postmill_storage, 'SmartSocial Storage') // was inline-only on v1.6.0, a catalog key on v2.0.0
+    // exactly the listed entries still say Postmill: a new upstream string cannot slip through unreviewed
+    assert.deepEqual(Object.keys(en).filter((k) => /Postmill/.test(en[k])).sort(), Object.keys(LEFT_AS_POSTMILL).sort())
+    for (const loc of ['ar', 'de', 'ja', 'ru']) { // the same holds in the other languages (these four stand for the 15)
+      const other = JSON.parse(readFileSync(join(d, `postmill/libraries/react-shared-libraries/src/translation/locales/${loc}/translation.json`), 'utf8'))
+      assert.deepEqual(Object.keys(other).filter((k) => /Postmill/.test(other[k])).sort(), Object.keys(LEFT_AS_POSTMILL).sort(), loc)
+    }
     // the English fallback text in the source agrees with the catalog (upstream's settings-nav.config.spec.tsx checks the same thing)
-    assert.match(readFileSync(join(fe, 'src/components/settings/settings-nav.config.tsx'), 'utf8'), /publish posts from SmartSocial\./)
+    assert.match(readFileSync(join(fe, 'src/components/settings/settings-nav.config.tsx'), 'utf8'), /plan posts in SmartSocial and publish them through your connected account/)
     assert.doesNotMatch(readFileSync(join(fe, 'src/components/layout/logout.component.tsx'), 'utf8'), /Postmill/)
     assert.match(en.faq_postmill_is_proudly_open_source, /Postmill is proudly open-source/) // not ours to claim
+    // the planning labels (patch 0011): the controls are named for what they do, in the catalog and in every other language
+    assert.equal(en.schedule_post, 'Add to calendar')
+    assert.match(en.repeat, /planning only/)
+    assert.doesNotMatch(en.autopost_description, /will publish|Automatically create/)
+    const de = JSON.parse(readFileSync(join(d, 'postmill/libraries/react-shared-libraries/src/translation/locales/de/translation.json'), 'utf8'))
+    assert.equal(de.schedule_post, 'Add to calendar')
+    assert.match(de.agent_welcome_message, /Nothing is published until you approve it/)
     // the code patch: the logo and wordmark are SmartSocial's, and the brand cookie is read by name
     assert.match(readFileSync(join(fe, 'src/components/new-layout/wordmark.tsx'), 'utf8'), /Social/)
     assert.doesNotMatch(readFileSync(join(fe, 'src/components/new-layout/wordmark.tsx'), 'utf8'), /Postmill/)
@@ -147,6 +157,49 @@ test('apply-patches.sh on a fresh copy of the snapshot: every patch applies, the
   } finally { rmSync(d, { recursive: true, force: true }) }
   // the snapshot itself is untouched
   assert.ok(!existsSync(join(root, 'vendor/postmill/apps/frontend/public/smartsocial')))
+})
+
+test('the explicit list of strings left as Postmill: a new unreviewed one, or a stale entry, stops the build', () => {
+  const d = tmp()
+  try {
+    const dir = join(d, 'libraries/react-shared-libraries/src/translation/locales/en')
+    mkdirSync(dir, { recursive: true })
+    const left = Object.fromEntries(Object.keys(LEFT_AS_POSTMILL).map((k) => [k, `About Postmill (${k})`]))
+    writeFileSync(join(dir, 'translation.json'), JSON.stringify({ ...left, renamed: 'About SmartSocial' }))
+    assert.equal(assertNoUnlistedPostmill(d), Object.keys(LEFT_AS_POSTMILL).length)
+    writeFileSync(join(dir, 'translation.json'), JSON.stringify({ ...left, brand_new_upstream_key: 'Postmill does something new' }))
+    assert.throws(() => assertNoUnlistedPostmill(d), /brand_new_upstream_key/)
+    const { faq_can_i_trust_postmill: _gone, ...fewer } = left
+    writeFileSync(join(dir, 'translation.json'), JSON.stringify(fewer))
+    assert.throws(() => assertNoUnlistedPostmill(d), /faq_can_i_trust_postmill/)
+    for (const k of Object.keys(LEFT_AS_POSTMILL)) assert.ok(!RENAMED_KEYS.includes(k), `${k} is both renamed and left`)
+  } finally { rmSync(d, { recursive: true, force: true }) }
+})
+
+test('Reel.Farm descriptor: every Postmill in the descriptor is renamed, and a moved or changed file stops the build', () => {
+  const d = tmp()
+  try {
+    assert.throws(() => renameReelFarmDescriptor(d), /not found/)
+    const dir = join(d, 'apps/frontend/src/components/media-tools/reelfarm')
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(join(dir, 'descriptor.ts'), "x: 'Postmill converts slides', y: 'Postmill’s MP4'")
+    assert.equal(renameReelFarmDescriptor(d), 1)
+    assert.equal(readFileSync(join(dir, 'descriptor.ts'), 'utf8'), "x: 'SmartSocial converts slides', y: 'SmartSocial’s MP4'")
+    assert.throws(() => renameReelFarmDescriptor(d), /no longer says Postmill/)
+  } finally { rmSync(d, { recursive: true, force: true }) }
+})
+
+test('content packs icon: the initials follow the renamed pack name, and a moved file stops the build', () => {
+  const d = tmp()
+  try {
+    assert.throws(() => renameContentPackIcon(d), /not found/)
+    const dir = join(d, 'apps/frontend/src/components/settings/content-packs')
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(join(dir, 'content-packs.tab.tsx'), '<ProviderIcon identifier="postmill" name="Postmill" size={32} />')
+    assert.equal(renameContentPackIcon(d), 1)
+    assert.match(readFileSync(join(dir, 'content-packs.tab.tsx'), 'utf8'), /identifier="postmill" name="SmartSocial"/)
+    assert.throws(() => renameContentPackIcon(d), /no longer says Postmill/)
+  } finally { rmSync(d, { recursive: true, force: true }) }
 })
 
 test('inline-only keys: the English default is renamed even though the catalog has no entry', () => {
@@ -169,9 +222,9 @@ test('data-deletion page: title and heading renamed, and a moved or changed page
     assert.throws(() => renameDataDeletionPage(d), /not found/)
     const dir = join(d, 'apps/frontend/src/app/(app)/integrations/social/meta/data-deletion')
     mkdirSync(dir, { recursive: true })
-    writeFileSync(join(dir, 'route.ts'), 'const h = `<title>Postmill — ${t}</title><h1>Postmill — ${t}</h1>`')
+    writeFileSync(join(dir, 'route.ts'), 'const h = `<title>Postmill — ${t}</title><h1>Postmill — ${t}</h1><p>all data Postmill obtained from Meta</p>`')
     assert.equal(renameDataDeletionPage(d), 1)
-    assert.equal(readFileSync(join(dir, 'route.ts'), 'utf8'), 'const h = `<title>SmartSocial — ${t}</title><h1>SmartSocial — ${t}</h1>`')
+    assert.equal(readFileSync(join(dir, 'route.ts'), 'utf8'), 'const h = `<title>SmartSocial — ${t}</title><h1>SmartSocial — ${t}</h1><p>all data SmartSocial obtained from Meta</p>`')
     assert.throws(() => renameDataDeletionPage(d), /no longer says Postmill/)
   } finally { rmSync(d, { recursive: true, force: true }) }
 })

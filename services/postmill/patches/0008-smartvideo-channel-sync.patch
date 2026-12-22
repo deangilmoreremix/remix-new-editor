@@ -811,7 +811,7 @@ diff -ruN a/apps/frontend/src/components/smartvideo/channel-sync/smartvideo-chan
 diff -ruN a/apps/frontend/vitest.config.ts b/apps/frontend/vitest.config.ts
 --- a/apps/frontend/vitest.config.ts	2026-12-22 00:00:00.000000000 +0000
 +++ b/apps/frontend/vitest.config.ts	2026-12-22 00:00:00.000000000 +0000
-@@ -203,6 +203,7 @@
+@@ -206,6 +206,7 @@
        'src/test/**/*.spec.{ts,tsx}',
        'src/proxy.spec.ts',
        'src/frame-ancestors.spec.ts',

@@ -2246,10 +2246,10 @@
       "category": "SmartVideo integration",
       "shared": {
         "status": "browser-verified",
-        "verifiedWith": "real headless Chromium (Playwright) on the local rig: patched Postmill frontend and backend, real broker; frontend vitest suite on a patched copy and next build/tsc ran earlier; nothing deployed, image not built with Docker",
+        "verifiedWith": "real headless Chromium (Playwright, DSF 1) on a local rig for Postmill v2.0.0: the built patched Nest backend and `next build` frontend (patches 0001 to 0011 and the brand script, no SKIP_BRAND), local Postgres 16 with migrations 0001 to 0003, Redis, forged local session cookies. Screenshotted: login, register, setup wizard, dashboard, Posts calendar, composer (default host brand and `ss_brand=go`), settings, Autopost tab, agent page without an AI key; served head tags by curl. NOT re-run on v2.0.0: the real broker and host iframe, light mode, mobile, a model-backed agent greeting, emails. Nothing deployed.",
         "targets": [
           {
-            "file": "services/postmill/patches/pending-v2/0007-smartvideo-smartsocial-brand.patch",
+            "file": "services/postmill/patches/0007-smartvideo-smartsocial-brand.patch",
             "symbol": "ss_brand"
           },
           {
@@ -2267,12 +2267,14 @@
           "services/postmill/deploy/test/deploy.test.mjs"
         ],
         "evidence": [
-          "docs/postmill/evidence/smartsocial-brand/README.md",
-          "docs/postmill/evidence/smartsocial-brand/data/brand.json",
-          "docs/postmill/evidence/smartsocial-brand/screenshots/dashboard-smartvid.jpg",
-          "docs/postmill/evidence/smartsocial-brand/screenshots/dashboard-go.jpg"
+          "docs/postmill/evidence/v2-b3b/screenshots/01-login.png",
+          "docs/postmill/evidence/v2-b3b/screenshots/02-setup-wizard.png",
+          "docs/postmill/evidence/v2-b3b/screenshots/04-calendar.png",
+          "docs/postmill/evidence/v2-b3b/screenshots/08-composer-go-brand.png",
+          "docs/postmill/evidence/v2-b3b/README.md",
+          "docs/postmill/BRAND_AUDIT_V2.md"
         ],
-        "note": "The frontend specs live inside the patch and ran on a patched copy, not in this repo. Brand layer is applied after the numbered patches and fails the build if upstream moves a title or string. Product-naming strings only: billing/marketing text, Postmill Templates/ID, disclaimer, CLI package and Reel.Farm text stay. NOT verified: a deployed service, docker build, e-mails/Chrome extension/docs links, a licence check (owner to confirm the licence allows renaming). One upstream spec (designer/export-format) fails in this sandbox on unmodified files."
+        "note": "Brand layer re-ported on v2.0.0: patch 0007 (code: logo, wordmark, favicons via the ss_brand cookie, proxy, specs) and apply-brand.mjs (curated RENAMED_KEYS, LEFT_AS_POSTMILL with reasons, fails the build on any unlisted Postmill English or translated catalog entry). Frontend vitest on the patched tree: 9065 passed, 0 failed (935 files); brand node tests 13 passed. Every remaining Postmill in user-visible text is listed with file:line and reason in docs/postmill/BRAND_AUDIT_V2.md. Backend emails, notification subjects, OpenAPI title and upstream legal/support links still say Postmill (open items O1 to O5 in the audit); a licence check for renaming is still the owner's. Not verified: deployed service, docker build."
       },
       "remix": {
         "status": "browser-verified",
@@ -2286,9 +2288,14 @@
           "services/postmill/brand/test/brand.test.mjs"
         ],
         "evidence": [
-          "docs/postmill/evidence/smartsocial-brand/README.md"
+          "docs/postmill/evidence/v2-b3b/screenshots/01-login.png",
+          "docs/postmill/evidence/v2-b3b/screenshots/02-setup-wizard.png",
+          "docs/postmill/evidence/v2-b3b/screenshots/04-calendar.png",
+          "docs/postmill/evidence/v2-b3b/screenshots/08-composer-go-brand.png",
+          "docs/postmill/evidence/v2-b3b/README.md",
+          "docs/postmill/BRAND_AUDIT_V2.md"
         ],
-        "verifiedWith": "real headless Chromium (Playwright) on the local rig: patched Postmill frontend and backend, real broker, both host brands (ss_brand cookie smartvid and go); nothing deployed"
+        "verifiedWith": "real headless Chromium (Playwright, DSF 1) on a local rig for Postmill v2.0.0: the built patched Nest backend and `next build` frontend (patches 0001 to 0011 and the brand script, no SKIP_BRAND), local Postgres 16 with migrations 0001 to 0003, Redis, forged local session cookies. Screenshotted: login, register, setup wizard, dashboard, Posts calendar, composer (default host brand and `ss_brand=go`), settings, Autopost tab, agent page without an AI key; served head tags by curl. NOT re-run on v2.0.0: the real broker and host iframe, light mode, mobile, a model-backed agent greeting, emails. Nothing deployed."
       },
       "ohb": {
         "status": "browser-verified",
@@ -2302,9 +2309,77 @@
           "services/postmill/brand/test/brand.test.mjs"
         ],
         "evidence": [
-          "docs/postmill/evidence/smartsocial-brand/README.md"
+          "docs/postmill/evidence/v2-b3b/screenshots/01-login.png",
+          "docs/postmill/evidence/v2-b3b/screenshots/02-setup-wizard.png",
+          "docs/postmill/evidence/v2-b3b/screenshots/04-calendar.png",
+          "docs/postmill/evidence/v2-b3b/screenshots/08-composer-go-brand.png",
+          "docs/postmill/evidence/v2-b3b/README.md",
+          "docs/postmill/BRAND_AUDIT_V2.md"
         ],
-        "verifiedWith": "real headless Chromium (Playwright) on the local rig: patched Postmill frontend and backend, real broker, both host brands (ss_brand cookie smartvid and go); nothing deployed"
+        "verifiedWith": "real headless Chromium (Playwright, DSF 1) on a local rig for Postmill v2.0.0: the built patched Nest backend and `next build` frontend (patches 0001 to 0011 and the brand script, no SKIP_BRAND), local Postgres 16 with migrations 0001 to 0003, Redis, forged local session cookies. Screenshotted: login, register, setup wizard, dashboard, Posts calendar, composer (default host brand and `ss_brand=go`), settings, Autopost tab, agent page without an AI key; served head tags by curl. NOT re-run on v2.0.0: the real broker and host iframe, light mode, mobile, a model-backed agent greeting, emails. Nothing deployed."
+      }
+    },
+    {
+      "id": "PM-SV-planning-labels",
+      "title": "Planning-only wording: composer, calendar, settings and onboarding text says dates are for planning and publishing is a separate approval (patch 0011)",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "browser-verified",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0011-smartvideo-planning-labels.patch",
+            "symbol": "Repeat (planning only)"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/v2-b3b/screenshots/05-composer-empty.png",
+          "docs/postmill/evidence/v2-b3b/screenshots/06b-settings-autopost.png",
+          "docs/postmill/evidence/v2-b3b/screenshots/01-login.png",
+          "docs/postmill/evidence/v2-b3b/README.md"
+        ],
+        "verifiedWith": "real headless Chromium (Playwright, DSF 1) on a local rig for Postmill v2.0.0 (built patched backend and frontend, patches 0001 to 0011 and the brand script, local Postgres and Redis): the composer bottom bar (Repeat (planning only), Plan for now, Plan), the Autopost tab and the login side panel were screenshotted. Not screenshotted: calendar legends, empty states, post menus with a connected channel, notifications. Nothing deployed.",
+        "note": "Wording only, behaviour untouched (gates stay in patches 0001, 0005, 0009 and 0010): 53 English keys and their inline defaults relabelled so dates read as calendar planning, Repeat and Autopost are marked planning only, publishing is a separate approval. The same text is in all 16 locale catalogs as untranslated English (0002 bulk-create pattern); translation guard specs carry explicit exemptions for the relabelled keys. Frontend vitest on the patched tree: 9065 passed, 0 failed. Left unchanged: agent and model prompt text, backend emails and notifications, pause-all and plural repeat strings, FAQ. No UI string shared with a model prompt was found. Open: the longer Repeat label wraps to three lines in the composer bottom bar at 1440 px and touches the Plan for now button; 'Plan for now' also labels the native Bluesky approval path."
+      },
+      "remix": {
+        "status": "browser-verified",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0011-smartvideo-planning-labels.patch",
+            "symbol": "Repeat (planning only)"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/v2-b3b/screenshots/05-composer-empty.png",
+          "docs/postmill/evidence/v2-b3b/screenshots/06b-settings-autopost.png",
+          "docs/postmill/evidence/v2-b3b/screenshots/01-login.png",
+          "docs/postmill/evidence/v2-b3b/README.md"
+        ],
+        "verifiedWith": "real headless Chromium (Playwright, DSF 1) on a local rig for Postmill v2.0.0 (built patched backend and frontend, patches 0001 to 0011 and the brand script, local Postgres and Redis): the composer bottom bar (Repeat (planning only), Plan for now, Plan), the Autopost tab and the login side panel were screenshotted. Not screenshotted: calendar legends, empty states, post menus with a connected channel, notifications. Nothing deployed."
+      },
+      "ohb": {
+        "status": "browser-verified",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0011-smartvideo-planning-labels.patch",
+            "symbol": "Repeat (planning only)"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/v2-b3b/screenshots/05-composer-empty.png",
+          "docs/postmill/evidence/v2-b3b/screenshots/06b-settings-autopost.png",
+          "docs/postmill/evidence/v2-b3b/screenshots/01-login.png",
+          "docs/postmill/evidence/v2-b3b/README.md"
+        ],
+        "verifiedWith": "real headless Chromium (Playwright, DSF 1) on a local rig for Postmill v2.0.0 (built patched backend and frontend, patches 0001 to 0011 and the brand script, local Postgres and Redis): the composer bottom bar (Repeat (planning only), Plan for now, Plan), the Autopost tab and the login side panel were screenshotted. Not screenshotted: calendar legends, empty states, post menus with a connected channel, notifications. Nothing deployed."
       }
     },
     {

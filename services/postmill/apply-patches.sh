@@ -2,12 +2,12 @@
 # Apply SmartVideo's carried patches to a COPY of the verbatim upstream snapshot (never to vendor/postmill itself).
 # Usage: services/postmill/apply-patches.sh <dir containing a copy of vendor/postmill>
 #
-# PARTIAL STATE (upstream v2.0.0 move, slice B1): only the top-level patches in services/postmill/patches/*.patch are applied.
-# 0006 and 0007 are not yet rebased onto v2.0.0 and live in patches/pending-v2/ (never applied). The brand layer needs 0007,
-# so it is skipped only when SMARTVIDEO_SKIP_BRAND=1 is set explicitly. Without that variable the brand step runs and fails on the
-# partial set. See patches/README.md and docs/postmill/V2_MOVE_STATUS.md.
+# PARTIAL STATE (upstream v2.0.0 move): only the top-level patches in services/postmill/patches/*.patch are applied. Whatever is still in
+# patches/pending-v2/ (0006 seamless login, until slice B3a returns it) is never applied and is announced below. The SmartSocial brand
+# layer (patch 0007 + brand/apply-brand.mjs) and the planning labels (0011) are back on v2.0.0 and run by default; SMARTVIDEO_SKIP_BRAND=1
+# still skips the brand script (only) for an investigation. See patches/README.md and docs/postmill/V2_MOVE_STATUS.md.
 #
-# Patches apply in glob (byte) order with no fuzz: 0001, 0002-postmill-..., 0002-smartvideo-... (x2), 0003, 0004, 0005, 0008, 0009, 0010.
+# Patches apply in glob (byte) order with no fuzz: 0001, 0002-postmill-..., 0002-smartvideo-... (x2), 0003, 0004, 0005, 0007, 0008, 0009, 0010, 0011, then the brand script.
 # SMARTVIDEO_PATCH_FUZZ=<n> raises the allowed fuzz for a one-off investigation; the default of 0 fails on any context drift.
 set -euo pipefail
 target="${1:?usage: apply-patches.sh <copy of vendor/postmill>}"
@@ -24,7 +24,7 @@ for p in "$here"/patches/*.patch; do
   (cd "$target" && patch -p1 --no-backup-if-mismatch -F "$fuzz" < "$p")
 done
 if [ "${SMARTVIDEO_SKIP_BRAND:-}" = "1" ]; then
-  echo "SMARTVIDEO_SKIP_BRAND=1: brand layer skipped (needs patch 0007, pending rebase onto v2.0.0)" >&2
+  echo "SMARTVIDEO_SKIP_BRAND=1: brand script skipped on request (patch 0007 and 0011 were applied)" >&2
 else
   # The SmartSocial brand layer (icons, titles, interface strings) runs after the code patches; see brand/apply-brand.mjs.
   node "$here/brand/apply-brand.mjs" "$target"

@@ -1,0 +1,9 @@
+curl http://127.0.0.1:4261/auth/login (built v2.0.0 frontend, patches 0001-0011 + brand), head tags that carry a title, icon or description:
+<title>SmartSocial Login</title>
+<link rel="icon" href="/smartsocial/smartvid/favicon.ico" sizes="48x48"/>
+<link rel="icon" type="image/png" href="/smartsocial/smartvid/favicon-32.png" sizes="32x32"/>
+<link rel="icon" type="image/png" href="/smartsocial/smartvid/icon-192.png" sizes="192x192"/>
+<link rel="apple-touch-icon" href="/smartsocial/smartvid/apple-touch-icon.png"/>
+
+/manifest.webmanifest -> HTTP 404 (v2.0.0 ships no web manifest)
+"Postmill" occurrences in the served login HTML: 0
