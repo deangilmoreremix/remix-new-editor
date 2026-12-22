@@ -277,3 +277,7 @@ Row-level data outside `postmill` is not fingerprinted (too heavy on 500+ tables
 - Whether the real project's connection should use the direct host or the pooler (`pgbouncer`/Supavisor) was not tested.
   Prisma needs `?pgbouncer=true` through a transaction pooler; the role name format differs (`role.project_ref`).
 - Tenant isolation inside `postmill` rests on Postmill's own organization scoping; it has not been tested end to end here.
+
+## 0003 applied status
+
+`0003_postmill_v2_delta.sql` was **applied to the production Supabase project on 2026-12-22 (UTC)** with the owner's approval, while every `postmill` table was empty. Counts and role checks are in `docs/postmill/evidence/v2-db-delta/APPLIED.md`. Do not run it again (a second run fails safely at its first statement).

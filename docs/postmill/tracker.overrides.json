@@ -43,27 +43,27 @@
         "verifiedWith": "real headless Chromium against the real patched Postmill frontend and backend (nest build / next build of a fresh patched copy: original Add Channel dialog, original composer, Post now) with a real local Postgres 16, a real Redis and the real BlueskyProvider + @atproto/api through the hardened fetch; the original integrationList tool through the real tool registry on the real DB (realdb specs); SIMULATED: the Bluesky service (a local TLS STUB double, never the real Bluesky), the host page (the real PostmillBulkBridgeHost, approval dialog and host-core signer behind a local server; only the signed-in id is simulated), authentication (forged JWT cookie, not Clerk or the broker SSO), DNS for the Bluesky hosts",
         "targets": [
           {
-            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "file": "services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch",
             "symbol": "SmartVideoNativePublishService"
           },
           {
-            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "file": "services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch",
             "symbol": "smartvideo/publish/now"
           },
           {
-            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "file": "services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch",
             "symbol": "SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS"
           },
           {
-            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "file": "services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch",
             "symbol": "assertApprovedService"
           },
           {
-            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "file": "services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch",
             "symbol": "createBlueskyFetch"
           },
           {
-            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "file": "services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch",
             "symbol": "runWithApprovedNativePublish"
           },
           {
@@ -696,7 +696,7 @@
             "symbol": "createSmartVideoToolBundle"
           },
           {
-            "file": "services/postmill/patches/0003-smartvideo-agent-tools-hook.patch",
+            "file": "services/postmill/patches/pending-v2/0003-smartvideo-agent-tools-hook.patch",
             "symbol": "smartvideo.hook"
           }
         ],
@@ -2128,7 +2128,7 @@
         "verifiedWith": "real headless Chromium (Playwright) on the local rig: real patched Postmill frontend and backend, real broker, the real postmill-session function of each repo behind the real withClerkAuth; Clerk itself is simulated and nothing is deployed",
         "targets": [
           {
-            "file": "services/postmill/patches/0006-smartvideo-seamless-login.patch",
+            "file": "services/postmill/patches/pending-v2/0006-smartvideo-seamless-login.patch",
             "symbol": "SMARTVIDEO_SSO"
           },
           {
@@ -2160,7 +2160,7 @@
         "verifiedWith": "real headless Chromium (Playwright) on the local rig: real patched Postmill frontend and backend, real broker, the real postmill-session function of each repo behind the real withClerkAuth; Clerk itself is simulated and nothing is deployed",
         "targets": [
           {
-            "file": "services/postmill/patches/0006-smartvideo-seamless-login.patch",
+            "file": "services/postmill/patches/pending-v2/0006-smartvideo-seamless-login.patch",
             "symbol": "SMARTVIDEO_SSO"
           },
           {
@@ -2192,7 +2192,7 @@
         "verifiedWith": "real headless Chromium (Playwright) on the local rig: real patched Postmill frontend and backend, real broker, the real postmill-session function of each repo behind the real withClerkAuth; Clerk itself is simulated and nothing is deployed",
         "targets": [
           {
-            "file": "services/postmill/patches/0006-smartvideo-seamless-login.patch",
+            "file": "services/postmill/patches/pending-v2/0006-smartvideo-seamless-login.patch",
             "symbol": "SMARTVIDEO_SSO"
           },
           {
@@ -2229,7 +2229,7 @@
         "verifiedWith": "real headless Chromium (Playwright) on the local rig: patched Postmill frontend and backend, real broker; frontend vitest suite on a patched copy and next build/tsc ran earlier; nothing deployed, image not built with Docker",
         "targets": [
           {
-            "file": "services/postmill/patches/0007-smartvideo-smartsocial-brand.patch",
+            "file": "services/postmill/patches/pending-v2/0007-smartvideo-smartsocial-brand.patch",
             "symbol": "ss_brand"
           },
           {
@@ -2297,27 +2297,27 @@
         "note": "NOT live-verified: no authorized Bluesky account existed, bsky.social was never contacted, nothing was published anywhere. Publishing is Publish-Now-only behind a host-signed, single-use, content-bound approval; calendar dates, schedule, the agent tool and the removed workflows never publish. The service URL is fixed to https://bsky.social server-side; every outbound call goes through an approved-host allow-list plus the kernel safeFetch; the app password stays in the encrypted token path and never appears in logs, errors, API or tool output (specs). Limits taken from the pinned @atproto/api 0.19.19 lexicons because Bluesky's own docs were unreachable: the app-password/two-factor statement, video length limits and the daily quota are unverified. @atproto traffic is not routed through the per-channel VPN egress. Agent wording is still wrong until AG-03.",
         "targets": [
           {
-            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "file": "services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch",
             "symbol": "SmartVideoNativePublishService"
           },
           {
-            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "file": "services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch",
             "symbol": "smartvideo/publish/now"
           },
           {
-            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "file": "services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch",
             "symbol": "SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS"
           },
           {
-            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "file": "services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch",
             "symbol": "assertApprovedService"
           },
           {
-            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "file": "services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch",
             "symbol": "createBlueskyFetch"
           },
           {
-            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "file": "services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch",
             "symbol": "runWithApprovedNativePublish"
           },
           {
