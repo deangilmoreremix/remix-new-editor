@@ -19,9 +19,9 @@ import {
   Internals,
   Sequence,
   useCurrentFrame,
-  useRemotionEnvironment,
   useVideoConfig,
 } from 'remotion'
+import * as RemotionNs from 'remotion'
 import { Video, Audio } from '@remotion/media'
 import { ExportOpacityGroups } from '../templates/designs/webExportCompat/ExportOpacityGroups'
 import { ExactAnimatedImage } from './ExactAnimatedImage'
@@ -349,9 +349,23 @@ const EndCard: React.FC<{
  * about 0.1 s when the voice-over began, measured). A muted copy mounted from the start keeps the file's parsed input alive so the real track
  * starts without a cold open. Never mounted while rendering, so it cannot reach the export.
  */
+/** Frames the audio clock leads the frame clock (0 outside the real Player, while rendering, and under test mocks of `remotion`). */
+function useAudioLead(fps: number): number {
+  const I = (RemotionNs as unknown as { Internals?: { SharedAudioContext?: React.Context<unknown>; Timeline?: { useTimelinePosition?: () => number } } }).Internals // (Internals is always exported; its members may be absent under test mocks)
+  const ctx = I?.SharedAudioContext ? React.useContext(I.SharedAudioContext) : null
+  const frame = I?.Timeline?.useTimelinePosition ? I.Timeline.useTimelinePosition() : 0
+  const rendering = Boolean(useIsRendering())
+  return audioClockLeadFrames(ctx as never, fps, frame, rendering)
+}
+function useIsRendering(): boolean {
+  let hook: (() => { isRendering?: boolean }) | undefined
+  try { hook = (RemotionNs as unknown as { useRemotionEnvironment?: () => { isRendering?: boolean } }).useRemotionEnvironment } catch { hook = undefined } // strict test mocks throw on a missing export
+  return hook ? Boolean(hook().isRendering) : false
+}
+
 const WarmAudio: React.FC<{ src: string; startFrame: number; untilFrame: number }> = ({ src, startFrame, untilFrame }) => {
-  const env = useRemotionEnvironment()
-  if (env.isRendering || startFrame <= 0) return null
+  const rendering = useIsRendering()
+  if (rendering || startFrame <= 0) return null
   return <Sequence from={0} durationInFrames={untilFrame} layout="none" name="Preload"><Audio src={src} muted volume={0} /></Sequence>
 }
 
@@ -474,10 +488,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
   // mute and solo). The same numbers drive the live Player and the browser export.
   const mixTracks = effectiveTracks(settings, audioUrl)
   // Live preview: shape the gain at the frame the SOUND is at (see audioClock.ts); exports are unchanged (lead 0 while rendering).
-  const sharedAudio = React.useContext(Internals.SharedAudioContext)
-  const timelineFrame = Internals.Timeline.useTimelinePosition()
-  const renderEnv = useRemotionEnvironment()
-  const audioLead = audioClockLeadFrames(sharedAudio as never, settings.fps, timelineFrame, Boolean(renderEnv.isRendering))
+  const audioLead = useAudioLead(settings.fps)
 
   const renderBackground = () => {
     if (cutoutActive && videoUrl && settings.cutout) {
