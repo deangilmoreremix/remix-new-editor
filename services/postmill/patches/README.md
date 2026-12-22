@@ -1,12 +1,6 @@
 # SmartVideo patches on Postmill (carried outside `vendor/postmill`)
 
-> **PARTIAL SET. Do not mistake this for the finished v2.0.0 patch set.** The move from upstream v1.6.0 (`21505377`) to v2.0.0 (`28dbf3bc`) is in progress (see `docs/postmill/V2_MOVE_STATUS.md`). Slice B1 rebased the eight patches below onto pristine v2.0.0; slice B2a re-ported 0003 and slice B2b re-ported 0009 (below). Slice B3b re-ported 0007 (SmartSocial brand) and added 0011 (planning-only labels). The one that still carries v1.6.0 line numbers and semantics is parked, verbatim and **never applied**, in `pending-v2/`:
->
-> | Parked in `pending-v2/` | Slice | Why it is not applied yet |
-> |---|---|---|
-> | (nothing: 0006 was returned in slice B3a, see the apply order below and `docs/postmill/SSO_SECURITY_REVIEW.md`) | B3a | done |
->
-> Consequences while the set is partial: `apply-patches.sh` applies only the top-level `*.patch` files and prints a "PARTIAL patch set" note while 0006 is parked. The brand layer (0007 plus `../brand/apply-brand.mjs`) and the planning labels (0011) are back and run by default; `SMARTVIDEO_SKIP_BRAND=1` still skips the brand script for an investigation. Nothing from this branch is deployed.
+> **Complete v2.0.0 patch set.** `vendor/postmill` is pristine upstream v2.0.0 (`28dbf3bc`); every SmartVideo patch below is rebased onto it and the whole set, plus the brand layer, applies to a fresh copy with zero rejects, fuzz or offsets (`bash services/postmill/apply-patches.sh <copy>`). `pending-v2/` is empty and `apply-patches.sh` still prints a note if a patch is ever parked there again. `SMARTVIDEO_SKIP_BRAND=1` skips the brand script only, for investigations. State of verification per patch: `docs/postmill/V2_MOVE_STATUS.md`. Nothing from this branch is deployed.
 
 ## Apply order and numbering
 
@@ -27,6 +21,7 @@
 | 6c | `0007-smartvideo-smartsocial-brand.patch` | Brand code, re-ported in B3b onto v2.0.0 (the preview-page hunks are gone: v2.0.0 has no `(preview)/p/[id]` route; the `(app)/layout.tsx` head, `vitest.config.ts` and spec hunks were redone). SmartSocial icon (`Logo`), text wordmark (`Wordmark`, `LogoTextComponent`), per-host icon set by the `ss_brand` cookie (`smartsocial-brand.ts`, `use-brand.ts`), `proxy.ts` brand cookie, four spec files that name the product. Sorts between 0005 and 0008 (0006 slot is parked); the brand script runs after all patches. |
 | 7 | `0010-smartvideo-calendar-share-switch.patch` | `SMARTVIDEO_CALENDAR_SHARE=1` switch; calendar sharing routes answer 404 unless set. |
 | 8 | `0011-smartvideo-planning-labels.patch` | Planning-only wording, user-visible text only (no behaviour): 53 English catalog keys (and the same English text in the 15 other catalogs, untranslated, like the 40 `designer_bulk_*` keys of 0002) plus the inline `t('key','default')` fallbacks. Composer Schedule / Post now / Schedule post become Plan / Plan for now / Add to calendar, Repeat and Autopost say "(planning only)", calendar legends, empty states, guided tour, the MCP scope text and the autopost/CLI descriptions stop promising automatic publishing. Agent instruction text sent to the model is untouched. List and open items: `docs/postmill/BRAND_AUDIT_V2.md`. |
+| 9 | `0012-smartvideo-sso-i18n.patch` | The five `smartvideo_sso_*` strings used by the 0006 sign-in screen, added to all 16 catalogs (English text in the 15 others, as 0002-bulk-create-video-i18n does). Without it upstream\'s `i18n-guard.spec.ts` fails. Applies after 0011 and before the brand script. |
 
 Numbering: existing numbers are kept so history and the muapi/bridge tests that name them stay valid (0002 has two files that sort `postmill` before `smartvideo`). The new switch is `0010`, not a reused or inserted number: it sorts after `0009`, so adding 0006 back later cannot change the order of what already applies. It touches only the two calendar-share controllers and a new file, so it is independent of 0009.
 

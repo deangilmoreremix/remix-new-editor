@@ -1,0 +1,240 @@
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+@@ -9529,5 +9529,10 @@
+   "designer_bulk_video_start": "Create {{count}} videos",
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+-  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
++  "smartvideo_sso_failed_title": "Sign-in did not finish",
++  "smartvideo_sso_retry": "Try again",
++  "smartvideo_sso_signing_in": "Signing you in…",
++  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/de/translation.json b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/de/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+@@ -9185,5 +9185,10 @@
+   "designer_bulk_video_start": "Create {{count}} videos",
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+-  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
++  "smartvideo_sso_failed_title": "Sign-in did not finish",
++  "smartvideo_sso_retry": "Try again",
++  "smartvideo_sso_signing_in": "Signing you in…",
++  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/en/translation.json b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/en/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+@@ -9185,5 +9185,10 @@
+   "designer_bulk_video_start": "Create {{count}} videos",
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+-  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
++  "smartvideo_sso_failed_title": "Sign-in did not finish",
++  "smartvideo_sso_retry": "Try again",
++  "smartvideo_sso_signing_in": "Signing you in…",
++  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/es/translation.json b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/es/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+@@ -9193,5 +9193,10 @@
+   "designer_bulk_video_start": "Create {{count}} videos",
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+-  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
++  "smartvideo_sso_failed_title": "Sign-in did not finish",
++  "smartvideo_sso_retry": "Try again",
++  "smartvideo_sso_signing_in": "Signing you in…",
++  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+@@ -9193,5 +9193,10 @@
+   "designer_bulk_video_start": "Create {{count}} videos",
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+-  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
++  "smartvideo_sso_failed_title": "Sign-in did not finish",
++  "smartvideo_sso_retry": "Try again",
++  "smartvideo_sso_signing_in": "Signing you in…",
++  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/id/translation.json b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/id/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+@@ -9185,5 +9185,10 @@
+   "designer_bulk_video_start": "Create {{count}} videos",
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+-  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
++  "smartvideo_sso_failed_title": "Sign-in did not finish",
++  "smartvideo_sso_retry": "Try again",
++  "smartvideo_sso_signing_in": "Signing you in…",
++  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/it/translation.json b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/it/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+@@ -9193,5 +9193,10 @@
+   "designer_bulk_video_start": "Create {{count}} videos",
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+-  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
++  "smartvideo_sso_failed_title": "Sign-in did not finish",
++  "smartvideo_sso_retry": "Try again",
++  "smartvideo_sso_signing_in": "Signing you in…",
++  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+@@ -9185,5 +9185,10 @@
+   "designer_bulk_video_start": "Create {{count}} videos",
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+-  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
++  "smartvideo_sso_failed_title": "Sign-in did not finish",
++  "smartvideo_sso_retry": "Try again",
++  "smartvideo_sso_signing_in": "Signing you in…",
++  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+@@ -9185,5 +9185,10 @@
+   "designer_bulk_video_start": "Create {{count}} videos",
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+-  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
++  "smartvideo_sso_failed_title": "Sign-in did not finish",
++  "smartvideo_sso_retry": "Try again",
++  "smartvideo_sso_signing_in": "Signing you in…",
++  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+@@ -9185,5 +9185,10 @@
+   "designer_bulk_video_start": "Create {{count}} videos",
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+-  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
++  "smartvideo_sso_failed_title": "Sign-in did not finish",
++  "smartvideo_sso_retry": "Try again",
++  "smartvideo_sso_signing_in": "Signing you in…",
++  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+@@ -9365,5 +9365,10 @@
+   "designer_bulk_video_start": "Create {{count}} videos",
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+-  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
++  "smartvideo_sso_failed_title": "Sign-in did not finish",
++  "smartvideo_sso_retry": "Try again",
++  "smartvideo_sso_signing_in": "Signing you in…",
++  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+@@ -9193,5 +9193,10 @@
+   "designer_bulk_video_start": "Create {{count}} videos",
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+-  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
++  "smartvideo_sso_failed_title": "Sign-in did not finish",
++  "smartvideo_sso_retry": "Try again",
++  "smartvideo_sso_signing_in": "Signing you in…",
++  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+@@ -9357,5 +9357,10 @@
+   "designer_bulk_video_start": "Create {{count}} videos",
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+-  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
++  "smartvideo_sso_failed_title": "Sign-in did not finish",
++  "smartvideo_sso_retry": "Try again",
++  "smartvideo_sso_signing_in": "Signing you in…",
++  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+@@ -9185,5 +9185,10 @@
+   "designer_bulk_video_start": "Create {{count}} videos",
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+-  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
++  "smartvideo_sso_failed_title": "Sign-in did not finish",
++  "smartvideo_sso_retry": "Try again",
++  "smartvideo_sso_signing_in": "Signing you in…",
++  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+@@ -9185,5 +9185,10 @@
+   "designer_bulk_video_start": "Create {{count}} videos",
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+-  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
++  "smartvideo_sso_failed_title": "Sign-in did not finish",
++  "smartvideo_sso_retry": "Try again",
++  "smartvideo_sso_signing_in": "Signing you in…",
++  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+@@ -9185,5 +9185,10 @@
+   "designer_bulk_video_start": "Create {{count}} videos",
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+-  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
++  "smartvideo_sso_failed_title": "Sign-in did not finish",
++  "smartvideo_sso_retry": "Try again",
++  "smartvideo_sso_signing_in": "Signing you in…",
++  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
+ }

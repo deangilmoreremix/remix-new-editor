@@ -146,3 +146,10 @@ Patch `services/postmill/patches/0006-smartvideo-seamless-login.patch` (`git mv`
 - **Browser run** (built backend and frontend, local Postgres 16 and Redis): screenshots in `docs/postmill/evidence/v2-b3b/` (login, register, setup wizard, dashboard, calendar, composer for both host brands, settings, autopost tab, agent page without AI key) and curl of the head tags. UI parity harness not re-run: deferred to slice 4.
 - **Tracker**: `PM-SV-smartsocial-brand` repointed to 0007 and the new evidence (browser-verified on v2.0.0 for what was screenshotted; broker iframe path, light mode and mobile not re-run), new `PM-SV-planning-labels`.
 - **Open**: composer Repeat label wraps in the bottom bar; "Plan for now" also labels the native Bluesky approval path; pause-all, `repeats_every_n_days*` and FAQ strings keep upstream scheduling wording; the PARTIAL banner and `SMARTVIDEO_SKIP_BRAND` stay for the lead to remove.
+
+## Integration after slices B1 to B3 (lead)
+
+- **Complete patch set:** 0001 to 0012 plus the brand script now apply to a fresh copy of pristine v2.0.0 with zero rejects, fuzz or offsets; `patches/pending-v2/` is empty. The PARTIAL banner is removed from `apply-patches.sh`, the patches README and `UPSTREAM_UPDATE_GUIDE.md`. `SMARTVIDEO_SKIP_BRAND=1` stays as an investigation switch.
+- **Defect found at integration and fixed:** the sign-in screen of patch 0006 uses five `smartvideo_sso_*` strings that had no English catalog entry, so upstream's `i18n-guard.spec.ts` failed on the combined tree. New `0012-smartvideo-sso-i18n.patch` adds them to all 16 catalogs. Re-run on the fully patched, branded tree: `i18n-guard.spec.ts` and `languages.sync.spec.ts`, 15 of 15 pass.
+- **Still not done:** the full set has not been built and run as one service (each slice was built with the patches it needed), UI parity and feature parity against v2.0.0 are not re-run (slice 4), nothing is deployed, and the open items listed in the B2b, B3a and B3b sections stand.
+
