@@ -1,0 +1,51 @@
+# Catalog equivalence (services/postmill/db/verify/catalog.sql, order-independent: tables, columns incl. type/nullability/default, constraints, indexes, enums, types, functions, triggers, owners, ACLs, default ACLs, comments; column POSITION is not compared)
+# A = admin-prepared scratch DB + 0001 + 0002 + 0003 (the files in services/postmill/db/migrations/, applied by glob order as postmill_migrator)
+# B = fresh v2.0.0 schema from prisma migrate diff --from-empty --to-schema-datamodel <v2.0.0 schema.prisma> (schema.prisma only) + 0002
+# C = upstream's own 143 migrations applied in order to an empty schema (+0002), i.e. what an upstream v2.0.0 install produces
+# lines: A=2187 B=2179 C=2195
+
+## A vs B (expected: only the 8 raw-SQL-only indexes, which schema.prisma cannot express)
+1599a1600
+> index|AIOrgProviderConfig|AIOrgProviderConfig_organizationId_active_key|CREATE UNIQUE INDEX "AIOrgProviderConfig_organizationId_active_key" ON postmill."AIOrgProviderConfig" USING btree ("organizationId") WHERE ("isActive" = true)
+1658a1660
+> index|AppRole|AppRole_system_key_unique|CREATE UNIQUE INDEX "AppRole_system_key_unique" ON postmill."AppRole" USING btree (key) WHERE (("organizationId" IS NULL) AND ("isSystem" = true))
+1792a1795
+> index|File|File_readyNoticePending_createdAt_idx|CREATE INDEX "File_readyNoticePending_createdAt_idx" ON postmill."File" USING btree ("createdAt") WHERE (("deletedAt" IS NULL) AND (((metadata -> 'readyNoticePending'::text) = 'true'::jsonb) OR ((metadata ->> 
+1793a1797
+> index|File|File_storageIdentityKeys_v5_current_idx|CREATE INDEX "File_storageIdentityKeys_v5_current_idx" ON postmill."File" USING btree (id) WHERE (NOT ("storageIdentityKeys" @> ARRAY['storage-identity:v5'::text]))
+1820a1825
+> index|MediaProviderConfig|MediaProviderConfig_organizationId_active_key|CREATE UNIQUE INDEX "MediaProviderConfig_organizationId_active_key" ON postmill."MediaProviderConfig" USING btree ("organizationId") WHERE ("isActive" = true)
+1886a1892
+> index|OrgShortLinkConfig|OrgShortLinkConfig_organizationId_active_key|CREATE UNIQUE INDEX "OrgShortLinkConfig_organizationId_active_key" ON postmill."OrgShortLinkConfig" USING btree ("organizationId") WHERE ("isActive" = true)
+1930a1937
+> index|Post|Post_integrationId_releaseId_key|CREATE UNIQUE INDEX "Post_integrationId_releaseId_key" ON postmill."Post" USING btree ("integrationId", "releaseId") WHERE (("releaseId" IS NOT NULL) AND ("releaseId" <> 'missing'::text))
+2034a2042
+> index|User|User_providerName_providerId_key|CREATE UNIQUE INDEX "User_providerName_providerId_key" ON postmill."User" USING btree ("providerName", "providerId") WHERE (("providerId" IS NOT NULL) AND ("providerId" <> ''::text))
+differing lines: 8
+
+## A vs C (expected: the 4 UNIQUE constraints that upstream spells ADD CONSTRAINT but we (like Prisma) create as the same-named UNIQUE INDEX, and the 2 lifetime-code legacy-receipt functions + 2 triggers, intentionally omitted)
+1344d1343
+< constraint|Campaign|Campaign_organizationId_copyIdempotencyKey_key|u|UNIQUE ("organizationId", "copyIdempotencyKey")|deferrable=false|validated=true
+1359d1357
+< constraint|Credits|Credits_jobId_type_key|u|UNIQUE ("jobId", type)|deferrable=false|validated=true
+1396d1393
+< constraint|EmailLog|EmailLog_provider_providerMessageId_toAddress_key|u|UNIQUE (provider, "providerMessageId", "toAddress")|deferrable=false|validated=true
+1413d1409
+< constraint|File|File_organizationId_saveAttemptKey_key|u|UNIQUE ("organizationId", "saveAttemptKey")|deferrable=false|validated=true
+1576,1577d1571
+< function|keep_used_code_receipt_before_delete||fa48fd4b1b44c6cb04bac955e1980df5
+< function|mirror_used_code_to_tombstone||c07a4ce0d7a69ad4368210d573d4d43e
+2185,2186d2178
+< trigger|UsedCodes|UsedCodes_keep_receipt_before_delete|CREATE TRIGGER "UsedCodes_keep_receipt_before_delete" BEFORE DELETE ON postmill."UsedCodes" FOR EACH ROW EXECUTE FUNCTION keep_used_code_receipt_before_delete()
+< trigger|UsedCodes|UsedCodes_mirror_to_tombstone_after_insert|CREATE TRIGGER "UsedCodes_mirror_to_tombstone_after_insert" AFTER INSERT ON postmill."UsedCodes" FOR EACH ROW EXECUTE FUNCTION mirror_used_code_to_tombstone()
+differing lines: 8
+
+## A: lines per kind
+   1274 column
+    277 constraint
+      2 default_acl
+      9 enum
+      9 enumset
+    492 index
+    115 table
+      9 type
