@@ -53,6 +53,8 @@ test.use({
   viewport: VIEW,
   deviceScaleFactor: 1,
   bypassCSP: true,
+  // A signed-in session saved outside the repo, for studios that only open signed in (see the README).
+  ...(process.env.GUIDE_STORAGE_STATE ? { storageState: process.env.GUIDE_STORAGE_STATE } : {}),
   ...(process.env.PW_CHROMIUM_PATH ? { launchOptions: { executablePath: process.env.PW_CHROMIUM_PATH, args: ['--no-sandbox'] } } : {}),
 });
 test.setTimeout(25 * 60 * 1000);
@@ -279,7 +281,8 @@ async function followUp(a, c, id) {
     await c.ui({ ring: (await ringBox(el, a)) || box });
     await pg.waitForTimeout(700);
   }
-  if (NEVER.test(label) && !a.type) { console.log(`    - ${id}: not clicking "${label.slice(0, 30)}"`); return; }
+  // `safe: true` marks a button that matches NEVER but costs and sends nothing (a practice reply kept on the device).
+  if (NEVER.test(label) && !a.type && !a.safe) { console.log(`    - ${id}: not clicking "${label.slice(0, 30)}"`); return; }
   if (box) await c.ui({ click: { x: box.x + Math.min(box.width / 2, 120), y: box.y + box.height / 2 } });
   await act(el, a, { name: id }, label);
   const rn = await ringBox(el, a);

@@ -1,0 +1,32 @@
+{
+  "find-your-business": {
+    "waitFor": "#v-contact-btn"
+  },
+  "optimize-assets": {
+    "waitFor": "#v-contact-btn"
+  },
+  "choose-and-check-your-video": {
+    "waitFor": "#v-contact-btn"
+  },
+  "personalize": {
+    "waitFor": "#v-contact-btn"
+  },
+  "captions-and-audio": {
+    "waitFor": "#v-contact-btn"
+  },
+  "remove-branding": {
+    "waitFor": "#v-contact-btn"
+  },
+  "video-shape": {
+    "waitFor": "#v-contact-btn"
+  },
+  "fix-and-approve": {
+    "waitFor": "#v-contact-btn"
+  },
+  "download-video": {
+    "waitFor": "#v-contact-btn"
+  },
+  "advanced-editing-and-help": {
+    "waitFor": "#v-contact-btn"
+  }
+}

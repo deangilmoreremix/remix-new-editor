@@ -62,7 +62,7 @@ export async function closeApiModal(page) {
 
 export async function dismissOverlays(page) {
   for (let i = 0; i < 3; i++) {
-    const skip = page.getByRole('button', { name: /skip for now|maybe later|not now|got it|dismiss/i }).first();
+    const skip = page.getByRole('button', { name: /skip for now|maybe later|not now|got it|dismiss|don't show tours again/i }).first();
     if (await skip.isVisible().catch(() => false)) { await skip.click().catch(() => {}); await page.waitForTimeout(400); continue; }
     break;
   }

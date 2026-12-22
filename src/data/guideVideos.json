@@ -400,6 +400,14 @@
     "video-analytics-retarget": {
       "seconds": 213,
       "base": "/guides"
+    },
+    "personalizer": {
+      "seconds": 155,
+      "base": "/guides"
+    },
+    "smartsales": {
+      "seconds": 119,
+      "base": "/guides"
     }
   }
 }

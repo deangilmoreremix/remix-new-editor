@@ -1,0 +1,15 @@
+{
+  "slug": "smartsales",
+  "name": "SmartSales AI",
+  "intro": "SmartSales AI lets you rehearse sales calls against a practice buyer and get a scored coaching report, so you can make your mistakes before a real prospect hears them.",
+  "features": {
+    "free-practice": "Step one, pick an industry, a customer and a difficulty. Step two, press Start call and type your replies. Step three, end the call and read your coaching report. It runs on your device.",
+    "progress": "Progress keeps your saved calls, so you can see your trends, your best score and what to practise next.",
+    "academy": "Academy teaches the craft in short lessons, from opening a call to handling objections and closing.",
+    "library": "Library lets you drill one industry and one objection at a time, then take it straight into practice.",
+    "local-ai": "Local AI can run the customer with an AI model on your own device, after a one time download you agree to first.",
+    "advanced-ai": "Advanced AI is the hosted version with live AI customers, and it uses your own AI key.",
+    "settings": "Settings holds your preferences, such as the customer voice and default difficulty, for every practice call you make."
+  },
+  "outro": "That is SmartSales AI. Run a practice call today, then check Progress to watch your score climb."
+}

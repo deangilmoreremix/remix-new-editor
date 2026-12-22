@@ -1,0 +1,63 @@
+{
+  "free-practice": {
+    "waitFor": "#fp-industry",
+    "selector": "#fp-industry",
+    "click": true,
+    "then": [
+      {
+        "selector": "xpath=//button[normalize-space()='Start call']",
+        "hold": 6000
+      },
+      {
+        "selector": "#smartsales-reply",
+        "type": "That makes sense. What matters most to you when you choose a tool like this?",
+        "hold": 1500
+      },
+      {
+        "selector": "xpath=//button[@aria-label='Send reply' or normalize-space()='Send reply']",
+        "safe": true,
+        "hold": 6000
+      },
+      {
+        "selector": "xpath=//button[normalize-space()='End call and score']",
+        "hold": 7000
+      }
+    ]
+  },
+  "progress": {
+    "selector": "xpath=//button[normalize-space()='Progress'] | //a[normalize-space()='Progress']",
+    "click": true,
+    "hold": 3000,
+    "waitFor": "#fp-industry"
+  },
+  "academy": {
+    "selector": "xpath=//button[normalize-space()='Academy'] | //a[normalize-space()='Academy']",
+    "click": true,
+    "hold": 3000,
+    "waitFor": "#fp-industry"
+  },
+  "library": {
+    "selector": "xpath=//button[normalize-space()='Library'] | //a[normalize-space()='Library']",
+    "click": true,
+    "hold": 3000,
+    "waitFor": "#fp-industry"
+  },
+  "local-ai": {
+    "selector": "xpath=//button[normalize-space()='Local AI'] | //a[normalize-space()='Local AI']",
+    "click": true,
+    "hold": 3000,
+    "waitFor": "#fp-industry"
+  },
+  "advanced-ai": {
+    "selector": "xpath=//button[normalize-space()='Advanced AI'] | //a[normalize-space()='Advanced AI']",
+    "click": true,
+    "hold": 3000,
+    "waitFor": "#fp-industry"
+  },
+  "settings": {
+    "selector": "xpath=//button[normalize-space()='Settings'] | //a[normalize-space()='Settings']",
+    "click": true,
+    "hold": 3000,
+    "waitFor": "#fp-industry"
+  }
+}
