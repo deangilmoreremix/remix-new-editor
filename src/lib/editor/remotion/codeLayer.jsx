@@ -111,11 +111,14 @@ export function CodeLayer({ layer }) {
   const fill = useRef(null);
   const [tick, setTick] = useState(0);
   const rendering = useRemotionEnvironment().isRendering;
+  // Subscribing to the frame re-renders this component (and so re-runs the compat below) on EVERY frame: the animation below changes its own
+  // sizes, backgrounds and masks per frame (a bar that grows from 0 px is only measurable once it has a height).
+  const frame = useCurrentFrame();
   useLayoutEffect(() => {
     if (rendering && fill.current) applyVisibilityCompat(fill.current);
     if (rendering && fill.current) applyRenderCompat(fill.current, { begin: () => delayRender(`Mask for ${layer.id}`), end: (h) => continueRender(h), rerun: () => setTick((t) => t + 1) });
   });
-  void tick;
+  void tick; void frame;
   if (!sandboxed || !Comp) return null;
   return (
     <Boundary id={layer.id} key={layer.code}>

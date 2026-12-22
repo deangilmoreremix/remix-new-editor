@@ -477,3 +477,87 @@ PROBES.push(
   { id: 'fxo-starburst', label: 'starburst generator on a <Solid>', group: 'effects', baseline: 'fxo-solid-baseline', frame: 30, Component: () => <AbsoluteFill><Pattern /><Solid color="#000000" width={640} height={360} effects={[starburst({ rays: 16, colors: ['#ffffff', '#000000'], rotation: 10 })]} style={{ mixBlendMode: 'screen', opacity: 0.5 }} /></AbsoluteFill> },
   { id: 'fxo-solid-baseline', label: 'pattern + black <Solid> with no effect', group: 'effects', frame: 30, Component: () => <AbsoluteFill><Pattern /><Solid color="#000000" width={640} height={360} style={{ mixBlendMode: 'screen' }} /></AbsoluteFill> },
 )
+
+// ---- Slice final2: why does the renderer blur an element that also has opacity sqrt(2) times wider (logo-blur-reveal)? Blur 12px on a white square on black. ----
+const BlurOp: React.FC<{ opacity?: number; isolate?: boolean; scale?: number; blur?: number }> = ({ opacity, isolate, scale, blur }) => (
+  <AbsoluteFill style={{ background: '#000' }}>
+    <div style={{ position: 'absolute', left: 220, top: 100, width: 200, height: 160, background: '#fff', filter: `blur(${blur ?? 12}px)`, ...(opacity !== undefined ? { opacity } : null), ...(isolate ? { isolation: 'isolate' } : null), ...(scale ? { transform: `scale(${scale})` } : null) }} />
+  </AbsoluteFill>
+)
+PROBES.push(
+  { id: 'f2-blur-plain', label: 'blur 12px only', group: 'final2', Component: () => <BlurOp /> },
+  { id: 'f2-blur-opacity1', label: 'blur 12px + opacity 1 (computed 1)', group: 'final2', Component: () => <BlurOp opacity={1} /> },
+  { id: 'f2-blur-opacity', label: 'blur 12px + opacity .99', group: 'final2', Component: () => <BlurOp opacity={0.99} /> },
+  { id: 'f2-blur-isolate', label: 'blur 12px + isolation:isolate', group: 'final2', Component: () => <BlurOp isolate /> },
+  { id: 'f2-blur-scale', label: 'blur 12px + scale 1.5', group: 'final2', Component: () => <BlurOp scale={1.5} /> },
+  { id: 'f2-blur-scale-opacity', label: 'blur 12px + scale 1.5 + opacity .99', group: 'final2', Component: () => <BlurOp scale={1.5} opacity={0.99} /> },
+  { id: 'f2-blur18-scale', label: 'blur 18px + scale 1.5 (what the preview draws for blur 12 at scale 1.5, after one scale)', group: 'final2', Component: () => <BlurOp scale={1.5} blur={18} /> },
+  { id: 'f2-blur18-scale-opacity', label: 'blur 18px + scale 1.5 + opacity .99', group: 'final2', Component: () => <BlurOp scale={1.5} blur={18} opacity={0.99} /> },
+  { id: 'f2-blur18-opacity', label: 'blur 18px + opacity .99', group: 'final2', Component: () => <BlurOp blur={18} opacity={0.99} /> },
+)
+
+// final2: the same blur on a TEXT element inside a flex-centred AbsoluteFill (the logo-blur-reveal structure), to see where the extra sqrt(2) comes from.
+const BlurText: React.FC<{ opacity?: number; scale?: number; group?: boolean }> = ({ opacity, scale, group }) => (
+  <AbsoluteFill style={{ background: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <div style={{ filter: 'blur(12px)', ...(opacity !== undefined ? { opacity } : null), ...(scale ? { transform: `scale(${scale})` } : null), color: '#fff', fontSize: 260, fontWeight: 900, lineHeight: 1, fontFamily: 'Arial, sans-serif' }}>
+      {group ? <div style={{ position: 'absolute', left: 0, top: 0, width: 1, height: 1, mixBlendMode: 'multiply' }} /> : null}I
+    </div>
+  </AbsoluteFill>
+)
+PROBES.push(
+  { id: 'f2-text-blur', label: 'blur 12px on big text I', group: 'final2', Component: () => <BlurText /> },
+  { id: 'f2-text-blur-opacity', label: 'blur 12px + opacity .99 on text', group: 'final2', Component: () => <BlurText opacity={0.99} /> },
+  { id: 'f2-text-blur-opacity-group', label: 'blur 12px + opacity .99 + ExportGroupMarker on text', group: 'final2', Component: () => <BlurText opacity={0.99} group /> },
+  { id: 'f2-text-blur-op30', label: 'blur 12px + opacity .3 on text', group: 'final2', Component: () => <BlurText opacity={0.3} /> },
+  { id: 'f2-text-blur-op30-scale', label: 'blur 12px + opacity .3 + scale 1.05 on text', group: 'final2', Component: () => <BlurText opacity={0.3} scale={1.05} /> },
+)
+
+// final2: gradient to `transparent` (rgba(0,0,0,0)): a browser interpolates premultiplied (stays the same hue, only fades); a canvas gradient does not.
+PROBES.push(
+  { id: 'f2-grad-transparent', label: 'linear-gradient(90deg, red, transparent) over white', group: 'final2', Component: () => <AbsoluteFill style={{ background: '#fff' }}><div style={{ position: 'absolute', inset: 40, backgroundImage: 'linear-gradient(90deg, #ff0000, transparent)' }} /></AbsoluteFill> },
+  { id: 'f2-grad-transparent-fixed', label: 'linear-gradient(90deg, red, rgba(255,0,0,0)) over white', group: 'final2', Component: () => <AbsoluteFill style={{ background: '#fff' }}><div style={{ position: 'absolute', inset: 40, backgroundImage: 'linear-gradient(90deg, #ff0000, rgba(255,0,0,0))' }} /></AbsoluteFill> },
+  { id: 'f2-radial-transparent', label: 'radial-gradient(circle, #28c98b, transparent 70%) over white', group: 'final2', Component: () => <AbsoluteFill style={{ background: '#fff' }}><div style={{ position: 'absolute', inset: 40, backgroundImage: 'radial-gradient(circle, #28c98b, transparent 70%)' }} /></AbsoluteFill> },
+)
+PROBES.push(
+  { id: 'f2-radial-fixed', label: 'radial-gradient(circle, #28c98b, rgba(40,201,139,0) 70%)', group: 'final2', Component: () => <AbsoluteFill style={{ background: '#fff' }}><div style={{ position: 'absolute', inset: 40, backgroundImage: 'radial-gradient(circle, #28c98b, rgba(40,201,139,0) 70%)' }} /></AbsoluteFill> },
+  { id: 'f2-radial-ellipse', label: 'radial-gradient(#28c98b, rgba(40,201,139,0) 70%) default ellipse farthest-corner', group: 'final2', Component: () => <AbsoluteFill style={{ background: '#fff' }}><div style={{ position: 'absolute', inset: 40, backgroundImage: 'radial-gradient(#28c98b, rgba(40,201,139,0) 70%)' }} /></AbsoluteFill> },
+)
+PROBES.push(
+  { id: 'f2-grad-black30', label: 'linear-gradient(180deg, #c050a0 0%, rgba(0,0,0,.3) 100%) over #222', group: 'final2', Component: () => <AbsoluteFill style={{ background: '#222244' }}><div style={{ position: 'absolute', inset: 40, backgroundImage: 'linear-gradient(180deg, #c050a0 0%, rgba(0,0,0,0.3) 100%)' }} /></AbsoluteFill> },
+  { id: 'f2-grad-black30-op', label: 'same + opacity .9 + highlight overlay', group: 'final2', Component: () => <AbsoluteFill style={{ background: '#222244' }}><div style={{ position: 'absolute', inset: 40, opacity: 0.9, backgroundImage: 'linear-gradient(180deg, #c050a0 0%, rgba(0,0,0,0.3) 100%)', boxShadow: '0 8px 24px rgba(0,0,0,0.4)' }}><div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0) 25%)' }} /></div></AbsoluteFill> },
+)
+PROBES.push(
+  { id: 'f2-bgcolor-under-grad', label: 'background-color #c050a0 under a gradient that ends at rgba(0,0,0,.3)', group: 'final2', Component: () => <AbsoluteFill style={{ background: '#222244' }}><div style={{ position: 'absolute', inset: 40, backgroundColor: '#c050a0', backgroundImage: 'linear-gradient(180deg, rgba(255,255,255,0.25) 0%, rgba(0,0,0,0.3) 100%)' }} /></AbsoluteFill> },
+)
+
+// final2: mg:17a91a44 ("Type emphasis animation") exported blank. Same structure, one switch at a time.
+const TypeEmph: React.FC<{ will?: boolean; tx?: string; vis?: boolean; filter?: string; shadow?: boolean }> = ({ will = true, tx = 'translateX(-0%)', vis = true, filter = 'none', shadow = true }) => (
+  <AbsoluteFill style={{ background: '#1e3a3a' }}>
+    <div style={{ position: 'absolute', top: 0, left: 0, width: 800, height: 450, transform: 'scale(0.8)', transformOrigin: 'top left' }}>
+      <div style={{ transform: tx, filter, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', padding: '30px', ...(will ? { willChange: 'transform, filter' } : null) }}>
+        <div style={{ lineHeight: 1.0 }}>{['Quit', 'Chasing'].map((w, i) => <span key={i} style={{ visibility: vis ? 'visible' : 'visible', fontSize: '90px', fontWeight: 900, color: '#ff77ee', ...(shadow ? { textShadow: '3px 4px 6px rgba(0,0,0,0.6)' } : null) }}>{w + '\u00A0'}</span>)}</div>
+      </div>
+    </div>
+  </AbsoluteFill>
+)
+PROBES.push(
+  { id: 'f2-te-full', label: 'type emphasis: will-change + translateX(-0%) + shadow', group: 'final2', Component: () => <TypeEmph /> },
+  { id: 'f2-te-nowill', label: 'no will-change', group: 'final2', Component: () => <TypeEmph will={false} /> },
+  { id: 'f2-te-tx0', label: 'translateX(0%) instead of -0%', group: 'final2', Component: () => <TypeEmph tx="translateX(0%)" /> },
+  { id: 'f2-te-noshadow', label: 'no text-shadow', group: 'final2', Component: () => <TypeEmph shadow={false} /> },
+)
+
+// final2: hand-drawn chart templates draw a paper grain: <svg style="opacity .38; mix-blend-mode: multiply"> with <rect filter="url(#grain)"> (feTurbulence).
+const Grain: React.FC<{ blend?: boolean; opacity?: number; overSvgStyle?: React.CSSProperties }> = ({ blend = true, opacity = 0.38 }) => (
+  <AbsoluteFill style={{ background: '#ece6d8' }}>
+    <svg width="100%" height="100%" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity, ...(blend ? { mixBlendMode: 'multiply' } : null) }}>
+      <defs><filter id="gr_probe"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" stitchTiles="stitch" /></filter></defs>
+      <rect width="100%" height="100%" filter="url(#gr_probe)" />
+    </svg>
+  </AbsoluteFill>
+)
+PROBES.push(
+  { id: 'f2-grain-multiply', label: 'grain svg: opacity .38 + multiply', group: 'final2', Component: () => <Grain /> },
+  { id: 'f2-grain-noblend', label: 'grain svg: opacity .38, no blend', group: 'final2', Component: () => <Grain blend={false} /> },
+  { id: 'f2-grain-op1-multiply', label: 'grain svg: opacity 1 + multiply', group: 'final2', Component: () => <Grain opacity={1} /> },
+)

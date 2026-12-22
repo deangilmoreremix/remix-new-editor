@@ -57,6 +57,36 @@ export function loadMgTemplates(base = '/occ-templates'): Promise<MgTemplate[]> 
   return cache;
 }
 
+/**
+ * A few templates (two Finance Explainer polls) ship an image prop whose default is a bare id ("52fdeacd8c") for which no file exists, so the
+ * export stopped with "Error loading image". Such a value is replaced by a generated dark gradient picture; the user can still pick a real one.
+ * Values that look like a path, a URL or a data URL are never touched.
+ */
+export function isDanglingImageId(v: unknown): boolean {
+  return typeof v === 'string' && /^[A-Za-z0-9]{6,24}$/.test(v) && !/^\d+$/.test(v);
+}
+let placeholderPicture: string | null = null;
+/** A deterministic 64x36 dark gradient PNG (data URL); a 1x1 dark PNG where no canvas exists. */
+export function placeholderImageUrl(): string {
+  if (placeholderPicture) return placeholderPicture;
+  const fallback = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  try {
+    if (typeof document === 'undefined') return (placeholderPicture = fallback);
+    const c = document.createElement('canvas'); c.width = 64; c.height = 36;
+    const g = c.getContext('2d');
+    if (!g) return (placeholderPicture = fallback);
+    const grad = g.createLinearGradient(0, 0, 64, 36); grad.addColorStop(0, '#1f2937'); grad.addColorStop(1, '#0f172a');
+    g.fillStyle = grad; g.fillRect(0, 0, 64, 36);
+    return (placeholderPicture = c.toDataURL('image/png'));
+  } catch { return (placeholderPicture = fallback); }
+}
+/** The props with every dangling image id (an `image` prop that is a bare id) swapped for the placeholder picture. */
+export function withPlaceholderImages(props: Record<string, unknown>, schema: MgPropField[] | undefined): Record<string, unknown> {
+  const out = { ...props };
+  for (const f of schema ?? []) if (f.type === 'image' && isDanglingImageId(out[f.key])) out[f.key] = placeholderImageUrl();
+  return out;
+}
+
 export function createMgOverlay(t: MgTemplate, startSec: number): OverlayClip {
   const id = `mg-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
   const start = Math.max(0, startSec);
@@ -66,5 +96,5 @@ export function createMgOverlay(t: MgTemplate, startSec: number): OverlayClip {
 /** Composition layer for an overlay (export + the sandbox preview frame). */
 export function mgOverlayLayer(o: OverlayClip, fps: number) {
   const from = Math.round(o.start * fps);
-  return { id: o.id, kind: 'code', trackIndex: 99, from, durationInFrames: Math.max(1, Math.round((o.end - o.start) * fps)), effects: [], code: mgCode(String(o.code ?? '')), props: (o.props as Record<string, unknown>) ?? {}, title: o.name };
+  return { id: o.id, kind: 'code', trackIndex: 99, from, durationInFrames: Math.max(1, Math.round((o.end - o.start) * fps)), effects: [], code: mgCode(String(o.code ?? '')), props: withPlaceholderImages((o.props as Record<string, unknown>) ?? {}, o.propSchema as MgPropField[] | undefined), title: o.name };
 }

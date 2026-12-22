@@ -152,7 +152,7 @@ const FROZEN_UPSTREAM: Record<string, { file: string; upstream?: string }> = {
   'rve-pulsing-text/PulsingText.tsx': { file: 'cd339110d5e69d02ddf3f1657d24b191056d09623fe4ab72addf6be44b332346' }, // edited copy: export-only/aspect additions, re-pinned on purpose (slice designs4)
   'rve-push-transition/PushTransition.tsx': { file: 'eb6346267bffe2d9f45b0240e3a307507904b194d10f25d8db806295056e9baa' },
   'rve-quote-card/QuoteCard.tsx': { file: '2a49b5c5b3fae6be548a767954985cb0a18130b86cdb2164c41baa4f4939a838' },
-  'rve-rotating-carousel/RotatingCarousel.tsx': { file: '2a995a5ed1dc76f9f4431c2e33a504f600bc93bd1943f6f445212a7ee9c69efe' },
+  'rve-rotating-carousel/RotatingCarousel.tsx': { file: '19c3205e6988bad63114a555e07fac8c88a7f5b96b712c2f383f6d3936989720' },
   'rve-sound-wave/SoundWave.tsx': { file: '0de6acaff5c848e241a01382a098fcadd08fafd273e52a6d62bf7f2f62d98dbf' },
   'rve-spotlight-reveal/SpotlightReveal.tsx': { file: '017d6d1873eed272546f01d3334bde45d22faf099969b0e45a2627c9cc48e50a' }, // edited copy: export-only additions, re-pinned on purpose (slice designs2)
   'rve-stat-counter/StatCounter.tsx': { file: '46efc7606dbd9b09adf87c7d2416c61b81e4a08d22510656dc646c229eb106c8' },

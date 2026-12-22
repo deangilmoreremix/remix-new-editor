@@ -20,7 +20,7 @@ const newPage = async (url, vp) => {
   const p = await browser.newPage({ viewport: vp })
   p.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)))
   p.on('request', (r) => { const u = r.url(); if (!u.startsWith(`http://localhost:${PORT}`) && !/^(data|blob):/.test(u) && !/^https:\/\/fonts\.(googleapis|gstatic)\.com/.test(u)) external.add(u.replace(/\?.*/, '').slice(0, 100)) })
-  await p.goto(`http://localhost:${PORT}/${url}`, { waitUntil: 'networkidle' }); await p.waitForFunction(() => window.__ready === true)
+  await p.goto(`http://localhost:${PORT}/${url}`, { waitUntil: 'networkidle', timeout: 180000 }); await p.waitForFunction(() => window.__ready === true)
   return p
 }
 let exportPage = await newPage('ml.html', { width: 1000, height: 1800 })

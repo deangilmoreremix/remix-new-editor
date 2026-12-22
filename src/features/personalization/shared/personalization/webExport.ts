@@ -196,7 +196,7 @@ export function isSvgImageUrl(url: string | null | undefined): boolean {
 }
 
 /** Longest side of the PNG an SVG is drawn into. */
-const SVG_RASTER_SIZE = 1024
+const SVG_RASTER_SIZE = 3072
 
 /** Draws an SVG into a PNG data URL, or returns null when it cannot be read. */
 async function svgToPng(url: string): Promise<string | null> {
