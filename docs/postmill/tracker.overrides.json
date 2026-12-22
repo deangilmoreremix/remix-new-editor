@@ -2500,6 +2500,83 @@
           "docs/postmill/evidence/ui-parity/diff-overlays/i-designer-bulk-create__desktop__dark.webp"
         ]
       }
+    },
+    {
+      "id": "PM-SV-feature-parity-check",
+      "title": "Feature, function and agent-logic parity of the shipped Postmill backend against the pristine upstream backend at the pinned commit: runtime agent/tool/route/workflow/provider extraction, live HTTP and MCP probe, vitest on both trees",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "integration-tested",
+        "verifiedWith": "built backend of each tree (pristine upstream pinned commit 21505377 and patched = patches 0001 to 0009 + brand layer) booted one at a time on a local PostgreSQL 16 and Redis with Node 24: runtime extraction of 702/705 routes, 193/149 provider registrations, 74/22 Inngest functions, the supervisor and 4 specialists with 6 request contexts, 37 tool definitions, live HTTP probe of 675 routes (1255 identical comparisons), live MCP tools/list (42) and 20 tool calls, vitest on both trees (13736 tests in both, 0 pass/fail divergences). MOCKS: the SmartVideo agent-tools hook was exercised only with a stub module. SIMULATED: auth (dev-only JWT fixture, local API key row). No live provider, no LLM, no Stripe, nothing deployed",
+        "note": "Result: no UNEXPECTED difference. Intended differences: integrationSchema platform list (registered providers, 0001/0009), 44 social providers and 45 publish workflows unregistered (0001), 7 schedules removed and 2 retimed (0005), 3 new /smartvideo routes (0008/0009), Bluesky service field removed (0009). With all social providers allowed the agent tool map, MCP surface and provider registry are identical to upstream. Overpromise list and the Not verified section are in FEATURE_PARITY_REPORT.md",
+        "targets": [
+          {
+            "file": "services/postmill/apply-patches.sh"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/FEATURE_PARITY_REPORT.md",
+          "docs/postmill/evidence/feature-parity/README.md",
+          "docs/postmill/evidence/feature-parity/data/rollup.json",
+          "docs/postmill/evidence/feature-parity/data/tests-comparison.json",
+          "docs/postmill/evidence/feature-parity/data/diff-unset.json",
+          "docs/postmill/evidence/feature-parity/data/diff-deploy.json",
+          "docs/postmill/evidence/feature-parity/data/diff-allsocial.json",
+          "docs/postmill/evidence/feature-parity/data/probe-patched.json",
+          "docs/postmill/evidence/feature-parity/data/mcp-patched.json"
+        ]
+      },
+      "remix": {
+        "status": "integration-tested",
+        "verifiedWith": "built backend of each tree (pristine upstream pinned commit 21505377 and patched = patches 0001 to 0009 + brand layer) booted one at a time on a local PostgreSQL 16 and Redis with Node 24: runtime extraction of 702/705 routes, 193/149 provider registrations, 74/22 Inngest functions, the supervisor and 4 specialists with 6 request contexts, 37 tool definitions, live HTTP probe of 675 routes (1255 identical comparisons), live MCP tools/list (42) and 20 tool calls, vitest on both trees (13736 tests in both, 0 pass/fail divergences). MOCKS: the SmartVideo agent-tools hook was exercised only with a stub module. SIMULATED: auth (dev-only JWT fixture, local API key row). No live provider, no LLM, no Stripe, nothing deployed",
+        "note": "Host scope: same evidence in both repositories (backend only). See shared.",
+        "targets": [
+          {
+            "file": "services/postmill/apply-patches.sh"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/FEATURE_PARITY_REPORT.md",
+          "docs/postmill/evidence/feature-parity/README.md",
+          "docs/postmill/evidence/feature-parity/data/rollup.json",
+          "docs/postmill/evidence/feature-parity/data/tests-comparison.json",
+          "docs/postmill/evidence/feature-parity/data/diff-unset.json",
+          "docs/postmill/evidence/feature-parity/data/diff-deploy.json",
+          "docs/postmill/evidence/feature-parity/data/diff-allsocial.json",
+          "docs/postmill/evidence/feature-parity/data/probe-patched.json",
+          "docs/postmill/evidence/feature-parity/data/mcp-patched.json"
+        ]
+      },
+      "ohb": {
+        "status": "integration-tested",
+        "verifiedWith": "built backend of each tree (pristine upstream pinned commit 21505377 and patched = patches 0001 to 0009 + brand layer) booted one at a time on a local PostgreSQL 16 and Redis with Node 24: runtime extraction of 702/705 routes, 193/149 provider registrations, 74/22 Inngest functions, the supervisor and 4 specialists with 6 request contexts, 37 tool definitions, live HTTP probe of 675 routes (1255 identical comparisons), live MCP tools/list (42) and 20 tool calls, vitest on both trees (13736 tests in both, 0 pass/fail divergences). MOCKS: the SmartVideo agent-tools hook was exercised only with a stub module. SIMULATED: auth (dev-only JWT fixture, local API key row). No live provider, no LLM, no Stripe, nothing deployed",
+        "note": "Host scope: same evidence in both repositories (backend only). See shared.",
+        "targets": [
+          {
+            "file": "services/postmill/apply-patches.sh"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/FEATURE_PARITY_REPORT.md",
+          "docs/postmill/evidence/feature-parity/README.md",
+          "docs/postmill/evidence/feature-parity/data/rollup.json",
+          "docs/postmill/evidence/feature-parity/data/tests-comparison.json",
+          "docs/postmill/evidence/feature-parity/data/diff-unset.json",
+          "docs/postmill/evidence/feature-parity/data/diff-deploy.json",
+          "docs/postmill/evidence/feature-parity/data/diff-allsocial.json",
+          "docs/postmill/evidence/feature-parity/data/probe-patched.json",
+          "docs/postmill/evidence/feature-parity/data/mcp-patched.json"
+        ]
+      }
     }
   ]
 }

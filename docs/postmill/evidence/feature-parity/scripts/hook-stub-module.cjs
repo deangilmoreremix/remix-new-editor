@@ -1,0 +1,1 @@
+module.exports.createSmartVideoTools = async ({ createTool }) => { const { z } = require('/tmp/claude-0/s/590833020237/scratchpad/parity/patched/node_modules/zod/index.cjs'); const t = createTool({ id: 'svStub', description: 'MOCK stub tool', inputSchema: z.object({}), execute: async () => ({}) }); return { tools: { svStub: t }, assignment: { media: ['svStub'], ops: [] } }; };

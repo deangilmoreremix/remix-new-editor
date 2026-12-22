@@ -1,0 +1,80 @@
+{
+ "routes": {
+  "only_upstream": [],
+  "only_patched": [],
+  "common": 676
+ },
+ "providers": {
+  "only_upstream": [],
+  "only_patched": [],
+  "common": 149
+ },
+ "inngest": {
+  "only_upstream": [],
+  "only_patched": [],
+  "common": 29,
+  "trigger_changes": {}
+ },
+ "agentLogic": {
+  "toolKeys": {
+   "only_upstream": [],
+   "only_patched": [
+    "svStub"
+   ],
+   "common": 37
+  },
+  "toolsCompared": 37,
+  "toolDiffs": {},
+  "top": {},
+  "subagentKeys": {
+   "only_upstream": [],
+   "only_patched": [],
+   "common": 4
+  },
+  "specialists": {
+   "content": {},
+   "media": {
+    "toolKeys": {
+     "upstream": [
+      "designerDesign",
+      "filesSearch",
+      "generateImageTool",
+      "generateVideoTool",
+      "listMediaModels",
+      "listMediaProviders",
+      "mediaJobStatus",
+      "mediaStudioGenerate",
+      "stockSearch",
+      "uploadFromUrlTool"
+     ],
+     "patched": [
+      "designerDesign",
+      "filesSearch",
+      "generateImageTool",
+      "generateVideoTool",
+      "listMediaModels",
+      "listMediaProviders",
+      "mediaJobStatus",
+      "mediaStudioGenerate",
+      "stockSearch",
+      "svStub",
+      "uploadFromUrlTool"
+     ]
+    }
+   },
+   "analytics": {},
+   "ops": {}
+  },
+  "toolNameConstants_equal": false,
+  "supervisorToolNames_equal": true,
+  "guards": {
+   "gateSourceSame": true,
+   "firewallSourceSame": true,
+   "outwardTools_equal": false,
+   "readOnlyTools_equal": true,
+   "firewallDefaults_equal": true
+  },
+  "mcp_exposed_equal": false,
+  "toolMapIdentical": false
+ }
+}

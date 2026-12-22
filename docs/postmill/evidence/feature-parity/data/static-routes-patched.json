@@ -1,0 +1,4405 @@
+[
+ {
+  "file": "apps/backend/src/api/controllers/inngest.controller.ts",
+  "cls": "InngestController",
+  "handler": "handle",
+  "method": "ALL",
+  "path": "/api/inngest"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-settings.controller.ts",
+  "cls": "AiSettingsController",
+  "handler": "deleteOrgProviderConfig",
+  "method": "DELETE",
+  "path": "/admin/ai-settings/org-providers/:orgId/:identifier"
+ },
+ {
+  "file": "apps/backend/src/api/routes/providers.controller.ts",
+  "cls": "AdminProvidersController",
+  "handler": "removeFeatured",
+  "method": "DELETE",
+  "path": "/admin/providers/featured"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-designer.controller.ts",
+  "cls": "AiDesignerController",
+  "handler": "deleteSession",
+  "method": "DELETE",
+  "path": "/ai-designer/sessions/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-user.controller.ts",
+  "cls": "AiUserController",
+  "handler": "deletePromptLibraryItem",
+  "method": "DELETE",
+  "path": "/ai/prompt-library/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-user.controller.ts",
+  "cls": "AiUserController",
+  "handler": "deletePromptTemplate",
+  "method": "DELETE",
+  "path": "/ai/prompt-templates/:key"
+ },
+ {
+  "file": "apps/backend/src/api/routes/announcements.controller.ts",
+  "cls": "AnnouncementsController",
+  "handler": "deleteAnnouncement",
+  "method": "DELETE",
+  "path": "/announcements/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/autopost.controller.ts",
+  "cls": "AutopostController",
+  "handler": "deleteAutopost",
+  "method": "DELETE",
+  "path": "/autopost/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/billing.controller.ts",
+  "cls": "BillingController",
+  "handler": "cancelAddon",
+  "method": "DELETE",
+  "path": "/billing/addons/:type"
+ },
+ {
+  "file": "apps/backend/src/api/routes/brands.controller.ts",
+  "cls": "BrandsController",
+  "handler": "delete",
+  "method": "DELETE",
+  "path": "/brands/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "delete",
+  "method": "DELETE",
+  "path": "/campaigns/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "untagItem",
+  "method": "DELETE",
+  "path": "/campaigns/:id/items/:entityType/:entityId"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "deleteNote",
+  "method": "DELETE",
+  "path": "/campaigns/:id/notes/:noteId"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "disableShare",
+  "method": "DELETE",
+  "path": "/campaigns/:id/share"
+ },
+ {
+  "file": "apps/backend/src/api/routes/channel-config.per-tenant.controller.ts",
+  "cls": "ChannelConfigPerTenantController",
+  "handler": "deleteConfig",
+  "method": "DELETE",
+  "path": "/channels/config/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "deleteFile",
+  "method": "DELETE",
+  "path": "/files/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "deleteFolder",
+  "method": "DELETE",
+  "path": "/files/folders/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/integrations.controller.ts",
+  "cls": "IntegrationsController",
+  "handler": "deleteChannel",
+  "method": "DELETE",
+  "path": "/integrations/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignTemplateController",
+  "handler": "delete",
+  "method": "DELETE",
+  "path": "/media/design-templates/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignTemplateController",
+  "handler": "deleteFolder",
+  "method": "DELETE",
+  "path": "/media/design-templates/folders/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "delete",
+  "method": "DELETE",
+  "path": "/media/designs/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design-share.controller.ts",
+  "cls": "DesignShareController",
+  "handler": "disableShare",
+  "method": "DELETE",
+  "path": "/media/designs/:id/share"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "deleteVersion",
+  "method": "DELETE",
+  "path": "/media/designs/:id/versions/:vid"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "deleteFont",
+  "method": "DELETE",
+  "path": "/media/fonts/:fileId"
+ },
+ {
+  "file": "apps/backend/src/api/routes/notifications.controller.ts",
+  "cls": "NotificationsController",
+  "handler": "deleteNotification",
+  "method": "DELETE",
+  "path": "/notifications/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/organizations.controller.ts",
+  "cls": "OrganizationsController",
+  "handler": "deleteOrganization",
+  "method": "DELETE",
+  "path": "/organizations/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "deletePost",
+  "method": "DELETE",
+  "path": "/posts/:group"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "deleteTag",
+  "method": "DELETE",
+  "path": "/posts/tags/:id"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "deleteAlertRule",
+  "method": "DELETE",
+  "path": "/public/v1/analytics/alert-rules/:id"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "disableShare",
+  "method": "DELETE",
+  "path": "/public/v1/analytics/share"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "deleteWatchlistEntry",
+  "method": "DELETE",
+  "path": "/public/v1/analytics/watchlist/:id"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts",
+  "cls": "PublicIntegrationsController",
+  "handler": "deleteChannel",
+  "method": "DELETE",
+  "path": "/public/v1/integrations/:id"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts",
+  "cls": "PublicIntegrationsController",
+  "handler": "deletePost",
+  "method": "DELETE",
+  "path": "/public/v1/posts/:id"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts",
+  "cls": "PublicIntegrationsController",
+  "handler": "deletePostByGroup",
+  "method": "DELETE",
+  "path": "/public/v1/posts/group/:group"
+ },
+ {
+  "file": "apps/backend/src/api/routes/rag.controller.ts",
+  "cls": "RagController",
+  "handler": "deleteItem",
+  "method": "DELETE",
+  "path": "/rag/items/:sourceType/:sourceId"
+ },
+ {
+  "file": "apps/backend/src/api/routes/sets.controller.ts",
+  "cls": "SetsController",
+  "handler": "deleteSet",
+  "method": "DELETE",
+  "path": "/sets/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-ai-settings.controller.ts",
+  "cls": "OrgAiSettingsController",
+  "handler": "deleteConfig",
+  "method": "DELETE",
+  "path": "/settings/ai/config/:identifier"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-ai-settings.controller.ts",
+  "cls": "OrgAiSettingsController",
+  "handler": "clearModelDefault",
+  "method": "DELETE",
+  "path": "/settings/ai/defaults/:category"
+ },
+ {
+  "file": "apps/backend/src/api/routes/comms-settings.controller.ts",
+  "cls": "CommsSettingsController",
+  "handler": "deleteConfig",
+  "method": "DELETE",
+  "path": "/settings/comms/config/:identifier"
+ },
+ {
+  "file": "apps/backend/src/api/routes/comms-settings.controller.ts",
+  "cls": "CommsSettingsController",
+  "handler": "deleteLink",
+  "method": "DELETE",
+  "path": "/settings/comms/links/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/content-pack.controller.ts",
+  "cls": "ContentPackController",
+  "handler": "deleteConfig",
+  "method": "DELETE",
+  "path": "/settings/content-packs/config/:identifier"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media-defaults.controller.ts",
+  "cls": "MediaDefaultsController",
+  "handler": "clearMediaDefault",
+  "method": "DELETE",
+  "path": "/settings/content/media-defaults/:category"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media-provider.controller.ts",
+  "cls": "MediaProviderController",
+  "handler": "deleteConfig",
+  "method": "DELETE",
+  "path": "/settings/media/config/:identifier"
+ },
+ {
+  "file": "apps/backend/src/api/routes/roles.controller.ts",
+  "cls": "RolesController",
+  "handler": "delete",
+  "method": "DELETE",
+  "path": "/settings/roles/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-shortlink-settings.controller.ts",
+  "cls": "OrgShortLinkSettingsController",
+  "handler": "deleteConfig",
+  "method": "DELETE",
+  "path": "/settings/shortlinks/config/:identifier"
+ },
+ {
+  "file": "apps/backend/src/api/routes/storage.controller.ts",
+  "cls": "StorageController",
+  "handler": "deleteProvider",
+  "method": "DELETE",
+  "path": "/settings/storage/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/settings.controller.ts",
+  "cls": "SettingsController",
+  "handler": "deleteTeamMember",
+  "method": "DELETE",
+  "path": "/settings/team/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-vpn-settings.controller.ts",
+  "cls": "OrgVpnSettingsController",
+  "handler": "deleteConfig",
+  "method": "DELETE",
+  "path": "/settings/vpn/config/:identifier"
+ },
+ {
+  "file": "apps/backend/src/api/routes/signature.controller.ts",
+  "cls": "SignatureController",
+  "handler": "deleteSignature",
+  "method": "DELETE",
+  "path": "/signatures/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/api-keys.controller.ts",
+  "cls": "ApiKeysController",
+  "handler": "revokeKey",
+  "method": "DELETE",
+  "path": "/user/api-keys/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/approved-apps.controller.ts",
+  "cls": "ApprovedAppsController",
+  "handler": "revoke",
+  "method": "DELETE",
+  "path": "/user/approved-apps/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/approved-apps.controller.ts",
+  "cls": "ApprovedAppsController",
+  "handler": "revokeFederation",
+  "method": "DELETE",
+  "path": "/user/approved-apps/federation/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/users.controller.ts",
+  "cls": "UsersController",
+  "handler": "deleteMe",
+  "method": "DELETE",
+  "path": "/user/me"
+ },
+ {
+  "file": "apps/backend/src/api/routes/oauth-app.controller.ts",
+  "cls": "OAuthAppController",
+  "handler": "deleteApp",
+  "method": "DELETE",
+  "path": "/user/oauth-app/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/webhooks.controller.ts",
+  "cls": "WebhookController",
+  "handler": "deleteWebhook",
+  "method": "DELETE",
+  "path": "/webhooks/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/root.controller.ts",
+  "cls": "RootController",
+  "handler": "getRoot",
+  "method": "GET",
+  "path": "/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/federation.controller.ts",
+  "cls": "FederationDiscoveryController",
+  "handler": "discovery",
+  "method": "GET",
+  "path": "/.well-known/postmill-identity"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-settings.controller.ts",
+  "cls": "AiSettingsController",
+  "handler": "getAudit",
+  "method": "GET",
+  "path": "/admin/ai-settings/audit"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-settings.controller.ts",
+  "cls": "AiSettingsController",
+  "handler": "getGovernance",
+  "method": "GET",
+  "path": "/admin/ai-settings/governance"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-settings.controller.ts",
+  "cls": "AiSettingsController",
+  "handler": "getHealth",
+  "method": "GET",
+  "path": "/admin/ai-settings/health"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-settings.controller.ts",
+  "cls": "AiSettingsController",
+  "handler": "listOrgProviderConfigs",
+  "method": "GET",
+  "path": "/admin/ai-settings/org-providers/:orgId"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-settings.controller.ts",
+  "cls": "AiSettingsController",
+  "handler": "getRagSettings",
+  "method": "GET",
+  "path": "/admin/ai-settings/rag"
+ },
+ {
+  "file": "apps/backend/src/api/routes/providers.controller.ts",
+  "cls": "AdminProvidersController",
+  "handler": "listFeatured",
+  "method": "GET",
+  "path": "/admin/providers/featured"
+ },
+ {
+  "file": "apps/backend/src/api/routes/providers.controller.ts",
+  "cls": "AdminProvidersController",
+  "handler": "health",
+  "method": "GET",
+  "path": "/admin/providers/health"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-designer.controller.ts",
+  "cls": "AiDesignerController",
+  "handler": "listSessions",
+  "method": "GET",
+  "path": "/ai-designer/sessions"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-designer.controller.ts",
+  "cls": "AiDesignerController",
+  "handler": "getSession",
+  "method": "GET",
+  "path": "/ai-designer/sessions/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-user.controller.ts",
+  "cls": "AiUserController",
+  "handler": "getBrandProfile",
+  "method": "GET",
+  "path": "/ai/brand-profile"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-user.controller.ts",
+  "cls": "AiUserController",
+  "handler": "getMediaProviders",
+  "method": "GET",
+  "path": "/ai/media-providers"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-user.controller.ts",
+  "cls": "AiUserController",
+  "handler": "getPromptLibrary",
+  "method": "GET",
+  "path": "/ai/prompt-library"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-user.controller.ts",
+  "cls": "AiUserController",
+  "handler": "getPromptTemplates",
+  "method": "GET",
+  "path": "/ai/prompt-templates"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-user.controller.ts",
+  "cls": "AiUserController",
+  "handler": "search",
+  "method": "GET",
+  "path": "/ai/search"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-user.controller.ts",
+  "cls": "AiUserController",
+  "handler": "getUsage",
+  "method": "GET",
+  "path": "/ai/usage"
+ },
+ {
+  "file": "apps/backend/src/api/routes/announcements.controller.ts",
+  "cls": "AnnouncementsController",
+  "handler": "getAnnouncements",
+  "method": "GET",
+  "path": "/announcements/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/auth.controller.ts",
+  "cls": "AuthController",
+  "handler": "canRegister",
+  "method": "GET",
+  "path": "/auth/can-register"
+ },
+ {
+  "file": "apps/backend/src/api/routes/auth.controller.ts",
+  "cls": "AuthController",
+  "handler": "mobileCallback",
+  "method": "GET",
+  "path": "/auth/oauth-mobile-callback"
+ },
+ {
+  "file": "apps/backend/src/api/routes/auth.controller.ts",
+  "cls": "AuthController",
+  "handler": "oauthLink",
+  "method": "GET",
+  "path": "/auth/oauth/:provider"
+ },
+ {
+  "file": "apps/backend/src/api/routes/auth.controller.ts",
+  "cls": "AuthController",
+  "handler": "getProviders",
+  "method": "GET",
+  "path": "/auth/providers"
+ },
+ {
+  "file": "apps/backend/src/api/routes/autopost.controller.ts",
+  "cls": "AutopostController",
+  "handler": "getAutoposts",
+  "method": "GET",
+  "path": "/autopost/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/billing.controller.ts",
+  "cls": "BillingController",
+  "handler": "getCurrentBilling",
+  "method": "GET",
+  "path": "/billing/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/billing.controller.ts",
+  "cls": "BillingController",
+  "handler": "getCharges",
+  "method": "GET",
+  "path": "/billing/charges"
+ },
+ {
+  "file": "apps/backend/src/api/routes/billing.controller.ts",
+  "cls": "BillingController",
+  "handler": "checkDiscount",
+  "method": "GET",
+  "path": "/billing/check-discount"
+ },
+ {
+  "file": "apps/backend/src/api/routes/billing.controller.ts",
+  "cls": "BillingController",
+  "handler": "checkId",
+  "method": "GET",
+  "path": "/billing/check/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/billing.controller.ts",
+  "cls": "BillingController",
+  "handler": "getConfig",
+  "method": "GET",
+  "path": "/billing/config"
+ },
+ {
+  "file": "apps/backend/src/api/routes/billing.controller.ts",
+  "cls": "BillingController",
+  "handler": "isTrialFinished",
+  "method": "GET",
+  "path": "/billing/is-trial-finished"
+ },
+ {
+  "file": "apps/backend/src/api/routes/billing.controller.ts",
+  "cls": "BillingController",
+  "handler": "modifyPayment",
+  "method": "GET",
+  "path": "/billing/portal"
+ },
+ {
+  "file": "apps/backend/src/api/routes/brands.controller.ts",
+  "cls": "BrandsController",
+  "handler": "list",
+  "method": "GET",
+  "path": "/brands/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "list",
+  "method": "GET",
+  "path": "/campaigns/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "get",
+  "method": "GET",
+  "path": "/campaigns/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "getAnalytics",
+  "method": "GET",
+  "path": "/campaigns/:id/analytics"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "getDashboard",
+  "method": "GET",
+  "path": "/campaigns/:id/dashboard"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "getDrafts",
+  "method": "GET",
+  "path": "/campaigns/:id/drafts"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "getEngagement",
+  "method": "GET",
+  "path": "/campaigns/:id/engagement"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "getCampaignFiles",
+  "method": "GET",
+  "path": "/campaigns/:id/files"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "listItems",
+  "method": "GET",
+  "path": "/campaigns/:id/items"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "listNotes",
+  "method": "GET",
+  "path": "/campaigns/:id/notes"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "getReport",
+  "method": "GET",
+  "path": "/campaigns/:id/report"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "campaignsForItem",
+  "method": "GET",
+  "path": "/campaigns/for/:entityType/:entityId"
+ },
+ {
+  "file": "apps/backend/src/api/routes/channel-config.per-tenant.controller.ts",
+  "cls": "ChannelConfigPerTenantController",
+  "handler": "listConfigs",
+  "method": "GET",
+  "path": "/channels/config/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/channel-config.per-tenant.controller.ts",
+  "cls": "ChannelConfigPerTenantController",
+  "handler": "getConfig",
+  "method": "GET",
+  "path": "/channels/config/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/channel-config.per-tenant.controller.ts",
+  "cls": "ChannelConfigPerTenantController",
+  "handler": "listProviders",
+  "method": "GET",
+  "path": "/channels/config/providers"
+ },
+ {
+  "file": "apps/backend/src/api/routes/copilot.controller.ts",
+  "cls": "CopilotController",
+  "handler": "getMessagesList",
+  "method": "GET",
+  "path": "/copilot/:thread/list"
+ },
+ {
+  "file": "apps/backend/src/api/routes/copilot.controller.ts",
+  "cls": "CopilotController",
+  "handler": "getList",
+  "method": "GET",
+  "path": "/copilot/list"
+ },
+ {
+  "file": "apps/backend/src/api/routes/dashboard.controller.ts",
+  "cls": "DashboardController",
+  "handler": "getAttention",
+  "method": "GET",
+  "path": "/dashboard/attention"
+ },
+ {
+  "file": "apps/backend/src/api/routes/dashboard.controller.ts",
+  "cls": "DashboardController",
+  "handler": "getBrief",
+  "method": "GET",
+  "path": "/dashboard/brief"
+ },
+ {
+  "file": "apps/backend/src/api/routes/dashboard.controller.ts",
+  "cls": "DashboardController",
+  "handler": "getCampaigns",
+  "method": "GET",
+  "path": "/dashboard/campaigns"
+ },
+ {
+  "file": "apps/backend/src/api/routes/dashboard.controller.ts",
+  "cls": "DashboardController",
+  "handler": "getMediaJobs",
+  "method": "GET",
+  "path": "/dashboard/media-jobs"
+ },
+ {
+  "file": "apps/backend/src/api/routes/dashboard.controller.ts",
+  "cls": "DashboardController",
+  "handler": "getSchedule",
+  "method": "GET",
+  "path": "/dashboard/schedule"
+ },
+ {
+  "file": "apps/backend/src/api/routes/dashboard.controller.ts",
+  "cls": "DashboardController",
+  "handler": "getSummary",
+  "method": "GET",
+  "path": "/dashboard/summary"
+ },
+ {
+  "file": "apps/backend/src/api/routes/dashboard.controller.ts",
+  "cls": "DashboardController",
+  "handler": "getUsage",
+  "method": "GET",
+  "path": "/dashboard/usage"
+ },
+ {
+  "file": "apps/backend/src/api/routes/federation.controller.ts",
+  "cls": "FederationController",
+  "handler": "authorize",
+  "method": "GET",
+  "path": "/federation/authorize"
+ },
+ {
+  "file": "apps/backend/src/api/routes/federation.controller.ts",
+  "cls": "FederationController",
+  "handler": "jwks",
+  "method": "GET",
+  "path": "/federation/jwks"
+ },
+ {
+  "file": "apps/backend/src/api/routes/federation.controller.ts",
+  "cls": "FederationController",
+  "handler": "userinfoGet",
+  "method": "GET",
+  "path": "/federation/userinfo"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "getFiles",
+  "method": "GET",
+  "path": "/files/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "getFilesByIds",
+  "method": "GET",
+  "path": "/files/by-ids"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "getFilesByFolder",
+  "method": "GET",
+  "path": "/files/folder/:folderId"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "getFolderContents",
+  "method": "GET",
+  "path": "/files/folder/:folderId/contents"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "getFolderTree",
+  "method": "GET",
+  "path": "/files/folders"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "getUploadLimits",
+  "method": "GET",
+  "path": "/files/limits"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "searchFiles",
+  "method": "GET",
+  "path": "/files/search"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "getTrash",
+  "method": "GET",
+  "path": "/files/trash"
+ },
+ {
+  "file": "apps/backend/src/api/routes/health.controller.ts",
+  "cls": "HealthController",
+  "handler": "getHealth",
+  "method": "GET",
+  "path": "/health/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/health.controller.ts",
+  "cls": "HealthController",
+  "handler": "getLive",
+  "method": "GET",
+  "path": "/health/live"
+ },
+ {
+  "file": "apps/backend/src/api/routes/health.controller.ts",
+  "cls": "HealthController",
+  "handler": "getReady",
+  "method": "GET",
+  "path": "/health/ready"
+ },
+ {
+  "file": "apps/backend/src/api/routes/integrations.controller.ts",
+  "cls": "IntegrationsController",
+  "handler": "getIntegrations",
+  "method": "GET",
+  "path": "/integrations/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/integrations.controller.ts",
+  "cls": "IntegrationsController",
+  "handler": "getPlugsByIntegrationId",
+  "method": "GET",
+  "path": "/integrations/:id/plugs"
+ },
+ {
+  "file": "apps/backend/src/api/routes/integrations.controller.ts",
+  "cls": "IntegrationsController",
+  "handler": "getInternalPlugs",
+  "method": "GET",
+  "path": "/integrations/:identifier/internal-plugs"
+ },
+ {
+  "file": "apps/backend/src/api/routes/integrations.controller.ts",
+  "cls": "IntegrationsController",
+  "handler": "getIntegrationList",
+  "method": "GET",
+  "path": "/integrations/list"
+ },
+ {
+  "file": "apps/backend/src/api/routes/meta-callbacks.controller.ts",
+  "cls": "MetaCallbacksController",
+  "handler": "deletionStatus",
+  "method": "GET",
+  "path": "/integrations/meta/data-deletion/:code"
+ },
+ {
+  "file": "apps/backend/src/api/routes/integrations.controller.ts",
+  "cls": "IntegrationsController",
+  "handler": "moltbookStatus",
+  "method": "GET",
+  "path": "/integrations/moltbook/status"
+ },
+ {
+  "file": "apps/backend/src/api/routes/integrations.controller.ts",
+  "cls": "IntegrationsController",
+  "handler": "getPlugList",
+  "method": "GET",
+  "path": "/integrations/plug/list"
+ },
+ {
+  "file": "apps/backend/src/api/routes/integrations.controller.ts",
+  "cls": "IntegrationsController",
+  "handler": "getIntegrationUrl",
+  "method": "GET",
+  "path": "/integrations/social/:integration"
+ },
+ {
+  "file": "apps/backend/src/api/routes/integrations.controller.ts",
+  "cls": "IntegrationsController",
+  "handler": "getUpdates",
+  "method": "GET",
+  "path": "/integrations/telegram/updates"
+ },
+ {
+  "file": "apps/backend/src/api/routes/deepgram.controller.ts",
+  "cls": "DeepgramController",
+  "handler": "getStatus",
+  "method": "GET",
+  "path": "/media/deepgram/status"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignTemplateController",
+  "handler": "list",
+  "method": "GET",
+  "path": "/media/design-templates/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignTemplateController",
+  "handler": "get",
+  "method": "GET",
+  "path": "/media/design-templates/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignTemplateController",
+  "handler": "getFolderTree",
+  "method": "GET",
+  "path": "/media/design-templates/folders"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignerProxyController",
+  "handler": "proxyImage",
+  "method": "GET",
+  "path": "/media/designer/proxy"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "list",
+  "method": "GET",
+  "path": "/media/designs/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "get",
+  "method": "GET",
+  "path": "/media/designs/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design-share.controller.ts",
+  "cls": "DesignShareController",
+  "handler": "getTeamPreview",
+  "method": "GET",
+  "path": "/media/designs/:id/preview"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design-share.controller.ts",
+  "cls": "DesignShareController",
+  "handler": "renderTeamPreview",
+  "method": "GET",
+  "path": "/media/designs/:id/preview/:outputIndex/:pageNumber"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design-share.controller.ts",
+  "cls": "DesignShareController",
+  "handler": "getShare",
+  "method": "GET",
+  "path": "/media/designs/:id/share"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "listVersions",
+  "method": "GET",
+  "path": "/media/designs/:id/versions"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "getVersion",
+  "method": "GET",
+  "path": "/media/designs/:id/versions/:vid"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "getVersionPreview",
+  "method": "GET",
+  "path": "/media/designs/:id/versions/:vid/preview"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "listBatches",
+  "method": "GET",
+  "path": "/media/designs/batches"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "getBatch",
+  "method": "GET",
+  "path": "/media/designs/batches/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "bulkCreateStatus",
+  "method": "GET",
+  "path": "/media/designs/bulk-create/:jobId"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "getExportStatus",
+  "method": "GET",
+  "path": "/media/designs/export/:jobId"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignRenderFrameController",
+  "handler": "renderAsset",
+  "method": "GET",
+  "path": "/media/designs/render-asset/:jobId/:file"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignRenderFrameController",
+  "handler": "renderFrame",
+  "method": "GET",
+  "path": "/media/designs/render-frame/:jobId"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "getVideoRenderStatus",
+  "method": "GET",
+  "path": "/media/designs/render-video/:jobId"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "listFonts",
+  "method": "GET",
+  "path": "/media/fonts"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "generateVideoAllowed",
+  "method": "GET",
+  "path": "/media/generate-video/:type/allowed"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "listGenerationProviders",
+  "method": "GET",
+  "path": "/media/generation-providers"
+ },
+ {
+  "file": "apps/backend/src/api/routes/heygen.controller.ts",
+  "cls": "HeyGenController",
+  "handler": "getAvatars",
+  "method": "GET",
+  "path": "/media/heygen/avatars"
+ },
+ {
+  "file": "apps/backend/src/api/routes/heygen.controller.ts",
+  "cls": "HeyGenController",
+  "handler": "getJobs",
+  "method": "GET",
+  "path": "/media/heygen/jobs"
+ },
+ {
+  "file": "apps/backend/src/api/routes/heygen.controller.ts",
+  "cls": "HeyGenController",
+  "handler": "getJob",
+  "method": "GET",
+  "path": "/media/heygen/jobs/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/heygen.controller.ts",
+  "cls": "HeyGenController",
+  "handler": "getStatus",
+  "method": "GET",
+  "path": "/media/heygen/status"
+ },
+ {
+  "file": "apps/backend/src/api/routes/heygen.controller.ts",
+  "cls": "HeyGenController",
+  "handler": "getTranslateLanguages",
+  "method": "GET",
+  "path": "/media/heygen/translate-languages"
+ },
+ {
+  "file": "apps/backend/src/api/routes/heygen.controller.ts",
+  "cls": "HeyGenController",
+  "handler": "getVoices",
+  "method": "GET",
+  "path": "/media/heygen/voices"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "resolveIcon",
+  "method": "GET",
+  "path": "/media/icons/resolve"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "getMediaJob",
+  "method": "GET",
+  "path": "/media/jobs/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/replicate-studio.controller.ts",
+  "cls": "ReplicateStudioController",
+  "handler": "getCategories",
+  "method": "GET",
+  "path": "/media/replicate/categories"
+ },
+ {
+  "file": "apps/backend/src/api/routes/replicate-studio.controller.ts",
+  "cls": "ReplicateStudioController",
+  "handler": "getModels",
+  "method": "GET",
+  "path": "/media/replicate/categories/:category/models"
+ },
+ {
+  "file": "apps/backend/src/api/routes/replicate-studio.controller.ts",
+  "cls": "ReplicateStudioController",
+  "handler": "getJob",
+  "method": "GET",
+  "path": "/media/replicate/jobs/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/replicate-studio.controller.ts",
+  "cls": "ReplicateStudioController",
+  "handler": "getModel",
+  "method": "GET",
+  "path": "/media/replicate/models/:owner/:name"
+ },
+ {
+  "file": "apps/backend/src/api/routes/replicate-studio.controller.ts",
+  "cls": "ReplicateStudioController",
+  "handler": "getStatus",
+  "method": "GET",
+  "path": "/media/replicate/status"
+ },
+ {
+  "file": "apps/backend/src/api/routes/stock-media.controller.ts",
+  "cls": "StockMediaController",
+  "handler": "searchAudio",
+  "method": "GET",
+  "path": "/media/stock/audio"
+ },
+ {
+  "file": "apps/backend/src/api/routes/stock-media.controller.ts",
+  "cls": "StockMediaController",
+  "handler": "searchIcons",
+  "method": "GET",
+  "path": "/media/stock/icons"
+ },
+ {
+  "file": "apps/backend/src/api/routes/stock-media.controller.ts",
+  "cls": "StockMediaController",
+  "handler": "searchPhotos",
+  "method": "GET",
+  "path": "/media/stock/photos"
+ },
+ {
+  "file": "apps/backend/src/api/routes/stock-media.controller.ts",
+  "cls": "StockMediaController",
+  "handler": "getRelatedPhotos",
+  "method": "GET",
+  "path": "/media/stock/photos/:id/related"
+ },
+ {
+  "file": "apps/backend/src/api/routes/stock-media.controller.ts",
+  "cls": "StockMediaController",
+  "handler": "searchStickers",
+  "method": "GET",
+  "path": "/media/stock/stickers"
+ },
+ {
+  "file": "apps/backend/src/api/routes/stock-media.controller.ts",
+  "cls": "StockMediaController",
+  "handler": "searchVectors",
+  "method": "GET",
+  "path": "/media/stock/vectors"
+ },
+ {
+  "file": "apps/backend/src/api/routes/stock-media.controller.ts",
+  "cls": "StockMediaController",
+  "handler": "searchVideos",
+  "method": "GET",
+  "path": "/media/stock/videos"
+ },
+ {
+  "file": "apps/backend/src/api/routes/stock-media.controller.ts",
+  "cls": "StockMediaController",
+  "handler": "getRelatedVideos",
+  "method": "GET",
+  "path": "/media/stock/videos/:id/related"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media-studio.controller.ts",
+  "cls": "MediaStudioController",
+  "handler": "getJobs",
+  "method": "GET",
+  "path": "/media/studio/:provider/jobs"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media-studio.controller.ts",
+  "cls": "MediaStudioController",
+  "handler": "getModels",
+  "method": "GET",
+  "path": "/media/studio/:provider/models"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media-studio.controller.ts",
+  "cls": "MediaStudioController",
+  "handler": "getStatus",
+  "method": "GET",
+  "path": "/media/studio/:provider/status"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "getToolStatus",
+  "method": "GET",
+  "path": "/media/tools/status"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "getVideoOptions",
+  "method": "GET",
+  "path": "/media/video-options"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "listVoices",
+  "method": "GET",
+  "path": "/media/voices"
+ },
+ {
+  "file": "apps/backend/src/api/routes/monitor.controller.ts",
+  "cls": "MonitorController",
+  "handler": "getMessagesGroup",
+  "method": "GET",
+  "path": "/monitor/queue/:name"
+ },
+ {
+  "file": "apps/backend/src/api/routes/notifications.controller.ts",
+  "cls": "NotificationsController",
+  "handler": "mainPageList",
+  "method": "GET",
+  "path": "/notifications/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/notifications.controller.ts",
+  "cls": "NotificationsController",
+  "handler": "notifications",
+  "method": "GET",
+  "path": "/notifications/list"
+ },
+ {
+  "file": "apps/backend/src/api/routes/notifications.controller.ts",
+  "cls": "NotificationsController",
+  "handler": "getPreferences",
+  "method": "GET",
+  "path": "/notifications/preferences"
+ },
+ {
+  "file": "apps/backend/src/api/routes/oauth.controller.ts",
+  "cls": "OAuthController",
+  "handler": "authorize",
+  "method": "GET",
+  "path": "/oauth/authorize"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-portability.controller.ts",
+  "cls": "OrgPortabilityDownloadController",
+  "handler": "download",
+  "method": "GET",
+  "path": "/org-portability/download/:token"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-import.controller.ts",
+  "cls": "OrgImportController",
+  "handler": "getJob",
+  "method": "GET",
+  "path": "/org-portability/import-uploads/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-portability.controller.ts",
+  "cls": "OrgPortabilityController",
+  "handler": "listJobs",
+  "method": "GET",
+  "path": "/org-portability/jobs"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-portability.controller.ts",
+  "cls": "OrgPortabilityController",
+  "handler": "getJob",
+  "method": "GET",
+  "path": "/org-portability/jobs/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "getPosts",
+  "method": "GET",
+  "path": "/posts/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "getPost",
+  "method": "GET",
+  "path": "/posts/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "getMissingContent",
+  "method": "GET",
+  "path": "/posts/:id/missing"
+ },
+ {
+  "file": "apps/backend/src/api/routes/social-comments.controller.ts",
+  "cls": "SocialCommentsController",
+  "handler": "getComments",
+  "method": "GET",
+  "path": "/posts/:id/social-comments"
+ },
+ {
+  "file": "apps/backend/src/api/routes/social-comments.controller.ts",
+  "cls": "SocialCommentsController",
+  "handler": "getUnreadCount",
+  "method": "GET",
+  "path": "/posts/:id/social-comments/unread-count"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "getStatistics",
+  "method": "GET",
+  "path": "/posts/:id/statistics"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "findSlot",
+  "method": "GET",
+  "path": "/posts/find-slot"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "findSlotIntegration",
+  "method": "GET",
+  "path": "/posts/find-slot/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "getPostsByGroup",
+  "method": "GET",
+  "path": "/posts/group/:group"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "getPostGroupDebugExport",
+  "method": "GET",
+  "path": "/posts/group/:group/debug-export"
+ },
+ {
+  "file": "apps/backend/src/api/routes/social-comments.controller.ts",
+  "cls": "SocialCommentsController",
+  "handler": "getInbox",
+  "method": "GET",
+  "path": "/posts/inbox"
+ },
+ {
+  "file": "apps/backend/src/api/routes/social-comments.controller.ts",
+  "cls": "SocialCommentsController",
+  "handler": "getInboxUnreadCount",
+  "method": "GET",
+  "path": "/posts/inbox/unread-count"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "getPostsList",
+  "method": "GET",
+  "path": "/posts/list"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "oldPosts",
+  "method": "GET",
+  "path": "/posts/old"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "shortlinkProviders",
+  "method": "GET",
+  "path": "/posts/shortlink-providers"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "getTags",
+  "method": "GET",
+  "path": "/posts/tags"
+ },
+ {
+  "file": "apps/backend/src/api/routes/providers.controller.ts",
+  "cls": "ProvidersController",
+  "handler": "catalog",
+  "method": "GET",
+  "path": "/providers/catalog"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/public.analytics.controller.ts",
+  "cls": "PublicAnalyticsController",
+  "handler": "getSharedReport",
+  "method": "GET",
+  "path": "/public/analytics-report/:token"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/public.campaign.controller.ts",
+  "cls": "PublicCampaignController",
+  "handler": "getSharedReport",
+  "method": "GET",
+  "path": "/public/campaign-report/:token"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/public.design-share.controller.ts",
+  "cls": "PublicDesignShareController",
+  "handler": "getPublicPreview",
+  "method": "GET",
+  "path": "/public/design-share/:token"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/public.design-share.controller.ts",
+  "cls": "PublicDesignShareController",
+  "handler": "renderPublicPreview",
+  "method": "GET",
+  "path": "/public/design-share/:token/preview/:outputIndex/:pageNumber"
+ },
+ {
+  "file": "apps/backend/src/api/routes/public-catalog.controller.ts",
+  "cls": "PublicCatalogController",
+  "handler": "list",
+  "method": "GET",
+  "path": "/public/integrations/list"
+ },
+ {
+  "file": "apps/backend/src/api/routes/public.controller.ts",
+  "cls": "PublicController",
+  "handler": "streamFile",
+  "method": "GET",
+  "path": "/public/stream"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "listAlertRules",
+  "method": "GET",
+  "path": "/public/v1/analytics/alert-rules"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "listAnomalies",
+  "method": "GET",
+  "path": "/public/v1/analytics/anomalies"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "getBestTime",
+  "method": "GET",
+  "path": "/public/v1/analytics/best-time"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "getCampaignAnalytics",
+  "method": "GET",
+  "path": "/public/v1/analytics/campaign/:id"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "getChannel",
+  "method": "GET",
+  "path": "/public/v1/analytics/channel/:integrationId"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "getChannelMetric",
+  "method": "GET",
+  "path": "/public/v1/analytics/channel/:integrationId/metric/:metric"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "getContentInsights",
+  "method": "GET",
+  "path": "/public/v1/analytics/content-insights"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "getDay",
+  "method": "GET",
+  "path": "/public/v1/analytics/day"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "exportData",
+  "method": "GET",
+  "path": "/public/v1/analytics/export"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "getHealth",
+  "method": "GET",
+  "path": "/public/v1/analytics/health"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "getMetric",
+  "method": "GET",
+  "path": "/public/v1/analytics/metric/:metric"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "getOverview",
+  "method": "GET",
+  "path": "/public/v1/analytics/overview"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "getPostDetail",
+  "method": "GET",
+  "path": "/public/v1/analytics/post/:postId"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "getPosts",
+  "method": "GET",
+  "path": "/public/v1/analytics/posts"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "getRecommendations",
+  "method": "GET",
+  "path": "/public/v1/analytics/recommendations"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "getShare",
+  "method": "GET",
+  "path": "/public/v1/analytics/share"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "getShortLinks",
+  "method": "GET",
+  "path": "/public/v1/analytics/shortlinks"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "getShortLinkTimeseries",
+  "method": "GET",
+  "path": "/public/v1/analytics/shortlinks/timeseries"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "listWatchlist",
+  "method": "GET",
+  "path": "/public/v1/analytics/watchlist"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "getWatchlistSeries",
+  "method": "GET",
+  "path": "/public/v1/analytics/watchlist/:id/series"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts",
+  "cls": "PublicIntegrationsController",
+  "handler": "findSlotIntegration",
+  "method": "GET",
+  "path": "/public/v1/find-slot/:id"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts",
+  "cls": "PublicIntegrationsController",
+  "handler": "getGenerateVideoJob",
+  "method": "GET",
+  "path": "/public/v1/generate-video/:id"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts",
+  "cls": "PublicIntegrationsController",
+  "handler": "getIntegrationSettings",
+  "method": "GET",
+  "path": "/public/v1/integration-settings/:id"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts",
+  "cls": "PublicIntegrationsController",
+  "handler": "listIntegration",
+  "method": "GET",
+  "path": "/public/v1/integrations"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts",
+  "cls": "PublicIntegrationsController",
+  "handler": "getActiveIntegrations",
+  "method": "GET",
+  "path": "/public/v1/is-connected"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts",
+  "cls": "PublicIntegrationsController",
+  "handler": "getNotifications",
+  "method": "GET",
+  "path": "/public/v1/notifications"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts",
+  "cls": "PublicIntegrationsController",
+  "handler": "getPosts",
+  "method": "GET",
+  "path": "/public/v1/posts"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts",
+  "cls": "PublicIntegrationsController",
+  "handler": "getMissingContent",
+  "method": "GET",
+  "path": "/public/v1/posts/:id/missing"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts",
+  "cls": "PublicIntegrationsController",
+  "handler": "getIntegrationUrl",
+  "method": "GET",
+  "path": "/public/v1/social/:integration"
+ },
+ {
+  "file": "apps/backend/src/api/routes/rag.controller.ts",
+  "cls": "RagController",
+  "handler": "listItems",
+  "method": "GET",
+  "path": "/rag/items"
+ },
+ {
+  "file": "apps/backend/src/api/routes/rag.controller.ts",
+  "cls": "RagController",
+  "handler": "getSettings",
+  "method": "GET",
+  "path": "/rag/settings"
+ },
+ {
+  "file": "apps/backend/src/api/routes/rag.controller.ts",
+  "cls": "RagController",
+  "handler": "getStatus",
+  "method": "GET",
+  "path": "/rag/status"
+ },
+ {
+  "file": "apps/backend/src/api/routes/sets.controller.ts",
+  "cls": "SetsController",
+  "handler": "getSets",
+  "method": "GET",
+  "path": "/sets/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-ai-settings.controller.ts",
+  "cls": "OrgAiSettingsController",
+  "handler": "getBudget",
+  "method": "GET",
+  "path": "/settings/ai/budget"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-ai-settings.controller.ts",
+  "cls": "OrgAiSettingsController",
+  "handler": "getConfig",
+  "method": "GET",
+  "path": "/settings/ai/config"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-ai-settings.controller.ts",
+  "cls": "OrgAiSettingsController",
+  "handler": "getModelDefaults",
+  "method": "GET",
+  "path": "/settings/ai/defaults"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-ai-settings.controller.ts",
+  "cls": "OrgAiSettingsController",
+  "handler": "getModelDefaultsCatalog",
+  "method": "GET",
+  "path": "/settings/ai/defaults/catalog"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-ai-settings.controller.ts",
+  "cls": "OrgAiSettingsController",
+  "handler": "listProviders",
+  "method": "GET",
+  "path": "/settings/ai/providers"
+ },
+ {
+  "file": "apps/backend/src/api/routes/comms-settings.controller.ts",
+  "cls": "CommsSettingsController",
+  "handler": "getConfig",
+  "method": "GET",
+  "path": "/settings/comms/config"
+ },
+ {
+  "file": "apps/backend/src/api/routes/comms-oauth.controller.ts",
+  "cls": "CommsOauthController",
+  "handler": "slackCallback",
+  "method": "GET",
+  "path": "/settings/comms/oauth/slack/callback"
+ },
+ {
+  "file": "apps/backend/src/api/routes/comms-settings.controller.ts",
+  "cls": "CommsSettingsController",
+  "handler": "getSlackOAuthUrl",
+  "method": "GET",
+  "path": "/settings/comms/oauth/slack/url"
+ },
+ {
+  "file": "apps/backend/src/api/routes/content-pack.controller.ts",
+  "cls": "ContentPackController",
+  "handler": "getConfig",
+  "method": "GET",
+  "path": "/settings/content-packs/config"
+ },
+ {
+  "file": "apps/backend/src/api/routes/content-pack.controller.ts",
+  "cls": "ContentPackController",
+  "handler": "listProviders",
+  "method": "GET",
+  "path": "/settings/content-packs/providers"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media-defaults.controller.ts",
+  "cls": "MediaDefaultsController",
+  "handler": "getMediaDefaults",
+  "method": "GET",
+  "path": "/settings/content/media-defaults/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media-defaults.controller.ts",
+  "cls": "MediaDefaultsController",
+  "handler": "getMediaDefaultsCatalog",
+  "method": "GET",
+  "path": "/settings/content/media-defaults/catalog"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media-provider.controller.ts",
+  "cls": "MediaProviderController",
+  "handler": "getConfig",
+  "method": "GET",
+  "path": "/settings/media/config"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media-provider.controller.ts",
+  "cls": "MediaProviderController",
+  "handler": "listProviders",
+  "method": "GET",
+  "path": "/settings/media/providers"
+ },
+ {
+  "file": "apps/backend/src/api/routes/roles.controller.ts",
+  "cls": "RolesController",
+  "handler": "list",
+  "method": "GET",
+  "path": "/settings/roles/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/roles.controller.ts",
+  "cls": "RolesController",
+  "handler": "get",
+  "method": "GET",
+  "path": "/settings/roles/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/roles.controller.ts",
+  "cls": "RolesController",
+  "handler": "myPermissions",
+  "method": "GET",
+  "path": "/settings/roles/me"
+ },
+ {
+  "file": "apps/backend/src/api/routes/roles.controller.ts",
+  "cls": "RolesController",
+  "handler": "listPermissions",
+  "method": "GET",
+  "path": "/settings/roles/permissions"
+ },
+ {
+  "file": "apps/backend/src/api/routes/settings.controller.ts",
+  "cls": "SettingsController",
+  "handler": "getShortlinkPreference",
+  "method": "GET",
+  "path": "/settings/shortlink"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-shortlink-settings.controller.ts",
+  "cls": "OrgShortLinkSettingsController",
+  "handler": "getConfig",
+  "method": "GET",
+  "path": "/settings/shortlinks/config"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-shortlink-settings.controller.ts",
+  "cls": "OrgShortLinkSettingsController",
+  "handler": "listProviders",
+  "method": "GET",
+  "path": "/settings/shortlinks/providers"
+ },
+ {
+  "file": "apps/backend/src/api/routes/storage.controller.ts",
+  "cls": "StorageController",
+  "handler": "listProviders",
+  "method": "GET",
+  "path": "/settings/storage/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/storage.controller.ts",
+  "cls": "StorageController",
+  "handler": "migratePreview",
+  "method": "GET",
+  "path": "/settings/storage/:sourceId/migrate-preview"
+ },
+ {
+  "file": "apps/backend/src/api/routes/storage.controller.ts",
+  "cls": "StorageController",
+  "handler": "getAuditLog",
+  "method": "GET",
+  "path": "/settings/storage/audit-log"
+ },
+ {
+  "file": "apps/backend/src/api/routes/storage.controller.ts",
+  "cls": "StorageController",
+  "handler": "getQuotaStatus",
+  "method": "GET",
+  "path": "/settings/storage/quota-status"
+ },
+ {
+  "file": "apps/backend/src/api/routes/storage.controller.ts",
+  "cls": "StorageController",
+  "handler": "getUsage",
+  "method": "GET",
+  "path": "/settings/storage/usage"
+ },
+ {
+  "file": "apps/backend/src/api/routes/storage.controller.ts",
+  "cls": "StorageController",
+  "handler": "getUsageBreakdown",
+  "method": "GET",
+  "path": "/settings/storage/usage-breakdown"
+ },
+ {
+  "file": "apps/backend/src/api/routes/settings.controller.ts",
+  "cls": "SettingsController",
+  "handler": "getTeam",
+  "method": "GET",
+  "path": "/settings/team"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-vpn-settings.controller.ts",
+  "cls": "OrgVpnSettingsController",
+  "handler": "getConfig",
+  "method": "GET",
+  "path": "/settings/vpn/config"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-vpn-settings.controller.ts",
+  "cls": "OrgVpnSettingsController",
+  "handler": "listProviders",
+  "method": "GET",
+  "path": "/settings/vpn/providers"
+ },
+ {
+  "file": "apps/backend/src/api/routes/signature.controller.ts",
+  "cls": "SignatureController",
+  "handler": "getSignatures",
+  "method": "GET",
+  "path": "/signatures/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/signature.controller.ts",
+  "cls": "SignatureController",
+  "handler": "getAutoAddSignatures",
+  "method": "GET",
+  "path": "/signatures/auto"
+ },
+ {
+  "file": "apps/backend/src/api/routes/signature.controller.ts",
+  "cls": "SignatureController",
+  "handler": "getDefaultSignature",
+  "method": "GET",
+  "path": "/signatures/default"
+ },
+ {
+  "file": "apps/backend/src/api/routes/smartvideo-publish.controller.ts",
+  "cls": "SmartVideoPublishController",
+  "handler": "preview",
+  "method": "GET",
+  "path": "/smartvideo/publish/preview"
+ },
+ {
+  "file": "apps/backend/src/api/routes/template-store.controller.ts",
+  "cls": "TemplateStoreController",
+  "handler": "latest",
+  "method": "GET",
+  "path": "/template-store/designs/:designId/latest"
+ },
+ {
+  "file": "apps/backend/src/api/routes/template-store.controller.ts",
+  "cls": "TemplateStoreController",
+  "handler": "preflight",
+  "method": "GET",
+  "path": "/template-store/designs/:designId/preflight"
+ },
+ {
+  "file": "apps/backend/src/api/routes/template-store.controller.ts",
+  "cls": "TemplateStoreController",
+  "handler": "options",
+  "method": "GET",
+  "path": "/template-store/options"
+ },
+ {
+  "file": "apps/backend/src/api/routes/template-store.controller.ts",
+  "cls": "TemplateStoreController",
+  "handler": "status",
+  "method": "GET",
+  "path": "/template-store/status"
+ },
+ {
+  "file": "apps/backend/src/api/routes/template-store.controller.ts",
+  "cls": "TemplateStoreController",
+  "handler": "submission",
+  "method": "GET",
+  "path": "/template-store/submissions/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/template-store.controller.ts",
+  "cls": "TemplateStoreController",
+  "handler": "tags",
+  "method": "GET",
+  "path": "/template-store/tags"
+ },
+ {
+  "file": "apps/backend/src/api/routes/users.controller.ts",
+  "cls": "UsersController",
+  "handler": "getAgentMediaSsoUrl",
+  "method": "GET",
+  "path": "/user/agent-media-sso"
+ },
+ {
+  "file": "apps/backend/src/api/routes/api-keys.controller.ts",
+  "cls": "ApiKeysController",
+  "handler": "listKeys",
+  "method": "GET",
+  "path": "/user/api-keys/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/approved-apps.controller.ts",
+  "cls": "ApprovedAppsController",
+  "handler": "list",
+  "method": "GET",
+  "path": "/user/approved-apps/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/approved-apps.controller.ts",
+  "cls": "ApprovedAppsController",
+  "handler": "listFederation",
+  "method": "GET",
+  "path": "/user/approved-apps/federation"
+ },
+ {
+  "file": "apps/backend/src/api/routes/users.controller.ts",
+  "cls": "UsersController",
+  "handler": "getImpersonate",
+  "method": "GET",
+  "path": "/user/impersonate"
+ },
+ {
+  "file": "apps/backend/src/api/routes/users.controller.ts",
+  "cls": "UsersController",
+  "handler": "exportMyData",
+  "method": "GET",
+  "path": "/user/me/export"
+ },
+ {
+  "file": "apps/backend/src/api/routes/oauth-app.controller.ts",
+  "cls": "OAuthAppController",
+  "handler": "getApp",
+  "method": "GET",
+  "path": "/user/oauth-app/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/users.controller.ts",
+  "cls": "UsersController",
+  "handler": "getOrgs",
+  "method": "GET",
+  "path": "/user/organizations"
+ },
+ {
+  "file": "apps/backend/src/api/routes/users.controller.ts",
+  "cls": "UsersController",
+  "handler": "getPersonalInformation",
+  "method": "GET",
+  "path": "/user/personal"
+ },
+ {
+  "file": "apps/backend/src/api/routes/users.controller.ts",
+  "cls": "UsersController",
+  "handler": "memberProfile",
+  "method": "GET",
+  "path": "/user/profile/:userId"
+ },
+ {
+  "file": "apps/backend/src/api/routes/users.controller.ts",
+  "cls": "UsersController",
+  "handler": "getSelf",
+  "method": "GET",
+  "path": "/user/self"
+ },
+ {
+  "file": "apps/backend/src/api/routes/users.controller.ts",
+  "cls": "UsersController",
+  "handler": "getSessions",
+  "method": "GET",
+  "path": "/user/sessions"
+ },
+ {
+  "file": "apps/backend/src/api/routes/users.controller.ts",
+  "cls": "UsersController",
+  "handler": "getSubscription",
+  "method": "GET",
+  "path": "/user/subscription"
+ },
+ {
+  "file": "apps/backend/src/api/routes/users.controller.ts",
+  "cls": "UsersController",
+  "handler": "tiers",
+  "method": "GET",
+  "path": "/user/subscription/tiers"
+ },
+ {
+  "file": "apps/backend/src/api/routes/webhooks.controller.ts",
+  "cls": "WebhookController",
+  "handler": "getStatistics",
+  "method": "GET",
+  "path": "/webhooks/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/admin.orgs.controller.ts",
+  "cls": "AdminOrgsController",
+  "handler": "setLimitOverrides",
+  "method": "PATCH",
+  "path": "/admin/orgs/:orgId/limit-overrides"
+ },
+ {
+  "file": "apps/backend/src/api/routes/notifications.controller.ts",
+  "cls": "NotificationsController",
+  "handler": "markAsRead",
+  "method": "PATCH",
+  "path": "/notifications/:id/read"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-settings.controller.ts",
+  "cls": "AiSettingsController",
+  "handler": "triggerRagBackfill",
+  "method": "POST",
+  "path": "/admin/ai-settings/rag/backfill"
+ },
+ {
+  "file": "apps/backend/src/api/routes/admin-defaults.controller.ts",
+  "cls": "AdminDefaultsController",
+  "handler": "backfill",
+  "method": "POST",
+  "path": "/admin/defaults/backfill"
+ },
+ {
+  "file": "apps/backend/src/api/routes/admin-notifications.controller.ts",
+  "cls": "AdminNotificationsController",
+  "handler": "broadcast",
+  "method": "POST",
+  "path": "/admin/notifications/broadcast"
+ },
+ {
+  "file": "apps/backend/src/api/routes/providers.controller.ts",
+  "cls": "AdminProvidersController",
+  "handler": "upsertFeatured",
+  "method": "POST",
+  "path": "/admin/providers/featured"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-user.controller.ts",
+  "cls": "AiUserController",
+  "handler": "bestTimeToPost",
+  "method": "POST",
+  "path": "/ai/best-time"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-user.controller.ts",
+  "cls": "AiUserController",
+  "handler": "indexBrandMemory",
+  "method": "POST",
+  "path": "/ai/brand-memory/index"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-user.controller.ts",
+  "cls": "AiUserController",
+  "handler": "searchBrandMemory",
+  "method": "POST",
+  "path": "/ai/brand-memory/search"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-user.controller.ts",
+  "cls": "AiUserController",
+  "handler": "draftCommentReply",
+  "method": "POST",
+  "path": "/ai/comment-reply"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-user.controller.ts",
+  "cls": "AiUserController",
+  "handler": "checkCompliance",
+  "method": "POST",
+  "path": "/ai/compliance"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-user.controller.ts",
+  "cls": "AiUserController",
+  "handler": "generateHashtags",
+  "method": "POST",
+  "path": "/ai/hashtags"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-user.controller.ts",
+  "cls": "AiUserController",
+  "handler": "createMediaJob",
+  "method": "POST",
+  "path": "/ai/media"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-moderate.controller.ts",
+  "cls": "AiModerateController",
+  "handler": "moderate",
+  "method": "POST",
+  "path": "/ai/moderate"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-user.controller.ts",
+  "cls": "AiUserController",
+  "handler": "createPromptLibraryItem",
+  "method": "POST",
+  "path": "/ai/prompt-library"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-user.controller.ts",
+  "cls": "AiUserController",
+  "handler": "repurposeContent",
+  "method": "POST",
+  "path": "/ai/repurpose"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-user.controller.ts",
+  "cls": "AiUserController",
+  "handler": "suggestCompletion",
+  "method": "POST",
+  "path": "/ai/suggest"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-user.controller.ts",
+  "cls": "AiUserController",
+  "handler": "translateContent",
+  "method": "POST",
+  "path": "/ai/translate"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-user.controller.ts",
+  "cls": "AiUserController",
+  "handler": "generateVariants",
+  "method": "POST",
+  "path": "/ai/variants"
+ },
+ {
+  "file": "apps/backend/src/api/routes/announcements.controller.ts",
+  "cls": "AnnouncementsController",
+  "handler": "createAnnouncement",
+  "method": "POST",
+  "path": "/announcements/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/auth.controller.ts",
+  "cls": "AuthController",
+  "handler": "activate",
+  "method": "POST",
+  "path": "/auth/activate"
+ },
+ {
+  "file": "apps/backend/src/api/routes/auth.controller.ts",
+  "cls": "AuthController",
+  "handler": "forgot",
+  "method": "POST",
+  "path": "/auth/forgot"
+ },
+ {
+  "file": "apps/backend/src/api/routes/auth.controller.ts",
+  "cls": "AuthController",
+  "handler": "forgotReturn",
+  "method": "POST",
+  "path": "/auth/forgot-return"
+ },
+ {
+  "file": "apps/backend/src/api/routes/auth.controller.ts",
+  "cls": "AuthController",
+  "handler": "login",
+  "method": "POST",
+  "path": "/auth/login"
+ },
+ {
+  "file": "apps/backend/src/api/routes/auth.controller.ts",
+  "cls": "AuthController",
+  "handler": "oauthExists",
+  "method": "POST",
+  "path": "/auth/oauth/:provider/exists"
+ },
+ {
+  "file": "apps/backend/src/api/routes/auth.controller.ts",
+  "cls": "AuthController",
+  "handler": "refresh",
+  "method": "POST",
+  "path": "/auth/refresh"
+ },
+ {
+  "file": "apps/backend/src/api/routes/auth.controller.ts",
+  "cls": "AuthController",
+  "handler": "register",
+  "method": "POST",
+  "path": "/auth/register"
+ },
+ {
+  "file": "apps/backend/src/api/routes/auth.controller.ts",
+  "cls": "AuthController",
+  "handler": "resendActivation",
+  "method": "POST",
+  "path": "/auth/resend-activation"
+ },
+ {
+  "file": "apps/backend/src/api/routes/autopost.controller.ts",
+  "cls": "AutopostController",
+  "handler": "createAutopost",
+  "method": "POST",
+  "path": "/autopost/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/autopost.controller.ts",
+  "cls": "AutopostController",
+  "handler": "changeActive",
+  "method": "POST",
+  "path": "/autopost/:id/active"
+ },
+ {
+  "file": "apps/backend/src/api/routes/autopost.controller.ts",
+  "cls": "AutopostController",
+  "handler": "sendWebhook",
+  "method": "POST",
+  "path": "/autopost/send"
+ },
+ {
+  "file": "apps/backend/src/api/routes/billing.controller.ts",
+  "cls": "BillingController",
+  "handler": "addSubscription",
+  "method": "POST",
+  "path": "/billing/add-subscription"
+ },
+ {
+  "file": "apps/backend/src/api/routes/billing.controller.ts",
+  "cls": "BillingController",
+  "handler": "manageAddons",
+  "method": "POST",
+  "path": "/billing/addons"
+ },
+ {
+  "file": "apps/backend/src/api/routes/billing.controller.ts",
+  "cls": "BillingController",
+  "handler": "applyDiscount",
+  "method": "POST",
+  "path": "/billing/apply-discount"
+ },
+ {
+  "file": "apps/backend/src/api/routes/billing.controller.ts",
+  "cls": "BillingController",
+  "handler": "cancel",
+  "method": "POST",
+  "path": "/billing/cancel"
+ },
+ {
+  "file": "apps/backend/src/api/routes/billing.controller.ts",
+  "cls": "BillingController",
+  "handler": "cancelSubscription",
+  "method": "POST",
+  "path": "/billing/cancel-subscription"
+ },
+ {
+  "file": "apps/backend/src/api/routes/billing.controller.ts",
+  "cls": "BillingController",
+  "handler": "changePlan",
+  "method": "POST",
+  "path": "/billing/change-plan"
+ },
+ {
+  "file": "apps/backend/src/api/routes/billing.controller.ts",
+  "cls": "BillingController",
+  "handler": "embedded",
+  "method": "POST",
+  "path": "/billing/embedded"
+ },
+ {
+  "file": "apps/backend/src/api/routes/billing.controller.ts",
+  "cls": "BillingController",
+  "handler": "finishTrial",
+  "method": "POST",
+  "path": "/billing/finish-trial"
+ },
+ {
+  "file": "apps/backend/src/api/routes/billing.controller.ts",
+  "cls": "BillingController",
+  "handler": "lifetime",
+  "method": "POST",
+  "path": "/billing/lifetime"
+ },
+ {
+  "file": "apps/backend/src/api/routes/billing.controller.ts",
+  "cls": "BillingController",
+  "handler": "verifyNativePurchase",
+  "method": "POST",
+  "path": "/billing/native/verify"
+ },
+ {
+  "file": "apps/backend/src/api/routes/billing.controller.ts",
+  "cls": "BillingController",
+  "handler": "prorate",
+  "method": "POST",
+  "path": "/billing/prorate"
+ },
+ {
+  "file": "apps/backend/src/api/routes/billing.controller.ts",
+  "cls": "BillingController",
+  "handler": "refundCharges",
+  "method": "POST",
+  "path": "/billing/refund-charges"
+ },
+ {
+  "file": "apps/backend/src/api/routes/billing.controller.ts",
+  "cls": "BillingController",
+  "handler": "subscribe",
+  "method": "POST",
+  "path": "/billing/subscribe"
+ },
+ {
+  "file": "apps/backend/src/api/routes/brands.controller.ts",
+  "cls": "BrandsController",
+  "handler": "create",
+  "method": "POST",
+  "path": "/brands/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/brands.controller.ts",
+  "cls": "BrandsController",
+  "handler": "setDefault",
+  "method": "POST",
+  "path": "/brands/:id/default"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "create",
+  "method": "POST",
+  "path": "/campaigns/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "copy",
+  "method": "POST",
+  "path": "/campaigns/:id/copy"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "createDraft",
+  "method": "POST",
+  "path": "/campaigns/:id/drafts"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "approveDraft",
+  "method": "POST",
+  "path": "/campaigns/:id/drafts/:postId/approve"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "rejectDraft",
+  "method": "POST",
+  "path": "/campaigns/:id/drafts/:postId/reject"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "tagItem",
+  "method": "POST",
+  "path": "/campaigns/:id/items"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "createNote",
+  "method": "POST",
+  "path": "/campaigns/:id/notes"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "pinNote",
+  "method": "POST",
+  "path": "/campaigns/:id/notes/:noteId/pin"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "reactNote",
+  "method": "POST",
+  "path": "/campaigns/:id/notes/:noteId/reactions"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "resolveNote",
+  "method": "POST",
+  "path": "/campaigns/:id/notes/:noteId/resolve"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "promoteDrafts",
+  "method": "POST",
+  "path": "/campaigns/:id/promote"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "enableShare",
+  "method": "POST",
+  "path": "/campaigns/:id/share"
+ },
+ {
+  "file": "apps/backend/src/api/routes/channel-config.per-tenant.controller.ts",
+  "cls": "ChannelConfigPerTenantController",
+  "handler": "createConfig",
+  "method": "POST",
+  "path": "/channels/config/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/channel-config.per-tenant.controller.ts",
+  "cls": "ChannelConfigPerTenantController",
+  "handler": "testConfig",
+  "method": "POST",
+  "path": "/channels/config/:id/test"
+ },
+ {
+  "file": "apps/backend/src/api/routes/copilot.controller.ts",
+  "cls": "CopilotController",
+  "handler": "agent",
+  "method": "POST",
+  "path": "/copilot/agent"
+ },
+ {
+  "file": "apps/backend/src/api/routes/copilot.controller.ts",
+  "cls": "CopilotController",
+  "handler": "chatAgent",
+  "method": "POST",
+  "path": "/copilot/chat"
+ },
+ {
+  "file": "apps/backend/src/api/routes/dashboard.controller.ts",
+  "cls": "DashboardController",
+  "handler": "generateBrief",
+  "method": "POST",
+  "path": "/dashboard/brief"
+ },
+ {
+  "file": "apps/backend/src/api/routes/enterprise.controller.ts",
+  "cls": "EnterpriseController",
+  "handler": "createUser",
+  "method": "POST",
+  "path": "/enterprise/create-user"
+ },
+ {
+  "file": "apps/backend/src/api/routes/enterprise.controller.ts",
+  "cls": "EnterpriseController",
+  "handler": "deleteChannel",
+  "method": "POST",
+  "path": "/enterprise/delete-channel"
+ },
+ {
+  "file": "apps/backend/src/api/routes/enterprise.controller.ts",
+  "cls": "EnterpriseController",
+  "handler": "redirectParams",
+  "method": "POST",
+  "path": "/enterprise/url"
+ },
+ {
+  "file": "apps/backend/src/api/routes/federation.controller.ts",
+  "cls": "FederationAuthorizedController",
+  "handler": "approveOrDeny",
+  "method": "POST",
+  "path": "/federation/authorize"
+ },
+ {
+  "file": "apps/backend/src/api/routes/federation.controller.ts",
+  "cls": "FederationController",
+  "handler": "installTemplate",
+  "method": "POST",
+  "path": "/federation/install-template"
+ },
+ {
+  "file": "apps/backend/src/api/routes/federation.controller.ts",
+  "cls": "FederationController",
+  "handler": "token",
+  "method": "POST",
+  "path": "/federation/token"
+ },
+ {
+  "file": "apps/backend/src/api/routes/federation.controller.ts",
+  "cls": "FederationController",
+  "handler": "userinfoPost",
+  "method": "POST",
+  "path": "/federation/userinfo"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "restore",
+  "method": "POST",
+  "path": "/files/:id/restore"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "softDelete",
+  "method": "POST",
+  "path": "/files/:id/trash"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "bulkDelete",
+  "method": "POST",
+  "path": "/files/bulk/delete"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "bulkMove",
+  "method": "POST",
+  "path": "/files/bulk/move"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "bulkSaveFiles",
+  "method": "POST",
+  "path": "/files/bulk/save"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "createFolder",
+  "method": "POST",
+  "path": "/files/folders"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "importFromUrl",
+  "method": "POST",
+  "path": "/files/import"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "saveMediaInformation",
+  "method": "POST",
+  "path": "/files/information"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "saveMedia",
+  "method": "POST",
+  "path": "/files/save-media"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "uploadServer",
+  "method": "POST",
+  "path": "/files/upload-server"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "uploadSimple",
+  "method": "POST",
+  "path": "/files/upload-simple"
+ },
+ {
+  "file": "apps/backend/src/api/routes/integrations.controller.ts",
+  "cls": "IntegrationsController",
+  "handler": "setNickname",
+  "method": "POST",
+  "path": "/integrations/:id/nickname"
+ },
+ {
+  "file": "apps/backend/src/api/routes/integrations.controller.ts",
+  "cls": "IntegrationsController",
+  "handler": "postPlugsByIntegrationId",
+  "method": "POST",
+  "path": "/integrations/:id/plugs"
+ },
+ {
+  "file": "apps/backend/src/api/routes/integrations.controller.ts",
+  "cls": "IntegrationsController",
+  "handler": "updateProviderSettings",
+  "method": "POST",
+  "path": "/integrations/:id/settings"
+ },
+ {
+  "file": "apps/backend/src/api/routes/integrations.controller.ts",
+  "cls": "IntegrationsController",
+  "handler": "setTime",
+  "method": "POST",
+  "path": "/integrations/:id/time"
+ },
+ {
+  "file": "apps/backend/src/api/routes/integrations.controller.ts",
+  "cls": "IntegrationsController",
+  "handler": "disableChannel",
+  "method": "POST",
+  "path": "/integrations/disable"
+ },
+ {
+  "file": "apps/backend/src/api/routes/integrations.controller.ts",
+  "cls": "IntegrationsController",
+  "handler": "enableChannel",
+  "method": "POST",
+  "path": "/integrations/enable"
+ },
+ {
+  "file": "apps/backend/src/api/routes/no.auth.integrations.controller.ts",
+  "cls": "NoAuthIntegrationsController",
+  "handler": "extensionRefreshCookies",
+  "method": "POST",
+  "path": "/integrations/extension-refresh"
+ },
+ {
+  "file": "apps/backend/src/api/routes/integrations.controller.ts",
+  "cls": "IntegrationsController",
+  "handler": "functionIntegration",
+  "method": "POST",
+  "path": "/integrations/function"
+ },
+ {
+  "file": "apps/backend/src/api/routes/integrations.controller.ts",
+  "cls": "IntegrationsController",
+  "handler": "mentions",
+  "method": "POST",
+  "path": "/integrations/mentions"
+ },
+ {
+  "file": "apps/backend/src/api/routes/meta-callbacks.controller.ts",
+  "cls": "MetaCallbacksController",
+  "handler": "dataDeletion",
+  "method": "POST",
+  "path": "/integrations/meta/data-deletion"
+ },
+ {
+  "file": "apps/backend/src/api/routes/meta-callbacks.controller.ts",
+  "cls": "MetaCallbacksController",
+  "handler": "deauthorize",
+  "method": "POST",
+  "path": "/integrations/meta/deauthorize"
+ },
+ {
+  "file": "apps/backend/src/api/routes/integrations.controller.ts",
+  "cls": "IntegrationsController",
+  "handler": "moltbookRegister",
+  "method": "POST",
+  "path": "/integrations/moltbook/register"
+ },
+ {
+  "file": "apps/backend/src/api/routes/integrations.controller.ts",
+  "cls": "IntegrationsController",
+  "handler": "saveProviderPage",
+  "method": "POST",
+  "path": "/integrations/provider/:id/connect"
+ },
+ {
+  "file": "apps/backend/src/api/routes/no.auth.integrations.controller.ts",
+  "cls": "NoAuthIntegrationsController",
+  "handler": "saveProviderPage",
+  "method": "POST",
+  "path": "/integrations/public/provider/:id/connect"
+ },
+ {
+  "file": "apps/backend/src/api/routes/no.auth.integrations.controller.ts",
+  "cls": "NoAuthIntegrationsController",
+  "handler": "connectSocialMedia",
+  "method": "POST",
+  "path": "/integrations/social-connect/:integration"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media-jobs-webhook.controller.ts",
+  "cls": "MediaJobsWebhookController",
+  "handler": "handle",
+  "method": "POST",
+  "path": "/media-jobs/webhook/:jobId/:token"
+ },
+ {
+  "file": "apps/backend/src/api/routes/deepgram.controller.ts",
+  "cls": "DeepgramController",
+  "handler": "saveTranscript",
+  "method": "POST",
+  "path": "/media/deepgram/save-transcript"
+ },
+ {
+  "file": "apps/backend/src/api/routes/deepgram.controller.ts",
+  "cls": "DeepgramController",
+  "handler": "transcribe",
+  "method": "POST",
+  "path": "/media/deepgram/transcribe"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignTemplateController",
+  "handler": "create",
+  "method": "POST",
+  "path": "/media/design-templates/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignTemplateController",
+  "handler": "export",
+  "method": "POST",
+  "path": "/media/design-templates/:id/export"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignTemplateController",
+  "handler": "createFolder",
+  "method": "POST",
+  "path": "/media/design-templates/folders"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "generateDesignerCopy",
+  "method": "POST",
+  "path": "/media/designer-assistant/copy"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "getDesignerSuggestions",
+  "method": "POST",
+  "path": "/media/designer-assistant/suggestions"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "create",
+  "method": "POST",
+  "path": "/media/designs/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "convertToVideo",
+  "method": "POST",
+  "path": "/media/designs/:id/convert-to-video"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "export",
+  "method": "POST",
+  "path": "/media/designs/:id/export"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "createVersion",
+  "method": "POST",
+  "path": "/media/designs/:id/versions"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "restoreVersion",
+  "method": "POST",
+  "path": "/media/designs/:id/versions/:vid/restore"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "applyOps",
+  "method": "POST",
+  "path": "/media/designs/apply-ops"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "bulkCreate",
+  "method": "POST",
+  "path": "/media/designs/bulk-create"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "bulkGenerate",
+  "method": "POST",
+  "path": "/media/designs/bulk-generate"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "import",
+  "method": "POST",
+  "path": "/media/designs/import"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "importLibrary",
+  "method": "POST",
+  "path": "/media/designs/import-library"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "regenPreviews",
+  "method": "POST",
+  "path": "/media/designs/maintenance/regen-previews"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "preview",
+  "method": "POST",
+  "path": "/media/designs/preview"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "render",
+  "method": "POST",
+  "path": "/media/designs/render"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignRenderFrameController",
+  "handler": "renderProgress",
+  "method": "POST",
+  "path": "/media/designs/render-progress/:jobId"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "renderVideo",
+  "method": "POST",
+  "path": "/media/designs/render-video"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "textOutlines",
+  "method": "POST",
+  "path": "/media/designs/text-outlines"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "validateDoc",
+  "method": "POST",
+  "path": "/media/designs/validate"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "detectFocalPoint",
+  "method": "POST",
+  "path": "/media/detect-focal-point"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "uploadFont",
+  "method": "POST",
+  "path": "/media/fonts/upload"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "generateAvatar",
+  "method": "POST",
+  "path": "/media/generate-avatar"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "generateImage",
+  "method": "POST",
+  "path": "/media/generate-image"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "generateImageFromText",
+  "method": "POST",
+  "path": "/media/generate-image-with-prompt"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "generateMusic",
+  "method": "POST",
+  "path": "/media/generate-music"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "generateSlide",
+  "method": "POST",
+  "path": "/media/generate-slide"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "generateVideo",
+  "method": "POST",
+  "path": "/media/generate-video"
+ },
+ {
+  "file": "apps/backend/src/api/routes/heygen.controller.ts",
+  "cls": "HeyGenController",
+  "handler": "createTalkingPhoto",
+  "method": "POST",
+  "path": "/media/heygen/talking-photo"
+ },
+ {
+  "file": "apps/backend/src/api/routes/heygen.controller.ts",
+  "cls": "HeyGenController",
+  "handler": "translate",
+  "method": "POST",
+  "path": "/media/heygen/translate"
+ },
+ {
+  "file": "apps/backend/src/api/routes/heygen.controller.ts",
+  "cls": "HeyGenController",
+  "handler": "createTts",
+  "method": "POST",
+  "path": "/media/heygen/tts"
+ },
+ {
+  "file": "apps/backend/src/api/routes/heygen.controller.ts",
+  "cls": "HeyGenController",
+  "handler": "createVideo",
+  "method": "POST",
+  "path": "/media/heygen/video"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "imageToImage",
+  "method": "POST",
+  "path": "/media/image-to-image"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "inpaint",
+  "method": "POST",
+  "path": "/media/inpaint"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "magicGrab",
+  "method": "POST",
+  "path": "/media/magic-grab"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "cleanupMagicGrab",
+  "method": "POST",
+  "path": "/media/magic-grab/cleanup"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "outpaint",
+  "method": "POST",
+  "path": "/media/outpaint"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "cleanupOutpaint",
+  "method": "POST",
+  "path": "/media/outpaint/cleanup"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "outpaintPage",
+  "method": "POST",
+  "path": "/media/outpaint/page"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "removeBackground",
+  "method": "POST",
+  "path": "/media/remove-background"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "removeVideoBackground",
+  "method": "POST",
+  "path": "/media/remove-video-background"
+ },
+ {
+  "file": "apps/backend/src/api/routes/replicate-studio.controller.ts",
+  "cls": "ReplicateStudioController",
+  "handler": "enhancePrompt",
+  "method": "POST",
+  "path": "/media/replicate/enhance-prompt"
+ },
+ {
+  "file": "apps/backend/src/api/routes/replicate-studio.controller.ts",
+  "cls": "ReplicateStudioController",
+  "handler": "estimate",
+  "method": "POST",
+  "path": "/media/replicate/estimate"
+ },
+ {
+  "file": "apps/backend/src/api/routes/replicate-studio.controller.ts",
+  "cls": "ReplicateStudioController",
+  "handler": "merge",
+  "method": "POST",
+  "path": "/media/replicate/merge"
+ },
+ {
+  "file": "apps/backend/src/api/routes/replicate-studio.controller.ts",
+  "cls": "ReplicateStudioController",
+  "handler": "runAsync",
+  "method": "POST",
+  "path": "/media/replicate/run/async"
+ },
+ {
+  "file": "apps/backend/src/api/routes/replicate-studio.controller.ts",
+  "cls": "ReplicateStudioController",
+  "handler": "runSync",
+  "method": "POST",
+  "path": "/media/replicate/run/sync"
+ },
+ {
+  "file": "apps/backend/src/api/routes/replicate-studio.controller.ts",
+  "cls": "ReplicateStudioController",
+  "handler": "saveUrl",
+  "method": "POST",
+  "path": "/media/replicate/save-url"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "speechToText",
+  "method": "POST",
+  "path": "/media/speech-to-text"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "speechToTextWords",
+  "method": "POST",
+  "path": "/media/speech-to-text-words"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "triggerStockDownload",
+  "method": "POST",
+  "path": "/media/stock/download"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media-studio.controller.ts",
+  "cls": "MediaStudioController",
+  "handler": "generate",
+  "method": "POST",
+  "path": "/media/studio/:provider/generate"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "textToSpeech",
+  "method": "POST",
+  "path": "/media/text-to-speech"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "upscale",
+  "method": "POST",
+  "path": "/media/upscale"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "upscaleVideo",
+  "method": "POST",
+  "path": "/media/upscale-video"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "videoSegmentTransform",
+  "method": "POST",
+  "path": "/media/video-segment-transform"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "videoToVideo",
+  "method": "POST",
+  "path": "/media/video-to-video"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "videoFunction",
+  "method": "POST",
+  "path": "/media/video/function"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media.controller.ts",
+  "cls": "MediaController",
+  "handler": "voiceoverScript",
+  "method": "POST",
+  "path": "/media/voiceover-script"
+ },
+ {
+  "file": "apps/backend/src/api/routes/notifications.controller.ts",
+  "cls": "NotificationsController",
+  "handler": "updatePreferences",
+  "method": "POST",
+  "path": "/notifications/preferences"
+ },
+ {
+  "file": "apps/backend/src/api/routes/notifications.controller.ts",
+  "cls": "NotificationsController",
+  "handler": "registerPushToken",
+  "method": "POST",
+  "path": "/notifications/push-tokens"
+ },
+ {
+  "file": "apps/backend/src/api/routes/notifications.controller.ts",
+  "cls": "NotificationsController",
+  "handler": "markAllAsRead",
+  "method": "POST",
+  "path": "/notifications/read-all"
+ },
+ {
+  "file": "apps/backend/src/api/routes/oauth.controller.ts",
+  "cls": "OAuthAuthorizedController",
+  "handler": "approveOrDeny",
+  "method": "POST",
+  "path": "/oauth/authorize"
+ },
+ {
+  "file": "apps/backend/src/api/routes/oauth.controller.ts",
+  "cls": "OAuthController",
+  "handler": "token",
+  "method": "POST",
+  "path": "/oauth/token"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-portability.controller.ts",
+  "cls": "OrgPortabilityController",
+  "handler": "createExport",
+  "method": "POST",
+  "path": "/org-portability/exports"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-import.controller.ts",
+  "cls": "OrgImportController",
+  "handler": "createUpload",
+  "method": "POST",
+  "path": "/org-portability/import-uploads/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-import.controller.ts",
+  "cls": "OrgImportController",
+  "handler": "commitImport",
+  "method": "POST",
+  "path": "/org-portability/import-uploads/:id/commit"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-import.controller.ts",
+  "cls": "OrgImportController",
+  "handler": "validateUpload",
+  "method": "POST",
+  "path": "/org-portability/import-uploads/:id/validate"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-portability.controller.ts",
+  "cls": "OrgPortabilityController",
+  "handler": "issueDownload",
+  "method": "POST",
+  "path": "/org-portability/jobs/:id/download"
+ },
+ {
+  "file": "apps/backend/src/api/routes/payments.webhooks.controller.ts",
+  "cls": "PaymentsWebhooksController",
+  "handler": "receive",
+  "method": "POST",
+  "path": "/payments/webhooks/:provider"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "createPost",
+  "method": "POST",
+  "path": "/posts/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "createComment",
+  "method": "POST",
+  "path": "/posts/:id/comments"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "retryPost",
+  "method": "POST",
+  "path": "/posts/:id/retry"
+ },
+ {
+  "file": "apps/backend/src/api/routes/social-comments.controller.ts",
+  "cls": "SocialCommentsController",
+  "handler": "addComment",
+  "method": "POST",
+  "path": "/posts/:id/social-comments"
+ },
+ {
+  "file": "apps/backend/src/api/routes/social-comments.controller.ts",
+  "cls": "SocialCommentsController",
+  "handler": "assignComment",
+  "method": "POST",
+  "path": "/posts/:id/social-comments/:commentId/assign"
+ },
+ {
+  "file": "apps/backend/src/api/routes/social-comments.controller.ts",
+  "cls": "SocialCommentsController",
+  "handler": "likeComment",
+  "method": "POST",
+  "path": "/posts/:id/social-comments/:commentId/like"
+ },
+ {
+  "file": "apps/backend/src/api/routes/social-comments.controller.ts",
+  "cls": "SocialCommentsController",
+  "handler": "replyToComment",
+  "method": "POST",
+  "path": "/posts/:id/social-comments/:commentId/reply"
+ },
+ {
+  "file": "apps/backend/src/api/routes/social-comments.controller.ts",
+  "cls": "SocialCommentsController",
+  "handler": "updateCommentStatus",
+  "method": "POST",
+  "path": "/posts/:id/social-comments/:commentId/status"
+ },
+ {
+  "file": "apps/backend/src/api/routes/social-comments.controller.ts",
+  "cls": "SocialCommentsController",
+  "handler": "markAsRead",
+  "method": "POST",
+  "path": "/posts/:id/social-comments/read"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "bulkCreate",
+  "method": "POST",
+  "path": "/posts/bulk"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "generatePosts",
+  "method": "POST",
+  "path": "/posts/generator"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "generatePostsDraft",
+  "method": "POST",
+  "path": "/posts/generator/draft"
+ },
+ {
+  "file": "apps/backend/src/api/routes/social-comments.controller.ts",
+  "cls": "SocialCommentsController",
+  "handler": "bulkMarkRead",
+  "method": "POST",
+  "path": "/posts/inbox/bulk-read"
+ },
+ {
+  "file": "apps/backend/src/api/routes/social-comments.controller.ts",
+  "cls": "SocialCommentsController",
+  "handler": "syncInbox",
+  "method": "POST",
+  "path": "/posts/inbox/sync"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "preflightCheck",
+  "method": "POST",
+  "path": "/posts/preflight"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "separatePosts",
+  "method": "POST",
+  "path": "/posts/separate-posts"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "setShortlinkActive",
+  "method": "POST",
+  "path": "/posts/shortlink-active"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "shouldShortlink",
+  "method": "POST",
+  "path": "/posts/should-shortlink"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "createTag",
+  "method": "POST",
+  "path": "/posts/tags"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "validatePosts",
+  "method": "POST",
+  "path": "/posts/valid"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/public.design-share.controller.ts",
+  "cls": "PublicDesignShareController",
+  "handler": "approve",
+  "method": "POST",
+  "path": "/public/design-share/:token/approve"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/public.design-share.controller.ts",
+  "cls": "PublicDesignShareController",
+  "handler": "addComment",
+  "method": "POST",
+  "path": "/public/design-share/:token/comments"
+ },
+ {
+  "file": "apps/backend/src/api/routes/public.controller.ts",
+  "cls": "PublicController",
+  "handler": "modifySubscription",
+  "method": "POST",
+  "path": "/public/modify-subscription"
+ },
+ {
+  "file": "apps/backend/src/api/routes/public.controller.ts",
+  "cls": "PublicController",
+  "handler": "trackEvent",
+  "method": "POST",
+  "path": "/public/t"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "createAlertRule",
+  "method": "POST",
+  "path": "/public/v1/analytics/alert-rules"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "dismissAnomaly",
+  "method": "POST",
+  "path": "/public/v1/analytics/anomalies/:id/dismiss"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "narrate",
+  "method": "POST",
+  "path": "/public/v1/analytics/narrate"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "refreshChannel",
+  "method": "POST",
+  "path": "/public/v1/analytics/refresh/:integrationId"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "mintShare",
+  "method": "POST",
+  "path": "/public/v1/analytics/share"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "addWatchlistEntry",
+  "method": "POST",
+  "path": "/public/v1/analytics/watchlist"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts",
+  "cls": "PublicIntegrationsController",
+  "handler": "generateVideo",
+  "method": "POST",
+  "path": "/public/v1/generate-video"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts",
+  "cls": "PublicIntegrationsController",
+  "handler": "triggerIntegrationTool",
+  "method": "POST",
+  "path": "/public/v1/integration-trigger/:id"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts",
+  "cls": "PublicIntegrationsController",
+  "handler": "createPost",
+  "method": "POST",
+  "path": "/public/v1/posts"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts",
+  "cls": "PublicIntegrationsController",
+  "handler": "uploadSimple",
+  "method": "POST",
+  "path": "/public/v1/upload"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts",
+  "cls": "PublicIntegrationsController",
+  "handler": "uploadsFromUrl",
+  "method": "POST",
+  "path": "/public/v1/upload-from-url"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts",
+  "cls": "PublicIntegrationsController",
+  "handler": "videoFunction",
+  "method": "POST",
+  "path": "/public/v1/video/function"
+ },
+ {
+  "file": "apps/backend/src/api/routes/rag.controller.ts",
+  "cls": "RagController",
+  "handler": "triggerBackfill",
+  "method": "POST",
+  "path": "/rag/backfill"
+ },
+ {
+  "file": "apps/backend/src/api/routes/rag.controller.ts",
+  "cls": "RagController",
+  "handler": "indexContent",
+  "method": "POST",
+  "path": "/rag/index"
+ },
+ {
+  "file": "apps/backend/src/api/routes/rag.controller.ts",
+  "cls": "RagController",
+  "handler": "search",
+  "method": "POST",
+  "path": "/rag/search"
+ },
+ {
+  "file": "apps/backend/src/api/routes/rag.controller.ts",
+  "cls": "RagController",
+  "handler": "testConnection",
+  "method": "POST",
+  "path": "/rag/settings/test-connection"
+ },
+ {
+  "file": "apps/backend/src/api/routes/sets.controller.ts",
+  "cls": "SetsController",
+  "handler": "createASet",
+  "method": "POST",
+  "path": "/sets/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-ai-settings.controller.ts",
+  "cls": "OrgAiSettingsController",
+  "handler": "setActive",
+  "method": "POST",
+  "path": "/settings/ai/config/:identifier/set-active"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-ai-settings.controller.ts",
+  "cls": "OrgAiSettingsController",
+  "handler": "testConnection",
+  "method": "POST",
+  "path": "/settings/ai/config/:identifier/test"
+ },
+ {
+  "file": "apps/backend/src/api/routes/comms-settings.controller.ts",
+  "cls": "CommsSettingsController",
+  "handler": "testConfig",
+  "method": "POST",
+  "path": "/settings/comms/config/:identifier/test"
+ },
+ {
+  "file": "apps/backend/src/api/routes/comms-settings.controller.ts",
+  "cls": "CommsSettingsController",
+  "handler": "mintWebhook",
+  "method": "POST",
+  "path": "/settings/comms/config/:identifier/webhook"
+ },
+ {
+  "file": "apps/backend/src/api/routes/comms-settings.controller.ts",
+  "cls": "CommsSettingsController",
+  "handler": "createLink",
+  "method": "POST",
+  "path": "/settings/comms/links"
+ },
+ {
+  "file": "apps/backend/src/api/routes/comms-settings.controller.ts",
+  "cls": "CommsSettingsController",
+  "handler": "regenerateCode",
+  "method": "POST",
+  "path": "/settings/comms/links/:id/regenerate-code"
+ },
+ {
+  "file": "apps/backend/src/api/routes/comms-settings.controller.ts",
+  "cls": "CommsSettingsController",
+  "handler": "platformConnect",
+  "method": "POST",
+  "path": "/settings/comms/platform-connect/:identifier"
+ },
+ {
+  "file": "apps/backend/src/api/routes/content-pack.controller.ts",
+  "cls": "ContentPackController",
+  "handler": "setActive",
+  "method": "POST",
+  "path": "/settings/content-packs/config/:identifier/set-active"
+ },
+ {
+  "file": "apps/backend/src/api/routes/content-pack.controller.ts",
+  "cls": "ContentPackController",
+  "handler": "testConnection",
+  "method": "POST",
+  "path": "/settings/content-packs/config/:identifier/test"
+ },
+ {
+  "file": "apps/backend/src/api/routes/content-pack.controller.ts",
+  "cls": "ContentPackController",
+  "handler": "deactivate",
+  "method": "POST",
+  "path": "/settings/content-packs/deactivate"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media-provider.controller.ts",
+  "cls": "MediaProviderController",
+  "handler": "setActive",
+  "method": "POST",
+  "path": "/settings/media/config/:identifier/set-active"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media-provider.controller.ts",
+  "cls": "MediaProviderController",
+  "handler": "testConnection",
+  "method": "POST",
+  "path": "/settings/media/config/:identifier/test"
+ },
+ {
+  "file": "apps/backend/src/api/routes/roles.controller.ts",
+  "cls": "RolesController",
+  "handler": "create",
+  "method": "POST",
+  "path": "/settings/roles/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/setup.controller.ts",
+  "cls": "SetupController",
+  "handler": "completeSetup",
+  "method": "POST",
+  "path": "/settings/setup/complete"
+ },
+ {
+  "file": "apps/backend/src/api/routes/settings.controller.ts",
+  "cls": "SettingsController",
+  "handler": "updateShortlinkPreference",
+  "method": "POST",
+  "path": "/settings/shortlink"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-shortlink-settings.controller.ts",
+  "cls": "OrgShortLinkSettingsController",
+  "handler": "oauthCallback",
+  "method": "POST",
+  "path": "/settings/shortlinks/config/:identifier/oauth/callback"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-shortlink-settings.controller.ts",
+  "cls": "OrgShortLinkSettingsController",
+  "handler": "getOAuthUrl",
+  "method": "POST",
+  "path": "/settings/shortlinks/config/:identifier/oauth/url"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-shortlink-settings.controller.ts",
+  "cls": "OrgShortLinkSettingsController",
+  "handler": "setActive",
+  "method": "POST",
+  "path": "/settings/shortlinks/config/:identifier/set-active"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-shortlink-settings.controller.ts",
+  "cls": "OrgShortLinkSettingsController",
+  "handler": "testConnection",
+  "method": "POST",
+  "path": "/settings/shortlinks/config/:identifier/test"
+ },
+ {
+  "file": "apps/backend/src/api/routes/storage.controller.ts",
+  "cls": "StorageController",
+  "handler": "createProvider",
+  "method": "POST",
+  "path": "/settings/storage/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/storage.controller.ts",
+  "cls": "StorageController",
+  "handler": "mountProvider",
+  "method": "POST",
+  "path": "/settings/storage/:id/mount"
+ },
+ {
+  "file": "apps/backend/src/api/routes/storage.controller.ts",
+  "cls": "StorageController",
+  "handler": "setDefaultFolder",
+  "method": "POST",
+  "path": "/settings/storage/:id/set-default-folder"
+ },
+ {
+  "file": "apps/backend/src/api/routes/storage.controller.ts",
+  "cls": "StorageController",
+  "handler": "testConnection",
+  "method": "POST",
+  "path": "/settings/storage/:id/test"
+ },
+ {
+  "file": "apps/backend/src/api/routes/storage.controller.ts",
+  "cls": "StorageController",
+  "handler": "unmountProvider",
+  "method": "POST",
+  "path": "/settings/storage/:id/unmount"
+ },
+ {
+  "file": "apps/backend/src/api/routes/storage.controller.ts",
+  "cls": "StorageController",
+  "handler": "migrateStorage",
+  "method": "POST",
+  "path": "/settings/storage/:sourceId/migrate/:targetId"
+ },
+ {
+  "file": "apps/backend/src/api/routes/settings.controller.ts",
+  "cls": "SettingsController",
+  "handler": "inviteTeamMember",
+  "method": "POST",
+  "path": "/settings/team"
+ },
+ {
+  "file": "apps/backend/src/api/routes/settings.controller.ts",
+  "cls": "SettingsController",
+  "handler": "createTeamUser",
+  "method": "POST",
+  "path": "/settings/team/create-user"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-vpn-settings.controller.ts",
+  "cls": "OrgVpnSettingsController",
+  "handler": "testConnection",
+  "method": "POST",
+  "path": "/settings/vpn/config/:identifier/test"
+ },
+ {
+  "file": "apps/backend/src/api/routes/signature.controller.ts",
+  "cls": "SignatureController",
+  "handler": "createSignature",
+  "method": "POST",
+  "path": "/signatures/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/signature.controller.ts",
+  "cls": "SignatureController",
+  "handler": "trackUsage",
+  "method": "POST",
+  "path": "/signatures/:id/track-usage"
+ },
+ {
+  "file": "apps/backend/src/api/routes/smartvideo-channels.controller.ts",
+  "cls": "SmartVideoChannelsController",
+  "handler": "sync",
+  "method": "POST",
+  "path": "/smartvideo/channels/sync"
+ },
+ {
+  "file": "apps/backend/src/api/routes/smartvideo-publish.controller.ts",
+  "cls": "SmartVideoPublishController",
+  "handler": "now",
+  "method": "POST",
+  "path": "/smartvideo/publish/now"
+ },
+ {
+  "file": "apps/backend/src/api/routes/stripe.controller.ts",
+  "cls": "StripeController",
+  "handler": "stripe",
+  "method": "POST",
+  "path": "/stripe/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/template-store.controller.ts",
+  "cls": "TemplateStoreController",
+  "handler": "complete",
+  "method": "POST",
+  "path": "/template-store/pairing/complete"
+ },
+ {
+  "file": "apps/backend/src/api/routes/template-store.controller.ts",
+  "cls": "TemplateStoreController",
+  "handler": "disconnect",
+  "method": "POST",
+  "path": "/template-store/pairing/disconnect"
+ },
+ {
+  "file": "apps/backend/src/api/routes/template-store.controller.ts",
+  "cls": "TemplateStoreController",
+  "handler": "start",
+  "method": "POST",
+  "path": "/template-store/pairing/start"
+ },
+ {
+  "file": "apps/backend/src/api/routes/template-store.controller.ts",
+  "cls": "TemplateStoreController",
+  "handler": "cancel",
+  "method": "POST",
+  "path": "/template-store/submissions/:id/cancel"
+ },
+ {
+  "file": "apps/backend/src/api/routes/template-store.controller.ts",
+  "cls": "TemplateStoreController",
+  "handler": "retry",
+  "method": "POST",
+  "path": "/template-store/submissions/:id/retry"
+ },
+ {
+  "file": "apps/backend/src/api/routes/template-store.controller.ts",
+  "cls": "TemplateStoreController",
+  "handler": "submitImage",
+  "method": "POST",
+  "path": "/template-store/submissions/image"
+ },
+ {
+  "file": "apps/backend/src/api/routes/template-store.controller.ts",
+  "cls": "TemplateStoreController",
+  "handler": "submitVideo",
+  "method": "POST",
+  "path": "/template-store/submissions/video"
+ },
+ {
+  "file": "apps/backend/src/api/routes/api-keys.controller.ts",
+  "cls": "ApiKeysController",
+  "handler": "createKey",
+  "method": "POST",
+  "path": "/user/api-keys/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/api-keys.controller.ts",
+  "cls": "ApiKeysController",
+  "handler": "rotateKey",
+  "method": "POST",
+  "path": "/user/api-keys/:id/rotate"
+ },
+ {
+  "file": "apps/backend/src/api/routes/users.controller.ts",
+  "cls": "UsersController",
+  "handler": "changeOrg",
+  "method": "POST",
+  "path": "/user/change-org"
+ },
+ {
+  "file": "apps/backend/src/api/routes/users.controller.ts",
+  "cls": "UsersController",
+  "handler": "changePassword",
+  "method": "POST",
+  "path": "/user/change-password"
+ },
+ {
+  "file": "apps/backend/src/api/routes/users.controller.ts",
+  "cls": "UsersController",
+  "handler": "setImpersonate",
+  "method": "POST",
+  "path": "/user/impersonate"
+ },
+ {
+  "file": "apps/backend/src/api/routes/users.controller.ts",
+  "cls": "UsersController",
+  "handler": "joinOrg",
+  "method": "POST",
+  "path": "/user/join-org"
+ },
+ {
+  "file": "apps/backend/src/api/routes/users.controller.ts",
+  "cls": "UsersController",
+  "handler": "logout",
+  "method": "POST",
+  "path": "/user/logout"
+ },
+ {
+  "file": "apps/backend/src/api/routes/oauth-app.controller.ts",
+  "cls": "OAuthAppController",
+  "handler": "createApp",
+  "method": "POST",
+  "path": "/user/oauth-app/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/oauth-app.controller.ts",
+  "cls": "OAuthAppController",
+  "handler": "rotateSecret",
+  "method": "POST",
+  "path": "/user/oauth-app/rotate-secret"
+ },
+ {
+  "file": "apps/backend/src/api/routes/users.controller.ts",
+  "cls": "UsersController",
+  "handler": "changePersonal",
+  "method": "POST",
+  "path": "/user/personal"
+ },
+ {
+  "file": "apps/backend/src/api/routes/users.controller.ts",
+  "cls": "UsersController",
+  "handler": "changePreferredLanguage",
+  "method": "POST",
+  "path": "/user/preferred-language"
+ },
+ {
+  "file": "apps/backend/src/api/routes/users.controller.ts",
+  "cls": "UsersController",
+  "handler": "revokeSession",
+  "method": "POST",
+  "path": "/user/sessions/:id/revoke"
+ },
+ {
+  "file": "apps/backend/src/api/routes/users.controller.ts",
+  "cls": "UsersController",
+  "handler": "revokeAllSessions",
+  "method": "POST",
+  "path": "/user/sessions/revoke-all"
+ },
+ {
+  "file": "apps/backend/src/api/routes/users.controller.ts",
+  "cls": "UsersController",
+  "handler": "trackEvent",
+  "method": "POST",
+  "path": "/user/t"
+ },
+ {
+  "file": "apps/backend/src/api/routes/webhooks.controller.ts",
+  "cls": "WebhookController",
+  "handler": "createAWebhook",
+  "method": "POST",
+  "path": "/webhooks/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/comms-webhooks.controller.ts",
+  "cls": "CommsWebhooksController",
+  "handler": "handle",
+  "method": "POST",
+  "path": "/webhooks/comms/:identifier/:token"
+ },
+ {
+  "file": "apps/backend/src/api/routes/comms-webhooks.controller.ts",
+  "cls": "CommsWebhooksController",
+  "handler": "handlePlatform",
+  "method": "POST",
+  "path": "/webhooks/comms/platform/:identifier"
+ },
+ {
+  "file": "apps/backend/src/api/routes/email-webhooks.controller.ts",
+  "cls": "EmailWebhooksController",
+  "handler": "handle",
+  "method": "POST",
+  "path": "/webhooks/email/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/webhooks.controller.ts",
+  "cls": "WebhookController",
+  "handler": "sendWebhook",
+  "method": "POST",
+  "path": "/webhooks/send"
+ },
+ {
+  "file": "apps/backend/src/api/routes/webhooks.controller.ts",
+  "cls": "WebhookController",
+  "handler": "testPing",
+  "method": "POST",
+  "path": "/webhooks/test-ping/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-settings.controller.ts",
+  "cls": "AiSettingsController",
+  "handler": "saveGovernance",
+  "method": "PUT",
+  "path": "/admin/ai-settings/governance"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-settings.controller.ts",
+  "cls": "AiSettingsController",
+  "handler": "saveMediaProvider",
+  "method": "PUT",
+  "path": "/admin/ai-settings/media-providers/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-settings.controller.ts",
+  "cls": "AiSettingsController",
+  "handler": "upsertOrgProviderConfig",
+  "method": "PUT",
+  "path": "/admin/ai-settings/org-providers/:orgId/:identifier"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-settings.controller.ts",
+  "cls": "AiSettingsController",
+  "handler": "saveRagSettings",
+  "method": "PUT",
+  "path": "/admin/ai-settings/rag"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-settings.controller.ts",
+  "cls": "AiSettingsController",
+  "handler": "updateSecretSettings",
+  "method": "PUT",
+  "path": "/admin/ai-settings/secret-settings"
+ },
+ {
+  "file": "apps/backend/src/api/routes/providers.controller.ts",
+  "cls": "AdminProvidersController",
+  "handler": "reorderFeatured",
+  "method": "PUT",
+  "path": "/admin/providers/featured/reorder"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-user.controller.ts",
+  "cls": "AiUserController",
+  "handler": "upsertBrandProfile",
+  "method": "PUT",
+  "path": "/ai/brand-profile"
+ },
+ {
+  "file": "apps/backend/src/api/routes/ai-user.controller.ts",
+  "cls": "AiUserController",
+  "handler": "upsertPromptTemplate",
+  "method": "PUT",
+  "path": "/ai/prompt-templates"
+ },
+ {
+  "file": "apps/backend/src/api/routes/autopost.controller.ts",
+  "cls": "AutopostController",
+  "handler": "updateAutopost",
+  "method": "PUT",
+  "path": "/autopost/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/brands.controller.ts",
+  "cls": "BrandsController",
+  "handler": "update",
+  "method": "PUT",
+  "path": "/brands/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "update",
+  "method": "PUT",
+  "path": "/campaigns/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/campaigns.controller.ts",
+  "cls": "CampaignsController",
+  "handler": "editNote",
+  "method": "PUT",
+  "path": "/campaigns/:id/notes/:noteId"
+ },
+ {
+  "file": "apps/backend/src/api/routes/channel-config.per-tenant.controller.ts",
+  "cls": "ChannelConfigPerTenantController",
+  "handler": "saveConfig",
+  "method": "PUT",
+  "path": "/channels/config/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "updateFileDescription",
+  "method": "PUT",
+  "path": "/files/:id/description"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "moveFile",
+  "method": "PUT",
+  "path": "/files/:id/move"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "renameFile",
+  "method": "PUT",
+  "path": "/files/:id/rename"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "updateFileTags",
+  "method": "PUT",
+  "path": "/files/:id/tags"
+ },
+ {
+  "file": "apps/backend/src/api/routes/files.controller.ts",
+  "cls": "FilesController",
+  "handler": "updateFolder",
+  "method": "PUT",
+  "path": "/files/folders/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/integrations.controller.ts",
+  "cls": "IntegrationsController",
+  "handler": "changePlugActivation",
+  "method": "PUT",
+  "path": "/integrations/plugs/:id/activate"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignTemplateController",
+  "handler": "update",
+  "method": "PUT",
+  "path": "/media/design-templates/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignTemplateController",
+  "handler": "moveTemplate",
+  "method": "PUT",
+  "path": "/media/design-templates/:id/move"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignTemplateController",
+  "handler": "updateFolder",
+  "method": "PUT",
+  "path": "/media/design-templates/folders/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design.controller.ts",
+  "cls": "DesignController",
+  "handler": "update",
+  "method": "PUT",
+  "path": "/media/designs/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/design-share.controller.ts",
+  "cls": "DesignShareController",
+  "handler": "saveShare",
+  "method": "PUT",
+  "path": "/media/designs/:id/share"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-import.controller.ts",
+  "cls": "OrgImportController",
+  "handler": "appendChunk",
+  "method": "PUT",
+  "path": "/org-portability/import-uploads/:id/chunks"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "changeDate",
+  "method": "PUT",
+  "path": "/posts/:id/date"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "updateReleaseId",
+  "method": "PUT",
+  "path": "/posts/:id/release-id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "setGroupColor",
+  "method": "PUT",
+  "path": "/posts/group/:group/color"
+ },
+ {
+  "file": "apps/backend/src/api/routes/posts.controller.ts",
+  "cls": "PostsController",
+  "handler": "editTag",
+  "method": "PUT",
+  "path": "/posts/tags/:id"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "updateAlertRule",
+  "method": "PUT",
+  "path": "/public/v1/analytics/alert-rules/:id"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts",
+  "cls": "PublicAnalyticsV1Controller",
+  "handler": "updateWatchlistEntry",
+  "method": "PUT",
+  "path": "/public/v1/analytics/watchlist/:id"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts",
+  "cls": "PublicIntegrationsController",
+  "handler": "updateReleaseId",
+  "method": "PUT",
+  "path": "/public/v1/posts/:id/release-id"
+ },
+ {
+  "file": "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts",
+  "cls": "PublicIntegrationsController",
+  "handler": "changePostStatus",
+  "method": "PUT",
+  "path": "/public/v1/posts/:id/status"
+ },
+ {
+  "file": "apps/backend/src/api/routes/rag.controller.ts",
+  "cls": "RagController",
+  "handler": "setEnabled",
+  "method": "PUT",
+  "path": "/rag/enabled"
+ },
+ {
+  "file": "apps/backend/src/api/routes/rag.controller.ts",
+  "cls": "RagController",
+  "handler": "saveSettings",
+  "method": "PUT",
+  "path": "/rag/settings"
+ },
+ {
+  "file": "apps/backend/src/api/routes/sets.controller.ts",
+  "cls": "SetsController",
+  "handler": "updateSet",
+  "method": "PUT",
+  "path": "/sets/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-ai-settings.controller.ts",
+  "cls": "OrgAiSettingsController",
+  "handler": "updateBudget",
+  "method": "PUT",
+  "path": "/settings/ai/budget"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-ai-settings.controller.ts",
+  "cls": "OrgAiSettingsController",
+  "handler": "upsertConfig",
+  "method": "PUT",
+  "path": "/settings/ai/config/:identifier"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-ai-settings.controller.ts",
+  "cls": "OrgAiSettingsController",
+  "handler": "setModelDefault",
+  "method": "PUT",
+  "path": "/settings/ai/defaults/:category"
+ },
+ {
+  "file": "apps/backend/src/api/routes/comms-settings.controller.ts",
+  "cls": "CommsSettingsController",
+  "handler": "upsertConfig",
+  "method": "PUT",
+  "path": "/settings/comms/config/:identifier"
+ },
+ {
+  "file": "apps/backend/src/api/routes/comms-settings.controller.ts",
+  "cls": "CommsSettingsController",
+  "handler": "updateLink",
+  "method": "PUT",
+  "path": "/settings/comms/links/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/content-pack.controller.ts",
+  "cls": "ContentPackController",
+  "handler": "upsertConfig",
+  "method": "PUT",
+  "path": "/settings/content-packs/config/:identifier"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media-defaults.controller.ts",
+  "cls": "MediaDefaultsController",
+  "handler": "setMediaDefault",
+  "method": "PUT",
+  "path": "/settings/content/media-defaults/:category"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media-provider.controller.ts",
+  "cls": "MediaProviderController",
+  "handler": "upsertConfig",
+  "method": "PUT",
+  "path": "/settings/media/config/:identifier"
+ },
+ {
+  "file": "apps/backend/src/api/routes/media-provider.controller.ts",
+  "cls": "MediaProviderController",
+  "handler": "setStorage",
+  "method": "PUT",
+  "path": "/settings/media/config/:identifier/storage"
+ },
+ {
+  "file": "apps/backend/src/api/routes/roles.controller.ts",
+  "cls": "RolesController",
+  "handler": "update",
+  "method": "PUT",
+  "path": "/settings/roles/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/roles.controller.ts",
+  "cls": "RolesController",
+  "handler": "assignRole",
+  "method": "PUT",
+  "path": "/settings/roles/team/:userId/role"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-shortlink-settings.controller.ts",
+  "cls": "OrgShortLinkSettingsController",
+  "handler": "upsertConfig",
+  "method": "PUT",
+  "path": "/settings/shortlinks/config/:identifier"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-shortlink-settings.controller.ts",
+  "cls": "OrgShortLinkSettingsController",
+  "handler": "updateConfigById",
+  "method": "PUT",
+  "path": "/settings/shortlinks/config/:identifier/:configId"
+ },
+ {
+  "file": "apps/backend/src/api/routes/storage.controller.ts",
+  "cls": "StorageController",
+  "handler": "updateProvider",
+  "method": "PUT",
+  "path": "/settings/storage/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/storage.controller.ts",
+  "cls": "StorageController",
+  "handler": "setOrgQuota",
+  "method": "PUT",
+  "path": "/settings/storage/quota/:orgId"
+ },
+ {
+  "file": "apps/backend/src/api/routes/settings.controller.ts",
+  "cls": "SettingsController",
+  "handler": "changeTeamMemberRole",
+  "method": "PUT",
+  "path": "/settings/team/:id/role"
+ },
+ {
+  "file": "apps/backend/src/api/routes/org-vpn-settings.controller.ts",
+  "cls": "OrgVpnSettingsController",
+  "handler": "upsertConfig",
+  "method": "PUT",
+  "path": "/settings/vpn/config/:identifier"
+ },
+ {
+  "file": "apps/backend/src/api/routes/signature.controller.ts",
+  "cls": "SignatureController",
+  "handler": "updateSignature",
+  "method": "PUT",
+  "path": "/signatures/:id"
+ },
+ {
+  "file": "apps/backend/src/api/routes/oauth-app.controller.ts",
+  "cls": "OAuthAppController",
+  "handler": "updateApp",
+  "method": "PUT",
+  "path": "/user/oauth-app/"
+ },
+ {
+  "file": "apps/backend/src/api/routes/webhooks.controller.ts",
+  "cls": "WebhookController",
+  "handler": "updateWebhook",
+  "method": "PUT",
+  "path": "/webhooks/"
+ }
+]
