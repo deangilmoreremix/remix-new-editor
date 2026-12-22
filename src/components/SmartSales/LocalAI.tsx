@@ -8,7 +8,9 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fmtBytes } from '../../lib/smartsales/browserAI/capabilities';
-import { buildCoachMessages, buildMessages, cleanReply, INDUSTRIES, OBJECTIONS, type Difficulty, type Persona, type Turn } from '../../lib/smartsales/browserAI/conversation';
+import { buildCoachMessages, buildMessages, cleanReply, type Difficulty, type Persona, type Turn } from '../../lib/smartsales/browserAI/conversation';
+import { buildScenarioSystemPrompt } from '../../lib/smartsales/browserAI/scenarioPrompt';
+import { assessObjectives, buildScenario, getIndustry, getObjection, industryIds, objectionIds, scenarioScorecard, startState, step, type DialogueState, type ObjectiveResult, type ScorecardItem } from '../../lib/smartsales/scenarios';
 import { downloadBytes, dtypeFor } from '../../lib/smartsales/browserAI/modelRegistry';
 import { SCRIPTED_OPENER, scriptedCoaching, scriptedReply } from '../../lib/smartsales/browserAI/scripted';
 import { useLocalLLM } from './local/useLocalLLM';
@@ -32,24 +34,49 @@ async function runDeterministicCoaching(turns: Turn[]): Promise<Array<[string, s
   } catch { return null; }
 }
 
+/** The same 25 industries and 12 objections Free Practice uses: Local AI plays them, it does not keep a second, smaller library. */
+const IND_IDS = industryIds();
+const OBJ_IDS = objectionIds();
+const personaFor = (industryId: string, objectionId: string, difficulty: Difficulty): Persona => ({
+  industry: getIndustry(industryId)?.name || industryId,
+  objection: getObjection(objectionId)?.label || objectionId,
+  difficulty,
+  industryId,
+  objectionId,
+});
+/** A saved setup from before the shared library (free-text industry names) is mapped by name, or falls back to the first entry. */
+function restorePersona(saved: Partial<Persona> | null): Persona | null {
+  if (!saved || typeof saved !== 'object') return null;
+  const difficulty: Difficulty = saved.difficulty === 'easy' || saved.difficulty === 'hard' ? saved.difficulty : 'medium';
+  const ind = IND_IDS.includes(saved.industryId || '') ? (saved.industryId as string)
+    : IND_IDS.find((id) => getIndustry(id)?.name.toLowerCase() === String(saved.industry || '').toLowerCase()) || IND_IDS[0];
+  const obj = OBJ_IDS.includes(saved.objectionId || '') ? (saved.objectionId as string) : OBJ_IDS[0];
+  return personaFor(ind, obj, difficulty);
+}
+
 function LocalAIInner({ customerId }: { customerId: string }) {
   const llm = useLocalLLM();
   const voice = useVoiceOptional();
-  const [persona, setPersona] = useState<Persona>({ industry: INDUSTRIES[0], objection: OBJECTIONS[0], difficulty: 'medium' });
+  const [persona, setPersona] = useState<Persona>(() => personaFor(IND_IDS[0], OBJ_IDS[0], 'medium'));
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState('');
   const [streaming, setStreaming] = useState('');
   const [busy, setBusy] = useState(false);
   const [speakReplies, setSpeakReplies] = useState(false);
-  const [coach, setCoach] = useState<{ metrics: Array<[string, string]> | null; text: string; engine: 'local-llm' | 'scripted' } | null>(null);
+  const [coach, setCoach] = useState<{ metrics: Array<[string, string]> | null; text: string; engine: 'local-llm' | 'scripted'; objectives: ObjectiveResult[]; scorecard: ScorecardItem[] } | null>(null);
   const [coaching, setCoaching] = useState(false);
   const [showVoice, setShowVoice] = useState(false);
   const salesTurns = useRef(0);
+  const scenario = useMemo(
+    () => buildScenario({ industryId: persona.industryId || IND_IDS[0], objectionId: persona.objectionId || OBJ_IDS[0], difficulty: persona.difficulty }),
+    [persona.industryId, persona.objectionId, persona.difficulty],
+  );
+  const dialogue = useRef<DialogueState>(startState(scenario));
   const endRef = useRef<HTMLDivElement>(null);
 
   // remember the practice setup per customer (preferences only; no transcripts are stored)
   const storeKey = `smartsales.localai.persona.${customerId}`;
-  useEffect(() => { try { const p = JSON.parse(localStorage.getItem(storeKey) || 'null'); if (p?.industry) setPersona(p); } catch { /* ignore */ } }, [storeKey]);
+  useEffect(() => { try { const p = restorePersona(JSON.parse(localStorage.getItem(storeKey) || 'null')); if (p) setPersona(p); } catch { /* ignore */ } }, [storeKey]);
   useEffect(() => { try { localStorage.setItem(storeKey, JSON.stringify(persona)); } catch { /* ignore */ } }, [persona, storeKey]);
   useEffect(() => { endRef.current?.scrollIntoView?.({ block: 'nearest' }); }, [turns, streaming]);
 
@@ -59,10 +86,11 @@ function LocalAIInner({ customerId }: { customerId: string }) {
   const start = useCallback(() => {
     salesTurns.current = 0;
     setCoach(null);
-    const opener = SCRIPTED_OPENER(persona);
+    dialogue.current = startState(scenario);
+    const opener = scenario.openingLine || SCRIPTED_OPENER(persona);
     setTurns([{ speaker: 'customer', text: opener, time: Date.now() }]);
     speakMaybe(opener);
-  }, [persona, speakMaybe]);
+  }, [persona, scenario, speakMaybe]);
 
   const send = useCallback(async (raw: string) => {
     const text = raw.trim();
@@ -74,21 +102,25 @@ function LocalAIInner({ customerId }: { customerId: string }) {
     setTurns(history);
     salesTurns.current += 1;
     setBusy(true);
+    // the director: the same engine Free Practice uses decides what this salesperson line has earned (empathy, a real question, value)
+    const directed = step(scenario, dialogue.current, text);
+    dialogue.current = directed.state;
     let reply = '';
     try {
       if (llm.engine.engine === 'local-llm') {
-        const { messages } = buildMessages(persona, history, { contextTokens: llm.model.contextTokens, reserveForReply: REPLY_TOKENS + 40 });
+        const { messages } = buildMessages(persona, history, { contextTokens: llm.model.contextTokens, reserveForReply: REPLY_TOKENS + 40 }, buildScenarioSystemPrompt(scenario, directed.state));
         setStreaming('');
         const r = await llm.generate(messages, { maxNewTokens: REPLY_TOKENS, temperature: 0.7, onToken: (p) => setStreaming((s) => s + p) });
         reply = cleanReply(r.text);
       }
     } catch { /* generation failed: the engine flips to scripted via llm.engine; fall through to the scripted reply */ }
-    if (!reply) reply = scriptedReply(persona, text, salesTurns.current);
+    // no model (or it failed): the scripted customer answers from the same scenario, so the industry still shapes the call
+    if (!reply) reply = directed.customerLine || scriptedReply(persona, text, salesTurns.current);
     setStreaming('');
     append({ speaker: 'customer', text: reply, time: Date.now() });
     setBusy(false);
     speakMaybe(reply);
-  }, [busy, turns, llm, persona, voice, append, speakMaybe]);
+  }, [busy, turns, llm, persona, scenario, voice, append, speakMaybe]);
 
   const recognition = useSpeechRecognition({ onFinal: (t) => setInput((cur) => (cur ? `${cur} ${t}` : t)) });
 
@@ -109,9 +141,9 @@ function LocalAIInner({ customerId }: { customerId: string }) {
       } catch { /* fall back */ }
     }
     if (!text) text = scriptedCoaching(sales.map((s) => s.text)).join('\n');
-    setCoach({ metrics, text, engine });
+    setCoach({ metrics, text, engine, objectives: assessObjectives(scenario, dialogue.current), scorecard: scenarioScorecard(scenario, dialogue.current) });
     setCoaching(false);
-  }, [turns, persona, llm, voice, recognition]);
+  }, [turns, persona, llm, voice, recognition, scenario]);
 
   const dtype = llm.caps && llm.report?.device ? dtypeFor(llm.report.device, llm.caps) : null;
   const busyLoading = llm.phase === 'downloading' || llm.phase === 'loading';
@@ -193,9 +225,9 @@ function LocalAIInner({ customerId }: { customerId: string }) {
 
       <section aria-label="Practice setup" className="grid gap-2 sm:grid-cols-3 text-sm">
         <label className="space-y-1"><span>Industry</span>
-          <select className="w-full rounded border border-ss-line2 bg-ss-sunken text-ss-ink [color-scheme:dark] px-2 py-1" value={persona.industry} onChange={(e) => setPersona({ ...persona, industry: e.target.value })}>{INDUSTRIES.map((i) => <option key={i}>{i}</option>)}</select></label>
+          <select className="w-full rounded border border-ss-line2 bg-ss-sunken text-ss-ink [color-scheme:dark] px-2 py-1" value={persona.industryId} onChange={(e) => setPersona(personaFor(e.target.value, persona.objectionId || OBJ_IDS[0], persona.difficulty))}>{IND_IDS.map((id) => <option key={id} value={id}>{getIndustry(id)?.name}</option>)}</select></label>
         <label className="space-y-1"><span>Main objection</span>
-          <select className="w-full rounded border border-ss-line2 bg-ss-sunken text-ss-ink [color-scheme:dark] px-2 py-1" value={persona.objection} onChange={(e) => setPersona({ ...persona, objection: e.target.value })}>{OBJECTIONS.map((o) => <option key={o}>{o}</option>)}</select></label>
+          <select className="w-full rounded border border-ss-line2 bg-ss-sunken text-ss-ink [color-scheme:dark] px-2 py-1" value={persona.objectionId} onChange={(e) => setPersona(personaFor(persona.industryId || IND_IDS[0], e.target.value, persona.difficulty))}>{OBJ_IDS.map((id) => <option key={id} value={id}>{getObjection(id)?.label}</option>)}</select></label>
         <label className="space-y-1"><span>Difficulty</span>
           <select className="w-full rounded border border-ss-line2 bg-ss-sunken text-ss-ink [color-scheme:dark] px-2 py-1" value={persona.difficulty} onChange={(e) => setPersona({ ...persona, difficulty: e.target.value as Difficulty })}><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
       </section>
@@ -239,6 +271,14 @@ function LocalAIInner({ customerId }: { customerId: string }) {
           {coaching && <p>Reviewing your call on this device...</p>}
           {coach?.metrics && <dl className="grid grid-cols-2 gap-x-4 gap-y-0.5 sm:grid-cols-3">{coach.metrics.map(([k, v]) => <div key={k} className="flex justify-between gap-2"><dt className="opacity-70">{k}</dt><dd>{v}</dd></div>)}</dl>}
           {coach && <p className="whitespace-pre-wrap">{coach.text}</p>}
+          {coach && (
+            <div data-testid="local-debrief" className="space-y-2 border-t border-ss-line pt-2">
+              <div className="font-medium">The three objectives</div>
+              <ul className="space-y-1">{coach.objectives.map((o) => <li key={o.id}><span aria-hidden="true" className={o.met ? 'text-ss-good' : 'text-ss-bad'}>{o.met ? '✓' : '✗'}</span> {o.label}<span className="sr-only">{o.met ? ' (achieved)' : ' (not achieved)'}</span><span className="block pl-5 text-xs opacity-70">{o.evidence}</span></li>)}</ul>
+              <dl className="grid grid-cols-1 gap-x-4 gap-y-0.5 sm:grid-cols-2">{coach.scorecard.map((it) => <div key={it.id} className="flex justify-between gap-2"><dt className="opacity-70">{it.label}</dt><dd>{it.score == null ? 'n/a' : `${Math.round(it.score)}/100`}</dd></div>)}</dl>
+              <p className="text-xs opacity-60">Simulated training material: the customer, the budget and the prices are made up for practice.</p>
+            </div>
+          )}
         </section>
       )}
     </div>

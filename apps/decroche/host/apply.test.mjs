@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { plan, apply, PATCHES } from './apply.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -43,6 +43,7 @@ const TOUCHED = [
   'src/Controller/LibraryController.php',
   'src/Controller/OnboardingController.php',
   'src/Team/TeamManager.php',
+  'src/Scenario/SituationDrawer.php',
   'src/Command/InstallCommand.php',
   'src/Form/MissionType.php',
   'src/Mcp/TeamTools.php',
@@ -67,7 +68,7 @@ test('every anchor still matches the vendored upstream tree', () => {
   const result = plan({ target: APP });
   assert.deepEqual(result.errors, [], 'anchors drifted from upstream: update host/apply.mjs');
   assert.equal(result.patches.length, PATCHES.length);
-  assert.equal(result.copies.length, 64, 'overlay file count changed; keep UPSTREAM.md and the Dockerfile in sync');
+  assert.equal(result.copies.length, 66, 'overlay file count changed; keep UPSTREAM.md and the Dockerfile in sync');
 });
 
 test('applying on a copy patches everything, and checking it then passes', () => {
@@ -442,5 +443,26 @@ test('a hosted instance never offers or loads the example company or its demo da
     assert.match(controller, /'example' === \$request->request->getString\('action'\) && '1' !== getenv\('SMARTSALES_HOSTED'\)/);
     const entry = readFileSync(join(APP, 'docker/beam-entrypoint.sh'), 'utf8');
     assert.doesNotMatch(entry, /app:install --demo/, 'the hosted image must never install the example data');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the pod names the studio practice library by its own ids and never drifts from it (25 industries, 12 objections)', async () => {
+  const { INDUSTRIES, OBJECTIONS } = await import(pathToFileURL(join(APP, '../../src/data/smartsales/industries.js')).href);
+  const php = readFileSync(join(APP, 'host/overlay/src/Host/SmartSalesLibrary.php'), 'utf8');
+  const entries = (block) => [...block.matchAll(/^\s+'((?:[^'\\]|\\.)+)' => '((?:[^'\\]|\\.)*)',$/gm)].map((m) => [m[1], m[2].replace(/\\(['\\])/g, '$1')]);
+  const section = (name) => php.slice(php.indexOf(`const array ${name} = [`), php.indexOf('];', php.indexOf(`const array ${name} = [`)));
+  assert.deepEqual(entries(section('INDUSTRIES')), INDUSTRIES.map((i) => [i.id, i.name]), 'SmartSalesLibrary::INDUSTRIES drifted from src/data/smartsales/industries.js');
+  assert.deepEqual(entries(section('OBJECTIONS')), OBJECTIONS.map((o) => [o.id, o.label]), 'SmartSalesLibrary::OBJECTIONS drifted from src/data/smartsales/industries.js');
+  assert.equal(INDUSTRIES.length, 25);
+  assert.equal(OBJECTIONS.length, 12);
+  const context = readFileSync(join(APP, 'host/overlay/src/Host/HostPracticeContext.php'), 'utf8');
+  assert.match(context, /SmartSalesLibrary::industry\(\$value\)/);
+  assert.match(context, /SmartSalesLibrary::objection\(\$value\)/);
+  const dir = fixture();
+  try {
+    const r = plan({ target: dir });
+    assert.deepEqual(r.errors, []);
+    apply({ target: dir });
+    assert.match(readFileSync(join(dir, 'src/Scenario/SituationDrawer.php'), 'utf8'), /\$company->sectors \?: \('1' === getenv\('SMARTSALES_HOSTED'\) \? \\App\\Host\\SmartSalesLibrary::sectors\(\)/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

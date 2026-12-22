@@ -76,9 +76,37 @@ describe('LocalAI', () => {
     expect(screen.getAllByTestId('turn-customer')[1].textContent).toBe('We have no budget.');
     const prompt = generate.mock.calls[0][0];
     expect(prompt[0].role).toBe('system');
-    expect(prompt[0].content).toMatch(/Too expensive/);
+    expect(prompt[0].content).toMatch(/too expensive/i);
     expect(prompt.at(-1)).toEqual({ role: 'user', content: 'Our plan saves you five hours a week.' });
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('offers the 25 industries and 12 objections, and the chosen industry changes what the model is told and what the scripted customer says', async () => {
+    caps.value = supportedCaps;
+    cacheState.cached = true;
+    await mount();
+    const industry = screen.getByLabelText('Industry') as HTMLSelectElement;
+    const objection = screen.getByLabelText('Main objection') as HTMLSelectElement;
+    expect(industry.options.length).toBe(25);
+    expect(objection.options.length).toBe(12);
+    fireEvent.click(await screen.findByText('Load model'));
+    await waitFor(() => expect(screen.getByTestId('engine-status').textContent).toMatch(/on-device AI/));
+
+    const opening: string[] = [];
+    const prompts: string[] = [];
+    for (const id of ['dentists', 'hotels']) {
+      fireEvent.change(industry, { target: { value: id } });
+      fireEvent.click(screen.getByRole('button', { name: /^(Start|Restart) call$/ }));
+      opening.push((await screen.findAllByTestId('turn-customer')).at(-1)!.textContent || '');
+      await say('I understand. What are you doing today to bring in new customers?');
+      prompts.push(generate.mock.calls.at(-1)![0][0].content);
+    }
+    expect(opening[0]).not.toBe(opening[1]);
+    expect(prompts[0]).toMatch(/dental|dentist|patient/i);
+    expect(prompts[1]).toMatch(/hotel|guest|booking|OTA/i);
+    expect(prompts[0]).not.toBe(prompts[1]);
+    // nothing earned yet on the first question of a fresh call beyond what the director allows: the budget is never in the first prompt
+    expect(prompts[1]).toMatch(/Never mention a budget/);
   });
 
   it('declining the consent falls back to scripted practice and downloads nothing', async () => {
@@ -110,6 +138,11 @@ describe('LocalAI', () => {
     await act(async () => { fireEvent.click(screen.getByText('End call and get coaching')); await new Promise((r) => setTimeout(r, 50)); });
     await waitFor(() => expect(screen.getByTestId('coaching').textContent).toMatch(/built-in rules/));
     expect(screen.getByTestId('coaching').textContent).toMatch(/no questions/);
+    const d = screen.getByTestId('local-debrief');
+    expect(d.querySelectorAll('ul > li')).toHaveLength(3);
+    expect(d.textContent).toMatch(/The three objectives/);
+    expect(d.textContent).toMatch(/Discovery/);
+    expect(d.textContent).toMatch(/Simulated training material/);
   });
 
   it('software WebGPU adapter is declined up front: CPU path, q8 weights, no WebGPU attempt', async () => {

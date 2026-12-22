@@ -1,9 +1,10 @@
 import { INDUSTRIES, OBJECTIONS } from '../../../data/smartsales/industries.js';
-import type { Difficulty, Scenario } from './types';
+import { DEALS, FLEXIBILITY } from '../../../data/smartsales/industryDeals.js';
+import type { Deal, Difficulty, Objective, ObjectiveKind, Scenario, Stage } from './types';
 
 interface IndustryRecord {
   id: string; name: string; buyer: string; painPoints: string[]; offer: string;
-  scenario: { context: string; goal: string; openingLine: string; hiddenBrief: { budget: string; decisionMaker: string; realObjection: string; whatGetsYes: string } };
+  scenario: { context: string; goal: string; openingLine: string; difficulty: string; stage: string; hiddenBrief: { budget: string; decisionMaker: string; realObjection: string; whatGetsYes: string } };
   objections: string[];
 }
 interface ObjectionRecord { id: string; label: string; why: string; rebuttal: string; question: string }
@@ -12,6 +13,15 @@ const IND = INDUSTRIES as unknown as IndustryRecord[];
 const OBJ = OBJECTIONS as unknown as ObjectionRecord[];
 
 export const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
+export const STAGES: Stage[] = ['opening', 'discovery', 'presentation', 'objection-handling', 'pricing', 'closing'];
+export const STAGE_LABEL: Record<Stage, string> = { opening: 'Opening the call', discovery: 'Discovery', presentation: 'Presenting the solution', 'objection-handling': 'Handling the objection', pricing: 'Pricing', closing: 'Closing' };
+
+type DealRecord = {
+  pricing: { project: number | null; retainer: number | null; minimum: number; flexibility: 'low' | 'medium' | 'high'; payment: string; contract: string };
+  customer: Omit<Deal['customer'], 'decisionMaker'>;
+};
+const DEAL = DEALS as unknown as Record<string, DealRecord>;
+export const getDealRecord = (industryId: string): DealRecord | null => DEAL[industryId] || null;
 export const industryIds = () => IND.map((i) => i.id);
 export const objectionIds = () => OBJ.map((o) => o.id);
 export const getIndustry = (id: string) => IND.find((i) => i.id === id) || null;
@@ -65,31 +75,31 @@ function realReason(objectionId: string, v: { customerNoun: string; painLower: s
   const p = v.painLower;
   switch (objectionId) {
     case 'too-expensive':
-      return `Honestly, I have never worked out what one new ${c} is worth to us, so any price feels like a gamble. We are already dealing with ${p}.`;
+      return `Honestly, I have never worked out what one new ${c} is worth to us, so any price feels like a gamble. And the truth is that ${p}.`;
     case 'no-budget':
-      return `The money is already committed for the year and I would have to take it from something that is working. ${p} eats most of it.`;
+      return `The money is already committed for the year and I would have to take it from something that is working. The reality is that ${p}.`;
     case 'already-using-another-provider':
-      return `I do not want to rock the boat with the people I use now, even though ${p} has not really improved.`;
+      return `I do not want to rock the boat with the people I use now, even though ${p}.`;
     case 'send-me-information':
-      return `I get pitched all week and never read any of it. I only want to know whether this actually helps with ${p}.`;
+      return `I get pitched all week and never read any of it. I only want to know whether this actually helps, because ${p}.`;
     case 'need-to-think-about-it':
-      return `I am worried about making a call I will have to defend later if it does not work, especially with ${p} already on my plate.`;
+      return `I am worried about making a call I will have to defend later if it does not work, especially when ${p}.`;
     case 'need-to-speak-to-my-partner':
-      return `I am not the only one who signs off, and I do not want to carry something half-explained back to them. ${p} is a sore point for both of us.`;
+      return `I am not the only one who signs off, and I do not want to carry something half-explained back to them. It is a sore point for both of us that ${p}.`;
     case 'no-time':
-      return `I am swamped and the last thing I need is another project eating my week on top of ${p}.`;
+      return `I am swamped and the last thing I need is another project eating my week, especially when ${p}.`;
     case 'bad-previous-experience':
-      return `We got burned before: paid up front, got generic work nobody used. That is why ${p} is still unsolved.`;
+      return `We got burned before: paid up front, got generic work nobody used. It is why we never fixed the fact that ${p}.`;
     case 'concerned-about-results':
-      return `I cannot see a number that proves this brings in more ${c}s. ${p} has been hard to measure for us.`;
+      return `I cannot see a number that proves this brings in more ${c}s. It has been hard to measure anything when ${p}.`;
     case 'interested-but-not-ready':
-      return `There is something we have to sort out first and I do not want to start something I cannot finish. ${p} is part of it.`;
+      return `There is something we have to sort out first and I do not want to start something I cannot finish. It is partly that ${p}.`;
     case 'dont-understand-the-value':
-      return `Nobody has ever shown me how video connects to a ${c} actually picking up the phone. ${p} is what keeps me up.`;
+      return `Nobody has ever shown me how video connects to a ${c} actually picking up the phone. What keeps me up is that ${p}.`;
     case 'can-i-do-this-myself':
-      return `I tried filming things on my phone and it stopped after two weeks. I just never keep it up, and ${p} gets worse.`;
+      return `I tried filming things on my phone and it stopped after two weeks. I just never keep it up, and meanwhile ${p}.`;
     default:
-      return `There is a reason behind this I have not said out loud yet. It is mostly ${p}.`;
+      return `There is a reason behind this I have not said out loud yet. It is mostly that ${p}.`;
   }
 }
 
@@ -102,8 +112,72 @@ function parseBudget(text: string): { min: number | null; max: number | null; la
   return { min, max, label: min === max ? fmt(min) : `${fmt(min)} to ${fmt(max)}` };
 }
 
-const lowerFirst = (s: string) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+// Keep acronyms and brand names intact ("OTA commissions", "EV charger", "Instagram is..."): only an ordinary first word is lowercased.
+const KEEP_CASE = /^(?:[A-Z]{2,}\b|Instagram|Google|Facebook|TikTok|Yelp|Zillow|Airbnb|Invisalign)/;
+const lowerFirst = (s: string) => (s && !KEEP_CASE.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 const stripDot = (s: string) => s.replace(/[.\s]+$/g, '');
+
+/** The structured deal for one industry: the data file's pricing and motivations, plus the hidden budget the library already holds. */
+export function buildDeal(industry: IndustryRecord, budget: { min: number | null; max: number | null }): Deal {
+  const rec = DEAL[industry.id];
+  if (!rec) throw new Error(`No deal data for industry: ${industry.id}`);
+  const flex = (FLEXIBILITY as Record<string, number>)[rec.pricing.flexibility] ?? 0;
+  return {
+    simulated: true,
+    pricing: {
+      ...rec.pricing,
+      budgetMin: budget.min,
+      budgetMax: budget.max,
+      ceiling: budget.max == null ? null : Math.round(budget.max * (1 + flex)),
+    },
+    customer: { ...rec.customer, decisionMaker: industry.scenario.hiddenBrief.decisionMaker },
+  };
+}
+
+const COMMIT_LABEL: Record<Stage, string> = {
+  opening: 'Secure a next conversation',
+  discovery: 'Agree a follow-up meeting',
+  presentation: 'Agree a sample review or a pilot',
+  'objection-handling': 'Move to a clear next step',
+  pricing: 'Agree a price and a next step',
+  closing: 'Secure the commitment',
+};
+/** Which three objectives each stage practises. The three are always distinct, and the last is always the commitment. */
+const STAGE_OBJECTIVES: Record<Stage, [ObjectiveKind, ObjectiveKind, ObjectiveKind]> = {
+  opening: ['rapport', 'discover', 'commit'],
+  discovery: ['discover', 'authority', 'commit'],
+  presentation: ['value', 'proof', 'commit'],
+  'objection-handling': ['rapport', 'value', 'commit'],
+  pricing: ['value', 'budget', 'commit'],
+  closing: ['confirm', 'terms', 'commit'],
+};
+
+export function buildObjectives(stage: Stage, objectionLabel: string, deal: Deal, offerShort: string): [Objective, Objective, Objective] {
+  const make = (id: ObjectiveKind): Objective => {
+    switch (id) {
+      case 'rapport':
+        return { id, label: 'Show you understood before you pitched', measure: 'Acknowledge the customer, then ask at least one question about their business.' };
+      case 'discover':
+        return { id, label: `Discover the real reason behind "${objectionLabel.replace(/[.\s]+$/, '')}"`, measure: 'Ask at least two discovery questions and uncover what is really holding them back.' };
+      case 'authority':
+        return { id, label: 'Find out who decides', measure: 'Ask who makes or signs off the decision, and listen to the answer.' };
+      case 'value':
+        return { id, label: `Connect the offer to their problem: ${deal.customer.problem.replace(/[.\s]+$/, '').toLowerCase()}`, measure: `Present the value of ${offerShort.toLowerCase()} at least twice, in terms of their own problem or the result they want.` };
+      case 'proof':
+        return { id, label: 'Offer proof they can check', measure: 'Offer a sample, an example, a pilot or a reference made from their own material.' };
+      case 'budget':
+        return { id, label: 'Quote a price this business could approve', measure: 'State a price after showing value, without being told the budget first, and be ready to negotiate.' };
+      case 'terms':
+        return { id, label: 'Agree how it is paid for and committed', measure: 'Name the payment and contract terms (a pilot, month to month, an invoice) and check they suit the customer.' };
+      case 'confirm':
+        return { id, label: 'Confirm what must be true for a yes', measure: 'Check the customer\'s conditions out loud before you ask for the commitment.' };
+      default:
+        return { id: 'commit', label: COMMIT_LABEL[stage], measure: stage === 'closing' ? 'End the call with the commitment booked.' : 'End the call with a booked step or a follow-up agreed.' };
+    }
+  };
+  const [a, b, c] = STAGE_OBJECTIVES[stage];
+  return [make(a), make(b), make(c)];
+}
 
 const TUNING: Record<Difficulty, { mood: number; book: number; follow: number; turns: number }> = {
   easy: { mood: 55, book: 58, follow: 42, turns: 8 },
@@ -111,7 +185,7 @@ const TUNING: Record<Difficulty, { mood: number; book: number; follow: number; t
   hard: { mood: 35, book: 78, follow: 58, turns: 9 },
 };
 
-export function buildScenario(input: { industryId: string; objectionId: string; difficulty: Difficulty; businessName?: string }): Scenario {
+export function buildScenario(input: { industryId: string; objectionId: string; difficulty: Difficulty; businessName?: string; stage?: Stage }): Scenario {
   const industry = getIndustry(input.industryId);
   const objection = getObjection(input.objectionId);
   if (!industry) throw new Error(`Unknown industry: ${input.industryId}`);
@@ -126,6 +200,8 @@ export function buildScenario(input: { industryId: string; objectionId: string; 
   const painLower = stripDot(lowerFirst(industry.painPoints[(seed >>> 3) % industry.painPoints.length]));
   const t = TUNING[difficulty];
   const offerShort = stripDot(industry.offer.split('.')[0]);
+  const stage: Stage = STAGES.includes(input.stage as Stage) ? (input.stage as Stage) : STAGES.includes(industry.scenario.stage as Stage) ? (industry.scenario.stage as Stage) : 'discovery';
+  const deal = buildDeal(industry, { min: budget.min, max: budget.max });
   const v = { customerNoun: noun.customer, painLower };
   const brief = industry.scenario.hiddenBrief;
   const opener =
@@ -138,6 +214,9 @@ export function buildScenario(input: { industryId: string; objectionId: string; 
     industryName: industry.name,
     objectionId: objection.id,
     difficulty,
+    stage,
+    deal,
+    objectives: buildObjectives(stage, objection.label, deal, offerShort),
     persona: {
       name: `${first} ${last}`,
       role: stripDot(industry.buyer.split('.')[0].replace(/^The /, '').replace(/, who .*$/, '')).replace(/^./, (c) => c.toUpperCase()),
@@ -146,6 +225,7 @@ export function buildScenario(input: { industryId: string; objectionId: string; 
     briefing: { context: industry.scenario.context, goal: industry.scenario.goal, offer: industry.offer },
     hidden: {
       budgetText: brief.budget,
+      decisionMaker: brief.decisionMaker,
       budgetMin: budget.min,
       budgetMax: budget.max,
       motivation: brief.whatGetsYes,

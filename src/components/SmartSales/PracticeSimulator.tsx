@@ -5,7 +5,7 @@
  * branching dialogue engine (src/lib/smartsales/scenarios), so there is no network and no AI.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { startState, step, moodLabel, getObjection } from '../../lib/smartsales/scenarios';
+import { startState, step, moodLabel, getObjection, STAGE_LABEL } from '../../lib/smartsales/scenarios';
 import type { DialogueState, Scenario } from '../../lib/smartsales/scenarios';
 import type { SessionTurn } from './CoachingEngine';
 import { useVoice } from './VoiceProvider';
@@ -129,7 +129,14 @@ export function PracticeSimulator({ scenario, onFinish, onCancel, voiceOn, onVoi
         <summary className="cursor-pointer font-semibold text-ss-ink">Your brief</summary>
         <p className="mt-2 text-ss-ink2"><span className="font-semibold text-ss-ink">Situation:</span> {scenario.briefing.context}</p>
         <p className="mt-1 text-ss-ink2"><span className="font-semibold text-ss-ink">Your goal:</span> {scenario.briefing.goal}</p>
-        <p className="mt-2 text-xs text-ss-ink3">Simulated customer. Not a real business.</p>
+        <p className="mt-2"><span className="font-semibold text-ss-ink">Stage:</span> <span className="text-ss-ink2">{STAGE_LABEL[scenario.stage]}</span></p>
+        <div className="mt-2" data-testid="objectives">
+          <p className="font-semibold text-ss-ink">Three things to achieve on this call</p>
+          <ol className="mt-1 list-decimal space-y-1 pl-5 text-ss-ink2">
+            {scenario.objectives.map((o) => <li key={o.id}><span className="font-medium text-ss-ink">{o.label}</span><span className="block text-xs text-ss-ink3">{o.measure}</span></li>)}
+          </ol>
+        </div>
+        <p className="mt-2 text-xs text-ss-ink3">Simulated training material. The customer, the budget and the prices are made up for practice. Not a real business.</p>
       </details>
 
       <div className="flex flex-col gap-1" data-testid="mood">

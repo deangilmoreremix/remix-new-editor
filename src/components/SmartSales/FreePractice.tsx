@@ -8,7 +8,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { SmartSalesPreferences } from '../../lib/smartsales/preferences';
 import { INDUSTRIES, OBJECTIONS } from '../../data/smartsales/industries.js';
 import { LESSONS } from '../../data/smartsales/lessons.js';
-import { buildScenario, scoreOutcome, DIFFICULTIES, getIndustry, getObjection } from '../../lib/smartsales/scenarios';
+import { buildScenario, scoreOutcome, scenarioScorecard, assessObjectives, DIFFICULTIES, getIndustry, getObjection, STAGE_LABEL } from '../../lib/smartsales/scenarios';
 import type { Difficulty, Scenario } from '../../lib/smartsales/scenarios';
 import { METRIC_IDS, formatTime, type CoachingReport } from './CoachingEngine';
 import { PracticeSimulator, type SimulatorResult } from './PracticeSimulator';
@@ -120,6 +120,8 @@ function FreePracticeInner({ customerId, context, preferences, onOpenProgress, o
       id: sessionId.current, startedAt: result.startedAt, mode: 'free', industryId: scenario.industryId, industryName: scenario.industryName,
       objectionId: scenario.objectionId, difficulty: scenario.difficulty, lessonId, businessName: scenario.persona.businessName,
       customerName: scenario.persona.name, outcome: result.state.outcome || 'lost',
+      // Optional, so sessions saved before the objectives existed still load.
+      stage: scenario.stage, objectivesMet: assessObjectives(scenario, result.state).filter((o) => o.met).length, objectivesTotal: scenario.objectives.length,
     };
     const coach = { customerName: scenario.persona.name, businessName: scenario.persona.businessName, script: lesson?.script, evaluation: lesson?.evaluation };
     if (storage) {
@@ -255,12 +257,21 @@ function Criterion({ label, score, basis, feedback, evidence }: { label: string;
   );
 }
 
+
+function dealPrices(s: Scenario): string {
+  const p = s.deal.pricing, m = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+  const offer = [p.project != null ? `${m(p.project)} project` : '', p.retainer != null ? `${m(p.retainer)} a month` : ''].filter(Boolean).join(' or ');
+  return `${offer || 'No price set'}. Lowest worth taking: ${m(p.minimum)}. ${p.payment} ${p.contract} (training figures, not real pricing.)`;
+}
+
 function Report({ finished, scenario, onAgain, onSetup }: { finished: Finished; scenario: Scenario; onAgain: () => void; onSetup: () => void }) {
   const { report, result, score, reasons } = finished;
   const o = result.state.outcome;
   const outcomeLabel = o === 'booked' ? 'Appointment booked' : o === 'followup' ? 'Follow-up agreed' : 'Call lost';
   const tone = scoreTone(score);
   const bar = score >= 75 ? 'bg-ss-good' : score >= 50 ? 'bg-ss-warn' : 'bg-ss-bad';
+  const objectives = useMemo(() => assessObjectives(scenario, result.state), [scenario, result.state]);
+  const scorecard = useMemo(() => scenarioScorecard(scenario, result.state), [scenario, result.state]);
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-8 p-4 text-ss-ink sm:p-8 lg:px-12 lg:py-12">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
@@ -288,6 +299,32 @@ function Report({ finished, scenario, onAgain, onSetup }: { finished: Finished; 
           <p role="status" className={`mt-5 text-sm ${finished.saved ? 'text-ss-good' : 'text-ss-warn'}`}>{finished.saved ? 'Saved to this device. Find it under Progress.' : finished.saveError}</p>
         </div>
       </section>
+      <section aria-label="Scenario objectives and scorecard" className="ss-card grid grid-cols-1 gap-8 p-6 sm:p-8 lg:grid-cols-2" data-testid="scenario-debrief">
+        <div className="min-w-0">
+          <h3 className="ss-display text-xl font-bold">The three objectives</h3>
+          <p className="mt-1 text-sm text-ss-ink3">{STAGE_LABEL[scenario.stage]}. Each is judged on its own, from what you said.</p>
+          <ul className="mt-3 flex flex-col gap-3">
+            {objectives.map((o) => (
+              <li key={o.id} className="min-w-0 text-[15px]">
+                <p className="flex items-start gap-2 font-semibold text-ss-ink"><span aria-hidden="true" className={o.met ? 'text-ss-good' : 'text-ss-bad'}>{o.met ? '✓' : '✗'}</span><span className="min-w-0 break-words">{o.label}<span className="sr-only">{o.met ? ' (achieved)' : ' (not achieved)'}</span></span></p>
+                <p className="ml-6 break-words text-ss-ink2">{o.evidence}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="min-w-0">
+          <h3 className="ss-display text-xl font-bold">Scorecard</h3>
+          <ul className="mt-3 flex flex-col gap-2">
+            {scorecard.map((it) => (
+              <li key={it.id} className="min-w-0 text-[15px]">
+                <div className="flex items-baseline justify-between gap-3"><span className="font-semibold text-ss-ink">{it.label}</span><span className="ss-mono text-sm text-ss-ink2">{it.score == null ? 'n/a' : `${Math.round(it.score)}/100`}</span></div>
+                <p className="break-words text-xs text-ss-ink3">{it.evidence}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="text-xs text-ss-ink3 lg:col-span-2">Simulated training material: the customer, the budget, the prices and the reactions are made up for practice. They are not real business data and not a promise of results.</p>
+      </section>
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[3fr_2fr] lg:gap-12">
         <section aria-label="Skill scores" className="min-w-0">
           <div className="flex items-baseline justify-between gap-3 border-b border-ss-line pb-4">
@@ -306,7 +343,12 @@ function Report({ finished, scenario, onAgain, onSetup }: { finished: Finished; 
               <div><dt className="font-semibold text-ss-ink">They said</dt><dd>{scenario.hidden.statedObjection}</dd></div>
               <div><dt className="font-semibold text-ss-ink">The real reason</dt><dd>{scenario.hidden.realReason}</dd></div>
               <div><dt className="font-semibold text-ss-ink">Budget they would approve</dt><dd>{scenario.hidden.budgetText}</dd></div>
+              <div><dt className="font-semibold text-ss-ink">Who signs off</dt><dd>{scenario.hidden.decisionMaker}</dd></div>
               <div><dt className="font-semibold text-ss-ink">What gets a yes</dt><dd>{scenario.hidden.whatGetsYes}</dd></div>
+              <div><dt className="font-semibold text-ss-ink">Simulated prices</dt><dd>{dealPrices(scenario)}</dd></div>
+              <div><dt className="font-semibold text-ss-ink">What they wanted</dt><dd>{scenario.deal.customer.outcome}</dd></div>
+              <div><dt className="font-semibold text-ss-ink">Their earlier experience</dt><dd>{scenario.deal.customer.history}</dd></div>
+              <div><dt className="font-semibold text-ss-ink">What would make them say yes</dt><dd>{scenario.deal.customer.conditions.join(' ')}</dd></div>
             </dl>
           </section>
           {report.strengths.length || report.improvements.length ? (

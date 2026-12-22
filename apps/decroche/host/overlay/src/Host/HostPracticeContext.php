@@ -258,8 +258,18 @@ final readonly class HostPracticeContext
     private function label(string $key): ?string
     {
         $value = $this->values[$key] ?? null;
+        if (null === $value) {
+            return null;
+        }
+        // The studio's practice library ids resolve to its own names ("Dentists", "It's too expensive for us."); an id the library
+        // does not know keeps the plain slug label, as before.
+        $known = match ($key) {
+            'industryId' => SmartSalesLibrary::industry($value),
+            'objectionId' => SmartSalesLibrary::objection($value),
+            default => null,
+        };
 
-        return null !== $value ? trim((string) preg_replace('/[-_]+/', ' ', $value)) : null;
+        return $known ?? trim((string) preg_replace('/[-_]+/', ' ', $value));
     }
 
     /**

@@ -161,6 +161,28 @@ describe('FreePractice', () => {
     vi.unstubAllGlobals();
   });
 
+  it('shows the three objectives before the call and judges each one, with the nine-point scorecard, in the debrief', async () => {
+    render(<FreePractice customerId="user_A" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Start call' }));
+    const brief = screen.getByText('Your brief').closest('details')!;
+    const listed = within(within(brief).getByTestId('objectives')).getAllByRole('listitem');
+    expect(listed).toHaveLength(3);
+    expect(brief.textContent).toMatch(/Simulated training material/);
+    expect(brief.textContent).toMatch(/Stage:/);
+    // The hidden budget and the hidden reason must not be in the brief.
+    expect(brief.textContent).not.toMatch(/\$\d{1,3},\d{3}\s*(a|per) month budget/i);
+    REPLIES.forEach(say);
+    fireEvent.click(await screen.findByRole('button', { name: 'See my coaching report' }));
+    const debrief = await screen.findByTestId('scenario-debrief');
+    expect(within(debrief).getByRole('heading', { name: 'The three objectives' })).toBeTruthy();
+    expect(within(debrief).getAllByText(/\((achieved|not achieved)\)/)).toHaveLength(3);
+    const labels = ['Discovery', 'Listening', 'Business problem', 'Value presentation', 'Pricing', 'Objection handling', 'Negotiation', 'Closing', 'The three objectives'];
+    labels.forEach((l) => expect(within(debrief).getAllByText((t) => t.toLowerCase().startsWith(l.toLowerCase().split(' ')[0])).length).toBeGreaterThan(0));
+    expect(within(debrief).getByRole('heading', { name: 'Scorecard' })).toBeTruthy();
+    expect(debrief.textContent).toMatch(/Simulated training material/);
+    expect(screen.getByText('Simulated prices')).toBeTruthy();
+  });
+
   it('a pushy rep loses the call', async () => {
     render(<FreePractice customerId="user_A" />);
     fireEvent.click(screen.getByRole('button', { name: 'Start call' }));

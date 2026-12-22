@@ -348,6 +348,15 @@ export const PATCHES = [
     why: 'no public manager registration on a hosted instance',
   },
   {
+    id: 'situation-drawer-library-sectors',
+    file: 'src/Scenario/SituationDrawer.php',
+    find: `        $sectors = $company->sectors ?: ['business services'];`,
+    replace: `        // Hosted SmartSales AI: until the customer's own offer sheet names client sectors, scenarios are dressed in the practice library's
+        // 25 industries (App\\Host\\SmartSalesLibrary), not in "business services".
+        $sectors = $company->sectors ?: ('1' === getenv('SMARTSALES_HOSTED') ? \\App\\Host\\SmartSalesLibrary::sectors() : ['business services']);`,
+    why: 'the hosted scenario writer uses the studio library industries as its default client sectors',
+  },
+  {
     id: 'onboarding-no-example-company',
     file: 'src/Controller/OnboardingController.php',
     find: `            // The example company: no analysis, its offer, situations and library are loaded at once.

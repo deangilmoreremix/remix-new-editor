@@ -2,13 +2,13 @@
 import type { ChatMessage } from './protocol';
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
-export interface Persona { industry: string; objection: string; difficulty: Difficulty; customerName?: string }
+export interface Persona { industry: string; objection: string; difficulty: Difficulty; customerName?: string; industryId?: string; objectionId?: string }
 export interface Turn { speaker: 'customer' | 'salesperson'; text: string; time: number }
 
 export const INDUSTRIES = ['Software (SaaS)', 'Real estate', 'Insurance', 'Home services', 'Fitness & wellness', 'Marketing agency'] as const;
 export const OBJECTIONS = ['Too expensive', 'Not the right time', 'Happy with my current provider', 'I need to talk to my partner', 'I do not trust sales calls', 'Send me an email instead'] as const;
 
-const TONE: Record<Difficulty, string> = {
+export const TONE: Record<Difficulty, string> = {
   easy: 'You are friendly and open-minded; a good answer convinces you quickly.',
   medium: 'You are polite but skeptical; you need a clear benefit and one good answer before softening.',
   hard: 'You are busy, blunt and skeptical; you push back repeatedly and only soften for a specific, relevant, well-asked question.',
@@ -33,8 +33,8 @@ export interface ContextOptions { contextTokens: number; reserveForReply: number
  * System prompt + the most recent turns that fit the token budget (oldest dropped first, the latest salesperson turn is always kept).
  * Customer turns map to the assistant role, salesperson turns to the user role.
  */
-export function buildMessages(persona: Persona, history: Turn[], o: ContextOptions): { messages: ChatMessage[]; dropped: number; tokens: number } {
-  const system: ChatMessage = { role: 'system', content: buildSystemPrompt(persona) };
+export function buildMessages(persona: Persona, history: Turn[], o: ContextOptions, systemPrompt?: string): { messages: ChatMessage[]; dropped: number; tokens: number } {
+  const system: ChatMessage = { role: 'system', content: systemPrompt ?? buildSystemPrompt(persona) };
   const budget = Math.max(64, o.contextTokens - o.reserveForReply - estimateTokens(system.content));
   const turns = history.slice(-(o.maxTurns ?? 12));
   const kept: ChatMessage[] = [];
