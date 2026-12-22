@@ -4,7 +4,7 @@ import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { ColorField } from './editor/ColorField'
 import { Tip } from './editor/Tip'
 import { C, chipStyle, hintStyle, labelStyle, panelStyle, secondaryButtonStyle, softPanelStyle } from './tokens'
-import { DEFAULT_LIGHT_LEAK, LIGHT_LEAK_ENGINES, LOOK_PRESETS, NEUTRAL_LOOK, applyLookPreset, isNeutralLook, type LookSettings } from '../preview/effects'
+import { DEFAULT_LIGHT_LEAK, LIGHT_LEAK_ENGINES, STYLIZE_KINDS, LOOK_PRESETS, NEUTRAL_LOOK, applyLookPreset, isNeutralLook, type LookSettings } from '../preview/effects'
 import type { PreviewInputProps } from '../preview/types'
 
 /**
@@ -91,6 +91,19 @@ export function LookPanel({ inputProps }: { inputProps: PreviewInputProps }): Re
             <Tip id="lookBlur" side="top"><div style={labelStyle}>Soften</div></Tip>
             {slider('look-blur', 'Blur', look.blur, 0, 20, 0.5, (v) => set({ blur: v }))}
             {slider('look-grain', 'Film grain', look.grain ?? 0, 0, 1, 0.01, (v) => set({ grain: v || undefined }))}
+          </div>
+
+          <div>
+            <div style={labelStyle}>Stylize</div>
+            <label style={{ fontSize: 11, color: C.muted, display: 'flex', alignItems: 'center', gap: 6 }}>
+              Effect
+              <select data-testid="look-stylize-kind" aria-label="Stylize effect" value={look.stylize?.kind ?? 'none'} onChange={(e) => set({ stylize: e.target.value === 'none' ? undefined : { kind: e.target.value as NonNullable<LookSettings['stylize']>['kind'], amount: look.stylize?.amount ?? 0.5 } })} style={{ ...softPanelStyle, color: C.text, fontSize: 11, padding: '4px 6px' }}>
+                <option value="none">None</option>
+                {STYLIZE_KINDS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+              </select>
+            </label>
+            {look.stylize && slider('look-stylize-amount', 'Effect strength', look.stylize.amount, 0.05, 1, 0.05, (v) => set({ stylize: { kind: look.stylize!.kind, amount: v } }))}
+            {look.stylize && <p style={{ ...hintStyle, margin: '4px 0 0' }}>Drawn on the video picture itself (not on your text and logos). Needs a browser with WebGL 2, like the download does.</p>}
           </div>
 
           <div>

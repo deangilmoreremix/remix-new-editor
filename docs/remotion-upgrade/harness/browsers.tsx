@@ -7,6 +7,8 @@ import './fx-main'
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { Player } from '@remotion/player'
+import { PersonalizationPlayer } from '../../../src/features/personalization/shared/personalization/preview/PersonalizationPlayer'
+import { previewPlayerRef } from '../../../src/features/personalization/shared/personalization/preview/PreviewControls'
 import { buildFx } from './fx-main'
 import { PersonalizationComposition } from '../../../src/features/personalization/shared/personalization/preview/PersonalizationComposition'
 import { totalDurationInFrames } from '../../../src/features/personalization/shared/personalization/preview/presets'
@@ -71,7 +73,12 @@ w.__mountLive = (spec: unknown) => new Promise<void>((resolve) => {
   liveRoot = createRoot(el)
   const ref = React.createRef<import('@remotion/player').PlayerRef>()
   w.__playerRef = ref
-  liveRoot.render(<Player ref={ref} component={PersonalizationComposition as never} inputProps={props as never} compositionWidth={st.width} compositionHeight={st.height} fps={st.fps} durationInFrames={totalDurationInFrames(st)} controls style={{ width: 640, aspectRatio: `${st.width}/${st.height}` }} acknowledgeRemotionLicense />)
+  w.__pev = [] as unknown[]
+  setTimeout(() => { const r = (w.__playerRef as React.RefObject<import('@remotion/player').PlayerRef>).current; if (r) for (const n of ['waiting', 'resume', 'play', 'pause', 'seeked'] as const) r.addEventListener(n as never, (() => (w.__pev as unknown[]).push([n, Math.round(performance.now()), r.getCurrentFrame()])) as never) }, 100)
+  if (new URLSearchParams(location.search).has('product')) {
+    w.__playerRef = previewPlayerRef
+    liveRoot.render(<div style={{ width: 640, height: 360 }}><PersonalizationPlayer inputProps={props as never} muted={false} loop={false} /></div>)
+  } else liveRoot.render(<Player ref={ref} component={PersonalizationComposition as never} inputProps={props as never} compositionWidth={st.width} compositionHeight={st.height} fps={st.fps} durationInFrames={totalDurationInFrames(st)} controls style={{ width: 640, aspectRatio: `${st.width}/${st.height}` }} acknowledgeRemotionLicense />)
   setTimeout(resolve, 2500)
 })
 w.__playerState = () => { const r = (w.__playerRef as React.RefObject<import('@remotion/player').PlayerRef>)?.current; return r ? { playing: r.isPlaying(), frame: r.getCurrentFrame() } : null }

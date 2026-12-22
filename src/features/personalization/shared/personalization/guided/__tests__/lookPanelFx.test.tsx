@@ -51,3 +51,21 @@ describe('LookPanel: hue, grayscale, sepia, grain and light leak', () => {
     expect(last(update).lightLeak).toBeUndefined()
   })
 })
+
+describe('LookPanel: stylize (RGB split, scanlines, pixelate)', () => {
+  it('picks an effect with a default strength, edits the strength and turns it off', () => {
+    const update = setup()
+    expect(screen.queryByTestId('look-stylize-amount')).toBeNull()
+    fireEvent.change(screen.getByTestId('look-stylize-kind'), { target: { value: 'scanlines' } })
+    expect(last(update).stylize).toEqual({ kind: 'scanlines', amount: 0.5 })
+  })
+  it('edits an existing stylize and removes it with None', () => {
+    const update = setup({ exposure: 0, contrast: 1, saturation: 1, temperature: 0, tint: 0, blur: 0, vignette: 0, stylize: { kind: 'rgb-split', amount: 0.3 } })
+    fireEvent.change(screen.getByTestId('look-stylize-amount'), { target: { value: '0.9' } })
+    expect(last(update).stylize).toEqual({ kind: 'rgb-split', amount: 0.9 })
+    fireEvent.change(screen.getByTestId('look-stylize-kind'), { target: { value: 'pixelate' } })
+    expect(last(update).stylize).toEqual({ kind: 'pixelate', amount: 0.3 })
+    fireEvent.change(screen.getByTestId('look-stylize-kind'), { target: { value: 'none' } })
+    expect(last(update).stylize).toBeUndefined()
+  })
+})

@@ -44,7 +44,13 @@ EXPORT_ONLY = not os.path.exists(f'{D}/live-recording.wav')  # a browser run wit
 rec = exp_ if EXPORT_ONLY else load(f'{D}/live-recording.wav')
 res = {}
 # alignment: the voiceover file starts with a 2 kHz pip and the voiceover starts at 3.000 s of the video
-t_vo_rec = onset(rec, 2000, 0.05); t_vo_exp = onset(exp_, 2000, 0.05)
+def vo_onset(x):
+    t = onset(x, 2000, 0.05)
+    if t is not None: return t
+    # the 40 ms sync pip was lost (the voice-over started a little late): align on the 400 Hz carrier, which starts 0.1 s into the file (amplitude AM'd, so a low threshold)
+    t4 = onset(x, 400, 0.03, start=2.0)
+    return None if t4 is None else t4 - 0.1
+t_vo_rec = vo_onset(rec); t_vo_exp = vo_onset(exp_)
 t0_rec = t_vo_rec - 3.0; t0_exp = t_vo_exp - 3.0
 res['alignment'] = {'voiceover pip onset in recording (s)': t_vo_rec, 'implied video t=0 in recording (s)': t0_rec, 'pip onset in export (s)': t_vo_exp, 'export offset vs 3.000 (ms)': (t_vo_exp - 3.0) * 1000}
 # the first audible music sample: fade starts at gain 0, so use 1000 Hz amp > 0.01
@@ -67,6 +73,18 @@ mm = (times > 0.1) & (times < 9.95)
 vm = (times >= 3.2) & (times <= 5.8)
 res['music amplitude vs expected (0.1 s windows, full scale 0.4)'] = {'live': stats(live_m, expect_m, mm), 'export': stats(exp_m, expect_m, mm), 'live vs export': stats(live_m, exp_m, mm)}
 res['voiceover 400 Hz amplitude vs expected (3.2-5.8 s)'] = {'live': stats(live_v, expect_v, vm), 'export': stats(exp_v, expect_v, vm), 'live vs export': stats(live_v, exp_v, vm)}
+_d = np.abs(live_m - expect_m); _d[~mm] = 0
+res['live music: 5 largest errors (t s, expected, live)'] = [[round(float(times[i]), 2), round(float(expect_m[i]), 3), round(float(live_m[i]), 3)] for i in np.argsort(-_d)[:5]]
+# dropouts: runs of silence (10 ms RMS < 0.002) while the music should be audible (gain > 0.05) - an audible click/gap that window averages hide
+def dropouts(x, t0):
+    out = []; run = None
+    for k in range(int(0.2 * 100), int(9.8 * 100)):
+        i = int((t0 + k / 100) * SR); r = float(np.sqrt(np.mean(x[i:i + int(0.01 * SR)] ** 2)))
+        if gm[min(int(k / 100 * FPS), len(gm) - 1)] > 0.05 and r < 0.002:
+            run = [k / 100, k / 100 + 0.01] if run is None else [run[0], k / 100 + 0.01]
+        elif run: out.append(run); run = None
+    return [[round(a, 2), round(b - a, 2)] for a, b in out]
+res['dropouts (start s, length s) while music should be audible'] = {'live': dropouts(rec, t0_rec), 'export': dropouts(exp_, t0_exp)}
 res['correlation music live/export/expected'] = {'live~expected': float(np.corrcoef(live_m[mm], expect_m[mm])[0, 1]), 'export~expected': float(np.corrcoef(exp_m[mm], expect_m[mm])[0, 1])}
 
 # loop passes: dominant tone per window (1000 vs 1500) must flip at 2, 4, 6, 8 s

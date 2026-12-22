@@ -23,11 +23,20 @@ fs.writeFileSync(`${outDir}/spec.json`, JSON.stringify(spec, null, 1))
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? '/opt/pw-browsers/chromium', headless: false, args: ['--no-sandbox'] })
 const page = await browser.newPage({ viewport: { width: 900, height: 700 } })
 page.on('pageerror', (e) => console.log('pageerror', e.message.slice(0, 200)))
+if (process.env.AUDIO_TRACE) await page.addInitScript(() => {
+  // Diagnostic: log every gain-value write and every source-node start against the AudioContext clock (the raw data behind the ramp-lag diagnosis).
+  window.__tr = []; let ctx = null; const t = () => (ctx ? ctx.currentTime : -1)
+  const AC = window.AudioContext; window.AudioContext = function (...a) { ctx = new AC(...a); window.__ctx = ctx; return ctx }; window.AudioContext.prototype = AC.prototype
+  const d = Object.getOwnPropertyDescriptor(AudioParam.prototype, 'value')
+  Object.defineProperty(AudioParam.prototype, 'value', { get: d.get, set(v) { window.__tr.push(['g', performance.now(), t(), v]); d.set.call(this, v) } })
+  const st = AudioBufferSourceNode.prototype.start
+  AudioBufferSourceNode.prototype.start = function (when, off, dur) { window.__tr.push(['s', performance.now(), t(), when, off, dur, this.buffer && this.buffer.duration]); return st.call(this, when, off, dur) }
+})
 await page.route('**/__a/**', (route) => {
   const f = path.join(audioDir, decodeURIComponent(new URL(route.request().url()).pathname.replace('/__a/', '')))
   return route.fulfill({ status: 200, body: fs.readFileSync(f), headers: { 'content-type': 'audio/wav', 'access-control-allow-origin': '*', 'accept-ranges': 'none' } })
 })
-await page.goto(`http://127.0.0.1:${process.env.PORT ?? 5341}/browsers.html`, { waitUntil: 'load' })
+await page.goto(`http://127.0.0.1:${process.env.PORT ?? 5341}/browsers.html${process.env.PRODUCT ? "?product=1" : ""}`, { waitUntil: 'load' })
 await page.waitForFunction(() => window.__ready === true && window.__probeReady === true)
 fs.writeFileSync(`${outDir}/gains.json`, JSON.stringify(await page.evaluate((s) => window.__gains(s), spec)))
 await page.evaluate((s) => window.__mountLive(s), spec)
@@ -35,7 +44,7 @@ await page.evaluate(() => { window.__samples = []; const t0 = performance.now();
 
 const rec = spawn('parec', ['-d', `${sink}.monitor`, '--rate=48000', '--format=s16le', '--channels=2', '--file-format=wav', `${outDir}/live-recording.wav`], { stdio: 'inherit' })
 await new Promise((r) => setTimeout(r, 1500))   // recording is running (silence) before Play
-const btn = page.locator('[aria-label="Play video"], [aria-label="Play"], button[title*="Play" i]').first()
+const btn = page.locator('[aria-label="Play video"], [aria-label="Play preview"], [aria-label="Play"], button[title*="Play" i]').first()
 const box = await btn.boundingBox().catch(() => null)
 console.log('play button box', JSON.stringify(box))
 const tClick = Date.now()
@@ -49,6 +58,8 @@ for (let i = 0; i < 150; i++) {
 await new Promise((r) => setTimeout(r, 1200))
 rec.kill('SIGINT')
 await new Promise((r) => rec.on('exit', r))
+if (process.env.AUDIO_TRACE) fs.writeFileSync(`${outDir}/trace.json`, JSON.stringify(await page.evaluate(() => window.__tr)))
+if (process.env.AUDIO_TRACE) fs.writeFileSync(`${outDir}/pev.json`, JSON.stringify(await page.evaluate(() => window.__pev)))
 const samples = await page.evaluate(() => { clearInterval(window.__iv); return window.__samples })
 fs.writeFileSync(`${outDir}/player-samples.json`, JSON.stringify({ clickAtMs: tClick, samples }))
 console.log('player samples', samples.length, 'last', JSON.stringify(samples.at(-1)), 'live wallclock s', ((Date.now() - tClick) / 1000).toFixed(1))

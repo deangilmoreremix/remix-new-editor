@@ -1,0 +1,163 @@
+[
+ {
+  "id": "mixed-rtl-static@90",
+  "base": "mixed-rtl-static",
+  "frame": 90,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": "svg-stroke",
+  "svgTexts": 2,
+  "opMin": null,
+  "opMax": null,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": {
+   "color": "#ff0000",
+   "width": 0.06
+  },
+  "gradient": false
+ },
+ {
+  "id": "mixed-ltr-static@90",
+  "base": "mixed-ltr-static",
+  "frame": 90,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": "svg-stroke",
+  "svgTexts": 3,
+  "opMin": null,
+  "opMax": null,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": {
+   "color": "#ff0000",
+   "width": 0.06
+  },
+  "gradient": false
+ },
+ {
+  "id": "mixed-rtl-word@5",
+  "base": "mixed-rtl-word",
+  "frame": 5,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": "svg-stroke",
+  "svgTexts": 2,
+  "opMin": 0,
+  "opMax": 1,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": {
+   "color": "#ff0000",
+   "width": 0.06
+  },
+  "gradient": false
+ },
+ {
+  "id": "mixed-rtl-word@90",
+  "base": "mixed-rtl-word",
+  "frame": 90,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": "svg-stroke",
+  "svgTexts": 2,
+  "opMin": 1,
+  "opMax": 1,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": {
+   "color": "#ff0000",
+   "width": 0.06
+  },
+  "gradient": false
+ },
+ {
+  "id": "mixed-ltr-word@5",
+  "base": "mixed-ltr-word",
+  "frame": 5,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": "svg-stroke",
+  "svgTexts": 3,
+  "opMin": 0,
+  "opMax": 1,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": {
+   "color": "#ff0000",
+   "width": 0.06
+  },
+  "gradient": false
+ },
+ {
+  "id": "mixed-ltr-word@90",
+  "base": "mixed-ltr-word",
+  "frame": 90,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": "svg-stroke",
+  "svgTexts": 3,
+  "opMin": 1,
+  "opMax": 1,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": {
+   "color": "#ff0000",
+   "width": 0.06
+  },
+  "gradient": false
+ },
+ {
+  "id": "mixed-grad@90",
+  "base": "mixed-grad",
+  "frame": 90,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": "svg-stroke",
+  "svgTexts": 2,
+  "opMin": null,
+  "opMax": null,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": {
+   "color": "#ff0000",
+   "width": 0.06
+  },
+  "gradient": true
+ }
+]

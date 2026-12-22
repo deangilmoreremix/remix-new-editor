@@ -17,11 +17,36 @@ describe('true-stroke outline: when it is used', () => {
     ['no outline', { typography: { shadow: { color: '#000000', distance: 0.1, softness: 0 } } }],
     ['no measured rows', { lines: null }],
     ['justified text (stroked per word instead)', { align: 'justify' }],
-    ['mixed direction text', { mixed: true }],
     ['word-by-word entrance (stroked per word instead)', { wordMode: true }],
     ['per-character / word / line stagger (stroked per unit instead)', { unitMode: true }],
   ])('single-SVG rows are not used for %s', (_name, over) => {
     expect(strokeUnderlayEligible({ ...ok, ...over } as never)).toBe(false)
+  })
+})
+
+describe('true-stroke outline: mixed-direction text', () => {
+  it('is stroked as ONE svg text per row (one bidi run), static or with a word entrance', () => {
+    expect(strokeUnderlayEligible({ ...ok, mixed: true, rtl: true })).toBe(true)
+    expect(strokeUnderlayEligible({ ...ok, mixed: true, rtl: false, wordMode: true })).toBe(true)
+  })
+  it('keeps per-unit modes (stagger, justified) on the ring, and never strokes mixed text per word box', () => {
+    expect(strokeUnderlayEligible({ ...ok, mixed: true, unitMode: true })).toBe(false)
+    expect(strokeUnderlayEligible({ ...ok, mixed: true, align: 'justify' })).toBe(false)
+    expect(strokeUnitEligible({ ...ok, mixed: true, wordMode: true })).toBe(false)
+  })
+  it('draws a row with both scripts as a single text element in the paragraph direction', () => {
+    const typography = { outline: { color: '#ff0000', width: 0.06 } }
+    const host: React.CSSProperties = { fontFamily: 'sans-serif', fontWeight: 700, lineHeight: 1.1, textAlign: 'right' }
+    const html = renderToStaticMarkup(React.createElement(OutlineStrokeUnderlay, { typography, fontSizePx: 40, widthPx: 400, hostStyle: host, lines: ['خدمات HVAC الموثوقة'], rtl: true, defaultShadow: 'none', children: 'x' }))
+    expect(html.match(/<text /g)?.length).toBe(1)
+    expect(html).toContain('direction="rtl"')
+    expect(html).toContain('خدمات HVAC الموثوقة')
+  })
+  it('fades the words of a mixed row with per-word tspans (rowWords)', () => {
+    const typography = { outline: { color: '#ff0000', width: 0.06 } }
+    const html = renderToStaticMarkup(React.createElement(OutlineStrokeUnderlay, { typography, fontSizePx: 40, widthPx: 400, hostStyle: { fontFamily: 'sans-serif' }, lines: ['a b'], rowWords: (line: string) => line.split(' ').map((t, i) => ({ text: t, opacity: i === 0 ? 1 : 0.25 })), defaultShadow: 'none', children: 'x' }))
+    expect(html.match(/<tspan /g)?.length).toBe(2)
+    expect(html).toContain('stroke-opacity="0.25"')
   })
 })
 
@@ -37,7 +62,7 @@ describe('true-stroke outline: per-unit mode (entrance, stagger, justified, righ
   it.each([
     ['plain static rows', {}],
     ['no outline', { typography: {}, wordMode: true }],
-    ['mixed direction (keeps the ring: one bidi run)', { wordMode: true, mixed: true }],
+    ['mixed direction (one bidi run: stroked as rows instead)', { wordMode: true, mixed: true }],
   ])('is not used for %s', (_name, over) => {
     expect(strokeUnitEligible({ ...ok, ...over } as never)).toBe(false)
   })

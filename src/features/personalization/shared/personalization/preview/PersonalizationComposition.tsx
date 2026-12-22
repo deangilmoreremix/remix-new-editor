@@ -21,6 +21,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion'
+import * as RemotionNs from 'remotion'
 import { Video, Audio } from '@remotion/media'
 import { ExportOpacityGroups } from '../templates/designs/webExportCompat/ExportOpacityGroups'
 import { ExactAnimatedImage } from './ExactAnimatedImage'
@@ -46,6 +47,9 @@ import { FocusBackdrop } from './FocusBackdrop'
 import { effectiveTracks, isAudible, trackGainAt, trackWindow, videoGainAt } from './audioMix'
 import { TextBackgroundBox } from './TextBackgroundBox'
 import { applyTextCase, needsOutlineUnderlay, outlineUnderlayCss, textGroupOpacity } from './textTypography'
+import { audioClockLeadFrames } from './audioClock'
+import { lookStyleEffects } from './lookStyleEffects'
+import { makeUnitGradient } from './unitGradient'
 import { OutlineStrokeUnderlay, StrokedCtaLabel, strokeUnderlayEligible, strokeUnitEligible } from './OutlineStrokeUnderlay'
 import { TextOpacityGroup } from './TextOpacityGroup'
 import { accentRuleStyle, ctaPillStyle, endCardBackground, isSingleLineBox, layerTextStyle, roleFontWeight, textAlignFor, TEXT_SHADOW, type TextStyleKind } from './textStyle'
@@ -341,6 +345,31 @@ const EndCard: React.FC<{
  * branding overlays on top. Never calls any paid API.
  */
 /** A layer drawn at the keyframe state of the moment it is asked for (a motion-blur copy reads its own moment through `useCurrentFrame`). */
+/**
+ * Live preview only. A track that starts mid-play makes the Player buffer (every playing track pauses and re-schedules: the music dropped out for
+ * about 0.1 s when the voice-over began, measured). A muted copy mounted from the start keeps the file's parsed input alive so the real track
+ * starts without a cold open. Never mounted while rendering, so it cannot reach the export.
+ */
+/** Frames the audio clock leads the frame clock (0 outside the real Player, while rendering, and under test mocks of `remotion`). */
+function useAudioLead(fps: number): number {
+  const I = (RemotionNs as unknown as { Internals?: { SharedAudioContext?: React.Context<unknown>; Timeline?: { useTimelinePosition?: () => number } } }).Internals // (Internals is always exported; its members may be absent under test mocks)
+  const ctx = I?.SharedAudioContext ? React.useContext(I.SharedAudioContext) : null
+  const frame = I?.Timeline?.useTimelinePosition ? I.Timeline.useTimelinePosition() : 0
+  const rendering = Boolean(useIsRendering())
+  return audioClockLeadFrames(ctx as never, fps, frame, rendering)
+}
+function useIsRendering(): boolean {
+  let hook: (() => { isRendering?: boolean }) | undefined
+  try { hook = (RemotionNs as unknown as { useRemotionEnvironment?: () => { isRendering?: boolean } }).useRemotionEnvironment } catch { hook = undefined } // strict test mocks throw on a missing export
+  return hook ? Boolean(hook().isRendering) : false
+}
+
+const WarmAudio: React.FC<{ src: string; startFrame: number; untilFrame: number }> = ({ src, startFrame, untilFrame }) => {
+  const rendering = useIsRendering()
+  if (rendering || startFrame <= 0) return null
+  return <Sequence from={0} durationInFrames={untilFrame} layout="none" name="Preload"><Audio src={src} muted volume={0} /></Sequence>
+}
+
 const KeyframedNode: React.FC<{ keyframes: NonNullable<PreviewLayer['keyframes']>; offset: number; compW: number; compH: number; cx: number; cy: number; children: React.ReactNode }> = ({ keyframes, offset, compW, compH, cx, cy, children }) => {
   const state = keyframeStateFor(keyframes, useShiftedFrame(offset))
   return (
@@ -452,11 +481,15 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
   // The footage's look: a filter on the picture itself, plus color overlays and a vignette drawn over it (LookLayers).
   // A viewer's own picture adjustment (viewing only) is added after the project's look; with none, this is just the look.
   const lookCss = composePictureFilter(lookFilter(settings.look), viewerOverride?.pictureCss)
+  // Look > Stylize (RGB split, scanlines, pixelate): official @remotion/effects on the footage itself (video frames and the still picture).
+  const styleFx = lookStyleEffects(settings.look, compW)
   const cutoutActive = Boolean(settings.cutout?.enabled && videoUrl && !isImageSource && !mediaFailed)
 
   // The audio mix: the video's own sound and any number of tracks, each with its own gain per frame (volume, fades, start,
   // mute and solo). The same numbers drive the live Player and the browser export.
   const mixTracks = effectiveTracks(settings, audioUrl)
+  // Live preview: shape the gain at the frame the SOUND is at (see audioClock.ts); exports are unchanged (lead 0 while rendering).
+  const audioLead = useAudioLead(settings.fps)
 
   const renderBackground = () => {
     if (cutoutActive && videoUrl && settings.cutout) {
@@ -474,6 +507,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       return (
         <Img
           src={posterUrl}
+          effects={styleFx}
           style={{ width: '100%', height: '100%', objectFit: 'cover', filter: lookCss }}
         />
       )
@@ -510,6 +544,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           playbackRate={rate}
           onError={handleMediaError}
           objectFit="cover"
+          effects={styleFx}
           style={{ width: '100%', height: '100%', filter: lookCss }}
         />
       )
@@ -528,6 +563,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                   playbackRate={s.rate}
                   onError={handleMediaError}
                   objectFit="cover"
+                  effects={styleFx}
                   style={{ width: '100%', height: '100%', filter: lookCss }}
                 />
               </Sequence>
@@ -554,6 +590,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       return (
         <Img
           src={posterUrl}
+          effects={styleFx}
           style={{ width: '100%', height: '100%', objectFit: 'cover', filter: lookCss }}
         />
       )
@@ -725,16 +762,19 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
         const w = trackWindow(track, settings.fps, settings.durationInFrames)
         if (!isAudible(track, settings.audioSolo)) return null
         return (
-          <Sequence key={track.id} from={w.startFrame} durationInFrames={w.endFrame !== undefined ? w.endFrame - w.startFrame : undefined} layout="none">
+          <React.Fragment key={track.id}>
+          <WarmAudio src={toPlayablePreviewMediaUrl(track.url)} untilFrame={w.startFrame + settings.fps} startFrame={w.startFrame} />
+          <Sequence from={w.startFrame} durationInFrames={w.endFrame !== undefined ? w.endFrame - w.startFrame : undefined} layout="none">
             <Audio
               src={toPlayablePreviewMediaUrl(track.url)}
               trimBefore={w.trimFrames || undefined}
               loop={track.loop === true}
               // Without this, Remotion hands the volume callback the frame WITHIN the loop pass, so fades, volume points and ducking restarted on every repeat.
               loopVolumeCurveBehavior="extend"
-              volume={(localFrame: number) => trackGainAt(track, localFrame + w.startFrame, settings.fps, settings.durationInFrames, settings.audioSolo, { audioTracks: mixTracks, audioDuck: settings.audioDuck, audioSolo: settings.audioSolo })}
+              volume={(localFrame: number) => trackGainAt(track, localFrame + w.startFrame + audioLead, settings.fps, settings.durationInFrames, settings.audioSolo, { audioTracks: mixTracks, audioDuck: settings.audioDuck, audioSolo: settings.audioSolo })}
             />
           </Sequence>
+          </React.Fragment>
         )
       })}
       <AbsoluteFill
@@ -1087,9 +1127,26 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     ...(textReveal.blurPx > 0.05 ? { filter: `blur(${textReveal.blurPx}px)` } : {}),
                     ...(textReveal.opacity < 1 ? { opacity: textReveal.opacity } : {}),
                   }
+                  // Gradient + per-unit stagger: each unit paints its own slice of the gradient (see unitGradient.ts); the block's own clip cannot reach inline-block units.
+                  const g = layer.typography?.gradient
+                  const unitGradient = g && unitMode && drawLines
+                    ? makeUnitGradient({
+                        image: `linear-gradient(${g.angle}deg, ${g.from}, ${g.to})`,
+                        host: textStyle,
+                        fontSizePx: box.fontSizePx,
+                        lineHeightPx: (typeof textStyle.lineHeight === 'number' ? textStyle.lineHeight : Number(textStyle.lineHeight) || 1.2) * box.fontSizePx,
+                        blockWidthPx: box.widthPx,
+                        rowCount: drawLines.length,
+                        align: align === 'center' ? 'center' : align === 'right' ? 'right' : 'left',
+                        rtl: isRtlText(text),
+                        ink: typoMetrics ? { offsetLeftPx: (typoMetrics.inkLeftPx ?? typoMetrics.leftPx) - typoMetrics.leftPx, widthPx: typoMetrics.inkWidthPx ?? typoMetrics.widthPx, heightPx: typoMetrics.heightPx } : undefined,
+                      })
+                    : undefined
+                  // The block itself then carries no gradient: the exporter ignores the opacity of every unit inside a block clipped to a gradient.
+                  const ownGradient: React.CSSProperties = unitGradient ? { backgroundImage: 'none', WebkitBackgroundClip: 'border-box', backgroundClip: 'border-box' } : {}
                   const body = (decorative: boolean, stroke?: (t: string) => React.ReactNode) =>
                     unitMode
-                      ? <MotionText lines={drawLines ?? [text]} rows={Boolean(drawLines)} mode={unitMode} frame={frame} startFrame={entryFrame} fps={settings.fps} motion={layer.motion} animation={layer.animation} fontSizePx={box.fontSizePx} decorative={decorative} stroke={stroke} />
+                      ? <MotionText lines={drawLines ?? [text]} rows={Boolean(drawLines)} mode={unitMode} frame={frame} startFrame={entryFrame} fps={settings.fps} motion={layer.motion} animation={layer.animation} fontSizePx={box.fontSizePx} decorative={decorative} stroke={stroke} unitGradient={unitGradient} />
                       : drawLines
                       ? drawLines.map((line, li) => (
                           <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap' }}>
@@ -1111,7 +1168,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     <TextOpacityGroup opacity={textGroupOpacity(layer.typography)}>
                       {/* Gradient text with an outline: the ring comes from a copy of the text UNDER the (opaque) gradient copy, because the exporter paints a shadow ring over a gradient fill. */}
                       {strokeRows && layer.typography && drawLines ? (
-                        <OutlineStrokeUnderlay typography={layer.typography} fontSizePx={box.fontSizePx} widthPx={box.widthPx} hostStyle={textStyle} lines={drawLines} rtl={isRtlText(text)} defaultShadow={TEXT_SHADOW}>{body(true)}</OutlineStrokeUnderlay>
+                        <OutlineStrokeUnderlay typography={layer.typography} fontSizePx={box.fontSizePx} widthPx={box.widthPx} hostStyle={textStyle} lines={drawLines} rtl={isRtlText(text)} rowWords={wordMode && mixedText ? (line, li) => { const off = drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0); return wordsOf(line).map((word, i) => ({ text: word, opacity: wordEntrance(off + i, words.length, frame, entryFrame, settings.fps, box.fontSizePx).opacity })) } : undefined} defaultShadow={TEXT_SHADOW}>{body(true)}</OutlineStrokeUnderlay>
                       ) : strokeUnits && layer.typography ? (
                         <OutlineStrokeUnderlay units typography={layer.typography} fontSizePx={box.fontSizePx} widthPx={box.widthPx} hostStyle={textStyle} rtl={isRtlText(text)} defaultShadow={TEXT_SHADOW}>{(stroke) => body(true, stroke)}</OutlineStrokeUnderlay>
                       ) : layer.typography && needsOutlineUnderlay(layer.typography) ? (
@@ -1120,7 +1177,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                         </div>
                       ) : null}
                       {/* Above its outline underlay (an absolutely positioned sibling paints over an unpositioned one, which hid multi-line text in the live view). */}
-                      <div style={strokeUnder || (layer.typography && needsOutlineUnderlay(layer.typography)) ? { ...textStyle, position: textStyle.position ?? 'relative', zIndex: 1 } : textStyle}>{body(false)}</div>
+                      <div style={strokeUnder || (layer.typography && needsOutlineUnderlay(layer.typography)) ? { ...textStyle, ...ownGradient, position: textStyle.position ?? 'relative', zIndex: 1 } : { ...textStyle, ...ownGradient }}>{body(false)}</div>
                     </TextOpacityGroup>
                   )
                 })()}
