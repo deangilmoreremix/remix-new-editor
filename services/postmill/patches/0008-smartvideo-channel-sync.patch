@@ -1,44 +1,44 @@
 diff -ruN a/apps/backend/src/api/api.module.ts b/apps/backend/src/api/api.module.ts
---- a/apps/backend/src/api/api.module.ts	2026-12-16 01:35:33.886091082 +0000
-+++ b/apps/backend/src/api/api.module.ts	2026-12-17 10:39:45.628431455 +0000
-@@ -18,6 +18,7 @@
+--- a/apps/backend/src/api/api.module.ts	2026-12-22 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/api.module.ts	2026-12-22 00:00:00.000000000 +0000
+@@ -19,6 +19,7 @@
  import { PoliciesGuard } from '@postmill-ai/backend/services/auth/permissions/permissions.guard';
  import { PermissionsService } from '@postmill-ai/backend/services/auth/permissions/permissions.service';
  import { IntegrationsController } from '@postmill-ai/backend/api/routes/integrations.controller';
 +import { SmartVideoChannelsController } from '@postmill-ai/backend/api/routes/smartvideo-channels.controller';
  import { IntegrationManager } from '@postmill-ai/nestjs-libraries/integrations/integration.manager';
  import { SettingsController } from '@postmill-ai/backend/api/routes/settings.controller';
- import { SetupController } from '@postmill-ai/backend/api/routes/setup.controller';
-@@ -120,6 +121,7 @@
+ import { LeaveOrganizationController } from '@postmill-ai/backend/api/routes/leave-organization.controller';
+@@ -125,6 +126,7 @@
  export const authenticatedController = [
    UsersController,
    IntegrationsController,
 +  SmartVideoChannelsController,
    SettingsController,
+   LeaveOrganizationController,
    SetupController,
-   OrganizationsController,
 diff -ruN a/apps/backend/src/api/routes/__tests__/rbac-coverage.spec.ts b/apps/backend/src/api/routes/__tests__/rbac-coverage.spec.ts
---- a/apps/backend/src/api/routes/__tests__/rbac-coverage.spec.ts	2026-12-16 01:35:33.886961544 +0000
-+++ b/apps/backend/src/api/routes/__tests__/rbac-coverage.spec.ts	2026-12-17 10:46:03.731983665 +0000
+--- a/apps/backend/src/api/routes/__tests__/rbac-coverage.spec.ts	2026-12-22 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/__tests__/rbac-coverage.spec.ts	2026-12-22 00:00:00.000000000 +0000
 @@ -10,6 +10,7 @@
  // Org-resource controllers whose mutating routes MUST carry @RequirePermission
  // (RBAC) — @CheckPolicies alone is the billing gate and does not count. Kept as static imports so Nest/reflect-metadata is deterministic.
  import { IntegrationsController } from '../integrations.controller';
 +import { SmartVideoChannelsController } from '../smartvideo-channels.controller';
  import { CampaignsController } from '../campaigns.controller';
+ import { CalendarShareController } from '../calendar-share.controller';
  import { SocialCommentsController } from '../social-comments.controller';
- import { AiUserController } from '../ai-user.controller';
-@@ -137,6 +138,7 @@
+@@ -143,6 +144,7 @@
  // Org-resource controllers that have mutating handlers and must be covered.
  const ORG_RESOURCE_CONTROLLERS: Array<{ name: string; ctor: any }> = [
    { name: 'IntegrationsController', ctor: IntegrationsController },
 +  { name: 'SmartVideoChannelsController', ctor: SmartVideoChannelsController },
    { name: 'CampaignsController', ctor: CampaignsController },
+   { name: 'CalendarShareController', ctor: CalendarShareController },
    { name: 'SocialCommentsController', ctor: SocialCommentsController },
-   { name: 'AiUserController', ctor: AiUserController },
 diff -ruN a/apps/backend/src/api/routes/smartvideo-channels.controller.spec.ts b/apps/backend/src/api/routes/smartvideo-channels.controller.spec.ts
 --- a/apps/backend/src/api/routes/smartvideo-channels.controller.spec.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/apps/backend/src/api/routes/smartvideo-channels.controller.spec.ts	2026-12-17 11:13:16.881267854 +0000
++++ b/apps/backend/src/api/routes/smartvideo-channels.controller.spec.ts	2026-12-22 00:00:00.000000000 +0000
 @@ -0,0 +1,233 @@
 +// HTTP-level spec for POST /smartvideo/channels/sync. Real Nest app (platform-express), real ValidationPipe with the production options,
 +// real OrgRbacGuard, real controller/service/repository. STUBS: authentication (a header-driven middleware stands in for AuthMiddleware),
@@ -275,7 +275,7 @@ diff -ruN a/apps/backend/src/api/routes/smartvideo-channels.controller.spec.ts b
 +});
 diff -ruN a/apps/backend/src/api/routes/smartvideo-channels.controller.ts b/apps/backend/src/api/routes/smartvideo-channels.controller.ts
 --- a/apps/backend/src/api/routes/smartvideo-channels.controller.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/apps/backend/src/api/routes/smartvideo-channels.controller.ts	2026-12-17 10:39:45.617912426 +0000
++++ b/apps/backend/src/api/routes/smartvideo-channels.controller.ts	2026-12-22 00:00:00.000000000 +0000
 @@ -0,0 +1,45 @@
 +import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 +import { ApiTags } from '@nestjs/swagger';
@@ -323,8 +323,8 @@ diff -ruN a/apps/backend/src/api/routes/smartvideo-channels.controller.ts b/apps
 +  }
 +}
 diff -ruN a/apps/frontend/src/app/(app)/(site)/layout.tsx b/apps/frontend/src/app/(app)/(site)/layout.tsx
---- a/apps/frontend/src/app/(app)/(site)/layout.tsx	2026-12-16 01:35:33.938494747 +0000
-+++ b/apps/frontend/src/app/(app)/(site)/layout.tsx	2026-12-17 10:48:58.396893435 +0000
+--- a/apps/frontend/src/app/(app)/(site)/layout.tsx	2026-12-22 00:00:00.000000000 +0000
++++ b/apps/frontend/src/app/(app)/(site)/layout.tsx	2026-12-22 00:00:00.000000000 +0000
 @@ -1,9 +1,16 @@
  import { LayoutComponent } from '@postmill-ai/frontend/components/new-layout/layout.component';
 +import { SmartVideoChannelSync } from '@postmill-ai/frontend/components/smartvideo/channel-sync/smartvideo-channel-sync';
@@ -345,7 +345,7 @@ diff -ruN a/apps/frontend/src/app/(app)/(site)/layout.tsx b/apps/frontend/src/ap
  }
 diff -ruN a/apps/frontend/src/components/media-tools/designer/bulk-video/channelSync.ts b/apps/frontend/src/components/media-tools/designer/bulk-video/channelSync.ts
 --- a/apps/frontend/src/components/media-tools/designer/bulk-video/channelSync.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/apps/frontend/src/components/media-tools/designer/bulk-video/channelSync.ts	2026-12-17 10:48:21.618235009 +0000
++++ b/apps/frontend/src/components/media-tools/designer/bulk-video/channelSync.ts	2026-12-22 00:00:00.000000000 +0000
 @@ -0,0 +1,146 @@
 +/**
 + * Postmill-side channel sync client (AG-01). Runs in the Postmill frontend (inside the SmartVideo iframe/popup); carried verbatim into
@@ -495,7 +495,7 @@ diff -ruN a/apps/frontend/src/components/media-tools/designer/bulk-video/channel
 +export type ChannelSync = ReturnType<typeof createChannelSync>;
 diff -ruN a/apps/frontend/src/components/smartvideo/channel-sync/smartvideo-channel-sync.spec.tsx b/apps/frontend/src/components/smartvideo/channel-sync/smartvideo-channel-sync.spec.tsx
 --- a/apps/frontend/src/components/smartvideo/channel-sync/smartvideo-channel-sync.spec.tsx	1970-01-01 00:00:00.000000000 +0000
-+++ b/apps/frontend/src/components/smartvideo/channel-sync/smartvideo-channel-sync.spec.tsx	2026-12-17 10:49:36.070378343 +0000
++++ b/apps/frontend/src/components/smartvideo/channel-sync/smartvideo-channel-sync.spec.tsx	2026-12-22 00:00:00.000000000 +0000
 @@ -0,0 +1,218 @@
 +// Frontend specs for the SmartVideo channel sync (patch 0008): the carried bridge client (origin rejection, malformed snapshot, throttle,
 +// replay), the silent POST helper, and the mounted component against a STUB host window (a fake parent that answers like the host does).
@@ -717,7 +717,7 @@ diff -ruN a/apps/frontend/src/components/smartvideo/channel-sync/smartvideo-chan
 +});
 diff -ruN a/apps/frontend/src/components/smartvideo/channel-sync/smartvideo-channel-sync.tsx b/apps/frontend/src/components/smartvideo/channel-sync/smartvideo-channel-sync.tsx
 --- a/apps/frontend/src/components/smartvideo/channel-sync/smartvideo-channel-sync.tsx	1970-01-01 00:00:00.000000000 +0000
-+++ b/apps/frontend/src/components/smartvideo/channel-sync/smartvideo-channel-sync.tsx	2026-12-17 10:50:47.633151313 +0000
++++ b/apps/frontend/src/components/smartvideo/channel-sync/smartvideo-channel-sync.tsx	2026-12-22 00:00:00.000000000 +0000
 @@ -0,0 +1,89 @@
 +'use client';
 +
@@ -809,20 +809,20 @@ diff -ruN a/apps/frontend/src/components/smartvideo/channel-sync/smartvideo-chan
 +  return null;
 +};
 diff -ruN a/apps/frontend/vitest.config.ts b/apps/frontend/vitest.config.ts
---- a/apps/frontend/vitest.config.ts	2026-12-17 10:30:50.876983655 +0000
-+++ b/apps/frontend/vitest.config.ts	2026-12-17 10:48:58.396661125 +0000
-@@ -106,6 +106,7 @@
+--- a/apps/frontend/vitest.config.ts	2026-12-22 00:00:00.000000000 +0000
++++ b/apps/frontend/vitest.config.ts	2026-12-22 00:00:00.000000000 +0000
+@@ -203,6 +203,7 @@
+       'src/test/**/*.spec.{ts,tsx}',
        'src/proxy.spec.ts',
-       'src/proxy.smartsocial.spec.ts',
        'src/frame-ancestors.spec.ts',
 +      'src/components/smartvideo/**/*.spec.{ts,tsx}',
+       'src/lib/**/*.spec.{ts,tsx}',
        'src/app/**/*.spec.{ts,tsx}',
        'src/components/auth/**/*.spec.{ts,tsx}',
-     ],
 diff -ruN a/libraries/nestjs-libraries/src/database/prisma/database.module.ts b/libraries/nestjs-libraries/src/database/prisma/database.module.ts
---- a/libraries/nestjs-libraries/src/database/prisma/database.module.ts	2026-12-16 01:35:34.123561909 +0000
-+++ b/libraries/nestjs-libraries/src/database/prisma/database.module.ts	2026-12-17 10:41:25.209451556 +0000
-@@ -105,6 +105,8 @@
+--- a/libraries/nestjs-libraries/src/database/prisma/database.module.ts	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/database.module.ts	2026-12-22 00:00:00.000000000 +0000
+@@ -113,6 +113,8 @@
  import { BrandsRepository } from '@postmill-ai/nestjs-libraries/database/prisma/brands/brands.repository';
  import { AuditRepository } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.repository';
  import { AuditService } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service';
@@ -831,7 +831,7 @@ diff -ruN a/libraries/nestjs-libraries/src/database/prisma/database.module.ts b/
  import { ApiKeysRepository } from '@postmill-ai/nestjs-libraries/database/prisma/api-keys/api-keys.repository';
  import { ApiKeysService } from '@postmill-ai/nestjs-libraries/database/prisma/api-keys/api-keys.service';
  import { EmailLogRepository } from '@postmill-ai/nestjs-libraries/database/prisma/emails/email-log.repository';
-@@ -236,6 +238,8 @@
+@@ -257,6 +259,8 @@
      OrgProviderConfigManager,
      AuditRepository,
      AuditService,
@@ -842,7 +842,7 @@ diff -ruN a/libraries/nestjs-libraries/src/database/prisma/database.module.ts b/
      EmailLogRepository,
 diff -ruN a/libraries/nestjs-libraries/src/smartvideo/channels/channelRows.ts b/libraries/nestjs-libraries/src/smartvideo/channels/channelRows.ts
 --- a/libraries/nestjs-libraries/src/smartvideo/channels/channelRows.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/libraries/nestjs-libraries/src/smartvideo/channels/channelRows.ts	2026-12-17 10:47:21.270456077 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/channels/channelRows.ts	2026-12-22 00:00:00.000000000 +0000
 @@ -0,0 +1,110 @@
 +/**
 + * Pure mapping from MuAPI connected accounts to Postmill `Integration` rows (the channel list the original `integrationList` agent tool
@@ -956,7 +956,7 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/channels/channelRows.ts b/
 +}
 diff -ruN a/libraries/nestjs-libraries/src/smartvideo/channels/fake-integration-db.test.ts b/libraries/nestjs-libraries/src/smartvideo/channels/fake-integration-db.test.ts
 --- a/libraries/nestjs-libraries/src/smartvideo/channels/fake-integration-db.test.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/libraries/nestjs-libraries/src/smartvideo/channels/fake-integration-db.test.ts	2026-12-17 10:43:59.443614492 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/channels/fake-integration-db.test.ts	2026-12-22 00:00:00.000000000 +0000
 @@ -0,0 +1,82 @@
 +/**
 + * In-memory stand-in for the slice of Prisma's `integration` model that SmartVideoChannelsRepository uses. STUB, for unit specs only:
@@ -1042,7 +1042,7 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/channels/fake-integration-
 +}
 diff -ruN a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.dto.ts b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.dto.ts
 --- a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.dto.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.dto.ts	2026-12-17 10:39:35.243605043 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.dto.ts	2026-12-22 00:00:00.000000000 +0000
 @@ -0,0 +1,53 @@
 +import {
 +  ArrayMaxSize,
@@ -1099,7 +1099,7 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channe
 +}
 diff -ruN a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.realdb.spec.ts b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.realdb.spec.ts
 --- a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.realdb.spec.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.realdb.spec.ts	2026-12-17 10:47:36.385613109 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.realdb.spec.ts	2026-12-22 00:00:00.000000000 +0000
 @@ -0,0 +1,228 @@
 +// REAL-DATABASE spec. Skipped unless SMARTVIDEO_REALDB_URL points at a throwaway Postgres that carries the Postmill schema
 +// (services/postmill/db/migrations applied; run as the restricted `postmill_runtime` role). It uses the real upstream Prisma client, the
@@ -1331,7 +1331,7 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channe
 +});
 diff -ruN a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.repository.ts b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.repository.ts
 --- a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.repository.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.repository.ts	2026-12-17 10:39:18.823619552 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.repository.ts	2026-12-22 00:00:00.000000000 +0000
 @@ -0,0 +1,137 @@
 +import { Injectable } from '@nestjs/common';
 +import {
@@ -1472,7 +1472,7 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channe
 +}
 diff -ruN a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.spec.ts b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.spec.ts
 --- a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.spec.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.spec.ts	2026-12-17 10:47:36.385192053 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.spec.ts	2026-12-22 00:00:00.000000000 +0000
 @@ -0,0 +1,195 @@
 +// Unit specs for the channel sync. The Prisma slice and the audit service are STUBS (see fake-integration-db.test.ts); the real Prisma
 +// client and the real agent tool are covered by smartvideo-channels.realdb.spec.ts.
@@ -1671,7 +1671,7 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channe
 +});
 diff -ruN a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.ts b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.ts
 --- a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.ts	2026-12-17 10:39:35.245979153 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.ts	2026-12-22 00:00:00.000000000 +0000
 @@ -0,0 +1,105 @@
 +import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 +import { AuditService } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service';
@@ -1780,7 +1780,7 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channe
 +}
 diff -ruN a/libraries/nestjs-libraries/src/smartvideo/hash.ts b/libraries/nestjs-libraries/src/smartvideo/hash.ts
 --- a/libraries/nestjs-libraries/src/smartvideo/hash.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/libraries/nestjs-libraries/src/smartvideo/hash.ts	2026-12-17 10:39:05.247268160 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/hash.ts	2026-12-22 00:00:00.000000000 +0000
 @@ -0,0 +1,102 @@
 +/**
 + * Dependency-free SHA-256 and canonical JSON, so fingerprints and content hashes are identical in the browser, Node and the

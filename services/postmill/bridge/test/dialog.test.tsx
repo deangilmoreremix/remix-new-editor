@@ -30,7 +30,7 @@ beforeAll(async () => {
   // Inside the bridge dir (not os.tmpdir) so vite is allowed to transform it; removed in afterAll.
   work = mkdtempSync(join(testDir, '.work-dialog-'));
   mkdirSync(join(work, upstream), { recursive: true });
-  for (const f of ['bulk-create-dialog.tsx', 'bulk-create-template.ts']) cpSync(join(vendorDir, f), join(work, upstream, f));
+  for (const f of ['bulk-create-dialog.tsx', 'bulk-create-template.ts', 'read-error-message.ts']) cpSync(join(vendorDir, f), join(work, upstream, f));
   execFileSync('patch', ['-p1', '--silent', '-i', PATCH_FILE], { cwd: work });
   Dialog = (await import(/* @vite-ignore */ join(work, upstream, 'bulk-create-dialog.tsx'))).BulkCreateDialog;
 });

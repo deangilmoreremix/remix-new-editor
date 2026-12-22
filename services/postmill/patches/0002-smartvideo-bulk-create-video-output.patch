@@ -1,18 +1,17 @@
 diff --git a/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx b/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx
-index 8f95258..deb5469 100644
 --- a/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx
 +++ b/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx
-@@ -14,6 +14,9 @@
- import { Button } from '@postmill-ai/react/form/button';
+@@ -15,6 +15,9 @@ import { Button } from '@postmill-ai/react/form/button';
  import SafeImage from '@postmill-ai/react/helpers/safe.image';
  import { buildBulkTemplateCsv, inferBulkHeaderKind } from './bulk-create-template';
+ import { readErrorMessage } from './read-error-message';
 +import { createBridgeClient, DEFAULT_BRIDGE_HOSTS, type BridgeClient, type BridgeClientState, type BridgeRowResult } from './bulk-video/client';
 +import { VIDEO_ASPECTS, VIDEO_FIELDS, type BridgeAppId, type FactoryModeId, type VideoAspect } from './bulk-video/protocol';
 +import { buildStartPayload, fetchVideoBlob, inferVideoFieldMap, videoDownloadMethod, videoDownloadName, videoModeAvailability, videoStartBlockers } from './bulk-video/videoOptions';
  
  type Store = ReturnType<typeof import('./designer.store').createDesignerStore>;
  type Row = Record<string, string>;
-@@ -51,6 +54,20 @@
+@@ -52,6 +55,20 @@ interface BulkJob {
  
  const MAX_FILE_BYTES = 5 * 1024 * 1024;
  
@@ -33,7 +32,7 @@ index 8f95258..deb5469 100644
  const mapBulkRows = (
    sourceRows: Row[],
    doc: ReturnType<Store['getState']>['doc'],
-@@ -81,6 +98,16 @@
+@@ -82,6 +99,16 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
    const [starting, setStarting] = useState(false);
    const startingRef = useRef(false);
    const [job, setJob] = useState<BulkJob | null>(null);
@@ -50,7 +49,7 @@ index 8f95258..deb5469 100644
    const doc = store((state) => state.doc);
    const designName = store((state) => state.designName);
    const resolvedSource = source || { kind: 'draft' as const, name: designName };
-@@ -113,6 +140,33 @@
+@@ -114,6 +141,33 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
      if (pollTimer.current) clearTimeout(pollTimer.current);
    }, []);
  
@@ -84,7 +83,7 @@ index 8f95258..deb5469 100644
    const poll = useCallback((jobId: string) => {
      const tick = async () => {
        try {
-@@ -185,6 +239,7 @@
+@@ -186,6 +240,7 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
              ? nextHeaders.find((header) => inferBulkHeaderKind(header) === target.kind) || ''
              : '',
          ])));
@@ -92,7 +91,7 @@ index 8f95258..deb5469 100644
        } catch (cause) {
          setError((cause as Error).message || t('designer_bulk_parse_failed', 'Could not parse the spreadsheet.'));
        }
-@@ -271,6 +326,76 @@
+@@ -274,6 +329,76 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
      }
    };
  
@@ -169,7 +168,7 @@ index 8f95258..deb5469 100644
    const downloadTemplate = () => {
      const csv = buildBulkTemplateCsv(headers, (header) =>
        variables.find((variable) => mapping[variable.name] === header)?.kind ||
-@@ -315,6 +440,19 @@
+@@ -318,6 +443,19 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
        </details>
        {!job && (
          <>
@@ -189,7 +188,7 @@ index 8f95258..deb5469 100644
            <input
              ref={fileInput}
              type="file"
-@@ -337,7 +475,239 @@
+@@ -340,7 +478,239 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
                {t('designer_bulk_rows_loaded', '{{count}} data rows loaded', { count: sourceRows.length })}
              </div>
            )}
@@ -430,7 +429,7 @@ index 8f95258..deb5469 100644
              <div className="space-y-2">
                <div className="text-[12px] font-medium text-textColor/70">{t('designer_bulk_map_columns', 'Map spreadsheet columns')}</div>
                {variables.map((variable: BulkVariable) => (
-@@ -360,7 +730,7 @@
+@@ -363,7 +733,7 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
                ))}
              </div>
            )}
@@ -439,7 +438,7 @@ index 8f95258..deb5469 100644
              <div className="space-y-2 rounded-md border border-studioBorder p-3">
                <div className="text-[12px] font-medium text-textColor/70">
                  {t('designer_bulk_assign_elements', 'Assign design elements')}
-@@ -416,12 +786,12 @@
+@@ -419,12 +789,12 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
                </Button>
              </div>
            )}
@@ -454,7 +453,7 @@ index 8f95258..deb5469 100644
              <div className="flex gap-2">
                <Button secondary loading={previewLoading} disabled={!variables.length || starting} onClick={generatePreview}>
                  {t('designer_bulk_preview', 'Preview first row')}
-@@ -431,7 +801,7 @@
+@@ -434,7 +804,7 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
                </Button>
              </div>
            )}

@@ -95,7 +95,33 @@ test('the icon files for both SmartVideo apps exist, are real PNG/ICO files, and
 })
 
 // ---- on the real snapshot ------------------------------------------------------------------------------------------------------
-test('apply-patches.sh on a fresh copy of the snapshot: every patch applies, then the brand layer renames the product', () => {
+// Slice B1 of the v2.0.0 move: only the rebased top-level patches exist; 0003, 0006, 0007 and 0009 wait in patches/pending-v2/ and the brand
+// layer (which needs 0007) is skipped explicitly. This is the check that the partial set applies to pristine v2.0.0 with no reject and no fuzz.
+test('PARTIAL SET (v2.0.0 slice B1): apply-patches.sh with SMARTVIDEO_SKIP_BRAND=1 applies every top-level patch with zero offset, fuzz and rejects', () => {
+  const d = tmp()
+  try {
+    cpSync(join(root, 'vendor/postmill'), join(d, 'postmill'), { recursive: true })
+    const r = spawnSync('bash', [join(here, '../../apply-patches.sh'), join(d, 'postmill')], { encoding: 'utf8', env: { ...process.env, SMARTVIDEO_SKIP_BRAND: '1' } })
+    assert.equal(r.status, 0, r.stderr)
+    for (const p of ['0001-smartvideo-publish-gate', '0002-postmill-pgvector-qualified', '0002-smartvideo-bulk-create-video-output', '0004-smartvideo-frame-ancestors', '0005-smartvideo-scale-to-zero-schedules', '0008-smartvideo-channel-sync', '0010-smartvideo-calendar-share-switch']) assert.match(r.stdout, new RegExp(`applying ${p}\\.patch`))
+    assert.doesNotMatch(r.stdout, /offset|fuzz|FAILED|rej/i)
+    assert.match(r.stderr, /PARTIAL patch set/)
+    assert.match(r.stderr, /SMARTVIDEO_SKIP_BRAND=1: brand layer skipped/)
+    assert.doesNotMatch(r.stdout + r.stderr, /applying 000[3679]-/)
+  } finally { rmSync(d, { recursive: true, force: true }) }
+})
+
+test('PARTIAL SET: without SMARTVIDEO_SKIP_BRAND the brand step still runs and fails loudly (nobody gets a half-branded build by accident)', () => {
+  const d = tmp()
+  try {
+    cpSync(join(root, 'vendor/postmill'), join(d, 'postmill'), { recursive: true })
+    const env = { ...process.env }; delete env.SMARTVIDEO_SKIP_BRAND
+    const r = spawnSync('bash', [join(here, '../../apply-patches.sh'), join(d, 'postmill')], { encoding: 'utf8', env })
+    assert.notEqual(r.status, 0)
+  } finally { rmSync(d, { recursive: true, force: true }) }
+})
+
+test('apply-patches.sh on a fresh copy of the snapshot: every patch applies, then the brand layer renames the product', { skip: 'PENDING v2 (slice B3): needs patch 0007 and the brand layer rebased onto upstream v2.0.0 (patches/pending-v2/); the partial-set tests above cover what exists today' }, () => {
   const d = tmp()
   try {
     cpSync(join(root, 'vendor/postmill'), join(d, 'postmill'), { recursive: true })

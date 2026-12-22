@@ -1,3 +1,4 @@
+// PENDING v2 (slice B2): patch 0009 is not yet rebased onto upstream v2.0.0. It lives in patches/pending-v2/ (verbatim, unapplied); these checks pin its carried copies until it returns to patches/.
 // Patch 0009 (PUB-02, Bluesky native publishing) carries three shared files into Postmill. They must stay byte-identical to the shared
 // sources (the host and the Postmill server compute the SAME content hash and verify the SAME signatures). Also pins what the patch
 // may touch and what it must never add.
@@ -7,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..')
-const patch = readFileSync(join(repo, 'services/postmill/patches/0009-smartvideo-bluesky-native.patch'), 'utf8')
+const patch = readFileSync(join(repo, 'services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch'), 'utf8')
 
 const carried = (path: string): string | null => {
   const at = patch.indexOf(`\n+++ b/${path}\t`)
