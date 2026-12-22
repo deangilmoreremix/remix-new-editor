@@ -2299,6 +2299,32 @@
       }
     },
     {
+      "id": "PM-PUB-01-platform-coverage",
+      "title": "Social platform coverage audit: MuAPI eight plus all 45 upstream v2.0.0 social providers, eligibility and next integration",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "source-identified",
+        "note": "Documentation and code-inspection audit only (docs/postmill/PLATFORM_COVERAGE.md, 2026-12-22). Nothing was run against MuAPI or any social network and no provider was enabled. All eight MuAPI platforms are Implemented but unverified; Bluesky is the only registered native provider; Telegram is the recommended next integration. MuAPI public docs and OpenAPI were read; live behaviour of every platform is unverified.",
+        "evidence": [
+          "docs/postmill/PLATFORM_COVERAGE.md"
+        ]
+      },
+      "remix": {
+        "status": "source-identified",
+        "note": "Same audit; registry (PLATFORM_SPECS) and connect list verified identical to OpenHiggsBolt by diff.",
+        "evidence": [
+          "docs/postmill/PLATFORM_COVERAGE.md"
+        ]
+      },
+      "ohb": {
+        "status": "source-identified",
+        "note": "Same audit; PLATFORM_CAPABILITIES (services/postmill/muapi/src/publish/capabilities.ts) inspected.",
+        "evidence": [
+          "docs/postmill/PLATFORM_COVERAGE.md"
+        ]
+      }
+    },
+    {
       "id": "PM-PUB-02-bluesky",
       "title": "Original Postmill Bluesky provider enabled (native publishing, app-password login) behind explicit-approval Publish Now only",
       "category": "SmartVideo integration",
