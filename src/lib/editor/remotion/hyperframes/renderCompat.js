@@ -399,7 +399,7 @@ export function applyPaintOrderCompat(root) {
 
 /** Everything the web renderer needs re-expressed before a frame is drawn (rendering only): stripes, paint order, masks. */
 export function applyRenderCompat(root, hooks = {}, doc = typeof document !== 'undefined' ? document : null) {
-  return applyBackgroundCompat(root, hooks, doc) + applyGradientCompat(root, hooks, doc) + applyPaintOrderCompat(root) + applyMaskCompat(root, hooks, doc);
+  return applyBackgroundCompat(root, hooks, doc) + applyGradientCompat(root, hooks, doc) + applyPaintOrderCompat(root) + applyMaskCompat(root, hooks, doc) + applyPremultipliedGradients(root) + applySvgDefsCompat(root, doc);
 }
 
 // ---- stacked / radial / linear gradient backgrounds -----------------------------------------------------------------------------------
@@ -447,12 +447,70 @@ export function parseLinearLayer(value, w, h) {
   return { angle, len, stops, repeating: !!m[1] };
 }
 
+// A browser blends gradient colours PREMULTIPLIED by alpha; the renderer (and a canvas gradient) blends them straight. Between a colour and a
+// partly transparent one (`#c050a0 -> rgba(0,0,0,.3)`, the shading of a bar, a glow fading out) the straight blend is clearly darker (probe
+// `f2-grad-black30`: 11 levels of mean difference; a radial fading to `transparent` through grey: `f2-radial-transparent`). Every stop pair whose
+// alpha differs is therefore split into STEPS sub-stops whose colour is interpolated premultiplied, which the renderer then blends straight.
+const RGBA = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)/i;
+const PM_STEPS = 8;
+function parseStop(arg) {
+  const m = RGBA.exec(arg.trim());
+  if (!m) return null;
+  const a = m[4] === undefined ? 1 : m[4].endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4]);
+  const rest = arg.trim().slice(m[0].length).trim();
+  const pm = /^(-?[\d.]+)(px|%)$/.exec(rest);
+  return { rgb: [+m[1], +m[2], +m[3]], a, rest, pos: pm ? parseFloat(pm[1]) : null, unit: pm ? pm[2] : null };
+}
+/** `gradient(...)` text with every colour pair of differing alpha expanded to premultiplied sub-stops; the input unchanged when there is none. */
+export function premultiplyGradient(layer) {
+  const m = /^\s*((?:repeating-)?(?:linear|radial)-gradient)\((.*)\)\s*$/is.exec(String(layer || ''));
+  if (!m) return layer;
+  const args = splitTop(m[2]);
+  const stops = args.map(parseStop);
+  const first = stops.findIndex((x) => x), last = stops.length - 1 - [...stops].reverse().findIndex((x) => x);
+  if (first < 0) return layer;
+  const pairs = [];
+  for (let i = first; i < last; i++) if (stops[i] && stops[i + 1] && stops[i].a !== stops[i + 1].a) pairs.push(i);
+  if (!pairs.length) return layer;
+  // positions: a missing first/last is 0% / 100% (when the others are %), missing middle ones are spread evenly; a pair without both
+  // positions in one unit falls back to the neighbour colour trick (alpha-0 stops only) below
+  const unit = stops.find((x) => x && x.unit)?.unit ?? '%';
+  const known = stops.map((x) => (!x ? 0 : x.unit === unit ? x.pos : x.unit === null ? null : undefined)); // non-stop arguments (direction, shape) hold a dummy 0
+  if (known.some((k) => k === undefined)) return layer; // mixed units: left as authored
+  const pos = known.slice();
+  if (pos[first] === null) pos[first] = 0;
+  if (pos[last] === null) pos[last] = unit === '%' ? 100 : null;
+  if (pos[last] === null) return layer;
+  for (let i = first; i <= last; i++) {
+    if (pos[i] !== null) continue;
+    let j = i; while (pos[j] === null) j++;
+    const a0 = pos[i - 1], b0 = pos[j];
+    for (let k = i; k < j; k++) pos[k] = a0 + ((b0 - a0) * (k - i + 1)) / (j - i + 1);
+  }
+  const out = [];
+  args.forEach((arg, i) => {
+    const x = stops[i];
+    if (!x) { out.push(arg); return; }
+    out.push(`rgba(${x.rgb.join(', ')}, ${x.a}) ${+pos[i].toFixed(3)}${unit}`);
+    if (pairs.includes(i)) {
+      const y = stops[i + 1];
+      for (let k = 1; k < PM_STEPS; k++) {
+        const t = k / PM_STEPS, a = x.a + (y.a - x.a) * t;
+        const pr = x.rgb.map((c, ch) => (c * x.a * (1 - t) + y.rgb[ch] * y.a * t) / (a || 1));
+        out.push(`rgba(${pr.map((v) => Math.round(v)).join(', ')}, ${+a.toFixed(4)}) ${+(pos[i] + (pos[i + 1] - pos[i]) * t).toFixed(3)}${unit}`);
+      }
+    }
+  });
+  return `${m[1]}(${out.join(', ')})`;
+}
+
 /** Paints the layers (CSS order: first = top) into a new w x h canvas; null when a layer cannot be expressed. */
 export function bakeGradientLayers(layers, w, h, doc = typeof document !== 'undefined' ? document : null) {
   if (!doc) return null;
   const c = doc.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d'); if (!g) return null;
-  for (const layer of [...layers].reverse()) {
+  for (const layer0 of [...layers].reverse()) {
+    const layer = premultiplyGradient(layer0);
     if (/^\s*radial-gradient\(/i.test(layer)) {
       const p = parseRadialMask(layer, w, h);
       if (!p) return null;
@@ -500,19 +558,79 @@ export function applyBackgroundCompat(root, hooks = {}, doc = typeof document !=
     if (!bi || !bi.includes('gradient(')) continue;
     const layers = splitTop(bi).filter((x) => x !== 'none');
     const hasRadial = layers.some((l) => /^radial-gradient\(/i.test(l));
-    if (!hasRadial && layers.length < 2) continue; // a single linear gradient is drawn correctly
+    // The renderer does not paint `background-color` under a background-image (probe `f2-bgcolor-under-grad`: a bar of #c050a0 with a
+    // translucent shading gradient came out as the page behind it). When the gradient is partly transparent the colour is baked in as the bottom layer.
+    const under = parseStop(cs.backgroundColor || '');
+    const translucent = layers.some((l) => { const a = [...String(l).matchAll(/rgba?\([^)]*\)/gi)].map((x) => parseStop(x[0])); return a.some((x) => x && x.a < 1); });
+    const bakeColor = !!(under && under.a > 0 && translucent);
+    if (!hasRadial && layers.length < 2 && !bakeColor) continue; // a single linear gradient is drawn correctly
+    if (bakeColor) layers.push(`linear-gradient(${cs.backgroundColor}, ${cs.backgroundColor})`);
     if (!layers.every((l) => /^(repeating-)?(linear|radial)-gradient\(/i.test(l))) continue; // conic, url() layers ...: left alone
     const w = el.offsetWidth, h = el.offsetHeight;
     if (!(w > 0 && h > 0) || w * h > 4096 * 4096) continue;
     if (!cs.backgroundSize.split(',').every((t) => /^\s*auto(\s+auto)?\s*$/.test(t))) continue; // a sized tile: left alone
     if (/-?text/.test(cs.backgroundClip) || cs.webkitBackgroundClip === 'text') continue; // gradient text: the glyphs are the clip
-    const key = `${bi}|${w}x${h}`;
+    const key = `${bi}|${bakeColor ? cs.backgroundColor : ""}|${w}x${h}`;
     const have = [...el.children].find((c) => c.hasAttribute('data-hf-bg'));
     if (have && have.dataset.key === key) { el.style.backgroundImage = 'none'; continue; }
     const c = bakeGradientLayers(layers, w, h, doc);
     if (!c) continue;
     setBackgroundImg(el, c.toDataURL('image/png'), key, hooks, doc);
     n++;
+  }
+  return n;
+}
+
+/** Re-writes the gradient backgrounds that were not baked (single layers with partly transparent stops) with premultiplied sub-stops. Re-runnable. */
+export function applyPremultipliedGradients(root) {
+  let n = 0;
+  for (const el of [root, ...root.querySelectorAll('*')]) {
+    const bi = getComputedStyle(el).backgroundImage;
+    if (!bi || !bi.includes('gradient(')) continue;
+    if (el.getAttribute('data-hf-pm') === bi) continue; // already rewritten (the computed value is our own text)
+    const layers = splitTop(bi);
+    const fixed = layers.map((l) => premultiplyGradient(l));
+    if (fixed.every((l, i) => l === layers[i])) continue;
+    el.style.backgroundImage = fixed.join(', ');
+    el.setAttribute('data-hf-pm', getComputedStyle(el).backgroundImage);
+    n++;
+  }
+  return n;
+}
+
+// ---- url(#id) references to another <svg> ----------------------------------------------------------------------------------------------
+// A common pattern: one hidden <svg><defs> holds the filters / gradients / masks and the visible <svg> elements point at them with `url(#id)`.
+// A browser resolves that across the whole page; the renderer serialises each inline <svg> ALONE, so the reference is lost and the shape is drawn
+// with the default fill (a paper-grain rect became a flat grey sheet, a chart's gradient area became black). Every referenced definition that
+// lives in another <svg> is copied into the referencing <svg> (a <defs data-hf-defs> at its start). Re-runnable: earlier copies are replaced.
+
+const URL_REF = /url\(\s*['"]?#([^'")\s]+)['"]?\s*\)/g;
+/** The ids an element refers to through url(#id) in its presentation attributes and inline style. */
+export function svgUrlRefs(el) {
+  const out = new Set();
+  const take = (v) => { if (!v) return; for (const m of String(v).matchAll(URL_REF)) out.add(m[1]); };
+  for (const a of ['fill', 'stroke', 'filter', 'mask', 'clip-path', 'marker-start', 'marker-mid', 'marker-end', 'style']) take(el.getAttribute?.(a));
+  return out;
+}
+
+/** Copies cross-svg definitions into the svg that uses them. Returns how many definitions were copied. */
+export function applySvgDefsCompat(root, doc = typeof document !== 'undefined' ? document : null) {
+  if (!doc) return 0;
+  for (const old of root.querySelectorAll('defs[data-hf-defs]')) old.remove();
+  let n = 0;
+  for (const svg of root.querySelectorAll('svg')) {
+    const wanted = new Set();
+    for (const el of [svg, ...svg.querySelectorAll('*')]) for (const id of svgUrlRefs(el)) wanted.add(id);
+    const missing = [...wanted].filter((id) => !svg.querySelector(`[id="${id.replace(/"/g, "\\\"")}"]`));
+    if (!missing.length) continue;
+    let defs = null;
+    for (const id of missing) {
+      const src = doc.getElementById(id);
+      if (!src || svg.contains(src) || !src.closest('svg')) continue;
+      if (!defs) { defs = doc.createElementNS('http://www.w3.org/2000/svg', 'defs'); defs.setAttribute('data-hf-defs', ''); svg.insertBefore(defs, svg.firstChild); }
+      defs.appendChild(src.cloneNode(true));
+      n++;
+    }
   }
   return n;
 }

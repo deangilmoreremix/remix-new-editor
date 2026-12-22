@@ -46,7 +46,7 @@ describe('repeating-linear-gradient parsing (ruled paper)', () => {
   });
 });
 
-import { parseLinearLayer, paintBucket, pseudoContentText } from '../renderCompat.js';
+import { parseLinearLayer, paintBucket, pseudoContentText, premultiplyGradient } from '../renderCompat.js';
 
 describe('render compat helpers', () => {
   it('parseLinearLayer resolves % and px stops along the gradient line and keeps hard stops', () => {
@@ -66,5 +66,46 @@ describe('render compat helpers', () => {
   it('pseudoContentText unquotes a computed content value', () => {
     expect(pseudoContentText('"abc"')).toBe('abc');
     expect(pseudoContentText('none')).toBeNull();
+  });
+});
+
+describe('premultiplyGradient', () => {
+  const stopsOf = (g) => [...g.matchAll(/rgba\(([^)]*)\) ([\d.]+)%/g)].map((m) => ({ rgba: m[1].split(',').map(Number), pos: +m[2] }));
+  it('expands a colour -> partly transparent pair into premultiplied sub-stops', () => {
+    const out = premultiplyGradient('linear-gradient(180deg, rgb(200, 80, 160) 0%, rgba(0, 0, 0, 0.3) 100%)');
+    const st = stopsOf(out);
+    expect(st.length).toBe(9);
+    expect(st[0]).toEqual({ rgba: [200, 80, 160, 1], pos: 0 });
+    expect(st[8].rgba[3]).toBeCloseTo(0.3, 2); expect(st[8].pos).toBe(100);
+    // halfway: alpha .65 and the premultiplied colour 200 * 0.5 / 0.65 (not the straight blend 100)
+    const mid = st[4];
+    expect(mid.pos).toBe(50); expect(mid.rgba[3]).toBeCloseTo(0.65, 2); expect(mid.rgba[0]).toBe(Math.round((200 * 0.5) / 0.65));
+  });
+  it('keeps the colour of the opaque side when fading to transparent black', () => {
+    const st = stopsOf(premultiplyGradient('radial-gradient(circle at 50% 50%, rgb(40, 201, 139) 0%, rgba(0, 0, 0, 0) 70%)'));
+    for (const s of st.slice(0, -1)) expect(s.rgba.slice(0, 3)).toEqual([40, 201, 139]);
+    expect(st[st.length - 1].pos).toBe(70);
+  });
+  it('leaves gradients with one alpha, hard stops and non-gradients alone', () => {
+    const g = 'linear-gradient(90deg, rgb(1, 2, 3) 0%, rgb(4, 5, 6) 100%)';
+    expect(premultiplyGradient(g)).toBe(g);
+    expect(premultiplyGradient('none')).toBe('none');
+    const hard = 'linear-gradient(90deg, rgba(1, 2, 3, 0.5) 0%, rgba(1, 2, 3, 0.5) 50%, rgba(4, 5, 6, 0.5) 50%, rgba(4, 5, 6, 0.5) 100%)';
+    expect(premultiplyGradient(hard)).toBe(hard);
+  });
+});
+
+describe('applySvgDefsCompat', () => {
+  it('copies a filter defined in another svg into the svg that references it, and replaces the copy on a re-run', async () => {
+    const { applySvgDefsCompat, svgUrlRefs } = await import('../renderCompat.js');
+    document.body.innerHTML = `<div id="r"><svg><defs><filter id="grain"><feTurbulence/></filter><linearGradient id="g"/></defs></svg>
+      <svg id="v"><rect filter="url(#grain)" fill="url('#g')" width="10" height="10"/><circle fill="red" r="3"/></svg><svg id="own"><defs><filter id="grain"/></defs><rect filter="url(#grain)"/></svg></div>`;
+    const root = document.getElementById('r');
+    expect([...svgUrlRefs(root.querySelector('rect'))].sort()).toEqual(['g', 'grain']);
+    expect(applySvgDefsCompat(root, document)).toBe(2);
+    expect(document.querySelectorAll('#v defs[data-hf-defs] > *').length).toBe(2);
+    expect(document.querySelectorAll('#own defs[data-hf-defs]').length).toBe(0); // already defines its own
+    expect(applySvgDefsCompat(root, document)).toBe(2); // re-run: still exactly two copies
+    expect(document.querySelectorAll('#v defs[data-hf-defs] > *').length).toBe(2);
   });
 });

@@ -3,8 +3,8 @@
  * preview / export frames like every other animation layer. The component sees the CLIP's length through useVideoConfig (see shim.ts).
  */
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AbsoluteFill, useDelayRender, useRemotionEnvironment } from 'remotion';
-import { applyVisibilityCompat } from '../hyperframes/renderCompat.js';
+import { AbsoluteFill, useCurrentFrame, useDelayRender, useRemotionEnvironment } from 'remotion';
+import { applyRenderCompat, applyVisibilityCompat } from '../hyperframes/renderCompat.js';
 import { reportCodeError } from '../codeLayer.jsx';
 import { LOADERS } from './loaders.generated.js';
 import { TEMPLATE_LOADERS } from '../templates/loaders.generated.js';
@@ -34,7 +34,10 @@ export function RemotionUiClip({ layer }) {
   const fill = useRef(null);
   const rendering = useRemotionEnvironment().isRendering;
   // While rendering the video the web renderer paints some CSS differently from a browser: re-express it after every commit (see renderCompat).
-  useLayoutEffect(() => { if (rendering && fill.current) applyVisibilityCompat(fill.current); });
+  // Subscribing to the frame re-runs it on every frame (the component animates its own sizes and backgrounds).
+  const frame = useCurrentFrame();
+  useLayoutEffect(() => { if (rendering && fill.current) { applyVisibilityCompat(fill.current); applyRenderCompat(fill.current); } }); // eslint-disable-line react-hooks/exhaustive-deps
+  void frame;
   const release = () => { if (handle.current !== null) { continueRender(handle.current); handle.current = null; } };
   useLayoutEffect(() => { handle.current = delayRender(`rui-${layer.blockId}`, { timeoutInMilliseconds: 60000 }); return release; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const title = layer.title || layer.blockId;
