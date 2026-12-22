@@ -5,7 +5,7 @@
 -- If any v2 table or column has data, take a backup first: this DELETES it. SET NOT NULL fails (and rolls everything back) if rows were
 -- written with NULL in Post.publishDate / Post.integrationId / UsedCodes.orgId / AuditLog.organizationId, which is upstream's own rollback caveat.
 -- The enum label "CreationMethod"."IMPORT" CANNOT be removed (PostgreSQL has no DROP VALUE); the unused label is harmless to the pin code.
--- Rehearsed: evidence/v2-db-delta/rehearsal-rollback.log (catalog after rollback equals the catalog before 0003, except that label).
+-- Rehearsed: evidence/v2-db-delta/rehearsal-0003.txt, section "rollback" (catalog after rollback equals the catalog before 0003, except that label; 0003 then re-applies cleanly).
 BEGIN;
 SET LOCAL search_path = postmill, extensions;
 

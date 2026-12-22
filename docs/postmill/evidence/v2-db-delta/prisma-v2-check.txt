@@ -1,0 +1,23 @@
+# Prisma 6.5.0 + generated v2.0.0 client against the rehearsed database v2d_final (0001+0002+0003 as postmill_migrator; local scratch Postgres 16)
+## prisma validate (v2.0.0 schema.prisma)
+Prisma schema loaded from ../../v2.prisma
+The schema at ../../v2.prisma is valid 🚀
+
+## prisma migrate diff --from-url <rehearsed DB, schema=postmill> --to-schema-datamodel <v2.0.0 schema.prisma> --script   (empty = DB matches what v2 code expects; the only item is the out-of-band pgvector side table AIContentEmbedding, which Prisma does not model, exactly as at the pin)
+-- DropForeignKey
+ALTER TABLE "AIContentEmbedding" DROP CONSTRAINT "AIContentEmbedding_contentIndexId_fkey";
+-- DropTable
+DROP TABLE "AIContentEmbedding";
+
+## negative control: same diff against a database still at the pin: 647 lines of pending DDL (so the check can fail)
+
+## generated v2.0.0 client (prisma generate from the v2.0.0 schema), connected as postmill_runtime, every model read with all columns
+models in v2.0.0 datamodel: 113; findFirst (all columns) ok: 113; failed: 0
+client write path ok: Organization + StorageCleanupTask (new table) + undated/channel-less Post draft (relaxed NOT NULL)
+  (rolled back)
+
+## negative control: same client against the pin-state database (first lines)
+models in v2.0.0 datamodel: 113; findFirst (all columns) ok: 77; failed: 36
+  FAIL Organization: The column `Organization.pausedAt` does not exist in the current database.
+  FAIL User: The column `User.emailVerified` does not exist in the current database.
+  FAIL RedeemedLifetimeCode: The table `postmill.RedeemedLifetimeCode` does not exist in the current database.
