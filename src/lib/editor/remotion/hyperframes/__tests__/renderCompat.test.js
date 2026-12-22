@@ -109,3 +109,13 @@ describe('applySvgDefsCompat', () => {
     expect(document.querySelectorAll('#v defs[data-hf-defs] > *').length).toBe(2);
   });
 });
+
+describe('applySvgBoxCompat', () => {
+  it('only touches an absolute, inset-0, overflow-visible svg without size or viewBox', async () => {
+    const { applySvgBoxCompat } = await import('../renderCompat.js');
+    document.body.innerHTML = `<div id="r"><svg id="a" style="position:absolute;top:0px;right:0px;bottom:0px;left:0px;overflow:visible"></svg><svg id="b" viewBox="0 0 10 10" style="position:absolute;top:0px;right:0px;bottom:0px;left:0px;overflow:visible"></svg><svg id="c" width="40" style="position:absolute;top:0px;right:0px;bottom:0px;left:0px;overflow:visible"></svg><svg id="d" style="position:absolute;top:0px;right:0px;bottom:0px;left:0px"></svg></div>`;
+    expect(applySvgBoxCompat(document.getElementById('r'))).toBe(1);
+    expect(document.getElementById('a').style.width).toBe('100%');
+    for (const id of ['b', 'c']) expect(document.getElementById(id).style.height).toBe('');
+  });
+});

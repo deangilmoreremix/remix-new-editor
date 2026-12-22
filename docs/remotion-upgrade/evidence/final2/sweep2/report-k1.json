@@ -1,0 +1,53 @@
+{
+ "rows": [
+  {
+   "id": "rui:cursor-path",
+   "kind": "rui",
+   "exportMs": 8652,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 312,
+     "previewPx": 339,
+     "previewCoveredByExport": 0.0029498525073746312,
+     "exportCoveredByPreview": 0.003205128205128205,
+     "mad": 1.426,
+     "unionMad": 74.84,
+     "mismatchPx": 432,
+     "mismatchFrac": 0.6636
+    },
+    {
+     "t": 1.6,
+     "exportPx": 381,
+     "previewPx": 416,
+     "previewCoveredByExport": 0,
+     "exportCoveredByPreview": 0,
+     "mad": 1.426,
+     "unionMad": 83.72,
+     "mismatchPx": 867,
+     "mismatchFrac": 1.0878
+    },
+    {
+     "t": 2.4,
+     "exportPx": 472,
+     "previewPx": 542,
+     "previewCoveredByExport": 0,
+     "exportCoveredByPreview": 0,
+     "mad": 0.363,
+     "unionMad": 82.12,
+     "mismatchPx": 1221,
+     "mismatchFrac": 1.2041
+    }
+   ],
+   "parity": 0,
+   "maxUnionMad": 83.72,
+   "maxMismatchPx": 1221,
+   "status": "WEAK",
+   "reason": "preview and export disagree (coverage 0)"
+  }
+ ],
+ "errors": [],
+ "external": [
+  "https://www.remotion.pro/api/track/register-usage-point"
+ ]
+}

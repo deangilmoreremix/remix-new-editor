@@ -109,7 +109,7 @@ export function radialMaskCanvasPlan(value, w, h) {
   const g = parseRadialMask(value, w, h);
   if (!g) return null;
   const last = Math.max(g.rx, g.stops[g.stops.length - 1].pos);
-  return { cx: g.cx, cy: g.cy, last, squash: g.ry / g.rx, stops: g.stops.map((s) => ({ offset: Math.min(1, s.pos / last), alpha: s.alpha })) };
+  return { cx: g.cx, cy: g.cy, last, squash: g.ry / g.rx, stops: g.stops.map((s) => ({ offset: Math.min(1, Math.max(0, s.pos / last)), alpha: s.alpha })) };
 }
 
 /**
@@ -399,7 +399,7 @@ export function applyPaintOrderCompat(root) {
 
 /** Everything the web renderer needs re-expressed before a frame is drawn (rendering only): stripes, paint order, masks. */
 export function applyRenderCompat(root, hooks = {}, doc = typeof document !== 'undefined' ? document : null) {
-  return applyBackgroundCompat(root, hooks, doc) + applyGradientCompat(root, hooks, doc) + applyPaintOrderCompat(root) + applyMaskCompat(root, hooks, doc) + applyPremultipliedGradients(root) + applySvgDefsCompat(root, doc);
+  return applyBackgroundCompat(root, hooks, doc) + applyGradientCompat(root, hooks, doc) + applyPaintOrderCompat(root) + applyMaskCompat(root, hooks, doc) + applyPremultipliedGradients(root) + applySvgDefsCompat(root, doc) + applySvgBoxCompat(root);
 }
 
 // ---- stacked / radial / linear gradient backgrounds -----------------------------------------------------------------------------------
@@ -517,7 +517,7 @@ export function bakeGradientLayers(layers, w, h, doc = typeof document !== 'unde
       const last = Math.max(p.rx, p.stops[p.stops.length - 1].pos);
       g.save(); g.translate(p.cx, p.cy); g.scale(1, p.ry / p.rx);
       const grad = g.createRadialGradient(0, 0, 0, 0, 0, last);
-      for (const s of p.stops) grad.addColorStop(Math.min(1, s.pos / last), s.color);
+      for (const s of p.stops) grad.addColorStop(Math.min(1, Math.max(0, s.pos / last)), s.color);
       g.fillStyle = grad; g.fillRect(-1e5, -1e5, 2e5, 2e5); g.restore();
     } else {
       const p = parseLinearLayer(layer, w, h);
@@ -631,6 +631,26 @@ export function applySvgDefsCompat(root, doc = typeof document !== 'undefined' ?
       defs.appendChild(src.cloneNode(true));
       n++;
     }
+  }
+  return n;
+}
+
+// ---- svg with `position: absolute; inset: 0` and no width / height ---------------------------------------------------------------------------
+// An svg is a replaced element: `inset: 0` does not stretch it, it keeps its 300 x 150 default box. A browser still shows content that
+// overflows the box (`overflow: visible`); the renderer draws the svg as an image of its box, so everything outside it is cut off
+// (`rui:cursor-path` was missing from the export: its route and cursor sit beyond 300 x 150). Such an svg is given the size of its parent; one
+// with a viewBox is left alone (the box size would change the scale).
+
+/** Stretches absolutely positioned, overflow-visible svgs without their own size to their containing box. Returns how many were changed. */
+export function applySvgBoxCompat(root) {
+  let n = 0;
+  for (const svg of root.querySelectorAll('svg')) {
+    if (svg.hasAttribute('width') || svg.hasAttribute('height') || svg.hasAttribute('viewBox') || svg.style.width || svg.style.height) continue; // a viewBox would scale the drawing with the box
+    const cs = getComputedStyle(svg);
+    if (cs.position !== 'absolute' || (cs.overflowX || cs.overflow) !== 'visible') continue;
+    const [t, r, b, l] = [cs.top, cs.right, cs.bottom, cs.left];
+    if (![t, r, b, l].every((v) => v === '0px')) continue;
+    svg.style.width = '100%'; svg.style.height = '100%'; n++;
   }
   return n;
 }
