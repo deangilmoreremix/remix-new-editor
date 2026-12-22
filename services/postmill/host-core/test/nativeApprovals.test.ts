@@ -1,7 +1,7 @@
 import { generateKeyPairSync } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { buildNativePublishContent, NATIVE_APPROVAL_MAX_TTL_MS } from '../../muapi/src/publish/nativeContent'
-import { loadNativeApprovalKeys, nativeApprovalId, verifyNativeApproval, NativeApprovalConfigError, type NativeApprovalExpectation } from '../../muapi/src/publish/nativeApproval'
+import { loadNativeApprovalKeys, loadNativeApprovalKeyLists, nativeApprovalId, verifyNativeApproval, verifyNativeSignature, isCanonicalEd25519Signature, nativeSigningMessage, NativeApprovalConfigError, MAX_KEYS_PER_APP, type NativeApprovalExpectation } from '../../muapi/src/publish/nativeApproval'
 import { loadApprovalPublicKey } from '../src/signing'
 import { nativePublishButtonLabel, nativePublishFacts } from '../src/dialogModel'
 import { makeHost } from './helpers'
@@ -157,5 +157,111 @@ describe('native dialog wording', () => {
     const facts = nativePublishFacts(s.summary)
     expect(facts.map((f) => f.label)).toEqual(['Where', 'Text', 'Media', 'Post', 'Fingerprint'])
     expect(facts[0].value).toBe('Bluesky - Alice (alice.bsky.social)')
+  })
+})
+
+// ---- Security review of the approval path (docs/postmill/BLUESKY_SECURITY_REVIEW.md, slice B2b) -------------------------------------
+describe('approval hardening: canonical signature, replay by re-encoding, malleability, key rotation', () => {
+  const code = (v: ReturnType<typeof verifyNativeApproval>) => (v.ok ? 'ok' : v.code)
+  const L = (1n << 252n) + 27742317777372353535851937790883648493n
+
+  it('an approval is unique per issuance (millisecond timestamps + the host refuses to issue an identical document twice) and has exactly the signed fields', async () => {
+    const h = makeHost()
+    const a = ((await issue(h)).body as any).approval
+    // the same document in the same millisecond is refused by the host, so two redeemable approvals never share an id
+    const again = await issue(h)
+    expect(again.status).toBe(409)
+    expect((again.body as any).code ?? (again.body as any).error?.code).toBe('approval_already_issued')
+    h.clock.advance?.(1)
+    const b = ((await issue(h)).body as any).approval
+    expect(a.signature).not.toBe(b.signature)
+    expect(nativeApprovalId(a)).not.toBe(nativeApprovalId(b))
+    expect(Object.keys(a).sort()).toEqual(['action', 'approvedAt', 'approvedBy', 'contentHash', 'expiresAt', 'integrationId', 'organizationId', 'platforms', 'postId', 'provider', 'signature'])
+  })
+  it('any extra field is refused (it would be signed but ignored by every other check)', async () => {
+    const h = makeHost()
+    const a = ((await issue(h)).body as any).approval
+    expect(code(verifyNativeApproval({ ...a, extra: 'x' }, expectation(h)))).toBe('approval_malformed')
+    expect(code(verifyNativeApproval({ ...a, media: ['https://x'] }, expectation(h)))).toBe('approval_malformed')
+    expect(code(verifyNativeApproval({ ...a, nonce: '0'.repeat(32) }, expectation(h)))).toBe('approval_malformed')
+  })
+  it('REPLAY by re-encoding the signature: the spare bits of base64url give other strings for the same 64 bytes; they are refused, and the single-use id does not depend on the signature string', async () => {
+    const h = makeHost()
+    const a = ((await issue(h)).body as any).approval
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
+    const last = a.signature[85]
+    const variants = [...alphabet].filter((c) => c !== last && (alphabet.indexOf(c) >> 4) === (alphabet.indexOf(last) >> 4)).map((c) => a.signature.slice(0, 85) + c)
+    expect(variants.length).toBe(15)
+    for (const v of variants) {
+      // precondition of the attack: Node decodes the variant to the very same signature bytes
+      expect(Buffer.from(v, 'base64url').equals(Buffer.from(a.signature, 'base64url'))).toBe(true)
+      expect(isCanonicalEd25519Signature(v)).toBe(false)
+      expect(code(verifyNativeApproval({ ...a, signature: v }, expectation(h)))).toBe('approval_signature_invalid')
+      expect(nativeApprovalId({ ...a, signature: v })).toBe(nativeApprovalId(a))
+    }
+    expect(code(verifyNativeApproval(a, expectation(h)))).toBe('ok')
+    // padding, whitespace, standard-alphabet characters
+    for (const v of [a.signature + '==', a.signature + '=', ` ${a.signature}`, a.signature.replace(/-/g, '+').replace(/_/g, '/') + '=', a.signature.slice(0, 85)]) {
+      expect(code(verifyNativeApproval({ ...a, signature: v }, expectation(h))), v).toBe('approval_signature_invalid')
+    }
+  })
+  it('MALLEABILITY: S + L (the other encoding of the same signature in a verifier without the S < L check) is refused', async () => {
+    const h = makeHost()
+    const a = ((await issue(h)).body as any).approval
+    const sig = Buffer.from(a.signature, 'base64url')
+    const S = BigInt('0x' + Buffer.from(sig.subarray(32)).reverse().toString('hex'))
+    expect(S < L).toBe(true)
+    const S2 = S + L
+    const s2 = Buffer.from(S2.toString(16).padStart(64, '0'), 'hex').reverse()
+    const mall = Buffer.concat([sig.subarray(0, 32), s2]).toString('base64url')
+    expect(isCanonicalEd25519Signature(mall)).toBe(true) // well-formed, so only the curve check can stop it
+    expect(code(verifyNativeApproval({ ...a, signature: mall }, expectation(h)))).toBe('approval_signature_invalid')
+    expect(verifyNativeSignature(a, mall, loadApprovalPublicKey(h.env))).toBe(false)
+    expect(verifyNativeSignature(a, a.signature, loadApprovalPublicKey(h.env))).toBe(true)
+  })
+  it('the signed bytes are domain separated and bound to kind `publish` (a signature for other bytes never verifies)', async () => {
+    const h = makeHost()
+    const a = ((await issue(h)).body as any).approval
+    expect(nativeSigningMessage(a).toString('utf8').startsWith('postmill-approval/v1\npublish\n')).toBe(true)
+    expect(code(verifyNativeApproval({ ...a, approvedBy: 'user_bob' }, expectation(h, { signedInUser: 'user_bob' })))).toBe('approval_signature_invalid')
+  })
+  it('KEY ROTATION: an app may list up to 4 keys; the old and the new signer are accepted, an unlisted one is not', async () => {
+    const oldHost = makeHost()
+    const newHost = makeHost()
+    const strangerHost = makeHost()
+    const oldKey = loadApprovalPublicKey(oldHost.env)
+    const newKey = loadApprovalPublicKey(newHost.env)
+    const list = loadNativeApprovalKeyLists({ SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: [oldKey.export({ type: 'spki', format: 'pem' }), newKey.export({ type: 'spki', format: 'pem' })] }) }).get('smartvid')!
+    expect(list).toHaveLength(2)
+    const a = ((await issue(oldHost)).body as any).approval
+    const b = ((await issue(newHost)).body as any).approval
+    const c = ((await issue(strangerHost)).body as any).approval
+    expect(code(verifyNativeApproval(a, expectation(oldHost, { publicKey: list })))).toBe('ok')
+    expect(code(verifyNativeApproval(b, expectation(newHost, { publicKey: list })))).toBe('ok')
+    expect(code(verifyNativeApproval(c, expectation(strangerHost, { publicKey: list })))).toBe('approval_signature_invalid')
+    expect(code(verifyNativeApproval(a, expectation(oldHost, { publicKey: [] })))).toBe('approval_key_missing')
+    // after the old key is removed from the list, its approvals stop verifying
+    expect(code(verifyNativeApproval(a, expectation(oldHost, { publicKey: [newKey] })))).toBe('approval_signature_invalid')
+  })
+  it('the key list is bounded, typed, and Ed25519 only (algorithm pinning)', () => {
+    const ed = () => generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' }) as string
+    const ec = generateKeyPairSync('ec', { namedCurve: 'P-256' }).publicKey.export({ type: 'spki', format: 'pem' }) as string
+    const x25519 = generateKeyPairSync('x25519').publicKey.export({ type: 'spki', format: 'pem' }) as string
+    const env = (v: unknown) => ({ SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify(v) })
+    expect(loadNativeApprovalKeyLists(env({ a: Array.from({ length: MAX_KEYS_PER_APP }, ed) })).get('a')).toHaveLength(MAX_KEYS_PER_APP)
+    for (const v of [{ a: Array.from({ length: MAX_KEYS_PER_APP + 1 }, ed) }, { a: [] }, { a: [ed(), 1] }, { a: [ec] }, { a: [x25519] }, { a: [ed(), ec] }, { a: { k: ed() } }]) {
+      expect(() => loadNativeApprovalKeyLists(env(v)), JSON.stringify(v).slice(0, 60)).toThrow(NativeApprovalConfigError)
+    }
+  })
+  it('expiry and clock skew: a window is at most 15 minutes, 60 s of skew is tolerated only for approvedAt, never for expiresAt', async () => {
+    const h = makeHost()
+    const a = ((await issue(h)).body as any).approval
+    const approvedAt = Date.parse(a.approvedAt)
+    const expiresAt = Date.parse(a.expiresAt)
+    expect(code(verifyNativeApproval(a, expectation(h, { nowMs: approvedAt - 59_000 })))).toBe('ok')
+    expect(code(verifyNativeApproval(a, expectation(h, { nowMs: approvedAt - 61_000 })))).toBe('approval_invalid_window')
+    expect(code(verifyNativeApproval(a, expectation(h, { nowMs: expiresAt - 1 })))).toBe('ok')
+    expect(code(verifyNativeApproval(a, expectation(h, { nowMs: expiresAt })))).toBe('approval_expired')
+    expect(code(verifyNativeApproval(a, expectation(h, { nowMs: expiresAt + 30_000 })))).toBe('approval_expired')
   })
 })

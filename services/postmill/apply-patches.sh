@@ -3,11 +3,11 @@
 # Usage: services/postmill/apply-patches.sh <dir containing a copy of vendor/postmill>
 #
 # PARTIAL STATE (upstream v2.0.0 move, slice B1): only the top-level patches in services/postmill/patches/*.patch are applied.
-# 0006, 0007 and 0009 are not yet rebased onto v2.0.0 and live in patches/pending-v2/ (never applied). The brand layer needs 0007,
+# 0006 and 0007 are not yet rebased onto v2.0.0 and live in patches/pending-v2/ (never applied). The brand layer needs 0007,
 # so it is skipped only when SMARTVIDEO_SKIP_BRAND=1 is set explicitly. Without that variable the brand step runs and fails on the
 # partial set. See patches/README.md and docs/postmill/V2_MOVE_STATUS.md.
 #
-# Patches apply in glob (byte) order with no fuzz: 0001, 0002-postmill-..., 0002-smartvideo-... (x2), 0003, 0004, 0005, 0008, 0010.
+# Patches apply in glob (byte) order with no fuzz: 0001, 0002-postmill-..., 0002-smartvideo-... (x2), 0003, 0004, 0005, 0008, 0009, 0010.
 # SMARTVIDEO_PATCH_FUZZ=<n> raises the allowed fuzz for a one-off investigation; the default of 0 fails on any context drift.
 set -euo pipefail
 target="${1:?usage: apply-patches.sh <copy of vendor/postmill>}"

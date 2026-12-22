@@ -235,6 +235,11 @@ test('PUB-02: Bluesky Publish Now needs the hosts\' approval public keys; unset 
   assert.equal(row({ ...p.service, SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: 'nope' }) }).status, 'FAIL')
   assert.equal(row({ ...p.service, SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ unknownhost: pub() }) }).status, 'FAIL')
   assert.equal(row({ ...p.service, SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: pub(), go: pub() }) }).status, 'PASS')
+  // key rotation: up to 4 keys per host app (patch 0009); an empty list, 5 keys or a non-Ed25519 entry fail
+  assert.equal(row({ ...p.service, SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: [pub(), pub()] }) }).status, 'PASS')
+  assert.equal(row({ ...p.service, SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: [] }) }).status, 'FAIL')
+  assert.equal(row({ ...p.service, SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: [pub(), pub(), pub(), pub(), pub()] }) }).status, 'FAIL')
+  assert.equal(row({ ...p.service, SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: [pub(), 'nope'] }) }).status, 'FAIL')
   // The native provider is enabled in code (patch 0009); the owner's allow-list must stay empty and mastodon & co. stay unregistered.
   assert.deepEqual(fails(checkService(filled({ ...p.service, SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: 'mastodon' }))), ['no social providers'])
   const example = readFileSync(join(here, '../env.example'), 'utf8')

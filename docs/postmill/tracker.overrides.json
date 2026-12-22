@@ -39,31 +39,31 @@
     {
       "match": "PM-PROV-SOCIAL-bluesky",
       "shared": {
-        "status": "browser-verified",
-        "verifiedWith": "real headless Chromium against the real patched Postmill frontend and backend (nest build / next build of a fresh patched copy: original Add Channel dialog, original composer, Post now) with a real local Postgres 16, a real Redis and the real BlueskyProvider + @atproto/api through the hardened fetch; the original integrationList tool through the real tool registry on the real DB (realdb specs); SIMULATED: the Bluesky service (a local TLS STUB double, never the real Bluesky), the host page (the real PostmillBulkBridgeHost, approval dialog and host-core signer behind a local server; only the signed-in id is simulated), authentication (forged JWT cookie, not Clerk or the broker SSO), DNS for the Bluesky hosts",
+        "status": "unit-tested",
+        "verifiedWith": "vitest of the patched v2.0.0 tree (vendor + patches 0001..0010, brand skipped): Bluesky provider package 159, nestjs-libraries smartvideo/manager/deletion 468, backend gate/RBAC/Inngest 228, i18n guard + provider specs 189, frontend native-publish/launches/composer 617; repo-level host-core 52, muapi 218, bridge 251 and node --test deploy/brand/hook/broker; nest build (exit 0) and a LIVE BOOT of the built backend (real main.js, loopback only) against a throwaway local Postgres 16 (migrations 0001-0003) and Redis: social providers = Bluesky only, integrationSchema lists only bluesky, route 401/403 without approval, 28/28 checks (docs/postmill/evidence/v2-b2b/live-run.txt); security review docs/postmill/BLUESKY_SECURITY_REVIEW.md. SIMULATED/STUBBED: the Bluesky service (in-memory @atproto/api and transport fakes, never a real Bluesky host), authentication (forged JWT), the host signer (throwaway Ed25519 key). NOT run on v2.0.0: browser verification of Add Channel / composer / approval dialog; the real-database specs (skipped without a test database)",
         "targets": [
           {
-            "file": "services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch",
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
             "symbol": "SmartVideoNativePublishService"
           },
           {
-            "file": "services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch",
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
             "symbol": "smartvideo/publish/now"
           },
           {
-            "file": "services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch",
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
             "symbol": "SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS"
           },
           {
-            "file": "services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch",
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
             "symbol": "assertApprovedService"
           },
           {
-            "file": "services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch",
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
             "symbol": "createBlueskyFetch"
           },
           {
-            "file": "services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch",
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
             "symbol": "runWithApprovedNativePublish"
           },
           {
@@ -81,6 +81,18 @@
           {
             "file": "services/postmill/host-core/src/service.ts",
             "symbol": "approve_native_publish"
+          },
+          {
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "symbol": "requireApprovedNativePublish"
+          },
+          {
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "symbol": "scrubTransportError"
+          },
+          {
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "symbol": "nativeRemoteDeleteBlocked"
           }
         ],
         "tests": [
@@ -88,21 +100,15 @@
           "services/postmill/muapi/test/nativePublishPatch.test.ts",
           "services/postmill/host-core/test/nativeApprovals.test.ts",
           "services/postmill/bridge/test/publish.test.ts",
-          "services/postmill/bridge/test/patch.test.ts"
+          "services/postmill/bridge/test/patch.test.ts",
+          "services/postmill/deploy/test/deploy.test.mjs"
         ],
         "evidence": [
-          "docs/postmill/evidence/pub-02/README.md",
-          "docs/postmill/evidence/pub-02/http-run.txt",
-          "docs/postmill/evidence/pub-02/browser-connect.txt",
-          "docs/postmill/evidence/pub-02/browser-publish.txt",
-          "docs/postmill/evidence/pub-02/backend-specs-pub02.txt",
-          "docs/postmill/evidence/pub-02/screenshots/01-add-channel-lists-bluesky.png",
-          "docs/postmill/evidence/pub-02/screenshots/03-bluesky-connect-form.png",
-          "docs/postmill/evidence/pub-02/screenshots/06-composer-channel-picker-bluesky-only.png",
-          "docs/postmill/evidence/pub-02/screenshots/09-host-approval-dialog-real.png",
-          "docs/postmill/evidence/pub-02/screenshots/11-approved-published-toast.png"
+          "docs/postmill/BLUESKY_SECURITY_REVIEW.md",
+          "docs/postmill/evidence/v2-b2b/live-run.txt",
+          "docs/postmill/evidence/v2-b2b/registry.json"
         ],
-        "note": "Registered since patch 0009 (the only native social provider, SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS). Publishing only through the approved Publish Now route; see PM-PUB-02-bluesky. Not live-verified."
+        "note": "Registered since patch 0009 (the only native social provider, code-level list in smartvideo/native-providers.ts). Live boot on v2.0.0: social providers = bluesky only. Publishing only through the approved Publish Now route; see PM-PUB-02-bluesky. Not live-verified; browser run on v2.0.0 not repeated (status lowered from the v1.6.0 browser-verified)."
       },
       "remix": {
         "status": "unit-tested",
@@ -2297,32 +2303,32 @@
       "title": "Original Postmill Bluesky provider enabled (native publishing, app-password login) behind explicit-approval Publish Now only",
       "category": "SmartVideo integration",
       "shared": {
-        "status": "browser-verified",
-        "verifiedWith": "real headless Chromium against the real patched Postmill frontend and backend (nest build / next build of a fresh patched copy: original Add Channel dialog, original composer, Post now) with a real local Postgres 16, a real Redis and the real BlueskyProvider + @atproto/api through the hardened fetch; the original integrationList tool through the real tool registry on the real DB (realdb specs); SIMULATED: the Bluesky service (a local TLS STUB double, never the real Bluesky), the host page (the real PostmillBulkBridgeHost, approval dialog and host-core signer behind a local server; only the signed-in id is simulated), authentication (forged JWT cookie, not Clerk or the broker SSO), DNS for the Bluesky hosts",
-        "note": "NOT live-verified: no authorized Bluesky account existed, bsky.social was never contacted, nothing was published anywhere. Publishing is Publish-Now-only behind a host-signed, single-use, content-bound approval; calendar dates, schedule, the agent tool and the removed workflows never publish. The service URL is fixed to https://bsky.social server-side; every outbound call goes through an approved-host allow-list plus the kernel safeFetch; the app password stays in the encrypted token path and never appears in logs, errors, API or tool output (specs). Limits taken from the pinned @atproto/api 0.19.19 lexicons because Bluesky's own docs were unreachable: the app-password/two-factor statement, video length limits and the daily quota are unverified. @atproto traffic is not routed through the per-channel VPN egress. Agent wording is still wrong until AG-03.",
+        "status": "unit-tested",
+        "verifiedWith": "vitest of the patched v2.0.0 tree (vendor + patches 0001..0010, brand skipped): Bluesky provider package 159, nestjs-libraries smartvideo/manager/deletion 468, backend gate/RBAC/Inngest 228, i18n guard + provider specs 189, frontend native-publish/launches/composer 617; repo-level host-core 52, muapi 218, bridge 251 and node --test deploy/brand/hook/broker; nest build (exit 0) and a LIVE BOOT of the built backend (real main.js, loopback only) against a throwaway local Postgres 16 (migrations 0001-0003) and Redis: social providers = Bluesky only, integrationSchema lists only bluesky, route 401/403 without approval, 28/28 checks (docs/postmill/evidence/v2-b2b/live-run.txt); security review docs/postmill/BLUESKY_SECURITY_REVIEW.md. SIMULATED/STUBBED: the Bluesky service (in-memory @atproto/api and transport fakes, never a real Bluesky host), authentication (forged JWT), the host signer (throwaway Ed25519 key). NOT run on v2.0.0: browser verification of Add Channel / composer / approval dialog; the real-database specs (skipped without a test database)",
+        "note": "Re-ported onto upstream v2.0.0 in slice B2b (patch 0009 now applies from patches/). NOT live-verified: no Bluesky account, bsky.social never contacted, nothing published anywhere. The earlier browser-verified run (docs/postmill/evidence/pub-02) was on v1.6.0 and is NOT evidence for v2.0.0, so the status is lowered to unit-tested until the browser run is repeated. Publishing is Publish-Now-only behind a host-signed, single-use (Redis SET NX, fail closed), content-bound Ed25519 approval; every provider write (post, comment, reply, like, delete, plugs) fails closed outside that context; remote delete of a published Bluesky post is disabled. Service fixed to https://bsky.social; agent traffic uses the v2 channel transport restricted to approved Bluesky hosts with redirects refused. Open items (BLUESKY_SECURITY_REVIEW.md section 12): O1 Medium media bytes are not bound by the approval (only URLs), O2-O7 Low/Info.",
         "targets": [
           {
-            "file": "services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch",
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
             "symbol": "SmartVideoNativePublishService"
           },
           {
-            "file": "services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch",
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
             "symbol": "smartvideo/publish/now"
           },
           {
-            "file": "services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch",
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
             "symbol": "SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS"
           },
           {
-            "file": "services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch",
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
             "symbol": "assertApprovedService"
           },
           {
-            "file": "services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch",
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
             "symbol": "createBlueskyFetch"
           },
           {
-            "file": "services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch",
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
             "symbol": "runWithApprovedNativePublish"
           },
           {
@@ -2340,6 +2346,18 @@
           {
             "file": "services/postmill/host-core/src/service.ts",
             "symbol": "approve_native_publish"
+          },
+          {
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "symbol": "requireApprovedNativePublish"
+          },
+          {
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "symbol": "scrubTransportError"
+          },
+          {
+            "file": "services/postmill/patches/0009-smartvideo-bluesky-native.patch",
+            "symbol": "nativeRemoteDeleteBlocked"
           }
         ],
         "tests": [
@@ -2347,19 +2365,13 @@
           "services/postmill/muapi/test/nativePublishPatch.test.ts",
           "services/postmill/host-core/test/nativeApprovals.test.ts",
           "services/postmill/bridge/test/publish.test.ts",
-          "services/postmill/bridge/test/patch.test.ts"
+          "services/postmill/bridge/test/patch.test.ts",
+          "services/postmill/deploy/test/deploy.test.mjs"
         ],
         "evidence": [
-          "docs/postmill/evidence/pub-02/README.md",
-          "docs/postmill/evidence/pub-02/http-run.txt",
-          "docs/postmill/evidence/pub-02/browser-connect.txt",
-          "docs/postmill/evidence/pub-02/browser-publish.txt",
-          "docs/postmill/evidence/pub-02/backend-specs-pub02.txt",
-          "docs/postmill/evidence/pub-02/screenshots/01-add-channel-lists-bluesky.png",
-          "docs/postmill/evidence/pub-02/screenshots/03-bluesky-connect-form.png",
-          "docs/postmill/evidence/pub-02/screenshots/06-composer-channel-picker-bluesky-only.png",
-          "docs/postmill/evidence/pub-02/screenshots/09-host-approval-dialog-real.png",
-          "docs/postmill/evidence/pub-02/screenshots/11-approved-published-toast.png"
+          "docs/postmill/BLUESKY_SECURITY_REVIEW.md",
+          "docs/postmill/evidence/v2-b2b/live-run.txt",
+          "docs/postmill/evidence/v2-b2b/registry.json"
         ]
       },
       "remix": {

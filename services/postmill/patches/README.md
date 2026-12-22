@@ -1,10 +1,9 @@
 # SmartVideo patches on Postmill (carried outside `vendor/postmill`)
 
-> **PARTIAL SET. Do not mistake this for the finished v2.0.0 patch set.** The move from upstream v1.6.0 (`21505377`) to v2.0.0 (`28dbf3bc`) is in progress (see `docs/postmill/V2_MOVE_STATUS.md`). Slice B1 rebased the eight patches below onto pristine v2.0.0; slice B2a re-ported 0003 (below). The three that still carry v1.6.0 line numbers and semantics are parked, verbatim and **never applied**, in `pending-v2/`:
+> **PARTIAL SET. Do not mistake this for the finished v2.0.0 patch set.** The move from upstream v1.6.0 (`21505377`) to v2.0.0 (`28dbf3bc`) is in progress (see `docs/postmill/V2_MOVE_STATUS.md`). Slice B1 rebased the eight patches below onto pristine v2.0.0; slice B2a re-ported 0003 and slice B2b re-ported 0009 (below). The two that still carry v1.6.0 line numbers and semantics are parked, verbatim and **never applied**, in `pending-v2/`:
 >
 > | Parked in `pending-v2/` | Slice | Why it is not applied yet |
 > |---|---|---|
-> | `0009-smartvideo-bluesky-native.patch` | B2 | 28 hunks reject against the rewritten Bluesky adapter; the approved-Publish-Now guard must be re-ported to every write path (`deletePost`, comment replies) and security re-reviewed |
 > | `0006-smartvideo-seamless-login.patch` | B3 | 9 hunks reject in the auth controller/service/repository; must be re-validated against v2.0.0's email verification, browser-bound OAuth state and session revocation |
 > | `0007-smartvideo-smartsocial-brand.patch` | B3 | 3 hunks reject; the brand layer (`../brand/apply-brand.mjs`) fails on the removed `setup_intro_2` key and v2.0.0 has 58 more "Postmill" strings |
 >
@@ -24,9 +23,10 @@
 | 4 | `0004-smartvideo-frame-ancestors.patch` | `frame-ancestors` from `SMARTVIDEO_FRAME_ANCESTORS` (build time), `'none'` otherwise. |
 | 5 | `0005-smartvideo-scale-to-zero-schedules.patch` | With `SMARTVIDEO_SCALE_TO_ZERO=1`: no minutely/hourly Inngest jobs, event-driven media sweep from all three media-job creation paths. Depends on the gate module from 0001. |
 | 6 | `0008-smartvideo-channel-sync.patch` | MuAPI channel sync into `integrationList` (`/smartvideo/channels/sync`). |
+| 6b | `0009-smartvideo-bluesky-native.patch` | Bluesky (`libraries/providers/bluesky`) is the only native social provider, and it can only publish through `POST /smartvideo/publish/now` with a host-signed, single-use Ed25519 approval (Redis `SET NX`, fail closed). Re-ported in B2b onto v2.0.0: agent traffic keeps v2's channel transport but only to approved Bluesky hosts with redirects refused; every provider write (`post`, `comment`, `replyToComment`, `likeComment`, `deletePost`, plugs) calls `requireApprovedNativePublish`; remote delete of a published Bluesky post is reported unavailable (local delete only); the connect form has handle + app password only (v2's credentials route replaces the old connect handoff). Review: `docs/postmill/BLUESKY_SECURITY_REVIEW.md`. |
 | 7 | `0010-smartvideo-calendar-share-switch.patch` | `SMARTVIDEO_CALENDAR_SHARE=1` switch; calendar sharing routes answer 404 unless set. |
 
-Numbering: existing numbers are kept so history and the muapi/bridge tests that name them stay valid (0002 has two files that sort `postmill` before `smartvideo`). The new switch is `0010`, not a reused or inserted number: it sorts after `0009` (reserved for the Bluesky patch that returns in B2), so adding 0006/0007/0009 back later cannot change the order of what already applies. It touches only the two calendar-share controllers and a new file, so it is independent of 0009.
+Numbering: existing numbers are kept so history and the muapi/bridge tests that name them stay valid (0002 has two files that sort `postmill` before `smartvideo`). The new switch is `0010`, not a reused or inserted number: it sorts after `0009`, so adding 0006/0007 back later cannot change the order of what already applies. It touches only the two calendar-share controllers and a new file, so it is independent of 0009.
 
 Patches 0008 and 0002-bulk are kept in the `diff -ruN` / `diff --git` layouts that `muapi/test/channelsPatch.test.ts`, `bridge/test/channelSyncPatch.test.ts` and `bridge/scripts/patchSync.mjs` parse; do not regenerate them with another diff format.
 

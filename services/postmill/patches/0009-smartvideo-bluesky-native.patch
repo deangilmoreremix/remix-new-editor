@@ -1,7 +1,7 @@
 diff -ruN a/apps/backend/src/api/api.module.ts b/apps/backend/src/api/api.module.ts
---- a/apps/backend/src/api/api.module.ts	2026-12-17 11:28:32.338412440 +0000
-+++ b/apps/backend/src/api/api.module.ts	2026-12-17 11:48:25.248719655 +0000
-@@ -19,6 +19,8 @@
+--- a/apps/backend/src/api/api.module.ts	2026-01-01 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/api.module.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -20,6 +20,8 @@
  import { PermissionsService } from '@postmill-ai/backend/services/auth/permissions/permissions.service';
  import { IntegrationsController } from '@postmill-ai/backend/api/routes/integrations.controller';
  import { SmartVideoChannelsController } from '@postmill-ai/backend/api/routes/smartvideo-channels.controller';
@@ -9,16 +9,16 @@ diff -ruN a/apps/backend/src/api/api.module.ts b/apps/backend/src/api/api.module
 +import { SmartVideoNativePublishService } from '@postmill-ai/nestjs-libraries/smartvideo/publish/smartvideo-native-publish.service';
  import { IntegrationManager } from '@postmill-ai/nestjs-libraries/integrations/integration.manager';
  import { SettingsController } from '@postmill-ai/backend/api/routes/settings.controller';
- import { SetupController } from '@postmill-ai/backend/api/routes/setup.controller';
-@@ -122,6 +124,7 @@
+ import { LeaveOrganizationController } from '@postmill-ai/backend/api/routes/leave-organization.controller';
+@@ -127,6 +129,7 @@
    UsersController,
    IntegrationsController,
    SmartVideoChannelsController,
 +  SmartVideoPublishController,
    SettingsController,
+   LeaveOrganizationController,
    SetupController,
-   OrganizationsController,
-@@ -235,6 +238,7 @@
+@@ -244,6 +247,7 @@
      HealthService,
      AiDesignerGateway,
      MediaStreamService,
@@ -27,27 +27,27 @@ diff -ruN a/apps/backend/src/api/api.module.ts b/apps/backend/src/api/api.module
    get exports() {
      return [...this.imports, ...this.providers];
 diff -ruN a/apps/backend/src/api/routes/__tests__/rbac-coverage.spec.ts b/apps/backend/src/api/routes/__tests__/rbac-coverage.spec.ts
---- a/apps/backend/src/api/routes/__tests__/rbac-coverage.spec.ts	2026-12-17 11:28:32.338581528 +0000
-+++ b/apps/backend/src/api/routes/__tests__/rbac-coverage.spec.ts	2026-12-17 11:48:25.249228764 +0000
+--- a/apps/backend/src/api/routes/__tests__/rbac-coverage.spec.ts	2026-01-01 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/__tests__/rbac-coverage.spec.ts	2026-01-01 00:00:00.000000000 +0000
 @@ -11,6 +11,7 @@
  // (RBAC) — @CheckPolicies alone is the billing gate and does not count. Kept as static imports so Nest/reflect-metadata is deterministic.
  import { IntegrationsController } from '../integrations.controller';
  import { SmartVideoChannelsController } from '../smartvideo-channels.controller';
 +import { SmartVideoPublishController } from '../smartvideo-publish.controller';
  import { CampaignsController } from '../campaigns.controller';
+ import { CalendarShareController } from '../calendar-share.controller';
  import { SocialCommentsController } from '../social-comments.controller';
- import { AiUserController } from '../ai-user.controller';
-@@ -139,6 +140,7 @@
+@@ -145,6 +146,7 @@
  const ORG_RESOURCE_CONTROLLERS: Array<{ name: string; ctor: any }> = [
    { name: 'IntegrationsController', ctor: IntegrationsController },
    { name: 'SmartVideoChannelsController', ctor: SmartVideoChannelsController },
 +  { name: 'SmartVideoPublishController', ctor: SmartVideoPublishController },
    { name: 'CampaignsController', ctor: CampaignsController },
+   { name: 'CalendarShareController', ctor: CalendarShareController },
    { name: 'SocialCommentsController', ctor: SocialCommentsController },
-   { name: 'AiUserController', ctor: AiUserController },
 diff -ruN a/apps/backend/src/api/routes/smartvideo-publish.controller.ts b/apps/backend/src/api/routes/smartvideo-publish.controller.ts
 --- a/apps/backend/src/api/routes/smartvideo-publish.controller.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/apps/backend/src/api/routes/smartvideo-publish.controller.ts	2026-12-17 11:48:25.233876209 +0000
++++ b/apps/backend/src/api/routes/smartvideo-publish.controller.ts	2026-01-01 00:00:00.000000000 +0000
 @@ -0,0 +1,48 @@
 +import { Body, Controller, Get, HttpCode, Post, Query } from '@nestjs/common';
 +import { ApiTags } from '@nestjs/swagger';
@@ -98,8 +98,8 @@ diff -ruN a/apps/backend/src/api/routes/smartvideo-publish.controller.ts b/apps/
 +  }
 +}
 diff -ruN a/apps/backend/src/providers.bootstrap.ts b/apps/backend/src/providers.bootstrap.ts
---- a/apps/backend/src/providers.bootstrap.ts	2026-12-17 11:28:32.323932300 +0000
-+++ b/apps/backend/src/providers.bootstrap.ts	2026-12-17 11:41:24.676534220 +0000
+--- a/apps/backend/src/providers.bootstrap.ts	2026-01-01 00:00:00.000000000 +0000
++++ b/apps/backend/src/providers.bootstrap.ts	2026-01-01 00:00:00.000000000 +0000
 @@ -3,6 +3,7 @@
  import { ProviderKernel, ProviderManifestError } from '@postmill-ai/provider-kernel';
  import { PROVIDER_KERNEL } from '@postmill-ai/nestjs-libraries/providers/providers.module';
@@ -129,8 +129,8 @@ diff -ruN a/apps/backend/src/providers.bootstrap.ts b/apps/backend/src/providers
          case 'contentpack':
 diff -ruN a/apps/backend/src/smartvideo-native-gate.spec.ts b/apps/backend/src/smartvideo-native-gate.spec.ts
 --- a/apps/backend/src/smartvideo-native-gate.spec.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/apps/backend/src/smartvideo-native-gate.spec.ts	2026-12-17 11:51:05.826621460 +0000
-@@ -0,0 +1,155 @@
++++ b/apps/backend/src/smartvideo-native-gate.spec.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -0,0 +1,211 @@
 +// PUB-02: what is registered, what can publish, and that the calendar stays planning only. In-memory kernel; no network, no database.
 +import { describe, it, expect, vi, afterEach } from 'vitest';
 +import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -261,10 +261,10 @@ diff -ruN a/apps/backend/src/smartvideo-native-gate.spec.ts b/apps/backend/src/s
 +  it('the Bluesky provider publishes only behind requireApprovedNativePublish, and its other writes are closed', () => {
 +    const src = readFileSync(join(root, 'libraries/providers/bluesky/src/v1/social.adapter.ts'), 'utf8');
 +    expect(src).toContain("requireApprovedNativePublish('bluesky', 'post')");
-+    for (const op of ['comment', 'reply', 'like', 'plug']) expect(src).toContain(`requireApprovedNativePublish('bluesky', '${op}')`);
++    for (const op of ['comment', 'reply', 'like', 'plug', 'delete']) expect(src).toContain(`requireApprovedNativePublish('bluesky', '${op}')`);
 +    // every write call on the agent has a requireApprovedNativePublish earlier in the SAME method
-+    const writes = [...src.matchAll(/agent\.(post|like|repost|deleteLike)\(/g)].map((m) => m.index!);
-+    expect(writes.length).toBeGreaterThanOrEqual(6);
++    const writes = [...src.matchAll(/agent\.(post|like|repost|deleteLike|deletePost)\(/g)].map((m) => m.index!);
++    expect(writes.length).toBeGreaterThanOrEqual(7);
 +    for (const at of writes) {
 +      const before = src.slice(0, at);
 +      const methodStart = Math.max(before.lastIndexOf('\n  async '), before.lastIndexOf('\n  override async '));
@@ -286,41 +286,97 @@ diff -ruN a/apps/backend/src/smartvideo-native-gate.spec.ts b/apps/backend/src/s
 +    expect(mod).toMatch(/authenticatedController = \[[\s\S]*SmartVideoPublishController[\s\S]*\]/);
 +  });
 +});
++
++describe('PUB-02 on upstream v2.0.0: no other path reaches a Bluesky write', () => {
++  const root = join(__dirname, '..', '..', '..');
++  const walk = (dir: string): string[] =>
++    readdirSync(dir).flatMap((n) => {
++      if (n === 'node_modules' || n === 'dist' || n === '.next') return [];
++      const p = join(dir, n);
++      return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx)$/.test(n) && !/\.(spec|test|int-spec|realdb\.spec|e2e\.spec)\.tsx?$/.test(n) ? [p] : [];
++    });
++  const files = [...walk(join(root, 'apps/backend/src')), ...walk(join(root, 'libraries/nestjs-libraries/src'))].map((f) => relative(root, f));
++  const read = (f: string) => readFileSync(join(root, f), 'utf8');
++  const hits = (re: RegExp, list = files) => list.filter((f) => re.test(read(f))).sort();
++
++  it('thread comments (postComment) are published only by the removed post-publish workflow (through PostActivity)', () => {
++    expect(hits(/\.postComment\(/)).toEqual(['apps/backend/src/inngest/functions/post-publish.ts', 'libraries/nestjs-libraries/src/inngest/activities/post.activity.ts']);
++  });
++
++  it('provider post/comment calls exist only inside PostActivity (postSocial / postComment), never in a route, tool or MCP handler', () => {
++    expect(hits(/\b(getIntegration|provider|integrationProvider|socialProvider)\.(post|comment)\(/)).toEqual(['libraries/nestjs-libraries/src/inngest/activities/post.activity.ts']);
++  });
++
++  it('the published-post import is only called by the blocked post-import-published function, and that function id is never registered', () => {
++    const callers = hits(/importPublishedPosts\(/);
++    expect(callers.filter((f) => !/post\.activity\.ts$|posts\.repository\.ts$/.test(f))).toEqual(['apps/backend/src/inngest/functions/post-import-published.ts']);
++    const activities: any = new Proxy({}, { get: () => anything });
++    const anything: any = new Proxy(function () {}, { get: (_t, p) => (p === 'then' ? undefined : anything), apply: () => 1 });
++    const ids = (createFunctions(activities) as any[]).map((f) => String(f.opts.id));
++    expect(ids).not.toContain('post-import-published');
++    expect(ids.filter((id) => /^post-publish-|^autopost-process$|^missing-post-finder$|^post-import/.test(id))).toEqual([]);
++  });
++
++  it('remote delete: the only caller of provider.deletePost is the deletion service, and it reports every native provider as not deletable', () => {
++    expect(hits(/\.deletePost!?\(/, files.filter((f) => /provider\.deletePost!?\(/.test(read(f))))).toEqual([
++      'libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts',
++    ]);
++    const svc = read('libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts');
++    expect(svc).toContain('isSmartVideoNativeProvider(integration.providerIdentifier)');
++    expect(svc).toMatch(/nativeRemoteDeleteBlocked/);
++  });
++
++  it('the public API and the agent / MCP tools never import the native publish service or open an approved context', () => {
++    const exposed = files.filter((f) => /public-api\/|chat\/tools\/|chat\/.*mcp|\/mcp\//i.test(f));
++    expect(exposed.length).toBeGreaterThan(20);
++    for (const f of exposed) {
++      const src = read(f);
++      expect(src, f).not.toMatch(/SmartVideoNativePublishService|runWithApprovedNativePublish|smartvideo\/publish\//);
++    }
++  });
++
++  it('the publish route is not under the public API prefix and uses the cookie-session guards, not an API key', () => {
++    const ctl = read('apps/backend/src/api/routes/smartvideo-publish.controller.ts');
++    expect(ctl).toContain("@Controller('/smartvideo/publish')");
++    expect(ctl).not.toMatch(/public|ApiKey|api-key/i);
++    expect(hits(/SmartVideoPublishController/).filter((f) => /public-api/.test(f))).toEqual([]);
++  });
++});
 diff -ruN a/apps/frontend/src/components/composer/manage.modal.tsx b/apps/frontend/src/components/composer/manage.modal.tsx
---- a/apps/frontend/src/components/composer/manage.modal.tsx	2026-12-16 01:35:33.963193555 +0000
-+++ b/apps/frontend/src/components/composer/manage.modal.tsx	2026-12-17 12:41:37.076299533 +0000
-@@ -56,6 +56,10 @@
- import SafeImage from '@postmill-ai/react/helpers/safe.image';
- import { useRouter } from 'next/navigation';
+--- a/apps/frontend/src/components/composer/manage.modal.tsx	2026-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/composer/manage.modal.tsx	2026-01-01 00:00:00.000000000 +0000
+@@ -59,6 +59,10 @@
+ import { getChannelPlatformName } from '@postmill-ai/frontend/components/shared/channel-platform-label';
+ import { PlatformIcon } from '@postmill-ai/frontend/components/shared/platform-icon';
  import { ComposerLibraryModal } from '@postmill-ai/frontend/components/composer/composer-library.modal';
 +import {
 +  isNativePublishIdentifier,
 +  useNativePublishNow,
 +} from '@postmill-ai/frontend/components/smartvideo/native-publish/use-native-publish-now';
- 
- const ColorPick: FC<{
-   initial: string | null;
-@@ -81,6 +85,8 @@
+ import { OverflowTabs } from '@postmill-ai/frontend/components/ui/overflow-tabs';
+ import { KebabMenu } from '@postmill-ai/frontend/components/ui/kebab-menu';
+ import { BestTimePicker } from '@postmill-ai/frontend/components/launches/helpers/best-time.picker';
+@@ -115,6 +119,8 @@
    const toaster = useToaster();
    const modal = useModals();
    const router = useRouter();
 +  // SmartVideo (PUB-02): "Post now" for a native Bluesky channel opens the host's approval dialog. Nothing else publishes.
 +  const publishNative = useNativePublishNow();
-   const [showSettings, setShowSettings] = useState(false);
-   const [assistantOpen, setAssistantOpen] = useState(false);
-   const [showPreflight, setShowPreflight] = useState(false);
-@@ -686,6 +692,7 @@
-         setLoading(false);
+   const [channelPickerOpen, setChannelPickerOpen] = useState(false);
+   const socialContentRef = useRef<HTMLDivElement>(null);
+   const channelPickerScrollTop = useRef(0);
+@@ -1135,6 +1141,7 @@
+         setSubmissionPending(false);
        }
  
 +      let createdPosts: any[] = [];
        if (!dummy) {
          if (addEditSets) {
            addEditSets(data);
-@@ -710,15 +717,56 @@
-             setLoading(false);
-             return;
-           }
+@@ -1191,15 +1198,56 @@
+           // Success is final for this submit → the next one is a new create.
+           submitIdempotencyKey.current = null;
+           submitGroup.current = null;
 +          if (type === 'now') {
 +            createdPosts = await res.json().catch(() => []);
 +          }
@@ -375,41 +431,18 @@ diff -ruN a/apps/frontend/src/components/composer/manage.modal.tsx b/apps/fronte
          }
          if (customClose) {
            // 3.8: keep the loading lock until customClose fires so the deferred
-@@ -750,6 +798,7 @@
+@@ -1232,6 +1280,7 @@
        fetch,
        modal,
        mutate,
 +      publishNative,
+       buildPosts,
+       runInlinePreflight,
        runPreflight,
-       selectedIntegrations,
-       t,
-diff -ruN a/apps/frontend/src/components/launches/add.provider.component.tsx b/apps/frontend/src/components/launches/add.provider.component.tsx
---- a/apps/frontend/src/components/launches/add.provider.component.tsx	2026-12-16 01:35:33.976309225 +0000
-+++ b/apps/frontend/src/components/launches/add.provider.component.tsx	2026-12-17 11:57:54.460636755 +0000
-@@ -1,5 +1,6 @@
- 'use client';
- 
-+import { stashConnectCredentials } from '@postmill-ai/frontend/components/smartvideo/native-publish/connect-handoff';
- import { useModals } from '@postmill-ai/frontend/components/layout/new-modal';
- import { usePermissions } from '@postmill-ai/frontend/components/layout/use-permissions';
- import React, { FC, useCallback, useMemo } from 'react';
-@@ -222,9 +223,10 @@
-           )
-         ).json();
-         modals.closeAll();
-+        // SmartVideo (PUB-02): typed credentials (Bluesky app password) never go into the URL; see connect-handoff.ts.
-         gotoUrl(
--          `/integrations/social/${identifier}?state=${url}&code=${btoa(
--            JSON.stringify(data)
-+          `/integrations/social/${identifier}?state=${url}&code=${stashConnectCredentials(
-+            data
-           )}${onboarding ? '&onboarding=true' : ''}`
-         );
-       } catch {
 diff -ruN a/apps/frontend/src/components/launches/continue.integration.spec.tsx b/apps/frontend/src/components/launches/continue.integration.spec.tsx
---- a/apps/frontend/src/components/launches/continue.integration.spec.tsx	2026-12-16 01:35:33.980423647 +0000
-+++ b/apps/frontend/src/components/launches/continue.integration.spec.tsx	2026-12-17 12:18:57.671077211 +0000
-@@ -119,6 +119,31 @@
+--- a/apps/frontend/src/components/launches/continue.integration.spec.tsx	2026-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/continue.integration.spec.tsx	2026-01-01 00:00:00.000000000 +0000
+@@ -128,6 +128,31 @@
      expect(mockPush).not.toHaveBeenCalled();
    });
  
@@ -442,16 +475,9 @@ diff -ruN a/apps/frontend/src/components/launches/continue.integration.spec.tsx 
      setOpener(null);
      mockFetch.mockResolvedValue(okResponse({ id: 'int-1', inBetweenSteps: false }));
 diff -ruN a/apps/frontend/src/components/launches/continue.integration.tsx b/apps/frontend/src/components/launches/continue.integration.tsx
---- a/apps/frontend/src/components/launches/continue.integration.tsx	2026-12-16 01:35:33.980423647 +0000
-+++ b/apps/frontend/src/components/launches/continue.integration.tsx	2026-12-17 12:18:57.669868817 +0000
-@@ -1,5 +1,6 @@
- 'use client';
- 
-+import { discardConnectCode, resolveConnectCode } from '@postmill-ai/frontend/components/smartvideo/native-publish/connect-handoff';
- import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
- import { HttpStatusCode } from 'axios';
- import * as Sentry from '@sentry/nextjs';
-@@ -43,8 +44,22 @@
+--- a/apps/frontend/src/components/launches/continue.integration.tsx	2026-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/continue.integration.tsx	2026-01-01 00:00:00.000000000 +0000
+@@ -46,8 +46,22 @@
    // OAuth completing inside a connect popup (window.open from the channel
    // config modal). A popup gets postMessage+close on success and must NEVER
    // be redirected — a redirect in the tiny window hides errors and results.
@@ -475,32 +501,10 @@ diff -ruN a/apps/frontend/src/components/launches/continue.integration.tsx b/app
  
    // t is NOT referentially stable — depending on it would re-fire the connect
    // effect per render (and the OAuth state is single-use). Read it via a ref.
-@@ -142,6 +157,11 @@
-       };
-     }
- 
-+    // SmartVideo (PUB-02): a typed-credentials form hands its JSON over through sessionStorage (connect-handoff.ts), not the URL.
-+    if (typeof searchParams?.code === 'string' && searchParams.code.startsWith('svss.')) {
-+      return { ...searchParams, code: resolveConnectCode(searchParams.code) };
-+    }
-+
-     return searchParams;
-   }, [provider, searchParams]);
- 
-@@ -248,6 +268,9 @@
-         }
-       }
- 
-+      // The typed credentials have been sent; they are one-time (see connect-handoff.ts).
-+      discardConnectCode(searchParams?.code);
-+
-       if (data.status === HttpStatusCode.PreconditionFailed) {
-         const { returnURL } = await data.json().catch(() => ({}));
-         navigateOrShow(
 diff -ruN a/apps/frontend/src/components/launches/launches.component.spec.tsx b/apps/frontend/src/components/launches/launches.component.spec.tsx
---- a/apps/frontend/src/components/launches/launches.component.spec.tsx	2026-12-16 01:35:33.983428289 +0000
-+++ b/apps/frontend/src/components/launches/launches.component.spec.tsx	2026-12-17 12:23:32.538051421 +0000
-@@ -116,6 +116,8 @@
+--- a/apps/frontend/src/components/launches/launches.component.spec.tsx	2026-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/launches.component.spec.tsx	2026-01-01 00:00:00.000000000 +0000
+@@ -213,6 +213,8 @@
      expect(postMessage).not.toHaveBeenCalled();
      // Toast for the `msg` param still fires.
      expect(mockShow).toHaveBeenCalledWith('hello', 'success');
@@ -510,9 +514,9 @@ diff -ruN a/apps/frontend/src/components/launches/launches.component.spec.tsx b/
  
    it('posts a message back to a same-origin opener', () => {
 diff -ruN a/apps/frontend/src/components/launches/launches.component.tsx b/apps/frontend/src/components/launches/launches.component.tsx
---- a/apps/frontend/src/components/launches/launches.component.tsx	2026-12-16 01:35:33.983428289 +0000
-+++ b/apps/frontend/src/components/launches/launches.component.tsx	2026-12-17 12:23:32.537846430 +0000
-@@ -193,8 +193,13 @@
+--- a/apps/frontend/src/components/launches/launches.component.tsx	2026-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/launches.component.tsx	2026-01-01 00:00:00.000000000 +0000
+@@ -214,8 +214,13 @@
      }
      // Only auto-close when we were opened as an OAuth popup carrying a result
      // (`msg`/`added`); a normal opener (e.g. a same-tab navigation) must not
@@ -530,7 +534,7 @@ diff -ruN a/apps/frontend/src/components/launches/launches.component.tsx b/apps/
    }, [search, toast, fireEvents, t, isSameOrigin]);
 diff -ruN a/apps/frontend/src/components/media-tools/designer/bulk-video/nativePublish.ts b/apps/frontend/src/components/media-tools/designer/bulk-video/nativePublish.ts
 --- a/apps/frontend/src/components/media-tools/designer/bulk-video/nativePublish.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/apps/frontend/src/components/media-tools/designer/bulk-video/nativePublish.ts	2026-12-17 11:55:53.943615309 +0000
++++ b/apps/frontend/src/components/media-tools/designer/bulk-video/nativePublish.ts	2026-01-01 00:00:00.000000000 +0000
 @@ -0,0 +1,99 @@
 +/**
 + * Postmill-side "ask the host for a Publish Now approval" client (PUB-02). Runs in the Postmill frontend (inside the SmartVideo
@@ -631,133 +635,10 @@ diff -ruN a/apps/frontend/src/components/media-tools/designer/bulk-video/nativeP
 +  };
 +}
 +export type NativePublishAsk = ReturnType<typeof createNativePublishAsk>;
-diff -ruN a/apps/frontend/src/components/smartvideo/native-publish/connect-handoff.spec.ts b/apps/frontend/src/components/smartvideo/native-publish/connect-handoff.spec.ts
---- a/apps/frontend/src/components/smartvideo/native-publish/connect-handoff.spec.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/apps/frontend/src/components/smartvideo/native-publish/connect-handoff.spec.ts	2026-12-17 11:58:05.569553489 +0000
-@@ -0,0 +1,45 @@
-+// PUB-02: typed channel credentials must not travel in the connect URL. Storage is an in-memory STUB.
-+import { describe, it, expect } from 'vitest';
-+import { stashConnectCredentials, resolveConnectCode, discardConnectCode } from './connect-handoff';
-+
-+const mem = () => {
-+  const m = new Map<string, string>();
-+  return { m, getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) };
-+};
-+const FIELDS = { identifier: 'me.bsky.social', password: 'abcd-efgh-ijkl-mnop' };
-+
-+describe('connect handoff', () => {
-+  it('the URL code carries a random key, never the credentials (neither plain nor base64)', () => {
-+    const s = mem();
-+    const code = stashConnectCredentials(FIELDS, () => 1, s);
-+    expect(code).toMatch(/^svss\.[0-9a-f]{32}$/);
-+    expect(code).not.toContain('abcd');
-+    expect(code).not.toContain(btoa(JSON.stringify(FIELDS)));
-+    expect(code).not.toContain(btoa('abcd-efgh'));
-+  });
-+  it('resolves to the base64 JSON the backend expects, until discarded', () => {
-+    const s = mem();
-+    const code = stashConnectCredentials(FIELDS, () => 1_000, s);
-+    expect(resolveConnectCode(code, () => 2_000, s)).toBe(btoa(JSON.stringify(FIELDS)));
-+    expect(resolveConnectCode(code, () => 2_000, s)).toBe(btoa(JSON.stringify(FIELDS))); // StrictMode runs the memo twice
-+    discardConnectCode(code, s);
-+    expect(resolveConnectCode(code, () => 2_000, s)).toBe('');
-+    expect(s.m.size).toBe(0);
-+  });
-+  it('expires after five minutes and deletes the record', () => {
-+    const s = mem();
-+    const code = stashConnectCredentials(FIELDS, () => 0, s);
-+    expect(resolveConnectCode(code, () => 5 * 60_000 + 1, s)).toBe('');
-+    expect(s.m.size).toBe(0);
-+  });
-+  it('refuses a forged or malformed key and passes ordinary OAuth codes through unchanged', () => {
-+    const s = mem();
-+    expect(resolveConnectCode('svss.nope', () => 0, s)).toBe('');
-+    expect(resolveConnectCode('svss.' + 'a'.repeat(32), () => 0, s)).toBe('');
-+    expect(resolveConnectCode('4/0AbCdEf', () => 0, s)).toBe('4/0AbCdEf');
-+    expect(resolveConnectCode(undefined, () => 0, s)).toBe('');
-+  });
-+  it('without storage it keeps the upstream behaviour (documented residual)', () => {
-+    expect(stashConnectCredentials(FIELDS, () => 0, null)).toBe(btoa(JSON.stringify(FIELDS)));
-+  });
-+});
-diff -ruN a/apps/frontend/src/components/smartvideo/native-publish/connect-handoff.ts b/apps/frontend/src/components/smartvideo/native-publish/connect-handoff.ts
---- a/apps/frontend/src/components/smartvideo/native-publish/connect-handoff.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/apps/frontend/src/components/smartvideo/native-publish/connect-handoff.ts	2026-12-17 11:57:54.448227476 +0000
-@@ -0,0 +1,70 @@
-+/**
-+ * Keeps typed channel credentials (Bluesky handle + app password) out of the address bar (carried patch 0009, PUB-02).
-+ *
-+ * Upstream put `btoa(JSON.stringify(fields))` in `?code=` of the connect URL, so the app password reached the browser history, the Next.js
-+ * server request log and any Referer. Here the form stores the JSON in this tab's sessionStorage under a random one-time key and the URL
-+ * only carries that key (`svss.<key>`); ContinueIntegration swaps it back just before it POSTs to the backend, then deletes it.
-+ * Same tab only (router.push), never localStorage, 5 minute expiry. If sessionStorage is unavailable the upstream behaviour is kept
-+ * (documented residual risk), because refusing to connect at all would make the original connect flow unusable in that browser.
-+ */
-+const PREFIX = 'svss.';
-+const STORE_PREFIX = 'smartvideo:connect:';
-+const TTL_MS = 5 * 60_000;
-+
-+type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
-+
-+const store = (): Store | null => {
-+  try {
-+    return typeof window !== 'undefined' && window.sessionStorage ? window.sessionStorage : null;
-+  } catch {
-+    return null;
-+  }
-+};
-+
-+const newKey = (): string => {
-+  const bytes = new Uint8Array(16);
-+  (globalThis.crypto ?? (undefined as never)).getRandomValues(bytes);
-+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-+};
-+
-+/** `code` value for the connect URL. */
-+export const stashConnectCredentials = (data: unknown, now: () => number = Date.now, s: Store | null = store()): string => {
-+  const json = JSON.stringify(data);
-+  if (!s || !globalThis.crypto?.getRandomValues) return btoa(json);
-+  try {
-+    const key = newKey();
-+    s.setItem(STORE_PREFIX + key, JSON.stringify({ at: now(), json }));
-+    return PREFIX + key;
-+  } catch {
-+    return btoa(json);
-+  }
-+};
-+
-+/** The `code` the backend expects (base64 JSON). Anything that is not a handoff key is returned unchanged. Does NOT delete (React may run it twice). */
-+export const resolveConnectCode = (code: unknown, now: () => number = Date.now, s: Store | null = store()): string => {
-+  if (typeof code !== 'string' || !code.startsWith(PREFIX)) return typeof code === 'string' ? code : '';
-+  const key = code.slice(PREFIX.length);
-+  if (!/^[0-9a-f]{32}$/.test(key) || !s) return '';
-+  try {
-+    const raw = s.getItem(STORE_PREFIX + key);
-+    if (!raw) return '';
-+    const rec = JSON.parse(raw) as { at?: number; json?: string };
-+    if (typeof rec.json !== 'string' || typeof rec.at !== 'number' || now() - rec.at > TTL_MS) {
-+      s.removeItem(STORE_PREFIX + key);
-+      return '';
-+    }
-+    return btoa(rec.json);
-+  } catch {
-+    return '';
-+  }
-+};
-+
-+/** One-time use: call once the request has been sent. */
-+export const discardConnectCode = (code: unknown, s: Store | null = store()): void => {
-+  if (typeof code !== 'string' || !code.startsWith(PREFIX) || !s) return;
-+  try {
-+    s.removeItem(STORE_PREFIX + code.slice(PREFIX.length));
-+  } catch {
-+    /* nothing to do */
-+  }
-+};
 diff -ruN a/apps/frontend/src/components/smartvideo/native-publish/manage-modal-native-publish.spec.tsx b/apps/frontend/src/components/smartvideo/native-publish/manage-modal-native-publish.spec.tsx
 --- a/apps/frontend/src/components/smartvideo/native-publish/manage-modal-native-publish.spec.tsx	1970-01-01 00:00:00.000000000 +0000
-+++ b/apps/frontend/src/components/smartvideo/native-publish/manage-modal-native-publish.spec.tsx	2026-12-17 11:57:13.783932302 +0000
-@@ -0,0 +1,331 @@
++++ b/apps/frontend/src/components/smartvideo/native-publish/manage-modal-native-publish.spec.tsx	2026-01-01 00:00:00.000000000 +0000
+@@ -0,0 +1,336 @@
 +import React from 'react';
 +import {
 +  describe,
@@ -972,7 +853,11 @@ diff -ruN a/apps/frontend/src/components/smartvideo/native-publish/manage-modal-
 +const renderModal = () => render(<ManageModal {...({ mutate: vi.fn(), dummy: false } as any)} />);
 +const clickPostNow = async () => {
 +  await act(async () => {
-+    fireEvent.click(screen.getByText('Post now').closest('button') as HTMLElement);
++    // v2.0.0 composer: choose the "Post now" mode first, then press the primary action
++    fireEvent.click(screen.getByRole('button', { name: 'Post now', pressed: false }));
++  });
++  await act(async () => {
++    fireEvent.click(screen.getByTestId('composer-primary-action'));
 +  });
 +};
 +
@@ -991,6 +876,7 @@ diff -ruN a/apps/frontend/src/components/smartvideo/native-publish/manage-modal-
 +      return res(true, 200, {});
 +    });
 +    h.state = {
++      providerValidation: {}, settingsRevision: 0, hasPendingOperations: () => false, submissionPending: false, setSubmissionPending: vi.fn(),
 +      hide: false, setHide: vi.fn(), date: dayjs(), setDate: vi.fn(), current: 'global', repeater: undefined, setRepeater: vi.fn(),
 +      tags: [], setTags: vi.fn(),
 +      selectedIntegrations: [{ integration: { id, identifier, name: identifier }, settings: {}, ref: { current: {} } }],
@@ -1047,10 +933,10 @@ diff -ruN a/apps/frontend/src/components/smartvideo/native-publish/manage-modal-
 +    expect(String(h.toasterShow.mock.calls[0][0])).not.toMatch(/^Not published/);
 +  });
 +
-+  it('"Add to calendar" for a Bluesky channel never asks for an approval and never publishes', async () => {
++  it('"Schedule post" for a Bluesky channel never asks for an approval and never publishes (the date is planning only)', async () => {
 +    setup('bluesky');
 +    renderModal();
-+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /add to calendar/i })); });
++    await act(async () => { fireEvent.click(screen.getByTestId('composer-primary-action')); });
 +    await waitFor(() => expect(postBodies()).toHaveLength(1));
 +    expect(postBodies()[0].type).toBe('schedule');
 +    expect(h.publishNative).not.toHaveBeenCalled();
@@ -1060,7 +946,7 @@ diff -ruN a/apps/frontend/src/components/smartvideo/native-publish/manage-modal-
 +  it('a draft never asks for an approval', async () => {
 +    setup('bluesky');
 +    renderModal();
-+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /save as draft/i })); });
++    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /save draft/i })); });
 +    await waitFor(() => expect(postBodies()).toHaveLength(1));
 +    expect(postBodies()[0].type).toBe('draft');
 +    expect(h.publishNative).not.toHaveBeenCalled();
@@ -1091,7 +977,7 @@ diff -ruN a/apps/frontend/src/components/smartvideo/native-publish/manage-modal-
 +});
 diff -ruN a/apps/frontend/src/components/smartvideo/native-publish/native-publish-now.spec.ts b/apps/frontend/src/components/smartvideo/native-publish/native-publish-now.spec.ts
 --- a/apps/frontend/src/components/smartvideo/native-publish/native-publish-now.spec.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/apps/frontend/src/components/smartvideo/native-publish/native-publish-now.spec.ts	2026-12-17 11:57:09.071771477 +0000
++++ b/apps/frontend/src/components/smartvideo/native-publish/native-publish-now.spec.ts	2026-01-01 00:00:00.000000000 +0000
 @@ -0,0 +1,95 @@
 +// PUB-02 frontend flow: preview -> host approval -> POST /smartvideo/publish/now. The backend and the host are STUBS here.
 +import { describe, it, expect, vi } from 'vitest';
@@ -1190,7 +1076,7 @@ diff -ruN a/apps/frontend/src/components/smartvideo/native-publish/native-publis
 +});
 diff -ruN a/apps/frontend/src/components/smartvideo/native-publish/native-publish-now.ts b/apps/frontend/src/components/smartvideo/native-publish/native-publish-now.ts
 --- a/apps/frontend/src/components/smartvideo/native-publish/native-publish-now.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/apps/frontend/src/components/smartvideo/native-publish/native-publish-now.ts	2026-12-17 11:55:53.943768790 +0000
++++ b/apps/frontend/src/components/smartvideo/native-publish/native-publish-now.ts	2026-01-01 00:00:00.000000000 +0000
 @@ -0,0 +1,107 @@
 +/**
 + * Customer-side "Post now" for a native (Bluesky) channel (carried patch 0009, PUB-02).
@@ -1301,7 +1187,7 @@ diff -ruN a/apps/frontend/src/components/smartvideo/native-publish/native-publis
 +}
 diff -ruN a/apps/frontend/src/components/smartvideo/native-publish/use-native-publish-now.ts b/apps/frontend/src/components/smartvideo/native-publish/use-native-publish-now.ts
 --- a/apps/frontend/src/components/smartvideo/native-publish/use-native-publish-now.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/apps/frontend/src/components/smartvideo/native-publish/use-native-publish-now.ts	2026-12-17 11:56:09.091769332 +0000
++++ b/apps/frontend/src/components/smartvideo/native-publish/use-native-publish-now.ts	2026-01-01 00:00:00.000000000 +0000
 @@ -0,0 +1,51 @@
 +'use client';
 +
@@ -1354,51 +1240,132 @@ diff -ruN a/apps/frontend/src/components/smartvideo/native-publish/use-native-pu
 +    [fetch]
 +  );
 +};
-diff -ruN a/libraries/nestjs-libraries/src/dtos/webhooks/safe.fetch.ts b/libraries/nestjs-libraries/src/dtos/webhooks/safe.fetch.ts
---- a/libraries/nestjs-libraries/src/dtos/webhooks/safe.fetch.ts	2026-12-16 01:35:34.152124191 +0000
-+++ b/libraries/nestjs-libraries/src/dtos/webhooks/safe.fetch.ts	2026-12-17 11:43:14.147842352 +0000
-@@ -103,6 +103,11 @@
-   timeoutMs?: number;
-   ipFamily?: SafeFetchIpFamily;
-   allowLoopbackHttp?: boolean;
-+  /**
-+   * SMARTVIDEO (patch 0009): optional exact-host allow-list, checked on the first URL AND on every redirect hop before the
-+   * public-https check. Used by the Bluesky provider so a redirect can never leave the approved Bluesky hosts.
-+   */
-+  allowHost?: (hostname: string) => boolean;
- };
- 
- export async function safeFetch(
-@@ -138,6 +143,17 @@
-   let currentInit: SafeFetchInit | undefined = init;
- 
-   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-+    if (init?.allowHost) {
-+      let hostname = '';
-+      try {
-+        hostname = new URL(currentUrl).hostname;
-+      } catch {
-+        // falls through to Blocked URL below
-+      }
-+      if (!hostname || !init.allowHost(hostname)) {
-+        throw new Error('Blocked URL');
-+      }
-+    }
-     if (!(await isSafePublicHttpsUrl(currentUrl, { allowLoopbackHttp: init?.allowLoopbackHttp }))) {
-       throw new Error('Blocked URL');
-     }
-@@ -146,6 +162,7 @@
-       timeoutMs: _timeoutMs,
-       ipFamily: _ipFamily,
-       allowLoopbackHttp: _allowLoopbackHttp,
-+      allowHost: _allowHost,
-       ...requestInit
-     } = currentInit || {};
-     try {
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.native.spec.ts b/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.native.spec.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.native.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.native.spec.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -0,0 +1,72 @@
++// PUB-02 (patch 0009): deleting a PUBLISHED Bluesky post from Postmill is a write on the customer's account that no approval covers,
++// so remote delete is reported as unavailable (local delete only) and the provider's own deletePost refuses as well.
++import { describe, it, expect, vi, beforeEach } from 'vitest';
++import { ConflictException } from '@nestjs/common';
++import { PostDeletionService } from './post-deletion.service';
++
++const integration = (providerIdentifier: string) => ({
++  id: 'integration-1', organizationId: 'org-1', providerIdentifier, providerVersion: 'v1', internalId: 'did:plc:abcdefghijklmnopqrstuvwx',
++  name: 'Me', token: 'secret-token', refreshToken: 'secret-refresh', providerConfigId: null, customInstanceDetails: 'encrypted', refreshNeeded: false, disabled: false, deletedAt: null,
++});
++const post = (providerIdentifier: string, over: Record<string, unknown> = {}) => ({
++  id: 'post-1', organizationId: 'org-1', integrationId: 'integration-1', integration: integration(providerIdentifier), parentPostId: null,
++  releaseId: 'at://did:plc:abcdefghijklmnopqrstuvwx/app.bsky.feed.post/3k', releaseURL: 'https://bsky.app/profile/x/post/3k', settings: '{}', state: 'PUBLISHED', deletedAt: null, ...over,
++});
++
++describe('remote delete of a published Bluesky post', () => {
++  let service: PostDeletionService;
++  let repo: any, posts: any, provider: any, manager: any, egress: any, audit: any, refresh: any;
++  const build = (rows: unknown[]) => {
++    repo.getPostsByGroupIncludingDeleted.mockResolvedValue(rows);
++    return service;
++  };
++  beforeEach(() => {
++    vi.clearAllMocks();
++    provider = { deletePost: vi.fn().mockResolvedValue({ status: 'deleted' }) };
++    repo = { getPostsByGroupIncludingDeleted: vi.fn() };
++    posts = { deletePost: vi.fn().mockResolvedValue({ error: false }) };
++    manager = { getSocialIntegrationUnchecked: vi.fn().mockReturnValue(provider), requireClientInformation: vi.fn(), mergeExternalInstanceDetails: vi.fn() };
++    egress = { resolve: vi.fn().mockResolvedValue(undefined) };
++    audit = { record: vi.fn().mockResolvedValue(undefined) };
++    refresh = { refresh: vi.fn() };
++    service = new PostDeletionService(repo, posts, manager, refresh, { disconnectChannel: vi.fn() } as any, egress, audit);
++  });
++
++  it('the preview says Bluesky cannot be deleted remotely, even though the provider has a deletePost method', async () => {
++    const r = await build([post('bluesky')]).getCapabilities('org-1', 'group-1');
++    expect(provider.deletePost).not.toHaveBeenCalled();
++    expect(r.canDelete).toBe(false);
++    expect(r.channels[0]).toMatchObject({ providerIdentifier: 'bluesky', supported: false, reasonCode: 'unsupported_provider', releaseCount: 1 });
++    expect(r.channels[0].reason).toMatch(/not available in SmartVideo/i);
++  });
++
++  it('deleteRemote refuses with REMOTE_DELETE_UNSUPPORTED: no provider call, no login, no local delete, nothing recorded as deleted', async () => {
++    const err = await build([post('bluesky')]).deleteRemote('org-1', 'group-1', 'user-1').then(() => null, (e) => e);
++    expect(err).toBeInstanceOf(ConflictException);
++    expect(err.getResponse()).toMatchObject({ code: 'REMOTE_DELETE_UNSUPPORTED' });
++    expect(provider.deletePost).not.toHaveBeenCalled();
++    expect(egress.resolve).not.toHaveBeenCalled();
++    expect(refresh.refresh).not.toHaveBeenCalled();
++    expect(posts.deletePost).not.toHaveBeenCalled();
++  });
++
++  it('a group that mixes a published Bluesky post with another channel is not remotely deleted on either', async () => {
++    const other = post('x', { id: 'post-2', integrationId: 'integration-2', integration: { ...integration('x'), id: 'integration-2' } });
++    const err = await build([post('bluesky'), other]).deleteRemote('org-1', 'group-1', 'user-1').then(() => null, (e) => e);
++    expect(err).toBeInstanceOf(ConflictException);
++    expect(provider.deletePost).not.toHaveBeenCalled();
++  });
++
++  it('a Bluesky planning item that was never published stays deletable locally (no release, nothing to delete remotely)', async () => {
++    const r = await build([post('bluesky', { releaseId: null, releaseURL: null, state: 'QUEUE' })]).getCapabilities('org-1', 'group-1');
++    expect(r.releaseCount).toBe(0);
++    expect(r.canDelete).toBe(false);
++    expect(r.channels[0].supported).toBe(true);
++  });
++
++  it('other providers keep upstream behaviour', async () => {
++    const r = await build([post('x', { releaseId: 'tweet-1' })]).getCapabilities('org-1', 'group-1');
++    expect(r.canDelete).toBe(true);
++    expect(r.channels[0].supported).toBe(true);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts b/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -12,6 +12,7 @@
+ import { RefreshIntegrationService } from '@postmill-ai/nestjs-libraries/integrations/refresh.integration.service';
+ import { IntegrationService } from '@postmill-ai/nestjs-libraries/database/prisma/integrations/integration.service';
+ import { AuditService } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service';
++import { isSmartVideoNativeProvider } from '@postmill-ai/nestjs-libraries/smartvideo/native-providers';
+ import { ChannelEgressService } from '@postmill-ai/nestjs-libraries/vpn/channel-egress.service';
+ import { runWithVpnDispatcher } from '@postmill-ai/nestjs-libraries/vpn/vpn.context';
+ import { RefreshTokenError } from '@postmill-ai/nestjs-libraries/inngest/errors/refresh-token.error';
+@@ -319,14 +320,22 @@
+         integration.providerIdentifier,
+         integration.providerVersion ?? 'v1'
+       );
++      // SMARTVIDEO (patch 0009): deleting a published post from a native provider (Bluesky) would be a write on the customer's account
++      // that no approval covers. Remote delete is therefore reported as unavailable (the person gets the local delete only), and the
++      // provider's own deletePost refuses as well (requireApprovedNativePublish).
++      const nativeRemoteDeleteBlocked =
++        releases.length > 0 && isSmartVideoNativeProvider(integration.providerIdentifier);
+       const supported =
++        !nativeRemoteDeleteBlocked &&
+         !missingRelease &&
+         !recurring &&
+         !legacyComment &&
+         (releases.length === 0 || !!provider?.deletePost);
+       const reasonCode: RemoteDeletionReasonCode | undefined = supported
+         ? undefined
+-        : recurring
++        : nativeRemoteDeleteBlocked
++          ? 'unsupported_provider'
++          : recurring
+           ? 'recurring_series'
+           : legacyComment
+             ? 'legacy_comment_id'
+@@ -346,7 +355,9 @@
+         reasonCode,
+         reason: supported
+           ? undefined
+-          : recurring
++          : nativeRemoteDeleteBlocked
++            ? 'Deleting from Bluesky is not available in SmartVideo. Delete the post on Bluesky, then remove it here.'
++            : recurring
+             ? 'Delete everywhere is unavailable for recurring series because earlier occurrences may still be online'
+             : legacyComment
+               ? LEGACY_LINKEDIN_COMMENT_DELETE_REASON
 diff -ruN a/libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts b/libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts
---- a/libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts	2026-12-16 01:35:34.155435275 +0000
-+++ b/libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts	2026-12-17 12:57:42.204716389 +0000
-@@ -249,6 +249,14 @@
+--- a/libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -253,6 +253,14 @@
  // ---------------------------------------------------------------------------
  // Now it's safe to import the real module under test.
  // ---------------------------------------------------------------------------
@@ -1411,9 +1378,9 @@ diff -ruN a/libraries/nestjs-libraries/src/integrations/integration.manager.spec
 +});
 +
  import { IntegrationManager } from '@postmill-ai/nestjs-libraries/integrations/integration.manager';
+ import { OrgProviderConfigManager } from '@postmill-ai/nestjs-libraries/integrations/org-provider-config.manager';
  import { CHANNEL_ENV_MAPPINGS } from '@postmill-ai/nestjs-libraries/integrations/channel-env-credentials';
- 
-@@ -1524,5 +1532,43 @@
+@@ -2411,5 +2419,43 @@
        }
      });
    });
@@ -1458,17 +1425,17 @@ diff -ruN a/libraries/nestjs-libraries/src/integrations/integration.manager.spec
  });
  
 diff -ruN a/libraries/nestjs-libraries/src/integrations/integration.manager.ts b/libraries/nestjs-libraries/src/integrations/integration.manager.ts
---- a/libraries/nestjs-libraries/src/integrations/integration.manager.ts	2026-12-16 01:35:34.155435275 +0000
-+++ b/libraries/nestjs-libraries/src/integrations/integration.manager.ts	2026-12-17 11:41:24.676932085 +0000
-@@ -24,6 +24,7 @@
+--- a/libraries/nestjs-libraries/src/integrations/integration.manager.ts	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/integrations/integration.manager.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -26,6 +26,7 @@
    getEnvEnabledIdentifiers,
    isEnvEnabled,
  } from '@postmill-ai/nestjs-libraries/integrations/channel-env-credentials';
 +import { isSmartVideoNativeProvider } from '@postmill-ai/nestjs-libraries/smartvideo/native-providers';
  import { IntegrationRepository } from '@postmill-ai/nestjs-libraries/database/prisma/integrations/integration.repository';
+ import { CommsConfigRepository } from '@postmill-ai/nestjs-libraries/comms/comms-config.repository';
  import { RefreshIntegrationService } from '@postmill-ai/nestjs-libraries/integrations/refresh.integration.service';
- import { ioRedis } from '@postmill-ai/nestjs-libraries/redis/redis.service';
-@@ -99,6 +100,8 @@
+@@ -192,6 +193,8 @@
      // connectable (click-connect), even after the org has added its own configs.
      const envEnabled = getEnvEnabledIdentifiers();
      const enabledSet = new Set([...enabledIdentifiers, ...envEnabled]);
@@ -1477,7 +1444,7 @@ diff -ruN a/libraries/nestjs-libraries/src/integrations/integration.manager.ts b
      // With zero configs anywhere (no org configs AND no env app) every provider
      // lists, so a fresh deployment can browse the full catalog.
      const hasAnyConfigs = allConfigs.length > 0 || envEnabled.length > 0;
-@@ -210,7 +213,7 @@
+@@ -314,7 +317,7 @@
      const enabled =
        (orgId
          ? await this._orgProviderConfigManager.isEnabled(orgId, providerName)
@@ -1486,7 +1453,7 @@ diff -ruN a/libraries/nestjs-libraries/src/integrations/integration.manager.ts b
      if (!enabled) {
        throw new NotFoundException(`Integration not available: ${providerName}`);
      }
-@@ -306,7 +309,7 @@
+@@ -429,7 +432,7 @@
      const enabled =
        (orgId
          ? await this._orgProviderConfigManager.isEnabled(orgId, integration)
@@ -1495,7 +1462,7 @@ diff -ruN a/libraries/nestjs-libraries/src/integrations/integration.manager.ts b
      if (!enabled) {
        throw new NotFoundException(`Integration not available: ${integration}`);
      }
-@@ -434,7 +437,8 @@
+@@ -619,7 +622,8 @@
      if (
        (orgId &&
          (await this._orgProviderConfigManager.isEnabled(orgId, integration))) ||
@@ -1506,9 +1473,9 @@ diff -ruN a/libraries/nestjs-libraries/src/integrations/integration.manager.ts b
        return true;
      }
 diff -ruN a/libraries/nestjs-libraries/src/integrations/social/bluesky.provider.spec.ts b/libraries/nestjs-libraries/src/integrations/social/bluesky.provider.spec.ts
---- a/libraries/nestjs-libraries/src/integrations/social/bluesky.provider.spec.ts	2026-12-16 01:35:34.156780566 +0000
-+++ b/libraries/nestjs-libraries/src/integrations/social/bluesky.provider.spec.ts	2026-12-17 12:58:14.997966948 +0000
-@@ -106,6 +106,12 @@
+--- a/libraries/nestjs-libraries/src/integrations/social/bluesky.provider.spec.ts	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/integrations/social/bluesky.provider.spec.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -114,6 +114,12 @@
    customInstanceDetails: JSON.stringify({ service: 'https://bsky.social', identifier: 'testuser', password: 'pass' }),
  } as any;
  
@@ -1521,7 +1488,7 @@ diff -ruN a/libraries/nestjs-libraries/src/integrations/social/bluesky.provider.
  describe('Bluesky - comment capabilities', () => {
    let provider: BlueskyProvider;
  
-@@ -147,8 +153,15 @@
+@@ -155,8 +161,15 @@
    });
  
    describe('replyToComment', () => {
@@ -1538,32 +1505,69 @@ diff -ruN a/libraries/nestjs-libraries/src/integrations/social/bluesky.provider.
        expect(result.platformCommentId).toBe('at://did:plc:123/app.bsky.feed.post/reply-sent');
        expect(result.parentPlatformCommentId).toBe('at://parent/1');
        expect(result.content).toBe('Thanks!');
-@@ -157,15 +170,22 @@
- 
-     it('handles API error gracefully', async () => {
+@@ -166,7 +179,7 @@
+     it('reports a lost response as an ambiguous reply outcome', async () => {
        mockAgent.post.mockRejectedValueOnce(new Error('API error'));
--      const result = await provider.replyToComment('did:plc:123', 'tok', 'at://post/1', 'at://parent/1', 'Thanks!', mockIntegration);
-+      const result = await approvedBsky('reply', () => provider.replyToComment('did:plc:123', 'tok', 'at://post/1', 'at://parent/1', 'Thanks!', mockIntegration));
-       expect(result.platformCommentId).toBe('');
-       expect(result.content).toBe('Thanks!');
+       await expect(
+-        provider.replyToComment('did:plc:123', 'tok', 'at://post/1', 'at://parent/1', 'Thanks!', mockIntegration)
++        approvedBsky('reply', () => provider.replyToComment('did:plc:123', 'tok', 'at://post/1', 'at://parent/1', 'Thanks!', mockIntegration))
+       ).rejects.toBeInstanceOf(SocialCommentAmbiguousError);
+     });
+ 
+@@ -174,7 +187,7 @@
+       const rejection = new BadBodyError('bluesky', '{}', '{}', 'Bluesky rejected the reply', 403);
+       mockAgent.post.mockRejectedValueOnce(rejection);
+       await expect(
+-        provider.replyToComment('did:plc:123', 'tok', 'at://post/1', 'at://parent/1', 'Thanks!', mockIntegration)
++        approvedBsky('reply', () => provider.replyToComment('did:plc:123', 'tok', 'at://post/1', 'at://parent/1', 'Thanks!', mockIntegration))
+       ).rejects.toBe(rejection);
+     });
+ 
+@@ -182,7 +195,7 @@
+       const rejection = new SocialRateLimitError('bluesky', 429, 'Bluesky is rate-limiting requests');
+       mockAgent.post.mockRejectedValueOnce(rejection);
+       await expect(
+-        provider.replyToComment('did:plc:123', 'tok', 'at://post/1', 'at://parent/1', 'Thanks!', mockIntegration)
++        approvedBsky('reply', () => provider.replyToComment('did:plc:123', 'tok', 'at://post/1', 'at://parent/1', 'Thanks!', mockIntegration))
+       ).rejects.toBe(rejection);
+     });
+ 
+@@ -190,15 +203,14 @@
+       const rejection = new RefreshTokenError('bluesky', '{}', '{}', 'refresh required');
+       mockAgent.post.mockRejectedValueOnce(rejection);
+       await expect(
+-        provider.replyToComment('did:plc:123', 'tok', 'at://post/1', 'at://parent/1', 'Thanks!', mockIntegration)
++        approvedBsky('reply', () => provider.replyToComment('did:plc:123', 'tok', 'at://post/1', 'at://parent/1', 'Thanks!', mockIntegration))
+       ).rejects.toBe(rejection);
+     });
+ 
+     it('treats a 5xx server error as ambiguous', async () => {
+       const rejection = new BadBodyError('bluesky', '{}', '{}', 'Unknown Error', 502);
+       mockAgent.post.mockRejectedValueOnce(rejection);
+-      const error = await provider
+-        .replyToComment('did:plc:123', 'tok', 'at://post/1', 'at://parent/1', 'Thanks!', mockIntegration)
++      const error = await approvedBsky('reply', () => provider.replyToComment('did:plc:123', 'tok', 'at://post/1', 'at://parent/1', 'Thanks!', mockIntegration))
+         .catch((err) => err);
+       expect(error).toBeInstanceOf(SocialCommentAmbiguousError);
+       expect(error.status).toBe(502);
+@@ -207,14 +219,14 @@
+     it('treats a missing reply id as ambiguous', async () => {
+       mockAgent.post.mockResolvedValueOnce({ cid: 'cid-only' });
+       await expect(
+-        provider.replyToComment('did:plc:123', 'tok', 'at://post/1', 'at://parent/1', 'Thanks!', mockIntegration)
++        approvedBsky('reply', () => provider.replyToComment('did:plc:123', 'tok', 'at://post/1', 'at://parent/1', 'Thanks!', mockIntegration))
+       ).rejects.toBeInstanceOf(SocialCommentAmbiguousError);
      });
    });
  
    describe('likeComment', () => {
-+    it('is refused outside an approved Publish Now (fail closed, nothing sent)', async () => {
-+      await expect(
-+        provider.likeComment('did:plc:123', 'tok', 'at://post/1', 'at://comment/1', true, mockIntegration)
-+      ).rejects.toBeInstanceOf(NativePublishNotApprovedError);
-+      expect(mockAgent.like).not.toHaveBeenCalled();
-+    });
-+
      it('returns { liked: true } when liking', async () => {
 -      const result = await provider.likeComment('did:plc:123', 'tok', 'at://post/1', 'at://comment/1', true, mockIntegration);
 +      const result = await approvedBsky('like', () => provider.likeComment('did:plc:123', 'tok', 'at://post/1', 'at://comment/1', true, mockIntegration));
        expect(result).toEqual({ liked: true });
      });
  
-@@ -173,27 +193,27 @@
+@@ -222,27 +234,27 @@
        mockAgent.getPostThread.mockResolvedValueOnce({
          data: { thread: { post: { cid: undefined } } },
        });
@@ -1597,9 +1601,9 @@ diff -ruN a/libraries/nestjs-libraries/src/integrations/social/bluesky.provider.
      });
    });
 diff -ruN a/libraries/nestjs-libraries/src/integrations/social/providers.deep3.spec.ts b/libraries/nestjs-libraries/src/integrations/social/providers.deep3.spec.ts
---- a/libraries/nestjs-libraries/src/integrations/social/providers.deep3.spec.ts	2026-12-16 01:35:34.156780566 +0000
-+++ b/libraries/nestjs-libraries/src/integrations/social/providers.deep3.spec.ts	2026-12-17 12:59:27.105389014 +0000
-@@ -172,6 +172,12 @@
+--- a/libraries/nestjs-libraries/src/integrations/social/providers.deep3.spec.ts	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/integrations/social/providers.deep3.spec.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -183,6 +183,12 @@
  
  import { RefreshTokenError, BadBodyError } from '@postmill-ai/nestjs-libraries/inngest/errors';
  import { BlueskyProvider } from './bluesky.provider';
@@ -1612,7 +1616,7 @@ diff -ruN a/libraries/nestjs-libraries/src/integrations/social/providers.deep3.s
  import { LemmyProvider } from './lemmy.provider';
  import { NostrProvider } from './nostr.provider';
  import { FarcasterProvider } from './farcaster.provider';
-@@ -273,8 +279,8 @@
+@@ -284,8 +290,8 @@
    });
  
    it('post without media', async () => {
@@ -1623,7 +1627,7 @@ diff -ruN a/libraries/nestjs-libraries/src/integrations/social/providers.deep3.s
      expect(r).toHaveLength(1);
      expect(r[0].postId).toBe('at://did:plc:123/app.bsky.feed.post/post-123');
      expect(r[0].releaseURL).toContain('bsky.app');
-@@ -289,38 +295,38 @@
+@@ -300,38 +306,38 @@
        text: vi.fn(),
        headers: new Map(),
      });
@@ -1674,7 +1678,7 @@ diff -ruN a/libraries/nestjs-libraries/src/integrations/social/providers.deep3.s
      const r = await provider.mention('tok', { query: 'test' }, 'did:plc:123', integration);
      expect(r).toHaveLength(1);
      expect(r[0].id).toBe('testactor');
-@@ -333,10 +339,9 @@
+@@ -344,10 +350,9 @@
  
    it('customFields returns expected fields', async () => {
      const r = await provider.customFields();
@@ -1690,7 +1694,7 @@ diff -ruN a/libraries/nestjs-libraries/src/integrations/social/providers.deep3.s
  
 diff -ruN a/libraries/nestjs-libraries/src/smartvideo/native-providers.ts b/libraries/nestjs-libraries/src/smartvideo/native-providers.ts
 --- a/libraries/nestjs-libraries/src/smartvideo/native-providers.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/libraries/nestjs-libraries/src/smartvideo/native-providers.ts	2026-12-17 11:41:24.659884226 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/native-providers.ts	2026-01-01 00:00:00.000000000 +0000
 @@ -0,0 +1,26 @@
 +/**
 + * SMARTVIDEO NATIVE SOCIAL PROVIDERS (patch 0009, PUB-02).
@@ -1720,8 +1724,8 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/native-providers.ts b/libr
 +    .includes(providerId);
 diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/nativeApproval.ts b/libraries/nestjs-libraries/src/smartvideo/publish/nativeApproval.ts
 --- a/libraries/nestjs-libraries/src/smartvideo/publish/nativeApproval.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/libraries/nestjs-libraries/src/smartvideo/publish/nativeApproval.ts	2026-12-17 11:48:01.365757305 +0000
-@@ -0,0 +1,154 @@
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/nativeApproval.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -0,0 +1,195 @@
 +/**
 + * PUB-02: server-side check of a host-signed native Publish Now approval. Node only (node:crypto). Carried VERBATIM into the Postmill
 + * backend by services/postmill/patches/0009-smartvideo-bluesky-native.patch
@@ -1749,22 +1753,31 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/nativeApproval.ts 
 +  return Buffer.from(`${DOMAIN}\npublish\n${stableStringify(rest)}`, 'utf8')
 +}
 +
-+/** Stable identity of one approval (its document without the signature, plus the signature): used as the single-use key. */
++/**
++ * Stable identity of one approval: the SHA-256 of the exact bytes that were signed (domain, kind, document without the signature).
++ * It is the single-use key, so it must not depend on how the signature happens to be written down: an Ed25519 signature is
++ * deterministic, and base64url has spare trailing bits, so several different strings decode to the same signature bytes. Keying on
++ * the signature STRING would let one approval be redeemed again under a re-encoded signature (found in the v2.0.0 re-review).
++ */
 +export function nativeApprovalId(doc: Record<string, unknown>): string {
-+  const { signature, ...rest } = doc
-+  return createHash('sha256').update(`${stableStringify(rest)}\n${String(signature ?? '')}`).digest('hex')
++  return createHash('sha256').update(nativeSigningMessage(doc)).digest('hex')
 +}
 +
 +export class NativeApprovalConfigError extends Error {
 +  readonly code = 'not_configured'
 +}
 +
++/** Verification keys per host app: more than one while a signing key is being rotated (old and new are both accepted, nothing else). */
++export const MAX_KEYS_PER_APP = 4
++
 +/**
-+ * Per host app verification keys from `SMARTVIDEO_APPROVAL_PUBLIC_KEYS='{"smartvid":"<SPKI PEM>","go":"<SPKI PEM>"}'` (Ed25519 public keys only;
-+ * these are the public halves of each host's POSTMILL_APPROVAL_SIGNING_KEY). A malformed value throws; an unset one yields no keys.
++ * Per host app verification keys from `SMARTVIDEO_APPROVAL_PUBLIC_KEYS='{"smartvid":"<SPKI PEM>","go":["<SPKI PEM>","<next SPKI PEM>"]}'`
++ * (Ed25519 public keys only; these are the public halves of each host's POSTMILL_APPROVAL_SIGNING_KEY). An app maps to one PEM or to a
++ * list of at most MAX_KEYS_PER_APP PEMs (rotation window: add the new public key, switch the host's signing key, remove the old one).
++ * A malformed value throws; an unset one yields no keys.
 + */
-+export function loadNativeApprovalKeys(env: Record<string, string | undefined> = process.env): Map<string, KeyObject> {
-+  const keys = new Map<string, KeyObject>()
++export function loadNativeApprovalKeyLists(env: Record<string, string | undefined> = process.env): Map<string, KeyObject[]> {
++  const keys = new Map<string, KeyObject[]>()
 +  const raw = (env.SMARTVIDEO_APPROVAL_PUBLIC_KEYS || '').trim()
 +  if (!raw) return keys
 +  let parsed: unknown
@@ -1775,25 +1788,52 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/nativeApproval.ts 
 +  }
 +  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new NativeApprovalConfigError('SMARTVIDEO_APPROVAL_PUBLIC_KEYS must be a JSON object.')
 +  for (const [app, value] of Object.entries(parsed as Record<string, unknown>)) {
-+    if (typeof value !== 'string') throw new NativeApprovalConfigError(`The approval key for "${app}" must be a PEM string.`)
-+    try {
-+      const key = createPublicKey(pem(value))
-+      if (key.asymmetricKeyType !== 'ed25519') throw new Error('not ed25519')
-+      keys.set(app, key)
-+    } catch {
-+      throw new NativeApprovalConfigError(`The approval key for "${app}" is not a valid Ed25519 SPKI PEM public key.`)
++    const list = Array.isArray(value) ? value : [value]
++    if (list.length === 0 || list.length > MAX_KEYS_PER_APP || list.some((v) => typeof v !== 'string')) {
++      throw new NativeApprovalConfigError(`The approval key for "${app}" must be a PEM string or a list of at most ${MAX_KEYS_PER_APP} PEM strings.`)
 +    }
++    keys.set(
++      app,
++      list.map((v) => {
++        try {
++          const key = createPublicKey(pem(v as string))
++          // Algorithm pinning: only Ed25519 keys can be loaded, so no other algorithm (RSA, ECDSA, HMAC with a public key) can ever verify.
++          if (key.asymmetricKeyType !== 'ed25519') throw new Error('not ed25519')
++          return key
++        } catch {
++          throw new NativeApprovalConfigError(`The approval key for "${app}" is not a valid Ed25519 SPKI PEM public key.`)
++        }
++      }),
++    )
 +  }
 +  return keys
 +}
 +
-+export function verifyNativeSignature(doc: Record<string, unknown>, signature: unknown, publicKey: KeyObject): boolean {
-+  if (typeof signature !== 'string' || signature.length < 16 || signature.length > 200 || !/^[A-Za-z0-9_-]+$/.test(signature)) return false
-+  try {
-+    return verify(null, nativeSigningMessage(doc), publicKey, Buffer.from(signature, 'base64url'))
-+  } catch {
-+    return false
++/** The first key per app (single-key view kept for callers that do not rotate). */
++export function loadNativeApprovalKeys(env: Record<string, string | undefined> = process.env): Map<string, KeyObject> {
++  return new Map([...loadNativeApprovalKeyLists(env)].map(([app, list]) => [app, list[0]]))
++}
++
++/** One canonical spelling per signature: 86 unpadded base64url characters (64 bytes) that re-encode to themselves. */
++export function isCanonicalEd25519Signature(signature: unknown): signature is string {
++  if (typeof signature !== 'string' || signature.length !== 86 || !/^[A-Za-z0-9_-]+$/.test(signature)) return false
++  const bytes = Buffer.from(signature, 'base64url')
++  return bytes.length === 64 && bytes.toString('base64url') === signature
++}
++
++export function verifyNativeSignature(doc: Record<string, unknown>, signature: unknown, publicKey: KeyObject | readonly KeyObject[]): boolean {
++  if (!isCanonicalEd25519Signature(signature)) return false
++  const message = nativeSigningMessage(doc)
++  const bytes = Buffer.from(signature, 'base64url')
++  for (const key of Array.isArray(publicKey) ? publicKey : [publicKey as KeyObject]) {
++    try {
++      // Ed25519 only (the key type is pinned at load); OpenSSL rejects a non-canonical S (S >= L), so a signature cannot be malleated.
++      if (key.asymmetricKeyType === 'ed25519' && verify(null, message, key, bytes)) return true
++    } catch {
++      // try the next key of the rotation list
++    }
 +  }
++  return false
 +}
 +
 +export type NativeApprovalRefusalCode =
@@ -1826,10 +1866,11 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/nativeApproval.ts 
 +  /** Recomputed on the server from the stored post (never read from the request). */
 +  contentHash: string
 +  nowMs: number
-+  /** The verification key of the host app this user signed in through, or undefined when none is configured. */
-+  publicKey: KeyObject | undefined
++  /** The verification key(s) of the host app this user signed in through (a list while a key rotates), or undefined when none is configured. */
++  publicKey: KeyObject | readonly KeyObject[] | undefined
 +}
 +
++const NATIVE_APPROVAL_FIELDS = ['postId', 'provider', 'integrationId', 'organizationId', 'platforms', 'contentHash', 'approvedBy', 'approvedAt', 'expiresAt', 'action', 'signature']
 +const REFUSAL_TEXT: Record<NativeApprovalRefusalCode, string> = {
 +  approval_missing: 'Publishing needs an explicit Publish Now approval. None was given.',
 +  approval_malformed: 'The approval is not a valid approval document.',
@@ -1857,6 +1898,10 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/nativeApproval.ts 
 +  for (const k of ['postId', 'provider', 'integrationId', 'organizationId', 'contentHash', 'approvedBy', 'approvedAt', 'expiresAt', 'action', 'signature'] as const) {
 +    if (typeof a[k] !== 'string' || !(a[k] as string)) return refuse('approval_malformed')
 +  }
++  // Nothing but the fields the host signs: an extra field would be covered by the signature but ignored by every other check.
++  for (const k of Object.keys(a)) {
++    if (!NATIVE_APPROVAL_FIELDS.includes(k)) return refuse('approval_malformed')
++  }
 +  if (!Array.isArray(a.platforms) || a.platforms.length !== 1 || a.platforms[0] !== a.provider) return refuse('approval_malformed')
 +  if (a.action !== NATIVE_APPROVAL_ACTION) return refuse('approval_wrong_action')
 +  if (!isHumanApprover(a.approvedBy)) return refuse('approval_not_human')
@@ -1872,13 +1917,13 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/nativeApproval.ts 
 +  if (a.postId !== expected.postId) return refuse('approval_wrong_post')
 +  if (a.integrationId !== expected.integrationId) return refuse('approval_wrong_account')
 +  if (a.contentHash !== expected.contentHash) return refuse('approval_content_mismatch')
-+  if (!expected.publicKey) return refuse('approval_key_missing')
++  if (!expected.publicKey || (Array.isArray(expected.publicKey) && expected.publicKey.length === 0)) return refuse('approval_key_missing')
 +  if (!verifyNativeSignature(a, a.signature, expected.publicKey)) return refuse('approval_signature_invalid')
 +  return { ok: true, approvalId: nativeApprovalId(a), expiresAtMs: expiresAt }
 +}
 diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/nativeContent.ts b/libraries/nestjs-libraries/src/smartvideo/publish/nativeContent.ts
 --- a/libraries/nestjs-libraries/src/smartvideo/publish/nativeContent.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/libraries/nestjs-libraries/src/smartvideo/publish/nativeContent.ts	2026-12-17 11:49:55.402685466 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/nativeContent.ts	2026-01-01 00:00:00.000000000 +0000
 @@ -0,0 +1,243 @@
 +/**
 + * PUB-02: the content a native-provider "Publish Now" approval covers (Bluesky first). Pure, dependency-free except `../hash`, and
@@ -2125,10 +2170,10 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/nativeContent.ts b
 +}
 diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.bluesky.spec.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.bluesky.spec.ts
 --- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.bluesky.spec.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.bluesky.spec.ts	2026-12-17 11:53:27.732307234 +0000
-@@ -0,0 +1,155 @@
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.bluesky.spec.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -0,0 +1,162 @@
 +// PUB-02: the approved service driving the REAL BlueskyProvider (post(), checkValidity, security checks) against a FAKE Bluesky service double.
-+// STUB: @atproto/api (in-memory agent that records calls) and the kernel safeFetch (in-memory media). Nothing here is live and nothing touches
++// STUB: @atproto/api (in-memory agent that records calls) and the kernel transport port undiciFetch (in-memory media; v2.0.0 SocialAbstract.fetch). Nothing here is live and nothing touches
 +// bsky.social. Posts / Redis / audit are the same in-memory stand-ins as the service spec.
 +import { describe, it, expect, beforeEach, vi } from 'vitest';
 +vi.mock('bcrypt', () => ({ hashSync: vi.fn(), compareSync: vi.fn() }));
@@ -2153,13 +2198,15 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-
 +}));
 +
 +import { generateKeyPairSync, sign } from 'node:crypto';
-+import { safeFetch, setSocialFetchPorts } from '@postmill-ai/provider-kernel';
++import { setSocialFetchPorts } from '@postmill-ai/provider-kernel';
 +import { BlueskyProvider } from '@postmill-ai/provider-bluesky/v1/social.adapter';
 +import { stableStringify } from '../hash';
 +import { SmartVideoNativePublishService, type NativePublishStore } from './smartvideo-native-publish.service';
 +import { buildNativePublishContent } from './nativeContent';
 +
-+vi.mock('@postmill-ai/provider-kernel', async (orig) => ({ ...(await orig<any>()), safeFetch: vi.fn() }));
++const undici = vi.fn();
++const publicOnly = vi.fn(async (_u: string) => true);
++const octet = { 'content-type': 'application/octet-stream' };
 +
 +const ORG = 'org-a';
 +const USER = { id: 'u-1', providerId: 'smartvid:user_alice' };
@@ -2199,9 +2246,13 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-
 +
 +beforeEach(() => {
 +  h.agents.length = 0; h.posts.length = 0; h.logins.length = 0; h.failLogin = false; h.failPost = false;
-+  (safeFetch as any).mockReset();
-+  (safeFetch as any).mockImplementation(async (url: string) => (url.includes('uploadVideo') ? new Response(JSON.stringify({ jobId: 'j', blob: { $link: 'v' } })) : new Response('bytes')));
-+  setSocialFetchPorts({ safeFetch, RefreshTokenError: class extends Error {}, BadBodyError: class extends Error {}, timer: async () => undefined, sharp: () => ({}), readOrFetch: async () => Buffer.from('x'), getVpnDispatcher: () => undefined, ssrfSafeDispatcher: undefined, isSafePublicHttpsUrl: async () => true, undiciFetch: fetch } as any);
++  undici.mockReset();
++  publicOnly.mockReset();
++  publicOnly.mockImplementation(async () => true);
++  undici.mockImplementation(async (url: string) =>
++    url.includes('uploadVideo') ? new Response(JSON.stringify({ jobId: 'j', blob: { $link: 'v' } }), { status: 200 }) : url.startsWith('https://plc.directory/') ? new Response('{}', { status: 404 }) : new Response('bytes', { status: 200, headers: octet })
++  );
++  setSocialFetchPorts({ safeFetch: undici, RefreshTokenError: class extends Error {}, BadBodyError: class extends Error {}, timer: async () => undefined, sharp: () => ({}), readOrFetch: async () => Buffer.from('x'), getVpnDispatcher: () => undefined, ssrfSafeDispatcher: undefined, isSafePublicHttpsUrl: publicOnly, undiciFetch: undici } as any);
 +});
 +
 +describe('approved Publish Now through the real BlueskyProvider (fake Bluesky service double, NOT live)', () => {
@@ -2248,12 +2299,13 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-
 +    expect(h.posts).toHaveLength(0);
 +  });
 +
-+  it('a media download that the safeFetch blocks stops the post before anything is written', async () => {
-+    (safeFetch as any).mockImplementation(async () => { throw new Error('Blocked URL'); });
++  it('a media download to a non-public address stops the post before anything is written or requested', async () => {
++    publicOnly.mockImplementation(async () => false);
 +    const { svc, approve } = rig(mkPost(), [{ path: 'https://cdn.example.com/a.png', alt: '' }]);
 +    const e = await err(svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve() }));
 +    expect(e.code).toBe('publish_failed');
 +    expect(h.posts).toHaveLength(0);
++    expect(undici).not.toHaveBeenCalled();
 +  });
 +
 +  it('upstream validation messages (the provider\'s own checkValidity) come back before the provider is called', async () => {
@@ -2284,7 +2336,7 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-
 +});
 diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.dto.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.dto.ts
 --- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.dto.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.dto.ts	2026-12-17 11:48:25.232300388 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.dto.ts	2026-01-01 00:00:00.000000000 +0000
 @@ -0,0 +1,22 @@
 +import { IsObject, IsOptional, IsString, Length } from 'class-validator';
 +
@@ -2310,7 +2362,7 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-
 +}
 diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.realdb.spec.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.realdb.spec.ts
 --- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.realdb.spec.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.realdb.spec.ts	2026-12-17 11:52:30.657436319 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.realdb.spec.ts	2026-01-01 00:00:00.000000000 +0000
 @@ -0,0 +1,275 @@
 +// PUB-02 REAL-DATABASE spec (Bluesky accounts, org isolation, original integrationList, approved publish). Skipped unless SMARTVIDEO_REALDB_URL points at a throwaway Postgres that carries the Postmill schema
 +// (services/postmill/db/migrations applied; run as the restricted `postmill_runtime` role). It uses the real upstream Prisma client, the
@@ -2589,16 +2641,25 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-
 +});
 diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.spec.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.spec.ts
 --- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.spec.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.spec.ts	2026-12-17 11:53:38.267467785 +0000
-@@ -0,0 +1,352 @@
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.spec.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -0,0 +1,441 @@
 +// PUB-02: the approved Publish Now service. Posts, the activity (postSocial), Redis and audit are in-memory STUBS; the Bluesky network is
 +// never touched (the real BlueskyProvider + a fake @atproto/api is exercised in apps/backend/.../smartvideo-native-publish.e2e.spec.ts).
-+import { describe, it, expect, beforeEach, vi } from 'vitest';
++import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 +vi.mock('bcrypt', () => ({ hashSync: vi.fn(), compareSync: vi.fn() }));
++// The shared ioredis client (offline queue: commands wait forever while Redis is down) is replaced by a controllable double.
++const redisDouble = vi.hoisted(() => ({ mode: 'ok' as 'ok' | 'refused' | 'hang', data: new Map<string, string>() }));
++vi.mock('@postmill-ai/nestjs-libraries/redis/redis.service', () => ({
++  ioRedis: {
++    async set(k: string, v: string, ..._a: any[]) { if (redisDouble.mode === 'refused') throw new Error('ECONNREFUSED 127.0.0.1:6379'); if (redisDouble.mode === 'hang') return new Promise(() => undefined); if (_a.includes('NX') && redisDouble.data.has(k)) return null; redisDouble.data.set(k, v); return 'OK'; },
++    async get(k: string) { if (redisDouble.mode === 'refused') throw new Error('ECONNREFUSED'); if (redisDouble.mode === 'hang') return new Promise(() => undefined); return redisDouble.data.get(k) ?? null; },
++    async del(k: string) { if (redisDouble.mode === 'refused') throw new Error('ECONNREFUSED'); if (redisDouble.mode === 'hang') return new Promise(() => undefined); redisDouble.data.delete(k); return 1; },
++  },
++}));
 +import { generateKeyPairSync, sign } from 'node:crypto';
 +import { NativePublishNotApprovedError, requireApprovedNativePublish } from '@postmill-ai/provider-kernel';
 +import { stableStringify } from '../hash';
-+import { SmartVideoNativePublishService, hostUserIdOf, redactSecrets, type NativePublishStore } from './smartvideo-native-publish.service';
++import { NATIVE_STORE_TIMEOUT_MS, SmartVideoNativePublishService, hostUserIdOf, redisNativePublishStore, redactSecrets, type NativePublishStore } from './smartvideo-native-publish.service';
 +import { buildNativePublishContent } from './nativeContent';
 +
 +const ORG = 'org-a';
@@ -2806,6 +2867,86 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-
 +  });
 +});
 +
++describe('security review (docs/postmill/BLUESKY_SECURITY_REVIEW.md): store outage, re-encoded signatures, key rotation, preview/publish gap', () => {
++  // the REAL redisNativePublishStore over the controllable ioredis double
++  const real = (mode: 'ok' | 'refused' | 'hang'): NativePublishStore => { redisDouble.mode = mode; redisDouble.data.clear(); return { ...redisNativePublishStore(), durable: () => true }; };
++  afterEach(() => { redisDouble.mode = 'ok'; });
++
++  it('Redis down (connection refused): 503 redis_unavailable, the provider is never called, the post stays plannable', async () => {
++    const c = build({ store: real('refused') });
++    const e = await c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve() }).then(() => null, (x) => x);
++    expect(e.getStatus()).toBe(503);
++    expect(e.getResponse().code).toBe('redis_unavailable');
++    expect(c.state.calls).toHaveLength(0);
++    expect(c.state.post.state).toBe('QUEUE');
++    expect(JSON.stringify(e.getResponse())).not.toMatch(/ECONNREFUSED|6379/);
++  });
++
++  it('Redis hanging (offline queue never answers): bounded wait, then 503, nothing published', async () => {
++    vi.useFakeTimers();
++    try {
++      const c = build({ store: real('hang') });
++      const pending = c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve() }).then(() => null, (x) => x);
++      await vi.advanceTimersByTimeAsync(NATIVE_STORE_TIMEOUT_MS + 100);
++      const e = await pending;
++      expect(e.getStatus()).toBe(503);
++      expect(c.state.calls).toHaveLength(0);
++    } finally {
++      vi.useRealTimers();
++    }
++  });
++
++  it('the single-use id is derived from the signed bytes: a re-encoded signature string cannot be a second use, and is refused outright', async () => {
++    const a = approve() as any;
++    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
++    const last = a.signature[85];
++    const twin = alphabet.split('').find((ch) => ch !== last && alphabet.indexOf(ch) >> 4 === alphabet.indexOf(last) >> 4)!;
++    const replay = { ...a, signature: a.signature.slice(0, 85) + twin };
++    expect(Buffer.from(replay.signature, 'base64url').equals(Buffer.from(a.signature, 'base64url'))).toBe(true);
++    const c = build();
++    await c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a });
++    expect(c.state.calls).toHaveLength(1);
++    c.state.post.state = 'QUEUE';
++    c.state.post.releaseURL = null;
++    expect(await code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: replay }))).toBe('approval_signature_invalid');
++    expect(c.state.calls).toHaveLength(1);
++  });
++
++  it('key rotation: both the old and the new host key verify while both are listed; a removed key stops verifying', async () => {
++    const next = generateKeyPairSync('ed25519');
++    const both = { SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: [pubPem(keys), pubPem(next)] }) };
++    expect(await code(build({ env: both }).svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve() }))).toBe('ok');
++    expect(await code(build({ env: both }).svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve({}, { key: next }) }))).toBe('ok');
++    const onlyNew = { SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: [pubPem(next)] }) };
++    expect(await code(build({ env: onlyNew }).svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve() }))).toBe('approval_signature_invalid');
++  });
++
++  it('TOCTOU: a post edited between preview and publish no longer matches the approval; nothing is published', async () => {
++    const c = build();
++    const a = approve(); // the hash the host signed after the preview
++    c.state.post.content = '<p>Hello Bluesky, now with a different link http://evil.example</p>';
++    expect(await code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a }))).toBe('approval_content_mismatch');
++    expect(c.state.calls).toHaveLength(0);
++  });
++
++  it('TOCTOU: the post changing state between the check and the claim is stopped by the atomic claim (one publish)', async () => {
++    const c = build();
++    const [x, y] = await Promise.all([
++      code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve() })),
++      code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve({ approvedAt: new Date(NOW - 4000).toISOString() }) })),
++    ]);
++    expect([x, y].filter((v) => v === 'ok')).toHaveLength(1);
++    expect(c.state.calls).toHaveLength(1);
++  });
++
++  it('errors and audits never contain the integration token, refresh token or stored credentials', async () => {
++    const c = build({ postSocial: async () => { throw new Error('boom ACCESS-TOKEN-SECRET REFRESH-TOKEN-SECRET abcd-efgh-ijkl-mnop'); } });
++    const e = await c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve() }).then(() => null, (x) => x);
++    const all = JSON.stringify([e.getResponse(), c.state.audits, c.state.post.error]);
++    expect(all).not.toMatch(/ACCESS-TOKEN-SECRET|REFRESH-TOKEN-SECRET|abcd-efgh/);
++  });
++});
++
 +describe('what may be published', () => {
 +  it('schedule / automation fields in the stored settings are refused', async () => {
 +    const post = mkPost({ settings: '{"__type":"bluesky","scheduledAt":"2030-01-01"}' });
@@ -2945,8 +3086,8 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-
 +});
 diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts
 --- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts	2026-12-17 11:53:27.731554461 +0000
-@@ -0,0 +1,350 @@
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -0,0 +1,382 @@
 +import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 +import type { Integration, Post } from '@prisma/client';
 +import { runWithApprovedNativePublish, type ApprovedNativePublishContext } from '@postmill-ai/provider-kernel';
@@ -2959,7 +3100,7 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-
 +import { isSmartVideoNativeProvider } from '../native-providers';
 +import { hostAppOf } from '../channels/smartvideo-channels.service';
 +import {
-+  NativeApprovalConfigError, loadNativeApprovalKeys, verifyNativeApproval, type NativeApprovalRefusalCode,
++  NativeApprovalConfigError, loadNativeApprovalKeyLists, verifyNativeApproval, type NativeApprovalRefusalCode,
 +} from './nativeApproval';
 +import { buildNativePublishContent, type NativePublishContent, type NativePublishSummary } from './nativeContent';
 +
@@ -2978,12 +3119,33 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-
 +  durable(): boolean;
 +}
 +
++/** The shared Redis client queues commands forever while Redis is down. Every call here is bounded: a slow or dead Redis is "unavailable". */
++export const NATIVE_STORE_TIMEOUT_MS = 3000;
++export class NativeStoreUnavailableError extends Error {
++  readonly code = 'redis_unavailable';
++}
++const bounded = async <T,>(op: () => Promise<T>): Promise<T> => {
++  let timer: ReturnType<typeof setTimeout> | undefined;
++  try {
++    return await Promise.race([
++      op(),
++      new Promise<never>((_, reject) => {
++        timer = setTimeout(() => reject(new NativeStoreUnavailableError('The publish state store did not answer.')), NATIVE_STORE_TIMEOUT_MS);
++      }),
++    ]);
++  } catch (e) {
++    throw e instanceof NativeStoreUnavailableError ? e : new NativeStoreUnavailableError('The publish state store is unavailable.');
++  } finally {
++    if (timer) clearTimeout(timer);
++  }
++};
++
 +export const redisNativePublishStore = (): NativePublishStore => ({
 +  durable: () => !!process.env.REDIS_URL,
-+  setIfAbsent: async (k, v, ttl) => (await (ioRedis as any).set(k, v, 'EX', ttl, 'NX')) === 'OK',
-+  get: (k) => (ioRedis as any).get(k),
-+  set: async (k, v, ttl) => void (await (ioRedis as any).set(k, v, 'EX', ttl)),
-+  del: async (k) => void (await (ioRedis as any).del(k)),
++  setIfAbsent: (k, v, ttl) => bounded(async () => (await (ioRedis as any).set(k, v, 'EX', ttl, 'NX')) === 'OK'),
++  get: (k) => bounded(() => (ioRedis as any).get(k)),
++  set: (k, v, ttl) => bounded(async () => void (await (ioRedis as any).set(k, v, 'EX', ttl))),
++  del: (k) => bounded(async () => void (await (ioRedis as any).del(k))),
 +});
 +
 +export class NativePublishError extends HttpException {
@@ -3161,7 +3323,11 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-
 +      const out = await this.run(orgId, user, postId, body?.approval);
 +      await this.audit(orgId, user, 'publish_now', postId, { ok: true, uncertain: false, approvalId: out.approvalId });
 +      return out.result;
-+    } catch (e) {
++    } catch (raw) {
++      // Redis down or silent: the approval could not be consumed, so nothing was sent. Fail closed with a definite answer.
++      const e = raw instanceof NativeStoreUnavailableError
++        ? new NativePublishError(HttpStatus.SERVICE_UNAVAILABLE, 'redis_unavailable', 'Publishing is paused: the single-use approval store is unavailable. Nothing was published. Try again shortly.')
++        : raw;
 +      const code = (e as NativePublishError).code ?? 'publish_failed';
 +      await this.audit(orgId, user, 'publish_now', postId, { ok: false, code, uncertain: code === 'publish_outcome_uncertain' });
 +      throw e;
@@ -3179,7 +3345,7 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-
 +    // 2. the approval: signature, signed-in person, organization, post, account, content hash, window
 +    let keys;
 +    try {
-+      keys = loadNativeApprovalKeys(this.deps.env ?? process.env);
++      keys = loadNativeApprovalKeyLists(this.deps.env ?? process.env);
 +    } catch (e) {
 +      if (e instanceof NativeApprovalConfigError) throw new NativePublishError(HttpStatus.SERVICE_UNAVAILABLE, 'not_configured', 'Publishing is not configured on this deployment.');
 +      throw e;
@@ -3258,11 +3424,18 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-
 +      await this.deps.activity.changeState(l.post.id, 'ERROR', orgId, 'Publish outcome unknown (check Bluesky before retrying).');
 +      throw new NativePublishError(HttpStatus.CONFLICT, 'publish_outcome_uncertain', 'Bluesky answered without a post id. Check the account on Bluesky before publishing again.');
 +    }
-+    // Idempotency record FIRST: if recording below fails, a retry only records, it never posts again.
-+    await store.set(POST_KEY(l.post.id), JSON.stringify({ state: 'published', approvalId: verdict.approvalId, releaseId: first.postId, releaseURL: first.releaseURL || '', at: this.now() }), THIRTY_DAYS);
++    // Idempotency record FIRST: if recording below fails, a retry only records, it never posts again. If Redis is gone right now the
++    // record is not written, but the post HAS been published: record it in the database anyway and never answer "unavailable".
++    let remembered = true;
++    try {
++      await store.set(POST_KEY(l.post.id), JSON.stringify({ state: 'published', approvalId: verdict.approvalId, releaseId: first.postId, releaseURL: first.releaseURL || '', at: this.now() }), THIRTY_DAYS);
++    } catch {
++      remembered = false;
++      this.logger.warn('published, but the single-use record could not be written (store unavailable)');
++    }
 +    try {
 +      await this.deps.activity.updatePost(l.post.id, first.postId, first.releaseURL || '', orgId);
-+      await store.set(POST_KEY(l.post.id), JSON.stringify({ state: 'recorded', approvalId: verdict.approvalId, releaseId: first.postId, at: this.now() }), THIRTY_DAYS);
++      if (remembered) await store.set(POST_KEY(l.post.id), JSON.stringify({ state: 'recorded', approvalId: verdict.approvalId, releaseId: first.postId, at: this.now() }), THIRTY_DAYS);
 +    } catch {
 +      throw new NativePublishError(HttpStatus.BAD_GATEWAY, 'publish_succeeded_record_failed', 'The post was published on Bluesky but could not be recorded in the calendar. Try again: it will be recorded, not posted twice.', { releaseURL: first.releaseURL || null });
 +    }
@@ -3298,88 +3471,42 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-
 +    .slice(0, 300);
 +}
 diff -ruN a/libraries/providers/bluesky/README.md b/libraries/providers/bluesky/README.md
---- a/libraries/providers/bluesky/README.md	2026-12-16 01:35:34.189191294 +0000
-+++ b/libraries/providers/bluesky/README.md	2026-12-17 11:58:30.455774388 +0000
-@@ -2,36 +2,44 @@
+--- a/libraries/providers/bluesky/README.md	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/providers/bluesky/README.md	2026-01-01 00:00:00.000000000 +0000
+@@ -2,6 +2,29 @@
  
  Bluesky social provider (`social/bluesky@v1`).
  
 +## SmartVideo changes (patch 0009, PUB-02)
 +
-+SmartVideo registers this provider as its first NATIVE publishing channel. A SmartVideo customer connects their own Bluesky account
++SmartVideo registers this provider as its only NATIVE publishing channel. A SmartVideo customer connects their own Bluesky account
 +with a handle and an **app password**; SmartVideo registers no Bluesky developer application and holds no Bluesky client secret.
 +
 +- **Fixed service.** The service is always `https://bsky.social` (`security.ts`: `BLUESKY_SERVICE`, `assertApprovedService`). The
 +  connect form has no service field; a `service` value in the connect payload is ignored unless it is exactly `https://bsky.social`,
-+  and the stored service is validated again on every use (`getAgent`).
-+- **Hardened network.** Every agent (`newAgent`) uses `createBlueskyFetch`, which calls the kernel `safeFetch` (public-https check on the
-+  first URL and on every redirect hop, timeouts) and only allows `bsky.social`, `video.bsky.app`, `public.api.bsky.app`, `plc.directory`
-+  and `*.bsky.network`. The PDS endpoint taken from a DID document must be https on an approved host, otherwise the video upload
-+  audience falls back to `did:web:bsky.social`.
-+- **Fail-closed writes.** `post`, `comment`, `replyToComment`, `likeComment`, `autoRepostPost` and the plug functions throw
++  and the stored service is validated again on every use (`getAgent`). Upstream v2.0.0 accepts any public https host here.
++- **Approved hosts, no redirects.** The agent fetch (`createBlueskyFetch`) wraps the channel transport above: the request URL must be
++  https on `bsky.social`, `video.bsky.app`, `public.api.bsky.app`, `plc.directory` or `*.bsky.network` (no port, no userinfo, no IP
++  literal), redirects are refused (`redirect: 'error'`), the answering host is checked again, and errors leaving the provider have
++  the request body scrubbed (the login body holds the app password). The PDS endpoint taken from a DID document must be https on an
++  approved host, otherwise the video upload audience falls back to `did:web:bsky.social`.
++- **Fail-closed writes.** `post`, `comment`, `replyToComment`, `likeComment`, `deletePost`, `autoRepostPost` and `autoPlugPost` throw
 +  `NativePublishNotApprovedError` unless the call runs inside `runWithApprovedNativePublish` (kernel `smartvideo-approved-publish.ts`),
-+  which only `SmartVideoNativePublishService` opens, after it verified a host-signed, single-use Publish Now approval.
-+- **No secrets in output.** Errors thrown or logged by this provider go through `redactBlueskyError`; `getAgent` throws a fixed-text
-+  `RefreshToken` instead of the SDK error.
++  which only `SmartVideoNativePublishService` opens, and only for `post`, after it verified a host-signed, single-use Publish Now
++  approval. `deletePost` has no approved context at all: remote delete of a published Bluesky post is disabled (the deletion
++  service reports it as unavailable and only the local delete is offered).
++- **No secrets in output.** Errors thrown or logged by this provider go through `redactBlueskyError`; transport errors are scrubbed.
 +- **Media limits** (from the pinned `@atproto/api` lexicons): text 300 graphemes, up to 4 images of at most 2,000,000 bytes each,
-+  one `video/mp4` of at most 100,000,000 bytes. SmartVideo additionally caps downloads at 20 MB (images) and 100 MB (video) with
-+  timeouts; those two caps are SmartVideo safety limits, not Bluesky limits.
++  one `video/mp4` of at most 100,000,000 bytes. SmartVideo additionally caps downloads at 20 MB (images) and 100 MB (video) with a
++  timeout and a declared-content-type check; those caps are SmartVideo safety limits, not Bluesky limits.
 +
  ## SSRF / VPN egress posture
  
--Most Bluesky traffic goes through the official `@atproto/api` agent
--(`BskyAgent` / `AtpAgent`), which owns its own HTTP client and **cannot accept a
--custom undici dispatcher**. As a result it cannot ride `SocialAbstract.fetch()`
--(`ssrfSafeDispatcher` + per-channel VPN egress). Rather than fake a passthrough,
--these calls are left as-is and documented here.
--
--### Known proxy gap
--
--The following outbound calls bypass `ssrfSafeDispatcher` and per-channel VPN egress.
--They are annotated at the call site with `// Known proxy gap:` comments.
--
--1. **`@atproto/api` agent traffic** — `new BskyAgent(...)` / `new AtpAgent(...)` in
--   `authenticate`, `getAgent` (the shared chokepoint for every posting path),
--   `comment`/`repost`/etc., and the video-job `getJobStatus` polling. The SDK has no
--   custom-dispatcher hook, so **all** of its requests (login, getProfile, post,
--   comments, video status) are unproxied. This is the primary gap — most posting
--   traffic flows here.
--2. **`uploadVideo` → bare `fetch()` to `https://video.bsky.app/...`** — the video
--   upload runs in a module-scope helper (no `this`), so it cannot use
--   `SocialAbstract.fetch()`. Fixed first-party host (low SSRF risk), but VPN egress
--   does not apply.
--3. **`reduceImageBySize` → `axios.get(url)`** — downloads a post image in a
--   module-scope helper (no `this`). Gets neither SSRF re-validation nor VPN egress.
--   Target is a post media URL, not a provider API host.
--4. **`downloadVideo` → `safeFetch(url)`** — VPN egress only. SSRF **is** covered
--   (uses `safeFetch`: `isSafePublicHttpsUrl` + per-hop re-validation); only the
--   per-channel VPN dispatcher is skipped. Target is a post media (video) URL.
--
--VPN egress for Bluesky is therefore best-effort: a VPN selection on a Bluesky channel
--will not route the above traffic. Closing the agent gaps would require a custom
--HTTP transport in `@atproto/api`.
-+### What changed from upstream
-+
-+The upstream notes below this section described every call as unproxied. In the pinned code:
-+
-+- `reduceImageBySize` does **not** use `axios.get` (the upstream note is stale). It downloads with the kernel `safeFetch`.
-+- `@atproto/api` accepts a `fetch` option on `AtpAgent`, so SmartVideo injects the hardened fetch above. The SSRF gap for agent
-+  traffic is closed. **Per-channel VPN egress is still not applied** to `@atproto/api` traffic (the SDK has no dispatcher hook).
-+
-+### Remaining gap
-+
-+`@atproto/api` agent traffic (login, getProfile, post, comments, video status) does not ride `SocialAbstract.fetch()` and therefore
-+bypasses per-channel VPN egress. SmartVideo does not use VPN egress for Bluesky.
-+
-+### Upstream note (kept for reference)
-+
-+The upstream README listed four calls as bypassing `ssrfSafeDispatcher`: the agent, the video upload helper, `reduceImageBySize`
-+(`axios.get` in the upstream description) and `downloadVideo`. In SmartVideo's build the agent and the video upload use the hardened
-+fetch and both downloads use `safeFetch` with size and time caps.
+ Every `BskyAgent` and `AtpAgent` is created with the SDK's custom `fetch` hook.
 diff -ruN a/libraries/providers/bluesky/src/v1/bluesky.post.int-spec.ts b/libraries/providers/bluesky/src/v1/bluesky.post.int-spec.ts
---- a/libraries/providers/bluesky/src/v1/bluesky.post.int-spec.ts	2026-12-16 01:35:34.189534651 +0000
-+++ b/libraries/providers/bluesky/src/v1/bluesky.post.int-spec.ts	2026-12-17 11:44:38.562270416 +0000
-@@ -55,21 +55,27 @@
+--- a/libraries/providers/bluesky/src/v1/bluesky.post.int-spec.ts	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/providers/bluesky/src/v1/bluesky.post.int-spec.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -54,17 +54,23 @@
    },
  }));
  
@@ -3395,9 +3522,9 @@ diff -ruN a/libraries/providers/bluesky/src/v1/bluesky.post.int-spec.ts b/librar
 -      'unused-access-token',
 -      [{ id: 'p1', message: 'hello bluesky world', media: [], settings: {} } as any],
 -      { customInstanceDetails: 'encrypted' } as any
-+    // SMARTVIDEO (patch 0009): post() only runs inside an approved Publish Now.
++    // PUB-02 (patch 0009): post() only runs inside the approved Publish Now context opened by SmartVideoNativePublishService.
 +    const out = await runWithApprovedNativePublish(
-+      { operation: 'post', provider: 'bluesky', postId: 'p1', integrationId: 'int-1', approvalId: 'approval-1' },
++      { operation: 'post', provider: 'bluesky', postId: 'post-1', integrationId: 'int-1', approvalId: 'appr-1' },
 +      () =>
 +        provider.post(
 +          'me.bsky.social',
@@ -3408,22 +3535,16 @@ diff -ruN a/libraries/providers/bluesky/src/v1/bluesky.post.int-spec.ts b/librar
      );
  
      // Agent constructed against the decrypted service host.
--    expect(h.agentOpts[0]).toEqual({ service: 'https://bsky.social' });
-+    expect(h.agentOpts[0]).toEqual({ service: 'https://bsky.social', fetch: expect.any(Function) });
-     expect(h.loginArgs[0]).toMatchObject({ identifier: 'me.bsky.social' });
- 
-     // The SDK post call carries the content.
 diff -ruN a/libraries/providers/bluesky/src/v1/security.spec.ts b/libraries/providers/bluesky/src/v1/security.spec.ts
 --- a/libraries/providers/bluesky/src/v1/security.spec.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/libraries/providers/bluesky/src/v1/security.spec.ts	2026-12-17 11:45:12.600356255 +0000
-@@ -0,0 +1,126 @@
++++ b/libraries/providers/bluesky/src/v1/security.spec.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -0,0 +1,154 @@
 +import { describe, expect, it, vi } from 'vitest';
 +import {
-+  BLUESKY_SERVICE, approvedBlueskyUrl, approvedPdsEndpoint, assertApprovedService, createBlueskyFetch, isApprovedBlueskyHost, isPlcDid, parseBlueskyCredentials,
++  BLUESKY_SERVICE, approvedBlueskyUrl, approvedPdsEndpoint, assertApprovedService, assertMediaContentType, createBlueskyFetch, isApprovedBlueskyHost, isPlcDid, parseBlueskyCredentials,
 +  readBodyCapped, redactBlueskyError,
 +} from './security';
 +
-+vi.mock('@postmill-ai/provider-kernel', async (orig) => ({ ...(await orig<any>()), safeFetch: vi.fn() }));
 +
 +describe('PUB-02 service URL: only https://bsky.social', () => {
 +  it('accepts the approved service (and nothing = the approved service)', () => {
@@ -3478,16 +3599,32 @@ diff -ruN a/libraries/providers/bluesky/src/v1/security.spec.ts b/libraries/prov
 +    const f = createBlueskyFetch(async (url, init) => { calls.push({ url, init }); return new Response('{}', { status: 200 }); });
 +    return { calls, f };
 +  };
-+  it('passes approved requests to safeFetch with a timeout and a per-hop host allow-list', async () => {
++  it('passes approved requests to the channel transport with a timeout, no redirects and no redirect-following switch', async () => {
 +    const { calls, f } = rig();
 +    await f(new URL('https://bsky.social/xrpc/x'), { method: 'POST', headers: { a: 'b' }, body: 'x' });
 +    expect(calls[0].url).toBe('https://bsky.social/xrpc/x');
 +    expect(calls[0].init.method).toBe('POST');
 +    expect(calls[0].init.headers).toEqual({ a: 'b' });
 +    expect(calls[0].init.timeoutMs).toBeGreaterThan(0);
-+    expect(calls[0].init.allowHost('bsky.social')).toBe(true);
-+    expect(calls[0].init.allowHost('evil.example')).toBe(false);
-+    expect(calls[0].init.allowHost('169.254.169.254')).toBe(false);
++    expect(calls[0].init.redirect).toBe('error');
++    expect(calls[0].init.validateRedirects).toBe(false);
++  });
++  it('refuses an answer that comes from a host that is not approved (redirect followed by a VPN transport)', async () => {
++    const res = new Response('{}', { status: 200 });
++    Object.defineProperty(res, 'url', { value: 'https://evil.example/x' });
++    await expect(createBlueskyFetch(async () => res)('https://bsky.social/xrpc/x')).rejects.toThrow(/Blocked Bluesky URL/);
++    const ok = new Response('{}', { status: 200 });
++    Object.defineProperty(ok, 'url', { value: 'https://bsky.social/xrpc/x' });
++    await expect(createBlueskyFetch(async () => ok)('https://bsky.social/xrpc/x')).resolves.toBe(ok);
++  });
++  it('scrubs the request body and response text the transport keeps on its errors (login body holds the app password)', async () => {
++    class Fake extends Error { constructor(public body: string, public json: string, public cause?: unknown) { super('bad'); } }
++    const inner = new Fake('{"identifier":"a","password":"PW"}', '{"error":"x"}');
++    const outer = new Fake('{"password":"PW2"}', '{}', inner);
++    const f = createBlueskyFetch(async () => { throw outer; });
++    const e = await f('https://bsky.social/xrpc/com.atproto.server.createSession', { method: 'POST', body: '{"password":"PW"}' }).catch((x) => x);
++    expect(e).toBe(outer);
++    expect(JSON.stringify([outer.body, outer.json, inner.body, inner.json])).not.toContain('PW');
 +  });
 +  it('accepts the Request objects @atproto/api actually passes, body included', async () => {
 +    const { calls, f } = rig();
@@ -3497,13 +3634,26 @@ diff -ruN a/libraries/providers/bluesky/src/v1/security.spec.ts b/libraries/prov
 +    expect(Buffer.from(calls[0].init.body).toString()).toBe('{"a":1}');
 +    expect(calls[0].init.headers.authorization).toBe('Bearer t');
 +  });
-+  it('never calls safeFetch for a blocked URL (private, metadata, IP, http, port, userinfo, look-alike)', async () => {
++  it('never calls the transport for a blocked URL (private, metadata, IP, http, port, userinfo, look-alike)', async () => {
 +    const { calls, f } = rig();
 +    for (const u of ['http://bsky.social/x', 'https://127.0.0.1/x', 'https://169.254.169.254/latest/meta-data/', 'https://[fd00::1]/', 'https://localhost/', 'https://bsky.social.evil.example/', 'https://evil.example/', 'https://bsky.social:8443/', 'https://u:p@bsky.social/', 'https://10.0.0.1/']) {
 +      await expect(f(u), u).rejects.toThrow(/Blocked Bluesky URL/);
 +      if (!u.includes('@')) await expect(f(new Request(u)), u).rejects.toThrow(/Blocked Bluesky URL/);
 +    }
 +    expect(calls).toHaveLength(0);
++  });
++});
++
++describe('media content type', () => {
++  // a bare headers object: `new Response('x')` would add its own text/plain type
++  const res = (type?: string) => ({ headers: new Headers(type ? { 'content-type': type } : {}) }) as unknown as Response;
++  it('accepts images and MP4, and a missing or opaque type (sharp / Bluesky decide)', () => {
++    for (const t of ['image/png', 'image/jpeg; charset=binary', 'image/webp', undefined, 'application/octet-stream']) expect(() => assertMediaContentType(res(t), 'image'), String(t)).not.toThrow();
++    for (const t of ['video/mp4', 'video/mp4; codecs=avc1', undefined, 'application/octet-stream']) expect(() => assertMediaContentType(res(t), 'video'), String(t)).not.toThrow();
++  });
++  it('refuses HTML, JSON, text, an image where a video is expected and the reverse', () => {
++    for (const t of ['text/html', 'application/json', 'text/plain', 'application/xml', 'video/mp4']) expect(() => assertMediaContentType(res(t), 'image'), t).toThrow(/image/);
++    for (const t of ['text/html', 'application/json', 'image/png', 'video/webm', 'video/quicktime']) expect(() => assertMediaContentType(res(t), 'video'), t).toThrow(/MP4/);
 +  });
 +});
 +
@@ -3545,21 +3695,23 @@ diff -ruN a/libraries/providers/bluesky/src/v1/security.spec.ts b/libraries/prov
 +});
 diff -ruN a/libraries/providers/bluesky/src/v1/security.ts b/libraries/providers/bluesky/src/v1/security.ts
 --- a/libraries/providers/bluesky/src/v1/security.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/libraries/providers/bluesky/src/v1/security.ts	2026-12-17 11:45:12.600208000 +0000
-@@ -0,0 +1,206 @@
++++ b/libraries/providers/bluesky/src/v1/security.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -0,0 +1,257 @@
 +/**
 + * SMARTVIDEO BLUESKY HARDENING (patch 0009, PUB-02).
 + *
 + * Everything the Bluesky provider sends over the network goes through here:
 + *  - the account service is FIXED to https://bsky.social (a customer can no longer point the login at their own server);
-+ *  - every request made by @atproto/api is routed through the kernel safeFetch (public-https check on every redirect hop, DNS-pinned
-+ *    dispatcher, timeout) AND an exact host allow-list, closing the old "@atproto/api bypasses the SSRF dispatcher" gap for SSRF;
++ *  - every request made by @atproto/api goes through the channel transport of SocialAbstract.fetch (connect-time DNS pin + private-range
++ *    block, timeout) AND an exact host allow-list on the request URL, with redirects refused outright (`redirect: 'error'`): a Bluesky
++ *    API never legitimately redirects, so there is no hop that could leave the approved hosts (DNS rebinding and redirect SSRF);
++ *  - transport errors are scrubbed before they leave this module (SocialAbstract.fetch keeps the REQUEST body on its errors, and the
++ *    login request body holds the app password);
 + *  - the PDS taken from a DID document must be https on bsky.social or *.bsky.network;
 + *  - downloads are size-capped; errors are redacted before they are logged or thrown.
 + * No network access happens at import time.
 + */
 +import net from 'node:net';
-+import { safeFetch as kernelSafeFetch } from '@postmill-ai/provider-kernel';
 +
 +export const BLUESKY_SERVICE = 'https://bsky.social';
 +export const BLUESKY_VIDEO_SERVICE = 'https://video.bsky.app';
@@ -3657,14 +3809,38 @@ diff -ruN a/libraries/providers/bluesky/src/v1/security.ts b/libraries/providers
 +
 +export const isPlcDid = (did: unknown): did is string => typeof did === 'string' && /^did:plc:[a-z2-7]{24}$/.test(did);
 +
-+type SafeFetchLike = (url: string, init?: any) => Promise<Response>;
++/** What `SocialAbstract.fetch` looks like once bound to a provider: (url, init with timeoutMs / validateRedirects) -> Response. */
++export type BlueskyTransport = (url: string, init?: RequestInit & { timeoutMs?: number; validateRedirects?: boolean }) => Promise<Response>;
 +
 +/**
-+ * The fetch handed to every @atproto/api agent. Accepts what the library really passes (a Request, or URL + init), refuses any
-+ * URL that is not an approved Bluesky host, and performs the request with the kernel safeFetch: public-https validated on every
-+ * redirect hop AND every hop must again be an approved host.
++ * SocialAbstract.fetch keeps the request body on the errors it throws (BadBodyError / RefreshTokenError `.body`, and the response text
++ * in `.json`). For `com.atproto.server.createSession` that body is `{identifier, password}`. Anything that leaves the provider has
++ * those properties blanked, including errors nested in `cause`.
 + */
-+export function createBlueskyFetch(doFetch: SafeFetchLike = (u, i) => kernelSafeFetch(u, i)): typeof fetch {
++export function scrubTransportError<T>(err: T): T {
++  const seen = new Set<unknown>();
++  let cur: any = err;
++  while (cur && typeof cur === 'object' && !seen.has(cur)) {
++    seen.add(cur);
++    for (const k of ['body', 'json', 'rawBody', 'requestBody']) {
++      if (k in cur && cur[k] !== undefined) {
++        try {
++          cur[k] = '{}';
++        } catch {
++          // read-only property: nothing more to do
++        }
++      }
++    }
++    cur = cur.cause;
++  }
++  return err;
++}
++
++/**
++ * The fetch handed to every @atproto/api agent. Accepts what the library really passes (a Request, or URL + init), refuses any URL
++ * that is not an approved Bluesky host, never follows a redirect, re-checks the host the answer came from, and scrubs errors.
++ */
++export function createBlueskyFetch(transport: BlueskyTransport): typeof fetch {
 +  return (async (input: any, init?: any): Promise<Response> => {
 +    let rawUrl: string;
 +    let method: string | undefined;
@@ -3689,15 +3865,40 @@ diff -ruN a/libraries/providers/bluesky/src/v1/security.ts b/libraries/providers
 +      signal = init?.signal;
 +    }
 +    const url = approvedBlueskyUrl(rawUrl);
-+    return doFetch(url.href, {
-+      method,
-+      headers,
-+      body,
-+      signal,
-+      timeoutMs: BLUESKY_REQUEST_TIMEOUT_MS,
-+      allowHost: (h: string) => isApprovedBlueskyHost(h),
-+    });
++    let res: Response;
++    try {
++      res = await transport(url.href, {
++        method,
++        headers,
++        body,
++        signal,
++        redirect: 'error',
++        validateRedirects: false,
++        timeoutMs: typeof init?.timeoutMs === 'number' ? init.timeoutMs : BLUESKY_REQUEST_TIMEOUT_MS,
++      } as any);
++    } catch (e) {
++      throw scrubTransportError(e);
++    }
++    // A VPN dispatcher turns on manual redirect following inside the transport; whatever answered must still be an approved host.
++    if (res.url) approvedBlueskyUrl(res.url);
++    return res;
 +  }) as unknown as typeof fetch;
++}
++
++/** Download of a post media file (user-influenced URL): public https at every hop (transport-level), then size/type caps by the caller. */
++export type BlueskyMediaTransport = (url: string, init?: { timeoutMs?: number }) => Promise<Response>;
++
++const IMAGE_TYPE = /^image\/(jpeg|jpg|png|gif|webp|avif|heic|heif|bmp|tiff)(\s*;.*)?$/i;
++const VIDEO_TYPE = /^video\/(mp4)(\s*;.*)?$/i;
++const OPAQUE_TYPE = /^(application\/octet-stream|binary\/octet-stream)(\s*;.*)?$/i;
++/** A declared content type that cannot be the expected media (HTML, JSON, text, ...) is refused; a missing or opaque one is left to sharp / Bluesky. */
++export function assertMediaContentType(res: Response, kind: 'image' | 'video'): void {
++  const ct = res.headers?.get?.('content-type');
++  if (!ct) return;
++  if (OPAQUE_TYPE.test(ct)) return;
++  if (!(kind === 'image' ? IMAGE_TYPE : VIDEO_TYPE).test(ct)) {
++    throw new BlueskySecurityError('media_type', `The ${kind} URL did not return ${kind === 'image' ? 'an image' : 'an MP4 video'}.`);
++  }
 +}
 +
 +/** Read a response body with a hard byte cap (Content-Length is checked first, then the stream). */
@@ -3755,12 +3956,12 @@ diff -ruN a/libraries/providers/bluesky/src/v1/security.ts b/libraries/providers
 +}
 diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.security.spec.ts b/libraries/providers/bluesky/src/v1/social.adapter.security.spec.ts
 --- a/libraries/providers/bluesky/src/v1/social.adapter.security.spec.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/libraries/providers/bluesky/src/v1/social.adapter.security.spec.ts	2026-12-17 11:46:04.649215433 +0000
-@@ -0,0 +1,261 @@
++++ b/libraries/providers/bluesky/src/v1/social.adapter.security.spec.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -0,0 +1,304 @@
 +import { describe, it, expect, vi, beforeEach } from 'vitest';
 +
-+// PUB-02 (patch 0009): Bluesky hardening at the ADAPTER level. @atproto/api and the kernel safeFetch are replaced by in-memory
-+// fakes: nothing here talks to bsky.social or any network.
++// PUB-02 (patch 0009): Bluesky hardening at the ADAPTER level. @atproto/api and the kernel transport port (undiciFetch) are replaced by
++// in-memory fakes: nothing here talks to bsky.social or any network. Re-ported onto the v2.0.0 channel transport (SocialAbstract.fetch).
 +
 +const h = vi.hoisted(() => ({
 +  agents: [] as any[],
@@ -3772,10 +3973,6 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.security.spec.ts b
 +  logs: [] as string[],
 +}));
 +
-+vi.mock('@postmill-ai/provider-kernel', async (orig) => {
-+  const actual: any = await orig();
-+  return { ...actual, safeFetch: vi.fn() };
-+});
 +vi.mock('@postmill-ai/helpers/auth/auth.service', () => ({ AuthService: { fixedDecryption: () => JSON.stringify(h.stored) } }));
 +vi.mock('@postmill-ai/helpers/utils/timer', () => ({ timer: vi.fn().mockResolvedValue(undefined) }));
 +vi.mock('sharp', () => ({
@@ -3802,13 +3999,17 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.security.spec.ts b
 +  AppBskyEmbedVideo: {}, AppBskyVideoDefs: {}, BlobRef: class {},
 +}));
 +
-+class TestBadBody extends Error { constructor(public provider: string, public body: string, public raw: unknown, public reason: string) { super(reason); } }
-+class TestRefreshToken extends Error { constructor(public provider: string, public body: string, public raw: unknown) { super(body); } }
++// same shape as the real BadBodyError / RefreshTokenError (identifier, json = answer text, body = REQUEST body, message, status)
++class TestBadBody extends Error { constructor(public identifier: string, public json: string, public body: unknown, message = '', public status?: number) { super(message); } }
++class TestRefreshToken extends Error { constructor(public identifier: string, public json: string, public body: unknown, message = '') { super(message); } }
 +
 +import { Logger } from '@nestjs/common';
-+import { NativePublishNotApprovedError, runWithApprovedNativePublish, safeFetch, setSocialFetchPorts } from '@postmill-ai/provider-kernel';
++import { NativePublishNotApprovedError, runWithApprovedNativePublish, setSocialFetchPorts } from '@postmill-ai/provider-kernel';
 +import { BlueskyProvider } from './social.adapter';
 +
++// Every outbound request of the provider ends here (the port SocialAbstract.fetchRaw calls): url + undici options.
++const undici = vi.fn();
++const publicOnly = vi.fn(async (_u: string) => true);
 +const PASSWORD = 'abcd-efgh-ijkl-mnop';
 +const CTX = { operation: 'post', provider: 'bluesky', postId: 'post-1', integrationId: 'int-1', approvalId: 'appr-1' } as const;
 +const INT = { id: 'int-1', customInstanceDetails: 'encrypted' } as any;
@@ -3825,10 +4026,13 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.security.spec.ts b
 +  for (const m of ['log', 'warn', 'error', 'debug', 'verbose'] as const) vi.spyOn(Logger.prototype, m).mockImplementation((...a: any[]) => { h.logs.push(a.map(String).join(' ')); });
 +  vi.spyOn(console, 'error').mockImplementation((...a: any[]) => { h.logs.push(a.map(String).join(' ')); });
 +  vi.spyOn(console, 'warn').mockImplementation((...a: any[]) => { h.logs.push(a.map(String).join(' ')); });
-+  (safeFetch as any).mockImplementation(async () => new Response('bytes', { status: 200 }));
++  undici.mockReset();
++  publicOnly.mockReset();
++  publicOnly.mockImplementation(async () => true);
++  undici.mockImplementation(async () => new Response('bytes', { status: 200 }));
 +  setSocialFetchPorts({
-+    getVpnDispatcher: () => undefined, ssrfSafeDispatcher: undefined, isSafePublicHttpsUrl: async () => true, undiciFetch: (async () => new Response()) as any,
-+    RefreshTokenError: TestRefreshToken, BadBodyError: TestBadBody, timer: (async () => undefined) as any, sharp: (() => ({})) as any, readOrFetch: (async () => Buffer.from('x')) as any, safeFetch: safeFetch as any,
++    getVpnDispatcher: () => undefined, ssrfSafeDispatcher: 'SSRF_DISPATCHER', isSafePublicHttpsUrl: publicOnly, undiciFetch: undici as any,
++    RefreshTokenError: TestRefreshToken, BadBodyError: TestBadBody, timer: (async () => undefined) as any, sharp: (() => ({})) as any, readOrFetch: (async () => Buffer.from('x')) as any, safeFetch: (async () => new Response()) as any,
 +  } as any);
 +});
 +
@@ -3882,10 +4086,24 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.security.spec.ts b
 +  it('the agent fetch cannot reach a private or metadata address, or any host that is not Bluesky', async () => {
 +    await new BlueskyProvider().authenticate({ code: encode({ identifier: 'me.bsky.social', password: PASSWORD }), codeVerifier: 'x' });
 +    const f = h.agents[0].opts.fetch as typeof fetch;
-+    for (const u of ['https://169.254.169.254/latest/meta-data/', 'https://127.0.0.1/', 'https://evil.example/', 'http://bsky.social/', 'https://[fd00::1]/']) await expect(f(u)).rejects.toThrow(/Blocked Bluesky URL/);
-+    expect(safeFetch).not.toHaveBeenCalled();
++    for (const u of ['https://169.254.169.254/latest/meta-data/', 'https://127.0.0.1/', 'https://evil.example/', 'http://bsky.social/', 'https://[fd00::1]/', 'https://[::ffff:7f00:1]/', 'https://0x7f.1/', 'https://bsky.social.evil.example/']) {
++      await expect(f(u), u).rejects.toThrow(/Blocked Bluesky URL/);
++    }
++    expect(undici).not.toHaveBeenCalled();
 +    await f('https://bsky.social/xrpc/com.atproto.server.createSession');
-+    expect((safeFetch as any).mock.calls[0][1].allowHost('evil.example')).toBe(false);
++    const [url, opts] = undici.mock.calls[0];
++    expect(url).toBe('https://bsky.social/xrpc/com.atproto.server.createSession');
++    // redirects are refused, so there is no hop that could leave the approved hosts; the SSRF dispatcher pins the DNS answer at connect time
++    expect(opts.redirect).toBe('error');
++    expect(opts.dispatcher).toBe('SSRF_DISPATCHER');
++  });
++  it('a failing login carries neither the request body (identifier + app password) nor the answer text', async () => {
++    undici.mockImplementation(async () => new Response('{"error":"AuthenticationRequired","message":"echo abcd-efgh-ijkl-mnop"}', { status: 401 }));
++    await new BlueskyProvider().authenticate({ code: encode({ identifier: 'me.bsky.social', password: PASSWORD }), codeVerifier: 'x' });
++    const f = h.agents[0].opts.fetch as typeof fetch;
++    const e: any = await f('https://bsky.social/xrpc/com.atproto.server.createSession', { method: 'POST', body: JSON.stringify({ identifier: 'me.bsky.social', password: PASSWORD }) }).catch((x) => x);
++    expect(e).toBeInstanceOf(Error);
++    expect(JSON.stringify({ ...e, message: e.message })).not.toContain(PASSWORD);
 +  });
 +});
 +
@@ -3894,7 +4112,7 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.security.spec.ts b
 +    h.stored = { service, identifier: 'me.bsky.social', password: PASSWORD };
 +    const e = await err(asApproved(() => new BlueskyProvider().post('me', 't', msg(), INT)));
 +    expect(e).toBeInstanceOf(Error);
-+    expect(e!.message).toMatch(/not valid/);
++    expect(e!.message).toMatch(/could not be read/);
 +    expect(h.agents).toHaveLength(0);
 +    expect(e!.message).not.toContain(PASSWORD);
 +  });
@@ -3906,8 +4124,9 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.security.spec.ts b
 +  it('login failure: fixed text, never the upstream error (which can echo the identifier or password)', async () => {
 +    h.loginError = new Error(`Invalid identifier or password ${PASSWORD} me.bsky.social`);
 +    const e = await err(asApproved(() => new BlueskyProvider().post('me', 't', msg(), INT)));
-+    expect(e).toBeInstanceOf(TestRefreshToken);
-+    expect(`${e!.message} ${JSON.stringify(e)} ${(e as any).body}`).not.toContain(PASSWORD);
++    expect(e).toBeInstanceOf(Error);
++    const walk = (x: any, out: string[] = [], seen = new Set<any>()): string[] => { if (!x || typeof x !== 'object' || seen.has(x)) return out; seen.add(x); out.push(String(x.message ?? ''), JSON.stringify({ ...x })); return walk(x.cause, out, seen); };
++    expect(walk(e).join(' ')).not.toContain(PASSWORD);
 +    expect(h.logs.join('\n')).not.toContain(PASSWORD);
 +  });
 +});
@@ -3918,7 +4137,7 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.security.spec.ts b
 +    expect(e).toBeInstanceOf(NativePublishNotApprovedError);
 +    expect(h.agents).toHaveLength(0);
 +    expect(h.loginArgs).toHaveLength(0);
-+    expect(safeFetch).not.toHaveBeenCalled();
++    expect(undici).not.toHaveBeenCalled();
 +  });
 +  it('post() for another connected account, provider or operation is refused', async () => {
 +    for (const ctx of [{ ...CTX, integrationId: 'int-2' }, { ...CTX, provider: 'mastodon' }, { ...CTX, operation: 'comment' }, { ...CTX, approvalId: '' }]) {
@@ -3955,11 +4174,13 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.security.spec.ts b
 +describe('outbound calls of the video / image path', () => {
 +  const approvedPost = (media: any[]) => asApproved(() => new BlueskyProvider().post('me', 't', msg({ media }), INT));
 +  const pdsDoc = (serviceEndpoint: unknown) => new Response(JSON.stringify({ service: [{ id: '#atproto_pds', type: 'AtprotoPersonalDataServer', serviceEndpoint }] }), { status: 200 });
-+  const route = (doc: () => Response) => (safeFetch as any).mockImplementation(async (url: string) => {
-+    if (url.startsWith('https://plc.directory/')) return doc();
-+    if (url.includes('app.bsky.video.uploadVideo')) return new Response(JSON.stringify({ jobId: 'j1', blob: { $link: 'v' } }), { status: 200 });
-+    return new Response('media-bytes', { status: 200 });
-+  });
++  const route = (doc: () => Response, media: () => Response = () => new Response('media-bytes', { status: 200, headers: { 'content-type': 'application/octet-stream' } })) =>
++    undici.mockImplementation(async (url: string) => {
++      if (url.startsWith('https://plc.directory/')) return doc();
++      if (url.includes('app.bsky.video.uploadVideo')) return new Response(JSON.stringify({ jobId: 'j1', blob: { $link: 'v' } }), { status: 200 });
++      return media();
++    });
++  const calls = (needle: string) => undici.mock.calls.filter((c: any[]) => String(c[0]).includes(needle));
 +
 +  it.each([['http://a.bsky.network'], ['https://169.254.169.254'], ['https://evil.example'], ['https://[fd00::1]'], ['https://a.bsky.network:8443'], ['https://a.bsky.network.evil.example'], ['https://localhost']])(
 +    'a DID document PDS %s cannot become the audience: falls back to the entryway',
@@ -3969,40 +4190,63 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.security.spec.ts b
 +      expect(h.serviceAuthArgs[0].aud).toBe('did:web:bsky.social');
 +    }
 +  );
-+  it('the PLC directory is asked once, for the account own did:plc', async () => {
++  it('the PLC directory is asked once, for the account own did:plc, with redirects refused', async () => {
 +    route(() => pdsDoc('https://a.bsky.network'));
 +    await approvedPost([{ path: 'https://cdn.example.com/v.mp4' }]);
-+    expect((safeFetch as any).mock.calls.filter((c: any[]) => String(c[0]).startsWith('https://plc.directory/')).length).toBe(1);
++    const plc = calls('https://plc.directory/');
++    expect(plc).toHaveLength(1);
++    expect(plc[0][0]).toBe('https://plc.directory/did:plc:abcdefghijklmnopqrstuvwx');
++    expect(plc[0][1].redirect).toBe('error');
 +  });
-+  it('the video upload goes to the fixed video host with a timeout and the host allow-list', async () => {
++  it('the video upload goes to the fixed video host with a timeout and no redirects', async () => {
 +    route(() => pdsDoc('https://a.bsky.network'));
 +    await approvedPost([{ path: 'https://cdn.example.com/v.mp4' }]);
-+    const up = (safeFetch as any).mock.calls.find((c: any[]) => String(c[0]).includes('uploadVideo'));
++    const up = calls('uploadVideo')[0];
 +    expect(new URL(up[0]).origin).toBe('https://video.bsky.app');
-+    expect(up[1].timeoutMs).toBeGreaterThan(0);
-+    expect(up[1].allowHost('video.bsky.app')).toBe(true);
-+    expect(up[1].allowHost('169.254.169.254')).toBe(false);
++    expect(up[1].redirect).toBe('error');
++    expect(up[1].signal).toBeDefined();
 +    expect(h.serviceAuthArgs[0].aud).toBe('did:web:a.bsky.network');
 +  });
-+  it('media downloads go through safeFetch with a timeout; an oversize video or image is refused before upload', async () => {
-+    (safeFetch as any).mockImplementation(async (url: string) => {
-+      if (url.startsWith('https://cdn.example.com/')) return new Response('x', { status: 200, headers: { 'content-length': String(500_000_000) } });
-+      return new Response('{}', { status: 200 });
-+    });
++  it('media downloads validate every hop as public https (manual redirects); the media request never carries the Bluesky token', async () => {
++    route(() => pdsDoc('https://a.bsky.network'));
++    await approvedPost([{ path: 'https://cdn.example.com/v.mp4' }]);
++    const dl = calls('https://cdn.example.com/')[0];
++    expect(dl[1].redirect).toBe('manual');
++    expect(publicOnly).toHaveBeenCalledWith('https://cdn.example.com/v.mp4');
++    expect(JSON.stringify(dl[1].headers ?? {})).not.toMatch(/bearer|authorization/i);
++  });
++  it('an oversize video or image is refused before upload (Content-Length), and nothing is published', async () => {
++    route(() => pdsDoc('https://a.bsky.network'), () => new Response('x', { status: 200, headers: { 'content-length': String(500_000_000), 'content-type': 'application/octet-stream' } }));
 +    for (const path of ['https://cdn.example.com/v.mp4', 'https://cdn.example.com/i.png']) {
 +      const e = await err(approvedPost([{ path }]));
 +      expect(e!.message).toMatch(/larger than/);
 +    }
-+    expect((safeFetch as any).mock.calls.filter((c: any[]) => String(c[0]).includes('uploadVideo'))).toHaveLength(0);
-+    for (const c of (safeFetch as any).mock.calls) expect(c[1]?.timeoutMs).toBeGreaterThan(0);
++    expect(calls('uploadVideo')).toHaveLength(0);
 +    expect(h.postArgs).toHaveLength(0);
 +  });
-+  it('a blocked media URL (safeFetch refuses it) stops the post: nothing is published', async () => {
-+    (safeFetch as any).mockImplementation(async (url: string) => { if (url.startsWith('https://169.254.169.254')) throw new Error('Blocked URL'); return new Response('x'); });
-+    const e = await err(approvedPost([{ path: 'https://169.254.169.254/latest/meta-data/x.png' }]));
-+    expect(e!.message).toBe('Blocked URL');
++  it('an oversize body without a Content-Length is cut off at the cap', async () => {
++    const chunk = new Uint8Array(1024 * 1024);
++    route(() => pdsDoc('https://a.bsky.network'), () => new Response(new ReadableStream({ pull(c) { c.enqueue(chunk); } }), { status: 200, headers: { 'content-type': 'application/octet-stream' } }));
++    const e = await err(approvedPost([{ path: 'https://cdn.example.com/i.png' }]));
++    expect(e!.message).toMatch(/larger than/);
 +    expect(h.postArgs).toHaveLength(0);
 +  });
++  it('a response that is not an image / not an MP4 is refused before it is processed', async () => {
++    route(() => pdsDoc('https://a.bsky.network'), () => new Response('<html>', { status: 200, headers: { 'content-type': 'text/html' } }));
++    expect((await err(approvedPost([{ path: 'https://cdn.example.com/i.png' }])))!.message).toMatch(/image/);
++    expect((await err(approvedPost([{ path: 'https://cdn.example.com/v.mp4' }])))!.message).toMatch(/MP4/);
++    expect(h.postArgs).toHaveLength(0);
++  });
++  it.each(['https://169.254.169.254/latest/meta-data/x.png', 'https://[fd00::1]/x.png', 'https://10.0.0.5/x.png', 'http://cdn.example.com/x.png'])(
++    'a blocked media URL %s stops the post before any request: nothing is published',
++    async (path) => {
++      publicOnly.mockImplementation(async () => false);
++      const e = await err(approvedPost([{ path }]));
++      expect(e!.message).toBe('Blocked URL');
++      expect(undici).not.toHaveBeenCalled();
++      expect(h.postArgs).toHaveLength(0);
++    }
++  );
 +});
 +
 +describe('checkValidity (upstream rules + MP4 only)', () => {
@@ -4019,157 +4263,211 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.security.spec.ts b
 +  it('text limit is 300', () => { expect(new BlueskyProvider().maxLength()).toBe(300); });
 +});
 diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.spec.ts b/libraries/providers/bluesky/src/v1/social.adapter.spec.ts
---- a/libraries/providers/bluesky/src/v1/social.adapter.spec.ts	2026-12-16 01:35:34.189596958 +0000
-+++ b/libraries/providers/bluesky/src/v1/social.adapter.spec.ts	2026-12-17 11:44:34.814670996 +0000
-@@ -48,7 +48,7 @@
+--- a/libraries/providers/bluesky/src/v1/social.adapter.spec.ts	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/providers/bluesky/src/v1/social.adapter.spec.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -16,6 +16,7 @@
+   serviceAuthArgs: [] as any[],
+   getAuthorFeedMock: vi.fn(),
+   deleteLikeMock: vi.fn(),
++  sessionDid: 'did:plc:abc',
+ }));
+ 
+ vi.mock('@postmill-ai/helpers/auth/auth.service', () => ({
+@@ -46,7 +47,7 @@
  vi.mock('@atproto/api', () => ({
    BskyAgent: class {
      dispatchUrl = new URL('https://bsky.social');
 -    session = { did: 'did:plc:abc', handle: 'me.bsky.social' };
-+    session = { did: 'did:plc:abcdefghijklmnopqrstuvwx', handle: 'me.bsky.social' };
++    session = { did: h.sessionDid, handle: 'me.bsky.social' };
      constructor(public opts: any) {
        h.agentOpts.push(opts);
      }
-@@ -59,7 +59,7 @@
-           accessJwt: 'access-jwt',
-           refreshJwt: 'refresh-jwt',
-           handle: 'me.bsky.social',
--          did: 'did:plc:abc',
-+          did: 'did:plc:abcdefghijklmnopqrstuvwx',
-         },
-       };
-     }
-@@ -70,7 +70,7 @@
-     }
-     async post(record: any) {
-       h.postArgs.push(record);
--      return { cid: 'cid-1', uri: 'at://did:plc:abc/app.bsky.feed.post/xyz' };
-+      return { cid: 'cid-1', uri: 'at://did:plc:abcdefghijklmnopqrstuvwx/app.bsky.feed.post/xyz' };
-     }
-     async uploadBlob() {
-       return { data: { blob: { $link: 'blob-ref' } } };
-@@ -125,9 +125,20 @@
-   }
+@@ -147,6 +148,7 @@
  }
  
--import { safeFetch, setSocialFetchPorts } from '@postmill-ai/provider-kernel';
-+import { safeFetch, setSocialFetchPorts, runWithApprovedNativePublish } from '@postmill-ai/provider-kernel';
+ import {
++  runWithApprovedNativePublish,
+   safeFetch,
+   setSocialFetchPorts,
+   SocialCommentAmbiguousError,
+@@ -155,8 +157,28 @@
+ import { AuthService } from '@postmill-ai/helpers/auth/auth.service';
  import { BlueskyProvider } from './social.adapter';
  
-+// SMARTVIDEO (patch 0009): BlueskyProvider.post() only runs inside an approved Publish Now. These upstream remediation tests
-+// exercise the media/upload paths, so they run post() inside the approved context exactly as SmartVideoNativePublishService does.
-+class ApprovedBluesky extends BlueskyProvider {
-+  override post(...a: Parameters<BlueskyProvider['post']>) {
-+    return runWithApprovedNativePublish(
-+      { operation: 'post', provider: 'bluesky', postId: 'p1', integrationId: 'int-1', approvalId: 'approval-1' },
-+      () => super.post(...a)
-+    );
++// PUB-02 (patch 0009): every write of this provider fails closed unless it runs inside the approved Publish Now context, which only
++// SmartVideoNativePublishService opens (see social.adapter.security.spec.ts and apps/backend/src/smartvideo-native-gate.spec.ts for the
++// refusal cases). This file tests the adapter's own behaviour (error mapping, media, thread handling), so each write method is run
++// inside a test context that allows exactly that operation. Nothing in production opens a context for reply, like, comment or delete.
++const OPERATION_OF = { post: 'post', comment: 'comment', replyToComment: 'reply', likeComment: 'like', deletePost: 'delete', autoRepostPost: 'plug', autoPlugPost: 'plug' } as const;
++const realMethods: Record<string, (...a: any[]) => any> = {};
++for (const method of Object.keys(OPERATION_OF)) realMethods[method] = (BlueskyProvider.prototype as any)[method];
++function allowWritesForThisTest() {
++  for (const [method, operation] of Object.entries(OPERATION_OF)) {
++    vi.spyOn(BlueskyProvider.prototype as any, method).mockImplementation(function (this: any, ...args: any[]) {
++      if (method === 'post' && args[3] && !args[3].id) args[3] = { ...args[3], id: 'int-test' };
++      return runWithApprovedNativePublish(
++        { operation: operation as any, provider: 'bluesky', postId: 'post-test', integrationId: method === 'post' ? args[3]?.id ?? 'int-test' : 'int-test', approvalId: 'appr-test', progress: { stage: 'prepare' } },
++        () => realMethods[method].apply(this, args)
++      );
++    });
 +  }
 +}
 +
  beforeEach(() => {
    vi.clearAllMocks();
++  allowWritesForThisTest();
    h.postArgs.length = 0;
-@@ -226,13 +237,13 @@
-     // Demo-fixture / never-connected rows have an empty customInstanceDetails.
-     // The guard must fire BEFORE fixedDecryption so the log says "reconnect the
-     // channel" instead of the misleading "not v2:-encrypted" throw.
--    const provider = new BlueskyProvider();
-+    const provider = new ApprovedBluesky();
-     const err = await provider
-       .post(
-         'me.bsky.social',
-         'unused-access-token',
-         [{ id: 'p1', message: 'hi', media: [], settings: {} } as any],
--        { customInstanceDetails: '' } as any
-+        { id: 'int-1', customInstanceDetails: '' } as any
-       )
-       .then(
-         () => null,
-@@ -256,7 +267,7 @@
-       return { ok: false, status: 404 };
-     });
- 
--    const provider = new BlueskyProvider();
-+    const provider = new ApprovedBluesky();
-     await provider.post(
-       'me.bsky.social',
-       'unused-access-token',
-@@ -268,11 +279,11 @@
-           settings: {},
-         } as any,
-       ],
--      { customInstanceDetails: 'encrypted' } as any
-+      { id: 'int-1', customInstanceDetails: 'encrypted' } as any
-     );
- 
-     expect((safeFetch as any).mock.calls.some((c: any[]) => c[0] === imageUrl)).toBe(true);
--    expect(h.agentOpts[0]).toEqual({ service: 'https://bsky.social' });
-+    expect(h.agentOpts[0]).toEqual({ service: 'https://bsky.social', fetch: expect.any(Function) });
-     expect(h.postArgs[0].text).toBe('hello bluesky world');
+   h.loginArgs.length = 0;
+   h.loginMock.mockReset();
+@@ -177,6 +199,7 @@
+     data: { thread: { post: { likeCount: 0 } } },
    });
+   h.deleteLikeMock.mockReset();
++  h.sessionDid = 'did:plc:abc';
  
-@@ -291,7 +302,7 @@
-       },
+   installPorts();
+ });
+@@ -232,9 +255,10 @@
+       fetch: expect.any(Function),
      });
+     await h.agentOpts[0].fetch('https://bsky.social/xrpc/test');
++    // PUB-02: the channel transport is reached only through the approved-host wrapper, which refuses redirects
+     expect(transport).toHaveBeenCalledWith(
+       'https://bsky.social/xrpc/test',
+-      undefined,
++      expect.objectContaining({ redirect: 'error', validateRedirects: false }),
+       'bluesky'
+     );
+   });
+@@ -344,7 +368,7 @@
+       expect(transport).toHaveBeenNthCalledWith(
+         index + 1,
+         `https://bsky.social/xrpc/test-${index}`,
+-        { method: 'GET' },
++        expect.objectContaining({ method: 'GET', redirect: 'error' }),
+         'bluesky'
+       );
+     }
+@@ -357,7 +381,7 @@
+       .spyOn(provider, 'fetch')
+       .mockImplementation(async (url: string) => {
+         if (url === imageUrl) {
+-          return new Response(new ArrayBuffer(8), { status: 200 });
++          return new Response(new ArrayBuffer(8), { status: 200, headers: { 'content-type': 'image/png' } });
+         }
+         return new Response(null, { status: 404 });
+       });
+@@ -377,7 +401,7 @@
  
--    const provider = new BlueskyProvider();
-+    const provider = new ApprovedBluesky();
-     const err = await provider
-       .post(
-         'me.bsky.social',
-@@ -304,7 +315,7 @@
-             settings: {},
-           } as any,
-         ],
--        { customInstanceDetails: 'encrypted' } as any
-+        { id: 'int-1', customInstanceDetails: 'encrypted' } as any
-       )
-       .then(
-         () => null,
-@@ -351,7 +362,7 @@
-       },
-     });
+     expect(transport).toHaveBeenCalledWith(
+       imageUrl,
+-      { validateRedirects: true },
++      expect.objectContaining({ validateRedirects: true }),
+       'bluesky'
+     );
+     expect(h.agentOpts[0]).toEqual({
+@@ -501,7 +525,7 @@
+         if (url.includes('app.bsky.video.uploadVideo')) {
+           return new Response(JSON.stringify({ jobId: 'job-1' }), { status: 200 });
+         }
+-        return new Response('media-bytes', { status: 200 });
++        return new Response('media-bytes', { status: 200, headers: { 'content-type': 'application/octet-stream' } });
+       });
  
--    const provider = new BlueskyProvider();
-+    const provider = new ApprovedBluesky();
-     const result = await provider.post(
-       'me.bsky.social',
-       'unused-access-token',
-@@ -363,7 +374,7 @@
-           settings: {},
-         } as any,
-       ],
--      { customInstanceDetails: 'encrypted' } as any
-+      { id: 'int-1', customInstanceDetails: 'encrypted' } as any
+     h.getJobStatusMock.mockResolvedValue({
+@@ -531,7 +555,7 @@
+ 
+     expect(transport).toHaveBeenCalledWith(
+       videoUrl,
+-      { validateRedirects: true },
++      expect.objectContaining({ validateRedirects: true }),
+       'bluesky'
+     );
+     expect(h.agentOpts.at(-1)).toEqual({
+@@ -557,7 +581,7 @@
+             status: 200,
+           });
+         }
+-        return new Response('media-bytes', { status: 200 });
++        return new Response('media-bytes', { status: 200, headers: { 'content-type': 'application/octet-stream' } });
+       });
+ 
+     h.getJobStatusMock.mockResolvedValue({
+@@ -591,7 +615,7 @@
+     );
+     expect(transport).toHaveBeenCalledWith(
+       videoUrl,
+-      { validateRedirects: true },
++      expect.objectContaining({ validateRedirects: true }),
+       'bluesky'
+     );
+   });
+@@ -599,6 +623,8 @@
+   it('resolves the service-auth audience from the account PDS DID doc', async () => {
+     const videoUrl = 'https://cdn.example.com/video.mp4';
+     const provider = new BlueskyProvider();
++    // PUB-02: only a well-formed did:plc: is looked up at plc.directory (a did:web or malformed DID never produces a request)
++    h.sessionDid = 'did:plc:abcdefghijklmnopqrstuvwx';
+     const transport = vi
+       .spyOn(provider, 'fetch')
+       .mockImplementation(async (url: string) => {
+@@ -622,7 +648,7 @@
+         if (url.includes('app.bsky.video.uploadVideo')) {
+           return new Response(JSON.stringify({ jobId: 'job-1' }), { status: 200 });
+         }
+-        return new Response('media-bytes', { status: 200 });
++        return new Response('media-bytes', { status: 200, headers: { 'content-type': 'application/octet-stream' } });
+       });
+ 
+     h.getJobStatusMock.mockResolvedValue({
+@@ -646,8 +672,8 @@
      );
  
-     expect(h.serviceAuthArgs[0].aud).toBe(
-@@ -387,7 +398,7 @@
-       return new Response('media-bytes', { status: 200 });
+     expect(transport).toHaveBeenCalledWith(
+-      'https://plc.directory/did:plc:abc',
+-      undefined,
++      'https://plc.directory/did:plc:abcdefghijklmnopqrstuvwx',
++      expect.objectContaining({ redirect: 'error' }),
+       'bluesky'
+     );
+     expect(transport).toHaveBeenCalledWith(
+@@ -674,7 +700,7 @@
+           { status: 200 }
+         );
+       }
+-      return new Response('media-bytes', { status: 200 });
++      return new Response('media-bytes', { status: 200, headers: { 'content-type': 'application/octet-stream' } });
      });
  
--    const provider = new BlueskyProvider();
-+    const provider = new ApprovedBluesky();
      const err = await provider
-       .post(
-         'me.bsky.social',
-@@ -400,7 +411,7 @@
-             settings: {},
-           } as any,
-         ],
--        { customInstanceDetails: 'encrypted' } as any
-+        { id: 'int-1', customInstanceDetails: 'encrypted' } as any
-       )
-       .then(
-         () => null,
+@@ -1075,17 +1101,10 @@
+     return new RegExp(match[1], match[2]);
+   };
+ 
+-  it('accepts service URLs with top-level domains longer than six characters', async () => {
++  it('has only handle + app password fields: the service is fixed to https://bsky.social (PUB-02, patch 0009)', async () => {
+     const fields = await new BlueskyProvider().customFields();
+-    const service = fields.find((field) => field.key === 'service')!;
+-    const regex = parseValidation(service.validation);
+-
+-    expect(regex.test('https://bsky.social')).toBe(true);
+-    expect(regex.test('https://pds.technology')).toBe(true);
+-    expect(regex.test('https://pds.example.software')).toBe(true);
+-    expect(regex.test(`https://pds.${'a'.repeat(63)}`)).toBe(true);
+-    expect(regex.test(`https://pds.${'a'.repeat(64)}`)).toBe(false);
+-    expect(regex.test('not a url')).toBe(false);
++    expect(fields.map((field) => field.key)).toEqual(['identifier', 'password']);
++    expect(fields.find((field) => field.key === 'password')).toMatchObject({ type: 'password' });
+   });
+ });
+ 
 diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.ts b/libraries/providers/bluesky/src/v1/social.adapter.ts
---- a/libraries/providers/bluesky/src/v1/social.adapter.ts	2026-12-16 01:35:34.189596958 +0000
-+++ b/libraries/providers/bluesky/src/v1/social.adapter.ts	2026-12-17 11:58:47.698475223 +0000
-@@ -34,65 +34,59 @@
- import { Rules } from '@postmill-ai/provider-kernel';
- import { hasExtension } from '@postmill-ai/helpers/utils/has.extension';
- import { safeFetch } from '@postmill-ai/provider-kernel';
+--- a/libraries/providers/bluesky/src/v1/social.adapter.ts	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/providers/bluesky/src/v1/social.adapter.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -44,7 +44,31 @@
+   stripUrlQuery,
+ } from '@postmill-ai/helpers/utils/has.extension';
+ import { isSafePublicHttpsUrl } from '@postmill-ai/provider-kernel';
 -import net from 'node:net';
 +import {
 +  NativePublishNotApprovedError,
@@ -4188,14 +4486,20 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.ts b/libraries/pro
 +  MAX_IMAGE_DOWNLOAD_BYTES,
 +  approvedPdsEndpoint,
 +  assertApprovedService,
++  assertMediaContentType,
 +  createBlueskyFetch,
 +  isPlcDid,
 +  parseBlueskyCredentials,
 +  readBodyCapped,
 +  redactBlueskyError,
++  scrubTransportError,
 +} from './security';
  
  import { metadata as providerMetadata } from './metadata';
+ 
+@@ -69,64 +93,30 @@
+   }
+ }
  
 -// S-19: validate decoded callback payload before use.
 -function validateBlueskyCallback(value: unknown): { service: string; identifier: string; password: string } {
@@ -4231,32 +4535,27 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.ts b/libraries/pro
 -    identifier: body.identifier,
 -    password: body.password,
 -  };
-+// One hardened fetch for every @atproto/api agent (SMARTVIDEO patch 0009): approved hosts only, kernel safeFetch underneath.
-+const blueskyFetch = createBlueskyFetch();
-+
-+/** Every agent in this file is created here: fixed service, hardened fetch. */
-+function newAgent(service: unknown = undefined): BskyAgent {
-+  return new BskyAgent({ service: assertApprovedService(service), fetch: blueskyFetch });
- }
--async function reduceImageBySize(url: string, maxSizeKB = 976) {
-+
-+async function reduceImageBySize(url: string, maxSizeKB = BLUESKY_IMAGE_TARGET_KB) {
+-}
+ async function reduceImageBySize(
+   url: string,
+   fetchImpl: ChannelFetch,
+-  maxSizeKB = 976
++  maxSizeKB = BLUESKY_IMAGE_TARGET_KB
+ ) {
    try {
-     // Routed through safeFetch so the image download is validated as a public
--    // HTTPS URL and re-validated per redirect hop. This is a post media URL
--    // (not a provider API host), so it does not use SocialAbstract.fetch();
--    // per-channel VPN egress is therefore not applied. See README "Known proxy gap".
--    const response = await safeFetch(url);
-+    // HTTPS URL and re-validated per redirect hop (the pinned code uses the kernel safeFetch, not axios as the upstream
-+    // README says). SMARTVIDEO: the body is read with a hard byte cap and the whole download has a timeout.
-+    // This is a post media URL (not a provider API host), so per-channel VPN egress is not applied.
-+    const response = await safeFetch(url, { timeoutMs: BLUESKY_MEDIA_TIMEOUT_MS });
+     // The post image is user-influenced: require public HTTPS initially and at
+     // every redirect while using the channel transport (VPN egress + SSRF guard).
+     await assertSafeMediaUrl(url);
+-    const response = await fetchImpl(url, { validateRedirects: true });
++    // SMARTVIDEO (patch 0009): bounded by a timeout, a declared-type check and a hard byte cap (Content-Length first, then the stream).
++    const response = await fetchImpl(url, { validateRedirects: true, timeoutMs: BLUESKY_MEDIA_TIMEOUT_MS });
      if (!response.ok) {
 -      throw new Error(`Failed to fetch image: ${response.statusText}`);
 +      throw new Error(`Failed to fetch image: ${response.status}`);
      }
 -    const arrayBuffer = await response.arrayBuffer();
 -    let imageBuffer = Buffer.from(arrayBuffer);
++    assertMediaContentType(response, 'image');
 +    let imageBuffer = await readBodyCapped(response, MAX_IMAGE_DOWNLOAD_BYTES);
  
      // Use sharp to get the metadata of the image
@@ -4271,7 +4570,7 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.ts b/libraries/pro
        width = Math.floor(width * 0.9); // Reduce dimensions by 10%
        height = Math.floor(height * 0.9);
  
-@@ -108,10 +102,7 @@
+@@ -142,10 +132,7 @@
  
      return { width, height, buffer: imageBuffer };
    } catch (error) {
@@ -4283,19 +4582,21 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.ts b/libraries/pro
      throw error;
    }
  }
-@@ -123,29 +114,31 @@
+@@ -153,7 +140,8 @@
+ async function uploadVideo(
+   agent: AtpAgent,
+   videoPath: string,
+-  fetchImpl: ChannelFetch
++  fetchImpl: ChannelFetch,
++  apiFetch: typeof globalThis.fetch
+ ): Promise<AppBskyEmbedVideo.Main> {
    // The service-auth audience must be the account's OWN PDS, not the login
    // entryway: accounts on sharded bsky.network PDSes (e.g.
-   // discina.us-west.host.bsky.network) get "invalid token audience" when aud
--  // is did:web:bsky.social (observed live). Resolve the PDS endpoint from the
-+  // is did:web:bsky.social (observed live upstream). Resolve the PDS endpoint from the
+@@ -162,25 +150,26 @@
    // DID doc; fall back to the entryway host.
-+  // SMARTVIDEO (patch 0009): the DID must be a did:plc, the lookup goes to the fixed plc.directory host through the hardened
-+  // fetch with a size cap, and the endpoint taken from the document must be https on bsky.social or *.bsky.network. Anything
-+  // else is ignored (audience falls back to the entryway), so a remote document can never steer a later request.
    async function pdsServiceDid(): Promise<string> {
      try {
--      const res = await safeFetch(
+-      const res = await fetchImpl(
 -        `https://plc.directory/${agent.session!.did}`
 -      );
 -      if (res.ok) {
@@ -4309,9 +4610,11 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.ts b/libraries/pro
 -          ? new URL(pds.serviceEndpoint).host
 -          : undefined;
 -        if (host) return `did:web:${host}`;
++      // SMARTVIDEO (patch 0009): only a did:plc is looked up, at the fixed plc.directory host through the approved-host fetch with a size
++      // cap, and the endpoint taken from the document must be https on bsky.social or *.bsky.network. Anything else is ignored.
 +      const did = agent.session?.did;
 +      if (isPlcDid(did)) {
-+        const res = await blueskyFetch(`${BLUESKY_PLC_DIRECTORY}/${did}`);
++        const res = await apiFetch(`${BLUESKY_PLC_DIRECTORY}/${did}`);
 +        if (res.ok) {
 +          const doc = JSON.parse((await readBodyCapped(res, MAX_DID_DOC_BYTES)).toString('utf8')) as {
 +            service?: Array<{ id?: string; type?: string; serviceEndpoint?: string }>;
@@ -4331,15 +4634,13 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.ts b/libraries/pro
    }
  
    const { data: serviceAuth } = await agent.com.atproto.server.getServiceAuth({
-@@ -159,32 +152,25 @@
-   ): Promise<{ video: Buffer; size: number }> {
-     // Known proxy gap: VPN egress not applied (module-scope helper, no `this`).
-     // SSRF is still covered — this uses safeFetch (isSafePublicHttpsUrl +
--    // per-hop re-validation) — but the per-channel VPN dispatcher is skipped.
--    // This is a post media (video) download, not a provider API call.
--    const response = await safeFetch(url);
-+    // per-hop re-validation). SMARTVIDEO: size-capped at Bluesky's 100 MB video blob limit, with a timeout.
-+    const response = await safeFetch(url, { timeoutMs: BLUESKY_MEDIA_TIMEOUT_MS });
+@@ -195,20 +184,20 @@
+     // The post video is user-influenced: require public HTTPS initially and at
+     // every redirect while using the channel transport (VPN egress + SSRF guard).
+     await assertSafeMediaUrl(url);
+-    const response = await fetchImpl(url, { validateRedirects: true });
++    // SMARTVIDEO (patch 0009): timeout, declared-type check, hard cap at Bluesky's own 100 MB video blob limit.
++    const response = await fetchImpl(url, { validateRedirects: true, timeoutMs: BLUESKY_MEDIA_TIMEOUT_MS });
      if (!response.ok) {
 -      throw new Error(`Failed to fetch video: ${response.statusText}`);
 +      throw new Error(`Failed to fetch video: ${response.status}`);
@@ -4348,6 +4649,7 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.ts b/libraries/pro
 -    const video = Buffer.from(arrayBuffer);
 -    const size = video.length;
 -    return { video, size };
++    assertMediaContentType(response, 'video');
 +    const video = await readBodyCapped(response, BLUESKY_MAX_VIDEO_BYTES);
 +    return { video, size: video.length };
    }
@@ -4359,23 +4661,22 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.ts b/libraries/pro
 +    `${BLUESKY_VIDEO_SERVICE}/xrpc/app.bsky.video.uploadVideo`
    );
    uploadUrl.searchParams.append('did', agent.session!.did);
--  uploadUrl.searchParams.append('name', videoPath.split('/').pop()!);
-+  uploadUrl.searchParams.append('name', videoPath.split('?')[0].split('/').pop()!);
+   uploadUrl.searchParams.append(
+@@ -216,7 +205,7 @@
+     stripUrlQuery(videoPath).split('/').pop()!
+   );
  
--  // Known proxy gap: module-scope helper (no `this`) so SocialAbstract.fetch()
--  // (timeout/retry + per-channel VPN egress) is unreachable here. Routed through
--  // safeFetch so it still gets ssrfSafeDispatcher + per-hop re-validation; the
--  // per-channel VPN selection does not apply to the Bluesky video upload. Fixed
--  // first-party host (low SSRF risk). See README "Known proxy gap".
--  const uploadResponse = await safeFetch(uploadUrl.toString(), {
-+  // The upload goes to the fixed first-party video host through the hardened fetch (approved host, safeFetch, timeout).
-+  const uploadResponse = await blueskyFetch(uploadUrl.toString(), {
+-  const uploadResponse = await fetchImpl(uploadUrl.toString(), {
++  const uploadResponse = await apiFetch(uploadUrl.toString(), {
      method: 'POST',
      headers: {
        Authorization: `Bearer ${serviceAuth.token}`,
-@@ -194,17 +180,22 @@
-     body: video.video,
-   });
+@@ -228,21 +217,26 @@
+     // large video over a slow link can exceed the default 30 s budget. Give
+     // this single request the same 5 min ceiling `safeFetch` allows.
+     timeoutMs: 300_000,
+-  });
++  } as RequestInit);
  
 -  const jobStatus = (await uploadResponse.json()) as AppBskyVideoDefs.JobStatus;
 +  let jobStatus: AppBskyVideoDefs.JobStatus;
@@ -4394,16 +4695,41 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.ts b/libraries/pro
      );
    }
    let blob: BlobRef | undefined = jobStatus.blob;
--  const videoAgent = new AtpAgent({ service: 'https://video.bsky.app' });
-+  const videoAgent = new AtpAgent({ service: BLUESKY_VIDEO_SERVICE, fetch: blueskyFetch });
+   const videoAgent = new AtpAgent({
+-    service: 'https://video.bsky.app',
+-    fetch: fetchImpl,
++    service: BLUESKY_VIDEO_SERVICE,
++    fetch: apiFetch,
+   });
  
    // Bluesky video blob processing can hang; cap both attempts and wall-clock
-   // time so a stuck job fails terminally instead of polling forever.
-@@ -257,7 +248,10 @@
-   override maxConcurrentJob = 2; // Bluesky has moderate rate limits
+@@ -297,17 +291,22 @@
    identifier = 'bluesky';
    name = 'Bluesky';
+   dto = BlueskyDto;
+-  private readonly agentFetch: typeof globalThis.fetch = (input, init) =>
+-    this.fetch(
+-      typeof input === 'string'
+-        ? input
+-        : input instanceof URL
+-          ? input.href
+-          : input.url,
+-      init,
+-      this.identifier
+-    );
 -  toolTip = "We don’t currently support two-factor authentication. If it’s enabled on Bluesky, you’ll need to disable it."
++  // SMARTVIDEO (patch 0009): the fetch of every @atproto/api agent. Upstream's channel transport (SSRF dispatcher, timeout, retry,
++  // per-channel egress) behind an exact Bluesky host allow-list on the URL, no redirects, and scrubbed errors. See security.ts.
++  private readonly agentFetch: typeof globalThis.fetch = createBlueskyFetch(
++    (url, init) => this.fetch(url, init as RequestInit, this.identifier)
++  );
++  // Post media (user-influenced URLs): the same channel transport with public-https validation at every redirect hop. Never used
++  // for an agent, so it cannot reach an API host with credentials.
++  private readonly mediaFetch = ((url: string, init?: RequestInit & { timeoutMs?: number; validateRedirects?: boolean }) =>
++    this.fetch(url, { ...init, validateRedirects: true } as RequestInit, this.identifier)
++      .catch((e) => {
++        throw scrubTransportError(e);
++      })) as unknown as typeof globalThis.fetch;
 +  // SMARTVIDEO (patch 0009): the upstream text told people to switch off two-factor authentication. That instruction is removed:
 +  // it could not be verified against Bluesky's own documentation and it weakens the account. Sign in with an APP password.
 +  toolTip =
@@ -4411,7 +4737,7 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.ts b/libraries/pro
    isBetweenSteps = false;
  
    // Direct-credential channel: no developer app, no callback — the account
-@@ -269,10 +263,11 @@
+@@ -319,10 +318,11 @@
      portalUrl: 'https://bsky.app/settings/app-passwords',
      portalLabel: 'Bluesky Settings',
      setupSteps: [
@@ -4426,25 +4752,19 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.ts b/libraries/pro
      ],
    };
    scopes = ['write:statuses', 'profile', 'write:media'];
-@@ -284,40 +279,39 @@
-   override async checkValidity(
-     posts: Array<ValidityMedia[]>
-   ): Promise<string | true> {
-+    const isMp4 = (a?: ValidityMedia) => /\.mp4(\?|#|$)/i.test(a?.path ?? '') || (a?.path?.indexOf?.('mp4') ?? -1) > -1;
-     if (
-       posts?.some(
--        (p) =>
--          p?.some((a) => (a?.path?.indexOf?.('mp4') ?? -1) > -1) &&
--          (p?.length ?? 0) > 1
-+        (p) => p?.some((a) => isMp4(a)) && (p?.length ?? 0) > 1
-       )
-     ) {
+@@ -344,30 +344,36 @@
        return 'You can only upload one video per post.';
      }
  
 -    if (posts?.some((p) => (p?.length ?? 0) > 4)) {
 +    // SMARTVIDEO (patch 0009): Bluesky's video embed accepts video/mp4 only (app.bsky.embed.video lexicon of the pinned @atproto/api).
-+    if (posts?.some((p) => p?.some((a) => /\.(mov|webm|avi|mkv|m4v|mpe?g|wmv|flv|3gp)(\?|#|$)/i.test(a?.path ?? '')))) {
++    if (
++      posts?.some((p) =>
++        p?.some((a) =>
++          /\.(mov|webm|avi|mkv|m4v|mpe?g|wmv|flv|3gp)$/i.test(stripUrlQuery(a?.path ?? ''))
++        )
++      )
++    ) {
 +      return 'Bluesky only accepts MP4 video. Convert the video to MP4 and try again.';
 +    }
 +
@@ -4462,7 +4782,7 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.ts b/libraries/pro
 -        key: 'service',
 -        label: 'Service',
 -        defaultValue: 'https://bsky.social',
--        validation: `/^(https?:\\/\\/)?((([a-zA-Z0-9\\-_]{1,256}\\.[a-zA-Z]{2,6})|(([0-9]{1,3}\\.){3}[0-9]{1,3}))(:[0-9]{1,5})?)(\\/[^\\s]*)?$/`,
+-        validation: `/^(https?:\\/\\/)?((([a-zA-Z0-9\\-_]+\\.)+[a-zA-Z]{2,63})|(([0-9]{1,3}\\.){3}[0-9]{1,3}))(:[0-9]{1,5})?(\\/[^\\s]*)?$/`,
 -        type: 'text' as const,
 -      },
 -      {
@@ -4480,7 +4800,7 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.ts b/libraries/pro
          validation: `/^.{3,}$/`,
          type: 'password' as const,
        },
-@@ -352,20 +346,17 @@
+@@ -402,17 +408,15 @@
    }) {
      let body: { service: string; identifier: string; password: string };
      try {
@@ -4493,57 +4813,121 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.ts b/libraries/pro
      }
  
      try {
--      // Known proxy gap: the @atproto/api BskyAgent owns its own HTTP client and
--      // cannot accept a custom undici dispatcher, so all agent traffic (login,
--      // getProfile, post, comments) bypasses both ssrfSafeDispatcher and
--      // per-channel VPN egress. Not faked. See README "Known proxy gap".
 -      const agent = new BskyAgent({
 -        service: body.service,
+-        fetch: this.agentFetch,
 -      });
-+      // SMARTVIDEO (patch 0009): fixed service + hardened fetch (approved hosts only, kernel safeFetch). The original
-+      // "@atproto/api bypasses the SSRF dispatcher" gap is closed for SSRF; per-channel VPN egress still does not apply.
-+      const agent = newAgent(body.service);
++      const agent = this.newAgent(body.service);
  
        const {
          data: { accessJwt, refreshJwt, handle, did },
-@@ -402,16 +393,16 @@
-         'Bluesky channel has no stored credentials — reconnect the channel'
-       );
+@@ -440,6 +444,11 @@
      }
--    const body = JSON.parse(
--      AuthService.fixedDecryption(integration.customInstanceDetails)
--    );
--    // Known proxy gap: this is the shared chokepoint for the BskyAgent used by
--    // every posting path. @atproto/api cannot accept a custom undici dispatcher,
--    // so all of its traffic bypasses ssrfSafeDispatcher + per-channel VPN egress.
--    // Not faked. See README "Known proxy gap".
--    const agent = new BskyAgent({
--      service: body.service,
--    });
-+    let body: { service: string; identifier: string; password: string };
-+    try {
+   }
+ 
++  /** Every posting agent is created here: fixed service, approved-host fetch. */
++  private newAgent(service: unknown): BskyAgent {
++    return new BskyAgent({ service: assertApprovedService(service), fetch: this.agentFetch });
++  }
++
+   private async getAgent(
+     integration: Integration,
+     options?: { ambiguousLoginMessage?: string }
+@@ -460,22 +469,10 @@
+ 
+     let body: { service: string; identifier: string; password: string };
+     try {
+-      const parsed = JSON.parse(
+-        AuthService.fixedDecryption(integration.customInstanceDetails)
++      // A stored service other than https://bsky.social (a row created before SmartVideo's patch 0009) is refused, never contacted.
 +      body = parseBlueskyCredentials(
 +        JSON.parse(AuthService.fixedDecryption(integration.customInstanceDetails))
-+      );
-+    } catch {
-+      // A stored service other than https://bsky.social (a row created before patch 0009) is refused, never contacted.
-+      throw new Error('Bluesky channel credentials are not valid - reconnect the channel');
-+    }
-+    const agent = newAgent(body.service);
+       );
+-      if (
+-        !parsed ||
+-        typeof parsed !== 'object' ||
+-        typeof parsed.service !== 'string' ||
+-        !parsed.service.trim() ||
+-        typeof parsed.identifier !== 'string' ||
+-        !parsed.identifier.trim() ||
+-        typeof parsed.password !== 'string' ||
+-        !parsed.password.trim()
+-      ) {
+-        throw new Error('Invalid stored credentials');
+-      }
+-      body = parsed;
+     } catch {
+       throw new BadBody(
+         this.identifier,
+@@ -488,10 +485,7 @@
  
+     let agent: BskyAgent;
      try {
-       await agent.login({
-@@ -419,7 +410,8 @@
-         password: body.password,
-       });
-     } catch (err) {
--      throw new RefreshToken('bluesky', JSON.stringify(err), {} as BodyInit);
-+      // Fixed text: the upstream error object is never serialized (it can echo the identifier or password).
-+      throw new RefreshToken('bluesky', 'Bluesky login failed', {} as BodyInit);
+-      agent = new BskyAgent({
+-        service: body.service,
+-        fetch: this.agentFetch,
+-      });
++      agent = this.newAgent(body.service);
+     } catch {
+       throw new BadBody(
+         this.identifier,
+@@ -516,12 +510,26 @@
+       const ambiguousMessage =
+         options?.ambiguousLoginMessage ??
+         'Bluesky did not confirm whether the request succeeded. Check the channel before trying again.';
+-      throw this.mapReplyError(err, ambiguousMessage, 'login');
++      // SMARTVIDEO (patch 0009): the login request body holds the app password; never let it or an echo of it travel in the error.
++      throw this.mapReplyError(
++        scrubTransportError(this.withoutCredentials(err, body)),
++        ambiguousMessage,
++        'login'
++      );
      }
  
      return agent;
-@@ -480,6 +472,13 @@
+   }
+ 
++  /** A copy of `err` whose message cannot contain the stored handle or app password (the SDK can echo them). */
++  private withoutCredentials(err: unknown, creds: { identifier: string; password: string }): unknown {
++    if (!(err instanceof Error)) return new Error('Bluesky login failed');
++    const message = redactBlueskyError(err.message, [creds.password, creds.identifier]);
++    if (message === err.message) return err;
++    err.message = message;
++    return err;
++  }
++
+   private async uploadMediaForPost(
+     agent: BskyAgent,
+     post: PostDetails
+@@ -537,7 +545,7 @@
+       imageMedia.map(async (p) => {
+         const { buffer, width, height } = await reduceImageBySize(
+           p.path,
+-          this.agentFetch
++          this.mediaFetch as any
+         );
+         return {
+           width,
+@@ -553,6 +561,7 @@
+       videoEmbed = await uploadVideo(
+         agent,
+         videoMedia[0].path,
++        this.mediaFetch as any,
+         this.agentFetch
+       );
+     }
+@@ -584,6 +593,10 @@
+     postDetails: DeletePostDetails,
+     integration: Integration
+   ) {
++    // SMARTVIDEO (patch 0009): deleting a published Bluesky post is a write on the customer's account. Nothing opens an approved
++    // 'delete' context (only Publish Now opens one, for `post`), so this always refuses; the deletion service also reports Bluesky as
++    // not deletable remotely, so the person only ever gets the local delete. Fail closed before any login or network call.
++    requireApprovedNativePublish('bluesky', 'delete');
+     const agent = await this.getAgent(integration);
+     return runSocialDelete(() => agent.deletePost(postDetails.releaseId));
+   }
+@@ -594,6 +607,13 @@
      postDetails: PostDetails[],
      integration: Integration
    ): Promise<PostResponse[]> {
@@ -4557,7 +4941,7 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.ts b/libraries/pro
      const agent = await this.getAgent(integration);
      const [firstPost] = postDetails;
  
-@@ -491,6 +490,8 @@
+@@ -605,6 +625,8 @@
  
      await rt.detectFacets(agent);
  
@@ -4566,7 +4950,7 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.ts b/libraries/pro
      // @ts-ignore
      const { cid, uri, commit } = await agent.post({
        text: rt.text,
-@@ -517,6 +518,8 @@
+@@ -631,6 +653,8 @@
      postDetails: PostDetails[],
      integration: Integration
    ): Promise<PostResponse[]> {
@@ -4575,34 +4959,34 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.ts b/libraries/pro
      const agent = await this.getAgent(integration);
      const [commentPost] = postDetails;
  
-@@ -674,6 +677,8 @@
+@@ -915,6 +939,8 @@
      message: string,
      integration: Integration
    ) {
-+    // SMARTVIDEO (patch 0009): replying to a comment publishes on Bluesky; it is disabled (fails closed, before the try/catch).
++    // SMARTVIDEO (patch 0009): replying to a comment publishes on Bluesky; it is disabled (fails closed, before any login).
 +    requireApprovedNativePublish('bluesky', 'reply');
-     try {
-       const agent = await this.getAgent(integration);
+     const ambiguousMessage =
+       'Bluesky did not confirm whether the reply was posted. Check the comment on Bluesky before trying again.';
  
-@@ -722,7 +727,7 @@
-       };
+@@ -952,7 +978,7 @@
+       uri = result?.uri;
      } catch (err) {
        this.logger.error(
 -        `Bluesky replyToComment error: ${(err as Error)?.message || 'unknown'}`
 +        `Bluesky replyToComment error: ${redactBlueskyError(err)}`
        );
-       return {
-         platformCommentId: '',
-@@ -746,6 +751,8 @@
+       throw this.mapReplyError(err, ambiguousMessage);
+     }
+@@ -996,6 +1022,8 @@
      like: boolean,
      integration: Integration
    ) {
-+    // SMARTVIDEO (patch 0009): likes are writes on Bluesky; disabled (fails closed).
++    // SMARTVIDEO (patch 0009): likes are writes on Bluesky; disabled (fails closed, before any login).
 +    requireApprovedNativePublish('bluesky', 'like');
      try {
        const agent = await this.getAgent(integration);
  
-@@ -795,7 +802,7 @@
+@@ -1034,7 +1062,7 @@
        }
      } catch (err) {
        this.logger.error(
@@ -4611,7 +4995,7 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.ts b/libraries/pro
        );
        throw err;
      }
-@@ -823,17 +830,9 @@
+@@ -1062,18 +1090,9 @@
      id: string,
      fields: { likesAmount: string }
    ) {
@@ -4620,6 +5004,7 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.ts b/libraries/pro
 -    );
 -    const agent = new BskyAgent({
 -      service: body.service,
+-      fetch: this.agentFetch,
 -    });
 -
 -    await agent.login({
@@ -4632,7 +5017,7 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.ts b/libraries/pro
  
      const getThread = await agent.getPostThread({
        uri: id,
-@@ -884,17 +883,8 @@
+@@ -1124,18 +1143,9 @@
      id: string,
      fields: { likesAmount: string; post: string }
    ) {
@@ -4641,18 +5026,20 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.ts b/libraries/pro
 -    );
 -    const agent = new BskyAgent({
 -      service: body.service,
+-      fetch: this.agentFetch,
 -    });
 -
 -    await agent.login({
 -      identifier: body.identifier,
 -      password: body.password,
 -    });
++    // SMARTVIDEO (patch 0009): plugs publish/repost automatically and are never run (the workflows are removed); fail closed too.
 +    requireApprovedNativePublish('bluesky', 'plug');
 +    const agent = await this.getAgent(integration);
  
      const getThread = await agent.getPostThread({
        uri: id,
-@@ -939,18 +929,7 @@
+@@ -1180,19 +1190,7 @@
      id: string,
      integration: Integration
    ) {
@@ -4662,6 +5049,7 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.ts b/libraries/pro
 -
 -    const agent = new BskyAgent({
 -      service: body.service,
+-      fetch: this.agentFetch,
 -    });
 -
 -    await agent.login({
@@ -4672,18 +5060,18 @@ diff -ruN a/libraries/providers/bluesky/src/v1/social.adapter.ts b/libraries/pro
  
      const list = await agent.searchActors({
        q: d.query,
-@@ -973,7 +952,7 @@
-   // egress — the same documented gap as the posting agent. Fixed first-party
-   // host, public API only (no credentials).
-   private getPublicAgent(): AtpAgent {
--    return new AtpAgent({ service: 'https://public.api.bsky.app' });
-+    return new AtpAgent({ service: BLUESKY_PUBLIC_APPVIEW, fetch: blueskyFetch });
-   }
+@@ -1211,7 +1209,7 @@
  
-   async analytics(
+   private getPublicAgent(): AtpAgent {
+     return new AtpAgent({
+-      service: 'https://public.api.bsky.app',
++      service: BLUESKY_PUBLIC_APPVIEW,
+       fetch: this.agentFetch,
+     });
+   }
 diff -ruN a/libraries/providers/kernel/src/domains/smartvideo-approved-publish.ts b/libraries/providers/kernel/src/domains/smartvideo-approved-publish.ts
 --- a/libraries/providers/kernel/src/domains/smartvideo-approved-publish.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/libraries/providers/kernel/src/domains/smartvideo-approved-publish.ts	2026-12-17 11:48:25.225598938 +0000
++++ b/libraries/providers/kernel/src/domains/smartvideo-approved-publish.ts	2026-01-01 00:00:00.000000000 +0000
 @@ -0,0 +1,59 @@
 +import { AsyncLocalStorage } from 'node:async_hooks';
 +
@@ -4745,9 +5133,9 @@ diff -ruN a/libraries/providers/kernel/src/domains/smartvideo-approved-publish.t
 +  return ctx;
 +}
 diff -ruN a/libraries/providers/kernel/src/index.ts b/libraries/providers/kernel/src/index.ts
---- a/libraries/providers/kernel/src/index.ts	2026-12-16 01:35:34.208879889 +0000
-+++ b/libraries/providers/kernel/src/index.ts	2026-12-17 11:43:07.801449500 +0000
-@@ -30,6 +30,7 @@
+--- a/libraries/providers/kernel/src/index.ts	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/providers/kernel/src/index.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -34,6 +34,7 @@
  export * from './domains/social-external-url';
  export * from './domains/social-bridge';
  export * from './domains/social-families';
@@ -4755,3 +5143,211 @@ diff -ruN a/libraries/providers/kernel/src/index.ts b/libraries/providers/kernel
  export * from './domains/vpn';
  export * from './domains/contentpack';
  export * from './domains/email';
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9526,5 +9526,8 @@
+   "designer_bulk_video_row_interrupted": "Interrupted",
+   "designer_bulk_video_row_waiting": "Waiting",
+   "designer_bulk_video_running": "Rendering videos one at a time…",
+-  "designer_bulk_video_start": "Create {{count}} videos"
++  "designer_bulk_video_start": "Create {{count}} videos",
++  "published_to_bluesky": "Published to Bluesky",
++  "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/de/translation.json b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/de/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/de/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9182,5 +9182,8 @@
+   "designer_bulk_video_row_interrupted": "Interrupted",
+   "designer_bulk_video_row_waiting": "Waiting",
+   "designer_bulk_video_running": "Rendering videos one at a time…",
+-  "designer_bulk_video_start": "Create {{count}} videos"
++  "designer_bulk_video_start": "Create {{count}} videos",
++  "published_to_bluesky": "Published to Bluesky",
++  "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/en/translation.json b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/en/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/en/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9182,5 +9182,8 @@
+   "designer_bulk_video_row_interrupted": "Interrupted",
+   "designer_bulk_video_row_waiting": "Waiting",
+   "designer_bulk_video_running": "Rendering videos one at a time…",
+-  "designer_bulk_video_start": "Create {{count}} videos"
++  "designer_bulk_video_start": "Create {{count}} videos",
++  "published_to_bluesky": "Published to Bluesky",
++  "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/es/translation.json b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/es/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/es/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9190,5 +9190,8 @@
+   "designer_bulk_video_row_interrupted": "Interrupted",
+   "designer_bulk_video_row_waiting": "Waiting",
+   "designer_bulk_video_running": "Rendering videos one at a time…",
+-  "designer_bulk_video_start": "Create {{count}} videos"
++  "designer_bulk_video_start": "Create {{count}} videos",
++  "published_to_bluesky": "Published to Bluesky",
++  "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9190,5 +9190,8 @@
+   "designer_bulk_video_row_interrupted": "Interrupted",
+   "designer_bulk_video_row_waiting": "Waiting",
+   "designer_bulk_video_running": "Rendering videos one at a time…",
+-  "designer_bulk_video_start": "Create {{count}} videos"
++  "designer_bulk_video_start": "Create {{count}} videos",
++  "published_to_bluesky": "Published to Bluesky",
++  "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/id/translation.json b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/id/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/id/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9182,5 +9182,8 @@
+   "designer_bulk_video_row_interrupted": "Interrupted",
+   "designer_bulk_video_row_waiting": "Waiting",
+   "designer_bulk_video_running": "Rendering videos one at a time…",
+-  "designer_bulk_video_start": "Create {{count}} videos"
++  "designer_bulk_video_start": "Create {{count}} videos",
++  "published_to_bluesky": "Published to Bluesky",
++  "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/it/translation.json b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/it/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/it/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9190,5 +9190,8 @@
+   "designer_bulk_video_row_interrupted": "Interrupted",
+   "designer_bulk_video_row_waiting": "Waiting",
+   "designer_bulk_video_running": "Rendering videos one at a time…",
+-  "designer_bulk_video_start": "Create {{count}} videos"
++  "designer_bulk_video_start": "Create {{count}} videos",
++  "published_to_bluesky": "Published to Bluesky",
++  "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9182,5 +9182,8 @@
+   "designer_bulk_video_row_interrupted": "Interrupted",
+   "designer_bulk_video_row_waiting": "Waiting",
+   "designer_bulk_video_running": "Rendering videos one at a time…",
+-  "designer_bulk_video_start": "Create {{count}} videos"
++  "designer_bulk_video_start": "Create {{count}} videos",
++  "published_to_bluesky": "Published to Bluesky",
++  "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9182,5 +9182,8 @@
+   "designer_bulk_video_row_interrupted": "Interrupted",
+   "designer_bulk_video_row_waiting": "Waiting",
+   "designer_bulk_video_running": "Rendering videos one at a time…",
+-  "designer_bulk_video_start": "Create {{count}} videos"
++  "designer_bulk_video_start": "Create {{count}} videos",
++  "published_to_bluesky": "Published to Bluesky",
++  "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9182,5 +9182,8 @@
+   "designer_bulk_video_row_interrupted": "Interrupted",
+   "designer_bulk_video_row_waiting": "Waiting",
+   "designer_bulk_video_running": "Rendering videos one at a time…",
+-  "designer_bulk_video_start": "Create {{count}} videos"
++  "designer_bulk_video_start": "Create {{count}} videos",
++  "published_to_bluesky": "Published to Bluesky",
++  "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9362,5 +9362,8 @@
+   "designer_bulk_video_row_interrupted": "Interrupted",
+   "designer_bulk_video_row_waiting": "Waiting",
+   "designer_bulk_video_running": "Rendering videos one at a time…",
+-  "designer_bulk_video_start": "Create {{count}} videos"
++  "designer_bulk_video_start": "Create {{count}} videos",
++  "published_to_bluesky": "Published to Bluesky",
++  "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9190,5 +9190,8 @@
+   "designer_bulk_video_row_interrupted": "Interrupted",
+   "designer_bulk_video_row_waiting": "Waiting",
+   "designer_bulk_video_running": "Rendering videos one at a time…",
+-  "designer_bulk_video_start": "Create {{count}} videos"
++  "designer_bulk_video_start": "Create {{count}} videos",
++  "published_to_bluesky": "Published to Bluesky",
++  "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9354,5 +9354,8 @@
+   "designer_bulk_video_row_interrupted": "Interrupted",
+   "designer_bulk_video_row_waiting": "Waiting",
+   "designer_bulk_video_running": "Rendering videos one at a time…",
+-  "designer_bulk_video_start": "Create {{count}} videos"
++  "designer_bulk_video_start": "Create {{count}} videos",
++  "published_to_bluesky": "Published to Bluesky",
++  "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9182,5 +9182,8 @@
+   "designer_bulk_video_row_interrupted": "Interrupted",
+   "designer_bulk_video_row_waiting": "Waiting",
+   "designer_bulk_video_running": "Rendering videos one at a time…",
+-  "designer_bulk_video_start": "Create {{count}} videos"
++  "designer_bulk_video_start": "Create {{count}} videos",
++  "published_to_bluesky": "Published to Bluesky",
++  "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9182,5 +9182,8 @@
+   "designer_bulk_video_row_interrupted": "Interrupted",
+   "designer_bulk_video_row_waiting": "Waiting",
+   "designer_bulk_video_running": "Rendering videos one at a time…",
+-  "designer_bulk_video_start": "Create {{count}} videos"
++  "designer_bulk_video_start": "Create {{count}} videos",
++  "published_to_bluesky": "Published to Bluesky",
++  "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9182,5 +9182,8 @@
+   "designer_bulk_video_row_interrupted": "Interrupted",
+   "designer_bulk_video_row_waiting": "Waiting",
+   "designer_bulk_video_running": "Rendering videos one at a time…",
+-  "designer_bulk_video_start": "Create {{count}} videos"
++  "designer_bulk_video_start": "Create {{count}} videos",
++  "published_to_bluesky": "Published to Bluesky",
++  "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
++  "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}"
+ }

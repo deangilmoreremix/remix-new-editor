@@ -1,0 +1,36 @@
+--- registry (live boot: real AppModule)
+PASS social providers registered = bluesky only :: ["social/bluesky@v1"]
+PASS non-social registry is unchanged in kind (media/ai/storage still present) :: total 149
+PASS IntegrationManager.getAllowedSocialsIntegrations = [bluesky] :: ["bluesky"]
+PASS integrationSchema tool platform list = bluesky only :: platform identifier (bluesky)
+PASS Inngest registry has no post-publish-*, autopost-process, missing-post-finder, post-import-published :: 22 functions
+--- route authorization
+PASS no session: 401, nothing published :: status 401
+PASS no session: preview 401 :: status 401
+PASS owner without an approval: 403 approval_missing :: status 403 {"statusCode":403,"code":"approval_missing","message":"Publishing needs an explicit Publish Now approval. None was given
+PASS owner with a malformed approval: 403 :: status 403 {"statusCode":403,"code":"approval_malformed","message":"The approval is not a valid approval document."}
+PASS unknown body fields are refused by validation (400) :: status 400
+PASS owner preview: server-built content and hash :: status 200 {"postId":"rigpost-queue","content":{"v":1,"tenantId":"user_rig_A_mxz9yree","organizationId":"8dd8d01b-64f5-48f0-9fce-4c624de8f8ab","provider":"bluesky","integrationId":"cmxz9yrhu00017do0ro6n2v34","po
+PASS preview does not return tokens or credentials
+PASS another organization cannot see/publish the post (404 or 403, never 200) :: status 404 {"statusCode":404,"code":"post_not_found","message":"That post was not found."}
+--- approval binding (valid signature, wrong binding): refused before any provider call
+PASS wrong content hash: 403 :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it was approv
+PASS another organization in the approval: 403 :: 403 {"statusCode":403,"code":"approval_wrong_organization","message":"The approval is for a different or
+PASS approval granted to another person: 403 :: 403 {"statusCode":403,"code":"approval_wrong_user","message":"The approval was granted to a different pe
+PASS expired approval: 403 :: 403 {"statusCode":403,"code":"approval_expired","message":"The approval has expired. Confirm Publish Now
+PASS forged signature: 403 :: 403 {"statusCode":403,"code":"approval_signature_invalid","message":"The approval signature is not valid
+PASS post is still QUEUE and no release was written
+--- remote delete of a published Bluesky post
+PASS capabilities: canDelete false, Bluesky unsupported :: {"group":"g-rigpost-published","canDelete":false,"releaseCount":1,"channels":[{"integrationId":"cmxz9yrhu00017do0ro6n2v34","providerIdentifier":"bluesky","providerVersion":"v1","channelName":"Rig account","releaseCount":1,"supported":false,"reasonCode":"unsupp
+PASS remote delete is refused (409), nothing deleted :: 409 {"code":"REMOTE_DELETE_UNSUPPORTED","channels":[{"integrationId":"cmxz9yrhu00017do0ro6n2v34","providerIdentifier":"bluesky","providerVersion":"v1","channelName"
+PASS the published post row still exists and is not deleted
+--- member role
+PASS member role (posts update) can preview but without approval cannot publish :: preview 200
+PASS member without approval: 403 approval_missing :: 403
+--- planning rows never publish
+PASS creating a "now" post only stores a planning row (still QUEUE after 4 s, nothing published) :: create 201 state QUEUE
+--- Redis down => fail closed (503), nothing published
+PASS Redis down: the request is NOT served as a publish (503 redis_unavailable, or held/failed by an earlier Redis-backed layer) :: 0 client gave up after 20 s: AbortError (20002 ms)
+PASS nothing published while Redis was down
+PASS server log contains no tokens, no JWT, no stored credentials
+ALL LIVE CHECKS PASSED (28/28)

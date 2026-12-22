@@ -1,4 +1,4 @@
-// PENDING v2 (slice B2): patch 0009 is not yet rebased onto upstream v2.0.0. It lives in patches/pending-v2/ (verbatim, unapplied); these checks pin its carried copies until it returns to patches/.
+// Patch 0009 is rebased onto upstream v2.0.0 (slice B2b) and applies from patches/ (see docs/postmill/BLUESKY_SECURITY_REVIEW.md).
 // Patch 0009 (PUB-02, Bluesky native publishing) carries three shared files into Postmill. They must stay byte-identical to the shared
 // sources (the host and the Postmill server compute the SAME content hash and verify the SAME signatures). Also pins what the patch
 // may touch and what it must never add.
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..')
-const patch = readFileSync(join(repo, 'services/postmill/patches/pending-v2/0009-smartvideo-bluesky-native.patch'), 'utf8')
+const patch = readFileSync(join(repo, 'services/postmill/patches/0009-smartvideo-bluesky-native.patch'), 'utf8')
 
 const carried = (path: string): string | null => {
   const at = patch.indexOf(`\n+++ b/${path}\t`)
@@ -48,19 +48,17 @@ describe('patch 0009: scope', () => {
       'apps/backend/src/providers.bootstrap.ts',
       'apps/backend/src/smartvideo-native-gate.spec.ts',
       'apps/frontend/src/components/composer/manage.modal.tsx',
-      'apps/frontend/src/components/launches/add.provider.component.tsx',
       'apps/frontend/src/components/launches/continue.integration.spec.tsx',
       'apps/frontend/src/components/launches/continue.integration.tsx',
       'apps/frontend/src/components/launches/launches.component.spec.tsx',
       'apps/frontend/src/components/launches/launches.component.tsx',
       'apps/frontend/src/components/media-tools/designer/bulk-video/nativePublish.ts',
-      'apps/frontend/src/components/smartvideo/native-publish/connect-handoff.spec.ts',
-      'apps/frontend/src/components/smartvideo/native-publish/connect-handoff.ts',
       'apps/frontend/src/components/smartvideo/native-publish/manage-modal-native-publish.spec.tsx',
       'apps/frontend/src/components/smartvideo/native-publish/native-publish-now.spec.ts',
       'apps/frontend/src/components/smartvideo/native-publish/native-publish-now.ts',
       'apps/frontend/src/components/smartvideo/native-publish/use-native-publish-now.ts',
-      'libraries/nestjs-libraries/src/dtos/webhooks/safe.fetch.ts',
+      'libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.native.spec.ts',
+      'libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts',
       'libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts',
       'libraries/nestjs-libraries/src/integrations/integration.manager.ts',
       'libraries/nestjs-libraries/src/integrations/social/bluesky.provider.spec.ts',
@@ -82,6 +80,22 @@ describe('patch 0009: scope', () => {
       'libraries/providers/bluesky/src/v1/social.adapter.ts',
       'libraries/providers/kernel/src/domains/smartvideo-approved-publish.ts',
       'libraries/providers/kernel/src/index.ts',
+      'libraries/react-shared-libraries/src/translation/locales/ar/translation.json',
+      'libraries/react-shared-libraries/src/translation/locales/de/translation.json',
+      'libraries/react-shared-libraries/src/translation/locales/en/translation.json',
+      'libraries/react-shared-libraries/src/translation/locales/es/translation.json',
+      'libraries/react-shared-libraries/src/translation/locales/fr/translation.json',
+      'libraries/react-shared-libraries/src/translation/locales/id/translation.json',
+      'libraries/react-shared-libraries/src/translation/locales/it/translation.json',
+      'libraries/react-shared-libraries/src/translation/locales/ja/translation.json',
+      'libraries/react-shared-libraries/src/translation/locales/ko/translation.json',
+      'libraries/react-shared-libraries/src/translation/locales/nl/translation.json',
+      'libraries/react-shared-libraries/src/translation/locales/pl/translation.json',
+      'libraries/react-shared-libraries/src/translation/locales/pt/translation.json',
+      'libraries/react-shared-libraries/src/translation/locales/ru/translation.json',
+      'libraries/react-shared-libraries/src/translation/locales/tr/translation.json',
+      'libraries/react-shared-libraries/src/translation/locales/vi/translation.json',
+      'libraries/react-shared-libraries/src/translation/locales/zh/translation.json',
     ].sort())
   })
 
@@ -107,6 +121,24 @@ describe('patch 0009: scope', () => {
 
   it('never reads or writes the MuAPI key', () => {
     expect(added).not.toMatch(/x-api-key|MUAPI_KEY|muapiKey|getMuapiKey|api\.muapi\.ai/i)
+  })
+
+  it('remote delete of a published Bluesky post is disabled (capability false) and the provider refuses delete / reply / like / plug without a context', () => {
+    const del = addedBy('libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts')
+    expect(del).toContain('isSmartVideoNativeProvider(')
+    expect(del).toContain("'unsupported_provider'")
+    const adapter = addedBy('libraries/providers/bluesky/src/v1/social.adapter.ts')
+    for (const op of ['post', 'comment', 'reply', 'like', 'plug', 'delete']) expect(adapter, op).toContain(`requireApprovedNativePublish('bluesky', '${op}')`)
+  })
+
+  it('the translation catalogs only gain the three composer messages and no existing key changes', () => {
+    for (const l of ['en', 'de', 'ja']) {
+      const lines = addedBy(`libraries/react-shared-libraries/src/translation/locales/${l}/translation.json`).split('\n').map((x) => x.slice(1).trim()).filter(Boolean)
+      const keys = lines.filter((x) => x.startsWith('"')).map((x) => x.split('"')[1])
+      // the previous last key only gains a trailing comma; every other added line is one of the three messages
+      expect(keys.filter((k) => k.includes('bluesky')).sort()).toEqual(['bluesky_not_published', 'bluesky_publish_declined', 'published_to_bluesky'])
+      expect(keys).toHaveLength(4)
+    }
   })
 
   it('only the native publish service opens an approved context, and the controller is the only caller of it', () => {
