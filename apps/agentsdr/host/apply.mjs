@@ -44,6 +44,11 @@ const PATCHES = [
   // SmartVideo look (dark only): palette + buttons per host site, picked by <html data-brand> from a cookie, set before first paint.
   ["src/app/layout.tsx", 'import "./globals.css";', 'import "./globals.css";\nimport "./host-brand.css";', 'import "./host-brand.css"', "ui"],
   ["src/components/theme/ThemeProvider.tsx", 'e.style.colorScheme=d?"dark":"light";}catch(_){}', 'e.style.colorScheme=d?"dark":"light";var b=document.cookie.match(/(?:^|; )agentsdr-brand=(remix|ohb)/);if(b)e.setAttribute("data-brand",b[1]);}catch(_){}', 'agentsdr-brand=(remix|ohb)', "ui"],
+  // Tooltips on the menu and main buttons (overlay/src/components/help).
+  ["src/app/layout.tsx", 'import "./globals.css";\n', 'import "./globals.css";\nimport { HelpTips } from "@/components/help/HelpTips";\n', "@/components/help/HelpTips", "ui"],
+  ["src/app/layout.tsx", "              <PopUpFallbackRecovery />\n", "              <PopUpFallbackRecovery />\n              <HelpTips />\n", "<HelpTips />", "ui"],
+  // Help → Documentation and every "how to connect" link open our rebranded help site, not upstream's.
+  ["src/lib/support.ts", 'docs: "https://docs.agentsdr.ai",', 'docs: "https://smartvid.app/smartagentsdr-help",', "smartvid.app/smartagentsdr-help", "ui"],
   // ---- the SmartVideo-hosted setup: things that break when the app runs on its own address inside an iframe ----
   // Connecting LinkedIn / WhatsApp sends the whole window to Unipile's wizard, whose captcha and OAuth screens do not work in a frame:
   // open it in a new tab when framed, and only take over the (top) page if the browser blocks the tab.

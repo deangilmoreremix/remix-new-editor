@@ -56,7 +56,8 @@ const slugOf = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$
 function frontmatterOf(file) {
   const raw = fs.readFileSync(file, "utf8");
   const m = raw.match(/^---\n([\s\S]*?)\n---\n?/);
-  return { fm: m ? YAML.parse(m[1]) ?? {} : {}, body: m ? raw.slice(m[0].length) : raw };
+  // Upstream writes the placeholder "<Name>" in prose (crm/action-required.mdx), which MDX reads as an unclosed component.
+  return { fm: m ? YAML.parse(m[1]) ?? {} : {}, body: (m ? raw.slice(m[0].length) : raw).replace(/"<Name> /g, '"&lt;Name> ') };
 }
 const pages = new Map(); // url ("quickstart/") -> page
 const missing = [];
@@ -193,7 +194,9 @@ function jsxHandler(state, node) {
 
 const parser = (md) => (md ? unified().use(remarkParse).use(remarkFrontmatter, ["yaml"]).use(remarkGfm) : unified().use(remarkParse).use(remarkFrontmatter, ["yaml"]).use(remarkGfm).use(remarkMdx));
 function render(page) {
-  const { body, fm } = frontmatterOf(page.file);
+  const { fm, ...source } = frontmatterOf(page.file);
+  // Upstream's Tasks page still describes a CRM → Tasks screen that its own code replaced with Action required (src/app/crm/tasks/page.tsx).
+  const body = page.id === "crm/tasks" ? `> **Note:** there is no separate CRM Tasks page. Tasks that are due appear in **CRM → Action required**, where you mark them done.\n\n${source.body}` : source.body;
   const ctx = { url: page.id, toc: [] }; // page.id: relative links resolve from the source file's folder
   const processor = parser(page.md).use(remarkBrand, ctx)
     .use(remarkRehype, { handlers: { mdxJsxFlowElement: jsxHandler, mdxJsxTextElement: jsxHandler, html: anchorHandler }, passThrough: [] }).use(rehypeStringify, { allowDangerousHtml: false });

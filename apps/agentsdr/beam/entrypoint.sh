@@ -46,6 +46,20 @@ APP_URL="${APP_URL%/}"
 export BETTER_AUTH_URL="${BETTER_AUTH_URL:-$APP_URL}" NEXT_PUBLIC_APP_URL="${NEXT_PUBLIC_APP_URL:-$APP_URL}" OPENROUTER_SITE_URL="${OPENROUTER_SITE_URL:-$APP_URL}"
 cd /app
 bun scripts/db/setup.ts --if-empty
+# db:setup only fills an EMPTY database, and its snapshot can lag the code, so upstream's migrations run here (beam/migrations.txt). Each runs
+# ONCE per database (some rewrite stage settings that customers can change afterwards). Dump first; a failed dump or migration stops the pod.
+psql -v ON_ERROR_STOP=1 -qc "CREATE TABLE IF NOT EXISTS smartvideo_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())" "$DATABASE_URL"
+applied=$(psql -v ON_ERROR_STOP=1 -tAc "SELECT name FROM smartvideo_migrations" "$DATABASE_URL")
+pending=$(grep -v '^#' /app/beam-migrations.txt | grep . | grep -vxF "${applied:-none}" || true)
+if [ -n "$pending" ]; then
+  mkdir -p "$DATA/backups"
+  dump="$DATA/backups/pre-migrate-$(date -u +%Y%m%d-%H%M%S).sql.gz"
+  pg_dump "$DATABASE_URL" | gzip > "$dump.tmp"; mv "$dump.tmp" "$dump"
+  for f in $pending; do
+    bun "/app/migrations/$(basename "$f" .ts).js" || { echo "agentsdr: migration $f failed" >&2; exit 1; }
+    psql -v ON_ERROR_STOP=1 -qc "INSERT INTO smartvideo_migrations (name) VALUES ('$f')" "$DATABASE_URL"
+  done
+fi
 # upstream's schema snapshot lags its code: apply the idempotent fixes in beam/post-setup.sql (stops the pod if one fails)
 psql -v ON_ERROR_STOP=1 -q "$DATABASE_URL" -f /app/beam-post-setup.sql
 

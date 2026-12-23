@@ -4,7 +4,7 @@
   "route": "#/agentsdr",
   "description": "AI sales development: a lead database, enrichment, email, LinkedIn and WhatsApp outreach, and an AI CRM, opened with your SmartVideo account. There is no separate sign-in.",
   "shortDescription": "Find leads, enrich them, run email, LinkedIn and WhatsApp outreach, and manage replies in an AI CRM.",
-  "fullDescription": "SmartAgentSDR (#/agentsdr, under Marketing & Outreach in the side menu) is a full AI sales development app that opens inside SmartVideo. It has its own sections. These are Analytics, Leads (people, companies and tables with enrichment), Outreach (email campaigns, inbox, tasks), LinkedIn, WhatsApp, a CRM (actions, pipeline, sequences) and Settings.\n\nThere is no login page. When you open it, SmartVideo checks your account and your plan and signs you in to your own private workspace. Each customer gets a separate workspace, so leads and campaigns are not shared between accounts.\n\nIt is sold on its own, so it appears in your plan only if you have added it. It is based on the open-source AgentSDR project and renamed SmartAgentSDR.",
+  "fullDescription": "SmartAgentSDR (#/agentsdr, under Marketing & Outreach in the side menu) is a full AI sales development app that opens inside SmartVideo. It has its own sections. These are Analytics, Leads (people, companies and tables with enrichment), Outreach (email campaigns, inbox, tasks), LinkedIn, WhatsApp, a CRM (actions, pipeline, meetings, sequences) and Settings.\n\nThere is no login page. When you open it, SmartVideo checks your account and your plan and signs you in to your own private workspace. Each customer gets a separate workspace, so leads and campaigns are not shared between accounts.\n\nIt is sold on its own, so it appears in your plan only if you have added it. It is based on the open-source AgentSDR project and renamed SmartAgentSDR.",
   "bestFor": "Sales teams and founders who want one tool for finding leads, contacting them on several channels and tracking replies.",
   "whenToUse": [
     "You want a searchable lead list you can enrich in bulk.",
@@ -31,7 +31,10 @@
     "Tasks: Open Outreach, then Tasks.",
     "Knowledge base: Open Settings, then Knowledge.",
     "Connect your mailboxes: Open Settings, then Email accounts.",
-    "Tables and enrichment: Open Tables."
+    "Tables and enrichment: Open Tables.",
+    "Meetings: Open CRM, then Meetings.",
+    "Deal fields: Open Settings, then Deal fields.",
+    "Tooltips: point at a menu item or button."
   ],
   "featureExplanations": [
     {
@@ -131,6 +134,27 @@
       "whyToUse": "Enrich a list in bulk before you contact it.",
       "inputRequired": "A list of leads and the columns you want to fill.",
       "restrictions": "Enrichment providers need their own keys in settings; unfilled columns stay blank."
+    },
+    {
+      "feature": "Meetings",
+      "explanation": "Open CRM, then Meetings. It lists every meeting with someone outside your team, past and upcoming, with its recording, notes and the lead it belongs to. Connect Google Calendar or Fathom in Settings, Meetings & calls, to fill it.",
+      "whyToUse": "Keep meetings, recordings and leads together.",
+      "inputRequired": "A connected Google Calendar or Fathom account, or Cal.com bookings.",
+      "restrictions": "The list stays empty until one of those is connected."
+    },
+    {
+      "feature": "Deal fields and days in stage",
+      "explanation": "Open Settings, then Deal fields, to add your own fields to a deal, such as plan or monthly value. Each lead also shows how long it has been in its stage.",
+      "whyToUse": "Track deal details and spot leads that are stuck.",
+      "inputRequired": "The field names and types you want.",
+      "restrictions": "A field's type cannot be changed after it is created."
+    },
+    {
+      "feature": "Tooltips",
+      "explanation": "Point at, or tab to, a side menu item, a Settings item or a main button to see what it does.",
+      "whyToUse": "Learn the app without leaving the screen.",
+      "inputRequired": "Nothing.",
+      "restrictions": "Tooltips appear on hover or keyboard focus, so not on touch screens."
     }
   ],
   "howToUse": "1. Open SmartAgentSDR at #/agentsdr; you are signed in automatically. 2. In Settings, connect a mailbox and add what the AI should know in the Knowledge base. 3. Add leads in Leads by import or by hand and enrich them in Tables. 4. Create an email campaign in Outreach, pick leads and mailboxes, and start it. 5. Handle replies in the Inbox and approve AI-drafted answers. 6. Track conversations in the CRM pipeline and Actions queue.",

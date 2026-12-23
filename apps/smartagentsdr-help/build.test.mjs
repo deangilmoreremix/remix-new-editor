@@ -67,7 +67,10 @@ test("search index covers every page and carries no upstream name in titles", ()
 });
 test("images and the film the pages use are shipped; missing upstream images are left out, not broken", () => {
   assert.ok(fs.existsSync(path.join(OUT, "assets/video/agentsdr-film.mp4")));
-  assert.ok(!/screenshots\/google\//.test(pages.map(read).join("\n")));
+  // Every Google setup screenshot a page points at is shipped with it.
+  const google = [...pages.map(read).join("\n").matchAll(/assets\/screenshots\/google\/[a-z0-9-]+\.jpg/g)].map((m) => m[0]);
+  assert.ok(google.length > 0);
+  for (const rel of google) assert.ok(fs.existsSync(path.join(OUT, rel)), `${rel}: referenced but not shipped`);
 });
 
 test("screenshots retaken from the rebranded app replace upstream's, and every replacement matches a file upstream has", () => {

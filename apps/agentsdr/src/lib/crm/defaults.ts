@@ -2,13 +2,24 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { currentOrganizationId, inOrg } from "@/lib/tenancy/scope";
 import { slugifySubcategoryKey } from "./categories";
+import {
+  CALL_REQUESTED_DESCRIPTION,
+  CALL_REQUESTED_GUIDANCE,
+  CALL_REQUESTED_STAGE_KEY,
+  CALL_TASK_DUE_MINUTES,
+  CALL_TASK_TITLE,
+  MEETING_REQUESTED_GUIDANCE,
+} from "./callRequested";
 import { seedFollowUpTemplateInTransaction } from "./followUpTemplate";
-import { crmPipelines, crmSettings, crmSubcategories, type CrmCategoryKey } from "./schema";
+import { CANT_HELP_GUIDANCE, CONNECTED_TO_DIFFERENT_POC_GUIDANCE, WILL_SHARE_CONTACT_GUIDANCE } from "./wrongPersonStages";
+import { NO_REPLY_NEXT_STEP_DAYS } from "./actionGroups";
+import { crmPipelines, crmSettings, crmStageTasks, crmSubcategories, type CrmCategoryKey } from "./schema";
 
 /**
  * The CRM an organization starts with: one default pipeline, its settings row
- * the reply taxonomy and the follow-up template (src/lib/crm/followUpTemplate.ts:
- * a sequence per stage plus a long-term loop; the organization edits them freely).
+ * the reply taxonomy, its stage tasks (DEFAULT_STAGE_TASKS) and the follow-up
+ * template (src/lib/crm/followUpTemplate.ts: a sequence per stage plus a
+ * long-term loop; the organization edits them freely).
  *
  * Created lazily, on the first thing that needs "the default pipeline", so
  * nothing depends on a sign-up hook having run. Idempotent and race-safe: the
@@ -21,12 +32,43 @@ export const DEFAULT_PIPELINE_NAME = "Default";
 
 export type DefaultSubcategory = {
   categoryKey: CrmCategoryKey;
+  /** Defaults to slugifySubcategoryKey(name); set when two stages share a name ("Other"). */
+  key?: string;
   name: string;
   description: string;
   classificationGuidance: string;
   sortOrder: number;
   stageRank: number | null;
+  /** A person confirms the AI's reading before it applies (crm_subcategories.review_required). */
+  reviewRequired?: boolean;
 };
+
+/** Stages whose leads are closed once nothing is left to do. */
+const CLOSE_WHEN_QUIET_STAGE_KEYS: readonly string[] = ["left_company", "not_a_fit", "do_not_contact"];
+
+/** A default stage's "after N days". */
+export function defaultQuietAfterDays(_entry: Pick<DefaultSubcategory, "key" | "name">): number {
+  return NO_REPLY_NEXT_STEP_DAYS;
+}
+
+/** A default stage's "Then": close for Left Company and Not a Fit, else bring back (the template sets "loop" where its sequence continues into the Long-term loop). */
+export function defaultWhenQuiet(entry: Pick<DefaultSubcategory, "key" | "name">): "bring_back" | "close" {
+  return CLOSE_WHEN_QUIET_STAGE_KEYS.includes(defaultSubcategoryKey(entry)) ? "close" : "bring_back";
+}
+
+/**
+ * Stage tasks a new organization's stages start with (crm_stage_tasks), by
+ * stage key: entering Call Requested creates "Call them", due 15 minutes later
+ * (callRequested.ts). The organization edits or removes them in Settings.
+ */
+export const DEFAULT_STAGE_TASKS: Readonly<Record<string, ReadonlyArray<{ title: string; dueAfterMinutes: number }>>> = {
+  [CALL_REQUESTED_STAGE_KEY]: [{ title: CALL_TASK_TITLE, dueAfterMinutes: CALL_TASK_DUE_MINUTES }],
+};
+
+/** A default stage's key: its own, else slugified from its name. */
+export function defaultSubcategoryKey(entry: Pick<DefaultSubcategory, "key" | "name">): string {
+  return entry.key ?? slugifySubcategoryKey(entry.name);
+}
 
 export const DEFAULT_SUBCATEGORIES: readonly DefaultSubcategory[] = [
   {
@@ -73,8 +115,16 @@ export const DEFAULT_SUBCATEGORIES: readonly DefaultSubcategory[] = [
     categoryKey: "interested",
     name: "Meeting Requested",
     description: "The person wants to schedule a call or meeting and needs a calendar link or available times.",
-    classificationGuidance: "Use when the person asks to book, schedule, or arrange a call or meeting, including requests for availability or a calendar link.",
+    classificationGuidance: MEETING_REQUESTED_GUIDANCE,
     sortOrder: 30,
+    stageRank: 2,
+  },
+  {
+    categoryKey: "interested",
+    name: "Call Requested",
+    description: CALL_REQUESTED_DESCRIPTION,
+    classificationGuidance: CALL_REQUESTED_GUIDANCE,
+    sortOrder: 32,
     stageRank: 2,
   },
   {
@@ -134,6 +184,29 @@ export const DEFAULT_SUBCATEGORIES: readonly DefaultSubcategory[] = [
     stageRank: 5,
   },
   {
+    // The fallback when no other Interested sub-stage fits (fallbackStage.ts).
+    // Held for review: a person picks the real stage, whose sequence then
+    // runs; left here, the lead comes back to Action required after a few
+    // quiet days (actionGroups.server.ts crmNoReplyNeedsNextStepSql).
+    categoryKey: "interested",
+    key: "interested_other",
+    name: "Other",
+    description: "Interested, but no other Interested sub-stage fits yet; a person decides the next step.",
+    classificationGuidance: "Use only when the reply shows interest and no other Interested subcategory fits. Prefer a specific subcategory whenever the intent is reasonably clear.",
+    sortOrder: 95,
+    stageRank: null,
+    reviewRequired: true,
+  },
+  {
+    categoryKey: "not_interested",
+    key: "not_interested_other",
+    name: "Other",
+    description: "Not interested, and no other Not interested sub-stage fits.",
+    classificationGuidance: "Use only when the reply declines and no other Not interested subcategory fits. Prefer a specific subcategory whenever the intent is reasonably clear.",
+    sortOrder: 95,
+    stageRank: null,
+  },
+  {
     categoryKey: "customer",
     name: "Customer",
     description: "The person represents an active customer relationship and is requesting billing or account follow-up.",
@@ -142,18 +215,29 @@ export const DEFAULT_SUBCATEGORIES: readonly DefaultSubcategory[] = [
     stageRank: 6,
   },
   {
+    // Was "Did Not Connect to Different POC"; the key stays.
     categoryKey: "other",
-    name: "Did Not Connect to Different POC",
-    description: "The person is not the right contact and has not yet provided or connected us with the appropriate point of contact.",
-    classificationGuidance: "Use when the recipient says they are not the correct person, but no alternate contact or introduction has been provided.",
+    key: "did_not_connect_to_different_poc",
+    name: "Can't Help",
+    description: "Not the right person, and they have not given or offered a contact: they don't know who it is, or can't or won't share.",
+    classificationGuidance: CANT_HELP_GUIDANCE,
     sortOrder: 10,
+    stageRank: null,
+  },
+  {
+    categoryKey: "other",
+    key: "will_share_contact",
+    name: "Will Share Contact",
+    description: "Not the right person, but they offered or promised to send who is, and have not sent it yet.",
+    classificationGuidance: WILL_SHARE_CONTACT_GUIDANCE,
+    sortOrder: 15,
     stageRank: null,
   },
   {
     categoryKey: "other",
     name: "Connected to Different POC",
     description: "A contact has referred us to or shared details for a different person who is the appropriate point of contact.",
-    classificationGuidance: "Use when the recipient provides another person's contact information, copies them into the conversation, or makes a direct introduction to the correct point of contact.",
+    classificationGuidance: CONNECTED_TO_DIFFERENT_POC_GUIDANCE,
     sortOrder: 20,
     stageRank: null,
   },
@@ -205,19 +289,31 @@ export async function ensureCrmDefaults(): Promise<{ pipelineId: string; created
       .returning({ id: crmPipelines.id });
     if (!pipeline) return null;
     await tx.insert(crmSettings).values({ pipelineId: pipeline.id }).onConflictDoNothing();
-    await tx
+    const stages = await tx
       .insert(crmSubcategories)
       .values(DEFAULT_SUBCATEGORIES.map((entry) => ({
         pipelineId: pipeline.id,
         categoryKey: entry.categoryKey,
-        key: slugifySubcategoryKey(entry.name),
+        key: defaultSubcategoryKey(entry),
         name: entry.name,
         description: entry.description,
         classificationGuidance: entry.classificationGuidance,
         sortOrder: entry.sortOrder,
         stageRank: entry.stageRank,
+        reviewRequired: entry.reviewRequired ?? false,
+        quietAfterDays: defaultQuietAfterDays(entry),
+        whenQuiet: defaultWhenQuiet(entry),
       })))
-      .onConflictDoNothing();
+      .onConflictDoNothing()
+      .returning({ id: crmSubcategories.id, key: crmSubcategories.key });
+    const stageTasks = stages.flatMap((stage) => (DEFAULT_STAGE_TASKS[stage.key] ?? []).map((task, position) => ({
+      organizationId,
+      subcategoryId: stage.id,
+      title: task.title,
+      dueAfterMinutes: task.dueAfterMinutes,
+      position,
+    })));
+    if (stageTasks.length) await tx.insert(crmStageTasks).values(stageTasks);
     await seedFollowUpTemplateInTransaction(tx, { organizationId, pipelineId: pipeline.id, mode: "new_organization" });
     return pipeline.id;
   });

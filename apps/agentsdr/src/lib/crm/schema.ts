@@ -1,9 +1,14 @@
+import type { CrmCloseOutcome } from "./closeReasons";
+import type { CrmDraftMeetingAction } from "./calendar";
+import type { MeetingAnswer } from "./meetingAnswerRules";
 import type { CrmChannel } from "./channels";
 import type { AiInstructionBlock } from "./ai/instructions";
+import type { DealFieldConfig, DealFieldType, DealFieldValues } from "./dealFields";
 import {
   type AnyPgColumn,
   boolean,
   check,
+  doublePrecision,
   foreignKey,
   index,
   integer,
@@ -20,6 +25,7 @@ import {
 import { sql } from "drizzle-orm";
 import { people } from "@/lib/leads/schema";
 import { organizations, users } from "@/lib/auth/schema";
+import { calendarEvents, callRecordings } from "@/lib/meetings/schema";
 
 /** The four system-owned CRM category keys. */
 export type CrmCategoryKey = "customer" | "interested" | "not_interested" | "other";
@@ -35,11 +41,28 @@ export const crmPipelines = pgTable(
     name: text("name").notNull(),
     isDefault: boolean("is_default").notNull().default(false),
     active: boolean("active").notNull().default(true),
+    /** Order in the pipeline switcher; the default pipeline first. scripts/add-crm-multi-pipeline.ts. */
+    position: integer("position").notNull().default(0),
+    /** A record entering this pipeline gets this owner (src/lib/crm/operations.ts moveRecordToPipeline). */
+    defaultOwnerUserId: uuid("default_owner_user_id"),
+    /**
+     * False = a human-run pipeline: the AI still classifies replies (stored for
+     * context) and drafts from the record's current stage, but never changes
+     * the stage there (stateMachine.ts replyClassificationDecision).
+     */
+    aiMovesStages: boolean("ai_moves_stages").notNull().default(true),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     index("crm_pipelines_organization_idx").on(table.organizationId),
+    index("crm_pipelines_org_position_idx").on(table.organizationId, table.position),
+    foreignKey({
+      columns: [table.defaultOwnerUserId],
+      foreignColumns: [users.id],
+      name: "crm_pipelines_default_owner_fk",
+    }).onDelete("set null"),
+    check("crm_pipelines_position_chk", sql`${table.position} >= 0`),
     uniqueIndex("crm_pipelines_org_name_uq").on(table.organizationId, table.name),
     uniqueIndex("crm_pipelines_org_one_default_uq")
       .on(table.organizationId)
@@ -95,6 +118,33 @@ export const crmSubcategories = pgTable(
      * see `classificationApplicationDecision`. scripts/add-crm-stage-rank.ts.
      */
     stageRank: integer("stage_rank"),
+    /**
+     * Reaching this stage moves the record into that stage of ANOTHER pipeline
+     * (checked in code: different pipeline, same organization, active). One
+     * hop only. scripts/add-crm-multi-pipeline.ts; see stageHooks.ts.
+     */
+    handoffSubcategoryId: uuid("handoff_subcategory_id"),
+    /**
+     * "Flag as stuck after N days": a record in this stage longer than this is
+     * in Action required as `stuck` (actionGroups.server.ts crmStuckSql).
+     * NULL = no limit. scripts/add-crm-deal-fields.ts.
+     */
+    staleAfterDays: integer("stale_after_days"),
+    /**
+     * "Bring back after N quiet days": a record here with nothing scheduled
+     * returns to Action required N days after our last unanswered message
+     * (actionGroups.server.ts crmNoReplyNeedsNextStepSql). NULL = never.
+     * scripts/add-crm-fallback-stages-and-lead-dates.ts.
+     */
+    quietAfterDays: integer("quiet_after_days").default(3),
+    /**
+     * What happens once nothing is planned and nothing has happened for
+     * quiet_after_days: 'bring_back' (Action required), 'close' (lost / No
+     * response) or 'loop' (the Long-term loop sequence starts). Ignored for
+     * out_of_office and do_not_contact, which are handled automatically.
+     * scripts/add-crm-stage-when-quiet.ts.
+     */
+    whenQuiet: text("when_quiet").notNull().default("bring_back").$type<"bring_back" | "close" | "loop">(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -104,6 +154,18 @@ export const crmSubcategories = pgTable(
       foreignColumns: [crmPipelines.id],
       name: "crm_subcategories_pipeline_fk",
     }).onDelete("restrict"),
+    check("crm_subcategories_stale_after_days_chk", sql`${table.staleAfterDays} IS NULL OR ${table.staleAfterDays} > 0`),
+    check("crm_subcategories_quiet_after_days_chk", sql`${table.quietAfterDays} IS NULL OR ${table.quietAfterDays} > 0`),
+    check("crm_subcategories_when_quiet_chk", sql`${table.whenQuiet} IN ('bring_back', 'close', 'loop')`),
+    foreignKey({
+      columns: [table.handoffSubcategoryId],
+      foreignColumns: [table.id],
+      name: "crm_subcategories_handoff_fk",
+    }).onDelete("set null"),
+    check(
+      "crm_subcategories_handoff_not_self_chk",
+      sql`${table.handoffSubcategoryId} IS NULL OR ${table.handoffSubcategoryId} <> ${table.id}`,
+    ),
     foreignKey({
       columns: [table.categoryKey],
       foreignColumns: [crmCategories.key],
@@ -156,6 +218,12 @@ export const crmSettings = pgTable(
      * scripts/add-crm-follow-up-system.ts.
      */
     bookingUrl: text("booking_url"),
+    /**
+     * The public case study page a draft's `{{case_study_link}}` becomes, with
+     * the record's booking code as `?c=` (the page passes it to its Cal.com
+     * links as `metadata[c]`). Null: no link. scripts/add-crm-case-study-link.ts.
+     */
+    caseStudyUrl: text("case_study_url"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -262,6 +330,9 @@ export const crmIdentityExceptions = pgTable(
   ],
 );
 
+/** Why a record closed (closeReasons.ts is the one list; the CHECK below repeats it). */
+export type { CrmCloseOutcome } from "./closeReasons";
+
 export type CrmWorkflowState =
   | "unclassified"
   | "classifying"
@@ -307,12 +378,41 @@ export const crmRecords = pgTable(
     bookingCode: text("booking_code"),
     bookingLinkFirstSentAt: timestamp("booking_link_first_sent_at", { withTimezone: true }),
     bookingLinkSentCount: integer("booking_link_sent_count").notNull().default(0),
+    /** `{{case_study_link}}` sends (same code as the booking link). scripts/add-crm-case-study-link.ts. */
+    caseStudyLinkFirstSentAt: timestamp("case_study_link_first_sent_at", { withTimezone: true }),
+    caseStudyLinkSentCount: integer("case_study_link_sent_count").notNull().default(0),
+    /** Who works this record; set from the pipeline's default owner when it enters one. */
+    ownerUserId: uuid("owner_user_id"),
+    /** Why it closed, beside closed_reason; kept on reopen like closed_reason. */
+    closeOutcome: text("close_outcome").$type<CrmCloseOutcome>(),
+    /**
+     * Deal field values by key (crm_record_fields, dealFields.ts). Written only
+     * after each key matched the organization's registry.
+     * scripts/add-crm-deal-fields.ts.
+     */
+    custom: jsonb("custom").$type<DealFieldValues>().notNull().default({}),
+    /**
+     * When subcategory_id last changed (every stage write sets it; see
+     * records.ts stageEnteredAtOnWrite). Drives "In <stage> · N days" and the
+     * `stuck` action group.
+     */
+    stageEnteredAt: timestamp("stage_entered_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     index("crm_records_organization_idx").on(table.organizationId),
     uniqueIndex("crm_records_booking_code_uq").on(table.bookingCode).where(sql`${table.bookingCode} IS NOT NULL`),
+    index("crm_records_owner_idx").on(table.organizationId, table.ownerUserId).where(sql`${table.ownerUserId} IS NOT NULL`),
+    foreignKey({
+      columns: [table.ownerUserId],
+      foreignColumns: [users.id],
+      name: "crm_records_owner_fk",
+    }).onDelete("set null"),
+    check(
+      "crm_records_close_outcome_chk",
+      sql`${table.closeOutcome} IS NULL OR ${table.closeOutcome} IN ('lost', 'churned', 'discarded')`,
+    ),
     foreignKey({
       columns: [table.personId],
       foreignColumns: [people.id],
@@ -367,6 +467,7 @@ export const crmRecords = pgTable(
       "crm_records_closed_reason_chk",
       sql`${table.closedReason} IS NULL OR length(btrim(${table.closedReason})) > 0`,
     ),
+    check("crm_records_custom_object_chk", sql`jsonb_typeof(${table.custom}) = 'object'`),
   ],
 );
 
@@ -496,6 +597,8 @@ export const crmClassifications = pgTable(
     request: jsonb("request").$type<Record<string, unknown> | null>(),
     response: jsonb("response").$type<Record<string, unknown> | null>(),
     error: text("error"),
+    /** The follow-up date the reply names, as the classifier read it (start of that day); the send keeps it as the next action. */
+    suggestedNextActionAt: timestamp("suggested_next_action_at", { withTimezone: true }),
     acknowledgedAt: timestamp("acknowledged_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
@@ -562,11 +665,8 @@ export const crmEvents = pgTable(
       foreignColumns: [crmRecords.id, crmRecords.personId],
       name: "crm_events_record_person_fk",
     }).onDelete("restrict"),
-    foreignKey({
-      columns: [table.crmRecordId, table.pipelineId],
-      foreignColumns: [crmRecords.id, crmRecords.pipelineId],
-      name: "crm_events_record_pipeline_fk",
-    }).onDelete("restrict"),
+    // No (crm_record_id, pipeline_id) foreign key: a record moves between
+    // pipelines, and its events keep the pipeline they were written under.
     index("crm_events_person_created_idx").on(table.personId, table.createdAt),
     index("crm_events_record_created_idx").on(table.crmRecordId, table.createdAt),
     check("crm_events_event_type_chk", sql`length(btrim(${table.eventType})) > 0`),
@@ -619,12 +719,18 @@ export const crmSequences = pgTable(
      */
     autoSendReply: boolean("auto_send_reply").notNull().default(false),
     /**
-     * When a run of this sequence finishes its last step with no answer, the
-     * record continues with this sequence (from its first follow-up) instead
-     * of going idle. May name the sequence itself: the long-term loop. Not
-     * versioned. scripts/add-crm-follow-up-system.ts.
+     * RETIRED: no longer set; the stage's when_quiet decides what follows
+     * (crm_subcategories.when_quiet, finishedClose.ts). Was: the sequence the
+     * record continued with when this one ran out.
+     * scripts/add-crm-follow-up-system.ts.
      */
     thenSequenceId: uuid("then_sequence_id").references((): AnyPgColumn => crmSequences.id, { onDelete: "set null" }),
+    /**
+     * RETIRED: no longer set; the stage's when_quiet decides what happens
+     * when nothing is left to do (crm_subcategories.when_quiet,
+     * src/lib/crm/finishedClose.ts).
+     */
+    finishAction: text("finish_action").notNull().default("bring_back").$type<"bring_back" | "close">(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -634,6 +740,7 @@ export const crmSequences = pgTable(
     index("crm_sequences_status_name_idx").on(table.status, table.name),
     check("crm_sequences_name_chk", sql`length(btrim(${table.name})) > 0`),
     check("crm_sequences_status_chk", sql`${table.status} IN ('active', 'archived')`),
+    check("crm_sequences_finish_action_chk", sql`${table.finishAction} IN ('bring_back', 'close')`),
   ],
 );
 
@@ -941,6 +1048,13 @@ export const crmDrafts = pgTable(
      */
     toEmail: text("to_email"),
     ccEmails: jsonb("cc_emails").$type<string[] | null>(),
+    /**
+     * What sending this draft does on the team's Cal.com calendar — book,
+     * move or cancel a meeting the person proposed, accepted or asked to
+     * change (src/lib/crm/calendar.ts). Null = nothing. Done through Cal.com's
+     * API as the draft is sent, never before.
+     */
+    meetingAction: jsonb("meeting_action").$type<CrmDraftMeetingAction | null>(),
     status: text("status").notNull().default("generating").$type<CrmDraftStatus>(),
     provider: text("provider"),
     model: text("model"),
@@ -1207,6 +1321,8 @@ export const crmJobs = pgTable(
 );
 
 export type CrmReferralStatus = "pending" | "started" | "dismissed";
+/** What a reply pointed us to (referralTypes.ts REFERRAL_KINDS). */
+export type CrmReferralKind = import("./referralTypes").ReferralKind;
 
 /**
  * Someone a lead's reply pointed us to ("speak to Arjun, arjun@brand.in"):
@@ -1214,7 +1330,7 @@ export type CrmReferralStatus = "pending" | "started" | "dismissed";
  * in Action required (group "referral") and then either started — the person
  * becomes a lead of their own, enrolled in a campaign per channel — or
  * dismissed. Server half: src/lib/crm/referrals.ts; contract: referralTypes.ts.
- * scripts/create-crm-referrals.ts.
+ * scripts/create-crm-referrals.ts, scripts/add-crm-referral-kind.ts.
  */
 export const crmReferrals = pgTable(
   "crm_referrals",
@@ -1235,17 +1351,25 @@ export const crmReferrals = pgTable(
     companyName: text("company_name"),
     context: text("context"),
     anonymous: boolean("anonymous").notNull().default(false),
+    kind: text("kind").notNull().default("person").$type<CrmReferralKind>(),
+    /** The message that last named or completed this referral (its source, or a later one that filled it in). */
+    lastMessageId: uuid("last_message_id").references(() => crmConversationMessages.id, { onDelete: "set null" }),
     status: text("status").notNull().default("pending").$type<CrmReferralStatus>(),
     source: text("source").notNull().$type<"ai" | "human">(),
     referredPersonId: uuid("referred_person_id").references(() => people.id, { onDelete: "set null" }),
     channels: jsonb("channels").$type<Record<string, unknown>>(),
     decidedBy: text("decided_by"),
     decidedAt: timestamp("decided_at", { withTimezone: true }),
+    /** Started as a lead with a call task instead of a campaign (a phone-only referral). */
+    leadCreatedAt: timestamp("lead_created_at", { withTimezone: true }),
+    /** The referrer was asked once more for the number of a referred person who never answered. */
+    reaskedAt: timestamp("reasked_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     index("crm_referrals_organization_idx").on(table.organizationId),
+    index("crm_referrals_last_message_idx").on(table.lastMessageId),
     index("crm_referrals_record_status_idx").on(table.crmRecordId, table.status),
     uniqueIndex("crm_referrals_source_contact_uq")
       .on(
@@ -1257,9 +1381,10 @@ export const crmReferrals = pgTable(
       .where(sql`${table.sourceMessageId} IS NOT NULL`),
     check("crm_referrals_status_chk", sql`${table.status} IN ('pending', 'started', 'dismissed')`),
     check("crm_referrals_source_chk", sql`${table.source} IN ('ai', 'human')`),
+    check("crm_referrals_kind_chk", sql`${table.kind} IN ('person', 'team', 'shared_address', 'replacement', 'out_of_office')`),
     check(
       "crm_referrals_contact_chk",
-      sql`${table.name} IS NOT NULL OR ${table.email} IS NOT NULL OR ${table.phone} IS NOT NULL OR ${table.linkedinUrl} IS NOT NULL`,
+      sql`${table.name} IS NOT NULL OR ${table.email} IS NOT NULL OR ${table.phone} IS NOT NULL OR ${table.linkedinUrl} IS NOT NULL OR ${table.role} IS NOT NULL`,
     ),
   ],
 );
@@ -1288,6 +1413,9 @@ export const crmBoardViews = pgTable(
 
 export type CrmMeetingStatus = "booked" | "cancelled";
 export type CrmMeetingOutcome = "showed" | "no_show";
+/** Where a meeting came from: a Cal.com booking, or an event on a connected Google Calendar. */
+export type CrmMeetingProvider = "calcom" | "google_calendar" | "fathom";
+export type CrmMeetingOutcomeSource = "person" | "fathom";
 
 /**
  * A meeting a lead booked (Cal.com, through the record's booking link or
@@ -1304,7 +1432,7 @@ export const crmMeetings = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     crmRecordId: uuid("crm_record_id").notNull().references(() => crmRecords.id, { onDelete: "restrict" }),
     personId: uuid("person_id").notNull().references(() => people.id, { onDelete: "restrict" }),
-    provider: text("provider").notNull().default("calcom").$type<"calcom">(),
+    provider: text("provider").notNull().default("calcom").$type<CrmMeetingProvider>(),
     providerBookingUid: text("provider_booking_uid"),
     status: text("status").notNull().default("booked").$type<CrmMeetingStatus>(),
     startAt: timestamp("start_at", { withTimezone: true }).notNull(),
@@ -1314,20 +1442,183 @@ export const crmMeetings = pgTable(
     outcome: text("outcome").$type<CrmMeetingOutcome>(),
     outcomeAt: timestamp("outcome_at", { withTimezone: true }),
     outcomeBy: text("outcome_by"),
+    /** Who answered "Did they show up?": a person, or a Fathom recording (scripts/create-meeting-integrations.ts). */
+    outcomeSource: text("outcome_source").$type<CrmMeetingOutcomeSource>(),
+    /** What a person said happened (meetingAnswerRules.ts); scripts/add-meeting-answers.ts. */
+    answer: text("answer").$type<MeetingAnswer>(),
+    answerNotes: text("answer_notes"),
+    /** The Google Calendar event this meeting stands for (src/lib/meetings/), when one does. */
+    calendarEventId: uuid("calendar_event_id").references((): AnyPgColumn => calendarEvents.id, { onDelete: "set null" }),
+    /** The recorded call of this meeting (Fathom). */
+    recordingId: uuid("recording_id").references((): AnyPgColumn => callRecordings.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     index("crm_meetings_organization_idx").on(table.organizationId),
+    uniqueIndex("crm_meetings_calendar_event_uq").on(table.calendarEventId).where(sql`${table.calendarEventId} IS NOT NULL`),
     index("crm_meetings_record_idx").on(table.crmRecordId),
     index("crm_meetings_open_end_idx").on(table.endAt).where(sql`${table.status} = 'booked' AND ${table.outcome} IS NULL`),
     uniqueIndex("crm_meetings_provider_uid_uq")
       .on(table.provider, table.providerBookingUid)
       .where(sql`${table.providerBookingUid} IS NOT NULL`),
-    check("crm_meetings_provider_chk", sql`${table.provider} IN ('calcom')`),
+    check("crm_meetings_provider_chk", sql`${table.provider} IN ('calcom', 'google_calendar', 'fathom')`),
+    check(
+      "crm_meetings_answer_chk",
+      sql`${table.answer} IS NULL OR ${table.answer} IN ('next_step', 'no_show', 'rescheduled', 'not_interested', 'not_now', 'undecided', 'will_install', 'app_installed')`,
+    ),
+    check("crm_meetings_outcome_source_chk", sql`${table.outcomeSource} IS NULL OR ${table.outcomeSource} IN ('person', 'fathom')`),
     check("crm_meetings_status_chk", sql`${table.status} IN ('booked', 'cancelled')`),
     check("crm_meetings_outcome_chk", sql`${table.outcome} IS NULL OR ${table.outcome} IN ('showed', 'no_show')`),
     check("crm_meetings_outcome_at_chk", sql`(${table.outcome} IS NULL) = (${table.outcomeAt} IS NULL)`),
     check("crm_meetings_time_chk", sql`${table.endAt} >= ${table.startAt}`),
   ],
 );
+
+export type CrmRecordTaskStatus = "open" | "done" | "cancelled";
+
+/**
+ * A task a stage defines: entering the stage creates one for the record, due
+ * `dueAfterMinutes` later. Inherits its organization through crm_subcategories
+ * (registry), and still carries organization_id for queries.
+ * scripts/add-crm-multi-pipeline.ts.
+ */
+export const crmStageTasks = pgTable(
+  "crm_stage_tasks",
+  {
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id),
+    id: uuid("id").primaryKey().defaultRandom(),
+    subcategoryId: uuid("subcategory_id").notNull(),
+    title: text("title").notNull(),
+    dueAfterMinutes: integer("due_after_minutes").notNull().default(0),
+    position: integer("position").notNull().default(0),
+    active: boolean("active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.subcategoryId],
+      foreignColumns: [crmSubcategories.id],
+      name: "crm_stage_tasks_subcategory_fk",
+    }).onDelete("cascade"),
+    index("crm_stage_tasks_organization_idx").on(table.organizationId),
+    index("crm_stage_tasks_subcategory_idx").on(table.subcategoryId, table.position),
+    check("crm_stage_tasks_title_chk", sql`length(btrim(${table.title})) > 0 AND length(${table.title}) <= 200`),
+    check("crm_stage_tasks_due_after_chk", sql`${table.dueAfterMinutes} >= 0`),
+    check("crm_stage_tasks_position_chk", sql`${table.position} >= 0`),
+  ],
+);
+
+/**
+ * A task on a record: from a stage's definition (`stageTaskId`), or added by
+ * hand (`stageTaskId` null). scripts/add-crm-multi-pipeline.ts.
+ */
+export const crmRecordTasks = pgTable(
+  "crm_record_tasks",
+  {
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id),
+    id: uuid("id").primaryKey().defaultRandom(),
+    crmRecordId: uuid("crm_record_id").notNull(),
+    stageTaskId: uuid("stage_task_id"),
+    /** The stage the record was in when the task was created. */
+    subcategoryId: uuid("subcategory_id"),
+    title: text("title").notNull(),
+    notes: text("notes"),
+    assigneeUserId: uuid("assignee_user_id"),
+    dueAt: timestamp("due_at", { withTimezone: true }).notNull(),
+    status: text("status").notNull().default("open").$type<CrmRecordTaskStatus>(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    /** The actor's name. */
+    completedBy: text("completed_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.crmRecordId],
+      foreignColumns: [crmRecords.id],
+      name: "crm_record_tasks_record_fk",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [table.stageTaskId],
+      foreignColumns: [crmStageTasks.id],
+      name: "crm_record_tasks_stage_task_fk",
+    }).onDelete("set null"),
+    foreignKey({
+      columns: [table.subcategoryId],
+      foreignColumns: [crmSubcategories.id],
+      name: "crm_record_tasks_subcategory_fk",
+    }).onDelete("set null"),
+    foreignKey({
+      columns: [table.assigneeUserId],
+      foreignColumns: [users.id],
+      name: "crm_record_tasks_assignee_fk",
+    }).onDelete("set null"),
+    uniqueIndex("crm_record_tasks_open_stage_task_uq")
+      .on(table.crmRecordId, table.stageTaskId)
+      .where(sql`${table.status} = 'open' AND ${table.stageTaskId} IS NOT NULL`),
+    index("crm_record_tasks_org_status_due_idx").on(table.organizationId, table.status, table.dueAt),
+    index("crm_record_tasks_record_idx").on(table.crmRecordId),
+    check("crm_record_tasks_title_chk", sql`length(btrim(${table.title})) > 0 AND length(${table.title}) <= 200`),
+    check("crm_record_tasks_status_chk", sql`${table.status} IN ('open', 'done', 'cancelled')`),
+  ],
+);
+
+export type CrmStageTask = typeof crmStageTasks.$inferSelect;
+export type NewCrmStageTask = typeof crmStageTasks.$inferInsert;
+export type CrmRecordTask = typeof crmRecordTasks.$inferSelect;
+export type NewCrmRecordTask = typeof crmRecordTasks.$inferInsert;
+
+/**
+ * An organization's deal fields (docs/crm/deal-fields-plan.md): values live in
+ * crm_records.custom under `key`. Scoped. scripts/add-crm-deal-fields.ts.
+ */
+export const crmRecordFields = pgTable(
+  "crm_record_fields",
+  {
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id),
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** `x_<slug>`, generated from the first name, never changed. */
+    key: text("key").notNull(),
+    name: text("name").notNull(),
+    type: text("type").notNull().$type<DealFieldType>(),
+    config: jsonb("config").$type<DealFieldConfig>().notNull().default({}),
+    /** NULL = every pipeline. */
+    pipelineIds: uuid("pipeline_ids").array(),
+    /** Date fields: set to today when the record enters this stage and the value is empty. */
+    fillOnStageId: uuid("fill_on_stage_id"),
+    position: doublePrecision("position").notNull().default(0),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.fillOnStageId],
+      foreignColumns: [crmSubcategories.id],
+      name: "crm_record_fields_fill_on_stage_fk",
+    }).onDelete("set null"),
+    uniqueIndex("crm_record_fields_org_key_uq").on(table.organizationId, table.key),
+    index("crm_record_fields_org_position_idx").on(table.organizationId, table.position),
+    index("crm_record_fields_fill_on_stage_idx").on(table.fillOnStageId).where(sql`${table.fillOnStageId} IS NOT NULL`),
+    check("crm_record_fields_key_chk", sql`${table.key} ~ '^x_[a-z0-9_]{1,60}$'`),
+    check("crm_record_fields_name_chk", sql`length(btrim(${table.name})) > 0 AND length(${table.name}) <= 80`),
+    check(
+      "crm_record_fields_type_chk",
+      sql`${table.type} IN ('text', 'long_text', 'number', 'money', 'date', 'url', 'select')`,
+    ),
+    check("crm_record_fields_config_chk", sql`jsonb_typeof(${table.config}) = 'object'`),
+    check("crm_record_fields_pipelines_chk", sql`${table.pipelineIds} IS NULL OR cardinality(${table.pipelineIds}) > 0`),
+    check("crm_record_fields_fill_on_stage_type_chk", sql`${table.fillOnStageId} IS NULL OR ${table.type} = 'date'`),
+  ],
+);
+
+export type CrmRecordField = typeof crmRecordFields.$inferSelect;
+export type NewCrmRecordField = typeof crmRecordFields.$inferInsert;

@@ -1,11 +1,17 @@
 # SmartAgentSDR feature coverage
 
-SmartAgentSDR is the open-source AgentSDR (Kandid-ai/AgentSDR, MIT) at commit `968a4c4`, vendored **unmodified** in `apps/agentsdr` (checked
+SmartAgentSDR is the open-source AgentSDR (Kandid-ai/AgentSDR, MIT) at commit `0eb81a2` (2026-12-17), vendored **unmodified** in `apps/agentsdr` (checked
 byte-for-byte against upstream; our changes are the build-time layers in `host/` and `brand/`, and the Beam files). This page lists every upstream feature,
 what it needs, and what we changed. "Not exercised" means the code is upstream's and unchanged but has not been run against a live account here. The section "What was tested, and how" at the end says exactly what was run.
 
 Legend: **Works** = same as upstream, tested here. **Needs you** = works once the customer (or you) supplies the account or key. **Changed** = deliberately different.
 **Extra setup** = needs something we do not deploy by default.
+
+## Added in the upgrade to `0eb81a2`
+Meetings page (Google Calendar, Fathom recordings and AI call notes), several pipelines with owners, deal fields and days in stage, lead tasks and next steps,
+the Call requested stage and customer WhatsApp groups. Each member connects their own Google Calendar or Fathom in Settings; WhatsApp groups need the call worker,
+which is not deployed. The database migrations were run against a copy of the old schema; none of these features was exercised against a live account.
+Tooltips on the menu, Settings items and main buttons are our host layer.
 
 ## Leads and data
 | Feature | Status |

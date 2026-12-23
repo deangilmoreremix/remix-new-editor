@@ -2,6 +2,7 @@ import {
   RiBarChartBoxLine,
   RiBookOpenLine,
   RiBugLine,
+  RiCalendarEventLine,
   RiLightbulbLine,
   RiShieldCheckLine,
   RiChat3Line,
@@ -46,6 +47,8 @@ import { SETTINGS_HOME, SETTINGS_NAV } from "@/components/settings/settingsNav";
 /** Live counts from GET /api/nav/badges. */
 export type NavBadges = {
   actionRequired: number;
+  /** The signed-in person's open tasks due today or overdue. */
+  myTasksDue: number;
   whatsappUnread: number;
   draftsAwaitingReview: number;
   /** Failing mailboxes + disconnected LinkedIn and WhatsApp accounts. */
@@ -106,6 +109,7 @@ export const NAV_SECTIONS: NavSection[] = [
         children: [link("/crm/pipeline", "Funnel", RiRouteLine)],
       },
       link("/leads", "Leads", RiUserSearchLine),
+      link("/crm/meetings", "Meetings", RiCalendarEventLine),
       link("/crm/sequences", "Sequences", RiTimeLine),
     ],
   },

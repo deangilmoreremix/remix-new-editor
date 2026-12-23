@@ -1,0 +1,79 @@
+"use client";
+
+// SmartVideo host layer: one delegated tooltip for the whole app, shown on pointer hover and keyboard focus. Upstream files are
+// not touched: controls are recognised by their address or name (tipText.ts), so an upstream change only loses a tip, never breaks a page.
+import { useEffect, useId, useState } from "react";
+import { tipFor } from "./tipText";
+
+const DELAY_MS = 450;
+const WIDTH = 260;
+
+type Tip = { text: string; top: number; left: number };
+
+export function HelpTips() {
+  const id = useId();
+  const [tip, setTip] = useState<Tip | null>(null);
+
+  useEffect(() => {
+    let timer: number | undefined;
+    let current: Element | null = null;
+    const hide = () => {
+      window.clearTimeout(timer);
+      current?.removeAttribute("aria-describedby");
+      current = null;
+      setTip(null);
+    };
+    const show = (event: Event) => {
+      const el = event.target instanceof Element ? event.target.closest("a[href], button, [role='button']") : null;
+      if (el === current) return;
+      hide();
+      if (!el || el.getAttribute("title")) return; // the browser already shows that one
+      const text = tipFor({ href: el.getAttribute("href"), name: el.getAttribute("aria-label") || el.textContent });
+      if (!text) return;
+      current = el;
+      timer = window.setTimeout(() => {
+        const r = el.getBoundingClientRect();
+        // Beside a wide menu row, otherwise under the control; kept inside the window.
+        const beside = r.left < 40 && r.width > 100;
+        const left = beside ? r.right + 10 : Math.max(8, Math.min(r.left, window.innerWidth - WIDTH - 8));
+        const below = r.bottom + 8;
+        const top = beside ? Math.min(r.top, window.innerHeight - 90) : below + 90 > window.innerHeight ? r.top - 70 : below;
+        el.setAttribute("aria-describedby", id);
+        setTip({ text, top, left });
+      }, DELAY_MS);
+    };
+    const leave = (event: PointerEvent) => {
+      if (current && !(event.relatedTarget instanceof Node && current.contains(event.relatedTarget))) hide();
+    };
+    const key = (event: KeyboardEvent) => event.key === "Escape" && hide();
+    document.addEventListener("pointerover", show);
+    document.addEventListener("pointerout", leave);
+    document.addEventListener("focusin", show);
+    document.addEventListener("focusout", hide);
+    document.addEventListener("pointerdown", hide);
+    document.addEventListener("keydown", key);
+    window.addEventListener("scroll", hide, true);
+    return () => {
+      hide();
+      document.removeEventListener("pointerover", show);
+      document.removeEventListener("pointerout", leave);
+      document.removeEventListener("focusin", show);
+      document.removeEventListener("focusout", hide);
+      document.removeEventListener("pointerdown", hide);
+      document.removeEventListener("keydown", key);
+      window.removeEventListener("scroll", hide, true);
+    };
+  }, [id]);
+
+  if (!tip) return null;
+  return (
+    <div
+      id={id}
+      role="tooltip"
+      style={{ top: tip.top, left: tip.left, maxWidth: WIDTH }}
+      className="pointer-events-none fixed z-[9999] rounded-lg border border-stroke-soft-200 bg-bg-white-0 px-3 py-2 text-paragraph-xs text-text-strong-950 shadow-lg"
+    >
+      {tip.text}
+    </div>
+  );
+}

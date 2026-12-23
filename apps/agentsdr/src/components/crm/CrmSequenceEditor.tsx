@@ -142,7 +142,6 @@ export default function CrmSequenceEditor({ sequenceId }: { sequenceId: string }
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState<"" | "save" | "publish" | "duplicate" | "auto">("");
   const [dirty, setDirty] = useState(false);
-  const [allSequences, setAllSequences] = useState<Record<string, unknown>[]>([]);
 
   const load = useCallback(async (showLoading = true) => {
     if (showLoading) setLoading(true);
@@ -167,13 +166,6 @@ export default function CrmSequenceEditor({ sequenceId }: { sequenceId: string }
     void load();
   }, [load]);
 
-  useEffect(() => {
-    let cancelled = false;
-    crmFetch("/sequences")
-      .then((result) => { if (!cancelled) setAllSequences(asList<Record<string, unknown>>(result, ["sequences"])); })
-      .catch(() => { /* the continue-with select just shows fewer options */ });
-    return () => { cancelled = true; };
-  }, []);
 
   const updateMetadata = (field: "name" | "description", value: string) => {
     if (field === "name") setName(value);
@@ -215,27 +207,6 @@ export default function CrmSequenceEditor({ sequenceId }: { sequenceId: string }
       setNotice(value ? "The immediate reply will now send itself after a 15-minute hold." : "The immediate reply now waits for you in Action required.");
     } catch (cause) {
       setSequence((current) => ({ ...current, autoSendReply: previous }));
-      setError(errorMessage(cause));
-    } finally {
-      setBusy("");
-    }
-  };
-
-  // Not versioned either. null = stop; this sequence's own id = repeat it.
-  const changeThenSequence = async (value: string | null) => {
-    setBusy("auto");
-    setError("");
-    setNotice("");
-    const previous = sequence.thenSequenceId ?? null;
-    setSequence((current) => ({ ...current, thenSequenceId: value }));
-    try {
-      await crmFetch(`/sequences/${sequenceId}`, {
-        method: "PATCH",
-        body: JSON.stringify({ thenSequenceId: value }),
-      });
-      setNotice("Saved what happens when the steps run out.");
-    } catch (cause) {
-      setSequence((current) => ({ ...current, thenSequenceId: previous }));
       setError(errorMessage(cause));
     } finally {
       setBusy("");
@@ -493,26 +464,6 @@ export default function CrmSequenceEditor({ sequenceId }: { sequenceId: string }
               <span className="mt-0.5 block text-paragraph-xs text-text-sub-600">The AI-drafted reply is held for 15 minutes, then sent on its own. A person can still stop it with Review before sending during the hold.</span>
             </span>
           </label>
-          <div className="text-paragraph-sm">
-            <span className="mb-1.5 block text-label-xs text-text-sub-600">When the steps run out, continue with:</span>
-            <Select.Root
-              size="small"
-              value={String(sequence.thenSequenceId ?? "none")}
-              disabled={Boolean(busy) || archived}
-              onValueChange={(value) => void changeThenSequence(value === "none" ? null : value)}
-            >
-              <Select.Trigger aria-label="Continue with after the last step" className="w-full sm:max-w-sm">
-                <Select.Value />
-              </Select.Trigger>
-              <Select.Content>
-                <Select.Item value="none">Nothing — stop here</Select.Item>
-                <Select.Item value={sequenceId}>This sequence (repeat)</Select.Item>
-                {allSequences
-                  .filter((row) => String(row.id) !== sequenceId && row.status !== "archived")
-                  .map((row) => <Select.Item key={String(row.id)} value={String(row.id)}>{String(row.name ?? "Unnamed sequence")}</Select.Item>)}
-              </Select.Content>
-            </Select.Root>
-          </div>
           {validationError && <p role="alert" className="text-label-xs text-error-base">{validationError}</p>}
         </FramePanel>
       </Frame>

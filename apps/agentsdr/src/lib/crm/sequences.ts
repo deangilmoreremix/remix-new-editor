@@ -162,6 +162,48 @@ export async function interruptActiveSequenceRunInTransaction(
 }
 
 /**
+ * Ends the record's active and paused runs for good (a move to another
+ * pipeline): their unsent steps are cancelled, their drafts go stale, and
+ * each run is `cancelled`, with a `sequence.cancelled` event.
+ */
+export async function cancelRecordSequenceRunsInTransaction(
+  tx: CrmTransaction,
+  input: { recordId: string; reason: string; contextVersion: number },
+): Promise<CrmSequenceRun[]> {
+  const runs = await tx
+    .select()
+    .from(crmSequenceRuns)
+    .where(and(eq(crmSequenceRuns.crmRecordId, input.recordId), inArray(crmSequenceRuns.status, ["active", "paused"])))
+    .for("update");
+  if (!runs.length) return [];
+  const now = new Date();
+  const record = await lockCrmRecord(tx, input.recordId);
+  const cancelled: CrmSequenceRun[] = [];
+  for (const run of runs) {
+    await cancelUnsentRunWork(tx, run.id, now);
+    const [updated] = await tx
+      .update(crmSequenceRuns)
+      .set({ status: "cancelled", updatedAt: now })
+      .where(eq(crmSequenceRuns.id, run.id))
+      .returning();
+    if (!updated) throw new Error("CRM sequence cancellation did not return a row");
+    cancelled.push(updated);
+    await appendCrmEvent(tx, {
+      personId: record.personId,
+      crmRecordId: record.id,
+      pipelineId: record.pipelineId,
+      eventType: "sequence.cancelled",
+      actorType: "system",
+      fromData: { sequenceRunId: run.id, status: run.status },
+      toData: { sequenceRunId: run.id, status: "cancelled" },
+      meta: { reason: input.reason },
+      contextVersion: input.contextVersion,
+    });
+  }
+  return cancelled;
+}
+
+/**
  * Frees a step run's slot in crm_drafts_step_run_uq (one draft per step) from
  * any draft other than `keepDraftId`. A step reset by pausing used to clear
  * its own `draftId` but leave the stale draft pointing back at it, so the
@@ -562,9 +604,43 @@ async function startThenSequenceInTransaction(
   const [finished] = await tx.select({ thenSequenceId: crmSequences.thenSequenceId }).from(crmSequences)
     .where(and(inOrg(crmSequences), eq(crmSequences.id, input.sequenceId))).limit(1);
   if (!finished?.thenSequenceId) return null;
+  const started = await startSequenceFollowUpsInTransaction(tx, {
+    recordId: record.id,
+    sequenceId: finished.thenSequenceId,
+    conversationId: input.conversationId,
+  });
+  if (!started) return null;
+  await appendCrmEvent(tx, {
+    personId: record.personId,
+    crmRecordId: record.id,
+    pipelineId: record.pipelineId,
+    eventType: "sequence.chained",
+    actorType: "system",
+    fromData: { sequenceId: input.sequenceId, sequenceRunId: input.completedRunId ?? null },
+    toData: { sequenceId: started.run.sequenceId, sequenceRunId: started.run.id, nextActionAt: started.nextActionAt.toISOString() },
+    contextVersion: record.contextVersion,
+  });
+  return started;
+}
+
+/**
+ * Start `sequenceId` for the record from its first follow-up (the reply step
+ * is taken as handled), each step waiting its delay from now. Returns the
+ * new run and when its first step is due, or null when nothing can start: the
+ * record is closed, paused or Do Not Contact, has no reply to anchor on, the
+ * sequence is archived / unpublished, or it has no follow-up that can run (a
+ * self-loop must not spin). The caller writes the record's workflow state.
+ */
+export async function startSequenceFollowUpsInTransaction(
+  tx: CrmTransaction,
+  input: { recordId: string; sequenceId: string; conversationId: string },
+): Promise<{ run: CrmSequenceRun; nextActionAt: Date } | null> {
+  const record = await lockCrmRecord(tx, input.recordId);
+  if (record.workflowState === "closed" || record.workflowState === "paused") return null;
+  if (!record.latestInboundMessageId || !record.subcategoryId || !record.categoryKey) return null;
   const [next] = await tx.select({ id: crmSequences.id, status: crmSequences.status, versionId: crmSequences.latestPublishedVersionId })
     .from(crmSequences)
-    .where(and(inOrg(crmSequences), eq(crmSequences.id, finished.thenSequenceId))).limit(1);
+    .where(and(inOrg(crmSequences), eq(crmSequences.id, input.sequenceId))).limit(1);
   if (!next || next.status !== "active" || !next.versionId) return null;
   if (await isPersonDoNotContact(tx, record.personId)) return null;
   const [conversation] = await tx.select({ id: crmConversations.id, status: crmConversations.status }).from(crmConversations)
@@ -582,20 +658,7 @@ async function startThenSequenceInTransaction(
     actorType: "ai",
   });
   const first = started?.stepRuns[0];
-  // A sequence with no follow-ups, or whose only ones are reminders with no
-  // meeting: the new run (if any) is already over, and nothing chains from
-  // it here — a self-loop must not spin.
   if (!started || !first) return null;
-  await appendCrmEvent(tx, {
-    personId: record.personId,
-    crmRecordId: record.id,
-    pipelineId: record.pipelineId,
-    eventType: "sequence.chained",
-    actorType: "system",
-    fromData: { sequenceId: input.sequenceId, sequenceRunId: input.completedRunId ?? null },
-    toData: { sequenceId: next.id, sequenceRunId: started.run.id, nextActionAt: first.dueAt.toISOString() },
-    contextVersion: record.contextVersion,
-  });
   return { run: started.run, nextActionAt: first.dueAt };
 }
 
@@ -912,6 +975,37 @@ export async function rescheduleMeetingStepsInTransaction(
     .where(and(inOrg(crmSequenceRuns), eq(crmSequenceRuns.crmRecordId, record.id), eq(crmSequenceRuns.status, "active")))
     .limit(1).for("update");
   if (!run) return;
+  if (meetingStartAt) {
+    // The run began before the meeting was known (the reply was moved to
+    // Meeting Booked and its run started, then Cal.com or the calendar
+    // reported the booking): its reminders were skipped for lack of a
+    // meeting. Bring back the ones not yet reached whose time is still
+    // ahead; the run's current step and anything before it stay as they are.
+    const skippedReminders = await tx.select({ stepRun: crmSequenceStepRuns, step: crmSequenceSteps })
+      .from(crmSequenceStepRuns)
+      .innerJoin(crmSequenceSteps, eq(crmSequenceSteps.id, crmSequenceStepRuns.sequenceStepId))
+      .where(and(
+        eq(crmSequenceStepRuns.sequenceRunId, run.id),
+        eq(crmSequenceStepRuns.status, "skipped"),
+        eq(crmSequenceSteps.timing, "before_meeting"),
+        sql`${crmSequenceSteps.position} > ${run.currentStepPosition}`,
+      ))
+      .orderBy(asc(crmSequenceSteps.position))
+      .for("update", { of: crmSequenceStepRuns });
+    const revivedAt = new Date();
+    for (const { stepRun, step } of skippedReminders) {
+      const dueAt = stepDueAt(step, { previousAt: revivedAt, meetingStartAt, now: revivedAt });
+      if (!dueAt) continue;
+      await tx.update(crmSequenceStepRuns).set({
+        status: "scheduled",
+        dueAt,
+        draftId: null,
+        lastError: null,
+        expectedContextVersion: record.contextVersion,
+        updatedAt: revivedAt,
+      }).where(eq(crmSequenceStepRuns.id, stepRun.id));
+    }
+  }
   const pending = await tx.select({ stepRun: crmSequenceStepRuns, step: crmSequenceSteps })
     .from(crmSequenceStepRuns)
     .innerJoin(crmSequenceSteps, eq(crmSequenceSteps.id, crmSequenceStepRuns.sequenceStepId))
@@ -1207,12 +1301,21 @@ export async function listSequences(input: { includeArchived?: boolean }) {
   ]);
   const versionNumber = new Map(versions.map((row) => [row.id, row.version]));
   const stepCount = new Map(stepCounts.map((row) => [row.sequenceVersionId, Number(row.steps)]));
+  const assignedIds = [...new Set(assignments.map((assignment) => assignment.subcategoryId))];
+  const categoryRows = assignedIds.length
+    ? await db.select({ id: crmSubcategories.id, categoryKey: crmSubcategories.categoryKey }).from(crmSubcategories)
+      .where(inArray(crmSubcategories.id, assignedIds))
+    : [];
+  const categoryOfSubcategory = new Map(categoryRows.map((row) => [row.id, row.categoryKey]));
   return sequences.map((sequence) => ({
     ...sequence,
     draftVersion: versionNumber.get(sequence.draftVersionId) ?? null,
     latestPublishedVersion: sequence.latestPublishedVersionId ? versionNumber.get(sequence.latestPublishedVersionId) ?? null : null,
     draftStepCount: stepCount.get(sequence.draftVersionId) ?? 0,
     assignedSubcategoryIds: assignments.filter((assignment) => assignment.sequenceId === sequence.id).map((assignment) => assignment.subcategoryId),
+    assignedCategoryKeys: [...new Set(assignments
+      .filter((assignment) => assignment.sequenceId === sequence.id)
+      .flatMap((assignment) => categoryOfSubcategory.get(assignment.subcategoryId) ?? []))],
   }));
 }
 
@@ -1229,6 +1332,8 @@ export async function getSequence(id: string) {
   return { ...sequence, versions, draftSteps, assignments };
 }
 
+export type CrmSequenceFinishAction = "bring_back" | "close";
+
 export type SequenceUpdateInput = {
   name?: string;
   description?: string | null;
@@ -1238,12 +1343,14 @@ export type SequenceUpdateInput = {
   autoSendReply?: boolean;
   /** What a finished run continues with (itself allowed); null stops. Not versioned. */
   thenSequenceId?: string | null;
+  /** With no thenSequenceId: bring the lead back to Action required, or close it. Ignored when a sequence continues. */
+  finishAction?: CrmSequenceFinishAction;
   steps?: SequenceStepInput[];
 };
 
 export function parseUpdateSequenceInput(value: unknown): SequenceUpdateInput {
   assertObject(value);
-  assertExactKeys(value, ["name", "description", "status", "autoSendFollowUps", "autoSendReply", "thenSequenceId", "steps"]);
+  assertExactKeys(value, ["name", "description", "status", "autoSendFollowUps", "autoSendReply", "thenSequenceId", "finishAction", "steps"]);
   const parsed: SequenceUpdateInput = {};
   if (value.name !== undefined) parsed.name = parseRequiredText(value.name, "name", 160);
   if (value.autoSendFollowUps !== undefined) {
@@ -1260,6 +1367,12 @@ export function parseUpdateSequenceInput(value: unknown): SequenceUpdateInput {
   }
   if (value.thenSequenceId !== undefined) {
     parsed.thenSequenceId = value.thenSequenceId === null ? null : parseUuid(value.thenSequenceId, "thenSequenceId");
+  }
+  if (value.finishAction !== undefined) {
+    if (value.finishAction !== "bring_back" && value.finishAction !== "close") {
+      throw new CrmConfigurationValidationError("finishAction must be bring_back or close");
+    }
+    parsed.finishAction = value.finishAction;
   }
   if (value.description !== undefined) parsed.description = parseOptionalText(value.description, "description", 4_000) ?? null;
   if (value.status !== undefined) parsed.status = configStatus(value.status);
