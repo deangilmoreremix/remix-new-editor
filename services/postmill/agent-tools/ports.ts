@@ -7,9 +7,10 @@
  *                  `/api/pexels/*`, `/api/pixabay/*`). Cookie / Clerk token / service identity is the client's business.
  *   projects    -> `buildFactoryProjects` from bulkVideoFactory.ts, plus the project store used by the personalization studio.
  *   postmill    -> Postmill's own services (campaigns, campaign notes, public posts API with type "draft").
- *   muapi       -> the MuAPI client used for paid generation and for publishing.
+ *   muapi       -> services/postmill/muapi (planner, MuapiGenerationAdapter, discoverAccounts) bound to the acting tenant.
+ *                  Used for plans, paid generation, job status and account listing. NEVER for publishing: there is no publish port.
  */
-import type { ApprovalStore, CreateToolFn, PublishApproval, SpendAuthorization } from './types';
+import type { ApprovalStore, CreateToolFn, SpendAuthorization } from './types';
 import type { HostResolver } from './url-guard';
 
 export interface HttpRequest {
@@ -78,31 +79,6 @@ export interface PostmillPort {
   getDraft(actor: ActorRef, draftId: string): Promise<{ id: string; caption: string; videoUrl?: string; status: string } | null>;
 }
 
-/** What a publish would send, as the host's publish flow sees it. */
-export interface PublishTarget {
-  /** The post id the approval must name (for MuAPI's publish service: `PublishContent.postId`). */
-  postId: string;
-  /** Platforms the enabled destinations cover. */
-  platforms: string[];
-  /** `computeContentHash(content)` from services/postmill/muapi: covers media, copy and destinations. */
-  contentHash: string;
-  status: string;
-  /** Short text for the approval prompt. */
-  caption: string;
-}
-export interface PublishRequest { draftId: string; integrationIds: string[]; idempotencyKey: string }
-/** The one place that can publish. Bound by the host to services/postmill/muapi's PublishService (Publish Now only, no schedules). */
-export interface PublisherPort {
-  /** Builds the publish content for this draft and channels and describes it. Null when the draft is not this customer's. Sends nothing. */
-  describe(actor: ActorRef, req: { draftId: string; integrationIds: string[] }): Promise<PublishTarget | null>;
-  /**
-   * Called only with an approval that passed every check here and was consumed. The host passes it to `PublishService.publishNow`
-   * with trigger source `agent_tool`, which verifies the signature and content hash again. Returns what the flow accepted, not
-   * that the post is live.
-   */
-  submit(actor: ActorRef, req: PublishRequest, approval: PublishApproval): Promise<{ submissionId: string; state: 'submitted' | 'queued' }>;
-}
-
 export interface MuapiGenerationRequest {
   kind: 'image' | 'video' | 'audio';
   model: string;
@@ -119,7 +95,41 @@ export interface MuapiPlan {
   /** Why the plan may not run. Empty = it may (given a SpendAuthorization). */
   blockers: string[];
 }
+/** A batch plan for Hybrid (one shared request) or Full AI (one request per row) mode. Free mode has none: it generates nothing. */
+export interface BatchPlanRequest {
+  mode: 'hybrid' | 'full';
+  rowKeys: string[];
+  shared?: MuapiGenerationRequest;
+  requests?: Array<{ rowKey: string; request: MuapiGenerationRequest }>;
+}
+export interface BatchPlanSummary {
+  planHash: string;
+  mode: 'hybrid' | 'full';
+  rowCount: number;
+  jobCount: number;
+  /** Total in USD when every model has a listed price, otherwise null (never guessed). */
+  totalUsd: number | null;
+  unknownModels: string[];
+  warnings: string[];
+  blockers: string[];
+}
+export interface MuapiJobStatus {
+  jobId: string;
+  status: 'queued' | 'submitting' | 'submitted' | 'succeeded' | 'failed' | 'cancelled' | 'uncertain';
+  failure?: string;
+  /** Result URLs as the provider reported them. The tool strips query strings and fragments before returning them. */
+  outputUrls: string[];
+  estimatedUsd: number | null;
+  updatedAt: string;
+}
+export interface MuapiAccount { id: string; platform: string; name?: string; usable: boolean }
 export interface MuapiPort {
+  /** Builds the plan for a Hybrid or Full AI batch. Pure: sends nothing, spends nothing (host: `buildPlanFromRequest` in host-core). */
+  planBatch(actor: ActorRef, req: BatchPlanRequest): Promise<BatchPlanSummary>;
+  /** One job of THIS tenant. Null when it does not exist or belongs to someone else (host: `MuapiGenerationAdapter.getJob`, tenant-scoped store). */
+  jobStatus(actor: ActorRef, jobId: string): Promise<MuapiJobStatus | null>;
+  /** Accounts the customer connected in MuAPI (host: `discoverAccounts`). Read only: listing never connects, posts or changes anything. */
+  listAccounts(actor: ActorRef): Promise<MuapiAccount[]>;
   /** Builds the plan for exactly this request. Pure: sends nothing, spends nothing. */
   plan(actor: ActorRef, req: MuapiGenerationRequest): Promise<MuapiPlan>;
   /**
@@ -135,6 +145,8 @@ export interface EntitlementsPort {
   check(actor: ActorRef, feature: string): Promise<{ allowed: boolean; reason?: string }>;
 }
 
+export const DEFAULT_MAX_SPEND_USD_PER_CALL = 5;
+
 export const FEATURES = {
   businessProfiles: 'smartvideo.business_profiles',
   stockSearch: 'smartvideo.stock_search',
@@ -142,7 +154,6 @@ export const FEATURES = {
   postmillPlanning: 'smartvideo.postmill_planning',
   postmillDraft: 'smartvideo.postmill_draft',
   muapiGeneration: 'smartvideo.muapi_generation',
-  publish: 'smartvideo.publish',
 } as const;
 
 export interface SmartVideoToolDeps {
@@ -154,10 +165,9 @@ export interface SmartVideoToolDeps {
   smartvideoFor(actor: ActorRef): SmartVideoHttp;
   projects: ProjectsPort;
   postmill: PostmillPort;
-  publisher: PublisherPort;
   muapi: MuapiPort;
   entitlements: EntitlementsPort;
-  /** Required for paid and publish tools. Without it those tools refuse (fail closed). */
+  /** Required for paid tools. Without it they refuse (fail closed). */
   approvals?: ApprovalStore;
   /** Real `createTool` from `@mastra/core/tools`. Defaults to a local stand-in with the same shape. */
   createTool?: CreateToolFn;
@@ -167,6 +177,11 @@ export interface SmartVideoToolDeps {
   verifyCompletedVideo?(actor: ActorRef, videoUrl: string): Promise<boolean>;
   /** Upstream `checkAuth` (chat/auth.context.ts): fills request context from the MCP / copilot auth layer. Called first on every run. */
   checkAuth?(inputData: unknown, context: unknown): void;
+  /**
+   * Hard ceiling in USD for ONE paid call, whatever a person authorized and whatever the plan quotes. Default `DEFAULT_MAX_SPEND_USD_PER_CALL`.
+   * A quote above it, or an authorization larger than it, is refused.
+   */
+  maxSpendUsdPerCall?: number;
   now?: () => number;
   /** Receives one record per tool call (tool, class, outcome). No arguments, no content. */
   audit?(entry: AuditEntry): void;

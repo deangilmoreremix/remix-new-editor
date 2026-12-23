@@ -708,14 +708,56 @@
         ],
         "tests": [
           "services/postmill/agent-tools/test/permissions.test.ts",
-          "services/postmill/agent-tools/test/publish.test.ts",
+          "services/postmill/agent-tools/test/bundle.test.ts",
           "services/postmill/hook/test/hook-patch.test.mjs"
         ],
         "evidence": [
           "docs/postmill/AGENT_TOOLS_HOOK.md",
           "docs/postmill/evidence/v2-b2a/README.md"
         ],
-        "note": "14 tools behind a permission layer, unit-level. Hook (patch 0003) re-ported onto upstream v2.0.0 (slice B2a): off by default; fail-closed policy registration (read/write/paid + RBAC permission, publishing class and missing policy are load errors); firewall + comms gate + approval parking; vitest in the patched tree (36 hook specs, src/chat 641 tests), nest build, booted AppModule and live /mcp over HTTP with a MOCK module, local throwaway Postgres/Redis. Not run: the real SmartVideo tools module/composition root (host side; the bundle still lacks policies and includes a publish tool, so the hook would refuse it), a browser or approval card, a chat app, an LLM, Inngest."
+        "note": "Guarded tool layer, unit-level; the 16-tool bundle that now conforms to the hook is tracked in PM-SV-agent-tools-bundle. Hook (patch 0003) re-ported onto upstream v2.0.0 (slice B2a): off by default; fail-closed policy registration (read/write/paid + RBAC permission, publishing class and missing policy are load errors); firewall + comms gate + approval parking; vitest in the patched tree (36 hook specs, src/chat 641 tests), nest build, booted AppModule and live /mcp over HTTP with a MOCK module, local throwaway Postgres/Redis. Not run: the host composition root with real adapters, a browser or approval card, a chat app, an LLM, Inngest."
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-SV-agent-tools-bundle",
+      "title": "SmartVideo agent-tool bundle conforms to the Postmill hook: 16 tools with policies, no publishing tool, paid tools approval- and budget-gated",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "integration-tested",
+        "verifiedWith": "the real patched Postmill backend (patches 0001 to 0015, built) booted on a local throwaway Postgres 16 and Redis with SMARTVIDEO_AGENT_TOOLS_MODULE pointing at the bundled tools over STUB adapters: /mcp tools/list over HTTP with an owner and a viewer API key, and the real LoadToolsService chain with the real comms gate (park, approve, claim by organization, run once). SIMULATED or absent: every adapter (stubs, no SmartVideo route, MuAPI, Clerk or Postmill service was called), the host's approval UI that mints a SpendAuthorization, any LLM, any browser or chat app",
+        "note": "Hook-seam integration only. The tools are not connected to any live service: the host composition root is not written (needs the customer's Clerk session and MuAPI key; steps in AGENT_TOOLS_HOOK.md). In the patched backend a paid tool stays blocked after upstream's approval until a patch lets the host place the SpendAuthorization in the approve route's request context. Not connected for lack of a tested adapter: starting Lead Finder or Scrapling runs, a server-side render job, Video Pages / Puck / Outreach links. No tool publishes or schedules; publishing stays in the explicit-approval flow.",
+        "targets": [
+          {
+            "file": "services/postmill/agent-tools/registry.ts",
+            "symbol": "SMARTVIDEO_HOOK_POLICIES"
+          },
+          {
+            "file": "services/postmill/agent-tools/tools/generation.ts",
+            "symbol": "smartvideoBulkGenerationPlan"
+          },
+          {
+            "file": "services/postmill/agent-tools/permissions.ts",
+            "symbol": "budget_cap_exceeded"
+          }
+        ],
+        "tests": [
+          "services/postmill/agent-tools/test/bundle.test.ts",
+          "services/postmill/agent-tools/test/permissions.test.ts",
+          "services/postmill/agent-tools/test/registry.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/AGENT_TOOLS_HOOK.md",
+          "docs/postmill/evidence/v2-agent-tools-bundle/README.md",
+          "docs/postmill/evidence/v2-agent-tools-bundle/data/mcp-probe.json",
+          "docs/postmill/evidence/v2-agent-tools-bundle/data/gate-proof.json",
+          "docs/postmill/evidence/v2-agent-tools-bundle/data/mcp-stub-adapter-calls.log"
+        ]
       },
       "remix": {
         "status": "not-started"
@@ -900,14 +942,20 @@
         "status": "unit-tested",
         "targets": [
           {
-            "file": "services/postmill/agent-tools/tools/publish.ts",
-            "symbol": "smartvideoPostmillPublish"
+            "file": "services/postmill/muapi/src/publish/approval.ts",
+            "symbol": "assertValidApproval"
+          },
+          {
+            "file": "services/postmill/agent-tools/registry.ts",
+            "symbol": "createSmartVideoToolBundle"
           }
         ],
         "tests": [
-          "services/postmill/agent-tools/test/publish.test.ts"
+          "services/postmill/muapi/test/publishApproval.test.ts",
+          "services/postmill/muapi/test/publishService.test.ts",
+          "services/postmill/agent-tools/test/bundle.test.ts"
         ],
-        "note": "Agent publish tool returns approval_required without a trusted PublishApproval; no schedule arg. Backend/SDK/MCP enforcement beyond the agent tool is not verified."
+        "note": "Since 2026-12-23 the agent has NO publish tool (smartvideoPostmillPublish was removed and the bundle cannot declare a publishing class; the hook rejects one too). MuAPI's publish service verifies the signed Publish Now approval. Backend/SDK/MCP enforcement beyond these unit tests is not verified."
       },
       "remix": {
         "status": "not-started"

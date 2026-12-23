@@ -24,8 +24,8 @@ describe('registration (upstream shape)', () => {
     const deps = makeDeps();
     const merged = registerSmartVideoTools({ integrationList: { id: 'integrationList' } }, deps);
     expect(Object.keys(merged)).toContain('integrationList');
-    expect(Object.keys(merged)).toContain('smartvideoPostmillPublish');
-    expect(() => registerSmartVideoTools({ smartvideoPostmillPublish: {} }, deps)).toThrow(/already registered/);
+    expect(Object.keys(merged)).toContain('smartvideoMuapiGenerate');
+    expect(() => registerSmartVideoTools({ smartvideoMuapiGenerate: {} }, deps)).toThrow(/already registered/);
   });
   it('refuses to build with a missing dependency', () => {
     const { entitlements: _e, ...rest } = makeDeps();
@@ -54,14 +54,14 @@ describe('registration (upstream shape)', () => {
     expect(all.sort()).toEqual([...SMARTVIDEO_TOOL_NAMES].sort());
     expect(new Set(all).size).toBe(all.length);
     for (const n of all) expect(tools[n]).toBeDefined();
-    expect(SMARTVIDEO_SPECIALIST_ASSIGNMENT.ops).toContain('smartvideoPostmillPublish');
+    expect([...SMARTVIDEO_SPECIALIST_ASSIGNMENT.media, ...SMARTVIDEO_SPECIALIST_ASSIGNMENT.ops].join(' ')).not.toMatch(/ublish\b/);
   });
   it('injects the real createTool when given one, and still guards through it', async () => {
     const seen: string[] = [];
     const createTool = (d: any) => { seen.push(d.id); return { ...d, viaMastra: true }; };
     const t = buildSmartVideoTools({ ...makeDeps(), createTool } as any);
     expect(seen).toHaveLength(SMARTVIDEO_TOOL_NAMES.length);
-    expect((t.smartvideoPostmillPublish as any).viaMastra).toBe(true);
-    expect(await t.smartvideoPostmillPublish.execute(VALID_ARGS.smartvideoPostmillPublish, ctx({ omit: ['user'] }))).toMatchObject({ status: 'refused' });
+    expect((t.smartvideoMuapiGenerate as any).viaMastra).toBe(true);
+    expect(await t.smartvideoMuapiGenerate.execute(VALID_ARGS.smartvideoMuapiGenerate, ctx({ omit: ['user'] }))).toMatchObject({ status: 'refused' });
   });
 });

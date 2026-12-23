@@ -9,7 +9,7 @@ const isoDate = z.string().datetime({ offset: true });
 export const createPostmillDraft = defineSpec({
   name: 'smartvideoPostmillDraftCreate',
   title: 'Create Postmill Draft From Video',
-  description: 'Create a Postmill DRAFT post from a video that already exists (a finished export hosted at a public https URL). A draft has no schedule and is never sent anywhere; it only appears in the customer\'s Postmill drafts. This tool does not render or upload-and-publish anything. To publish, the person must approve Publish Now separately (smartvideoPostmillPublish).',
+  description: 'Create a Postmill DRAFT post from a video that already exists (a finished export hosted at a public https URL). A draft has no schedule and is never sent anywhere; it only appears in the customer\'s Postmill drafts. This tool does not render or upload-and-publish anything. There is no tool that publishes: the person publishes themselves with Publish Now in the app, after reviewing the exact post. Calendar dates are planning only.',
   sideEffect: 'write',
   feature: FEATURES.postmillDraft,
   input: z.object({

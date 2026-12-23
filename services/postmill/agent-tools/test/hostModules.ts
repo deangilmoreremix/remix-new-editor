@@ -29,11 +29,6 @@ export const openverseAudioFixture = fixture('openverse-audio');
 
 // The sibling MuAPI module (services/postmill/muapi), when it is present next to this folder. Used only to prove the approval
 // documents the tools accept are the ones that module mints and validates.
-const muapi = import.meta.glob('../../muapi/src/{spend,publish/approval}.ts', { eager: true }) as Record<string, any>;
+const muapi = import.meta.glob('../../muapi/src/spend.ts', { eager: true }) as Record<string, any>;
 const m = (name: string) => Object.entries(muapi).find(([p]) => p.endsWith(`/${name}.ts`))?.[1];
 export const muapiSpend = m('spend') as undefined | { validateSpendAuthorization: (auth: any, plan: any, nowMs: number) => string[] };
-export const muapiApproval = m('approval') as undefined | {
-  computeContentHash: (c: any) => string;
-  createPublishNowApproval: (c: any, who: { approvedBy: string; nowMs: number; ttlMs?: number; signature?: string }) => any;
-  assertValidApproval: (a: any, c: any, t: { source: string }, o: { nowMs: number; verifyApproval?: (a: any) => boolean | Promise<boolean> }) => Promise<void>;
-};
