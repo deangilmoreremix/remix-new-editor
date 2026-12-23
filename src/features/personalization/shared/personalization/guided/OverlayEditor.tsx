@@ -1014,7 +1014,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                           ? box.lines.map((line, i) => <div key={i} style={{ whiteSpace: 'nowrap' }}>{line || '\u00A0'}</div>)
                           : strokeUnits
                             ? text.trim().split(/\s+/).filter(Boolean).map((word, i) => (
-                                <React.Fragment key={i}>{i > 0 ? ' ' : null}<span style={{ display: 'inline-block', position: 'relative' }}>{stroke ? stroke(word) : null}{word}</span></React.Fragment>
+                                <React.Fragment key={i}>{i > 0 ? ' ' : null}<span style={hasMixedDirection(text) ? { position: 'relative' } : { display: 'inline-block', position: 'relative' }}>{stroke ? stroke(word) : null}{word}</span></React.Fragment>
                               ))
                             : decorative ? text : text
                       return (
@@ -1022,7 +1022,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                           {strokeRows && layer.typography && box.lines ? (
                             <OutlineStrokeUnderlay typography={layer.typography} fontSizePx={box.fontSize} widthPx={box.width} hostStyle={stageStyle} lines={box.lines} rtl={isRtlText(text)} defaultShadow={TEXT_SHADOW}>{rows(true)}</OutlineStrokeUnderlay>
                           ) : strokeUnits && layer.typography ? (
-                            <OutlineStrokeUnderlay units typography={layer.typography} fontSizePx={box.fontSize} widthPx={box.width} hostStyle={stageStyle} rtl={isRtlText(text)} defaultShadow={TEXT_SHADOW}>{(stroke) => rows(true, stroke)}</OutlineStrokeUnderlay>
+                            <OutlineStrokeUnderlay units mixed={hasMixedDirection(text)} typography={layer.typography} fontSizePx={box.fontSize} widthPx={box.width} hostStyle={stageStyle} rtl={isRtlText(text)} defaultShadow={TEXT_SHADOW}>{(stroke) => rows(true, stroke)}</OutlineStrokeUnderlay>
                           ) : !repeatsName && layer.typography && needsOutlineUnderlay(layer.typography) ? (
                             <div aria-hidden="true" data-testid="text-outline-underlay" style={{ position: 'absolute', left: 0, top: 0, width: '100%', pointerEvents: 'none' }}>
                               <div style={{ ...stageStyle, ...(outlineUnderlayCss(layer.typography, box.fontSize) as React.CSSProperties) }}>{rows(true)}</div>

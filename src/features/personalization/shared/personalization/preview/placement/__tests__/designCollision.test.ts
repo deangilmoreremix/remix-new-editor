@@ -86,21 +86,55 @@ describe('measureStageItems (DOM)', () => {
       })
       return measureStageItems(stage, 1920, 1080)
     }
-    expect(build('1')).toEqual([]) // opaque card: the design's text beneath is not visible, the card's own text is not a layer
+    expect(build('1')).toEqual([]) // opaque card: the design's text beneath is not visible, the card's pieces are no ghost
     vi.restoreAllMocks()
+    expect(build('0.5').map((i) => i.text)).toEqual(['Offer', 'Call us']) // cross-dissolve: beneath still shows at 50%, and the card's piece at 50%
     vi.restoreAllMocks()
-    expect(build('0.5').map((i) => i.text)).toEqual(['Offer']) // cross-dissolve: beneath still shows at 50%
+    expect(build('0.6').map((i) => i.text)).toEqual(['Offer', 'Call us'])
     vi.restoreAllMocks()
-    expect(build('0.6').map((i) => i.text)).toEqual(['Offer']) // 40% visible: still counted
+    const at07 = build('0.7')
+    expect(at07.map((i) => [i.text, Math.round((i.visibility ?? 0) * 100), Boolean(i.endCard)])).toEqual([['Offer', 30, false], ['Call us', 70, true]]) // beneath at 30%: measured only for the joint rule
     vi.restoreAllMocks()
-    expect(build('0.7')).toEqual([]) // 30% visible: not counted (was measured as fully visible until the card reached 90%)
+    expect(build('0.85').map((i) => i.text)).toEqual(['Call us']) // beneath is down to 15%: gone
+    // the design text beneath and the ordinary pairs still need MIN_VISIBLE; a design's own text under the card is never a card collision
     vi.restoreAllMocks()
-    expect(build('0.85')).toEqual([])
+    expect(findDesignCollisions(build('0.5'))).toEqual([])
+  })
+})
+
+describe('end card cross-dissolve correction (joint visibility)', () => {
+  const rc = (l: number, t: number, r: number, b: number) => ({ left: l, top: t, right: r, bottom: b })
+  const layerText = (vis: number): MeasuredItem => ({ kind: 'overlay-text', owner: '', nodeId: 1, text: 'Headline words', rects: [rc(100, 100, 500, 160)], visibility: vis })
+  const cardPiece = (vis: number): MeasuredItem => ({ kind: 'overlay-text', owner: '', nodeId: 2, text: 'Call us today', rects: [rc(120, 110, 480, 170)], visibility: vis, endCard: true })
+  it('counts a customer layer under a card piece once BOTH are at least JOINT_VISIBLE seen', () => {
+    expect(findDesignCollisions([layerText(0.5), cardPiece(0.5)])).toHaveLength(1)
+    expect(findDesignCollisions([layerText(0.31), cardPiece(0.31)])).toHaveLength(1)
+    expect(findDesignCollisions([layerText(0.5), cardPiece(0.2)])).toEqual([]) // the card piece is still faint
+    expect(findDesignCollisions([layerText(0.2), cardPiece(0.8)])).toEqual([]) // the layer is nearly covered
+  })
+  it('is not counted for a design\'s own text, for two card pieces, or when the lines do not overlap', () => {
+    expect(findDesignCollisions([{ ...layerText(0.5), kind: 'design-text', owner: 'lt' }, cardPiece(0.5)])).toEqual([])
+    expect(findDesignCollisions([{ ...cardPiece(0.5), nodeId: 3 }, cardPiece(0.5)])).toEqual([])
+    expect(findDesignCollisions([layerText(0.5), { ...cardPiece(0.5), rects: [rc(100, 400, 500, 460)] }])).toEqual([])
+  })
+  it('ordinary pairs below MIN_VISIBLE are still ignored', () => {
+    const a: MeasuredItem = { kind: 'design-text', owner: 'lt', nodeId: 1, text: 'Offer today', rects: [rc(0, 0, 200, 60)], visibility: 0.35 }
+    const b: MeasuredItem = { kind: 'overlay-text', owner: '', nodeId: 2, text: 'Headline', rects: [rc(0, 0, 200, 60)], visibility: 1 }
+    expect(findDesignCollisions([a, b])).toEqual([])
+    expect(findDesignCollisions([{ ...a, visibility: 0.5 }, b])).toHaveLength(1)
+  })
+  it('the issue names the end card, carries the layer and its planned move', () => {
+    const c = findDesignCollisions([layerText(0.5), cardPiece(0.5)])
+    const move = { dx: 0, dy: -120 } as never
+    const issues = designCollisionIssues(c, { layerIdForText: () => 'L1', planFor: () => move })
+    expect(issues).toHaveLength(1)
+    expect(issues[0]).toMatchObject({ code: 'design-collision', layerId: 'L1', fixable: false, move })
+    expect(issues[0].message).toContain('end card fades in')
   })
 })
 
 describe('end card cross-dissolve', () => {
-  it('no frame shows something beneath the card AND one of the card\'s own pieces at the visibility the detector counts (so the card\'s pieces need no measuring)', async () => {
+  it('the joint visibility of a beneath item and a card piece peaks at 0.394: below MIN_VISIBLE, above JOINT_VISIBLE, which is why the card pieces are measured against JOINT_VISIBLE', async () => {
     const { interpolate, Easing } = await import('remotion')
     const { itemEntrance } = await import('../../motion')
     const { MIN_VISIBLE } = await import('../designCollision')
@@ -109,7 +143,9 @@ describe('end card cross-dissolve', () => {
       const fade = interpolate(f, [0, 15], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic) })
       for (let i = 0; i < 4; i++) peak = Math.max(peak, Math.min(1 - fade, fade * itemEntrance(i, f, 30, 0).opacity))
     }
+    const { JOINT_VISIBLE } = await import('../designCollision')
     expect(peak).toBeLessThan(MIN_VISIBLE)
+    expect(peak).toBeGreaterThan(JOINT_VISIBLE)
     expect(peak).toBeGreaterThan(0.38) // the measured peak is 0.394 at the 4th frame
   })
 })

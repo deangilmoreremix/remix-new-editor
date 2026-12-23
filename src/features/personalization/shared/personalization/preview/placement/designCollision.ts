@@ -25,6 +25,10 @@ export interface MeasuredItem {
   nodeId: number
   text: string
   rects: MeasuredRect[]
+  /** A piece of the branded end card, measured only while the card is fading in (the cross-dissolve): it ghosts over what lies beneath it. */
+  endCard?: boolean
+  /** How visible it is on screen at the moment it was measured, 0..1 (own opacity, times what the end card lets through for things beneath it). */
+  visibility?: number
 }
 
 export interface DesignCollision {
@@ -64,6 +68,27 @@ export function findDesignCollisions(items: readonly MeasuredItem[], ratio = DES
     for (let j = i + 1; j < items.length; j++) {
       const a = items[i]
       const b = items[j]
+      // The end card's cross-dissolve: a piece of the card against what lies beneath it. Both are partly seen at once, so the pair counts when BOTH are
+      // at least JOINT_VISIBLE visible (the same moment); the beneath item is a customer's own text or picture (a layer that can be moved).
+      if (a.endCard || b.endCard) {
+        if (a.endCard && b.endCard) continue
+        const beneath = a.endCard ? b : a
+        const piece = a.endCard ? a : b
+        // Only what the customer placed is judged: a design's own text cannot be moved to clear the card, and the ghost lasts a few frames.
+        if (beneath.owner) continue
+        if (Math.min(beneath.visibility ?? 1, piece.visibility ?? 1) < JOINT_VISIBLE) continue
+        let jbest = 0
+        for (const ra of beneath.rects) {
+          for (const rb of piece.rects) {
+            const o = overlap(beneath.kind === 'picture' ? ra : trimmed(ra), piece.kind === 'picture' ? rb : trimmed(rb))
+            if (o.w >= MIN_OVERLAP_PX && o.h >= MIN_OVERLAP_PX && o.ratio > jbest) jbest = o.ratio
+          }
+        }
+        if (jbest >= ratio) out.push({ designId: beneath.owner, a: beneath, b: piece, ratio: jbest })
+        continue
+      }
+      // Faded-out things (under MIN_VISIBLE) are not judged against each other.
+      if ((a.visibility ?? 1) < MIN_VISIBLE || (b.visibility ?? 1) < MIN_VISIBLE) continue
       // Only text a design drew can collide here: with other text (a design's or an ordinary layer's) or with an ordinary picture such as the logo.
       // A design's own pictures sit behind its own text on purpose and are not judged.
       if (a.kind !== 'design-text' && b.kind !== 'design-text') continue
@@ -112,6 +137,23 @@ export function designCollisionIssues(
     seen.add(key)
     const name = options.designName?.(c.designId) ?? c.designId
     const desc = (m: MeasuredItem) => (m.kind === 'picture' ? 'a picture' : `“${clip(m.text)}”`)
+    const cardPiece = c.a.endCard ? c.a : c.b.endCard ? c.b : undefined
+    if (cardPiece) {
+      // Cross-dissolve: the card's piece against what is beneath it. A customer's layer can be moved clear; a design's own text cannot.
+      const beneath = cardPiece === c.a ? c.b : c.a
+      const layerId = !beneath.owner ? options.layerIdForText?.(beneath.text, beneath) : undefined
+      const move = layerId ? options.planFor?.(c, layerId) ?? undefined : undefined
+      issues.push({
+        code: 'design-collision',
+        severity: 'adjust',
+        ...(layerId ? { layerId } : {}),
+        ...(typeof options.atSeconds === 'number' ? { tStart: options.atSeconds, tEnd: options.atSeconds } : {}),
+        fixable: false,
+        ...(move ? { move } : {}),
+        message: `While the end card fades in, ${desc(beneath)} still shows through ${desc(cardPiece)} (${Math.round(c.ratio * 100)}% of the smaller line, both at least ${Math.round(JOINT_VISIBLE * 100)}% visible). ${layerId ? 'Move your layer away from the end card text, or shorten it.' : 'Move it away from the end card text, or shorten it.'}`,
+      })
+      continue
+    }
     const other = c.a.owner ? c.b : c.a
     const own = c.a.owner ? c.a : c.b
     const sameDesign = c.a.owner && c.a.owner === c.b.owner
@@ -137,6 +179,10 @@ export function designCollisionIssues(
 const DESIGN_ATTR = 'data-remotion-design-id'
 /** Anything less visible than this (own opacity, times what the end card still lets through) is not counted. */
 export const MIN_VISIBLE = 0.4
+/** During the end card's fade-in, a piece of the card and a thing beneath it count as colliding when BOTH are at least this visible at the same moment. */
+export const JOINT_VISIBLE = 0.3
+/** Above this card opacity the card is the opaque cover again: nothing beneath is seen, so no card piece is measured as a ghost. */
+const CARD_SETTLED = 0.9
 
 function effectiveOpacity(node: Element, stop: Element): number {
   let o = 1
@@ -168,30 +214,35 @@ export function measureStageItems(stage: HTMLElement, compWidth: number, compHei
   // (MIN_VISIBLE) applies to what is really on screen at that time, not a fixed "covered at 90%" switch: at card 0.5 a beneath item shows at 50%, at 0.7 at 30% (not counted).
   const card = stage.querySelector('[data-pz-end-card]')
   const cardOpacity = card ? effectiveOpacity(card, stage) : 0
-  // The card's own pieces are the closing scene's, not a customer layer or a design (nothing there can be moved to clear a design drawn beneath the card), so they are not measured either.
-  const visibility = (el: Element): number => (card !== null && card.contains(el) ? 0 : effectiveOpacity(el, stage) * (1 - cardOpacity))
+  // The card's own pieces are the closing scene's: they are measured only while the card dissolves in, and only as the fixed side of a collision (see JOINT_VISIBLE).
+  const inCard = (el: Element): boolean => card !== null && card.contains(el)
+  // The cross-dissolve window: the card (and its pieces) are measured only while it is neither absent nor settled.
+  const dissolving = card !== null && cardOpacity > 0.02 && cardOpacity < CARD_SETTLED
+  // Everything is measured down to JOINT_VISIBLE and tagged with how visible it is; findDesignCollisions applies the stricter limit to ordinary pairs.
+  const seenAt = (el: Element): number => (inCard(el) ? (dissolving ? effectiveOpacity(el, stage) : 0) : effectiveOpacity(el, stage) * (1 - cardOpacity))
+  const keep = (el: Element): boolean => { const v = seenAt(el); return inCard(el) ? v >= JOINT_VISIBLE : v >= (dissolving ? JOINT_VISIBLE : MIN_VISIBLE) }
   const ownerOf = (el: Element | null): string => el?.closest(`[${DESIGN_ATTR}]`)?.getAttribute(DESIGN_ATTR) ?? ''
   const walker = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT)
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const text = (n.textContent ?? '').trim()
     const parent = n.parentElement
     if (!text || !parent || parent.closest('[aria-label^="Move "]') || parent.closest('script,style')) continue
-    if (visibility(parent) < MIN_VISIBLE) continue
+    if (!keep(parent)) continue
     const range = document.createRange()
     range.selectNodeContents(n)
     if (typeof range.getClientRects !== 'function') continue // an environment without layout (no measuring possible)
     const rects = [...range.getClientRects()].filter((r) => r.width > 1 && r.height > 1).map(rel)
     if (!rects.length) continue
     const owner = ownerOf(parent)
-    items.push({ kind: owner ? 'design-text' : 'overlay-text', owner, nodeId: nodeId++, text, rects })
+    items.push({ kind: owner ? 'design-text' : 'overlay-text', owner, nodeId: nodeId++, text, rects, visibility: seenAt(parent), ...(inCard(parent) ? { endCard: true } : {}) })
   }
   for (const img of stage.querySelectorAll('img')) {
-    if (img.closest('[aria-label^="Move "]') || visibility(img) < MIN_VISIBLE) continue
+    if (img.closest('[aria-label^="Move "]') || !keep(img)) continue
     const r = rel(img.getBoundingClientRect())
     const w = r.right - r.left
     const h = r.bottom - r.top
     if (w < 8 || h < 8 || (w * h) / (compWidth * compHeight) > 0.6) continue // the footage / a full-frame backdrop
-    items.push({ kind: 'picture', owner: ownerOf(img), nodeId: nodeId++, text: img.getAttribute('alt') ?? '', rects: [r] })
+    items.push({ kind: 'picture', owner: ownerOf(img), nodeId: nodeId++, text: img.getAttribute('alt') ?? '', rects: [r], visibility: seenAt(img), ...(inCard(img) ? { endCard: true } : {}) })
   }
   return items
 }

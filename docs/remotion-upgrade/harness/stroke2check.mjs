@@ -52,6 +52,13 @@ const cases = [
   ...head('mixed-stag-line', [E, S], { animation: 'fade', motion: { stagger: 'line', staggerFrames: 8 }, typography: { outline: RED } }, MIX_LT),
   ...head('mixed-just', [S], { textAlign: 'justify', x: 0.5, scale: 0.05, typography: { outline: RED } }, MIX_JUST),
   ...head('mixed-just-ar', [S], { textAlign: 'justify', scale: 0.05, typography: { outline: RED } }, MIX_JUST_AR),
+  ...head('mixed-lift-char', [E, 12, S], { animation: 'slide-up', motion: { stagger: 'char', staggerFrames: 2 }, typography: { outline: RED } }, MIX_AR),
+  ...head('mixed-lift-line', [E, 12, S], { animation: 'slide-up', motion: { stagger: 'line', staggerFrames: 8 }, typography: { outline: RED } }, MIX_LT),
+  ...head('mixed-lift-word2', [12], { animation: 'slide-up', motion: { stagger: 'word', staggerFrames: 4 }, typography: { outline: RED } }, MIX_AR),
+  ...head('mixed-just-word', [E, 12, S], { animation: 'slide-up', textAlign: 'justify', x: 0.5, scale: 0.05, typography: { outline: RED } }, MIX_JUST_AR),
+  ...head('mixed-just-stag', [E, 12, S], { animation: 'slide-up', motion: { stagger: 'word', staggerFrames: 3 }, textAlign: 'justify', x: 0.5, scale: 0.05, typography: { outline: RED } }, MIX_JUST),
+  ...head('mixed-just-grad', [S], { textAlign: 'justify', x: 0.5, scale: 0.05, typography: { gradient: GRAD, outline: RED } }, MIX_JUST_AR),
+  ...head('mixed-just-shadow', [S], { textAlign: 'justify', x: 0.5, scale: 0.05, typography: { outline: RED, shadow: { color: '#00ff00', distance: 0.08, softness: 0.05 } } }, MIX_JUST),
   ...head('static-ref', [S], { typography: { outline: RED } }, SHARP),
   ...head('justify', [S], { textAlign: 'justify', x: 0.5, scale: 0.05, typography: { outline: RED } }, JUST),
   ...head('justify-ar', [S], { textAlign: 'justify', scale: 0.05, typography: { outline: RED } }, AR + ' ' + AR),
@@ -64,7 +71,7 @@ const todo = filter ? cases.filter((c) => c.id.includes(filter)) : cases
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? undefined })
 const page = await browser.newPage({ viewport: { width: 1000, height: 1200 }, deviceScaleFactor: 1 })
 page.on('pageerror', (e) => console.log('pageerror', e.message))
-await page.goto(`http://localhost:${process.env.PORT ?? 5344}/`, { waitUntil: 'networkidle' })
+await page.goto(`http://localhost:${process.env.PORT ?? 5344}${process.env.BASEPATH ?? "/"}`, { waitUntil: 'networkidle' })
 await page.waitForFunction(() => window.__ready === true)
 const report = []
 for (const c of todo) {

@@ -98,7 +98,7 @@ export function useDesignCollisions(settings: PersonalizationPreviewSettings, br
       }
       return best?.id
     }
-    const layerIdOf = (item: MeasuredItem): string | undefined => item.kind === 'picture' ? pictureLayer(item) : layerOf(item)?.layer.id
+    const layerIdOf = (item: MeasuredItem): string | undefined => item.endCard ? undefined : item.kind === 'picture' ? pictureLayer(item) : layerOf(item)?.layer.id
     // The layers colliding with a design, and every measured item of each; their moves are planned together (an end card is a stack).
     const colliding = new Set<string>()
     for (const e of entries) {

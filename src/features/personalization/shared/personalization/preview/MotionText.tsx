@@ -44,7 +44,9 @@ export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, 
       if (u.space) return <React.Fragment key={i}>{u.text}</React.Fragment>
       const m = unitMotion(u.index, plan.count, frame, startFrame, fps, motion, animation, fontSizePx, mode)
       const transform = m.translateX || m.translateY ? `translate(${m.translateX}px, ${m.translateY}px)` : undefined
-      if (plain) return <span key={i} data-testid={decorative ? undefined : 'motion-unit'} style={{ opacity: m.opacity, whiteSpace: 'pre' }}>{u.text}</span>
+      // Mixed text: a plain inline span (no atomic box, so the bidi order is kept). It fades and lifts with `top` (a relative offset moves it without
+      // a transform, which an inline box cannot take); blur and sideways travel are not drawn on it.
+      if (plain) return <span key={i} data-testid={decorative ? undefined : 'motion-unit'} style={{ opacity: m.opacity, whiteSpace: 'pre', ...(Math.abs(m.translateY) >= 0.01 ? { position: 'relative' as const, top: Math.round(m.translateY * 100) / 100 } : stroke ? { position: 'relative' as const } : {}) }}>{stroke ? stroke(u.text) : null}{u.text}</span>
       const gradient = unitGradient && !decorative && rows ? unitGradient(rowIndex, u.text, prefix, row) : null
       return (
         <span

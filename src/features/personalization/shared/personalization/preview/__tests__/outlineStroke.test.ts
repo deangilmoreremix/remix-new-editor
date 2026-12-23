@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { OutlineStrokeUnderlay, StrokedCtaLabel, strokeUnderlayEligible, strokeUnitEligible } from '../OutlineStrokeUnderlay'
+import { OutlineStrokeUnderlay, StrokedCtaLabel, liftShift, strokeUnderlayEligible, strokeUnitEligible } from '../OutlineStrokeUnderlay'
+import { MotionText } from '../MotionText'
 import { strokeUnderlayShadowFilter, typographyCss } from '../textTypography'
 
 const ok = { typography: { outline: { color: '#ff0000', width: 0.08 } }, lines: ['A line'], align: 'center', rtl: false, mixed: false, wordMode: false, unitMode: false }
@@ -29,12 +30,38 @@ describe('true-stroke outline: mixed-direction text', () => {
     expect(strokeUnderlayEligible({ ...ok, mixed: true, rtl: true })).toBe(true)
     expect(strokeUnderlayEligible({ ...ok, mixed: true, rtl: false, wordMode: true })).toBe(true)
   })
-  it('strokes character / word / line stagger as one svg text with per-unit tspans; justified stays on the ring, and mixed text is never stroked per word box', () => {
+  it('strokes character / word / line stagger as one svg text with per-unit tspans; JUSTIFIED mixed text is stroked per word in plain inline spans (never in an atomic box)', () => {
     expect(strokeUnderlayEligible({ ...ok, mixed: true, unitMode: true })).toBe(true)
     expect(strokeUnderlayEligible({ ...ok, mixed: false, unitMode: true })).toBe(false)
     expect(strokeUnderlayEligible({ ...ok, mixed: true, unitMode: true, align: 'justify' })).toBe(false)
     expect(strokeUnderlayEligible({ ...ok, mixed: true, align: 'justify' })).toBe(false)
     expect(strokeUnitEligible({ ...ok, mixed: true, wordMode: true })).toBe(false)
+    expect(strokeUnitEligible({ ...ok, mixed: true, align: 'justify', lines: null })).toBe(true)
+    expect(strokeUnitEligible({ ...ok, mixed: true, align: 'justify', lines: null, unitMode: true })).toBe(true)
+    expect(strokeUnitEligible({ ...ok, typography: {}, mixed: true, align: 'justify' })).toBe(false)
+  })
+  it('lifts a mixed stagger unit with a tspan dy that is the CHANGE from the previous unit (each dy shifts everything after it)', () => {
+    expect(liftShift(undefined, undefined)).toEqual({})
+    expect(liftShift(0, 0)).toEqual({})
+    expect(liftShift(1e-9, 0)).toEqual({})
+    expect(liftShift(20, undefined)).toEqual({ dy: 20 })
+    expect(liftShift(20, 20)).toEqual({})
+    expect(liftShift(0, 20)).toEqual({ dy: -20 })
+    const typography = { outline: { color: '#ff0000', width: 0.06 } }
+    const html = renderToStaticMarkup(React.createElement(OutlineStrokeUnderlay, { typography, fontSizePx: 40, widthPx: 400, hostStyle: { fontFamily: 'sans-serif', textAlign: 'right' }, lines: ['ab ج'], rtl: true, defaultShadow: 'none', rowUnits: () => [{ text: 'a', opacity: 1, lift: 12 }, { text: 'b', opacity: 1, lift: 4 }, { text: ' ', opacity: 1 }, { text: 'ج', opacity: 1, lift: 0 }], children: null }))
+    expect(html.match(/dy="/g)?.length).toBe(3) // a: +12, b: 4 - 12 = -8, the space (no lift) drops the remaining 4; the last unit is already at 0
+    expect(html).toContain('dy="12"')
+    expect(html).toContain('dy="-8"')
+    expect(html).toContain('dy="-4"')
+  })
+  it('strokes each word of justified mixed text inside a plain inline span, in its own direction, with the box of the font content area', () => {
+    const typography = { outline: { color: '#ff0000', width: 0.06 } }
+    const host: React.CSSProperties = { fontFamily: 'sans-serif', fontSize: 40, fontWeight: 700, lineHeight: 1.1, textAlign: 'justify', direction: 'rtl' }
+    const html = renderToStaticMarkup(React.createElement(OutlineStrokeUnderlay, { units: true, mixed: true, rtl: true, typography, fontSizePx: 40, widthPx: 400, hostStyle: host, defaultShadow: 'none' }, (stroke: (t: string) => React.ReactNode) => ['خدمات', 'HVAC'].map((w) => React.createElement('span', { key: w, style: { position: 'relative' } }, stroke(w), w))))
+    expect(html.match(/data-testid="unit-stroke"/g)?.length).toBe(2)
+    expect(html).toContain('direction="rtl"') // the Arabic word
+    expect(html).toContain('direction="ltr"') // the Latin word is NOT left to inherit the paragraph direction (its anchor would flip to the right edge)
+    expect(html).not.toContain('display:inline-block')
   })
   it('fades each stagger unit of a mixed row with its own tspan opacity, spaces included, in one text element', () => {
     const typography = { outline: { color: '#ff0000', width: 0.06 } }
@@ -73,7 +100,7 @@ describe('true-stroke outline: per-unit mode (entrance, stagger, justified, righ
   it.each([
     ['plain static rows', {}],
     ['no outline', { typography: {}, wordMode: true }],
-    ['mixed direction (one bidi run: stroked as rows instead)', { wordMode: true, mixed: true }],
+    ['mixed direction that is not justified (one bidi run: stroked as rows instead)', { wordMode: true, mixed: true }],
   ])('is not used for %s', (_name, over) => {
     expect(strokeUnitEligible({ ...ok, ...over } as never)).toBe(false)
   })
@@ -125,5 +152,21 @@ describe('true-stroke outline: CSS of the text itself', () => {
     expect(strokeUnderlayShadowFilter({ outline: t.outline }, 100, '0 2px 14px rgba(0,0,0,.55)')).toContain('drop-shadow')
     expect(strokeUnderlayShadowFilter({ outline: t.outline }, 100, 'none')).toBeUndefined()
     expect(strokeUnderlayShadowFilter({ outline: t.outline, shadow: { color: '#000000', distance: 0, softness: 0 } }, 100, 'x')).toBeUndefined()
+  })
+})
+
+describe('mixed-direction stagger units (plain inline spans)', () => {
+  const props = { lines: ['ab ج'], rows: true, mode: 'word' as const, frame: 1, startFrame: 0, fps: 30, motion: undefined, animation: 'slide-up', fontSizePx: 40 }
+  it('lift with a relative offset (no transform, no inline-block, which would reorder the bidi runs) and carry the stroke child when given', () => {
+    const html = renderToStaticMarkup(React.createElement(MotionText, { ...props, plain: true }))
+    expect(html).not.toContain('inline-block')
+    expect(html).not.toContain('transform')
+    expect(html).toMatch(/position:relative;top:[0-9.]+px/)
+    const withStroke = renderToStaticMarkup(React.createElement(MotionText, { ...props, plain: true, stroke: (t: string) => React.createElement('i', { 'data-stroke': t }) }))
+    expect(withStroke).toContain('data-stroke="ab"')
+    expect(withStroke).toContain('data-stroke="ج"')
+  })
+  it('settled units carry no offset', () => {
+    expect(renderToStaticMarkup(React.createElement(MotionText, { ...props, frame: 200, plain: true }))).not.toContain('top:')
   })
 })
