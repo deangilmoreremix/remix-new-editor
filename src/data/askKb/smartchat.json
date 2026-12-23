@@ -1,0 +1,286 @@
+{
+  "id": "smartchat",
+  "name": "SmartChat",
+  "route": "#/smartchat",
+  "description": "SmartChat is a video editor you drive by chatting with an AI agent. It has a full timeline editor, a media pool, captions, transcript editing and an effects and templates library, and an agent panel that edits the project for you.",
+  "shortDescription": "Edit a video by chatting with an AI agent, with a full timeline editor beside it.",
+  "fullDescription": "SmartChat is the OpenChatCut video editor, shown inside SmartVideo. The left side is an agent chat: you describe the edit you want, or pick a starter such as Clean talking-head edit, Motion package, Long-form highlights, Product story, AI visual or Knowledge video. The agent works on the same project you see on the right, which has a media pool, a preview, and a multi-track timeline (video, audio and caption tracks) with selection, trim, slip, rate-stretch, blade and keyframe pen tools. Tabs hold My Media, Sequences, Library, Transcript, Captions and Skills. When you are done, Export MP4 renders the video. The editor runs as its own app that SmartVideo frames; it is only available on sites where a SmartChat address has been set up.",
+  "bestFor": "People who want to cut and polish a video by describing the edit in plain language and then fine-tuning on a real timeline: talking-head clean-ups, captions, highlight clips, motion titles and product stories.",
+  "whenToUse": [
+    "You want an AI agent to do the first cut and you will refine it by hand.",
+    "You need a real multi-track timeline, not only a prompt box.",
+    "You want captions or a transcript you can edit.",
+    "You want to add titles, transitions and effects from a library.",
+    "You want to connect your own coding agent to the editor through MCP."
+  ],
+  "whenToUseAnother": [
+    "To turn a prompt into a motion-graphics animation, use Animation Agent.",
+    "To edit inside SmartVideo's own timeline, use Timeline.",
+    "To generate clips from a prompt without editing, use Video Studio."
+  ],
+  "keyFeatures": [
+    "Agent chat that edits the open project, with starter workflows.",
+    "Multi-track timeline with video, audio and caption tracks.",
+    "Editing tools: selection, trim, slip, rate stretch, blade and keyframe pen.",
+    "Media pool with upload, sorting, filtering and favorites.",
+    "Sequences: more than one timeline per project.",
+    "Library of effects, transitions and templates with previews.",
+    "Transcript tab and caption tab with caption styles.",
+    "Skills tab for reusable agent workflows.",
+    "Semantic search across your media.",
+    "Version history, undo and redo, and review comments.",
+    "Export MP4 and an export history.",
+    "External agents (MCP): connect Claude Code, Codex or Cursor to edit the same project.",
+    "Skins: SmartChat is the default look; other skins are in the brush menu.",
+    "Keyboard shortcuts you can rebind."
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Agent chat",
+      "explanation": "Type what you want in the box at the bottom of the left panel ('Describe what you want to create...') or pick a starter. The agent changes the project and you see it on the timeline.",
+      "whyToUse": "Fast first drafts and repetitive edits.",
+      "inputRequired": "A text request. The built-in agent needs a model provider set up in Settings."
+    },
+    {
+      "feature": "Timeline",
+      "explanation": "Drag clips on the V (video), A (audio) and caption tracks. Choose a tool from the toolbar: selection, trim, slip, rate stretch, blade or pen. The playhead, zoom and snapping controls sit above the tracks.",
+      "whyToUse": "Precise manual control after the agent's first pass.",
+      "inputRequired": "Media in the project."
+    },
+    {
+      "feature": "My Media",
+      "explanation": "Upload files, add a solid background, mark favorites, sort and filter. Drag items onto the timeline.",
+      "whyToUse": "Keep project media in one place.",
+      "inputRequired": "Video, audio or image files."
+    },
+    {
+      "feature": "Library",
+      "explanation": "Browse effects, transitions and motion templates with preview thumbnails and drop them on clips.",
+      "whyToUse": "Add polish without building it yourself.",
+      "inputRequired": "A clip to apply them to."
+    },
+    {
+      "feature": "Transcript and Captions",
+      "explanation": "The Transcript tab shows the spoken words; the Captions tab holds caption styles, a caption track and subtitle files (SRT).",
+      "whyToUse": "Edit by text and burn in captions.",
+      "inputRequired": "A clip with speech. Transcription needs a transcription provider (local or cloud) set up in Settings."
+    },
+    {
+      "feature": "Export",
+      "explanation": "Export MP4 in the top right renders the project. The history icon lists earlier exports.",
+      "whyToUse": "Get the finished video out of the editor.",
+      "inputRequired": "A project with at least one clip."
+    },
+    {
+      "feature": "External agents (MCP)",
+      "explanation": "The plug icon in the top bar shows how to connect an outside coding agent to this editor so it uses the same editing tools as the built-in agent.",
+      "whyToUse": "Use the agent you already work with.",
+      "inputRequired": "A running SmartChat editor and the agent's MCP setup."
+    }
+  ],
+  "howToUse": "Open SmartChat from the side menu (Editors). Click New Project, or open the Sample Project. Add your media in My Media. In the chat, describe the edit or choose a starter. Review what the agent did on the timeline, adjust it with the editing tools, add captions or library effects, then press Export MP4.",
+  "howToSteps": [
+    "Open SmartChat from Editors in the side menu.",
+    "Click New Project, or open the Sample Project.",
+    "Upload media in the My Media tab.",
+    "Describe the edit in the chat or pick a starter workflow.",
+    "Review and adjust on the timeline.",
+    "Add captions, effects or transitions.",
+    "Press Export MP4."
+  ],
+  "gettingStarted": [
+    "Open the side menu and choose SmartChat under Editors.",
+    "Create a project and add a video.",
+    "Ask the agent for a clean first cut."
+  ],
+  "inputs": [
+    "Video, audio and image files",
+    "A text request to the agent",
+    "Optional model provider key or sign-in (Settings)",
+    "Optional transcription provider (Settings)"
+  ],
+  "requiredInputs": [
+    "A project",
+    "Media to edit"
+  ],
+  "optionalInputs": [
+    "Model provider for the built-in agent",
+    "Transcription provider",
+    "Voice, music and image generation providers",
+    "External agent over MCP"
+  ],
+  "inputDetails": [
+    {
+      "name": "Media",
+      "description": "Files you upload into the project's media pool.",
+      "required": true,
+      "whenToUse": "Always.",
+      "restrictions": "Large files depend on the browser and the editor's storage settings."
+    },
+    {
+      "name": "Agent request",
+      "description": "A plain-language description of the edit.",
+      "required": false,
+      "whenToUse": "When you want the agent to edit for you.",
+      "restrictions": "The built-in agent needs a model provider in Settings; without it the chat shows that capabilities are not configured."
+    }
+  ],
+  "generationModes": [
+    "Agent-driven edit",
+    "Manual timeline edit",
+    "External agent over MCP"
+  ],
+  "modeExplanations": [
+    {
+      "mode": "Agent-driven edit",
+      "description": "Describe the change in the chat and the agent applies it to the open project.",
+      "useCase": "A first cut, clean-ups and repeated edits."
+    },
+    {
+      "mode": "Manual timeline edit",
+      "description": "Use the timeline tools (selection, trim, slip, rate stretch, blade, pen) yourself.",
+      "useCase": "Precise adjustments after the agent's pass."
+    },
+    {
+      "mode": "External agent over MCP",
+      "description": "Connect your own coding agent through the plug icon; it uses the same editing tools as the built-in agent.",
+      "useCase": "Working with the agent you already use."
+    }
+  ],
+  "modelCapabilities": "SmartChat does not ship its own model. The built-in agent uses the model provider you configure in Settings. Generation of images, voice, video, music and sound effects, and transcription, each need their own provider to be set up; until then the chat shows 'These capabilities are not configured' and lists what is unavailable.",
+  "outputs": [
+    "An MP4 video",
+    "Project files you can export and import again",
+    "Subtitle files (SRT)"
+  ],
+  "limitations": [
+    "SmartChat only opens on sites where a SmartChat address is set up; otherwise the page says it is not available yet.",
+    "The built-in agent and every generation feature need providers configured in Settings.",
+    "Projects live in the editor's own storage, not in your SmartVideo Library.",
+    "SmartChat is a separate app inside SmartVideo: it does not use your SmartVideo credits or saved keys.",
+    "Some caption display fonts are not bundled and fall back to the default font."
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "Not connected yet",
+      "impact": "On a site with no SmartChat address the page shows 'SmartChat is not available yet'.",
+      "workaround": "Wait until the editor is connected to the site."
+    }
+  ],
+  "troubleshooting": [
+    "If the page says SmartChat did not load, press Retry and check your connection.",
+    "If the chat says capabilities are not configured, open Settings and add a model provider.",
+    "If captions look different from the preview, check the caption font in Captions."
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "SmartChat did not load",
+      "steps": [
+        "Press Retry.",
+        "Check your connection.",
+        "Reload the page."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "The agent does not answer",
+      "whyItHappens": "No model provider is set up for the built-in agent.",
+      "howToFix": "Open the editor's Settings and add a model provider, then try again."
+    },
+    {
+      "problem": "The chat says capabilities are not configured",
+      "whyItHappens": "Transcription or generation providers are not set up.",
+      "howToFix": "Add the providers listed in the message under Settings. Manual editing works without them."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Clean up a talking-head video",
+      "steps": [
+        "Upload the recording in My Media.",
+        "Choose the Clean talking-head edit starter in the chat.",
+        "Review the cut on the timeline and adjust it.",
+        "Add captions in the Captions tab.",
+        "Press Export MP4."
+      ]
+    }
+  ],
+  "useCases": [
+    "Talking-head clean-up",
+    "Highlight clips from long videos",
+    "Product story videos"
+  ],
+  "faqs": [
+    {
+      "question": "Is SmartChat the same as the Timeline editor?",
+      "answer": "No. Timeline is SmartVideo's own editor. SmartChat is the OpenChatCut editor with an agent chat, shown inside SmartVideo."
+    },
+    {
+      "question": "Do I need an API key?",
+      "answer": "For the built-in agent and for generation features, yes: add providers in the editor's Settings. Manual timeline editing does not need one."
+    },
+    {
+      "question": "What is the sample project?",
+      "answer": "A small project named Sample Project that opens so you can try the timeline."
+    }
+  ],
+  "glossary": {
+    "Agent": "The chat assistant that edits your project.",
+    "Starter": "A ready-made agent workflow you can pick.",
+    "MCP": "A way for an outside coding agent to use the editor's tools.",
+    "Skin": "A color theme for the editor."
+  },
+  "tips": [
+    "Start with a starter workflow, then refine by hand.",
+    "Use the history icon to compare earlier versions.",
+    "Rebind shortcuts from the keyboard icon."
+  ],
+  "bestPractices": [
+    "Keep one project per video.",
+    "Export an MP4 before closing a long session.",
+    "Check captions after any trim."
+  ],
+  "relatedStudios": [
+    "timeline",
+    "video-agent",
+    "director",
+    "workbench"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "timeline",
+      "relationship": "Timeline is SmartVideo's own editor; SmartChat is the OpenChatCut editor with an agent chat.",
+      "whenToMove": "When you want SmartVideo's library and its own timeline tools.",
+      "why": "Timeline works with your SmartVideo library and credits; SmartChat keeps its projects in the editor's own storage."
+    },
+    {
+      "studio": "video-agent",
+      "relationship": "Animation Agent writes motion-graphics animations from a prompt; SmartChat edits existing footage.",
+      "whenToMove": "When you need an animated graphic or title rather than a cut.",
+      "why": "Animation Agent renders coded animations; SmartChat does not."
+    }
+  ],
+  "notConfirmed": [
+    "Whether a SmartChat address is configured for a given deployment (it is set per site).",
+    "How the built-in agent behaves with each model provider, which was not run.",
+    "Rendering an MP4 end to end, which was not run in this review.",
+    "Generation of images, voice, video, music and sound effects, which was not run.",
+    "Saving SmartChat projects into the SmartVideo Library (not part of this integration)."
+  ],
+  "sourceFiles": [
+    "src/components/VideoAgentStudioShell.js",
+    "src/lib/router.js",
+    "src/lib/studioRoutes.js",
+    "apps/video-agent-studio/src/App.tsx",
+    "apps/video-agent-studio/src/Editor.tsx",
+    "apps/video-agent-studio/src/skins.ts",
+    "apps/video-agent-studio/SMARTVIDEO-CHANGES.md"
+  ],
+  "verification": {
+    "status": "code-review",
+    "evidence": "Read the shell and the app source, built the editor and opened it in a browser (static build with no backend): dashboard, project editor, timeline, export history.",
+    "verifiedAt": "2026-12-17",
+    "verifiedBy": "Code review (LLM-assisted)"
+  }
+}

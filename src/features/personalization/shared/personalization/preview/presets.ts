@@ -49,6 +49,7 @@ import { DESIGN_FONT_STACK } from '../templates/typography'
 import { normalizeAngle } from './rotation'
 import { normalizeVideoFreeze, normalizeVideoSegments, videoPlaybackRate } from './videoTiming'
 import { normalizeVideoLayers } from './videoLayers'
+import { restoreProvenance } from '../assetProvenance'
 
 const LAYER_KINDS: PreviewLayerKind[] = [
   'logo',
@@ -483,14 +484,17 @@ const IMAGE_LAYOUT_GEOMETRY: Record<
   Record<PreviewAspectRatio, Partial<Record<PreviewLayerKind, LayerGeometry>>>
 > = (() => {
   const landscape = (image: PreviewLayerKind) => ({
-    logo: { x: 0.08, y: 0.08, scale: 0.22 },
-    headline: { x: 0.3, y: 0.38, scale: 0.045 },
-    tagline: { x: 0.3, y: 0.47, scale: 0.032 },
-    offer: { x: 0.3, y: 0.56, scale: 0.05 },
+    // Logo is a 0.14-wide square in the corner (bottom edge ~0.27 of the frame height) and the text
+    // column starts below it, so the headline can never overlap the logo. The column is centred at
+    // x = 0.27 and the image starts at x ≈ 0.59, which leaves room for a wrapped headline.
+    logo: { x: 0.08, y: 0.14, scale: 0.14 },
+    headline: { x: 0.27, y: 0.46, scale: 0.036 },
+    tagline: { x: 0.27, y: 0.55, scale: 0.032 },
+    offer: { x: 0.27, y: 0.64, scale: 0.05 },
     [image]: { x: 0.74, y: 0.52, scale: 0.3 },
   })
   const stacked = (image: PreviewLayerKind, head: number, sub: number, imgY: number, imgScale: number) => ({
-    logo: { x: 0.08, y: 0.08, scale: 0.22 },
+    logo: { x: 0.1, y: 0.07, scale: 0.16 },
     headline: { x: 0.5, y: head, scale: 0.045 },
     tagline: { x: 0.5, y: sub, scale: 0.032 },
     offer: { x: 0.5, y: sub, scale: 0.05 },
@@ -498,9 +502,11 @@ const IMAGE_LAYOUT_GEOMETRY: Record<
   })
   const build = (image: PreviewLayerKind) => ({
     '16:9': landscape(image),
-    '9:16': stacked(image, 0.28, 0.4, 0.65, 0.46),
+    '9:16': stacked(image, 0.22, 0.4, 0.65, 0.46),
     '4:5': stacked(image, 0.2, 0.34, 0.64, 0.42),
-    '1:1': stacked(image, 0.18, 0.31, 0.66, 0.4),
+    // Square: the logo's bottom edge is at ~0.15 of the height, so the headline's centre sits at 0.22 (a one-line headline
+    // starts at ~0.20; a wrapped one grows both ways) and clears the logo; the image drops to match.
+    '1:1': stacked(image, 0.22, 0.35, 0.68, 0.4),
     // 4:3 is wide enough for the side-by-side layout; 21:9 is even wider, so the picture sits a little further right.
     '4:3': landscape(image),
     '21:9': { ...landscape(image), [image]: { x: 0.76, y: 0.52, scale: 0.3 } },
@@ -1422,7 +1428,12 @@ export function normalizePreviewAudio(raw: unknown): PreviewAudioSelection | nul
  * Defensive normalization for missing, invalid or older persisted settings.
  * Never throws: any unusable value falls back to a safe default.
  */
+/** Restores the typed asset-provenance map that the field-by-field normalizer below would otherwise drop. */
 export function normalizePreviewSettings(raw: unknown): PersonalizationPreviewSettings {
+  return restoreProvenance(normalizePreviewSettingsCore(raw), raw)
+}
+
+function normalizePreviewSettingsCore(raw: unknown): PersonalizationPreviewSettings {
   const base = createDefaultPreviewSettings()
   try {
     if (!isRecord(raw)) return base

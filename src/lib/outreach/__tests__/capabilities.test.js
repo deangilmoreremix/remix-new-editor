@@ -49,3 +49,43 @@ describe('capability detection', () => {
     expect(noVp9.vp9.status).toBe('unavailable');
   });
 });
+
+import { compatWarnings, recordingTypes, lookupStorage } from '../capabilities.js';
+
+describe('production-readiness detection', () => {
+  it('detects SIMD, cross-origin isolation, OffscreenCanvas and the recording formats from what the browser reports', () => {
+    const MR = Object.assign(class {}, { isTypeSupported: (t) => t === 'video/webm;codecs=vp9,opus' || t === 'video/mp4' });
+    const yes = byId(detectCapabilities({ WebAssembly: { validate: () => true }, crossOriginIsolated: true, SharedArrayBuffer: class {}, OffscreenCanvas: class {}, MediaRecorder: MR }));
+    expect(yes.simd.status).toBe('supported');
+    expect(yes.isolated.status).toBe('supported');
+    expect(yes.offscreen.status).toBe('supported');
+    expect(yes.recorderTypes.detail).toBe('video/webm;codecs=vp9,opus, video/mp4');
+    const no = byId(detectCapabilities({ WebAssembly: { validate: () => false }, crossOriginIsolated: false, SharedArrayBuffer: class {} }));
+    expect(no.simd.status).toBe('unavailable');
+    expect(no.isolated.status).toBe('unavailable'); // SharedArrayBuffer alone is not enough without the page headers
+    expect(byId(detectCapabilities({ WebAssembly: { validate() { throw new Error('x'); } } })).simd.status).toBe('unavailable');
+    expect(recordingTypes({})).toEqual([]);
+  });
+  it('gives a plain message and the fallback for each missing feature, blockers first', () => {
+    const w = compatWarnings(detectCapabilities({}));
+    expect(w[0].severity).toBe('blocker');
+    expect(w.map((x) => x.severity)).toEqual([...w.map((x) => x.severity)].sort((a, b) => ({ blocker: 0, warning: 1, info: 2 })[a] - ({ blocker: 0, warning: 1, info: 2 })[b]));
+    expect(w.find((x) => x.id === 'webgpu').message).toMatch(/WebAssembly/);
+    expect(w.find((x) => x.id === 'camera').message).toMatch(/upload/i);
+  });
+  it('says nothing when everything is there', () => {
+    const MR = Object.assign(class {}, { isTypeSupported: () => true });
+    const env = {
+      isSecureContext: true, crossOriginIsolated: true,
+      navigator: { mediaDevices: { getUserMedia() {}, getDisplayMedia() {} }, clipboard: { writeText() {}, write() {} }, share() {}, gpu: {}, serviceWorker: {}, locks: {}, storage: { getDirectory() {} } },
+      MediaRecorder: MR, VideoEncoder: class {}, VideoDecoder: class {}, ClipboardItem: class {}, PushManager: class {}, Notification: class {}, indexedDB: {}, BroadcastChannel: class {}, Worker: class {},
+      WebAssembly: { validate: () => true }, SharedArrayBuffer: class {}, OffscreenCanvas: class {}, AudioWorklet: class {}, document: { pictureInPictureEnabled: true },
+    };
+    expect(compatWarnings(detectCapabilities(env))).toEqual([]);
+  });
+  it('reads the storage quota without prompting, and returns null when the browser will not say', async () => {
+    expect(await lookupStorage({ navigator: { storage: { estimate: async () => ({ quota: 5 * 1048576, usage: 1048576 }) } } })).toEqual({ quotaMB: 5, usageMB: 1 });
+    expect(await lookupStorage({ navigator: {} })).toBeNull();
+    expect(await lookupStorage({ navigator: { storage: { estimate: async () => ({ quota: 0 }) } } })).toBeNull();
+  });
+});

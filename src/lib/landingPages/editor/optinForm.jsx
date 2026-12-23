@@ -20,6 +20,7 @@ import { buildOptinForm, buildArrowHint, startPointer, showOptinOverlay, showTha
 import { renderAddonEditor } from '../optin/addonEditor.js';
 import { usePage } from './context.js';
 import { leadKindFor } from '../leadPipeline.js';
+import { watchFormStart } from '../formFunnel.js';
 
 /** Keys that must never be published with a page: delivery targets and any private/internal value. */
 const PRIVATE_KEY = /^(webhook|email|esp|_)/i;
@@ -84,6 +85,7 @@ function useFormConfig(config) {
 /** One submit handler for both the inline form and the gate: validate, save the lead, then run the after-submit step. */
 function wireSubmit(form, { cfg, page, handlers, layer, onDone, preview }) {
   const status = form.querySelector('.addon-optin__status');
+  if (!preview) watchFormStart(form, () => handlers?.onFormStart?.()); // counter only: no field, no value
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const blank = Array.from(form.elements).find((el) => el.required && !String(el.value || '').trim());
@@ -132,6 +134,7 @@ export function ListBuilderForm({ config, kind }) {
     const layer = document.createElement('div'); layer.className = 'addon-overlay-layer pk-optin-layer';
     layer.style.cssText = 'position:relative;width:100%;height:460px;border-radius:16px;overflow:hidden;';
     const untrack = trackLayerSize(layer);
+    watchFormStart(layer, () => handlers?.onFormStart?.());
     ensureFormFont?.(cfg.fontFamily);
     const prefill = { 'FIRST NAME': tokens?.firstname || '', 'LAST NAME': tokens?.lastname || '', COMPANY: tokens?.company || '' };
     const wrap = document.createElement('div'); wrap.className = 'addon-overlay addon-overlay--optin pk-optin'; wrap.dataset.kind = cfg.kind || 'list-builder';

@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
 import { clearExportHistory, listExportHistory } from '../persist/exportHistoryStore';
+import { docFromTimeline } from '../persist/projectStore';
 import type { TimelineState } from '../editor/types';
 
 import {
   browserScaledExportDimensions,
   browserTimelineBlocker,
+  BROWSER_STALL_REASON,
   exportVideoWithFallback,
+  isAbortError,
   renderTimelineInBrowser,
+  WINDOWS_MULTISTREAM_WEBCODECS_BLOCKER,
   type BrowserExportAttempt,
 } from './browserExport';
 import type { ExportDestination } from './exportDestination';
@@ -42,34 +46,65 @@ const state: TimelineState = {
   }],
 };
 
+/**
+ * The browser renders through @remotion/web-renderer, which sizes its canvas
+ * with Math.ceil(dimension * scale): any scale is fine as long as both ceilings
+ * are even (H.264 with yuv420p rejects an odd side). Unlike the local renderer,
+ * this route is not limited to exact multiples of the aspect ratio, which is why
+ * it can export canvases like 1366x768 at 480p when the server cannot.
+ */
+function assertRenderable(
+  source: { width: number; height: number },
+  resolution: Parameters<typeof browserScaledExportDimensions>[1],
+  label: string,
+): { width: number; height: number; scale: number } {
+  const actual = browserScaledExportDimensions(source, resolution);
+  assert.equal(Math.ceil(source.width * actual.scale), actual.width, `${label}: width ceiling lands on the plan`);
+  assert.equal(Math.ceil(source.height * actual.scale), actual.height, `${label}: height ceiling lands on the plan`);
+  assert.equal(actual.width % 2, 0, `${label}: width is even`);
+  assert.equal(actual.height % 2, 0, `${label}: height is even`);
+  assert.ok(actual.scale <= 16, `${label}: web-renderer rejects scale > 16`);
+  return actual;
+}
+
 function assertBrowserDimensions(
   source: { width: number; height: number },
   resolution: Parameters<typeof browserScaledExportDimensions>[1],
   expected: { width: number; height: number },
 ): void {
-  const actual = browserScaledExportDimensions(source, resolution);
+  const actual = assertRenderable(source, resolution, `${source.width}x${source.height} ${String(resolution)}`);
   assert.deepEqual({ width: actual.width, height: actual.height }, expected);
-  assert.equal(Math.ceil(source.width * actual.scale), expected.width);
-  assert.equal(Math.ceil(source.height * actual.scale), expected.height);
 }
 
-assertBrowserDimensions(state, '480p', { width: 854, height: 480 });
-assertBrowserDimensions({ width: 1080, height: 1920 }, '480p', { width: 480, height: 854 });
 assertBrowserDimensions(state, '4k', { width: 3840, height: 2160 });
+assertBrowserDimensions(state, '1080p', { width: 1920, height: 1080 });
+assertBrowserDimensions(state, '720p', { width: 1280, height: 720 });
+assertBrowserDimensions(state, '480p', { width: 854, height: 480 });
 assertBrowserDimensions({ width: 1080, height: 1920 }, '4k', { width: 2160, height: 3840 });
-const upscaled480p = browserScaledExportDimensions({ width: 854, height: 480 }, '4k');
-assert.equal(upscaled480p.height, 2160);
-assert.equal(upscaled480p.width % 2, 0);
-assert.equal(Math.ceil(854 * upscaled480p.scale), upscaled480p.width);
-assert.equal(Math.ceil(480 * upscaled480p.scale), upscaled480p.height);
-const portraitCustom = browserScaledExportDimensions({ width: 100, height: 138 }, '4k');
-assert.deepEqual({ width: portraitCustom.width, height: portraitCustom.height }, { width: 2160, height: 2980 });
-assert.equal(Math.ceil(100 * portraitCustom.scale), portraitCustom.width);
-assert.equal(Math.ceil(138 * portraitCustom.scale), portraitCustom.height);
-const narrowCustom = browserScaledExportDimensions({ width: 25, height: 45 }, '4k');
-assert.deepEqual({ width: narrowCustom.width, height: narrowCustom.height }, { width: 2160, height: 3888 });
-assert.equal(Math.ceil(25 * narrowCustom.scale), narrowCustom.width);
-assert.equal(Math.ceil(45 * narrowCustom.scale), narrowCustom.height);
+assertBrowserDimensions({ width: 1080, height: 1920 }, '480p', { width: 480, height: 854 });
+
+// Canvases whose reduced aspect ratio leaves the local renderer no exact size
+// near the preset (1366x768 has gcd 2, so it can only render at integer
+// scales) still downscale here.
+assertBrowserDimensions({ width: 1366, height: 768 }, '480p', { width: 854, height: 480 });
+assertBrowserDimensions({ width: 1366, height: 768 }, '720p', { width: 1280, height: 720 });
+assertBrowserDimensions({ width: 750, height: 1334 }, '1080p', { width: 1080, height: 1920 });
+assertBrowserDimensions({ width: 1000, height: 563 }, '480p', { width: 852, height: 480 });
+
+// A 2.69:1 anamorphic scope timeline at 4k: the 5808x2160 frame is fine here
+// (ceil sizing), but exceeds the 4096 px hardware H.264 cap, so the encoder
+// is asked for software rather than failing after the frames are rendered.
+const scope4k = assertRenderable({ width: 1920, height: 714 }, '4k', 'scope 4k');
+assert.deepEqual({ width: scope4k.width, height: scope4k.height }, { width: 5808, height: 2160 });
+
+// Tiny canvases clamp at the largest scale the renderer accepts instead of throwing.
+assertBrowserDimensions({ width: 100, height: 100 }, '4k', { width: 1600, height: 1600 });
+
+assertRenderable({ width: 854, height: 480 }, '4k', '480p source upscaled');
+assertRenderable({ width: 100, height: 138 }, '4k', 'odd portrait');
+assertRenderable({ width: 25, height: 45 }, '4k', 'tiny narrow');
+assertRenderable({ width: 1918, height: 1080 }, '4k', 'off-by-two width');
+assertRenderable({ width: 3840, height: 1600 }, '4k', 'ultrawide 2.4:1');
 
 
 
@@ -113,6 +148,60 @@ assert.equal(browserTimelineBlocker({
   }],
 }), null, 'GLSL transition must not block the browser fast-export path');
 
+const overlappingVideos: TimelineState = {
+  ...state,
+  items: [
+    { ...state.items[0]!, id: 'video_1', kind: 'video', src: '/a.mp4', startFrame: 0, durationInFrames: 90 },
+    { ...state.items[0]!, id: 'video_2', kind: 'video', src: '/b.mp4', startFrame: 30, durationInFrames: 90 },
+  ],
+};
+assert.equal(
+  browserTimelineBlocker(overlappingVideos, undefined, undefined, 'Win32'),
+  WINDOWS_MULTISTREAM_WEBCODECS_BLOCKER,
+  'Windows must keep overlapping video sources off the WebCodecs browser route',
+);
+assert.equal(
+  browserTimelineBlocker({ ...overlappingVideos, items: overlappingVideos.items.map((item) => ({ ...item, startFrame: item.id === 'video_1' ? 0 : 90 })) }, undefined, undefined, 'Win32'),
+  null,
+  'sequential video clips do not exhaust the simultaneous WebCodecs decoder pool',
+);
+assert.equal(
+  browserTimelineBlocker(overlappingVideos, undefined, undefined, 'Linux x86_64'),
+  null,
+  'the Windows D3D11 decoder guard must not change other platforms',
+);
+
+// Nested sequences are sampled through srcInFrame/playbackRate: a trimmed
+// sequence can overlap a clip even when its item box does not.
+const child = docFromTimeline({
+  fps: 30, width: 1920, height: 1080, selectedId: null, trackOrder: ['V1'],
+  tracks: { V1: { kind: 'video' } },
+  items: [{ ...state.items[0]!, id: 'child_video', kind: 'video', src: '/child.mp4', startFrame: 0, durationInFrames: 60 }],
+});
+const nestedState: TimelineState = {
+  ...state,
+  tracks: { V1: { kind: 'video' }, V2: { kind: 'video' } },
+  items: [
+    { ...state.items[0]!, id: 'video_1', kind: 'video', src: '/a.mp4', startFrame: 0, durationInFrames: 60, track: 'V1' },
+    {
+      ...state.items[0]!, id: 'seq_1', kind: 'sequence', timelineId: child.activeTimelineId,
+      startFrame: 100, durationInFrames: 30, srcInFrame: 60, playbackRate: 1, track: 'V2',
+    },
+  ],
+};
+assert.equal(
+  browserTimelineBlocker(nestedState, child, undefined, 'Win32'),
+  WINDOWS_MULTISTREAM_WEBCODECS_BLOCKER,
+  'a sequence trimmed into the clip window still overlaps after the srcInFrame mapping',
+);
+// A hidden track renders nothing, so it cannot exhaust the decoder pool.
+assert.equal(
+  browserTimelineBlocker({ ...nestedState, tracks: { V1: { kind: 'video' }, V2: { kind: 'video', hidden: true } } },
+    undefined, undefined, 'Win32'),
+  null,
+  'hidden tracks do not count as overlapping video sources',
+);
+
 const capabilityCalls: Array<Record<string, unknown>> = [];
 const renderCalls: Array<Record<string, unknown>> = [];
 const progressSnapshots: number[] = [];
@@ -136,6 +225,9 @@ const runtime = {
   },
 };
 const loadComposition = async () => ({ TimelineComposition: () => null });
+// Node has no WebCodecs; these renders stand in a browser whose encoder accepts
+// the config (browserEncoderProbe.verify.ts covers a rejecting one).
+const probeVideoEncoder = async () => ({ supported: true });
 
 const rendered = await renderTimelineInBrowser({
   state,
@@ -145,6 +237,7 @@ const rendered = await renderTimelineInBrowser({
   onProgress: (progress) => progressSnapshots.push(progress.progress),
   loadRenderer: async () => runtime as never,
   loadComposition,
+  probeVideoEncoder,
 });
 assert.equal(rendered.status, 'rendered');
 if (rendered.status === 'rendered') assert.equal(await rendered.blob.text(), 'browser-video');
@@ -186,11 +279,51 @@ await renderTimelineInBrowser({
   videoBitrate: 12_000_000,
   loadRenderer: async () => runtime as never,
   loadComposition,
+  probeVideoEncoder,
 });
 assert.equal(capabilityCalls[1].container, 'webm');
 assert.equal(capabilityCalls[1].audioCodec, 'opus');
 assert.equal(capabilityCalls[1].videoBitrate, 12_000_000);
 assert.equal(renderCalls[1].videoBitrate, 12_000_000);
+
+// GPU H.264 decoders that cap open frames froze renders at frame 8: decoders
+// configured during a browser render must ask for software decoding, and ones
+// configured outside it (live preview) must be left alone.
+const configured: (string | undefined)[] = [];
+class FakeVideoDecoder { configure(config: { hardwareAcceleration?: string }) { configured.push(config.hardwareAcceleration); } }
+(globalThis as { VideoDecoder?: unknown }).VideoDecoder = FakeVideoDecoder;
+await renderTimelineInBrowser({
+  state, codec: 'h264', resolution: '720p', fps: 30, loadComposition, probeVideoEncoder,
+  loadRenderer: async () => ({
+    ...runtime,
+    renderMediaOnWeb: async (options: Record<string, unknown>) => {
+      await Promise.resolve();
+      new FakeVideoDecoder().configure({ hardwareAcceleration: 'no-preference' });
+      return runtime.renderMediaOnWeb(options);
+    },
+  }) as never,
+});
+new FakeVideoDecoder().configure({ hardwareAcceleration: 'no-preference' });
+assert.deepEqual(configured, ['prefer-software', 'no-preference']);
+
+// A decoder that stops producing frames never errors. The watchdog must turn the
+// silent hang into a normal (non-abort) error so the export falls back to the
+// server renderer, while each progress tick keeps a slow-but-moving render alive.
+const stallStarted = Date.now();
+await assert.rejects(renderTimelineInBrowser({
+  state, codec: 'h264', resolution: '720p', fps: 30, stallMs: 50, probeVideoEncoder,
+  loadRenderer: async () => ({
+    ...runtime,
+    renderMediaOnWeb: (options: Record<string, unknown>) => new Promise((_resolve, reject) => {
+      const tick = options.onProgress as (value: Record<string, unknown>) => void;
+      const timer = setInterval(() => tick({ renderedFrames: 1 }), 30);
+      setTimeout(() => clearInterval(timer), 120);
+      (options.signal as AbortSignal).addEventListener('abort', () => reject(new Error('renderMediaOnWeb() was cancelled')));
+    }),
+  }) as never,
+  loadComposition,
+}), (error: unknown) => !isAbortError(error) && (error as Error).message === BROWSER_STALL_REASON);
+assert.ok(Date.now() - stallStarted >= 120, 'progress ticks must reset the stall timer');
 
 const unsupported = await renderTimelineInBrowser({
   state,

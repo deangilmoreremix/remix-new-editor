@@ -11,9 +11,12 @@ import { outreachPlayerSrc } from '../../outreach/landingPage.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { fillTokens, splitAccent, prefillFor, safeUrl, safeImageUrl } from '../templates.js';
-import { usePage, useThanks, useAfterSubmit, useViewer } from './context.js';
+import { usePage, useThanks, useAfterSubmit, useViewer, useInteractive } from './context.js';
+import { InteractiveLayer } from './InteractiveLayer.jsx';
+import { MultiStepFormView } from './MultiStepForm.jsx';
 import { resolveAfterSubmit, scheduleRedirect, linkTarget } from '../afterSubmit.js';
 import { ICON_PATHS } from '../siteIcons.js';
+import { attachHls, isHlsUrl } from './hlsSource.js';
 
 const MARKS = [{ at: 0.25, kind: 'progress_25' }, { at: 0.5, kind: 'progress_50' }, { at: 0.75, kind: 'progress_75' }];
 
@@ -66,6 +69,9 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const { page, handlers, preview, tokens } = usePage();
   const viewer = useViewer();
   const t = useTokens();
+  const cues = useInteractive(); // interactive-video cues (null on every page that has none: the player below is then unchanged)
+  const [videoEl, setVideoEl] = useState(null);
+  const [extrasHost, setExtrasHost] = useState(null);
   // A personal link can carry the contact's own video / picture ({{video}}, {{image}}): they beat the slot and the page's.
   const contactVideo = isPlayableVideo(tokens?.video) ? httpsMedia(tokens.video) : '';
   const contactImage = safeImageUrl(tokens?.image) || '';
@@ -87,11 +93,28 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
       .catch(() => { if (live) setSubtitles(''); });
     return () => { live = false; clearTimeout(timer); controller.abort(); if (made) URL.revokeObjectURL(made); };
   }, [subtitlesLink]);
+  useEffect(() => { if (cues) setVideoEl(ref.current || null); });
   const once = (kind, fn) => {
     if (preview || fired.current.has(kind)) return;
     fired.current.add(kind);
     fn?.(kind);
   };
+  // Published pages play https videos only; the editor and previews also play a just-picked local file (blob:),
+  // which "Save as my page" uploads before the page is stored.
+  const blobPreview = preview && /^blob:/i.test(String(page?.video_url || '')) ? String(page.video_url) : '';
+  const pageVideo = isPlayableVideo(page?.video_url) ? page.video_url : blobPreview;
+  // "Still only" shows the picture and never plays the video, even when the page has one.
+  const stillOnly = viewer.type === 'still';
+  const src = stillOnly ? '' : contactVideo || (isPlayableVideo(slotVideo) ? httpsMedia(slotVideo) : '') || pageVideo;
+  // An HLS (.m3u8) playlist is attached with hls.js where the browser cannot play it itself (Safari does, natively).
+  const hlsOn = isHlsUrl(src);
+  const [hlsError, setHlsError] = useState('');
+  useEffect(() => {
+    if (!hlsOn || !ref.current) return undefined;
+    let live = true; let handle = null; setHlsError('');
+    attachHls(ref.current, src, { onError: (m) => { if (live) setHlsError(m); } }).then((h) => { if (live) handle = h; else h.destroy(); });
+    return () => { live = false; handle?.destroy(); };
+  }, [hlsOn, src]);
   // A Video Outreach campaign plays its personal player (each contact's greeting) here.
   const outreachSrc = preview || viewer.type === 'still' ? null : outreachPlayerSrc(page?.video_url);   // "still only" never plays a video, personal player included
   if (outreachSrc) {
@@ -101,16 +124,13 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
       </div>
     );
   }
-  // Published pages play https videos only; the editor and previews also play a just-picked local file (blob:),
-  // which "Save as my page" uploads before the page is stored.
-  const blobPreview = preview && /^blob:/i.test(String(page?.video_url || '')) ? String(page.video_url) : '';
-  const pageVideo = isPlayableVideo(page?.video_url) ? page.video_url : blobPreview;
-  // "Still only" shows the picture and never plays the video, even when the page has one.
-  const stillOnly = viewer.type === 'still';
-  const src = stillOnly ? '' : contactVideo || (isPlayableVideo(slotVideo) ? httpsMedia(slotVideo) : '') || pageVideo;
   const pageImage = !pageVideo && httpsMedia(page?.video_url) && IMAGE_PATH.test(pathOf(page.video_url)) ? httpsMedia(page.video_url) : '';
   // A picture can carry a token ({{custom3}}), so every contact's personal link shows their own picture.
-  const userImage = contactImage || safeImageUrl(t(slotImage)) || pageImage;
+  // An animated cover (a GIF made in the thumbnail designer) moves over the picture until the video is played. A contact's own
+  // picture beats it, so a personal link never shows another person's cover. With "reduce motion" the browser's still first frame is used.
+  const coverUrl = contactImage ? '' : safeImageUrl(viewer.cover) || '';
+  const reduceMotion = typeof globalThis.matchMedia === 'function' && globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const userImage = contactImage || safeImageUrl(t(slotImage)) || pageImage || coverUrl;
   const designPoster = safeImageUrl(poster) || (/^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(poster) ? poster : '');
   const posterUrl = userImage || safeImageUrl(page?.poster_url) || designPoster;
   const ownPicture = !!(userImage || safeImageUrl(page?.poster_url));
@@ -139,7 +159,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const play = () => { const v = ref.current; if (v && src) { seekToStart(v); void v.play?.(); } };
   // The page's video is also tracked as a published video (plays, watch time, retention), so report the player's state as it changes.
   const report = (e) => { const v = e.currentTarget; if (!preview) handlers.onPlayerChange?.({ playing: !v.paused && !v.ended, time: v.currentTime, duration: v.duration }); };
-  return (
+  const body = (
     <div className={`pk-video${mock ? ' pk-video--mock' : ''}${still ? ' pk-video--still' : ''}`}>
       <video
         ref={ref}
@@ -149,9 +169,10 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
         style={aspect ? { aspectRatio: aspect } : undefined}
         playsInline
         preload="metadata"
-        src={src ? `${src}${fragment}` : undefined}
+        src={src && !hlsOn ? `${src}${fragment}` : undefined}
         poster={posterUrl || undefined}
         aria-label={viewer.alt ? t(viewer.alt) : still || mock ? (page?.title ? `Picture for ${page.title}` : 'Video placeholder') : (page?.title || 'Video')}
+        onError={hlsOn ? () => setHlsError((m) => m || 'This video could not be played.') : undefined}
         onPlay={(e) => { seekToStart(e.currentTarget); setStarted(true); once('play', () => handlers.onPlay?.()); report(e); }}
         onPause={report}
         onTimeUpdate={(e) => {
@@ -169,12 +190,34 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
       >
         {subtitles ? <track kind="subtitles" src={subtitles} srcLang="en" label="Captions" default /> : null}
       </video>
+      {coverUrl && !reduceMotion && !started ? <img className="pk-video-cover" src={coverUrl} alt={viewer.alt ? t(viewer.alt) : page?.title ? `Preview of ${page.title}` : 'Video preview'} decoding="async" onClick={src ? play : undefined} /> : null}
+      {hlsError ? <p className="pk-status" role="alert">{hlsError}</p> : null}
       {overlay ? <span className="pk-video-overlay">{overlay}</span> : null}
       {ctaOn && (preview || ctaShown) ? <SafeLink className="pk-btn pk-btn--primary pk-video-cta" href={viewer.ctaUrl} onClick={() => { if (!preview) handlers.onCta?.(); }}>{t(viewer.ctaLabel)}</SafeLink> : null}
       {showPlay ? <button type="button" className="pk-video-play" aria-label={src ? 'Play video' : 'Video placeholder: your video goes here'} onClick={play} tabIndex={src ? 0 : -1} /> : null}
       {mock && preview ? <span className="pk-video-label">Your video goes here</span> : null}
       {viewer.caption ? <p className="pk-video-caption">{t(viewer.caption)}</p> : null}
+      {cues && src && videoEl ? <InteractiveLayer video={videoEl} cues={cues} handlers={handlers} preview={preview} tokens={tokens} extrasHost={extrasHost} /> : null}
     </div>
+  );
+  if (!cues || !src) return body;
+  return <>{body}<div ref={setExtrasHost} className="pk-iv-extras-host" /></>;
+}
+
+/** Page component: a multi-step lead form (steps, progress, conditional and qualification questions). Answers go through the page's normal lead path. */
+export function MultiStepForm({ title, def, anchor }) {
+  const { tokens, handlers, preview } = usePage();
+  const safeId = String(anchor || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+  const formDef = useMemo(() => ({ ...(def && typeof def === 'object' ? def : {}), title: title || def?.title, id: def?.id || 'msf' }), [def, title]);
+  const fid = String(formDef.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) || 'msf';
+  return (
+    <section className="pk-section pk-msf-section" id={safeId || undefined}>
+      <MultiStepFormView
+        def={formDef} tokens={tokens} preview={preview}
+        onStart={() => handlers.onFormStart?.()}
+        onStep={(n) => handlers.onInteraction?.({ kind: 'cue_shown', componentId: `form-${fid}-s${n}`, value: n })}
+        onSubmit={(answers) => handlers.onLead?.(answers, { kind: 'lead-form' }) ?? { error: 'Form is not available' }} />
+    </section>
   );
 }
 

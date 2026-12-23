@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { theme } from '../../theme';
 import { t, useT } from '../../i18n/locale';
+import { storageErrorMessage } from './storageErrorMessage';
 import { Icon } from '../icons';
 import { VendorIcon } from './vendorIcons';
 import { applyLiveCaps, applyLiveKeyStatus, applyLiveModels } from '../../agent/capabilities';
@@ -11,10 +12,15 @@ import {
   setPreferredTranscriptionProvider,
 } from '../../transcript/provider';
 import { isTranscriptionProviderId } from '../../transcript/types';
+import { isAsrModelTier } from '../../../shared/asr-models';
 import { setAutoTranscribeIngest } from '../../transcript/provider';
 import { FieldRow, ON, VendorPane, WARN, type FieldCtx } from './settingsVendorPane';
 import { useCodexSettings } from './useCodexSettings';
+import { useClaudeCodeSettings } from './useClaudeCodeSettings';
 import type { CodexAgentStatus } from '../../../shared/codex-agent';
+import type { CopilotAgentStatus } from '../../../shared/copilot-agent';
+import type { ClaudeCodeAgentStatus } from '../../../shared/claude-code-agent';
+import { useCopilotSettings } from './useCopilotSettings';
 import { stageFieldValue } from './codexReasoning';
 import { SettingsVersionControl } from './SettingsVersionControl';
 import {
@@ -76,7 +82,11 @@ function useKeyStatus(): {
 /** Keep runtime transcription preferences in sync with server-saved settings. */
 function syncTranscriptionPreferences(models: Record<string, string>): void {
   try {
-    localStorage.setItem(TRANSCRIPTION_LANGUAGE_KEY, models.TRANSCRIPTION_LANGUAGE?.trim() || 'zh');
+    // Only a real server value becomes an explicit preference. An unset server
+    // setting keeps following the app locale, so clear any stale stored value.
+    const language = models.TRANSCRIPTION_LANGUAGE?.trim();
+    if (language) localStorage.setItem(TRANSCRIPTION_LANGUAGE_KEY, language);
+    else localStorage.removeItem(TRANSCRIPTION_LANGUAGE_KEY);
     localStorage.setItem(
       TRANSCRIPTION_DIARIZATION_KEY,
       models.TRANSCRIPTION_DIARIZATION === '0' ? '0' : '1',
@@ -85,7 +95,7 @@ function syncTranscriptionPreferences(models: Record<string, string>): void {
     // Best-effort; runtime language and diarization defaults remain in effect.
   }
   const provider = models.PREFERRED_TRANSCRIPTION_PROVIDER;
-  setPreferredTranscriptionProvider(isTranscriptionProviderId(provider) ? provider : 'assemblyai');
+  setPreferredTranscriptionProvider(isTranscriptionProviderId(provider) ? provider : 'local');
   const ingest = models.AUTO_TRANSCRIBE_INGEST;
   if (ingest === 'off' || ingest === 'local' || ingest === 'all') setAutoTranscribeIngest(ingest);
 }
@@ -93,9 +103,9 @@ function syncTranscriptionPreferences(models: Record<string, string>): void {
 /** Keep the runtime ASR model tier in sync with the saved setting ('' → auto). */
 function syncLocalAsrModel(saved: string | undefined): void {
   try {
-    if (saved === 'tiny' || saved === 'base' || saved === 'small' || saved === 'medium' || saved === '') {
-      localStorage.setItem('cc.asrModel', saved ?? '');
-    }
+    // Validate against the catalog, never a hand-written list: a tier missing
+    // here is discarded silently and the previous selection stays in force.
+    if (isAsrModelTier(saved ?? '')) localStorage.setItem('cc.asrModel', saved ?? '');
   } catch {
     // Best-effort; the auto tier stays in effect.
   }
@@ -112,17 +122,27 @@ function useSaveKeys(values: Values, onSaved: (next: KeyStatusResponse) => void)
     if (Object.keys(patch).length === 0) { setMsg(t('没有改动')); return; }
     setSaving(true); setError(null); setMsg(null);
     try {
+      if (window.openChatCutDesktop && ('OPENCHATCUT_DATA_DIR' in patch || 'MEDIA_DIR' in patch)) {
+        const response = await fetch('/api/keys/storage/preview', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch),
+        });
+        const preview = await response.json() as { destination: string; destinationMedia: string; files: number; bytes: number; error?: string };
+        if (!response.ok) throw new Error(preview.error || t('无法准备迁移'));
+        if (!window.confirm(t('保存迁移任务？\n工程目录：{data}\n媒体目录：{media}\n将复制 {count} 个必要文件，约 {size} GiB。\n随后点击“关闭工程库并重启迁移”执行，原目录会保留。', {
+          data: preview.destination, media: preview.destinationMedia, count: preview.files, size: (preview.bytes / 2 ** 30).toFixed(2),
+        }))) return;
+      }
       const res = await fetch('/api/keys', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch),
       });
       const body = await res.json().catch(() => ({})) as Partial<KeyStatusResponse> & { error?: string };
       if (!res.ok) throw new Error(body.error || t('保存失败 ({n})', { n: res.status }));
       onSaved(body as KeyStatusResponse);
-      // A storage-folder change is copied immediately but only used on the next
-      // launch, so saying "saved" alone would look like nothing happened.
-      setMsg(body.restartRequired ? t('已保存 · 重启应用后新的工程存储目录才会生效') : savedMessage());
+      // Desktop storage changes are queued for the next startup, before the
+      // project database opens; surface the explicit restart action.
+      setMsg(body.restartRequired ? t('已保存迁移任务 · 请在存储设置中关闭工程库并重启迁移') : savedMessage());
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(storageErrorMessage(err instanceof Error ? err.message : String(err)));
     } finally {
       setSaving(false);
     }
@@ -162,21 +182,40 @@ function useHover(): [boolean, { onMouseEnter: () => void; onMouseLeave: () => v
 }
 
 /** The left tree capability is selected + the middle column provider is selected; when changing capabilities, the middle column is reset to the first provider with the capability. */
-function useTreeSelection(): {
+function useTreeSelection(initialVendor?: string, decision?: string): {
   group: SettingsGroup; page: SettingsVendorPage;
   selectGroup: (key: string) => void; selectVendor: (key: string) => void;
+  openPage: (vendorKey: string) => void;
 } {
-  const first = SETTINGS_CATEGORIES[0].groups[0];
-  const [groupKey, setGroupKey] = useState<string>(first.key);
-  const [vendorKey, setVendorKey] = useState<string>(first.vendors[0].key);
+  const seeded = seedSelection(initialVendor);
+  const [groupKey, setGroupKey] = useState<string>(seeded.group.key);
+  const [vendorKey, setVendorKey] = useState<string>(seeded.vendor.key);
   const group = findGroup(groupKey);
   const page = group.vendors.find((v) => v.key === vendorKey) ?? group.vendors[0];
   const selectGroup = (key: string): void => {
     const nextGroup = findGroup(key);
     setGroupKey(key);
-    setVendorKey(nextGroup.vendors[0].key);
+    setVendorKey(key === 'jev' ? 'jev/' + (decision || 'typesafe') : nextGroup.vendors[0].key);
   };
-  return { group, page, selectGroup, selectVendor: setVendorKey };
+  // Jump to a page in any group, resolved the same way as initialVendor.
+  const openPage = (vendorKey: string): void => {
+    const target = seedSelection(vendorKey);
+    setGroupKey(target.group.key);
+    setVendorKey(target.vendor.key);
+  };
+  return { group, page, selectGroup, selectVendor: setVendorKey, openPage };
+}
+
+/** Open on a specific vendor page when the caller routed here (e.g. the chat's missing-model-pack button). */
+function seedSelection(initialVendor?: string): { group: SettingsGroup; vendor: SettingsVendorPage } {
+  for (const category of SETTINGS_CATEGORIES) {
+    for (const group of category.groups) {
+      const vendor = group.vendors.find((v) => v.key === initialVendor);
+      if (vendor) return { group, vendor };
+    }
+  }
+  const first = SETTINGS_CATEGORIES[0].groups[0];
+  return { group: first, vendor: first.vendors[0] };
 }
 
 // ── Main component ───────────────────────────────────────────────────────────
@@ -196,6 +235,8 @@ function useFieldContext(
   setValues: React.Dispatch<React.SetStateAction<Values>>,
   reveal: boolean,
   refreshStatus: () => Promise<void>,
+  copilotEnabled: boolean,
+  openPage: (route: string) => void,
 ): FieldCtx {
   const [modelOptions, setModelOptions] = useState<Record<string, readonly string[]>>({});
   const [autoClearedEffort, setAutoClearedEffort] = useState<string | null>(null);
@@ -203,8 +244,11 @@ function useFieldContext(
     modelValue(status, 'CODEX_MODEL'),
     modelValue(status, 'CODEX_REASONING_EFFORT'),
   );
+  const copilot = useCopilotSettings(copilotEnabled);
+  const claudeCode = useClaudeCodeSettings(modelValue(status, 'CLAUDE_CODE_MODEL'));
   const onStage = (field: SettingsField, raw: string): void => {
     const staged = stageFieldValue(values, field, raw, status, codex.models, autoClearedEffort);
+    if (field.name === 'DECISION_PROVIDER' && raw !== 'off') openPage('jev/' + (raw || 'typesafe'));
     setValues(staged.values);
     setAutoClearedEffort(staged.autoClearedEffort);
   };
@@ -214,7 +258,7 @@ function useFieldContext(
     }
   }, [values]);
   const onToggleClear = (field: SettingsField): void => {
-    if (field.name === 'CODEX_MODEL') {
+    if (field.name === 'CODEX_MODEL' || field.name === 'CLAUDE_CODE_MODEL') {
       onStage(field, values[field.name] === '' ? modelValue(status, field.name) : '');
       return;
     }
@@ -223,14 +267,15 @@ function useFieldContext(
       : { ...previous, [field.name]: '' });
   };
   return {
-    status, values, reveal, onStage, onToggleClear, modelOptions, codex, refreshStatus,
+    status, values, reveal, onStage, onToggleClear, modelOptions, codex, copilot, claudeCode,
+    refreshStatus, openPage,
     onModelsDiscovered: (name, models) => {
       setModelOptions((previous) => ({ ...previous, [name]: [...new Set(models)] }));
     },
   };
 }
 
-export function SettingsDialog({ onClose }: { onClose: () => void }) {
+export function SettingsDialog({ onClose, initialVendor }: { onClose: () => void; initialVendor?: string }) {
   const t = useT();
   const updateState = useSyncExternalStore(
     subscribeUpstreamUpdate,
@@ -239,7 +284,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   );
   const { status, setStatus, loadError } = useKeyStatus();
   const [values, setValues] = useState<Values>({});
-  const { group, page, selectGroup, selectVendor } = useTreeSelection();
+  const { group, page, selectGroup, selectVendor, openPage } = useTreeSelection(initialVendor,
+    values.DECISION_PROVIDER ?? status?.models.DECISION_PROVIDER);
   const [reveal, setReveal] = useState(false);
   const refreshStatus = async (): Promise<void> => {
     try {
@@ -251,7 +297,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       // Keep the stale snapshot; the next save or dialog open refreshes it.
     }
   };
-  const ctx = useFieldContext(status, values, setValues, reveal, refreshStatus);
+  const ctx = useFieldContext(status, values, setValues, reveal, refreshStatus,
+    page.connection === 'copilot', openPage);
   useEffect(() => {
     if (!status?.models) return;
     syncTranscriptionPreferences(status.models);
@@ -273,6 +320,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const updateAction = resolveUpstreamUpdateAction(updateState, hasDesktopUpdateSupport());
 
   const codexStatus = ctx.codex.status;
+  const copilotStatus = ctx.copilot.status;
+  const claudeCodeStatus = ctx.claudeCode.status;
 
   const shownError = error ?? loadError;
   const message = shownError ? { text: shownError, color: WARN }
@@ -298,7 +347,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           </div>
         </header>
         <div style={bodyRow}>
-          <CapabilityTree status={status} codexStatus={codexStatus} activeGroup={group.key} onSelect={selectGroup} />
+          <CapabilityTree status={status} codexStatus={codexStatus} copilotStatus={copilotStatus}
+            claudeCodeStatus={claudeCodeStatus}
+            activeGroup={group.key} onSelect={selectGroup} />
           <VendorList group={group} activeVendor={page.key} onSelectVendor={selectVendor} ctx={ctx} />
           <VendorPane page={page} hint={group.hint} ctx={ctx} />
         </div>
@@ -311,8 +362,12 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
 
 // ── Left column (categories can be folded → capabilities can be selected) ──────────────────────────────────────
 
-function CapabilityTree({ status, codexStatus, activeGroup, onSelect }: {
+function CapabilityTree({
+  status, codexStatus, copilotStatus, claudeCodeStatus, activeGroup, onSelect,
+}: {
   status: KeyStatusResponse | null; codexStatus: CodexAgentStatus | null;
+  copilotStatus: CopilotAgentStatus | null;
+  claudeCodeStatus: ClaudeCodeAgentStatus | null;
   activeGroup: string; onSelect: (key: string) => void;
 }) {
   const t = useT();
@@ -328,6 +383,7 @@ function CapabilityTree({ status, codexStatus, activeGroup, onSelect }: {
       <div style={treeScroll}>
         {SETTINGS_CATEGORIES.map((cat) => (
           <TreeCategory key={cat.key} category={cat} status={status} codexStatus={codexStatus}
+            copilotStatus={copilotStatus} claudeCodeStatus={claudeCodeStatus}
             open={!collapsed.has(cat.key)} activeGroup={activeGroup}
             onToggle={() => toggle(cat.key)} onSelect={onSelect} />
         ))}
@@ -341,12 +397,16 @@ function CapabilityTree({ status, codexStatus, activeGroup, onSelect }: {
 
 interface TreeCategoryProps {
   category: SettingsCategory; status: KeyStatusResponse | null; codexStatus: CodexAgentStatus | null;
+  copilotStatus: CopilotAgentStatus | null;
+  claudeCodeStatus: ClaudeCodeAgentStatus | null;
   open: boolean; activeGroup: string; onToggle: () => void; onSelect: (key: string) => void;
 }
 
-function TreeCategory({ category, status, codexStatus, open, activeGroup, onToggle, onSelect }: TreeCategoryProps) {
+function TreeCategory({
+  category, status, codexStatus, copilotStatus, claudeCodeStatus, open, activeGroup, onToggle, onSelect,
+}: TreeCategoryProps) {
   const t = useT();
-  const { done, total } = categoryGroupStats(status, category, codexStatus);
+  const { done, total } = categoryGroupStats(status, category, codexStatus, copilotStatus, claudeCodeStatus);
   return (
     <div>
       <button type="button" onClick={onToggle} title={open ? t('收起') : t('展开')} style={catRow}>
@@ -360,7 +420,8 @@ function TreeCategory({ category, status, codexStatus, open, activeGroup, onTogg
         </span>
       </button>
       {open && category.groups.map((g) => (
-        <GroupRow key={g.key} title={g.title} on={groupConfigured(status, g, codexStatus)}
+        <GroupRow key={g.key} title={g.title}
+          on={groupConfigured(status, g, codexStatus, copilotStatus, claudeCodeStatus)}
           active={g.key === activeGroup} onSelect={() => onSelect(g.key)} />
       ))}
     </div>
@@ -381,8 +442,6 @@ function GroupRow({ title, on, active, onSelect }: {
   );
 }
 
-// ── Middle column (route select + provider list) ────────────────────────────────────────
-
 function VendorList({ group, activeVendor, onSelectVendor, ctx }: {
   group: SettingsGroup; activeVendor: string; onSelectVendor: (key: string) => void; ctx: FieldCtx;
 }) {
@@ -390,7 +449,8 @@ function VendorList({ group, activeVendor, onSelectVendor, ctx }: {
     <div style={vendorCol}>
       {group.route && <div style={routeBox}><FieldRow field={group.route} ctx={ctx} /></div>}
       {group.vendors.map((p) => (
-        <VendorRow key={p.key} page={p} on={vendorConfigured(ctx.status, p, ctx.codex.status)}
+        <VendorRow key={p.key} page={p}
+          on={vendorConfigured(ctx.status, p, ctx.codex.status, ctx.copilot.status, ctx.claudeCode.status)}
           active={p.key === activeVendor} onSelect={() => onSelectVendor(p.key)} />
       ))}
     </div>

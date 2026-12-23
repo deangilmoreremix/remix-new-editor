@@ -1,0 +1,393 @@
+import { describe, it, expect } from 'vitest';
+import {
+  applyEasePreset,
+  cubicBezierEase,
+  easeSegment,
+  hasVolumeKeyframes,
+  interpolateClipKeyframes,
+  keyframesSource,
+  volumeAtClipTime,
+  DEFAULT_IN_HANDLE,
+  DEFAULT_OUT_HANDLE,
+} from './keyframes';
+
+/**
+ * Easing is evaluated in exactly one place, and the third renderer is handed
+ * that place as source. These pin both halves: the maths, and the fact that the
+ * stringified copy still runs.
+ */
+
+describe('cubicBezierEase', () => {
+  it('is the identity for the neutral handles', () => {
+    for (let i = 0; i <= 10; i++) {
+      const t = i / 10;
+      expect(cubicBezierEase(t, DEFAULT_OUT_HANDLE, DEFAULT_IN_HANDLE)).toBeCloseTo(t, 4);
+    }
+  });
+
+  it('pins both ends', () => {
+    expect(cubicBezierEase(0, [0.42, 0], [0.58, 1])).toBe(0);
+    expect(cubicBezierEase(1, [0.42, 0], [0.58, 1])).toBe(1);
+  });
+
+  it('clamps outside the segment', () => {
+    expect(cubicBezierEase(-0.5, [0.42, 0], [0.58, 1])).toBe(0);
+    expect(cubicBezierEase(1.5, [0.42, 0], [0.58, 1])).toBe(1);
+  });
+
+  it('matches CSS ease-in-out at the midpoint', () => {
+    expect(cubicBezierEase(0.5, [0.42, 0], [0.58, 1])).toBeCloseTo(0.5, 3);
+  });
+
+  it('starts slow for an ease-in curve', () => {
+    // cubic-bezier(0.42, 0, 1, 1) — CSS's ease-in.
+    const v = cubicBezierEase(0.25, [0.42, 0], [1, 1]);
+    expect(v).toBeLessThan(0.25);
+    expect(v).toBeGreaterThan(0);
+  });
+
+  it('finishes slow for an ease-out curve', () => {
+    const v = cubicBezierEase(0.75, [0, 0], [0.58, 1]);
+    expect(v).toBeGreaterThan(0.75);
+    expect(v).toBeLessThan(1);
+  });
+
+  it('stays monotone across a steep handle', () => {
+    let last = -1;
+    for (let i = 0; i <= 100; i++) {
+      const v = cubicBezierEase(i / 100, [0.9, 0.05], [0.1, 0.95]);
+      expect(v).toBeGreaterThanOrEqual(last - 1e-6);
+      last = v;
+    }
+  });
+
+  it('does not spin on handles that make x non-monotone', () => {
+    // A user can drag a handle past 1; the bisection fallback must still return.
+    const v = cubicBezierEase(0.5, [1.6, 0], [-0.6, 1]);
+    expect(Number.isFinite(v)).toBe(true);
+  });
+});
+
+describe('easeSegment', () => {
+  it('falls back to the preset when neither end has handles', () => {
+    expect(easeSegment(0.5, undefined, 'easeIn')).toBe(applyEasePreset(0.5, 'easeIn'));
+    expect(easeSegment(0.5, 'easeOut', undefined)).toBe(applyEasePreset(0.5, 'easeOut'));
+  });
+
+  it('prefers the arriving keyframe’s preset, as it always did', () => {
+    expect(easeSegment(0.3, 'easeIn', 'easeOut')).toBe(applyEasePreset(0.3, 'easeOut'));
+  });
+
+  it('uses handles when either end has them', () => {
+    const withHandles = easeSegment(0.25, { out: [0.42, 0] }, { in: [1, 1] });
+    expect(withHandles).toBeLessThan(0.25);
+  });
+
+  it('fills in the neutral handle for the end that has none', () => {
+    // One-sided handles must not silently become linear.
+    expect(easeSegment(0.5, { out: [0.9, 0.1] }, undefined)).not.toBeCloseTo(0.5, 3);
+  });
+
+  it('is linear with no easing at all', () => {
+    expect(easeSegment(0.37, undefined, undefined)).toBe(0.37);
+  });
+});
+
+describe('interpolateClipKeyframes', () => {
+  const clip = {
+    x: 0, y: 0, width: 100, height: 100, rotation: 0, opacity: 1,
+    keyframes: [
+      { tMs: 0, props: { x: 0, opacity: 0 } },
+      { tMs: 1000, props: { x: 200, opacity: 1 } },
+    ],
+  };
+
+  it('returns the clip’s own transform when there are no keyframes', () => {
+    expect(interpolateClipKeyframes({ x: 5, y: 6, width: 7, height: 8 }, 500)).toEqual({
+      x: 5, y: 6, width: 7, height: 8, rotation: 0, opacity: 1, fontSize: 16, volume: 1,
+    });
+  });
+
+  it('holds the first keyframe before it', () => {
+    expect(interpolateClipKeyframes(clip, -100).x).toBe(0);
+  });
+
+  it('holds the last keyframe after it', () => {
+    expect(interpolateClipKeyframes(clip, 5000).x).toBe(200);
+  });
+
+  it('interpolates linearly in between', () => {
+    expect(interpolateClipKeyframes(clip, 500).x).toBeCloseTo(100);
+    expect(interpolateClipKeyframes(clip, 500).opacity).toBeCloseTo(0.5);
+  });
+
+  it('interpolates fontSize and otherwise preserves the clip base size', () => {
+    expect(interpolateClipKeyframes(clip, 500).fontSize).toBe(16);
+    const animated = {
+      ...clip,
+      fontSize: 20,
+      keyframes: [
+        { tMs: 0, props: { fontSize: 20 } },
+        { tMs: 1000, props: { fontSize: 60 } },
+      ],
+    };
+    expect(interpolateClipKeyframes(animated, 500).fontSize).toBe(40);
+  });
+
+  it('falls back to the clip value for a property no keyframe sets', () => {
+    expect(interpolateClipKeyframes(clip, 500).height).toBe(100);
+  });
+
+  it('sorts keyframes given out of order', () => {
+    const shuffled = { ...clip, keyframes: [clip.keyframes[1], clip.keyframes[0]] };
+    expect(interpolateClipKeyframes(shuffled, 500).x).toBeCloseTo(100);
+  });
+
+  it('applies a bezier handle to the segment', () => {
+    const eased = {
+      ...clip,
+      keyframes: [
+        { tMs: 0, props: { x: 0 }, ease: { out: [0.42, 0] as [number, number] } },
+        { tMs: 1000, props: { x: 200 }, ease: { in: [1, 1] as [number, number] } },
+      ],
+    };
+    // Ease-in: a quarter of the way through time, well under a quarter of the way
+    // through the move.
+    expect(interpolateClipKeyframes(eased, 250).x).toBeLessThan(50);
+  });
+
+  it('composes tagged categories without changing untagged volume semantics', () => {
+    const combined = {
+      x: 100, y: 200, width: 200, height: 100, rotation: 0,
+      opacity: 1, fontSize: 20, volume: 0.4,
+      keyframes: [
+        { tMs: 0, props: { volume: 0.2 } },
+        {
+          tMs: 0,
+          props: { x: 40, rotation: -10, width: 100, opacity: 0.5, fontSize: 10 },
+          animationPreset: { name: 'Entrance', category: 'entrance' as const },
+        },
+        {
+          tMs: 0,
+          props: { x: 110, rotation: 6, width: 220, opacity: 0.8, fontSize: 30 },
+          animationPreset: { name: 'Emphasis', category: 'emphasis' as const },
+        },
+      ],
+    };
+
+    expect(interpolateClipKeyframes(combined, 0)).toEqual({
+      x: 50,
+      y: 200,
+      width: 110,
+      height: 100,
+      rotation: -4,
+      opacity: 0.4,
+      fontSize: 15,
+      volume: 0.2,
+    });
+  });
+
+  it('uses a preset base snapshot after the clip base changes', () => {
+    const base = { x: 100, y: 200, width: 200, height: 100, rotation: 0, fontSize: 20 };
+    const combined = {
+      x: 110, y: 205, width: 220, height: 110, rotation: 5,
+      opacity: 1, fontSize: 22, volume: 1,
+      keyframes: [{
+        tMs: 0,
+        props: { x: 40, y: 220, width: 100, height: 50, rotation: -10, fontSize: 10 },
+        animationPreset: { name: 'Entrance', category: 'entrance' as const, base },
+      }],
+    };
+
+    expect(interpolateClipKeyframes(combined, 0)).toEqual({
+      x: 50,
+      y: 225,
+      width: 110,
+      height: 55,
+      rotation: -5,
+      opacity: 1,
+      fontSize: 11,
+      volume: 1,
+    });
+  });
+
+  it('repeats loop-tagged emphasis cycles while legacy presets keep holding their last frame', () => {
+    const identity = { name: 'Pulse', category: 'emphasis' as const };
+    const looping = {
+      x: 100, y: 0, width: 100, height: 100,
+      keyframes: [
+        { tMs: 0, props: { x: 100 }, animationPreset: { ...identity, loop: true } },
+        { tMs: 300, props: { x: 110 }, animationPreset: { ...identity, loop: true } },
+        { tMs: 600, props: { x: 100 }, animationPreset: { ...identity, loop: true } },
+      ],
+    };
+    const oneShot = {
+      ...looping,
+      keyframes: looping.keyframes.map((frame) => ({
+        ...frame,
+        animationPreset: identity,
+      })),
+    };
+
+    expect(interpolateClipKeyframes(looping, 900).x).toBeCloseTo(110);
+    expect(interpolateClipKeyframes(looping, 1500).x).toBeCloseTo(110);
+    expect(interpolateClipKeyframes(oneShot, 900).x).toBeCloseTo(100);
+
+    const injected = new Function(
+      `${keyframesSource()} return interpolateClipKeyframes;`
+    )() as typeof interpolateClipKeyframes;
+    for (const tMs of [300, 600, 900, 1250, 1500]) {
+      expect(injected(looping, tMs).x).toBeCloseTo(interpolateClipKeyframes(looping, tMs).x, 6);
+    }
+  });
+
+  it('handles two keyframes at the same time without dividing by zero', () => {
+    const degenerate = {
+      ...clip,
+      keyframes: [
+        { tMs: 0, props: { x: 0 } },
+        { tMs: 500, props: { x: 100 } },
+        { tMs: 500, props: { x: 300 } },
+        { tMs: 1000, props: { x: 400 } },
+      ],
+    };
+    expect(Number.isFinite(interpolateClipKeyframes(degenerate, 500).x)).toBe(true);
+  });
+});
+
+describe('volume keyframes', () => {
+  it('interpolates volume like any other prop', () => {
+    const c = {
+      volume: 1,
+      keyframes: [
+        { tMs: 0, props: { volume: 0 } },
+        { tMs: 1000, props: { volume: 1 } },
+      ],
+    };
+    expect(interpolateClipKeyframes(c, 500).volume).toBeCloseTo(0.5);
+  });
+
+  it('falls back to the base volume on keyframes that do not set it', () => {
+    const c = {
+      volume: 0.4,
+      keyframes: [
+        { tMs: 0, props: { volume: 0 } },
+        { tMs: 1000, props: { x: 10 } },
+      ],
+    };
+    expect(interpolateClipKeyframes(c, 1000).volume).toBeCloseTo(0.4);
+    expect(interpolateClipKeyframes(c, 500).volume).toBeCloseTo(0.2);
+  });
+
+  it('hasVolumeKeyframes only when a keyframe carries the prop', () => {
+    expect(hasVolumeKeyframes({ keyframes: [{ tMs: 0, props: { x: 1 } }] })).toBe(false);
+    expect(hasVolumeKeyframes({ keyframes: [{ tMs: 0, props: { volume: 0 } }] })).toBe(true);
+    expect(hasVolumeKeyframes({})).toBe(false);
+  });
+
+  it('volumeAtClipTime replaces the base when keyframes exist, clamps otherwise', () => {
+    expect(volumeAtClipTime({ volume: 0.5 }, 100)).toBe(0.5);
+    expect(volumeAtClipTime({}, 100)).toBe(1);
+    // An out-of-schema value is clamped rather than throwing downstream.
+    expect(volumeAtClipTime({ volume: 3 }, 100)).toBe(1);
+    const c = {
+      volume: 0.9,
+      keyframes: [
+        { tMs: 0, props: { volume: 0.2 } },
+        { tMs: 1000, props: { volume: 0.8 } },
+      ],
+    };
+    // Keyframes REPLACE the base — 0.9 plays no part once a keyframe exists.
+    expect(volumeAtClipTime(c, 0)).toBeCloseTo(0.2);
+    expect(volumeAtClipTime(c, 500)).toBeCloseTo(0.5);
+    expect(volumeAtClipTime(c, 2000)).toBeCloseTo(0.8);
+  });
+
+  it('the injected source copy carries the volume helpers too', () => {
+    const fn = new Function(
+      `${keyframesSource()}
+      return { volumeAtClipTime };`
+    ) as () => { volumeAtClipTime: typeof volumeAtClipTime };
+    const c = {
+      volume: 1,
+      keyframes: [
+        { tMs: 0, props: { volume: 0 } },
+        { tMs: 1000, props: { volume: 1 }, ease: 'easeIn' as const },
+      ],
+    };
+    for (const ms of [0, 250, 500, 750, 1000]) {
+      expect(fn().volumeAtClipTime(c, ms)).toBeCloseTo(volumeAtClipTime(c, ms), 6);
+    }
+  });
+});
+
+describe('keyframesSource', () => {
+  it('runs, and agrees with the imported functions', () => {
+    // The third renderer gets this text. If it ever stops evaluating, or drifts
+    // from the module, an exported mp4 eases differently from the preview.
+    const fn = new Function(
+      `${keyframesSource()}
+      return { interpolateClipKeyframes, cubicBezierEase };`
+    ) as () => {
+      interpolateClipKeyframes: typeof interpolateClipKeyframes;
+      cubicBezierEase: typeof cubicBezierEase;
+    };
+    const injected = fn();
+
+    const clip = {
+      x: 0, width: 10, height: 10,
+      keyframes: [
+        { tMs: 0, props: { x: 0 }, ease: { out: [0.42, 0] as [number, number] } },
+        { tMs: 1000, props: { x: 100 }, ease: { in: [0.58, 1] as [number, number] } },
+      ],
+    };
+
+    for (const ms of [0, 125, 250, 500, 750, 999, 1000]) {
+      expect(injected.interpolateClipKeyframes(clip, ms).x).toBeCloseTo(
+        interpolateClipKeyframes(clip, ms).x,
+        6
+      );
+    }
+    expect(injected.cubicBezierEase(0.3, [0.9, 0.1], [0.1, 0.9])).toBeCloseTo(
+      cubicBezierEase(0.3, [0.9, 0.1], [0.1, 0.9]),
+      6
+    );
+  });
+
+  it('injects the same category composition used by the preview', () => {
+    const fn = new Function(
+      `${keyframesSource()}
+      return { interpolateClipKeyframes };`
+    ) as () => { interpolateClipKeyframes: typeof interpolateClipKeyframes };
+    const base = { x: 100, y: 200, width: 200, height: 100, rotation: 0, fontSize: 20 };
+    const clip = {
+      x: 100, y: 200, width: 200, height: 100, rotation: 0,
+      opacity: 1, fontSize: 20, volume: 0.4,
+      keyframes: [
+        { tMs: 0, props: { volume: 0.2 } },
+        {
+          tMs: 0, props: { x: 40, width: 100, opacity: 0 },
+          ease: 'easeOut' as const,
+          animationPreset: { name: 'Entrance', category: 'entrance' as const, base },
+        },
+        {
+          tMs: 500, props: { x: 100, width: 200, opacity: 1 },
+          ease: 'easeOut' as const,
+          animationPreset: { name: 'Entrance', category: 'entrance' as const, base },
+        },
+        {
+          tMs: 100, props: { x: 110, width: 220, opacity: 0.8 },
+          animationPreset: { name: 'Emphasis', category: 'emphasis' as const, base },
+        },
+      ],
+    };
+    const injected = fn();
+    for (const tMs of [0, 50, 100, 250, 500]) {
+      const expected = interpolateClipKeyframes(clip, tMs);
+      const actual = injected.interpolateClipKeyframes(clip, tMs);
+      for (const prop of Object.keys(expected) as (keyof typeof expected)[]) {
+        expect(actual[prop]).toBeCloseTo(expected[prop], 6);
+      }
+    }
+  });
+});

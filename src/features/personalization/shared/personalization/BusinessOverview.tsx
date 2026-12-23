@@ -9,6 +9,8 @@ import { useMemo, useState } from 'react'
 import { applicableInfo, businessOverview, type InfoChoice, type OverviewValue } from './businessOverview'
 import type { BeamBusinessProfile } from './beamProfileContent'
 import type { DiscoveredAsset } from './types'
+import { ReputationPanel } from '../../../../components/bizintel/reputation/ReputationPanel'
+import { reviewRecords } from './reviewIntel'
 
 interface Props {
   profile: BeamBusinessProfile | null
@@ -40,6 +42,8 @@ export function BusinessOverview({ profile, assets = [], client, onApplyClient, 
   const sections = useMemo(() => businessOverview({ profile, assets, client }).filter((s) => SHOWN.includes(s.id)), [profile, assets, client])
   const info = useMemo(() => applicableInfo({ profile, client }), [profile, client])
   const [used, setUsed] = useState<Set<string>>(new Set())
+  const [repOpen, setRepOpen] = useState(false)
+  const siteReviews = useMemo(() => reviewRecords(profile), [profile])
   if (!profile || sections.length === 0) return null
 
   const useOne = (c: InfoChoice) => { onApplyClient?.(c.patch); setUsed((p) => new Set(p).add(c.key)) }
@@ -81,6 +85,10 @@ export function BusinessOverview({ profile, assets = [], client, onApplyClient, 
         </section>
       )}
 
+      <section data-testid="overview-reputation" style={{ marginTop: 10 }}>
+        <button type="button" onClick={() => setRepOpen((v) => !v)} aria-expanded={repOpen} style={btn}>{repOpen ? 'Hide' : 'Show'} customer reputation (indicative)</button>
+        {repOpen && <div style={{ marginTop: 8 }}><ReputationPanel siteReviews={siteReviews} businessName={client?.businessName} accent={colors.cyan} /></div>}
+      </section>
     </div>
   )
 }

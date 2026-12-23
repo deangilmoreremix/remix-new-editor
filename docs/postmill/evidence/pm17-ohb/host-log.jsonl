@@ -1,0 +1,78 @@
+{"t":1797405282250,"kind":"host-ready","data":{"owner":"tab-f4omnj","origin":"https://localhost:5800"}}
+{"t":1797405282274,"kind":"bridge-status","data":"ready"}
+{"t":1797405284745,"kind":"host-ready","data":{"owner":"tab-j9pul6","origin":"https://localhost:5800"}}
+{"t":1797405284747,"kind":"bridge-status","data":"ready"}
+{"t":1797405299440,"kind":"token-route","data":{"status":200}}
+{"t":1797405300938,"kind":"persistence-event","data":{"kind":"batch-open","batchKey":"pm-c26d5691485464b25c0be0c8b1043996","resumed":false,"items":10,"preserved":0,"requeuedFromRendering":0,"requeuedMissingOutput":0,"added":10,"skippedDuplicates":0}}
+{"t":1797405300941,"kind":"render-event","data":{"kind":"render-start","id":"qa-master-16x9:164958d7@16:9","label":"Bright Smile Dental","aspect":"16:9"}}
+{"t":1797405311647,"kind":"external-fetch","data":"https://www.remotion.pro/api/track/register-usage-point"}
+{"t":1797405311657,"kind":"render-event","data":{"kind":"render-end","id":"qa-master-16x9:164958d7@16:9","label":"Bright Smile Dental","aspect":"16:9","ok":true,"ms":10716,"bytes":1875247}}
+{"t":1797405311669,"kind":"sink-put","data":{"name":"bVekUjNsHgZNFO4Fb-row1-16x9.mp4","bytes":1875247,"sha256":"3fbc94b2dfae4a9d9280e8427060d2b5dabb3ba132ed21329756b23dd0e08f1d"}}
+{"t":1797405311671,"kind":"render-event","data":{"kind":"render-start","id":"qa-master-16x9:1202e9ed@16:9","label":"Harbor Coffee Roasters","aspect":"16:9"}}
+{"t":1797405323895,"kind":"render-event","data":{"kind":"render-end","id":"qa-master-16x9:1202e9ed@16:9","label":"Harbor Coffee Roasters","aspect":"16:9","ok":true,"ms":12223,"bytes":1882481}}
+{"t":1797405323913,"kind":"sink-put","data":{"name":"bVekUjNsHgZNFO4Fb-row2-16x9.mp4","bytes":1882481,"sha256":"6acf728a15e0a11a45b25136244e03b1d308108193e672ef0cafe931be007266"}}
+{"t":1797405323915,"kind":"render-event","data":{"kind":"render-start","id":"qa-master-16x9:9f35a5aa@16:9","label":"Summit Roofing Co","aspect":"16:9"}}
+{"t":1797405335866,"kind":"render-event","data":{"kind":"render-end","id":"qa-master-16x9:9f35a5aa@16:9","label":"Summit Roofing Co","aspect":"16:9","ok":true,"ms":11951,"bytes":1868236}}
+{"t":1797405335890,"kind":"sink-put","data":{"name":"bVekUjNsHgZNFO4Fb-row3-16x9.mp4","bytes":1868236,"sha256":"cad9eabeac40fd59cf66cc7772374fed82cd947687bec55390c9d32b5eb4ecdb"}}
+{"t":1797405335894,"kind":"render-event","data":{"kind":"render-start","id":"qa-master-16x9:a1c70f4c@16:9","label":"Green Leaf Landscaping","aspect":"16:9"}}
+{"t":1797405337539,"kind":"render-event","data":{"kind":"render-end","id":"qa-master-16x9:a1c70f4c@16:9","label":"Green Leaf Landscaping","aspect":"16:9","ok":false,"ms":1644,"bytes":null,"error":"Render cancelled."}}
+{"t":1797405338503,"kind":"token-route","data":{"status":200}}
+{"t":1797405341115,"kind":"persistence-event","data":{"kind":"batch-open","batchKey":"pm-c26d5691485464b25c0be0c8b1043996","resumed":true,"items":10,"preserved":3,"requeuedFromRendering":0,"requeuedMissingOutput":0,"added":0,"skippedDuplicates":10}}
+{"t":1797405341125,"kind":"render-event","data":{"kind":"cache-hit","id":"qa-master-16x9:164958d7@16:9","label":"Bright Smile Dental","aspect":"16:9"}}
+{"t":1797405341145,"kind":"sink-put","data":{"name":"bH6HralWHFtLWavem-row1-16x9.mp4","bytes":1875247,"sha256":"3fbc94b2dfae4a9d9280e8427060d2b5dabb3ba132ed21329756b23dd0e08f1d"}}
+{"t":1797405341149,"kind":"render-event","data":{"kind":"cache-hit","id":"qa-master-16x9:1202e9ed@16:9","label":"Harbor Coffee Roasters","aspect":"16:9"}}
+{"t":1797405341164,"kind":"sink-put","data":{"name":"bH6HralWHFtLWavem-row2-16x9.mp4","bytes":1882481,"sha256":"6acf728a15e0a11a45b25136244e03b1d308108193e672ef0cafe931be007266"}}
+{"t":1797405341171,"kind":"render-event","data":{"kind":"cache-hit","id":"qa-master-16x9:9f35a5aa@16:9","label":"Summit Roofing Co","aspect":"16:9"}}
+{"t":1797405341187,"kind":"sink-put","data":{"name":"bH6HralWHFtLWavem-row3-16x9.mp4","bytes":1868236,"sha256":"cad9eabeac40fd59cf66cc7772374fed82cd947687bec55390c9d32b5eb4ecdb"}}
+{"t":1797405341189,"kind":"render-event","data":{"kind":"render-start","id":"qa-master-16x9:a1c70f4c@16:9","label":"Green Leaf Landscaping","aspect":"16:9"}}
+{"t":1797405351993,"kind":"render-event","data":{"kind":"render-end","id":"qa-master-16x9:a1c70f4c@16:9","label":"Green Leaf Landscaping","aspect":"16:9","ok":true,"ms":10803,"bytes":1878668}}
+{"t":1797405352013,"kind":"sink-put","data":{"name":"bH6HralWHFtLWavem-row4-16x9.mp4","bytes":1878668,"sha256":"f7f83edccf3612d630c3dfc493314fd934bf89e638182bd564ed624244a9a1ff"}}
+{"t":1797405352015,"kind":"render-event","data":{"kind":"render-start","id":"qa-master-16x9:5e21110e@16:9","label":"Pixel Perfect Print","aspect":"16:9"}}
+{"t":1797405362563,"kind":"render-event","data":{"kind":"render-end","id":"qa-master-16x9:5e21110e@16:9","label":"Pixel Perfect Print","aspect":"16:9","ok":true,"ms":10548,"bytes":1871731}}
+{"t":1797405362575,"kind":"sink-put","data":{"name":"bH6HralWHFtLWavem-row5-16x9.mp4","bytes":1871731,"sha256":"46a73070786121c457d8c36241e93d2a2dee678aeeb59f03065ce77acc229da9"}}
+{"t":1797405362577,"kind":"render-event","data":{"kind":"render-start","id":"qa-master-16x9:33ad8894@16:9","label":"Maple Street Bakery","aspect":"16:9"}}
+{"t":1797405373906,"kind":"render-event","data":{"kind":"render-end","id":"qa-master-16x9:33ad8894@16:9","label":"Maple Street Bakery","aspect":"16:9","ok":true,"ms":11329,"bytes":1874570}}
+{"t":1797405373939,"kind":"sink-put","data":{"name":"bH6HralWHFtLWavem-row6-16x9.mp4","bytes":1874570,"sha256":"4d697f3b617daeae09cc6feed6690b787fe1bbc3f9f70b0d985c231fb2817471"}}
+{"t":1797405373942,"kind":"render-event","data":{"kind":"render-start","id":"qa-master-16x9:f583e407@16:9","label":"Northwind Plumbing","aspect":"16:9"}}
+{"t":1797405376189,"kind":"host-ready","data":{"owner":"tab-lcsjo3","origin":"https://localhost:5800"}}
+{"t":1797405376203,"kind":"bridge-status","data":"ready"}
+{"t":1797405382717,"kind":"token-route","data":{"status":200}}
+{"t":1797405383742,"kind":"inject-sink-fault","data":{"row":9}}
+{"t":1797405383827,"kind":"persistence-event","data":{"kind":"batch-open","batchKey":"pm-c26d5691485464b25c0be0c8b1043996","resumed":true,"items":10,"preserved":6,"requeuedFromRendering":1,"requeuedMissingOutput":0,"added":0,"skippedDuplicates":10}}
+{"t":1797405383837,"kind":"render-event","data":{"kind":"cache-hit","id":"qa-master-16x9:164958d7@16:9","label":"Bright Smile Dental","aspect":"16:9"}}
+{"t":1797405383878,"kind":"sink-put","data":{"name":"by2JyygOCG1cyaAYC-row1-16x9.mp4","bytes":1875247,"sha256":"3fbc94b2dfae4a9d9280e8427060d2b5dabb3ba132ed21329756b23dd0e08f1d"}}
+{"t":1797405383886,"kind":"render-event","data":{"kind":"cache-hit","id":"qa-master-16x9:1202e9ed@16:9","label":"Harbor Coffee Roasters","aspect":"16:9"}}
+{"t":1797405383915,"kind":"sink-put","data":{"name":"by2JyygOCG1cyaAYC-row2-16x9.mp4","bytes":1882481,"sha256":"6acf728a15e0a11a45b25136244e03b1d308108193e672ef0cafe931be007266"}}
+{"t":1797405383955,"kind":"render-event","data":{"kind":"cache-hit","id":"qa-master-16x9:9f35a5aa@16:9","label":"Summit Roofing Co","aspect":"16:9"}}
+{"t":1797405383991,"kind":"sink-put","data":{"name":"by2JyygOCG1cyaAYC-row3-16x9.mp4","bytes":1868236,"sha256":"cad9eabeac40fd59cf66cc7772374fed82cd947687bec55390c9d32b5eb4ecdb"}}
+{"t":1797405384013,"kind":"render-event","data":{"kind":"cache-hit","id":"qa-master-16x9:a1c70f4c@16:9","label":"Green Leaf Landscaping","aspect":"16:9"}}
+{"t":1797405384145,"kind":"sink-put","data":{"name":"by2JyygOCG1cyaAYC-row4-16x9.mp4","bytes":1878668,"sha256":"f7f83edccf3612d630c3dfc493314fd934bf89e638182bd564ed624244a9a1ff"}}
+{"t":1797405384249,"kind":"render-event","data":{"kind":"cache-hit","id":"qa-master-16x9:5e21110e@16:9","label":"Pixel Perfect Print","aspect":"16:9"}}
+{"t":1797405384278,"kind":"sink-put","data":{"name":"by2JyygOCG1cyaAYC-row5-16x9.mp4","bytes":1871731,"sha256":"46a73070786121c457d8c36241e93d2a2dee678aeeb59f03065ce77acc229da9"}}
+{"t":1797405384296,"kind":"render-event","data":{"kind":"cache-hit","id":"qa-master-16x9:33ad8894@16:9","label":"Maple Street Bakery","aspect":"16:9"}}
+{"t":1797405384314,"kind":"sink-put","data":{"name":"by2JyygOCG1cyaAYC-row6-16x9.mp4","bytes":1874570,"sha256":"4d697f3b617daeae09cc6feed6690b787fe1bbc3f9f70b0d985c231fb2817471"}}
+{"t":1797405384320,"kind":"render-event","data":{"kind":"render-start","id":"qa-master-16x9:f583e407@16:9","label":"Northwind Plumbing","aspect":"16:9"}}
+{"t":1797405395124,"kind":"external-fetch","data":"https://www.remotion.pro/api/track/register-usage-point"}
+{"t":1797405395133,"kind":"render-event","data":{"kind":"render-end","id":"qa-master-16x9:f583e407@16:9","label":"Northwind Plumbing","aspect":"16:9","ok":true,"ms":10812,"bytes":1890494}}
+{"t":1797405395152,"kind":"sink-put","data":{"name":"by2JyygOCG1cyaAYC-row7-16x9.mp4","bytes":1890494,"sha256":"0bf8a94b6e930317a1944af618221b1540031f8e991dae69883f38a6d2d5ae1b"}}
+{"t":1797405395154,"kind":"render-event","data":{"kind":"render-start","id":"qa-master-16x9:a44ed4c6@16:9","label":"Lotus Yoga Studio","aspect":"16:9"}}
+{"t":1797405406328,"kind":"render-event","data":{"kind":"render-end","id":"qa-master-16x9:a44ed4c6@16:9","label":"Lotus Yoga Studio","aspect":"16:9","ok":true,"ms":11174,"bytes":1857298}}
+{"t":1797405406347,"kind":"sink-put","data":{"name":"by2JyygOCG1cyaAYC-row8-16x9.mp4","bytes":1857298,"sha256":"af3a3b2170f810bec371421dc1c745fa0b705f4dc57ebe0a2dc41e03ad15a6c0"}}
+{"t":1797405406349,"kind":"render-event","data":{"kind":"render-start","id":"qa-master-16x9:1ca6d8c0@16:9","label":"Ironclad Auto Repair","aspect":"16:9"}}
+{"t":1797405417522,"kind":"render-event","data":{"kind":"render-end","id":"qa-master-16x9:1ca6d8c0@16:9","label":"Ironclad Auto Repair","aspect":"16:9","ok":true,"ms":11172,"bytes":1862225}}
+{"t":1797405417525,"kind":"sink-refused-put (INJECTED)","data":{"name":"by2JyygOCG1cyaAYC-row9-16x9.mp4"}}
+{"t":1797405417529,"kind":"render-event","data":{"kind":"render-start","id":"qa-master-16x9:40161a52@16:9","label":"Sunrise Realty Group","aspect":"16:9"}}
+{"t":1797405426904,"kind":"render-event","data":{"kind":"render-end","id":"qa-master-16x9:40161a52@16:9","label":"Sunrise Realty Group","aspect":"16:9","ok":true,"ms":9375,"bytes":1873127}}
+{"t":1797405426919,"kind":"sink-put","data":{"name":"by2JyygOCG1cyaAYC-row10-16x9.mp4","bytes":1873127,"sha256":"fa77d9ca04e586b0e82598c833b241679ea8bfaff269e23087de9c9c2b247331"}}
+{"t":1797405427816,"kind":"render-event","data":{"kind":"render-start","id":"qa-master-16x9:1ca6d8c0@16:9","label":"Ironclad Auto Repair","aspect":"16:9"}}
+{"t":1797405438209,"kind":"render-event","data":{"kind":"render-end","id":"qa-master-16x9:1ca6d8c0@16:9","label":"Ironclad Auto Repair","aspect":"16:9","ok":true,"ms":10392,"bytes":1859576}}
+{"t":1797405438221,"kind":"sink-put","data":{"name":"by2JyygOCG1cyaAYC-row9-16x9.mp4","bytes":1859576,"sha256":"0a1ba3918cea6fef3544bcdc5462711c844d06c5fafad322482ae7e0896b4e19"}}
+{"t":1797405441914,"kind":"token-route","data":{"status":200}}
+{"t":1797405445007,"kind":"persistence-event","data":{"kind":"batch-open","batchKey":"pm-4248a11b27e1a7d49ddaa85bc13c3268","resumed":false,"items":2,"preserved":0,"requeuedFromRendering":0,"requeuedMissingOutput":0,"added":2,"skippedDuplicates":0}}
+{"t":1797405445008,"kind":"render-event","data":{"kind":"render-start","id":"qa-master-16x9:164958d7@9:16","label":"Bright Smile Dental","aspect":"9:16"}}
+{"t":1797405453890,"kind":"render-event","data":{"kind":"render-end","id":"qa-master-16x9:164958d7@9:16","label":"Bright Smile Dental","aspect":"9:16","ok":true,"ms":8882,"bytes":2017373}}
+{"t":1797405453905,"kind":"sink-put","data":{"name":"bRkEZPkeSq30PWTwm-row1-9x16.mp4","bytes":2017373,"sha256":"18f0e5fdfa21b7e763c5b5bda5bb0f63bc6bd631eec11530f5c0655affb91a25"}}
+{"t":1797405453907,"kind":"render-event","data":{"kind":"render-start","id":"qa-master-16x9:1202e9ed@9:16","label":"Harbor Coffee Roasters","aspect":"9:16"}}
+{"t":1797405465329,"kind":"render-event","data":{"kind":"render-end","id":"qa-master-16x9:1202e9ed@9:16","label":"Harbor Coffee Roasters","aspect":"9:16","ok":true,"ms":11421,"bytes":2002002}}
+{"t":1797405465348,"kind":"sink-put","data":{"name":"bRkEZPkeSq30PWTwm-row2-9x16.mp4","bytes":2002002,"sha256":"a98153898fe5bb2523766657f6074b4a7b2150bc2131a149ef17c1ee3ed02e02"}}
+{"t":1797405476773,"kind":"sink-put","data":{"name":"reedit-row5-1797405476759.mp4","bytes":1878508,"sha256":"73f3927bfbd9ce4dbc845dc708ac5c72be44a0b489cbd7a562f3e6e6916a7e70"}}

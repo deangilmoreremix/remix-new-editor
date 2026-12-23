@@ -66,8 +66,10 @@ export function pickFrames(frames: SampledFrame[], opts: { count?: number } = {}
   const ok: Array<FrameCandidate & { hash: Uint8Array }> = []
   for (const f of frames) {
     const stats = frameStats(f.image) as FrameCandidate['stats']
-    if (!f.image?.data || !f.image.width || (stats.contrast < MIN_CONTRAST && stats.sharpness < 1)) { rejected.push({ time: f.time, reason: 'flat or corrupted' }); continue }
+    if (!f.image?.data || !f.image.width) { rejected.push({ time: f.time, reason: 'flat or corrupted' }); continue }
+    // A black frame is also flat; "too dark" is the reason a person understands, so it is checked first.
     if (stats.brightness < MIN_BRIGHT) { rejected.push({ time: f.time, reason: 'too dark' }); continue }
+    if (stats.contrast < MIN_CONTRAST && stats.sharpness < 1) { rejected.push({ time: f.time, reason: 'flat or corrupted' }); continue }
     if (stats.sharpness < MIN_SHARP) { rejected.push({ time: f.time, reason: 'blurry' }); continue }
     const sharp = Math.min(1, stats.sharpness / 300), exposure = Math.max(0, 1 - Math.abs(stats.brightness - 120) / 120), contrast = Math.min(1, stats.contrast / 60)
     const reasons = [sharp >= 0.5 ? 'sharp' : 'a little soft', stats.brightness > 205 ? 'very bright' : 'well lit']

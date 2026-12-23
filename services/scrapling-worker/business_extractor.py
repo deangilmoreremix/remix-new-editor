@@ -17,6 +17,7 @@ from urllib.parse import urljoin, urlparse
 
 from scrapling.parser import Selector
 
+import published_facts
 from schemas import (
     BrandProfile, BusinessContact, BusinessHours, BusinessProfile, CallToAction,
     FaqItem, HistoryFact, Offer, PersonFact, PublishedEvent, ProductCatalogItem, RatingSummary, SellingPoint, ServiceCatalogItem, Testimonial,
@@ -775,9 +776,36 @@ def _event_items(nodes: list[dict], url: str, into: list) -> None:
         if not name or any(e.name == name for e in into) or len(into) >= 20:
             continue
         loc = node.get("location")
-        place = _s(loc.get("name")) if isinstance(loc, dict) else _s(loc)
-        into.append(PublishedEvent(name=name, start_date=_s(node.get("startDate")), end_date=_s(node.get("endDate")),
-                                   location=place, url=_s(node.get("url")), source_url=url, method="json-ld", confidence=0.85))
+        loc = loc[0] if isinstance(loc, list) and loc else loc
+        if isinstance(loc, dict):
+            addr = loc.get("address")
+            place = _s(loc.get("name")) or (_s(addr) if isinstance(addr, str) else _s(addr.get("streetAddress")) if isinstance(addr, dict) else None)
+        else:
+            place = _s(loc)
+        link = _s(node.get("url"))
+        link = urljoin(url, link) if link else None
+        if link and urlparse(link).scheme not in ("http", "https"):
+            link = None
+        into.append(PublishedEvent(name=name[:160], start_date=(_s(node.get("startDate")) or "")[:60] or None, end_date=(_s(node.get("endDate")) or "")[:60] or None,
+                                   location=place[:160] if place else None, url=link, source_url=url, method="json-ld", confidence=0.85))
+
+
+def _published_extras(page: Selector, url: str, profile: Any, seen_faq: set[str], rating_candidates: list) -> None:
+    """Microdata and clearly labelled visible text, after JSON-LD: pairs, events and the one published rating. Nothing computed."""
+    for f in published_facts.faq_pairs(page, url):
+        weaker = next((x for x in profile.faqs if x.question.lower() == f.question.lower() and x.source_url == url and x.confidence < f.confidence), None)
+        if weaker is not None:  # the heading heuristic already caught it; microdata is the stronger statement of the same pair
+            profile.faqs[profile.faqs.index(weaker)] = f
+            continue
+        if f.question.lower() not in seen_faq and len(profile.faqs) < published_facts.MAX_FAQS:
+            seen_faq.add(f.question.lower())
+            profile.faqs.append(f)
+    for e in published_facts.event_items(page, url):
+        if len(profile.events) < published_facts.MAX_EVENTS and not any(x.name == e.name and x.start_date == e.start_date for x in profile.events):
+            profile.events.append(e)
+    found = published_facts.rating_summary(page, url)
+    if found is not None:
+        rating_candidates.append(found)  # used only if no page's JSON-LD publishes one
 
 
 def _tracked(page: Selector, selector: str, identifier: str, store: Any, accept: Any) -> Any:
@@ -881,6 +909,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
     brand = BrandProfile(source_url=website_url, confidence=0.6)
     seen_sell: set[str] = set()
     seen_faq: set[str] = set()
+    rating_candidates: list = []
     special_seen: set[str] = set()
     json_ld_about: tuple[str, str] | None = None
     seen_hist: set[str] = set()
@@ -900,6 +929,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
         page_items: set[tuple[str, str]] = set()  # the products / services this page's own data describes, new or already seen on an earlier page
         _faq_items(page, nodes, url, profile.faqs, seen_faq)
         _event_items(nodes, url, profile.events)
+        _published_extras(page, url, profile, seen_faq, rating_candidates)
         for node in nodes:
             kinds = _types(node)
             if _is_business(node, kinds):
@@ -1149,6 +1179,8 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
     if brand_touched:
         profile.brand = brand
     profile.multi_location = len(profile.locations) > 1
+    if profile.rating_summary is None and rating_candidates:
+        profile.rating_summary = rating_candidates[0]
     profile.content_hash = content_hash(profile)
     return profile
 

@@ -15,13 +15,13 @@ Master file for the checklist "Video Outreach Studio — Coding Agent Master Che
 
 | Status | Lines |
 |---|---|
-| Complete and verified | 357 |
+| Complete and verified | 375 |
 | PARTIAL — Requires additional implementation | 84 |
-| Missing or not verified | 125 |
+| Missing or not verified | 124 |
 | BLOCKED — Requires a technical dependency or decision | 9 |
 | BROKEN — Requires repair | 0 |
 | PRODUCTION VERIFIED | 0 |
-| **All checklist lines** | **575** |
+| **All checklist lines** | **592** |
 
 So the checklist is **not complete**: the lines that are not "Complete and verified" are listed below with the reason.
 
@@ -39,7 +39,7 @@ So the checklist is **not complete**: the lines that are not "Complete and verif
 | 10. Part B: audio enhancement | 21 | 2 | 1 | 0 |
 | 11. Part B: presenter speech coaching | 14 | 1 | 1 | 0 |
 | 12. Part B: free transcription and automatic captions | 27 | 3 | 3 | 0 |
-| 13. Part B: video editing and advanced playback | 17 | 5 | 8 | 0 |
+| 13. Part B: video editing and advanced playback | 21 | 5 | 4 | 0 |
 | 14. Part B: recording recovery and local storage | 7 | 1 | 5 | 0 |
 | 15. Part B: local video rendering and export | 14 | 6 | 4 | 0 |
 | 16. Part C: personalized thumbnails | 33 | 2 | 3 | 0 |
@@ -49,12 +49,13 @@ So the checklist is **not complete**: the lines that are not "Complete and verif
 | 20. Part E: personalized speech and voiceovers | 0 | 12 | 7 | 0 |
 | 21. Part E: personalized lip-sync and dubbing | 11 | 1 | 5 | 4 |
 | 22. Part E: AI-powered personalized outreach content | 4 | 9 | 7 | 0 |
-| 23. Part F: one recording, 100+ personalized outreach experiences | 24 | 7 | 0 | 0 |
+| 23. Part F: one recording, 100+ personalized outreach experiences | 38 | 7 | 3 | 0 |
 | 24. Production testing | 11 | 8 | 9 | 1 |
 | 25. Coding agent completion report | 1 | 2 | 0 | 0 |
 
 ## What was built in this pass
 
+- **Campaign tiers and campaign-wide review** (section 23): a size card with a plain safety plan, a review table with approve, override and needs-an-asset, and an approved-only CSV and ZIP. See `src/lib/outreach/campaignReview.js`.
 - **Speech coach** (section 11): pace, "um" sounds, repeats, long pauses, speaking against silence, a timeline, play-and-tick cuts into the existing cut list, and undo. `src/lib/outreach/speechCoach.js`, `src/components/outreach/SpeechCoachPanel.js`. The words are kept in `draft.speechWords` (this browser only; never published).
 - **Storage usage** (section 14): a plain readout of how much browser storage the site is using. `modelManager.js` `storageSummary`.
 - **Test harness**: `outreach-speech.spec.js` and a `draftExtra` option in `tests/e2e/outreach-scale/studio.js`.
@@ -195,7 +196,7 @@ OpenCV.js is not installed and was not needed for what exists.
 | Background music mixing; Adjustable background music volume; Export enhanced audio (3) | Complete and verified | editTools.js AUDIO.music, videoEdit.jsx | Remotion renderer | Browser | None | Tests: editTools. |
 | Preview enhanced audio (1) | PARTIAL — Requires additional implementation | voiceLeveler.js | - | - | None | The leveler gates noise and normalizes level; no clarity or true compressor setting, and no before/after listen. |
 | Advanced background noise removal (1) | PARTIAL — Requires additional implementation | lib/outreach/finishFilters.js, mediaTools.js finishArgs, EditorTools.js (Audio tab) | FFmpeg.wasm afftdn | Browser | None | Mild steady-noise reduction only: about 2 to 3 dB on test noise in native FFmpeg, speech level unchanged. Not RNNoise (a trained model), so it will not remove a TV or other voices. |
-| Audio equalizer; Voice clarity enhancement (2) | Complete and verified | lib/outreach/finishFilters.js, mediaTools.js finishArgs, EditorTools.js (Audio tab) | FFmpeg.wasm highpass, equalizer | Browser | None | One "clearer voice" curve (rumble out, mud down, presence up), not a user-adjustable equalizer. Accepted by the real wasm core; the sound was not judged by ear. |
+| Audio equalizer; Voice clarity enhancement (2) | Complete and verified | lib/outreach/finishFilters.js, mediaTools.js finishArgs, EditorTools.js (Audio tab) | FFmpeg.wasm highpass, equalizer, bass, treble | Browser | None | A "clearer voice" curve plus Bass and Treble sliders (about 8 dB either way). Run through a real FFmpeg and decoded; the sound was not judged by ear. |
 | Audio compression (1) | Complete and verified | lib/outreach/finishFilters.js, mediaTools.js finishArgs, EditorTools.js (Audio tab) | FFmpeg.wasm acompressor | Browser | None | Measured: speech level rose about 9 dB on a test clip (native FFmpeg). |
 | Audio fade-in; Audio fade-out; Mute selected sections (3) | Complete and verified | lib/outreach/finishFilters.js, mediaTools.js finishArgs, EditorTools.js (Audio tab) | FFmpeg.wasm afade, volume | Browser | None | Real wasm core in Chromium: a muted 1.5 s section measured silent, the first and last 0.3 s with 1 s fades were over 15 dB below the middle, the duration was unchanged. Controls save into the edit in the real studio. Seconds are on the finished video. |
 | Automatic music ducking during speech (1) | Missing or not verified | - | - | - | None | Not built. |
@@ -231,7 +232,9 @@ Reuses the studio's existing editor; no second editor was added.
 |---|---|---|---|---|---|---|
 | Timeline seeking; Video trimming; Remove unwanted sections; Video cropping; Video rotation; Video flipping; Landscape format; Portrait format; Square format; Text overlays; Image overlays; Logo overlays; Presenter overlays; Video transitions; Non-destructive editing; Save editing settings; Extract still images from video (17) | Complete and verified | lib/outreach/{editTools,videoEdit,thumbnail}.js, components/outreach/EditorTools.js | HTML video, Canvas, Remotion renderer | Browser | None | Tests: editTools, videoEdit, EditorTools. The original recording is kept; edits are a recipe. |
 | Advanced video playback controls; Custom aspect ratios; CTA overlays; Background overlays; Undo and redo (5) | PARTIAL — Requires additional implementation | editTools.js | - | - | None | Native video controls; five fixed shapes; each cut can be undone from the cut list but there is no general undo/redo. |
-| Playback speed adjustment; Frame-by-frame playback; Video splitting; Reorder video sections; Video resizing; Video speed adjustment; Freeze frames; Before-and-after preview (8) | Missing or not verified | - | - | - | None | Not built. React Easy Crop was not added. |
+| Playback speed adjustment; Video speed adjustment (2) | Complete and verified | lib/outreach/finishFilters.js (atempo + setpts), EditorTools.js (Look tab), OutreachStudio.js (finished duration) | FFmpeg.wasm atempo, setpts | Browser | None | Half to double, sound and picture together; the fade out and muted seconds count from the finished video. Unit tests, and a real FFmpeg run: 6 s became 3.08 s at 2x and 12 s at 0.5x with sound and picture the same length. |
+| Frame-by-frame playback; Video splitting; Reorder video sections; Freeze frames (4) | Complete and verified | lib/outreach/finishFilters.js (arrangement, finishedDuration, stepTime, trim/setpts/tpad/concat graph), mediaTools.js finishArgs, EditorTools.js (Cut tab), OutreachStudio.js (preview stepping, , and . keys) | FFmpeg.wasm trim, setpts, tpad, concat, atrim, apad | Browser | None | Previous/next frame buttons and , . keys at the clip's measured frame rate (30 fps when unknown); Split at playhead, move parts earlier/later, delete a part (up to 12 parts); Freeze frame 0.5 to 5 s. One function (finishedDuration) gives the finished length, so fades, mutes and captions stay right. Unit tests, a real system FFmpeg run (6 s split and swapped stays 6 s; 1.5 s freeze gives 7.5 s; sound and picture within 0.3 s) and real FFmpeg.wasm runs in Chromium. The preview shows the playhead on the original order: reordered parts show after Apply. |
+| Video resizing; Before-and-after preview (2) | Missing or not verified | - | - | - | None | Not built. React Easy Crop was not added. |
 
 ## 14. Part B: recording recovery and local storage
 
@@ -335,6 +338,9 @@ Run in a real browser with stand-in services at 100 and 300 contacts; not run ag
 | Enhance presenter appearance; Enhance audio; Generate personalized scripts where required; Generate personalized video landing pages (4) | PARTIAL — Requires additional implementation | - | - | - | None | Touch-up and level control exist but no automatic enhancement; scripts are suggestions; pages are made one prospect at a time. |
 | Verify the workflow with 100 prospects (1) | Complete and verified | tests/e2e/outreach-scale | - | - | None | 100 contacts in about 36 s and 300 contacts, free, with stand-ins. |
 | Verify the workflow with 10 prospects; Verify the workflow with 50 prospects; Measure processing time and infrastructure costs (3) | PARTIAL — Requires additional implementation | - | - | - | None | Smaller sizes were not run on their own; times were measured against stand-ins; no infrastructure cost was measured. |
+| Campaign size tiers 30, 100, 250 and 500 with a tier card; A safety plan from the limits in the code (research batch sizes, parallel reads, the 60-profile browser cap, lip-sync parallel limit, thumbnail size cap, saved-draft size, free space, device); Split a list above 500 into batches and keep every contact (3) | Complete and verified | lib/outreach/campaignReview.js, components/outreach/CampaignReviewPanel.js, OutreachStudio.js (Prospects step), research/state.js | navigator.storage.estimate (when the browser has it) | Browser | None | Tests: campaignReview (tiers, edges, split, overflow, plan), CampaignReviewPanel (jsdom). Real Chromium: 30 contacts show tier 30 and the plan (outreach-campaign-review.spec.js). Limits: only the 30-contact tier was shown in a real browser here; the 100/250/500 plans are unit-tested, and 500 has not been run end to end. The 5 MB draft figure and batches of 100 for small devices are cautious suggestions, not measurements. An import over the limit used to cut the extra contacts and count them as duplicates; it now holds them aside with a CSV. |
+| Campaign-wide review table (approved profile, script, thumbnail, video fields, page link, message); Filters (ready, missing, failed, approved, needs an asset, one missing thing); Approve one prospect; Approve all ready; Needs-an-asset exceptions; Individual overrides with a note; Approvals saved in the research approval store and account sync; Export approved links as CSV; Export approved pack as ZIP; Cancel, resume and retry-failed leave finished prospects alone; Running a batch twice duplicates nothing; Every output stays with its own contact (11) | Complete and verified | lib/outreach/campaignReview.js, CampaignReviewPanel.js, research/{state,review,cloudSync}.js | - | Browser (+ account sync when signed in) | None | Tests: campaignReview (45), campaignRunner (queue run twice, stop, retry-failed), state (second run skips finished prospects), CampaignReviewPanel (15, jsdom), and real Chromium with 30 contacts (approve, override, exception, export, reload, regenerate: no new voice or capture, one video, one prospect row each). Approvals live in each prospect's research record, so they use the existing revision rules; a decision goes stale when what was reviewed changes. Account sync was tested against a stand-in table, not the live database. No auto-send, no auto-publish, no paid call. |
+| A 500-contact campaign generated end to end in a real browser; The review table with 500 rows in a real browser; Approvals saved to the live account tables from a real signed-in session (3) | Missing or not verified | - | - | - | None | Not run. The review pages 100 rows at a time and is unit-tested at 130; 100 and 300 contacts were generated earlier with stand-ins. |
 
 ## 24. Production testing
 

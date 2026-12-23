@@ -27,4 +27,15 @@ export const ENTRIES: Record<string, HelpEntry> = {
 };
 
 export const CLIPS: Record<string, string> = {
+  'settings muapi key': 'settings-api-keys',
+  'settings openai key': 'settings-api-keys',
+  'settings reveal key': 'settings-api-keys',
+  'settings category': 'settings-api-keys',
+  'settings app tab': 'settings-api-keys',
+  'settings project tab': 'settings-project-defaults',
+  'settings resolution preset': 'settings-project-defaults',
+  'settings resolution width': 'settings-project-defaults',
+  'settings resolution height': 'settings-project-defaults',
+  'settings frame rate': 'settings-project-defaults',
+  'settings default aspect ratio': 'settings-project-defaults',
 };

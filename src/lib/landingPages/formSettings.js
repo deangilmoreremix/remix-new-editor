@@ -4,6 +4,7 @@
  * the page config is public, so webhook URLs and e-mail addresses never go in it.
  */
 import { isValidWebhookUrl } from '../editor/addons/leadClient.js';
+import { sanitizeScoreRules } from './leadScoring.js';
 
 export const ESP_IDS = Object.freeze(['kit', 'mailerlite']);
 const LIST_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
@@ -13,6 +14,7 @@ export const defaultFormSettings = () => ({
   webhookEnabled: false, webhook: '', webhook2: '', webhook3: '',
   emailEnabled: false, emailAddress: '', emailAddress2: '', emailAddress3: '',
   espProvider: '', espListId: '',
+  scoreRules: [],
 });
 
 const url = (v) => { const s = String(v || '').trim().slice(0, 500); return isValidWebhookUrl(s) ? s : ''; };
@@ -30,6 +32,7 @@ export function sanitizeFormSettings(raw) {
     emailAddress: email(r.emailAddress), emailAddress2: email(r.emailAddress2), emailAddress3: email(r.emailAddress3),
     espProvider: provider,
     espListId: provider && LIST_ID_RE.test(listId) ? listId : '',
+    scoreRules: sanitizeScoreRules(r.scoreRules),
   };
 }
 

@@ -82,6 +82,40 @@ assert.equal(projectStoreReadAuthorized(request({ secFetchSite: 'same-origin', r
 assert.equal(projectStoreReadAuthorized(request({})), false,
   'missing Sec-Fetch-Site never authorizes reads');
 
+// ── [smartvideo] Hosted editor (Beam): OPENCHATCUT_EDITOR_URL trusts that host ──
+const hostedUrl = 'https://smartchat-test-5199.app.beam.cloud';
+const hostedHost = 'smartchat-test-5199.app.beam.cloud';
+const previousEditorUrl = process.env.OPENCHATCUT_EDITOR_URL;
+try {
+  delete process.env.OPENCHATCUT_EDITOR_URL;
+  assert.equal(projectStoreHttpAuthorized(request({
+    host: hostedHost, origin: hostedUrl, secFetchSite: 'same-origin',
+  })), false, 'a public host is rejected while OPENCHATCUT_EDITOR_URL is unset');
+
+  process.env.OPENCHATCUT_EDITOR_URL = hostedUrl;
+  assert.equal(projectStoreHttpAuthorized(request({
+    host: hostedHost, origin: hostedUrl, secFetchSite: 'same-origin',
+  })), true, 'the configured editor host may write, relayed over loopback');
+  assert.equal(projectStoreHttpAuthorized(request({
+    host: hostedHost, origin: 'https://evil.example', secFetchSite: 'same-origin',
+  })), false, 'a mismatched Origin is still rejected');
+  assert.equal(projectStoreHttpAuthorized(request({
+    host: hostedHost, origin: hostedUrl, secFetchSite: 'cross-site',
+  })), false, 'cross-site requests are still rejected');
+  assert.equal(projectStoreHttpAuthorized(request({
+    host: hostedHost, origin: hostedUrl, secFetchSite: 'same-origin', remoteAddress: '203.0.113.7',
+  })), false, 'the socket must still be loopback');
+  assert.equal(projectStoreHttpAuthorized(request({
+    host: 'other.app.beam.cloud', origin: 'https://other.app.beam.cloud', secFetchSite: 'same-origin',
+  })), false, 'only the configured host is trusted, not its neighbours');
+  assert.equal(projectStoreHttpAuthorized(request({
+    origin: 'http://localhost:5199', secFetchSite: 'same-origin',
+  })), true, 'loopback hosts keep working when a hosted URL is configured');
+} finally {
+  if (previousEditorUrl === undefined) delete process.env.OPENCHATCUT_EDITOR_URL;
+  else process.env.OPENCHATCUT_EDITOR_URL = previousEditorUrl;
+}
+
 resetProjectStoreHttpAuthForTests();
 
 console.log('project store HTTP trust verification passed');

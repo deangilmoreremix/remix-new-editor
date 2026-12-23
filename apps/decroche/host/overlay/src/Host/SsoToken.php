@@ -35,6 +35,8 @@ final class SsoToken
         private readonly string $secret,
         #[\Symfony\Component\DependencyInjection\Attribute\Autowire(service: 'cache.app')]
         private readonly \Psr\Cache\CacheItemPoolInterface $cache,
+        /** When given, the database decides who redeemed a token first (atomic, shared by every worker); the cache is the fallback. */
+        private readonly ?SsoReplayStore $replay = null,
     ) {
     }
 
@@ -97,14 +99,22 @@ final class SsoToken
         // a scoped credential, not a handshake — the studio uses it for a status GET and then a PUT, and may re-sync within its
         // five minutes — so it is deliberately reusable until it expires.
         if (self::AUDIENCE === $audience) {
-            $item = $this->cache->getItem('smartsales.sso.jti.'.hash('sha256', $audience.'|'.$jti));
-            if ($item->isHit()) {
-                throw new HostSsoException('replayed');
-            }
             // Kept as long as the token can still be accepted, tolerance included: otherwise a token replayed during the grace
-            // window would find the id expired in the cache and pass again.
-            $item->set(true)->expiresAfter(max(1, $exp + self::EXPIRY_TOLERANCE_SECONDS - $now));
-            $this->cache->save($item);
+            // window would find the id gone and pass again.
+            $keep = max(1, $exp + self::EXPIRY_TOLERANCE_SECONDS - $now);
+            $id = hash('sha256', $audience.'|'.$jti);
+            if (null !== $this->replay) {
+                if (!$this->replay->claim($id, $now + $keep, $now)) {
+                    throw new HostSsoException('replayed');
+                }
+            } else {
+                $item = $this->cache->getItem('smartsales.sso.jti.'.$id);
+                if ($item->isHit()) {
+                    throw new HostSsoException('replayed');
+                }
+                $item->set(true)->expiresAfter($keep);
+                $this->cache->save($item);
+            }
         }
 
         return [

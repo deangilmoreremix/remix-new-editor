@@ -225,7 +225,7 @@ export const STUDIO_LESSON_REFS = {
  "smart-video-scheduler": {
   "track": "21-agents-and-automation",
   "lesson": "13-smart-video-scheduler",
-  "why": "Full lesson with the tour video and screenshots: Schedule posts to YouTube, TikTok and Instagram and see them on a calendar."
+  "why": "Full lesson with the tour video and screenshots: Plan, move and manage scheduled posts to YouTube, TikTok, Instagram and Facebook on a calendar."
  },
  "smartwarmupai": {
   "track": "21-agents-and-automation",
@@ -241,6 +241,16 @@ export const STUDIO_LESSON_REFS = {
   "track": "21-agents-and-automation",
   "lesson": "16-zack-d-studio",
   "why": "Full lesson with the tour video and screenshots: One question to a finished short video: script, characters, keyframes, clips and final cut."
+ },
+ "smartsales": {
+  "track": "21-agents-and-automation",
+  "lesson": "17-smartsales",
+  "why": "Full lesson with the tour video and screenshots: Rehearse sales calls against an AI buyer, learn in the Academy and track your scores."
+ },
+ "social": {
+  "track": "21-agents-and-automation",
+  "lesson": "18-smartsocial",
+  "why": "Full lesson with the tour video and screenshots: Plan, create, approve and publish social content in one workspace that signs you in with your SmartVideo acco…"
  },
  "apps": {
   "track": "22-getting-started-and-library",
@@ -587,6 +597,16 @@ export const STUDIO_APPS_DATA = {
     "app_id": "studio-zackd",
     "app_name": "Zack D Studio",
     "pageId": "zackd"
+   },
+   "21-agents-and-automation::17-smartsales": {
+    "app_id": "studio-smartsales",
+    "app_name": "SmartSales AI",
+    "pageId": "smartsales"
+   },
+   "21-agents-and-automation::18-smartsocial": {
+    "app_id": "studio-social",
+    "app_name": "SmartSocial",
+    "pageId": "social"
    }
   }
  },

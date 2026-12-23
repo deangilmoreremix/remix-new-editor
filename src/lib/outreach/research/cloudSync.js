@@ -43,7 +43,7 @@ export function createCloudSync({ getClient, getUserId = () => '', now = () => D
   async function pullProfiles(store, { limit = 120 } = {}) {
     const c = await ready(); if (!c) return { pulled: 0 };
     set('syncing', 'Reading your saved research…');
-    const { data, error } = await c.from('outreach_business_profiles').select('identity,website,depth,profile,degraded,fetched_at').order('fetched_at', { ascending: false }).limit(limit);
+    const { data, error } = await c.from('outreach_research_profiles').select('identity,website,depth,profile,degraded,fetched_at').order('fetched_at', { ascending: false }).limit(limit);
     if (error) { set('error', 'Could not read your saved research.'); return { pulled: 0 }; }
     let pulled = 0;
     for (const row of data || []) {
@@ -65,13 +65,13 @@ export function createCloudSync({ getClient, getUserId = () => '', now = () => D
       const e = store.get(identity);
       if (!e?.profile || !e.fetchedAt) continue;
       const mine = Date.parse(e.fetchedAt) || 0;
-      const cur = await c.from('outreach_business_profiles').select('identity,fetched_at,revision').eq('identity', identity).maybeSingle();
+      const cur = await c.from('outreach_research_profiles').select('identity,fetched_at,revision').eq('identity', identity).maybeSingle();
       if (cur.error) { set('error', 'Could not save your research to your account.'); return { pushed }; }
       if (cur.data && (Date.parse(cur.data.fetched_at) || 0) >= mine) continue; // the account already has this one or a newer one
       const row = { identity, website: e.website || null, depth: e.depth || 'quick', profile: e.profile, degraded: String(e.degraded || '').slice(0, 500), fetched_at: new Date(mine).toISOString() };
       const res = cur.data
-        ? await c.from('outreach_business_profiles').update({ ...row, revision: cur.data.revision + 1 }).eq('identity', identity).eq('revision', cur.data.revision).select('identity')
-        : await c.from('outreach_business_profiles').insert({ ...row, revision: 1 }).select('identity');
+        ? await c.from('outreach_research_profiles').update({ ...row, revision: cur.data.revision + 1 }).eq('identity', identity).eq('revision', cur.data.revision).select('identity')
+        : await c.from('outreach_research_profiles').insert({ ...row, revision: 1 }).select('identity');
       if (res.error || (Array.isArray(res.data) && !res.data.length)) continue; // another device saved at the same moment: its copy stays, ours is retried next time
       pushed += 1;
     }
@@ -98,13 +98,13 @@ export function createCloudSync({ getClient, getUserId = () => '', now = () => D
       if (seen?.hash === h) continue; // nothing changed since the account's copy
       const row = { campaign_id: campaignId, contact_id: cid, record, page };
       const res = seen
-        ? await c.from('outreach_prospect_approvals').update({ record, page, revision: seen.rev + 1 }).eq('campaign_id', campaignId).eq('contact_id', cid).eq('revision', seen.rev).select('revision')
-        : await c.from('outreach_prospect_approvals').insert({ ...row, revision: 1 }).select('revision');
+        ? await c.from('outreach_research_approvals').update({ record, page, revision: seen.rev + 1 }).eq('campaign_id', campaignId).eq('contact_id', cid).eq('revision', seen.rev).select('revision')
+        : await c.from('outreach_research_approvals').insert({ ...row, revision: 1 }).select('revision');
       const wrote = !res.error && Array.isArray(res.data) && res.data.length;
       if (wrote) { out.revisions[cid] = { rev: res.data[0].revision ?? (seen ? seen.rev + 1 : 1), hash: h }; out.pushed += 1; continue; }
       if (res.error && res.error.code !== '23505' && res.error.code !== 'P0001') { set('error', 'Could not save approvals to your account.'); return out; }
       // Someone saved this prospect first: their copy is taken, ours is not allowed to overwrite it.
-      const remote = await c.from('outreach_prospect_approvals').select('record,page,revision').eq('campaign_id', campaignId).eq('contact_id', cid).maybeSingle();
+      const remote = await c.from('outreach_research_approvals').select('record,page,revision').eq('campaign_id', campaignId).eq('contact_id', cid).maybeSingle();
       if (remote.data) {
         out.taken.research[cid] = remote.data.record; if (remote.data.page) out.taken.prospectPages[cid] = remote.data.page;
         out.revisions[cid] = { rev: remote.data.revision, hash: hash(remote.data.record, remote.data.page || null) };
@@ -121,7 +121,7 @@ export function createCloudSync({ getClient, getUserId = () => '', now = () => D
     const out = { research: { ...research }, prospectPages: { ...prospectPages }, revisions: { ...revisions }, taken: [], conflicts: [] };
     if (!CAMPAIGN.test(String(campaignId || ''))) return out;
     const c = await ready(); if (!c) return out;
-    const { data, error } = await c.from('outreach_prospect_approvals').select('contact_id,record,page,revision').eq('campaign_id', campaignId).limit(2000);
+    const { data, error } = await c.from('outreach_research_approvals').select('contact_id,record,page,revision').eq('campaign_id', campaignId).limit(2000);
     if (error) { set('error', 'Could not read your approvals.'); return out; }
     for (const row of data || []) {
       const cid = row.contact_id; if (!ID.test(String(cid)) || !row.record || typeof row.record !== 'object') continue;

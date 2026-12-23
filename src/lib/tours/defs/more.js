@@ -85,6 +85,27 @@ export default [
     ],
   },
   {
+    id: 'smartreports', route: 'smartreports', version: 1,
+    steps: [
+      { title: 'SmartReports', body: 'Audit a local business, scan a market for competitors and gaps, and hand clients a report.', target: null, side: 'over' },
+      { title: 'Start with a free site audit', body: 'Paste a website for a keyless audit with a score and a fix list. Export it as Word, PowerPoint, Excel or a short video.', target: null, side: 'over' },
+    ],
+  },
+  {
+    id: 'smartsales', route: 'smartsales', version: 1,
+    steps: [
+      { title: 'SmartSales AI', body: 'Practise real sales calls out loud against an AI buyer, then get a scorecard on how you did.', target: null, side: 'over' },
+      { title: 'Start with Free Practice', body: 'Free Practice runs in your browser with no AI credits. Open the Academy for lessons and the Library for scripts and objections.', target: null, side: 'over' },
+    ],
+  },
+  {
+    id: 'social', route: 'social', version: 1,
+    steps: [
+      { title: 'SmartSocial', body: 'Plan, create, approve and publish social content in one workspace. It opens with your SmartVideo account, so there is no second sign-in.', target: null, side: 'over' },
+      { title: 'Plan first, publish on approval', body: 'The calendar is for planning: a date never publishes a post. Each post goes out only after you approve it.', target: null, side: 'over' },
+    ],
+  },
+  {
     id: 'media-hub', route: 'media-hub', version: 1,
     steps: [
       { title: 'SmartVidDownloader', body: 'Paste a link to download a video or its audio, then get a transcript and use AI tools on it.', target: null, side: 'over' },

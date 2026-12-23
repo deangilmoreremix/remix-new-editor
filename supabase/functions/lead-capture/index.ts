@@ -337,8 +337,13 @@ Deno.serve(async (req: Request) => {
     if (!Object.keys(leadData).length) return json(req, { ok: false, error: "Empty submission" }, 400);
     const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: pageRow, error: pageError } = await admin.from("landing_pages")
-      .select("id, clerk_user_id, config").eq("id", pageId).eq("published", true).maybeSingle();
+      .select("id, clerk_user_id, config, go_live_at, expires_at").eq("id", pageId).eq("published", true).maybeSingle();
     if (pageError || !pageRow) return json(req, { ok: false, error: "Unknown page" }, 404);
+    // Scheduled / expired pages take no submissions (the service role bypasses the RLS rule, so the window is checked here too).
+    const nowMs = Date.now();
+    if ((pageRow.go_live_at && new Date(pageRow.go_live_at as string).getTime() > nowMs) || (pageRow.expires_at && new Date(pageRow.expires_at as string).getTime() <= nowMs)) {
+      return json(req, { ok: false, error: "Unknown page" }, 404);
+    }
     const form = ((pageRow.config as Json | null)?.form ?? null) as Json | null;
     // A Puck page keeps its forms inside the design (no config.form); only the old template pages can switch the form off.
     if (form && form.enabled === false) return json(req, { ok: false, error: "This page has no form" }, 400);

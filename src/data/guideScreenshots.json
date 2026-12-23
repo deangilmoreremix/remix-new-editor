@@ -758,5 +758,33 @@
       "whatsapp-campaigns": "/guides/smartagentsdr/whatsapp-campaigns.webp"
     },
     "overview": "/guides/smartagentsdr/overview.webp"
+  },
+  "smartsales": {
+    "features": {
+      "academy": "/guides/smartsales/academy.webp",
+      "advanced-ai-call": "/guides/smartsales/advanced-ai-call.webp",
+      "free-practice": "/guides/smartsales/free-practice.webp",
+      "local-ai": "/guides/smartsales/local-ai.webp",
+      "practice-library": "/guides/smartsales/practice-library.webp",
+      "preferences": "/guides/smartsales/preferences.webp",
+      "progress": "/guides/smartsales/progress.webp",
+      "this-device": "/guides/smartsales/this-device.webp"
+    },
+    "overview": "/guides/smartsales/overview.webp"
+  },
+  "smartsocial": {
+    "features": {
+      "bulk-create": "/guides/smartsocial/bulk-create.webp",
+      "calendar": "/guides/smartsocial/calendar.webp",
+      "post-composer": "/guides/smartsocial/post-composer.webp"
+    },
+    "overview": "/guides/smartsocial/overview.webp"
+  },
+  "smartchat": {
+    "features": {
+      "agent-chat": "/guides/smartchat/agent-chat.webp",
+      "timeline": "/guides/smartchat/timeline.webp"
+    },
+    "overview": "/guides/smartchat/overview.webp"
   }
 }

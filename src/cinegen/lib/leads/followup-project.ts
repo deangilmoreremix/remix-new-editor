@@ -1,7 +1,7 @@
 // [remix] "Create follow-up" in Retarget, for a CineGen video: the follow-up becomes a real CineGen project (a copy of the
 // original timeline with its media), linked to the original (parent_project_id + the brief) and opened in the timeline editor.
 // The copy is then edited to follow the brief (followup-brief.ts). The classic editor keeps its own flow (the Personalizer handoff in retarget/followup.js).
-import { createAvailableProject, loadAvailableProject, saveAvailableProject } from '@cinegen/lib/cloud/projects';
+import { createAvailableProject, loadAvailableProject, peekAvailableProject, saveAvailableProject } from '@cinegen/lib/cloud/projects';
 import { assetToRow, clipToRow, timelineFromRows, trackToRow, transitionToRow } from '@cinegen/lib/db-converters';
 import { linkedProjectId } from './project-link';
 import { applyBriefToTimeline } from './followup-brief';
@@ -128,6 +128,15 @@ async function openExternalFollowup({ client, original, followup, clipIds }: { c
   await createFollowupProject(client, original.id, followup, { id: rowId, settings: { source: 'cinegen', cinegenProjectId: newId, timelineId: timeline.id } });
   window.dispatchEvent(new CustomEvent(OPEN_PROJECT_EVENT, { detail: { id: newId } }));
   return { id: newId };
+}
+
+/** The shape (landscape, portrait or square) of the timeline a follow-up is copied from, so the clip chooser ranks for the same picture the automatic pick uses. Undefined when it cannot be read. */
+export async function sourceOrientation(original: OriginalRow): Promise<'landscape' | 'portrait' | 'square' | undefined> {
+  const source = cinegenSource(original);
+  if (!source) return undefined;
+  const saved = await peekAvailableProject<SavedProject>(source.cinegenProjectId, true); // read-only: the project may be the one open in the workspace
+  const row = (saved.timelines ?? []).find((t) => t.id === source.timelineId) as { aspect?: unknown } | undefined;
+  return typeof row?.aspect === 'string' ? aspectOrientation(row.aspect) : undefined;
 }
 
 /** clipIds is optional: the library clips chosen in the clip chooser, in order (an empty list keeps the owner's own footage); absent means the automatic pick. */

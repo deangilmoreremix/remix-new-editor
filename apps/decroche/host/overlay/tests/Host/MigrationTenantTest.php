@@ -40,6 +40,12 @@ final class MigrationTenantTest extends TestCase
         self::assertContains('tenant_id', $this->columns('member'));
         self::assertContains('tenant_id', $this->columns('invitation'));
 
+        // The corrective migration (tenant foreign keys, SQLite table rebuild) reverts first: it sits on top of both.
+        $this->migrateDown('Version20261216000100');
+        self::assertNotContains('host_sso_replay', $this->tableNames());
+        $this->migrateDown('Version20261216000000');
+        self::assertContains('tenant_id', $this->columns('invitation'));
+
         // The invitation migration reverts on its own: the tenants and their columns are still there.
         $this->migrateDown('Version20261214130000');
         self::assertNotContains('tenant_id', $this->columns('invitation'));
@@ -56,7 +62,7 @@ final class MigrationTenantTest extends TestCase
     private function migrateUp(): void
     {
         foreach ($this->migrationFiles() as $file) {
-            $this->run($file, 'up');
+            $this->runMigration($file, 'up');
         }
     }
 
@@ -64,7 +70,7 @@ final class MigrationTenantTest extends TestCase
     {
         foreach ($this->migrationFiles() as $file) {
             if ($version === basename($file, '.php')) {
-                $this->run($file, 'down');
+                $this->runMigration($file, 'down');
 
                 return;
             }
@@ -83,7 +89,7 @@ final class MigrationTenantTest extends TestCase
         return array_values($files);
     }
 
-    private function run(string $file, string $method): void
+    private function runMigration(string $file, string $method): void
     {
         require_once $file;
         $class = 'DoctrineMigrations\\'.basename($file, '.php');

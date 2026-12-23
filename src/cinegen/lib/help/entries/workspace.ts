@@ -14,4 +14,8 @@ export const ENTRIES: Record<string, HelpEntry> = {
 };
 
 export const CLIPS: Record<string, string> = {
+  'workspace page menu': 'workspace-menu-recovery',
+  'workspace skill builder': 'workspace-menu-recovery',
+  'workspace discard recovery': 'workspace-menu-recovery',
+  'workspace recover changes': 'workspace-menu-recovery',
 };
