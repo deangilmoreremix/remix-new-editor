@@ -175,14 +175,33 @@ export async function createBackend({ now = () => Date.now() } = {}) {
         return json(200, null);
       }
       case 'record_page_interaction': {
+        // mirrors public.record_page_interaction (supabase/migrations/20261216090000): live pages only, a fixed kind list (no `lead`),
+        // stored detail keys, one row per (page, event id)
         const p = page(a.p_page_id);
-        const ev = (a.p_events || []).map((e) => ({ page_id: a.p_page_id, session_id: a.p_session, contact_id: a.p_contact_id, ...e }));
-        if (p && live(p)) t.landing_page_interactions.push(...ev);
-        return json(200, p && live(p) ? ev.map((e, i) => i) : []);
+        if (!p || !live(p) || !/^[A-Za-z0-9_-]{6,40}$/.test(a.p_session || '') || !Array.isArray(a.p_events) || !a.p_events.length || a.p_events.length > 20) return json(200, []);
+        const KINDS = ['view', 'play', 'progress_25', 'progress_50', 'progress_75', 'complete', 'cta_click', 'like', 'watch', 'seek', 'cue_shown', 'cue_click', 'form_start', 'scroll_25', 'scroll_50', 'scroll_75', 'scroll_100', 'booking_click', 'ab_exposure'];
+        const ids = [];
+        for (const e of a.p_events) {
+          if (!e || typeof e !== 'object' || !KINDS.includes(e.kind)) continue;
+          const eventId = /^[A-Za-z0-9_-]{6,40}$/.test(e.eventId || '') ? e.eventId : null;
+          if (eventId && t.landing_page_interactions.some((r) => r.page_id === a.p_page_id && r.event_id === eventId)) continue;
+          const detail = {};
+          if (/^[A-Za-z0-9_-]{1,60}$/.test(e.componentId || '')) detail.componentId = e.componentId;
+          if (/^[A-Za-z0-9_-]{1,40}$/.test(e.clipId || '')) detail.clipId = e.clipId;
+          for (const k of ['value', 'from', 'to']) if (/^\d{1,5}(\.\d)?$/.test(String(e[k] ?? ''))) detail[k] = Math.min(86400, Number(e[k]));
+          t.landing_page_interactions.push({ page_id: a.p_page_id, session_id: a.p_session, event_id: eventId, contact_id: a.p_contact_id || null, kind: e.kind, detail, device: ['mobile', 'tablet', 'desktop'].includes(e.device) ? e.device : null, source: e.source || null, variant: e.variant || null, ts: new Date(now() - Math.min(3600, (Number(e.ago) || 0) / 1000) * 1000).toISOString() });
+          if (eventId) ids.push(eventId);
+        }
+        return json(200, ids);
       }
       case 'rate_limit_check': return json(200, { allowed: true });
       case 'record_page_heat': case 'page_heat_clicks': case 'page_heat_scroll': case 'page_heat_watch': case 'page_heat_by_contact': case 'page_events_by_contact': return json(200, []);
-      case 'page_stats': case 'page_funnel_stats': return json(200, {});
+      case 'page_stats': {
+        // mirrors public.page_stats over the stored coarse events (record_page_event)
+        const ev = t.page_events.filter((e) => e.page_id === a.page_id); const n = (k) => ev.filter((e) => e.kind === k).length;
+        return json(200, [{ views: n('view'), plays: n('play'), completes: n('complete'), cta_clicks: n('cta_click'), leads: n('lead'), likes: n('like'), unique_contacts: new Set(ev.filter((e) => e.contact_id).map((e) => e.contact_id)).size }]);
+      }
+      case 'page_funnel_stats': return json(200, {});
       case 'landing_page_contact_tokens': return json(200, {});
       default: return pgErr(404, 'PGRST202', `Could not find the function public.${name}`);
     }
@@ -204,7 +223,7 @@ export async function createBackend({ now = () => Date.now() } = {}) {
     const body = JSON.parse(req.postData() || '{}');
     const auth = req.headers().authorization || '';
     const token = auth.replace(/^Bearer\s+/i, '');
-    const userId = body.action && ['revoke', 'restore', 'variant', 'save'].includes(body.action) && token.startsWith('clerk-session:') ? token.slice('clerk-session:'.length) : null;
+    const userId = body.action && ['revoke', 'restore', 'variant', 'save', 'interactions'].includes(body.action) && token.startsWith('clerk-session:') ? token.slice('clerk-session:'.length) : null;
     const out = await handle(body, { db: serviceClient, userId, addressKey: '203.0.113.9' });
     return { status: out.statusCode, headers: out.headers, body: out.body };
   }

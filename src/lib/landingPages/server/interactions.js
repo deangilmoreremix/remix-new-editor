@@ -100,12 +100,19 @@ export function rowToEvent(r) {
   };
 }
 
-/** Owner read. `since` is a Date or ISO string (default 30 days). { available:false } when the table is not migrated. */
+/**
+ * Owner read of one page's stored visit events. Only the page's owner gets rows (getOwnedPage answers 404 for anyone else), read with the
+ * service role straight from the table (no extra database function). `since` is a Date or ISO string (default 30 days).
+ * { available:false } when the table is not migrated.
+ */
 /** @param {any} db @param {string} userId @param {string} pageId @param {{ since?: Date|string, limit?: number }} [o] */
 export async function listInteractions(db, userId, pageId, { since, limit = 5000 } = {}) {
   await getOwnedPage(db, userId, pageId);
   const from = since ? new Date(since) : new Date(Date.now() - 30 * 86_400_000);
-  const { data, error } = await db.rpc('landing_page_interactions_for_owner_for', { p_owner: userId, p_page_id: pageId, p_since: (Number.isNaN(from.getTime()) ? new Date(Date.now() - 30 * 86_400_000) : from).toISOString(), p_limit: Math.max(1, Math.min(20000, Number(limit) || 5000)) });
+  const sinceIso = (Number.isNaN(from.getTime()) ? new Date(Date.now() - 30 * 86_400_000) : from).toISOString();
+  const { data, error } = await db.from('landing_page_interactions')
+    .select('event_id, session_id, contact_id, kind, detail, device, source, variant, ts')
+    .eq('page_id', pageId).gte('ts', sinceIso).order('ts', { ascending: false }).limit(Math.max(1, Math.min(20000, Number(limit) || 5000)));
   if (error) {
     if (missingRelation(error)) return { available: false, rows: [] };
     throw new HttpError(500, 'DB_ERROR', 'Could not load the visit events');

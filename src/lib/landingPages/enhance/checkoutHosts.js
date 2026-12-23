@@ -1,0 +1,2 @@
+/** Hosted checkout providers that handle the payment themselves (a page only links to them). Kept in its own file so the public page's tracker can use it without loading the sales blocks. */
+export const CHECKOUT_HOSTS = Object.freeze(['buy.stripe.com', 'checkout.stripe.com', 'paypal.com', 'paypal.me', 'gumroad.com', 'lemonsqueezy.com', 'paddle.com', 'square.link', 'checkout.square.site', 'myshopify.com', 'shop.app', 'ko-fi.com', 'buymeacoffee.com', 'samcart.com', 'thrivecart.com', 'payhip.com']);

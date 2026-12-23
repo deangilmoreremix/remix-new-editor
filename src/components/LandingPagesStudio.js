@@ -23,7 +23,7 @@ import { createAutosave } from '../lib/landingPages/autosave.js';
 import { saveServerRevision, listServerRevisions, mergeRevisions, sourceLabel } from '../lib/landingPages/serverRevisions.js';
 import { describeAvailability, validateWindow, toLocalInput, fromLocalInput, MAX_EXPIRED_MESSAGE } from '../lib/landingPages/availability.js';
 import {
-  listPages, updatePage, deletePage, pageUrl, embedCode, fetchPageStats, listContacts,
+  listPages, updatePage, deletePage, pageUrl, embedCode, fetchPageStats, fetchPageInteractions, listContacts,
 } from '../lib/landingPages/client.js';
 
 const INPUT = 'w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-muted focus:outline-none focus:border-primary/50';
@@ -1046,20 +1046,18 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       box.appendChild(el('p', 'text-sm text-secondary', 'Loading…'));
       (async () => {
         try {
-          const s = await fetchPageStats(await ownerClient(), current.id);
-          const pct = (n, d) => (d ? `${Math.round((n / d) * 100)}%` : '0%');
-          const cards = [
-            ['Views', s.views], ['Plays', s.plays], ['Play rate', pct(s.plays, s.views)],
-            ['Watched to end', s.completes], ['CTA clicks', s.ctaClicks], ['Likes', s.likes], ['Leads', s.leads],
-          ];
-          const grid = el('div', 'grid gap-3 grid-cols-2 md:grid-cols-4 lg:grid-cols-7');
-          cards.forEach(([k, v]) => {
-            const c = el('div', 'rounded-xl border border-white/10 bg-panel-bg p-4');
-            c.append(el('div', 'text-[11px] uppercase tracking-wide text-secondary', k), el('div', 'text-2xl font-black', String(v)));
-            grid.appendChild(c);
-          });
+          const client = await ownerClient();
+          const [{ performancePanel }, { fetchLeadRows }] = await Promise.all([import('./landingPages/performancePanel.js'), import('../lib/editor/addons/leadClient.js')]);
+          const [stats, events, leadRes] = await Promise.all([
+            fetchPageStats(client, current.id).catch(() => null),
+            fetchPageInteractions(current.id).catch(() => ({ available: false, rows: [] })),
+            fetchLeadRows(client, { projectId: current.id }).catch(() => ({ ok: false, rows: [] })),
+          ]);
+          // The same 30-day window as the stored visit events, so a rate never divides numbers from different periods.
+          const since = Date.now() - 30 * 86_400_000;
+          const leads = leadRes?.ok ? leadRes.rows.filter((r) => !(Date.parse(r.createdAt) < since)).length : null;
+          const grid = performancePanel({ events, extra: { leads, people: stats ? stats.uniqueContacts : null }, published: current.published });
           box.replaceChildren(grid);
-          if (!current.published) box.appendChild(el('p', 'text-xs text-secondary', 'Publish the page to start collecting views.'));
           import('./landingPages/funnelAbPanel.js').then(({ funnelAbPanel }) => box.appendChild(funnelAbPanel({ page: current, getClient: ownerClient, onConfigSaved: (ab) => { current.config = { ...current.config, abTest: ab }; } }))).catch(() => { /* optional */ });
           import('./landingPages/heatPanel.js').then(({ heatPanel }) => box.appendChild(heatPanel({ page: current, getClient: ownerClient }))).catch(() => { /* heat maps are optional */ });
         } catch (err) {

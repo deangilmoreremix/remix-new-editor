@@ -377,3 +377,35 @@ export function recommendations({ funnelReport, retention, forms, scroll, device
 
 /** Consent gate for the browser collector: honours Do Not Track and an explicit opt-out. */
 export const trackingAllowed = ({ doNotTrack = false, optedOut = false } = {}) => !doNotTrack && !optedOut;
+
+/** A click on a hosted-checkout link. Stored as a `cta_click` whose component id starts with `purchase-` (the stored kinds are a fixed list), and reported on its own: it is never counted as a button click or a sale. */
+export const PURCHASE_PREFIX = 'purchase-';
+export const isPurchaseClick = (r) => r?.kind === 'cta_click' && String(r.componentId || '').startsWith(PURCHASE_PREFIX);
+
+/**
+ * The owner's headline numbers, counted from the stored events only (VP-091). A "unique visitor" is one visit session: the random id a
+ * browser keeps for one visit (no cookie, no fingerprint, never tied to a person), so the same person coming back in a new session counts again.
+ * Only sessions that recorded a view count, so an event with no page behind it never inflates a rate.
+ *  - completion rate = visits that finished the video / visits that pressed play
+ *  - lead conversion rate = visits with a server-stored lead / visits
+ * Booking and purchase CLICKS are interest, counted apart from button clicks; bookings and purchases themselves are counted only from
+ * integration-confirmed events (`booking_confirmed`, `purchase_confirmed`) and are never added to the conversions.
+ */
+export function performanceSummary(rowsIn) {
+  const rows = dedupeEvents(rowsIn);
+  const eligible = [...bySession(rows).values()].filter((l) => l.some((r) => r.kind === 'view'));
+  const n = (pred) => eligible.filter((l) => l.some(pred)).length;
+  const clicks = (pred) => eligible.reduce((t, l) => t + l.filter(pred).length, 0);
+  const kind = (k) => (r) => r.kind === k;
+  const visitors = eligible.length;
+  const plays = n(kind('play')); const completes = n(kind('complete')); const leads = n(kind('lead'));
+  const milestones = [['progress_25', 25], ['progress_50', 50], ['progress_75', 75], ['complete', 100]].map(([k, percent]) => { const sessions = n(kind(k)); return { percent, sessions, rateOfPlays: rate(sessions, plays) }; });
+  return {
+    pageViews: eligible.reduce((t, l) => t + l.filter(kind('view')).length, 0), uniqueVisitors: visitors,
+    videoPlays: plays, completes, milestones,
+    ctaClicks: clicks((r) => r.kind === 'cta_click' && !isPurchaseClick(r)), bookingClicks: clicks(kind('booking_click')), purchaseClicks: clicks(isPurchaseClick),
+    leads, bookingsConfirmed: clicks(kind('booking_confirmed')), purchasesConfirmed: clicks(kind('purchase_confirmed')),
+    playRate: rate(plays, visitors), completionRate: rate(completes, plays), leadConversionRate: rate(leads, visitors),
+  };
+}
+

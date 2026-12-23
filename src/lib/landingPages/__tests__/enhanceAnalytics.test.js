@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cueReport, cuesInPuck, formFieldAbandonment, fieldComponent, parseFieldComponent, sanitizeEvent, dedupeEvents, visitorSummary, funnel, mergeIntervals, watchedIntervals, retentionCurve, biggestDropOff, ctaPerformance, formReport, scrollDepth, deviceReport, sourceReport, assignVariant, wilson, abReport, recommendations, trackingAllowed, EVENT_KINDS, SERVER_ONLY_KINDS } from '../enhance/analyticsModel.js';
+import { performanceSummary, isPurchaseClick, cueReport, cuesInPuck, formFieldAbandonment, fieldComponent, parseFieldComponent, sanitizeEvent, dedupeEvents, visitorSummary, funnel, mergeIntervals, watchedIntervals, retentionCurve, biggestDropOff, ctaPerformance, formReport, scrollDepth, deviceReport, sourceReport, assignVariant, wilson, abReport, recommendations, trackingAllowed, EVENT_KINDS, SERVER_ONLY_KINDS } from '../enhance/analyticsModel.js';
 
 let n = 0;
 const ev = (session, kind, ts, extra = {}) => ({ eventId: `e${(n += 1)}`, session, kind, ts, ...extra });
@@ -248,5 +248,40 @@ describe('cue click rate (shown vs clicked) and field-level form abandonment (na
     expect(formFieldAbandonment([ev('a', 'view', 1), ev('a', 'form_start', 2, { componentId: 'form-1', value: 3 })])).toEqual({ forms: [] });
     const skew = formFieldAbandonment([ev('a', 'lead', 1000), ff('a', 1500, 'email')]);
     expect(skew.forms[0]).toMatchObject({ visits: 1, sent: 1, left: 0 });
+  });
+});
+
+describe('performanceSummary: headline numbers from stored events only (Task 08)', () => {
+  const rows = [
+    // visit a: view, play, 25/50/75, complete, button, booking click, lead
+    ev('a', 'view', 1), ev('a', 'play', 2), ev('a', 'progress_25', 3), ev('a', 'progress_50', 4), ev('a', 'progress_75', 5), ev('a', 'complete', 6),
+    ev('a', 'cta_click', 7, { componentId: 'button-1' }), ev('a', 'booking_click', 8, { componentId: 'booking-2' }), ev('a', 'lead', 9),
+    // visit b: view, play to 50, purchase click, two button clicks
+    ev('b', 'view', 1), ev('b', 'play', 2), ev('b', 'progress_25', 3), ev('b', 'progress_50', 4),
+    ev('b', 'cta_click', 5, { componentId: 'purchase-3' }), ev('b', 'cta_click', 6, { componentId: 'button-1' }), ev('b', 'cta_click', 7, { componentId: 'button-1' }),
+    // visit c: only a view; reload in the same visit is a second page view of one visitor
+    ev('c', 'view', 1), ev('c', 'view', 30),
+    // a session with no view at all (an event with no page behind it) is ignored
+    ev('z', 'play', 1), ev('z', 'lead', 2),
+  ];
+  it('counts page views and unique visitors apart, plays, milestones, button / booking / purchase clicks and leads', () => {
+    const s = performanceSummary(rows);
+    expect(s).toMatchObject({ pageViews: 4, uniqueVisitors: 3, videoPlays: 2, completes: 1, ctaClicks: 3, bookingClicks: 1, purchaseClicks: 1, leads: 1, bookingsConfirmed: 0, purchasesConfirmed: 0 });
+    expect(s.milestones.map((m) => [m.percent, m.sessions])).toEqual([[25, 2], [50, 2], [75, 1], [100, 1]]);
+    expect([s.playRate, s.completionRate, s.leadConversionRate]).toEqual([66.7, 50, 33.3]);
+  });
+  it('never turns a booking or purchase CLICK into a booking, purchase or lead', () => {
+    const s = performanceSummary([ev('a', 'view', 1), ev('a', 'booking_click', 2), ev('a', 'cta_click', 3, { componentId: 'purchase-1' })]);
+    expect(s).toMatchObject({ bookingClicks: 1, purchaseClicks: 1, bookingsConfirmed: 0, purchasesConfirmed: 0, leads: 0, ctaClicks: 0, leadConversionRate: 0 });
+    expect(isPurchaseClick({ kind: 'cta_click', componentId: 'purchase-1' })).toBe(true);
+    expect(isPurchaseClick({ kind: 'cta_click', componentId: 'button-1' })).toBe(false);
+  });
+  it('counts integration-confirmed bookings and purchases only from their own kinds, and a repeated event id once', () => {
+    const dup = { eventId: 'same', session: 'a', kind: 'view', ts: 1 };
+    const s = performanceSummary([dup, { ...dup }, ev('a', 'booking_confirmed', 2), ev('a', 'purchase_confirmed', 3)]);
+    expect(s).toMatchObject({ pageViews: 1, bookingsConfirmed: 1, purchasesConfirmed: 1 });
+  });
+  it('has nothing to divide by when there are no visits: rates are null, not 0 or invented', () => {
+    expect(performanceSummary([])).toMatchObject({ pageViews: 0, uniqueVisitors: 0, playRate: null, completionRate: null, leadConversionRate: null });
   });
 });

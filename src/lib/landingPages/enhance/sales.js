@@ -3,6 +3,7 @@
  * small expression tree (never eval), a countdown has one real deadline, and no payment details are ever handled.
  */
 import { ctaHref, isCalendarUrl } from '../templates.js';
+import { CHECKOUT_HOSTS } from './checkoutHosts.js';
 
 const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
@@ -66,7 +67,7 @@ export function formatPrice(pkg, locale = 'en-US') {
 // checkout and conversion actions (VP-086, 087, 090)
 
 /** Hosted checkout providers that handle the payment themselves. The page only links to them. */
-export const CHECKOUT_HOSTS = Object.freeze(['buy.stripe.com', 'checkout.stripe.com', 'paypal.com', 'paypal.me', 'gumroad.com', 'lemonsqueezy.com', 'paddle.com', 'square.link', 'checkout.square.site', 'myshopify.com', 'shop.app', 'ko-fi.com', 'buymeacoffee.com', 'samcart.com', 'thrivecart.com', 'payhip.com']);
+export { CHECKOUT_HOSTS };
 /**
  * A safe link to a checkout page: https, no credentials, no payment data in the URL, and either a known hosted
  * provider or a host the owner approved (`extraHosts`). Returns '' otherwise, so a bad link shows no button.

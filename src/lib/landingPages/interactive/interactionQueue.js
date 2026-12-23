@@ -1,8 +1,8 @@
 /**
- * Batches viewer interaction events (cue shown / clicked, seek, form step) for record_page_interaction.
+ * Batches viewer interaction events (visit, play, milestones, button / booking / purchase clicks, cue shown / clicked, seek, form step) for record_page_interaction.
  * Only allow-listed, bounded fields are kept: ids made of [A-Za-z0-9_-], numbers, and never any typed value.
  */
-export const INTERACTION_KINDS = Object.freeze(['cue_shown', 'cue_click', 'seek', 'form_start', 'watch']);
+export const INTERACTION_KINDS = Object.freeze(['cue_shown', 'cue_click', 'seek', 'form_start', 'watch', 'view', 'play', 'progress_25', 'progress_50', 'progress_75', 'complete', 'cta_click', 'booking_click']);
 const ID = /^[A-Za-z0-9_-]{1,60}$/;
 const num = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 && n <= 86400 ? Math.round(n * 10) / 10 : undefined; };
 const rid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`.slice(0, 30);

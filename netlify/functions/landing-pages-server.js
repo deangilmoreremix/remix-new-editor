@@ -17,7 +17,7 @@ import { createClient } from '@supabase/supabase-js';
 import { verifyClerkToken } from './_shared/clerkAuth.js';
 import { resolvePublicContact } from '../../src/lib/landingPages/server/contactVariant.js';
 import { setContactVariant, clearContactVariant, setLinkRevoked } from '../../src/lib/landingPages/server/contactVariantAdmin.js';
-import { recordInteractions } from '../../src/lib/landingPages/server/interactions.js';
+import { recordInteractions, listInteractions } from '../../src/lib/landingPages/server/interactions.js';
 import { HttpError } from '../../src/lib/landingPages/server/errors.js';
 import { getOwnedPage, prepareOwnerConfig, validPageId } from '../../src/lib/landingPages/server/pages.js';
 import { assertPublishable, assertPublishSettings, assertNoNewCritical } from '../../src/lib/landingPages/server/publishGate.js';
@@ -70,7 +70,7 @@ export async function savePage(db, userId, pageId, patch = {}) {
   return data;
 }
 
-const OWNER_ACTIONS = new Set(['revoke', 'restore', 'variant', 'save']);
+const OWNER_ACTIONS = new Set(['revoke', 'restore', 'variant', 'save', 'interactions']);
 
 export async function handle(body, { db, userId = null, addressKey = 'unknown' } = {}) {
   try {
@@ -87,6 +87,7 @@ export async function handle(body, { db, userId = null, addressKey = 'unknown' }
         const r = await recordInteractions(db, b.pageId, b, b.contactId ?? null);
         return json(200, { ok: true, ...r });
       }
+      case 'interactions': return json(200, { ok: true, ...(await listInteractions(db, userId, b.pageId, { since: b.since, limit: b.limit })) });
       case 'revoke':
       case 'restore': {
         await setLinkRevoked(db, userId, b.pageId, b.contactId, b.action === 'revoke');

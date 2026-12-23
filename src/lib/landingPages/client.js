@@ -313,6 +313,27 @@ export async function setContactLinkOff(pageId, contactId, revoked, opts = {}) {
   return !!r.body.revoked;
 }
 
+/**
+ * Owner: save one contact's approved personal page (the variant). Only the server function can do this: it re-checks and sanitizes the
+ * variant, so a browser can never store anything outside the allow-list. THROWS when it cannot be reached or refuses (nothing is stored then).
+ */
+export async function setContactVariant(pageId, contactId, variant, opts = {}) {
+  const token = await (opts.getToken || clerkToken)();
+  if (!token) throw new Error('Sign in to save a personal page.');
+  const r = await callPagesServer({ action: 'variant', pageId, contactId, variant }, { fetchImpl: opts.fetchImpl, serverUrl: opts.serverUrl, token });
+  if (!r.reachable) throw new Error('Could not reach the server, so the personal page was not saved. Try again in a moment.');
+  if (!r.ok) throw serverError(r, 'Could not save the personal page');
+}
+
+/** Owner: remove one contact's personal page; that link shows the standard page again. THROWS when it did not happen. */
+export async function clearContactVariant(pageId, contactId, opts = {}) {
+  const token = await (opts.getToken || clerkToken)();
+  if (!token) throw new Error('Sign in to remove a personal page.');
+  const r = await callPagesServer({ action: 'variant', pageId, contactId, variant: null }, { fetchImpl: opts.fetchImpl, serverUrl: opts.serverUrl, token });
+  if (!r.reachable) throw new Error('Could not reach the server, so nothing was removed. Try again in a moment.');
+  if (!r.ok) throw serverError(r, 'Could not remove the personal page');
+}
+
 // ------------------------------------------------------- public API (viewers)
 
 function env() {
@@ -438,6 +459,21 @@ export async function saveFormSettings(client, pageId, settings) {
     .upsert({ page_id: pageId, settings: clean, updated_at: new Date().toISOString() }, { onConflict: 'page_id' });
   if (error) throw error;
   return clean;
+}
+
+/**
+ * Owner: the stored visit events of one page (views, plays, milestones, clicks, ...), from the server function. Only the page's owner gets
+ * rows (the function answers 404 for anyone else). Resolves { available:false } when there is no sign-in, the function cannot be reached or
+ * the table is not set up, so the dashboard shows dashes instead of invented numbers.
+ * @returns {Promise<{ available: boolean, rows: object[], reason?: string }>}
+ */
+export async function fetchPageInteractions(pageId, opts = {}) {
+  const token = await (opts.getToken || clerkToken)();
+  if (!token) return { available: false, rows: [], reason: 'signed-out' };
+  const r = await callPagesServer({ action: 'interactions', pageId, ...(opts.since ? { since: opts.since } : {}), ...(opts.limit ? { limit: opts.limit } : {}) }, { fetchImpl: opts.fetchImpl, serverUrl: opts.serverUrl, token });
+  if (!r.reachable) return { available: false, rows: [], reason: 'unreachable' };
+  if (!r.ok) throw serverError(r, 'Could not load the visit events');
+  return { available: r.body.available !== false, rows: Array.isArray(r.body.rows) ? r.body.rows : [] };
 }
 
 // -------------------------------------------------------------------- heat maps
