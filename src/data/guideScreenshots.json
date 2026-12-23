@@ -786,5 +786,17 @@
       "timeline": "/guides/smartchat/timeline.webp"
     },
     "overview": "/guides/smartchat/overview.webp"
+  },
+  "smartreports": {
+    "features": {
+      "free-site-audit": "/guides/smartreports/free-site-audit.webp",
+      "run-an-audit": "/guides/smartreports/run-an-audit.webp",
+      "free-audit-exports-and-annotated-screenshots": "/guides/smartreports/free-audit-exports-and-annotated-screenshots.webp",
+      "roi-calculator": "/guides/smartreports/roi-calculator.webp",
+      "search-performance-card": "/guides/smartreports/search-performance-card.webp",
+      "video-report": "/guides/smartreports/video-report.webp",
+      "market-scan": "/guides/smartreports/market-scan.webp"
+    },
+    "overview": "/guides/smartreports/overview.webp"
   }
 }

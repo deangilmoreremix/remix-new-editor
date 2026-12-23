@@ -31,7 +31,7 @@ export const SLUG_BY_ROUTE = Object.freeze({
   workbench: 'workbench', viral: 'smart-video-viral', personalizer: 'personalizer',
   'motion-director': 'motion-director', leadfinder: 'lead-finder', outreach: 'video-outreach', recorder: 'recorder',
   'find-my-brand': 'find-my-brand', render: 'video-render', library: 'library', 'content-library': 'content-library',
-  'smart-video-studio': 'smartvid-studio', smartwarmupai: 'smartwarmupai', agentsdr: 'smartagentsdr', smartsales: 'smartsales', social: 'smartsocial', 'media-hub': 'smartviddownloader',
+  'smart-video-studio': 'smartvid-studio', smartwarmupai: 'smartwarmupai', smartreports: 'smartreports', agentsdr: 'smartagentsdr', smartsales: 'smartsales', social: 'smartsocial', 'media-hub': 'smartviddownloader',
 });
 
 const DESCRIPTIONS = Object.freeze({
