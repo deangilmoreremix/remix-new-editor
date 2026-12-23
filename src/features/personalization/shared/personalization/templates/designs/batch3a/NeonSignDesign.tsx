@@ -18,6 +18,7 @@
 import React from 'react'
 import { NeonSign } from '../../_upstream/neon-sign/NeonSign'
 import { useDesignFonts } from '../fonts'
+import { ExportSvgAttributes } from '../webExportCompat/ExportSvgAttributes'
 import { DesignStage, TRANSPARENT, slotText, slotValue, truncateText, type DesignAdapterProps } from '../shared'
 import {
   ScopedUpstream,
@@ -55,6 +56,10 @@ export const NeonSignDesign: React.FC<DesignAdapterProps> = (props) => {
       ? `${sel} svg text { font-size: ${fitted}px; letter-spacing: ${Math.round(fitted * 0.15)}px; }`
       : ''
 
+  // Export only: the web renderer serialises the svg on its own, so the scoped `svg text` rule above does not reach it; the same size and
+  // spacing are written as attributes (see ExportSvgAttributes).
+  const exportAttrs = fitted < Math.round(upstreamSize) ? { 'font-size': fitted, 'letter-spacing': Math.round(fitted * 0.15) } : null
+
   return (
     <DesignStage designId="neon-sign" props={props}>
       <ScopedUpstream scopeId={scopeId} css={css}>
@@ -69,6 +74,7 @@ export const NeonSignDesign: React.FC<DesignAdapterProps> = (props) => {
           signText={signText}
           subText={subText}
         />
+        <ExportSvgAttributes selector="svg text" attrs={exportAttrs} />
       </ScopedUpstream>
     </DesignStage>
   )

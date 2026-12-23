@@ -1,0 +1,7 @@
+{
+  "mg:ss-step-list": {
+    "status": "PASS",
+    "reason": "",
+    "probe": "measured WEAK only at 0.8 s (coverage 0.285 of a faint entrance state); decoded export frame and preview frame at 0.8 s, 1.6 s, 2.4 s compared by eye are the same layout, text and colours (mismatchPx 0 at all three times)"
+  }
+}

@@ -1,0 +1,881 @@
+{
+ "method": "harness/tplfix-compare.mjs all --n 12 --span full: 12 frames spread over the whole duration (entrance, settled, exit), 16:9, real preview screenshot vs real captureCompositionFrame still, pixel differs when sum RGB diff > 40",
+ "designs": {
+  "camera-shake": {
+   "maxPct": 3.03,
+   "atFrame": 43,
+   "maxPctBeforeFix": 3.03,
+   "frames": 12
+  },
+  "scene-gradient-text-sweep": {
+   "maxPct": 2.85,
+   "atFrame": 76,
+   "maxPctBeforeFix": 2.92,
+   "frames": 12
+  },
+  "rve-image-zoom-reveal": {
+   "maxPct": 2.24,
+   "atFrame": 56,
+   "maxPctBeforeFix": 2.74,
+   "frames": 12
+  },
+  "gradient-text-sweep": {
+   "maxPct": 2.24,
+   "atFrame": 68,
+   "maxPctBeforeFix": 2.3,
+   "frames": 12
+  },
+  "rve-pulsing-text": {
+   "maxPct": 2.18,
+   "atFrame": 81,
+   "maxPctBeforeFix": 2.19,
+   "frames": 12
+  },
+  "rve-image-comparison-slider": {
+   "maxPct": 2.12,
+   "atFrame": 81,
+   "maxPctBeforeFix": 2.12,
+   "frames": 12
+  },
+  "brito-logo-intro": {
+   "maxPct": 2.1,
+   "atFrame": 31,
+   "maxPctBeforeFix": 2.1,
+   "frames": 12
+  },
+  "rve-blinds-transition": {
+   "maxPct": 1.91,
+   "atFrame": 56,
+   "maxPctBeforeFix": 1.91,
+   "frames": 12
+  },
+  "logo-blur-reveal": {
+   "maxPct": 1.71,
+   "atFrame": 19,
+   "maxPctBeforeFix": 1.7,
+   "frames": 12
+  },
+  "thinking-bubble": {
+   "maxPct": 1.48,
+   "atFrame": 6,
+   "maxPctBeforeFix": 1.48,
+   "frames": 12
+  },
+  "scene-shatter-reveal": {
+   "maxPct": 1.27,
+   "atFrame": 34,
+   "maxPctBeforeFix": 1.27,
+   "frames": 12
+  },
+  "rve-ken-burns": {
+   "maxPct": 1.25,
+   "atFrame": 143,
+   "maxPctBeforeFix": 1.25,
+   "frames": 12
+  },
+  "neon-sign": {
+   "maxPct": 1.21,
+   "atFrame": 19,
+   "maxPctBeforeFix": 1.21,
+   "frames": 12
+  },
+  "rve-rotating-carousel": {
+   "maxPct": 1.16,
+   "atFrame": 43,
+   "maxPctBeforeFix": 1.98,
+   "frames": 12
+  },
+  "shatter-reveal": {
+   "maxPct": 1.09,
+   "atFrame": 43,
+   "maxPctBeforeFix": 1.09,
+   "frames": 12
+  },
+  "rve-zoom-pulse": {
+   "maxPct": 1.09,
+   "atFrame": 43,
+   "maxPctBeforeFix": 1.09,
+   "frames": 12
+  },
+  "rve-matrix-rain": {
+   "maxPct": 0.96,
+   "atFrame": 56,
+   "maxPctBeforeFix": 0.96,
+   "frames": 12
+  },
+  "rve-masonry-gallery": {
+   "maxPct": 0.93,
+   "atFrame": 19,
+   "maxPctBeforeFix": 0.93,
+   "frames": 12
+  },
+  "glitch-text": {
+   "maxPct": 0.88,
+   "atFrame": 31,
+   "maxPctBeforeFix": 0.88,
+   "frames": 12
+  },
+  "rve-title-split": {
+   "maxPct": 0.82,
+   "atFrame": 43,
+   "maxPctBeforeFix": 0.82,
+   "frames": 12
+  },
+  "rve-gallery-grid": {
+   "maxPct": 0.81,
+   "atFrame": 31,
+   "maxPctBeforeFix": 0.81,
+   "frames": 12
+  },
+  "rve-credits-roll": {
+   "maxPct": 0.81,
+   "atFrame": 93,
+   "maxPctBeforeFix": 0.81,
+   "frames": 12
+  },
+  "rve-progress-bars": {
+   "maxPct": 0.72,
+   "atFrame": 68,
+   "maxPctBeforeFix": 0.72,
+   "frames": 12
+  },
+  "rve-zoom-through": {
+   "maxPct": 0.68,
+   "atFrame": 19,
+   "maxPctBeforeFix": 0.68,
+   "frames": 12
+  },
+  "rve-animated-list": {
+   "maxPct": 0.64,
+   "atFrame": 56,
+   "maxPctBeforeFix": 0.64,
+   "frames": 12
+  },
+  "scene-rve-quote-card": {
+   "maxPct": 0.63,
+   "atFrame": 116,
+   "maxPctBeforeFix": 0.63,
+   "frames": 12
+  },
+  "brito-promo": {
+   "maxPct": 0.61,
+   "atFrame": 19,
+   "maxPctBeforeFix": 4.74,
+   "frames": 12
+  },
+  "scene-kinetic-text": {
+   "maxPct": 0.6,
+   "atFrame": 162,
+   "maxPctBeforeFix": 0.6,
+   "frames": 12
+  },
+  "rve-image-carousel": {
+   "maxPct": 0.59,
+   "atFrame": 56,
+   "maxPctBeforeFix": 0.59,
+   "frames": 12
+  },
+  "rve-progress-steps": {
+   "maxPct": 0.57,
+   "atFrame": 81,
+   "maxPctBeforeFix": 0.57,
+   "frames": 12
+  },
+  "scene-typewriter": {
+   "maxPct": 0.54,
+   "atFrame": 114,
+   "maxPctBeforeFix": 0.54,
+   "frames": 12
+  },
+  "scene-rve-cinematic-title": {
+   "maxPct": 0.54,
+   "atFrame": 114,
+   "maxPctBeforeFix": 0.54,
+   "frames": 12
+  },
+  "scene-neon-sign": {
+   "maxPct": 0.54,
+   "atFrame": 114,
+   "maxPctBeforeFix": 0.54,
+   "frames": 12
+  },
+  "rve-geometric-patterns": {
+   "maxPct": 0.53,
+   "atFrame": 118,
+   "maxPctBeforeFix": 2.18,
+   "frames": 12
+  },
+  "rve-iris-transition": {
+   "maxPct": 0.51,
+   "atFrame": 19,
+   "maxPctBeforeFix": 0.51,
+   "frames": 12
+  },
+  "rve-donut-chart": {
+   "maxPct": 0.5,
+   "atFrame": 56,
+   "maxPctBeforeFix": 0.5,
+   "frames": 12
+  },
+  "scene-rve-text-highlight": {
+   "maxPct": 0.47,
+   "atFrame": 123,
+   "maxPctBeforeFix": 0.47,
+   "frames": 12
+  },
+  "scene-rve-logo-typewriter": {
+   "maxPct": 0.47,
+   "atFrame": 123,
+   "maxPctBeforeFix": 0.47,
+   "frames": 12
+  },
+  "scene-kinetic-word-stack": {
+   "maxPct": 0.47,
+   "atFrame": 123,
+   "maxPctBeforeFix": 0.47,
+   "frames": 12
+  },
+  "lower-third": {
+   "maxPct": 0.47,
+   "atFrame": 19,
+   "maxPctBeforeFix": 0.47,
+   "frames": 12
+  },
+  "flip-page-transition": {
+   "maxPct": 0.47,
+   "atFrame": 19,
+   "maxPctBeforeFix": 0.47,
+   "frames": 12
+  },
+  "rve-picture-in-picture": {
+   "maxPct": 0.46,
+   "atFrame": 31,
+   "maxPctBeforeFix": 0.46,
+   "frames": 12
+  },
+  "card-flip-transition": {
+   "maxPct": 0.46,
+   "atFrame": 31,
+   "maxPctBeforeFix": 0.46,
+   "frames": 12
+  },
+  "rve-spotlight-reveal": {
+   "maxPct": 0.44,
+   "atFrame": 56,
+   "maxPctBeforeFix": 2.36,
+   "frames": 12
+  },
+  "rve-sound-wave": {
+   "maxPct": 0.44,
+   "atFrame": 31,
+   "maxPctBeforeFix": 0.44,
+   "frames": 12
+  },
+  "social-reel": {
+   "maxPct": 0.43,
+   "atFrame": 106,
+   "maxPctBeforeFix": 0.43,
+   "frames": 12
+  },
+  "slide-wipe": {
+   "maxPct": 0.42,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0.42,
+   "frames": 12
+  },
+  "parallax-pan": {
+   "maxPct": 0.42,
+   "atFrame": 31,
+   "maxPctBeforeFix": 3.52,
+   "frames": 12
+  },
+  "particle-snow": {
+   "maxPct": 0.41,
+   "atFrame": 43,
+   "maxPctBeforeFix": 2.22,
+   "frames": 12
+  },
+  "scene-fireworks-burst": {
+   "maxPct": 0.4,
+   "atFrame": 119,
+   "maxPctBeforeFix": 0.4,
+   "frames": 12
+  },
+  "scene-logo-intro": {
+   "maxPct": 0.39,
+   "atFrame": 110,
+   "maxPctBeforeFix": 0.39,
+   "frames": 12
+  },
+  "rve-polaroid-frame": {
+   "maxPct": 0.39,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0.39,
+   "frames": 12
+  },
+  "rve-particle-explosion": {
+   "maxPct": 0.38,
+   "atFrame": 31,
+   "maxPctBeforeFix": 0.38,
+   "frames": 12
+  },
+  "rve-clock-wipe": {
+   "maxPct": 0.37,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0.37,
+   "frames": 12
+  },
+  "lib-lt-color-block": {
+   "maxPct": 0.37,
+   "atFrame": 19,
+   "maxPctBeforeFix": 0.37,
+   "frames": 12
+  },
+  "rve-push-transition": {
+   "maxPct": 0.36,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0.36,
+   "frames": 12
+  },
+  "rve-pixel-transition": {
+   "maxPct": 0.36,
+   "atFrame": 6,
+   "maxPctBeforeFix": 2.22,
+   "frames": 12
+  },
+  "rve-cross-dissolve": {
+   "maxPct": 0.36,
+   "atFrame": 6,
+   "maxPctBeforeFix": 2.26,
+   "frames": 12
+  },
+  "rve-card-flip": {
+   "maxPct": 0.36,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0.36,
+   "frames": 12
+  },
+  "brito-lower-thirds": {
+   "maxPct": 0.36,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0.83,
+   "frames": 12
+  },
+  "rve-film-burn": {
+   "maxPct": 0.35,
+   "atFrame": 6,
+   "maxPctBeforeFix": 2.16,
+   "frames": 12
+  },
+  "rve-bounce-text": {
+   "maxPct": 0.35,
+   "atFrame": 31,
+   "maxPctBeforeFix": 1.01,
+   "frames": 12
+  },
+  "racing-chart": {
+   "maxPct": 0.35,
+   "atFrame": 68,
+   "maxPctBeforeFix": 0.35,
+   "frames": 12
+  },
+  "ink-spread-transition": {
+   "maxPct": 0.35,
+   "atFrame": 56,
+   "maxPctBeforeFix": 0.35,
+   "frames": 12
+  },
+  "rve-morph-transition": {
+   "maxPct": 0.34,
+   "atFrame": 6,
+   "maxPctBeforeFix": 1.99,
+   "frames": 12
+  },
+  "typewriter": {
+   "maxPct": 0.33,
+   "atFrame": 81,
+   "maxPctBeforeFix": 0.33,
+   "frames": 12
+  },
+  "rve-logo-scale-rotate": {
+   "maxPct": 0.33,
+   "atFrame": 93,
+   "maxPctBeforeFix": 0.33,
+   "frames": 12
+  },
+  "kinetic-word-stack": {
+   "maxPct": 0.33,
+   "atFrame": 68,
+   "maxPctBeforeFix": 2.77,
+   "frames": 12
+  },
+  "rve-text-highlight": {
+   "maxPct": 0.32,
+   "atFrame": 81,
+   "maxPctBeforeFix": 0.29,
+   "frames": 12
+  },
+  "rve-fade-through-black": {
+   "maxPct": 0.32,
+   "atFrame": 6,
+   "maxPctBeforeFix": 2.13,
+   "frames": 12
+  },
+  "rve-chart-animation": {
+   "maxPct": 0.32,
+   "atFrame": 43,
+   "maxPctBeforeFix": 0.32,
+   "frames": 12
+  },
+  "lib-lt-side-rule": {
+   "maxPct": 0.31,
+   "atFrame": 31,
+   "maxPctBeforeFix": 0.35,
+   "frames": 12
+  },
+  "split-screen": {
+   "maxPct": 0.3,
+   "atFrame": 43,
+   "maxPctBeforeFix": 0.3,
+   "frames": 12
+  },
+  "rve-letterbox-reveal": {
+   "maxPct": 0.3,
+   "atFrame": 43,
+   "maxPctBeforeFix": 1.54,
+   "frames": 12
+  },
+  "rve-bubble-pop-text": {
+   "maxPct": 0.3,
+   "atFrame": 31,
+   "maxPctBeforeFix": 0.3,
+   "frames": 12
+  },
+  "lib-lt-accent-underline": {
+   "maxPct": 0.3,
+   "atFrame": 19,
+   "maxPctBeforeFix": 1.57,
+   "frames": 12
+  },
+  "pencil-draw": {
+   "maxPct": 0.29,
+   "atFrame": 93,
+   "maxPctBeforeFix": 0.29,
+   "frames": 12
+  },
+  "rve-area-chart": {
+   "maxPct": 0.27,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0.27,
+   "frames": 12
+  },
+  "wave-text": {
+   "maxPct": 0.26,
+   "atFrame": 31,
+   "maxPctBeforeFix": 0.26,
+   "frames": 12
+  },
+  "scramble-text": {
+   "maxPct": 0.26,
+   "atFrame": 81,
+   "maxPctBeforeFix": 0.26,
+   "frames": 12
+  },
+  "rve-photo-stack": {
+   "maxPct": 0.26,
+   "atFrame": 19,
+   "maxPctBeforeFix": 8.63,
+   "frames": 12
+  },
+  "rve-pie-chart": {
+   "maxPct": 0.24,
+   "atFrame": 56,
+   "maxPctBeforeFix": 0.24,
+   "frames": 12
+  },
+  "rve-line-chart": {
+   "maxPct": 0.24,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0.24,
+   "frames": 12
+  },
+  "rve-comparison-chart": {
+   "maxPct": 0.24,
+   "atFrame": 31,
+   "maxPctBeforeFix": 0.24,
+   "frames": 12
+  },
+  "logo-bounce-drop": {
+   "maxPct": 0.24,
+   "atFrame": 43,
+   "maxPctBeforeFix": 0.24,
+   "frames": 12
+  },
+  "brito-kinetic-text": {
+   "maxPct": 0.24,
+   "atFrame": 19,
+   "maxPctBeforeFix": 0.23,
+   "frames": 12
+  },
+  "lib-lt-kicker-name": {
+   "maxPct": 0.21,
+   "atFrame": 19,
+   "maxPctBeforeFix": 0.22,
+   "frames": 12
+  },
+  "brito-bar-chart-race": {
+   "maxPct": 0.21,
+   "atFrame": 143,
+   "maxPctBeforeFix": 0.21,
+   "frames": 12
+  },
+  "rve-subscribe-reminder": {
+   "maxPct": 0.19,
+   "atFrame": 19,
+   "maxPctBeforeFix": 0.19,
+   "frames": 12
+  },
+  "brito-captioned-short": {
+   "maxPct": 0.19,
+   "atFrame": 43,
+   "maxPctBeforeFix": 1.52,
+   "frames": 12
+  },
+  "rve-logo-spin-reveal": {
+   "maxPct": 0.18,
+   "atFrame": 31,
+   "maxPctBeforeFix": 0.18,
+   "frames": 12
+  },
+  "rve-logo-fade-reveal": {
+   "maxPct": 0.18,
+   "atFrame": 31,
+   "maxPctBeforeFix": 0.18,
+   "frames": 12
+  },
+  "promo-cta": {
+   "maxPct": 0.18,
+   "atFrame": 68,
+   "maxPctBeforeFix": 0.18,
+   "frames": 12
+  },
+  "lib-lt-clean-bar": {
+   "maxPct": 0.18,
+   "atFrame": 19,
+   "maxPctBeforeFix": 0.18,
+   "frames": 12
+  },
+  "community-chat": {
+   "maxPct": 0.18,
+   "atFrame": 56,
+   "maxPctBeforeFix": 0.18,
+   "frames": 12
+  },
+  "rve-stat-counter": {
+   "maxPct": 0.17,
+   "atFrame": 68,
+   "maxPctBeforeFix": 0.17,
+   "frames": 12
+  },
+  "chapter-title": {
+   "maxPct": 0.17,
+   "atFrame": 68,
+   "maxPctBeforeFix": 0.17,
+   "frames": 12
+  },
+  "wave-hello": {
+   "maxPct": 0.16,
+   "atFrame": 56,
+   "maxPctBeforeFix": 0.16,
+   "frames": 12
+  },
+  "rve-countdown-timer": {
+   "maxPct": 0.14,
+   "atFrame": 130,
+   "maxPctBeforeFix": 0.42,
+   "frames": 12
+  },
+  "rve-animated-text": {
+   "maxPct": 0.14,
+   "atFrame": 118,
+   "maxPctBeforeFix": 0.14,
+   "frames": 12
+  },
+  "rve-popping-text": {
+   "maxPct": 0.12,
+   "atFrame": 81,
+   "maxPctBeforeFix": 0.14,
+   "frames": 12
+  },
+  "rve-grid-pulse": {
+   "maxPct": 0.12,
+   "atFrame": 43,
+   "maxPctBeforeFix": 0.12,
+   "frames": 12
+  },
+  "pixel-waterfall-cycle": {
+   "maxPct": 0.11,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0.11,
+   "frames": 12
+  },
+  "rve-floating-bubble-text": {
+   "maxPct": 0.1,
+   "atFrame": 19,
+   "maxPctBeforeFix": 0.1,
+   "frames": 12
+  },
+  "eye-reveal": {
+   "maxPct": 0.1,
+   "atFrame": 68,
+   "maxPctBeforeFix": 0.1,
+   "frames": 12
+  },
+  "rve-lower-third": {
+   "maxPct": 0.09,
+   "atFrame": 31,
+   "maxPctBeforeFix": 0.09,
+   "frames": 12
+  },
+  "rvt-slide-in-bar": {
+   "maxPct": 0.07,
+   "atFrame": 19,
+   "maxPctBeforeFix": 0.87,
+   "frames": 12
+  },
+  "lib-lt-soft-pill": {
+   "maxPct": 0.07,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0.07,
+   "frames": 12
+  },
+  "starfield-warp": {
+   "maxPct": 0.06,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0.06,
+   "frames": 12
+  },
+  "rve-notification-pop": {
+   "maxPct": 0.05,
+   "atFrame": 68,
+   "maxPctBeforeFix": 0.05,
+   "frames": 12
+  },
+  "bar-chart-anim": {
+   "maxPct": 0.05,
+   "atFrame": 56,
+   "maxPctBeforeFix": 0.05,
+   "frames": 12
+  },
+  "transition-circle-wipe": {
+   "maxPct": 0.03,
+   "atFrame": 19,
+   "maxPctBeforeFix": 0.03,
+   "frames": 12
+  },
+  "rve-cinematic-title-intro": {
+   "maxPct": 0.03,
+   "atFrame": 19,
+   "maxPctBeforeFix": 0.03,
+   "frames": 12
+  },
+  "logo-reveal": {
+   "maxPct": 0.03,
+   "atFrame": 68,
+   "maxPctBeforeFix": 0.03,
+   "frames": 12
+  },
+  "brush-stroke-reveal": {
+   "maxPct": 0.03,
+   "atFrame": 19,
+   "maxPctBeforeFix": 0.03,
+   "frames": 12
+  },
+  "brito-line-chart": {
+   "maxPct": 0.03,
+   "atFrame": 68,
+   "maxPctBeforeFix": 0.03,
+   "frames": 12
+  },
+  "rve-slide-text": {
+   "maxPct": 0.02,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0.02,
+   "frames": 12
+  },
+  "rve-quote-card": {
+   "maxPct": 0.02,
+   "atFrame": 43,
+   "maxPctBeforeFix": 0.02,
+   "frames": 12
+  },
+  "rve-logo-glitch-reveal": {
+   "maxPct": 0.02,
+   "atFrame": 19,
+   "maxPctBeforeFix": 0.2,
+   "frames": 12
+  },
+  "logo-split-reveal": {
+   "maxPct": 0.02,
+   "atFrame": 56,
+   "maxPctBeforeFix": 0.02,
+   "frames": 12
+  },
+  "lib-lt-dark-card": {
+   "maxPct": 0.02,
+   "atFrame": 19,
+   "maxPctBeforeFix": 0.02,
+   "frames": 12
+  },
+  "lib-lt-bold-block": {
+   "maxPct": 0.02,
+   "atFrame": 19,
+   "maxPctBeforeFix": 0.02,
+   "frames": 12
+  },
+  "whip-pan": {
+   "maxPct": 0.01,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0.01,
+   "frames": 12
+  },
+  "visual-effect": {
+   "maxPct": 0.01,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0.01,
+   "frames": 12
+  },
+  "text-mask-reveal": {
+   "maxPct": 0.01,
+   "atFrame": 43,
+   "maxPctBeforeFix": 0.01,
+   "frames": 12
+  },
+  "rve-typewriter-subtitle": {
+   "maxPct": 0.01,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0.01,
+   "frames": 12
+  },
+  "rve-logo-typewriter": {
+   "maxPct": 0.01,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0.01,
+   "frames": 12
+  },
+  "logo-mask-wipe": {
+   "maxPct": 0.01,
+   "atFrame": 56,
+   "maxPctBeforeFix": 0.01,
+   "frames": 12
+  },
+  "line-chart-anim": {
+   "maxPct": 0.01,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0.01,
+   "frames": 12
+  },
+  "character-jumping": {
+   "maxPct": 0.01,
+   "atFrame": 19,
+   "maxPctBeforeFix": 0.01,
+   "frames": 12
+  },
+  "animated-headline": {
+   "maxPct": 0.01,
+   "atFrame": 19,
+   "maxPctBeforeFix": 0.01,
+   "frames": 12
+  },
+  "rve-vignette-pulse": {
+   "maxPct": 0,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0,
+   "frames": 12
+  },
+  "rve-noise-grain": {
+   "maxPct": 0,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0,
+   "frames": 12
+  },
+  "rve-liquid-wave": {
+   "maxPct": 0,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0,
+   "frames": 12
+  },
+  "rve-gradient-shift": {
+   "maxPct": 0,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0,
+   "frames": 12
+  },
+  "rve-countdown-intro": {
+   "maxPct": 0,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0,
+   "frames": 12
+  },
+  "rve-circular-progress": {
+   "maxPct": 0,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0,
+   "frames": 12
+  },
+  "pourover-drip-fill-gauge": {
+   "maxPct": 0,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0,
+   "frames": 12
+  },
+  "pixel-typewriter-quote": {
+   "maxPct": 0,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0,
+   "frames": 12
+  },
+  "pixel-mosaic-transition": {
+   "maxPct": 0,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0,
+   "frames": 12
+  },
+  "pixel-candlestick-ohlc": {
+   "maxPct": 0,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0,
+   "frames": 12
+  },
+  "loop-grid-wave": {
+   "maxPct": 0,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0,
+   "frames": 12
+  },
+  "lib-lt-stack-bars": {
+   "maxPct": 0,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0,
+   "frames": 12
+  },
+  "kpi-counter": {
+   "maxPct": 0,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0,
+   "frames": 12
+  },
+  "four-tone-mono-titler": {
+   "maxPct": 0,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0,
+   "frames": 12
+  },
+  "fireworks-burst": {
+   "maxPct": 0,
+   "atFrame": 6,
+   "maxPctBeforeFix": 0,
+   "frames": 12
+  }
+ }
+}

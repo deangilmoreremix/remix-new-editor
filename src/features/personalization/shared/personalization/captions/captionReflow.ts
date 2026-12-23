@@ -18,7 +18,7 @@ import type { PreviewInputProps, PreviewLayer } from '../preview/types'
 import type { BrandFonts } from '../templates/brandFont'
 import { fitCaptionLine } from './captionFit'
 import { layerBlockers } from './captionBlockers'
-import { clearStudioPosition, rectsOverlap, type Rect } from './studioClearance'
+import { clearStudioPosition, rectsOverlap, studioBandRect, type Rect } from './studioClearance'
 import { studioMeasurer } from './studioMeasure'
 import { withPositionY } from './studioCaptions'
 
@@ -91,7 +91,8 @@ export function clearCaptions(c: CaptionSettings | undefined, brand: PreviewInpu
   if (!blockers.length) return c
   if (c.studio) {
     const out = clearStudioPosition(c.studio, blockers, width, height, studioMeasurer(c.studio.style, height) ?? undefined)
-    return out.overlapped && out.cleared ? { ...c, studio: withPositionY(c.studio, out.positionY) } : c
+    if (out.overlapped && out.cleared) return { ...c, studio: withPositionY(c.studio, out.positionY) }
+    return out.overlapped ? shrinkStudioToClear(c, c.studio, blockers, width, height) : c
   }
   const now = plainCaptionBand(c, width, height)
   if (!now || !blockers.some((b) => rectsOverlap(now, b))) return c
@@ -119,6 +120,26 @@ function shrinkToClear(c: CaptionSettings, blockers: readonly Rect[], width: num
     const y = nearestClearHeight(band, (yy) => plainCaptionBand(smaller, width, height, yy), blockers)
     if (y !== null) return { ...smaller, style: { ...smaller.style, positionY: y } }
     if (size <= MIN_CAPTION_SIZE + 1e-6) break
+  }
+  return c
+}
+
+/** Studio captions wrap into more lines than one plain line, so they may shrink further (never under the floor). */
+const STUDIO_SHRINK_STEPS = [...SHRINK_STEPS, 0.38, 0.32, 0.26]
+
+/** The same shrink steps for Studio captions: the font size (percent of the frame height) goes down, never below the plain captions' floor. */
+function shrinkStudioToClear(c: CaptionSettings, studio: NonNullable<CaptionSettings['studio']>, blockers: readonly Rect[], width: number, height: number): CaptionSettings {
+  const floor = MIN_CAPTION_SIZE * 100
+  for (const step of STUDIO_SHRINK_STEPS) {
+    const fontSize = Math.max(floor, Math.round(studio.style.fontSize * step * 100) / 100)
+    if (fontSize >= studio.style.fontSize - 1e-6) continue
+    const smaller = { ...studio, style: { ...studio.style, fontSize } }
+    const measure = studioMeasurer(smaller.style, height) ?? undefined
+    const band = studioBandRect(smaller, width, height, undefined, measure)
+    if (!blockers.some((b) => rectsOverlap(band, b))) return { ...c, studio: smaller }
+    const out = clearStudioPosition(smaller, blockers, width, height, measure)
+    if (out.cleared) return { ...c, studio: withPositionY(smaller, out.positionY) }
+    if (fontSize <= floor + 1e-6) break
   }
   return c
 }

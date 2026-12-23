@@ -39,6 +39,10 @@
 //   upstream line 69  color: "white",                    -> bottomColor      (default "white")
 //   upstream line 81  STUDIO                             -> {bottomText}
 //
+// EXPORT-ONLY ADDITION (slice designs3): the optional `exportGlowCopy` prop (default false = the upstream markup, byte for byte in the preview). The web
+// renderer drops the text-shadow of a text whose colour is transparent, so the outlined line lost its glow in the MP4; when the prop is on, the line is
+// wrapped in a box that also holds an absolutely placed, blurred copy of the text in the glow colour (what a browser paints as the shadow).
+//
 // ADDED (not present upstream): `import React from "react";`, the props type,
 // the `defaultTitleSplitProps` object and a trailing default export.
 //
@@ -75,6 +79,8 @@ export type TitleSplitProps = {
   travel?: number;
   /** Upstream literal: "Inter, sans-serif". */
   fontFamily?: string;
+  /** ADDED (export only, default false): the web renderer drops the text-shadow of the transparent outlined line, so draw its glow as a blurred copy. */
+  exportGlowCopy?: boolean;
 };
 
 export const defaultTitleSplitProps: Required<TitleSplitProps> = {
@@ -89,6 +95,7 @@ export const defaultTitleSplitProps: Required<TitleSplitProps> = {
   gap: "0.25rem",
   travel: 120,
   fontFamily: "Inter, sans-serif",
+  exportGlowCopy: false,
 };
 
 export const TitleSplit: React.FC<TitleSplitProps> = ({
@@ -103,6 +110,7 @@ export const TitleSplit: React.FC<TitleSplitProps> = ({
   gap = defaultTitleSplitProps.gap,
   travel = defaultTitleSplitProps.travel,
   fontFamily = defaultTitleSplitProps.fontFamily,
+  exportGlowCopy = false,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -148,23 +156,59 @@ export const TitleSplit: React.FC<TitleSplitProps> = ({
         gap,
       }}
     >
-      <h1
-        style={{
-          color: "transparent",
-          fontSize,
-          fontWeight: 800,
-          margin: 0,
-          letterSpacing: "0.15em",
-          WebkitTextStroke: `${strokeWidth} ${strokeColor}`,
-          transform: `translateY(${topY}px)`,
-          fontFamily,
-          textShadow: meetProgress === 1
-            ? `0 0 ${20 * glowOpacity}px rgba(${glowRgb}, ${glowOpacity})`
-            : "none",
-        }}
-      >
-        {topText}
-      </h1>
+      {exportGlowCopy ? (
+        <div style={{ position: "relative", transform: `translateY(${topY}px)` }}>
+          <h1
+            aria-hidden
+            style={{
+              position: "absolute",
+              inset: 0,
+              color: `rgba(${glowRgb}, ${glowOpacity})`,
+              fontSize,
+              fontWeight: 800,
+              margin: 0,
+              letterSpacing: "0.15em",
+              fontFamily,
+              filter: meetProgress === 1 ? `blur(${10 * glowOpacity}px)` : "none",
+              opacity: meetProgress === 1 ? 1 : 0,
+            }}
+          >
+            {topText}
+          </h1>
+          <h1
+            style={{
+              position: "relative",
+              color: "transparent",
+              fontSize,
+              fontWeight: 800,
+              margin: 0,
+              letterSpacing: "0.15em",
+              WebkitTextStroke: `${strokeWidth} ${strokeColor}`,
+              fontFamily,
+            }}
+          >
+            {topText}
+          </h1>
+        </div>
+      ) : (
+        <h1
+          style={{
+            color: "transparent",
+            fontSize,
+            fontWeight: 800,
+            margin: 0,
+            letterSpacing: "0.15em",
+            WebkitTextStroke: `${strokeWidth} ${strokeColor}`,
+            transform: `translateY(${topY}px)`,
+            fontFamily,
+            textShadow: meetProgress === 1
+              ? `0 0 ${20 * glowOpacity}px rgba(${glowRgb}, ${glowOpacity})`
+              : "none",
+          }}
+        >
+          {topText}
+        </h1>
+      )}
       <h1
         style={{
           color: bottomColor,

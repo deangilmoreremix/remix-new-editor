@@ -82,7 +82,7 @@ export const gradientTextSweepTemplate: RemotionDesignTemplate = {
   component: GradientTextSweepDesign,
   defaultProps: { backgroundColor: 'transparent' },
   textSlots: [
-    { key: 'headline', field: 'headline', label: 'Headline', primary: true, maxLength: 32 },
+    { key: 'headline', field: 'headline', label: 'Headline', primary: true, maxLength: 48 },
     { key: 'subline', field: 'businessName', label: 'Sub line', maxLength: 28 },
   ],
   colors: [
@@ -205,7 +205,7 @@ export const shatterRevealTemplate: RemotionDesignTemplate = {
   source: batch3aSource('src/components/shatter-reveal/ShatterReveal.tsx'),
   component: ShatterRevealDesign,
   textSlots: [
-    { key: 'title', field: 'headline', label: 'Headline', primary: true, maxLength: 28 },
+    { key: 'title', field: 'headline', label: 'Headline', primary: true, maxLength: 48 },
     { key: 'subtitle', field: 'businessName', label: 'Sub line', maxLength: 48 },
   ],
   colors: [
@@ -330,7 +330,7 @@ export const socialReelTemplate: RemotionDesignTemplate = {
   source: batch3aSource('src/components/social-reel/SocialReel.tsx'),
   component: SocialReelDesign,
   textSlots: [
-    { key: 'headline', field: 'headline', label: 'Headline', primary: true, maxLength: 28 },
+    { key: 'headline', field: 'headline', label: 'Headline', primary: true, maxLength: 48 },
     { key: 'businessName', field: 'businessName', label: 'Account name', maxLength: 18 },
     { key: 'offer', field: 'offer', label: 'Second line', maxLength: 36 },
     { key: 'cta', field: 'cta', label: 'Button', maxLength: 22 },

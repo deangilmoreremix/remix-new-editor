@@ -1,0 +1,102 @@
+{
+ "rows": [
+  {
+   "id": "tpl:rve:spotlight-reveal",
+   "kind": "tpl",
+   "exportMs": 10433,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 517405,
+     "previewPx": 517909,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.28,
+     "unionMad": 0.28,
+     "mismatchPx": 0,
+     "mismatchFrac": 0
+    },
+    {
+     "t": 1.6,
+     "exportPx": 389966,
+     "previewPx": 377764,
+     "previewCoveredByExport": 0.9786136317912771,
+     "exportCoveredByPreview": 0.9655046850238226,
+     "mad": 0.71,
+     "unionMad": 0.7,
+     "mismatchPx": 0,
+     "mismatchFrac": 0
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518314,
+     "previewPx": 518320,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.87,
+     "unionMad": 0.87,
+     "mismatchPx": 0,
+     "mismatchFrac": 0
+    }
+   ],
+   "parity": 0.966,
+   "maxUnionMad": 0.87,
+   "maxMismatchPx": 0,
+   "status": "PASS"
+  },
+  {
+   "id": "mg:23f4a551-32fa-4cf7-ae35-abaa9c3d093c",
+   "kind": "mg",
+   "exportMs": 5999,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 2098,
+     "previewPx": 2153,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.41,
+     "unionMad": 19.22,
+     "mismatchPx": 0,
+     "mismatchFrac": 0
+    },
+    {
+     "t": 1.6,
+     "exportPx": 5022,
+     "previewPx": 5309,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.477,
+     "unionMad": 17.77,
+     "mismatchPx": 0,
+     "mismatchFrac": 0
+    },
+    {
+     "t": 2.4,
+     "exportPx": 7755,
+     "previewPx": 8226,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.508,
+     "unionMad": 16.43,
+     "mismatchPx": 0,
+     "mismatchFrac": 0
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 19.22,
+   "maxMismatchPx": 0,
+   "status": "PASS"
+  },
+  {
+   "id": "mg:2063446e-f68f-4284-ae99-aefd13bd4824",
+   "kind": "mg",
+   "status": "FAIL",
+   "reason": "export: harness: page.evaluate: Execution context was destroyed, most likely because of a navigation."
+  }
+ ],
+ "errors": [],
+ "external": [
+  "https://www.remotion.pro/api/track/register-usage-point"
+ ]
+}

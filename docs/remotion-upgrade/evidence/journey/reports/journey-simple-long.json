@@ -1,0 +1,450 @@
+{
+ "MODE": "simple",
+ "CASE": "long",
+ "steps": [
+  {
+   "step": "open production modal (mount.jsx)",
+   "ok": true,
+   "ms": 3230,
+   "detail": {
+    "heading": "Find your business"
+   }
+  },
+  {
+   "step": "1 business details (name + website) and asset discovery (stubbed)",
+   "ok": true,
+   "ms": 466,
+   "detail": {
+    "nameShown": "The International Association of Certified Heating, Ventilation and Air Conditioning Contractors of Greater Metropolitan Springfield",
+    "nameKept": true,
+    "text": "READY FOR YOUR VIDEO\n–\nNo logo found yet\nAdd one in Advanced Editing\n–\nNo photos found yet\nSAVE THIS BUSINESS\nREFRESH FROM THE WEBSITE\nCONTINUE"
+   }
+  },
+  {
+   "step": "1b approve assets (import found logo/photos)",
+   "ok": true,
+   "ms": 992,
+   "detail": {}
+  },
+  {
+   "step": "2 choose source video (upload, audio click clip)",
+   "ok": true,
+   "ms": 32612,
+   "detail": {
+    "videos": [],
+    "note": "Uploaded videos stay in this browser preview — nothing is uploaded to a server."
+   }
+  },
+  {
+   "step": "3 personalize: details, automatic layout, short/long/RTL text",
+   "ok": true,
+   "ms": 790,
+   "detail": {
+    "layouts": [
+     "layout-thumb-business-introduction",
+     "layout-thumb-product-showcase",
+     "layout-thumb-service-promotion",
+     "layout-thumb-special-offer",
+     "layout-thumb-branded-ending"
+    ],
+    "used": "IN THE VIDEO"
+   }
+  },
+  {
+   "step": "3b preview",
+   "ok": true,
+   "ms": 5599,
+   "detail": {
+    "frame": {
+     "w": 901.3,
+     "h": 507
+    },
+    "texts": [
+     {
+      "text": "The",
+      "left": 19.5,
+      "right": 66.2,
+      "top": 321.7,
+      "bottom": 351.6,
+      "dir": "ltr"
+     },
+     {
+      "text": "International",
+      "left": 71.4,
+      "right": 225.1,
+      "top": 321.7,
+      "bottom": 351.6,
+      "dir": "ltr"
+     },
+     {
+      "text": "Association",
+      "left": 230.3,
+      "right": 373.9,
+      "top": 321.7,
+      "bottom": 351.6,
+      "dir": "ltr"
+     },
+     {
+      "text": "of",
+      "left": 379.1,
+      "right": 404.1,
+      "top": 321.7,
+      "bottom": 351.6,
+      "dir": "ltr"
+     },
+     {
+      "text": "Certified",
+      "left": 409.2,
+      "right": 515.9,
+      "top": 321.7,
+      "bottom": 351.6,
+      "dir": "ltr"
+     },
+     {
+      "text": "Heating,",
+      "left": 521.1,
+      "right": 624.1,
+      "top": 321.7,
+      "bottom": 351.6,
+      "dir": "ltr"
+     },
+     {
+      "text": "Ventilation",
+      "left": 629.3,
+      "right": 760.3,
+      "top": 321.7,
+      "bottom": 351.6,
+      "dir": "ltr"
+     },
+     {
+      "text": "and",
+      "left": 765.5,
+      "right": 810.9,
+      "top": 321.7,
+      "bottom": 351.6,
+      "dir": "ltr"
+     },
+     {
+      "text": "Air",
+      "left": 19.5,
+      "right": 55.3,
+      "top": 349.5,
+      "bottom": 379.4,
+      "dir": "ltr"
+     },
+     {
+      "text": "Conditioning",
+      "left": 60.5,
+      "right": 216,
+      "top": 349.5,
+      "bottom": 379.4,
+      "dir": "ltr"
+     },
+     {
+      "text": "Contractors",
+      "left": 221.2,
+      "right": 365.9,
+      "top": 349.5,
+      "bottom": 379.4,
+      "dir": "ltr"
+     },
+     {
+      "text": "of",
+      "left": 371.1,
+      "right": 396.1,
+      "top": 349.5,
+      "bottom": 379.4,
+      "dir": "ltr"
+     },
+     {
+      "text": "Greater",
+      "left": 401.3,
+      "right": 492.1,
+      "top": 349.5,
+      "bottom": 379.4,
+      "dir": "ltr"
+     },
+     {
+      "text": "Metropolitan",
+      "left": 497.3,
+      "right": 652.2,
+      "top": 349.5,
+      "bottom": 379.4,
+      "dir": "ltr"
+     },
+     {
+      "text": "Springfield",
+      "left": 657.4,
+      "right": 791.1,
+      "top": 349.5,
+      "bottom": 379.4,
+      "dir": "ltr"
+     },
+     {
+      "text": "Reliable",
+      "left": 19.5,
+      "right": 105.9,
+      "top": 442.4,
+      "bottom": 470,
+      "dir": "ltr"
+     },
+     {
+      "text": "comfort",
+      "left": 110.4,
+      "right": 198.3,
+      "top": 442.4,
+      "bottom": 470,
+      "dir": "ltr"
+     },
+     {
+      "text": "for",
+      "left": 202.9,
+      "right": 234.3,
+      "top": 442.4,
+      "bottom": 470,
+      "dir": "ltr"
+     },
+     {
+      "text": "every",
+      "left": 238.8,
+      "right": 301.5,
+      "top": 442.4,
+      "bottom": 470,
+      "dir": "ltr"
+     },
+     {
+      "text": "home",
+      "left": 306.1,
+      "right": 368,
+      "top": 442.4,
+      "bottom": 470,
+      "dir": "ltr"
+     },
+     {
+      "text": "and",
+      "left": 372.5,
+      "right": 413.8,
+      "top": 442.4,
+      "bottom": 470,
+      "dir": "ltr"
+     },
+     {
+      "text": "every",
+      "left": 418.4,
+      "right": 481.1,
+      "top": 442.4,
+      "bottom": 470,
+      "dir": "ltr"
+     },
+     {
+      "text": "season",
+      "left": 485.6,
+      "right": 565.3,
+      "top": 442.4,
+      "bottom": 470,
+      "dir": "ltr"
+     },
+     {
+      "text": "of",
+      "left": 19.5,
+      "right": 42.2,
+      "top": 467.2,
+      "bottom": 494.7,
+      "dir": "ltr"
+     },
+     {
+      "text": "the",
+      "left": 46.8,
+      "right": 82.5,
+      "top": 467.2,
+      "bottom": 494.7,
+      "dir": "ltr"
+     },
+     {
+      "text": "year,",
+      "left": 87.1,
+      "right": 142.3,
+      "top": 467.2,
+      "bottom": 494.7,
+      "dir": "ltr"
+     },
+     {
+      "text": "installed",
+      "left": 146.9,
+      "right": 240.6,
+      "top": 467.2,
+      "bottom": 494.7,
+      "dir": "ltr"
+     },
+     {
+      "text": "by",
+      "left": 245.2,
+      "right": 272.6,
+      "top": 467.2,
+      "bottom": 494.7,
+      "dir": "ltr"
+     },
+     {
+      "text": "certified",
+      "left": 277.2,
+      "right": 370.3,
+      "top": 467.2,
+      "bottom": 494.7,
+      "dir": "ltr"
+     },
+     {
+      "text": "local",
+      "left": 374.9,
+      "right": 427.1,
+      "top": 467.2,
+      "bottom": 494.7,
+      "dir": "ltr"
+     },
+     {
+      "text": "technicians",
+      "left": 431.7,
+      "right": 559.4,
+      "top": 467.2,
+      "bottom": 494.7,
+      "dir": "ltr"
+     },
+     {
+      "text": "The International Association of Certified Heating, Ventilat",
+      "left": 18.8,
+      "right": 824.4,
+      "top": 310.9,
+      "bottom": 340.9,
+      "dir": "ltr"
+     },
+     {
+      "text": "Air Conditioning Contractors of Greater Metropolitan Springf",
+      "left": 18.8,
+      "right": 805.3,
+      "top": 339.2,
+      "bottom": 369.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "Reliable comfort for every home and every season",
+      "left": 18.8,
+      "right": 620.6,
+      "top": 431.2,
+      "bottom": 461.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "of the year, installed by certified local technicians",
+      "left": 18.8,
+      "right": 613,
+      "top": 458.5,
+      "bottom": 488.5,
+      "dir": "ltr"
+     }
+    ],
+    "images": [
+     {
+      "src": "0.0.1:5313/__fx/logo.png",
+      "left": 34.3,
+      "right": 202.1,
+      "top": 82,
+      "bottom": 137.9
+     }
+    ],
+    "outOfFrame": []
+   }
+  },
+  {
+   "step": "4a pick a design (recommended, add on top)",
+   "ok": true,
+   "ms": 3091,
+   "detail": {
+    "id": "design-rec-rve-animated-list",
+    "added": "ADDED TO YOUR VIDEO | Animated Bullets | 0.0s – end | REMOVE | RESTORE DEFAULTS | YOUR CUTOUT PICTURES | No cutouts yet. Remove a picture's background in the Asset finder (Step 1) and it appears here, ready to place anywhere on th"
+   }
+  },
+  {
+   "step": "4b manual edit (drag headline up/left in the live editor)",
+   "ok": true,
+   "ms": 2683,
+   "detail": {
+    "dx": 40.2,
+    "dy": -59.5,
+    "workaround": null
+   }
+  },
+  {
+   "step": "4c layout quality check + apply safe fixes",
+   "ok": true,
+   "ms": 3036,
+   "detail": {
+    "before": {
+     "status": "Review required",
+     "score": "Score 86/100",
+     "st": "review-required"
+    },
+    "panel": "LAYOUT QUALITY CHECK | REVIEW REQUIRED | SCORE 88/100 | Some things cannot be checked automatically. Look at the preview before you approve. | Readability measured on 12 frames. No subject area is marked, so overlays are not checked against the subject. | REVIEW | The subject area of the footage is not marked, so text and images cannot be checked against it. Mark where the subject is. | This could not be fully checked automatically. Suggested fix: Look at the preview and decide. | REVIEW | Nobody has checked this video for text, logos or watermarks already baked into it. Overlays cannot remove them — check the preview. | This could not be fully checked automatically. Suggested fix: Look at the preview and decide. | REVIEW | No licence or ownership record exists for this clip, so commercial use is not verified. | This could not be fully checked automatically. Suggested fix: Look at the preview and decide. | REVIEW | 15 words on screen for 3.5 s is quick to read; about 5.0 s is comfortable. | Viewers need a little longer to read this. Suggested fix: Show it for longer. | Business name · 0:00.0–0:03.5 s | SHOW | REVIEW | This text may be hard to read on bright footage (contrast 1.5:1 in the worst case, 3:1 recommended). | On bright footage this colour may be hard to read. Suggested fix: Use the higher-contrast text colour. | Headline · 0:00.0–0:03.5 s | SHOW | APPLY CORRECTION | REVIEW | 16 words on screen for 3.5 s is quick to read; about 5.3 s is comfortable. | Viewers need a ",
+    "appliedSafe": true,
+    "after": {
+     "status": "Review required",
+     "score": "Score 88/100",
+     "st": "review-required"
+    },
+    "outOfFrame": []
+   }
+  },
+  {
+   "step": "4d approve",
+   "ok": true,
+   "ms": 247,
+   "detail": {}
+  },
+  {
+   "step": "5 create video WITHOUT AI (Render branded video) + download",
+   "ok": true,
+   "ms": 38344,
+   "detail": {
+    "file": "o-simple-long/final-simple-long.mp4",
+    "name": "personalized-mxpv543l.mp4",
+    "bytes": 2121936
+   }
+  }
+ ],
+ "log": {
+  "requests": [],
+  "external": [
+   "POST https://www.remotion.pro/api/track/register-usage-point"
+  ],
+  "api": [
+   "GET /api/personalization/business-profiles",
+   "GET /api/personalization/project?list=true&sourceId=remix-personalizer",
+   "POST /api/personalization/enrich-business",
+   "POST /api/personalization/research-business",
+   "POST /api/personalization/discover-assets",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project"
+  ],
+  "ai": [],
+  "pageErrors": [],
+  "consoleErrors": [
+   "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: net::ERR_FAILED"
+  ],
+  "workarounds": []
+ }
+}

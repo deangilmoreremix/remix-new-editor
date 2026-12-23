@@ -12,17 +12,17 @@ const { buildToolGroups, PURPOSE_GROUPS, toolIds, VIDEO_TYPES, GOAL_CARDS, GOAL_
 const onDisk = (p) => existsSync(join(process.cwd(), 'public', p)) || existsSync(join(process.cwd(), 'public', `${p}.png`));
 
 describe('onboarding tool catalog', () => {
-  it('lists all 45 studios in the six purpose groups, each studio exactly once', () => {
+  it('lists all 46 studios in the six purpose groups, each studio exactly once', () => {
     const cat = buildToolGroups();
     expect(cat.map((g) => g.title)).toEqual(['Create', 'Enhance', 'Produce', 'Localize', 'Automate', 'Scale']);
-    expect(cat.map((g) => g.items.length)).toEqual([10, 4, 10, 2, 5, 14]);
+    expect(cat.map((g) => g.items.length)).toEqual([10, 4, 10, 2, 6, 14]);
     for (const g of cat) { expect(g.blurb, g.title).toBeTruthy(); for (const t of g.items) expect(t.group).toBe(g.title); }
-    expect(toolIds()).toHaveLength(45);
-    expect(new Set(toolIds()).size).toBe(45);
-    // the same 45 studios as the studio directory (nothing missing, nothing extra), whatever the grouping
+    expect(toolIds()).toHaveLength(46);
+    expect(new Set(toolIds()).size).toBe(46);
+    // the same 46 studios as the studio directory (nothing missing, nothing extra), whatever the grouping
     expect([...toolIds()].sort()).toEqual(STUDIO_DIRECTORY.map((i) => i.id).sort());
     // every group id exists in the directory (no silently dropped entries)
-    expect(PURPOSE_GROUPS.flatMap((g) => g.ids)).toHaveLength(45);
+    expect(PURPOSE_GROUPS.flatMap((g) => g.ids)).toHaveLength(46);
     // every side-menu studio (all but the Apps hub) is in the picker, plus the 7 that are not in the side menu
     for (const id of NAV_GROUPS.flatMap((g) => g.items.map((i) => i.id)).filter((id) => id !== 'apps')) expect(toolIds()).toContain(id);
     for (const id of ['influencer', 'motion-director', 'leadfinder', 'outreach', 'recorder', 'find-my-brand', 'render']) expect(toolIds()).toContain(id);

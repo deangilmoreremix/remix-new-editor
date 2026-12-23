@@ -20,6 +20,7 @@ export function MotionDirectorPage() {
   const container = document.createElement('div');
   container.className = 'studio-short-scroll w-full h-full flex flex-col overflow-hidden bg-app-bg text-white';
   container.dataset.studio = 'motion-director';
+  container.dataset.studioRoot = '';
   // The app below has its own heading, so the banner's title is demoted to keep a single h1.
   container.appendChild(demoteBannerHeading(createEditorBanner('motion-director', 'Motion Director', 'Plan a film from a prompt and your website')));
 

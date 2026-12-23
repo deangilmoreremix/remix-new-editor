@@ -1,0 +1,114 @@
+{
+ "dark": {
+  "before": {
+   "textColour": "#ffffff",
+   "scrimStrength": null,
+   "bbox": [
+    40,
+    801,
+    491,
+    849
+   ],
+   "bgPixels": 18966,
+   "median": 19.95,
+   "p5": 19.83,
+   "min": 19.08,
+   "fractionBelow3": 0.0,
+   "bgMeanLuminance": 0.0026
+  },
+  "legacy": {
+   "textColour": "#000000",
+   "scrimStrength": null,
+   "bbox": [
+    40,
+    801,
+    491,
+    849
+   ],
+   "bgPixels": 19005,
+   "median": 1.06,
+   "p5": 1.03,
+   "min": 1.0,
+   "fractionBelow3": 1.0,
+   "bgMeanLuminance": 0.0028
+  },
+  "fixed": {
+   "textColour": "#ffffff",
+   "scrimStrength": 0.6,
+   "bbox": [
+    40,
+    801,
+    491,
+    849
+   ],
+   "bgPixels": 18966,
+   "median": 20.45,
+   "p5": 20.36,
+   "min": 19.42,
+   "fractionBelow3": 0.0,
+   "bgMeanLuminance": 0.0013
+  },
+  "assert": {
+   "legacyLowersMedianContrast": true,
+   "fixNeverLowersMedian": true,
+   "fixNeverLowersP5": true,
+   "fixAtLeast3AtMedian": true
+  }
+ },
+ "busy": {
+  "before": {
+   "textColour": "#ffffff",
+   "scrimStrength": null,
+   "bbox": [
+    40,
+    801,
+    491,
+    849
+   ],
+   "bgPixels": 18966,
+   "median": 6.95,
+   "p5": 3.69,
+   "min": 3.52,
+   "fractionBelow3": 0.0,
+   "bgMeanLuminance": 0.1197
+  },
+  "legacy": {
+   "textColour": "#000000",
+   "scrimStrength": null,
+   "bbox": [
+    40,
+    801,
+    491,
+    849
+   ],
+   "bgPixels": 19020,
+   "median": 5.11,
+   "p5": 2.82,
+   "min": 1.48,
+   "fractionBelow3": 0.076,
+   "bgMeanLuminance": 0.244
+  },
+  "fixed": {
+   "textColour": "#ffffff",
+   "scrimStrength": 0.6,
+   "bbox": [
+    40,
+    801,
+    491,
+    849
+   ],
+   "bgPixels": 18966,
+   "median": 13.2,
+   "p5": 8.88,
+   "min": 8.18,
+   "fractionBelow3": 0.0,
+   "bgMeanLuminance": 0.0352
+  },
+  "assert": {
+   "legacyLowersMedianContrast": true,
+   "fixNeverLowersMedian": true,
+   "fixNeverLowersP5": true,
+   "fixAtLeast3AtMedian": true
+  }
+ }
+}

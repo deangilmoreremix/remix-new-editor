@@ -11,10 +11,10 @@
 ## Steps
 
 - [ ] Open #/smart-video-scheduler.
-- [ ] Click 'Schedule a post'.
+- [ ] Click '+ New post' (or 'Schedule a post' on the Schedule tab).
 - [ ] Add media, thumbnail and copy, and pick an account on the Platform step.
 - [ ] Choose a time under 'When' and click Schedule.
-- [ ] Open Calendar to follow the post's status.
+- [ ] Open Calendar to follow the post, drag it to move it, or click it to edit, publish now, copy or cancel.
 
 ## What you should see
 

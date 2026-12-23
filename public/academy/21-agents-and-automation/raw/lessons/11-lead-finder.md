@@ -71,7 +71,9 @@ Click Refresh on Saved leads and check the count in the heading. Move stages as 
 
 ## What it is
 
-Lead Finder (#/leadfinder, not listed in the side menu) is an entry page for the Personalization and Lead Finder modal. Its hero reads 'Find local businesses that need video' and has two buttons: Find businesses (opens the modal at the Find business step) and Find My Brand (free, pastes a website to pull its branding). Below is a Saved leads list showing each lead's name, category and location, address, website, phone, a star if starred, and a pipeline stage badge. The search uses OpenStreetMap by business type and location, and saving leads needs you to be signed in.
+Lead Finder (#/leadfinder, not listed in the side menu) is an entry page for the Personalization and Lead Finder modal. Its hero reads 'Find local businesses that need video' and has two buttons. Find businesses opens the modal at the Find business step. Find My Brand is free and pastes a website to pull its branding.
+
+Below the hero is a Saved leads list. It shows each lead's name, category and location, address, website and phone. A star appears if the lead is starred, along with a pipeline stage badge. The search uses OpenStreetMap by business type and location, and saving leads needs you to be signed in.
 
 **Best for:** Agencies and freelancers prospecting local businesses (roofers, salons, restaurants, and so on) who want a list of leads and a quick way to make a personalized demo for each.
 
@@ -103,12 +105,19 @@ Lead Finder (#/leadfinder, not listed in the side menu) is an entry page for the
 - Looks wrong flags with hidden bar and Undo flags
 - Saved searches (Save this search, Run, delete)
 - Website check, outreach message draft, similar businesses and nearest competitors
+- Show competitor map and market stats (Lead Finder results): Leaflet map, competitors in radius, density, mean nearest-neighbour distance, coverage at a service radius and a 0 to 100 saturation score, each tagged Found or Estimate
+- Service-area reports: prospect list, competitor comparison, saturation assessment and opportunity report as Markdown or CSV, plus the map as SVG or PNG
+- Business intelligence profile (.md): website content (products, prices, offers, testimonials, FAQs, calls to action, blog) plus registry records (Wikidata, GLEIF, SEC EDGAR) for covered companies
+- Article and feed reader for a business's public pages and feeds
+- Audit a prospect's site: SEO checklist, links, speed plan, keywords and topics, accessibility, conversion ideas and annotated desktop and mobile screenshots, exported as Markdown, CSV or Print / PDF
 
 ## Every feature, one by one
 
 ### Find businesses
 
-The 'Find businesses' button on the page opens the Lead Finder window. It starts in Simple Mode, a four-step guide: 'Find your business', 'Your video', 'Personalize' and 'Preview and approve'. Step 1 lets you search for a business, enter a website or pick a saved profile (see 'Simple Mode: Find your business'). The 'Advanced Editing' button at the top of the window (it becomes 'Simple Mode' again) switches to the full view, where, after choosing the audience 'Client', 'Find Local Business' shows the Business Type / Niche dropdown (Select a niche...), a Location field (placeholder Hollywood, Florida), the Search Radius buttons and the Find Businesses button. Results appear under Search Results with a line such as '12 businesses found for <niche> near <location>'.
+The 'Find businesses' button on the page opens the Lead Finder window. It starts in Simple Mode, a four-step guide: 'Find your business', 'Your video', 'Personalize' and 'Preview and approve'. Step 1 lets you search for a business, enter a website or pick a saved profile (see 'Simple Mode: Find your business').
+
+The 'Advanced Editing' button at the top of the window switches to the full view. It becomes 'Simple Mode' again so you can switch back. In the full view, first choose the audience 'Client'. 'Find Local Business' then shows the Business Type / Niche dropdown (Select a niche...), a Location field (placeholder Hollywood, Florida), the Search Radius buttons and the Find Businesses button. Results appear under Search Results with a line such as '12 businesses found for <niche> near <location>'.
 
 **Why use it:** Builds a prospect list quickly.
 
@@ -118,7 +127,7 @@ The 'Find businesses' button on the page opens the Lead Finder window. It starts
 
 ### Niches
 
-The niche dropdown offers E-Commerce / Retail, Real Estate, Restaurants / Food, Beauty / Salon, Wellness / Fitness, Education, Technology / SaaS, Finance, Entertainment / Media, Automotive, Travel / Hospitality, Sports / Outdoors, General Business, Healthcare / Medical, Home Contractors, Auto Detailing, Pet Services and Professional Services.
+The niche dropdown offers 18 niches. They are E-Commerce / Retail, Real Estate, Restaurants / Food, Beauty / Salon, Wellness / Fitness and Education. The list continues with Technology / SaaS, Finance, Entertainment / Media, Automotive and Travel / Hospitality. The last niches are Sports / Outdoors, General Business, Healthcare / Medical, Home Contractors, Auto Detailing, Pet Services and Professional Services.
 
 **Why use it:** Narrows results to the right kind of business.
 
@@ -188,7 +197,13 @@ After you pick a business, a summary shows the details found, and a research ste
 
 ### Simple Mode: Find your business
 
-Step 1 of the guided window, 'Find your business', has three ways in. (1) 'Search for a business': press 'Search by name and location', choose a Business type ('Choose a type…'), type a Location ('City or area'), pick a Search radius (5, 15 or 50 mi) and press Search ('Searching…' while it runs); up to 8 results appear, each with category, place, phone, an ownership badge and a 'Use this' / 'Selected' button, and a note 'Social page only — we'll look for its website' where only a social page is listed. (2) 'Enter your business website': fields for Business name and Website (https://yourbusiness.com) and a 'Find business assets' button ('Finding…' while it runs); it reads the public page and says nothing is generated or charged. (3) 'Saved business profiles': up to 6 saved clients, each with a 'Use' / 'Using' button.
+Step 1 of the guided window, 'Find your business', has three ways in.
+
+(1) 'Search for a business'. Press 'Search by name and location'. Choose a Business type ('Choose a type…'), type a Location ('City or area') and pick a Search radius (5, 15 or 50 mi). Then press Search ('Searching…' while it runs). Up to 8 results appear. Each has a category, place, phone, an ownership badge and a 'Use this' / 'Selected' button. Where only a social page is listed, a note reads 'Social page only — we'll look for its website'.
+
+(2) 'Enter your business website'. Fill in Business name and Website (https://yourbusiness.com), then press 'Find business assets' ('Finding…' while it runs). It reads the public page and says nothing is generated or charged.
+
+(3) 'Saved business profiles'. Up to 6 saved clients are shown, each with a 'Use' / 'Using' button.
 
 **Why use it:** Quickly choose the business you are making a video for.
 
@@ -198,7 +213,11 @@ Step 1 of the guided window, 'Find your business', has three ways in. (1) 'Searc
 
 ### What we found and discovered assets
 
-After a business or website is chosen, a 'What we found' panel lists Business, Industry, Location, Phone, Website, 'Logo found' (for example 'Yes - 1 logo') and 'Assets found' (N ready to review), plus any social media links found and the page title and description. Under 'Discovered assets' the pictures found are shown in groups with a count such as '3 of 8 selected'. You can select or remove each one, change its category, edit it with AI, open a full-screen viewer, revert an edit, restore removed ones or drag it onto a Person, Logo, Products or Brand section. Buttons: 'Use N assets' (adds the selected ones; 'Importing…' while it runs, with a Retry on failure), 'Add all cutouts to assets (N)' (signed in only), 'Save this business' and 'Review assets in Advanced Editing'.
+After a business or website is chosen, a 'What we found' panel lists Business, Industry, Location, Phone and Website. It also shows 'Logo found' (for example 'Yes - 1 logo') and 'Assets found' (N ready to review). Any social media links found appear too, along with the page title and description.
+
+Under 'Discovered assets' the pictures found are shown in groups with a count such as '3 of 8 selected'. You can select or remove each one and change its category. You can also edit it with AI, open a full-screen viewer, revert an edit or restore removed ones. Each picture can be dragged onto a Person, Logo, Products or Brand section.
+
+The buttons are 'Use N assets', which adds the selected ones ('Importing…' while it runs, with a Retry on failure). 'Add all cutouts to assets (N)' is for signed-in users only. The other two are 'Save this business' and 'Review assets in Advanced Editing'.
 
 **Why use it:** Check the logo and photos before they are used in the video.
 
@@ -218,7 +237,9 @@ The four steps are shown across the top and can be clicked. Step 2 'Your video' 
 
 ### Results: match score and status chips
 
-In Advanced Editing each search result card shows the name, category, address, a percentage such as '78% match' (hover to see the video opportunity and contactability behind it) and an ownership badge. Small chips show '✓ Phone', '✓ Website' or 'Social page only', '✓ Email' and social icons found on the business site, and 'Looking up contacts…' while they load. Further chips can read Open now or Closed now, Contact form, Booking, Already uses video or no video seen, a possibly outdated site, 'Seen earlier' and how recently it was checked. Each card has 'Use This Business' ('Finding website…' while it looks one up).
+In Advanced Editing each search result card shows the name, category and address. It also shows a percentage such as '78% match' (hover to see the video opportunity and contactability behind it) and an ownership badge.
+
+Small chips show '✓ Phone', '✓ Website' or 'Social page only', '✓ Email' and social icons found on the business site. 'Looking up contacts…' shows while they load. Further chips can read Open now or Closed now, Contact form, Booking, and Already uses video or no video seen. Others flag a possibly outdated site, 'Seen earlier' and how recently it was checked. Each card has 'Use This Business' ('Finding website…' while it looks one up).
 
 **Why use it:** Spot businesses that look like good video prospects and are easy to contact.
 
@@ -228,7 +249,9 @@ In Advanced Editing each search result card shows the name, category, address, a
 
 ### Search results tools: Open now first, Export CSV, New Search
 
-Above the results are 'Open now first' (shown when opening hours are known; puts businesses open right now in their own time zone first), 'Export CSV' (downloads the businesses with the contacts found on their websites and where each came from as businesses-<date>.csv), 'New Search' (clears the results to search again) and, when signed in, 'Saved Leads'.
+Above the results are four controls.
+
+'Open now first' is shown when opening hours are known. It puts businesses that are open right now, in their own time zone, first. 'Export CSV' downloads the businesses as businesses-<date>.csv. The file includes the contacts found on their websites and where each came from. 'New Search' clears the results so you can search again. When you are signed in, 'Saved Leads' also appears.
 
 **Why use it:** Prioritize open businesses and take the list into a spreadsheet.
 
@@ -268,7 +291,9 @@ When a niche and location are filled in, a panel offers 'Save this search': give
 
 ### Lead insights and outreach draft
 
-After you pick a business in Advanced Editing, a panel can show a 'Website check' (HTTPS, mobile-ready, title, description, structured data, copyright year), 'Draft an outreach message', 'Similar businesses in this search' and 'Nearest competitors' with distances in miles. 'Draft an outreach message' opens an editable message built only from facts found on the business's pages, with 'Copy subject + message' and the note 'Edit before sending — nothing is sent from here.'
+After you pick a business in Advanced Editing, a panel can show several checks. These are a 'Website check' (HTTPS, mobile-ready, title, description, structured data, copyright year), 'Draft an outreach message', 'Similar businesses in this search' and 'Nearest competitors' with distances in miles.
+
+'Draft an outreach message' opens an editable message built only from facts found on the business's pages. It has a 'Copy subject + message' button and the note 'Edit before sending — nothing is sent from here.'
 
 **Why use it:** Prepare a first message to the prospect with a personalized video idea.
 
@@ -286,6 +311,46 @@ In Advanced Editing you first choose who the video is for: 'Me', 'My Business' o
 
 **Watch out:** The search choice is only shown for the Client audience.
 
+### Competitor map and market stats
+
+Under the search results, 'Show competitor map and market stats' opens a Leaflet map of the radius with the competitors found and a service-radius circle (choose 1, 3, 5 or 10 km). Beside it are Competitors in radius (Found), Density per km2, Mean nearest-neighbour distance, Coverage at the chosen radius and a Saturation score out of 100 (all marked Estimate), with the formula shown. The Found and Estimate tags keep what was read from OpenStreetMap listings apart from what is worked out from them.
+
+**Why use it:** See at a glance whether an area is crowded or has gaps before you pitch a business there.
+
+**You need:** A search with results that have map positions.
+
+**Watch out:** Estimates rest on OpenStreetMap, which is incomplete in places, so a thin area may only mean thin data. The map centre is the middle of the results when the search centre is not known. The saturation score is not a measure of demand or revenue.
+
+### Service-area and competitor reports
+
+Buttons under the map download Prospect list (.md and .csv), Competitor comparison (.md and .csv), Saturation assessment (.md), Opportunity report (.md), Map (.svg) and Map (.png). Files are made in your browser.
+
+**Why use it:** Hand a client or teammate a written summary of the local market.
+
+**You need:** The map panel open.
+
+**Watch out:** Reports repeat the same Found and Estimate labels. Nothing is sent anywhere.
+
+### Business intelligence profile and registry lookup
+
+Pick a business from 'Business intelligence profile for' and press 'Build profile (.md)'. It reads the business's public website (robots.txt respected) for products, prices, offers, testimonials, FAQs, calls to action and blog posts, and looks the name up in Wikidata, GLEIF and SEC EDGAR. A Markdown profile downloads.
+
+**Why use it:** Learn what a prospect sells and says about itself before you write to it.
+
+**You need:** A business in the results, ideally with a website.
+
+**Watch out:** Registries cover only some companies, mostly larger or listed ones; a small local shop usually has no record. The site must allow reading and not be behind a login. The EDGAR check is skipped when the server has no BIZINTEL_CONTACT_EMAIL set. Registry lookup may ask you to sign in. Source and match notes are listed in the file.
+
+### Audit a prospect's site
+
+Enter a website, choose Pages (3, 6, 8 or 12), optionally tick 'Include screenshots' and press 'Run audit'. The report has tabs: Checklist (high, medium and low items with a suggested fix), Links, Speed plan, Keywords & topics, Accessibility, Conversion ideas and Screenshots (desktop and mobile with marked areas). Export with Markdown, CSV or 'Print / PDF'.
+
+**Why use it:** Give a prospect a concrete, evidence-based reason to talk to you.
+
+**You need:** A website address and a signed-in account.
+
+**Watch out:** You must be signed in, and runs are rate limited ('Too many audits just now'). robots.txt is respected and pages behind a login are refused. The Speed plan is a heuristic from the page's HTML, labelled not measured. Keywords and topics are suggestions from the site's own words, not Google search volumes or rankings. Accessibility findings come from automated checks (axe-core) and cover only part of the real problems. Conversion ideas are recommendations, not proven causes of lost revenue. Large sites give a partial result with a note.
+
 ## How to use it
 
 1. Click Find businesses.
@@ -294,6 +359,9 @@ In Advanced Editing you first choose who the video is for: 'Me', 'My Business' o
 4. Select a business and run Find My Brand on its website.
 5. Save the lead and set its stage.
 6. Click Refresh on the Saved leads list.
+7. Optional: after a search, click 'Show competitor map and market stats' to see density, nearest-neighbour distance and the saturation estimate, then download the reports you want.
+8. Optional: choose a business under 'Business intelligence profile for' and click 'Build profile (.md)'.
+9. Optional: in 'Audit a prospect's site', enter the website, pick the number of pages and click 'Run audit'; export from the report.
 
 ## Inputs
 
@@ -310,6 +378,10 @@ In Advanced Editing you first choose who the video is for: 'Me', 'My Business' o
 - Personalized prompts, images or videos via the modal
 - Exported CSV of found businesses
 - A drafted outreach message to copy
+- Competitor map and market statistics (Found and Estimate)
+- Prospect list, competitor comparison, saturation and opportunity reports (Markdown or CSV), map as SVG or PNG
+- Business intelligence profile (Markdown)
+- Site audit report exported as Markdown, CSV or print to PDF
 
 ## Example workflows
 
@@ -361,6 +433,30 @@ To save, update, delete or view saved leads, yes. Messages tell you when sign in
 **Is Lead Finder in the side menu?**
 
 No, open it from #/leadfinder or a link.
+
+**Are the saturation and density numbers real counts?**
+
+The competitors are listings found in OpenStreetMap and are tagged Found. Density, spacing, coverage and the saturation score are estimates worked out from them and are tagged Estimate.
+
+**Which companies does the registry lookup cover?**
+
+Wikidata, GLEIF and SEC EDGAR only, so mainly larger or listed companies. Most small local businesses will have no record, and the profile says so.
+
+**Why is the SEC EDGAR part missing?**
+
+EDGAR needs a contact email on the server (BIZINTEL_CONTACT_EMAIL). Without it that lookup is skipped.
+
+**Does the site audit measure speed or search volume?**
+
+No. The speed plan is a heuristic from the HTML and says it is not measured, and the keyword list is built from the site's own words, not Google search volumes.
+
+**Can I audit any website?**
+
+You need to be signed in. The audit respects robots.txt and refuses pages behind a login. It reads a few public pages (up to 12) and is rate limited.
+
+**Will fixing the audit items raise the prospect's sales?**
+
+Not promised. The conversion ideas are recommendations, not proven reasons for lost revenue.
 
 ## Tips
 

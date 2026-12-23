@@ -1,0 +1,22 @@
+// Business name / headline / CTA per language. rtl: expected paragraph direction of the string.
+export const LANGS = [
+  { id: 'en', name: 'English', name_: 'Harbor View Dental', headline: 'Gentle dental care for the whole family, right in the heart of town', cta: 'Book your visit today' },
+  { id: 'es', name: 'Spanish', name_: 'Clínica Dental Muñoz', headline: 'Atención dental amable para toda la familia, en el corazón de la ciudad', cta: 'Reserva tu cita hoy' },
+  { id: 'fr', name: 'French', name_: 'Café Théâtre Œuvre', headline: 'Des soins dentaires doux pour toute la famille, à Besançon et alentour', cta: 'Réservez dès aujourd’hui' },
+  { id: 'de', name: 'German', name_: 'Zahnärzte Weiß & Söhne', headline: 'Schonende Zahnbehandlung für die ganze Familie – mit größter Sorgfalt', cta: 'Jetzt Termin vereinbaren' },
+  { id: 'pt', name: 'Portuguese', name_: 'Clínica Sorriso São João', headline: 'Cuidado dentário gentil para toda a família, sem preocupação', cta: 'Agende já a sua consulta' },
+  { id: 'it', name: 'Italian', name_: 'Studio Dentistico Città', headline: 'Cure dentali delicate per tutta la famiglia, perché sorridere è bello', cta: 'Prenota la tua visita' },
+  { id: 'ar', name: 'Arabic', rtl: true, name_: 'عيادة النور لطب الأسنان', headline: 'رعاية لطيفة للأسنان لجميع أفراد العائلة في قلب المدينة ومحيطها', cta: 'احجز موعدك اليوم' },
+  { id: 'he', name: 'Hebrew', rtl: true, name_: 'מרפאת שיניים השקד', headline: 'טיפול שיניים עדין לכל המשפחה במרכז העיר ובסביבתה הקרובה', cta: 'הזמינו תור היום' },
+  { id: 'hi', name: 'Hindi', name_: 'सुंदर मुस्कान डेंटल क्लिनिक', headline: 'पूरे परिवार के लिए कोमल दंत चिकित्सा, आपके शहर के बीचों-बीच', cta: 'आज ही अपॉइंटमेंट बुक करें' },
+  { id: 'ja', name: 'Japanese', cjk: true, name_: 'さくら歯科クリニック', headline: 'ご家族みなさまのための、やさしい歯科治療を心を込めてご提供します。お気軽にご相談ください。', cta: '今すぐご予約ください' },
+  { id: 'zh', name: 'Chinese', cjk: true, name_: '阳光牙科诊所', headline: '为全家人提供温和的牙科护理，从预防到治疗，一站式服务，让您安心微笑每一天。', cta: '立即预约' },
+  { id: 'ko', name: 'Korean', cjk: true, name_: '미소 치과 의원', headline: '온 가족을 위한 편안한 치과 진료, 정성을 다해 모시겠습니다', cta: '오늘 예약하세요' },
+  { id: 'th', name: 'Thai', cjk: true, name_: 'คลินิกทันตกรรมรอยยิ้ม', headline: 'ดูแลสุขภาพช่องปากอย่างอ่อนโยนสำหรับทุกคนในครอบครัวของคุณ', cta: 'จองคิววันนี้' },
+  { id: 'ru', name: 'Russian', name_: 'Стоматология «Улыбка»', headline: 'Бережное лечение зубов для всей семьи в самом центре города', cta: 'Запишитесь сегодня' },
+  { id: 'el', name: 'Greek', name_: 'Οδοντιατρείο Αθηνά', headline: 'Απαλή οδοντιατρική φροντίδα για όλη την οικογένεια στο κέντρο της πόλης', cta: 'Κλείστε ραντεβού σήμερα' },
+  { id: 'mixed-ar', name: 'Mixed LTR/RTL (Arabic start)', rtl: true, name_: 'مقهى Café Zürich 2025', headline: 'مفتوح 24/7 مع Wi‑Fi مجاني — Open all week — شكراً', cta: 'اتصل 555‑0100 الآن' },
+  { id: 'mixed-en', name: 'Mixed LTR/RTL (English start)', name_: 'Café Zürich مقهى القدس', headline: 'Open 24/7 — מקום מצוין לקפה — مفتوح طوال الأسبوع — free Wi‑Fi', cta: 'Call 555‑0100 اتصل' },
+  { id: 'emoji', name: 'Emoji', name_: 'Pizza Napoli 🍕', headline: 'Family nights 👨‍👩‍👧‍👦 with 🇧🇷 flavors ✨ and 👍🏽 vibes, open late 🌙', cta: 'Order now 🚀' },
+  { id: 'nfd', name: 'Combining marks (NFD)', name_: 'Café Niño Crème', headline: 'Crème brûlée, ä ö ü and Việt Nam with hàng ngay', cta: 'Réservez à présent' },
+]

@@ -86,7 +86,7 @@ export function isSingleLineBox(widthPx: number, compW: number): boolean {
 /** Style for a plain text layer (headline, tagline, business name, offer). */
 export function layerTextStyle(
   kind: TextStyleKind,
-  opts: { fontSizePx: number; color: string; fontFamily?: string; fontWeight?: number; fontStyle?: 'normal' | 'italic'; align?: TextAlign; singleLine?: boolean; rotation?: number; rtl?: boolean; typography?: LayerTypography; /** Glyph extent for a gradient fill (px, in the units the text is drawn in) when the element is wider than its text. */ ink?: { offsetLeftPx: number; widthPx: number; heightPx: number; scale?: number } },
+  opts: { fontSizePx: number; color: string; fontFamily?: string; fontWeight?: number; fontStyle?: 'normal' | 'italic'; align?: TextAlign; singleLine?: boolean; rotation?: number; rtl?: boolean; typography?: LayerTypography; /** The outline and shadow are drawn by `OutlineStrokeUnderlay` under the text (true stroke), so the text itself carries neither. */ strokeUnderlay?: boolean; /** Glyph extent for a gradient fill (px, in the units the text is drawn in) when the element is wider than its text. */ ink?: { offsetLeftPx: number; widthPx: number; heightPx: number; scale?: number } },
 ): React.CSSProperties {
   const role = ROLE_STYLE[kind]
   const align = opts.align ?? 'center'
@@ -121,7 +121,7 @@ export function layerTextStyle(
     textShadow: TEXT_SHADOW,
     ...(transform ? { transform, transformOrigin: 'center center' } : {}),
     // Opacity, outline, shadow and gradient. Comes last so a customer's shadow replaces the default one.
-    ...(opts.typography ? (typographyCss(opts.typography, opts.fontSizePx, TEXT_SHADOW, opts.singleLine ? undefined : opts.ink) as React.CSSProperties) : {}),
+    ...(opts.typography ? (typographyCss(opts.typography, opts.fontSizePx, TEXT_SHADOW, opts.singleLine ? undefined : opts.ink, opts.strokeUnderlay) as React.CSSProperties) : {}),
   }
 }
 
@@ -217,6 +217,8 @@ export function ctaPillStyle(opts: {
   fontStyle?: 'normal' | 'italic'
   rotation?: number
   typography?: LayerTypography
+  /** The label's outline and shadow are drawn by a true-stroke SVG copy under the label (`StrokedCtaLabel`): the pill itself carries no text-shadow. */
+  strokeLabel?: boolean
 }): React.CSSProperties {
   const role = ROLE_STYLE.cta
   const lineHeight = effectiveLineHeight(role.lineHeight, opts.typography)
@@ -224,6 +226,10 @@ export function ctaPillStyle(opts: {
   // purpose: the browser exporter draws a gradient INSTEAD of the background color, so a
   // translucent highlight over a solid color would lose the color in exported videos.
   const lit = lightenHex(opts.background, 0.22)
+  // Outline ring and custom shadow of the label (the pill is the background, so there is no box or gradient). Same ring/shadow CSS as text.
+  const labelShadow = !(opts.strokeLabel && opts.typography?.outline) && opts.typography && (opts.typography.outline || opts.typography.shadow)
+    ? String(typographyCss({ outline: opts.typography.outline, shadow: opts.typography.shadow }, opts.fontSizePx, 'none').textShadow ?? 'none')
+    : 'none'
   return {
     background: lit ? `linear-gradient(to bottom, ${lit}, ${opts.background})` : opts.background,
     color: opts.color,
@@ -242,6 +248,7 @@ export function ctaPillStyle(opts: {
     lineHeight,
     letterSpacing: `${effectiveLetterSpacingEm(ROLE_TEXT_METRICS.cta.letterSpacingEm, opts.typography)}em`,
     boxShadow: PILL_SHADOW,
+    ...(labelShadow !== 'none' ? { textShadow: labelShadow } : {}),
     ...(rotateCss(opts.rotation) ? { transform: rotateCss(opts.rotation), transformOrigin: 'center center' } : {}),
   }
 }

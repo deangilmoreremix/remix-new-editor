@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import fixture from './fixtures/spin-square.json'
-import { MAX_LOTTIE_BYTES, MAX_LOTTIE_CLIPS, defaultLottieClip, lottieBoxPx, lottiePassFrames, normalizeLottieClips, validateLottieJson } from '../lottie'
+import { MAX_LOTTIE_BYTES, MAX_LOTTIE_CLIPS, defaultLottieClip, lottieCompat, lottieBoxPx, lottiePassFrames, normalizeLottieClips, validateLottieJson } from '../lottie'
 import { createDefaultPreviewSettings, normalizePreviewSettings } from '../presets'
 
 const clone = () => JSON.parse(JSON.stringify(fixture))
@@ -131,5 +131,25 @@ describe('settings back-compat and geometry', () => {
     expect(lottiePassFrames({ data, speed: 1 }, 30)).toBe(60)
     expect(lottiePassFrames({ data, speed: 2 }, 30)).toBe(30)
     expect(lottiePassFrames({ data, speed: 0.5 }, 60)).toBe(240)
+  })
+})
+
+describe('lottieCompat', () => {
+  const ok = (extra: Record<string, unknown>) => { const d = clone(); Object.assign(d.layers[0], extra); const r = validateLottieJson(d); if (!r.ok) throw new Error(r.error); return lottieCompat(r.data) }
+  it('treats the plain sample as verified', () => {
+    const r = validateLottieJson(clone())
+    expect(r.ok && lottieCompat(r.data)).toEqual({ verified: true, unverified: [] })
+  })
+  it('marks unchecked features instead of calling them compatible', () => {
+    expect(ok({ ddd: 1 }).unverified).toContain('3D layers')
+    expect(ok({ ef: [{ ty: 29 }] }).unverified).toContain('layer effects')
+    expect(ok({ bm: 3 }).unverified).toContain('blend modes')
+    expect(ok({ tt: 3 }).unverified).toContain('luma and inverted mattes')
+    expect(ok({ ty: 5 }).unverified).toContain('text without embedded glyphs')
+    expect(ok({ masksProperties: [{ mode: 's' }] }).unverified).toContain('subtract, intersect or inverted masks')
+    expect(ok({ shapes: [{ ty: 'gf', t: 2 }, { ty: 'gs' }] }).unverified).toEqual(['gradient strokes', 'radial gradients'])
+  })
+  it('keeps checked features verified', () => {
+    expect(ok({ bm: 10, tt: 1, masksProperties: [{ mode: 'a' }], shapes: [{ ty: 'gf', t: 1 }] }).verified).toBe(true)
   })
 })

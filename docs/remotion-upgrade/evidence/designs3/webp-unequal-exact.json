@@ -1,0 +1,21 @@
+{
+ "label": "exact",
+ "durations": [
+  {
+   "ts": 0,
+   "dur": 1500000
+  },
+  {
+   "ts": 1500000,
+   "dur": 500000
+  },
+  {
+   "ts": 2000000,
+   "dur": 1000000
+  }
+ ],
+ "seq": "-RRRRRRRRRRRRRRBBBBBGGGGGGGGGGRRRRRRRRRRRRRRRBBBB",
+ "expected": "RRRRRRRRRRRRRRRBBBBBGGGGGGGGGGRRRRRRRRRRRRRRRBBBB",
+ "mismatches": 1,
+ "bytes": 112832
+}

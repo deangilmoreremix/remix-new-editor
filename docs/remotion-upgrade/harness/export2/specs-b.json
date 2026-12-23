@@ -1,0 +1,2 @@
+[{"id":"vid-mp4","videoUrl":"http://localhost:5331/__v/src20.mp4","seconds":4,"prefs":{"quality":"low","resolution":"720p"}},
+{"id":"vid-still","videoUrl":"http://localhost:5331/__v/src20.mp4","seconds":4,"still":true,"frame":45}]

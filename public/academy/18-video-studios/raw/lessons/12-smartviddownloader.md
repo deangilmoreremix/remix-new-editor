@@ -89,7 +89,17 @@ In the transcript sidebar run 'Overview', then 'Rewrite as an article', and use 
 
 ## What it is
 
-SmartVidDownloader (side menu, Utilities group; addresses #/media-hub and #/smartviddownloader) opens a full download and transcript app inside the page. It is built on the open-source VidBee app; its screens say SmartVidDownloader. Paste one or more links to download video, audio or subtitles from YouTube, TikTok, Instagram, X, Vimeo, Twitch, SoundCloud and many other sites (it uses yt-dlp), pick the format and quality, download whole playlists, and follow channels or RSS feeds so new uploads are downloaded for you. Every download can be turned into a transcript with speaker labels, which you can search, edit, translate and export as text, Markdown, SRT subtitles or a video with captions. With the built-in AI (OpenAI, provided by SmartVid; nothing to set up) you can run AI skills on a transcript (overview, bullet points, FAQ, mind map, translate, article and more) or chat with an agent that can download, convert, clip and transcribe for you. The app's sidebar has Home (downloads and history), Chat, Subscribe (subscriptions), Tools, Preferences (Settings) and About. Important: SmartVidDownloader runs on the SmartVidDownloader server, not on your computer. Downloads, transcripts and speech models are stored on that server; Open File opens a file in a new browser tab and exports arrive as browser downloads. Everyone who is allowed in shares one SmartVidDownloader: the same download history, subscriptions and settings. You must be signed in and your account must be on the allowlist.
+SmartVidDownloader (side menu, Utilities group; addresses #/media-hub and #/smartviddownloader) opens a full download and transcript app inside the page. It is built on the open-source VidBee app, but its screens say SmartVidDownloader.
+
+Paste one or more links to download video, audio or subtitles. It works with YouTube, TikTok, Instagram, X, Vimeo, Twitch, SoundCloud and many other sites, and it uses yt-dlp. You pick the format and quality. You can download whole playlists. You can also follow channels or RSS feeds, so new uploads are downloaded for you.
+
+Every download can be turned into a transcript with speaker labels. You can search, edit and translate the transcript. You can export it as text, Markdown, SRT subtitles or a video with captions.
+
+The built-in AI is OpenAI, provided by SmartVid, so there is nothing to set up. You can run AI skills on a transcript, such as overview, bullet points, FAQ, mind map, translate and article. You can also chat with an agent that can download, convert, clip and transcribe for you.
+
+The app's sidebar has Home (downloads and history), Chat, Subscribe (subscriptions), Tools, Preferences (Settings) and About.
+
+Important: SmartVidDownloader runs on the SmartVidDownloader server, not on your computer. Downloads, transcripts and speech models are stored on that server. Open File opens a file in a new browser tab, and exports arrive as browser downloads. Everyone who is allowed in shares one SmartVidDownloader, with the same download history, subscriptions and settings. You must be signed in, and your account must be on the allowlist.
 
 **Best for:** Creators and teams who need to save source videos or audio from the web, keep up with channels, and get searchable transcripts, subtitles or AI summaries of what they downloaded.
 
@@ -180,7 +190,7 @@ Turn on One-Click Download (in the Download dialog or Settings) to download stra
 
 ### Download Playlist
 
-In the Download dialog open 'More ways to add' and choose the playlist option, paste a playlist or channel link, preview its videos ('Found N videos in playlist'), tick the ones you want or set a Range (Start and End), then 'Download Selected'. The playlist then shows as one group in the queue ('N / M completed').
+In the Download dialog, open 'More ways to add' and choose the playlist option. Paste a playlist or channel link and preview its videos ('Found N videos in playlist'). Tick the ones you want, or set a Range (Start and End). Then click 'Download Selected'. The playlist then shows as one group in the queue ('N / M completed').
 
 **Why use it:** Download all or part of a playlist or channel in one go.
 
@@ -220,7 +230,11 @@ Some videos (private, age-restricted or members-only) need a signed-in session. 
 
 ### Subscriptions
 
-Click 'Subscribe' in the app's sidebar, then 'Add subscription' and paste a channel or feed link into 'Feed URL'; the app detects the feed ('Detected … feed'). Optional: 'Keyword filter (comma separated)', 'Auto tags', 'Custom directory', 'Custom filename template', 'Auto download' and 'Download only the latest video'. Each subscription shows its latest uploads with 'Add to download queue', its status and 'Last checked'; 'Refresh' checks now. Download type, preferred quality and container can be set per subscription.
+Click 'Subscribe' in the app's sidebar, then 'Add subscription'. Paste a channel or feed link into 'Feed URL', and the app detects the feed ('Detected … feed').
+
+The optional settings are 'Keyword filter (comma separated)', 'Auto tags', 'Custom directory', 'Custom filename template', 'Auto download' and 'Download only the latest video'. Download type, preferred quality and container can be set per subscription.
+
+Each subscription shows its latest uploads with 'Add to download queue'. It also shows its status and 'Last checked'. 'Refresh' checks now.
 
 **Why use it:** New videos from channels you follow are downloaded without you pasting links.
 
@@ -260,7 +274,9 @@ The transcript page plays the video next to the text and highlights the line bei
 
 ### Export
 
-On a transcript click 'Export'. Pick a Style: Transcript, Subtitles, Segments, Whisper or Video + Subs; a Format: .txt, .md or .srt; and Options such as Grouping (None, Words, Sentences) and 'Show Timestamp'. The Export Preview shows the result; Copy it or save it. Video + Subs makes a video with captions: Soft adds a subtitle track viewers can turn off, Hard burns them into the picture (re-encoded).
+On a transcript, click 'Export'. Pick a Style: Transcript, Subtitles, Segments, Whisper or Video + Subs. Pick a Format: .txt, .md or .srt. Then choose Options such as Grouping (None, Words, Sentences) and 'Show Timestamp'.
+
+The Export Preview shows the result. You can copy it or save it. Video + Subs makes a video with captions. Soft adds a subtitle track that viewers can turn off. Hard burns the captions into the picture, which re-encodes the video.
 
 **Why use it:** Get subtitles for editing or posting, a text file, or a captioned video.
 
@@ -270,7 +286,11 @@ On a transcript click 'Export'. Pick a Style: Transcript, Subtitles, Segments, W
 
 ### AI skills
 
-In the transcript sidebar run a skill on the transcript: Overview, Bullet Points, Improve Grammar & Punctuation, Generate FAQ, Extract Statistics, Paraphrase Content, Create a mindmap, Translate, Rewrite as an article, Video FAQ or Troubleshoot a task ('All skills' lists them). Results can be copied, run again, or saved with 'Export as PDF' or 'Export as Markdown'. In Settings → Skills you can search skills, 'Add skill', 'Upload a skill', 'Import skill from GitHub', 'Create custom copy', and choose 'Show in transcript sidebar' or 'Auto-run'.
+In the transcript sidebar, run a skill on the transcript. The skills are Overview, Bullet Points, Improve Grammar & Punctuation, Generate FAQ, Extract Statistics, Paraphrase Content, Create a mindmap, Translate, Rewrite as an article, Video FAQ and Troubleshoot a task. 'All skills' lists them.
+
+Results can be copied, run again, or saved with 'Export as PDF' or 'Export as Markdown'.
+
+In Settings → Skills, you can search skills and use 'Add skill', 'Upload a skill', 'Import skill from GitHub' and 'Create custom copy'. You can also choose 'Show in transcript sidebar' or 'Auto-run'.
 
 **Why use it:** Turn a long video into notes, FAQs, a mind map, an article or another language.
 
@@ -290,7 +310,9 @@ AI skills, Chat and the agent run on OpenAI through SmartVid's own account (GPT-
 
 ### Chat and agent
 
-Click 'Chat' in the app's sidebar and type in 'Ask anything…', or start from a suggestion: Download a video, Extract audio, Compress a video, Convert a format, Transcribe a download or Create a subscription. On a transcript, ask follow-ups in 'Ask a follow-up about this video…'. The agent can create downloads and conversions, read and search transcripts, capture frames, make clips and write articles. When it needs permission it asks with Allow, Allow and remember or Deny. 'Attach images' adds up to 10 PNG, JPEG or WebP images. 'Stop agent' stops a run. Past chats are under History.
+Click 'Chat' in the app's sidebar and type in 'Ask anything…'. You can also start from a suggestion: Download a video, Extract audio, Compress a video, Convert a format, Transcribe a download or Create a subscription. On a transcript, ask follow-ups in 'Ask a follow-up about this video…'.
+
+The agent can create downloads and conversions, read and search transcripts, capture frames, make clips and write articles. When it needs permission, it asks with Allow, Allow and remember or Deny. 'Attach images' adds up to 10 PNG, JPEG or WebP images. 'Stop agent' stops a run. Past chats are under History.
 
 **Why use it:** Describe what you want in plain words instead of finding each setting.
 
@@ -300,7 +322,11 @@ Click 'Chat' in the app's sidebar and type in 'Ask anything…', or start from a
 
 ### Settings
 
-Open Preferences (the gear in the app's sidebar). General: Theme (Light, Dark or System; also a switch in the title bar), Language, 'Maximum number of active downloads', 'Download notifications', One-Click Download defaults. Metadata: 'Embed chapters', 'Embed metadata', 'Embed subtitles', 'Embed thumbnail', 'Filename style', subtitle languages. Cookies. Skills (see AI skills). Transcription: speech models and 'Transcribe after download'. Advanced: Proxy, 'Use configuration file' (for yt-dlp), and 'Enable MCP access' for outside AI agents.
+Open Preferences, which is the gear in the app's sidebar. It has these sections.
+
+General has Theme (Light, Dark or System; also a switch in the title bar), Language, 'Maximum number of active downloads', 'Download notifications' and One-Click Download defaults. Metadata has 'Embed chapters', 'Embed metadata', 'Embed subtitles', 'Embed thumbnail', 'Filename style' and subtitle languages. Cookies is its own section. Skills is described under AI skills.
+
+Transcription has speech models and 'Transcribe after download'. Advanced has Proxy, 'Use configuration file' (for yt-dlp) and 'Enable MCP access' for outside AI agents.
 
 **Why use it:** Set how files are named and tagged, and how downloads and transcripts behave.
 
@@ -320,9 +346,13 @@ Open Supported Sites (linked from the Download dialog) to see the main platforms
 
 ### Transcript sidebar tabs and chat history
 
-Beside the video, the transcript sidebar has a tab strip: 'Transcript' first, then one tab for each AI skill you have set to show there, and any chat tabs you opened. 'All skills' lists every skill; picking one opens or runs it. The 'History' button opens a panel titled History ('Agent conversations from every video') grouped by Today and Yesterday; each conversation has Rename ('Choose a short title for this chat tab.') and Delete ('Delete this conversation?', the video and transcript stay), and 'New chat' starts a fresh one. Tabs show if they are running, completed or failed, and 'Close tab' hides a chat tab without deleting it.
+Beside the video, the transcript sidebar has a tab strip. 'Transcript' comes first. Then come one tab for each AI skill you have set to show there, and any chat tabs you opened. 'All skills' lists every skill, and picking one opens or runs it.
 
-**Why use it:** Keep your summaries and questions about a video organised and come back to them later.
+The 'History' button opens a panel titled History ('Agent conversations from every video'), grouped by Today and Yesterday. Each conversation has Rename ('Choose a short title for this chat tab.') and Delete ('Delete this conversation?'). The video and transcript stay. 'New chat' starts a fresh one.
+
+Tabs show if they are running, completed or failed. 'Close tab' hides a chat tab without deleting it.
+
+**Why use it:** Keep your summaries and questions about a video organized and come back to them later.
 
 **You need:** A transcript.
 
@@ -330,7 +360,9 @@ Beside the video, the transcript sidebar has a tab strip: 'Transcript' first, th
 
 ### Speakers and Info tabs
 
-Under the transcript there are two tabs: 'Speakers (N)' (talking-time shares and a clickable timeline of who speaks when) and 'Info'. Info groups details into Media (platform, channel, duration, views, tags, source URL with 'Open source URL', description), File (quality, format, codecs, size, frame rate, file name, size and folder) and Transcript (source, model, language, speakers, segments and when it was 'Transcribed'). It also shows the cookie source used for the download when known.
+Under the transcript there are two tabs. 'Speakers (N)' shows talking-time shares and a clickable timeline of who speaks when. 'Info' groups details into three sections.
+
+Media has platform, channel, duration, views, tags, source URL with 'Open source URL', and description. File has quality, format, codecs, size, frame rate, file name, size and folder. Transcript has source, model, language, speakers, segments and when it was 'Transcribed'. Info also shows the cookie source used for the download when known.
 
 **Why use it:** Check where a video came from and how its transcript was made.
 
