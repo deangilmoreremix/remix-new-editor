@@ -14,7 +14,7 @@ export const STUDIO_IDS = Object.freeze([
   'explore', 'templates', 'academy',
   'image', 'edit', 'upscale', 'character', 'commercial', 'brand', 'influencer',
   'video', 'cinema', 'cinema-template', 'storyboard', 'effects', 'ai-vfx', 'animate', 'lipsync', 'videotools', 'avatar', 'audio',
-  'smart-video-studio', 'video-agent', 'zackd', 'director', 'timeline', 'smartchat', 'workbench', 'viral', 'personalizer', 'website-builder',
+  'smart-video-studio', 'video-agent', 'zackd', 'microdrama', 'director', 'timeline', 'smartchat', 'workbench', 'viral', 'personalizer', 'website-builder',
   'motion-director', 'leadfinder', 'outreach', 'smartwarmupai', 'smartreports', 'agentsdr', 'smartsales', 'social', 'recorder', 'find-my-brand', 'render', 'media-hub',
   'library', 'content-library',
 ]);
@@ -27,7 +27,7 @@ export const SLUG_BY_ROUTE = Object.freeze({
   video: 'video-studio', cinema: 'cinema-studio', 'cinema-template': 'cinema-templates', storyboard: 'storyboard-studio',
   effects: 'effects-studio', 'ai-vfx': 'ai-vfx-studio', animate: 'animate-studio', lipsync: 'lip-sync-studio',
   videotools: 'video-tools', avatar: 'avatar-studio', audio: 'audio-studio',
-  'video-agent': 'video-agent', zackd: 'zack-d-studio', director: 'director', timeline: 'timeline-editor', smartchat: 'smartchat',
+  'video-agent': 'video-agent', zackd: 'zack-d-studio', microdrama: 'microdrama-studio', director: 'director', timeline: 'timeline-editor', smartchat: 'smartchat',
   workbench: 'workbench', viral: 'smart-video-viral', personalizer: 'personalizer',
   'motion-director': 'motion-director', leadfinder: 'lead-finder', outreach: 'video-outreach', recorder: 'recorder',
   'find-my-brand': 'find-my-brand', render: 'video-render', library: 'library', 'content-library': 'content-library',

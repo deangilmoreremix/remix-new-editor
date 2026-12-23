@@ -310,7 +310,7 @@
         "route": "microdrama",
         "shortDescription": "Turns a story idea, or your own scene script, into a short 16:9 drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.",
         "features": 6,
-        "thumbnail": "/thumbnails/studios/storyboard.webp"
+        "thumbnail": "/guides/microdrama-studio/overview.webp"
       },
       {
         "slug": "motion-director",
