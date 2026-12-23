@@ -245,6 +245,15 @@
       "path": "public/thumbnails/studios/smart-video-studio.webp",
       "size": 3245936,
       "imageUrl": "https://cdn.muapi.ai/outputs/generated/ea82def9-f340-4b85-92ae-eb7a3baba733_1f487c13.png"
+    },
+    {
+      "id": "smartsales",
+      "success": true,
+      "path": "public/thumbnails/studios/smartsales.webp",
+      "size": 88570,
+      "generator": "ElevenLabs gpt-image-2.5-sunburst (not MuAPI)",
+      "heroPath": "public/thumbnails/heroes/smartsales.webp",
+      "prompt": "A sales rep with a headset rehearsing a phone call at a modern desk, laptop screen glowing with a call practice interface, warm cinematic lighting, shallow depth of field, photorealistic, cyan accent lights, blank screens without readable text, no lettering, no logos, no watermark."
     }
   ]
 }
