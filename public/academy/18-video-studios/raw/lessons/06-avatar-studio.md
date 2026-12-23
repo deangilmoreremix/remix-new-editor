@@ -82,7 +82,11 @@ Rerun with the same photo and audio in another model and keep the cleaner result
 
 ## What it is
 
-Avatar Studio is a single-form studio for talking-avatar and lip sync models. You choose a model from the model button at the top, upload a 'Source Video/Image', upload 'Audio (for lip sync)', open Advanced for any model-specific options, and click 'Generate Avatar Video'. The result plays on the page with Download Video, Publish to Social and Add AI Captions buttons. The form adapts to the model: the audio uploader, prompt box and Native Audio toggle only show when the selected model supports them. This studio does not design avatars (no hair, clothes or expression controls) and has no saved avatar library; it animates the image or video that you supply.
+Avatar Studio is a single-form studio for talking-avatar and lip sync models. You choose a model from the model button at the top and upload a 'Source Video/Image'. Then upload 'Audio (for lip sync)', open Advanced for any model-specific options, and click 'Generate Avatar Video'.
+
+The result plays on the page with Download Video, Publish to Social and Add AI Captions buttons. The form adapts to the model. The audio uploader, prompt box and Native Audio toggle only show when the selected model supports them.
+
+This studio does not design avatars, so there are no hair, clothes or expression controls. It also has no saved avatar library. It animates the image or video that you supply.
 
 **Best for:** Beginners who want a quick talking avatar or lip sync video from an image or video plus a voice recording, using one simple form.
 
@@ -188,23 +192,27 @@ After generation the video plays in a card with 'Download Video', 'Publish to So
 
 ### Source picker (upload, URL, paste)
 
-The 'Source Video/Image' button opens a panel with three ways to add the source: 'Upload new' (pick a file), 'From URL' (paste a link and press 'Load') and drag-and-drop or paste (Ctrl+V / Cmd+V) into the panel. Earlier uploads are listed in the panel so you can pick one again, and each can be removed with its 'Remove from history' button. The Pexels compass button beside it browses stock videos and images.
+The 'Source Video/Image' button opens a panel with three ways to add the source. 'Upload new' lets you pick a file. 'From URL' lets you paste a link and press 'Load'. You can also drag and drop, or paste (Ctrl+V / Cmd+V), into the panel.
+
+Earlier uploads are listed in the panel so you can pick one again. Each can be removed with its 'Remove from history' button. The Pexels compass button beside it browses stock videos and images.
 
 **Why use it:** Reuse a face or clip without uploading it again.
 
 **You need:** An image or a video.
 
-**Watch out:** The studio remembers whether the source is an image or a video: models that need a portrait photo reject a video with 'This model needs a still portrait image, not a video.', and models that need a video reject a photo with 'This model needs a source video, not an image.'
+**Watch out:** The studio remembers whether the source is an image or a video. Models that need a portrait photo reject a video with 'This model needs a still portrait image, not a video.' Models that need a video reject a photo. The message is 'This model needs a source video, not an image.'
 
 ### Generate Avatar Video button
 
-'Generate Avatar Video' starts the job after checking your plan, that a source is set ('Upload a source video or image first'), and, for a model that requires a prompt, that the prompt is filled ('Please enter a prompt for this avatar model.'). While it runs the button shows 'Generating...'. Success shows 'Avatar generated successfully!' and the result is saved to your generation history.
+'Generate Avatar Video' starts the job after a few checks. It checks your plan and that a source is set ('Upload a source video or image first'). For a model that requires a prompt, it also checks that the prompt is filled ('Please enter a prompt for this avatar model.').
+
+While it runs, the button shows 'Generating...'. Success shows 'Avatar generated successfully!' and the result is saved to your generation history.
 
 **Why use it:** Runs the chosen model with the source, audio, prompt and options you set.
 
 **You need:** Source image or video; audio for the models that use it.
 
-**Watch out:** Needs you to be signed in with credits; if not, the sign-in window opens. Errors appear as 'Error: ...' toasts. No current model requires a prompt, so that message does not normally appear.
+**Watch out:** You must be signed in with credits. If not, the sign-in window opens. Errors appear as 'Error: ...' toasts. No current model requires a prompt, so that message does not normally appear.
 
 ### Thumbnail (custom thumbnail)
 
@@ -220,7 +228,7 @@ The '🖼 Thumbnail' button opens the thumbnail maker (16:9). Applying an image 
 
 When a model shows the prompt box, a three-dot 'More tools' menu next to it offers 'GTM Boost' (a prompt helper that fills the box), 'Recipes' (recipe picker) and 'Prompts' (prompt gallery). The 'Personalize' button opens the contact finder; with a contact selected, placeholders such as {{firstName}} in the prompt are filled in at generation time.
 
-**Why use it:** Write or personalise the prompt faster.
+**Why use it:** Write or personalize the prompt faster.
 
 **You need:** None.
 

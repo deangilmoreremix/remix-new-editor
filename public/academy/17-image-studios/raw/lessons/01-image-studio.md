@@ -85,7 +85,13 @@ Click Download on your best result to save the file, which is named like muapi-<
 
 ## What it is
 
-Image Studio is a single prompt bar with a model button, an aspect-ratio button, an optional resolution (quality) button and a Generate button. With no reference image it works as text-to-image: you type a description and the chosen model draws it. When you add a reference image (upload, stock photo, sketch or an attachment) the studio switches into image-to-image mode and lists the editing models instead, so you can restyle, edit or combine photos. The model list is large: the code bundles 84 text-to-image models and 92 image-to-image models from makers such as Google (Nano Banana), Black Forest Labs (Flux), ByteDance (Seedream), OpenAI (GPT Image), Midjourney, Ideogram, Alibaba (Qwen, Wan), Hunyuan, Kling, Leonardo, Grok and more. Results appear on a canvas with Regenerate, Download, New and Publish to Social buttons, and every result is added to a History strip on the right side. The studio header reads 'Generate images with 20+ AI models', which is older marketing text; the real list is much longer.
+Image Studio is a single prompt bar. It has a model button, an aspect-ratio button, an optional resolution (quality) button and a Generate button. With no reference image it works as text-to-image. You type a description and the chosen model draws it.
+
+When you add a reference image (an upload, stock photo, sketch or attachment), the studio switches into image-to-image mode and lists the editing models instead. You can then restyle, edit or combine photos.
+
+The model list is large. The code bundles 84 text-to-image models and 92 image-to-image models from makers such as Google (Nano Banana), Black Forest Labs (Flux), ByteDance (Seedream), OpenAI (GPT Image), Midjourney, Ideogram, Alibaba (Qwen, Wan), Hunyuan, Kling, Leonardo, Grok and more.
+
+Results appear on a canvas with Regenerate, Download, New and Publish to Social buttons. Every result is also added to a History strip on the right side. The studio header reads 'Generate images with 20+ AI models'. That is older marketing text, and the real list is much longer.
 
 **Best for:** Beginners and creators who want a fast way to make social posts, product visuals, concept art, thumbnails or illustrations from a sentence, and anyone who wants to try many different image models in one place.
 
@@ -149,7 +155,9 @@ Add a reference image with the picker button at the left of the prompt bar, the 
 
 **You need:** At least one reference image. The prompt is optional in this mode. Without an image you see 'Please upload a reference image first.'
 
-**Watch out:** Images up to 10MB each (the shared upload limit). The number of images depends on the model; the picker shows 'Add up to N images' when a model takes several. When you add an image the studio keeps your model if it already accepts images, otherwise it switches to the matching editing version (for example Nano Banana becomes Nano Banana Edit) or a general editing model such as Seedream 5.0 Edit. You can always change it with the model button.
+**Watch out:** Images can be up to 10MB each (the shared upload limit). The number of images depends on the model. The picker shows 'Add up to N images' when a model takes several.
+
+When you add an image, the studio keeps your model if it already accepts images. Otherwise it switches to the matching editing version (for example, Nano Banana becomes Nano Banana Edit) or to a general editing model such as Seedream 5.0 Edit. You can always change the model with the model button.
 
 ### Model picker
 
@@ -163,7 +171,7 @@ The model button (shows the current model name and provider logo) opens a split-
 
 ### Aspect Ratio and Resolution
 
-The Aspect Ratio button lists the ratios the current model supports. The Resolution button (labelled with a value such as 1k, 2k, 4k, low, medium, high, basic or high) only appears for models that expose a resolution or quality field.
+The Aspect Ratio button lists the ratios the current model supports. The Resolution button (labeled with a value such as 1k, 2k, 4k, low, medium, high, basic or high) only appears for models that expose a resolution or quality field.
 
 **Why use it:** Match the picture to where it will be used (9:16 for stories, 16:9 for banners, 1:1 for posts) and trade quality for speed.
 
@@ -223,7 +231,9 @@ After generation the image fills the canvas. Regenerate runs the same settings a
 
 ### Prompt helpers: Prompts, Recipes and GTM Boost
 
-The three-dot button beside the prompt box (tooltip 'More tools') opens a menu with three items. '📚 Prompts' opens the prompt gallery; picking a prompt replaces the text in the prompt box. '📋 Recipes' opens the Recipe Engine, seeded with whatever is in the prompt box; if it cannot open you get the toast 'Could not open Recipes: ...'. '🎯 GTM Boost' opens a marketing prompt helper that starts from your current text; the prompt it returns replaces the text in the prompt box.
+The three-dot button beside the prompt box (tooltip 'More tools') opens a menu with three items. '📚 Prompts' opens the prompt gallery. Picking a prompt replaces the text in the prompt box.
+
+'📋 Recipes' opens the Recipe Engine, seeded with whatever is in the prompt box. If it cannot open, you get the toast 'Could not open Recipes: ...'. '🎯 GTM Boost' opens a marketing prompt helper that starts from your current text. The prompt it returns replaces the text in the prompt box.
 
 **Why use it:** Start from a ready prompt or turn a rough idea into a stronger one before you generate.
 
@@ -253,7 +263,9 @@ The '🖼 Thumbnail' button (tooltip 'Generate a custom thumbnail') opens a thum
 
 ### Reference sources: Pexels and attachment toolbar
 
-Next to the picker button at the left of the prompt box, a compass-style button (tooltip 'Browse stock photos from Pexels') lets you choose a free stock photo as the reference. The attachment toolbar beside the prompt box has an IMAGE button (and start frame / end frame buttons for models that offer them) where you click to browse or drop files. Any image added this way is added to the reference list and switches the studio into image-to-image mode. With several images the prompt box says 'N images selected — describe the transformation (optional)'.
+Next to the picker button at the left of the prompt box, a compass-style button (tooltip 'Browse stock photos from Pexels') lets you choose a free stock photo as the reference. The attachment toolbar beside the prompt box has an IMAGE button, where you click to browse or drop files. It also has start frame and end frame buttons for models that offer them.
+
+Any image added this way is added to the reference list and switches the studio into image-to-image mode. With several images, the prompt box says 'N images selected — describe the transformation (optional)'.
 
 **Why use it:** Get a reference image without leaving the studio.
 
@@ -263,7 +275,9 @@ Next to the picker button at the left of the prompt box, a compass-style button 
 
 ### Input checks and messages
 
-Clicking Generate checks the form first and shows a message: 'Please enter a prompt to generate an image.' (text-to-image with an empty prompt), 'Please upload a reference image first.' (image-to-image with no image) or 'Please upload a swap face image first.' (a face-swap model with no face image). While it works the button reads 'Generating...' with a 'Generating image...' overlay and progress bar. If it fails the button briefly shows 'Error: ...' with the start of the message and then returns to 'Generate ✨'.
+Clicking Generate checks the form first and shows a message if something is missing. 'Please enter a prompt to generate an image.' appears for text-to-image with an empty prompt. 'Please upload a reference image first.' appears for image-to-image with no image. 'Please upload a swap face image first.' appears when a face-swap model has no face image.
+
+While the studio works, the button reads 'Generating...' and a 'Generating image...' overlay with a progress bar appears. If the request fails, the button briefly shows 'Error: ...' with the start of the message. It then returns to 'Generate ✨'.
 
 **Why use it:** Know what to fix when nothing happens.
 
@@ -335,10 +349,10 @@ Image Studio can open with the prompt box, model, style or ratio already set. Ca
 
 ## What you get
 
-- A generated image shown on the result canvas
+- A generated image shown on the result canvas.
 - Download of the image file (named like muapi-<id>.jpg)
-- Entries in the History strip and in the Library
-- Optional Publish to Social hand-off
+- Entries in the History strip and in the Library.
+- An optional Publish to Social hand-off.
 
 ## Example workflows
 
@@ -379,9 +393,9 @@ Image Studio can open with the prompt box, model, style or ratio already set. Ca
 Create eye-catching posts, banners and story images from a sentence.
 
 1. Write the prompt
-2. Choose the ratio for the platform
+2. Choose the ratio for the platform.
 3. Generate
-4. Download or Publish to Social
+4. Download the image or use Publish to Social.
 
 **Result:** A ready-to-post image in your chosen shape.
 
@@ -390,8 +404,8 @@ Create eye-catching posts, banners and story images from a sentence.
 Explore characters, scenes and moods quickly across different models.
 
 1. Pick an art-focused model
-2. Set Style Preset in Advanced
-3. Generate several times with Regenerate
+2. Set Style Preset in Advanced.
+3. Generate several times with Regenerate.
 
 **Result:** A set of concept images in History to compare.
 
@@ -409,16 +423,16 @@ Change the style or setting of an existing photo.
 ## Limits to know about
 
 - **Reference image too large**: The upload is refused or fails. Workaround: Resize or compress the image to under 10MB and upload again.
-- **The model changes when you add a reference image**: Text-to-image models cannot use a reference, so the studio switches to an image-to-image editing model. The result can look different from what your original model would make. Workaround: Open the model button after adding the image and pick the image-to-image model you prefer.
+- **The model changes when you add a reference image.**: Text-to-image models cannot use a reference, so the studio switches to an image-to-image editing model. The result can look different from what your original model would make. Workaround: Open the model button after adding the image and pick the image-to-image model you prefer.
 - **Model-specific options**: A setting you used with one model (for example Resolution) is not available on another. Workaround: Check the Advanced panel and the Resolution button after every model change.
 - **Result actions are minimal**: You cannot upscale or inpaint directly from the canvas. Workaround: Download the image and use Upscale Suite (#/upscale) or Edit Studio (#/edit); you can also use the Library (#/library) 'use in studio' flow.
 
 ## Troubleshooting
 
-- **The image does not match the prompt** Why: The prompt is vague or the chosen model interprets it differently. Fix: Add subject, setting, lighting, style and camera angle; try another model; use Quick Starters or the Prompt Enhancer.
-- **Model button shows a different model than I picked earlier** Why: Adding a reference image switches to an image-to-image model (your model's editing version where one exists), and clearing it switches back to the first text-to-image model (Nano Banana). Fix: Re-select your model after adding or clearing a reference image.
-- **Text inside the image is garbled** Why: Not every model renders text well. Fix: Try models described as strong with text such as Ideogram or GPT Image models, and keep the text short and in quotes.
-- **Cannot find the Resolution option** Why: Only some models have it. Fix: Switch to a model with 1k/2k/4k or quality levels.
+- **The image does not match the prompt.** Why: The prompt is vague or the chosen model interprets it differently. Fix: Add subject, setting, lighting, style and camera angle; try another model; use Quick Starters or the Prompt Enhancer.
+- **The model button shows a different model than I picked earlier.** Why: Adding a reference image switches to an image-to-image model (your model's editing version where one exists), and clearing it switches back to the first text-to-image model (Nano Banana). Fix: Re-select your model after adding or clearing a reference image.
+- **Text inside the image is garbled.** Why: Not every model renders text well. Fix: Try models described as strong with text such as Ideogram or GPT Image models, and keep the text short and in quotes.
+- **I cannot find the Resolution option.** Why: Only some models have it. Fix: Switch to a model with 1k/2k/4k or quality levels.
 
 ## FAQ
 
@@ -478,6 +492,6 @@ Use Upscale Suite (#/upscale), or Edit Studio's Upscale tool (#/edit).
 - **Video Studio**: Animate the image Move there when: When you want motion. The Draw button can send a sketch to Video Studio as a start frame.
 - **Character Studio**: Consistent characters Move there when: When you need the same person across many images.
 - **Product Shot Studio**: Studio-quality product photos from a single image
-- **Brand Studio**: Paste any website URL - get your Brand DNA, on-brand campaigns, product photos and videos
+- **Brand Studio**: Paste any website URL - get your Brand DNA, on-brand campaigns, product photos and videos.
 - **Library**: Saved results Move there when: When you want to find past generations.
 - **Templates**: Ready-made templates: pick one, add your media, generate.
