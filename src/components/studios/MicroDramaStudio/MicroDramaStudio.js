@@ -17,6 +17,21 @@ const VIDEO_MODELS = [{ id: 'seedance', label: 'Seedance 2', hint: 'Falls back t
 const IDEAS = ['A lone astronaut discovers an alien structure on Mars', 'A night-shift nurse finds a letter dated ten years from now', 'Two rival bakers share one oven'];
 // Upstream's own steps and progress ranges (client/components/PipelineProgress.js).
 const STAGES = [['Story', 5, 25], ['Characters', 20, 35], ['Storyboard', 30, 45], ['Portraits', 40, 55], ['Frames', 50, 75], ['Video', 65, 88], ['Done', 88, 100]];
+// Hover help for each control.
+const TIPS = {
+  mode: ['Mode', 'Idea to Video writes the story for you. Script to Video starts from your own scene script.'],
+  style: ['Visual style', 'The look used for the characters, frames and clips.'],
+  ratio: ['Video shape', '16:9 for widescreen, 9:16 for phones, 1:1 for square.'],
+  length: ['Clip length', 'How long each shot lasts. Longer clips are likely to cost more credits.'],
+  model: ['Video model', 'Which model animates the frames. Seedance 2 falls back to Kling 2.1 Master if it fails.'],
+  ideas: ['Ideas', 'Fills the prompt with an example story idea.'],
+  advanced: ['Advanced', 'Shows clip length, video model and extra requirements.'],
+  prompt: ['Your story', 'Describe the story, or paste your scene script in Script to Video mode.'],
+  title: ['Brief title', 'A short title or concept for your script. Optional.'],
+  notes: ['Extra requirements', 'Mood, pacing, colours or character details. Optional.'],
+  idea: ['Example idea', 'Puts this idea in the prompt. Nothing is generated until you press Generate.'],
+};
+const tip = (node, key) => { [node.dataset.helpName, node.dataset.helpText] = TIPS[key]; return node; };
 const POLL_MS = 3000;
 
 const el = (tag, cls = '', text = '') => {
@@ -53,17 +68,19 @@ export function MicroDramaStudio() {
   textarea.id = 'md-prompt-textarea';
   textarea.rows = 1;
   textarea.setAttribute('data-studio-prompt', '');
-  topRow.appendChild(textarea);
+  topRow.appendChild(tip(textarea, 'prompt'));
 
   const settings = { mode: MODES[0].id, style: STYLES[0].id, ratio: '16:9', seconds: '5', model: VIDEO_MODELS[0].id };
   const title = el('input', `${FIELD} hidden`);
   title.placeholder = 'Brief title or concept (optional)';
   title.maxLength = 200;
   title.setAttribute('aria-label', 'Brief title');
+  tip(title, 'title');
   const notes = el('input', FIELD);
   notes.placeholder = 'Extra requirements (optional)';
   notes.maxLength = 2000;
   notes.setAttribute('aria-label', 'Extra requirements');
+  tip(notes, 'notes');
 
   // One shared dropdown, as in Zack D Studio.
   const dropdown = el('div', 'fixed left-2 z-[200] transition-opacity opacity-0 pointer-events-none scale-95 glass rounded-3xl p-3 w-[calc(100vw-3rem)] max-w-xs shadow-4xl border border-white/10 flex flex-col');
@@ -112,7 +129,7 @@ export function MicroDramaStudio() {
     return btn;
   };
   const picker = (key, id, heading, options) => {
-    const btn = pill(id, options.find((o) => o.id === settings[key]).label);
+    const btn = tip(pill(id, options.find((o) => o.id === settings[key]).label), key === 'seconds' ? 'length' : key);
     btn.onclick = (e) => {
       e.stopPropagation();
       openDropdown(key, btn, heading, options, (it) => { settings[key] = it.id; btn.querySelector('span').textContent = it.label; updateMode(); });
@@ -126,10 +143,10 @@ export function MicroDramaStudio() {
   advancedPills.append(picker('seconds', 'md-length-btn', 'Clip length', LENGTHS), picker('model', 'md-model-btn', 'Video model', VIDEO_MODELS));
   advanced.append(el('div', SECTION_LABEL, 'Clips and extra requirements'), advancedPills, notes);
 
-  const ideasBtn = pill('md-ideas-btn', 'Ideas');
+  const ideasBtn = tip(pill('md-ideas-btn', 'Ideas'), 'ideas');
   const useIdea = (text) => { textarea.value = text; updateAction(); textarea.focus(); };
   ideasBtn.onclick = (e) => { e.stopPropagation(); openDropdown('ideas', ideasBtn, 'Ideas', IDEAS.map((t) => ({ id: t, label: t })), (it) => useIdea(it.label)); };
-  const advancedBtn = pill('md-advanced-btn', 'Advanced');
+  const advancedBtn = tip(pill('md-advanced-btn', 'Advanced'), 'advanced');
   advancedBtn.onclick = (e) => {
     e.stopPropagation();
     const hidden = advanced.classList.toggle('hidden');
@@ -154,6 +171,7 @@ export function MicroDramaStudio() {
     const chip = el('button', CONTROL_BTN);
     chip.type = 'button';
     chip.appendChild(el('span', 'text-xs font-bold text-white group-hover:text-primary', text));
+    tip(chip, 'idea');
     chip.onclick = () => useIdea(text);
     ideas.appendChild(chip);
   }
