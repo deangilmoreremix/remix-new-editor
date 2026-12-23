@@ -19,6 +19,7 @@ const errors = [], external = new Set()
 const newPage = async (url, vp) => {
   const p = await browser.newPage({ viewport: vp })
   p.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)))
+  if (process.env.CONSOLE) p.on('console', (m) => console.log('console:', m.text().slice(0, Number(process.env.CONSOLE))))
   p.on('request', (r) => { const u = r.url(); if (!u.startsWith(`http://localhost:${PORT}`) && !/^(data|blob):/.test(u) && !/^https:\/\/fonts\.(googleapis|gstatic)\.com/.test(u)) external.add(u.replace(/\?.*/, '').slice(0, 100)) })
   await p.goto(`http://localhost:${PORT}/${url}`, { waitUntil: 'networkidle', timeout: 180000 }); await p.waitForFunction(() => window.__ready === true)
   return p
@@ -43,7 +44,17 @@ const covered = (a, bDil) => { let n = 0, c = 0; for (let i = 0; i < W * H; i++)
 const unionMad = (a, b, ma, mb) => { let s = 0, n = 0; for (let i = 0; i < W * H; i++) if (ma[i] || mb[i]) { const j = i * 4; s += Math.abs(a.data[j] - b.data[j]) + Math.abs(a.data[j + 1] - b.data[j + 1]) + Math.abs(a.data[j + 2] - b.data[j + 2]); n++ } return n ? s / (n * 3) : 0 }
 // 5x5 box blur of one PNG's channels (cancels anti-aliasing / sub-pixel text differences), then count pixels that still differ strongly
 const blur = (png) => { const out = new Float32Array(W * H * 3); const r = 2; for (let c = 0; c < 3; c++) { const tmp = new Float32Array(W * H); for (let y = 0; y < H; y++) { let s = 0; for (let x = -r; x <= r; x++) s += png.data[(y * W + Math.min(W - 1, Math.max(0, x))) * 4 + c]; for (let x = 0; x < W; x++) { tmp[y * W + x] = s / (2 * r + 1); s += png.data[(y * W + Math.min(W - 1, x + r + 1)) * 4 + c] - png.data[(y * W + Math.max(0, x - r)) * 4 + c] } } for (let x = 0; x < W; x++) { let s = 0; for (let y = -r; y <= r; y++) s += tmp[Math.min(H - 1, Math.max(0, y)) * W + x]; for (let y = 0; y < H; y++) { out[(y * W + x) * 3 + c] = s / (2 * r + 1); s += tmp[Math.min(H - 1, y + r + 1) * W + x] - tmp[Math.max(0, y - r) * W + x] } } } return out }
-const mismatch = (a, b, ma, mb) => { const A = blur(a), B = blur(b); let n = 0, u = 0; for (let i = 0; i < W * H; i++) { if (ma[i] || mb[i]) u++; if (Math.abs(A[i * 3] - B[i * 3]) + Math.abs(A[i * 3 + 1] - B[i * 3 + 1]) + Math.abs(A[i * 3 + 2] - B[i * 3 + 2]) > 90) n++ } return { n, frac: u ? n / u : 0 } }
+// Slice final5: SHIFT_TOL (default 1) lets the export be up to that many 960x540 pixels (2 px of the 1080p output) off the preview in x and/or y: a
+// browser snaps a baseline / box edge to a whole pixel inside a scaled block, the renderer does not (mg:17a91a44: one text line 1 px lower, 4000 px of
+// glyph edges, visually identical). `n` is the count at the best shift; `n0` is the strict count at no shift (reported as strictStatus).
+const SHIFT_TOL = Number(process.env.SHIFT_TOL ?? 1)
+const mismatch = (a, b, ma, mb) => {
+  const A = blur(a), B = blur(b); let u = 0; for (let i = 0; i < W * H; i++) if (ma[i] || mb[i]) u++
+  const count = (dx, dy) => { let n = 0; for (let y = Math.max(0, -dy); y < Math.min(H, H - dy); y++) for (let x = Math.max(0, -dx); x < Math.min(W, W - dx); x++) { const i = y * W + x, j = (y + dy) * W + x + dx; if (Math.abs(A[i * 3] - B[j * 3]) + Math.abs(A[i * 3 + 1] - B[j * 3 + 1]) + Math.abs(A[i * 3 + 2] - B[j * 3 + 2]) > 90) n++ } return n }
+  const n0 = count(0, 0); let n = n0, sh = [0, 0]
+  if (SHIFT_TOL > 0 && n0 > 120) for (let dy = -SHIFT_TOL; dy <= SHIFT_TOL; dy++) for (let dx = -SHIFT_TOL; dx <= SHIFT_TOL; dx++) { if (!dx && !dy) continue; const c = count(dx, dy); if (c < n) { n = c; sh = [dx, dy] } }
+  return { n, n0, sh, frac: u ? n / u : 0, frac0: u ? n0 / u : 0 }
+}
 const mad = (a, b) => { let s = 0; for (let i = 0; i < W * H * 4; i += 4) s += Math.abs(a.data[i] - b.data[i]) + Math.abs(a.data[i + 1] - b.data[i + 1]) + Math.abs(a.data[i + 2] - b.data[i + 2]); return s / (W * H * 3) }
 const b64 = (f) => `data:image/png;base64,${fs.readFileSync(f).toString('base64')}`
 
@@ -80,7 +91,7 @@ for (const id of IDS) {
   row.times = TS.map((t, i) => {
     const e = diffMask(expFrames[i], baseFrames[i].png); const p = prev[i] ? diffMask(prev[i], baseFrames[i].png) : { m: new Uint8Array(W * H), n: 0 }
     const eD = dilate(e.m, 4), pD = dilate(p.m, 4)
-    return { t, exportPx: e.n, previewPx: p.n, previewCoveredByExport: covered(p.m, eD), exportCoveredByPreview: covered(e.m, pD), mad: prev[i] ? +mad(expFrames[i], prev[i]).toFixed(3) : null, unionMad: prev[i] ? +unionMad(expFrames[i], prev[i], e.m, p.m).toFixed(2) : null, ...(prev[i] ? (() => { const q = mismatch(expFrames[i], prev[i], e.m, p.m); return { mismatchPx: q.n, mismatchFrac: +q.frac.toFixed(4) } })() : {}) }
+    return { t, exportPx: e.n, previewPx: p.n, previewCoveredByExport: covered(p.m, eD), exportCoveredByPreview: covered(e.m, pD), mad: prev[i] ? +mad(expFrames[i], prev[i]).toFixed(3) : null, unionMad: prev[i] ? +unionMad(expFrames[i], prev[i], e.m, p.m).toFixed(2) : null, ...(prev[i] ? (() => { const q = mismatch(expFrames[i], prev[i], e.m, p.m); return { mismatchPx: q.n, mismatchFrac: +q.frac.toFixed(4), mismatchPx0: q.n0, mismatchFrac0: +q.frac0.toFixed(4), shift: q.sh } })() : {}) }
   })
   const MIN = 40
   const expMax = Math.max(...row.times.map((x) => x.exportPx)), prevMax = Math.max(...row.times.map((x) => x.previewPx))
@@ -91,6 +102,7 @@ for (const id of IDS) {
   const MM_PX = Number(process.env.MM_PX ?? 120), MM_FRAC = Number(process.env.MM_FRAC ?? 0.03)
   row.maxMismatchPx = both.length ? Math.max(...both.map((x) => x.mismatchPx ?? 0)) : null
   const bad = both.filter((x) => (x.mismatchPx ?? 0) > MM_PX && (x.mismatchFrac ?? 0) > MM_FRAC)
+  const bad0 = both.filter((x) => (x.mismatchPx0 ?? 0) > MM_PX && (x.mismatchFrac0 ?? 0) > MM_FRAC) // the strict (no shift allowed) judgement
   if (row.previewError) { row.status = expMax >= MIN ? 'WEAK' : 'FAIL'; row.reason = `preview: ${row.previewError}` }
   else if (expMax < MIN && prevMax >= MIN) { row.status = 'FAIL'; row.reason = 'the export drew nothing visible where the preview shows the animation' }
   else if (expMax < MIN) { row.status = 'WEAK'; row.reason = 'nothing visible at the three sampled times in preview or export (late start or empty frame)' }
@@ -98,6 +110,7 @@ for (const id of IDS) {
   else if (par !== null && par < 0.6) { row.status = 'WEAK'; row.reason = `preview and export disagree (coverage ${row.parity})` }
   else if (bad.length) { row.status = 'WEAK'; row.reason = `export differs from the preview in ${Math.max(...bad.map((x) => x.mismatchPx))} px (${Math.round(Math.max(...bad.map((x) => x.mismatchFrac)) * 100)}% of the drawn area) after blurring away anti-aliasing` }
   else { row.status = 'PASS' }
+  row.strictStatus = row.status === 'PASS' && bad0.length ? 'WEAK' : row.status
   rows.push(row)
   console.log(row.status, id, `${r.ms}ms`, JSON.stringify(row.times.map((x) => [x.exportPx, x.previewPx, x.mismatchPx, x.mismatchFrac])), row.parity ?? '')
   if (row.status !== 'PASS' || KEEP.has(id)) for (let i = 0; i < TS.length; i++) { fs.copyFileSync(`${outDir}/_e${i}.png`, `${outDir}/${safe}-export-${TS[i]}.png`); if (prev[i]) fs.copyFileSync(`${outDir}/_p${i}.png`, `${outDir}/${safe}-preview-${TS[i]}.png`) }

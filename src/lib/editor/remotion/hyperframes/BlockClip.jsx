@@ -692,6 +692,10 @@ export function BlockClip({ name, width, height, overrides, expectedSha256, proj
     if (!ready) return;
     const t = frame / fps;
     state.current.seek?.(t);
+    // Slice final5: the render-only compat ran ONCE at mount, so whatever a GSAP timeline changes later (new svg nodes, inline gradients, sizes that
+    // grow from 0, a mask that moves) was drawn uncorrected in the export (the hand-drawn hw-* blocks, aurora-drift ...). It is re-runnable: run it
+    // again after every seek, while rendering the video only.
+    if (rendering.current && host.current) { applyPseudoCompat(host.current); applyRenderCompat(host.current, { begin: () => delayRender('hf-compat-frame'), end: (hd) => continueRender(hd) }); }
     if (state.current.ext) { const h = delayRender('hf-seek-frame'); state.current.ext(t).finally(() => continueRender(h)); }
     if (state.current.videos?.length) { const h = delayRender('hf-video-frame'); paintVideos(state.current.videos, t).finally(() => continueRender(h)); }
     if (host.current) { applyVisibility(host.current, t, state.current.wins); applyInsetBars(host.current, state.current.bars || []); }
