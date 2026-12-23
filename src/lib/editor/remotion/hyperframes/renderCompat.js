@@ -148,8 +148,29 @@ async function svgMaskToPng(value, w, h, doc) {
   const S = Math.min(1, 960 / w);
   const c = doc.createElement('canvas'); c.width = Math.max(1, Math.round(w * S)); c.height = Math.max(1, Math.round(h * S));
   const g = c.getContext('2d'); if (!g) return null;
-  g.drawImage(img, 0, 0, c.width, c.height);
+  const fit = svgMaskFit(decodeURIComponentSafe(m[2]), c.width, c.height);
+  g.drawImage(img, fit.x, fit.y, fit.w, fit.h);
   return c.toDataURL('image/png');
+}
+
+function decodeURIComponentSafe(u) { try { return decodeURIComponent(u.replace(/^data:image\/svg\+xml(;[^,]*)?,/i, '')); } catch { return u; } }
+
+/**
+ * Slice final12: an SVG mask image with a viewBox but NO width / height has only an aspect ratio, and a browser fits it (preserveAspectRatio meet, centred)
+ * inside the `mask-size: 100% 100%` box instead of stretching it (mg:kb-cream-window: a 1080x1920 viewBox on a 16:9 frame covers a centred 304 px strip, the
+ * rest stays transparent; the export stretched it over the whole frame). Returns the rectangle to draw the image in, in a cw x ch box.
+ */
+export function svgMaskFit(svgText, cw, ch) {
+  const tag = /<svg\b[^>]*>/i.exec(svgText || '');
+  if (!tag) return { x: 0, y: 0, w: cw, h: ch };
+  const t = tag[0];
+  const hasSize = /\s(width|height)\s*=/i.test(t);
+  const vb = /viewBox\s*=\s*["']\s*(-?[\d.]+)[\s,]+(-?[\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*["']/i.exec(t);
+  const par = /preserveAspectRatio\s*=\s*["']\s*none/i.test(t);
+  if (hasSize || !vb || par || !(+vb[3] > 0 && +vb[4] > 0)) return { x: 0, y: 0, w: cw, h: ch };
+  const k = Math.min(cw / +vb[3], ch / +vb[4]);
+  const w = +vb[3] * k, h = +vb[4] * k;
+  return { x: (cw - w) / 2, y: (ch - h) / 2, w, h };
 }
 
 /**
@@ -209,7 +230,9 @@ export function applyMaskCompat(root, hooks = {}, doc = typeof document !== 'und
     } else if (v.startsWith('linear-gradient(') && splitTop(v).length === 1) {
       // The renderer draws a hard-stop linear mask as one smooth ramp (a solid band becomes a gradient): bake it 1:1.
       const p = parseLinearLayer(v, w, h);
-      if (p && p.stops.some((s, i) => i > 0 && Math.abs(s.pos - p.stops[i - 1].pos) < 0.5)) {
+      // Slice final12: every parseable single-layer linear mask is baked (b30d07d4: a `to right, black 0%, black 50%, transparent 100%` mask on a growing box
+      // was not applied by the renderer; transcript-scroll: `calc(100% - 80px)` stops).
+      if (p) {
         const c = bakeGradientLayers([v], w, h, doc);
         if (c) { setMask(el, c.toDataURL('image/png')); n++; }
       }
@@ -451,7 +474,7 @@ export function applyPaintOrderCompat(root) {
 
 /** Everything the web renderer needs re-expressed before a frame is drawn (rendering only): stripes, paint order, masks. */
 export function applyRenderCompat(root, hooks = {}, doc = typeof document !== 'undefined' ? document : null) {
-  return applyBackgroundCompat(root, hooks, doc) + applyGradientCompat(root, hooks, doc) + applyPaintOrderCompat(root) + applyMaskCompat(root, hooks, doc) + applyPremultipliedGradients(root) + applySvgDefsCompat(root, doc) + applySvgBoxCompat(root) + applySvgStyleCompat(root) + applyBoxShadowSpreadCompat(root, doc, hooks) + applySwarmCompat(root, doc, hooks) + applyForeignObjectCompat(root, doc) + applyZeroClipCompat(root) + applyBehindBackgroundCompat(root) + applyTextShadowCompat(root, doc) + applyUrlBackgroundCompat(root, hooks, doc) + applyUrlLayerBackgroundCompat(root, hooks, doc) + applyPerspectiveCompat(root) + applySvgFontCompat(root, doc) + applyTextShadowAlphaCompat(root);
+  return applyClipPathUrlCompat(root, doc) + applyTabularNumsCompat(root, doc) + applyBackgroundCompat(root, hooks, doc) + applyGradientCompat(root, hooks, doc) + applyPaintOrderCompat(root) + applyMaskCompat(root, hooks, doc) + applyPremultipliedGradients(root) + applySvgDefsCompat(root, doc) + applySvgBoxCompat(root) + applySvgStyleCompat(root) + applyBoxShadowSpreadCompat(root, doc, hooks) + applySwarmCompat(root, doc, hooks) + applyForeignObjectCompat(root, doc) + applyZeroClipCompat(root) + applyBehindBackgroundCompat(root) + applyTextShadowCompat(root, doc) + applyUrlBackgroundCompat(root, hooks, doc) + applyUrlLayerBackgroundCompat(root, hooks, doc) + applyPerspectiveCompat(root) + applySvgFontCompat(root, doc) + applyTextShadowAlphaCompat(root);
 }
 
 // ---- stacked / radial / linear gradient backgrounds -----------------------------------------------------------------------------------
@@ -460,6 +483,10 @@ export function applyRenderCompat(root, hooks = {}, doc = typeof document !== 'u
 // therefore drawn once into a 1:1 PNG (all layers, in order), no-repeat at 0 0, keeping the element's background colour.
 
 /** One linear layer (computed value) for a box of w x h: { angle, stops: [{ pos (px along the gradient line), color }], repeating } or null. */
+/** Slice final12: `calc(100% - 80px)` stop positions (computed values keep them) become plain px for a gradient line of `len` px. */
+export function resolveCalcStops(stop, len) {
+  return String(stop).replace(/calc\(\s*(-?[\d.]+)%\s*([+-])\s*([\d.]+)px\s*\)/gi, (_, pct, sign, px) => `${((parseFloat(pct) / 100) * len + (sign === '-' ? -1 : 1) * parseFloat(px)).toFixed(3)}px`);
+}
 export function parseLinearLayer(value, w, h) {
   const m = /^\s*(repeating-)?linear-gradient\((.*)\)\s*$/is.exec(String(value || ''));
   if (!m) return null;
@@ -477,7 +504,8 @@ export function parseLinearLayer(value, w, h) {
   const th = (angle * Math.PI) / 180;
   const len = Math.abs(w * Math.sin(th)) + Math.abs(h * Math.cos(th));
   const stops = [];
-  for (const s of parts.slice(from)) {
+  for (const s0 of parts.slice(from)) {
+    const s = resolveCalcStops(s0, len);
     const sm = /^(rgba?\([^)]*\)|transparent|[a-z]+)\s*(.*)$/i.exec(s.trim());
     if (!sm) return null;
     const color = /^transparent$/i.test(sm[1]) ? 'rgba(0,0,0,0)' : sm[1];
@@ -1510,6 +1538,150 @@ export function applyTextShadowAlphaCompat(root) {
     el.style.color = `rgba(${m[1]}, ${m[2]}, ${m[3]}, ${a2})`;
     el.dataset.hfTsaOut = el.style.color;
     n++;
+  }
+  return n;
+}
+
+
+// ---- clip-path: url(#id) (slice final12) ------------------------------------------------------------------------------------------------
+// The renderer ignores `clip-path: url(#clip)` (an SVG <clipPath> in the same document), so the arriving scene of rui:transition-morph-shape was drawn whole
+// (the lens-shaped reveal missing: 35 % of the drawn area differed). A clipPath of userSpaceOnUse made of path / rect / circle / ellipse / polygon children
+// (each with an optional transform) is drawn into a canvas the size of the element and used as a raster mask; the clip-path itself is left alone.
+
+/** An SVG `transform` attribute (translate / scale / rotate / matrix lists, space or comma separated) as a DOMMatrix, or null when it is not understood. */
+export function svgTransformMatrix(text, DM = globalThis.DOMMatrix) {
+  if (!DM) return null;
+  const m = new DM();
+  if (!text || !text.trim()) return m;
+  const re = /(translate|scale|rotate|matrix|skewX|skewY)\s*\(([^)]*)\)/gi;
+  let rest = text, hit;
+  while ((hit = re.exec(text))) {
+    const a = hit[2].trim().split(/[\s,]+/).filter(Boolean).map(Number);
+    if (a.some((x) => !Number.isFinite(x))) return null;
+    const f = hit[1].toLowerCase();
+    if (f === 'translate') m.translateSelf(a[0] ?? 0, a[1] ?? 0);
+    else if (f === 'scale') m.scaleSelf(a[0] ?? 1, a[1] ?? a[0] ?? 1);
+    else if (f === 'rotate') { if (a.length >= 3) m.translateSelf(a[1], a[2]); m.rotateSelf(a[0] ?? 0); if (a.length >= 3) m.translateSelf(-a[1], -a[2]); }
+    else if (f === 'matrix' && a.length === 6) m.multiplySelf(new DM(a));
+    else if (f === 'skewx') m.skewXSelf(a[0] ?? 0);
+    else if (f === 'skewy') m.skewYSelf(a[0] ?? 0);
+    else return null;
+    rest = rest.replace(hit[0], '');
+  }
+  return rest.trim() ? null : m;
+}
+
+/** The clipPath element a computed `url("#id")` clip-path points at, or null. */
+export function clipPathTarget(el, value) {
+  const m = /^url\(\s*["']?#([^"')]+)["']?\s*\)$/i.exec(String(value || '').trim());
+  if (!m) return null;
+  const scope = el.getRootNode && el.getRootNode().getElementById ? el.getRootNode() : el.ownerDocument;
+  const cp = scope && scope.getElementById ? scope.getElementById(m[1]) : null;
+  return cp && cp.localName === 'clipPath' ? cp : null;
+}
+
+export function applyClipPathUrlCompat(root, doc = typeof document !== 'undefined' ? document : null) {
+  const P2D = globalThis.Path2D;
+  if (!doc || typeof P2D === 'undefined') return 0;
+  let n = 0;
+  for (const el of [root, ...root.querySelectorAll('*')]) {
+    if (el.namespaceURI === 'http://www.w3.org/2000/svg') continue;
+    const cs = getComputedStyle(el);
+    if (el.hasAttribute('data-hf-cpmask') && !(cs.clipPath || '').startsWith('url(')) { // the author removed the clip-path: give the mask back too
+      for (const k of ['maskImage', 'webkitMaskImage', 'maskSize', 'webkitMaskSize', 'maskRepeat', 'webkitMaskRepeat', 'maskPosition', 'webkitMaskPosition']) el.style[k] = '';
+      el.removeAttribute('data-hf-cpmask'); continue;
+    }
+    if (!cs.clipPath || !cs.clipPath.startsWith('url(')) continue;
+    const cp = clipPathTarget(el, cs.clipPath);
+    if (!cp || (cp.getAttribute('clipPathUnits') || 'userSpaceOnUse') !== 'userSpaceOnUse') continue;
+    const w = el.offsetWidth, h = el.offsetHeight;
+    if (!(w > 0 && h > 0)) continue;
+    const S = Math.min(1, 960 / w);
+    const c = doc.createElement('canvas'); c.width = Math.max(1, Math.round(w * S)); c.height = Math.max(1, Math.round(h * S));
+    const g = c.getContext('2d'); if (!g) continue;
+    g.scale(S, S);
+    let ok = true, drawn = 0;
+    for (const sh of cp.children) {
+      const tf = svgTransformMatrix(sh.getAttribute('transform'));
+      const ln = sh.localName;
+      let path = null;
+      const num = (k, d = 0) => parseFloat(sh.getAttribute(k) ?? d) || 0;
+      if (ln === 'path') path = new P2D(sh.getAttribute('d') || '');
+      else if (ln === 'rect') { path = new P2D(); path.rect(num('x'), num('y'), num('width'), num('height')); }
+      else if (ln === 'circle') { path = new P2D(); path.arc(num('cx'), num('cy'), num('r'), 0, Math.PI * 2); }
+      else if (ln === 'ellipse') { path = new P2D(); path.ellipse(num('cx'), num('cy'), num('rx'), num('ry'), 0, 0, Math.PI * 2); }
+      else if (ln === 'polygon') { const pts = (sh.getAttribute('points') || '').trim().split(/[\s,]+/).map(Number); path = new P2D(); for (let i = 0; i + 1 < pts.length; i += 2) (i ? path.lineTo(pts[i], pts[i + 1]) : path.moveTo(pts[i], pts[i + 1])); path.closePath(); }
+      else { ok = false; break; }
+      if (!tf) { ok = false; break; }
+      g.save(); g.transform(tf.a, tf.b, tf.c, tf.d, tf.e, tf.f); g.fillStyle = '#000'; g.fill(path, sh.getAttribute('clip-rule') === 'evenodd' ? 'evenodd' : 'nonzero'); g.restore(); drawn++;
+    }
+    if (!ok || !drawn) continue;
+    setMask(el, c.toDataURL('image/png')); el.setAttribute('data-hf-cpmask', ''); n++;
+  }
+  return n;
+}
+
+// ---- font-variant-numeric: tabular-nums (slice final12) ---------------------------------------------------------------------------------
+// The renderer lays glyphs out at the browser's tabular cell positions but draws the font's DEFAULT digit shapes (a "1" without its foot, flush left in a wide
+// cell), so rui:counter / donut-chart / gauge-dial differed from the preview in every digit. Each digit of a tabular text node is wrapped in an inline-block
+// cell of the width the browser measured (feature on), the digit centred in it, and the feature is switched off for the render copy. Re-runnable: the author's
+// inline values and the original text node are kept and put back before every pass. If React rewrote the node meanwhile (the wrapper is gone) nothing is restored.
+const TN_EL = 'data-hf-tn-el', TN_WRAP = 'data-hf-tn';
+
+/** Digit cell widths for a string: [{ i, width }] for every 0-9 character, from per-char rect widths (already in css px). */
+export function tabularCells(text, widths) {
+  const out = [];
+  for (let i = 0; i < text.length; i++) if (/[0-9]/.test(text[i]) && Number.isFinite(widths[i]) && widths[i] > 0) out.push({ i, width: widths[i] });
+  return out;
+}
+
+export function applyTabularNumsCompat(root, doc = typeof document !== 'undefined' ? document : null) {
+  if (!doc || typeof doc.createRange !== 'function') return 0;
+  for (const w of [...root.querySelectorAll(`[${TN_WRAP}]`)]) { // 1. give back what an earlier pass changed
+    if (w.__hfTn && w.parentNode) w.parentNode.insertBefore(w.__hfTn, w);
+    w.remove();
+  }
+  for (const el of [root, ...root.querySelectorAll(`[${TN_EL}]`)]) {
+    if (!el.hasAttribute || !el.hasAttribute(TN_EL)) continue;
+    const o = JSON.parse(el.getAttribute(TN_EL)); el.style.fontVariantNumeric = o.v; el.style.fontFeatureSettings = o.f; el.removeAttribute(TN_EL);
+  }
+  const jobs = [];
+  for (const el of [root, ...root.querySelectorAll('*')]) {
+    if (el.namespaceURI === 'http://www.w3.org/2000/svg' || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') continue;
+    const cs = getComputedStyle(el);
+    if (!/tabular-nums/.test(cs.fontVariantNumeric || '') && !/["']tnum["']/.test(cs.fontFeatureSettings || '')) continue;
+    const r0 = el.getBoundingClientRect(), scale = el.offsetWidth > 0 && r0.width > 0 ? r0.width / el.offsetWidth : 1;
+    const texts = [...el.childNodes].filter((n) => n.nodeType === 3 && /[0-9]/.test(n.nodeValue));
+    if (!texts.length) continue;
+    const per = texts.map((T) => {
+      const s = T.nodeValue, widths = [], rg = doc.createRange();
+      for (let i = 0; i < s.length; i++) { rg.setStart(T, i); rg.setEnd(T, i + 1); widths.push(rg.getBoundingClientRect().width / (scale || 1)); }
+      return { T, s, cells: tabularCells(s, widths), widths };
+    });
+    jobs.push({ el, per, cs: { v: el.style.fontVariantNumeric, f: el.style.fontFeatureSettings } });
+  }
+  let n = 0;
+  for (const { el, per, cs } of jobs) { // 2. mutate after every measurement was taken
+    el.setAttribute(TN_EL, JSON.stringify(cs));
+    el.style.fontVariantNumeric = 'normal'; el.style.fontFeatureSettings = 'normal';
+    for (const { T, s, cells, widths } of per) {
+      if (!cells.length) continue;
+      const wrap = doc.createElement('span'); wrap.setAttribute(TN_WRAP, ''); wrap.__hfTn = T;
+      const cellAt = new Map(cells.map((c) => [c.i, c.width]));
+      let run = '';
+      const flush = () => { if (run) { wrap.appendChild(doc.createTextNode(run)); run = ''; } };
+      for (let i = 0; i < s.length; i++) {
+        if (!cellAt.has(i)) { run += s[i]; continue; }
+        flush();
+        const c = doc.createElement('span');
+        c.textContent = s[i];
+        c.style.cssText = `display:inline-block;width:${cellAt.get(i).toFixed(3)}px;text-align:center;letter-spacing:0;white-space:pre;`;
+        wrap.appendChild(c);
+      }
+      flush();
+      el.insertBefore(wrap, T); el.removeChild(T);
+      void widths; n++;
+    }
   }
   return n;
 }
