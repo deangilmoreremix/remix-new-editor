@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "language": "id",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.85
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.21,
+      "end": 2.93,
+      "text": "Halo Anna rapat dimulai dalam 3 menit",
+      "words": [
+        {
+          "text": "Halo",
+          "start": 0.21,
+          "end": 0.33
+        },
+        {
+          "text": "Anna",
+          "start": 0.33,
+          "end": 1.13
+        },
+        {
+          "text": "rapat",
+          "start": 1.13,
+          "end": 1.47
+        },
+        {
+          "text": "dimulai",
+          "start": 1.47,
+          "end": 1.87
+        },
+        {
+          "text": "dalam",
+          "start": 1.87,
+          "end": 2.19
+        },
+        {
+          "text": "3",
+          "start": 2.19,
+          "end": 2.45
+        },
+        {
+          "text": "menit",
+          "start": 2.45,
+          "end": 2.93
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 3.07,
+      "end": 4.31,
+      "text": "Apakah Anda sudah siap",
+      "words": [
+        {
+          "text": "Apakah",
+          "start": 3.07,
+          "end": 3.43
+        },
+        {
+          "text": "Anda",
+          "start": 3.43,
+          "end": 3.69
+        },
+        {
+          "text": "sudah",
+          "start": 3.69,
+          "end": 3.91
+        },
+        {
+          "text": "siap",
+          "start": 3.91,
+          "end": 4.31
+        }
+      ]
+    }
+  ]
+}

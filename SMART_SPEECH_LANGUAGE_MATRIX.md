@@ -28,10 +28,10 @@ Last run: 2026-12-16T18:35:56.105Z. Each free engine voice generated one short l
 | Icelandic | is | left-to-right | Piper | 4/4 | 0.95 | heard back |
 | Indonesian | id | left-to-right | Multilingual | 11/11 | 1.00 | heard back |
 | Italian | it | left-to-right | Local, Piper, Multilingual, Sherpa-ONNX (+ Chatterbox, Qwen3-TTS, paid) | 17/17 | 1.00 | heard back |
-| Japanese | ja | left-to-right | Local, Multilingual, Sherpa-ONNX (+ Chatterbox, Qwen3-TTS, paid) | 17/22 | 1.00 | partly: 5 line(s) not heard back |
+| Japanese | ja | left-to-right | Local, Multilingual (+ Chatterbox, Qwen3-TTS, paid) | 17/22 | 1.00 | partly: 5 line(s) not heard back |
 | Kazakh | kk | left-to-right | Piper | 3/3 | 0.85 | heard back |
 | Korean | ko | left-to-right | Multilingual (+ Chatterbox, Qwen3-TTS, paid) | 12/12 | 1.00 | heard back |
-| Latvian | lv | left-to-right | Multilingual, Sherpa-ONNX | 11/12 | 0.98 | partly: 1 line(s) not heard back |
+| Latvian | lv | left-to-right | Multilingual | 11/12 | 0.98 | partly: 1 line(s) not heard back |
 | Lithuanian | lt | left-to-right | Multilingual | 11/11 | 1.00 | heard back |
 | Luxembourgish | lb | left-to-right | Piper | 1/1 | 0.72 | heard back |
 | Malay | ms | left-to-right | - (+ Chatterbox, paid) | 0/0 | - | not run (Chatterbox only: paid) |

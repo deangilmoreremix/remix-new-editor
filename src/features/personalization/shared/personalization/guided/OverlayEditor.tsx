@@ -1114,7 +1114,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
           <LookPanel inputProps={inputProps} />
           {showOptionPanels && <PersonalizationTypePicker sourceKey={pickerSourceKey} />}
-          <AudioPanel />
+          <AudioPanel inputProps={inputProps} />
           {showOptionPanels && <PersonalizationOptionPanels />}
           <CaptionsPanel inputProps={inputProps} />
           {showReviewPanels && <FixCenterAuto inputProps={inputProps} />}

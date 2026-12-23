@@ -68,10 +68,13 @@ describe('business cues from verified, approved website facts', () => {
     const r = planBusinessCues({ ...base, assets, typed: { businessName: 'Acme Dental' }, approved: [lg.key, sc.key] });
     expect(r.cues.find((c) => c.kind === 'logo')).toMatchObject({ layerId: 'logo', apply: { imageUrl: 'https://acme.example/logo.png' } });
     expect(r.cues.find((c) => c.kind === 'screenshot')).toMatchObject({ layerId: 'productImage' });
-    // the product picture takes the only picture slot first: the screenshot is reported, not stacked on top
+    // the product picture takes the product slot first: the screenshot goes to the free service slot, never stacked on top
     const both = planBusinessCues({ ...base, assets, typed: { businessName: 'Acme Dental' }, approved: [key('product'), sc.key] });
-    expect(both.cues.map((c) => c.kind)).toEqual(['product']);
-    expect(why(both)[0].reason).toMatch(/no free productImage layer/);
+    expect(both.cues.map((c) => [c.kind, c.layerId])).toEqual([['product', 'productImage'], ['screenshot', 'serviceImage']]);
+    // when no slot is free (taken by an earlier line of the same Add) it is reported, not stacked on top
+    const none = planBusinessCues({ ...base, assets, typed: { businessName: 'Acme Dental' }, approved: [sc.key], takenLayers: ['productImage', 'serviceImage'] });
+    expect(none.cues).toEqual([]);
+    expect(why(none)[0].reason).toMatch(/no free productImage layer/);
     const noSrc = assetFacts({ logo: { url: 'https://acme.example/logo.png' } })[0];
     expect(planBusinessCues({ ...base, assets: { logo: { url: 'https://acme.example/logo.png' } }, typed: { businessName: 'Acme Dental' }, approved: [noSrc.key] }).rejected.find((x) => x.kind === 'logo').reason).toMatch(/No page address/);
   });

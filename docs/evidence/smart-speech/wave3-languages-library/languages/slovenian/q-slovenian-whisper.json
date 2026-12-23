@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "sl__sl",
+      "similarity": 0.94,
+      "expected": "Živjo Anna, sestanek se začne čez 3 minute. Si pripravljena?",
+      "heard": "Živjo Anna, se stanek se začneče z tri minute. Si pripravljena."
+    }
+  ]
+}

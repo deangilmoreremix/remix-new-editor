@@ -24,6 +24,19 @@ Unauthenticated hits can still wake the container, so keep the URL private.
 
 Then in Smart Speech: Worker voices, paste each deployment URL and the token, tick "Turn on".
 
+## Check a deployment, then tear it down
+
+```bash
+python smoke_test.py <chatterbox url> <token> --language en --out chatterbox.wav
+python smoke_test.py <qwen3 url> <token> --language en --voice Ryan --out qwen3.wav
+```
+
+Each run sends one short line, saves the audio, prints the GPU time and (when `USD_PER_HOUR` was set at deploy time) its cost, and deletes the job.
+Listen to the file, or give it to the Whisper check in `scripts/speech-live/` to hear it back.
+
+Tear down when finished, so nothing keeps billing: `beam deployment list`, then `beam deployment stop <id>` and `beam deployment delete <id>` for each.
+Remove the stored weights with `beam volume delete smart-speech-models` (they download again on the next first job).
+
 ## Test without a GPU
 
 `python -m unittest test_worker` (stub synthesiser; needs `numpy`, `fastapi`, `httpx`).

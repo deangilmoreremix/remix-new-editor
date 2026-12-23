@@ -1,0 +1,59 @@
+{
+  "videoWave": {
+    "state": "ready",
+    "bars": "200",
+    "peak": "1.000"
+  },
+  "speechWave": {
+    "bars": 200,
+    "heights": {
+      "max": 2,
+      "min": 0.23804903061497262
+    }
+  },
+  "musicWave": {
+    "bars": 200
+  },
+  "noise": {
+    "floorBefore": -31.5,
+    "floorAfter": -54.2,
+    "speechBefore": -21.9,
+    "speechAfter": -24.9
+  },
+  "tone": {
+    "voiceWin": -46.6,
+    "backWin": -43.6
+  },
+  "speechBand": {
+    "voiceWin": -24.4,
+    "backWin": -43.6
+  },
+  "copyStart": "10.9",
+  "repA": "Separation quality: medium. Centre -18.4 dB, sides -37.6 dB, left/right correlation 0.976. The centre and the sides differ clearly in level, so a rough separation is possible.",
+  "repB": "Separation quality: medium. Centre -18.4 dB, sides -37.6 dB, left/right correlation 0.976. The centre and the sides differ clearly in level, so a rough separation is possible.",
+  "repMono": "Separation quality: low. Centre -34.5 dB, sides -180 dB, left/right correlation 1. One part is nearly empty, so the voice and the music are not on separate sides of the stereo image; the separation is weak.",
+  "monoQuality": "low",
+  "heard": [
+    {
+      "lang": "enhanced-narration__en",
+      "similarity": 0.9,
+      "expected": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today and get a free whitening consultation.",
+      "heard": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today and get a free appointment consultation.",
+      "id": "enhanced-narration"
+    },
+    {
+      "lang": "voice-only__en",
+      "similarity": 1,
+      "expected": "Hi Sarah, welcome to Acme Dental.",
+      "heard": "Hi Sarah, welcome to Acme Dental.",
+      "id": "voice-only"
+    },
+    {
+      "lang": "music-only__en",
+      "similarity": 0.04,
+      "expected": "Hi Sarah, welcome to Acme Dental.",
+      "heard": "you",
+      "id": "music-only"
+    }
+  ]
+}

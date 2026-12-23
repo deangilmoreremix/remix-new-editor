@@ -29,9 +29,9 @@ const spoken = (generate) => generate.mock.calls.map((c) => c[0].text);
 describe('mode selector', () => {
   it('shows only the modes this editor can run (no dead buttons)', () => {
     const { el } = kit();
-    expect([...el.querySelectorAll('[data-mode]')].map((b) => b.dataset.mode)).toEqual(['add', 'speakers', 'bookends']);
+    expect([...el.querySelectorAll('[data-mode]')].map((b) => b.dataset.mode)).toEqual(['add', 'speakers', 'bookends', 'write']);
     const full = kit({ transcribeSource: () => ({ url: 'u' }), personalizeWords: () => {}, sceneLines: () => ({ scenes: [] }), persistAudio: async (b) => b, setOriginalVolume: () => {}, profileFacts: () => ({ facts: [] }) });
-    expect([...full.el.querySelectorAll('[data-mode]')].map((b) => b.dataset.mode)).toEqual(['add', 'replace', 'words', 'video', 'scenes', 'speakers', 'human', 'hybrid', 'bookends', 'website']);
+    expect([...full.el.querySelectorAll('[data-mode]')].map((b) => b.dataset.mode)).toEqual(['add', 'replace', 'words', 'video', 'scenes', 'speakers', 'human', 'hybrid', 'bookends', 'write', 'website']);
   });
   it('the add mode is the unchanged window: Text box, one line, Add', async () => {
     const { el, generate, add } = kit();

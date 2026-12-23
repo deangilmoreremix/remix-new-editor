@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "language": "ko",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.62
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.37,
+      "end": 1.59,
+      "text": "안녕하세요 안나 님",
+      "words": [
+        {
+          "text": "안녕하세요",
+          "start": 0.37,
+          "end": 0.73
+        },
+        {
+          "text": "안나",
+          "start": 0.73,
+          "end": 1.246
+        },
+        {
+          "text": "님",
+          "start": 1.246,
+          "end": 1.59
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 1.59,
+      "end": 3.69,
+      "text": "회의는 3 분 후에 시작됩니다",
+      "words": [
+        {
+          "text": "회의는",
+          "start": 1.59,
+          "end": 2.21
+        },
+        {
+          "text": "3",
+          "start": 2.21,
+          "end": 2.36
+        },
+        {
+          "text": "분",
+          "start": 2.36,
+          "end": 2.51
+        },
+        {
+          "text": "후에",
+          "start": 2.51,
+          "end": 2.77
+        },
+        {
+          "text": "시작됩니다",
+          "start": 2.77,
+          "end": 3.69
+        }
+      ]
+    },
+    {
+      "id": "speech-3",
+      "start": 3.69,
+      "end": 4.622,
+      "text": "준비되셨나요",
+      "words": [
+        {
+          "text": "준비되셨나요",
+          "start": 3.69,
+          "end": 4.622
+        }
+      ]
+    }
+  ]
+}

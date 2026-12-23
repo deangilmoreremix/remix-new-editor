@@ -20,9 +20,10 @@ import { planSpeechFit } from './speechFit.js';
 import { visualCues } from '../../../features/personalization/shared/personalization/localAI/alignment/alignNarration';
 import { resolveLineFor } from '../personalize/perContact.js';
 import { planBusinessCues } from './speechBusinessCues.js';
+import { createWriteUi } from './speechWriteUi.js';
 
 const PRON_KEY = 'remix.smartSpeech.pronunciations';
-const SEG_MODES = ['replace', 'video', 'scenes', 'speakers', 'bookends', 'website'];
+const SEG_MODES = ['replace', 'video', 'scenes', 'speakers', 'bookends', 'website', 'write'];
 const TEXT_MODES = ['add', 'hybrid'];
 const fmt = (s) => `${Number(s).toFixed(1)}s`;
 const safeHttp = (u) => { try { const x = new URL(String(u)); return x.protocol === 'https:' || x.protocol === 'http:' ? x.href : ''; } catch { return ''; } };
@@ -50,6 +51,7 @@ export function createModeController(api) {
   const pairs = () => [...parsePronunciations(globalPron), ...parsePronunciations(ui.pron)];
   const language = () => d.language || 'en';
   const limits = () => limitsFor(d.provider);
+  const writeUi = createWriteUi({ ui, esc, draw, language }, { makeSegment, version: (l) => version(l), seg: (id) => ui.segs.find((x) => x.id === id) });
 
   /** The lines the window will voice right now. In the text modes this is the one line in the Text box. */
   function lines() {
@@ -73,7 +75,12 @@ export function createModeController(api) {
     else if (id === 'speakers') ui.segs = [makeSegment({ speaker: 'Speaker 1' }), makeSegment({ speaker: 'Speaker 2' })];
     else if (id === 'bookends') ui.segs = bookendSegments();
     else if (id === 'website') loadFacts();
-    else ui.segs = [];
+    else if (id === 'dub' || id === 'multilingual') {
+      ui.segs = [];
+      const ok = id === 'dub' ? services.openDub?.() : services.openBatch?.();
+      ui.note = ok === false ? (id === 'dub' ? 'The Dub panel is not open in this window.' : 'Turn on "Batch personalized MP4 videos" in step 3 first; its panel then opens here.') : '';
+      if (ok !== false) { api.close?.(); return; }
+    } else ui.segs = [];
     draw();
   }
 
@@ -92,6 +99,33 @@ export function createModeController(api) {
     ui.typed = r.typed || {};
     ui.segs = [];
     rebuildWebsite(false);
+  }
+  /** Plays one name (the recipient's first name or the business name) as it will be spoken: resolved from the same details, with the pronunciation rules. */
+  async function hearName(token) {
+    if (ui.hearBusy || !token) return;
+    const written = resolver(`{{${token}}}`);
+    if (!written || /\{\{/.test(written)) { ui.hearNote = `There is no value for {{${token}}} yet, so there is nothing to play.`; ui.toolsOpen = true; draw(); return; }
+    ui.hearBusy = true; ui.hearNote = 'Preparing the name…'; ui.toolsOpen = true; draw();
+    try {
+      const spoken = toSpoken(written, { pronunciations: pairs(), language: language() });
+      const audio = await services.generate(requestFor(makeSegment({ text: written }), assertNoTokens(spoken, 'This name')), {});
+      ui.hearNote = `Playing “${written}” spoken as “${spoken}”.`;
+      ui.hearSpoken = spoken;
+      const a = new Audio(audio.url); a.play?.().catch(() => {});
+    } catch (e) { ui.hearNote = `The name could not be played: ${e instanceof Error ? e.message : String(e)}`; }
+    ui.hearBusy = false; ui.toolsOpen = true; draw();
+  }
+  /** The website's home page as a picture (the studio's existing site-shot service). It is a fact like any other: unticked until the person ticks it. */
+  async function siteShot() {
+    if (ui.shotBusy || !services.siteShot) return;
+    ui.shotBusy = true; ui.shotError = ''; draw();
+    try {
+      const r = await services.siteShot(ui.typed?.website);
+      const url = safeHttp(r?.imageUrl);
+      if (!url) throw new Error('The screenshot service did not return a picture.');
+      ui.facts = [...(ui.facts || []).filter((f) => f.kind !== 'screenshot'), { key: `screenshot:${url.slice(-24).replace(/[^a-z0-9]+/gi, '-')}`, kind: 'screenshot', name: 'Website screenshot', imageUrl: url, sourceUrl: safeHttp(r.pageUrl) || safeHttp(/^https?:/i.test(ui.typed?.website) ? ui.typed.website : `https://${ui.typed?.website}`), method: 'site-shot', phrase: 'our website' }];
+    } catch (e) { ui.shotError = e instanceof Error ? e.message : String(e); }
+    ui.shotBusy = false; draw();
   }
   function rebuildWebsite(record = true) {
     const keep = new Map(ui.segs.filter((s) => s.approved || s.origin === 'edited').map((s) => [s.gen?.args?.name || s.gen?.args?.text || s.kind, s]));
@@ -117,7 +151,7 @@ export function createModeController(api) {
   const stateBadge = (s) => (s.approved ? '<em class="speech-seg__badge is-ok">Approved</em>' : s.origin === 'generated' ? '<em class="speech-seg__badge">Written for you: check, then approve</em>' : s.origin === 'edited' ? '<em class="speech-seg__badge">Edited by you</em>' : '');
 
   /** Voice and language for one line (mixed-language speech: each line carries its own language + voice; "Same as the window" keeps the window's). */
-  const VOICE_MODES = ['scenes', 'video', 'bookends', 'replace', 'website'];
+  const VOICE_MODES = ['scenes', 'video', 'bookends', 'replace', 'website', 'write'];
   function segVoiceHtml(s) {
     if (!VOICE_MODES.includes(ui.mode)) return '';
     const L = s.language || d.language;
@@ -181,9 +215,10 @@ export function createModeController(api) {
 
   function factsHtml() {
     const facts = ui.facts || [];
-    if (!facts.length) return '<p class="speech-modal__empty">No website facts yet. Find a business in the Personalize window; what the website published (products, services, offers, reviews) appears here to approve.</p>';
-    const kinds = [['logo', 'Logo'], ['product', 'Products'], ['service', 'Services'], ['offer', 'Offers'], ['testimonial', 'Reviews'], ['cta', 'Calls to action']];
-    return `<div class="speech-facts" data-facts><p class="speech-modal__hint">Tick what may be said. Nothing is used until you tick it, and only facts with a page address. The website’s words are shown as plain text and are never treated as instructions.</p>
+    const shotBtn = services.siteShot && ui.typed?.website && !facts.some((f) => f.kind === 'screenshot') ? `<div class="speech-modal__row"><button type="button" class="speech-modal__ghost" data-act="site-shot"${ui.shotBusy ? ' disabled' : ''}>${ui.shotBusy ? 'Taking the screenshot…' : 'Take a screenshot of the website'}</button>${ui.shotError ? `<span class="speech-modal__note" data-shot-error>${esc(ui.shotError)}</span>` : ''}</div>` : '';
+    if (!facts.length) return `${shotBtn}<p class="speech-modal__empty">No website facts yet. Find a business in the Personalize window; what the website published (products, services, offers, reviews) appears here to approve.</p>`;
+    const kinds = [['logo', 'Logo'], ['screenshot', 'Website screenshot'], ['product', 'Products'], ['service', 'Services'], ['offer', 'Offers'], ['testimonial', 'Reviews'], ['cta', 'Calls to action']];
+    return `<div class="speech-facts" data-facts>${shotBtn}<p class="speech-modal__hint">Tick what may be said. Nothing is used until you tick it, and only facts with a page address. The website’s words are shown as plain text and are never treated as instructions.</p>
       ${kinds.map(([k, title]) => { const list = facts.filter((f) => f.kind === k); return list.length ? `<fieldset class="speech-facts__group"><legend>${title}</legend>${list.map((f) => {
         const problem = factProblem(f); const url = safeHttp(f.sourceUrl);
         const shown = sanitizeUntrusted(f.name || f.text, 120);
@@ -226,10 +261,12 @@ export function createModeController(api) {
   function panelHtml() {
     switch (ui.mode) {
       case 'replace': return replaceHtml() + (ui.segs.length ? segListHtml() : '');
-      case 'video': case 'scenes': return analyzeHtml() + llmHtml() + segListHtml(ui.sceneInfo?.source ? `<p class="speech-modal__hint">From ${esc(ui.sceneInfo.source)}. ${ui.mode === 'scenes' ? 'Each line starts where its scene starts.' : 'The lines play one after another.'} <button type="button" class="speech-modal__ghost" data-act="reload-scenes">Read the scenes again</button></p>` : '');
+      case 'video': case 'scenes': return analyzeHtml() + llmHtml() + segListHtml(ui.sceneInfo?.source ? `<p class="speech-modal__hint">From ${esc(ui.sceneInfo.source)}. ${ui.mode === 'scenes' ? 'Each line starts where its scene starts.' : 'The lines play one after another.'} <button type="button" class="speech-modal__ghost" data-act="reload-scenes">Read the scenes again</button></p>` : '') + writeUi.fitHtml();
       case 'speakers': return `<p class="speech-modal__hint">Give each line a speaker name and pick a voice for each speaker. Every line is voiced separately and they play one after another.</p>${segListHtml()}`;
       case 'bookends': return `<p class="speech-modal__hint">The introduction plays at the start and the closing ends the video. Use {{tokens}}; each needs a fallback line.</p>${segListHtml()}`;
       case 'website': return factsHtml() + segListHtml();
+      case 'write': return writeUi.html() + (ui.segs.length ? segListHtml() + writeUi.fitHtml() : '');
+      case 'dub': case 'multilingual': return ui.note ? `<p class="speech-modal__note" role="status">${esc(ui.note)}</p>` : '';
       case 'human': return humanHtml();
       default: return '';
     }
@@ -335,6 +372,9 @@ export function createModeController(api) {
       <div class="speech-tools__block"><h4>What will be said and shown</h4>
         <ul class="speech-tools__resolved">${resolvedRowsHtml()}</ul>
         <small>Spoken text has links, phone numbers and prices read out and your pronunciation rules applied. On-screen text keeps the written form. Both use the same details.</small></div>
+      <div class="speech-tools__block" data-name-preview><h4>Hear a name</h4>
+        <div class="speech-modal__row"><button type="button" class="speech-modal__ghost" data-act="hear-name" data-name-token="firstName"${ui.hearBusy ? ' disabled' : ''}>▶ Hear the first name</button><button type="button" class="speech-modal__ghost" data-act="hear-name" data-name-token="businessName"${ui.hearBusy ? ' disabled' : ''}>▶ Hear the business name</button></div>
+        <small data-hear-status>${esc(ui.hearNote || 'Plays just the name with your pronunciation rules applied, so you can check it before the whole line is voiced.')}</small></div>
       <label class="speech-modal__field speech-modal__field--text"><span>Pronunciation (one per line: Nguyen = win)</span>
         <textarea data-k="pron" rows="2" maxlength="1000">${esc(ui.pron)}</textarea></label>
       <div class="speech-modal__row"><button type="button" class="speech-modal__ghost" data-act="pron-save">Keep these for every line</button>${globalPron ? '<button type="button" class="speech-modal__ghost" data-act="pron-clear">Forget the saved ones</button>' : ''}</div>
@@ -456,6 +496,7 @@ export function createModeController(api) {
     const added = [];
     const warnings = [];
     const cueRows = [];
+    const takenLayers = []; // picture / text layers an earlier line of this Add already uses
     const lines = ui.segs.filter((s) => String(s.text).trim());
     for (let i = 0; i < lines.length; i++) {
       const seg = lines[i];
@@ -503,7 +544,8 @@ export function createModeController(api) {
       if (ui.mode === 'website' && services.cueLayers) {
         const keys = new Set((seg.provenance || []).map((p) => p.key).filter(Boolean));
         const cl = services.cueLayers();
-        const plan = planBusinessCues({ facts: (ui.facts || []).filter((f) => keys.has(f.key)), approved: [...keys].filter((k) => ui.approvedFacts.has(k)), typed: ui.typed || {}, layers: cl.layers, timing, language: language(), fps: cl.fps, trackStartSec: startSec, totalFrames: cl.totalFrames });
+        const plan = planBusinessCues({ facts: (ui.facts || []).filter((f) => keys.has(f.key)), approved: [...keys].filter((k) => ui.approvedFacts.has(k)), typed: ui.typed || {}, layers: cl.layers, takenLayers, timing, language: language(), fps: cl.fps, trackStartSec: startSec, totalFrames: 0 })  // the video length is checked once every line is added (the timeline may grow to hold them): see addCues;
+        for (const c of plan.cues) takenLayers.push(c.layerId);
         for (const c of plan.cues) cueRows.push({ planned: true, kind: c.kind, layerId: c.layerId, apply: c.apply, startFrame: c.startFrame, endFrame: c.endFrame, startSec: c.startSec, endSec: c.endSec, source: c.timingSource, provenance: c.provenance, alt: c.phrase });
         if (plan.skipped) warnings.push(plan.skipped);
         for (const r of plan.rejected) if (r.reason !== 'Not approved.') warnings.push(`${r.kind}: ${r.reason}`);
@@ -517,11 +559,19 @@ export function createModeController(api) {
       added.push({ startSec, duration: audio.duration });
       cursor = startSec + audio.duration + 0.15;
     }
+    if (cueRows.length && services.cueLayers) {
+      // the timeline may have grown to hold the lines: an open-ended cue lasts to the end of the video as it now is
+      const cl = services.cueLayers();
+      const fps = cl.fps > 0 ? cl.fps : 30;
+      const endFrame = Math.max(cl.totalFrames || 0, ...added.map((a) => Math.ceil((a.startSec + a.duration) * fps)));
+      for (const r of cueRows) if (r.planned && r.endFrame === undefined && endFrame > r.startFrame) { r.endFrame = endFrame; r.endSec = Number((endFrame / fps).toFixed(3)); }
+    }
     if (cueRows.length) {
       if (services.addCues) { const r = await services.addCues(cueRows); if (r?.note) warnings.push(r.note); } else warnings.push('This editor cannot place pictures at spoken words.');
     }
     if ((ui.mode === 'replace') && ui.replaceOriginal !== 'keep') services.setOriginalVolume?.(0);
     version('Added to the timeline');
+    services.afterAdd?.({ warnings });
     services.toast?.(`${added.length} line${added.length === 1 ? '' : 's'} added${warnings.length ? `. ${warnings.join(' ')}` : ''}`, warnings.length ? 'warning' : 'success');
     api.close();
   }
@@ -629,6 +679,7 @@ export function createModeController(api) {
 
   function onInput(e) {
     const t = e.target;
+    if (writeUi.onInput(t)) return true;
     const id = t.dataset?.segText;
     if (id) {
       const s = seg(id); if (!s) return true;
@@ -653,6 +704,7 @@ export function createModeController(api) {
 
   function onChange(e) {
     const t = e.target;
+    if (writeUi.onChange(t)) return true;
     if (t.dataset?.segApprove) { const s = seg(t.dataset.segApprove); if (s) { s.approved = t.checked; draw(); } return true; }
     if (t.dataset?.fact) { if (t.checked) ui.approvedFacts.add(t.dataset.fact); else ui.approvedFacts.delete(t.dataset.fact); rebuildWebsite(); draw(); return true; }
     if (t.dataset?.speakerVoice) { ui.speakerVoices[t.dataset.speakerVoice] = t.value; return true; }
@@ -701,12 +753,15 @@ export function createModeController(api) {
     }
     const act = t.closest('[data-act]')?.dataset.act;
     const id = t.closest('[data-act]')?.dataset.id;
+    if (writeUi.onClick(act, id)) return true;
     switch (act) {
       case 'seg-regen': { const s = seg(id); if (s) { version('Before writing again'); ui.segs = ui.segs.map((x) => (x.id === id ? regenerateSegment(x) : x)); version('Written again'); draw(); } return true; }
       case 'seg-regen-all': version('Before writing again'); ui.segs = regenerateUnapproved(ui.segs); version('Written again'); draw(); return true;
       case 'seg-approve-all': ui.segs.forEach((s) => { if (s.origin === 'generated' || s.text) s.approved = true; }); draw(); return true;
       case 'seg-remove': ui.segs = ui.segs.filter((s) => s.id !== id); draw(); return true;
       case 'seg-add': ui.segs.push(makeSegment({ speaker: ui.segs.at(-1)?.speaker || 'Speaker 1' })); draw(); return true;
+      case 'site-shot': siteShot(); return true;
+      case 'hear-name': hearName(t.closest('[data-name-token]')?.dataset.nameToken); return true;
       case 'llm-write': llmWrite(); return true;
       case 'llm-stop': ui.llm?.ctl?.abort(); return true;
       case 'reload-scenes': loadScenes(); draw(); return true;

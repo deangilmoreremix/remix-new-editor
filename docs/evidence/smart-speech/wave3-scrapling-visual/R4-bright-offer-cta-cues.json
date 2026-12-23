@@ -1,0 +1,1 @@
+[{"kind": "offer", "spoken": ["croissants", "current", "offer"], "show": ["croissants"], "startSec": 5.5, "region": [0.1, 0.45, 0.9, 0.75]}, {"kind": "cta", "spoken": ["Order", "bread"], "show": ["bread"], "startSec": 7.13, "region": [0.2, 0.72, 0.8, 0.9]}]

@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "language": "lv",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.55
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.17,
+      "end": 3.61,
+      "text": "Sveika Anna sapulce sākas pēc 3 minūtēm",
+      "words": [
+        {
+          "text": "Sveika",
+          "start": 0.17,
+          "end": 0.97
+        },
+        {
+          "text": "Anna",
+          "start": 0.97,
+          "end": 1.296
+        },
+        {
+          "text": "sapulce",
+          "start": 1.296,
+          "end": 1.818
+        },
+        {
+          "text": "sākas",
+          "start": 1.818,
+          "end": 2.209
+        },
+        {
+          "text": "pēc",
+          "start": 2.209,
+          "end": 2.47
+        },
+        {
+          "text": "3",
+          "start": 2.47,
+          "end": 2.87
+        },
+        {
+          "text": "minūtēm",
+          "start": 2.87,
+          "end": 3.61
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 3.61,
+      "end": 4.75,
+      "text": "Vai esi gatava",
+      "words": [
+        {
+          "text": "Vai",
+          "start": 3.61,
+          "end": 3.98
+        },
+        {
+          "text": "esi",
+          "start": 3.98,
+          "end": 4.35
+        },
+        {
+          "text": "gatava",
+          "start": 4.35,
+          "end": 4.75
+        }
+      ]
+    }
+  ]
+}

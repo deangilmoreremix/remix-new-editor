@@ -1,0 +1,53 @@
+{
+  "row": "Mandarin Chinese",
+  "language": "zh",
+  "provider": "local",
+  "voice": "zf_xiaobei",
+  "text": "你好，王明。今天下午3点，我们在北京火车站见面。",
+  "dispatched": {
+    "provider": "local",
+    "voice": "zf_xiaobei",
+    "language": "zh",
+    "mode": "wasm",
+    "at": 1797523055102
+  },
+  "generatedSec": 36.585,
+  "previewDurationSec": 6.615,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "你好 王 明",
+    "今天 下午 3 点 我们 在 北京",
+    "火车 站 见面"
+  ],
+  "cueCount": 3,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -22.1,
+    "maxDb": -4.9
+  },
+  "whisper": {
+    "heard": "你好王明,今天下午3點,我們在北京火車站見面。",
+    "similarity": 0.8,
+    "matrixSimilarity": 1
+  },
+  "ocr": {
+    "lang": "chi_sim",
+    "frames": {
+      "frame-0.png": "Your personalized video preview Select a video or image to preview your branding 你 好 王 明",
+      "frame-1.png": "Your personalized video preview Select a video or image to preview your branding 今天 下 午 3 点 我 们 在 北京",
+      "frame-2.png": "Your personalized video preview Select a video or image to preview your branding 火车 站 见面"
+    },
+    "letterRecall": 1
+  }
+}

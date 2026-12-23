@@ -1426,6 +1426,8 @@ export function normalizePreviewSettings(raw: unknown): PersonalizationPreviewSe
   const videoVolume = normalizeVideoVolume(raw.videoVolume)
   if (videoVolume !== undefined) out.videoVolume = videoVolume
   if (raw.videoMuted === true) out.videoMuted = true
+  const hold = raw.videoHold as { kind?: unknown; fromSec?: unknown } | undefined
+  if (hold && (hold.kind === 'freeze' || hold.kind === 'loop') && typeof hold.fromSec === 'number' && Number.isFinite(hold.fromSec) && hold.fromSec >= 0.1) out.videoHold = { kind: hold.kind, fromSec: Number(hold.fromSec.toFixed(3)) }
   for (const k of ['videoFadeIn', 'videoFadeOut'] as const) {
     const v = raw[k]
     if (typeof v === 'number' && Number.isFinite(v) && v > 0) out[k] = Math.min(10, v)

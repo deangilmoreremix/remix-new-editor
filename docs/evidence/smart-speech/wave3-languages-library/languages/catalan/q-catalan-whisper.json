@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "ca__ca",
+      "similarity": 1,
+      "expected": "Hola Àlex, aquest vídeo s'ha fet només per a tu i per a ABC Roofing.",
+      "heard": "Hola, Àlex, aquest vídeo s'ha fet només per a tu i per a ABC Roofing."
+    }
+  ]
+}

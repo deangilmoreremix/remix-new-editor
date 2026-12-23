@@ -1,0 +1,198 @@
+[
+  {
+    "t": "2026-12-17T15:24:36.044Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-17T15:24:37.748Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:24:38.750Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:24:40.751Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:24:43.089Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-17T15:24:43.199Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-17T15:24:43.253Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3224/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-17T15:24:43.497Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-17T15:24:44.752Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:24:45.115Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T15:24:50.281Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/514908537fb111c8dbbefadaefea9acb369001e6/bands.wav' violates the following Content Security "
+  },
+  {
+    "t": "2026-12-17T15:24:53.636Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/514908537fb111c8dbbefadaefea9acb369001e6/bands.wav' violates the following Content Security "
+  },
+  {
+    "t": "2026-12-17T15:24:58.025Z",
+    "k": "shaped compressor-45dB-12to1",
+    "v": {
+      "status": "Done.",
+      "notes": "Applied: compressor -45 dB, 12:1, makeup 0 dB"
+    }
+  },
+  {
+    "t": "2026-12-17T15:24:59.100Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/514908537fb111c8dbbefadaefea9acb369001e6/bands.wav' violates the following Content Security "
+  },
+  {
+    "t": "2026-12-17T15:25:02.156Z",
+    "k": "shaped pan-right-100",
+    "v": {
+      "status": "Done.",
+      "notes": "Applied: pan right 100%"
+    }
+  },
+  {
+    "t": "2026-12-17T15:25:03.240Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/514908537fb111c8dbbefadaefea9acb369001e6/bands.wav' violates the following Content Security "
+  },
+  {
+    "t": "2026-12-17T15:25:06.729Z",
+    "k": "shaped deesser-12dB",
+    "v": {
+      "status": "Done. De-esser turned the sibilance down by up to 12 dB.",
+      "notes": "Applied: de-esser at 6500 Hz, up to 12 dB"
+    }
+  },
+  {
+    "t": "2026-12-17T15:25:07.731Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T15:25:07.745Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-17T15:25:08.580Z",
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS ✕ Music \"bands.wav\": not silent. The audio is silent (level 0.0040). Replace the file. REMOVE THE TRACK ✕ Music \"bands.wav\": not silent. The audio is silent (level 0.0000). Replace the file. REMOVE THE TRACK I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "t": "2026-12-17T15:25:08.975Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-17T15:25:09.382Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3224/4bb7b768-0fb6-45c4-8ec5-ae3e00dedd68"
+  },
+  {
+    "t": "2026-12-17T15:25:09.680Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3224/08bd84c1-a797-4f37-ba38-6ab1268014e4"
+  },
+  {
+    "t": "2026-12-17T15:25:11.268Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T15:25:19.118Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3224/08bd84c1-a797-4f37-ba38-6ab1268014e4"
+  },
+  {
+    "t": "2026-12-17T15:25:19.139Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3224/4bb7b768-0fb6-45c4-8ec5-ae3e00dedd68"
+  },
+  {
+    "t": "2026-12-17T15:25:19.253Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 296828,
+      "renderSeconds": 10.278
+    }
+  },
+  {
+    "t": "2026-12-17T15:25:19.254Z",
+    "k": "exported",
+    "v": {
+      "file": "aud1b-sound-shaping.mp4",
+      "warning": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS ✕ Music \"bands.wav\": not silent. The audio is silent (level 0.0040). Replace the file. REMOVE THE TRACK ✕ Music \"bands.wav\": not silent. The audio is silent (level 0.0000). Replace the file. REMOVE THE TRACK I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY",
+      "renderSeconds": 10.278
+    }
+  },
+  {
+    "t": "2026-12-17T15:25:19.314Z",
+    "k": "probe",
+    "v": {
+      "v": "h264",
+      "a": "aac",
+      "dur": 6.250667
+    }
+  },
+  {
+    "t": "2026-12-17T15:25:21.001Z",
+    "k": "band levels per window (dB)",
+    "v": {
+      "reference": {
+        "100": -41.1,
+        "440": -41.1,
+        "1000": -41.1,
+        "3000": -41,
+        "9000": -41.1
+      },
+      "compressor-45dB-12to1": {
+        "100": -55.1,
+        "440": -55.1,
+        "1000": -55.1,
+        "3000": -55,
+        "9000": -55
+      },
+      "pan-right-100": {
+        "100": -44.2,
+        "440": -44.1,
+        "1000": -44.1,
+        "3000": -44.1,
+        "9000": -44.1
+      },
+      "deesser-12dB": {
+        "100": -41.2,
+        "440": -41.1,
+        "1000": -41.1,
+        "3000": -41.3,
+        "9000": -49.5
+      }
+    }
+  }
+]

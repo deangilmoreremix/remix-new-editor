@@ -1,0 +1,178 @@
+[
+  {
+    "t": "2026-12-17T15:23:53.438Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-17T15:23:55.327Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:23:56.327Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:23:58.329Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:24:00.578Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-17T15:24:00.709Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-17T15:24:00.770Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3224/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-17T15:24:01.020Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-17T15:24:02.330Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:24:02.624Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T15:24:06.523Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/514908537fb111c8dbbefadaefea9acb369001e6/bands.wav' violates the following Content Security "
+  },
+  {
+    "t": "2026-12-17T15:24:08.331Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/514908537fb111c8dbbefadaefea9acb369001e6/bands.wav' violates the following Content Security "
+  },
+  {
+    "t": "2026-12-17T15:24:12.793Z",
+    "k": "shaped highpass800-lowpass4000",
+    "v": {
+      "status": "Done.",
+      "notes": "Applied: high-pass 800 Hz; low-pass 4000 Hz"
+    }
+  },
+  {
+    "t": "2026-12-17T15:24:13.809Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/514908537fb111c8dbbefadaefea9acb369001e6/bands.wav' violates the following Content Security "
+  },
+  {
+    "t": "2026-12-17T15:24:16.497Z",
+    "k": "shaped eq-low-12-high+12",
+    "v": {
+      "status": "Done.",
+      "notes": "Applied: EQ low -12 / mid 0 / high 12 dB"
+    }
+  },
+  {
+    "t": "2026-12-17T15:24:17.578Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T15:24:17.597Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-17T15:24:18.365Z",
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "t": "2026-12-17T15:24:18.742Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-17T15:24:19.090Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3224/27963d7d-6bd1-4829-a013-b355d0054a7c"
+  },
+  {
+    "t": "2026-12-17T15:24:19.436Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3224/40552b6e-fc11-47b1-b2c8-dc8c0a6797cb"
+  },
+  {
+    "t": "2026-12-17T15:24:20.959Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T15:24:27.044Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3224/40552b6e-fc11-47b1-b2c8-dc8c0a6797cb"
+  },
+  {
+    "t": "2026-12-17T15:24:27.082Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3224/27963d7d-6bd1-4829-a013-b355d0054a7c"
+  },
+  {
+    "t": "2026-12-17T15:24:27.172Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 276188,
+      "renderSeconds": 8.429
+    }
+  },
+  {
+    "t": "2026-12-17T15:24:27.172Z",
+    "k": "exported",
+    "v": {
+      "file": "aud1a-sound-shaping.mp4",
+      "warning": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY",
+      "renderSeconds": 8.429
+    }
+  },
+  {
+    "t": "2026-12-17T15:24:27.238Z",
+    "k": "probe",
+    "v": {
+      "v": "h264",
+      "a": "aac",
+      "dur": 5.013333
+    }
+  },
+  {
+    "t": "2026-12-17T15:24:28.525Z",
+    "k": "band levels per window (dB)",
+    "v": {
+      "reference": {
+        "100": -41.1,
+        "440": -41.1,
+        "1000": -41.1,
+        "3000": -41,
+        "9000": -41.1
+      },
+      "highpass800-lowpass4000": {
+        "100": -67.4,
+        "440": -50,
+        "1000": -39.1,
+        "3000": -39.1,
+        "9000": -55.9
+      },
+      "eq-low-12-high+12": {
+        "100": -50.6,
+        "440": -41.3,
+        "1000": -41.1,
+        "3000": -40.3,
+        "9000": -30.9
+      }
+    }
+  }
+]

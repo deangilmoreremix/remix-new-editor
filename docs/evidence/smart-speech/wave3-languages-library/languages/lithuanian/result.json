@@ -1,0 +1,51 @@
+{
+  "row": "Lithuanian",
+  "language": "lt",
+  "provider": "multi",
+  "voice": "M5",
+  "text": "Sveika, Anna, susitikimas prasideda po 3 minučių. Ar esi pasiruošusi?",
+  "dispatched": {
+    "provider": "multi",
+    "voice": "M5",
+    "language": "lt",
+    "mode": "wasm",
+    "at": 1797516139428
+  },
+  "generatedSec": 12.203,
+  "previewDurationSec": 7.336576,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Sveika Anna susitikimas prasideda po 3 minučių",
+    "Ar esi pasiruošusi"
+  ],
+  "cueCount": 2,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -26.5,
+    "maxDb": -9.7
+  },
+  "whisper": {
+    "heard": "Sveika Anna susitikimas prasideda po 30 minučių. Ariesipas yrašusi.",
+    "similarity": 0.91,
+    "matrixSimilarity": null
+  },
+  "ocr": {
+    "lang": "lit",
+    "frames": {
+      "frame-0.png": "Your personalized video preview SVEIKA ANNA SUSITIKIMAS PRASIDEDA PO 3 MINUCIŲ",
+      "frame-1.png": "Your personalized video preview Select a video or image to preview your branding AR ESI PASIRUOSUSI"
+    },
+    "letterRecall": 1
+  }
+}

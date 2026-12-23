@@ -86,7 +86,7 @@ describe('untrusted website text', () => {
 
 describe('modes', () => {
   it('hides a mode when the host cannot run it', () => {
-    expect(availableModes({}).map((m) => m.id)).toEqual(['add', 'speakers', 'bookends']);
+    expect(availableModes({}).map((m) => m.id)).toEqual(['add', 'speakers', 'bookends', 'write']);
     const all = Object.fromEntries(MODES.flatMap((m) => m.needs).map((n) => [n, () => {}]));
     expect(availableModes(all)).toHaveLength(MODES.length);
   });

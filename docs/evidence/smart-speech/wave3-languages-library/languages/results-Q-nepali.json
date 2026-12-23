@@ -1,0 +1,51 @@
+{
+  "row": "Nepali",
+  "language": "ne",
+  "provider": "piper",
+  "voice": "ne_NP-google-medium",
+  "text": "नमस्ते एलेक्स, यो भिडियो तपाईंको लागि मात्र बनाइएको हो।",
+  "dispatched": {
+    "provider": "piper",
+    "voice": "ne_NP-google-medium",
+    "language": "ne",
+    "mode": "wasm",
+    "at": 1797504441005
+  },
+  "generatedSec": 7.754,
+  "previewDurationSec": 4.330522,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "नमस्ते एलेक्स यो भिडियो तपाईंको लागि मात्र",
+    "बनाइएको हो"
+  ],
+  "cueCount": 2,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -24.9,
+    "maxDb": -7
+  },
+  "whisper": {
+    "heard": "नमस्ते एलेक्सर यो भीटियो तपाएंको लागी मात्र बनाये को हो",
+    "similarity": 0.81,
+    "matrixSimilarity": 0.81
+  },
+  "ocr": {
+    "lang": "nep",
+    "frames": {
+      "frame-0.png": "०िपा 9९750151260 ४10९० 0766 5616-[9 ४060 01 1115 ९ 10 016४16%४/ ४0५ 6/800109 नमस्ते एलेक्स यो भिडियो तपाईँको लागि मात्र",
+      "frame-1.png": "३/%71:1-10-1%111[-7-7०8/[%[-1%/:17-)/[-) 5616-[9 ४060 01 1115 ९ 10 016४16%४/ ४0५ 6/800109 बनाइएको हो"
+    },
+    "letterRecall": 1
+  }
+}
