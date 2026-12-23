@@ -3,12 +3,13 @@
 // SmartVideo host layer: one delegated tooltip for the whole app, shown on pointer hover and keyboard focus. Upstream files are
 // not touched: controls are recognised by their address or name (tipText.ts), so an upstream change only loses a tip, never breaks a page.
 import { useEffect, useId, useState } from "react";
-import { tipFor } from "./tipText";
+import { featureFor, FEATURES, type Feature } from "./featureTips";
+import { LINK_TIPS, tipFor } from "./tipText";
 
 const DELAY_MS = 450;
-const WIDTH = 260;
+const WIDTH = 300;
 
-type Tip = { text: string; top: number; left: number };
+type Tip = { text: string; feature?: Feature; top: number; left: number };
 
 /** The name of the button that opened a menu, which the menu points at with aria-labelledby. */
 function menuName(menu: Element | null): string {
@@ -32,6 +33,7 @@ export function HelpTips() {
     const show = (event: Event) => {
       const el = event.target instanceof Element ? event.target.closest("a[href], button, input, select, textarea, [role='button'], [role='tab'], [role='combobox'], [role='switch'], [role='radio'], [role='checkbox'], [role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']") : null;
       if (el === current) return;
+      if (el?.getAttribute("aria-label") === "About this page") return hide();
       hide();
       if (!el || el.getAttribute("title")) return; // the browser already shows that one
       const field = el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement;
@@ -42,6 +44,9 @@ export function HelpTips() {
         role: el.getAttribute("role") || el.tagName.toLowerCase(), row: Boolean(el.closest("tbody, [role='row']")),
         menu: menuName(el.closest("[role='menu']")) });
       if (!text) return;
+      // A menu entry for a whole feature also says how to use it and what it needs.
+      const path = el.getAttribute("href")?.split(/[?#]/)[0] ?? "";
+      const feature = Object.hasOwn(FEATURES, path) ? FEATURES[path] : undefined;
       current = el;
       timer = window.setTimeout(() => {
         const r = el.getBoundingClientRect();
@@ -52,9 +57,9 @@ export function HelpTips() {
         const aside = r.right + 10 + WIDTH < window.innerWidth ? r.right + 10 : Math.max(8, r.left - WIDTH - 10);
         const left = beside ? r.right + 10 : inMenu ? aside : Math.max(8, Math.min(r.left, window.innerWidth - WIDTH - 8));
         const below = r.bottom + 8;
-        const top = beside || inMenu ? Math.min(r.top, window.innerHeight - 90) : below + 90 > window.innerHeight ? r.top - 70 : below;
+        const top = beside || inMenu ? Math.min(r.top, window.innerHeight - (feature ? 200 : 90)) : below + 90 > window.innerHeight ? r.top - 70 : below;
         el.setAttribute("aria-describedby", id);
-        setTip({ text, top, left });
+        setTip({ text, feature, top, left });
       }, DELAY_MS);
     };
     const leave = (event: PointerEvent) => {
@@ -81,15 +86,59 @@ export function HelpTips() {
     };
   }, [id]);
 
-  if (!tip) return null;
+  // "About this page": the same explanation for whatever screen is open, on hover, focus or click.
+  const [about, setAbout] = useState<ReturnType<typeof featureFor>>(null);
+  const openAbout = () => setAbout(featureFor(window.location.pathname));
+  const closeAbout = () => setAbout(null);
+
   return (
+    <>
+      <button
+        type="button"
+        aria-label="About this page"
+        aria-expanded={about !== null}
+        onPointerEnter={openAbout}
+        onPointerLeave={closeAbout}
+        onFocus={openAbout}
+        onBlur={closeAbout}
+        onClick={openAbout}
+        className="fixed bottom-20 right-4 z-[9998] size-9 rounded-full border border-stroke-soft-200 bg-bg-white-0 text-label-md text-text-strong-950 shadow-lg"
+      >
+        ?
+      </button>
+      {about && (
+        <div role="tooltip" style={{ maxWidth: WIDTH }} className="pointer-events-none fixed bottom-32 right-4 z-[9999] rounded-lg border border-stroke-soft-200 bg-bg-white-0 px-3 py-2 text-paragraph-xs text-text-strong-950 shadow-lg">
+          <Explain text={LINK_TIPS[about.href]} feature={about} />
+        </div>
+      )}
+      {tip && (
     <div
       id={id}
       role="tooltip"
       style={{ top: tip.top, left: tip.left, maxWidth: WIDTH }}
       className="pointer-events-none fixed z-[9999] rounded-lg border border-stroke-soft-200 bg-bg-white-0 px-3 py-2 text-paragraph-xs text-text-strong-950 shadow-lg"
     >
-      {tip.text}
+      <Explain text={tip.text} feature={tip.feature} />
     </div>
+      )}
+    </>
+  );
+}
+
+function Explain({ text, feature }: { text: string; feature?: Feature }) {
+  if (!feature) return <>{text}</>;
+  return (
+    <>
+      <p className="text-label-xs">{feature.name}</p>
+      <p>{text}</p>
+      <p className="mt-1">
+        <b>How to use:</b> {feature.use}
+      </p>
+      {feature.needs && (
+        <p className="mt-1">
+          <b>You need:</b> {feature.needs}
+        </p>
+      )}
+    </>
   );
 }

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { allLinks } from "../src/components/nav/navConfig";
 import { SETTINGS_NAV } from "../src/components/settings/settingsNav";
+import { featureFor, FEATURES } from "./overlay/src/components/help/featureTips";
 import { BUTTON_TIPS, LINK_TIPS, tipFor } from "./overlay/src/components/help/tipText";
 
 describe("tooltips", () => {
@@ -31,5 +32,19 @@ describe("tooltip labels", () => {
   });
   test("every entry can actually be matched", () => {
     expect(Object.entries(BUTTON_TIPS).filter(([name, tip]) => tipFor({ name }) !== tip).map(([name]) => name)).toEqual([]);
+  });
+});
+
+describe("feature explanations", () => {
+  test("every side menu and Settings page has one", () => {
+    const settings = SETTINGS_NAV.flatMap((s) => s.items.flatMap((i) => ("children" in i && i.children ? i.children : [i])));
+    const missing = [...allLinks(), ...settings].map((l) => l.href).filter((href) => !FEATURES[href]);
+    expect(missing).toEqual([]);
+  });
+  test("a page below a feature is explained by it", () => {
+    expect(featureFor("/outreach/campaigns/new")?.name).toBe("Email campaigns");
+    expect(featureFor("/settings")?.name).toBe("General settings");
+    expect(featureFor("/outreach/tasks")?.name).toBe("Tasks");
+    expect(featureFor("/nowhere")).toBeNull();
   });
 });

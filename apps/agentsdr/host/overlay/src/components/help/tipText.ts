@@ -10,6 +10,7 @@ export const LINK_TIPS: Record<string, string> = {
   "/crm/sequences": "Timed follow-up steps for each stage. A sequence stops when the lead replies.",
   "/outreach/campaigns": "Multi-step email campaigns: write the steps, pick leads and mailboxes, then start.",
   "/outreach/inbox": "Replies from every connected mailbox, sorted by meaning, with a drafted answer to edit.",
+  "/outreach/tasks": "Your to-dos on leads, with their due dates.",
   "/linkedin/campaigns": "Connection requests and messages sent as a sequence from your LinkedIn account.",
   "/linkedin/messages": "Your LinkedIn conversations.",
   "/linkedin/search": "Search LinkedIn for people and add them to your leads.",
