@@ -72,3 +72,21 @@ Merged from the "NOT done" lists of every `slice-*.md` (typo, avcap, fx, motion,
 ## Licensing decision (recorded by the owner)
 
 The owner states that the company is a one-person company and holds the correct Remotion licence for this use, so no licence blocker is open and no code change was made. The code reads the key from `VITE_REMOTION_LICENSE_KEY` in 7 export paths (INV-005, INV-006); `browserExport.ts` (video-agent-studio) and the export runner hard-code free-license. **Still open (not code):** the web renderer sends a fire-and-forget usage event to `www.remotion.pro` that includes the visitor's IP address, and the **privacy policy does not yet mention `www.remotion.pro`**. The licence terms themselves were not reviewed in this folder.
+
+## Round 5 (slices final1, final2, final3 and the OpenHiggsBolt parity port)
+
+Fixed, with the evidence in the slice reports (`slice-final1.md`, `slice-final2.md`, `slice-final3.md`):
+- Live preview audio ramps trailed the sound by about 0.11 s; gain now follows the audio clock (worst ramp error 0.167 to 0.037). Still not listened to by a person.
+- True text stroke now covers mixed-direction text; gradient text with character stagger works in preview and export (row layouts).
+- Simple Mode report-only collisions were false positives from the opaque end card; the detector skips it, and real layers get joint moves and shrink-then-move corrections with preview and undo.
+- Designs: SVG pictures are rasterised at 3072 px (rve-ken-burns 1.25 to 0.22, rve-zoom-pulse 1.09 to 0.19, rve-image-comparison-slider 1.07 to 0.63); rve-rotating-carousel 1.16 to 0.29 (the renderer ignores z-index, so an export-only back-to-front paint order is used).
+- Library animations: 578 PASS / 85 WEAK / 2 FAIL of 665 (was 558 / 100 / 7). Only the 107 earlier non-pass ids and 20 random pass ids were re-swept.
+- New Look > Stylize (RGB split, scanlines, pixelate) through `@remotion/effects`, verified preview against export.
+
+Still open:
+- shatter-reveal (1.09%) and scene-shatter-reveal (1.27%) differ only by glyph anti-aliasing; not fixed. The `logo-blur-reveal` fix is still empirical (isolated probes show no extra factor).
+- Library: `mg:17a91a44` (blank export) and `mg:c8675840` (tainted canvas) fail; 85 items are weak; two heavy mg items take more than 400 s here.
+- Mixed-direction text combined with stagger or justified still uses the old outline ring.
+- Simple Mode: the cross-fade while the end card is below 90% opaque is not corrected; Apply-all inside the severe-issue warning closes it even when an unfixable severe issue remains.
+- Firefox, WebKit and Safari were not run for these slices; nobody has listened to the audio.
+- OpenHiggsBolt: 279 files still differ from remix-new-editor. The remix-only ones depend on gated, AI or network features and were left out on purpose. Its Next.js build is unverified because the `ai-agent` submodule cannot be fetched from this sandbox.

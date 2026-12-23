@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-17",
+ "generated": "2026-12-22",
  "remotionVersion": "4.0.540",
  "statuses": [
   "NOT_STARTED",
@@ -1026,7 +1026,7 @@
    "testFile": "src/features/personalization/shared/personalization/preview/__tests__/textTypography.test.ts",
    "testResult": "pass (npx vitest run src/features/personalization, this branch)",
    "visualEvidence": "docs/remotion-upgrade/evidence/typography/png/gradient-export.png",
-   "remainingLimitations": "Outline on gradient text is now supported (true SVG stroke, TYP-011; ring only for mixed-direction text; gradient fill with character stagger has a pre-existing live-preview bug, TYP-014). Shadow on gradient text is a drop-shadow filter.",
+   "remainingLimitations": "Outline on gradient text is a true SVG stroke (TYP-011). Gradient fill with character stagger is fixed in preview and export (slice final1; row layouts only). Shadow on gradient text is a drop-shadow filter.",
    "slice": "typo"
   },
   {
@@ -1285,8 +1285,8 @@
    "browserCompatibility": "",
    "testFile": "src/features/personalization/shared/personalization/preview/__tests__/outlineStroke.test.ts; src/features/personalization/shared/personalization/preview/__tests__/outlineUnderlay.test.tsx",
    "testResult": "pass (outlineStroke 22 unit tests). Real Chromium live Remotion Player vs exported frame (stroke2check.mjs, stroke2-verify.py): 64 of 64 checks over word-slide-up, word-fade, stagger char/word/line, RTL Arabic and Hebrew (static, word, char), justified (Latin, Arabic), CTA (Latin, shadow, Arabic) at frames 5 and 90; e.g. word-slide-up@90 blurred MAD 0.58, stroke 6.5 px p95 6.71. Thresholds are mine: blurred MAD <= 1.0, text region MAD <= 6, stroke p95 within 1.5 px of the radius, spikes <= 12, holes < 2%.",
-   "visualEvidence": "docs/remotion-upgrade/evidence/text4/stroke/verify.txt; docs/remotion-upgrade/evidence/text4/stroke/report.json; docs/remotion-upgrade/evidence/text4/stroke/preview-vs-export-sheet.png",
-   "remainingLimitations": "Mixed-direction text (Latin inside Arabic) still uses the old ring of hard text-shadows. The ring also stays as fallback for old paths; saved projects load unchanged. Gradient fill with character stagger is broken in the live preview even with no outline (only the first unit box paints): pre-existing, not caused by this work, not fixed; those cases were excluded from the checks. One drop-shadow filter sits on the underlay host (per-unit filters made the exporter drop later characters). Chromium only; Firefox and WebKit not run.",
+   "visualEvidence": "docs/remotion-upgrade/evidence/text4/stroke/verify.txt; docs/remotion-upgrade/evidence/text4/stroke/report.json; docs/remotion-upgrade/evidence/text4/stroke/preview-vs-export-sheet.png; docs/remotion-upgrade/evidence/final1/mixed/preview-vs-export-sheet.png; docs/remotion-upgrade/evidence/final1/gradstagger/preview-vs-export-sheet.png",
+   "remainingLimitations": "Mixed-direction text (Latin inside Arabic) now gets the true stroke too (bidi single text, per-word tspans; 18 of 19 checks pass, one mixed-gradient thickness check fails like the non-mixed path). Mixed-direction text combined with stagger or justified still uses the old ring. Gradient fill with character stagger is fixed (per-unit inner gradient), which also fixed a pre-existing export bug where units drew at full opacity; row layouts only. Chromium only; Firefox and WebKit not run.",
    "slice": "text4"
   },
   {
@@ -2239,8 +2239,8 @@
    "browserCompatibility": "",
    "testFile": "src/features/personalization/shared/personalization/preview/placement/__tests__/designCollision.test.ts; src/features/personalization/shared/personalization/preview/placement/__tests__/designCollisionFix.test.ts",
    "testResult": "pass (slice report; whole-folder run recorded in test-run.json); 8 new unit tests; Chromium: 12 production designs at frame 45, headline hidden or at the top 0 collisions in 24 cases, headline mid-frame 7 of 12 designs flagged; slice text4: findStage fix (it took a button outside the stage, so design collisions were never measured after a design was added) and designCollisionFix; real modal, real mouse (text4-simple.mjs): 14 of 14 steps OK, headline overlap 40% -> 0 at four sampled times after \"Move it\" (44.9 px up), Undo restores it, \"Keep my placement\" leaves it; placement suite 120 of 120",
-   "visualEvidence": "docs/remotion-upgrade/evidence/exportui/design-collision-chromium.json; docs/remotion-upgrade/evidence/text4/simple/text4-simple-short.json; docs/remotion-upgrade/evidence/text4/simple/8-preview-of-move.png; docs/remotion-upgrade/evidence/text4/simple/9-after-panel.png",
-   "remainingLimitations": "Design collisions are now correctable through \"Apply all safe corrections\" with a preview (grey design, red now, green after), \"Move it\" / \"Keep my placement\" and one-step Undo; a layer placed by hand is never moved silently, locked layers never. Smallest shift only (2.5% frame margin, 1.2% gap, cost cap 0.5 of the diagonal). Two other collisions in that scenario stay report-only (fixable: false): the offer text over a picture and the website text over a design bullet, because no clearing position exists inside the margin and cost cap. Only frames the preview has shown are seen. Chromium only; 12 designs in the earlier detector run, one scripted scenario for the fix.",
+   "visualEvidence": "docs/remotion-upgrade/evidence/exportui/design-collision-chromium.json; docs/remotion-upgrade/evidence/text4/simple/text4-simple-short.json; docs/remotion-upgrade/evidence/text4/simple/8-preview-of-move.png; docs/remotion-upgrade/evidence/text4/simple/9-after-panel.png; docs/remotion-upgrade/evidence/final3/export-frames-sheet.png; docs/remotion-upgrade/evidence/final3/G2-preview-picture-move.png",
+   "remainingLimitations": "Cause of the earlier report-only collisions: the opaque end card is not a layer and the detector measured design text under it; it now skips the card and what is under it once the card is 90% opaque. Real layers: joint moves for several colliding layers, shrink to 88/76/64% then move, pictures movable; hand-placed layers get a preview and one-step undo; locked layers untouched. Not corrected: the cross-fade while the card is below 90% opaque. Chromium only.",
    "slice": "text4"
   },
   {
@@ -2396,7 +2396,7 @@
    "testFile": "src/features/personalization/shared/personalization/preview/__tests__/libraryAnimations.test.ts; src/lib/editor/remotion/hyperframes/__tests__/renderCompat.test.js; src/lib/editor/remotion/hyperframes/__tests__/viewportUnits.test.js",
    "testResult": "pass (slice report; whole-folder run recorded in test-run.json); real Chromium sweep through the production export path (harness/libanim.mjs): 145 PASS, 1 WEAK, 1 FAIL of 147; slice libanim re-sweep through exportPersonalizedVideo, 3 s 1080p, frames at 0.8/1.6/2.4 s vs the production LibraryAnimationsLayer preview: HyperFrames 111 pass / 36 weak / 0 fail of 147; camcorder-hud PASS (export 4569 vs preview 4202 changed px, parity 1), starfield PASS (0 stars inside the clearance circle, parity 0.963)",
    "visualEvidence": "docs/remotion-upgrade/evidence/ui3/library-animations/sweep-147-log.txt; docs/remotion-upgrade/evidence/ui3/library-animations/decoded-frames-sheet.png; docs/remotion-upgrade/evidence/ui3/library-animations/asset-fix-6-report.json; docs/remotion-upgrade/evidence/ui3/library-animations/sweep-part3-report.json; docs/remotion-upgrade/LIBRARY_ANIMATION_VERIFICATION.md; docs/remotion-upgrade/LIBRARY_ANIMATION_VERIFICATION.json",
-   "remainingLimitations": "camcorder-hud fixed: vmin/vw/vh sizes resolved to 0 in the 1x1 px export runner iframe; our wrapper (BlockClip viewportUnitsToPx) converts them to px, vendored upstream untouched. starfield fixed: the radial centre-clearance mask is baked to a PNG in the render-only compat layer (renderCompat.js); remaining: 1 px stars become two half-intensity pixels (about 70% of the preview brightness). 36 of the 147 HyperFrames items are still WEAK (handwriting hw-* and map blocks differ, others not diagnosed) and are marked \"Check the downloaded video\" on their card. HyperFrames visibility:hidden is not compensated. Preview side is a harness mount of the production layer (Google Fonts blocked), parity measured on frames, not live playback. One animation at a time over a flat clip, not each item own interactions. 9 missing pinned asset files were vendored with git add -f (hashes matched).",
+   "remainingLimitations": "Latest sweep of 665 ids: 578 PASS, 85 WEAK, 2 FAIL (mg:17a91a44 blank export, cause not found; mg:c8675840 tainted canvas). Only the 107 earlier non-pass ids plus 20 random pass ids were re-swept after the compat changes; the other 538 pass ids were not. Two heavy mg items export correctly but take 469 s and 547 s for 3 s here and are marked weak. The UI marks each item from src/data/libraryAnimationVerification.json. Chromium only.",
    "slice": "libanim"
   },
   {
@@ -2971,6 +2971,32 @@
    "visualEvidence": "docs/remotion-upgrade/evidence/layers/layers-static-grain.png; docs/remotion-upgrade/evidence/layers/layers-static-lightleak.png; docs/remotion-upgrade/evidence/layers/layers-static-plain.png",
    "remainingLimitations": "Was IMPLEMENTED (no test). The unit test mocks the Player; the pixels were measured in the harness page only, not the full app shell.",
    "slice": "designs3"
+  },
+  {
+   "featureId": "FX-STYLIZE",
+   "featureName": "Look > Stylize (RGB split, scanlines, pixelate) via official @remotion/effects",
+   "phase": 10,
+   "remotionPackage": "@remotion/effects",
+   "remotionApi": "chromaticAberration, scanlines, pixelate",
+   "installedVersion": "4.0.540",
+   "previousStatus": "missing",
+   "currentStatus": "EXPORT_VERIFIED",
+   "repository": "remix-new-editor",
+   "sourceFile": "src/features/personalization/shared/personalization/preview/lookStyleEffects.ts",
+   "functionOrComponent": "OutlineStrokeUnderlay per word/character, RTL rows, CTA rows; MotionText, PersonalizationComposition, OverlayEditor",
+   "uiEntryPoint": "",
+   "savedProjectSetting": "",
+   "simpleMode": "",
+   "advancedMode": "",
+   "previewIntegration": "",
+   "exportIntegration": "",
+   "batchIntegration": "",
+   "browserCompatibility": "",
+   "testFile": "src/features/personalization/shared/personalization/preview/__tests__/lookStylize.test.ts",
+   "testResult": "pass (outlineStroke 22 unit tests). Real Chromium live Remotion Player vs exported frame (stroke2check.mjs, stroke2-verify.py): 64 of 64 checks over word-slide-up, word-fade, stagger char/word/line, RTL Arabic and Hebrew (static, word, char), justified (Latin, Arabic), CTA (Latin, shadow, Arabic) at frames 5 and 90; e.g. word-slide-up@90 blurred MAD 0.58, stroke 6.5 px p95 6.71. Thresholds are mine: blurred MAD <= 1.0, text region MAD <= 6, stroke p95 within 1.5 px of the radius, spikes <= 12, holes < 2%.",
+   "visualEvidence": "docs/remotion-upgrade/evidence/final1/effects/video-stylize-preview-vs-export.png; docs/remotion-upgrade/evidence/final1/effects/probes-preview-vs-export.png; docs/remotion-upgrade/evidence/final1/effects/probes-metrics.json",
+   "remainingLimitations": "Optional saved field; UI, preview and export. Poster blurred parity 0.15 to 0.31; real MP4 footage frame parity 1.29 to 1.94 (floor 1.02). Not applied on cutout or focus backdrops or the still editor. cornerPin, tile, duotone, halftone, gridlines and starburst were probed and documented as not worth wiring. Chromium only.",
+   "slice": "final1"
   },
   {
    "featureId": "SHP-001",
@@ -3834,10 +3860,10 @@
    "exportIntegration": "",
    "batchIntegration": "",
    "browserCompatibility": "",
-   "testFile": "src/features/personalization/shared/personalization/preview/__tests__/loopVolumeCurve.test.tsx",
+   "testFile": "src/features/personalization/shared/personalization/preview/__tests__/loopVolumeCurve.test.tsx; src/features/personalization/shared/personalization/preview/__tests__/audioClock.test.ts",
    "testResult": "pass (loopVolumeCurve unit test). Chromium 158 headed in Xvfb, PulseAudio null sink recorded with parec, real mouse click on Play: music vs gain curve over 98 windows max error 0.167, RMSE 0.026, correlation 0.980 (full scale 0.4); plateau 0.400, duck depth 0.300, recovery 1.000 exact",
-   "visualEvidence": "docs/remotion-upgrade/evidence/browsers/live-audio/analysis.json; docs/remotion-upgrade/evidence/browsers/live-audio/live-recording.wav; docs/remotion-upgrade/evidence/browsers/live-audio/spec.json",
-   "remainingLimitations": "Nobody listened: the evidence is a numeric analysis of a recording of a virtual sink. The live Player gain ramps arrive about 0.1 s (3 frames) late (release ramp 0.169 measured vs 0.237 expected; max error 0.167); the cause was not investigated. No real audio device or speakers; live playback audio was not recorded in Firefox or WebKit (only their exports were analysed).",
+   "visualEvidence": "docs/remotion-upgrade/evidence/browsers/live-audio/analysis.json; docs/remotion-upgrade/evidence/browsers/live-audio/live-recording.wav; docs/remotion-upgrade/evidence/browsers/live-audio/spec.json; docs/remotion-upgrade/evidence/final1/audio/relative-timing.txt; docs/remotion-upgrade/evidence/final1/audio/gains.json",
+   "remainingLimitations": "Nobody listened: the evidence is a numeric analysis of a recording of a virtual sink. Live Player gain ramps trailed the sound by about 0.11 s because gain was evaluated from the frame clock, not the audio clock; preview/audioClock.ts now drives it from the audio clock (worst ramp error 0.167 to 0.033/0.037; export 0.021; best clock shift 0.11 to 0.02 s; voiceover spacing 1.10 s as expected). A separate 0.11 s music dropout at the voiceover mount (Remotion buffering) is not seen in the after-runs but its cause was not isolated. No real audio device or speakers.",
    "slice": "browsers"
   },
   {
