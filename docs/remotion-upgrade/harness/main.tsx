@@ -70,7 +70,7 @@ w.__mount = (c: Case) => new Promise<void>((resolve) => {
   const el = document.createElement('div'); document.getElementById('root')!.appendChild(el)
   const frame = frameOf(c, s)
   createRoot(el).render(
-    <Player component={PersonalizationComposition as never} inputProps={props as never} compositionWidth={s.width} compositionHeight={s.height} fps={s.fps} durationInFrames={totalDurationInFrames(s)} initialFrame={frame} style={{ width: 960, aspectRatio: `${s.width}/${s.height}` }} controls={false} acknowledgeRemotionLicense />,
+    <Player component={PersonalizationComposition as never} inputProps={props as never} compositionWidth={s.width} compositionHeight={s.height} fps={s.fps} durationInFrames={totalDurationInFrames(s)} initialFrame={frame} style={{ width: (c as { playerWidth?: number }).playerWidth ?? 960, aspectRatio: `${s.width}/${s.height}` }} controls={false} acknowledgeRemotionLicense />,
   )
   setTimeout(resolve, 1500)
 })

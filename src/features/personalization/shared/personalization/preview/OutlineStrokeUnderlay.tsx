@@ -19,6 +19,7 @@
  * so the browser justifies and orders the copy exactly like the real text. Sideways travel and blur on mixed units: each such unit is a copy of the row where only it is visible, in a group with its own translate and blur (`splitMixedRow`).
  */
 import React from 'react'
+import { BlurGroupMark } from './TextOpacityGroup'
 import { isRtlText, remotionMeasurer, textLayoutEpoch } from './textLayout'
 import { strokeUnderlayShadowFilter, type LayerTypography } from './textTypography'
 
@@ -93,7 +94,7 @@ export function unitWidth(text: string, host: React.CSSProperties, sizePx: numbe
 }
 
 /** Zero-width direction marks around a word's stroke text: what the real paragraph's neighbours do to the neutral characters at the word's edges. */
-export interface BidiContext { pre: string; post: string; /** A part without letters of its own that follows Arabic text: the browser draws it in the Arabic run, which takes no letter spacing. */ arabic?: boolean }
+export interface BidiContext { pre: string; post: string; /** The part's text with each paired bracket wrapped in marks of the direction rule N0 gives its pair (see `resolveBrackets`). */ text?: string; /** A part without letters of its own that follows Arabic text: the browser draws it in the Arabic run, which takes no letter spacing. */ arabic?: boolean }
 type StrokeFn = (text: string, ctx?: BidiContext) => React.ReactNode
 
 /** One unit of a mixed-direction row: its opacity, lift (px down), sideways travel (px right) and blur radius (px), as the real text draws it. */
@@ -165,15 +166,208 @@ export function breakParts(word: string): string[] {
 }
 
 /** A word's parts, each in its own span that holds the stroke (`stroke(part, bidiContext)`) and the part's text; `flat` is every part of the paragraph and `start` where this word's parts begin in it. */
+const runsCache = new WeakMap<readonly string[], { analysis: RunAnalysis; starts: number[] }>()
+/** The paragraph analysis of a flat list of parts (cached per list), with where each part starts. */
+export function runsOf(flat: readonly string[]): { analysis: RunAnalysis; starts: number[] } {
+  let hit = runsCache.get(flat)
+  if (!hit) { hit = { analysis: analyzeRuns(flat.join('')), starts: pieceStarts(flat) }; runsCache.set(flat, hit) }
+  return hit
+}
 export function strokedParts(text: string, stroke: StrokeFn | undefined, flat: readonly string[], start: number): React.ReactNode {
+  const { analysis, starts } = runsOf(flat)
   // The real text is cut into the same spans, each with an out-of-flow box where the stroke's SVG sits in the underlay (an empty one here). An out-of-flow box ends a
   // shaping run, so kerning across the cut is lost in the underlay (measured up to 1.7 px on "Repair" after "-"); the real text must lose it at the same places to lay out alike.
   // A number that holds a hyphen or slash ("24-7", "555-0100") is one part but the browser may still wrap after the hyphen: the stroke would stay at the first piece
   // while the real text goes on the next line (measured). Such a part never wraps, in the real text and the underlay alike, so both stay in one place.
-  const nowrap = { whiteSpace: 'nowrap' as const }
-  return breakParts(text).map((part, k) => <span key={k} style={/\p{Nd}[-\u2010\u2011\u2012\u2013\/]\p{Nd}/u.test(part) ? { position: 'relative', ...nowrap } : { position: 'relative' }}>{stroke ? stroke(part, bidiContext(flat, start + k)) : <span aria-hidden="true" style={{ position: 'absolute', width: 0, height: 0 }} />}{part}</span>)
+  const nowrap = { whiteSpace: 'nowrap' as const, ...NO_CONTEXTUAL }
+  return breakParts(text).map((part, k) => <span key={k} style={DIGIT_JOINER.test(part) ? { position: 'relative', ...nowrap } : { position: 'relative' }}>{stroke ? stroke(part, bidiContext(flat, start + k)) : <span aria-hidden="true" style={{ position: 'absolute', width: 0, height: 0 }} />}{realRuns(part, starts[start + k] ?? 0, analysis)}</span>)
 }
 
+/**
+ * Paired brackets (UAX #9 BD14 to BD16, rule N0). A bracket pair takes the direction of the text inside it when that is the paragraph direction; when the inside
+ * is only the opposite direction (the "(HVAC)" of an Arabic paragraph) it takes the opposite direction only if the text before it is that direction too, otherwise
+ * the paragraph's. Drawn alone, a bracket part is resolved by its two neighbours (rule N1/N2) and came out mirrored the other way from the real text (a blob
+ * about 3 px inside the glyph, measured). Each paired bracket is stroked between two marks of the direction the pair resolves to, which is what N0 would do.
+ * Returns, for every character of the paragraph (the parts joined), 'L' or 'R' for a paired bracket and null for any other character.
+ */
+const BRACKET_PAIRS: Readonly<Record<string, string>> = {
+  '(': ')', '[': ']', '{': '}', '\u0F3A': '\u0F3B', '\u0F3C': '\u0F3D', '\u169B': '\u169C', '\u2045': '\u2046', '\u207D': '\u207E', '\u208D': '\u208E',
+  '\u2308': '\u2309', '\u230A': '\u230B', '\u3008': '\u3009', '\u2329': '\u232A', '\u2768': '\u2769', '\u276A': '\u276B', '\u276C': '\u276D', '\u276E': '\u276F',
+  '\u2770': '\u2771', '\u2772': '\u2773', '\u2774': '\u2775', '\u27C5': '\u27C6', '\u27E6': '\u27E7', '\u27E8': '\u27E9', '\u27EA': '\u27EB', '\u27EC': '\u27ED',
+  '\u27EE': '\u27EF', '\u2983': '\u2984', '\u2985': '\u2986', '\u2987': '\u2988', '\u2989': '\u298A', '\u298B': '\u298C', '\u298D': '\u2990', '\u298F': '\u298E',
+  '\u2991': '\u2992', '\u2993': '\u2994', '\u2995': '\u2996', '\u2997': '\u2998', '\u29D8': '\u29D9', '\u29DA': '\u29DB', '\u29FC': '\u29FD',
+  '\u300A': '\u300B', '\u300C': '\u300D', '\u300E': '\u300F', '\u3010': '\u3011', '\u3014': '\u3015', '\u3016': '\u3017', '\u3018': '\u3019', '\u301A': '\u301B',
+  '\uFF08': '\uFF09', '\uFF3B': '\uFF3D', '\uFF5B': '\uFF5D', '\uFF5F': '\uFF60', '\uFF62': '\uFF63',
+}
+const canonicalBracket = (ch: string): string => (ch === '\u2329' ? '\u3008' : ch === '\u232A' ? '\u3009' : ch)
+const CLOSERS = new Set(Object.values(BRACKET_PAIRS).filter(Boolean).map(canonicalBracket))
+const isEuropeanOrArabicNumber = (ch: string) => /\p{Nd}/u.test(ch)
+export function resolveBrackets(text: string, paragraphRtl?: boolean): Array<'L' | 'R' | null> {
+  const chars = [...text]
+  const rtl = paragraphRtl ?? isRtlText(text)
+  const e: 'L' | 'R' = rtl ? 'R' : 'L'
+  const out: Array<'L' | 'R' | null> = chars.map(() => null)
+  // Inside an isolate (LRI / RLI / FSI ... PDI) the outside is hidden: its characters are neither paired with outside brackets nor seen as context.
+  const hidden: boolean[] = []
+  let depth = 0
+  chars.forEach((c, i) => { if (c === '\u2066' || c === '\u2067' || c === '\u2068') { hidden[i] = depth > 0; depth++ } else if (c === '\u2069') { depth = Math.max(0, depth - 1); hidden[i] = depth > 0 } else hidden[i] = depth > 0 })
+  // BD16: pair the brackets with a stack of at most 63 openers.
+  const stack: Array<{ closer: string; at: number }> = []
+  const pairs: Array<[number, number]> = []
+  for (let i = 0; i < chars.length; i++) {
+    if (hidden[i]) continue
+    const ch = chars[i]
+    const closer = BRACKET_PAIRS[ch]
+    if (closer) { if (stack.length >= 63) break; stack.push({ closer: canonicalBracket(closer), at: i }); continue }
+    if (CLOSERS.has(canonicalBracket(ch))) {
+      for (let k = stack.length - 1; k >= 0; k--) if (stack[k].closer === canonicalBracket(ch)) { pairs.push([stack[k].at, i]); stack.length = k; break }
+    }
+  }
+  pairs.sort((a, b) => a[0] - b[0])
+  const strongAt = (i: number): 'L' | 'R' | null => {
+    if (hidden[i]) return null
+    if (out[i]) return out[i]
+    const c = strongClass(chars[i])
+    if (c) return c === 'L' ? 'L' : 'R'
+    return isEuropeanOrArabicNumber(chars[i]) ? 'R' : null
+  }
+  for (const [open, close] of pairs) {
+    let inside: 'L' | 'R' | null = null
+    for (let i = open + 1; i < close; i++) { const t = strongAt(i); if (t === e) { inside = e; break } if (t) inside = inside ?? t }
+    if (!inside) continue
+    let dir: 'L' | 'R' = e
+    if (inside !== e) {
+      let before: 'L' | 'R' = e
+      for (let i = open - 1; i >= 0; i--) { const t = strongAt(i); if (t) { before = t; break } }
+      dir = before === inside ? inside : e
+    }
+    out[open] = dir
+    out[close] = dir
+  }
+  return out
+}
+const bracketCache = new WeakMap<readonly string[], Array<'L' | 'R' | null>>()
+const bracketsOf = (parts: readonly string[]): Array<'L' | 'R' | null> => {
+  let hit = bracketCache.get(parts)
+  if (!hit) { hit = resolveBrackets(parts.join('')); bracketCache.set(parts, hit) }
+  return hit
+}
+/** The part's text with each paired bracket between two marks of its resolved direction, or undefined when the part holds none. */
+function markBrackets(parts: readonly string[], index: number): string | undefined {
+  const all = bracketsOf(parts)
+  let at = 0
+  for (let i = 0; i < index; i++) at += [...parts[i]].length
+  const chars = [...parts[index]]
+  if (!chars.some((_, k) => all[at + k])) return undefined
+  return chars.map((ch, k) => { const d = all[at + k]; return d ? `${MARK[d]}${ch}${MARK[d]}` : ch }).join('')
+}
+
+/**
+ * A hyphen between digits ("24-7") is raised to the digits' height by the font's contextual alternates when the browser shapes the whole number, in the real text and
+ * in its SVG stroke alike. The exporter draws words one at a time and the word segmenter cuts "24-7" at the hyphen, so the real text lost the raise and sat about 1.5
+ * px lower than its stroke (measured). A number part with a hyphen or slash between digits is drawn without contextual alternates in both copies.
+ */
+export const DIGIT_JOINER = /\p{Nd}[-\u2010\u2011\u2012\u2013\/]\p{Nd}/u
+const NO_CONTEXTUAL = { fontFeatureSettings: '"calt" 0', fontVariantLigatures: 'no-contextual' } as const
+
+/**
+ * What the exporter draws differently from the browser in the REAL text of a right-to-left or mixed paragraph (the SVG stroke copy is drawn by the browser, so it is right):
+ *  - Letter-spacing. Chromium does not apply it to an Arabic run, and a digit or punctuation mark after an Arabic letter belongs to that run (the script of a common
+ *    character is the script before it). The exporter draws a lone number from a canvas that shapes it on its own and DOES space it, so "1,200" after an Arabic word came
+ *    out narrower or wider than the stroke (measured: up to 3 px off at 54 px type). Those characters get `letter-spacing: 0`, a no-op in the browser.
+ *  - Mirroring. A bracket, guillemet or angle bracket drawn right-to-left (odd bidi level) is replaced by its mirror image glyph in the browser; the exporter draws each
+ *    word on its own, as left-to-right, and does not. The exported video showed ")Arabic(" where the preview showed "(Arabic)". A character at an odd level is written as
+ *    its counterpart inside a left-to-right isolate (drawn as it is, in the browser and in the canvas) between two right-to-left marks, so it keeps the place the pair gave it.
+ * `analyzeRuns` decides it once for the whole paragraph (white space left out), `realRuns` writes a piece of it (a line, word, unit or part) starting at `start` characters in.
+ */
+export interface RunAnalysis { unspaced: boolean[]; swap: boolean[] }
+const unspacedStyle = { letterSpacing: 0 } as const
+const SPACE_OR_MARK = /[\s\u200e\u200f\u061c\u2066-\u2069]/
+const MIRROR: Readonly<Record<string, string>> = (() => {
+  const m: Record<string, string> = { '<': '>', '>': '<', '\u00AB': '\u00BB', '\u00BB': '\u00AB', '\u2039': '\u203A', '\u203A': '\u2039' }
+  for (const [open, close] of Object.entries(BRACKET_PAIRS)) if (open && close) { m[open] = close; m[close] = open }
+  return m
+})()
+/** Positions of the paragraph's characters, white space and direction marks left out: the running count a piece starts at. */
+export function pieceStarts(pieces: readonly string[]): number[] {
+  const out: number[] = []
+  let n = 0
+  for (const t of pieces) { out.push(n); for (const ch of t) if (!SPACE_OR_MARK.test(ch)) n++ }
+  return out
+}
+export function analyzeRuns(text: string): RunAnalysis {
+  const all = [...text]
+  const compact: number[] = all.map(() => -1)
+  let n = 0
+  all.forEach((ch, i) => { if (!SPACE_OR_MARK.test(ch)) compact[i] = n++ })
+  const unspaced = Array.from({ length: n }, () => false)
+  const swap = Array.from({ length: n }, () => false)
+  if (!all.some((c) => strongClass(c) === 'AL' || strongClass(c) === 'R')) return { unspaced, swap }
+  let arabic = false
+  all.forEach((ch, i) => { if (compact[i] < 0) return; const c = strongClass(ch); if (c) arabic = c === 'AL'; else if (arabic && /[\p{N}\p{P}\p{S}]/u.test(ch)) unspaced[compact[i]] = true })
+  // An isolate (LRI / RLI / FSI ... PDI, e.g. a phone number the text normaliser keeps in reading order) is its own paragraph for the bidi algorithm: its characters resolve among
+  // themselves with its own direction, and from outside it is one neutral.
+  const sequences: Array<{ idx: number[]; rtl: boolean }> = []
+  const walk = (from: number, to: number, rtl: boolean) => {
+    const idx: number[] = []
+    for (let i = from; i < to; i++) {
+      const ch = all[i]
+      if (ch === '\u2066' || ch === '\u2067' || ch === '\u2068') {
+        let depth = 1
+        let j = i + 1
+        for (; j < to && depth > 0; j++) { if (all[j] === '\u2066' || all[j] === '\u2067' || all[j] === '\u2068') depth++; else if (all[j] === '\u2069') depth-- }
+        const end = depth === 0 ? j - 1 : to
+        walk(i + 1, end, ch === '\u2067' ? true : ch === '\u2066' ? false : isRtlText(all.slice(i + 1, end).join('')))
+        i = depth === 0 ? j - 1 : to
+        continue
+      }
+      if (compact[i] >= 0) idx.push(i)
+    }
+    sequences.push({ idx, rtl })
+  }
+  let top = ''
+  { let depth = 0; for (const ch of all) { if (ch === '\u2066' || ch === '\u2067' || ch === '\u2068') depth++; else if (ch === '\u2069') depth = Math.max(0, depth - 1); else if (!depth) top += ch } }
+  walk(0, all.length, isRtlText(top))
+  for (const { idx, rtl } of sequences) {
+    const chars = idx.map((i) => all[i])
+    const e: 'L' | 'R' = rtl ? 'R' : 'L'
+    const paired = resolveBrackets(chars.join(''), rtl)
+    const dirAt = (i: number): 'L' | 'R' | null => { const c = strongClass(chars[i]); if (c) return c === 'L' ? 'L' : 'R'; return /\p{Nd}/u.test(chars[i]) ? 'R' : paired[i] }
+    chars.forEach((ch, i) => {
+      if (!MIRROR[ch]) return
+      let dir = paired[i]
+      if (!dir) {
+        // Rules N1 and N2: a neutral between two strong characters of one direction takes it, otherwise the paragraph's.
+        let before: 'L' | 'R' = e
+        let after: 'L' | 'R' = e
+        for (let k = i - 1; k >= 0; k--) { const t = dirAt(k); if (t) { before = t; break } }
+        for (let k = i + 1; k < chars.length; k++) { const t = dirAt(k); if (t) { after = t; break } }
+        dir = before === after ? before : e
+      }
+      swap[compact[idx[i]]] = dir === 'R'
+    })
+  }
+  return { unspaced, swap }
+}
+/** A piece of the paragraph written for the exporter's drawing; the piece itself when nothing in it needs it. */
+export function realRuns(piece: string, start: number, a: RunAnalysis | undefined): React.ReactNode {
+  if (!a) return piece
+  const out: React.ReactNode[] = []
+  let plain = ''
+  let run = ''
+  let at = start
+  const flush = () => { if (plain) out.push(plain); plain = '' }
+  const flushRun = () => { if (run) { flush(); out.push(<span key={out.length} data-testid="unspaced-run" style={unspacedStyle}>{run}</span>); run = '' } }
+  for (const ch of piece) {
+    if (SPACE_OR_MARK.test(ch)) { flushRun(); plain += ch; continue }
+    const i = at++
+    if (a.swap[i]) { flushRun(); plain += '\u200f'; flush(); out.push(<span key={out.length} data-testid="mirrored-char" style={{ unicodeBidi: 'isolate', direction: 'ltr' }}>{MIRROR[ch]}</span>); plain += '\u200f'; continue }
+    if (a.unspaced[i]) { run += ch; continue }
+    flushRun(); plain += ch
+  }
+  flushRun(); flush()
+  return out.length === 1 && typeof out[0] === 'string' ? out[0] : out.length === 0 ? '' : <>{out}</>
+}
 /**
  * The marks that make a word's isolated stroke text resolve its edge punctuation, numbers and neutrals exactly as the real paragraph does. The bidi algorithm
  * decides a neutral from the strong letters on both sides (a quote, bracket, comma or "!" between two Latin words is Latin; between Latin and Arabic it takes
@@ -186,6 +380,8 @@ export function bidiContext(parts: readonly string[], index: number): BidiContex
   // glyph in a fallback font would widen the stroke text. After the part, only the direction counts (W2 looks backwards).
   if (ctx.post === MARK.AL) ctx.post = MARK.R
   if (ctx.pre === MARK.AL && !/\p{Nd}/u.test(parts[index])) ctx.pre = MARK.R
+  const marked = markBrackets(parts, index)
+  if (marked !== undefined) ctx.text = marked
   if (!/\p{L}/u.test(parts[index])) {
     for (let i = index - 1; i >= 0; i--) {
       const last = [...parts[i]].reverse().map(strongClass).find(Boolean)
@@ -230,7 +426,7 @@ const UnitStroke: React.FC<{ text: string; ctx?: BidiContext; typography: LayerT
   return (
     <svg aria-hidden="true" data-testid="unit-stroke" width={w + 2 * pad} height={(inline ? (asc + desc) * fontSizePx : lineHeightPx) + 2 * pad} style={{ position: 'absolute', ...(rtl && inline ? { right: -pad } : { left: -pad }), top: -pad, overflow: 'visible', pointerEvents: 'none' }}>
       {/* A right-to-left part hangs from its span's RIGHT edge (not a measured width), so it sits where the browser drew the span. In a right-to-left run SVG's "start" is the right edge. */}
-      <text x={rtl ? pad + w : pad} y={base + pad} textAnchor="start" direction={rtl ? 'rtl' : inline ? 'ltr' : undefined} fill={o.color} stroke={o.color} strokeWidth={o.width * fontSizePx * 2} strokeLinejoin="round" strokeLinecap="round" style={{ whiteSpace: 'pre', ...(rtl ? { unicodeBidi: 'embed' as const } : {}), ...fontCss, ...(ctx?.arabic ? { letterSpacing: 'normal' } : {}) }}>{ctx ? `${ctx.pre}${text}${ctx.post}` : text}</text>
+      <text x={rtl ? pad + w : pad} y={base + pad} textAnchor="start" direction={rtl ? 'rtl' : inline ? 'ltr' : undefined} fill={o.color} stroke={o.color} strokeWidth={o.width * fontSizePx * 2} strokeLinejoin="round" strokeLinecap="round" style={{ whiteSpace: 'pre', ...(rtl ? { unicodeBidi: 'embed' as const } : {}), ...fontCss, ...(ctx?.arabic ? { letterSpacing: 'normal' } : {}), ...(DIGIT_JOINER.test(text) ? NO_CONTEXTUAL : {}) }}>{ctx ? `${ctx.pre}${ctx.text ?? text}${ctx.post}` : text}</text>
     </svg>
   )
 }
@@ -288,6 +484,7 @@ export const OutlineStrokeUnderlay: React.FC<{
   return (
     <div aria-hidden="true" data-testid="text-outline-underlay" data-outline-kind={units ? 'svg-stroke-units' : 'svg-stroke'} style={{ position: 'absolute', left: 0, top: 0, width: '100%', pointerEvents: 'none' }}>
       <div style={hostCss}>
+        <BlurGroupMark blurPx={parseFloat(blur.slice(5)) || 0} />
         {typeof children === 'function' ? children(stroke) : children}
         {units ? null : (
           <svg width={boxW} height={boxH} style={{ position: 'absolute', left: -pad, top: -pad, overflow: 'visible', ...(filter ? { filter } : {}) }}>

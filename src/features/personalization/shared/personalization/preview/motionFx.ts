@@ -267,6 +267,13 @@ export function textRevealFor(id: string, local: number, fps: number, motion: La
   }
 }
 
+/**
+ * The block's own blur (`textRevealFor`) and a unit's blur (`unitMotion`) are two Gaussian blurs one after the other in a browser, which is one blur of
+ * their root-sum-square radius. The web renderer draws a canvas `filter` as a replacement, not a stack: the innermost element's filter wins and every
+ * ancestor's is dropped, so for staggered text the block's blur is folded into each unit instead of being set on the block (see `unitBlurPx`).
+ */
+export const foldBlurPx = (unitBlurPx: number, blockBlurPx = 0): number => Math.round(Math.hypot(unitBlurPx, blockBlurPx) * 100) / 100
+
 export interface UnitMotion { opacity: number; translateX: number; translateY: number; scale: number; blurPx: number }
 
 /**

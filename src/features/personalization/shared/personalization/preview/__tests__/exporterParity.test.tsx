@@ -1,0 +1,139 @@
+import { describe, expect, it } from 'vitest'
+import React from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { BlurGroupMark, blurReachPx } from '../TextOpacityGroup'
+import { MotionText } from '../MotionText'
+import { foldBlurPx } from '../motionFx'
+import { DIGIT_JOINER, analyzeRuns, bidiContext, breakParts, pieceStarts, realRuns, resolveBrackets, strokedParts } from '../OutlineStrokeUnderlay'
+
+const html = (node: React.ReactNode) => renderToStaticMarkup(React.createElement(React.Fragment, null, node))
+
+describe('blur reaches the exporter as one filter on the unit (final10)', () => {
+  it('folds the block blur and the unit blur into one root-sum-square radius (two Gaussians in a row)', () => {
+    expect(foldBlurPx(3, 4)).toBe(5)
+    expect(foldBlurPx(0, 6.7)).toBe(6.7)
+    expect(foldBlurPx(2.5)).toBe(2.5)
+  })
+  it('a blurred stagger unit carries the folded blur and a group marker that covers 3 sigma', () => {
+    const props = { lines: ['abc'], rows: true, mode: 'char' as const, frame: 1, startFrame: 0, fps: 30, motion: undefined, animation: 'blur-in', fontSizePx: 100 }
+    const plain = html(React.createElement(MotionText, props))
+    const folded = html(React.createElement(MotionText, { ...props, revealBlurPx: 30 }))
+    const blurOf = (s: string) => Number(/filter:blur\(([0-9.]+)px\)/.exec(s)?.[1])
+    expect(blurOf(folded)).toBeGreaterThan(blurOf(plain))
+    expect(blurOf(folded)).toBeGreaterThanOrEqual(30)
+    expect(plain).toContain('data-testid="blur-group-mark"')
+    expect(plain).toContain('mix-blend-mode:multiply')
+    expect(plain).toContain('opacity:0')
+  })
+  it('a sharp unit has neither a filter nor a marker', () => {
+    const settled = html(React.createElement(MotionText, { lines: ['abc'], rows: true, mode: 'char', frame: 300, startFrame: 0, fps: 30, motion: undefined, animation: 'blur-in', fontSizePx: 100 }))
+    expect(settled).not.toContain('filter')
+    expect(settled).not.toContain('blur-group-mark')
+  })
+  it('the marker reaches past the blur and is absent for no blur', () => {
+    expect(blurReachPx(10)).toBe(32)
+    expect(html(React.createElement(BlurGroupMark, { blurPx: 10 }))).toContain('left:-32px')
+    expect(html(React.createElement(BlurGroupMark, { blurPx: 0 }))).toBe('')
+  })
+})
+
+describe('paired brackets (UAX #9 BD16, rule N0)', () => {
+  it('a pair around Latin text after Arabic text takes the paragraph direction (right to left)', () => {
+    const text = 'خدمات (HVAC) و'
+    const dirs = resolveBrackets(text.replace(/ /g, ''), true)
+    const chars = [...text.replace(/ /g, '')]
+    expect(dirs[chars.indexOf('(')]).toBe('R')
+    expect(dirs[chars.indexOf(')')]).toBe('R')
+  })
+  it('a pair around Latin text after Latin text stays left to right', () => {
+    const chars = [...'Smart(HVAC)و']
+    const dirs = resolveBrackets(chars.join(''), true)
+    expect(dirs[chars.indexOf('(')]).toBe('L')
+    expect(dirs[chars.indexOf(')')]).toBe('L')
+  })
+  it('a pair that holds text of the paragraph direction takes it; an empty or unmatched bracket is left to N1/N2', () => {
+    const chars = [...'A(ب)B']
+    expect(resolveBrackets(chars.join(''), true)[1]).toBe('R')
+    expect(resolveBrackets('()', true)).toEqual([null, null])
+    expect(resolveBrackets('a(b', false)).toEqual([null, null, null])
+  })
+  it('a number inside a pair counts as right to left', () => {
+    expect(resolveBrackets('A(12)', true)[1]).toBe('R')
+  })
+  it('nested pairs are matched innermost first and canonical equivalents match', () => {
+    const d = resolveBrackets('ب([ب])ب', true)
+    expect(d.filter(Boolean).length).toBe(4)
+    expect(resolveBrackets('ب\u2329ب\u3009', true).filter(Boolean).length).toBe(2)
+  })
+  it('a bracket inside an isolate is not paired with one outside it', () => {
+    expect(resolveBrackets('ب(\u2066ب)\u2069', true).filter(Boolean).length).toBe(0)
+  })
+  it('bidiContext marks a paired bracket with the direction of its pair on both sides', () => {
+    const parts = ['خدمات', '(', 'HVAC', ')', 'و']
+    expect(bidiContext(parts, 1).text).toBe('\u200f(\u200f')
+    expect(bidiContext(parts, 3).text).toBe('\u200f)\u200f')
+    expect(bidiContext(parts, 2).text).toBeUndefined()
+    const latin = ['Smart', '(', 'HVAC', ')', 'و']
+    expect(bidiContext(latin, 1).text).toBe('\u200e(\u200e')
+  })
+})
+
+describe('the real text of a right-to-left paragraph, as the exporter draws it', () => {
+  it('writes a right-to-left bracket as its mirror inside a left-to-right isolate (the exporter does not mirror)', () => {
+    const text = 'خدمات (التدفئة) والتبريد'
+    const a = analyzeRuns(text)
+    const out = html(realRuns('(التدفئة)', 5, a))
+    expect(out).toContain('data-testid="mirrored-char"')
+    expect(out).toContain('unicode-bidi:isolate')
+    expect(out).toContain('>)</span>')
+    expect(out).toContain('>(</span>')
+    expect(out.indexOf('>)</span>')).toBeLessThan(out.indexOf('>(</span>'))
+    expect(out).toContain('\u200f')
+  })
+  it('leaves a bracket that resolves left to right, and text with no right-to-left letters, alone', () => {
+    expect(realRuns('(HVAC)', 0, analyzeRuns('Smart (HVAC) home'))).toBe('(HVAC)')
+    expect(realRuns('(x)', 0, analyzeRuns('(x)'))).toBe('(x)')
+  })
+  it('mirrors guillemets and angle brackets between Arabic words', () => {
+    const out = html(realRuns('«نص»', 0, analyzeRuns('«نص»')))
+    expect(out).toContain('>»</span>')
+    expect(out).toContain('>«</span>')
+  })
+  it('gives digits and punctuation that follow an Arabic letter no letter-spacing, and leaves those after Latin text', () => {
+    const text = 'رقم 1,200 Smart 24-7'
+    const a = analyzeRuns(text)
+    const arabicNumber = html(realRuns('1,200', 3, a))
+    expect(arabicNumber).toContain('data-testid="unspaced-run"')
+    expect(arabicNumber).toContain('letter-spacing:0')
+    expect(realRuns('24-7', 3 + 5 + 5, a)).toBe('24-7')
+  })
+  it('a bracket inside an isolate (a phone number the normaliser keeps in reading order) resolves in the isolate, left to right, and is not mirrored', () => {
+    const text = 'اتصل أو \u2066(555) 010-0100\u2069 Smart'
+    const a = analyzeRuns(text)
+    expect(a.swap.some(Boolean)).toBe(false)
+    expect(html(realRuns('\u2066(555) 010-0100\u2069', 5, a))).not.toContain('mirrored-char')
+  })
+  it('the same bracket outside an isolate is mirrored', () => {
+    expect(analyzeRuns('اتصل أو (555) و').swap.filter(Boolean).length).toBe(2)
+  })
+  it('counts the characters of a piece without white space, so a piece starts where the one before ended', () => {
+    expect(pieceStarts(['ab cd', 'e', 'f g'])).toEqual([0, 4, 5])
+  })
+  it('returns the piece itself with no analysis', () => {
+    expect(realRuns('abc', 0, undefined)).toBe('abc')
+  })
+  it('strokedParts writes the real part of a paired bracket mirrored, and the stroke part with the marks (the underlay copy keeps the real text, to size the host)', () => {
+    const parts = ['خدمات', '(', 'HVAC', ')', 'و']
+    const real = html(strokedParts('(', undefined, parts, 1))
+    expect(real).toContain('mirrored-char')
+    const stroke = html(strokedParts('(', (t, ctx) => React.createElement('b', { 'data-t': ctx?.text ?? t }), parts, 1))
+    expect(stroke).toContain('data-t="\u200f(\u200f"')
+  })
+  it('a number with a hyphen between digits is its own part drawn without contextual alternates, in the real text', () => {
+    expect(DIGIT_JOINER.test('24-7')).toBe(true)
+    expect(DIGIT_JOINER.test('a-b')).toBe(false)
+    const parts = breakParts('24-7')
+    expect(parts).toEqual(['24-7'])
+    expect(html(strokedParts('24-7', undefined, parts, 0))).toContain('font-feature-settings:&quot;calt&quot; 0')
+  })
+})

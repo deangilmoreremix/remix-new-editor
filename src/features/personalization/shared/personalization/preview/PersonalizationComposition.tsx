@@ -28,7 +28,7 @@ import { VideoLayersLayer } from './VideoLayersLayer'
 import { designSlotOf, fontStackById, isImageLayerKind, isSceneLayer, sceneLengths, toBox } from './presets'
 import { darkenColor } from '../templates/designs/shared'
 import { entranceFor, exitFor, itemEntrance, staggerModeFor, usesWordEntrance, wordEntrance } from './motion'
-import { fxTransformParts, textRevealFor, unitMotion } from './motionFx'
+import { foldBlurPx, fxTransformParts, textRevealFor, unitMotion } from './motionFx'
 import { staggerPlan } from './motionPlan'
 import { MotionText } from './MotionText'
 import { MainTransitionWrap, SceneTransitionSide } from './SceneTransition'
@@ -49,8 +49,8 @@ import { applyTextCase, needsOutlineUnderlay, outlineUnderlayCss, textGroupOpaci
 import { audioClockLeadFrames } from './audioClock'
 import { lookStyleEffects } from './lookStyleEffects'
 import { makeUnitGradient } from './unitGradient'
-import { OutlineStrokeUnderlay, StrokedCtaLabel, breakParts, strokedParts, strokeUnderlayEligible, strokeUnitEligible, type BidiContext } from './OutlineStrokeUnderlay'
-import { TextOpacityGroup } from './TextOpacityGroup'
+import { OutlineStrokeUnderlay, StrokedCtaLabel, analyzeRuns, breakParts, pieceStarts, realRuns, strokedParts, strokeUnderlayEligible, strokeUnitEligible, type BidiContext } from './OutlineStrokeUnderlay'
+import { BlurGroupMark, TextOpacityGroup } from './TextOpacityGroup'
 import { accentRuleStyle, ctaPillStyle, endCardBackground, isSingleLineBox, layerTextStyle, roleFontWeight, textAlignFor, TEXT_SHADOW, type TextStyleKind } from './textStyle'
 import { hasTextScrim, scrimForBox, scrimPeakAt, scrimStyle, withScrimFloor } from './scrim'
 import { layerBoxMetrics } from '../guided/overlayGeometry'
@@ -1048,6 +1048,9 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           // the scrim and rule, so the text is not moved twice.
           const wordMode = usesWordEntrance(layer)
           const words = text.trim().split(/\s+/).filter(Boolean)
+          // What the exporter draws differently in the real text of a right-to-left paragraph (see `realRuns`), decided once for the whole text.
+          const runAnalysis = analyzeRuns(text)
+          const wordStarts = pieceStarts(words)
           const entryFrame = layer.startFrame + layer.animationDelay
           const unitMode = staggerModeFor(layer)
           const textReveal = textRevealFor(layer.animation, frame < entryFrame ? -1 : frame - entryFrame, settings.fps, layer.motion, box.fontSizePx)
@@ -1055,6 +1058,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           // The measured layout's own lines are drawn as-is (one nowrap row each), so the browser cannot re-wrap them differently from the
           // layout that sized the box, the selection box and the scrim. Justified text keeps natural wrapping, which it needs to justify.
           const drawLines = box.lines && align !== 'justify' ? box.lines : null
+          const lineStarts = drawLines ? pieceStarts(drawLines) : []
           const wordsOf = (segment: string) => segment.split(/\s+/).filter(Boolean)
           // A text with both directions keeps its words as plain inline spans (fade only, no lift) so the browser's bidi ordering still sees
           // one run. Decided for the whole text, not per line: a wrapped line that holds only the Latin words of an Arabic sentence would
@@ -1074,7 +1078,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     data-testid={decorative ? undefined : 'entrance-word'}
                     style={mixed ? { opacity: w.opacity, ...(stroke ? { position: 'relative' as const } : {}) } : { display: 'inline-block', opacity: w.opacity, transform: w.translateY ? `translateY(${w.translateY}px)` : undefined, ...(stroke ? { position: 'relative' as const } : {}) }}
                   >
-                    {split && mixed ? strokedParts(word, stroke, allParts, partStart(offset + i)) : <>{stroke ? stroke(word) : null}{word}</>}
+                    {split && mixed ? strokedParts(word, stroke, allParts, partStart(offset + i)) : <>{stroke ? stroke(word) : null}{realRuns(word, wordStarts[offset + i] ?? 0, runAnalysis)}</>}
                   </span>
                 </React.Fragment>
               )
@@ -1123,7 +1127,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     }),
                     // Blur / mask / wipe reveals clip or blur the text block itself (its transform is left alone: that carries its placement and rotation).
                     ...(textReveal.clipPath ? { clipPath: textReveal.clipPath } : {}),
-                    ...(textReveal.blurPx > 0.05 ? { filter: `blur(${textReveal.blurPx}px)` } : {}),
+                    // Staggered text blurs per unit (the block's blur is folded into each unit): the exporter keeps only the innermost filter, so a filter on the block would show in the preview only.
+                    ...(textReveal.blurPx > 0.05 && !unitMode ? { filter: `blur(${textReveal.blurPx}px)` } : {}),
                     ...(textReveal.opacity < 1 ? { opacity: textReveal.opacity } : {}),
                   }
                   // Gradient + per-unit stagger: each unit paints its own slice of the gradient (see unitGradient.ts); the block's own clip cannot reach inline-block units.
@@ -1145,11 +1150,11 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                   const ownGradient: React.CSSProperties = unitGradient ? { backgroundImage: 'none', WebkitBackgroundClip: 'border-box', backgroundClip: 'border-box' } : {}
                   const body = (decorative: boolean, stroke?: (t: string, c?: BidiContext) => React.ReactNode) =>
                     unitMode
-                      ? <MotionText lines={drawLines ?? [text]} rows={Boolean(drawLines)} mode={unitMode} frame={frame} startFrame={entryFrame} fps={settings.fps} motion={layer.motion} animation={layer.animation} fontSizePx={box.fontSizePx} decorative={decorative} stroke={stroke} unitGradient={unitGradient} plain={mixedText} splitParts={strokeUnits} />
+                      ? <MotionText lines={drawLines ?? [text]} rows={Boolean(drawLines)} mode={unitMode} frame={frame} startFrame={entryFrame} fps={settings.fps} motion={layer.motion} animation={layer.animation} fontSizePx={box.fontSizePx} revealBlurPx={textReveal.blurPx} decorative={decorative} stroke={stroke} unitGradient={unitGradient} plain={mixedText} splitParts={strokeUnits} />
                       : drawLines
                       ? drawLines.map((line, li) => (
                           <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap' }}>
-                            {wordMode ? renderWords(line, drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0), decorative, stroke, strokeUnits) : line || '\u00A0'}
+                            {wordMode ? renderWords(line, drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0), decorative, stroke, strokeUnits) : line ? realRuns(line, lineStarts[li] ?? 0, runAnalysis) : '\u00A0'}
                           </div>
                         ))
                       : wordMode
@@ -1166,26 +1171,26 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                                 return (
                                   <React.Fragment key={i}>
                                     {i > 0 ? ' ' : null}
-                                    {mixedText && strokeUnits ? <span>{strokedParts(word, stroke, flat, start)}</span> : <span style={mixedText ? { position: 'relative' } : { display: 'inline-block', position: 'relative' }}>{stroke ? stroke(word) : null}{word}</span>}
+                                    {mixedText && strokeUnits ? <span>{strokedParts(word, stroke, flat, start)}</span> : <span style={mixedText ? { position: 'relative' } : { display: 'inline-block', position: 'relative' }}>{stroke ? stroke(word) : null}{realRuns(word, wordStarts[i] ?? 0, runAnalysis)}</span>}
                                   </React.Fragment>
                                 )
                               })
                             })()
-                          : text
+                          : realRuns(text, 0, runAnalysis)
                   return (
                     <TextOpacityGroup opacity={textGroupOpacity(layer.typography)}>
                       {/* Gradient text with an outline: the ring comes from a copy of the text UNDER the (opaque) gradient copy, because the exporter paints a shadow ring over a gradient fill. */}
                       {strokeRows && layer.typography && drawLines ? (
-                        <OutlineStrokeUnderlay typography={layer.typography} fontSizePx={box.fontSizePx} widthPx={box.widthPx} hostStyle={textStyle} lines={drawLines} rtl={isRtlText(text)} rowUnits={unitMode && mixedText && drawLines ? (line, li) => { const plan = staggerPlan(drawLines, unitMode); return plan.lines[li].units.map((u) => ({ text: u.text, ...(u.space ? { opacity: 1 } : (() => { const m = unitMotion(u.index, plan.count, frame, entryFrame, settings.fps, layer.motion, layer.animation, box.fontSizePx, unitMode); return { opacity: m.opacity, lift: m.translateY, shiftX: m.translateX, blur: m.blurPx } })()) })) } : undefined} rowWords={wordMode && mixedText ? (line, li) => { const off = drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0); return wordsOf(line).map((word, i) => ({ text: word, opacity: wordEntrance(off + i, words.length, frame, entryFrame, settings.fps, box.fontSizePx).opacity })) } : undefined} defaultShadow={TEXT_SHADOW}>{body(true)}</OutlineStrokeUnderlay>
+                        <OutlineStrokeUnderlay typography={layer.typography} fontSizePx={box.fontSizePx} widthPx={box.widthPx} hostStyle={textStyle} lines={drawLines} rtl={isRtlText(text)} rowUnits={unitMode && mixedText && drawLines ? (line, li) => { const plan = staggerPlan(drawLines, unitMode); return plan.lines[li].units.map((u) => ({ text: u.text, ...(u.space ? { opacity: 1 } : (() => { const m = unitMotion(u.index, plan.count, frame, entryFrame, settings.fps, layer.motion, layer.animation, box.fontSizePx, unitMode); return { opacity: m.opacity, lift: m.translateY, shiftX: m.translateX, blur: foldBlurPx(m.blurPx, textReveal.blurPx) } })()) })) } : undefined} rowWords={wordMode && mixedText ? (line, li) => { const off = drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0); return wordsOf(line).map((word, i) => ({ text: word, opacity: wordEntrance(off + i, words.length, frame, entryFrame, settings.fps, box.fontSizePx).opacity })) } : undefined} defaultShadow={TEXT_SHADOW}>{body(true)}</OutlineStrokeUnderlay>
                       ) : strokeUnits && layer.typography ? (
                         <OutlineStrokeUnderlay units mixed={mixedText} typography={layer.typography} fontSizePx={box.fontSizePx} widthPx={box.widthPx} hostStyle={textStyle} rtl={isRtlText(text)} defaultShadow={TEXT_SHADOW}>{(stroke) => body(true, stroke)}</OutlineStrokeUnderlay>
                       ) : layer.typography && needsOutlineUnderlay(layer.typography) ? (
                         <div aria-hidden="true" data-testid="text-outline-underlay" style={{ position: 'absolute', left: 0, top: 0, width: '100%', pointerEvents: 'none' }}>
-                          <div style={{ ...textStyle, ...(outlineUnderlayCss(layer.typography, box.fontSizePx) as React.CSSProperties), ...(textReveal.blurPx > 0.05 ? { filter: `blur(${textReveal.blurPx}px)` } : {}) }}>{body(true)}</div>
+                          <div style={{ ...textStyle, ...(outlineUnderlayCss(layer.typography, box.fontSizePx) as React.CSSProperties), ...(textReveal.blurPx > 0.05 && !unitMode ? { filter: `blur(${textReveal.blurPx}px)` } : {}) }}>{unitMode ? null : <BlurGroupMark blurPx={textReveal.blurPx} />}{body(true)}</div>
                         </div>
                       ) : null}
                       {/* Above its outline underlay (an absolutely positioned sibling paints over an unpositioned one, which hid multi-line text in the live view). */}
-                      <div style={strokeUnder || (layer.typography && needsOutlineUnderlay(layer.typography)) ? { ...textStyle, ...ownGradient, position: textStyle.position ?? 'relative', zIndex: 1 } : { ...textStyle, ...ownGradient }}>{body(false)}</div>
+                      <div style={strokeUnder || (layer.typography && needsOutlineUnderlay(layer.typography)) ? { ...textStyle, ...ownGradient, position: textStyle.position ?? 'relative', zIndex: 1 } : { ...textStyle, ...ownGradient }}>{unitMode ? null : <BlurGroupMark blurPx={textReveal.blurPx} />}{body(false)}</div>
                     </TextOpacityGroup>
                   )
                 })()}
