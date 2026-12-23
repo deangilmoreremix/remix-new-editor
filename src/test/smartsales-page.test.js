@@ -78,7 +78,7 @@ describe('SmartSalesPage: visitors and people who have not bought it', () => {
     vi.stubGlobal('fetch', fetchMock);
     await mount();
     expect(preview()).not.toBeNull();
-    expect(status()).toBe('Preview — unlock SmartSales AI to practise calls');
+    expect(status()).toBe('Unlock SmartSales AI to practise calls');
     expect(page.querySelector('input[type="password"], input[type="email"], form')).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(frame()).toBeNull();
@@ -116,7 +116,7 @@ describe('SmartSalesPage: visitors and people who have not bought it', () => {
     vi.stubGlobal('fetch', fetchMock);
     await mount();
     expect(preview()).not.toBeNull();
-    expect(status()).toMatch(/Preview/);
+    expect(status()).toMatch(/Unlock SmartSales AI/);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
@@ -225,7 +225,7 @@ describe('SmartSalesPage: buyers', () => {
     vi.stubGlobal('fetch', respond(403, { error: 'not_entitled' }));
     await mount();
     expect(frame()).toBeNull();
-    expect(status()).toBe('Preview — unlock SmartSales AI to practise calls');
+    expect(status()).toBe('Unlock SmartSales AI to practise calls');
   });
 
   it('explains an unverified email and offers Retry', async () => {
@@ -381,27 +381,27 @@ describe('SmartSalesPage: lazy hosted app and browser-only panels', () => {
   });
 });
 
-describe('SmartSalesPage: no sample content for a customer who has SmartSales AI', () => {
-  it('shows the sample call only as the locked teaser, never while the hosted app opens or after it fails', async () => {
+describe('SmartSalesPage: no sample content in any state', () => {
+  it('shows a plain unlock card when locked, a plain line while opening and a plain error with Retry: never a sample call, person, score or budget', async () => {
     window.Clerk = fakeClerk({ signedIn: false });
     vi.stubGlobal('fetch', vi.fn());
     await mount({ openAdvanced: false });
-    const preview = page.querySelector('[data-smartsales-preview]');
-    const sample = /Maya Chen|Northwind Dental|Hidden brief revealed|68/;
-    // locked: the labelled teaser
-    preview.setMode('locked');
-    expect(preview.textContent).toMatch(sample);
-    expect(preview.textContent).toMatch(/simulated/i);
-    // opening: a plain line, no sample person, budget or score
-    preview.setMode('opening');
-    const visible = (root) => [...root.children].filter((c) => c.style.display !== 'none').map((c) => c.textContent).join(' ');
-    expect(visible(preview)).toMatch(/Opening your SmartSales AI workspace/);
-    expect(visible(preview)).not.toMatch(sample);
-    // error: the plain error line and a Retry action, still no sample content
-    preview.setMode('error');
-    expect(visible(preview)).toMatch(/Could not open your SmartSales AI workspace/);
-    expect(visible(preview)).not.toMatch(sample);
-    const retry = preview.querySelector('[data-preview-plain] [data-preview-action="retry"]');
-    expect(retry.hidden).toBe(false);
+    const root = page.querySelector('[data-smartsales-preview]');
+    const sample = /Maya|Northwind|Hidden brief|\b68\b|€|operations director/i;
+    const visible = () => [...root.querySelectorAll('h2, p, button')].filter((n) => !n.hidden).map((n) => n.textContent).join(' | ');
+    root.setMode('locked');
+    expect(visible()).toMatch(/Unlock SmartSales AI/);
+    expect(visible()).not.toMatch(sample);
+    expect(root.querySelector('[data-preview-action="unlock"]').hidden).toBe(false);
+    expect(root.querySelector('[data-preview-action="retry"]').hidden).toBe(true);
+    root.setMode('opening');
+    expect(visible()).toMatch(/Opening your SmartSales AI workspace/);
+    expect(visible()).not.toMatch(sample);
+    expect(root.querySelector('[data-preview-action="unlock"]').hidden).toBe(true);
+    root.setMode('error');
+    expect(visible()).toMatch(/Could not open your SmartSales AI workspace/);
+    expect(visible()).not.toMatch(sample);
+    expect(root.querySelector('[data-preview-action="retry"]').hidden).toBe(false);
+    expect(page.textContent).not.toMatch(/Maya Chen|Northwind Dental/);
   });
 });

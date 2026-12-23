@@ -174,7 +174,7 @@ The per-phase tables below are the source of truth; the test-results document pu
 | 11.1 | Product id `smartsalesai` | Verified | `SMARTSALES_FEATURE` in the page and the Netlify function |
 | 11.2 | Permission `hasSmartSalesAI` | Implemented | `hasSmartSalesAccess()` (the repo's convention is a helper, not a `has*` boolean) |
 | 11.3 | All users discover the studio | Verified | Card/menu entry present regardless of plan |
-| 11.4 | Unauthorized: locked preview + upgrade prompt | Implemented | Page + tests |
+| 11.4 | Unauthorized: plain unlock card + upgrade prompt | Implemented | Page + tests |
 | 11.5 | Authorized: automatic entry | Implemented | Session handshake |
 | 11.6 | No paid AI through direct backend requests | Implemented | SSO endpoint requires a valid signed token; entitlement is checked in the Netlify function before minting |
 | 11.7 | No new Stripe product / no change to existing purchases | Verified | None created or modified |

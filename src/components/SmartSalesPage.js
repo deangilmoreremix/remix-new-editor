@@ -49,7 +49,9 @@ export const SMARTSALES_UPGRADE = {
 };
 const SESSION_ENDPOINT = '/.netlify/functions/smartsales-session';
 const DEFAULT_ORIGIN = 'https://smartsales.smartvid.app';
-const PREVIEW_LINE = 'Preview — unlock SmartSales AI to practise calls';
+const PREVIEW_LINE = 'Unlock SmartSales AI to practise calls';
+const UNLOCK_HEADING = 'Unlock SmartSales AI';
+const UNLOCK_BODY = 'Advanced AI calls, team missions and the original Décroche workspace are part of the SmartSales AI plan. Free practice, Local AI and your on-device progress are included in the plan too, and the academy and the practice library stay free to read.';
 const OPENING_LINE = 'Opening your SmartSales AI workspace…';
 // Server answers that mean "this person has not bought it (or is not signed in)": show the locked preview.
 const LOCKED_ERRORS = new Set(['signed_out', 'not_signed_in', 'not_entitled']);
@@ -155,37 +157,9 @@ const STYLE = `
 .ssai-stage{flex:1;min-height:0;position:relative;background:#050505}
 .ssai iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#050505;display:block}
 .ssai-pv{position:absolute;inset:0;display:flex;overflow:auto}
-.ssai-pv-plain{display:none;margin:auto;max-width:420px;padding:24px;text-align:center;color:#a1a1aa}
-.ssai-pv-side{width:210px;flex:none;border-right:1px solid #27272a;padding:14px;display:none;flex-direction:column;gap:10px;background:#050505}
-@media (min-width:900px){.ssai-pv-side{display:flex}}
-.ssai-pv-brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px}
-.ssai-logo{width:26px;height:26px;border-radius:7px;background:#10172a;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
-.ssai-nav{display:flex;flex-direction:column;gap:2px;margin-top:6px}
-.ssai-nav span{padding:6px 8px;border-radius:7px;color:#8a8a94;font-size:13px}
-.ssai-nav span.on{background:#141414;color:#fafafa;font-weight:600}
-.ssai-pv-main{flex:1;min-width:0;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
-.ssai-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.ssai-head h1{margin:0;font-size:20px;font-weight:700}
-.ssai-head p{margin:4px 0 0;color:#8a8a94;font-size:13px}
+.ssai-pv-plain{margin:auto;max-width:440px;padding:24px;text-align:center;color:#a1a1aa}
+.ssai-pv-plain p{margin:0 0 14px;line-height:1.5}
 .ssai-primary{border:1px solid #d9ff00;background:transparent;color:#d9ff00;border-radius:8px;padding:8px 14px;font-weight:600;white-space:nowrap;font-size:13px}
-.ssai-grid{display:grid;grid-template-columns:1fr;gap:12px}
-@media (min-width:820px){.ssai-grid{grid-template-columns:1.4fr 1fr}}
-.ssai-card{border:1px solid #27272a;border-radius:14px;padding:14px;background:#141414}
-.ssai-card h2{margin:0 0 8px;font-size:13px;font-weight:600;color:#8a8a94;text-transform:uppercase;letter-spacing:.04em}
-.ssai-who{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.ssai-av{width:38px;height:38px;border-radius:50%;background:#27272a;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#a1a1aa}
-.ssai-who small{display:block;color:#8a8a94;font-size:12px}
-.ssai-wave{display:flex;align-items:flex-end;gap:3px;height:26px;margin:8px 0}
-.ssai-wave i{width:3px;border-radius:2px;background:#52525b}
-.ssai-timer{font-variant-numeric:tabular-nums;color:#d9ff00;font-weight:700}
-.ssai-obj{display:flex;gap:8px;align-items:flex-start;padding:5px 0;color:#a1a1aa;font-size:13px}
-.ssai-obj i{width:14px;height:14px;border:1px solid #52525b;border-radius:4px;flex:none;margin-top:2px}
-.ssai-score{display:flex;align-items:baseline;gap:8px}
-.ssai-score b{font-size:34px;line-height:1}
-.ssai-score span{color:#8a8a94;font-size:12px}
-.ssai-crit{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid #141414;font-size:12.5px;color:#a1a1aa}
-.ssai-crit em{color:#8a8a94;font-style:normal}
-.ssai-note{color:#8a8a94;font-size:11.5px;margin-top:auto;padding-top:10px}
 .ssai-key{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 14px;border-bottom:1px solid #27272a;background:rgba(217,255,0,.06);color:#d9ff00;font-size:12.5px}
 .ssai-key[data-show="1"]{display:flex}
 .ssai-key span{flex:1;min-width:180px;color:#a1a1aa}
@@ -224,95 +198,31 @@ function el(tag, className = '', text = '') {
   return node;
 }
 
-// ---- The locked preview: a static copy of the real call screen, with sample data and the app's own section names ----------------
+// ---- The locked / opening / error panel: plain messages only, no sample call, person, score or budget -----------------------------------
 function buildPreview() {
   const root = el('div', 'ssai-pv');
   root.setAttribute('data-smartsales-preview', '');
-
-  const side = el('div', 'ssai-pv-side');
-  const brand = el('div', 'ssai-pv-brand');
-  brand.append(el('span', 'ssai-logo', 'SS'), el('span', '', 'SmartSales AI'));
-  const nav = el('div', 'ssai-nav');
-  for (const [label, on] of [['New call', true], ['Progress', false], ['Library', false], ['Team', false], ['Settings', false]]) {
-    nav.append(el('span', on ? 'on' : '', label));
-  }
-  const note = el('p', 'ssai-note', 'Practice data is simulated. Scores are training evaluations, not performance reviews.');
-  side.append(brand, nav, note);
-
-  const main = el('div', 'ssai-pv-main');
-  const head = el('div', 'ssai-head');
-  const htxt = el('div');
-  htxt.append(el('h1', '', 'Practice call'), el('p', '', 'Cold call · price request · 6 minutes left'));
-  const primary = el('button', 'ssai-primary', 'Start call');
-  primary.type = 'button';
-  primary.setAttribute('data-preview-action', 'unlock');
-  head.append(htxt, primary);
-
-  const grid = el('div', 'ssai-grid');
-
-  const call = el('div', 'ssai-card');
-  call.append(el('h2', '', 'On the phone'));
-  const who = el('div', 'ssai-who');
-  who.append(el('span', 'ssai-av', 'MC'), el('span', '', ''));
-  who.lastChild.append(el('strong', '', 'Maya Chen'), el('small', '', 'Operations director · Northwind Dental · she called you'));
-  const wave = el('div', 'ssai-wave');
-  for (let i = 0; i < 26; i++) {
-    const bar = el('i');
-    bar.style.height = `${8 + ((i * 7) % 18)}px`;
-    wave.append(bar);
-  }
-  const timer = el('div', 'ssai-timer', '04:12');
-  const objectives = el('div');
-  objectives.append(el('h2', '', 'Objectives'));
-  for (const [text, done] of [
-    ['Find who signs off the budget', false],
-    ['Get the real cost of their no-shows', true],
-    ['Agree a next step with a date', false],
-  ]) {
-    const row = el('div', 'ssai-obj');
-    const box = el('i');
-    if (done) box.style.background = '#d9ff00';
-    row.append(box, el('span', '', text));
-    objectives.append(row);
-  }
-  call.append(who, wave, timer, objectives);
-
-  const debrief = el('div', 'ssai-card');
-  debrief.append(el('h2', '', 'Debrief'));
-  const score = el('div', 'ssai-score');
-  score.append(el('b', '', '68'), el('span', '', '/ 100 · training evaluation'));
-  debrief.append(score);
-  for (const [label, value] of [['Discovery', '72'], ['Listening', '64'], ['Objection handling', '58'], ['Closing', '61']]) {
-    const row = el('div', 'ssai-crit');
-    row.append(el('span', '', label), el('em', '', value));
-    debrief.append(row);
-  }
-  debrief.append(el('p', 'ssai-note', 'Hidden brief revealed: budget €4k–6k, the practice manager decides, the real objection is a bad past agency.'));
-
-  grid.append(call, debrief);
-  main.append(head, grid);
-  // The sample call above is only the teaser shown to someone who has not unlocked SmartSales AI. A customer who has it, while the hosted app is
-  // starting or after it failed, sees a plain message instead: no sample person, scores or budget.
   const plain = el('div', 'ssai-pv-plain');
   plain.setAttribute('data-preview-plain', '');
-  const plainText = el('p', '', '');
-  const plainRetry = el('button', 'ssai-primary', 'Retry');
-  plainRetry.type = 'button';
-  plainRetry.setAttribute('data-preview-action', 'retry');
-  plain.append(plainText, plainRetry);
-  root.append(side, main, plain);
+  const heading = el('h2', '', UNLOCK_HEADING);
+  heading.style.cssText = 'margin:0 0 8px;font-size:18px;color:#fafafa';
+  const text = el('p', '', '');
+  const unlockButton = el('button', 'ssai-primary', 'Unlock SmartSales AI');
+  unlockButton.type = 'button';
+  unlockButton.setAttribute('data-preview-action', 'unlock');
+  const retryButton = el('button', 'ssai-primary', 'Retry');
+  retryButton.type = 'button';
+  retryButton.setAttribute('data-preview-action', 'retry');
+  plain.append(heading, text, unlockButton, retryButton);
+  root.append(plain);
 
   root.setMode = (mode, line) => {
     root.dataset.mode = mode;
     root.style.pointerEvents = mode === 'opening' ? 'none' : '';
-    const teaser = mode === 'locked';
-    side.style.display = teaser ? '' : 'none';
-    main.style.display = teaser ? '' : 'none';
-    plain.style.display = teaser ? 'none' : 'block';
-    plainText.textContent = line || (mode === 'error' ? GENERIC_ERROR : OPENING_LINE);
-    plainRetry.hidden = mode !== 'error';
-    primary.textContent = 'Start call';
-    primary.setAttribute('data-preview-action', 'unlock');
+    heading.hidden = mode !== 'locked';
+    unlockButton.hidden = mode !== 'locked';
+    retryButton.hidden = mode !== 'error';
+    text.textContent = line || (mode === 'error' ? GENERIC_ERROR : mode === 'opening' ? OPENING_LINE : UNLOCK_BODY);
   };
   root.setMode('locked');
   return root;
