@@ -35,7 +35,7 @@ export const STUDIO_MENU_GROUPS = [
     wide: true,
     sections: [
       { label: 'Generate', items: ['video', 'cinema', 'animate', 'effects', 'ai-vfx'] },
-      { label: 'Ready-made formats', items: ['templates', 'cinema-template', 'zackd', 'motion-director', 'video-agent'] },
+      { label: 'Ready-made formats', items: ['templates', 'cinema-template', 'zackd', 'microdrama', 'motion-director', 'video-agent'] },
       { label: 'Performance', items: ['avatar', 'lipsync'] },
       { label: 'Sound', items: ['audio'] },
     ],
@@ -80,6 +80,7 @@ export const STUDIO_MENU_ITEMS = {
   templates: ['Templates', 'Pick one, add your media, generate'],
   'cinema-template': ['Cinema Templates', 'Ready-made cinematic templates: add your media and generate'],
   zackd: ['Zack D Studio', 'One curiosity question becomes a vertical explainer'],
+  microdrama: ['MicroDrama Studio', 'Turn one story idea into a short drama'],
   'motion-director': ['Motion Director', 'Turn a product into an editable cinematic film'],
   'video-agent': ['Animation Agent', 'Describe an animation, get it rendered as an MP4'],
   avatar: ['Avatar Studio', 'Talking avatars from a photo and a script'],
