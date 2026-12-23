@@ -1,0 +1,7 @@
+## telegram package baseline 73 after 244 same 68 added 176 removed 5 changed 0
+  REMOVED/RENAMED: src/v1/social.adapter.spec.ts :: TelegramProvider.getBotId does not fail the connect when the non-admin notice cannot be sent
+  REMOVED/RENAMED: src/v1/social.adapter.spec.ts :: TelegramProvider.getBotId catches a rejected delayed delete instead of leaking an unhandled rejection
+  REMOVED/RENAMED: src/v1/social.adapter.spec.ts :: TelegramProvider.post media resolution maps local frontend-URL uploads to the file on disk (Bot API needs a real upload)
+  REMOVED/RENAMED: src/v1/social.adapter.spec.ts :: TelegramProvider.post media groups records every message id created by one album, including multiple groups
+  REMOVED/RENAMED: src/v1/social.adapter.spec.ts :: TelegramProvider.post — media groups does not republish the first media group when the second fails
+## nestjs-libraries (deep3, validation, analytics, smartvideo) baseline 307 after 307 same 307 added 0 removed 0 changed 0

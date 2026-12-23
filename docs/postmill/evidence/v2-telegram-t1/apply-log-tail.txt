@@ -1,0 +1,4 @@
+applying 0018-smartvideo-sso-locales-and-shell.patch
+applying 0019-smartvideo-calendar-share-first-link.patch
+applying 0020-smartvideo-telegram-hardening.patch
+brand layer: 9 icon files, 18 route files renamed, 1092 interface strings renamed, 63 inline default texts renamed, 39 catalog entries left as Postmill on purpose

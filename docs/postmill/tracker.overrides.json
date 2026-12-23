@@ -2588,6 +2588,119 @@
       }
     },
     {
+      "id": "PM-PUB-03-telegram-t1",
+      "title": "Original Postmill Telegram provider hardened (token scrubbing, fixed host, media containment, read-only connect); NOT registered, not enabled",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "unit-tested",
+        "verifiedWith": "vitest of the patched v2.0.0 tree (vendor + patches 0001..0020 + brand): Telegram provider package 244 passed (73 upstream before: 68 identical, 5 replaced with reasons, 176 added), nestjs-libraries comparison set 307/307 identical, wider selection 1714 passed, apps/backend native gate spec 25 passed; 16 mutation checks each fail the new tests. SIMULATED: a local fake Bot API on 127.0.0.1 driven by the real node-telegram-bot-api (401, 429, 5xx, reset, malformed JSON, 409); fake token only; real Telegram never contacted",
+        "note": "Slice T1 of the Telegram plan. Patch 0020 changes only the Telegram provider package (plus one deep3 assertion and one kernel fixture). Telegram stays unregistered and hidden (SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS is still ['bluesky']); nothing is live and nothing was published. Fixed: token-bearing picture stored on connect, token in errors and logs, arbitrary server file upload via processMedia/filepath, channel writes from the GET connect poll, platform TELEGRAM_TOKEN shared bot, proxy/redirect/no timeout, DEBUG logging, album and id edge cases. Open: the outbound actions (post, comment, reply, delete) are NOT gated yet (T2); two orgs may configure the same bot token (O1); documented caption/photo/file limits were not re-verified (core.telegram.org blocked); no controller/MCP end-to-end or live boot. See TELEGRAM_SECURITY_REVIEW.md sections 9 and 11.",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0020-smartvideo-telegram-hardening.patch",
+            "symbol": "createSecureTelegramBot"
+          },
+          {
+            "file": "services/postmill/patches/0020-smartvideo-telegram-hardening.patch",
+            "symbol": "scrubTelegramError"
+          },
+          {
+            "file": "services/postmill/patches/0020-smartvideo-telegram-hardening.patch",
+            "symbol": "resolveLocalUpload"
+          },
+          {
+            "file": "services/postmill/patches/0020-smartvideo-telegram-hardening.patch",
+            "symbol": "assertNotPlatformBotToken"
+          }
+        ],
+        "tests": [
+          "docs/postmill/evidence/v2-telegram-t1/specs/security.spec.ts",
+          "docs/postmill/evidence/v2-telegram-t1/specs/security.bot.spec.ts",
+          "docs/postmill/evidence/v2-telegram-t1/specs/fake-server.spec.ts",
+          "docs/postmill/evidence/v2-telegram-t1/specs/social.adapter.security.spec.ts",
+          "docs/postmill/evidence/v2-telegram-t1/specs/comms.adapter.security.spec.ts"
+        ],
+        "evidence": [
+          "docs/postmill/TELEGRAM_SECURITY_REVIEW.md",
+          "docs/postmill/evidence/v2-telegram-t1/README.md",
+          "docs/postmill/evidence/v2-telegram-t1/telegram-package-tests.txt",
+          "docs/postmill/evidence/v2-telegram-t1/per-test-comparison-vs-pristine.txt"
+        ]
+      },
+      "remix": {
+        "status": "unit-tested",
+        "verifiedWith": "same run as shared: provider-package vitest in the patched tree; no host code involved",
+        "note": "Host scope: no host-side change in this slice (nothing is registered or shown in the UI). See shared.",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0020-smartvideo-telegram-hardening.patch",
+            "symbol": "createSecureTelegramBot"
+          },
+          {
+            "file": "services/postmill/patches/0020-smartvideo-telegram-hardening.patch",
+            "symbol": "scrubTelegramError"
+          },
+          {
+            "file": "services/postmill/patches/0020-smartvideo-telegram-hardening.patch",
+            "symbol": "resolveLocalUpload"
+          },
+          {
+            "file": "services/postmill/patches/0020-smartvideo-telegram-hardening.patch",
+            "symbol": "assertNotPlatformBotToken"
+          }
+        ],
+        "tests": [
+          "docs/postmill/evidence/v2-telegram-t1/specs/security.spec.ts",
+          "docs/postmill/evidence/v2-telegram-t1/specs/security.bot.spec.ts",
+          "docs/postmill/evidence/v2-telegram-t1/specs/fake-server.spec.ts",
+          "docs/postmill/evidence/v2-telegram-t1/specs/social.adapter.security.spec.ts",
+          "docs/postmill/evidence/v2-telegram-t1/specs/comms.adapter.security.spec.ts"
+        ],
+        "evidence": [
+          "docs/postmill/TELEGRAM_SECURITY_REVIEW.md",
+          "docs/postmill/evidence/v2-telegram-t1/README.md",
+          "docs/postmill/evidence/v2-telegram-t1/telegram-package-tests.txt",
+          "docs/postmill/evidence/v2-telegram-t1/per-test-comparison-vs-pristine.txt"
+        ]
+      },
+      "ohb": {
+        "status": "unit-tested",
+        "verifiedWith": "same run as shared: provider-package vitest in the patched tree; no host code involved",
+        "note": "Host scope: no host-side change in this slice. See shared.",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0020-smartvideo-telegram-hardening.patch",
+            "symbol": "createSecureTelegramBot"
+          },
+          {
+            "file": "services/postmill/patches/0020-smartvideo-telegram-hardening.patch",
+            "symbol": "scrubTelegramError"
+          },
+          {
+            "file": "services/postmill/patches/0020-smartvideo-telegram-hardening.patch",
+            "symbol": "resolveLocalUpload"
+          },
+          {
+            "file": "services/postmill/patches/0020-smartvideo-telegram-hardening.patch",
+            "symbol": "assertNotPlatformBotToken"
+          }
+        ],
+        "tests": [
+          "docs/postmill/evidence/v2-telegram-t1/specs/security.spec.ts",
+          "docs/postmill/evidence/v2-telegram-t1/specs/security.bot.spec.ts",
+          "docs/postmill/evidence/v2-telegram-t1/specs/fake-server.spec.ts",
+          "docs/postmill/evidence/v2-telegram-t1/specs/social.adapter.security.spec.ts",
+          "docs/postmill/evidence/v2-telegram-t1/specs/comms.adapter.security.spec.ts"
+        ],
+        "evidence": [
+          "docs/postmill/TELEGRAM_SECURITY_REVIEW.md",
+          "docs/postmill/evidence/v2-telegram-t1/README.md",
+          "docs/postmill/evidence/v2-telegram-t1/telegram-package-tests.txt",
+          "docs/postmill/evidence/v2-telegram-t1/per-test-comparison-vs-pristine.txt"
+        ]
+      }
+    },
+    {
       "id": "PM-SV-ui-parity-check",
       "title": "UI and UX parity of the shipped SmartSocial (patched Postmill) frontend against the pristine upstream frontend at the pinned commit: real-browser A/B render, brand-neutral pixel diff, frontend vitest on both trees",
       "category": "SmartVideo integration",
