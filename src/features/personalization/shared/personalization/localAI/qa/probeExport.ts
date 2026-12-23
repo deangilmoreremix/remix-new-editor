@@ -32,7 +32,7 @@ export async function probeExport(blob: Blob): Promise<ProbeResult | null> {
     if (video && videoDurationSec && videoDurationSec > 0) {
       try {
         const first = await video.getFirstTimestamp()
-        const sink = new CanvasSink(video, { width: 96, height: Math.max(2, Math.round(96 * ((video.displayHeight || 9) / (video.displayWidth || 16)))) })
+        const sink = new CanvasSink(video, { width: 96, height: Math.max(2, Math.round(96 * ((video.displayHeight || 9) / (video.displayWidth || 16)))), fit: 'fill' })
         const marks: Array<[FrameStat['label'], number]> = [['start', first + 0.02], ['middle', first + videoDurationSec / 2], ['end', Math.max(first, first + videoDurationSec - 0.12)]]
         const frames: FrameStat[] = []
         for (const [label, at] of marks) {
@@ -45,7 +45,7 @@ export async function probeExport(blob: Blob): Promise<ProbeResult | null> {
           frames.push({ atSec: wrapped.timestamp, label, ...frameBrightness(px) })
         }
         if (frames.length) result.frames = frames
-      } catch { /* frames could not be decoded here: reported as not checked */ }
+      } catch (e) { console.warn('[export-qa] frames could not be decoded:', e instanceof Error ? e.message : e) /* reported as not checked */ }
     }
     if (audio && audioDurationSec && audioDurationSec > 0) {
       try {
@@ -64,7 +64,7 @@ export async function probeExport(blob: Blob): Promise<ProbeResult | null> {
           }
         }
         if (chunks.length && rate) result.audioLevels = audioLevels(chunks, rate)
-      } catch { /* audio could not be decoded here: reported as not checked */ }
+      } catch (e) { console.warn('[export-qa] sound could not be decoded:', e instanceof Error ? e.message : e) /* reported as not checked */ }
     }
     return result
   } catch {

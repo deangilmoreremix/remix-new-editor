@@ -4,8 +4,8 @@
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.3,
-    "sha256": "f1cc35dbe334b3abeffa5c11f5b31c68eef7dc126cbabc4e42aeabbba7a12f7a"
+    "mean": -23,
+    "sha256": "bb0aae66bece6e87267964c7085b541e18812e1f38b6f895a092770f82e6efbc"
   },
   {
     "file": "row-3__Maple_Auto_Repair.mp4",
@@ -13,103 +13,103 @@
     "a": "aac",
     "duration": 5.013333,
     "mean": -21.9,
-    "sha256": "d2c1f28baf9ade1b7d110cb36e188e67bd98fdd0a975d3abcc48119c8575502e"
+    "sha256": "9a0bb3d27c0cda57c3edc78788a560f529d264afdbb11054b07a83542552f8e7"
   },
   {
     "file": "row-4__Maple_Cafe.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.6,
-    "sha256": "be860151a88c2e9f489919beca2405e4e2403ae743015d0e34c5f2648ed7a54a"
+    "mean": -23.1,
+    "sha256": "d7b5f7d953536c6126afb2e1448252b57e95d960b7674ae1d43178d03c536663"
   },
   {
     "file": "row-5__Maple_Veterinary.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -23.6,
-    "sha256": "5ef5cd90b5d5480c9c97be6b133d47786c6ff6e7f90d0675efac9cceee07f5ba"
+    "mean": -23.4,
+    "sha256": "cff2581ab08b5e71ba6cdb0d5281caa0acef7ccc34f3c23474057068cfe0e533"
   },
   {
     "file": "row-6__Maple_Yoga_Studio.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.4,
-    "sha256": "4efc882c55c9aee630750698d2f8cc41d392eeb2e63f4eec2c8a5c3592925ea4"
+    "mean": -22.2,
+    "sha256": "b562057a190218fc868838a72239cb8d9c86e96ecd61ce8b49158ec47a535280"
   },
   {
     "file": "row-7__Maple_Plumbing.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.4,
-    "sha256": "fe16e4010f68df5ade874f1b22890d05e6b92abfcf0af8e78b0c5c1a430c8dd5"
+    "mean": -22.6,
+    "sha256": "b263c7985e7a36a38fbee537b4d8501c3e55c96927e145dded7b6cdc3f9b16ba"
   },
   {
     "file": "row-8__Maple_Roofing.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -21.9,
-    "sha256": "7e85f5d74d82e8add27e46edd0c9d09c6dfdc6f17cbdce6066066dd1933879c0"
+    "mean": -22.5,
+    "sha256": "0625239ec4b98343eb8bd67f3a1d75e21d2892a235b04f1e810db8123abe915e"
   },
   {
     "file": "row-9__Maple_Law.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.7,
-    "sha256": "c61612a16f7b348d54463960e81fc12d63cf1f15526df8c6967c0715adbf73d7"
+    "mean": -22.6,
+    "sha256": "dfca5118f28bc2d4257022fede25e4822337e71fb6f598b32124a3047b69b02d"
   },
   {
     "file": "row-10__Maple_Realty.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.7,
-    "sha256": "9409b30b6bc916152609b82f2e31af1254e22a0b74d82f81a092d738b119d0a3"
+    "mean": -23.7,
+    "sha256": "eb4403337b0666f23af2b53d72022db9960ddf732b79ae59d735398f77dcb738"
   },
   {
     "file": "row-11__Maple_Bakery.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.1,
-    "sha256": "6ac58fc62cc37a7d998e8f3da64b30369c76ded9fbc7cabbbe552328969e63c1"
+    "mean": -22.5,
+    "sha256": "95ecd3fd0c69b5475e943ca76323367e0a4fcd4950ce2f7bb0381f00544cea2f"
   },
   {
     "file": "row-12__Blue_Lake_Veterinary.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -23.4,
-    "sha256": "1cbab0e958c46e5637bad05670e39981b364f46d441a2319b7524dc963ff5484"
+    "mean": -23,
+    "sha256": "c185ba1008463bfb2648dfcc4d46d0157cb9fc435b53322025e27bace3a708d7"
   },
   {
     "file": "row-13__Blue_Lake_Yoga_Studio.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -21.7,
-    "sha256": "f0c12ba602e48efd709094367f703855faa874c7a96be8e7c81239026bec0228"
+    "mean": -21.8,
+    "sha256": "3dbcf98fe8d5bba8aebe96a63a762f63ffb454ce5b4f2df0b7967b6ce20fe926"
   },
   {
     "file": "row-14__Blue_Lake_Plumbing.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.7,
-    "sha256": "91f59bd5834bbd39794a10448449c27f216d8277dd714c25351cc023765f1fb8"
+    "mean": -22.9,
+    "sha256": "8d3cc14a0376c9c39caac656f4e3f18fa4bd2a9f112a193df9439ed3e60a23c5"
   },
   {
     "file": "row-15__Blue_Lake_Roofing.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.7,
-    "sha256": "0f4d6fae09e51c422248251a60eb8e33fe3ba896d7cf1ce58cad091c2585eb03"
+    "mean": -22.4,
+    "sha256": "605c85b00c942ffe844a6aea42d31b9c4cf68986c2e6fcf55a3f0c564a731d73"
   },
   {
     "file": "row-16__Blue_Lake_Law.mp4",
@@ -117,7 +117,7 @@
     "a": "aac",
     "duration": 5.013333,
     "mean": -22.3,
-    "sha256": "b41701e8c09159f8998d1a28ae8dc30d5b8e2dfb5ed427b36d8ff34d48c42050"
+    "sha256": "ec88b0fee3b646d0341da377832c8eb94c061c0cb56dabcad9c7dc5d8c4e9ddc"
   },
   {
     "file": "row-17__Blue_Lake_Realty.mp4",
@@ -125,183 +125,183 @@
     "a": "aac",
     "duration": 5.013333,
     "mean": -22.1,
-    "sha256": "55862ea4f3a03e9451c0c5c1694ab4ba106378c0b29225d39a88595da5741b8e"
+    "sha256": "01b9d525306fb4ef83c3583d929b01108e31203fd38e03a9a626629fe14ad78e"
   },
   {
     "file": "row-18__Blue_Lake_Bakery.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.7,
-    "sha256": "71cdd6bab559a891d70856cbe3c0adf0913afeac4ad1ed16cc4f1e68b55f4c75"
+    "mean": -21.6,
+    "sha256": "aa7f25d9618373cba0f7ee248f2eefa83f071c760527bf3a371eebfefa7d7583"
   },
   {
     "file": "row-19__Blue_Lake_Dental.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -23.3,
-    "sha256": "5c1147cd393650638a93bd526a8e8ce36cb472fb05febad784c672702390f9e3"
+    "mean": -22.4,
+    "sha256": "5249ff8350356a042ce0a6a6db529e48b6c55eda754fae6c9920d3895c2cf093"
   },
   {
     "file": "row-20__Blue_Lake_Auto_Repair.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.5,
-    "sha256": "e2357afe7a69b02b943755074927d14b1a9a45e86ad56bd5fcd49aa5c1b2f04c"
+    "mean": -22.3,
+    "sha256": "2ca8a0608e685f8b243a1e45adc7d5de6a74da811f1ec6ea96beaba72aac68df"
   },
   {
     "file": "row-21__Blue_Lake_Cafe.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.1,
-    "sha256": "7540344de871e3f1881d9995b6bb93ca18fa88c9cc699a3acd390b029d1cc037"
+    "mean": -21.9,
+    "sha256": "dd2c668cb286bf31468c721437939c524321ae723c867a4b7099e36af2d2530c"
   },
   {
     "file": "row-22__Iron_Anchor_Roofing.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -21.3,
-    "sha256": "26aa8ae80864eebc5302ac38b5897e8454f4c609d15e1c3528a53399a43b798b"
+    "mean": -21,
+    "sha256": "0eb4d03adf4d6d538b8ff1ef1beaae5ded886a42e4b409f72b93ee8b89db5dee"
   },
   {
     "file": "row-23__Iron_Anchor_Law.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -21.9,
-    "sha256": "5f65582292a8a22f63f5642820dc35c8a98f0ec5fe44895554f0a086483a46bf"
+    "mean": -21.5,
+    "sha256": "9968789ce67f1aaac676836eb72a38454a1db07bbde0aaccd8857f70297baa4f"
   },
   {
     "file": "row-24__Iron_Anchor_Realty.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -21.9,
-    "sha256": "4a40efc3b92a637e709061e01cf78393d6a4c3e17ad0c53147abe3d03a9a375d"
+    "mean": -21.5,
+    "sha256": "758565170edac68ad673508acb160f47509b99dda9b2c0b5d541d3d3ece3157a"
   },
   {
     "file": "row-25__Iron_Anchor_Bakery.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -21.8,
-    "sha256": "d37cf0993b8ef8c511f1b3867e0246e9eaf66c1acb3163d1d53e3ae0dc54a2af"
+    "mean": -21.4,
+    "sha256": "ea78f136d6c4f5cf42b1fd74376028634122a2312b23355ee76037ad94972883"
   },
   {
     "file": "row-26__Iron_Anchor_Dental.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22,
-    "sha256": "c73975e2b374f8b661b30a057b21b2b5aaf6aa2bb4b05eafc347bce23b2562f7"
+    "mean": -21.8,
+    "sha256": "9cde95031dbb2a5b44024ebb30831345e5489e9d8a28d60588d46a9e18d41d39"
   },
   {
     "file": "row-27__Iron_Anchor_Auto_Repair.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -21.2,
-    "sha256": "6ee140fd7758050df7f65851cd70cdaa9ae50a560af279916850d56ad9e80332"
+    "mean": -20.8,
+    "sha256": "5c902e277e62a716e2bd02ccc3ef835bf768c96f5a84c62d69f07c1dac1fc8a4"
   },
   {
     "file": "row-28__Iron_Anchor_Cafe.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -21.7,
-    "sha256": "08f283b689708207661f5ed98c76b7ad0c8d52286fd1b76acfc7e80309314121"
+    "mean": -21.6,
+    "sha256": "5d89c6aa3968d556283e0294534de2afee367fb1fa8b77d356d14b30248344c0"
   },
   {
     "file": "row-29__Iron_Anchor_Veterinary.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.3,
-    "sha256": "9d9d94bbc5b6cbe55484f7dcb8ba443faada771132a9ebccafd6b27c419dfc3c"
+    "mean": -22.2,
+    "sha256": "308306333ff7bab916d3e3c06b9c68eebf4ce6c78cecabe82f25bf7876501acd"
   },
   {
     "file": "row-30__Iron_Anchor_Yoga_Studio.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -21.7,
-    "sha256": "568a03fe4b4936b55517f82f0b10e0335ed6501954b471d28f147c223f6a319f"
+    "mean": -21,
+    "sha256": "4efab7a50ea76a9f2a2890a669ca84dad10dbe1c9fe36707016f4aadaaca5f39"
   },
   {
     "file": "row-31__Iron_Anchor_Plumbing.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -21.8,
-    "sha256": "23e87f78d3150d3fe7d929d82c7b6bfef3da1afe53a0295dd89ae38ff0a00d4c"
+    "mean": -21.6,
+    "sha256": "fb9c4d27c63a6f5030cdb2633bf508b03224022d08ef53aa40342e5f9212431f"
   },
   {
     "file": "row-32__Sunrise_Bakery.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -23,
-    "sha256": "3d249068922fbacdffe17da390cc0d2d81727e273ff038e3ce05512ba735915d"
+    "mean": -22.6,
+    "sha256": "4ace9673c84101b6d5cf58a1cfd40de5a20b169cf03cc4e94df9104f1dfb1217"
   },
   {
     "file": "row-33__Sunrise_Dental.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -23.6,
-    "sha256": "6e043f4c213e80263365fcf3c0461c3555043a6818a320d33987407f1bd0cafd"
+    "mean": -23,
+    "sha256": "ec54189a11b395ae5b0cbea90b4bd180f72213cba0bb543a687d9fe8c727e248"
   },
   {
     "file": "row-34__Sunrise_Auto_Repair.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.3,
-    "sha256": "b703037189902530045b9582035774e4c3851b7d9a1333598cf22a35eda3b8b7"
+    "mean": -21.8,
+    "sha256": "f254e0b79dde56d914cb2df1cd57f2e7a417bb6e6b30d34c8139dbb3c7e02e16"
   },
   {
     "file": "row-35__Sunrise_Cafe.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -23.1,
-    "sha256": "f4b7c6cff5c72948b11f4a7d5c85d1f6a8720a068f150eb6dec6b7e42a05d571"
+    "mean": -22.4,
+    "sha256": "6961ee3f36b7c85b70e3ee5308aa46098d1b2f55cbaeaeda4f08fbb268d8d180"
   },
   {
     "file": "row-36__Sunrise_Veterinary.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -23,
-    "sha256": "777895a88753bb3dffbeb4b764197c8e88bf90488bc9dfc2837fb5a04027cf5c"
+    "mean": -22.8,
+    "sha256": "5f76db8055ce6baea77d07f90f18f94d58ca552a69ccb7e74abf22d01effda8c"
   },
   {
     "file": "row-37__Sunrise_Yoga_Studio.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -21.5,
-    "sha256": "5e63ed1940468599cf30dab1c4d019045c636534372a020efa5eccd60be6114e"
+    "mean": -22,
+    "sha256": "ff9a861ed5c988ac7ea05f865605a0cbc80d5255c429b5f21e6982e80a2173b0"
   },
   {
     "file": "row-38__Sunrise_Plumbing.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.8,
-    "sha256": "87de136000a00e424f6e61ea2a340cf49320fdb31f389e9e212d5a36f889671d"
+    "mean": -22.5,
+    "sha256": "01569715477366cf8a37850186f0d746603f91ea2c260ffff5b19a645b89f614"
   },
   {
     "file": "row-39__Sunrise_Roofing.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -23,
-    "sha256": "9e5520962194add913ab4b398a9b6176d79f2c163c79a629ee2a15d4e766c2c1"
+    "mean": -22.7,
+    "sha256": "21debadeebde2b8692478e620f27e3ad0252cd9f45095513db71b7ba341543c1"
   },
   {
     "file": "row-40__Sunrise_Law.mp4",
@@ -309,207 +309,207 @@
     "a": "aac",
     "duration": 5.013333,
     "mean": -23,
-    "sha256": "0c3b0cc4c9d0be33040f11cd432caaa7b10bd4fffc279ca1184c3ebae91f7d80"
+    "sha256": "209d0f7cb9987b290652cbfef0a564a76f5179811dee10a1831ed3d72338dc7c"
   },
   {
     "file": "row-41__Sunrise_Realty.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.7,
-    "sha256": "7b6056b7a8b90a61f72a2bb80cf30c470c9f5a521c9ae2edae8a2d6fbdc62a10"
+    "mean": -21.5,
+    "sha256": "f63233fe3c5040615bf64ece8d718b8c07931f0a094dfd76a63f4c09f503c9ca"
   },
   {
     "file": "row-42__Copper_Kettle_Cafe.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.4,
-    "sha256": "b5a0cb603127f1f3df13fda9c9e0613efd6574c13941d0b8ee5205e1202b628e"
+    "mean": -22.6,
+    "sha256": "14168110cb4485c07552843c656fb68c8a05cbfc71169c3f008b3850b28cf832"
   },
   {
     "file": "row-43__Copper_Kettle_Veterinary.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -23,
-    "sha256": "3ef2423b468eb4826c70a53a63b9d214519a0d3e3c31ad572f7eebc2623fe18f"
+    "mean": -23.2,
+    "sha256": "622f014da0617de1e9dc9003f910b31e71c8d226605efd3e50d9ca7363c7d392"
   },
   {
     "file": "row-44__Copper_Kettle_Yoga_Studio.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -21.9,
-    "sha256": "3ccdbb9e436e1a8c1b80443307d94fa596124f99c1dae23a253e172c7ab82840"
+    "mean": -21.5,
+    "sha256": "01cc1f3ab8e05a8bed18a313b2507c40ec7e67929a50d2a6d7260fddc287fb0b"
   },
   {
     "file": "row-45__Copper_Kettle_Plumbing.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.8,
-    "sha256": "7fed03cac311a70d298db8c8a05a1a5ae2eb7898d62e80f7ad6348ad1c22b3ab"
+    "mean": -22.1,
+    "sha256": "b6e8bda95cd2f9addf6ba78ce023cfa92f581712e7b313b721960b8224edfb9e"
   },
   {
     "file": "row-46__Copper_Kettle_Roofing.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.2,
-    "sha256": "b6a8c579ae5c7533198c47bf06cd8614e20e923474a549ec2d2f6d999fcfa691"
+    "mean": -22.3,
+    "sha256": "3e92cf8b9f3156fce47bcf703e1db494256d195ff856bd230a78b27f6d04c0ff"
   },
   {
     "file": "row-47__Copper_Kettle_Law.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.2,
-    "sha256": "8c73c072a9a9486c03ea5349eb4f6404713f02a25b874d0ceca71835cbb27869"
+    "mean": -22.1,
+    "sha256": "1327197253951dc6776a2ab1fa2f7b742b6b81ffa67fdee68a4b6a03cb497822"
   },
   {
     "file": "row-48__Copper_Kettle_Realty.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.7,
-    "sha256": "460f5dff9caafe0d832ac758d96f563b72487f5176b6668e284c78996d9e8a88"
+    "mean": -21.7,
+    "sha256": "a8881d7dfa8e0509c95e9a80244b0241e597bc9b34d100521268d442cbd8c4e3"
   },
   {
     "file": "row-49__Copper_Kettle_Bakery.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.9,
-    "sha256": "b78a9784e21c137c18aef3a3e6eb737db401792ae6d8e04e619e692ae82541a7"
+    "mean": -22.4,
+    "sha256": "67dc4895c62093c444268d0c17cce6da991e5d0a034c3655c014d70f76b55e2f"
   },
   {
     "file": "row-50__Copper_Kettle_Dental.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -23.3,
-    "sha256": "4d5b880dc835fd6ddf94453b4d520bb82019a9ed1a1b5358f1bb5b6bc5d35a86"
+    "mean": -23.1,
+    "sha256": "d65a6d419d97360328602f52d31260876cb72c059213549125d8cf16768d13e6"
   },
   {
     "file": "row-51__Copper_Kettle_Auto_Repair.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.3,
-    "sha256": "bf0e80829176fc3b336722c77be9f57d993273dcb1e40be4dd72e23a949cb935"
+    "mean": -21.7,
+    "sha256": "121dda3f3697668d40c876fadb8ea795e992c5aaef9ee1027b2d0af9e0edec20"
   },
   {
     "file": "row-52__Green_Valley_Plumbing.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.4,
-    "sha256": "846295372a56291561296f17c96c0dafb6f859291ed6a72288975a9340d68583"
+    "mean": -22.3,
+    "sha256": "94a54157bf5e8c727e29cb1de32cadf39d6055db4ac442568d3e56190289d157"
   },
   {
     "file": "row-53__Green_Valley_Roofing.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22,
-    "sha256": "e92bda8acea49e1dbc3fdf572f8edc216abb683534e80cbcc3b901e8e388d441"
+    "mean": -21.5,
+    "sha256": "3f0aea78e9323902fd624ee270647716f0c6113d2f58b0d5844b78659dd1b738"
   },
   {
     "file": "row-54__Green_Valley_Law.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.6,
-    "sha256": "04c48763c3d13e60cf0b0d741dd048e1c51b93367f63ac963eb4fee774af407e"
+    "mean": -22.2,
+    "sha256": "a3e930a64f27ec73e19ab026d499e3e3691d4316f0144bd9815a3093cc52a49c"
   },
   {
     "file": "row-55__Green_Valley_Realty.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.2,
-    "sha256": "cdb636bfdac93d7b5c354f62698425a08ca73bddbfacdf252d3136f9d3e8c3cf"
+    "mean": -21.7,
+    "sha256": "a52dc19493e829214e5d3165ffd6d4d38b25b64576a0d150b2a56d2c5a4caf6a"
   },
   {
     "file": "row-56__Green_Valley_Bakery.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22,
-    "sha256": "6e58364152bb527b7e398257f9052e40f68dd75a14b683ced3ca6ec15c6f5e97"
+    "mean": -22.2,
+    "sha256": "0c76add1feaf02a22de48ac9efe880a45be3911f89b4d3d8874b12507e73dfd4"
   },
   {
     "file": "row-57__Green_Valley_Dental.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.3,
-    "sha256": "dbe4e1cefba4c1310ea0002deff3418780e75e47fb42853de27095360329b527"
+    "mean": -22.2,
+    "sha256": "0fd416c9696f43b5fd32bad2da6810d8e426c4be448770ea38a8f7e3a67de1a8"
   },
   {
     "file": "row-58__Green_Valley_Auto_Repair.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -21.3,
-    "sha256": "c5bcf6b9a0d6611516df52e35107d99bea46025eaeb539f4680155d27eee7338"
+    "mean": -20.8,
+    "sha256": "d175fd512e1cdf77ecb8c85d9e70bc244de519fba2e98d20e9e3abe27cd9c8a9"
   },
   {
     "file": "row-59__Green_Valley_Cafe.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -23.2,
-    "sha256": "6d1df79c24f2433069846e92704e9aa7174a27650a2a9dfa45029faa56d7a856"
+    "mean": -22,
+    "sha256": "91c6255d0af1adfd963caad1755585e958c19916a9af25b72ddb6f62b7bd87b2"
   },
   {
     "file": "row-60__Green_Valley_Veterinary.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -23.2,
-    "sha256": "35be61441deebac79a90a008c123d6b8c456deec3093f6687cfc51e2a519da3b"
+    "mean": -22.4,
+    "sha256": "75a50ce005f5aced22b1834a8daf23c03fa636b5d10275d886745897a3a7e8db"
   },
   {
     "file": "row-61__Green_Valley_Yoga_Studio.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22,
-    "sha256": "0d29f96701441291d7552b4f47e54b768dbf49269eb0f3c204c616508aa6ebd7"
+    "mean": -21.1,
+    "sha256": "16d1e60e42977a27fa6124ccb568ba2b6fe95a26888bd81141c5364bc81e3773"
   },
   {
     "file": "row-62__Harbor_Light_Realty.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -23,
-    "sha256": "5f3f08e1bd1be4c0896d8bd3ac071cee2256fd9d1abbc9bace3bed64e0a96497"
+    "mean": -22.5,
+    "sha256": "20106d1aa17bc9e81e180068580adc58a7709f68204eca999c0d8a3d5ebda400"
   },
   {
     "file": "row-63__Harbor_Light_Bakery.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.9,
-    "sha256": "5a7ba50cea8e6275736d0cf777fde8a3b9d079ad1ae66a445095bb47abb1dc94"
+    "mean": -22.1,
+    "sha256": "185dab540b9a7bf529cc63b249f95b6bd23a3a04eac5107d778443ac37c82f03"
   },
   {
     "file": "row-64__Harbor_Light_Dental.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -24.5,
-    "sha256": "5b2817a2909e77a2275eea4117bf8c84aa6012669f96d7b3ca0de44ff401e86f"
+    "mean": -23.4,
+    "sha256": "b7694a50e921178d518d1309d1c074b9d6f34ea912fb14495f653187362c257d"
   },
   {
     "file": "row-65__Harbor_Light_Auto_Repair.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.7,
-    "sha256": "c6514a9845ee7d9b20206d0c7d59144fc6c3eec099f19748595ccbac63f03194"
+    "mean": -22.5,
+    "sha256": "d783691891e76ee72e1af058c5a47a90c93f94838674fdaad39fc27e9458c7d2"
   },
   {
     "file": "row-66__Harbor_Light_Cafe.mp4",
@@ -517,79 +517,79 @@
     "a": "aac",
     "duration": 5.013333,
     "mean": -23,
-    "sha256": "d1ff49fc5f3ea2cdd74df4610b1f3867cfa0638781cad91ff1cadcffde8be759"
+    "sha256": "04c083912a66607136c2cb62dd052c7d14453c0619b7d8352074af8f14d42217"
   },
   {
     "file": "row-67__Harbor_Light_Veterinary.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.6,
-    "sha256": "da5d305851dc615161303387e17127c5968d0b379aa18071b2bf0b9f32a48a18"
+    "mean": -23.2,
+    "sha256": "e912b0c8936b1b02bf4223effc2268febccd80d0d5ba2b5967dd9c3f58db2195"
   },
   {
     "file": "row-68__Harbor_Light_Yoga_Studio.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -21.6,
-    "sha256": "fbbc29468949f6e951d45f89e39f9aa6ad810006f40b07a710eadb4b59348faa"
+    "mean": -21.9,
+    "sha256": "ce6dcf22113a7b8148b4f43db2e34a3cc43dc991278ceb31f57743fe70793e02"
   },
   {
     "file": "row-69__Harbor_Light_Plumbing.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -23.4,
-    "sha256": "b9a9167517baf2fa7124d8394f672959011b4fd2c5f92ec191048409546d5e65"
+    "mean": -22.6,
+    "sha256": "61fa0e336b7dcb26888c4ad46ea6f51d327d59ece93217cbc006fc85f71df6ad"
   },
   {
     "file": "row-70__Harbor_Light_Roofing.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -24.3,
-    "sha256": "653e779308393161239f7d5be7a39cb29d08911c33311f0a9c188ab494cabb80"
+    "mean": -23.5,
+    "sha256": "2720f808d722a537955855a509d0a394b896712371641f699b53aafdfe087083"
   },
   {
     "file": "row-71__Harbor_Light_Law.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.7,
-    "sha256": "5fa21b5ea813bfd5d9d069dbe7786d9d33f58817984bdbc87a5b606e1c34de2c"
+    "mean": -21.7,
+    "sha256": "64f783de52b683fa474c495b658b15b7e4068110a46c0c64b495e5db9f23bbe5"
   },
   {
     "file": "row-72__Northside_Auto_Repair.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -21.7,
-    "sha256": "fc8c30b3980cd77c0231c8b3c5ea9ae29acf35a8bb01bda47458a1c62fb37184"
+    "mean": -21.3,
+    "sha256": "1e29a1f5ffc7207f738bd1447c40e51a3df65b734cb166b0a7dbdb53c2122eca"
   },
   {
     "file": "row-73__Northside_Cafe.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.4,
-    "sha256": "145d810c3d987488ec115d6a8f8dccb3392ac0d4e1439263f9291059f609e930"
+    "mean": -21.7,
+    "sha256": "b522164b4a8a6154cd3625431cc005ce30f581c4adc14742c27eedef9867ef3a"
   },
   {
     "file": "row-74__Northside_Veterinary.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.9,
-    "sha256": "c0a27a4230faa400de532358528e2726054b68099d65fc988bf66f7d02da78b1"
+    "mean": -22.8,
+    "sha256": "ba834a8ed4ae5589238b3ccf736d3df92d0456430fe97fcf13369dc58cdd49e8"
   },
   {
     "file": "row-75__Northside_Yoga_Studio.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22,
-    "sha256": "fce34a17b70671bf11c64859a1eee9125cd8349532e905bdd371bba73a9ad725"
+    "mean": -22.3,
+    "sha256": "bf391ddd95bb1dac3ccead4bec8d40c35b0163fa2b7841fb654fb3f1a54ff9b6"
   },
   {
     "file": "row-76__Northside_Plumbing.mp4",
@@ -597,71 +597,71 @@
     "a": "aac",
     "duration": 5.013333,
     "mean": -22.5,
-    "sha256": "fa0c129a90a2df86cf4161633454da982e2a370db3d673f4384e4b361dcba756"
+    "sha256": "7e665ae3128115aa365ac17a1f1bdf9a94fb36a4f9532a7653c7ef92626871cb"
   },
   {
     "file": "row-77__Northside_Roofing.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.4,
-    "sha256": "0f3f81bd725ea0535e5d74f97da88ed0f3b2e9bf422839a97053249b657eeaf9"
+    "mean": -22.2,
+    "sha256": "5ac55e53b6cdc7f0efdb5d698c7168db9202ebb248647907b361130b467284ee"
   },
   {
     "file": "row-78__Northside_Law.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.8,
-    "sha256": "48ae3698e34799cced4eff0da3b3aface1533f8607535bcf7a0cc3cd538e14c1"
+    "mean": -22.6,
+    "sha256": "a0537a0683654bf641c0e9cef11abab5b56bd8faff9d52c911e2d6d96ef7d075"
   },
   {
     "file": "row-79__Northside_Realty.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.3,
-    "sha256": "5b5b96b917d698c7c38a354e5d2195e7827caf6c2c97ef34773d3eaf6fd05668"
+    "mean": -22.7,
+    "sha256": "897692afc256c7bc0d5d05071a90c0201d1980abccb957db0bf4a4bb42e819b2"
   },
   {
     "file": "row-80__Northside_Bakery.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.1,
-    "sha256": "f32e547492463bfb5328bcac4813ba77aab17701e1ecd438601c69d75d578a25"
+    "mean": -22.4,
+    "sha256": "0d2f26341f12b7da2a61080b8c8ee145c48f0d55ed0a3eff188151df6b552263"
   },
   {
     "file": "row-81__Northside_Dental.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22,
-    "sha256": "c0eb0c605bb022fe94447d1831f82d8fa509134ead3df110ba8e40a51fc25f08"
+    "mean": -21.8,
+    "sha256": "7f06c89d76ab6384c13f8df8bc8978efba98e894d323c7d58d2dee1a189a2ac5"
   },
   {
     "file": "row-82__Willow_Yoga_Studio.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -23.1,
-    "sha256": "79635e415e3ca088d72c3c92aa3077e457dea45841eb2a4d271b0d6ac9a3ff84"
+    "mean": -22.1,
+    "sha256": "503b1959d8ba0bde3c3415c4033fbe304d65356cc5e3afdde9a303cd2d73a62c"
   },
   {
     "file": "row-83__Willow_Plumbing.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.8,
-    "sha256": "b6eba9c8d9646dbf190f8ab06b460b9f904709fcf37b840299791c013f9f6d2e"
+    "mean": -23,
+    "sha256": "94c5d933acf179e0394b6965ece797738cebecf5d83a92af8f5bb4b6a212807b"
   },
   {
     "file": "row-84__Willow_Roofing.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.9,
-    "sha256": "d737d427f0e2a5c5448b985dc94779b46a33f6943c0d5666c258413aae492bfc"
+    "mean": -22.7,
+    "sha256": "ee64f73db24c06e135507f7604de3f2b4658955bc9ab464d7f9c676cfe641c65"
   },
   {
     "file": "row-85__Willow_Law.mp4",
@@ -669,134 +669,134 @@
     "a": "aac",
     "duration": 5.013333,
     "mean": -22.7,
-    "sha256": "f3159aef18767e82d2059efb0d3adf9a004da69894761ce125e957d80f5a9309"
+    "sha256": "862523311dc09d56324649cda09d3aaef2021f0b7774acb754bcfb17c9cd490e"
   },
   {
     "file": "row-86__Willow_Realty.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.7,
-    "sha256": "af625c15ad10991d75bff468e3b11b2e0da7ba60822b1ce7c76a7752b9d64530"
+    "mean": -21.8,
+    "sha256": "87304918e9dcbcad76732a1dd44d9e631cca6cd307e0824119e1a94fc12cc9a4"
   },
   {
     "file": "row-87__Willow_Bakery.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.6,
-    "sha256": "b23f9dd2f1a145c41d4ff008fb357f88f3f15568b6098661bd3ebc4d8b8cb071"
+    "mean": -22.4,
+    "sha256": "c8e88deacd72f4b54737464695fbeeb43146914d08e9f7db7ba9605b337a3cf6"
   },
   {
     "file": "row-88__Willow_Dental.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.8,
-    "sha256": "40beb7f38f7c2c45e1d9c04d306416055944071fd7a01f041d0e05834af20ca5"
+    "mean": -22.6,
+    "sha256": "6c72297f1cc04b2bb1a7f6770d6deda0baacae9adbe84d2df0372e4e3058cd07"
   },
   {
     "file": "row-89__Willow_Auto_Repair.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.5,
-    "sha256": "add59048b31b5fb14bdd4999f0d4bf139db88e5239866d0b9257c3dd7e95b354"
+    "mean": -22.2,
+    "sha256": "c12e7451b4c99bf331f6fe3e681c8259c8d6c27dbec3e069496c13023ecaef36"
   },
   {
     "file": "row-90__Willow_Cafe.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -23.4,
-    "sha256": "cbb722804377d26e2bf96189a81adbe2f06f4ae4021dddc88fdb68e59b1ff545"
+    "mean": -23.2,
+    "sha256": "f9a085e0ace091d23a3ebb9dda8e860d450886f66581a520e2fcee2759328b6f"
   },
   {
     "file": "row-91__Willow_Veterinary.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -23.1,
-    "sha256": "ad6b40ba331ddb1ca01b3cbdd74d7e1161dc58204faf8a4bab985305a924c315"
+    "mean": -22.9,
+    "sha256": "4573b3ef1619e21102d33db60de30de0ff9ca5cf772c410cbac9a56dc9eaf5f2"
   },
   {
     "file": "row-92__Cedar_Ridge_Law.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -23,
-    "sha256": "6acccf91fb76fd46d9bb173d586e41005726b420ba59504b17ce11f384d40aa6"
+    "mean": -23.2,
+    "sha256": "d4f10a4a63159f936e15548e6c7748584860dc97f9d1025f89e7800402b62b11"
   },
   {
     "file": "row-93__Cedar_Ridge_Realty.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22,
-    "sha256": "2166e2954ff105a113fccadbd81351f6058272f815058e30de745676b58a3e0c"
+    "mean": -23,
+    "sha256": "6e8e42c46a52e07740da160c90ba057d61f3763cf2a5993ee6ba4eec8fea9f0d"
   },
   {
     "file": "row-94__Cedar_Ridge_Bakery.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -23.8,
-    "sha256": "042cf9d14cc0f2d4a08bc60609162ab098df2b363f136d303a9b950d3b2d2e56"
+    "mean": -23.3,
+    "sha256": "b1d53d612107cccbc16bf96a1d7f93d832389d48611aa0aff6fffed144d439a4"
   },
   {
     "file": "row-95__Cedar_Ridge_Dental.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -23.4,
-    "sha256": "a8799c4bbe339fee020cb0a7b3949907e8d34f38bb244051028311b55324d0e7"
+    "mean": -23.2,
+    "sha256": "aa026bbeb71a73cd14c015fd4a96276285f51a9718d04967be94d3c75262a4f3"
   },
   {
     "file": "row-96__Cedar_Ridge_Auto_Repair.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.4,
-    "sha256": "8115f7cfec67c0eec345f0c52d429b92563e36f8e42fe37e3a87418cdcaa2fe0"
+    "mean": -22.7,
+    "sha256": "075505c2ce090dab30aec6b6e037e043442703c8c46ab670bf165a0e1bd01b4d"
   },
   {
     "file": "row-97__Cedar_Ridge_Cafe.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.7,
-    "sha256": "4d3e632b12358a3d1e460b803e1531fa6f82893f04c391250d25aadd894ec704"
+    "mean": -22.6,
+    "sha256": "b5c6924fed936fb7a8c4bb8f84bfd8a3d98767b397ea4e2dde9b6813b97efbcc"
   },
   {
     "file": "row-98__Cedar_Ridge_Veterinary.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -23.5,
-    "sha256": "5970c52ec0eedacc324a21e4b1613a423d4a85d9f8ec3d5ce3f0e9f0f2b17321"
+    "mean": -23.2,
+    "sha256": "fd79fbb98d5fbb057647ca597ad84377ab6504ce790c639bae95e39712d9806c"
   },
   {
     "file": "row-99__Cedar_Ridge_Yoga_Studio.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22,
-    "sha256": "7dc5179423be209771cc19c6a9142f4995a06251a144d92e5f9ca53ecd8cb5f5"
+    "mean": -22.4,
+    "sha256": "59b081d274f78256eaab87671a8b67df45410c231bf273a29efab28b6979d5cf"
   },
   {
     "file": "row-100__Cedar_Ridge_Plumbing.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -23.6,
-    "sha256": "17d931fea3e4b26357f7a7ae8bf3c6e89c9f7fe1e918775b8488ecf235160d9c"
+    "mean": -24.4,
+    "sha256": "24efa37bb91edf42663e1133ec2cbf80601c4c805e1f549052f084931773f613"
   },
   {
     "file": "row-101__Cedar_Ridge_Roofing.mp4",
     "v": "h264",
     "a": "aac",
     "duration": 5.013333,
-    "mean": -22.5,
-    "sha256": "d3180264e2a26439f7a2dec3550f64b049de22f027542362a49a9ec47c54a71c"
+    "mean": -23.2,
+    "sha256": "f3374975ed2e5ee74532a941a136ba6b6be9cf9338e72ce24ab8fccc4f45e768"
   }
 ]

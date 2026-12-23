@@ -1,6 +1,6 @@
 {
   "sample": {
-    "text": "Sample for Maple Dental (not kept). not-checked: No audio was given to check. · pass: MP4 read back, 5.01 s. · pass: avc, 5.00 s. · pass: aac, 5.01 s. · pass: 5.01 s vs 5.00 s. · pass: 0.013 s apart. · not-checked: The frames could not be decoded in this browser, so the start, middle and end were not looked at. · warn: Decoded the sound from the file; the picture could not be decoded in this browser. · pass: Level 0.078 (RMS), 41% silent windows. · pass: Peak 0.55. · pass: Audio in the finished file: level 0.078, peak 0.55.",
+    "text": "Sample for Maple Dental (not kept). not-checked: No audio was given to check. · pass: MP4 read back, 5.01 s. · pass: avc, 5.00 s. · pass: aac, 5.01 s. · pass: 5.01 s vs 5.00 s. · pass: 0.013 s apart. · pass: Start, middle and end have picture (brightness 15 / 16 / 211). · pass: Decoded 3 pictures and the sound from the file. · pass: Level 0.078 (RMS), 41% silent windows. · pass: Peak 0.62. · pass: Audio in the finished file: level 0.077, peak 0.62.",
     "probe": {
       "streams": [
         {
@@ -62,7 +62,7 @@
             "still_image": 0
           },
           "tags": {
-            "creation_time": "2026-12-17T11:47:45.000000Z",
+            "creation_time": "2026-12-23T17:33:37.000000Z",
             "language": "und",
             "handler_name": "MediabunnyVideoHandler",
             "vendor_id": "[0][0][0][0]",
@@ -91,7 +91,7 @@
           "start_time": "0.000000",
           "duration_ts": 240640,
           "duration": "5.013333",
-          "bit_rate": "86936",
+          "bit_rate": "87622",
           "nb_frames": "236",
           "extradata_size": 5,
           "disposition": {
@@ -115,7 +115,7 @@
             "still_image": 0
           },
           "tags": {
-            "creation_time": "2026-12-17T11:47:45.000000Z",
+            "creation_time": "2026-12-23T17:33:37.000000Z",
             "language": "und",
             "handler_name": "MediabunnySoundHandler",
             "vendor_id": "[0][0][0][0]"
@@ -130,14 +130,14 @@
         "format_long_name": "QuickTime / MOV",
         "start_time": "0.000000",
         "duration": "5.013333",
-        "size": "126412",
-        "bit_rate": "201721",
+        "size": "126844",
+        "bit_rate": "202410",
         "probe_score": 100,
         "tags": {
           "major_brand": "isom",
           "minor_version": "512",
           "compatible_brands": "isomavc1mp41",
-          "creation_time": "2026-12-17T11:47:45.000000Z",
+          "creation_time": "2026-12-23T17:33:37.000000Z",
           "comment": "Made with Remotion 4.0.540"
         }
       }
@@ -201,7 +201,7 @@
         "still_image": 0
       },
       "tags": {
-        "creation_time": "2026-12-17T11:47:45.000000Z",
+        "creation_time": "2026-12-23T17:33:37.000000Z",
         "language": "und",
         "handler_name": "MediabunnyVideoHandler",
         "vendor_id": "[0][0][0][0]",
@@ -230,7 +230,7 @@
       "start_time": "0.000000",
       "duration_ts": 240640,
       "duration": "5.013333",
-      "bit_rate": "86936",
+      "bit_rate": "87622",
       "nb_frames": "236",
       "extradata_size": 5,
       "disposition": {
@@ -254,7 +254,7 @@
         "still_image": 0
       },
       "tags": {
-        "creation_time": "2026-12-17T11:47:45.000000Z",
+        "creation_time": "2026-12-23T17:33:37.000000Z",
         "language": "und",
         "handler_name": "MediabunnySoundHandler",
         "vendor_id": "[0][0][0][0]"
@@ -265,15 +265,15 @@
   "jobs": [
     {
       "status": "done",
-      "text": "Maple Dental Done 5.01s · 0.12 MB · avc/aac Quality check: no failure · 14 passed · 1 to look at · 1 to listen to · 2 not checked DOWNLOAD MP4"
+      "text": "Maple Dental Done 5.01s · 0.12 MB · avc/aac Quality check: no failure · 16 passed · 1 to listen to · 1 not checked DOWNLOAD MP4"
     },
     {
       "status": "done",
-      "text": "Blue Lake Veterinary Done 5.01s · 0.14 MB · avc/aac Quality check: no failure · 14 passed · 1 to look at · 1 to listen to · 2 not checked DOWNLOAD MP4"
+      "text": "Blue Lake Veterinary Done 5.01s · 0.14 MB · avc/aac Quality check: no failure · 16 passed · 1 to listen to · 1 not checked DOWNLOAD MP4"
     },
     {
       "status": "done",
-      "text": "XYZ Bakery Done 5.01s · 0.13 MB · avc/aac Quality check: no failure · 14 passed · 1 to look at · 1 to listen to · 2 not checked DOWNLOAD MP4"
+      "text": "XYZ Bakery Done 5.01s · 0.13 MB · avc/aac Quality check: no failure · 16 passed · 1 to listen to · 1 not checked DOWNLOAD MP4"
     }
   ],
   "rows": [
@@ -281,24 +281,24 @@
       "file": "v1.mp4",
       "duration": 5.013333,
       "mean": -22.2,
-      "max": -5.1,
-      "heard": "Hi Sarah, this video is from April Dental, Free Checkup.",
-      "similarity": 0.64
+      "max": -4.2,
+      "heard": "Hi Sarah, this video is for MapleDental, free check up.",
+      "similarity": 0.74
     },
     {
       "file": "v2.mp4",
       "duration": 5.013333,
-      "mean": -17.6,
-      "max": -1.4,
+      "mean": -17.7,
+      "max": -1.8,
       "heard": "Hi Marcus, this video is for Blue Lake Veterinary, Free Checkup.",
       "similarity": 0.78
     },
     {
       "file": "v3.mp4",
       "duration": 5.013333,
-      "mean": -22.6,
-      "max": -5.3,
-      "heard": "Hi Daniel, this video is for X Y Z Bakery, Free Tasting.",
+      "mean": -22.9,
+      "max": -5.1,
+      "heard": "Hi Daniel, this video is for XYZ Bakery, Free Tasting.",
       "similarity": 0.74
     }
   ],

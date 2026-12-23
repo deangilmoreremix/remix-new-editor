@@ -2,7 +2,7 @@
   "recipients": 100,
   "doneCount": 100,
   "failed": 0,
-  "wallSeconds": 663.355,
+  "wallSeconds": 697.949,
   "wallNote": "includes the abrupt-close recovery and any out-of-memory recoveries",
   "crashesResumed": 0,
   "abruptCloseAt": {
@@ -12,23 +12,23 @@
   },
   "perVideoMs": {
     "speech": {
-      "mean": 2704.76,
-      "median": 2637
+      "mean": 3137.96,
+      "median": 3093
     },
     "render": {
-      "mean": 3606.54,
-      "median": 3559
+      "mean": 3519.15,
+      "median": 3520
     },
     "check": {
-      "mean": 94.86
+      "mean": 88.09
     },
     "total": {
-      "mean": 6414.09,
-      "median": 6410,
+      "mean": 6751.38,
+      "median": 6622,
       "count": 100
     }
   },
-  "peakBrowserTreeMB": 8600,
+  "peakBrowserTreeMB": 8840,
   "memoryNote": "resident memory of all chrome processes, sampled every ~3 s from ps; not a cgroup measurement",
   "zip": {
     "entries": 102,
@@ -44,9 +44,9 @@
     "of": 100,
     "namesHeard": 5,
     "heard": [
-      "Hi Sarah, this video is for Maple Dental.",
+      "Hi Sarah, this video is for MapleDental.",
       "Hi Sarah, this video is for Iron Anchor Roofing.",
-      "Hi Sarah, this video is for Copper Kettle Cafe.",
+      "Hi Sarah, this video was for Copper Kettle Cafe.",
       "Hi Sarah, this video is for Harbor Light Realty.",
       "Hi Sarah, this video is for Willow Yoga Studio."
     ]

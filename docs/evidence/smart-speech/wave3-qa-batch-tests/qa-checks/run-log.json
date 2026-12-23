@@ -1,0 +1,367 @@
+[
+  {
+    "t": "2026-12-23T17:23:18.894Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-23T17:23:20.348Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-23T17:23:21.349Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-23T17:23:23.351Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-23T17:23:25.297Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3225/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-23T17:23:25.407Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3225/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-23T17:23:25.466Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3225/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-23T17:23:25.541Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-23T17:23:27.337Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3225/api/personalization/project"
+  },
+  {
+    "t": "2026-12-23T17:23:27.351Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-23T17:23:29.204Z",
+    "k": "dialog",
+    "v": "The Piper voice en_GB-alan-low needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you ty"
+  },
+  {
+    "t": "2026-12-23T17:23:29.238Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3225/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-23T17:23:30.089Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3225/api/personalization/project"
+  },
+  {
+    "t": "2026-12-23T17:23:37.427Z",
+    "k": "dialog",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is do"
+  },
+  {
+    "t": "2026-12-23T17:23:37.599Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3225/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-23T17:23:48.446Z",
+    "k": "timing label",
+    "v": "Timing verified (transcribed, confidence 0.82).\nVerify timing\nUses Whisper base (about 80 MB, downloaded once). It asks before downloading anything."
+  },
+  {
+    "t": "2026-12-23T17:24:08.542Z",
+    "k": "modal still open after Add",
+    "v": "\"50 dollars\" was not found in the timed words, so it could not be confirmed. Nothing was changed. Press Add again to add the line anyway. | Fitted: Sped up 1.06× · 5.0 s of room the whole video."
+  },
+  {
+    "t": "2026-12-23T17:24:19.299Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-23T17:24:19.362Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd2eq/6c55a69cb4c4ab8ee377a4ee43f6918839960a87/Speech.wav' violates the following Content Security"
+  },
+  {
+    "t": "2026-12-23T17:24:24.892Z",
+    "k": "first look",
+    "v": [
+      "qa-images:fail",
+      "qa-listen-audio_my0ek1kg_hbk5o:not-checked",
+      "qa-pass-tokens:pass",
+      "qa-pass-recipientBusiness:pass",
+      "qa-pass-silent-audio_my0ek1kg_hbk5o:pass",
+      "qa-pass-overlap:pass",
+      "qa-pass-captionBounds:pass",
+      "qa-pass-timing:pass",
+      "qa-pass-overflow:pass",
+      "qa-pass-captionText:pass",
+      "qa-pass-drift-audio_my0ek1kg_hbk5o:pass",
+      "qa-pass-lang-audio_my0ek1kg_hbk5o:pass",
+      "qa-pass-paid:pass"
+    ]
+  },
+  {
+    "t": "2026-12-23T17:24:26.905Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3225/api/personalization/project"
+  },
+  {
+    "t": "2026-12-23T17:24:29.754Z",
+    "k": "baseline rows",
+    "v": [
+      "qa-listen-audio_my0ek1kg_hbk5o:not-checked:– Voiceover: heard by an independent listener. Not checked. Nobody has",
+      "qa-pass-tokens:pass:Personalization filled in. No {{tokens}} in 11 texts (overlays, script",
+      "qa-pass-recipientBusiness:pass:Business name appears. \"Acme Dental\" is in the video text or speech.",
+      "qa-pass-images:pass:Pictures are present. No picture layers are shown in this video.",
+      "qa-pass-silent-audio_my0ek1kg_hbk5o:pass:Voiceover: not silent. Level 0.139 (RMS), peak 0.85.",
+      "qa-pass-overlap:pass:No overlapping narration. Fewer than two voiceovers.",
+      "qa-pass-captionBounds:pass:Captions inside the video. 3 captions end by 4.92 s of 8.00 s.",
+      "qa-pass-timing:pass:Voiceover: Word timing is measured. Source: transcribed, confidence 0.",
+      "qa-pass-overflow:pass:Voiceover: Speech fits its scene. Ends at 4.92 s of 8.00 s.",
+      "qa-pass-captionText:pass:Voiceover: Captions match the spoken line. 100% of the spoken words ap",
+      "qa-pass-drift-audio_my0ek1kg_hbk5o:pass:Voiceover: captions follow the speech. Within 0.00 s of the spoken wor",
+      "qa-pass-lang-audio_my0ek1kg_hbk5o:pass:Voiceover: written in English. The script uses the writing system of E",
+      "qa-pass-paid:pass:No paid AI used. 1925 requests this session; none to a paid AI service"
+    ]
+  },
+  {
+    "t": "2026-12-23T17:24:29.796Z",
+    "k": "listen button",
+    "v": "LISTEN AND CHECK"
+  },
+  {
+    "t": "2026-12-23T17:24:41.009Z",
+    "k": "after listen",
+    "v": [
+      "qa-say-business-audio_my0ek1kg_hbk5o:warn:! Voiceover: Says the business name. the recogniser did not hear \"Acme Dental\" (it heard \"",
+      "qa-heard-missing-audio_my0ek1kg_hbk5o:review:? Voiceover: No words missing. 2 words in the script were not heard: \"acme dental\". Listen",
+      "qa-pass-heard-agree-audio_my0ek1kg_hbk5o:pass:Voiceover: Heard by an independent listener. The recogniser matched 86% of the words in th",
+      "qa-pass-heard-repeat-audio_my0ek1kg_hbk5o:pass:Voiceover: No repeated words. No word was heard twice in a row.",
+      "qa-pass-heard-extra-audio_my0ek1kg_hbk5o:pass:Voiceover: No unexpected words. One extra word (\"accadental\"), within what the recogniser ",
+      "qa-pass-say-price-audio_my0ek1kg_hbk5o:pass:Voiceover: Says the price. \"$50\" was heard in the audio.",
+      "qa-pass-say-offer-audio_my0ek1kg_hbk5o:pass:Voiceover: Says the offer. \"Teeth whitening for $50\" was heard in the audio.",
+      "qa-pass-say-cta-audio_my0ek1kg_hbk5o:pass:Voiceover: Says the call to action. \"Call us today\" was heard in the audio.",
+      "qa-pass-heard-language-audio_my0ek1kg_hbk5o:pass:Voiceover: Spoken in the right language. The words heard look like en."
+    ]
+  },
+  {
+    "t": "2026-12-23T17:24:42.039Z",
+    "k": "caption lines",
+    "v": 3
+  },
+  {
+    "t": "2026-12-23T17:24:42.411Z",
+    "k": "step buttons",
+    "v": [
+      "ADVANCED EDITING",
+      "?",
+      "⛶",
+      "×",
+      "✓\nFind your business\nSTEP 1",
+      "✓\nYour video\nSTEP 2",
+      "3\nPersonalize\nSTEP 3",
+      "4\nPreview and approve\nSTEP 4",
+      "SUGGEST WORDING",
+      "0:00",
+      "0:02",
+      "COPY CHAPTERS",
+      "GENERATE FREE CONTENT",
+      "#D9FF00",
+      "#22C55E",
+      "#FFFFFF",
+      "Acme Dental\nSelect a video or ",
+      "Acme Dental\nSelect a video or ",
+      "Acme Dental\nSelect a video or ",
+      "Acme Dental\nSelect a video or ",
+      "Acme Dental\nSelect a video or ",
+      "WHAT TO PERSONALIZE",
+      "EDIT IN THE CAPTION STUDIO[disabled]",
+      "TRANSLATE",
+      "DOWNLOAD .SRT",
+      "DOWNLOAD .VTT",
+      "DOWNLOAD .TXT",
+      "DOWNLOAD .ASS",
+      "DOWNLOAD TIMING .JSON",
+      "COPY TEXT",
+      "REMOVE CAPTIONS",
+      "PREVIEW MY VIDEO",
+      "BACK",
+      "CONTINUE"
+    ]
+  },
+  {
+    "t": "2026-12-23T17:24:44.171Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3225/api/personalization/project"
+  },
+  {
+    "t": "2026-12-23T17:24:46.786Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3225/api/personalization/project"
+  },
+  {
+    "t": "2026-12-23T17:24:52.036Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3225/api/personalization/project"
+  },
+  {
+    "t": "2026-12-23T17:24:54.711Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3225/api/personalization/project"
+  },
+  {
+    "t": "2026-12-23T17:24:58.676Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3225/api/personalization/project"
+  },
+  {
+    "t": "2026-12-23T17:24:58.681Z",
+    "k": "drift rows",
+    "v": [
+      "qa-drift-audio_my0ek1kg_hbk5o:warn"
+    ]
+  },
+  {
+    "t": "2026-12-23T17:24:58.681Z",
+    "k": "on-screen items row",
+    "v": "not applicable: no business layers in this project"
+  },
+  {
+    "t": "2026-12-23T17:25:00.404Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3225/api/personalization/project"
+  },
+  {
+    "t": "2026-12-23T17:25:04.172Z",
+    "k": "overflow rows",
+    "v": [
+      "qa-window-audio_my0ek1kg_hbk5o:fail:✕ Voiceover: inside the video. It runs to 6.63 s but the video ends at 2.00 s. Let the video run lon",
+      "qa-overflow:fail:✕ Voiceover: Speech fits its scene. The speech ends at 6.42 s but the scene ends at 2.00 s. Shorten "
+    ]
+  },
+  {
+    "t": "2026-12-23T17:25:04.227Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3225/api/personalization/project"
+  },
+  {
+    "t": "2026-12-23T17:25:05.893Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3225/api/personalization/project"
+  },
+  {
+    "t": "2026-12-23T17:25:08.585Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd2eq/62f174e259bae44aafb20c4606d76213f27508d9/clipped.wav' violates the following Content Securit"
+  },
+  {
+    "t": "2026-12-23T17:25:10.150Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3225/api/personalization/project"
+  },
+  {
+    "t": "2026-12-23T17:25:10.770Z",
+    "k": "clip row",
+    "v": {
+      "id": "qa-clip-audio_my0el3i2_pa6ag",
+      "status": "warn",
+      "text": "! Voiceover 2: not clipped. 84.35% of the samples are at full scale. Lower its volume. LOWER THE VOLUME"
+    }
+  },
+  {
+    "t": "2026-12-23T17:25:12.480Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3225/api/personalization/project"
+  },
+  {
+    "t": "2026-12-23T17:25:15.296Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3225/api/personalization/project"
+  },
+  {
+    "t": "2026-12-23T17:25:15.335Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-23T17:25:15.872Z",
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ! Voiceover: Says the business name. the recogniser did not hear \"Acme Dental\" (it heard \"Hi Sarah, welcome to Accadental, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add a pronunciation if it is wrong. OPEN SMART SPEECH I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "t": "2026-12-23T17:25:16.247Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-23T17:25:16.503Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/7cc85286-c73b-4cd1-ada2-2b9ec6c66166"
+  },
+  {
+    "t": "2026-12-23T17:25:18.316Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3225/api/personalization/project"
+  },
+  {
+    "t": "2026-12-23T17:25:27.869Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/7cc85286-c73b-4cd1-ada2-2b9ec6c66166"
+  },
+  {
+    "t": "2026-12-23T17:25:28.085Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:25:28.240Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 781059,
+      "renderSeconds": 11.993
+    }
+  },
+  {
+    "t": "2026-12-23T17:25:28.240Z",
+    "k": "pre-render dialog",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ! Voiceover: Says the business name. the recogniser did not hear \"Acme Dental\" (it heard \"Hi Sarah, welcome to Accadental, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add a pronunciation if it is wrong. OPEN SMART SPEECH I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "t": "2026-12-23T17:25:28.566Z",
+    "k": "export qa",
+    "v": [
+      "export-qa-exportHeard:not-checked",
+      "export-qa-pass-container:pass",
+      "export-qa-pass-videoStream:pass",
+      "export-qa-pass-audioStream:pass",
+      "export-qa-pass-duration:pass",
+      "export-qa-pass-previewDuration:pass",
+      "export-qa-pass-drift:pass",
+      "export-qa-pass-blackFrames:pass",
+      "export-qa-pass-playable:pass",
+      "export-qa-pass-exportSilent:pass",
+      "export-qa-pass-exportClip:pass"
+    ]
+  },
+  {
+    "t": "2026-12-23T17:25:28.727Z",
+    "k": "ffprobe",
+    "v": {
+      "v": "vp9",
+      "a": "opus",
+      "duration": 8.02,
+      "mean": -19.1,
+      "max": -1.5
+    }
+  }
+]

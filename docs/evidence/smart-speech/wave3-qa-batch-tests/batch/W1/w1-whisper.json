@@ -3,9 +3,9 @@
   "rows": [
     {
       "lang": "r1__en",
-      "similarity": 0.64,
+      "similarity": 0.74,
       "expected": "Hi Sarah, this video is for Maple Dental.",
-      "heard": "Hi Sarah, this video is from April Dental, Free Checkup."
+      "heard": "Hi Sarah, this video is for MapleDental, free check up."
     },
     {
       "lang": "r2__en",
@@ -17,7 +17,7 @@
       "lang": "r3__en",
       "similarity": 0.74,
       "expected": "Hi Daniel, this video is for XYZ Bakery.",
-      "heard": "Hi Daniel, this video is for X Y Z Bakery, Free Tasting."
+      "heard": "Hi Daniel, this video is for XYZ Bakery, Free Tasting."
     }
   ]
 }

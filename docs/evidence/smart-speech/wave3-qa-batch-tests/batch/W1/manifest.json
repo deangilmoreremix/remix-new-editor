@@ -1,8 +1,8 @@
 {
   "manifestVersion": 1,
-  "batchId": "batch-mxrhw9aa",
-  "createdAt": "2026-12-17T11:47:52.451Z",
-  "exportedAt": "2026-12-17T11:48:23.237Z",
+  "batchId": "batch-my0ew4ua",
+  "createdAt": "2026-12-23T17:33:43.426Z",
+  "exportedAt": "2026-12-23T17:34:12.052Z",
   "note": "One MP4 per recipient, made in the browser with a free local voice. Spoken text and recipient fields are the data you supplied.",
   "config": {
     "provider": "piper",
@@ -27,14 +27,14 @@
     "running": 0,
     "duplicate": 0,
     "madeThisSession": 3,
-    "wallMs": 28460,
-    "avgVideoMs": 9487,
-    "avgRenderMs": 5571,
-    "avgSpeechMs": 3820,
+    "wallMs": 27149,
+    "avgVideoMs": 9050,
+    "avgRenderMs": 4838,
+    "avgSpeechMs": 4165,
     "speechCacheHits": 0,
     "speechCacheMisses": 3,
     "speechCacheHitRate": 0,
-    "peakHeapMB": 204
+    "peakHeapMB": 200
   },
   "items": [
     {
@@ -43,8 +43,8 @@
       "email": "sarah@example.test",
       "status": "done",
       "file": "row-2__Maple_Dental.mp4",
-      "bytes": 126412,
-      "sha256": "81e4c973596494411c9007690ae458cbd85398cc59719d9553d8716bfea11433",
+      "bytes": 126844,
+      "sha256": "e6f90863c06285350a11639085c5974fa45aba52fa06848b5d2dfd1ceae7b8b7",
       "spokenText": "Hi Sarah, this video is for Maple Dental. Free checkup.",
       "onScreen": {
         "businessName": "Maple Dental",
@@ -58,15 +58,15 @@
       "modelRevision": "piper-voices@main(unpinned)+vits-web@vendored",
       "speechKey": "3ecdd87f629b4af32c47654e275cfb32c64d726a747a255b8afbe092e47e695c",
       "speechCacheHit": false,
-      "speechSec": 3.34,
+      "speechSec": 3.38,
       "qa": {
         "ok": true,
         "summary": {
           "fail": 0,
-          "warn": 1,
+          "warn": 0,
           "review": 1,
-          "pass": 14,
-          "notChecked": 2,
+          "pass": 16,
+          "notChecked": 1,
           "ok": true
         },
         "checks": [
@@ -111,7 +111,7 @@
             "id": "overflow",
             "label": "Speech fits its scene",
             "status": "pass",
-            "detail": "Ends at 3.52 s of 5.00 s."
+            "detail": "Ends at 3.58 s of 5.00 s."
           },
           {
             "id": "container",
@@ -146,14 +146,14 @@
           {
             "id": "blackFrames",
             "label": "No black frames",
-            "status": "not-checked",
-            "detail": "The frames could not be decoded in this browser, so the start, middle and end were not looked at."
+            "status": "pass",
+            "detail": "Start, middle and end have picture (brightness 15 / 16 / 211)."
           },
           {
             "id": "playable",
             "label": "Plays back",
-            "status": "warn",
-            "detail": "Decoded the sound from the file; the picture could not be decoded in this browser."
+            "status": "pass",
+            "detail": "Decoded 3 pictures and the sound from the file."
           },
           {
             "id": "exportSilent",
@@ -165,7 +165,7 @@
             "id": "exportClip",
             "label": "Audio is not clipped",
             "status": "pass",
-            "detail": "Peak 0.55."
+            "detail": "Peak 0.62."
           },
           {
             "id": "personalizedContent",
@@ -192,8 +192,8 @@
         "audioCodec": "aac",
         "durationSec": 5.01,
         "plannedSec": 5,
-        "outputRms": 0.0776,
-        "outputPeak": 0.555,
+        "outputRms": 0.0774,
+        "outputPeak": 0.616,
         "checks": [
           {
             "id": "silent",
@@ -227,13 +227,13 @@
           },
           {
             "id": "blackFrames",
-            "status": "not-checked",
-            "detail": "The frames could not be decoded in this browser, so the start, middle and end were not looked at."
+            "status": "pass",
+            "detail": "Start, middle and end have picture (brightness 15 / 16 / 211)."
           },
           {
             "id": "playable",
-            "status": "warn",
-            "detail": "Decoded the sound from the file; the picture could not be decoded in this browser."
+            "status": "pass",
+            "detail": "Decoded 3 pictures and the sound from the file."
           },
           {
             "id": "exportSilent",
@@ -243,20 +243,20 @@
           {
             "id": "exportClip",
             "status": "pass",
-            "detail": "Peak 0.55."
+            "detail": "Peak 0.62."
           },
           {
             "id": "outputAudible",
             "status": "pass",
-            "detail": "Audio in the finished file: level 0.078, peak 0.55."
+            "detail": "Audio in the finished file: level 0.077, peak 0.62."
           }
         ]
       },
       "ms": {
-        "speech": 3333,
-        "render": 6096,
-        "verify": 168,
-        "total": 9602
+        "speech": 4060,
+        "render": 4904,
+        "verify": 43,
+        "total": 9014
       },
       "warnings": [
         "Word timing is estimated, so captions and on-screen timing were not synchronised to the speech."
@@ -268,8 +268,8 @@
       "email": "marcus@example.test",
       "status": "done",
       "file": "row-3__Blue_Lake_Veterinary.mp4",
-      "bytes": 144094,
-      "sha256": "6542369ee923030ef486838359a675e5f5ee520d900cbbaf9e4584a69c5f203e",
+      "bytes": 142671,
+      "sha256": "77089a723857be3840712c9eae074f79aa1347eca62d2bfda3075f703cc656f6",
       "spokenText": "Hi Marcus, this video is for Blue Lake Veterinary. Free checkup.",
       "onScreen": {
         "businessName": "Blue Lake Veterinary",
@@ -283,15 +283,15 @@
       "modelRevision": "piper-voices@main(unpinned)+vits-web@vendored",
       "speechKey": "16bbada9853a9dae47c6ea2b01ff82d5010db48023779bc00f02ca525ab474e1",
       "speechCacheHit": false,
-      "speechSec": 4.42,
+      "speechSec": 4.35,
       "qa": {
         "ok": true,
         "summary": {
           "fail": 0,
-          "warn": 1,
+          "warn": 0,
           "review": 1,
-          "pass": 14,
-          "notChecked": 2,
+          "pass": 16,
+          "notChecked": 1,
           "ok": true
         },
         "checks": [
@@ -336,7 +336,7 @@
             "id": "overflow",
             "label": "Speech fits its scene",
             "status": "pass",
-            "detail": "Ends at 4.56 s of 5.00 s."
+            "detail": "Ends at 4.49 s of 5.00 s."
           },
           {
             "id": "container",
@@ -371,26 +371,26 @@
           {
             "id": "blackFrames",
             "label": "No black frames",
-            "status": "not-checked",
-            "detail": "The frames could not be decoded in this browser, so the start, middle and end were not looked at."
+            "status": "pass",
+            "detail": "Start, middle and end have picture (brightness 15 / 16 / 210)."
           },
           {
             "id": "playable",
             "label": "Plays back",
-            "status": "warn",
-            "detail": "Decoded the sound from the file; the picture could not be decoded in this browser."
+            "status": "pass",
+            "detail": "Decoded 3 pictures and the sound from the file."
           },
           {
             "id": "exportSilent",
             "label": "Audio is not silent",
             "status": "pass",
-            "detail": "Level 0.133 (RMS), 16% silent windows."
+            "detail": "Level 0.130 (RMS), 18% silent windows."
           },
           {
             "id": "exportClip",
             "label": "Audio is not clipped",
             "status": "pass",
-            "detail": "Peak 0.85."
+            "detail": "Peak 0.81."
           },
           {
             "id": "personalizedContent",
@@ -417,8 +417,8 @@
         "audioCodec": "aac",
         "durationSec": 5.01,
         "plannedSec": 5,
-        "outputRms": 0.1322,
-        "outputPeak": 0.837,
+        "outputRms": 0.13,
+        "outputPeak": 0.813,
         "checks": [
           {
             "id": "silent",
@@ -452,36 +452,36 @@
           },
           {
             "id": "blackFrames",
-            "status": "not-checked",
-            "detail": "The frames could not be decoded in this browser, so the start, middle and end were not looked at."
+            "status": "pass",
+            "detail": "Start, middle and end have picture (brightness 15 / 16 / 210)."
           },
           {
             "id": "playable",
-            "status": "warn",
-            "detail": "Decoded the sound from the file; the picture could not be decoded in this browser."
+            "status": "pass",
+            "detail": "Decoded 3 pictures and the sound from the file."
           },
           {
             "id": "exportSilent",
             "status": "pass",
-            "detail": "Level 0.133 (RMS), 16% silent windows."
+            "detail": "Level 0.130 (RMS), 18% silent windows."
           },
           {
             "id": "exportClip",
             "status": "pass",
-            "detail": "Peak 0.85."
+            "detail": "Peak 0.81."
           },
           {
             "id": "outputAudible",
             "status": "pass",
-            "detail": "Audio in the finished file: level 0.132, peak 0.84."
+            "detail": "Audio in the finished file: level 0.130, peak 0.81."
           }
         ]
       },
       "ms": {
-        "speech": 5146,
-        "render": 5619,
-        "verify": 52,
-        "total": 10820
+        "speech": 4568,
+        "render": 4861,
+        "verify": 38,
+        "total": 9470
       },
       "warnings": [
         "Word timing is estimated, so captions and on-screen timing were not synchronised to the speech."
@@ -493,8 +493,8 @@
       "email": "daniel@example.test",
       "status": "done",
       "file": "row-6__XYZ_Bakery.mp4",
-      "bytes": 137398,
-      "sha256": "67b8863fb28b67ceadf2e92b2493bfcf0ec15e83dde405074a807f4fb7f7ddb9",
+      "bytes": 138486,
+      "sha256": "b53ff5b11077f91c286f9d204bbd75d9aa2296b18c5a34dd5d06dc8a07aaa12d",
       "spokenText": "Hi Daniel, this video is for XYZ Bakery. Free tasting.",
       "onScreen": {
         "businessName": "XYZ Bakery",
@@ -508,15 +508,15 @@
       "modelRevision": "piper-voices@main(unpinned)+vits-web@vendored",
       "speechKey": "e95352c2cdcb7da3f24d1fb96235b36d5f2d7b19d6ca633c176ca8a346731225",
       "speechCacheHit": false,
-      "speechSec": 4.06,
+      "speechSec": 4.11,
       "qa": {
         "ok": true,
         "summary": {
           "fail": 0,
-          "warn": 1,
+          "warn": 0,
           "review": 1,
-          "pass": 14,
-          "notChecked": 2,
+          "pass": 16,
+          "notChecked": 1,
           "ok": true
         },
         "checks": [
@@ -561,7 +561,7 @@
             "id": "overflow",
             "label": "Speech fits its scene",
             "status": "pass",
-            "detail": "Ends at 4.28 s of 5.00 s."
+            "detail": "Ends at 4.27 s of 5.00 s."
           },
           {
             "id": "container",
@@ -596,26 +596,26 @@
           {
             "id": "blackFrames",
             "label": "No black frames",
-            "status": "not-checked",
-            "detail": "The frames could not be decoded in this browser, so the start, middle and end were not looked at."
+            "status": "pass",
+            "detail": "Start, middle and end have picture (brightness 15 / 16 / 211)."
           },
           {
             "id": "playable",
             "label": "Plays back",
-            "status": "warn",
-            "detail": "Decoded the sound from the file; the picture could not be decoded in this browser."
+            "status": "pass",
+            "detail": "Decoded 3 pictures and the sound from the file."
           },
           {
             "id": "exportSilent",
             "label": "Audio is not silent",
             "status": "pass",
-            "detail": "Level 0.074 (RMS), 27% silent windows."
+            "detail": "Level 0.072 (RMS), 31% silent windows."
           },
           {
             "id": "exportClip",
             "label": "Audio is not clipped",
             "status": "pass",
-            "detail": "Peak 0.55."
+            "detail": "Peak 0.56."
           },
           {
             "id": "personalizedContent",
@@ -642,8 +642,8 @@
         "audioCodec": "aac",
         "durationSec": 5.01,
         "plannedSec": 5,
-        "outputRms": 0.0736,
-        "outputPeak": 0.546,
+        "outputRms": 0.0714,
+        "outputPeak": 0.559,
         "checks": [
           {
             "id": "silent",
@@ -677,36 +677,36 @@
           },
           {
             "id": "blackFrames",
-            "status": "not-checked",
-            "detail": "The frames could not be decoded in this browser, so the start, middle and end were not looked at."
+            "status": "pass",
+            "detail": "Start, middle and end have picture (brightness 15 / 16 / 211)."
           },
           {
             "id": "playable",
-            "status": "warn",
-            "detail": "Decoded the sound from the file; the picture could not be decoded in this browser."
+            "status": "pass",
+            "detail": "Decoded 3 pictures and the sound from the file."
           },
           {
             "id": "exportSilent",
             "status": "pass",
-            "detail": "Level 0.074 (RMS), 27% silent windows."
+            "detail": "Level 0.072 (RMS), 31% silent windows."
           },
           {
             "id": "exportClip",
             "status": "pass",
-            "detail": "Peak 0.55."
+            "detail": "Peak 0.56."
           },
           {
             "id": "outputAudible",
             "status": "pass",
-            "detail": "Audio in the finished file: level 0.074, peak 0.55."
+            "detail": "Audio in the finished file: level 0.071, peak 0.56."
           }
         ]
       },
       "ms": {
-        "speech": 2980,
-        "render": 4997,
-        "verify": 54,
-        "total": 8038
+        "speech": 3866,
+        "render": 4748,
+        "verify": 44,
+        "total": 8665
       },
       "warnings": [
         "Word timing is estimated, so captions and on-screen timing were not synchronised to the speech."

@@ -1,15 +1,15 @@
 [
   {
-    "t": "2026-12-17T11:47:32.260Z",
+    "t": "2026-12-23T17:33:24.963Z",
     "k": "modal open"
   },
   {
-    "t": "2026-12-17T11:47:36.310Z",
+    "t": "2026-12-23T17:33:28.784Z",
     "k": "business from step 2 tab",
     "v": "Acme Dental\nUSE THIS BUSINESS"
   },
   {
-    "t": "2026-12-17T11:47:36.693Z",
+    "t": "2026-12-23T17:33:29.153Z",
     "k": "auto-mapped columns",
     "v": [
       "First Name",
@@ -22,17 +22,17 @@
     ]
   },
   {
-    "t": "2026-12-17T11:47:36.898Z",
+    "t": "2026-12-23T17:33:29.394Z",
     "k": "recipient checks",
     "v": "Maple Dental Ready “Hi Sarah, this video is for Maple Dental. Free checkup.” Blue Lake Veterinary Ready “Hi Marcus, this video is for Blue Lake Veterinary. Free checkup.” Maple Dental Duplicate of row-2 (will be skipped) Iron Anchor Roofing Missing offer XYZ Bakery Ready “Hi Daniel, this video is for XYZ Bakery. Free tasting.”"
   },
   {
-    "t": "2026-12-17T11:47:51.935Z",
+    "t": "2026-12-23T17:33:42.861Z",
     "k": "sample result",
-    "v": "Sample for Maple Dental (not kept). not-checked: No audio was given to check. · pass: MP4 read back, 5.01 s. · pass: avc, 5.00 s. · pass: aac, 5.01 s. · pass: 5.01 s vs 5.00 s. · pass: 0.013 s apart. · not-checked: The frames could not be decoded in this browser, so the start, middle and end were not looked at. · warn: Decoded the sound from the file; the picture could not be decoded in this browser. · pass: Level 0.078 (RMS), 41% silent windows. · pass: Peak 0.55. · pass: Audio in the finished file: level 0.078, peak 0.55."
+    "v": "Sample for Maple Dental (not kept). not-checked: No audio was given to check. · pass: MP4 read back, 5.01 s. · pass: avc, 5.00 s. · pass: aac, 5.01 s. · pass: 5.01 s vs 5.00 s. · pass: 0.013 s apart. · pass: Start, middle and end have picture (brightness 15 / 16 / 211). · pass: Decoded 3 pictures and the sound from the file. · pass: Level 0.078 (RMS), 41% silent windows. · pass: Peak 0.62. · pass: Audio in the finished file: level 0.077, peak 0.62."
   },
   {
-    "t": "2026-12-17T11:47:52.039Z",
+    "t": "2026-12-23T17:33:43.091Z",
     "k": "sample ffprobe",
     "v": {
       "v": "h264",
@@ -41,39 +41,39 @@
     }
   },
   {
-    "t": "2026-12-17T11:48:22.853Z",
+    "t": "2026-12-23T17:34:11.688Z",
     "k": "finished",
     "v": "Finished · 3 of 3 done"
   },
   {
-    "t": "2026-12-17T11:48:22.986Z",
+    "t": "2026-12-23T17:34:11.810Z",
     "k": "job rows",
     "v": [
       {
         "status": "done",
-        "text": "Maple Dental Done 5.01s · 0.12 MB · avc/aac Quality check: no failure · 14 passed · 1 to look at · 1 to listen to · 2 not checked DOWNLOAD MP4"
+        "text": "Maple Dental Done 5.01s · 0.12 MB · avc/aac Quality check: no failure · 16 passed · 1 to listen to · 1 not checked DOWNLOAD MP4"
       },
       {
         "status": "done",
-        "text": "Blue Lake Veterinary Done 5.01s · 0.14 MB · avc/aac Quality check: no failure · 14 passed · 1 to look at · 1 to listen to · 2 not checked DOWNLOAD MP4"
+        "text": "Blue Lake Veterinary Done 5.01s · 0.14 MB · avc/aac Quality check: no failure · 16 passed · 1 to listen to · 1 not checked DOWNLOAD MP4"
       },
       {
         "status": "done",
-        "text": "XYZ Bakery Done 5.01s · 0.13 MB · avc/aac Quality check: no failure · 14 passed · 1 to look at · 1 to listen to · 2 not checked DOWNLOAD MP4"
+        "text": "XYZ Bakery Done 5.01s · 0.13 MB · avc/aac Quality check: no failure · 16 passed · 1 to listen to · 1 not checked DOWNLOAD MP4"
       }
     ]
   },
   {
-    "t": "2026-12-17T11:48:23.000Z",
+    "t": "2026-12-23T17:34:11.823Z",
     "k": "per-recipient QA",
     "v": [
-      "Quality check: no failure · 14 passed · 1 to look at · 1 to listen to · 2 not checked",
-      "Quality check: no failure · 14 passed · 1 to look at · 1 to listen to · 2 not checked",
-      "Quality check: no failure · 14 passed · 1 to look at · 1 to listen to · 2 not checked"
+      "Quality check: no failure · 16 passed · 1 to listen to · 1 not checked",
+      "Quality check: no failure · 16 passed · 1 to listen to · 1 not checked",
+      "Quality check: no failure · 16 passed · 1 to listen to · 1 not checked"
     ]
   },
   {
-    "t": "2026-12-17T11:48:23.243Z",
+    "t": "2026-12-23T17:34:12.056Z",
     "k": "manifest keys",
     "v": {
       "top": [
@@ -113,16 +113,16 @@
     }
   },
   {
-    "t": "2026-12-17T11:48:35.329Z",
+    "t": "2026-12-23T17:34:30.146Z",
     "k": "heard",
     "v": [
-      "Hi Sarah, this video is from April Dental, Free Checkup.",
+      "Hi Sarah, this video is for MapleDental, free check up.",
       "Hi Marcus, this video is for Blue Lake Veterinary, Free Checkup.",
-      "Hi Daniel, this video is for X Y Z Bakery, Free Tasting."
+      "Hi Daniel, this video is for XYZ Bakery, Free Tasting."
     ]
   },
   {
-    "t": "2026-12-17T11:48:35.335Z",
+    "t": "2026-12-23T17:34:30.152Z",
     "k": "voice ids in manifest",
     "v": [
       "en_US-lessac-medium",
