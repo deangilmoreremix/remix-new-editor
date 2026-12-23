@@ -26,7 +26,7 @@
     "Public link at /p/<slug> and an embed code.",
     "Page statistics and a contacts list (CSV import). Each contact's personal link can be turned off (the link then shows the generic page) and back on from the contacts table.",
     "AI copy rewrite for page sections with accept or reject.",
-    "Create from a website: reads a business website with the free quick scan (or reuses saved research) and prepares an editable draft page from only what the site publishes, with a recommended design, approvals for pictures and quotes, and checks before publishing.",
+    "Create from a website: reads a business website with the free quick scan (or reuses saved research) and prepares an editable draft page from only what the site publishes, with a recommended design, approvals for pictures and quotes, a choice of which approved product, service and video to feature, and checks before publishing.",
     "Leads tab: score from your rules (you set the points; it is not a forecast of who will buy), with the reasons shown, sort, minimum-score filter and a score column in the CSV.",
     "Analytics tab: form abandonment (started, completed, abandoned; counts only, never what was typed) and an A/B test of the page headline and button text with views and clicks per version.",
     "Interactive video on the published page: timed buttons with a start and end second, clickable product hotspots over the picture, timed lead forms, chapters, a clickable transcript with captions, 'choose what you want to see' jumps, an end screen and a playlist. Add and edit them in the page editor's Interactive video panel, using Use playhead to copy the time from the preview.",
@@ -57,7 +57,7 @@
     },
     {
       "feature": "Create from a website",
-      "explanation": "+ From a website reads the business’s public pages and builds an editable draft. It adds only the sections the website supports, uses a picture only after you tick it, and shows a quote only if you confirm you have permission. It recommends designs with reasons, and lists problems to fix before you publish.",
+      "explanation": "+ From a website reads the business’s public pages and builds an editable draft. It adds only the sections the website supports, uses a picture only after you tick it, and shows a quote only if you confirm you have permission. It recommends designs with reasons, and lists problems to fix before you publish. In the full-profile review you can pick the featured item and video (approved ones only); an offer that ends after you publish stops showing on its own.",
       "whyToUse": "Start a page for a business without typing its details in.",
       "inputRequired": "The business website and a permanent https link to your video."
     },

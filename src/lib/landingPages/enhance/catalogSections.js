@@ -12,6 +12,7 @@
  */
 import { approvedView } from './approvedView.js';
 import { componentsOf, findComponent } from './profilePatch.js';
+import { applyFeatured } from './featuredItem.js';
 import { CATALOG_KINDS, SECTION_KINDS, CATALOG_CAPS, CATALOG_LABEL, AUTO_KEY, approvedCatalog, buildSection, catalogTargets, readMarker, isStillAuto, selectionFromMarker, selectCatalog, sectionSig, catalogCard, catalogSelections } from './catalogItems.js';
 import { refreshDescriptions, undoDescription } from './pageDescriptions.js';
 import { plainText } from './profileBlocks.js';
@@ -141,6 +142,10 @@ export function refreshFromProfile(doc, profile, { now = Date.now(), confirmIds 
   const lg = refreshLogos(puck, v, { confirmIds, brandColour: (v?.brand?.colors || []).find((c) => /^#[0-9a-f]{6}$/i.test(c)) });
   puck = lg.puck;
   out.refreshed.push(...lg.refreshed); out.kept.push(...lg.kept); out.unchanged.push(...lg.unchanged); out.emptied.push(...lg.emptied); out.changes.push(...lg.changes);
+  // Task 05: the customer's featured item and video, re-applied only to the hero fields it wrote (a hand-edited field is kept; an item no longer approved is taken out).
+  { const ft = applyFeatured(puck, profile, profile?.featured, { now }); puck = ft.puck; 
+    if (ft.changed.length) out.refreshed.push({ id: 'featured', kind: 'featured', label: 'Featured item', shown: 1, total: 1, names: [] });
+    ft.kept.forEach((k) => out.kept.push({ id: `featured-${k}`, kind: 'featured', label: 'Featured item', why: 'You changed this by hand; it was left as it is.' })); }
   const d = refreshDescriptions({ puck, publish: doc?.publish }, profile, { now, prefer, objective, confirmPaths });
   out.refreshed.push(...d.refreshed.map((r) => ({ ...r, kind: 'text' })));
   out.kept.push(...d.kept.map((r) => ({ ...r, kind: 'text' })));

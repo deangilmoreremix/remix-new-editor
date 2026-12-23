@@ -18,7 +18,7 @@ import { choicesField } from './choicesField.jsx';
 import { formOptionsField } from './formOptions.jsx';
 import { videoResponseConfig } from './videoResponse.jsx';
 import { ProfileCards, ImageGallery, FaqSection, ContactDetails } from './profileBlocks.jsx';
-import { Countdown } from './salesBlocks.jsx';
+import { Countdown, PackagesCard } from './salesBlocks.jsx';
 import { PROFILE_CARD_ROLES } from '../enhance/profileBlocks.js';
 import { ListBuilderForm, OptinGate, PixelLoader, optinConfigField, defaultListBuilder, publicOptinConfig } from './optinForm.jsx';
 
@@ -77,7 +77,7 @@ export const editorConfig = {
   },
   categories: {
     sections: { title: 'Sections', components: ['NavBar', 'Hero', 'MultiStepForm', 'Strip', 'TextBlock', 'Grid', 'Band', 'ContactBand', 'CtaBar', 'Showcase', 'Footer', 'PageImage'] },
-    business: { title: 'Business info (from a website)', components: ['ProfileCards', 'ImageGallery', 'FaqSection', 'ContactDetails', 'Countdown'] },
+    business: { title: 'Business info (from a website)', components: ['ProfileCards', 'ImageGallery', 'FaqSection', 'ContactDetails', 'Countdown', 'PackagesCard'] },
     replies: { title: 'Visitor replies', components: ['VideoResponse'] },
     extras: { title: 'Design extras', components: Object.keys(EXT_COMPONENTS), defaultExpanded: false },
     cards: { title: 'Cards (drop into a Grid)', components: ['LeadMagnetCard', 'TableCard', 'StatsCard', 'ChecklistCard', 'QuoteCard', 'StepsCard', 'FeaturesCard', 'FaqCard', 'KpiCard', 'ScheduleCard', 'ButtonCard'] },
@@ -206,6 +206,16 @@ export const editorConfig = {
       render: (p) => <Countdown {...p} />,
     },
 
+    PackagesCard: {
+      label: 'Packages and prices',
+      fields: {
+        title: T('Heading'), text: A('Text under the heading'), highlightLabel: T('Label on the highlighted plan'),
+        plans: { type: 'array', label: 'Plans (up to 4)', arrayFields: { name: T('Plan name'), price: T('Price (a number; empty = Contact us)'), currency: T('Currency code (e.g. USD)'), interval: { type: 'select', label: 'Billed', options: [{ label: 'Once', value: 'once' }, { label: 'Every month', value: 'month' }, { label: 'Every year', value: 'year' }] }, terms: T('Terms (e.g. 30-day guarantee)'), features: A('What is included (one per line)'), url: T('Checkout link (a hosted checkout such as Stripe, PayPal or Gumroad, https only)'), highlighted: { type: 'radio', label: 'Highlight this plan', options: [{ label: 'Yes', value: true }, { label: 'No', value: false }] } }, getItemSummary: (i) => i.name || 'Plan', defaultItemProps: { name: 'Plan', price: '', currency: 'USD', interval: 'once', terms: '', features: '', url: '', highlighted: false } },
+        offerFrom: T('Offer starts (date, empty = already started)'), offerLabel: T('Offer deadline text (optional, e.g. Offer ends in)'), offerEndsAt: T('Offer deadline (date and time, e.g. 2026-12-31T23:59:00Z; empty = no countdown)'),
+      },
+      defaultProps: { title: 'Choose your plan', text: '', highlightLabel: 'Most popular', plans: [{ name: 'Starter', price: '', currency: 'USD', interval: 'once', terms: '', features: 'One personalised video', url: '', highlighted: false }, { name: 'Pro', price: '', currency: 'USD', interval: 'month', terms: '', features: 'Everything in Starter\nAnalytics', url: '', highlighted: true }], offerLabel: '', offerEndsAt: '' },
+      render: (p) => <PackagesCard {...p} />,
+    },
     ProfileCards: {
       label: 'Product, service, team or event cards',
       fields: {

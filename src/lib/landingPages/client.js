@@ -358,27 +358,34 @@ export async function fetchPageAvailability(id, { url, key, fetchImpl = fetch } 
 }
 
 /** Display tokens for one contact (?c=<contactId>); never includes email. */
-export async function fetchContactTokens(pageId, contactId, { url, key, fetchImpl = fetch, serverUrl } = env()) {
-  if (!CONTACT_ID_RE.test(String(contactId || ''))) return {};
+export async function fetchContactTokens(pageId, contactId, opts) {
+  return (await fetchContactPage(pageId, contactId, opts)).tokens;
+}
+
+/** The contact's public tokens AND the approved page variant (the server `contact` action only; the RPC fallback has no variant). Never throws. */
+export async function fetchContactPage(pageId, contactId, { url, key, fetchImpl = fetch, serverUrl } = env()) {
+  const empty = { tokens: {}, variant: null };
+  if (!CONTACT_ID_RE.test(String(contactId || ''))) return empty;
+  const plain = (t) => (t && typeof t === 'object' && !Array.isArray(t) ? t : {});
   // The server function first: it returns only the public fields, drops unapproved assets and answers a turned-off link with nothing.
   // Any answer from it is final (an empty one included); the direct RPC below is only for when it cannot be reached.
   const viaServer = await callPagesServer({ action: 'contact', pageId, contactId }, { fetchImpl, serverUrl });
   if (viaServer.reachable) {
-    const t = viaServer.ok ? viaServer.body.tokens : null;
-    return t && typeof t === 'object' && !Array.isArray(t) ? t : {};
+    if (!viaServer.ok) return empty;
+    const v = viaServer.body.variant;
+    return { tokens: plain(viaServer.body.tokens), variant: v && typeof v === 'object' && !Array.isArray(v) ? v : null };
   }
-  if (!url || !key) return {};
+  if (!url || !key) return empty;
   try {
     const res = await fetchImpl(`${url}/rest/v1/rpc/landing_page_contact_tokens`, {
       method: 'POST',
       headers: anonHeaders(key, { 'Content-Type': 'application/json' }),
       body: JSON.stringify({ page_id: pageId, contact_id: contactId }),
     });
-    if (!res.ok) return {};
-    const body = await res.json();
-    return body && typeof body === 'object' && !Array.isArray(body) ? body : {};
+    if (!res.ok) return empty;
+    return { tokens: plain(await res.json()), variant: null };
   } catch {
-    return {};
+    return empty;
   }
 }
 

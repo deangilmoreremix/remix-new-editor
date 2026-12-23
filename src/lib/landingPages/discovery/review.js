@@ -11,6 +11,7 @@ import {
   approveProfile, editBusinessField, editItem, removeItem, editOffer, editFaq, editVideo, setVideoRights, editContact, confirmOwnAddress,
   needsOwnConfirmation, setTestimonialPermission, RIGHTS, assetCategoryCounts, ASSET_CATEGORIES,
 } from '../enhance/businessProfile.js';
+import { featuredCandidates, sanitizeFeatured } from '../enhance/featuredItem.js';
 
 const RIGHTS_LABEL = { unreviewed: 'Not decided', owned: 'I own it', licensed: 'I have a licence', third_party: 'Belongs to someone else', rejected: 'Do not use' };
 const list = (v) => (Array.isArray(v) ? v : []);
@@ -19,7 +20,7 @@ const list = (v) => (Array.isArray(v) ? v : []);
 const setApproved = (profile, coll, id, on) => ({ ...profile, [coll]: list(profile[coll]).map((it) => (it.id === id ? { ...it, approved: on === true } : it)) });
 const setAsset = (profile, id, patch) => ({ ...profile, assets: list(profile.assets).map((a) => (a.id === id ? { ...a, ...patch } : a)), manual: { ...(profile.manual || {}), [`assets.${id}`]: true } });
 
-export const REVIEW_SECTIONS = ['business', 'services', 'products', 'offers', 'pictures', 'logos', 'videos', 'contacts', 'locations', 'testimonials', 'faqs', 'brand'];
+export const REVIEW_SECTIONS = ['business', 'services', 'products', 'offers', 'pictures', 'logos', 'videos', 'contacts', 'locations', 'testimonials', 'faqs', 'brand', 'featured'];
 
 export function renderDiscoveryReview(initial, { onChange = () => {}, doc = globalThis.document } = {}) {
   let profile = initial;
@@ -184,6 +185,26 @@ export function renderDiscoveryReview(initial, { onChange = () => {}, doc = glob
     return rows;
   }
 
+  /** "Featured item" / "Featured video": which APPROVED product or service the hero promotes, and which approved video plays. Saved on the profile (`featured`). */
+  function featuredRows() {
+    const cand = featuredCandidates(profile); const cur = sanitizeFeatured(profile.featured) || {};
+    const pick = (label, opts, value, attrs, onPick) => {
+      const sel = el('select', INPUT); sel.setAttribute('aria-label', label); Object.entries(attrs).forEach(([k, v]) => sel.setAttribute(k, v));
+      opts.forEach(([v, t]) => { const o = el('option', '', t); o.value = v; sel.append(o); });
+      sel.value = opts.some(([v]) => v === value) ? value : opts[0][0];
+      sel.addEventListener('change', () => onPick(sel.value));
+      return row(el('span', 'font-semibold', label), sel);
+    };
+    const setF = (patch) => { const next = sanitizeFeatured({ ...cur, ...patch }); const rest = { ...profile }; delete rest.featured; commit(next ? { ...rest, featured: next } : rest); };
+    const items = [['', 'Let the page decide'], ...cand.products.map((i) => [`products:${i.id}`, `Product: ${i.name}`]), ...cand.services.map((i) => [`services:${i.id}`, `Service: ${i.name}`])];
+    const vids = [['', 'My own video (as it is)'], ...cand.videos.filter((v) => v.useUrl).map((v) => [v.id, v.name || v.id])];
+    return [
+      pick('Featured item', items, cur.id ? `${cur.kind}:${cur.id}` : '', { 'data-featured': 'item' }, (v) => { const [kind, ...id] = v.split(':'); setF(v ? { kind, id: id.join(':') } : { kind: '', id: '' }); }),
+      pick('Featured video', vids, cur.video || '', { 'data-featured': 'video' }, (v) => setF({ video: v })),
+      el('p', 'text-xs text-secondary', 'Only approved items and videos are listed. The choice sets the first section headline, text, price, picture and main button; nothing is made up, and words you typed yourself are kept.'),
+    ];
+  }
+
   function draw() {
     const head = el('div', 'flex flex-wrap gap-2 items-center');
     head.append(btn('Approve all text (not pictures, videos or quotes)', () => commit(approveProfile(profile, [
@@ -202,7 +223,8 @@ export function renderDiscoveryReview(initial, { onChange = () => {}, doc = glob
       section('locations', 'Locations', locationRows()),
       section('testimonials', 'Testimonials', testimonialRows()),
       section('faqs', 'Questions and answers', faqRows()),
-      section('brand', 'Brand colours and fonts', brandRows()));
+      section('brand', 'Brand colours and fonts', brandRows()),
+      (() => { const s = section('featured', 'Featured item and video', []); s.querySelector('p')?.remove(); s.append(...featuredRows()); return s; })());
   }
   draw();
   return { el: root, getProfile: () => profile, setProfile(next) { profile = next; draw(); } };

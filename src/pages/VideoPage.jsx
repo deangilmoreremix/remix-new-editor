@@ -10,12 +10,14 @@
  */
 import '../../styles/video-page.css';
 import {
-  fetchPublicPage, fetchPageAvailability, fetchContactTokens, recordPageEvent, recordPageHeat, recordPageInteraction, submitPageLead, CONTACT_ID_RE,
+  fetchPublicPage, fetchPageAvailability, fetchContactPage, recordPageEvent, recordPageHeat, recordPageInteraction, submitPageLead, CONTACT_ID_RE,
 } from '../lib/landingPages/client.js';
 import { createHeatCollector } from '../lib/landingPages/heat.js';
 import { createInteractionQueue } from '../lib/landingPages/interactive/interactionQueue.js';
 import { renderLandingPage } from '../lib/landingPages/render.js';
 import { tokensFromQuery, sanitizeConfig } from '../lib/landingPages/templates.js';
+import { applyVariantToPuck } from '../lib/landingPages/enhance/variants.js';
+import { applyOfferWindows, hasOfferWindows, nextOfferBoundary } from '../lib/landingPages/enhance/offerWindow.js';
 import { pageVideoId } from '../lib/landingPages/retargetLink.js';
 import { assignVariant, abActive, applyPageVariant, applyPageVariantToEditor } from '../lib/landingPages/pageAbTest.js';
 import { createAnalytics, consentMode } from '../lib/editor/publish/analyticsClient.js';
@@ -69,7 +71,12 @@ export async function mountVideoPage(container, id, deps = {}) {
   const rawContact = params.get('c');
   const contactId = rawContact && CONTACT_ID_RE.test(rawContact) ? rawContact : null;
   const fromUrl = tokensFromQuery(globalThis.location?.search || '');
-  const fromContact = contactId ? await (deps.fetchTokens || fetchContactTokens)(page.id, contactId) : {};
+  // The contact's tokens and its approved variant (server `contact` action: allow-listed fields only, never other contacts' data).
+  let contactVariant = null; let fromContact = {};
+  if (contactId) {
+    if (deps.fetchTokens) fromContact = await deps.fetchTokens(page.id, contactId);
+    else { const r = await (deps.fetchContactPage || fetchContactPage)(page.id, contactId); fromContact = r.tokens; contactVariant = r.variant; }
+  }
   const tokens = { ...fromUrl, ...fromContact };
 
   document.title = page.title || 'Video';
@@ -122,7 +129,20 @@ export async function mountVideoPage(container, id, deps = {}) {
     container.replaceChildren();
     const host = document.createElement('div');
     container.appendChild(host);
-    const view = mountEditablePage(host, { page, data: applyPageVariantToEditor(cfg.editor, ab, variant), tokens, handlers });
+    // The contact's approved variant, then the A/B version, then the offer windows (an offer that ended after publishing stops showing).
+    const withVariant = contactVariant ? applyVariantToPuck(cfg.editor, contactVariant).data : cfg.editor;
+    const dataAt = (now) => applyOfferWindows(applyPageVariantToEditor(withVariant, ab, variant), now);
+    let current = mountEditablePage(host, { page, data: dataAt(Date.now()), tokens, handlers });
+    let timer = null;
+    // A page left open across the start or end of an offer is mounted again once at that moment.
+    const arm = () => {
+      if (!hasOfferWindows(withVariant)) return;
+      const wait = nextOfferBoundary(withVariant, Date.now()) - Date.now();
+      if (!Number.isFinite(wait) || wait > 2 ** 31 - 1) return;
+      timer = setTimeout(() => { try { current.destroy(); current = mountEditablePage(host, { page, data: dataAt(Date.now()), tokens, handlers }); } catch { /* keep the page as it is */ } arm(); }, wait + 500);
+    };
+    arm();
+    const view = { destroy: () => { clearTimeout(timer); current.destroy(); } };
     track('view');
     abView();
     startHeat();

@@ -403,6 +403,17 @@ export function emailProblem(data: Record<string, string>, opts: { blockDisposab
   return "";
 }
 
+/**
+ * Page lead route (/p/<slug>): the format of any filled-in field whose name looks like an email. A blank optional field is fine (the
+ * form's own required check is in the browser); a non-blank value that is not an address is refused. Not used for call-attempt.
+ */
+export function pageEmailProblem(data: Record<string, string>, kind?: unknown): string {
+  if (kind === "call-attempt") return "";
+  const filled: Record<string, string> = {};
+  for (const [k, v] of Object.entries(data)) if (/e-?mail/i.test(k) && String(v ?? "").trim() !== "") filled[k] = v;
+  return emailProblem(filled);
+}
+
 /** The owner of a published page or video is a guest (a visitor with no account). Guests may not have leads relayed to webhooks. */
 export function isGuestOwner(ownerId: unknown): boolean {
   return String(ownerId ?? "").startsWith("guest_");

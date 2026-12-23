@@ -5,7 +5,7 @@ import {
   isValidEmail, savedNotifyEmail, savedNotifyEmails, uniqueEmails, buildLeadEmail,
   isRetryable, backoffMs, hostOf, deriveSigningSecret, signWebhook, MAX_ATTEMPTS,
   savedEsp, leadContact, keyResolver, espRequests, espCheckRequest, encryptSecret, decryptSecret,
-  sanitizeSource, attributionOf, looksAutomated, MIN_FILL_MS, isDisposableEmail, emailProblem, chatPreset, chatBody, leadAlertText, autoReplySettings, buildAutoReply, AUTO_REPLY_DEFAULT_SUBJECT, declaredEmailKeys, autoReplyReplyTo,
+  sanitizeSource, attributionOf, looksAutomated, MIN_FILL_MS, isDisposableEmail, emailProblem, pageEmailProblem, chatPreset, chatBody, leadAlertText, autoReplySettings, buildAutoReply, AUTO_REPLY_DEFAULT_SUBJECT, declaredEmailKeys, autoReplyReplyTo,
 } from '../../supabase/functions/lead-capture/logic.ts';
 
 describe('lead-capture webhook safety', () => {
@@ -437,5 +437,18 @@ describe('keyResolver', () => {
     const get = keyResolver('', fetchStored);
     expect(await get()).toBe('');
     expect(await get()).toBe('stored');
+  });
+});
+
+describe('page lead route email format', () => {
+  it('refuses a filled email field that is not an address', () => {
+    expect(pageEmailProblem({ Email: 'not-an-email' })).toMatch(/valid email/i);
+    expect(pageEmailProblem({ Name: 'Ann', 'E-mail': 'a@b' })).toMatch(/valid email/i);
+  });
+  it('accepts a good address, a blank optional one, other fields and call-attempts', () => {
+    expect(pageEmailProblem({ Email: 'ann@example.com', Name: 'Ann' })).toBe('');
+    expect(pageEmailProblem({ Email: '  ' })).toBe('');
+    expect(pageEmailProblem({ Phone: 'abc' })).toBe('');
+    expect(pageEmailProblem({ Email: 'bad' }, 'call-attempt')).toBe('');
   });
 });

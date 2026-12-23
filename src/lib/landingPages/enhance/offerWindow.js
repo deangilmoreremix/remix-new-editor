@@ -35,7 +35,8 @@ export function windowState(from, until, now = Date.now()) {
   return 'live';
 }
 
-const WINDOWED = new Set(['CtaBar', 'Countdown', 'PackagesCard', 'ProfileCards']);
+const WINDOWED = new Set(['CtaBar', 'Countdown', 'PackagesCard', 'ProfileCards', 'Hero']);
+const featOf = (p) => (p && p.featuredFilled && typeof p.featuredFilled === 'object' && (p.featuredFilled.offerFrom || p.featuredFilled.offerUntil) ? p.featuredFilled : null);
 
 /** Does the page data carry any offer window at all (so the browser needs to watch the clock)? */
 export function hasOfferWindows(data) {
@@ -46,6 +47,7 @@ export function hasOfferWindows(data) {
     if (c.type === 'CtaBar' && (p.offerFrom || p.offerUntil)) found = true;
     else if (c.type === 'Countdown' && (p.offerFrom || p.endsAt)) found = true;
     else if (c.type === 'PackagesCard' && (p.offerFrom || p.offerEndsAt)) found = true;
+    else if (c.type === 'Hero' && featOf(p)) found = true;
     else if (c.type === 'ProfileCards' && Array.isArray(p.items) && p.items.some((i) => i && (i.validFrom || i.validUntil))) found = true;
     Object.values(p).forEach((v) => { if (isSlot(v)) walk(v); });
   });
@@ -60,6 +62,11 @@ const dropWindow = (props, keys) => { const out = { ...props }; keys.forEach((k)
 function resolve(c, now) {
   if (!WINDOWED.has(c.type)) return c;
   const p = c.props;
+  if (c.type === 'Hero') {
+    const f = featOf(p);   // the featured item's offer badge on the hero: the price stays, the offer words go once it has ended (or before it starts)
+    if (!f || windowState(f.offerFrom, f.offerUntil, now) === 'live') return c;
+    return { ...c, props: { ...p, chip: String(f.chipBase || '') } };
+  }
   if (c.type === 'CtaBar') {
     if (!p.offerFrom && !p.offerUntil) return c;
     const st = windowState(p.offerFrom, p.offerUntil, now);
@@ -120,6 +127,7 @@ export function nextOfferBoundary(data, now = Date.now()) {
     const p = c.props;
     if (c.type === 'CtaBar') win(p.offerFrom, p.offerUntil);
     else if (c.type === 'Countdown') win(p.offerFrom, '');
+    else if (c.type === 'Hero' && featOf(p)) win(p.featuredFilled.offerFrom, p.featuredFilled.offerUntil);
     else if (c.type === 'PackagesCard') win(p.offerFrom, p.offerEndsAt);
     else if (c.type === 'ProfileCards' && Array.isArray(p.items)) p.items.forEach((i) => { if (i) win(i.validFrom, i.validUntil); });
     Object.values(p).forEach((v) => { if (isSlot(v)) walk(v); });

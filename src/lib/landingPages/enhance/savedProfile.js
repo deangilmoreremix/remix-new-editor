@@ -350,6 +350,18 @@ const rebuild = (raw, limit, make) => {
   return toList(raw).slice(0, limit * 3).map(make).filter((it) => it && !seen.has(it.id) && seen.add(it.id)).slice(0, limit);
 };
 
+const FEATURED_KINDS = ['products', 'services'];
+const fid = (v) => String(v ?? '').replace(/[^a-z0-9_.:-]/gi, '').slice(0, 80);
+/** The stored choice, rebuilt from allow-listed shapes. `video`: '' / 'library' (the customer's own video, untouched) or the id of an approved discovered video. */
+export function sanitizeFeatured(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const kind = FEATURED_KINDS.includes(raw.kind) ? raw.kind : '';
+  const id = kind ? fid(raw.id) : '';
+  const video = fid(raw.video);
+  if (!id && !video) return null;
+  return { ...(id ? { kind, id } : {}), ...(video ? { video } : {}) };
+}
+
 /**
  * @param {*} raw whatever was stored or sent as the page's business profile
  * @param {{ minRevision?: number }} [opts] the revision never goes below this (the revision already saved)
@@ -400,6 +412,7 @@ export function sanitizeSavedProfile(raw, { minRevision = 0 } = {}) {
     openQuestions: rebuild(r.openQuestions, WORKER_FACT_LIMITS.openQuestions, openQuestion),
     extras: Object.fromEntries(EXTRA_LISTS.map((k) => [k, rebuild(rec(r.extras)[k], MAX_EXTRA_ITEMS, (x) => extraItem(x, EXTRA_PREFIX[k]))])),
     ...(workerMeta(r.workerMeta) ? { workerMeta: workerMeta(r.workerMeta) } : {}),
+    ...(sanitizeFeatured(r.featured) ? { featured: sanitizeFeatured(r.featured) } : {}),
     manual: Object.fromEntries(Object.entries(rec(r.manual)).slice(0, MAX_MANUAL * 2).filter(([k, v]) => v === true && MANUAL_PATH.test(k)).slice(0, MAX_MANUAL).map(([k]) => [k, true])),
     dismissed: Object.fromEntries(Object.entries(rec(r.dismissed)).slice(0, MAX_MANUAL * 2).filter(([k, v]) => v === true && new RegExp(`^(?:${DISMISSABLE_COLLECTIONS.join('|')})\\.[A-Za-z0-9_.:-]{1,80}$`).test(k)).slice(0, MAX_MANUAL).map(([k]) => [k, true])),
     approvedFields: [...new Set(toList(r.approvedFields).slice(0, 40).map((f) => String(f)).filter((f) => /^business\./.test(f) && Object.prototype.hasOwnProperty.call(BUSINESS_FIELDS, f.slice(9))))],

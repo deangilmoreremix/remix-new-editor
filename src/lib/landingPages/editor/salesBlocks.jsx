@@ -3,8 +3,8 @@
  * The clock rules live in ../enhance/sales.js (countdownState); this file draws it.
  */
 import { useEffect, useState } from 'react';
-import { countdownState } from '../enhance/sales.js';
-import { useTokens } from './components.jsx';
+import { countdownState, sanitizePackages, formatPrice } from '../enhance/sales.js';
+import { useTokens, SafeLink } from './components.jsx';
 import { usePage } from './context.js';
 
 
@@ -40,5 +40,35 @@ export function Countdown({ label, endsAt, expiredText }) {
       <span className="pk-count" role="timer">{p.days ? `${p.days}d ` : ''}{pad(p.hours)}:{pad(p.minutes)}:{pad(p.seconds)}</span>
       {st.when ? <small> (until {st.when})</small> : null}
     </p>
+  );
+}
+
+const lines = (v) => (Array.isArray(v) ? v : String(v || '').split(/\r?\n/)).map((x) => String(x).trim()).filter(Boolean);
+const yes = (v) => v === true || v === 'yes';
+
+export function PackagesCard({ title, text, plans, highlightLabel = 'Most popular', offerLabel, offerEndsAt }) {
+  const t = useTokens();
+  const { preview, handlers } = usePage();
+  const list = sanitizePackages((Array.isArray(plans) ? plans : []).map((p) => ({ ...p, features: lines(p?.features), highlighted: yes(p?.highlighted) })));
+  if (!list.length) return preview ? <section className="pk-packages"><p>Add a plan with a name to show packages.</p></section> : null;
+  return (
+    <section className="pk-packages-wrap" aria-label={title ? t(title) : 'Packages'}>
+      {title || text ? <div className="pk-textblock pk-textblock--center">{title ? <h2 className="pk-h2">{t(title)}</h2> : null}{text ? <p className="pk-lede">{t(text)}</p> : null}</div> : null}
+      {offerEndsAt ? <div className="pk-textblock pk-textblock--center"><Countdown label={offerLabel} endsAt={offerEndsAt} /></div> : null}
+      <div className="pk-packages">
+        {list.map((p) => (
+          <article key={p.id} className={`pk-pkg${p.highlighted ? ' pk-pkg--hot' : ''}`}>
+            {p.highlighted ? <span className="pk-pkg-flag">{t(highlightLabel) || 'Most popular'}</span> : null}
+            <h3>{t(p.name)}</h3>
+            <p className="pk-pkg-price">{formatPrice(p)}</p>
+            {p.terms ? <p className="pk-pkg-terms">{t(p.terms)}</p> : null}
+            {p.features.length ? <ul>{p.features.map((f, i) => <li key={i}>{t(f)}</li>)}</ul> : null}
+            {p.url
+              ? <SafeLink className={`pk-btn ${p.highlighted ? 'pk-btn--primary' : 'pk-btn--secondary'}`} href={p.url} onClick={() => { if (!preview) { handlers.onCta?.(); handlers.onInteraction?.('package', { id: p.id }); } }}>{p.price == null ? 'Contact us' : `Choose ${t(p.name)}`}</SafeLink>
+              : <a className={`pk-btn ${p.highlighted ? 'pk-btn--primary' : 'pk-btn--secondary'}`} href="#lead">{p.price == null ? 'Contact us' : 'Get in touch'}</a>}
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }
