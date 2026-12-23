@@ -341,7 +341,7 @@ const STUDIO_THUMBNAILS = {
   'media-hub': '/thumbnails/studios/smartviddownloader.webp',
   smartwarmupai: '/thumbnails/studios/smartwarmupai.webp',
   agentsdr: '/thumbnails/studios/agentsdr.webp',
-  smartsales: '/thumbnails/studios/smartsales.svg',
+  smartsales: '/thumbnails/studios/smartsales.webp',
   smartreports: '/thumbnails/studios/smartreports.svg',
   social: '/thumbnails/studios/social.webp',
   director: '/thumbnails/studios/director.webp',
@@ -359,6 +359,7 @@ const STUDIO_THUMBNAILS = {
 
 const HERO_THUMBNAILS = {
   zackd: '/thumbnails/heroes/zackd.webp',
+  smartsales: '/thumbnails/heroes/smartsales.webp',
   image: '/thumbnails/heroes/image.webp',
   video: '/thumbnails/heroes/video.webp',
   videoagent: '/thumbnails/heroes/videoagent.webp.png',
