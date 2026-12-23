@@ -23,7 +23,7 @@ import { exportPersonalizedVideo, exportScaleForResolution } from '../../../src/
 import { cleanStudioCaptions } from '../../../src/features/personalization/shared/personalization/captions/studioCaptions'
 import type { PreviewInputProps } from '../../../src/features/personalization/shared/personalization/preview/types'
 
-type Case = { id: string; aspect: '16:9' | '9:16' | '1:1' | '4:5' | '4:3' | '21:9'; brand: Partial<PreviewInputProps['brand']>; layout?: string; layerPatch?: Record<string, object>; endCard?: boolean; frame?: number; reflow?: boolean; images?: boolean; captions?: 'plain' | 'plain-pinned'; patch?: Record<string, unknown>; videoUrl?: string | null; capCues?: Array<{ id: string; start: number; end: number; text: string; words?: unknown }>; capStyle?: Record<string, unknown>; language?: string; capPreset?: string; capOffset?: number; capPositionY?: number; capStudio?: { text: string; style?: Record<string, unknown>; pages?: number; pinned?: boolean } }
+type Case = { id: string; aspect: '16:9' | '9:16' | '1:1' | '4:5' | '4:3' | '21:9'; brand: Partial<PreviewInputProps['brand']>; layout?: string; layerPatch?: Record<string, object>; endCard?: boolean; frame?: number; reflow?: boolean; images?: boolean; captions?: 'plain' | 'plain-pinned'; patch?: Record<string, unknown>; videoUrl?: string | null; audioUrl?: string | null; capCues?: Array<{ id: string; start: number; end: number; text: string; words?: unknown }>; capStyle?: Record<string, unknown>; language?: string; capPreset?: string; capOffset?: number; capPositionY?: number; capStudio?: { text: string; style?: Record<string, unknown>; pages?: number; pinned?: boolean } }
 
 function build(c: Case): PreviewInputProps {
   const brand = { businessName: '', headline: '', offer: '', cta: '', phone: '', website: '', logoUrl: null, productUrl: null, serviceUrl: null, tagline: '', ...c.brand } as PreviewInputProps['brand']
@@ -57,7 +57,7 @@ function build(c: Case): PreviewInputProps {
     const by = new Map(r.proposals.filter((p) => p.moved).map((p) => [p.layerId, p]))
     settings = { ...settings, layers: settings.layers.map((l) => { const p = by.get(l.id); return p ? { ...l, x: p.x, y: p.y, scale: p.scale, placementSource: 'recommended' as const } : l }) }
   }
-  return { videoUrl: c.videoUrl ?? null, posterUrl: null, isImageSource: false, audioUrl: null, settings, brand }
+  return { videoUrl: c.videoUrl ?? null, posterUrl: null, isImageSource: false, audioUrl: c.audioUrl ?? null, settings, brand }
 }
 
 const w = window as unknown as Record<string, unknown>
