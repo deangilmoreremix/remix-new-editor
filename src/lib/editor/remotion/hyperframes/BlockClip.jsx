@@ -20,6 +20,7 @@ import { applyOverrides, stampHfIds } from './overrides.js';
 import { patchConfig, patchDataBlob } from './config.js';
 import { parseVariableDecls, resolveVariables, bindVariables } from './variables.js';
 import { applyRenderCompat, applyPseudoCompat } from './renderCompat.js';
+import { applyRenderCompatFinal13 } from './renderCompatFinal13.js';
 import { normalizeRel, computeWindows, childTime, instanceOverrides } from './nested.js';
 
 let cdnMapPromise;
@@ -691,7 +692,7 @@ export function BlockClip({ name, width, height, overrides, expectedSha256, proj
         state.current.blurs = rasterBlurShapes(el);
         state.current.rasters = rasterRadials(el, rendering.current);
         state.current.layers = explodeMultiGradients(el);
-        if (rendering.current) { applyPseudoCompat(el); applyRenderCompat(el); } // render-only compat for what the web renderer does not paint like a browser (renderCompat.js): ::before / ::after as real spans, stripes, paint order, radial / SVG masks
+        if (rendering.current) { applyPseudoCompat(el); applyRenderCompat(el); applyRenderCompatFinal13(el); } // render-only compat for what the web renderer does not paint like a browser (renderCompat.js): ::before / ::after as real spans, stripes, paint order, radial / SVG masks
         await Promise.all([...el.querySelectorAll('img[data-hf-layer]')].map((i) => i.decode().catch(() => {})));
         state.current.videos = collectVideos(el);
         if (state.current.videos.length) await paintVideos(state.current.videos, frame / fps);
@@ -716,7 +717,7 @@ export function BlockClip({ name, width, height, overrides, expectedSha256, proj
     // Slice final5: the render-only compat ran ONCE at mount, so whatever a GSAP timeline changes later (new svg nodes, inline gradients, sizes that
     // grow from 0, a mask that moves) was drawn uncorrected in the export (the hand-drawn hw-* blocks, aurora-drift ...). It is re-runnable: run it
     // again after every seek, while rendering the video only.
-    if (rendering.current && host.current) { applyPseudoCompat(host.current); applyRenderCompat(host.current, { begin: () => delayRender('hf-compat-frame'), end: (hd) => continueRender(hd) }); }
+    if (rendering.current && host.current) { applyPseudoCompat(host.current); applyRenderCompat(host.current, { begin: () => delayRender('hf-compat-frame'), end: (hd) => continueRender(hd) }); applyRenderCompatFinal13(host.current); }
     if (state.current.ext) { const h = delayRender('hf-seek-frame'); state.current.ext(t).finally(() => continueRender(h)); }
     if (state.current.videos?.length) { const h = delayRender('hf-video-frame'); paintVideos(state.current.videos, t).finally(() => continueRender(h)); }
     if (host.current) { applyVisibility(host.current, t, state.current.wins); applyInsetBars(host.current, state.current.bars || []); }
