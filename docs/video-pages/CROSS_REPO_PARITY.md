@@ -28,3 +28,18 @@ Remix keeps its own architecture (Vite vanilla JS). Slice 1 adds only the framew
 - `src/shared/profileBridge/*.ts`: depends on OHB host modules (`src/shared/personalization/*`, `@vo/lib/outreach/review/sharedProfile.js`), not pure. Pending a later slice with the personalization types.
 - OHB tests dropped (import `puck/config.jsx`, `server/*`, or fail wholesale on missing Puck templates): enhanceLibrary, enhancePublishing, pageDescriptions, pageHeadlines, profileGate, catalogSections, contactSections, extraSections, logos, templateRecommend, creationSummary, conversionPath.
 - Skipped (`it.skip`) inside kept files: tests that need `puck-starter` and OHB designs, or read OHB-only source files.
+
+## Slice 3: server-side behaviours (ported from OHB `src/lib/landingPages/server/*`)
+
+Remix is Vite + Supabase (RLS, RPCs, the `lead-capture` edge function), not Next. The OHB logic is kept as db-injected modules in `src/lib/landingPages/server/` and exposed through ONE Netlify function, `netlify/functions/landing-pages-server.js` (service role on the shared Supabase project). No new tables or dependencies.
+
+| Behaviour | Where in remix | Notes |
+|---|---|---|
+| Personalised links: public allow-list, stripped unapproved assets, revoke/restore | `server/contactVariant.js`, `contactVariantAdmin.js`, function actions `contact`, `revoke`, `restore`, `variant` | Allow-list is `PUBLIC_TOKEN_KEYS`; scheduled/ended/unpublished pages resolve to nothing; revoke is owner-only (404 for others). Migration `20261223100000_landing_contact_tokens_honour_revoked_link.sql` makes the existing public RPC `landing_page_contact_tokens` honour `linkRevoked`. **NOT APPLIED.** Until applied, the RPC path (used by the current browser client) still returns tokens for a revoked link; the function path is correct. |
+| Lead de-duplication, attribution sanitising | `server/leadStore.js`, `server/attribution.js` | Library only (same-submission-id and 10-minute identical-resend rules, repeat flags). Remix's live lead route (`supabase/functions/lead-capture`) already stores one lead per email per page via the `email_key` unique index and has its own `sanitizeSource`, rate limits and 404 for scheduled/ended pages, so it was NOT changed. |
+| Analytics events: validation, rate limit, nothing stored for closed pages | `server/interactions.js`, function action `events` | 1200/min per page and 120/min per address+page via `rate_limit_check`; the existing `record_page_interaction` RPC already refuses non-live pages in the database; this adds the server-side validation and limits. The browser still posts to the RPC directly until slice 2 switches it. |
+| Publish gate on saves to a live page | `server/publishGate.js`, function action `save` | `assertPublishable` on publish, `assertNoNewCritical` on saves to a live page, `assertPublishSettings`. Not yet called by the editor (it saves through RLS); callers must use the function to be gated. |
+| Saved business profile persistence | `server/pages.js` `prepareOwnerConfig` | Kept when a save omits it, removed only by explicit null, revision never down; stripped from public rows (`publicRow`). Remix's `sanitizeConfig` drops it, so direct client saves still lose it. |
+
+Tests: `src/lib/landingPages/__tests__/serverSlice3.test.js` (17). Not ported: OHB `serverPages`, `serverVisibility`, `serverDrafts`, `leadsHeatServer`, `profileGate` (need Next routes or puck-starter).
+Known gap: remix's `landing_pages` public read policy returns the whole `config`, so a published page's saved business profile is readable by anon through PostgREST; closing it needs a column/view migration (not written).
