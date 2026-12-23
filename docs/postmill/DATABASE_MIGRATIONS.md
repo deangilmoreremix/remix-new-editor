@@ -182,6 +182,25 @@ No down migration is shipped in `migrations/` (the guard forbids `DROP`, and a d
 
 Low while empty: additive DDL in one transaction, no data touched, verified equal to a fresh v2 schema, runtime role limited to DML. Residual risks: not rehearsed on Postgres 17 or the pooler; the `User_providerName_providerId_key`, `Post_integrationId_releaseId_key` and `AppRole_system_key_unique` partial indexes are taken from upstream's raw SQL and are only meaningful together with the v2 application code (applying `0003` without moving the vendored code to v2 is harmless to the pin code but leaves the new objects unused); if data appears before `0003` is applied, the omitted repairs become mandatory.
 
+## 0004: Mastra agent-memory tables (prepared, rehearsed locally, NOT applied)
+
+Why: upstream v2.0.0's agent memory (`@mastra/pg` 1.22.0 `PostgresStore`) creates about 45 `mastra_*` tables lazily in schema `public`; the runtime role cannot, and must not, CREATE. Patch `0013` points the store at schema `postmill` with init disabled (`SMARTVIDEO_MASTRA_SCHEMA=postmill`); this migration creates the tables once. Full review package: `evidence/v2-patch-0013/db-0004/REVIEW_PACKAGE.md`; rehearsal output `rehearsal-0004.txt` (reproduce with `services/postmill/db/test/rehearse-0004.sh`).
+
+`migrations/0004_postmill_mastra_tables.sql` (sha256 prefix `1b1a15b9b8b23238`, one transaction, derived by `db/derive/derive-0004.mjs` from the library's own `init()`, passes `guard.mjs` unchanged):
+
+| Kind | Count |
+|---|---|
+| `CREATE TABLE postmill.mastra_*` | 38 |
+| `ALTER TABLE mastra_scorers ADD COLUMN` | 6 |
+| `ADD CONSTRAINT` (37 primary keys, 1 unique) | 38 |
+| `CREATE INDEX` / `CREATE UNIQUE INDEX` | 47 / 11 |
+| drops, grants, functions, triggers, enums, sequences, `public` references | 0 |
+
+Catalog effect on a 0001-0003 database: tables 115 to 153, indexes 492 to 588, constraints 277 to 315, enums 9. `postmill_runtime` gets DML on the new tables through the existing default privileges (no grant in the file, the guard forbids them) and nothing else. Left out on purpose: Mastra's observability trigger function and trigger (unused), REPLICA IDENTITY.
+Rehearsal (local Postgres 16): apply 0.2 s; catalog equals the library's `init()` result except those two objects; re-run fails safely at the first statement; runtime DDL (8 statements) refused; rollback (`evidence/v2-patch-0013/db-0004/0004_rollback_while_empty.sql`, only while the tables are empty) restores the exact earlier catalog and refuses when a row exists; the patched backend as `postmill_runtime` answers `/copilot/list` 200 and completes a thread create/read/delete cycle with 0 DDL statements.
+
+To apply (after owner approval): pre-flight `db/verify/0004_preflight.sql`; `db/apply-mastra-tables.sh` (dry run, then `POSTMILL_APPROVED_MIGRATION=1b1a15b9b8b23238`); `db/verify/postmill_objects.sql` (153 tables, runtime DML on all); then deploy the backend with `SMARTVIDEO_MASTRA_SCHEMA=postmill`. Never set the switch before 0004 is applied. Not covered: Postgres 17, the Supabase pooler, non-empty data.
+
 ## Admin approval package
 
 ### Exact objects created

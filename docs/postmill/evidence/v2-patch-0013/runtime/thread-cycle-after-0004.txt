@@ -1,0 +1,9 @@
+ok   createThread -> {"id":"p13-thread-1798013564356","title":"P13 thread"}
+ok   listThreads (filter resourceId) -> ["P13 thread"]
+ok   getThreadById -> "P13 thread"
+ok   saveMessages (2) -> 2
+ok   recall -> ["user","assistant"]
+ok   updateThread (title) -> "P13 renamed"
+ok   deleteThread -> "deleted"
+ok   getThreadById after delete -> "null (gone)"
+thread id: p13-thread-1798013564356

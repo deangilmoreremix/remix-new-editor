@@ -2789,7 +2789,31 @@
       "shared": {
         "status": "browser-verified",
         "verifiedWith": "real headless Chromium 158 (Playwright 1.63, DSF 1) on a local rig for Postmill v2.0.0: pristine upstream and the patched, branded tree (patches 0001 to 0012 + brand), each built with its own backend and next start on local PostgreSQL 16 and Redis, same fixtures; 455 states per tree (1440x900 and 390x844, dark and light subsets, 63 scripted interactions, seeded data), 444 rendered on both; sign-in panel (SSO build, backend call mocked in the browser) in 16 locales x 3 viewports x 4 states; axe-core 4.11.1 on 28 page states. SIMULATED or absent: authentication (forged session cookie, no Clerk or broker), all providers, LLM, payments; Chromium only; nothing deployed",
-        "note": "Result: 399 states differ only by allow-list items, 16 identical, 29 UNEXPECTED, 11 not rendered on either tree. UNEXPECTED: U1 GET /copilot/list returns 500 on patched (Mastra v2 storage cannot create its tables with the restricted runtime role, agent thread list empty); U2 Share with client button/modal still shown with calendar share off (0010 is backend only); U3 composer Repeat (planning only): Never wraps to 3 lines at 1440 (upstream 2); U4 SSO panel strings English in all locales (ar punctuation). Not verified: tool-approval card, billing reminders, real Clerk/providers, Firefox/WebKit. See UI_PARITY_REPORT_V2.md",
+        "note": "Result: 399 states differ only by allow-list items, 16 identical, 29 UNEXPECTED, 11 not rendered on either tree. UNEXPECTED: U1 GET /copilot/list returns 500 on patched (Mastra v2 storage cannot create its tables with the restricted runtime role, agent thread list empty); U2 Share with client button/modal still shown with calendar share off (0010 is backend only); U3 composer Repeat (planning only): Never wraps to 3 lines at 1440 (upstream 2); U4 SSO panel strings English in all locales (ar punctuation). Not verified: tool-approval card, billing reminders, real Clerk/providers, Firefox/WebKit. See UI_PARITY_REPORT_V2.md RESOLUTION (patches 0013, 0014, 0015, migration 0004 prepared and not applied): U1 fixed in code and re-driven in Chromium on a local scratch DB under the restricted runtime role (the agent thread list shows the thread, GET /copilot/list 200, 0 DDL statements sent); it only works in production after the owner applies migration 0004 and sets SMARTVIDEO_MASTRA_SCHEMA=postmill. U2 fixed (button, modal entry and public page gated by the same switch as the backend; with the switch on the link form, save and a public calendar work). U3 fixed (Repeat label back to 2 lines, planning-only meaning kept in aria-label/title; measured at 1440/1536/1600/390). U4 still open. New finding U5 (also on upstream): with no share row yet the modal says unavailable. Evidence: docs/postmill/evidence/v2-patch-0013/README.md",
+        "targets": [
+          {
+            "file": "services/postmill/apply-patches.sh"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/UI_PARITY_REPORT_V2.md",
+          "docs/postmill/evidence/ui-parity-v2/README.md",
+          "docs/postmill/evidence/ui-parity-v2/data/final-classified.json",
+          "docs/postmill/evidence/ui-parity-v2/data/console-network-summary.txt",
+          "docs/postmill/evidence/ui-parity-v2/data/axe-patched.json",
+          "docs/postmill/evidence/ui-parity-v2/data/login-locales.json",
+          "docs/postmill/evidence/ui-parity-v2/diff-overlays/U3-composer-repeat-wrap-1440.webp",
+          "docs/postmill/evidence/ui-parity-v2/diff-overlays/U1-agents-thread-list-missing.webp",
+        "docs/postmill/evidence/v2-patch-0013/README.md"
+        ]
+      },
+      "remix": {
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium 158 (Playwright 1.63, DSF 1) on a local rig for Postmill v2.0.0: pristine upstream and the patched, branded tree (patches 0001 to 0012 + brand), each built with its own backend and next start on local PostgreSQL 16 and Redis, same fixtures; 455 states per tree (1440x900 and 390x844, dark and light subsets, 63 scripted interactions, seeded data), 444 rendered on both; sign-in panel (SSO build, backend call mocked in the browser) in 16 locales x 3 viewports x 4 states; axe-core 4.11.1 on 28 page states. SIMULATED or absent: authentication (forged session cookie, no Clerk or broker), all providers, LLM, payments; Chromium only; nothing deployed",
+        "note": "Host scope: same evidence in both repositories. See shared.",
         "targets": [
           {
             "file": "services/postmill/apply-patches.sh"
@@ -2807,6 +2831,75 @@
           "docs/postmill/evidence/ui-parity-v2/data/login-locales.json",
           "docs/postmill/evidence/ui-parity-v2/diff-overlays/U3-composer-repeat-wrap-1440.webp",
           "docs/postmill/evidence/ui-parity-v2/diff-overlays/U1-agents-thread-list-missing.webp"
+        ]
+      },
+      "ohb": {
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium 158 (Playwright 1.63, DSF 1) on a local rig for Postmill v2.0.0: pristine upstream and the patched, branded tree (patches 0001 to 0012 + brand), each built with its own backend and next start on local PostgreSQL 16 and Redis, same fixtures; 455 states per tree (1440x900 and 390x844, dark and light subsets, 63 scripted interactions, seeded data), 444 rendered on both; sign-in panel (SSO build, backend call mocked in the browser) in 16 locales x 3 viewports x 4 states; axe-core 4.11.1 on 28 page states. SIMULATED or absent: authentication (forged session cookie, no Clerk or broker), all providers, LLM, payments; Chromium only; nothing deployed",
+        "note": "Host scope: same evidence in both repositories. See shared.",
+        "targets": [
+          {
+            "file": "services/postmill/apply-patches.sh"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/UI_PARITY_REPORT_V2.md",
+          "docs/postmill/evidence/ui-parity-v2/README.md",
+          "docs/postmill/evidence/ui-parity-v2/data/final-classified.json",
+          "docs/postmill/evidence/ui-parity-v2/data/console-network-summary.txt",
+          "docs/postmill/evidence/ui-parity-v2/data/axe-patched.json",
+          "docs/postmill/evidence/ui-parity-v2/data/login-locales.json",
+          "docs/postmill/evidence/ui-parity-v2/diff-overlays/U3-composer-repeat-wrap-1440.webp",
+          "docs/postmill/evidence/ui-parity-v2/diff-overlays/U1-agents-thread-list-missing.webp"
+        ]
+      }
+    },
+    {
+      "id": "PM-SV-mastra-schema",
+      "title": "Agent memory (Mastra v2 storage) in the postmill schema under the DML-only runtime role: store switch (patch 0013), reviewed migration 0004 (38 tables, 6 columns, 38 constraints, 58 indexes), plus the calendar-share UI gate (0014) and the composer Repeat label fit (0015)",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "integration-tested",
+        "verifiedWith": "local scratch PostgreSQL 16.15 (pgvector 0.6.0) and Redis with Node 24: migration 0004 derived from the installed @mastra/pg 1.22.0 init() (derive-0004.mjs), guard-checked with no guard change (28 guard tests), rehearsed from a 0001-0003 database with the real roles (22 checks: apply, catalog equals init() except the unused observability function and trigger, re-run fails safely, runtime has DML only and 8 DDL attempts are refused, rollback exact and refuses with data); built patched backend run as postmill_runtime with log_statement=ddl (switch unset: 23 refused CREATEs in public and /copilot/list 500; switch on after 0004: 0 DDL, /copilot/list 200, thread create/read/list/update/save/recall/delete cycle through @mastra/memory); Chromium 158 (Playwright, DSF 1, outbound blocked) on /agents, /posts, the share modal and public page, /share/calendar/<bogus>, and the composer at 1440/1536/1600/390 against pristine upstream; vitest (nestjs-libraries chat + i18n guards 660, frontend launches/composer/app 1654, backend 400, helpers 483) and node tests. SIMULATED: forged session cookie instead of Clerk/SSO. NOT DONE: migration 0004 is NOT applied to any shared or production database (owner approval pending); no LLM-driven agent run; not run on Postgres 17 or the Supabase pooler; Chromium only",
+        "note": "U1: v2 Mastra created ~45 tables lazily in public; the DML-only runtime role cannot (and must not) CREATE. 0013: with SMARTVIDEO_MASTRA_SCHEMA=postmill the PostgresStore gets schemaName and disableInit (no runtime DDL), unset = upstream config. 0004 creates what init() would (observability trigger left out, unused). Deploy order: apply 0004, then set the switch. U2 0014: SMARTVIDEO_CALENDAR_SHARE read per request by the (app) and share layouts; the same value must be set on backend and frontend. U3 0015: short Repeat label, planning-only in aria-label/title in 16 catalogs. Open: apply 0004 on the real project (owner step), U5 (no share row: modal says unavailable, upstream too), observability if ever enabled needs its own migration",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0013-smartvideo-mastra-schema.patch"
+          },
+          {
+            "file": "services/postmill/patches/0014-smartvideo-calendar-share-ui.patch"
+          },
+          {
+            "file": "services/postmill/patches/0015-smartvideo-planning-label-fit.patch"
+          },
+          {
+            "file": "services/postmill/db/migrations/0004_postmill_mastra_tables.sql"
+          },
+          {
+            "file": "services/postmill/db/verify/0004_preflight.sql"
+          },
+          {
+            "file": "services/postmill/db/apply-mastra-tables.sh"
+          }
+        ],
+        "tests": [
+          "services/postmill/db/test/guard-0004.test.mjs",
+          "services/postmill/db/test/guard.test.mjs",
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/v2-patch-0013/README.md",
+          "docs/postmill/evidence/v2-patch-0013/db-0004/REVIEW_PACKAGE.md",
+          "docs/postmill/evidence/v2-patch-0013/db-0004/rehearsal-0004.txt",
+            "docs/postmill/evidence/v2-patch-0013/runtime/runtime-ddl-check.txt",
+          "docs/postmill/evidence/v2-patch-0013/runtime/thread-cycle-after-0004.txt",
+          "docs/postmill/evidence/v2-patch-0013/browser/repeat-summary.json",
+          "docs/postmill/evidence/v2-patch-0013/browser/data-switch-on.json",
+          "docs/postmill/evidence/v2-patch-0013/browser/data-switch-off.json",
+          "docs/postmill/DATABASE_MIGRATIONS.md"
         ]
       },
       "remix": {

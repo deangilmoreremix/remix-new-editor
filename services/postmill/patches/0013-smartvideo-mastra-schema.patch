@@ -1,0 +1,90 @@
+diff --git a/libraries/nestjs-libraries/src/chat/mastra.store.config.spec.ts b/libraries/nestjs-libraries/src/chat/mastra.store.config.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/nestjs-libraries/src/chat/mastra.store.config.spec.ts
+@@ -0,0 +1,30 @@
++import { describe, it, expect } from 'vitest';
++import { mastraStoreConfig, mastraStoreSchema } from '@postmill-ai/nestjs-libraries/chat/mastra.store.config';
++
++const URL = 'postgresql://u:p@127.0.0.1:5432/db?schema=postmill';
++
++describe('mastraStoreConfig (SmartVideo schema switch)', () => {
++  it('is exactly upstream\'s configuration when SMARTVIDEO_MASTRA_SCHEMA is unset or blank', () => {
++    const upstream = { id: 'postmill-store', connectionString: URL };
++    expect(mastraStoreConfig(URL, {})).toEqual(upstream);
++    expect(mastraStoreConfig(URL, { SMARTVIDEO_MASTRA_SCHEMA: '' })).toEqual(upstream);
++    expect(mastraStoreConfig(URL, { SMARTVIDEO_MASTRA_SCHEMA: '  ' })).toEqual(upstream);
++    expect(mastraStoreConfig(URL, {})).not.toHaveProperty('disableInit');
++    expect(mastraStoreConfig(URL, {})).not.toHaveProperty('schemaName');
++  });
++
++  it('uses the named schema and never runs init (no DDL) when the switch is set', () => {
++    const cfg = mastraStoreConfig(URL, { SMARTVIDEO_MASTRA_SCHEMA: 'postmill' }) as any;
++    expect(cfg).toEqual({ id: 'postmill-store', connectionString: URL, schemaName: 'postmill', disableInit: true });
++  });
++
++  it('rejects public and anything that is not a plain lower-case identifier', () => {
++    for (const bad of ['public', 'Postmill', 'post mill', 'a;drop table x', '"postmill"', '1abc', 'x'.repeat(64)]) {
++      expect(() => mastraStoreSchema({ SMARTVIDEO_MASTRA_SCHEMA: bad })).toThrow(/SMARTVIDEO_MASTRA_SCHEMA/);
++    }
++  });
++
++  it('accepts underscores and digits after the first character', () => {
++    expect(mastraStoreSchema({ SMARTVIDEO_MASTRA_SCHEMA: 'pm_v2_1' })).toBe('pm_v2_1');
++  });
++});
+diff --git a/libraries/nestjs-libraries/src/chat/mastra.store.config.ts b/libraries/nestjs-libraries/src/chat/mastra.store.config.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/nestjs-libraries/src/chat/mastra.store.config.ts
+@@ -0,0 +1,36 @@
++// SmartVideo: how the Mastra agent store connects.
++//
++// Upstream builds `new PostgresStore({ id, connectionString })`. That store works in the `public` schema and creates its ~45 `mastra_*` tables
++// lazily, at runtime, with DDL (`PostgresStore.init()`, run by `new Mastra(...)` and by Memory). SmartVideo runs Postmill as the restricted
++// `postmill_runtime` role in the `postmill` schema of the shared database: that role has DML only, no CREATE anywhere, and `public` holds
++// SmartVideo's own tables, which Postmill must never touch. Left alone, every agent-memory call failed with
++// `MASTRA_STORAGE_PG_CREATE_TABLE_FAILED ... permission denied for schema public` (the thread list answered 500).
++//
++// SMARTVIDEO_MASTRA_SCHEMA=<schema> (runtime, read when the backend starts) switches the store to a reviewed, DDL-free mode:
++//   * schemaName: every table is addressed as "<schema>"."mastra_*" (the library qualifies and quotes each name), never `public`;
++//   * disableInit: true: the library's init() returns at once, so no CREATE SCHEMA / CREATE TABLE / CREATE INDEX / ALTER TABLE is ever sent.
++//     The tables are created once, as `postmill_migrator`, by services/postmill/db/migrations/0004_postmill_mastra_tables.sql, which was derived
++//     from that same init().
++// Unset (or empty) it returns exactly upstream's configuration, so a stock Postmill deployment behaves as before.
++import type { PostgresStoreConfig } from '@mastra/pg';
++
++const SCHEMA_NAME = /^[a-z_][a-z0-9_]{0,62}$/;
++
++export function mastraStoreSchema(env: Record<string, string | undefined> = process.env): string | undefined {
++  const raw = env.SMARTVIDEO_MASTRA_SCHEMA?.trim();
++  if (!raw) return undefined;
++  if (!SCHEMA_NAME.test(raw) || raw === 'public') {
++    throw new Error('SMARTVIDEO_MASTRA_SCHEMA must be a lower-case schema name other than "public" (letters, digits, underscore).');
++  }
++  return raw;
++}
++
++export function mastraStoreConfig(
++  connectionString: string,
++  env: Record<string, string | undefined> = process.env,
++): PostgresStoreConfig {
++  const schemaName = mastraStoreSchema(env);
++  return schemaName
++    ? { id: 'postmill-store', connectionString, schemaName, disableInit: true }
++    : { id: 'postmill-store', connectionString };
++}
+diff --git a/libraries/nestjs-libraries/src/chat/mastra.store.ts b/libraries/nestjs-libraries/src/chat/mastra.store.ts
+--- a/libraries/nestjs-libraries/src/chat/mastra.store.ts
++++ b/libraries/nestjs-libraries/src/chat/mastra.store.ts
+@@ -1,6 +1,6 @@
+ import { PostgresStore } from '@mastra/pg';
++import { mastraStoreConfig } from '@postmill-ai/nestjs-libraries/chat/mastra.store.config';
+ 
+-export const pStore = new PostgresStore({
+-  id: 'postmill-store',
+-  connectionString: process.env.DATABASE_URL!,
+-});
++export const pStore = new PostgresStore(
++  mastraStoreConfig(process.env.DATABASE_URL!),
++);

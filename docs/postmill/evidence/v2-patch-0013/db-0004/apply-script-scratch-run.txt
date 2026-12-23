@@ -1,0 +1,18 @@
+✓ /home/user/remix-new-editor/services/postmill/db/migrations/0001_postmill_baseline.sql
+✓ /home/user/remix-new-editor/services/postmill/db/migrations/0002_postmill_pgvector.sql
+✓ /home/user/remix-new-editor/services/postmill/db/migrations/0003_postmill_v2_delta.sql
+✓ /home/user/remix-new-editor/services/postmill/db/migrations/0004_postmill_mastra_tables.sql
+✓ /home/user/remix-new-editor/services/postmill/db/admin/00_prepare_postmill.sql
+✓ DATABASE_URL targets the approved database and the postmill schema
+0004 sha256: 1b1a15b9b8b23238 (38 tables, 6 added columns, 38 constraints, 58 index creations, 0 drops, 0 data statements)
+pre-flight:
+  preflight|0004_not_already_applied|0|expected 0 (any other value means 0004 already ran or a partial Mastra init exists: do not run it again, investigate)
+  preflight|old_mastra_tables_present|6|expected 6 (created by 0001: mastra_messages, mastra_resources, mastra_scorers, mastra_threads, mastra_traces, mastra_workflow_snapshot)
+  preflight|prior_migrations_present|1|expected 1 (0003 applied; 0004 is written against the v2 schema)
+  preflight|mastra_scorers_new_columns_present|0|expected 0 (0004 adds six)
+  preflight|old_mastra_rows|0|informational: the six old tables are empty today; 0004 only ADDs columns and indexes to them, so rows would survive
+  preflight|default_privileges_migrator_to_runtime_rows|2|expected 2 (tables arwd, sequences rU); without them the new tables would not be readable by postmill_runtime
+  preflight|runtime_can_create_in_postmill_or_public|false|expected false (the runtime role must never need DDL; that is why 0004 exists)
+  preflight|migrator_can_create_in_postmill|true|expected true
+  preflight|postmill_tables_total|115|informational: 115 after 0003, 153 after 0004
+applied 0004. Next: run verify/postmill_objects.sql and the checks in docs/postmill/DATABASE_MIGRATIONS.md (153 tables, runtime DML on all, no CREATE).

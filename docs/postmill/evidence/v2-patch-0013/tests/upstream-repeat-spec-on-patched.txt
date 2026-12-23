@@ -1,0 +1,398 @@
+
+ RUN  v4.1.11 /tmp/claude-0/s/590833020237/scratchpad/v2parity/patched2/apps/frontend
+
+ ❯ src/components/launches/repeat.component.spec.tsx (9 tests | 7 failed) 136ms
+     × renders the trigger as a menu button with its expanded state 38ms
+     × opens with a click, focuses the current interval and exposes selection 10ms
+     × opens from the keyboard with ArrowDown 9ms
+     × moves through options with the arrow, Home and End keys 13ms
+     × selects an interval and returns focus to the trigger 7ms
+     × closes with Escape without changing the interval and restores focus 6ms
+     × treats a stored zero as Never after choosing Cancel 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/launches/repeat.component.spec.tsx > RepeatComponent keyboard operation (KAN-1263) > renders the trigger as a menu button with its expanded state
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Repeat: Never"
+
+Here are the accessible roles:
+
+  button:
+
+  Name "Repeat: Never (planning only)":
+  [36m<button[39m
+    [33maria-expanded[39m=[32m"false"[39m
+    [33maria-haspopup[39m=[32m"menu"[39m
+    [33maria-label[39m=[32m"Repeat: Never (planning only)"[39m
+    [33mclass[39m=[32m"px-[12px] lg:px-[16px] justify-center flex gap-[8px] items-center h-full select-none flex-1 cursor-pointer bg-transparent border-0 text-textColor rounded-[8px] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-btnPrimary/60"[39m
+    [33mtitle[39m=[32m"Repeat: Never (planning only)"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"border rounded-[8px] justify-center flex items-center relative h-[36px] lg:h-[44px] text-[13px] lg:text-[15px] font-[600] select-none border-newTextColor/10"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-expanded[39m=[32m"false"[39m
+        [33maria-haspopup[39m=[32m"menu"[39m
+        [33maria-label[39m=[32m"Repeat: Never (planning only)"[39m
+        [33mclass[39m=[32m"px-[12px] lg:px-[16px] justify-center flex gap-[8px] items-center h-full select-none flex-1 cursor-pointer bg-transparent border-0 text-textColor rounded-[8px] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-btnPrimary/60"[39m
+        [33mtitle[39m=[32m"Repeat: Never (planning only)"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<span>[39m
+          [0mRepeat: Never[0m
+        [36m</span>[39m
+      [36m</button>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/launches/repeat.component.spec.tsx:53:28
+     51|     render(<RepeatComponent repeat={null} onChange={vi.fn()} />);
+     52|
+     53|     const trigger = screen.getByRole('button', {
+       |                            ^
+     54|       name: 'Repeat: Never',
+     55|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/components/launches/repeat.component.spec.tsx > RepeatComponent keyboard operation (KAN-1263) > opens with a click, focuses the current interval and exposes selection
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Repeat: Never"
+
+Here are the accessible roles:
+
+  button:
+
+  Name "Repeat: Never (planning only)":
+  [36m<button[39m
+    [33maria-expanded[39m=[32m"false"[39m
+    [33maria-haspopup[39m=[32m"menu"[39m
+    [33maria-label[39m=[32m"Repeat: Never (planning only)"[39m
+    [33mclass[39m=[32m"px-[12px] lg:px-[16px] justify-center flex gap-[8px] items-center h-full select-none flex-1 cursor-pointer bg-transparent border-0 text-textColor rounded-[8px] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-btnPrimary/60"[39m
+    [33mtitle[39m=[32m"Repeat: Never (planning only)"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"border rounded-[8px] justify-center flex items-center relative h-[36px] lg:h-[44px] text-[13px] lg:text-[15px] font-[600] select-none border-newTextColor/10"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-expanded[39m=[32m"false"[39m
+        [33maria-haspopup[39m=[32m"menu"[39m
+        [33maria-label[39m=[32m"Repeat: Never (planning only)"[39m
+        [33mclass[39m=[32m"px-[12px] lg:px-[16px] justify-center flex gap-[8px] items-center h-full select-none flex-1 cursor-pointer bg-transparent border-0 text-textColor rounded-[8px] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-btnPrimary/60"[39m
+        [33mtitle[39m=[32m"Repeat: Never (planning only)"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<span>[39m
+          [0mRepeat: Never[0m
+        [36m</span>[39m
+      [36m</button>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/launches/repeat.component.spec.tsx:66:28
+     64|     render(<RepeatComponent repeat={null} onChange={vi.fn()} />);
+     65|
+     66|     const trigger = screen.getByRole('button', {
+       |                            ^
+     67|       name: 'Repeat: Never',
+     68|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/components/launches/repeat.component.spec.tsx > RepeatComponent keyboard operation (KAN-1263) > opens from the keyboard with ArrowDown
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Repeat: Week"
+
+Here are the accessible roles:
+
+  button:
+
+  Name "Repeat: Week (planning only)":
+  [36m<button[39m
+    [33maria-expanded[39m=[32m"false"[39m
+    [33maria-haspopup[39m=[32m"menu"[39m
+    [33maria-label[39m=[32m"Repeat: Week (planning only)"[39m
+    [33mclass[39m=[32m"px-[12px] lg:px-[16px] justify-center flex gap-[8px] items-center h-full select-none flex-1 cursor-pointer bg-transparent border-0 text-textColor rounded-[8px] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-btnPrimary/60"[39m
+    [33mtitle[39m=[32m"Repeat: Week (planning only)"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"border rounded-[8px] justify-center flex items-center relative h-[36px] lg:h-[44px] text-[13px] lg:text-[15px] font-[600] select-none border-newTextColor/10"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-expanded[39m=[32m"false"[39m
+        [33maria-haspopup[39m=[32m"menu"[39m
+        [33maria-label[39m=[32m"Repeat: Week (planning only)"[39m
+        [33mclass[39m=[32m"px-[12px] lg:px-[16px] justify-center flex gap-[8px] items-center h-full select-none flex-1 cursor-pointer bg-transparent border-0 text-textColor rounded-[8px] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-btnPrimary/60"[39m
+        [33mtitle[39m=[32m"Repeat: Week (planning only)"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<span>[39m
+          [0mRepeat: Week[0m
+        [36m</span>[39m
+      [36m</button>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/launches/repeat.component.spec.tsx:85:28
+     83|     render(<RepeatComponent repeat={7} onChange={vi.fn()} />);
+     84|
+     85|     const trigger = screen.getByRole('button', {
+       |                            ^
+     86|       name: 'Repeat: Week',
+     87|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/components/launches/repeat.component.spec.tsx > RepeatComponent keyboard operation (KAN-1263) > moves through options with the arrow, Home and End keys
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Repeat: Never"
+
+Here are the accessible roles:
+
+  button:
+
+  Name "Repeat: Never (planning only)":
+  [36m<button[39m
+    [33maria-expanded[39m=[32m"false"[39m
+    [33maria-haspopup[39m=[32m"menu"[39m
+    [33maria-label[39m=[32m"Repeat: Never (planning only)"[39m
+    [33mclass[39m=[32m"px-[12px] lg:px-[16px] justify-center flex gap-[8px] items-center h-full select-none flex-1 cursor-pointer bg-transparent border-0 text-textColor rounded-[8px] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-btnPrimary/60"[39m
+    [33mtitle[39m=[32m"Repeat: Never (planning only)"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"border rounded-[8px] justify-center flex items-center relative h-[36px] lg:h-[44px] text-[13px] lg:text-[15px] font-[600] select-none border-newTextColor/10"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-expanded[39m=[32m"false"[39m
+        [33maria-haspopup[39m=[32m"menu"[39m
+        [33maria-label[39m=[32m"Repeat: Never (planning only)"[39m
+        [33mclass[39m=[32m"px-[12px] lg:px-[16px] justify-center flex gap-[8px] items-center h-full select-none flex-1 cursor-pointer bg-transparent border-0 text-textColor rounded-[8px] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-btnPrimary/60"[39m
+        [33mtitle[39m=[32m"Repeat: Never (planning only)"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<span>[39m
+          [0mRepeat: Never[0m
+        [36m</span>[39m
+      [36m</button>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/launches/repeat.component.spec.tsx:100:28
+     98|     render(<RepeatComponent repeat={null} onChange={vi.fn()} />);
+     99|
+    100|     fireEvent.click(screen.getByRole('button', { name: 'Repeat: Never'…
+       |                            ^
+    101|     const menu = screen.getByRole('menu');
+    102|     const options = within(menu).getAllByRole('menuitemradio');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  src/components/launches/repeat.component.spec.tsx > RepeatComponent keyboard operation (KAN-1263) > selects an interval and returns focus to the trigger
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Repeat: Never"
+
+Here are the accessible roles:
+
+  button:
+
+  Name "Repeat: Never (planning only)":
+  [36m<button[39m
+    [33maria-expanded[39m=[32m"false"[39m
+    [33maria-haspopup[39m=[32m"menu"[39m
+    [33maria-label[39m=[32m"Repeat: Never (planning only)"[39m
+    [33mclass[39m=[32m"px-[12px] lg:px-[16px] justify-center flex gap-[8px] items-center h-full select-none flex-1 cursor-pointer bg-transparent border-0 text-textColor rounded-[8px] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-btnPrimary/60"[39m
+    [33mtitle[39m=[32m"Repeat: Never (planning only)"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"border rounded-[8px] justify-center flex items-center relative h-[36px] lg:h-[44px] text-[13px] lg:text-[15px] font-[600] select-none border-newTextColor/10"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-expanded[39m=[32m"false"[39m
+        [33maria-haspopup[39m=[32m"menu"[39m
+        [33maria-label[39m=[32m"Repeat: Never (planning only)"[39m
+        [33mclass[39m=[32m"px-[12px] lg:px-[16px] justify-center flex gap-[8px] items-center h-full select-none flex-1 cursor-pointer bg-transparent border-0 text-textColor rounded-[8px] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-btnPrimary/60"[39m
+        [33mtitle[39m=[32m"Repeat: Never (planning only)"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<span>[39m
+          [0mRepeat: Never[0m
+        [36m</span>[39m
+      [36m</button>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/launches/repeat.component.spec.tsx:121:28
+    119|     render(<RepeatComponent repeat={null} onChange={onChange} />);
+    120|
+    121|     const trigger = screen.getByRole('button', {
+       |                            ^
+    122|       name: 'Repeat: Never',
+    123|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  src/components/launches/repeat.component.spec.tsx > RepeatComponent keyboard operation (KAN-1263) > closes with Escape without changing the interval and restores focus
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Repeat: Week"
+
+Here are the accessible roles:
+
+  button:
+
+  Name "Repeat: Week (planning only)":
+  [36m<button[39m
+    [33maria-expanded[39m=[32m"false"[39m
+    [33maria-haspopup[39m=[32m"menu"[39m
+    [33maria-label[39m=[32m"Repeat: Week (planning only)"[39m
+    [33mclass[39m=[32m"px-[12px] lg:px-[16px] justify-center flex gap-[8px] items-center h-full select-none flex-1 cursor-pointer bg-transparent border-0 text-textColor rounded-[8px] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-btnPrimary/60"[39m
+    [33mtitle[39m=[32m"Repeat: Week (planning only)"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"border rounded-[8px] justify-center flex items-center relative h-[36px] lg:h-[44px] text-[13px] lg:text-[15px] font-[600] select-none border-newTextColor/10"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-expanded[39m=[32m"false"[39m
+        [33maria-haspopup[39m=[32m"menu"[39m
+        [33maria-label[39m=[32m"Repeat: Week (planning only)"[39m
+        [33mclass[39m=[32m"px-[12px] lg:px-[16px] justify-center flex gap-[8px] items-center h-full select-none flex-1 cursor-pointer bg-transparent border-0 text-textColor rounded-[8px] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-btnPrimary/60"[39m
+        [33mtitle[39m=[32m"Repeat: Week (planning only)"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<span>[39m
+          [0mRepeat: Week[0m
+        [36m</span>[39m
+      [36m</button>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/launches/repeat.component.spec.tsx:136:28
+    134|     render(<RepeatComponent repeat={7} onChange={onChange} />);
+    135|
+    136|     const trigger = screen.getByRole('button', {
+       |                            ^
+    137|       name: 'Repeat: Week',
+    138|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  src/components/launches/repeat.component.spec.tsx > RepeatComponent keyboard operation (KAN-1263) > treats a stored zero as Never after choosing Cancel
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Repeat: Week"
+
+Here are the accessible roles:
+
+  button:
+
+  Name "Repeat: Week (planning only)":
+  [36m<button[39m
+    [33maria-expanded[39m=[32m"false"[39m
+    [33maria-haspopup[39m=[32m"menu"[39m
+    [33maria-label[39m=[32m"Repeat: Week (planning only)"[39m
+    [33mclass[39m=[32m"px-[12px] lg:px-[16px] justify-center flex gap-[8px] items-center h-full select-none flex-1 cursor-pointer bg-transparent border-0 text-textColor rounded-[8px] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-btnPrimary/60"[39m
+    [33mtitle[39m=[32m"Repeat: Week (planning only)"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"border rounded-[8px] justify-center flex items-center relative h-[36px] lg:h-[44px] text-[13px] lg:text-[15px] font-[600] select-none border-newTextColor/10"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-expanded[39m=[32m"false"[39m
+        [33maria-haspopup[39m=[32m"menu"[39m
+        [33maria-label[39m=[32m"Repeat: Week (planning only)"[39m
+        [33mclass[39m=[32m"px-[12px] lg:px-[16px] justify-center flex gap-[8px] items-center h-full select-none flex-1 cursor-pointer bg-transparent border-0 text-textColor rounded-[8px] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-btnPrimary/60"[39m
+        [33mtitle[39m=[32m"Repeat: Week (planning only)"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<span>[39m
+          [0mRepeat: Week[0m
+        [36m</span>[39m
+      [36m</button>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/launches/repeat.component.spec.tsx:153:28
+    151|     );
+    152|
+    153|     fireEvent.click(screen.getByRole('button', { name: 'Repeat: Week' …
+       |                            ^
+    154|     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Cancel'…
+    155|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 failed | 2 passed (9)
+   Start at  08:22:33
+   Duration  737ms (transform 81ms, setup 39ms, import 135ms, tests 136ms, environment 296ms)
+

@@ -1,0 +1,539 @@
+{
+ "tree": "patched2",
+ "phase": "off",
+ "repeat": {
+  "390": {
+   "found": true,
+   "repeat": {
+    "text": "Repeat: Never",
+    "aria": "Repeat: Never (planning only)",
+    "title": "Repeat: Never (planning only)",
+    "lines": 1,
+    "btn": {
+     "w": 169,
+     "h": 34
+    },
+    "parentH": 36
+   },
+   "row": [
+    {
+     "text": "Add tag",
+     "lines": 1,
+     "box": {
+      "x": 41,
+      "y": 539,
+      "w": 127,
+      "h": 34
+     },
+     "textH": 16,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Color on the calendar",
+     "lines": 1,
+     "box": {
+      "x": 177,
+      "y": 538,
+      "w": 184,
+      "h": 36
+     },
+     "textH": 16,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Repeat: Never",
+     "lines": 1,
+     "box": {
+      "x": 40,
+      "y": 582,
+      "w": 171,
+      "h": 36
+     },
+     "textH": 16,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Plan for now",
+     "lines": 1,
+     "box": {
+      "x": 20,
+      "y": 626,
+      "w": 107,
+      "h": 38
+     },
+     "textH": 16,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Plan",
+     "lines": 1,
+     "box": {
+      "x": 129,
+      "y": 626,
+      "w": 57,
+      "h": 38
+     },
+     "textH": 16,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Dec 23, 2026 09:20 AM UTC",
+     "lines": 3,
+     "box": {
+      "x": 213,
+      "y": 613,
+      "w": 124,
+      "h": 63
+     },
+     "textH": 58.3,
+     "overflowY": 0,
+     "overflowX": 0
+    }
+   ]
+  },
+  "1440": {
+   "found": true,
+   "repeat": {
+    "text": "Repeat: Never",
+    "aria": "Repeat: Never (planning only)",
+    "title": "Repeat: Never (planning only)",
+    "lines": 2,
+    "btn": {
+     "w": 146,
+     "h": 42
+    },
+    "parentH": 44
+   },
+   "row": [
+    {
+     "text": "Add tag",
+     "lines": 2,
+     "box": {
+      "x": 161,
+      "y": 785,
+      "w": 115,
+      "h": 42
+     },
+     "textH": 42.3,
+     "overflowY": 0.3,
+     "overflowX": 0
+    },
+    {
+     "text": "Color on the calendar",
+     "lines": 3,
+     "box": {
+      "x": 285,
+      "y": 784,
+      "w": 121,
+      "h": 44
+     },
+     "textH": 65.5,
+     "overflowY": 10.9,
+     "overflowX": 0
+    },
+    {
+     "text": "Repeat: Never",
+     "lines": 2,
+     "box": {
+      "x": 415,
+      "y": 784,
+      "w": 148,
+      "h": 44
+     },
+     "textH": 42.3,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Plan for now",
+     "lines": 1,
+     "box": {
+      "x": 494,
+      "y": 787,
+      "w": 107,
+      "h": 38
+     },
+     "textH": 16,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Plan",
+     "lines": 1,
+     "box": {
+      "x": 603,
+      "y": 787,
+      "w": 57,
+      "h": 38
+     },
+     "textH": 16,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Dec 23, 2026 09:20 AM UTC",
+     "lines": 2,
+     "box": {
+      "x": 692,
+      "y": 794,
+      "w": 222,
+      "h": 23
+     },
+     "textH": 19,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Best time",
+     "lines": 1,
+     "box": {
+      "x": 938,
+      "y": 784,
+      "w": 102,
+      "h": 44
+     },
+     "textH": 19,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Save draft",
+     "lines": 1,
+     "box": {
+      "x": 1048,
+      "y": 784,
+      "w": 108,
+      "h": 44
+     },
+     "textH": 19,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Add to calendar",
+     "lines": 1,
+     "box": {
+      "x": 1208,
+      "y": 784,
+      "w": 160,
+      "h": 44
+     },
+     "textH": 19,
+     "overflowY": 0,
+     "overflowX": 0
+    }
+   ]
+  },
+  "1536": {
+   "found": true,
+   "repeat": {
+    "text": "Repeat: Never",
+    "aria": "Repeat: Never (planning only)",
+    "title": "Repeat: Never (planning only)",
+    "lines": 2,
+    "btn": {
+     "w": 146,
+     "h": 42
+    },
+    "parentH": 44
+   },
+   "row": [
+    {
+     "text": "Add tag",
+     "lines": 2,
+     "box": {
+      "x": 161,
+      "y": 785,
+      "w": 115,
+      "h": 42
+     },
+     "textH": 42.3,
+     "overflowY": 0.3,
+     "overflowX": 0
+    },
+    {
+     "text": "Color on the calendar",
+     "lines": 2,
+     "box": {
+      "x": 285,
+      "y": 784,
+      "w": 150,
+      "h": 44
+     },
+     "textH": 42.3,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Repeat: Never",
+     "lines": 2,
+     "box": {
+      "x": 443,
+      "y": 784,
+      "w": 148,
+      "h": 44
+     },
+     "textH": 42.3,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Plan for now",
+     "lines": 1,
+     "box": {
+      "x": 590,
+      "y": 787,
+      "w": 107,
+      "h": 38
+     },
+     "textH": 16,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Plan",
+     "lines": 1,
+     "box": {
+      "x": 699,
+      "y": 787,
+      "w": 57,
+      "h": 38
+     },
+     "textH": 16,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Dec 23, 2026 09:20 AM UTC",
+     "lines": 2,
+     "box": {
+      "x": 788,
+      "y": 794,
+      "w": 222,
+      "h": 23
+     },
+     "textH": 19,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Best time",
+     "lines": 1,
+     "box": {
+      "x": 1034,
+      "y": 784,
+      "w": 102,
+      "h": 44
+     },
+     "textH": 19,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Save draft",
+     "lines": 1,
+     "box": {
+      "x": 1144,
+      "y": 784,
+      "w": 108,
+      "h": 44
+     },
+     "textH": 19,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Add to calendar",
+     "lines": 1,
+     "box": {
+      "x": 1304,
+      "y": 784,
+      "w": 160,
+      "h": 44
+     },
+     "textH": 19,
+     "overflowY": 0,
+     "overflowX": 0
+    }
+   ]
+  },
+  "1600": {
+   "found": true,
+   "repeat": {
+    "text": "Repeat: Never",
+    "aria": "Repeat: Never (planning only)",
+    "title": "Repeat: Never (planning only)",
+    "lines": 2,
+    "btn": {
+     "w": 164,
+     "h": 42
+    },
+    "parentH": 44
+   },
+   "row": [
+    {
+     "text": "Add tag",
+     "lines": 2,
+     "box": {
+      "x": 161,
+      "y": 785,
+      "w": 122,
+      "h": 42
+     },
+     "textH": 42.3,
+     "overflowY": 0.3,
+     "overflowX": 0
+    },
+    {
+     "text": "Color on the calendar",
+     "lines": 2,
+     "box": {
+      "x": 292,
+      "y": 784,
+      "w": 188,
+      "h": 44
+     },
+     "textH": 42.3,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Repeat: Never",
+     "lines": 2,
+     "box": {
+      "x": 488,
+      "y": 784,
+      "w": 166,
+      "h": 44
+     },
+     "textH": 42.3,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Plan for now",
+     "lines": 1,
+     "box": {
+      "x": 654,
+      "y": 787,
+      "w": 107,
+      "h": 38
+     },
+     "textH": 16,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Plan",
+     "lines": 1,
+     "box": {
+      "x": 763,
+      "y": 787,
+      "w": 57,
+      "h": 38
+     },
+     "textH": 16,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Dec 23, 2026 09:20 AM UTC",
+     "lines": 2,
+     "box": {
+      "x": 852,
+      "y": 794,
+      "w": 222,
+      "h": 23
+     },
+     "textH": 19,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Best time",
+     "lines": 1,
+     "box": {
+      "x": 1098,
+      "y": 784,
+      "w": 102,
+      "h": 44
+     },
+     "textH": 19,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Save draft",
+     "lines": 1,
+     "box": {
+      "x": 1208,
+      "y": 784,
+      "w": 108,
+      "h": 44
+     },
+     "textH": 19,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Add to calendar",
+     "lines": 1,
+     "box": {
+      "x": 1368,
+      "y": 784,
+      "w": 160,
+      "h": 44
+     },
+     "textH": 19,
+     "overflowY": 0,
+     "overflowX": 0
+    }
+   ]
+  }
+ },
+ "agents": {
+  "copilotListStatuses": [
+   200
+  ],
+  "showsThread": true,
+  "textSample": [
+   "Home",
+   "Agent",
+   "Analytics",
+   "Brand Studio",
+   "Campaigns",
+   "Files",
+   "Inbox",
+   "Media",
+   "Posts",
+   "Settings",
+   "Agent",
+   "P",
+   "Start a new chat",
+   "P13 renamed",
+   "AI is not configured",
+   "Configure an AI provider to use the assistant and build agents.",
+   "Configure AI provider"
+  ]
+ },
+ "posts": {
+  "shareButtonCount": 0,
+  "textHasShare": false
+ },
+ "calendarShareApi": [],
+ "publicBogus": {
+  "api": [],
+  "unavailableText": true,
+  "retryButton": 0,
+  "pageErrors": [],
+  "text": [
+   "This calendar is unavailable or has expired.",
+   "Ask the team for an active link."
+  ]
+ }
+}

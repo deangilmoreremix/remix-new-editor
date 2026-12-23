@@ -1,0 +1,22 @@
+# Runtime DDL check (U1) - local scratch Postgres 16, database pm_pxx_run (template: 0001..0003 + fixture; 0004 applied only for window D), role postmill_runtime
+# log_statement=ddl, log_line_prefix '%m [%p] %u@%d', so every CREATE/ALTER/DROP the role sends is in the Postgres log, accepted or refused.
+# date: 2026-12-23T08:23:06Z
+
+window A: patched2 build, SMARTVIDEO_MASTRA_SCHEMA UNSET (upstream default store config), 0004 not applied: GET /copilot/list -> 500
+   DDL statements sent by postmill_runtime: 23   errors in log: 23   of which 'permission denied for schema public': 23   statements naming schema postmill: 0
+window B: SMARTVIDEO_MASTRA_SCHEMA=postmill, 0004 NOT applied: backend boot + GET /copilot/list -> 200 (empty; the 6 old tables exist)
+   DDL statements sent by postmill_runtime: 0   errors in log: 0   of which 'permission denied for schema public': 0   statements naming schema postmill: 0
+window B2: same, thread cycle via Memory: delete fails with 'relation postmill.mastra_observational_memory does not exist' (a table only 0004 creates), still no DDL
+   DDL statements sent by postmill_runtime: 0   errors in log: 1   of which 'permission denied for schema public': 0   statements naming schema postmill: 0
+window C: 0004 applied; cycle with switch on (0 DDL) followed by a cycle with the switch UNSET (113 refused CREATEs, all in schema public)
+   DDL statements sent by postmill_runtime: 113   errors in log: 113   of which 'permission denied for schema public': 113   statements naming schema postmill: 0
+window D: SMARTVIDEO_MASTRA_SCHEMA=postmill, 0004 applied: backend boot, thread create/read/list/update/delete, GET /copilot/list, GET /copilot/<thread>/list
+   DDL statements sent by postmill_runtime: 0   errors in log: 0   of which 'permission denied for schema public': 0   statements naming schema postmill: 0
+
+window A, distinct tables the default config tried to CREATE in schema public (first 6 of 23):
+   CREATE TABLE IF NOT EXISTS "public"."mastra_agents"
+   CREATE TABLE IF NOT EXISTS "public"."mastra_ai_spans"
+   CREATE TABLE IF NOT EXISTS "public"."mastra_background_tasks"
+   CREATE TABLE IF NOT EXISTS "public"."mastra_channel_installations"
+   CREATE TABLE IF NOT EXISTS "public"."mastra_datasets"
+   CREATE TABLE IF NOT EXISTS "public"."mastra_experiments"

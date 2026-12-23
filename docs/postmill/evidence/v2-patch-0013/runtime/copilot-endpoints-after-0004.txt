@@ -1,0 +1,9 @@
+GET /copilot/list
+200
+{"threads":[{"id":"p13-thread-1798013582775","title":"P13 renamed"}]}
+GET /copilot/p13-thread-1798013582775/list
+200
+{"messages":[{"id":"p13-thread-1798013582775-m1","content":{"format":2,"parts":[{"type":"text","text":"hello"}]},"role":"user","createdAt":"2026-12-23T08:13:02.800Z","threadId":"p13-thread-1798013582775","resourceId":"9f1c0a54-0000-4000-8000-0000000000a1"},{"id":"p13-thread-1798013582775-m2","conten
+GET /copilot/nonexistent-thread/list
+404
+{"statusCode":404,"message":"Conversation not found"}

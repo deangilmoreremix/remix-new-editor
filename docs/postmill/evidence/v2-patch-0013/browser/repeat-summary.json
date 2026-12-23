@@ -1,0 +1,152 @@
+[
+ {
+  "width": 1440,
+  "upstream": {
+   "text": "Repeat: Never",
+   "lines": 2,
+   "button": {
+    "w": 146,
+    "h": 42
+   },
+   "overflowY": 0,
+   "overflowX": 0,
+   "overlaps_px": [
+    [
+     "Post now",
+     83
+    ]
+   ],
+   "others_overflowY": [
+    [
+     "Color on the calendar",
+     3,
+     10.9
+    ]
+   ]
+  },
+  "patched": {
+   "text": "Repeat: Never",
+   "aria": "Repeat: Never (planning only)",
+   "lines": 2,
+   "button": {
+    "w": 146,
+    "h": 42
+   },
+   "overflowY": 0,
+   "overflowX": 0,
+   "overlaps_px": [
+    [
+     "Plan for now",
+     69
+    ]
+   ],
+   "others_overflowY": [
+    [
+     "Color on the calendar",
+     3,
+     10.9
+    ]
+   ]
+  }
+ },
+ {
+  "width": 1536,
+  "upstream": {
+   "text": "Repeat: Never",
+   "lines": 2,
+   "button": {
+    "w": 146,
+    "h": 42
+   },
+   "overflowY": 0,
+   "overflowX": 0,
+   "overlaps_px": [
+    [
+     "Post now",
+     1
+    ]
+   ],
+   "others_overflowY": [
+    [
+     "Color on the calendar",
+     3,
+     10.9
+    ]
+   ]
+  },
+  "patched": {
+   "text": "Repeat: Never",
+   "aria": "Repeat: Never (planning only)",
+   "lines": 2,
+   "button": {
+    "w": 146,
+    "h": 42
+   },
+   "overflowY": 0,
+   "overflowX": 0,
+   "overlaps_px": [
+    [
+     "Plan for now",
+     1
+    ]
+   ],
+   "others_overflowY": []
+  }
+ },
+ {
+  "width": 1600,
+  "upstream": {
+   "text": "Repeat: Never",
+   "lines": 2,
+   "button": {
+    "w": 159,
+    "h": 42
+   },
+   "overflowY": 0,
+   "overflowX": 0,
+   "overlaps_px": [],
+   "others_overflowY": []
+  },
+  "patched": {
+   "text": "Repeat: Never",
+   "aria": "Repeat: Never (planning only)",
+   "lines": 2,
+   "button": {
+    "w": 164,
+    "h": 42
+   },
+   "overflowY": 0,
+   "overflowX": 0,
+   "overlaps_px": [],
+   "others_overflowY": []
+  }
+ },
+ {
+  "width": 390,
+  "upstream": {
+   "text": "Repeat: Never",
+   "lines": 1,
+   "button": {
+    "w": 169,
+    "h": 34
+   },
+   "overflowY": 0,
+   "overflowX": 0,
+   "overlaps_px": [],
+   "others_overflowY": []
+  },
+  "patched": {
+   "text": "Repeat: Never",
+   "aria": "Repeat: Never (planning only)",
+   "lines": 1,
+   "button": {
+    "w": 169,
+    "h": 34
+   },
+   "overflowY": 0,
+   "overflowX": 0,
+   "overlaps_px": [],
+   "others_overflowY": []
+  }
+ }
+]
