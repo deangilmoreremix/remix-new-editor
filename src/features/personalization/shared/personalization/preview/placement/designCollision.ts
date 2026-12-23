@@ -74,8 +74,9 @@ export function findDesignCollisions(items: readonly MeasuredItem[], ratio = DES
         if (a.endCard && b.endCard) continue
         const beneath = a.endCard ? b : a
         const piece = a.endCard ? a : b
-        // Only what the customer placed is judged: a design's own text cannot be moved to clear the card, and the ghost lasts a few frames.
-        if (beneath.owner) continue
+        // What the customer placed (a layer's text or picture) and the TEXT a design draws are judged; a design's own pictures sit behind its text on purpose.
+        // Neither can be left alone, but they are corrected differently: a layer is moved clear, a design's text cannot be, so the card's logo enters later (see endCardFix).
+        if (beneath.owner && beneath.kind !== 'design-text') continue
         if (Math.min(beneath.visibility ?? 1, piece.visibility ?? 1) < JOINT_VISIBLE) continue
         let jbest = 0
         for (const ra of beneath.rects) {
@@ -124,6 +125,11 @@ export function designCollisionIssues(
   options: {
     designName?: (designId: string) => string
     layerIdForText?: (text: string, item?: MeasuredItem) => string | undefined
+    /**
+     * Frames the end card's logo can be held back so that nothing ghosts at any frame (`endCardLogoDelayFor`); null when no delay within the limit does. Used for a
+     * ghost that cannot be fixed by moving a layer: text a design draws, or a layer no move clears. Only a picture of the card (its logo) is fixed this way.
+     */
+    logoDelay?: number | null
     atSeconds?: number
     /** The move of the customer's layer that clears this collision, if one fits (see designCollisionFix.ts). */
     planFor?: (collision: DesignCollision, layerId: string) => import('./designCollisionFix').DesignCollisionMove | null | undefined
@@ -143,6 +149,9 @@ export function designCollisionIssues(
       const beneath = cardPiece === c.a ? c.b : c.a
       const layerId = !beneath.owner ? options.layerIdForText?.(beneath.text, beneath) : undefined
       const move = layerId ? options.planFor?.(c, layerId) ?? undefined : undefined
+      // No move clears it (or it is a design's own text, which cannot be moved): the card's logo can enter a few frames later, after what is beneath has faded out.
+      const logoDelay = !move && cardPiece.kind === 'picture' && typeof options.logoDelay === 'number' && options.logoDelay > 0 ? options.logoDelay : undefined
+      const whose = beneath.owner ? `the design “${options.designName?.(beneath.owner) ?? beneath.owner}” draws ${desc(beneath)}, which` : `${desc(beneath)}`
       issues.push({
         code: 'design-collision',
         severity: 'adjust',
@@ -150,7 +159,8 @@ export function designCollisionIssues(
         ...(typeof options.atSeconds === 'number' ? { tStart: options.atSeconds, tEnd: options.atSeconds } : {}),
         fixable: false,
         ...(move ? { move } : {}),
-        message: `While the end card fades in, ${desc(beneath)} still shows through ${desc(cardPiece)} (${Math.round(c.ratio * 100)}% of the smaller line, both at least ${Math.round(JOINT_VISIBLE * 100)}% visible). ${layerId ? 'Move your layer away from the end card text, or shorten it.' : 'Move it away from the end card text, or shorten it.'}`,
+        ...(logoDelay ? { endCardFix: { logoDelay } } : {}),
+        message: `While the end card fades in, ${beneath.owner ? whose : `${whose}`} still shows through ${desc(cardPiece)} (${Math.round(c.ratio * 100)}% of the smaller line, both at least ${Math.round(JOINT_VISIBLE * 100)}% visible). ${logoDelay ? `The end card's logo can enter ${logoDelay} frame${logoDelay === 1 ? '' : 's'} later, after it has faded out.` : layerId ? 'Move your layer away from the end card text, or shorten it.' : beneath.owner ? 'Choose another design, or turn the end card off.' : 'Move it away from the end card text, or shorten it.'}`,
       })
       continue
     }

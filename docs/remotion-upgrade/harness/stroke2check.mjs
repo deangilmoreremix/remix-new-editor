@@ -15,6 +15,7 @@ const MIX_LT = 'Same day Heating خدمات التدفئة والتبريد and 
 const JUST = 'Reliable heating and cooling service for every home, every season of the year, with a same day visit and a clear written price before any work starts'
 const MIX_JUST = 'Reliable heating and cooling service خدمات التدفئة والتبريد الموثوقة for every home, every season of the year, with a same day visit and a clear written price'
 const MIX_JUST_AR = AR + ' HVAC ' + AR + ' Smart Home ' + AR
+const PUNCT = 'Smart Home، مرحبا! "خدمات التدفئة" (HVAC) و 24-7 رقم 1,200 الموثوقة Smart-Home, Heating خدمات التدفئة والتبريد الموثوقة لكل منزل في كل موسم'
 const RED = { color: '#ff0000', width: 0.06 }
 const GRAD = { from: '#ffffff', to: '#ffff00', angle: 90 }
 const head = (id, frames, patch, text = SHARP, aspect = '16:9') => frames.map((frame) => ({ id: `${id}@${frame}`, base: id, aspect, frame, brand: { businessName: '', headline: text }, layerPatch: { ...HIDE, headline: { color: '#ffffff', x: 0.5, y: 0.4, scale: 0.1, animation: 'none', ...patch } } }))
@@ -59,6 +60,22 @@ const cases = [
   ...head('mixed-just-stag', [E, 12, S], { animation: 'slide-up', motion: { stagger: 'word', staggerFrames: 3 }, textAlign: 'justify', x: 0.5, scale: 0.05, typography: { outline: RED } }, MIX_JUST),
   ...head('mixed-just-grad', [S], { textAlign: 'justify', x: 0.5, scale: 0.05, typography: { gradient: GRAD, outline: RED } }, MIX_JUST_AR),
   ...head('mixed-just-shadow', [S], { textAlign: 'justify', x: 0.5, scale: 0.05, typography: { outline: RED, shadow: { color: '#00ff00', distance: 0.08, softness: 0.05 } } }, MIX_JUST),
+  ...head('mixed-blur-char', [5, 9, S], { animation: 'blur-in', motion: { stagger: 'char', staggerFrames: 2 }, typography: { outline: RED } }, MIX_AR),
+  ...head('mixed-blur-word', [8, 14, S], { animation: 'blur-in', motion: { stagger: 'word', staggerFrames: 4 }, typography: { outline: RED } }, MIX_AR),
+  ...head('mixed-blur-line', [8, 14, S], { animation: 'blur-in', motion: { stagger: 'line', staggerFrames: 8 }, typography: { outline: RED } }, MIX_LT),
+  ...head('mixed-blur-shadow', [14, S], { animation: 'blur-in', motion: { stagger: 'word', staggerFrames: 4 }, typography: { outline: RED, shadow: { color: '#00ff00', distance: 0.08, softness: 0.05 } } }, MIX_AR),
+  ...head('mixed-travel-char', [5, 9, S], { animation: 'slide-up', motion: { stagger: 'char', staggerFrames: 2, direction: 'left' }, typography: { outline: RED } }, MIX_AR),
+  ...head('mixed-travel-word', [8, 14, S], { animation: 'slide-up', motion: { stagger: 'word', staggerFrames: 4, direction: 'right' }, typography: { outline: RED } }, MIX_AR),
+  ...head('mixed-travel-line', [8, 14, S], { animation: 'slide-up', motion: { stagger: 'line', staggerFrames: 8, direction: 'left' }, typography: { outline: RED } }, MIX_LT),
+  // Baselines for the early-frame blur differences: the same entrance on plain Latin text with no mixed direction (not touched by this work), with and without the outline.
+  ...head('base-blur-char', [5, 9], { animation: 'blur-in', motion: { stagger: 'char', staggerFrames: 2 } }, 'Reliable comfort for every home and every season'),
+  ...head('base-blur-char-outline', [5, 9], { animation: 'blur-in', motion: { stagger: 'char', staggerFrames: 2 }, typography: { outline: RED } }, 'Reliable comfort for every home and every season'),
+  ...head('base-blur-line', [8], { animation: 'blur-in', motion: { stagger: 'line', staggerFrames: 8 } }, 'Reliable comfort for every home and every season'),
+  ...head('mixed-travel-blur', [8, 14, S], { animation: 'blur-in', motion: { stagger: 'word', staggerFrames: 4, direction: 'right' }, typography: { outline: RED } }, MIX_AR),
+  ...head('mixed-punct-static', [S], { scale: 0.05, typography: { outline: RED } }, PUNCT),
+  ...head('mixed-punct-just', [S], { textAlign: 'justify', x: 0.5, scale: 0.05, typography: { outline: RED } }, PUNCT),
+  ...head('mixed-punct-just-ar', [S], { textAlign: 'justify', scale: 0.05, typography: { outline: RED } }, 'مرحبا، Smart Home! ' + PUNCT),
+  ...head('mixed-punct-stag', [S], { animation: 'slide-up', scale: 0.05, motion: { stagger: 'word', staggerFrames: 3 }, typography: { outline: RED } }, PUNCT),
   ...head('static-ref', [S], { typography: { outline: RED } }, SHARP),
   ...head('justify', [S], { textAlign: 'justify', x: 0.5, scale: 0.05, typography: { outline: RED } }, JUST),
   ...head('justify-ar', [S], { textAlign: 'justify', scale: 0.05, typography: { outline: RED } }, AR + ' ' + AR),

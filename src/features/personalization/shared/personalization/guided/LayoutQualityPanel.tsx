@@ -178,7 +178,7 @@ function LayoutQualityBar({ quality, layers, confirm }: { quality: LayoutQuality
           {open ? 'Hide details' : 'Review'}
         </button>
         </Tip>
-        {quality.applyAllSafe && report.issues.some((i) => i.layerId && quality.canFixIssue?.(i)) && (
+        {quality.applyAllSafe && report.issues.some((i) => (i.layerId || i.endCardFix) && quality.canFixIssue?.(i)) && (
           <button type="button" data-testid="layout-quality-bar-apply-safe" onClick={confirm.applyAll}
             style={{ ...secondaryButtonStyle, minHeight: 30, padding: '0 12px', fontSize: 11, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
             <Wand2 size={12} /> Apply all safe corrections
@@ -246,7 +246,7 @@ function FullPanel({ quality, layers, confirm }: { quality: LayoutQualityState; 
                   <Eye size={11} /> Show
                 </button>
               )}
-              {!i.fixable && i.layerId && quality.canFixIssue?.(i) && (
+              {!i.fixable && (i.layerId || i.endCardFix) && quality.canFixIssue?.(i) && (
                 <button type="button" data-testid="layout-quality-fix-issue" onClick={() => confirm.fixIssue(i)} style={{ ...secondaryButtonStyle, minHeight: 28, padding: '0 10px', fontSize: 10, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                   <Wand2 size={11} /> Apply correction
                 </button>

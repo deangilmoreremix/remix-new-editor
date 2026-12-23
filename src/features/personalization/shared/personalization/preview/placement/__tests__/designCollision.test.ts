@@ -96,9 +96,9 @@ describe('measureStageItems (DOM)', () => {
     expect(at07.map((i) => [i.text, Math.round((i.visibility ?? 0) * 100), Boolean(i.endCard)])).toEqual([['Offer', 30, false], ['Call us', 70, true]]) // beneath at 30%: measured only for the joint rule
     vi.restoreAllMocks()
     expect(build('0.85').map((i) => i.text)).toEqual(['Call us']) // beneath is down to 15%: gone
-    // the design text beneath and the ordinary pairs still need MIN_VISIBLE; a design's own text under the card is never a card collision
+    // the ordinary pairs still need MIN_VISIBLE; a design's own text under a fading card piece IS judged (both 50% seen), the design's text cannot be moved so it is corrected by delaying the logo
     vi.restoreAllMocks()
-    expect(findDesignCollisions(build('0.5'))).toEqual([])
+    expect(findDesignCollisions(build('0.5'))).toHaveLength(1)
   })
 })
 
@@ -112,8 +112,8 @@ describe('end card cross-dissolve correction (joint visibility)', () => {
     expect(findDesignCollisions([layerText(0.5), cardPiece(0.2)])).toEqual([]) // the card piece is still faint
     expect(findDesignCollisions([layerText(0.2), cardPiece(0.8)])).toEqual([]) // the layer is nearly covered
   })
-  it('is not counted for a design\'s own text, for two card pieces, or when the lines do not overlap', () => {
-    expect(findDesignCollisions([{ ...layerText(0.5), kind: 'design-text', owner: 'lt' }, cardPiece(0.5)])).toEqual([])
+  it('is not counted for a design\'s own picture, for two card pieces, or when the lines do not overlap', () => {
+    expect(findDesignCollisions([{ ...layerText(0.5), kind: 'picture', owner: 'lt' }, cardPiece(0.5)])).toEqual([])
     expect(findDesignCollisions([{ ...cardPiece(0.5), nodeId: 3 }, cardPiece(0.5)])).toEqual([])
     expect(findDesignCollisions([layerText(0.5), { ...cardPiece(0.5), rects: [rc(100, 400, 500, 460)] }])).toEqual([])
   })
@@ -147,5 +147,38 @@ describe('end card cross-dissolve', () => {
     expect(peak).toBeLessThan(MIN_VISIBLE)
     expect(peak).toBeGreaterThan(JOINT_VISIBLE)
     expect(peak).toBeGreaterThan(0.38) // the measured peak is 0.394 at the 4th frame
+  })
+})
+
+describe('end card ghost over text a design draws', () => {
+  const rc = (l: number, t: number, r: number, b: number) => ({ left: l, top: t, right: r, bottom: b })
+  const designText = (vis: number): MeasuredItem => ({ kind: 'design-text', owner: 'lt', nodeId: 1, text: 'Fast, friendly repairs', rects: [rc(100, 100, 500, 160)], visibility: vis })
+  const logo = (vis: number): MeasuredItem => ({ kind: 'picture', owner: '', nodeId: 2, text: '', rects: [rc(150, 90, 450, 190)], visibility: vis, endCard: true })
+  it('is a collision once both are at least JOINT_VISIBLE seen', () => {
+    expect(findDesignCollisions([designText(0.39), logo(0.47)])).toHaveLength(1)
+    expect(findDesignCollisions([designText(0.2), logo(0.47)])).toEqual([])
+    expect(findDesignCollisions([designText(0.39), { ...logo(0.47), rects: [rc(150, 400, 450, 500)] }])).toEqual([])
+  })
+  it('names the design, has no layer to move, and offers to hold the logo back when a delay is known', () => {
+    const c = findDesignCollisions([designText(0.39), logo(0.47)])
+    const withFix = designCollisionIssues(c, { designName: () => 'Lower third', logoDelay: 5 })
+    expect(withFix).toHaveLength(1)
+    expect(withFix[0].layerId).toBeUndefined()
+    expect(withFix[0].move).toBeUndefined()
+    expect(withFix[0].endCardFix).toEqual({ logoDelay: 5 })
+    expect(withFix[0].message).toContain('Lower third')
+    expect(withFix[0].message).toContain('5 frames later')
+    const without = designCollisionIssues(c, { designName: () => 'Lower third', logoDelay: null })
+    expect(without[0].endCardFix).toBeUndefined()
+    expect(without[0].message).toContain('Choose another design')
+  })
+  it('a layer with no planned move also gets the logo delay; a layer with a move keeps its move', () => {
+    const layer: MeasuredItem = { kind: 'overlay-text', owner: '', nodeId: 3, text: 'Headline', rects: [rc(100, 100, 500, 160)], visibility: 0.39 }
+    const c = findDesignCollisions([layer, logo(0.47)])
+    expect(designCollisionIssues(c, { layerIdForText: () => 'L1', planFor: () => null, logoDelay: 5 })[0].endCardFix).toEqual({ logoDelay: 5 })
+    const move = { dx: 0, dy: -50 } as never
+    const moved = designCollisionIssues(c, { layerIdForText: () => 'L1', planFor: () => move, logoDelay: 5 })[0]
+    expect(moved.move).toBe(move)
+    expect(moved.endCardFix).toBeUndefined()
   })
 })
