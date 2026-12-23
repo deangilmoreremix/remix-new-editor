@@ -14,3 +14,7 @@ ALTER TABLE outreach_emails ADD COLUMN IF NOT EXISTS attempts integer NOT NULL D
 INSERT INTO organizations (name, slug, metadata)
 SELECT 'SmartVideo operator', 'smartvideo-operator', '{"initial":true}'
 WHERE NOT EXISTS (SELECT 1 FROM organizations WHERE metadata::jsonb ->> 'initial' = 'true');
+
+-- A meeting a person took off its lead stays off (host/apply.mjs patches the meetings code to write 'unlinked'): upstream's check must allow it.
+ALTER TABLE calendar_events DROP CONSTRAINT IF EXISTS calendar_events_review_state_chk;
+ALTER TABLE calendar_events ADD CONSTRAINT calendar_events_review_state_chk CHECK (review_state IN ('none', 'pending', 'ignored', 'added', 'unlinked'));

@@ -10,6 +10,7 @@ const APP = join(import.meta.dir, "..");
 const FILES = [
   "src/lib/auth/server.ts", "src/lib/auth/setup.ts", "next.config.ts", "src/components/linkedin/HostedAuth.tsx", "src/components/theme/ThemeProvider.tsx", "src/app/layout.tsx", "src/lib/crm/http.ts", "src/lib/support.ts",
   "src/components/settings/MeetingsSettings.tsx", "src/lib/crm/send.ts", "src/lib/meetings/calendarSync.ts", "src/lib/meetings/connections.ts", "src/lib/meetings/rules.ts", "src/lib/meetings/fathomSync.ts", "src/lib/meetings/logLinks.ts", "src/lib/meetings/recordings.ts", "src/components/crm/CrmMeetingsClient.tsx",
+  "src/lib/meetings/schema.ts", "src/lib/meetings/matching.ts", "src/lib/meetings/notes.ts", "src/lib/crm/calendar.ts", "src/lib/crm/calendar.server.ts",
   "extensions/whatsapp-recorder/src/origins.ts", "extensions/whatsapp-recorder/src/background.ts", "extensions/whatsapp-recorder/static/manifest.json",
 ];
 const run = (root: string, ...args: string[]) => {
@@ -52,6 +53,13 @@ describe("host/apply.mjs on the vendored upstream files", () => {
     expect(send.indexOf("checkOnly: true")).toBeLessThan(send.indexOf("await performDraftMeetingAction("));
     expect(read(root, "src/lib/meetings/calendarSync.ts")).toContain("syncToken: failedEvents ?");
     expect(read(root, "src/components/settings/MeetingsSettings.tsx")).toContain('window.open(connect, "_blank")');
+  });
+  test("a hand unlink sticks, a departed owner's copy is taken over, stale notes and unclear bookings are held", () => {
+    expect(read(root, "src/lib/meetings/logLinks.ts")).toContain('reviewState: "unlinked"');
+    expect(read(root, "src/lib/meetings/matching.ts")).toContain("!sibling.syncing");
+    expect(read(root, "src/lib/meetings/notes.ts")).toContain("written for another lead");
+    expect(read(root, "src/lib/crm/calendar.server.ts")).toContain('uncertain ? { uncertain: true } : {}');
+    expect(readFileSync(join(APP, "beam/post-setup.sql"), "utf8")).toContain("'unlinked'");
   });
   test("former members are not synced, a re-accepted meeting reopens, failed recordings and stuck notes are retried", async () => {
     const connections = read(root, "src/lib/meetings/connections.ts");
