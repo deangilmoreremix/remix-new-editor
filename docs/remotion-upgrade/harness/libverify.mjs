@@ -26,6 +26,11 @@ const newPage = async (url, vp) => {
 }
 let exportPage = await newPage('ml.html', { width: 1000, height: 1800 })
 let previewPage = await newPage('libprev.html', { width: 960, height: 540 })
+// Slice final8: STABLE=1 makes the preview side wait until the sandboxed frame has really rendered the seeked frame (two identical screenshots 600 ms apart, at most
+// STABLE_MAX_MS) instead of a fixed sleep: on a loaded machine a hyperframes block needs 5 to 12 s after mount, and a fixed 3.5 s sleep screenshots its initial
+// state (cursor-drag-drop, avatar-group-hover looked 6 % different for that reason only).
+const STABLE = process.env.STABLE === '1'
+const settle = async (f, bare = null) => { const t0 = Date.now(); let prev = null, same = 0; if (bare) { while (Date.now() - t0 < 12000) { if (Buffer.compare(await previewPage.locator('#stage').screenshot(), bare) !== 0) break; await previewPage.waitForTimeout(500) } } while (Date.now() - t0 < Number(process.env.STABLE_MAX_MS ?? 25000)) { const b = await previewPage.locator('#stage').screenshot(); if (prev && Buffer.compare(prev, b) === 0) { if (++same >= 2) return } else same = 0; prev = b; await previewPage.waitForTimeout(600) } }
 const PER_ITEM_MS = Number(process.env.ITEM_TIMEOUT_MS ?? 150000)
 const exp = async (id, patch) => {
   const timeout = new Promise((res) => setTimeout(() => res({ ok: false, error: `timed out after ${PER_ITEM_MS} ms (no result from the exporter)`, reason: 'timeout' }), PER_ITEM_MS))
@@ -81,10 +86,13 @@ for (const id of IDS) {
   for (let attempt = 0; attempt < 2; attempt++) { prev.length = 0; delete row.previewError
   try {
     await previewPage.evaluate((u) => window.__setBg(u), b64(baseFrames[0].f))
+    let bareShot = null; if (STABLE) { await previewPage.evaluate(([a, f]) => window.__show(a, f), [[], 0]); await previewPage.waitForTimeout(700); bareShot = await previewPage.locator('#stage').screenshot() }
     await previewPage.evaluate(([a, f]) => window.__show(a, f), [[anim], 0]); await previewPage.waitForTimeout(Number(process.env.PREVIEW_MOUNT_MS ?? 3500))
+    if (STABLE) await settle(`${outDir}/_s.png`, bareShot)
     for (let i = 0; i < TS.length; i++) {
       await previewPage.evaluate((u) => window.__setBg(u), b64(baseFrames[i].f))
       await previewPage.evaluate(([a, f]) => window.__show(a, f), [[anim], Math.round(TS[i] * 30)]); await previewPage.waitForTimeout(Number(process.env.PREVIEW_SEEK_MS ?? 900))
+      if (STABLE) await settle(`${outDir}/_s.png`)
       const f = `${outDir}/_p${i}.png`; await previewPage.locator('#stage').screenshot({ path: f }); prev.push(PNG.sync.read(fs.readFileSync(f)))
     }
   break } catch (e) { row.previewError = String(e.message).slice(0, 200); await previewPage.close({ runBeforeUnload: false }).catch(() => {}); previewPage = await newPage('libprev.html', { width: 960, height: 540 }) } }
