@@ -167,12 +167,36 @@ Principle: add **one data model and one report layer** on top of the existing pi
 | Task | Status | Verification | Commit |
 |---|---|---|---|
 | 01 Existing functionality audit | **Done (this document)** | Read-only. Source read in both repos; upstream `AGENTS.md` read; no tests needed. | this commit |
-| 02 Business discovery and deep research | Not started | | |
+| 02 Business discovery and deep research | **Done (local, fixtures)** | free-audit suite 337/337 (new `test/profile.test.mjs`, 14 tests), gateway 22/22, theme check clean, Chromium run through the real gateway: form, cancel, profile card (27 rows), cached notice, fresh run, 0 px mobile overflow. Details in section 9. | this commit |
 | 03 Website and marketing analysis | Not started | | |
 | 04 Free AI recommendations | Not started | | |
 | 05 Six reports | Not started | | |
 | 06 Proposals and ROI | Not started | | |
 | 07 SmartVideo integration and final test | Not started | | |
+
+## 9. Task 02 record
+
+**Existing functionality reused:** the crawler and every check (`crawl.mjs`, `checks/*`), the guarded fetcher and public API client (`safeFetch.mjs`, `public/api.mjs`), the footprint check and `INDUSTRIES` list (`public/sources.mjs`), the job store and routes (`routes.mjs`), the audit page (`ui/app.js`). No new libraries and no new services.
+
+**New functionality:**
+- `profile/extract.mjs`: frequently asked questions (JSON-LD FAQPage and question-style `details`), booking links, purchase links, photographs and headlines, read from the pages already crawled (no extra requests; unsafe links and tiny, icon, inline and SVG images are dropped).
+- `profile/build.mjs`: the normalised business profile, attached as `report.profile` (also `GET .../api/jobs/<id>/profile`). Every field has a value, a source (a URL, or "entered by you"), the collection time and an availability of `found`, `not_found` or `unavailable`. `REPORT_VERSION` is now 4.
+- A new audit form: website (required) plus optional business name, industry, area and radius (1 to 25 km). They steer the OpenStreetMap lookup, so a website-only audit still works without them.
+- Cancel (`POST .../cancel`), one retry of a failed homepage, and a one-day per-person cache with a "Run a fresh audit" button.
+- `public/osm.mjs`: `NOMINATIM_URL`, `OVERPASS_URL` and `OSM_GAP_MS` choose the map servers (public servers by default).
+- A "Business profile" review card at the top of every finished report.
+
+**APIs and libraries:** OpenStreetMap Nominatim and Overpass (no key), cheerio (already installed). No credentials needed.
+
+**Changed files:** `free-audit/src/{audit,routes}.mjs`, `checks/footprint.mjs`, `public/{api,sources}.mjs`, `ui/{app.js,app.css}`, new `public/osm.mjs`, `profile/{extract,build}.mjs`, `test/profile.test.mjs`, `test/browser-audit.test.mjs` (version 4), the brand README, `docs/SMARTREPORTS_DEPLOYMENT.md`, the studio guide `smartreports.json`.
+
+**Known limitations:**
+- Source URL and collection time are per profile field. Per-finding source and time on the scored findings is Task 03.
+- Competitors are still names, distances and websites from OpenStreetMap; auditing each competitor is Task 03.
+- A self-hosted Nominatim or Overpass must be reachable at a public address: the guarded fetcher refuses private network addresses and no allow-list was added.
+- Cancelling stops the audit at its next step. Requests already sent finish within their own time limits.
+- The same-address cache is per person and lasts a day; a different set of details counts as a different audit.
+- Nothing ran against live OpenStreetMap or any live site. Docker, Beam, the Netlify proxy and a real sign-in are still unrun.
 
 ## 8. Known limitations of this audit
 - No live run against Google, OpenAI or public APIs; no Docker, Beam, Netlify proxy or real sign-in.

@@ -54,7 +54,7 @@ describe('audit with a browser', () => {
     assert.ok(!JSON.stringify(r).includes('base64'));
     assert.ok(r.priorityFixes.some((x) => x.category === 'performance'));
     assert.match(r.notes[0], /real browser/);
-    assert.equal(r.version, 3);
+    assert.equal(r.version, 4); // 4: the report now carries the business profile
   });
 
   it('never reports another page\'s Lighthouse scores as the homepage\'s when the homepage run failed', async () => {

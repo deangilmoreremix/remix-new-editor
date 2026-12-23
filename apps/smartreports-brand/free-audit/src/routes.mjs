@@ -1,10 +1,12 @@
 // The free audit's web side, mounted by the gateway under /_gate/free-audit (behind the same sign-in as the rest of SmartReports):
 //   GET    /_gate/free-audit                 the page
-//   POST   /_gate/free-audit/api/jobs        { url }  start an audit        -> 202 { id }
+//   POST   /_gate/free-audit/api/jobs        { url, name?, industry?, place?, radiusKm?, fresh? }  start an audit  -> 202 { id } (or { id, cached: true, cachedAt } when this person already has a finished audit of it from the last day)
 //   GET    /_gate/free-audit/api/jobs        your recent audits
 //   GET    /_gate/free-audit/api/jobs/<id>   progress, then the report
 //   GET    /_gate/free-audit/api/jobs/<id>/assets/<name>   a screenshot from one of your audits (desktop-fold.jpg and so on)
 //   GET    /_gate/free-audit/api/jobs/<id>/export.<docx|pptx|xlsx>   a Word, PowerPoint or Excel file of one of your audits
+//   POST   /_gate/free-audit/api/jobs/<id>/cancel        stop an audit that is waiting or running
+//   GET    /_gate/free-audit/api/jobs/<id>/profile       the normalised business profile (each field: value, source, collection time, availability)
 //   GET    /_gate/free-audit/api/jobs/<id>/package       the marketing package of one of your audits as JSON (plans, SWOT, posts, emails, scripts, proposal)
 //   GET    /_gate/free-audit/api/jobs/<id>/package.zip   the same as files: Word proposal, CSV calendars, emails, picture cards, brand kit, QR code, audit page
 //   GET    /_gate/free-audit/video?id=<id>   the video report maker (renders in the person's own browser with Remotion's web renderer)
@@ -18,7 +20,8 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { runAudit, normalizeUrl } from './audit.mjs';
+import { runAudit, normalizeUrl, cleanHint } from './audit.mjs';
+import { profileCoverage } from './profile/build.mjs';
 import { BROWSER_AUDIT_LIMIT_MS } from './browser/client.mjs';
 import { compareShots } from './compare.mjs';
 import { docxBuffer } from './export/docx.mjs';
@@ -63,13 +66,15 @@ class Refusal extends Error {
 /** Runs audits in the background, a couple at a time, and keeps finished ones on disk. */
 export function createJobStore({
   dir, run = runAudit, auditOptions = {}, maxRunning = 2, maxQueued = 20, perUserPerHour = 12, perUserActive = 2, jobTimeoutMs = auditOptions.browser ? BROWSER_AUDIT_LIMIT_MS : 150_000,
-  retentionMs = 60 * DAY, keep = 300, now = Date.now, narrate = null,
+  retentionMs = 60 * DAY, keep = 300, now = Date.now, narrate = null, cacheMs = 0,
 } = {}) {
   const jobs = new Map();
   const queue = [];
   const recent = new Map(); // owner -> start times
   let running = 0;
   let exporting = 0;
+  const ctl = new Map(); // job id -> AbortController, memory only, so cancelling can stop a running audit
+  const wake = new Map(); // job id -> function that ends the wait when cancelled
   if (dir) { try { mkdirSync(dir, { recursive: true }); } catch { /* memory only */ } }
 
   const who = new Map(); // job id -> the signed-in person's id, memory only, so their own key can be used for the narrative
@@ -145,12 +150,15 @@ export function createJobStore({
   }
 
   async function execute(j) {
+    if (j.status === 'cancelled') return;
     j.status = 'running';
     j.progress = 0.02;
     let timer;
+    const ac = new AbortController(); ctl.set(j.id, ac);
     try {
       const report = await Promise.race([
-        run(j.url, { ...auditOptions, onProgress: (stage, fraction) => { j.stage = stage; j.progress = Math.max(j.progress, fraction); }, saveAsset: (name, buf, type) => saveAsset(j.id, name, buf, type) }),
+        new Promise((_, reject) => { wake.set(j.id, () => reject(new Refusal(499, 'CANCELLED', 'The audit was cancelled.'))); }),
+        run(j.url, { ...auditOptions, hint: j.hint, signal: ac.signal, onProgress: (stage, fraction) => { j.stage = stage; j.progress = Math.max(j.progress, fraction); }, saveAsset: (name, buf, type) => saveAsset(j.id, name, buf, type) }),
         new Promise((_, reject) => { timer = setTimeout(() => reject(new Refusal(504, 'TIMEOUT', 'The audit took too long. The site may be very slow or very large.')), jobTimeoutMs); timer.unref(); }),
       ]);
       j.report = report;
@@ -159,11 +167,12 @@ export function createJobStore({
       j.status = 'done';
       j.progress = 1;
     } catch (e) {
+      if (j.status === 'cancelled') return;
       j.status = 'error';
       j.error = e && (e.code === 'BAD_URL' || e.code === 'BLOCKED_ADDRESS' || e.code === 'BLOCKED_PORT' || e.code === 'DNS_FAILED' || e.code === 'HOME_ERROR' || e.code === 'NOT_HTML' || e.code === 'TIMEOUT' || e.code === 'TOO_MANY_REDIRECTS')
         ? e.message : 'The audit could not be completed. Check the address and try again.';
     } finally {
-      clearTimeout(timer);
+      clearTimeout(timer); ctl.delete(j.id); wake.delete(j.id);
       j.finishedAt = new Date(now()).toISOString();
       persist(j);
     }
@@ -178,11 +187,21 @@ export function createJobStore({
   }
 
   return {
-    submit(sub, input) {
+    // opts.hint: the business name, industry, place and radius typed beside the address. opts.fresh: skip the stored answer and audit again.
+    submit(sub, input, opts = {}) {
       const owner = ownerOf(sub);
       let url;
       try { url = normalizeUrl(input); } catch (e) { throw new Refusal(400, 'BAD_URL', e.message); }
+      const hint = cleanHint(opts.hint);
       const t = now();
+      // The same person asking for the same address and details again within the cache window gets the finished audit, not a second crawl.
+      if (cacheMs > 0 && !opts.fresh) {
+        for (const s of this.list(sub)) {
+          if (s.url !== url || s.status !== 'done' || !s.finishedAt || t - Date.parse(s.finishedAt) >= cacheMs) continue;
+          const old = load(s.id);
+          if (old && JSON.stringify(old.hint || cleanHint({})) === JSON.stringify(hint)) return { id: s.id, cached: true, cachedAt: s.finishedAt };
+        }
+      }
       const times = (recent.get(owner) || []).filter((x) => t - x < 3_600_000);
       if (times.length >= perUserPerHour) throw new Refusal(429, 'RATE_LIMIT', `You can run ${perUserPerHour} audits an hour. Try again a little later.`);
       const active = [...jobs.values()].filter((j) => j.owner === owner && (j.status === 'queued' || j.status === 'running')).length;
@@ -190,7 +209,7 @@ export function createJobStore({
       if (queue.length >= maxQueued) throw new Refusal(503, 'BUSY', 'The audit service is busy right now. Try again in a minute.');
       times.push(t);
       recent.set(owner, times);
-      const j = { id: randomBytes(16).toString('hex'), owner, url, status: 'queued', stage: 'Waiting to start', progress: 0, createdAt: new Date(t).toISOString() };
+      const j = { id: randomBytes(16).toString('hex'), owner, url, hint, status: 'queued', stage: 'Waiting to start', progress: 0, createdAt: new Date(t).toISOString() };
       jobs.set(j.id, j);
       if (narrate) who.set(j.id, sub);
       queue.push(j);
@@ -204,6 +223,18 @@ export function createJobStore({
       if (dir) { try { for (const n of readdirSync(dir)) if (/^[a-f0-9]{32}\.json$/.test(n)) { const j = load(n.slice(0, 32)); if (j && j.owner === owner) seen.set(j.id, j); } } catch { /* memory only */ } }
       for (const j of jobs.values()) if (j.owner === owner) seen.set(j.id, j);
       return [...seen.values()].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).slice(0, 25).map(summary);
+    },
+    /** Stops one of this person's audits that is waiting or running. Returns false for one that is not theirs or already over. */
+    cancel(sub, id) {
+      const j = this.get(sub, id);
+      if (!j || (j.status !== 'queued' && j.status !== 'running')) return false;
+      const qi = queue.indexOf(j); if (qi >= 0) queue.splice(qi, 1);
+      j.status = 'cancelled'; j.stage = 'Cancelled'; j.finishedAt = new Date(now()).toISOString();
+      const ac = ctl.get(id); if (ac) ac.abort();
+      const w = wake.get(id); if (w) w();
+      who.delete(id);
+      persist(j);
+      return true;
     },
     remove(sub, id) {
       const j = this.get(sub, id);
@@ -259,7 +290,8 @@ function readBody(req, limit = 4096) {
 
 /** Builds the handler the gateway calls for everything under /_gate/free-audit. Returns { handle(req, res, session) -> boolean, store }. */
 export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, marketStore, marketOptions = {}, marketRun, speak = null, keys = null, remotionLicense = 'free-license', now = Date.now, ...storeOptions } = {}) {
-  const jobs = store || createJobStore({ dir, now, ...storeOptions });
+  // Finished audits of the same address are reused for a day unless the person asks for a fresh one (cacheMs: 0 turns that off).
+  const jobs = store || createJobStore({ dir, now, cacheMs: DAY, ...storeOptions });
   const markets = marketStore || createMarketStore({ dir: dir ? join(dir, 'market') : undefined, scanOptions: marketOptions, now, ...(marketRun ? { run: marketRun } : {}) });
   const files = {};
   for (const [path, [name, type]] of Object.entries(ASSETS)) files[path] = { body: readFileSync(new URL(name, ASSET_DIR)), type };
@@ -313,7 +345,7 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, m
         let body;
         try { body = JSON.parse(await readBody(req)); } catch (e) { if (e instanceof Refusal) throw e; throw new Refusal(400, 'BAD_REQUEST', 'Send { "url": "example.com" }.'); }
         if (!body || typeof body.url !== 'string') throw new Refusal(400, 'BAD_REQUEST', 'Send { "url": "example.com" }.');
-        return json(res, 202, jobs.submit(session.sub, body.url));
+        return json(res, 202, jobs.submit(session.sub, body.url, { hint: { name: body.name, industry: body.industry, place: body.place, radiusKm: body.radiusKm }, fresh: body.fresh === true }));
       }
       if (rest === '/api/jobs' && req.method === 'GET') return json(res, 200, { jobs: jobs.list(session.sub) });
       const m = /^\/api\/jobs\/([a-f0-9]{32})$/.exec(rest);
@@ -331,6 +363,13 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, m
         if (!f) return json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
         res.writeHead(200, { ...common, 'Content-Type': f.type, 'Content-Disposition': `attachment; filename="${f.name}"`, 'Cache-Control': 'no-store', 'Content-Length': f.buf.length });
         return res.end(f.buf);
+      }
+      const cx = /^\/api\/jobs\/([a-f0-9]{32})\/cancel$/.exec(rest);
+      if (cx && req.method === 'POST') return jobs.cancel(session.sub, cx[1]) ? json(res, 200, { ok: true }) : json(res, 404, { error: 'NOT_FOUND', message: 'No such audit that is still running.' });
+      const pf = /^\/api\/jobs\/([a-f0-9]{32})\/profile$/.exec(rest);
+      if (pf && req.method === 'GET') {
+        const j = jobs.get(session.sub, pf[1]);
+        return j && j.status === 'done' && j.report && j.report.profile ? json(res, 200, { profile: j.report.profile, coverage: profileCoverage(j.report.profile) }) : json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
       }
       const pk = /^\/api\/jobs\/([a-f0-9]{32})\/package(\.zip)?$/.exec(rest);
       if (pk && req.method === 'GET') {

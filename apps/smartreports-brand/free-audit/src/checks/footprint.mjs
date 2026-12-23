@@ -63,7 +63,10 @@ export async function footprint(ctx) {
   const api = ctx.pub;
   if (!api) return null;
   const biz = local(ctx).data;
-  const name = biz.name && biz.name.length >= 3 ? biz.name : null;
+  const hint = ctx.hint || {};
+  const name = biz.name && biz.name.length >= 3 ? biz.name : (hint.name && hint.name.length >= 3 ? hint.name : null);
+  const radius = hint.radiusKm ? hint.radiusKm * 1000 : 5000; const rk = radius / 1000;
+  const address = biz.address || hint.place || '';
   const host = ctx.host;
   const out = [];
   const data = { geo: null, kind: null, competitors: [], news: [], records: [], identity: null, profiles: [], research: researchLinks(host, name), market: null, skipped: [] };
@@ -73,22 +76,23 @@ export async function footprint(ctx) {
 
   // Map: address -> place -> businesses of the same kind nearby. Two polite calls in a row, so they share one branch.
   const mapBranch = (async () => {
-    if (!biz.address) return;
-    const geo = await run('OpenStreetMap address lookup', () => src.geocode(api, biz.address));
+    if (!address) return;
+    const geo = await run('OpenStreetMap address lookup', () => src.geocode(api, address));
     if (geo.error) return;
     if (!geo.value) { out.push(f('warn', 'The address published on the site could not be found on the map.', 'Check the address is written in full (street, city, postcode) and matches the business’s Google Business Profile.', 2)); return; }
     data.geo = geo.value;
     resolveGeo(geo.value);
     out.push(f('pass', `The published address is a real, mappable location (${clip(geo.value.label, 90)}).`, undefined, 2));
-    const kind = src.kindOf(`${biz.schema || ''} ${ctx.home.$('head > title').text()} ${ctx.home.$('meta[name="description"]').attr('content') || ''}`);
+    // The industry the person chose wins; otherwise it is worked out from the site.
+    const kind = (hint.industry && src.INDUSTRIES.find((i) => i.tag === hint.industry)) || src.kindOf(`${biz.schema || ''} ${ctx.home.$('head > title').text()} ${ctx.home.$('meta[name="description"]').attr('content') || ''}`);
     if (!kind) { out.push(f('info', 'Nearby competitors were not looked up because the kind of business could not be worked out from the site.')); return; }
     data.kind = kind.plural;
-    const near = await run('OpenStreetMap nearby businesses', () => src.nearby(api, geo.value, kind.tag));
+    const near = await run('OpenStreetMap nearby businesses', () => src.nearby(api, geo.value, kind.tag, { radius }));
     if (near.error) return;
     const others = near.value.filter((x) => nameMatch(biz.name, x.name) < 0.9 && !(x.website && hostOf(x.website).replace(/^www\./, '') === host.replace(/^www\./, '')));
     data.competitors = others.slice(0, 8);
-    out.push(others.length ? f('info', `${others.length} other ${kind.plural} are listed on OpenStreetMap within 5 km (nearest: ${clip(others[0].name, 40)}${others[0].distanceM !== null ? `, ${km(others[0].distanceM)}` : ''}). OpenStreetMap coverage varies, so this is a sample, not a full market count.`)
-      : f('info', `No other ${kind.plural} are listed on OpenStreetMap within 5 km, which usually means the area is thinly mapped.`));
+    out.push(others.length ? f('info', `${others.length} other ${kind.plural} are listed on OpenStreetMap within ${rk} km (nearest: ${clip(others[0].name, 40)}${others[0].distanceM !== null ? `, ${km(others[0].distanceM)}` : ''}). OpenStreetMap coverage varies, so this is a sample, not a full market count.`)
+      : f('info', `No other ${kind.plural} are listed on OpenStreetMap within ${rk} km, which usually means the area is thinly mapped.`));
   })();
 
   mapBranch.then(() => resolveGeo(data.geo), () => resolveGeo(data.geo));

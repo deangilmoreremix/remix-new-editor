@@ -133,3 +133,6 @@ select:focus { outline: 2px solid var(--lime); outline-offset: 1px; border-color
 .pkg-sec{border-top:1px solid var(--line,#27272a);padding:10px 0}.pkg-sec summary{cursor:pointer;font-weight:600}.pkg-sec h4{margin:12px 0 4px;font-size:14px;color:var(--muted,#a1a1aa)}
 .pkg-list{margin:6px 0 0;padding-left:20px}.pkg-list li{margin:4px 0}.pkg-pre{white-space:pre-wrap;background:#0b0b0b;border:1px solid var(--line,#27272a);border-radius:8px;padding:12px;font:13px/1.5 inherit;overflow-wrap:anywhere}
 .pkg-body{overflow-wrap:anywhere}.pkg-list li,.pkg-sec h4,.pkg-sec p{overflow-wrap:anywhere}
+
+.biz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}.biz-grid input,.biz-grid select{width:100%;box-sizing:border-box}.small{font-size:13px}
+.tablewrap{overflow-x:auto}.prof{width:100%;border-collapse:collapse;font-size:14px}.prof th,.prof td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}.prof thead th{color:var(--muted);font-weight:600}.prof tbody th{font-weight:600;white-space:nowrap}.prof-miss th{color:var(--muted);font-weight:500}

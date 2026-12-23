@@ -31,7 +31,8 @@
     "Export as PDF, DOCX, PPTX or XLSX",
     "Audit history and a Settings page for data-source keys",
     "'Source code (AGPL-3.0)' link in the top row",
-    "Marketing package: plans, proposal, content calendar, emails, scripts, picture cards, brand kit and QR code from one audit, with no key"
+    "Marketing package: plans, proposal, content calendar, emails, scripts, picture cards, brand kit and QR code from one audit, with no key",
+    "Business profile review: every collected field with its source, collection time and availability, before any report is made"
   ],
   "featureExplanations": [
     {
@@ -81,6 +82,10 @@
     {
       "feature": "Marketing package",
       "explanation": "On a finished free audit, the Marketing package card builds a client-ready set of content from that audit's own findings, with no API key, no AI model and no outside service. Preview it on the page, or download one ZIP with: a Word proposal (findings, strengths/weaknesses/opportunities/risks, a 30, 60 and 90 day plan, three monthly packages with prices left for you to set, and an illustrative ROI from numbers you can change), a 30-day content calendar and 10 blog ideas as CSV files, video scripts and sales scripts (elevator pitch, discovery questions, objection replies), an outreach email with three follow-ups, a re-engagement email, a three-email nurture sequence and a booking confirmation (HTML and plain text), two picture cards (square and thumbnail) as PNG and SVG, a brand kit from the colours and fonts the site uses, a QR code of the website address, and a standalone audit page with no scripts. Each item is marked as a finding (measured on the public site) or a suggestion to review and edit before it goes to anyone. It invents no statistics and uses no private analytics, search rankings or revenue. Wording is rule-based, so it reads as a starting point rather than finished copy. A Listen button on the report reads the summary aloud with the browser's own speech (some browsers use online voices)."
+    },
+    {
+      "feature": "New business audit and business profile",
+      "explanation": "The audit page starts from a single form: the business website (required) plus an optional business name, industry, town or area, and a 2, 5, 10 or 25 km radius. Only the website is needed and no API key is used. The optional details steer the OpenStreetMap lookup for nearby competitors (OpenStreetMap coverage varies by area, so the list is a sample). When the audit finishes, a Business profile card comes first so you can check what was collected before making reports or a proposal: name, description, industry, locations, phone numbers, emails, services, products, published prices, offers, logo, photographs, brand colours, fonts, headlines, calls to action, booking and purchase links, testimonials, videos, frequently asked questions, social profiles, blog, technology and nearby competitors. Each row shows where it came from and is marked found, not found (looked for and absent) or could not be checked. Nothing is filled in from outside the audit. A Cancel button stops an audit that is waiting or running (requests already sent finish on their own). A failed homepage is retried once. Asking again for the same address and details within a day shows your earlier audit, with a button to run a fresh one. Operators can point the map lookups at their own Nominatim and Overpass servers with NOMINATIM_URL, OVERPASS_URL and OSM_GAP_MS."
     }
   ],
   "howToUse": "1. Open SmartReports at #/smartreports (you must be signed in with SmartVideo full access). 2. Choose New audit, type the business name and, if you know them, the city and state, then start the audit. 3. Open the finished report from Audits. 4. Download it as PDF, DOCX, PPTX or XLSX.",

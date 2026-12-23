@@ -17,6 +17,9 @@ import { offerings } from './checks/offerings.mjs';
 import { technology } from './checks/technology.mjs';
 import { social } from './checks/social.mjs';
 import { crawl } from './crawl.mjs';
+import { INDUSTRIES } from './public/sources.mjs';
+import { extractExtras } from './profile/extract.mjs';
+import { buildProfile } from './profile/build.mjs';
 import { annotate } from './annotate.mjs';
 import { buildSummary } from './summary.mjs';
 import { createPublicApi } from './public/api.mjs';
@@ -24,7 +27,7 @@ import { dnsResolver, probeTls, rdapLookup } from './probes.mjs';
 import { FetchError, safeFetch } from './safeFetch.mjs';
 import { clip, finding, result } from './util.mjs';
 
-export const REPORT_VERSION = 3;
+export const REPORT_VERSION = 4;
 
 // How much each category counts towards the overall score.
 const WEIGHT = { seo: 20, security: 14, accessibility: 14, conversion: 16, content: 10, links: 8, domain: 6, social: 6, brand: 3, local: 3, images: 5, reputation: 3, performance: 14, visual: 6, footprint: 4, structured: 6, offerings: 8, technology: 3 };
@@ -43,6 +46,16 @@ export function normalizeUrl(input) {
   return u.href;
 }
 
+/** What the person typed beside the address, made safe: a name, an industry from our list, a place and a radius of 1 to 25 km. Anything else is dropped. */
+export function cleanHint(h) {
+  const x = h && typeof h === 'object' ? h : {};
+  const text = (v, n) => String(typeof v === 'string' ? v : '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+  const radius = Math.round(Number(x.radiusKm));
+  return { name: text(x.name, 80), industry: INDUSTRIES.some((i) => i.tag === x.industry) ? x.industry : '', place: text(x.place, 100), radiusKm: Number.isFinite(radius) && radius >= 1 ? Math.min(25, radius) : null };
+}
+const cancelled = () => new FetchError('CANCELLED', 'The audit was cancelled.');
+const sleepMs = (ms) => new Promise((r) => { const t = setTimeout(r, ms); t.unref(); });
+
 export const gradeOf = (n) => (n === null ? '–' : n >= 90 ? 'A' : n >= 80 ? 'B' : n >= 70 ? 'C' : n >= 60 ? 'D' : 'F');
 
 const CHECKS = [
@@ -60,17 +73,27 @@ const CHECKS = [
 export async function runAudit(input, opts = {}) {
   const now = opts.now || Date.now;
   const started = now();
-  const progress = opts.onProgress || (() => {});
+  const hint = cleanHint(opts.hint);
+  // Cancelling stops the audit at the next step; requests already in flight finish on their own (each has its own time limit).
+  const progress = (stage, fraction) => { if (opts.signal && opts.signal.aborted) throw cancelled(); (opts.onProgress || (() => {}))(stage, fraction); };
   const startUrl = normalizeUrl(input);
   const fetchOptions = { allowPrivate: opts.allowPrivate || false, lookup: opts.lookup };
 
   progress('Fetching the homepage and key pages', 0.08);
-  const site = await crawl(startUrl, { maxPages: opts.maxPages || 8, fetchOptions });
+  // One more try when the homepage timed out or failed to answer; a blocked address or a page that is not a web page is not retried.
+  let site;
+  try { site = await crawl(startUrl, { maxPages: opts.maxPages || 8, fetchOptions }); } catch (e) {
+    if (!e || (e.code !== 'TIMEOUT' && e.code !== 'HOME_ERROR') || (opts.signal && opts.signal.aborted)) throw e;
+    progress('The homepage did not answer; trying once more', 0.1);
+    await sleepMs(opts.retryWaitMs ?? 1500);
+    site = await crawl(startUrl, { maxPages: opts.maxPages || 8, fetchOptions });
+  }
+  progress('Reading the pages', 0.12);
 
   // Free public lookups (map, records, news, social). Off for tests that audit a private fixture, and when passed false.
   const pub = opts.publicApi === false ? null : (opts.publicApi || (opts.allowPrivate ? null : createPublicApi({ fetchImpl: (u, x) => safeFetch(u, { ...fetchOptions, ...x }) })));
   const ctx = {
-    ...site, startUrl, now, pub, edgarEnabled: Boolean(opts.edgar), keys: opts.keys || {},
+    ...site, startUrl, hint, now, pub, edgarEnabled: Boolean(opts.edgar), keys: opts.keys || {},
     linkLimit: opts.linkLimit,
     fetch: (u, extra = {}) => safeFetch(u, { ...fetchOptions, ...extra }),
     probeTls: opts.probeTls || ((h) => probeTls(h, { allowPrivate: fetchOptions.allowPrivate === true, lookup: opts.lookup })),
@@ -174,6 +197,8 @@ export async function runAudit(input, opts = {}) {
     annotations,
     notes,
   };
+  report.input = hint;
+  report.profile = buildProfile(report, extractExtras(site), hint);
   report.summary = buildSummary(report);
   return report;
 }

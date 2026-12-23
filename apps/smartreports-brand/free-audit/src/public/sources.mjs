@@ -1,6 +1,7 @@
 // One small function per free public source. Each takes the client from api.mjs, returns plain data (never throws for "nothing found") and
 // leaves reading it to checks/footprint.mjs. Responses come from other people's servers, so every field is read defensively and clipped.
 import { nameMatch, q } from './api.mjs';
+import { osm } from './osm.mjs';
 
 const str = (v, n = 160) => (typeof v === 'string' ? v.slice(0, n) : '');
 const arr = (v) => (Array.isArray(v) ? v : []);
@@ -71,7 +72,7 @@ export async function mastodon(api, host, user, now) {
 
 /** An address's place on the map, from OpenStreetMap's Nominatim. */
 export async function geocode(api, address) {
-  const r = await api.json(`https://nominatim.openstreetmap.org/search?q=${q(address)}&format=jsonv2&limit=1&addressdetails=1`);
+  const r = await api.json(`${osm().nominatim}/search?q=${q(address)}&format=jsonv2&limit=1&addressdetails=1`);
   const p = Array.isArray(r) ? r[0] : null;
   if (!p || num(p.lat) === null || num(p.lon) === null) return null;
   const a = p.address && typeof p.address === 'object' ? p.address : {};
@@ -113,7 +114,7 @@ export function distanceM(a, b) {
 export async function nearby(api, place, tag, { radius = 5000, limit = 40 } = {}) {
   if (!/^[a-z_]+=[a-z_]+$/.test(tag)) return [];
   const ql = `[out:json][timeout:12];nwr(around:${radius},${place.lat.toFixed(5)},${place.lon.toFixed(5)})[${tag}][name];out tags center ${limit};`;
-  const r = await api.json(`https://overpass-api.de/api/interpreter?data=${q(ql)}`);
+  const r = await api.json(`${osm().overpass}?data=${q(ql)}`);
   return arr(r && r.elements).filter((e) => e && typeof e === 'object').map((e) => {
     const at = { lat: num(e.lat ?? (e.center && e.center.lat)), lon: num(e.lon ?? (e.center && e.center.lon)) };
     const t = e.tags && typeof e.tags === 'object' ? e.tags : {};

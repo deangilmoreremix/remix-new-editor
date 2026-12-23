@@ -343,6 +343,48 @@
       h('label', { class: 'roi-f' }, h('span', { class: 'muted' }, 'Words in the business name (comma separated)'), brand), h('label', { class: 'roi-f' }, h('span', { class: 'muted' }, 'Queries.csv or Pages.csv'), file), out);
   }
 
+  // The business profile: what the audit collected, field by field, to check before reports or proposals are made. Each row says where it came from,
+  // when, and whether it was found, looked for and not found, or could not be looked for.
+  function profileCard(r) {
+    var p = r.profile;
+    if (!p) return null;
+    function text(v) {
+      if (v == null) return '';
+      if (Array.isArray(v)) return v.map(text).filter(Boolean).join('; ');
+      if (typeof v === 'object') {
+        // Lists of things read best by their main word: a name, a question, some text, or a platform with its address.
+        if (v.name) return String(v.name) + (v.website ? ' (' + v.website + ')' : '');
+        if (v.question) return String(v.question);
+        if (v.platform) return v.platform + (v.url ? ' (' + v.url + ')' : '');
+        if (v.text) return String(v.text) + (v.url ? ' (' + v.url + ')' : '');
+        if (v.url) return String(v.url);
+        return Object.keys(v).map(function (k) { var t = text(v[k]); return t ? k + ': ' + t : ''; }).filter(Boolean).join(', ');
+      }
+      return String(v);
+    }
+    var rows = [
+      ['Business name', p.identity.name], ['Description', p.identity.description], ['Industry', p.identity.industry], ['Public records', p.identity.registered],
+      ['Locations', p.locations], ['Phone numbers', p.contact.phones], ['Emails', p.contact.emails], ['Opening hours', p.contact.hours],
+      ['Services', p.offerings.services], ['Products', p.offerings.products], ['Published prices', p.offerings.prices], ['Special offers', p.offerings.offers],
+      ['Logo', p.media.logo], ['Photographs', p.media.photos], ['Brand colours', p.media.brandColors], ['Fonts', p.media.fonts],
+      ['Headlines', p.marketing.headlines], ['Calls to action', p.marketing.callsToAction], ['Booking links', p.marketing.bookingLinks], ['Purchase links', p.marketing.purchaseLinks],
+      ['Testimonials', p.marketing.testimonials], ['Videos', p.marketing.videos], ['Frequently asked questions', p.marketing.faqs],
+      ['Social profiles', p.digital.socialProfiles], ['Blog', p.digital.blog], ['Technology', p.digital.technology], ['Nearby competitors', p.competitors]
+    ];
+    var counts = { found: 0, not_found: 0, unavailable: 0 };
+    rows.forEach(function (x) { counts[x[1].availability] = (counts[x[1].availability] || 0) + 1; });
+    var label = { found: 'found', not_found: 'not found', unavailable: 'could not be checked' };
+    return h('div', { class: 'card' }, h('h3', null, 'Business profile'),
+      h('p', { class: 'muted' }, 'Check this before you make reports or a proposal. ' + counts.found + ' found, ' + counts.not_found + ' looked for and not found, ' + counts.unavailable + ' could not be checked. Collected ' + date(p.collectedAt) + '. Nothing is filled in from outside the audit.'),
+      h('div', { class: 'tablewrap' }, h('table', { class: 'prof' },
+        h('thead', null, h('tr', null, h('th', null, 'Item'), h('th', null, 'What was found'), h('th', null, 'Source'))),
+        h('tbody', null, rows.map(function (x) {
+          var f = x[1]; var v = f.value == null ? '' : text(f.value);
+          var src = f.source && /^https?:\/\//i.test(f.source) ? h('a', { href: f.source, target: '_blank', rel: 'noopener noreferrer' }, f.source.replace(/^https?:\/\//i, '').slice(0, 40)) : (f.source || '');
+          return h('tr', { class: f.availability === 'found' ? '' : 'prof-miss' }, h('th', { scope: 'row' }, x[0]),
+            h('td', null, f.availability === 'found' ? v.slice(0, 300) : h('span', { class: 'muted' }, label[f.availability])), h('td', { class: 'muted' }, f.availability === 'found' ? src : ''));
+        })))));
+  }
   // The marketing package: plans, SWOT, posts, emails and scripts made from this audit's findings (no model, no key). The preview loads on demand.
   function packageCard(id) {
     var body = h('div', { class: 'pkg-body' });
@@ -397,6 +439,7 @@
             h('button', { class: 'btn ghost', onclick: function () { download(r); } }, 'Download JSON'),
             [['docx', 'Word'], ['pptx', 'PowerPoint'], ['xlsx', 'Excel']].map(function (x) { return h('a', { class: 'btn ghost', href: API + '/' + id + '/export.' + x[0], download: '' }, x[1]); }),
             h('a', { class: 'btn ghost', href: '/_gate/free-audit/video?id=' + id }, 'Video report'), listenButton(r)))),
+      profileCard(r),
       summaryCard(r),
       top.length ? h('div', { class: 'card' }, h('h3', null, 'Fix these first'),
         h('ol', { class: 'fixes' }, top.slice(0, 8).map(function (f) {
@@ -429,21 +472,33 @@
   var status = h('div', { class: 'status', role: 'status', 'aria-live': 'polite' });
   var input = h('input', { type: 'text', id: 'url', placeholder: 'Enter a business website, e.g. acmeplumbing.com', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Website address' });
   var go = h('button', { class: 'btn primary', type: 'submit' }, 'Run free audit');
+  var nameIn = h('input', { type: 'text', id: 'biz-name', maxlength: '80', placeholder: 'Business name (optional)', autocomplete: 'off', 'aria-label': 'Business name' });
+  var industryIn = h('select', { id: 'biz-industry', 'aria-label': 'Industry' }, h('option', { value: '' }, 'Industry (worked out from the site)'));
+  var placeIn = h('input', { type: 'text', id: 'biz-place', maxlength: '100', placeholder: 'Town or area, e.g. Austin, Texas (optional)', autocomplete: 'off', 'aria-label': 'Town or area' });
+  var radiusIn = h('select', { id: 'biz-radius', 'aria-label': 'Search radius' }, [['', 'Radius 5 km'], ['2', '2 km'], ['5', '5 km'], ['10', '10 km'], ['25', '25 km']].map(function (o) { return h('option', { value: o[0] }, o[1]); }));
+  fetch('/_gate/free-audit/api/market/industries', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
+    (j.industries || []).forEach(function (i) { industryIn.appendChild(h('option', { value: i.tag }, i.plural.charAt(0).toUpperCase() + i.plural.slice(1))); });
+  }).catch(function () { /* the list is optional */ });
   var history = h('div', { class: 'card noprint' });
 
+  var current = null; // the audit being waited for, so it can be cancelled
+  var note = null; // a card shown above the report, such as "this is your earlier audit"
+  function cancelButton() { return h('button', { class: 'link danger', type: 'button', onclick: function () { if (!current) return; var id = current; call('POST', API + '/' + id + '/cancel').then(function () {}).catch(function () {}); } }, 'Cancel'); }
   function setStatus(text, kind, progress) {
     status.className = 'status ' + (kind || '');
     status.textContent = '';
     if (!text) return;
     status.appendChild(h('span', null, text));
-    if (typeof progress === 'number') { var bar = h('div', { class: 'bar-track' }, h('div', { class: 'bar-fill' })); bar.firstChild.style.width = Math.round(progress * 100) + '%'; status.appendChild(bar); }
+    if (typeof progress === 'number') { status.appendChild(document.createTextNode(' ')); status.appendChild(cancelButton()); var bar = h('div', { class: 'bar-track' }, h('div', { class: 'bar-fill' })); bar.firstChild.style.width = Math.round(progress * 100) + '%'; status.appendChild(bar); }
   }
 
   function poll(id) {
     clearTimeout(timer);
     call('GET', API + '/' + id).then(function (j) {
-      if (j.status === 'done') { go.disabled = false; setStatus(''); out.textContent = ''; out.appendChild(report(j.report, id)); location.hash = id; loadHistory(); return; }
-      if (j.status === 'error') { go.disabled = false; setStatus(j.error || 'The audit failed.', 'error'); loadHistory(); return; }
+      if (j.status === 'done') { current = null; go.disabled = false; setStatus(''); out.textContent = ''; if (note) { out.appendChild(note); note = null; } out.appendChild(report(j.report, id)); location.hash = id; loadHistory(); return; }
+      if (j.status === 'error') { current = null; go.disabled = false; setStatus(j.error || 'The audit failed.', 'error'); loadHistory(); return; }
+      if (j.status === 'cancelled') { current = null; go.disabled = false; setStatus('The audit was cancelled.'); loadHistory(); return; }
+      current = id;
       setStatus(j.stage || 'Working…', '', j.progress || 0);
       timer = setTimeout(function () { poll(id); }, 1200);
     }).catch(function (e) { go.disabled = false; setStatus(e.message, 'error'); });
@@ -466,16 +521,29 @@
     }).catch(function () {});
   }
 
+  function start(fresh) {
+    var v = input.value.trim();
+    out.textContent = ''; go.disabled = true; setStatus('Starting…');
+    call('POST', API, { url: v, name: nameIn.value.trim(), industry: industryIn.value, place: placeIn.value.trim(), radiusKm: radiusIn.value ? Number(radiusIn.value) : undefined, fresh: fresh }).then(function (j) {
+      note = null;
+      if (j.cached) {
+        note = (h('div', { class: 'card noprint' }, h('p', null, 'This is your audit from ' + date(j.cachedAt) + '. Audits of the same address are reused for a day. '),
+          h('button', { class: 'btn ghost', type: 'button', onclick: function () { start(true); } }, 'Run a fresh audit')));
+      }
+      poll(j.id);
+    }).catch(function (err) { go.disabled = false; setStatus(err.message, 'error'); });
+  }
   var form = h('form', { class: 'card start noprint', onsubmit: function (e) {
     e.preventDefault();
     var v = input.value.trim();
     if (!v) { setStatus('Enter a website address.', 'error'); return; }
-    out.textContent = ''; go.disabled = true; setStatus('Starting…');
-    call('POST', API, { url: v }).then(function (j) { poll(j.id); }).catch(function (err) { go.disabled = false; setStatus(err.message, 'error'); });
+    start(false);
   } },
-    h('h1', null, 'Free site audit'),
+    h('h1', null, 'New business audit'),
     h('p', { class: 'muted' }, 'Enter any business website. SmartReports reads its public pages and checks search visibility, security, accessibility, broken links, email setup, conversion, content, video and brand. No API keys needed.'),
-    h('div', { class: 'row' }, input, go), status);
+    h('div', { class: 'row' }, input, go),
+    h('div', { class: 'biz-grid' }, nameIn, industryIn, placeIn, radiusIn),
+    h('p', { class: 'muted small' }, 'Only the website is needed. A business name, industry, area and radius help find nearby competitors on OpenStreetMap, which has no coverage in some areas.'), status);
 
   // The market scan links here with ?url=<address>; it only fills the box, the person still presses Audit.
   try { var pre = new URLSearchParams(location.search).get('url'); if (pre && /^https?:\/\//i.test(pre) && pre.length <= 2048) input.value = pre; } catch (e) { /* ignore */ }
