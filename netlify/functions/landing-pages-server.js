@@ -53,6 +53,8 @@ export async function savePage(db, userId, pageId, patch = {}) {
   const row = {};
   if ('title' in patch) row.title = String(patch.title || 'Untitled page').slice(0, 200);
   if ('config' in patch) row.config = prepareOwnerConfig(current.config, patch.config);
+  // After the private-profile migration the trigger only removes a stored profile on an explicit JSON null (before it, the null is just stripped from public reads).
+  if ('config' in patch && row.config && patch.config && typeof patch.config === 'object' && 'businessProfile' in patch.config && !row.config.businessProfile) row.config.businessProfile = null;
   if ('posterUrl' in patch) row.poster_url = safeImageUrl(patch.posterUrl) || null;
   if ('published' in patch) row.published = !!patch.published;
   if (!Object.keys(row).length) throw new HttpError(400, 'NOTHING_TO_UPDATE', 'Nothing to update');

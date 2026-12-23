@@ -8,6 +8,7 @@ import { storableVariant, MAX_STORED_FIELDS_BYTES } from '../enhance/variants.js
 import { sanitizeSavedProfile } from '../enhance/savedProfile.js';
 import { sanitizeConfig } from '../templates.js';
 import { HttpError } from './errors.js';
+import { withPrivateData } from './privateData.js';
 
 export const OWNER_COLUMNS = 'id, title, video_url, poster_url, duration, source, config, published, view_count, created_at, updated_at, go_live_at, expires_at';
 export const PUBLIC_COLUMNS = 'id, title, video_url, poster_url, duration, config, published, updated_at, go_live_at, expires_at';
@@ -29,7 +30,7 @@ export async function getOwnedPage(db, userId, id) {
   const { data, error } = await db.from('landing_pages').select(OWNER_COLUMNS).eq('id', id).eq('clerk_user_id', userId).maybeSingle();
   if (error) throw new HttpError(500, 'DB_ERROR', 'Could not load the page');
   if (!data) throw notFound();
-  return data;
+  return withPrivateData(db, userId, data);
 }
 
 /** Is the page open to an ordinary visitor at `now`? published AND past go_live_at AND before expires_at. */
