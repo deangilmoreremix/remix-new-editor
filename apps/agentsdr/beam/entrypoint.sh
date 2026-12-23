@@ -57,7 +57,7 @@ if [ -n "$pending" ]; then
   pg_dump "$DATABASE_URL" | gzip > "$dump.tmp"; mv "$dump.tmp" "$dump"
   for f in $pending; do
     bun "/app/migrations/$(basename "$f" .ts).js" || { echo "agentsdr: migration $f failed" >&2; exit 1; }
-    psql -v ON_ERROR_STOP=1 -qc "INSERT INTO smartvideo_migrations (name) VALUES ('$f')" "$DATABASE_URL"
+    echo "INSERT INTO smartvideo_migrations (name) VALUES (:'name')" | psql -v ON_ERROR_STOP=1 -v name="$f" -q "$DATABASE_URL"
   done
 fi
 # upstream's schema snapshot lags its code: apply the idempotent fixes in beam/post-setup.sql (stops the pod if one fails)

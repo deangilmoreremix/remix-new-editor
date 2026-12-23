@@ -6,7 +6,7 @@ import { BUTTON_TIPS, LINK_TIPS, tipFor } from "./overlay/src/components/help/ti
 
 describe("tooltips", () => {
   test("every side menu and Settings link has one (an upstream upgrade that adds a page fails here)", () => {
-    const settings = SETTINGS_NAV.flatMap((s) => s.items.flatMap((i) => ("children" in i && i.children ? i.children : [i])));
+    const settings: { href: string }[] = SETTINGS_NAV.flatMap((s) => s.items.flatMap((i) => ("children" in i && i.children ? (i.children as { href: string }[]) : [i as { href: string }])));
     const missing = [...allLinks(), ...settings].map((l) => l.href).filter((href) => !LINK_TIPS[href]);
     expect(missing).toEqual([]);
   });
@@ -37,7 +37,7 @@ describe("tooltip labels", () => {
 
 describe("feature explanations", () => {
   test("every side menu and Settings page has one", () => {
-    const settings = SETTINGS_NAV.flatMap((s) => s.items.flatMap((i) => ("children" in i && i.children ? i.children : [i])));
+    const settings: { href: string }[] = SETTINGS_NAV.flatMap((s) => s.items.flatMap((i) => ("children" in i && i.children ? (i.children as { href: string }[]) : [i as { href: string }])));
     const missing = [...allLinks(), ...settings].map((l) => l.href).filter((href) => !FEATURES[href]);
     expect(missing).toEqual([]);
   });
