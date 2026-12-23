@@ -876,3 +876,51 @@ set('LANG', "Thai", BL, { src: 'speechRegistry.js voice catalogue', ev: 'docs/ev
 set('LANG', "Filipino", BL, { src: 'speechRegistry.js voice catalogue', ev: 'docs/evidence/smart-speech/wave3-languages-library/lang-plan.json', rem: "no engine in the app offers this language (not in Supertonic, Kokoro, Piper or Sherpa voice lists)" });
 set('LANG', "Burmese", BL, { src: 'speechRegistry.js voice catalogue', ev: 'docs/evidence/smart-speech/wave3-languages-library/lang-plan.json', rem: "no engine in the app offers this language (not in Supertonic, Kokoro, Piper or Sherpa voice lists)" });
 set('LANG', "Hebrew", BL, { src: 'speechRegistry.js voice catalogue', ev: 'docs/evidence/smart-speech/wave3-languages-library/lang-plan.json', rem: "no engine in the app offers this language (not in Supertonic, Kokoro, Piper or Sherpa voice lists)" });
+
+// Wave 3 free engines, model manager and security (recovered worktree w3-eng, finished in Task 01).
+// docs/evidence/smart-speech/wave3-engines-models, real Chromium through the real Smart Speech window; the page itself is checked, not a mock.
+{
+  const E = 'docs/evidence/smart-speech/wave3-engines-models', T = 'tests/e2e/smart-speech-extra-W3-eng-mdl.spec.js';
+  const MM = 'agent/modelManager.js, agent/modelManagerPanel.js (Model manager in the Smart Speech window)';
+  const m = (label, tests, ev, o = {}) => set('MDL', label, IV, { src: MM, ui: 'Smart Speech > Model manager', tests: `${T} ${tests}`, ev: `${E}/${ev}`, ...o });
+  m('Browser capability detection', 'W1', 'capabilities.json (panel values equal the browser own answers)');
+  m('WebGPU detection', 'W1', 'capabilities.json');
+  m('WASM detection', 'W1', 'capabilities.json');
+  m('CPU capability detection', 'W1', 'capabilities.json');
+  m('Encoder detection', 'W1', 'capabilities.json');
+  m('Storage detection', 'W1', 'capabilities.json');
+  m('Models not downloaded when the window opens', 'W1', 'run-notes.json (no speech model request when the window and the manager opened)');
+  m('Download size', 'W2', 'download-resume.json (consent text shows About 398 MB before any file is requested)');
+  m('On-demand download', 'W2', 'download-resume.json (declined: no request; agreed: download starts)');
+  m('Progress', 'W2', 'download-resume.json (samplesPercent 1 to 20)');
+  m('Cancellation', 'W2, W10', 'download-resume.json, failed-download-not-kept.json');
+  m('Retry', 'W2, W10', 'download-resume.json, failed-download-not-kept.json (a retry after a 503 and after a cut-short file works)');
+  m('Pinned revisions', 'W2', 'download-resume.json (revision 3cadd1ee63 pinned)');
+  m('Reuse', 'W3', 'workers-and-freeze.json (a real line read the stored model, no .onnx fetched again)');
+  m('Warmup', 'W3', 'workers-and-freeze.json (warm-up 2.6 s)');
+  m('Deletion', 'W5', 'run-notes.json (delete: row gone, cache empty, freed bytes equal the model size)');
+  m('Storage usage display', 'W5, W2', 'model-manager-storage-list.png, run-notes.json');
+  m('Quantization selection', 'W4', 'engine-facts.json (Quality mode asks for the full-precision Kokoro file)');
+  m('Low-memory mode', 'W4', 'engine-facts.json (model released as soon as the job ended)');
+  m('Performance mode', 'W4', 'engine-facts.json');
+  m('Quality mode', 'W4', 'engine-facts.json (326 MB file asked first)');
+  m('Release unused models', 'W4', 'engine-facts.json (the idle Supertonic worker released before Kokoro ran)');
+  m('Worker isolation', 'W3, W9', 'workers-and-freeze.json, worker-timeout-cancel.json');
+  m('No UI freezing', 'W3', 'workers-and-freeze.json (longest frame gap 433 ms across a 398 MB download, hashing and warm-up)');
+  m('WebGPU device-loss recovery', 'W4', 'device-loss-recovered.wav (loss armed in the real worker, fell back to WASM, audio heard back at or above 0.7)');
+  m('CPU fallback', 'W4', 'device-loss-recovered.wav');
+  m('Storage quota failures', 'W2', 'model-manager-limit-block.png (over the limit: nothing downloaded, message names the limit)');
+  m('No duplicate downloads', 'W2', 'download-resume.json');
+  m('No excess simultaneous inference', 'W4', 'engine-facts.json (peak of heavy engines running at once is 1)');
+  m('Initialization errors', 'W6, W10', 'run-notes.json, failed-download-not-kept.json (messages say what happened and what to do)');
+  m('Recovery options', 'W6, W10', 'model-manager-interrupted-recovery.png, failed-download-not-kept.json');
+  m('Integrity validation', 'W2, W6', 'download-resume.json (stored files vs pinned sizes and SHA-256; a changed file is refused and not kept)');
+  set('SEC', 'Browser compatibility checks', IV, { src: MM, ui: 'Smart Speech > Model manager', tests: `${T} W1`, ev: `${E}/capabilities.json` });
+  set('SEC', 'Worker timeouts', IV, { src: 'ml/mlClient.js (stall timeout, worker restarted)', tests: `${T} W9`, ev: `${E}/worker-timeout-cancel.json (a stalled worker stopped after 1.2 s with a plain message)` });
+  set('SEC', 'Worker cancellation', IV, { src: 'ml/mlClient.js', tests: `${T} W9`, ev: `${E}/worker-timeout-cancel.json (AbortError, nothing pending, worker ended)` });
+  set('SEC', 'Model integrity verification', IV, { src: 'agent/modelManager.js, ml/supertonic.worker.js', tests: `${T} W2, W6`, ev: `${E}/download-resume.json` });
+  set('SEC', 'Local processing by default', IV, { tests: `${T} W1, W7`, ev: `${E}/network-and-privacy.json` });
+  set('SEC', 'No logging of personalized scripts', IV, { tests: `${T} W7`, ev: `${E}/network-and-privacy.json (a marker name found in no console line and no request)` });
+  set('SEC', 'No paid call in the free path', IV, { src: 'agent/speechRegistry.js, ml/vendor/piper/vits-web.js', tests: `${T} W7, W10`, ev: `${E}/network-and-privacy.json, failed-download-not-kept.json (a failed free engine tried no paid host)` });
+  for (const [l, f] of [['Kokoro: voice previews', 'kokoro-af_heart.wav'], ['Kokoro: speed adjustment', 'engine-facts.json'], ['Kokoro: speech caching', 'engine-facts.json']]) set('ENG', l, IV, { src: 'agent/localSpeech.js, ml/kokoro.worker.js', ui: 'Smart Speech > Preview, speed slider', tests: `${T} W4b`, ev: `${E}/${f}` });
+}

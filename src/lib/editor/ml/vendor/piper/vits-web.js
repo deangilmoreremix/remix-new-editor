@@ -132,9 +132,12 @@ async function p(e, m) {
     try {
       const o = await (await navigator.storage.getDirectory()).getDirectoryHandle("piper", {
         create: !0
-      }), a = e.split("/").at(-1), t = await (await o.getFileHandle(a, { create: !0 })).createWritable();
+      }), a = e.split("/").at(-1), h0 = await o.getFileHandle(a, { create: !0 }), t = await h0.createWritable();
       await t.write(m), await t.close();
+      // The stored file must be exactly what was downloaded: a short or empty file is removed, never kept as a model.
+      if ((await h0.getFile()).size !== m.size) { await o.removeEntry(a).catch(() => {}); console.error("Piper voice file was not stored completely, so it was removed: " + a); }
     } catch (n) {
+      try { const o2 = await (await navigator.storage.getDirectory()).getDirectoryHandle("piper"); await o2.removeEntry(e.split("/").at(-1)); } catch { /* nothing was created */ }
       console.error(n);
     }
 }
@@ -152,14 +155,19 @@ async function D(e) {
       const n = await (await navigator.storage.getDirectory()).getDirectoryHandle("piper", {
         create: !0
       }), o = e.split("/").at(-1);
-      return await (await n.getFileHandle(o)).getFile();
+      const file = await (await n.getFileHandle(o)).getFile();
+      if (!file.size) { await n.removeEntry(o).catch(() => {}); return; }
+      return file;
     } catch {
       return;
     }
 }
 async function S(e, m) {
   var r;
-  const n = await fetch(e), o = (r = n.body) == null ? void 0 : r.getReader(), a = +(n.headers.get("Content-Length") ?? 0);
+  const n = await fetch(e);
+  // A refused or failed request must never be stored as a model: it would be read back later as a corrupt file.
+  if (!n.ok) throw new Error(`Piper download failed (${n.status}) for ${e.split("/").at(-1)}`);
+  const o = (r = n.body) == null ? void 0 : r.getReader(), a = +(n.headers.get("Content-Length") ?? 0);
   let i = 0, t = [];
   for (; o; ) {
     const { done: s, value: d } = await o.read();
@@ -171,6 +179,8 @@ async function S(e, m) {
       loaded: i
     });
   }
+  // A model file that ended early is refused, not kept (the .json files are compressed in transit, so only the .onnx size is compared).
+  if (e.endsWith(".onnx") && a && i !== a) throw new Error(`Piper download incomplete (${i} of ${a} bytes) for ${e.split("/").at(-1)}`);
   return new Blob(t, { type: n.headers.get("Content-Type") ?? void 0 });
 }
 function b(e, m, n) {
@@ -210,7 +220,7 @@ async function N(e, m) {
   }
   if (!t.length) throw new Error("This voice has no sound for that text. Try other words.");
   t = BigInt64Array.from(t, (v) => BigInt(v));
-  const r = 0, s = i.audio.sample_rate, d = i.inference.noise_scale, g = i.inference.length_scale / Math.max(0.5, Math.min(2, e.speed || 1)), U = i.inference.noise_w, k = await f(`${u}/${n}`, m), y = await _.InferenceSession.create(await k.arrayBuffer()), w = {
+  const r = 0, s = i.audio.sample_rate, d = i.inference.noise_scale, g = i.inference.length_scale / Math.max(0.5, Math.min(2, e.speed || 1)), U = i.inference.noise_w, k = await f(`${u}/${n}`, m), y = await (async () => { try { return await _.InferenceSession.create(await k.arrayBuffer()); } catch (err) { await R(`${u}/${n}`); const fresh = await S(`${u}/${n}`, m); try { const sess = await _.InferenceSession.create(await fresh.arrayBuffer()); await p(`${u}/${n}`, fresh); return sess; } catch (err2) { throw new Error("The Piper voice file could not be read, so it was not kept. Try again to download it fresh. (" + (err2 && err2.message || err2) + ")"); } } })(), w = {
     input: new _.Tensor("int64", t, [1, t.length]),
     input_lengths: new _.Tensor("int64", [t.length]),
     scales: new _.Tensor("float32", [d, g, U])

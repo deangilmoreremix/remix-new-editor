@@ -1,15 +1,15 @@
 {
   "piper": {
     "voice": "en_US-amy-low",
-    "firstRunSeconds": 6.056,
-    "audioSeconds": 6.032,
+    "firstRunSeconds": 5.81,
+    "audioSeconds": 5.808,
     "realtimeFactor": 1,
     "sampleRate": 16000,
-    "rssMBWithVoiceLoaded": 5752,
+    "rssMBWithVoiceLoaded": 5796,
     "speedSeconds": {
-      "at0_8": 6.976,
-      "at1_0": 6.032,
-      "at1_25": 5.216
+      "at0_8": 6.8,
+      "at1_0": 5.808,
+      "at1_25": 5.088
     },
     "storedAfter": [
       {
@@ -23,19 +23,21 @@
   },
   "sherpa": {
     "voice": "kokoro-multi/bf_emma",
-    "firstRunSeconds": 23.595,
-    "audioSeconds": 5.318625,
-    "realtimeFactor": 4.44,
+    "tries": 1,
+    "errorsBeforeRetry": [],
+    "firstRunSeconds": 23.365,
+    "audioSeconds": 5.318666666666667,
+    "realtimeFactor": 4.39,
     "sampleRate": 24000,
-    "rssMBWithModelLoaded": 6055,
+    "rssMBWithModelLoaded": 5948,
     "speedSeconds": {
-      "at1_0": 5.318625,
-      "at1_25": 4.358041666666667
+      "at1_0": 5.318666666666667,
+      "at1_25": 4.365375
     },
     "storedAfter": [
       {
         "label": "Sherpa-ONNX voices",
-        "mb": 148.3
+        "mb": 115.4
       }
     ],
     "device": "WASM (Sherpa-ONNX runtime) in a worker"

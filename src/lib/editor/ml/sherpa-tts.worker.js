@@ -54,6 +54,8 @@ async function fetchCached(url, onBytes) {
     out.set(value, got); got += value.length; onBytes(got, total);
   }
   if (out.length !== got) out = out.slice(0, got);
+  // A download that ended early is refused before it is stored, so a cut connection can never leave a damaged model in the cache.
+  if (!fromCache && total && got !== total && !/\.(json|txt)$/.test(url)) throw new Error(`Voice download incomplete (${got} of ${total} bytes). Try again.`);
   if (!fromCache) { try { await cache.put(url, new Response(out, { headers: { 'content-length': String(got) } })); } catch { /* cache full: still usable this session */ } }
   return out;
 }

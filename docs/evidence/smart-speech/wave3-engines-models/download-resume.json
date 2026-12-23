@@ -6,25 +6,24 @@
   "samplesPercent": [
     1,
     1,
-    3,
-    6,
-    9,
+    4,
+    8,
     10,
     10,
-    12,
-    15,
-    18,
-    20
+    11,
+    14,
+    17,
+    21
   ],
-  "partialAfterCancel": 88841943,
+  "partialAfterCancel": 72913562,
   "rangeRequests": [
     {
       "file": "vector_estimator.onnx",
-      "range": "bytes=88841943-"
+      "range": "bytes=72913562-"
     },
     {
       "file": "vector_estimator.onnx",
-      "range": "bytes=130784983-"
+      "range": "bytes=114856602-"
     }
   ],
   "check": {

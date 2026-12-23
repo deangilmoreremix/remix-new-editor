@@ -1,11 +1,11 @@
 {
   "supertonic": {
-    "genSeconds": 9.458,
+    "genSeconds": 8.398,
     "audioSeconds": 6.39827664399093,
-    "realtimeFactor": 1.48,
+    "realtimeFactor": 1.31,
     "sampleRate": 44100,
-    "rssDeltaMBWithModelLoaded": 966,
-    "rssTotalMB": 6583,
+    "rssDeltaMBWithModelLoaded": 218,
+    "rssTotalMB": 6605,
     "device": "WASM (ONNX Runtime Web, CPU), in a worker",
     "downloadMB": 398,
     "languages": 31,
@@ -22,13 +22,13 @@
   },
   "kokoro": {
     "americanAfHeart": {
-      "genSeconds": 21.492,
+      "genSeconds": 24.523,
       "audioSeconds": 6.57,
-      "realtimeFactor": 3.27,
+      "realtimeFactor": 3.73,
       "sampleRate": 24000
     },
     "britishBfEmma": {
-      "genSeconds": 15.769,
+      "genSeconds": 15.22,
       "audioSeconds": 6.245
     },
     "speedSeconds": {
@@ -38,12 +38,12 @@
     },
     "longForm": {
       "words": 64,
-      "genSeconds": 68.59,
+      "genSeconds": 73.338,
       "audioSeconds": 25.84,
-      "realtimeFactor": 2.65
+      "realtimeFactor": 2.84
     },
-    "rssDeltaMBWithModelLoaded": 53,
-    "rssTotalMB": 5670,
+    "rssDeltaMBWithModelLoaded": -613,
+    "rssTotalMB": 5774,
     "state": {
       "status": "ready",
       "progress": 1,
@@ -58,18 +58,19 @@
     "voicesEnglish": 28,
     "mainThreadFirstLine": {
       "tasks": [
-        180,
-        155,
-        16303
+        62,
+        135,
+        223,
+        18752
       ],
-      "maxGap": 16283
+      "maxGap": 18733
     },
     "mainThreadLongForm": {
       "tasks": [
-        68524,
-        57
+        73232,
+        75
       ],
-      "maxGap": 68514
+      "maxGap": 73214
     }
   },
   "whisper": {
@@ -80,22 +81,21 @@
   },
   "ortWorkerProxy": {
     "works": true,
-    "genSeconds": 5.908,
+    "genSeconds": 2.865,
     "mainThreadWithProxy": {
       "tasks": [
-        58,
-        221
+        62
       ],
-      "maxGap": 2333,
-      "totalBlockedMs": 279
+      "maxGap": 2167,
+      "totalBlockedMs": 62
     },
     "mainThreadPlain": {
       "tasks": [
-        68524,
-        57
+        73232,
+        75
       ],
-      "maxGap": 68514,
-      "totalBlockedMs": 68581
+      "maxGap": 73214,
+      "totalBlockedMs": 73307
     }
   },
   "quantization": {
@@ -107,8 +107,8 @@
     ]
   },
   "memory": {
-    "rssWithKokoroLoadedMB": 5670,
-    "rssAfterLowMemoryReleaseMB": 5986
+    "rssWithKokoroLoadedMB": 5774,
+    "rssAfterLowMemoryReleaseMB": 5998
   },
   "oneHeavyAtATime": {
     "peak": 1,
@@ -137,7 +137,7 @@
       "max": -5.7
     },
     "whisper": 1,
-    "genSeconds": 15.755,
+    "genSeconds": 11.034,
     "note": "No GPU exists in this sandbox, so the loss is armed in the real manager (it raises the same message a lost GPUDevice does). The reload on WASM and the audio that came back are real."
   },
   "cpuFallback": {

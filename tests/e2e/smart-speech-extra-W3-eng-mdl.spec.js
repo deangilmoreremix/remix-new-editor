@@ -479,13 +479,21 @@ test('W5 delete a model from the manager, the list and the cache follow (MDL-016
   await expect(row).toHaveCount(1);
   const labels = await mm().locator('[data-mm-row] > span').allInnerTexts();
   note('stored models listed', labels);
+  const rowsOf = () => page.evaluate(async () => { const m = await import('/src/lib/editor/agent/modelManager.js'); return (await m.listStorage()).map((r) => ({ id: r.id, label: r.label, bytes: r.bytes })); });
+  const rowsBefore = await rowsOf();
+  const superBytes = rowsBefore.filter((r) => /^supertonic3-/.test(r.id)).reduce((a, r) => a + r.bytes, 0);
   const before = Number(await mm().locator('[data-mm-total]').getAttribute('data-mm-total'));
   await row.locator('[data-act="mm-delete"]').click();
   await expect(mm().locator('[data-mm-row^="supertonic3-"]')).toHaveCount(0, { timeout: 30000 });
   const after = Number(await mm().locator('[data-mm-total]').getAttribute('data-mm-total'));
   const left = await page.evaluate(async () => (await caches.keys()).filter((n) => /^supertonic3-/.test(n)).length ? (await (await caches.open((await caches.keys()).find((n) => /^supertonic3-/.test(n)))).keys()).length : 0);
-  note('delete', { before, after, filesLeft: left, status: await status() });
-  expect(after).toBeLessThan(before - 300_000_000); expect(left).toBe(0);
+  const rowsAfter = await rowsOf();
+  note('delete', { before, after, superBytes, rowsBefore, rowsAfter, filesLeft: left, status: await status() });
+  // The Supertonic row is gone and every other stored model is untouched by the delete (the page may add its own image model meanwhile).
+  expect(rowsAfter.some((r) => /^supertonic3-/.test(r.id))).toBe(false);
+  for (const r of rowsBefore.filter((x) => !/^supertonic3-/.test(x.id))) expect(rowsAfter.find((x) => x.id === r.id)?.bytes ?? 0, `${r.label} must not shrink`).toBeGreaterThanOrEqual(r.bytes);
+  expect(superBytes).toBeGreaterThan(300_000_000);
+  expect(left).toBe(0);
   expect(await mm().locator('[data-mm-pack-status]').getAttribute('data-mm-pack-status')).toBe('missing');
   await page.screenshot({ path: path.join(OUT, 'model-manager-after-delete.png') });
 });
@@ -548,15 +556,72 @@ test('W4b Kokoro through the window: Preview, the speed slider changes the real 
 
 test('W7 privacy: no paid host, no customer text in logs or requests, local default (SEC-002, SEC-017, SEC-018)', async () => {
   const hosts = [...new Set(requests.map((r) => { try { return new URL(r.url).host; } catch { return ''; } }))].filter(Boolean).sort();
-  const paid = requests.filter((r) => /openai\.com|minimax|muapi|elevenlabs|\/api\/agent-audio|beam\.cloud|beam\.run/i.test(r.url));
+  const hostOf = (u) => { try { return new URL(u).hostname; } catch { return ''; } };
+  const localHost = (u) => /^(127\.0\.0\.1|localhost)$/.test(hostOf(u));
+  // A paid request is a call to a paid speech or media API: an outside host that is one of them, any non-GET to muapi, or the app's own paid-audio route.
+  // The page's own source files (src/lib/muapi.js ...) and a static model icon image fetched with GET are not calls to a paid API.
+  const PAID_HOST = /(^|\.)(openai\.com|minimax\.io|minimaxi\.com|elevenlabs\.io|beam\.cloud|beam\.run)$|minimax/i;
+  const paid = requests.filter((r) => /\/api\/agent-audio/.test(r.url) || (!localHost(r.url) && (PAID_HOST.test(hostOf(r.url)) || (/muapi/i.test(hostOf(r.url)) && r.method !== 'GET'))));
+  const staticIcons = requests.filter((r) => !localHost(r.url) && /muapi/i.test(hostOf(r.url)) && r.method === 'GET').map((r) => r.url);
   const leaks = [...requests.filter((r) => r.url.includes('Zebrafish') || r.post.includes('Zebrafish')).map((r) => r.url), ...consoleLines.filter((l) => /Zebrafish|Quuxlington/.test(l))];
   const hostsNonLocal = hosts.filter((h) => !/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(h));
   const isLocal = (u) => { try { return /^(127\.0\.0\.1|localhost)$/.test(new URL(u).hostname); } catch { return true; } };
   const externalWrites = requests.filter((r) => !/^(GET|HEAD|OPTIONS)$/.test(r.method) && !isLocal(r.url));
-  note('hosts contacted', hosts);
+  note('hosts contacted', hosts); note('static icon images fetched with GET from a media host (not a paid call)', staticIcons);
   expect(externalWrites.map((r) => `${r.method} ${new URL(r.url).host}`), 'nothing was uploaded to any outside host (no text, audio or media leaves the device)').toHaveLength(0);
   expect(paid, 'no paid host was contacted in the free path').toHaveLength(0);
   expect(leaks, 'the recipient name appears in no console line and no request').toHaveLength(0);
-  expect.soft(hostsNonLocal.filter((h) => !/huggingface\.co$|\.hf\.co$|^hf\.co$|jsdelivr\.net$|remotion\.pro$/.test(h)), 'only model hosts, the ONNX runtime CDN and the Remotion licence ping').toHaveLength(0);
-  save('network-and-privacy.json', { externalUploads: externalWrites.length, hostsContacted: hosts, paidRequests: paid.length, requestsTotal: requests.length, consoleLines: consoleLines.length, markerFoundInLogsOrRequests: leaks.length, workers: [...new Set(workers)] });
+  expect.soft(hostsNonLocal.filter((h) => !/huggingface\.co$|\.hf\.co$|^hf\.co$|jsdelivr\.net$|remotion\.pro$|^cdn\.muapi\.ai$|^fonts\.(googleapis|gstatic)\.com$/.test(h)), 'only model hosts, the ONNX runtime CDN, the Remotion licence ping and the page own web fonts and icon images (GET only)').toHaveLength(0);
+  save('network-and-privacy.json', { externalUploads: externalWrites.length, hostsContacted: hosts, paidRequests: paid.length, staticIconGets: staticIcons.length, requestsTotal: requests.length, consoleLines: consoleLines.length, markerFoundInLogsOrRequests: leaks.length, workers: [...new Set(workers)] });
+});
+
+test('W10 a failed or cut-short voice download is not kept, the error says what to do, nothing paid is tried, a retry works (MDL-010, MDL-011, MDL-013, MDL-031, MDL-032)', async ({ browser }) => {
+  // A fresh browser window with empty storage, so this test does not depend on what the earlier tests stored.
+  const c10 = await newAppContext(browser);
+  await warmDevServer(c10, APP);
+  const lite = await c10.newPage();
+  const reqs10 = [];
+  lite.on('dialog', (d) => d.accept());
+  lite.on('console', (m) => consoleLines.push(m.text()));
+  lite.on('request', (r) => reqs10.push({ url: r.url(), method: r.method() }));
+  await lite.goto(`${APP}/outcomes?dev`, { waitUntil: 'domcontentloaded' });
+  await lite.waitForTimeout(6000);
+  const gen = (c) => lite.evaluate(async (c) => { const { generateAudio } = await import('/src/lib/editor/agent/audioGen.js'); try { const u = await generateAudio('tts', c); return { ok: true, bytes: (await (await fetch(u)).blob()).size }; } catch (e) { return { ok: false, message: String(e.message || e) }; } }, c);
+  const piperBytes = () => lite.evaluate(async () => { const m = await import('/src/lib/editor/agent/modelManager.js'); return (await m.listStorage()).filter((r) => /Piper/.test(r.label)).reduce((a, r) => a + r.bytes, 0); });
+  const piperFiles = () => lite.evaluate(async () => { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle('piper', { create: true }); const n = []; for await (const [k] of d.entries()) n.push(k); return n; });
+  const before = await piperFiles();
+  const voice = 'en_US-ryan-low';
+  // 1) the server answers 503 for the voice file: refused, nothing stored
+  await lite.route(/piper-voices.*en_US-ryan-low\.onnx$/, (r) => r.fulfill({ status: 503, body: 'unavailable' }));
+  const r503 = await gen({ provider: 'piper', voice, language: 'en', text: 'This should not be spoken.', speed: 1 });
+  const afterFail = await piperFiles();
+  note('503', { r503, before, afterFail });
+  expect(r503.ok, 'a refused download is an error').toBe(false);
+  expect(r503.message).toMatch(/503|failed|download/i);
+  expect(afterFail.filter((f) => /ryan.*\.onnx$/.test(f)), 'no model file of the refused voice was stored (its small .json settings file is fine)').toHaveLength(0);
+  await lite.unroute(/piper-voices.*en_US-ryan-low\.onnx$/);
+  // 2) the connection ends early: the shorter file is refused, not stored
+  await lite.route(/piper-voices.*en_US-ryan-low\.onnx$/, async (r) => {
+    const real = await r.fetch();
+    const body = await real.body();
+    await r.fulfill({ status: 200, headers: { ...real.headers(), 'content-length': String(body.length) }, body: body.subarray(0, Math.floor(body.length / 3)) });
+  });
+  const rCut = await gen({ provider: 'piper', voice, language: 'en', text: 'This should not be spoken.', speed: 1 });
+  const afterCut = await piperFiles();
+  note('cut short', { rCut, afterCut });
+  expect(rCut.ok, 'a file cut short is an error, never a stored model').toBe(false);
+  expect(afterCut.filter((f) => /ryan.*\.onnx$/.test(f)), 'no model file of the cut-short voice was stored').toHaveLength(0);
+  await lite.unroute(/piper-voices.*en_US-ryan-low\.onnx$/);
+  // 3) a retry on a good connection works and is stored once
+  const ok = await gen({ provider: 'piper', voice, language: 'en', text: 'The retry works.', speed: 1 });
+  const afterOk = await piperFiles();
+  const est = await lite.evaluate(async () => { const e = await navigator.storage.estimate(); return { quotaMB: Math.round(e.quota / 1048576), usageMB: Math.round(e.usage / 1048576) }; });
+  note('retry', { ok, afterOk, storage: est, consoleAboutStorage: consoleLines.filter((l) => /Piper voice file|Quota|stored completely|NotAllowed|createWritable/i.test(l)).slice(-5) });
+  expect(ok.ok, 'the retry produced audio').toBe(true);
+  expect(ok.bytes).toBeGreaterThan(10000);
+  expect(afterOk.some((f) => /ryan.*\.onnx$/.test(f))).toBe(true);
+  const paid = reqs10.filter((x) => /openai\.com|minimax|elevenlabs|\/api\/agent-audio|beam\.cloud|beam\.run/i.test(x.url) && !/127\.0\.0\.1.*\/src\//.test(x.url));
+  expect(paid, 'no paid engine was tried after the free engine failed').toHaveLength(0);
+  save('failed-download-not-kept.json', { before, afterFail, afterCut, afterOk, r503, rCut, retryBytes: ok.bytes, paidRequests: paid.length });
+  await c10.close().catch(() => {});
 });
