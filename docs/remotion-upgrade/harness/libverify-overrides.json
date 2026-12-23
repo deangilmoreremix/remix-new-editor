@@ -1,22 +1,7 @@
 {
-  "mg:c8675840-2115-4060-be44-0d6be2fc8827": {
-    "status": "FAIL",
-    "reason": "the video renderer cannot read this animation back (a canvas it draws is blocked as unsafe).",
-    "probe": "export error: Failed to construct 'VideoFrame': VideoFrames can't be created from tainted sources. The template draws an inline <svg> that contains <foreignObject> emoji nodes and an feDropShadow filter; hiding the foreignObject (display none) and mirroring its content as an HTML box did not remove the taint (slice final2), so the cause is not isolated. The item stays marked as one that cannot be added."
-  },
   "mg:ss-step-list": {
     "status": "PASS",
     "reason": "",
     "probe": "measured WEAK only at 0.8 s (coverage 0.285 of a faint entrance state); decoded export frame and preview frame at 0.8 s, 1.6 s, 2.4 s compared by eye are the same layout, text and colours (mismatchPx 0 at all three times)"
-  },
-  "mg:2063446e-f68f-4284-ae99-aefd13bd4824": {
-    "status": "WEAK",
-    "reason": "it is drawn correctly, but the video export is very slow (about 8 to 9 minutes for 3 seconds of this animation on a 4-core test machine).",
-    "probe": "slice final2: libverify export 469 s and 547 s; mismatch 906 px and 475 px (0.2% of the drawn area), parity 1"
-  },
-  "mg:5293af51-b9e1-4dab-88b9-d9a49b1dbf3a": {
-    "status": "WEAK",
-    "reason": "it is drawn correctly, but the video export is very slow (about 8 to 9 minutes for 3 seconds of this animation on a 4-core test machine).",
-    "probe": "slice final2: libverify export 469 s and 547 s; mismatch 906 px and 475 px (0.2% of the drawn area), parity 1"
   }
 }

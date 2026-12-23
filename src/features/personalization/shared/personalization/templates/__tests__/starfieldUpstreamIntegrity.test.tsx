@@ -164,7 +164,7 @@ const FROZEN_UPSTREAM: Record<string, { file: string; upstream?: string }> = {
   'rve-zoom-pulse/ZoomPulse.tsx': { file: '51bb502c95f63eebc7e50cd6b9ab10c2724a33321cb9e7ff3b1b7baf4a35a54c' },
   'rve-zoom-through/ZoomThrough.tsx': { file: '11d06a9afe11b62b5e8de05c1c99edabd00eb1690e0e76b701d37b745397bcf4' }, // edited copy: export-only additions, re-pinned on purpose (slice designs2)
   'scramble-text/ScrambleText.tsx': { file: '2736aeed88bf7f33c391091e37dff423a2ae99895de94539fe640315d538ecc2', upstream: '8ae774eb0434ee67f98f4b30b2ac1695190a08e97595476db05b61d41ded486e' },
-  'shatter-reveal/ShatterReveal.tsx': { file: '8a84e224a974bb8af019b0fb5503d9b375c15c08d44c6ec84ec15c90e1b306ad' }, // edited copy: export-only additions, re-pinned on purpose (slice designs2)
+  'shatter-reveal/ShatterReveal.tsx': { file: 'ed9c6197cfc16f705e760640251d16336f6833dc5a662031edc128e4a047bce3' }, // edited copy: export-only additions, re-pinned on purpose (slice designs2)
   'slide-wipe/SlideWipe.tsx': { file: 'fa2875e0ebc9de623394763a33dfb8e84e0c6208b70526804e85663fd85bd25a' }, // edited copy: export-only/aspect additions, re-pinned on purpose (slice designs4)
   'social-reel/SocialReel.tsx': { file: '0c22afa370b969a4197e77343bff4f929d381ba4d6ea3ad6e95a2589e3b6eddf' }, // edited copy: export-only additions, re-pinned on purpose (slice designs2)
   'split-screen/SplitScreen.tsx': { file: 'fd292b7b862de0b2b23923020122029b02bf8f8981d44c7d60e3046b36f8825a', upstream: '744a291d361ed11d6ceefdad3339018d5663eb3a7ce21c374853af1bdbaf2b3a' },

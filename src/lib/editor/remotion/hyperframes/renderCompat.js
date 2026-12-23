@@ -380,7 +380,17 @@ export function applyPaintOrderCompat(root) {
     if (parent.tagName.toLowerCase() === 'svg' || parent.children.length < 2) continue;
     if ([...parent.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) continue; // mixed text and elements: moving would reorder the text
     const kids = [...parent.children].filter((k) => k.tagName !== 'STYLE' && k.tagName !== 'SCRIPT');
-    const info = kids.map((k) => { if (k.hasAttribute('data-hf-bg')) return { bucket: -1, z: -1e9 }; const cs = getComputedStyle(k); return paintBucket(cs.position, cs.zIndex); }); // our own background <img> stays behind the content
+    // Slice final5: an in-flow child that is positioned with a positive z-index (`position: relative; z-index: 1`, the content layer) paints ABOVE
+    // an absolute `z-index: 0` background written next to it; it cannot be moved (layout), so such background goes behind the whole flow instead
+    // (mg:8a36f4ee: the gradient background was appended after the content and covered all of its text).
+    let flowZ = 0;
+    const info = kids.map((k) => {
+      if (k.hasAttribute('data-hf-bg')) return { bucket: -1, z: -1e9 };
+      const cs = getComputedStyle(k); const b = paintBucket(cs.position, cs.zIndex);
+      if (b === null && (cs.position === 'relative' || cs.position === 'sticky') && cs.zIndex !== 'auto') { const z = parseInt(cs.zIndex, 10); if (Number.isFinite(z) && z > flowZ) flowZ = z; }
+      return b;
+    }); // our own background <img> stays behind the content
+    if (flowZ > 0) info.forEach((b, i) => { if (b && b.bucket >= 0 && b.z < flowZ) info[i] = { bucket: -1, z: b.z }; });
     if (!info.some((i) => i !== null)) continue;
     const front = [], flow = [], mid = [], top = [];
     kids.forEach((k, i) => {
@@ -399,7 +409,7 @@ export function applyPaintOrderCompat(root) {
 
 /** Everything the web renderer needs re-expressed before a frame is drawn (rendering only): stripes, paint order, masks. */
 export function applyRenderCompat(root, hooks = {}, doc = typeof document !== 'undefined' ? document : null) {
-  return applyBackgroundCompat(root, hooks, doc) + applyGradientCompat(root, hooks, doc) + applyPaintOrderCompat(root) + applyMaskCompat(root, hooks, doc) + applyPremultipliedGradients(root) + applySvgDefsCompat(root, doc) + applySvgBoxCompat(root);
+  return applyBackgroundCompat(root, hooks, doc) + applyGradientCompat(root, hooks, doc) + applyPaintOrderCompat(root) + applyMaskCompat(root, hooks, doc) + applyPremultipliedGradients(root) + applySvgDefsCompat(root, doc) + applySvgBoxCompat(root) + applySvgStyleCompat(root) + applyBoxShadowSpreadCompat(root, doc) + applySwarmCompat(root, doc, hooks) + applyForeignObjectCompat(root, doc);
 }
 
 // ---- stacked / radial / linear gradient backgrounds -----------------------------------------------------------------------------------
@@ -564,16 +574,35 @@ export function applyBackgroundCompat(root, hooks = {}, doc = typeof document !=
     const translucent = layers.some((l) => { const a = [...String(l).matchAll(/rgba?\([^)]*\)/gi)].map((x) => parseStop(x[0])); return a.some((x) => x && x.a < 1); });
     const bakeColor = !!(under && under.a > 0 && translucent);
     if (!hasRadial && layers.length < 2 && !bakeColor) continue; // a single linear gradient is drawn correctly
+    const gradLayers = [...layers];
     if (bakeColor) layers.push(`linear-gradient(${cs.backgroundColor}, ${cs.backgroundColor})`);
     if (!layers.every((l) => /^(repeating-)?(linear|radial)-gradient\(/i.test(l))) continue; // conic, url() layers ...: left alone
     const w = el.offsetWidth, h = el.offsetHeight;
     if (!(w > 0 && h > 0) || w * h > 4096 * 4096) continue;
-    if (!cs.backgroundSize.split(',').every((t) => /^\s*auto(\s+auto)?\s*$/.test(t))) continue; // a sized tile: left alone
+    // A sized tile (`background-size: 32px 32px`, a dot grid): slice final5 bakes ONE tile and repeats it over the box (mg:c8675840 "Dial Chapter
+    // Card": the renderer drew a single tile in the corner and lost the background colour). Only a single layer size in px, repeating from 0 0.
+    const sizes = cs.backgroundSize.split(',').map((t) => t.trim());
+    let tile = null;
+    if (!sizes.every((t) => /^auto(\s+auto)?$/.test(t))) {
+      const same = (v) => [...new Set(v.split(',').map((t) => t.trim()))]; // several layers that all use the same size / repeat / position (a grid made of two linear gradients)
+      const tm = same(cs.backgroundSize).length === 1 ? /^([\d.]+)px(?:\s+([\d.]+)px)?$/.exec(sizes[0]) : null;
+      const repeat = same(cs.backgroundRepeat).every((t) => /^repeat( repeat)?$/.test(t)), at0 = same(cs.backgroundPosition).every((t) => /^(0%|0px)( (0%|0px))?$/.test(t));
+      if (!tm || !repeat || !at0 || !(parseFloat(tm[1]) >= 2)) continue; // other sizes / repeat modes: left alone
+      tile = { w: Math.round(parseFloat(tm[1])), h: Math.round(parseFloat(tm[2] ?? tm[1])) };
+    }
     if (/-?text/.test(cs.backgroundClip) || cs.webkitBackgroundClip === 'text') continue; // gradient text: the glyphs are the clip
-    const key = `${bi}|${bakeColor ? cs.backgroundColor : ""}|${w}x${h}`;
+    const key = `${bi}|${bakeColor ? cs.backgroundColor : ""}|${w}x${h}|${tile ? `${tile.w}x${tile.h}` : ''}`;
     const have = [...el.children].find((c) => c.hasAttribute('data-hf-bg'));
     if (have && have.dataset.key === key) { el.style.backgroundImage = 'none'; continue; }
-    const c = bakeGradientLayers(layers, w, h, doc);
+    let c;
+    if (tile) {
+      const t = bakeGradientLayers(gradLayers, tile.w, tile.h, doc);
+      if (!t) continue;
+      c = doc.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d'); if (!g) continue;
+      if (bakeColor) { g.fillStyle = cs.backgroundColor; g.fillRect(0, 0, w, h); }
+      g.fillStyle = g.createPattern(t, 'repeat'); g.fillRect(0, 0, w, h);
+    } else c = bakeGradientLayers(layers, w, h, doc);
     if (!c) continue;
     setBackgroundImg(el, c.toDataURL('image/png'), key, hooks, doc);
     n++;
@@ -655,20 +684,246 @@ export function applySvgBoxCompat(root) {
   return n;
 }
 
+// ---- styles of the shapes inside an inline <svg> ----------------------------------------------------------------------------------------
+// The renderer serialises each inline <svg> into a standalone image: it carries over the svg's own `fill` and `color` but NOT the page's
+// stylesheet, so a rule such as `#under path { fill: none; stroke: var(--ink); stroke-width: 7 }` or a `fill` that a shape inherits from CSS outside
+// the svg is lost and the shape is drawn with the default black fill (hw-title: a ruled underline came out as a black blob; hw-write-title: white
+// handwriting came out black; text inside an svg lost its page font). Every shape below a top-level svg therefore gets its COMPUTED paint and text
+// properties as inline style. Re-runnable: what an earlier pass wrote is removed first (if the component has not changed it) and recomputed, so an
+// attribute that a timeline animates (`fill`, `stroke-dashoffset`) is never frozen by a stale inline value.
+
+const SVG_STYLE_SKIP = new Set(['STYLE', 'SCRIPT', 'TITLE', 'DESC', 'METADATA', 'TEXTPATH']);
+const SVG_PAINT_PROPS = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset', 'stop-color', 'stop-opacity', 'flood-color', 'flood-opacity', 'lighting-color'];
+const SVG_TEXT_PROPS = ['font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing', 'word-spacing', 'text-anchor', 'dominant-baseline'];
+const SVG_TEXT_TAGS = new Set(['text', 'tspan']);
+// only written when they differ from their default (a default needs no inline copy)
+// (`visibility` is NOT copied: a HyperFrames clip's own show/hide runs after this pass and its inherited `hidden` would be frozen onto every child)
+const SVG_NON_DEFAULT = { opacity: '1', display: 'inline', filter: 'none', 'clip-path': 'none', mask: 'none', 'paint-order': 'normal' };
+
+/** Gives every shape below a top-level <svg> its computed paint / text properties as inline style. Returns how many elements were touched. */
+export function applySvgStyleCompat(root) {
+  let n = 0;
+  for (const svg of root.querySelectorAll('svg')) {
+    if (svg.parentElement && svg.parentElement.closest('svg')) continue; // only top-level svgs
+    const els = [...svg.querySelectorAll('*')];
+    for (const el of els) { // 1. take back what an earlier pass wrote (unless the component has set its own value since)
+      const rec = el.getAttribute('data-hf-svgst');
+      if (rec === null) continue;
+      try { for (const [k, v] of Object.entries(JSON.parse(rec))) if (el.style.getPropertyValue(k) === v) el.style.removeProperty(k); } catch { /* an unreadable record is simply dropped */ }
+      el.removeAttribute('data-hf-svgst');
+    }
+    // what a <use> instantiates takes its paint from the <use> (inheritance), so inlining the template's own computed paint would override it
+    // (hf lt-neon-border: every glow segment came out in the template's default stroke)
+    const used = new Set(); for (const u of els) if (u.tagName.toLowerCase() === 'use') { const h = u.getAttribute('href') || u.getAttribute('xlink:href'); if (h && h[0] === '#') used.add(h.slice(1)); }
+    const inUsed = (el) => { for (let e = el; e && e !== svg; e = e.parentElement) if (e.id && used.has(e.id)) return true; return false; };
+    for (const el of els) { // 2. compute again and write
+      if (SVG_STYLE_SKIP.has(el.tagName.toUpperCase()) || el.namespaceURI !== 'http://www.w3.org/2000/svg' || inUsed(el)) continue;
+      const cs = getComputedStyle(el); const wrote = {};
+      const put = (k) => { const v = cs.getPropertyValue(k).replace(/url\(\s*["']?[^"')#]*#/g, 'url("#'); if (!v || el.style.getPropertyValue(k) !== '') return; if (k in SVG_NON_DEFAULT && v === SVG_NON_DEFAULT[k]) return; el.style.setProperty(k, v); wrote[k] = el.style.getPropertyValue(k); };
+      for (const k of SVG_PAINT_PROPS) put(k);
+      for (const k of Object.keys(SVG_NON_DEFAULT)) put(k);
+      if (SVG_TEXT_TAGS.has(el.tagName.toLowerCase())) for (const k of SVG_TEXT_PROPS) put(k);
+      if (Object.keys(wrote).length) { el.setAttribute('data-hf-svgst', JSON.stringify(wrote)); n++; }
+    }
+  }
+  return n;
+}
+
+// ---- box-shadow with a SPREAD ----------------------------------------------------------------------------------------------------------
+// The renderer reads only the first three lengths of a box-shadow (x, y, blur): the SPREAD is dropped, so `0 0 0 3000px #fff` (a full-frame
+// cut-out around a transparent window, mg:442ab610 "AI video script builder") or a ring `0 0 0 4px colour` is drawn as nothing. Each such shadow
+// is taken off the element and drawn by a ghost box placed right before it: same box, a `border` as wide as the spread (so the ring is hollow
+// like a real shadow, which never paints inside the border box), corner radii grown by the spread, the shadow offset applied, and the element's
+// own transform / opacity copied. A blurred shadow with a spread keeps its blur on the ghost (it also bleeds into the box, which only shows when
+// the element itself is see-through). Re-runnable: the shadow list is restored first and judged again.
+
+const splitShadows = (v) => { const out = []; let d = 0, cur = ''; for (const ch of String(v)) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && d === 0) { out.push(cur.trim()); cur = ''; } else cur += ch; } if (cur.trim()) out.push(cur.trim()); return out; };
+/** One computed box-shadow layer ("rgb(0, 0, 0) 0px 0px 0px 3000px" / "... inset") -> { color, x, y, blur, spread, inset } or null. */
+export function parseShadowLayer(layer) {
+  const inset = /\binset\b/i.test(layer);
+  const rest = layer.replace(/\binset\b/i, '').trim();
+  const cm = /(rgba?\([^)]*\)|hsla?\([^)]*\)|#[0-9a-f]{3,8})/i.exec(rest);
+  const color = cm ? cm[0] : 'rgba(0, 0, 0, 0.5)';
+  const nums = (cm ? rest.replace(cm[0], '') : rest).trim().split(/\s+/).filter(Boolean).map(parseFloat);
+  if (nums.length < 2 || nums.some((x) => Number.isNaN(x))) return null;
+  return { color, x: nums[0], y: nums[1], blur: nums[2] ?? 0, spread: nums[3] ?? 0, inset };
+}
+
+export function applyBoxShadowSpreadCompat(root, doc = typeof document !== 'undefined' ? document : null) {
+  if (!doc) return 0;
+  const els = [root, ...root.querySelectorAll('*')];
+  for (const el of els) { // 1. give back what an earlier pass changed, drop its ghosts
+    if (el.__hfSpread) { for (const g of el.__hfSpread.ghosts) g.remove(); if (el.style.boxShadow === el.__hfSpread.set) el.style.boxShadow = el.__hfSpread.orig; delete el.__hfSpread; }
+  }
+  let n = 0;
+  for (const el of els) {
+    if (el.hasAttribute && el.hasAttribute('data-hf-spread-ghost')) continue;
+    const cs = getComputedStyle(el);
+    if (!cs.boxShadow || cs.boxShadow === 'none') continue;
+    const layers = splitShadows(cs.boxShadow).map(parseShadowLayer);
+    if (!layers.some((l) => l && !l.inset && l.spread !== 0)) continue;
+    const parent = el.parentNode; if (!parent || !(el.offsetWidth > 0 && el.offsetHeight > 0)) continue;
+    const kept = []; const ghosts = [];
+    const radii = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'].map((k) => parseFloat(cs[k]) || 0);
+    const origin = cs.transformOrigin.split(' ').map(parseFloat);
+    for (let i = layers.length - 1; i >= 0; i--) { // CSS paints the first shadow on top: the last layer goes first (lowest)
+      const l = layers[i]; const raw = splitShadows(cs.boxShadow)[i];
+      if (!l || l.inset || l.spread === 0) { kept.unshift(raw); continue; }
+      const s = Math.max(-Math.min(el.offsetWidth, el.offsetHeight) / 2, Math.min(l.spread, 4000));
+      if (s < 0) { kept.unshift(raw); continue; } // a negative spread shrinks the shadow: left alone
+      const g = doc.createElement('div'); g.setAttribute('data-hf-spread-ghost', ''); g.setAttribute('aria-hidden', 'true');
+      Object.assign(g.style, {
+        position: 'absolute', boxSizing: 'content-box', pointerEvents: 'none', margin: '0', padding: '0', background: 'transparent',
+        left: `${el.offsetLeft + l.x - s}px`, top: `${el.offsetTop + l.y - s}px`, width: `${el.offsetWidth}px`, height: `${el.offsetHeight}px`,
+        border: `${s}px solid ${l.color}`, borderRadius: radii.map((r) => `${r + s}px`).join(' '),
+        opacity: cs.opacity, transform: cs.transform === 'none' ? '' : cs.transform,
+        transformOrigin: cs.transform === 'none' ? '' : `${(origin[0] || 0) + s - l.x}px ${(origin[1] || 0) + s - l.y}px`,
+        filter: l.blur > 0 ? `blur(${l.blur / 2}px)` : '',
+      });
+      ghosts.push(g);
+    }
+    for (const g of ghosts) parent.insertBefore(g, el);
+    const orig = el.style.boxShadow, set = kept.length ? kept.join(', ') : 'none';
+    el.style.boxShadow = set; el.__hfSpread = { ghosts, orig, set: el.style.boxShadow };
+    n += ghosts.length;
+  }
+  return n;
+}
+
+// ---- a swarm of small solid boxes (paper fibres, specks, grain) ---------------------------------------------------------------------------
+// The renderer pays about 4 ms per element and frame (it resets and restores the transform of every ancestor around each element it draws): a
+// "paper texture" built from 1050 little rotated, translucent divs (mg:2063446e "Paper Chapter Title", mg:5293af51 "Typewriter Chapter Title") took
+// 469 s and 547 s for 3 s of video (6 frames: 27 s; the same frames without the 1050 divs: 2 s). When a parent has at least SWARM_MIN direct children
+// that are plain absolutely positioned boxes (solid colour, no content, border, shadow or z-index), they are drawn ONCE into one canvas image
+// that replaces them (they get display none; the image sits where the first of them was). The picture is redrawn only when one of them changes.
+
+const SWARM_MIN = 150;
+const swarmSig = (kids) => { let h = 0; for (const k of kids) { const t = k.getAttribute('style') || ''; for (let i = 0; i < t.length; i++) h = (Math.imul(h, 31) + t.charCodeAt(i)) | 0; } return `${kids.length}:${h}`; };
+
+/** Replaces large swarms of simple boxes by one picture. Returns how many boxes are now drawn through a picture. */
+export function applySwarmCompat(root, doc = typeof document !== 'undefined' ? document : null, hooks = {}) {
+  if (!doc) return 0;
+  let n = 0;
+  for (const parent of [root, ...root.querySelectorAll('*')]) {
+    if (parent.children.length < SWARM_MIN || parent.tagName === 'svg') continue;
+    const ps = getComputedStyle(parent);
+    if (ps.position === 'static' || !(parent.offsetWidth > 0 && parent.offsetHeight > 0)) continue;
+    const prev = parent.querySelector(':scope > img[data-hf-swarm]');
+    const cand = [...parent.children].filter((k) => k !== prev && (k.hasAttribute('data-hf-swarm-kid') || (k.tagName === 'DIV' && k.childNodes.length === 0 && k.style.position === 'absolute' && k.style.display === '')));
+    if (cand.length < SWARM_MIN) continue;
+    for (const k of cand) { if (k.hasAttribute('data-hf-swarm-kid')) k.style.display = ''; }
+    const isPlain = (k) => { const cs = getComputedStyle(k); return cs.zIndex === 'auto' && cs.boxShadow === 'none' && cs.backgroundImage === 'none' && cs.filter === 'none' && cs.borderTopWidth === '0px' && cs.mixBlendMode === 'normal' && cs.maskImage === 'none'; };
+    const kids = cand.filter(isPlain);
+    for (const k of cand) if (!kids.includes(k)) k.removeAttribute('data-hf-swarm-kid');
+    // the picture takes the place of the first box: nothing that stays visible may sit between the first and the last of them
+    const order = [...parent.children]; const i0 = order.indexOf(kids[0]), i1 = order.indexOf(kids[kids.length - 1]);
+    const contiguous = kids.length >= SWARM_MIN && order.slice(i0, i1 + 1).every((c) => kids.includes(c) || c === prev);
+    if (!contiguous) { for (const k of kids) k.removeAttribute('data-hf-swarm-kid'); prev?.remove(); continue; }
+    const sig = swarmSig(kids); // the inline styles as the component wrote them (display is restored above, so it is not part of it)
+    const w = parent.offsetWidth, h = parent.offsetHeight;
+    const k = parent.getBoundingClientRect().width / w || 1;
+    let img = prev;
+    if (!img || img.dataset.sig !== sig) {
+      const c = doc.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); const g = c.getContext('2d'); if (!g) continue;
+      g.scale(k, k);
+      for (const el of kids) {
+        const cs = getComputedStyle(el); const bw = el.offsetWidth, bh = el.offsetHeight; if (!bw || !bh) continue;
+        const o = cs.transformOrigin.split(' ').map(parseFloat);
+        g.save(); g.globalAlpha = parseFloat(cs.opacity); g.translate(el.offsetLeft + (o[0] || 0), el.offsetTop + (o[1] || 0));
+        if (cs.transform !== 'none') g.transform(...(() => { const m = new globalThis.DOMMatrix(cs.transform); return [m.a, m.b, m.c, m.d, m.e, m.f]; })());
+        g.translate(-(o[0] || 0), -(o[1] || 0)); g.fillStyle = cs.backgroundColor;
+        const br = cs.borderTopLeftRadius; const r = br.endsWith('%') ? (parseFloat(br) / 100) * Math.min(bw, bh) : parseFloat(br) || 0;
+        g.beginPath(); if (r > 0 && g.roundRect) g.roundRect(0, 0, bw, bh, Math.min(r, bw / 2, bh / 2)); else g.rect(0, 0, bw, bh); g.fill(); g.restore();
+      }
+      if (!img) { img = doc.createElement('img'); img.setAttribute('data-hf-swarm', ''); img.setAttribute('data-hf-layer', ''); img.alt = ''; img.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;max-width:none'; parent.insertBefore(img, kids[0]); }
+      img.style.width = `${w}px`; img.style.height = `${h}px`; img.dataset.sig = sig; img.src = c.toDataURL('image/png');
+      if (hooks?.begin && img.decode) { const hd = hooks.begin(); img.decode().catch(() => {}).finally(() => hooks.end?.(hd)); } // hold the frame until the picture is decoded
+    }
+    for (const el of kids) { el.setAttribute('data-hf-swarm-kid', ''); el.style.display = 'none'; }
+    n += kids.length;
+  }
+  return n;
+}
+
+// ---- <foreignObject> inside an inline <svg> ---------------------------------------------------------------------------------------------
+// The renderer draws an inline <svg> by serialising it into an image; with a <foreignObject> in it the canvas is TAINTED in the export Chromium
+// ("VideoFrames can't be created from tainted sources", mg:c8675840 "Dial Chapter Card": emoji nodes in foreignObjects; removing only the
+// foreignObjects made it export). So each foreignObject is taken out of the svg and its HTML content is drawn by an HTML overlay laid over the
+// svg (same offset, the viewBox scale applied, opacity kept). Render-only; the preview keeps the real foreignObject. Limits: the overlay is
+// painted above ALL the svg's shapes (z order between a foreignObject and a later shape is lost), a `transform` on the foreignObject is ignored.
+
+/** viewBox of an svg as { x, y, w, h } (falls back to its width/height attributes). */
+function svgViewBox(svg) {
+  const vb = svg.viewBox && svg.viewBox.baseVal;
+  if (vb && vb.width > 0 && vb.height > 0) return { x: vb.x, y: vb.y, w: vb.width, h: vb.height };
+  const w = parseFloat(svg.getAttribute('width')) || svg.clientWidth || 0;
+  const h = parseFloat(svg.getAttribute('height')) || svg.clientHeight || 0;
+  return { x: 0, y: 0, w, h };
+}
+
+/**
+ * Moves the HTML of every <foreignObject> below `root` out of its (top-level) <svg> into an overlay element placed right after the svg.
+ * Re-runnable every frame: the geometry and opacity are re-read from the (detached) foreignObject, which the component keeps updating.
+ * Returns how many foreignObjects are mirrored.
+ */
+export function applyForeignObjectCompat(root, doc = typeof document !== 'undefined' ? document : null) {
+  if (!root || !doc) return 0;
+  let n = 0;
+  for (const svg of root.querySelectorAll('svg')) {
+    if (svg.parentElement && svg.parentElement.closest('svg')) continue; // only top-level svgs
+    const st = svg.__hfFo;
+    const fresh = st ? [] : [...svg.querySelectorAll('foreignObject')];
+    if (!st && !fresh.length) continue;
+    const state = st || (svg.__hfFo = { overlay: doc.createElement('div'), inner: doc.createElement('div'), items: [] });
+    if (!st) {
+      state.overlay.setAttribute('data-hf-fo', '');
+      Object.assign(state.overlay.style, { position: 'absolute', margin: '0', padding: '0', pointerEvents: 'none' });
+      Object.assign(state.inner.style, { position: 'absolute', left: '0px', top: '0px', transformOrigin: '0 0' });
+      state.overlay.appendChild(state.inner);
+    }
+    if (!state.overlay.isConnected && svg.parentNode) svg.parentNode.insertBefore(state.overlay, svg.nextSibling);
+    for (const fo of svg.querySelectorAll('foreignObject')) {
+      const box = doc.createElement('div'); box.style.position = 'absolute'; state.inner.appendChild(box);
+      state.items.push({ fo, box });
+      fo.parentNode.removeChild(fo); // a foreignObject in the serialised svg taints the canvas: the box takes its place
+    }
+    const vb = svgViewBox(svg);
+    const cw = svg.clientWidth || vb.w, ch = svg.clientHeight || vb.h;
+    const cs = getComputedStyle(svg);
+    Object.assign(state.overlay.style, { left: `${svg.offsetLeft}px`, top: `${svg.offsetTop}px`, width: `${cw}px`, height: `${ch}px`, overflow: cs.overflow === 'visible' ? 'visible' : 'hidden', zIndex: cs.zIndex === 'auto' ? '' : cs.zIndex });
+    Object.assign(state.inner.style, { width: `${vb.w}px`, height: `${vb.h}px`, transform: vb.w && vb.h ? `scale(${cw / vb.w}, ${ch / vb.h})` : 'none' });
+    for (const { fo, box } of state.items) {
+      while (fo.firstChild) box.appendChild(fo.firstChild); // content a component (re)inserts into the detached foreignObject
+      const num = (a) => parseFloat(fo.getAttribute(a)) || 0;
+      const op = fo.getAttribute('opacity') ?? fo.style.opacity;
+      Object.assign(box.style, { left: `${num('x') - vb.x}px`, top: `${num('y') - vb.y}px`, width: `${num('width')}px`, height: `${num('height')}px`, opacity: op === null || op === '' ? '' : String(op) });
+      n++;
+    }
+  }
+  return n;
+}
+
 // ---- visibility: hidden ----------------------------------------------------------------------------------------------------------------
 // The renderer paints `visibility: hidden` elements (typewriter text that reserves its final width, hidden measuring copies...). An element
-// that is hidden but whose parent is not is made fully transparent instead (opacity keeps the layout, like visibility does); children that
-// set `visibility: visible` again inside it are rare and keep working because they are only skipped when they are hidden themselves.
+// that is hidden but whose parent is not is made fully transparent instead (opacity keeps the layout, like visibility does).
+//
+// Slice final5: the first version ALSO wrote `visibility: visible` and, when run again, wrote the old inline `visibility` value back. A React
+// component that flips `visibility` per frame (mg:17a91a44 "Type emphasis animation": each word is `visible` from its frame on) never writes an
+// unchanged prop again, so the stale `hidden` that the compat restored stayed on the DOM for good: after the first frame every word was hidden
+// and the export was blank. Now only `opacity` is touched (never `visibility`), and the old opacity is only put back while the element still
+// carries our own `0` (if the component wrote a new opacity in the meantime it is kept).
 
 /**
  * Makes every `visibility: hidden` subtree root below `root` transparent. Re-runnable: an element changed earlier is first given its own inline
- * values back, then judged again, so it is only kept transparent while it would still be hidden. Returns how many elements are transparent now.
+ * opacity back, then judged again, so it is only kept transparent while it would still be hidden. Returns how many elements are transparent now.
  */
 export function applyVisibilityCompat(root) {
   const els = [...root.querySelectorAll('*')];
   for (const el of els) {
     if (!el.hasAttribute('data-hf-vis')) continue;
-    const [o, v] = el.getAttribute('data-hf-vis').split('|'); el.style.opacity = o; el.style.visibility = v; el.removeAttribute('data-hf-vis');
+    const o = el.getAttribute('data-hf-vis');
+    if (el.style.opacity === '0') el.style.opacity = o; // still ours: give the component's own value back
+    el.removeAttribute('data-hf-vis');
   }
   let n = 0;
   for (const el of els) {
@@ -678,7 +933,7 @@ export function applyVisibilityCompat(root) {
     if (!own) continue;
     const parent = el.parentElement;
     if (parent && parent.hasAttribute('data-hf-vis')) continue; // inside one we already made transparent
-    el.setAttribute('data-hf-vis', `${el.style.opacity}|${el.style.visibility}`); el.style.visibility = 'visible'; el.style.opacity = '0'; n++;
+    el.setAttribute('data-hf-vis', el.style.opacity); el.style.opacity = '0'; n++;
   }
   return n;
 }
