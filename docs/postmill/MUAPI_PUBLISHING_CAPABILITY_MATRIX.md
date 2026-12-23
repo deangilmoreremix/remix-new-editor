@@ -10,7 +10,7 @@ Basis: what the **existing SmartVideo code** exposes today. "Exposed" means a fu
 | Instagram publish (`instagram-publish`) | exposed | exposed | no |
 | TikTok publish (`tiktok-publish`) | exposed | exposed | no |
 | Facebook publish (`facebook-publish`) | exposed | exposed | no |
-| LinkedIn / Pinterest / Threads / X publish | **not exposed** (listed as dashboard-connected only) | exposed (`linkedin-publish`, `pinterest-publish`, `threads-publish`, `x-publish`) | no |
+| LinkedIn / Pinterest / Threads / X publish | exposed (`linkedin-publish`, `pinterest-publish`, `threads-publish`, `x-publish`) in the personalization library `src/features/personalization/lib/muapi.js` (`publishToLinkedIn`, `publishToPinterest`, `publishToThreads` and the X wrapper), used by the publish modal, whose `PLATFORM_ORDER` lists all eight. The legacy `src/lib/socialPublishing.js` still wraps only YouTube, Instagram, TikTok and Facebook. *Corrected 2026-12-23: this row previously said "not exposed", which the PUB-01 audit found wrong.* | exposed (`linkedin-publish`, `pinterest-publish`, `threads-publish`, `x-publish`) | no |
 | Connect account by OAuth URL (`social/<platform>/connect-url`) | exposed for the four platforms above | exposed; list of platforms without connect URL in `SOCIAL_CONNECT_UNAVAILABLE` (linkedin, pinterest, threads, x) | no |
 | List connected accounts (`social/ext/accounts?external_user_id=`) | exposed | exposed | no |
 | Disconnect account (`social/ext/accounts/<id>`) | exposed | exposed | no |
