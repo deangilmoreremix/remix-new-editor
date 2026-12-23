@@ -59,3 +59,7 @@ Still not ported or still skipped:
 - Server pieces (slice 3): `profileGate.test.js`, `conversionPath.test.js`, the server-slug test in enhancePublishing, the tracker / `cleanBrowserEvent` / page CSP parts of embeddedVideos.
 - discoveryModes worker-parser test (remix `structured_facts.py` has no `"method": "json-ld"`); experiments `sanitizeConfig` test (remix `sanitizeConfig` has no `experiments`); embed cues test (remix interactive layer drives a `<video>` element).
 - OHB `PackagesCard`, calculator, proposal blocks, `useImageIndex` registry, LogoVariants / AssetChecks panels, and the React review components (the review is a vanilla DOM rewrite with the same rules).
+
+## Privacy follow-up: saved business profile no longer public
+
+`supabase/migrations/20261223110000_landing_pages_private_profile.sql` (NOT APPLIED) moves `config.businessProfile` and `config.imports` into the owner-only table `landing_page_private` on every save and backfills existing pages. `src/lib/landingPages/client.js` (`withPrivateData`) puts them back for the owner's own reads, so the editor is unchanged. Tested against a throwaway local Postgres 16 with stand-in roles (insert, update that omits the keys, explicit null, other user, anon); not run against the live project. Rollback steps are in the migration header.

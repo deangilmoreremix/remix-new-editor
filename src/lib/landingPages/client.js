@@ -34,6 +34,30 @@ const fail = (error, fallback) => {
 
 const PAGE_COLUMNS = 'id, title, video_url, poster_url, duration, source, config, published, view_count, created_at, updated_at, go_live_at, expires_at, expired_message, expired_redirect_url';
 
+
+// ---------------------------------------------------------------- private page data
+// supabase/migrations/20261223110000_landing_pages_private_profile.sql moves config.businessProfile and config.imports out of the
+// public page row into landing_page_private (owner-only). The owner's own reads put them back so the editor sees one config.
+// Without that migration the keys are still in config and a failed read of the table changes nothing.
+const PRIVATE_KEYS = ['businessProfile', 'imports'];
+
+/** Owner reads: merge each page's private keys back into its config. Rows pass through unchanged when none are stored. */
+export async function withPrivateData(client, rows) {
+  const list = Array.isArray(rows) ? rows : (rows ? [rows] : []);
+  const ids = list.map((r) => r?.id).filter(Boolean);
+  if (!ids.length) return rows;
+  const { data, error } = await client.from('landing_page_private').select('page_id, data').in('page_id', ids);
+  if (error || !Array.isArray(data) || !data.length) return rows; // table absent (migration not applied) or nothing stored
+  const byId = new Map(data.map((d) => [d.page_id, d.data || {}]));
+  const merge = (r) => {
+    const priv = byId.get(r?.id);
+    if (!priv) return r;
+    const add = Object.fromEntries(PRIVATE_KEYS.filter((k) => priv[k] !== undefined).map((k) => [k, priv[k]]));
+    return { ...r, config: { ...(r.config || {}), ...add } };
+  };
+  return Array.isArray(rows) ? rows.map(merge) : merge(rows);
+}
+
 // ------------------------------------------------------------------ owner API
 
 export async function createPage(client, { title, videoUrl, posterUrl = null, duration = null, source = {}, config }, { linkVideo = true } = {}) {
@@ -52,7 +76,7 @@ export async function createPage(client, { title, videoUrl, posterUrl = null, du
   };
   const { data, error } = await client.from('landing_pages').insert(row).select(PAGE_COLUMNS).single();
   fail(error, 'Could not create the page');
-  return data;
+  return withPrivateData(client, data);
 }
 
 export async function updatePage(client, id, patch = {}) {
@@ -75,8 +99,9 @@ export async function updatePage(client, id, patch = {}) {
     const bad = validateWindow({ goLiveAt: row.go_live_at, expiresAt: row.expires_at });
     if (bad) throw new Error(bad);
   }
-  const { data, error } = await client.from('landing_pages').update(row).eq('id', id).select(PAGE_COLUMNS).single();
+  let { data, error } = await client.from('landing_pages').update(row).eq('id', id).select(PAGE_COLUMNS).single();
   fail(error, 'Could not save the page');
+  data = await withPrivateData(client, data);
   // The page's video record follows the page: published and hidden with it, and refreshed when the page's video is replaced.
   // Done here, not in the callers, so the editor's own Save / Publish buttons are covered too.
   if ('published' in patch) await mirrorPublished(client, data, data.published);
@@ -104,7 +129,7 @@ export async function listPages(client, ownerId) {
   const { data, error } = await client.from('landing_pages').select(PAGE_COLUMNS).eq('clerk_user_id', ownerId)
     .order('updated_at', { ascending: false });
   fail(error, 'Could not load your pages');
-  return Array.isArray(data) ? data : [];
+  return Array.isArray(data) ? withPrivateData(client, data) : [];
 }
 
 export async function deletePage(client, id) {
