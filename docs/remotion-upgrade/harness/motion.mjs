@@ -76,6 +76,32 @@ if (which === 'matrix' || which === 'all') {
     save()
   }
 }
+if (which === 'image' || which === 'all') {
+  // Image layer (logo): every animation id, stills at first / entrance / settled / exit, preview vs export, picture present vs hidden.
+  for (const id of [...OLD, ...NEW]) {
+    const row = { id, kind: 'image', frames: {} }
+    for (const [name, frame] of Object.entries(FRAMES)) {
+      row.frames[name] = await measure({ kind: 'logo', layer: { animation: id, endFrame: END }, frame }, `i-${id}-${name}`)
+    }
+    results.push(row)
+    const s = row.frames.settled
+    console.log('image', id.padEnd(12), 'first', row.frames.first.preview?.n ?? 0, '/', row.frames.first.export?.n ?? 0, 'settled', JSON.stringify(s.preview && [s.preview.l, s.preview.r, s.preview.t, s.preview.b]), JSON.stringify(s.export && [s.export.l, s.export.r, s.export.t, s.export.b]))
+    save()
+  }
+}
+if (which === 'captions' || which === 'all') {
+  const CF = { first: 0, entrance: 8, settled: 60, exit: 148 }
+  for (const id of ['highlight', 'karaoke', 'pop', 'bounce', 'scale', 'glow', 'box']) {
+    const row = { id, kind: 'caption', frames: {} }
+    for (const [name, frame] of Object.entries(CF)) {
+      row.frames[name] = await measure({ caption: { animation: id }, frame }, `c-${id}-${name}`)
+    }
+    results.push(row)
+    const s = row.frames.settled
+    console.log('caption', id.padEnd(10), 'first', row.frames.first.preview?.n ?? 0, '/', row.frames.first.export?.n ?? 0, 'settled', JSON.stringify(s.preview && [s.preview.l, s.preview.r, s.preview.t, s.preview.b]), JSON.stringify(s.export && [s.export.l, s.export.r, s.export.t, s.export.b]))
+    save()
+  }
+}
 if (which === 'options' || which === 'all') {
   const cases = []
   for (const [tname, text] of Object.entries(TEXTS)) {

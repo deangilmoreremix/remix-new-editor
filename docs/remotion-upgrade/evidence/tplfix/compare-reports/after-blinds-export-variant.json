@@ -1,0 +1,121 @@
+[
+ {
+  "id": "rve-blinds-transition",
+  "aspect": "16:9",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 4,
+    "diffPx": 7530,
+    "diffPct": 0.36,
+    "previewBright": 1536472,
+    "exportBright": 1537406
+   },
+   {
+    "frame": 11,
+    "diffPx": 7530,
+    "diffPct": 0.36,
+    "previewBright": 1536472,
+    "exportBright": 1537406
+   },
+   {
+    "frame": 19,
+    "diffPx": 7530,
+    "diffPct": 0.36,
+    "previewBright": 1538789,
+    "exportBright": 1539639
+   },
+   {
+    "frame": 26,
+    "diffPx": 11070,
+    "diffPct": 0.53,
+    "previewBright": 1537317,
+    "exportBright": 1538783
+   },
+   {
+    "frame": 34,
+    "diffPx": 13547,
+    "diffPct": 0.65,
+    "previewBright": 1501615,
+    "exportBright": 1504221
+   },
+   {
+    "frame": 41,
+    "diffPx": 13162,
+    "diffPct": 0.63,
+    "previewBright": 1445785,
+    "exportBright": 1447557
+   },
+   {
+    "frame": 49,
+    "diffPx": 52762,
+    "diffPct": 2.54,
+    "previewBright": 1439791,
+    "exportBright": 1441342
+   },
+   {
+    "frame": 56,
+    "diffPx": 39646,
+    "diffPct": 1.91,
+    "previewBright": 1547186,
+    "exportBright": 1559098
+   },
+   {
+    "frame": 64,
+    "diffPx": 5760,
+    "diffPct": 0.28,
+    "previewBright": 1669630,
+    "exportBright": 1671715
+   },
+   {
+    "frame": 71,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   },
+   {
+    "frame": 79,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   },
+   {
+    "frame": 86,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   },
+   {
+    "frame": 94,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   },
+   {
+    "frame": 101,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   },
+   {
+    "frame": 109,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   },
+   {
+    "frame": 116,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   }
+  ]
+ }
+]

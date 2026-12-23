@@ -86,6 +86,8 @@ export type SpotlightRevealProps = {
   durationInFrames?: number;
   /** Colour painted outside the spotlight (overlay use). Upstream: none. */
   outsideColor?: string;
+  /** ADDED (export only): replaces the sized radial-gradient layer by a style the web renderer can draw. Default: the upstream gradient. */
+  outsideStyle?: (circle: { radiusPx: number; width: number; height: number }) => React.CSSProperties;
   /** Render slot: replaces the bars + title + subtitle when provided. */
   content?: React.ReactNode;
 };
@@ -132,6 +134,7 @@ export const SpotlightReveal: React.FC<SpotlightRevealProps> = ({
   glowRgb = defaultSpotlightRevealProps.glowRgb,
   durationInFrames: durationOverride,
   outsideColor,
+  outsideStyle,
   content,
 }) => {
   const frame = useCurrentFrame();
@@ -237,6 +240,7 @@ export const SpotlightReveal: React.FC<SpotlightRevealProps> = ({
             inset: 0,
             background: `radial-gradient(circle ${Math.max(1, radiusPx)}px at 50% 50%, transparent ${Math.max(0, radiusPx - 1)}px, ${outsideColor} ${Math.max(0, radiusPx)}px)`,
             pointerEvents: "none",
+            ...(outsideStyle ? outsideStyle({ radiusPx, width: config.width, height: config.height }) : null),
           }}
         />
       )}

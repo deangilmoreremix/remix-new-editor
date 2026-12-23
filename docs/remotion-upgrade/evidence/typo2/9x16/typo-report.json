@@ -1,0 +1,2833 @@
+[
+ {
+  "id": "base",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": null,
+  "lines": [
+   {
+    "left": 214.06448364257812,
+    "top": 573.9965057373047,
+    "right": 865.9355163574219,
+    "bottom": 783.9952239990234,
+    "text": "Reliable",
+    "rowTop": 585.9964599609375,
+    "rowBottom": 772.8234329223633
+   },
+   {
+    "left": 208.28327178955078,
+    "top": 760.8234786987305,
+    "right": 871.7167282104492,
+    "bottom": 970.8221969604492,
+    "text": "comfort",
+    "rowTop": 772.8234329223633,
+    "rowBottom": 959.6504058837891
+   },
+   {
+    "left": 167.62726593017578,
+    "top": 947.6504516601562,
+    "right": 912.3727340698242,
+    "bottom": 1157.649169921875,
+    "text": "for every",
+    "rowTop": 959.6504058837891,
+    "rowBottom": 1146.4773788452148
+   },
+   {
+    "left": 306.25141525268555,
+    "top": 1134.4774932861328,
+    "right": 773.7485504150391,
+    "bottom": 1344.4762115478516,
+    "text": "home",
+    "rowTop": 1146.4773788452148,
+    "rowBottom": 1333.3043518066406
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 54,
+   "topPx": 586,
+   "widthPx": 972,
+   "heightPx": 747,
+   "fontSizePx": 173,
+   "lineCount": 4,
+   "lines": [
+    "Reliable",
+    "comfort",
+    "for every",
+    "home"
+   ],
+   "lineWidthsPx": [
+    651.875,
+    663.4375,
+    744.75,
+    467.5
+   ],
+   "lineHeightPx": 186.84,
+   "inkWidthPx": 745
+  },
+  "fontSize": 173,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "ls-short-base",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": null,
+  "lines": [
+   {
+    "left": 349.29804611206055,
+    "top": 174.99893760681152,
+    "right": 731.7019500732422,
+    "bottom": 290.9982376098633,
+    "text": "Comfort",
+    "rowTop": 181.99889373779297,
+    "rowBottom": 285.6701259613037
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 345,
+   "topPx": 182,
+   "widthPx": 391,
+   "heightPx": 104,
+   "fontSizePx": 96,
+   "lineCount": 1,
+   "lines": [
+    "Comfort"
+   ],
+   "lineWidthsPx": [
+    382.40625
+   ],
+   "lineHeightPx": 103.68,
+   "inkWidthPx": 383
+  },
+  "fontSize": 96,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "ls-short-neg",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "letterSpacing": -0.04
+  },
+  "lines": [
+   {
+    "left": 362.24327087402344,
+    "top": 174.99893760681152,
+    "right": 717.7567291259766,
+    "bottom": 290.9982376098633,
+    "text": "Comfort",
+    "rowTop": 181.99889373779297,
+    "rowBottom": 285.6701259613037
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 348,
+   "topPx": 182,
+   "widthPx": 384,
+   "heightPx": 104,
+   "fontSizePx": 96,
+   "lineCount": 1,
+   "lines": [
+    "Comfort"
+   ],
+   "lineWidthsPx": [
+    355.515625
+   ],
+   "lineHeightPx": 103.68,
+   "inkWidthPx": 356
+  },
+  "fontSize": 96,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "ls-pos",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "letterSpacing": 0.15
+  },
+  "lines": [
+   {
+    "left": 110.26824760437012,
+    "top": 573.9965057373047,
+    "right": 969.7317180633545,
+    "bottom": 783.9952239990234,
+    "text": "Reliable",
+    "rowTop": 585.9964599609375,
+    "rowBottom": 772.8234329223633
+   },
+   {
+    "left": 117.45570087432861,
+    "top": 760.8234786987305,
+    "right": 962.528660774231,
+    "bottom": 970.8221969604492,
+    "text": "comfort",
+    "rowTop": 772.8234329223633,
+    "rowBottom": 959.6504058837891
+   },
+   {
+    "left": 382.5165824890137,
+    "top": 947.6504516601562,
+    "right": 697.4834518432617,
+    "bottom": 1157.649169921875,
+    "text": "for",
+    "rowTop": 959.6504058837891,
+    "rowBottom": 1146.4773788452148
+   },
+   {
+    "left": 238.5018367767334,
+    "top": 1134.4774932861328,
+    "right": 841.4981288909912,
+    "bottom": 1344.4762115478516,
+    "text": "every",
+    "rowTop": 1146.4773788452148,
+    "rowBottom": 1333.3043518066406
+   },
+   {
+    "left": 254.34549522399902,
+    "top": 1321.3043975830078,
+    "right": 825.6388835906982,
+    "bottom": 1531.3031158447266,
+    "text": "home",
+    "rowTop": 1333.3043518066406,
+    "rowBottom": 1520.1313934326172
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 54,
+   "topPx": 586,
+   "widthPx": 972,
+   "heightPx": 934,
+   "fontSizePx": 173,
+   "lineCount": 5,
+   "lines": [
+    "Reliable",
+    "comfort",
+    "for",
+    "every",
+    "home"
+   ],
+   "lineWidthsPx": [
+    859.46875,
+    845.078125,
+    314.96875,
+    603,
+    571.296875
+   ],
+   "lineHeightPx": 186.84,
+   "inkWidthPx": 860
+  },
+  "fontSize": 173,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "ls-neg",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "letterSpacing": -0.04
+  },
+  "lines": [
+   {
+    "left": 241.7361946105957,
+    "top": 573.9965057373047,
+    "right": 838.248218536377,
+    "bottom": 783.9952239990234,
+    "text": "Reliable",
+    "rowTop": 585.9964599609375,
+    "rowBottom": 772.8234329223633
+   },
+   {
+    "left": 110.58074855804443,
+    "top": 760.8234786987305,
+    "right": 969.4036474227905,
+    "bottom": 970.8221969604492,
+    "text": "comfort for",
+    "rowTop": 772.8234329223633,
+    "rowBottom": 959.6504058837891
+   },
+   {
+    "left": 87.03401756286621,
+    "top": 947.6504516601562,
+    "right": 992.9659481048584,
+    "bottom": 1157.649169921875,
+    "text": "every home",
+    "rowTop": 959.6504058837891,
+    "rowBottom": 1146.4773788452148
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 54,
+   "topPx": 586,
+   "widthPx": 972,
+   "heightPx": 561,
+   "fontSizePx": 173,
+   "lineCount": 3,
+   "lines": [
+    "Reliable",
+    "comfort for",
+    "every home"
+   ],
+   "lineWidthsPx": [
+    596.515625,
+    858.796875,
+    905.921875
+   ],
+   "lineHeightPx": 186.84,
+   "inkWidthPx": 906
+  },
+  "fontSize": 173,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "outline",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "outline": {
+    "color": "#ff0000",
+    "width": 0.06
+   }
+  },
+  "lines": [
+   {
+    "left": 214.06448364257812,
+    "top": 573.9965057373047,
+    "right": 865.9355163574219,
+    "bottom": 783.9952239990234,
+    "text": "Reliable",
+    "rowTop": 585.9964599609375,
+    "rowBottom": 772.8234329223633
+   },
+   {
+    "left": 208.28327178955078,
+    "top": 760.8234786987305,
+    "right": 871.7167282104492,
+    "bottom": 970.8221969604492,
+    "text": "comfort",
+    "rowTop": 772.8234329223633,
+    "rowBottom": 959.6504058837891
+   },
+   {
+    "left": 167.62726593017578,
+    "top": 947.6504516601562,
+    "right": 912.3727340698242,
+    "bottom": 1157.649169921875,
+    "text": "for every",
+    "rowTop": 959.6504058837891,
+    "rowBottom": 1146.4773788452148
+   },
+   {
+    "left": 306.25141525268555,
+    "top": 1134.4774932861328,
+    "right": 773.7485504150391,
+    "bottom": 1344.4762115478516,
+    "text": "home",
+    "rowTop": 1146.4773788452148,
+    "rowBottom": 1333.3043518066406
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 54,
+   "topPx": 586,
+   "widthPx": 972,
+   "heightPx": 747,
+   "fontSizePx": 173,
+   "lineCount": 4,
+   "lines": [
+    "Reliable",
+    "comfort",
+    "for every",
+    "home"
+   ],
+   "lineWidthsPx": [
+    651.875,
+    663.4375,
+    744.75,
+    467.5
+   ],
+   "lineHeightPx": 186.84,
+   "inkWidthPx": 745
+  },
+  "fontSize": 173,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "shadow",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "shadow": {
+    "color": "#00ff00",
+    "distance": 0.12,
+    "softness": 0
+   }
+  },
+  "lines": [
+   {
+    "left": 214.06448364257812,
+    "top": 93.99942684173584,
+    "right": 865.9355163574219,
+    "bottom": 303.9981451034546,
+    "text": "Reliable",
+    "rowTop": 105.99935531616211,
+    "rowBottom": 292.8263282775879
+   },
+   {
+    "left": 208.28327178955078,
+    "top": 280.82640838623047,
+    "right": 871.7167282104492,
+    "bottom": 490.8251266479492,
+    "text": "comfort",
+    "rowTop": 292.8263282775879,
+    "rowBottom": 479.65333557128906
+   },
+   {
+    "left": 167.62726593017578,
+    "top": 467.65341567993164,
+    "right": 912.3727340698242,
+    "bottom": 677.652099609375,
+    "text": "for every",
+    "rowTop": 479.65333557128906,
+    "rowBottom": 666.4803085327148
+   },
+   {
+    "left": 306.25141525268555,
+    "top": 654.480354309082,
+    "right": 773.7485504150391,
+    "bottom": 864.4790725708008,
+    "text": "home",
+    "rowTop": 666.4803085327148,
+    "rowBottom": 853.3072814941406
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 54,
+   "topPx": 106,
+   "widthPx": 972,
+   "heightPx": 747,
+   "fontSizePx": 173,
+   "lineCount": 4,
+   "lines": [
+    "Reliable",
+    "comfort",
+    "for every",
+    "home"
+   ],
+   "lineWidthsPx": [
+    651.875,
+    663.4375,
+    744.75,
+    467.5
+   ],
+   "lineHeightPx": 186.84,
+   "inkWidthPx": 745
+  },
+  "fontSize": 173,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "bg-single",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "background": {
+    "color": "#0000ff",
+    "opacity": 1,
+    "padding": 0.4,
+    "radius": 0.35
+   }
+  },
+  "lines": [
+   {
+    "left": 214.06448364257812,
+    "top": 573.9965057373047,
+    "right": 865.9355163574219,
+    "bottom": 783.9952239990234,
+    "text": "Reliable",
+    "rowTop": 585.9964599609375,
+    "rowBottom": 772.8234329223633
+   },
+   {
+    "left": 208.28327178955078,
+    "top": 760.8234786987305,
+    "right": 871.7167282104492,
+    "bottom": 970.8221969604492,
+    "text": "comfort",
+    "rowTop": 772.8234329223633,
+    "rowBottom": 959.6504058837891
+   },
+   {
+    "left": 167.62726593017578,
+    "top": 947.6504516601562,
+    "right": 912.3727340698242,
+    "bottom": 1157.649169921875,
+    "text": "for every",
+    "rowTop": 959.6504058837891,
+    "rowBottom": 1146.4773788452148
+   },
+   {
+    "left": 306.25141525268555,
+    "top": 1134.4774932861328,
+    "right": 773.7485504150391,
+    "bottom": 1344.4762115478516,
+    "text": "home",
+    "rowTop": 1146.4773788452148,
+    "rowBottom": 1333.3043518066406
+   }
+  ],
+  "bg": {
+   "left": 98.29987049102783,
+   "top": 544.4810485839844,
+   "right": 981.4344835281372,
+   "bottom": 1374.8665924072266
+  },
+  "box": {
+   "leftPx": 54,
+   "topPx": 586,
+   "widthPx": 972,
+   "heightPx": 747,
+   "fontSizePx": 173,
+   "lineCount": 4,
+   "lines": [
+    "Reliable",
+    "comfort",
+    "for every",
+    "home"
+   ],
+   "lineWidthsPx": [
+    651.875,
+    663.4375,
+    744.75,
+    467.5
+   ],
+   "lineHeightPx": 186.84,
+   "inkWidthPx": 745
+  },
+  "fontSize": 173,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "bg-multi",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "background": {
+    "color": "#0000ff",
+    "opacity": 1,
+    "padding": 0.4,
+    "radius": 0.35
+   }
+  },
+  "lines": [
+   {
+    "left": 300.01708602905273,
+    "top": 598.9963760375977,
+    "right": 779.9672927856445,
+    "bottom": 752.9953765869141,
+    "text": "Reliable",
+    "rowTop": 607.9963073730469,
+    "rowBottom": 745.557975769043
+   },
+   {
+    "left": 195.81459617614746,
+    "top": 736.5580444335938,
+    "right": 884.1853694915771,
+    "bottom": 890.5570449829102,
+    "text": "comfort for",
+    "rowTop": 745.557975769043,
+    "rowBottom": 883.1196441650391
+   },
+   {
+    "left": 181.01781463623047,
+    "top": 874.1196441650391,
+    "right": 898.9821853637695,
+    "bottom": 1028.1187133789062,
+    "text": "every home",
+    "rowTop": 883.1196441650391,
+    "rowBottom": 1020.6813125610352
+   },
+   {
+    "left": 238.39247131347656,
+    "top": 1011.6813125610352,
+    "right": 841.6075286865234,
+    "bottom": 1165.6804504394531,
+    "text": "and every",
+    "rowTop": 1020.6813125610352,
+    "rowBottom": 1158.2429809570312
+   },
+   {
+    "left": 130.64312267303467,
+    "top": 1149.2429809570312,
+    "right": 949.3569288253784,
+    "bottom": 1303.2420501708984,
+    "text": "season of the",
+    "rowTop": 1158.2429809570312,
+    "rowBottom": 1295.8045806884766
+   },
+   {
+    "left": 113.29947853088379,
+    "top": 1286.8047180175781,
+    "right": 966.7005558013916,
+    "bottom": 1440.8037872314453,
+    "text": "year, installed",
+    "rowTop": 1295.8045806884766,
+    "rowBottom": 1433.3663177490234
+   },
+   {
+    "left": 192.1271209716797,
+    "top": 1424.3663177490234,
+    "right": 887.857292175293,
+    "bottom": 1578.3653869628906,
+    "text": "by certified",
+    "rowTop": 1433.3663177490234,
+    "rowBottom": 1570.9279174804688
+   },
+   {
+    "left": 394.8602714538574,
+    "top": 1561.9279174804688,
+    "right": 685.139762878418,
+    "bottom": 1715.926986694336,
+    "text": "local",
+    "rowTop": 1570.9279174804688,
+    "rowBottom": 1708.4896545410156
+   },
+   {
+    "left": 184.81467247009277,
+    "top": 1699.4896545410156,
+    "right": 895.1697063446045,
+    "bottom": 1853.4887237548828,
+    "text": "technicians",
+    "rowTop": 1708.4896545410156,
+    "rowBottom": 1846.051254272461
+   }
+  ],
+  "bg": {
+   "left": 65.04977416992188,
+   "top": 577.4379730224609,
+   "right": 1014.8408432006836,
+   "bottom": 1876.687728881836
+  },
+  "box": {
+   "leftPx": 54,
+   "topPx": 608,
+   "widthPx": 972,
+   "heightPx": 1238,
+   "fontSizePx": 127.38,
+   "lineCount": 9,
+   "lines": [
+    "Reliable",
+    "comfort for",
+    "every home",
+    "and every",
+    "season of the",
+    "year, installed",
+    "by certified",
+    "local",
+    "technicians"
+   ],
+   "lineWidthsPx": [
+    479.953125,
+    688.359375,
+    717.953125,
+    603.203125,
+    818.6875,
+    847.90625,
+    695.71875,
+    290.28125,
+    710.359375
+   ],
+   "lineHeightPx": 137.5704,
+   "inkWidthPx": 848
+  },
+  "fontSize": 127.38,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "bg-multi-left",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "background": {
+    "color": "#0000ff",
+    "opacity": 1,
+    "padding": 0.4,
+    "radius": 0.35
+   }
+  },
+  "lines": [
+   {
+    "left": 54.002965450286865,
+    "top": 598.9963760375977,
+    "right": 533.9531722068787,
+    "bottom": 752.9953765869141,
+    "text": "Reliable",
+    "rowTop": 607.9963073730469,
+    "rowBottom": 745.557975769043
+   },
+   {
+    "left": 54.002965450286865,
+    "top": 736.5580444335938,
+    "right": 742.3738074302673,
+    "bottom": 890.5570449829102,
+    "text": "comfort for",
+    "rowTop": 745.557975769043,
+    "rowBottom": 883.1196441650391
+   },
+   {
+    "left": 54.002965450286865,
+    "top": 874.1196441650391,
+    "right": 771.9673361778259,
+    "bottom": 1028.1187133789062,
+    "text": "every home",
+    "rowTop": 883.1196441650391,
+    "rowBottom": 1020.6813125610352
+   },
+   {
+    "left": 54.002965450286865,
+    "top": 1011.6813125610352,
+    "right": 657.2180228233337,
+    "bottom": 1165.6804504394531,
+    "text": "and every",
+    "rowTop": 1020.6813125610352,
+    "rowBottom": 1158.2429809570312
+   },
+   {
+    "left": 54.002965450286865,
+    "top": 1149.2429809570312,
+    "right": 872.7167716026306,
+    "bottom": 1303.2420501708984,
+    "text": "season of the",
+    "rowTop": 1158.2429809570312,
+    "rowBottom": 1295.8045806884766
+   },
+   {
+    "left": 54.002965450286865,
+    "top": 1286.8047180175781,
+    "right": 907.4040427207947,
+    "bottom": 1440.8037872314453,
+    "text": "year, installed",
+    "rowTop": 1295.8045806884766,
+    "rowBottom": 1433.3663177490234
+   },
+   {
+    "left": 54.002965450286865,
+    "top": 1424.3663177490234,
+    "right": 749.7331366539001,
+    "bottom": 1578.3653869628906,
+    "text": "by certified",
+    "rowTop": 1433.3663177490234,
+    "rowBottom": 1570.9279174804688
+   },
+   {
+    "left": 54.002965450286865,
+    "top": 1561.9279174804688,
+    "right": 344.2824568748474,
+    "bottom": 1715.926986694336,
+    "text": "local",
+    "rowTop": 1570.9279174804688,
+    "rowBottom": 1708.4896545410156
+   },
+   {
+    "left": 54.002965450286865,
+    "top": 1699.4896545410156,
+    "right": 764.3579993247986,
+    "bottom": 1853.4887237548828,
+    "text": "technicians",
+    "rowTop": 1708.4896545410156,
+    "rowBottom": 1846.051254272461
+   }
+  ],
+  "bg": {
+   "left": 3.0657772421836853,
+   "top": 577.4379730224609,
+   "right": 952.8568462729454,
+   "bottom": 1876.687728881836
+  },
+  "box": {
+   "leftPx": 54,
+   "topPx": 608,
+   "widthPx": 972,
+   "heightPx": 1238,
+   "fontSizePx": 127.38,
+   "lineCount": 9,
+   "lines": [
+    "Reliable",
+    "comfort for",
+    "every home",
+    "and every",
+    "season of the",
+    "year, installed",
+    "by certified",
+    "local",
+    "technicians"
+   ],
+   "lineWidthsPx": [
+    479.953125,
+    688.359375,
+    717.953125,
+    603.203125,
+    818.6875,
+    847.90625,
+    695.71875,
+    290.28125,
+    710.359375
+   ],
+   "lineHeightPx": 137.5704,
+   "inkWidthPx": 848
+  },
+  "fontSize": 127.38,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "gradient",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "gradient": {
+    "from": "#ff0000",
+    "to": "#0000ff",
+    "angle": 90
+   }
+  },
+  "lines": [
+   {
+    "left": 214.06448364257812,
+    "top": 573.9965057373047,
+    "right": 865.9355163574219,
+    "bottom": 783.9952239990234,
+    "text": "Reliable",
+    "rowTop": 585.9964599609375,
+    "rowBottom": 772.8234329223633
+   },
+   {
+    "left": 208.28327178955078,
+    "top": 760.8234786987305,
+    "right": 871.7167282104492,
+    "bottom": 970.8221969604492,
+    "text": "comfort",
+    "rowTop": 772.8234329223633,
+    "rowBottom": 959.6504058837891
+   },
+   {
+    "left": 167.62726593017578,
+    "top": 947.6504516601562,
+    "right": 912.3727340698242,
+    "bottom": 1157.649169921875,
+    "text": "for every",
+    "rowTop": 959.6504058837891,
+    "rowBottom": 1146.4773788452148
+   },
+   {
+    "left": 306.25141525268555,
+    "top": 1134.4774932861328,
+    "right": 773.7485504150391,
+    "bottom": 1344.4762115478516,
+    "text": "home",
+    "rowTop": 1146.4773788452148,
+    "rowBottom": 1333.3043518066406
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 54,
+   "topPx": 586,
+   "widthPx": 972,
+   "heightPx": 747,
+   "fontSizePx": 173,
+   "lineCount": 4,
+   "lines": [
+    "Reliable",
+    "comfort",
+    "for every",
+    "home"
+   ],
+   "lineWidthsPx": [
+    651.875,
+    663.4375,
+    744.75,
+    467.5
+   ],
+   "lineHeightPx": 186.84,
+   "inkWidthPx": 745
+  },
+  "fontSize": 173,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "gradient-fx",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "gradient": {
+    "from": "#ff0000",
+    "to": "#0000ff",
+    "angle": 90
+   },
+   "shadow": {
+    "color": "#00ff00",
+    "distance": 0.12,
+    "softness": 0
+   }
+  },
+  "lines": [
+   {
+    "left": 214.06448364257812,
+    "top": 573.9965057373047,
+    "right": 865.9355163574219,
+    "bottom": 783.9952239990234,
+    "text": "Reliable",
+    "rowTop": 585.9964599609375,
+    "rowBottom": 772.8234329223633
+   },
+   {
+    "left": 208.28327178955078,
+    "top": 760.8234786987305,
+    "right": 871.7167282104492,
+    "bottom": 970.8221969604492,
+    "text": "comfort",
+    "rowTop": 772.8234329223633,
+    "rowBottom": 959.6504058837891
+   },
+   {
+    "left": 167.62726593017578,
+    "top": 947.6504516601562,
+    "right": 912.3727340698242,
+    "bottom": 1157.649169921875,
+    "text": "for every",
+    "rowTop": 959.6504058837891,
+    "rowBottom": 1146.4773788452148
+   },
+   {
+    "left": 306.25141525268555,
+    "top": 1134.4774932861328,
+    "right": 773.7485504150391,
+    "bottom": 1344.4762115478516,
+    "text": "home",
+    "rowTop": 1146.4773788452148,
+    "rowBottom": 1333.3043518066406
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 54,
+   "topPx": 586,
+   "widthPx": 972,
+   "heightPx": 747,
+   "fontSizePx": 173,
+   "lineCount": 4,
+   "lines": [
+    "Reliable",
+    "comfort",
+    "for every",
+    "home"
+   ],
+   "lineWidthsPx": [
+    651.875,
+    663.4375,
+    744.75,
+    467.5
+   ],
+   "lineHeightPx": 186.84,
+   "inkWidthPx": 745
+  },
+  "fontSize": 173,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "gradient-multi",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "gradient": {
+    "from": "#ff0000",
+    "to": "#0000ff",
+    "angle": 90
+   }
+  },
+  "lines": [
+   {
+    "left": 300.01708602905273,
+    "top": 598.9963760375977,
+    "right": 779.9672927856445,
+    "bottom": 752.9953765869141,
+    "text": "Reliable",
+    "rowTop": 607.9963073730469,
+    "rowBottom": 745.557975769043
+   },
+   {
+    "left": 195.81459617614746,
+    "top": 736.5580444335938,
+    "right": 884.1697826385498,
+    "bottom": 890.5570449829102,
+    "text": "comfort for",
+    "rowTop": 745.557975769043,
+    "rowBottom": 883.1196441650391
+   },
+   {
+    "left": 181.01781463623047,
+    "top": 874.1196441650391,
+    "right": 898.9665985107422,
+    "bottom": 1028.1187133789062,
+    "text": "every home",
+    "rowTop": 883.1196441650391,
+    "rowBottom": 1020.6813125610352
+   },
+   {
+    "left": 238.39247131347656,
+    "top": 1011.6813125610352,
+    "right": 841.5919418334961,
+    "bottom": 1165.6804504394531,
+    "text": "and every",
+    "rowTop": 1020.6813125610352,
+    "rowBottom": 1158.2429809570312
+   },
+   {
+    "left": 130.65875244140625,
+    "top": 1149.2429809570312,
+    "right": 949.3412475585938,
+    "bottom": 1303.2420501708984,
+    "text": "season of the",
+    "rowTop": 1158.2429809570312,
+    "rowBottom": 1295.8045806884766
+   },
+   {
+    "left": 116.04945945739746,
+    "top": 1286.8047180175781,
+    "right": 963.9505062103271,
+    "bottom": 1440.8037872314453,
+    "text": "year, installed",
+    "rowTop": 1295.8045806884766,
+    "rowBottom": 1433.3663177490234
+   },
+   {
+    "left": 192.14274215698242,
+    "top": 1424.3663177490234,
+    "right": 887.8573265075684,
+    "bottom": 1578.3653869628906,
+    "text": "by certified",
+    "rowTop": 1433.3663177490234,
+    "rowBottom": 1570.9279174804688
+   },
+   {
+    "left": 394.8602714538574,
+    "top": 1561.9279174804688,
+    "right": 685.139762878418,
+    "bottom": 1715.926986694336,
+    "text": "local",
+    "rowTop": 1570.9279174804688,
+    "rowBottom": 1708.4896545410156
+   },
+   {
+    "left": 184.81467247009277,
+    "top": 1699.4896545410156,
+    "right": 895.1697063446045,
+    "bottom": 1853.4887237548828,
+    "text": "technicians",
+    "rowTop": 1708.4896545410156,
+    "rowBottom": 1846.051254272461
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 54,
+   "topPx": 608,
+   "widthPx": 972,
+   "heightPx": 1238,
+   "fontSizePx": 127.38,
+   "lineCount": 9,
+   "lines": [
+    "Reliable",
+    "comfort for",
+    "every home",
+    "and every",
+    "season of the",
+    "year, installed",
+    "by certified",
+    "local",
+    "technicians"
+   ],
+   "lineWidthsPx": [
+    479.953125,
+    688.359375,
+    717.953125,
+    603.203125,
+    818.6875,
+    847.90625,
+    695.71875,
+    290.28125,
+    710.359375
+   ],
+   "lineHeightPx": 137.5704,
+   "inkWidthPx": 848
+  },
+  "fontSize": 127.38,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "opacity",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "textOpacity": 0.4
+  },
+  "lines": [
+   {
+    "left": 214.06448364257812,
+    "top": 93.99942684173584,
+    "right": 865.9355163574219,
+    "bottom": 303.9981451034546,
+    "text": "Reliable",
+    "rowTop": 105.99935531616211,
+    "rowBottom": 292.8263282775879
+   },
+   {
+    "left": 208.28327178955078,
+    "top": 280.82640838623047,
+    "right": 871.7167282104492,
+    "bottom": 490.8251266479492,
+    "text": "comfort",
+    "rowTop": 292.8263282775879,
+    "rowBottom": 479.65333557128906
+   },
+   {
+    "left": 167.62726593017578,
+    "top": 467.65341567993164,
+    "right": 912.3727340698242,
+    "bottom": 677.652099609375,
+    "text": "for every",
+    "rowTop": 479.65333557128906,
+    "rowBottom": 666.4803085327148
+   },
+   {
+    "left": 306.25141525268555,
+    "top": 654.480354309082,
+    "right": 773.7485504150391,
+    "bottom": 864.4790725708008,
+    "text": "home",
+    "rowTop": 666.4803085327148,
+    "rowBottom": 853.3072814941406
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 54,
+   "topPx": 106,
+   "widthPx": 972,
+   "heightPx": 747,
+   "fontSizePx": 173,
+   "lineCount": 4,
+   "lines": [
+    "Reliable",
+    "comfort",
+    "for every",
+    "home"
+   ],
+   "lineWidthsPx": [
+    651.875,
+    663.4375,
+    744.75,
+    467.5
+   ],
+   "lineHeightPx": 186.84,
+   "inkWidthPx": 745
+  },
+  "fontSize": 173,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "opacity-fx",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "textOpacity": 0.7,
+   "shadow": {
+    "color": "#00ff00",
+    "distance": 0.12,
+    "softness": 0
+   }
+  },
+  "lines": [
+   {
+    "left": 214.06448364257812,
+    "top": 93.99942684173584,
+    "right": 865.9355163574219,
+    "bottom": 303.9981451034546,
+    "text": "Reliable",
+    "rowTop": 105.99935531616211,
+    "rowBottom": 292.8263282775879
+   },
+   {
+    "left": 208.28327178955078,
+    "top": 280.82640838623047,
+    "right": 871.7167282104492,
+    "bottom": 490.8251266479492,
+    "text": "comfort",
+    "rowTop": 292.8263282775879,
+    "rowBottom": 479.65333557128906
+   },
+   {
+    "left": 167.62726593017578,
+    "top": 467.65341567993164,
+    "right": 912.3727340698242,
+    "bottom": 677.652099609375,
+    "text": "for every",
+    "rowTop": 479.65333557128906,
+    "rowBottom": 666.4803085327148
+   },
+   {
+    "left": 306.25141525268555,
+    "top": 654.480354309082,
+    "right": 773.7485504150391,
+    "bottom": 864.4790725708008,
+    "text": "home",
+    "rowTop": 666.4803085327148,
+    "rowBottom": 853.3072814941406
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 54,
+   "topPx": 106,
+   "widthPx": 972,
+   "heightPx": 747,
+   "fontSizePx": 173,
+   "lineCount": 4,
+   "lines": [
+    "Reliable",
+    "comfort",
+    "for every",
+    "home"
+   ],
+   "lineWidthsPx": [
+    651.875,
+    663.4375,
+    744.75,
+    467.5
+   ],
+   "lineHeightPx": 186.84,
+   "inkWidthPx": 745
+  },
+  "fontSize": 173,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "gradient-outline",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "gradient": {
+    "from": "#ffffff",
+    "to": "#ffff00",
+    "angle": 90
+   },
+   "outline": {
+    "color": "#ff0000",
+    "width": 0.05
+   }
+  },
+  "lines": [
+   {
+    "left": 214.06448364257812,
+    "top": 573.9965057373047,
+    "right": 865.9355163574219,
+    "bottom": 783.9952239990234,
+    "text": "Reliable",
+    "rowTop": 585.9964599609375,
+    "rowBottom": 772.8234329223633
+   },
+   {
+    "left": 208.28327178955078,
+    "top": 760.8234786987305,
+    "right": 871.7167282104492,
+    "bottom": 970.8221969604492,
+    "text": "comfort",
+    "rowTop": 772.8234329223633,
+    "rowBottom": 959.6504058837891
+   },
+   {
+    "left": 167.62726593017578,
+    "top": 947.6504516601562,
+    "right": 912.3727340698242,
+    "bottom": 1157.649169921875,
+    "text": "for every",
+    "rowTop": 959.6504058837891,
+    "rowBottom": 1146.4773788452148
+   },
+   {
+    "left": 306.25141525268555,
+    "top": 1134.4774932861328,
+    "right": 773.7485504150391,
+    "bottom": 1344.4762115478516,
+    "text": "home",
+    "rowTop": 1146.4773788452148,
+    "rowBottom": 1333.3043518066406
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 54,
+   "topPx": 586,
+   "widthPx": 972,
+   "heightPx": 747,
+   "fontSizePx": 173,
+   "lineCount": 4,
+   "lines": [
+    "Reliable",
+    "comfort",
+    "for every",
+    "home"
+   ],
+   "lineWidthsPx": [
+    651.875,
+    663.4375,
+    744.75,
+    467.5
+   ],
+   "lineHeightPx": 186.84,
+   "inkWidthPx": 745
+  },
+  "fontSize": 173,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "upper",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "textCase": "upper"
+  },
+  "lines": [
+   {
+    "left": 144.48679733276367,
+    "top": 573.9965057373047,
+    "right": 935.5132713317871,
+    "bottom": 783.9952239990234,
+    "text": "RELIABLE",
+    "rowTop": 585.9964599609375,
+    "rowBottom": 772.8234329223633
+   },
+   {
+    "left": 106.00265121459961,
+    "top": 760.8234786987305,
+    "right": 973.981761932373,
+    "bottom": 970.8221969604492,
+    "text": "COMFORT",
+    "rowTop": 772.8234329223633,
+    "rowBottom": 959.6504058837891
+   },
+   {
+    "left": 70.19036722183228,
+    "top": 947.6504516601562,
+    "right": 1009.809675693512,
+    "bottom": 1157.649169921875,
+    "text": "FOR EVERY",
+    "rowTop": 959.6504058837891,
+    "rowBottom": 1146.4773788452148
+   },
+   {
+    "left": 280.95470809936523,
+    "top": 1134.4774932861328,
+    "right": 799.0453262329102,
+    "bottom": 1344.4762115478516,
+    "text": "HOME",
+    "rowTop": 1146.4773788452148,
+    "rowBottom": 1333.3043518066406
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 54,
+   "topPx": 586,
+   "widthPx": 972,
+   "heightPx": 747,
+   "fontSizePx": 173,
+   "lineCount": 4,
+   "lines": [
+    "RELIABLE",
+    "COMFORT",
+    "FOR EVERY",
+    "HOME"
+   ],
+   "lineWidthsPx": [
+    791.03125,
+    867.984375,
+    939.609375,
+    518.09375
+   ],
+   "lineHeightPx": 186.84,
+   "inkWidthPx": 940
+  },
+  "fontSize": 173,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "anchor-left",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "anchor": "top-left"
+  },
+  "lines": [
+   {
+    "left": 108.00263500213623,
+    "top": 573.9965057373047,
+    "right": 759.87366771698,
+    "bottom": 783.9952239990234,
+    "text": "Reliable",
+    "rowTop": 585.9964599609375,
+    "rowBottom": 772.8234329223633
+   },
+   {
+    "left": 108.00263500213623,
+    "top": 760.8234786987305,
+    "right": 771.4360914230347,
+    "bottom": 970.8221969604492,
+    "text": "comfort",
+    "rowTop": 772.8234329223633,
+    "rowBottom": 959.6504058837891
+   },
+   {
+    "left": 108.00263500213623,
+    "top": 947.6504516601562,
+    "right": 852.7481031417847,
+    "bottom": 1157.649169921875,
+    "text": "for every",
+    "rowTop": 959.6504058837891,
+    "rowBottom": 1146.4773788452148
+   },
+   {
+    "left": 108.00263500213623,
+    "top": 1134.4774932861328,
+    "right": 575.4997701644897,
+    "bottom": 1344.4762115478516,
+    "text": "home",
+    "rowTop": 1146.4773788452148,
+    "rowBottom": 1333.3043518066406
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 108,
+   "topPx": 586,
+   "widthPx": 759,
+   "heightPx": 747,
+   "fontSizePx": 173,
+   "lineCount": 4,
+   "lines": [
+    "Reliable",
+    "comfort",
+    "for every",
+    "home"
+   ],
+   "lineWidthsPx": [
+    651.875,
+    663.4375,
+    744.75,
+    467.5
+   ],
+   "lineHeightPx": 186.84,
+   "inkWidthPx": 745
+  },
+  "fontSize": 173,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "anchor-right",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "anchor": "top-right"
+  },
+  "lines": [
+   {
+    "left": 320.12635803222656,
+    "top": 573.9965057373047,
+    "right": 971.9973907470703,
+    "bottom": 783.9952239990234,
+    "text": "Reliable",
+    "rowTop": 585.9964599609375,
+    "rowBottom": 772.8234329223633
+   },
+   {
+    "left": 308.5638999938965,
+    "top": 760.8234786987305,
+    "right": 971.9973564147949,
+    "bottom": 970.8221969604492,
+    "text": "comfort",
+    "rowTop": 772.8234329223633,
+    "rowBottom": 959.6504058837891
+   },
+   {
+    "left": 227.25190544128418,
+    "top": 947.6504516601562,
+    "right": 971.9973735809326,
+    "bottom": 1157.649169921875,
+    "text": "for every",
+    "rowTop": 959.6504058837891,
+    "rowBottom": 1146.4773788452148
+   },
+   {
+    "left": 504.5002212524414,
+    "top": 1134.4774932861328,
+    "right": 971.9973907470703,
+    "bottom": 1344.4762115478516,
+    "text": "home",
+    "rowTop": 1146.4773788452148,
+    "rowBottom": 1333.3043518066406
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 213,
+   "topPx": 586,
+   "widthPx": 759,
+   "heightPx": 747,
+   "fontSizePx": 173,
+   "lineCount": 4,
+   "lines": [
+    "Reliable",
+    "comfort",
+    "for every",
+    "home"
+   ],
+   "lineWidthsPx": [
+    651.875,
+    663.4375,
+    744.75,
+    467.5
+   ],
+   "lineHeightPx": 186.84,
+   "inkWidthPx": 745
+  },
+  "fontSize": 173,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "line-tight",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "lineHeight": 0.9
+  },
+  "lines": [
+   {
+    "left": 91.39336681365967,
+    "top": 596.9963836669922,
+    "right": 988.5910291671753,
+    "bottom": 735.9955444335938,
+    "text": "Reliable comfort",
+    "rowTop": 614.9962463378906,
+    "rowBottom": 718.4956283569336
+   },
+   {
+    "left": 125.64315891265869,
+    "top": 700.4956970214844,
+    "right": 954.3412714004517,
+    "bottom": 839.4948577880859,
+    "text": "for every home",
+    "rowTop": 718.4956283569336,
+    "rowBottom": 821.9950103759766
+   },
+   {
+    "left": 56.190454959869385,
+    "top": 803.9950790405273,
+    "right": 1023.8095192909241,
+    "bottom": 942.9942398071289,
+    "text": "and every season",
+    "rowTop": 821.9950103759766,
+    "rowBottom": 925.4943923950195
+   },
+   {
+    "left": 231.9393768310547,
+    "top": 907.4944610595703,
+    "right": 848.045036315918,
+    "bottom": 1046.4936218261719,
+    "text": "of the year,",
+    "rowTop": 925.4943923950195,
+    "rowBottom": 1028.9937057495117
+   },
+   {
+    "left": 224.37692070007324,
+    "top": 1010.9938430786133,
+    "right": 855.607458114624,
+    "bottom": 1149.9930038452148,
+    "text": "installed by",
+    "rowTop": 1028.9937057495117,
+    "rowBottom": 1132.4930877685547
+   },
+   {
+    "left": 163.81480407714844,
+    "top": 1114.4932250976562,
+    "right": 916.1851959228516,
+    "bottom": 1253.4923858642578,
+    "text": "certified local",
+    "rowTop": 1132.4930877685547,
+    "rowBottom": 1235.9924011230469
+   },
+   {
+    "left": 219.33007621765137,
+    "top": 1217.9925384521484,
+    "right": 860.6698894500732,
+    "bottom": 1356.99169921875,
+    "text": "technicians",
+    "rowTop": 1235.9924011230469,
+    "rowBottom": 1339.4918518066406
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 54,
+   "topPx": 615,
+   "widthPx": 972,
+   "heightPx": 725,
+   "fontSizePx": 115,
+   "lineCount": 7,
+   "lines": [
+    "Reliable comfort",
+    "for every home",
+    "and every season",
+    "of the year,",
+    "installed by",
+    "certified local",
+    "technicians"
+   ],
+   "lineWidthsPx": [
+    897.1875,
+    828.671875,
+    967.609375,
+    616.09375,
+    631.21875,
+    752.375,
+    641.34375
+   ],
+   "lineHeightPx": 103.5,
+   "inkWidthPx": 968
+  },
+  "fontSize": 115,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "line-loose",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "lineHeight": 1.7
+  },
+  "lines": [
+   {
+    "left": 128.1587619781494,
+    "top": 618.9962310791016,
+    "right": 951.841272354126,
+    "bottom": 798.4951171875,
+    "text": "Reliable comfort",
+    "rowTop": 618.9962310791016,
+    "rowBottom": 798.4951171875
+   },
+   {
+    "left": 54.01859092712402,
+    "top": 798.4951171875,
+    "right": 1025.9657878875732,
+    "bottom": 977.9940719604492,
+    "text": "for every home and",
+    "rowTop": 798.4951171875,
+    "rowBottom": 977.9940719604492
+   },
+   {
+    "left": 138.72119808197021,
+    "top": 977.9940719604492,
+    "right": 941.2787847518921,
+    "bottom": 1157.4928894042969,
+    "text": "every season of",
+    "rowTop": 977.9940719604492,
+    "rowBottom": 1157.4928894042969
+   },
+   {
+    "left": 93.39335060119629,
+    "top": 1157.4928894042969,
+    "right": 986.6066837310791,
+    "bottom": 1336.9919128417969,
+    "text": "the year, installed",
+    "rowTop": 1157.4928894042969,
+    "rowBottom": 1336.9919128417969
+   },
+   {
+    "left": 120.86193466186523,
+    "top": 1336.9919128417969,
+    "right": 959.1224784851074,
+    "bottom": 1516.4907989501953,
+    "text": "by certified local",
+    "rowTop": 1336.9919128417969,
+    "rowBottom": 1516.4907989501953
+   },
+   {
+    "left": 245.59555435180664,
+    "top": 1516.4907989501953,
+    "right": 834.388858795166,
+    "bottom": 1695.9896850585938,
+    "text": "technicians",
+    "rowTop": 1516.4907989501953,
+    "rowBottom": 1695.9896850585938
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 54,
+   "topPx": 619,
+   "widthPx": 972,
+   "heightPx": 1077,
+   "fontSizePx": 105.59,
+   "lineCount": 6,
+   "lines": [
+    "Reliable comfort",
+    "for every home and",
+    "every season of",
+    "the year, installed",
+    "by certified local",
+    "technicians"
+   ],
+   "lineWidthsPx": [
+    823.6875,
+    971.9375,
+    802.546875,
+    888.640625,
+    838.25,
+    588.796875
+   ],
+   "lineHeightPx": 179.50300000000001,
+   "inkWidthPx": 972
+  },
+  "fontSize": 105.59,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "line-base",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": null,
+  "lines": [
+   {
+    "left": 91.39336681365967,
+    "top": 606.9962768554688,
+    "right": 988.5910291671753,
+    "bottom": 745.9954376220703,
+    "text": "Reliable comfort",
+    "rowTop": 614.9962463378906,
+    "rowBottom": 739.1830215454102
+   },
+   {
+    "left": 125.64315891265869,
+    "top": 731.1830520629883,
+    "right": 954.3412714004517,
+    "bottom": 870.1822128295898,
+    "text": "for every home",
+    "rowTop": 739.1830215454102,
+    "rowBottom": 863.3697280883789
+   },
+   {
+    "left": 56.190454959869385,
+    "top": 855.369758605957,
+    "right": 1023.8095192909241,
+    "bottom": 994.3689193725586,
+    "text": "and every season",
+    "rowTop": 863.3697280883789,
+    "rowBottom": 987.5565032958984
+   },
+   {
+    "left": 231.9393768310547,
+    "top": 979.5565338134766,
+    "right": 848.045036315918,
+    "bottom": 1118.5556945800781,
+    "text": "of the year,",
+    "rowTop": 987.5565032958984,
+    "rowBottom": 1111.7432098388672
+   },
+   {
+    "left": 224.37692070007324,
+    "top": 1103.7432403564453,
+    "right": 855.607458114624,
+    "bottom": 1242.7424011230469,
+    "text": "installed by",
+    "rowTop": 1111.7432098388672,
+    "rowBottom": 1235.929916381836
+   },
+   {
+    "left": 163.81480407714844,
+    "top": 1227.9300842285156,
+    "right": 916.1851959228516,
+    "bottom": 1366.9291076660156,
+    "text": "certified local",
+    "rowTop": 1235.929916381836,
+    "rowBottom": 1360.1167602539062
+   },
+   {
+    "left": 219.33007621765137,
+    "top": 1352.1167907714844,
+    "right": 860.6698894500732,
+    "bottom": 1491.115951538086,
+    "text": "technicians",
+    "rowTop": 1360.1167602539062,
+    "rowBottom": 1484.303466796875
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 54,
+   "topPx": 615,
+   "widthPx": 972,
+   "heightPx": 869,
+   "fontSizePx": 115,
+   "lineCount": 7,
+   "lines": [
+    "Reliable comfort",
+    "for every home",
+    "and every season",
+    "of the year,",
+    "installed by",
+    "certified local",
+    "technicians"
+   ],
+   "lineWidthsPx": [
+    897.1875,
+    828.671875,
+    967.609375,
+    616.09375,
+    631.21875,
+    752.375,
+    641.34375
+   ],
+   "lineHeightPx": 124.2,
+   "inkWidthPx": 968
+  },
+  "fontSize": 115,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "combo",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "letterSpacing": 0.08,
+   "textCase": "upper",
+   "outline": {
+    "color": "#ff0000",
+    "width": 0.04
+   },
+   "background": {
+    "color": "#0000ff",
+    "opacity": 1,
+    "padding": 0.35,
+    "radius": 0.3
+   }
+  },
+  "lines": [
+   {
+    "left": 241.25181770324707,
+    "top": 606.9962768554688,
+    "right": 838.7325611114502,
+    "bottom": 745.9954376220703,
+    "text": "RELIABLE",
+    "rowTop": 614.9962463378906,
+    "rowBottom": 738.7923889160156
+   },
+   {
+    "left": 78.25281715393066,
+    "top": 730.7924194335938,
+    "right": 1001.7472171783447,
+    "bottom": 869.7915802001953,
+    "text": "COMFORT FOR",
+    "rowTop": 738.7923889160156,
+    "rowBottom": 862.5884628295898
+   },
+   {
+    "left": 123.59629440307617,
+    "top": 854.5885620117188,
+    "right": 956.4037742614746,
+    "bottom": 993.5877227783203,
+    "text": "EVERY HOME",
+    "rowTop": 862.5884628295898,
+    "rowBottom": 986.3846054077148
+   },
+   {
+    "left": 173.84599113464355,
+    "top": 978.384635925293,
+    "right": 906.1383876800537,
+    "bottom": 1117.3837966918945,
+    "text": "AND EVERY",
+    "rowTop": 986.3846054077148,
+    "rowBottom": 1110.1807479858398
+   },
+   {
+    "left": 176.97096633911133,
+    "top": 1102.180778503418,
+    "right": 903.0134468078613,
+    "bottom": 1241.1798706054688,
+    "text": "SEASON OF",
+    "rowTop": 1110.1807479858398,
+    "rowBottom": 1233.976821899414
+   },
+   {
+    "left": 199.54895210266113,
+    "top": 1225.9768524169922,
+    "right": 880.4354267120361,
+    "bottom": 1364.9760131835938,
+    "text": "THE YEAR,",
+    "rowTop": 1233.976821899414,
+    "rowBottom": 1357.772964477539
+   },
+   {
+    "left": 88.51838207244873,
+    "top": 1349.7729949951172,
+    "right": 991.4660139083862,
+    "bottom": 1488.7721557617188,
+    "text": "INSTALLED BY",
+    "rowTop": 1357.772964477539,
+    "rowBottom": 1481.569107055664
+   },
+   {
+    "left": 212.06450843811035,
+    "top": 1473.5691375732422,
+    "right": 867.9198703765869,
+    "bottom": 1612.5682983398438,
+    "text": "CERTIFIED",
+    "rowTop": 1481.569107055664,
+    "rowBottom": 1605.365249633789
+   },
+   {
+    "left": 330.3450164794922,
+    "top": 1597.3652801513672,
+    "right": 749.6549835205078,
+    "bottom": 1736.3644409179688,
+    "text": "LOCAL",
+    "rowTop": 1605.365249633789,
+    "rowBottom": 1729.161392211914
+   },
+   {
+    "left": 97.8464527130127,
+    "top": 1721.1614227294922,
+    "right": 982.1535816192627,
+    "bottom": 1860.1605834960938,
+    "text": "TECHNICIANS",
+    "rowTop": 1729.161392211914,
+    "rowBottom": 1852.9573974609375
+   }
+  ],
+  "bg": {
+   "left": 37.893691062927246,
+   "top": 590.9372863769531,
+   "right": 1041.6063451766968,
+   "bottom": 1877.1727752685547
+  },
+  "box": {
+   "leftPx": 54,
+   "topPx": 615,
+   "widthPx": 972,
+   "heightPx": 1238,
+   "fontSizePx": 114.64,
+   "lineCount": 10,
+   "lines": [
+    "RELIABLE",
+    "COMFORT FOR",
+    "EVERY HOME",
+    "AND EVERY",
+    "SEASON OF",
+    "THE YEAR,",
+    "INSTALLED BY",
+    "CERTIFIED",
+    "LOCAL",
+    "TECHNICIANS"
+   ],
+   "lineWidthsPx": [
+    597.484375,
+    923.484375,
+    832.8125,
+    732.296875,
+    726.046875,
+    680.875,
+    902.9375,
+    655.859375,
+    419.3125,
+    884.3125
+   ],
+   "lineHeightPx": 123.81120000000001,
+   "inkWidthPx": 924
+  },
+  "fontSize": 114.64,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "opacity-outline",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "textOpacity": 0.5,
+   "outline": {
+    "color": "#ff0000",
+    "width": 0.05
+   }
+  },
+  "lines": [
+   {
+    "left": 214.06448364257812,
+    "top": 93.99942684173584,
+    "right": 865.9355163574219,
+    "bottom": 303.9981451034546,
+    "text": "Reliable",
+    "rowTop": 105.99935531616211,
+    "rowBottom": 292.8263282775879
+   },
+   {
+    "left": 208.28327178955078,
+    "top": 280.82640838623047,
+    "right": 871.7167282104492,
+    "bottom": 490.8251266479492,
+    "text": "comfort",
+    "rowTop": 292.8263282775879,
+    "rowBottom": 479.65333557128906
+   },
+   {
+    "left": 167.62726593017578,
+    "top": 467.65341567993164,
+    "right": 912.3727340698242,
+    "bottom": 677.652099609375,
+    "text": "for every",
+    "rowTop": 479.65333557128906,
+    "rowBottom": 666.4803085327148
+   },
+   {
+    "left": 306.25141525268555,
+    "top": 654.480354309082,
+    "right": 773.7485504150391,
+    "bottom": 864.4790725708008,
+    "text": "home",
+    "rowTop": 666.4803085327148,
+    "rowBottom": 853.3072814941406
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 54,
+   "topPx": 106,
+   "widthPx": 972,
+   "heightPx": 747,
+   "fontSizePx": 173,
+   "lineCount": 4,
+   "lines": [
+    "Reliable",
+    "comfort",
+    "for every",
+    "home"
+   ],
+   "lineWidthsPx": [
+    651.875,
+    663.4375,
+    744.75,
+    467.5
+   ],
+   "lineHeightPx": 186.84,
+   "inkWidthPx": 745
+  },
+  "fontSize": 173,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "opacity-shadow-ring",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "textOpacity": 0.5,
+   "outline": {
+    "color": "#ff0000",
+    "width": 0.04
+   },
+   "shadow": {
+    "color": "#00ff00",
+    "distance": 0.1,
+    "softness": 0
+   }
+  },
+  "lines": [
+   {
+    "left": 214.06448364257812,
+    "top": 93.99942684173584,
+    "right": 865.9355163574219,
+    "bottom": 303.9981451034546,
+    "text": "Reliable",
+    "rowTop": 105.99935531616211,
+    "rowBottom": 292.8263282775879
+   },
+   {
+    "left": 208.28327178955078,
+    "top": 280.82640838623047,
+    "right": 871.7167282104492,
+    "bottom": 490.8251266479492,
+    "text": "comfort",
+    "rowTop": 292.8263282775879,
+    "rowBottom": 479.65333557128906
+   },
+   {
+    "left": 167.62726593017578,
+    "top": 467.65341567993164,
+    "right": 912.3727340698242,
+    "bottom": 677.652099609375,
+    "text": "for every",
+    "rowTop": 479.65333557128906,
+    "rowBottom": 666.4803085327148
+   },
+   {
+    "left": 306.25141525268555,
+    "top": 654.480354309082,
+    "right": 773.7485504150391,
+    "bottom": 864.4790725708008,
+    "text": "home",
+    "rowTop": 666.4803085327148,
+    "rowBottom": 853.3072814941406
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 54,
+   "topPx": 106,
+   "widthPx": 972,
+   "heightPx": 747,
+   "fontSizePx": 173,
+   "lineCount": 4,
+   "lines": [
+    "Reliable",
+    "comfort",
+    "for every",
+    "home"
+   ],
+   "lineWidthsPx": [
+    651.875,
+    663.4375,
+    744.75,
+    467.5
+   ],
+   "lineHeightPx": 186.84,
+   "inkWidthPx": 745
+  },
+  "fontSize": 173,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "gradient-opacity-outline",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "textOpacity": 0.5,
+   "gradient": {
+    "from": "#ffffff",
+    "to": "#ffff00",
+    "angle": 90
+   },
+   "outline": {
+    "color": "#ff0000",
+    "width": 0.05
+   }
+  },
+  "lines": [
+   {
+    "left": 214.06448364257812,
+    "top": 93.99942684173584,
+    "right": 865.9355163574219,
+    "bottom": 303.9981451034546,
+    "text": "Reliable",
+    "rowTop": 105.99935531616211,
+    "rowBottom": 292.8263282775879
+   },
+   {
+    "left": 208.28327178955078,
+    "top": 280.82640838623047,
+    "right": 871.7167282104492,
+    "bottom": 490.8251266479492,
+    "text": "comfort",
+    "rowTop": 292.8263282775879,
+    "rowBottom": 479.65333557128906
+   },
+   {
+    "left": 167.62726593017578,
+    "top": 467.65341567993164,
+    "right": 912.3727340698242,
+    "bottom": 677.652099609375,
+    "text": "for every",
+    "rowTop": 479.65333557128906,
+    "rowBottom": 666.4803085327148
+   },
+   {
+    "left": 306.25141525268555,
+    "top": 654.480354309082,
+    "right": 773.7485504150391,
+    "bottom": 864.4790725708008,
+    "text": "home",
+    "rowTop": 666.4803085327148,
+    "rowBottom": 853.3072814941406
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 54,
+   "topPx": 106,
+   "widthPx": 972,
+   "heightPx": 747,
+   "fontSizePx": 173,
+   "lineCount": 4,
+   "lines": [
+    "Reliable",
+    "comfort",
+    "for every",
+    "home"
+   ],
+   "lineWidthsPx": [
+    651.875,
+    663.4375,
+    744.75,
+    467.5
+   ],
+   "lineHeightPx": 186.84,
+   "inkWidthPx": 745
+  },
+  "fontSize": 173,
+  "pill": null,
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "cta-base",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": null,
+  "lines": [
+   {
+    "left": 252.75522422790527,
+    "top": 559.630989074707,
+    "right": 827.2288112640381,
+    "bottom": 701.3418502807617,
+    "text": "Book now",
+    "rowTop": 563.7090110778809,
+    "rowBottom": 698.5382080078125
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 127,
+   "topPx": 519,
+   "widthPx": 826,
+   "heightPx": 224,
+   "fontSizePx": 115,
+   "lineCount": 1,
+   "lines": [
+    "Book now"
+   ],
+   "lineWidthsPx": [
+    563.484375
+   ],
+   "lineHeightPx": 132.25,
+   "inkWidthPx": 826
+  },
+  "fontSize": 115,
+  "pill": {
+   "left": 123.78816890716553,
+   "top": 516.8119125366211,
+   "right": 956.1959524154663,
+   "bottom": 745.4353408813477
+  },
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "cta-ls",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "letterSpacing": 0.12
+  },
+  "lines": [
+   {
+    "left": 196.97550773620605,
+    "top": 559.630989074707,
+    "right": 884.0085582733154,
+    "bottom": 701.3418502807617,
+    "text": "Book now",
+    "rowTop": 563.7090110778809,
+    "rowBottom": 698.5382080078125
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 72,
+   "topPx": 519,
+   "widthPx": 937,
+   "heightPx": 224,
+   "fontSizePx": 115,
+   "lineCount": 1,
+   "lines": [
+    "Book now"
+   ],
+   "lineWidthsPx": [
+    673.890625
+   ],
+   "lineHeightPx": 132.25,
+   "inkWidthPx": 937
+  },
+  "fontSize": 115,
+  "pill": {
+   "left": 68.00844383239746,
+   "top": 516.8119125366211,
+   "right": 1012.975622177124,
+   "bottom": 745.4353408813477
+  },
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "cta-outline",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "outline": {
+    "color": "#ff0000",
+    "width": 0.04
+   }
+  },
+  "lines": [
+   {
+    "left": 252.75522422790527,
+    "top": 559.630989074707,
+    "right": 827.2288112640381,
+    "bottom": 701.3418502807617,
+    "text": "Book now",
+    "rowTop": 563.7090110778809,
+    "rowBottom": 698.5382080078125
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 127,
+   "topPx": 519,
+   "widthPx": 826,
+   "heightPx": 224,
+   "fontSizePx": 115,
+   "lineCount": 1,
+   "lines": [
+    "Book now"
+   ],
+   "lineWidthsPx": [
+    563.484375
+   ],
+   "lineHeightPx": 132.25,
+   "inkWidthPx": 826
+  },
+  "fontSize": 115,
+  "pill": {
+   "left": 123.78816890716553,
+   "top": 516.8119125366211,
+   "right": 956.1959524154663,
+   "bottom": 745.4353408813477
+  },
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "cta-shadow",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "shadow": {
+    "color": "#0000ff",
+    "distance": 0.1,
+    "softness": 0
+   }
+  },
+  "lines": [
+   {
+    "left": 252.75522422790527,
+    "top": 559.630989074707,
+    "right": 827.2288112640381,
+    "bottom": 701.3418502807617,
+    "text": "Book now",
+    "rowTop": 563.7090110778809,
+    "rowBottom": 698.5382080078125
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 127,
+   "topPx": 519,
+   "widthPx": 826,
+   "heightPx": 224,
+   "fontSizePx": 115,
+   "lineCount": 1,
+   "lines": [
+    "Book now"
+   ],
+   "lineWidthsPx": [
+    563.484375
+   ],
+   "lineHeightPx": 132.25,
+   "inkWidthPx": 826
+  },
+  "fontSize": 115,
+  "pill": {
+   "left": 123.78816890716553,
+   "top": 516.8119125366211,
+   "right": 956.1959524154663,
+   "bottom": 745.4353408813477
+  },
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "cta-opacity",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "textOpacity": 0.4
+  },
+  "lines": [
+   {
+    "left": 252.75522422790527,
+    "top": 559.630989074707,
+    "right": 827.2288112640381,
+    "bottom": 701.3418502807617,
+    "text": "Book now",
+    "rowTop": 563.7090110778809,
+    "rowBottom": 698.5382080078125
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 127,
+   "topPx": 519,
+   "widthPx": 826,
+   "heightPx": 224,
+   "fontSizePx": 115,
+   "lineCount": 1,
+   "lines": [
+    "Book now"
+   ],
+   "lineWidthsPx": [
+    563.484375
+   ],
+   "lineHeightPx": 132.25,
+   "inkWidthPx": 826
+  },
+  "fontSize": 115,
+  "pill": {
+   "left": 123.78816890716553,
+   "top": 516.8119125366211,
+   "right": 956.1959524154663,
+   "bottom": 745.4353408813477
+  },
+  "exportSize": [
+   1080,
+   1920
+  ]
+ },
+ {
+  "id": "cta-combo",
+  "aspect": "9:16",
+  "comp": [
+   1080,
+   1920
+  ],
+  "previewPx": [
+   960,
+   1706.65625
+  ],
+  "typography": {
+   "letterSpacing": 0.08,
+   "textCase": "upper",
+   "lineHeight": 1.3,
+   "textOpacity": 0.7,
+   "outline": {
+    "color": "#ff0000",
+    "width": 0.035
+   }
+  },
+  "lines": [
+   {
+    "left": 346.5237579345703,
+    "top": 567.1678161621094,
+    "right": 734.4603424072266,
+    "bottom": 708.8786087036133,
+    "text": "BOOK",
+    "rowTop": 562.0702972412109,
+    "rowBottom": 714.4858932495117
+   },
+   {
+    "left": 374.4326705932617,
+    "top": 719.5834121704102,
+    "right": 706.5514984130859,
+    "bottom": 861.2942733764648,
+    "text": "NOW",
+    "rowTop": 714.4858932495117,
+    "rowBottom": 866.9014892578125
+   }
+  ],
+  "bg": null,
+  "box": {
+   "leftPx": 219,
+   "topPx": 519,
+   "widthPx": 643,
+   "heightPx": 391,
+   "fontSizePx": 115,
+   "lineCount": 2,
+   "lines": [
+    "BOOK",
+    "NOW"
+   ],
+   "lineWidthsPx": [
+    380.515625,
+    325.765625
+   ],
+   "lineHeightPx": 149.5,
+   "inkWidthPx": 643
+  },
+  "fontSize": 115,
+  "pill": {
+   "left": 217.5567111968994,
+   "top": 515.1731986999512,
+   "right": 863.4273548126221,
+   "bottom": 913.7986221313477
+  },
+  "exportSize": [
+   1080,
+   1920
+  ]
+ }
+]

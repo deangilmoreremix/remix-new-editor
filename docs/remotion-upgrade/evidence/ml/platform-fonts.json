@@ -1,0 +1,82 @@
+{
+ "en": [
+  "Inter (Inter-Regular)"
+ ],
+ "es": [
+  "Inter (Inter-Regular)"
+ ],
+ "fr": [
+  "Inter (Inter-Regular)"
+ ],
+ "de": [
+  "Inter (Inter-Regular)"
+ ],
+ "pt": [
+  "Inter (Inter-Regular)"
+ ],
+ "it": [
+  "Inter (Inter-Regular)"
+ ],
+ "ar": [
+  "DejaVu Sans (DejaVuSans)",
+  "Inter (Inter-Regular)"
+ ],
+ "he": [
+  "Liberation Sans (LiberationSans-Bold)",
+  "Inter (Inter-Regular)"
+ ],
+ "hi": [
+  "FreeSans (FreeSans)",
+  "Inter (Inter-Regular)"
+ ],
+ "ja": [
+  "WenQuanYi Zen Hei (WenQuanYiZenHei)"
+ ],
+ "zh": [
+  "WenQuanYi Zen Hei (WenQuanYiZenHei)"
+ ],
+ "ko": [
+  "WenQuanYi Zen Hei (WenQuanYiZenHei)",
+  "Inter (Inter-Regular)"
+ ],
+ "th": [
+  "Loma (Loma)"
+ ],
+ "ru": [
+  "Inter ExtraBold (Inter-ExtraBold)",
+  "Inter (Inter-Regular)"
+ ],
+ "el": [
+  "Inter ExtraBold (Inter-ExtraBold)",
+  "Inter (Inter-Regular)"
+ ],
+ "mixed-ar": [
+  "DejaVu Sans (DejaVuSans)",
+  "Inter ExtraBold (Inter-ExtraBold)",
+  "Inter (Inter-Regular)"
+ ],
+ "mixed-en": [
+  "Liberation Sans (LiberationSans-Bold)",
+  "Inter (Inter-Regular)",
+  "DejaVu Sans (DejaVuSans)",
+  "Inter ExtraBold (Inter-ExtraBold)"
+ ],
+ "emoji": [
+  "Noto Color Emoji (NotoColorEmoji)",
+  "Inter (Inter-Regular)"
+ ],
+ "nfd": [
+  "Inter (Inter-Regular)",
+  "Inter ExtraBold (Inter-ExtraBold)"
+ ],
+ "__control": [
+  {
+   "cps": "17000",
+   "flaggedTofu": true
+  },
+  {
+   "cps": "13000",
+   "flaggedTofu": true
+  }
+ ]
+}

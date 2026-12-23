@@ -1,0 +1,43 @@
+{
+ "cutsSettings": {
+  "videoSegments": [
+   {
+    "start": 6,
+    "end": 8
+   },
+   {
+    "start": 1,
+    "end": 3
+   },
+   {
+    "start": 9,
+    "end": 11,
+    "rate": 2
+   }
+  ],
+  "durationInFrames": 150
+ },
+ "pipSettings": {
+  "videoLayers": [
+   {
+    "id": "videolayer-1",
+    "name": "vl-count.mp4",
+    "src": "/fixtures/vl-count.mp4",
+    "visible": true,
+    "x": 0.75,
+    "y": 0.75,
+    "width": 0.3,
+    "aspect": 1.7777777777777777,
+    "rotation": 0,
+    "opacity": 1,
+    "radius": 0.06,
+    "trimStart": 4,
+    "rate": 1,
+    "muted": false,
+    "volume": 1,
+    "startFrame": 30,
+    "endFrame": 89
+   }
+  ]
+ }
+}

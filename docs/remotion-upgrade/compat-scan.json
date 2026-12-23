@@ -1,10 +1,23 @@
 {
  "base": "origin/develop",
- "mergeBase": "3a230ce773f1ddcf893755687698bb1a495b0e45",
- "head": "ef77ffa3d99048ec4ff11839cdbf59a8f75af6ac",
- "changedFileCount": 526,
+ "mergeBase": "8b7e6988f303c24814803fc716e37e1b65d8de42",
+ "head": "70733e4d7b2c70eb32e988710a79f5e35ecf7478",
+ "changedFileCount": 838,
  "gatingFiles": 13,
  "gatingFilesChanged": [],
  "changedFilesImportingGating": [],
- "addedNetworkLines": []
+ "addedNetworkLines": [
+  {
+   "file": "src/features/personalization/shared/personalization/preview/ExactAnimatedImage.tsx",
+   "line": "const res = await fetch(src, { signal })"
+  },
+  {
+   "file": "src/features/personalization/shared/personalization/preview/footageTimeline.ts",
+   "line": "const res = await fetch(url)"
+  },
+  {
+   "file": "src/features/personalization/shared/personalization/preview/localVideoFiles.ts",
+   "line": "const r = await fetch(url)"
+  }
+ ]
 }

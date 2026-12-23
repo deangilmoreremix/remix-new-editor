@@ -1,10 +1,10 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Sparkles, Trash2 } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { C, hintStyle, inputStyle, labelStyle, panelStyle, secondaryButtonStyle } from './tokens'
-import { MAX_LOTTIE_BYTES, MAX_LOTTIE_CLIPS, MAX_LOTTIE_TOTAL_BYTES, defaultLottieClip, nextLottieId, validateLottieJson, type LottieClip } from '../preview/lottie'
+import { lottieCompat, MAX_LOTTIE_BYTES, MAX_LOTTIE_CLIPS, MAX_LOTTIE_TOTAL_BYTES, defaultLottieClip, nextLottieId, validateLottieJson, type LottieClip } from '../preview/lottie'
 import type { PreviewAnimationId } from '../preview/types'
 
 const ANIMATIONS: { id: PreviewAnimationId; label: string }[] = [
@@ -30,7 +30,7 @@ function readText(file: File): Promise<string> {
 export function LottiePanel({ selectedId: controlledId, onSelectedChange }: { selectedId?: string; onSelectedChange?: (id: string) => void } = {}): React.JSX.Element {
   const { previewSettings, updatePreviewComposition } = useDemoPersonalize()
   const [open, setOpen] = useState(false)
-  const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
+  const [message, setMessage] = useState<{ tone: 'ok' | 'warn' | 'error'; text: string } | null>(null)
   const [localId, setLocalId] = useState('')
   const selectedId = controlledId ?? localId
   const setSelectedId = (id: string) => { setLocalId(id); onSelectedChange?.(id) }
@@ -38,6 +38,7 @@ export function LottiePanel({ selectedId: controlledId, onSelectedChange }: { se
   const clips: LottieClip[] = previewSettings.lotties ?? []
   const selected = clips.find((c) => c.id === selectedId) ?? null
   const fps = previewSettings.fps > 0 ? previewSettings.fps : 30
+  const selectedCompat = useMemo(() => (selected ? lottieCompat(selected.data) : { verified: true, unverified: [] as string[] }), [selected])
   const write = (next: LottieClip[]) => updatePreviewComposition({ lotties: next.length ? next : undefined })
   useEffect(() => { if (controlledId && clips.some((c) => c.id === controlledId)) setOpen(true) }, [controlledId]) // eslint-disable-line react-hooks/exhaustive-deps
   // A locked clip keeps its position, size and rotation until it is unlocked.
@@ -64,7 +65,11 @@ export function LottiePanel({ selectedId: controlledId, onSelectedChange }: { se
     const id = nextLottieId(clips)
     write([...clips, defaultLottieClip(id, file.name.replace(/\.json$/i, '') || 'Lottie', v.data, { endFrame: undefined })])
     setSelectedId(id)
-    setMessage({ tone: 'ok', text: `Added "${v.meta.name ?? file.name}": ${v.meta.width} x ${v.meta.height}, ${v.meta.seconds}s at ${v.meta.fps} fps.` })
+    const compat = lottieCompat(v.data)
+    const added = `Added "${v.meta.name ?? file.name}": ${v.meta.width} x ${v.meta.height}, ${v.meta.seconds}s at ${v.meta.fps} fps.`
+    setMessage(compat.verified
+      ? { tone: 'ok', text: added }
+      : { tone: 'warn', text: `${added} Not checked in a downloaded video: ${compat.unverified.join(', ')}. Check the exported video before you rely on it.` })
     if (fileRef.current) fileRef.current.value = ''
   }
 
@@ -89,7 +94,7 @@ export function LottiePanel({ selectedId: controlledId, onSelectedChange }: { se
             Import a Lottie file (.json) to play it over your video. Files with web addresses, scripts (expressions) or external fonts are refused. Simple vector animations work best: effects inside an animation such as blur, glow or blend modes may not show in the downloaded video.
           </p>
           <input ref={fileRef} data-testid="lottie-file" type="file" accept=".json,application/json" aria-label="Import a Lottie JSON file" onChange={(e) => void importFile(e.target.files?.[0])} style={{ fontSize: 11, color: C.muted }} />
-          {message && <p role={message.tone === 'error' ? 'alert' : 'status'} data-testid="lottie-message" style={{ ...hintStyle, margin: 0, color: message.tone === 'error' ? C.danger : C.green }}>{message.text}</p>}
+          {message && <p role={message.tone === 'error' ? 'alert' : 'status'} data-testid="lottie-message" style={{ ...hintStyle, margin: 0, color: message.tone === 'error' ? C.danger : message.tone === 'warn' ? '#f59e0b' : C.green }}>{message.text}</p>}
 
           {clips.length > 0 && (
             <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 4 }}>
@@ -104,6 +109,9 @@ export function LottiePanel({ selectedId: controlledId, onSelectedChange }: { se
 
           {selected && (
             <div data-testid="lottie-inspector" style={{ display: 'grid', gap: 8, borderTop: `1px solid ${C.border}`, paddingTop: 8 }}>
+              {selectedCompat.verified
+                ? <p data-testid="lottie-compat" style={{ ...hintStyle, margin: 0 }}>Uses only features that were checked in a downloaded video.</p>
+                : <p data-testid="lottie-compat" role="status" style={{ ...hintStyle, margin: 0, color: '#f59e0b' }}>Not checked in a downloaded video: {selectedCompat.unverified.join(', ')}. It may look different once exported.</p>}
               <label style={{ fontSize: 11, color: C.muted, display: 'flex', alignItems: 'center', gap: 6 }}>
                 <input type="checkbox" data-testid="lottie-visible" checked={selected.visible} onChange={(e) => patch(selected.id, { visible: e.target.checked })} /> Show
               </label>

@@ -226,6 +226,43 @@ export function ImageStyleControls({
         </>
       )}
 
+      <div style={row} data-testid="image-flip-controls">
+        <label style={labelStyle}>Mirror</label>
+        <div style={{ display: 'flex', gap: 12 }}>
+          <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 11, color: C.text }}>
+            <input type="checkbox" aria-label="Flip horizontally" checked={style.flipX === true} onChange={(e) => onChange({ flipX: e.target.checked || undefined })} />
+            Left-right
+          </label>
+          <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 11, color: C.text }}>
+            <input type="checkbox" aria-label="Flip vertically" checked={style.flipY === true} onChange={(e) => onChange({ flipY: e.target.checked || undefined })} />
+            Top-bottom
+          </label>
+        </div>
+      </div>
+
+      <div style={row} data-testid="image-kenburns-controls">
+        <label style={labelStyle}>Slow zoom (Ken Burns)</label>
+        <select aria-label="Image zoom motion" value={style.kenBurns ? style.kenBurns.direction : 'none'}
+          onChange={(e) => onChange({ kenBurns: e.target.value === 'none' ? undefined : { zoom: style.kenBurns?.zoom ?? 0.2, direction: e.target.value as 'in' | 'out', panX: style.kenBurns?.panX ?? 0, panY: style.kenBurns?.panY ?? 0 } })} style={inputStyle}>
+          <option value="none">Off</option>
+          <option value="in">Zoom in</option>
+          <option value="out">Zoom out</option>
+        </select>
+        {style.kenBurns && (
+          <>
+            <label style={labelStyle}>Amount ({Math.round(style.kenBurns.zoom * 100)}%)</label>
+            <input type="range" aria-label="Zoom amount" min={0.05} max={0.6} step={0.01} value={style.kenBurns.zoom}
+              onChange={(e) => onChange({ kenBurns: { ...style.kenBurns!, zoom: Number(e.target.value) } })} style={{ width: '100%', accentColor: C.cyan }} />
+            <label style={labelStyle}>Drift: left–right</label>
+            <input type="range" aria-label="Zoom drift horizontal" min={-1} max={1} step={0.05} value={style.kenBurns.panX}
+              onChange={(e) => onChange({ kenBurns: { ...style.kenBurns!, panX: Number(e.target.value) } })} style={{ width: '100%', accentColor: C.cyan }} />
+            <label style={labelStyle}>Drift: up–down</label>
+            <input type="range" aria-label="Zoom drift vertical" min={-1} max={1} step={0.05} value={style.kenBurns.panY}
+              onChange={(e) => onChange({ kenBurns: { ...style.kenBurns!, panY: Number(e.target.value) } })} style={{ width: '100%', accentColor: C.cyan }} />
+          </>
+        )}
+      </div>
+
       <div style={row}>
         <label style={labelStyle}>When it leaves</label>
         <select aria-label="Image exit" value={style.exit ?? 'none'} onChange={(e) => onChange({ exit: e.target.value as 'none' | 'fade' | 'shrink' })} style={inputStyle}>

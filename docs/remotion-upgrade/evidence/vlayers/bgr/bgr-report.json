@@ -1,0 +1,87 @@
+{
+ "checks": [
+  {
+   "id": "apple (synthetic subject on plain background): cut-out alpha - subject opaque (mean alpha > 240), background transparent (mean alpha < 5, < 1% of background pixels over 16)",
+   "ok": true,
+   "subjectMeanAlpha": 255,
+   "backgroundMeanAlpha": 0,
+   "backgroundPixelsAlphaOver16": 0,
+   "backgroundPixels": 117454,
+   "subjectPixels": 49729,
+   "provider": "wasm",
+   "durationMs": 24653
+  },
+  {
+   "id": "parrots (real photo from huggingface.co): subject region opaque, blurred background region transparent",
+   "ok": true,
+   "subjectMeanAlpha": 255,
+   "backgroundMeanAlpha": 0,
+   "backgroundPixelsAlphaOver16": 0,
+   "backgroundPixels": 18320,
+   "subjectPixels": 18921,
+   "provider": "wasm",
+   "durationMs": 9362
+  },
+  {
+   "id": "network: model and runtime came from allowed hosts only",
+   "ok": true,
+   "hosts": [
+    "localhost:5341",
+    "huggingface.co",
+    "us.aws.cdn.hf.co",
+    "cdn.jsdelivr.net"
+   ]
+  }
+ ],
+ "apple": {
+  "provider": "wasm",
+  "durationMs": 24653,
+  "wallMs": 24699,
+  "size": [
+   640,
+   480
+  ],
+  "bgMeanAlpha": 32.28,
+  "bgPixelsWithAlphaOver8": 33360,
+  "bgPixels": 257471,
+  "subjectMeanAlpha": 255,
+  "subjectOpaqueShare": 1,
+  "partialAlphaPixels": 1547
+ },
+ "appleClassified": {
+  "subjectMeanAlpha": 255,
+  "backgroundMeanAlpha": 0,
+  "backgroundPixelsAlphaOver16": 0,
+  "backgroundPixels": 117454,
+  "subjectPixels": 49729
+ },
+ "parrots": {
+  "provider": "wasm",
+  "durationMs": 9362,
+  "wallMs": 9382,
+  "size": [
+   768,
+   512
+  ],
+  "bgMeanAlpha": 109.34,
+  "bgPixelsWithAlphaOver8": 169787,
+  "bgPixels": 393216,
+  "subjectMeanAlpha": null,
+  "subjectOpaqueShare": null,
+  "partialAlphaPixels": 2363
+ },
+ "parrotsClassified": {
+  "subjectMeanAlpha": 255,
+  "backgroundMeanAlpha": 0,
+  "backgroundPixelsAlphaOver16": 0,
+  "backgroundPixels": 18320,
+  "subjectPixels": 18921
+ },
+ "consoleSample": [
+  "debug: [vite] connecting...",
+  "debug: [vite] connected.",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "debug: [vite] connecting...",
+  "debug: [vite] connected."
+ ]
+}

@@ -1,0 +1,10 @@
+// Usage: PORT=<vite> CHROMIUM_PATH=... node designs2-dom.mjs <designId> <frame> <css selector>   (prints the outerHTML of the matches in the live preview; slice designs2)
+import { chromium } from 'playwright'
+const [id, frame, sel] = process.argv.slice(2)
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+const page = await browser.newPage({ viewport: { width: 2000, height: 1200 } })
+await page.goto(`http://localhost:${process.env.PORT}/`, { waitUntil: 'networkidle' })
+await page.waitForFunction(() => window.__ready === true)
+await page.evaluate((c) => window.__cmpMount(c), { id, aspect: '16:9', frame: Number(frame) })
+console.log(await page.evaluate((s) => [...document.querySelectorAll(s)].map((e) => e.outerHTML.slice(0, 700)).join('\n---\n'), sel))
+await browser.close()
