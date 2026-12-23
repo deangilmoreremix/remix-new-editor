@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-vi.mock('../../../../lib/microdrama/api.js', () => ({ call: vi.fn(), loadJobs: () => [], saveJobs: vi.fn() }));
+const store = vi.hoisted(() => ({ jobs: [] }));
+vi.mock('../../../../lib/microdrama/api.js', () => ({ call: vi.fn(), loadJobs: () => store.jobs, saveJobs: vi.fn() }));
 vi.mock('../../../../lib/loading.js', () => ({ showToast: vi.fn() }));
 
 import { MicroDramaStudio } from '../MicroDramaStudio.js';
@@ -60,5 +61,46 @@ describe('MicroDrama Studio', () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(showToast.mock.calls[0][0]).toContain('not set up');
     expect(button('Generate').disabled).toBe(false);
+  });
+
+  describe('saved dramas', () => {
+    const id = 'b'.repeat(32);
+    const open = async () => {
+      studio.cleanup();
+      document.body.innerHTML = '';
+      store.jobs = [{ id, prompt: 'old drama', status: 'completed', progress: 100, video_url: 'https://x/expired.mp4' }];
+      studio = MicroDramaStudio();
+      document.body.appendChild(studio);
+      await vi.advanceTimersByTimeAsync(0);
+    };
+    const download = () => [...studio.querySelectorAll('a')].filter((a) => a.textContent === 'Download' || a.textContent === 'Open');
+    afterEach(() => { store.jobs = []; });
+
+    it('refreshes the expired link', async () => {
+      call.mockResolvedValue({ status: 'completed', progress: 100, video_url: 'https://x/fresh.mp4' });
+      await open();
+      expect(call).toHaveBeenCalledWith({ job: id });
+      expect(studio.querySelector('video').src).toBe('https://x/fresh.mp4');
+    });
+
+    it('says so when the video is gone from the server', async () => {
+      call.mockRejectedValue(Object.assign(new Error('Job not found'), { status: 404 }));
+      await open();
+      expect(studio.textContent).toContain('This video is no longer on the server');
+      expect(studio.querySelector('video')).toBeNull();
+      expect(download()).toHaveLength(0);
+    });
+
+    it('replaces a player that cannot load with a plain message, once', async () => {
+      call.mockRejectedValue(new Error('down'));
+      await open();
+      studio.querySelector('video').dispatchEvent(new Event('error'));
+      expect(studio.textContent).toContain('This video could not be loaded. Reload the page to try again.');
+      expect(studio.querySelector('video')).toBeNull();
+      expect(download()).toHaveLength(0);
+      await vi.advanceTimersByTimeAsync(10000);
+      expect(studio.querySelector('video')).toBeNull();
+      expect(call).toHaveBeenCalledTimes(1);
+    });
   });
 });

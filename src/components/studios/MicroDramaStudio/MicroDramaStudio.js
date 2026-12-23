@@ -57,6 +57,7 @@ export function MicroDramaStudio() {
   let starting = false;
   let disposed = false;
   const running = () => jobs.find((j) => j.status === 'running');
+  const brokenUrls = new Set(); // links the player could not load; a fresh link is a new entry
 
   const hero = el('div', 'flex flex-col items-center mb-2 md:mb-4 animate-fade-in-up w-full');
   hero.appendChild(createStudioHeader('microdrama', 'MicroDrama Studio', 'Turn one story idea into a short drama'));
@@ -199,7 +200,7 @@ export function MicroDramaStudio() {
     stageLabel.classList.toggle('hidden', !jobs.length);
     for (const [id, card] of cards) if (!jobs.some((j) => j.id === id)) { card.node.remove(); cards.delete(id); }
     jobs.forEach((job, i) => {
-      const signature = JSON.stringify([job.status, job.progress, job.message, job.video_url, job.error, job.log?.length, i === 0]);
+      const signature = JSON.stringify([job.status, job.progress, job.message, job.video_url, job.error, job.log?.length, i === 0, brokenUrls.has(job.video_url)]);
       let card = cards.get(job.id);
       if (!card) {
         card = { node: el('div', CARD) };
@@ -210,13 +211,17 @@ export function MicroDramaStudio() {
       if (card.signature === signature) return;
       card.signature = signature;
       let body;
-      if (job.status === 'completed' && job.video_url) {
+      const playable = job.status === 'completed' && job.video_url && !brokenUrls.has(job.video_url);
+      if (playable) {
         body = el('video', `w-full ${job.ratio === '9:16' ? 'aspect-[9/16] max-h-80 object-contain' : job.ratio === '1:1' ? 'aspect-square max-h-80 object-contain' : 'aspect-video'} bg-black`);
         body.src = job.video_url; body.controls = true; body.loop = true; body.muted = true; body.autoplay = i === 0; body.playsInline = true; body.preload = 'metadata';
+        const url = job.video_url;
+        body.onerror = () => { brokenUrls.add(url); render(); };
       } else {
         body = el('div', 'w-full aspect-video bg-white/[0.03] flex flex-col items-center justify-center gap-3 px-6 text-center');
         body.setAttribute('role', 'status');
-        if (job.status === 'failed') body.appendChild(el('p', 'text-xs text-red-300 break-words', job.error || 'Generation failed'));
+        if (job.status === 'completed') body.appendChild(el('p', 'text-xs text-red-300', 'This video could not be loaded. Reload the page to try again.'));
+        else if (job.status === 'failed') body.appendChild(el('p', 'text-xs text-red-300 break-words', job.error || 'Generation failed'));
         else {
           const track = el('div', 'w-full h-1.5 rounded-full bg-white/10 overflow-hidden');
           const fill = el('div', 'h-full bg-primary transition-all');
@@ -237,7 +242,7 @@ export function MicroDramaStudio() {
       const about = el('div', 'min-w-0');
       about.append(el('p', 'text-white/70 text-xs line-clamp-3', job.prompt), el('p', 'text-white/30 text-[10px] mt-1 truncate', [job.style, job.ratio, `Job ${job.id.slice(0, 8)}`].filter(Boolean).join(' · ')));
       footer.appendChild(about);
-      if (job.status === 'completed' && job.video_url) {
+      if (playable) {
         const links = el('div', 'flex gap-3 shrink-0 text-xs text-primary');
         const view = el('a', '', 'Open');
         view.href = job.video_url; view.target = '_blank'; view.rel = 'noopener noreferrer';
@@ -292,8 +297,19 @@ export function MicroDramaStudio() {
   textarea.oninput = () => { grow(); updateAction(); };
   container.cleanup = () => { disposed = true; clearTimeout(timer); closeDropdown(); };
 
+  // Saved video links expire after 6 hours: ask for fresh ones when the user comes back.
+  const refresh = () => jobs.filter((j) => j.status === 'completed').forEach(async ({ id }) => {
+    try {
+      const data = await call({ job: id });
+      if (!disposed) patch(id, data);
+    } catch (e) {
+      if (!disposed && e.status === 404) patch(id, { status: 'failed', error: 'This video is no longer on the server', video_url: null, log: [] });
+    }
+  });
+
   updateMode();
   render();
+  refresh();
   poll();
   return container;
 }
