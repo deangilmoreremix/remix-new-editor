@@ -108,9 +108,7 @@ const stillMember = sql\`exists (select 1 from \${members} where \${members.user
   ["src/lib/meetings/fathomSync.ts", "      if (!cursor) {\n        await markConnectionSynced(", "      if (!cursor) {\n        if (failed) {\n          const message = `${failed} Fathom recording(s) could not be applied; they are tried again on the next sync`;\n          await noteConnectionSyncFailure(connection.id, message);\n          return { connectionId, ok: false, mode, recordings, error: message };\n        }\n        await requeueInterruptedNotes();\n        await markConnectionSynced(", "they are tried again on the next sync", "fix"],
   // Notes are written from an in-memory queue: a restart leaves rows "pending" for ever. Queue them again (the queue skips ones it holds).
   ["src/lib/meetings/fathomSync.ts", "/** Connections syncing right now in this process", `async function requeueInterruptedNotes(): Promise<void> {
-  for (const recording of await recordingsNeedingNotes(500)) {
-    if (recording.aiNotesStatus === "pending") await requestRecordingNotes(recording.id);
-  }
+  for (const recording of await recordingsNeedingNotes(500, "pending")) await requestRecordingNotes(recording.id);
 }
 
 /** Connections syncing right now in this process`, "async function requeueInterruptedNotes", "fix"],
@@ -193,6 +191,8 @@ async function dropRecordingMeeting(meeting: MeetingRow): Promise<string> {
   ["src/lib/crm/calendar.server.ts", "  let booking: CalcomBooking | null;\n  try {\n", "  let booking: CalcomBooking | null;\n  let asked = false;\n  try {\n", "let asked = false;", "fix"],
   ["src/lib/crm/calendar.server.ts", "    booking = await callCalcom(access, action, {\n", "    asked = true;\n    booking = await callCalcom(access, action, {\n", "asked = true;", "fix"],
   ["src/lib/crm/calendar.server.ts", "    await release(\"pending\");\n    const reason = error instanceof Error ? error.message : String(error);\n", "    const uncertain = asked && !(error as { refused?: boolean }).refused;\n    await release(\"pending\", uncertain ? { uncertain: true } : {});\n    const reason = error instanceof Error ? error.message : String(error);\n    if (uncertain) throw new CrmConflictError(`${describeMeetingAction(action)} may or may not have happened on Cal.com, so nothing was sent. ${reason}. Check Cal.com, then remove the meeting from the draft.`);\n", "may or may not have happened on Cal.com", "fix"],
+  ["src/lib/meetings/notes.ts", "export async function recordingsNeedingNotes(limit: number) {", "export async function recordingsNeedingNotes(limit: number, only?: \"pending\") {", "only?: \"pending\"", "fix"],
+  ["src/lib/meetings/notes.ts", "      sql`${callRecordings.aiNotesStatus} is distinct from 'ready'`,\n    ))\n", "      sql`${callRecordings.aiNotesStatus} is distinct from 'ready'`,\n      only ? sql`${callRecordings.aiNotesStatus} = ${only}` : undefined, // filtered before the limit\n    ))\n", "// filtered before the limit", "fix"],
 ];
 
 /** Manifest patch: this app's origins get host access and the bridge, in every frame. [file, marker, group] */
