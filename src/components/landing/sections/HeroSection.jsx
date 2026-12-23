@@ -1,6 +1,7 @@
 import { videoSlot, mountLandingVideos } from '../common/landingVideo.js';
 import { APP_COUNT } from '../appsData.js';
 import { openDemoReelModal } from './DemoReelModal.js';
+import { VSL_VIDEO } from '../../../data/vslVideo.js';
 // Hero Section - Smart Video AI Studio
 // Cinematic design with direct-response positioning and premium motion
 
@@ -65,7 +66,7 @@ export function HeroSection() {
         </button>
         <button class="cta-secondary px-8 md:px-12 py-4 border-2 border-cyan-400/50 text-cyan-100 font-bold text-lg rounded-lg hover:border-cyan-400 hover:bg-cyan-400/10 transition-all duration-300 backdrop-blur-sm group relative overflow-hidden">
           <span class="flex items-center justify-center gap-2">
-             Watch The Demo Videos
+             Watch The Free Walkthrough
             <svg class="w-5 h-5 transform group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
             </svg>
@@ -215,14 +216,16 @@ export function HeroSection() {
   const secondaryButton = section.querySelector('.cta-secondary');
   if (secondaryButton) {
     secondaryButton.addEventListener('click', () => {
-      // Fallback if the reel cannot be loaded: jump to the showcase section instead.
+      // Fallback if the walkthrough cannot be loaded: jump to its section instead.
       const scrollToShowcase = () => {
-        const target = document.getElementById('made-with-smartvideo');
+        const target = document.getElementById('vsl') || document.getElementById('made-with-smartvideo');
         if (target) {
           target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       };
       openDemoReelModal(secondaryButton, {
+        source: VSL_VIDEO,
+        title: VSL_VIDEO.title,
         onUnavailable: () => {
           scrollToShowcase();
           setTimeout(scrollToShowcase, 400);
