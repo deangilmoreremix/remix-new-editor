@@ -4,7 +4,7 @@
   "route": "#/agentsdr",
   "description": "AI sales development: a lead database, enrichment, email, LinkedIn and WhatsApp outreach, and an AI CRM, opened with your SmartVideo account. There is no separate sign-in.",
   "shortDescription": "Find leads, enrich them, run email, LinkedIn and WhatsApp outreach, and manage replies in an AI CRM.",
-  "fullDescription": "SmartAgentSDR (#/agentsdr, under Marketing & Outreach in the side menu) is a full AI sales development app that opens inside SmartVideo. It has its own sections. These are Analytics, Leads (people, companies and tables with enrichment), Outreach (email campaigns, inbox, tasks), LinkedIn, WhatsApp, a CRM (actions, pipeline, meetings, sequences) and Settings.\n\nThere is no login page. When you open it, SmartVideo checks your account and your plan and signs you in to your own private workspace. Each customer gets a separate workspace, so leads and campaigns are not shared between accounts.\n\nIt is sold on its own, so it appears in your plan only if you have added it. It is based on the open-source AgentSDR project and renamed SmartAgentSDR.",
+  "fullDescription": "SmartAgentSDR (#/agentsdr, under Marketing & Outreach in the side menu) is a full AI sales development app that opens inside SmartVideo. It has its own sections. These are Analytics, Leads (people, companies and tables with enrichment), Email (campaigns, inbox, tasks), LinkedIn, WhatsApp, a CRM (action required, funnel, meetings, sequences) and Settings.\n\nThere is no login page. When you open it, SmartVideo checks your account and your plan and signs you in to your own private workspace. Each customer gets a separate workspace, so leads and campaigns are not shared between accounts.\n\nIt is sold on its own, so it appears in your plan only if you have added it. It is based on the open-source AgentSDR project and renamed SmartAgentSDR.",
   "bestFor": "Sales teams and founders who want one tool for finding leads, contacting them on several channels and tracking replies.",
   "whenToUse": [
     "You want a searchable lead list you can enrich in bulk.",
@@ -19,22 +19,22 @@
   ],
   "keyFeatures": [
     "Analytics: Open Analytics from the side menu.",
-    "Action required queue: Open CRM, then Actions.",
-    "Pipeline board: Open CRM, then Pipeline.",
-    "Follow-up sequences: Open CRM, then Sequences.",
+    "Action required queue: Open Action required, under CRM.",
+    "Pipeline board: Open Funnel, under CRM.",
+    "Follow-up sequences: Open Sequences, under CRM.",
     "Leads database: Open Leads",
     "Companies: Open Leads, then the Companies tab.",
-    "Email campaigns: Open Outreach, then Campaigns.",
-    "Email inbox: Open Outreach, then Inbox.",
+    "Email campaigns: Open Email, then Campaigns.",
+    "Email inbox: Open Email, then Inbox.",
     "LinkedIn campaigns: Open LinkedIn, then Campaigns.",
-    "WhatsApp campaigns: Open WhatsApp, then Campaigns.",
-    "Tasks: Open Outreach, then Tasks.",
+    "WhatsApp campaigns: Open WhatsApp, then Message campaigns.",
+    "Tasks: Open Email, then Inbox, then Tasks.",
     "Knowledge base: Open Settings, then Knowledge.",
     "Connect your mailboxes: Open Settings, then Email accounts.",
     "Tables and enrichment: Open Tables.",
-    "Meetings: Open CRM, then Meetings.",
+    "Meetings: Open Meetings, under CRM.",
     "Deal fields: Open Settings, then Deal fields.",
-    "Tooltips: point at a menu item or button."
+    "Tooltips: point at a menu item, button, tab, filter or field."
   ],
   "featureExplanations": [
     {
@@ -46,21 +46,21 @@
     },
     {
       "feature": "Action required queue",
-      "explanation": "Open CRM, then Actions. It lists the replies and tasks that need a human decision, such as an AI-drafted reply waiting for approval or a positive reply to book.",
+      "explanation": "Open Action required, under CRM. It lists the replies and tasks that need a human decision, such as an AI-drafted reply waiting for approval or a positive reply to book.",
       "whyToUse": "Nothing the AI drafts is sent without you; this is where you approve it.",
       "inputRequired": "Replies or drafts from a running campaign.",
       "restrictions": "Drafted replies are held for approval, so an empty queue means nothing is waiting."
     },
     {
       "feature": "Pipeline board",
-      "explanation": "Open CRM, then Pipeline. Deals sit in stage columns you can drag between, so a lead that replies moves from contacted toward a meeting and a close.",
+      "explanation": "Open Funnel, under CRM. Deals sit in stage columns you can drag between, so a lead that replies moves from contacted toward a meeting and a close.",
       "whyToUse": "Keep every conversation and its stage in one board instead of a spreadsheet.",
       "inputRequired": "Leads that have been added to a campaign or created by hand.",
       "restrictions": "Stages are yours to rename; cards show the lead, company and next step."
     },
     {
       "feature": "Follow-up sequences",
-      "explanation": "Open CRM, then Sequences. A sequence is a set of timed follow-up steps. Steps stop when the lead replies, so nobody gets a follow-up after answering.",
+      "explanation": "Open Sequences, under CRM. A sequence is a set of timed follow-up steps. Steps stop when the lead replies, so nobody gets a follow-up after answering.",
       "whyToUse": "Consistent follow-up is where most replies come from.",
       "inputRequired": "A sequence name, the steps and the wait between them.",
       "restrictions": "A sequence only runs for leads you enrol in it."
@@ -81,14 +81,14 @@
     },
     {
       "feature": "Email campaigns",
-      "explanation": "Open Outreach, then Campaigns. Create an email campaign, write or generate the steps, pick the leads and the sending mailboxes, and start it. Each campaign shows its own sends and replies.",
+      "explanation": "Open Email, then Campaigns. Create an email campaign, write or generate the steps, pick the leads and the sending mailboxes, and start it. Each campaign shows its own sends and replies.",
       "whyToUse": "The core of outbound: a multi-step email sequence with personalization.",
       "inputRequired": "Leads, a connected mailbox, and a message for each step.",
       "restrictions": "Sending needs a connected mailbox; daily limits apply per mailbox."
     },
     {
       "feature": "Email inbox",
-      "explanation": "Open Outreach, then Inbox. Replies from every connected mailbox arrive in one place, classified by what the person meant, with an AI-drafted reply you can edit and approve.",
+      "explanation": "Open Email, then Inbox. Replies from every connected mailbox arrive in one place, classified by what the person meant, with an AI-drafted reply you can edit and approve.",
       "whyToUse": "Handle every reply without switching mailboxes.",
       "inputRequired": "At least one connected mailbox receiving replies.",
       "restrictions": "Replies appear after the mailbox syncs."
@@ -102,14 +102,14 @@
     },
     {
       "feature": "WhatsApp campaigns",
-      "explanation": "Open WhatsApp, then Campaigns. Send WhatsApp messages as a sequence to leads that have a phone number.",
+      "explanation": "Open WhatsApp, then Message campaigns. Send WhatsApp messages as a sequence to leads that have a phone number.",
       "whyToUse": "Use the channel your market actually answers on.",
       "inputRequired": "A connected WhatsApp account and leads with phone numbers.",
       "restrictions": "WhatsApp connection depends on the account provider being set up for this workspace."
     },
     {
       "feature": "Tasks",
-      "explanation": "Open Outreach, then Tasks. Manual follow-ups such as calls and manual messages appear here with due dates, so nothing falls between automated steps.",
+      "explanation": "Open Email, then Inbox, then Tasks. Manual follow-ups such as calls and manual messages appear here with due dates, so nothing falls between automated steps.",
       "whyToUse": "Keep the human steps next to the automated ones.",
       "inputRequired": "Tasks created by a sequence or by hand.",
       "restrictions": "Tasks are per workspace."
@@ -137,7 +137,7 @@
     },
     {
       "feature": "Meetings",
-      "explanation": "Open CRM, then Meetings. It lists every meeting with someone outside your team, past and upcoming, with its recording, notes and the lead it belongs to. Connect Google Calendar or Fathom in Settings, Meetings & calls, to fill it.",
+      "explanation": "Open Meetings, under CRM. It lists every meeting with someone outside your team, past and upcoming, with its recording, notes and the lead it belongs to. Connect Google Calendar or Fathom in Settings, Meetings & calls, to fill it.",
       "whyToUse": "Keep meetings, recordings and leads together.",
       "inputRequired": "A connected Google Calendar or Fathom account, or Cal.com bookings.",
       "restrictions": "The list stays empty until one of those is connected."

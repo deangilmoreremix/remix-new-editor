@@ -11,7 +11,7 @@ Legend: **Works** = same as upstream, tested here. **Needs you** = works once th
 Meetings page (Google Calendar, Fathom recordings and AI call notes), several pipelines with owners, deal fields and days in stage, lead tasks and next steps,
 the Call requested stage and customer WhatsApp groups. Each member connects their own Google Calendar or Fathom in Settings; WhatsApp groups need the call worker,
 which is not deployed. The database migrations were run against a copy of the old schema; none of these features was exercised against a live account.
-Tooltips on the menu, Settings items and main buttons are our host layer.
+Tooltips on menu items, buttons, tabs, filters and fields are our host layer (`apps/agentsdr/host/overlay/src/components/help`).
 
 ## Leads and data
 | Feature | Status |

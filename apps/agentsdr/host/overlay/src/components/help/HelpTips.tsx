@@ -24,11 +24,14 @@ export function HelpTips() {
       setTip(null);
     };
     const show = (event: Event) => {
-      const el = event.target instanceof Element ? event.target.closest("a[href], button, [role='button']") : null;
+      const el = event.target instanceof Element ? event.target.closest("a[href], button, input, select, textarea, [role='button'], [role='tab'], [role='combobox'], [role='switch'], [role='radio']") : null;
       if (el === current) return;
       hide();
       if (!el || el.getAttribute("title")) return; // the browser already shows that one
-      const text = tipFor({ href: el.getAttribute("href"), name: el.getAttribute("aria-label") || el.textContent });
+      const field = el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement;
+      const name = el.getAttribute("aria-label") || (field ? (el.labels?.[0]?.textContent ?? el.getAttribute("placeholder")) : el.textContent);
+      // A row of data (a person, a message) is not a control to explain.
+      const text = tipFor({ href: el.getAttribute("href"), name, page: window.location.pathname, field });
       if (!text) return;
       current = el;
       timer = window.setTimeout(() => {
@@ -45,7 +48,8 @@ export function HelpTips() {
     const leave = (event: PointerEvent) => {
       if (current && !(event.relatedTarget instanceof Node && current.contains(event.relatedTarget))) hide();
     };
-    const key = (event: KeyboardEvent) => event.key === "Escape" && hide();
+    // Any typing (and Escape) puts the tip away, so it never covers what is being written. Tab moves focus, which shows the next one.
+    const key = (event: KeyboardEvent) => event.key !== "Tab" && hide();
     document.addEventListener("pointerover", show);
     document.addEventListener("pointerout", leave);
     document.addEventListener("focusin", show);

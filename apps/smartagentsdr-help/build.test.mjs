@@ -83,6 +83,11 @@ test("a video's cover picture is shipped and addressed under the help site", () 
   }
 });
 
+test("menu directions match the app's side menu", () => {
+  const all = pages.map(read).join("\n");
+  assert.doesNotMatch(all, /CRM → Pipeline|Workspace → Sending rules/);
+});
+
 test("screenshots retaken from the rebranded app replace upstream's, and every replacement matches a file upstream has", () => {
   const ovr = path.join(here, "overrides");
   const files = walk(ovr).map((f) => path.relative(ovr, f));

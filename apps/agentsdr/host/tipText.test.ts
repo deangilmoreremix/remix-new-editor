@@ -14,5 +14,9 @@ describe("tooltips", () => {
     expect(tipFor({ name: "  + Add   column " })).toContain("Add a column");
     expect(tipFor({ href: "https://example.com/leads", name: "Something else" })).toBeNull();
     expect(tipFor({ name: "constructor" })).toBeNull();
+    expect(tipFor({ name: "Active 2", page: "/outreach/campaigns" })).toBe("Campaigns that are sending.");
+    expect(tipFor({ name: "Email", page: "/analytics" })).toBe("Email results only.");
+    expect(tipFor({ name: "Email", page: "/leads" })).toContain("Email campaigns");
+    expect(tipFor({ name: "More actions for Ann Lee" })).toContain("lead");
   });
 });

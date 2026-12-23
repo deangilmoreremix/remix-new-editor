@@ -196,7 +196,10 @@ const parser = (md) => (md ? unified().use(remarkParse).use(remarkFrontmatter, [
 function render(page) {
   const { fm, ...source } = frontmatterOf(page.file);
   // Upstream's Tasks page still describes a CRM → Tasks screen that its own code replaced with Action required (src/app/crm/tasks/page.tsx).
-  const body = page.id === "crm/tasks" ? `> **Note:** there is no separate CRM Tasks page. Tasks that are due appear in **CRM → Action required**, where you mark them done.\n\n${source.body}` : source.body;
+  // Menu directions upstream's docs have not caught up with: the sidebar says Funnel, and sending rules are under each channel in Settings.
+  const current = source.body.replaceAll("CRM → Pipeline", "CRM → Funnel")
+    .replace("**Workspace → Sending rules** (`/workspace/sending-rules`)", "**Settings → Email, LinkedIn or WhatsApp → Sending rules**");
+  const body = page.id === "crm/tasks" ? `> **Note:** there is no separate CRM Tasks page. Tasks that are due appear in **CRM → Action required**, where you mark them done. The to-dos you add from the email inbox are under **Email → Inbox → Tasks**.\n\n${current}` : current;
   const ctx = { url: page.id, toc: [] }; // page.id: relative links resolve from the source file's folder
   const processor = parser(page.md).use(remarkBrand, ctx)
     .use(remarkRehype, { handlers: { mdxJsxFlowElement: jsxHandler, mdxJsxTextElement: jsxHandler, html: anchorHandler }, passThrough: [] }).use(rehypeStringify, { allowDangerousHtml: false });
