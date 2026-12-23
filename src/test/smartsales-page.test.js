@@ -272,7 +272,8 @@ describe('SmartSalesPage: tabs and deep links', () => {
     window.Clerk = fakeClerk({ signedIn: false });
     vi.stubGlobal('fetch', vi.fn());
     await mount({ openAdvanced: false });
-    const labels = [...page.querySelectorAll('[role="tab"]')].map((n) => n.textContent.trim());
+    // The studio's own tabs. (The Library has a second, nested switch, Industries / Sales scenarios, which is not a studio tab.)
+    const labels = [...page.querySelectorAll('[role="tab"][id^="ssai-tab-"]')].map((n) => n.textContent.trim());
     expect(labels).toEqual(['Free Practice', 'Local AI', 'Advanced AI', 'Academy', 'Library', 'Progress', 'Settings']);
     expect(page.querySelector('[role="tab"][id*="history"]')).toBeNull();
   });
@@ -377,5 +378,30 @@ describe('SmartSalesPage: lazy hosted app and browser-only panels', () => {
     await vi.waitFor(() => expect(page.querySelector('[data-smartsales-local]')).not.toBeNull(), { timeout: 15000 });
     expect(fetchMock).not.toHaveBeenCalled();
     expect(frame()).toBeNull();
+  });
+});
+
+describe('SmartSalesPage: no sample content for a customer who has SmartSales AI', () => {
+  it('shows the sample call only as the locked teaser, never while the hosted app opens or after it fails', async () => {
+    window.Clerk = fakeClerk({ signedIn: false });
+    vi.stubGlobal('fetch', vi.fn());
+    await mount({ openAdvanced: false });
+    const preview = page.querySelector('[data-smartsales-preview]');
+    const sample = /Maya Chen|Northwind Dental|Hidden brief revealed|68/;
+    // locked: the labelled teaser
+    preview.setMode('locked');
+    expect(preview.textContent).toMatch(sample);
+    expect(preview.textContent).toMatch(/simulated/i);
+    // opening: a plain line, no sample person, budget or score
+    preview.setMode('opening');
+    const visible = (root) => [...root.children].filter((c) => c.style.display !== 'none').map((c) => c.textContent).join(' ');
+    expect(visible(preview)).toMatch(/Opening your SmartSales AI workspace/);
+    expect(visible(preview)).not.toMatch(sample);
+    // error: the plain error line and a Retry action, still no sample content
+    preview.setMode('error');
+    expect(visible(preview)).toMatch(/Could not open your SmartSales AI workspace/);
+    expect(visible(preview)).not.toMatch(sample);
+    const retry = preview.querySelector('[data-preview-plain] [data-preview-action="retry"]');
+    expect(retry.hidden).toBe(false);
   });
 });

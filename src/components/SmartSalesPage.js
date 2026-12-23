@@ -155,6 +155,7 @@ const STYLE = `
 .ssai-stage{flex:1;min-height:0;position:relative;background:#050505}
 .ssai iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#050505;display:block}
 .ssai-pv{position:absolute;inset:0;display:flex;overflow:auto}
+.ssai-pv-plain{display:none;margin:auto;max-width:420px;padding:24px;text-align:center;color:#a1a1aa}
 .ssai-pv-side{width:210px;flex:none;border-right:1px solid #27272a;padding:14px;display:none;flex-direction:column;gap:10px;background:#050505}
 @media (min-width:900px){.ssai-pv-side{display:flex}}
 .ssai-pv-brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px}
@@ -290,14 +291,28 @@ function buildPreview() {
 
   grid.append(call, debrief);
   main.append(head, grid);
-  root.append(side, main);
+  // The sample call above is only the teaser shown to someone who has not unlocked SmartSales AI. A customer who has it, while the hosted app is
+  // starting or after it failed, sees a plain message instead: no sample person, scores or budget.
+  const plain = el('div', 'ssai-pv-plain');
+  plain.setAttribute('data-preview-plain', '');
+  const plainText = el('p', '', '');
+  const plainRetry = el('button', 'ssai-primary', 'Retry');
+  plainRetry.type = 'button';
+  plainRetry.setAttribute('data-preview-action', 'retry');
+  plain.append(plainText, plainRetry);
+  root.append(side, main, plain);
 
   root.setMode = (mode, line) => {
     root.dataset.mode = mode;
     root.style.pointerEvents = mode === 'opening' ? 'none' : '';
-    primary.textContent = mode === 'error' ? 'Retry' : mode === 'opening' ? 'Opening…' : 'Start call';
-    primary.setAttribute('data-preview-action', mode === 'error' ? 'retry' : 'unlock');
-    if (line) primary.setAttribute('title', line);
+    const teaser = mode === 'locked';
+    side.style.display = teaser ? '' : 'none';
+    main.style.display = teaser ? '' : 'none';
+    plain.style.display = teaser ? 'none' : 'block';
+    plainText.textContent = line || (mode === 'error' ? GENERIC_ERROR : OPENING_LINE);
+    plainRetry.hidden = mode !== 'error';
+    primary.textContent = 'Start call';
+    primary.setAttribute('data-preview-action', 'unlock');
   };
   root.setMode('locked');
   return root;
@@ -365,6 +380,8 @@ export function SmartSalesPage() {
     activeTab = id;
     syncWorkspace();
     if (LOCAL_TABS.has(id)) ensureLocal(id);
+    // The Progress panel stays mounted while hidden: have it read again, so a call finished a moment ago is there (and one just deleted is gone).
+    if (id === 'dashboard') localPanels.dashboard?.handle?.update({ shown: Date.now() });
     // Lazy backend: the hosted app (and its pod) is only woken when the customer opens the Advanced AI tab.
     if (id === 'practice' && started && !iframe && !inFlight && !isLocked(smartsalesAccess(clerkNow()))) start();
     for (const t of tabs) {
