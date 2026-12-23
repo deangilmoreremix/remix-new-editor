@@ -1,0 +1,132 @@
+{
+ "roots": {
+  "upstream": {
+   "backend": {
+    "numTotalTests": 1827,
+    "passed": 1827,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 573
+   },
+   "frontend": {
+    "numTotalTests": 1709,
+    "passed": 1709,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 505
+   },
+   "libs": {
+    "numTotalTests": 620,
+    "passed": 620,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 166
+   }
+  },
+  "patched": {
+   "backend": {
+    "numTotalTests": 1861,
+    "passed": 1861,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 583
+   },
+   "frontend": {
+    "numTotalTests": 1730,
+    "passed": 1730,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 514
+   },
+   "libs": {
+    "numTotalTests": 765,
+    "passed": 740,
+    "failed": 0,
+    "pending": 25,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 200
+   }
+  }
+ },
+ "tests_upstream": 4137,
+ "tests_patched": 4337,
+ "in_both": 4132,
+ "matrix": {
+  "passed/passed": 4132
+ },
+ "only_upstream": [
+  "apps/frontend/src/components/launches/calendar/card.spec.tsx :: CalendarItem card layout (C2) state-specific safe actions offers duplicate and Postmill-only removal instead of full editing [passed]",
+  "apps/frontend/src/components/launches/calendar/card.spec.tsx :: CalendarItem deletion actions keeps remote and Postmill-only actions distinct [passed]",
+  "apps/frontend/src/components/launches/delete-post.modal.spec.tsx :: DeletePostModal explains unavailable channels and keeps Postmill-only removal distinct [passed]",
+  "apps/frontend/src/components/launches/post-detail/post.detail.modal.spec.tsx :: PostDetailModal remote deletion action uses distinct remote and Postmill-only callbacks [passed]",
+  "apps/frontend/src/components/launches/post-detail/post.detail.modal.spec.tsx :: PostDetailModal removes full editing and uses Postmill-only removal wording for published posts [passed]"
+ ],
+ "only_patched_count": 205,
+ "only_patched_by_file": {
+  "apps/frontend/src/components/launches/calendar/calendar-share-switch.spec.tsx": 5,
+  "libraries/nestjs-libraries/src/chat/tools/smartvideo.hook.spec.ts": 31,
+  "libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.bluesky.spec.ts": 7,
+  "libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.spec.ts": 19,
+  "libraries/nestjs-libraries/src/chat/load.tools.smartvideo.spec.ts": 5,
+  "apps/backend/src/api/routes/auth.controller.sso.spec.ts": 13,
+  "libraries/nestjs-libraries/src/chat/agents/publishing-rules.spec.ts": 4,
+  "apps/backend/src/api/routes/smartvideo-channels.controller.spec.ts": 12,
+  "libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.realdb.spec.ts": 8,
+  "apps/frontend/src/components/auth/smartvideo-sign-in.spec.tsx": 5,
+  "libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.spec.ts": 40,
+  "libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.realdb.spec.ts": 17,
+  "apps/frontend/src/components/launches/calendar/calendar-sharing.spec.ts": 5,
+  "libraries/nestjs-libraries/src/chat/mastra.store.config.spec.ts": 4,
+  "apps/frontend/src/app/(app)/auth/sso-shell-copy.spec.tsx": 5,
+  "apps/frontend/src/components/launches/post-detail/post.detail.modal.spec.tsx": 2,
+  "libraries/nestjs-libraries/src/smartvideo/sso.spec.ts": 6,
+  "apps/backend/src/api/routes/calendar-share.switch.spec.ts": 3,
+  "apps/backend/src/api/routes/calendar-share.first-link.spec.ts": 3,
+  "apps/frontend/src/components/launches/delete-post.modal.spec.tsx": 1,
+  "libraries/nestjs-libraries/src/chat/load.tools.service.spec.ts": 1,
+  "apps/backend/src/public-api/routes/v1/public.integrations.list.spec.ts": 3,
+  "apps/frontend/src/components/launches/calendar/card.spec.tsx": 2,
+  "libraries/nestjs-libraries/src/smartvideo/agent-publishing-rules.spec.ts": 2,
+  "apps/frontend/src/components/launches/continue.integration.spec.tsx": 1,
+  "libraries/nestjs-libraries/src/chat/start.mcp.spec.ts": 1
+ },
+ "pass_upstream_fail_patched": [],
+ "fail_upstream_pass_patched": [],
+ "fail_both": [],
+ "files_failed_to_run_upstream": {},
+ "files_failed_to_run_patched": {},
+ "files_only_upstream": [],
+ "files_only_patched": [
+  "apps/backend/src/api/routes/auth.controller.sso.spec.ts",
+  "apps/backend/src/api/routes/calendar-share.first-link.spec.ts",
+  "apps/backend/src/api/routes/calendar-share.switch.spec.ts",
+  "apps/backend/src/api/routes/smartvideo-channels.controller.spec.ts",
+  "apps/backend/src/public-api/routes/v1/public.integrations.list.spec.ts",
+  "apps/frontend/src/app/(app)/auth/sso-shell-copy.spec.tsx",
+  "apps/frontend/src/components/auth/smartvideo-sign-in.spec.tsx",
+  "apps/frontend/src/components/launches/calendar/calendar-share-switch.spec.tsx",
+  "apps/frontend/src/components/launches/calendar/calendar-sharing.spec.ts",
+  "libraries/nestjs-libraries/src/chat/agents/publishing-rules.spec.ts",
+  "libraries/nestjs-libraries/src/chat/load.tools.smartvideo.spec.ts",
+  "libraries/nestjs-libraries/src/chat/mastra.store.config.spec.ts",
+  "libraries/nestjs-libraries/src/chat/tools/smartvideo.hook.spec.ts",
+  "libraries/nestjs-libraries/src/smartvideo/agent-publishing-rules.spec.ts",
+  "libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.realdb.spec.ts",
+  "libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.spec.ts",
+  "libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.bluesky.spec.ts",
+  "libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.realdb.spec.ts",
+  "libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.spec.ts",
+  "libraries/nestjs-libraries/src/smartvideo/sso.spec.ts"
+ ]
+}

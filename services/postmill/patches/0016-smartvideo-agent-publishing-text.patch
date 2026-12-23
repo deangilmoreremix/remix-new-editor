@@ -1,0 +1,242 @@
+diff --git a/libraries/nestjs-libraries/src/chat/agents/analytics.agent.ts b/libraries/nestjs-libraries/src/chat/agents/analytics.agent.ts
+--- a/libraries/nestjs-libraries/src/chat/agents/analytics.agent.ts
++++ b/libraries/nestjs-libraries/src/chat/agents/analytics.agent.ts
+@@ -1,6 +1,7 @@
+ import { Injectable } from '@nestjs/common';
+ import { Agent } from '@mastra/core/agent';
+ import { specialistPreamble } from '@postmill-ai/nestjs-libraries/chat/agents/comms-surface';
++import { SMARTVIDEO_PUBLISHING_RULES } from '@postmill-ai/nestjs-libraries/smartvideo/agent-publishing-rules';
+ import { AIModelProvider } from '@postmill-ai/nestjs-libraries/ai/ai-model.provider';
+ import { resolveOrgIdFromModelContext } from '@postmill-ai/nestjs-libraries/chat/agents/resolve-org-context';
+ import { pickTools } from '@postmill-ai/nestjs-libraries/chat/agents/specialist-tool-subset';
+@@ -34,7 +35,7 @@ Your job:
+ Rules:
+ - Keep summaries concise; drop raw series/sparklines.
+ - Do not schedule or edit posts; hand off to the ops specialist if the user wants to act on the insights.
+-`,
++${SMARTVIDEO_PUBLISHING_RULES}`,
+       model: (context: any) =>
+         this._aiModelProvider.languageModel(
+           'agent',
+diff --git a/libraries/nestjs-libraries/src/chat/agents/content.agent.ts b/libraries/nestjs-libraries/src/chat/agents/content.agent.ts
+--- a/libraries/nestjs-libraries/src/chat/agents/content.agent.ts
++++ b/libraries/nestjs-libraries/src/chat/agents/content.agent.ts
+@@ -3,6 +3,7 @@ import {
+   specialistCommsRules,
+   specialistPreamble,
+ } from '@postmill-ai/nestjs-libraries/chat/agents/comms-surface';
++import { SMARTVIDEO_PUBLISHING_RULES } from '@postmill-ai/nestjs-libraries/smartvideo/agent-publishing-rules';
+ import { Agent } from '@mastra/core/agent';
+ import { AIModelProvider } from '@postmill-ai/nestjs-libraries/ai/ai-model.provider';
+ import { resolveOrgIdFromModelContext } from '@postmill-ai/nestjs-libraries/chat/agents/resolve-org-context';
+@@ -40,7 +41,7 @@ Rules:
+ - Return concise, ready-to-post copy unless the user asks for options.
+ - Respect platform formats (HTML with p/li/ul/strong/h1-h3, no nested u+strong).
+ - Do not schedule posts or perform outward actions; hand off to the ops specialist if the user wants to publish.
+-${specialistCommsRules(requestContext)}`,
++${specialistCommsRules(requestContext)}${SMARTVIDEO_PUBLISHING_RULES}`,
+       model: (context: any) =>
+         this._aiModelProvider.languageModel(
+           'agent',
+diff --git a/libraries/nestjs-libraries/src/chat/agents/media.agent.ts b/libraries/nestjs-libraries/src/chat/agents/media.agent.ts
+--- a/libraries/nestjs-libraries/src/chat/agents/media.agent.ts
++++ b/libraries/nestjs-libraries/src/chat/agents/media.agent.ts
+@@ -3,6 +3,7 @@ import {
+   specialistCommsRules,
+   specialistPreamble,
+ } from '@postmill-ai/nestjs-libraries/chat/agents/comms-surface';
++import { SMARTVIDEO_PUBLISHING_RULES } from '@postmill-ai/nestjs-libraries/smartvideo/agent-publishing-rules';
+ import { Agent } from '@mastra/core/agent';
+ import { AIModelProvider } from '@postmill-ai/nestjs-libraries/ai/ai-model.provider';
+ import { resolveOrgIdFromModelContext } from '@postmill-ai/nestjs-libraries/chat/agents/resolve-org-context';
+@@ -47,7 +48,7 @@ Rules:
+ - For edits to an existing asset (image-to-image), mediaInputs values must be file ids — use filesSearch to find the asset's id; never pass a raw URL.
+ - Return job ids and clear next steps after starting a generation.
+ - Do not schedule posts; hand off to the ops specialist for publishing.
+-${specialistCommsRules(requestContext)}`,
++${specialistCommsRules(requestContext)}${SMARTVIDEO_PUBLISHING_RULES}`,
+       model: (context: any) =>
+         this._aiModelProvider.languageModel(
+           'utility',
+diff --git a/libraries/nestjs-libraries/src/chat/agents/ops.agent.ts b/libraries/nestjs-libraries/src/chat/agents/ops.agent.ts
+--- a/libraries/nestjs-libraries/src/chat/agents/ops.agent.ts
++++ b/libraries/nestjs-libraries/src/chat/agents/ops.agent.ts
+@@ -3,6 +3,7 @@ import {
+   specialistCommsRules,
+   specialistPreamble,
+ } from '@postmill-ai/nestjs-libraries/chat/agents/comms-surface';
++import { SMARTVIDEO_PUBLISHING_RULES } from '@postmill-ai/nestjs-libraries/smartvideo/agent-publishing-rules';
+ import { Agent } from '@mastra/core/agent';
+ import { AIModelProvider } from '@postmill-ai/nestjs-libraries/ai/ai-model.provider';
+ import { resolveOrgIdFromModelContext } from '@postmill-ai/nestjs-libraries/chat/agents/resolve-org-context';
+@@ -49,7 +50,7 @@ Rules:
+ - Outward actions are structurally gated by the server (a held draft + approval card on the web, a YES/NO gate in chat apps). Do NOT ask for permission before calling; call with the complete details and, if a tool returns needsConfirmation, relay that it is awaiting approval and stop.
+ - Post content must be HTML with allowed tags: h1, h2, h3, u, strong, li, ul, p (u and strong cannot be nested).
+ - Do not generate media or analytics; hand off to the media/analytics specialists for those requests.
+-${specialistCommsRules(requestContext)}`,
++${specialistCommsRules(requestContext)}${SMARTVIDEO_PUBLISHING_RULES}`,
+       model: (context: any) =>
+         this._aiModelProvider.languageModel(
+           'utility',
+diff --git a/libraries/nestjs-libraries/src/chat/agents/publishing-rules.spec.ts b/libraries/nestjs-libraries/src/chat/agents/publishing-rules.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/nestjs-libraries/src/chat/agents/publishing-rules.spec.ts
+@@ -0,0 +1,42 @@
++import { describe, it, expect } from 'vitest';
++import { RequestContext } from '@mastra/core/di';
++import { OpsAgentBuilder, OPS_TOOL_NAMES } from './ops.agent';
++import { MediaAgentBuilder, MEDIA_TOOL_NAMES } from './media.agent';
++import { ContentAgentBuilder, CONTENT_TOOL_NAMES } from './content.agent';
++import { AnalyticsAgentBuilder, ANALYTICS_TOOL_NAMES } from './analytics.agent';
++import { SMARTVIDEO_PUBLISHING_RULES } from '@postmill-ai/nestjs-libraries/smartvideo/agent-publishing-rules';
++
++// Patch 0016: every specialist, in every request context, ends with the same truthful publishing block and keeps its tool list.
++const ctx = (ui: string, access?: object) => {
++  const rc = new RequestContext<any>();
++  rc.set('ui', ui);
++  if (access) rc.set('access', JSON.stringify(access));
++  return rc;
++};
++const contexts: Array<[string, RequestContext<any> | undefined]> = [
++  ['web ui', ctx('true', { mode: 'user' })],
++  ['chat app', ctx('false', { mode: 'comms' })],
++  ['mcp', ctx('false', { mode: 'mcp', scopes: [] })],
++  ['headless', ctx('false', { mode: 'headless' })],
++  ['no context', ctx('false')],
++];
++
++describe('specialists tell the model the truth about publishing (patch 0016)', () => {
++  it.each([
++    ['ops', OpsAgentBuilder, OPS_TOOL_NAMES],
++    ['media', MediaAgentBuilder, MEDIA_TOOL_NAMES],
++    ['content', ContentAgentBuilder, CONTENT_TOOL_NAMES],
++    ['analytics', AnalyticsAgentBuilder, ANALYTICS_TOOL_NAMES],
++  ])('%s: the rules close the instructions in every context and add no tool', async (_n, Builder: any, names: string[]) => {
++    const aiModelProvider = { languageModel: () => ({}) } as any;
++    const tools = Object.fromEntries(names.map((n) => [n, { id: n }]));
++    const agent = new Builder(aiModelProvider).agent(tools);
++    for (const [label, requestContext] of contexts) {
++      const text = String(await agent.getInstructions({ requestContext }));
++      expect(text.endsWith(SMARTVIDEO_PUBLISHING_RULES), label).toBe(true);
++      expect(text.split(SMARTVIDEO_PUBLISHING_RULES).length - 1, label).toBe(1);
++      expect(text, label).toContain('Postmill'); // upstream text above the block is intact
++    }
++    expect(Object.keys(await agent.listTools()).sort()).toEqual([...names].sort());
++  });
++});
+diff --git a/libraries/nestjs-libraries/src/chat/load.tools.service.spec.ts b/libraries/nestjs-libraries/src/chat/load.tools.service.spec.ts
+--- a/libraries/nestjs-libraries/src/chat/load.tools.service.spec.ts
++++ b/libraries/nestjs-libraries/src/chat/load.tools.service.spec.ts
+@@ -86,6 +86,7 @@ import { Agent } from '@mastra/core/agent';
+ import { Memory } from '@mastra/memory';
+ import { pStore } from '@postmill-ai/nestjs-libraries/chat/mastra.store';
+ import { ModuleRef } from '@nestjs/core';
++import { SMARTVIDEO_PUBLISHING_RULES } from '@postmill-ai/nestjs-libraries/smartvideo/agent-publishing-rules';
+ import { LoadToolsService, AgentState } from './load.tools.service';
+ import { ToolFirewallService } from '@postmill-ai/nestjs-libraries/ai/governance/tool-firewall.service';
+ import { toolList as mockToolList } from '@postmill-ai/nestjs-libraries/chat/tools/tool.list';
+@@ -463,6 +464,26 @@ describe('LoadToolsService', () => {
+         }
+       });
+ 
++      it('ends the flat and the supervisor instructions with the SmartSocial publishing rules in every context (patch 0016)', async () => {
++        const web = new Map<string, string>([['ui', 'true'], ['access', JSON.stringify({ mode: 'user' })]]);
++        const mcp = new Map<string, string>([['ui', 'false'], ['access', JSON.stringify({ mode: 'mcp', scopes: [] })]]);
++        for (const supervisor of ['false', 'true']) {
++          process.env.AGENT_SUPERVISOR_ENABLED = supervisor;
++          vi.spyOn(service, 'loadTools').mockResolvedValue(
++            Object.fromEntries(
++              [...SUPERVISOR_TOOL_NAMES, ...CONTENT_TOOL_NAMES, ...MEDIA_TOOL_NAMES, ...ANALYTICS_TOOL_NAMES, ...OPS_TOOL_NAMES].map((n) => [n, { id: n }]),
++            ) as any,
++          );
++          const agent = await service.agent();
++          for (const requestContext of [web, mcp, commsContext(), new Map<string, string>()]) {
++            const instructions = await agent.instructions({ requestContext });
++            expect(instructions.endsWith(SMARTVIDEO_PUBLISHING_RULES)).toBe(true);
++            expect(instructions.split(SMARTVIDEO_PUBLISHING_RULES).length - 1).toBe(1);
++            expect(instructions).toContain('Calendar dates and times are planning only');
++          }
++        }
++      });
++
+       it('mentions a pending confirmation when the activity put one in context', async () => {
+         vi.spyOn(service, 'loadTools').mockResolvedValue({});
+         const agent = await service.agent();
+diff --git a/libraries/nestjs-libraries/src/chat/load.tools.service.ts b/libraries/nestjs-libraries/src/chat/load.tools.service.ts
+--- a/libraries/nestjs-libraries/src/chat/load.tools.service.ts
++++ b/libraries/nestjs-libraries/src/chat/load.tools.service.ts
+@@ -18,6 +18,7 @@ import { AnalyticsAgentBuilder } from '@postmill-ai/nestjs-libraries/chat/agents
+ import { OpsAgentBuilder } from '@postmill-ai/nestjs-libraries/chat/agents/ops.agent';
+ import { CommsConfirmationGate } from '@postmill-ai/nestjs-libraries/chat/tools/comms-confirmation.gate';
+ import { loadSmartVideoTools } from '@postmill-ai/nestjs-libraries/chat/tools/smartvideo.hook';
++import { SMARTVIDEO_PUBLISHING_RULES } from '@postmill-ai/nestjs-libraries/smartvideo/agent-publishing-rules';
+ 
+ // The supervisor holds only this tool directly; specialists partition the
+ // rest. Exported so the MCP/A2A tool-union and the parity eval can build the full
+@@ -286,7 +287,7 @@ ${brandVoice}${currentView}${surface}
+         - If a tool returns needsConfirmation: true, the user sees an approval card. Do not call the tool again and do not claim the action happened; tell the user it is waiting for their approval in the card.
+         - If the user declines in the card, nothing was executed.
+         - When the user wants to review or edit a post before it goes out, call manualPosting to open the prefilled composer instead of schedulePostTool.
+-`;
++${SMARTVIDEO_PUBLISHING_RULES}`;
+   }
+ 
+   private async _supervisorInstructions({ requestContext }: { requestContext: any }) {
+@@ -318,7 +319,7 @@ ${brandVoice}${currentView}${surface}
+         - When outputting a date for the user, make it human readable with time.
+ 
+       You keep the conversation context via working memory and can update it as you learn preferences.
+-`;
++${SMARTVIDEO_PUBLISHING_RULES}`;
+   }
+ 
+   async agent() {
+diff --git a/libraries/nestjs-libraries/src/smartvideo/agent-publishing-rules.spec.ts b/libraries/nestjs-libraries/src/smartvideo/agent-publishing-rules.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/nestjs-libraries/src/smartvideo/agent-publishing-rules.spec.ts
+@@ -0,0 +1,17 @@
++import { describe, it, expect } from 'vitest';
++import { SMARTVIDEO_PUBLISHING_RULES } from './agent-publishing-rules';
++
++describe('SMARTVIDEO_PUBLISHING_RULES', () => {
++  it('says the four things the model must tell users', () => {
++    expect(SMARTVIDEO_PUBLISHING_RULES).toMatch(/Calendar dates and times are planning only/);
++    expect(SMARTVIDEO_PUBLISHING_RULES).toMatch(/Nothing is published automatically/);
++    expect(SMARTVIDEO_PUBLISHING_RULES).toMatch(/explicit approval flow/);
++    expect(SMARTVIDEO_PUBLISHING_RULES).toMatch(/Bluesky/);
++    expect(SMARTVIDEO_PUBLISHING_RULES).toMatch(/SmartSocial publish confirmation/);
++    expect(SMARTVIDEO_PUBLISHING_RULES).toMatch(/MuAPI flow, when the host app provides it/);
++  });
++
++  it('leaks no secret-looking or deployment-specific text', () => {
++    expect(SMARTVIDEO_PUBLISHING_RULES).not.toMatch(/SMARTVIDEO_|https?:\/\/|key|token|password/i);
++  });
++});
+diff --git a/libraries/nestjs-libraries/src/smartvideo/agent-publishing-rules.ts b/libraries/nestjs-libraries/src/smartvideo/agent-publishing-rules.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/nestjs-libraries/src/smartvideo/agent-publishing-rules.ts
+@@ -0,0 +1,21 @@
++/**
++ * SMARTVIDEO AGENT PUBLISHING RULES (carried patch 0016).
++ *
++ * Upstream's agent instructions say the agent can "schedule" and publish posts. On SmartSocial that is not true: calendar dates are
++ * planning only, no timer, workflow, queue or agent tool publishes anything (patch 0001 removes every publishing workflow and the
++ * scheduled-post tools only place a post on the calendar), and the one native publish path (Bluesky) is the explicit, host-signed,
++ * single-use approval flow of patch 0009 (`POST /smartvideo/publish/now`). The gate already refuses everything else; this text makes the
++ * model say the same thing to the user.
++ *
++ * The block is APPENDED to the end of the supervisor, flat and four specialist instruction texts and never edits what upstream wrote, so
++ * `instructions(text) === upstream text + SMARTVIDEO_PUBLISHING_RULES` is exactly checkable. It is unconditional in the patched tree: the
++ * publish gate itself has no switch to follow (the Inngest allow-list of patch 0001 and the approval check of patch 0009 are always on).
++ * It deliberately names no environment variable, host URL, key or provider other than Bluesky and MuAPI.
++ */
++export const SMARTVIDEO_PUBLISHING_RULES = `
++SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):
++- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.
++- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.
++- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.
++- Never tell the user a post "was scheduled to go out", "will be published at" a time, or "was published" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow.
++`;

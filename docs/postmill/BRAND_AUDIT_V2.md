@@ -171,3 +171,10 @@ Import paths `@postmill-ai/*`, workspace package names, env vars `POSTMILL_*` an
 - O3: backend storage provider display name "Postmill Storage" (the frontend card label uses the renamed catalog key `postmill_storage`; confirm in a browser when storage settings are next captured).
 - O4: terms, privacy, support address and docs links point at upstream (table D). Owner decision.
 - O5: `watch_tutorial_*` and `billing_postmill_tutorial` point at upstream's tutorial video; rename when SmartSocial has its own.
+
+## Changes by patches 0016 to 0018 (brand-relevant)
+
+- **MCP server name** (`libraries/nestjs-libraries/src/chat/start.mcp.ts`): `Postmill MCP` became `SmartSocial MCP` in the patch (0017), not in the brand script, because the string is a code constant that `apply-brand.mjs` does not scan (its checks run on the English catalog). `assertNoUnlistedPostmill()` is unaffected and stays green. The `/media-mcp` server reports the pinned third-party package's own name, `media-pipeline-mcp`, which is not a Postmill string.
+- **Tab title in SSO mode** (0018): `Sign in | SmartSocial` on `/` and `/auth`. Outside SSO mode the page keeps upstream's title literal "Postmill Register", which the brand script still renames to `SmartSocial Register` (its title regex matches the retained literal).
+- **Auth shell copy in SSO mode** (0018): "Plan, create and review your social content" and "Your connected channels in one composer" replace "Create. Post. Track. Engage." and "45+ social & chat channels, one composer" (the latter claimed a channel count SmartSocial does not have). Non-SSO mode keeps upstream's text.
+- **Agent instruction text** (0016): a block that names `SmartSocial`, Bluesky and MuAPI is appended to the model instructions; upstream's own text, which still says "Postmill supervisor agent" and "schedule", is untouched (the model is told the SmartSocial rules override it). The word "Postmill" in instruction text is sent to the model only and is not interface text.

@@ -123,6 +123,16 @@ Plain verdict: nothing in the booted service needs inbound traffic or keeps CPU 
 6. RAG worker Redis polling while idle (section 9).
 7. Orphan Postgres databases from earlier sessions exist in the local cluster (`ag01`, `pm_b2b`, `postmill`, ...); not created or touched by this slice.
 
+### Resolution of findings 1 to 5 (after this report; the findings above are kept as found)
+
+Evidence: [evidence/v2-patch-0016/README.md](evidence/v2-patch-0016/README.md). Same pristine-vs-patched method as sections 3 and 4, re-run on the patched tree with patches 0001 to 0019 and the brand script.
+
+- **1 (`SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS`): documentation fixed.** DEPLOYMENT_CONFIGURATION, PLATFORM_COVERAGE, MUAPI_PUBLISHING_CAPABILITY_MATRIX, AGENT_CLAIMS_AUDIT and the patches README now say it is a frozen code constant, not an environment variable, and is deliberately not configurable (security decision). No code change.
+- **2 (`openapi.yml`): fixed by patch 0017.** `pnpm run openapi:generate` output is now shipped (the three `/smartvideo/*` operations with request DTOs, response bodies, refusal statuses and the cookie-session/CSRF/permission note, from the two controllers); `openapi:generate -- --check` reports no drift. Runtime `/docs-json` has 681 operations and the file 681 (before: 681 vs 678, the same 3 difference; the 680 vs 683 in this report counted differently).
+- **3 (`GET /public/v1/integrations`): fixed by patch 0017.** Same fixture: before, the API-key list returned `bluesky` and `x` while `/integrations/list` returned `bluesky`; now both return `bluesky`. Spec `public.integrations.list.spec.ts`.
+- **4 (MCP name): fixed for `/mcp` by patch 0017**: `serverInfo.name` is `SmartSocial MCP`. `/media-mcp` was never "Postmill MCP": it reports the pinned third-party package's own `media-pipeline-mcp` 0.4.0 (identical to upstream), left as is.
+- **5 (instruction text): fixed by patch 0016.** The supervisor, flat and four specialist instructions now end with a block saying calendar dates are planning only, nothing publishes automatically, and publishing happens only through the explicit approval flow (Bluesky: Publish now plus the SmartSocial publish confirmation; other networks: the host app's MuAPI flow when the host provides it). Unconditional in the patched tree (the gate it describes has no switch). Checked on the booted app for 6 request contexts x supervisor and 6 x flat (plain, web UI, MCP, chat app, chat app with a pending confirmation, current-view): the patched text is exactly pristine upstream text plus that block (36 of 36 byte-exact), tool lists, descriptions, schemas, guards, routes, providers and Inngest ids unchanged.
+
 ## 11. Roll-up per inventory item (434 entries, `data/rollup.json`)
 
 Source status: 406 identical to upstream, 28 modified by a patch. 0 UNEXPECTED. 88 entries carry an intentional difference (60 of them on identical source: gated by provider registration, route switches or workflow removal). Highest level actually exercised:

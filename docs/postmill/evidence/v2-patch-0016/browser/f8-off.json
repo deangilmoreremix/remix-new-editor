@@ -1,0 +1,11 @@
+{
+ "label": "off",
+ "shareButtons": 0,
+ "apiBefore": [],
+ "pageErrors": [
+  "e: Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+ ],
+ "blockedHosts": [
+  "js.stripe.com"
+ ]
+}

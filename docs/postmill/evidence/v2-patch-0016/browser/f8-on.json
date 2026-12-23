@@ -1,0 +1,39 @@
+{
+ "label": "on",
+ "shareButtons": 1,
+ "apiBefore": [],
+ "afterOpen": {
+  "unavailable": false,
+  "enableButton": 1,
+  "expiry": 1,
+  "clientLinkInput": 0,
+  "calls": [
+   "200 GET bodyBytes=0"
+  ]
+ },
+ "afterSave": {
+  "clientLinkValue": "http://localhost:4200/share/calendar/<64-hex-token>",
+  "tokenIsHex64": true,
+  "saveSettingsButton": 1,
+  "disableButton": 1,
+  "saveError": false,
+  "calls": [
+   "200 GET bodyBytes=0",
+   "200 PUT bodyBytes=202"
+  ]
+ },
+ "reopen": {
+  "saveSettingsButton": 1,
+  "clientLink": 1,
+  "calls": [
+   "200 GET bodyBytes=202"
+  ]
+ },
+ "pageErrors": [
+  "e: Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+  "e: Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+ ],
+ "blockedHosts": [
+  "js.stripe.com"
+ ]
+}

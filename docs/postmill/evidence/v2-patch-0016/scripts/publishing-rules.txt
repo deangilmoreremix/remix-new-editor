@@ -1,0 +1,6 @@
+
+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):
+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.
+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.
+- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.
+- Never tell the user a post "was scheduled to go out", "will be published at" a time, or "was published" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow.

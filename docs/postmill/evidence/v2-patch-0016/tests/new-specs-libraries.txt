@@ -1,0 +1,10 @@
+ ✓ src/chat/start.mcp.spec.ts > startMcp feature-flag scoping > names the MCP server SmartSocial MCP, not Postmill MCP (patch 0017) 0ms
+ ✓ src/chat/load.tools.service.spec.ts > LoadToolsService > agent > conversation surface (comms) > ends the flat and the supervisor instructions with the SmartSocial publishing rules in every context (patch 0016) 1ms
+ ✓ src/chat/agents/publishing-rules.spec.ts > specialists tell the model the truth about publishing (patch 0016) > ops: the rules close the instructions in every context and add no tool 3ms
+ ✓ src/chat/agents/publishing-rules.spec.ts > specialists tell the model the truth about publishing (patch 0016) > media: the rules close the instructions in every context and add no tool 1ms
+ ✓ src/chat/agents/publishing-rules.spec.ts > specialists tell the model the truth about publishing (patch 0016) > content: the rules close the instructions in every context and add no tool 1ms
+ ✓ src/chat/agents/publishing-rules.spec.ts > specialists tell the model the truth about publishing (patch 0016) > analytics: the rules close the instructions in every context and add no tool 0ms
+ ✓ src/smartvideo/agent-publishing-rules.spec.ts > SMARTVIDEO_PUBLISHING_RULES > says the four things the model must tell users 1ms
+ ✓ src/smartvideo/agent-publishing-rules.spec.ts > SMARTVIDEO_PUBLISHING_RULES > leaks no secret-looking or deployment-specific text 0ms
+ Test Files  4 passed (4)
+      Tests  78 passed (78)

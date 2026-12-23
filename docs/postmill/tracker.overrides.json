@@ -2996,6 +2996,80 @@
           "docs/postmill/evidence/ui-parity-v2/diff-overlays/U1-agents-thread-list-missing.webp"
         ]
       }
+    },
+    {
+      "id": "PM-SV-parity-findings-v2",
+      "title": "Parity findings F1 to F8 closed by patches 0016 to 0019: agent publishing text, openapi + public integrations list + MCP name, SSO locale strings and shell copy, calendar-share first link",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "integration-tested",
+        "verifiedWith": "built patched backend and frontend (patches 0001 to 0019 + brand) on a local scratch Postgres 16 and Redis with Node 24: vitest per test against pristine upstream (4,132 tests in both, 0 regressions), new specs for each fix (and mutation checks), node tests 88, booted-app instruction/tool/route comparison (instruction text = pristine + block, 36 of 36), /mcp name, public vs internal integrations list, openapi 681 = 681; Chromium 158 (DSF 1, outbound blocked): 192 sign-in panel captures in 16 locales, Arabic RTL, SSO and plain titles and copy, calendar-share first link. SIMULATED: forged session cookie and mocked /auth/oauth/GENERIC instead of Clerk/SSO. NOT DONE: native-speaker review of the translations, live LLM run with the new instruction text, non-Chromium browsers, deploy",
+        "note": "F1 documentation only (constant, not an env var, by design). F5 text is unconditional (the publish gate has no env marker). Server-rendered auth shell text is English in every locale (upstream limitation), so the two new shell keys do not show their translations yet",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0016-smartvideo-agent-publishing-text.patch"
+          },
+          {
+            "file": "services/postmill/patches/0017-smartvideo-api-surface-fixes.patch"
+          },
+          {
+            "file": "services/postmill/patches/0018-smartvideo-sso-locales-and-shell.patch"
+          },
+          {
+            "file": "services/postmill/patches/0019-smartvideo-calendar-share-first-link.patch"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/v2-patch-0016/README.md",
+          "docs/postmill/evidence/v2-patch-0016/tests/per-test-comparison-vs-pristine.json",
+          "docs/postmill/evidence/v2-patch-0016/tests/mutation-checks.txt",
+          "docs/postmill/evidence/v2-patch-0016/runtime/runtime16-after.json",
+          "docs/postmill/evidence/v2-patch-0016/runtime/check-instructions-sup.txt",
+          "docs/postmill/evidence/v2-patch-0016/browser/panel16.json",
+          "docs/postmill/evidence/v2-patch-0016/browser/ar-rtl16.json",
+          "docs/postmill/evidence/v2-patch-0016/browser/f7-titles.json",
+          "docs/postmill/evidence/v2-patch-0016/browser/f8-on.json"
+        ]
+      },
+      "remix": {
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium 158 (Playwright, DSF 1) on a local rig for the patched, branded tree (patches 0001 to 0019): see shared for what was driven",
+        "note": "Host scope: same evidence in both repositories. See shared.",
+        "targets": [
+          {
+            "file": "services/postmill/apply-patches.sh"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/v2-patch-0016/README.md",
+          "docs/postmill/evidence/v2-patch-0016/browser/panel16.json",
+          "docs/postmill/evidence/v2-patch-0016/browser/f8-on.json"
+        ]
+      },
+      "ohb": {
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium 158 (Playwright, DSF 1) on a local rig for the patched, branded tree (patches 0001 to 0019): the same run and files as the remix scope, mirrored identically in this repository",
+        "note": "Host scope: same evidence in both repositories. See shared.",
+        "targets": [
+          {
+            "file": "services/postmill/apply-patches.sh"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/v2-patch-0016/README.md",
+          "docs/postmill/evidence/v2-patch-0016/browser/panel16.json",
+          "docs/postmill/evidence/v2-patch-0016/browser/f8-on.json"
+        ]
+      }
     }
   ]
 }

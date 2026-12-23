@@ -1,0 +1,468 @@
+diff --git a/apps/backend/src/api/routes/smartvideo-channels.controller.ts b/apps/backend/src/api/routes/smartvideo-channels.controller.ts
+--- a/apps/backend/src/api/routes/smartvideo-channels.controller.ts
++++ b/apps/backend/src/api/routes/smartvideo-channels.controller.ts
+@@ -1,5 +1,5 @@
+ import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+-import { ApiTags } from '@nestjs/swagger';
++import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+ import { Throttle } from '@nestjs/throttler';
+ import { Organization, User } from '@prisma/client';
+ import { GetOrgFromRequest } from '@postmill-ai/nestjs-libraries/user/org.from.request';
+@@ -28,6 +28,31 @@ export class SmartVideoChannelsController {
+ 
+   @Post('/sync')
+   @HttpCode(200)
++  @ApiOperation({
++    summary: "Replace the organization's MuAPI-connected channel list with the one read in the customer's browser.",
++    description:
++      "Authentication: the signed-in Postmill cookie session (not an API key; CSRF token required) in the caller's own organization; permission channels:create. The organization comes from the session, never from the body. The list is stored as ordinary integrations (providerIdentifier muapi-<platform>) that cannot publish from Postmill.",
++  })
++  @ApiResponse({
++    status: 200,
++    description: 'What changed.',
++    schema: {
++      type: 'object',
++      required: ['created', 'updated', 'unchanged', 'removed', 'conflicts', 'total', 'status', 'reconciled', 'syncedAt'],
++      properties: {
++        created: { type: 'number' },
++        updated: { type: 'number' },
++        unchanged: { type: 'number' },
++        removed: { type: 'number' },
++        conflicts: { type: 'number' },
++        total: { type: 'number' },
++        status: { type: 'string', enum: ['ok', 'empty', 'no_key', 'rate_limited', 'provider_error', 'unauthorized'] },
++        reconciled: { type: 'boolean', description: 'true only when the stored list was compared with the reported one (status ok or empty).' },
++        syncedAt: { type: 'string', format: 'date-time' },
++      },
++    },
++  })
++  @ApiResponse({ status: 400, description: 'Invalid channel list (accounts must be listed when the status is ok, and only then).' })
+   @RequirePermission('channels', 'create')
+   @Throttle({ default: { limit: 20, ttl: 60_000 } })
+   async sync(
+diff --git a/apps/backend/src/api/routes/smartvideo-publish.controller.ts b/apps/backend/src/api/routes/smartvideo-publish.controller.ts
+--- a/apps/backend/src/api/routes/smartvideo-publish.controller.ts
++++ b/apps/backend/src/api/routes/smartvideo-publish.controller.ts
+@@ -1,5 +1,5 @@
+ import { Body, Controller, Get, HttpCode, Post, Query } from '@nestjs/common';
+-import { ApiTags } from '@nestjs/swagger';
++import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+ import { Throttle } from '@nestjs/throttler';
+ import { Organization, User } from '@prisma/client';
+ import { GetOrgFromRequest } from '@postmill-ai/nestjs-libraries/user/org.from.request';
+@@ -24,6 +24,29 @@ export class SmartVideoPublishController {
+ 
+   /** What the host approval dialog shows and what the approval will cover (computed here, not by the browser). */
+   @Get('/preview')
++  @ApiOperation({
++    summary: 'What the host approval dialog shows and what the approval will cover (computed here, not by the browser).',
++    description:
++      'Authentication: the signed-in Postmill cookie session (not an API key; CSRF token required on POST) in the organization of the signed-in user, permission posts:update. Read-only: nothing is published. Answers 4xx with { code, message } when the post cannot be published (for example post_not_found, thread_not_supported, text_too_long, account_unavailable).',
++  })
++  @ApiResponse({
++    status: 200,
++    description: 'The exact content, its hash and the account display that the host-signed approval must cover.',
++    schema: {
++      type: 'object',
++      required: ['postId', 'content', 'contentHash', 'display', 'summary'],
++      properties: {
++        postId: { type: 'string' },
++        content: { type: 'object', description: 'The post text and media as this server stores them.' },
++        contentHash: { type: 'string', description: 'Hash the approval signature covers.' },
++        display: {
++          type: 'object',
++          properties: { accountName: { type: 'string' }, accountHandle: { type: 'string' } },
++        },
++        summary: { type: 'object', description: 'What the approval dialog shows.' },
++      },
++    },
++  })
+   @RequirePermission('posts', 'update')
+   @Throttle({ default: { limit: 30, ttl: 60_000 } })
+   preview(
+@@ -36,6 +59,35 @@ export class SmartVideoPublishController {
+ 
+   @Post('/now')
+   @HttpCode(200)
++  @ApiOperation({
++    summary: 'Publish one Bluesky post now, only with a host-signed single-use approval.',
++    description:
++      'Authentication: the signed-in Postmill cookie session (not an API key; CSRF token required on POST) in the organization of the signed-in user, permission posts:update. The only route that can publish through a native provider (Bluesky). It answers 403 (approval_missing, approval_replayed and the other refusal codes) and writes an audit record when the approval is missing, expired, already used or does not match the post as stored. Nothing calls it from a timer, queue, calendar or agent tool.',
++  })
++  @ApiResponse({
++    status: 200,
++    description: 'The post was published (or a previous identical publish was recovered).',
++    schema: {
++      type: 'object',
++      required: ['approvalId', 'result'],
++      properties: {
++        approvalId: { type: 'string' },
++        result: {
++          type: 'object',
++          required: ['published', 'recovered', 'postId'],
++          properties: {
++            published: { type: 'boolean' },
++            recovered: { type: 'boolean' },
++            postId: { type: 'string' },
++            releaseURL: { type: 'string', nullable: true },
++          },
++        },
++      },
++    },
++  })
++  @ApiResponse({ status: 403, description: 'Approval missing, invalid, expired, replayed or for another post; or the channel does not publish through Postmill.' })
++  @ApiResponse({ status: 409, description: 'Already published, publish in progress, account unavailable or the outcome is uncertain.' })
++  @ApiResponse({ status: 422, description: 'The post cannot be published as it is (comment, thread, empty, too long, media not allowed).' })
+   @RequirePermission('posts', 'update')
+   @Throttle({ default: { limit: 10, ttl: 60_000 } })
+   now(
+diff --git a/apps/backend/src/public-api/routes/v1/public.integrations.controller.ts b/apps/backend/src/public-api/routes/v1/public.integrations.controller.ts
+--- a/apps/backend/src/public-api/routes/v1/public.integrations.controller.ts
++++ b/apps/backend/src/public-api/routes/v1/public.integrations.controller.ts
+@@ -483,16 +483,23 @@ export class PublicIntegrationsController {
+   @CheckPolicies([AuthorizationActions.Create, Sections.API])
+   async listIntegration(@GetOrgFromRequest() org: Organization) {
+     Sentry.metrics.count('public_api-request', 1);
+-    return (await this._integrationService.getIntegrationsList(org.id)).map(
+-      (integration) => ({
++    // SMARTVIDEO (patch 0017): same filter as GET /integrations/list (IntegrationManager.getIntegrationListResponse): a row whose
++    // provider is not registered in this deployment (provider gating, patch 0001) is not listed, so API-key clients and the web app agree.
++    return (await this._integrationService.getIntegrationsList(org.id))
++      .filter(
++        (integration) =>
++          !!this._integrationManager.getSocialIntegrationUnchecked(
++            integration.providerIdentifier
++          )
++      )
++      .map((integration) => ({
+         id: integration.id,
+         name: integration.name,
+         identifier: integration.providerIdentifier,
+         picture: integration.picture,
+         disabled: integration.disabled,
+         profile: integration.profile,
+-      })
+-    );
++      }));
+   }
+ 
+   @Get('/social/:integration')
+diff --git a/apps/backend/src/public-api/routes/v1/public.integrations.list.spec.ts b/apps/backend/src/public-api/routes/v1/public.integrations.list.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/apps/backend/src/public-api/routes/v1/public.integrations.list.spec.ts
+@@ -0,0 +1,51 @@
++import { describe, it, expect, vi } from 'vitest';
++
++vi.mock('@sentry/nestjs', () => ({ metrics: { count: vi.fn() } }));
++
++import { PublicIntegrationsController } from './public.integrations.controller';
++
++// Patch 0017 (finding F3): GET /public/v1/integrations lists only integrations whose provider is registered, like /integrations/list.
++describe('PublicIntegrationsController.listIntegration - unregistered providers are hidden', () => {
++  const org = { id: 'org-1' } as any;
++  const row = (id: string, providerIdentifier: string) => ({
++    id,
++    name: `name-${id}`,
++    providerIdentifier,
++    picture: `/p/${id}.png`,
++    disabled: false,
++    profile: `@${id}`,
++    // fields that must never reach an API client
++    token: 'secret-token',
++    refreshToken: 'secret-refresh',
++  });
++  const make = (rows: any[], registered: string[]) => {
++    const integrationService = { getIntegrationsList: vi.fn().mockResolvedValue(rows) };
++    const integrationManager = {
++      getSocialIntegrationUnchecked: vi.fn((id: string) => (registered.includes(id) ? ({ identifier: id } as any) : undefined)),
++    };
++    const ctrl = new (PublicIntegrationsController as any)(integrationService, {}, {}, {}, integrationManager);
++    return { ctrl, integrationService, integrationManager };
++  };
++
++  it('drops a row whose provider is not registered and keeps the registered ones in order', async () => {
++    const { ctrl, integrationManager } = make(
++      [row('a', 'bluesky'), row('b', 'x'), row('c', 'muapi-youtube')],
++      ['bluesky', 'muapi-youtube']
++    );
++    const out = await ctrl.listIntegration(org);
++    expect(out.map((i: any) => i.id)).toEqual(['a', 'c']);
++    expect(integrationManager.getSocialIntegrationUnchecked).toHaveBeenCalledWith('x');
++  });
++
++  it('keeps the exact public shape (no tokens)', async () => {
++    const { ctrl } = make([row('a', 'bluesky')], ['bluesky']);
++    expect(await ctrl.listIntegration(org)).toEqual([
++      { id: 'a', name: 'name-a', identifier: 'bluesky', picture: '/p/a.png', disabled: false, profile: '@a' },
++    ]);
++  });
++
++  it('returns an empty list when no provider is registered', async () => {
++    const { ctrl } = make([row('a', 'x'), row('b', 'linkedin')], []);
++    expect(await ctrl.listIntegration(org)).toEqual([]);
++  });
++});
+diff --git a/libraries/nestjs-libraries/src/chat/start.mcp.spec.ts b/libraries/nestjs-libraries/src/chat/start.mcp.spec.ts
+--- a/libraries/nestjs-libraries/src/chat/start.mcp.spec.ts
++++ b/libraries/nestjs-libraries/src/chat/start.mcp.spec.ts
+@@ -379,6 +379,15 @@ describe('startMcp feature-flag scoping', () => {
+     expect(mcpServerConfigs.captured.at(-1).agents).toHaveProperty('postmill');
+   });
+ 
++  it('names the MCP server SmartSocial MCP, not Postmill MCP (patch 0017)', async () => {
++    vi.stubEnv('BACKEND_URL', 'http://localhost:3000');
++    const { app } = makeApp(() => false);
++
++    await startMcp(app);
++
++    expect(mcpServerConfigs.captured.at(-1).name).toBe('SmartSocial MCP');
++  });
++
+   it('mounts nothing when MCP itself is disabled', async () => {
+     const { app, mounts } = makeApp((flag) => flag === 'mcp');
+ 
+diff --git a/libraries/nestjs-libraries/src/chat/start.mcp.ts b/libraries/nestjs-libraries/src/chat/start.mcp.ts
+--- a/libraries/nestjs-libraries/src/chat/start.mcp.ts
++++ b/libraries/nestjs-libraries/src/chat/start.mcp.ts
+@@ -506,7 +506,7 @@ export const startMcp = async (app: INestApplication) => {
+   }
+ 
+   const serverConfig = {
+-    name: 'Postmill MCP',
++    name: 'SmartSocial MCP',
+     version: '1.0.0',
+     tools,
+     agents: mcpAgents,
+diff --git a/openapi.yml b/openapi.yml
+--- a/openapi.yml
++++ b/openapi.yml
+@@ -1746,6 +1746,163 @@ paths:
+           description: ""
+       tags:
+         - Integrations
++  /smartvideo/channels/sync:
++    post:
++      description: "Authentication: the signed-in Postmill cookie session (not an API key; CSRF token required) in the caller's own organization; permission channels:create. The organization comes from the session, never from the body. The list is stored as ordinary integrations (providerIdentifier muapi-<platform>) that cannot publish from Postmill."
++      operationId: SmartVideoChannelsController_sync
++      parameters: []
++      requestBody:
++        required: true
++        content:
++          application/json:
++            schema:
++              $ref: "#/components/schemas/SmartVideoChannelSyncDto"
++      responses:
++        "200":
++          description: What changed.
++          content:
++            application/json:
++              schema:
++                type: object
++                required:
++                  - created
++                  - updated
++                  - unchanged
++                  - removed
++                  - conflicts
++                  - total
++                  - status
++                  - reconciled
++                  - syncedAt
++                properties:
++                  created:
++                    type: number
++                  updated:
++                    type: number
++                  unchanged:
++                    type: number
++                  removed:
++                    type: number
++                  conflicts:
++                    type: number
++                  total:
++                    type: number
++                  status:
++                    type: string
++                    enum:
++                      - ok
++                      - empty
++                      - no_key
++                      - rate_limited
++                      - provider_error
++                      - unauthorized
++                  reconciled:
++                    type: boolean
++                    description: true only when the stored list was compared with the reported one (status ok or empty).
++                  syncedAt:
++                    type: string
++                    format: date-time
++        "400":
++          description: Invalid channel list (accounts must be listed when the status is ok, and only then).
++      summary: Replace the organization's MuAPI-connected channel list with the one read in the customer's browser.
++      tags:
++        - SmartVideo
++  /smartvideo/publish/preview:
++    get:
++      description: "Authentication: the signed-in Postmill cookie session (not an API key; CSRF token required on POST) in the organization of the signed-in user, permission posts:update. Read-only: nothing is published. Answers 4xx with { code, message } when the post cannot be published (for example post_not_found, thread_not_supported, text_too_long, account_unavailable)."
++      operationId: SmartVideoPublishController_preview
++      parameters:
++        - name: postId
++          required: true
++          in: query
++          schema:
++            minLength: 1
++            maxLength: 120
++            type: string
++      responses:
++        "200":
++          description: The exact content, its hash and the account display that the host-signed approval must cover.
++          content:
++            application/json:
++              schema:
++                type: object
++                required:
++                  - postId
++                  - content
++                  - contentHash
++                  - display
++                  - summary
++                properties:
++                  postId:
++                    type: string
++                  content:
++                    type: object
++                    description: The post text and media as this server stores them.
++                  contentHash:
++                    type: string
++                    description: Hash the approval signature covers.
++                  display:
++                    type: object
++                    properties:
++                      accountName:
++                        type: string
++                      accountHandle:
++                        type: string
++                  summary:
++                    type: object
++                    description: What the approval dialog shows.
++      summary: What the host approval dialog shows and what the approval will cover (computed here, not by the browser).
++      tags:
++        - SmartVideo
++  /smartvideo/publish/now:
++    post:
++      description: "Authentication: the signed-in Postmill cookie session (not an API key; CSRF token required on POST) in the organization of the signed-in user, permission posts:update. The only route that can publish through a native provider (Bluesky). It answers 403 (approval_missing, approval_replayed and the other refusal codes) and writes an audit record when the approval is missing, expired, already used or does not match the post as stored. Nothing calls it from a timer, queue, calendar or agent tool."
++      operationId: SmartVideoPublishController_now
++      parameters: []
++      requestBody:
++        required: true
++        content:
++          application/json:
++            schema:
++              $ref: "#/components/schemas/SmartVideoPublishNowDto"
++      responses:
++        "200":
++          description: The post was published (or a previous identical publish was recovered).
++          content:
++            application/json:
++              schema:
++                type: object
++                required:
++                  - approvalId
++                  - result
++                properties:
++                  approvalId:
++                    type: string
++                  result:
++                    type: object
++                    required:
++                      - published
++                      - recovered
++                      - postId
++                    properties:
++                      published:
++                        type: boolean
++                      recovered:
++                        type: boolean
++                      postId:
++                        type: string
++                      releaseURL:
++                        type: string
++                        nullable: true
++        "403":
++          description: Approval missing, invalid, expired, replayed or for another post; or the channel does not publish through Postmill.
++        "409":
++          description: Already published, publish in progress, account unavailable or the outcome is uncertain.
++        "422":
++          description: The post cannot be published as it is (comment, thread, empty, too long, media not allowed).
++      summary: Publish one Bluesky post now, only with a host-signed single-use approval.
++      tags:
++        - SmartVideo
+   /settings/team:
+     get:
+       operationId: SettingsController_getTeam
+@@ -12512,6 +12669,64 @@ components:
+           maxLength: 8192
+       required:
+         - apiKey
++    SmartVideoChannelAccountDto:
++      type: object
++      properties:
++        id:
++          type: string
++          minLength: 1
++          maxLength: 128
++        platform:
++          type: string
++          enum:
++            - youtube
++            - instagram
++            - tiktok
++            - facebook
++            - linkedin
++            - pinterest
++            - threads
++            - x
++        name:
++          type: string
++          minLength: 1
++          maxLength: 120
++        usable:
++          type: boolean
++      required:
++        - id
++        - platform
++        - usable
++    SmartVideoChannelSyncDto:
++      type: object
++      properties:
++        status:
++          type: string
++          enum:
++            - ok
++            - empty
++            - no_key
++            - rate_limited
++            - provider_error
++            - unauthorized
++        accounts:
++          type: array
++          items:
++            $ref: "#/components/schemas/SmartVideoChannelAccountDto"
++      required:
++        - status
++        - accounts
++    SmartVideoPublishNowDto:
++      type: object
++      properties:
++        postId:
++          type: string
++          minLength: 1
++          maxLength: 120
++        approval:
++          type: object
++      required:
++        - postId
+     AddTeamMemberDto:
+       type: object
+       properties:

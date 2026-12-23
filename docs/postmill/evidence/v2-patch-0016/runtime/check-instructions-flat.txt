@@ -1,0 +1,7 @@
+top        plain          appended-exactly=True  before=3103 after=4091
+top        ui_user        appended-exactly=True  before=3103 after=4091
+top        mcp            appended-exactly=True  before=3103 after=4091
+top        comms          appended-exactly=True  before=4157 after=5145
+top        comms_pending  appended-exactly=True  before=4384 after=5372
+top        agui_view      appended-exactly=True  before=3259 after=4247
+VIOLATIONS: none

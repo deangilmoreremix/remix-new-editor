@@ -1,0 +1,8 @@
+== mutation: pre-patch controller / start.mcp.ts restored (specs must FAIL)
+     × drops a row whose provider is not registered and keeps the registered ones in order 6ms
+     × returns an empty list when no provider is registered 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 1 passed (3)
+     × names the MCP server SmartSocial MCP, not Postmill MCP (patch 0017) 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 38 passed (39)
