@@ -90,3 +90,18 @@ Still open:
 - Simple Mode: the cross-fade while the end card is below 90% opaque is not corrected; Apply-all inside the severe-issue warning closes it even when an unfixable severe issue remains.
 - Firefox, WebKit and Safari were not run for these slices; nobody has listened to the audio.
 - OpenHiggsBolt: 279 files still differ from remix-new-editor. The remix-only ones depend on gated, AI or network features and were left out on purpose. Its Next.js build is unverified because the `ai-agent` submodule cannot be fetched from this sandbox.
+
+## Round 6 (slices final4 and final5)
+
+Fixed:
+- Mixed-direction text with character, word or line stagger gets the true stroke; the mixed-gradient thickness failure is fixed (gradient did not paint descender tails).
+- The end-card fade window is measured at each layer's real visibility; the severe-export warning stays open after Apply-all and names unfixable issues (jsdom only).
+- Library animations: 603 PASS / 62 WEAK / 0 FAIL of 665; 253 re-measured, 412 carried over from the earlier sweep. The two FAILs and both heavy items are fixed.
+- Shatter-reveal settled frames 0.49 to 0.02 (the renderer draws text-shadow text twice).
+
+Still open:
+- `shatter-reveal` (1.09%) and `scene-shatter-reveal` (1.27%) worst frames are unchanged; cause documented as anti-aliasing in rotating fragments, not proven. `logo-blur-reveal` sqrt(2) fix stays empirical.
+- Mixed-direction text with justified alignment still uses the ring (browser line breaks cannot be reproduced in an SVG copy; not probed). Lift and blur on mixed stagger units not covered.
+- The end-card cross-dissolve itself is not corrected.
+- 62 weak library items (about 50 not analysed), `rui:cursor-path`, three slow items unprofiled; no unit tests for the tile bake or swarm picture.
+- Firefox, WebKit, Safari, human listening to audio, OpenHiggsBolt Next.js build.
