@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { clampLayer, hitTest, resizeLayer, rotationFromPointer, updateLayer, type DesignProject, type Handle, type Layer } from './model';
 import { boundsOf, expandToGroups, layersInRect, moveMany, rotateMany, scaleMany, type Box } from './groupOps';
 import { renderProject, type RenderAssets } from './render';
+import { SNAP_SCREEN_PX, snapMove, type Guide } from './snapGuides';
 import { useTemplateFonts } from './personalized/useTemplateFonts';
 
 const HANDLES: { handle: Handle; x: number; y: number; cursor: string }[] = [
@@ -43,13 +44,19 @@ export interface DesignerStageProps {
   /** The hand tool: a drag moves the view instead of selecting. Holding Space or the middle button does the same. */
   handTool?: boolean;
   onRedo: () => void;
+  /** Pull a dragged layer or group onto the canvas edges and centre and onto other layers' edges and centres (Alt held turns it off for one drag). */
+  snap?: boolean;
+  /** Keyboard commands the stage cannot carry out itself (Ctrl/Cmd+G group, +Shift+G ungroup, +D duplicate, +A select all, +0 fit, +plus and +minus zoom). */
+  onCommand?: (command: StageCommand) => void;
 }
+
+export type StageCommand = 'group' | 'ungroup' | 'duplicate' | 'selectAll' | 'fit' | 'zoomIn' | 'zoomOut';
 
 /** The editing canvas: draws the project and turns pointer / keyboard input into layer changes. */
 export const MIN_ZOOM = 1;
 export const MAX_ZOOM = 4;
 
-export default function DesignerStage({ project, assets, selectedId, onSelect, onGestureStart, onChange, onDelete, onUndo, onRedo, onCopy, onPaste, zoom = 1, onZoomChange, multiIds = [], onMulti, onDeleteMany, handTool = false }: DesignerStageProps) {
+export default function DesignerStage({ project, assets, selectedId, onSelect, onGestureStart, onChange, onDelete, onUndo, onRedo, onCopy, onPaste, zoom = 1, onZoomChange, multiIds = [], onMulti, onDeleteMany, handTool = false, snap = true, onCommand }: DesignerStageProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -60,6 +67,18 @@ export default function DesignerStage({ project, assets, selectedId, onSelect, o
   const pan = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
   const multiGesture = useRef<{ mode: 'move' | 'resize' | 'rotate' | 'marquee'; started: boolean; start: { x: number; y: number }; project: DesignProject; ids: string[]; box: Box | null; handle?: Handle; base: string[]; add: boolean; toggle: boolean; angle0?: number } | null>(null);
   const zoomAnchor = useRef<{ fx: number; fy: number; cx: number; cy: number } | null>(null);
+  // Alignment guides shown while a drag is pulled onto a line. They are drawn as an overlay (never on the canvas), so no export can contain them.
+  const [guides, setGuides] = useState<Guide[]>([]);
+  // Touch: one finger edits like a mouse; two fingers zoom and move the view and cancel whatever one finger had started.
+  const touches = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ d0: number; zoom0: number; fx: number; fy: number } | null>(null);
+  const zoomNow = useRef(zoom);
+  useLayoutEffect(() => { zoomNow.current = zoom; }, [zoom]);
+  const snapThreshold = () => {
+    const r = wrapRef.current?.getBoundingClientRect();
+    const w = projectRef.current.width;
+    return (SNAP_SCREEN_PX * w) / (r?.width || w);
+  };
   // Pointer handlers read the latest project without being re-created on every drag step.
   const projectRef = useRef(project);
   useLayoutEffect(() => { projectRef.current = project; }, [project]);
@@ -87,7 +106,37 @@ export default function DesignerStage({ project, assets, selectedId, onSelect, o
   const movable = (ids: string[], p: DesignProject) => ids.filter((id) => { const l = p.layers.find((x) => x.id === id); return !!l && !l.locked && !l.hidden; });
   const panView = pan; // the view is moved by scrolling its box
 
+  /** Two fingers down: drop whatever one finger had started and remember how far apart they are and which part of the canvas sits between them. */
+  const beginPinch = () => {
+    const pts = [...touches.current.values()];
+    const wrap = wrapRef.current;
+    if (pts.length < 2 || !wrap) return;
+    gesture.current = null; multiGesture.current = null; panView.current = null;
+    setMarquee(null); setGuides([]); setPanning(false);
+    const r = wrap.getBoundingClientRect();
+    const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+    pinch.current = { d0: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1, zoom0: zoomNow.current, fx: (mid.x - r.left) / (r.width || 1), fy: (mid.y - r.top) / (r.height || 1) };
+  };
+  /** Two fingers moving: the spread sets the zoom, and the point between them keeps the same part of the canvas under it (so it pans too). */
+  const movePinch = () => {
+    const pts = [...touches.current.values()];
+    const box = scrollRef.current, wrap = wrapRef.current, pz = pinch.current;
+    if (pts.length < 2 || !box || !wrap || !pz) return;
+    const vr = box.getBoundingClientRect();
+    const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+    const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(pz.zoom0 * (d / pz.d0) * 100) / 100));
+    const anchor = { fx: pz.fx, fy: pz.fy, cx: mid.x - vr.left, cy: mid.y - vr.top };
+    if (next !== zoomNow.current && onZoomChange) { zoomAnchor.current = anchor; onZoomChange(next); }
+    else { box.scrollLeft = anchor.fx * wrap.offsetWidth - anchor.cx; box.scrollTop = anchor.fy * wrap.offsetHeight - anchor.cy; }
+  };
+
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') {
+      touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (touches.current.size === 2) { beginPinch(); return; }
+      if (touches.current.size > 2) return;
+    }
     const isMiddle = e.button === 1;
     if (e.button !== undefined && e.button > 0 && !isMiddle) return;
     wrapRef.current?.focus();
@@ -156,6 +205,10 @@ export default function DesignerStage({ project, assets, selectedId, onSelect, o
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch' && touches.current.has(e.pointerId)) {
+      touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch.current) { movePinch(); return; }
+    }
     if (panView.current) {
       const box = scrollRef.current;
       if (box) { box.scrollLeft = panView.current.left - (e.clientX - panView.current.x); box.scrollTop = panView.current.top - (e.clientY - panView.current.y); }
@@ -173,7 +226,17 @@ export default function DesignerStage({ project, assets, selectedId, onSelect, o
       }
       if (mg.mode === 'marquee') { setMarquee({ x: Math.min(mg.start.x, pt.x), y: Math.min(mg.start.y, pt.y), w: Math.abs(dx), h: Math.abs(dy) }); return; }
       if (!mg.ids.length) return;
-      if (mg.mode === 'move') onChange(moveMany(mg.project, mg.ids, dx, dy));
+      if (mg.mode === 'move') {
+        let moved = moveMany(mg.project, mg.ids, dx, dy);
+        const ids = mg.ids;
+        if (snap && !e.altKey) {
+          const b = boundsOf(moved.layers.filter((l) => ids.includes(l.id) && !l.hidden));
+          const sn = b ? snapMove(mg.project, ids, b, snapThreshold()) : null;
+          if (sn && (sn.dx || sn.dy)) moved = moveMany(mg.project, ids, dx + sn.dx, dy + sn.dy);
+          setGuides(sn ? sn.guides : []);
+        } else setGuides([]);
+        onChange(moved);
+      }
       else if (mg.mode === 'rotate' && mg.box) {
         const a = Math.atan2(pt.y - (mg.box.y + mg.box.h / 2), pt.x - (mg.box.x + mg.box.w / 2));
         let deg = ((a - (mg.angle0 ?? 0)) * 180) / Math.PI;
@@ -202,13 +265,24 @@ export default function DesignerStage({ project, assets, selectedId, onSelect, o
       onGestureStart(); // one undo step per gesture, recorded when it really changes something
     }
     let next: Layer;
-    if (g.mode === 'move') next = clampLayer(p, { ...g.orig, x: g.orig.x + dx, y: g.orig.y + dy } as Layer);
+    if (g.mode === 'move') {
+      next = clampLayer(p, { ...g.orig, x: g.orig.x + dx, y: g.orig.y + dy } as Layer);
+      const b = snap && !e.altKey ? boundsOf([next]) : null;
+      const sn = b ? snapMove(p, [g.orig.id], b, snapThreshold()) : null;
+      if (sn && (sn.dx || sn.dy)) next = clampLayer(p, { ...next, x: next.x + sn.dx, y: next.y + sn.dy } as Layer);
+      setGuides(sn ? sn.guides : []);
+    }
     else if (g.mode === 'resize') next = resizeLayer(g.orig, g.handle, dx, dy, { keepAspect: g.orig.kind === 'image' || e.shiftKey });
     else next = { ...g.orig, rotation: rotationFromPointer(g.orig, pt.x, pt.y, e.shiftKey ? 15 : 0) } as Layer;
     onChange(updateLayer(p, g.orig.id, { x: next.x, y: next.y, w: next.w, h: next.h, rotation: next.rotation }));
   };
 
   const endGesture = (e: React.PointerEvent<HTMLDivElement>) => {
+    setGuides([]);
+    if (e.pointerType === 'touch') {
+      touches.current.delete(e.pointerId);
+      if (pinch.current) { if (touches.current.size < 2) pinch.current = null; try { wrapRef.current?.releasePointerCapture?.(e.pointerId); } catch { /* not captured */ } return; }
+    }
     const mg = multiGesture.current;
     multiGesture.current = null;
     if (panView.current) { panView.current = null; setPanning(false); }
@@ -234,6 +308,14 @@ export default function DesignerStage({ project, assets, selectedId, onSelect, o
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === ' ') { e.preventDefault(); setSpaceDown(true); return; }
     if (e.key === 'Escape' && (isMulti || selectedId)) { e.preventDefault(); onMulti?.([]); onSelect(null); return; }
+    if (e.ctrlKey || e.metaKey) {
+      const k = e.key.toLowerCase();
+      const cmd: StageCommand | null = !onCommand ? null
+        : k === 'g' ? (e.shiftKey ? 'ungroup' : 'group') : k === 'd' ? 'duplicate' : k === 'a' ? 'selectAll' : k === '0' ? 'fit'
+        : k === '=' || k === '+' ? 'zoomIn' : k === '-' || k === '_' ? 'zoomOut' : null;
+      if (cmd) { e.preventDefault(); onCommand?.(cmd); return; }
+      if (k === 'y') { e.preventDefault(); onRedo(); return; }
+    }
     if (isMulti) {
       if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); const ids = movable(live, project); if (ids.length) onDeleteMany?.(ids); return; }
       const st = e.shiftKey ? 10 : 1;
@@ -331,6 +413,12 @@ export default function DesignerStage({ project, assets, selectedId, onSelect, o
             ))}
           </div>
         )}
+        {guides.map((g) => (
+          <div key={`${g.axis}-${g.at}`} aria-hidden data-testid="snap-guide" data-axis={g.axis} className="pointer-events-none absolute"
+            style={g.axis === 'x'
+              ? { left: pct(g.at, project.width), top: pct(g.from, project.height), height: pct(g.to - g.from, project.height), width: 0, borderLeft: '1px solid #ff4fd8' }
+              : { top: pct(g.at, project.height), left: pct(g.from, project.width), width: pct(g.to - g.from, project.width), height: 0, borderTop: '1px solid #ff4fd8' }} />
+        ))}
         {marquee && <div aria-hidden data-testid="marquee" className="pointer-events-none absolute" style={{ left: pct(marquee.x, project.width), top: pct(marquee.y, project.height), width: pct(marquee.w, project.width), height: pct(marquee.h, project.height), border: '1px solid #d9ff00', background: 'rgba(217,255,0,0.12)' }} />}
         {selected && editable && !isMulti && (
           <div

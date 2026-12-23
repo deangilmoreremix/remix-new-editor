@@ -18,6 +18,10 @@ import { sampleSections } from '../lib/landingPages/sampleContent.js';
 import { ownPages } from '../lib/outreach/landingPage.js';
 import { pageVideoId, linkExistingPage } from '../lib/landingPages/retargetLink.js';
 import { createAiRewritePanel } from '../lib/landingPages/aiRewritePanel.js';
+import { pageDrafts, draftIsNewer } from '../lib/landingPages/pageDrafts.js';
+import { createAutosave } from '../lib/landingPages/autosave.js';
+import { saveServerRevision, listServerRevisions, mergeRevisions, sourceLabel } from '../lib/landingPages/serverRevisions.js';
+import { describeAvailability, validateWindow, toLocalInput, fromLocalInput, MAX_EXPIRED_MESSAGE } from '../lib/landingPages/availability.js';
 import {
   listPages, updatePage, deletePage, pageUrl, embedCode, fetchPageStats, listContacts,
 } from '../lib/landingPages/client.js';
@@ -151,7 +155,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     const body = el('div', 'p-4 flex flex-col gap-2 flex-1');
     body.appendChild(el('div', 'text-sm font-bold truncate', p.title));
     const meta = el('div', 'flex items-center gap-2 text-xs text-secondary');
-    const badge = el('span', `rounded-full border px-2 py-0.5 font-bold ${p.published ? 'border-primary/40 bg-primary/10 text-primary' : 'border-white/10 text-muted'}`, p.published ? 'Live' : 'Draft');
+    const badge = el('span', `rounded-full border px-2 py-0.5 font-bold ${p.published && describeAvailability(p).state === 'live' ? 'border-primary/40 bg-primary/10 text-primary' : 'border-white/10 text-muted'}`, describeAvailability(p).state === 'scheduled' ? 'Scheduled' : describeAvailability(p).state === 'expired' ? 'Expired' : p.published ? 'Live' : 'Draft');
     meta.append(badge, el('span', '', `${p.view_count || 0} views`));
     const actions = el('div', 'flex flex-wrap gap-2 mt-auto pt-2');
     const edit = el('button', BTN, 'Edit');
@@ -181,6 +185,9 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     back.type = 'button';
     back.addEventListener('click', () => {
       if (dirty && !window.confirm('Discard unsaved changes?')) return;
+      if (dirty) pageDrafts.clearDraft(current.id); // an explicit discard also drops the copy kept on this device
+      autosave.stop();
+      clearTimeout(draftTimer);
       editorHandle?.destroy();
       editorHandle = null;
       showList();
@@ -190,9 +197,12 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     titleInput.setAttribute('aria-label', 'Page title');
     const dirtyTag = el('span', 'text-xs text-secondary', '');
     const saveBtn = el('button', BTN, 'Save');
+    const historyBtn = el('button', BTN, 'History');
+    historyBtn.title = 'Restore an earlier save of this page (kept on this device)';
     const publishBtn = el('button', BTN_PRIMARY, current.published ? 'Unpublish' : 'Publish');
-    [saveBtn, publishBtn].forEach((b) => { b.type = 'button'; });
-    top.append(back, titleInput, dirtyTag, saveBtn, publishBtn);
+    [saveBtn, historyBtn, publishBtn].forEach((b) => { b.type = 'button'; });
+    top.append(back, titleInput, dirtyTag, saveBtn, historyBtn, publishBtn);
+    const historyBox = el('div', 'hidden flex-col gap-1 rounded-lg border border-white/10 p-3 text-xs');
 
     const tabs = el('div', 'flex gap-1 border-b border-white/10');
     const body = el('div', '');
@@ -235,36 +245,159 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
       const copyBtn = el('button', BTN, 'Copy link');
       const embedBtn = el('button', BTN, 'Copy embed');
-      [copyBtn, embedBtn].forEach((b) => { b.type = 'button'; });
+      const qrBtn = el('button', BTN, 'Download QR');
+      qrBtn.title = 'A QR code of this page\u2019s link (SVG), made in your browser';
+      [copyBtn, embedBtn, qrBtn].forEach((b) => { b.type = 'button'; });
       copyBtn.addEventListener('click', () => copy(url, 'Link'));
       embedBtn.addEventListener('click', () => copy(embedCode(current.id), 'Embed code'));
-      shareRow.append(a, copyBtn, embedBtn);
+      qrBtn.addEventListener('click', async () => {
+        try {
+          const { qrSvg } = await import('../lib/outreach/qrPack.js');
+          const svg = await qrSvg(url);
+          const href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+          const dl = el('a'); dl.href = href; dl.download = `${(titleInput.value || 'page').replace(/[^\w-]+/g, '-').slice(0, 40) || 'page'}-qr.svg`;
+          document.body.appendChild(dl); dl.click(); dl.remove();
+          setTimeout(() => URL.revokeObjectURL(href), 1000);
+        } catch (err) { showToast(err.message || 'Could not make the QR code', 'error', 4000); }
+      });
+      shareRow.append(a, copyBtn, embedBtn, qrBtn);
       if (rt) shareRow.append(rt);
     };
 
-    const markDirty = () => { dirty = true; dirtyTag.textContent = 'Unsaved changes'; };
+    // ---- schedule: go-live and expiry times. The database enforces them (a page outside its window is not served at
+    // all); these fields only set them. Times are in this browser's time zone.
+    const sched = {
+      goLiveAt: current.go_live_at || null, expiresAt: current.expires_at || null,
+      message: current.expired_message || '', redirect: current.expired_redirect_url || '',
+    };
+    let schedPatch = null; // pending change, saved with the next Save / Publish / autosave
+    let schedError = '';
+    const schedBox = el('div', 'flex flex-col gap-2 rounded-lg border border-white/10 p-3 text-xs');
+    const schedHead = el('div', 'flex flex-wrap items-center gap-2');
+    schedHead.append(el('span', 'font-bold text-white', 'Schedule'));
+    const schedStatus = el('span', 'rounded-full border border-white/15 px-2 py-0.5 font-bold');
+    schedStatus.setAttribute('role', 'status');
+    schedStatus.setAttribute('aria-label', 'Availability');
+    schedHead.append(schedStatus);
+    const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } })();
+    const field = (label, input, hint) => {
+      const w = el('label', 'flex flex-col gap-1 min-w-[12rem] text-secondary');
+      w.append(el('span', '', label), input);
+      if (hint) w.append(el('span', 'text-[11px] text-muted', hint));
+      return w;
+    };
+    const goLiveInput = el('input', INPUT); goLiveInput.type = 'datetime-local'; goLiveInput.setAttribute('aria-label', 'Go live at');
+    const expiresInput = el('input', INPUT); expiresInput.type = 'datetime-local'; expiresInput.setAttribute('aria-label', 'Expires at');
+    const messageInput = el('textarea', INPUT); messageInput.rows = 2; messageInput.maxLength = MAX_EXPIRED_MESSAGE; messageInput.setAttribute('aria-label', 'Message after expiry');
+    messageInput.placeholder = 'This offer has ended.';
+    const redirectInput = el('input', INPUT); redirectInput.type = 'url'; redirectInput.setAttribute('aria-label', 'Redirect after expiry'); redirectInput.placeholder = 'https://…';
+    goLiveInput.value = toLocalInput(sched.goLiveAt); expiresInput.value = toLocalInput(sched.expiresAt);
+    messageInput.value = sched.message; redirectInput.value = sched.redirect;
+    const clearBtn = el('button', BTN, 'Clear schedule'); clearBtn.type = 'button';
+    const schedErr = el('p', 'text-red-300');
+    schedErr.setAttribute('role', 'alert');
+    const times = el('div', 'flex flex-wrap gap-3');
+    times.append(
+      field('Go live at (optional)', goLiveInput, 'Before this time visitors see \u201cnot available\u201d. Empty = live as soon as it is published.'),
+      field('Expires at (optional)', expiresInput, `After this time the page stops being served.${tz ? ` Times are in ${tz}.` : ''}`),
+    );
+    const after = el('div', 'flex flex-wrap gap-3');
+    after.append(
+      field('Message after expiry (optional)', messageInput, 'Shown instead of the page once it has expired.'),
+      field('Or send visitors to (optional https link)', redirectInput, 'Used instead of the message when set.'),
+    );
+    const drawSched = () => {
+      const st = describeAvailability({ published: current.published, goLiveAt: sched.goLiveAt, expiresAt: sched.expiresAt });
+      schedStatus.textContent = st.text;
+      schedStatus.className = `rounded-full border px-2 py-0.5 font-bold ${st.state === 'live' ? 'border-primary/40 bg-primary/10 text-primary' : st.state === 'expired' ? 'border-red-400/40 text-red-300' : 'border-white/15 text-secondary'}`;
+      schedErr.textContent = schedError;
+      schedErr.hidden = !schedError;
+      clearBtn.hidden = !(sched.goLiveAt || sched.expiresAt || sched.message || sched.redirect);
+    };
+    const schedChanged = () => {
+      sched.goLiveAt = fromLocalInput(goLiveInput.value);
+      sched.expiresAt = fromLocalInput(expiresInput.value);
+      sched.message = messageInput.value.trim();
+      sched.redirect = redirectInput.value.trim();
+      schedError = validateWindow({ goLiveAt: sched.goLiveAt, expiresAt: sched.expiresAt, redirectUrl: sched.redirect, message: sched.message }) || '';
+      schedPatch = schedError ? null : { goLiveAt: sched.goLiveAt, expiresAt: sched.expiresAt, expiredMessage: sched.message, expiredRedirectUrl: sched.redirect };
+      drawSched();
+      markDirty();
+    };
+    [goLiveInput, expiresInput].forEach((i) => i.addEventListener('change', schedChanged));
+    [messageInput, redirectInput].forEach((i) => i.addEventListener('input', schedChanged));
+    clearBtn.addEventListener('click', () => {
+      goLiveInput.value = ''; expiresInput.value = ''; messageInput.value = ''; redirectInput.value = '';
+      schedChanged();
+    });
+    schedBox.append(schedHead, times, after, schedErr, clearBtn);
+    drawSched();
+
+    let editSeq = 0; // counts edits, so a save that finishes after newer edits never marks them saved
+    let draftTimer = null;
+    // Autosave: a draft page saves itself after a quiet moment. A LIVE page never saves itself, because that
+    // would change what visitors see without a Publish or Save click; its edits are kept on this device instead.
+    const STATUS_TEXT = {
+      pending: () => (current.published ? 'Unsaved changes (kept on this device)' : 'Unsaved changes'),
+      saving: () => 'Saving…',
+      saved: () => (dirty ? 'Unsaved changes' : 'Saved'),
+      retrying: () => 'Could not save. Retrying…',
+      failed: () => 'Could not autosave. Your edits are kept on this device. Press Save to retry.',
+    };
+    const autosave = createAutosave({
+      run: () => autoRun(),
+      onStatus: (st) => { if (STATUS_TEXT[st]) dirtyTag.textContent = STATUS_TEXT[st](); },
+    });
+    const markDirty = () => {
+      dirty = true;
+      editSeq += 1;
+      dirtyTag.textContent = STATUS_TEXT.pending();
+      clearTimeout(draftTimer);
+      draftTimer = setTimeout(() => { pageDrafts.saveDraft(current.id, { title: titleInput.value, config: current.config }); }, 600);
+      if (!current.published) autosave.schedule();
+    };
     let mediaPatch = {}; // a changed video / picture / poster, saved with the next Save
-    const save = async (patch = {}) => {
+    const save = async (patch = {}, { quiet = false } = {}) => {
+      if (schedError) { if (!quiet) showToast(`Fix the schedule first: ${schedError}`, 'error', 4500); return false; }
       saveBtn.disabled = publishBtn.disabled = true;
+      let ok = false;
       try {
         const sent = mediaPatch;
-        const saved = await updatePage(await ownerClient(), current.id, { title: titleInput.value, config: current.config, ...sent, ...patch });
+        const seq = editSeq;
+        const savedTitle = titleInput.value;
+        const savedConfig = current.config;
+        const sentSched = schedPatch;
+        const saved = await updatePage(await ownerClient(), current.id, { title: savedTitle, config: savedConfig, ...sent, ...(sentSched || {}), ...patch });
+        if (schedPatch === sentSched) schedPatch = null; // a change made while this was saving stays pending
         // clear only what was sent: a video or picture picked while this was saving stays pending (and the page stays unsaved)
         mediaPatch = Object.fromEntries(Object.entries(mediaPatch).filter(([k, v]) => sent[k] !== v));
-        const newer = Object.keys(mediaPatch).length > 0;
-        current = { ...current, ...saved, config: sanitizeConfig(saved.config) };
+        const editedMeanwhile = editSeq !== seq;
+        const newer = Object.keys(mediaPatch).length > 0 || editedMeanwhile;
+        // edits made while this was saving stay in the editor; only the server fields are taken from the reply
+        current = { ...current, ...saved, config: editedMeanwhile ? current.config : sanitizeConfig(saved.config) };
         dirty = newer;
         dirtyTag.textContent = newer ? 'Unsaved changes' : 'Saved';
+        if (!newer) pageDrafts.clearDraft(current.id);
+        pageDrafts.pushRevision(current.id, { title: savedTitle, config: savedConfig }, patch.published === true ? 'Published' : (quiet ? 'Autosaved' : 'Saved'));
+        // also keep it online so the history follows the person to another device (best effort, never blocks the save)
+        const revLabel = patch.published === true ? 'Published' : (quiet ? 'Autosaved' : 'Saved');
+        ownerClient().then((c) => saveServerRevision(c, current.id, getClerkUserId(), { title: savedTitle, config: savedConfig }, revLabel)).catch(() => {});
         publishBtn.textContent = current.published ? 'Unpublish' : 'Publish';
         drawShare();
+        drawSched();
         if (current.published) { try { window.dispatchEvent(new CustomEvent('landing:published', { detail: { id: current.id } })); } catch { /* never block a save */ } }
-        return true;
+        ok = true;
       } catch (err) {
-        showToast(err.message || 'Could not save', 'error', 4000);
-        return false;
+        if (!quiet) showToast(err.message || 'Could not save', 'error', 4000);
       } finally {
         saveBtn.disabled = publishBtn.disabled = false;
       }
+      return ok;
+    };
+    // The autosave step: nothing to do for a live page (its edits stay a local draft) or a page with no changes.
+    const autoRun = async () => {
+      if (current.published || !dirty) return true;
+      return save({}, { quiet: true });
     };
     saveBtn.addEventListener('click', () => save());
     // one publish path for the top-bar button (toggles) and the embedded editor's own Publish button (always publishes)
@@ -363,7 +496,20 @@ export function LandingPagesStudio({ embedded = false } = {}) {
           vIn.value = l.url; applyMedia();
         } catch { showToast('Could not load your library.', 'warning', 3000); }
       });
-      mediaBody.append(vIn, pIn, useLatest);
+      // The page's poster is also its social-share picture, so it is designed without any one contact's details.
+      const designPoster = el('button', BTN, 'Design a thumbnail');
+      designPoster.type = 'button';
+      designPoster.dataset.designPoster = '';
+      designPoster.addEventListener('click', async () => {
+        designPoster.disabled = true;
+        try {
+          const [{ openThumbnailDesigner }, { designerContextFor }, { rememberThumbProject, thumbProjectFor }] = await Promise.all([import('./thumbnail-free/designerDialog.js'), import('../lib/landingPages/thumbContext.js'), import('./thumbnail-free/thumbProjects.js')]);
+          const r = await openThumbnailDesigner(designerContextFor({ page: current, tokens: {}, field: 'poster', initialProject: thumbProjectFor(pIn.value.trim()) }));
+          if (r?.url) { rememberThumbProject(r.url, r.project, undefined, { page: current.id, field: 'poster' }); pIn.value = r.url; applyMedia(); showToast('Thumbnail set as the page picture and social share image.', 'success', 3000); }
+        } catch (err) { showToast(err?.message || 'The thumbnail designer could not open.', 'warning', 4000); }
+        designPoster.disabled = false;
+      });
+      mediaBody.append(vIn, pIn, designPoster, useLatest);
       media.append(el('summary', 'cursor-pointer select-none px-3 py-2 font-bold text-primary', 'Page video or picture'), mediaBody);
       box.append(bar, media, host);
       const danger = el('button', 'self-start text-xs text-red-300 hover:underline mt-4', 'Delete this page');
@@ -907,6 +1053,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
           });
           box.replaceChildren(grid);
           if (!current.published) box.appendChild(el('p', 'text-xs text-secondary', 'Publish the page to start collecting views.'));
+          import('./landingPages/funnelAbPanel.js').then(({ funnelAbPanel }) => box.appendChild(funnelAbPanel({ page: current, getClient: ownerClient, onConfigSaved: (ab) => { current.config = { ...current.config, abTest: ab }; } }))).catch(() => { /* optional */ });
           import('./landingPages/heatPanel.js').then(({ heatPanel }) => box.appendChild(heatPanel({ page: current, getClient: ownerClient }))).catch(() => { /* heat maps are optional */ });
         } catch (err) {
           box.replaceChildren(el('p', 'text-sm text-red-300', err.message || 'Could not load analytics.'));
@@ -951,9 +1098,52 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       return holder;
     }
 
+    // ---- version history (kept on this device) and recovery of unsaved edits
+    const when = (t) => { try { return new Date(t).toLocaleString(); } catch { return ''; } };
+    const applySnapshot = (snap) => {
+      titleInput.value = snap.title || titleInput.value;
+      current = { ...current, config: sanitizeConfig(snap.config) };
+      markDirty();
+      draw(); // the visual editor is rebuilt from the restored page
+    };
+    const drawHistory = async () => {
+      const localList = await pageDrafts.listRevisions(current.id);
+      let serverList = [];
+      try { serverList = await listServerRevisions(await ownerClient(), current.id); } catch { /* offline or signed out: local versions only */ }
+      const list = mergeRevisions(localList, serverList);
+      historyBox.replaceChildren(el('div', 'font-bold text-secondary', 'Earlier saves of this page (on this device and saved online, newest first)'));
+      if (!list.length) { historyBox.appendChild(el('div', 'text-muted', 'Nothing yet. A version is kept each time the page is saved.')); return; }
+      list.forEach((r) => {
+        const row = el('div', 'flex flex-wrap items-center gap-2');
+        row.append(el('span', 'flex-1 min-w-[10rem]', `${when(r.at)} · ${r.label} · ${sourceLabel(r)}${r.title ? ` · ${r.title}` : ''}`));
+        const restore = el('button', BTN, 'Restore');
+        restore.type = 'button';
+        restore.addEventListener('click', async () => {
+          if (!window.confirm('Restore this version? Your current edits are kept in the history first.')) return;
+          await pageDrafts.pushRevision(current.id, { title: titleInput.value, config: current.config }, 'Before restore');
+          applySnapshot(r);
+          historyBox.classList.add('hidden'); historyBox.classList.remove('flex');
+          showToast('Version restored. Press Save to keep it.', 'success', 3500);
+        });
+        row.appendChild(restore);
+        historyBox.appendChild(row);
+      });
+    };
+    historyBtn.addEventListener('click', async () => {
+      const open = historyBox.classList.contains('hidden');
+      historyBox.classList.toggle('hidden', !open);
+      historyBox.classList.toggle('flex', open);
+      if (open) await drawHistory();
+    });
+    // Unsaved edits from an earlier visit (a refresh, a crash, or a live page's local draft).
+    pageDrafts.loadDraft(page.id).then((d) => {
+      if (!draftIsNewer(d, page)) { if (d) pageDrafts.clearDraft(page.id); return; }
+      if (window.confirm(`You have unsaved edits to this page from ${when(d.savedAt)}. Restore them?`)) { applySnapshot(d); showToast('Unsaved edits restored.', 'success', 3000); } else pageDrafts.clearDraft(page.id);
+    });
+
     drawShare();
     draw();
-    inner.replaceChildren(top, shareRow, tabs, body);
+    inner.replaceChildren(top, shareRow, schedBox, historyBox, tabs, body);
   }
 
   showList();

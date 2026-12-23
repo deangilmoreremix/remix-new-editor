@@ -1,51 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LESSONS } from '../data/smartsales/lessons.js';
+import { INDUSTRIES, OBJECTIONS } from '../data/smartsales/industries.js';
 import { SmartSalesAcademy, SMARTSALES_TRACKS, lessonProgress } from '../components/SmartSalesAcademy.js';
 
 const STORAGE_KEY = 'smartsales.academy.v1';
 
-const INDUSTRY_IDS = new Set([
-  'dentists',
-  'restaurants',
-  'real-estate-agents',
-  'chiropractors',
-  'attorneys',
-  'accountants',
-  'roofing',
-  'hvac',
-  'plumbers',
-  'electricians',
-  'auto-dealerships',
-  'auto-repair',
-  'beauty-salons',
-  'barbershops',
-  'fitness-centers',
-  'personal-trainers',
-  'medical-spas',
-  'landscaping',
-  'cleaning',
-  'e-commerce',
-  'hotels',
-  'insurance-agencies',
-  'marketing-agencies',
-  'coaches',
-  'consultants',
-]);
-
-const OBJECTION_IDS = new Set([
-  'too-expensive',
-  'no-budget',
-  'already-have-a-vendor',
-  'send-me-info',
-  'not-now',
-  'need-to-think-about-it',
-  'no-authority',
-  'happy-with-current',
-  'no-time',
-  'diy-in-house',
-  'results-uncertain',
-  'contract-locked-in',
-]);
+// The real ids exported by the industry library: every lesson's practice scenario must resolve in Free Practice and the library.
+const INDUSTRY_IDS = new Set(INDUSTRIES.map((i) => i.id));
+const OBJECTION_IDS = new Set(OBJECTIONS.map((o) => o.id));
 
 function textOf(node) {
   return (node.textContent || '').replace(/\s+/g, ' ').trim();
@@ -267,7 +229,7 @@ describe('SmartSalesAcademy UI', () => {
     expect(onPractice).toHaveBeenCalledWith({
       lessonId: 'l01',
       track: 'beginner',
-      practice: { industry: 'accountants', objection: 'not-now', difficulty: 'easy' },
+      practice: { industry: 'accountants', objection: 'interested-but-not-ready', difficulty: 'easy' },
     });
   });
 

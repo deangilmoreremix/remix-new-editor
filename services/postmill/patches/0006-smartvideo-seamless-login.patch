@@ -1,0 +1,639 @@
+diff --git a/apps/backend/src/api/routes/auth.controller.spec.ts b/apps/backend/src/api/routes/auth.controller.spec.ts
+--- a/apps/backend/src/api/routes/auth.controller.spec.ts
++++ b/apps/backend/src/api/routes/auth.controller.spec.ts
+@@ -299,7 +299,8 @@ describe('AuthController — F1 behavioural tests', () => {
+         'X',
+         'code-1',
+         'https://app.example.com/integrations/social/x',
+-        'login.nonce-123'
++        'login.nonce-123',
++        { ip: '1.2.3.4', userAgent: 'agent' }
+       );
+       expect(res.json).toHaveBeenCalledWith({ token: 'provider-token', emailRequired: undefined });
+     });
+diff --git a/apps/backend/src/api/routes/auth.controller.ts b/apps/backend/src/api/routes/auth.controller.ts
+--- a/apps/backend/src/api/routes/auth.controller.ts
++++ b/apps/backend/src/api/routes/auth.controller.ts
+@@ -340,7 +340,8 @@ export class AuthController {
+       provider,
+       code,
+       redirect_uri,
+-      state
++      state,
++      { ip, userAgent }
+     );
+ 
+     if (token) {
+diff --git a/apps/backend/src/services/auth/auth.service.spec.ts b/apps/backend/src/services/auth/auth.service.spec.ts
+--- a/apps/backend/src/services/auth/auth.service.spec.ts
++++ b/apps/backend/src/services/auth/auth.service.spec.ts
+@@ -89,6 +89,7 @@ const ENV_KEYS = [
+   'DATAFAST_API_KEY',
+   'FRONTEND_URL',
+   'ADMIN_NOTIFICATIONS_EMAIL',
++  'SMARTVIDEO_SSO',
+ ] as const;
+ const originalEnv = ENV_KEYS.map((k) => [k, process.env[k]] as const);
+ 
+@@ -1245,6 +1246,110 @@ describe('AuthService (backend)', () => {
+       expect(providerInstance.getUser).not.toHaveBeenCalled();
+     });
+ 
++    describe('SmartVideo SSO (SMARTVIDEO_SSO=1): the first sign-in registers the customer on the server', () => {
++      const client = { ip: '1.2.3.4', userAgent: 'ua' };
++      const sso = {
++        id: 'smartvid:user_1',
++        email: 'user_1@smartvid.sso.smartvid.app',
++        name: 'Pat Lee',
++        picture: null,
++        company: 'Acme Ltd',
++      };
++      beforeEach(() => {
++        process.env.SMARTVIDEO_SSO = '1';
++        providerInstance.getToken.mockResolvedValue('token-1');
++        providerInstance.getUser.mockResolvedValue(sso);
++        usersService.getUserByProvider.mockResolvedValue(null);
++        organizationService.createOrgAndUser.mockResolvedValue({
++          id: 'org-1',
++          users: [{ user: { id: 'user-new', email: sso.email } }],
++        });
++      });
++
++      it('registers a new GENERIC user with the userinfo company and returns a login (no Company prompt)', async () => {
++        expect(await service.checkExists('GENERIC', 'code', undefined, undefined, client)).toEqual({
++          jwt: 'jwt:user-new',
++          userId: 'user-new',
++        });
++        expect(organizationService.createOrgAndUser).toHaveBeenCalledWith(
++          expect.objectContaining({
++            company: 'Acme Ltd',
++            email: sso.email,
++            provider: 'GENERIC',
++            providerId: 'smartvid:user_1',
++            name: 'Pat Lee',
++          }),
++          '1.2.3.4',
++          'ua'
++        );
++      });
++
++      it('works with DISABLE_REGISTRATION=true (SSO provisioning is allowed, e-mail sign-up is not)', async () => {
++        process.env.DISABLE_REGISTRATION = 'true';
++        organizationService.getCount.mockResolvedValue(5);
++        expect(await service.checkExists('GENERIC', 'code', undefined, undefined, client)).toMatchObject({
++          userId: 'user-new',
++        });
++        expect(await service.canRegister('LOCAL')).toBe(false);
++      });
++
++      it('falls back to "SmartVideo workspace" when the company is missing, blank or only control characters', async () => {
++        for (const company of [undefined, null, '   ', '\u0000\n']) {
++          organizationService.createOrgAndUser.mockClear();
++          providerInstance.getUser.mockResolvedValue({ ...sso, company });
++          await service.checkExists('GENERIC', 'code', undefined, undefined, client);
++          expect(organizationService.createOrgAndUser).toHaveBeenCalledWith(
++            expect.objectContaining({ company: 'SmartVideo workspace' }),
++            '1.2.3.4',
++            'ua'
++          );
++        }
++      });
++
++      it('caps the workspace name at 128 characters', async () => {
++        providerInstance.getUser.mockResolvedValue({ ...sso, company: 'x'.repeat(300) });
++        await service.checkExists('GENERIC', 'code', undefined, undefined, client);
++        expect(organizationService.createOrgAndUser.mock.calls[0][0].company).toHaveLength(128);
++      });
++
++      it('does not send the welcome e-mail or newsletter sign-up to the synthetic SSO address', async () => {
++        await service.checkExists('GENERIC', 'code', undefined, undefined, client);
++        expect(newsletterRegister).not.toHaveBeenCalled();
++        expect(notificationService.sendEmail).not.toHaveBeenCalled();
++      });
++
++      it('logs an existing GENERIC user in without registering again', async () => {
++        usersService.getUserByProvider.mockResolvedValue({ id: 'user-1' });
++        expect(await service.checkExists('GENERIC', 'code', undefined, undefined, client)).toEqual({
++          jwt: 'jwt:user-1',
++          userId: 'user-1',
++        });
++        expect(organizationService.createOrgAndUser).not.toHaveBeenCalled();
++      });
++
++      it('keeps the upstream two-step flow for other providers, and without the flag', async () => {
++        expect(await service.checkExists('GITHUB', 'code', undefined, undefined, client)).toEqual({
++          token: 'token-1',
++          userId: undefined,
++        });
++        delete process.env.SMARTVIDEO_SSO;
++        expect(await service.checkExists('GENERIC', 'code', undefined, undefined, client)).toEqual({
++          token: 'token-1',
++          userId: undefined,
++        });
++        expect(organizationService.createOrgAndUser).not.toHaveBeenCalled();
++      });
++
++      it('does not register without a verified-address identity (no e-mail -> upstream emailRequired branch)', async () => {
++        providerInstance.getUser.mockResolvedValue({ ...sso, email: undefined });
++        expect(await service.checkExists('GENERIC', 'code', undefined, undefined, client)).toEqual({
++          token: 'token-1',
++          userId: undefined,
++          emailRequired: true,
++        });
++      });
++    });
++
+     it('checkExists flags emailRequired when the provider user has no email', async () => {
+       providerInstance.getToken.mockResolvedValue('token-1');
+       providerInstance.getUser.mockResolvedValue({ id: 'apple-1' });
+diff --git a/apps/backend/src/services/auth/auth.service.ts b/apps/backend/src/services/auth/auth.service.ts
+--- a/apps/backend/src/services/auth/auth.service.ts
++++ b/apps/backend/src/services/auth/auth.service.ts
+@@ -331,7 +331,11 @@ export class AuthService {
+     // Synthetic addresses (e.g. x_<id>@x.login.postmill.local) are minted by
+     // providers that return no email — never enroll them in the newsletter or
+     // send them any email.
+-    if (!email.endsWith('.login.postmill.local')) {
++    // SmartVideo SSO addresses (<id>@<app>.sso.smartvid.app) are synthetic too.
++    if (
++      !email.endsWith('.login.postmill.local') &&
++      !(process.env.SMARTVIDEO_SSO === '1' && email.endsWith('.sso.smartvid.app'))
++    ) {
+       await NewsletterService.register(email);
+       await this._sendWelcomeEmail(email);
+     }
+@@ -484,7 +488,8 @@ export class AuthService {
+     provider: string,
+     code: string,
+     redirectUri?: string,
+-    state?: string
++    state?: string,
++    client?: { ip: string; userAgent: string }
+   ) {
+     const providerInstance = this._providerManager.getProvider(provider);
+     let token: string;
+@@ -516,6 +521,28 @@ export class AuthService {
+       return { jwt, userId: checkExists.id };
+     }
+ 
++    // SmartVideo (SMARTVIDEO_SSO=1): the OIDC provider is our own identity broker, which only issues a code to a
++    // customer whose host app has verified the entitlement and the e-mail. Register that customer here, on the
++    // server, with a workspace name taken from the broker's userinfo response, instead of asking in the browser.
++    // Only for GENERIC; every other provider keeps the upstream two-step flow.
++    if (
++      client &&
++      provider === Provider.GENERIC &&
++      user.email &&
++      process.env.SMARTVIDEO_SSO === '1'
++    ) {
++      const company =
++        (user.company || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 128) ||
++        'SmartVideo workspace';
++      const { user: newUser } = await this.loginOrRegisterProvider(
++        provider as Provider,
++        { providerToken: token, company, email: user.email } as CreateOrgUserDto,
++        client.ip,
++        client.userAgent
++      );
++      return { jwt: await this.jwt(newUser), userId: newUser.id };
++    }
++
+     // Providers whose identity can lack an email (Apple with a hidden relay
+     // address) signal the register form to re-prompt for one; the user-supplied
+     // email then arrives on the /auth/register body. (Separate return branches —
+diff --git a/apps/backend/src/services/auth/providers.interface.ts b/apps/backend/src/services/auth/providers.interface.ts
+--- a/apps/backend/src/services/auth/providers.interface.ts
++++ b/apps/backend/src/services/auth/providers.interface.ts
+@@ -17,6 +17,8 @@ export abstract class AuthProviderAbstract {
+     id: string;
+     picture?: string | null;
+     name?: string | null;
++    // SmartVideo: workspace name from the OIDC userinfo response.
++    company?: string | null;
+   }> | false;
+   async postRegistration(
+     providerToken: string,
+diff --git a/work/apps/frontend/next-env.d.ts b/work/apps/frontend/next-env.d.ts
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/next-env.d.ts
+@@ -0,0 +1,7 @@
++/// <reference types="next" />
++/// <reference types="next/image-types/global" />
++import "./.next/types/routes.d.ts";
++import "./.next/types/root-params.d.ts";
++
++// NOTE: This file should not be edited
++// see https://nextjs.org/docs/app/api-reference/config/typescript for more information.
+diff --git a/apps/frontend/src/app/(app)/auth/login/page.tsx b/apps/frontend/src/app/(app)/auth/login/page.tsx
+--- a/apps/frontend/src/app/(app)/auth/login/page.tsx
++++ b/apps/frontend/src/app/(app)/auth/login/page.tsx
+@@ -1,10 +1,15 @@
+ export const dynamic = 'force-dynamic';
+ import { Login } from '@postmill-ai/frontend/components/auth/login';
++import { SmartVideoSignIn } from '@postmill-ai/frontend/components/auth/smartvideo-sign-in';
+ import { Metadata } from 'next';
+ export const metadata: Metadata = {
+   title: `Postmill Login`,
+   description: '',
+ };
+ export default async function Auth() {
++  // SmartVideo mode: no login form, the customer's SmartVideo sign-in is passed along (see smartvideo-sign-in.tsx).
++  if (process.env.SMARTVIDEO_SSO === '1') {
++    return <SmartVideoSignIn />;
++  }
+   return <Login />;
+ }
+diff --git a/apps/frontend/src/app/(app)/auth/page.tsx b/apps/frontend/src/app/(app)/auth/page.tsx
+--- a/apps/frontend/src/app/(app)/auth/page.tsx
++++ b/apps/frontend/src/app/(app)/auth/page.tsx
+@@ -5,12 +5,21 @@ import { Metadata } from 'next';
+ import Link from 'next/link';
+ import { getT } from '@postmill-ai/react/translation/get.translation.service.backend';
+ import { LoginWithOidc } from '@postmill-ai/frontend/components/auth/login.with.oidc';
++import { SmartVideoSignIn } from '@postmill-ai/frontend/components/auth/smartvideo-sign-in';
+ export const metadata: Metadata = {
+   title: `Postmill Register`,
+   description: '',
+ };
+-export default async function Auth(params: {searchParams: Promise<{provider: string}>}) {
++export default async function Auth(params: {searchParams: Promise<{provider: string; code?: string}>}) {
+   const t = await getT();
++  // SmartVideo mode: /auth is only ever the OIDC callback (provider + code). Without them there is nothing to
++  // register or log in with here, so start the SmartVideo sign-in instead of showing a sign-up form.
++  if (
++    process.env.SMARTVIDEO_SSO === '1' &&
++    !((await params?.searchParams)?.provider && (await params?.searchParams)?.code)
++  ) {
++    return <SmartVideoSignIn />;
++  }
+   if (process.env.DISABLE_REGISTRATION === 'true') {
+     const canRegister = (
+       await (await internalFetch('/auth/can-register')).json()
+diff --git a/work/apps/frontend/src/components/auth/smartvideo-sign-in.spec.tsx b/work/apps/frontend/src/components/auth/smartvideo-sign-in.spec.tsx
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/components/auth/smartvideo-sign-in.spec.tsx
+@@ -0,0 +1,115 @@
++import React from 'react';
++import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
++import { act, render, screen, fireEvent } from '@testing-library/react';
++import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
++import {
++  SmartVideoSignIn,
++  SMARTVIDEO_SSO_ATTEMPTS_KEY,
++  SMARTVIDEO_SSO_MAX_ATTEMPTS,
++  SMARTVIDEO_SSO_WINDOW_MS,
++  takeSsoAttempt,
++} from '@postmill-ai/frontend/components/auth/smartvideo-sign-in';
++import { SSO_FULLPAGE_STORAGE_KEY } from '@postmill-ai/frontend/components/auth/sso-popup';
++
++// SmartVideo mode: the login route starts the generic OIDC flow in the same frame, with no form, no provider button
++// and no popup, and never loops.
++
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({
++  useT: () => (_key: string, fallback: string) => fallback,
++}));
++vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({ useFetch: vi.fn() }));
++
++const mockedUseFetch = useFetch as Mock;
++const AUTHORIZE = 'https://social.example/sso/authorize?client_id=c&response_type=code';
++let assign: Mock;
++
++function mockFetch(response: any) {
++  const fetchMock = vi.fn(async () => response);
++  mockedUseFetch.mockReturnValue(fetchMock);
++  return fetchMock;
++}
++
++describe('SmartVideoSignIn', () => {
++  beforeEach(() => {
++    vi.clearAllMocks();
++    window.sessionStorage.clear();
++    assign = vi.fn();
++    Object.defineProperty(window, 'location', {
++      value: { ...window.location, assign },
++      writable: true,
++      configurable: true,
++    });
++    vi.spyOn(console, 'error').mockImplementation(() => undefined);
++  });
++  afterEach(() => vi.restoreAllMocks());
++
++  it('fetches the generic authorize link, marks the tab as full-page and navigates the same frame', async () => {
++    const fetchMock = mockFetch({ ok: true, text: async () => AUTHORIZE });
++    const open = vi.spyOn(window, 'open');
++
++    render(<SmartVideoSignIn />);
++    await act(async () => {});
++
++    expect(fetchMock).toHaveBeenCalledWith('/auth/oauth/GENERIC');
++    expect(window.sessionStorage.getItem(SSO_FULLPAGE_STORAGE_KEY)).toBe('1');
++    expect(assign).toHaveBeenCalledWith(AUTHORIZE);
++    expect(open).not.toHaveBeenCalled();
++  });
++
++  it('shows only a signing-in state: no form, no provider button, no company or password field', async () => {
++    mockFetch({ ok: true, text: async () => AUTHORIZE });
++    const { container } = render(<SmartVideoSignIn />);
++    await act(async () => {});
++
++    expect(screen.getByRole('status').textContent).toContain('Signing you in');
++    expect(container.querySelector('form, input, button')).toBeNull();
++    expect(screen.queryByText(/Sign in with/i)).toBeNull();
++  });
++
++  it('shows a message and a retry link when the link request fails, without navigating', async () => {
++    mockFetch({ ok: false, status: 500, text: async () => '' });
++    render(<SmartVideoSignIn />);
++    await act(async () => {});
++
++    expect(assign).not.toHaveBeenCalled();
++    expect(screen.getByRole('alert').textContent).toContain('Could not start the sign-in');
++    expect(screen.getByText('Try again').getAttribute('href')).toBe('/auth/login');
++  });
++
++  it('stops after the attempt cap instead of redirecting forever, and the retry link starts again', async () => {
++    const fetchMock = mockFetch({ ok: true, text: async () => AUTHORIZE });
++    // two automatic starts have just happened (the callback failed and sent the user back to /auth/login twice)
++    for (let i = 0; i < SMARTVIDEO_SSO_MAX_ATTEMPTS; i++) {
++      render(<SmartVideoSignIn />).unmount();
++      await act(async () => {});
++    }
++    expect(assign).toHaveBeenCalledTimes(SMARTVIDEO_SSO_MAX_ATTEMPTS);
++
++    fetchMock.mockClear();
++    assign.mockClear();
++    render(<SmartVideoSignIn />);
++    await act(async () => {});
++    expect(fetchMock).not.toHaveBeenCalled();
++    expect(assign).not.toHaveBeenCalled();
++    expect(screen.getByRole('alert').textContent).toContain('could not sign you in automatically');
++
++    await act(async () => {
++      fireEvent.click(screen.getByText('Try again'));
++    });
++    expect(assign).toHaveBeenCalledWith(AUTHORIZE);
++  });
++
++  it('counts attempts per window: old attempts expire, and no usable storage means no automatic attempt', () => {
++    const t0 = 1_000_000;
++    expect(takeSsoAttempt(t0)).toBe(true);
++    expect(takeSsoAttempt(t0 + 1)).toBe(true);
++    expect(takeSsoAttempt(t0 + 2)).toBe(false);
++    expect(takeSsoAttempt(t0 + SMARTVIDEO_SSO_WINDOW_MS + 5)).toBe(true);
++    expect(JSON.parse(window.sessionStorage.getItem(SMARTVIDEO_SSO_ATTEMPTS_KEY)!).n).toBe(1);
++
++    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
++      throw new Error('denied');
++    });
++    expect(takeSsoAttempt(t0)).toBe(false);
++  });
++});
+diff --git a/work/apps/frontend/src/components/auth/smartvideo-sign-in.tsx b/work/apps/frontend/src/components/auth/smartvideo-sign-in.tsx
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/components/auth/smartvideo-sign-in.tsx
+@@ -0,0 +1,123 @@
++'use client';
++
++import { useCallback, useEffect, useRef, useState } from 'react';
++import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
++import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
++import { markSsoFullPage } from '@postmill-ai/frontend/components/auth/sso-popup';
++
++// SmartVideo mode (SMARTVIDEO_SSO=1 on the frontend server): there is no Postmill login. A customer arrives from a
++// SmartVideo app that already signed them in, and the identity broker holds that identity in a short cookie. So the
++// login route never shows the e-mail/password form or a provider button: it starts the generic OIDC flow straight
++// away, in THIS frame as a full-page navigation (markSsoFullPage tells the /auth callback it is not a popup), and the
++// callback lands on /auth?code=…&provider=GENERIC exactly as upstream's full-page flow does.
++//
++// No redirect loops: every automatic start is counted in sessionStorage; after SMARTVIDEO_SSO_MAX_ATTEMPTS starts
++// inside SMARTVIDEO_SSO_WINDOW_MS the page stops and shows a message with a retry link instead.
++
++export const SMARTVIDEO_SSO_ATTEMPTS_KEY = 'postmill:smartvideo-sso-attempts';
++export const SMARTVIDEO_SSO_MAX_ATTEMPTS = 2;
++export const SMARTVIDEO_SSO_WINDOW_MS = 2 * 60 * 1000;
++
++// True (and counted) while another automatic attempt is allowed. Without usable storage nothing can bound the
++// attempts, so no automatic attempt is made at all.
++export function takeSsoAttempt(now = Date.now()): boolean {
++  try {
++    const raw = window.sessionStorage.getItem(SMARTVIDEO_SSO_ATTEMPTS_KEY);
++    const saved = raw ? (JSON.parse(raw) as { n?: number; ts?: number }) : null;
++    const fresh = saved && typeof saved.ts === 'number' && now - saved.ts < SMARTVIDEO_SSO_WINDOW_MS;
++    const n = fresh ? Number(saved?.n) || 0 : 0;
++    if (n >= SMARTVIDEO_SSO_MAX_ATTEMPTS) return false;
++    window.sessionStorage.setItem(
++      SMARTVIDEO_SSO_ATTEMPTS_KEY,
++      JSON.stringify({ n: n + 1, ts: fresh ? saved!.ts : now })
++    );
++    return true;
++  } catch {
++    return false;
++  }
++}
++
++export function resetSsoAttempts() {
++  try {
++    window.sessionStorage.removeItem(SMARTVIDEO_SSO_ATTEMPTS_KEY);
++  } catch {
++    /* nothing to reset */
++  }
++}
++
++export function SmartVideoSignIn() {
++  const fetch = useFetch();
++  const t = useT();
++  const [failure, setFailure] = useState<string | null>(null);
++  const startedRef = useRef(false);
++
++  const start = useCallback(
++    async (manual: boolean) => {
++      if (manual) {
++        resetSsoAttempts();
++        takeSsoAttempt();
++      } else if (!takeSsoAttempt()) {
++        setFailure(
++          t(
++            'smartvideo_sso_stopped',
++            'We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.'
++          )
++        );
++        return;
++      }
++      setFailure(null);
++      try {
++        const response = await fetch('/auth/oauth/GENERIC');
++        if (!response.ok) {
++          throw new Error(`Login link request failed with status ${response.status}`);
++        }
++        const link = await response.text();
++        markSsoFullPage();
++        window.location.assign(link);
++      } catch (error) {
++        console.error('Failed to start the SmartVideo sign-in:', error);
++        setFailure(
++          t('smartvideo_sso_start_failed', 'Could not start the sign-in. Please try again.')
++        );
++      }
++    },
++    [fetch, t]
++  );
++
++  useEffect(() => {
++    if (startedRef.current) return;
++    startedRef.current = true;
++    start(false);
++  }, [start]);
++
++  if (failure) {
++    return (
++      <div className="flex flex-col gap-[16px] flex-1" role="alert">
++        <h1 className="text-[28px] font-[500] tracking-[-0.5px]">
++          {t('smartvideo_sso_failed_title', 'Sign-in did not finish')}
++        </h1>
++        <p className="text-[14px] text-red-400 break-words">{failure}</p>
++        <p className="text-[14px]">
++          <a
++            href="/auth/login"
++            className="underline cursor-pointer"
++            onClick={(event) => {
++              event.preventDefault();
++              start(true);
++            }}
++          >
++            {t('smartvideo_sso_retry', 'Try again')}
++          </a>
++        </p>
++      </div>
++    );
++  }
++
++  return (
++    <div className="flex flex-col gap-[8px] flex-1" role="status" aria-live="polite">
++      <h1 className="text-[28px] font-[500] tracking-[-0.5px]">
++        {t('smartvideo_sso_signing_in', 'Signing you in…')}
++      </h1>
++    </div>
++  );
++}
+diff --git a/libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.spec.ts b/libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.spec.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.spec.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.spec.ts
+@@ -1,4 +1,4 @@
+-import { describe, it, expect, vi, beforeEach } from 'vitest';
++import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+ import { BadRequestException } from '@nestjs/common';
+ 
+ const mockOrganization = {
+@@ -89,6 +89,38 @@ describe('OrganizationRepository', () => {
+     });
+   });
+ 
++  describe('createOrgAndUser — SmartVideo setup wizard', () => {
++    const body = (provider: 'LOCAL' | 'GENERIC') => ({
++      company: 'SmartVideo workspace',
++      email: 'u@x.sso.smartvid.app',
++      password: provider === 'LOCAL' ? 'secret123' : '',
++      provider,
++    });
++    const created = async (provider: 'LOCAL' | 'GENERIC') => {
++      appRoleModel.findFirst.mockResolvedValue({ id: 'role-owner' });
++      orgModel.create.mockResolvedValue({ id: 'org-9', users: [] });
++      await repository.createOrgAndUser(body(provider) as any, false, 'ip', 'ua');
++      return orgModel.create.mock.calls[0][0].data;
++    };
++    afterEach(() => {
++      delete process.env.SMARTVIDEO_SSO;
++    });
++
++    it('marks setup complete for an SSO-provisioned org when SMARTVIDEO_SSO=1', async () => {
++      process.env.SMARTVIDEO_SSO = '1';
++      expect((await created('GENERIC')).setupCompletedAt).toBeInstanceOf(Date);
++    });
++
++    it('leaves the wizard in place without the flag (upstream behaviour)', async () => {
++      expect(await created('GENERIC')).not.toHaveProperty('setupCompletedAt');
++    });
++
++    it('leaves the wizard in place for e-mail/password sign-ups even with the flag', async () => {
++      process.env.SMARTVIDEO_SSO = '1';
++      expect(await created('LOCAL')).not.toHaveProperty('setupCompletedAt');
++    });
++  });
++
+   // F1 — every caller-supplied roleId must resolve inside the org scope
+   // (system template role or a role owned by the org), at all three sinks.
+   const orgScopedWhere = {
+diff --git a/libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.ts b/libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.ts
+@@ -413,6 +413,11 @@ export class OrganizationRepository {
+         name: body.company,
+         allowTrial: true,
+         isTrailing: true,
++        // SmartVideo (SMARTVIDEO_SSO=1): organizations provisioned through the SSO provider skip the setup wizard.
++        // AI features stay gated on the customer's own provider key (AIOrgProviderConfig); nothing is supplied here.
++        ...(process.env.SMARTVIDEO_SSO === '1' && body.provider === 'GENERIC'
++          ? { setupCompletedAt: new Date() }
++          : {}),
+         users: {
+           create: {
+             roleRef: ownerRole ? { connect: { id: ownerRole.id } } : undefined,
+diff --git a/libraries/providers/generic/src/v1/auth.adapter.spec.ts b/libraries/providers/generic/src/v1/auth.adapter.spec.ts
+--- a/libraries/providers/generic/src/v1/auth.adapter.spec.ts
++++ b/libraries/providers/generic/src/v1/auth.adapter.spec.ts
+@@ -73,3 +73,21 @@ describe('genericAuthModule env bootstrap scopes', () => {
+     );
+   });
+ });
++
++describe('genericAuthModule getUser', () => {
++  const userInfo = async (body: unknown) => {
++    const ctx = makeCtx();
++    ctx.fetch.mockResolvedValue({ ok: true, json: async () => body });
++    return genericAuthModule.create(ctx).getUser('access-token');
++  };
++
++  it('returns the workspace name the OIDC provider supplies as `company`', async () => {
++    expect(
++      await userInfo({ sub: 'app:u1', email: 'u1@app.example', name: 'Pat', company: 'Acme Ltd' })
++    ).toEqual({ id: 'app:u1', email: 'u1@app.example', picture: null, name: 'Pat', company: 'Acme Ltd' });
++  });
++
++  it('returns company null when the provider sends none', async () => {
++    expect((await userInfo({ sub: 'u1', email: 'u1@x.com' })).company).toBeNull();
++  });
++});
+diff --git a/libraries/providers/generic/src/v1/auth.adapter.ts b/libraries/providers/generic/src/v1/auth.adapter.ts
+--- a/libraries/providers/generic/src/v1/auth.adapter.ts
++++ b/libraries/providers/generic/src/v1/auth.adapter.ts
+@@ -174,6 +174,7 @@ class OidcAuthCapability implements AuthCapability {
+       id?: string;
+       picture?: string | null;
+       name?: string | null;
++      company?: string | null;
+     };
+ 
+     return {
+@@ -181,6 +182,7 @@ class OidcAuthCapability implements AuthCapability {
+       id: data.sub || data.id || '',
+       picture: data.picture || null,
+       name: data.name || null,
++      company: data.company || null,
+     };
+   }
+ 
+diff --git a/libraries/providers/kernel/src/domains/auth.ts b/libraries/providers/kernel/src/domains/auth.ts
+--- a/libraries/providers/kernel/src/domains/auth.ts
++++ b/libraries/providers/kernel/src/domains/auth.ts
+@@ -6,6 +6,8 @@ export interface AuthUserInfo {
+   id: string;
+   picture?: string | null;
+   name?: string | null;
++  // SmartVideo: workspace name supplied by the (trusted, server-to-server) OIDC userinfo response.
++  company?: string | null;
+ }
+ 
+ export interface AuthCapability {

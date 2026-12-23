@@ -43,8 +43,32 @@ function header(req: IncomingMessage, name: string): string | null {
   return typeof value === 'string' ? value : null;
 }
 
+/**
+ * [smartvideo] Hosted deployments (Beam): the container's reverse proxy relays
+ * every request over loopback (docker/entrypoint.sh), but the browser's Host is
+ * the public editor URL. When OPENCHATCUT_EDITOR_URL is set, exactly that host
+ * is trusted in addition to loopback. Unset, nothing changes.
+ */
+function configuredEditorHost(): string | null {
+  const configured = process.env.OPENCHATCUT_EDITOR_URL?.trim();
+  if (!configured) return null;
+  try {
+    const url = new URL(configured);
+    if ((url.protocol !== 'http:' && url.protocol !== 'https:') || url.username || url.password) return null;
+    return url.host.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+function trustedHost(value: string | undefined): boolean {
+  const configured = configuredEditorHost();
+  if (configured !== null && typeof value === 'string' && value.toLowerCase() === configured) return true;
+  return loopbackHost(value);
+}
+
 function trustedLoopback(req: IncomingMessage): boolean {
-  return isLoopbackAddress(req.socket.remoteAddress) && loopbackHost(req.headers.host);
+  return isLoopbackAddress(req.socket.remoteAddress) && trustedHost(req.headers.host);
 }
 
 function sameOrigin(req: IncomingMessage): boolean {

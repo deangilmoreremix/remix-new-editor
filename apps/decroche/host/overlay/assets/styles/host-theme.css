@@ -1,8 +1,8 @@
-/* SmartSales AI — SmartVideo theme.
+/* SmartSales AI — SmartVideo neon lime theme.
  *
  * Décroche ships a light, paper-and-orange design system driven almost entirely by CSS variables (assets/styles/app.css).
- * This file re-declares those variables with SmartVideo's palette and fixes the handful of component rules that hard-code
- * white ink, so the framed studio looks like the rest of the product: near-black surfaces, lime accent, Inter.
+ * This file re-declares those variables with this app's palette (#d9ff00 accent) and fixes the handful of component rules that hard-code
+ * white ink, so the framed studio looks like the rest of the product: near-black surfaces, accent colour, Inter.
  *
  * Loaded after app.css (see the `theme-stylesheet` patch in host/apply.mjs). No upstream file is edited.
  *
@@ -42,14 +42,14 @@
     /* Call keys keep their meaning (answer / hang up); answer takes the product accent with black ink. */
     --pickup: #d9ff00;
     --pickup-hover: #c4e600;
-    --hangup: #f87171;
-    --hangup-hover: #ef4444;
+    --hangup: #c0302f; /* upstream value: white text on it is 5.7:1 */
+    --hangup-hover: #a32625;
 
     --shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 16px 40px -16px rgb(0 0 0 / 0.75);
     --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Lime is a light colour: anything printed on it must be near-black, not white. */
+/* The accent is a light colour: anything printed on it must be near-black, not white. */
 .btn.primary {
     --b-ink: #0a0a0a;
 }
@@ -72,3 +72,16 @@ body {
     background: rgba(217, 255, 0, 0.28);
     color: #fafafa;
 }
+
+/*
+ * UI-05: keep the scrolling table wrapper the containing block of its own
+ * descendants. Without it, the absolutely positioned screen-reader-only text
+ * inside a cell (.visually-hidden) escapes the wrapper's clip and makes the
+ * whole page scroll sideways on a phone (the team board, 509px in 390px).
+ */
+.table-wrap { position: relative; }
+
+/* UI-04: upstream's .section-intro has a negative top margin made for sitting under a section heading. After the
+   debrief's figures grid (which wraps to two rows when words per minute is shown) it pulled the caption up over the
+   second row. Give it normal spacing there. */
+.stats + .section-intro { margin-top: var(--s-4); }

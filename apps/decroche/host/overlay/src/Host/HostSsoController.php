@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Host;
 
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -55,6 +56,9 @@ final class HostSsoController
             $practice = null;
         }
 
+        // The rest of this request (the login, the session) runs as the customer, not unscoped.
+        TenantContext::set($member->tenant);
+
         // Programmatic login on the main firewall (the customer never sees a password form), then the practice call they
         // asked for, or the app's home page.
         $this->security->login($member, 'form_login', 'main');
@@ -77,5 +81,40 @@ final class HostSsoController
 HTML;
 
         return new Response($html, Response::HTTP_OK, ['Content-Type' => 'text/html; charset=utf-8', 'Cache-Control' => 'no-store']);
+    }
+
+    /**
+     * Server-side sign-out for the framed app: the studio calls this when the SmartVideo session ends (sign-out, entitlement
+     * revoked), so the Symfony session, the remember-me cookie and the tenant are gone without waiting for the cookie to age.
+     *
+     * Same-origin only: a cookie-authenticated POST from another site, or one with no Origin/Sec-Fetch-Site at all, is
+     * refused. Idempotent: with no session it answers the same.
+     */
+    #[Route('/api/host/logout', name: 'host_logout', methods: ['POST'])]
+    public function logout(Request $request): Response
+    {
+        $headers = ['Cache-Control' => 'no-store'];
+
+        $origin = rtrim((string) $request->headers->get('Origin'), '/');
+        $site = (string) $request->headers->get('Sec-Fetch-Site');
+        $sameOrigin = '' !== $origin ? $origin === rtrim($request->getSchemeAndHttpHost(), '/') : 'same-origin' === $site;
+        if (!$sameOrigin) {
+            return new JsonResponse(['error' => 'cross_origin'], Response::HTTP_FORBIDDEN, $headers);
+        }
+
+        $response = new JsonResponse(['signedIn' => false], Response::HTTP_OK, $headers);
+        if (null !== $this->security->getUser()) {
+            $logout = $this->security->logout(false);
+            // The remember-me cookie is cleared on the logout response; carry it over to this JSON answer.
+            foreach ($logout?->headers->getCookies() ?? [] as $cookie) {
+                $response->headers->setCookie($cookie);
+            }
+        }
+        if ($request->hasSession()) {
+            $request->getSession()->invalidate();
+        }
+        TenantContext::clear();
+
+        return $response;
     }
 }

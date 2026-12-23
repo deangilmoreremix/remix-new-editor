@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { plan, apply, PATCHES } from './apply.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -19,6 +19,15 @@ const TOUCHED = [
   'config/packages/security.yaml',
   'config/packages/doctrine.yaml',
   'config/services.yaml',
+  'templates/components/Brand.html.twig',
+  'templates/base.html.twig',
+  'templates/onboarding/waiting.html.twig',
+  'templates/onboarding/company.html.twig',
+  'templates/team/board.html.twig',
+  'assets/controllers/call_controller.js',
+  'templates/progress/_stats.html.twig',
+  'translations/messages.en.yaml',
+  'translations/messages.fr.yaml',
   'src/Entity/Company.php',
   'src/Entity/Member.php',
   'src/Entity/Invitation.php',
@@ -34,11 +43,16 @@ const TOUCHED = [
   'src/Controller/LibraryController.php',
   'src/Controller/OnboardingController.php',
   'src/Team/TeamManager.php',
+  'src/Scenario/SituationDrawer.php',
   'src/Command/InstallCommand.php',
   'src/Form/MissionType.php',
   'src/Mcp/TeamTools.php',
+  'tests/Functional/AccessTest.php',
   'src/Onboarding/OnboardingGuard.php',
   'src/EventListener/LocaleListener.php',
+  'src/Company/InstanceReset.php',
+  'tests/Functional/FunctionalTestCase.php',
+  'tests/Functional/CommandTest.php',
 ];
 
 function fixture() {
@@ -54,7 +68,7 @@ test('every anchor still matches the vendored upstream tree', () => {
   const result = plan({ target: APP });
   assert.deepEqual(result.errors, [], 'anchors drifted from upstream: update host/apply.mjs');
   assert.equal(result.patches.length, PATCHES.length);
-  assert.equal(result.copies.length, 25, 'overlay file count changed; keep UPSTREAM.md and the Dockerfile in sync');
+  assert.equal(result.copies.length, 66, 'overlay file count changed; keep UPSTREAM.md and the Dockerfile in sync');
 });
 
 test('applying on a copy patches everything, and checking it then passes', () => {
@@ -86,12 +100,11 @@ test('the key patches really land: tenancy in the repository, the framing policy
 
     const services = readFileSync(join(dir, 'config/services.yaml'), 'utf8');
     assert.match(services, /smartsales_frame_ancestors:/);
-    assert.match(services, /decoration|decorates: ai\.http_client/);
-    // A prototype definition registered later replaces an earlier one with the same id: the decorator must come after App\:.
-    assert.ok(
-      services.indexOf('decorates: ai.http_client') > services.indexOf("- '../src/Kernel.php'"),
-      'the BYOK decorator must be registered after the App\\: prototype or it is silently overwritten',
-    );
+    // One BYOK decorator on ai.http_client, and it lives in our own src/Ai (AsDecorator), not in a services.yaml patch: the patch
+    // could be silently overwritten by the App\\ prototype, and a second decorator would send two credentials.
+    assert.doesNotMatch(services, /decorates: ai\.http_client/);
+    assert.equal(existsSync(join(APP, 'host/overlay/src/Host/ByokHttpClient.php')), false, 'the old second decorator must stay deleted');
+    assert.match(readFileSync(join(APP, 'src/Ai/OpenAiKeyAuthClient.php'), 'utf8'), /#\[AsDecorator\('ai\.http_client'\)\]/);
 
     const doctrinemapping = readFileSync(join(dir, 'config/packages/doctrine.yaml'), 'utf8');
     assert.match(doctrinemapping, /prefix: 'App\\Host'/);
@@ -207,7 +220,7 @@ test('the sign-in exchange validates the practice context, stores it once and ha
 
   const context = readFileSync(join(APP, 'host/overlay/src/Host/HostPracticeContext.php'), 'utf8');
   assert.ok(
-    context.includes("private const array KEYS = ['source', 'businessId', 'businessName', 'videoId', 'industryId', 'objectionId', 'difficulty', 'lessonId', 'scenarioId'];"),
+    context.includes("private const array KEYS = ['source', 'businessId', 'businessName', 'videoId', 'industryId', 'objectionId', 'difficulty', 'lessonId', 'scenarioId', 'playbookId', 'dealValue'];"),
     'only the studio CONTEXT_KEYS may be read from the query string',
   );
   assert.ok(
@@ -294,4 +307,185 @@ test('the vendored PHP files are left untouched in git (the overlay is applied t
   // The Dockerfile applies the overlay in its `host` stage; the repository keeps upstream pristine so `rsync` updates work.
   const member = readFileSync(join(APP, 'src/Entity/Member.php'), 'utf8');
   assert.doesNotMatch(member, /App\\Host\\Tenant/, 'Member.php in git must stay upstream; the overlay adds the tenant at build');
+});
+
+test('the host layer shares the one BYOK decorator and cipher, and ships the logout and locale pieces', () => {
+  const store = readFileSync(join(APP, 'host/overlay/src/Host/TenantApiKeyStore.php'), 'utf8');
+  assert.match(store, /implements TenantCredentialProvider/, 'tenant keys plug into App\\Ai\\OpenAiKeyResolver; they are not applied by a second client');
+  assert.match(store, /OpenAiKeyCrypto \$crypto/, 'one cipher (AES-256-GCM) for instance and tenant keys');
+  assert.match(store, /'max_redirects' => 0/, 'the key check must not follow a redirect with the key');
+  assert.doesNotMatch(store, /sodium_crypto_secretbox\(/, 'new rows are never written with the first release cipher');
+
+  const sso = readFileSync(join(APP, 'host/overlay/src/Host/HostSsoController.php'), 'utf8');
+  assert.match(sso, /name: 'host_logout', methods: \['POST'\]/);
+  assert.match(sso, /\$sameOrigin/, 'logout must be same-origin only');
+
+  const guard = PATCHES.find((p) => p.id === 'onboarding-guard-host-routes');
+  assert.ok(guard.replace.includes("'host_logout'"), 'the onboarding guard must let the logout through');
+
+  const listener = readFileSync(join(APP, 'host/overlay/src/Host/HostRequestListener.php'), 'utf8');
+  assert.match(listener, /\/api\/host\/key.*\/settings\/ai-key/s, 'key endpoints and the key page are never cached');
+
+  assert.ok(existsSync(join(APP, 'host/overlay/src/Host/HostLocaleListener.php')), 'without it the moved LocaleListener leaves the translator on the default language');
+});
+
+test('the database patches land: the platform middleware, the per-tenant instance reset, and PostgreSQL-safe test helpers', () => {
+  const dir = fixture();
+  try {
+    apply({ target: dir });
+
+    const services = readFileSync(join(dir, 'config/services.yaml'), 'utf8');
+    assert.match(services, /App\\Host\\Database\\PlatformMiddleware/, 'the PRAGMA-only EnableForeignKeys middleware is replaced by the platform-aware one');
+    assert.doesNotMatch(services, /EnableForeignKeys:/, "the upstream registration is gone");
+
+    const reset = readFileSync(join(dir, 'src/Company/InstanceReset.php'), 'utf8');
+    assert.match(reset, /InstanceResetScope::handled\(\$this->em\)/, 'a hosted reset must never wipe the other tenants');
+
+    for (const file of ['tests/Functional/FunctionalTestCase.php', 'tests/Functional/CommandTest.php']) {
+      const test = readFileSync(join(dir, file), 'utf8');
+      assert.match(test, /DatabasePlatform::foreignKeys\(/, `${file} switches foreign keys through the platform helper`);
+      assert.doesNotMatch(test, /PRAGMA foreign_keys/, `${file} must not send PRAGMA to PostgreSQL`);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the overlay carries both migration histories and the PostgreSQL row-level security', () => {
+  const sqlite = readFileSync(join(APP, 'host/overlay/migrations/Version20261216000000.php'), 'utf8');
+  assert.match(sqlite, /ON DELETE CASCADE/);
+  assert.match(sqlite, /isTransactional\(\): bool\s*\{\s*return false;/, 'the table rebuild manages its own transaction (PRAGMA foreign_keys is a no-op inside one)');
+
+  const rls = readFileSync(join(APP, 'host/overlay/migrations_pgsql/Version20261216100100.php'), 'utf8');
+  assert.match(rls, /FORCE ROW LEVEL SECURITY/);
+  assert.match(rls, /app\.tenant_id/);
+
+  const finder = readFileSync(join(APP, 'host/overlay/src/Host/Database/PlatformMigrationFinder.php'), 'utf8');
+  assert.match(finder, /DoctrineMigrationsPgsql/);
+});
+
+test('every customer-facing page says SmartSales AI, and nothing else was renamed', () => {
+  const dir = fixture();
+  try {
+    apply({ target: dir });
+    const visible = ['templates/components/Brand.html.twig', 'templates/base.html.twig', 'templates/onboarding/waiting.html.twig'];
+    for (const rel of visible) assert.doesNotMatch(readFileSync(join(dir, rel), 'utf8'), /Décroche/, `${rel} still shows the upstream name`);
+    for (const rel of ['translations/messages.en.yaml', 'translations/messages.fr.yaml']) {
+      const text = readFileSync(join(dir, rel), 'utf8');
+      const shown = text.split('\n').filter((line) => !line.trimStart().startsWith('#'));
+      assert.deepEqual(shown.filter((line) => /\bDécroche\b/.test(line)), [], `${rel} still shows the upstream name`);
+      assert.match(text, /SmartSales AI/);
+    }
+    assert.match(readFileSync(join(dir, 'translations/messages.fr.yaml'), 'utf8'), /pick_up_name: 'Décrocher'/, 'the French verb must survive');
+    assert.match(readFileSync(join(dir, 'public/site.webmanifest'), 'utf8'), /"name": "SmartSales AI"/);
+    assert.doesNotMatch(readFileSync(join(dir, 'public/brand/logo.svg'), 'utf8'), /f2542d|aria-label="Décroche"/);
+    // The raster icons, favicon and social card are this app's own too (binary files compared byte for byte, no orange left).
+    for (const rel of ['public/brand/icon-512.png', 'public/brand/icon-192.png', 'public/brand/apple-touch-icon.png', 'public/brand/favicon-32.png', 'public/brand/og-image.png', 'public/favicon.ico']) {
+      assert.ok(existsSync(join(dir, rel)), `${rel} missing`);
+      assert.notDeepEqual(readFileSync(join(dir, rel)), readFileSync(join(APP, rel)), `${rel} is still the upstream image`);
+    }
+    // The upstream tree itself stays pristine: the rename only exists in the build copy.
+    assert.match(readFileSync(join(APP, 'templates/base.html.twig'), 'utf8'), /Décroche/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the team board patches land: hosted note instead of invitation links, and focusable scrolling tables', () => {
+  const dir = fixture();
+  try {
+    assert.deepEqual(apply({ target: dir }).errors, []);
+    const board = readFileSync(join(dir, 'templates/team/board.html.twig'), 'utf8');
+    assert.match(board, /\{% if not smartsales_hosted\(\) %\}<div class="page-actions">/);
+    assert.match(board, /\{% if smartsales_hosted\(\) %\}\s*<p class="muted">\{\{ 'team\.hosted_invites'\|trans \}\}<\/p>/);
+    assert.equal((board.match(/class="table-wrap" role="region" aria-labelledby="[a-z-]+" tabindex="0"/g) ?? []).length, 2);
+    const stats = readFileSync(join(dir, 'templates/progress/_stats.html.twig'), 'utf8');
+    assert.match(stats, /class="table-wrap" role="region" aria-labelledby="by-situation-title" tabindex="0"/);
+    for (const lang of ['en', 'fr']) {
+      assert.match(readFileSync(join(dir, `translations/messages.${lang}.yaml`), 'utf8'), /^ {4}hosted_invites: /m);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the call screen patch lands: the typed line is open from the start, not focused', () => {
+  const dir = fixture();
+  try {
+    assert.deepEqual(apply({ target: dir }).errors, []);
+    const js = readFileSync(join(dir, 'assets/controllers/call_controller.js'), 'utf8');
+    assert.match(js, /this\.keypadTarget\.hidden = false;\s+this\.toggleKey\('keypad', true\);\s+if \(!this\.Recognition\) \{/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the call screen patch lands: captions start on, a saved choice still wins', () => {
+  const dir = fixture();
+  try {
+    assert.deepEqual(apply({ target: dir }).errors, []);
+    const js = readFileSync(join(dir, 'assets/controllers/call_controller.js'), 'utf8');
+    assert.match(js, /this\.subs = pref\('subs', '1'\) === '1';/);
+    assert.doesNotMatch(js, /pref\('subs', '0'\)/);
+    assert.match(js, /keep\('subs', this\.subs \? '1' : '0'\)/, 'the Captions key must still save the seller\'s choice');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a hosted instance never offers or loads the example company or its demo data', () => {
+  const dir = fixture();
+  try {
+    apply({ target: dir });
+    const twig = readFileSync(join(dir, 'templates/onboarding/company.html.twig'), 'utf8');
+    assert.match(twig, /\{% if not smartsales_hosted\(\) %\}[\s\S]*value="example"[\s\S]*\{% endif %\}/);
+    const controller = readFileSync(join(dir, 'src/Controller/OnboardingController.php'), 'utf8');
+    assert.match(controller, /'example' === \$request->request->getString\('action'\) && '1' !== getenv\('SMARTSALES_HOSTED'\)/);
+    const entry = readFileSync(join(APP, 'docker/beam-entrypoint.sh'), 'utf8');
+    assert.doesNotMatch(entry, /app:install --demo/, 'the hosted image must never install the example data');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the pod mirrors the studio sales scenarios (40 scenarios, 8 categories) and never drifts from them', async () => {
+  const { SALES_SCENARIOS, CATEGORIES } = await import(pathToFileURL(join(APP, '../../src/data/smartsales/salesScenarios.js')).href);
+  const php = readFileSync(join(APP, 'host/overlay/src/Host/SmartSalesLibrary.php'), 'utf8');
+  const unq = (t) => t.replace(/\\(['\\])/g, '$1');
+  const plain = (t) => String(t).replace(/\{pain\}/g, 'a problem the business has').replace(/\{biz\}/g, 'the business').replace(/\{offer\}/g, 'the offer');
+  const str = (k) => `'${k}' => '((?:[^'\\\\]|\\\\.)*)'`;
+  const rowRe = new RegExp(`^\\s+'([a-z0-9-]+)' => \\[${str('name')}, ${str('category')}, ${str('role')}, ${str('objective')}, ${str('situation')}, ${str('hidden')}, 'pod' => (null|'[a-z_]+')\\],$`, 'gm');
+  const section = php.slice(php.indexOf('const array SCENARIOS = ['), php.indexOf('\n    ];', php.indexOf('const array SCENARIOS = [')));
+  const rows = [...section.matchAll(rowRe)].map((m) => ({ id: m[1], name: unq(m[2]), category: unq(m[3]), role: unq(m[4]), objective: unq(m[5]), situation: unq(m[6]), hidden: unq(m[7]), pod: m[8] === 'null' ? null : m[8].slice(1, -1) }));
+  assert.equal(SALES_SCENARIOS.length, 40);
+  assert.equal(rows.length, 40, 'SmartSalesLibrary::SCENARIOS must list every registry scenario on one line each');
+  assert.deepEqual(rows, SALES_SCENARIOS.map((s) => ({ id: s.id, name: s.name, category: s.category, role: s.customerRole, objective: s.objective, situation: plain(s.situation), hidden: plain(s.hidden[0]), pod: s.podSituation || null })),
+    'SmartSalesLibrary::SCENARIOS drifted from src/data/smartsales/salesScenarios.js (regenerate it from the registry)');
+  const cats = [...php.slice(php.indexOf('const array SCENARIO_CATEGORIES = ['), php.indexOf('];', php.indexOf('const array SCENARIO_CATEGORIES = [')))
+    .matchAll(/^\s+'([a-z-]+)' => '([^']*)',$/gm)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(cats, CATEGORIES.map((c) => [c.id, c.label]));
+  const context = readFileSync(join(APP, 'host/overlay/src/Host/HostPracticeContext.php'), 'utf8');
+  assert.match(context, /SmartSalesLibrary::scenario\(\$value\)/, 'an unknown scenario id must be dropped');
+  assert.match(context, /'dealValue' => preg_match\('\/\^\[1-9\]\[0-9\]\{2,6\}\$\/'/, 'the deal size is digits only');
+  assert.match(context, /The buyer never agrees just because the seller asks for the sale/);
+  assert.match(context, /MeetingType::Negotiation/);
+});
+
+test('the pod names the studio practice library by its own ids and never drifts from it (25 industries, 12 objections)', async () => {
+  const { INDUSTRIES, OBJECTIONS } = await import(pathToFileURL(join(APP, '../../src/data/smartsales/industries.js')).href);
+  const php = readFileSync(join(APP, 'host/overlay/src/Host/SmartSalesLibrary.php'), 'utf8');
+  const entries = (block) => [...block.matchAll(/^\s+'((?:[^'\\]|\\.)+)' => '((?:[^'\\]|\\.)*)',$/gm)].map((m) => [m[1], m[2].replace(/\\(['\\])/g, '$1')]);
+  const section = (name) => php.slice(php.indexOf(`const array ${name} = [`), php.indexOf('];', php.indexOf(`const array ${name} = [`)));
+  assert.deepEqual(entries(section('INDUSTRIES')), INDUSTRIES.map((i) => [i.id, i.name]), 'SmartSalesLibrary::INDUSTRIES drifted from src/data/smartsales/industries.js');
+  assert.deepEqual(entries(section('OBJECTIONS')), OBJECTIONS.map((o) => [o.id, o.label]), 'SmartSalesLibrary::OBJECTIONS drifted from src/data/smartsales/industries.js');
+  assert.equal(INDUSTRIES.length, 25);
+  assert.equal(OBJECTIONS.length, 12);
+  const context = readFileSync(join(APP, 'host/overlay/src/Host/HostPracticeContext.php'), 'utf8');
+  assert.match(context, /SmartSalesLibrary::industry\(\$value\)/);
+  assert.match(context, /SmartSalesLibrary::objection\(\$value\)/);
+  const dir = fixture();
+  try {
+    const r = plan({ target: dir });
+    assert.deepEqual(r.errors, []);
+    apply({ target: dir });
+    assert.match(readFileSync(join(dir, 'src/Scenario/SituationDrawer.php'), 'utf8'), /\$company->sectors \?: \('1' === getenv\('SMARTSALES_HOSTED'\) \? \\App\\Host\\SmartSalesLibrary::sectors\(\)/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

@@ -1,6 +1,7 @@
 import { buildUrl } from './routeUrl.js';
 import { applyStudioFocus } from './studioFocus.js';
 import { claimSavedItemsIfSignedIn } from './savedClaim.js';
+import { isStaleChunkError, loadWithRetry } from './staleVersion.js';
 
 const ROUTE_MAP = {
   'Explore': 'explore',
@@ -31,8 +32,10 @@ const ROUTE_MAP = {
   'Animation Agent': 'video-agent',
   'Video Agent': 'video-agent',
   'Video Agent Studio': 'video-agent-studio',
+  'SmartChat': 'smartchat',
   'Zack D Studio': 'zackd',
   'SmartWarmupAI': 'smartwarmupai',
+  'SmartReports': 'smartreports',
   'SmartAgentSDR': 'agentsdr',
   'AgentSDR': 'agentsdr',
   'SmartSales AI': 'smartsales',
@@ -80,6 +83,7 @@ export const RETIRED_ROUTES = {
 const pageLoaders = {
   image: () => import('../components/ImageStudio.js').then(m => m.ImageStudio()),
   'thumbnail-demo': () => import('../components/ThumbnailDemoPage.js').then(m => m.ThumbnailDemoPage()),
+  'smartsocial-demo': () => import('../components/SmartSocialDemoPage.js').then(m => m.SmartSocialDemoPage()),
   video: () => import('../components/VideoStudio.js').then(m => m.VideoStudio()),
   cinema: () => import('../components/CinemaStudio.js').then(m => m.CinemaStudio()),
   'cinema-template': () => import('../components/CinemaTemplateStudio.js').then(m => m.CinemaTemplateStudio()),
@@ -95,7 +99,6 @@ const pageLoaders = {
   commercial: () => import('../components/CommercialStudio.js').then(m => m.CommercialStudio()),
   avatar: () => import('../components/AvatarStudio.js').then(m => m.AvatarStudio()),
   'smart-video-scheduler': () => import('../components/SmartVideoScheduler.js').then(m => m.SmartVideoScheduler()),
-  brightbean: () => import('../components/SmartVideoScheduler.js').then(m => m.SmartVideoScheduler()),
   'smart-video-studio': () => import('../components/studios/SmartVideoStudio/SmartVideoStudio.tsx').then(m => m.SmartVideoStudioPage()),
   audio: () => import('../components/AudioStudio.js').then(m => m.AudioStudio()),
   videotools: () => import('../components/VideoToolsStudio.js').then(m => m.VideoToolsStudio()),
@@ -133,14 +136,20 @@ const pageLoaders = {
   // Video Agent = port of Remotion's prompt-to-motion-graphics (apps/motion-agent).
   'video-agent': () => import('../components/studios/VideoAgentStudio/VideoAgentStudio.js').then(m => m.VideoAgentStudio()),
   'video-agent-studio': () => import('../components/studios/VideoAgentStudio/VideoAgentStudio.js').then(m => m.VideoAgentStudio()),
+  // SmartChat = the OpenChatCut editor (apps/video-agent-studio), framed by its own shell.
+  smartchat: () => import('../components/VideoAgentStudioShell.js').then(m => m.VideoAgentStudioShell()),
   zackd: () => import('../components/studios/ZackDStudio/ZackDStudio.js').then(m => m.ZackDStudio()),
   'zackd-studio': () => import('../components/studios/ZackDStudio/ZackDStudio.js').then(m => m.ZackDStudio()),
   director: () => import('../components/DirectorPage.js').then(m => m.DirectorPage()),
   workbench: () => import('../components/studios/WorkbenchStudio/WorkbenchStudio.js').then(m => m.WorkbenchStudio()),
   // SmartWarmupAI studio: email warmup, outreach, inbox, CRM and automations (apps/warmbly-web, rebranded at build time).
   smartwarmupai: () => import('../components/studios/SmartWarmupAIStudio/SmartWarmupAIStudio.js').then(m => m.SmartWarmupAIStudio()),
+  // SmartReports: local business audits (apps/smartreports), framed from its own origin (SMARTREPORTS_URL, via netlify/functions/smartreports-session.mjs).
+  smartreports: () => import('../components/SmartReportsPage.js').then(m => m.SmartReportsPage()),
   // SmartAgentSDR (upstream AgentSDR): AI sales development platform (apps/agentsdr), framed from its own origin (VITE_AGENTSDR_URL).
   agentsdr: () => import('../components/AgentSDRPage.js').then(m => m.AgentSDRPage()),
+  // Social: the shared Postmill service framed from its own origin, plus the host side of its Bulk Create video output (render bridge). No menu entry yet.
+  social: () => import('../components/SocialPage.js').then(m => m.SocialPage()),
   // SmartSales AI (upstream Décroche): AI sales-call rehearsal (apps/decroche), framed from its own origin (VITE_SMARTSALES_URL),
   // plus the SmartVideo-native academy and industry practice library.
   smartsales: () => import('../components/SmartSalesPage.js').then(m => m.SmartSalesPage()),
@@ -291,10 +300,10 @@ export async function navigate(page, params = {}, opts = {}) {
 
     if (page.startsWith('template/')) {
       const templateId = page.replace('template/', '');
-      const mod = await import('../components/TemplateStudio.js');
+      const mod = await loadWithRetry(() => import('../components/TemplateStudio.js'));
       element = mod.TemplateStudio(templateId);
     } else if (pageLoaders[academyKey(page)]) {
-      element = await pageLoaders[academyKey(page)]();
+      element = await loadWithRetry(() => pageLoaders[academyKey(page)]());
     } else {
       const mod = await import('../components/PlaceholderPage.js');
       element = mod.PlaceholderPage(page);
@@ -321,8 +330,22 @@ export async function navigate(page, params = {}, opts = {}) {
     currentPageEl?.cleanup?.();
     currentPageEl = null;
     const errEl = document.createElement('div');
-    errEl.className = 'w-full h-full flex items-center justify-center text-red-400 text-sm';
-    errEl.textContent = `Failed to load ${page}: ${err.message}`;
+    if (isStaleChunkError(err)) {
+      // A code file could not be fetched (new version just went live, or a dropped connection). Offer a way out
+      // instead of a dead page.
+      errEl.className = 'w-full h-full flex flex-col items-center justify-center gap-3 text-center text-sm text-white/80 p-6';
+      errEl.setAttribute('role', 'alert');
+      const msg = document.createElement('p');
+      msg.textContent = "This page didn't finish loading. Your work is safe. Reload to try again.";
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'Reload';
+      btn.addEventListener('click', () => window.location.reload());
+      errEl.append(msg, btn);
+    } else {
+      errEl.className = 'w-full h-full flex items-center justify-center text-red-400 text-sm';
+      errEl.textContent = `Failed to load ${page}: ${err.message}`;
+    }
     applyStudioFocus(null); // never leave a failed page without the menu
     contentArea.appendChild(errEl);
   } finally {

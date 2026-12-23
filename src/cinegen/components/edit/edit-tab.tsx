@@ -225,6 +225,7 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
   } = usePlaybackEngine(playTimeline, state.assets, {
     initialProxyMode,
     onProxyFallbackRequest: handleProxyFallbackRequest,
+    playbackEnd: viewerEndTime(timeline, state.overlays), // [remix] play stops where the viewer shows the end (no 30 s of empty tail)
   });
 
   const hasHtmlOnlyActiveVisuals = useMemo(() => engineActiveClips.some((entry) => (
@@ -741,9 +742,11 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
     if (!sourceViewerEntry) return null;
     return state.assets.find((asset) => asset.id === sourceViewerEntry.asset.id) ?? null;
   }, [sourceViewerEntry, state.assets]);
+  const onRangeLoop = useCallback((on: boolean) => engine.setRangeLoop(on), [engine]);
   const stage1 = useStage1Editing({
     timeline, dispatch, selectedClipIds, setSelectedClipIds, currentTime, seek, isPlaying, play, pause, setSpeed,
     sourceAsset: sourceViewerEntry ? resolvedSourceViewerAsset : null, sourceVisible: layout.sourceViewerVisible,
+    onRangeLoop, // [remix] range loop keeps the padded stop so it can wrap
   });
   const sourceViewerNativeVideoEnabled = nativeVideoAvailable
     && activeTool !== 'mask'

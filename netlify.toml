@@ -58,6 +58,14 @@
 [functions."website-builder-api"]
   node_bundler = "esbuild"
 
+# Postmill rendering-bridge token (Ed25519): imports the bridge's TypeScript token module from services/postmill/bridge.
+[functions."postmill-bridge-token"]
+  node_bundler = "esbuild"
+
+# Postmill approvals (Ed25519-signed Publish Now / spend authorizations): imports the shared TypeScript in services/postmill/host-core.
+[functions."postmill-approvals"]
+  node_bundler = "esbuild"
+
 # Brand Studio site scraper (POST /api/scrape): headless Chromium behind the
 # discovery SSRF guard. Declares its own path, so no redirect is needed.
 [functions."brand-scrape"]
@@ -65,6 +73,22 @@
   external_node_modules = ["@sparticuz/chromium", "playwright-core", "playwright"]
 
 # Brand Kit deep scan (POST /api/brand-kit): plain SSRF-validated fetches of the site's own pages; no browser.
+# Site audit (Lead Finder): parses with cheerio/jsdom/axe-core/html-validate, which must not be bundled; screenshots use the
+# same packaged Chromium as brand-scrape. A synchronous function, so the crawl keeps its own time budget.
+[functions."bizintel-site-audit"]
+  node_bundler = "esbuild"
+  external_node_modules = ["jsdom", "axe-core", "html-validate", "cheerio", "compromise", "@sparticuz/chromium", "playwright-core", "playwright"]
+
+# Discovery intel (registry lookups, article + feed reader): jsdom and Readability must not be bundled.
+[functions."bizintel-discovery-api"]
+  node_bundler = "esbuild"
+  external_node_modules = ["jsdom", "@mozilla/readability", "cheerio", "rss-parser"]
+
+# Public intel (competitor Open Graph, feeds, Bluesky public reads, GDELT news): cheerio and rss-parser stay external.
+[functions."bizintel-public-intel"]
+  node_bundler = "esbuild"
+  external_node_modules = ["cheerio", "rss-parser"]
+
 [functions."brand-kit"]
   node_bundler = "esbuild"
 
@@ -100,6 +124,18 @@
 [[redirects]]
   from = "/api/pixabay/*"
   to = "/.netlify/functions/pixabay/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/openverse/*"
+  to = "/.netlify/functions/openverse/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/wikimedia/*"
+  to = "/.netlify/functions/wikimedia/:splat"
   status = 200
   force = true
 
@@ -423,3 +459,11 @@ force = false
 # Scheduled publishing (every minute): publishes due auto_publish rows of scheduled_posts through MuAPI with the owner's
 # encrypted key. Needs SUPABASE_SERVICE_ROLE_KEY and SCHEDULER_KEY_SECRET (32 random bytes, base64) in the Netlify environment.
 # (schedule is declared in the function file: netlify/functions/scheduled-publish.mjs)
+
+# SmartSales AI, Local AI and voices: the ONNX Runtime files (.mjs loader + .wasm engine, about 100 MB for both runtimes) are copied at build
+# time by scripts/copy-smartsales-ort.mjs into /smartsales-ort/<onnxruntime-web version>/ and loaded from there by the browser model workers
+# instead of cdn.jsdelivr.net. The version is part of the path, so a runtime upgrade is a new URL and a one-year immutable cache is safe.
+[[headers]]
+  for = "/smartsales-ort/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

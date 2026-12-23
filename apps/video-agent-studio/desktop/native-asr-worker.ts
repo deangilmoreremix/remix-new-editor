@@ -3,7 +3,7 @@
 // Replaces the transformers.js ONNX pipeline on the desktop path; the
 // browser path keeps transformers.js.
 import { spawn, type ChildProcess } from 'node:child_process';
-import { createReadStream, existsSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
@@ -21,10 +21,15 @@ import {
   parseDesktopAsrRequest,
 } from '../shared/desktop-inference.ts';
 import { ASR_INFERENCE_CONTRACT } from '../shared/asr-inference-contract.ts';
+import { resolveGgmlPath } from '../shared/asr-ggml-cache.ts';
 import { NativeAsrWorkerLifecycle } from './native-asr-worker-lifecycle.ts';
+import { extractPcm } from './native-asr-pcm.ts';
 import {
+  resolveNativeGgmlTarget,
   whisperLanguage,
+  whisperServerVadArgs,
   whisperTokensToChunks,
+  whisperVadArgs,
   whisperWordsToChunks,
   writeWav,
   type WhisperJson,
@@ -39,15 +44,11 @@ interface NativeWorkerData {
   readonly ffmpegPath: string;
   readonly whisperCliPath: string;
   readonly platform: NodeJS.Platform;
+  /** GGML Silero VAD for whisper.cpp; absent when the app ships without it. */
+  readonly vadModelPath?: string;
+  /** Desktop-only user-selected GGML file; wins over the catalog tier. */
+  readonly customGgmlPath?: string;
 }
-
-// ONNX modelId (browser catalog) -> GGML model file for the desktop engine.
-const GGML_MODELS: Record<string, { fileName: string }> = {
-  'Xenova/whisper-tiny': { fileName: 'ggml-tiny-q5_1.bin' },
-  'onnx-community/whisper-base_timestamped': { fileName: 'ggml-base-q5_1.bin' },
-  'Xenova/whisper-small': { fileName: 'ggml-small-q5_1.bin' },
-  'Xenova/whisper-medium': { fileName: 'ggml-medium-q5_1.bin' },
-};
 
 const SERVER_READY_TIMEOUT_MS = 20_000;
 
@@ -63,6 +64,8 @@ if (!port) throw new Error('native ASR process requires a parent port');
 let runtime: NativeWorkerData | null = null;
 let loaded: LoadedEngine | null = null;
 let whisperServer: { child: ChildProcess; port: number; ggmlPath: string } | null = null;
+/** Set once a whisper-cli build rejects `--vad`; later runs skip it instead of failing. */
+let vadUnsupported = false;
 const lifecycle = new NativeAsrWorkerLifecycle();
 
 function initialize(value: unknown): void {
@@ -74,12 +77,41 @@ function initialize(value: unknown): void {
     || typeof config.platform !== 'string') {
     throw new Error('invalid native ASR configuration');
   }
+  if (config.vadModelPath !== undefined && typeof config.vadModelPath !== 'string') {
+    throw new Error('invalid native ASR configuration');
+  }
+  if (config.customGgmlPath !== undefined
+    && (typeof config.customGgmlPath !== 'string' || config.customGgmlPath.trim().length === 0)) {
+    throw new Error('invalid native ASR configuration');
+  }
   runtime = config as NativeWorkerData;
 }
 
 function requireRuntime(): NativeWorkerData {
   if (!runtime) throw new Error('native ASR process is not initialized');
   return runtime;
+}
+
+/**
+ * whisper.cpp VAD arguments, or [] when the worker has no model file or an
+ * earlier run proved the binary too old to parse them. Silero VAD removes
+ * non-speech spans before decoding, so a tone, a bell or room noise yields no
+ * segments instead of a hallucinated "(Bell)" / "Beeeeee…" caption cue.
+ */
+function vadArgs(): string[] {
+  const vadModelPath = requireRuntime().vadModelPath;
+  return whisperVadArgs(vadModelPath, vadModelInstalled(), vadUnsupported);
+}
+
+/** whisper-server needs the same gating plus `-nlp` (see whisperServerVadArgs). */
+function serverVadArgs(): string[] {
+  const vadModelPath = requireRuntime().vadModelPath;
+  return whisperServerVadArgs(vadModelPath, vadModelInstalled(), vadUnsupported);
+}
+
+function vadModelInstalled(): boolean {
+  const vadModelPath = requireRuntime().vadModelPath;
+  return vadModelPath !== undefined && vadModelPath.length > 0 && existsSync(vadModelPath);
 }
 
 function parseNativeTranscriptionRequest(value: unknown): DesktopAsrRequest {
@@ -92,57 +124,13 @@ function parseNativeTranscriptionRequest(value: unknown): DesktopAsrRequest {
   return { ...request, sourcePath };
 }
 
-function decodePcm(chunks: readonly Buffer[], totalBytes: number): Float32Array {
-  if (totalBytes === 0 || totalBytes % Float32Array.BYTES_PER_ELEMENT !== 0) {
-    throw new Error('FFmpeg returned invalid PCM audio');
-  }
-  const copy = new Uint8Array(totalBytes);
-  let offset = 0;
-  for (const chunk of chunks) {
-    copy.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return new Float32Array(copy.buffer);
-}
-
-function extractPcm(request: DesktopAsrRequest): Promise<Float32Array> {
-  return new Promise((resolve, reject) => {
-    const child = spawn(requireRuntime().ffmpegPath, [
-      '-nostdin', '-hide_banner', '-loglevel', 'error',
-      '-protocol_whitelist', 'pipe,data', '-i', 'pipe:0',
-      '-map', '0:a:0', '-ac', '1', '-ar', String(SAMPLE_RATE), '-f', 'f32le', 'pipe:1',
-    ], { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
-    const input = createReadStream(request.sourcePath);
-    const chunks: Buffer[] = [];
-    let totalBytes = 0;
-    const onData = (chunk: Buffer): void => {
-      chunks.push(chunk);
-      totalBytes += chunk.length;
-    };
-    child.stdout.on('data', onData);
-    child.stderr.resume();
-    child.once('error', (error) => reject(error));
-    child.once('close', (code) => {
-      if (code === 0) {
-        resolve(decodePcm(chunks, totalBytes));
-      } else {
-        reject(new Error(`FFmpeg PCM extraction failed (${code})`));
-      }
-    });
-    input.on('error', (error) => {
-      child.kill();
-      reject(error);
-    });
-    input.pipe(child.stdin);
-  });
-}
-
 function runWhisperCli(
   ggmlPath: string,
   wavPath: string,
   language: string,
   useGpu: boolean,
   signal?: AbortSignal,
+  vad: readonly string[] = [],
 ): Promise<{ jsonPath: string; stderr: string }> {
   return new Promise((resolve, reject) => {
     const args = [
@@ -155,6 +143,7 @@ function runWhisperCli(
       '-ojf',
       '-nt',
       '-of', wavPath,
+      ...vad,
     ];
     if (!useGpu) args.push('-ng');
     const child: ChildProcess = spawn(requireRuntime().whisperCliPath, args, {
@@ -200,6 +189,29 @@ function runWhisperCli(
   });
 }
 
+/**
+ * VAD-aware CLI run. A whisper-cli build that rejects `--vad` (a hand-supplied
+ * OPENCHATCUT_WHISPER_CLI older than the VAD support) must not disable local
+ * transcription: remember the rejection and transcribe without VAD instead.
+ */
+async function runWhisperCliDetectingSpeech(
+  ggmlPath: string,
+  wavPath: string,
+  language: string,
+  useGpu: boolean,
+  signal?: AbortSignal,
+): Promise<{ jsonPath: string; stderr: string }> {
+  const vad = vadArgs();
+  try {
+    return await runWhisperCli(ggmlPath, wavPath, language, useGpu, signal, vad);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (vad.length === 0 || !/unknown argument/i.test(message)) throw error;
+    vadUnsupported = true;
+    return await runWhisperCli(ggmlPath, wavPath, language, useGpu, signal, []);
+  }
+}
+
 function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
     const srv = createServer();
@@ -237,6 +249,7 @@ async function ensureWhisperServer(ggmlPath: string): Promise<{ child: ChildProc
     '--host', '127.0.0.1',
     '--port', String(serverPort),
     '-t', '8',
+    ...serverVadArgs(),
   ], { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
   child.stderr?.resume();
   const deadline = Date.now() + SERVER_READY_TIMEOUT_MS;
@@ -292,7 +305,7 @@ async function transcribeWithEngine(
   engine: LoadedEngine,
   signal?: AbortSignal,
 ): Promise<DesktopAsrResponse> {
-  const samples = await extractPcm(request);
+  const samples = await extractPcm(requireRuntime().ffmpegPath, request.sourcePath, SAMPLE_RATE);
   const dir = await mkdtemp(join(tmpdir(), 'occ-asr-'));
   const wavPath = join(dir, 'input.wav');
   try {
@@ -313,13 +326,13 @@ async function transcribeWithEngine(
       let json: WhisperJson;
       let backend: DesktopAsrBackend = engine.backend;
       try {
-        const { jsonPath } = await runWhisperCli(
+        const { jsonPath } = await runWhisperCliDetectingSpeech(
           engine.ggmlPath, wavPath, whisperLanguage(request.language), true, signal,
         );
         json = JSON.parse(await readFile(jsonPath, 'utf8')) as WhisperJson;
       } catch (gpuError) {
         if (engine.backend === 'native-cpu') throw gpuError;
-        const { jsonPath } = await runWhisperCli(
+        const { jsonPath } = await runWhisperCliDetectingSpeech(
           engine.ggmlPath, wavPath, whisperLanguage(request.language), false, signal,
         );
         json = JSON.parse(await readFile(jsonPath, 'utf8')) as WhisperJson;
@@ -338,24 +351,29 @@ async function transcribeWithEngine(
   }
 }
 
-function ggmlPathFor(modelId: string): string | null {
-  const spec = GGML_MODELS[modelId];
-  if (!spec) return null;
-  const path = join(requireRuntime().cacheDir, 'ggml', spec.fileName);
-  return existsSync(path) ? path : null;
-}
-
 async function ensureEngine(request: DesktopAsrRequest | DesktopAsrPreloadRequest): Promise<LoadedEngine> {
-  if (loaded?.modelId === request.modelId && loaded.revision === request.revision) return loaded;
-  loaded = null;
+  const runtime = requireRuntime();
   const cliPath = requireRuntime().whisperCliPath;
   if (!existsSync(cliPath)) {
     throw new Error('whisper-cli is unavailable; reinstall the desktop app or run npm run sync:whisper-cli.');
   }
-  const ggmlPath = ggmlPathFor(request.modelId);
-  if (!ggmlPath) {
+  const target = resolveNativeGgmlTarget(
+    request.modelId,
+    runtime.customGgmlPath,
+    (fileName) => resolveGgmlPath(runtime.cacheDir, fileName),
+  );
+  if (!target) {
     throw new Error(`Desktop ASR requires the GGML model for ${request.modelId}; download the model first.`);
   }
+  if (!existsSync(target.path)) {
+    throw new Error(target.custom
+      ? `Custom GGML model file is unavailable: ${target.path}. Choose the file again or clear the custom model in Settings → Local Models → Local Transcription.`
+      : `Desktop ASR requires the GGML model for ${request.modelId}; download the model first.`);
+  }
+  const ggmlPath = target.path;
+  if (loaded?.modelId === request.modelId && loaded.revision === request.revision
+    && loaded.ggmlPath === ggmlPath) return loaded;
+  loaded = null;
   const preferred: DesktopAsrBackend = requireRuntime().platform === 'darwin' ? 'native-metal' : 'native-cpu';
   loaded = { modelId: request.modelId, revision: request.revision, ggmlPath, backend: preferred };
   return loaded;

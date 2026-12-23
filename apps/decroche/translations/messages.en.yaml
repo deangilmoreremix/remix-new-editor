@@ -546,6 +546,19 @@ settings:
     scorecard:
         add: 'Add a criterion'
         limits: 'From 2 to 8 criteria.'
+    ai_key:
+        title: 'OpenAI key'
+        lead: 'Use your own OpenAI key. It is stored encrypted, shown only masked, and used for your account’s model calls. The platform’s own key is never used in its place.'
+        label: 'OpenAI API key'
+        help: 'Paste the key (sk-… or your provider’s key). It is encrypted before it is stored.'
+        saved: 'Saved. Model calls use this key.'
+        not_saved: 'No OpenAI key is saved. AI features stay off until you add one.'
+        unreadable: 'The saved key cannot be read. Check OPENAI_ENCRYPTION_KEY, then clear it and save a new one.'
+        clear: 'Clear saved key'
+        cleared: 'The saved OpenAI key was deleted. AI features are off until you add one.'
+        invalid: 'OpenAI refused the saved key. Replace it below.'
+        invalid_action: 'That action is not available.'
+        open: 'Manage'
 security:
     login: 'Sign in'
     login_title: 'Welcome back'
@@ -599,3 +612,9 @@ steps:
         site: 'Reading %site%'
         offer: 'Writing the offer sheet'
         situations: 'Writing the call situations'
+ai:
+    problem:
+        key_missing: 'No OpenAI key is saved for this account: add yours in Settings, then try again.'
+        disabled: 'AI is switched off on this instance.'
+        key_rejected: 'OpenAI refused your API key. Check it in Settings (OpenAI key), then try again.'
+        rate_limited: 'OpenAI is limiting requests with your key right now. Wait a moment, then try again.'

@@ -24,6 +24,16 @@
         </form>
     </section>
 </div>
+{# The instance's own OpenAI key (BYOK), on its own page. #}
+<section id="ai-key" class="panel mt-l" aria-labelledby="ai-key-link-title">
+    <div class="row between">
+        <div class="grow">
+            <h2 id="ai-key-link-title" class="list-title">{{ 'settings.ai_key.title'|trans }}</h2>
+            <p class="small muted">{{ 'settings.ai_key.lead'|trans }}</p>
+        </div>
+        <a class="btn" href="{{ path('settings_ai_key') }}">{{ 'settings.ai_key.open'|trans }}</a>
+    </div>
+</section>
 {# Start again from nothing: the onboarding, as on first boot. #}
 <section id="reset" class="panel mt-l" aria-labelledby="reset-title">
     <form method="post" action="{{ path('settings_reset') }}" class="row between">

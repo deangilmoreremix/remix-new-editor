@@ -42,7 +42,7 @@ import durable_checkpoint
 # (`--env WORKER_BUILD_SHA=$(git rev-parse HEAD)`), so a later check can tell which commit is actually running.
 WORKER_VERSION = "2026.12.21"
 # What this worker returns beyond the first version. A client or a deploy check can look for these to know it is current.
-WORKER_FEATURES = ("usage", "compute_budget", "faqs", "events", "rating_summary", "asset_subtype", "catalog_detail", "adaptive_elements", "concurrency_gate", "job_time_limit", "product_benefits", "history", "background_color", "offer_season", "item_videos", "people", "page_dedup", "gallery_subtypes", "offer_items", "faq_markup", "business_category", "catalog_options", "buy_book_links", "asset_ranking", "secondary_color", "tagline", "offer_terms", "cta_detail", "selling_reasons", "meta_summary", "filename_kinds")
+WORKER_FEATURES = ("usage", "job_usage", "microdata_facts", "compute_budget", "faqs", "events", "rating_summary", "asset_subtype", "catalog_detail", "adaptive_elements", "concurrency_gate", "job_time_limit", "product_benefits", "history", "background_color", "offer_season", "item_videos", "people", "page_dedup", "gallery_subtypes", "offer_items", "faq_markup", "business_category", "catalog_options", "buy_book_links", "asset_ranking", "secondary_color", "tagline", "offer_terms", "cta_detail", "selling_reasons", "meta_summary", "filename_kinds")
 
 
 def _stamp() -> dict:
@@ -113,7 +113,7 @@ def max_job_seconds() -> float:
 
 # What this worker process has spent since it started (it scales to zero, so this resets). The app's own billing and
 # the Beam dashboard are the source of truth for money; this only shows the work done and the time held.
-USAGE: dict[str, float] = {"jobs_started": 0, "jobs_finished": 0, "jobs_timed_out": 0, "pages_crawled": 0, "busy_seconds": 0.0}
+USAGE: dict[str, float] = {"jobs_started": 0, "jobs_finished": 0, "jobs_timed_out": 0, "pages_crawled": 0, "pages_fetched": 0, "bytes_fetched": 0, "busy_seconds": 0.0}
 
 
 def _env_float(name: str) -> float:
@@ -349,6 +349,7 @@ async def discover_status(job_id: str):
         result=job.get("result"),
         error=job.get("error"),
         shared_crawl=shared,
+        usage=job.get("usage"),
     )
 
 
@@ -409,6 +410,7 @@ async def _run_crawl(job_id: str, website_url: str) -> None:
         job["pages_completed"] = partial.pages_crawled
         job["progress"] = round(min(0.95, partial.pages_crawled / max(budget, job["pages_discovered"])), 3)
         job["partial_results"] = True
+        job["usage"] = crawler.usage_snapshot()
         job["checkpoint_available"] = durable_checkpoint.is_configured()
         job["result"] = DiscoveryResponse(
             job_id=job_id,
@@ -479,6 +481,13 @@ async def _run_crawl(job_id: str, website_url: str) -> None:
         job["busy_seconds"] = round(time.monotonic() - start, 1)
         USAGE["busy_seconds"] = round(USAGE["busy_seconds"] + (time.monotonic() - start), 1)
         USAGE["pages_crawled"] += int(job.get("pages_completed") or 0)
+        try:
+            final = crawler.usage_snapshot()
+            job["usage"] = final
+            USAGE["pages_fetched"] += final["pages_fetched"]
+            USAGE["bytes_fetched"] += final["bytes_fetched"]
+        except Exception:  # accounting must never fail a crawl
+            pass
         CRAWLERS.pop(job_id, None)
 
 

@@ -137,7 +137,8 @@ final class ScriptedModel
             : new ToolCallResult([$tool]);
     }
 
-    private static function answer(string $prompt): string
+    /** The structured answer (or the persona's line) the scripted model gives to a prompt that contains the phrase of its kind. */
+    public static function answer(string $prompt): string
     {
         return match (true) {
             str_contains($prompt, 'You write phone call situations') => (string) json_encode(self::scenario() + ['material' => "The web form:\nName: Ana Diaz\nMessage: we need a quote.", 'objectives' => ['Find the need', 'Explain the pricing', 'Book a meeting']]),

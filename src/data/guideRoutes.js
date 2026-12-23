@@ -31,6 +31,8 @@ export const GUIDE_ROUTES = {
   smartviddownloader: 'media-hub',
   smartwarmupai: 'smartwarmupai',
   smartagentsdr: 'agentsdr',
+  smartsales: 'smartsales',
+  smartsocial: 'social',
   'smartvid-studio': 'muapi-studio',
   'storyboard-studio': 'storyboard',
   templates: 'templates',
@@ -43,6 +45,7 @@ export const GUIDE_ROUTES = {
   'video-tools': 'videotools',
   workbench: 'workbench',
   'zack-d-studio': 'zackd',
+  smartchat: 'smartchat',
 };
 
 export const getGuide = (slug) => screenshots[slug] || null;

@@ -1,38 +1,35 @@
+import { prepareMediaRead } from '../listening/media-delivery';
+import { bindRequestAbort } from '../plugins/export-http';
+import { continueServerRun } from './run-continuation';
+import { withRecoveryBaseline } from './run-recovery-metadata';
+import { executeRun } from './executor';
+import { createToolRouteHandlers } from './tool-routes';
+import { supportsDurableRunRecovery } from './run-recovery-store';
+import { cancelRunRecovery, runRecoveryKeyOf, readRunRecoveryProjection, sweepRunRecovery } from './run-recovery-runtime';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
-import {
-  defaultModelForProvider,
-  normalizeLlmProvider,
-  normalizeOpenAiApiMode,
-} from '../../shared/llm-providers';
-import { resolveLlmProviderConfig } from '../llm-config';
-import { getKey, type KeyName } from '../keystore';
 import { activateOfflineAgentRuntimeBackend } from '../external-agent/agent-runtime-persistence';
-import { executeRun, type ServerRunInput } from './executor';
-import { resolveServerRunToolCatalog } from './tool-policy';
+import { resolveRunExecution, runRequestDigests } from './execution-input';
 import {
   cancelRun,
-  claimToolRequest,
   createRunWithPresentedCapability,
   flushRunPersistence,
   getRun,
+  isRunTerminal,
   prepareRunAdmission,
   recoverServerRun,
   verifyServerRunCapability,
   replayWindow,
-  settleToolResult,
   RunStoreLimitError,
   type ServerRun,
-  type ToolClaimOutcome,
-  type ToolResultOutcome,
 } from './store';
 import {
   settleServerRun,
   type ProposalRuntimeStatus,
   type ServerRunSettleStatus,
 } from './store-settle';
-import { digestValue } from './store-values';
 import { deleteAgentArtifacts, loadAgentRuntimeSidecar, storeAgentArtifact } from '../../src/persist/agentRuntimeStore';
+import { MAX_ARTIFACT_BYTES } from '../../src/persist/agentRuntimeTypes';
 import { sha256Text } from '../../src/persist/agentRuntimeStore';
 import {
   readJson,
@@ -40,48 +37,32 @@ import {
   requestOrigin,
   requireProjectId,
   validateCreateInput,
-  type ValidatedCreateInput,
 } from './request';
 import { CursorProtocolError, resolveCursor, sseForRun } from './sse';
+import {
+  deferRunExecution,
+  discardDeferredRun,
+  ensureDeferredRunExecution,
+  startDeferredRun,
+  startResumedRun,
+  resumeStartRequest,
+  hasDeferredRun,
+} from './run-admission';
 import { projectStoreHttpAuthorized, projectStoreReadAuthorized } from '../project-store-http-auth';
-const MAX_TOOL_RESULT_BODY_BYTES = 1024 * 1024;
+/**
+ * Draft artifacts are contracted at MAX_ARTIFACT_BYTES (8 MiB) by the producer,
+ * the snapshot validation, and the durable store. The request envelope embeds
+ * that already-serialized JSON body as a string, so every quote and backslash
+ * in it is escaped again — roughly 2x in the worst realistic case. Sizing the
+ * transport below the artifact cap is what produced 413s on large drafts while
+ * the client's own guard said the draft was fine.
+ *
+ * This bound only keeps an unbounded upload out of memory; storeAgentArtifact
+ * recomputes the real size after parsing and still rejects anything over the
+ * artifact cap with 409.
+ */
+export const MAX_DRAFT_BODY_BYTES = MAX_ARTIFACT_BYTES * 2 + 64 * 1024;
 const SERVER_RUN_CAPABILITY_HEADER = 'x-openchatcut-run-capability';
-const SERVER_RUN_ADMISSION_TIMEOUT_MS = 60_000;
-interface DeferredRun {
-  readonly input: ServerRunInput;
-  readonly timeout: NodeJS.Timeout;
-}
-const deferredRuns = new Map<string, DeferredRun>();
-const startedRuns = new Set<string>();
-
-function deferRunExecution(run: ServerRun, input: ServerRunInput): void {
-  const timeout = setTimeout(() => {
-    if (!deferredRuns.delete(run.id)) return;
-    void cancelRun(run);
-  }, SERVER_RUN_ADMISSION_TIMEOUT_MS);
-  deferredRuns.set(run.id, { input, timeout });
-}
-
-function startDeferredRun(run: ServerRun): 'started' | 'already_started' | 'unavailable' {
-  const deferred = deferredRuns.get(run.id);
-  if (!deferred) {
-    return startedRuns.has(run.id) || run.status !== 'queued'
-      ? 'already_started'
-      : 'unavailable';
-  }
-  deferredRuns.delete(run.id);
-  clearTimeout(deferred.timeout);
-  startedRuns.add(run.id);
-  void executeRun(run, deferred.input).finally(() => startedRuns.delete(run.id));
-  return 'started';
-}
-
-function discardDeferredRun(runId: string): void {
-  const deferred = deferredRuns.get(runId);
-  if (deferred) clearTimeout(deferred.timeout);
-  deferredRuns.delete(runId);
-}
-
 
 function sendJson(res: ServerResponse, status: number, body: unknown): void {
   if (res.destroyed || res.writableEnded) return;
@@ -91,15 +72,11 @@ function sendJson(res: ServerResponse, status: number, body: unknown): void {
   res.end(JSON.stringify(body));
 }
 
-function outcomeStatus(outcome: ToolClaimOutcome | ToolResultOutcome): number {
-  if (outcome === 'unknown-call') return 404;
-  return outcome === 'mismatch' || outcome === 'unclaimed'
-    || outcome === 'already-claimed' || outcome === 'run-settled'
-    ? 409
-    : 200;
+function rejectCapability(res: ServerResponse, run: ServerRun): void {
+  sendJson(res, 403, isRunTerminal(run)
+    ? { error: 'run already finished' }
+    : { error: 'invalid run capability' });
 }
-
-
 
 async function boundRun(
   req: IncomingMessage,
@@ -115,7 +92,7 @@ async function boundRun(
       requestHeader(req, SERVER_RUN_CAPABILITY_HEADER),
     )
   ) {
-    sendJson(res, 403, { error: 'invalid run capability' });
+    rejectCapability(res, current);
     return null;
   }
   if (current && current.projectId !== projectId) {
@@ -131,39 +108,10 @@ async function boundRun(
     run.capabilityVerifier,
     requestHeader(req, SERVER_RUN_CAPABILITY_HEADER),
   )) {
-    sendJson(res, 403, { error: 'invalid run capability' });
+    rejectCapability(res, run);
     return null;
   }
   return run;
-}
-function runRequestDigests(
-  input: ValidatedCreateInput,
-  execution: ServerRunInput,
-  askOnly: boolean,
-  sessionGeneration: string,
-): { readonly userInputDigest: string; readonly requestShapeHash: string } {
-  const userInputDigest = digestValue(input.messages);
-  return {
-    userInputDigest,
-    requestShapeHash: digestValue({
-      projectId: input.projectId,
-      sessionGeneration,
-      userInputDigest,
-      askOnly,
-      references: input.references,
-      externalSessionId: input.externalSessionId,
-      context: input.context,
-      provider: execution.provider,
-      model: execution.model,
-      openAiApiMode: execution.openAiApiMode,
-      cacheMode: execution.cacheMode,
-      maxOutputTokens: execution.maxOutputTokens,
-      autonomousAcceptance: execution.autonomousAcceptance,
-      maxAcceptanceIterations: execution.maxAcceptanceIterations,
-      tools: execution.tools,
-      instructions: execution.instructions,
-    }),
-  };
 }
 function sendCreatedRun(
   res: ServerResponse,
@@ -183,12 +131,6 @@ function sendCreatedRun(
   });
 }
 
-function ensureDeferredRunExecution(run: ServerRun, input: ServerRunInput): void {
-  if (run.status !== 'queued' || deferredRuns.has(run.id) || startedRuns.has(run.id)) return;
-  deferRunExecution(run, input);
-}
-
-
 
 async function handleCreate(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req);
@@ -196,36 +138,11 @@ async function handleCreate(req: IncomingMessage, res: ServerResponse): Promise<
   const askOnly = body.askOnly === true;
   const origin = requestOrigin(req);
   if (!origin) return sendJson(res, 400, { error: 'valid request host is required' });
-  const provider = typeof body.provider === 'string' ? body.provider.trim() : '';
-  const requestedModel = input.model;
-  const backend = body.backend === 'codex' ? 'codex' : 'api';
-  const readKey = (name: string): string => getKey(name as KeyName);
-  const codexBackend = backend === 'codex';
-  const config = codexBackend
-    ? { provider: 'openai', model: '' }
-    : resolveLlmProviderConfig(provider || getKey('LLM_PROVIDER'), readKey);
-  const effectiveProvider = normalizeLlmProvider(config.provider);
-  const effectiveModel = requestedModel || config.model || defaultModelForProvider(effectiveProvider);
-  const openAiApiMode = normalizeOpenAiApiMode(body.openAiApiMode);
-  const tools = resolveServerRunToolCatalog(input.tools, askOnly);
+  const execution = resolveRunExecution(body, input, origin, askOnly);
   const existing = getRun(input.runId)
     ?? await recoverServerRun(input.projectId, input.runId);
   const sessionGeneration = existing?.sessionGeneration
     ?? await prepareRunAdmission(input.projectId);
-  const execution: ServerRunInput = {
-    messages: input.messages,
-    backend,
-    provider: effectiveProvider,
-    model: effectiveModel,
-    openAiApiMode,
-    cacheMode: input.cacheMode,
-    maxOutputTokens: input.maxOutputTokens,
-    autonomousAcceptance: input.autonomousAcceptance,
-    maxAcceptanceIterations: input.maxAcceptanceIterations,
-    origin,
-    tools,
-    instructions: input.instructions,
-  };
   const digests = runRequestDigests(input, execution, askOnly, sessionGeneration);
   if (existing) {
     const matches = existing.projectId === input.projectId
@@ -243,9 +160,9 @@ async function handleCreate(req: IncomingMessage, res: ServerResponse): Promise<
     id: input.runId,
     projectId: input.projectId,
     sessionGeneration,
-    backend,
-    provider: effectiveProvider,
-    model: effectiveModel,
+    backend: execution.backend,
+    provider: execution.provider,
+    model: execution.model,
     askOnly,
     references: input.references,
     ...(input.externalSessionId ? { externalSessionId: input.externalSessionId } : {}),
@@ -257,12 +174,39 @@ async function handleCreate(req: IncomingMessage, res: ServerResponse): Promise<
   sendCreatedRun(res, run, capability, 201);
 }
 
-async function handleStart(req: IncomingMessage, res: ServerResponse, runId: string): Promise<void> {
+async function handleStart(req: IncomingMessage, res: ServerResponse, runId: string, execute = executeRun): Promise<void> {
   const body = await readJson(req);
   const projectId = requireProjectId(body.projectId);
   const run = await boundRun(req, res, projectId, runId);
   if (!run) return;
-  const outcome = startDeferredRun(run);
+  if (body.mode === 'continue') {
+    return continueServerRun(run, body, requestOrigin(req) ?? 'http://127.0.0.1', res, sendJson, execute);
+  }
+  const resume = resumeStartRequest(body);
+  if (resume.mode === 'resume') {
+    const resumed = startResumedRun(run, resume, requestOrigin(req) ?? 'http://127.0.0.1', execute);
+    if (!resumed.ok) {
+      sendJson(res, resumed.status, {
+        error: resumed.reason,
+        recovery: { state: readRunRecoveryProjection(runRecoveryKeyOf(run), 0)?.state },
+      });
+      return;
+    }
+    const status = resumed.outcome === 'started' ? 202 : 200;
+    sendJson(res, status, { ok: true, outcome: resumed.outcome, mode: 'resume' });
+    return;
+  }
+  const projection = supportsDurableRunRecovery(run.backend) ? readRunRecoveryProjection(runRecoveryKeyOf(run), 0) : null;
+  if (projection?.state === 'admitted' && !hasDeferredRun(run.id)) {
+    const resumed = startResumedRun(run, { mode: 'resume', expectedRevision: projection.revision },
+      requestOrigin(req) ?? 'http://127.0.0.1', execute);
+    if (!resumed.ok) return sendJson(res, resumed.status, { error: resumed.reason });
+    return sendJson(res, resumed.outcome === 'started' ? 202 : 200, { ok: true, outcome: resumed.outcome });
+  }
+  if (projection && projection.state !== 'admitted' && projection.state !== 'active') {
+    return sendJson(res, 409, { error: 'use the recovery handshake to resume this task' });
+  }
+  const outcome = startDeferredRun(run, execute);
   if (outcome === 'unavailable') {
     return sendJson(res, 409, { error: 'agent run admission is no longer available' });
   }
@@ -282,49 +226,7 @@ async function handleEvents(
   sseForRun(req, res, run, resolveCursor(req, url, run));
 }
 
-function toolBinding(body: Record<string, unknown>) {
-  const toolCallId = typeof body.toolCallId === 'string' ? body.toolCallId.trim() : '';
-  const argsDigest = typeof body.argsDigest === 'string' ? body.argsDigest.trim() : '';
-  const claimId = typeof body.claimId === 'string' ? body.claimId.trim() : '';
-  if (!toolCallId || !argsDigest || !claimId) {
-    throw new Error('toolCallId, argsDigest, and claimId are required');
-  }
-  return { toolCallId, argsDigest, claimId };
-}
-
-async function handleToolClaim(req: IncomingMessage, res: ServerResponse, runId: string): Promise<void> {
-  const body = await readJson(req);
-  const projectId = requireProjectId(body.projectId);
-  const run = await boundRun(req, res, projectId, runId);
-  if (!run) return;
-  const outcome = claimToolRequest(run, toolBinding(body));
-  sendJson(res, outcomeStatus(outcome), {
-    claimed: outcome === 'claimed' || outcome === 'duplicate',
-    outcome,
-  });
-}
-
-async function handleToolResult(req: IncomingMessage, res: ServerResponse, runId: string): Promise<void> {
-  const body = await readJson(req, MAX_TOOL_RESULT_BODY_BYTES);
-  const projectId = requireProjectId(body.projectId);
-  const run = await boundRun(req, res, projectId, runId);
-  if (!run) return;
-  const binding = toolBinding(body);
-  const hasResult = Object.hasOwn(body, 'result');
-  const error = typeof body.error === 'string' ? body.error : undefined;
-  const hasError = Object.hasOwn(body, 'error');
-  if (hasResult === hasError || (hasError && error === undefined)) {
-    throw new Error('provide exactly one of result or string error');
-  }
-  const outcome = settleToolResult(run, {
-    ...binding,
-    ...(error === undefined ? { result: body.result } : { error }),
-  });
-  sendJson(res, outcomeStatus(outcome), {
-    ok: outcome === 'accepted' || outcome === 'duplicate',
-    outcome,
-  });
-}
+const { handleToolClaim, handleToolResult } = createToolRouteHandlers({ boundRun, sendJson });
 
 async function handleCancel(req: IncomingMessage, res: ServerResponse, runId: string): Promise<void> {
   const body = await readJson(req);
@@ -333,6 +235,9 @@ async function handleCancel(req: IncomingMessage, res: ServerResponse, runId: st
   if (!run) return;
   await cancelRun(run);
   discardDeferredRun(run.id);
+  if (supportsDurableRunRecovery(run.backend)) {
+    cancelRunRecovery(run);
+  }
   sendJson(res, 200, { ok: true, status: run.status });
 }
 
@@ -381,6 +286,7 @@ async function handleSettle(req: IncomingMessage, res: ServerResponse, runId: st
       && live.projectId === projectId
       && !naturallyFinished) {
       await cancelRun(live).catch(() => undefined);
+      if (supportsDurableRunRecovery(live.backend)) cancelRunRecovery(live);
     }
   }
   const outcome = await settleServerRun(projectId, runId, {
@@ -393,7 +299,7 @@ async function handleSettle(req: IncomingMessage, res: ServerResponse, runId: st
 }
 
 async function handleDraftStore(req: IncomingMessage, res: ServerResponse, runId: string): Promise<void> {
-  const body = await readJson(req);
+  const body = await readJson(req, MAX_DRAFT_BODY_BYTES);
   const projectId = requireProjectId(body.projectId);
   const run = await boundRun(req, res, projectId, runId);
   if (!run) return;
@@ -450,6 +356,13 @@ async function handleMetadata(
   const run = await boundRun(req, res, projectId, runId);
   if (!run) return;
   const window = replayWindow(run);
+  // The recovery block is additive: runs without a recovery row (Copilot
+  // and historical API/subprocess runs) keep their existing metadata shape, and reading
+  // this endpoint never acquires execution authority or starts a model.
+  const recovery = supportsDurableRunRecovery(run.backend)
+    ? withRecoveryBaseline(run, window, readRunRecoveryProjection(runRecoveryKeyOf(run), window.lastEventId))
+    : null;
+  const ralph = run.ralph ?? recovery?.ralph ?? null;
   sendJson(res, 200, {
     id: run.id,
     sessionGeneration: run.sessionGeneration,
@@ -466,6 +379,8 @@ async function handleMetadata(
     eventCount: run.events.length,
     firstEventId: window.firstEventId,
     lastEventId: window.lastEventId,
+    ...(ralph ? { ralph } : {}),
+    ...(recovery ? { recovery } : {}),
   });
 }
 
@@ -473,15 +388,27 @@ async function routeAgentRunRequest(
   req: IncomingMessage,
   res: ServerResponse,
   url: URL,
+  execute = executeRun,
 ): Promise<void> {
   const pathname = url.pathname;
+  if (req.method === 'POST' && pathname === '/listen') {
+    const abort = bindRequestAbort(req, res);
+    try {
+      const body = await readJson(req, MAX_DRAFT_BODY_BYTES);
+      return sendJson(res, 200, await prepareMediaRead(body, abort.controller.signal));
+    } catch {
+      return sendJson(res, 400, { error: 'Audio request failed or expired. Check interval and local files.' });
+    } finally {
+      abort.dispose();
+    }
+  }
   if (req.method === 'POST' && pathname === '/') return handleCreate(req, res);
   const match = /^\/([0-9a-f-]{36})(?:\/(start|events|tool-claim|tool-result|cancel|settle|draft|draft\/clear))?$/.exec(pathname);
   if (!match) return sendJson(res, 404, { error: 'not found' });
   const runId = match[1]!;
   const action = match[2];
   if (req.method === 'GET' && action === 'events') return handleEvents(req, res, url, runId);
-  if (req.method === 'POST' && action === 'start') return handleStart(req, res, runId);
+  if (req.method === 'POST' && action === 'start') return handleStart(req, res, runId, execute);
   if (req.method === 'POST' && action === 'tool-claim') return handleToolClaim(req, res, runId);
   if (req.method === 'POST' && action === 'tool-result') return handleToolResult(req, res, runId);
   if (req.method === 'POST' && action === 'cancel') return handleCancel(req, res, runId);
@@ -518,6 +445,7 @@ function mountedUrl(req: IncomingMessage): URL {
 
 export interface AgentRunsPluginOptions {
   readonly activatePersistence?: () => void;
+  readonly executeRun?: typeof executeRun;
 }
 
 export function agentRunsPlugin(options: AgentRunsPluginOptions = {}): Plugin {
@@ -525,6 +453,15 @@ export function agentRunsPlugin(options: AgentRunsPluginOptions = {}): Plugin {
     name: 'openchatcut-agent-runs',
     configureServer(server) {
       (options.activatePersistence ?? activateOfflineAgentRuntimeBackend)();
+      // Startup retention sweep: finalized recovery rows expire, runs that still
+      // wait for reconciliation are kept until the user decides.
+      try {
+        sweepRunRecovery();
+      } catch (error) {
+        server.config.logger.warn(
+          `[agent-runs] Agent recovery retention sweep skipped: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
       server.middlewares.use('/api/agent-runs', async (req, res) => {
         const readOnly = req.method === 'GET';
         const authorized = readOnly
@@ -535,7 +472,7 @@ export function agentRunsPlugin(options: AgentRunsPluginOptions = {}): Plugin {
           return;
         }
         try {
-          await routeAgentRunRequest(req, res, mountedUrl(req));
+          await routeAgentRunRequest(req, res, mountedUrl(req), options.executeRun);
         } catch (error) {
           sendRouteError(res, error);
         }

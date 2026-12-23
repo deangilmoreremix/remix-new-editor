@@ -1,0 +1,25 @@
+# [smartvideo] Keep the Beam upload small and free of local state and secrets.
+# Same intent as .dockerignore.
+.git
+node_modules
+dist
+desktop-dist
+cli-dist
+release
+coverage
+.cache
+.tmp
+.vite
+*.tsbuildinfo
+*.log
+.env
+.env.*
+!.env.example
+public/media/uploads/*
+!public/media/uploads/.gitkeep
+public/media/asr-models
+public/mediapipe
+public/whisper-cli
+.claude
+.codex
+.agents

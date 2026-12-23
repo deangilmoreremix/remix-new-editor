@@ -16,6 +16,24 @@ describe('landing header: All studios menu', () => {
     });
   });
 
+  it('lists every studio in the side menu, so none is missing from the dropdown', () => {
+    const inMenu = new Set(menuItemIds());
+    const missing = NAV_GROUPS.slice(1).flatMap((g) => g.items.map((i) => i.id)).filter((id) => !inMenu.has(id));
+    expect(missing).toEqual([]);
+  });
+
+  it('lists the outreach and sales studios together, with the add-ons tagged', () => {
+    for (const id of ['smartwarmupai', 'smartreports', 'agentsdr', 'smartsales']) expect(ids, id).toContain(id);
+    // the paid add-ons carry the tag; SmartWarmupAI is one of them
+    ['outreach', 'smartwarmupai', 'agentsdr', 'viral'].forEach((id) => expect(STUDIO_MENU_ITEMS[id][2], id).toBe('Add-on'));
+    const header = LandingHeader();
+    document.body.appendChild(header);
+    const row = (id) => header.querySelector(`a[data-studio="${id}"]`);
+    expect(row('smartsales')).toBeTruthy();
+    expect(row('smartwarmupai').textContent).toMatch(/Add-on/);
+    header.remove();
+  });
+
   it('opens and closes with the button, Escape and an outside click', () => {
     const header = LandingHeader();
     document.body.appendChild(header);
@@ -42,16 +60,18 @@ describe('landing header: All studios menu', () => {
 });
 
 describe('All studios menu: links go to the demo videos', () => {
-  it('every link is /#studio-demos-<guide slug>, and that studio has a tour video', async () => {
+  it('every link is /#studio-demos-<guide slug> when that studio has a tour video, and its own route otherwise', async () => {
     const { guideSlugFor } = await import('../guideLinks.js');
     const { tourFor } = await import('../common/demoPlayer.js');
     const menu = LandingHeader().querySelector('[data-testid="studio-menu"]');
     const links = [...menu.querySelectorAll('a[data-studio]')];
     expect(links.length).toBe(menuItemIds().length);
     links.forEach((a) => {
-      const slug = guideSlugFor(a.getAttribute('data-studio'));
-      expect(a.getAttribute('href')).toBe(`/#studio-demos-${slug}`);
-      expect(tourFor(slug), slug).toBeTruthy();
+      const id = a.getAttribute('data-studio');
+      const slug = guideSlugFor(id);
+      // A studio with a tour video links to its demo; one without (yet) links to the studio itself, never to a demo that is not there.
+      if (slug && tourFor(slug)) expect(a.getAttribute('href')).toBe(`/#studio-demos-${slug}`);
+      else expect(a.getAttribute('href'), id).toBe(`/${id}`);
     });
   });
 

@@ -12,6 +12,8 @@ vi.mock('../lib/clerkInit.js', () => ({ ensureClerkLoaded: vi.fn(async () => win
 vi.mock('../components/UpgradePrompt.js', () => ({ default: vi.fn(async () => false) }));
 // The page pushes the customer's key on frame load; unrelated to the dashboard, and it would add a fetch to these counts.
 vi.mock('../lib/smartsalesKeySync.js', () => ({
+  removeSmartSalesKey: vi.fn(async () => ({ status: 'removed' })),
+  maskKey: (key) => (typeof key === 'string' && key.trim() ? `${key.slice(0, 4)}…${key.slice(-4)}` : null),
   installSmartSalesKeySync: vi.fn(() => ({ run: vi.fn(), stop: vi.fn() })),
 }));
 
@@ -302,12 +304,9 @@ describe('SmartSalesPage: the Progress tab', () => {
     return clerk;
   }
 
-  it('adds a Progress tab that fetches the summary with credentials and leaves the practice preview alone', async () => {
+  it('opens the on-device Progress dashboard and never calls the hosted pod by itself', async () => {
     window.Clerk = fakeClerk({ signedIn: false });
-    const fetchMock = vi.fn(async (url) => {
-      if (url === SUMMARY_URL) return jsonResponse(SUMMARY);
-      throw new Error(`unexpected fetch ${url}`);
-    });
+    const fetchMock = vi.fn(async (url) => { throw new Error(`unexpected fetch ${url}`); });
     vi.stubGlobal('fetch', fetchMock);
 
     const { SmartSalesPage } = await import('../components/SmartSalesPage.js');
@@ -315,42 +314,26 @@ describe('SmartSalesPage: the Progress tab', () => {
     document.body.appendChild(page);
     await flush();
 
-    expect(page.querySelector('#ssai-tab-dashboard')).not.toBeNull();
     expect(page.querySelector('#ssai-tab-dashboard').textContent).toBe('Progress');
-    expect(fetchMock).not.toHaveBeenCalled();
-    expect(page.querySelector('iframe')).toBeNull();
-
     page.querySelector('#ssai-tab-dashboard').click();
     await flush();
 
     expect(page.querySelector('#ssai-tab-dashboard').getAttribute('aria-selected')).toBe('true');
     expect(page.querySelector('#ssai-panel-dashboard').hidden).toBe(false);
-    expect(page.querySelector('[data-smartsales-dashboard]')).not.toBeNull();
-    expect(page.querySelector('#ssai-panel-dashboard').textContent).toContain('Your training progress');
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe(SUMMARY_URL);
-    expect(init.credentials).toBe('include');
-    expect(page.querySelector('iframe')).toBeNull();
-    expect(page.querySelector('[data-smartsales-status]').textContent).toBe('Preview — unlock SmartSales AI to practise calls');
-
-    // Coming back refreshes the figures, so a call finished in the app shows up; the practice preview is still untouched.
-    page.querySelector('#ssai-tab-academy').click();
-    page.querySelector('#ssai-tab-dashboard').click();
-    await flush();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(page.querySelector('#ssai-panel-dashboard').textContent).toContain('Your training progress');
+    // Signed out here: the sign-in card, not the hosted summary. Nothing is fetched, no hosted frame is built.
+    expect(page.querySelector('#ssai-panel-dashboard [data-smartsales-locked="dashboard"]')).not.toBeNull();
+    expect(page.querySelector('[data-smartsales-dashboard]')).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
     expect(page.querySelector('iframe')).toBeNull();
 
     page.cleanup();
   });
 
-  it('sends a replayed scenario into the practice tab with the dashboard context', async () => {
-    const exchange = `${POD}/api/host/sso/exchange?token=abc&brand=remix`;
+  it('does not fetch the hosted training summary when a subscriber opens Progress', async () => {
     window.Clerk = fakeClerk({ features: ['smartsalesai'] });
     const fetchMock = vi.fn(async (url) => {
-      if (url === '/.netlify/functions/smartsales-session') return jsonResponse({ url: exchange });
-      if (url === SUMMARY_URL) return jsonResponse(SUMMARY);
+      if (url === '/.netlify/functions/smartsales-session') throw new Error('Advanced AI must not start from the Progress tab');
+      if (url === SUMMARY_URL) throw new Error('the hosted summary must not load by itself');
       throw new Error(`unexpected fetch ${url}`);
     });
     vi.stubGlobal('fetch', fetchMock);
@@ -359,20 +342,12 @@ describe('SmartSalesPage: the Progress tab', () => {
     const page = SmartSalesPage();
     document.body.appendChild(page);
     await flush();
-    expect(page.querySelector('iframe')).not.toBeNull();
-
     page.querySelector('#ssai-tab-dashboard').click();
     await flush();
-    page.querySelector('[data-call-id="91"] [data-practice-again]').click();
-    await flush();
 
-    expect(page.querySelector('#ssai-tab-practice').getAttribute('aria-selected')).toBe('true');
-    const src = new URL(page.querySelector('iframe').src);
-    expect(src.searchParams.get('scenarioId')).toBe('42');
-    expect(src.searchParams.get('source')).toBe('dashboard');
-    // Two: the first entry, then a fresh link for the new context — a sign-in token is single-use, so replaying the old one
-    // would be refused by the pod.
-    expect(fetchMock.mock.calls.filter(([url]) => url === '/.netlify/functions/smartsales-session')).toHaveLength(2);
+    expect(page.querySelector('#ssai-panel-dashboard').hidden).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(page.querySelector('iframe')).toBeNull();
 
     page.cleanup();
   });

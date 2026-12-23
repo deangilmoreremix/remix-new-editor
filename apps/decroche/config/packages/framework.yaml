@@ -26,3 +26,8 @@ when@test:
         test: true
         session:
             storage_factory_id: session.storage.factory.mock_file
+        # Test only: the controlled provider (tests/Support/ProviderServer.php) answers over TLS with a throw-away certificate;
+        # PROVIDER_TEST_CA names it. Unset (every other run, and every other environment) nothing changes.
+        http_client:
+            default_options:
+                cafile: '%env(default::PROVIDER_TEST_CA)%'

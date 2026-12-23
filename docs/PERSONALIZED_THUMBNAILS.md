@@ -209,6 +209,9 @@ In "Find pictures", pick a picture and choose where it goes: business logo, your
 
 - **Select several layers**: drag a box on empty canvas (anything it touches is selected, turned layers by their turned outline), Shift-click to add, Ctrl or Cmd-click to toggle, Escape to clear. Locked and hidden layers are not selected by the box. This is the same selection as the ticks in Layers.
 - **Groups**: with two or more selected, Group (under the canvas) makes a named group. Clicking any member selects the whole group; dragging moves it, the corner squares scale it with its proportions (text size scales too) and the round knob turns it as one. Duplicate, Lock, Hide, Forward, Backward, To front and To back act on the whole group; Ungroup frees the layers; the name can be changed. Groups are one level: no groups inside groups.
+- **Snapping guides**: while you drag a layer or a group, its edges and middle pull onto the canvas edges and middle and onto the edges and middle of other layers, and a pink line shows what it caught. The lines are only on screen and never in the exported picture. Hold Alt while dragging to skip the pull, or switch it off with the Snap button. Snapping applies to dragging, not to resizing, turning or arrow-key nudges.
+- **Touch**: pinch with two fingers to zoom, move two fingers together to move the view, tap to select and drag with one finger to move a layer.
+- **Shortcuts** (click the canvas first so it has focus): Ctrl or Cmd with G groups, with Shift+G ungroups, with D duplicates, with A selects everything, with 0 fits the canvas, with + or − zooms, with Z undoes and with Shift+Z or Y redoes. Group changes undo and redo in one step.
 - **Move around a zoomed canvas**: Ctrl or Cmd with the wheel (or a trackpad pinch) zooms about the pointer, up to 4 times. Hold Space and drag, use the Hand button, or drag with the middle mouse button to move the view; Reset view returns to Fit.
 
 ## MP4 preview of an animated thumbnail
@@ -226,3 +229,45 @@ The Movement box lists only effects that would change your design: pulsing play 
 ## From a personalized image to a thumbnail
 
 When the Personalization Modal finishes a personalized image that has a web address, a **Design a thumbnail** button sits beside Download and Edit in Image Studio. It opens the same free thumbnail designer with that picture as the background, and shows a link to the saved thumbnail when you finish. If the picture exists only inside your browser the button is not shown. Nothing is sent to an AI model.
+
+## Fields in your own text, and My templates
+
+In the text editor under Layers, **Insert a field** puts a contact's name, business, website, location, offer or call to action into the text where your cursor is. The design keeps the field (for example `{{firstName}}`); the preview, the checks and every export (PNG, JPEG, WebP, GIF, MP4) show the value of the contact you chose in Personalize. A field with no value is left out, so a placeholder never reaches an export. Words that came with a layout are plain text, not fields.
+
+**My templates** (top of the Personalize tab) holds the designs you saved as reusable templates. Open **Save the open design as a template**, give it a name, a category (type a new one or pick an existing one), a few tags and, if you like, a movement for its GIF, then press **Save as template**. Each template shows a small picture drawn by the same renderer as your exports, its category, size, how many fields it has and whether it has motion. You can search by name, category or tag (capitals and accents are ignored), filter by category, star the ones you use most (Starred filter), make a copy, delete one (with its earlier versions), or open one to keep editing. Saving the same name again keeps the earlier version.
+
+- **Fields and pictures.** Put fields like `{{firstName}}` or `{{businessName}}` in the text with **Insert a field**. A template with a logo or a website picture holds a slot for each: for every contact their own logo and website picture go in, and a slot a contact has nothing for is left empty. One contact never gets another's picture, and a field with no value is left out, so no `{{token}}` or placeholder reaches a thumbnail. Text that names the sender (not a field) stays the same for everyone, so turn those into fields too; the save form warns when a design has no fields at all.
+- **Fitting.** Text that gets longer for a contact (a long business name) is made smaller, down to half its size, until it fits its box. A single very long word, or Chinese and Japanese text with no spaces, is broken between characters instead of running off the picture. Bulk tells you which text was made smaller.
+- **Motion.** The movement you chose becomes the GIF default when you open the template.
+- **Bulk.** Press the people icon on a template, then open **Bulk**: it says "Your template: ..." and uses the template's own size. Each contact's values, logo and website picture are used. A batch made with your own template is not kept across a reload (the built-in layouts are).
+- **Favorites follow your account.** Starred layouts (built-in and your own) are saved in this browser and, when you are signed in, in your account profile, so another device shows the same stars. The newer of the two lists wins; only template ids are stored. Signed out, they stay in this browser.
+- A picture pasted into a Bulk list that is too long for one cell (about 8,000 characters, so most real photos) is now ignored with a message instead of being cut off and drawn blank. Use an https link to it.
+
+Saved designs without template details are still listed under **Saved designs to reuse**.
+
+Not checked: Firefox and Safari. Templates are stored with your saved designs, so they follow the same limits (200 per account, 10 versions of each name).
+
+## Video Pages: the contact's details, an animated cover and the share image
+
+In the Video Pages editor, the video slot's picture field opens the designer with the page's video and title and, when you are previewing a contact ("Preview as"), that contact's name, business, website, offer and logo. Only what the contact has is filled in. Because the picture is shown to everyone who opens the page, a note under the field says whose details it opened with; a contact's own picture (set in Video Outreach) still replaces it on their personal link.
+
+The **Animated cover picture** field has "Make an animated cover". Make a GIF in the designer's "Animated GIF and email-ready picture" box, then press "Use as animated cover". The GIF is saved to your account with its first frame as a JPEG. On the page the GIF moves over the video until the video is played; the play button stays on top. With "reduce motion" the browser shows the GIF's still first frame instead. It needs an https address and is ignored otherwise.
+
+"Earlier thumbnails" under the picture field lists up to six you made for this page and field in this browser; click one to bring it back. They are not kept in your account.
+
+The page poster in the Video Pages media box has "Design a thumbnail" too. The poster is what link previews show (og:image and twitter:image) for the published page, so it opens without any contact's details. A personal link (`?c=`) always gets the page's generic preview.
+
+## The house look and portraits
+
+Fifteen of the 30 layouts (the website, presenter, brand, meeting, follow-up, onboarding, QR and profile families) share one navy background with a lime accent, so a campaign looks like one family. The presenter is a large upright portrait with a ring. Industry and offer layouts keep their own colours. A contact's brand colour still takes over the background (70% on the navy layouts, 42% on the others).
+
+## Choosing a frame from your video
+
+Open the **Video frames** tab and choose a video, or use the video the app already has. Everything runs in your browser: nothing is uploaded and no credits are used.
+
+- **Find the best frames** looks at 12 to 30 moments, throws away frames that are too dark, blurry, flat or almost the same as another, and shows up to six, each with a score and the reasons in plain words. Face checks run on your device and ask before downloading the small face model once. **Cancel** stops the search at any time.
+- **Use as background** or **Add as picture** takes the full-size frame at that moment. **First frame** and **Last frame** jump the slider to the two ends, or drag it to any moment.
+- **The design remembers the moment.** The tab shows "This design's video frame: 0:12 of intro.mp4". The frame itself is on the design either way. If the video had a web address, **Open that video** brings it back at that moment. If you chose a file from your computer, choose the same file again and the slider returns to the saved moment; a browser cannot reopen a file by its path. Choosing a video of a different length warns you.
+- Your video file is only read, never changed.
+
+Not checked: Firefox and Safari. Where a browser cannot report that a video frame is ready, the picture is drawn as soon as the browser says it has moved.

@@ -21,5 +21,9 @@ export const ENTRIES: Record<string, HelpEntry> = {
 export const CLIPS: Record<string, string> = {
   'export render': 'export-and-publish',
   'export frame rate': 'export-and-publish',
-  'export video bitrate': 'export-and-publish',
+  'export video bitrate': 'export-format-fit-bitrate',
+  'output format': 'export-format-fit-bitrate',
+  'export picture fit': 'export-format-fit-bitrate',
+  'export custom bitrate': 'export-format-fit-bitrate',
+  'export fcpxml': 'export-fcpxml',
 };

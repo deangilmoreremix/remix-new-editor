@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const projects = vi.hoisted(() => ({
   loadAvailableProject: vi.fn(),
+  peekAvailableProject: vi.fn(),
   createAvailableProject: vi.fn(),
   saveAvailableProject: vi.fn(),
 }));
@@ -10,7 +11,7 @@ vi.mock('@cinegen/lib/cloud/projects', () => projects);
 vi.mock('../../lib/editor/projectLibrary/projectStore.js', () => store);
 vi.mock('@cinegen/lib/leads/overview-deps', () => ({ OPEN_PROJECT_EVENT: 'remix:cinegen-open-project' })); // the real module drags in the whole app
 
-import { cinegenSource, openCinegenFollowup } from '@cinegen/lib/leads/followup-project';
+import { cinegenSource, openCinegenFollowup, sourceOrientation } from '@cinegen/lib/leads/followup-project';
 import { OPEN_PROJECT_EVENT } from '@cinegen/lib/leads/overview-deps';
 import { linkedProjectId } from '@cinegen/lib/leads/project-link';
 import { matchTemplateClips, rankTemplateClips } from '@cinegen/lib/leads/followup-templates';
@@ -279,5 +280,21 @@ describe('countScenes', () => {
     expect(countScenes(tl([{ id: 'a', trackId: 'tv' }, { id: 'b', trackId: 'tv' }, { id: 'c', trackId: 'ta' }]))).toBe(2);
     expect(countScenes(tl([]))).toBe(0);
     expect(countScenes(undefined)).toBe(0);
+  });
+});
+
+describe('sourceOrientation', () => {
+  const original = { id: 'row', settings: { source: 'cinegen', cinegenProjectId: 'proj-1', timelineId: 'tl-1' } } as Parameters<typeof sourceOrientation>[0];
+
+  it('reads the source timeline\'s shape without loading the project into the workspace (no cloud revision or state change)', async () => {
+    projects.peekAvailableProject.mockResolvedValue({ timelines: [{ id: 'tl-1', aspect: '9:16' }, { id: 'tl-2', aspect: '16:9' }] });
+    expect(await sourceOrientation(original)).toBe('portrait');
+    expect(projects.peekAvailableProject).toHaveBeenCalledWith('proj-1', true);
+    expect(projects.loadAvailableProject).not.toHaveBeenCalled();
+  });
+
+  it('is undefined when the timeline has no readable shape', async () => {
+    projects.peekAvailableProject.mockResolvedValue({ timelines: [{ id: 'tl-1' }] });
+    expect(await sourceOrientation(original)).toBeUndefined();
   });
 });

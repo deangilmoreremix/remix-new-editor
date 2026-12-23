@@ -109,4 +109,76 @@ final class SsoTokenTest extends TestCase
         $this->expectException(HostSsoException::class);
         $verifier->verify($this->token(), self::NOW);
     }
+
+    private function reason(callable $attempt): string
+    {
+        try {
+            $attempt();
+        } catch (HostSsoException $e) {
+            return $e->reason;
+        }
+
+        return 'accepted';
+    }
+
+    public function testEachRefusalNamesItsReason(): void
+    {
+        self::assertSame('signature', $this->reason(fn () => $this->verifier()->verify($this->token([], str_repeat('y', 48)), self::NOW)));
+        self::assertSame('audience', $this->reason(fn () => $this->verifier()->verify($this->token(['aud' => 'otherapp']), self::NOW)));
+        self::assertSame('audience', $this->reason(fn () => $this->verifier()->verify($this->token(['iss' => 'elsewhere']), self::NOW)));
+        self::assertSame('expired', $this->reason(fn () => $this->verifier()->verify($this->token(['exp' => self::NOW - 31]), self::NOW)));
+        self::assertSame('issued_at', $this->reason(fn () => $this->verifier()->verify($this->token(['iat' => self::NOW + 121]), self::NOW)));
+        self::assertSame('version', $this->reason(fn () => $this->verifier()->verify($this->token(['v' => 2]), self::NOW)));
+        self::assertSame('claims', $this->reason(fn () => $this->verifier()->verify($this->token(['jti' => '']), self::NOW)));
+        self::assertSame('claims', $this->reason(fn () => $this->verifier()->verify($this->token(['sub' => '']), self::NOW)));
+        self::assertSame('claims', $this->reason(fn () => $this->verifier()->verify($this->token(['exp' => '1800000060']), self::NOW)));
+        self::assertSame('not_configured', $this->reason(fn () => (new SsoToken('short', new ArrayAdapter()))->verify($this->token(), self::NOW)));
+    }
+
+    public function testTheThirtySecondSkewBoundaryIsInclusive(): void
+    {
+        self::assertSame('accepted', $this->reason(fn () => $this->verifier()->verify($this->token(['exp' => self::NOW - 30]), self::NOW)));
+        self::assertSame('expired', $this->reason(fn () => $this->verifier()->verify($this->token(['exp' => self::NOW - 31]), self::NOW)));
+        // An issue time up to 120 s ahead is a slow clock, not an attack.
+        self::assertSame('accepted', $this->reason(fn () => $this->verifier()->verify($this->token(['iat' => self::NOW + 120]), self::NOW)));
+    }
+
+    public function testAReplayDuringTheGraceWindowIsStillRefused(): void
+    {
+        $cache = new ArrayAdapter();
+        $token = $this->token(['jti' => 'grace', 'exp' => self::NOW - 20]);
+
+        self::assertSame('accepted', $this->reason(fn () => $this->verifier($cache)->verify($token, self::NOW)));
+        self::assertSame('replayed', $this->reason(fn () => $this->verifier($cache)->verify($token, self::NOW + 5)));
+    }
+
+    public function testMalformedTokensAreRefused(): void
+    {
+        foreach (['', 'nodot', '.sig', 'body.', 'a.b.c', str_repeat('A', 40).'.'.str_repeat('B', 43)] as $bad) {
+            self::assertNotSame('accepted', $this->reason(fn () => $this->verifier()->verify($bad, self::NOW)), json_encode($bad));
+        }
+        // A signed body that is not JSON.
+        $body = rtrim(strtr(base64_encode('not json'), '+/', '-_'), '=');
+        $signed = $body.'.'.rtrim(strtr(base64_encode(hash_hmac('sha256', $body, self::SECRET, true)), '+/', '-_'), '=');
+        self::assertSame('malformed', $this->reason(fn () => $this->verifier()->verify($signed, self::NOW)));
+    }
+
+    public function testTheTwoAudiencesCannotBeSwapped(): void
+    {
+        $handshake = $this->token();
+        $key = $this->token(['aud' => SsoToken::AUDIENCE_KEY]);
+
+        self::assertSame('audience', $this->reason(fn () => $this->verifier()->verify($key, self::NOW)), 'A key token does not sign anyone in.');
+        self::assertSame('audience', $this->reason(fn () => $this->verifier()->verify($handshake, self::NOW, SsoToken::AUDIENCE_KEY)), 'A handshake token cannot manage a key.');
+    }
+
+    public function testTheKeyTokenIsReusableUntilItExpires(): void
+    {
+        $cache = new ArrayAdapter();
+        $key = $this->token(['aud' => SsoToken::AUDIENCE_KEY, 'jti' => 'k1']);
+
+        self::assertSame('accepted', $this->reason(fn () => $this->verifier($cache)->verify($key, self::NOW, SsoToken::AUDIENCE_KEY)));
+        self::assertSame('accepted', $this->reason(fn () => $this->verifier($cache)->verify($key, self::NOW + 5, SsoToken::AUDIENCE_KEY)));
+        self::assertSame('expired', $this->reason(fn () => $this->verifier($cache)->verify($key, self::NOW + 200, SsoToken::AUDIENCE_KEY)));
+    }
 }

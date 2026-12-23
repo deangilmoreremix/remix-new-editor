@@ -1,0 +1,43 @@
+/* Interactive video layer (timed buttons, hotspots, dialogs, chapters, transcript, playlist). Colours follow the page's accent. */
+.pk-iv-layer, .pk-iv-host { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.pk-iv-layer > *, .pk-iv-layer a, .pk-iv-layer button { pointer-events: auto; }
+.pk-iv-hotspots { position: absolute; pointer-events: none !important; }
+.pk-iv-hot { position: absolute; min-width: 44px; min-height: 44px; box-sizing: border-box; border: 2px solid var(--pk-accent, #2563eb); border-radius: 10px; background: rgba(37, 99, 235, .12); display: flex; align-items: flex-end; justify-content: center; text-decoration: none; transition: background .15s ease; }
+.pk-iv-hot:hover, .pk-iv-hot:focus-visible { background: rgba(37, 99, 235, .3); outline: 3px solid #fff; outline-offset: 2px; }
+.pk-iv-hot-label { background: rgba(15, 23, 42, .88); color: #fff; font-size: 12px; line-height: 1.2; padding: 3px 8px; border-radius: 6px 6px 0 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-iv-ctas { position: absolute; left: 12px; right: 12px; bottom: 56px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; pointer-events: none; }
+.pk-iv-cta { box-shadow: 0 8px 24px rgba(0, 0, 0, .35); animation: pk-iv-in .2s ease-out; min-height: 44px; display: inline-flex; align-items: center; }
+.pk-iv-dialog, .pk-iv-end { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(8, 12, 24, .72); padding: 12px; overflow: auto; }
+.pk-iv-panel { background: var(--pk-card, #fff); color: var(--pk-text, #0f172a); border-radius: 14px; padding: 16px; width: min(100%, 460px); max-height: 100%; overflow: auto; box-sizing: border-box; animation: pk-iv-in .2s ease-out; }
+.pk-iv-h { margin: 0 0 8px; font-size: 1.05rem; }
+.pk-iv-choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.pk-iv-skip { background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; min-height: 44px; font: inherit; }
+.pk-iv-extras { display: grid; gap: 14px; margin: 12px 0; }
+.pk-iv-chapters ol, .pk-iv-playlist ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.pk-iv-chip { min-height: 44px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(100, 116, 139, .5); background: transparent; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.pk-iv-chip[aria-current="true"] { background: var(--pk-accent, #2563eb); color: var(--pk-on-accent, #fff); border-color: transparent; }
+.pk-iv-chip:focus-visible, .pk-iv-line:focus-visible, .pk-iv-transcript-box:focus-visible { outline: 3px solid var(--pk-accent, #2563eb); outline-offset: 2px; }
+.pk-iv-time { font-variant-numeric: tabular-nums; opacity: .7; margin-right: 4px; }
+.pk-iv-transcript-box { max-height: 180px; overflow: auto; display: grid; border: 1px solid rgba(100, 116, 139, .35); border-radius: 10px; }
+.pk-iv-line { background: none; border: 0; text-align: left; padding: 8px 10px; font: inherit; color: inherit; cursor: pointer; min-height: 44px; }
+.pk-iv-line.is-on { background: rgba(37, 99, 235, .15); font-weight: 600; }
+.pk-msf { display: grid; gap: 8px; }
+.pk-msf-title { margin: 0; font-size: 1.1rem; }
+.pk-msf-progress { height: 8px; border-radius: 999px; background: rgba(100, 116, 139, .3); overflow: hidden; }
+.pk-msf-bar { height: 100%; background: var(--pk-accent, #2563eb); transition: width .25s ease; }
+.pk-msf-count { margin: 0; font-size: .8rem; opacity: .75; }
+.pk-msf-legend { font-weight: 700; margin: 0 0 8px; outline: none; }
+.pk-msf-label { font-weight: 600; font-size: .9rem; }
+.pk-msf-error { color: #b91c1c; font-size: .85rem; }
+.pk-msf-status, .pk-msf-thanks { margin: 0; }
+@keyframes pk-iv-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (max-width: 520px) {
+  .pk-iv-ctas { bottom: 48px; }
+  .pk-iv-ctas .pk-iv-cta { flex: 1 1 100%; justify-content: center; }
+  .pk-iv-panel { padding: 12px; }
+  .pk-iv-chip { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pk-iv-cta, .pk-iv-panel, .pk-msf-bar, .pk-iv-hot { animation: none !important; transition: none !important; }
+}
+.pk-iv--calm .pk-iv-cta, .pk-iv--calm .pk-iv-panel { animation: none; }

@@ -1,0 +1,50 @@
+diff --git a/apps/backend/src/inngest/functions/index.ts b/apps/backend/src/inngest/functions/index.ts
+index 18f344d..970d30d 100644
+--- a/apps/backend/src/inngest/functions/index.ts
++++ b/apps/backend/src/inngest/functions/index.ts
+@@ -79,7 +79,7 @@ export interface InngestActivities {
+   templateStoreSubmissionService: TemplateStoreSubmissionService;
+ }
+ 
+-export const createFunctions = (activities: InngestActivities): InngestFunction.Any[] => [
++const createAllFunctions = (activities: InngestActivities): InngestFunction.Any[] => [
+   createAnalyticsCollection(activities.analyticsActivity, activities.inngestRunService),
+   createAnalyticsSyncOrg(activities.analyticsActivity),
+   createAnalyticsSyncIntegration(activities.analyticsActivity),
+@@ -113,3 +113,18 @@ export const createFunctions = (activities: InngestActivities): InngestFunction.
+   createCommsMatrixSyncOne(activities.commsInboundService),
+   ...createPostPublishFunctions(activities.postActivity),
+ ];
++
++// SMARTVIDEO PUBLISH GATE (carried patch, see services/postmill/patches). Postmill must never publish on its own:
++// calendar dates are planning only, and publishing happens only through the host app's explicit-approval MuAPI flow.
++// These workflows are never registered. There is deliberately no environment switch to turn them back on.
++const SMARTVIDEO_BLOCKED_FUNCTION_IDS: RegExp[] = [/^post-publish-/, /^autopost-process$/, /^missing-post-finder$/];
++
++const functionId = (fn: InngestFunction.Any): string => {
++  const anyFn = fn as any;
++  return String(anyFn.opts?.id ?? (typeof anyFn.id === 'function' ? anyFn.id() : anyFn.id) ?? '');
++};
++
++export const createFunctions = (activities: InngestActivities): InngestFunction.Any[] =>
++  createAllFunctions(activities).filter(
++    (fn) => !SMARTVIDEO_BLOCKED_FUNCTION_IDS.some((re) => re.test(functionId(fn)))
++  );
+diff --git a/apps/backend/src/providers.bootstrap.ts b/apps/backend/src/providers.bootstrap.ts
+index 9797f76..112fb24 100644
+--- a/apps/backend/src/providers.bootstrap.ts
++++ b/apps/backend/src/providers.bootstrap.ts
+@@ -31,6 +31,13 @@ export class ProvidersBootstrap implements OnModuleInit {
+         case 'comms':
+           return this._featureFlags.isEnabled('comms');
+         case 'social':
++          // SMARTVIDEO PUBLISH GATE (carried patch): no direct social provider is registered unless it is named here.
++          // Empty by default, so Postmill cannot talk to any social network on its own; publishing goes through MuAPI.
++          return (process.env.SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS ?? '')
++            .split(',')
++            .map((x) => x.trim())
++            .filter(Boolean)
++            .includes(providerId);
+         case 'storage':
+         case 'vpn':
+         case 'contentpack':

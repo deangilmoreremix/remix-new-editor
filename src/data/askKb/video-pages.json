@@ -26,7 +26,15 @@
     "Public link at /p/<slug> and an embed code.",
     "Page statistics and a contacts list (CSV import).",
     "AI copy rewrite for page sections with accept or reject.",
-    "Create from a website: reads a business website with the free quick scan (or reuses saved research) and prepares an editable draft page from only what the site publishes, with a recommended design, approvals for pictures and quotes, and checks before publishing."
+    "Create from a website: reads a business website with the free quick scan (or reuses saved research) and prepares an editable draft page from only what the site publishes, with a recommended design, approvals for pictures and quotes, and checks before publishing.",
+    "Leads tab: score from your rules (you set the points; it is not a forecast of who will buy), with the reasons shown, sort, minimum-score filter and a score column in the CSV.",
+    "Analytics tab: form abandonment (started, completed, abandoned; counts only, never what was typed) and an A/B test of the page headline and button text with views and clicks per version.",
+    "Interactive video on the published page: timed buttons with a start and end second, clickable product hotspots over the picture, timed lead forms, chapters, a clickable transcript with captions, 'choose what you want to see' jumps, an end screen and a playlist. Add and edit them in the page editor's Interactive video panel, using Use playhead to copy the time from the preview.",
+    "Multi-step form section: steps with a progress bar, Back and Next, a check on each step, questions that only appear for certain answers, and a personalised thank-you. Answers go to the same Leads list as every other page form, and qualification questions feed your lead-score rules.",
+    "Version history that follows you: each Save, Publish and autosave is also kept online (the newest 50 per page, visible only to you), and the History panel lists those 'saved online' versions together with the ones kept on 'this device'. Restoring a version loads it into the editor and is only stored when you press Save. Offline, History shows this device's versions only.",
+    "Video response request: a section that asks visitors for a short video reply (they record in the browser or choose a file, tick a consent box and send it). You review the replies in the Leads tab.",
+    "Streaming (HLS) video: a Video player block plays .m3u8 links on the published page, with a visible message if the stream cannot be played.",
+    "Design a thumbnail for the page picture, which is also the picture link previews show, and add an animated cover that moves over the video until it is played."
   ],
   "featureExplanations": [
     {
@@ -52,6 +60,36 @@
       "explanation": "+ From a website reads the business’s public pages and builds an editable draft. It adds only the sections the website supports, uses a picture only after you tick it, and shows a quote only if you confirm you have permission. It recommends designs with reasons, and lists problems to fix before you publish.",
       "whyToUse": "Start a page for a business without typing its details in.",
       "inputRequired": "The business website and a permanent https link to your video."
+    },
+    {
+      "feature": "Score from your rules",
+      "explanation": "In the Leads tab you add rules such as 'Budget is Over 5k +20', 'email is a business domain +15', 'phone provided +5' or 'asked for a quote +25'. Each lead gets the total (kept between 0 and 100) and a plain list of which rules fired.",
+      "whyToUse": "Spot the leads that match what you care about first.",
+      "inputRequired": "Rules you write; leads with form answers."
+    },
+    {
+      "feature": "A/B test and form abandonment",
+      "explanation": "In the Analytics tab, write a version B headline and/or button text and switch the test on. Each visitor keeps one version. A results table shows views and button clicks per version; it warns 'Sample too small' under 100 views per version and names a winner only after 500 views each with a gap chance rarely produces. The form card shows started, completed and abandoned counts.",
+      "whyToUse": "Learn which wording gets more clicks without guessing.",
+      "inputRequired": "A published page with traffic."
+    },
+    {
+      "feature": "Video response request",
+      "explanation": "Add the 'Video response request' section (Visitor replies in the editor). You set the prompt, the longest reply (30 to 120 seconds) and the consent wording. The visitor presses Record, previews, can record again, ticks the consent box and sends. Nothing is recorded or sent before they press the buttons.",
+      "whyToUse": "Collect a customer's own words on video, such as a testimonial, a question or a reply to your outreach video.",
+      "inputRequired": "A published page with the section on it."
+    },
+    {
+      "feature": "HLS streaming video",
+      "explanation": "Paste an https link ending in .m3u8 as the page video. Safari and iOS play it natively; other browsers load the open-source hls.js player only when needed. A failed stream shows 'This video could not be played.'",
+      "whyToUse": "Use a stream you already host instead of re-uploading it as a file.",
+      "inputRequired": "An https .m3u8 playlist link."
+    },
+    {
+      "feature": "Thumbnail designer and animated cover",
+      "explanation": "In the editor, the picture field of the video slot opens the free thumbnail designer with the page's video and title, and with the contact you are previewing. The Animated cover field saves a GIF made in the designer; it moves over the video until the video is played, and 'reduce motion' shows its still first frame. 'Earlier thumbnails' brings a previous one back.",
+      "whyToUse": "Give the page a picture that is made for the visitor, without paid image generation.",
+      "inputRequired": "A picture or GIF made in the designer (saved to your account)."
     }
   ],
   "howToUse": "1. Press the Video Pages button in the action row of a studio that has one. Or open a video in your Library and choose Create landing page. Or open My Video Pages from Library and press + New page. The #/video-pages link now just opens Library.\n\n2. Choose a video if none is attached. You can pick one from your library or a generated video, or upload one.\n\n3. Pick a page design.\n\n4. Edit the sections, add your call to action and lead form, and apply a brand if you want one.\n\n5. Optionally attach a customer to personalize the page.\n\n6. Publish, then copy the page link (/p/<slug>) or the embed code.\n\n7. Open the page statistics and contacts to see views and leads.",
@@ -115,7 +153,14 @@
   "limitations": [
     "Uploaded video files have a maximum size.",
     "Statistics depend on visitors loading the public page.",
-    "Create from a website uses the quick scan, so a business with little on its website gets a short page; sections the site does not support are left out and listed."
+    "Create from a website uses the quick scan, so a business with little on its website gets a short page; sections the site does not support are left out and listed.",
+    "Form abandonment and A/B counts need the database update that adds their event kinds; until it is applied the Analytics tab says they are not available.",
+    "The A/B test changes the page headline and button text only; on editable pages it changes the Hero headline and the video button label.",
+    "Interactive video cues, hotspots and timed forms work for the page's own video file; the personal-player (outreach) iframe and embeds do not show them. Links in cues must start with https.",
+    "Video replies: WebM or MP4 only, up to 50 MB and 120 seconds; a visitor can send a few per hour per page.",
+    "HLS streams need https links, and the stream host must allow playback from other websites (CORS) for browsers that use hls.js.",
+    "The page picture and the animated cover are shared by everyone who opens the page; a contact's own picture, set in Video Outreach, replaces them on that contact's personal link.",
+    "Earlier thumbnails are kept in the browser you made them in, not in your account."
   ],
   "limitationDetails": [
     {
@@ -135,6 +180,14 @@
         "Check the file size.",
         "Try a smaller or compressed file.",
         "Upload again."
+      ]
+    },
+    {
+      "issue": "A visitor cannot record a video reply",
+      "steps": [
+        "Camera permission may be blocked: allow it in the browser's address bar and try again.",
+        "In an in-app browser or an older browser recording may be unavailable: the visitor can choose a video file instead (WebM or MP4, up to 50 MB).",
+        "Check that the page is published and inside its go-live and expiry window."
       ]
     }
   ],
@@ -180,6 +233,30 @@
     {
       "question": "Does Create from a website publish the page?",
       "answer": "No. It creates a draft. Open it, review it, and publish when you are ready."
+    },
+    {
+      "question": "Is the lead score a prediction?",
+      "answer": "No. It is labeled 'Score from your rules': just the points you assigned to answers, with the rules that fired listed beside it."
+    },
+    {
+      "question": "Do you record what people type in the form?",
+      "answer": "Not for analytics. Abandonment only counts that a form was started and that it was completed. Field values are saved only as the lead when the form is submitted."
+    },
+    {
+      "question": "When does the A/B test name a winner?",
+      "answer": "Only when each version has at least 500 views and the click-rate gap is statistically significant (about 95%). Before that the table says no winner, and under 100 views per version it warns that the sample is too small."
+    },
+    {
+      "question": "How do I add a button or hotspot that appears at a moment in the video?",
+      "answer": "Open the page editor, open Page settings, and use the Interactive video panel. Play the preview, pause where you want the cue, press Use playhead, then fill in the text and an https link. Cues only play on the published page."
+    },
+    {
+      "question": "Where do video replies go and who can see them?",
+      "answer": "They are saved privately and appear under Video replies in the page's Leads tab. Only you can play, download, archive or delete them. A play or download link works for about 2 minutes. Deleting a reply also deletes its video file. A reply can add points through the scoring rule 'Sent a video reply'."
+    },
+    {
+      "question": "Can I use an animated GIF as the video's picture?",
+      "answer": "Yes. Use the Animated cover field: Make an animated cover opens the designer, and Use as animated cover saves the GIF to your account. It moves until the video is played. For link previews, set a still thumbnail as the page picture."
     }
   ],
   "glossary": {
@@ -229,7 +306,16 @@
     "src/lib/landingPages/businessPage.js",
     "src/lib/landingPages/businessPageModal.js",
     "src/lib/landingPages/templateMatch.js",
-    "src/lib/landingPages/pageChecks.js"
+    "src/lib/landingPages/pageChecks.js",
+    "src/lib/landingPages/leadScoring.js",
+    "src/lib/landingPages/formFunnel.js",
+    "src/lib/landingPages/pageAbTest.js",
+    "src/components/landingPages/leadsPanel.js",
+    "src/components/landingPages/funnelAbPanel.js",
+    "src/lib/landingPages/editor/hlsSource.js",
+    "src/lib/landingPages/editor/ImageField.jsx",
+    "src/lib/landingPages/editor/components.jsx",
+    "src/components/thumbnail-free/designerDialog.js"
   ],
   "verification": {
     "status": "code-review",

@@ -156,34 +156,179 @@ export const PATCHES = [
     # the Content-Security-Policy of every response and drops X-Frame-Options.
     smartsales_frame_ancestors: 'https://smartvid.app https://www.smartvid.app'
     # Fallbacks for env vars the host layer reads; they can be set for real in the environment (Beam secrets).
-    smartsales_sso_secret: ''
-    smartsales_openai_key_encryption_key: ''`,
+    smartsales_sso_secret: ''`,
     why: 'a configurable framing allow-list',
   },
   {
-    id: 'services-byok-decorator',
-    file: 'config/services.yaml',
-    // After the App\: prototype: a prototype definition registered later replaces an earlier one with the same id, which would
-    // silently drop `decorates` and the '@.inner' argument (the decorator would become a plain service and BYOK would never run).
-    find: `            - '../src/Kernel.php'
-`,
-    replace: `            - '../src/Kernel.php'
-
-    # The AI platform's HTTP client (config/packages/ai.yaml): when the request's tenant saved its own OpenAI key, that key
-    # replaces the platform key for this request only. Nothing global is mutated, and a failing customer key is the
-    # customer's own failure — it never silently falls back to the platform key.
-    App\\Host\\ByokHttpClient:
-        decorates: ai.http_client
-        arguments: ['@.inner']
-`,
-    why: 'per-tenant BYOK without touching the AI layer',
+    id: 'access-test-framing',
+    file: 'tests/Functional/AccessTest.php',
+    find: `        self::assertResponseHeaderSame('X-Frame-Options', 'DENY');
+        self::assertResponseHeaderSame('X-Content-Type-Options', 'nosniff');
+        self::assertResponseHeaderSame('Referrer-Policy', 'same-origin');
+        self::assertStringContainsString("frame-ancestors 'none'", (string) $this->client->getResponse()->headers->get('Content-Security-Policy'));`,
+    replace: `        // SmartSales AI host layer (HostRequestListener): framed by the SmartVideo origins only, instead of by nobody.
+        self::assertResponseNotHasHeader('X-Frame-Options');
+        self::assertResponseHeaderSame('X-Content-Type-Options', 'nosniff');
+        self::assertResponseHeaderSame('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $csp = (string) $this->client->getResponse()->headers->get('Content-Security-Policy');
+        self::assertStringNotContainsString("frame-ancestors 'none'", $csp);
+        self::assertStringContainsString("frame-ancestors 'self' https://smartvid.app https://www.smartvid.app", $csp);`,
+    why: 'the upstream test pins "never framed"; the hosted app is framed by the SmartVideo shell (and by it alone)',
+  },
+  // ---- Product name: every page a customer sees says SmartSales AI, not the upstream name. Only text that is shown to people is
+  // rewritten (templates, interface translations). The agents' prompts, the MCP server's name and the licence notices keep
+  // the upstream name on purpose (prompts are pinned byte for byte; the AGPL source link stays in the footer). `pattern` patches
+  // rewrite every match and fail closed when the count drifts, so an upstream change cannot slip past unseen.
+  {
+    id: 'brand-name-sidebar',
+    file: 'templates/components/Brand.html.twig',
+    pattern: /<span>Décroche/g,
+    expect: 1,
+    replace: '<span>SmartSales AI',
+    why: 'the sidebar mark on every signed-in page',
+  },
+  {
+    id: 'brand-name-layout',
+    file: 'templates/base.html.twig',
+    pattern: /Décroche/g,
+    expect: 5,
+    replace: 'SmartSales AI',
+    why: 'browser tab title, application name, home-screen title and social card name',
+  },
+  {
+    id: 'brand-name-waiting',
+    file: 'templates/onboarding/waiting.html.twig',
+    pattern: /'Décroche'/g,
+    expect: 1,
+    replace: "'SmartSales AI'",
+    why: 'the analysis-in-progress page falls back to the product name',
+  },
+  {
+    id: 'brand-name-messages-en',
+    file: 'translations/messages.en.yaml',
+    pattern: /(?<=^[^#\n]*)\bDécroche\b/gm,
+    expect: 9,
+    replace: 'SmartSales AI',
+    why: 'every English interface string (comments keep the upstream name)',
+  },
+  {
+    id: 'brand-name-messages-fr',
+    file: 'translations/messages.fr.yaml',
+    pattern: /(?<=^[^#\n]*)\bDécroche\b/gm,
+    expect: 9,
+    replace: 'SmartSales AI',
+    why: 'every French interface string (the verb "Décrocher" is untouched)',
+  },
+  {
+    id: 'brand-theme-color',
+    file: 'templates/base.html.twig',
+    pattern: /(<meta name="theme-color" content=")#(?:f6f5f1|14161b)/g,
+    expect: 2,
+    replace: '$1#050505',
+    why: "the browser toolbar colour follows this app's dark surfaces in both colour schemes",
   },
   {
     id: 'theme-stylesheet',
     file: 'assets/app.js',
     find: "import './styles/app.css';",
     replace: "import './styles/app.css';\nimport './styles/host-theme.css';",
-    why: 'load the SmartVideo palette (dark surfaces, lime accent) after the upstream design system',
+    why: "load this app's own palette (dark surfaces, accent colour) after the upstream design system; the README layout and fonts are kept",
+  },
+  {
+    id: 'team-hosted-invite-button',
+    file: 'templates/team/board.html.twig',
+    find: `    <div class="page-actions"><a class="btn primary" href="#invitations"><twig:Icon name="plus" />{{ 'team.invite'|trans }}</a></div>`,
+    replace: `    {% if not smartsales_hosted() %}<div class="page-actions"><a class="btn primary" href="#invitations"><twig:Icon name="plus" />{{ 'team.invite'|trans }}</a></div>{% endif %}`,
+    why: 'a hosted customer has no /join page, so the Invite shortcut would lead to a form that makes dead links',
+  },
+  {
+    id: 'team-hosted-invitations',
+    file: 'templates/team/board.html.twig',
+    find: `        {% if invitations %}<div class="stack">{{ include('team/_invitations.html.twig') }}</div>{% endif %}
+        {{ form_start(inviteForm, {attr: {class: 'form' ~ (invitations ? ' mt-l' : '')}}) }}
+            {{ form_rest(inviteForm) }}
+            <div class="form-actions"><button class="btn">{{ 'team.create_links'|trans }}</button></div>
+        {{ form_end(inviteForm) }}`,
+    replace: `        {% if smartsales_hosted() %}
+            <p class="muted">{{ 'team.hosted_invites'|trans }}</p>
+        {% else %}
+        {% if invitations %}<div class="stack">{{ include('team/_invitations.html.twig') }}</div>{% endif %}
+        {{ form_start(inviteForm, {attr: {class: 'form' ~ (invitations ? ' mt-l' : '')}}) }}
+            {{ form_rest(inviteForm) }}
+            <div class="form-actions"><button class="btn">{{ 'team.create_links'|trans }}</button></div>
+        {{ form_end(inviteForm) }}
+        {% endif %}`,
+    why: 'on a hosted instance /join is closed (one sign-in, the SmartVideo account), so say how people get in instead of offering links that fail',
+  },
+  {
+    id: 'team-hosted-invites-text-en',
+    file: 'translations/messages.en.yaml',
+    find: `    create_links: 'Create the links'`,
+    replace: `    create_links: 'Create the links'
+    hosted_invites: 'There are no invitation links here: everyone signs in with their own SmartVideo account, and each account has its own SmartSales AI workspace.'`,
+    why: 'the note shown in place of the invitation form on a hosted instance',
+  },
+  {
+    id: 'team-hosted-invites-text-fr',
+    file: 'translations/messages.fr.yaml',
+    find: `    create_links: 'Créer les liens'`,
+    replace: `    create_links: 'Créer les liens'
+    hosted_invites: 'Il n''y a pas de lien d''invitation ici : chacun se connecte avec son propre compte SmartVideo, et chaque compte a son propre espace SmartSales AI.'`,
+    why: 'the note shown in place of the invitation form on a hosted instance',
+  },
+  {
+    id: 'table-wrap-focusable-members',
+    file: 'templates/team/board.html.twig',
+    find: `<h2 id="members-title" class="visually-hidden">{{ 'team.members'|trans }}</h2>
+    <div class="table-wrap"><table>`,
+    replace: `<h2 id="members-title" class="visually-hidden">{{ 'team.members'|trans }}</h2>
+    <div class="table-wrap" role="region" aria-labelledby="members-title" tabindex="0"><table>`,
+    why: 'on a phone the table scrolls sideways inside its wrapper; a keyboard user needs to be able to focus it to scroll',
+  },
+  {
+    id: 'table-wrap-focusable-team-situations',
+    file: 'templates/team/board.html.twig',
+    find: `        {% if board.situations %}
+            <div class="table-wrap"><table>`,
+    replace: `        {% if board.situations %}
+            <div class="table-wrap" role="region" aria-labelledby="by-situation-title" tabindex="0"><table>`,
+    why: 'a scrolling table wrapper must be reachable by keyboard',
+  },
+  {
+    id: 'table-wrap-focusable-progress-situations',
+    file: 'templates/progress/_stats.html.twig',
+    find: `<h2 id="by-situation-title">{{ 'progress.by_situation'|trans }}</h2></div>
+        <div class="table-wrap"><table>`,
+    replace: `<h2 id="by-situation-title">{{ 'progress.by_situation'|trans }}</h2></div>
+        <div class="table-wrap" role="region" aria-labelledby="by-situation-title" tabindex="0"><table>`,
+    why: 'a scrolling table wrapper must be reachable by keyboard',
+  },
+  {
+    id: 'call-typed-line-open',
+    file: 'assets/controllers/call_controller.js',
+    find: `        if (!this.Recognition) {
+            this.showKeypad(true);
+            this.hintTarget.textContent = this.label('no_recognition');
+        }`,
+    replace: `        // SmartSales AI: the typed line is open from the first second, as on the upstream screens: the seller can speak or type,
+        // and where the browser's speech recognition is missing or blocked (a frame without the microphone, Firefox) there is
+        // always a way to answer. Not focused, so a phone's keyboard does not cover the call; the Keypad key still closes it.
+        this.keypadTarget.hidden = false;
+        this.toggleKey('keypad', true);
+        if (!this.Recognition) {
+            this.showKeypad(true);
+            this.hintTarget.textContent = this.label('no_recognition');
+        }`,
+    why: 'the upstream call screen shows the typed-line box; with speech recognition available it stayed hidden behind the Keypad key, so a customer saw no way to type',
+  },
+  {
+    id: 'call-captions-default-on',
+    file: 'assets/controllers/call_controller.js',
+    find: `        this.subs = pref('subs', '0') === '1';`,
+    replace: `        // SmartSales AI: captions start on, so the customer's words are in the box as they are spoken (upstream: off, and only
+        // shown with Sound off). A seller's own choice, saved by the Captions key, still wins: only the default changes.
+        this.subs = pref('subs', '1') === '1';`,
+    why: 'someone who types their answers needs to read the customer\'s reply; the transcript box stayed empty while the reply was spoken',
   },
   {
     id: 'onboarding-hosted-lock',
@@ -201,6 +346,41 @@ export const PATCHES = [
 
         $data = new AccountData();`,
     why: 'no public manager registration on a hosted instance',
+  },
+  {
+    id: 'situation-drawer-library-sectors',
+    file: 'src/Scenario/SituationDrawer.php',
+    find: `        $sectors = $company->sectors ?: ['business services'];`,
+    replace: `        // Hosted SmartSales AI: until the customer's own offer sheet names client sectors, scenarios are dressed in the practice library's
+        // 25 industries (App\\Host\\SmartSalesLibrary), not in "business services".
+        $sectors = $company->sectors ?: ('1' === getenv('SMARTSALES_HOSTED') ? \\App\\Host\\SmartSalesLibrary::sectors() : ['business services']);`,
+    why: 'the hosted scenario writer uses the studio library industries as its default client sectors',
+  },
+  {
+    id: 'onboarding-no-example-company',
+    file: 'src/Controller/OnboardingController.php',
+    find: `            // The example company: no analysis, its offer, situations and library are loaded at once.
+            if ('example' === $request->request->getString('action')) {`,
+    replace: `            // The example company: no analysis, its offer, situations and library are loaded at once.
+            // Hosted SmartSales AI: a customer's workspace is built from their own business. The example company (a made-up business
+            // and its library, which upstream adds without an author) is never loaded, even by a hand-made request.
+            if ('example' === $request->request->getString('action') && '1' !== getenv('SMARTSALES_HOSTED')) {`,
+    why: 'no demo content in a customer workspace: the example company is a standalone-install feature',
+  },
+  {
+    id: 'onboarding-hide-example-panel',
+    file: 'templates/onboarding/company.html.twig',
+    find: `    <div class="panel tinted row between">
+        <div class="grow"><p class="list-title">{{ 'onboarding.company.example_title'|trans }}</p><p class="small muted">{{ 'onboarding.company.example'|trans }}</p></div>
+        <button class="btn" name="action" value="example" formnovalidate>{{ 'onboarding.company.example_button'|trans }}</button>
+    </div>`,
+    replace: `    {% if not smartsales_hosted() %}
+    <div class="panel tinted row between">
+        <div class="grow"><p class="list-title">{{ 'onboarding.company.example_title'|trans }}</p><p class="small muted">{{ 'onboarding.company.example'|trans }}</p></div>
+        <button class="btn" name="action" value="example" formnovalidate>{{ 'onboarding.company.example_button'|trans }}</button>
+    </div>
+    {% endif %}`,
+    why: 'no "Load the example" button in a customer workspace',
   },
   {
     id: 'doctrine-host-mapping',
@@ -238,7 +418,7 @@ export const PATCHES = [
         // member), the practice route is the handshake's immediate redirect (it refuses to write a call before onboarding
         // itself), the re-auth bridge and the health probe answer without a session, and the dashboard/key endpoints answer
         // for a signed-in customer — access_control still decides who may call them.
-        'host_sso_exchange', 'host_reauth', 'host_health', 'host_training_summary',
+        'host_sso_exchange', 'host_reauth', 'host_logout', 'host_health', 'host_training_summary',
         'host_key_status', 'host_key_save', 'host_key_delete', 'host_practice_start',
     ];`,
     why: 'the onboarding guard must not intercept the sign-in handshake, the health probe or the host JSON endpoints',
@@ -805,6 +985,59 @@ export const PATCHES = [
     why: 'a demo manager created under a tenant context gets that tenant',
   },
   {
+    id: 'services-database-middleware',
+    file: 'config/services.yaml',
+    find: `    Doctrine\\DBAL\\Driver\\AbstractSQLiteDriver\\Middleware\\EnableForeignKeys:
+        tags: [doctrine.middleware]`,
+    replace: `    # SmartSales AI: upstream registers the SQLite-only EnableForeignKeys, which sends PRAGMA to every driver and so breaks
+    # PostgreSQL. This middleware does the same on SQLite, and on PostgreSQL sets the schema and the Row-Level-Security session.
+    App\\Host\\Database\\PlatformMiddleware:
+        tags: [doctrine.middleware]`,
+    why: 'the foreign-keys middleware must not run PRAGMA on PostgreSQL; PostgreSQL gets its schema and RLS session instead',
+  },
+  {
+    id: 'instance-reset-tenant-scope',
+    file: 'src/Company/InstanceReset.php',
+    find: `    public function reset(): void
+    {
+        $connection = $this->em->getConnection();`,
+    replace: `    public function reset(): void
+    {
+        // SmartSales AI: on a hosted instance "everything goes" must mean THIS customer's workspace, never the other tenants'
+        // (the loop below empties every table). With a tenant in context that tenant is erased; on PostgreSQL the PRAGMA below
+        // does not exist. Otherwise (SQLite, no tenant) the upstream code runs unchanged.
+        if (\\App\\Host\\InstanceResetScope::handled($this->em)) {
+            return;
+        }
+        $connection = $this->em->getConnection();`,
+    why: 'the settings "reset" must not wipe other tenants, and must not run SQLite PRAGMAs on PostgreSQL',
+  },
+  {
+    id: 'test-functional-foreign-keys',
+    file: 'tests/Functional/FunctionalTestCase.php',
+    find: `        $em->getConnection()->executeStatement('PRAGMA foreign_keys = OFF');
+        $schema->dropSchema($metadata);
+        $schema->createSchema($metadata);
+        $em->getConnection()->executeStatement('PRAGMA foreign_keys = ON');`,
+    replace: `        // SmartSales AI: the PRAGMA only exists on SQLite (the suite also runs against PostgreSQL, see host/pg-test.sh).
+        \\App\\Host\\Database\\DatabasePlatform::foreignKeys($em->getConnection(), false);
+        $schema->dropSchema($metadata);
+        $schema->createSchema($metadata);
+        \\App\\Host\\Database\\DatabasePlatform::foreignKeys($em->getConnection(), true);`,
+    why: 'the functional suite can run on PostgreSQL: PRAGMA foreign_keys is SQLite-only',
+  },
+  {
+    id: 'test-command-foreign-keys',
+    file: 'tests/Functional/CommandTest.php',
+    find: `        $em->getConnection()->executeStatement('PRAGMA foreign_keys = OFF');
+        new SchemaTool($em)->dropDatabase();
+        $em->getConnection()->executeStatement('PRAGMA foreign_keys = ON');`,
+    replace: `        \\App\\Host\\Database\\DatabasePlatform::foreignKeys($em->getConnection(), false);
+        new SchemaTool($em)->dropDatabase();
+        \\App\\Host\\Database\\DatabasePlatform::foreignKeys($em->getConnection(), true);`,
+    why: 'the install test can run on PostgreSQL: PRAGMA foreign_keys is SQLite-only',
+  },
+  {
     id: 'invitation-import-tenant',
     file: 'src/Entity/Invitation.php',
     find: 'use App\\Enum\\MemberRole;',
@@ -934,7 +1167,7 @@ export function plan({ target = APP } = {}) {
   for (const rel of files) {
     const to = join(target, rel);
     const from = join(OVERLAY, rel);
-    if (!existsSync(to) || readFileSync(to, 'utf8') !== readFileSync(from, 'utf8')) {
+    if (!existsSync(to) || !readFileSync(to).equals(readFileSync(from))) {
       copies.push({ from, to, rel });
     }
   }
@@ -946,6 +1179,13 @@ export function plan({ target = APP } = {}) {
       continue;
     }
     const text = readFileSync(path, 'utf8');
+    if (patch.pattern) {
+      const hits = (text.match(patch.pattern) || []).length;
+      if (hits === 0) patches.push({ ...patch, state: 'applied' });
+      else if (hits !== patch.expect) errors.push(`${patch.id}: ${hits} matches in ${patch.file}, expected ${patch.expect} — upstream changed; update host/apply.mjs`);
+      else patches.push({ ...patch, state: 'pending', path });
+      continue;
+    }
     if (text.includes(patch.replace)) {
       patches.push({ ...patch, state: 'applied' });
       continue;
@@ -977,7 +1217,7 @@ export function apply({ target = APP } = {}) {
   for (const patch of result.patches) {
     if (patch.state !== 'pending') continue;
     const text = readFileSync(patch.path, 'utf8');
-    writeFileSync(patch.path, text.replace(patch.find, patch.replace));
+    writeFileSync(patch.path, patch.pattern ? text.replace(patch.pattern, patch.replace) : text.replace(patch.find, patch.replace));
   }
 
   return plan({ target });

@@ -254,7 +254,7 @@
         "name": "Campaign Studio",
         "route": "campaign",
         "shortDescription": "Pick a goal, get 4 on-brand concepts and creatives for up to 8 platforms.",
-        "features": 10,
+        "features": 12,
         "thumbnail": "/guides/campaign-studio/overview.webp"
       },
       {
@@ -301,7 +301,7 @@
         "name": "Lead Finder",
         "route": "leadfinder",
         "shortDescription": "Search local businesses by niche and location and save them as leads.",
-        "features": 18,
+        "features": 22,
         "thumbnail": "/guides/lead-finder/overview.webp"
       },
       {
@@ -317,7 +317,7 @@
         "name": "Personalizer",
         "route": "personalizer",
         "shortDescription": "Make a video for each business in four guided steps, with help on every control.",
-        "features": 20,
+        "features": 23,
         "thumbnail": "/guides/personalizer/overview.webp"
       },
       {
@@ -353,6 +353,38 @@
         "thumbnail": "/guides/smartagentsdr/overview.webp"
       },
       {
+        "slug": "smartchat",
+        "name": "SmartChat",
+        "route": "smartchat",
+        "shortDescription": "Edit a video by chatting with an AI agent, with a full timeline editor beside it.",
+        "features": 7,
+        "thumbnail": "/guides/smartchat/overview.webp"
+      },
+      {
+        "slug": "smartreports",
+        "name": "SmartReports",
+        "route": "smartreports",
+        "shortDescription": "Audit a local business and export the report.",
+        "features": 11,
+        "thumbnail": "/thumbnails/pages/placeholder.webp"
+      },
+      {
+        "slug": "smartsales",
+        "name": "SmartSales AI",
+        "route": "smartsales",
+        "shortDescription": "Rehearse sales calls against an AI buyer, learn in the Academy and track your scores.",
+        "features": 11,
+        "thumbnail": "/guides/smartsales/overview.webp"
+      },
+      {
+        "slug": "smartsocial",
+        "name": "SmartSocial",
+        "route": "social",
+        "shortDescription": "Plan, create, approve and publish social content in one workspace that signs you in with your SmartVideo account.",
+        "features": 5,
+        "thumbnail": "/guides/smartsocial/overview.webp"
+      },
+      {
         "slug": "smartwarmupai",
         "name": "SmartWarmupAI",
         "route": "smartwarmupai",
@@ -373,7 +405,7 @@
         "name": "Video Outreach",
         "route": "outreach",
         "shortDescription": "Record once, greet every contact by name in your own voice, and add a booking button.",
-        "features": 66,
+        "features": 78,
         "thumbnail": "/guides/video-outreach/overview.webp"
       },
       {
@@ -381,7 +413,7 @@
         "name": "Video Pages",
         "route": "video-pages",
         "shortDescription": "Turn any video into a branded landing page with a CTA, lead form and analytics.",
-        "features": 4,
+        "features": 9,
         "thumbnail": "/guides/video-pages/overview.webp"
       },
       {

@@ -7,6 +7,8 @@
  * get. Everything here is pure so it can be unit tested.
  */
 
+import { sanitizeAbTest } from './pageAbTest.js';
+import { sanitizeInteractive } from './interactive/cues.js';
 import { SITE_TEMPLATES } from './siteTemplates.js';
 import { ICON_KEYS } from './siteIcons.js';
 import { EDITABLE_TEMPLATES } from './editor/designs.js';
@@ -550,9 +552,12 @@ export function sanitizeEditorData(input) {
   if (!input || typeof input !== 'object' || !Array.isArray(input.content)) return null;
   try {
     const plain = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+    // Interactive-video cues are allow-listed field by field (https links, clipped text); a page without cues keeps no `interactive` key.
+    const props = { ...plain(input.root?.props) };
+    if ('interactive' in props) { const cues = sanitizeInteractive(props.interactive); if (cues) props.interactive = cues; else delete props.interactive; }
     const json = JSON.stringify({
       content: input.content.filter((c) => c && typeof c.type === 'string').slice(0, 60),
-      root: { props: plain(input.root?.props) },
+      root: { props },
       zones: plain(input.zones),
     });
     if (json.length > 150000) return null;
@@ -626,6 +631,7 @@ export function sanitizeConfig(input) {
     brand: { name: clip(brand.name, 60), tagline: clip(brand.tagline, 100) },
     badge: clip(c.badge, 100),
     headline: clip(c.headline, 200),
+    abTest: sanitizeAbTest(c.abTest),
     subhead: clip(c.subhead, 300),
     cta: {
       label: clip(cta.label, 60),
@@ -675,6 +681,7 @@ export function sanitizeConfig(input) {
     footer: { text: clip(footer.text, 160), optOutUrl: safeUrl(footer.optOutUrl) },
     consent: { notice: clip(c.consent?.notice, 300) },
     autoplay: !!c.autoplay,
+    ...(sanitizeInteractive(c.interactive) ? { interactive: sanitizeInteractive(c.interactive) } : {}),
     ...(t.site || c.site ? { site: sanitizeSite(c.site) } : {}),
     ...(t.editable || c.editor ? { editor: sanitizeEditorData(c.editor) || (t.editable ? JSON.parse(JSON.stringify(t.editorData)) : null) } : {}),
   };

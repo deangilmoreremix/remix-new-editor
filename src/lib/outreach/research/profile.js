@@ -81,7 +81,7 @@ export function sourced(value, { sourceUrl, method, discoveredAt, confidence, in
 export const emptyProfile = (website = '') => ({
   schemaVersion: PROFILE_SCHEMA, website: safeUrl(website) || '', businessName: null, locations: [], contacts: [],
   brand: { logos: [], colors: [], fonts: [], messaging: [] }, products: [], services: [], offers: [], testimonials: [], videos: [],
-  faqs: [], jobs: [], menuItems: [], listings: [], credentials: [],
+  faqs: [], events: [], rating: null, jobs: [], menuItems: [], listings: [], credentials: [],
   pages: [], assets: [], coverage: { visited: [], skipped: [], incomplete: true, known: false },
 });
 
@@ -158,7 +158,17 @@ export function normalizeBeam(resp, { website = '', now = new Date().toISOString
   p.testimonials = keep((bp.testimonials || []).map((t) => (!cleanText(t?.text, 400) ? null : m({ quote: cleanText(t.text, 400), attribution: cleanText(t.author, 80) || undefined, permission: 'unknown' }, t.source_url, undefined, t.confidence))));
   p.videos = keep((bp.videos || []).map((u) => (safeUrl(u) ? m({ url: safeUrl(u) }, u) : null)));
   // Read from a page's own structured data only (the worker never infers these). Each keeps the page it came from.
-  p.faqs = keep((bp.faqs || []).map((f) => (!cleanText(f?.question, 200) ? null : m({ question: cleanText(f.question, 200), answer: cleanText(f.answer, 400) || undefined }, f.source_url))));
+  p.faqs = keep((bp.faqs || []).slice(0, 30).map((f) => (!cleanText(f?.question, 200) ? null : m({ question: cleanText(f.question, 200), answer: cleanText(f.answer, 400) || undefined }, f.source_url, f.method, f.confidence))));
+  // Events and the site's own published rating. Dates are kept as the page wrote them (never parsed or shifted); a rating is only ever a value
+  // the page published, so it is dropped unless it is a finite number inside its stated scale and comes with a source page.
+  p.events = keep((bp.events || []).slice(0, 20).map((e) => (!cleanText(e?.name, 160) || !safeUrl(e.source_url ?? e.sourceUrl) ? null : m({
+    name: cleanText(e.name, 160), startDate: cleanText(e.start_date ?? e.startDate, 60) || undefined, endDate: cleanText(e.end_date ?? e.endDate, 60) || undefined,
+    place: cleanText(e.location, 160) || undefined, url: safeUrl(e.url) || undefined }, e.source_url ?? e.sourceUrl, e.method, e.confidence))));
+  const rs = bp.rating_summary ?? bp.ratingSummary;
+  const rv = Number(rs?.value); const rb = rs?.best == null ? null : Number(rs.best); const rc = rs?.count == null ? null : Number(rs.count);
+  if (rs && safeUrl(rs.source_url ?? rs.sourceUrl) && Number.isFinite(rv) && rv > 0 && (rb === null || (Number.isFinite(rb) && rb > 0 && rv <= rb))) {
+    p.rating = m({ value: rv, ...(rb !== null ? { best: rb } : {}), ...(Number.isFinite(rc) && rc >= 0 ? { count: Math.floor(rc) } : {}) }, rs.source_url ?? rs.sourceUrl, rs.method);
+  }
   p.jobs = keep((bp.jobs || []).map((j) => (!cleanText(j?.title, 160) ? null : m({ title: cleanText(j.title, 160), posted: cleanText(j.posted, 40) || undefined }, j.source_url))));
   p.menuItems = keep((bp.menu_items || []).map(offering));
   p.listings = keep((bp.listings || []).map(offering));
@@ -189,7 +199,8 @@ export function mergeProfiles(a, b) {
   if (!a) return b; if (!b) return a;
   const out = emptyProfile(a.website || b.website);
   out.businessName = a.businessName || b.businessName;
-  for (const k of ['locations', 'contacts', 'products', 'services', 'offers', 'testimonials', 'videos', 'pages', 'faqs', 'jobs', 'menuItems', 'listings', 'credentials']) out[k] = union(a[k], b[k]);
+  out.rating = a.rating || b.rating || null;
+  for (const k of ['locations', 'contacts', 'products', 'services', 'offers', 'testimonials', 'videos', 'pages', 'faqs', 'events', 'jobs', 'menuItems', 'listings', 'credentials']) out[k] = union(a[k], b[k]);
   for (const k of ['logos', 'colors', 'fonts', 'messaging']) out.brand[k] = union(a.brand?.[k], b.brand?.[k]);
   out.assets = [...(a.assets || []), ...(b.assets || []).filter((y) => !(a.assets || []).some((x) => x.url === y.url))];
   const ca = a.coverage || {}; const cb = b.coverage || {};
@@ -205,7 +216,7 @@ export function validateProfile(p) {
   if (!p || typeof p !== 'object') return ['not an object'];
   if (p.schemaVersion !== PROFILE_SCHEMA) errs.push(`schemaVersion must be ${PROFILE_SCHEMA}`);
   if (p.website && !safeUrl(p.website)) errs.push('website is not a safe address');
-  const facts = [p.businessName, ...(p.locations || []), ...(p.contacts || []), ...(p.products || []), ...(p.services || []), ...(p.offers || []), ...(p.testimonials || []), ...(p.videos || []), ...(p.faqs || []), ...(p.jobs || []), ...(p.menuItems || []), ...(p.listings || []), ...(p.credentials || []),
+  const facts = [p.businessName, ...(p.locations || []), ...(p.contacts || []), ...(p.products || []), ...(p.services || []), ...(p.offers || []), ...(p.testimonials || []), ...(p.videos || []), ...(p.faqs || []), ...(p.events || []), p.rating, ...(p.jobs || []), ...(p.menuItems || []), ...(p.listings || []), ...(p.credentials || []),
     ...(p.pages || []), ...(p.brand?.logos || []), ...(p.brand?.colors || []), ...(p.brand?.fonts || []), ...(p.brand?.messaging || [])].filter(Boolean);
   facts.forEach((f, i) => { if (!f.sourceUrl || !safeUrl(f.sourceUrl)) errs.push(`fact ${i} has no safe sourceUrl`); if (!f.method) errs.push(`fact ${i} has no method`); if (!f.discoveredAt) errs.push(`fact ${i} has no discoveredAt`); });
   (p.assets || []).forEach((a, i) => { if (!safeUrl(a.url)) errs.push(`asset ${i} has an unsafe url`); });

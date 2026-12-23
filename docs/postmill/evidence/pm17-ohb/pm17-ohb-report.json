@@ -1,0 +1,709 @@
+{
+ "task": "PM-17 for OpenHiggsBolt: ten personalized MP4s through the original patched Postmill Bulk Create dialog",
+ "verdict": "MET for the OpenHiggsBolt host engine with the documented local/fake pieces (see README); not verified against live MuAPI/Clerk/Supabase/storage",
+ "startedAt": "2026-12-16T07:14:41.272Z",
+ "finishedAt": "2026-12-16T07:17:58.066Z",
+ "versions": {
+  "node_postmill": "24.22.3",
+  "node_repo": "22.23.5",
+  "pnpm": "10.34.4",
+  "playwright": "1.63.0",
+  "chromium": "158.0.8127.88 headless",
+  "postgres": "16.15 + pgvector",
+  "redis": "7.0.15",
+  "ffmpeg": "6.1.1",
+  "postmill": "21505377e1fdb4560b26856d86c9ab19465953c4 (v1.6.0, Next 16.4.2)"
+ },
+ "counts": {
+  "mp4_16x9": 10,
+  "mp4_9x16": 2,
+  "mp4_edited_rerender": 1,
+  "distinct_sha256_16x9": 10,
+  "distinct_sha256_all": 13,
+  "all_h264_aac": true,
+  "all_decode_clean": true,
+  "total_bytes": 24629311,
+  "renders_total": 14,
+  "cache_hits": 9,
+  "failed_renders": 1,
+  "paid_requests_page_fetch": 0,
+  "paid_requests_server_logged": 0,
+  "paid_requests_network_level": 0,
+  "network_requests_in_context": 1606,
+  "store_after_browser_restart": 12,
+  "store_outputs_total": 12
+ },
+ "scenarios": {
+  "cancel": {
+   "requestedAtRendered": {
+    "rendered": 3,
+    "failed": 0,
+    "waiting": 7
+   },
+   "afterCancel": {
+    "rendered": 3,
+    "failed": 0,
+    "waiting": 0
+   },
+   "rowStates": [
+    "#1 Bright Smile Dental Open video",
+    "#2 Harbor Coffee Roasters Open video",
+    "#3 Summit Roofing Co Open video",
+    "#4 Green Leaf Landscaping Cancelled",
+    "#5 Pixel Perfect Print Cancelled",
+    "#6 Maple Street Bakery Cancelled",
+    "#7 Northwind Plumbing Cancelled",
+    "#8 Lotus Yoga Studio Cancelled",
+    "#9 Ironclad Auto Repair Cancelled",
+    "#10 Sunrise Realty Group Cancelled"
+   ],
+   "timeline": [
+    {
+     "ms": 32023,
+     "phase": "running",
+     "counts": {
+      "rendered": 2,
+      "failed": 0,
+      "waiting": 8
+     },
+     "rendering": [
+      "#3 Summit Roofing Co 75%"
+     ]
+    },
+    {
+     "ms": 32498,
+     "phase": "running",
+     "counts": {
+      "rendered": 2,
+      "failed": 0,
+      "waiting": 8
+     },
+     "rendering": [
+      "#3 Summit Roofing Co 80%"
+     ]
+    },
+    {
+     "ms": 33422,
+     "phase": "running",
+     "counts": {
+      "rendered": 2,
+      "failed": 0,
+      "waiting": 8
+     },
+     "rendering": [
+      "#3 Summit Roofing Co 87%"
+     ]
+    },
+    {
+     "ms": 34006,
+     "phase": "running",
+     "counts": {
+      "rendered": 2,
+      "failed": 0,
+      "waiting": 8
+     },
+     "rendering": [
+      "#3 Summit Roofing Co 92%"
+     ]
+    },
+    {
+     "ms": 34943,
+     "phase": "running",
+     "counts": {
+      "rendered": 2,
+      "failed": 0,
+      "waiting": 8
+     },
+     "rendering": [
+      "#3 Summit Roofing Co 99%"
+     ]
+    },
+    {
+     "ms": 35395,
+     "phase": "running",
+     "counts": {
+      "rendered": 3,
+      "failed": 0,
+      "waiting": 7
+     },
+     "rendering": [
+      "#4 Green Leaf Landscaping 0%"
+     ]
+    }
+   ]
+  },
+  "after-host-reload-dialog-state": {
+   "phase": "running",
+   "counts": {
+    "rendered": 6,
+    "failed": 0,
+    "waiting": 4
+   },
+   "rows": [
+    "Row 4 \u00b7 16:9 \u00b7 Green Leaf Landscaping Open video",
+    "Row 5 \u00b7 16:9 \u00b7 Pixel Perfect Print Open video",
+    "Row 6 \u00b7 16:9 \u00b7 Maple Street Bakery Open video",
+    "Row 7 \u00b7 16:9 \u00b7 Northwind Plumbing 5%"
+   ]
+  },
+  "after-host-reload-cancel-click": {
+   "phase": "running",
+   "alert": [
+    "No such batch."
+   ],
+   "counts": {
+    "rendered": 6,
+    "failed": 0,
+    "waiting": 4
+   }
+  },
+  "recovery-run": {
+   "counts": {
+    "rendered": 9,
+    "failed": 1,
+    "waiting": 0
+   },
+   "failedRows": [
+    "Row 9 \u00b7 16:9 \u00b7 Ironclad Auto Repair The video was rendered but could not be saved. Retry"
+   ],
+   "renderEventsThisRun": [
+    "cache-hit:Bright Smile Dental",
+    "cache-hit:Harbor Coffee Roasters",
+    "cache-hit:Summit Roofing Co",
+    "cache-hit:Green Leaf Landscaping",
+    "cache-hit:Pixel Perfect Print",
+    "cache-hit:Maple Street Bakery",
+    "render-start:Northwind Plumbing",
+    "render-end:Northwind Plumbing",
+    "render-start:Lotus Yoga Studio",
+    "render-end:Lotus Yoga Studio",
+    "render-start:Ironclad Auto Repair",
+    "render-end:Ironclad Auto Repair",
+    "render-start:Sunrise Realty Group",
+    "render-end:Sunrise Realty Group"
+   ],
+   "persistenceEvents": [
+    {
+     "kind": "batch-open",
+     "batchKey": "pm-c26d5691485464b25c0be0c8b1043996",
+     "resumed": false,
+     "items": 10,
+     "preserved": 0,
+     "requeuedFromRendering": 0,
+     "requeuedMissingOutput": 0,
+     "added": 10,
+     "skippedDuplicates": 0
+    },
+    {
+     "kind": "batch-open",
+     "batchKey": "pm-c26d5691485464b25c0be0c8b1043996",
+     "resumed": true,
+     "items": 10,
+     "preserved": 3,
+     "requeuedFromRendering": 0,
+     "requeuedMissingOutput": 0,
+     "added": 0,
+     "skippedDuplicates": 10
+    },
+    {
+     "kind": "batch-open",
+     "batchKey": "pm-c26d5691485464b25c0be0c8b1043996",
+     "resumed": true,
+     "items": 10,
+     "preserved": 6,
+     "requeuedFromRendering": 1,
+     "requeuedMissingOutput": 0,
+     "added": 0,
+     "skippedDuplicates": 10
+    }
+   ]
+  },
+  "selective-retry": {
+   "retryButtonsShown": 1,
+   "counts": {
+    "rendered": 10,
+    "failed": 0,
+    "waiting": 0
+   },
+   "renderEventsAfterRetryClick": [
+    "render-start:Ironclad Auto Repair",
+    "render-end:Ironclad Auto Repair"
+   ]
+  },
+  "dialog-links": {
+   "count": 10,
+   "sample": [
+    {
+     "href": "https://localhost:5800/__sink/by2JyygOCG1cyaAYC-row1-16x9.mp4",
+     "row": "Row 1 \u00b7 16:9 \u00b7 Bright Smile Dental Open video",
+     "file": "row01-16x9.mp4",
+     "bytes": 1875247,
+     "sha256": "3fbc94b2dfae4a9d9280e8427060d2b5dabb3ba132ed21329756b23dd0e08f1d",
+     "status": 200
+    },
+    {
+     "href": "https://localhost:5800/__sink/by2JyygOCG1cyaAYC-row2-16x9.mp4",
+     "row": "Row 2 \u00b7 16:9 \u00b7 Harbor Coffee Roasters Open video",
+     "file": "row02-16x9.mp4",
+     "bytes": 1882481,
+     "sha256": "6acf728a15e0a11a45b25136244e03b1d308108193e672ef0cafe931be007266",
+     "status": 200
+    }
+   ],
+   "targets": [
+    "_blank"
+   ]
+  },
+  "open-link-in-browser": {
+   "url": "/__sink/by2JyygOCG1cyaAYC-row3-16x9.mp4",
+   "video": {
+    "duration": 5.013333,
+    "w": 1920,
+    "h": 1080,
+    "readyState": 4
+   }
+  },
+  "aspect-9x16": {
+   "startButton": "Create 2 videos",
+   "counts": {
+    "rendered": 2,
+    "failed": 0,
+    "waiting": 0
+   },
+   "rows": [
+    "Row 1 \u00b7 9:16 \u00b7 Bright Smile Dental Open video",
+    "Row 2 \u00b7 9:16 \u00b7 Harbor Coffee Roasters Open video"
+   ],
+   "files": [
+    {
+     "file": "row01-9x16.mp4",
+     "bytes": 2017373,
+     "sha256": "18f0e5fdfa21b7e763c5b5bda5bb0f63bc6bd631eec11530f5c0655affb91a25"
+    },
+    {
+     "file": "row02-9x16.mp4",
+     "bytes": 2002002,
+     "sha256": "a98153898fe5bb2523766657f6074b4a7b2150bc2131a149ef17c1ee3ed02e02"
+    }
+   ]
+  },
+  "editability": {
+   "batchId": "pm-c26d5691485464b25c0be0c8b1043996",
+   "keyRecomputedFromPersistedRows": "pm-c26d5691485464b25c0be0c8b1043996",
+   "keyMatchesRenderedBatch": true,
+   "projects": 10,
+   "distinctIds": 10,
+   "jsonRoundTrips": 10,
+   "problems": [],
+   "reRender": {
+    "row": 5,
+    "originalName": "Pixel Perfect Print",
+    "originalHeadline": "Pixel Perfect Print: 20% off first print order",
+    "newName": "Pixel Perfect Print (edited)",
+    "newHeadline": "EDITED: free proof with every print order",
+    "sinkName": "reedit-row5-1797405476759.mp4",
+    "sinkOk": true,
+    "bytes": 1878508,
+    "ms": 10774,
+    "sha256": "73f3927bfbd9ce4dbc845dc708ac5c72be44a0b489cbd7a562f3e6e6916a7e70"
+   }
+  },
+  "paid-requests": {
+   "hostPageFetchCountAfterReload": 0,
+   "serverLoggedPaidRequests": 0,
+   "networkRequestsInWholeBrowserContext": 1606,
+   "networkRequestsToPaidProviders": 0,
+   "muapiNamedModuleFileLoads": [
+    "/src/lib/muapiUpload.ts"
+   ],
+   "externalHostsContacted": [
+    "js.stripe.com",
+    "www.gravatar.com",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "www.remotion.pro"
+   ]
+  },
+  "store-after-browser-restart": {
+   "batches": 2,
+   "outputsReadable": 12,
+   "outputsTotal": 12,
+   "batch16x9": [
+    {
+     "row": 1,
+     "ok": true,
+     "sha256": "3fbc94b2dfae4a9d9280e8427060d2b5dabb3ba132ed21329756b23dd0e08f1d",
+     "equalsDelivered": true
+    },
+    {
+     "row": 2,
+     "ok": true,
+     "sha256": "6acf728a15e0a11a45b25136244e03b1d308108193e672ef0cafe931be007266",
+     "equalsDelivered": true
+    },
+    {
+     "row": 3,
+     "ok": true,
+     "sha256": "cad9eabeac40fd59cf66cc7772374fed82cd947687bec55390c9d32b5eb4ecdb",
+     "equalsDelivered": true
+    },
+    {
+     "row": 4,
+     "ok": true,
+     "sha256": "f7f83edccf3612d630c3dfc493314fd934bf89e638182bd564ed624244a9a1ff",
+     "equalsDelivered": true
+    },
+    {
+     "row": 5,
+     "ok": true,
+     "sha256": "46a73070786121c457d8c36241e93d2a2dee678aeeb59f03065ce77acc229da9",
+     "equalsDelivered": true
+    },
+    {
+     "row": 6,
+     "ok": true,
+     "sha256": "4d697f3b617daeae09cc6feed6690b787fe1bbc3f9f70b0d985c231fb2817471",
+     "equalsDelivered": true
+    },
+    {
+     "row": 7,
+     "ok": true,
+     "sha256": "0bf8a94b6e930317a1944af618221b1540031f8e991dae69883f38a6d2d5ae1b",
+     "equalsDelivered": true
+    },
+    {
+     "row": 8,
+     "ok": true,
+     "sha256": "af3a3b2170f810bec371421dc1c745fa0b705f4dc57ebe0a2dc41e03ad15a6c0",
+     "equalsDelivered": true
+    },
+    {
+     "row": 9,
+     "ok": true,
+     "sha256": "0a1ba3918cea6fef3544bcdc5462711c844d06c5fafad322482ae7e0896b4e19",
+     "equalsDelivered": true
+    },
+    {
+     "row": 10,
+     "ok": true,
+     "sha256": "fa77d9ca04e586b0e82598c833b241679ea8bfaff269e23087de9c9c2b247331",
+     "equalsDelivered": true
+    }
+   ]
+  }
+ },
+ "files": [
+  {
+   "file": "16x9/row01-16x9.mp4",
+   "bytes": 1875247,
+   "sha256": "3fbc94b2dfae4a9d9280e8427060d2b5dabb3ba132ed21329756b23dd0e08f1d",
+   "container": "mov,mp4,m4a,3gp,3g2,mj2",
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "durationSec": 5.013333,
+   "decodeErrors": 0,
+   "decodeStatus": 0,
+   "decodedFrames": 150,
+   "path": "/tmp/pm17-ohb/out/mp4/16x9/row01-16x9.mp4"
+  },
+  {
+   "file": "16x9/row02-16x9.mp4",
+   "bytes": 1882481,
+   "sha256": "6acf728a15e0a11a45b25136244e03b1d308108193e672ef0cafe931be007266",
+   "container": "mov,mp4,m4a,3gp,3g2,mj2",
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "durationSec": 5.013333,
+   "decodeErrors": 0,
+   "decodeStatus": 0,
+   "decodedFrames": 150,
+   "path": "/tmp/pm17-ohb/out/mp4/16x9/row02-16x9.mp4"
+  },
+  {
+   "file": "16x9/row03-16x9.mp4",
+   "bytes": 1868236,
+   "sha256": "cad9eabeac40fd59cf66cc7772374fed82cd947687bec55390c9d32b5eb4ecdb",
+   "container": "mov,mp4,m4a,3gp,3g2,mj2",
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "durationSec": 5.013333,
+   "decodeErrors": 0,
+   "decodeStatus": 0,
+   "decodedFrames": 150,
+   "path": "/tmp/pm17-ohb/out/mp4/16x9/row03-16x9.mp4"
+  },
+  {
+   "file": "16x9/row04-16x9.mp4",
+   "bytes": 1878668,
+   "sha256": "f7f83edccf3612d630c3dfc493314fd934bf89e638182bd564ed624244a9a1ff",
+   "container": "mov,mp4,m4a,3gp,3g2,mj2",
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "durationSec": 5.013333,
+   "decodeErrors": 0,
+   "decodeStatus": 0,
+   "decodedFrames": 150,
+   "path": "/tmp/pm17-ohb/out/mp4/16x9/row04-16x9.mp4"
+  },
+  {
+   "file": "16x9/row05-16x9.mp4",
+   "bytes": 1871731,
+   "sha256": "46a73070786121c457d8c36241e93d2a2dee678aeeb59f03065ce77acc229da9",
+   "container": "mov,mp4,m4a,3gp,3g2,mj2",
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "durationSec": 5.013333,
+   "decodeErrors": 0,
+   "decodeStatus": 0,
+   "decodedFrames": 150,
+   "path": "/tmp/pm17-ohb/out/mp4/16x9/row05-16x9.mp4"
+  },
+  {
+   "file": "16x9/row06-16x9.mp4",
+   "bytes": 1874570,
+   "sha256": "4d697f3b617daeae09cc6feed6690b787fe1bbc3f9f70b0d985c231fb2817471",
+   "container": "mov,mp4,m4a,3gp,3g2,mj2",
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "durationSec": 5.013333,
+   "decodeErrors": 0,
+   "decodeStatus": 0,
+   "decodedFrames": 150,
+   "path": "/tmp/pm17-ohb/out/mp4/16x9/row06-16x9.mp4"
+  },
+  {
+   "file": "16x9/row07-16x9.mp4",
+   "bytes": 1890494,
+   "sha256": "0bf8a94b6e930317a1944af618221b1540031f8e991dae69883f38a6d2d5ae1b",
+   "container": "mov,mp4,m4a,3gp,3g2,mj2",
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "durationSec": 5.013333,
+   "decodeErrors": 0,
+   "decodeStatus": 0,
+   "decodedFrames": 150,
+   "path": "/tmp/pm17-ohb/out/mp4/16x9/row07-16x9.mp4"
+  },
+  {
+   "file": "16x9/row08-16x9.mp4",
+   "bytes": 1857298,
+   "sha256": "af3a3b2170f810bec371421dc1c745fa0b705f4dc57ebe0a2dc41e03ad15a6c0",
+   "container": "mov,mp4,m4a,3gp,3g2,mj2",
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "durationSec": 5.013333,
+   "decodeErrors": 0,
+   "decodeStatus": 0,
+   "decodedFrames": 150,
+   "path": "/tmp/pm17-ohb/out/mp4/16x9/row08-16x9.mp4"
+  },
+  {
+   "file": "16x9/row09-16x9.mp4",
+   "bytes": 1859576,
+   "sha256": "0a1ba3918cea6fef3544bcdc5462711c844d06c5fafad322482ae7e0896b4e19",
+   "container": "mov,mp4,m4a,3gp,3g2,mj2",
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "durationSec": 5.013333,
+   "decodeErrors": 0,
+   "decodeStatus": 0,
+   "decodedFrames": 150,
+   "path": "/tmp/pm17-ohb/out/mp4/16x9/row09-16x9.mp4"
+  },
+  {
+   "file": "16x9/row10-16x9.mp4",
+   "bytes": 1873127,
+   "sha256": "fa77d9ca04e586b0e82598c833b241679ea8bfaff269e23087de9c9c2b247331",
+   "container": "mov,mp4,m4a,3gp,3g2,mj2",
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "durationSec": 5.013333,
+   "decodeErrors": 0,
+   "decodeStatus": 0,
+   "decodedFrames": 150,
+   "path": "/tmp/pm17-ohb/out/mp4/16x9/row10-16x9.mp4"
+  },
+  {
+   "file": "9x16/row01-9x16.mp4",
+   "bytes": 2017373,
+   "sha256": "18f0e5fdfa21b7e763c5b5bda5bb0f63bc6bd631eec11530f5c0655affb91a25",
+   "container": "mov,mp4,m4a,3gp,3g2,mj2",
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1080,
+    "h": 1920,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "durationSec": 5.013333,
+   "decodeErrors": 0,
+   "decodeStatus": 0,
+   "decodedFrames": 150,
+   "path": "/tmp/pm17-ohb/out/mp4/9x16/row01-9x16.mp4"
+  },
+  {
+   "file": "9x16/row02-9x16.mp4",
+   "bytes": 2002002,
+   "sha256": "a98153898fe5bb2523766657f6074b4a7b2150bc2131a149ef17c1ee3ed02e02",
+   "container": "mov,mp4,m4a,3gp,3g2,mj2",
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1080,
+    "h": 1920,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "durationSec": 5.013333,
+   "decodeErrors": 0,
+   "decodeStatus": 0,
+   "decodedFrames": 150,
+   "path": "/tmp/pm17-ohb/out/mp4/9x16/row02-9x16.mp4"
+  },
+  {
+   "file": "edited/row05-edited-16x9.mp4",
+   "bytes": 1878508,
+   "sha256": "73f3927bfbd9ce4dbc845dc708ac5c72be44a0b489cbd7a562f3e6e6916a7e70",
+   "container": "mov,mp4,m4a,3gp,3g2,mj2",
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "w": 1920,
+    "h": 1080,
+    "fps": "30/1",
+    "frames": 150
+   },
+   "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2
+   },
+   "durationSec": 5.013333,
+   "decodeErrors": 0,
+   "decodeStatus": 0,
+   "decodedFrames": 150,
+   "path": "/tmp/pm17-ohb/out/mp4/edited/row05-edited-16x9.mp4"
+  }
+ ]
+}

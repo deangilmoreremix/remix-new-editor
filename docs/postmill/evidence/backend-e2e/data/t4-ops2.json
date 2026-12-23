@@ -1,0 +1,16 @@
+{
+  "brandAfter": "Home | Agent | Analytics | Brand Studio | Campaigns | Files | Media | Posts | Replies | Settings | Brand Studio | Brand Studio | Keep each brand’s voice, visuals, formats, templates, and knowledge together — then use the same Brand Kit everywhere you create. | Unassigned Knowledge | Create Brand | E2E Brand | DEFAULT | Edit | Delete | Brand created",
+  "brandReqs": [],
+  "brandDetail": "Home | Agent | Analytics | Brand Studio | Campaigns | Files | Media | Posts | Replies | Settings | Brand Studio | Brand Studio | Keep each brand’s voice, visuals, formats, templates, and knowledge together — then use the same Brand Kit everywhere you create. | Unassigned Knowledge | Create Brand | E2E Brand | DEFAULT | Edit | Delete",
+  "brandUrl": "https://social.smartvid.test:5601/brands",
+  "analytics": {
+    "Overview": " | Overview | Channels | Posts | Insights | Links | Watchlist | Usage | Channel Comparison",
+    "Channels": " | Overview | Channels | Posts | Insights | Links | Watchlist | Usage | Channel Comparison",
+    "Insights": " | Overview | Channels | Posts | Insights | Links | Watchlist | Usage | Best time | Recommendations | What works | Alerts | Channel health | Best Time to Post | Based on 1 posts | 12a | 1a | 2a | 3a | 4a | 5a | 6a | 7a | 8a | 9a | 10a | 11a | 12p | 1p | 2p | 3",
+    "Links": " | Overview | Channels | Posts | Insights | Links | Watchlist | Usage | No short links have been created yet.",
+    "Watchlist": " | Overview | Channels | Posts | Insights | Links | Watchlist | Usage | Watchlist | Track public accounts and pages from supported platforms. | Provider | X/Twitter | Instagram | TikTok | YouTube | Handle / Username | Display Name (optional) | Add | No watched",
+    "Usage": " | Overview | Channels | Posts | Insights | Links | Watchlist | Usage | AI spend | Set budgets | Monthly | $0.00 | Daily | $0.00 | SPEND BY SCOPE | No spend data yet"
+  },
+  "inbox": "Home | Agent | Analytics | Brand Studio | Campaigns | Files | Media | Posts | Replies | Settings | Replies | Inbox | Manage and respond to replies across channels | Last synced: 07:48 | Sync now | High priority first | No replies found matching your filters | Filters | Status | All | Needs Reply | Handled | Ignored | Unread only | Filter by sentiment | All | Positive | Neutral | Negative | Filter by priority | All | High | Medium | Low | Channels | Campaigns | All campaigns | Assignee | Anyone | Pat Lee | Clear all | Done",
+  "inboxReqs": []
+}

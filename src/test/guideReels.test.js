@@ -31,3 +31,14 @@ describe('step-by-step reels on guide pages', () => {
     }
   });
 });
+
+describe('studios hub overview video', () => {
+  it('the hub page has the overview player and its files exist', async () => {
+    const { renderHubHtml, HUB_OVERVIEW } = await import('../components/guides/renderGuide.js');
+    const html = renderHubHtml([], GUIDES.length);
+    expect(html).toContain('id="overview"');
+    expect(html).toContain(`src="${HUB_OVERVIEW.src}"`);
+    expect(html).toContain('preload="none"');
+    for (const f of [HUB_OVERVIEW.src, HUB_OVERVIEW.poster]) expect(fs.existsSync(path.join('public', f)), f).toBe(true);
+  });
+});

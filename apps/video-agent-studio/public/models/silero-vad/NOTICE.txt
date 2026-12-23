@@ -1,0 +1,4 @@
+silero_vad.onnx: Silero VAD (snakers4/silero-vad), MIT licence, Copyright (c) 2020-present Silero Team.
+Obtained from https://huggingface.co/onnx-community/silero-vad (onnx/model.onnx, licence: MIT).
+Full licence text: LICENSE-silero-vad.txt
+ort-wasm-simd-threaded.{mjs,wasm}: ONNX Runtime Web (microsoft/onnxruntime), MIT licence.

@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { DEFAULT_FONTS, type ImageLayer, type Layer, type ShapeLayer, type TextLayer } from './model';
+import React, { useEffect, useRef, useState } from 'react';
+import { DEFAULT_FONTS, isLineShape, type ImageLayer, type Layer, type ShapeLayer, type TextLayer } from './model';
+import { MAX_ZOOM } from './render';
 import type { AlignTo } from './layerOps';
 import PictureTools, { type PictureTool } from './PictureTools';
+import { FIELD_CHOICES, hasFieldTokens, insertField } from './personalized';
 import { CheckField, ColorField, Field, Section, SliderField, ToggleGroup, TRANSPARENT, inputStyle, isTransparent, withAlpha } from './designerUi';
 
 export interface InspectorProps {
@@ -29,12 +31,25 @@ function TextInspector({ layer, onChange }: { layer: TextLayer; onChange: (patch
     setWordsText((cur) => { const parsed = parseWords(cur); return parsed.length === words.length && parsed.every((w, i) => w === words[i]) ? cur : words.join(', '); });
   }, [words]);
   const set = onChange;
+  const textRef = useRef<HTMLTextAreaElement>(null);
+  const addField = (token: string) => {
+    if (!token) return;
+    const el = textRef.current;
+    const out = insertField(layer.text, el?.selectionStart ?? layer.text.length, el?.selectionEnd ?? layer.text.length, token);
+    set({ text: out.text });
+    requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(out.cursor, out.cursor); });
+  };
   const shadow = layer.shadow;
   const box = layer.box;
   return (
     <>
       <Field label="Text">
-        <textarea id="designer-text-content" value={layer.text} rows={3} onChange={(e) => set({ text: e.target.value })} className="w-full resize-none rounded-lg px-2.5 py-1.5 text-[12px] outline-none" style={inputStyle} />
+        <textarea ref={textRef} id="designer-text-content" value={layer.text} rows={3} onChange={(e) => set({ text: e.target.value })} className="w-full resize-none rounded-lg px-2.5 py-1.5 text-[12px] outline-none" style={inputStyle} />
+        <select aria-label="Insert a field" data-testid="insert-field" value="" onChange={(e) => addField(e.target.value)} title="Put a contact's value in the text. It is filled in from the contact chosen in Personalize, so the same design works for every contact." className="mt-1.5 w-full rounded-lg px-2 py-1.5 text-[11px] outline-none" style={inputStyle}>
+          <option value="">Insert a field (name, business, offer…)</option>
+          {FIELD_CHOICES.map((f) => <option key={f.key} value={f.token}>{f.label}</option>)}
+        </select>
+        {hasFieldTokens(layer.text) && <p data-testid="field-note" className="mt-1 text-[10px] leading-snug text-white/50">Fields are filled in from the chosen contact when you preview and export. A field with no value is left out, never shown as a placeholder.</p>}
       </Field>
       <div className="grid grid-cols-2 gap-2">
         <Field label="Font">
@@ -108,6 +123,15 @@ function ImageInspector({ layer, onChange, onTool, toolBusy }: { layer: ImageLay
           </select>
         </Field>
       </div>
+      {layer.fit === 'cover' && (
+        <Section title="Zoom and crop">
+          <SliderField label="Zoom" value={Math.round((layer.zoom ?? 1) * 100)} min={100} max={MAX_ZOOM * 100} onChange={(v) => onChange({ zoom: v / 100 })} unit="%" />
+          <SliderField label="Left to right" value={Math.round((layer.focus?.x ?? 0.5) * 100)} min={0} max={100} onChange={(v) => onChange({ focus: { x: v / 100, y: layer.focus?.y ?? 0.5 } })} unit="%" />
+          <SliderField label="Top to bottom" value={Math.round((layer.focus?.y ?? 0.5) * 100)} min={0} max={100} onChange={(v) => onChange({ focus: { x: layer.focus?.x ?? 0.5, y: v / 100 } })} unit="%" />
+          <button type="button" disabled={layer.locked} onClick={() => onChange({ zoom: 1, focus: { x: 0.5, y: layer.role === 'screenshot' ? 0 : 0.5 } })} className="rounded-lg px-2 py-1 text-[11px] text-white/70 hover:bg-white/10 hover:text-white disabled:opacity-30" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }} data-testid="crop-reset">Reset zoom and crop</button>
+          <p className="text-[10px] text-white/40">The picture itself is never changed. Zoom and crop only choose which part shows in the frame.</p>
+        </Section>
+      )}
       <div className="grid grid-cols-2 gap-2">
         <Field label="Frame">
           <select value={layer.mask ?? 'rect'} onChange={(e) => onChange({ mask: e.target.value as NonNullable<ImageLayer['mask']> })} className="w-full rounded-lg px-2 py-1.5 text-[11px] outline-none" style={inputStyle} aria-label="Picture frame">
@@ -135,7 +159,8 @@ function ImageInspector({ layer, onChange, onTool, toolBusy }: { layer: ImageLay
 function ShapeInspector({ layer, onChange }: { layer: ShapeLayer; onChange: (patch: Partial<ShapeLayer>) => void }) {
   const filled = !isTransparent(layer.fill);
   const hasStroke = !isTransparent(layer.stroke);
-  const canFill = layer.shape !== 'arrow';
+  const line = isLineShape(layer.shape);
+  const canFill = !line;
   const canStroke = layer.shape !== 'divider';
   return (
     <>
@@ -147,11 +172,12 @@ function ShapeInspector({ layer, onChange }: { layer: ShapeLayer; onChange: (pat
       )}
       {canStroke && (
         <div className="grid grid-cols-2 items-end gap-2">
-          <ColorField label={layer.shape === 'arrow' ? 'Arrow colour' : 'Line colour'} value={isTransparent(layer.stroke) ? '#ef4444' : layer.stroke} onChange={(stroke) => onChange({ stroke })} />
-          {layer.shape !== 'arrow' && <CheckField label="Line" checked={hasStroke} onChange={(on) => onChange({ stroke: on ? '#ffffff' : TRANSPARENT })} />}
+          <ColorField label={line ? 'Arrow colour' : 'Line colour'} value={isTransparent(layer.stroke) ? '#ef4444' : layer.stroke} onChange={(stroke) => onChange({ stroke })} />
+          {!line && <CheckField label="Line" checked={hasStroke} onChange={(on) => onChange({ stroke: on ? '#ffffff' : TRANSPARENT })} />}
         </div>
       )}
       {canStroke && <SliderField label="Line width" value={layer.strokeWidth} min={0} max={60} onChange={(strokeWidth) => onChange({ strokeWidth })} unit="px" />}
+      {layer.shape === 'curve' && <SliderField label="Bend" value={Math.round((layer.bend ?? 0.45) * 100)} min={-100} max={100} onChange={(v) => onChange({ bend: v / 100 })} unit="%" />}
       {layer.shape === 'badge' && (
         <Field label="Badge label">
           <input type="text" value={layer.label} maxLength={24} onChange={(e) => onChange({ label: e.target.value })} className="w-full rounded-lg px-2.5 py-1.5 text-[11px] outline-none" style={inputStyle} />

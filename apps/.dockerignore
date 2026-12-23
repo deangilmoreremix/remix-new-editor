@@ -1,0 +1,8 @@
+# Build context for apps/smartreports-brand/Dockerfile and its Beam pod (context_dir="apps"): only the two folders it copies.
+*
+!smartreports
+!smartreports-brand
+**/node_modules
+**/.next
+**/data
+**/.git

@@ -32,7 +32,7 @@ const OWN_HELP = /^(timeline|cinegen)/;
 // Landing / marketing pages (call-to-action buttons, model catalogues), not studio features. They are audited and reported as their own
 // bucket, but do not fail --check: whether they should get tooltips is a product decision, not something to guess.
 const MARKETING = new Set(['text-to-image', 'image-to-image', 'text-to-video', 'image-to-video', 'video-to-video', 'video-watermark', 'effects-page', 'cinema-page',
-  'influencer-page', 'commercial-page', 'upscale-page', 'storyboard-page', 'character-page', 'smart-video-scheduler', 'brightbean']);
+  'influencer-page', 'commercial-page', 'upscale-page', 'storyboard-page', 'character-page', 'smart-video-scheduler']);
 // Never click these in --states: they run jobs, delete, spend credits or end the session.
 const DANGEROUS = /generate|run\b|delete|remove|publish|pay|buy|checkout|upgrade|subscribe|sign ?out|log ?out|submit|send|export|render|clear|reset/i;
 const MAX_STATES = 12;

@@ -16,8 +16,10 @@
 //   - workspaceId: the user's authorized workspace (active Clerk organization
 //     id when available, else 'personal').
 //   - muapiKey: the caller's own MuAPI key, resolved client-side via
-//     apiKeyManager (BYOK). The key is NEVER logged, never persisted to the
-//     server, and never shared between users.
+//     apiKeyManager (BYOK). The key is NEVER logged and never shared between
+//     users. It is mirrored to the owner's own account (encrypted, readable only
+//     through their Clerk session, src/lib/apiKeySync.js) so it survives
+//     sign-out and new browsers; the upload path itself only reads it here.
 //
 // The Clerk session is read from `window.Clerk`, the singleton set up by
 // src/lib/clerkInit.js (and by <ClerkProvider>) once Clerk has loaded. This

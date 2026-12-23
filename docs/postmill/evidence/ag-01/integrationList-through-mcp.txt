@@ -1,0 +1,63 @@
+== sv1 (org d7c0aa20) status 200
+{
+ "count": 3,
+ "output": [
+  {
+   "id": "ss3e06c51b5fa93fca1622ea8b9e9658",
+   "name": "My Channel",
+   "picture": "/no-picture.jpg",
+   "platform": "muapi-youtube",
+   "disabled": false,
+   "display": "My Channel",
+   "type": "social"
+  },
+  {
+   "id": "ss74f4aa8129fc7e12f83dac087a2580",
+   "name": "my.insta",
+   "picture": "/no-picture.jpg",
+   "platform": "muapi-instagram",
+   "disabled": false,
+   "display": "my.insta",
+   "type": "social"
+  },
+  {
+   "id": "ssb556ddadda1a2906747216b2337a7d",
+   "name": "TikTok",
+   "picture": "/no-picture.jpg",
+   "platform": "muapi-tiktok",
+   "disabled": true,
+   "display": "TikTok",
+   "type": "social"
+  }
+ ]
+}
+== sv2 (org d5b39935) status 200
+{
+ "count": 1,
+ "output": [
+  {
+   "id": "ss9d2eb13f8e387b4a9ae0ac78144009",
+   "name": "My Channel",
+   "picture": "/no-picture.jpg",
+   "platform": "muapi-youtube",
+   "disabled": false,
+   "display": "My Channel",
+   "type": "social"
+  }
+ ]
+}
+== go1 (org c03909d1) status 200
+{
+ "count": 1,
+ "output": [
+  {
+   "id": "ssb65fc04a8cbbda9d09d0a3073789b2",
+   "name": "My Channel",
+   "picture": "/no-picture.jpg",
+   "platform": "muapi-youtube",
+   "disabled": false,
+   "display": "My Channel",
+   "type": "social"
+  }
+ ]
+}

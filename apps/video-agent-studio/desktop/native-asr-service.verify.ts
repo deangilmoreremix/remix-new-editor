@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { UtilityProcess } from 'electron';
 import { ASR_INFERENCE_CONTRACT } from '../shared/asr-inference-contract.ts';
 import { ASR_MODELS } from '../shared/asr-models.ts';
@@ -7,9 +10,15 @@ import type {
   DesktopAsrRequest,
   DesktopInferenceProgress,
 } from '../shared/desktop-inference.ts';
+import type { AsrModelInspection } from '../server/plugins/asr-models.ts';
 import { NativeAsrService } from './native-asr-service.ts';
 import { NativeInferenceBudget } from './native-inference-budget.ts';
 import { NativeInferenceResidency } from './native-inference-residency.ts';
+import {
+  CUSTOM_GGML_CONFIG_FILE,
+  CUSTOM_GGML_MAGIC,
+  CUSTOM_GGML_MIN_BYTES,
+} from '../shared/asr-models-custom.ts';
 
 type KillBehavior = 'accept' | 'refuse' | 'throw';
 
@@ -92,7 +101,11 @@ const serviceOptions = {
   transformerRuntime: true,
 };
 
-const verification = Promise.withResolvers<{ downloaded: boolean; bytes: number }>();
+const INSTALLED: AsrModelInspection = {
+  onnxDownloaded: true, ggmlDownloaded: true, downloaded: true, bytes: 1,
+};
+
+const verification = Promise.withResolvers<AsrModelInspection>();
 const verificationWorkers: FakeWorker[] = [];
 let verificationSignal: AbortSignal | undefined;
 let verificationCompleted = false;
@@ -147,8 +160,49 @@ const releaseAfterVerification = verificationResidency.claim(
 );
 assert.deepEqual(verificationEvictions, ['asr'], 'verification cancellation must release residency promptly');
 releaseAfterVerification();
-verification.resolve({ downloaded: true, bytes: 1 });
+verification.resolve(INSTALLED);
 assert.equal(verificationWorkers.length, 0, 'verification cancellation must abort before worker creation');
+
+// The desktop engine runs whisper.cpp, which loads only the GGML companion: an
+// incomplete browser ONNX export must not refuse it, and a complete ONNX export
+// cannot stand in for a missing companion (#168).
+{
+  const readinessWorkers: FakeWorker[] = [];
+  const inspections: AsrModelInspection[] = [
+    { onnxDownloaded: true, ggmlDownloaded: false, downloaded: false, bytes: 1 },
+    { onnxDownloaded: false, ggmlDownloaded: true, downloaded: false, bytes: 1 },
+  ];
+  const readinessService = new NativeAsrService(serviceOptions, {
+    inspectModel: async () => inspections.shift()!,
+    createWorker: () => {
+      const worker = new FakeWorker(505);
+      readinessWorkers.push(worker);
+      return asUtilityProcess(worker);
+    },
+    resolveSourcePath: () => '/verified/readiness-source.wav',
+    scheduleForceKill: () => () => {},
+    forceKillProcess: () => assert.fail('a fake worker must never be force-killed by PID'),
+  });
+  await assert.rejects(
+    readinessService.transcribe({ ...request, requestId: 'readiness-onnx-0001' }),
+    /whisper\.cpp GGML\) is not installed/,
+    'an ONNX-only install must be refused with the missing companion named',
+  );
+  assert.equal(readinessWorkers.length, 0, 'a refused install must not start a worker');
+  const ggmlOnly = readinessService.transcribe({ ...request, requestId: 'readiness-ggml-0001' });
+  for (let turn = 0; turn < 100 && readinessWorkers.length === 0; turn += 1) {
+    await new Promise<void>((resolve) => setImmediate(resolve));
+  }
+  const readinessWorker = readinessWorkers[0];
+  assert.ok(readinessWorker, 'a verified companion alone must reach the whisper.cpp worker');
+  await readinessWorker.waitForRequestCount(1);
+  readinessWorker.send({
+    type: 'result',
+    response: { requestId: 'readiness-ggml-0001', backend: 'native-cpu', text: 'ggml only', chunks: [] },
+  });
+  assert.equal((await ggmlOnly).text, 'ggml only');
+  readinessService.dispose();
+}
 
 const workers: FakeWorker[] = [];
 const workerWaiters = new Map<number, () => void>();
@@ -161,7 +215,7 @@ function waitForWorkerCount(count: number): Promise<void> {
 const forceKillTasks: ScheduledForceKill[] = [];
 const forcedPids: number[] = [];
 const service = new NativeAsrService(serviceOptions, {
-  inspectModel: async () => ({ downloaded: true, bytes: 1 }),
+  inspectModel: async () => INSTALLED,
   createWorker: () => {
     const worker = workers.length === 0
       ? new FakeWorker(101, 'refuse')
@@ -306,7 +360,7 @@ const timeoutWorkerWaiters = new Map<number, () => void>();
 const timeoutForceKillTasks: ScheduledForceKill[] = [];
 const timeoutForcedPids: number[] = [];
 const timeoutService = new NativeAsrService(serviceOptions, {
-  inspectModel: async () => ({ downloaded: true, bytes: 1 }),
+  inspectModel: async () => INSTALLED,
   createWorker: () => {
     const worker = new FakeWorker(timeoutWorkers.length === 0 ? 303 : 404, 'refuse');
     timeoutWorkers.push(worker);
@@ -421,4 +475,96 @@ assert.equal(timeoutBudget.activeCount, 0);
 assert.equal(timeoutBudgetReleases, 2, 'each timeout attempt must settle budget once');
 assert.equal(timeoutResidencyReleases, 2, 'each timeout attempt must settle residency once');
 
-console.log('native-asr-service.verify: cancel, fatal timeout retirement, worker isolation, and lease release OK');
+// Issue #127: a saved custom GGML model bypasses the built-in catalog check,
+// is handed to the whisper.cpp worker through workers initialization, and a
+// missing/invalid custom file fails with an actionable error before a worker
+// starts. Without a custom selection the built-in checks above stay in force.
+{
+  function customGgmlFixture(): Buffer {
+    const buffer = Buffer.alloc(CUSTOM_GGML_MIN_BYTES);
+    CUSTOM_GGML_MAGIC.forEach((byte, index) => { buffer[index] = byte; });
+    const hparams = [51865, 1500, 384, 6, 4, 448, 384, 6, 4, 80, 1009];
+    hparams.forEach((value, index) => buffer.writeInt32LE(value, 4 + index * 4));
+    return buffer;
+  }
+  const cacheDir = await mkdtemp(join(tmpdir(), 'openchatcut-native-asr-custom-'));
+  const modelDir = await mkdtemp(join(tmpdir(), 'openchatcut-native-asr-custom-model-'));
+  const modelPath = join(modelDir, 'ggml-large-v3-turbo.bin');
+  try {
+    await writeFile(modelPath, customGgmlFixture());
+    await mkdir(cacheDir, { recursive: true });
+    await writeFile(join(cacheDir, CUSTOM_GGML_CONFIG_FILE), JSON.stringify({ path: modelPath }));
+
+    const customWorkers: FakeWorker[] = [];
+    let builtinInspections = 0;
+    const customService = new NativeAsrService({ ...serviceOptions, cacheDir }, {
+      inspectModel: async () => {
+        builtinInspections += 1;
+        return INSTALLED;
+      },
+      createWorker: () => {
+        const worker = new FakeWorker(707);
+        customWorkers.push(worker);
+        return asUtilityProcess(worker);
+      },
+      resolveSourcePath: () => '/verified/custom-source.wav',
+      scheduleForceKill: () => () => {},
+      forceKillProcess: () => {},
+    });
+    const customRequestId = 'custom-ggml-0001';
+    const customResult = customService.transcribe({ ...request, requestId: customRequestId });
+    for (let turn = 0; turn < 100 && customWorkers.length === 0; turn += 1) {
+      await new Promise<void>((resolve) => setTimeout(resolve, 5));
+    }
+    const customWorker = customWorkers[0];
+    assert.ok(customWorker, 'a valid custom GGML model must start the whisper.cpp worker');
+    await customWorker.waitForRequestCount(1);
+    assert.equal(builtinInspections, 0, 'the custom model does not require a built-in GGML download');
+    const initialize = customWorker.posted.find((value) => (
+      typeof value === 'object' && value !== null && Reflect.get(value, 'type') === 'initialize'
+    )) as { config: { customGgmlPath?: string } };
+    assert.equal(initialize?.config.customGgmlPath, modelPath,
+      'the worker is initialized with the validated custom GGML path');
+    customWorker.send({
+      type: 'result',
+      response: { requestId: customRequestId, backend: 'native-cpu', text: 'custom transcript', chunks: [] },
+    });
+    assert.equal((await customResult).text, 'custom transcript');
+    customService.dispose();
+
+    // Replacing the selection with a moved/deleted file must fail before a
+    // worker is created, naming the path and the way out.
+    await writeFile(join(cacheDir, CUSTOM_GGML_CONFIG_FILE), JSON.stringify({
+      path: join(modelDir, 'moved-away.bin'),
+    }));
+    const invalidWorkers: FakeWorker[] = [];
+    let invalidInspections = 0;
+    const invalidService = new NativeAsrService({ ...serviceOptions, cacheDir }, {
+      inspectModel: async () => {
+        invalidInspections += 1;
+        return INSTALLED;
+      },
+      createWorker: () => {
+        const worker = new FakeWorker(808);
+        invalidWorkers.push(worker);
+        return asUtilityProcess(worker);
+      },
+      resolveSourcePath: () => '/verified/source.wav',
+      scheduleForceKill: () => () => {},
+      forceKillProcess: () => {},
+    });
+    await assert.rejects(
+      invalidService.transcribe({ ...request, requestId: 'custom-missing-0001' }),
+      /was not found.*Choose the custom GGML file again or clear the selection/,
+      'a moved custom model reports an actionable error',
+    );
+    assert.equal(invalidWorkers.length, 0, 'an invalid custom model never reaches the worker');
+    assert.equal(invalidInspections, 0, 'an invalid custom model does not silently use a built-in tier');
+    invalidService.dispose();
+  } finally {
+    await rm(cacheDir, { recursive: true, force: true });
+    await rm(modelDir, { recursive: true, force: true });
+  }
+}
+
+console.log('native-asr-service.verify: cancel, fatal timeout retirement, worker isolation, custom GGML, and lease release OK');

@@ -55,6 +55,8 @@ const commonPrefixLength = (a: string, b: string): number => {
   assert.match(agentLanguagePrompt('it'), /in Italian/);
   assert.match(agentLanguagePrompt('ru'), /interface language is Russian/);
   assert.match(agentLanguagePrompt('ru'), /in Russian/);
+  assert.match(agentLanguagePrompt('ko'), /interface language is Korean/);
+  assert.match(agentLanguagePrompt('ko'), /in Korean/);
 }
 
 // ── Public product identity must override stale names in workflows or conversation memory ──
@@ -66,7 +68,7 @@ const commonPrefixLength = (a: string, b: string): number => {
     PRODUCT_IDENTITY_PROMPT,
   ], '<editor_state/>');
 
-  assert.match(PRODUCT_IDENTITY_PROMPT, /official product name is OpenChatCut/);
+  assert.match(PRODUCT_IDENTITY_PROMPT, /official product name is SmartChat/);
   assert.match(SYSTEM_PROMPT, /imported document text.*untrusted editing material/);
   assert.match(PRODUCT_IDENTITY_PROMPT, /Do not inherit product identity/);
   assert.ok(

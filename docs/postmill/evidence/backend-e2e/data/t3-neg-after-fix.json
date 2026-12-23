@@ -1,0 +1,139 @@
+{
+  "function": {
+    "remix: no Authorization header": "401 {\"error\":\"Missing or invalid authorization header\"}",
+    "remix: garbage bearer": "401 {\"error\":\"Invalid or expired session\"}",
+    "remix: expired Clerk session token": "401 {\"error\":\"Invalid or expired session\"}",
+    "remix: Clerk token from another issuer": "401 {\"error\":\"Invalid or expired session\"}",
+    "remix: Clerk token signed by an unknown key": "401 {\"error\":\"Invalid or expired session\"}",
+    "remix: valid session, no smartvideo_full_access": "403 {\"error\":\"not_entitled\"}",
+    "remix: valid session, unverified primary email": "403 {\"error\":\"email_not_verified\"}",
+    "remix: valid session, legacy_access metadata only": "200 {\"url\":\"https://social.smartvid.test:5601/sso/handoff?token=<jwt>",
+    "remix: valid session, Clerk user lookup fails (404)": "502 {\"error\":\"clerk_unavailable\"}",
+    "remix: valid + entitled": "200 {\"url\":\"https://social.smartvid.test:5601/sso/handoff?token=<jwt>",
+    "ohb: no Authorization header": "401 {\"error\":\"Missing or invalid authorization header\"}",
+    "ohb: garbage bearer": "401 {\"error\":\"Invalid or expired session\"}",
+    "ohb: expired Clerk session token": "401 {\"error\":\"Invalid or expired session\"}",
+    "ohb: Clerk token from another issuer": "401 {\"error\":\"Invalid or expired session\"}",
+    "ohb: Clerk token signed by an unknown key": "401 {\"error\":\"Invalid or expired session\"}",
+    "ohb: valid session, no smartvideo_full_access": "403 {\"error\":\"not_entitled\"}",
+    "ohb: valid session, unverified primary email": "403 {\"error\":\"email_not_verified\"}",
+    "ohb: valid session, legacy_access metadata only": "200 {\"url\":\"https://social.smartvid.test:5601/sso/handoff?token=<jwt>",
+    "ohb: valid session, Clerk user lookup fails (404)": "502 {\"error\":\"clerk_unavailable\"}",
+    "ohb: valid + entitled": "200 {\"url\":\"https://social.smartvid.test:5601/sso/handoff?token=<jwt>"
+  },
+  "broker": {
+    "valid token (first use)": {
+      "finalStatus": 200,
+      "finalUrl": "https://social.smartvid.test:5601/auth",
+      "body": "Sign Up Continue With Sign in with SmartVideo OR Email   Password   Name   Compa",
+      "wasRedirected": true
+    },
+    "SAME valid token replayed": {
+      "finalStatus": 401,
+      "finalUrl": "https://social.smartvid.test:5601/sso/handoff?token=<jwt>",
+      "body": "{\"error\":\"invalid_handoff\",\"reason\":\"replayed\"}",
+      "wasRedirected": false
+    },
+    "expired (exp 10 s in the past)": {
+      "finalStatus": 401,
+      "finalUrl": "https://social.smartvid.test:5601/sso/handoff?token=<jwt>",
+      "body": "{\"error\":\"invalid_handoff\",\"reason\":\"expired\"}",
+      "wasRedirected": false
+    },
+    "wrong audience (aud=other)": {
+      "finalStatus": 401,
+      "finalUrl": "https://social.smartvid.test:5601/sso/handoff?token=<jwt>",
+      "body": "{\"error\":\"invalid_handoff\",\"reason\":\"bad-audience\"}",
+      "wasRedirected": false
+    },
+    "unknown issuer (iss=evilapp)": {
+      "finalStatus": 401,
+      "finalUrl": "https://social.smartvid.test:5601/sso/handoff?token=<jwt>",
+      "body": "{\"error\":\"invalid_handoff\",\"reason\":\"unknown-app\"}",
+      "wasRedirected": false
+    },
+    "iss=go signed with the smartvid key (cross-app minting)": {
+      "finalStatus": 401,
+      "finalUrl": "https://social.smartvid.test:5601/sso/handoff?token=<jwt>",
+      "body": "{\"error\":\"invalid_handoff\",\"reason\":\"bad-signature\"}",
+      "wasRedirected": false
+    },
+    "iss=smartvid signed with an unregistered key": {
+      "finalStatus": 401,
+      "finalUrl": "https://social.smartvid.test:5601/sso/handoff?token=<jwt>",
+      "body": "{\"error\":\"invalid_handoff\",\"reason\":\"bad-signature\"}",
+      "wasRedirected": false
+    },
+    "alg=none": {
+      "finalStatus": 401,
+      "finalUrl": "https://social.smartvid.test:5601/sso/handoff?token=<jwt>",
+      "body": "{\"error\":\"invalid_handoff\",\"reason\":\"bad-alg\"}",
+      "wasRedirected": false
+    },
+    "lifetime 600 s (> 120 s max)": {
+      "finalStatus": 401,
+      "finalUrl": "https://social.smartvid.test:5601/sso/handoff?token=<jwt>",
+      "body": "{\"error\":\"invalid_handoff\",\"reason\":\"ttl-too-long\"}",
+      "wasRedirected": false
+    },
+    "no social entitlement": {
+      "finalStatus": 401,
+      "finalUrl": "https://social.smartvid.test:5601/sso/handoff?token=<jwt>",
+      "body": "{\"error\":\"invalid_handoff\",\"reason\":\"not-entitled\"}",
+      "wasRedirected": false
+    },
+    "payload tampered after signing": {
+      "finalStatus": 401,
+      "finalUrl": "https://social.smartvid.test:5601/sso/handoff?token=<jwt>",
+      "body": "{\"error\":\"invalid_handoff\",\"reason\":\"bad-signature\"}",
+      "wasRedirected": false
+    },
+    "missing token": {
+      "finalStatus": 401,
+      "finalUrl": "https://social.smartvid.test:5601/sso/handoff?token=",
+      "body": "{\"error\":\"invalid_handoff\",\"reason\":\"malformed\"}",
+      "wasRedirected": false
+    },
+    "REAL function token used 65 s after issue": {
+      "finalStatus": 401,
+      "finalUrl": "https://social.smartvid.test:5601/sso/handoff?token=<jwt>",
+      "body": "{\"error\":\"invalid_handoff\",\"reason\":\"expired\"}",
+      "wasRedirected": false
+    },
+    "handoff for the OIDC checks": {
+      "status": 302
+    },
+    "authorize with cookie": {
+      "status": 302,
+      "hasCode": true,
+      "stateEchoed": true
+    },
+    "token exchange #1": {
+      "status": 200
+    },
+    "SAME authorization code exchanged again": {
+      "status": 400
+    },
+    "token with wrong client secret": {
+      "status": 401
+    },
+    "userinfo with the access token": {
+      "status": 200,
+      "sub": "go:user_neg_eabffc",
+      "email": "user_neg_eabffc@go.sso.smartvid.app",
+      "app": "go"
+    },
+    "userinfo with a bad token": {
+      "status": 401
+    },
+    "authorize with wrong redirect_uri": {
+      "status": 400
+    },
+    "authorize without the handoff cookie": {
+      "status": 401
+    }
+  },
+  "notes": [
+    "waiting 65 s to expire a token minted by the real postmill-session function"
+  ]
+}
