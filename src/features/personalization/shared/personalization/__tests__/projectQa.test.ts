@@ -44,6 +44,8 @@ describe('runProjectQa', () => {
     expect(by(runProjectQa(base({ tracks: [t], assets: { 'blob:v1': { state: 'ok', rms: 0, peak: 0, seconds: 5 } } })), 'silent-v1')?.status).toBe('fail')
     expect(by(runProjectQa(base({ tracks: [t], assets: { 'blob:v1': { state: 'ok', rms: 0.1, peak: 0.5, seconds: 5 } } })), 'silent-v1')?.status).toBe('pass')
     expect(by(runProjectQa(base({ tracks: [t], assets: { 'blob:v1': { state: 'ok', rms: 0.3, peak: 1, clippedFraction: 0.05, seconds: 5 } } })), 'clip-v1')?.status).toBe('warn')
+    // after "Lower the volume" (track volume 0.7) the mix no longer reaches full scale, so the warning clears
+    expect(by(runProjectQa(base({ tracks: [{ ...t, volume: 0.7 }], assets: { 'blob:v1': { state: 'ok', rms: 0.3, peak: 1, clippedFraction: 0.05, seconds: 5 } } })), 'clip-v1')).toBeUndefined()
     expect(by(runProjectQa(base({ tracks: [t], assets: { 'blob:v1': { state: 'ok', rms: 0.1, peak: 0.5, seconds: 3 } } })), 'length-v1')?.action?.op).toBe('fitLength')
     expect(by(runProjectQa(base({ tracks: [t] })), 'file-v1')?.status).toBe('not-checked')
     expect(by(runProjectQa(base({ tracks: [t], assets: { 'blob:v1': { state: 'unknown' } } })), 'file-v1')?.status).toBe('not-checked')

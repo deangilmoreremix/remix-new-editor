@@ -1,0 +1,60 @@
+{
+  "recipients": 100,
+  "doneCount": 100,
+  "failed": 0,
+  "wallSeconds": 663.355,
+  "wallNote": "includes the abrupt-close recovery and any out-of-memory recoveries",
+  "crashesResumed": 0,
+  "abruptCloseAt": {
+    "finishedBefore": 15,
+    "banner": "An earlier batch was found: 15 of 100 videos are finished and kept in this browser. Press Resume to make only the rest.",
+    "keptFileCodecs": "h264/aac"
+  },
+  "perVideoMs": {
+    "speech": {
+      "mean": 2704.76,
+      "median": 2637
+    },
+    "render": {
+      "mean": 3606.54,
+      "median": 3559
+    },
+    "check": {
+      "mean": 94.86
+    },
+    "total": {
+      "mean": 6414.09,
+      "median": 6410,
+      "count": 100
+    }
+  },
+  "peakBrowserTreeMB": 8600,
+  "memoryNote": "resident memory of all chrome processes, sampled every ~3 s from ps; not a cgroup measurement",
+  "zip": {
+    "entries": 102,
+    "mp4s": 100,
+    "unzipOk": true,
+    "MB": 14.7
+  },
+  "probedVideos": 100,
+  "badVideos": [],
+  "distinctFiles": 100,
+  "whisper": {
+    "checkedVideos": 5,
+    "of": 100,
+    "namesHeard": 5,
+    "heard": [
+      "Hi Sarah, this video is for Maple Dental.",
+      "Hi Sarah, this video is for Iron Anchor Roofing.",
+      "Hi Sarah, this video is for Copper Kettle Cafe.",
+      "Hi Sarah, this video is for Harbor Light Realty.",
+      "Hi Sarah, this video is for Willow Yoga Studio."
+    ]
+  },
+  "notMeasured": [
+    "Whisper on the other videos",
+    "OCR of frames",
+    "cgroup memory"
+  ],
+  "estimates": "none stated: this file contains measured values only"
+}

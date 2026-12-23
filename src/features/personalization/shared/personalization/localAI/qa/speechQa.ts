@@ -204,6 +204,14 @@ export function exportChecks(i: { probe: ProbeResult | null; planSec?: number; p
           : { id: 'blackFrames', label: 'No black frames', status: 'pass', detail: `Start, middle and end have picture (brightness ${p.frames.map((f) => Math.round(f.luma)).join(' / ')}).` })
     }
   }
+  // Plays back: something of the file was actually decoded (a picture or sound), not only its headers read.
+  {
+    const gotFrames = !!p.frames?.length, gotAudio = !!p.audioLevels
+    const wantsBoth = p.hasVideo && p.hasAudio
+    add(gotFrames || gotAudio
+      ? { id: 'playable', label: 'Plays back', status: wantsBoth && !(gotFrames && gotAudio) ? 'warn' : 'pass', detail: `Decoded ${[gotFrames ? `${p.frames!.length} picture${p.frames!.length === 1 ? '' : 's'}` : '', gotAudio ? 'the sound' : ''].filter(Boolean).join(' and ')} from the file${wantsBoth && !(gotFrames && gotAudio) ? `; the ${gotFrames ? 'sound' : 'picture'} could not be decoded in this browser` : ''}.` }
+      : { id: 'playable', label: 'Plays back', status: 'not-checked', detail: 'The file opens, but this browser could not decode its picture or sound, so playback was not tried.' })
+  }
   if (p.hasAudio) {
     const a = p.audioLevels
     if (!a) {

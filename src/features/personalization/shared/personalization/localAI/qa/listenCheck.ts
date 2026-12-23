@@ -37,14 +37,22 @@ export async function listenCheck(r: ListenRequest): Promise<ListenResult | null
 }
 
 /** The values a recipient's line must say, taken from the form/brand fields the app already holds. */
-export function expectedFromFields(f: { name?: string; business?: string; offer?: string; cta?: string; website?: string; price?: string }): ExpectedSpoken {
+export function expectedFromFields(f: { name?: string; business?: string; offer?: string; cta?: string; website?: string; price?: string; /** The form's "Product or service" field: comma-separated names. */ productService?: string; /** Names a discovered business profile lists as services (the rest of productService are products). */ serviceNames?: readonly string[] }): ExpectedSpoken {
   const out: ExpectedSpoken = {}
   const price = f.price ?? /[$€£]\s?\d[\d,.]*|\d[\d,.]*\s?(?:dollars|euros|pounds|%|percent)/i.exec(f.offer ?? '')?.[0]
   if (f.name?.trim()) out.name = f.name.trim()
   if (f.business?.trim()) out.business = f.business.trim()
   if (price?.trim()) out.price = price.trim()
+  if (f.offer?.trim() && !/\{\{/.test(f.offer)) out.offer = f.offer.trim()
   if (f.website?.trim()) out.url = f.website.trim().replace(/^https?:\/\//i, '').replace(/\/$/, '')
   if (f.cta?.trim()) out.cta = f.cta.trim()
+  const services = new Set((f.serviceNames ?? []).map((n) => n.trim().toLowerCase()))
+  const items = (f.productService ?? '').split(',').map((x) => x.trim()).filter((x) => x && !/\{\{/.test(x))
+  // Only a name the line actually contains is listened for (expectedInScript), so naming several products asks for the one that is spoken.
+  const firstSaid = (list: string[]) => list[0]
+  const svc = items.filter((x) => services.has(x.toLowerCase())), prod = items.filter((x) => !services.has(x.toLowerCase()))
+  if (prod.length) out.product = firstSaid(prod)
+  if (svc.length) out.service = firstSaid(svc)
   return out
 }
 

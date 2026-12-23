@@ -1,0 +1,50 @@
+{
+  "analyzeSec": 181.096,
+  "dubSec": 181.115,
+  "spanishLines": [
+    "Hola Sarah, bienvenida a ACME Dental, casualmente tu cita de hoy."
+  ],
+  "summary": "Spanish dub: the original sound was muted inside 1 speech window (35% of the video). Music and effects outside those windows are the original, unchanged; music inside them dips with the voice because the voice cannot be separated from it. The voice is Piper davefx (es-ES, medium quality). Translated with OPUS-MT.",
+  "original": {
+    "vSrc": "blob:http://127.0.0.1:3225/90142164-ce61",
+    "aSrc": "blob:http://127.0.0.1:3225/be034e8c-fd95",
+    "vMuted": false,
+    "vVol": 1,
+    "aMuted": true,
+    "aVol": 1,
+    "vPaused": false,
+    "aPaused": false,
+    "vTime": 2.42,
+    "aTime": 2.45,
+    "aDur": 12.01,
+    "vDur": 12.01
+  },
+  "dubbed": {
+    "vSrc": "blob:http://127.0.0.1:3225/90142164-ce61",
+    "aSrc": "blob:http://127.0.0.1:3225/be034e8c-fd95",
+    "vMuted": true,
+    "vVol": 1,
+    "aMuted": false,
+    "aVol": 1,
+    "vPaused": false,
+    "aPaused": false,
+    "vTime": 2.47,
+    "aTime": 2.45,
+    "aDur": 12.01,
+    "vDur": 12.01
+  },
+  "switchedBack": {
+    "vSrc": "blob:http://127.0.0.1:3225/90142164-ce61",
+    "aSrc": "blob:http://127.0.0.1:3225/be034e8c-fd95",
+    "vMuted": false,
+    "vVol": 1,
+    "aMuted": true,
+    "aVol": 1,
+    "vPaused": false,
+    "aPaused": false,
+    "vTime": 3.45,
+    "aTime": 3.51,
+    "aDur": 12.01,
+    "vDur": 12.01
+  }
+}

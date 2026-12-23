@@ -410,6 +410,8 @@ export function personalizedVideoProcessor(o: ProcessorOptions): Processor<Video
         id: record.id, label: record.label ?? record.id, name: str('firstName', 'fullName'), business: str('businessName', 'company', 'companyName'),
         texts: [spokenText, ...Object.values(built.onScreen).filter((t): t is string => !!t)], script: readAloud, language: parts.language,
         ...(info ? { timing: info } : {}), startSec: c.startSec, videoSec: plannedSec, probe, planSec: plannedSec,
+        ...(str('offer') ? { offer: str('offer') } : {}), ...(str('callToAction') ? { cta: str('callToAction') } : {}),
+        others: [...o.recipients.values()].filter((r) => r.id !== record.id).map((r) => { const rv = r.variables as Record<string, unknown>; const pick = (...ks: string[]) => { for (const k of ks) { const x = rv?.[k]; if (typeof x === 'string' && x.trim()) return x.trim() } return undefined }; return { id: r.id, name: pick('firstName', 'fullName'), business: pick('businessName', 'company', 'companyName') } }),
       })
       const rowQaResult = rowQa(rq)
       const msVerify = o.deps.now() - tVerify

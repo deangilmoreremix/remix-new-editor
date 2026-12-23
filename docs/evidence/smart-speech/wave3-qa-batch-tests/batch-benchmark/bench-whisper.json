@@ -1,0 +1,35 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "r1__en",
+      "similarity": 1,
+      "expected": "Hi Sarah, this video is for Maple Dental.",
+      "heard": "Hi Sarah, this video is for Maple Dental."
+    },
+    {
+      "lang": "r21__en",
+      "similarity": 1,
+      "expected": "Hi Sarah, this video is for Iron Anchor Roofing.",
+      "heard": "Hi Sarah, this video is for Iron Anchor Roofing."
+    },
+    {
+      "lang": "r41__en",
+      "similarity": 1,
+      "expected": "Hi Sarah, this video is for Copper Kettle Cafe.",
+      "heard": "Hi Sarah, this video is for Copper Kettle Cafe."
+    },
+    {
+      "lang": "r61__en",
+      "similarity": 1,
+      "expected": "Hi Sarah, this video is for Harbor Light Realty.",
+      "heard": "Hi Sarah, this video is for Harbor Light Realty."
+    },
+    {
+      "lang": "r81__en",
+      "similarity": 1,
+      "expected": "Hi Sarah, this video is for Willow Yoga Studio.",
+      "heard": "Hi Sarah, this video is for Willow Yoga Studio."
+    }
+  ]
+}

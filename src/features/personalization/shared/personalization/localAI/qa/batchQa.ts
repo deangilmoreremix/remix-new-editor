@@ -29,6 +29,11 @@ export interface BatchRecipientQaInput {
   /** The exported file, once it exists. */
   probe?: ProbeResult | null
   planSec?: number
+  /** Other values this recipient's video must carry (the offer and the call to action), when the line or the design uses them. */
+  offer?: string
+  cta?: string
+  /** Every OTHER recipient of the same batch, so a value that belongs to someone else is caught in this video. */
+  others?: ReadonlyArray<{ id: string; name?: string; business?: string }>
 }
 
 export interface RecipientQa {
@@ -43,6 +48,22 @@ export interface RecipientQa {
 }
 
 const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\p{M}\p{P}\p{S}\s]+/gu, '')
+
+const wordIn = (hay: string, needle: string) => {
+  const n = needle.trim()
+  if (n.length < 3) return false
+  const esc = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(?<![\\p{L}\\p{N}])${esc}(?![\\p{L}\\p{N}])`, 'iu').test(hay)
+}
+
+/** A name or business cell that is plainly something else (an e-mail address, a web address, a bare number), or the same text in both: the columns were probably matched wrongly. */
+export function mappingProblems(name?: string, business?: string): string[] {
+  const out: string[] = []
+  const looksLike = (v: string) => (/@/.test(v) ? 'an e-mail address' : /^(https?:\/\/|www\.)/i.test(v) ? 'a web address' : /^[\d\s().+-]{5,}$/.test(v) ? 'a number' : '')
+  for (const [label, v] of [['name', name], ['business', business]] as const) { const w = v ? looksLike(v.trim()) : ''; if (w) out.push(`The ${label} "${(v ?? '').slice(0, 40)}" looks like ${w}.`) }
+  if (name?.trim() && business?.trim() && name.trim().toLowerCase() === business.trim().toLowerCase()) out.push('The name and the business are the same text.')
+  return out
+}
 
 export function qaForRecipient(i: BatchRecipientQaInput): RecipientQa {
   const checks: QaCheck[] = []
@@ -60,6 +81,24 @@ export function qaForRecipient(i: BatchRecipientQaInput): RecipientQa {
     }
     checks.push(...runSpeechQa({ script: i.script, timing: i.timing, startSec: i.startSec, sceneSec: i.videoSec, videoSec: i.videoSec, samples: i.samples, sampleRate: i.sampleRate, probe: i.probe ?? undefined, planSec: i.planSec }).filter((c) => c.id !== 'tokens'))
   } else if (i.probe) checks.push(...runSpeechQa({ script: '', probe: i.probe, planSec: i.planSec }).filter((c) => c.id !== 'tokens'))
+  // This recipient's own values are all in this video, and nobody else's are.
+  const own = [i.name, i.business, i.offer, i.cta].map((v) => v?.trim() ?? '').filter(Boolean)
+  const joined = i.texts.join(' \n ')
+  const missingOwn = own.filter((v) => !has(v))
+  const leaks = (i.others ?? []).flatMap((o) => ([['name', o.name], ['business', o.business]] as const)
+    .map(([k, v]) => ({ who: o.id, kind: k, value: (v ?? '').trim() }))
+    .filter((x) => x.value && !own.some((m) => m.toLowerCase() === x.value.toLowerCase()) && !own.some((m) => norm(m).includes(norm(x.value))) && wordIn(joined, x.value)))
+  if (i.texts.length) {
+    checks.push(leaks.length
+      ? { id: 'personalizedContent', label: 'Only this recipient’s content', status: 'fail', hard: true, detail: `This video contains ${leaks.slice(0, 3).map((l) => `another recipient’s ${l.kind} "${l.value}"`).join(', ')}.`, fix: 'Check the recipient’s row and the line for a value that belongs to someone else.' }
+      : missingOwn.length
+        ? { id: 'personalizedContent', label: 'Only this recipient’s content', status: 'warn', detail: `Not in this video’s text: ${missingOwn.map((v) => `"${v.slice(0, 40)}"`).join(', ')}. That is fine when the line and design do not use them.` }
+        : { id: 'personalizedContent', label: 'Only this recipient’s content', status: 'pass', detail: `${own.length} of this recipient’s values appear; none from the other ${i.others?.length ?? 0} recipients.` })
+  }
+  const mp = mappingProblems(i.name, i.business)
+  checks.push(mp.length
+    ? { id: 'recipientMapping', label: 'Recipient columns matched correctly', status: 'warn', detail: mp.join(' '), fix: 'Check which column is matched to the name and to the business.' }
+    : { id: 'recipientMapping', label: 'Recipient columns matched correctly', status: 'pass', detail: 'The name and business cells read as a name and a business.' })
   const summary = qaSummary(checks)
   const bad = checks.find((c) => c.status === 'fail')
   return { id: i.id, label: i.label ?? i.id, checks, summary, blocked: !summary.ok, ...(bad ? { firstProblem: `${bad.label}: ${bad.detail}` } : {}) }

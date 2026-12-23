@@ -66,13 +66,14 @@ export interface ProjectQa {
  */
 /** What a spoken line must say for this recipient: name, business, price, web address and call to action from the form and brand. */
 export function useExpectedSpoken(): ExpectedSpoken {
-  const { source, previewSettings, previewVideo, clientForm = {}, assets } = useDemoPersonalize()
+  const { source, previewSettings, previewVideo, clientForm = {}, assets, discoveredProfile } = useDemoPersonalize()
   return useMemo(() => {
-    const f = clientForm as { name?: string; businessName?: string; offer?: string; callToAction?: string; website?: string }
+    const f = clientForm as { name?: string; businessName?: string; offer?: string; callToAction?: string; website?: string; productService?: string }
+    const serviceNames = ((discoveredProfile?.services ?? []) as Array<{ name?: string | null } | null>).map((x) => x?.name ?? '').filter(Boolean) as string[]
     let brand: { offer?: string; cta?: string; website?: string } | undefined
     try { brand = buildPreviewInput({ source, previewSettings, previewVideo, clientForm, assets }).brand } catch { brand = undefined }
-    return expectedFromFields({ name: f.name, business: f.businessName, offer: brand?.offer || f.offer, cta: brand?.cta || f.callToAction, website: brand?.website || f.website })
-  }, [source, previewSettings, previewVideo, clientForm, assets])
+    return expectedFromFields({ name: f.name, business: f.businessName, offer: brand?.offer || f.offer, cta: brand?.cta || f.callToAction, website: brand?.website || f.website, productService: f.productService, serviceNames })
+  }, [source, previewSettings, previewVideo, clientForm, assets, discoveredProfile])
 }
 
 export function useProjectQa(): ProjectQa {

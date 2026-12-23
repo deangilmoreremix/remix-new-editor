@@ -1,0 +1,17 @@
+{
+  "hosts": [
+    "",
+    "127.0.0.1:3225",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "model:127.0.0.1:3225",
+    "model:cdn.jsdelivr.net",
+    "model:huggingface.co",
+    "model:us.aws.cdn.hf.co",
+    "us.aws.cdn.hf.co"
+  ],
+  "paid": []
+}
