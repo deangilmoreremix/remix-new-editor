@@ -1,0 +1,516 @@
+{
+ "nl": {
+  "old_total": 13678,
+  "old_pass": 13639,
+  "old_fail": 0,
+  "new_total": 13740,
+  "new_pass": 13701,
+  "new_fail": 0,
+  "passed_before_not_now": [
+   [
+    "libraries/nestjs-libraries/src/comms/telegram-bot-token-conflict.wiring.spec.ts",
+    "Telegram bot-token conflict wiring (KAN-911) C. two channels may share a bot (channel-vs-channel is allowed)"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager getClientInformation resolves a token-only env app (telegram) without an orgId"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager SmartVideo native providers (Bluesky only) lists Bluesky next to the org-enabled providers, and nothing else without an app"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager SmartVideo native providers (Bluesky only) resolves Bluesky without an org or env app (checked lookup, internal plugs, isProviderEnabled)"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager SmartVideo native providers (Bluesky only) does NOT exempt x from the app check"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager SmartVideo native providers (Bluesky only) does NOT exempt mastodon from the app check"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager SmartVideo native providers (Bluesky only) does NOT exempt telegram from the app check"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager SmartVideo native providers (Bluesky only) does NOT exempt peertube from the app check"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager SmartVideo native providers (Bluesky only) does NOT exempt linkedin from the app check"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager SmartVideo native providers (Bluesky only) does NOT exempt youtube from the app check"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager SmartVideo native providers (Bluesky only) does NOT exempt muapi-youtube from the app check"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager SmartVideo native providers (Bluesky only) does NOT exempt bluesky-evil from the app check"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager SmartVideo native providers (Bluesky only) does NOT exempt Bluesky from the app check"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/design/design-share.service.spec.ts",
+    "DesignShareService rejects invalid expiry Wed Dec 23 2026 19:31:15 GMT+0000 (Coordinated Universal Time)"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/design/design-share.service.spec.ts",
+    "DesignShareService rejects invalid expiry Fri Dec 24 2027 19:31:16 GMT+0000 (Coordinated Universal Time)"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/file/file.access.spec.ts",
+    "FileService.assertFileAvailable rejects a missing or soft-deleted file: {\"id\":\"file-1\",\"deletedAt\":\"2026-12-23T19:34:21.396Z\"}"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.service.spec.ts",
+    "CalendarShareService rejects invalid expiry 2026-12-23T19:30:09.015Z"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.service.spec.ts",
+    "CalendarShareService rejects invalid expiry 2027-12-24T19:30:10.015Z"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.spec.ts",
+    "PostDeletionService reports manual cleanup for a legacy Telegram album that only stored the first message"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.spec.ts",
+    "PostDeletionService does not ask for manual cleanup when a Telegram album stored every message id"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.spec.ts",
+    "PostDeletionService leaves a single-media Telegram post unchanged"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.spec.ts",
+    "PostDeletionService does not refresh a Telegram SDK auth failure without a refresh token"
+   ]
+  ],
+  "failed_in_both": [],
+  "fixed_now_pass": [],
+  "added": 84,
+  "added_not_passing": [],
+  "removed": [
+   [
+    "libraries/nestjs-libraries/src/comms/telegram-bot-token-conflict.wiring.spec.ts",
+    "Telegram bot-token conflict wiring (KAN-911) C. two channels may share a bot (channel-vs-channel is allowed)"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager getClientInformation resolves a token-only env app (telegram) without an orgId"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager SmartVideo native providers (Bluesky only) lists Bluesky next to the org-enabled providers, and nothing else without an app"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager SmartVideo native providers (Bluesky only) resolves Bluesky without an org or env app (checked lookup, internal plugs, isProviderEnabled)"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager SmartVideo native providers (Bluesky only) does NOT exempt x from the app check"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager SmartVideo native providers (Bluesky only) does NOT exempt mastodon from the app check"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager SmartVideo native providers (Bluesky only) does NOT exempt telegram from the app check"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager SmartVideo native providers (Bluesky only) does NOT exempt peertube from the app check"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager SmartVideo native providers (Bluesky only) does NOT exempt linkedin from the app check"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager SmartVideo native providers (Bluesky only) does NOT exempt youtube from the app check"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager SmartVideo native providers (Bluesky only) does NOT exempt muapi-youtube from the app check"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager SmartVideo native providers (Bluesky only) does NOT exempt bluesky-evil from the app check"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager SmartVideo native providers (Bluesky only) does NOT exempt Bluesky from the app check"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/design/design-share.service.spec.ts",
+    "DesignShareService rejects invalid expiry Wed Dec 23 2026 19:31:15 GMT+0000 (Coordinated Universal Time)"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/design/design-share.service.spec.ts",
+    "DesignShareService rejects invalid expiry Fri Dec 24 2027 19:31:16 GMT+0000 (Coordinated Universal Time)"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/file/file.access.spec.ts",
+    "FileService.assertFileAvailable rejects a missing or soft-deleted file: {\"id\":\"file-1\",\"deletedAt\":\"2026-12-23T19:34:21.396Z\"}"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.service.spec.ts",
+    "CalendarShareService rejects invalid expiry 2026-12-23T19:30:09.015Z"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.service.spec.ts",
+    "CalendarShareService rejects invalid expiry 2027-12-24T19:30:10.015Z"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.spec.ts",
+    "PostDeletionService reports manual cleanup for a legacy Telegram album that only stored the first message"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.spec.ts",
+    "PostDeletionService does not ask for manual cleanup when a Telegram album stored every message id"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.spec.ts",
+    "PostDeletionService leaves a single-media Telegram post unchanged"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.spec.ts",
+    "PostDeletionService does not refresh a Telegram SDK auth failure without a refresh token"
+   ]
+  ]
+ },
+ "be": {
+  "old_total": 2743,
+  "old_pass": 2742,
+  "old_fail": 1,
+  "new_total": 2754,
+  "new_pass": 2753,
+  "new_fail": 1,
+  "passed_before_not_now": [
+   [
+    "apps/backend/src/smartvideo-native-gate.spec.ts",
+    "PUB-02 registration: only Bluesky is a native social provider the native list is exactly [\"bluesky\"] and lives in code"
+   ],
+   [
+    "apps/backend/src/smartvideo-native-gate.spec.ts",
+    "PUB-02 registration: only Bluesky is a native social provider with the env allow-list unset, bluesky is the ONLY social provider registered"
+   ],
+   [
+    "apps/backend/src/smartvideo-native-gate.spec.ts",
+    "PUB-02 registration: only Bluesky is a native social provider every other social provider id in providers.generated.ts is NOT registered (X, Mastodon, Telegram, PeerTube, ...)"
+   ],
+   [
+    "apps/backend/src/smartvideo-native-gate.spec.ts",
+    "PUB-02 registration: only Bluesky is a native social provider muapi-* ids are not providers at all (they are synced rows that stay unresolvable)"
+   ],
+   [
+    "apps/backend/src/smartvideo-native-gate.spec.ts",
+    "PUB-02 registration: only Bluesky is a native social provider the env allow-list keeps working exactly as before (it can add, never remove the native provider)"
+   ],
+   [
+    "apps/backend/src/smartvideo-native-gate.spec.ts",
+    "PUB-02 registration: only Bluesky is a native social provider non-social domains are unaffected by the gate"
+   ],
+   [
+    "apps/backend/src/services/auth/auth.service.spec.ts",
+    "AuthService (backend) getOrgFromCookie returns false for an invalid invite claim: {\"timeLimit\":\"2026-12-23T18:35:03.548Z\"}"
+   ]
+  ],
+  "failed_in_both": [
+   [
+    "apps/backend/src/api/routes/template-store.controller.spec.ts",
+    "TemplateStoreController is registered for session auth and CSRF"
+   ]
+  ],
+  "fixed_now_pass": [],
+  "added": 18,
+  "added_not_passing": [],
+  "removed": [
+   [
+    "apps/backend/src/smartvideo-native-gate.spec.ts",
+    "PUB-02 registration: only Bluesky is a native social provider the native list is exactly [\"bluesky\"] and lives in code"
+   ],
+   [
+    "apps/backend/src/smartvideo-native-gate.spec.ts",
+    "PUB-02 registration: only Bluesky is a native social provider with the env allow-list unset, bluesky is the ONLY social provider registered"
+   ],
+   [
+    "apps/backend/src/smartvideo-native-gate.spec.ts",
+    "PUB-02 registration: only Bluesky is a native social provider every other social provider id in providers.generated.ts is NOT registered (X, Mastodon, Telegram, PeerTube, ...)"
+   ],
+   [
+    "apps/backend/src/smartvideo-native-gate.spec.ts",
+    "PUB-02 registration: only Bluesky is a native social provider muapi-* ids are not providers at all (they are synced rows that stay unresolvable)"
+   ],
+   [
+    "apps/backend/src/smartvideo-native-gate.spec.ts",
+    "PUB-02 registration: only Bluesky is a native social provider the env allow-list keeps working exactly as before (it can add, never remove the native provider)"
+   ],
+   [
+    "apps/backend/src/smartvideo-native-gate.spec.ts",
+    "PUB-02 registration: only Bluesky is a native social provider non-social domains are unaffected by the gate"
+   ],
+   [
+    "apps/backend/src/services/auth/auth.service.spec.ts",
+    "AuthService (backend) getOrgFromCookie returns false for an invalid invite claim: {\"timeLimit\":\"2026-12-23T18:35:03.548Z\"}"
+   ]
+  ]
+ },
+ "fe": {
+  "old_total": 9053,
+  "old_pass": 9021,
+  "old_fail": 32,
+  "new_total": 9073,
+  "new_pass": 9040,
+  "new_fail": 33,
+  "passed_before_not_now": [
+   [
+    "apps/frontend/src/components/launches/helpers/web3-init.spec.tsx",
+    "AddProviderComponent Web3 initialization opens the provider modal with the nonce from a successful response"
+   ],
+   [
+    "apps/frontend/src/components/smartvideo/native-publish/native-publish-now.spec.ts",
+    "messages and identifiers only bluesky is a native publish identifier (muapi-* and every other provider are not)"
+   ]
+  ],
+  "failed_in_both": [
+   [
+    "apps/frontend/src/components/ai/ai-error-display.spec.tsx",
+    "AiErrorDisplay renders an upstream provider error attributed to the provider, not Postmill"
+   ],
+   [
+    "apps/frontend/src/components/analytics/translation-catalogs.spec.ts",
+    "analytics translation catalogs en localizes the post list explanations"
+   ],
+   [
+    "apps/frontend/src/components/billing/first.billing.gate.spec.tsx",
+    "FirstBillingComponent gate actions logs out from the gate"
+   ],
+   [
+    "apps/frontend/src/components/dashboard/dashboard.component.spec.tsx",
+    "DashboardComponent shell renders the header, setup, attention, channels, kpi, trend, schedule, campaigns, inbox, media, usage, and recommendations sections"
+   ],
+   [
+    "apps/frontend/src/components/dashboard/dashboard.setup.spec.tsx",
+    "DashboardSetup (Part G) shows all six steps incomplete with empty data and 0/6 progress"
+   ],
+   [
+    "apps/frontend/src/components/dashboard/dashboard.setup.spec.tsx",
+    "DashboardSetup (Part G) dismiss persists to localStorage and hides the panel"
+   ],
+   [
+    "apps/frontend/src/components/composer/channel-localization.spec.ts",
+    "composer channel localization renders every 'ar' plural form with real i18next"
+   ],
+   [
+    "apps/frontend/src/components/composer/channel-localization.spec.ts",
+    "composer channel localization renders every 'pl' plural form with real i18next"
+   ],
+   [
+    "apps/frontend/src/components/composer/channel-localization.spec.ts",
+    "composer channel localization renders every 'ru' plural form with real i18next"
+   ],
+   [
+    "apps/frontend/src/components/composer/design-format-attachment.spec.tsx",
+    "DesignFormatAttachment shows same-design mappings, uncropped ratio previews, and missing-format guidance"
+   ],
+   [
+    "apps/frontend/src/components/composer/design-format-attachment.spec.tsx",
+    "DesignFormatAttachment loads mixed media once and renders nothing for plain uploads"
+   ],
+   [
+    "apps/frontend/src/components/composer/editor.spec.tsx",
+    "EditorWrapper scheduled comment support note names the selected platform that does not accept scheduled comments"
+   ],
+   [
+    "apps/frontend/src/components/composer/picks.socials.component.spec.tsx",
+    "PicksSocialsComponent confirms Clear once for all committed channels and applies it on Done"
+   ],
+   [
+    "apps/frontend/src/components/composer/select.current.spec.tsx",
+    "SelectCurrent shows the exact removal copy and keeps the channel on cancel"
+   ],
+   [
+    "apps/frontend/src/components/composer/select.current.spec.tsx",
+    "SelectCurrent does not HTML-escape account names in the confirmation copy"
+   ],
+   [
+    "apps/frontend/src/components/launches/delete-post.modal.spec.tsx",
+    "DeletePostModal confirms supported remote deletion and reports success"
+   ],
+   [
+    "apps/frontend/src/components/launches/delete-post.modal.spec.tsx",
+    "DeletePostModal explains unavailable channels and keeps SmartSocial-only removal distinct"
+   ],
+   [
+    "apps/frontend/src/components/launches/delete-post.modal.spec.tsx",
+    "DeletePostModal explains legacy LinkedIn comments that cannot be deleted from here"
+   ],
+   [
+    "apps/frontend/src/components/analytics/views/overview.tab.spec.tsx",
+    "OverviewTab explains that Overview includes activity outside Postmill"
+   ],
+   [
+    "apps/frontend/src/components/analytics/views/posts.tab.spec.tsx",
+    "PostsTab renders empty state with an Overview activity explanation"
+   ],
+   [
+    "apps/frontend/src/components/launches/calendar/card.spec.tsx",
+    "CalendarItem card layout (C2) post actions offers only the safe published actions, never the public preview"
+   ],
+   [
+    "apps/frontend/src/components/launches/calendar/card.spec.tsx",
+    "CalendarItem card layout (C2) state-specific safe actions offers duplicate and SmartSocial-only removal instead of full editing"
+   ],
+   [
+    "apps/frontend/src/components/launches/calendar/card.spec.tsx",
+    "CalendarItem deletion actions keeps remote and SmartSocial-only actions distinct"
+   ],
+   [
+    "apps/frontend/src/components/launches/calendar/helpers.spec.tsx",
+    "usePostActions filtered group deletion uses hidden group siblings for published and all-channel confirmation"
+   ],
+   [
+    "apps/frontend/src/components/launches/post-detail/post.detail.modal.spec.tsx",
+    "PostDetailModal removes full editing and uses SmartSocial-only removal wording for published posts"
+   ],
+   [
+    "apps/frontend/src/components/launches/post-detail/post.detail.modal.spec.tsx",
+    "PostDetailModal remote deletion action uses distinct remote and SmartSocial-only callbacks"
+   ],
+   [
+    "apps/frontend/src/components/settings/comms/comms-config.modal.spec.tsx",
+    "CommsConfigForm platform vs flat mode platform mode: Connect is primary, everything else collapsed under Advanced"
+   ],
+   [
+    "apps/frontend/src/components/settings/comms/comms-config.modal.spec.tsx",
+    "CommsConfigForm platform connect env connect POSTs platform-connect and refetches on success"
+   ],
+   [
+    "apps/frontend/src/components/settings/comms/comms-config.modal.spec.tsx",
+    "CommsConfigForm platform connect env connect shows the backend error verbatim inline on failure"
+   ],
+   [
+    "apps/frontend/src/components/settings/storage/storage.tab.spec.tsx",
+    "StorageTab provider list (ProviderListShell) renders the \"Storage Providers\" heading and the always-on LOCAL card"
+   ],
+   [
+    "apps/frontend/src/components/settings/storage/storage.tab.spec.tsx",
+    "StorageTab provider list (ProviderListShell) local (SmartSocial Storage) is display-only: no modal on click, no Test action"
+   ],
+   [
+    "apps/frontend/src/components/launches/web3/providers/moltbook.provider.spec.tsx",
+    "MoltbookProvider never sends the agent API key in a URL"
+   ]
+  ],
+  "fixed_now_pass": [],
+  "added": 21,
+  "added_not_passing": [],
+  "removed": [
+   [
+    "apps/frontend/src/components/smartvideo/native-publish/native-publish-now.spec.ts",
+    "messages and identifiers only bluesky is a native publish identifier (muapi-* and every other provider are not)"
+   ]
+  ]
+ },
+ "kernel": {
+  "old_total": 2380,
+  "old_pass": 2380,
+  "old_fail": 0,
+  "new_total": 2380,
+  "new_pass": 2380,
+  "new_fail": 0,
+  "passed_before_not_now": [
+   [
+    "libraries/providers/kernel/src/__tests__/social-delete.adapters.spec.ts",
+    "social deletePost REST adapters maps Telegram message to delete not found to already_deleted"
+   ],
+   [
+    "libraries/providers/kernel/src/domains/social-families/linkedin-base.spec.ts",
+    "LINKEDIN_API_VERSION is the only LinkedIn-Version value in /tmp/claude-0/s/590833020237/scratchpad/t2/base21/libraries/providers/kernel/src/domains/social-families/linkedin-base.ts"
+   ],
+   [
+    "libraries/providers/kernel/src/domains/social-families/linkedin-base.spec.ts",
+    "LINKEDIN_API_VERSION is the only LinkedIn-Version value in /tmp/claude-0/s/590833020237/scratchpad/t2/base21/libraries/providers/linkedin-page/src/v1/social.adapter.ts"
+   ]
+  ],
+  "failed_in_both": [],
+  "fixed_now_pass": [],
+  "added": 3,
+  "added_not_passing": [],
+  "removed": [
+   [
+    "libraries/providers/kernel/src/__tests__/social-delete.adapters.spec.ts",
+    "social deletePost REST adapters maps Telegram message to delete not found to already_deleted"
+   ],
+   [
+    "libraries/providers/kernel/src/domains/social-families/linkedin-base.spec.ts",
+    "LINKEDIN_API_VERSION is the only LinkedIn-Version value in /tmp/claude-0/s/590833020237/scratchpad/t2/base21/libraries/providers/kernel/src/domains/social-families/linkedin-base.ts"
+   ],
+   [
+    "libraries/providers/kernel/src/domains/social-families/linkedin-base.spec.ts",
+    "LINKEDIN_API_VERSION is the only LinkedIn-Version value in /tmp/claude-0/s/590833020237/scratchpad/t2/base21/libraries/providers/linkedin-page/src/v1/social.adapter.ts"
+   ]
+  ]
+ },
+ "tg": {
+  "old_total": 244,
+  "old_pass": 244,
+  "old_fail": 0,
+  "new_total": 264,
+  "new_pass": 264,
+  "new_fail": 0,
+  "passed_before_not_now": [
+   [
+    "libraries/providers/telegram/src/v1/comms.adapter.spec.ts",
+    "TelegramCommsAdapter refuses to send to a group chat id left by a group-claimed link"
+   ],
+   [
+    "libraries/providers/telegram/src/v1/comms.adapter.spec.ts",
+    "TelegramCommsAdapter sends a DM via sendMessage"
+   ],
+   [
+    "libraries/providers/telegram/src/v1/comms.adapter.spec.ts",
+    "TelegramCommsAdapter registers the webhook with the secret token"
+   ],
+   [
+    "libraries/providers/telegram/src/v1/comms.adapter.spec.ts",
+    "TelegramCommsAdapter throws on a Telegram error payload"
+   ]
+  ],
+  "failed_in_both": [],
+  "fixed_now_pass": [],
+  "added": 24,
+  "added_not_passing": [],
+  "removed": [
+   [
+    "libraries/providers/telegram/src/v1/comms.adapter.spec.ts",
+    "TelegramCommsAdapter refuses to send to a group chat id left by a group-claimed link"
+   ],
+   [
+    "libraries/providers/telegram/src/v1/comms.adapter.spec.ts",
+    "TelegramCommsAdapter sends a DM via sendMessage"
+   ],
+   [
+    "libraries/providers/telegram/src/v1/comms.adapter.spec.ts",
+    "TelegramCommsAdapter registers the webhook with the secret token"
+   ],
+   [
+    "libraries/providers/telegram/src/v1/comms.adapter.spec.ts",
+    "TelegramCommsAdapter throws on a Telegram error payload"
+   ]
+  ]
+ }
+}

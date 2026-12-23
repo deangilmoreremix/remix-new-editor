@@ -2,7 +2,9 @@
 // Patch 0009 (PUB-02, Bluesky native publishing) carries three shared files into Postmill. They must stay byte-identical to the shared
 // sources (the host and the Postmill server compute the SAME content hash and verify the SAME signatures). Also pins what the patch
 // may touch and what it must never add.
-import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -20,9 +22,30 @@ const carried = (path: string): string | null => {
 }
 const read = (p: string) => readFileSync(join(repo, p), 'utf8')
 
+// Patch 0021 (Telegram native) edits the carried nativeContent.ts (provider list, per-provider media limits, reply id prefix). The shared source is
+// the post-0021 text, so the check applies 0021's hunk for that one file to the 0009 copy with `patch -F0` and compares the result.
+const NATIVE_CONTENT = 'libraries/nestjs-libraries/src/smartvideo/publish/nativeContent.ts'
+const patch0021 = readFileSync(join(repo, 'services/postmill/patches/0021-smartvideo-telegram-native.patch'), 'utf8')
+const afterPatch0021 = (path: string, text: string): string => {
+  const start = patch0021.indexOf(`diff -ruN a/${path} b/${path}\n`)
+  if (start < 0) throw new Error(`0021 does not touch ${path}`)
+  const next = patch0021.indexOf('\ndiff -ruN ', start + 1)
+  const hunk = patch0021.slice(start, next < 0 ? undefined : next + 1)
+  const dir = mkdtempSync(join(tmpdir(), 'nc0021-'))
+  try {
+    mkdirSync(dirname(join(dir, path)), { recursive: true })
+    writeFileSync(join(dir, path), text)
+    writeFileSync(join(dir, 'p.patch'), hunk)
+    execFileSync('patch', ['-p1', '-F0', '--no-backup-if-mismatch', '-i', 'p.patch'], { cwd: dir, stdio: 'pipe' })
+    return readFileSync(join(dir, path), 'utf8')
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+
 describe('patch 0009: carried copies', () => {
-  it('nativeContent.ts and nativeApproval.ts are byte-identical to the shared sources', () => {
-    expect(carried('libraries/nestjs-libraries/src/smartvideo/publish/nativeContent.ts')).toBe(read('services/postmill/muapi/src/publish/nativeContent.ts'))
+  it('nativeContent.ts (with patch 0021 applied on top) and nativeApproval.ts are byte-identical to the shared sources', () => {
+    expect(afterPatch0021(NATIVE_CONTENT, carried(NATIVE_CONTENT) as string)).toBe(read('services/postmill/muapi/src/publish/nativeContent.ts'))
     expect(carried('libraries/nestjs-libraries/src/smartvideo/publish/nativeApproval.ts')).toBe(read('services/postmill/muapi/src/publish/nativeApproval.ts'))
   })
   it('the frontend nativePublish.ts is byte-identical to the bridge source', () => {
@@ -142,6 +165,55 @@ describe('patch 0009: scope', () => {
   })
 
   it('only the native publish service opens an approved context, and the controller is the only caller of it', () => {
+    const users = productionFiles.filter((f) => addedBy(f).includes('runWithApprovedNativePublish('))
+    expect(users).toEqual(['libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts'])
+  })
+})
+
+// Patch 0021 (slice T2): Telegram becomes the second native provider behind the SAME approval gate. What it may touch is pinned.
+describe('patch 0021: scope', () => {
+  const files = [...patch0021.matchAll(/^\+\+\+ b\/(\S+)\t/gm)].map((m) => m[1])
+  const addedBy = (file: string): string => {
+    const start = patch0021.indexOf(`\n+++ b/${file}\t`)
+    const next = patch0021.indexOf('\ndiff -ruN ', start + 1)
+    return patch0021.slice(start, next < 0 ? undefined : next).split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).join('\n')
+  }
+  const productionFiles = files.filter((f) => !/\.(spec|test|int-spec|testkit)\.[tj]sx?$/.test(f) && !/approved\.fixtures\.ts$/.test(f))
+  const added = productionFiles.map(addedBy).join('\n')
+
+  it('adds no schema, migration, workflow, Inngest function, timer or cron', () => {
+    expect(files.filter((f) => /schema\.prisma|migrations?\//.test(f))).toEqual([])
+    expect(files.filter((f) => /workflows?\/|inngest|smartvideo\/channels\//i.test(f))).toEqual([])
+    for (const forbidden of ['@Cron', 'setInterval(', 'inngest.createFunction', 'createFunction(', 'post-publish', 'autopost-process', 'missing-post-finder', 'startWorkflow', 'SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS =']) {
+      expect(added, forbidden).not.toContain(forbidden)
+    }
+  })
+
+  it('registers exactly bluesky and telegram as native providers, as a frozen constant (no env var)', () => {
+    expect(addedBy('libraries/nestjs-libraries/src/smartvideo/native-providers.ts')).toMatch(/\['bluesky', 'telegram'\]/)
+    expect(added).not.toMatch(/SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS[^\n]*(mastodon|peertube|'x'|threads|linkedin|instagram|facebook|youtube|tiktok|pinterest)/i)
+    expect(added).not.toMatch(/process\.env\.SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS/)
+  })
+
+  it('touches only the Telegram provider, the kernel context, the native publish files and the Telegram-specific registration points', () => {
+    expect(files.filter((f) => /libraries\/providers\/(?!telegram|kernel)/.test(f))).toEqual([])
+    expect(files).toContain('libraries/providers/telegram/src/v1/social.adapter.ts')
+    expect(files).toContain('libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts')
+  })
+
+  it('every Telegram write calls requireApprovedNativePublish and the comms entry points are refused', () => {
+    const adapter = addedBy('libraries/providers/telegram/src/v1/social.adapter.ts')
+    for (const op of ['post', 'reply', 'comment', 'delete']) expect(adapter, op).toContain(`requireApprovedNativePublish('telegram', '${op}')`)
+    const comms = addedBy('libraries/providers/telegram/src/v1/comms.adapter.ts')
+    expect(comms).toContain('telegram_comms_disabled')
+  })
+
+  it('never reads or writes the MuAPI key and never uses the platform TELEGRAM_TOKEN', () => {
+    expect(added).not.toMatch(/x-api-key|MUAPI_KEY|muapiKey|getMuapiKey|api\.muapi\.ai/i)
+    expect(added).not.toMatch(/process\.env\.TELEGRAM_TOKEN/)
+  })
+
+  it('only the native publish service opens an approved context', () => {
     const users = productionFiles.filter((f) => addedBy(f).includes('runWithApprovedNativePublish('))
     expect(users).toEqual(['libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts'])
   })

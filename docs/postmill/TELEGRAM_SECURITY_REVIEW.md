@@ -4,7 +4,7 @@ Slice T1 of the Telegram native-provider plan. Scope: the original upstream Tele
 (`libraries/providers/telegram`, postmill-ai/postmill-app v2.0.0 `28dbf3bc`) hardened by
 `services/postmill/patches/0020-smartvideo-telegram-hardening.patch`. Identical file in remix-new-editor and OpenHiggsBolt. Nothing here is deployed.
 
-**Telegram is NOT enabled by this slice.** It stays unregistered and hidden: `SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS` is still `['bluesky']`, the patch touches no registry, no kernel file, no gate and no `agent-tools`. Enabling it, and gating its outbound actions behind the server-verified approval, is slice T2.
+**Status after slice T2 (patch 0021, section 12).** Patch 0020 (slice T1, sections 1 to 11) left Telegram unregistered. Patch 0021 registers it as the second native provider behind the same server-verified approval gate as Bluesky: `SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS` is now the frozen constant `['bluesky','telegram']`. Sections 1 to 11 below are the T1 review as it was written (they describe the tree with patches up to 0020, where Telegram is unregistered); section 12 is what T2 added and which T1 items it closed. Telegram is **Implemented but unverified**: tested locally against a fake Bot API, never run against the real Telegram.
 
 How to read the citations. `P:<path>:<line>` is a line in the **patched Postmill tree** (pristine `vendor/postmill` copy + patches 0001..0020 + brand layer, `bash services/postmill/apply-patches.sh <copy>`). `U:<path>:<line>` is a line in pristine upstream v2.0.0 (`vendor/postmill`). Paths under `libraries/providers/telegram/src/v1/` are shortened to `tg/`. Test names are the `describe`/`it` titles in the spec files under `P:tg/`. Everything was run locally in throwaway trees; see section 11 for what was not.
 
@@ -134,3 +134,75 @@ Mutation checks (one change at a time to the patched source, then the Telegram p
 - No load or concurrency test of the reader cache beyond the LRU unit test.
 - The `request` library's proxy handling was verified by the constructor options and a test with the env set, not on a real proxy.
 - Telegram is unregistered; nothing proves it behaves under the approval gate because the gate is not applied (T2).
+
+## 12. Slice T2: Telegram enabled behind the approval gate (patch 0021)
+
+Identical file in both repos. Nothing is deployed, nothing was sent to the real Telegram. Every "sent" below means "received by a local fake Bot API on 127.0.0.1", which proves our code paths, not Telegram.
+
+### 12.1 What patch 0021 does
+
+- **Registration.** `SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS` is `Object.freeze(['bluesky','telegram'])` (a code constant, not an environment variable; `process.env.SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS` is read nowhere). The provider registry now has exactly two social providers. Telegram is exempt from the integration manager's "needs a platform app" check like Bluesky (so it is listed), but it still needs the customer's own bot token: without one the connect start fails and Add Channel sends the person to Settings -> Channels.
+- **Customer-managed bots only (owner decision 1).** `channel-env-credentials.ts` marks Telegram `platformAppDisabled`: the env `TELEGRAM_TOKEN` is never resolved (the `isTokenOnly` warm path is gone for Telegram; LINE keeps it). The adapter already refused it since 0020.
+- **Every outward message needs the host-signed approval (decision 2).** The adapter calls `requireApprovedNativePublish` in `post` (operation `post`) and `replyToComment` (operation `reply`, which must carry the exact target message id and the sha256 of the exact reply text, and the approved account id); `comment` (threads) and `deletePost` always refuse; `like` stays unavailable (`like:false`, no `likeComment`). `SmartVideoNativePublishService` gained `previewReply`/`replyNow` and the routes `POST /smartvideo/publish/reply/preview` and `/reply/now` (permission `comments:create`, same single-use Redis `SET NX EX` store, same 503 `redis_unavailable` fail-closed, same audit records). The cryptographic contract is unchanged: a reply is the same approval document with `postId = reply:<commentId>`, content = the exact reply text and hashed settings `{kind:'reply',target,post,_target:{chat}}`; the host re-hashes the server preview, so the host needed no new signing code.
+- **Approval covers the destination (decision 2).** For a Telegram post the server adds `_target:{chat}` (the stored chat id) to the hashed settings, so the content hash covers text, media URLs, the account row id and the chat the provider actually sends to. Verified live: changing the stored chat after approval answers 403 `approval_content_mismatch`. The channel's `internalId` is not a send target (it only forms the link shown after publishing) and is not hashed.
+- **Remote delete disabled (decision 2).** `post-deletion.service.ts` treats Telegram like Bluesky: `DELETE /posts/:group/remote` answers 409 `REMOTE_DELETE_UNSUPPORTED` with the Telegram-specific reason ("Delete the message in Telegram, then remove it here"), a group that mixes Telegram with other channels loses remote delete on all of them, and local delete still works.
+- **No other path reaches a Telegram write.** The ordinary comment routes call `SocialCommentsService._assertNativeReplyApproved`: a native channel answers 403 `native_reply_needs_approval` unless the current approved context is a reply for exactly that comment (so the agent reply tool, the controller route and the auto-reply path at `social.comments.service` ~2461 are all refused; `getCommentReplyCapability` reports `canReply:false` to the agent). Schedule, repeat, autopost, import and webhook paths: the publish workflows stay removed by patch 0001; the live run created `now`, future and past-dated `schedule` rows and waited, nothing was sent.
+- **One bot token per organization, across organizations (decision 3).** `OrgProviderConfigService.createConfig/updateConfig` compare the sha256 of the submitted bot token (`crypto.timingSafeEqual`, no plaintext compare, nothing logged) against every Telegram config of every other organization and answer 400 `telegram_bot_in_use_by_another_workspace`; the connect poll (`GET /integrations/telegram/updates`) repeats the check against the token it would read, including a BYO token in the warmed cache, with 409 and the same code. Closes O1.
+- **Comms bot stays off (decision 4).** `comms.adapter.ts` `sendDirectMessage` and `registerWebhook` throw `telegram_comms_disabled` ("not available in SmartSocial"); the comms Inngest inbound functions were already removed by patch 0001. The live run's fake server saw only `getMe`, `getUpdates`, `getChat`, `sendMessage` (no webhook or direct-message call).
+- **Connect word (decision 5).** `GET /integrations/telegram/connect-word` issues a server-generated 96-bit word (16 base64url characters), stored only as a sha256 in Redis under the organization (one active word per organization, replaced on a new request), valid 600 s, single use: the poll accepts only the organization's active word (timing-safe) and spends it when it finds the command. A guessed or foreign word answers 410 `telegram_connect_word_expired`; a Redis outage answers 503 `telegram_connect_unavailable` and nothing is polled. The dialog fetches the word from the server and shows `/connect <word>`. Closing the dialog does not abort an in-flight server request: not done (each poll request is short and bounded, the client loop stops on unmount, and the word expires after 10 minutes), documented here instead of faked.
+- **UI.** The Telegram tile is in Add Channel; with no bot saved the tile opens Settings -> Channels (existing translated key `configure_channels_in_settings`), where the existing form shows the Bot Token field, the "Telegram BotFather" link and the four setup steps in the SmartSocial brand. "Publish now" for a Telegram channel in the composer and the manage modal goes through the existing native-publish hook (`NATIVE_PUBLISH_IDENTIFIERS`), never to schedule; a reply to a Telegram comment goes through `useNativeReplyNow`. Seven new translated message keys exist in all 16 locales (toasts for published / declined / not published for posts and replies, expired connect code, bot already used).
+- **Host side.** `services/postmill/muapi/src/publish/nativeContent.ts` (the shared source carried verbatim into the tree) lists `telegram` as native (media limit 10, reply id prefix `reply:`), the host dialog model says "Publish now to Telegram" / "Send reply on Telegram" with the reply text and the target; both repos hold the same files; the signing and verification code is unchanged.
+- **Agent surface.** The original agent tools can list Telegram channels (`integrationList`); the bot token is never in a channel row (it is the encrypted organization config `clientId`, and the account `token` is the non-secret chat id). No agent tool publishes: the posting tools only create planning items, reply tools are refused for native providers, and the agent instruction block (`agent-publishing-rules.ts`) names Bluesky and Telegram as needing the person's approval.
+
+### 12.2 Status of the T1 open items
+
+| # | T1 item | After T2 |
+|---|---|---|
+| O1 | Same bot token in two orgs | **Resolved** (12.1, live run: org B's save with org A's token answers 400, and a different token is accepted). |
+| O2 | Outbound actions ungated | **Resolved** for post, reply, comment, delete, like (12.1; unit specs, service-level spec against the fake, live run). |
+| O3 | `DEBUG=node-telegram-bot-api` after start-up | **Still open** (operator control; the bot is not built while it is set). |
+| O4 | Low-entropy client-chosen connect word, no abort on close | **Resolved** for the word (server-issued, 96 bits, per-organization, single use, expiring). **Open (bounded)**: no server-side abort when the dialog closes. |
+| O5 | `getUpdates` queue shared with another consumer of the same bot | **Still open** (a customer who runs the same bot elsewhere can lose a `/connect` update to that consumer; the connect word expires, the customer can retry). |
+| O6 | Env token warm path | **Resolved** (`platformAppDisabled`). |
+
+### 12.3 New threat surface and how it is covered
+
+| Surface | Risk | Control | Evidence |
+|---|---|---|---|
+| Reply approval | A reply approved for one text or comment is used for another | approval content = exact reply text, `postId = reply:<id>`, target message id and chat in hashed settings; provider re-checks `sha256(message)` and the target id and refuses on any difference (the guardrail may rewrite text: the send then fails closed) | `social.adapter.gate.spec`, `smartvideo-native-publish.telegram.spec`, live run: other text 403 `approval_content_mismatch`, other org 404, replay 409, no approval 403 |
+| Approval replay across posts | A signed approval for post A sent for post B | unchanged contract: `postId`, `integrationId`, org, provider and hash must all match; single use | live run: other post, other provider, other org, other person, expired, forged signature: all 403 |
+| Destination swap | Re-pointing the channel to another chat after approval | chat id is in the hashed settings | live run: 403 `approval_content_mismatch` |
+| Guided connect word | Guessing or reusing a word, or a foreign org reading another org's updates | server-issued 96-bit word, org-scoped, single use, 600 s, 410/503 | `connect-word.spec`, controller spec, live run (guess 410, other org 410, second use 410) |
+| Per-org token uniqueness | Race between two orgs saving the same token | check at save/update and again at connect; DB has no unique constraint on the encrypted value (it is AES-GCM with a random nonce), so two simultaneous saves could both pass: **a residual race, not closed** | specs, live run (sequential only) |
+| Comms | Telegram comms bot (webhooks, direct messages) reachable through the enabled provider | adapter methods refuse; no comms function is registered | specs, live run (fake saw no webhook call) |
+| Capability labels | The provider still declares `First Comment` in the catalog although `comment` is refused | a thread publish is refused by the native service (`thread_not_supported`); label left as the provider declares it (same as Bluesky) | not changed |
+| Redis outage | Approval store unavailable | 503 `redis_unavailable`, nothing sent | service spec: 503. Live run: the request was held by an earlier Redis-backed layer (the throttler) for 25 s and never served as a publish; the clean 503 was seen only at service level |
+
+### 12.4 Test evidence
+
+See `docs/postmill/evidence/v2-telegram-t2/README.md` (per-suite totals, the per-test comparison against the tree with patches up to 0020, the live-boot run of the built backend: 67 checks, the Chromium run with screenshots) and its "Not verified" section. Totals: Telegram package 264, kernel 2380, nestjs-libraries 13701, backend 2753 (+1 unrelated pre-existing failure), frontend 9042 (unbranded tree; the 32 brand-text failures also exist before and pass in the branded tree), host side 59/224/251, `node --test` 88. Live drive 67/67 on the built backend; Chromium run with the real built frontend.
+
+### 12.5 Existing tests that changed (allow-listed, with reason)
+
+| Test | Reason |
+|---|---|
+| `backend/src/smartvideo-native-gate.spec.ts` | The registered list is `['bluesky','telegram']`; four `@RequirePermission` on the publish controller; new assertions for the Telegram write gating and comms refusal. |
+| `libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts`, `channel-env-credentials.spec.ts`, `comms/comms-platform-env.spec.ts`, `social-comments/social.comments.repository.spec.ts` | The platform `TELEGRAM_TOKEN` is never resolved for Telegram (owner decision 1); the token-only env fallback tests moved to LINE. |
+| `comms/telegram-bot-token-conflict.wiring.spec.ts` | Case C: another organization's bot is now refused (400), it used to be accepted (O1). |
+| `posts/post-deletion.service.spec.ts`, `post-deletion.native.spec.ts` | Telegram remote delete is 409 `REMOTE_DELETE_UNSUPPORTED`; the old album-delete tests are replaced by the refusal, one Mastodon-based test replaces the Telegram SDK-auth case. |
+| `social-comments/social.comments.service.spec.ts` ("forwards the stored parent comment raw payload") | Telegram replies run only inside the approved reply context. |
+| `integrations/social/providers.deep3.spec.ts` (telegram) | Writes run inside an approved context; `comment` asserts the refusal. |
+| `kernel/src/__tests__/social-delete.adapters.spec.ts` (Telegram) | `deletePost` refuses before building a bot; the "already deleted" mapping cannot be reached. |
+| `telegram/src/v1/*.spec.ts`, `comms.adapter*.spec.ts` | Adapter writes need the approved context (a fixture opens it); comms methods refuse. |
+| `composer/manage-modal-native-publish.spec.tsx`, `native-publish-now.spec.ts`, `telegram.provider.spec.tsx`, `comment.composer.spec.tsx` | Label argument (`'Bluesky'`/`'Telegram'`), server-issued connect word, Telegram reply path. |
+| `muapi/test/nativeContent.test.ts`, `nativePublishPatch.test.ts` | Telegram is native (media limit 10); the carried `nativeContent.ts` is compared after applying 0021; scope tests for 0021. |
+
+## 13. Not verified (T2)
+
+- **The real Telegram was never contacted.** Publishing a post, sending a reply, the connect handshake, the channel's admin check, caption and file limits, and the behaviour of `node-telegram-bot-api` against `api.telegram.org` are proven only against a local fake Bot API. A live test needs a bot token and a channel the owner provides, and test content the owner approves.
+- The full "built backend reaches the fake server" path used a rig-only preload (not part of any patch) that sets `NODE_ENV=test` for the single bot construction; the production seam refusal is a unit test, not re-run on the built backend.
+- Redis down on the built backend: not served as a publish, but not seen as 503 (held by the throttler); the 503 is a service-level result.
+- Two simultaneous saves of the same token by two organizations (residual race above).
+- Agent/MCP tool calls were not run against a model; the claim that no tool can publish rests on the tool registry, the reply guard specs and the live comment routes.
+- The Telegram strings were sampled in Chromium in 4 locales (`en`, `de`, `ar` rtl, `ja`), not all 16; translations of the seven new keys are machine-quality and not reviewed by a native speaker.
+

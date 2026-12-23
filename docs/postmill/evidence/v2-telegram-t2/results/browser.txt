@@ -1,0 +1,54 @@
+http://localhost:4400/posts Home
+Agent
+Analytics
+Brand Studio
+Campaigns
+Files
+Inbox
+Media
+Posts
+Settings
+Posts
+T
+No channels yet
+Connect a social channel to plan your first post.
+Connect a channel
+--- 1. Add Channel lists Telegram
+PASS Add Channel shows Telegram next to Bluesky and no MuAPI platform or other provider :: Add Channel | Bluesky | Telegram | 
+--- 2. no bot saved yet: the tile sends the person to Settings -> Channels
+PASS clicking Telegram with no bot saved goes to Settings -> Channels (no generic failure) :: http://localhost:4400/settings/channels
+--- 3. bot-token form (BotFather link, setup steps)
+PASS the form has the Bot Token field (masked), the BotFather portal link and the setup steps :: link=https://t.me/botfather
+PASS the bot is saved for the workspace and its token is not in the page :: configs 1
+PASS the bot token is stored encrypted, never in plain text
+--- 3b. enable the saved bot
+PASS the bot configuration is enabled
+--- 4. guided connect against the fake server
+PASS the dialog names the customer's bot and offers Connect Telegram (SmartSocial brand) :: Add Channel | Bluesky | Telegram | Add Telegram | Please add @rig_fake_bot to your | telegram group / channel and click here: | Connect Telegram | 
+dialog after click: "Add Channel\nBluesky\nTelegram\nAdd Telegram\nPlease add @rig_fake_bot to your\ntelegram group / channel and click here:\nPost /connect uTvm_cZRA0a6Z025 in your channel, as a message to @rig_fake_bot:\n \nCopy\n"
+PASS the dialog shows /connect with a server-generated high-entropy word :: word length 16
+PASS nothing was sent to Telegram while connecting (read-only)
+PASS the guided connect completes: a Telegram channel exists for the workspace :: rows 1; url http://localhost:4400/posts?added=telegram&msg=Channel%20Updated
+PASS the bot token never appears in the page or any URL the browser visited
+PASS still nothing sent to Telegram after connecting
+urls: /posts -> /settings/channels -> /posts -> /posts -> /integrations/social/telegram?code=-1001234567890&state=0bd39c58ec23ca79de6bccb6bb83bb3b -> /integrations/social/telegram?code=-1001234567890&state=0bd39c58ec23ca79de6bccb6bb83bb3b -> /posts?added=telegram&msg=Channel%20Updated
+--- 5. composer
+PASS the composer channel picker offers the connected Telegram channel (and no MuAPI platform) :: Fake channel
+PASS planning-only wording intact in the composer (Plan / Plan for now; no Schedule post, Post now or Schedule wording) :: T2 planning item | T2 planning item | Plan for now | Plan
+PASS Plan (add to calendar) creates a planning row (QUEUE) and sends nothing to Telegram :: QUEUE|
+--- 6. Publish now: decline
+PASS the host approval dialog names Telegram, the exact text, the channel and a fingerprint :: SIMULATED SmartVideo host page (smartvid), signed in as user_t2_A_my0jlxdj | open Postmill | Bulk Create video output needs a saved personalized video to copy. Make one in Personalizer first, then reload. | Publish now to Telegram? |  | Thi
+PASS nothing sent while the dialog is open
+PASS declining shows "Not published" and the post stays a planning item :: QUEUE|
+PASS declined: nothing reached Telegram
+--- 7. Publish now: approve
+PASS approved: success toast "Published to Telegram" :: Published to Telegram
+PASS approved: exactly ONE sendMessage reached the fake Bot API with the approved text :: [["sendMessage",{"parse_mode":"HTML","chat_id":"-1001234567890","text":"T2 approved message\n"}]]
+PASS approved: the row is PUBLISHED with a t.me release URL :: PUBLISHED|https://t.me/fake_channel/1000
+PASS the bot token is not in the page text, the host page or any URL
+--- 8. calendar
+PASS calendar shows the planning item, the declined item and the published item, in planning wording :: T2 planning item | T2 declined message | T2 approved message
+PASS final states: planning QUEUE, declined QUEUE, approved PUBLISHED; exactly one message overall
+PASS outbound blocked: every request to a non-local host was aborted by the browser rig (the app tried: js.stripe.com); nothing left the machine
+browser-visible publish calls: GET /posts, POST /posts, GET /posts, POST /posts, GET /smartvideo/publish/preview, GET /posts, POST /posts, GET /smartvideo/publish/preview, POST /smartvideo/publish/now, GET /posts
+ALL OK (26/26)

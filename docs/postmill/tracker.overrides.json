@@ -2701,6 +2701,114 @@
       }
     },
     {
+      "id": "PM-PUB-04-telegram-native",
+      "title": "Original Postmill Telegram provider registered as the second native provider behind the explicit-approval Publish Now gate (customer-owned bot token; post, comment and reply need the host-signed approval; remote delete disabled)",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "browser-verified",
+        "verifiedWith": "patched v2.0.0 tree (vendor + patches 0001..0021 + brand): vitest Telegram package 264, kernel 2380, nestjs-libraries 13701, backend 2753 (+1 unrelated pre-existing failure), frontend 9042 (unbranded tree; 32 brand-text failures also exist before and pass 418/418 in the branded tree); per-test comparison against the 0001-0020 tree shows no regression; LIVE BOOT of the BUILT backend (real main.js) against a throwaway local Postgres 16 and Redis with a LOCAL FAKE Telegram Bot API on 127.0.0.1: 67/67 checks (refusals without/with tampered/replayed/expired/wrong-org approval, exactly one message after a valid approval, reply approval, remote delete 409, schedule rows never sent, one token per organization, no token in any response or log); REAL Chromium against the built frontend: Add Channel, bot-token form, guided connect, composer, approval dialog, exactly one fake message after approval, nothing without it, locales en/de/ar/ja. SIMULATED/STUBBED: the Telegram Bot API (local fake, test seam plus a rig-only preload), authentication (forged JWT), the host signer and host page (throwaway Ed25519 key, simulated host page). NOT run: the real Telegram, Redis-down 503 on the built backend (held by the throttler; 503 proven at service level), agent/MCP calls with a model",
+        "note": "Slice T2. Patch 0021 adds telegram to the frozen SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS (['bluesky','telegram'], a code constant, no environment variable). Customer-managed bots only (platform TELEGRAM_TOKEN dead); post, comment and reply require requireApprovedNativePublish (reply bound to exact text, target message and organization); like unavailable; remote delete refused (409 REMOTE_DELETE_UNSUPPORTED); auto-reply disabled; no schedule/autopost/import/webhook path reaches a write; comms bot off; one bot token per organization and across organizations; server-generated 96-bit connect word. NOT live-verified: no real bot, api.telegram.org never contacted, nothing was published anywhere. Platform status: Implemented but unverified (PLATFORM_COVERAGE.md). Open: simultaneous same-token race, no server-side abort of the connect poll, T1 items O3 and O5.",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0021-smartvideo-telegram-native.patch",
+            "symbol": "previewReply"
+          },
+          {
+            "file": "services/postmill/patches/0021-smartvideo-telegram-native.patch",
+            "symbol": "replyNow"
+          },
+          {
+            "file": "services/postmill/patches/0021-smartvideo-telegram-native.patch",
+            "symbol": "needsOwnBotBeforeConnect"
+          },
+          {
+            "file": "services/postmill/patches/0021-smartvideo-telegram-native.patch",
+            "symbol": "_assertNativeReplyApproved"
+          },
+          {
+            "file": "services/postmill/patches/0021-smartvideo-telegram-native.patch",
+            "symbol": "platformAppDisabled"
+          },
+          {
+            "file": "services/postmill/patches/0021-smartvideo-telegram-native.patch",
+            "symbol": "telegram_bot_in_use_by_another_workspace"
+          },
+          {
+            "file": "services/postmill/patches/0021-smartvideo-telegram-native.patch",
+            "symbol": "telegram_comms_disabled"
+          }
+        ],
+        "tests": [
+          "docs/postmill/evidence/v2-telegram-t2/specs/social.adapter.gate.spec.ts",
+          "docs/postmill/evidence/v2-telegram-t2/specs/smartvideo-native-publish.telegram.spec.ts",
+          "docs/postmill/evidence/v2-telegram-t2/specs/social.comments.native-reply.spec.ts",
+          "docs/postmill/evidence/v2-telegram-t2/specs/connect-word.spec.ts",
+          "docs/postmill/evidence/v2-telegram-t2/specs/integrations.controller.telegram-updates.spec.ts"
+        ],
+        "evidence": [
+          "docs/postmill/TELEGRAM_SECURITY_REVIEW.md",
+          "docs/postmill/evidence/v2-telegram-t2/README.md",
+          "docs/postmill/evidence/v2-telegram-t2/results/live-drive.txt",
+          "docs/postmill/evidence/v2-telegram-t2/results/browser.txt",
+          "docs/postmill/evidence/v2-telegram-t2/results/per-test-comparison.txt"
+        ]
+      },
+      "remix": {
+        "status": "unit-tested",
+        "verifiedWith": "vitest in services/postmill: host-core 59, muapi 224 (nativePublishPatch.test.ts compares the carried nativeContent.ts after applying 0021's hunk), bridge 251; node --test 88. The browser run used a SIMULATED host page with the real host-core model and a throwaway signing key; the real host pages were not run",
+        "note": "Host scope: nativeContent.ts lists telegram (media limit 10, reply id prefix), host-core dialog text for Telegram and replies; the cryptographic contract is unchanged. No real host approval flow was run. See shared.",
+        "targets": [
+          {
+            "file": "services/postmill/muapi/src/publish/nativeContent.ts",
+            "symbol": "NATIVE_PUBLISH_PROVIDERS"
+          },
+          {
+            "file": "services/postmill/host-core/src/dialogModel.ts",
+            "symbol": "nativePublishButtonLabel"
+          }
+        ],
+        "tests": [
+          "services/postmill/muapi/test/nativeContent.test.ts",
+          "services/postmill/muapi/test/nativePublishPatch.test.ts",
+          "services/postmill/host-core/test/nativeApprovals.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/TELEGRAM_SECURITY_REVIEW.md",
+          "docs/postmill/evidence/v2-telegram-t2/README.md",
+          "docs/postmill/evidence/v2-telegram-t2/results/live-drive.txt",
+          "docs/postmill/evidence/v2-telegram-t2/results/browser.txt",
+          "docs/postmill/evidence/v2-telegram-t2/results/per-test-comparison.txt"
+        ]
+      },
+      "ohb": {
+        "status": "unit-tested",
+        "verifiedWith": "same run as remix: vitest host-core, muapi, bridge in this repo; no real host page involved",
+        "note": "Host scope: same shared host-side files as remix. See shared.",
+        "targets": [
+          {
+            "file": "services/postmill/muapi/src/publish/nativeContent.ts",
+            "symbol": "NATIVE_PUBLISH_PROVIDERS"
+          },
+          {
+            "file": "services/postmill/host-core/src/dialogModel.ts",
+            "symbol": "nativePublishButtonLabel"
+          }
+        ],
+        "tests": [
+          "services/postmill/muapi/test/nativeContent.test.ts",
+          "services/postmill/muapi/test/nativePublishPatch.test.ts",
+          "services/postmill/host-core/test/nativeApprovals.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/TELEGRAM_SECURITY_REVIEW.md",
+          "docs/postmill/evidence/v2-telegram-t2/README.md",
+          "docs/postmill/evidence/v2-telegram-t2/results/live-drive.txt",
+          "docs/postmill/evidence/v2-telegram-t2/results/browser.txt",
+          "docs/postmill/evidence/v2-telegram-t2/results/per-test-comparison.txt"
+        ]
+      }
+    },
+    {
       "id": "PM-SV-ui-parity-check",
       "title": "UI and UX parity of the shipped SmartSocial (patched Postmill) frontend against the pristine upstream frontend at the pinned commit: real-browser A/B render, brand-neutral pixel diff, frontend vitest on both trees",
       "category": "SmartVideo integration",

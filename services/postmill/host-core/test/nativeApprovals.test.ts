@@ -265,3 +265,90 @@ describe('approval hardening: canonical signature, replay by re-encoding, mallea
     expect(code(verifyNativeApproval(a, expectation(h, { nowMs: expiresAt + 30_000 })))).toBe('approval_expired')
   })
 })
+
+// ---- Telegram (patch 0021): the same signer and verifier, a second provider, a reply bound to its target -----------------------------
+describe('Telegram: the host signs the same document for a second provider', () => {
+  const CHAT = '-1001234567890'
+  const tg = (over: Record<string, unknown> = {}) => ({
+    provider: 'telegram', organizationId: 'org_1', integrationId: 'int_1', postId: 'post_1', content: '<p>Hello channel</p>', media: [], settings: `{"__type":"telegram","_target":{"chat":"${CHAT}"}}`, ...over,
+  })
+  const issueTg = (h: ReturnType<typeof makeHost>, over: Record<string, unknown> = {}, user = USER) =>
+    h.service.handle(user, { action: 'approve_native_publish', content: tg(over), display: { accountName: 'My channel', accountHandle: 'my_channel' } })
+  const expectTg = (h: ReturnType<typeof makeHost>, over: Record<string, unknown> = {}, rawOver: Record<string, unknown> = {}): NativeApprovalExpectation => {
+    const built = buildNativePublishContent(tg(rawOver), USER)
+    if (!built.ok) throw new Error('x')
+    return { signedInUser: USER, organizationId: 'org_1', provider: 'telegram', postId: String(tg(rawOver).postId), integrationId: 'int_1', contentHash: built.contentHash, nowMs: h.clock.now(), publicKey: loadApprovalPublicKey(h.env), ...over }
+  }
+
+  it('signs a telegram approval (single provider) and the carried verifier accepts it', async () => {
+    const h = makeHost()
+    const r = await issueTg(h)
+    expect(r.status).toBe(200)
+    const a = (r.body as any).approval
+    expect(a).toMatchObject({ provider: 'telegram', platforms: ['telegram'], action: 'publish_now_native', approvedBy: USER })
+    expect((r.body as any).summary).toMatchObject({ providerLabel: 'Telegram', text: 'Hello channel' })
+    expect(verifyNativeApproval(a, expectTg(h)).ok).toBe(true)
+  })
+
+  it('a telegram approval is bound to the target chat and the text: another chat or another text is another hash', async () => {
+    const h = makeHost()
+    const a = ((await issueTg(h)).body as any).approval
+    const other = (over: Record<string, unknown>) => verifyNativeApproval(a, expectTg(h, {}, over))
+    expect(other({ settings: '{"__type":"telegram","_target":{"chat":"-1009999999999"}}' })).toMatchObject({ ok: false, code: 'approval_content_mismatch' })
+    expect(other({ content: '<p>Hello channel and more</p>' })).toMatchObject({ ok: false, code: 'approval_content_mismatch' })
+    expect(other({ media: [{ path: 'https://cdn.example.com/a.png', alt: '' }] })).toMatchObject({ ok: false, code: 'approval_content_mismatch' })
+  })
+
+  it('a telegram approval is not a bluesky approval and the reverse', async () => {
+    const h = makeHost()
+    const a = ((await issueTg(h)).body as any).approval
+    expect(verifyNativeApproval(a, expectation(h))).toMatchObject({ ok: false, code: 'approval_wrong_provider' })
+    const b = ((await issue(h)).body as any).approval
+    expect(verifyNativeApproval(b, expectTg(h))).toMatchObject({ ok: false })
+  })
+
+  it('up to 10 media for Telegram, 4 for Bluesky, 11 for neither', async () => {
+    const h = makeHost()
+    const media = (n: number) => Array.from({ length: n }, (_, i) => ({ path: `https://cdn.example.com/${i}.png`, alt: '' }))
+    expect((await issueTg(h, { media: media(10) })).status).toBe(200)
+    expect((await issueTg(h, { media: media(11), postId: 'post_2' })).status).toBe(422)
+    expect((await issue(h, { media: media(5), postId: 'post_3' })).status).toBe(422)
+  })
+
+  it('a reply is the same document with postId `reply:<comment id>`, bound to the exact reply text and the target message', async () => {
+    const h = makeHost()
+    const reply = (over: Record<string, unknown> = {}) => tg({ postId: 'reply:11111111-1111-4111-8111-111111111111', content: 'Thanks for asking!', settings: `{"kind":"reply","post":"post_1","target":"501","_target":{"chat":"${CHAT}"}}`, ...over })
+    const r = await h.service.handle(USER, { action: 'approve_native_publish', content: reply(), display: { accountName: 'My channel' } })
+    expect(r.status).toBe(200)
+    const a = (r.body as any).approval
+    expect(a.postId).toBe('reply:11111111-1111-4111-8111-111111111111')
+    const built = (over: Record<string, unknown> = {}) => { const b = buildNativePublishContent(reply(over), USER); if (!b.ok) throw new Error('x'); return b.contentHash }
+    const ex = (over: Record<string, unknown> = {}): NativeApprovalExpectation => ({ signedInUser: USER, organizationId: 'org_1', provider: 'telegram', postId: String(reply(over).postId), integrationId: 'int_1', contentHash: built(over), nowMs: h.clock.now(), publicKey: loadApprovalPublicKey(h.env) })
+    expect(verifyNativeApproval(a, ex()).ok).toBe(true)
+    expect(verifyNativeApproval(a, ex({ content: 'Thanks for asking! Buy now' }))).toMatchObject({ ok: false, code: 'approval_content_mismatch' })
+    expect(verifyNativeApproval(a, ex({ settings: `{"kind":"reply","post":"post_1","target":"502","_target":{"chat":"${CHAT}"}}` }))).toMatchObject({ ok: false, code: 'approval_content_mismatch' })
+    // a post approval can never stand in for a reply (the postId is part of what is verified), and the reverse
+    const postApproval = ((await issueTg(h)).body as any).approval
+    expect(verifyNativeApproval(postApproval, ex())).toMatchObject({ ok: false })
+    expect(verifyNativeApproval(a, expectTg(h))).toMatchObject({ ok: false })
+  })
+
+  it('wording: "Publish now to Telegram", and "Send reply on Telegram" with the action and the comment for a reply', async () => {
+    const h = makeHost()
+    const post = (await issueTg(h)).body as any
+    expect(nativePublishButtonLabel(post.summary)).toBe('Publish now to Telegram')
+    expect(nativePublishFacts(post.summary).map((f) => f.label)).toEqual(['Where', 'Text', 'Post', 'Fingerprint'])
+    const r = (await h.service.handle(USER, { action: 'approve_native_publish', content: tg({ postId: 'reply:c-1', content: 'Hi', settings: '{"kind":"reply"}' }) })).body as any
+    expect(nativePublishButtonLabel(r.summary)).toBe('Send reply on Telegram')
+    const facts = nativePublishFacts(r.summary)
+    expect(facts.map((f) => f.label)).toEqual(['Where', 'Action', 'Reply text', 'Comment', 'Fingerprint'])
+    expect(facts.find((f) => f.label === 'Comment')?.value).toBe('c-1')
+  })
+
+  it('schedule fields and automated approvers are refused for Telegram exactly as for Bluesky', async () => {
+    const h = makeHost()
+    expect((await issueTg(h, { scheduledAt: '2030-01-01' })).status).toBe(422)
+    expect((await issueTg(h, {}, 'agent:planner')).status).toBeGreaterThanOrEqual(400)
+    expect(h.rows.rows.size).toBe(0)
+  })
+})

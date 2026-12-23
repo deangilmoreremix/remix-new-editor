@@ -11,9 +11,10 @@ const raw = (over: Record<string, unknown> = {}) => ({
 const build = (over: Record<string, unknown> = {}, user = 'user_alice') => buildNativePublishContent(raw(over), user, { accountName: 'Alice', accountHandle: 'alice.bsky.social' })
 
 describe('native publish content', () => {
-  it('only bluesky is a native publish provider', () => {
+  it('only bluesky and telegram are native publish providers', () => {
     expect(isNativePublishProvider('bluesky')).toBe(true)
-    for (const p of ['x', 'mastodon', 'telegram', 'peertube', 'muapi-youtube', 'youtube', '', undefined, null, 'constructor', '__proto__']) expect(isNativePublishProvider(p)).toBe(false)
+    expect(isNativePublishProvider('telegram')).toBe(true)
+    for (const p of ['x', 'mastodon', 'discord', 'reddit', 'matrix', 'peertube', 'muapi-youtube', 'youtube', '', undefined, null, 'constructor', '__proto__']) expect(isNativePublishProvider(p)).toBe(false)
     expect(NATIVE_APPROVAL_ACTION).not.toBe('publish_now')
   })
 
@@ -96,6 +97,11 @@ describe('native publish content', () => {
     expect(build({ media: [{ path: 'http://x.example/a.png' }] }).ok).toBe(false)
     expect(build({ media: [{ path: 'https://u:p@x.example/a.png' }] }).ok).toBe(false)
     expect(build({ media: [{ path: 'file:///etc/passwd' }] }).ok).toBe(false)
+    // Telegram accepts one album of up to 10; Bluesky 4. Neither accepts one more than its own limit.
+    const tgMedia = (n: number) => Array.from({ length: n }, (_, i) => ({ path: `https://x.example/${i}.png` }))
+    expect(build({ provider: 'telegram', media: tgMedia(10) }).ok).toBe(true)
+    expect(build({ provider: 'telegram', media: tgMedia(11) }).ok).toBe(false)
+    expect(build({ provider: 'bluesky', media: tgMedia(5) }).ok).toBe(false)
     expect(build({ media: Array.from({ length: MAX_NATIVE_MEDIA + 1 }, (_, i) => ({ path: `https://x.example/${i}.png` })) }).ok).toBe(false)
     expect(build({ content: '', media: [{ path: 'https://x.example/a.png', alt: 'a' }] }).ok).toBe(true)
     expect(buildNativePublishContent('nope', 'user_alice').ok).toBe(false)

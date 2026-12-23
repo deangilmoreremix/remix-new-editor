@@ -9,7 +9,7 @@ slice; "not run" is said where it was not. No live Bluesky account, host or netw
 
 ## 1. Result in one paragraph
 
-Bluesky is the only native social provider registered (live boot: `social/bluesky@v1`, nothing else). It can publish only through
+Bluesky is the only native social provider registered at the time of this review (live boot: `social/bluesky@v1`, nothing else; patch 0021 later added Telegram behind the same gate, see `TELEGRAM_SECURITY_REVIEW.md`). It can publish only through
 `POST /smartvideo/publish/now` with a host-signed, single-use Ed25519 approval for exactly the post the server stores. Every write method of
 the provider (`post`, `comment`, `replyToComment`, `likeComment`, `deletePost`, `autoRepostPost`, `autoPlugPost`) fails closed outside that
 route's approved context, so no other workflow, tool, API route or v2 path can reach `provider.post()` or any other write. Remote delete of a

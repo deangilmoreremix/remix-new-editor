@@ -1,0 +1,81 @@
+--- registry / add channel
+PASS Add Channel list offers Telegram and Bluesky and no other native :: ["bluesky","telegram"]
+PASS catalog entry for telegram has the bot-token credential field and the BotFather portal link :: {"identifier":"telegram","name":"Telegram","providerName":"Telegram","description":"","isExternal":false,"isWeb3":true,"isChromeExtension":false,"usesStagedConnectCode":false,"platformConfigured":fals
+--- one bot token per organization (f)
+PASS org A saves its own bot token :: 201 {"id":"cmy0hi0bs000d7djyi170ujsz","organizationId":"831ab0d4-77d1-46cc-ad1a-6ae4bc13f92f","identifier":"telegram","name":"Rig bot A","version":"v1","enabled":tr
+PASS the save response does not return the bot token
+PASS org B cannot save the SAME bot token (400 telegram_bot_in_use_by_another_workspace) :: 400 {"code":"telegram_bot_in_use_by_another_workspace","message":"This bot is already connected to another workspace. Each workspace needs its own bot. Create a separate bot with @BotFather for this chann
+PASS the refusal does not echo the token
+PASS org B saves a different bot token :: 201
+PASS listing org A configs never returns the bot token :: [{"id":"cmy0hi0bs000d7djyi170ujsz","organizationId":"831ab0d4-77d1-46cc-ad1a-6ae4bc13f92f","identifier":"telegram","name":"Rig bot A","version":"v1","enabled":t
+--- guided connect (server-issued word)
+PASS server issues a high-entropy connect word :: len 16
+PASS a guessed/self-chosen word is refused (410 telegram_connect_word_expired) :: 410 {"code":"telegram_connect_word_expired","message":"This connect code expired or is not valid. Close the dialog and start
+PASS org B cannot use org A's word :: 410
+PASS before /connect is sent: 200 with the bot name and no chat yet :: {"bot":{"username":"rig_fake_bot","first_name":"SmartSocial Fake"}}
+PASS after /connect <word>: the chat id is returned :: {"chatId":-1001234567890,"bot":{"username":"rig_fake_bot","first_name":"SmartSocial Fake"}}
+PASS the word is single use (second poll 410) :: 410
+PASS connect start returns a state :: {"url":"3891d93cb871ae89c89e1441fc201c35"}
+PASS social-connect with the chat id creates the channel :: 201 {"id":"cmy0hi0gz000l7djy4jgszso6","internalId":"fake_channel","organizationId":"831ab0d4-77d1-46cc-ad1a-6ae4bc13f92f","name":"Fake channel","picture":null,"providerIdentifier":"telegram","type":"socia
+PASS connect response has no bot token
+PASS Telegram channel row exists for org A :: cmy0hi0gz000l7djy4jgszso6
+PASS the chat id (non-secret) is the account token; no bot token in any Integration column
+--- channel list / sync never expose the bot token (g)
+PASS integrations/list shows the Telegram channel without the bot token :: 545 bytes
+PASS org B does not see org A's Telegram channel
+PASS public API integrations route (API-key surface) is not reachable with the session cookie only or hides tokens :: 401
+--- route authorization (a)
+PASS creating a post for the Telegram channel stores a planning row (QUEUE/draft), nothing sent :: create 201 post cmy0hi0l8000o7djyjv4ezgn0
+PASS no session: 401 :: 401
+PASS owner without approval: 403 approval_missing :: 403 {"statusCode":403,"code":"approval_missing","message":"Publishing needs an explicit Publish Now approval. None was given
+PASS malformed approval: 403 :: 403
+PASS preview: server-built content, hash, no token, names chat :: {"postId":"cmy0hi0l8000o7djyjv4ezgn0","content":{"v":1,"tenantId":"user_t2_A_my0hhriw","organizationId":"831ab0d4-77d1-46cc-ad1a-6ae4bc13f92f","provider":"telegram","integrationId":"cmy0hi0gz000l7djy4jgszso6","postId":"c
+PASS another organization cannot publish it (404/403) :: 404
+PASS wrong content hash: 403 approval_content_mismatch :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it was approved. Review
+PASS wrong organization in the approval: 403 :: 403 {"statusCode":403,"code":"approval_wrong_organization","message":"The approval is for a different organization
+PASS approval granted to another person: 403 :: 403 {"statusCode":403,"code":"approval_wrong_user","message":"The approval was granted to a different person than 
+PASS expired approval: 403 approval_expired :: 403 {"statusCode":403,"code":"approval_expired","message":"The approval has expired. Confirm Publish Now again."}
+PASS approval for another provider (bluesky): 403 :: 403 {"statusCode":403,"code":"approval_wrong_provider","message":"The approval is for a different channel type."}
+PASS approval for another post: 403 :: 403 {"statusCode":403,"code":"approval_wrong_post","message":"The approval is for a different post."}
+PASS forged signature: 403 :: 403 {"statusCode":403,"code":"approval_signature_invalid","message":"The approval signature is not valid."}
+PASS nothing reached the fake Telegram server so far :: []
+--- tampering after approval: text, media, chat id
+PASS tampered text after approval: 403 approval_content_mismatch :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it was approv
+PASS tampered media after approval: refused (403 approval_content_mismatch, or 422 media_not_allowed from the provider rules first), nothing sent :: 422 {"statusCode":422,"code":"media_not_allowed","message":"Telegram media must be a public https URL."}
+PASS tampered target chat id (the chat the provider sends to) after approval: 403 approval_content_mismatch :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it was approved. Review it and co
+PASS still nothing sent after the three tampering attempts
+--- valid approval: exactly one message (b)
+PASS valid approval: 200 published :: 200 {"published":true,"recovered":false,"postId":"cmy0hi0l8000o7djyjv4ezgn0","releaseURL":"https://t.me/fake_channel/1000"}
+PASS the fake Telegram server received exactly ONE sendMessage :: [["sendMessage",{"parse_mode":"HTML","chat_id":"-1001234567890","text":"Hello channel one\n"}]]
+PASS ...to the connected chat with the exact approved text :: {"parse_mode":"HTML","chat_id":"-1001234567890","text":"Hello channel one\n"}
+PASS response and DB: post PUBLISHED with a release id; no bot token in the response
+PASS reused approval: refused (403/409) and nothing more sent :: 409 {"statusCode":409,"code":"already_published","message":"This post is already published."}
+PASS a second use of a used approval is refused (single use) and sends nothing :: 409 {"statusCode":409,"code":"already_published","message":"This post is already published."}
+--- comment / reply (c)
+PASS reply without approval: 403 approval_missing, nothing sent :: 403 {"statusCode":403,"code":"approval_missing","message":"Sending a reply needs an explicit approval. N
+PASS reply preview is server-built (target comment, account) :: {"postId":"reply:adf86380-9b5f-49aa-966b-0918dcfb6794","content":{"v":1,"tenantId":"user_t2_A_my0hhriw","organizationId":"831ab0d4-77d1-46cc-ad1a-6ae4bc13f92f","provider":"telegram","integrationId":"cmy0hi0gz000l7djy4jgs
+PASS approval for another reply text: 403 approval_content_mismatch :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it was approved. Review
+PASS org B cannot reply to org A's comment :: 404 {"statusCode":404,"code":"comment_not_found","message":"That comment was not found."}
+PASS valid reply approval: 200 :: 200 {"sent":true,"commentId":"adf86380-9b5f-49aa-966b-0918dcfb6794","platformCommentId":"1002"}
+PASS the fake received exactly one more sendMessage, a reply to message 501 with the approved text :: {"reply_to_message_id":"501","parse_mode":"HTML","chat_id":"-1001234567890","text":"Thanks for reading"}
+PASS the same reply cannot be sent again (409/403), nothing more sent :: 409 {"statusCode":409,"code":"already_published","message":"This reply was already sent."}
+PASS the ordinary comment-reply route (no approval) is refused for Telegram (403 native_reply_needs_approval) :: 403 {"code":"native_reply_needs_approval","message":"Replies on this channel need your approval in SmartVideo before they are sent. Reply to the
+PASS the ordinary add-comment route (no approval) is refused for Telegram :: 403 {"code":"native_reply_needs_approval","message":"Adding a comment to a Telegram post is not available. Reply to a single comment from the po
+PASS like is unavailable for Telegram (no outward call) :: 400 {"message":"Liking comments is not supported for this channel","error":"Bad Request","statusCode":40
+PASS none of those routes sent anything to Telegram
+--- remote delete (d)
+PASS capabilities: canDelete false, Telegram unsupported :: {"group":"21c7ba31-702b-4f6e-ab61-c8c61c924340","canDelete":false,"releaseCount":1,"channels":[{"integrationId":"cmy0hi0gz000l7djy4jgszso6","providerIdentifier":"telegram","providerVersion":"v1","channelName":"Fake chann
+PASS remote delete refused: 409 REMOTE_DELETE_UNSUPPORTED :: 409 {"code":"REMOTE_DELETE_UNSUPPORTED","channels":[{"integrationId":"cmy0hi0gz000l7djy4jgszso6","providerIdentifier":"telegram","providerVersion":"v1","channelName
+PASS nothing was sent to Telegram by the delete attempt (no deleteMessage)
+PASS the published post row still exists
+--- schedule / autopost / repeat / import never send (e)
+PASS schedule / now / past-dated / repeat rows create planning rows only: still nothing sent after 6 s :: 3 -> 3
+PASS those rows are not published :: QUEUE|2
+--- comms bot stays off
+PASS no webhook, direct message or command-registration call ever reached the fake :: getMe,getUpdates,getChat,sendMessage
+--- Redis down => fail closed (503), nothing sent
+PASS Redis down: the request is not served as a publish (503 redis_unavailable expected) :: 0 client gave up after 25 s: AbortError (25002 ms)
+PASS nothing sent while Redis was down
+--- logs (g)
+PASS server log contains no bot token, no JWT
+ALL LIVE CHECKS PASSED (67/67)

@@ -65,17 +65,22 @@ export function publishFacts(s: PublishSummary): Array<{ label: string; value: s
   ]
 }
 
-/** "Publish now to Bluesky" (PUB-02, native providers). */
-export const nativePublishButtonLabel = (s: Pick<NativePublishSummary, 'providerLabel'>): string => `Publish now to ${s.providerLabel}`
+/** A reply approval (Telegram, patch 0021) is the same document with `postId` = `reply:<comment id>` (see muapi/src/publish/nativeContent.ts). */
+const isReplySummary = (s: Pick<NativePublishSummary, 'postId'>): boolean => s.postId.startsWith('reply:')
+
+/** "Publish now to Bluesky" / "Publish now to Telegram" (PUB-02 / patch 0021, native providers); "Send reply on Telegram" for a reply. */
+export const nativePublishButtonLabel = (s: Pick<NativePublishSummary, 'providerLabel'> & Partial<Pick<NativePublishSummary, 'postId'>>): string =>
+  s.postId && isReplySummary({ postId: s.postId }) ? `Send reply on ${s.providerLabel}` : `Publish now to ${s.providerLabel}`
 
 /** Rows for the "exactly what you are approving" list of the native publish dialog. */
 export function nativePublishFacts(s: NativePublishSummary): Array<{ label: string; value: string }> {
   const account = s.accountName ? `${s.accountName}${s.accountHandle ? ` (${s.accountHandle})` : ''}` : s.accountHandle || `account ${s.integrationId}`
   return [
     { label: 'Where', value: `${s.providerLabel} - ${account}` },
-    { label: 'Text', value: s.text || '(none)' },
+    ...(isReplySummary(s) ? [{ label: 'Action', value: 'Reply to a comment (sent once, to that comment only)' }] : []),
+    { label: isReplySummary(s) ? 'Reply text' : 'Text', value: s.text || '(none)' },
     ...(s.media.length ? [{ label: 'Media', value: s.media.map((m) => m.path).join('; ') }] : []),
-    { label: 'Post', value: s.postId },
+    { label: isReplySummary(s) ? 'Comment' : 'Post', value: isReplySummary(s) ? s.postId.slice('reply:'.length) : s.postId },
     { label: 'Fingerprint', value: shortHash(s.contentHash) },
   ]
 }

@@ -1,5 +1,5 @@
 /**
- * PUB-02: the content a native-provider "Publish Now" approval covers (Bluesky first). Pure, dependency-free except `../hash`, and
+ * PUB-02: the content a native-provider "Publish Now" approval covers (Bluesky first, Telegram second). Pure, dependency-free except `../hash`, and
  * carried VERBATIM into the Postmill backend by services/postmill/patches/0009-smartvideo-bluesky-native.patch
  * (libraries/nestjs-libraries/src/smartvideo/publish/nativeContent.ts, next to the copy of hash.ts), so the host that shows the person
  * the post, the host endpoint that signs it and the Postmill server that publishes it all compute the SAME content hash.
@@ -12,7 +12,7 @@
 import { hashOf } from '../hash'
 
 /** Providers that publish through Postmill itself (no MuAPI). Mirrors SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS in the Postmill backend. */
-export const NATIVE_PUBLISH_PROVIDERS = Object.freeze({ bluesky: 'Bluesky' } as const)
+export const NATIVE_PUBLISH_PROVIDERS = Object.freeze({ bluesky: 'Bluesky', telegram: 'Telegram' } as const)
 export type NativePublishProvider = keyof typeof NATIVE_PUBLISH_PROVIDERS
 export const isNativePublishProvider = (v: unknown): v is NativePublishProvider =>
   typeof v === 'string' && Object.prototype.hasOwnProperty.call(NATIVE_PUBLISH_PROVIDERS, v)
@@ -24,6 +24,14 @@ export const NATIVE_APPROVAL_MAX_TTL_MS = 15 * 60_000
 
 export const MAX_NATIVE_TEXT = 20_000
 export const MAX_NATIVE_MEDIA = 4
+/** Telegram sends up to 10 media in one album (the hardened provider enforces its own rules first); Bluesky stays at 4. */
+export const MAX_NATIVE_MEDIA_BY_PROVIDER: Readonly<Record<NativePublishProvider, number>> = Object.freeze({ bluesky: 4, telegram: 10 })
+/**
+ * A reply to an inbound comment (Telegram) is approved with the SAME document, signed by the same host code: its `postId` is
+ * `reply:<comment id>`, `content` is the exact reply text and `settings` carries the target message and chat. A real post id never
+ * starts with this prefix, so a post approval is never a reply approval and the reverse (the hash covers the postId).
+ */
+export const NATIVE_REPLY_ID_PREFIX = 'reply:'
 const ID = /^[A-Za-z0-9_.:-]{1,120}$/
 
 export interface NativePublishMedia {
@@ -182,7 +190,7 @@ export function buildNativePublishContent(raw: unknown, tenantId: string, displa
   if (!isHumanApprover(tenantId)) issues.push('The approving person is not a signed-in user.')
 
   const provider = raw.provider
-  if (!isNativePublishProvider(provider)) issues.push('provider must be a native provider (bluesky).')
+  if (!isNativePublishProvider(provider)) issues.push('provider must be a native provider (bluesky or telegram).')
   const id = (k: string): string => {
     const v = raw[k]
     if (typeof v !== 'string' || !ID.test(v)) {
@@ -201,7 +209,9 @@ export function buildNativePublishContent(raw: unknown, tenantId: string, displa
   const media: NativePublishMedia[] = []
   if (raw.media !== undefined && raw.media !== null) {
     if (!Array.isArray(raw.media)) issues.push('media must be a list.')
-    else if (raw.media.length > MAX_NATIVE_MEDIA) issues.push(`media has more than ${MAX_NATIVE_MEDIA} items.`)
+    else if (raw.media.length > (isNativePublishProvider(provider) ? MAX_NATIVE_MEDIA_BY_PROVIDER[provider] : MAX_NATIVE_MEDIA)) {
+      issues.push(`media has more than ${isNativePublishProvider(provider) ? MAX_NATIVE_MEDIA_BY_PROVIDER[provider] : MAX_NATIVE_MEDIA} items.`)
+    }
     else {
       for (const [i, m] of raw.media.entries()) {
         const path = isObj(m) ? m.path : undefined
