@@ -111,3 +111,9 @@ Still open:
 - Shatter designs: shatter-reveal 1.09% and scene-shatter-reveal 1.27% still above the 1.0% target. A rotated clip edge differs by about 526 px per fragment at 20 degrees (0 at 0 degrees) for overflow:hidden, clip-path inset and polygon alike. A mask replacement was tried in final11 and is worse; 82% of the mismatch is rotated glyph edges, not the clip (see slice-final11.md).
 - Text: early-frame blur with an outline differs preview vs export for all text; bracket pairs in justified Arabic-first text have a stroke offset of about 3 css px.
 - endCardLogoDelay now verified in a full MP4 decode (final11). Not verified: Firefox, WebKit, Safari for these slices; listening to audio.
+
+## Round 8 (final10 to final13)
+- Library animations: 650 PASS / 15 WEAK / 0 FAIL. Still WEAK: conic-progress-ring and hw-title (Inter tabular "1" foot and handwriting sub-pixel raster, canvas text cannot apply them); rui:chromatic-aberration-wipe (mix-blend-mode), rui:frosted-glass-wipe, mg:c6508fa2, tpl:free:lower-third-glass-card, rui:liquid-text-morph (need compositing of the content behind an element, not built); rui:counter (28%); rui:donut-chart (4.0/3.6% vs 3% gate); mg 17a91a44, 53dd0f34, aa69b6e7, b30d07d4 (glyph edges); mg:a9f9348f (blurred inset glow); mg:a2abdfc4 (image warp 5%). caret-swap measures 3.0-3.2% against the 3% gate before and after these changes.
+- Shatter designs: shatter-reveal 1.09% and scene-shatter-reveal 1.27%. 82% of the differing pixels are glyph edges inside rotated fragments (export draws them slightly heavier); clip-path inset no change, mask worse (1.17 vs 0.84), separate shadow copy no better, no shadow far worse (4.17). Pre-rasterising fragments to a canvas not tried.
+- Text: captions and the CTA label were not changed for Arabic bracket mirroring; blur-in not decoded as MP4.
+- endCardLogoDelay verified in full MP4 exports (30 fps, 16:9, tone audio).
