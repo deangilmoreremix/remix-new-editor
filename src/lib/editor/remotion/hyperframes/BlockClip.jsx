@@ -118,6 +118,7 @@ export async function inlineBlockFonts(css) {
 }
 export function rebaseElementUrls(root, base = HF_BASE) {
   for (const el of root.querySelectorAll('[src],[poster],[href],image')) {
+    if (el.hasAttribute('data-hf-layer')) continue; // pictures this adapter drew itself (gradient / mask / raster bakes, data: URLs of several MB): not customer content, so no asset policy (slice final8: a 1080p bake over the 2 MB data: cap was blanked, thread-message-stack)
     for (const a of ['src', 'poster', 'href', 'xlink:href']) {
       const v = el.getAttribute(a); if (!v || /^<|\s/.test(v)) continue;
       if (a === 'src' || a === 'poster') { // asset policy: relative, blob:, small data images, allow-listed https only
@@ -175,7 +176,7 @@ export function parseRadial(layer, w, h) {
   for (let i = 1; i < stops.length - 1; i++) if (stops[i].at == null) { let j = i; while (stops[j].at == null) j++; const a = stops[i - 1].at, b = stops[j].at; for (let k = i; k < j; k++) stops[k].at = a + ((b - a) * (k - i + 1)) / (j - i + 1); }
   return { cx, cy, rx, ry, stops };
 }
-export function rasterRadials(host) {
+export function rasterRadials(host, forRender = false) {
   let n = 0;
   for (const el of host.querySelectorAll('*')) {
     if (el.dataset?.hfLayers) continue;
@@ -187,13 +188,19 @@ export function rasterRadials(host) {
     const needs = layers.length > 1 || layers.some((l) => Math.abs(l.cx - w / 2) > 1 || Math.abs(l.cy - h / 2) > 1 || el.getAttribute('style')?.includes('%'));
     if (!needs) continue;
     const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+    // Slice final8: the web renderer paints an element's own background-colour OVER a z-index:-1 child image (thread-message-stack: all four blobs hidden by the
+    // #2e241a base colour; a browser shows the image above the colour). The colour is baked under the gradient and the element's own colour cleared.
+    const baseColor = cs.backgroundColor;
+    if (baseColor && baseColor !== 'rgba(0, 0, 0, 0)' && baseColor !== 'transparent') { g.fillStyle = baseColor; g.fillRect(0, 0, w, h); el.style.backgroundColor = 'transparent'; }
     for (const L of [...layers].reverse()) {
       const grad = g.createRadialGradient(0, 0, 0, 0, 0, 1);
       for (const s of L.stops) grad.addColorStop(Math.min(1, Math.max(0, s.at)), s.color);
       g.save(); g.translate(L.cx, L.cy); g.scale(L.rx, L.ry); g.fillStyle = grad; g.fillRect(-L.cx / L.rx, -L.cy / L.ry, w / L.rx, h / L.ry); g.restore();
     }
     const img = document.createElement('img'); img.setAttribute('data-hf-layer', ''); img.src = c.toDataURL('image/png');
-    img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;border-radius:inherit';
+    // z-index:-1 keeps the picture under the element's text in a browser; the web renderer paints in DOM order and sorts a negative z-index below the whole
+    // root (the element's own isolation is ignored), which put it under every ancestor background (slice final8, thread-message-stack): a prepended image needs none.
+    img.style.cssText = `position:absolute;inset:0;width:100%;height:100%;${forRender ? '' : 'z-index:-1;'}pointer-events:none;border-radius:inherit`;
     el.dataset.hfLayers = '1'; el.style.backgroundImage = 'none'; el.style.isolation = 'isolate'; el.prepend(img); n++;
   }
   return n;
@@ -512,6 +519,20 @@ export function sizeCompositions(root, width, height) {
   }
 }
 
+/**
+ * Slice final8: blocks measure themselves once, while their script runs (`line.getBoundingClientRect()` in hw-title, to centre the text). In the editor preview the
+ * composition sits inside the Remotion Player's `transform: scale(k)`, so those rects came out k times too small and the block was laid out about 165 px off
+ * (the export renders at 1:1 and was right). While the scripts run, the ancestors' transforms are suspended, so a block sees the same geometry in both.
+ */
+export async function withoutAncestorScale(el, fn) {
+  const undo = [];
+  for (let n = el.parentElement; n; n = n.parentElement) {
+    const t = getComputedStyle(n).transform;
+    if (t && t !== 'none') { undo.push([n, n.style.transform]); n.style.transform = 'none'; }
+  }
+  try { return await fn(); } finally { for (const [n, v] of undo) n.style.transform = v; }
+}
+
 export function BlockClip({ name, width, height, overrides, expectedSha256, project }) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -626,7 +647,7 @@ export function BlockClip({ name, width, height, overrides, expectedSha256, proj
           for (const j of jobs) {
             scope.store.__hyperframes = { getVariables: () => ({ ...j.vars }) };
             const cs = document.createElement('script'); (j.host || el).appendChild(cs); scope.store.__currentScript = cs; // inert stand-in so document.currentScript.closest(...) works
-            await runScripts(j.code, j.name, scope, j.cfg, base, name);
+            await withoutAncestorScale(el, () => runScripts(j.code, j.name, scope, j.cfg, base, name));
           }
         } else report('refused', name, 'scripts not run: not in an opaque-origin sandbox');
         // a script may write its own text into an element the customer edited (e.g. a title taken from a theme object): the customer's text wins
@@ -668,7 +689,7 @@ export function BlockClip({ name, width, height, overrides, expectedSha256, proj
         } : null;
         await Promise.all([...el.querySelectorAll('img')].map((i) => (i.decode ? i.decode().catch(() => {}) : null)));
         state.current.blurs = rasterBlurShapes(el);
-        state.current.rasters = rasterRadials(el);
+        state.current.rasters = rasterRadials(el, rendering.current);
         state.current.layers = explodeMultiGradients(el);
         if (rendering.current) { applyPseudoCompat(el); applyRenderCompat(el); } // render-only compat for what the web renderer does not paint like a browser (renderCompat.js): ::before / ::after as real spans, stripes, paint order, radial / SVG masks
         await Promise.all([...el.querySelectorAll('img[data-hf-layer]')].map((i) => i.decode().catch(() => {})));
