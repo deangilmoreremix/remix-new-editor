@@ -153,6 +153,33 @@ async function svgMaskToPng(value, w, h, doc) {
 }
 
 /**
+ * Slice final7: several stacked `linear-gradient` mask layers, each with its own `mask-size` / `mask-position` (the blinds transition: 12 slats), drawn
+ * into ONE w x h canvas the way a browser composites them (layers add up, first = top). The renderer takes only the first layer, so the slats beyond it
+ * were missing. Returns the canvas or null when a layer / size / position is not expressible.
+ */
+export function bakeMaskLayers(value, sizeValue, positionValue, repeatValue, w, h, doc = typeof document !== 'undefined' ? document : null) {
+  if (!doc) return null;
+  const layers = splitTop(value);
+  if (layers.length < 2 || !layers.every((l) => /^linear-gradient\(/i.test(l.trim()))) return null;
+  const sizes = splitTop(sizeValue || 'auto'), places = splitTop(positionValue || '0% 0%'), repeats = splitTop(repeatValue || 'repeat');
+  const S = Math.min(1, 960 / w);
+  const c = doc.createElement('canvas'); c.width = Math.max(1, Math.round(w * S)); c.height = Math.max(1, Math.round(h * S));
+  const g = c.getContext('2d'); if (!g) return null;
+  const px = (t, ref) => { const m = /^(-?[\d.]+)(px|%)$/.exec(t.trim()); return m ? (m[2] === '%' ? (parseFloat(m[1]) / 100) * ref : parseFloat(m[1])) : null; };
+  for (let i = layers.length - 1; i >= 0; i--) {
+    const sz = (sizes[i % sizes.length] || 'auto').trim().split(/\s+/), pl = (places[i % places.length] || '0% 0%').trim().split(/\s+/);
+    const tw = sz[0] === 'auto' ? w : px(sz[0], w), th = (sz[1] ?? sz[0]) === 'auto' ? h : px(sz[1] ?? sz[0], h);
+    const ox = px(pl[0], w - tw), oy = px(pl[1] ?? '50%', h - th);
+    if (tw === null || th === null || ox === null || oy === null || !(tw > 0 && th > 0)) return null;
+    if (!/^no-repeat/.test((repeats[i % repeats.length] || 'repeat').trim()) && (tw < w - 0.5 || th < h - 0.5)) return null; // tiled layers: not handled
+    const tile = bakeGradientLayers([layers[i]], Math.max(1, Math.round(tw)), Math.max(1, Math.round(th)), doc);
+    if (!tile) return null;
+    g.drawImage(tile, ox * S, oy * S, tw * S, th * S);
+  }
+  return c;
+}
+
+/**
  * Re-expresses the masks the web renderer cannot paint as RASTER masks it can, under `root`:
  *  - `radial-gradient(...)` (ignored by the renderer) -> a canvas-drawn PNG;
  *  - `url(data:image/svg+xml...)` (the renderer accepts raster images only and throws) -> the SVG drawn at the element's size into a PNG
@@ -172,6 +199,13 @@ export function applyMaskCompat(root, hooks = {}, doc = typeof document !== 'und
     if (v.startsWith('radial-gradient(')) {
       const url = radialMaskToDataUrl(v, w, h, doc);
       if (url) { setMask(el, url); n++; }
+    } else if (v.startsWith('linear-gradient(') && splitTop(v).length > 1) {
+      // `setMask` overwrites the size / position / repeat with `100% 100%` and React does not rewrite a prop whose value did not change, so the
+      // authored values are kept on the element and used while the inline size is still the one this pass wrote (a changed size is a new authored value).
+      const mine = el.style.maskSize === '100% 100%' && el.hasAttribute('data-hf-mask-orig');
+      const orig = mine ? JSON.parse(el.getAttribute('data-hf-mask-orig')) : { size: cs.maskSize, pos: cs.maskPosition, rep: cs.maskRepeat };
+      const c = bakeMaskLayers(v, orig.size, orig.pos, orig.rep, w, h, doc);
+      if (c) { el.setAttribute('data-hf-mask-orig', JSON.stringify(orig)); setMask(el, c.toDataURL('image/png')); n++; }
     } else if (v.startsWith('linear-gradient(') && splitTop(v).length === 1) {
       // The renderer draws a hard-stop linear mask as one smooth ramp (a solid band becomes a gradient): bake it 1:1.
       const p = parseLinearLayer(v, w, h);
@@ -384,10 +418,12 @@ export function applyPaintOrderCompat(root) {
     // an absolute `z-index: 0` background written next to it; it cannot be moved (layout), so such background goes behind the whole flow instead
     // (mg:8a36f4ee: the gradient background was appended after the content and covered all of its text).
     let flowZ = 0;
+    const relative = new Set(); // slice final7: in-flow `position: relative` (z-index auto / 0) children are positioned: they paint in tree order WITH the absolute ones
     const info = kids.map((k) => {
       if (k.hasAttribute('data-hf-bg')) return { bucket: -1, z: -1e9 };
       const cs = getComputedStyle(k); const b = paintBucket(cs.position, cs.zIndex);
       if (b === null && (cs.position === 'relative' || cs.position === 'sticky') && cs.zIndex !== 'auto') { const z = parseInt(cs.zIndex, 10); if (Number.isFinite(z) && z > flowZ) flowZ = z; }
+      if (b === null && (cs.position === 'relative' || cs.position === 'sticky') && (cs.zIndex === 'auto' || cs.zIndex === '' || parseInt(cs.zIndex, 10) === 0)) relative.add(k);
       return b;
     }); // our own background <img> stays behind the content
     if (flowZ > 0) info.forEach((b, i) => { if (b && b.bucket >= 0 && b.z < flowZ) info[i] = { bucket: -1, z: b.z }; });
@@ -398,7 +434,13 @@ export function applyPaintOrderCompat(root) {
       if (b === null) flow.push(k); else if (b.bucket < 0) front.push([k, b.z, i]); else if (b.bucket === 0) mid.push(k); else top.push([k, b.z, i]);
     });
     front.sort((a, b) => a[1] - b[1] || a[2] - b[2]); top.sort((a, b) => a[1] - b[1] || a[2] - b[2]);
-    const want = [...front.map((x) => x[0]), ...flow, ...mid, ...top.map((x) => x[0])];
+    // Slice final7: an absolute z-auto child written BEFORE a positioned in-flow sibling stays below it (mg:614fbd3c: the translucent card background,
+    // written first, was moved after the relative text wrapper and washed the text out).
+    const midBefore = (r) => mid.filter((m) => kids.indexOf(m) < kids.indexOf(r));
+    const placed = new Set(); const flowAndMid = [];
+    for (const f of flow) { if (relative.has(f)) for (const m of midBefore(f)) if (!placed.has(m)) { placed.add(m); flowAndMid.push(m); } flowAndMid.push(f); }
+    for (const m of mid) if (!placed.has(m)) flowAndMid.push(m);
+    const want = [...front.map((x) => x[0]), ...flowAndMid, ...top.map((x) => x[0])];
     if (want.every((k, i) => k === kids[i])) continue;
     // Re-append in the wanted order after the last non-moving node (style / script children stay where they are).
     for (const k of want) { parent.appendChild(k); }
@@ -409,7 +451,7 @@ export function applyPaintOrderCompat(root) {
 
 /** Everything the web renderer needs re-expressed before a frame is drawn (rendering only): stripes, paint order, masks. */
 export function applyRenderCompat(root, hooks = {}, doc = typeof document !== 'undefined' ? document : null) {
-  return applyBackgroundCompat(root, hooks, doc) + applyGradientCompat(root, hooks, doc) + applyPaintOrderCompat(root) + applyMaskCompat(root, hooks, doc) + applyPremultipliedGradients(root) + applySvgDefsCompat(root, doc) + applySvgBoxCompat(root) + applySvgStyleCompat(root) + applyBoxShadowSpreadCompat(root, doc) + applySwarmCompat(root, doc, hooks) + applyForeignObjectCompat(root, doc) + applyUrlBackgroundCompat(root, hooks, doc) + applyPerspectiveCompat(root) + applySvgFontCompat(root, doc) + applyTextShadowAlphaCompat(root);
+  return applyBackgroundCompat(root, hooks, doc) + applyGradientCompat(root, hooks, doc) + applyPaintOrderCompat(root) + applyMaskCompat(root, hooks, doc) + applyPremultipliedGradients(root) + applySvgDefsCompat(root, doc) + applySvgBoxCompat(root) + applySvgStyleCompat(root) + applyBoxShadowSpreadCompat(root, doc, hooks) + applySwarmCompat(root, doc, hooks) + applyForeignObjectCompat(root, doc) + applyZeroClipCompat(root) + applyBehindBackgroundCompat(root) + applyTextShadowCompat(root, doc) + applyUrlBackgroundCompat(root, hooks, doc) + applyPerspectiveCompat(root) + applySvgFontCompat(root, doc) + applyTextShadowAlphaCompat(root);
 }
 
 // ---- stacked / radial / linear gradient backgrounds -----------------------------------------------------------------------------------
@@ -671,7 +713,9 @@ export function applyBackgroundCompat(root, hooks = {}, doc = typeof document !=
     const under = parseStop(cs.backgroundColor || '');
     const translucent = layers.some((l) => { const a = [...String(l).matchAll(/rgba?\([^)]*\)/gi)].map((x) => parseStop(x[0])); return a.some((x) => x && x.a < 1); });
     const bakeColor = !!(under && under.a > 0 && translucent);
-    if (!hasRadial && layers.length < 2 && !bakeColor) continue; // a single linear gradient is drawn correctly
+    // Slice final7: ... except one whose stops are positioned in px (probe: the renderer reads `transparent 100px, #f00 150px` as an even ramp over the whole box).
+    const pxStops = layers.length === 1 && /^linear-gradient\(/i.test(layers[0]) && /[\d.]\s*px\b/i.test(layers[0].replace(/^linear-gradient\(/i, ''));
+    if (!hasRadial && layers.length < 2 && !bakeColor && !pxStops) continue; // a single linear gradient is drawn correctly
     const gradLayers = [...layers];
     if (bakeColor) layers.push(`linear-gradient(${cs.backgroundColor}, ${cs.backgroundColor})`);
     if (!layers.every((l) => /^(repeating-)?(linear|radial|conic)-gradient\(/i.test(l))) continue; // url() layers ...: left alone (applyUrlBackgroundCompat)
@@ -772,8 +816,17 @@ export function applySvgDefsCompat(root, doc = typeof document !== 'undefined' ?
 export function applySvgBoxCompat(root) {
   let n = 0;
   for (const svg of root.querySelectorAll('svg')) {
-    if (svg.hasAttribute('width') || svg.hasAttribute('height') || svg.hasAttribute('viewBox') || svg.style.width || svg.style.height) continue; // a viewBox would scale the drawing with the box
+    const ours = svg.hasAttribute('data-hf-sized'); // an attribute pair this pass wrote earlier is refreshed (the CSS size may animate)
+    if (!ours && (svg.hasAttribute('width') || svg.hasAttribute('height'))) continue;
+    if (svg.hasAttribute('viewBox')) continue; // a viewBox would scale the drawing with the box
     const cs = getComputedStyle(svg);
+    // Slice final7: a size that only exists as CSS (`style="width:1920px;height:1080px"`, no width / height attributes) is lost in the standalone image,
+    // which then falls back to 300 x 150 and is drawn letterboxed into the box (mg:3554d937: bars above and below, a mask cut-out 11% too short).
+    if (svg.style.width || svg.style.height) {
+      const w = parseFloat(cs.width), h = parseFloat(cs.height);
+      if (/px$/.test(cs.width) && /px$/.test(cs.height) && w > 0 && h > 0 && svg.parentElement && !svg.parentElement.closest('svg')) { svg.setAttribute('width', String(w)); svg.setAttribute('height', String(h)); svg.setAttribute('data-hf-sized', ''); n++; }
+      continue;
+    }
     if (cs.position !== 'absolute' || (cs.overflowX || cs.overflow) !== 'visible') continue;
     const [t, r, b, l] = [cs.top, cs.right, cs.bottom, cs.left];
     if (![t, r, b, l].every((v) => v === '0px')) continue;
@@ -847,7 +900,30 @@ export function parseShadowLayer(layer) {
   return { color, x: nums[0], y: nums[1], blur: nums[2] ?? 0, spread: nums[3] ?? 0, inset };
 }
 
-export function applyBoxShadowSpreadCompat(root, doc = typeof document !== 'undefined' ? document : null) {
+/**
+ * Slice final7: a blurred shadow with a spread, drawn as a picture. The renderer clips `filter: blur()` to the element's border-radius, so the ghost
+ * element's soft edge (the glow of a round ring, mg:a9f9348f) was cut off at the ghost's own outline. The shadow is instead filled and blurred in a canvas
+ * (a canvas filter has no such clip), the element's own border box is cut out of it (a box-shadow never paints under the box), and the picture is placed
+ * where the ghost would have been, padded by three sigma. Returns { url, pad } or null (no canvas).
+ */
+export function shadowGhostPicture(doc, { w, h, s, x, y, blur, color, radii }) {
+  if (!doc) return null;
+  const sigma = blur / 2, pad = Math.ceil(sigma * 3) + 1;
+  const cw = w + 2 * s + 2 * pad, ch = h + 2 * s + 2 * pad;
+  if (!(cw > 0 && ch > 0)) return null;
+  const S = Math.min(1, 1600 / Math.max(cw, ch));
+  const c = doc.createElement('canvas'); c.width = Math.max(1, Math.round(cw * S)); c.height = Math.max(1, Math.round(ch * S));
+  const g = c.getContext('2d'); if (!g || !g.roundRect) return null;
+  g.scale(S, S);
+  const corners = (grow) => radii.map((r) => ({ x: Math.max(0, r.x + grow), y: Math.max(0, r.y + grow) }));
+  g.filter = `blur(${sigma * S}px)`; g.fillStyle = color;
+  g.beginPath(); g.roundRect(pad, pad, w + 2 * s, h + 2 * s, corners(s)); g.fill();
+  g.filter = 'none'; g.globalCompositeOperation = 'destination-out';
+  g.beginPath(); g.roundRect(pad + s - x, pad + s - y, w, h, corners(0)); g.fillStyle = '#000'; g.fill();
+  return { url: c.toDataURL('image/png'), pad };
+}
+
+export function applyBoxShadowSpreadCompat(root, doc = typeof document !== 'undefined' ? document : null, hooks = {}) {
   if (!doc) return 0;
   const els = [root, ...root.querySelectorAll('*')];
   for (const el of els) { // 1. give back what an earlier pass changed, drop its ghosts
@@ -862,18 +938,38 @@ export function applyBoxShadowSpreadCompat(root, doc = typeof document !== 'unde
     if (!layers.some((l) => l && !l.inset && l.spread !== 0)) continue;
     const parent = el.parentNode; if (!parent || !(el.offsetWidth > 0 && el.offsetHeight > 0)) continue;
     const kept = []; const ghosts = [];
-    const radii = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'].map((k) => parseFloat(cs[k]) || 0);
+    // Slice final7: a computed radius can be a percentage (`border-radius: 50%` stays "50%"); it was read as 50 px (mg:a9f9348f: the glow of a round ring
+    // came out as a rounded square). Each corner is { x, y } in px (a percentage is of the width / height).
+    const radii = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'].map((k) => {
+      const [a, b = a] = String(cs[k]).trim().split(/\s+/);
+      const one = (t, ref) => (/%$/.test(t) ? (parseFloat(t) / 100) * ref : parseFloat(t) || 0);
+      return { x: one(a, el.offsetWidth), y: one(b, el.offsetHeight) };
+    });
     const origin = cs.transformOrigin.split(' ').map(parseFloat);
     for (let i = layers.length - 1; i >= 0; i--) { // CSS paints the first shadow on top: the last layer goes first (lowest)
       const l = layers[i]; const raw = splitShadows(cs.boxShadow)[i];
       if (!l || l.inset || l.spread === 0) { kept.unshift(raw); continue; }
       const s = Math.max(-Math.min(el.offsetWidth, el.offsetHeight) / 2, Math.min(l.spread, 4000));
       if (s < 0) { kept.unshift(raw); continue; } // a negative spread shrinks the shadow: left alone
+      const pic = l.blur > 0 ? shadowGhostPicture(doc, { w: el.offsetWidth, h: el.offsetHeight, s, x: l.x, y: l.y, blur: l.blur, color: l.color, radii }) : null;
+      if (pic) {
+        const gi = doc.createElement('img'); gi.setAttribute('data-hf-spread-ghost', ''); gi.setAttribute('aria-hidden', 'true'); gi.alt = ''; gi.src = pic.url;
+        Object.assign(gi.style, {
+          position: 'absolute', maxWidth: 'none', pointerEvents: 'none', margin: '0', padding: '0',
+          left: `${el.offsetLeft + l.x - s - pic.pad}px`, top: `${el.offsetTop + l.y - s - pic.pad}px`,
+          width: `${el.offsetWidth + 2 * s + 2 * pic.pad}px`, height: `${el.offsetHeight + 2 * s + 2 * pic.pad}px`,
+          opacity: cs.opacity, transform: cs.transform === 'none' ? '' : cs.transform,
+          transformOrigin: cs.transform === 'none' ? '' : `${(origin[0] || 0) + s - l.x + pic.pad}px ${(origin[1] || 0) + s - l.y + pic.pad}px`,
+        });
+        ghosts.push(gi);
+        if (hooks?.begin && gi.decode) { const hd = hooks.begin(); gi.decode().catch(() => {}).finally(() => hooks.end?.(hd)); } // hold the frame until the picture is decoded
+        continue;
+      }
       const g = doc.createElement('div'); g.setAttribute('data-hf-spread-ghost', ''); g.setAttribute('aria-hidden', 'true');
       Object.assign(g.style, {
         position: 'absolute', boxSizing: 'content-box', pointerEvents: 'none', margin: '0', padding: '0', background: 'transparent',
         left: `${el.offsetLeft + l.x - s}px`, top: `${el.offsetTop + l.y - s}px`, width: `${el.offsetWidth}px`, height: `${el.offsetHeight}px`,
-        border: `${s}px solid ${l.color}`, borderRadius: radii.map((r) => `${r + s}px`).join(' '),
+        border: `${s}px solid ${l.color}`, borderRadius: `${radii.map((r) => `${r.x + s}px`).join(' ')} / ${radii.map((r) => `${r.y + s}px`).join(' ')}`,
         opacity: cs.opacity, transform: cs.transform === 'none' ? '' : cs.transform,
         transformOrigin: cs.transform === 'none' ? '' : `${(origin[0] || 0) + s - l.x}px ${(origin[1] || 0) + s - l.y}px`,
         filter: l.blur > 0 ? `blur(${l.blur / 2}px)` : '',
@@ -884,6 +980,193 @@ export function applyBoxShadowSpreadCompat(root, doc = typeof document !== 'unde
     const orig = el.style.boxShadow, set = kept.length ? kept.join(', ') : 'none';
     el.style.boxShadow = set; el.__hfSpread = { ghosts, orig, set: el.style.boxShadow };
     n += ghosts.length;
+  }
+  return n;
+}
+
+// ---- a negative z-index child under its parent's own background --------------------------------------------------------------------------
+// The "gradient border" idiom: `.card { position: relative; overflow: hidden; background: <opaque>; } .card > .ring { position: absolute; z-index: -1; ... }`.
+// The card is NOT a stacking context, so a browser paints the z-index -1 child BELOW the card's own background (and the card clips it to its padding box):
+// it is never seen. The renderer paints a parent's background first and its children after, so the child covered the background (tpl:rve:floating-bubble-text:
+// a cyan / magenta rectangle over the whole blue bubble). Such a child is switched off. Only when the parent really hides it: not a stacking context,
+// clips (overflow), and has an opaque background (a colour with alpha 1, or a gradient without a transparent / translucent stop) that covers its padding box.
+
+const opaqueColor = (c) => { const m = /^rgba?\(([^)]*)\)$/i.exec(String(c || '').trim()); if (!m) return false; const p = m[1].split(/[\s,/]+/).filter(Boolean); return p.length < 4 || parseFloat(p[3]) >= 1; };
+const opaqueBackground = (cs) => {
+  if (/content-box/.test(cs.backgroundClip) || /text/.test(cs.backgroundClip)) return false;
+  const bi = cs.backgroundImage;
+  if (bi && bi !== 'none') return /gradient\(/.test(bi) && !/transparent/i.test(bi) && [...bi.matchAll(/rgba\(([^)]*)\)/gi)].every((m) => parseFloat(m[1].split(/[\s,/]+/)[3] ?? '1') >= 1) && !/\burl\(/.test(bi);
+  return opaqueColor(cs.backgroundColor);
+};
+const formsStackingContext = (cs) => (cs.position !== 'static' && cs.zIndex !== 'auto' && cs.zIndex !== '') || parseFloat(cs.opacity) < 1 || (cs.transform && cs.transform !== 'none') || (cs.filter && cs.filter !== 'none') || (cs.isolation && cs.isolation === 'isolate') || (cs.mixBlendMode && cs.mixBlendMode !== 'normal') || (cs.willChange && /opacity|transform|filter/.test(cs.willChange));
+
+/** Hides absolutely positioned z-index < 0 children that a browser paints under their parent's opaque, clipping background. Returns how many. Re-runnable. */
+export function applyBehindBackgroundCompat(root) {
+  let n = 0;
+  const all = [root, ...root.querySelectorAll('*')];
+  for (const el of all) if (el.hasAttribute && el.hasAttribute('data-hf-behind')) { if (el.style.display === 'none') el.style.display = ''; el.removeAttribute('data-hf-behind'); }
+  for (const el of all) {
+    const parent = el.parentElement;
+    if (el === root || !parent || el.closest('svg')) continue;
+    const cs = getComputedStyle(el);
+    if (cs.position !== 'absolute' || !(parseInt(cs.zIndex, 10) < 0)) continue;
+    const ps = getComputedStyle(parent);
+    if (formsStackingContext(ps) || ((ps.overflowX || ps.overflow) === 'visible') || !opaqueBackground(ps)) continue;
+    el.setAttribute('data-hf-behind', ''); el.style.display = 'none'; n++;
+  }
+  return n;
+}
+
+// ---- text-shadow: the renderer draws the text twice -----------------------------------------------------------------------------------------
+// Probe (`harness/probe-html.mjs`, 110 px text, shadow `0 0 20px, 0 0 40px`): text with a text-shadow comes out 1.33 times as heavy as in a browser when it
+// has a blur filter, 1.39 times with an opacity below 1, 1.7 times with both (an opaque, unblurred one is exact): once drawn WITH the shadows and once
+// plain, each at the element's alpha. Every shadow layer is therefore re-created as a blurred, offset copy of the element's content inside the element
+// (below the real text, which loses its text-shadow), and the element is composited as one group (the multiply marker, see ExportGroupMarker), so
+// its opacity and blur apply once to text and shadows together, like a browser. Render-only and re-runnable: the copies and the element's inline
+// text-shadow / position are put back before every pass. Not handled (left to the renderer): inline elements, children with their own text-shadow,
+// several `filter` functions, a shadow with an inset or unparsable layer.
+
+const TS_MARK = 'data-hf-ts';
+const GROUP_MARK = 'data-hf-ts-group';
+
+/** The text-shadow layers of a computed value: [{ color, x, y, blur }] or null when one cannot be read. */
+export function parseTextShadows(value) {
+  if (!value || value === 'none') return [];
+  const out = [];
+  for (const raw of splitShadows(value)) {
+    const l = parseShadowLayer(raw);
+    if (!l || l.inset) return null;
+    out.push({ color: l.color, x: l.x, y: l.y, blur: l.blur });
+  }
+  return out;
+}
+
+/** Re-creates every element's text-shadow as copies of its content. Returns how many elements were converted. */
+export function applyTextShadowCompat(root, doc = typeof document !== 'undefined' ? document : null) {
+  if (!doc) return 0;
+  const all = [root, ...root.querySelectorAll('*')];
+  for (const el of all) { // 1. give back what an earlier pass changed
+    if (!el.hasAttribute || !el.hasAttribute(TS_MARK)) continue;
+    for (const c of [...el.children]) if (c.hasAttribute('data-hf-ts-copy') || c.hasAttribute(GROUP_MARK)) c.remove();
+    const o = JSON.parse(el.getAttribute(TS_MARK));
+    if (el.style.textShadow === 'none') el.style.textShadow = o.shadow;
+    if (o.position !== null && el.style.position === 'relative') el.style.position = o.position;
+    el.removeAttribute(TS_MARK);
+  }
+  let n = 0;
+  for (const el of all) {
+    if (el.closest('svg') || el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || !el.firstChild) continue;
+    const cs = getComputedStyle(el);
+    if (!cs.textShadow || cs.textShadow === 'none' || cs.display === 'inline' || cs.display === 'none' || cs.display === 'contents') continue;
+    if (el.parentElement && getComputedStyle(el.parentElement).textShadow === cs.textShadow) continue; // only the element that starts the inheritance
+    const layers = parseTextShadows(cs.textShadow);
+    if (!layers || !layers.length || layers.length > 4) continue;
+    if (!(el.offsetWidth > 0 && el.offsetHeight > 0)) continue;
+    if ([...el.querySelectorAll('*')].some((d) => getComputedStyle(d).textShadow !== cs.textShadow)) continue; // a descendant with its own shadow
+    if (!/^(none|blur\([^)]*\))$/.test(cs.filter.trim())) continue;
+    const priorShadow = el.style.textShadow, priorPosition = el.style.position;
+    el.setAttribute(TS_MARK, JSON.stringify({ shadow: priorShadow, position: cs.position === 'static' ? priorPosition : null }));
+    if (cs.position === 'static') el.style.position = 'relative';
+    const filterSigma = /^blur\(/.test(cs.filter) ? parseFloat(cs.filter.slice(5)) || 0 : 0;
+    void filterSigma; // the copy lives inside the element, so the element's own blur applies to it as well
+    const first = el.firstChild;
+    for (let i = layers.length - 1; i >= 0; i--) { // the first layer is painted on top: the last one goes first (lowest)
+      const l = layers[i];
+      const c = doc.createElement('div'); c.setAttribute('data-hf-ts-copy', ''); c.setAttribute('aria-hidden', 'true'); c.innerHTML = el.innerHTML;
+      for (const d of c.querySelectorAll('[data-hf-ts-copy],[data-hf-ts-group]')) d.remove();
+      Object.assign(c.style, {
+        position: 'absolute', left: '0px', top: '0px', right: '0px', bottom: '0px', margin: '0', pointerEvents: 'none', boxSizing: cs.boxSizing, textShadow: 'none',
+        padding: cs.padding, display: cs.display, color: l.color, transform: `translate(${l.x}px, ${l.y}px)`, opacity: '1', filter: l.blur > 0 ? `blur(${l.blur / 2}px)` : '',
+      });
+      if (/flex/.test(cs.display)) Object.assign(c.style, { flexDirection: cs.flexDirection, flexWrap: cs.flexWrap, alignItems: cs.alignItems, justifyContent: cs.justifyContent, gap: cs.gap });
+      for (const d of c.querySelectorAll('*')) { d.style.color = l.color; d.style.textShadow = 'none'; }
+      el.insertBefore(c, first);
+    }
+    el.style.textShadow = 'none';
+    if (parseFloat(cs.opacity) < 1 || cs.filter !== 'none') {
+      const m = doc.createElement('i'); m.setAttribute(GROUP_MARK, ''); m.setAttribute('aria-hidden', 'true');
+      m.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:1px;mix-blend-mode:multiply;pointer-events:none;display:block;';
+      el.insertBefore(m, el.firstChild);
+    }
+    n++;
+  }
+  return n;
+}
+
+// ---- tiled `background-image: url(data:...)` ---------------------------------------------------------------------------------------------
+// The renderer paints <img> elements but NOT `background-image: url(...)` (see setBackgroundImg), so a film-grain / pattern layer made of a tiled data-URI
+// (rui:animated-noise-grain: an svg feTurbulence tile, `background-size: 220px`, an animated `background-position`) was missing from the export. The tile is
+// decoded once (the first pass holds the frame through `hooks.begin` and re-runs when it is ready), then every pass paints the repeating tile into a
+// canvas of the element's size at the current position and shows that as the element's background picture.
+
+const TILE_IMAGES = new Map(); // data URL -> loaded HTMLImageElement | null (failed) | 'loading'
+
+/** The data URL of a single-layer computed `url("data:image/...")` background, else null. */
+export function dataUrlOfBackground(value) {
+  const m = /^url\(\s*(["'])(data:image\/(?:svg\+xml|png|jpe?g|webp|gif)[\s\S]*)\1\s*\)$/i.exec(String(value || '').trim());
+  return m ? m[2] : null;
+}
+
+/** Paints url(data:) tiles under `root` as pictures. Returns how many were painted (synchronously) in this pass. */
+export function applyUrlBackgroundCompat(root, hooks = {}, doc = typeof document !== 'undefined' ? document : null) {
+  if (!doc) return 0;
+  let n = 0;
+  for (const el of [root, ...root.querySelectorAll('*')]) {
+    const cs = getComputedStyle(el);
+    const url = dataUrlOfBackground(cs.backgroundImage);
+    if (!url) continue;
+    const w = el.offsetWidth, h = el.offsetHeight;
+    if (!(w > 0 && h > 0) || w * h > 4096 * 4096) continue;
+    const size = /^([\d.]+)px(?:\s+([\d.]+)px)?$/.exec(cs.backgroundSize.trim());
+    if (!size || !/^repeat( repeat)?$/.test(cs.backgroundRepeat.trim())) continue; // only a px-sized, fully repeating tile
+    const tw = parseFloat(size[1]), th = parseFloat(size[2] ?? size[1]);
+    if (!(tw >= 2 && th >= 2)) continue;
+    const have = TILE_IMAGES.get(url);
+    if (have === undefined) {
+      TILE_IMAGES.set(url, 'loading');
+      const handle = hooks.begin ? hooks.begin() : null;
+      const img = new Image();
+      img.onload = () => { TILE_IMAGES.set(url, img); hooks.rerun?.(); if (handle !== null) hooks.end?.(handle); };
+      img.onerror = () => { TILE_IMAGES.set(url, null); if (handle !== null) hooks.end?.(handle); };
+      img.src = url;
+      continue;
+    }
+    if (!have || have === 'loading') continue;
+    const [px, py] = cs.backgroundPosition.split(' ').map((t, i) => (t.endsWith('%') ? (parseFloat(t) / 100) * ((i ? h : w) - (i ? th : tw)) : parseFloat(t) || 0));
+    const S = Math.min(1, 1280 / w);
+    const key = `${url.length}:${url.slice(-40)}|${w}x${h}|${tw}x${th}|${px.toFixed(1)},${py.toFixed(1)}`;
+    const prev = [...el.children].find((c) => c.hasAttribute('data-hf-bg'));
+    if (prev && prev.dataset.key === key) { el.style.backgroundImage = 'none'; continue; }
+    const c = doc.createElement('canvas'); c.width = Math.max(1, Math.round(w * S)); c.height = Math.max(1, Math.round(h * S));
+    const g = c.getContext('2d'); if (!g) continue;
+    g.scale(S, S);
+    const x0 = ((px % tw) + tw) % tw - tw, y0 = ((py % th) + th) % th - th;
+    if (Math.ceil((w - x0) / tw) * Math.ceil((h - y0) / th) > 20000) continue;
+    for (let y = y0; y < h; y += th) for (let x = x0; x < w; x += tw) g.drawImage(have, x, y, tw, th);
+    setBackgroundImg(el, c.toDataURL('image/png'), key, hooks, doc);
+    n++;
+  }
+  return n;
+}
+
+// ---- overflow: hidden on a box with no area --------------------------------------------------------------------------------------------
+// A reveal written as `width: <animated px>; overflow: hidden` holds everything back while the width is 0. The renderer does not clip to an EMPTY box (it
+// draws the whole content: mg:6fba5c4c, the second area of the chart was fully visible before its reveal started), so such a box is switched off while it
+// has no area (display none) and given back as soon as it has one. Re-runnable: a hidden box is restored before every pass.
+
+/** Hides clipping boxes with a zero width or height. Returns how many are hidden now. */
+export function applyZeroClipCompat(root) {
+  let n = 0;
+  const all = [root, ...root.querySelectorAll('*')];
+  for (const el of all) if (el.hasAttribute && el.hasAttribute('data-hf-zero-clip')) { if (el.style.display === 'none') el.style.display = ''; el.removeAttribute('data-hf-zero-clip'); }
+  for (const el of all) {
+    if (el === root || !el.style || el.tagName === 'svg' || el.closest('svg')) continue;
+    if (el.offsetWidth !== 0 && el.offsetHeight !== 0) continue;
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.position === 'fixed' || !((cs.overflowX && cs.overflowX !== 'visible') || (cs.overflow && cs.overflow !== 'visible'))) continue;
+    if (!el.firstChild) continue;
+    if (cs.position === 'static' && [...el.querySelectorAll('*')].some((d) => getComputedStyle(d).position === 'absolute' && !el.contains(d.offsetParent))) continue; // an absolute descendant that belongs to an outer box is not clipped here
+    el.setAttribute('data-hf-zero-clip', ''); el.style.display = 'none'; n++;
   }
   return n;
 }
