@@ -57,7 +57,7 @@ export function MicroDramaStudio() {
   ratio.title = 'The upstream pipeline renders 16:9';
   const generate = el('button', 'btn-primary-modern px-[14px] py-2 min-h-[40px] text-[13px] font-bold rounded-2xl inline-flex items-center justify-center w-full sm:w-auto shadow-lg disabled:opacity-50');
   generate.type = 'button';
-  generate.title = 'Uses credits from your MuAPI key';
+  generate.dataset.helpText = 'Starts the whole drama. It uses credits from your MuAPI key; no cost estimate is shown.';
 
   const controls = el('div', 'flex items-center gap-1.5 md:gap-2.5 flex-wrap');
   controls.append(mode, style, ratio);
