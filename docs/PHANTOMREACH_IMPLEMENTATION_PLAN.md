@@ -1,0 +1,181 @@
+# PhantomReach (SmartReports) implementation plan and tracker
+
+Single tracking document for the seven-task plan. The product is shipped to customers as **SmartReports**; "PhantomReach" is the upstream project (calesthio/PhantomReach, AGPL-3.0) and the file name you asked for.
+
+**Task 01 status: complete (read-only audit, no code changed).** Tasks 02 to 07: not started.
+
+Audit date: 23 December 2026. Upstream pinned at `e3e1c62e335e8676b3d0a6149fe7f4c4b3cfe725`. Evidence is from reading the source in both repos and from the local runs recorded in `docs/SMARTREPORTS_PARITY.md`. Nothing here was run against live Google, OpenAI or public APIs (the build sandbox cannot reach them), and nothing has been deployed.
+
+## 1. What exists today
+
+Three layers, none of which should be rebuilt:
+
+| Layer | Where | What it is |
+|---|---|---|
+| **A. Upstream PhantomReach** | `apps/smartreports/` (182 files, byte-identical, never hand-edited) | Local-first audit app: `POST /api/audit` pipeline, SQLite, six report-data modules, AI narrative, PDF/DOCX/PPTX/XLSX export, Settings page for keys. Changed only by build-time patches in `apps/smartreports-brand/patches/`. |
+| **B. Our keyless audit ("free audit")** | `apps/smartreports-brand/free-audit/` (about 4,900 lines, 323 tests) | Crawl-based audit, public footprint, market scan, annotated screenshots, Lighthouse, exports, video report, marketing package. Runs in the same pod behind the sign-in gateway. |
+| **C. SmartVideo's own studios** | OpenHiggsBolt `app/`, `src/`, `apps/video-outreach/`; remix `src/`, `netlify/functions/_personalization/` | Lead Finder, Personalization Modal, Video Outreach, Video Pages (Puck), Smart Speech, SmartSales, Scrapling/Beam discovery. Includes **an existing, separate site audit** (see 3.3). |
+
+**AGENTS.md.** Upstream's `AGENTS.md` was read from a clone. Its rules that bind this work: audit reports are the primary workflow; **City Scout stays hidden**; local SQLite, no Supabase/Stripe/Resend/Inngest for normal use; **a missing key makes a module unavailable, never fake data**. We deliberately do not vendor `AGENTS.md`/`CLAUDE.md` (they would conflict with this repo's own instructions); this repo's `CLAUDE.md` and `AGENT_GUIDE.md` apply instead.
+
+## 2. Existing functionality, mapped to your audit list
+
+Status key: **Done** = built and tested locally; **Partial**; **Missing**; **Key** = needs an API key; **Paid**; **Licence** = licence condition.
+
+| Area | Upstream (layer A) | Our keyless audit (layer B) | SmartVideo (layer C) | Overall |
+|---|---|---|---|---|
+| Business discovery | `tools/google-maps.ts`, `autocomplete/*` | `checks/footprint.mjs` + `public/intel.mjs` (Nominatim, Wikidata, GLEIF, SEC, GDELT, Bluesky, Mastodon) | `src/server/businessDiscovery/`, `app/api/bizintel/discovery/*`, Lead Finder | **Done** (keyless); upstream's own needs **Key** (Google Places) |
+| Competitor discovery | `tools/competitors.ts` (**Key**) | `market/scan.mjs`, `public/sources.mjs` (Overpass; `checks/footprint.mjs` nearby list) | Lead Finder | **Partial**: names, distance, website only; competitors are **not audited** |
+| Website crawling | none (API-based) | `crawl.mjs` (robots, sitemap, redirects, limits) | `app/api/bizintel/site-audit` (up to 8–12 pages) | **Done** |
+| Performance | `tools/pagespeed.ts` (**Key**, patched zero-value fix) | `browser/lighthouse.mjs`, `checks/browser.mjs` (Chromium on pod) | `captureAuditShots` | **Done** (keyless) |
+| SEO | partial | `checks/seo.mjs`, `content.mjs`, `structured.mjs` | `src/lib/bizintel/audit/runAudit.js` | **Done**; no search volume/rank (correct, cannot be measured) |
+| Social | `tools/social-scan.ts` | `checks/social.mjs`, `public/intel.mjs` (Bluesky, Mastodon) | none found | **Done** (public only) |
+| Reviews / reputation | `tools/reviews.ts` (**Key**: Google, Yelp) | `checks/reputation.mjs` (on-site quotes, VADER sentiment) | none | **Partial**: no third-party reviews without keys |
+| Technology detection | `tools/tech-detect.ts` | `checks/technology.mjs` | partial in `runAudit.js` | **Done** |
+| Enrichment | `tools/business-enrichment.ts` (**Key**: Census, CrUX, OpenCorporates) | `public/keyed.mjs`, `market/scan.mjs` (Census/BLS keyless) | `app/api/personalization/enrich-business` | **Done** |
+| Offerings / pricing / offers | none | `checks/offerings.mjs` (services, products, offers, prices) | `discover-assets` (Scrapling) | **Partial**: collected, not shown as a reviewable profile |
+| AI analysis | `ai/providers/*` (env-var key only; **per-person OpenAI patch** applied at build) | `narrate.mjs` (person's OpenAI key, or Ollama via `OLLAMA_URL`), `summary.mjs` (rules) | OpenAI key store | **Partial**: no Transformers.js/WebLLM; rule-based fallback exists |
+| API configuration | `lib/config/provider-config.ts`, Settings page | env vars only (`YOUTUBE_API_KEY` etc.) | API modal (OpenAI, MuAPI, VideoDB, Pexels, Pixabay) | **Done** |
+| Report generation | one report type: `reports/*`, `pdf/report-pdf.tsx` | one audit report page + `package/content.mjs` (proposal, plans, content) | `AuditReportView.tsx` | **Partial**: **no six-report model** |
+| Exports | PDF, DOCX, PPTX, XLSX (`exports/*`, React PDF, docx, pptxgenjs, exceljs) | DOCX, PPTX, XLSX (`export/*`), proposal DOCX + ZIP (`package/render.mjs`), no PDF of our own (browser print) | none | **Partial**: not per-report; no combined package |
+| Charts | none | SVG score ring/bars only | none | **Missing** (no Chart.js; upstream uses none) |
+| UI | upstream's Next.js pages, themed by injected CSS | `ui/app.js` single page + market page + video page | many studios | **Done**, but **two entry points** (upstream's `/audits`, our free audit) |
+| Database | SQLite (`lib/db/local-sqlite.ts`: users, reports, api_usage, widget) | JSON files on the pod disk, per person | Supabase + Clerk | **Done**; **no normalised business-profile model** |
+| Tests | no unit tests in vendored copy (`testing_framework/` smoke only) | 323 node tests, gateway 22, patches 26 | many | **Done** |
+
+Exact reusable files for tasks 02 to 07 are listed in section 5.
+
+## 3. Findings that change the plan
+
+### 3.1 Most proposed enhancements already exist
+Of the Task 02 and 03 lists, only these are **missing**: a normalised **business profile** that can be reviewed before reporting, **per-competitor audits** for comparison, **per-finding source URL and timestamp**, **job cancellation/retry/partial results**, the **six-report model with a combined package and PDF**, **charts**, **Transformers.js/WebLLM**, **editable proposal pricing and a full ROI calculator** (our ROI has no margin, marketing investment or break-even), and the **links into SmartVideo studios**.
+
+### 3.2 Libraries named in the plan versus what is installed
+Do not install: **Playwright** (`playwright-core` in free-audit), **Cheerio**, **Lighthouse**, **axe-core**, **pixelmatch**, **Natural-equivalent** (our `util.mjs` keywords + VADER), **React PDF/DOCX/PptxGenJS/ExcelJS** (upstream, and docx/pptxgenjs/exceljs in free-audit), **Color Thief equivalent** (`checks/brand.mjs` reads CSS colours; `checks/images.mjs` reads image colours with sharp), **RSS Parser equivalent** (`checks/content.mjs` reads feeds). **Linkinator equivalent**: `checks/links.mjs`. **Node DNS**: `checks/domain.mjs`. Google Public DNS over HTTPS is not used, and is not needed.
+Genuinely absent and **not worth adding without evidence**: Scrapling (Python; SmartVideo already has a Scrapling/Beam worker, see 3.4), Chart.js (only if a chart cannot be drawn as SVG, which it can), Transformers.js and WebLLM (Task 04).
+
+### 3.3 Duplicate site audit in OpenHiggsBolt (decision needed before Task 07)
+OpenHiggsBolt already ships `app/api/bizintel/site-audit/route.ts`, `src/lib/bizintel/audit/runAudit.js`, `src/server/bizintel/audit/*` and `AuditReportView.tsx`: a keyless, SSRF-guarded, robots-respecting audit wired to Lead Finder and Video Outreach. Our pod audit does the same job more deeply. Integration must pick one source of truth per field rather than build a third. Recommended: keep both engines; the pod is the **deep audit** for the SmartReports studio and `runAudit.js` stays the **quick prospect check** in Lead Finder. Task 07 only passes a selected lead into the pod audit and brings the results back. This is the single largest duplication risk.
+
+### 3.4 Infrastructure already present
+- **Scrapling + Beam** discovery with status, **cancel** and resume: `app/api/personalization/discover-assets/{route,status,cancel}`, `src/server/discoveryBeam*.ts`, mirrored in remix at `netlify/functions/_personalization/`. This is the existing example of progress/cancel/partial results; Task 02 should copy its job semantics, not invent new ones.
+- **Beam pod for SmartReports** (`apps/smartreports-brand/beam/app.py`): one shared pod, 10-minute keep-warm, prepared but **not deployed**.
+- **Auth/DB**: Clerk and Supabase in the host apps; the pod uses the signed SSO token and stores no accounts.
+
+### 3.5 Behaviours that fail your rules today
+| Rule | Gap |
+|---|---|
+| Source URL and collection timestamp for every verified finding | Findings carry text, severity and fix only (`util.mjs: finding()`); the package attaches one page URL, not the exact source, and no timestamp. **Missing.** |
+| Unavailable data marked unavailable, not zero | Partly right (`score: null` when unmeasured; "provisional" label). Competitors, reputation and some checks still score 0 when nothing is found (e.g. Customer voice 0 with one neutral quote). **Partial.** |
+| Cancellation, retries, partial results | Audits and scans are background jobs with progress, but **no cancel**, no retry of a failed source, and partial results exist only as "provisional". **Partial.** |
+| Caching | Public API answers are cached in memory for an hour (`public/api.mjs`); crawl results and finished audits are not cached for repeat runs. **Partial.** |
+| SSRF, size and time limits, robots | **Done**: `safeFetch.mjs`, `browser/proxy.mjs`, request caps, robots in `crawl.mjs`. |
+| Do not fabricate | Rule-based text marks "finding" vs "recommendation"; ROI is labelled illustrative. **Done**, but needs an automated guard for the new reports. |
+| No automatic paid fallback | **Done** (no platform key; per-person key only). |
+
+### 3.6 Licensing
+| Item | Status |
+|---|---|
+| PhantomReach AGPL-3.0 | Vendored unmodified, notice kept, source link in the app, credit in `THIRD_PARTY_NOTICES.md`. Both host repos are public. Network users can obtain the source from the "Source code (AGPL-3.0)" link. Any change to vendored files must also be published; patches live in the repo. **Satisfied while repos stay public; recheck if either goes private.** |
+| Remotion | Company licence assumed by you; key supplied through `REMOTION_LICENSE_KEY`, otherwise `free-license`. **Unverified here.** |
+| Transformers.js / WebLLM models | Not chosen. Each model has its own licence (some are non-commercial or gated); must be checked per model in Task 04. |
+| Overpass/Nominatim public servers | Usage-policy limits (bulk use restricted). Configurable base URLs are not yet implemented. **Missing** (Task 02). |
+| Lighthouse, axe-core, sharp, cheerio, docx, pptxgenjs, exceljs, jszip, qrcode | Permissive licences; no action. |
+
+## 4. Status of every proposed enhancement
+
+| # | Enhancement (your plan) | Status | Notes |
+|---|---|---|---|
+| T02 | Business name + URL + industry + location + radius input | **Partial** | Audit takes a URL; market scan takes place, industry, radius, business. One form is missing. |
+| T02 | Website-only audit without Google key | **Done** | The free audit. |
+| T02 | Competitor discovery from OSM | **Done** (names/distance/website) | Not audited. |
+| T02 | Extract name, description, industry, locations, contacts | **Done** | `checks/local.mjs`, `structured.mjs`. |
+| T02 | Products, services, prices, offers | **Done** | `checks/offerings.mjs`. |
+| T02 | Photographs, product/service images, logos | **Partial** | Logo and share image only (`checks/images.mjs`, `brand.mjs`); no gallery. |
+| T02 | Brand colours | **Done** | CSS and images. |
+| T02 | Headlines, CTAs, booking and purchase links | **Partial** | CTAs yes (`conversion.mjs`); booking/purchase links not separated. |
+| T02 | Testimonials, videos, social profiles, blog | **Done** | `reputation.mjs`, `content.mjs`, `social.mjs`. |
+| T02 | FAQ extraction | **Missing** | |
+| T02 | Normalised profile with source URL, timestamp, availability | **Missing** | Core of Task 02. |
+| T02 | Progress, cancellation, caching, retries, partial results | **Partial** | See 3.5. |
+| T02 | Configurable/self-hosted OSM endpoints | **Missing** | |
+| T02 | User reviews collected data before reports | **Missing** | |
+| T03 | Desktop/mobile performance, images, broken links, responsive, accessibility | **Done** | |
+| T03 | Navigation, trust signals, missing contact/booking/lead form/testimonials | **Partial** | Several covered inside `conversion.mjs`/`local.mjs`; navigation and trust signals not separate. |
+| T03 | SEO items (titles, meta, headings, sitemap, schema, alt text) | **Done** | |
+| T03 | Internal linking, duplicate/thin content, missing service/location pages | **Partial** | Duplicates and thin content yes; missing service/location pages and internal-link advice no. |
+| T03 | Marketing analysis (brand, content, social, video, offers, email readiness) | **Done** | `content.mjs`, `social.mjs`, `domain.mjs`. |
+| T03 | Video opportunities (ten types) | **Partial** | Boolean `videoOpportunity` plus script ideas; not classified into your ten types. |
+| T03 | DNS (MX, SPF, DMARC, DKIM) with no "inbox placement" claim | **Done** | Wording to be re-checked. |
+| T03 | Competitor comparison across indicators with evidence | **Missing** | Needs light audits of 3 to 5 competitors. |
+| T04 | Transformers.js / WebLLM | **Missing** | Large; hardware- and licence-dependent. |
+| T04 | Ollama optional | **Done** | `OLLAMA_URL`. |
+| T04 | Existing BYOK | **Done** | |
+| T04 | 15 recommendation outputs with evidence/impact/effort/priority/service | **Partial** | `summary.mjs` gives opportunities with priority and evidence; no effort/impact fields or video/social/email/reputation split. Rule-based fallback already exists. |
+| T05 | Report 1 Comprehensive Business Audit | **Partial** | Exists as the audit page and exports; no profile section. |
+| T05 | Report 2 Competitor Intelligence | **Missing** | Depends on competitor audits. |
+| T05 | Report 3 Website and Conversion Audit | **Partial** | In the audit page. |
+| T05 | Report 4 Marketing Opportunity | **Partial** | `summary.opportunities`, `package/content.mjs`. |
+| T05 | Report 5 90-Day Action Plan | **Partial** | `package/content.mjs` `plans`; no effort or KPIs. |
+| T05 | Report 6 Sales Proposal | **Partial** | `package/render.mjs` `proposalDocx`; pricing not editable. |
+| T05 | PDF/PPTX/DOCX/XLSX per report, combined, branding, charts, HTML | **Partial** | DOCX/PPTX/XLSX of the audit, DOCX of the proposal, ZIP; **no per-report files, no PDF of our own, no charts, no agency branding**. |
+| T06 | Service recommendation mapping | **Partial** | `summary.mjs` `PITCH` (18 areas), not configurable. |
+| T06 | Editable packages, prices, retainers, Good-Better-Best | **Partial** | Three packages generated, prices left blank, not editable in the UI. |
+| T06 | ROI calculator with margin, investment, break-even | **Partial** | `ui/roi.js` has five inputs; missing margin, investment, break-even, annual. |
+| T06 | Sales content (discovery questions, pitch, scripts, emails, video script) | **Done** | `package/content.mjs`. |
+| T07 | Lead Finder → audit | **Missing** | Existing lead routes at `app/api/personalization/leads/*`. |
+| T07 | Personalization modal, image/thumbnail designers | **Missing link** | Profile export needed. |
+| T07 | Remotion audit video | **Done** | `ui/video/*`, web renderer, in the browser. |
+| T07 | Smart Speech narration | **Missing link** | Remix has `src/cinegen/lib/occ/smart-speech.ts`. |
+| T07 | Video Pages (Puck) | **Missing link** | Puck exists in both repos. |
+| T07 | Video Outreach, SmartSales | **Missing link** | |
+
+## 5. Reusable sources, by task
+
+- **Task 02**: `free-audit/src/{crawl,audit,safeFetch,util}.mjs`, `checks/{local,offerings,brand,images,social,reputation,content,structured,footprint}.mjs`, `public/{api,intel,sources}.mjs`, `market/scan.mjs`. Job semantics to copy: OpenHiggsBolt `app/api/personalization/discover-assets/{status,cancel}`, `src/server/discoveryJobs.ts`.
+- **Task 03**: `checks/*`, `browser/{render,lighthouse}.mjs`, `compare.mjs`; competitor audits reuse `runAudit` with a lower page cap.
+- **Task 04**: `narrate.mjs`, `summary.mjs`, `gateway` key store; upstream `ai/providers/*`.
+- **Task 05**: `export/{model,docx,pptx,xlsx}.mjs`, `package/{content,render}.mjs`, upstream `pdf/report-pdf.tsx` and `exports/*`.
+- **Task 06**: `ui/roi.js`, `package/content.mjs`, `summary.mjs` (`PITCH`).
+- **Task 07**: OpenHiggsBolt `app/api/personalization/leads/*`, `app/api/personalization/discover-assets/*`, `src/lib/bizintel/audit/runAudit.js`, `apps/video-outreach/src/components/{LandingPagesStudio,OutreachStudio}.js`, `.../modals/thumbnail-free/*`, `app/api/smartsales/{session,key}/route.ts`; remix `src/features/personalization/shared/personalization/*`, `src/cinegen/lib/occ/smart-speech.ts`, `netlify/functions/_personalization/*`.
+
+## 6. Smallest practical plan for the remaining tasks
+
+Principle: add **one data model and one report layer** on top of the existing pipeline; add no new service.
+
+1. **Task 02 (small).**
+   - Add `free-audit/src/profile/` that **assembles a normalised business profile** from data the audit already collects (no second crawl), each field `{ value, source, collectedAt, availability }`.
+   - Add FAQ and booking/purchase-link extraction to `checks/offerings.mjs`/`conversion.mjs`; a small photo list to `images.mjs`.
+   - Add cancel and one retry to the job store; cache a finished crawl for 24 hours by URL.
+   - Add `OVERPASS_URL` and `NOMINATIM_URL` environment settings.
+   - Add a single **New Business Audit** form (name, URL, industry, place, radius) and a **review profile** step before reports.
+   - **No new libraries.**
+2. **Task 03 (small).** Add per-finding `source` and `collectedAt` in `util.mjs: finding()`; add the missing modules only (navigation/trust signals, missing service and location pages, internal-link advice, classification of the ten video types); add **competitor light audits** (top 3 to 5 from the existing Overpass list that have a website; capped pages; same guards) and a comparison table; stop scoring "not found" as zero where the data is simply absent.
+3. **Task 04 (decide first).** Ship the **structured recommendation layer** (evidence, impact, effort, priority, service) as rules, extending `summary.mjs`. Treat **Transformers.js/WebLLM as optional and last**, and only after you confirm the licence and size trade-off: browser models are large downloads, need WebGPU, and cannot be tested in this sandbox. Ollama stays optional.
+4. **Task 05 (medium).** One `reports/` module with six builders over the same profile + audit + competitors + recommendations; reuse `export/*`, `package/render.mjs`; add **PDF through the existing Chromium** (print-to-PDF of the HTML report; no new PDF library) and a combined ZIP; draw charts as SVG, **no Chart.js** unless a chart type needs it.
+5. **Task 06 (small).** Make packages, prices and retainers editable (stored with the audit); extend `ui/roi.js` with margin, investment, break-even and annual; make the `PITCH` map overridable per agency.
+6. **Task 07 (medium, in OpenHiggsBolt first).** Thin links only: profile export to the Personalization Modal, Lead Finder → pod audit, video/thumbnail/Puck page/outreach/SmartSales deep-links with the profile as input. No new infrastructure. Port to remix afterward. Remix lists the Puck editor as a dependency (`@puckeditor/core`) but I found no Video Pages studio using it in `src/`, so confirm where Video Pages lives there first.
+
+### Decisions I need from you before Task 02
+1. **Duplicate audit (3.3):** keep both engines and link them (recommended), or retire OpenHiggsBolt's `bizintel` audit later.
+2. **Transformers.js/WebLLM:** build, or defer and keep rules + Ollama + BYOK? (recommended: defer.)
+3. **One entry point:** make the SmartReports free audit the main interface and hide upstream's `/audits` pages, or keep both.
+4. **Chart.js:** accept SVG charts instead. (recommended)
+
+## 7. Task tracker
+
+| Task | Status | Verification | Commit |
+|---|---|---|---|
+| 01 Existing functionality audit | **Done (this document)** | Read-only. Source read in both repos; upstream `AGENTS.md` read; no tests needed. | this commit |
+| 02 Business discovery and deep research | Not started | | |
+| 03 Website and marketing analysis | Not started | | |
+| 04 Free AI recommendations | Not started | | |
+| 05 Six reports | Not started | | |
+| 06 Proposals and ROI | Not started | | |
+| 07 SmartVideo integration and final test | Not started | | |
+
+## 8. Known limitations of this audit
+- No live run against Google, OpenAI or public APIs; no Docker, Beam, Netlify proxy or real sign-in.
+- OpenHiggsBolt and remix-new-editor were read by file search and the first lines of key files; I did not run the Lead Finder, Personalization or Video Pages studios.
+- The OpenHiggsBolt full `next build` has not been run.
+- "Done" means built and tested locally against fixtures, not proven in production.
