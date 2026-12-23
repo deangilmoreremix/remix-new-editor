@@ -112,7 +112,7 @@ describe('VP-020 FAQ candidates and the review edits', () => {
   });
   it('the owner can add (typed answers are approved), edit and remove; duplicates and empties are refused; the cap holds', () => {
     let p = reviewed();
-    let r = addFaq(p, 'Do you cater?', 'Yes, for parties of ten or more.');
+    const r = addFaq(p, 'Do you cater?', 'Yes, for parties of ten or more.');
     expect(r.error).toBeUndefined(); p = r.profile;
     expect(view(p).faqs.some((f) => f.q === 'Do you cater?' && f.approved)).toBe(true);
     expect(addFaq(p, '  do you CATER ', 'again').error).toMatch(/already/);

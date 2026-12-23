@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+/* global createTracker, cleanBrowserEvent, normalizeVideo, withEmbedProviders, withPageTracking -- used only by skipped cases: those pieces are not ported to this repo */
 // VP-007: embedded business videos (YouTube, Vimeo, Wistia) inside the page's video player.
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import React, { act } from 'react';
@@ -255,7 +256,7 @@ describe('Vimeo and Wistia adapters', () => {
     const frame = container.querySelector('iframe');
     expect(frame.src).toBe('https://player.vimeo.com/video/123456789?h=abcdef0123&api=1&dnt=1&playsinline=1');
     const sent = []; Object.defineProperty(frame, 'contentWindow', { value: { postMessage: (m, o) => sent.push([JSON.parse(m), o]) } });
-    const from = (origin, data, source = frame.contentWindow) => window.dispatchEvent(new MessageEvent('message', { origin, data, source }));
+    const from = (origin, data, source = frame.contentWindow) => window.dispatchEvent(new window.MessageEvent('message', { origin, data, source }));
     from('https://evil.example', JSON.stringify({ event: 'ready' })); await wait();
     expect(events.onReady).not.toHaveBeenCalled();   // wrong origin
     from('https://player.vimeo.com', JSON.stringify({ event: 'ready' }), window); await wait();
