@@ -3,13 +3,13 @@
 // Hosts the vendored app (apps/decroche, AGPL-3.0) in an iframe on its own origin, plus two SmartVideo-native surfaces that need no
 // backend: the sales academy (22 modules) and the industry practice library (25 verticals).
 //
-// There is NO sign-in page. Everyone sees the studio:
-//   - Visitors and people who have not bought it get a locked preview of the real call screen. Any action in it opens the shared
-//     UpgradePrompt, which signs them in with their SmartVideo (Clerk) account and lets them buy. The academy and the practice
-//     library stay readable (discovery), but starting a practice call asks for the plan.
-//   - Buyers see the preview for the few seconds it takes to fetch their sign-in and wake the pod, then their own workspace replaces
-//     it. netlify/functions/smartsales-session.js makes the real check (Clerk session, `smartsalesai` entitlement, verified email)
-//     and returns a URL carrying a 60-second signed token; the pod redeems it once and signs them in to their own tenant.
+// There is NO separate sign-in page and NOTHING to buy: SmartSales AI is free for everyone with a SmartVideo (Clerk) account.
+//   - Visitors who are not signed in see a plain "Sign in" card (Clerk's own sign-in opens). The academy and the practice library
+//     stay readable without signing in.
+//   - Signed-in users get everything: Free Practice, Local AI, the academy, the library, their on-device progress, and the hosted
+//     Advanced AI workspace (which uses their own OpenAI key). The hosted app starts only when they open Advanced AI.
+//     netlify/functions/smartsales-session.js makes the real check (Clerk session and a verified email, no purchase) and returns a
+//     URL carrying a 60-second signed token; the pod redeems it once and signs them in to their own tenant.
 //   - Deep links from Lead Finder, the personalization modal and Video Outreach arrive as `#/smartsales?intent=…&source=…` and are
 //     forwarded to the app as query params, so the app can prepare the right practice call.
 import { watchSmartSalesHelp } from '../lib/help/smartSalesHelp.js';
@@ -39,22 +39,14 @@ const tabIcon = (id) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="n
 // The preview needs nothing from Clerk and the page follows Clerk when it arrives, so the first paint does not wait for it.
 export const opensBeforeClerk = true;
 
-export const SMARTSALES_FEATURE = 'smartsalesai';
-// SmartSales AI is its own product: SmartVideo full access does not include it.
-export const SMARTSALES_UPGRADE = {
-  feature: 'SmartSales AI',
-  title: 'Unlock SmartSales AI',
-  pitch:
-    'Rehearse real sales calls out loud against an AI buyer who has a hidden brief — budget, decision maker, the objection they will not volunteer — then get graded on your own scorecard. SmartSales AI is sold on its own, separate from SmartVideo full access: pick the SmartSales AI plan below. The academy and the industry practice library are free to read.',
-};
 const SESSION_ENDPOINT = '/.netlify/functions/smartsales-session';
 const DEFAULT_ORIGIN = 'https://smartsales.smartvid.app';
-const PREVIEW_LINE = 'Unlock SmartSales AI to practise calls';
-const UNLOCK_HEADING = 'Unlock SmartSales AI';
-const UNLOCK_BODY = 'Advanced AI calls, team missions and the original Décroche workspace are part of the SmartSales AI plan. Free practice, Local AI and your on-device progress are included in the plan too, and the academy and the practice library stay free to read.';
+const PREVIEW_LINE = 'Sign in to practise calls';
+const SIGNIN_HEADING = 'Sign in to use SmartSales AI';
+const SIGNIN_BODY = 'SmartSales AI is free with your SmartVideo account. Sign in to practise calls, use the academy and the library, and keep your progress on this device. The academy and the practice library stay free to read without signing in.';
 const OPENING_LINE = 'Opening your SmartSales AI workspace…';
-// Server answers that mean "this person has not bought it (or is not signed in)": show the locked preview.
-const LOCKED_ERRORS = new Set(['signed_out', 'not_signed_in', 'not_entitled']);
+// Server answers that mean "this person is not signed in": show the sign-in card.
+const LOCKED_ERRORS = new Set(['signed_out', 'not_signed_in']);
 const ERROR_LINES = {
   email_not_verified: 'Confirm your email address in your SmartVideo account to open your workspace.',
   not_configured: 'SmartSales AI is not set up on this site yet.',
@@ -72,20 +64,14 @@ export function smartsalesOrigin() {
 }
 
 /**
- * What the browser can tell about access from Clerk alone: 'signed_out', 'locked' (signed in, not bought), 'buyer', or 'unknown'
- * (a Clerk too old to answer checkAuthorization: ask the server). The server decides in the end.
+ * What the browser can tell about access from Clerk alone: 'signed_out' or 'member' (any signed-in account: SmartSales AI is free).
+ * The server still verifies the Clerk session and the email in the end.
  */
 export function smartsalesAccess(clerk) {
   if (!clerk?.user || !clerk?.session) return 'signed_out';
-  if (clerk.user.publicMetadata?.legacy_access === true) return 'buyer';
-  if (typeof clerk.session.checkAuthorization !== 'function') return 'unknown';
-  try {
-    return clerk.session.checkAuthorization({ feature: SMARTSALES_FEATURE }) === true ? 'buyer' : 'locked';
-  } catch {
-    return 'locked';
-  }
+  return 'member';
 }
-const isLocked = (access) => access === 'signed_out' || access === 'locked';
+const isLocked = (access) => access === 'signed_out';
 
 /** Asks the server for a signed sign-in URL. Resolves to { url } or { error } (a server error code, or something unexpected). */
 async function requestSignInUrl(clerk) {
@@ -204,12 +190,12 @@ function buildPreview() {
   root.setAttribute('data-smartsales-preview', '');
   const plain = el('div', 'ssai-pv-plain');
   plain.setAttribute('data-preview-plain', '');
-  const heading = el('h2', '', UNLOCK_HEADING);
+  const heading = el('h2', '', SIGNIN_HEADING);
   heading.style.cssText = 'margin:0 0 8px;font-size:18px;color:#fafafa';
   const text = el('p', '', '');
-  const unlockButton = el('button', 'ssai-primary', 'Unlock SmartSales AI');
+  const unlockButton = el('button', 'ssai-primary', 'Sign in');
   unlockButton.type = 'button';
-  unlockButton.setAttribute('data-preview-action', 'unlock');
+  unlockButton.setAttribute('data-preview-action', 'signin');
   const retryButton = el('button', 'ssai-primary', 'Retry');
   retryButton.type = 'button';
   retryButton.setAttribute('data-preview-action', 'retry');
@@ -222,7 +208,7 @@ function buildPreview() {
     heading.hidden = mode !== 'locked';
     unlockButton.hidden = mode !== 'locked';
     retryButton.hidden = mode !== 'error';
-    text.textContent = line || (mode === 'error' ? GENERIC_ERROR : mode === 'opening' ? OPENING_LINE : UNLOCK_BODY);
+    text.textContent = line || (mode === 'error' ? GENERIC_ERROR : mode === 'opening' ? OPENING_LINE : SIGNIN_BODY);
   };
   root.setMode('locked');
   return root;
@@ -419,12 +405,12 @@ export function SmartSalesPage() {
     const card = el('div', 'ssai-lockcard');
     card.setAttribute('data-smartsales-locked', id);
     card.style.cssText = 'margin:auto;max-width:420px;padding:24px;text-align:center;color:#a1a1aa';
-    const h = el('h2', '', 'Unlock SmartSales AI');
+    const h = el('h2', '', SIGNIN_HEADING);
     h.style.cssText = 'margin:0 0 8px;font-size:18px;color:#fafafa';
-    const b = el('button', 'ssai-primary', 'Unlock SmartSales AI');
+    const b = el('button', 'ssai-primary', 'Sign in');
     b.type = 'button';
-    b.addEventListener('click', () => unlock());
-    card.append(h, el('p', '', 'Free practice, Local AI and your on-device progress are part of the SmartSales AI plan. The academy and the practice library stay free to read.'), b);
+    b.addEventListener('click', () => signIn());
+    card.append(h, el('p', '', 'Free practice, Local AI and your on-device progress are free with your SmartVideo account. Sign in to use them. The academy and the practice library stay free to read.'), b);
     return card;
   };
   const dropLocal = (id) => {
@@ -527,7 +513,7 @@ export function SmartSalesPage() {
   let ticket = 0;
   let recent = [];
   let lastKey = '';
-  let upgrading = false;
+  let signingIn = false;
   const clerkNow = () => (typeof window !== 'undefined' ? window.Clerk : undefined);
   const userIdNow = () => clerkNow()?.user?.id || '';
 
@@ -649,7 +635,7 @@ export function SmartSalesPage() {
     if (activeTab === 'practice' || iframe) start();
   };
 
-  /** Academy/library → practice: carry the context into the app, or ask for the plan. */
+  /** Academy/library → practice: carry the context into the app, or ask for a sign-in. */
   function requestPractice(context) {
     pendingContext = context;
     // Academy, library and progress start the free practice call (no key, no hosted server). Only the explicit Advanced AI tab and
@@ -662,7 +648,7 @@ export function SmartSalesPage() {
     }
     showTab('practice');
     if (isLocked(smartsalesAccess(clerkNow()))) {
-      unlock();
+      signIn();
       return;
     }
     // A sign-in token is single-use and the iframe's current link has already been redeemed: ask for a fresh one (open()
@@ -670,18 +656,18 @@ export function SmartSalesPage() {
     start();
   }
 
-  async function unlock() {
-    if (upgrading) return;
-    upgrading = true;
+  // Opens Clerk's own sign-in (the same one the rest of SmartVideo uses). Nothing is bought here.
+  function signIn() {
+    if (signingIn) return;
+    signingIn = true;
     try {
-      const { default: UpgradePrompt } = await import('./UpgradePrompt.js');
-      await UpgradePrompt(SMARTSALES_UPGRADE);
+      const clerk = clerkNow();
+      if (typeof clerk?.openSignIn === 'function') clerk.openSignIn();
     } catch {
-      /* the prompt could not load: stay on the preview */
+      /* Clerk could not open its sign-in: stay on the card */
     } finally {
-      upgrading = false;
+      signingIn = false;
     }
-    evaluate(true);
   }
 
   preview.addEventListener('click', (e) => {
@@ -694,7 +680,7 @@ export function SmartSalesPage() {
       start();
       return;
     }
-    if (mode === 'locked') unlock();
+    if (mode === 'locked') signIn();
   });
   keyAction.addEventListener('click', () => { openSettings().catch(() => {}); });
   retry.addEventListener('click', () => start());

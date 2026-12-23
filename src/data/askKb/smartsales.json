@@ -174,9 +174,9 @@
   ],
   "limitationDetails": [
     {
-      "limitation": "Sold separately",
-      "impact": "Without the add-on the tab shows an offer instead of the studio.",
-      "workaround": "Add SmartSales AI to your account."
+      "limitation": "You need a SmartVideo account",
+      "impact": "SmartSales AI is free, but you sign in with your SmartVideo account to use the practice tabs and keep your progress. The academy and the practice library can be read without signing in.",
+      "workaround": "Sign in with your SmartVideo account. There is nothing to buy."
     },
     {
       "limitation": "Advanced AI needs your own OpenAI key",

@@ -84,13 +84,13 @@ the build-time host overlay in `apps/decroche/host/`.
 
 | ID | Feature | Where | Status |
 |---|---|---|---|
-| S01 | Studio page `#/smartsales`, framed app, plain unlock card, waking/retry/fullscreen | `src/components/SmartSalesPage.js` | Added |
+| S01 | Studio page `#/smartsales`, framed app, plain sign-in card, waking/retry/fullscreen | `src/components/SmartSalesPage.js` | Added |
 | S02 | Clerk single sign-on: verified session + entitlement → 60-second signed handoff | `netlify/functions/smartsales-session.js` | Added |
 | S03 | Host handshake: token verification, replay protection, automatic workspace provisioning | `apps/decroche/host/` | Host |
 | S04 | Multi-tenancy: tenant per customer, isolated company/members/calls/library/progress | `apps/decroche/host/` + migration | Host |
 | S05 | OpenAI platform provider defaults + customer BYOK with encrypted per-tenant storage | `apps/decroche/host/` | Host |
 | S06 | Studio registered in routing, side menu, Apps hub, search, guide routes, recent apps | `src/lib/router.js`, `studioRoutes.js`, `AppsHub.js` | Added |
-| S07 | Entitlement `smartsalesai` + plain unlock card + upgrade prompt, discovery for everyone | `SMARTSALES_FEATURE`, `UpgradePrompt` | Added |
+| S07 | Free for every signed-in SmartVideo customer: no purchase, no entitlement, no upgrade prompt; signed-out visitors get a plain sign-in card, discovery for everyone | `netlify/functions/smartsales-session.js` (no entitlement check) | Added |
 | S08 | Sales academy: 22 original modules, 3 tracks, knowledge checks, persisted progress | `src/data/smartsales/lessons.js`, `SmartSalesAcademy.js` | Added |
 | S09 | Industry practice library: 25 verticals, 12 objections, combined filters | `src/data/smartsales/industries.js`, `SmartSalesPracticeLibrary.js` | Added |
 | S10 | Lead Finder contextual action "Practice Sales Call" | `src/components/LeadFinderStudio.js` | Added |
