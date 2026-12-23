@@ -1,0 +1,236 @@
+{
+  "id": "microdrama",
+  "name": "MicroDrama Studio",
+  "route": "#/microdrama",
+  "description": "Turns a story idea, or your own scene script, into a short 16:9 drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.",
+  "keyFeatures": [
+    "Idea to Video: writes the story and 2-4 scenes for you",
+    "Script to Video: starts from your own scene script",
+    "Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary",
+    "Optional extra requirements for the story",
+    "Live progress for each stage",
+    "Watch and download the finished 16:9 video"
+  ],
+  "howToUse": "Open MicroDrama Studio at #/microdrama, type an idea or paste a script, pick a style and click Generate. It runs on your own MuAPI key and uses paid credits.",
+  "howToSteps": [
+    "Open MicroDrama Studio from the side menu, or go to #/microdrama.",
+    "Choose Idea to Video or Script to Video.",
+    "Type your story idea, or paste your scene script.",
+    "Pick a visual style and add any extra requirements.",
+    "Click Generate. This uses paid credits on your MuAPI key and can take many minutes.",
+    "Watch the progress, then play and download the finished video. Download it soon: the server does not keep it for long."
+  ],
+  "inputs": [
+    "story idea or scene script",
+    "visual style",
+    "extra requirements"
+  ],
+  "requiredInputs": [
+    "story idea or scene script"
+  ],
+  "optionalInputs": [
+    "visual style",
+    "extra requirements"
+  ],
+  "generationModes": [
+    "Idea to Video",
+    "Script to Video"
+  ],
+  "modelCapabilities": "Claude on MuAPI writes; Seedream makes portraits; Nano Banana makes frames; Seedance 2, with Kling 2.1 as fallback, makes clips.",
+  "outputs": [
+    "finished video"
+  ],
+  "limitations": [
+    "Video is 16:9 only",
+    "No voiceover, captions or editing of the script or shots",
+    "One drama at a time per user",
+    "Finished videos are kept on the server for a short time only",
+    "Generation uses your MuAPI credits"
+  ],
+  "troubleshooting": [
+    "It says the studio is not set up",
+    "Generation fails"
+  ],
+  "relatedStudios": [
+    "storyboard",
+    "video",
+    "zackd"
+  ],
+  "sourceFiles": [
+    "src/components/studios/MicroDramaStudio/MicroDramaStudio.js",
+    "src/lib/microdrama/api.js",
+    "netlify/functions/microdrama.js"
+  ],
+  "verification": {
+    "status": "code-review",
+    "evidence": "Source read; not run against live MuAPI.",
+    "verifiedAt": "2026-12-22"
+  },
+  "shortDescription": "Turns a story idea, or your own scene script, into a short 16:9 drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.",
+  "fullDescription": "Turns a story idea, or your own scene script, into a short 16:9 drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them. The pipeline is the open-source Open AI Micro Drama Generator.",
+  "whenToUse": [
+    "You want a whole short drama from one idea"
+  ],
+  "whenToUseAnother": [
+    "Use Video Studio for a single clip",
+    "Use Storyboard to plan and edit shots yourself"
+  ],
+  "bestFor": "Creators who want a short story video without writing a storyboard.",
+  "featureExplanations": [
+    {
+      "feature": "Idea to Video: writes the story and 2-4 scenes for you",
+      "explanation": "Idea to Video: writes the story and 2-4 scenes for you",
+      "whyToUse": "Part of the drama workflow.",
+      "inputRequired": "An idea or script."
+    },
+    {
+      "feature": "Script to Video: starts from your own scene script",
+      "explanation": "Script to Video: starts from your own scene script",
+      "whyToUse": "Part of the drama workflow.",
+      "inputRequired": "An idea or script."
+    },
+    {
+      "feature": "Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary",
+      "explanation": "Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary",
+      "whyToUse": "Part of the drama workflow.",
+      "inputRequired": "An idea or script."
+    },
+    {
+      "feature": "Optional extra requirements for the story",
+      "explanation": "Optional extra requirements for the story",
+      "whyToUse": "Part of the drama workflow.",
+      "inputRequired": "An idea or script."
+    },
+    {
+      "feature": "Live progress for each stage",
+      "explanation": "Live progress for each stage",
+      "whyToUse": "Part of the drama workflow.",
+      "inputRequired": "An idea or script."
+    },
+    {
+      "feature": "Watch and download the finished 16:9 video",
+      "explanation": "Watch and download the finished 16:9 video",
+      "whyToUse": "Part of the drama workflow.",
+      "inputRequired": "An idea or script."
+    }
+  ],
+  "inputDetails": [
+    {
+      "name": "story idea",
+      "description": "The text box at the bottom. In Script to Video mode it takes your scene script.",
+      "required": true
+    }
+  ],
+  "modeExplanations": [
+    {
+      "mode": "Idea to Video",
+      "description": "Writes the story and scenes for you."
+    },
+    {
+      "mode": "Script to Video",
+      "description": "Treats your script as one scene."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Idea to drama",
+      "steps": [
+        "Type an idea.",
+        "Pick a style.",
+        "Click Generate.",
+        "Download the video."
+      ]
+    }
+  ],
+  "tips": [
+    "Name your characters in the idea.",
+    "Keep the idea to one clear conflict."
+  ],
+  "commonProblems": [
+    {
+      "problem": "Generate is disabled",
+      "whyItHappens": "The box is empty or a drama is in progress.",
+      "howToFix": "Type an idea, or wait for the current one."
+    }
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "Generation fails",
+      "steps": [
+        "Read the message on the card.",
+        "Check your MuAPI key and credit, then generate again."
+      ]
+    }
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "Video is 16:9 only",
+      "impact": "Video is 16:9 only",
+      "workaround": "Plan around it."
+    },
+    {
+      "limitation": "No voiceover, captions or editing of the script or shots",
+      "impact": "No voiceover, captions or editing of the script or shots",
+      "workaround": "Plan around it."
+    },
+    {
+      "limitation": "One drama at a time per user",
+      "impact": "One drama at a time per user",
+      "workaround": "Plan around it."
+    },
+    {
+      "limitation": "Finished videos are kept on the server for a short time only",
+      "impact": "Finished videos are kept on the server for a short time only",
+      "workaround": "Plan around it."
+    },
+    {
+      "limitation": "Generation uses your MuAPI credits",
+      "impact": "Generation uses your MuAPI credits",
+      "workaround": "Plan around it."
+    }
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "Storyboard",
+      "relationship": "Planning",
+      "whenToMove": "When you want to control shots",
+      "why": "It lets you plan them."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I use my own script?",
+      "answer": "Yes, choose Script to Video."
+    },
+    {
+      "question": "Is it vertical?",
+      "answer": "No, it renders 16:9."
+    }
+  ],
+  "gettingStarted": [
+    "Add your MuAPI key in Settings.",
+    "Open MicroDrama Studio.",
+    "Type an idea and click Generate."
+  ],
+  "bestPractices": [
+    "Start with a simple two-character story."
+  ],
+  "useCases": [
+    {
+      "title": "Short drama",
+      "description": "A short story video for social media.",
+      "steps": [
+        "Type an idea.",
+        "Generate.",
+        "Download."
+      ]
+    }
+  ],
+  "glossary": {
+    "Shot": "One generated clip."
+  },
+  "notConfirmed": [
+    "Credit cost per drama",
+    "Behaviour with a live MuAPI key"
+  ]
+}

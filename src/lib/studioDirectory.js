@@ -58,6 +58,7 @@ const DESCRIPTIONS = Object.freeze({
   audio: 'Generate music, speech and sound effects',
   'video-agent': 'AI-powered video production assistant',
   zackd: 'Directed, multi-beat AI videos from a template and a short brief',
+  microdrama: 'One story idea becomes a short drama',
   director: 'AI editor that cuts and directs your footage',
   timeline: 'Multi-track timeline for editing and rendering',
   smartchat: 'Edit a video by chatting with an AI agent, with a full timeline editor',

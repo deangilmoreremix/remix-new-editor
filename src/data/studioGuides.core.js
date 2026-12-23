@@ -58,6 +58,7 @@ const FALLBACK_IMAGES = {
   cinema: '/thumbnails/studios/cinema.webp',
   'cinema-template': '/thumbnails/heroes/cinema.webp',
   storyboard: '/thumbnails/studios/storyboard.webp',
+  microdrama: '/thumbnails/studios/storyboard.webp',
   effects: '/thumbnails/studios/effects.webp',
   'ai-vfx': '/thumbnails/heroes/effects.webp',
   animate: '/thumbnails/heroes/v2v.webp.png',
