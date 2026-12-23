@@ -99,9 +99,9 @@ export async function updatePage(client, id, patch = {}) {
     const bad = validateWindow({ goLiveAt: row.go_live_at, expiresAt: row.expires_at });
     if (bad) throw new Error(bad);
   }
-  let { data, error } = await client.from('landing_pages').update(row).eq('id', id).select(PAGE_COLUMNS).single();
+  const { data: saved, error } = await client.from('landing_pages').update(row).eq('id', id).select(PAGE_COLUMNS).single();
   fail(error, 'Could not save the page');
-  data = await withPrivateData(client, data);
+  const data = await withPrivateData(client, saved);
   // The page's video record follows the page: published and hidden with it, and refreshed when the page's video is replaced.
   // Done here, not in the callers, so the editor's own Save / Publish buttons are covered too.
   if ('published' in patch) await mirrorPublished(client, data, data.published);
