@@ -157,3 +157,13 @@ English only; it follows the language of the control's label, so other interface
 
 To add help for a new control: give it a clear label, then add a `what` and `how` entry under that label's lower-case
 text in the matching `src/help/entries/` file. For a control with no usable label, set `data-help="some label"`.
+
+## Fixes found by running the agent against a real model
+
+| File | Change | Why |
+|---|---|---|
+| `public/models/silero-vad/ort-wasm-simd-threaded.wasm` | Replaced with upstream's build (11,133,407 bytes; was 14,264,838) | The imported file did not match the `.mjs` loader beside it. The browser aborted with `LinkError: WebAssembly.instantiate(): Import #52 "a" "$"`, VAD never ran, and "remove silences" reported that the clip had none. |
+| `src/audio/vad.ts`, `src/audio/vad.verify.ts` | A quiet candidate that only touches the edge of padded speech is trimmed instead of rejected; speech inside the candidate still rejects it whole. Two new test cases. | Upstream dropped a whole pause for a 70 ms overlap (VAD speech ends run past the last sound and the RMS candidate is already padded), so a clean 2.5 s pause was never removed. |
+| `assets/sound-effects/` (10 files), `assets/thumbnails/8aedc1d6-…png`, `assets/decision-icons/SOURCES.txt` | Added from upstream | Missing after the upstream sync (binary files). The sound effects are upstream's, so check their licences before shipping commercially. |
+
+Verified: a 24 s test clip with two 2.5 s pauses went to 18.97 s after "remove the long silences" (gpt-5.5, local VAD turned on in the editor settings). The agent reports "No long silence" instead of an error when VAD cannot run, so a missing VAD file looks like a clean clip.
