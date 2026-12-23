@@ -357,7 +357,7 @@
         "name": "SmartChat",
         "route": "smartchat",
         "shortDescription": "Edit a video by chatting with an AI agent, with a full timeline editor beside it.",
-        "features": 7,
+        "features": 8,
         "thumbnail": "/guides/smartchat/overview.webp"
       },
       {

@@ -1,14 +1,18 @@
+import { frameFocus, focusFilter, type FrameFocus } from '../../shared/frame-focus.ts';
 // POST /api/extract-frames — ffmpeg contact sheet for a local /media/uploads video.
 // view_asset_frames fast path: sample sourceTimesMs (or evenly spaced midpoints),
-// stamp labels, and tile them into one JPEG without invoking Remotion.
+// stamp labels, and tile them into one image without invoking Remotion.
+import { frameMime } from '../../shared/observation-grid.ts';
 import type { Plugin } from 'vite';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { isSafeUploadName, resolveUploadFile } from '../media-dir.ts';
-import { formatTimeLabel, tileContactSheet } from '../frame-grid.ts';
+import { formatTimeLabel } from '../frame-grid.ts';
+import { readVideoSample } from '../last-video-frame.ts';
+import { observationSheet, refineAssetFrames } from '../observation-grid.ts';
 import { ffmpegBin, ffprobeBin } from '../media-binaries.ts';
 import { resolveHwDecodeArgs } from '../media-acceleration.ts';
 import { ffmpegThreadArgs, spawnMediaProcess } from '../media-process.ts';
@@ -104,7 +108,7 @@ export function sampleTimesMs(fromMs: number, toMs: number, count: number): numb
   const lo = Math.max(0, fromMs);
   const hi = Math.max(lo + 1, toMs);
   const span = hi - lo;
-  return Array.from({ length: n }, (_, i) => Math.round(lo + ((i + 0.5) / n) * span));
+  return Array.from({ length: n }, (_, i) => Math.min(Math.ceil(hi) - 1, Math.round(lo + ((i + 0.5) / n) * span)));
 }
 
 // ── Remove nearly duplicates ───────────────────────────────────────────────────────
@@ -188,14 +192,14 @@ export function frameSeekArgs(timeMs: number): string[] {
   return seconds > 0 ? ['-ss', String(seconds)] : [];
 }
 
-async function extractOneFrame(input: string, timeMs: number, outPath: string, resolution?: number): Promise<void> {
+async function extractOneFrame(input: string, timeMs: number, outPath: string, resolution?: number, focus?: FrameFocus): Promise<void> {
   await run(ffmpegBin(), [
     '-nostdin', '-hide_banner', '-loglevel', 'error', '-y',
     ...(await resolveHwDecodeArgs(ffmpegBin(), undefined)),
     ...frameSeekArgs(timeMs),
     '-i', input,
     '-frames:v', '1',
-    ...(resolution ? ['-vf', `scale=${resolution}:${resolution}:force_original_aspect_ratio=decrease`] : []),
+    ...(resolution ? ['-vf', focus ? focusFilter({ focus, edge: resolution }) : `scale=${resolution}:${resolution}:force_original_aspect_ratio=decrease`] : []),
     '-q:v', '4',
     outPath,
   ], FFMPEG_TIMEOUT_MS);
@@ -219,8 +223,10 @@ export function extractFramesPlugin(): Plugin {
             fromMs?: number;
             toMs?: number;
             cols?: number;
+            focus?: unknown;
             resolution?: number;
             individual?: boolean;
+            adaptive?: boolean;
           };
           const src = String(body.src ?? '').trim();
           const name = uploadNameFromSrc(src);
@@ -235,6 +241,7 @@ export function extractFramesPlugin(): Plugin {
           }
 
           let times: number[];
+          let overview: { fromMs: number; toMs: number } | undefined;
           if (Array.isArray(body.sourceTimesMs) && body.sourceTimesMs.length) {
             times = body.sourceTimesMs
               .map((t) => Number(t))
@@ -247,6 +254,9 @@ export function extractFramesPlugin(): Plugin {
               ? Math.min(body.toMs, durationMs)
               : durationMs;
             const count = typeof body.count === 'number' ? body.count : DEFAULT_SAMPLES;
+            if (body.adaptive === true && count === 6 && !body.individual && body.resolution === undefined && body.cols === undefined) {
+              overview = { fromMs, toMs };
+            }
             // Changes are given priority (the fixed camera position will not return N pictures of the same image); analysis failure automatically returns to uniform sampling
             const scenes = await sceneChangeTimesMs(inputPath, fromMs, toMs);
             times = scenes.length
@@ -258,21 +268,32 @@ export function extractFramesPlugin(): Plugin {
             return;
           }
 
+          let focus: FrameFocus | undefined;
+          try {
+            focus = frameFocus(body.focus);
+            if (focus && !body.individual) throw new Error();
+          } catch {
+            sendJson(res, 400, { error: 'Invalid focus or layout' });
+            return;
+          }
           const size = body.resolution;
           if (size !== undefined && (!Number.isInteger(size) || size < 160 || size > 1024)) {
             sendJson(res, 400, { error: 'Invalid resolution' });
             return;
           }
-          const cells: { jpeg: Buffer; label: string; timeMs: number }[] = [];
-          for (let i = 0; i < times.length; i += 1) {
-            const t = times[i]!;
-            const framePath = join(work, `f-${i}.jpg`);
+          let cells: { jpeg: Buffer; label: string; timeMs: number }[] = [];
+          const decoded = new Map<number, Buffer>();
+          let attempt = 0;
+          const read = async (t: number) => {
+            const framePath = join(work, `f-${attempt++}.jpg`);
+            const jpeg = decoded.get(t) ?? await readVideoSample(inputPath, framePath, t / 1000,
+              at => extractOneFrame(inputPath, at * 1000, framePath, size ?? (body.individual ? 640 : undefined), focus));
+            decoded.set(t, jpeg);
+            return { timeMs: t, jpeg, label: formatTimeLabel(t) };
+          };
+          for (const t of times) {
             try {
-              await extractOneFrame(inputPath, t, framePath, size ?? (body.individual ? 640 : undefined));
-              cells.push({
-                timeMs: t, jpeg: await readFile(framePath),
-                label: formatTimeLabel(t),
-              });
+              cells.push(await read(t));
             } catch (err) {
               server.config.logger.info(
                 `[extract-frames] skip t=${t}ms: ${err instanceof Error ? err.message : String(err)}`,
@@ -288,18 +309,25 @@ export function extractFramesPlugin(): Plugin {
             sendJson(res, 200, { samples: cells.map(({ jpeg, timeMs }) => ({ timeMs, base64: jpeg.toString('base64') })) });
             return;
           }
+          let detail = false;
+          if (overview) {
+            const refined = await refineAssetFrames(cells, overview.fromMs, overview.toMs, read);
+            cells = refined.samples;
+            detail = refined.detail;
+          }
           const cols = typeof body.cols === 'number' && body.cols > 0
             ? Math.min(8, Math.round(body.cols))
             : undefined;
-          const sheet = await tileContactSheet(cells, {
+          const sheet = await observationSheet(cells, {
             cellWidth: cells.length > 9 ? 280 : 320,
-            cols,
+            cols, detail,
           });
 
+          const base64 = sheet.toString('base64');
           sendJson(res, 200, {
             ok: true,
-            base64: sheet.toString('base64'),
-            mediaType: 'image/jpeg',
+            base64,
+            mediaType: frameMime(base64),
             sampleCount: cells.length,
             sourceTimesMs: cells.map(cell => cell.timeMs),
             labels: cells.map((c) => c.label),

@@ -116,3 +116,22 @@ proxy does not carry).
   that host, use `npm install --replace-registry-host=always`.
 - `package.json` asks for Node 24 (upstream 0.2.18 requires >= 24.22.1); the checks and builds in this file ran on Node 24.24.
 - The upstream 0.2.18 export dialog and the new skills were checked with a mock OpenAI-compatible model (plain reply and a tool-call round trip). Replies from real models were not tested.
+
+## Sync with upstream after 0.2.18 (37 commits, up to upstream `bc6aaaf`)
+
+Merged file by file (three-way, base `b9826ab`): 73 files added, 154 changed. New upstream features: product library,
+planar tracking and screen replacement, person matte, multicamera waveform sync, music fitting, network and cloud media
+import, parallel specialist reviews, Pi model directory, batched long-recording transcription, and security fixes
+(skill scripts need desktop approval, loopback checks before embedded HTTP dispatch).
+
+| File | Change |
+| --- | --- |
+| `server/project-store-http-auth.ts` | Upstream now requires the request Origin protocol to match the socket (plain http behind Beam's proxy), which would have refused every save at the public https address. When the Host is the configured `OPENCHATCUT_EDITOR_URL` host, that URL's protocol is expected instead. `trustedLoopback` is exported as upstream now does. |
+| `src/smartchat-buttons.css` | Outline-only rules extended to the new dialogs (workflow, network import, screen panel, product library). |
+| `src/i18n/dict/en/index.ts` | Keeps the `agentRun` dictionary and adds upstream's `products`. |
+| `package.json` | Upstream's new verify scripts plus `render-crash-guard.verify.ts`. |
+| `server/key-probes.verify.ts` | Dropped our extra page list; upstream now lists those pages itself. |
+| `OpenChatCut` text in new upstream files | Renamed to SmartChat by the same rule as before. |
+
+Known upstream defect: `src/agent/tools/livestream-sequence-workflow.verify.ts` asserts a sentence that is not in upstream's own
+`export` skill, so it fails upstream too. Left as is.

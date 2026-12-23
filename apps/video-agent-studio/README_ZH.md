@@ -86,20 +86,6 @@ OfoxAI 是统一的 AI API 平台，汇集文本、图像和视频模型，支�
 
 <br />
 
-<p align="center">
-  <a href="https://apixo.ai/zh?utm_source=github&utm_medium=sponsorship&utm_campaign=0xsline&utm_content=openchatcut_logo"><img src="assets/readme-pic/apixo-seedream-zh.svg" width="170" alt="APIXO AI" /></a>
-</p>
-
-**[APIXO AI](https://apixo.ai/zh?utm_source=github&utm_medium=sponsorship&utm_campaign=0xsline&utm_content=openchatcut_text_brand)：一站式 AI 图片与视频创作平台**
-
-从封面配图到视频素材，在 **APIXO AI** 一站生成。无需编程，打开网页即可创作；也可通过 API 接入应用与自动化工作流。
-
-**[Seedream 5.5](https://apixo.ai/zh/models/seedream-5-5?utm_source=github&utm_medium=sponsorship&utm_campaign=0xsline&utm_content=openchatcut_text_model) 文生图 API 限时官价七折，$0.014/张起**。优惠自动生效，无需优惠码。
-
-[探索 APIXO AI 模型与优惠 →](https://apixo.ai/zh/deals/black-friday?utm_source=github&utm_medium=sponsorship&utm_campaign=0xsline&utm_content=openchatcut_text_deals)
-
-<br />
-
 如果 OpenChatCut 对你有帮助，欢迎通过 Ko-fi 或爱发电支持项目持续开发。
 
 <p align="center">
@@ -213,6 +199,8 @@ OpenChatCut 是 **开源 ChatCut 替代方案**：把 **对话式 Agent** 和 **
 ---
 
 ## 核心能力
+
+[协作剪辑、工程迁移与素材工具操作指南](STUDIO-TOOLS.md#中文操作速查)
 
 | 领域 | 已实现能力 |
 |---|---|
@@ -357,6 +345,8 @@ docker run --rm -v openchatcut_openchatcut-data:/data -v "$PWD":/backup busybox 
 - **ChatGPT 订阅**：先安装官方 Codex CLI 0.146.0 或更高版本，再进入**设置 → Agent 模型 → OpenAI · Codex**。可使用浏览器或设备代码登录、读取账号可用模型，并按模型选择推理强度（或保留模型默认值），再在聊天区的模型选择器中切换到 Codex。OpenChatCut 使用独立的 Codex 配置目录；凭据存储、令牌续期与退出均由官方 CLI 负责，OAuth 令牌不会暴露给浏览器。
 - **Claude 订阅**：OpenChatCut 不接收 Claude OAuth 凭据；请通过下文的本机 MCP 连接使用 Claude Code。内置 Agent 仍可通过 Anthropic API Key 使用 Claude。
 
+**模型目录**　打开厂商设置页或聊天选模器时，应用会从已配置的 API 接口读取模型。窗口重新获得焦点或列表持续显示满一分钟时会刷新，也可以点击「刷新目录」。修改地址或密钥后，点击「测试并读取模型」可在保存前试用。读取失败时优先保留上次成功的结果，没有可用记录时显示 Pi AI 和项目内置的候选模型。可手填模型 ID，聊天中切换模型会保留厂商设置里的默认值。
+
 内置 Agent 的模型循环始终在本机服务端运行。聊天、草稿和提案可跨页面刷新和本地服务重启保留。时间线修改仍通过活动编辑器中经过校验且可撤销的命令完成。
 
 API 或 Codex 任务异常停止后，可以直接发送下一条消息，继续**同一个 run**。新一次执行保留原任务、草稿、结构化模型历史和已确认的工具结果，再加入你的补充要求，例如“继续，字幕改成英文”。暂停的任务在刷新页面或服务重启后仍等待你的消息，不会自动重复失败的执行。每次执行分别记录错误和继续指令的身份，响应丢失后重发同一指令不会重复启动。
@@ -364,6 +354,12 @@ API 或 Codex 任务异常停止后，可以直接发送下一条消息，继续
 已确认的操作保留在任务历史中。工具是否生效仍无法确认时，先核对结果，再允许继续。聊天中可选择“重新核对”或“结束任务”；要开始另一项任务，先结束当前未完成任务。任务正常完成或被明确结束后关闭，后续消息创建新 run。服务重启时仍在执行中的任务，也可以从持久化断点恢复。
 
 接续需要保留服务端数据及浏览器中的本地任务记录。恢复和执行记录保存在 profile 下的 `run-recovery-v1.sqlite3`，不包含在工程导出中。任务完成或结束后清除重放输入，删除工程或清空聊天会话时清理对应恢复记录。此前已经清除断点的旧任务无法恢复。
+
+### 自动分工审阅时间线
+
+在 Agent 模式直接说「帮我检查标题错字、字号和配乐音量，修改前让我逐项勾选」。主 Agent 会判断是否需要分工。只写文案或单项任务由主 Agent 直接处理。只要点评时，建议在聊天中回复。需要确认修改时，方案会自动弹出，默认不勾选，应用后可一次撤销。
+
+也可以直接问「店招写了什么，开场说了什么？」同一批片段的音画问题优先合并为一次只读分析。明确要求不同助手独立复核时拆成两路。听原声需要模型和运行环境支持音频。[查看取样和复用范围](STUDIO-TOOLS.md#中文操作速查)。待确认的清单只在当前编辑器里保留。工程或选区变化后，请重新发起审阅。
 
 ### 可选的决策模型
 

@@ -1,4 +1,5 @@
 import type { IncomingMessage } from 'node:http';
+import { TLSSocket } from 'node:tls';
 import { runtimeProfile, type RuntimeProfile } from './runtime-profile.ts';
 import { isLoopbackAddress } from './loopback-address.ts';
 
@@ -15,8 +16,8 @@ import { isLoopbackAddress } from './loopback-address.ts';
  *     attach Origin to every fetch POST/PUT/DELETE; a cross-site page cannot
  *     fabricate it),
  *   - Sec-Fetch-Site is browser-enforced and marks cross-site form posts,
- *     navigation and subresource loads; direct local tooling (curl) sends
- *     `none`.
+ *     navigation and subresource loads. Direct navigation sends `none`;
+ *     native clients can omit Fetch Metadata altogether.
  *
  * There is no launch token, no session handshake and no process-local
  * session state: any loopback editor tab is fully trusted, exactly like
@@ -30,11 +31,8 @@ export function projectStoreAuthDir(profile: RuntimeProfile = runtimeProfile()):
 
 function loopbackHost(value: string | undefined): value is string {
   if (!value) return false;
-  const lower = value.toLowerCase();
-  const host = lower.startsWith('[')
-    ? lower.slice(1, lower.indexOf(']'))
-    : lower.split(':', 1)[0];
-  return host === 'localhost' || host === '127.0.0.1' || host === '::1';
+  const match = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::([1-9]\d{0,4}))?$/i.exec(value);
+  return match !== null && (match[1] === undefined || Number(match[1]) <= 65535);
 }
 
 function header(req: IncomingMessage, name: string): string | null {
@@ -49,16 +47,20 @@ function header(req: IncomingMessage, name: string): string | null {
  * the public editor URL. When OPENCHATCUT_EDITOR_URL is set, exactly that host
  * is trusted in addition to loopback. Unset, nothing changes.
  */
-function configuredEditorHost(): string | null {
+function configuredEditorUrl(): URL | null {
   const configured = process.env.OPENCHATCUT_EDITOR_URL?.trim();
   if (!configured) return null;
   try {
     const url = new URL(configured);
     if ((url.protocol !== 'http:' && url.protocol !== 'https:') || url.username || url.password) return null;
-    return url.host.toLowerCase();
+    return url;
   } catch {
     return null;
   }
+}
+
+function configuredEditorHost(): string | null {
+  return configuredEditorUrl()?.host.toLowerCase() ?? null;
 }
 
 function trustedHost(value: string | undefined): boolean {
@@ -67,7 +69,7 @@ function trustedHost(value: string | undefined): boolean {
   return loopbackHost(value);
 }
 
-function trustedLoopback(req: IncomingMessage): boolean {
+export function trustedLoopback(req: IncomingMessage): boolean {
   return isLoopbackAddress(req.socket.remoteAddress) && trustedHost(req.headers.host);
 }
 
@@ -76,7 +78,13 @@ function sameOrigin(req: IncomingMessage): boolean {
   if (!origin || !req.headers.host) return false;
   try {
     const parsed = new URL(origin);
-    return (parsed.protocol === 'http:' || parsed.protocol === 'https:')
+    // [smartvideo] Behind Beam's proxy the socket is plain http but the browser's origin is the public https
+    // URL. When the request names exactly the configured editor host, expect that URL's protocol instead.
+    const editor = configuredEditorUrl();
+    const protocol = editor !== null && req.headers.host.toLowerCase() === editor.host.toLowerCase()
+      ? editor.protocol
+      : req.socket instanceof TLSSocket ? 'https:' : 'http:';
+    return parsed.origin === origin && parsed.protocol === protocol
       && parsed.host.toLowerCase() === req.headers.host.toLowerCase();
   } catch {
     return false;
@@ -88,10 +96,18 @@ function browserEnforcedRequest(req: IncomingMessage): boolean {
   return site === 'same-origin' || site === 'none';
 }
 
+/** Native tools and media elements may omit Origin and Fetch Metadata.
+ * Never ignore either header when the browser supplies it. */
+export function localReadAuthorized(req: IncomingMessage): boolean {
+  return trustedLoopback(req)
+    && (req.headers.origin === undefined || sameOrigin(req))
+    && (req.headers['sec-fetch-site'] === undefined || browserEnforcedRequest(req));
+}
+
 /** Read-only access: loopback requests from same-origin pages (or direct
  *  local navigation) may read the active runtime profile's project library. */
 export function projectStoreReadAuthorized(req: IncomingMessage): boolean {
-  return trustedLoopback(req) && browserEnforcedRequest(req);
+  return localReadAuthorized(req) && browserEnforcedRequest(req);
 }
 
 /** Write access: loopback, same-origin, browser-enforced requests only. */
