@@ -1,0 +1,9 @@
+/* Phone-sized screens: every control on a published page is at least 44 x 44 CSS px (WCAG 2.5.5 / Apple HIG), whatever the design.
+   The designs (styles/page-editor/NN-*.css) set their own, smaller heights and some set display:inline, so this floor is !important and loads last. */
+@media (max-width: 759px) {
+  .pk-page :is(a, button):is([class*="-btn"], [class$="-btn"], .pk-nav-cta, .pk-nav-login, .pk-brand, .pk-ctabar, .dh-alt, [class*="-arrow"], [class*="-social"]) {
+    display: inline-flex !important; align-items: center; justify-content: center; min-height: 44px !important; min-width: 44px !important; box-sizing: border-box;
+  }
+  .pk-page :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]), select, textarea) { min-height: 44px !important; box-sizing: border-box; }
+  .pk-page li > a:has(> svg:only-of-type) { display: inline-flex !important; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+}

@@ -86,6 +86,11 @@ describe('featured item', () => {
     expect(h.headline).toBe('My own headline'); expect(r.kept).toContain('headline');
     expect(h.chip).toBe('$25'); expect(h.buttons[0].url).toBe('https://shop.example/buy/B'); expect(h.slotImage).toContain('/B.jpg');
   });
+  it("the design's starter '#video' button is a placeholder: the first choice puts the item's own link there (found by the browser run)", () => {
+    const d = puck({ buttons: [{ label: 'Watch Your Personalized Video', url: '#video', style: 'primary' }] });
+    const h = applyFeatured(d, profile(), { kind: 'products', id: 'B' }).puck.content[0].props;
+    expect(h.buttons[0].url).not.toBe('#video');
+  });
   it("a sender's own button address is never replaced", () => {
     const d = puck({ buttons: [{ label: 'Mine', url: 'https://sender.example/book', style: 'primary' }] });
     const h = heroOf(applyFeatured(d, profile(), { kind: 'products', id: 'B' }).puck);

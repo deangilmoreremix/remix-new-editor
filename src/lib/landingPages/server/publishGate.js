@@ -6,13 +6,16 @@ import { checkPage, criticalIssues } from '../enhance/qualityGate.js';
 import { endBeforeStart } from '../enhance/publishing.js';
 import { HttpError } from './errors.js';
 
+// Remix stores the page's sections under `config.editor` (the OpenHiggsBolt `puck` key was renamed when the editor was ported); `puck` is still read for older rows.
+const sectionsOf = (config) => config?.editor ?? config?.puck;
+
 /**
  * Refuses to publish a page whose saved content has a critical quality issue.
  * @param {{ config: object, page?: {video_url?:string, poster_url?:string, title?:string} }} input config is the SAVED (sanitized) config
  * @throws {HttpError} 422 PUBLISH_BLOCKED with `issues` (the critical ones) in the body
  */
 export function assertPublishable({ config, page = {} }) {
-  const report = checkPage({ puck: config?.puck, page, templateId: config?.template || '', imports: config?.businessProfile?.assets || [], profile: config?.businessProfile || null });
+  const report = checkPage({ puck: sectionsOf(config), page, templateId: config?.template || '', imports: config?.businessProfile?.assets || [], profile: config?.businessProfile || null });
   const critical = criticalIssues(report.issues);
   if (!critical.length) return report;
   const list = critical.map((i) => i.message).join(' ');
@@ -36,7 +39,7 @@ export function assertPublishSettings(rawPublish) {
   if (url && !HTTPS_LINK.test(url)) throw new HttpError(400, 'BAD_EXPIRY_URL', 'The link shown after the page ends must be a secure (https) link.');
 }
 
-const criticalRulesOf = (config, page) => new Set(criticalIssues(checkPage({ puck: config?.puck, page, templateId: config?.template || '', imports: config?.businessProfile?.assets || [], profile: config?.businessProfile || null }).issues).map((i) => `${i.rule}|${i.componentId || ''}|${i.prop || ''}`));
+const criticalRulesOf = (config, page) => new Set(criticalIssues(checkPage({ puck: sectionsOf(config), page, templateId: config?.template || '', imports: config?.businessProfile?.assets || [], profile: config?.businessProfile || null }).issues).map((i) => `${i.rule}|${i.componentId || ''}|${i.prop || ''}`));
 
 /**
  * For a page that is already live: refuses a save that adds a critical problem the saved page did not have. Existing problems are left alone
@@ -45,7 +48,7 @@ const criticalRulesOf = (config, page) => new Set(criticalIssues(checkPage({ puc
  */
 export function assertNoNewCritical({ before, after, page = {} }) {
   const had = criticalRulesOf(before, page);
-  const report = checkPage({ puck: after?.puck, page, templateId: after?.template || '', imports: after?.businessProfile?.assets || [], profile: after?.businessProfile || null });
+  const report = checkPage({ puck: sectionsOf(after), page, templateId: after?.template || '', imports: after?.businessProfile?.assets || [], profile: after?.businessProfile || null });
   const fresh = criticalIssues(report.issues).filter((i) => !had.has(`${i.rule}|${i.componentId || ''}|${i.prop || ''}`));
   if (!fresh.length) return report;
   throw new HttpError(422, 'PUBLISH_BLOCKED', `This change would put a problem on the live page. ${fresh.map((i) => i.message).join(' ')}`.slice(0, 600), {

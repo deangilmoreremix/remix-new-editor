@@ -92,3 +92,34 @@ Still not ported or still skipped:
 - `PackagesCard` ported (`editor/salesBlocks.jsx`, `editor/config.jsx`, styles in `page-editor-profile.css`, which `designCss.js` imports but slice 2 never committed; it is now the OHB `puck-enhance.css`); the existing offer-window and profile-patch logic already drives its offer clock. Plans are entered by the owner (checkout links on allow-listed hosts only); it is not auto-filled from products.
 - Skipped: `CalculatorBlock` (needs `runCalculator` plus the interactive-layer JSON parser, not small) and `ProposalAcceptance` (needs the server acknowledgement route).
 - `supabase/functions/lead-capture`: the page lead route now refuses a filled email-named field that is not an address (`pageEmailProblem` in `logic.ts`, 400). No migration; NOT deployed. Test in `src/test/lead-capture-logic.test.js`.
+
+## Browser verification (real Chromium, stand-in services; NOT production)
+
+What this is: Playwright specs in `e2e/video-pages/` drive remix's own app (Vite dev server, port 3199) in real headless Chromium. Everything external is a stand-in in `e2e/video-pages/support/backend.js`: an in-memory PostgREST with owner row rules by JWT subject, storage, the real `netlify/functions/landing-pages-server.js` `handle()` on top of it, a stand-in for `lead-capture` that uses the real helpers from `supabase/functions/lead-capture/logic.ts`, a discovery stand-in, a fake Clerk session and a fake `supabase-token`. It is not the deployed Supabase, Clerk, Netlify, worker or edge function, and it proves nothing about production, migrations, RLS policies as written in SQL, or the real discovery worker. `landing_page_private` is treated as absent (migration 20261223110000 is not applied).
+
+Run: `PW_CHROMIUM_PATH=<chromium or headless-shell binary> npx playwright test --config=playwright.video-pages-local.config.js` (config starts Vite with fake `VITE_*` env; the https fake Supabase host is needed because the app CSP only allows https connections). This run used Chromium headless shell 1248 because the Playwright pinned build was not installed. Screenshots: `docs/video-pages/browser-results/`.
+
+| Task | Specs | Result |
+| --- | --- | --- |
+| T01 discovery, review, approve, reload | 2 | 2 pass |
+| T02 brand colours and fonts | 2 | 2 pass |
+| T03 draft from profile, chosen design, edit, save, reopen, publish | 1 | 1 pass |
+| T04 variant vs generic, no cross-business leak, revoked link | 2 | 2 pass |
+| T05 featured item and video, expired offer | 2 | 2 pass |
+| T06 lifecycle, undo/redo, in-flight save, picker from navigation, templates | 3 | 3 pass |
+| T07 lead form, invalid email, approved destinations, owner isolation | 3 | 3 pass |
+| Mobile 390 px (every editable design on the public page; owner screens) | 2 | 2 pass |
+
+Defects found by the browser run and fixed (each has a regression assertion):
+- `server/publishGate.js` read `config.puck`; remix stores sections in `config.editor`, so every server publish was refused as "no sections" (test in `serverSlice3.test.js`).
+- `enhance/featuredItem.js` treated the design's starter hero button (`#video`) as the sender's own, so the featured item's buy link was never written (`featuredItem.test.js`, T05).
+- `supabase/functions/lead-capture` refused every editable-design page with "This page has no form", because the saved config carries `form.enabled=false` next to the design's own forms. New `pageTakesLeads` in `logic.ts` (`lead-capture-logic.test.js`, T07). NOT deployed.
+- A refused email showed the generic "Could not send" line; the page now says "Please enter a valid email address." (`editor/components.jsx`, T07).
+- Phone tap targets under 44 px on published designs (new `styles/page-editor-touch.css`, loaded by `editor/designCss.js`) and in the owner's My Video Pages window (`LandingPagesStudio.js`, `modals/MyVideoPagesModal.js`).
+
+Not run, or gaps:
+- Nothing ran against production services, real Clerk, real Supabase RLS, the deployed lead-capture function, or the real discovery worker (Quick/Deep/Complete outputs are fixtures).
+- There is no owner screen to author a per-contact variant; T04 creates it through the server `variant` action with a signed-in fetch.
+- Saving has no conflict detection (last write wins). Only the in-flight-save edit protection, the publish gate and undo/redo were exercised; the "newer local draft" restore path was not browser-tested.
+- The anon read of `landing_pages` still returns `businessProfile` until the private-profile migration is applied.
+- Owner editor screens beyond the picker, My pages and the full-profile dialog were not audited for tap targets at 390 px.

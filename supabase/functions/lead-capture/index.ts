@@ -30,6 +30,7 @@ import {
   isForwardableWebhook, isPrivateAddress, sanitizeData, looksAutomated, emailProblem, pageEmailProblem, verifyTurnstile, parseExtraDomains, emailKeyOf, emailDomain, domainAcceptsMail, isGuestOwner, needsHumanCheck, insertLeadRow, type DnsResolver, declaredEmailKeys, chatPreset, chatBody, leadAlertText, autoReplySettings, buildAutoReply, autoReplyReplyTo, sanitizeSource, attributionOf, savedWebhooks, savedNotifyEmails, uniqueEmails, isValidEmail, buildLeadEmail,
   isCallClip, leadConfigFor, hashKey, MAX_WEBHOOKS, MAX_ATTEMPTS, hostOf, deriveSigningSecret,
   savedEsp, leadContact, espRequests, espCheckRequest, encryptSecret, decryptSecret, ESP_PROVIDERS, deliverWebhook, keyResolver, type Delivery, type DeliverDeps, type HttpCall, type Json,
+  pageTakesLeads,
 } from "./logic.ts";
 export { isForwardableWebhook, savedWebhooks, isCallClip, leadConfigFor };
 
@@ -346,9 +347,8 @@ Deno.serve(async (req: Request) => {
     if ((pageRow.go_live_at && new Date(pageRow.go_live_at as string).getTime() > nowMs) || (pageRow.expires_at && new Date(pageRow.expires_at as string).getTime() <= nowMs)) {
       return json(req, { ok: false, error: "Unknown page" }, 404);
     }
-    const form = ((pageRow.config as Json | null)?.form ?? null) as Json | null;
-    // A Puck page keeps its forms inside the design (no config.form); only the old template pages can switch the form off.
-    if (form && form.enabled === false) return json(req, { ok: false, error: "This page has no form" }, 400);
+    // An editable-design page keeps its forms inside the design; only the old template pages can switch their form off.
+    if (!pageTakesLeads(pageRow.config as Json | null)) return json(req, { ok: false, error: "This page has no form" }, 400);
     // The same kinds as the timeline: Lead Generator = lead-form, List Builder = list-builder, Personalizer = personalizer.
     const pageKind = typeof body.kind === "string" && KINDS.has(body.kind) && body.kind !== "call-attempt" ? body.kind : "lead-form";
     const pageClip = pageKind === "list-builder" || pageKind === "personalizer" ? "list-builder" : "landing-page";

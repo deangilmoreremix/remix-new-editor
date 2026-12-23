@@ -5,7 +5,7 @@ import {
   isValidEmail, savedNotifyEmail, savedNotifyEmails, uniqueEmails, buildLeadEmail,
   isRetryable, backoffMs, hostOf, deriveSigningSecret, signWebhook, MAX_ATTEMPTS,
   savedEsp, leadContact, keyResolver, espRequests, espCheckRequest, encryptSecret, decryptSecret,
-  sanitizeSource, attributionOf, looksAutomated, MIN_FILL_MS, isDisposableEmail, emailProblem, pageEmailProblem, chatPreset, chatBody, leadAlertText, autoReplySettings, buildAutoReply, AUTO_REPLY_DEFAULT_SUBJECT, declaredEmailKeys, autoReplyReplyTo,
+  sanitizeSource, attributionOf, looksAutomated, MIN_FILL_MS, isDisposableEmail, emailProblem, pageEmailProblem, pageTakesLeads, chatPreset, chatBody, leadAlertText, autoReplySettings, buildAutoReply, AUTO_REPLY_DEFAULT_SUBJECT, declaredEmailKeys, autoReplyReplyTo,
 } from '../../supabase/functions/lead-capture/logic.ts';
 
 describe('lead-capture webhook safety', () => {
@@ -450,5 +450,18 @@ describe('page lead route email format', () => {
     expect(pageEmailProblem({ Email: '  ' })).toBe('');
     expect(pageEmailProblem({ Phone: 'abc' })).toBe('');
     expect(pageEmailProblem({ Email: 'bad' }, 'call-attempt')).toBe('');
+  });
+});
+
+describe('pageTakesLeads (found by the browser run: every editable-design page refused its own form)', () => {
+  it('an old template page can switch its form off', () => {
+    expect(pageTakesLeads({ form: { enabled: false } })).toBe(false);
+    expect(pageTakesLeads({ form: { enabled: true } })).toBe(true);
+    expect(pageTakesLeads({})).toBe(true);
+    expect(pageTakesLeads(null)).toBe(true);
+  });
+  it('an editable-design page keeps its forms in the design, even though its saved config carries form.enabled=false', () => {
+    expect(pageTakesLeads({ form: { enabled: false }, editor: { content: [{ type: 'Hero', props: {} }], root: { props: {} } } })).toBe(true);
+    expect(pageTakesLeads({ form: { enabled: false }, editor: null })).toBe(false);
   });
 });

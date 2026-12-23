@@ -21,6 +21,7 @@ import { plainText, httpsLink, contactLink } from './profileBlocks.js';
 import { componentsOf, findComponent } from './profilePatch.js';
 
 export const FEATURED_KEY = 'featuredFilled';
+const DESIGN_PLAYER_ANCHOR = '#video';
 const clone = (v) => JSON.parse(JSON.stringify(v ?? null));
 
 /** What the pickers may offer: approved items only (unapproved ones are not in the lists at all). */
@@ -90,7 +91,8 @@ export function applyFeatured(puck, profile, choice, { now = Date.now() } = {}) 
     if (k === 'buttons') {
       // The sender's own first button (an address already there) is never replaced; only an empty or earlier generated one.
       const first = Array.isArray(cur) ? cur[0] : null;
-      const free = !first || !String(first.url || '').trim() || mine;
+      // The design's own starter button points at the in-page player ('#video'); that is a placeholder, not an address the sender chose.
+      const free = !first || !String(first.url || '').trim() || mine || (!marker && String(first.url).trim() === DESIGN_PLAYER_ANCHOR);
       if (!free) { if (r?.button) kept.push(k); return; }
       if (!r || !r.button) { if (mine) { const rest = Array.isArray(cur) ? cur.slice(1) : []; if (rest.length) p.buttons = rest; else delete p.buttons; changed.push(k); } return; }
       target = [r.button, ...(Array.isArray(cur) ? cur.slice(1) : [])];

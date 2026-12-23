@@ -726,3 +726,15 @@ export function leadConfigFor(project: Json, kind: string, clipId: string | null
   return { config: null, listBuilder: false };
 }
 
+
+/**
+ * Does a landing page's saved config take lead submissions? The old template pages can switch their one form off
+ * (`config.form.enabled === false`). An editable-design page keeps its forms inside the design (`config.editor`), but its saved config
+ * still carries the base `form` block with `enabled: false` (templates.js defaultConfig), so that flag must not refuse its forms.
+ */
+export function pageTakesLeads(config: Json | null | undefined): boolean {
+  const form = (config?.form ?? null) as Json | null;
+  if (!form || form.enabled !== false) return true;
+  const editor = config?.editor as Json | null | undefined;
+  return !!(editor && typeof editor === "object" && Array.isArray((editor as Json).content));
+}

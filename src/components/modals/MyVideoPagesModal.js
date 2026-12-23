@@ -30,7 +30,7 @@ export function openMyVideoPages({ zIndex = 2000 } = {}) {
   closeBtn.type = 'button';
   closeBtn.setAttribute('aria-label', 'Close');
   closeBtn.textContent = '✕';
-  closeBtn.className = 'rounded-xl border border-white/15 px-4 py-2 text-sm font-bold text-white hover:border-primary/60 transition-colors';
+  closeBtn.className = 'min-h-[44px] min-w-[44px] rounded-xl border border-white/15 px-4 py-2 text-sm font-bold text-white hover:border-primary/60 transition-colors';
   head.append(title, closeBtn);
   const body = document.createElement('div');
   body.className = 'flex-1 min-h-0';

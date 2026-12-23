@@ -27,8 +27,8 @@ import {
 } from '../lib/landingPages/client.js';
 
 const INPUT = 'w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-muted focus:outline-none focus:border-primary/50';
-const BTN = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm font-bold text-white hover:border-primary/60 hover:text-primary transition-colors disabled:opacity-50';
-const BTN_PRIMARY = 'inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-black hover:bg-[var(--color-primary-hover)] transition-colors disabled:opacity-50';
+const BTN = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 min-h-[44px] px-4 py-2 text-sm font-bold text-white hover:border-primary/60 hover:text-primary transition-colors disabled:opacity-50';
+const BTN_PRIMARY = 'inline-flex items-center justify-center gap-2 rounded-xl bg-primary min-h-[44px] px-4 py-2 text-sm font-bold text-black hover:bg-[var(--color-primary-hover)] transition-colors disabled:opacity-50';
 const SAMPLE_TOKENS = { firstname: 'Ann', company: 'Acme' };
 
 function el(tag, className, text) {
@@ -216,7 +216,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     const tabBtns = {};
     const TAB_LABELS = { design: 'Design', contacts: 'Contacts', leads: 'Leads', analytics: 'Analytics' };
     Object.keys(TAB_LABELS).forEach((id) => {
-      const b = el('button', 'px-4 py-2 text-sm font-bold border-b-2 -mb-px', TAB_LABELS[id]);
+      const b = el('button', 'min-h-[44px] px-4 py-2 text-sm font-bold border-b-2 -mb-px', TAB_LABELS[id]);
       b.type = 'button';
       b.addEventListener('click', () => { tab = id; draw(); });
       tabBtns[id] = b;
@@ -1074,7 +1074,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       editorHandle = null;
       Object.entries(tabBtns).forEach(([id, b]) => {
         const on = id === tab;
-        b.className = `px-4 py-2 text-sm font-bold border-b-2 -mb-px ${on ? 'border-primary text-primary' : 'border-transparent text-secondary hover:text-white'}`;
+        b.className = `min-h-[44px] px-4 py-2 text-sm font-bold border-b-2 -mb-px ${on ? 'border-primary text-primary' : 'border-transparent text-secondary hover:text-white'}`;
       });
       if (tab === 'design') body.replaceChildren(designTab());
       else if (tab === 'analytics') body.replaceChildren(analyticsTab());

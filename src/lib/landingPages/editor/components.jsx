@@ -298,6 +298,9 @@ function useAfterSubmitFlow(done, own) {
 }
 const AfterButton = ({ after }) => (after.action === 'button' ? <a className="pk-btn pk-btn--primary pk-after" href={after.url} {...linkTarget(after.url)}>{after.buttonText}</a> : null);
 
+/** The lead service says plainly when the email address is the problem; that is the visitor's to fix, so it is shown instead of the generic failure line. */
+const failMessage = (error, fallback) => (/valid email/i.test(String(error)) ? 'Please enter a valid email address.' : fallback);
+
 /** One page-wide claim so only one gate opens when several forms have it switched on. */
 let gateOwner = null;
 
@@ -316,7 +319,7 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
     setState({ status: 'sending', error: '' });
     // Saved the way the timeline's List Builder / Lead Generator saves: answers keyed by the box tokens, with the form's kind.
     const res = await (handlers.onLead?.(tokenAnswers(fields, data), { kind: leadKindFor(o.kind) }) ?? { error: 'Form is not available' });
-    if (res?.error) { setState({ status: 'idle', error: failText }); return; }
+    if (res?.error) { setState({ status: 'idle', error: failMessage(res.error, failText) }); return; }
     setState({ status: 'done', error: '' });
     if (o.kind === 'personalizer' && personalizePage(tokenAnswers(fields, data))) return;
     onDone?.(data);
@@ -429,7 +432,7 @@ export function EmailSignup({ placeholder = 'Enter your email', label = 'Subscri
     const email = new FormData(e.currentTarget).get('email');
     setState({ status: 'sending', error: '' });
     const res = await (handlers.onLead?.({ email: String(email || ''), message: `Signed up: ${source}` }) ?? { error: 'Form is not available' });
-    setState(res?.error ? { status: 'idle', error: failText } : { status: 'done', error: '' });
+    setState(res?.error ? { status: 'idle', error: failMessage(res.error, failText) } : { status: 'done', error: '' });
   };
   return (
     <form className={`pk-mini ${className}`} onSubmit={onSubmit}>

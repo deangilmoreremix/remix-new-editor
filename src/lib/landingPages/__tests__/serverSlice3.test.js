@@ -154,6 +154,13 @@ describe('publish gate and saved profile', () => {
     expect(() => assertNoNewCritical({ before: cfg, after: cfg, page: { video_url: 'https://x.io/v.mp4', title: 'T' } })).not.toThrow();
     expect(typeof assertPublishable).toBe('function');
   });
+  it('the gate reads the sections remix keeps under config.editor (found by the browser run: every publish was refused as "no sections")', async () => {
+    const { defaultConfig } = await import('../templates.js');
+    const cfg = defaultConfig('editable-leadiq', { title: 'Acme' });
+    expect(Array.isArray(cfg.editor?.content) && cfg.editor.content.length > 0).toBe(true);
+    expect(() => assertPublishable({ config: cfg, page: { video_url: 'https://x.io/v.mp4', title: 'Acme' } })).not.toThrow();
+    expect(() => assertPublishable({ config: { ...cfg, editor: { content: [], root: { props: {} } } }, page: { video_url: 'https://x.io/v.mp4', title: 'Acme' } })).toThrow(/no sections/);
+  });
   it('a save to a live page runs the gate; an unpublish or draft is not blocked', async () => {
     const live = page({ config: {} });
     const db = fakeDb({ tables: { landing_pages: [live] } });
