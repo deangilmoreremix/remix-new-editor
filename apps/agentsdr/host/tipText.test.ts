@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { allLinks } from "../src/components/nav/navConfig";
 import { SETTINGS_NAV } from "../src/components/settings/settingsNav";
-import { LINK_TIPS, tipFor } from "./overlay/src/components/help/tipText";
+import { BUTTON_TIPS, LINK_TIPS, tipFor } from "./overlay/src/components/help/tipText";
 
 describe("tooltips", () => {
   test("every side menu and Settings link has one (an upstream upgrade that adds a page fails here)", () => {
@@ -14,9 +14,22 @@ describe("tooltips", () => {
     expect(tipFor({ name: "  + Add   column " })).toContain("Add a column");
     expect(tipFor({ href: "https://example.com/leads", name: "Something else" })).toBeNull();
     expect(tipFor({ name: "constructor" })).toBeNull();
+    expect(tipFor({ name: "Pricing", role: "menuitem", menu: "Classification: Pricing. Change" })).toContain("category");
+    expect(tipFor({ name: "Send Pilot's follow-ups automatically", role: "switch" })).toContain("without asking");
     expect(tipFor({ name: "Active 2", page: "/outreach/campaigns" })).toBe("Campaigns that are sending.");
     expect(tipFor({ name: "Email", page: "/analytics" })).toBe("Email results only.");
     expect(tipFor({ name: "Email", page: "/leads" })).toContain("Email campaigns");
     expect(tipFor({ name: "More actions for Ann Lee" })).toContain("lead");
+  });
+});
+
+describe("tooltip labels", () => {
+  test("a specific label wins over a general one", () => {
+    expect(tipFor({ name: "Follow up later…", role: "menuitem", page: "/crm/actions" })).toContain("aside");
+    expect(tipFor({ name: "Mark “Call Ann (due today)” as done", page: "/outreach/tasks", role: "checkbox" })).toContain("Tick");
+    expect(tipFor({ name: "Edit the draft to Ann Lee", role: "button", row: true, page: "/crm/actions" })).toContain("Change");
+  });
+  test("every entry can actually be matched", () => {
+    expect(Object.entries(BUTTON_TIPS).filter(([name, tip]) => tipFor({ name }) !== tip).map(([name]) => name)).toEqual([]);
   });
 });

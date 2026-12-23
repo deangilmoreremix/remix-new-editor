@@ -253,6 +253,8 @@ function buildPreview() {
   for (const [name, role, company, domain, campaign, tone, crm, next] of ROWS) {
     const tr = el('tr', 'asdr-row');
     tr.setAttribute('data-preview-action', `Open ${name}`);
+    tr.dataset.helpText = 'See this person’s details and history.';
+    tr.dataset.helpName = name;
     const who = el('td');
     const whoWrap = el('div', 'asdr-who');
     const whoText = el('div');

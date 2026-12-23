@@ -10,6 +10,12 @@ const WIDTH = 260;
 
 type Tip = { text: string; top: number; left: number };
 
+/** The name of the button that opened a menu, which the menu points at with aria-labelledby. */
+function menuName(menu: Element | null): string {
+  const trigger = document.getElementById(menu?.getAttribute("aria-labelledby") ?? "");
+  return trigger?.getAttribute("aria-label") || trigger?.textContent || "";
+}
+
 export function HelpTips() {
   const id = useId();
   const [tip, setTip] = useState<Tip | null>(null);
@@ -24,23 +30,29 @@ export function HelpTips() {
       setTip(null);
     };
     const show = (event: Event) => {
-      const el = event.target instanceof Element ? event.target.closest("a[href], button, input, select, textarea, [role='button'], [role='tab'], [role='combobox'], [role='switch'], [role='radio']") : null;
+      const el = event.target instanceof Element ? event.target.closest("a[href], button, input, select, textarea, [role='button'], [role='tab'], [role='combobox'], [role='switch'], [role='radio'], [role='checkbox'], [role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']") : null;
       if (el === current) return;
       hide();
       if (!el || el.getAttribute("title")) return; // the browser already shows that one
       const field = el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement;
       const name = el.getAttribute("aria-label") || (field ? (el.labels?.[0]?.textContent ?? el.getAttribute("placeholder")) : el.textContent);
       // A row of data (a person, a message) is not a control to explain.
-      const text = tipFor({ href: el.getAttribute("href"), name, page: window.location.pathname, field });
+      const text = tipFor({ href: el.getAttribute("href"), name, page: window.location.pathname,
+        field: field || el.getAttribute("role") === "checkbox",
+        role: el.getAttribute("role") || el.tagName.toLowerCase(), row: Boolean(el.closest("tbody, [role='row']")),
+        menu: menuName(el.closest("[role='menu']")) });
       if (!text) return;
       current = el;
       timer = window.setTimeout(() => {
         const r = el.getBoundingClientRect();
         // Beside a wide menu row, otherwise under the control; kept inside the window.
         const beside = r.left < 40 && r.width > 100;
-        const left = beside ? r.right + 10 : Math.max(8, Math.min(r.left, window.innerWidth - WIDTH - 8));
+        // A menu's items: the tip goes to the side, so it does not cover the next choice.
+        const inMenu = Boolean(el.closest("[role='menu']"));
+        const aside = r.right + 10 + WIDTH < window.innerWidth ? r.right + 10 : Math.max(8, r.left - WIDTH - 10);
+        const left = beside ? r.right + 10 : inMenu ? aside : Math.max(8, Math.min(r.left, window.innerWidth - WIDTH - 8));
         const below = r.bottom + 8;
-        const top = beside ? Math.min(r.top, window.innerHeight - 90) : below + 90 > window.innerHeight ? r.top - 70 : below;
+        const top = beside || inMenu ? Math.min(r.top, window.innerHeight - 90) : below + 90 > window.innerHeight ? r.top - 70 : below;
         el.setAttribute("aria-describedby", id);
         setTip({ text, top, left });
       }, DELAY_MS);

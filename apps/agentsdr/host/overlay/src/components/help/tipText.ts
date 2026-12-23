@@ -82,7 +82,7 @@ export const BUTTON_TIPS: Record<string, string> = {
   "launch": "Start this now. Messages begin going out under your sending rules.",
   "search meetings": "Find a meeting by title, person or company.",
   "search sequences": "Find a sequence by name.",
-  "search emails, leads…": "Find a conversation by person or subject.",
+  "search emails, leads": "Find a conversation by person or subject.",
   "search emails": "Find a conversation by person or subject.",
   "search tasks": "Find a task, lead or company.",
   "search files": "Find a table, workbook or folder.",
@@ -149,6 +149,91 @@ export const BUTTON_TIPS: Record<string, string> = {
   "name": "The name of this item. In a list, click to sort by it.",
   "ceo, founder, head of marketing": "Job titles to look for, separated by commas.",
   "🇺🇸 united states": "Choose which country's sites are used.",
+  "search pages, settings and actions": "Type to find a page, setting or action.",
+  "this month": "Show figures for this month.",
+  "last month": "Show figures for last month.",
+  "start date": "First day of the range.",
+  "end date": "Last day of the range.",
+  "apply range": "Show figures for the dates you picked.",
+  "documentation": "Open the full instructions.",
+  "report a bug": "Tell the developers something is broken.",
+  "request a feature": "Suggest something new.",
+  "ask the community": "Ask other users for help.",
+  "report a security issue": "Report a security problem privately.",
+  "sequence name": "A name your team will recognise.",
+  "create and add steps": "Save the sequence and write its steps.",
+  "duplicate": "Make a copy to change.",
+  "new view": "Save a new set of filters.",
+  "delete view": "Remove this saved view. Leads are not deleted.",
+  "next step": "What to do next on this lead.",
+  "due": "When it should be done.",
+  "board": "Show leads as cards in columns.",
+  "list": "Show leads as rows.",
+  "choose an .xlsx or .csv file": "Pick the spreadsheet to import.",
+  "follow up later": "Put this lead aside until a date you choose.",
+  "change owner": "Give this lead to a teammate.",
+  "close lead": "Stop working this lead and record why.",
+  "clear all": "Remove every filter.",
+  "campaign filter": "Show people in one campaign.",
+  "crm category filter": "Show one CRM category.",
+  "crm subcategory filter": "Show one stage.",
+  "crm workflow filter": "Show one pipeline.",
+  "clear": "Remove this filter.",
+  "download import template": "Get a spreadsheet with the expected columns.",
+  "last updated": "Sort by when each record last changed.",
+  "date added": "Sort by when each record was added.",
+  "title": "The title. In a sort menu, sorts by job title.",
+  "sent": "Show messages you have sent.",
+  "any time": "No limit on last contact.",
+  "in the last # hours": "Contacted within these hours.",
+  "in the last # days": "Contacted within these days.",
+  "more than # days ago": "Not contacted for longer than this.",
+  "call": "Call this lead.",
+  "regenerate draft": "Ask the AI to write the reply again.",
+  "draft reply": "Edit the reply here before sending.",
+  "approve & send": "Send this reply to the lead now.",
+  "send and close": "Send the reply and close the lead.",
+  "add referral": "Record a new contact this person pointed you to.",
+  "add task": "Add a to-do on this lead.",
+  "all channels": "Show messages from every channel.",
+  "whatsapp message": "Write a WhatsApp message to this lead.",
+  "folder": "Make a folder to keep tables in.",
+  "workbook": "Make a new set of tables.",
+  "delete campaign": "Delete this campaign for good.",
+  "upload key file": "Upload the Google service account key file.",
+  "service account email": "The service account's address from Google Cloud.",
+  "private key": "The key from the service account file. Keep it secret.",
+  "gmail pub/sub topic(optional)": "Lets new replies arrive at once.",
+  "email address": "The mailbox to send from.",
+  "display name(optional)": "The name recipients see.",
+  "signature(optional)": "Added to the end of emails from this mailbox.",
+  "connect & test": "Save the mailbox and check it can send.",
+  "revoke key": "Switch this key off for good.",
+  "phone": "The WhatsApp number, with country code.",
+  "name (optional)": "A label so your team can tell numbers apart.",
+  "outreach — calls and messages": "What this number is used for.",
+  "save and link": "Save the number and link it to WhatsApp.",
+  "kind": "What sort of document this is.",
+  "content": "The text the AI can draw facts from.",
+  "tags(optional)": "Words that help you find it later.",
+  "save document": "Keep the document for the AI to use.",
+  "create pipeline": "Make the new set of stages.",
+  "got it": "Close this message.",
+  "host": "The address of your Langfuse server.",
+  "public key": "The public key from that service.",
+  "secret key": "The secret key from that service. Keep it private.",
+  "classification description(optional)": "Tell the AI which replies belong here.",
+  "funnel stage(optional)": "Where this sits in your funnel.",
+  "add subcategory": "Save the new stage.",
+  "pause sequence": "Stop automatic follow-ups for this lead.",
+  "mark do not contact": "Never contact this person again.",
+  "what should change": "Tell the AI what to do differently.",
+  "shorter": "Ask for a shorter draft.",
+  "less formal": "Ask for a more relaxed tone.",
+  "answer their question": "Ask the draft to answer what they asked.",
+  "less salesy": "Ask for less of a pitch.",
+  "one next step": "Ask the draft to end with one clear action.",
+  "regenerate": "Write a new draft.",
   // the frame around every page
   "switch to light mode": "Change to the light theme.",
   "switch to dark mode": "Change to the dark theme.",
@@ -283,6 +368,16 @@ export const PAGE_TIPS: [string, Record<string, string>][] = [
 
 /** Names that carry a person, field or number: matched by their beginning. */
 export const PATTERN_TIPS: [RegExp, string][] = [
+  [/^send .*follow-ups automatically/, "When on, this sequence's follow-ups send without asking you."],
+  [/^send .*immediate reply/, "When on, the first reply sends by itself after a short hold."],
+  [/^copy email /, "Copy this email address."],
+  [/owner: /, "Make this teammate the lead's owner."],
+  [/^how to connect/, "Show the steps for setting this up."],
+  [/^single search/, "Search from one LinkedIn search link."],
+  [/^csv search/, "Search many links from a spreadsheet."],
+  [/^advanced/, "Extra settings. The defaults suit most numbers."],
+  [/^in the last/, "Contacted within this many hours or days."],
+  [/^more than .*days ago/, "Not contacted for longer than this."],
   [/^\d+$/, "Go to this page of the list."],
   [/^\d\s*(campaign details|add leads|build sequence|review)/, "Jump to this step of the set-up."],
   [/^regular/, "Its conversations appear in Messages for the whole team."],
@@ -309,6 +404,8 @@ export const PATTERN_TIPS: [RegExp, string][] = [
   [/^type of /, "What kind of value the field holds."],
   [/^remove /, "Remove this item."],
   [/^stage \d/, "Choose which stage columns are shown."],
+  [/\((overdue|due)/, "Open this task to read or change it."],
+  [/^edit the draft to /, "Change this drafted reply before sending it."],
   [/^ips /, "Optional fixed IP address for each number."],
 ];
 
@@ -318,6 +415,10 @@ const norm = (s: string) => s.replace(/\s+/g, " ").replace(/\s*⌘K\s*$/i, "").r
 /** The tooltip for a control, or null. `href` is the address as written on the link. */
 /** For a box or list with no label at all, by the page it is on. */
 const UNNAMED_TIPS: Record<string, string> = {
+  "/crm/actions": "Show or hide this column.",
+  "/leads": "Tick to include this in the filter.",
+  "/crm/pipeline": "Tick the stages to show.",
+  "/settings/knowledge": "Choose an option for this document.",
   "/campaigns": "Tick or type to choose what this run includes.",
   "/settings/email-rules": "Switch this day of sending on or off.",
   "/settings/whatsapp-rules": "Switch this day of sending on or off.",
@@ -327,7 +428,7 @@ const UNNAMED_TIPS: Record<string, string> = {
   "/settings/members": "What the invited person is allowed to do.",
 };
 
-export function tipFor(control: { href?: string | null; name?: string | null; page?: string; field?: boolean }): string | null {
+export function tipFor(control: { href?: string | null; name?: string | null; page?: string; field?: boolean; role?: string; row?: boolean; menu?: string }): string | null {
   const path = control.href?.startsWith("/") ? control.href.split(/[?#]/)[0].replace(/(.)\/$/, "$1") : "";
   if (path && LINK_TIPS[path]) return LINK_TIPS[path];
   const name = norm(control.name ?? "");
@@ -335,5 +436,15 @@ export function tipFor(control: { href?: string | null; name?: string | null; pa
   if (!name) return control.field && Object.hasOwn(UNNAMED_TIPS, page) ? UNNAMED_TIPS[page] : null;
   for (const [prefix, tips] of PAGE_TIPS) if (page.startsWith(prefix) && Object.hasOwn(tips, name)) return tips[name];
   if (Object.hasOwn(BUTTON_TIPS, name)) return BUTTON_TIPS[name];
-  return PATTERN_TIPS.find(([re]) => re.test(name))?.[1] ?? null;
+  const known = PATTERN_TIPS.find(([re]) => re.test(name))?.[1];
+  if (known) return known;
+  // Controls named by the workspace's own data (a draft's first words, a category you made): explained by what they are.
+  // `menu` is the name of the button that opened the menu the item sits in.
+  const menu = norm(control.menu ?? "");
+  if (control.role === "menuitem" && menu.startsWith("classification")) return "Move this lead to this category.";
+  if (control.role === "menuitem" && menu === "workspace menu") return "The workspace you are working in.";
+  if (page.startsWith("/outreach/tasks") && control.role === "button") return "Open this task to read or change it.";
+  if (control.row && control.role === "button" && page.startsWith("/crm")) return "Open this drafted reply to check or edit it.";
+  if (page.startsWith("/crm/pipeline") && control.role === "button" && name.length > 40) return "Open this drafted reply to check or edit it.";
+  return null;
 }
