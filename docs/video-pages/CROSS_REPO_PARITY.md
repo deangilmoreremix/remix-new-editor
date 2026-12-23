@@ -123,3 +123,24 @@ Not run, or gaps:
 - Saving has no conflict detection (last write wins). Only the in-flight-save edit protection, the publish gate and undo/redo were exercised; the "newer local draft" restore path was not browser-tested.
 - The anon read of `landing_pages` still returns `businessProfile` until the private-profile migration is applied.
 - Owner editor screens beyond the picker, My pages and the full-profile dialog were not audited for tap targets at 390 px.
+
+## Tasks 08 (analytics) and 09 (bulk personalized pages)
+
+Ported from OpenHiggsBolt Task 08 (`af8870b4`) and Task 09 (`fcff6b3c`). The OHB commit diffs could not be opened with git from this working copy, so the changes were derived by comparing the current OHB files, specs and tests with remix; remix files were adapted, not copied (OHB `puck/` is remix `editor/`, `config.puck` is `config.editor`).
+
+### Task 08: analytics headline numbers
+- `enhance/analyticsModel.js`: `performanceSummary(rows)` (views, unique visitors, plays, completes, milestones, button/booking/purchase clicks, leads, completion rate, lead conversion rate). `enhance/checkoutHosts.js` is the checkout host allow-list (`sales.js` re-exports it).
+- Numbers come only from rows the server stored in `landing_page_interactions`, read by the owner through a new owner action `interactions` in `landing-pages-server` (ownership checked first). `components/landingPages/performancePanel.js` renders them in the existing analytics modal; a dash means no data.
+- The public page now pushes one `view`/`play`/`progress_*`/`complete` per page load, and a delegated click listener stores calendar clicks as `booking_click` (`booking-N`), checkout-host clicks as `cta_click` with a `purchase-N` component id and other buttons as `button-N`. A unique visitor is one `vp-s-<pageId>` browser visit; Do Not Track and consent-off create no id and store nothing.
+- The events path refuses `lead`, `booking_confirmed` and `purchase_confirmed` from a browser (400, nothing stored) and stores a repeated `eventId` once. Appointments and sales are not counted: no calendar or checkout integration is verified.
+- Differences from OHB: OHB writes a server `lead` interaction; remix's `lead-capture` edge function stores only `video_leads`, so leads are the stored `video_leads` rows of the last 30 days and the lead conversion rate is leads divided by unique visitors (OHB's own spec expects a different figure for the same traffic). The edge function was not changed.
+- Not closed: the older `record_page_event` RPC (coarse counters) still accepts a browser-sent `lead`; closing that needs a migration, which was out of scope. The dashboard no longer reads leads from it. `landing_page_interactions` has no creating migration in remix (the code answers "not available" when the table is missing); this task added no migration.
+
+### Task 09: bulk personalized pages
+- `enhance/campaign.js` (OHB version): business-link opt-in, `profileFromCustomer`, `profilesByBusinessKey` (two saved businesses with the same name fill neither page and are named), variants carry colour, subheading, offer, booking and purchase links. `enhance/variants.js` keeps `bookingUrl` only for calendar links and `purchaseUrl` only for allow-listed checkout hosts and swaps links only on buttons that already point to a calendar or allow-listed checkout. `customerProfile.js` reads the saved brand colour.
+- New `components/landingPages/campaignPanel.js` (vanilla DOM port of OHB `CampaignPanel.tsx`), mounted in the Personal links tab: choose businesses (all/none/each), add as contacts in chunks of 5 (so at most 5 requests at once), cancel/resume/retry without duplicates, approve and save, export links. It uses the saved profiles only and makes no discovery call. Existing personal pages are never overwritten. No Papa Parse or p-limit was added; the existing CSV code is reused.
+- Not ported: OHB's per-contact video assignment screen (its logic exists, nothing in the panel uses it).
+
+### Verification (stand-ins only; NOT production verification)
+- Real Chromium through `playwright.video-pages-local.config.js` with the stand-in backend, fake Clerk and fixture pictures: `e2e/video-pages/tp08-analytics.spec.js` (2 tests: known visits, plays, clicks and leads equal the dashboard; forged events refused; duplicates stored once; DNT stores nothing; dashes with no data) and `e2e/video-pages/tp09-bulk.spec.js` (2 tests: 5 businesses with all 12 ordered pairs checked, lost-reply retry without duplicates, hand-edited page kept, link swap only when on; 30 businesses, max 5 in flight, cancel and resume). Screenshots in `browser-results/tp08-*` and `tp09-*`.
+- Not run: real Clerk, real Supabase (row security, the missing `landing_page_interactions` table), real calendar or checkout providers, a live discovery worker.

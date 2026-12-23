@@ -34,7 +34,9 @@
     "Version history that follows you: each Save, Publish and autosave is also kept online (the newest 50 per page, visible only to you), and the History panel lists those 'saved online' versions together with the ones kept on 'this device'. Restoring a version loads it into the editor and is only stored when you press Save. Offline, History shows this device's versions only.",
     "Video response request: a section that asks visitors for a short video reply (they record in the browser or choose a file, tick a consent box and send it). You review the replies in the Leads tab.",
     "Streaming (HLS) video: a Video player block plays .m3u8 links on the published page, with a visible message if the stream cannot be played.",
-    "Design a thumbnail for the page picture, which is also the picture link previews show, and add an animated cover that moves over the video until it is played."
+    "Design a thumbnail for the page picture, which is also the picture link previews show, and add an animated cover that moves over the video until it is played.",
+    "Analytics headline numbers counted from the visit events the server stored: views, unique visitors (one per browser visit, not a person), plays, completed, completion rate, button clicks, leads and lead conversion rate. A dash means there is nothing to count it from. Booking-link and purchase-link clicks are shown apart from button clicks, and appointments and sales are not counted until a connected calendar or checkout confirms them. Do Not Track visitors are not counted at all.",
+    "Prepare a campaign (Personal links tab): add your saved businesses as contacts in chunks of five, choose which businesses (Select all / Select none / one by one), see what each personal page is missing, approve and save the complete pages (colour, subheading, live offer, and optionally the business's own calendar and hosted-checkout links), cancel, resume and retry without duplicates, and export the links. Nothing is discovered or sent from there."
   ],
   "featureExplanations": [
     {
@@ -160,7 +162,9 @@
     "Video replies: WebM or MP4 only, up to 50 MB and 120 seconds; a visitor can send a few per hour per page.",
     "HLS streams need https links, and the stream host must allow playback from other websites (CORS) for browsers that use hls.js.",
     "The page picture and the animated cover are shared by everyone who opens the page; a contact's own picture, set in Video Outreach, replaces them on that contact's personal link.",
-    "Earlier thumbnails are kept in the browser you made them in, not in your account."
+    "Earlier thumbnails are kept in the browser you made them in, not in your account.",
+    "Lead conversion rate is stored leads divided by visits in the last 30 days. Leads come from the lead form's saved leads, never from an event a browser sends.",
+    "Prepare a campaign reads only the businesses saved in this browser and the signed-in user's saved leads. Two saved businesses with the same name fill neither page until one is renamed. A business's own booking or checkout link replaces only a calendar or hosted-checkout button that is already on the page, and only when you turn that option on."
   ],
   "limitationDetails": [
     {
@@ -257,6 +261,14 @@
     {
       "question": "Can I use an animated GIF as the video's picture?",
       "answer": "Yes. Use the Animated cover field: Make an animated cover opens the designer, and Use as animated cover saves the GIF to your account. It moves until the video is played. For link previews, set a still thumbnail as the page picture."
+    },
+    {
+      "question": "Are bookings and sales counted in the analytics?",
+      "answer": "No. A click on a booking or checkout link is shown as interest only. Bookings and sales are counted only when a connected calendar or checkout confirms them, and none is connected yet."
+    },
+    {
+      "question": "Does Prepare a campaign look up the businesses again?",
+      "answer": "No. It uses the profiles you already saved. A business with no saved profile is listed as needing attention instead of getting someone else's content."
     }
   ],
   "glossary": {
@@ -315,7 +327,14 @@
     "src/lib/landingPages/editor/hlsSource.js",
     "src/lib/landingPages/editor/ImageField.jsx",
     "src/lib/landingPages/editor/components.jsx",
-    "src/components/thumbnail-free/designerDialog.js"
+    "src/components/thumbnail-free/designerDialog.js",
+    "src/components/landingPages/performancePanel.js",
+    "src/components/landingPages/campaignPanel.js",
+    "src/lib/landingPages/clickTracking.js",
+    "src/lib/landingPages/visitSession.js",
+    "src/lib/landingPages/enhance/analyticsModel.js",
+    "src/lib/landingPages/enhance/campaign.js",
+    "src/lib/landingPages/server/interactions.js"
   ],
   "verification": {
     "status": "code-review",

@@ -103,7 +103,7 @@ export function buildContacts(rows, mapping, { existing = new Set(), limit = MAX
 }
 
 /** Neutralize spreadsheet formulas: a cell starting with = + - @ (or tab/CR) is prefixed with '. */
-function cell(value) {
+export function cell(value) {
   let s = String(value ?? '');
   if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;

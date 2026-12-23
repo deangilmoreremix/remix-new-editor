@@ -104,3 +104,25 @@ describe('conditional rules (VP-040, VP-054)', () => {
     expect(typeof getAt).toBe('function');
   });
 });
+
+describe('booking and purchase links in a variant (Task 09)', () => {
+  const page = () => ({ content: [{ type: 'Hero', props: { id: 'h', headline: 'H', buttons: [{ label: 'Book', url: 'https://calendly.com/owner/30', style: 'primary' }, { label: 'Buy', url: 'https://buy.stripe.com/owner', style: 'secondary' }, { label: 'Learn', url: 'https://example.com/learn', style: 'secondary' }, { label: 'Top', url: '#lead', style: 'secondary' }] } }], root: { props: {} }, zones: {} });
+  it('keeps only a calendar link as bookingUrl and a hosted-checkout link as purchaseUrl', () => {
+    expect(sanitizeVariant({ headline: 'x', bookingUrl: 'https://calendly.com/a/30', purchaseUrl: 'https://buy.stripe.com/x' })).toMatchObject({ bookingUrl: 'https://calendly.com/a/30', purchaseUrl: 'https://buy.stripe.com/x' });
+    const bad = sanitizeVariant({ headline: 'x', bookingUrl: 'https://evil.test/book', purchaseUrl: 'https://evil.test/pay?x=1' });
+    expect(bad.bookingUrl).toBeUndefined(); expect(bad.purchaseUrl).toBeUndefined();
+    expect(sanitizeVariant({ headline: 'x', bookingUrl: 'http://calendly.com/a', purchaseUrl: 'https://u:p@buy.stripe.com/x' }).bookingUrl).toBeUndefined();
+  });
+  it('swaps only the calendar and checkout buttons; every other destination stays the sender\'s', () => {
+    const r = applyVariantToPuck(page(), { headline: 'Acme', bookingUrl: 'https://calendly.com/acme/30', purchaseUrl: 'https://buy.stripe.com/acme' });
+    const urls = r.data.content[0].props.buttons.map((b) => b.url);
+    expect(urls).toEqual(['https://calendly.com/acme/30', 'https://buy.stripe.com/acme', 'https://example.com/learn', '#lead']);
+    expect(r.applied).toEqual(expect.arrayContaining(['booking link', 'purchase link']));
+  });
+  it('says so when the page has no calendar or checkout button, and changes nothing', () => {
+    const p = page(); p.content[0].props.buttons = [{ label: 'Learn', url: 'https://example.com/learn', style: 'primary' }];
+    const r = applyVariantToPuck(p, { headline: 'Acme', bookingUrl: 'https://calendly.com/acme/30', purchaseUrl: 'https://buy.stripe.com/acme' });
+    expect(r.data.content[0].props.buttons[0].url).toBe('https://example.com/learn');
+    expect(r.fallbacks).toEqual(expect.arrayContaining([expect.stringMatching(/booking link/), expect.stringMatching(/purchase link/)]));
+  });
+});

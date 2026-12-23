@@ -71,7 +71,8 @@ export function contactsPanel({ page, getClient, toast, copy, setLinkOff = setCo
   const importArea = el('div');
   const tableArea = el('div', 'rounded-2xl border border-white/10 bg-panel-bg overflow-x-auto');
   const sync = syncPanel({ page, getContacts: () => state.contacts, getClient, toast });
-  root.append(notice, bar, importArea, tableArea, sync);
+  const campaignHost = el('div');
+  root.append(notice, bar, importArea, tableArea, campaignHost, sync);
 
   const refreshNotice = () => {
     notice.textContent = page.published
@@ -237,6 +238,16 @@ export function contactsPanel({ page, getClient, toast, copy, setLinkOff = setCo
     download(`video-page-${page.id}-links.csv`, exportLinksCsv(state.contacts, page.id, window.location.origin));
   });
   filterSel.addEventListener('change', () => { state.filter = filterSel.value; drawTable(); });
+
+  // Bulk personalized pages from the saved business profiles (loaded on demand: it reads the customers saved in this browser).
+  import('./campaignPanel.js').then(({ campaignPanel }) => {
+    campaignHost.replaceChildren(campaignPanel({
+      page, getClient, toast,
+      getContacts: () => state.contacts,
+      reloadContacts: load,
+      ownerId: String(globalThis.Clerk?.user?.id || 'local'),
+    }));
+  }).catch(() => { /* the contacts tab works without it */ });
 
   refreshNotice();
   load();

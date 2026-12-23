@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { prepareVariants, readinessReport, assignVideos, createBatch, nextChunk, markRunning, markDone, markFailed, cancelBatch, resumeBatch, retryFailed, counts, saveBatch, loadBatch, clearBatches, campaignCsv, MAX_BATCH, businessKey } from '../enhance/campaign.js';
+import { prepareVariants, readinessReport, assignVideos, createBatch, nextChunk, markRunning, markDone, markFailed, cancelBatch, resumeBatch, retryFailed, counts, saveBatch, loadBatch, clearBatches, campaignCsv, MAX_BATCH, businessKey, profileFromCustomer, profilesByBusinessKey } from '../enhance/campaign.js';
 import { responsiveImage, imageAttrs, videoPreload, observeNear, fitWithin, outputType, optimiseImage, probeAsset, probeAll, measureDiagnostics, compareDiagnostics } from '../enhance/performance.js';
 import { compareRevisions, nextAutosaveState, retryDelay, statusText, saveRecovery, loadRecovery, clearAllRecovery, recoveryKey, makeVersion, pruneVersions, isNewVersion } from '../enhance/drafts.js';
 
@@ -195,5 +195,49 @@ describe('autosave, recovery, versions (VP-035, 036, 131)', () => {
     expect(pruneVersions(vs)).toHaveLength(20); expect(pruneVersions(vs)[0].puck.n).toBe(29);
     expect(isNewVersion(pruneVersions(vs), { n: 29 })).toBe(false); expect(isNewVersion(pruneVersions(vs), { n: 1 })).toBe(true); expect(isNewVersion([], {})).toBe(true);
     expect(makeVersion({ puck: null })).toBeNull(); expect(makeVersion({ puck: { a: 1 }, title: 'x', label: 'before publish' })).toMatchObject({ label: 'before publish' });
+  });
+});
+
+describe('bulk personalized pages from saved business profiles (Task 09)', () => {
+  const cust = (name, extra = {}) => ({
+    id: name, label: name, tokens: { company: name }, business: { name, offer: '', description: '' },
+    brand: { accent: '#0b7285', logoUrl: `https://img.test/${name}-logo.png` }, image: `https://img.test/${name}.png`,
+    profile: {
+      slogan: `${name} slogan`,
+      products: [{ name: `${name} loaf`, price: '$5', image: `https://img.test/${name}-loaf.png`, source: 'https://x.test/p' }],
+      services: [{ name: `${name} catering`, source: 'https://x.test/s' }],
+      offers: [{ text: `${name} 10% off`, validUntil: '2999-01-01' }, { text: 'old offer', validUntil: '2001-01-01' }],
+      ctas: [{ url: `https://calendly.com/${name.toLowerCase()}/30`, text: 'Book' }, { url: `https://buy.stripe.com/${name.toLowerCase()}`, text: 'Buy' }, { url: 'https://evil.test/pay', text: 'Pay' }],
+    }, ...extra,
+  });
+  const contacts = ['Acme', 'Beta'].map((n, i) => ({ id: `c${i}`, fields: { firstname: 'Ann', company: n } }));
+  const profiles = profilesByBusinessKey([cust('Acme'), cust('Beta')]);
+
+  it('fills name, logo, colour, picture, products, services, subheading and a live offer from that business only', () => {
+    const [a, b] = prepareVariants(contacts, profiles);
+    expect(a.status).toBe('ready');
+    expect(a.variant).toMatchObject({ headline: expect.stringContaining('Acme'), logo: 'https://img.test/Acme-logo.png', accent: '#0b7285', heroImage: 'https://img.test/Acme.png', subhead: 'Acme slogan', offer: { name: 'Acme 10% off' } });
+    expect(a.variant.products.map((p) => p.name)).toEqual(['Acme loaf']); expect(a.variant.services.map((p) => p.name)).toEqual(['Acme catering']);
+    expect(JSON.stringify(a.variant)).not.toMatch(/Beta|old offer/);      // no cross-business content, no ended offer
+    expect(JSON.stringify(b.variant)).not.toMatch(/Acme/);
+  });
+  it('uses booking and checkout links only when asked, and only calendar and hosted-checkout links', () => {
+    expect(prepareVariants(contacts, profiles)[0].variant.bookingUrl).toBeUndefined();
+    const on = prepareVariants(contacts, profiles, { useBusinessLinks: true });
+    expect(on[0].variant).toMatchObject({ bookingUrl: 'https://calendly.com/acme/30', purchaseUrl: 'https://buy.stripe.com/acme' });
+    expect(on[1].variant).toMatchObject({ bookingUrl: 'https://calendly.com/beta/30', purchaseUrl: 'https://buy.stripe.com/beta' });
+    expect(profileFromCustomer({ ...cust('Zed'), profile: { ctas: [{ url: 'https://evil.test/pay', text: 'Pay' }] } })).toMatchObject({ bookingUrl: '', purchaseUrl: '' });
+  });
+  it('two saved businesses with the same name fill neither page (never one business on another\'s page)', () => {
+    const both = profilesByBusinessKey([cust('Luna Trattoria'), { ...cust('Luna  Trattoria'), id: 'other-city' }, cust('Beta')]);
+    expect(both[businessKey({ fields: { company: 'Luna Trattoria' } })].ambiguous).toBe(true);
+    const [luna] = prepareVariants([{ id: 'c', fields: { company: 'Luna Trattoria' } }], both);
+    expect(luna.status).toBe('needs-attention'); expect(Object.keys(luna.variant)).toEqual(['headline']); expect(JSON.stringify(luna.variant)).not.toMatch(/img\.test|slogan|loaf/); expect(luna.warnings[0]).toMatch(/More than one saved business/);
+    expect(prepareVariants([{ id: 'b', fields: { company: 'Beta' } }], both)[0].status).toBe('ready');
+  });
+  it('does no discovery: building profiles and variants makes no network call', () => {
+    const f = vi.fn(); vi.stubGlobal('fetch', f);
+    prepareVariants(contacts, profilesByBusinessKey([cust('Acme'), cust('Beta')]), { useBusinessLinks: true });
+    expect(f).not.toHaveBeenCalled(); vi.unstubAllGlobals();
   });
 });
