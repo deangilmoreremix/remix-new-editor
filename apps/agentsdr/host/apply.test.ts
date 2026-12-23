@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 const APP = join(import.meta.dir, "..");
 const FILES = [
   "src/lib/auth/server.ts", "src/lib/auth/setup.ts", "next.config.ts", "src/components/linkedin/HostedAuth.tsx", "src/components/theme/ThemeProvider.tsx", "src/app/layout.tsx", "src/lib/crm/http.ts", "src/lib/support.ts",
-  "src/components/settings/MeetingsSettings.tsx", "src/lib/crm/send.ts", "src/lib/meetings/calendarSync.ts", "src/lib/meetings/connections.ts", "src/lib/meetings/rules.ts", "src/lib/meetings/fathomSync.ts",
+  "src/components/settings/MeetingsSettings.tsx", "src/lib/crm/send.ts", "src/lib/meetings/calendarSync.ts", "src/lib/meetings/connections.ts", "src/lib/meetings/rules.ts", "src/lib/meetings/fathomSync.ts", "src/lib/meetings/logLinks.ts", "src/lib/meetings/recordings.ts", "src/components/crm/CrmMeetingsClient.tsx",
   "extensions/whatsapp-recorder/src/origins.ts", "extensions/whatsapp-recorder/src/background.ts", "extensions/whatsapp-recorder/static/manifest.json",
 ];
 const run = (root: string, ...args: string[]) => {
@@ -61,6 +61,10 @@ describe("host/apply.mjs on the vendored upstream files", () => {
     const at = new Date("2026-01-01T10:00:00Z");
     const meeting = { id: "m1", provider: "google_calendar", calendarEventId: "e1", status: "cancelled", answer: null, outcome: null, startAt: at, endAt: at };
     expect(calendarEventDecision({ id: "e1", live: true, startAt: at, endAt: at }, [meeting]).action).toBe("reopen");
+  });
+  test("a Fathom-made meeting can be moved, and an unlink sticks", () => {
+    expect(read(root, "src/lib/meetings/logLinks.ts")).toContain("await dropRecordingMeeting(meeting)");
+    expect(read(root, "src/lib/meetings/recordings.ts")).toContain("// unlinked by hand");
   });
   test("the login is really off and SSO is the only way in", () => {
     const server = read(root, "src/lib/auth/server.ts");

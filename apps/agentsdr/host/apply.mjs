@@ -115,6 +115,67 @@ const stillMember = sql\`exists (select 1 from \${members} where \${members.user
 
 /** Connections syncing right now in this process`, "async function requeueInterruptedNotes", "fix"],
   ["src/lib/meetings/fathomSync.ts", 'import { processRecording, upsertRecording } from "./recordings";\n', 'import { processRecording, upsertRecording } from "./recordings";\nimport { recordingsNeedingNotes, requestRecordingNotes } from "./notes";\n', 'recordingsNeedingNotes, requestRecordingNotes } from "./notes"', "fix"],
+  // A meeting made from a Fathom recording is a guess about the lead, not a booking: it can be moved or taken off.
+  ["src/lib/meetings/logLinks.ts", "/** POST /api/meetings/log/:id/link → the entry as it now reads. */", `/** Removes the meeting made from a recording and takes its recordings off the lead. Returns the recording's id. Cal.com bookings stay. */
+async function dropRecordingMeeting(meeting: MeetingRow): Promise<string> {
+  if (meeting.provider !== "fathom" || !meeting.recordingId) throw new CrmConflictError("A booking stays on the lead it was booked by");
+  if (meeting.outcome) throw new CrmConflictError("Whether they showed up is already answered for this meeting, so it stays on its lead");
+  const others = await db.select({ id: callRecordings.id }).from(callRecordings)
+    .where(and(inOrg(callRecordings), eq(callRecordings.crmMeetingId, meeting.id)));
+  for (const id of new Set([meeting.recordingId, ...others.map((row) => row.id)])) await unlinkRecording(id);
+  await db.delete(crmMeetings).where(and(inOrg(crmMeetings), eq(crmMeetings.id, meeting.id)));
+  return meeting.recordingId;
+}
+
+/** POST /api/meetings/log/:id/link → the entry as it now reads. */`, "async function dropRecordingMeeting", "fix"],
+  ["src/lib/meetings/logLinks.ts", '    throw new CrmConflictError("A booking stays on the lead it was booked by");\n  }\n  const record = await recordFor(request, actor.actorRef);\n', `    if (meeting.provider !== "fathom") throw new CrmConflictError("A booking stays on the lead it was booked by");
+    const target = await recordFor(request, actor.actorRef);
+    if (target.id === meeting.crmRecordId) return current;
+    const recordingId = await dropRecordingMeeting(meeting);
+    await linkRecordingToRecord(recordingId, target.id, null);
+    await queueNotesForLink([recordingId], target.id);
+    const [made] = await db.select({ id: crmMeetings.id }).from(crmMeetings)
+      .where(and(inOrg(crmMeetings), eq(crmMeetings.recordingId, recordingId), eq(crmMeetings.crmRecordId, target.id))).limit(1);
+    return getMeetingLogEntry(made ? { kind: "mt", id: made.id } : { kind: "rec", id: recordingId });
+  }
+  const record = await recordFor(request, actor.actorRef);
+`, "const recordingId = await dropRecordingMeeting(meeting);", "fix"],
+  ["src/lib/meetings/logLinks.ts", '  if (ref.kind === "mt") throw new CrmConflictError("A booking stays on the lead it was booked by");\n', `  if (ref.kind === "mt") {
+    const [meeting] = await db.select().from(crmMeetings).where(and(inOrg(crmMeetings), eq(crmMeetings.id, ref.id))).limit(1);
+    if (!meeting) throw new CrmNotFoundError("Meeting", \`mt:\${ref.id}\`);
+    return getMeetingLogEntry({ kind: "rec", id: await dropRecordingMeeting(meeting) });
+  }
+`, 'id: await dropRecordingMeeting(meeting) });', "fix"],
+  // Unlink has to stick: the next Fathom sync must not match the same person again. The lead's history (append-only)
+  // already says the call was once linked, so "has that event, has no lead" means a person took it off.
+  ["src/lib/meetings/recordings.ts", "  const external = new Set(recording.externalEmails);\n  await fillMissingPersonNames(", `  if (!recording.personId && !recording.crmRecordId) {
+    const [unlinked] = await db.select({ id: crmEvents.id }).from(crmEvents)
+      .where(and(inOrg(crmEvents), eq(crmEvents.eventType, CALL_RECORDED_EVENT), sql\`\${crmEvents.toData}->>'recordingId' = \${recording.id}\`))
+      .limit(1);
+    if (unlinked) {
+      await markProcessed(recording.id);
+      return "unmatched"; // unlinked by hand
+    }
+  }
+
+  const external = new Set(recording.externalEmails);
+  await fillMissingPersonNames(`, "// unlinked by hand", "fix"],
+  // Moving or unlinking such a meeting changes the entry's id (mt: ↔ rec:): the list and panel follow it.
+  ["src/components/crm/CrmMeetingsClient.tsx", `  const updateEntry = useCallback((entry: MeetingLogEntry) => {
+    setEntries((list) => (list ? replaceEntry(list, entry) : list));
+    setPanelEntry((current) => (current?.id === entry.id ? entry : current));
+  }, []);
+`, `  const updateEntry = useCallback((entry: MeetingLogEntry, from: string = entry.id) => {
+    setEntries((list) => (list ? replaceEntry(list.map((item) => (item.id === from ? { ...item, id: entry.id } : item)), entry) : list));
+    setPanelEntry((current) => (current?.id === from ? entry : current));
+    if (from !== entry.id && readOpenId() === from) {
+      setOpenId(entry.id);
+      writeOpenId(entry.id, false);
+    }
+  }, []);
+`, "from: string = entry.id", "fix"],
+  ["src/components/crm/CrmMeetingsClient.tsx", "      updateEntry(next);\n      if (!before)", "      updateEntry(next, entry.id);\n      if (!before)", "updateEntry(next, entry.id);", "fix"],
+  ["src/components/crm/CrmMeetingsClient.tsx", "      updateEntry(await unlinkLogEntry(entry.id));\n", "      updateEntry(await unlinkLogEntry(entry.id), entry.id);\n", "unlinkLogEntry(entry.id), entry.id)", "fix"],
 ];
 
 /** Manifest patch: this app's origins get host access and the bridge, in every frame. [file, marker, group] */
