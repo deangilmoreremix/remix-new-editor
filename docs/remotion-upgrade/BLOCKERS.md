@@ -105,3 +105,9 @@ Still open:
 - The end-card cross-dissolve itself is not corrected.
 - 62 weak library items (about 50 not analysed), `rui:cursor-path`, three slow items unprofiled; no unit tests for the tile bake or swarm picture.
 - Firefox, WebKit, Safari, human listening to audio, OpenHiggsBolt Next.js build.
+
+## Round 7 (final7 to final9)
+- Library animations: 630 PASS / 35 WEAK / 0 FAIL (final7 library mg/rui/tpl fixes, final8 HyperFrames fixes). Remaining WEAK: 21 from sweep-a (frosted-glass-wipe and transition-morph-shape clip at 50% instead of 57%; chromatic-aberration-wipe uses mix-blend-mode; c6508fa2 backdrop-filter; kb-cream-window; rui:counter tabular-nums; a2abdfc4, b30d07d4; tpl flip, chat and glass-card; several marginal glyph-edge rui ids; heavy mg 53dd0f34, 17a91a44, aa69b6e7, a9f9348f with a 5% glow difference) minus those that later passed, and 14 HyperFrames ids (avatar-group-hover, code-scroll, code-slice-hero, conic-progress-ring, hw-title, icon-morph-beat, magnetic-cursor, mk-placeholder-grid, oversized-cursor, perspective-marquee, rgb-glitch-text, tilt-card, yt-prism-title, zoom-through-transition). Three ids (dde936b2, 82cf935e, 30ff329c) pass but export in 5 to 7 minutes because of large-blur multi-layer text-shadow.
+- Shatter designs: shatter-reveal 1.09% and scene-shatter-reveal 1.27% still above the 1.0% target. A rotated clip edge differs by about 526 px per fragment at 20 degrees (0 at 0 degrees) for overflow:hidden, clip-path inset and polygon alike. A mask replacement was not tried.
+- Text: early-frame blur with an outline differs preview vs export for all text; bracket pairs in justified Arabic-first text have a stroke offset of about 3 css px.
+- Not verified: the endCardLogoDelay setting in a full MP4 decode (50 still frames only); Firefox, WebKit, Safari for these slices; listening to audio.

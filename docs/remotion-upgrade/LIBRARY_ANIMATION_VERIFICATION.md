@@ -4,10 +4,10 @@ Generated 2026-12-23 by `docs/remotion-upgrade/harness/libverify.mjs` + `libveri
 
 | kind | items | PASS | WEAK | FAIL |
 |---|---|---|---|---|
-| mg | 232 | 211 | 21 | 0 |
-| rui | 168 | 152 | 16 | 0 |
-| tpl | 118 | 113 | 5 | 0 |
-| hf | 147 | 127 | 20 | 0 |
+| mg | 232 | 224 | 8 | 0 |
+| rui | 168 | 159 | 9 | 0 |
+| tpl | 118 | 114 | 4 | 0 |
+| hf | 147 | 133 | 14 | 0 |
 
 Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s and 2.4 s (960x540, threshold 40), parity = worst coverage, max union MAD = mean abs difference over the drawn area):
 
@@ -16,51 +16,51 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | ai-answer-rank | PASS | 291600 / 291512 / 291480 | 291600 / 291526 / 291446 | 1 | 0.92 |  |
 | ai-chat-reveal | PASS | 164157 / 164007 / 163890 | 164160 / 164000 / 163867 | 1 | 1.36 |  |
 | app-showcase | PASS | 518400 / 518139 / 516875 | 518400 / 518168 / 515948 | 1 | 1.48 |  |
-| aurora-drift | WEAK | 518400 / 518400 / 518400 | 361208 / 438369 / 500831 | 0.732 | 15.49 | part of it looks different in the downloaded video (up to about 5% of the animation area differs from the preview). |
-| avatar-group-hover | WEAK | 516454 / 517232 / 518327 | 516444 / 516809 / 518400 | 1 | 8.24 | part of it looks different in the downloaded video (up to about 5% of the animation area differs from the preview). |
+| aurora-drift | PASS | 363181 / 423677 / 508710 | 364213 / 407906 / 500826 | 0.971 | 2.6 |  |
+| avatar-group-hover | WEAK | 516423 / 517173 / 518335 | 516444 / 516809 / 518399 | 1 | 8.23 | export differs from the preview in 23613 px (5% of the drawn area) after blurring away anti-aliasing |
 | badge-pop | PASS | 518400 / 518386 / 518378 | 518400 / 518384 / 518380 | 1 | 1.03 |  |
 | bar-chart-race | PASS | 518400 / 518093 / 517736 | 518400 / 518142 / 517846 | 1 | 1.94 |  |
-| beat-accent | PASS | 518388 / 518297 / 518298 | 518400 / 518400 / 518372 | 1 | 3.1 |  |
+| beat-accent | PASS | 518392 / 518299 / 518301 | 518400 / 518400 / 518373 | 1 | 3.12 |  |
 | beat-freeze-cut | PASS | 480561 / 454651 / 423264 | 478590 / 454555 / 423834 | 0.995 | 1.45 |  |
 | bottom-up-letters | PASS | 518400 / 518399 / 517862 | 518400 / 518400 / 517876 | 1 | 0.55 |  |
 | camcorder-hud | PASS | 4566 / 4650 / 4784 | 4202 / 4029 / 4199 | 1 | 12.59 |  |
-| camera-dolly-zoom | WEAK | 518368 / 518262 / 518267 | 516872 / 514293 / 515312 | 1 | 103.88 | part of it looks different in the downloaded video (up to about 55% of the animation area differs from the preview). |
+| camera-dolly-zoom | PASS | 517028 / 516496 / 513844 | 516872 / 514293 / 515311 | 1 | 2.09 |  |
 | caret-swap | PASS | 518400 / 518344 / 518006 | 518400 / 518324 / 518268 | 1 | 3.65 |  |
-| chat-message | PASS | 518381 / 518289 / 518267 | 518387 / 518363 / 518264 | 1 | 2.8 |  |
+| chat-message | PASS | 518382 / 518289 / 518264 | 518387 / 518306 / 518264 | 1 | 2.8 |  |
 | chromatic-radial-split | PASS | 518367 / 329454 / 331223 | 518400 / 327498 / 333452 | 0.982 | 1.81 |  |
 | cinematic-zoom | PASS | 518400 / 518400 / 518386 | 518400 / 518400 / 518400 | 1 | 2.2 |  |
 | code-3d-extrude | PASS | 518189 / 517126 / 517228 | 518196 / 516949 / 517277 | 1 | 0.7 |  |
 | code-diff | PASS | 491583 / 518287 / 517141 | 488944 / 518313 / 517300 | 0.995 | 1.38 |  |
 | code-highlight | PASS | 491007 / 517396 / 517298 | 488700 / 517266 / 517122 | 0.995 | 1.57 |  |
-| code-morph | PASS | 491673 / 517821 / 517867 | 488892 / 517881 / 517915 | 0.994 | 1.85 |  |
-| code-scroll | WEAK | 491037 / 516113 / 515641 | 488406 / 516054 / 516330 | 0.995 | 6.48 | part of it looks different in the downloaded video (up to about 7% of the animation area differs from the preview). |
-| code-shader-dissolve | PASS | 517988 / 507530 / 514327 | 517970 / 505100 / 517111 | 1 | 2.71 |  |
-| code-slice-hero | WEAK | 518400 / 518400 / 518400 | 518400 / 518093 / 517494 | 1 | 18.9 | part of it looks different in the downloaded video (up to about 10% of the animation area differs from the preview). |
+| code-morph | PASS | 491150 / 517822 / 517868 | 488892 / 517881 / 517915 | 0.995 | 1.85 |  |
+| code-scroll | WEAK | 490716 / 516105 / 515627 | 488406 / 516054 / 516332 | 0.995 | 6.48 | export differs from the preview in 36158 px (7% of the drawn area) after blurring away anti-aliasing |
+| code-shader-dissolve | PASS | 517991 / 507605 / 514453 | 517970 / 505100 / 517121 | 1 | 2.7 |  |
+| code-slice-hero | WEAK | 518400 / 518212 / 518143 | 518400 / 517988 / 517887 | 1 | 17.18 | export differs from the preview in 52802 px (10% of the drawn area) after blurring away anti-aliasing |
 | code-snippet-apple-terminal-pro | PASS | 518400 / 518362 / 518134 | 518400 / 518368 / 518152 | 1 | 0.2 |  |
 | code-typing | PASS | 491570 / 518122 / 518042 | 488918 / 518111 / 518102 | 0.994 | 0.83 |  |
-| conic-progress-ring | WEAK | 4549 / 6224 / 6221 | 2364 / 2364 / 30332 | 0.145 | 163.98 | the downloaded video shows a different amount of the animation than the preview. |
+| conic-progress-ring | WEAK | 27403 / 31332 / 31363 | 2364 / 30361 / 30332 | 0.071 | 108.67 | preview and export disagree (coverage 0.071) |
 | cross-warp-morph | PASS | 518400 / 518246 / 415676 | 518400 / 518400 / 507532 | 0.842 | 2.12 |  |
-| cursor-drag-drop | WEAK | 237735 / 240755 / 237307 | 237747 / 237146 / 237210 | 0.987 | 10.43 | part of it looks different in the downloaded video (up to about 6% of the animation area differs from the preview). |
+| cursor-drag-drop | PASS | 237735 / 240753 / 237307 | 237747 / 240619 / 237216 | 1 | 2.68 |  |
 | cut-the-curve | PASS | 510430 / 0 / 0 | 475509 / 480785 / 0 | 0.951 | 6.06 |  |
 | data-chart | PASS | 518400 / 516523 / 516396 | 518400 / 516573 / 516473 | 1 | 0.91 |  |
 | decision-tree | PASS | 518400 / 517270 / 517227 | 518400 / 518400 / 517086 | 1 | 1.95 |  |
-| domain-warp-dissolve | PASS | 433178 / 506635 / 517417 | 502654 / 511201 / 517766 | 0.885 | 2.89 |  |
+| domain-warp-dissolve | PASS | 433745 / 506631 / 517397 | 502654 / 511231 / 517763 | 0.885 | 2.96 |  |
 | flash-through-white | PASS | 518298 / 517552 / 517483 | 518386 / 517698 / 517712 | 1 | 2.3 |  |
-| flowchart | PASS | 518400 / 517274 / 517225 | 518400 / 517187 / 517086 | 1 | 0.4 |  |
+| flowchart | PASS | 518400 / 517275 / 517226 | 518400 / 517187 / 517081 | 1 | 0.4 |  |
 | flowchart-vertical | PASS | 164160 / 164160 / 164160 | 164160 / 164160 / 164160 | 1 | 1.1 |  |
 | gallery-tunnel | PASS | 518083 / 516296 / 510010 | 517985 / 516405 / 509842 | 1 | 0.46 |  |
-| glitch | PASS | 517947 / 327398 / 326241 | 518400 / 326272 / 325946 | 0.999 | 1.75 |  |
+| glitch | PASS | 517905 / 327619 / 326241 | 518400 / 326272 / 325946 | 0.999 | 1.75 |  |
 | gooey-split | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 1.8 |  |
-| halftone-field | PASS | 517867 / 517005 / 516239 | 517517 / 517141 / 516252 | 1 | 4.27 |  |
-| hw-arrow | WEAK | 193900 / 16077 / 512855 | 214597 / 19883 / 514912 | 0.796 | 10.68 | part of it looks different in the downloaded video (up to about 8% of the animation area differs from the preview). |
+| halftone-field | PASS | 517842 / 517093 / 516230 | 517517 / 517141 / 516253 | 1 | 4.24 |  |
+| hw-arrow | PASS | 194138 / 17541 / 512947 | 214597 / 20766 / 514915 | 0.838 | 5.49 |  |
 | hw-box-label | PASS | 518400 / 512072 / 230182 | 518400 / 499933 / 240565 | 0.957 | 1.57 |  |
 | hw-frame | PASS | 450439 / 399887 / 404898 | 454392 / 398620 / 402391 | 0.998 | 0.72 |  |
-| hw-path-text | WEAK | 955 / 4787 / 9005 | 779 / 3079 / 5720 | 0.731 | 128.81 | part of it looks different in the downloaded video (up to about 100% of the animation area differs from the preview). |
+| hw-path-text | PASS | 781 / 3076 / 5718 | 779 / 3079 / 5720 | 1 | 7.21 |  |
 | hw-scribble-transition | PASS | 459527 / 305314 / 0 | 458951 / 304376 / 0 | 1 | 1.26 |  |
 | hw-text-cloud | PASS | 1218 / 24952 / 24725 | 1292 / 25084 / 24883 | 0.954 | 4.39 |  |
-| hw-title | WEAK | 6595 / 6676 / 6857 | 6253 / 6401 / 6669 | 0.35 | 126.07 | the downloaded video shows a different amount of the animation than the preview. |
+| hw-title | WEAK | 6345 / 6529 / 6800 | 6213 / 6385 / 6654 | 0.996 | 36.25 | export differs from the preview in 2313 px (30% of the drawn area) after blurring away anti-aliasing |
 | hw-write-title | PASS | 415 / 1143 / 1754 | 408 / 1138 / 1739 | 1 | 4.42 |  |
-| icon-morph-beat | WEAK | 3127 / 2678 / 5718 | 18563 / 6539 / 6744 | 0.245 | 85 | the downloaded video shows a different amount of the animation than the preview. |
+| icon-morph-beat | WEAK | 12280 / 2858 / 2585 | 18491 / 5706 / 7449 | 0.624 | 31.74 | export differs from the preview in 4172 px (21% of the drawn area) after blurring away anti-aliasing |
 | input-feedback | PASS | 518400 / 518271 / 518197 | 518400 / 518268 / 518213 | 1 | 0.48 |  |
 | instagram-follow | PASS | 10025 / 8711 / 8709 | 9911 / 8692 / 8800 | 1 | 5.15 |  |
 | locked-nucleus-orbit | PASS | 513135 / 512925 / 513539 | 514626 / 513939 / 514623 | 1 | 1.36 |  |
@@ -71,14 +71,14 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | lt-clean-bar | PASS | 12910 / 12855 / 12840 | 12911 / 12865 / 12854 | 1 | 1.43 |  |
 | lt-color-block | PASS | 14521 / 14278 / 14522 | 14666 / 14280 / 14426 | 1 | 3.89 |  |
 | lt-dark-card | PASS | 13069 / 13671 / 14057 | 13051 / 13533 / 13958 | 1 | 1.62 |  |
-| lt-kicker-name | PASS | 6600 / 6960 / 7159 | 6613 / 6546 / 6870 | 1 | 13.6 |  |
-| lt-mask-reveal | PASS | 3539 / 3681 / 3755 | 3341 / 3509 / 3601 | 1 | 20.11 |  |
+| lt-kicker-name | PASS | 6590 / 6971 / 7154 | 6613 / 6546 / 6870 | 1 | 13.61 |  |
+| lt-mask-reveal | PASS | 3541 / 3701 / 3768 | 3341 / 3509 / 3601 | 1 | 20.11 |  |
 | lt-neon-border | PASS | 46922 / 46028 / 45668 | 46278 / 45910 / 45532 | 1 | 1.21 |  |
 | lt-side-rule | PASS | 3908 / 4420 / 4550 | 3755 / 3987 / 4241 | 1 | 14.19 |  |
-| lt-soft-pill | PASS | 10239 / 10194 / 10190 | 10250 / 10196 / 10193 | 1 | 1.08 |  |
+| lt-soft-pill | PASS | 10239 / 10192 / 10190 | 10250 / 10196 / 10193 | 1 | 1.08 |  |
 | lt-stack-bars | PASS | 9999 / 10357 / 10333 | 9977 / 9914 / 9900 | 1 | 3.34 |  |
 | macos-notification | PASS | 9970 / 9736 / 9897 | 9939 / 9472 / 10160 | 1 | 5.38 |  |
-| magnetic-cursor | WEAK | 31907 / 31550 / 31440 | 32358 / 31722 / 31532 | 1 | 30.38 | part of it looks different in the downloaded video (up to about 13% of the animation area differs from the preview). |
+| magnetic-cursor | WEAK | 31907 / 31552 / 31439 | 31970 / 31471 / 31532 | 1 | 29.77 | export differs from the preview in 4053 px (13% of the drawn area) after blurring away anti-aliasing |
 | matrix-decode | PASS | 518082 / 517600 / 515765 | 515484 / 517518 / 518203 | 0.999 | 1.53 |  |
 | menu-morph | PASS | 518400 / 518336 / 518267 | 518400 / 518259 / 518214 | 1 | 1.35 |  |
 | mg:0273f371-8c99-4d7f-b51e-096edd9d2188 (carried, not re-swept) | PASS | 518400 / 518400 / 518375 | 518400 / 518400 / 518400 | 1 | 0.97 |  |
@@ -90,12 +90,12 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | mg:081855a7-161d-47fe-af5a-cd450e1cd8b5 | PASS | 518400 / 518154 / 517776 | 518400 / 518157 / 517802 | 1 | 1.3 |  |
 | mg:08aeec62-dffe-4973-b1da-b9bddd492d63 (carried, not re-swept) | PASS | 5351 / 10183 / 10176 | 5386 / 10233 / 10209 | 1 | 18.95 |  |
 | mg:0d0b9a79-bcc9-4c55-82f3-5a12a2a2a6ce (carried, not re-swept) | PASS | 185220 / 267086 / 342414 | 176468 / 234961 / 373394 | 0.892 | 4.02 |  |
-| mg:0d6f793e-8501-479e-bd78-f75dc32fb0aa | WEAK | 4243 / 8307 / 13668 | 4017 / 7865 / 12512 | 1 | 22.16 | part of it looks different in the downloaded video (up to about 17% of the animation area differs from the preview). |
+| mg:0d6f793e-8501-479e-bd78-f75dc32fb0aa | PASS | 4219 / 8185 / 12856 | 4017 / 7865 / 12512 | 1 | 22.16 |  |
 | mg:0f42b597-2b83-4e6c-9a7b-19f9b0b0ef98 (carried, not re-swept) | PASS | 518400 / 518400 / 516571 | 518400 / 518400 / 518152 | 1 | 1.01 |  |
-| mg:10d5638b-dc0f-4362-8cf8-f6bb14340331 | PASS | 42825 / 42588 / 42431 | 43126 / 42932 / 42790 | 1 | 7.78 |  |
+| mg:10d5638b-dc0f-4362-8cf8-f6bb14340331 | PASS | 42827 / 42596 / 42434 | 43126 / 42932 / 42792 | 1 | 7.78 |  |
 | mg:14209866-efb6-4b54-bead-d8927d9bdf75 | PASS | 148796 / 146522 / 146285 | 150377 / 150258 / 148353 | 1 | 3.56 |  |
 | mg:145263b5-d513-4612-80fd-db56effa77f8 (carried, not re-swept) | PASS | 518400 / 518341 / 517530 | 518400 / 518310 / 518075 | 1 | 1.83 |  |
-| mg:17a91a44-4a0d-42c3-a0fa-f9a7d0613fe5 | WEAK | 21509 / 76395 / 93763 | 21537 / 74860 / 92294 | 1 | 8.53 | part of it looks different in the downloaded video (up to about 7% of the animation area differs from the preview). |
+| mg:17a91a44-4a0d-42c3-a0fa-f9a7d0613fe5 | WEAK | 21494 / 76361 / 93418 | 21537 / 74860 / 92294 | 1 | 8.53 | export differs from the preview in 5604 px (7% of the drawn area) after blurring away anti-aliasing |
 | mg:19f4b9ff-8768-4c87-8e94-a5e5a9569cd7 (carried, not re-swept) | PASS | 518400 / 518295 / 517899 | 518400 / 518288 / 518094 | 1 | 6.97 |  |
 | mg:1a4cd0c3-ba36-4457-8428-49e57c61292f | PASS | 518400 / 517598 / 517023 | 518400 / 517587 / 517028 | 1 | 3.03 |  |
 | mg:1afea496-4002-4a6e-9a22-2e8da948f086 (carried, not re-swept) | PASS | 518400 / 518351 / 518128 | 518324 / 518201 / 518149 | 1 | 3.38 |  |
@@ -105,16 +105,16 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | mg:1c49b2f1-3dce-4953-afd1-674ae0a285e8 (carried, not re-swept) | PASS | 516355 / 516250 / 517570 | 516223 / 516170 / 518124 | 1 | 1.21 |  |
 | mg:1d52fd05-95dc-4cee-b7ea-4ffff59b6f2d (carried, not re-swept) | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 2.32 |  |
 | mg:1ed40a68-6303-427a-94f9-5197a0af7869 (carried, not re-swept) | PASS | 195846 / 191882 / 191757 | 195042 / 190167 / 189994 | 1 | 2.07 |  |
-| mg:200c97a4-3958-4074-ba27-1080eb91a5ce | PASS | 518400 / 505701 / 491638 | 518400 / 504516 / 492410 | 0.992 | 3.17 |  |
+| mg:200c97a4-3958-4074-ba27-1080eb91a5ce | PASS | 518400 / 505683 / 491542 | 518400 / 504516 / 492400 | 0.992 | 3.17 |  |
 | mg:2063446e-f68f-4284-ae99-aefd13bd4824 | PASS | 518400 / 518268 / 518096 | 518400 / 518299 / 518194 | 1 | 1.57 |  |
 | mg:207da43b-d3e8-4f05-81b9-25fbe97c50f4 (carried, not re-swept) | PASS | 515895 / 514984 / 514932 | 515210 / 514899 / 514989 | 1 | 1.4 |  |
 | mg:23f4a551-32fa-4cf7-ae35-abaa9c3d093c | PASS | 2098 / 5020 / 7755 | 2153 / 5309 / 8226 | 1 | 19.22 |  |
 | mg:243aa8dd-9cd9-41ac-8972-05d2e505f036 (carried, not re-swept) | PASS | 518400 / 518216 / 516339 | 518400 / 518180 / 516318 | 1 | 1.33 |  |
 | mg:264faf42-2010-4812-94c6-b3c389204815 (carried, not re-swept) | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 2.29 |  |
 | mg:26c175c6-f05d-4370-913a-c63b15b05314 (carried, not re-swept) | PASS | 514543 / 514450 / 517940 | 514554 / 514436 / 518400 | 1 | 1.13 |  |
-| mg:2995a5a5-7240-4c9a-8528-c167b8dce239 | PASS | 180962 / 182820 / 182333 | 181239 / 183669 / 182369 | 1 | 3.54 |  |
+| mg:2995a5a5-7240-4c9a-8528-c167b8dce239 | PASS | 180949 / 182820 / 182326 | 181239 / 183669 / 182369 | 1 | 3.54 |  |
 | mg:29c9bddc-0e29-4665-bc2a-bf966aeaac6b (carried, not re-swept) | PASS | 518400 / 518400 / 516693 | 518400 / 518400 / 515710 | 1 | 0.68 |  |
-| mg:2b8c54b0-3429-481b-8dcd-dbbe3acd8f03 | WEAK | 16006 / 114468 / 122976 | 14966 / 112701 / 122585 | 1 | 16.96 | part of it looks different in the downloaded video (up to about 20% of the animation area differs from the preview). |
+| mg:2b8c54b0-3429-481b-8dcd-dbbe3acd8f03 | PASS | 15391 / 111530 / 121177 | 14966 / 112701 / 122539 | 0.992 | 16.96 |  |
 | mg:2c38ab81-0d44-485f-9981-a3e36ef785b6 (carried, not re-swept) | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 1.43 |  |
 | mg:2e4c55aa-3c66-49b9-9b24-bd85d03e58a4 (carried, not re-swept) | PASS | 429599 / 425209 / 426373 | 429219 / 424929 / 426253 | 1 | 1.18 |  |
 | mg:30ff329c-f4cc-49cf-afae-8c98299039f5 (carried, not re-swept) | PASS | 13116 / 22880 / 32323 | 11421 / 20704 / 27404 | 0.995 | 6.94 |  |
@@ -124,7 +124,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | mg:34151422-9674-4a31-a2a7-ade3932e0aef | PASS | 518400 / 517634 / 517137 | 518400 / 517833 / 517273 | 1 | 1.46 |  |
 | mg:347681ff-bc76-452c-814b-4e82d4e5d255 (carried, not re-swept) | PASS | 518400 / 517326 / 518400 | 518400 / 518148 / 518400 | 1 | 0.99 |  |
 | mg:3515f6e1-019d-408d-9396-59cdea42abb1 (carried, not re-swept) | PASS | 428343 / 427274 / 427709 | 431364 / 429939 / 430654 | 1 | 0.68 |  |
-| mg:3554d937-05c5-4ffb-835d-aa8db1a48ace | WEAK | 351968 / 351924 / 352666 | 397098 / 398015 / 399690 | 0.874 | 36.63 | part of it looks different in the downloaded video (up to about 18% of the animation area differs from the preview). |
+| mg:3554d937-05c5-4ffb-835d-aa8db1a48ace | PASS | 397719 / 398624 / 400184 | 397098 / 398015 / 399690 | 1 | 36.63 |  |
 | mg:364c0562-4e3a-4ca6-8f1a-7be3f582d73c (carried, not re-swept) | PASS | 518400 / 53335 / 512676 | 518400 / 46172 / 512401 | 0.982 | 8.31 |  |
 | mg:366dffd3-b6f4-4e47-a05c-37921e5b2852 (carried, not re-swept) | PASS | 518400 / 518339 / 518182 | 518400 / 518339 / 518248 | 1 | 5.38 |  |
 | mg:388494bf-f1c7-4031-add5-0bb27c2f0b4a (carried, not re-swept) | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 3.33 |  |
@@ -150,7 +150,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | mg:4de08f53-df3a-47ed-bd45-e541386b27fa (carried, not re-swept) | PASS | 422827 / 360380 / 517232 | 380245 / 329717 / 516627 | 0.925 | 1.64 |  |
 | mg:4dfa6822-7089-4908-a4e5-3e4d5720f2df (carried, not re-swept) | PASS | 3293 / 3300 / 3329 | 3256 / 3297 / 3314 | 1 | 6.04 |  |
 | mg:5293af51-b9e1-4dab-88b9-d9a49b1dbf3a | PASS | 518400 / 518290 / 518130 | 518400 / 518259 / 518163 | 1 | 1.61 |  |
-| mg:53dd0f34-fa25-4999-b317-5122f11d258c | WEAK | 13796 / 77125 / 79221 | 12978 / 73522 / 76412 | 1 | 26.27 | part of it looks different in the downloaded video (up to about 40% of the animation area differs from the preview). |
+| mg:53dd0f34-fa25-4999-b317-5122f11d258c | WEAK | 12831 / 69459 / 71559 | 12978 / 73522 / 76411 | 0.964 | 26.27 | export differs from the preview in 1311 px (9% of the drawn area) after blurring away anti-aliasing |
 | mg:588b4fb1-6178-4e49-a8f9-42e947c0e4fc (carried, not re-swept) | PASS | 518400 / 518343 / 517917 | 518400 / 518330 / 517842 | 1 | 6.11 |  |
 | mg:58b32a8f-8d9e-4521-85d6-277dfb37fd68 (carried, not re-swept) | PASS | 2867 / 3096 / 6665 | 2894 / 3016 / 6574 | 1 | 26.15 |  |
 | mg:5957f338-1913-4571-8f5d-07304f691bec (carried, not re-swept) | PASS | 518400 / 518399 / 518358 | 518400 / 518400 / 518383 | 1 | 6.48 |  |
@@ -159,7 +159,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | mg:5a3d3074-e947-454c-be17-61763d195186 (carried, not re-swept) | PASS | 518400 / 518197 / 517847 | 518400 / 518261 / 517878 | 1 | 4.69 |  |
 | mg:5e015143-44fa-4cc4-bb04-f692e011a1ee (carried, not re-swept) | PASS | 517471 / 515783 / 515720 | 516930 / 515778 / 515694 | 1 | 1.15 |  |
 | mg:5e58a6dd-e2f0-49bd-8377-9dd352bd2aac (carried, not re-swept) | PASS | 518400 / 518053 / 517330 | 518400 / 517897 / 517344 | 1 | 2.27 |  |
-| mg:614fbd3c-90b1-4e2b-b52d-e78876757b4b | WEAK | 75632 / 75638 / 75638 | 75634 / 75634 / 75634 | 1 | 5.25 | part of it looks different in the downloaded video (up to about 7% of the animation area differs from the preview). |
+| mg:614fbd3c-90b1-4e2b-b52d-e78876757b4b | PASS | 75632 / 75637 / 75639 | 75634 / 75634 / 75634 | 1 | 5.25 |  |
 | mg:61b838f2-a46c-4118-91e4-1c2d61e5b184 (carried, not re-swept) | PASS | 95239 / 86374 / 68366 | 96549 / 87662 / 69246 | 0.999 | 1.52 |  |
 | mg:62cceb8b-a33f-45b0-a5ff-2a2be3fe2107 (carried, not re-swept) | PASS | 54757 / 69708 / 69653 | 55076 / 69759 / 70048 | 1 | 3.98 |  |
 | mg:630caca9-93c5-459c-bae6-6c0bd0338124 | PASS | 518399 / 518346 / 518236 | 518400 / 518396 / 518285 | 1 | 4.22 |  |
@@ -175,13 +175,13 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | mg:6d784a29-b0d8-4228-8489-b0f75bf34c0e (carried, not re-swept) | PASS | 501482 / 496075 / 498419 | 500403 / 495922 / 479369 | 0.978 | 3.5 |  |
 | mg:6e2cda87-034d-4a76-8fd5-1f0bea0d6b00 (carried, not re-swept) | PASS | 518399 / 516333 / 518186 | 518400 / 516331 / 518187 | 1 | 0.94 |  |
 | mg:6f06cbe0-4bd3-4382-91cd-e8d6c01a155a (carried, not re-swept) | PASS | 233820 / 232972 / 232781 | 233820 / 233097 / 232839 | 1 | 1.53 |  |
-| mg:6fba5c4c-4003-41c3-b1ea-3482b1214293 | WEAK | 518400 / 517572 / 517481 | 518400 / 518253 / 518192 | 1 | 8.39 | part of it looks different in the downloaded video (up to about 10% of the animation area differs from the preview). |
+| mg:6fba5c4c-4003-41c3-b1ea-3482b1214293 | PASS | 518400 / 518339 / 518212 | 518400 / 518253 / 518193 | 1 | 8.39 |  |
 | mg:73711b77-044d-46c6-944b-007e145e9f81 (carried, not re-swept) | PASS | 518011 / 515705 / 515590 | 517943 / 515482 / 515955 | 1 | 2.04 |  |
 | mg:74444c9b-b846-496e-a5d9-e8e1c5887b95 (carried, not re-swept) | PASS | 514961 / 514751 / 518127 | 514822 / 514662 / 518228 | 1 | 1.07 |  |
-| mg:751adbfe-0a1d-4d9d-97d5-21d050c75442 | WEAK | 70158 / 92411 / 91236 | 68019 / 90833 / 89908 | 1 | 10.17 | part of it looks different in the downloaded video (up to about 10% of the animation area differs from the preview). |
+| mg:751adbfe-0a1d-4d9d-97d5-21d050c75442 | PASS | 67696 / 93493 / 92026 | 68019 / 90833 / 89908 | 1 | 10.17 |  |
 | mg:75dae426-6c04-4ffd-9de5-9a4c5959d87c (carried, not re-swept) | PASS | 518400 / 518264 / 517017 | 518400 / 518327 / 516382 | 1 | 7.11 |  |
 | mg:76002b44-e277-4db9-80ca-a5c9e0cb15f3 (carried, not re-swept) | PASS | 518374 / 471805 / 412491 | 518311 / 471836 / 518143 | 0.81 | 3.51 |  |
-| mg:77c25412-0768-4c6f-a56d-3d78b5481ff0 | WEAK | 513255 / 518400 / 518400 | 512826 / 518400 / 518400 | 0.995 | 7.74 | part of it looks different in the downloaded video (up to about 12% of the animation area differs from the preview). |
+| mg:77c25412-0768-4c6f-a56d-3d78b5481ff0 | PASS | 512568 / 518400 / 518400 | 512826 / 518400 / 518400 | 1 | 7.74 |  |
 | mg:798fa1a8-771d-4c97-b900-8a9004266304 (carried, not re-swept) | PASS | 518400 / 516689 / 516618 | 518400 / 516679 / 516592 | 1 | 0.85 |  |
 | mg:79b030e8-cd48-4065-8beb-4cd3644ab9fe (carried, not re-swept) | PASS | 429554 / 429551 / 429550 | 429210 / 429210 / 429210 | 1 | 0.79 |  |
 | mg:7c576ae9-ee31-4727-ad3b-b71891bc3e21 (carried, not re-swept) | PASS | 518400 / 518347 / 518151 | 518400 / 518326 / 518099 | 1 | 1.36 |  |
@@ -197,14 +197,14 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | mg:82876903-b57c-44dd-95cf-e5482749b399 (carried, not re-swept) | PASS | 518400 / 518249 / 518254 | 518400 / 518305 / 518230 | 1 | 2.61 |  |
 | mg:82a91144-3342-4599-8fc0-a0b02f5d3933 (carried, not re-swept) | PASS | 518400 / 518000 / 518237 | 518400 / 518400 / 518360 | 1 | 1.22 |  |
 | mg:82cf935e-d02a-496b-bad3-12a3876328a9 | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 2.32 |  |
-| mg:8303fddb-dba0-474b-a1cc-58f40728482b | PASS | 390133 / 384821 / 383813 | 390196 / 384769 / 382943 | 1 | 1.09 |  |
+| mg:8303fddb-dba0-474b-a1cc-58f40728482b | PASS | 390132 / 384824 / 384273 | 390196 / 384769 / 382943 | 1 | 1.09 |  |
 | mg:83a77388-8670-4df0-bd5e-b4e3b59c92ce (carried, not re-swept) | PASS | 430143 / 429816 / 429561 | 430144 / 429884 / 429695 | 1 | 0.55 |  |
 | mg:847102e7-ec7f-4c4c-ad8a-f015f5b31fc7 (carried, not re-swept) | PASS | 518400 / 518246 / 518193 | 518400 / 518400 / 518381 | 1 | 1.1 |  |
 | mg:847b9656-7989-42c6-ab6a-87a8efe0a20a (carried, not re-swept) | PASS | 518400 / 518388 / 518137 | 518400 / 518382 / 518068 | 1 | 0.77 |  |
 | mg:85d7e708-1806-4f49-9bf2-f6e078f54129 (carried, not re-swept) | PASS | 518400 / 518254 / 516542 | 518400 / 518400 / 515703 | 1 | 1.41 |  |
 | mg:86b95e5b-18d1-4074-9dbc-22229237a8ee (carried, not re-swept) | PASS | 518382 / 484861 / 485675 | 518398 / 470404 / 479701 | 0.982 | 2.55 |  |
 | mg:8744f05e-4976-4430-a14e-85a167301c14 (carried, not re-swept) | PASS | 18372 / 18187 / 18348 | 18392 / 18210 / 18273 | 1 | 6.7 |  |
-| mg:874f586e-280e-4ea1-b224-a2213ca3c25e | WEAK | 5572 / 7186 / 11224 | 2584 / 7039 / 11131 | 0.463 | 57.16 | the downloaded video shows a different amount of the animation than the preview. |
+| mg:874f586e-280e-4ea1-b224-a2213ca3c25e | PASS | 2581 / 7190 / 11228 | 2584 / 7039 / 11131 | 1 | 57.16 |  |
 | mg:8833541d-1d2a-4281-bec2-9139e3d9c6aa (carried, not re-swept) | PASS | 75548 / 74065 / 71433 | 70198 / 68886 / 66864 | 0.987 | 1.97 |  |
 | mg:893c85e4-940f-4cbc-b0fc-2db3a2f48392 (carried, not re-swept) | PASS | 518400 / 518114 / 517597 | 518400 / 517970 / 517576 | 1 | 1.75 |  |
 | mg:8963b40a-b5b0-4076-8831-e1e227a9a777 (carried, not re-swept) | PASS | 14298 / 14312 / 13911 | 14278 / 14289 / 13900 | 1 | 4.9 |  |
@@ -214,30 +214,30 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | mg:924424d1-3f6d-4693-819c-c0cfae1aaf11 (carried, not re-swept) | PASS | 409052 / 491097 / 517896 | 391332 / 489830 / 517528 | 0.922 | 4.39 |  |
 | mg:924f80bf-9391-405e-8307-7a9bd628e208 (carried, not re-swept) | PASS | 460800 / 460358 / 460088 | 460800 / 460504 / 460302 | 1 | 2.44 |  |
 | mg:97d3b441-1916-48bc-a11c-9af4ff6fb0be (carried, not re-swept) | PASS | 516232 / 515984 / 518108 | 516148 / 515929 / 518400 | 1 | 0.91 |  |
-| mg:988db173-b9f1-484e-bbed-9e33c238ff4a | WEAK | 11588 / 31201 / 33674 | 11290 / 30167 / 33169 | 1 | 21.52 | part of it looks different in the downloaded video (up to about 32% of the animation area differs from the preview). |
+| mg:988db173-b9f1-484e-bbed-9e33c238ff4a | PASS | 11292 / 30293 / 33176 | 11290 / 30167 / 33170 | 1 | 21.52 |  |
 | mg:99e8292a-f939-469e-82c8-3ff5334ae41b (carried, not re-swept) | PASS | 125280 / 156600 / 84215 | 124740 / 156324 / 84330 | 1 | 0.42 |  |
 | mg:9b186c75-5a70-429d-bcfb-a09805172ef9 (carried, not re-swept) | PASS | 517374 / 516521 / 516485 | 516569 / 516508 / 516482 | 1 | 1.14 |  |
-| mg:9be0ad20-a161-485b-854f-2695a8710123 | WEAK | 20253 / 20215 / 20164 | 20253 / 20187 / 20096 | 1 | 4.95 | part of it looks different in the downloaded video (up to about 4% of the animation area differs from the preview). |
+| mg:9be0ad20-a161-485b-854f-2695a8710123 | PASS | 20253 / 20203 / 20102 | 20253 / 20187 / 20096 | 1 | 4.95 |  |
 | mg:9c22e1ef-0735-46a9-9e63-c4f276aa6592 (carried, not re-swept) | PASS | 421317 / 444600 / 509491 | 409697 / 466664 / 511933 | 0.957 | 4.89 |  |
 | mg:9c9d88f8-9123-4a5a-8236-cbeca6925318 (carried, not re-swept) | PASS | 518400 / 516936 / 517040 | 518400 / 516936 / 516706 | 1 | 1.74 |  |
 | mg:9d11fc67-dc78-4d78-b797-f0d76c816858 (carried, not re-swept) | PASS | 473636 / 473525 / 473325 | 473624 / 473487 / 473372 | 1 | 0.83 |  |
 | mg:9e4ffbcc-ec05-4a3b-b54f-0ffe7f571efd (carried, not re-swept) | PASS | 518400 / 518400 / 423157 | 518400 / 518400 / 464009 | 0.929 | 1.29 |  |
 | mg:9e649199-8bda-434b-a208-862e88829668 | PASS | 518400 / 518090 / 516236 | 518400 / 518040 / 515278 | 1 | 1.79 |  |
 | mg:9f4d7811-0ee5-4b92-b8cb-35e980edf8ac | PASS | 416988 / 513218 / 515885 | 414149 / 512024 / 515441 | 1 | 1.83 |  |
-| mg:a2abdfc4-c794-4224-b89a-07c0f4009129 | WEAK | 518314 / 517655 / 517514 | 518400 / 517878 / 517601 | 1 | 6.8 | part of it looks different in the downloaded video (up to about 5% of the animation area differs from the preview). |
+| mg:a2abdfc4-c794-4224-b89a-07c0f4009129 | WEAK | 518320 / 517644 / 517509 | 518400 / 517878 / 517601 | 1 | 6.8 | export differs from the preview in 26029 px (5% of the drawn area) after blurring away anti-aliasing |
 | mg:a456f6df-9683-4ff9-b4be-d80208b92d16 (carried, not re-swept) | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 1.07 |  |
 | mg:a6e86e59-c544-4ee5-8c49-e8bfed68712b | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 3.24 |  |
-| mg:a73aa354-9e8c-459a-a94a-78b0547d9a67 | WEAK | 518400 / 455941 / 463332 | 518400 / 420092 / 434408 | 0.954 | 9.02 | part of it looks different in the downloaded video (up to about 6% of the animation area differs from the preview). |
+| mg:a73aa354-9e8c-459a-a94a-78b0547d9a67 | PASS | 518400 / 456050 / 463155 | 518400 / 420092 / 434425 | 0.952 | 9.02 |  |
 | mg:a75ac7ba-db04-4266-93b9-9ebd0614dc06 (carried, not re-swept) | PASS | 417602 / 326267 / 483966 | 380210 / 299795 / 484069 | 0.931 | 1.89 |  |
 | mg:a7b5e885-25ae-4970-9d5e-d451e9d8da7a (carried, not re-swept) | PASS | 518400 / 517150 / 517123 | 518400 / 517139 / 517123 | 1 | 0.88 |  |
 | mg:a8881761-23dc-4cb7-ac6e-11aa29aa6df7 (carried, not re-swept) | PASS | 182384 / 182081 / 179053 | 182400 / 182145 / 178173 | 1 | 1.75 |  |
-| mg:a9f9348f-eb15-4064-b5d8-f164dd82cb9b | WEAK | 518400 / 411641 / 402841 | 518400 / 461611 / 441863 | 0.91 | 11.29 | part of it looks different in the downloaded video (up to about 12% of the animation area differs from the preview). |
-| mg:aa69b6e7-ef97-4baf-8594-c614d4d12117 | WEAK | 15215 / 33179 / 55675 | 15058 / 32111 / 55403 | 0.988 | 11.93 | part of it looks different in the downloaded video (up to about 3% of the animation area differs from the preview). |
+| mg:a9f9348f-eb15-4064-b5d8-f164dd82cb9b | WEAK | 518400 / 415831 / 409620 | 518400 / 461611 / 441878 | 0.925 | 11.29 | export differs from the preview in 23988 px (5% of the drawn area) after blurring away anti-aliasing |
+| mg:aa69b6e7-ef97-4baf-8594-c614d4d12117 | WEAK | 15216 / 33187 / 55689 | 15058 / 32111 / 55403 | 0.988 | 11.93 | export differs from the preview in 1183 px (4% of the drawn area) after blurring away anti-aliasing |
 | mg:ab423e37-dbc8-4e05-944a-8f0a1895332e (carried, not re-swept) | PASS | 7618 / 13672 / 18998 | 7612 / 13660 / 18981 | 1 | 1.41 |  |
 | mg:afe39099-fba4-4b59-ad48-31a2bf55bc61 | PASS | 9060 / 10387 / 9812 | 8580 / 9722 / 9698 | 1 | 17.41 |  |
 | mg:b0e7ccf7-d84c-4baf-aca4-678d3ad4b11e (carried, not re-swept) | PASS | 211429 / 210541 / 210465 | 211450 / 210545 / 210457 | 1 | 1.25 |  |
 | mg:b18138db-db81-4e97-8eec-30e69ca071b3 (carried, not re-swept) | PASS | 518400 / 518173 / 515925 | 518400 / 518377 / 515780 | 1 | 1.17 |  |
-| mg:b30d07d4-30ba-4db6-8970-093b1cfcecf7 | WEAK | 5053 / 15273 / 23614 | 5349 / 16584 / 26218 | 1 | 51 | part of it looks different in the downloaded video (up to about 45% of the animation area differs from the preview). |
+| mg:b30d07d4-30ba-4db6-8970-093b1cfcecf7 | WEAK | 5053 / 15272 / 23615 | 5349 / 16584 / 26218 | 1 | 51 | export differs from the preview in 6003 px (45% of the drawn area) after blurring away anti-aliasing |
 | mg:b5cb1e75-4e94-4f37-b5c6-4c309320b2bd (carried, not re-swept) | PASS | 518400 / 518252 / 516390 | 518400 / 518268 / 518070 | 1 | 6.18 |  |
 | mg:b6ed6fcb-f11c-4209-8f45-9217ccb9d03c (carried, not re-swept) | PASS | 27687 / 26824 / 27468 | 27748 / 26749 / 27501 | 1 | 3.53 |  |
 | mg:b820ad1e-f2e5-4a49-93de-28add26db506 (carried, not re-swept) | PASS | 16144 / 16135 / 16090 | 16102 / 16071 / 16070 | 1 | 3.38 |  |
@@ -249,22 +249,22 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | mg:c430c730-8ff2-4a4b-86af-230563431c49 (carried, not re-swept) | PASS | 518400 / 517033 / 517011 | 518400 / 516990 / 516960 | 1 | 0.82 |  |
 | mg:c480c5c8-9812-49ab-a04b-1dfef0405aa8 (carried, not re-swept) | PASS | 168148 / 167929 / 166068 | 168174 / 165898 / 164945 | 1 | 2.63 |  |
 | mg:c63df7ef-fc63-491b-ae4b-30a34d88d8ae (carried, not re-swept) | PASS | 518400 / 516570 / 516532 | 518400 / 516569 / 516529 | 1 | 0.81 |  |
-| mg:c6508fa2-0507-45af-b0a4-9859f49fec0d | WEAK | 518273 / 437431 / 435479 | 518400 / 435914 / 432828 | 0.987 | 6.08 | part of it looks different in the downloaded video (up to about 4% of the animation area differs from the preview). |
+| mg:c6508fa2-0507-45af-b0a4-9859f49fec0d | WEAK | 518272 / 437417 / 435458 | 518400 / 435914 / 432831 | 0.987 | 6.08 | export differs from the preview in 18864 px (4% of the drawn area) after blurring away anti-aliasing |
 | mg:c70deeb4-4dbd-4b99-b755-ef391932da88 | PASS | 518400 / 517896 / 517760 | 518400 / 518035 / 517814 | 1 | 1.57 |  |
 | mg:c77f1306-07a0-400c-aa05-303538c87ea0 (carried, not re-swept) | PASS | 518400 / 518367 / 518015 | 518400 / 518367 / 518305 | 1 | 1.77 |  |
 | mg:c8675840-2115-4060-be44-0d6be2fc8827 | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 1.88 |  |
 | mg:c987c3d3-e85b-40cf-adca-44ca22b6215a (carried, not re-swept) | PASS | 19182 / 20187 / 20844 | 19156 / 20295 / 20828 | 1 | 6.28 |  |
-| mg:ca1b1b60-d036-4dfb-a02c-1b511a45a27f | PASS | 518400 / 518271 / 517220 | 518400 / 518244 / 517252 | 1 | 1.81 |  |
+| mg:ca1b1b60-d036-4dfb-a02c-1b511a45a27f | PASS | 518400 / 518273 / 517218 | 518400 / 518244 / 517252 | 1 | 1.81 |  |
 | mg:ca391141-ac35-4672-a2ab-90980ddae765 (carried, not re-swept) | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 1.13 |  |
 | mg:cc793049-2b5e-4e06-b952-9834524bb169 (carried, not re-swept) | PASS | 13309 / 17305 / 17535 | 12964 / 16746 / 17022 | 1 | 5.49 |  |
-| mg:ccbf5be2-d5a7-45f5-835a-016ad845cc33 | WEAK | 191542 / 190497 / 190531 | 191513 / 190937 / 190114 | 1 | 96.24 | part of it looks different in the downloaded video (up to about 47% of the animation area differs from the preview). |
+| mg:ccbf5be2-d5a7-45f5-835a-016ad845cc33 | PASS | 191542 / 190132 / 189963 | 191513 / 190937 / 190114 | 1 | 96.24 |  |
 | mg:ce7beafd-29bf-45cd-aa55-4e51346bfef6 (carried, not re-swept) | PASS | 367825 / 447273 / 516655 | 402300 / 486861 / 517999 | 0.916 | 5.34 |  |
 | mg:d03ead86-a81b-4638-98d3-2fae21c1715b (carried, not re-swept) | PASS | 518400 / 21866 / 492388 | 518400 / 18822 / 497910 | 0.989 | 10.3 |  |
 | mg:d2154a1c-35fa-4685-bbe6-e577adab14bb (carried, not re-swept) | PASS | 444186 / 465166 / 492855 | 391784 / 429329 / 483540 | 0.766 | 9.84 |  |
 | mg:d466a3cb-a87f-4bf1-9da2-a074d9c4ef6f (carried, not re-swept) | PASS | 17251 / 17283 / 14083 | 17247 / 17300 / 14143 | 1 | 5.03 |  |
 | mg:d490ac7f-2e06-469d-ab59-0584094ac5da (carried, not re-swept) | PASS | 18285 / 40821 / 40794 | 18079 / 40390 / 40390 | 1 | 6.52 |  |
 | mg:d82c1bd4-4654-4f92-809d-32eba00a88f0 (carried, not re-swept) | PASS | 518400 / 518292 / 518232 | 518400 / 518244 / 518183 | 1 | 0.22 |  |
-| mg:d8ed2e4b-8b7e-4b4d-8942-7ac0c4b7800a | WEAK | 518400 / 518400 / 518227 | 518400 / 518400 / 518071 | 1 | 5.34 | part of it looks different in the downloaded video (up to about 5% of the animation area differs from the preview). |
+| mg:d8ed2e4b-8b7e-4b4d-8942-7ac0c4b7800a | PASS | 518400 / 518400 / 518175 | 518400 / 518400 / 518074 | 1 | 5.34 |  |
 | mg:d9970c80-3703-4aa6-a4b1-882d7ce0e906 (carried, not re-swept) | PASS | 518400 / 518248 / 518186 | 518400 / 518295 / 518247 | 1 | 0.19 |  |
 | mg:dbbdb754-7b3f-49c9-afd6-c4fea2afeec3 (carried, not re-swept) | PASS | 18000 / 18000 / 18251 | 18000 / 18000 / 18268 | 1 | 6.31 |  |
 | mg:dcdf9f3a-2878-4788-af40-69007b040f8c (carried, not re-swept) | PASS | 518400 / 518360 / 518138 | 518400 / 518327 / 518139 | 1 | 0.97 |  |
@@ -291,8 +291,8 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | mg:fc1c2614-8907-4dd4-b0ea-0ef7f272a3e0 (carried, not re-swept) | PASS | 506520 / 516917 / 516705 | 506520 / 516563 / 513673 | 1 | 1.38 |  |
 | mg:kb-beige-grid | PASS | 499004 / 498961 / 495938 | 498676 / 498437 / 495135 | 1 | 4.41 |  |
 | mg:kb-chalkboard (carried, not re-swept) | PASS | 475495 / 21637 / 21758 | 498527 / 20909 / 20539 | 0.972 | 15.78 |  |
-| mg:kb-collage-split | PASS | 322230 / 322212 / 321712 | 322466 / 322402 / 321885 | 1 | 1.72 |  |
-| mg:kb-cream-window | WEAK | 316118 / 315427 / 315181 | 116453 / 116406 / 116209 | 0.324 | 139.15 | the downloaded video shows a different amount of the animation than the preview. |
+| mg:kb-collage-split | PASS | 322231 / 322209 / 321707 | 322466 / 322402 / 321885 | 1 | 1.72 |  |
+| mg:kb-cream-window | WEAK | 316071 / 315480 / 315176 | 116453 / 116406 / 116209 | 0.324 | 139.15 | preview and export disagree (coverage 0.324) |
 | mg:kb-kraft-corner (carried, not re-swept) | PASS | 518400 / 518400 / 518388 | 518400 / 518400 / 518400 | 1 | 4.19 |  |
 | mg:kb-latte-lines (carried, not re-swept) | PASS | 500259 / 500247 / 499910 | 499908 / 499787 / 499375 | 1 | 1.53 |  |
 | mg:kb-parchment (carried, not re-swept) | PASS | 497704 / 497690 / 497680 | 497236 / 497235 / 497228 | 1 | 4.16 |  |
@@ -316,30 +316,30 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | micro-transitions | PASS | 518400 / 518357 / 518334 | 518400 / 518307 / 518272 | 1 | 1.2 |  |
 | mk-background | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 0.94 |  |
 | mk-callout-highlight | PASS | 6581 / 6268 / 5668 | 6435 / 6178 / 5486 | 0.995 | 7.1 |  |
-| mk-placeholder-grid | WEAK | 334627 / 336999 / 336944 | 335938 / 337353 / 337349 | 1 | 10.11 | part of it looks different in the downloaded video (up to about 19% of the animation area differs from the preview). |
+| mk-placeholder-grid | WEAK | 334621 / 336999 / 336945 | 335938 / 337353 / 337349 | 1 | 10.11 | export differs from the preview in 63858 px (19% of the drawn area) after blurring away anti-aliasing |
 | mk-progress-stat | PASS | 4843 / 4957 / 5598 | 5141 / 5158 / 5530 | 0.699 | 15.15 |  |
 | multiplayer-cursors | PASS | 518295 / 518096 / 518160 | 501953 / 516511 / 510420 | 0.973 | 4.09 |  |
 | news-ticker | PASS | 83736 / 76282 / 80950 | 83886 / 76609 / 79644 | 0.997 | 4.18 |  |
 | notes-typing | PASS | 518400 / 517996 / 517752 | 518400 / 518130 / 517840 | 1 | 0.7 |  |
 | notification-cascade | PASS | 163727 / 161917 / 162058 | 163653 / 161792 / 161883 | 1 | 1.76 |  |
-| number-pop-in | PASS | 518400 / 518335 / 518327 | 518400 / 518361 / 518319 | 1 | 1.19 |  |
+| number-pop-in | PASS | 518400 / 518335 / 518328 | 518400 / 518361 / 518319 | 1 | 1.19 |  |
 | nyt-graph | PASS | 518400 / 516521 / 516396 | 518400 / 518400 / 516473 | 1 | 2.25 |  |
 | oscilloscope-trace | PASS | 516633 / 514545 / 515429 | 515366 / 514188 / 515973 | 1 | 1.15 |  |
-| oversized-cursor | WEAK | 4172 / 5052 / 5164 | 1662 / 1638 / 5030 | 0.335 | 105.31 | the downloaded video shows a different amount of the animation than the preview. |
+| oversized-cursor | WEAK | 4172 / 5052 / 5163 | 1662 / 4991 / 5030 | 0.407 | 82.39 | preview and export disagree (coverage 0.407) |
 | page-slide | PASS | 44627 / 44645 / 44639 | 44619 / 44619 / 44623 | 1 | 2.8 |  |
 | panel-reveal | PASS | 518400 / 518323 / 518301 | 518400 / 518329 / 518313 | 1 | 1.13 |  |
 | per-word-crossfade | PASS | 518400 / 518199 / 518128 | 518400 / 518213 / 518136 | 1 | 0.97 |  |
-| perspective-marquee | WEAK | 518400 / 517096 / 516773 | 518400 / 517411 / 517224 | 1 | 9.03 | part of it looks different in the downloaded video (up to about 5% of the animation area differs from the preview). |
+| perspective-marquee | WEAK | 518400 / 517108 / 516779 | 518400 / 517411 / 517224 | 1 | 9.03 | export differs from the preview in 26012 px (5% of the drawn area) after blurring away anti-aliasing |
 | product-promo | PASS | 518390 / 518400 / 518400 | 518378 / 518218 / 518400 | 1 | 1.35 |  |
 | push-in | PASS | 481459 / 216846 / 285146 | 480107 / 289833 / 321503 | 0.752 | 7.93 |  |
 | rack-focus | PASS | 514357 / 507198 / 508532 | 513372 / 507207 / 510973 | 1 | 2.33 |  |
 | reddit-post | PASS | 99693 / 99389 / 102333 | 100331 / 100393 / 102680 | 1 | 2.22 |  |
-| rgb-glitch-text | WEAK | 2372 / 2367 / 2363 | 2152 / 2106 / 2108 | 1 | 71.2 | part of it looks different in the downloaded video (up to about 86% of the animation area differs from the preview). |
+| rgb-glitch-text | WEAK | 2372 / 2367 / 2363 | 2152 / 2106 / 2108 | 1 | 71.2 | export differs from the preview in 2387 px (86% of the drawn area) after blurring away anti-aliasing |
 | ridged-burn | PASS | 518400 / 517964 / 517789 | 518400 / 517992 / 517838 | 1 | 2.97 |  |
 | ripple-waves | PASS | 518400 / 517973 / 517664 | 518400 / 518400 / 516960 | 1 | 1.75 |  |
 | rui:ai-generation-canvas (carried, not re-swept) | PASS | 445773 / 517866 / 516056 | 452828 / 518111 / 516540 | 0.989 | 3.01 |  |
 | rui:animated-bar-chart (carried, not re-swept) | PASS | 518330 / 517929 / 517782 | 518310 / 518005 / 517928 | 1 | 1.21 |  |
-| rui:animated-noise-grain | WEAK | 2451 / 2450 / 2461 | 333181 / 300468 / 219072 | 0.008 | 16.97 | the downloaded video shows a different amount of the animation than the preview. |
+| rui:animated-noise-grain | PASS | 417427 / 308278 / 206379 | 333181 / 300468 / 219073 | 0.679 | 16.97 |  |
 | rui:arrow-annotate (carried, not re-swept) | PASS | 186 / 434 / 505 | 179 / 387 / 465 | 1 | 14.9 |  |
 | rui:audio-scrubber (carried, not re-swept) | PASS | 6968 / 7084 / 7201 | 6380 / 6410 / 6382 | 1 | 11.04 |  |
 | rui:aurora-bg (carried, not re-swept) | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 4.34 |  |
@@ -363,7 +363,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | rui:changelog-entry | PASS | 518289 / 516991 / 516661 | 518372 / 517106 / 516838 | 1 | 1.72 |  |
 | rui:chat-gpt (carried, not re-swept) | PASS | 518400 / 518141 / 517952 | 518400 / 518169 / 518052 | 1 | 1.09 |  |
 | rui:chat-to-preview (carried, not re-swept) | PASS | 518384 / 518103 / 516618 | 518397 / 518187 / 516662 | 1 | 1.33 |  |
-| rui:chromatic-aberration-wipe | WEAK | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 57.49 | part of it looks different in the downloaded video (up to about 99% of the animation area differs from the preview). |
+| rui:chromatic-aberration-wipe | WEAK | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 57.49 | export differs from the preview in 512218 px (99% of the drawn area) after blurring away anti-aliasing |
 | rui:claude-chat (carried, not re-swept) | PASS | 518400 / 518336 / 518213 | 518400 / 518325 / 518232 | 1 | 1.13 |  |
 | rui:claude-code (carried, not re-swept) | PASS | 518400 / 493677 / 491684 | 518400 / 493560 / 488730 | 1 | 1.92 |  |
 | rui:code-accordion (carried, not re-swept) | PASS | 518346 / 517431 / 517439 | 518326 / 517514 / 517664 | 1 | 3.03 |  |
@@ -373,33 +373,33 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | rui:commit-graph (carried, not re-swept) | PASS | 518381 / 517870 / 517621 | 518359 / 517887 / 517568 | 1 | 1.38 |  |
 | rui:comparison-bars (carried, not re-swept) | PASS | 7963 / 13848 / 13846 | 8243 / 14126 / 14115 | 1 | 4.55 |  |
 | rui:comparison-table (carried, not re-swept) | PASS | 518387 / 517948 / 517752 | 518400 / 517923 / 517860 | 1 | 1.35 |  |
-| rui:confetti-burst | WEAK | 1131 / 0 / 0 | 1222 / 0 / 0 | 0.941 | 52.9 | part of it looks different in the downloaded video (up to about 42% of the animation area differs from the preview). |
+| rui:confetti-burst | PASS | 1252 / 0 / 0 | 1222 / 0 / 0 | 1 | 52.9 |  |
 | rui:connector-lines (carried, not re-swept) | PASS | 259 / 342 / 333 | 209 / 291 / 287 | 1 | 24.05 |  |
 | rui:countdown-timer (carried, not re-swept) | PASS | 518392 / 518281 / 518234 | 518398 / 518277 / 518267 | 1 | 1.24 |  |
-| rui:counter | WEAK | 9757 / 8441 / 10294 | 10347 / 9115 / 10435 | 0.93 | 54.85 | part of it looks different in the downloaded video (up to about 47% of the animation area differs from the preview). |
-| rui:cursor-path | WEAK | 313 / 382 / 477 | 339 / 416 / 542 | 0 | 83.62 | the downloaded video shows a different amount of the animation than the preview. |
+| rui:counter | WEAK | 9757 / 8441 / 10290 | 10347 / 9115 / 10435 | 0.93 | 54.85 | export differs from the preview in 4776 px (47% of the drawn area) after blurring away anti-aliasing |
+| rui:cursor-path | PASS | 341 / 437 / 543 | 339 / 416 / 542 | 1 | 83.62 |  |
 | rui:dashboard-populate (carried, not re-swept) | PASS | 518400 / 517758 / 517598 | 518400 / 518017 / 517747 | 1 | 3.07 |  |
 | rui:dashed-path-travel (carried, not re-swept) | PASS | 282 / 324 / 350 | 284 / 321 / 343 | 1 | 9.82 |  |
 | rui:data-flow-pipes (carried, not re-swept) | PASS | 518165 / 517062 / 516504 | 518036 / 517375 / 518164 | 1 | 2.17 |  |
 | rui:data-story (carried, not re-swept) | PASS | 518360 / 517421 / 518399 | 518400 / 517846 / 518400 | 1 | 3.3 |  |
 | rui:depth-of-field-blur (carried, not re-swept) | PASS | 518399 / 517231 / 516288 | 518400 / 517076 / 515947 | 1 | 1.43 |  |
 | rui:directional-wipe (carried, not re-swept) | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 1.38 |  |
-| rui:donut-chart | WEAK | 13565 / 14233 / 14226 | 13395 / 14043 / 14005 | 1 | 15.04 | part of it looks different in the downloaded video (up to about 7% of the animation area differs from the preview). |
+| rui:donut-chart | WEAK | 13563 / 14235 / 14223 | 13395 / 14043 / 14005 | 1 | 15.04 | export differs from the preview in 973 px (7% of the drawn area) after blurring away anti-aliasing |
 | rui:drag-drop-flow (carried, not re-swept) | PASS | 518336 / 517271 / 516611 | 518380 / 517375 / 517207 | 1 | 3.7 |  |
 | rui:dynamic-grid (carried, not re-swept) | PASS | 518400 / 518400 / 517411 | 518400 / 518400 / 518400 | 0.999 | 1.56 |  |
 | rui:ecosystem-orbit (carried, not re-swept) | PASS | 512923 / 512737 / 517310 | 512600 / 512616 / 516990 | 1 | 3.26 |  |
 | rui:end-card (carried, not re-swept) | PASS | 518396 / 518136 / 517965 | 518400 / 518249 / 518070 | 1 | 3.9 |  |
-| rui:fade-in | PASS | 4520 / 4504 / 4502 | 4451 / 4454 / 4447 | 1 | 13.84 |  |
+| rui:fade-in | PASS | 4520 / 4507 / 4500 | 4451 / 4454 / 4447 | 1 | 13.84 |  |
 | rui:fade-out (carried, not re-swept) | PASS | 3815 / 3806 / 3805 | 3802 / 3802 / 3780 | 1 | 17.39 |  |
 | rui:faq-accordion (carried, not re-swept) | PASS | 518370 / 517638 / 517660 | 518394 / 517746 / 517603 | 1 | 1.27 |  |
 | rui:feature-list (carried, not re-swept) | PASS | 518394 / 517966 / 517719 | 518400 / 518136 / 517883 | 1 | 3.73 |  |
 | rui:file-tree-reveal (carried, not re-swept) | PASS | 518340 / 518106 / 517923 | 518361 / 518161 / 518023 | 1 | 1.17 |  |
 | rui:follow-through (carried, not re-swept) | PASS | 1334 / 391 / 211 | 1378 / 407 / 217 | 1 | 9.4 |  |
 | rui:form-fill-sequence (carried, not re-swept) | PASS | 518365 / 516197 / 515153 | 518387 / 516294 / 515207 | 1 | 1.46 |  |
-| rui:frosted-glass-wipe | WEAK | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 10.74 | part of it looks different in the downloaded video (up to about 8% of the animation area differs from the preview). |
+| rui:frosted-glass-wipe | WEAK | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 10.74 | export differs from the preview in 38954 px (8% of the drawn area) after blurring away anti-aliasing |
 | rui:funnel-chart | PASS | 16307 / 17714 / 17697 | 16216 / 17602 / 17587 | 1 | 3.79 |  |
 | rui:gantt-timeline (carried, not re-swept) | PASS | 2975 / 2983 / 2989 | 3032 / 3051 / 3045 | 1 | 14.21 |  |
-| rui:gauge-dial | WEAK | 6561 / 6703 / 6675 | 6460 / 6583 / 6572 | 0.999 | 10.24 | part of it looks different in the downloaded video (up to about 4% of the animation area differs from the preview). |
+| rui:gauge-dial | WEAK | 6559 / 6698 / 6679 | 6460 / 6583 / 6572 | 0.999 | 10.24 | export differs from the preview in 296 px (4% of the drawn area) after blurring away anti-aliasing |
 | rui:globe-arc (carried, not re-swept) | PASS | 19827 / 17268 / 19104 | 19348 / 16987 / 19143 | 1 | 1.41 |  |
 | rui:glow-pulse (carried, not re-swept) | PASS | 6313 / 9294 / 6102 | 6318 / 9479 / 6092 | 1 | 4.55 |  |
 | rui:handwriting-text (carried, not re-swept) | PASS | 2685 / 5448 / 7217 | 2625 / 5365 / 7055 | 1 | 9.85 |  |
@@ -416,7 +416,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | rui:light-sweep-text (carried, not re-swept) | PASS | 9454 / 9276 / 9241 | 9336 / 9211 / 9178 | 1 | 5.53 |  |
 | rui:light-tunnel-bg (carried, not re-swept) | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 0.96 |  |
 | rui:line-chart-draw (carried, not re-swept) | PASS | 46376 / 48553 / 45978 | 45443 / 50093 / 48289 | 1 | 4.1 |  |
-| rui:liquid-text-morph | WEAK | 8369 / 8717 / 8998 | 5008 / 8109 / 8179 | 0.746 | 46.16 | part of it looks different in the downloaded video (up to about 59% of the animation area differs from the preview). |
+| rui:liquid-text-morph | WEAK | 8370 / 8718 / 8996 | 5008 / 8109 / 8179 | 0.746 | 46.16 | export differs from the preview in 5003 px (59% of the drawn area) after blurring away anti-aliasing |
 | rui:live-code-split (carried, not re-swept) | PASS | 518382 / 517782 / 517186 | 518386 / 517891 / 517524 | 1 | 2.49 |  |
 | rui:logo-reveal (carried, not re-swept) | PASS | 518400 / 518277 / 517663 | 518400 / 518219 / 518042 | 1 | 2.35 |  |
 | rui:logo-wall | PASS | 518390 / 517458 / 517832 | 518400 / 517520 / 517344 | 1 | 1.39 |  |
@@ -427,16 +427,16 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | rui:mesh-gradient-bg (carried, not re-swept) | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 0.77 |  |
 | rui:metric-ticker (carried, not re-swept) | PASS | 517421 / 515380 / 517064 | 517423 / 515449 / 516977 | 1 | 3.14 |  |
 | rui:motion-trail (carried, not re-swept) | PASS | 6564 / 6566 / 6580 | 6520 / 6511 / 6623 | 1 | 15.47 |  |
-| rui:multi-device-lineup | WEAK | 32550 / 35339 / 36223 | 32194 / 35308 / 36091 | 1 | 6.82 | part of it looks different in the downloaded video (up to about 3% of the animation area differs from the preview). |
+| rui:multi-device-lineup | PASS | 32614 / 35365 / 36275 | 32194 / 35308 / 36095 | 1 | 6.82 |  |
 | rui:neon-flicker-text (carried, not re-swept) | PASS | 33239 / 32163 / 32538 | 32979 / 31947 / 32250 | 1 | 2.82 |  |
 | rui:news-ticker-bar (carried, not re-swept) | PASS | 76468 / 78839 / 81539 | 76428 / 78888 / 80731 | 1 | 3.42 |  |
 | rui:notification-stack (carried, not re-swept) | PASS | 29812 / 54089 / 55156 | 29572 / 53344 / 54850 | 1 | 2.34 |  |
 | rui:opencode (carried, not re-swept) | PASS | 518384 / 518072 / 517711 | 518381 / 517829 / 517337 | 1 | 0.49 |  |
-| rui:orbit-motion | WEAK | 3659 / 3634 / 3644 | 3473 / 3494 / 3419 | 1 | 25.89 | part of it looks different in the downloaded video (up to about 13% of the animation area differs from the preview). |
+| rui:orbit-motion | PASS | 3599 / 3573 / 3592 | 3473 / 3494 / 3419 | 1 | 25.89 |  |
 | rui:org-chart-build (carried, not re-swept) | PASS | 518236 / 516726 / 516642 | 518399 / 516970 / 517247 | 1 | 1.36 |  |
 | rui:parallax-layers (carried, not re-swept) | PASS | 518400 / 517832 / 517686 | 518400 / 517617 / 517356 | 1 | 1.22 |  |
 | rui:path-draw (carried, not re-swept) | PASS | 1046 / 1128 / 1087 | 1185 / 1275 / 1252 | 1 | 10.67 |  |
-| rui:perspective-marquee | WEAK | 518400 / 517479 / 517459 | 518400 / 517576 / 517392 | 1 | 4.84 | part of it looks different in the downloaded video (up to about 4% of the animation area differs from the preview). |
+| rui:perspective-marquee | WEAK | 518400 / 517476 / 517347 | 518400 / 517576 / 517392 | 1 | 4.84 | export differs from the preview in 20892 px (4% of the drawn area) after blurring away anti-aliasing |
 | rui:pie-slice-reveal (carried, not re-swept) | PASS | 18650 / 24988 / 25108 | 18523 / 24798 / 24960 | 1 | 2.7 |  |
 | rui:poll-overlay (carried, not re-swept) | PASS | 198389 / 197958 / 197218 | 198389 / 198570 / 196648 | 1 | 2.19 |  |
 | rui:pricing-card (carried, not re-swept) | PASS | 518390 / 517793 / 517534 | 518400 / 517935 / 517617 | 1 | 2.28 |  |
@@ -459,7 +459,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | rui:skew-in (carried, not re-swept) | PASS | 33258 / 33304 / 33277 | 33092 / 33320 / 33253 | 1 | 1.81 |  |
 | rui:slide-left (carried, not re-swept) | PASS | 7690 / 7690 / 7684 | 7686 / 7689 / 7680 | 1 | 16.61 |  |
 | rui:slide-up (carried, not re-swept) | PASS | 6684 / 6682 / 6678 | 6685 / 6685 / 6683 | 1 | 2.87 |  |
-| rui:slit-scan | WEAK | 4329 / 4444 / 4492 | 4271 / 4277 / 4314 | 1 | 27.03 | part of it looks different in the downloaded video (up to about 3% of the animation area differs from the preview). |
+| rui:slit-scan | PASS | 4254 / 4321 / 4433 | 4271 / 4277 / 4314 | 1 | 27.03 |  |
 | rui:slot-roll (carried, not re-swept) | PASS | 6315 / 6831 / 6827 | 6302 / 6822 / 6815 | 1 | 4.16 |  |
 | rui:sparkline-row (carried, not re-swept) | PASS | 2769 / 2971 / 2997 | 2732 / 2946 / 2943 | 1 | 18.33 |  |
 | rui:spatial-push (carried, not re-swept) | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 1.38 |  |
@@ -483,15 +483,15 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | rui:title-card (carried, not re-swept) | PASS | 518397 / 518168 / 518225 | 518400 / 518295 / 518053 | 1 | 4.5 |  |
 | rui:topographic-lines-bg (carried, not re-swept) | PASS | 518400 / 515489 / 510557 | 518400 / 518400 / 518400 | 1 | 2.91 |  |
 | rui:tracking-in | PASS | 11462 / 11611 / 11609 | 11366 / 11533 / 11512 | 1 | 12.46 |  |
-| rui:transcript-scroll | WEAK | 2189 / 2165 / 1812 | 2491 / 2477 / 2590 | 0.799 | 60.67 | part of it looks different in the downloaded video (up to about 77% of the animation area differs from the preview). |
-| rui:transition-blinds | WEAK | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 65.69 | part of it looks different in the downloaded video (up to about 50% of the animation area differs from the preview). |
+| rui:transcript-scroll | WEAK | 2190 / 2165 / 1811 | 2491 / 2477 / 2590 | 0.799 | 60.67 | export differs from the preview in 2064 px (77% of the drawn area) after blurring away anti-aliasing |
+| rui:transition-blinds | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 65.69 |  |
 | rui:transition-card-flip (carried, not re-swept) | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 1.38 |  |
 | rui:transition-circle-reveal (carried, not re-swept) | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 1.38 |  |
 | rui:transition-clock-wipe | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 1.38 |  |
 | rui:transition-fade (carried, not re-swept) | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 1.38 |  |
 | rui:transition-light-leak (carried, not re-swept) | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 1.38 |  |
 | rui:transition-liquid-warp (carried, not re-swept) | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 3.24 |  |
-| rui:transition-morph-shape | WEAK | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 52.16 | part of it looks different in the downloaded video (up to about 35% of the animation area differs from the preview). |
+| rui:transition-morph-shape | WEAK | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 52.16 | export differs from the preview in 182709 px (35% of the drawn area) after blurring away anti-aliasing |
 | rui:transition-slide | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 1.38 |  |
 | rui:transition-whip-pan (carried, not re-swept) | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 1.38 |  |
 | rui:transition-wipe (carried, not re-swept) | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 1.38 |  |
@@ -511,7 +511,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | slot-machine-roll | PASS | 518400 / 518366 / 518354 | 518400 / 518364 / 518343 | 1 | 1.07 |  |
 | snow | PASS | 2298 / 2220 / 2209 | 2399 / 2347 / 2241 | 0.993 | 5.32 |  |
 | social-proof-card | PASS | 518043 / 509975 / 509258 | 517926 / 510373 / 509737 | 1 | 1.2 |  |
-| spain-map | PASS | 276410 / 278854 / 512190 | 237355 / 265747 / 508550 | 0.954 | 0.8 |  |
+| spain-map | PASS | 276474 / 278925 / 512192 | 237355 / 265747 / 508479 | 0.954 | 0.8 |  |
 | spiral-galaxy | PASS | 518400 / 515118 / 511028 | 518400 / 518012 / 511929 | 1 | 1.92 |  |
 | spring-pop | PASS | 478752 / 507624 / 518400 | 477217 / 505137 / 518400 | 0.998 | 0.75 |  |
 | stagger-lattice | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 2.24 |  |
@@ -519,28 +519,28 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | starfield | PASS | 277 / 256 / 229 | 337 / 290 / 266 | 0.974 | 10.94 |  |
 | sticky-mock-swap | PASS | 453827 / 444110 / 451841 | 450942 / 445710 / 451727 | 1 | 2.33 |  |
 | stop-motion-cadence | PASS | 518400 / 518385 / 514603 | 518400 / 518400 / 514743 | 1 | 4.55 |  |
-| svg-line-draw-loader | PASS | 518400 / 518298 / 518245 | 518400 / 518308 / 518259 | 1 | 0.65 |  |
+| svg-line-draw-loader | PASS | 518400 / 518298 / 518247 | 518400 / 518308 / 518261 | 1 | 0.65 |  |
 | swirl-vortex | PASS | 12883 / 502707 / 518400 | 17422 / 518400 / 518400 | 0.748 | 6.46 |  |
 | tabs-slide-indicator | PASS | 518400 / 518246 / 518182 | 518400 / 518367 / 518343 | 1 | 1.27 |  |
 | text-shimmer | PASS | 13793 / 13781 / 13769 | 13807 / 13807 / 13795 | 1 | 3.29 |  |
 | text-state-swap | PASS | 518400 / 518330 / 518316 | 518400 / 518288 / 518242 | 1 | 0.49 |  |
 | thermal-distortion | PASS | 518400 / 518400 / 518399 | 518400 / 518400 / 518400 | 1 | 1.82 |  |
-| thread-message-stack | WEAK | 518400 / 518233 / 518035 | 496994 / 495163 / 486161 | 0.958 | 18.81 | part of it looks different in the downloaded video (up to about 19% of the animation area differs from the preview). |
+| thread-message-stack | PASS | 496991 / 495199 / 486942 | 496943 / 495112 / 486284 | 1 | 1.97 |  |
 | tiktok-follow | PASS | 9457 / 8508 / 8139 | 9446 / 8131 / 8207 | 1 | 5.21 |  |
-| tilt-card | WEAK | 26680 / 17246 / 23251 | 27121 / 25389 / 24814 | 0.777 | 16.28 | part of it looks different in the downloaded video (up to about 8% of the animation area differs from the preview). |
+| tilt-card | WEAK | 26680 / 17246 / 23253 | 27121 / 25389 / 23260 | 0.777 | 16.28 | export differs from the preview in 2134 px (8% of the drawn area) after blurring away anti-aliasing |
 | top-down-letters | PASS | 518400 / 518111 / 518056 | 518400 / 518174 / 518088 | 1 | 3.04 |  |
 | tpl:free:bar-chart-anim (carried, not re-swept) | PASS | 518227 / 518134 / 518183 | 518271 / 518127 / 518275 | 1 | 0.3 |  |
 | tpl:free:bounce-in-headline (carried, not re-swept) | PASS | 518400 / 518247 / 518229 | 518400 / 518400 / 518280 | 1 | 0.5 |  |
 | tpl:free:brush-stroke-reveal (carried, not re-swept) | PASS | 518400 / 518283 / 518151 | 518400 / 518289 / 518163 | 1 | 0.53 |  |
 | tpl:free:camera-shake (carried, not re-swept) | PASS | 518397 / 517773 / 518180 | 518400 / 518354 / 518315 | 1 | 1.58 |  |
-| tpl:free:card-flip-transition | WEAK | 518399 / 288136 / 215439 | 518400 / 252749 / 518240 | 0.461 | 103.18 | the downloaded video shows a different amount of the animation than the preview. |
+| tpl:free:card-flip-transition | WEAK | 518369 / 282725 / 493866 | 518400 / 252749 / 518240 | 0.739 | 103.18 | export differs from the preview in 507425 px (98% of the drawn area) after blurring away anti-aliasing |
 | tpl:free:chapter-title (carried, not re-swept) | PASS | 518400 / 517735 / 517890 | 518400 / 517801 / 518092 | 1 | 0.77 |  |
 | tpl:free:character-jumping (carried, not re-swept) | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 0.77 |  |
-| tpl:free:community-chat | WEAK | 505789 / 155661 / 501611 | 504017 / 152203 / 500660 | 0.951 | 9.39 | part of it looks different in the downloaded video (up to about 7% of the animation area differs from the preview). |
+| tpl:free:community-chat | WEAK | 505801 / 155797 / 501648 | 504017 / 152203 / 500660 | 0.951 | 9.39 | export differs from the preview in 17374 px (7% of the drawn area) after blurring away anti-aliasing |
 | tpl:free:end-card (carried, not re-swept) | PASS | 9181 / 513033 / 515929 | 8098 / 513961 / 515809 | 0.916 | 4.25 |  |
 | tpl:free:eye-reveal (carried, not re-swept) | PASS | 512966 / 513309 / 505292 | 513081 / 513421 / 505337 | 1 | 0.19 |  |
 | tpl:free:fireworks-burst (carried, not re-swept) | PASS | 518328 / 517915 / 517624 | 518318 / 517996 / 517922 | 1 | 0.24 |  |
-| tpl:free:flip-page-transition | WEAK | 518400 / 518400 / 512535 | 518400 / 518400 / 476479 | 0.935 | 49.82 | part of it looks different in the downloaded video (up to about 30% of the animation area differs from the preview). |
+| tpl:free:flip-page-transition | WEAK | 518400 / 518400 / 512525 | 518400 / 518400 / 476344 | 0.934 | 49.82 | export differs from the preview in 154815 px (30% of the drawn area) after blurring away anti-aliasing |
 | tpl:free:four-tone-mono-titler (carried, not re-swept) | PASS | 518396 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 1.04 |  |
 | tpl:free:glitch-text (carried, not re-swept) | PASS | 518174 / 518344 / 518176 | 518192 / 518348 / 518397 | 1 | 3.55 |  |
 | tpl:free:gradient-text-sweep (carried, not re-swept) | PASS | 515350 / 512034 / 514348 | 506558 / 512204 / 518396 | 0.999 | 3.42 |  |
@@ -554,7 +554,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | tpl:free:logo-split-reveal (carried, not re-swept) | PASS | 518340 / 517930 / 517962 | 518288 / 517970 / 518038 | 1 | 0.49 |  |
 | tpl:free:logo-stroke-draw (carried, not re-swept) | PASS | 518400 / 518400 / 518303 | 518400 / 518400 / 518304 | 1 | 2.08 |  |
 | tpl:free:loop-grid-wave (carried, not re-swept) | PASS | 511247 / 508044 / 510830 | 510520 / 507983 / 510520 | 1 | 1.05 |  |
-| tpl:free:lower-third-glass-card | WEAK | 348238 / 494144 / 508421 | 39820 / 476029 / 509983 | 0.118 | 1.15 | the downloaded video shows a different amount of the animation than the preview. |
+| tpl:free:lower-third-glass-card | WEAK | 348292 / 494102 / 508158 | 39820 / 476029 / 509785 | 0.117 | 1.15 | preview and export disagree (coverage 0.117) |
 | tpl:free:neon-sign (carried, not re-swept) | PASS | 518400 / 518025 / 513111 | 518400 / 518109 / 512694 | 1 | 0.22 |  |
 | tpl:free:parallax-pan (carried, not re-swept) | PASS | 413046 / 410250 / 326119 | 412257 / 410294 / 328270 | 0.999 | 1.42 |  |
 | tpl:free:particle-snow (carried, not re-swept) | PASS | 148298 / 293387 / 517837 | 131506 / 261618 / 517947 | 0.953 | 1.81 |  |
@@ -582,7 +582,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | tpl:rve:animated-text (carried, not re-swept) | PASS | 1351 / 2685 / 3542 | 1367 / 2675 / 3524 | 1 | 16.37 |  |
 | tpl:rve:area-chart (carried, not re-swept) | PASS | 446598 / 363811 / 516180 | 435471 / 330030 / 514852 | 0.934 | 1.52 |  |
 | tpl:rve:bounce-text (carried, not re-swept) | PASS | 41763 / 41792 / 41810 | 41743 / 41741 / 41742 | 1 | 2.6 |  |
-| tpl:rve:bubble-pop-text | PASS | 10944 / 11440 / 11429 | 10921 / 11349 / 11256 | 1 | 5.66 |  |
+| tpl:rve:bubble-pop-text | PASS | 10953 / 11446 / 11412 | 10921 / 11349 / 11256 | 1 | 5.66 |  |
 | tpl:rve:card-flip (carried, not re-swept) | PASS | 30252 / 30298 / 30299 | 29929 / 29928 / 29928 | 1 | 1.51 |  |
 | tpl:rve:chart-animation (carried, not re-swept) | PASS | 449120 / 377276 / 516855 | 438253 / 344525 / 515530 | 0.937 | 1.74 |  |
 | tpl:rve:cinematic-title-intro (carried, not re-swept) | PASS | 518392 / 518025 / 518154 | 518378 / 517987 / 518164 | 1 | 1.01 |  |
@@ -596,7 +596,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | tpl:rve:donut-chart (carried, not re-swept) | PASS | 449196 / 367294 / 517219 | 436750 / 330260 / 515895 | 0.931 | 1.78 |  |
 | tpl:rve:fade-through-black (carried, not re-swept) | PASS | 517694 / 518400 / 518286 | 517478 / 518400 / 518254 | 1 | 0.67 |  |
 | tpl:rve:film-burn (carried, not re-swept) | PASS | 517792 / 489615 / 427628 | 517252 / 488315 / 389530 | 0.962 | 1.82 |  |
-| tpl:rve:floating-bubble-text | WEAK | 13537 / 13540 / 13544 | 13531 / 13534 / 13531 | 1 | 63.56 | part of it looks different in the downloaded video (up to about 91% of the animation area differs from the preview). |
+| tpl:rve:floating-bubble-text | PASS | 13528 / 13530 / 13540 | 13531 / 13534 / 13531 | 1 | 63.56 |  |
 | tpl:rve:gallery-grid (carried, not re-swept) | PASS | 518388 / 518384 / 518395 | 518392 / 518382 / 518400 | 1 | 0.82 |  |
 | tpl:rve:geometric-patterns (carried, not re-swept) | PASS | 259857 / 247290 / 480065 | 238773 / 251843 / 486048 | 0.988 | 0.62 |  |
 | tpl:rve:gradient-shift (carried, not re-swept) | PASS | 174849 / 416566 / 518400 | 323652 / 399023 / 518400 | 0.713 | 0.98 |  |
@@ -652,7 +652,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | transitions-destruction | PASS | 518175 / 517952 / 517987 | 518192 / 518098 / 518057 | 1 | 0.94 |  |
 | transitions-dissolve | PASS | 518186 / 517971 / 517977 | 518222 / 518109 / 518052 | 1 | 0.91 |  |
 | transitions-distortion | PASS | 518371 / 517965 / 517924 | 518395 / 517958 / 517972 | 1 | 0.57 |  |
-| transitions-grid | PASS | 518372 / 518100 / 518067 | 518395 / 518147 / 518119 | 1 | 0.51 |  |
+| transitions-grid | PASS | 518371 / 518099 / 518066 | 518395 / 518147 / 518121 | 1 | 0.51 |  |
 | transitions-light | PASS | 97296 / 349186 / 518109 | 75634 / 311646 / 517606 | 0.954 | 1.57 |  |
 | transitions-mechanical | PASS | 518146 / 517956 / 518008 | 518191 / 518087 / 518060 | 1 | 0.94 |  |
 | transitions-other | PASS | 518220 / 518018 / 518069 | 518282 / 518168 / 518128 | 1 | 0.88 |  |
@@ -676,5 +676,5 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | yt-lcd-background | PASS | 518400 / 518400 / 518400 | 518400 / 517501 / 517595 | 1 | 12.52 |  |
 | yt-logo-intro | PASS | 518400 / 518317 / 518324 | 518400 / 518278 / 518234 | 1 | 0.67 |  |
 | yt-lower-third | PASS | 21562 / 21494 / 21449 | 21569 / 21500 / 21474 | 1 | 2.18 |  |
-| yt-prism-title | WEAK | 30008 / 28726 / 29630 | 29673 / 28344 / 29230 | 1 | 33.5 | part of it looks different in the downloaded video (up to about 63% of the animation area differs from the preview). |
-| zoom-through-transition | WEAK | 517269 / 518400 / 518400 | 516556 / 518400 / 500958 | 1 | 17.04 | part of it looks different in the downloaded video (up to about 41% of the animation area differs from the preview). |
+| yt-prism-title | WEAK | 30028 / 28741 / 29602 | 29673 / 28344 / 29227 | 1 | 33.5 | export differs from the preview in 18851 px (63% of the drawn area) after blurring away anti-aliasing |
+| zoom-through-transition | WEAK | 517272 / 518400 / 518400 | 516556 / 518400 / 500958 | 1 | 17.05 | export differs from the preview in 210686 px (41% of the drawn area) after blurring away anti-aliasing |
