@@ -5,6 +5,8 @@
 //   GET    /_gate/free-audit/api/jobs/<id>   progress, then the report
 //   GET    /_gate/free-audit/api/jobs/<id>/assets/<name>   a screenshot from one of your audits (desktop-fold.jpg and so on)
 //   GET    /_gate/free-audit/api/jobs/<id>/export.<docx|pptx|xlsx>   a Word, PowerPoint or Excel file of one of your audits
+//   GET    /_gate/free-audit/api/jobs/<id>/package       the marketing package of one of your audits as JSON (plans, SWOT, posts, emails, scripts, proposal)
+//   GET    /_gate/free-audit/api/jobs/<id>/package.zip   the same as files: Word proposal, CSV calendars, emails, picture cards, brand kit, QR code, audit page
 //   GET    /_gate/free-audit/video?id=<id>   the video report maker (renders in the person's own browser with Remotion's web renderer)
 //   GET    /_gate/free-audit/api/jobs/<id>/video-script   the scenes and words of that video
 //   POST   /_gate/free-audit/api/jobs/<id>/voiceover      an MP3 voiceover for it, made with the person's own OpenAI key (optional)
@@ -25,6 +27,8 @@ import { xlsxBuffer } from './export/xlsx.mjs';
 import { FOLD_IMAGES } from './export/model.mjs';
 import { VOICES } from './narrate.mjs';
 import { videoScript } from './video-script.mjs';
+import { buildPackage, COUNTS } from './package/content.mjs';
+import { packageZip } from './package/render.mjs';
 import { INDUSTRIES } from './public/sources.mjs';
 import { prospectsCsv } from './market/scan.mjs';
 import { StoreError, createMarketStore } from './market/store.mjs';
@@ -228,6 +232,15 @@ export function createJobStore({
         return { buf: await spec.build(j.report, images), type: spec.type, name: `smart-reports-${host}.${kind}` };
       } finally { exporting--; }
     },
+    // The package is worked out from the finished report only. ROI inputs are optional numbers from the person; roi() clamps anything odd.
+    async packageFile(sub, id, kind, inputs) {
+      const j = this.get(sub, id);
+      if (!j || j.status !== 'done' || !j.report) return null;
+      if (kind === 'json') { const pkg = buildPackage(j.report, inputs); return pkg ? { pkg, counts: COUNTS(pkg) } : null; }
+      if (exporting >= MAX_EXPORTS) throw new Refusal(503, 'BUSY', 'Another file is being prepared. Try again in a few seconds.');
+      exporting++;
+      try { const z = await packageZip(j.report, inputs); return z ? { buf: z.buf, name: z.name, type: 'application/zip' } : null; } finally { exporting--; }
+    },
     publicView(j) { return j.status === 'done' ? { ...summary(j), stage: 'Done', progress: 1, report: j.report } : { ...summary(j), stage: j.stage, progress: j.progress, error: j.error || null }; },
   };
 }
@@ -316,6 +329,16 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, m
       if (x && req.method === 'GET') {
         const f = await jobs.exportFile(session.sub, x[1], x[2]);
         if (!f) return json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
+        res.writeHead(200, { ...common, 'Content-Type': f.type, 'Content-Disposition': `attachment; filename="${f.name}"`, 'Cache-Control': 'no-store', 'Content-Length': f.buf.length });
+        return res.end(f.buf);
+      }
+      const pk = /^\/api\/jobs\/([a-f0-9]{32})\/package(\.zip)?$/.exec(rest);
+      if (pk && req.method === 'GET') {
+        const q = new URL(req.url, 'http://gateway').searchParams;
+        const inputs = {}; for (const k of ['visitors', 'conversionPct', 'liftPct', 'closePct', 'saleValue']) if (q.has(k) && q.get(k) !== '') inputs[k] = q.get(k);
+        const f = await jobs.packageFile(session.sub, pk[1], pk[2] ? 'zip' : 'json', inputs);
+        if (!f) return json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
+        if (!pk[2]) return json(res, 200, f);
         res.writeHead(200, { ...common, 'Content-Type': f.type, 'Content-Disposition': `attachment; filename="${f.name}"`, 'Cache-Control': 'no-store', 'Content-Length': f.buf.length });
         return res.end(f.buf);
       }

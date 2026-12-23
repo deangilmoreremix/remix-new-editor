@@ -30,7 +30,8 @@
     "Optional AI-written narrative",
     "Export as PDF, DOCX, PPTX or XLSX",
     "Audit history and a Settings page for data-source keys",
-    "'Source code (AGPL-3.0)' link in the top row"
+    "'Source code (AGPL-3.0)' link in the top row",
+    "Marketing package: plans, proposal, content calendar, emails, scripts, picture cards, brand kit and QR code from one audit, with no key"
   ],
   "featureExplanations": [
     {
@@ -76,6 +77,10 @@
     {
       "feature": "Search performance card",
       "explanation": "On a free audit report, the Search performance card reads a CSV exported from the client's Google Search Console (Performance, Export, Download CSV, either the Queries or the Pages table). It shows clicks, impressions, average click rate and position, queries close to the top of page one, queries on page two, results that rank well but get few clicks, and how many clicks include the business name. The file is read in your browser and is not uploaded. SmartReports does not connect to Search Console itself, which would need the client to sign in to Google."
+    },
+    {
+      "feature": "Marketing package",
+      "explanation": "On a finished free audit, the Marketing package card builds a client-ready set of content from that audit's own findings, with no API key, no AI model and no outside service. Preview it on the page, or download one ZIP with: a Word proposal (findings, strengths/weaknesses/opportunities/risks, a 30, 60 and 90 day plan, three monthly packages with prices left for you to set, and an illustrative ROI from numbers you can change), a 30-day content calendar and 10 blog ideas as CSV files, video scripts and sales scripts (elevator pitch, discovery questions, objection replies), an outreach email with three follow-ups, a re-engagement email, a three-email nurture sequence and a booking confirmation (HTML and plain text), two picture cards (square and thumbnail) as PNG and SVG, a brand kit from the colours and fonts the site uses, a QR code of the website address, and a standalone audit page with no scripts. Each item is marked as a finding (measured on the public site) or a suggestion to review and edit before it goes to anyone. It invents no statistics and uses no private analytics, search rankings or revenue. Wording is rule-based, so it reads as a starting point rather than finished copy. A Listen button on the report reads the summary aloud with the browser's own speech (some browsers use online voices)."
     }
   ],
   "howToUse": "1. Open SmartReports at #/smartreports (you must be signed in with SmartVideo full access). 2. Choose New audit, type the business name and, if you know them, the city and state, then start the audit. 3. Open the finished report from Audits. 4. Download it as PDF, DOCX, PPTX or XLSX.",

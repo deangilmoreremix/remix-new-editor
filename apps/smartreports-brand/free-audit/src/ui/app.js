@@ -343,6 +343,48 @@
       h('label', { class: 'roi-f' }, h('span', { class: 'muted' }, 'Words in the business name (comma separated)'), brand), h('label', { class: 'roi-f' }, h('span', { class: 'muted' }, 'Queries.csv or Pages.csv'), file), out);
   }
 
+  // The marketing package: plans, SWOT, posts, emails and scripts made from this audit's findings (no model, no key). The preview loads on demand.
+  function packageCard(id) {
+    var body = h('div', { class: 'pkg-body' });
+    var loaded = false;
+    function list(items) { return h('ul', { class: 'pkg-list' }, items.map(function (t) { return h('li', null, t); })); }
+    function section(title) { return h('details', { class: 'pkg-sec' }, h('summary', null, title), Array.prototype.slice.call(arguments, 1)); }
+    function show(res) {
+      var p = res.pkg;
+      body.textContent = '';
+      body.appendChild(h('p', { class: 'muted' }, 'Items marked suggestion are ideas to review and edit before they reach a client. Nothing here is a measured result unless it says finding.'));
+      body.appendChild(section('30, 60 and 90 day plan', h('h4', null, 'Days 1 to 30'), list(p.plans.d30), h('h4', null, 'Days 31 to 60'), list(p.plans.d60), h('h4', null, 'Days 61 to 90'), list(p.plans.d90)));
+      body.appendChild(section('Strengths, weaknesses, opportunities and risks', ['strengths', 'weaknesses', 'opportunities', 'threats'].map(function (k) {
+        return [h('h4', null, ({ strengths: 'Strengths', weaknesses: 'Weaknesses', opportunities: 'Opportunities', threats: 'Risks' })[k]), list(p.swot[k].map(function (x) { return x.text + (x.basis === 'recommendation' ? ' (suggestion)' : ''); }))];
+      })));
+      body.appendChild(section('Proposal packages', p.proposal.packages.map(function (k) { return [h('h4', null, k.name + ' (' + k.cadence + ')'), h('p', { class: 'muted' }, k.summary), list(k.includes)]; })));
+      body.appendChild(section('First week of posts (' + res.counts.socialPosts + ' in the zip)', list(p.social.slice(0, 7).map(function (x) { return 'Day ' + x.day + ', ' + x.channel + ' (' + x.theme + '): ' + x.text; }))));
+      body.appendChild(section('Blog ideas (' + res.counts.blogIdeas + ')', list(p.blog.map(function (x) { return x.title; }))));
+      body.appendChild(section('First outreach email', h('p', null, h('strong', null, p.emails.outreach.subject)), h('pre', { class: 'pkg-pre' }, p.emails.outreach.body)));
+      body.appendChild(section('Sales scripts', h('p', null, p.sales.elevator), h('h4', null, 'Discovery questions'), list(p.sales.discovery), h('h4', null, 'Objections'), list(p.sales.objections.map(function (o) { return o.objection + ' ' + o.reply; }))));
+    }
+    function load(btn) {
+      if (loaded) return;
+      btn.disabled = true; btn.textContent = 'Loading…';
+      call('GET', API + '/' + id + '/package').then(function (res) { loaded = true; btn.remove(); show(res); })
+        .catch(function (e) { btn.disabled = false; btn.textContent = 'Preview the package'; body.textContent = e.message; });
+    }
+    var btn = h('button', { class: 'btn ghost', type: 'button', onclick: function () { load(btn); } }, 'Preview the package');
+    return h('div', { class: 'card noprint' }, h('h3', null, 'Marketing package'),
+      h('p', { class: 'muted' }, 'A 30, 60 and 90 day plan, SWOT, proposal packages, 30 post ideas, blog ideas, emails, video and sales scripts, picture cards, a brand kit and a QR code, made from this audit with no key.'),
+      h('div', { class: 'actions' }, btn, h('a', { class: 'btn ghost', href: API + '/' + id + '/package.zip', download: '' }, 'Download the package (zip)')), body);
+  }
+  // Reads the summary aloud with the browser's own speech (free, no key). Some browsers use online voices; the page sends nothing itself.
+  function listenButton(r) {
+    if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') return null;
+    return h('button', { class: 'btn ghost', type: 'button', onclick: function () {
+      var s = window.speechSynthesis;
+      if (s.speaking) { s.cancel(); return; }
+      var text = (r.summary && r.summary.headline) || '';
+      ((r.priorityFixes || []).slice(0, 3)).forEach(function (f, i) { text += ' ' + ['First', 'Second', 'Third'][i] + ': ' + f.text; });
+      if (text.trim()) s.speak(new window.SpeechSynthesisUtterance(text.slice(0, 1500)));
+    } }, 'Listen');
+  }
   function report(r, id) {
     var top = r.priorityFixes || [];
     return h('section', { class: 'report' },
@@ -354,7 +396,7 @@
             h('button', { class: 'btn ghost', onclick: function () { window.print(); } }, 'Print / save as PDF'),
             h('button', { class: 'btn ghost', onclick: function () { download(r); } }, 'Download JSON'),
             [['docx', 'Word'], ['pptx', 'PowerPoint'], ['xlsx', 'Excel']].map(function (x) { return h('a', { class: 'btn ghost', href: API + '/' + id + '/export.' + x[0], download: '' }, x[1]); }),
-            h('a', { class: 'btn ghost', href: '/_gate/free-audit/video?id=' + id }, 'Video report')))),
+            h('a', { class: 'btn ghost', href: '/_gate/free-audit/video?id=' + id }, 'Video report'), listenButton(r)))),
       summaryCard(r),
       top.length ? h('div', { class: 'card' }, h('h3', null, 'Fix these first'),
         h('ol', { class: 'fixes' }, top.slice(0, 8).map(function (f) {
@@ -365,6 +407,7 @@
       changes(r, id),
       speed(r),
       roiCard(),
+      packageCard(id),
       gscCard(r),
       h('div', { class: 'grid2' }, snapshot(r), palette(r)),
       footprintCards(r),

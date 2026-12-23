@@ -129,3 +129,7 @@ select:focus { outline: 2px solid var(--lime); outline-offset: 1px; border-color
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; background: #fafafa; } .legend i.o { background: #f59e0b; } .legend i.l { background: #d9ff00; }
 .pts.up { color: var(--good); font-weight: 700; } .pts.down { color: var(--bad); font-weight: 700; }
 @media print { .noprint { display: none !important; } .mapbox { max-width: 380px; } }
+
+.pkg-sec{border-top:1px solid var(--line,#27272a);padding:10px 0}.pkg-sec summary{cursor:pointer;font-weight:600}.pkg-sec h4{margin:12px 0 4px;font-size:14px;color:var(--muted,#a1a1aa)}
+.pkg-list{margin:6px 0 0;padding-left:20px}.pkg-list li{margin:4px 0}.pkg-pre{white-space:pre-wrap;background:#0b0b0b;border:1px solid var(--line,#27272a);border-radius:8px;padding:12px;font:13px/1.5 inherit;overflow-wrap:anywhere}
+.pkg-body{overflow-wrap:anywhere}.pkg-list li,.pkg-sec h4,.pkg-sec p{overflow-wrap:anywhere}
