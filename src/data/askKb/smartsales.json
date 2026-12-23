@@ -27,7 +27,8 @@
     "A graded debrief with your score, the objectives, the best and worst lines you said and a better alternative",
     "Progress with a trend, your personal best, the criteria to work on and recommended exercises",
     "Academy with 22 lessons, and a Library of 25 industries and 12 objections",
-    "Practice from other studios: Lead Finder, Asset Finder, the personalization modal and the teleprompter"
+    "Practice from other studios: Lead Finder, Asset Finder, the personalization modal and the teleprompter",
+    "The 40 sales scenarios: pick a situation from a cold call to a renewal, from the Sales scenario list in Free Practice or Local AI, or from Library > Sales scenarios (40)"
   ],
   "featureExplanations": [
     {
@@ -109,6 +110,14 @@
       "whyToUse": "Rehearse the real client call that is coming.",
       "inputRequired": "An MCP address from your account in the workspace.",
       "restrictions": "Not confirmed for the hosted SmartVideo version, so check Settings in the workspace before relying on it."
+    },
+    {
+      "feature": "The 40 sales scenarios",
+      "explanation": "Forty sales situations in eight stages: prospecting (5), discovery (5), sales presentations (5), objection handling (10), negotiation (5), closing (5), follow-up (3) and account growth (2). Each has its own objective, its own three goals and its own way of judging the call: a gatekeeper call is won by getting through to the decision-maker, a discovery call by the needs you uncover, a closing call by a clear commitment or next step. You play it against any of the 25 industries. The customer answers what you actually say and never agrees just because you ask for the sale.",
+      "details": "Available in Free Practice, Local AI and the Library. Nothing is sent to the hosted server or to any AI provider.",
+      "whyToUse": "To practise the exact call you are about to make, not only price objections.",
+      "inputRequired": "Pick a scenario, an industry and a difficulty. Deal size is optional where offered.",
+      "restrictions": "Simulated practice only: the customer, budgets and prices are made up."
     }
   ],
   "howToUse": "Open the SmartSales AI tab, then use Free Practice: pick a scenario, press Start call, reply by typing or speaking, press End call and read your coaching report. Progress keeps your history. Academy and Library teach and drill; Local AI and Advanced AI add AI customers.",
@@ -310,6 +319,10 @@
     {
       "question": "How is it different from Free Practice?",
       "answer": "Free Practice uses scripted customers on your device. Advanced AI uses a live AI customer built from your own offer, with a hidden brief and a graded debrief."
+    },
+    {
+      "question": "What are the 40 sales scenarios and how are they judged?",
+      "answer": "They are 40 practice situations in eight stages of selling, from the first cold call to renewals and referrals. Each one has its own objective and three goals, so a gatekeeper call is judged on getting through to the decision-maker and not on closing a sale. Every deal size, budget and price in them is made up for practice. They are not real prices or guaranteed results. They run in Free Practice and Local AI with no AI credits."
     }
   ],
   "glossary": {
@@ -333,7 +346,8 @@
     "Ask questions before you pitch. The customer only gives away their real budget and pain to the right questions.",
     "Keep Captions on while you learn, so you can see what the customer said.",
     "Use the hint when you are stuck, then try the call again without it.",
-    "Replay your worst line from the debrief and say the better alternative out loud."
+    "Replay your worst line from the debrief and say the better alternative out loud.",
+    "Try the same scenario with three different industries and on Easy, Medium and Hard. The customer, their private concerns and what earns a yes all change."
   ],
   "bestPractices": [
     "Keep your OpenAI key in SmartVideo API settings; Settings in this studio only connects it, it never asks you to paste it again.",
@@ -473,6 +487,18 @@
         "Ask Claude to prepare you for tomorrow's meeting."
       ],
       "tip": "Not confirmed for the hosted SmartVideo version.",
+      "notConfirmed": ""
+    },
+    {
+      "feature": "The 40 sales scenarios",
+      "steps": [
+        "Open Free Practice (or Local AI) and use the Sales scenario list. Scenarios are grouped by the eight stages. Leave it on \"Industry objection practice\" for the original objection drills.",
+        "Read the description, your objective and who you will be talking to. For closing, proposal and retainer scenarios, choose a training deal size.",
+        "Pick the industry and the difficulty, then press Start call. The brief lists the scenario and its three goals. The customer's budget and private concerns stay hidden.",
+        "Reply by typing or speaking. When you end the call, the report shows each of the three goals as achieved or not, with the reply that earned it, and a scorecard for that scenario.",
+        "To browse first, open Library, choose Sales scenarios (40), search or filter by stage, and press Practise this."
+      ],
+      "tip": "Try the same scenario with three different industries and on Easy, Medium and Hard. The customer, their private concerns and what earns a yes all change.",
       "notConfirmed": ""
     }
   ]

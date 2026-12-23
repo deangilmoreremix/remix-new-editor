@@ -100,7 +100,8 @@ async function requestSignInUrl(clerk) {
 }
 
 /** The practice context a deep link carries into the app. Only known keys, only non-empty strings (ids may be numbers). */
-const CONTEXT_KEYS = ['source', 'businessId', 'businessName', 'videoId', 'industryId', 'objectionId', 'difficulty', 'lessonId', 'scenarioId'];
+// `playbookId` and `dealValue` carry a scenario of the 40-scenario registry (src/data/smartsales/salesScenarios.js); `scenarioId` stays the pod's own id.
+const CONTEXT_KEYS = ['source', 'businessId', 'businessName', 'videoId', 'industryId', 'objectionId', 'difficulty', 'lessonId', 'scenarioId', 'playbookId', 'dealValue'];
 export function practiceContext(params = {}) {
   const out = {};
   for (const key of CONTEXT_KEYS) {
@@ -561,6 +562,14 @@ export function SmartSalesPage() {
   const libraryView = SmartSalesPracticeLibrary({
     onPractice: (payload = {}) => {
       requestPractice(practiceContext({ source: 'library', ...payload }));
+    },
+    // The 40 sales scenarios are the same React view OpenHiggsBolt uses, mounted on first use (nothing loads until the customer opens it).
+    mountScenarios: async (host) => {
+      const { mountSmartSalesPanel } = await import('./SmartSales/mountSmartSales.tsx');
+      return mountSmartSalesPanel('scenarios', host, {
+        customerId: userIdNow() || 'anonymous',
+        onPractice: (payload = {}) => requestPractice(practiceContext({ source: 'library', ...payload })),
+      });
     },
   });
   academy.append(academyView);

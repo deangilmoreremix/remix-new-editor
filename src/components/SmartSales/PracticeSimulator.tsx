@@ -5,7 +5,7 @@
  * branching dialogue engine (src/lib/smartsales/scenarios), so there is no network and no AI.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { startState, step, moodLabel, getObjection, STAGE_LABEL } from '../../lib/smartsales/scenarios';
+import { startState, step, moodLabel, getObjection, outcomeLabel, STAGE_LABEL } from '../../lib/smartsales/scenarios';
 import type { DialogueState, Scenario } from '../../lib/smartsales/scenarios';
 import type { SessionTurn } from './CoachingEngine';
 import { useVoice } from './VoiceProvider';
@@ -104,8 +104,9 @@ export function PracticeSimulator({ scenario, onFinish, onCancel, voiceOn, onVoi
   const label = moodLabel(mood);
   const outcomeText = useMemo(() => {
     if (!ended) return '';
+    if (scenario.playbook?.kind === 'gates') return `${outcomeLabel(scenario, dialogue.outcome)}.`;
     return dialogue.outcome === 'booked' ? 'Appointment booked.' : dialogue.outcome === 'followup' ? 'Follow-up agreed.' : 'The call was lost.';
-  }, [ended, dialogue.outcome]);
+  }, [ended, dialogue.outcome, scenario]);
 
   return (
     <section aria-label="Practice call" className="flex min-w-0 flex-col gap-3 text-ss-ink">
@@ -129,6 +130,7 @@ export function PracticeSimulator({ scenario, onFinish, onCancel, voiceOn, onVoi
         <summary className="cursor-pointer font-semibold text-ss-ink">Your brief</summary>
         <p className="mt-2 text-ss-ink2"><span className="font-semibold text-ss-ink">Situation:</span> {scenario.briefing.context}</p>
         <p className="mt-1 text-ss-ink2"><span className="font-semibold text-ss-ink">Your goal:</span> {scenario.briefing.goal}</p>
+        {scenario.playbook ? <p className="mt-2 text-ss-ink2" data-testid="playbook-brief"><span className="font-semibold text-ss-ink">Scenario:</span> {scenario.playbook.name}. <span className="font-semibold text-ss-ink">You are speaking to:</span> {scenario.playbook.customerRole}.</p> : null}
         <p className="mt-2"><span className="font-semibold text-ss-ink">Stage:</span> <span className="text-ss-ink2">{STAGE_LABEL[scenario.stage]}</span></p>
         <div className="mt-2" data-testid="objectives">
           <p className="font-semibold text-ss-ink">Three things to achieve on this call</p>

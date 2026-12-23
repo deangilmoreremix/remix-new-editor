@@ -2,7 +2,7 @@
 import type { ChatMessage } from './protocol';
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
-export interface Persona { industry: string; objection: string; difficulty: Difficulty; customerName?: string; industryId?: string; objectionId?: string }
+export interface Persona { industry: string; objection: string; difficulty: Difficulty; customerName?: string; industryId?: string; objectionId?: string; playbookId?: string; dealValue?: number }
 export interface Turn { speaker: 'customer' | 'salesperson'; text: string; time: number }
 
 export const INDUSTRIES = ['Software (SaaS)', 'Real estate', 'Insurance', 'Home services', 'Fitness & wellness', 'Marketing agency'] as const;
@@ -61,10 +61,10 @@ export function cleanReply(raw: string): string {
 }
 
 /** Prompt for the on-device coach: critiques the salesperson, not the customer. */
-export function buildCoachMessages(persona: Persona, history: Turn[]): ChatMessage[] {
+export function buildCoachMessages(persona: Persona, history: Turn[], criteria: string[] = []): ChatMessage[] {
   const transcript = history.map((t) => `${t.speaker === 'customer' ? 'Customer' : 'Salesperson'}: ${t.text}`).join('\n').slice(-3500);
   return [
     { role: 'system', content: 'You are a concise sales coach. Critique ONLY the salesperson. Give exactly 3 bullet points: one strength, one weakness, one concrete tip for handling the objection. Max 60 words.' },
-    { role: 'user', content: `Industry: ${persona.industry}. Customer objection: ${persona.objection}.\n\nTranscript:\n${transcript}\n\nCoaching:` },
+    { role: 'user', content: `Industry: ${persona.industry}. Customer objection: ${persona.objection}.${criteria.length ? ` Judge the salesperson only against these goals: ${criteria.join(' ')}` : ''}\n\nTranscript:\n${transcript}\n\nCoaching:` },
   ];
 }

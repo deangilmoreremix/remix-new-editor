@@ -8,6 +8,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import './smartsales-theme.css';
 import { FreePractice } from './FreePractice';
 import { LocalAI } from './LocalAI';
+import { SalesScenarioLibrary, type ScenarioPracticeRequest } from './SalesScenarioLibrary';
 import { SmartSalesDashboard } from './SmartSalesDashboard';
 import { SmartSalesPreferencesPanel } from './SmartSalesPreferencesPanel';
 import { PracticeBriefingPanel } from './PracticeBriefingPanel';
@@ -18,7 +19,7 @@ import { clearBriefing, peekBriefing, type PracticeBriefing } from '../../lib/sm
 import { relevantObjectionIds } from '../../lib/smartsales/pitch';
 import { HOSTED_VIEWS, type HostedViewId } from '../../lib/smartsales/hostedRoutes';
 
-export type LocalPanelKind = 'free' | 'local' | 'dashboard' | 'settings';
+export type LocalPanelKind = 'free' | 'local' | 'dashboard' | 'settings' | 'scenarios';
 export interface LocalPanelProps {
   customerId: string;
   /** `?intent=…` query of the deep link (or ''), read once. */
@@ -190,6 +191,8 @@ function Panel({ kind, ...props }: LocalPanelProps & { kind: LocalPanelKind }) {
     switch (kind) {
       case 'free': return <FreeTab {...props} />;
       case 'local': return <Wrap><LocalAI customerId={props.customerId} /></Wrap>;
+      // The Library's second view: lists the 40 sales scenarios and hands one to Free Practice. It starts nothing and makes no request.
+      case 'scenarios': return <div className="w-full text-ss-ink" data-smartsales-local><SalesScenarioLibrary onPractice={props.onPractice as ((req: ScenarioPracticeRequest) => void) | undefined} /></div>;
       case 'dashboard': return <HistoryTab {...props} />;
       default: return <SettingsTab {...props} />;
     }

@@ -1,5 +1,7 @@
 import { INDUSTRIES, OBJECTIONS } from '../../../data/smartsales/industries.js';
 import { DEALS, FLEXIBILITY } from '../../../data/smartsales/industryDeals.js';
+import { getSalesScenario, type SalesScenarioDef } from './registry';
+import { gateObjectives, playbookOpening } from './playbooks';
 import type { Deal, Difficulty, Objective, ObjectiveKind, Scenario, Stage } from './types';
 
 interface IndustryRecord {
@@ -259,5 +261,86 @@ export function budgetPhrase(s: Scenario): string {
 export function allCombinations(): Array<{ industryId: string; objectionId: string; difficulty: Difficulty }> {
   const out: Array<{ industryId: string; objectionId: string; difficulty: Difficulty }> = [];
   for (const i of IND) for (const o of OBJ) for (const d of DIFFICULTIES) out.push({ industryId: i.id, objectionId: o.id, difficulty: d });
+  return out;
+}
+
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// The 40-scenario registry (src/data/smartsales/salesScenarios.js) on top of the 25 industries. No scenario is a file of its own: a
+// registry scenario is a stage / objection / objectives / opening / deal-value recipe applied to one industry, or (for the call shapes
+// the engine did not have) a set of gates played by playbooks.ts.
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+/** The stage a gate scenario is labelled with (the brief and the debrief say which stage of the sale the call is). */
+const CATEGORY_STAGE: Record<string, Stage> = {
+  prospecting: 'opening', discovery: 'discovery', presentations: 'presentation', objections: 'objection-handling',
+  negotiation: 'pricing', closing: 'closing', 'follow-up': 'closing', 'account-growth': 'closing',
+};
+
+const dollars = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+
+/** A training deal of the given size: the customer's hidden budget is that figure, the seller's floor 20% under it. */
+export function dealWithValue(deal: Deal, amount: number, unit: 'one-time' | 'monthly'): Deal {
+  const low = Math.round((amount * 0.8) / 50) * 50;
+  return {
+    ...deal,
+    pricing: {
+      ...deal.pricing,
+      project: unit === 'one-time' ? amount : null,
+      retainer: unit === 'monthly' ? amount : null,
+      minimum: low,
+      budgetMin: low,
+      budgetMax: amount,
+      ceiling: Math.round(amount * (1 + FLEXIBILITY[deal.pricing.flexibility])),
+    },
+  };
+}
+
+export function buildPlaybookScenario(input: { scenarioId: string; industryId: string; difficulty: Difficulty; businessName?: string; dealValue?: number; objectionId?: string }): Scenario {
+  const def = getSalesScenario(input.scenarioId) as SalesScenarioDef | null;
+  if (!def) throw new Error(`Unknown scenario: ${input.scenarioId}`);
+  const industry = getIndustry(input.industryId);
+  if (!industry) throw new Error(`Unknown industry: ${input.industryId}`);
+  const eng = def.engine;
+  const objectionId = (eng.kind === 'stage' && eng.objectionId) || input.objectionId || industry.objections[0] || OBJ[0].id;
+  const stage: Stage = eng.kind === 'stage' ? eng.stage : CATEGORY_STAGE[def.category] || 'discovery';
+  const base = buildScenario({ industryId: industry.id, objectionId, difficulty: input.difficulty, businessName: input.businessName, stage });
+
+  let deal = base.deal;
+  const unit: 'one-time' | 'monthly' = def.dealValue?.unit ?? (eng.kind === 'stage' && eng.dealMode === 'retainer' ? 'monthly' : 'one-time');
+  const requested = Number(input.dealValue);
+  const amount = def.dealValue ? (Number.isFinite(requested) && requested > 0 ? Math.round(requested) : def.dealValue.default) : null;
+  if (amount != null) deal = dealWithValue(deal, amount, unit);
+  else if (eng.kind === 'stage' && eng.dealMode === 'retainer') deal = dealWithValue(deal, deal.pricing.retainer ?? deal.pricing.budgetMax ?? deal.pricing.minimum, 'monthly');
+  if (eng.kind === 'stage' && eng.authority) deal = { ...deal, customer: { ...deal.customer, authority: eng.authority } };
+
+  const out: Scenario = {
+    ...base,
+    id: `${def.id}:${industry.id}:${base.difficulty}`,
+    stage,
+    deal,
+    startMood: Math.max(5, Math.min(90, base.startMood + (eng.kind === 'stage' ? eng.mood ?? 0 : 0))),
+    persona: { ...base.persona, role: def.customerRole },
+    briefing: { context: `${def.description} ${def.situation}`, goal: def.objective, offer: base.briefing.offer },
+    playbook: {
+      id: def.id, name: def.name, category: def.category, kind: eng.kind, description: def.description, objective: def.objective,
+      customerRole: def.customerRole, situation: def.situation, motivations: def.motivations, hiddenConcerns: def.hidden,
+      progress: def.progress, success: def.success, failure: def.failure, evaluation: def.evaluation, podSituation: def.podSituation,
+      dealValue: def.dealValue && amount != null ? { amount, unit, options: def.dealValue.options } : null, simulated: true,
+    },
+  };
+  if (amount != null) {
+    out.hidden = { ...out.hidden, budgetMin: deal.pricing.budgetMin, budgetMax: deal.pricing.budgetMax, budgetText: `Up to ${dollars(amount)}${unit === 'monthly' ? ' a month' : ''} (a training figure, not a real budget)` };
+  }
+  if (eng.kind === 'stage' && eng.objectives) {
+    const [a, b, c] = eng.objectives;
+    out.objectives = [{ id: a.kind, label: a.label, measure: a.measure }, { id: b.kind, label: b.label, measure: b.measure }, { id: c.kind, label: c.label, measure: c.measure }];
+  }
+  if (eng.kind === 'gates') {
+    const objectives = gateObjectives(def.id);
+    if (objectives) out.objectives = objectives;
+    out.hidden = { ...out.hidden, realReason: playbookOpening(out, def.hidden[0] || out.hidden.realReason), statedObjection: def.objections[0] || out.hidden.statedObjection, whatGetsYes: def.progress.join(' ') };
+  }
+  if (def.opening) out.openingLine = playbookOpening(out, def.opening);
   return out;
 }

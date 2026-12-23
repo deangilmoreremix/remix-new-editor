@@ -43,7 +43,8 @@ export interface Deal {
 
 export type ObjectiveKind = 'rapport' | 'discover' | 'authority' | 'value' | 'proof' | 'budget' | 'terms' | 'confirm' | 'commit';
 export interface Objective {
-  id: ObjectiveKind;
+  /** A standard kind (stage scenarios) or a gate id (gate scenarios, see playbooks.ts). */
+  id: ObjectiveKind | (string & {});
   label: string;
   /** How it is measured, in words the learner can read before the call (never the hidden budget or the hidden reason). */
   measure: string;
@@ -88,8 +89,33 @@ export interface Scenario {
   followupThreshold: number;
   maxTurns: number;
   openingLine: string;
+  /** Set when the call was started from the 40-scenario registry (salesScenarios.js); carries what the debrief and the coach need. */
+  playbook?: PlaybookInfo;
   /** Lines the customer uses, by stage; filled with industry specifics. */
   vocab: { pain: string[]; painLower: string[]; customerNoun: string; businessNoun: string; offerShort: string };
+}
+
+/** The registry scenario behind a call, as plain strings and numbers (the recognisers for its gates live in playbooks.ts). */
+export interface PlaybookInfo {
+  id: string;
+  name: string;
+  category: string;
+  kind: 'stage' | 'gates';
+  description: string;
+  objective: string;
+  customerRole: string;
+  situation: string;
+  motivations: string[];
+  hiddenConcerns: string[];
+  progress: string[];
+  success: string[];
+  failure: string[];
+  /** The scenario-specific evaluation criteria handed to the coaching engine. */
+  evaluation: string[];
+  podSituation: string | null;
+  /** A configurable deal value (training figure), when the scenario has one. */
+  dealValue: { amount: number; unit: 'one-time' | 'monthly'; options: number[] } | null;
+  simulated: true;
 }
 
 export interface DialogueState {
@@ -118,6 +144,10 @@ export interface DialogueState {
   ended: boolean;
   outcome: Outcome | null;
   history: DialogueTurn[];
+  /** Gate scenarios: gate id -> the turn it was earned on. */
+  gates?: Record<string, number>;
+  /** Gate scenarios: replies that made no progress. */
+  stalls?: number;
 }
 
 export interface DialogueTurn {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Host;
 
 use App\Demo\DemoCompany;
+use App\Enum\MeetingType;
 use App\Entity\Company;
 use App\Host\HostPracticeContext;
 use App\Host\SmartSalesLibrary;
@@ -55,6 +56,56 @@ final class SmartSalesLibraryTest extends FunctionalTestCase
             self::assertNotNull($context, $id);
             self::assertStringContainsString("The buyer's main objection: ".$label, $context->brief(), $id);
         }
+    }
+
+    public function testTheStudioSalesScenariosReachTheScenarioWriterAsTheirOwnKindOfCall(): void
+    {
+        self::assertCount(40, SmartSalesLibrary::SCENARIOS);
+        self::assertCount(8, SmartSalesLibrary::SCENARIO_CATEGORIES);
+        foreach (SmartSalesLibrary::SCENARIOS as $id => $scenario) {
+            self::assertArrayHasKey($scenario['category'], SmartSalesLibrary::SCENARIO_CATEGORIES, $id);
+            $context = HostPracticeContext::fromQuery(['source' => 'library', 'playbookId' => $id, 'industryId' => 'dentists', 'difficulty' => 'hard']);
+            self::assertNotNull($context, $id);
+            self::assertTrue($context->isSpecific(), $id.' names something a scenario can start from');
+            $brief = $context->brief();
+            self::assertStringContainsString($scenario['name'], $brief, $id);
+            self::assertStringContainsString('The buyer is: '.$scenario['role'], $brief, $id);
+            self::assertStringContainsString('What the seller is trying to achieve: '.$scenario['objective'], $brief, $id);
+            self::assertStringContainsString('must not volunteer', $brief, $id);
+            self::assertStringContainsString('never agrees just because the seller asks for the sale', $brief, $id);
+            self::assertStringContainsString('a simulated training scenario', $brief, $id);
+        }
+    }
+
+    public function testAScenarioNamesTheMeetingTypeOfItsCategory(): void
+    {
+        $type = static fn (string $id): ?MeetingType => HostPracticeContext::fromQuery(['source' => 'library', 'playbookId' => $id, 'industryId' => 'dentists'])?->meetingType();
+        self::assertSame(MeetingType::Discovery, $type('discovery-call'));
+        self::assertSame(MeetingType::Objection, $type('objection-price-too-high'));
+        self::assertSame(MeetingType::Negotiation, $type('negotiate-retainer'));
+        self::assertSame(MeetingType::Closing, $type('close-25000'));
+        self::assertNull($type('gatekeeper'), 'prospecting lets the writer choose');
+        self::assertNull($type('renewal-and-referrals'), 'account growth lets the writer choose');
+    }
+
+    public function testAnUnknownScenarioOrAnOddDealSizeIsDroppedNeverTrusted(): void
+    {
+        $context = HostPracticeContext::fromQuery(['source' => 'library', 'industryId' => 'dentists', 'playbookId' => 'sell-me-a-pen', 'dealValue' => '5000; DROP TABLE']);
+        self::assertNotNull($context);
+        self::assertStringNotContainsString('Sales scenario from the studio', $context->brief());
+        self::assertStringNotContainsString('Training deal size', $context->brief());
+        // only a scenario of the registry, never a path or markup
+        self::assertNull(HostPracticeContext::fromQuery(['source' => 'library', 'playbookId' => '<script>'])?->isSpecific() ? 1 : null);
+        foreach (['0', '12', '99999999', 'abc', '-500', '5e3'] as $bad) {
+            $brief = HostPracticeContext::fromQuery(['source' => 'library', 'playbookId' => 'close-5000', 'dealValue' => $bad])->brief();
+            self::assertStringNotContainsString('Training deal size', $brief, $bad);
+        }
+    }
+
+    public function testADealSizeIsLabelledAsSimulatedTrainingMaterial(): void
+    {
+        $brief = HostPracticeContext::fromQuery(['source' => 'library', 'playbookId' => 'close-25000', 'dealValue' => '25000', 'industryId' => 'law-firms'])->brief();
+        self::assertStringContainsString('Training deal size: about $25,000 (a simulated figure for practice, not a real price or a guaranteed result).', $brief);
     }
 
     public function testAnIdTheLibraryDoesNotKnowKeepsItsPlainLabel(): void

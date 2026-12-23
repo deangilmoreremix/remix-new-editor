@@ -8,7 +8,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { SmartSalesPreferences } from '../../lib/smartsales/preferences';
 import { INDUSTRIES, OBJECTIONS } from '../../data/smartsales/industries.js';
 import { LESSONS } from '../../data/smartsales/lessons.js';
-import { buildScenario, scoreOutcome, scenarioScorecard, assessObjectives, DIFFICULTIES, getIndustry, getObjection, STAGE_LABEL } from '../../lib/smartsales/scenarios';
+import { buildScenario, buildPlaybookScenario, getSalesScenario, outcomeLabel, scoreOutcome, scenarioScorecard, assessObjectives, DIFFICULTIES, getIndustry, getObjection, STAGE_LABEL } from '../../lib/smartsales/scenarios';
+import { ScenarioPicker, NO_SCENARIO } from './ScenarioPicker';
 import type { Difficulty, Scenario } from '../../lib/smartsales/scenarios';
 import { METRIC_IDS, formatTime, type CoachingReport } from './CoachingEngine';
 import { PracticeSimulator, type SimulatorResult } from './PracticeSimulator';
@@ -19,7 +20,7 @@ import { LatestCalls, MayComeUp, WhereYouStand, scoreTone, stamp } from './Pract
 import { newSessionId, saveFinishedSession } from './sessionData';
 import { useSessionRecords, useSmartSalesStorage } from './useSmartSalesStorage';
 
-export interface FreePracticeContext { industryId?: string; objectionId?: string; difficulty?: string; lessonId?: string; businessName?: string; source?: string }
+export interface FreePracticeContext { industryId?: string; objectionId?: string; difficulty?: string; lessonId?: string; businessName?: string; source?: string; playbookId?: string; dealValue?: string | number }
 export interface FreePracticeProps {
   customerId: string;
   context?: FreePracticeContext;
@@ -66,15 +67,19 @@ function FreePracticeInner({ customerId, context, preferences, onOpenProgress, o
       objectionId: getObjection(context?.objectionId || '') ? (context?.objectionId as string) : lesson?.practice.objection || OBJ[0].id,
       difficulty: toDifficulty(context?.difficulty || lesson?.practice.difficulty),
       businessName: context?.businessName || '',
+      playbookId: getSalesScenario(context?.playbookId || '') ? (context?.playbookId as string) : NO_SCENARIO,
+      dealValue: Number(context?.dealValue) > 0 ? Number(context?.dealValue) : null,
       lessonId: lesson?.id,
     };
-  }, [context?.industryId, context?.objectionId, context?.difficulty, context?.lessonId, context?.businessName]);
+  }, [context?.industryId, context?.objectionId, context?.difficulty, context?.lessonId, context?.businessName, context?.playbookId, context?.dealValue]);
   const [industryId, setIndustryId] = useState(initial.industryId);
   const [objectionId, setObjectionId] = useState(initial.objectionId);
   const explicitDifficulty = Boolean(context?.difficulty || LESSON_LIST.find((l) => l.id === context?.lessonId));
   const [difficulty, setDifficulty] = useState<Difficulty>(explicitDifficulty || !preferences ? initial.difficulty : preferences.difficulty);
   const [businessName, setBusinessName] = useState(initial.businessName);
   const [lessonId, setLessonId] = useState<string | undefined>(initial.lessonId);
+  const [playbookId, setPlaybookId] = useState<string>(initial.playbookId);
+  const [dealValue, setDealValue] = useState<number | null>(initial.dealValue);
   const [phase, setPhase] = useState<Phase>('setup');
   const [scenario, setScenario] = useState<Scenario | null>(null);
   const [voiceOn, setVoiceOn] = useState(preferences?.speechMode === 'voice');
@@ -83,12 +88,12 @@ function FreePracticeInner({ customerId, context, preferences, onOpenProgress, o
   const recording = useRef<Blob | null>(null);
 
   // A new request from the Academy or Library (different context) refills the form.
-  const ctxKey = `${initial.industryId}|${initial.objectionId}|${initial.difficulty}|${initial.lessonId}|${initial.businessName}`;
+  const ctxKey = `${initial.industryId}|${initial.objectionId}|${initial.difficulty}|${initial.lessonId}|${initial.businessName}|${initial.playbookId}|${initial.dealValue}`;
   const seenCtx = useRef(ctxKey);
   if (seenCtx.current !== ctxKey) {
     seenCtx.current = ctxKey;
     setIndustryId(initial.industryId); setObjectionId(initial.objectionId); setDifficulty(initial.difficulty);
-    setBusinessName(initial.businessName); setLessonId(initial.lessonId);
+    setBusinessName(initial.businessName); setLessonId(initial.lessonId); setPlaybookId(initial.playbookId); setDealValue(initial.dealValue);
   }
 
   // Saved preferences (they arrive asynchronously): the default difficulty when nothing else chose one, the speech mode and the voice.
@@ -100,7 +105,9 @@ function FreePracticeInner({ customerId, context, preferences, onOpenProgress, o
   const start = () => {
     sessionId.current = newSessionId();
     recording.current = null;
-    setScenario(buildScenario({ industryId, objectionId, difficulty, businessName }));
+    setScenario(playbookId
+      ? buildPlaybookScenario({ scenarioId: playbookId, industryId, objectionId, difficulty, businessName, dealValue: dealValue ?? undefined })
+      : buildScenario({ industryId, objectionId, difficulty, businessName }));
     setFinished(null);
     setPhase('call');
   };
@@ -121,9 +128,10 @@ function FreePracticeInner({ customerId, context, preferences, onOpenProgress, o
       objectionId: scenario.objectionId, difficulty: scenario.difficulty, lessonId, businessName: scenario.persona.businessName,
       customerName: scenario.persona.name, outcome: result.state.outcome || 'lost',
       // Optional, so sessions saved before the objectives existed still load.
+      playbookId: scenario.playbook?.id, playbookName: scenario.playbook?.name, dealValue: scenario.playbook?.dealValue?.amount,
       stage: scenario.stage, objectivesMet: assessObjectives(scenario, result.state).filter((o) => o.met).length, objectivesTotal: scenario.objectives.length,
     };
-    const coach = { customerName: scenario.persona.name, businessName: scenario.persona.businessName, script: lesson?.script, evaluation: lesson?.evaluation };
+    const coach = { customerName: scenario.persona.name, businessName: scenario.persona.businessName, script: lesson?.script, evaluation: [...(scenario.playbook?.evaluation || []), ...(lesson?.evaluation || [])] };
     if (storage) {
       try {
         const out = await saveFinishedSession(storage, meta, result.turns, coach);
@@ -189,13 +197,14 @@ function FreePracticeInner({ customerId, context, preferences, onOpenProgress, o
             <h3 className="ss-display text-3xl font-bold leading-tight">A situation is waiting for you.</h3>
             <p className="mt-3 text-[17px] leading-relaxed text-ss-ink2">A cold prospect, a price objection, a customer who has already said no. Pick the shape of it, and the person on the other end decides how it goes.</p>
           </div>
-          <div>
+          <ScenarioPicker idPrefix="fp" scenarioId={playbookId} onScenarioChange={setPlaybookId} dealValue={dealValue} onDealValueChange={setDealValue} selectClassName={selectCls} />
+          <div className={playbookId ? 'sm:col-span-2' : ''}>
             <label htmlFor="fp-industry" className="mb-1 block text-xs font-semibold text-ss-ink2">Industry</label>
             <select id="fp-industry" value={industryId} onChange={(e) => setIndustryId(e.target.value)} className={selectCls}>
               {IND.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
             </select>
           </div>
-          <div>
+          <div hidden={Boolean(playbookId)}>
             <label htmlFor="fp-objection" className="mb-1 block text-xs font-semibold text-ss-ink2">Objection</label>
             <select id="fp-objection" value={objectionId} onChange={(e) => setObjectionId(e.target.value)} className={selectCls}>
               {OBJ.map((o) => <option key={o.id} value={o.id}>{o.label}{industryObjections.has(o.id) ? ' (common here)' : ''}</option>)}
@@ -267,7 +276,7 @@ function dealPrices(s: Scenario): string {
 function Report({ finished, scenario, onAgain, onSetup }: { finished: Finished; scenario: Scenario; onAgain: () => void; onSetup: () => void }) {
   const { report, result, score, reasons } = finished;
   const o = result.state.outcome;
-  const outcomeLabel = o === 'booked' ? 'Appointment booked' : o === 'followup' ? 'Follow-up agreed' : 'Call lost';
+  const outcomeText = outcomeLabel(scenario, o);
   const tone = scoreTone(score);
   const bar = score >= 75 ? 'bg-ss-good' : score >= 50 ? 'bg-ss-warn' : 'bg-ss-bad';
   const objectives = useMemo(() => assessObjectives(scenario, result.state), [scenario, result.state]);
@@ -293,7 +302,7 @@ function Report({ finished, scenario, onAgain, onSetup }: { finished: Finished; 
           <p className="mt-3 text-[15px] text-ss-ink3">Skills score <span className="ss-mono font-medium text-ss-ink">{report.overall}/100</span></p>
         </div>
         <div className="min-w-0">
-          <p className="ss-display text-2xl font-bold leading-tight sm:text-[28px]">{outcomeLabel}</p>
+          <p className="ss-display text-2xl font-bold leading-tight sm:text-[28px]">{outcomeText}</p>
           <h3 className="mt-5 text-sm font-bold text-ss-brandtext">How the call went</h3>
           <ul className="mt-2 list-disc pl-5 text-[17px] leading-relaxed text-ss-ink">{reasons.map((r) => <li key={r}>{r}</li>)}</ul>
           <p role="status" className={`mt-5 text-sm ${finished.saved ? 'text-ss-good' : 'text-ss-warn'}`}>{finished.saved ? 'Saved to this device. Find it under Progress.' : finished.saveError}</p>

@@ -12,7 +12,7 @@ export interface ObjectiveResult extends Objective {
   evidence: string;
 }
 
-export type ScorecardId = 'discovery' | 'listening' | 'problem' | 'value' | 'pricing' | 'objections' | 'negotiation' | 'closing' | 'objectives';
+export type ScorecardId = string & {} | 'discovery' | 'listening' | 'problem' | 'value' | 'pricing' | 'objections' | 'negotiation' | 'closing' | 'objectives';
 export interface ScorecardItem {
   id: ScorecardId;
   label: string;
@@ -48,10 +48,23 @@ function facts(s: Scenario, st: DialogueState) {
   };
 }
 
+/** Gate scenarios: an objective is met when its gate was earned, with the reply that earned it as the evidence. */
+function gateResults(s: Scenario, st: DialogueState): ObjectiveResult[] {
+  const reps = st.history.filter((t) => t.speaker === 'rep');
+  return s.objectives.map((o) => {
+    const turn = st.gates?.[o.id];
+    if (!turn) return { ...o, met: false, evidence: `Not yet: ${o.measure}` };
+    const said = reps[turn - 1]?.text.replace(/\s+/g, ' ').trim() || '';
+    return { ...o, met: true, evidence: said ? `You did this on reply ${turn}: "${said.length > 90 ? `${said.slice(0, 87)}...` : said}"` : `Done on reply ${turn}.` };
+  });
+}
+
 export function assessObjectives(s: Scenario, st: DialogueState): ObjectiveResult[] {
+  if (s.playbook?.kind === 'gates') return gateResults(s, st);
   const f = facts(s, st);
   const ceiling = s.deal.pricing.ceiling;
-  const judge = (id: ObjectiveKind): { met: boolean; evidence: string } => {
+  const judge = (kind: string): { met: boolean; evidence: string } => {
+    const id = kind as ObjectiveKind;
     switch (id) {
       case 'rapport': {
         const met = st.acknowledged && f.questions >= 1;
@@ -100,6 +113,14 @@ export function assessObjectives(s: Scenario, st: DialogueState): ObjectiveResul
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 
 export function scenarioScorecard(s: Scenario, st: DialogueState): ScorecardItem[] {
+  if (s.playbook?.kind === 'gates') {
+    const results = gateResults(s, st);
+    const items: ScorecardItem[] = results.map((o) => ({ id: o.id, label: o.label, score: o.met ? 100 : 0, evidence: o.evidence }));
+    items.push({ id: 'respect', label: "Respect for the customer's time", score: clamp(100 - st.warnings * 40 - Math.max(0, (st.stalls ?? 0) - 1) * 8), evidence: st.warnings ? `Pushy or over-promising language cost trust (${st.warnings}).` : (st.stalls ?? 0) > 1 ? `${st.stalls} replies did not move the call forward.` : 'You stayed on what the customer needed.' });
+    const met = results.filter((o) => o.met).length;
+    items.push({ id: 'objectives', label: 'The three objectives', score: clamp((met / 3) * 100), evidence: `${met} of 3 achieved: ${results.map((o) => `${o.met ? 'yes' : 'no'} (${o.label.toLowerCase()})`).join('; ')}.` });
+    return items;
+  }
   const f = facts(s, st);
   const objectives = assessObjectives(s, st);
   const met = objectives.filter((o) => o.met).length;
@@ -130,4 +151,10 @@ export function scenarioScorecard(s: Scenario, st: DialogueState): ScorecardItem
   items.push({ id: 'closing', label: 'Closing', score: !st.nextStepAsked ? 0 : st.outcome === 'booked' ? 100 : st.outcome === 'followup' ? 60 : 30, evidence: !st.nextStepAsked ? 'You never asked for a next step.' : st.outcome === 'booked' ? 'You asked for the next step and it was booked.' : st.outcome === 'followup' ? 'You asked, and a follow-up was agreed.' : 'You asked for the next step before the customer was ready.' });
   items.push({ id: 'objectives', label: 'The three objectives', score: clamp((met / 3) * 100), evidence: `${met} of 3 achieved: ${objectives.map((o) => `${o.met ? 'yes' : 'no'} (${o.label.toLowerCase()})`).join('; ')}.` });
   return items;
+}
+
+/** What the call's result is called. A gate scenario is not always an appointment: a gatekeeper call is won by getting through. */
+export function outcomeLabel(s: Scenario | null | undefined, outcome: string | null | undefined): string {
+  if (s?.playbook?.kind === 'gates') return outcome === 'booked' ? 'Objective achieved' : outcome === 'followup' ? 'Partial progress, follow-up agreed' : 'Call lost';
+  return outcome === 'booked' ? 'Appointment booked' : outcome === 'followup' ? 'Follow-up agreed' : 'Call lost';
 }

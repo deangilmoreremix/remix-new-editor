@@ -10,7 +10,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { fmtBytes } from '../../lib/smartsales/browserAI/capabilities';
 import { buildCoachMessages, buildMessages, cleanReply, type Difficulty, type Persona, type Turn } from '../../lib/smartsales/browserAI/conversation';
 import { buildScenarioSystemPrompt } from '../../lib/smartsales/browserAI/scenarioPrompt';
-import { assessObjectives, buildScenario, getIndustry, getObjection, industryIds, objectionIds, scenarioScorecard, startState, step, type DialogueState, type ObjectiveResult, type ScorecardItem } from '../../lib/smartsales/scenarios';
+import { ScenarioPicker, NO_SCENARIO } from './ScenarioPicker';
+import { assessObjectives, buildScenario, buildPlaybookScenario, getSalesScenario, getIndustry, getObjection, industryIds, objectionIds, scenarioScorecard, startState, step, type DialogueState, type ObjectiveResult, type ScorecardItem } from '../../lib/smartsales/scenarios';
 import { downloadBytes, dtypeFor } from '../../lib/smartsales/browserAI/modelRegistry';
 import { SCRIPTED_OPENER, scriptedCoaching, scriptedReply } from '../../lib/smartsales/browserAI/scripted';
 import { useLocalLLM } from './local/useLocalLLM';
@@ -51,7 +52,8 @@ function restorePersona(saved: Partial<Persona> | null): Persona | null {
   const ind = IND_IDS.includes(saved.industryId || '') ? (saved.industryId as string)
     : IND_IDS.find((id) => getIndustry(id)?.name.toLowerCase() === String(saved.industry || '').toLowerCase()) || IND_IDS[0];
   const obj = OBJ_IDS.includes(saved.objectionId || '') ? (saved.objectionId as string) : OBJ_IDS[0];
-  return personaFor(ind, obj, difficulty);
+  const playbookId = getSalesScenario(saved.playbookId || '') ? (saved.playbookId as string) : undefined;
+  return { ...personaFor(ind, obj, difficulty), ...(playbookId ? { playbookId } : {}), ...(playbookId && Number(saved.dealValue) > 0 ? { dealValue: Number(saved.dealValue) } : {}) };
 }
 
 function LocalAIInner({ customerId }: { customerId: string }) {
@@ -68,8 +70,10 @@ function LocalAIInner({ customerId }: { customerId: string }) {
   const [showVoice, setShowVoice] = useState(false);
   const salesTurns = useRef(0);
   const scenario = useMemo(
-    () => buildScenario({ industryId: persona.industryId || IND_IDS[0], objectionId: persona.objectionId || OBJ_IDS[0], difficulty: persona.difficulty }),
-    [persona.industryId, persona.objectionId, persona.difficulty],
+    () => (persona.playbookId
+      ? buildPlaybookScenario({ scenarioId: persona.playbookId, industryId: persona.industryId || IND_IDS[0], objectionId: persona.objectionId || OBJ_IDS[0], difficulty: persona.difficulty, dealValue: persona.dealValue })
+      : buildScenario({ industryId: persona.industryId || IND_IDS[0], objectionId: persona.objectionId || OBJ_IDS[0], difficulty: persona.difficulty })),
+    [persona.industryId, persona.objectionId, persona.difficulty, persona.playbookId, persona.dealValue],
   );
   const dialogue = useRef<DialogueState>(startState(scenario));
   const endRef = useRef<HTMLDivElement>(null);
@@ -135,7 +139,7 @@ function LocalAIInner({ customerId }: { customerId: string }) {
     let engine: 'local-llm' | 'scripted' = 'scripted';
     if (llm.engine.engine === 'local-llm') {
       try {
-        const r = await llm.generate(buildCoachMessages(persona, turns), { maxNewTokens: 140, temperature: 0.4 });
+        const r = await llm.generate(buildCoachMessages(persona, turns, scenario.playbook?.evaluation), { maxNewTokens: 140, temperature: 0.4 });
         text = r.text.trim();
         engine = 'local-llm';
       } catch { /* fall back */ }
@@ -224,10 +228,19 @@ function LocalAIInner({ customerId }: { customerId: string }) {
       </div>
 
       <section aria-label="Practice setup" className="grid gap-2 sm:grid-cols-3 text-sm">
+        <div className="sm:col-span-3">
+          <ScenarioPicker
+            idPrefix="lai" scenarioId={persona.playbookId || NO_SCENARIO}
+            onScenarioChange={(id) => setPersona((p) => ({ ...p, playbookId: id || undefined, dealValue: undefined }))}
+            dealValue={persona.dealValue ?? null}
+            onDealValueChange={(v) => setPersona((p) => ({ ...p, dealValue: v ?? undefined }))}
+            selectClassName="w-full rounded border border-ss-line2 bg-ss-sunken text-ss-ink [color-scheme:dark] px-2 py-1"
+          />
+        </div>
         <label className="space-y-1"><span>Industry</span>
-          <select className="w-full rounded border border-ss-line2 bg-ss-sunken text-ss-ink [color-scheme:dark] px-2 py-1" value={persona.industryId} onChange={(e) => setPersona(personaFor(e.target.value, persona.objectionId || OBJ_IDS[0], persona.difficulty))}>{IND_IDS.map((id) => <option key={id} value={id}>{getIndustry(id)?.name}</option>)}</select></label>
-        <label className="space-y-1"><span>Main objection</span>
-          <select className="w-full rounded border border-ss-line2 bg-ss-sunken text-ss-ink [color-scheme:dark] px-2 py-1" value={persona.objectionId} onChange={(e) => setPersona(personaFor(persona.industryId || IND_IDS[0], e.target.value, persona.difficulty))}>{OBJ_IDS.map((id) => <option key={id} value={id}>{getObjection(id)?.label}</option>)}</select></label>
+          <select className="w-full rounded border border-ss-line2 bg-ss-sunken text-ss-ink [color-scheme:dark] px-2 py-1" value={persona.industryId} onChange={(e) => setPersona({ ...personaFor(e.target.value, persona.objectionId || OBJ_IDS[0], persona.difficulty), playbookId: persona.playbookId, dealValue: persona.dealValue })}>{IND_IDS.map((id) => <option key={id} value={id}>{getIndustry(id)?.name}</option>)}</select></label>
+        <label className="space-y-1" hidden={Boolean(persona.playbookId)}><span>Main objection</span>
+          <select className="w-full rounded border border-ss-line2 bg-ss-sunken text-ss-ink [color-scheme:dark] px-2 py-1" value={persona.objectionId} onChange={(e) => setPersona({ ...personaFor(persona.industryId || IND_IDS[0], e.target.value, persona.difficulty), playbookId: persona.playbookId, dealValue: persona.dealValue })}>{OBJ_IDS.map((id) => <option key={id} value={id}>{getObjection(id)?.label}</option>)}</select></label>
         <label className="space-y-1"><span>Difficulty</span>
           <select className="w-full rounded border border-ss-line2 bg-ss-sunken text-ss-ink [color-scheme:dark] px-2 py-1" value={persona.difficulty} onChange={(e) => setPersona({ ...persona, difficulty: e.target.value as Difficulty })}><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
       </section>

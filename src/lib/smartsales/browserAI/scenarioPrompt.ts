@@ -10,6 +10,22 @@ import { budgetPhrase } from '../scenarios/generate';
 import { moodLabel } from '../scenarios/engine';
 import { TONE } from './conversation';
 
+/** The part of the prompt that comes from the registry scenario (role, situation, what is earned so far). Hidden concerns are only included once a gate is earned. */
+function playbookLines(s: Scenario, st: DialogueState): string[] {
+  const pb = s.playbook;
+  if (!pb) return [];
+  const gates = st.gates ?? {};
+  const earned = Object.keys(gates).length;
+  const lines = [
+    `This call is a "${pb.name}" practice scenario. You play: ${pb.customerRole}. Situation: ${pb.situation}`,
+    `What the salesperson is trying to achieve: ${pb.objective} Do not make it easy: only move forward when they actually do these things: ${pb.progress.join('; ')}.`,
+  ];
+  if (pb.kind === 'gates' && earned >= 1) lines.push(`They have done ${earned} of ${s.objectives.length} of what you were waiting for, so you may now show the matching concern: ${pb.hiddenConcerns.join(' ')}`);
+  else lines.push('You have private concerns you do not volunteer. Do not mention them until the salesperson earns it.');
+  lines.push('Never agree to buy or to a meeting just because they ask. Agree only when their conditions in this call are met.');
+  return lines;
+}
+
 export function buildScenarioSystemPrompt(s: Scenario, st: DialogueState): string {
   const problems = s.vocab.painLower.slice(0, 3).join('; ');
   const parts = [
@@ -19,6 +35,7 @@ export function buildScenarioSystemPrompt(s: Scenario, st: DialogueState): strin
     `Problems you live with, to mention only if they ask good questions about your business: ${problems}.`,
     `Your mood right now: ${moodLabel(st.mood)}.`,
   ];
+  parts.push(...playbookLines(s, st));
 
   if (st.revealed) {
     parts.push(`They listened and asked well, so you may now say the real reason behind your objection, in your own words: ${s.hidden.realReason}`);

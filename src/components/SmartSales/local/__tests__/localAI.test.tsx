@@ -109,6 +109,35 @@ describe('LocalAI', () => {
     expect(prompts[1]).toMatch(/Never mention a budget/);
   });
 
+  it('offers the 40 sales scenarios, and the chosen scenario changes the opening, what the model is told and what it may reveal', async () => {
+    caps.value = supportedCaps;
+    cacheState.cached = true;
+    await mount();
+    const picker = screen.getByLabelText('Sales scenario') as HTMLSelectElement;
+    expect(picker.querySelectorAll('optgroup option').length).toBe(40);
+    expect(picker.value).toBe('');
+    fireEvent.click(await screen.findByText('Load model'));
+    await waitFor(() => expect(screen.getByTestId('engine-status').textContent).toMatch(/on-device AI/));
+    const opening: string[] = [];
+    const prompts: string[] = [];
+    for (const id of ['gatekeeper', 'renewal-and-referrals']) {
+      fireEvent.change(picker, { target: { value: id } });
+      expect((screen.getByLabelText('Main objection').closest('label') as HTMLElement).hidden).toBe(true);
+      fireEvent.click(screen.getByRole('button', { name: /^(Start|Restart) call$/ }));
+      opening.push((await screen.findAllByTestId('turn-customer')).at(-1)!.textContent || '');
+      await say('Hello, my name is Sam and I am calling about a short video I made for your business.');
+      prompts.push(generate.mock.calls.at(-1)![0][0].content);
+    }
+    expect(opening[0]).not.toBe(opening[1]);
+    expect(prompts[0]).toMatch(/Getting past a gatekeeper/);
+    expect(prompts[0]).toMatch(/Receptionist or assistant/);
+    expect(prompts[1]).toMatch(/Renewing contracts and securing referrals/);
+    expect(prompts[0]).not.toBe(prompts[1]);
+    // the first gate was earned by that opening reply, so only now may the matching concern be shown
+    expect(prompts[0]).toMatch(/you may now show the matching concern/);
+    expect(prompts[0]).toMatch(/Never agree to buy or to a meeting just because they ask/);
+  });
+
   it('declining the consent falls back to scripted practice and downloads nothing', async () => {
     caps.value = supportedCaps;
     await mount();

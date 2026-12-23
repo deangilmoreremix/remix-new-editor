@@ -6,6 +6,7 @@
 import { classifyReply, normalizeText } from './classify';
 import { budgetPhrase, hash } from './generate';
 import type { DialogueState, DialogueTurn, Outcome, Scenario, StepResult } from './types';
+import { playbookStep } from './playbooks';
 
 const DAYS = ['Tuesday at 10:00', 'Wednesday at 2:30', 'Thursday at 9:00', 'Monday at 4:00', 'Friday at 11:00', 'next Tuesday at 1:00'];
 
@@ -52,6 +53,7 @@ function pick(list: string[], s: Scenario, turn: number, salt = 0): string {
 
 export function startState(s: Scenario): DialogueState {
   return {
+    ...(s.playbook?.kind === 'gates' ? { gates: {}, stalls: 0 } : {}),
     scenarioId: s.id,
     phase: 'objection',
     mood: s.startMood,
@@ -236,6 +238,7 @@ export interface StepOptions {
 
 /** Advance the conversation by one salesperson reply. Pure: returns a new state. */
 export function step(s: Scenario, prev: DialogueState, reply: string, opts: StepOptions = {}): StepResult {
+  if (s.playbook?.kind === 'gates') return playbookStep(s, prev, reply);
   if (prev.ended) {
     return { state: prev, customerLine: '', moodDelta: 0, intents: [], branch: 'ended', ended: true, outcome: prev.outcome };
   }
@@ -512,6 +515,17 @@ function industryAdjustments(s: Scenario, st: DialogueState, reasons: string[]):
 
 /** Local, explainable scoring for a finished practice call (0-100) with the reasons behind it. */
 export function scoreOutcome(s: Scenario, st: DialogueState): { score: number; reasons: string[] } {
+  if (s.playbook?.kind === 'gates') {
+    const earned = Object.keys(st.gates ?? {}).length;
+    const reasons: string[] = [];
+    let score = st.outcome === 'booked' ? 70 : st.outcome === 'followup' ? 45 : 15;
+    reasons.push(st.outcome === 'booked' ? 'The objective was achieved (+70 base).' : st.outcome === 'followup' ? 'Partial progress, follow-up agreed (+45 base).' : 'Call lost (15 base).');
+    s.objectives.forEach((o) => { if (st.gates?.[o.id]) { score += 5; reasons.push(`${o.label} (+5).`); } });
+    score += Math.min(10, Math.round((st.mood - s.startMood) / 4));
+    reasons.push(`Mood moved from ${s.startMood} to ${st.mood}. ${earned} of ${s.objectives.length} objectives earned.`);
+    if (st.warnings > 0) { score -= 10 * st.warnings; reasons.push('Pushy or over-promising language cost points.'); }
+    return { score: Math.max(0, Math.min(100, score)), reasons };
+  }
   const reasons: string[] = [];
   let score = st.outcome === 'booked' ? 70 : st.outcome === 'followup' ? 50 : 20;
   reasons.push(
