@@ -73,6 +73,16 @@ test("images and the film the pages use are shipped; missing upstream images are
   for (const rel of google) assert.ok(fs.existsSync(path.join(OUT, rel)), `${rel}: referenced but not shipped`);
 });
 
+test("a video's cover picture is shipped and addressed under the help site", () => {
+  const posters = [...pages.map(read).join("\n").matchAll(/poster="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(posters.length > 0);
+  for (const href of posters) {
+    const rel = href.replace(/^\/smartagentsdr-help\//, "");
+    assert.notEqual(rel, href, `${href}: not under the help site`);
+    assert.ok(fs.existsSync(path.join(OUT, rel)), `${href}: not shipped`);
+  }
+});
+
 test("screenshots retaken from the rebranded app replace upstream's, and every replacement matches a file upstream has", () => {
   const ovr = path.join(here, "overrides");
   const files = walk(ovr).map((f) => path.relative(ovr, f));

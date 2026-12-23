@@ -142,7 +142,7 @@ function remarkBrand(ctx) {
       if (node.type === "mdxJsxFlowElement" || node.type === "mdxJsxTextElement") {
         let gone = false;
         for (const a of node.attributes ?? []) if (a.type === "mdxJsxAttribute" && typeof a.value === "string") {
-          if (a.name === "href" || a.name === "src") { const r = resolveHref(a.value, ctx.url); if (r.missing) gone = true; else if (r.drop) a.value = ""; else if (r.href) a.value = r.href; }
+          if (a.name === "href" || a.name === "src" || a.name === "poster") { const r = resolveHref(a.value, ctx.url); if (r.missing) gone = true; else if (r.drop) a.value = ""; else if (r.href) a.value = r.href; }
           else a.value = rebrand(a.value);
         }
         if (gone && parent && typeof index === "number") { parent.children.splice(index, 1); return index; }
