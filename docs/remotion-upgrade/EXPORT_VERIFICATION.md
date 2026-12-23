@@ -131,3 +131,32 @@ A live blob URL and a revoked one (re-made from the kept File for that export on
 
 Safari on macOS and iOS (Firefox 162.0.1 and WebKitGTK 2.52.6 ran one 16:9 MP4 project only; no 9:16/1:1, WebM or GIF there), a real GPU (all engines used software GL), hardware H.264, real source footage of people / a real voice, animated WebP as an export format, GIF through the UI, the 107 weak or failing library ids, and listening to audible playback (live ramps about 0.1 s late, cause not investigated).
 
+
+
+## End-card logo delay in a real full MP4 (slice final11)
+Method: `harness/mp4endcard.mjs` (real Chromium 158, production `exportPersonalizedVideo`, so the whole `renderMediaOnWeb` MP4 path, not stills). Project: 16:9, 150 frames at 30 fps, end card from frame 105, 3 images, a 5 s 440 Hz tone as project audio; two files, `endCardLogoDelay` absent (0) and 2. Files: `evidence/final11/endcard-delay0.mp4`, `endcard-delay2.mp4`. Frames 104 to 121 were decoded with `ffmpeg` (`select=between(n,104,121)`, scaled to 960 wide) and compared with (a) the live Remotion Player screenshot at each frame and (b) a `captureCompositionFrame` still at the same frame. Montage (rows: mp4 delay 0, mp4 delay 2, preview delay 0, preview delay 2; columns frames 107, 109, 111): `evidence/final11/endcard-mp4-vs-preview-f107-109-111.jpg`.
+
+| Check | delay 0 | delay 2 |
+| --- | --- | --- |
+| ffprobe video | h264, 150 frames, 5.000 s | h264, 150 frames, 5.000 s |
+| ffprobe audio | aac, 5.013 s | aac, 5.013 s |
+| `ffmpeg -f null` full decode | ok | ok |
+| audio volumedetect | mean -21.1 dB, max -17.6 dB | mean -21.1 dB, max -17.6 dB |
+| render time | 9.4 s | 8.4 s |
+
+So the delay changes neither video length, frame count, nor audio length or level.
+
+Logo ghost, measured as the end-card logo's red-minus-green level over its fill pixels (0 = absent, about 195 = settled; 109 is the analytic ghost frame):
+
+| Frame | preview d0 | still d0 | mp4 d0 | preview d2 | still d2 | mp4 d2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 107 | 3.5 | 1.0 | 1.3 | -15.8 | -15.8 | -15.9 |
+| 108 | 30.2 | 26.7 | 27.1 | -11.9 | -12.3 | -11.9 |
+| 109 | 68.7 | 64.0 | 64.0 | 9.4 | 8.5 | 8.3 |
+| 110 | 113.7 | 108.0 | 107.0 | 45.4 | 42.6 | 41.8 |
+| 111 | 137.6 | 132.8 | 132.6 | 90.3 | 86.8 | 87.0 |
+| 112 | 153.2 | 148.8 | 146.4 | 137.8 | 134.9 | 134.7 |
+
+At the ghost frame 109 the logo is at about 0.33 of full level without the delay (where it overlaps the fading business name, see the montage) and about 0.04 with it, in the preview and in the MP4 alike. Over all 18 frames the MP4 stays within 0.1 to 6.7 levels of the preview for the logo (largest at settled frames, 195.9 preview vs 190.7 MP4, H.264 colour), and the delayed logo enters two frames later in both. Whole-frame mean absolute difference, MP4 frame vs still of the same frame: 0.81 to 1.44 for frames 104 to 111, 1.8 to 2.6 afterwards (H.264 quantisation of the settled background; the preview vs still difference is 0.3 to 1.2). The MP4 frame n matches the still of frame n (0.8 to 2.6) and not n+1 or n-1 (above 2.3 up to 27), so there is no frame offset in the file.
+
+Limits: image-source project (no source video), one machine and one run per file, no listening test (levels only), 16:9 and 30 fps only.
