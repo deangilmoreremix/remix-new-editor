@@ -405,6 +405,13 @@ export function renderLandingPage({ page, tokens = {}, handlers = {}, preview = 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (preview) { status.textContent = 'Preview only: nothing is sent.'; return; }
+      // The browser's own required / email checks normally stop an invalid form before this runs; this keeps the answer visible
+      // (and nothing sent) where a submit gets through anyway.
+      if (typeof form.checkValidity === 'function' && !form.checkValidity()) {
+        status.textContent = 'Please fill in the required fields and check your email address.';
+        try { form.reportValidity?.(); } catch { /* optional */ }
+        return;
+      }
       const data = {};
       new FormData(form).forEach((v, k) => { data[k] = String(v); });
       submit.disabled = true;

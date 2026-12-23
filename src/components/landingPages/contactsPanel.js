@@ -3,7 +3,7 @@
 
 import { parseCsv, guessMapping, buildContacts, exportLinksCsv, contactLabel, CONTACT_FIELDS, MAX_CONTACTS_PER_IMPORT } from '../../lib/landingPages/csv.js';
 import { syncPanel } from './syncPanel.js';
-import { addContacts, listContacts, removeContact, fetchContactStats, personalUrl } from '../../lib/landingPages/client.js';
+import { addContacts, listContacts, removeContact, fetchContactStats, personalUrl, setContactLinkOff } from '../../lib/landingPages/client.js';
 
 const INPUT = 'rounded-lg border border-white/10 bg-white/5 px-2 py-1.5 text-sm text-white focus:outline-none focus:border-primary/50';
 const BTN = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm font-bold text-white hover:border-primary/60 hover:text-primary transition-colors disabled:opacity-50';
@@ -50,7 +50,7 @@ function download(name, text) {
  * @param {object} o { page, getClient(): Promise<supabase>, toast(msg, type), copy(text, label) }
  * @returns {HTMLElement}
  */
-export function contactsPanel({ page, getClient, toast, copy }) {
+export function contactsPanel({ page, getClient, toast, copy, setLinkOff = setContactLinkOff }) {
   const root = el('div', 'flex flex-col gap-4');
   const state = { contacts: [], stats: new Map(), filter: 'all' };
 
@@ -124,6 +124,8 @@ export function contactsPanel({ page, getClient, toast, copy }) {
       const name = el('td', 'px-3 py-2');
       name.append(el('div', 'font-bold', contactLabel(c)));
       if (c.fields?.email) name.append(el('div', 'text-xs text-secondary', c.fields.email));
+      const off = !!c.fields?.linkRevoked;
+      if (off) name.append(el('div', 'text-xs text-amber-300', 'Personal link is off: visitors see the generic page'));
       const cells = [
         c.fields?.company || '',
         String(s.views || 0),
@@ -138,13 +140,26 @@ export function contactsPanel({ page, getClient, toast, copy }) {
       const link = el('button', BTN_SM, 'Copy link');
       link.type = 'button';
       link.addEventListener('click', () => copy(personalUrl(page.id, c.id), 'Personal link'));
+      const toggle = el('button', `${BTN_SM} ml-2`, off ? 'Turn link on' : 'Turn link off');
+      toggle.type = 'button';
+      toggle.addEventListener('click', async () => {
+        toggle.disabled = true;
+        try {
+          const nowOff = await setLinkOff(page.id, c.id, !off);
+          toast(nowOff ? 'Personal link turned off' : 'Personal link turned on', 'success');
+          await load();
+        } catch (err) {
+          toast(err.message || 'Could not change the link', 'error'); // the link is unchanged: say so, never pretend
+          toggle.disabled = false;
+        }
+      });
       const del = el('button', `${BTN_SM} ml-2 text-red-300`, 'Remove');
       del.type = 'button';
       del.addEventListener('click', async () => {
         if (!window.confirm(`Remove ${contactLabel(c)}? Their link will stop personalizing.`)) return;
         try { await removeContact(await getClient(), c.id); await load(); } catch (err) { toast(err.message, 'error'); }
       });
-      actions.append(link, del);
+      actions.append(link, toggle, del);
       tr.appendChild(actions);
       tbody.appendChild(tr);
     });

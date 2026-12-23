@@ -44,6 +44,26 @@ Remix is Vite + Supabase (RLS, RPCs, the `lead-capture` edge function), not Next
 Tests: `src/lib/landingPages/__tests__/serverSlice3.test.js` (17). Not ported: OHB `serverPages`, `serverVisibility`, `serverDrafts`, `leadsHeatServer`, `profileGate` (need Next routes or puck-starter).
 Known gap: remix's `landing_pages` public read policy returns the whole `config`, so a published page's saved business profile is readable by anon through PostgREST; closing it needs a column/view migration (not written).
 
+## Slice 3 wiring into the customer paths
+
+Client helper: `src/lib/landingPages/serverClient.js` (`callPagesServer`). Rule everywhere: the function's own JSON answer (`{ ok: boolean }`) is final, including a refusal; the older path runs ONLY when the function is unreachable (fetch error, HTTP 404/502/503/504, or a non-JSON reply).
+
+| Path | Now | Fallback |
+|---|---|---|
+| Public `/p/<id>?c=` (`fetchContactTokens`, used by `VideoPage.jsx`) | `contact` action: allow-listed fields, a turned-off link gives the generic page | Existing `landing_page_contact_tokens` RPC, only when unreachable. The RPC still returns tokens for a revoked link until migration `20261223100000` is applied, so with the function down a revoked link is not honoured. |
+| Interaction batches (`recordPageInteraction`) | `events` action (validation, 1200/min per page, 120/min per address) | `record_page_interaction` RPC only when unreachable. 429/400 drop the batch. |
+| Editor save (`updatePage`, used by the studio Save/Publish, autosave and the picker) | `save` action when a Clerk session token exists: publish gate on publish and on saves to a live page, profile preservation. `videoUrl` and the schedule fields are not part of the action; they are written directly after the gate accepted. | Direct row-security write when unreachable, when there is no token (guest or signed out) or when the function answers 401. A gate rejection (422) throws its message into the existing save error toast and writes nothing. |
+| Contacts table | "Turn link off/on" button calls `revoke`/`restore` (`setContactLinkOff`) and shows the state | None by design: unreachable, refused or signed out shows an error and the link is unchanged. |
+
+NOT wired, and why:
+- `recordPageEvent` (view, play, progress, cta, lead, ab_*) stays on the `record_page_event` RPC. The `events` action writes to `landing_page_interactions` through `record_page_interaction`, a different table from the one that feeds Funnel, Stats and A/B, and its allow-list excludes `lead`, `form_submit` and the `ab_*` kinds. Switching would empty the owner's existing totals.
+- `recordPageHeat` stays on `record_page_heat`: the function has no heat action.
+- Lead submissions: `submitPageLead` posts `{ pageId, contactId, kind, data, source }` to the `lead-capture` edge function, which stores a `video_leads` row (`project_id` = page id, `source.contactId`), one per email per page (`email_key` unique index), with its own `sanitizeSource`/`attributionOf`, rate limits and a 404 for unpublished, scheduled or ended pages. `leadStore.js` targets `landing_page_leads` with `submission_id` and `attribution` columns that no remix migration creates, and remix leads are not stored there. Applying it needs a migration plus a change of the store, so it was left alone. Gap: that route does not check email format server-side (the form's own required/email checks and the new visible validation message run first).
+- The contact `variant` returned by the `contact` action is not rendered by `VideoPage.jsx` (only tokens are), so approved per-contact variants stay unused until the page render consumes them.
+- Function-side caveat: `getOwnedPage` reads `landing_pages` only; once migration `20261223110000` (private profile) is applied, the `save` action must read the private row before relying on profile preservation.
+
+Tests: `src/lib/landingPages/__tests__/serverWiring.test.js` (25, fake fetch). `render.js` form now shows "Please fill in the required fields and check your email address." and sends nothing when the form is invalid.
+
 ## Slice 2 (editor blocks and customer UI), ported into remix
 
 Mapping used: OHB `puck/` = remix `editor/`, `puckConfig` = `editorConfig`, `config.puck` = `config.editor`, `puck-*` design ids = `editable-*`. The slice-1 logic reads either shape (`applySiteProfile`, `creationSummary`, `templateMatch`, `templateRecommend`, `qualityGate`, `sales`, `brand`). `__tests__/helpers/ohbShape.js` lets the OHB tests run unchanged against remix data.

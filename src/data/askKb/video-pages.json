@@ -24,7 +24,7 @@
     "Call to action and lead form on the page.",
     "Customer panel: personalize the page for one customer with tokens such as first name and company.",
     "Public link at /p/<slug> and an embed code.",
-    "Page statistics and a contacts list (CSV import).",
+    "Page statistics and a contacts list (CSV import). Each contact's personal link can be turned off (the link then shows the generic page) and back on from the contacts table.",
     "AI copy rewrite for page sections with accept or reject.",
     "Create from a website: reads a business website with the free quick scan (or reuses saved research) and prepares an editable draft page from only what the site publishes, with a recommended design, approvals for pictures and quotes, and checks before publishing.",
     "Leads tab: score from your rules (you set the points; it is not a forecast of who will buy), with the reasons shown, sort, minimum-score filter and a score column in the CSV.",
