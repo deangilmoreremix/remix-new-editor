@@ -451,7 +451,7 @@ export function applyPaintOrderCompat(root) {
 
 /** Everything the web renderer needs re-expressed before a frame is drawn (rendering only): stripes, paint order, masks. */
 export function applyRenderCompat(root, hooks = {}, doc = typeof document !== 'undefined' ? document : null) {
-  return applyBackgroundCompat(root, hooks, doc) + applyGradientCompat(root, hooks, doc) + applyPaintOrderCompat(root) + applyMaskCompat(root, hooks, doc) + applyPremultipliedGradients(root) + applySvgDefsCompat(root, doc) + applySvgBoxCompat(root) + applySvgStyleCompat(root) + applyBoxShadowSpreadCompat(root, doc, hooks) + applySwarmCompat(root, doc, hooks) + applyForeignObjectCompat(root, doc) + applyZeroClipCompat(root) + applyBehindBackgroundCompat(root) + applyTextShadowCompat(root, doc) + applyUrlBackgroundCompat(root, hooks, doc) + applyPerspectiveCompat(root) + applySvgFontCompat(root, doc) + applyTextShadowAlphaCompat(root);
+  return applyBackgroundCompat(root, hooks, doc) + applyGradientCompat(root, hooks, doc) + applyPaintOrderCompat(root) + applyMaskCompat(root, hooks, doc) + applyPremultipliedGradients(root) + applySvgDefsCompat(root, doc) + applySvgBoxCompat(root) + applySvgStyleCompat(root) + applyBoxShadowSpreadCompat(root, doc, hooks) + applySwarmCompat(root, doc, hooks) + applyForeignObjectCompat(root, doc) + applyZeroClipCompat(root) + applyBehindBackgroundCompat(root) + applyTextShadowCompat(root, doc) + applyUrlBackgroundCompat(root, hooks, doc) + applyUrlLayerBackgroundCompat(root, hooks, doc) + applyPerspectiveCompat(root) + applySvgFontCompat(root, doc) + applyTextShadowAlphaCompat(root);
 }
 
 // ---- stacked / radial / linear gradient backgrounds -----------------------------------------------------------------------------------
@@ -1324,12 +1324,14 @@ export function applyVisibilityCompat(root) {
 // hero from one such PNG in a CSS variable). The element's url layers are composed (size, position, repeat) on a canvas of its padding box and shown
 // through the same prepended <img> the gradient bake uses. Mixed url + gradient lists are left alone. Runs once per element and value.
 
+/** True when applyUrlBackgroundCompat (slice final7) paints this element: one data: image, px-sized, fully repeating. */
+const isRepeatingPxTile = (cs) => !!dataUrlOfBackground(cs.backgroundImage) && /^([\d.]+)px(?:\s+([\d.]+)px)?$/.test(cs.backgroundSize.trim()) && /^repeat( repeat)?$/.test(cs.backgroundRepeat.trim());
 const bgLen = (tok, ref) => { const m = /^(-?[\d.]+)(px|%)$/.exec(String(tok || '').trim()); return m ? (m[2] === '%' ? (parseFloat(m[1]) / 100) * ref : parseFloat(m[1])) : null; };
 const loadBgImage = (url, doc) => new Promise((resolve) => {
   const im = doc.createElement('img'); im.crossOrigin = 'anonymous';
   im.onload = () => resolve(im); im.onerror = () => resolve(null); im.src = url;
 });
-export function applyUrlBackgroundCompat(root, hooks = {}, doc = typeof document !== 'undefined' ? document : null) {
+export function applyUrlLayerBackgroundCompat(root, hooks = {}, doc = typeof document !== 'undefined' ? document : null) {
   if (!doc) return 0;
   let n = 0;
   for (const el of [root, ...root.querySelectorAll('*')]) {
@@ -1338,6 +1340,7 @@ export function applyUrlBackgroundCompat(root, hooks = {}, doc = typeof document
     if (!bi || !bi.includes('url(')) continue;
     const layers = splitTop(bi).filter((x) => x !== 'none');
     if (!layers.length || !layers.every((l) => /^url\(/i.test(l))) continue;
+    if (isRepeatingPxTile(cs)) continue; // a px-sized, fully repeating single data tile belongs to applyUrlBackgroundCompat (slice final7)
     const w = el.clientWidth, h = el.clientHeight;
     if (!(w > 0 && h > 0) || w * h > 4096 * 4096) continue;
     const all = splitTop(bi);
