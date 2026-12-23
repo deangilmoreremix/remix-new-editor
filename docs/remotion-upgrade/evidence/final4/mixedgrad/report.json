@@ -1,0 +1,71 @@
+[
+ {
+  "id": "rtl-ar-grad@90",
+  "base": "rtl-ar-grad",
+  "frame": 90,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": "svg-stroke",
+  "svgTexts": 2,
+  "opMin": null,
+  "opMax": null,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": {
+   "color": "#ff0000",
+   "width": 0.06
+  },
+  "gradient": true
+ },
+ {
+  "id": "mixed-grad@90",
+  "base": "mixed-grad",
+  "frame": 90,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": "svg-stroke",
+  "svgTexts": 2,
+  "opMin": null,
+  "opMax": null,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": {
+   "color": "#ff0000",
+   "width": 0.06
+  },
+  "gradient": true
+ },
+ {
+  "id": "grad-word@90",
+  "base": "grad-word",
+  "frame": 90,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": "svg-stroke",
+  "svgTexts": 3,
+  "opMin": null,
+  "opMax": null,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": {
+   "color": "#ff0000",
+   "width": 0.06
+  },
+  "gradient": true
+ }
+]

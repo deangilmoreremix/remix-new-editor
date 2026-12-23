@@ -53,7 +53,7 @@ export const fourToneMonoTitlerTemplate: RemotionDesignTemplate = {
   media: [],
   animation: { durationInFrames: 120, delayInFrames: 0, easing: 'easeInOutCubic hard-edged wipe + shimmer' },
   placement: { x: 0.5, y: 0.5, scale: 1, opacity: 1, animation: 'none', endFrame: 120 },
-  aspectRatios: ['16:9', '1:1'],
+  aspectRatios: ALL_RATIOS,
   requiredMedia: [],
   capabilities: {
     preview: true,
@@ -62,7 +62,7 @@ export const fourToneMonoTitlerTemplate: RemotionDesignTemplate = {
       'Renders in the browser export path: inline SVG rects only, no media, no filters. The upstream paints ' +
       'its darkest tone over the whole canvas, so it plays as a full-screen intro card (120 frames). The 5x7 ' +
       'bitmap font never wraps: the title is cut to 17 characters and the subtitle to 34; unsupported ' +
-      'characters become spaces. The 480x270 scene is letterboxed on square canvases.',
+      'characters become spaces. On taller frames (1:1, 4:5, 9:16) the canvas gains rows instead of being letterboxed and the panel sits in the lower part.',
   },
   previewCompatible: true,
 }
@@ -86,7 +86,7 @@ export const pixelTypewriterQuoteTemplate: RemotionDesignTemplate = {
   media: [],
   animation: { durationInFrames: 150, delayInFrames: 0, easing: 'linear character reveal (cps)' },
   placement: { x: 0.5, y: 0.5, scale: 1, opacity: 1, animation: 'none', endFrame: 150 },
-  aspectRatios: ['16:9', '1:1'],
+  aspectRatios: ALL_RATIOS,
   requiredMedia: [],
   capabilities: {
     preview: true,
@@ -114,7 +114,7 @@ export const pixelMosaicTransitionTemplate: RemotionDesignTemplate = {
   media: [],
   animation: { durationInFrames: MOSAIC_END_FRAME, delayInFrames: 0, easing: 'eased cell-size sweep, then fade' },
   placement: { x: 0.5, y: 0.5, scale: 1, opacity: 1, animation: 'none', endFrame: MOSAIC_END_FRAME },
-  aspectRatios: ['16:9', '1:1'],
+  aspectRatios: ALL_RATIOS,
   requiredMedia: [],
   capabilities: {
     preview: true,
@@ -144,7 +144,7 @@ export const pouroverDripFillGaugeTemplate: RemotionDesignTemplate = {
   media: [],
   animation: { durationInFrames: 150, delayInFrames: 0, easing: 'smoothstep fill (fillSpeed 0.6)' },
   placement: { x: 0.5, y: 0.5, scale: 1, opacity: 1, animation: 'none', endFrame: 150 },
-  aspectRatios: ['16:9', '1:1'],
+  aspectRatios: ALL_RATIOS,
   requiredMedia: [],
   capabilities: {
     preview: true,
@@ -172,7 +172,7 @@ export const pixelCandlestickOhlcTemplate: RemotionDesignTemplate = {
   media: [],
   animation: { durationInFrames: 150, delayInFrames: 0, easing: 'column-by-column pop (ease-out quad)' },
   placement: { x: 0.5, y: 0.5, scale: 1, opacity: 1, animation: 'none', endFrame: 150 },
-  aspectRatios: ['16:9', '1:1'],
+  aspectRatios: ALL_RATIOS,
   requiredMedia: [],
   capabilities: {
     preview: true,
@@ -290,7 +290,7 @@ export const inkSpreadTransitionTemplate: RemotionDesignTemplate = {
   media: [],
   animation: { durationInFrames: INK_END_FRAME, delayInFrames: 14, easing: 'Easing.inOut(Easing.ease) ink spread' },
   placement: { x: 0.5, y: 0.5, scale: 1, opacity: 1, animation: 'none', endFrame: INK_END_FRAME },
-  aspectRatios: ['16:9'],
+  aspectRatios: ALL_RATIOS,
   requiredMedia: [],
   capabilities: {
     preview: true,
@@ -299,8 +299,8 @@ export const inkSpreadTransitionTemplate: RemotionDesignTemplate = {
       'Renders in the browser export path only if the renderer supports SVG filters (feGaussianBlur, ' +
       'feTurbulence, feDisplacementMap) — verify in an exported frame. The ink is painted in the after colour and ' +
       'the after label in the before colour, so neither side can be transparent: it plays as a branded two-card ' +
-      'intro that fades into the video (frames 70-84). Fixed SVG ids "ink-bleed" and "ink-core". 16:9 only: the ' +
-      '220 px labels leave ~6 characters per line on narrower canvases.',
+      'intro that fades into the video (frames 70-84). Fixed SVG ids "ink-bleed" and "ink-core". On 1:1, 4:5 and 9:16 ' +
+      'the label size follows the frame width and up to four lines are allowed.',
   },
   previewCompatible: true,
 }
@@ -348,7 +348,7 @@ export const slideWipeTemplate: RemotionDesignTemplate = {
   media: [],
   animation: { durationInFrames: SLIDE_WIPE_END_FRAME, delayInFrames: 30, easing: 'Easing.inOut(Easing.ease) translateX' },
   placement: { x: 0.5, y: 0.5, scale: 1, opacity: 1, animation: 'none', endFrame: SLIDE_WIPE_END_FRAME },
-  aspectRatios: ['16:9', '1:1'],
+  aspectRatios: ALL_RATIOS,
   requiredMedia: [],
   capabilities: {
     preview: true,

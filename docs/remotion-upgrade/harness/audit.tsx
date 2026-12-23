@@ -11,6 +11,8 @@ import { PersonalizationComposition } from '../../../src/features/personalizatio
 import { createDefaultPreviewSettings, applyDesignTemplate, totalDurationInFrames, sceneWindow } from '../../../src/features/personalization/shared/personalization/preview/presets'
 import { captureCompositionFrame } from '../../../src/features/personalization/shared/personalization/preview/webStill'
 import { listRemotionDesignTemplates, getRemotionDesignTemplate, isRemotionDesignTemplateSupported } from '../../../src/features/personalization/shared/personalization/templates'
+import { DesignGallery } from '../../../src/features/personalization/shared/personalization/guided/DesignGallery'
+import { DESIGN_CATEGORY_LABELS } from '../../../src/features/personalization/shared/personalization/guided/layerChanges'
 import { ALL_CAPTION_PRESETS } from '../../../src/features/personalization/shared/personalization/preview/captions'
 import { PREVIEW_ASPECT_RATIOS } from '../../../src/features/personalization/shared/personalization/preview/types'
 import type { PreviewInputProps } from '../../../src/features/personalization/shared/personalization/preview/types'
@@ -23,14 +25,39 @@ export const AUDIT_DATA: Record<string, Record<string, string>> = {
 }
 const svg = (w: number, h: number, fill: string, label: string) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" rx="24" fill="${fill}"/><text x="50%" y="55%" font-size="${Math.round(h / 4)}" font-family="sans-serif" font-weight="700" fill="#fff" text-anchor="middle">${label}</text></svg>`)}`
 const POSTER = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3140"/><stop offset="1" stop-color="#4a4f5c"/></linearGradient></defs><rect width="1600" height="1600" fill="url(#g)"/></svg>')}`
-const IMG = { logo: svg(600, 200, '#e11d48', 'LOGO'), product: svg(600, 600, '#2563eb', 'PRODUCT'), service: svg(600, 400, '#059669', 'SERVICE') }
+const IMG: Record<'logo' | 'product' | 'service', string> = { logo: svg(600, 200, '#e11d48', 'LOGO'), product: svg(600, 600, '#2563eb', 'PRODUCT'), service: svg(600, 400, '#059669', 'SERVICE') }
 
 const w = window as unknown as Record<string, unknown>
+// Slice designs4: swaps the SVG fixture pictures for PNG rasters of the same drawings (vector pictures are re-rasterised by the browser at the
+// displayed scale in the preview, a bitmap is scaled in the export; real customer pictures are rasters).
+w.__useRasterFixtures = async (on: boolean) => {
+  if (!on) { IMG.logo = svg(600, 200, '#e11d48', 'LOGO'); IMG.product = svg(600, 600, '#2563eb', 'PRODUCT'); IMG.service = svg(600, 400, '#059669', 'SERVICE'); return true }
+  for (const k of ['logo', 'product', 'service'] as const) {
+    const img = new Image(); img.src = IMG[k]; await img.decode()
+    const cv = document.createElement('canvas'); cv.width = img.naturalWidth * 2; cv.height = img.naturalHeight * 2
+    cv.getContext('2d')!.drawImage(img, 0, 0, cv.width, cv.height)
+    IMG[k] = cv.toDataURL('image/png')
+  }
+  return true
+}
 w.__auditCatalog = () => ({
   designs: listRemotionDesignTemplates().map((t) => ({ id: t.id, category: t.category, role: t.role ?? 'overlay', aspects: t.aspectRatios ?? PREVIEW_ASPECT_RATIOS })),
   captionLooks: ALL_CAPTION_PRESETS.length,
   aspects: PREVIEW_ASPECT_RATIOS,
 })
+
+// Designs whose idle frame is not the interesting one: the audit samples the settled frame (shatter) or before the slats rotate away (blinds).
+const FRAME_HINT: Record<string, (rest: number, d: unknown, settings: { fps: number }) => number> = {
+  'shatter-reveal': () => 60,
+  'scene-shatter-reveal': () => 60,
+  'rve-blinds-transition': () => 8,
+  'rve-countdown-timer': () => 1e6, // the supplied closing word appears after the count reaches zero
+  'rve-countdown-intro': (rest) => Math.round(rest * 1.45),
+}
+// Declared exceptions: the rule would flag something the design does on purpose. They are reported as passes with the reason, never silently.
+const DECLARED: Record<string, { rule: 'duplicate-business-name'; reason: string }> = {
+  'community-chat': { rule: 'duplicate-business-name', reason: 'a chat room: the room name and the author of the messages are both the business, by design' },
+}
 
 function buildDesign(id: string, aspect: string, dataKey: string): { props: PreviewInputProps; frame: number } | null {
   const d = getRemotionDesignTemplate(id)
@@ -49,6 +76,7 @@ function buildDesign(id: string, aspect: string, dataKey: string): { props: Prev
   else if (d.animation) rest = Math.round((d.animation.delayInFrames + d.animation.durationInFrames) * 0.7)
   if (typeof d.posterFrame === 'number') rest = d.posterFrame
   rest = Math.max(0, Math.min(Math.round(dur * 0.6), rest))
+  if (FRAME_HINT[id]) rest = Math.max(0, Math.min(dur - 1, FRAME_HINT[id](rest, d, settings)))
   return { props: { videoUrl: null, posterUrl: POSTER, isImageSource: true, audioUrl: null, settings, brand }, frame: rest }
 }
 
@@ -94,7 +122,7 @@ w.__auditDesign = async (c: { id: string; aspect: string; data: string; wantPng?
   try { await (document as unknown as { fonts: { ready: Promise<unknown> } }).fonts.ready } catch { /* ignore */ }
   await new Promise((r) => setTimeout(r, 450))
   const W = s.width, H = s.height, tol = 2
-  type TB = { clippedPct: number; src: string; text: string; left: number; right: number; top: number; bottom: number }
+  type TB = { vis: number; full: number; clippedPct: number; src: string; text: string; left: number; right: number; top: number; bottom: number }
   const measure = (): TB[] | null => {
     const player = [...root.querySelectorAll('div')].find((d) => d.getBoundingClientRect().width >= 900 && (d as HTMLElement).style.aspectRatio) as HTMLElement | undefined
     if (!player) return null
@@ -129,7 +157,7 @@ w.__auditDesign = async (c: { id: string; aspect: string; data: string; wantPng?
       }
       if (cr <= cl || cb <= ct) continue // clipped away completely: not visible
       const visArea = (cr - cl) * (cb - ct)
-      out.push({ clippedPct: Math.round(100 * (1 - visArea / fullArea)), src: el.tagName.toLowerCase() + (el.getAttribute('data-testid') ? '[' + el.getAttribute('data-testid') + ']' : ''), text: t, left: (cl - fr.left) * k, right: (cr - fr.left) * k, top: (ct - fr.top) * k, bottom: (cb - fr.top) * k })
+      out.push({ vis: visArea, full: fullArea, clippedPct: Math.round(100 * (1 - visArea / fullArea)), src: el.tagName.toLowerCase() + (el.getAttribute('data-testid') ? '[' + el.getAttribute('data-testid') + ']' : ''), text: t, left: (cl - fr.left) * k, right: (cr - fr.left) * k, top: (ct - fr.top) * k, bottom: (cb - fr.top) * k })
     }
     return out
   }
@@ -140,6 +168,21 @@ w.__auditDesign = async (c: { id: string; aspect: string; data: string; wantPng?
   // Identical text drawn at the identical rectangle is a glow / shadow stack (e.g. neon signs), one visible line.
   const seenRect = new Set<string>()
   texts = texts.filter((t) => { const key = `${t.text}|${Math.round(t.left)}|${Math.round(t.top)}`; if (seenRect.has(key)) return false; seenRect.add(key); return true })
+  // The same line drawn many times, each through its own clipping window (shatter fragments, blind slats), is ONE logical line: it is judged by
+  // the area the windows reveal together and counted once.
+  {
+    const by = new Map<string, TB[]>()
+    for (const t of texts) { const a = by.get(t.text) ?? []; a.push(t); by.set(t.text, a) }
+    const merged: TB[] = []
+    for (const [, list] of by) {
+      if (list.length >= 2 && list.every((t) => t.clippedPct >= 35)) {
+        const full = Math.max(...list.map((t) => t.full)), vis = Math.min(full, list.reduce((a, t) => a + t.vis, 0))
+        merged.push({ ...list[0], vis, full, clippedPct: Math.round(100 * (1 - vis / full)), left: Math.min(...list.map((t) => t.left)), right: Math.max(...list.map((t) => t.right)), top: Math.min(...list.map((t) => t.top)), bottom: Math.max(...list.map((t) => t.bottom)) })
+        warnings.push(`"${list[0].text.slice(0, 30)}" is drawn ${list.length}x through clipping windows (fragments/slats): judged as one line`)
+      } else merged.push(...list)
+    }
+    texts = merged
+  }
   const outside = texts.filter(isOut)
   if (outside.length) {
     // Persistent = still outside at neighbouring frames. Text that only passes through the edge while it animates is reported as a warning.
@@ -165,7 +208,23 @@ w.__auditDesign = async (c: { id: string; aspect: string; data: string; wantPng?
   // Whole-name matches only: not inside a handle (@acme), a domain (acme.com) or a longer word.
   const dupRe = new RegExp(`(?<![\\p{L}\\p{N}@./])${bn}(?![\\p{L}\\p{N}]|\\.[\\p{L}])`, 'gu')
   const dup = (norm(all).match(dupRe) ?? []).length
-  if (dup > 1) failures.push(`business name appears ${dup} times in the drawn text`)
+  const declared: string[] = []
+  if (dup > 1) {
+    const dc = DECLARED[c.id]
+    if (dc && dc.rule === 'duplicate-business-name') declared.push(`business name appears ${dup} times: ${dc.reason}`)
+    else failures.push(`business name appears ${dup} times in the drawn text`)
+  }
+  // Token substitution: the supplied values must reach the drawn text (whole, truncated or upper-cased); text with no supplied value at all is a defect.
+  {
+    const vals = Object.values(AUDIT_DATA[c.data]).map((v) => norm(v).split(' ')[0].slice(0, 4)).filter((x) => x.length >= 3)
+    const na = norm(all).replace(/\s/g, '')
+    // Per-letter designs (popping text) draw one node per letter in several layers: compare the letter set instead of a contiguous run.
+    const perLetter = texts.length >= 4 && texts.filter((t) => t.text.length <= 1).length >= texts.length * 0.6
+    const has = (v: string) => (perLetter ? [...v].every((ch) => na.includes(ch)) : na.includes(v))
+    const slots = getRemotionDesignTemplate(c.id)?.textSlots
+    const noSlots = Array.isArray(slots) && slots.length === 0 // numbers/graphics only: nothing is supposed to carry a supplied value
+    if (texts.length > 0 && !noSlots && !vals.some(has)) failures.push('token substitution: none of the supplied values appears in the drawn text')
+  }
   const clipped = texts.filter((x) => x.clippedPct >= 35)
   if (clipped.length) {
     // Text that is cut off by its own container at the rest frame AND the neighbouring frames is a layout defect; clipping that changes frame to frame is the animation (wipes, blinds).
@@ -212,6 +271,97 @@ w.__auditDesign = async (c: { id: string; aspect: string; data: string; wantPng?
       const buf = new Uint8Array(await blob.arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000)); png = btoa(bin)
     }
   }
-  return { status: failures.length ? 'fail' : 'pass', failures, warnings, frame, texts: texts.length, textDump: failures.length ? texts.map((t) => t.src + ': ' + t.text.slice(0, 50)) : undefined, nonEmptyFraction: +nonEmpty.toFixed(4), inkBox, exportMs, png }
+  return { status: failures.length ? 'fail' : 'pass', failures, warnings, declared: declared.length ? declared : undefined, frame, texts: texts.length, textDump: failures.length ? texts.map((t) => t.src + ': ' + t.text.slice(0, 50)) : undefined, nonEmptyFraction: +nonEmpty.toFixed(4), inkBox, exportMs, png }
 }
 w.__auditSupported = (id: string, aspect: string) => isRemotionDesignTemplateSupported(id, aspect as never)
+
+// ---- Preview-vs-export comparison hooks (slice tplfix): one design, native size, any frame, any export-fallback setting ----
+let cmpRoot: ReturnType<typeof createRoot> | null = null
+w.__cmpInfo = (c: { id: string; aspect: string; data?: string }) => {
+  const b = buildDesign(c.id, c.aspect, c.data ?? 'medium')
+  if (!b) return null
+  const s = b.props.settings
+  return { width: s.width, height: s.height, frames: totalDurationInFrames(s), restFrame: b.frame, fps: s.fps }
+}
+w.__cmpMount = (c: { id: string; aspect: string; data?: string; frame: number }) => new Promise<boolean>((resolve) => {
+  const b = buildDesign(c.id, c.aspect, c.data ?? 'medium')
+  if (!b) return resolve(false)
+  const s = b.props.settings
+  cmpRoot?.unmount()
+  const root = document.getElementById('root')!
+  root.innerHTML = ''
+  const el = document.createElement('div'); el.id = 'stage'; root.appendChild(el)
+  cmpRoot = createRoot(el)
+  cmpRoot.render(<Player component={PersonalizationComposition as never} inputProps={b.props as never} compositionWidth={s.width} compositionHeight={s.height} fps={s.fps} durationInFrames={totalDurationInFrames(s)} initialFrame={c.frame} style={{ width: s.width, height: s.height }} controls={false} acknowledgeRemotionLicense />)
+  setTimeout(() => resolve(true), 900)
+})
+w.__cmpCapture = async (c: { id: string; aspect: string; data?: string; frame: number }) => {
+  const b = buildDesign(c.id, c.aspect, c.data ?? 'medium')
+  if (!b) return { ok: false, error: 'unknown design' }
+  const r = await captureCompositionFrame({ inputProps: b.props, frame: c.frame })
+  if (!r.ok) return { ok: false, error: r.error }
+  const buf = new Uint8Array(await r.blob.arrayBuffer())
+  let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+  return { ok: true, png: btoa(bin) }
+}
+
+// ---- Gallery audit (slice tplfix): the real DesignGallery per slot. For every design: it is listed in the right selector (overlay excludes scenes;
+// intro/outro list scenes under "Full-screen scenes" and the rest under "On your brand color · <category>"), and its thumbnail renders. ----
+let galRoot: ReturnType<typeof createRoot> | null = null
+w.__auditGallery = async (slot: 'overlay' | 'intro' | 'outro') => {
+  const all = listRemotionDesignTemplates()
+  const data = AUDIT_DATA.medium
+  const brand = { ...data, logoUrl: IMG.logo, productUrl: IMG.product, serviceUrl: IMG.service } as unknown as PreviewInputProps['brand']
+  const settings = createDefaultPreviewSettings({ aspectRatio: '16:9' as never, showEndCard: false })
+  const inputProps: PreviewInputProps = { videoUrl: null, posterUrl: POSTER, isImageSource: true, audioUrl: null, settings, brand }
+  galRoot?.unmount()
+  const root = document.getElementById('root')!
+  root.innerHTML = ''
+  const host = document.createElement('div'); host.style.width = '900px'; root.appendChild(host)
+  galRoot = createRoot(host)
+  galRoot.render(<DesignGallery designs={all} activeDesignId={null} onSelect={() => {}} inputProps={inputProps} slot={slot} />)
+  await new Promise((r) => setTimeout(r, 800))
+  const out: { id: string; selector: string[]; thumb: string[] }[] = []
+  // Group label -> the cards listed under it (names collide between a scene and its non-scene twin, so match inside the expected group).
+  const groups = new Map<string, HTMLElement[]>()
+  for (const grid of [...host.querySelectorAll('div')].filter((d) => d.style.display === 'grid')) {
+    const label = (grid.previousElementSibling as HTMLElement | null)?.textContent
+    if (label == null) continue
+    groups.set(label, [...grid.querySelectorAll(':scope > button[aria-label]')] as HTMLElement[])
+  }
+  const used = new Set<HTMLElement>()
+  const sceneGroupInOverlay = groups.has('Full-screen scenes')
+  for (const d of all) {
+    const selector: string[] = [], thumb: string[] = []
+    const isScene = d.role === 'scene'
+    const expectedGroup = slot === 'overlay' ? DESIGN_CATEGORY_LABELS[d.category] : isScene ? 'Full-screen scenes' : 'On your brand color · ' + DESIGN_CATEGORY_LABELS[d.category]
+    if (slot === 'overlay' && isScene) {
+      if (sceneGroupInOverlay) selector.push('a scene design is listed in the overlay selector')
+      out.push({ id: d.id, selector, thumb }); continue
+    }
+    const card = (groups.get(expectedGroup) ?? []).find((b) => b.getAttribute('aria-label') === d.name && !used.has(b))
+    if (!card) {
+      const elsewhere = [...groups.entries()].find(([, l]) => l.some((b) => b.getAttribute('aria-label') === d.name && !used.has(b)))
+      selector.push(elsewhere ? `listed under "${elsewhere[0]}", expected "${expectedGroup}"` : 'missing from the ' + slot + ' selector')
+      out.push({ id: d.id, selector, thumb }); continue
+    }
+    used.add(card)
+    card.scrollIntoView({ block: 'center' })
+    await new Promise((r) => setTimeout(r, 120))
+    const box = card.querySelector('span[style*="aspect-ratio"]') as HTMLElement | null
+    const deadline = Date.now() + 2500
+    let ok = false
+    while (Date.now() < deadline) {
+      const inner = box?.querySelectorAll('*').length ?? 0
+      const hasContent = !!box && (box.querySelector('img,svg,canvas,video') || /\S/.test(box.textContent ?? '') || inner > 30)
+      if (hasContent) { ok = true; break }
+      await new Promise((r) => setTimeout(r, 100))
+    }
+    if (!ok) thumb.push('thumbnail did not render any content')
+    else if (TOKEN_RE.test(box?.textContent ?? '')) thumb.push('thumbnail shows an unresolved token')
+    const cr = box?.getBoundingClientRect()
+    if (cr && (cr.width < 40 || cr.height < 20)) thumb.push('thumbnail has no size')
+    out.push({ id: d.id, selector, thumb })
+  }
+  return { slot, total: all.length, shown: host.querySelectorAll('button[aria-label]').length - 1, results: out }
+}

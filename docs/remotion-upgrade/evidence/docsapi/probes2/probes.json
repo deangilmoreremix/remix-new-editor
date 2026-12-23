@@ -1,0 +1,38 @@
+[
+ {
+  "id": "neutral",
+  "label": "nothing applied",
+  "group": "reference",
+  "baseline": "neutral"
+ },
+ {
+  "id": "trans-fade-official",
+  "label": "official fade() transition mid-way (plain DOM presentation)",
+  "group": "transitions",
+  "baseline": "neutral"
+ },
+ {
+  "id": "trans-crosszoom-official",
+  "label": "official crossZoom() transition mid-way (HTML-in-canvas presentation)",
+  "group": "transitions",
+  "baseline": "trans-fade-official"
+ },
+ {
+  "id": "trans-blurslide-official",
+  "label": "official blurSlide() transition mid-way (HTML-in-canvas presentation)",
+  "group": "transitions",
+  "baseline": "trans-fade-official"
+ },
+ {
+  "id": "motionblur-hic",
+  "label": "@remotion/motion-blur HtmlInCanvasMotionBlur on a moving box",
+  "group": "motion blur",
+  "baseline": "motionblur-none"
+ },
+ {
+  "id": "motionblur-none",
+  "label": "the same moving box without motion blur (reference)",
+  "group": "motion blur",
+  "baseline": "neutral"
+ }
+]

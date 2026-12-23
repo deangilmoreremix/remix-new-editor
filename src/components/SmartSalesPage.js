@@ -3,13 +3,13 @@
 // Hosts the vendored app (apps/decroche, AGPL-3.0) in an iframe on its own origin, plus two SmartVideo-native surfaces that need no
 // backend: the sales academy (22 modules) and the industry practice library (25 verticals).
 //
-// There is NO sign-in page. Everyone sees the studio:
-//   - Visitors and people who have not bought it get a locked preview of the real call screen. Any action in it opens the shared
-//     UpgradePrompt, which signs them in with their SmartVideo (Clerk) account and lets them buy. The academy and the practice
-//     library stay readable (discovery), but starting a practice call asks for the plan.
-//   - Buyers see the preview for the few seconds it takes to fetch their sign-in and wake the pod, then their own workspace replaces
-//     it. netlify/functions/smartsales-session.js makes the real check (Clerk session, `smartsalesai` entitlement, verified email)
-//     and returns a URL carrying a 60-second signed token; the pod redeems it once and signs them in to their own tenant.
+// There is NO separate sign-in page and NOTHING to buy: SmartSales AI is free for everyone with a SmartVideo (Clerk) account.
+//   - Visitors who are not signed in see a plain "Sign in" card (Clerk's own sign-in opens). The academy and the practice library
+//     stay readable without signing in.
+//   - Signed-in users get everything: Free Practice, Local AI, the academy, the library, their on-device progress, and the hosted
+//     Advanced AI workspace (which uses their own OpenAI key). The hosted app starts only when they open Advanced AI.
+//     netlify/functions/smartsales-session.js makes the real check (Clerk session and a verified email, no purchase) and returns a
+//     URL carrying a 60-second signed token; the pod redeems it once and signs them in to their own tenant.
 //   - Deep links from Lead Finder, the personalization modal and Video Outreach arrive as `#/smartsales?intent=…&source=…` and are
 //     forwarded to the app as query params, so the app can prepare the right practice call.
 import { watchSmartSalesHelp } from '../lib/help/smartSalesHelp.js';
@@ -39,20 +39,14 @@ const tabIcon = (id) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="n
 // The preview needs nothing from Clerk and the page follows Clerk when it arrives, so the first paint does not wait for it.
 export const opensBeforeClerk = true;
 
-export const SMARTSALES_FEATURE = 'smartsalesai';
-// SmartSales AI is its own product: SmartVideo full access does not include it.
-export const SMARTSALES_UPGRADE = {
-  feature: 'SmartSales AI',
-  title: 'Unlock SmartSales AI',
-  pitch:
-    'Rehearse real sales calls out loud against an AI buyer who has a hidden brief — budget, decision maker, the objection they will not volunteer — then get graded on your own scorecard. SmartSales AI is sold on its own, separate from SmartVideo full access: pick the SmartSales AI plan below. The academy and the industry practice library are free to read.',
-};
 const SESSION_ENDPOINT = '/.netlify/functions/smartsales-session';
 const DEFAULT_ORIGIN = 'https://smartsales.smartvid.app';
-const PREVIEW_LINE = 'Preview — unlock SmartSales AI to practise calls';
+const PREVIEW_LINE = 'Sign in to practise calls';
+const SIGNIN_HEADING = 'Sign in to use SmartSales AI';
+const SIGNIN_BODY = 'SmartSales AI is free with your SmartVideo account. Sign in to practise calls, use the academy and the library, and keep your progress on this device. The academy and the practice library stay free to read without signing in.';
 const OPENING_LINE = 'Opening your SmartSales AI workspace…';
-// Server answers that mean "this person has not bought it (or is not signed in)": show the locked preview.
-const LOCKED_ERRORS = new Set(['signed_out', 'not_signed_in', 'not_entitled']);
+// Server answers that mean "this person is not signed in": show the sign-in card.
+const LOCKED_ERRORS = new Set(['signed_out', 'not_signed_in']);
 const ERROR_LINES = {
   email_not_verified: 'Confirm your email address in your SmartVideo account to open your workspace.',
   not_configured: 'SmartSales AI is not set up on this site yet.',
@@ -70,20 +64,14 @@ export function smartsalesOrigin() {
 }
 
 /**
- * What the browser can tell about access from Clerk alone: 'signed_out', 'locked' (signed in, not bought), 'buyer', or 'unknown'
- * (a Clerk too old to answer checkAuthorization: ask the server). The server decides in the end.
+ * What the browser can tell about access from Clerk alone: 'signed_out' or 'member' (any signed-in account: SmartSales AI is free).
+ * The server still verifies the Clerk session and the email in the end.
  */
 export function smartsalesAccess(clerk) {
   if (!clerk?.user || !clerk?.session) return 'signed_out';
-  if (clerk.user.publicMetadata?.legacy_access === true) return 'buyer';
-  if (typeof clerk.session.checkAuthorization !== 'function') return 'unknown';
-  try {
-    return clerk.session.checkAuthorization({ feature: SMARTSALES_FEATURE }) === true ? 'buyer' : 'locked';
-  } catch {
-    return 'locked';
-  }
+  return 'member';
 }
-const isLocked = (access) => access === 'signed_out' || access === 'locked';
+const isLocked = (access) => access === 'signed_out';
 
 /** Asks the server for a signed sign-in URL. Resolves to { url } or { error } (a server error code, or something unexpected). */
 async function requestSignInUrl(clerk) {
@@ -100,7 +88,8 @@ async function requestSignInUrl(clerk) {
 }
 
 /** The practice context a deep link carries into the app. Only known keys, only non-empty strings (ids may be numbers). */
-const CONTEXT_KEYS = ['source', 'businessId', 'businessName', 'videoId', 'industryId', 'objectionId', 'difficulty', 'lessonId', 'scenarioId'];
+// `playbookId` and `dealValue` carry a scenario of the 40-scenario registry (src/data/smartsales/salesScenarios.js); `scenarioId` stays the pod's own id.
+const CONTEXT_KEYS = ['source', 'businessId', 'businessName', 'videoId', 'industryId', 'objectionId', 'difficulty', 'lessonId', 'scenarioId', 'playbookId', 'dealValue'];
 export function practiceContext(params = {}) {
   const out = {};
   for (const key of CONTEXT_KEYS) {
@@ -154,36 +143,9 @@ const STYLE = `
 .ssai-stage{flex:1;min-height:0;position:relative;background:#050505}
 .ssai iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#050505;display:block}
 .ssai-pv{position:absolute;inset:0;display:flex;overflow:auto}
-.ssai-pv-side{width:210px;flex:none;border-right:1px solid #27272a;padding:14px;display:none;flex-direction:column;gap:10px;background:#050505}
-@media (min-width:900px){.ssai-pv-side{display:flex}}
-.ssai-pv-brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px}
-.ssai-logo{width:26px;height:26px;border-radius:7px;background:#10172a;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
-.ssai-nav{display:flex;flex-direction:column;gap:2px;margin-top:6px}
-.ssai-nav span{padding:6px 8px;border-radius:7px;color:#8a8a94;font-size:13px}
-.ssai-nav span.on{background:#141414;color:#fafafa;font-weight:600}
-.ssai-pv-main{flex:1;min-width:0;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
-.ssai-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.ssai-head h1{margin:0;font-size:20px;font-weight:700}
-.ssai-head p{margin:4px 0 0;color:#8a8a94;font-size:13px}
+.ssai-pv-plain{margin:auto;max-width:440px;padding:24px;text-align:center;color:#a1a1aa}
+.ssai-pv-plain p{margin:0 0 14px;line-height:1.5}
 .ssai-primary{border:1px solid #d9ff00;background:transparent;color:#d9ff00;border-radius:8px;padding:8px 14px;font-weight:600;white-space:nowrap;font-size:13px}
-.ssai-grid{display:grid;grid-template-columns:1fr;gap:12px}
-@media (min-width:820px){.ssai-grid{grid-template-columns:1.4fr 1fr}}
-.ssai-card{border:1px solid #27272a;border-radius:14px;padding:14px;background:#141414}
-.ssai-card h2{margin:0 0 8px;font-size:13px;font-weight:600;color:#8a8a94;text-transform:uppercase;letter-spacing:.04em}
-.ssai-who{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.ssai-av{width:38px;height:38px;border-radius:50%;background:#27272a;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#a1a1aa}
-.ssai-who small{display:block;color:#8a8a94;font-size:12px}
-.ssai-wave{display:flex;align-items:flex-end;gap:3px;height:26px;margin:8px 0}
-.ssai-wave i{width:3px;border-radius:2px;background:#52525b}
-.ssai-timer{font-variant-numeric:tabular-nums;color:#d9ff00;font-weight:700}
-.ssai-obj{display:flex;gap:8px;align-items:flex-start;padding:5px 0;color:#a1a1aa;font-size:13px}
-.ssai-obj i{width:14px;height:14px;border:1px solid #52525b;border-radius:4px;flex:none;margin-top:2px}
-.ssai-score{display:flex;align-items:baseline;gap:8px}
-.ssai-score b{font-size:34px;line-height:1}
-.ssai-score span{color:#8a8a94;font-size:12px}
-.ssai-crit{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid #141414;font-size:12.5px;color:#a1a1aa}
-.ssai-crit em{color:#8a8a94;font-style:normal}
-.ssai-note{color:#8a8a94;font-size:11.5px;margin-top:auto;padding-top:10px}
 .ssai-key{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 14px;border-bottom:1px solid #27272a;background:rgba(217,255,0,.06);color:#d9ff00;font-size:12.5px}
 .ssai-key[data-show="1"]{display:flex}
 .ssai-key span{flex:1;min-width:180px;color:#a1a1aa}
@@ -222,81 +184,31 @@ function el(tag, className = '', text = '') {
   return node;
 }
 
-// ---- The locked preview: a static copy of the real call screen, with sample data and the app's own section names ----------------
+// ---- The locked / opening / error panel: plain messages only, no sample call, person, score or budget -----------------------------------
 function buildPreview() {
   const root = el('div', 'ssai-pv');
   root.setAttribute('data-smartsales-preview', '');
-
-  const side = el('div', 'ssai-pv-side');
-  const brand = el('div', 'ssai-pv-brand');
-  brand.append(el('span', 'ssai-logo', 'SS'), el('span', '', 'SmartSales AI'));
-  const nav = el('div', 'ssai-nav');
-  for (const [label, on] of [['New call', true], ['Progress', false], ['Library', false], ['Team', false], ['Settings', false]]) {
-    nav.append(el('span', on ? 'on' : '', label));
-  }
-  const note = el('p', 'ssai-note', 'Practice data is simulated. Scores are training evaluations, not performance reviews.');
-  side.append(brand, nav, note);
-
-  const main = el('div', 'ssai-pv-main');
-  const head = el('div', 'ssai-head');
-  const htxt = el('div');
-  htxt.append(el('h1', '', 'Practice call'), el('p', '', 'Cold call · price request · 6 minutes left'));
-  const primary = el('button', 'ssai-primary', 'Start call');
-  primary.type = 'button';
-  primary.setAttribute('data-preview-action', 'unlock');
-  head.append(htxt, primary);
-
-  const grid = el('div', 'ssai-grid');
-
-  const call = el('div', 'ssai-card');
-  call.append(el('h2', '', 'On the phone'));
-  const who = el('div', 'ssai-who');
-  who.append(el('span', 'ssai-av', 'MC'), el('span', '', ''));
-  who.lastChild.append(el('strong', '', 'Maya Chen'), el('small', '', 'Operations director · Northwind Dental · she called you'));
-  const wave = el('div', 'ssai-wave');
-  for (let i = 0; i < 26; i++) {
-    const bar = el('i');
-    bar.style.height = `${8 + ((i * 7) % 18)}px`;
-    wave.append(bar);
-  }
-  const timer = el('div', 'ssai-timer', '04:12');
-  const objectives = el('div');
-  objectives.append(el('h2', '', 'Objectives'));
-  for (const [text, done] of [
-    ['Find who signs off the budget', false],
-    ['Get the real cost of their no-shows', true],
-    ['Agree a next step with a date', false],
-  ]) {
-    const row = el('div', 'ssai-obj');
-    const box = el('i');
-    if (done) box.style.background = '#d9ff00';
-    row.append(box, el('span', '', text));
-    objectives.append(row);
-  }
-  call.append(who, wave, timer, objectives);
-
-  const debrief = el('div', 'ssai-card');
-  debrief.append(el('h2', '', 'Debrief'));
-  const score = el('div', 'ssai-score');
-  score.append(el('b', '', '68'), el('span', '', '/ 100 · training evaluation'));
-  debrief.append(score);
-  for (const [label, value] of [['Discovery', '72'], ['Listening', '64'], ['Objection handling', '58'], ['Closing', '61']]) {
-    const row = el('div', 'ssai-crit');
-    row.append(el('span', '', label), el('em', '', value));
-    debrief.append(row);
-  }
-  debrief.append(el('p', 'ssai-note', 'Hidden brief revealed: budget €4k–6k, the practice manager decides, the real objection is a bad past agency.'));
-
-  grid.append(call, debrief);
-  main.append(head, grid);
-  root.append(side, main);
+  const plain = el('div', 'ssai-pv-plain');
+  plain.setAttribute('data-preview-plain', '');
+  const heading = el('h2', '', SIGNIN_HEADING);
+  heading.style.cssText = 'margin:0 0 8px;font-size:18px;color:#fafafa';
+  const text = el('p', '', '');
+  const unlockButton = el('button', 'ssai-primary', 'Sign in');
+  unlockButton.type = 'button';
+  unlockButton.setAttribute('data-preview-action', 'signin');
+  const retryButton = el('button', 'ssai-primary', 'Retry');
+  retryButton.type = 'button';
+  retryButton.setAttribute('data-preview-action', 'retry');
+  plain.append(heading, text, unlockButton, retryButton);
+  root.append(plain);
 
   root.setMode = (mode, line) => {
     root.dataset.mode = mode;
     root.style.pointerEvents = mode === 'opening' ? 'none' : '';
-    primary.textContent = mode === 'error' ? 'Retry' : mode === 'opening' ? 'Opening…' : 'Start call';
-    primary.setAttribute('data-preview-action', mode === 'error' ? 'retry' : 'unlock');
-    if (line) primary.setAttribute('title', line);
+    heading.hidden = mode !== 'locked';
+    unlockButton.hidden = mode !== 'locked';
+    retryButton.hidden = mode !== 'error';
+    text.textContent = line || (mode === 'error' ? GENERIC_ERROR : mode === 'opening' ? OPENING_LINE : SIGNIN_BODY);
   };
   root.setMode('locked');
   return root;
@@ -364,6 +276,8 @@ export function SmartSalesPage() {
     activeTab = id;
     syncWorkspace();
     if (LOCAL_TABS.has(id)) ensureLocal(id);
+    // The Progress panel stays mounted while hidden: have it read again, so a call finished a moment ago is there (and one just deleted is gone).
+    if (id === 'dashboard') localPanels.dashboard?.handle?.update({ shown: Date.now() });
     // Lazy backend: the hosted app (and its pod) is only woken when the customer opens the Advanced AI tab.
     if (id === 'practice' && started && !iframe && !inFlight && !isLocked(smartsalesAccess(clerkNow()))) start();
     for (const t of tabs) {
@@ -491,12 +405,12 @@ export function SmartSalesPage() {
     const card = el('div', 'ssai-lockcard');
     card.setAttribute('data-smartsales-locked', id);
     card.style.cssText = 'margin:auto;max-width:420px;padding:24px;text-align:center;color:#a1a1aa';
-    const h = el('h2', '', 'Unlock SmartSales AI');
+    const h = el('h2', '', SIGNIN_HEADING);
     h.style.cssText = 'margin:0 0 8px;font-size:18px;color:#fafafa';
-    const b = el('button', 'ssai-primary', 'Unlock SmartSales AI');
+    const b = el('button', 'ssai-primary', 'Sign in');
     b.type = 'button';
-    b.addEventListener('click', () => unlock());
-    card.append(h, el('p', '', 'Free practice, Local AI and your on-device progress are part of the SmartSales AI plan. The academy and the practice library stay free to read.'), b);
+    b.addEventListener('click', () => signIn());
+    card.append(h, el('p', '', 'Free practice, Local AI and your on-device progress are free with your SmartVideo account. Sign in to use them. The academy and the practice library stay free to read.'), b);
     return card;
   };
   const dropLocal = (id) => {
@@ -562,6 +476,14 @@ export function SmartSalesPage() {
     onPractice: (payload = {}) => {
       requestPractice(practiceContext({ source: 'library', ...payload }));
     },
+    // The 40 sales scenarios are the same React view OpenHiggsBolt uses, mounted on first use (nothing loads until the customer opens it).
+    mountScenarios: async (host) => {
+      const { mountSmartSalesPanel } = await import('./SmartSales/mountSmartSales.tsx');
+      return mountSmartSalesPanel('scenarios', host, {
+        customerId: userIdNow() || 'anonymous',
+        onPractice: (payload = {}) => requestPractice(practiceContext({ source: 'library', ...payload })),
+      });
+    },
   });
   academy.append(academyView);
   library.append(libraryView);
@@ -591,7 +513,7 @@ export function SmartSalesPage() {
   let ticket = 0;
   let recent = [];
   let lastKey = '';
-  let upgrading = false;
+  let signingIn = false;
   const clerkNow = () => (typeof window !== 'undefined' ? window.Clerk : undefined);
   const userIdNow = () => clerkNow()?.user?.id || '';
 
@@ -713,7 +635,7 @@ export function SmartSalesPage() {
     if (activeTab === 'practice' || iframe) start();
   };
 
-  /** Academy/library → practice: carry the context into the app, or ask for the plan. */
+  /** Academy/library → practice: carry the context into the app, or ask for a sign-in. */
   function requestPractice(context) {
     pendingContext = context;
     // Academy, library and progress start the free practice call (no key, no hosted server). Only the explicit Advanced AI tab and
@@ -726,7 +648,7 @@ export function SmartSalesPage() {
     }
     showTab('practice');
     if (isLocked(smartsalesAccess(clerkNow()))) {
-      unlock();
+      signIn();
       return;
     }
     // A sign-in token is single-use and the iframe's current link has already been redeemed: ask for a fresh one (open()
@@ -734,18 +656,18 @@ export function SmartSalesPage() {
     start();
   }
 
-  async function unlock() {
-    if (upgrading) return;
-    upgrading = true;
+  // Opens Clerk's own sign-in (the same one the rest of SmartVideo uses). Nothing is bought here.
+  function signIn() {
+    if (signingIn) return;
+    signingIn = true;
     try {
-      const { default: UpgradePrompt } = await import('./UpgradePrompt.js');
-      await UpgradePrompt(SMARTSALES_UPGRADE);
+      const clerk = clerkNow();
+      if (typeof clerk?.openSignIn === 'function') clerk.openSignIn();
     } catch {
-      /* the prompt could not load: stay on the preview */
+      /* Clerk could not open its sign-in: stay on the card */
     } finally {
-      upgrading = false;
+      signingIn = false;
     }
-    evaluate(true);
   }
 
   preview.addEventListener('click', (e) => {
@@ -758,7 +680,7 @@ export function SmartSalesPage() {
       start();
       return;
     }
-    if (mode === 'locked') unlock();
+    if (mode === 'locked') signIn();
   });
   keyAction.addEventListener('click', () => { openSettings().catch(() => {}); });
   retry.addEventListener('click', () => start());

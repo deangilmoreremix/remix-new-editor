@@ -29,7 +29,7 @@ import {
 import { COLLISION_RATIO } from './collisions'
 import { collidingFixed } from './fixedBoxes'
 import { boxOf, samplesFor, visibleSeconds, worstContrast } from './engine'
-import { hasTextScrim, peakFromLuminance, scrimAlphaOverBox, scrimForBox } from '../scrim'
+import { hasTextScrim, peakFromLuminance, scrimAlphaOverBox, scrimForBox, withScrimFloor } from '../scrim'
 import { layoutQualityScore } from './layoutQa'
 import type { PlacementInput, PlacementLayer, QualityIssue, QualityReport } from './types'
 
@@ -117,7 +117,7 @@ export function evaluateLayoutQuality(input: PlacementInput): QualityReport {
         const band = scrimForBox(box, width, height)
         // The scrim's strength follows the footage luminance behind the text, exactly as the render draws it.
         const alphaFor = hasTextScrim(l.layer.kind)
-          ? (lum: number) => scrimAlphaOverBox(band, box, peakFromLuminance(lum, hexLuminance(textColor)))
+          ? (lum: number) => scrimAlphaOverBox(band, box, withScrimFloor(peakFromLuminance(lum, hexLuminance(textColor)), l.layer.scrimStrength))
           : () => 0
         const wc = worstContrast(box, samplesFor(input.samples, window(l)), width, height, textColor, 0, alphaFor)
         if (wc && wc.ratio < MIN_CONTRAST) {

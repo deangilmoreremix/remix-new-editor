@@ -104,6 +104,12 @@ export type ImageComparisonSliderProps = {
   afterContent?: React.ReactNode;
   /** ADDED: node drawn filling the "before" half. */
   beforeContent?: React.ReactNode;
+  /**
+   * ADDED (export only). A lifted (`z-index: 1`) "after" label paints above the clipped "before" layer in a browser (that layer is its own stacking
+   * context), but the web renderer paints in document order and hides it. Export-only: the label is drawn once more in a layer after the
+   * "before" layer and the original is made invisible.
+   */
+  exportCompat?: boolean;
 };
 
 export const defaultImageComparisonSliderProps = {
@@ -158,6 +164,7 @@ export const ImageComparisonSlider: React.FC<ImageComparisonSliderProps> = ({
   labelWhiteSpace,
   afterContent,
   beforeContent,
+  exportCompat = false,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -215,6 +222,7 @@ export const ImageComparisonSlider: React.FC<ImageComparisonSliderProps> = ({
               fontFamily: labelFontFamily,
               opacity: afterLabelOpacity,
               ...extraLabel(hasNode(afterContent)),
+              ...(exportCompat && hasNode(afterContent) ? { visibility: "hidden" as const } : null),
             }}
           >
             {afterLabel}
@@ -245,6 +253,22 @@ export const ImageComparisonSlider: React.FC<ImageComparisonSliderProps> = ({
             {beforeLabel}
           </span>
         </div>
+        {exportCompat && hasNode(afterContent) ? (
+          <div style={{ position: "absolute", inset: 0, display: "flex", justifyContent: "center", alignItems: "center" }}>
+            <span
+              style={{
+                color: afterLabelColor,
+                fontSize: labelFontSize,
+                fontWeight: labelFontWeight,
+                fontFamily: labelFontFamily,
+                opacity: afterLabelOpacity,
+                ...extraLabel(false),
+              }}
+            >
+              {afterLabel}
+            </span>
+          </div>
+        ) : null}
         {/* Divider */}
         <div
           style={{

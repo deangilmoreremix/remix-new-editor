@@ -15,6 +15,8 @@
 //   upstream : } from "../../pixel-kit";
 //   this copy: } from "../pixel-kit";
 // No other byte of the upstream body differs.
+// EDITED COPY (slice designs4, hash re-pinned on purpose): the internal canvas height is derived from the frame (tallCanvasHeight), so taller
+// frames (9:16, 4:5, 1:1, 4:3) get more rows instead of a letterbox; at 16:9 the height is the original 270 and nothing else changes.
 // ---------------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2026 Trimora Inc.
 // SPDX-License-Identifier: MIT
@@ -24,16 +26,16 @@
 // Surface is STRICTLY 4 opaque tones (public-domain greenish LCD ramp), distinct vs neon color-cycling.
 // Duration: 120f @30fps one-shot — wipe 0->wipeFrames, hold to 120; first frame empty => NON-looping.
 import React from "react";
-import { useCurrentFrame } from "remotion";
+import { useCurrentFrame, useVideoConfig } from "remotion";
 import {
-  PixelStage, layoutText, measureText, seed, seed2, rgb, type RGB,
+  PixelStage, layoutText, measureText, seed, seed2, rgb, tallCanvasHeight, type RGB,
 } from "../pixel-kit";
 
 export const FPS = 30;
 export const DURATION_FRAMES = 120;
 
 const IW = 480;
-const IH = 270;
+const IH0 = 270;
 const snap = (n: number) => Math.round(n);
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -57,16 +59,16 @@ const rgbToHex = (c: RGB) =>
   "#" + c.map((n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0")).join("");
 
 // Layout constants (internal-res 480x270 lower-third band).
-const PANEL_TOP = 170;
-const PANEL_BOT = 248;
-const SHADE_Y0 = 171;
+const PANEL_TOP0 = 170;
+const PANEL_BOT0 = 248;
+const SHADE_Y00 = 171;
 const SHADE_H = 40;
 const KICKER_X = 40;
 const TITLE_X0 = 56;
-const TITLE_Y0 = 178;
-const DIVIDER_Y = 210;
+const TITLE_Y00 = 178;
+const DIVIDER_Y0 = 210;
 const SUB_X0 = 58;
-const SUB_Y0 = 218;
+const SUB_Y00 = 218;
 const DUST_COUNT = 46;
 
 export type FourToneMonoTitlerProps = {
@@ -113,6 +115,17 @@ export const FourToneMonoTitler: React.FC<FourToneMonoTitlerProps> = ({
   titleCell, subtitleCell, wipeFrames, shimmerSpeed, ditherDensity, showAmbient,
 }) => {
   const frame = useCurrentFrame();
+  // Tall frames (9:16, 4:5, 1:1, 4:3): the canvas gains rows instead of being letterboxed, and the lower-third panel sits in the lower
+  // part of the taller screen (75% of the extra height) clear of the platform UI strip. 16:9 and wider: IH = 270, lift = 0, unchanged.
+  const { width: VW, height: VH } = useVideoConfig();
+  const IH = tallCanvasHeight(IW, IH0, VW, VH);
+  const lift = Math.round((IH - IH0) * 0.75);
+  const PANEL_TOP = PANEL_TOP0 + lift;
+  const PANEL_BOT = PANEL_BOT0 + lift;
+  const SHADE_Y0 = SHADE_Y00 + lift;
+  const TITLE_Y0 = TITLE_Y00 + lift;
+  const DIVIDER_Y = DIVIDER_Y0 + lift;
+  const SUB_Y0 = SUB_Y00 + lift;
 
   // Parse the 4 tones once; every fill is one of these at FULL opacity (strict 4-colour surface).
   const T0 = hexToRgb(tone0);
@@ -170,7 +183,7 @@ export const FourToneMonoTitler: React.FC<FourToneMonoTitlerProps> = ({
     // Two thin frame rules (top + above the panel) for structure.
     bg.push(<rect key="fr-t" x={0} y={24} width={IW} height={1} fill={c1} />);
     // Twinkling pixel dust (deterministic; toggles between two real tones — never a 5th colour).
-    for (let i = 0; i < DUST_COUNT; i++) {
+    for (let i = 0; i < Math.round((DUST_COUNT * PANEL_TOP) / PANEL_TOP0); i++) {
       const x = snap(seed(i * 2.7 + 3) * IW);
       const y = snap(seed2(i * 1.9 + 5) * (PANEL_TOP - 30)) + 8;
       const tw = Math.sin(frame * 0.08 + seed(i * 5.1) * 6.283);

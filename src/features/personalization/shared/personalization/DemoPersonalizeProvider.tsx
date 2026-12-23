@@ -6,6 +6,7 @@
 
 'use client'
 
+import { releaseLocalVideos } from './preview/localVideoFiles'
 import { retargetFocusTrack } from './preview/focusTrack'
 import { assignImportedAssets } from './assignImported'
 import { MAX_AUDIO_TRACKS, newAudioTrack, type AudioTrackKind } from './preview/audioMix'
@@ -112,6 +113,8 @@ import { isOwnedWebsite, nonOwnedWebsiteMessage } from './websiteClassification'
 import { enrichmentToAutoFill, foundSignalsOf, type ContactSources, type FoundSignals } from './businessEnrichmentToClient'
 import { uploadPersonalizationAsset } from './assetUploadService'
 import { cancelActiveExport } from './webExport'
+import { getExportPrefs, resolveExportOptions } from './exportPrefs'
+import { convertFrameRate } from './preview/fpsRetime'
 import { ALL_ASPECT_RATIOS, exportAllAspects } from './exportAllAspects'
 import { persistEditedPersonalizationAsset } from './editedAssetPersistence'
 
@@ -420,7 +423,7 @@ function clampPreviewLayer(layer: PreviewLayer): PreviewLayer {
 /** The demo's own aspect ratio when it is one the preview can render. */
 function sourceAspectRatio(source: PersonalizationSource): PreviewAspectRatio {
   const ratio = source.aspectRatio
-  return ratio === '9:16' || ratio === '1:1' || ratio === '4:5' ? ratio : '16:9'
+  return ratio === '9:16' || ratio === '1:1' || ratio === '4:5' || ratio === '4:3' || ratio === '21:9' ? ratio : '16:9'
 }
 
 /** Default preview composition seeded from a freshly opened source. */
@@ -1152,7 +1155,7 @@ export type DemoPersonalizeContextValue = {
    */
   applyPreviewPlacements: (items: { layerId: string; x: number; y: number; scale?: number }[], options?: { overrideManual?: boolean }) => void
   updatePreviewBrandColors: (patch: Partial<PreviewBrandColors>) => void
-   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'videoFocus' | 'videoFocusTrack' | 'videoFocusSrc' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition'>>) => void
+   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'endCardLogoDelay' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'videoFocus' | 'videoFocusTrack' | 'videoFocusSrc' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition'>>) => void
    resetPreviewLayout: () => void
    /**
     * Every registered Remotion design, in registration order. Empty when no
@@ -1649,6 +1652,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   )
   // A mount prop that changes later (a landing page that learns the visitor is signed in) takes effect without remounting.
   useEffect(() => { if (accessProp) setAccess(accessProp) }, [accessProp])
+  // Extra videos chosen from the computer are object URLs for this tab; free them when the editor closes.
+  useEffect(() => () => { releaseLocalVideos() }, [])
   const triggerRef = useRef<HTMLElement | null>(null)
 
   // ── Studio hand-off options (Phase 1) ─────────────────────────────────────
@@ -6593,10 +6598,12 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   }, [])
 
   const updatePreviewComposition = useCallback(
-    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'videoFocus' | 'videoFocusTrack' | 'videoFocusSrc' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition'>>) => {
+    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'endCardLogoDelay' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'videoFocus' | 'videoFocusTrack' | 'videoFocusSrc' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition'>>) => {
       markSessionStarted()
       setPreviewSettings((prev) => {
-        let next = { ...prev, ...patch }
+        // A new frame rate keeps every duration: the frame counts scale with it (see preview/fpsRetime.ts).
+        const rated = patch.fps !== undefined && patch.fps !== prev.fps ? convertFrameRate(prev, patch.fps) : prev
+        let next = { ...rated, ...patch }
         if (patch.aspectRatio) {
           const dimensions = getCompositionDimensions(patch.aspectRatio)
           next.width = dimensions.width
@@ -6707,7 +6714,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       await exportAllAspects({
         inputProps,
         signal: controller.signal,
-        exportOne: (props, onProgress) => exportPersonalizedVideo({ inputProps: included ? { ...props, viewerOverride: included } : props, applyViewerAdjustments: !!included, onProgress, signal: controller.signal }),
+        exportOne: (props, onProgress) => exportPersonalizedVideo({ inputProps: included ? { ...props, viewerOverride: included } : props, applyViewerAdjustments: !!included, ...resolveExportOptions(getExportPrefs(), props.settings), onProgress, signal: controller.signal }),
         onProgress: ({ aspect, progress }) => update(aspect, { status: 'rendering', progress }),
         onResult: ({ aspect, result }) => {
           if (result.ok) {
@@ -6822,6 +6829,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     setGeneration({
       ...EMPTY_GENERATION_STATE,
       status: 'generating',
+      source: 'branded-render',
       progress: 5,
       progressMessage: 'Preparing your branded video…',
     })
@@ -6844,6 +6852,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       const exported = await exportPersonalizedVideo({
         inputProps: included.props,
         applyViewerAdjustments: included.apply,
+        // The customer's export settings (size, format, quality); none chosen = exactly the project's own size and the best format.
+        ...resolveExportOptions(getExportPrefs(), frozenSettings),
         onProgress: (progress) => {
           if (stale()) return
           // Real render progress from the web renderer, mapped into the
@@ -6869,6 +6879,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         setGeneration({
           ...EMPTY_GENERATION_STATE,
           status: 'error',
+          source: 'branded-render',
           errorMessage: exported.error,
         })
         return
@@ -6890,7 +6901,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       downloadWebExportBlob(exported.blob, fileName)
 
       const brandedResult: GenerationResult = {
-        type: 'video',
+        // An animated GIF is shown and saved as a picture (a <video> cannot play it).
+        type: exported.extension === 'gif' ? 'image' : 'video',
         url: objectUrl,
         metadata: {
           source: 'branded-render',
@@ -6903,14 +6915,14 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       }
       lastResultRef.current = brandedResult
       setResult(brandedResult)
-      setResultTab('videos')
+      setResultTab(exported.extension === 'gif' ? 'images' : 'videos')
       setGeneration({
         ...EMPTY_GENERATION_STATE,
         status: 'complete',
         progress: 100,
         progressMessage: 'Branded video ready',
       })
-      notice.complete({ kind: 'video', downloaded: true }) // the file was handed to the device above
+      notice.complete({ kind: exported.extension === 'gif' ? 'image' : 'video', downloaded: true }) // the file was handed to the device above
       // Hand the rendered result back to whoever opened the modal (studio
       // hand-off) and, when a return destination was requested, to that studio.
       completeRun(brandedResult, promptState.edited || promptState.personalized || promptState.original, {
@@ -6925,6 +6937,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       setGeneration({
         ...EMPTY_GENERATION_STATE,
         status: 'error',
+        source: 'branded-render',
         errorMessage: error instanceof Error ? error.message : 'Branded render failed',
       })
     }
@@ -7288,7 +7301,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     if (!lastResultRef.current?.url) return
     const link = document.createElement('a')
     link.href = lastResultRef.current.url
-    link.download = `personalized-${lastResultRef.current.type}-${Date.now()}.${lastResultRef.current.type === 'video' ? 'mp4' : 'png'}`
+    link.download = `personalized-${lastResultRef.current.type}-${Date.now()}.${typeof lastResultRef.current.metadata?.extension === 'string' ? lastResultRef.current.metadata.extension : lastResultRef.current.type === 'video' ? 'mp4' : 'png'}`
     link.click()
   }, [])
 

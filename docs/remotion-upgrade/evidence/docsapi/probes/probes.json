@@ -1,0 +1,32 @@
+[
+ {
+  "id": "neutral",
+  "label": "nothing applied",
+  "group": "reference",
+  "baseline": "neutral"
+ },
+ {
+  "id": "effect-lightleak-solid",
+  "label": "@remotion/effects lightLeak() on a <Solid> over the pattern",
+  "group": "effects",
+  "baseline": "effect-solid-baseline"
+ },
+ {
+  "id": "effect-solid-baseline",
+  "label": "the same <Solid> with no effect (reference)",
+  "group": "effects",
+  "baseline": "neutral"
+ },
+ {
+  "id": "effect-blur-htmlincanvas",
+  "label": "@remotion/effects blur(8) on <HtmlInCanvas> wrapping the pattern",
+  "group": "effects",
+  "baseline": "effect-hic-baseline"
+ },
+ {
+  "id": "effect-hic-baseline",
+  "label": "<HtmlInCanvas> with no effect (reference)",
+  "group": "effects",
+  "baseline": "neutral"
+ }
+]

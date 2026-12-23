@@ -1,0 +1,821 @@
+[
+ {
+  "id": "four-tone-mono-titler",
+  "aspect": "9:16",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 6,
+    "diffPx": 1317,
+    "diffPct": 0.1,
+    "previewBright": 160079,
+    "exportBright": 160788
+   },
+   {
+    "frame": 19,
+    "diffPx": 1300,
+    "diffPct": 0.1,
+    "previewBright": 174010,
+    "exportBright": 174678
+   },
+   {
+    "frame": 31,
+    "diffPx": 1298,
+    "diffPct": 0.1,
+    "previewBright": 184662,
+    "exportBright": 185310
+   },
+   {
+    "frame": 43,
+    "diffPx": 1297,
+    "diffPct": 0.1,
+    "previewBright": 191385,
+    "exportBright": 192033
+   },
+   {
+    "frame": 56,
+    "diffPx": 1305,
+    "diffPct": 0.1,
+    "previewBright": 192357,
+    "exportBright": 193005
+   },
+   {
+    "frame": 68,
+    "diffPx": 1298,
+    "diffPct": 0.1,
+    "previewBright": 188388,
+    "exportBright": 189036
+   },
+   {
+    "frame": 81,
+    "diffPx": 1294,
+    "diffPct": 0.1,
+    "previewBright": 178218,
+    "exportBright": 178884
+   },
+   {
+    "frame": 93,
+    "diffPx": 1336,
+    "diffPct": 0.1,
+    "previewBright": 166717,
+    "exportBright": 167424
+   },
+   {
+    "frame": 106,
+    "diffPx": 1338,
+    "diffPct": 0.1,
+    "previewBright": 151628,
+    "exportBright": 152355
+   },
+   {
+    "frame": 118,
+    "diffPx": 1378,
+    "diffPct": 0.11,
+    "previewBright": 136927,
+    "exportBright": 137713
+   },
+   {
+    "frame": 130,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 908482,
+    "exportBright": 907552
+   },
+   {
+    "frame": 143,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 908482,
+    "exportBright": 907552
+   }
+  ]
+ },
+ {
+  "id": "pixel-typewriter-quote",
+  "aspect": "9:16",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 6,
+    "diffPx": 228,
+    "diffPct": 0.02,
+    "previewBright": 4923,
+    "exportBright": 4735
+   },
+   {
+    "frame": 19,
+    "diffPx": 595,
+    "diffPct": 0.05,
+    "previewBright": 8787,
+    "exportBright": 8284
+   },
+   {
+    "frame": 31,
+    "diffPx": 990,
+    "diffPct": 0.08,
+    "previewBright": 10990,
+    "exportBright": 10976
+   },
+   {
+    "frame": 43,
+    "diffPx": 1317,
+    "diffPct": 0.1,
+    "previewBright": 14849,
+    "exportBright": 14578
+   },
+   {
+    "frame": 56,
+    "diffPx": 1588,
+    "diffPct": 0.12,
+    "previewBright": 18536,
+    "exportBright": 17368
+   },
+   {
+    "frame": 68,
+    "diffPx": 1588,
+    "diffPct": 0.12,
+    "previewBright": 17854,
+    "exportBright": 16719
+   },
+   {
+    "frame": 81,
+    "diffPx": 1768,
+    "diffPct": 0.14,
+    "previewBright": 19166,
+    "exportBright": 18080
+   },
+   {
+    "frame": 93,
+    "diffPx": 2003,
+    "diffPct": 0.15,
+    "previewBright": 20420,
+    "exportBright": 19451
+   },
+   {
+    "frame": 106,
+    "diffPx": 2195,
+    "diffPct": 0.17,
+    "previewBright": 22065,
+    "exportBright": 21186
+   },
+   {
+    "frame": 118,
+    "diffPx": 2375,
+    "diffPct": 0.18,
+    "previewBright": 23916,
+    "exportBright": 23085
+   },
+   {
+    "frame": 130,
+    "diffPx": 2371,
+    "diffPct": 0.18,
+    "previewBright": 23315,
+    "exportBright": 22462
+   },
+   {
+    "frame": 143,
+    "diffPx": 2371,
+    "diffPct": 0.18,
+    "previewBright": 23315,
+    "exportBright": 22462
+   }
+  ]
+ },
+ {
+  "id": "pixel-mosaic-transition",
+  "aspect": "9:16",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 6,
+    "diffPx": 821,
+    "diffPct": 0.06,
+    "previewBright": 1285617,
+    "exportBright": 1283884
+   },
+   {
+    "frame": 19,
+    "diffPx": 3475,
+    "diffPct": 0.27,
+    "previewBright": 1285966,
+    "exportBright": 1284126
+   },
+   {
+    "frame": 31,
+    "diffPx": 6100,
+    "diffPct": 0.47,
+    "previewBright": 1286548,
+    "exportBright": 1284519
+   },
+   {
+    "frame": 43,
+    "diffPx": 609,
+    "diffPct": 0.05,
+    "previewBright": 1295677,
+    "exportBright": 1295417
+   },
+   {
+    "frame": 56,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 908482,
+    "exportBright": 907552
+   },
+   {
+    "frame": 68,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 908482,
+    "exportBright": 907552
+   },
+   {
+    "frame": 81,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 908482,
+    "exportBright": 907552
+   },
+   {
+    "frame": 93,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 908482,
+    "exportBright": 907552
+   },
+   {
+    "frame": 106,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 908482,
+    "exportBright": 907552
+   },
+   {
+    "frame": 118,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 908482,
+    "exportBright": 907552
+   },
+   {
+    "frame": 130,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 908482,
+    "exportBright": 907552
+   },
+   {
+    "frame": 143,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 908482,
+    "exportBright": 907552
+   }
+  ]
+ },
+ {
+  "id": "pourover-drip-fill-gauge",
+  "aspect": "9:16",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 6,
+    "diffPx": 226,
+    "diffPct": 0.02,
+    "previewBright": 10052,
+    "exportBright": 10199
+   },
+   {
+    "frame": 19,
+    "diffPx": 218,
+    "diffPct": 0.02,
+    "previewBright": 13613,
+    "exportBright": 13767
+   },
+   {
+    "frame": 31,
+    "diffPx": 437,
+    "diffPct": 0.03,
+    "previewBright": 18994,
+    "exportBright": 18926
+   },
+   {
+    "frame": 43,
+    "diffPx": 422,
+    "diffPct": 0.03,
+    "previewBright": 24867,
+    "exportBright": 25018
+   },
+   {
+    "frame": 56,
+    "diffPx": 427,
+    "diffPct": 0.03,
+    "previewBright": 32151,
+    "exportBright": 32283
+   },
+   {
+    "frame": 68,
+    "diffPx": 429,
+    "diffPct": 0.03,
+    "previewBright": 37932,
+    "exportBright": 37868
+   },
+   {
+    "frame": 81,
+    "diffPx": 385,
+    "diffPct": 0.03,
+    "previewBright": 43540,
+    "exportBright": 43678
+   },
+   {
+    "frame": 93,
+    "diffPx": 309,
+    "diffPct": 0.02,
+    "previewBright": 47200,
+    "exportBright": 47313
+   },
+   {
+    "frame": 106,
+    "diffPx": 157,
+    "diffPct": 0.01,
+    "previewBright": 48420,
+    "exportBright": 48500
+   },
+   {
+    "frame": 118,
+    "diffPx": 317,
+    "diffPct": 0.02,
+    "previewBright": 48451,
+    "exportBright": 48528
+   },
+   {
+    "frame": 130,
+    "diffPx": 315,
+    "diffPct": 0.02,
+    "previewBright": 48605,
+    "exportBright": 48696
+   },
+   {
+    "frame": 143,
+    "diffPx": 157,
+    "diffPct": 0.01,
+    "previewBright": 48454,
+    "exportBright": 48537
+   }
+  ]
+ },
+ {
+  "id": "pixel-candlestick-ohlc",
+  "aspect": "9:16",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 6,
+    "diffPx": 3249,
+    "diffPct": 0.25,
+    "previewBright": 13023,
+    "exportBright": 13754
+   },
+   {
+    "frame": 19,
+    "diffPx": 3356,
+    "diffPct": 0.26,
+    "previewBright": 16901,
+    "exportBright": 17606
+   },
+   {
+    "frame": 31,
+    "diffPx": 3847,
+    "diffPct": 0.3,
+    "previewBright": 23246,
+    "exportBright": 23427
+   },
+   {
+    "frame": 43,
+    "diffPx": 3531,
+    "diffPct": 0.27,
+    "previewBright": 25041,
+    "exportBright": 25730
+   },
+   {
+    "frame": 56,
+    "diffPx": 3735,
+    "diffPct": 0.29,
+    "previewBright": 26908,
+    "exportBright": 27577
+   },
+   {
+    "frame": 68,
+    "diffPx": 3826,
+    "diffPct": 0.3,
+    "previewBright": 29504,
+    "exportBright": 30125
+   },
+   {
+    "frame": 81,
+    "diffPx": 3977,
+    "diffPct": 0.31,
+    "previewBright": 31631,
+    "exportBright": 32222
+   },
+   {
+    "frame": 93,
+    "diffPx": 4035,
+    "diffPct": 0.31,
+    "previewBright": 34643,
+    "exportBright": 35266
+   },
+   {
+    "frame": 106,
+    "diffPx": 4214,
+    "diffPct": 0.33,
+    "previewBright": 39218,
+    "exportBright": 39774
+   },
+   {
+    "frame": 118,
+    "diffPx": 4689,
+    "diffPct": 0.36,
+    "previewBright": 44321,
+    "exportBright": 44431
+   },
+   {
+    "frame": 130,
+    "diffPx": 4892,
+    "diffPct": 0.38,
+    "previewBright": 49961,
+    "exportBright": 50964
+   },
+   {
+    "frame": 143,
+    "diffPx": 4851,
+    "diffPct": 0.37,
+    "previewBright": 50560,
+    "exportBright": 51585
+   }
+  ]
+ },
+ {
+  "id": "slide-wipe",
+  "aspect": "9:16",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 6,
+    "diffPx": 7151,
+    "diffPct": 0.55,
+    "previewBright": 1296000,
+    "exportBright": 1296000
+   },
+   {
+    "frame": 19,
+    "diffPx": 7151,
+    "diffPct": 0.55,
+    "previewBright": 1296000,
+    "exportBright": 1296000
+   },
+   {
+    "frame": 31,
+    "diffPx": 7395,
+    "diffPct": 0.57,
+    "previewBright": 1296000,
+    "exportBright": 1296000
+   },
+   {
+    "frame": 43,
+    "diffPx": 6588,
+    "diffPct": 0.51,
+    "previewBright": 1295326,
+    "exportBright": 1295300
+   },
+   {
+    "frame": 56,
+    "diffPx": 2321,
+    "diffPct": 0.18,
+    "previewBright": 1184631,
+    "exportBright": 1184107
+   },
+   {
+    "frame": 68,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 971690,
+    "exportBright": 970809
+   },
+   {
+    "frame": 81,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 908482,
+    "exportBright": 907552
+   },
+   {
+    "frame": 93,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 908482,
+    "exportBright": 907552
+   },
+   {
+    "frame": 106,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 908482,
+    "exportBright": 907552
+   },
+   {
+    "frame": 118,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 908482,
+    "exportBright": 907552
+   },
+   {
+    "frame": 130,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 908482,
+    "exportBright": 907552
+   },
+   {
+    "frame": 143,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 908482,
+    "exportBright": 907552
+   }
+  ]
+ },
+ {
+  "id": "ink-spread-transition",
+  "aspect": "9:16",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 6,
+    "diffPx": 4777,
+    "diffPct": 0.37,
+    "previewBright": 1296000,
+    "exportBright": 1296000
+   },
+   {
+    "frame": 19,
+    "diffPx": 3990,
+    "diffPct": 0.31,
+    "previewBright": 1261537,
+    "exportBright": 1261539
+   },
+   {
+    "frame": 31,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 101123,
+    "exportBright": 101123
+   },
+   {
+    "frame": 43,
+    "diffPx": 102,
+    "diffPct": 0.01,
+    "previewBright": 56423,
+    "exportBright": 57988
+   },
+   {
+    "frame": 56,
+    "diffPx": 5433,
+    "diffPct": 0.42,
+    "previewBright": 58886,
+    "exportBright": 59778
+   },
+   {
+    "frame": 68,
+    "diffPx": 5351,
+    "diffPct": 0.41,
+    "previewBright": 58961,
+    "exportBright": 59537
+   },
+   {
+    "frame": 81,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 99866,
+    "exportBright": 100411
+   },
+   {
+    "frame": 93,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 908482,
+    "exportBright": 907552
+   },
+   {
+    "frame": 106,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 908482,
+    "exportBright": 907552
+   },
+   {
+    "frame": 118,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 908482,
+    "exportBright": 907552
+   },
+   {
+    "frame": 130,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 908482,
+    "exportBright": 907552
+   },
+   {
+    "frame": 143,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 908482,
+    "exportBright": 907552
+   }
+  ]
+ },
+ {
+  "id": "brito-line-chart",
+  "aspect": "9:16",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 6,
+    "diffPx": 188,
+    "diffPct": 0.01,
+    "previewBright": 1283715,
+    "exportBright": 1283715
+   },
+   {
+    "frame": 19,
+    "diffPx": 188,
+    "diffPct": 0.01,
+    "previewBright": 1283715,
+    "exportBright": 1283715
+   },
+   {
+    "frame": 31,
+    "diffPx": 189,
+    "diffPct": 0.01,
+    "previewBright": 1283715,
+    "exportBright": 1283715
+   },
+   {
+    "frame": 43,
+    "diffPx": 192,
+    "diffPct": 0.01,
+    "previewBright": 1283715,
+    "exportBright": 1283715
+   },
+   {
+    "frame": 56,
+    "diffPx": 208,
+    "diffPct": 0.02,
+    "previewBright": 1283715,
+    "exportBright": 1283715
+   },
+   {
+    "frame": 68,
+    "diffPx": 222,
+    "diffPct": 0.02,
+    "previewBright": 1283715,
+    "exportBright": 1283715
+   },
+   {
+    "frame": 81,
+    "diffPx": 228,
+    "diffPct": 0.02,
+    "previewBright": 1283715,
+    "exportBright": 1283715
+   },
+   {
+    "frame": 93,
+    "diffPx": 211,
+    "diffPct": 0.02,
+    "previewBright": 1283715,
+    "exportBright": 1283715
+   },
+   {
+    "frame": 106,
+    "diffPx": 214,
+    "diffPct": 0.02,
+    "previewBright": 1283715,
+    "exportBright": 1283715
+   },
+   {
+    "frame": 118,
+    "diffPx": 206,
+    "diffPct": 0.02,
+    "previewBright": 1283715,
+    "exportBright": 1283715
+   },
+   {
+    "frame": 130,
+    "diffPx": 206,
+    "diffPct": 0.02,
+    "previewBright": 1283715,
+    "exportBright": 1283715
+   },
+   {
+    "frame": 143,
+    "diffPx": 206,
+    "diffPct": 0.02,
+    "previewBright": 1283715,
+    "exportBright": 1283715
+   }
+  ]
+ },
+ {
+  "id": "brito-promo",
+  "aspect": "9:16",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 6,
+    "diffPx": 836,
+    "diffPct": 0.06,
+    "previewBright": 1241137,
+    "exportBright": 1241120
+   },
+   {
+    "frame": 19,
+    "diffPx": 863,
+    "diffPct": 0.07,
+    "previewBright": 1240389,
+    "exportBright": 1240343
+   },
+   {
+    "frame": 31,
+    "diffPx": 863,
+    "diffPct": 0.07,
+    "previewBright": 1240389,
+    "exportBright": 1240343
+   },
+   {
+    "frame": 43,
+    "diffPx": 863,
+    "diffPct": 0.07,
+    "previewBright": 1240389,
+    "exportBright": 1240343
+   },
+   {
+    "frame": 56,
+    "diffPx": 1135,
+    "diffPct": 0.09,
+    "previewBright": 1248517,
+    "exportBright": 1248481
+   },
+   {
+    "frame": 68,
+    "diffPx": 1488,
+    "diffPct": 0.11,
+    "previewBright": 1280487,
+    "exportBright": 1280487
+   },
+   {
+    "frame": 81,
+    "diffPx": 2388,
+    "diffPct": 0.18,
+    "previewBright": 1280477,
+    "exportBright": 1280477
+   },
+   {
+    "frame": 93,
+    "diffPx": 2388,
+    "diffPct": 0.18,
+    "previewBright": 1280477,
+    "exportBright": 1280477
+   },
+   {
+    "frame": 106,
+    "diffPx": 2092,
+    "diffPct": 0.16,
+    "previewBright": 1280477,
+    "exportBright": 1280477
+   },
+   {
+    "frame": 118,
+    "diffPx": 2402,
+    "diffPct": 0.19,
+    "previewBright": 1280477,
+    "exportBright": 1280477
+   },
+   {
+    "frame": 130,
+    "diffPx": 6169,
+    "diffPct": 0.48,
+    "previewBright": 1279989,
+    "exportBright": 1279978
+   },
+   {
+    "frame": 143,
+    "diffPx": 670,
+    "diffPct": 0.05,
+    "previewBright": 76955,
+    "exportBright": 76915
+   }
+  ]
+ }
+]

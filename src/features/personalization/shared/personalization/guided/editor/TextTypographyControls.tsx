@@ -83,7 +83,7 @@ export function TextTypographyControls({
 
       {slider('letter-spacing', 'Letter spacing', t.letterSpacing ?? 0, -0.1, 0.5, 0.005, (v) => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`, (v) => set({ letterSpacing: v === 0 ? null : v }))}
       {slider('line-spacing', 'Line spacing', t.lineHeight ?? 0, 0, 2.5, 0.01, (v) => (v === 0 ? 'Auto' : v.toFixed(2)), (v) => set({ lineHeight: v < 0.7 ? null : v }))}
-      {!isCta && slider('text-opacity', 'Text opacity', t.textOpacity ?? 1, 0.05, 1, 0.01, pct, (v) => set({ textOpacity: v >= 1 ? null : v }))}
+      {slider('text-opacity', 'Text opacity', t.textOpacity ?? 1, 0.05, 1, 0.01, pct, (v) => set({ textOpacity: v >= 1 ? null : v }))}
 
       {!isCta && (
         <div>
@@ -102,30 +102,27 @@ export function TextTypographyControls({
         </div>
       )}
 
+      {toggle('outline', 'Outline', Boolean(t.outline), (on) => set({ outline: on ? { color: '#000000', width: 0.04 } : null }))}
+      {t.outline && (
+        <div className="grid grid-cols-2" style={{ gap: 8 }}>
+          <ColorField id="typo-outline-color" label="Outline color" ariaLabel="Outline color" value={t.outline.color} onChange={(hex) => set({ outline: { ...t.outline!, color: hex } })} brand={brand} posterUrl={posterUrl} />
+          {slider('outline-width', 'Outline width', t.outline.width, 0.005, 0.15, 0.005, (v) => `${(v * 100).toFixed(1)}%`, (v) => set({ outline: { ...t.outline!, width: v } }))}
+        </div>
+      )}
+
+      {toggle('shadow', 'Custom shadow (replaces the default soft shadow)', Boolean(t.shadow), (on) => set({ shadow: on ? { color: '#000000', distance: 0.06, softness: 0.1 } : null }))}
+      {t.shadow && (
+        <div className="grid grid-cols-2" style={{ gap: 8 }}>
+          <ColorField id="typo-shadow-color" label="Shadow color" ariaLabel="Shadow color" value={t.shadow.color} onChange={(hex) => set({ shadow: { ...t.shadow!, color: hex } })} brand={brand} posterUrl={posterUrl} />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {slider('shadow-distance', 'Shadow distance', t.shadow.distance, 0, 0.4, 0.005, (v) => `${(v * 100).toFixed(1)}%`, (v) => set({ shadow: { ...t.shadow!, distance: v } }))}
+            {slider('shadow-softness', 'Shadow softness', t.shadow.softness, 0, 0.6, 0.005, (v) => `${(v * 100).toFixed(1)}%`, (v) => set({ shadow: { ...t.shadow!, softness: v } }))}
+          </div>
+        </div>
+      )}
+
       {!isCta && (
         <>
-          {toggle('outline', 'Outline', Boolean(t.outline), (on) => set({ outline: on ? { color: '#000000', width: 0.04 } : null }))}
-          {t.outline && (t.gradient || (t.textOpacity !== undefined && t.textOpacity < 1)) && (
-            <p style={{ ...hintStyle, margin: 0 }} data-testid="outline-unavailable">The outline is not drawn on gradient or see-through text (the exported video could not match the preview).</p>
-          )}
-          {t.outline && (
-            <div className="grid grid-cols-2" style={{ gap: 8 }}>
-              <ColorField id="typo-outline-color" label="Outline color" ariaLabel="Outline color" value={t.outline.color} onChange={(hex) => set({ outline: { ...t.outline!, color: hex } })} brand={brand} posterUrl={posterUrl} />
-              {slider('outline-width', 'Outline width', t.outline.width, 0.005, 0.15, 0.005, (v) => `${(v * 100).toFixed(1)}%`, (v) => set({ outline: { ...t.outline!, width: v } }))}
-            </div>
-          )}
-
-          {toggle('shadow', 'Custom shadow (replaces the default soft shadow)', Boolean(t.shadow), (on) => set({ shadow: on ? { color: '#000000', distance: 0.06, softness: 0.1 } : null }))}
-          {t.shadow && (
-            <div className="grid grid-cols-2" style={{ gap: 8 }}>
-              <ColorField id="typo-shadow-color" label="Shadow color" ariaLabel="Shadow color" value={t.shadow.color} onChange={(hex) => set({ shadow: { ...t.shadow!, color: hex } })} brand={brand} posterUrl={posterUrl} />
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {slider('shadow-distance', 'Shadow distance', t.shadow.distance, 0, 0.4, 0.005, (v) => `${(v * 100).toFixed(1)}%`, (v) => set({ shadow: { ...t.shadow!, distance: v } }))}
-                {slider('shadow-softness', 'Shadow softness', t.shadow.softness, 0, 0.6, 0.005, (v) => `${(v * 100).toFixed(1)}%`, (v) => set({ shadow: { ...t.shadow!, softness: v } }))}
-              </div>
-            </div>
-          )}
-
           {toggle('background', 'Text background box', Boolean(t.background), (on) => set({ background: on ? { color: '#000000', opacity: 0.7, padding: 0.3, radius: 0.3 } : null }))}
           {t.background && (
             <div className="grid grid-cols-2" style={{ gap: 8 }}>
@@ -149,7 +146,7 @@ export function TextTypographyControls({
         </>
       )}
 
-      <p style={{ ...hintStyle, margin: 0 }}>Drawn the same in the preview and the exported video. A custom shadow is not drawn under a gradient fill.</p>
+      <p style={{ ...hintStyle, margin: 0 }}>Drawn the same in the preview and the exported video. On a call-to-action button the outline, shadow and opacity apply to the label only.</p>
       <button type="button" data-testid="typography-reset" disabled={isNeutralTypography(layer.typography)} onClick={() => onChange(undefined)} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11, alignSelf: 'flex-start', opacity: isNeutralTypography(layer.typography) ? 0.5 : 1 }}>Reset typography</button>
     </div>
   )

@@ -71,7 +71,13 @@ After you generate in any studio, open Library from the My Work section. The hub
 
 ## What it is
 
-Apps (route #/apps) is a hub page titled "Every creative tool, one place" with the line "Studios, effects, editors and AI apps. Pick one and start creating." and a badge reading "Explore apps". It shows three step cards: "1 Choose an app" (Image, video, cinema, audio and more, each studio is tuned for one job), "2 Create" (Describe what you want, pick a model and press Generate) and "3 Keep it" (Results land in your Library, ready to edit, render or publish). Below that is a "Search apps..." box and the app cards. The cards are built from the side menu itself, so the hub and the left menu list the same tools. There are 35 cards: an unnamed first row (Smart Video Studio and Academy) and then one section per side-menu group (Image apps, Video apps, Audio & Avatars, AI Agents, Editors, Marketing & Outreach, Utilities, My Work), each with a count. A "Collaboration apps" section is added at the end only on deployments that have a Collab Suite address configured. A link "New here? Open the Get started guide" under the intro opens the Get started guide. Clicking the logo at the top left of the header also goes to the Apps hub (its label is "All apps"). The retired Chat, Assist and Training pages now redirect here.
+Apps (route #/apps) is a hub page titled "Every creative tool, one place". It has the line "Studios, effects, editors and AI apps. Pick one and start creating." and a badge reading "Explore apps".
+
+It shows three step cards. "1 Choose an app" says "Image, video, cinema, audio and more, each studio is tuned for one job". "2 Create" says "Describe what you want, pick a model and press Generate". "3 Keep it" says "Results land in your Library, ready to edit, render or publish". Below them is a "Search apps..." box and the app cards.
+
+The cards are built from the side menu itself, so the hub and the left menu list the same tools. There are 35 cards. An unnamed first row holds Smart Video Studio and Academy. After it comes one section per side-menu group, each with a count. The groups are Image apps, Video apps, Audio & Avatars, AI Agents, Editors, Marketing & Outreach, Utilities and My Work. A "Collaboration apps" section is added at the end only on deployments that have a Collab Suite address configured.
+
+A link "New here? Open the Get started guide" under the intro opens the Get started guide. Clicking the logo at the top left of the header also goes to the Apps hub, and its label is "All apps". The retired Chat, Assist and Training pages now redirect here.
 
 **Best for:** Finding out what tools exist, jumping to the right studio when you are not sure where to start, and getting back to a tool you used recently.
 
@@ -107,7 +113,7 @@ Type in the "Search apps..." box. Cards are matched on their name plus descripti
 
 ### Recently Used
 
-When you open an app by clicking its card on this page, its name is remembered in this browser and shown as a chip at the top next time (most recent first, up to 8 shown, 12 remembered).
+When you open an app by clicking its card on this page, its name is remembered in this browser. Next time it is shown as a chip at the top, with the most recent first. Up to 8 chips are shown and 12 are remembered.
 
 **Why use it:** One click back to the tools you use most.
 
@@ -117,7 +123,9 @@ When you open an app by clicking its card on this page, its name is remembered i
 
 ### Section groups
 
-The first row has no heading (Smart Video Studio and Academy). After it come Image apps, Video apps, Audio & Avatars, AI Agents, Editors, Marketing & Outreach, Utilities and My Work, matching the group headings in the left side menu. Each heading shows how many cards it holds. If your deployment has a Collab Suite address configured, a final "Collaboration apps" section lists Teamchat, Calendar, Contacts, Meetings, Email and Signatures; those cards open the Collab Suite in a new browser tab instead of a studio.
+The first row has no heading. It holds Smart Video Studio and Academy. After it come Image apps, Video apps, Audio & Avatars, AI Agents, Editors, Marketing & Outreach, Utilities and My Work. These match the group headings in the left side menu. Each heading shows how many cards it holds.
+
+If your deployment has a Collab Suite address configured, a final "Collaboration apps" section lists Teamchat, Calendar, Contacts, Meetings, Email and Signatures. Those cards open the Collab Suite in a new browser tab instead of a studio.
 
 **Why use it:** Tells you whether a tool is for pictures, moving video, audio, agents, editing, marketing or your saved files.
 
@@ -198,7 +206,13 @@ Browse all 35 tools and their one-line descriptions.
 
 **What tools exist in this app?**
 
-The Apps hub lists 35 tools. Unnamed first row: Smart Video Studio (#/smart-video-studio) and Academy (#/academy). Image apps: Image, Edit, Upscale, Product Shot, Brand. Video apps: Video, Cinema, Templates, Cinema Templates, Storyboard, Animate, Effects, AI VFX, Video Tools. Audio & Avatars: Audio, Lip Sync, Avatar, Character, AI Influencer, Zack D. AI Agents: Animation Agent, Motion Director, Director. Editors: Timeline, Workbench. Marketing & Outreach: Personalizer, Video Outreach, SmartWarmupAI, Website Builder. Utilities: Smart Video Viral, SmartVidDownloader. My Work: Library, Content. Each card shows the studio name, a one-line description and a small badge.
+The Apps hub lists 35 tools.
+
+The unnamed first row has Smart Video Studio (#/smart-video-studio) and Academy (#/academy). Image apps are Image, Edit, Upscale, Product Shot and Brand. Video apps are Video, Cinema, Templates, Cinema Templates, Storyboard, Animate, Effects, AI VFX and Video Tools. Audio & Avatars are Audio, Lip Sync, Avatar, Character, AI Influencer and Zack D. AI Agents are Animation Agent, Motion Director and Director. Editors are Timeline and Workbench.
+
+Marketing & Outreach has Personalizer, Video Outreach, SmartWarmupAI and Website Builder. Utilities are Smart Video Viral and SmartVidDownloader. My Work has Library and Content.
+
+Each card shows the studio name, a one-line description and a small badge.
 
 **How many apps are there?**
 

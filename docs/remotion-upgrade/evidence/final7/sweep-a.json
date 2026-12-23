@@ -1,0 +1,4452 @@
+{
+ "agent": "a",
+ "note": "sweep-a: mg/rui/tpl WEAK ids + 3 slow ids + 30 random PASS ids, measured with harness libverify.mjs after final7 compat changes",
+ "rows": [
+  {
+   "id": "mg:0d6f793e-8501-479e-bd78-f75dc32fb0aa",
+   "status": "PASS",
+   "exportMs": 30427,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 4219,
+     "previewPx": 4017,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.497,
+     "unionMad": 21.05,
+     "mismatchPx": 30,
+     "mismatchFrac": 0.0069,
+     "mismatchPx0": 30,
+     "mismatchFrac0": 0.0069,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 8185,
+     "previewPx": 7865,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.383,
+     "unionMad": 6.89,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 12856,
+     "previewPx": 12512,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.437,
+     "unionMad": 7.54,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:3554d937-05c5-4ffb-835d-aa8db1a48ace",
+   "status": "PASS",
+   "exportMs": 12077,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 397719,
+     "previewPx": 397098,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.62,
+     "unionMad": 0.4,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 398624,
+     "previewPx": 398015,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.646,
+     "unionMad": 0.44,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 400184,
+     "previewPx": 399690,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.698,
+     "unionMad": 0.84,
+     "mismatchPx": 4,
+     "mismatchFrac": 0,
+     "mismatchPx0": 4,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:6fba5c4c-4003-41c3-b1ea-3482b1214293",
+   "status": "PASS",
+   "exportMs": 18495,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.077,
+     "unionMad": 1.08,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518339,
+     "previewPx": 518253,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.089,
+     "unionMad": 1.09,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518212,
+     "previewPx": 518193,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.121,
+     "unionMad": 1.12,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:874f586e-280e-4ea1-b224-a2213ca3c25e",
+   "status": "PASS",
+   "exportMs": 9992,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 2581,
+     "previewPx": 2584,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.435,
+     "unionMad": 20.97,
+     "mismatchPx": 20,
+     "mismatchFrac": 0.0074,
+     "mismatchPx0": 20,
+     "mismatchFrac0": 0.0074,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 7190,
+     "previewPx": 7039,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.61,
+     "unionMad": 22.1,
+     "mismatchPx": 19,
+     "mismatchFrac": 0.0025,
+     "mismatchPx0": 19,
+     "mismatchFrac0": 0.0025,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 11228,
+     "previewPx": 11131,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.525,
+     "unionMad": 12.89,
+     "mismatchPx": 14,
+     "mismatchFrac": 0.0012,
+     "mismatchPx0": 14,
+     "mismatchFrac0": 0.0012,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:a2abdfc4-c794-4224-b89a-07c0f4009129",
+   "status": "WEAK",
+   "reason": "export differs from the preview in 26029 px (5% of the drawn area) after blurring away anti-aliasing",
+   "exportMs": 13776,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518320,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.917,
+     "unionMad": 0.92,
+     "mismatchPx": 23,
+     "mismatchFrac": 0,
+     "mismatchPx0": 23,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 517644,
+     "previewPx": 517878,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 4.083,
+     "unionMad": 4.08,
+     "mismatchPx": 1059,
+     "mismatchFrac": 0.002,
+     "mismatchPx0": 1139,
+     "mismatchFrac0": 0.0022,
+     "shift": [
+      0,
+      1
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 517509,
+     "previewPx": 517601,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 6.799,
+     "unionMad": 6.8,
+     "mismatchPx": 26029,
+     "mismatchFrac": 0.0502,
+     "mismatchPx0": 26518,
+     "mismatchFrac0": 0.0512,
+     "shift": [
+      0,
+      1
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:aa69b6e7-ef97-4baf-8594-c614d4d12117",
+   "status": "WEAK",
+   "reason": "export differs from the preview in 1183 px (4% of the drawn area) after blurring away anti-aliasing",
+   "exportMs": 10834,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 15216,
+     "previewPx": 15058,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.654,
+     "unionMad": 11.84,
+     "mismatchPx": 84,
+     "mismatchFrac": 0.0054,
+     "mismatchPx0": 84,
+     "mismatchFrac0": 0.0054,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 33187,
+     "previewPx": 32111,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 0.9882785428029047,
+     "mad": 1.996,
+     "unionMad": 11.93,
+     "mismatchPx": 1183,
+     "mismatchFrac": 0.035,
+     "mismatchPx0": 1183,
+     "mismatchFrac0": 0.035,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 55689,
+     "previewPx": 55403,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.023,
+     "unionMad": 7.1,
+     "mismatchPx": 46,
+     "mismatchFrac": 0.0008,
+     "mismatchPx0": 46,
+     "mismatchFrac0": 0.0008,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.988
+  },
+  {
+   "id": "mg:ccbf5be2-d5a7-45f5-835a-016ad845cc33",
+   "status": "PASS",
+   "exportMs": 9383,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 191542,
+     "previewPx": 191513,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 2.135,
+     "unionMad": 3.5,
+     "mismatchPx": 51,
+     "mismatchFrac": 0.0003,
+     "mismatchPx0": 51,
+     "mismatchFrac0": 0.0003,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 190132,
+     "previewPx": 190937,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 2.261,
+     "unionMad": 3.87,
+     "mismatchPx": 312,
+     "mismatchFrac": 0.0016,
+     "mismatchPx0": 312,
+     "mismatchFrac0": 0.0016,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 189963,
+     "previewPx": 190114,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.401,
+     "unionMad": 3.36,
+     "mismatchPx": 212,
+     "mismatchFrac": 0.0011,
+     "mismatchPx0": 212,
+     "mismatchFrac0": 0.0011,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "rui:animated-noise-grain",
+   "status": "PASS",
+   "exportMs": 29369,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 417427,
+     "previewPx": 333181,
+     "previewCoveredByExport": 0.99963983540478,
+     "exportCoveredByPreview": 1,
+     "mad": 2.157,
+     "unionMad": 2.24,
+     "mismatchPx": 18,
+     "mismatchFrac": 0,
+     "mismatchPx0": 18,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 308278,
+     "previewPx": 300468,
+     "previewCoveredByExport": 0.999966718585673,
+     "exportCoveredByPreview": 1,
+     "mad": 2.374,
+     "unionMad": 2.6,
+     "mismatchPx": 5,
+     "mismatchFrac": 0,
+     "mismatchPx0": 5,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 206379,
+     "previewPx": 219073,
+     "previewCoveredByExport": 0.6789974118216302,
+     "exportCoveredByPreview": 1,
+     "mad": 3.249,
+     "unionMad": 3.34,
+     "mismatchPx": 17,
+     "mismatchFrac": 0.0001,
+     "mismatchPx0": 17,
+     "mismatchFrac0": 0.0001,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.679
+  },
+  {
+   "id": "rui:counter",
+   "status": "WEAK",
+   "reason": "export differs from the preview in 4776 px (47% of the drawn area) after blurring away anti-aliasing",
+   "exportMs": 15477,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 9757,
+     "previewPx": 10347,
+     "previewCoveredByExport": 0.9443316903450275,
+     "exportCoveredByPreview": 0.9910833247924566,
+     "mad": 2.364,
+     "unionMad": 48.38,
+     "mismatchPx": 4522,
+     "mismatchFrac": 0.3985,
+     "mismatchPx0": 4843,
+     "mismatchFrac0": 0.4268,
+     "shift": [
+      -1,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 8441,
+     "previewPx": 9115,
+     "previewCoveredByExport": 0.9298957761930883,
+     "exportCoveredByPreview": 0.989693164317024,
+     "mad": 2.345,
+     "unionMad": 54.83,
+     "mismatchPx": 4776,
+     "mismatchFrac": 0.4711,
+     "mismatchPx0": 5105,
+     "mismatchFrac0": 0.5036,
+     "shift": [
+      1,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 10290,
+     "previewPx": 10435,
+     "previewCoveredByExport": 0.9719214183037853,
+     "exportCoveredByPreview": 0.996307094266278,
+     "mad": 1.082,
+     "unionMad": 39.29,
+     "mismatchPx": 3894,
+     "mismatchFrac": 0.3378,
+     "mismatchPx0": 4739,
+     "mismatchFrac0": 0.4111,
+     "shift": [
+      -1,
+      0
+     ]
+    }
+   ],
+   "parity": 0.93
+  },
+  {
+   "id": "rui:frosted-glass-wipe",
+   "status": "WEAK",
+   "reason": "export differs from the preview in 38954 px (8% of the drawn area) after blurring away anti-aliasing",
+   "exportMs": 10870,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.725,
+     "unionMad": 0.72,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 10.741,
+     "unionMad": 10.74,
+     "mismatchPx": 38954,
+     "mismatchFrac": 0.0751,
+     "mismatchPx0": 39373,
+     "mismatchFrac0": 0.076,
+     "shift": [
+      1,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.379,
+     "unionMad": 1.38,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "rui:multi-device-lineup",
+   "status": "PASS",
+   "exportMs": 12590,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 32614,
+     "previewPx": 32194,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.541,
+     "unionMad": 4.71,
+     "mismatchPx": 38,
+     "mismatchFrac": 0.0012,
+     "mismatchPx0": 38,
+     "mismatchFrac0": 0.0012,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 35365,
+     "previewPx": 35308,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.477,
+     "unionMad": 4.11,
+     "mismatchPx": 121,
+     "mismatchFrac": 0.0034,
+     "mismatchPx0": 121,
+     "mismatchFrac0": 0.0034,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 36275,
+     "previewPx": 36095,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.505,
+     "unionMad": 4.07,
+     "mismatchPx": 133,
+     "mismatchFrac": 0.0036,
+     "mismatchPx0": 133,
+     "mismatchFrac0": 0.0036,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "rui:slit-scan",
+   "status": "PASS",
+   "exportMs": 143931,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 4254,
+     "previewPx": 4271,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.548,
+     "unionMad": 25.78,
+     "mismatchPx": 34,
+     "mismatchFrac": 0.0075,
+     "mismatchPx0": 34,
+     "mismatchFrac0": 0.0075,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 4321,
+     "previewPx": 4277,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.5,
+     "unionMad": 24.61,
+     "mismatchPx": 21,
+     "mismatchFrac": 0.0046,
+     "mismatchPx0": 21,
+     "mismatchFrac0": 0.0046,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 4433,
+     "previewPx": 4314,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.424,
+     "unionMad": 23.44,
+     "mismatchPx": 15,
+     "mismatchFrac": 0.0032,
+     "mismatchPx0": 15,
+     "mismatchFrac0": 0.0032,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "rui:transition-morph-shape",
+   "status": "WEAK",
+   "reason": "export differs from the preview in 182709 px (35% of the drawn area) after blurring away anti-aliasing",
+   "exportMs": 8871,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.725,
+     "unionMad": 0.72,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 52.162,
+     "unionMad": 52.16,
+     "mismatchPx": 182709,
+     "mismatchFrac": 0.3524,
+     "mismatchPx0": 183244,
+     "mismatchFrac0": 0.3535,
+     "shift": [
+      0,
+      -1
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.386,
+     "unionMad": 1.39,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "tpl:free:flip-page-transition",
+   "status": "WEAK",
+   "reason": "export differs from the preview in 154815 px (30% of the drawn area) after blurring away anti-aliasing",
+   "exportMs": 24738,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 12.09,
+     "unionMad": 12.09,
+     "mismatchPx": 37632,
+     "mismatchFrac": 0.0726,
+     "mismatchPx0": 38072,
+     "mismatchFrac0": 0.0734,
+     "shift": [
+      -1,
+      -1
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 49.809,
+     "unionMad": 49.81,
+     "mismatchPx": 154815,
+     "mismatchFrac": 0.2986,
+     "mismatchPx0": 156177,
+     "mismatchFrac0": 0.3013,
+     "shift": [
+      -1,
+      -1
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 512525,
+     "previewPx": 476344,
+     "previewCoveredByExport": 0.996800631476412,
+     "exportCoveredByPreview": 0.9339134676357251,
+     "mad": 4.124,
+     "unionMad": 4.12,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.934
+  },
+  {
+   "id": "mg:7e9f53fa-3036-47a6-a27f-48acf2e49e48",
+   "status": "PASS",
+   "exportMs": 11790,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.669,
+     "unionMad": 0.67,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518302,
+     "previewPx": 518298,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.049,
+     "unionMad": 1.05,
+     "mismatchPx": 2,
+     "mismatchFrac": 0,
+     "mismatchPx0": 2,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 517803,
+     "previewPx": 517868,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.922,
+     "unionMad": 0.92,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:10d5638b-dc0f-4362-8cf8-f6bb14340331",
+   "status": "PASS",
+   "exportMs": 13033,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 42827,
+     "previewPx": 43126,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.799,
+     "unionMad": 6.79,
+     "mismatchPx": 747,
+     "mismatchFrac": 0.0173,
+     "mismatchPx0": 747,
+     "mismatchFrac0": 0.0173,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 42596,
+     "previewPx": 42932,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.759,
+     "unionMad": 6.7,
+     "mismatchPx": 684,
+     "mismatchFrac": 0.0158,
+     "mismatchPx0": 684,
+     "mismatchFrac0": 0.0158,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 42434,
+     "previewPx": 42792,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.868,
+     "unionMad": 7.78,
+     "mismatchPx": 511,
+     "mismatchFrac": 0.0119,
+     "mismatchPx0": 511,
+     "mismatchFrac0": 0.0119,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "rui:kanban-move",
+   "status": "PASS",
+   "exportMs": 10682,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518332,
+     "previewPx": 518389,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.303,
+     "unionMad": 1.3,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 517670,
+     "previewPx": 517781,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.308,
+     "unionMad": 1.31,
+     "mismatchPx": 10,
+     "mismatchFrac": 0,
+     "mismatchPx0": 10,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 517587,
+     "previewPx": 517627,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.308,
+     "unionMad": 1.3,
+     "mismatchPx": 10,
+     "mismatchFrac": 0,
+     "mismatchPx0": 10,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:6ce4db2a-66d0-4c28-b869-6227800d8fa9",
+   "status": "PASS",
+   "exportMs": 8501,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.09,
+     "unionMad": 1.09,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518197,
+     "previewPx": 518296,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.098,
+     "unionMad": 1.1,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518120,
+     "previewPx": 518221,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.119,
+     "unionMad": 1.12,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "tpl:rve:bubble-pop-text",
+   "status": "PASS",
+   "exportMs": 7750,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 10953,
+     "previewPx": 10921,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.406,
+     "unionMad": 4.98,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 11446,
+     "previewPx": 11349,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.39,
+     "unionMad": 5.6,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 11412,
+     "previewPx": 11256,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.357,
+     "unionMad": 5.66,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:d490ac7f-2e06-469d-ab59-0584094ac5da",
+   "status": "PASS",
+   "exportMs": 11531,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 18276,
+     "previewPx": 18079,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.519,
+     "unionMad": 6.51,
+     "mismatchPx": 2,
+     "mismatchFrac": 0.0001,
+     "mismatchPx0": 2,
+     "mismatchFrac0": 0.0001,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 40820,
+     "previewPx": 40390,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.594,
+     "unionMad": 4.98,
+     "mismatchPx": 1,
+     "mismatchFrac": 0,
+     "mismatchPx0": 1,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 40762,
+     "previewPx": 40390,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.604,
+     "unionMad": 4.84,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "rui:countdown-timer",
+   "status": "PASS",
+   "exportMs": 9975,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518394,
+     "previewPx": 518398,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.165,
+     "unionMad": 1.17,
+     "mismatchPx": 601,
+     "mismatchFrac": 0.0012,
+     "mismatchPx0": 601,
+     "mismatchFrac0": 0.0012,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518280,
+     "previewPx": 518277,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.237,
+     "unionMad": 1.24,
+     "mismatchPx": 995,
+     "mismatchFrac": 0.0019,
+     "mismatchPx0": 995,
+     "mismatchFrac0": 0.0019,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518214,
+     "previewPx": 518267,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.138,
+     "unionMad": 1.14,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "rui:fade-in",
+   "status": "PASS",
+   "exportMs": 8688,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 4520,
+     "previewPx": 4451,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.445,
+     "unionMad": 13.88,
+     "mismatchPx": 19,
+     "mismatchFrac": 0.0041,
+     "mismatchPx0": 19,
+     "mismatchFrac0": 0.0041,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 4507,
+     "previewPx": 4454,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.402,
+     "unionMad": 12.97,
+     "mismatchPx": 8,
+     "mismatchFrac": 0.0017,
+     "mismatchPx0": 8,
+     "mismatchFrac0": 0.0017,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 4500,
+     "previewPx": 4447,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.348,
+     "unionMad": 12.7,
+     "mismatchPx": 1,
+     "mismatchFrac": 0.0002,
+     "mismatchPx0": 1,
+     "mismatchFrac0": 0.0002,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "tpl:rve:push-transition",
+   "status": "PASS",
+   "exportMs": 8719,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 162390,
+     "previewPx": 179041,
+     "previewCoveredByExport": 0.9554794711825783,
+     "exportCoveredByPreview": 0.9987930291274093,
+     "mad": 0.804,
+     "unionMad": 0.89,
+     "mismatchPx": 1,
+     "mismatchFrac": 0,
+     "mismatchPx0": 1,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 374514,
+     "previewPx": 368534,
+     "previewCoveredByExport": 0.9981548513841328,
+     "exportCoveredByPreview": 0.9985741521011231,
+     "mad": 0.738,
+     "unionMad": 0.79,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518314,
+     "previewPx": 518384,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.738,
+     "unionMad": 0.74,
+     "mismatchPx": 1,
+     "mismatchFrac": 0,
+     "mismatchPx0": 1,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.955
+  },
+  {
+   "id": "mg:kb-collage-split",
+   "status": "PASS",
+   "exportMs": 15729,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 322229,
+     "previewPx": 322466,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.575,
+     "unionMad": 1.72,
+     "mismatchPx": 1,
+     "mismatchFrac": 0,
+     "mismatchPx0": 1,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 322209,
+     "previewPx": 322402,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.544,
+     "unionMad": 1.69,
+     "mismatchPx": 1,
+     "mismatchFrac": 0,
+     "mismatchPx0": 1,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 321709,
+     "previewPx": 321886,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.153,
+     "unionMad": 1.69,
+     "mismatchPx": 1,
+     "mismatchFrac": 0,
+     "mismatchPx0": 1,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:17a91a44-4a0d-42c3-a0fa-f9a7d0613fe5",
+   "status": "WEAK",
+   "reason": "export differs from the preview in 5604 px (7% of the drawn area) after blurring away anti-aliasing",
+   "exportMs": 51910,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 21494,
+     "previewPx": 21537,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.536,
+     "unionMad": 6.06,
+     "mismatchPx": 1,
+     "mismatchFrac": 0,
+     "mismatchPx0": 1,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 76361,
+     "previewPx": 74860,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 2.379,
+     "unionMad": 8.53,
+     "mismatchPx": 5604,
+     "mismatchFrac": 0.072,
+     "mismatchPx0": 5953,
+     "mismatchFrac0": 0.0765,
+     "shift": [
+      0,
+      1
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 93418,
+     "previewPx": 92294,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.723,
+     "unionMad": 7.52,
+     "mismatchPx": 5180,
+     "mismatchFrac": 0.0542,
+     "mismatchPx0": 5180,
+     "mismatchFrac0": 0.0542,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:53dd0f34-fa25-4999-b317-5122f11d258c",
+   "status": "WEAK",
+   "reason": "export differs from the preview in 1311 px (9% of the drawn area) after blurring away anti-aliasing",
+   "exportMs": 17137,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 12831,
+     "previewPx": 12978,
+     "previewCoveredByExport": 0.9996917860995531,
+     "exportCoveredByPreview": 0.9953238251110591,
+     "mad": 1.631,
+     "unionMad": 11.65,
+     "mismatchPx": 1311,
+     "mismatchFrac": 0.0929,
+     "mismatchPx0": 1311,
+     "mismatchFrac0": 0.0929,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 69459,
+     "previewPx": 73522,
+     "previewCoveredByExport": 0.9802508092815756,
+     "exportCoveredByPreview": 0.999265753897983,
+     "mad": 1.898,
+     "unionMad": 4.49,
+     "mismatchPx": 1200,
+     "mismatchFrac": 0.0161,
+     "mismatchPx0": 1200,
+     "mismatchFrac0": 0.0161,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 71559,
+     "previewPx": 76411,
+     "previewCoveredByExport": 0.9644946408239652,
+     "exportCoveredByPreview": 0.9991475565617183,
+     "mad": 1.229,
+     "unionMad": 5.38,
+     "mismatchPx": 2044,
+     "mismatchFrac": 0.0263,
+     "mismatchPx0": 2044,
+     "mismatchFrac0": 0.0263,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.964
+  },
+  {
+   "id": "mg:751adbfe-0a1d-4d9d-97d5-21d050c75442",
+   "status": "PASS",
+   "exportMs": 208177,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 67696,
+     "previewPx": 68019,
+     "previewCoveredByExport": 0.9999264911274791,
+     "exportCoveredByPreview": 1,
+     "mad": 1.657,
+     "unionMad": 3.63,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 93493,
+     "previewPx": 90833,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.792,
+     "unionMad": 4.08,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 92026,
+     "previewPx": 89908,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 0.999913068045987,
+     "mad": 1,
+     "unionMad": 4.02,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:988db173-b9f1-484e-bbed-9e33c238ff4a",
+   "status": "PASS",
+   "exportMs": 27218,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 11292,
+     "previewPx": 11290,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.412,
+     "unionMad": 5.04,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 30293,
+     "previewPx": 30167,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.459,
+     "unionMad": 4.19,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 33176,
+     "previewPx": 33170,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.56,
+     "unionMad": 4.04,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:a73aa354-9e8c-459a-a94a-78b0547d9a67",
+   "status": "PASS",
+   "exportMs": 19475,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 5.661,
+     "unionMad": 5.66,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 456050,
+     "previewPx": 420092,
+     "previewCoveredByExport": 0.9957818763508945,
+     "exportCoveredByPreview": 0.9518627343493038,
+     "mad": 5.7,
+     "unionMad": 5.67,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 463155,
+     "previewPx": 434425,
+     "previewCoveredByExport": 0.9983541462853197,
+     "exportCoveredByPreview": 0.9723073269207932,
+     "mad": 5.597,
+     "unionMad": 5.59,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.952
+  },
+  {
+   "id": "mg:b30d07d4-30ba-4db6-8970-093b1cfcecf7",
+   "status": "WEAK",
+   "reason": "export differs from the preview in 6003 px (45% of the drawn area) after blurring away anti-aliasing",
+   "exportMs": 10584,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 5053,
+     "previewPx": 5349,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.861,
+     "unionMad": 51.01,
+     "mismatchPx": 2484,
+     "mismatchFrac": 0.449,
+     "mismatchPx0": 2551,
+     "mismatchFrac0": 0.4611,
+     "shift": [
+      0,
+      -1
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 15272,
+     "previewPx": 16584,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 2.057,
+     "unionMad": 24.67,
+     "mismatchPx": 3719,
+     "mismatchFrac": 0.2227,
+     "mismatchPx0": 3719,
+     "mismatchFrac0": 0.2227,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 23615,
+     "previewPx": 26218,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.553,
+     "unionMad": 26.49,
+     "mismatchPx": 6003,
+     "mismatchFrac": 0.2271,
+     "mismatchPx0": 6003,
+     "mismatchFrac0": 0.2271,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:d8ed2e4b-8b7e-4b4d-8942-7ac0c4b7800a",
+   "status": "PASS",
+   "exportMs": 18024,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.054,
+     "unionMad": 1.05,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.076,
+     "unionMad": 1.08,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518175,
+     "previewPx": 518074,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.107,
+     "unionMad": 1.11,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "rui:chromatic-aberration-wipe",
+   "status": "WEAK",
+   "reason": "export differs from the preview in 512218 px (99% of the drawn area) after blurring away anti-aliasing",
+   "exportMs": 10252,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.721,
+     "unionMad": 0.72,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 57.484,
+     "unionMad": 57.48,
+     "mismatchPx": 512218,
+     "mismatchFrac": 0.9881,
+     "mismatchPx0": 513875,
+     "mismatchFrac0": 0.9913,
+     "shift": [
+      -1,
+      -1
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.379,
+     "unionMad": 1.38,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "rui:cursor-path",
+   "status": "PASS",
+   "exportMs": 8422,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 341,
+     "previewPx": 339,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.332,
+     "unionMad": 3.65,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 437,
+     "previewPx": 416,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.299,
+     "unionMad": 3.44,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 543,
+     "previewPx": 542,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.204,
+     "unionMad": 3.15,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "rui:gauge-dial",
+   "status": "WEAK",
+   "reason": "export differs from the preview in 296 px (4% of the drawn area) after blurring away anti-aliasing",
+   "exportMs": 10023,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 6559,
+     "previewPx": 6460,
+     "previewCoveredByExport": 0.9986068111455109,
+     "exportCoveredByPreview": 1,
+     "mad": 1.447,
+     "unionMad": 10.21,
+     "mismatchPx": 296,
+     "mismatchFrac": 0.0441,
+     "mismatchPx0": 296,
+     "mismatchFrac0": 0.0441,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 6698,
+     "previewPx": 6583,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.401,
+     "unionMad": 9.21,
+     "mismatchPx": 167,
+     "mismatchFrac": 0.0245,
+     "mismatchPx0": 279,
+     "mismatchFrac0": 0.0409,
+     "shift": [
+      1,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 6679,
+     "previewPx": 6572,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.343,
+     "unionMad": 8.81,
+     "mismatchPx": 149,
+     "mismatchFrac": 0.0219,
+     "mismatchPx0": 263,
+     "mismatchFrac0": 0.0387,
+     "shift": [
+      1,
+      0
+     ]
+    }
+   ],
+   "parity": 0.999
+  },
+  {
+   "id": "rui:orbit-motion",
+   "status": "PASS",
+   "exportMs": 21970,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 3599,
+     "previewPx": 3473,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.427,
+     "unionMad": 14.18,
+     "mismatchPx": 5,
+     "mismatchFrac": 0.0014,
+     "mismatchPx0": 5,
+     "mismatchFrac0": 0.0014,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 3573,
+     "previewPx": 3494,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.377,
+     "unionMad": 12.71,
+     "mismatchPx": 7,
+     "mismatchFrac": 0.0019,
+     "mismatchPx0": 7,
+     "mismatchFrac0": 0.0019,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 3592,
+     "previewPx": 3419,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.333,
+     "unionMad": 13.86,
+     "mismatchPx": 1,
+     "mismatchFrac": 0.0003,
+     "mismatchPx0": 1,
+     "mismatchFrac0": 0.0003,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "rui:transcript-scroll",
+   "status": "WEAK",
+   "reason": "export differs from the preview in 2064 px (77% of the drawn area) after blurring away anti-aliasing",
+   "exportMs": 8778,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 2190,
+     "previewPx": 2491,
+     "previewCoveredByExport": 0.9991971095945403,
+     "exportCoveredByPreview": 1,
+     "mad": 1.53,
+     "unionMad": 40.55,
+     "mismatchPx": 1049,
+     "mismatchFrac": 0.4044,
+     "mismatchPx0": 1064,
+     "mismatchFrac0": 0.4102,
+     "shift": [
+      -1,
+      1
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 2165,
+     "previewPx": 2477,
+     "previewCoveredByExport": 0.9991925716592652,
+     "exportCoveredByPreview": 1,
+     "mad": 1.487,
+     "unionMad": 39.11,
+     "mismatchPx": 1040,
+     "mismatchFrac": 0.4037,
+     "mismatchPx0": 1053,
+     "mismatchFrac0": 0.4088,
+     "shift": [
+      1,
+      1
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 1811,
+     "previewPx": 2590,
+     "previewCoveredByExport": 0.7988416988416989,
+     "exportCoveredByPreview": 1,
+     "mad": 0.524,
+     "unionMad": 60.7,
+     "mismatchPx": 2064,
+     "mismatchFrac": 0.7699,
+     "mismatchPx0": 2110,
+     "mismatchFrac0": 0.787,
+     "shift": [
+      -1,
+      1
+     ]
+    }
+   ],
+   "parity": 0.799
+  },
+  {
+   "id": "tpl:free:card-flip-transition",
+   "status": "WEAK",
+   "reason": "export differs from the preview in 507425 px (98% of the drawn area) after blurring away anti-aliasing",
+   "exportMs": 18238,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518369,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.718,
+     "unionMad": 0.72,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 282725,
+     "previewPx": 252749,
+     "previewCoveredByExport": 0.8257599436595199,
+     "exportCoveredByPreview": 0.7387638164293925,
+     "mad": 5.549,
+     "unionMad": 8.32,
+     "mismatchPx": 4475,
+     "mismatchFrac": 0.0136,
+     "mismatchPx0": 4738,
+     "mismatchFrac0": 0.0144,
+     "shift": [
+      -1,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 493866,
+     "previewPx": 518240,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 105.875,
+     "unionMad": 105.88,
+     "mismatchPx": 507425,
+     "mismatchFrac": 0.9789,
+     "mismatchPx0": 508565,
+     "mismatchFrac0": 0.9811,
+     "shift": [
+      -1,
+      1
+     ]
+    }
+   ],
+   "parity": 0.739
+  },
+  {
+   "id": "tpl:free:lower-third-glass-card",
+   "status": "WEAK",
+   "reason": "preview and export disagree (coverage 0.117)",
+   "exportMs": 15610,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 348292,
+     "previewPx": 39820,
+     "previewCoveredByExport": 0.9996484178804621,
+     "exportCoveredByPreview": 0.117458913784985,
+     "mad": 1.104,
+     "unionMad": 0.91,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 494102,
+     "previewPx": 476029,
+     "previewCoveredByExport": 0.9999159715059377,
+     "exportCoveredByPreview": 0.9883465357355364,
+     "mad": 1.159,
+     "unionMad": 1.13,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 508158,
+     "previewPx": 509785,
+     "previewCoveredByExport": 0.9968555371382053,
+     "exportCoveredByPreview": 0.9985831178491729,
+     "mad": 1.158,
+     "unionMad": 1.14,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.117
+  },
+  {
+   "id": "tpl:free:pixel-mosaic-transition",
+   "status": "PASS",
+   "exportMs": 226933,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 5.288,
+     "unionMad": 5.29,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 381628,
+     "previewPx": 357031,
+     "previewCoveredByExport": 0.9841666409919587,
+     "exportCoveredByPreview": 0.9970390013311392,
+     "mad": 3.914,
+     "unionMad": 4.31,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 516445,
+     "previewPx": 515700,
+     "previewCoveredByExport": 0.9999088617413224,
+     "exportCoveredByPreview": 1,
+     "mad": 2.531,
+     "unionMad": 2.53,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.984
+  },
+  {
+   "id": "rui:simulated-cursor",
+   "status": "PASS",
+   "exportMs": 10271,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 322,
+     "previewPx": 303,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.34,
+     "unionMad": 11.92,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 920,
+     "previewPx": 879,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.315,
+     "unionMad": 10.4,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 926,
+     "previewPx": 879,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.213,
+     "unionMad": 10.26,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:3ce620cb-4199-45cc-984a-6cefe31727c2",
+   "status": "PASS",
+   "exportMs": 16639,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.117,
+     "unionMad": 1.12,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 510464,
+     "previewPx": 511730,
+     "previewCoveredByExport": 0.9997811345826901,
+     "exportCoveredByPreview": 1,
+     "mad": 1.524,
+     "unionMad": 1.53,
+     "mismatchPx": 30,
+     "mismatchFrac": 0.0001,
+     "mismatchPx0": 30,
+     "mismatchFrac0": 0.0001,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 517010,
+     "previewPx": 517220,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.548,
+     "unionMad": 1.55,
+     "mismatchPx": 4,
+     "mismatchFrac": 0,
+     "mismatchPx0": 4,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "rui:scramble-text",
+   "status": "PASS",
+   "exportMs": 7494,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 14791,
+     "previewPx": 14836,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.385,
+     "unionMad": 3.15,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 17659,
+     "previewPx": 17722,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.377,
+     "unionMad": 3.58,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 17647,
+     "previewPx": 17714,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.343,
+     "unionMad": 3.4,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:75dae426-6c04-4ffd-9de5-9a4c5959d87c",
+   "status": "PASS",
+   "exportMs": 7663,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.173,
+     "unionMad": 1.17,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518244,
+     "previewPx": 518327,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.31,
+     "unionMad": 1.31,
+     "mismatchPx": 256,
+     "mismatchFrac": 0.0005,
+     "mismatchPx0": 256,
+     "mismatchFrac0": 0.0005,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 517015,
+     "previewPx": 516382,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 3.396,
+     "unionMad": 3.37,
+     "mismatchPx": 3344,
+     "mismatchFrac": 0.0065,
+     "mismatchPx0": 3344,
+     "mismatchFrac0": 0.0065,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:f9b5adcd-fc88-4f3b-b4f2-c74befe1317e",
+   "status": "PASS",
+   "exportMs": 10144,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 60144,
+     "previewPx": 59385,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.286,
+     "unionMad": 3.23,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 516596,
+     "previewPx": 516129,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.521,
+     "unionMad": 1.51,
+     "mismatchPx": 45,
+     "mismatchFrac": 0.0001,
+     "mismatchPx0": 45,
+     "mismatchFrac0": 0.0001,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 517474,
+     "previewPx": 517650,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.525,
+     "unionMad": 1.52,
+     "mismatchPx": 45,
+     "mismatchFrac": 0.0001,
+     "mismatchPx0": 45,
+     "mismatchFrac0": 0.0001,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "tpl:rve:line-chart",
+   "status": "PASS",
+   "exportMs": 10669,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 448953,
+     "previewPx": 438275,
+     "previewCoveredByExport": 0.9889589869374251,
+     "exportCoveredByPreview": 0.9872592453998525,
+     "mad": 1.305,
+     "unionMad": 1.39,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 376961,
+     "previewPx": 344001,
+     "previewCoveredByExport": 0.9914389783750629,
+     "exportCoveredByPreview": 0.9364496592485695,
+     "mad": 1.316,
+     "unionMad": 1.49,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 516126,
+     "previewPx": 514898,
+     "previewCoveredByExport": 0.9999825208099469,
+     "exportCoveredByPreview": 0.9999767498634055,
+     "mad": 1.322,
+     "unionMad": 1.32,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.936
+  },
+  {
+   "id": "tpl:free:kpi-counter",
+   "status": "PASS",
+   "exportMs": 17176,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 453968,
+     "previewPx": 427554,
+     "previewCoveredByExport": 0.9978341917044397,
+     "exportCoveredByPreview": 0.9682356465653967,
+     "mad": 1.031,
+     "unionMad": 1.03,
+     "mismatchPx": 324,
+     "mismatchFrac": 0.0007,
+     "mismatchPx0": 324,
+     "mismatchFrac0": 0.0007,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 439561,
+     "previewPx": 426743,
+     "previewCoveredByExport": 0.9998289368542659,
+     "exportCoveredByPreview": 0.9896442132036282,
+     "mad": 1.385,
+     "unionMad": 1.46,
+     "mismatchPx": 1755,
+     "mismatchFrac": 0.004,
+     "mismatchPx0": 1755,
+     "mismatchFrac0": 0.004,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 444991,
+     "previewPx": 444126,
+     "previewCoveredByExport": 0.9999549677343816,
+     "exportCoveredByPreview": 0.9999820221083123,
+     "mad": 1.327,
+     "unionMad": 1.39,
+     "mismatchPx": 1238,
+     "mismatchFrac": 0.0028,
+     "mismatchPx0": 1238,
+     "mismatchFrac0": 0.0028,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.968
+  },
+  {
+   "id": "mg:2995a5a5-7240-4c9a-8528-c167b8dce239",
+   "status": "PASS",
+   "exportMs": 9172,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 180949,
+     "previewPx": 181239,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.847,
+     "unionMad": 2.69,
+     "mismatchPx": 55,
+     "mismatchFrac": 0.0003,
+     "mismatchPx0": 55,
+     "mismatchFrac0": 0.0003,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 182820,
+     "previewPx": 183669,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.95,
+     "unionMad": 3.15,
+     "mismatchPx": 552,
+     "mismatchFrac": 0.003,
+     "mismatchPx0": 552,
+     "mismatchFrac0": 0.003,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 182326,
+     "previewPx": 182369,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.459,
+     "unionMad": 3.56,
+     "mismatchPx": 820,
+     "mismatchFrac": 0.0045,
+     "mismatchPx0": 820,
+     "mismatchFrac0": 0.0045,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:388494bf-f1c7-4031-add5-0bb27c2f0b4a",
+   "status": "PASS",
+   "exportMs": 112554,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 3.211,
+     "unionMad": 3.21,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 3.26,
+     "unionMad": 3.26,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 3.316,
+     "unionMad": 3.32,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:2b8c54b0-3429-481b-8dcd-dbbe3acd8f03",
+   "status": "PASS",
+   "exportMs": 19819,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 15391,
+     "previewPx": 14966,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.387,
+     "unionMad": 3,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 111530,
+     "previewPx": 112701,
+     "previewCoveredByExport": 0.9963176901713383,
+     "exportCoveredByPreview": 1,
+     "mad": 1.486,
+     "unionMad": 1.74,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 121177,
+     "previewPx": 122539,
+     "previewCoveredByExport": 0.99160267343458,
+     "exportCoveredByPreview": 1,
+     "mad": 1.014,
+     "unionMad": 2.3,
+     "mismatchPx": 14,
+     "mismatchFrac": 0.0001,
+     "mismatchPx0": 14,
+     "mismatchFrac0": 0.0001,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.992
+  },
+  {
+   "id": "mg:614fbd3c-90b1-4e2b-b52d-e78876757b4b",
+   "status": "PASS",
+   "exportMs": 11851,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 75632,
+     "previewPx": 75634,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.194,
+     "unionMad": 0.4,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 75637,
+     "previewPx": 75634,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.28,
+     "unionMad": 1.27,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 75639,
+     "previewPx": 75634,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.359,
+     "unionMad": 1.16,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:77c25412-0768-4c6f-a56d-3d78b5481ff0",
+   "status": "PASS",
+   "exportMs": 152725,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 512568,
+     "previewPx": 512826,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.74,
+     "unionMad": 0.74,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.225,
+     "unionMad": 1.22,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.205,
+     "unionMad": 1.21,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:9be0ad20-a161-485b-854f-2695a8710123",
+   "status": "PASS",
+   "exportMs": 8746,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 20253,
+     "previewPx": 20253,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.356,
+     "unionMad": 1.97,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 20203,
+     "previewPx": 20187,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.332,
+     "unionMad": 2.35,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 20102,
+     "previewPx": 20096,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.306,
+     "unionMad": 2.68,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:a9f9348f-eb15-4064-b5d8-f164dd82cb9b",
+   "status": "WEAK",
+   "reason": "export differs from the preview in 23988 px (5% of the drawn area) after blurring away anti-aliasing",
+   "exportMs": 60655,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 3.884,
+     "unionMad": 3.88,
+     "mismatchPx": 18478,
+     "mismatchFrac": 0.0356,
+     "mismatchPx0": 18573,
+     "mismatchFrac0": 0.0358,
+     "shift": [
+      -1,
+      -1
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 415831,
+     "previewPx": 461611,
+     "previewCoveredByExport": 0.9250147851762631,
+     "exportCoveredByPreview": 0.9999975951768868,
+     "mad": 4.757,
+     "unionMad": 5.14,
+     "mismatchPx": 23705,
+     "mismatchFrac": 0.0512,
+     "mismatchPx0": 23766,
+     "mismatchFrac0": 0.0513,
+     "shift": [
+      -1,
+      -1
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 409620,
+     "previewPx": 441878,
+     "previewCoveredByExport": 0.9398023888946723,
+     "exportCoveredByPreview": 0.9999975587129535,
+     "mad": 4.911,
+     "unionMad": 5.2,
+     "mismatchPx": 23988,
+     "mismatchFrac": 0.0542,
+     "mismatchPx0": 24027,
+     "mismatchFrac0": 0.0543,
+     "shift": [
+      0,
+      -1
+     ]
+    }
+   ],
+   "parity": 0.925
+  },
+  {
+   "id": "mg:c6508fa2-0507-45af-b0a4-9859f49fec0d",
+   "status": "WEAK",
+   "reason": "export differs from the preview in 18864 px (4% of the drawn area) after blurring away anti-aliasing",
+   "exportMs": 9787,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518272,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.789,
+     "unionMad": 1.79,
+     "mismatchPx": 4844,
+     "mismatchFrac": 0.0093,
+     "mismatchPx0": 4844,
+     "mismatchFrac0": 0.0093,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 437417,
+     "previewPx": 435914,
+     "previewCoveredByExport": 0.987928811646334,
+     "exportCoveredByPreview": 0.9867129078202265,
+     "mad": 5.217,
+     "unionMad": 5.96,
+     "mismatchPx": 18864,
+     "mismatchFrac": 0.0425,
+     "mismatchPx0": 18864,
+     "mismatchFrac0": 0.0425,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 435458,
+     "previewPx": 432831,
+     "previewCoveredByExport": 0.9897419547121162,
+     "exportCoveredByPreview": 0.9866255758305049,
+     "mad": 5.245,
+     "unionMad": 6.06,
+     "mismatchPx": 18414,
+     "mismatchFrac": 0.0418,
+     "mismatchPx0": 18414,
+     "mismatchFrac0": 0.0418,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.987
+  },
+  {
+   "id": "mg:kb-cream-window",
+   "status": "WEAK",
+   "reason": "preview and export disagree (coverage 0.324)",
+   "exportMs": 13987,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 316071,
+     "previewPx": 116453,
+     "previewCoveredByExport": 0.8365864340120048,
+     "exportCoveredByPreview": 0.32487004502153,
+     "mad": 90.86,
+     "unionMad": 139.17,
+     "mismatchPx": 248000,
+     "mismatchFrac": 0.7366,
+     "mismatchPx0": 248000,
+     "mismatchFrac0": 0.7366,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 315480,
+     "previewPx": 116406,
+     "previewCoveredByExport": 0.836494682404687,
+     "exportCoveredByPreview": 0.3243501965259287,
+     "mad": 88.048,
+     "unionMad": 135.06,
+     "mismatchPx": 248037,
+     "mismatchFrac": 0.738,
+     "mismatchPx0": 248037,
+     "mismatchFrac0": 0.738,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 315176,
+     "previewPx": 116209,
+     "previewCoveredByExport": 0.8362088994828284,
+     "exportCoveredByPreview": 0.32439335482397136,
+     "mad": 84.611,
+     "unionMad": 130.46,
+     "mismatchPx": 248011,
+     "mismatchFrac": 0.7386,
+     "mismatchPx0": 248011,
+     "mismatchFrac0": 0.7386,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.324
+  },
+  {
+   "id": "rui:confetti-burst",
+   "status": "PASS",
+   "exportMs": 10981,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 1252,
+     "previewPx": 1222,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.348,
+     "unionMad": 7.72,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 0,
+     "previewPx": 0,
+     "previewCoveredByExport": null,
+     "exportCoveredByPreview": null,
+     "mad": 1.296,
+     "unionMad": 0,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 0,
+     "previewPx": 0,
+     "previewCoveredByExport": null,
+     "exportCoveredByPreview": null,
+     "mad": 0.218,
+     "unionMad": 0,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "rui:donut-chart",
+   "status": "WEAK",
+   "reason": "export differs from the preview in 973 px (7% of the drawn area) after blurring away anti-aliasing",
+   "exportMs": 9534,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 13563,
+     "previewPx": 13395,
+     "previewCoveredByExport": 0.9999253452780889,
+     "exportCoveredByPreview": 1,
+     "mad": 1.706,
+     "unionMad": 15.03,
+     "mismatchPx": 973,
+     "mismatchFrac": 0.0694,
+     "mismatchPx0": 1047,
+     "mismatchFrac0": 0.0746,
+     "shift": [
+      1,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 14235,
+     "previewPx": 14043,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.483,
+     "unionMad": 7.85,
+     "mismatchPx": 246,
+     "mismatchFrac": 0.017,
+     "mismatchPx0": 246,
+     "mismatchFrac0": 0.017,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 14223,
+     "previewPx": 14005,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.45,
+     "unionMad": 7.71,
+     "mismatchPx": 218,
+     "mismatchFrac": 0.0151,
+     "mismatchPx0": 218,
+     "mismatchFrac0": 0.0151,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "rui:liquid-text-morph",
+   "status": "WEAK",
+   "reason": "export differs from the preview in 5003 px (59% of the drawn area) after blurring away anti-aliasing",
+   "exportMs": 9920,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 8370,
+     "previewPx": 5008,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 0.7455197132616488,
+     "mad": 2.064,
+     "unionMad": 46.15,
+     "mismatchPx": 5003,
+     "mismatchFrac": 0.5918,
+     "mismatchPx0": 5003,
+     "mismatchFrac0": 0.5918,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 8718,
+     "previewPx": 8109,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.659,
+     "unionMad": 22.2,
+     "mismatchPx": 1798,
+     "mismatchFrac": 0.2009,
+     "mismatchPx0": 1798,
+     "mismatchFrac0": 0.2009,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 8996,
+     "previewPx": 8179,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.598,
+     "unionMad": 20.54,
+     "mismatchPx": 1712,
+     "mismatchFrac": 0.1873,
+     "mismatchPx0": 1712,
+     "mismatchFrac0": 0.1873,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.746
+  },
+  {
+   "id": "rui:perspective-marquee",
+   "status": "WEAK",
+   "reason": "export differs from the preview in 20892 px (4% of the drawn area) after blurring away anti-aliasing",
+   "exportMs": 22919,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 5.366,
+     "unionMad": 5.37,
+     "mismatchPx": 20892,
+     "mismatchFrac": 0.0403,
+     "mismatchPx0": 20937,
+     "mismatchFrac0": 0.0404,
+     "shift": [
+      -1,
+      -1
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 517476,
+     "previewPx": 517576,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 5.317,
+     "unionMad": 5.32,
+     "mismatchPx": 20656,
+     "mismatchFrac": 0.0399,
+     "mismatchPx0": 20691,
+     "mismatchFrac0": 0.0399,
+     "shift": [
+      1,
+      -1
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 517347,
+     "previewPx": 517392,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 5.329,
+     "unionMad": 5.33,
+     "mismatchPx": 20671,
+     "mismatchFrac": 0.0399,
+     "mismatchPx0": 20712,
+     "mismatchFrac0": 0.04,
+     "shift": [
+      1,
+      -1
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "rui:transition-blinds",
+   "status": "PASS",
+   "exportMs": 9598,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.726,
+     "unionMad": 0.73,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.117,
+     "unionMad": 1.12,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.379,
+     "unionMad": 1.38,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "tpl:free:community-chat",
+   "status": "WEAK",
+   "reason": "export differs from the preview in 17374 px (7% of the drawn area) after blurring away anti-aliasing",
+   "exportMs": 27726,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 505801,
+     "previewPx": 504017,
+     "previewCoveredByExport": 0.9986329826176498,
+     "exportCoveredByPreview": 0.9963898845593425,
+     "mad": 3.027,
+     "unionMad": 3.08,
+     "mismatchPx": 5752,
+     "mismatchFrac": 0.0113,
+     "mismatchPx0": 6290,
+     "mismatchFrac0": 0.0123,
+     "shift": [
+      -1,
+      1
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 155797,
+     "previewPx": 152203,
+     "previewCoveredByExport": 0.9733842302714139,
+     "exportCoveredByPreview": 0.9510324332304216,
+     "mad": 3.471,
+     "unionMad": 9.39,
+     "mismatchPx": 11445,
+     "mismatchFrac": 0.0682,
+     "mismatchPx0": 13385,
+     "mismatchFrac0": 0.0797,
+     "shift": [
+      1,
+      1
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 501648,
+     "previewPx": 500660,
+     "previewCoveredByExport": 0.9924200055926178,
+     "exportCoveredByPreview": 0.9897218766944152,
+     "mad": 4.62,
+     "unionMad": 4.67,
+     "mismatchPx": 17374,
+     "mismatchFrac": 0.034,
+     "mismatchPx0": 18094,
+     "mismatchFrac0": 0.0354,
+     "shift": [
+      1,
+      1
+     ]
+    }
+   ],
+   "parity": 0.951
+  },
+  {
+   "id": "tpl:rve:floating-bubble-text",
+   "status": "PASS",
+   "exportMs": 9016,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 13528,
+     "previewPx": 13531,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.351,
+     "unionMad": 2.24,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 13530,
+     "previewPx": 13534,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.376,
+     "unionMad": 4.32,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 13540,
+     "previewPx": 13531,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.316,
+     "unionMad": 3.7,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:597bbdd4-06bf-4a2e-a064-76a72e303382",
+   "status": "PASS",
+   "exportMs": 9776,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.159,
+     "unionMad": 0.16,
+     "mismatchPx": 39,
+     "mismatchFrac": 0.0001,
+     "mismatchPx0": 39,
+     "mismatchFrac0": 0.0001,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518244,
+     "previewPx": 518079,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.892,
+     "unionMad": 0.89,
+     "mismatchPx": 181,
+     "mismatchFrac": 0.0003,
+     "mismatchPx0": 181,
+     "mismatchFrac0": 0.0003,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 516139,
+     "previewPx": 516240,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.108,
+     "unionMad": 1.1,
+     "mismatchPx": 181,
+     "mismatchFrac": 0.0004,
+     "mismatchPx0": 181,
+     "mismatchFrac0": 0.0004,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "rui:scatter-plot-pop",
+   "status": "PASS",
+   "exportMs": 9296,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 4139,
+     "previewPx": 4074,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.376,
+     "unionMad": 6.76,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 4113,
+     "previewPx": 4076,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.337,
+     "unionMad": 6.35,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 4112,
+     "previewPx": 4034,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.299,
+     "unionMad": 6.26,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "tpl:rve:chart-animation",
+   "status": "PASS",
+   "exportMs": 15316,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 449060,
+     "previewPx": 438253,
+     "previewCoveredByExport": 0.9890314498702804,
+     "exportCoveredByPreview": 0.9872622812096379,
+     "mad": 1.371,
+     "unionMad": 1.46,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 377387,
+     "previewPx": 344537,
+     "previewCoveredByExport": 0.991472613971794,
+     "exportCoveredByPreview": 0.9363836062185502,
+     "mad": 1.432,
+     "unionMad": 1.65,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 516776,
+     "previewPx": 515559,
+     "previewCoveredByExport": 0.9999825432200776,
+     "exportCoveredByPreview": 0.9999767791073889,
+     "mad": 1.432,
+     "unionMad": 1.43,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.936
+  },
+  {
+   "id": "mg:5e58a6dd-e2f0-49bd-8377-9dd352bd2aac",
+   "status": "PASS",
+   "exportMs": 11539,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 2.261,
+     "unionMad": 2.26,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518063,
+     "previewPx": 517897,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 2.24,
+     "unionMad": 2.24,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 517326,
+     "previewPx": 517344,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 2.24,
+     "unionMad": 2.24,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:f3fb5e13-4727-45d2-8c1d-fb963b354a1e",
+   "status": "PASS",
+   "exportMs": 9952,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.887,
+     "unionMad": 0.89,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518244,
+     "previewPx": 518270,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.103,
+     "unionMad": 1.1,
+     "mismatchPx": 6,
+     "mismatchFrac": 0,
+     "mismatchPx0": 6,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 514957,
+     "previewPx": 518106,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 3.091,
+     "unionMad": 3.09,
+     "mismatchPx": 98,
+     "mismatchFrac": 0.0002,
+     "mismatchPx0": 98,
+     "mismatchFrac0": 0.0002,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:83a77388-8670-4df0-bd5e-b4e3b59c92ce",
+   "status": "PASS",
+   "exportMs": 16328,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 430143,
+     "previewPx": 430144,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.348,
+     "unionMad": 0.14,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 429816,
+     "previewPx": 429892,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.546,
+     "unionMad": 0.38,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 429542,
+     "previewPx": 429681,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.497,
+     "unionMad": 0.55,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:a7b5e885-25ae-4970-9d5e-d451e9d8da7a",
+   "status": "PASS",
+   "exportMs": 13718,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.773,
+     "unionMad": 0.77,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 517150,
+     "previewPx": 517139,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.83,
+     "unionMad": 0.83,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 517123,
+     "previewPx": 517123,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.839,
+     "unionMad": 0.84,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "tpl:rve:iris-transition",
+   "status": "PASS",
+   "exportMs": 10070,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 389062,
+     "previewPx": 392761,
+     "previewCoveredByExport": 0.9956843984000449,
+     "exportCoveredByPreview": 0.9999794377245786,
+     "mad": 0.29,
+     "unionMad": 0.14,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 488893,
+     "previewPx": 494318,
+     "previewCoveredByExport": 0.9936660206587662,
+     "exportCoveredByPreview": 0.9999693184398222,
+     "mad": 0.2,
+     "unionMad": 0.18,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518297,
+     "previewPx": 518385,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.783,
+     "unionMad": 0.78,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.994
+  },
+  {
+   "id": "tpl:rve:area-chart",
+   "status": "PASS",
+   "exportMs": 11098,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 448033,
+     "previewPx": 435471,
+     "previewCoveredByExport": 0.9890348611044134,
+     "exportCoveredByPreview": 0.985161807277589,
+     "mad": 1.303,
+     "unionMad": 1.38,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 363757,
+     "previewPx": 330045,
+     "previewCoveredByExport": 0.9911496917087064,
+     "exportCoveredByPreview": 0.9342335680138114,
+     "mad": 1.293,
+     "unionMad": 1.47,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 516132,
+     "previewPx": 514878,
+     "previewCoveredByExport": 0.9999825201309824,
+     "exportCoveredByPreview": 0.9999767501336867,
+     "mad": 1.29,
+     "unionMad": 1.29,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.934
+  },
+  {
+   "id": "mg:8303fddb-dba0-474b-a1cc-58f40728482b",
+   "status": "PASS",
+   "exportMs": 10065,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 390136,
+     "previewPx": 390196,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.853,
+     "unionMad": 0.69,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 384827,
+     "previewPx": 384769,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.084,
+     "unionMad": 1,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 383764,
+     "previewPx": 382943,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 0.99998436539123,
+     "mad": 0.886,
+     "unionMad": 1.09,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:dde936b2-bdc0-411d-800e-9fbfc34e3827",
+   "status": "PASS",
+   "exportMs": 359079,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 10556,
+     "previewPx": 11967,
+     "previewCoveredByExport": 0.9926464443887357,
+     "exportCoveredByPreview": 1,
+     "mad": 1.498,
+     "unionMad": 6.28,
+     "mismatchPx": 12,
+     "mismatchFrac": 0.001,
+     "mismatchPx0": 12,
+     "mismatchFrac0": 0.001,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 19581,
+     "previewPx": 20164,
+     "previewCoveredByExport": 0.9956357865502876,
+     "exportCoveredByPreview": 0.9999489300852867,
+     "mad": 1.657,
+     "unionMad": 7.99,
+     "mismatchPx": 419,
+     "mismatchFrac": 0.0196,
+     "mismatchPx0": 419,
+     "mismatchFrac0": 0.0196,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 29628,
+     "previewPx": 27719,
+     "previewCoveredByExport": 0.9977632670731268,
+     "exportCoveredByPreview": 0.9997974888618874,
+     "mad": 0.87,
+     "unionMad": 7.69,
+     "mismatchPx": 140,
+     "mismatchFrac": 0.0045,
+     "mismatchPx0": 140,
+     "mismatchFrac0": 0.0045,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.993
+  },
+  {
+   "id": "mg:82cf935e-d02a-496b-bad3-12a3876328a9",
+   "status": "PASS",
+   "exportMs": 406433,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 2.109,
+     "unionMad": 2.11,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 2.171,
+     "unionMad": 2.17,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 2.326,
+     "unionMad": 2.33,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1
+  },
+  {
+   "id": "mg:30ff329c-f4cc-49cf-afae-8c98299039f5",
+   "status": "PASS",
+   "exportMs": 294306,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 10306,
+     "previewPx": 11421,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.47,
+     "unionMad": 5.36,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 19981,
+     "previewPx": 20704,
+     "previewCoveredByExport": 0.9990823029366306,
+     "exportCoveredByPreview": 0.9999499524548321,
+     "mad": 1.633,
+     "unionMad": 7.47,
+     "mismatchPx": 495,
+     "mismatchFrac": 0.0227,
+     "mismatchPx0": 495,
+     "mismatchFrac0": 0.0227,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 29354,
+     "previewPx": 27404,
+     "previewCoveredByExport": 0.9998175448839586,
+     "exportCoveredByPreview": 0.995571302037201,
+     "mad": 0.82,
+     "unionMad": 7.46,
+     "mismatchPx": 352,
+     "mismatchFrac": 0.0114,
+     "mismatchPx0": 352,
+     "mismatchFrac0": 0.0114,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.996
+  }
+ ]
+}

@@ -1,0 +1,3696 @@
+[
+ {
+  "id": "en-16x9-businessName",
+  "lang": "en",
+  "aspect": "16:9",
+  "kind": "businessName",
+  "ok": true,
+  "text": "Harbor View Dental",
+  "lineCount": 1,
+  "lines": [
+   "Harbor View Dental"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 13,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 606,
+   "top": 297,
+   "right": 1315,
+   "bottom": 357
+  },
+  "box": {
+   "left": 584,
+   "top": 286,
+   "width": 752,
+   "fontSizePx": 76
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "en-16x9-headline",
+  "lang": "en",
+  "aspect": "16:9",
+  "kind": "headline",
+  "ok": true,
+  "text": "Gentle dental care for the whole family, right in the heart of town",
+  "lineCount": 2,
+  "lines": [
+   "Gentle dental care for the whole",
+   "family, right in the heart of town"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 18,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 228,
+   "top": 289,
+   "right": 1691,
+   "bottom": 505
+  },
+  "box": {
+   "left": 96,
+   "top": 276,
+   "width": 1728,
+   "fontSizePx": 97
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "en-16x9-cta",
+  "lang": "en",
+  "aspect": "16:9",
+  "kind": "cta",
+  "ok": true,
+  "text": "Book your visit today",
+  "lineCount": 1,
+  "lines": [
+   "Book your visit today"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 12,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 533,
+   "top": 290,
+   "right": 1388,
+   "bottom": 421
+  },
+  "box": {
+   "left": 542,
+   "top": 292,
+   "width": 837,
+   "fontSizePx": 65
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "en-9x16-businessName",
+  "lang": "en",
+  "aspect": "9:16",
+  "kind": "businessName",
+  "ok": true,
+  "text": "Harbor View Dental",
+  "lineCount": 2,
+  "lines": [
+   "Harbor",
+   "View Dental"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 13,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 152,
+   "top": 535,
+   "right": 925,
+   "bottom": 785
+  },
+  "box": {
+   "left": 54,
+   "top": 509,
+   "width": 972,
+   "fontSizePx": 134
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "en-9x16-headline",
+  "lang": "en",
+  "aspect": "9:16",
+  "kind": "headline",
+  "ok": true,
+  "text": "Gentle dental care for the whole family, right in the heart of town",
+  "lineCount": 7,
+  "lines": [
+   "Gentle",
+   "dental care",
+   "for the",
+   "whole",
+   "family, right",
+   "in the heart",
+   "of town"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 18,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 55,
+   "top": 519,
+   "right": 1034,
+   "bottom": 1816
+  },
+  "box": {
+   "left": 54,
+   "top": 491,
+   "width": 972,
+   "fontSizePx": 171
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "en-9x16-cta",
+  "lang": "en",
+  "aspect": "9:16",
+  "kind": "cta",
+  "ok": true,
+  "text": "Book your visit today",
+  "lineCount": 2,
+  "lines": [
+   "Book your",
+   "visit today"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 12,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 98,
+   "top": 514,
+   "right": 982,
+   "bottom": 880
+  },
+  "box": {
+   "left": 105,
+   "top": 519,
+   "width": 870,
+   "fontSizePx": 115
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "es-16x9-businessName",
+  "lang": "es",
+  "aspect": "16:9",
+  "kind": "businessName",
+  "ok": true,
+  "text": "Clínica Dental Muñoz",
+  "lineCount": 1,
+  "lines": [
+   "Clínica Dental Muñoz"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 15,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 572,
+   "top": 297,
+   "right": 1347,
+   "bottom": 357
+  },
+  "box": {
+   "left": 542,
+   "top": 286,
+   "width": 836,
+   "fontSizePx": 76
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "es-16x9-headline",
+  "lang": "es",
+  "aspect": "16:9",
+  "kind": "headline",
+  "ok": true,
+  "text": "Atención dental amable para toda la familia, en el corazón de la ciudad",
+  "lineCount": 2,
+  "lines": [
+   "Atención dental amable para toda",
+   "la familia, en el corazón de la ciudad"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 19,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 142,
+   "top": 288,
+   "right": 1780,
+   "bottom": 505
+  },
+  "box": {
+   "left": 96,
+   "top": 276,
+   "width": 1728,
+   "fontSizePx": 97
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "es-16x9-cta",
+  "lang": "es",
+  "aspect": "16:9",
+  "kind": "cta",
+  "ok": true,
+  "text": "Reserva tu cita hoy",
+  "lineCount": 1,
+  "lines": [
+   "Reserva tu cita hoy"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 13,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 565,
+   "top": 290,
+   "right": 1355,
+   "bottom": 421
+  },
+  "box": {
+   "left": 573,
+   "top": 292,
+   "width": 774,
+   "fontSizePx": 65
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "es-9x16-businessName",
+  "lang": "es",
+  "aspect": "9:16",
+  "kind": "businessName",
+  "ok": true,
+  "text": "Clínica Dental Muñoz",
+  "lineCount": 2,
+  "lines": [
+   "Clínica",
+   "Dental Muñoz"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 15,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 98,
+   "top": 529,
+   "right": 984,
+   "bottom": 785
+  },
+  "box": {
+   "left": 54,
+   "top": 509,
+   "width": 972,
+   "fontSizePx": 134
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "es-9x16-headline",
+  "lang": "es",
+  "aspect": "9:16",
+  "kind": "headline",
+  "ok": true,
+  "text": "Atención dental amable para toda la familia, en el corazón de la ciudad",
+  "lineCount": 7,
+  "lines": [
+   "Atención",
+   "dental",
+   "amable",
+   "para toda la",
+   "familia, en",
+   "el corazón",
+   "de la ciudad"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 19,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 60,
+   "top": 512,
+   "right": 1020,
+   "bottom": 1819
+  },
+  "box": {
+   "left": 54,
+   "top": 491,
+   "width": 972,
+   "fontSizePx": 171
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "es-9x16-cta",
+  "lang": "es",
+  "aspect": "9:16",
+  "kind": "cta",
+  "ok": true,
+  "text": "Reserva tu cita hoy",
+  "lineCount": 2,
+  "lines": [
+   "Reserva",
+   "tu cita hoy"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 13,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 99,
+   "top": 514,
+   "right": 982,
+   "bottom": 880
+  },
+  "box": {
+   "left": 106,
+   "top": 519,
+   "width": 869,
+   "fontSizePx": 115
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "fr-16x9-businessName",
+  "lang": "fr",
+  "aspect": "16:9",
+  "kind": "businessName",
+  "ok": true,
+  "text": "Café Théâtre Œuvre",
+  "lineCount": 1,
+  "lines": [
+   "Café Théâtre Œuvre"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 13,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 593,
+   "top": 297,
+   "right": 1329,
+   "bottom": 357
+  },
+  "box": {
+   "left": 584,
+   "top": 286,
+   "width": 752,
+   "fontSizePx": 76
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "fr-16x9-headline",
+  "lang": "fr",
+  "aspect": "16:9",
+  "kind": "headline",
+  "ok": true,
+  "text": "Des soins dentaires doux pour toute la famille, à Besançon et alentour",
+  "lineCount": 2,
+  "lines": [
+   "Des soins dentaires doux pour toute",
+   "la famille, à Besançon et alentour"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 20,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 137,
+   "top": 288,
+   "right": 1787,
+   "bottom": 505
+  },
+  "box": {
+   "left": 96,
+   "top": 276,
+   "width": 1728,
+   "fontSizePx": 97
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "fr-16x9-cta",
+  "lang": "fr",
+  "aspect": "16:9",
+  "kind": "cta",
+  "ok": true,
+  "text": "Réservez dès aujourd’hui",
+  "lineCount": 1,
+  "lines": [
+   "Réservez dès aujourd’hui"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 16,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 459,
+   "top": 290,
+   "right": 1461,
+   "bottom": 421
+  },
+  "box": {
+   "left": 470,
+   "top": 292,
+   "width": 980,
+   "fontSizePx": 65
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "fr-9x16-businessName",
+  "lang": "fr",
+  "aspect": "9:16",
+  "kind": "businessName",
+  "ok": true,
+  "text": "Café Théâtre Œuvre",
+  "lineCount": 2,
+  "lines": [
+   "Café Théâtre",
+   "Œuvre"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 13,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 122,
+   "top": 530,
+   "right": 960,
+   "bottom": 785
+  },
+  "box": {
+   "left": 54,
+   "top": 509,
+   "width": 972,
+   "fontSizePx": 134
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "fr-9x16-headline",
+  "lang": "fr",
+  "aspect": "9:16",
+  "kind": "headline",
+  "ok": true,
+  "text": "Des soins dentaires doux pour toute la famille, à Besançon et alentour",
+  "lineCount": 7,
+  "lines": [
+   "Des soins",
+   "dentaires",
+   "doux pour",
+   "toute la",
+   "famille, à",
+   "Besançon",
+   "et alentour"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 20,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 101,
+   "top": 512,
+   "right": 985,
+   "bottom": 1833
+  },
+  "box": {
+   "left": 54,
+   "top": 490,
+   "width": 972,
+   "fontSizePx": 173
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "fr-9x16-cta",
+  "lang": "fr",
+  "aspect": "9:16",
+  "kind": "cta",
+  "ok": true,
+  "text": "Réservez dès aujourd’hui",
+  "lineCount": 2,
+  "lines": [
+   "Réservez dès",
+   "aujourd’hui"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 16,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 50,
+   "top": 518,
+   "right": 1030,
+   "bottom": 857
+  },
+  "box": {
+   "left": 59,
+   "top": 523,
+   "width": 962,
+   "fontSizePx": 106
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "de-16x9-businessName",
+  "lang": "de",
+  "aspect": "16:9",
+  "kind": "businessName",
+  "ok": true,
+  "text": "Zahnärzte Weiß & Söhne",
+  "lineCount": 1,
+  "lines": [
+   "Zahnärzte Weiß & Söhne"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 15,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 510,
+   "top": 297,
+   "right": 1412,
+   "bottom": 357
+  },
+  "box": {
+   "left": 500,
+   "top": 286,
+   "width": 920,
+   "fontSizePx": 76
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "de-16x9-headline",
+  "lang": "de",
+  "aspect": "16:9",
+  "kind": "headline",
+  "ok": true,
+  "text": "Schonende Zahnbehandlung für die ganze Familie – mit größter Sorgfalt",
+  "lineCount": 2,
+  "lines": [
+   "Schonende Zahnbehandlung für die",
+   "ganze Familie – mit größter Sorgfalt"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 24,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 134,
+   "top": 288,
+   "right": 1788,
+   "bottom": 505
+  },
+  "box": {
+   "left": 96,
+   "top": 276,
+   "width": 1728,
+   "fontSizePx": 97
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "de-16x9-cta",
+  "lang": "de",
+  "aspect": "16:9",
+  "kind": "cta",
+  "ok": true,
+  "text": "Jetzt Termin vereinbaren",
+  "lineCount": 1,
+  "lines": [
+   "Jetzt Termin vereinbaren"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 12,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 464,
+   "top": 290,
+   "right": 1457,
+   "bottom": 421
+  },
+  "box": {
+   "left": 475,
+   "top": 292,
+   "width": 971,
+   "fontSizePx": 65
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "de-9x16-businessName",
+  "lang": "de",
+  "aspect": "9:16",
+  "kind": "businessName",
+  "ok": true,
+  "text": "Zahnärzte Weiß & Söhne",
+  "lineCount": 2,
+  "lines": [
+   "Zahnärzte",
+   "Weiß & Söhne"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 15,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 93,
+   "top": 530,
+   "right": 988,
+   "bottom": 785
+  },
+  "box": {
+   "left": 54,
+   "top": 509,
+   "width": 972,
+   "fontSizePx": 134
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "de-9x16-headline",
+  "lang": "de",
+  "aspect": "9:16",
+  "kind": "headline",
+  "ok": true,
+  "text": "Schonende Zahnbehandlung für die ganze Familie – mit größter Sorgfalt",
+  "lineCount": 5,
+  "lines": [
+   "Schonende",
+   "Zahnbehandlung",
+   "für die ganze",
+   "Familie – mit",
+   "größter Sorgfalt"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 24,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 60,
+   "top": 536,
+   "right": 1022,
+   "bottom": 1193
+  },
+  "box": {
+   "left": 54,
+   "top": 517,
+   "width": 972,
+   "fontSizePx": 119
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "de-9x16-cta",
+  "lang": "de",
+  "aspect": "9:16",
+  "kind": "cta",
+  "ok": true,
+  "text": "Jetzt Termin vereinbaren",
+  "lineCount": 2,
+  "lines": [
+   "Jetzt Termin",
+   "vereinbaren"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 12,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 42,
+   "top": 514,
+   "right": 1038,
+   "bottom": 875
+  },
+  "box": {
+   "left": 54,
+   "top": 519,
+   "width": 972,
+   "fontSizePx": 113
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "pt-16x9-businessName",
+  "lang": "pt",
+  "aspect": "16:9",
+  "kind": "businessName",
+  "ok": true,
+  "text": "Clínica Sorriso São João",
+  "lineCount": 1,
+  "lines": [
+   "Clínica Sorriso São João"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 13,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 517,
+   "top": 297,
+   "right": 1405,
+   "bottom": 357
+  },
+  "box": {
+   "left": 459,
+   "top": 286,
+   "width": 1003,
+   "fontSizePx": 76
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "pt-16x9-headline",
+  "lang": "pt",
+  "aspect": "16:9",
+  "kind": "headline",
+  "ok": true,
+  "text": "Cuidado dentário gentil para toda a família, sem preocupação",
+  "lineCount": 2,
+  "lines": [
+   "Cuidado dentário gentil para",
+   "toda a família, sem preocupação"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 22,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 214,
+   "top": 288,
+   "right": 1705,
+   "bottom": 505
+  },
+  "box": {
+   "left": 96,
+   "top": 276,
+   "width": 1728,
+   "fontSizePx": 97
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "pt-16x9-cta",
+  "lang": "pt",
+  "aspect": "16:9",
+  "kind": "cta",
+  "ok": true,
+  "text": "Agende já a sua consulta",
+  "lineCount": 1,
+  "lines": [
+   "Agende já a sua consulta"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 14,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 468,
+   "top": 290,
+   "right": 1453,
+   "bottom": 421
+  },
+  "box": {
+   "left": 478,
+   "top": 292,
+   "width": 965,
+   "fontSizePx": 65
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "pt-9x16-businessName",
+  "lang": "pt",
+  "aspect": "9:16",
+  "kind": "businessName",
+  "ok": true,
+  "text": "Clínica Sorriso São João",
+  "lineCount": 2,
+  "lines": [
+   "Clínica Sorriso",
+   "São João"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 13,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 70,
+   "top": 529,
+   "right": 1012,
+   "bottom": 785
+  },
+  "box": {
+   "left": 54,
+   "top": 509,
+   "width": 972,
+   "fontSizePx": 134
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "pt-9x16-headline",
+  "lang": "pt",
+  "aspect": "9:16",
+  "kind": "headline",
+  "ok": true,
+  "text": "Cuidado dentário gentil para toda a família, sem preocupação",
+  "lineCount": 6,
+  "lines": [
+   "Cuidado",
+   "dentário",
+   "gentil para",
+   "toda a",
+   "família, sem",
+   "preocupação"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 22,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 62,
+   "top": 518,
+   "right": 1024,
+   "bottom": 1533
+  },
+  "box": {
+   "left": 54,
+   "top": 499,
+   "width": 972,
+   "fontSizePx": 154
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "pt-9x16-cta",
+  "lang": "pt",
+  "aspect": "9:16",
+  "kind": "cta",
+  "ok": true,
+  "text": "Agende já a sua consulta",
+  "lineCount": 2,
+  "lines": [
+   "Agende já a",
+   "sua consulta"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 14,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 45,
+   "top": 515,
+   "right": 1035,
+   "bottom": 869
+  },
+  "box": {
+   "left": 54,
+   "top": 520,
+   "width": 972,
+   "fontSizePx": 111
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "it-16x9-businessName",
+  "lang": "it",
+  "aspect": "16:9",
+  "kind": "businessName",
+  "ok": true,
+  "text": "Studio Dentistico Città",
+  "lineCount": 1,
+  "lines": [
+   "Studio Dentistico Città"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 13,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 550,
+   "top": 297,
+   "right": 1370,
+   "bottom": 357
+  },
+  "box": {
+   "left": 480,
+   "top": 286,
+   "width": 961,
+   "fontSizePx": 76
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "it-16x9-headline",
+  "lang": "it",
+  "aspect": "16:9",
+  "kind": "headline",
+  "ok": true,
+  "text": "Cure dentali delicate per tutta la famiglia, perché sorridere è bello",
+  "lineCount": 2,
+  "lines": [
+   "Cure dentali delicate per tutta la",
+   "famiglia, perché sorridere è bello"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 22,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 206,
+   "top": 288,
+   "right": 1714,
+   "bottom": 505
+  },
+  "box": {
+   "left": 96,
+   "top": 276,
+   "width": 1728,
+   "fontSizePx": 97
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "it-16x9-cta",
+  "lang": "it",
+  "aspect": "16:9",
+  "kind": "cta",
+  "ok": true,
+  "text": "Prenota la tua visita",
+  "lineCount": 1,
+  "lines": [
+   "Prenota la tua visita"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 12,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 555,
+   "top": 290,
+   "right": 1366,
+   "bottom": 421
+  },
+  "box": {
+   "left": 563,
+   "top": 292,
+   "width": 795,
+   "fontSizePx": 65
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "it-9x16-businessName",
+  "lang": "it",
+  "aspect": "9:16",
+  "kind": "businessName",
+  "ok": true,
+  "text": "Studio Dentistico Città",
+  "lineCount": 3,
+  "lines": [
+   "Studio",
+   "Dentistico",
+   "Città"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 13,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 214,
+   "top": 529,
+   "right": 870,
+   "bottom": 935
+  },
+  "box": {
+   "left": 54,
+   "top": 509,
+   "width": 972,
+   "fontSizePx": 134
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "it-9x16-headline",
+  "lang": "it",
+  "aspect": "9:16",
+  "kind": "headline",
+  "ok": true,
+  "text": "Cure dentali delicate per tutta la famiglia, perché sorridere è bello",
+  "lineCount": 7,
+  "lines": [
+   "Cure dentali",
+   "delicate per",
+   "tutta la",
+   "famiglia,",
+   "perché",
+   "sorridere è",
+   "bello"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 22,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 60,
+   "top": 513,
+   "right": 1021,
+   "bottom": 1802
+  },
+  "box": {
+   "left": 54,
+   "top": 492,
+   "width": 972,
+   "fontSizePx": 169
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "it-9x16-cta",
+  "lang": "it",
+  "aspect": "9:16",
+  "kind": "cta",
+  "ok": true,
+  "text": "Prenota la tua visita",
+  "lineCount": 2,
+  "lines": [
+   "Prenota la",
+   "tua visita"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 12,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 111,
+   "top": 514,
+   "right": 970,
+   "bottom": 880
+  },
+  "box": {
+   "left": 118,
+   "top": 519,
+   "width": 845,
+   "fontSizePx": 115
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "ar-16x9-businessName",
+  "lang": "ar",
+  "aspect": "16:9",
+  "kind": "businessName",
+  "ok": true,
+  "text": "عيادة النور لطب الأسنان",
+  "lineCount": 1,
+  "lines": [
+   "عيادة النور لطب الأسنان"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "rtl",
+  "textAlign": "center",
+  "glyphsProbed": 13,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 590,
+   "top": 276,
+   "right": 1329,
+   "bottom": 376
+  },
+  "box": {
+   "left": 480,
+   "top": 286,
+   "width": 961,
+   "fontSizePx": 76
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "ar-16x9-headline",
+  "lang": "ar",
+  "aspect": "16:9",
+  "kind": "headline",
+  "ok": true,
+  "text": "رعاية لطيفة للأسنان لجميع أفراد العائلة في قلب المدينة ومحيطها",
+  "lineCount": 2,
+  "lines": [
+   "رعاية لطيفة للأسنان لجميع أفراد",
+   "العائلة في قلب المدينة ومحيطها"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "rtl",
+  "textAlign": "center",
+  "glyphsProbed": 20,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 335,
+   "top": 261,
+   "right": 1585,
+   "bottom": 505
+  },
+  "box": {
+   "left": 96,
+   "top": 276,
+   "width": 1728,
+   "fontSizePx": 97
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "ar-16x9-cta",
+  "lang": "ar",
+  "aspect": "16:9",
+  "kind": "cta",
+  "ok": true,
+  "text": "احجز موعدك اليوم",
+  "lineCount": 1,
+  "lines": [
+   "احجز موعدك اليوم"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 11,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 634,
+   "top": 290,
+   "right": 1287,
+   "bottom": 421
+  },
+  "box": {
+   "left": 640,
+   "top": 292,
+   "width": 641,
+   "fontSizePx": 65
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "ar-9x16-businessName",
+  "lang": "ar",
+  "aspect": "9:16",
+  "kind": "businessName",
+  "ok": true,
+  "text": "عيادة النور لطب الأسنان",
+  "lineCount": 2,
+  "lines": [
+   "عيادة النور",
+   "لطب الأسنان"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "rtl",
+  "textAlign": "center",
+  "glyphsProbed": 13,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 187,
+   "top": 529,
+   "right": 890,
+   "bottom": 808
+  },
+  "box": {
+   "left": 54,
+   "top": 509,
+   "width": 972,
+   "fontSizePx": 134
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "ar-9x16-headline",
+  "lang": "ar",
+  "aspect": "9:16",
+  "kind": "headline",
+  "ok": true,
+  "text": "رعاية لطيفة للأسنان لجميع أفراد العائلة في قلب المدينة ومحيطها",
+  "lineCount": 6,
+  "lines": [
+   "رعاية لطيفة",
+   "للأسنان",
+   "لجميع أفراد",
+   "العائلة في",
+   "قلب المدينة",
+   "ومحيطها"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "rtl",
+  "textAlign": "center",
+  "glyphsProbed": 20,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 128,
+   "top": 511,
+   "right": 954,
+   "bottom": 1646
+  },
+  "box": {
+   "left": 54,
+   "top": 490,
+   "width": 972,
+   "fontSizePx": 173
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "ar-9x16-cta",
+  "lang": "ar",
+  "aspect": "9:16",
+  "kind": "cta",
+  "ok": true,
+  "text": "احجز موعدك اليوم",
+  "lineCount": 2,
+  "lines": [
+   "احجز",
+   "موعدك اليوم"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 11,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 100,
+   "top": 514,
+   "right": 980,
+   "bottom": 880
+  },
+  "box": {
+   "left": 107,
+   "top": 519,
+   "width": 866,
+   "fontSizePx": 115
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "he-16x9-businessName",
+  "lang": "he",
+  "aspect": "16:9",
+  "kind": "businessName",
+  "ok": true,
+  "text": "מרפאת שיניים השקד",
+  "lineCount": 1,
+  "lines": [
+   "מרפאת שיניים השקד"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "rtl",
+  "textAlign": "center",
+  "glyphsProbed": 12,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 614,
+   "top": 309,
+   "right": 1303,
+   "bottom": 371
+  },
+  "box": {
+   "left": 605,
+   "top": 286,
+   "width": 711,
+   "fontSizePx": 76
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "he-16x9-headline",
+  "lang": "he",
+  "aspect": "16:9",
+  "kind": "headline",
+  "ok": true,
+  "text": "טיפול שיניים עדין לכל המשפחה במרכז העיר ובסביבתה הקרובה",
+  "lineCount": 2,
+  "lines": [
+   "טיפול שיניים עדין לכל המשפחה",
+   "במרכז העיר ובסביבתה הקרובה"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "rtl",
+  "textAlign": "center",
+  "glyphsProbed": 21,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 320,
+   "top": 284,
+   "right": 1604,
+   "bottom": 505
+  },
+  "box": {
+   "left": 96,
+   "top": 276,
+   "width": 1728,
+   "fontSizePx": 97
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "he-16x9-cta",
+  "lang": "he",
+  "aspect": "16:9",
+  "kind": "cta",
+  "ok": true,
+  "text": "הזמינו תור היום",
+  "lineCount": 1,
+  "lines": [
+   "הזמינו תור היום"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 9,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 654,
+   "top": 290,
+   "right": 1267,
+   "bottom": 421
+  },
+  "box": {
+   "left": 660,
+   "top": 292,
+   "width": 601,
+   "fontSizePx": 65
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "he-9x16-businessName",
+  "lang": "he",
+  "aspect": "9:16",
+  "kind": "businessName",
+  "ok": true,
+  "text": "מרפאת שיניים השקד",
+  "lineCount": 2,
+  "lines": [
+   "מרפאת",
+   "שיניים השקד"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "rtl",
+  "textAlign": "center",
+  "glyphsProbed": 12,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 162,
+   "top": 551,
+   "right": 916,
+   "bottom": 809
+  },
+  "box": {
+   "left": 54,
+   "top": 509,
+   "width": 972,
+   "fontSizePx": 134
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "he-9x16-headline",
+  "lang": "he",
+  "aspect": "9:16",
+  "kind": "headline",
+  "ok": true,
+  "text": "טיפול שיניים עדין לכל המשפחה במרכז העיר ובסביבתה הקרובה",
+  "lineCount": 6,
+  "lines": [
+   "טיפול שיניים",
+   "עדין לכל",
+   "המשפחה",
+   "במרכז העיר",
+   "ובסביבתה",
+   "הקרובה"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "rtl",
+  "textAlign": "center",
+  "glyphsProbed": 21,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 94,
+   "top": 505,
+   "right": 994,
+   "bottom": 1646
+  },
+  "box": {
+   "left": 54,
+   "top": 490,
+   "width": 972,
+   "fontSizePx": 173
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "he-9x16-cta",
+  "lang": "he",
+  "aspect": "9:16",
+  "kind": "cta",
+  "ok": true,
+  "text": "הזמינו תור היום",
+  "lineCount": 2,
+  "lines": [
+   "הזמינו",
+   "תור היום"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 9,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 180,
+   "top": 514,
+   "right": 901,
+   "bottom": 880
+  },
+  "box": {
+   "left": 185,
+   "top": 519,
+   "width": 711,
+   "fontSizePx": 115
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "hi-16x9-businessName",
+  "lang": "hi",
+  "aspect": "16:9",
+  "kind": "businessName",
+  "ok": true,
+  "text": "सुंदर मुस्कान डेंटल क्लिनिक",
+  "lineCount": 1,
+  "lines": [
+   "सुंदर मुस्कान डेंटल क्लिनिक"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 12,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 601,
+   "top": 285,
+   "right": 1320,
+   "bottom": 377
+  },
+  "box": {
+   "left": 396,
+   "top": 286,
+   "width": 1129,
+   "fontSizePx": 76
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "hi-16x9-headline",
+  "lang": "hi",
+  "aspect": "16:9",
+  "kind": "headline",
+  "ok": true,
+  "text": "पूरे परिवार के लिए कोमल दंत चिकित्सा, आपके शहर के बीचों-बीच",
+  "lineCount": 2,
+  "lines": [
+   "पूरे परिवार के लिए कोमल दंत",
+   "चिकित्सा, आपके शहर के बीचों-बीच"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 25,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 390,
+   "top": 273,
+   "right": 1532,
+   "bottom": 505
+  },
+  "box": {
+   "left": 96,
+   "top": 276,
+   "width": 1728,
+   "fontSizePx": 97
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "hi-16x9-cta",
+  "lang": "hi",
+  "aspect": "16:9",
+  "kind": "cta",
+  "ok": true,
+  "text": "आज ही अपॉइंटमेंट बुक करें",
+  "lineCount": 1,
+  "lines": [
+   "आज ही अपॉइंटमेंट बुक करें"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 11,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 574,
+   "top": 290,
+   "right": 1346,
+   "bottom": 421
+  },
+  "box": {
+   "left": 582,
+   "top": 292,
+   "width": 756,
+   "fontSizePx": 65
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "hi-9x16-businessName",
+  "lang": "hi",
+  "aspect": "9:16",
+  "kind": "businessName",
+  "ok": true,
+  "text": "सुंदर मुस्कान डेंटल क्लिनिक",
+  "lineCount": 2,
+  "lines": [
+   "सुंदर मुस्कान",
+   "डेंटल क्लिनिक"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 12,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 208,
+   "top": 517,
+   "right": 873,
+   "bottom": 787
+  },
+  "box": {
+   "left": 54,
+   "top": 509,
+   "width": 972,
+   "fontSizePx": 134
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "hi-9x16-headline",
+  "lang": "hi",
+  "aspect": "9:16",
+  "kind": "headline",
+  "ok": true,
+  "text": "पूरे परिवार के लिए कोमल दंत चिकित्सा, आपके शहर के बीचों-बीच",
+  "lineCount": 5,
+  "lines": [
+   "पूरे परिवार के",
+   "लिए कोमल",
+   "दंत चिकित्सा,",
+   "आपके शहर",
+   "के बीचों-बीच"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 25,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 144,
+   "top": 486,
+   "right": 920,
+   "bottom": 1459
+  },
+  "box": {
+   "left": 54,
+   "top": 490,
+   "width": 972,
+   "fontSizePx": 173
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "hi-9x16-cta",
+  "lang": "hi",
+  "aspect": "9:16",
+  "kind": "cta",
+  "ok": true,
+  "text": "आज ही अपॉइंटमेंट बुक करें",
+  "lineCount": 2,
+  "lines": [
+   "आज ही अपॉइंटमेंट",
+   "बुक करें"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 11,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 44,
+   "top": 515,
+   "right": 1036,
+   "bottom": 872
+  },
+  "box": {
+   "left": 54,
+   "top": 520,
+   "width": 972,
+   "fontSizePx": 112
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "ja-16x9-businessName",
+  "lang": "ja",
+  "aspect": "16:9",
+  "kind": "businessName",
+  "ok": true,
+  "text": "さくら歯科クリニック",
+  "lineCount": 1,
+  "lines": [
+   "さくら歯科クリニック"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 9,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 586,
+   "top": 292,
+   "right": 1331,
+   "bottom": 371
+  },
+  "box": {
+   "left": 574,
+   "top": 286,
+   "width": 773,
+   "fontSizePx": 76
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "ja-16x9-headline",
+  "lang": "ja",
+  "aspect": "16:9",
+  "kind": "headline",
+  "ok": true,
+  "text": "ご家族みなさまのための、やさしい歯科治療を心を込めてご提供します。お気軽にご相談ください。",
+  "lineCount": 3,
+  "lines": [
+   "ご家族みなさまのための、やさしい",
+   "歯科治療を心を込めてご提供し",
+   "ます。お気軽にご相談ください。"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 34,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 193,
+   "top": 278,
+   "right": 1732,
+   "bottom": 609
+  },
+  "box": {
+   "left": 96,
+   "top": 276,
+   "width": 1728,
+   "fontSizePx": 97
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "ja-16x9-cta",
+  "lang": "ja",
+  "aspect": "16:9",
+  "kind": "cta",
+  "ok": true,
+  "text": "今すぐご予約ください",
+  "lineCount": 1,
+  "lines": [
+   "今すぐご予約ください"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 10,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 544,
+   "top": 290,
+   "right": 1376,
+   "bottom": 421
+  },
+  "box": {
+   "left": 552,
+   "top": 292,
+   "width": 816,
+   "fontSizePx": 65
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "ja-9x16-businessName",
+  "lang": "ja",
+  "aspect": "9:16",
+  "kind": "businessName",
+  "ok": true,
+  "text": "さくら歯科クリニック",
+  "lineCount": 2,
+  "lines": [
+   "さくら歯科",
+   "クリニック"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 9,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 209,
+   "top": 520,
+   "right": 877,
+   "bottom": 804
+  },
+  "box": {
+   "left": 54,
+   "top": 509,
+   "width": 972,
+   "fontSizePx": 134
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "ja-9x16-headline",
+  "lang": "ja",
+  "aspect": "9:16",
+  "kind": "headline",
+  "ok": true,
+  "text": "ご家族みなさまのための、やさしい歯科治療を心を込めてご提供します。お気軽にご相談ください。",
+  "lineCount": 8,
+  "lines": [
+   "ご家族みなさま",
+   "のための、",
+   "やさしい歯科",
+   "治療を心を込め",
+   "てご提供し",
+   "ます。お気軽に",
+   "ご相談くだ",
+   "さい。"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 34,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 56,
+   "top": 509,
+   "right": 1015,
+   "bottom": 1745
+  },
+  "box": {
+   "left": 54,
+   "top": 506,
+   "width": 972,
+   "fontSizePx": 139
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "ja-9x16-cta",
+  "lang": "ja",
+  "aspect": "9:16",
+  "kind": "cta",
+  "ok": true,
+  "text": "今すぐご予約ください",
+  "lineCount": 2,
+  "lines": [
+   "今すぐご予約",
+   "ください"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 10,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 48,
+   "top": 514,
+   "right": 1032,
+   "bottom": 880
+  },
+  "box": {
+   "left": 56,
+   "top": 519,
+   "width": 968,
+   "fontSizePx": 115
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "zh-16x9-businessName",
+  "lang": "zh",
+  "aspect": "16:9",
+  "kind": "businessName",
+  "ok": true,
+  "text": "阳光牙科诊所",
+  "lineCount": 1,
+  "lines": [
+   "阳光牙科诊所"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 6,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 737,
+   "top": 292,
+   "right": 1185,
+   "bottom": 370
+  },
+  "box": {
+   "left": 731,
+   "top": 286,
+   "width": 458,
+   "fontSizePx": 76
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "zh-16x9-headline",
+  "lang": "zh",
+  "aspect": "16:9",
+  "kind": "headline",
+  "ok": true,
+  "text": "为全家人提供温和的牙科护理，从预防到治疗，一站式服务，让您安心微笑每一天。",
+  "lineCount": 3,
+  "lines": [
+   "为全家人提供温和的牙科",
+   "护理，从预防到治疗，一站式",
+   "服务，让您安心微笑每一天。"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 34,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 339,
+   "top": 278,
+   "right": 1578,
+   "bottom": 609
+  },
+  "box": {
+   "left": 96,
+   "top": 276,
+   "width": 1728,
+   "fontSizePx": 97
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "zh-16x9-cta",
+  "lang": "zh",
+  "aspect": "16:9",
+  "kind": "cta",
+  "ok": true,
+  "text": "立即预约",
+  "lineCount": 1,
+  "lines": [
+   "立即预约"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 4,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 752,
+   "top": 290,
+   "right": 1169,
+   "bottom": 421
+  },
+  "box": {
+   "left": 755,
+   "top": 292,
+   "width": 411,
+   "fontSizePx": 65
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "zh-9x16-businessName",
+  "lang": "zh",
+  "aspect": "9:16",
+  "kind": "businessName",
+  "ok": true,
+  "text": "阳光牙科诊所",
+  "lineCount": 1,
+  "lines": [
+   "阳光牙科诊所"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 6,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 148,
+   "top": 520,
+   "right": 937,
+   "bottom": 657
+  },
+  "box": {
+   "left": 137,
+   "top": 509,
+   "width": 807,
+   "fontSizePx": 134
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "zh-9x16-headline",
+  "lang": "zh",
+  "aspect": "9:16",
+  "kind": "headline",
+  "ok": true,
+  "text": "为全家人提供温和的牙科护理，从预防到治疗，一站式服务，让您安心微笑每一天。",
+  "lineCount": 7,
+  "lines": [
+   "为全家人提供",
+   "温和的牙科",
+   "护理，从预防",
+   "到治疗，一站",
+   "式服务，让您",
+   "安心微笑每一",
+   "天。"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 34,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 49,
+   "top": 498,
+   "right": 1029,
+   "bottom": 1778
+  },
+  "box": {
+   "left": 54,
+   "top": 493,
+   "width": 972,
+   "fontSizePx": 165
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "zh-9x16-cta",
+  "lang": "zh",
+  "aspect": "9:16",
+  "kind": "cta",
+  "ok": true,
+  "text": "立即预约",
+  "lineCount": 1,
+  "lines": [
+   "立即预约"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 4,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 172,
+   "top": 516,
+   "right": 909,
+   "bottom": 746
+  },
+  "box": {
+   "left": 177,
+   "top": 519,
+   "width": 727,
+   "fontSizePx": 115
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "ko-16x9-businessName",
+  "lang": "ko",
+  "aspect": "16:9",
+  "kind": "businessName",
+  "ok": true,
+  "text": "미소 치과 의원",
+  "lineCount": 1,
+  "lines": [
+   "미소 치과 의원"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 6,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 724,
+   "top": 298,
+   "right": 1195,
+   "bottom": 368
+  },
+  "box": {
+   "left": 715,
+   "top": 286,
+   "width": 490,
+   "fontSizePx": 76
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "ko-16x9-headline",
+  "lang": "ko",
+  "aspect": "16:9",
+  "kind": "headline",
+  "ok": true,
+  "text": "온 가족을 위한 편안한 치과 진료, 정성을 다해 모시겠습니다",
+  "lineCount": 2,
+  "lines": [
+   "온 가족을 위한 편안한 치과",
+   "진료, 정성을 다해 모시겠습니다"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 22,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 302,
+   "top": 288,
+   "right": 1624,
+   "bottom": 505
+  },
+  "box": {
+   "left": 96,
+   "top": 276,
+   "width": 1728,
+   "fontSizePx": 97
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "ko-16x9-cta",
+  "lang": "ko",
+  "aspect": "16:9",
+  "kind": "cta",
+  "ok": true,
+  "text": "오늘 예약하세요",
+  "lineCount": 1,
+  "lines": [
+   "오늘 예약하세요"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 7,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 643,
+   "top": 290,
+   "right": 1278,
+   "bottom": 421
+  },
+  "box": {
+   "left": 649,
+   "top": 292,
+   "width": 623,
+   "fontSizePx": 65
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "ko-9x16-businessName",
+  "lang": "ko",
+  "aspect": "9:16",
+  "kind": "businessName",
+  "ok": true,
+  "text": "미소 치과 의원",
+  "lineCount": 1,
+  "lines": [
+   "미소 치과 의원"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 6,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 125,
+   "top": 530,
+   "right": 954,
+   "bottom": 655
+  },
+  "box": {
+   "left": 109,
+   "top": 509,
+   "width": 863,
+   "fontSizePx": 134
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "ko-9x16-headline",
+  "lang": "ko",
+  "aspect": "9:16",
+  "kind": "headline",
+  "ok": true,
+  "text": "온 가족을 위한 편안한 치과 진료, 정성을 다해 모시겠습니다",
+  "lineCount": 5,
+  "lines": [
+   "온 가족을",
+   "위한 편안한",
+   "치과 진료,",
+   "정성을 다해",
+   "모시겠습니다"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 22,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 63,
+   "top": 515,
+   "right": 1028,
+   "bottom": 1421
+  },
+  "box": {
+   "left": 54,
+   "top": 493,
+   "width": 972,
+   "fontSizePx": 165
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "ko-9x16-cta",
+  "lang": "ko",
+  "aspect": "9:16",
+  "kind": "cta",
+  "ok": true,
+  "text": "오늘 예약하세요",
+  "lineCount": 2,
+  "lines": [
+   "오늘",
+   "예약하세요"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 7,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 112,
+   "top": 514,
+   "right": 969,
+   "bottom": 880
+  },
+  "box": {
+   "left": 119,
+   "top": 519,
+   "width": 843,
+   "fontSizePx": 115
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "th-16x9-businessName",
+  "lang": "th",
+  "aspect": "16:9",
+  "kind": "businessName",
+  "ok": true,
+  "text": "คลินิกทันตกรรมรอยยิ้ม",
+  "lineCount": 1,
+  "lines": [
+   "คลินิกทันตกรรมรอยยิ้ม"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 12,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 595,
+   "top": 274,
+   "right": 1324,
+   "bottom": 358
+  },
+  "box": {
+   "left": 521,
+   "top": 286,
+   "width": 878,
+   "fontSizePx": 76
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "th-16x9-headline",
+  "lang": "th",
+  "aspect": "16:9",
+  "kind": "headline",
+  "ok": true,
+  "text": "ดูแลสุขภาพช่องปากอย่างอ่อนโยนสำหรับทุกคนในครอบครัวของคุณ",
+  "lineCount": 2,
+  "lines": [
+   "ดูแลสุขภาพช่องปากอย่างอ่อนโยน",
+   "สำหรับทุกคนในครอบครัวของคุณ"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 29,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 281,
+   "top": 273,
+   "right": 1645,
+   "bottom": 505
+  },
+  "box": {
+   "left": 96,
+   "top": 276,
+   "width": 1728,
+   "fontSizePx": 97
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "th-16x9-cta",
+  "lang": "th",
+  "aspect": "16:9",
+  "kind": "cta",
+  "ok": true,
+  "text": "จองคิววันนี้",
+  "lineCount": 1,
+  "lines": [
+   "จองคิววันนี้"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 8,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 722,
+   "top": 290,
+   "right": 1198,
+   "bottom": 421
+  },
+  "box": {
+   "left": 726,
+   "top": 292,
+   "width": 468,
+   "fontSizePx": 65
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "th-9x16-businessName",
+  "lang": "th",
+  "aspect": "9:16",
+  "kind": "businessName",
+  "ok": true,
+  "text": "คลินิกทันตกรรมรอยยิ้ม",
+  "lineCount": 2,
+  "lines": [
+   "คลินิกทันต",
+   "กรรมรอยยิ้ม"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 12,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 195,
+   "top": 523,
+   "right": 880,
+   "bottom": 786
+  },
+  "box": {
+   "left": 54,
+   "top": 509,
+   "width": 972,
+   "fontSizePx": 134
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "th-9x16-headline",
+  "lang": "th",
+  "aspect": "9:16",
+  "kind": "headline",
+  "ok": true,
+  "text": "ดูแลสุขภาพช่องปากอย่างอ่อนโยนสำหรับทุกคนในครอบครัวของคุณ",
+  "lineCount": 7,
+  "lines": [
+   "ดูแลสุขภาพ",
+   "ช่องปากอย่าง",
+   "อ่อนโยน",
+   "สำหรับทุก",
+   "คนใน",
+   "ครอบครัว",
+   "ของคุณ"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 29,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 63,
+   "top": 541,
+   "right": 1019,
+   "bottom": 1833
+  },
+  "box": {
+   "left": 54,
+   "top": 490,
+   "width": 972,
+   "fontSizePx": 173
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "th-9x16-cta",
+  "lang": "th",
+  "aspect": "9:16",
+  "kind": "cta",
+  "ok": true,
+  "text": "จองคิววันนี้",
+  "lineCount": 1,
+  "lines": [
+   "จองคิววันนี้"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 8,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 119,
+   "top": 516,
+   "right": 961,
+   "bottom": 746
+  },
+  "box": {
+   "left": 126,
+   "top": 519,
+   "width": 828,
+   "fontSizePx": 115
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "ru-16x9-businessName",
+  "lang": "ru",
+  "aspect": "16:9",
+  "kind": "businessName",
+  "ok": true,
+  "text": "Стоматология «Улыбка»",
+  "lineCount": 1,
+  "lines": [
+   "Стоматология «Улыбка»"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 15,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 481,
+   "top": 299,
+   "right": 1441,
+   "bottom": 357
+  },
+  "box": {
+   "left": 475,
+   "top": 286,
+   "width": 971,
+   "fontSizePx": 76
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "ru-16x9-headline",
+  "lang": "ru",
+  "aspect": "16:9",
+  "kind": "headline",
+  "ok": true,
+  "text": "Бережное лечение зубов для всей семьи в самом центре города",
+  "lineCount": 2,
+  "lines": [
+   "Бережное лечение зубов для всей",
+   "семьи в самом центре города"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 23,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 140,
+   "top": 288,
+   "right": 1782,
+   "bottom": 505
+  },
+  "box": {
+   "left": 96,
+   "top": 276,
+   "width": 1728,
+   "fontSizePx": 97
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "ru-16x9-cta",
+  "lang": "ru",
+  "aspect": "16:9",
+  "kind": "cta",
+  "ok": true,
+  "text": "Запишитесь сегодня",
+  "lineCount": 1,
+  "lines": [
+   "Запишитесь сегодня"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 14,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 524,
+   "top": 290,
+   "right": 1397,
+   "bottom": 421
+  },
+  "box": {
+   "left": 533,
+   "top": 292,
+   "width": 855,
+   "fontSizePx": 65
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "ru-9x16-businessName",
+  "lang": "ru",
+  "aspect": "9:16",
+  "kind": "businessName",
+  "ok": true,
+  "text": "Стоматология «Улыбка»",
+  "lineCount": 2,
+  "lines": [
+   "Стоматология",
+   "«Улыбка»"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 15,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 62,
+   "top": 534,
+   "right": 1017,
+   "bottom": 785
+  },
+  "box": {
+   "left": 54,
+   "top": 509,
+   "width": 972,
+   "fontSizePx": 134
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "ru-9x16-headline",
+  "lang": "ru",
+  "aspect": "9:16",
+  "kind": "headline",
+  "ok": true,
+  "text": "Бережное лечение зубов для всей семьи в самом центре города",
+  "lineCount": 7,
+  "lines": [
+   "Бережное",
+   "лечение",
+   "зубов для",
+   "всей семьи",
+   "в самом",
+   "центре",
+   "города"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 23,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 63,
+   "top": 520,
+   "right": 1020,
+   "bottom": 1817
+  },
+  "box": {
+   "left": 54,
+   "top": 491,
+   "width": 972,
+   "fontSizePx": 171
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "ru-9x16-cta",
+  "lang": "ru",
+  "aspect": "9:16",
+  "kind": "cta",
+  "ok": true,
+  "text": "Запишитесь сегодня",
+  "lineCount": 2,
+  "lines": [
+   "Запишитесь",
+   "сегодня"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 14,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 44,
+   "top": 515,
+   "right": 1036,
+   "bottom": 872
+  },
+  "box": {
+   "left": 54,
+   "top": 520,
+   "width": 972,
+   "fontSizePx": 112
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "el-16x9-businessName",
+  "lang": "el",
+  "aspect": "16:9",
+  "kind": "businessName",
+  "ok": true,
+  "text": "Οδοντιατρείο Αθηνά",
+  "lineCount": 1,
+  "lines": [
+   "Οδοντιατρείο Αθηνά"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 14,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 573,
+   "top": 297,
+   "right": 1349,
+   "bottom": 372
+  },
+  "box": {
+   "left": 567,
+   "top": 286,
+   "width": 786,
+   "fontSizePx": 76
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "el-16x9-headline",
+  "lang": "el",
+  "aspect": "16:9",
+  "kind": "headline",
+  "ok": true,
+  "text": "Απαλή οδοντιατρική φροντίδα για όλη την οικογένεια στο κέντρο της πόλης",
+  "lineCount": 3,
+  "lines": [
+   "Απαλή οδοντιατρική φροντίδα",
+   "για όλη την οικογένεια στο",
+   "κέντρο της πόλης"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 21,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 237,
+   "top": 288,
+   "right": 1684,
+   "bottom": 609
+  },
+  "box": {
+   "left": 96,
+   "top": 276,
+   "width": 1728,
+   "fontSizePx": 97
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "el-16x9-cta",
+  "lang": "el",
+  "aspect": "16:9",
+  "kind": "cta",
+  "ok": true,
+  "text": "Κλείστε ραντεβού σήμερα",
+  "lineCount": 1,
+  "lines": [
+   "Κλείστε ραντεβού σήμερα"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 14,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 433,
+   "top": 290,
+   "right": 1487,
+   "bottom": 421
+  },
+  "box": {
+   "left": 445,
+   "top": 292,
+   "width": 1030,
+   "fontSizePx": 65
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "el-9x16-businessName",
+  "lang": "el",
+  "aspect": "9:16",
+  "kind": "businessName",
+  "ok": true,
+  "text": "Οδοντιατρείο Αθηνά",
+  "lineCount": 2,
+  "lines": [
+   "Οδοντιατρείο",
+   "Αθηνά"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 14,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 93,
+   "top": 530,
+   "right": 989,
+   "bottom": 811
+  },
+  "box": {
+   "left": 54,
+   "top": 509,
+   "width": 972,
+   "fontSizePx": 134
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "el-9x16-headline",
+  "lang": "el",
+  "aspect": "9:16",
+  "kind": "headline",
+  "ok": true,
+  "text": "Απαλή οδοντιατρική φροντίδα για όλη την οικογένεια στο κέντρο της πόλης",
+  "lineCount": 7,
+  "lines": [
+   "Απαλή",
+   "οδοντιατρική",
+   "φροντίδα για",
+   "όλη την",
+   "οικογένεια",
+   "στο κέντρο",
+   "της πόλης"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 21,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 59,
+   "top": 521,
+   "right": 1023,
+   "bottom": 1661
+  },
+  "box": {
+   "left": 54,
+   "top": 502,
+   "width": 972,
+   "fontSizePx": 149
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "el-9x16-cta",
+  "lang": "el",
+  "aspect": "9:16",
+  "kind": "cta",
+  "ok": true,
+  "text": "Κλείστε ραντεβού σήμερα",
+  "lineCount": 2,
+  "lines": [
+   "Κλείστε",
+   "ραντεβού σήμερα"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 14,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 82,
+   "top": 534,
+   "right": 998,
+   "bottom": 783
+  },
+  "box": {
+   "left": 91,
+   "top": 537,
+   "width": 898,
+   "fontSizePx": 78
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "mixed-ar-16x9-businessName",
+  "lang": "mixed-ar",
+  "aspect": "16:9",
+  "kind": "businessName",
+  "ok": true,
+  "text": "مقهى Café Zürich 2025",
+  "lineCount": 1,
+  "lines": [
+   "مقهى Café Zürich 2025"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "rtl",
+  "textAlign": "center",
+  "glyphsProbed": 17,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 545,
+   "top": 297,
+   "right": 1374,
+   "bottom": 376
+  },
+  "box": {
+   "left": 521,
+   "top": 286,
+   "width": 878,
+   "fontSizePx": 76
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "mixed-ar-16x9-headline",
+  "lang": "mixed-ar",
+  "aspect": "16:9",
+  "kind": "headline",
+  "ok": true,
+  "text": "مفتوح 24/7 مع Wi‑Fi مجاني — Open all week — شكراً",
+  "lineCount": 2,
+  "lines": [
+   "مفتوح 24/7 مع Wi‑Fi مجاني",
+   "— Open all week — شكراً"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "rtl",
+  "textAlign": "center",
+  "glyphsProbed": 31,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 389,
+   "top": 287,
+   "right": 1530,
+   "bottom": 505
+  },
+  "box": {
+   "left": 96,
+   "top": 276,
+   "width": 1728,
+   "fontSizePx": 97
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "mixed-ar-16x9-cta",
+  "lang": "mixed-ar",
+  "aspect": "16:9",
+  "kind": "cta",
+  "ok": true,
+  "text": "اتصل 555‑0100 الآن",
+  "lineCount": 1,
+  "lines": [
+   "اتصل 555‑0100 الآن"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 10,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 581,
+   "top": 290,
+   "right": 1340,
+   "bottom": 421
+  },
+  "box": {
+   "left": 588,
+   "top": 292,
+   "width": 745,
+   "fontSizePx": 65
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "mixed-ar-9x16-businessName",
+  "lang": "mixed-ar",
+  "aspect": "9:16",
+  "kind": "businessName",
+  "ok": true,
+  "text": "مقهى Café Zürich 2025",
+  "lineCount": 2,
+  "lines": [
+   "مقهى Café",
+   "Zürich 2025"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "rtl",
+  "textAlign": "center",
+  "glyphsProbed": 17,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 147,
+   "top": 530,
+   "right": 936,
+   "bottom": 785
+  },
+  "box": {
+   "left": 54,
+   "top": 509,
+   "width": 972,
+   "fontSizePx": 134
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "mixed-ar-9x16-headline",
+  "lang": "mixed-ar",
+  "aspect": "9:16",
+  "kind": "headline",
+  "ok": true,
+  "text": "مفتوح 24/7 مع Wi‑Fi مجاني — Open all week — شكراً",
+  "lineCount": 6,
+  "lines": [
+   "مفتوح 24/7",
+   "مع Wi‑Fi",
+   "مجاني —",
+   "Open all",
+   "week —",
+   "شكراً"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "rtl",
+  "textAlign": "center",
+  "glyphsProbed": 31,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 122,
+   "top": 514,
+   "right": 962,
+   "bottom": 1646
+  },
+  "box": {
+   "left": 54,
+   "top": 490,
+   "width": 972,
+   "fontSizePx": 173
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "mixed-ar-9x16-cta",
+  "lang": "mixed-ar",
+  "aspect": "9:16",
+  "kind": "cta",
+  "ok": true,
+  "text": "اتصل 555‑0100 الآن",
+  "lineCount": 2,
+  "lines": [
+   "اتصل",
+   "555‑0100 الآن"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 10,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 50,
+   "top": 518,
+   "right": 1030,
+   "bottom": 857
+  },
+  "box": {
+   "left": 59,
+   "top": 523,
+   "width": 962,
+   "fontSizePx": 106
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "mixed-en-16x9-businessName",
+  "lang": "mixed-en",
+  "aspect": "16:9",
+  "kind": "businessName",
+  "ok": true,
+  "text": "Café Zürich مقهى القدس",
+  "lineCount": 1,
+  "lines": [
+   "Café Zürich مقهى القدس"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 18,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 534,
+   "top": 297,
+   "right": 1384,
+   "bottom": 376
+  },
+  "box": {
+   "left": 500,
+   "top": 286,
+   "width": 920,
+   "fontSizePx": 76
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "mixed-en-16x9-headline",
+  "lang": "mixed-en",
+  "aspect": "16:9",
+  "kind": "headline",
+  "ok": true,
+  "text": "Open 24/7 — מקום מצוין לקפה — مفتوح طوال الأسبوع — free Wi‑Fi",
+  "lineCount": 2,
+  "lines": [
+   "Open 24/7 — מקום מצוין לקפה —",
+   "مفتوح طوال الأسبوع — free Wi‑Fi"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 37,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 243,
+   "top": 284,
+   "right": 1683,
+   "bottom": 505
+  },
+  "box": {
+   "left": 96,
+   "top": 276,
+   "width": 1728,
+   "fontSizePx": 97
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "mixed-en-16x9-cta",
+  "lang": "mixed-en",
+  "aspect": "16:9",
+  "kind": "cta",
+  "ok": true,
+  "text": "Call 555‑0100 اتصل",
+  "lineCount": 1,
+  "lines": [
+   "Call 555‑0100 اتصل"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 11,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 567,
+   "top": 290,
+   "right": 1354,
+   "bottom": 421
+  },
+  "box": {
+   "left": 575,
+   "top": 292,
+   "width": 771,
+   "fontSizePx": 65
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "mixed-en-9x16-businessName",
+  "lang": "mixed-en",
+  "aspect": "9:16",
+  "kind": "businessName",
+  "ok": true,
+  "text": "Café Zürich مقهى القدس",
+  "lineCount": 2,
+  "lines": [
+   "Café Zürich",
+   "مقهى القدس"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 18,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 164,
+   "top": 529,
+   "right": 915,
+   "bottom": 818
+  },
+  "box": {
+   "left": 54,
+   "top": 509,
+   "width": 972,
+   "fontSizePx": 134
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "mixed-en-9x16-headline",
+  "lang": "mixed-en",
+  "aspect": "9:16",
+  "kind": "headline",
+  "ok": true,
+  "text": "Open 24/7 — מקום מצוין לקפה — مفتوح طوال الأسبوع — free Wi‑Fi",
+  "lineCount": 7,
+  "lines": [
+   "Open 24/7",
+   "— מקום",
+   "מצוין לקפה",
+   "— مفتوح",
+   "طوال",
+   "الأسبوع —",
+   "free Wi‑Fi"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 37,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 116,
+   "top": 514,
+   "right": 969,
+   "bottom": 1833
+  },
+  "box": {
+   "left": 54,
+   "top": 490,
+   "width": 972,
+   "fontSizePx": 173
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "mixed-en-9x16-cta",
+  "lang": "mixed-en",
+  "aspect": "9:16",
+  "kind": "cta",
+  "ok": true,
+  "text": "Call 555‑0100 اتصل",
+  "lineCount": 2,
+  "lines": [
+   "Call 555‑0100",
+   "اتصل"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 11,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 57,
+   "top": 522,
+   "right": 1023,
+   "bottom": 842
+  },
+  "box": {
+   "left": 66,
+   "top": 526,
+   "width": 948,
+   "fontSizePx": 100
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "emoji-16x9-businessName",
+  "lang": "emoji",
+  "aspect": "16:9",
+  "kind": "businessName",
+  "ok": true,
+  "text": "Pizza Napoli 🍕",
+  "lineCount": 1,
+  "lines": [
+   "Pizza Napoli 🍕"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 9,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 683,
+   "top": 288,
+   "right": 1228,
+   "bottom": 373
+  },
+  "box": {
+   "left": 647,
+   "top": 286,
+   "width": 627,
+   "fontSizePx": 76
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "emoji-16x9-headline",
+  "lang": "emoji",
+  "aspect": "16:9",
+  "kind": "headline",
+  "ok": true,
+  "text": "Family nights 👨‍👩‍👧‍👦 with 🇧🇷 flavors ✨ and 👍🏽 vibes, open late 🌙",
+  "lineCount": 2,
+  "lines": [
+   "Family nights 👨‍👩‍👧‍👦 with 🇧🇷 flavors",
+   "✨ and 👍🏽 vibes, open late 🌙"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 26,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 235,
+   "top": 276,
+   "right": 1689,
+   "bottom": 505
+  },
+  "box": {
+   "left": 96,
+   "top": 276,
+   "width": 1728,
+   "fontSizePx": 97
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "emoji-16x9-cta",
+  "lang": "emoji",
+  "aspect": "16:9",
+  "kind": "cta",
+  "ok": true,
+  "text": "Order now 🚀",
+  "lineCount": 1,
+  "lines": [
+   "Order now 🚀"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 8,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 662,
+   "top": 290,
+   "right": 1258,
+   "bottom": 421
+  },
+  "box": {
+   "left": 667,
+   "top": 292,
+   "width": 586,
+   "fontSizePx": 65
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "emoji-9x16-businessName",
+  "lang": "emoji",
+  "aspect": "9:16",
+  "kind": "businessName",
+  "ok": true,
+  "text": "Pizza Napoli 🍕",
+  "lineCount": 2,
+  "lines": [
+   "Pizza",
+   "Napoli 🍕"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 9,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 241,
+   "top": 529,
+   "right": 822,
+   "bottom": 813
+  },
+  "box": {
+   "left": 54,
+   "top": 509,
+   "width": 972,
+   "fontSizePx": 134
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "emoji-9x16-headline",
+  "lang": "emoji",
+  "aspect": "9:16",
+  "kind": "headline",
+  "ok": true,
+  "text": "Family nights 👨‍👩‍👧‍👦 with 🇧🇷 flavors ✨ and 👍🏽 vibes, open late 🌙",
+  "lineCount": 7,
+  "lines": [
+   "Family",
+   "nights 👨‍👩‍👧‍👦",
+   "with 🇧🇷",
+   "flavors ✨",
+   "and 👍🏽",
+   "vibes, open",
+   "late 🌙"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 26,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 61,
+   "top": 512,
+   "right": 1015,
+   "bottom": 1833
+  },
+  "box": {
+   "left": 54,
+   "top": 490,
+   "width": 972,
+   "fontSizePx": 173
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "emoji-9x16-cta",
+  "lang": "emoji",
+  "aspect": "9:16",
+  "kind": "cta",
+  "ok": true,
+  "text": "Order now 🚀",
+  "lineCount": 2,
+  "lines": [
+   "Order",
+   "now 🚀"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 8,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 196,
+   "top": 514,
+   "right": 885,
+   "bottom": 880
+  },
+  "box": {
+   "left": 201,
+   "top": 519,
+   "width": 679,
+   "fontSizePx": 115
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "nfd-16x9-businessName",
+  "lang": "nfd",
+  "aspect": "16:9",
+  "kind": "businessName",
+  "ok": true,
+  "text": "Café Niño Crème",
+  "lineCount": 1,
+  "lines": [
+   "Café Niño Crème"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 12,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 652,
+   "top": 297,
+   "right": 1270,
+   "bottom": 357
+  },
+  "box": {
+   "left": 584,
+   "top": 286,
+   "width": 752,
+   "fontSizePx": 76
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "nfd-16x9-headline",
+  "lang": "nfd",
+  "aspect": "16:9",
+  "kind": "headline",
+  "ok": true,
+  "text": "Crème brûlée, ä ö ü and Việt Nam with hàng ngay",
+  "lineCount": 2,
+  "lines": [
+   "Crème brûlée, ä ö ü and",
+   "Việt Nam with hàng ngay"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 26,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 387,
+   "top": 288,
+   "right": 1536,
+   "bottom": 505
+  },
+  "box": {
+   "left": 96,
+   "top": 276,
+   "width": 1728,
+   "fontSizePx": 97
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "nfd-16x9-cta",
+  "lang": "nfd",
+  "aspect": "16:9",
+  "kind": "cta",
+  "ok": true,
+  "text": "Réservez à présent",
+  "lineCount": 1,
+  "lines": [
+   "Réservez à présent"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 11,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 564,
+   "top": 290,
+   "right": 1356,
+   "bottom": 421
+  },
+  "box": {
+   "left": 572,
+   "top": 292,
+   "width": 776,
+   "fontSizePx": 65
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "nfd-9x16-businessName",
+  "lang": "nfd",
+  "aspect": "9:16",
+  "kind": "businessName",
+  "ok": true,
+  "text": "Café Niño Crème",
+  "lineCount": 2,
+  "lines": [
+   "Café Niño",
+   "Crème"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 12,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 226,
+   "top": 529,
+   "right": 856,
+   "bottom": 785
+  },
+  "box": {
+   "left": 54,
+   "top": 509,
+   "width": 972,
+   "fontSizePx": 134
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "nfd-9x16-headline",
+  "lang": "nfd",
+  "aspect": "9:16",
+  "kind": "headline",
+  "ok": true,
+  "text": "Crème brûlée, ä ö ü and Việt Nam with hàng ngay",
+  "lineCount": 5,
+  "lines": [
+   "Crème",
+   "brûlée, ä ö",
+   "ü and Việt",
+   "Nam with",
+   "hàng ngay"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 26,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 117,
+   "top": 512,
+   "right": 974,
+   "bottom": 1459
+  },
+  "box": {
+   "left": 54,
+   "top": 490,
+   "width": 972,
+   "fontSizePx": 173
+  },
+  "problems": [],
+  "warns": []
+ },
+ {
+  "id": "nfd-9x16-cta",
+  "lang": "nfd",
+  "aspect": "9:16",
+  "kind": "cta",
+  "ok": true,
+  "text": "Réservez à présent",
+  "lineCount": 2,
+  "lines": [
+   "Réservez",
+   "à présent"
+  ],
+  "font": "\"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "direction": "ltr",
+  "textAlign": "center",
+  "glyphsProbed": 11,
+  "missing": [],
+  "exportInkBBox": {
+   "left": 131,
+   "top": 514,
+   "right": 950,
+   "bottom": 880
+  },
+  "box": {
+   "left": 138,
+   "top": 519,
+   "width": 805,
+   "fontSizePx": 115
+  },
+  "problems": [],
+  "warns": []
+ }
+]

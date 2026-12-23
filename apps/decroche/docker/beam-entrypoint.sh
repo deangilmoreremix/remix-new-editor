@@ -77,11 +77,12 @@ php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migratio
     exit 1
 }
 
+# This image only ever serves customers' workspaces, which are built from their own business: the example company, its team and
+# its calls (DECROCHE_DEMO=1) belong to a local trial, so they are never installed here, whatever the environment says.
 if [ "${DECROCHE_DEMO:-0}" = "1" ]; then
-    php bin/console app:install --demo --language="${DECROCHE_LANGUAGE:-en}" --no-interaction
-else
-    php bin/console app:install --no-interaction
+    echo "DECROCHE_DEMO is ignored on the hosted image: no example data is installed" >&2
 fi
+php bin/console app:install --no-interaction
 
 php bin/console app:prune-voices --no-interaction || true
 
