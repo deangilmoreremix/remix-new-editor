@@ -1,0 +1,47 @@
+{
+ "cpu_delta_s": {
+  "backend": 2.41,
+  "frontend": 0.27,
+  "broker": 0.03
+ },
+ "cpu_percent_of_one_core": {
+  "backend": 0.4,
+  "frontend": 0.04,
+  "broker": 0.0
+ },
+ "pg_delta": {
+  "xact_commit": 20,
+  "xact_rollback": 0,
+  "tup_returned": 26700,
+  "tup_fetched": 140,
+  "tup_inserted": 0,
+  "tup_updated": 0,
+  "tup_deleted": 0,
+  "blks_read": 0,
+  "blks_hit": 1490
+ },
+ "redis_monitor": {
+  "total": 354,
+  "by_command": {
+   "ZRANGEBYSCORE": 121,
+   "BRPOPLPUSH": 121,
+   "SET": 70,
+   "SCAN": 10,
+   "EVAL": 10,
+   "GET": 10,
+   "DEL": 10,
+   "INFO": 2
+  },
+  "top_command_key": {
+   "ZRANGEBYSCORE rag:index:delayed": 121,
+   "BRPOPLPUSH rag:index:queue": 121,
+   "SET rag:index:worker:<n>": 60,
+   "SET rag:index:processing:recovery": 10,
+   "SCAN 0": 10,
+   "EVAL if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) else return 0 end": 10,
+   "GET rag:index:processing:recovery": 10,
+   "DEL rag:index:processing:recovery": 10,
+   "INFO stats": 2
+  }
+ }
+}

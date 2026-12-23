@@ -2704,6 +2704,83 @@
           "docs/postmill/evidence/feature-parity/data/mcp-patched.json"
         ]
       }
+    },
+    {
+      "id": "PM-SV-feature-parity-v2",
+      "title": "Feature, function and agent-logic parity of the full patched and branded Postmill v2.0.0 service against pristine upstream v2.0.0: runtime extraction, live HTTP/MCP probe, vitest on both trees, combined-service smoke, idle measurement",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "integration-tested",
+        "verifiedWith": "built backend and frontend of two trees (pristine upstream v2.0.0 28dbf3bc, and patched = patches 0001 to 0012 + brand, the complete set as one service for the first time) run on a local PostgreSQL 16 (migrations 0001-0003 for patched) and Redis with Node 24: runtime extraction of 754/757 router entries (727 unique routes, 0 removed, 3 added), 193/149 provider registrations, 76/29/22 Inngest functions, the supervisor and 4 specialists with 6 request contexts, 37 tool definitions and policy table, live HTTP probe of 679 routes, live /mcp (42 tools) and /media-mcp (66 tools) with 20 tool calls plus write calls, hook with the B2a mock module (39 tools), vitest on both trees (22248 vs 22594 tests, 0 pass/fail divergences, 2 shared failures caused by FRONTEND_URL, 203/203 with it unset), combined-service smoke (SSO, approval gate, calendar share and native login 404, public API key, Bluesky now stays QUEUE) and a 10 minute idle measurement on both trees. MOCKS: the agent-tools hook was exercised only with a stub module. SIMULATED: SSO host apps and TLS edge (real postmill-session handler, no Clerk), auth (JWT fixture, local API key rows). No live Bluesky, Inngest, Clerk, MuAPI, LLM or Stripe; nothing deployed; no browser parity (UI slice) and not run on Beam",
+        "note": "Result: no UNEXPECTED difference. Intended differences only: 44 social providers unregistered, 47 workflows removed by 0001 and 7 by scale-to-zero, calendar-share and native login 404 under their switches, 3 /smartvideo routes, integrationSchema text, Bluesky connect form. Findings: SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS is a constant not an env var; shipped openapi.yml misses the 3 /smartvideo operations; MCP serverInfo still Postmill MCP; idle service shows 0.4 percent CPU, no outbound dials, no DB writes, but RAG worker Redis polling (about 35 commands per minute), same as upstream. Overpromise and the Not verified section are in FEATURE_PARITY_REPORT_V2.md",
+        "targets": [
+          {
+            "file": "services/postmill/apply-patches.sh"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/FEATURE_PARITY_REPORT_V2.md",
+          "docs/postmill/evidence/feature-parity-v2/README.md",
+          "docs/postmill/evidence/feature-parity-v2/data/rollup.json",
+          "docs/postmill/evidence/feature-parity-v2/data/tests-comparison.json",
+          "docs/postmill/evidence/feature-parity-v2/data/diff-unset.json",
+          "docs/postmill/evidence/feature-parity-v2/data/diff-deploy.json",
+          "docs/postmill/evidence/feature-parity-v2/data/cmp-probe-deploy.json",
+          "docs/postmill/evidence/feature-parity-v2/data/idle-patched.json",
+          "docs/postmill/evidence/feature-parity-v2/data/idle-upstream.json"
+        ]
+      },
+      "remix": {
+        "status": "integration-tested",
+        "verifiedWith": "built backend and frontend of two trees (pristine upstream v2.0.0 28dbf3bc, and patched = patches 0001 to 0012 + brand, the complete set as one service for the first time) run on a local PostgreSQL 16 (migrations 0001-0003 for patched) and Redis with Node 24: runtime extraction of 754/757 router entries (727 unique routes, 0 removed, 3 added), 193/149 provider registrations, 76/29/22 Inngest functions, the supervisor and 4 specialists with 6 request contexts, 37 tool definitions and policy table, live HTTP probe of 679 routes, live /mcp (42 tools) and /media-mcp (66 tools) with 20 tool calls plus write calls, hook with the B2a mock module (39 tools), vitest on both trees (22248 vs 22594 tests, 0 pass/fail divergences, 2 shared failures caused by FRONTEND_URL, 203/203 with it unset), combined-service smoke (SSO, approval gate, calendar share and native login 404, public API key, Bluesky now stays QUEUE) and a 10 minute idle measurement on both trees. MOCKS: the agent-tools hook was exercised only with a stub module. SIMULATED: SSO host apps and TLS edge (real postmill-session handler, no Clerk), auth (JWT fixture, local API key rows). No live Bluesky, Inngest, Clerk, MuAPI, LLM or Stripe; nothing deployed; no browser parity (UI slice) and not run on Beam",
+        "note": "Host scope: same evidence in both repositories (backend only). See shared.",
+        "targets": [
+          {
+            "file": "services/postmill/apply-patches.sh"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/FEATURE_PARITY_REPORT_V2.md",
+          "docs/postmill/evidence/feature-parity-v2/README.md",
+          "docs/postmill/evidence/feature-parity-v2/data/rollup.json",
+          "docs/postmill/evidence/feature-parity-v2/data/tests-comparison.json",
+          "docs/postmill/evidence/feature-parity-v2/data/diff-unset.json",
+          "docs/postmill/evidence/feature-parity-v2/data/diff-deploy.json",
+          "docs/postmill/evidence/feature-parity-v2/data/cmp-probe-deploy.json",
+          "docs/postmill/evidence/feature-parity-v2/data/idle-patched.json",
+          "docs/postmill/evidence/feature-parity-v2/data/idle-upstream.json"
+        ]
+      },
+      "ohb": {
+        "status": "integration-tested",
+        "verifiedWith": "built backend and frontend of two trees (pristine upstream v2.0.0 28dbf3bc, and patched = patches 0001 to 0012 + brand, the complete set as one service for the first time) run on a local PostgreSQL 16 (migrations 0001-0003 for patched) and Redis with Node 24: runtime extraction of 754/757 router entries (727 unique routes, 0 removed, 3 added), 193/149 provider registrations, 76/29/22 Inngest functions, the supervisor and 4 specialists with 6 request contexts, 37 tool definitions and policy table, live HTTP probe of 679 routes, live /mcp (42 tools) and /media-mcp (66 tools) with 20 tool calls plus write calls, hook with the B2a mock module (39 tools), vitest on both trees (22248 vs 22594 tests, 0 pass/fail divergences, 2 shared failures caused by FRONTEND_URL, 203/203 with it unset), combined-service smoke (SSO, approval gate, calendar share and native login 404, public API key, Bluesky now stays QUEUE) and a 10 minute idle measurement on both trees. MOCKS: the agent-tools hook was exercised only with a stub module. SIMULATED: SSO host apps and TLS edge (real postmill-session handler, no Clerk), auth (JWT fixture, local API key rows). No live Bluesky, Inngest, Clerk, MuAPI, LLM or Stripe; nothing deployed; no browser parity (UI slice) and not run on Beam",
+        "note": "Host scope: same evidence in both repositories (backend only). See shared.",
+        "targets": [
+          {
+            "file": "services/postmill/apply-patches.sh"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/FEATURE_PARITY_REPORT_V2.md",
+          "docs/postmill/evidence/feature-parity-v2/README.md",
+          "docs/postmill/evidence/feature-parity-v2/data/rollup.json",
+          "docs/postmill/evidence/feature-parity-v2/data/tests-comparison.json",
+          "docs/postmill/evidence/feature-parity-v2/data/diff-unset.json",
+          "docs/postmill/evidence/feature-parity-v2/data/diff-deploy.json",
+          "docs/postmill/evidence/feature-parity-v2/data/cmp-probe-deploy.json",
+          "docs/postmill/evidence/feature-parity-v2/data/idle-patched.json",
+          "docs/postmill/evidence/feature-parity-v2/data/idle-upstream.json"
+        ]
+      }
     }
   ]
 }

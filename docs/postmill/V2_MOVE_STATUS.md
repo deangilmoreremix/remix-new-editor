@@ -153,3 +153,12 @@ Patch `services/postmill/patches/0006-smartvideo-seamless-login.patch` (`git mv`
 - **Defect found at integration and fixed:** the sign-in screen of patch 0006 uses five `smartvideo_sso_*` strings that had no English catalog entry, so upstream's `i18n-guard.spec.ts` failed on the combined tree. New `0012-smartvideo-sso-i18n.patch` adds them to all 16 catalogs. Re-run on the fully patched, branded tree: `i18n-guard.spec.ts` and `languages.sync.spec.ts`, 15 of 15 pass.
 - **Still not done:** the full set has not been built and run as one service (each slice was built with the patches it needed), UI parity and feature parity against v2.0.0 are not re-run (slice 4), nothing is deployed, and the open items listed in the B2b, B3a and B3b sections stand.
 
+
+## Slice 4a: feature, function and agent-logic parity on v2.0.0 (full patched service)
+
+- **First run of the complete set as one service.** Patches 0001 to 0012 + brand applied to a copy of pristine v2.0.0; both trees built (nest build, next build) and run on local Postgres 16 and Redis. Report: [FEATURE_PARITY_REPORT_V2.md](FEATURE_PARITY_REPORT_V2.md); evidence `evidence/feature-parity-v2/`; tracker entry `PM-SV-feature-parity-v2` (integration-tested).
+- **Result: no UNEXPECTED difference.** Agent graph, 37 tools, policy table, `/mcp` (42) and `/media-mcp` (66) identical apart from the `integrationSchema` provider text; routes 727 unique, 0 removed, 3 added; Inngest 76 / 29 / 22; providers 193 / 149 (social 45 / 1); live probe 679 routes (status and shape differences all on the allow-list); vitest 22,248 vs 22,594 tests, 0 pass/fail divergences (2 shared failures are `FRONTEND_URL`-dependent, 203/203 with it unset).
+- **Combined-service smoke passes:** SSO arrival to dashboard, approval gate refuses, calendar share and native login 404, public API key works, Bluesky "now" stays QUEUE.
+- **Idle (10 min):** 0.4 percent of one core, 0 outbound connects, 0 database writes, but about 35 Redis commands per minute from the RAG worker (same on upstream). Not tested on Beam.
+- **Findings (not fixed):** `SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS` is a constant, not an env var; shipped `openapi.yml` still lacks the 3 `/smartvideo` operations; MCP `serverInfo` still "Postmill MCP"; `/public/v1/integrations` lists integrations of unregistered providers.
+- **Still not done:** UI parity and frontend vitest on v2.0.0 (next slice, built frontends are left under the scratch `v2parity/` with `START.md`), live Bluesky / Clerk / Inngest, Beam.

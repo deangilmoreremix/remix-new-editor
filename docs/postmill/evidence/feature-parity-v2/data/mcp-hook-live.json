@@ -1,0 +1,140 @@
+{
+ "privileged": {
+  "toolCount": 44,
+  "hookToolsListed": [
+   "svMockRead",
+   "svMockWrite"
+  ],
+  "annotations": {
+   "svMockRead": {
+    "readOnlyHint": true
+   },
+   "svMockWrite": null
+  },
+  "callRead": {
+   "http": 200,
+   "isError": false,
+   "text": "{\"ok\":true,\"org\":\"9f1c0a54-0000-4000-8000-0000000000a1\"}"
+  },
+  "callWrite": {
+   "http": 200,
+   "isError": false,
+   "text": "{\"saved\":\"hello\",\"org\":\"9f1c0a54-0000-4000-8000-0000000000a1\"}"
+  },
+  "allNames": [
+   "analyticsOverview",
+   "analyticsPost",
+   "approveDraft",
+   "ask_analytics",
+   "ask_content",
+   "ask_media",
+   "ask_ops",
+   "ask_postmill",
+   "bestTime",
+   "brandMemoryReindex",
+   "brandMemorySearch",
+   "brandProfile",
+   "campaignCreate",
+   "campaignDashboard",
+   "campaignTag",
+   "campaignUpdate",
+   "commentReply",
+   "commentsInbox",
+   "deletePost",
+   "designerDesign",
+   "filesSearch",
+   "generateImageTool",
+   "generatePostContent",
+   "generateVideoTool",
+   "getPost",
+   "integrationList",
+   "integrationSchedulePostTool",
+   "integrationSchema",
+   "listMediaModels",
+   "listMediaProviders",
+   "listPosts",
+   "mediaJobStatus",
+   "mediaStudioGenerate",
+   "ragSearch",
+   "recommendations",
+   "reschedulePost",
+   "runContentPipeline",
+   "runGenerator",
+   "stockSearch",
+   "svMockRead",
+   "svMockWrite",
+   "triggerTool",
+   "uploadFromUrlTool",
+   "watchlist"
+  ]
+ },
+ "readOnly": {
+  "toolCount": 44,
+  "hookToolsListed": [
+   "svMockRead",
+   "svMockWrite"
+  ],
+  "annotations": {
+   "svMockRead": {
+    "readOnlyHint": true
+   },
+   "svMockWrite": null
+  },
+  "callRead": {
+   "http": 200,
+   "isError": false,
+   "text": "{\"ok\":true,\"org\":\"9f1c0a54-0000-4000-8000-0000000000a1\"}"
+  },
+  "callWrite": {
+   "http": 200,
+   "isError": true,
+   "text": "{\"message\":\"Write access denied: mcp:posts:write scope required\",\"domain\":\"TOOL\",\"category\":\"USER\",\"code\":\"TOOL_EXECUTION_FAILED\",\"details\":{\"errorMessage\":\"Error: Write access denied: mcp:posts:write"
+  },
+  "allNames": [
+   "analyticsOverview",
+   "analyticsPost",
+   "approveDraft",
+   "ask_analytics",
+   "ask_content",
+   "ask_media",
+   "ask_ops",
+   "ask_postmill",
+   "bestTime",
+   "brandMemoryReindex",
+   "brandMemorySearch",
+   "brandProfile",
+   "campaignCreate",
+   "campaignDashboard",
+   "campaignTag",
+   "campaignUpdate",
+   "commentReply",
+   "commentsInbox",
+   "deletePost",
+   "designerDesign",
+   "filesSearch",
+   "generateImageTool",
+   "generatePostContent",
+   "generateVideoTool",
+   "getPost",
+   "integrationList",
+   "integrationSchedulePostTool",
+   "integrationSchema",
+   "listMediaModels",
+   "listMediaProviders",
+   "listPosts",
+   "mediaJobStatus",
+   "mediaStudioGenerate",
+   "ragSearch",
+   "recommendations",
+   "reschedulePost",
+   "runContentPipeline",
+   "runGenerator",
+   "stockSearch",
+   "svMockRead",
+   "svMockWrite",
+   "triggerTool",
+   "uploadFromUrlTool",
+   "watchlist"
+  ]
+ }
+}

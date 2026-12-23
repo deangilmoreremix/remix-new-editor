@@ -1,0 +1,356 @@
+{
+ "count": 37,
+ "policies": {
+  "integrationList": {
+   "access": "read",
+   "permissions": [
+    {
+     "anyOf": [
+      {
+       "resource": "channels",
+       "action": "read"
+      },
+      {
+       "resource": "posts",
+       "action": "create"
+      }
+     ]
+    }
+   ]
+  },
+  "integrationSchema": {
+   "access": "read",
+   "permissions": [
+    {
+     "anyOf": [
+      {
+       "resource": "channels",
+       "action": "read"
+      },
+      {
+       "resource": "posts",
+       "action": "create"
+      }
+     ]
+    }
+   ]
+  },
+  "triggerTool": {
+   "access": "read",
+   "permissions": [
+    {
+     "resource": "channels",
+     "action": "update"
+    }
+   ]
+  },
+  "integrationSchedulePostTool": {
+   "access": "write",
+   "permissions": [
+    {
+     "resource": "posts",
+     "action": "create"
+    }
+   ]
+  },
+  "generateVideoTool": {
+   "access": "write",
+   "permissions": [
+    {
+     "resource": "media",
+     "action": "create"
+    }
+   ]
+  },
+  "generateImageTool": {
+   "access": "write",
+   "permissions": [
+    {
+     "resource": "media",
+     "action": "create"
+    }
+   ]
+  },
+  "uploadFromUrlTool": {
+   "access": "write",
+   "permissions": [
+    {
+     "resource": "media",
+     "action": "create"
+    }
+   ]
+  },
+  "designerDesign": {
+   "access": "write",
+   "permissions": {
+    "fn": "(input) => input?.designId ? [{ resource: 'media', action: 'update' }] : [{ resource: 'media', action: 'create' }]"
+   }
+  },
+  "analyticsOverview": {
+   "access": "read",
+   "permissions": [
+    {
+     "resource": "analytics",
+     "action": "read"
+    }
+   ]
+  },
+  "bestTime": {
+   "access": "read",
+   "permissions": [
+    {
+     "resource": "analytics",
+     "action": "read"
+    }
+   ]
+  },
+  "recommendations": {
+   "access": "read",
+   "permissions": [
+    {
+     "resource": "analytics",
+     "action": "read"
+    }
+   ]
+  },
+  "analyticsPost": {
+   "access": "read",
+   "permissions": [
+    {
+     "resource": "analytics",
+     "action": "read"
+    }
+   ]
+  },
+  "watchlist": {
+   "access": "read",
+   "permissions": [
+    {
+     "resource": "analytics",
+     "action": "read"
+    }
+   ]
+  },
+  "listMediaProviders": {
+   "access": "read",
+   "permissions": [
+    {
+     "resource": "media",
+     "action": "read"
+    }
+   ]
+  },
+  "listMediaModels": {
+   "access": "read",
+   "permissions": [
+    {
+     "resource": "media",
+     "action": "read"
+    }
+   ]
+  },
+  "mediaStudioGenerate": {
+   "access": "write",
+   "permissions": [
+    {
+     "resource": "media",
+     "action": "create"
+    }
+   ]
+  },
+  "mediaJobStatus": {
+   "access": "read",
+   "permissions": [
+    {
+     "resource": "media",
+     "action": "read"
+    }
+   ]
+  },
+  "campaignCreate": {
+   "access": "write",
+   "permissions": [
+    {
+     "resource": "posts",
+     "action": "create"
+    }
+   ]
+  },
+  "campaignUpdate": {
+   "access": "write",
+   "permissions": [
+    {
+     "resource": "posts",
+     "action": "update"
+    }
+   ]
+  },
+  "campaignDashboard": {
+   "access": "read",
+   "permissions": [
+    {
+     "resource": "posts",
+     "action": "read"
+    }
+   ]
+  },
+  "campaignTag": {
+   "access": "write",
+   "permissions": [
+    {
+     "resource": "posts",
+     "action": "update"
+    }
+   ]
+  },
+  "commentsInbox": {
+   "access": "read",
+   "permissions": [
+    {
+     "resource": "comments",
+     "action": "read"
+    }
+   ]
+  },
+  "commentReply": {
+   "access": "write",
+   "permissions": [
+    {
+     "resource": "comments",
+     "action": "create"
+    }
+   ]
+  },
+  "generatePostContent": {
+   "access": "read",
+   "permissions": [
+    {
+     "resource": "posts",
+     "action": "create"
+    }
+   ]
+  },
+  "runGenerator": {
+   "access": {
+    "fn": "(input) => (input?.isPicture ? 'write' : 'read')"
+   },
+   "permissions": {
+    "fn": "(input) => input?.isPicture ? [ { resource: 'posts', action: 'create' }, { resource: 'media', action: 'create' }, ] : [{ resource: 'posts', action: 'create' }]"
+   }
+  },
+  "runContentPipeline": {
+   "access": "read",
+   "permissions": [
+    {
+     "resource": "posts",
+     "action": "create"
+    }
+   ]
+  },
+  "ragSearch": {
+   "access": "read",
+   "permissions": [
+    {
+     "resource": "brands",
+     "action": "read"
+    }
+   ]
+  },
+  "brandMemorySearch": {
+   "access": "read",
+   "permissions": [
+    {
+     "resource": "brands",
+     "action": "read"
+    }
+   ]
+  },
+  "brandProfile": {
+   "access": "read",
+   "permissions": [
+    {
+     "resource": "brands",
+     "action": "read"
+    }
+   ]
+  },
+  "brandMemoryReindex": {
+   "access": "write",
+   "permissions": [
+    {
+     "resource": "brands",
+     "action": "update"
+    }
+   ]
+  },
+  "listPosts": {
+   "access": "read",
+   "permissions": [
+    {
+     "resource": "posts",
+     "action": "read"
+    }
+   ]
+  },
+  "getPost": {
+   "access": "read",
+   "permissions": [
+    {
+     "resource": "posts",
+     "action": "read"
+    }
+   ]
+  },
+  "reschedulePost": {
+   "access": "write",
+   "permissions": [
+    {
+     "resource": "posts",
+     "action": "update"
+    }
+   ]
+  },
+  "deletePost": {
+   "access": "write",
+   "permissions": [
+    {
+     "resource": "posts",
+     "action": "delete"
+    }
+   ]
+  },
+  "approveDraft": {
+   "access": "write",
+   "permissions": [
+    {
+     "resource": "posts",
+     "action": "update"
+    }
+   ]
+  },
+  "filesSearch": {
+   "access": "read",
+   "permissions": [
+    {
+     "resource": "media",
+     "action": "read"
+    }
+   ]
+  },
+  "stockSearch": {
+   "access": "read",
+   "permissions": [
+    {
+     "resource": "media",
+     "action": "read"
+    }
+   ]
+  }
+ },
+ "knownResources": null,
+ "externalNames": null,
+ "exports": [
+  "TOOL_PERMISSIONS",
+  "resolveToolPolicy"
+ ]
+}
