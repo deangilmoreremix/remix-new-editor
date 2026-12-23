@@ -14,6 +14,7 @@
  */
 
 import React from 'react'
+import { useWebExportCompat } from '../webExportCompat/compat'
 import { RotatingCarousel } from '../../_upstream/rve-rotating-carousel/RotatingCarousel'
 import { darkenColor, slotText, slotValue, type DesignAdapterProps } from '../shared'
 import { RveDesignStage, withAlpha } from '../rveSharedDesign'
@@ -31,6 +32,7 @@ import {
 const CARD_SCALE = 2
 
 export const RveRotatingCarouselDesign: React.FC<DesignAdapterProps> = (props) => {
+  const exportCompat = useWebExportCompat()
   const k = canvasScale(props)
   const f = CARD_SCALE * k
   const cardWidth = Math.round(180 * f)
@@ -60,6 +62,7 @@ export const RveRotatingCarouselDesign: React.FC<DesignAdapterProps> = (props) =
   return (
     <RveDesignStage designId="rve-rotating-carousel" props={props}>
       <RotatingCarousel
+        paintBackToFront={exportCompat}
         cards={cards}
         background={sceneBackground(props)}
         title={title}

@@ -1,0 +1,326 @@
+[
+ {
+  "id": "916-none",
+  "aspect": "9:16",
+  "scale": 1.125,
+  "lines": 6,
+  "fontPx": 172.8,
+  "overlaps": 0,
+  "blockers": 0,
+  "unionExportPx": {
+   "left": 74.7,
+   "top": 585.6,
+   "right": 1056.7,
+   "bottom": 1881.6
+  },
+  "inkBbox": [
+   150,
+   406,
+   926,
+   1838
+  ],
+  "yellowExport": null,
+  "yellowDom": [
+   234.3,
+   801.6,
+   886.4,
+   1017.6
+  ]
+ },
+ {
+  "id": "916-ml3",
+  "aspect": "9:16",
+  "scale": 1.125,
+  "lines": 3,
+  "fontPx": 99.16,
+  "overlaps": 0,
+  "blockers": 0,
+  "unionExportPx": {
+   "left": 83.9,
+   "top": 1388.5,
+   "right": 996.1,
+   "bottom": 1760.3
+  },
+  "inkBbox": [
+   87,
+   1409,
+   991,
+   1754
+  ],
+  "yellowExport": null,
+  "yellowDom": [
+   415.7,
+   1388.5,
+   789.9,
+   1512.4
+  ]
+ },
+ {
+  "id": "916-ml2",
+  "aspect": "9:16",
+  "scale": 1.125,
+  "lines": 2,
+  "fontPx": 69.67,
+  "overlaps": 0,
+  "blockers": 0,
+  "unionExportPx": {
+   "left": 83.9,
+   "top": 1487.3,
+   "right": 996,
+   "bottom": 1661.5
+  },
+  "inkBbox": [
+   86,
+   1501,
+   992,
+   1657
+  ],
+  "yellowExport": null,
+  "yellowDom": [
+   317,
+   1487.3,
+   579.9,
+   1574.4
+  ]
+ },
+ {
+  "id": "916-ml1",
+  "aspect": "9:16",
+  "scale": 1.125,
+  "lines": 2,
+  "fontPx": 57.6,
+  "overlaps": 0,
+  "blockers": 0,
+  "unionExportPx": {
+   "left": 109.9,
+   "top": 1502.4,
+   "right": 970.1,
+   "bottom": 1646.4
+  },
+  "inkBbox": [
+   112,
+   1515,
+   968,
+   1643
+  ],
+  "yellowExport": null,
+  "yellowDom": [
+   302.7,
+   1502.4,
+   520,
+   1574.4
+  ]
+ },
+ {
+  "id": "169-none",
+  "aspect": "16:9",
+  "scale": 2,
+  "lines": 4,
+  "fontPx": 97.2,
+  "overlaps": 0,
+  "blockers": 0,
+  "unionExportPx": {
+   "left": 190.9,
+   "top": 572.4,
+   "right": 1729.1,
+   "bottom": 1058.4
+  },
+  "inkBbox": [
+   196,
+   593,
+   1726,
+   1034
+  ],
+  "yellowExport": null
+ },
+ {
+  "id": "169-ml2",
+  "aspect": "16:9",
+  "scale": 2,
+  "lines": 2,
+  "fontPx": 65.46,
+  "overlaps": 0,
+  "blockers": 0,
+  "unionExportPx": {
+   "left": 149.1,
+   "top": 803.8,
+   "right": 1770.9,
+   "bottom": 967.4
+  },
+  "inkBbox": [
+   153,
+   817,
+   1767,
+   964
+  ],
+  "yellowExport": null
+ },
+ {
+  "id": "916-clear-before",
+  "aspect": "9:16",
+  "scale": 1.125,
+  "lines": 3,
+  "fontPx": 99.16,
+  "overlaps": 11,
+  "blockers": 1,
+  "unionExportPx": {
+   "left": 83.9,
+   "top": 1388.5,
+   "right": 996.1,
+   "bottom": 1760.3
+  },
+  "inkBbox": null,
+  "yellowExport": [
+   421,
+   1409,
+   784,
+   1507
+  ],
+  "yellowDom": [
+   415.7,
+   1388.5,
+   789.9,
+   1512.4
+  ]
+ },
+ {
+  "id": "916-clear-after",
+  "aspect": "9:16",
+  "scale": 1.125,
+  "lines": 3,
+  "fontPx": 99.16,
+  "overlaps": 0,
+  "blockers": 1,
+  "unionExportPx": {
+   "left": 83.9,
+   "top": 1064,
+   "right": 996.1,
+   "bottom": 1435.8
+  },
+  "inkBbox": null,
+  "yellowExport": [
+   421,
+   1085,
+   784,
+   1183
+  ],
+  "yellowDom": [
+   415.7,
+   1064,
+   789.9,
+   1187.9
+  ]
+ },
+ {
+  "id": "916-tight-before",
+  "aspect": "9:16",
+  "scale": 1.125,
+  "lines": 3,
+  "fontPx": 99.17,
+  "overlaps": 7,
+  "blockers": 2,
+  "unionExportPx": {
+   "left": 83.8,
+   "top": 774,
+   "right": 996.1,
+   "bottom": 1145.9
+  },
+  "inkBbox": null,
+  "yellowExport": [
+   421,
+   795,
+   784,
+   893
+  ],
+  "yellowDom": [
+   415.7,
+   774,
+   789.9,
+   898
+  ]
+ },
+ {
+  "id": "916-tight-after",
+  "aspect": "9:16",
+  "scale": 1.125,
+  "lines": 3,
+  "fontPx": 99.17,
+  "overlaps": 0,
+  "blockers": 2,
+  "unionExportPx": {
+   "left": 83.8,
+   "top": 217.3,
+   "right": 996.1,
+   "bottom": 589.1
+  },
+  "inkBbox": null,
+  "yellowExport": [
+   421,
+   238,
+   784,
+   336
+  ],
+  "yellowDom": [
+   415.7,
+   217.3,
+   789.9,
+   341.2
+  ]
+ },
+ {
+  "id": "916-shrink-before",
+  "aspect": "9:16",
+  "scale": 1.125,
+  "lines": 4,
+  "fontPx": 128.14,
+  "overlaps": 8,
+  "blockers": 3,
+  "unionExportPx": {
+   "left": 83.8,
+   "top": 639.6,
+   "right": 996.1,
+   "bottom": 1280.3
+  },
+  "inkBbox": null,
+  "yellowExport": [
+   520,
+   667,
+   989,
+   794
+  ],
+  "yellowDom": [
+   512.6,
+   639.6,
+   996.1,
+   799.8
+  ]
+ },
+ {
+  "id": "916-shrink-after",
+  "aspect": "9:16",
+  "scale": 1.125,
+  "lines": 3,
+  "fontPx": 87.552,
+  "overlaps": 0,
+  "blockers": 3,
+  "unionExportPx": {
+   "left": 81.8,
+   "top": 569.3,
+   "right": 998.2,
+   "bottom": 897.6
+  },
+  "inkBbox": null,
+  "yellowExport": [
+   435,
+   588,
+   756,
+   674
+  ],
+  "yellowDom": [
+   430.3,
+   569.3,
+   760.6,
+   678.7
+  ]
+ }
+]

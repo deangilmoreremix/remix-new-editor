@@ -59,10 +59,17 @@ describe('withAccessibility', () => {
 })
 
 describe('fixForIssue', () => {
-  it('recolours low-contrast text to the readable colour', () => {
+  it('never recolours text from the worst-case check: it raises the soft band instead (dark footage would lose dark text)', () => {
     const s = withDim(0)
     const issue = checkAccessibility(s).find((i) => i.code === 'text-contrast-bright')!
-    expect(fixForIssue(issue, s)?.patch.color).toBe('#000000')
+    const fix = fixForIssue(issue, s)
+    expect(fix?.patch.color).toBeUndefined()
+    expect(fix?.patch.scrimStrength).toBe(0.6)
+    // already at the strongest adaptive level: nothing more to offer, and dark text never gets a band
+    const done = withDim(0, {}, [createLayer('headline', { text: 'Hello there', scrimStrength: 0.6 })])
+    expect(fixForIssue(issue, done)).toBeNull()
+    const dark = withDim(0, {}, [createLayer('headline', { text: 'Hello there', color: '#111111' })])
+    expect(fixForIssue({ ...issue, layerId: dark.layers[0].id }, dark)).toBeNull()
   })
   it('extends the visible time for fast text', () => {
     const layer = createLayer('headline', { text: 'one two three four five six seven eight nine ten', startFrame: 0, endFrame: 30 })

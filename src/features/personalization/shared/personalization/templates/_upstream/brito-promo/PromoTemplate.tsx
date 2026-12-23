@@ -29,6 +29,9 @@
 //    FeatureScene props gained that one optional field, threaded through. The
 //    schema and default props are unchanged; the adapter always passes
 //    `screenshots`.
+// D5 (slice designs4, edited copy, hash re-pinned on purpose): on narrow frames (width / height < 1.2: 9:16, 4:5, 1:1) the feature scene
+//    stacks its callout above the screenshot, and the hook and CTA type is smaller and wraps. On wider frames (16:9, 4:3, 21:9) every value
+//    is the upstream's.
 // ---------------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2026 Alejandro Brito
 // SPDX-License-Identifier: MIT
@@ -117,7 +120,8 @@ const HookScene: React.FC<{ productName: string; tagline: string; accent: string
   accent,
 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
+  const narrow = width / height < 1.2;
   const enter = spring({ frame, fps, config: SNAPPY });
   const y = interpolate(enter, [0, 1], [40, 0]);
 
@@ -129,15 +133,15 @@ const HookScene: React.FC<{ productName: string; tagline: string; accent: string
         alignItems: "center",
       }}
     >
-      <div style={{ textAlign: "center", opacity: enter, transform: `translateY(${y}px)` }}>
+      <div style={{ textAlign: "center", opacity: enter, transform: `translateY(${y}px)`, ...(narrow ? { padding: "0 60px" } : {}) }}>
         <div style={{ ...eyebrow, color: accent, marginBottom: 24 }}>Introducing</div>
         <div
           style={{
             fontFamily: INTER,
             fontWeight: 800,
-            fontSize: 170,
+            fontSize: narrow ? 120 : 170,
             color: palette.ink,
-            lineHeight: 1,
+            lineHeight: narrow ? 1.05 : 1,
           }}
         >
           {productName}
@@ -146,7 +150,7 @@ const HookScene: React.FC<{ productName: string; tagline: string; accent: string
           style={{
             fontFamily: INTER,
             fontWeight: 500,
-            fontSize: 52,
+            fontSize: narrow ? 44 : 52,
             color: palette.zinc500,
             marginTop: 24,
           }}
@@ -177,7 +181,8 @@ const FeatureScene: React.FC<{
   screenshotPlaceholder?: React.ReactNode;
 }> = ({ index, title, description, screenshot, accent, screenshotPlaceholder }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
+  const narrow = width / height < 1.2;
 
   // Callout slides in from the left.
   const enter = spring({ frame, fps, config: SNAPPY });
@@ -189,16 +194,17 @@ const FeatureScene: React.FC<{
   const drift = interpolate(pan, [0, 1], [-18, 18]);
 
   return (
-    <AbsoluteFill style={{ backgroundColor: palette.zinc50, flexDirection: "row" }}>
+    <AbsoluteFill style={{ backgroundColor: palette.zinc50, flexDirection: narrow ? "column" : "row" }}>
       {/* Callout column */}
       <div
         style={{
-          width: "42%",
-          height: "100%",
+          width: narrow ? "100%" : "42%",
+          height: narrow ? "46%" : "100%",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "center",
-          padding: "0 90px",
+          justifyContent: narrow ? "flex-end" : "center",
+          padding: narrow ? "0 80px 40px" : "0 90px",
+          boxSizing: "border-box",
           opacity: enter,
           transform: `translateX(${calloutX}px)`,
         }}
@@ -240,6 +246,7 @@ const FeatureScene: React.FC<{
             color: palette.zinc500,
             marginTop: 24,
             lineHeight: 1.35,
+            ...(narrow ? { overflowWrap: "anywhere" as const } : {}),
           }}
         >
           {description}
@@ -250,17 +257,18 @@ const FeatureScene: React.FC<{
       <div
         style={{
           flex: 1,
-          height: "100%",
+          height: narrow ? undefined : "100%",
           display: "flex",
-          alignItems: "center",
+          alignItems: narrow ? "flex-start" : "center",
           justifyContent: "center",
-          paddingRight: 90,
+          paddingRight: narrow ? 0 : 90,
+          ...(narrow ? { width: "100%", minHeight: 0 } : {}),
         }}
       >
         <div
           style={{
-            width: "100%",
-            height: "72%",
+            width: narrow ? "84%" : "100%",
+            height: narrow ? "86%" : "72%",
             borderRadius: 24,
             overflow: "hidden",
             boxShadow: `0 40px 90px ${withAlpha(palette.ink, 0.18)}`,
@@ -300,7 +308,8 @@ const CtaScene: React.FC<{ productName: string; cta: string; accent: string }> =
   accent,
 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
+  const narrow = width / height < 1.2;
   const enter = spring({ frame, fps, config: SNAPPY });
   const scale = interpolate(enter, [0, 1], [0.9, 1]);
 
@@ -312,12 +321,12 @@ const CtaScene: React.FC<{ productName: string; cta: string; accent: string }> =
         alignItems: "center",
       }}
     >
-      <div style={{ textAlign: "center", opacity: enter, transform: `scale(${scale})` }}>
+      <div style={{ textAlign: "center", opacity: enter, transform: `scale(${scale})`, ...(narrow ? { padding: "0 60px" } : {}) }}>
         <div
           style={{
             fontFamily: INTER,
             fontWeight: 800,
-            fontSize: 120,
+            fontSize: narrow ? 92 : 120,
             color: palette.white,
           }}
         >
@@ -327,13 +336,13 @@ const CtaScene: React.FC<{ productName: string; cta: string; accent: string }> =
           style={{
             display: "inline-block",
             marginTop: 48,
-            padding: "26px 60px",
+            padding: narrow ? "24px 48px" : "26px 60px",
             borderRadius: 999,
             backgroundColor: accent,
             color: palette.white,
             fontFamily: INTER,
             fontWeight: 700,
-            fontSize: 46,
+            fontSize: narrow ? 40 : 46,
           }}
         >
           {cta}

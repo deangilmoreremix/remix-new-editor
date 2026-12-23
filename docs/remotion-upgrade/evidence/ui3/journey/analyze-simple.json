@@ -1,0 +1,100 @@
+{
+ "streams": [
+  {
+   "codec_name": "h264",
+   "codec_type": "video",
+   "width": 1920,
+   "height": 1080,
+   "r_frame_rate": "30/1",
+   "duration": "5.000000",
+   "nb_frames": "150"
+  },
+  {
+   "codec_name": "aac",
+   "codec_type": "audio",
+   "r_frame_rate": "0/0",
+   "duration": "5.013333",
+   "nb_frames": "236"
+  }
+ ],
+ "fps": 30.0,
+ "frame_ms": 33.333333333333336,
+ "source_onsets_s": [
+  1.0,
+  2.5,
+  4.0
+ ],
+ "output_onsets_s": [
+  1.0,
+  2.5,
+  4.0
+ ],
+ "nominal_s": [
+  1.0,
+  2.5,
+  4.0
+ ],
+ "delta_vs_source_ms": [
+  -0.02,
+  0.0,
+  0.0
+ ],
+ "delta_vs_nominal_ms": [
+  0.0,
+  0.02,
+  0.02
+ ],
+ "audio_sync_within_one_frame": true,
+ "geometry": {
+  "2.0": {
+   "changed_fraction": 0.6374,
+   "Move Business name": {
+    "rect_px": [
+     40,
+     705,
+     495,
+     771
+    ],
+    "inside_frame": true,
+    "extreme_luma_px_output": 0.031,
+    "extreme_luma_px_source": 0.0
+   },
+   "Move Headline": {
+    "rect_px": [
+     135,
+     662,
+     786,
+     721
+    ],
+    "inside_frame": true,
+    "extreme_luma_px_output": 0.216,
+    "extreme_luma_px_source": 0.0
+   }
+  },
+  "3.0": {
+   "changed_fraction": 0.6363,
+   "Move Business name": {
+    "rect_px": [
+     40,
+     705,
+     495,
+     771
+    ],
+    "inside_frame": true,
+    "extreme_luma_px_output": 0.033,
+    "extreme_luma_px_source": 0.0
+   },
+   "Move Headline": {
+    "rect_px": [
+     135,
+     662,
+     786,
+     721
+    ],
+    "inside_frame": true,
+    "extreme_luma_px_output": 0.218,
+    "extreme_luma_px_source": 0.0
+   }
+  }
+ }
+}

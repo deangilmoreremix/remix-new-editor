@@ -34,7 +34,7 @@ const ICONS = {
   'smart-video-studio': '🧩', academy: '🎓', image: '🖼️', edit: '✂️', upscale: '🔍', commercial: '💼', brand: '🏷️',
   video: '🎬', cinema: '🎥', templates: '📁', 'cinema-template': '🎞️', storyboard: '📋', animate: '🌀', effects: '🎭',
   'ai-vfx': '✨', videotools: '🔧', audio: '🎵', lipsync: '👄', avatar: '👤', character: '🧑', influencer: '🌟',
-  zackd: '🧊', 'video-agent': '🤖', 'motion-director': '🎯', director: '🎬', timeline: '⏱️', workbench: '🧪',
+  zackd: '🧊', microdrama: '🎭', 'video-agent': '🤖', 'motion-director': '🎯', director: '🎬', timeline: '⏱️', workbench: '🧪',
   personalizer: '💌', outreach: '📨', smartwarmupai: '🔥', smartreports: '📊', agentsdr: '🎯', 'website-builder': '🌐', viral: '📈', 'media-hub': '⬇️',
   library: '📚', 'content-library': '🗂️',
 };

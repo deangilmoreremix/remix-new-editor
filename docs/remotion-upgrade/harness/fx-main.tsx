@@ -12,6 +12,7 @@ import { captureCompositionFrame } from '../../../src/features/personalization/s
 import { exportPersonalizedVideo } from '../../../src/features/personalization/shared/personalization/webExport'
 import type { PreviewInputProps } from '../../../src/features/personalization/shared/personalization/preview/types'
 import { PROBES } from './fx-probes'
+import { validateLottieJson } from '../../../src/features/personalization/shared/personalization/preview/lottie'
 
 const w = window as unknown as Record<string, unknown>
 const b64 = async (blob: Blob) => {
@@ -97,4 +98,5 @@ w.__fxExportVideo = async (spec: FxSpec) => {
   if (!r.ok) return { ok: false, error: r.error, reason: r.reason, ms }
   return { ok: true, ext: r.extension, ms, frames: totalDurationInFrames(props.settings), fps: props.settings.fps, w: props.settings.width, h: props.settings.height, b64: await b64(r.blob) }
 }
+w.__validateLottie = (d: unknown) => { const r = validateLottieJson(d); return r.ok ? { ok: true, meta: r.meta } : { ok: false, error: r.error } }
 w.__ready = true

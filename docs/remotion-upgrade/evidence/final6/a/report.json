@@ -1,0 +1,163 @@
+[
+ {
+  "id": "mixed-lift-char@5",
+  "base": "mixed-lift-char",
+  "frame": 5,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": "svg-stroke",
+  "svgTexts": 2,
+  "opMin": 0,
+  "opMax": 1,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": {
+   "color": "#ff0000",
+   "width": 0.06
+  },
+  "gradient": false
+ },
+ {
+  "id": "mixed-lift-char@12",
+  "base": "mixed-lift-char",
+  "frame": 12,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": "svg-stroke",
+  "svgTexts": 2,
+  "opMin": 0,
+  "opMax": 1,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": {
+   "color": "#ff0000",
+   "width": 0.06
+  },
+  "gradient": false
+ },
+ {
+  "id": "mixed-lift-char@90",
+  "base": "mixed-lift-char",
+  "frame": 90,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": "svg-stroke",
+  "svgTexts": 2,
+  "opMin": 1,
+  "opMax": 1,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": {
+   "color": "#ff0000",
+   "width": 0.06
+  },
+  "gradient": false
+ },
+ {
+  "id": "mixed-lift-line@5",
+  "base": "mixed-lift-line",
+  "frame": 5,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": "svg-stroke",
+  "svgTexts": 3,
+  "opMin": 0,
+  "opMax": 1,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": {
+   "color": "#ff0000",
+   "width": 0.06
+  },
+  "gradient": false
+ },
+ {
+  "id": "mixed-lift-line@12",
+  "base": "mixed-lift-line",
+  "frame": 12,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": "svg-stroke",
+  "svgTexts": 3,
+  "opMin": 0,
+  "opMax": 1,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": {
+   "color": "#ff0000",
+   "width": 0.06
+  },
+  "gradient": false
+ },
+ {
+  "id": "mixed-lift-line@90",
+  "base": "mixed-lift-line",
+  "frame": 90,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": "svg-stroke",
+  "svgTexts": 3,
+  "opMin": 1,
+  "opMax": 1,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": {
+   "color": "#ff0000",
+   "width": 0.06
+  },
+  "gradient": false
+ },
+ {
+  "id": "mixed-lift-word2@12",
+  "base": "mixed-lift-word2",
+  "frame": 12,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": "svg-stroke",
+  "svgTexts": 2,
+  "opMin": 0,
+  "opMax": 1,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": {
+   "color": "#ff0000",
+   "width": 0.06
+  },
+  "gradient": false
+ }
+]

@@ -21,6 +21,7 @@ import { SpotlightReveal } from '../../_upstream/rve-spotlight-reveal/SpotlightR
 import type { RemotionDesignComponentProps } from '../../types'
 import { RveDesignStage } from '../rveSharedDesign'
 import { BrandCardContent, brandPalette, fadeOut, rgbTriplet } from './batch3gShared'
+import { outsideCircleStyle, useWebExportCompat } from '../webExportCompat/compat'
 
 export const SPOTLIGHT_DURATION = 90
 const TITLE_OUT_START = 50
@@ -28,12 +29,15 @@ const TITLE_OUT_END = 70
 
 export const RveSpotlightRevealDesign: React.FC<RemotionDesignComponentProps> = (props) => {
   const palette = brandPalette(props)
+  // Export only: the web renderer does not draw a sized radial gradient, so the outside layer is a fill with a clip-path hole.
+  const exporting = useWebExportCompat()
   return (
     <RveDesignStage designId="rve-spotlight-reveal" props={props}>
       <SpotlightReveal
         backgroundColor="transparent"
         contentBackground="transparent"
         outsideColor={palette.deep}
+        outsideStyle={exporting ? ({ radiusPx, width, height }) => outsideCircleStyle({ width, height, radius: radiusPx, color: palette.deep }) : undefined}
         glowRgb={rgbTriplet(palette.accent, '139, 92, 246')}
         durationInFrames={SPOTLIGHT_DURATION}
         content={

@@ -1,0 +1,17 @@
+PASS mixed-lift-char@5: true SVG stroke (not the ring) :: svg-stroke
+PASS mixed-lift-char@5: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.194 text-region MAD=2.98 red IoU=0.822 entranceOpacity=0..1
+PASS mixed-lift-char@12: true SVG stroke (not the ring) :: svg-stroke
+PASS mixed-lift-char@12: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.362 text-region MAD=1.54 red IoU=0.871 entranceOpacity=0..1
+PASS mixed-lift-char@90: true SVG stroke (not the ring) :: svg-stroke
+PASS mixed-lift-char@90: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.478 text-region MAD=2.11 red IoU=0.919 entranceOpacity=1..1
+PASS mixed-lift-char@90: stroke 0.06em x 108px = 6.5px thick, no spikes, no holes (export) :: p95 distance 6.40px, pixels beyond r+3: 0, uncovered 0.0000
+PASS mixed-lift-line@5: true SVG stroke (not the ring) :: svg-stroke
+PASS mixed-lift-line@5: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.318 text-region MAD=4.08 red IoU=0.841 entranceOpacity=0..1
+PASS mixed-lift-line@12: true SVG stroke (not the ring) :: svg-stroke
+PASS mixed-lift-line@12: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.557 text-region MAD=3.12 red IoU=0.855 entranceOpacity=0..1
+PASS mixed-lift-line@90: true SVG stroke (not the ring) :: svg-stroke
+PASS mixed-lift-line@90: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.496 text-region MAD=2.14 red IoU=0.917 entranceOpacity=1..1
+PASS mixed-lift-line@90: stroke 0.06em x 108px = 6.5px thick, no spikes, no holes (export) :: p95 distance 6.40px, pixels beyond r+3: 0, uncovered 0.0000
+PASS mixed-lift-word2@12: true SVG stroke (not the ring) :: svg-stroke
+PASS mixed-lift-word2@12: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.229 text-region MAD=2.64 red IoU=0.876 entranceOpacity=0..1
+16/16 passed

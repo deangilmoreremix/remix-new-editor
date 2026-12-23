@@ -1,0 +1,281 @@
+{
+ "MODE": "advanced",
+ "CASE": "rtl",
+ "steps": [
+  {
+   "step": "open production modal (mount.jsx)",
+   "ok": true,
+   "ms": 2978,
+   "detail": {}
+  },
+  {
+   "step": "A0 switch to Advanced Editing",
+   "ok": true,
+   "ms": 1933,
+   "detail": {}
+  },
+  {
+   "step": "A1 Client: find-my-brand (stubbed research + asset discovery)",
+   "ok": true,
+   "ms": 5334,
+   "detail": {}
+  },
+  {
+   "step": "A2 Assets tab: discovered assets auto-assigned (approve = keep)",
+   "ok": true,
+   "ms": 1250,
+   "detail": {
+    "assigned": "4 assets assigned across 3 blocks"
+   }
+  },
+  {
+   "step": "A3 Create > Source video: upload audio-click clip",
+   "ok": true,
+   "ms": 6899,
+   "detail": {}
+  },
+  {
+   "step": "A4 Overlays: live editor appears for the uploaded clip (prompt-only source regression)",
+   "ok": true,
+   "ms": 4491,
+   "detail": {
+    "frame": {
+     "w": 617.3,
+     "h": 347.2
+    },
+    "aspect": "1920 / 1080",
+    "handles": [
+     "Move Logo",
+     "Move Business name",
+     "Move Headline"
+    ]
+   }
+  },
+  {
+   "step": "A5 Overlays: add a design (editor-add-design)",
+   "ok": true,
+   "ms": 1801,
+   "detail": {
+    "dialog": "ADD A DESIGN | UNDO | REDO | SNAP: ON | RESTORE DEFAULT LAYOUT | ADDED TO YOUR VIDEO | No animated designs yet — pick one below. Your layout and edits stay as they are. | YOUR CUTOUT PICTURES | No cutouts yet. Remove a picture's background in the Asset finder (Step 1) and it appears here, ready to place anywhere on the vide"
+   }
+  },
+  {
+   "step": "A6 pick a recommended design (add on top)",
+   "ok": true,
+   "ms": 3100,
+   "detail": {
+    "id": "design-rec-rve-picture-in-picture",
+    "added": "ADDED TO YOUR VIDEO | Picture in Picture | 0.0s – end | REMOVE | RESTORE DEFAULTS | YOUR CUTOUT PICTURES | No cutouts yet. Remove a picture's backgrou"
+   }
+  },
+  {
+   "step": "A7 manual edit: drag Headline in the live editor",
+   "ok": true,
+   "ms": 1798,
+   "detail": {
+    "dxFrac": 0,
+    "dyFrac": -0.1725,
+    "leftFrac": 0.0214,
+    "topFrac": 0.5628,
+    "topElementBefore": "Move Headline"
+   }
+  },
+  {
+   "step": "A8 layout quality (one-click fixes panel)",
+   "ok": true,
+   "ms": 1912,
+   "detail": {
+    "fixes": "ONE-CLICK FIXES | 2 TO FIX · 3 NOT CHECKED | Fix placement — No placement problems found. | FIX | Fix readability — 2 text issues (contrast, on-screen time or length) can be fixed. | FIX | Fix cropping — Not checked: follow the subject first (Step 2 or the “Follow the subject” panel). | FIX | Fix audio — Not checked: run “Check my video” in Step 2. | FIX | Optimize assets — Not checked: run “Optimize discovered assets” in Step 1. | FIX | FIX ALL SAFE ISSUES | REVIEW ALL | Show guides for | LINKEDIN (16:9) | X (TWITTER) VIDEO | YOUTUBE / WEBSIT",
+    "clickedFixAll": true,
+    "after": "ONE-CLICK FIXES | NOTHING TO FIX · 3 NOT CHECKED | Fix placement — No placement problems found. | FIX | Fix readability — Text looks readable. | FIX | Fix cropping — Not checked: follow the subject first (Step 2 or the “Follow the subject” panel). | FIX | Fix audio — Not checked: run “Check my video” in Step 2. | FIX | Optimize assets — Not checked: run “Optimize discovered assets” in Step 1. | FIX | FIX ALL SAFE ISSUES | REVIEW ALL | UNDO"
+   }
+  },
+  {
+   "step": "B1 switch to Simple Mode: state shared (video kept)",
+   "ok": true,
+   "ms": 3289,
+   "detail": {
+    "body": "journey harness: production modal mounted by src/features/personalization/mount.jsx | ✦ | Personalize this demo | Turn this demo into a custom version for yourself, your business, or a customer. Personalize the person, branding, products, prompt, offer and CTA. | ADVANCED EDITING | ? | ⛶ | × | ✓ | Find your business | STEP 1 | 2 | Your video | STEP 2 | 3 | Personalize | STEP 3 | 4 | Preview and approve | STEP 4 | Choose a video to per"
+   }
+  },
+  {
+   "step": "B2 Simple step 3: type details (shared state)",
+   "ok": true,
+   "ms": 1050,
+   "detail": {}
+  },
+  {
+   "step": "B3 preview: advanced edits (design + dragged headline) survived the mode switch",
+   "ok": true,
+   "ms": 6003,
+   "detail": {
+    "hasDesign": true,
+    "frac": {
+     "leftFrac": 0.0209,
+     "topFrac": 0.5627
+    },
+    "advancedFrac": {
+     "leftFrac": 0.0214,
+     "topFrac": 0.5628
+    },
+    "outOfFrame": [],
+    "texts": [
+     {
+      "text": "سباكة",
+      "left": 274.5,
+      "right": 342.2,
+      "top": 341.2,
+      "bottom": 374.3,
+      "dir": "rtl"
+     },
+     {
+      "text": "النور",
+      "left": 216.8,
+      "right": 268.7,
+      "top": 341.2,
+      "bottom": 374.3,
+      "dir": "rtl"
+     },
+     {
+      "text": "للخدمات",
+      "left": 112.2,
+      "right": 211.1,
+      "top": 341.2,
+      "bottom": 374.3,
+      "dir": "rtl"
+     },
+     {
+      "text": "المنزلية",
+      "left": 19.5,
+      "right": 106.5,
+      "top": 341.2,
+      "bottom": 374.3,
+      "dir": "rtl"
+     },
+     {
+      "text": "إصلاحات",
+      "left": 237.1,
+      "right": 319.2,
+      "top": 294.2,
+      "bottom": 321.8,
+      "dir": "rtl"
+     },
+     {
+      "text": "سريعة",
+      "left": 171.1,
+      "right": 232.6,
+      "top": 294.2,
+      "bottom": 321.8,
+      "dir": "rtl"
+     },
+     {
+      "text": "وموثوقة",
+      "left": 90.1,
+      "right": 166.6,
+      "top": 294.2,
+      "bottom": 321.8,
+      "dir": "rtl"
+     },
+     {
+      "text": "لمنزلك",
+      "left": 19.5,
+      "right": 85.5,
+      "top": 294.2,
+      "bottom": 321.8,
+      "dir": "rtl"
+     },
+     {
+      "text": "سباكة النور للخدمات المنزلية",
+      "left": 18.8,
+      "right": 341.8,
+      "top": 328.7,
+      "bottom": 362.7,
+      "dir": "rtl"
+     },
+     {
+      "text": "إصلاحات سريعة وموثوقة لمنزلك",
+      "left": 18.8,
+      "right": 349.5,
+      "top": 282.9,
+      "bottom": 312.9,
+      "dir": "rtl"
+     }
+    ]
+   }
+  },
+  {
+   "step": "B4 layout quality check + apply safe fixes",
+   "ok": true,
+   "ms": 1071,
+   "detail": {
+    "before": {
+     "status": "Review required",
+     "score": "Score 94/100"
+    },
+    "appliedSafe": false,
+    "after": {
+     "status": "Review required",
+     "score": "Score 94/100"
+    }
+   }
+  },
+  {
+   "step": "B5 approve",
+   "ok": true,
+   "ms": 283,
+   "detail": {}
+  },
+  {
+   "step": "B6 create video WITHOUT AI (Render branded video) + download",
+   "ok": true,
+   "ms": 16996,
+   "detail": {
+    "file": "o-adv-rtl/final-advanced-rtl.mp4",
+    "name": "personalized-mxpvjrib.mp4",
+    "bytes": 1841596
+   }
+  }
+ ],
+ "log": {
+  "requests": [],
+  "external": [
+   "POST https://www.remotion.pro/api/track/register-usage-point"
+  ],
+  "api": [
+   "GET /api/personalization/business-profiles",
+   "GET /api/personalization/project?list=true&sourceId=remix-personalizer",
+   "GET /api/personalization/saved-searches",
+   "GET /api/personalization/lead-feedback",
+   "POST /api/personalization/enrich-business",
+   "POST /api/personalization/research-business",
+   "POST /api/personalization/discover-assets",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project"
+  ],
+  "ai": [],
+  "pageErrors": [],
+  "consoleErrors": [
+   "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: net::ERR_FAILED"
+  ],
+  "workarounds": []
+ }
+}

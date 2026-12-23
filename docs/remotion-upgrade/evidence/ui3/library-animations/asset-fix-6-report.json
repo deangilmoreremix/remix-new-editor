@@ -1,0 +1,370 @@
+{
+ "base": {
+  "ms": 2801,
+  "frames": 90
+ },
+ "rows": [
+  {
+   "blockId": "instagram-follow",
+   "ok": true,
+   "pass": true,
+   "ms": 8141,
+   "bytes": 411529,
+   "changedPx": [
+    {
+     "t": 0.8,
+     "n": 40344,
+     "bbox": [
+      752,
+      890,
+      1167,
+      990
+     ]
+    },
+    {
+     "t": 1.6,
+     "n": 35474,
+     "bbox": [
+      752,
+      890,
+      1167,
+      991
+     ]
+    },
+    {
+     "t": 2.4,
+     "n": 35472,
+     "bbox": [
+      752,
+      890,
+      1167,
+      993
+     ]
+    }
+   ],
+   "streams": [
+    "video:h264 1920x1080",
+    "audio:aac"
+   ]
+  },
+  {
+   "blockId": "tiktok-follow",
+   "ok": true,
+   "pass": true,
+   "ms": 7418,
+   "bytes": 404922,
+   "changedPx": [
+    {
+     "t": 0.8,
+     "n": 38147,
+     "bbox": [
+      763,
+      890,
+      1156,
+      990
+     ]
+    },
+    {
+     "t": 1.6,
+     "n": 33785,
+     "bbox": [
+      763,
+      890,
+      1156,
+      991
+     ]
+    },
+    {
+     "t": 2.4,
+     "n": 32763,
+     "bbox": [
+      763,
+      890,
+      1157,
+      993
+     ]
+    }
+   ],
+   "streams": [
+    "video:h264 1920x1080",
+    "audio:aac"
+   ]
+  },
+  {
+   "blockId": "yt-lower-third",
+   "ok": true,
+   "pass": true,
+   "ms": 6570,
+   "bytes": 442692,
+   "changedPx": [
+    {
+     "t": 0.8,
+     "n": 86062,
+     "bbox": [
+      632,
+      864,
+      1287,
+      999
+     ]
+    },
+    {
+     "t": 1.6,
+     "n": 85916,
+     "bbox": [
+      632,
+      864,
+      1287,
+      999
+     ]
+    },
+    {
+     "t": 2.4,
+     "n": 85851,
+     "bbox": [
+      632,
+      864,
+      1287,
+      999
+     ]
+    }
+   ],
+   "streams": [
+    "video:h264 1920x1080",
+    "audio:aac"
+   ]
+  },
+  {
+   "blockId": "share-sheet-carousel",
+   "ok": true,
+   "pass": true,
+   "ms": 10719,
+   "bytes": 921973,
+   "changedPx": [
+    {
+     "t": 0.8,
+     "n": 656640,
+     "bbox": [
+      656,
+      0,
+      1263,
+      1079
+     ]
+    },
+    {
+     "t": 1.6,
+     "n": 654908,
+     "bbox": [
+      656,
+      0,
+      1263,
+      1079
+     ]
+    },
+    {
+     "t": 2.4,
+     "n": 644309,
+     "bbox": [
+      656,
+      0,
+      1263,
+      1079
+     ]
+    }
+   ],
+   "streams": [
+    "video:h264 1920x1080",
+    "audio:aac"
+   ]
+  },
+  {
+   "blockId": "notification-cascade",
+   "ok": true,
+   "pass": true,
+   "ms": 9265,
+   "bytes": 1569575,
+   "changedPx": [
+    {
+     "t": 0.8,
+     "n": 654650,
+     "bbox": [
+      656,
+      0,
+      1263,
+      1079
+     ]
+    },
+    {
+     "t": 1.6,
+     "n": 647906,
+     "bbox": [
+      656,
+      0,
+      1263,
+      1079
+     ]
+    },
+    {
+     "t": 2.4,
+     "n": 647287,
+     "bbox": [
+      656,
+      0,
+      1263,
+      1079
+     ]
+    }
+   ],
+   "streams": [
+    "video:h264 1920x1080",
+    "audio:aac"
+   ]
+  },
+  {
+   "blockId": "product-promo",
+   "ok": true,
+   "pass": true,
+   "ms": 14187,
+   "bytes": 493622,
+   "changedPx": [
+    {
+     "t": 0.8,
+     "n": 2073551,
+     "bbox": [
+      0,
+      0,
+      1919,
+      1079
+     ]
+    },
+    {
+     "t": 1.6,
+     "n": 2073460,
+     "bbox": [
+      0,
+      0,
+      1919,
+      1079
+     ]
+    },
+    {
+     "t": 2.4,
+     "n": 2073594,
+     "bbox": [
+      0,
+      0,
+      1919,
+      1079
+     ]
+    }
+   ],
+   "streams": [
+    "video:h264 1920x1080",
+    "audio:aac"
+   ]
+  }
+ ],
+ "errors": [],
+ "external": [
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point"
+ ],
+ "failed": [
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "http://localhost:5333/fixtures/ml-ramp.mp4",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "http://localhost:5333/fixtures/ml-ramp.mp4",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point"
+ ]
+}

@@ -1,0 +1,124 @@
+{
+ "videoEncoder": {
+  "h264High": true,
+  "vp8": true,
+  "av1": true,
+  "h264": true,
+  "vp9": true
+ },
+ "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+ "mediaRecorder": {
+  "video/mp4;codecs=avc1": true,
+  "video/webm;codecs=av1": false,
+  "video/webm;codecs=vp9": false,
+  "video/webm;codecs=vp8": false
+ },
+ "fonts": {
+  "loadedInter": 0,
+  "status": "loaded",
+  "sansSerif": 399.72,
+  "dataUrlFontFace": "constructed",
+  "monospace": 432,
+  "dejavu": 447.77,
+  "inter": 399.72
+ },
+ "videoDecoder": {
+  "h264": true,
+  "vp9": true
+ },
+ "api": {
+  "requestVideoFrameCallback": true,
+  "crossOriginIsolated": false,
+  "FontFace": true,
+  "VideoEncoder": true,
+  "OffscreenCanvas": true,
+  "CompressionStream": true,
+  "MediaRecorder": true,
+  "AudioEncoder": true,
+  "Worker": true,
+  "VideoDecoder": true,
+  "ImageDecoder": false,
+  "Intl.Segmenter": true,
+  "webkitAudioContext": false,
+  "VideoFrame": true,
+  "AudioDecoder": true,
+  "AudioContext": true,
+  "SharedArrayBuffer": false,
+  "AudioData": true
+ },
+ "probeWebExportSupport": {
+  "webm": {
+   "ok": false,
+   "codec": null,
+   "reason": "Safari cannot export video in the page: WebGL on an OffscreenCanvas is not available here (an older Safari, a WebKitGTK build, Lockdown Mode or a disabled setting), and the export draws 3D transforms with it. The video is not rendered on a server instead. Try a recent Chrome or Edge on a computer (or update Safari), or open this project there."
+  },
+  "environment": {
+   "ok": false,
+   "issues": [
+    "webgl-unsupported"
+   ],
+   "message": "Safari cannot export video in the page: WebGL on an OffscreenCanvas is not available here (an older Safari, a WebKitGTK build, Lockdown Mode or a disabled setting), and the export draws 3D transforms with it. The video is not rendered on a server instead. Try a recent Chrome or Edge on a computer (or update Safari), or open this project there."
+  },
+  "mp4": {
+   "ok": false,
+   "codec": null,
+   "reason": "Safari cannot export video in the page: WebGL on an OffscreenCanvas is not available here (an older Safari, a WebKitGTK build, Lockdown Mode or a disabled setting), and the export draws 3D transforms with it. The video is not rendered on a server instead. Try a recent Chrome or Edge on a computer (or update Safari), or open this project there."
+  }
+ },
+ "encodable": {
+  "video-webm": [
+   "vp8",
+   "vp9",
+   "av1"
+  ],
+  "audio-webm": [
+   "opus",
+   "vorbis"
+  ],
+  "video-mp4": [
+   "h264",
+   "h265",
+   "vp8",
+   "vp9",
+   "av1"
+  ],
+  "audio-mp4": [
+   "aac",
+   "opus",
+   "mp3",
+   "vorbis",
+   "pcm-s16",
+   "flac"
+  ]
+ },
+ "audioEncoder": {
+  "aac": true,
+  "opus": true
+ },
+ "remotionCanRender": {
+  "webm-vp8-opus": {
+   "canRender": false,
+   "issues": [
+    "error:webgl-unsupported:WebGL is not supported. 3D CSS transforms will fail."
+   ]
+  },
+  "mp4-h264-aac": {
+   "canRender": false,
+   "issues": [
+    "error:webgl-unsupported:WebGL is not supported. 3D CSS transforms will fail."
+   ]
+  },
+  "mp4-h264-muted": {
+   "canRender": false,
+   "issues": [
+    "error:webgl-unsupported:WebGL is not supported. 3D CSS transforms will fail."
+   ]
+  },
+  "webm-vp9-opus": {
+   "canRender": false,
+   "issues": [
+    "error:webgl-unsupported:WebGL is not supported. 3D CSS transforms will fail."
+   ]
+  }
+ }
+}

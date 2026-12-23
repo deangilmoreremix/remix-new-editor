@@ -4,8 +4,7 @@
 // SmartVideo customers: this endpoint is how they get in.
 //
 //   1. withClerkAuth verifies the caller's Clerk session JWT.
-//   2. The customer must have bought SmartSales AI: the Clerk Billing feature `smartsalesai` in the session token's `fea`
-//      claim, or `legacy_access` in their public metadata.
+//   2. SmartSales AI is free: there is no purchase or plan check. Any signed-in SmartVideo customer may open their own workspace.
 //   3. Their primary email must be verified by Clerk.
 //   4. It returns a URL on the app's origin carrying a token signed for 60 seconds. The page loads it in its iframe; the app
 //      verifies the signature, redeems the token once, finds or creates the customer's own tenant and starts a session.
@@ -20,7 +19,6 @@ import { withClerkAuth } from './_shared/clerkAuth.js';
 import { claimsHaveFeature, primaryVerifiedEmail } from './website-builder-session.js';
 import { signToken, TOKEN_TTL_SECONDS, AUDIENCE, AUDIENCE_KEY, KEY_TOKEN_TTL_SECONDS, ISSUER } from './_shared/smartsalesToken.js';
 
-export const SMARTSALES_FEATURE = 'smartsalesai';
 const CLERK_API = 'https://api.clerk.com/v1';
 const MIN_SECRET_LENGTH = 32;
 
@@ -28,14 +26,9 @@ function json(statusCode, body) {
   return { statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(body) };
 }
 
-/** Bought it (Clerk Billing feature) or has legacy access. */
-export function hasSmartSalesAccess(claims, clerkUser) {
-  return claimsHaveFeature(claims, SMARTSALES_FEATURE) || clerkUser?.public_metadata?.legacy_access === true;
-}
-
 /**
  * Which plans include platform-funded model usage (the Beam AI_API_KEY). SMARTSALES_PLATFORM_KEY_PLANS is a comma-separated
- * list of Clerk Billing features added to the feature that grants access; leave it empty to include every buyer.
+ * list of Clerk Billing features added to the feature that grants access; leave it empty to include every customer.
  *
  * Customers outside the list are not refused the studio: they are refused the *platform key*, so they must save their own
  * key (BYOK) in the app. That keeps an all-BYOK plan usable without paying for the platform's model calls.
@@ -92,7 +85,6 @@ export function createHandler({ fetchImpl = fetch, now = () => Date.now() } = {}
       return json(502, { error: 'clerk_unavailable' });
     }
 
-    if (!hasSmartSalesAccess(claims, clerkUser)) return json(403, { error: 'not_entitled' });
     const email = primaryVerifiedEmail(clerkUser);
     if (!email) return json(403, { error: 'email_not_verified' });
 

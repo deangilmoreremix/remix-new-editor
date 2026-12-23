@@ -1,0 +1,214 @@
+# Turn One Story Idea into a Short Drama
+
+> Type an idea or paste a scene script, choose the look and shape, follow the progress and download the finished drama.
+
+**Track:** Video Studios  
+**Time:** ~30 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You want a short story video, but you do not want to write a storyboard and generate and join every shot by hand.
+
+## The Concept
+
+- Idea to Video writes the story and scenes for you. Script to Video starts from your own scene script.
+- The visual style (Cinematic, Realistic, Anime, Fantasy or Documentary) sets the look of the characters, frames and clips.
+- The video shape is 16:9, 9:16 or 1:1. Under Advanced, clips are 5 or 10 seconds and the video model is Seedance 2 (falls back to Kling 2.1 Master if it fails) or Kling 2.1 Master only.
+- Generation runs on your own MuAPI key and uses its paid credits. No cost estimate is shown.
+- You can run one drama at a time. There is no voiceover, captions or editing of the script or shots.
+- Videos are removed soon after you leave, so download yours as soon as it is ready.
+
+## Do It
+
+### Step 1: Choose the mode and write your story
+
+Add your MuAPI key in Settings first. Then pick Idea to Video and type one clear story idea, or pick Script to Video and paste your scene script (a brief title is optional).
+
+* *Example:* A night-shift nurse finds a letter dated ten years from now
+* *You should see:* The Generate button becomes active.
+
+### Step 2: Pick the style and shape
+
+Choose a visual style, then 16:9 for widescreen, 9:16 for phones or 1:1 for square.
+
+* *Example:* Cinematic, 9:16
+* *You should see:* The buttons show your choices.
+
+### Step 3: Set the advanced options
+
+Open Advanced to choose 5s or 10s clips and the video model, and to add extra requirements such as mood, pacing or colours. Longer clips are likely to cost more credits.
+
+* *Example:* 5s clips, Seedance 2
+* *You should see:* Your clip length and model are shown in the panel.
+
+### Step 4: Generate and follow the progress
+
+Click Generate. This spends credits on your MuAPI key and can take many minutes. The card shows the stages from Story to Done, a percentage and a pipeline log.
+
+* *You should see:* A new card with a progress bar; then the finished video.
+
+### Step 5: Download straight away
+
+Play the video, then click Download to save it. Open shows it in a new tab. Videos are removed soon after you leave, so do not rely on the card as your copy.
+
+* *You should see:* The video file is saved on your device.
+
+## Launch It
+
+- Keep your own copy of every drama you want to use.
+- Try 9:16 for a phone-first short story.
+
+## Exercises
+
+- Easy: run one of the example ideas with 5s clips and download the result.
+- Medium: write a two-character idea, choose a style and add one extra requirement.
+- Hard: write your own scene script, use Script to Video and compare the result with your idea run.
+
+---
+
+## Reference
+
+## What it is
+
+Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them. The pipeline is the open-source Open AI Micro Drama Generator.
+
+**Best for:** Creators who want a short story video without writing a storyboard.
+
+## When to use it
+
+- You want a whole short drama from one idea
+
+## Key features
+
+- Idea to Video: writes the story and 2-4 scenes for you
+- Script to Video: starts from your own scene script
+- Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary
+- Optional extra requirements for the story
+- Live progress for each stage
+- Watch and download the finished video
+
+## Modes
+
+- **Idea to Video**: Writes the story and scenes for you.
+- **Script to Video**: Treats your script as one scene.
+
+## Every feature, one by one
+
+### Idea to Video: writes the story and 2-4 scenes for you
+
+Idea to Video: writes the story and 2-4 scenes for you
+
+**Why use it:** Part of the drama workflow.
+
+**You need:** An idea or script.
+
+### Script to Video: starts from your own scene script
+
+Script to Video: starts from your own scene script
+
+**Why use it:** Part of the drama workflow.
+
+**You need:** An idea or script.
+
+### Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary
+
+Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary
+
+**Why use it:** Part of the drama workflow.
+
+**You need:** An idea or script.
+
+### Optional extra requirements for the story
+
+Optional extra requirements for the story
+
+**Why use it:** Part of the drama workflow.
+
+**You need:** An idea or script.
+
+### Live progress for each stage
+
+Live progress for each stage
+
+**Why use it:** Part of the drama workflow.
+
+**You need:** An idea or script.
+
+### Watch and download the finished video
+
+Watch and download the finished video
+
+**Why use it:** Part of the drama workflow.
+
+**You need:** An idea or script.
+
+## How to use it
+
+1. Open MicroDrama Studio from the side menu, or go to #/microdrama.
+2. Choose Idea to Video or Script to Video.
+3. Type your story idea, or paste your scene script.
+4. Pick a visual style and add any extra requirements.
+5. Click Generate. This uses paid credits on your MuAPI key and can take many minutes.
+6. Watch the progress, then play and download the finished video. Download it soon: the server does not keep it for long.
+
+## Inputs
+
+- **story idea**: The text box at the bottom. In Script to Video mode it takes your scene script.
+
+## What you get
+
+- finished video
+
+## Example workflows
+
+### Idea to drama
+
+1. Type an idea.
+2. Pick a style.
+3. Click Generate.
+4. Download the video.
+
+## Use cases
+
+### Short drama
+
+A short story video for social media.
+
+1. Type an idea.
+2. Generate.
+3. Download.
+
+## Limits to know about
+
+- **Clips are 5 or 10 seconds; shape is 16:9, 9:16 or 1:1**: Clips are 5 or 10 seconds; shape is 16:9, 9:16 or 1:1 Workaround: Plan around it.
+- **No voiceover, captions or editing of the script or shots**: No voiceover, captions or editing of the script or shots Workaround: Plan around it.
+- **One drama at a time per user**: One drama at a time per user Workaround: Plan around it.
+- **Finished videos are kept on the server for a short time only**: Finished videos are kept on the server for a short time only Workaround: Plan around it.
+- **Generation uses your MuAPI credits**: Generation uses your MuAPI credits Workaround: Plan around it.
+
+## Troubleshooting
+
+- **Generate is disabled** Why: The box is empty or a drama is in progress. Fix: Type an idea, or wait for the current one.
+
+## FAQ
+
+**Can I use my own script?**
+
+Yes, choose Script to Video.
+
+**Can it be vertical?**
+
+Yes, choose 9:16 under Video shape.
+
+## Tips
+
+- Name your characters in the idea.
+- Keep the idea to one clear conflict.
+- Start with a simple two-character story.
+
+## Related studios
+
+- **Storyboard Studio**: Plan scenes as AI storyboard frames, then turn them into video.
+- **Video Studio**: Create AI videos from text, images or existing videos with a large catalog of models.
+- **Zack D Studio**: One question to a finished short video: script, characters, keyframes, clips and final cut.
