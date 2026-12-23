@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "fi__fi",
+      "similarity": 0.88,
+      "expected": "Hei Anna, kokous alkaa 3 minuutin kuluttua. Oletko valmis?",
+      "heard": "Hei Anna, kokous alkaa kolmen minuutin kuluttua. Oletko valmis?"
+    }
+  ]
+}

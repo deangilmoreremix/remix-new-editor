@@ -1,0 +1,5 @@
+{
+  "tampered": 1,
+  "keptInCache": false,
+  "message": "duration_predictor.onnx failed its integrity check, so it was not kept. Try the download again.\nTry again\nDelete the unfinished download\nClose and pick another engine"
+}

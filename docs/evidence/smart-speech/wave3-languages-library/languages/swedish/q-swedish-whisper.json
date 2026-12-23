@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "sv__sv",
+      "similarity": 0.92,
+      "expected": "Hej Anna, mötet börjar om 3 minuter. Är du redo?",
+      "heard": "Hej Anna, mötet börjar om tre minuter. Är du redo?"
+    }
+  ]
+}

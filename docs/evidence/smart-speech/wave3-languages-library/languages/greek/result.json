@@ -1,0 +1,53 @@
+{
+  "row": "Greek",
+  "language": "el",
+  "provider": "multi",
+  "voice": "F2",
+  "text": "Γεια σου Άννα, η συνάντηση ξεκινά σε 3 λεπτά. Είσαι έτοιμη;",
+  "dispatched": {
+    "provider": "multi",
+    "voice": "F2",
+    "language": "el",
+    "mode": "wasm",
+    "at": 1797525836956
+  },
+  "generatedSec": 10.717,
+  "previewDurationSec": 5.071723,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Γεια σου Άννα η συνάντηση ξεκινά σε",
+    "3 λεπτά",
+    "Είσαι έτοιμη"
+  ],
+  "cueCount": 3,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -28.3,
+    "maxDb": -9.4
+  },
+  "whisper": {
+    "heard": "Για σου, άνα, η συνάντηση ξεκινάς σε 3 λεπτά. Είσαι έτοιμη.",
+    "similarity": 0.93,
+    "matrixSimilarity": null
+  },
+  "ocr": {
+    "lang": "ell",
+    "frames": {
+      "frame-0.png": "ΥουΓ ρογ5οηαΙΙΖθαά νὶαάθο ργονίενν ὈθΙθοῖ ἃ νἱἰάθο οτ ἰΠη806 ἴο ρτενίενν γούΓ Όγαπαίπα ΓΕΙΑ ΣΟΥ ἈΝΝΑ Η ΣΥΝΑΝΤΗΣΗ ΞΕΚΙΝΑ ΣΕ",
+      "frame-1.png": "Υουτ ρεογ5οηπαοΙίΖθεαά νὶάθο ργονίεονν ὈθΙθοῖ ἃ νἱἰάθο οτ ἰΠη806 ἴο ρτενίενν γούΓ Όγαπαίπα 3 ΛΕΠΤΑ",
+      "frame-2.png": "Υουτ ρεογ5οηπαοΙίΖθεαά νὶάθο ργονίεονν ὈθΙθοῖ ἃ νἱἰάθο οτ ἰΠη806 ἴο ρτενίενν γούΓ Όγαπαίπα ΕΙΣΑΙ ΕΤΟΙΜΗ"
+    },
+    "letterRecall": 1
+  }
+}

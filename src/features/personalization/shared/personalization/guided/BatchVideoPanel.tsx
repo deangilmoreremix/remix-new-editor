@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Film } from 'lucide-react'
 import { C, badgeStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle } from './tokens'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
+import { registerSpokenPanel } from './spokenWordsBridge'
 import { buildPreviewInput } from './buildPreviewInput'
 import { discoveredVariables } from '../profileSuggestions'
 import { profileFromClient } from '../registry/variableRegistry'
@@ -47,6 +48,16 @@ export function BatchVideoPanel({ defaultOpen = false }: { defaultOpen?: boolean
     clients?: Array<Record<string, unknown> & { id: string }>; discoveredProfile: never
   }
   const [open, setOpen] = useState(defaultOpen)
+  useEffect(() => registerSpokenPanel('batch'), [])
+  useEffect(() => {
+    const on = (e: Event) => {
+      if ((e as CustomEvent<string>).detail !== 'batch') return
+      setOpen(true)
+      window.setTimeout(() => document.querySelector('[data-testid="batchvid-panel"]')?.scrollIntoView?.({ block: 'center' }), 80)
+    }
+    window.addEventListener('spoken-open-panel', on)
+    return () => window.removeEventListener('spoken-open-panel', on)
+  }, [])
   const [tab, setTab] = useState<SourceTab>('csv')
   const [csvText, setCsvText] = useState('')
   const [csv, setCsv] = useState<ParsedCsv | null>(null)

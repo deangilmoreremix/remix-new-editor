@@ -1,0 +1,23 @@
+{
+  "echo": {
+    "ok": true,
+    "inWorker": true
+  },
+  "stall": {
+    "message": "The local AI worker stopped responding for <1 minute, so it was stopped. Try again, or choose a lighter model.",
+    "ms": 1201
+  },
+  "afterStall": {
+    "pending": 0,
+    "terminated": 1
+  },
+  "cancel": {
+    "name": "AbortError",
+    "message": "Cancelled"
+  },
+  "afterCancel": {
+    "pending": 0,
+    "terminated": 2,
+    "created": 2
+  }
+}

@@ -7,7 +7,7 @@ import { AUDIO_MODELS, type AudioModel, blockedReason, getAudioModel } from './m
 
 export type ModelStatus = 'absent' | 'downloading' | 'ready' | 'error';
 export type Device = 'webgpu' | 'wasm';
-export interface ModelState { status: ModelStatus; progress: number; message: string; error?: string; cached: boolean; consent: boolean; optedIn: boolean; device?: Device }
+export interface ModelState { fellBack?: boolean; status: ModelStatus; progress: number; message: string; error?: string; cached: boolean; consent: boolean; optedIn: boolean; device?: Device }
 
 export type GenerateRequest =
   | { kind: 'tts'; text: string; voice: string; speed: number }
@@ -25,7 +25,14 @@ export interface ManagerDeps {
   quota(): Promise<{ usage: number; quota: number } | null>;
   load(m: AudioModel, device: Device, io: { signal: AbortSignal; onProgress: (message: string, fraction: number) => void }): Promise<ModelRuntime>;
   storage?: Pick<Storage, 'getItem' | 'setItem'>;
+  /** [remix] the person's run mode ('low-memory' releases a model as soon as its job ends); absent = keep models loaded */
+  runMode?(): string | null;
+  /** [remix] called when a WebGPU device is lost during a job, so the tab remembers to start on WASM */
+  onDeviceLost?(): void;
 }
+
+/** [remix] The messages a lost or destroyed WebGPU device raises. */
+export const isDeviceLoss = (e: unknown): boolean => /device.{0,20}(lost|destroyed)|GPUDevice|webgpu.{0,40}(fail|error|lost)|context lost/i.test(String((e as Error)?.message ?? e ?? ''));
 
 export type ErrorCode = 'unknown-model' | 'consent-required' | 'blocked' | 'unsupported' | 'insufficient-storage' | 'cancelled' | 'failed';
 export class ManagerError extends Error { constructor(public code: ErrorCode, message: string) { super(message); this.name = 'ManagerError'; } }
@@ -46,6 +53,7 @@ export class AudioModelManager {
   private running: Job | null = null;
   private seq = 0;
   private consents: Record<string, { at: number; optedIn: boolean }> = {};
+  private armedLoss = new Set<string>();
 
   constructor(private deps: ManagerDeps) {
     try { this.consents = JSON.parse(deps.storage?.getItem(CONSENT_KEY) ?? '{}') || {}; } catch { this.consents = {}; }
@@ -70,6 +78,20 @@ export class AudioModelManager {
       this.patch(m.id, { cached });
     }
   }
+
+  /** [remix] Is this model loaded in memory right now? */
+  hasRuntime(id: string): boolean { return this.runtimes.has(id); }
+  /** [remix] Free a model's memory without touching its stored files (not while it is generating). Returns whether anything was released. */
+  async release(id: string): Promise<boolean> {
+    if (this.running?.model.id === id) return false;
+    const rt = this.runtimes.get(id); if (!rt) return false;
+    this.runtimes.delete(id);
+    await rt.dispose().catch(() => undefined);
+    this.patch(id, { status: 'absent', progress: 0, message: 'Released from memory', cached: this.getState(id).cached });
+    return true;
+  }
+  /** [remix] Test hook: the next job on this model fails the way a lost GPU device does, so the recovery on WASM can be checked where no GPU exists. */
+  armDeviceLoss(id: string): void { this.armedLoss.add(id); }
 
   /** Record the user's explicit consent to download `id` (and, for non-commercial models, their acknowledgement). */
   grantConsent(id: string, opts: { nonCommercialAck?: boolean } = {}): void {
@@ -121,6 +143,7 @@ export class AudioModelManager {
       const usable = m.loader.devices.filter((d) => (d === 'webgpu' ? cap.webgpu : cap.wasm) && (!opts.device || d === opts.device));
       if (opts.device && !usable.length) { const e = new ManagerError('unsupported', `${opts.device === 'webgpu' ? 'WebGPU' : 'WASM'} is not available for ${m.name} in this browser. Nothing was switched to the other mode.`); this.patch(id, { status: 'error', error: e.message, message: e.message }); throw e; }
       const device: Device = usable[0] ?? 'wasm';
+      for (const other of [...this.runtimes.keys()]) if (other !== id) await this.release(other); // [remix] one heavy model in memory at a time
       const cached = this.getState(id).cached;
       this.patch(id, { status: 'downloading', progress: 0, error: undefined, device, message: cached ? 'Loading from cache…' : `Downloading ${m.name} (${m.sizeMB} MB)…` });
       try {
@@ -189,7 +212,21 @@ export class AudioModelManager {
             if (!this.runtimes.has(id)) { onProgress('Preparing model…'); await this.install(id); }
             const rt = this.runtimes.get(id); if (!rt) throw new ManagerError('failed', 'Model is not loaded.');
             if (ctl.signal.aborted) throw cancelled();
-            const out = await rt.generate(req, { signal: ctl.signal, onProgress });
+            let out: RawAudio;
+            try {
+              if (this.armedLoss.delete(id)) throw new Error('GPUDevice was lost (simulated for the recovery check)');
+              out = await rt.generate(req, { signal: ctl.signal, onProgress });
+            } catch (e) {
+              // [remix] a lost WebGPU device cannot be reused: unload, load on WASM (files are cached) and run the same job again
+              if (ctl.signal.aborted || !isDeviceLoss(e)) throw e;
+              onProgress('The GPU stopped, continuing on WASM (CPU)…');
+              this.deps.onDeviceLost?.();
+              this.runtimes.delete(id); await rt.dispose().catch(() => undefined);
+              await this.install(id, { device: 'wasm' });
+              this.patch(id, { fellBack: true });
+              const rt2 = this.runtimes.get(id); if (!rt2) throw new ManagerError('failed', 'Model is not loaded.');
+              out = await rt2.generate(req, { signal: ctl.signal, onProgress });
+            }
             if (ctl.signal.aborted) throw cancelled();
             resolve(out);
           } catch (e) { reject(ctl.signal.aborted ? cancelled() : e); }
@@ -216,6 +253,10 @@ export class AudioModelManager {
     if (this.running) return;
     const job = this.queue.shift(); if (!job) return;
     this.running = job; this.emit();
-    try { await job.run(); } finally { this.running = null; this.emit(); void this.pump(); }
+    try { await job.run(); } finally {
+      this.running = null; this.emit();
+      if (this.deps.runMode?.() === 'low-memory' && !this.queue.some((j) => j.model.id === job.model.id)) await this.release(job.model.id); // [remix] low-memory mode
+      void this.pump();
+    }
   }
 }

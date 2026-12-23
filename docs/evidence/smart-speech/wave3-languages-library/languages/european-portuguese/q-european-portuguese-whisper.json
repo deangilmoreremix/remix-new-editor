@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "pt__pt",
+      "similarity": 0.76,
+      "expected": "Olá Alex, este vídeo foi feito só para você e para a ABC Roofing.",
+      "heard": "ou a Let. Este vídeo foi feito só para você e para a Abusia Rufem."
+    }
+  ]
+}

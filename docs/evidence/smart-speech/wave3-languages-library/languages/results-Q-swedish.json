@@ -1,0 +1,51 @@
+{
+  "row": "Swedish",
+  "language": "sv",
+  "provider": "multi",
+  "voice": "F4",
+  "text": "Hej Anna, mötet börjar om 3 minuter. Är du redo?",
+  "dispatched": {
+    "provider": "multi",
+    "voice": "F4",
+    "language": "sv",
+    "mode": "wasm",
+    "at": 1797505700608
+  },
+  "generatedSec": 9.13,
+  "previewDurationSec": 4.243946,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Hej Anna mötet börjar om 3 minuter",
+    "Är du redo"
+  ],
+  "cueCount": 2,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -28.4,
+    "maxDb": -9.9
+  },
+  "whisper": {
+    "heard": "Hej Anna, mötet börjar om tre minuter. Är du redo?",
+    "similarity": 1,
+    "matrixSimilarity": null
+  },
+  "ocr": {
+    "lang": "swe",
+    "frames": {
+      "frame-0.png": "Your personalized video preview HEJ ANNA MÖTET BÖRJAR OM 3 MINUTER",
+      "frame-1.png": "Your personalized video preview Select a video or image to preview your branding AR DU REDO"
+    },
+    "letterRecall": 1
+  }
+}

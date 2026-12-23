@@ -1,0 +1,313 @@
+{
+  "generatedAt": "2026-12-17T09:16:22.161Z",
+  "rows": {
+    "American English": {
+      "provider": "piper",
+      "voice": "en_US-danny-low",
+      "text": "Hello Alex, this video was made just for you and ABC Roofing.",
+      "code": "en",
+      "matrixSimilarity": 1
+    },
+    "British English": {
+      "provider": "piper",
+      "voice": "en_GB-alan-low",
+      "text": "Hello Alex, this video was made just for you and ABC Roofing.",
+      "code": "en",
+      "matrixSimilarity": 1
+    },
+    "European Spanish": {
+      "provider": "piper",
+      "voice": "es_ES-carlfm-x_low",
+      "text": "Hola Alex, este video fue hecho solo para ti y para ABC Roofing.",
+      "code": "es",
+      "matrixSimilarity": 0.88
+    },
+    "Mexican Spanish": {
+      "provider": "piper",
+      "voice": "es_MX-ald-medium",
+      "text": "Hola Alex, este video fue hecho solo para ti y para ABC Roofing.",
+      "code": "es",
+      "matrixSimilarity": 0.86
+    },
+    "Latin American Spanish": {
+      "provider": "piper",
+      "voice": "es_MX-claude-high",
+      "text": "Hola Alex, este video fue hecho solo para ti y para ABC Roofing.",
+      "code": "es",
+      "matrixSimilarity": 0.85
+    },
+    "French": {
+      "provider": "multi",
+      "voice": "F2",
+      "text": "Bonjour Anna, la réunion commence dans 3 minutes. Êtes-vous prête ?",
+      "spoken": "Bonjour Anna, la réunion commence dans trois minutes. Êtes-vous prête ?",
+      "code": "fr"
+    },
+    "German": {
+      "provider": "multi",
+      "voice": "M1",
+      "text": "Hallo Anna, das Treffen beginnt in 3 Minuten. Bist du bereit?",
+      "spoken": "Hallo Anna, das Treffen beginnt in drei Minuten. Bist du bereit?",
+      "code": "de"
+    },
+    "Italian": {
+      "provider": "multi",
+      "voice": "F3",
+      "text": "Ciao Anna, la riunione inizia tra 3 minuti. Sei pronta?",
+      "spoken": "Ciao Anna, la riunione inizia tra tre minuti. Sei pronta?",
+      "code": "it"
+    },
+    "Brazilian Portuguese": {
+      "provider": "piper",
+      "voice": "pt_BR-edresson-low",
+      "text": "Olá Alex, este vídeo foi feito só para você e para a ABC Roofing.",
+      "code": "pt",
+      "matrixSimilarity": 0.92
+    },
+    "European Portuguese": {
+      "provider": "piper",
+      "voice": "pt_PT-tugão-medium",
+      "text": "Olá Alex, este vídeo foi feito só para você e para a ABC Roofing.",
+      "code": "pt",
+      "matrixSimilarity": 0.84
+    },
+    "Dutch": {
+      "provider": "multi",
+      "voice": "M2",
+      "text": "Hallo Anna, de vergadering begint over 3 minuten. Ben je klaar?",
+      "spoken": "Hallo Anna, de vergadering begint over drie minuten. Ben je klaar?",
+      "code": "nl"
+    },
+    "Swedish": {
+      "provider": "multi",
+      "voice": "F4",
+      "text": "Hej Anna, mötet börjar om 3 minuter. Är du redo?",
+      "spoken": "Hej Anna, mötet börjar om tre minuter. Är du redo?",
+      "code": "sv"
+    },
+    "Norwegian": {
+      "provider": "piper",
+      "voice": "no_NO-talesyntese-medium",
+      "text": "Hei Alex, denne videoen er laget bare for deg.",
+      "code": "no",
+      "matrixSimilarity": 0.84
+    },
+    "Danish": {
+      "provider": "multi",
+      "voice": "M3",
+      "text": "Hej Anna, mødet begynder om 3 minutter. Er du klar?",
+      "spoken": "Hej Anna, mødet begynder om tre minutter. Er du klar?",
+      "code": "da"
+    },
+    "Finnish": {
+      "provider": "multi",
+      "voice": "F5",
+      "text": "Hei Anna, kokous alkaa 3 minuutin kuluttua. Oletko valmis?",
+      "spoken": "Hei Anna, kokous alkaa kolmen minuutin kuluttua. Oletko valmis?",
+      "code": "fi"
+    },
+    "Icelandic": {
+      "provider": "piper",
+      "voice": "is_IS-salka-medium",
+      "text": "Halló Alex, þetta myndband var gert bara fyrir þig.",
+      "code": "is",
+      "matrixSimilarity": 0.95
+    },
+    "Catalan": {
+      "provider": "piper",
+      "voice": "ca_ES-upc_ona-x_low",
+      "text": "Hola Àlex, aquest vídeo s'ha fet només per a tu i per a ABC Roofing.",
+      "code": "ca",
+      "matrixSimilarity": 0.96
+    },
+    "Polish": {
+      "provider": "multi",
+      "voice": "M4",
+      "text": "Cześć Anna, spotkanie zaczyna się za 3 minuty. Jesteś gotowa?",
+      "spoken": "Cześć Anna, spotkanie zaczyna się za trzy minuty. Jesteś gotowa?",
+      "code": "pl"
+    },
+    "Ukrainian": {
+      "provider": "multi",
+      "voice": "F1",
+      "text": "Привіт, Анно, зустріч почнеться за 3 хвилини. Ти готова?",
+      "spoken": "Привіт, Анно, зустріч почнеться за три хвилини. Ти готова?",
+      "code": "uk"
+    },
+    "Russian": {
+      "provider": "multi",
+      "voice": "M5",
+      "text": "Здравствуйте, Анна, встреча начнётся через 3 минуты. Вы готовы?",
+      "spoken": "Здравствуйте, Анна, встреча начнётся через три минуты. Вы готовы?",
+      "code": "ru"
+    },
+    "Romanian": {
+      "provider": "multi",
+      "voice": "F2",
+      "text": "Bună, Anna, ședința începe în 3 minute. Ești gata?",
+      "spoken": "Bună, Anna, ședința începe în trei minute. Ești gata?",
+      "code": "ro"
+    },
+    "Hungarian": {
+      "provider": "multi",
+      "voice": "M1",
+      "text": "Szia Anna, a megbeszélés 3 perc múlva kezdődik. Készen állsz?",
+      "spoken": "Szia Anna, a megbeszélés három perc múlva kezdődik. Készen állsz?",
+      "code": "hu"
+    },
+    "Bulgarian": {
+      "provider": "multi",
+      "voice": "F3",
+      "text": "Здравей, Анна, срещата започва след 3 минути. Готова ли си?",
+      "spoken": "Здравей, Анна, срещата започва след три минути. Готова ли си?",
+      "code": "bg"
+    },
+    "Czech": {
+      "provider": "multi",
+      "voice": "M2",
+      "text": "Ahoj Anno, schůzka začíná za 3 minuty. Jsi připravená?",
+      "spoken": "Ahoj Anno, schůzka začíná za tři minuty. Jsi připravená?",
+      "code": "cs"
+    },
+    "Slovak": {
+      "provider": "multi",
+      "voice": "F4",
+      "text": "Ahoj Anna, stretnutie sa začína o 3 minúty. Si pripravená?",
+      "spoken": "Ahoj Anna, stretnutie sa začína o tri minúty. Si pripravená?",
+      "code": "sk"
+    },
+    "Croatian": {
+      "provider": "multi",
+      "voice": "M3",
+      "text": "Bok Anna, sastanak počinje za 3 minute. Jesi li spremna?",
+      "spoken": "Bok Anna, sastanak počinje za tri minute. Jesi li spremna?",
+      "code": "hr"
+    },
+    "Serbian": {
+      "provider": "piper",
+      "voice": "sr_RS-serbski_institut-medium",
+      "text": "Здраво Алекс, овај видео је направљен само за тебе.",
+      "code": "sr",
+      "matrixSimilarity": 0.9
+    },
+    "Slovenian": {
+      "provider": "multi",
+      "voice": "F5",
+      "text": "Živjo Anna, sestanek se začne čez 3 minute. Si pripravljena?",
+      "spoken": "Živjo Anna, sestanek se začne čez tri minute. Si pripravljena?",
+      "code": "sl"
+    },
+    "Estonian": {
+      "provider": "multi",
+      "voice": "M4",
+      "text": "Tere Anna, koosolek algab 3 minuti pärast. Kas oled valmis?",
+      "spoken": "Tere Anna, koosolek algab kolme minuti pärast. Kas oled valmis?",
+      "code": "et"
+    },
+    "Latvian": {
+      "provider": "multi",
+      "voice": "F1",
+      "text": "Sveika, Anna, sapulce sākas pēc 3 minūtēm. Vai esi gatava?",
+      "spoken": "Sveika, Anna, sapulce sākas pēc trīs minūtēm. Vai esi gatava?",
+      "code": "lv"
+    },
+    "Lithuanian": {
+      "provider": "multi",
+      "voice": "M5",
+      "text": "Sveika, Anna, susitikimas prasideda po 3 minučių. Ar esi pasiruošusi?",
+      "spoken": "Sveika, Anna, susitikimas prasideda po trijų minučių. Ar esi pasiruošusi?",
+      "code": "lt"
+    },
+    "Greek": {
+      "provider": "multi",
+      "voice": "F2",
+      "text": "Γεια σου Άννα, η συνάντηση ξεκινά σε 3 λεπτά. Είσαι έτοιμη;",
+      "spoken": "Γεια σου Άννα, η συνάντηση ξεκινά σε τρία λεπτά. Είσαι έτοιμη;",
+      "code": "el"
+    },
+    "Mandarin Chinese": {
+      "provider": "local",
+      "voice": "zf_xiaobei",
+      "text": "你好，王明。今天下午3点，我们在北京火车站见面。",
+      "code": "zh",
+      "matrixSimilarity": 1
+    },
+    "Japanese": {
+      "provider": "multi",
+      "voice": "F3",
+      "text": "こんにちは、アンナさん。会議は3分後に始まります。準備はいいですか？",
+      "spoken": "こんにちは、アンナさん。会議は三分後に始まります。準備はいいですか？",
+      "code": "ja"
+    },
+    "Korean": {
+      "provider": "multi",
+      "voice": "M1",
+      "text": "안녕하세요, 안나 님. 회의는 3분 후에 시작됩니다. 준비되셨나요?",
+      "spoken": "안녕하세요, 안나 님. 회의는 삼 분 후에 시작됩니다. 준비되셨나요?",
+      "code": "ko"
+    },
+    "Hindi": {
+      "provider": "multi",
+      "voice": "F4",
+      "text": "नमस्ते अन्ना, बैठक 3 मिनट में शुरू होगी। क्या आप तैयार हैं?",
+      "spoken": "नमस्ते अन्ना, बैठक तीन मिनट में शुरू होगी। क्या आप तैयार हैं?",
+      "code": "hi"
+    },
+    "Nepali": {
+      "provider": "piper",
+      "voice": "ne_NP-google-medium",
+      "text": "नमस्ते एलेक्स, यो भिडियो तपाईंको लागि मात्र बनाइएको हो।",
+      "code": "ne",
+      "matrixSimilarity": 0.81
+    },
+    "Indonesian": {
+      "provider": "multi",
+      "voice": "M2",
+      "text": "Halo Anna, rapat dimulai dalam 3 menit. Apakah Anda sudah siap?",
+      "spoken": "Halo Anna, rapat dimulai dalam tiga menit. Apakah Anda sudah siap?",
+      "code": "id"
+    },
+    "Vietnamese": {
+      "provider": "multi",
+      "voice": "F5",
+      "text": "Xin chào Anna, cuộc họp bắt đầu sau 3 phút nữa. Bạn đã sẵn sàng chưa?",
+      "spoken": "Xin chào Anna, cuộc họp bắt đầu sau ba phút nữa. Bạn đã sẵn sàng chưa?",
+      "code": "vi"
+    },
+    "Arabic": {
+      "provider": "multi",
+      "voice": "M3",
+      "text": "مرحبا آنا، يبدأ الاجتماع بعد 3 دقائق. هل أنت مستعدة؟",
+      "spoken": "مرحبا آنا، يبدأ الاجتماع بعد ثلاث دقائق. هل أنت مستعدة؟",
+      "code": "ar"
+    },
+    "Turkish": {
+      "provider": "multi",
+      "voice": "F1",
+      "text": "Merhaba Anna, toplantı 3 dakika sonra başlıyor. Hazır mısın?",
+      "spoken": "Merhaba Anna, toplantı üç dakika sonra başlıyor. Hazır mısın?",
+      "code": "tr"
+    }
+  },
+  "blocked": {
+    "Australian English": "no voice in any installed engine speaks an Australian accent (Kokoro: US and UK; Piper: en_US, en_GB; Supertonic: no accent labels)",
+    "Canadian English": "no voice speaks a Canadian accent",
+    "Indian English": "no voice speaks an Indian accent",
+    "Irish English": "no voice speaks an Irish accent",
+    "South African English": "no voice speaks a South African accent",
+    "Canadian French": "no Canadian French voice (Piper fr_FR only; Kokoro fr-fr; Supertonic has no accent labels)",
+    "Cantonese": "no engine offers Cantonese (Kokoro/Piper/Sherpa Chinese voices are Mandarin; Supertonic has no Chinese)",
+    "Bengali": "no engine in the app offers this language (not in Supertonic, Kokoro, Piper or Sherpa voice lists)",
+    "Tamil": "no engine in the app offers this language (not in Supertonic, Kokoro, Piper or Sherpa voice lists)",
+    "Telugu": "no engine in the app offers this language (not in Supertonic, Kokoro, Piper or Sherpa voice lists)",
+    "Marathi": "no engine in the app offers this language (not in Supertonic, Kokoro, Piper or Sherpa voice lists)",
+    "Gujarati": "no engine in the app offers this language (not in Supertonic, Kokoro, Piper or Sherpa voice lists)",
+    "Punjabi": "no engine in the app offers this language (not in Supertonic, Kokoro, Piper or Sherpa voice lists)",
+    "Urdu": "no engine in the app offers this language (not in Supertonic, Kokoro, Piper or Sherpa voice lists)",
+    "Malay": "no engine in the app offers this language (not in Supertonic, Kokoro, Piper or Sherpa voice lists)",
+    "Thai": "no engine in the app offers this language (not in Supertonic, Kokoro, Piper or Sherpa voice lists)",
+    "Filipino": "no engine in the app offers this language (not in Supertonic, Kokoro, Piper or Sherpa voice lists)",
+    "Burmese": "no engine in the app offers this language (not in Supertonic, Kokoro, Piper or Sherpa voice lists)",
+    "Hebrew": "no engine in the app offers this language (not in Supertonic, Kokoro, Piper or Sherpa voice lists)"
+  }
+}

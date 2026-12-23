@@ -1,0 +1,53 @@
+{
+  "row": "Italian",
+  "language": "it",
+  "provider": "multi",
+  "voice": "F3",
+  "text": "Ciao Anna, la riunione inizia tra 3 minuti. Sei pronta?",
+  "dispatched": {
+    "provider": "multi",
+    "voice": "F3",
+    "language": "it",
+    "mode": "wasm",
+    "at": 1797505413693
+  },
+  "generatedSec": 9.132,
+  "previewDurationSec": 5.532857,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Ciao Anna la riunione inizia tra 3",
+    "minuti",
+    "Sei pronta"
+  ],
+  "cueCount": 3,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -26.3,
+    "maxDb": -8.2
+  },
+  "whisper": {
+    "heard": "Ciao Anna! La riunione inizia tra tre minuti. Sei pronta!",
+    "similarity": 1,
+    "matrixSimilarity": null
+  },
+  "ocr": {
+    "lang": "ita",
+    "frames": {
+      "frame-0.png": "Your personalized video preview Select a video or image to preview your branding CIAO ANNA LA RIUNIONE INIZIA TRA 3",
+      "frame-1.png": "Your personalized video preview Select a video or image to preview your branding",
+      "frame-2.png": "Your personalized video preview Select a video or image to preview your branding SEI PRONTA"
+    },
+    "letterRecall": 1
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "language": "vi",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.87
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.182,
+      "end": 2.428,
+      "text": "Xin chào Anna cuộc họp bắt đầu",
+      "words": [
+        {
+          "text": "Xin",
+          "start": 0.182,
+          "end": 0.355
+        },
+        {
+          "text": "chào",
+          "start": 0.355,
+          "end": 0.662
+        },
+        {
+          "text": "Anna",
+          "start": 0.662,
+          "end": 1.565
+        },
+        {
+          "text": "cuộc",
+          "start": 1.565,
+          "end": 1.718
+        },
+        {
+          "text": "họp",
+          "start": 1.718,
+          "end": 1.891
+        },
+        {
+          "text": "bắt",
+          "start": 1.891,
+          "end": 2.141
+        },
+        {
+          "text": "đầu",
+          "start": 2.141,
+          "end": 2.428
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 2.428,
+      "end": 3.772,
+      "text": "sau 3 phút nữa",
+      "words": [
+        {
+          "text": "sau",
+          "start": 2.428,
+          "end": 2.736
+        },
+        {
+          "text": "3",
+          "start": 2.736,
+          "end": 2.87
+        },
+        {
+          "text": "phút",
+          "start": 2.87,
+          "end": 3.158
+        },
+        {
+          "text": "nữa",
+          "start": 3.158,
+          "end": 3.772
+        }
+      ]
+    },
+    {
+      "id": "speech-3",
+      "start": 3.772,
+      "end": 5.27,
+      "text": "Bạn đã sẵn sàng chưa",
+      "words": [
+        {
+          "text": "Bạn",
+          "start": 3.772,
+          "end": 4.003
+        },
+        {
+          "text": "đã",
+          "start": 4.003,
+          "end": 4.175
+        },
+        {
+          "text": "sẵn",
+          "start": 4.175,
+          "end": 4.406
+        },
+        {
+          "text": "sàng",
+          "start": 4.406,
+          "end": 4.751
+        },
+        {
+          "text": "chưa",
+          "start": 4.751,
+          "end": 5.27
+        }
+      ]
+    }
+  ]
+}

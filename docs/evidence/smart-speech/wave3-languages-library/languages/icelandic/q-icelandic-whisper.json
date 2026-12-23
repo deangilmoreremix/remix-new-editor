@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "is__is",
+      "similarity": 0.89,
+      "expected": "Halló Alex, þetta myndband var gert bara fyrir þig.",
+      "heard": "Halló að leks þetta myndbant var gérst bara fyrir þig."
+    }
+  ]
+}

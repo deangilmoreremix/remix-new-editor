@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "language": "zh",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.4
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.049,
+      "end": 1.074,
+      "text": "你好 王 明",
+      "words": [
+        {
+          "text": "你好",
+          "start": 0.049,
+          "end": 0.489
+        },
+        {
+          "text": "王",
+          "start": 0.489,
+          "end": 0.782
+        },
+        {
+          "text": "明",
+          "start": 0.782,
+          "end": 1.074
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 1.074,
+      "end": 3.71,
+      "text": "今天 下午 3 点 我们 在 北京",
+      "words": [
+        {
+          "text": "今天",
+          "start": 1.074,
+          "end": 1.513
+        },
+        {
+          "text": "下午",
+          "start": 1.513,
+          "end": 1.953
+        },
+        {
+          "text": "3",
+          "start": 1.953,
+          "end": 2.246
+        },
+        {
+          "text": "点",
+          "start": 2.246,
+          "end": 2.539
+        },
+        {
+          "text": "我们",
+          "start": 2.539,
+          "end": 2.978
+        },
+        {
+          "text": "在",
+          "start": 2.978,
+          "end": 3.27
+        },
+        {
+          "text": "北京",
+          "start": 3.27,
+          "end": 3.71
+        }
+      ]
+    },
+    {
+      "id": "speech-3",
+      "start": 3.71,
+      "end": 4.882,
+      "text": "火车 站 见面",
+      "words": [
+        {
+          "text": "火车",
+          "start": 3.71,
+          "end": 4.149
+        },
+        {
+          "text": "站",
+          "start": 4.149,
+          "end": 4.442
+        },
+        {
+          "text": "见面",
+          "start": 4.442,
+          "end": 4.882
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+[
+  {
+    "t": "2026-12-17T10:39:28.867Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-17T10:39:30.305Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T10:39:31.307Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T10:39:33.308Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T10:39:35.684Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-17T10:39:35.805Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-17T10:39:35.860Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-17T10:39:36.105Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-17T10:39:37.314Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T10:39:37.717Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T10:39:40.813Z",
+    "k": "dialog",
+    "v": "The Piper voice is_IS-salka-medium needs a one-time 76 MB download (MIT runtime; the voice has its own licence) to this browser. The text yo"
+  },
+  {
+    "t": "2026-12-17T10:39:40.885Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-17T10:39:47.006Z",
+    "k": "window quality check",
+    "v": {
+      "qa": [
+        {
+          "id": "timing",
+          "cls": "is-not-checked",
+          "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+        }
+      ],
+      "paid": "pass"
+    }
+  },
+  {
+    "t": "2026-12-17T10:41:17.547Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-17T10:41:25.739Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-17T10:41:27.667Z",
+    "k": "caption lines",
+    "v": [
+      "Halló Alex þetta myndband var gert bara",
+      "fyrir þig"
+    ]
+  },
+  {
+    "t": "2026-12-17T10:41:27.748Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T10:41:28.892Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T10:41:30.182Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3222/f12b2a6b-83a7-4ca0-ab78-47681e5dc807"
+  },
+  {
+    "t": "2026-12-17T10:41:30.494Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3222/54b733d4-9c66-4c97-83ed-be131dbf93c2"
+  },
+  {
+    "t": "2026-12-17T10:41:32.063Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T10:41:42.425Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3222/54b733d4-9c66-4c97-83ed-be131dbf93c2"
+  },
+  {
+    "t": "2026-12-17T10:41:42.453Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3222/f12b2a6b-83a7-4ca0-ab78-47681e5dc807"
+  },
+  {
+    "t": "2026-12-17T10:41:49.215Z",
+    "k": "result",
+    "v": {
+      "whisper": 0.89,
+      "ocrRecall": 0.94,
+      "mp4": {
+        "video": "h264 1080x1080",
+        "audio": "aac",
+        "duration": 8,
+        "meanDb": -29.3,
+        "maxDb": -10.3
+      }
+    }
+  }
+]

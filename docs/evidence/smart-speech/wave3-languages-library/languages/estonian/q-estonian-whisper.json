@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "et__et",
+      "similarity": 0.84,
+      "expected": "Tere Anna, koosolek algab 3 minuti pärast. Kas oled valmis?",
+      "heard": "Tere Anna, kousole kalkab kolm minuti perast. Kas olad valmis?"
+    }
+  ]
+}

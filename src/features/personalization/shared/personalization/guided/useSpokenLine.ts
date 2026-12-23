@@ -10,7 +10,7 @@ import { makeSceneRewriter } from '../localAI/analysis/narrationLlmRun'
 import { currentVideoIndex } from '../localAI/analysis/videoIndexBridge'
 import { factsFromProfile } from '../scraplingFacts'
 import { buildPreviewInput } from './buildPreviewInput'
-import { personalizeWordsAvailable, requestWordEditor } from './spokenWordsBridge'
+import { openSpokenPanel, personalizeWordsAvailable, requestWordEditor, spokenPanelAvailable } from './spokenWordsBridge'
 import { readSpeechSelection } from './speechSelection'
 // The same Smart Speech window the Timeline Editor uses (plain-DOM modal, styled by timeline-addons.css).
 // @ts-ignore -- untyped JS modules
@@ -66,6 +66,13 @@ export function useSpokenLine() {
       } } : {}),
       // From the website: what the Scrapling profile found, never approved until the person ticks it.
       ...(demoRef.current.discoveredProfile ? { profileFacts: () => ({ facts: factsFromProfile(demoRef.current.discoveredProfile, demoRef.current.discoveredAssets ?? []), typed: typed() }) } : {}),
+      // the studio's existing website screenshot service (one capture of the home page); the picture is only used once the person ticks it
+      siteShot: async (website: string) => {
+        const res = await fetch('/api/outreach/site-shot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: website }), credentials: 'same-origin' })
+        const data = await res.json().catch(() => ({})) as { imageUrl?: string; error?: string; message?: string }
+        if (!res.ok) throw new Error(data.error || data.message || `The screenshot could not be taken (HTTP ${res.status}).`)
+        return { imageUrl: data.imageUrl, pageUrl: /^https?:/i.test(website) ? website : `https://${website}` }
+      },
       transcribeSource: () => {
         try { const input = buildPreviewInput(demoRef.current as never); const url = input?.videoUrl && !input.isImageSource ? input.videoUrl : null; return url ? { url, name: demoRef.current.previewVideo?.title } : { reason: 'Choose a video first.' } } catch { return { reason: 'Choose a video first.' } }
       },
@@ -78,8 +85,10 @@ export function useSpokenLine() {
         const fpsNow = live.current.previewSettings.fps > 0 ? live.current.previewSettings.fps : 30
         const used = new Set<string>()
         const notes: string[] = []
+        const placed: string[] = []
         for (const cue of cues) {
           if (cue.planned && cue.layerId && cue.apply) {
+            placed.push(`${cue.kind} at ${cue.startSec.toFixed(2)} s`)
             // planBusinessCues already chose a real layer and a verified time: draw the fact's own picture or plain text there
             live.current.updatePreviewLayer(cue.layerId, { visible: true, startFrame: cue.startFrame ?? 0, ...(cue.endFrame !== undefined ? { endFrame: cue.endFrame } : {}), ...(cue.apply.text ? { text: cue.apply.text } : { imageUrl: cue.apply.imageUrl }) })
             continue
@@ -90,9 +99,13 @@ export function useSpokenLine() {
           used.add(layerId)
           live.current.updatePreviewLayer(layer.id, { visible: true, imageUrl: cue.imageUrl ?? '', startFrame: Math.round(cue.startSec * fpsNow), endFrame: Math.round(cue.endSec * fpsNow) })
         }
+        // what the person is told: each picture or text and the second it appears (the same times the preview and the export use)
+        if (placed.length) setStatus((prev) => `${prev ? `${prev} ` : ''}Website items now appear when spoken: ${placed.join(', ')}.`)
         return { note: notes.join(' ') }
       },
       ...(personalizeWordsAvailable() ? { personalizeWords: () => { requestWordEditor() } } : {}),
+      ...(spokenPanelAvailable('dub') ? { openDub: () => { openSpokenPanel('dub'); return true } } : {}),
+      ...(spokenPanelAvailable('batch') ? { openBatch: () => { openSpokenPanel('batch'); return true } } : {}),
       initialProvider: 'local', // free, in-browser voice first; paid voices are one explicit click away
       ...(initialText ? { initialText } : {}),
       hasKey: (provider: string) => {
@@ -122,15 +135,18 @@ export function useSpokenLine() {
         const text = (kind: string) => live.current.previewSettings.layers.find((l) => l.kind === kind && l.visible)?.text
         return { businessName: businessName || text('businessName'), offer: text('offer'), cta: text('cta') }
       },
+      // what could not be placed (and why) is told to the person next to what was placed
+      afterAdd: ({ warnings }: { warnings: string[] }) => { if (warnings.length) setStatus((prev) => `${prev ? `${prev} ` : ''}Not placed: ${warnings.join(' ')}`) },
       cueControls: true,
+      holdPicture: true,
       // Word timing needs a speech recogniser. It is only downloaded after a yes.
       confirmTimingDownload: ({ sizeMB, model, forced, license, purpose }: { sizeMB: number; model?: string; forced?: boolean; license?: string; purpose?: string }) => !!globalThis.confirm?.(purpose === 'listen' ? `To check what is actually spoken (wrong name, price, address, missing or repeated words), the speech recogniser ${model || 'Whisper base'} (about ${sizeMB} MB) is downloaded once to this browser. Download it? If not, nothing is checked and nothing is shown as passed.` : forced ? `To fit your script to the audio word by word, the alignment model ${model || ''} (about ${sizeMB} MB${license ? `, ${license}` : ''}) is downloaded once to this browser. The audio and text stay on this device. Download it? If not, the timing stays as it is.` : `To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser ${model || 'Whisper base'} (about ${sizeMB} MB) is downloaded once to this browser. Download it? If not, the timing stays estimated and nothing is moved automatically.`),
       listContacts: () => [{ id: CURRENT_BUSINESS_ID, name: businessName || 'This business', variables: profile.variables }],
       tokens: (TOKEN_DEFS as Array<{ key: string; label: string; kind?: string }>).filter((d) => d.kind !== 'image').map((d) => [d.key, d.label]),
       resolveTokens: (text: string) => resolveTokensInText(text, profile),
       canonicalToken: (name: string) => canonicalTokenKey(name) as string | null,
-      async generate(request: SpeechRequest) {
-        const url: string = await generateAudio('tts', request)
+      async generate(request: SpeechRequest, opts?: { signal?: AbortSignal; onProgress?: (p: Record<string, unknown>) => void }) {
+        const url: string = await generateAudio('tts', request, { signal: opts?.signal, onProgress: opts?.onProgress })
         return { url, duration: (await probeDuration(url)) || 3 }
       },
       async add({ url, tts, name, fit, target: roomTarget, startSec: at, cueSec, fitSummary, review, timingWarnings }: { startSec?: number; target?: { startSec: number; source: string }; cueSec?: number; fitSummary?: string; review?: boolean; timingWarnings?: string[]; url: string; tts: { variants?: Record<string, { url: string }>; timing?: SpeechTiming; language?: string; fallback?: string; text?: string }; name: string; fit?: { rate: number; extendSec: number; trimStartSec?: number; lengthSec?: number; fits: boolean; steps: string[] } }) {
@@ -168,8 +184,14 @@ export function useSpokenLine() {
           })
           const notes: string[] = ['Added to the audio mix as a voiceover.']
           if (fit?.extendSec) {
-            live.current.updatePreviewComposition({ durationInFrames: target.durationInFrames + Math.ceil(fit.extendSec * fps) })
-            notes.push(`The video was extended by ${fit.extendSec.toFixed(1)} s.`)
+            const hold = (fit as { hold?: 'freeze' | 'loop' }).hold
+            // the picture is held (or played again) from where it used to end; a later line keeps the first point
+            const was = target.videoHold
+            live.current.updatePreviewComposition({
+              durationInFrames: target.durationInFrames + Math.ceil(fit.extendSec * fps),
+              ...(hold ? { videoHold: { kind: hold, fromSec: was?.fromSec ?? target.durationInFrames / fps } } : {}),
+            })
+            notes.push(hold === 'freeze' ? `The last frame was held for ${fit.extendSec.toFixed(1)} s.` : hold === 'loop' ? `The video plays again from the start for ${fit.extendSec.toFixed(1)} s.` : `The video was extended by ${fit.extendSec.toFixed(1)} s.`)
           }
           if (fitSummary) notes.push(fitSummary)
           else if (fit?.steps.length) notes.push(fit.steps.join(' '))

@@ -1,0 +1,24 @@
+{
+  "externalUploads": 0,
+  "hostsContacted": [
+    "127.0.0.1:3221",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co"
+  ],
+  "paidRequests": 0,
+  "staticIconGets": 1,
+  "requestsTotal": 3524,
+  "consoleLines": 175,
+  "markerFoundInLogsOrRequests": 0,
+  "workers": [
+    "http://127.0.0.1:3221/src/features/personalization/shared/personalization/backgroundRemoval/removeBackgroundWorker.js?worker_file&type=module",
+    "http://127.0.0.1:3221/src/lib/editor/ml/supertonic.worker.js?worker_file&type=module",
+    "http://127.0.0.1:3221/src/lib/editor/ml/piper.worker.js?worker_file&type=module",
+    "http://127.0.0.1:3221/src/lib/editor/ml/sherpa-tts.worker.js?worker_file&type=classic",
+    "blob:http://127.0.0.1:3221/4fd5fb9a-e0ee-4f8f-bb35-14c08dacb28d"
+  ]
+}

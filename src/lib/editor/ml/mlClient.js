@@ -6,6 +6,8 @@
  * and models reload from the browser cache.
  */
 import { LOCAL_MODELS } from './modelRegistry.js';
+import { heavyGate } from './heavyGate.js';
+export { heavyGate };
 
 const abortError = () => Object.assign(new Error('Cancelled'), { name: 'AbortError' });
 
@@ -18,7 +20,7 @@ export const WORKER_STALL_MS = 5 * 60_000;
 const stalledError = (ms) => Object.assign(new Error(`The local AI worker stopped responding for ${Math.round(ms / 60000) || '<1'} minute${ms >= 90000 ? 's' : ''}, so it was stopped. Try again, or choose a lighter model.`), { name: 'TimeoutError', code: 'worker-timeout' });
 
 /** A small RPC client around a lazily created Worker. */
-export function createWorkerClient(factory) {
+export function createWorkerClient(factory, { name = 'worker', gate = null } = {}) {
   let worker = null;
   let seq = 0;
   let make = factory;
@@ -59,7 +61,13 @@ export function createWorkerClient(factory) {
     return worker;
   }
 
-  function run(task, input = {}, { transfer = [], onProgress, signal, stallMs = WORKER_STALL_MS } = {}) {
+  function run(task, input = {}, o = {}) {
+    if (!gate) return runNow(task, input, o);
+    if (o.signal?.aborted) return Promise.reject(abortError());
+    return gate.acquire(api).then((release) => runNow(task, input, o).finally(release));
+  }
+
+  function runNow(task, input = {}, { transfer = [], onProgress, signal, stallMs = WORKER_STALL_MS } = {}) {
     if (signal?.aborted) return Promise.reject(abortError());
     const w = getWorker();
     const id = ++seq;
@@ -79,23 +87,27 @@ export function createWorkerClient(factory) {
     });
   }
 
-  return {
+  const api = {
+    name,
     run,
     terminate,
+    isLoaded: () => !!worker,
+    release() { if (!pending.size && worker) { worker.terminate?.(); worker = null; } },
     /** Test hook: swap the Worker factory. */
     setFactory(fn) { terminate(); make = fn || factory; },
     get pendingCount() { return pending.size; },
   };
+  return api;
 }
 
 const mlWorker = createWorkerClient(() => new Worker(new URL('./ml.worker.js', import.meta.url), { type: 'module' }));
-const kokoroWorker = createWorkerClient(() => new Worker(new URL('./kokoro.worker.js', import.meta.url), { type: 'module' }));
-const piperWorker = createWorkerClient(() => new Worker(new URL('./piper.worker.js', import.meta.url), { type: 'module' }));
+const kokoroWorker = createWorkerClient(() => new Worker(new URL('./kokoro.worker.js', import.meta.url), { type: 'module' }), { name: 'kokoro', gate: heavyGate });
+const piperWorker = createWorkerClient(() => new Worker(new URL('./piper.worker.js', import.meta.url), { type: 'module' }), { name: 'piper', gate: heavyGate });
 // classic worker (not a module): the sherpa-onnx runtime is an Emscripten script loaded with importScripts
 const sherpaWorker = createWorkerClient(() => new Worker(new URL('./sherpa.worker.js', import.meta.url)));
 // classic worker too: the sherpa-onnx text-to-speech runtime (Kokoro multi-language and Piper voices)
-const sherpaTtsWorker = createWorkerClient(() => new Worker(new URL('./sherpa-tts.worker.js', import.meta.url)));
-const supertonicWorker = createWorkerClient(() => new Worker(new URL('./supertonic.worker.js', import.meta.url), { type: 'module' }));
+const sherpaTtsWorker = createWorkerClient(() => new Worker(new URL('./sherpa-tts.worker.js', import.meta.url)), { name: 'sherpa-tts', gate: heavyGate });
+const supertonicWorker = createWorkerClient(() => new Worker(new URL('./supertonic.worker.js', import.meta.url), { type: 'module' }), { name: 'supertonic', gate: heavyGate });
 const phonemizerWorker = createWorkerClient(() => new Worker(new URL('./kokoroPhonemizer.worker.js', import.meta.url), { type: 'module' }));
 const ctcAlignWorker = createWorkerClient(() => new Worker(new URL('./ctcAlign.worker.js', import.meta.url), { type: 'module' }));
 

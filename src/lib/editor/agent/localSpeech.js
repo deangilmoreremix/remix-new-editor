@@ -19,15 +19,23 @@ export function parsePronunciations(text) {
   return out;
 }
 
-let enginePromise = null;
+/** This engine's seat at the shared heavy-model gate: one heavy voice engine at a time, idle ones released (their memory freed, files kept). */
+const kokoroClient = { name: 'kokoro', manager: null, modelId: '', isLoaded() { return !!this.manager?.hasRuntime?.(this.modelId); }, release() { return this.manager?.release?.(this.modelId); } };
+let enginePromise = null; let engineModel = '';
+/** The run mode picks the Kokoro file: Quality loads the full-precision model (326 MB), the others the 8-bit one (93 MB). */
+const modelIdForMode = () => { try { return globalThis.localStorage?.getItem('remix.models.runMode') === 'quality' ? 'kokoro-82m-fp32' : 'kokoro-82m-q8'; } catch { return 'kokoro-82m-q8'; } };
 function getEngine() {
+  const want = modelIdForMode();
+  if (engineModel !== want) { enginePromise = null; engineModel = want; }
   enginePromise ??= (async () => {
     const [{ LocalVoiceEngine }, { idbStore }, { getAudioModelManager }] = await Promise.all([
       import('../../../features/personalization/shared/personalization/localAI/voice/LocalVoiceEngine'),
       import('../../../features/personalization/shared/personalization/localAI/voice/voiceCache'),
       import('../../../cinegen/lib/local-ai/audio-runtime'),
     ]);
-    return new LocalVoiceEngine({ manager: getAudioModelManager(), cache: idbStore() });
+    const manager = getAudioModelManager();
+    kokoroClient.manager = manager; kokoroClient.modelId = want;
+    return new LocalVoiceEngine({ manager, cache: idbStore(), modelId: want });
   })().catch((e) => { enginePromise = null; throw e; });
   return enginePromise;
 }
@@ -52,11 +60,13 @@ export async function generateLocalSpeech(request, { signal, confirmDownload = d
     await ensurePhonemizerConsent({ confirmDownload: confirm });
   }
   const engine = await getEngine();
-  if (!engine.modelState().consent && !(await confirmDownload({ sizeMB: LOCAL_MODEL_MB }))) {
+  if (!engine.modelState().consent && !(await confirmDownload({ sizeMB: kokoroClient.modelId === 'kokoro-82m-fp32' ? 326 : LOCAL_MODEL_MB }))) {
     throw Object.assign(new Error('The voice model was not downloaded. Pick another voice provider or try again.'), { name: 'AbortError' });
   }
   const onAbort = () => engine.cancelAll();
   signal?.addEventListener('abort', onAbort, { once: true });
+  const { heavyGate } = await import('../ml/heavyGate.js');
+  const releaseSeat = await heavyGate.acquire(kokoroClient);
   try {
     // exec ('webgpu' | 'wasm'): the mode the person chose. The model manager loads exactly that mode or reports why it cannot; it is never swapped.
     await engine.prepare(exec ? { device: exec } : {});
@@ -69,5 +79,6 @@ export async function generateLocalSpeech(request, { signal, confirmDownload = d
     throw e;
   } finally {
     signal?.removeEventListener('abort', onAbort);
+    releaseSeat();
   }
 }

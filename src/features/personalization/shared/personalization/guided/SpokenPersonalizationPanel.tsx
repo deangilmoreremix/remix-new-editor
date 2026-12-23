@@ -5,7 +5,7 @@ import { C, badgeStyle, hintStyle, panelStyle, primaryButtonStyle, secondaryButt
 import { profileFromClient } from '../registry/variableRegistry'
 import { TranscriptVariableEditor } from './TranscriptVariableEditor'
 import { useSpokenLine } from './useSpokenLine'
-import { registerWordEditor } from './spokenWordsBridge'
+import { registerSpokenPanel, registerWordEditor } from './spokenWordsBridge'
 import { discoveredVariables } from '../profileSuggestions'
 import { suggestSpeechScripts } from '../speechScripts'
 import { usePlanTone } from '../planUiStore'
@@ -42,6 +42,20 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
     return () => window.removeEventListener('spoken-script-draft', on)
   }, [openSpeech])
   useEffect(() => registerWordEditor(), [])
+  useEffect(() => registerSpokenPanel('dub'), [])
+  useEffect(() => {
+    const on = (e: Event) => {
+      if ((e as CustomEvent<string>).detail !== 'dub') return
+      setOpen(true)
+      window.setTimeout(() => {
+        const t = document.querySelector<HTMLElement>('[data-testid="dub-local-toggle"]')
+        if (t && t.getAttribute('aria-expanded') !== 'true') t.click()
+        document.querySelector('[data-testid="dub-local-panel"]')?.scrollIntoView?.({ block: 'center' })
+      }, 80)
+    }
+    window.addEventListener('spoken-open-panel', on)
+    return () => window.removeEventListener('spoken-open-panel', on)
+  }, [])
   useEffect(() => {
     const on = () => { setOpen(true); window.setTimeout(() => document.querySelector('[data-testid="transcript-editor"]')?.scrollIntoView?.({ block: 'center' }), 50) }
     window.addEventListener('spoken-words-editor', on)

@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "loop__en",
+      "similarity": 0.94,
+      "expected": "Hi there, welcome to Acme Dental. We have cared for local families for more than twenty years. Book a visit this week and get a free whitening consultation. Call us or visit our website today.",
+      "heard": "Hi there, welcome to Aki Dental. We have cared for local families for more than 20 years. Book a visit this week and get a free whitening consultation. Call us or visit our website today."
+    }
+  ]
+}

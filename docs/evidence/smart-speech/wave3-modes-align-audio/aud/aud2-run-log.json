@@ -1,0 +1,288 @@
+[
+  {
+    "t": "2026-12-17T15:25:28.869Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-17T15:25:30.623Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:25:31.630Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:25:33.632Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:25:36.210Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-17T15:25:36.355Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-17T15:25:36.421Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3224/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-17T15:25:36.565Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-17T15:25:39.047Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:25:40.790Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T15:25:43.279Z",
+    "k": "uploaded video",
+    "v": "moving.webm"
+  },
+  {
+    "t": "2026-12-17T15:25:44.883Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T15:25:49.836Z",
+    "k": "video sound waveform",
+    "v": {
+      "state": "ready",
+      "bars": "200",
+      "peak": "1.000"
+    }
+  },
+  {
+    "t": "2026-12-17T15:25:50.434Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/455beaee8041f26fb05a5ee6b0cc9ae1ef2cbac3/lib-noisy__en.wav' violates the following Content S"
+  },
+  {
+    "t": "2026-12-17T15:25:51.240Z",
+    "k": "speech waveform",
+    "v": {
+      "bars": 200,
+      "heights": {
+        "max": 2,
+        "min": 0.23804903061497262
+      }
+    }
+  },
+  {
+    "t": "2026-12-17T15:25:52.630Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T15:25:53.144Z",
+    "k": "enhance status",
+    "v": "Done. Noise was removed from the centre only; the sides were not touched. De-esser turned the sibilance down by up to 6 dB."
+  },
+  {
+    "t": "2026-12-17T15:25:54.275Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/83e4ba413d01d770a8568f7f1909b9ef3158c9f3/speech-with-side-tone.wav' violates the following C"
+  },
+  {
+    "t": "2026-12-17T15:25:55.439Z",
+    "k": "music waveform",
+    "v": {
+      "bars": 200
+    }
+  },
+  {
+    "t": "2026-12-17T15:25:55.715Z",
+    "k": "duplicate start",
+    "v": "10.9"
+  },
+  {
+    "t": "2026-12-17T15:25:57.021Z",
+    "k": "shaped isolate voice",
+    "v": {
+      "status": "Done. Kept the centre of the stereo mix.",
+      "notes": "Applied: kept the centre (voice) of the stereo mix"
+    }
+  },
+  {
+    "t": "2026-12-17T15:25:58.868Z",
+    "k": "shaped isolate backing",
+    "v": {
+      "status": "Done. Removed the centre of the stereo mix.",
+      "notes": "Applied: removed the centre (voice): kept the sides (music and effects)"
+    }
+  },
+  {
+    "t": "2026-12-17T15:25:59.081Z",
+    "k": "separation reports",
+    "v": {
+      "repA": "Separation quality: medium. Centre -18.4 dB, sides -37.6 dB, left/right correlation 0.976. The centre and the sides differ clearly in level, so a rough separation is possible.",
+      "repB": "Separation quality: medium. Centre -18.4 dB, sides -37.6 dB, left/right correlation 0.976. The centre and the sides differ clearly in level, so a rough separation is possible."
+    }
+  },
+  {
+    "t": "2026-12-17T15:26:00.065Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/669653d879654f0f2d03355a43debb6feff34895/tone-440.wav' violates the following Content Securi"
+  },
+  {
+    "t": "2026-12-17T15:26:02.586Z",
+    "k": "mono separation report",
+    "v": {
+      "repMono": "Separation quality: low. Centre -34.5 dB, sides -180 dB, left/right correlation 1. One part is nearly empty, so the voice and the music are not on separate sides of the stereo image; the separation is weak.",
+      "monoQuality": "low"
+    }
+  },
+  {
+    "t": "2026-12-17T15:26:03.679Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T15:26:03.683Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-17T15:26:04.368Z",
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "t": "2026-12-17T15:26:04.762Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-17T15:26:05.150Z",
+    "k": "console.warning",
+    "v": "Audio from blob:http://127.0.0.1:3224/2341aab1-3a10-4cdd-9acd-cb2be93d01cb will need to be read from the beginning. https://www.remotion.dev/docs/media/support#"
+  },
+  {
+    "t": "2026-12-17T15:26:05.162Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3224/fd8d3bb3-2c5f-4afd-8fd6-68cfeb951591"
+  },
+  {
+    "t": "2026-12-17T15:26:05.493Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3224/2c95bd85-ea6b-4c3b-8154-206dfc69c75b"
+  },
+  {
+    "t": "2026-12-17T15:26:07.026Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T15:26:23.763Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3224/2c95bd85-ea6b-4c3b-8154-206dfc69c75b"
+  },
+  {
+    "t": "2026-12-17T15:26:23.787Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3224/fd8d3bb3-2c5f-4afd-8fd6-68cfeb951591"
+  },
+  {
+    "t": "2026-12-17T15:26:23.938Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 2357648,
+      "renderSeconds": 19.176
+    }
+  },
+  {
+    "t": "2026-12-17T15:26:23.940Z",
+    "k": "exported",
+    "v": {
+      "file": "aud2-enhance-separate.mp4",
+      "warning": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY",
+      "renderSeconds": 19.176
+    }
+  },
+  {
+    "t": "2026-12-17T15:26:24.012Z",
+    "k": "probe",
+    "v": {
+      "v": "h264",
+      "a": "aac",
+      "dur": 14.016
+    }
+  },
+  {
+    "t": "2026-12-17T15:26:24.112Z",
+    "k": "noisy fixture pauses",
+    "v": ""
+  },
+  {
+    "t": "2026-12-17T15:26:24.427Z",
+    "k": "noise floor 0-0.3 s",
+    "v": {
+      "fixture": -31.5,
+      "exported": -54.2
+    }
+  },
+  {
+    "t": "2026-12-17T15:26:24.427Z",
+    "k": "speech level 1.5-4.5 s",
+    "v": {
+      "fixture": -21.9,
+      "exported": -24.9
+    }
+  },
+  {
+    "t": "2026-12-17T15:26:24.790Z",
+    "k": "2500 Hz tone level",
+    "v": {
+      "voiceWin": -46.6,
+      "backWin": -43.6
+    }
+  },
+  {
+    "t": "2026-12-17T15:26:24.790Z",
+    "k": "broadband level",
+    "v": {
+      "voiceWin": -24.4,
+      "backWin": -43.6
+    }
+  },
+  {
+    "t": "2026-12-17T15:26:35.147Z",
+    "k": "whisper",
+    "v": [
+      {
+        "lang": "enhanced-narration__en",
+        "similarity": 0.9,
+        "expected": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today and get a free whitening consultation.",
+        "heard": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today and get a free appointment consultation.",
+        "id": "enhanced-narration"
+      },
+      {
+        "lang": "voice-only__en",
+        "similarity": 1,
+        "expected": "Hi Sarah, welcome to Acme Dental.",
+        "heard": "Hi Sarah, welcome to Acme Dental.",
+        "id": "voice-only"
+      },
+      {
+        "lang": "music-only__en",
+        "similarity": 0.04,
+        "expected": "Hi Sarah, welcome to Acme Dental.",
+        "heard": "you",
+        "id": "music-only"
+      }
+    ]
+  }
+]

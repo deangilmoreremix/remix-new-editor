@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "language": "ru",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.84
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.25,
+      "end": 3.89,
+      "text": "Здравствуйте Анна встреча начнётся через 3 минуты",
+      "words": [
+        {
+          "text": "Здравствуйте",
+          "start": 0.25,
+          "end": 0.83
+        },
+        {
+          "text": "Анна",
+          "start": 0.93,
+          "end": 1.43
+        },
+        {
+          "text": "встреча",
+          "start": 1.61,
+          "end": 2.15
+        },
+        {
+          "text": "начнётся",
+          "start": 2.15,
+          "end": 2.73
+        },
+        {
+          "text": "через",
+          "start": 2.73,
+          "end": 3.03
+        },
+        {
+          "text": "3",
+          "start": 3.03,
+          "end": 3.29
+        },
+        {
+          "text": "минуты",
+          "start": 3.29,
+          "end": 3.89
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 4.11,
+      "end": 5.49,
+      "text": "Вы готовы",
+      "words": [
+        {
+          "text": "Вы",
+          "start": 4.11,
+          "end": 4.39
+        },
+        {
+          "text": "готовы",
+          "start": 4.39,
+          "end": 5.49
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "language": "da",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.75
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.66,
+      "end": 2.54,
+      "text": "Hej Anna mødet begynder om 3 minutter",
+      "words": [
+        {
+          "text": "Hej",
+          "start": 0.66,
+          "end": 0.88
+        },
+        {
+          "text": "Anna",
+          "start": 0.88,
+          "end": 1.22
+        },
+        {
+          "text": "mødet",
+          "start": 1.22,
+          "end": 1.404
+        },
+        {
+          "text": "begynder",
+          "start": 1.404,
+          "end": 1.68
+        },
+        {
+          "text": "om",
+          "start": 1.68,
+          "end": 1.88
+        },
+        {
+          "text": "3",
+          "start": 1.88,
+          "end": 2.1
+        },
+        {
+          "text": "minutter",
+          "start": 2.1,
+          "end": 2.54
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 2.7,
+      "end": 3.36,
+      "text": "Er du klar",
+      "words": [
+        {
+          "text": "Er",
+          "start": 2.7,
+          "end": 2.78
+        },
+        {
+          "text": "du",
+          "start": 2.78,
+          "end": 2.96
+        },
+        {
+          "text": "klar",
+          "start": 2.96,
+          "end": 3.36
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "language": "no",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.9
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.18,
+      "end": 1.96,
+      "text": "Hei Alex denne videoen er laget bare",
+      "words": [
+        {
+          "text": "Hei",
+          "start": 0.18,
+          "end": 0.3
+        },
+        {
+          "text": "Alex",
+          "start": 0.5,
+          "end": 0.74
+        },
+        {
+          "text": "denne",
+          "start": 0.74,
+          "end": 1.02
+        },
+        {
+          "text": "videoen",
+          "start": 1.02,
+          "end": 1.34
+        },
+        {
+          "text": "er",
+          "start": 1.34,
+          "end": 1.48
+        },
+        {
+          "text": "laget",
+          "start": 1.48,
+          "end": 1.78
+        },
+        {
+          "text": "bare",
+          "start": 1.78,
+          "end": 1.96
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 1.96,
+      "end": 3,
+      "text": "for deg",
+      "words": [
+        {
+          "text": "for",
+          "start": 1.96,
+          "end": 2.1
+        },
+        {
+          "text": "deg",
+          "start": 2.1,
+          "end": 3
+        }
+      ]
+    }
+  ]
+}

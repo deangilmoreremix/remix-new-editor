@@ -1,0 +1,238 @@
+[
+  {
+    "t": "2026-12-17T18:08:12.398Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-17T18:08:14.306Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T18:08:15.309Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T18:08:17.311Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T18:08:20.083Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-17T18:08:20.172Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-17T18:08:20.254Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-17T18:08:20.346Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-17T18:08:21.312Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T18:08:22.275Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T18:08:24.456Z",
+    "k": "dialog",
+    "v": "The Piper voice en_GB-alan-low needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you ty"
+  },
+  {
+    "t": "2026-12-17T18:08:24.526Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-17T18:08:31.912Z",
+    "k": "piper native timing",
+    "v": null
+  },
+  {
+    "t": "2026-12-17T18:08:31.928Z",
+    "k": "piper run",
+    "v": {
+      "native": null,
+      "shown": {
+        "engine": "Piper · en_GB-alan-low · English · WASM",
+        "duration": "2.48 s measured",
+        "sampleRate": "16000 Hz",
+        "format": "WAV PCM 16-bit mono",
+        "took": "made in 6.7 s",
+        "progress": "progress shown: download %"
+      },
+      "ffprobe": {
+        "sampleRate": 16000,
+        "duration": 2.48,
+        "codec": "pcm_s16le",
+        "channels": 1
+      },
+      "seconds": 6.846,
+      "downloadProgressPercentsSeen": [
+        18,
+        53,
+        90,
+        100
+      ],
+      "busyTexts": [
+        "Generating voice…",
+        "Downloading the voice model N%"
+      ],
+      "dispatched": [
+        {
+          "provider": "piper",
+          "voice": "en_GB-alan-low",
+          "language": "en",
+          "mode": "wasm",
+          "at": 1797530904448
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-17T18:08:32.861Z",
+    "k": "dialog",
+    "v": "The Piper voice en_GB-aru-medium needs a one-time 77 MB download (MIT runtime; the voice has its own licence) to this browser. The text you "
+  },
+  {
+    "t": "2026-12-17T18:08:33.084Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3222/src/lib/editor/ml/piper.worker.js?worker_file&ty"
+  },
+  {
+    "t": "2026-12-17T18:08:35.682Z",
+    "k": "after Cancel",
+    "v": {
+      "busy": 0,
+      "errors": [
+        "Cancelled"
+      ],
+      "audio": false,
+      "status": "not-downloaded",
+      "provider": "true",
+      "voice": "en_GB-aru-medium"
+    }
+  },
+  {
+    "t": "2026-12-17T18:08:36.120Z",
+    "k": "dialog",
+    "v": "The Piper voice en_GB-aru-medium needs a one-time 77 MB download (MIT runtime; the voice has its own licence) to this browser. The text you "
+  },
+  {
+    "t": "2026-12-17T18:08:36.147Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-17T18:08:36.821Z",
+    "k": "requestfailed",
+    "v": "https://huggingface.co/diffusionstudio/piper-voices/resolve/main/en/en_GB/aru/medium/en_GB-aru-medium.onnx net::ERR_FAILED"
+  },
+  {
+    "t": "2026-12-17T18:08:36.824Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3222/src/lib/editor/ml/piper.worker.js?worker_file&ty"
+  },
+  {
+    "t": "2026-12-17T18:08:36.976Z",
+    "k": "after blocked download",
+    "v": {
+      "errors": [
+        "Failed to fetch"
+      ],
+      "provider": "true",
+      "voice": "en_GB-aru-medium",
+      "audio": false,
+      "status": "not-downloaded"
+    }
+  },
+  {
+    "t": "2026-12-17T18:08:37.426Z",
+    "k": "dialog",
+    "v": "The Piper voice en_GB-aru-medium needs a one-time 77 MB download (MIT runtime; the voice has its own licence) to this browser. The text you "
+  },
+  {
+    "t": "2026-12-17T18:08:37.452Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-17T18:11:47.520Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3222/src/features/personalization/shared/personalizat"
+  },
+  {
+    "t": "2026-12-17T18:11:47.549Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3222/src/lib/editor/ml/piper.worker.js?worker_file&ty"
+  },
+  {
+    "t": "2026-12-17T18:11:48.375Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-17T18:11:50.238Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T18:11:51.240Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T18:11:53.242Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T18:11:55.751Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-17T18:11:55.881Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-17T18:11:55.952Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-17T18:11:55.964Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-17T18:11:57.245Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T18:11:57.861Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T18:12:00.167Z",
+    "k": "low memory pick",
+    "v": "Chose Multilingual (Multilingual speaks Korean; needs a one-time 398 MB download; runs on WASM; this device reports 2 GB of memory, so models over 200 MB are ranked last (still the only one that can do this))."
+  }
+]

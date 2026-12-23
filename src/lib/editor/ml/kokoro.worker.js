@@ -15,16 +15,22 @@ import { LOCAL_MODELS } from './modelRegistry.js';
 
 env.wasmPaths = { mjs: new URL(ortMjs, self.location.href).href, wasm: new URL(ortWasm, self.location.href).href };
 
-let ttsPromise = null;
+const ttsByKey = new Map(); // "device:dtype" -> promise
+let forceWasm = false; // set after a WebGPU device loss: the rest of this worker's life runs on WASM
+let simulateLoss = false; // test hook: the next WebGPU generate fails the way a lost GPU device does
+const DEVICE_LOSS = /device.{0,20}(lost|destroyed)|GPUDevice|webgpu.{0,40}(fail|error|lost)|context lost/i;
 
-function load(id) {
-  if (ttsPromise) return ttsPromise;
-  ttsPromise = (async () => {
-    const gpu = !!(self.navigator?.gpu && await self.navigator.gpu.requestAdapter().catch(() => null));
+function load(id, quant) {
+  return (async () => {
+    const gpu = !forceWasm && !!(self.navigator?.gpu && await self.navigator.gpu.requestAdapter().catch(() => null));
+    // dtype: the person's run mode picks full precision ("fp32", larger) or 8-bit ("q8"); WebGPU always used full precision here.
+    const dtype = gpu ? 'fp32' : (quant === 'fp32' ? 'fp32' : 'q8');
+    const key = `${gpu ? 'webgpu' : 'wasm'}:${dtype}`;
+    if (ttsByKey.has(key)) return { tts: await ttsByKey.get(key), device: gpu ? 'webgpu' : 'wasm', dtype };
     const files = new Map();
-    return KokoroTTS.from_pretrained(LOCAL_MODELS.kokoro.id, {
+    const p = KokoroTTS.from_pretrained(LOCAL_MODELS.kokoro.id, {
       device: gpu ? 'webgpu' : 'wasm',
-      dtype: gpu ? 'fp32' : 'q8',
+      dtype,
       progress_callback: (e) => {
         if (e.status !== 'progress' || !e.total) return;
         files.set(e.file, [e.loaded, e.total]);
@@ -32,23 +38,37 @@ function load(id) {
         self.postMessage({ id, type: 'progress', stage: 'download', model: 'kokoro', progress: t ? l / t : 0 });
       },
     });
+    ttsByKey.set(key, p);
+    p.catch(() => ttsByKey.delete(key));
+    return { tts: await p, device: gpu ? 'webgpu' : 'wasm', dtype };
   })();
-  ttsPromise.catch(() => { ttsPromise = null; });
-  return ttsPromise;
 }
 
 self.onmessage = async ({ data }) => {
   const { id, task, input = {} } = data || {};
   if (!id) return;
   try {
-    const tts = await load(id);
-    if (task === 'preload') { self.postMessage({ id, type: 'done', result: { key: 'kokoro' } }); return; }
+    if (task === 'simulate-device-loss') { simulateLoss = true; self.postMessage({ id, type: 'done', result: { armed: true } }); return; }
+    let { tts, device, dtype } = await load(id, input.quant);
+    if (task === 'preload') { self.postMessage({ id, type: 'done', result: { key: 'kokoro', device, dtype } }); return; }
     if (task !== 'speak') throw new Error(`Unknown task: ${task}`);
     const text = String(input.text || '').trim();
     if (!text) throw new Error('Nothing to say');
-    const audio = await tts.generate(text, { voice: input.voice || 'af_heart', speed: Number(input.speed) || 1 });
+    const speak = () => tts.generate(text, { voice: input.voice || 'af_heart', speed: Number(input.speed) || 1 });
+    let audio; let fellBack = false;
+    try {
+      if (simulateLoss) { simulateLoss = false; throw new Error('GPUDevice was lost (simulated for the recovery check)'); }
+      audio = await speak();
+    } catch (err) {
+      // A lost WebGPU device cannot be reused: reload on WASM and say so, instead of failing the job.
+      if (!DEVICE_LOSS.test(String(err?.message || err))) throw err;
+      forceWasm = true; fellBack = true;
+      self.postMessage({ id, type: 'progress', stage: 'fallback', model: 'kokoro', progress: 0, message: 'The GPU stopped, continuing on WASM' });
+      ({ tts, device, dtype } = await load(id, input.quant));
+      audio = await speak();
+    }
     const wav = audio.toBlob();
-    self.postMessage({ id, type: 'done', result: { wav, duration: audio.audio.length / audio.sampling_rate } });
+    self.postMessage({ id, type: 'done', result: { wav, duration: audio.audio.length / audio.sampling_rate, device, dtype, fellBack } });
   } catch (err) {
     self.postMessage({ id, type: 'error', message: String(err?.message || err) });
   }

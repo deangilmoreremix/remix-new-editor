@@ -1,0 +1,521 @@
+{
+  "video": "R1-acme-product.mp4",
+  "transcript": " Welcome to AcneDental in 12 Main Street Springfield. Take a look at teeth whitening. Here is the current offer free first checkup. Danes says friendly team and a gentle checkup. Visit AcneDental.test. Call 1-55502020.",
+  "words": [
+    {
+      "word": "Welcome",
+      "startSec": 0.36,
+      "endSec": 0.7
+    },
+    {
+      "word": "to",
+      "startSec": 0.7,
+      "endSec": 0.88
+    },
+    {
+      "word": "AcneDental",
+      "startSec": 0.88,
+      "endSec": 1.66
+    },
+    {
+      "word": "in",
+      "startSec": 1.66,
+      "endSec": 1.94
+    },
+    {
+      "word": "12",
+      "startSec": 1.94,
+      "endSec": 2.32
+    },
+    {
+      "word": "Main",
+      "startSec": 2.32,
+      "endSec": 2.76
+    },
+    {
+      "word": "Street",
+      "startSec": 2.76,
+      "endSec": 3.34
+    },
+    {
+      "word": "Springfield.",
+      "startSec": 3.34,
+      "endSec": 4.12
+    },
+    {
+      "word": "Take",
+      "startSec": 4.4,
+      "endSec": 4.54
+    },
+    {
+      "word": "a",
+      "startSec": 4.54,
+      "endSec": 4.68
+    },
+    {
+      "word": "look",
+      "startSec": 4.68,
+      "endSec": 4.92
+    },
+    {
+      "word": "at",
+      "startSec": 4.92,
+      "endSec": 5.28
+    },
+    {
+      "word": "teeth",
+      "startSec": 5.28,
+      "endSec": 5.56
+    },
+    {
+      "word": "whitening.",
+      "startSec": 5.56,
+      "endSec": 6.16
+    },
+    {
+      "word": "Here",
+      "startSec": 6.42,
+      "endSec": 6.6
+    },
+    {
+      "word": "is",
+      "startSec": 6.6,
+      "endSec": 6.72
+    },
+    {
+      "word": "the",
+      "startSec": 6.72,
+      "endSec": 7.02
+    },
+    {
+      "word": "current",
+      "startSec": 7.02,
+      "endSec": 7.48
+    },
+    {
+      "word": "offer",
+      "startSec": 7.48,
+      "endSec": 7.86
+    },
+    {
+      "word": "free",
+      "startSec": 7.86,
+      "endSec": 8.28
+    },
+    {
+      "word": "first",
+      "startSec": 8.28,
+      "endSec": 8.54
+    },
+    {
+      "word": "checkup.",
+      "startSec": 8.54,
+      "endSec": 9.2
+    },
+    {
+      "word": "Danes",
+      "startSec": 9.46,
+      "endSec": 9.88
+    },
+    {
+      "word": "says",
+      "startSec": 9.88,
+      "endSec": 10.34
+    },
+    {
+      "word": "friendly",
+      "startSec": 10.34,
+      "endSec": 10.78
+    },
+    {
+      "word": "team",
+      "startSec": 10.78,
+      "endSec": 11.1
+    },
+    {
+      "word": "and",
+      "startSec": 11.1,
+      "endSec": 11.2
+    },
+    {
+      "word": "a",
+      "startSec": 11.2,
+      "endSec": 11.56
+    },
+    {
+      "word": "gentle",
+      "startSec": 11.56,
+      "endSec": 11.9
+    },
+    {
+      "word": "checkup.",
+      "startSec": 11.9,
+      "endSec": 12.4
+    },
+    {
+      "word": "Visit",
+      "startSec": 12.78,
+      "endSec": 13.12
+    },
+    {
+      "word": "AcneDental",
+      "startSec": 13.12,
+      "endSec": 13.8
+    },
+    {
+      "word": ".test.",
+      "startSec": 13.8,
+      "endSec": 14.4
+    },
+    {
+      "word": "Call",
+      "startSec": 14.68,
+      "endSec": 14.98
+    },
+    {
+      "word": "1",
+      "startSec": 14.98,
+      "endSec": 15.24
+    },
+    {
+      "word": "-55502020.",
+      "startSec": 15.24,
+      "endSec": 19.6
+    }
+  ],
+  "cues": [
+    {
+      "kind": "logo",
+      "spoken": [
+        "Acme",
+        "Acne",
+        "Accidental",
+        "AcmeDental"
+      ],
+      "show": [
+        "ACME"
+      ],
+      "startSec": 0.77,
+      "region": [
+        0.01,
+        0.01,
+        0.17,
+        0.1
+      ],
+      "ocrRegion": [
+        0,
+        0,
+        0.25,
+        0.2
+      ],
+      "heardAt": {
+        "word": "AcneDental",
+        "startSec": 0.88,
+        "endSec": 1.66
+      },
+      "offsetSec": -0.11,
+      "appearsAt": 1.17,
+      "appearsAfterCueSec": 0.4,
+      "stableBefore": true,
+      "before": {
+        "file": "cue0-logo-before.png",
+        "text": "Te"
+      },
+      "after": {
+        "file": "cue0-logo-after.png",
+        "text": "ACME Te"
+      },
+      "afterT": 2.17,
+      "shownAfter": [
+        "ACME"
+      ],
+      "shownBefore": [],
+      "pixelChange": 62.65,
+      "curve": [
+        {
+          "t": 0.17,
+          "diff": 0
+        },
+        {
+          "t": 0.37,
+          "diff": 0
+        },
+        {
+          "t": 0.57,
+          "diff": 0
+        },
+        {
+          "t": 0.77,
+          "diff": 0
+        },
+        {
+          "t": 0.97,
+          "diff": 0
+        },
+        {
+          "t": 1.17,
+          "diff": 37.81
+        },
+        {
+          "t": 1.37,
+          "diff": 59.07
+        },
+        {
+          "t": 1.57,
+          "diff": 62.65
+        },
+        {
+          "t": 1.77,
+          "diff": 62.65
+        },
+        {
+          "t": 1.97,
+          "diff": 62.65
+        },
+        {
+          "t": 2.17,
+          "diff": 62.65
+        },
+        {
+          "t": 2.37,
+          "diff": 62.65
+        },
+        {
+          "t": 2.57,
+          "diff": 62.65
+        },
+        {
+          "t": 2.77,
+          "diff": 62.65
+        },
+        {
+          "t": 2.97,
+          "diff": 62.65
+        },
+        {
+          "t": 3.17,
+          "diff": 62.65
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "kind": "product",
+      "spoken": [
+        "Teeth",
+        "Whitening"
+      ],
+      "show": [
+        "WHITENING"
+      ],
+      "startSec": 5.2,
+      "region": [
+        0.25,
+        0.54,
+        0.75,
+        0.85
+      ],
+      "heardAt": {
+        "word": "teeth",
+        "startSec": 5.28,
+        "endSec": 5.56
+      },
+      "offsetSec": -0.08,
+      "appearsAt": 6.6,
+      "appearsAfterCueSec": 1.4,
+      "stableBefore": true,
+      "before": {
+        "file": "cue1-product-before.png",
+        "text": "AorAFh 6d WISTS) PLAIREICA for SARIN Sa WEY FASAE BINA HIRAT"
+      },
+      "after": {
+        "file": "cue1-product-after.png",
+        "text": "WHITENING"
+      },
+      "afterT": 7.6,
+      "shownAfter": [
+        "WHITENING"
+      ],
+      "shownBefore": [],
+      "pixelChange": 63.82,
+      "curve": [
+        {
+          "t": 4.6,
+          "diff": 0
+        },
+        {
+          "t": 4.8,
+          "diff": 0
+        },
+        {
+          "t": 5,
+          "diff": 0.06
+        },
+        {
+          "t": 5.2,
+          "diff": 0.06
+        },
+        {
+          "t": 5.4,
+          "diff": 0.06
+        },
+        {
+          "t": 5.6,
+          "diff": 0.06
+        },
+        {
+          "t": 5.8,
+          "diff": 0.06
+        },
+        {
+          "t": 6,
+          "diff": 0.06
+        },
+        {
+          "t": 6.2,
+          "diff": 0.06
+        },
+        {
+          "t": 6.4,
+          "diff": 0.06
+        },
+        {
+          "t": 6.6,
+          "diff": 36.14
+        },
+        {
+          "t": 6.8,
+          "diff": 63.82
+        },
+        {
+          "t": 7,
+          "diff": 63.8
+        },
+        {
+          "t": 7.2,
+          "diff": 63.72
+        },
+        {
+          "t": 7.4,
+          "diff": 63.72
+        },
+        {
+          "t": 7.6,
+          "diff": 63.72
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "kind": "offer",
+      "spoken": [
+        "free",
+        "checkup"
+      ],
+      "show": [
+        "checkup"
+      ],
+      "startSec": 7.8,
+      "region": [
+        0.1,
+        0.28,
+        0.9,
+        0.46
+      ],
+      "heardAt": {
+        "word": "free",
+        "startSec": 7.86,
+        "endSec": 8.28
+      },
+      "offsetSec": -0.06,
+      "appearsAt": 10,
+      "appearsAfterCueSec": 2.2,
+      "stableBefore": true,
+      "before": {
+        "file": "cue2-offer-before.png",
+        "text": ""
+      },
+      "after": {
+        "file": "cue2-offer-after.png",
+        "text": "free first checkup"
+      },
+      "afterT": 10.4,
+      "shownAfter": [
+        "checkup"
+      ],
+      "shownBefore": [],
+      "pixelChange": 15.14,
+      "curve": [
+        {
+          "t": 7.2,
+          "diff": 0
+        },
+        {
+          "t": 7.4,
+          "diff": 0
+        },
+        {
+          "t": 7.6,
+          "diff": 0
+        },
+        {
+          "t": 7.8,
+          "diff": 0
+        },
+        {
+          "t": 8,
+          "diff": 0
+        },
+        {
+          "t": 8.2,
+          "diff": 0
+        },
+        {
+          "t": 8.4,
+          "diff": 0
+        },
+        {
+          "t": 8.6,
+          "diff": 0
+        },
+        {
+          "t": 8.8,
+          "diff": 0
+        },
+        {
+          "t": 9,
+          "diff": 0
+        },
+        {
+          "t": 9.2,
+          "diff": 0
+        },
+        {
+          "t": 9.4,
+          "diff": 0
+        },
+        {
+          "t": 9.6,
+          "diff": 0
+        },
+        {
+          "t": 9.8,
+          "diff": 0.51
+        },
+        {
+          "t": 10,
+          "diff": 12.07
+        },
+        {
+          "t": 10.2,
+          "diff": 14.68
+        },
+        {
+          "t": 10.4,
+          "diff": 15.14
+        }
+      ],
+      "verdict": "PASS"
+    }
+  ]
+}

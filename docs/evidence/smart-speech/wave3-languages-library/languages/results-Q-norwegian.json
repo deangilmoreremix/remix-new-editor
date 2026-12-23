@@ -1,0 +1,51 @@
+{
+  "row": "Norwegian",
+  "language": "no",
+  "provider": "piper",
+  "voice": "no_NO-talesyntese-medium",
+  "text": "Hei Alex, denne videoen er laget bare for deg.",
+  "dispatched": {
+    "provider": "piper",
+    "voice": "no_NO-talesyntese-medium",
+    "language": "no",
+    "mode": "wasm",
+    "at": 1797503839837
+  },
+  "generatedSec": 6.114,
+  "previewDurationSec": 2.298776,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Hei Alex denne videoen er laget bare",
+    "for deg"
+  ],
+  "cueCount": 2,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -25.5,
+    "maxDb": -5.2
+  },
+  "whisper": {
+    "heard": "Hei Alex, denne videoen er laget bare for deg.",
+    "similarity": 1,
+    "matrixSimilarity": 0.84
+  },
+  "ocr": {
+    "lang": "nor",
+    "frames": {
+      "frame-0.png": "Your personalized video preview Select a video or image to preview your branding HEI ALEX DENNE VIDEOEN ER LAGET BARE",
+      "frame-1.png": "Your personalized video preview Select a video or image to preview your branding"
+    },
+    "letterRecall": 0.93
+  }
+}
