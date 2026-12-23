@@ -36,7 +36,8 @@
     "Product library: save a product once with reusable selling points and photos, and reuse it in other projects.",
     "Screen replacement: track four screen corners and replace a screen with new footage.",
     "Multicamera sync and music fitting: align cameras by waveform and fit music to the last shot.",
-    "Network and cloud media import, and parallel specialist reviews of a timeline from chat."
+    "Network and cloud media import, and parallel specialist reviews of a timeline from chat.",
+    "Help tooltips: hover or focus any control to see what it does and how to use it."
   ],
   "featureExplanations": [
     {
@@ -244,7 +245,8 @@
   "tips": [
     "Start with a starter workflow, then refine by hand.",
     "Use the history icon to compare earlier versions.",
-    "Rebind shortcuts from the keyboard icon."
+    "Rebind shortcuts from the keyboard icon.",
+    "Hover any button, tab, slider or field for a short card that says what it does and how to use it. Press Escape to dismiss it."
   ],
   "bestPractices": [
     "Keep one project per video.",
@@ -290,7 +292,7 @@
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Synced with upstream OpenChatCut (37 later commits). Built the editor, passed its type check and 663 of 666 verify scripts (the other three need a non-root user, need internet access, or are an upstream test that no longer matches its own text), and opened the dashboard, editor and Product library in a browser.",
+    "evidence": "Synced with upstream OpenChatCut (37 later commits). Built the editor, passed its type check and 663 of 666 verify scripts (the other three need a non-root user, need internet access, or are an upstream test that no longer matches its own text), and opened the dashboard, editor and Product library in a browser. Help tooltips were hovered on every visible control across the dashboard, editor panels, Properties and the main dialogs in a real browser.",
     "verifiedAt": "2026-12-23",
     "verifiedBy": "Code review (LLM-assisted)"
   }

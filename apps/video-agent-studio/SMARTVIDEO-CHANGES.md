@@ -135,3 +135,25 @@ import, parallel specialist reviews, Pi model directory, batched long-recording 
 
 Known upstream defect: `src/agent/tools/livestream-sequence-workflow.verify.ts` asserts a sentence that is not in upstream's own
 `export` skill, so it fails upstream too. Left as is.
+
+## Help tooltips (what each control does and how to use it)
+
+One delegated tooltip for the whole editor, in `src/help/`. Hovering (or keyboard-focusing) any control shows a card
+with what it does and how to use it. It is an outline card with an accent left edge, like the buttons, never filled.
+English only; it follows the language of the control's label, so other interface languages show no card yet.
+
+| File | Change |
+| --- | --- |
+| `src/help/helpTooltip.ts` | The tooltip engine: pointer and focus events on `document`, 380 ms hover delay, Escape hides it. It tries each name a control has (`data-help`, `aria-label`, `data-tip`, visible text, `title`, label, placeholder) and shows the first with an entry. |
+| `src/help/helpLookup.ts` | Finds the entry for a label. Keys ending in `$` match exactly; other keys match the start of the label; the longest key wins. Pattern rules cover data-driven rows (model providers, project cards, fonts). |
+| `src/help/entries/*.ts` | The words: one `what` and one `how` for every control (about 255 entries across 9 files, each under 500 lines). |
+| `src/help/helpLookup.verify.ts` | Checks the lookup rules and that every entry has finished English sentences, a lower-case key and no duplicates. Added to `test:serial`. |
+| `src/help/help-tooltip.css` | The card style, using the skin tokens, so it is lime or cyan with the skin. Hides the older `.cc-tip` label while a help card shows. |
+| `src/main.tsx` | Imports the CSS and calls `installHelpTooltips()`. |
+| `package.json` | `test:serial` runs `src/help/helpLookup.verify.ts`, and also `src/geometry/matte-progress.verify.ts`, which upstream added without wiring it in. `verify-gate-coverage.verify.mjs` still fails on three upstream files over the 500-line ceiling (`desktop/main.ts`, `server/codex/turn-manager.ts`, `src/agent/context-compaction.ts`). |
+| `src/components/inspector/InspectorMediaControls.tsx` | `data-help` on the zoom-curve and transition-type selects, which have no name of their own. |
+| `src/components/settings/DesignStylePanelSections.tsx` | `data-help` on the design-style cards and font choices. |
+| `src/library/SkillsTabPanel.tsx` | `data-help` on the skill cards. |
+
+To add help for a new control: give it a clear label, then add a `what` and `how` entry under that label's lower-case
+text in the matching `src/help/entries/` file. For a control with no usable label, set `data-help="some label"`.
