@@ -30,6 +30,7 @@ import {
   loadSavedVoices, saveVoice,
 } from './smartSpeech.js';
 import { workerPanelHtml, workerPanelAction } from './smartSpeechWorkerPanel.js';
+import { modelManagerHtml, modelManagerAction, modelManagerInput } from './modelManagerPanel.js';
 import { pronunciationPanelHtml, pronunciationPanelAction, pronunciationPanelInput } from './pronunciationPanel.js';
 import { contactName, resolveLineFor, voiceForContacts } from '../personalize/perContact.js';
 import { createModeController } from './speechModeUi.js';
@@ -292,6 +293,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
           <button type="button" class="speech-modal__ghost" data-act="save">☆ Save voice</button>
           ${hardwareNoteHtml()}
           ${workerPanelHtml(storage, esc)}
+          ${modelManagerHtml(storage, esc)}
           <p class="speech-modal__byok">${p.worker ? 'Runs on your own GPU worker (Beam): the line is sent to it, each job is paid compute that you approve first, and the audio is deleted from the worker when it arrives. Built-in voices only. Voices are AI-generated; shared videos tell viewers so.' : d.provider === 'local'
             || d.provider === 'multi' || d.provider === 'head' || d.provider === 'piper' || d.provider === 'sherpa'
       ? 'Runs in your browser: free, no key, and your text never leaves this device. The first use downloads a one-time voice model. Voices are AI-generated; shared videos tell viewers so.'
@@ -662,6 +664,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     if (e.target.dataset?.autoNeeds !== undefined) { ui.autoNeeds = !!e.target.checked; ui.autoMsg = ''; return; }
     if (mc.onChange(e)) return;
     if (pronunciationPanelInput(e, { ui, storage, redraw: draw })) return;
+    if (modelManagerInput(e, { storage, redraw: draw })) return;
     if (e.target.dataset?.k === 'voice') { d.voice = e.target.value; draw(); }
     if (e.target.dataset?.k === 'xlang') { ui.xlang = e.target.value; if (ui.glossaryOpen) draw(); return; }
     if (e.target.dataset?.k === 'localize') { ui.localize = !!e.target.checked; return; }
@@ -789,6 +792,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     if (act === 'stop') { ui.controller?.abort(); return; }
     if (act === 'cancel-gen') { ui.genController?.abort(); return; }
     if (act?.startsWith('worker-')) { workerPanelAction(act, backdrop, { storage, redraw: draw }); return; }
+    if (act?.startsWith('mm-')) { modelManagerAction(act, t.closest('[data-act]'), { storage, redraw: draw, root: backdrop }); return; }
     if (act === 'voice-all') {
       if (mc.isText()) voiceAllAndAdd();
       else mc.runWithContacts((services.listContacts?.() || []).filter((c) => ui.selected?.has(String(c.id))));

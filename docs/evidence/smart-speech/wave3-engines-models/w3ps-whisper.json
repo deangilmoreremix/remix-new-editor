@@ -1,0 +1,17 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "piper__en",
+      "similarity": 0.94,
+      "expected": "Hello, welcome to Acme Dental. Your appointment is confirmed for Tuesday at nine in the morning.",
+      "heard": "Hello, welcome to Acne Dental. Your appointment is confirmed for Tuesday at 9 in the morning."
+    },
+    {
+      "lang": "sherpa__en",
+      "similarity": 0.95,
+      "expected": "Hello, welcome to Acme Dental. Your appointment is confirmed for Tuesday at nine in the morning.",
+      "heard": "Hello welcome to Acme Dental, your appointment is confirmed for Tuesday at 9 in the morning."
+    }
+  ]
+}

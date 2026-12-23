@@ -1,0 +1,65 @@
+{
+  "piper": {
+    "voice": "en_US-amy-low",
+    "firstRunSeconds": 6.056,
+    "audioSeconds": 6.032,
+    "realtimeFactor": 1,
+    "sampleRate": 16000,
+    "rssMBWithVoiceLoaded": 5752,
+    "speedSeconds": {
+      "at0_8": 6.976,
+      "at1_0": 6.032,
+      "at1_25": 5.216
+    },
+    "storedAfter": [
+      {
+        "label": "Piper voices",
+        "mb": 60.2
+      }
+    ],
+    "listedDownloadMB": 63,
+    "device": "WASM (ONNX Runtime Web) in a worker",
+    "languages": 34
+  },
+  "sherpa": {
+    "voice": "kokoro-multi/bf_emma",
+    "firstRunSeconds": 23.595,
+    "audioSeconds": 5.318625,
+    "realtimeFactor": 4.44,
+    "sampleRate": 24000,
+    "rssMBWithModelLoaded": 6055,
+    "speedSeconds": {
+      "at1_0": 5.318625,
+      "at1_25": 4.358041666666667
+    },
+    "storedAfter": [
+      {
+        "label": "Sherpa-ONNX voices",
+        "mb": 148.3
+      }
+    ],
+    "device": "WASM (Sherpa-ONNX runtime) in a worker"
+  },
+  "whisper": {
+    "piper": 0.94,
+    "sherpa": 0.95
+  },
+  "storageBefore": [
+    {
+      "label": "Supertonic 3 voice (31 languages)",
+      "mb": 380.2
+    },
+    {
+      "label": "studioludens/birefnet-lite-512",
+      "mb": 183
+    },
+    {
+      "label": "Kokoro voice (English)",
+      "mb": 88.1
+    },
+    {
+      "label": "other",
+      "mb": 5.3
+    }
+  ]
+}

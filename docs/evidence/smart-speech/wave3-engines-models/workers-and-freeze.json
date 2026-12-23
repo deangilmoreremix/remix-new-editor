@@ -1,0 +1,40 @@
+{
+  "workers": [
+    "http://127.0.0.1:3221/src/features/personalization/shared/personalization/backgroundRemoval/removeBackgroundWorker.js?worker_file&type=module",
+    "http://127.0.0.1:3221/src/lib/editor/ml/supertonic.worker.js?worker_file&type=module"
+  ],
+  "mainThread": {
+    "ort": "undefined",
+    "onnx": []
+  },
+  "longTasksMs": [
+    60,
+    97,
+    60,
+    51,
+    181,
+    58,
+    52,
+    61,
+    54,
+    101,
+    59,
+    73,
+    450,
+    73,
+    56,
+    165,
+    57,
+    61,
+    274,
+    405,
+    58,
+    158
+  ],
+  "longestFrameGapMs": 433,
+  "warmUpSeconds": 2.6,
+  "rssMB": {
+    "before": 5063,
+    "afterWarmUp": 6012
+  }
+}

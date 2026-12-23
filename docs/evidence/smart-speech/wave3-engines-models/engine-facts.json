@@ -1,0 +1,147 @@
+{
+  "supertonic": {
+    "genSeconds": 9.458,
+    "audioSeconds": 6.39827664399093,
+    "realtimeFactor": 1.48,
+    "sampleRate": 44100,
+    "rssDeltaMBWithModelLoaded": 966,
+    "rssTotalMB": 6583,
+    "device": "WASM (ONNX Runtime Web, CPU), in a worker",
+    "downloadMB": 398,
+    "languages": 31,
+    "voices": 10,
+    "speedSeconds": {
+      "at0_8": 7.90374149659864,
+      "at1_0": 6.39827664399093,
+      "at1_25": 5.1678231292517
+    },
+    "mainThread": {
+      "tasks": [],
+      "maxGap": 33
+    }
+  },
+  "kokoro": {
+    "americanAfHeart": {
+      "genSeconds": 21.492,
+      "audioSeconds": 6.57,
+      "realtimeFactor": 3.27,
+      "sampleRate": 24000
+    },
+    "britishBfEmma": {
+      "genSeconds": 15.769,
+      "audioSeconds": 6.245
+    },
+    "speedSeconds": {
+      "at0_8": 8.195,
+      "at1_0": 6.57,
+      "at1_25": 5.495
+    },
+    "longForm": {
+      "words": 64,
+      "genSeconds": 68.59,
+      "audioSeconds": 25.84,
+      "realtimeFactor": 2.65
+    },
+    "rssDeltaMBWithModelLoaded": 53,
+    "rssTotalMB": 5670,
+    "state": {
+      "status": "ready",
+      "progress": 1,
+      "message": "Ready",
+      "cached": true,
+      "consent": true,
+      "optedIn": false,
+      "device": "wasm",
+      "loaded": true
+    },
+    "downloadMB": 93,
+    "voicesEnglish": 28,
+    "mainThreadFirstLine": {
+      "tasks": [
+        180,
+        155,
+        16303
+      ],
+      "maxGap": 16283
+    },
+    "mainThreadLongForm": {
+      "tasks": [
+        68524,
+        57
+      ],
+      "maxGap": 68514
+    }
+  },
+  "whisper": {
+    "supertonic-en": 0.92,
+    "kokoro-af_heart": 0.95,
+    "kokoro-bf_emma": 0.95,
+    "kokoro-long": 0.95
+  },
+  "ortWorkerProxy": {
+    "works": true,
+    "genSeconds": 5.908,
+    "mainThreadWithProxy": {
+      "tasks": [
+        58,
+        221
+      ],
+      "maxGap": 2333,
+      "totalBlockedMs": 279
+    },
+    "mainThreadPlain": {
+      "tasks": [
+        68524,
+        57
+      ],
+      "maxGap": 68514,
+      "totalBlockedMs": 68581
+    }
+  },
+  "quantization": {
+    "quality": "fp32 onnx/model.onnx, about 326 MB, asked first and requested",
+    "other": "q8 onnx/model_quantized.onnx, about 93 MB",
+    "requested": [
+      "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model.onnx",
+      "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model.onnx"
+    ]
+  },
+  "memory": {
+    "rssWithKokoroLoadedMB": 5670,
+    "rssAfterLowMemoryReleaseMB": 5986
+  },
+  "oneHeavyAtATime": {
+    "peak": 1,
+    "log": [
+      {
+        "event": "start",
+        "engine": "kokoro",
+        "running": 1
+      },
+      {
+        "event": "released-idle",
+        "engine": "kokoro"
+      },
+      {
+        "event": "start",
+        "engine": "supertonic",
+        "running": 1
+      }
+    ]
+  },
+  "deviceLoss": {
+    "fellBack": true,
+    "deviceAfter": "wasm",
+    "volume": {
+      "mean": -23.5,
+      "max": -5.7
+    },
+    "whisper": 1,
+    "genSeconds": 15.755,
+    "note": "No GPU exists in this sandbox, so the loss is armed in the real manager (it raises the same message a lost GPUDevice does). The reload on WASM and the audio that came back are real."
+  },
+  "cpuFallback": {
+    "webgpuOptionDisabledInWindow": true,
+    "note": "WebGPU is listed as not available here; the Kokoro and Supertonic runs above are the WASM (CPU) path."
+  }
+}

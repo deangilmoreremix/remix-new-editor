@@ -203,8 +203,10 @@ function loadAudioModelOn(m: AudioModel, device: 'webgpu' | 'wasm', io: { signal
   return withAbortableFetch(io.signal, async () => {
     const track = progressTracker(m, io.onProgress);
     if (m.loader.kind === 'kokoro') {
-      const { KokoroTTS } = await import('kokoro-js');
+      const { KokoroTTS, env: kokoroEnv } = await import('kokoro-js');
       await transformers();
+      // [remix] Run the WASM inference in ONNX Runtime's own worker so the page keeps painting while a line is spoken (on by default; the model manager key remix.models.ortProxy = 0 turns it off).
+      try { const w = (kokoroEnv as unknown as { backends?: { onnx?: { wasm?: { proxy?: boolean } } } }).backends?.onnx?.wasm; if (w) w.proxy = localStorage.getItem('remix.models.ortProxy') !== '0'; } catch { /* storage blocked */ }
       const tts = await withAbort(KokoroTTS.from_pretrained(m.loader.repo, { dtype: m.loader.dtype as 'q8', device, progress_callback: track as never }), io.signal);
       return kokoroRuntime(tts as unknown as Parameters<typeof kokoroRuntime>[0]);
     }
@@ -234,6 +236,9 @@ export function getAudioModelManager(): AudioModelManager {
   if (!shared) shared = new AudioModelManager({
     capability: detectCapability, isCached: isModelCached, deleteCache: deleteModelCache, quota: storageQuota, load: loadAudioModel,
     storage: typeof localStorage !== 'undefined' ? localStorage : undefined,
+    runMode: () => { try { return localStorage.getItem('remix.models.runMode'); } catch { return null; } },
+    onDeviceLost: markWebgpuFailed,
   });
+  (globalThis as unknown as { __audioModelManager?: AudioModelManager }).__audioModelManager = shared; // read by the real-browser checks
   return shared;
 }
