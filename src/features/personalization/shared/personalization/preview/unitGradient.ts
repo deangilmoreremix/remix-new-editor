@@ -6,6 +6,7 @@
  * slice: the same gradient, sized like the block's gradient box and shifted by where the unit sits in the measured row, clipped to its own glyphs.
  */
 import type React from 'react'
+import { gradientOverflowCss } from './textTypography'
 import { unitWidth } from './OutlineStrokeUnderlay'
 
 export interface UnitGradientInput {
@@ -43,6 +44,7 @@ export function makeUnitGradient(o: UnitGradientInput): (rowIndex: number, unit:
       backgroundClip: 'text',
       WebkitTextFillColor: 'transparent',
       color: 'transparent',
+      ...(gradientOverflowCss(o.fontSizePx) as React.CSSProperties),
     }
   }
 }

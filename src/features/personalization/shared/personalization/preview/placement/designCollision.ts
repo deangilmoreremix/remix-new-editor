@@ -135,8 +135,8 @@ export function designCollisionIssues(
 // ── measuring the rendered stage ────────────────────────────────────────────
 
 const DESIGN_ATTR = 'data-remotion-design-id'
-/** The end card counts as covering what is beneath it once it is this opaque (it fades in; below this the layers still show through). */
-export const END_CARD_OPAQUE = 0.9
+/** Anything less visible than this (own opacity, times what the end card still lets through) is not counted. */
+export const MIN_VISIBLE = 0.4
 
 function effectiveOpacity(node: Element, stop: Element): number {
   let o = 1
@@ -152,7 +152,7 @@ function effectiveOpacity(node: Element, stop: Element): number {
 /**
  * Reads every visible text node and picture inside the preview `stage` (the element whose width is the composition scaled down), in
  * composition pixels. Elements inside `[data-remotion-design-id]` are attributed to that design; anything else is an ordinary overlay.
- * Faded-out text (effective opacity under 0.4), the footage itself (a picture covering most of the frame) and the editor's own
+ * Faded-out text (visible opacity under 0.4, which includes what an end card fading in still lets through), the footage itself (a picture covering most of the frame) and the editor's own
  * handles (`aria-label^="Move "`) are skipped.
  */
 export function measureStageItems(stage: HTMLElement, compWidth: number, compHeight: number): MeasuredItem[] {
@@ -164,17 +164,19 @@ export function measureStageItems(stage: HTMLElement, compWidth: number, compHei
   let nodeId = 0
   // The branded end card is an opaque cover drawn above every layer and design once it has faded in: whatever lies beneath it is not visible, so it cannot
   // collide with anything the card shows. (Text a design drew under the card was measured as colliding with the card's own logo / website / call to action.)
+  // While the card fades in it is a cross-dissolve: what lies beneath it is seen at (1 - card opacity) of its own opacity. So the same visibility rule
+  // (MIN_VISIBLE) applies to what is really on screen at that time, not a fixed "covered at 90%" switch: at card 0.5 a beneath item shows at 50%, at 0.7 at 30% (not counted).
   const card = stage.querySelector('[data-pz-end-card]')
-  const cardCovers = card !== null && effectiveOpacity(card, stage) >= END_CARD_OPAQUE
+  const cardOpacity = card ? effectiveOpacity(card, stage) : 0
   // The card's own pieces are the closing scene's, not a customer layer or a design (nothing there can be moved to clear a design drawn beneath the card), so they are not measured either.
-  const hiddenByCard = (el: Element) => card !== null && (card.contains(el) || cardCovers)
+  const visibility = (el: Element): number => (card !== null && card.contains(el) ? 0 : effectiveOpacity(el, stage) * (1 - cardOpacity))
   const ownerOf = (el: Element | null): string => el?.closest(`[${DESIGN_ATTR}]`)?.getAttribute(DESIGN_ATTR) ?? ''
   const walker = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT)
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const text = (n.textContent ?? '').trim()
     const parent = n.parentElement
     if (!text || !parent || parent.closest('[aria-label^="Move "]') || parent.closest('script,style')) continue
-    if (effectiveOpacity(parent, stage) < 0.4 || hiddenByCard(parent)) continue
+    if (visibility(parent) < MIN_VISIBLE) continue
     const range = document.createRange()
     range.selectNodeContents(n)
     if (typeof range.getClientRects !== 'function') continue // an environment without layout (no measuring possible)
@@ -184,7 +186,7 @@ export function measureStageItems(stage: HTMLElement, compWidth: number, compHei
     items.push({ kind: owner ? 'design-text' : 'overlay-text', owner, nodeId: nodeId++, text, rects })
   }
   for (const img of stage.querySelectorAll('img')) {
-    if (img.closest('[aria-label^="Move "]') || effectiveOpacity(img, stage) < 0.4 || hiddenByCard(img)) continue
+    if (img.closest('[aria-label^="Move "]') || visibility(img) < MIN_VISIBLE) continue
     const r = rel(img.getBoundingClientRect())
     const w = r.right - r.left
     const h = r.bottom - r.top

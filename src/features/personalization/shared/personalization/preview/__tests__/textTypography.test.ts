@@ -213,7 +213,7 @@ describe('drawing CSS', () => {
     expect(css.backgroundImage).toBe('linear-gradient(90deg, #ff0000, #0000ff)')
     expect(css.backgroundClip).toBe('text')
     expect(css.WebkitTextFillColor).toBe('transparent')
-    expect(css.backgroundSize).toBe('500.00px 120.00px')
+    expect(css.backgroundSize).toBe('500.00px 155.00px')
     expect(css.backgroundPosition).toBe('40.00px 0px')
   })
 })
@@ -349,5 +349,20 @@ describe('call-to-action pill typography', () => {
   it('letter spacing and line spacing still apply; typography without outline or shadow changes no shadow', () => {
     expect(pill({ letterSpacing: 0.1 }).letterSpacing).not.toBe(pill().letterSpacing)
     expect(pill({ letterSpacing: 0.1 }).textShadow).toBeUndefined()
+  })
+})
+
+describe('gradient text overflow below the line box', () => {
+  it('pads the gradient box for descenders without moving the text (equal negative margin) and stretches the gradient image by the same amount', async () => {
+    const { typographyCss, gradientOverflowPx } = await import('../textTypography')
+    const t = { gradient: { from: '#ffffff', to: '#ffff00', angle: 90 }, outline: { color: '#ff0000', width: 0.06 } }
+    for (const under of [true, false]) {
+      const css = typographyCss(t as never, 100, 'none', { offsetLeftPx: 0, widthPx: 500, heightPx: 120 }, under) as Record<string, string>
+      expect(css.paddingBottom).toBe('35px')
+      expect(css.marginBottom).toBe('-35px')
+      expect(css.backgroundSize).toBe('500.00px 155.00px')
+    }
+    expect(gradientOverflowPx(100)).toBe(35)
+    expect((typographyCss({ outline: { color: '#f00', width: 0.05 } } as never, 100, 'none') as Record<string, string>).paddingBottom).toBeUndefined()
   })
 })

@@ -28,10 +28,12 @@ export interface MotionTextProps {
    * Gradient text: the style that paints this unit's own slice of the gradient (see `unitGradient.ts`). The browser's `background-clip: text` of the
    * block does not reach into inline-block units (they paint atomically), so without it staggered gradient text is invisible in the live preview.
    */
+  /** Text with both directions: units are plain inline spans that only fade (no inline-block, lift or blur), so the browser's bidi ordering still sees one run. */
+  plain?: boolean
   unitGradient?: (rowIndex: number, unit: string, before: string, row: string) => React.CSSProperties
 }
 
-export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, animation, fontSizePx, decorative, stroke, unitGradient }: MotionTextProps): React.JSX.Element {
+export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, animation, fontSizePx, decorative, stroke, unitGradient, plain }: MotionTextProps): React.JSX.Element {
   const plan = staggerPlan(lines, mode)
   const renderLine = (units: (typeof plan.lines)[number]['units'], rowIndex = 0) => {
     const row = units.map((x) => x.text).join('')
@@ -42,6 +44,7 @@ export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, 
       if (u.space) return <React.Fragment key={i}>{u.text}</React.Fragment>
       const m = unitMotion(u.index, plan.count, frame, startFrame, fps, motion, animation, fontSizePx, mode)
       const transform = m.translateX || m.translateY ? `translate(${m.translateX}px, ${m.translateY}px)` : undefined
+      if (plain) return <span key={i} data-testid={decorative ? undefined : 'motion-unit'} style={{ opacity: m.opacity, whiteSpace: 'pre' }}>{u.text}</span>
       const gradient = unitGradient && !decorative && rows ? unitGradient(rowIndex, u.text, prefix, row) : null
       return (
         <span

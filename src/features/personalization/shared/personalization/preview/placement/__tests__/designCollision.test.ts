@@ -88,6 +88,28 @@ describe('measureStageItems (DOM)', () => {
     }
     expect(build('1')).toEqual([]) // opaque card: the design's text beneath is not visible, the card's own text is not a layer
     vi.restoreAllMocks()
-    expect(build('0.6').map((i) => i.text)).toEqual(['Offer']) // still fading in: what is beneath shows through
+    vi.restoreAllMocks()
+    expect(build('0.5').map((i) => i.text)).toEqual(['Offer']) // cross-dissolve: beneath still shows at 50%
+    vi.restoreAllMocks()
+    expect(build('0.6').map((i) => i.text)).toEqual(['Offer']) // 40% visible: still counted
+    vi.restoreAllMocks()
+    expect(build('0.7')).toEqual([]) // 30% visible: not counted (was measured as fully visible until the card reached 90%)
+    vi.restoreAllMocks()
+    expect(build('0.85')).toEqual([])
+  })
+})
+
+describe('end card cross-dissolve', () => {
+  it('no frame shows something beneath the card AND one of the card\'s own pieces at the visibility the detector counts (so the card\'s pieces need no measuring)', async () => {
+    const { interpolate, Easing } = await import('remotion')
+    const { itemEntrance } = await import('../../motion')
+    const { MIN_VISIBLE } = await import('../designCollision')
+    let peak = 0
+    for (let f = 0; f <= 16; f++) {
+      const fade = interpolate(f, [0, 15], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic) })
+      for (let i = 0; i < 4; i++) peak = Math.max(peak, Math.min(1 - fade, fade * itemEntrance(i, f, 30, 0).opacity))
+    }
+    expect(peak).toBeLessThan(MIN_VISIBLE)
+    expect(peak).toBeGreaterThan(0.38) // the measured peak is 0.394 at the 4th frame
   })
 })

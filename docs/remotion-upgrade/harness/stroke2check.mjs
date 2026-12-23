@@ -13,6 +13,8 @@ const HE = 'שירותי חימום וקירור אמינים לכל בית בכ
 const MIX_AR = 'خدمات التدفئة HVAC والتبريد الموثوقة Smart Home لكل منزل في كل موسم'
 const MIX_LT = 'Same day Heating خدمات التدفئة والتبريد and cooling for every home'
 const JUST = 'Reliable heating and cooling service for every home, every season of the year, with a same day visit and a clear written price before any work starts'
+const MIX_JUST = 'Reliable heating and cooling service خدمات التدفئة والتبريد الموثوقة for every home, every season of the year, with a same day visit and a clear written price'
+const MIX_JUST_AR = AR + ' HVAC ' + AR + ' Smart Home ' + AR
 const RED = { color: '#ff0000', width: 0.06 }
 const GRAD = { from: '#ffffff', to: '#ffff00', angle: 90 }
 const head = (id, frames, patch, text = SHARP, aspect = '16:9') => frames.map((frame) => ({ id: `${id}@${frame}`, base: id, aspect, frame, brand: { businessName: '', headline: text }, layerPatch: { ...HIDE, headline: { color: '#ffffff', x: 0.5, y: 0.4, scale: 0.1, animation: 'none', ...patch } } }))
@@ -45,6 +47,11 @@ const cases = [
   ...head('gw-outline', [S], { animation: 'slide-up', typography: { gradient: GRAD, outline: RED } }, MULTI),
   ...head('gjust', [S], { textAlign: 'justify', x: 0.5, scale: 0.05, typography: { gradient: GRAD } }, JUST),
   ...head('mixed-grad', [S], { typography: { gradient: GRAD, outline: RED } }, MIX_AR),
+  ...head('mixed-stag-char', [E, S], { animation: 'fade', motion: { stagger: 'char', staggerFrames: 2 }, typography: { outline: RED } }, MIX_AR),
+  ...head('mixed-stag-word', [E, S], { animation: 'slide-up', motion: { stagger: 'word', staggerFrames: 4 }, typography: { outline: RED } }, MIX_AR),
+  ...head('mixed-stag-line', [E, S], { animation: 'fade', motion: { stagger: 'line', staggerFrames: 8 }, typography: { outline: RED } }, MIX_LT),
+  ...head('mixed-just', [S], { textAlign: 'justify', x: 0.5, scale: 0.05, typography: { outline: RED } }, MIX_JUST),
+  ...head('mixed-just-ar', [S], { textAlign: 'justify', scale: 0.05, typography: { outline: RED } }, MIX_JUST_AR),
   ...head('static-ref', [S], { typography: { outline: RED } }, SHARP),
   ...head('justify', [S], { textAlign: 'justify', x: 0.5, scale: 0.05, typography: { outline: RED } }, JUST),
   ...head('justify-ar', [S], { textAlign: 'justify', scale: 0.05, typography: { outline: RED } }, AR + ' ' + AR),

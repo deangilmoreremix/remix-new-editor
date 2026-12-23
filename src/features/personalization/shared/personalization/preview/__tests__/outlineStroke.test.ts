@@ -29,10 +29,21 @@ describe('true-stroke outline: mixed-direction text', () => {
     expect(strokeUnderlayEligible({ ...ok, mixed: true, rtl: true })).toBe(true)
     expect(strokeUnderlayEligible({ ...ok, mixed: true, rtl: false, wordMode: true })).toBe(true)
   })
-  it('keeps per-unit modes (stagger, justified) on the ring, and never strokes mixed text per word box', () => {
-    expect(strokeUnderlayEligible({ ...ok, mixed: true, unitMode: true })).toBe(false)
+  it('strokes character / word / line stagger as one svg text with per-unit tspans; justified stays on the ring, and mixed text is never stroked per word box', () => {
+    expect(strokeUnderlayEligible({ ...ok, mixed: true, unitMode: true })).toBe(true)
+    expect(strokeUnderlayEligible({ ...ok, mixed: false, unitMode: true })).toBe(false)
+    expect(strokeUnderlayEligible({ ...ok, mixed: true, unitMode: true, align: 'justify' })).toBe(false)
     expect(strokeUnderlayEligible({ ...ok, mixed: true, align: 'justify' })).toBe(false)
     expect(strokeUnitEligible({ ...ok, mixed: true, wordMode: true })).toBe(false)
+  })
+  it('fades each stagger unit of a mixed row with its own tspan opacity, spaces included, in one text element', () => {
+    const typography = { outline: { color: '#ff0000', width: 0.06 } }
+    const host: React.CSSProperties = { fontFamily: 'sans-serif', fontWeight: 700, lineHeight: 1.1, textAlign: 'right' }
+    const html = renderToStaticMarkup(React.createElement(OutlineStrokeUnderlay, { typography, fontSizePx: 40, widthPx: 400, hostStyle: host, lines: ['ab ج'], rtl: true, defaultShadow: 'none', rowUnits: () => [{ text: 'a', opacity: 1 }, { text: 'b', opacity: 0.5 }, { text: ' ', opacity: 1 }, { text: 'ج', opacity: 0 }], children: 'x' }))
+    expect((html.match(/<text /g) ?? []).length).toBe(1)
+    expect((html.match(/<tspan/g) ?? []).length).toBe(4)
+    expect(html).toContain('fill-opacity="0.5"')
+    expect(html).toContain('fill-opacity="0"')
   })
   it('draws a row with both scripts as a single text element in the paragraph direction', () => {
     const typography = { outline: { color: '#ff0000', width: 0.06 } }

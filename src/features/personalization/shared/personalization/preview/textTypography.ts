@@ -209,6 +209,18 @@ export function decorationBleedPx(t: LayerTypography | undefined, fontSizePx: nu
  * The CSS the typography adds on top of the role's own text style. `ink` (composition px) places a gradient on the glyph extent when the
  * text element is wider than its text.
  */
+/**
+ * `background-clip: text` only paints inside the element's own box, so a descender or diacritic that hangs below a tight line box (Arabic tails, "g", "y")
+ * lost its gradient and showed the outline colour (measured: 696 red pixels beyond the glyphs in the mixed-direction gradient case). The box gets bottom
+ * padding for the overflow, cancelled by an equal negative margin, so the text does not move.
+ */
+export const GRADIENT_OVERFLOW_EM = 0.35
+export function gradientOverflowPx(fontSizePx: number): number { return Math.round(fontSizePx * GRADIENT_OVERFLOW_EM * 100) / 100 }
+export function gradientOverflowCss(fontSizePx: number): Record<string, string> {
+  const px = gradientOverflowPx(fontSizePx)
+  return { paddingBottom: `${px}px`, marginBottom: `${-px}px` }
+}
+
 export function typographyCss(
   t: LayerTypography | undefined,
   fontSizePx: number,
@@ -228,10 +240,11 @@ export function typographyCss(
       css.backgroundClip = 'text'
       css.WebkitTextFillColor = 'transparent'
       css.color = 'transparent'
+      Object.assign(css, gradientOverflowCss(fontSizePx))
       if (ink) {
         const k = ink.scale ?? 1
         css.backgroundRepeat = 'no-repeat'
-        css.backgroundSize = `${(ink.widthPx * k).toFixed(2)}px ${(ink.heightPx * k).toFixed(2)}px`
+        css.backgroundSize = `${(ink.widthPx * k).toFixed(2)}px ${(ink.heightPx * k + gradientOverflowPx(fontSizePx)).toFixed(2)}px`
         css.backgroundPosition = `${(ink.offsetLeftPx * k).toFixed(2)}px 0px`
       }
     }
@@ -274,10 +287,11 @@ export function typographyCss(
     css.backgroundClip = 'text'
     css.WebkitTextFillColor = 'transparent'
     css.color = 'transparent'
+    Object.assign(css, gradientOverflowCss(fontSizePx))
     if (ink) {
       const k = ink.scale ?? 1
       css.backgroundRepeat = 'no-repeat'
-      css.backgroundSize = `${(ink.widthPx * k).toFixed(2)}px ${(ink.heightPx * k).toFixed(2)}px`
+      css.backgroundSize = `${(ink.widthPx * k).toFixed(2)}px ${(ink.heightPx * k + gradientOverflowPx(fontSizePx)).toFixed(2)}px`
       css.backgroundPosition = `${(ink.offsetLeftPx * k).toFixed(2)}px 0px`
     }
   }

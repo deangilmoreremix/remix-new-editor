@@ -30,7 +30,8 @@ import { VideoLayersLayer } from './VideoLayersLayer'
 import { designSlotOf, fontStackById, isImageLayerKind, isSceneLayer, sceneLengths, toBox } from './presets'
 import { darkenColor } from '../templates/designs/shared'
 import { entranceFor, exitFor, itemEntrance, staggerModeFor, usesWordEntrance, wordEntrance } from './motion'
-import { fxTransformParts, textRevealFor } from './motionFx'
+import { fxTransformParts, textRevealFor, unitMotion } from './motionFx'
+import { staggerPlan } from './motionPlan'
 import { MotionText } from './MotionText'
 import { MainTransitionWrap, SceneTransitionSide } from './SceneTransition'
 import { sceneTransitionFrames, sceneTransitionProgress } from './sceneTransition'
@@ -1146,7 +1147,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                   const ownGradient: React.CSSProperties = unitGradient ? { backgroundImage: 'none', WebkitBackgroundClip: 'border-box', backgroundClip: 'border-box' } : {}
                   const body = (decorative: boolean, stroke?: (t: string) => React.ReactNode) =>
                     unitMode
-                      ? <MotionText lines={drawLines ?? [text]} rows={Boolean(drawLines)} mode={unitMode} frame={frame} startFrame={entryFrame} fps={settings.fps} motion={layer.motion} animation={layer.animation} fontSizePx={box.fontSizePx} decorative={decorative} stroke={stroke} unitGradient={unitGradient} />
+                      ? <MotionText lines={drawLines ?? [text]} rows={Boolean(drawLines)} mode={unitMode} frame={frame} startFrame={entryFrame} fps={settings.fps} motion={layer.motion} animation={layer.animation} fontSizePx={box.fontSizePx} decorative={decorative} stroke={stroke} unitGradient={unitGradient} plain={mixedText} />
                       : drawLines
                       ? drawLines.map((line, li) => (
                           <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap' }}>
@@ -1168,7 +1169,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     <TextOpacityGroup opacity={textGroupOpacity(layer.typography)}>
                       {/* Gradient text with an outline: the ring comes from a copy of the text UNDER the (opaque) gradient copy, because the exporter paints a shadow ring over a gradient fill. */}
                       {strokeRows && layer.typography && drawLines ? (
-                        <OutlineStrokeUnderlay typography={layer.typography} fontSizePx={box.fontSizePx} widthPx={box.widthPx} hostStyle={textStyle} lines={drawLines} rtl={isRtlText(text)} rowWords={wordMode && mixedText ? (line, li) => { const off = drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0); return wordsOf(line).map((word, i) => ({ text: word, opacity: wordEntrance(off + i, words.length, frame, entryFrame, settings.fps, box.fontSizePx).opacity })) } : undefined} defaultShadow={TEXT_SHADOW}>{body(true)}</OutlineStrokeUnderlay>
+                        <OutlineStrokeUnderlay typography={layer.typography} fontSizePx={box.fontSizePx} widthPx={box.widthPx} hostStyle={textStyle} lines={drawLines} rtl={isRtlText(text)} rowUnits={unitMode && mixedText && drawLines ? (line, li) => { const plan = staggerPlan(drawLines, unitMode); return plan.lines[li].units.map((u) => ({ text: u.text, opacity: u.space ? 1 : unitMotion(u.index, plan.count, frame, entryFrame, settings.fps, layer.motion, layer.animation, box.fontSizePx, unitMode).opacity })) } : undefined} rowWords={wordMode && mixedText ? (line, li) => { const off = drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0); return wordsOf(line).map((word, i) => ({ text: word, opacity: wordEntrance(off + i, words.length, frame, entryFrame, settings.fps, box.fontSizePx).opacity })) } : undefined} defaultShadow={TEXT_SHADOW}>{body(true)}</OutlineStrokeUnderlay>
                       ) : strokeUnits && layer.typography ? (
                         <OutlineStrokeUnderlay units typography={layer.typography} fontSizePx={box.fontSizePx} widthPx={box.widthPx} hostStyle={textStyle} rtl={isRtlText(text)} defaultShadow={TEXT_SHADOW}>{(stroke) => body(true, stroke)}</OutlineStrokeUnderlay>
                       ) : layer.typography && needsOutlineUnderlay(layer.typography) ? (

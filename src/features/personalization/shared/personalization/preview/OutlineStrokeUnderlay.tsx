@@ -28,7 +28,7 @@ interface EligibleInput { typography: LayerTypography | undefined; lines: readon
  * text only (its words are plain inline spans that fade, so the SVG fades the same words with per-word tspans, see `rowWords`).
  */
 export function strokeUnderlayEligible(o: EligibleInput): boolean {
-  return Boolean(o.typography?.outline && o.lines && o.lines.length > 0 && o.align !== 'justify' && !o.unitMode && (!o.wordMode || o.mixed))
+  return Boolean(o.typography?.outline && o.lines && o.lines.length > 0 && o.align !== 'justify' && (!o.unitMode || o.mixed) && (!o.wordMode || o.mixed))
 }
 
 /** Text drawn as per-word / per-character / per-line units (entrance, stagger) or justified: the stroke is drawn per unit (`UnitStroke`). */
@@ -111,13 +111,15 @@ export const OutlineStrokeUnderlay: React.FC<{
   lines?: readonly string[]
   /** Mixed-direction word entrance: the words of a row with the opacity each is drawn at, so one `<text>` fades its words like the real text does. */
   rowWords?: (line: string, index: number) => ReadonlyArray<{ text: string; opacity: number }>
+  /** Mixed-direction character / word / line stagger: the row's units (spaces included) with the opacity each is drawn at, concatenated without separators. */
+  rowUnits?: (line: string, index: number) => ReadonlyArray<{ text: string; opacity: number }>
   /** Per-unit mode: the children are drawn by a function that is given `stroke(text)` and puts it inside every unit's own span (see `UnitStroke`). */
   units?: boolean
   rtl?: boolean
   /** Sizes the host exactly like the real text does (an invisible copy of it). */
   children: React.ReactNode | ((stroke: StrokeFn) => React.ReactNode)
   defaultShadow: string
-}> = ({ typography, fontSizePx, widthPx, hostStyle, lines = [], units, rtl, rowWords, children, defaultShadow }) => {
+}> = ({ typography, fontSizePx, widthPx, hostStyle, lines = [], units, rtl, rowWords, rowUnits, children, defaultShadow }) => {
   const o = typography.outline
   if (!o) return null
   const lineH = (typeof hostStyle.lineHeight === 'number' ? hostStyle.lineHeight : Number(hostStyle.lineHeight) || 1.2) * fontSizePx
@@ -151,7 +153,7 @@ export const OutlineStrokeUnderlay: React.FC<{
         {units ? null : (
           <svg width={boxW} height={boxH} style={{ position: 'absolute', left: -pad, top: -pad, overflow: 'visible', ...(filter ? { filter } : {}) }}>
             {lines.map((line, i) => (
-              <text key={i} x={x + pad} y={baseline(i) + pad} textAnchor={rowAnchor} direction={rtl ? 'rtl' : undefined} fill={o.color} stroke={o.color} strokeWidth={o.width * fontSizePx * 2} strokeLinejoin="round" strokeLinecap="round" style={{ whiteSpace: 'pre', ...(rtl ? { unicodeBidi: 'embed' as const } : {}), ...fontCss }}>{rowWords ? rowWords(line, i).map((w, k) => (
+              <text key={i} x={x + pad} y={baseline(i) + pad} textAnchor={rowAnchor} direction={rtl ? 'rtl' : undefined} fill={o.color} stroke={o.color} strokeWidth={o.width * fontSizePx * 2} strokeLinejoin="round" strokeLinecap="round" style={{ whiteSpace: 'pre', ...(rtl ? { unicodeBidi: 'embed' as const } : {}), ...fontCss }}>{rowUnits ? rowUnits(line, i).map((w, k) => <tspan key={k} fillOpacity={w.opacity} strokeOpacity={w.opacity}>{w.text}</tspan>) : rowWords ? rowWords(line, i).map((w, k) => (
                 <React.Fragment key={k}>{k > 0 ? ' ' : null}<tspan fillOpacity={w.opacity} strokeOpacity={w.opacity}>{w.text}</tspan></React.Fragment>
               )) : line || ' '}</text>
             ))}

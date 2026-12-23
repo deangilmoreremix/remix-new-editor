@@ -20,6 +20,7 @@ import { Tip } from './editor/Tip'
 import { RemoveBrandingControl } from './RemoveBrandingControl'
 import { videoBeforeRecast } from '../DemoPersonalizeProvider'
 import { LayoutQualityPanel } from './LayoutQualityPanel'
+import { SevereExportWarning } from './SevereExportWarning'
 import { useLayoutQuality } from './useLayoutQuality'
 import { severeBeforeExport } from '../preview/placement/layoutQa'
 import { C, badgeStyle, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle, softPanelStyle } from './tokens'
@@ -484,16 +485,8 @@ export function StepPreviewApprove(): React.JSX.Element {
                 </p>
               )}
               {showSevere && !severeAcked && severe.length > 0 && (
-                <div data-testid="guided-severe-warning" role="alert" style={{ ...hintStyle, color: '#fcd34d', border: `1px solid ${C.border}`, borderRadius: 8, padding: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <strong style={{ fontWeight: 800 }}>{severe.length} layout problem{severe.length === 1 ? '' : 's'} may show in the finished video:</strong>
-                  <ul style={{ margin: 0, paddingLeft: 16 }}>{severe.slice(0, 5).map((i, n) => <li key={`${i.code}-${n}`}>{i.message}</li>)}</ul>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    {quality.applyAllSafe && (
-                      <button type="button" data-testid="guided-severe-fix" onClick={() => { quality.applyAllSafe?.(); setShowSevere(false) }} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11 }}>Apply all safe corrections</button>
-                    )}
-                    <button type="button" data-testid="guided-severe-anyway" onClick={() => { setSevereAckKey(severeKey); setShowSevere(false); void runPath('branded-render') }} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11 }}>Render anyway</button>
-                  </div>
-                </div>
+                <SevereExportWarning testIdPrefix="guided" severe={severe} quality={quality}
+                  onRenderAnyway={() => { setSevereAckKey(severeKey); setShowSevere(false); void runPath('branded-render') }} />
               )}
               {isBrandedPath && !previewApproved && !generating && (
                 <p data-testid="guided-render-needs-approval" style={{ ...hintStyle, color: '#fcd34d' }}>
