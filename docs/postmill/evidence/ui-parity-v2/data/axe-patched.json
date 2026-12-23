@@ -1,0 +1,684 @@
+{
+ "dashboard__desktop": [
+  {
+   "id": "heading-order",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "h4"
+   ]
+  },
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 43,
+   "sample": [
+    ".gap-\\[32px\\] > a[href=\"/\"][aria-label=\"Home\"]",
+    ".text-textItemFocused > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]",
+    "a[title=\"Agent\"] > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]"
+   ]
+  }
+ ],
+ "calendar-week__desktop": [
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 66,
+   "sample": [
+    ".gap-\\[32px\\] > a[href=\"/\"][aria-label=\"Home\"]",
+    "a[title=\"Home\"] > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]",
+    "a[title=\"Agent\"] > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]"
+   ]
+  }
+ ],
+ "calendar-month__desktop": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "n": 1,
+   "sample": [
+    ".border-dangerText\\/30 > .wrap-break-word"
+   ]
+  },
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 90,
+   "sample": [
+    ".gap-\\[32px\\] > a[href=\"/\"][aria-label=\"Home\"]",
+    "a[title=\"Home\"] > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]",
+    "a[title=\"Agent\"] > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]"
+   ]
+  }
+ ],
+ "calendar-list__desktop": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "n": 8,
+   "sample": [
+    ".grid-cols-1.md\\:grid-cols-2.xl\\:grid-cols-3:nth-child(2) > .text-left.border-transparent[draggable=\"true\"] > .min-h-\\[2",
+    ".opacity-75 > .text-textColor\\/65.font-medium.leading-\\[12px\\]",
+    ".ring-2 > .min-h-\\[22px\\].ps-\\[6px\\].pe-\\[2px\\] > .gap-\\[3px\\].shrink-0.items-center > .items-end.opacity-80.leading-non"
+   ]
+  },
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 45,
+   "sample": [
+    ".gap-\\[32px\\] > a[href=\"/\"][aria-label=\"Home\"]",
+    "a[title=\"Home\"] > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]",
+    "a[title=\"Agent\"] > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]"
+   ]
+  }
+ ],
+ "composer__desktop": [
+  {
+   "id": "aria-required-children",
+   "impact": "critical",
+   "n": 1,
+   "sample": [
+    ".-my-\\[10px\\]"
+   ]
+  },
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 24,
+   "sample": [
+    ".gap-\\[32px\\] > a[href=\"/\"][aria-label=\"Home\"]",
+    "a[title=\"Home\"] > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]",
+    "a[title=\"Agent\"] > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]"
+   ]
+  }
+ ],
+ "settings__desktop": [
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 51,
+   "sample": [
+    ".gap-\\[32px\\] > a[href=\"/\"][aria-label=\"Home\"]",
+    "a[title=\"Home\"] > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]",
+    "a[title=\"Agent\"] > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]"
+   ]
+  }
+ ],
+ "settings-channels__desktop": [
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 37,
+   "sample": [
+    ".gap-\\[32px\\] > a[href=\"/\"][aria-label=\"Home\"]",
+    "a[title=\"Home\"] > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]",
+    "a[title=\"Agent\"] > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]"
+   ]
+  }
+ ],
+ "agents__desktop": [
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 15,
+   "sample": [
+    ".gap-\\[32px\\] > a[href=\"/\"][aria-label=\"Home\"]",
+    "a[title=\"Home\"] > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]",
+    ".text-textItemFocused > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]"
+   ]
+  }
+ ],
+ "analytics__desktop": [
+  {
+   "id": "heading-order",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    ".text-\\[15px\\]"
+   ]
+  },
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 116,
+   "sample": [
+    ".gap-\\[32px\\] > a[href=\"/\"][aria-label=\"Home\"]",
+    "a[title=\"Home\"] > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]",
+    "a[title=\"Agent\"] > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]"
+   ]
+  }
+ ],
+ "user-security__desktop": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "n": 4,
+   "sample": [
+    ".py-\\[12px\\].gap-\\[12px\\].bg-newBgColor:nth-child(1) > .flex-1 > p:nth-child(1) > .font-\\[400\\].ml-\\[8px\\].text-textColo",
+    ".py-\\[12px\\].gap-\\[12px\\].bg-newBgColor:nth-child(1) > .flex-1 > .mt-\\[2px\\].text-textColor\\/40",
+    ".py-\\[12px\\].gap-\\[12px\\].bg-newBgColor:nth-child(2) > .flex-1 > p:nth-child(1) > .font-\\[400\\].ml-\\[8px\\].text-textColo"
+   ]
+  },
+  {
+   "id": "empty-heading",
+   "impact": "minor",
+   "n": 1,
+   "sample": [
+    ".text-headingTitle"
+   ]
+  },
+  {
+   "id": "heading-order",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    ".justify-between > h4"
+   ]
+  },
+  {
+   "id": "label",
+   "impact": "critical",
+   "n": 3,
+   "sample": [
+    ".gap-\\[8px\\].flex-col.flex:nth-child(2) > input",
+    ".gap-\\[8px\\].flex-col.flex:nth-child(3) > input",
+    ".gap-\\[8px\\].flex-col.flex:nth-child(4) > input"
+   ]
+  },
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 24,
+   "sample": [
+    ".gap-\\[32px\\] > a[href=\"/\"][aria-label=\"Home\"]",
+    "a[title=\"Home\"] > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]",
+    "a[title=\"Agent\"] > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]"
+   ]
+  }
+ ],
+ "files__desktop": [
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 18,
+   "sample": [
+    ".gap-\\[32px\\] > a[href=\"/\"][aria-label=\"Home\"]",
+    "a[title=\"Home\"] > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]",
+    "a[title=\"Agent\"] > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]"
+   ]
+  }
+ ],
+ "campaigns__desktop": [
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 18,
+   "sample": [
+    ".gap-\\[32px\\] > a[href=\"/\"][aria-label=\"Home\"]",
+    "a[title=\"Home\"] > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]",
+    "a[title=\"Agent\"] > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]"
+   ]
+  }
+ ],
+ "add-channel-modal__desktop": [
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 66,
+   "sample": [
+    ".gap-\\[32px\\] > a[aria-label=\"Home\"][href=\"/\"]",
+    "a[title=\"Home\"] > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]",
+    "a[title=\"Agent\"] > .custom\\:text-\\[9px\\].minCustom\\:text-\\[10px\\].leading-\\[1\\.1\\]"
+   ]
+  }
+ ],
+ "login__desktop": [
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 10,
+   "sample": [
+    ".gap-\\[10px\\]",
+    "form > .flex-1.flex-col.flex > div:nth-child(1)",
+    ".gap-\\[12px\\].flex-col.flex > .text-textColor"
+   ]
+  }
+ ],
+ "dashboard__mobile": [
+  {
+   "id": "heading-order",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "h4"
+   ]
+  },
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 32,
+   "sample": [
+    ".mobile\\:flex.hidden[href=\"/\"]",
+    ".mobile\\:flex-row",
+    "div[data-section-id=\"setup\"] > .border-b.py-\\[12px\\].gap-\\[12px\\]"
+   ]
+  }
+ ],
+ "calendar-week__mobile": [
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 29,
+   "sample": [
+    ".text-\\[24px\\]",
+    ".items-baseline",
+    ".h-\\[36px\\].px-\\[10px\\].shrink-0"
+   ]
+  }
+ ],
+ "calendar-month__mobile": [
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 37,
+   "sample": [
+    ".text-\\[24px\\]",
+    ".items-baseline",
+    ".h-\\[36px\\].px-\\[10px\\].shrink-0"
+   ]
+  }
+ ],
+ "calendar-list__mobile": [
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 32,
+   "sample": [
+    ".text-\\[24px\\]",
+    ".items-baseline",
+    ".text-start.min-h-\\[21px\\].mt-\\[10px\\]:nth-child(1)"
+   ]
+  }
+ ],
+ "composer__mobile": [
+  {
+   "id": "aria-required-children",
+   "impact": "critical",
+   "n": 1,
+   "sample": [
+    ".-my-\\[10px\\]"
+   ]
+  },
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 10,
+   "sample": [
+    ".text-\\[24px\\]",
+    ".text-\\[11px\\]",
+    ".items-stretch.border-b.border-newTableBorder"
+   ]
+  }
+ ],
+ "settings__mobile": [
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 21,
+   "sample": [
+    ".text-\\[24px\\]",
+    ".gap-\\[6px\\]",
+    ".items-start.p-\\[16px\\][href=\"/settings/ai\"] > .gap-\\[5px\\].min-w-0.flex-col"
+   ]
+  }
+ ],
+ "settings-channels__mobile": [
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 7,
+   "sample": [
+    ".text-\\[24px\\]",
+    ".mx-auto > .gap-\\[4px\\].flex-col",
+    ".mobile\\:flex-col > .flex-1.relative"
+   ]
+  }
+ ],
+ "agents__mobile": [
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 3,
+   "sample": [
+    ".text-\\[24px\\]",
+    ".text-\\[18px\\]",
+    ".text-\\[14px\\]"
+   ]
+  }
+ ],
+ "analytics__mobile": [
+  {
+   "id": "heading-order",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    ".text-\\[15px\\]"
+   ]
+  },
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 105,
+   "sample": [
+    ".text-\\[24px\\]",
+    ".mobile\\:basis-full",
+    ".overflow-x-auto"
+   ]
+  }
+ ],
+ "user-security__mobile": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "n": 4,
+   "sample": [
+    ".py-\\[12px\\].gap-\\[12px\\].bg-newBgColor:nth-child(1) > .flex-1 > p:nth-child(1) > .font-\\[400\\].ml-\\[8px\\].text-textColo",
+    ".py-\\[12px\\].gap-\\[12px\\].bg-newBgColor:nth-child(1) > .flex-1 > .mt-\\[2px\\].text-textColor\\/40",
+    ".py-\\[12px\\].gap-\\[12px\\].bg-newBgColor:nth-child(2) > .flex-1 > p:nth-child(1) > .font-\\[400\\].ml-\\[8px\\].text-textColo"
+   ]
+  },
+  {
+   "id": "empty-heading",
+   "impact": "minor",
+   "n": 1,
+   "sample": [
+    ".text-headingTitle"
+   ]
+  },
+  {
+   "id": "heading-order",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    ".justify-between > h4"
+   ]
+  },
+  {
+   "id": "label",
+   "impact": "critical",
+   "n": 3,
+   "sample": [
+    ".gap-\\[8px\\].flex-col.flex:nth-child(2) > input",
+    ".gap-\\[8px\\].flex-col.flex:nth-child(3) > input",
+    ".gap-\\[8px\\].flex-col.flex:nth-child(4) > input"
+   ]
+  },
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 14,
+   "sample": [
+    ".gap-\\[10px\\]",
+    ".font-\\[700\\]",
+    ".border-b"
+   ]
+  }
+ ],
+ "files__mobile": [
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 6,
+   "sample": [
+    ".text-\\[24px\\]",
+    ".mb-\\[20px\\] > div:nth-child(1)",
+    ".uppyChange"
+   ]
+  }
+ ],
+ "campaigns__mobile": [
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 7,
+   "sample": [
+    ".text-\\[24px\\]",
+    ".text-\\[13px\\]",
+    "input"
+   ]
+  }
+ ],
+ "add-channel-modal__mobile": [
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 29,
+   "sample": [
+    ".text-\\[24px\\].gap-\\[10px\\].font-\\[600\\]",
+    ".items-baseline",
+    ".h-\\[36px\\].px-\\[10px\\].shrink-0"
+   ]
+  }
+ ],
+ "login__mobile": [
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "sample": [
+    "html"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 5,
+   "sample": [
+    ".gap-\\[10px\\]",
+    "form > .flex-1.flex-col.flex > div:nth-child(1)",
+    ".gap-\\[12px\\].flex-col.flex > .text-textColor"
+   ]
+  }
+ ]
+}

@@ -2781,6 +2781,80 @@
           "docs/postmill/evidence/feature-parity-v2/data/idle-upstream.json"
         ]
       }
+    },
+    {
+      "id": "PM-SV-ui-parity-v2",
+      "title": "UI and UX parity of the patched, branded SmartSocial v2.0.0 frontend against pristine upstream v2.0.0: real-browser state matrix, pixel and control diff, sign-in panel in 16 locales, console/network and axe audit",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium 158 (Playwright 1.63, DSF 1) on a local rig for Postmill v2.0.0: pristine upstream and the patched, branded tree (patches 0001 to 0012 + brand), each built with its own backend and next start on local PostgreSQL 16 and Redis, same fixtures; 455 states per tree (1440x900 and 390x844, dark and light subsets, 63 scripted interactions, seeded data), 444 rendered on both; sign-in panel (SSO build, backend call mocked in the browser) in 16 locales x 3 viewports x 4 states; axe-core 4.11.1 on 28 page states. SIMULATED or absent: authentication (forged session cookie, no Clerk or broker), all providers, LLM, payments; Chromium only; nothing deployed",
+        "note": "Result: 399 states differ only by allow-list items, 16 identical, 29 UNEXPECTED, 11 not rendered on either tree. UNEXPECTED: U1 GET /copilot/list returns 500 on patched (Mastra v2 storage cannot create its tables with the restricted runtime role, agent thread list empty); U2 Share with client button/modal still shown with calendar share off (0010 is backend only); U3 composer Repeat (planning only): Never wraps to 3 lines at 1440 (upstream 2); U4 SSO panel strings English in all locales (ar punctuation). Not verified: tool-approval card, billing reminders, real Clerk/providers, Firefox/WebKit. See UI_PARITY_REPORT_V2.md",
+        "targets": [
+          {
+            "file": "services/postmill/apply-patches.sh"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/UI_PARITY_REPORT_V2.md",
+          "docs/postmill/evidence/ui-parity-v2/README.md",
+          "docs/postmill/evidence/ui-parity-v2/data/final-classified.json",
+          "docs/postmill/evidence/ui-parity-v2/data/console-network-summary.txt",
+          "docs/postmill/evidence/ui-parity-v2/data/axe-patched.json",
+          "docs/postmill/evidence/ui-parity-v2/data/login-locales.json",
+          "docs/postmill/evidence/ui-parity-v2/diff-overlays/U3-composer-repeat-wrap-1440.webp",
+          "docs/postmill/evidence/ui-parity-v2/diff-overlays/U1-agents-thread-list-missing.webp"
+        ]
+      },
+      "remix": {
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium 158 (Playwright 1.63, DSF 1) on a local rig for Postmill v2.0.0: pristine upstream and the patched, branded tree (patches 0001 to 0012 + brand), each built with its own backend and next start on local PostgreSQL 16 and Redis, same fixtures; 455 states per tree (1440x900 and 390x844, dark and light subsets, 63 scripted interactions, seeded data), 444 rendered on both; sign-in panel (SSO build, backend call mocked in the browser) in 16 locales x 3 viewports x 4 states; axe-core 4.11.1 on 28 page states. SIMULATED or absent: authentication (forged session cookie, no Clerk or broker), all providers, LLM, payments; Chromium only; nothing deployed",
+        "note": "Host scope: same evidence in both repositories. See shared.",
+        "targets": [
+          {
+            "file": "services/postmill/apply-patches.sh"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/UI_PARITY_REPORT_V2.md",
+          "docs/postmill/evidence/ui-parity-v2/README.md",
+          "docs/postmill/evidence/ui-parity-v2/data/final-classified.json",
+          "docs/postmill/evidence/ui-parity-v2/data/console-network-summary.txt",
+          "docs/postmill/evidence/ui-parity-v2/data/axe-patched.json",
+          "docs/postmill/evidence/ui-parity-v2/data/login-locales.json",
+          "docs/postmill/evidence/ui-parity-v2/diff-overlays/U3-composer-repeat-wrap-1440.webp",
+          "docs/postmill/evidence/ui-parity-v2/diff-overlays/U1-agents-thread-list-missing.webp"
+        ]
+      },
+      "ohb": {
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium 158 (Playwright 1.63, DSF 1) on a local rig for Postmill v2.0.0: pristine upstream and the patched, branded tree (patches 0001 to 0012 + brand), each built with its own backend and next start on local PostgreSQL 16 and Redis, same fixtures; 455 states per tree (1440x900 and 390x844, dark and light subsets, 63 scripted interactions, seeded data), 444 rendered on both; sign-in panel (SSO build, backend call mocked in the browser) in 16 locales x 3 viewports x 4 states; axe-core 4.11.1 on 28 page states. SIMULATED or absent: authentication (forged session cookie, no Clerk or broker), all providers, LLM, payments; Chromium only; nothing deployed",
+        "note": "Host scope: same evidence in both repositories. See shared.",
+        "targets": [
+          {
+            "file": "services/postmill/apply-patches.sh"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/UI_PARITY_REPORT_V2.md",
+          "docs/postmill/evidence/ui-parity-v2/README.md",
+          "docs/postmill/evidence/ui-parity-v2/data/final-classified.json",
+          "docs/postmill/evidence/ui-parity-v2/data/console-network-summary.txt",
+          "docs/postmill/evidence/ui-parity-v2/data/axe-patched.json",
+          "docs/postmill/evidence/ui-parity-v2/data/login-locales.json",
+          "docs/postmill/evidence/ui-parity-v2/diff-overlays/U3-composer-repeat-wrap-1440.webp",
+          "docs/postmill/evidence/ui-parity-v2/diff-overlays/U1-agents-thread-list-missing.webp"
+        ]
+      }
     }
   ]
 }

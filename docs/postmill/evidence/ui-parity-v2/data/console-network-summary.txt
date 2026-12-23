@@ -1,0 +1,42 @@
+states compared 455
+--- patched-only error kinds (distinct text, #states)
+12 console e: Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+12 http 500 GET http://localhost:PORT/copilot/list
+7 console e: Failed to load resource: the server responded with a status of 404 (Not Found)
+5 failed GET /uploads/parity-video.mp4 net::ERR_ABORTED
+4 http 404 GET http://localhost:PORT/public/calendar-share/parity-calendar-token?RANGE
+3 http 404 GET http://localhost:PORT/calendar-share?scope=ALL
+2 console e: Failed to load resource: the server responded with a status of 400 (Bad Request)
+2 http 400 POST http://localhost:PORT/socket.io/?EIO=4&transport=X&t=X&sid=X
+1 console e: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+1 http 429 GET http://localhost:PORT/settings/content/media-defaults/catalog?category=text-to-music
+--- upstream-only
+1 failed GET /uploads/parity-video.mp4 net::ERR_ABORTED
+1 http 429 GET http://localhost:PORT/settings/content/media-defaults/catalog?category=video-avatar
+--- common (both trees, distinct)
+1 console e: Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector
+1 console w: Error: Failed to load Stripe.js
+    at HTMLScriptElement.ag (http://localhost:PORT/_next/static/chunks/CHUNK:2:22229)
+1 failed GET https://js.stripe.com/clover/stripe.js net::ERR_BLOCKED_BY_CLIENT.Inspector
+1 failed GET https://cdn.jsdelivr.net/gh/lipis/flag-icons/flags/4x3/gb.svg net::ERR_BLOCKED_BY_CLIENT.Inspector
+1 console e: Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+1 console e: Failed to load resource: the server responded with a status of 404 (Not Found)
+1 http 404 GET /uploads/parity-video.mp4
+1 http 404 GET /_next/image?url=%2Fuploads%2Fparity-image.png&w=256&q=75
+1 failed GET /uploads/parity-video.mp4 net::ERR_ABORTED
+1 failed GET https://ui-avatars.com/api/?name=parity&background=6366f1&color=fff&size=40 net::ERR_BLOCKED_BY_CLIENT.Inspector
+1 failed GET https://ui-avatars.com/api/?name=viewer&background=6366f1&color=fff&size=40 net::ERR_BLOCKED_BY_CLIENT.Inspector
+1 http 404 GET http://localhost:PORT/rag/status?brandId=cparity0placeholder00000001
+1 http 404 GET http://localhost:PORT/rag/items?offset=X&limit=X&brandId=cparity0placeholder00000001
+1 http 500 GET http://localhost:PORT/campaigns/cparity0placeholder00000001/report?format=X
+1 http 404 GET http://localhost:PORT/campaigns/cparity0placeholder00000001/dashboard
+1 console e: Failed to load resource: the server responded with a status of 400 (Bad Request)
+1 http 404 GET http://localhost:PORT/posts/group/cparity0post0000000000002
+1 http 404 GET http://localhost:PORT/user/profile/cparity0placeholder00000001
+1 console e: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+1 http 429 GET http://localhost:PORT/settings/content/media-defaults/catalog?category=text-to-music
+1 http 429 GET http://localhost:PORT/settings/content/media-defaults/catalog?category=video-caption
+1 http 429 GET http://localhost:PORT/settings/content/media-defaults/catalog?category=text-to-speech
+1 http 404 GET http://localhost:PORT/public/analytics-report/parity-token
+1 http 404 GET http://localhost:PORT/public/campaign-report/parity-token
+1 http 400 GET http://localhost:PORT/public/design-share/parity-share-token

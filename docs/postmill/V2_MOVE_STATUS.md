@@ -162,3 +162,11 @@ Patch `services/postmill/patches/0006-smartvideo-seamless-login.patch` (`git mv`
 - **Idle (10 min):** 0.4 percent of one core, 0 outbound connects, 0 database writes, but about 35 Redis commands per minute from the RAG worker (same on upstream). Not tested on Beam.
 - **Findings (not fixed):** `SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS` is a constant, not an env var; shipped `openapi.yml` still lacks the 3 `/smartvideo` operations; MCP `serverInfo` still "Postmill MCP"; `/public/v1/integrations` lists integrations of unregistered providers.
 - **Still not done:** UI parity and frontend vitest on v2.0.0 (next slice, built frontends are left under the scratch `v2parity/` with `START.md`), live Bluesky / Clerk / Inngest, Beam.
+
+## Slice 4b: UI / UX parity on v2.0.0 (real browser)
+
+- **Report**: [UI_PARITY_REPORT_V2.md](UI_PARITY_REPORT_V2.md) (history: [UI_PARITY_REPORT.md](UI_PARITY_REPORT.md)); evidence `docs/postmill/evidence/ui-parity-v2/`.
+- **Run**: pristine v2.0.0 and the patched, branded tree, each with its own backend and scratch Postgres 16 DB and the same fixtures, driven in Chromium 158: 455 states per tree (294 routes, 24 seeded, 137 interactions; desktop 1440 and mobile 390, dark and light subsets), 444 rendered on both, 11 not rendered on either. Sign-in panel: 16 locales x 3 viewports x 4 states (192) on the SSO build with a mocked backend call.
+- **Result**: 399 states differ only by allow-list items, 16 identical, 29 UNEXPECTED. Four findings, none fixed here: **U1** `GET /copilot/list` 500 on patched (Mastra v2 creates about 45 tables in `public`, migrations 0001-0003 cover 6, the runtime role cannot create) so the agent thread list is empty; **U2** "Share with client" button still shown while 0010 disables the feature; **U3** composer "Repeat (planning only): Never" wraps to 3 lines at 1440 (upstream 2), recommended label "Repeat: Never" or "Repeat*: Never"; **U4** SSO panel strings are English in every locale (RTL punctuation visible in ar). Axe: one extra `region` node on the non-SSO login page, otherwise identical. Remaining "Postmill" text is all on the brand audit's left list.
+- **Not verified**: real Clerk, providers, LLM (tool-approval card), payments, large data, Firefox/WebKit/iOS.
+- **Tracker**: new `PM-SV-ui-parity-v2` (browser-verified, with the findings in its note).

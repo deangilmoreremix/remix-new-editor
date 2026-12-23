@@ -1,0 +1,90 @@
+{
+ "sweep": {
+  "1281": null,
+  "1300": null,
+  "1366": null,
+  "1400": null,
+  "1440": {
+   "lines": 3,
+   "w": 156,
+   "h": 42
+  },
+  "1500": {
+   "lines": 3,
+   "w": 156,
+   "h": 42
+  },
+  "1536": {
+   "lines": 3,
+   "w": 164,
+   "h": 42
+  },
+  "1600": {
+   "lines": 2,
+   "w": 204,
+   "h": 42
+  },
+  "1680": {
+   "lines": 2,
+   "w": 252,
+   "h": 42
+  },
+  "1760": {
+   "lines": 2,
+   "w": 290,
+   "h": 42
+  },
+  "1850": {
+   "lines": 1,
+   "w": 300,
+   "h": 42
+  },
+  "1920": {
+   "lines": 1,
+   "w": 300,
+   "h": 42
+  }
+ },
+ "candidates": {
+  "Repeat (planning only): Never": {
+   "lines": 3,
+   "w": 156,
+   "h": 42
+  },
+  "Repeat: Never": {
+   "lines": 2,
+   "w": 146,
+   "h": 42
+  },
+  "Repeat*: Never": {
+   "lines": 2,
+   "w": 153,
+   "h": 42
+  },
+  "Repeat (plan): Never": {
+   "lines": 3,
+   "w": 140,
+   "h": 42
+  },
+  "Repeat (info): Never": {
+   "lines": 3,
+   "w": 140,
+   "h": 42
+  },
+  "Repeat ⓘ: Never": {
+   "lines": 2,
+   "w": 140,
+   "h": 42
+  },
+  "Repeat: Never*": {
+   "lines": 2,
+   "w": 146,
+   "h": 42
+  },
+  "Repeat: Never (plan)": {
+   "lines": 3,
+   "w": 146,
+   "h": 42
+  }
+ }
+}

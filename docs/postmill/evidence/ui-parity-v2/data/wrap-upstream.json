@@ -1,0 +1,71 @@
+{
+ "390": {
+  "measured": {
+   "text": "Repeat: Never",
+   "x": 41,
+   "y": 638.859375,
+   "w": 169.28125,
+   "h": 34,
+   "lineHeight": 20.15,
+   "lines": 1,
+   "font": "13px jakartaSans, \"jakartaSans Fall",
+   "whiteSpace": "normal",
+   "parentW": 171.28125,
+   "parentFlex": "flex/nowrap",
+   "siblings": [
+    {
+     "t": "Repeat: Never",
+     "w": 169
+    }
+   ]
+  }
+ },
+ "1100": {
+  "measured": null
+ },
+ "1280": {
+  "measured": null
+ },
+ "1440": {
+  "measured": {
+   "text": "Repeat: Never",
+   "x": 415.671875,
+   "y": 785,
+   "w": 145.53125,
+   "h": 42,
+   "lineHeight": 23.25,
+   "lines": 2,
+   "font": "15px jakartaSans, \"jakartaSans Fall",
+   "whiteSpace": "normal",
+   "parentW": 147.53125,
+   "parentFlex": "flex/nowrap",
+   "siblings": [
+    {
+     "t": "Repeat: Never",
+     "w": 146
+    }
+   ]
+  }
+ },
+ "1920": {
+  "measured": {
+   "text": "Repeat: Never",
+   "x": 533.53125,
+   "y": 785,
+   "w": 191.015625,
+   "h": 42,
+   "lineHeight": 23.25,
+   "lines": 1,
+   "font": "15px jakartaSans, \"jakartaSans Fall",
+   "whiteSpace": "normal",
+   "parentW": 193.015625,
+   "parentFlex": "flex/nowrap",
+   "siblings": [
+    {
+     "t": "Repeat: Never",
+     "w": 191
+    }
+   ]
+  }
+ }
+}
