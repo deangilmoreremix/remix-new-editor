@@ -1152,7 +1152,7 @@ export type DemoPersonalizeContextValue = {
    */
   applyPreviewPlacements: (items: { layerId: string; x: number; y: number; scale?: number }[], options?: { overrideManual?: boolean }) => void
   updatePreviewBrandColors: (patch: Partial<PreviewBrandColors>) => void
-   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'videoFocus' | 'videoFocusTrack' | 'videoFocusSrc' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition'>>) => void
+   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'endCardLogoDelay' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'videoFocus' | 'videoFocusTrack' | 'videoFocusSrc' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition'>>) => void
    resetPreviewLayout: () => void
    /**
     * Every registered Remotion design, in registration order. Empty when no
@@ -6560,7 +6560,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   }, [])
 
   const updatePreviewComposition = useCallback(
-    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'videoFocus' | 'videoFocusTrack' | 'videoFocusSrc' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition'>>) => {
+    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'endCardLogoDelay' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'videoFocus' | 'videoFocusTrack' | 'videoFocusSrc' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition'>>) => {
       markSessionStarted()
       setPreviewSettings((prev) => {
         // A new frame rate keeps every duration: the frame counts scale with it (see preview/fpsRetime.ts).

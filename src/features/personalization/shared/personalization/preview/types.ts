@@ -204,6 +204,8 @@ export interface PersonalizationPreviewSettings {
   /** Extra video clips placed on the frame (picture-in-picture). Optional so saved projects restore unchanged. */
   videoLayers?: import('./videoLayers').VideoLayer[]
   showEndCard: boolean
+  /** Frames the end card's logo is held back before it fades in (0 to 12). Set by the layout check when the logo would ghost over a design's text or a layer; absent = 0. */
+  endCardLogoDelay?: number
   /** The brand's heading and body fonts (embedded fonts only). A layer with its own font keeps it. */
   brandFonts?: {
     heading?: string

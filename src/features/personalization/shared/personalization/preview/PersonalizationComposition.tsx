@@ -1,7 +1,7 @@
 import { contractFor, layerZIndex, roleForLayer } from './mediaRoles'
 import { CutoutBackdrop } from './cutout/CutoutBackdrop'
 import { ownText, resolveLayerImageUrl, resolveLayerText } from './layerContent'
-import { endCardFrames } from './endCard'
+import { endCardFade, endCardFrames } from './endCard'
 import { cleanCta, cleanFieldText, dedupeOffer, endCardContactLine, endCardLogoBox } from './businessLayout'
 import { fitEndCardText } from './endCardFit'
 import { hasMixedDirection, isRtlText, textLayoutEpoch, type TextLayoutResult } from './textLayout'
@@ -12,10 +12,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { brandRoleTypography, effectiveLayerFont, effectiveLayerTypography, useBrandFonts } from '../templates/brandFont'
 import {
   AbsoluteFill,
-  Easing,
   Freeze,
   Img,
-  interpolate,
   Internals,
   Sequence,
   useCurrentFrame,
@@ -51,7 +49,7 @@ import { applyTextCase, needsOutlineUnderlay, outlineUnderlayCss, textGroupOpaci
 import { audioClockLeadFrames } from './audioClock'
 import { lookStyleEffects } from './lookStyleEffects'
 import { makeUnitGradient } from './unitGradient'
-import { OutlineStrokeUnderlay, StrokedCtaLabel, strokeUnderlayEligible, strokeUnitEligible } from './OutlineStrokeUnderlay'
+import { OutlineStrokeUnderlay, StrokedCtaLabel, breakParts, strokedParts, strokeUnderlayEligible, strokeUnitEligible, type BidiContext } from './OutlineStrokeUnderlay'
 import { TextOpacityGroup } from './TextOpacityGroup'
 import { accentRuleStyle, ctaPillStyle, endCardBackground, isSingleLineBox, layerTextStyle, roleFontWeight, textAlignFor, TEXT_SHADOW, type TextStyleKind } from './textStyle'
 import { hasTextScrim, scrimForBox, scrimPeakAt, scrimStyle, withScrimFloor } from './scrim'
@@ -213,11 +211,8 @@ const EndCard: React.FC<{
   brand: PreviewInputProps['brand']
 }> = ({ settings, brand }) => {
   const frame = useCurrentFrame()
-  const fade = interpolate(frame, [0, 15], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-    easing: Easing.out(Easing.cubic),
-  })
+  // The same easing the checks read (endCard.ts), so a ghost can be found in the exact frame it is in.
+  const fade = endCardFade(frame)
   const logoUrl = brand.logoUrl
   // Missing / junk values draw nothing; the contact line never repeats what the call to action already says (businessLayout.ts).
   const nameText = cleanFieldText(brand.businessName)
@@ -235,7 +230,8 @@ const EndCard: React.FC<{
   const fitExtra = fitEndCardText('extra', extraText, settings.width, settings.height, settings.brandFonts)
   const fitCta = fitEndCardText('cta', ctaText, settings.width, settings.height, settings.brandFonts)
   const item = (index: number): React.CSSProperties => {
-    const e = itemEntrance(index, frame, settings.fps, rise)
+    // `endCardLogoDelay` (optional, set by the layout check) holds the logo back until what lies beneath the card has faded out.
+    const e = itemEntrance(index, frame - (index === 0 ? settings.endCardLogoDelay ?? 0 : 0), settings.fps, rise)
     return { opacity: e.opacity, transform: e.translateY ? `translateY(${e.translateY}px)` : undefined }
   }
 
@@ -1064,7 +1060,10 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           // one run. Decided for the whole text, not per line: a wrapped line that holds only the Latin words of an Arabic sentence would
           // otherwise be drawn as atomic inline-blocks in a right-to-left paragraph and read backwards.
           const mixedText = hasMixedDirection(text)
-          const renderWords = (segment: string, offset: number, decorative = false, stroke?: (t: string) => React.ReactNode) => {
+          // Every break-able part of every word of the text, and where a word's parts start in that list (the bidi context of a stroked part comes from its neighbours).
+          const allParts = mixedText ? words.flatMap((x) => breakParts(x)) : []
+          const partStart = (wordIndex: number) => words.slice(0, wordIndex).reduce((n, x) => n + breakParts(x).length, 0)
+          const renderWords = (segment: string, offset: number, decorative = false, stroke?: (t: string, c?: BidiContext) => React.ReactNode, split = false) => {
             const mixed = mixedText
             return wordsOf(segment).map((word, i) => {
               const w = wordEntrance(offset + i, words.length, frame, entryFrame, settings.fps, box.fontSizePx)
@@ -1075,8 +1074,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     data-testid={decorative ? undefined : 'entrance-word'}
                     style={mixed ? { opacity: w.opacity, ...(stroke ? { position: 'relative' as const } : {}) } : { display: 'inline-block', opacity: w.opacity, transform: w.translateY ? `translateY(${w.translateY}px)` : undefined, ...(stroke ? { position: 'relative' as const } : {}) }}
                   >
-                    {stroke ? stroke(word) : null}
-                    {word}
+                    {split && mixed ? strokedParts(word, stroke, allParts, partStart(offset + i)) : <>{stroke ? stroke(word) : null}{word}</>}
                   </span>
                 </React.Fragment>
               )
@@ -1145,31 +1143,40 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     : undefined
                   // The block itself then carries no gradient: the exporter ignores the opacity of every unit inside a block clipped to a gradient.
                   const ownGradient: React.CSSProperties = unitGradient ? { backgroundImage: 'none', WebkitBackgroundClip: 'border-box', backgroundClip: 'border-box' } : {}
-                  const body = (decorative: boolean, stroke?: (t: string) => React.ReactNode) =>
+                  const body = (decorative: boolean, stroke?: (t: string, c?: BidiContext) => React.ReactNode) =>
                     unitMode
-                      ? <MotionText lines={drawLines ?? [text]} rows={Boolean(drawLines)} mode={unitMode} frame={frame} startFrame={entryFrame} fps={settings.fps} motion={layer.motion} animation={layer.animation} fontSizePx={box.fontSizePx} decorative={decorative} stroke={stroke} unitGradient={unitGradient} plain={mixedText} />
+                      ? <MotionText lines={drawLines ?? [text]} rows={Boolean(drawLines)} mode={unitMode} frame={frame} startFrame={entryFrame} fps={settings.fps} motion={layer.motion} animation={layer.animation} fontSizePx={box.fontSizePx} decorative={decorative} stroke={stroke} unitGradient={unitGradient} plain={mixedText} splitParts={strokeUnits} />
                       : drawLines
                       ? drawLines.map((line, li) => (
                           <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap' }}>
-                            {wordMode ? renderWords(line, drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0), decorative, stroke) : line || '\u00A0'}
+                            {wordMode ? renderWords(line, drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0), decorative, stroke, strokeUnits) : line || '\u00A0'}
                           </div>
                         ))
                       : wordMode
-                        ? renderWords(text, 0, decorative, stroke)
+                        ? renderWords(text, 0, decorative, stroke, strokeUnits)
                         : strokeUnits
                           // Justified outlined text: the same word boxes in the text and its stroke copy, so the browser justifies both identically.
-                          ? wordsOf(text).map((word, i) => (
-                              <React.Fragment key={i}>
-                                {i > 0 ? ' ' : null}
-                                <span style={mixedText ? { position: 'relative' } : { display: 'inline-block', position: 'relative' }}>{stroke ? stroke(word) : null}{word}</span>
-                              </React.Fragment>
-                            ))
+                          ? (() => {
+                              // Text with both directions: a word is split where the browser may break it (after a hyphen or slash), and each part is stroked with the bidi context of its neighbours.
+                              const flat = mixedText ? allParts : []
+                              let at = 0
+                              return wordsOf(text).map((word, i) => {
+                                const start = at
+                                if (mixedText) at += breakParts(word).length
+                                return (
+                                  <React.Fragment key={i}>
+                                    {i > 0 ? ' ' : null}
+                                    {mixedText && strokeUnits ? <span>{strokedParts(word, stroke, flat, start)}</span> : <span style={mixedText ? { position: 'relative' } : { display: 'inline-block', position: 'relative' }}>{stroke ? stroke(word) : null}{word}</span>}
+                                  </React.Fragment>
+                                )
+                              })
+                            })()
                           : text
                   return (
                     <TextOpacityGroup opacity={textGroupOpacity(layer.typography)}>
                       {/* Gradient text with an outline: the ring comes from a copy of the text UNDER the (opaque) gradient copy, because the exporter paints a shadow ring over a gradient fill. */}
                       {strokeRows && layer.typography && drawLines ? (
-                        <OutlineStrokeUnderlay typography={layer.typography} fontSizePx={box.fontSizePx} widthPx={box.widthPx} hostStyle={textStyle} lines={drawLines} rtl={isRtlText(text)} rowUnits={unitMode && mixedText && drawLines ? (line, li) => { const plan = staggerPlan(drawLines, unitMode); return plan.lines[li].units.map((u) => ({ text: u.text, ...(u.space ? { opacity: 1 } : (() => { const m = unitMotion(u.index, plan.count, frame, entryFrame, settings.fps, layer.motion, layer.animation, box.fontSizePx, unitMode); return { opacity: m.opacity, lift: m.translateY } })()) })) } : undefined} rowWords={wordMode && mixedText ? (line, li) => { const off = drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0); return wordsOf(line).map((word, i) => ({ text: word, opacity: wordEntrance(off + i, words.length, frame, entryFrame, settings.fps, box.fontSizePx).opacity })) } : undefined} defaultShadow={TEXT_SHADOW}>{body(true)}</OutlineStrokeUnderlay>
+                        <OutlineStrokeUnderlay typography={layer.typography} fontSizePx={box.fontSizePx} widthPx={box.widthPx} hostStyle={textStyle} lines={drawLines} rtl={isRtlText(text)} rowUnits={unitMode && mixedText && drawLines ? (line, li) => { const plan = staggerPlan(drawLines, unitMode); return plan.lines[li].units.map((u) => ({ text: u.text, ...(u.space ? { opacity: 1 } : (() => { const m = unitMotion(u.index, plan.count, frame, entryFrame, settings.fps, layer.motion, layer.animation, box.fontSizePx, unitMode); return { opacity: m.opacity, lift: m.translateY, shiftX: m.translateX, blur: m.blurPx } })()) })) } : undefined} rowWords={wordMode && mixedText ? (line, li) => { const off = drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0); return wordsOf(line).map((word, i) => ({ text: word, opacity: wordEntrance(off + i, words.length, frame, entryFrame, settings.fps, box.fontSizePx).opacity })) } : undefined} defaultShadow={TEXT_SHADOW}>{body(true)}</OutlineStrokeUnderlay>
                       ) : strokeUnits && layer.typography ? (
                         <OutlineStrokeUnderlay units mixed={mixedText} typography={layer.typography} fontSizePx={box.fontSizePx} widthPx={box.widthPx} hostStyle={textStyle} rtl={isRtlText(text)} defaultShadow={TEXT_SHADOW}>{(stroke) => body(true, stroke)}</OutlineStrokeUnderlay>
                       ) : layer.typography && needsOutlineUnderlay(layer.typography) ? (

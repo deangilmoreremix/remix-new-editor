@@ -7,6 +7,7 @@
  */
 import React from 'react'
 import { staggerPlan } from './motionPlan'
+import { breakParts, strokedParts, type BidiContext } from './OutlineStrokeUnderlay'
 import { unitMotion, type LayerMotion, type MotionStagger } from './motionFx'
 
 export interface MotionTextProps {
@@ -23,18 +24,32 @@ export interface MotionTextProps {
   /** Drawn only as a decoration (the outline underlay): no test ids, so measurements and tests see the text once. */
   decorative?: boolean
   /** The outline copy of the text (OutlineStrokeUnderlay, per-unit mode): draws that unit's stroke inside its own span, so it enters with the unit. */
-  stroke?: (text: string) => React.ReactNode
+  stroke?: (text: string, ctx?: BidiContext) => React.ReactNode
   /**
    * Gradient text: the style that paints this unit's own slice of the gradient (see `unitGradient.ts`). The browser's `background-clip: text` of the
    * block does not reach into inline-block units (they paint atomically), so without it staggered gradient text is invisible in the live preview.
    */
-  /** Text with both directions: units are plain inline spans that only fade (no inline-block, lift or blur), so the browser's bidi ordering still sees one run. */
+  /** Text with both directions: units are plain inline spans (no inline-block, so the browser's bidi ordering still sees one run) that fade, lift (`top`), travel (`left`) and blur (`filter`). */
   plain?: boolean
+  /** With `plain` and a per-unit stroke: the text is cut into the same parts in the stroke copy and in the real text (see `breakParts`). */
+  splitParts?: boolean
   unitGradient?: (rowIndex: number, unit: string, before: string, row: string) => React.CSSProperties
 }
 
-export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, animation, fontSizePx, decorative, stroke, unitGradient, plain }: MotionTextProps): React.JSX.Element {
+/**
+ * A plain inline span (text with both directions) cannot take a transform, but a RELATIVE offset moves it without one: `top` for lift, `left` for sideways
+ * travel (physical, like the transform it replaces). Exported so the stroke copy (OutlineStrokeUnderlay) rounds the very same numbers.
+ */
+export function plainOffsets(m: { translateX: number; translateY: number }): { top?: number; left?: number } {
+  const r = (v: number) => Math.round(v * 100) / 100
+  return { ...(Math.abs(m.translateY) >= 0.01 ? { top: r(m.translateY) } : {}), ...(Math.abs(m.translateX) >= 0.01 ? { left: r(m.translateX) } : {}) }
+}
+
+export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, animation, fontSizePx, decorative, stroke, unitGradient, plain, splitParts }: MotionTextProps): React.JSX.Element {
   const plan = staggerPlan(lines, mode)
+  // Mixed text: each unit's stroke text carries the bidi context of its neighbours (see `bidiContext`).
+  const flat = plain && splitParts ? plan.lines.flatMap((l) => l.units.filter((x) => !x.space).flatMap((x) => breakParts(x.text))) : []
+  let flatAt = 0
   const renderLine = (units: (typeof plan.lines)[number]['units'], rowIndex = 0) => {
     const row = units.map((x) => x.text).join('')
     let before = ''
@@ -42,11 +57,16 @@ export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, 
       const prefix = before
       before += u.text
       if (u.space) return <React.Fragment key={i}>{u.text}</React.Fragment>
+      const partsAt = flatAt
+      if (plain && splitParts) flatAt += breakParts(u.text).length
       const m = unitMotion(u.index, plan.count, frame, startFrame, fps, motion, animation, fontSizePx, mode)
       const transform = m.translateX || m.translateY ? `translate(${m.translateX}px, ${m.translateY}px)` : undefined
       // Mixed text: a plain inline span (no atomic box, so the bidi order is kept). It fades and lifts with `top` (a relative offset moves it without
       // a transform, which an inline box cannot take); blur and sideways travel are not drawn on it.
-      if (plain) return <span key={i} data-testid={decorative ? undefined : 'motion-unit'} style={{ opacity: m.opacity, whiteSpace: 'pre', ...(Math.abs(m.translateY) >= 0.01 ? { position: 'relative' as const, top: Math.round(m.translateY * 100) / 100 } : stroke ? { position: 'relative' as const } : {}) }}>{stroke ? stroke(u.text) : null}{u.text}</span>
+      if (plain) {
+        const off = plainOffsets(m)
+        return <span key={i} data-testid={decorative ? undefined : 'motion-unit'} style={{ opacity: m.opacity, whiteSpace: 'pre', ...(off.top !== undefined || off.left !== undefined ? { position: 'relative' as const, ...off } : stroke ? { position: 'relative' as const } : {}), ...(m.blurPx > 0.05 ? { filter: `blur(${m.blurPx}px)` } : {}) }}>{splitParts ? strokedParts(u.text, stroke, flat, partsAt) : stroke ? stroke(u.text) : u.text}</span>
+      }
       const gradient = unitGradient && !decorative && rows ? unitGradient(rowIndex, u.text, prefix, row) : null
       return (
         <span

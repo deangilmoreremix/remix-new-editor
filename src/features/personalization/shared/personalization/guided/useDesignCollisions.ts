@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { getRemotionDesignTemplate } from '../templates/registry'
 import { resolveLayerText } from '../preview/layerContent'
+import { endCardLogoDelayFor } from '../preview/endCard'
+import { endCardGhostAbsoluteFrames, probeFrames } from './endCardGhostProbe'
 import { collisionKey, designCollisionIssues, findDesignCollisions, measureStageItems, type DesignCollision, type MeasuredItem } from '../preview/placement/designCollision'
 import { itemBelongsToLayer, planJointMoves, type InkRect, type JointLayer } from '../preview/placement/designCollisionFix'
 import { isImageLayerKind } from '../preview/presets'
@@ -24,6 +26,8 @@ export function findStage(doc: Document = document): HTMLElement | null {
 }
 
 const POLL_MS = 600
+/** Wait after the last change before the end card's ghost frames are drawn off-screen (a change of text or position settles first). */
+const PROBE_DELAY_MS = 700
 
 /**
  * Collisions inside designs and scenes, measured from what the preview really draws (DOM text rectangles, see
@@ -32,8 +36,10 @@ const POLL_MS = 600
  */
 export function useDesignCollisions(settings: PersonalizationPreviewSettings, brand: PreviewInputProps['brand']): QualityIssue[] {
   const hasDesign = settings.layers.some((l) => l.kind === 'design' && l.visible)
-  // What the measurements depend on: which layers exist, their text and timing, and the frame shape.
-  const signature = useMemo(() => JSON.stringify([settings.width, settings.height, settings.layers.map((l) => [l.id, l.kind, l.designId, l.visible, l.x, l.y, l.scale, l.startFrame, l.endFrame, l.text])]), [settings.layers, settings.width, settings.height])
+  // The end card's fade-in is checked too (exactly, see endCardGhostProbe.ts), so a video with an end card is covered even without a design.
+  const active = hasDesign || settings.showEndCard
+  // What the measurements depend on: which layers exist, their text and timing, the frame shape, and what the end card shows.
+  const signature = useMemo(() => JSON.stringify([settings.width, settings.height, settings.showEndCard, settings.endCardLogoDelay ?? 0, settings.fps, settings.durationInFrames, brand.logoUrl, brand.businessName, brand.phone, brand.website, brand.cta, settings.layers.map((l) => [l.id, l.kind, l.designId, l.visible, l.x, l.y, l.scale, l.startFrame, l.endFrame, l.text])]), [settings.layers, settings.width, settings.height, settings.showEndCard, settings.endCardLogoDelay, settings.fps, settings.durationInFrames, brand.logoUrl, brand.businessName, brand.phone, brand.website, brand.cta])
   // Each collision keeps the measured items of the frame it was seen in, which the move that clears it is planned from.
   const seen = useRef(new Map<string, { c: DesignCollision; items: MeasuredItem[] }>())
   // Everything drawn at any frame measured so far (deduplicated): a layer is moved clear of what is there at ANY time, not just in the frame it was seen in.
@@ -43,12 +49,11 @@ export function useDesignCollisions(settings: PersonalizationPreviewSettings, br
   if (sigRef.current !== signature) { sigRef.current = signature; seen.current = new Map(); everything.current = new Map() }
 
   useEffect(() => {
-    if (!hasDesign || typeof document === 'undefined') return
-    const measure = () => {
-      const stage = findStage()
-      if (!stage) return
+    if (!active || typeof document === 'undefined') return
+    // What one frame shows: remembered, and checked for collisions. The live stage (any frame the customer scrubs or plays to) and the end card's exact ghost
+    // frames (probed below) go through the same path.
+    const ingest = (items: MeasuredItem[]): boolean => {
       let changed = false
-      const items = measureStageItems(stage, settings.width, settings.height)
       for (const it of items) {
         const key = `${it.kind}|${it.owner}|${it.text}|${it.rects.map((r) => [r.left, r.top, r.right, r.bottom].map(Math.round).join(',')).join(';')}`
         if (!everything.current.has(key) && everything.current.size < 800) { everything.current.set(key, it); changed = true }
@@ -57,15 +62,33 @@ export function useDesignCollisions(settings: PersonalizationPreviewSettings, br
         const key = collisionKey(c)
         if (!seen.current.has(key)) { seen.current.set(key, { c, items }); changed = true }
       }
-      if (changed) setTick((n) => n + 1)
+      return changed
+    }
+    const measure = () => {
+      const stage = findStage()
+      if (!stage) return
+      if (ingest(measureStageItems(stage, settings.width, settings.height))) setTick((n) => n + 1)
     }
     measure()
     const id = window.setInterval(measure, POLL_MS)
-    return () => window.clearInterval(id)
-  }, [hasDesign, signature, settings.width, settings.height])
+    // The end card's ghost frames, from its own timing: a short wait after the last change, then each of those frames is drawn once off-screen and read.
+    let live = true
+    const probeTimer = window.setTimeout(() => {
+      const frames = endCardGhostAbsoluteFrames(settings)
+      if (!frames.length) return
+      probeFrames(settings, brand, frames).then((results) => {
+        if (!live) return
+        let changed = false
+        for (const r of results) changed = ingest(r.items) || changed
+        if (changed) setTick((n) => n + 1)
+      }).catch((e) => { console.warn('pz end-card ghost probe failed', e) })
+    }, PROBE_DELAY_MS)
+    return () => { live = false; window.clearInterval(id); window.clearTimeout(probeTimer) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, signature, settings.width, settings.height])
 
   return useMemo(() => {
-    if (!hasDesign) return []
+    if (!active) return []
     const textLayers = settings.layers
       .filter((l) => l.kind !== 'design' && l.visible)
       .map((l) => ({ layer: l, text: (resolveLayerText(l, brand) ?? '').trim() }))
@@ -136,10 +159,11 @@ export function useDesignCollisions(settings: PersonalizationPreviewSettings, br
     }
     const moves = planJointMoves({ layers: jointLayers, fixed, width, height })
     return designCollisionIssues(entries.map((e) => e.c), {
+      logoDelay: endCardLogoDelayFor(settings.fps),
       designName: (id) => getRemotionDesignTemplate(id)?.name ?? id,
       layerIdForText: (text, item) => layerIdOf(item ?? ({ kind: 'overlay-text', owner: '', nodeId: -1, text, rects: [{ left: 0, right: 0, top: 0, bottom: 0 }] } as MeasuredItem)),
       planFor: (_c, layerId) => moves.get(layerId) ?? null,
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasDesign, tick, signature, brand])
+  }, [active, tick, signature, brand])
 }
