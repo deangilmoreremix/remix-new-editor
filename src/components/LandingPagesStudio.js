@@ -131,8 +131,15 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       const { openBusinessPageModal } = await import('../lib/landingPages/businessPageModal.js');
       openBusinessPageModal({ zIndex: 2200, onCreated: (page) => showEditor(page) });
     });
+    const fullSiteBtn = el('button', BTN, '+ From a website (full profile)');
+    fullSiteBtn.type = 'button';
+    fullSiteBtn.title = 'Read a website in Quick, Deep or Complete mode, review what was found, and build a draft from what you approve';
+    fullSiteBtn.addEventListener('click', async () => {
+      const { openWebsitePageModal } = await import('../lib/landingPages/discovery/websitePageModal.js');
+      openWebsitePageModal({ zIndex: 2200, onCreated: (page) => showEditor(page) });
+    });
     const btnRow = el('div', 'flex flex-wrap gap-2');
-    btnRow.append(fromSiteBtn, newBtn);
+    btnRow.append(fromSiteBtn, fullSiteBtn, newBtn);
     head.append(titleWrap, btnRow);
 
     const grid = el('div', 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3');

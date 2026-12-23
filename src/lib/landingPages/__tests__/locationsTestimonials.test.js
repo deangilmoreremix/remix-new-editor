@@ -192,15 +192,15 @@ describe('old worker output', () => {
 })
 
 describe('page proposals', () => {
-  const cfg = () => defaultConfig('puck-pb-agent', { title: 'Acme' })
+  const cfg = () => defaultConfig('editable-pb-agent', { title: 'Acme' })
   const full = () => {
     let p = base(); const rr = byName(p.locations, 'Round Rock'); const au = byName(p.locations, 'Austin'); const t = byQuote(p.testimonials, 'Great'); const g = byQuote(p.testimonials, 'Loved')
     p = approveProfile(p, [rr.id, t.id, g.id]); p = setTestimonialPermission(p, t.id, true); p = setTestimonialPermission(p, g.id, true)
     return { p, rr, au, t, g }
   }
-  it.skip('proposes only approved locations and usable quotes, and never writes a location contact into a sender destination', () => {
+  it('proposes only approved locations and usable quotes, and never writes a location contact into a sender destination', () => {
     const { p } = full()
-    const r = buildProposals(approvedView(p), cfg().puck, { insert: true, prefer: { branch: 'Round Rock' } })
+    const r = buildProposals(approvedView(p), cfg().editor, { insert: true, prefer: { branch: 'Round Rock' } })
     const txt = JSON.stringify(r.proposals)
     expect(txt).toMatch(/Round Rock/); expect(txt).not.toMatch(/Austin|Loved it|A Google user/)
     expect(txt).toMatch(/Great work/); expect(txt).toMatch(/Our locations/)

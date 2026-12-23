@@ -28,7 +28,7 @@ const walk = (data) => { const out = []; const rec = (l) => (Array.isArray(l) ? 
 
 /** What a design can show, read from its own sections. */
 export function designCapabilities(t) {
-  const comps = walk(t?.puckData);
+  const comps = walk((t?.puckData || t?.editorData));
   const count = (...types) => comps.filter((c) => types.includes(c.type)).length;
   const hero = comps.find((c) => c.type === 'Hero');
   const variant = String(hero?.props?.variant || '');

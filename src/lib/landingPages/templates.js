@@ -12,6 +12,8 @@ import { sanitizeInteractive } from './interactive/cues.js';
 import { SITE_TEMPLATES } from './siteTemplates.js';
 import { ICON_KEYS } from './siteIcons.js';
 import { EDITABLE_TEMPLATES } from './editor/designs.js';
+import { sanitizePuckBlocks } from './enhance/profileBlocks.js';
+import { sanitizeExtras } from './enhance/configExtras.js';
 
 export const TEMPLATES = Object.freeze([
   {
@@ -556,7 +558,8 @@ export function sanitizeEditorData(input) {
     const props = { ...plain(input.root?.props) };
     if ('interactive' in props) { const cues = sanitizeInteractive(props.interactive); if (cues) props.interactive = cues; else delete props.interactive; }
     const json = JSON.stringify({
-      content: input.content.filter((c) => c && typeof c.type === 'string').slice(0, 60),
+      // Website-profile blocks (cards, gallery, questions, contact details) and embedded-video slots are bounded and allow-listed here as well as when they render.
+      content: sanitizePuckBlocks(input.content.filter((c) => c && typeof c.type === 'string').slice(0, 60)),
       root: { props },
       zones: plain(input.zones),
     });
@@ -565,6 +568,13 @@ export function sanitizeEditorData(input) {
   } catch {
     return null;
   }
+}
+
+const EXTRA_KEYS = ['imports', 'publish', 'brandKit', 'businessProfile', 'profileRevision'];
+function keptExtras(c) {
+  if (!EXTRA_KEYS.some((k) => c[k] !== undefined)) return {};
+  const all = sanitizeExtras(c);
+  return Object.fromEntries(EXTRA_KEYS.filter((k) => all[k] !== undefined && (c[k] !== undefined || k === 'businessProfile' || k === 'profileRevision')).map((k) => [k, all[k]]));
 }
 
 /** Make any stored/edited config safe and complete. Never throws. */
@@ -682,6 +692,9 @@ export function sanitizeConfig(input) {
     consent: { notice: clip(c.consent?.notice, 300) },
     autoplay: !!c.autoplay,
     ...(sanitizeInteractive(c.interactive) ? { interactive: sanitizeInteractive(c.interactive) } : {}),
+    // The website-to-page keys round trip when the config carries them (the owner's reviewed business profile, the brand kit, what was imported, publish settings);
+    // a page without them is unchanged. The profile is private: it is never part of what a visitor receives.
+    ...keptExtras(c),
     ...(t.site || c.site ? { site: sanitizeSite(c.site) } : {}),
     ...(t.editable || c.editor ? { editor: sanitizeEditorData(c.editor) || (t.editable ? JSON.parse(JSON.stringify(t.editorData)) : null) } : {}),
   };

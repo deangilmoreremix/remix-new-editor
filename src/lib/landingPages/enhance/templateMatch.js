@@ -12,7 +12,7 @@
 
 const clip = (v, n = 200) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
-/** Design id fragments (after "puck-") per parent group. A fragment matches an id exactly or as a prefix of its family (pc-septic matches pc-septic-long). */
+/** Design id fragments (after "puck-" or "editable-") per parent group. A fragment matches an id exactly or as a prefix of its family (pc-septic matches pc-septic-long). */
 export const GROUPS = Object.freeze({
   'local-service': { label: 'local service', designs: ['pc-plumbing', 'pc-hvac', 'pc-roofing', 'pc-solar', 'pc-pest', 'pc-landscape', 'pc-cleaning', 'pc-moving', 'pc-septic', 'pc-radon', 'pc-crawl', 'pc-tub', 'pc-pool', 'pd-septic', 'pd-grease', 'pd-backflow', 'pd-crawl', 'pc-bees', 'pd-bees', 'pa-local', 'local'] },
   automotive: { label: 'automotive', designs: ['pb-auto', 'pa-motors', 'pc-detailing'] },
@@ -69,7 +69,7 @@ export function detectIndustry(text) {
   return { industry: word, group, via: designs.length ? 'specific' : 'group', designs: [...designs] };
 }
 
-const idMatches = (id, frag) => { const bare = String(id).replace(/^puck-/, ''); return bare === frag || bare.startsWith(`${frag}-`); };
+const idMatches = (id, frag) => { const bare = String(id).replace(/^(?:puck|editable)-/, ''); return bare === frag || bare.startsWith(`${frag}-`); };
 const matchesAny = (id, frags) => frags.some((f) => idMatches(id, f));
 
 const walk = (data) => { const out = []; const rec = (l) => (Array.isArray(l) ? l : []).forEach((c) => { if (!c?.type) return; out.push(c); Object.values(c.props || {}).forEach((v) => { if (Array.isArray(v) && v[0]?.type && v[0]?.props) rec(v); }); }); rec(data?.content); return out; };
@@ -112,7 +112,7 @@ export function matchTemplates(profile, templates, { objective = 'leads', indust
   return (templates || []).map((t) => {
     let score = 0; const reasons = []; const warnings = []; const missing = [];
     let fit = 'weak';
-    const comps = walk(t.puckData); const types = new Set(comps.map((c) => c.type));
+    const comps = walk((t.puckData || t.editorData)); const types = new Set(comps.map((c) => c.type));
     if (found.designs.length && matchesAny(t.id, found.designs)) { score += 14; fit = 'exact'; reasons.push(`Made for ${found.industry} businesses`); }
     else if (group && matchesAny(t.id, group.designs)) { score += 9; fit = 'group'; reasons.push(`Made for ${group.label} businesses, which suits ${found.industry}`); }
     else if (matchesAny(t.id, GENERAL_DESIGNS)) { score += 3; fit = 'general'; reasons.push('A flexible design that works for most businesses'); }

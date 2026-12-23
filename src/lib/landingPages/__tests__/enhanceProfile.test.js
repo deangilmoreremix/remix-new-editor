@@ -170,12 +170,12 @@ describe('refresh (VP-032)', () => {
 });
 
 describe('proposals and apply (VP-013..022, VP-034)', () => {
-  const tpl = getTemplate('puck-pa-bistro');
+  const tpl = getTemplate('editable-pa-bistro');
   const base = normalizeDiscovery(RAW, { websiteUrl: 'https://joes.example', now: NOW });
   const profile = { ...base, assets: base.assets.map((a) => ({ ...a, rights: 'owned' })) };
-  const { proposals } = buildProposals(profile, tpl.puckData, { now: Date.parse(NOW) });
+  const { proposals } = buildProposals(profile, tpl.editorData, { now: Date.parse(NOW) });
 
-  it.skip('proposes brand, copy and sections with provenance', () => {
+  it('proposes brand, copy and sections with provenance', () => {
     const paths = proposals.map((p) => p.path.split('#')[1]);
     expect(paths).toEqual(expect.arrayContaining(['brand', 'headline', 'subhead']));
     const head = proposals.find((p) => /#headline$/.test(p.path));
@@ -183,28 +183,28 @@ describe('proposals and apply (VP-013..022, VP-034)', () => {
     expect(head.source).toMatchObject({ kind: 'observed', method: 'page-text' });
     expect(groupProposals(proposals).map((g) => g.group)).toContain('copy');
   });
-  it.skip('labels invented headlines as suggestions and leaves them unticked', () => {
+  it('labels invented headlines as suggestions and leaves them unticked', () => {
     const noTag = { ...profile, business: { ...profile.business, tagline: null } };
-    const { proposals: ps } = buildProposals(noTag, tpl.puckData);
+    const { proposals: ps } = buildProposals(noTag, tpl.editorData);
     const s = ps.find((p) => /#headline$/.test(p.path));
     expect(s.source.kind).toBe('suggested');
     expect(s.warnings.length).toBe(1);
     expect(defaultSelection(ps)).not.toContain(s.id);
   });
-  it.skip('apply writes only the chosen proposals and returns the previous data for one-step undo', () => {
+  it('apply writes only the chosen proposals and returns the previous data for one-step undo', () => {
     const head = proposals.find((p) => /#headline$/.test(p.path));
-    const before = JSON.stringify(tpl.puckData);
-    const r = applyProposals(tpl.puckData, proposals, [head.id]);
+    const before = JSON.stringify(tpl.editorData);
+    const r = applyProposals(tpl.editorData, proposals, [head.id]);
     expect(getAt(r.data, head.path)).toBe('Wood-fired since 1998');
     expect(r.applied).toEqual([head.id]);
     expect(JSON.stringify(r.previous)).toBe(before);
-    expect(JSON.stringify(tpl.puckData)).toBe(before);   // input untouched
+    expect(JSON.stringify(tpl.editorData)).toBe(before);   // input untouched
     const undone = applyProposals(r.data, [], []);
     expect(JSON.stringify(r.previous)).not.toBe(JSON.stringify(undone.data));
   });
-  it.skip('skips conflicts (edited since preview) and manual overrides', () => {
+  it('skips conflicts (edited since preview) and manual overrides', () => {
     const head = proposals.find((p) => /#headline$/.test(p.path));
-    const edited = JSON.parse(JSON.stringify(tpl.puckData));
+    const edited = JSON.parse(JSON.stringify(tpl.editorData));
     const [id, prop] = head.path.split('#');
     JSON.stringify(edited); // eslint-disable-line no-unused-expressions
     const find = (l) => l.flatMap((c) => [c, ...Object.values(c.props || {}).flatMap((v) => (Array.isArray(v) && v[0]?.type ? find(v) : []))]);
@@ -212,7 +212,7 @@ describe('proposals and apply (VP-013..022, VP-034)', () => {
     const r = applyProposals(edited, proposals, [head.id]);
     expect(r.applied).toHaveLength(0);
     expect(r.skipped[0].reason).toMatch(/Changed since/);
-    const r2 = applyProposals(tpl.puckData, proposals, [head.id], { manualPaths: [head.path] });
+    const r2 = applyProposals(tpl.editorData, proposals, [head.id], { manualPaths: [head.path] });
     expect(r2.skipped[0].reason).toMatch(/by hand/);
   });
   it('never touches the sender conversion links', () => {
@@ -220,12 +220,12 @@ describe('proposals and apply (VP-013..022, VP-034)', () => {
     expect(urlProps).toBe('[]');
   });
   it('blocks expired offers and unpermitted testimonials and unreviewed pictures', () => {
-    const t = getTemplate('puck-pb-agent');
+    const t = getTemplate('editable-pb-agent');
     const raw = { ...RAW, business_profile: { ...RAW.business_profile, offers: [{ name: 'Summer special', endsAt: '2026-06-30' }] } };
     const prof = normalizeDiscovery(raw, { websiteUrl: 'https://joes.example', now: NOW });
-    const { proposals: ps } = buildProposals(prof, t.puckData, { now: Date.parse(NOW) });
+    const { proposals: ps } = buildProposals(prof, t.editorData, { now: Date.parse(NOW) });
     const offer = ps.find((p) => /Offer banner/.test(p.label));
-    if (offer) { expect(offer.status).toBe('blocked'); expect(applyProposals(t.puckData, ps, [offer.id]).applied).toHaveLength(0); }
+    if (offer) { expect(offer.status).toBe('blocked'); expect(applyProposals(t.editorData, ps, [offer.id]).applied).toHaveLength(0); }
     const q = ps.find((p) => /Testimonials/.test(p.label));
     if (q) expect(q.status).toBe('blocked');
     const pic = ps.find((p) => /^Picture \d$/.test(p.label));
@@ -237,23 +237,23 @@ describe('proposals and apply (VP-013..022, VP-034)', () => {
     expect(ps.filter((x) => !/^root#/.test(x.path) && !/^Text block/.test(x.label))).toHaveLength(0);   // (the about text may go into a TextBlock; see profilePipeline.test.js)
     expect(unplaced.map((u) => u.what)).toEqual(expect.arrayContaining(['Services', 'Products', 'FAQ']));
   });
-  it.skip('service and product cards use the services/products with distinct text', () => {
-    const t = TEMPLATES.find((x) => componentsOf(x.puckData).some((c) => c.type === 'FeaturesCard'));
-    const { proposals: ps } = buildProposals(profile, t.puckData);
+  it('service and product cards use the services/products with distinct text', () => {
+    const t = TEMPLATES.find((x) => componentsOf(x.editorData).some((c) => c.type === 'FeaturesCard'));
+    const { proposals: ps } = buildProposals(profile, t.editorData);
     const svc = ps.find((p) => p.label === 'Services section');
     expect(svc.next.map((i) => i.title)).toEqual(['Dine in', 'Catering']);
     expect(svc.next[1].text).toMatch(/Trays/);
   });
-  it.skip('empty catalog produces no product proposal', () => {
-    const t = TEMPLATES.find((x) => componentsOf(x.puckData).some((c) => c.type === 'FeaturesCard'));
+  it('empty catalog produces no product proposal', () => {
+    const t = TEMPLATES.find((x) => componentsOf(x.editorData).some((c) => c.type === 'FeaturesCard'));
     const none = { ...profile, products: [], services: [] };
-    expect(buildProposals(none, t.puckData).proposals.some((p) => /Products|Services/.test(p.label))).toBe(false);
+    expect(buildProposals(none, t.editorData).proposals.some((p) => /Products|Services/.test(p.label))).toBe(false);
   });
 });
 
 describe('brand intelligence (VP-014, 023..031)', () => {
   const profile = normalizeDiscovery({ ...RAW, business_profile: { ...RAW.business_profile, industry: 'restaurant' } }, { websiteUrl: 'https://joes.example', now: NOW });
-  it.skip('ranks restaurant designs first, deterministically, with reasons', () => {
+  it('ranks restaurant designs first, deterministically, with reasons', () => {
     const a = rankTemplates(profile, TEMPLATES, { objective: 'bookings' });
     const b = rankTemplates(profile, TEMPLATES, { objective: 'bookings' });
     expect(a).toEqual(b);

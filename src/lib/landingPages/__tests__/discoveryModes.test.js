@@ -8,10 +8,11 @@ const root = path.resolve(__dirname, '../../../..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 
 describe('discovery modes and the server limits behind them', () => {
-  it.skip('the ceilings equal what the route and the worker really enforce (pinned to their source)', () => {
-    const route = read('app/api/personalization/discover-assets/route.ts');
-    expect(route).toMatch(new RegExp(`Math\\.min\\(${50}, Math\\.floor\\(body\\.maxPages\\)\\)`));
-    expect(route).toMatch(new RegExp(`Math\\.max\\(${DISCOVERY_SERVER_LIMITS.minAssets}, Math\\.min\\(${DISCOVERY_SERVER_LIMITS.maxAssets}, Math\\.floor\\(body\\.maxAssets\\)\\)\\)`));
+  it('the ceilings equal what the route and the worker really enforce (pinned to their source)', () => {
+    // Remix keeps the discover-assets route under netlify/functions/_personalization and the worker under services/scrapling-worker.
+    const route = read('netlify/functions/_personalization/app/api/personalization/discover-assets/route.ts');
+    expect(route).toMatch(/Math\.max\(1, Math\.min\(50, Math\.floor\(body\.maxPages\)\)\)/);   // the route passes the picture budget on unclamped: the worker's own schema is the ceiling
+    expect(route).toMatch(/maxAssets: rawMaxAssets/);
     const worker = read('services/scrapling-worker/app.py');
     expect(worker).toMatch(/DEPTH_MAX_PAGES = \{"quick": 50, "deep": 24, "complete_profile": 40\}/);
     expect(DISCOVERY_SERVER_LIMITS.maxPages).toBe(40);   // complete_profile is the depth every mode sends
@@ -74,6 +75,7 @@ describe('schema.org structured data through the worker mapping (VP-003)', () =>
     expect(p.business.email).toBeNull(); expect(p.business.hours).toBeNull(); expect(p.products).toEqual([]); expect(p.testimonials).toEqual([]);
     expect(p.scope).toBe('deep');
   });
+  // Stays skipped: remix's worker (services/scrapling-worker/structured_facts.py) does not tag each fact with `"method": "json-ld"` (an OpenHiggsBolt worker change, not part of this slice).
   it.skip('the worker parser itself reads @graph, arrays, nested nodes and survives broken JSON (pinned to its source)', () => {
     const src = read('services/scrapling-worker/structured_facts.py');
     expect(src).toMatch(/def _walk\(data: Any\)/); expect(src).toMatch(/isinstance\(data, list\)/); expect(src).toMatch(/except Exception:\s+continue/);

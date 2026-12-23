@@ -7,8 +7,8 @@ const page = { video_url: 'https://cdn.example/v.mp4' };
 const mk = (props, type = 'TextBlock') => ({ root: { props: { background: '#ffffff', text: '#0f172a', accent: '#2563eb' } }, content: [{ type, props: { id: 'x1', ...props } }] });
 
 describe('checkPage (VP-044, VP-134)', () => {
-  it.skip('no shipped design is blocked by a critical rule (regression for existing pages)', () => {
-    const blocked = TEMPLATES.map((t) => ({ id: t.id, c: checkPage({ puck: t.puckData, page, templateId: t.id }).critical })).filter((x) => x.c.length);
+  it('no shipped design is blocked by a critical rule (regression for existing pages)', () => {
+    const blocked = TEMPLATES.filter((t) => t.editorData).map((t) => ({ id: t.id, c: checkPage({ puck: t.editorData, page, templateId: t.id }).critical })).filter((x) => x.c.length);
     expect(blocked).toEqual([]);
   });
   it('flags an empty page as critical', () => {
@@ -42,9 +42,9 @@ describe('checkPage (VP-044, VP-134)', () => {
     const rules = checkPage({ puck: p, page: {} }).issues.map((i) => i.rule);
     expect(rules).toEqual(expect.arrayContaining(['missing-alt', 'missing-media', 'placeholder-text', 'multiple-main-headings', 'form-consent']));
   });
-  it.skip('reports sample content and unreviewed or rejected imports', () => {
+  it('reports sample content and unreviewed or rejected imports', () => {
     const t = TEMPLATES.find((x) => x.sampleTypes?.length);
-    expect(checkPage({ puck: t.puckData, page, templateId: t.id }).issues.some((i) => i.rule === 'sample-content')).toBe(true);
+    expect(checkPage({ puck: t.editorData, page, templateId: t.id }).issues.some((i) => i.rule === 'sample-content')).toBe(true);
     const r = checkPage({ puck: mk({}), page, imports: [{ path: 'x1#src', rights: 'unreviewed' }, { path: 'x1#logo', rights: 'rejected' }] });
     expect(r.issues.map((i) => i.rule)).toEqual(expect.arrayContaining(['unreviewed-rights', 'rejected-asset']));
     expect(r.ok).toBe(false);

@@ -144,7 +144,7 @@ export function checkPage({ puck, page = {}, templateId = '', imports = [], prof
   // ---- sample content and unreviewed imports
   if (templateId) {
     const tpl = getTemplate(templateId);
-    sampleSections(puck, tpl.puckData, tpl.sampleTypes || []).forEach((s) => issues.push(issue(SEVERITY.warning, 'sample-content', `“${s.title || s.type}” still uses the design’s sample content (made-up names, numbers or quotes).`, { componentId: s.id })));
+    sampleSections(puck, (tpl.puckData || tpl.editorData), tpl.sampleTypes || []).forEach((s) => issues.push(issue(SEVERITY.warning, 'sample-content', `“${s.title || s.type}” still uses the design’s sample content (made-up names, numbers or quotes).`, { componentId: s.id })));
   }
   importsOnPage(puck, imports).forEach((im) => {
     if (im.rights === 'rejected') issues.push(issue(SEVERITY.critical, 'rejected-asset', 'A picture you rejected is still on the page.', { componentId: im.path?.split('#')[0] }));

@@ -3,7 +3,7 @@ import { sanitizeVariant, applyVariantToPuck, evaluateRule, validateRule, isVisi
 import { getTemplate } from '../templates.js';
 import { componentsOf, getAt } from '../enhance/profilePatch.js';
 
-const tpl = getTemplate('puck-pb-agent').puckData;
+const tpl = getTemplate('editable-pb-agent').editorData;
 const NOW = Date.parse('2026-12-10T00:00:00Z');
 
 describe('sanitizeVariant (VP-045..053)', () => {
@@ -27,7 +27,7 @@ describe('sanitizeVariant (VP-045..053)', () => {
 
 describe('applyVariantToPuck (VP-045..053, VP-055)', () => {
   const hero = (d) => componentsOf(d).find((c) => c.type === 'Hero').props;
-  it.skip('two contacts get two different pages from one design, without touching the original', () => {
+  it('two contacts get two different pages from one design, without touching the original', () => {
     const before = JSON.stringify(tpl);
     const a = applyVariantToPuck(tpl, { headline: 'Joe, your dealership video', heroImage: 'https://x/joe.jpg', video: 'https://x/joe.mp4' }, { now: NOW });
     const b = applyVariantToPuck(tpl, { headline: 'Sam, your dealership video', heroImage: 'https://x/sam.jpg' }, { now: NOW });
@@ -38,25 +38,25 @@ describe('applyVariantToPuck (VP-045..053, VP-055)', () => {
     expect(hero(b.data).slotImage).toBe('https://x/sam.jpg');
     expect(JSON.stringify(tpl)).toBe(before);
   });
-  it.skip('changes button text but never the destination', () => {
+  it('changes button text but never the destination', () => {
     const bar = componentsOf(tpl).find((c) => c.type === 'CtaBar');
     const r = applyVariantToPuck(tpl, { ctaLabel: 'Book Joe’s visit' }, { now: NOW });
     const after = componentsOf(r.data).find((c) => c.type === 'CtaBar').props;
     expect(after.label).toBe('Book Joe’s visit'); expect(after.url).toBe(bar.props.url);
   });
-  it.skip('suppresses an expired offer and reports the fallback', () => {
+  it('suppresses an expired offer and reports the fallback', () => {
     const r = applyVariantToPuck(tpl, { offer: { name: 'Summer sale', endsAt: '2026-06-01T00:00:00Z' } }, { now: NOW });
     expect(r.fallbacks).toContain('offer (ended)'); expect(r.applied).not.toContain('offer');
     const ok = applyVariantToPuck(tpl, { offer: { name: 'Holiday sale', terms: '20% off', endsAt: '2027-01-01T00:00:00Z' } }, { now: NOW });
     expect(componentsOf(ok.data).find((c) => c.type === 'CtaBar').props.text).toBe('Holiday sale — 20% off');
   });
-  it.skip('refuses an accent that is unreadable, empty collections fall back', () => {
+  it('refuses an accent that is unreadable, empty collections fall back', () => {
     const light = { ...tpl, root: { props: { ...tpl.root.props, background: '#ffffff' } } };
     expect(applyVariantToPuck(light, { accent: '#fefefe' }, { now: NOW }).fallbacks[0]).toMatch(/accent/);
     expect(applyVariantToPuck(tpl, { products: [] }, { now: NOW }).applied).toEqual([]);
   });
   it('services and products fill separate cards; missing section is a reported fallback', () => {
-    const t = getTemplate('puck-pa-bistro').puckData;
+    const t = getTemplate('editable-pa-bistro').editorData;
     const r = applyVariantToPuck(t, { services: [{ name: 'Catering', description: 'Big trays' }], products: [{ name: 'Pizza' }] }, { now: NOW });
     expect(r.applied.concat(r.fallbacks).sort()).toEqual(expect.arrayContaining(['products', 'services'].filter((x) => r.applied.includes(x) || r.fallbacks.includes(x))));
     const bare = { root: { props: {} }, content: [{ type: 'TextBlock', props: { id: 't' } }] };

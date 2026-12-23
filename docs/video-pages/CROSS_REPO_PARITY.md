@@ -43,3 +43,19 @@ Remix is Vite + Supabase (RLS, RPCs, the `lead-capture` edge function), not Next
 
 Tests: `src/lib/landingPages/__tests__/serverSlice3.test.js` (17). Not ported: OHB `serverPages`, `serverVisibility`, `serverDrafts`, `leadsHeatServer`, `profileGate` (need Next routes or puck-starter).
 Known gap: remix's `landing_pages` public read policy returns the whole `config`, so a published page's saved business profile is readable by anon through PostgREST; closing it needs a column/view migration (not written).
+
+## Slice 2 (editor blocks and customer UI), ported into remix
+
+Mapping used: OHB `puck/` = remix `editor/`, `puckConfig` = `editorConfig`, `config.puck` = `config.editor`, `puck-*` design ids = `editable-*`. The slice-1 logic reads either shape (`applySiteProfile`, `creationSummary`, `templateMatch`, `templateRecommend`, `qualityGate`, `sales`, `brand`). `__tests__/helpers/ohbShape.js` lets the OHB tests run unchanged against remix data.
+
+- Blocks (added to `editor/config.jsx`, category "Business info (from a website)"; no existing block or design was replaced): `ProfileCards`, `ImageGallery` (lightbox), `FaqSection`, `ContactDetails`, `Countdown` (`editor/profileBlocks.jsx`, `editor/salesBlocks.jsx`, styles in `styles/page-editor-profile.css`). Logo props (`logo`, `logoAlt`, `logoW/H/Max/MaxW/Backing/Mode`) on NavBar, Hero and Footer.
+- Video block: YouTube, Vimeo and Wistia play from a facade (`editor/embedPlayer.jsx`, `editor/embedAdapters.js`); the player events carry the provider, watch segments are reported; HLS is unchanged. The video field shows an embed summary with Remove.
+- Approved business pictures and videos are offered at the top of the picture and video pickers (`ProfileImagesContext`, `ProfileVideosContext`, fed from `config.businessProfile` in `mountPageEditor`).
+- `templates.js`: `sanitizeEditorData` also sanitizes profile blocks; `sanitizeConfig` now round-trips `imports`, `publish`, `brandKit`, `businessProfile`, `profileRevision` (through `enhance/configExtras.js`) only when the config carries them.
+- Customer UI (vanilla DOM, `src/lib/landingPages/discovery/`): `controller.js` (Quick / Deep / Complete reads, progress, cancel, retry, refresh, cache, partial results labelled), `recovery.js` (IndexedDB recovery of an unfinished read and unsaved edits), `review.js` (approve / edit / remove / reject for business facts, services, products, offers, pictures, logos, videos, contacts, locations, testimonials, FAQs, brand colours and fonts; nothing is ticked for the owner), `websitePageModal.js` (URL, mode, status, review, design choice, draft page through `applySiteProfile`). Entry: "+ From a website (full profile)" in `LandingPagesStudio.js`, next to the existing "+ From a website".
+- Tests: all 34 slice-1 skips re-enabled except 3 (below); restored enhanceLibrary, enhancePublishing, pageDescriptions, pageHeadlines, catalogSections, contactSections, extraSections, logos, templateRecommend, creationSummary, embeddedVideos (5 skipped), profilePipeline; new `websiteFlow.test.js` (controller, review, page creation).
+
+Still not ported or still skipped:
+- Server pieces (slice 3): `profileGate.test.js`, `conversionPath.test.js`, the server-slug test in enhancePublishing, the tracker / `cleanBrowserEvent` / page CSP parts of embeddedVideos.
+- discoveryModes worker-parser test (remix `structured_facts.py` has no `"method": "json-ld"`); experiments `sanitizeConfig` test (remix `sanitizeConfig` has no `experiments`); embed cues test (remix interactive layer drives a `<video>` element).
+- OHB `PackagesCard`, calculator, proposal blocks, `useImageIndex` registry, LogoVariants / AssetChecks panels, and the React review components (the review is a vanilla DOM rewrite with the same rules).

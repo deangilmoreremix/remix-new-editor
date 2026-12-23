@@ -52,6 +52,9 @@ const walkTop = (data) => (Array.isArray(data?.content) ? data.content : []);
 const titleOf = (c) => clip(String(c?.props?.title || c?.props?.heading || c?.props?.headline || c?.props?.eyebrow || '').replace(/\[\[|\]\]|\{\{[^}]*\}\}/g, ''), 70);
 const SKIP_TYPES = new Set(['NavBar', 'Footer']);
 
+// The page data lives on `config.puck` in OpenHiggsBolt and on `config.editor` in remix.
+const pageOf = (c) => (c?.editor !== undefined && c?.puck === undefined ? c.editor : c?.puck);
+
 /**
  * @param {object} site  the owner-reviewed profile (the one the picker hands to applySiteProfile)
  * @param {string|object} template  design id or template object
@@ -64,7 +67,7 @@ export function previewCreation(site, template, { tone = '', now = Date.now(), t
   const { approved, notUsed, view } = factCounts(site);
   const lookup = new Map();
   KINDS.concat(['sellingPoints', 'headlines', 'ratings', 'events', 'team']).forEach((k) => (view?.[k] || []).forEach((i) => { if (i?.id) lookup.set(i.id, { k, name: nameOf(i) }); }));
-  const { proposals, unplaced } = buildProposals(view, base.puck, { insert: true, prefer: { locationId: site?.locationId }, now, catalog: catalogSelections(view, catalog) });
+  const { proposals, unplaced } = buildProposals(view, pageOf(base), { insert: true, prefer: { locationId: site?.locationId }, now, catalog: catalogSelections(view, catalog) });
   const chosen = new Set(defaultSelection(proposals));
   const filled = []; const reviewLater = [];
   proposals.forEach((p) => {
@@ -82,20 +85,20 @@ export function previewCreation(site, template, { tone = '', now = Date.now(), t
     } else reviewLater.push({ id: p.id, label: p.label, why: p.status === 'blocked' ? (p.reason || 'Blocked') : (p.warnings?.[0] || (p.source?.kind === 'suggested' ? 'A suggestion. Review it in the editor before using it.' : 'Needs your review.')) });
   });
   // Sections that keep the design's own text: unchanged since the design was opened.
-  const was = new Map(componentsOf(base.puck).map((c) => [c.props?.id, JSON.stringify(c.props)]));
-  const sample = new Set(sampleSections(config.puck, tpl.puckData, tpl.sampleTypes || []).map((s) => s.id));
-  const placeholders = walkTop(config.puck).filter((c) => c?.props?.id && !SKIP_TYPES.has(c.type) && was.get(c.props.id) === JSON.stringify(c.props))
+  const was = new Map(componentsOf(pageOf(base)).map((c) => [c.props?.id, JSON.stringify(c.props)]));
+  const sample = new Set(sampleSections(pageOf(config), (tpl.puckData || tpl.editorData), tpl.sampleTypes || []).map((s) => s.id));
+  const placeholders = walkTop(pageOf(config)).filter((c) => c?.props?.id && !SKIP_TYPES.has(c.type) && was.get(c.props.id) === JSON.stringify(c.props))
     .map((c) => ({ id: c.props.id, type: c.type, title: titleOf(c), sample: sample.has(c.props.id) }));
   const kit = brandKitFrom(view || {}, {});
   const logo = (view?.assets || []).find((a) => a.id === view?.brand?.logoId) || (view?.assets || []).find((a) => a.isSiteLogo);
   const brand = { logo: !!(logo && assetKey(logo.url)), colours: (view?.brand?.colors || []).length, fonts: (view?.brand?.fonts || []).length || (kit?.fonts ? 1 : 0) };
   // VP-023 / VP-024: which approved logo each slot of this design takes and why; owner-only slots (hero, tab icon, share image) are listed only when assigned.
-  const planned = view ? planLogos(view, base.puck, {}) : [];
+  const planned = view ? planLogos(view, pageOf(base), {}) : [];
   const owned = chooseSlots(view || {}, {});
   const logos = planned.map((p) => ({ slot: p.slot, label: LOGO_SLOT_LABEL[p.slot], assetId: p.assetId, by: p.by, reason: p.reason, warnings: p.warnings }))
     .concat(['favicon', 'share'].filter((s) => owned[s]).map((s) => ({ slot: s, label: LOGO_SLOT_LABEL[s], assetId: owned[s].assetId, by: owned[s].by, reason: owned[s].reason, warnings: [] })));
   const logoChoices = view ? logoCandidates(view, { approvedOnly: true }).length : 0;
-  const contactNote = componentsOf(config.puck).some((c) => c.type === 'ContactDetails') ? CONTACT_SENDER_NOTE : '';
+  const contactNote = componentsOf(pageOf(config)).some((c) => c.type === 'ContactDetails') ? CONTACT_SENDER_NOTE : '';
   if (logos.length) brand.logo = true;
   return { config, template: tpl, filled, reviewLater, placeholders, unplaced: unplaced || [], notUsed, approved, brand, logos, logoChoices, contactNote, anyApproved: Object.values(approved).some((n) => n > 0) || filled.length > 0 };
 }

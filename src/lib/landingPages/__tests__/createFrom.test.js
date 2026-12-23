@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { TEMPLATES } from '../templates.js';
+import { sanitizePuck } from '../enhance/sanitizePuck.js';
 import { SOURCES, isSource, listSourceItems, restrictProfile, prospectsFromDraftText, profileForProspect, suggestedObjective } from '../enhance/createFrom.js';
 import { approveProfile, publishable } from '../enhance/businessProfile.js';
 import { buildProposals, applyProposals, defaultSelection, componentsOf } from '../enhance/profilePatch.js';
-import { sanitizePuck } from '../templates.js';
 
 const full = {
   website: 'https://joes.example', revision: 4,
@@ -47,14 +47,14 @@ describe('create-from sources', () => {
     expect(restrictProfile('website', full)).toBeNull();
     expect(JSON.stringify(full)).toBe(before);
   });
-  it.skip('flows through approval into a valid, editable Puck page with existing component ids and no unapproved data', () => {
-    const t = TEMPLATES.find((x) => x.id === 'puck-pc-plumbing');
+  it('flows through approval into a valid, editable Puck page with existing component ids and no unapproved data', () => {
+    const t = TEMPLATES.find((x) => x.id === 'editable-pc-plumbing');
     const review = restrictProfile('service', full, 'svc-1');
     const approved = { ...approveProfile(review, ['svc-1', 'logo1', 'business.name']) };
     const view = { ...approved, business: { ...approved.business, phone: null, email: null }, ...publishable(approved) };
-    const { proposals } = buildProposals(view, t.puckData);
-    const out = applyProposals(t.puckData, proposals, defaultSelection(proposals)).data;
-    const ids = new Set(componentsOf(t.puckData).map((c) => c.props.id));
+    const { proposals } = buildProposals(view, t.editorData);
+    const out = applyProposals(t.editorData, proposals, defaultSelection(proposals)).data;
+    const ids = new Set(componentsOf(t.editorData).map((c) => c.props.id));
     componentsOf(out).forEach((c) => expect(ids.has(c.props.id)).toBe(true));
     expect(sanitizePuck(out)).toBeTruthy();
     const text = JSON.stringify(out);

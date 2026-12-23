@@ -114,11 +114,11 @@ describe('VP-007 videos', () => {
     expect(list[1]).toMatchObject({ provider: 'youtube', playable: true, sourcePage: S });
     expect(approvedProfileVideos(profile())).toEqual([]);     // nothing unapproved is listed
   });
-  it.skip('an approved file goes to the video player only as an opt-in proposal, an approved embed becomes a footer link', () => {
+  it('an approved file goes to the video player only as an opt-in proposal, an approved embed becomes a footer link', () => {
     let p = profile();
     p = approveProfile(p, p.videos.map((v) => v.id));
     p.videos.forEach((v) => { p = setVideoRights(p, v.id, 'owned'); });
-    const puck = defaultConfig('puck-pb-agent').puck;
+    const puck = defaultConfig('editable-pb-agent').editor;
     const { proposals } = buildProposals(approvedView(p), puck, { insert: true });
     const slot = proposals.find((x) => /#slotVideo$/.test(x.path));
     expect(slot).toMatchObject({ next: S + 'media/tour.mp4' });
@@ -130,9 +130,9 @@ describe('VP-007 videos', () => {
     const { data } = applyProposals(puck, proposals, [slot.id, links.id]);
     expect(JSON.stringify(data)).toContain(S + 'media/tour.mp4');
   });
-  it.skip('an unapproved video reaches no page part', () => {
-    const cfg = applySiteProfile(defaultConfig('puck-pb-agent'), profile());
-    expect(JSON.stringify(cfg.puck)).not.toMatch(/tour\.mp4|youtube|vimeo/);
+  it('an unapproved video reaches no page part', () => {
+    const cfg = applySiteProfile(defaultConfig('editable-pb-agent'), profile());
+    expect(JSON.stringify(cfg.editor)).not.toMatch(/tour\.mp4|youtube|vimeo/);
   });
   it('adds by address: https only, a video only, no duplicates; the new video is NOT approved', () => {
     const p = profile();
@@ -226,8 +226,8 @@ describe('VP-008 offers', () => {
     expect(m.offers.some((o) => o.id === gone)).toBe(false);
     expect(by(m.offers, (o) => o.id === mine.id)).toMatchObject({ terms: 'Book before April', endsAt: '2027-03-31' });
   });
-  it.skip('approved offers feed the banner, the countdown and the packages offer clock; an unapproved offer feeds nothing', () => {
-    const puck = defaultConfig('puck-pb-agent').puck;
+  it('approved offers feed the banner, the countdown and the packages offer clock; an unapproved offer feeds nothing', () => {
+    const puck = defaultConfig('editable-pb-agent').editor;
     const bar = componentsOf(puck).find((c) => c.type === 'CtaBar');
     let p = profile();
     expect(buildProposals(approvedView(p), puck, { now: NOW_MS, insert: true }).proposals.some((x) => /Offer/.test(x.label))).toBe(false);
@@ -245,8 +245,8 @@ describe('VP-008 offers', () => {
     expect(more.find((x) => x.path === 'pk1#offerEndsAt').next).toBe('2026-12-31T23:59:00Z');
     expect(more.find((x) => x.path === 'pk1#offerLabel').next).toBe('Winter tune-up');
   });
-  it.skip('an expired offer is blocked from the page', () => {
-    const puck = defaultConfig('puck-pb-agent').puck;
+  it('an expired offer is blocked from the page', () => {
+    const puck = defaultConfig('editable-pb-agent').editor;
     let p = profile();
     p = approveProfile(p, [by(p.offers, (o) => /Summer/.test(o.name)).id]);
     const { proposals } = buildProposals(approvedView(p), puck, { now: NOW_MS, insert: true });
@@ -254,15 +254,15 @@ describe('VP-008 offers', () => {
     expect(banner).toMatchObject({ status: 'blocked' }); expect(banner.reason).toMatch(/ended on 2026-06-30/);
     expect(applyProposals(puck, proposals, [banner.id]).applied).toHaveLength(0);
   });
-  it.skip('a design with no banner gets the live offers as a cards section; the saved page keeps it', () => {
+  it('a design with no banner gets the live offers as a cards section; the saved page keeps it', () => {
     let p = profile();
     p = approveProfile(p, p.offers.map((o) => o.id));
-    const lean = { content: componentsOf(defaultConfig('puck-pb-agent').puck).filter((c) => c.type === 'Hero' || c.type === 'Footer'), root: { props: {} } };
+    const lean = { content: componentsOf(defaultConfig('editable-pb-agent').editor).filter((c) => c.type === 'Hero' || c.type === 'Footer'), root: { props: {} } };
     const r = buildProposals(approvedView(p), lean, { now: NOW_MS, insert: true });
     const cards = r.proposals.find((x) => x.insert?.block.props.role === 'offers');
     expect(cards.next.map((c) => c.title)).toEqual(['Winter tune-up', 'Free quote on every job']);   // the expired summer offer is not shown
     const { data } = applyProposals(lean, r.proposals, [cards.id]);
-    expect(sanitizeConfig({ puck: data }).puck.content.some((c) => c.type === 'ProfileCards' && c.props.role === 'offers')).toBe(true);
+    expect(sanitizeConfig({ editor: data }).editor.content.some((c) => c.type === 'ProfileCards' && c.props.role === 'offers')).toBe(true);
   });
   it('survives saving', () => {
     const s = sanitizeSavedProfile(profile());
@@ -312,8 +312,8 @@ describe('VP-009 contact details', () => {
     expect(editBusinessField(p, 'phone', '(555) 234-5678').business.phone).toMatchObject({ value: '(555) 234-5678', method: 'manual' });
     expect(editBusinessField(p, 'phone', '').business.phone).toBeNull();
   });
-  it.skip('contact details appear on the page only when approved', () => {
-    const puck = defaultConfig('puck-pb-agent').puck;
+  it('contact details appear on the page only when approved', () => {
+    const puck = defaultConfig('editable-pb-agent').editor;
     let p = profile();
     const footLinks = (v) => buildProposals(v, puck, { insert: true }).proposals;
     expect(JSON.stringify(footLinks(approvedView(p)).filter((x) => x.group === 'contact'))).not.toMatch(/555|@acme|contact-us|send/);   // nothing approved: no number, email or contact link (only the website name)

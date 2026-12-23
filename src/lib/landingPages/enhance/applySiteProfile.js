@@ -23,17 +23,19 @@ import { brandKitFrom, applyBrandKitToRoot } from './brand.js';
  */
 export function applySiteProfile(cfg, site, tone = '', opts = {}) {
   const view = approvedView(site);
-  let puck = cfg.puck;
+  // OpenHiggsBolt keeps the page data on `cfg.puck`; remix keeps it on `cfg.editor`. Whichever the config carries is read and written back.
+  const key = cfg.puck === undefined && cfg.editor !== undefined ? 'editor' : 'puck';
+  let puck = cfg[key];
   if (puck) {
     const { proposals } = buildProposals(view, puck, { insert: true, prefer: { locationId: site?.locationId, ...(opts.prefer || {}) }, catalog: catalogSelections(view, opts.catalog) });
     puck = applyProposals(puck, proposals, defaultSelection(proposals)).data;
     puck = { ...puck, root: { ...(puck.root || {}), props: applyBrandKitToRoot(puck.root?.props, brandKitFrom(view)) } };
     // The sender's own booking links, button and form destinations and phone/email are never changed by what was found on the prospect's site.
-    puck = restoreSenderOwned(cfg.puck, puck);
+    puck = restoreSenderOwned(cfg[key], puck);
   }
   // The kit kept with the page: approved name, tagline and logo, the site's colours and fonts, and the tone the owner chose.
   // The browser tab icon and the share image: only the ones the owner assigned to those slots (Task 08), and never over an address already set.
   const logoPub = planPublishLogos(view, cfg.publish || {}).filter((p) => p.state === 'apply');
   const publish = logoPub.length ? { ...(cfg.publish || {}), ...Object.fromEntries(logoPub.map((p) => [p.key, p.url])) } : cfg.publish;
-  return { ...cfg, ...(puck ? { puck } : {}), ...(logoPub.length ? { publish } : {}), brandKit: brandKitFrom(view, { tone: tone || undefined }), businessProfile: site };
+  return { ...cfg, ...(puck ? { [key]: puck } : {}), ...(logoPub.length ? { publish } : {}), brandKit: brandKitFrom(view, { tone: tone || undefined }), businessProfile: site };
 }

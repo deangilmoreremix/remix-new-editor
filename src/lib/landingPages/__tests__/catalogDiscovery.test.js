@@ -180,9 +180,9 @@ describe('what the page receives', () => {
     q = { ...q, assets: q.assets.map((a) => (a.id === teaPic.id ? { ...a, rights: 'owned' } : a)) };   // tea2 is approved but its rights were never confirmed
     return q;
   };
-  it.skip('approved products and services reach the page with their approved picture and published price; the rest does not', () => {
-    const cfg = applySiteProfile(defaultConfig('puck-starter'), approve(profile()));
-    const text = JSON.stringify(cfg.puck);
+  it('approved products and services reach the page with their approved picture and published price; the rest does not', () => {
+    const cfg = applySiteProfile(defaultConfig('editable-starter'), approve(profile()));
+    const text = JSON.stringify(cfg.editor);
     expect(text).toContain('Green tea'); expect(text).toContain('Plain mug'); expect(text).toContain('Drain cleaning');
     expect(text).toContain('USD 12.50'); expect(text).toContain(S + 'tea.jpg?w=300');
     expect(text).not.toContain('tea2.jpg');          // approved but rights unconfirmed
@@ -190,11 +190,11 @@ describe('what the page receives', () => {
     expect(text).not.toMatch(/Plain mug[^}]*\d+\.\d\d/);   // no price was published for the mug, none appears
     expect(cfg.businessProfile.products.length).toBeGreaterThan(0);
   });
-  it.skip('an edited product reaches the page as edited', () => {
+  it('an edited product reaches the page as edited', () => {
     let p = profile();
     const id = byName(p.products, 'Green tea').id;
     p = approveProfile(editItem(p, 'products', id, { description: 'Spring harvest', price: '14', currency: 'EUR' }), [id]);
-    const text = JSON.stringify(applySiteProfile(defaultConfig('puck-starter'), p).puck);
+    const text = JSON.stringify(applySiteProfile(defaultConfig('editable-starter'), p).editor);
     expect(text).toContain('Spring harvest'); expect(text).toContain('EUR 14'); expect(text).not.toContain('Loose leaf');
   });
   it('approvedView drops removed and unapproved items', () => {

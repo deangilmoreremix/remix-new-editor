@@ -23,12 +23,12 @@ const count = (data) => { let n = 0; const walk = (l) => (Array.isArray(l) ? l :
 
 /** Category of an existing design, from its name, id and the sections it holds. Deterministic; the picker lets people filter by it. */
 export function categorizeTemplate(t) {
-  const id = String(t?.id || ''); const name = String(t?.name || '').toLowerCase(); const types = typesOf(t?.puckData); const size = count(t?.puckData);
+  const id = String(t?.id || ''); const name = String(t?.name || '').toLowerCase(); const types = typesOf((t?.puckData || t?.editorData)); const size = count((t?.puckData || t?.editorData));
   if (/one-screen|short/.test(`${id} ${name}`)) return 'one-screen';
   if (/long|full landing|full page|worker full|neon full/.test(`${id} ${name}`) || (size >= 14 && types.has('QuoteCard') && types.has('FaqCard'))) return 'vsl';
   if (/demo|analytics|results|enterprise|lead|reach|persona|agency|creator|spark|mono|poster|neon/.test(id) && (types.has('StepsCard') || types.has('FeaturesCard') || types.has('Showcase'))) return 'demo';
   if (/pro|business|agency|enterprise/.test(id) && types.has('ContactBand')) return 'proposal';
-  if (/^puck-(pc|pd|pa-local|local|pb-shop)/.test(id)) return 'local';
+  if (/^(?:puck|editable)-(pc|pd|pa-local|local|pb-shop)/.test(id)) return 'local';
   return 'general';
 }
 export function categorizeAll(templates) {

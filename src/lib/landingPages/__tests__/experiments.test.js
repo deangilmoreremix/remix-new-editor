@@ -8,6 +8,7 @@ import { applyVariantToPuck } from '../enhance/variants.js';
 const raw = (over = {}) => ({ id: 'e1', name: 'Headline', goal: 'lead', status: 'running', arms: [{ id: 'a', label: 'Original', weight: 50, changes: { headline: 'ignored on the first arm' } }, { id: 'b', label: 'Shorter', weight: 50, changes: { headline: 'Book in 2 minutes', ctaLabel: 'Book now', logo: 'https://x.io/l.png', accent: '#ff0000', evil: '<script>' } }], ...over });
 
 describe('experiment arms', () => {
+  // Stays skipped: remix's sanitizeConfig (templates.js) does not carry `experiments` yet; page-level experiments are a later slice.
   it.skip('keeps only the words an arm may change and never changes the first arm', () => {
     const [e] = sanitizeExtras({ experiments: [raw()] }).experiments;
     expect(e.arms[0]).toEqual({ id: 'a', label: 'Original', weight: 50 });

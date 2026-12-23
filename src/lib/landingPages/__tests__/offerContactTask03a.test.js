@@ -62,16 +62,16 @@ describe('sender-owned destinations are never overwritten by discovery', () => {
     const after = { content: [{ type: 'CtaBar', props: { id: 'a', text: 'y', url: 'https://them.example/' } }] };
     expect(restoreSenderOwned(before, after).content[0].props).toEqual({ id: 'a', text: 'y', url: 'https://me.example/book' });
   });
-  it.skip('approved contacts from the site never change CTA urls, hero buttons or the sender phone and email', () => {
+  it('approved contacts from the site never change CTA urls, hero buttons or the sender phone and email', () => {
     const p = approveProfile(disc(newShape, 'https://acme.example'), (() => { const q = disc(newShape, 'https://acme.example'); return ['business.phone', 'business.email', ...q.contacts.map((c) => c.id)]; })());
-    const cfg = defaultConfig('puck-pb-agent');
+    const cfg = defaultConfig('editable-pb-agent');
     const hrefs = (puck) => JSON.stringify(componentsOf(puck).filter((c) => c.type !== 'ContactDetails').map((c) => [c.type, c.props.url, c.props.href, c.props.buttons, c.props.cta, c.props.bookingUrl, c.props.afterSubmitUrl]));
     const out = applySiteProfile(cfg, p);
-    expect(hrefs(out.puck)).toBe(hrefs(cfg.puck));
+    expect(hrefs(out.editor)).toBe(hrefs(cfg.editor));
     // hand-forged proposals for a sender path are refused too
-    const bar = componentsOf(cfg.puck).find((c) => c.type === 'CtaBar');
+    const bar = componentsOf(cfg.editor).find((c) => c.type === 'CtaBar');
     const forged = [{ id: 'f1', path: `${bar.props.id}#url`, label: 'x', group: 'contact', old: bar.props.url, next: 'https://prospect.example/', status: 'proposed' }];
-    const res = applyProposals(cfg.puck, forged, ['f1']);
+    const res = applyProposals(cfg.editor, forged, ['f1']);
     expect(componentsOf(res.data).find((c) => c.type === 'CtaBar').props.url).toBe(bar.props.url);
     expect(res.skipped?.length || 0).toBeGreaterThanOrEqual(1);
   });

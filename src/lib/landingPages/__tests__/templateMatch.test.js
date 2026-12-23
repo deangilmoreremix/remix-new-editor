@@ -32,9 +32,9 @@ describe('industry detection', () => {
 
 describe('matchTemplates', () => {
   const top = (p, n = 5, o = {}) => matchTemplates(p, TEMPLATES, o).slice(0, n);
-  it.skip('gives a plumber and an electrician compatible local-service designs', () => {
+  it('gives a plumber and an electrician compatible local-service designs', () => {
     const plumber = top(prof('plumber'), 5); const electrician = top(prof('electrician'), 5);
-    expect(plumber[0].id).toBe('puck-pc-plumbing');
+    expect(plumber[0].id).toBe('editable-pc-plumbing');
     expect(electrician.every((m) => m.fit === 'group' || m.fit === 'exact')).toBe(true);
     expect(electrician.some((m) => /pc-(plumbing|hvac|roofing|solar|cleaning|landscape)/.test(m.id))).toBe(true);
     expect(electrician[0].reasons.join(' ')).toMatch(/local service/);
@@ -44,14 +44,14 @@ describe('matchTemplates', () => {
   it('uses the exact design for a locksmith group and never the restaurant ones', () => {
     expect(top(prof('locksmith'), 8).some((m) => /bistro|restaurant|eats/.test(m.id))).toBe(false);
   });
-  it.skip('maps restaurant, dentist, lawyer, salon, gym to their families', () => {
+  it('maps restaurant, dentist, lawyer, salon, gym to their families', () => {
     expect(top(prof('restaurant'), 3).some((m) => /eats|bistro|restaurant/.test(m.id))).toBe(true);
-    expect(top(prof('dentist'), 1)[0].id).toBe('puck-pd-dental');
+    expect(top(prof('dentist'), 1)[0].id).toBe('editable-pd-dental');
     expect(top(prof('lawyer'), 3).some((m) => /pb-pro|pa-business|enterprise|insurance/.test(m.id))).toBe(true);
-    expect(top(prof('hair salon'), 1)[0].id).toBe('puck-pd-salon');
-    expect(top(prof('gym'), 1)[0].id).toBe('puck-pc-gym');
+    expect(top(prof('hair salon'), 1)[0].id).toBe('editable-pd-salon');
+    expect(top(prof('gym'), 1)[0].id).toBe('editable-pc-gym');
   });
-  it.skip('falls back to general-purpose designs for an unknown industry', () => {
+  it('falls back to general-purpose designs for an unknown industry', () => {
     const r = top(prof('underwater basket weaving'), 3);
     expect(r.every((m) => m.fit === 'general')).toBe(true);
     expect(r[0].reasons[0]).toMatch(/flexible/);
@@ -65,7 +65,7 @@ describe('matchTemplates', () => {
     const a = matchTemplates(prof('plumber'), TEMPLATES); const b = matchTemplates(prof('plumber'), [...TEMPLATES].reverse());
     expect(a.map((m) => m.id)).toEqual(b.map((m) => m.id));
   });
-  it.skip('warns when the design shows pictures and none are approved, and not when some are', () => {
+  it('warns when the design shows pictures and none are approved, and not when some are', () => {
     const none = matchTemplates(prof('restaurant'), TEMPLATES);
     const withShowcase = none.find((m) => m.warnings.some((w) => /no approved pictures/.test(w)));
     expect(withShowcase).toBeTruthy();
@@ -77,20 +77,20 @@ describe('matchTemplates', () => {
     const m = availableMedia({ assets: [{ approved: true, rights: 'owned' }, { approved: true, rights: 'unreviewed' }, { approved: false, rights: 'owned' }, { approved: true, rights: 'licensed', category: 'video' }], videos: [{ approved: true }] });
     expect(m).toMatchObject({ images: 1, videos: 2 });
   });
-  it.skip('tone nudges the page mode but never overrides industry', () => {
+  it('tone nudges the page mode but never overrides industry', () => {
     const dark = matchTemplates(prof('plumber'), TEMPLATES, { tone: 'premium' });
-    expect(dark[0].id).toBe('puck-pc-plumbing');
+    expect(dark[0].id).toBe('editable-pc-plumbing');
   });
   it('supported components: a design without a Hero is flagged', () => {
-    const bare = [{ id: 'x-bare', name: 'Bare', puckData: { content: [{ type: 'TextBlock', props: { id: 't' } }] } }];
+    const bare = [{ id: 'x-bare', name: 'Bare', editorData: { content: [{ type: 'TextBlock', props: { id: 't' } }] } }];
     const [m] = matchTemplates(prof('plumber', { services: [{ name: 'Drains' }] }), bare);
     expect(m.warnings.join(' ')).toMatch(/headline/);
     expect(m.warnings.join(' ')).toMatch(/services/);
   });
-  it.skip('explains in plain language', () => { expect(explainMatch(top(prof('plumber'), 1)[0])).toMatch(/plumber/); });
-  it.skip('rankTemplates still returns id, name, score and reasons', () => {
+  it('explains in plain language', () => { expect(explainMatch(top(prof('plumber'), 1)[0])).toMatch(/plumber/); });
+  it('rankTemplates still returns id, name, score and reasons', () => {
     const r = rankTemplates(prof('plumber'), TEMPLATES, { objective: 'bookings' });
-    expect(r[0]).toMatchObject({ id: 'puck-pc-plumbing' });
+    expect(r[0]).toMatchObject({ id: 'editable-pc-plumbing' });
     expect(Array.isArray(r[0].reasons)).toBe(true);
   });
 });
