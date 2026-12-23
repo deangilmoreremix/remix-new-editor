@@ -849,7 +849,7 @@ One question to a finished short video: script, characters, keyframes, clips and
 
 Route `#/microdrama` · public guide `/studios/microdrama-studio` · 6 features
 
-Turns a story idea, or your own scene script, into a short 16:9 drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.
+Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.
 
 **Best for:** Creators who want a short story video without writing a storyboard.
 
@@ -860,7 +860,7 @@ Turns a story idea, or your own scene script, into a short 16:9 drama: it writes
 | Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary | Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary |
 | Optional extra requirements for the story | Optional extra requirements for the story |
 | Live progress for each stage | Live progress for each stage |
-| Watch and download the finished 16:9 video | Watch and download the finished 16:9 video |
+| Watch and download the finished video | Watch and download the finished video |
 
 ## AI Agents
 

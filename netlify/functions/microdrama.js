@@ -33,9 +33,9 @@ export async function handle(event, { fetchImpl = fetch, paid = hasPaidAccess } 
     if (!key) return fail(400, NEED_MUAPI_KEY);
     let body;
     try { body = JSON.parse(event.body || ''); } catch { return fail(400, 'Invalid request'); }
-    const { idea, script, style, mode, user_requirement } = body || {};
+    const { idea, script, style, mode, user_requirement, aspect_ratio, clip_seconds, video_model } = body || {};
     url = `${base}/jobs`;
-    init = { ...init, method: 'POST', body: JSON.stringify({ idea, script, style, mode, user_requirement, owner, muapi_key: key }) };
+    init = { ...init, method: 'POST', body: JSON.stringify({ idea, script, style, mode, user_requirement, aspect_ratio, clip_seconds, video_model, owner, muapi_key: key }) };
   } else {
     const job = event.queryStringParameters?.job || '';
     if (event.httpMethod !== 'GET' || !/^[0-9a-f]{32}$/.test(job)) return fail(404, 'Not found');
