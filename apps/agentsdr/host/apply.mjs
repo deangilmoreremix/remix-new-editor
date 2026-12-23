@@ -71,7 +71,11 @@ const PATCHES = [
   // Google's consent screen refuses to load in a frame: open the connect route in a new tab when framed, as the LinkedIn wizard does.
   ["src/components/settings/MeetingsSettings.tsx", '    window.location.href = "/api/integrations/google-calendar/connect";\n', `    const connect = "/api/integrations/google-calendar/connect";
     if (window.parent !== window && window.open(connect, "_blank")) return; // framed in SmartVideo: Google refuses frames
-    (window.top ?? window).location.href = new URL(connect, window.location.origin).href;
+    try {
+      (window.top ?? window).location.href = new URL(connect, window.location.origin).href;
+    } catch {
+      window.location.href = connect;
+    }
 `, "framed in SmartVideo: Google refuses frames", "fix"],
   // A send books, moves or cancels its meeting BEFORE it checks who may be written to. Run every check first, in a transaction that is
   // always rolled back, so a refused send leaves the calendar alone.
@@ -90,6 +94,27 @@ const PATCHES = [
   ["src/lib/meetings/calendarSync.ts", "syncToken: response.data.nextSyncToken ?? syncToken, fullSyncAt };", "syncToken: failedEvents ? (connection.syncState.syncToken ?? null) : (response.data.nextSyncToken ?? syncToken), fullSyncAt };", "syncToken: failedEvents ?", "fix"],
   // A Google call that never answers would hold this connection's sync forever.
   ["src/lib/meetings/calendarSync.ts", ": { timeMin: new Date(now.getTime() - INITIAL_SYNC_DAYS * 86_400_000).toISOString() }),\n        });", ": { timeMin: new Date(now.getTime() - INITIAL_SYNC_DAYS * 86_400_000).toISOString() }),\n        }, { timeout: 30_000 });", "}, { timeout: 30_000 });", "fix"],
+  // Someone removed from the organization keeps their connection row: nothing may read their calendar or recordings into it any more.
+  ["src/lib/meetings/connections.ts", 'export type MemberConnection = typeof memberConnections.$inferSelect;\n', `export type MemberConnection = typeof memberConnections.$inferSelect;
+const stillMember = sql\`exists (select 1 from \${members} where \${members.userId} = \${memberConnections.userId} and \${members.organizationId} = \${memberConnections.organizationId})\`;
+`, "const stillMember = sql", "fix"],
+  ["src/lib/meetings/connections.ts", 'import { and, asc, eq, inArray } from "drizzle-orm";', 'import { and, asc, eq, inArray, sql } from "drizzle-orm";', "inArray, sql }", "fix"],
+  ["src/lib/meetings/connections.ts", "select().from(memberConnections).where(eq(memberConnections.id, connectionId)).limit(1);\n  return row ?? null;\n}\n\n/**\n * The person disconnects", "select().from(memberConnections).where(and(eq(memberConnections.id, connectionId), stillMember)).limit(1);\n  return row ?? null;\n}\n\n/**\n * The person disconnects", "connectionId), stillMember)", "fix"],
+  ["src/lib/meetings/connections.ts", '.where(and(inOrg(memberConnections), eq(memberConnections.provider, provider), eq(memberConnections.status, "active")))\n', '.where(and(inOrg(memberConnections), eq(memberConnections.provider, provider), eq(memberConnections.status, "active"), stillMember))\n', '"active"), stillMember))\n    .orderBy(asc(memberConnections.createdAt))', "fix"],
+  ["src/lib/meetings/connections.ts", '.where(and(eq(memberConnections.provider, provider), eq(memberConnections.status, "active")))\n    .orderBy(asc(memberConnections.organizationId)', '.where(and(eq(memberConnections.provider, provider), eq(memberConnections.status, "active"), stillMember))\n    .orderBy(asc(memberConnections.organizationId)', '"active"), stillMember))\n    .orderBy(asc(memberConnections.organizationId)', "fix"],
+  // A guest who declines and then accepts again: the meeting the calendar cancelled (nobody answered it) is booked again.
+  ["src/lib/meetings/rules.ts", '    if (linked.status === "cancelled") return { action: "none", reason: "That meeting was cancelled" };\n', '    if (linked.status === "cancelled" && !linked.answer && linked.outcome === null && linked.startAt.getTime() === event.startAt.getTime()) return { action: "reopen", meetingId: linked.id }; // accepted again\n    if (linked.status === "cancelled") return { action: "none", reason: "That meeting was cancelled" };\n', "// accepted again", "fix"],
+  // A recording that failed must be asked for again: do not move the "synced up to" mark past it.
+  ["src/lib/meetings/fathomSync.ts", "      if (!cursor) {\n        await markConnectionSynced(", "      if (!cursor) {\n        if (failed) {\n          const message = `${failed} Fathom recording(s) could not be applied; they are tried again on the next sync`;\n          await noteConnectionSyncFailure(connection.id, message);\n          return { connectionId, ok: false, mode, recordings, error: message };\n        }\n        await requeueInterruptedNotes();\n        await markConnectionSynced(", "they are tried again on the next sync", "fix"],
+  // Notes are written from an in-memory queue: a restart leaves rows "pending" for ever. Queue them again (the queue skips ones it holds).
+  ["src/lib/meetings/fathomSync.ts", "/** Connections syncing right now in this process", `async function requeueInterruptedNotes(): Promise<void> {
+  for (const recording of await recordingsNeedingNotes(500)) {
+    if (recording.aiNotesStatus === "pending") await requestRecordingNotes(recording.id);
+  }
+}
+
+/** Connections syncing right now in this process`, "async function requeueInterruptedNotes", "fix"],
+  ["src/lib/meetings/fathomSync.ts", 'import { processRecording, upsertRecording } from "./recordings";\n', 'import { processRecording, upsertRecording } from "./recordings";\nimport { recordingsNeedingNotes, requestRecordingNotes } from "./notes";\n', 'recordingsNeedingNotes, requestRecordingNotes } from "./notes"', "fix"],
 ];
 
 /** Manifest patch: this app's origins get host access and the bridge, in every frame. [file, marker, group] */

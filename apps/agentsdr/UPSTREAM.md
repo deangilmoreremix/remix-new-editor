@@ -18,7 +18,7 @@ root install or build. See `docs/AGENTSDR_DEPLOYMENT.md`.
 | `Dockerfile.call-worker` | OPTIONAL call worker (upstream's `services/call-worker/Dockerfile` plus one step that patches the extension for this address). **Not built** (no Docker daemon). |
 | `proxy/` | A tiny Netlify site that serves agentsdr.smartvid.app and forwards to the Beam pod (a plain CNAME to Beam fails TLS). See `proxy/README.md`. |
 | `beam/migrations.txt` | Upstream's migrations since `968a4c4`. The image bundles them and `beam/entrypoint.sh` runs each once, after a `pg_dump`. Upstream's `apply-*` scripts (one organization's own templates) are not run. |
-| `host/apply.mjs` patches marked "upstream bugs found in review" | Google Calendar connect from inside a frame; send checks before the meeting is booked; calendar sync retries a failed event. Drop each when upstream fixes it. |
+| `host/apply.mjs` patches marked "upstream bugs found in review" | Google Calendar connect from inside a frame; send checks before the meeting is booked; calendar sync retries a failed event; former members are not synced; re-accepted meetings reopen; failed Fathom recordings and interrupted notes are retried. Drop each when upstream fixes it. |
 | `host/overlay/src/components/help/` | Tooltips on menu items, buttons, tabs, filters and fields (`host/tipText.test.ts` fails when an upgrade adds a menu page without one). A new button or field upstream only gets a tip once its label is added to `tipText.ts`. |
 | `host/overlay/src/components/help/featureTips.ts` | What each feature is, how to use it and what it needs: on its menu entry and the "?" button. |
 | `UPSTREAM.md` | This file |
