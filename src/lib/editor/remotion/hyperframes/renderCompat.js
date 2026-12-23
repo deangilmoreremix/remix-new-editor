@@ -443,7 +443,11 @@ export function applyPaintOrderCompat(root) {
     const want = [...front.map((x) => x[0]), ...flowAndMid, ...top.map((x) => x[0])];
     if (want.every((k, i) => k === kids[i])) continue;
     // Re-append in the wanted order after the last non-moving node (style / script children stay where they are).
+    // Slice final13: the whitespace-only text nodes between inline children stay put when the elements are re-appended, so every space piled up in front of the first element
+    // and the words ran together (hw-title: "shinelikethestar"). Each one goes back right after the element it followed.
+    const spaces = [...parent.childNodes].filter((c) => c.nodeType === 3).map((c) => ({ c, prev: c.previousElementSibling }));
     for (const k of want) { parent.appendChild(k); }
+    for (const { c, prev } of spaces) { if (prev && prev.parentNode === parent) prev.after(c); else parent.insertBefore(c, parent.firstChild); }
     moved += want.filter((k, i) => k !== kids[i]).length;
   }
   return moved;
@@ -703,6 +707,7 @@ export function applyBackgroundCompat(root, hooks = {}, doc = typeof document !=
     // slice final8: our own `background-image: none` hides the author's gradient from getComputedStyle, so a gradient that CHANGES per frame (conic-progress-ring: the
     // arc grows through a registered custom property) stayed frozen at the mount-time bake. Lift it, read the real value, and the bake below puts it back.
     if (el.dataset?.hfBgNone === '1' && el.style.backgroundImage === 'none') el.style.removeProperty('background-image');
+    restoreBakedColor(el); // slice final13: give back the background colour hidden after a bake (see hideBakedColor)
     const cs = getComputedStyle(el);
     const bi = cs.backgroundImage;
     if (!bi || !bi.includes('gradient(')) continue;
@@ -735,7 +740,7 @@ export function applyBackgroundCompat(root, hooks = {}, doc = typeof document !=
     if (/-?text/.test(cs.backgroundClip) || cs.webkitBackgroundClip === 'text') continue; // gradient text: the glyphs are the clip
     const key = `${bi}|${bakeColor ? cs.backgroundColor : ""}|${w}x${h}|${tile ? `${tile.w}x${tile.h}` : ''}`;
     const have = [...el.children].find((c) => c.hasAttribute('data-hf-bg'));
-    if (have && have.dataset.key === key) { el.style.backgroundImage = 'none'; continue; }
+    if (have && have.dataset.key === key) { el.style.backgroundImage = 'none'; if (bakeColor) hideBakedColor(el, cs.backgroundColor); continue; }
     let c;
     if (tile) {
       const t = bakeGradientLayers(gradLayers, tile.w, tile.h, doc);
@@ -747,9 +752,23 @@ export function applyBackgroundCompat(root, hooks = {}, doc = typeof document !=
     } else c = bakeGradientLayers(layers, w, h, doc);
     if (!c) continue;
     setBackgroundImg(el, c.toDataURL('image/png'), key, hooks, doc);
+    if (bakeColor) hideBakedColor(el, cs.backgroundColor);
     n++;
   }
   return n;
+}
+
+// Slice final13: a baked PNG that already contains the element's (translucent) background colour must not be painted again by the renderer: `rgba(255,255,255,.18)`
+// under a translucent stripe gradient came out as alpha .33 (zoom-through-transition: the card was 1.6x too light; probe 100 vs 66 against the browser's 66).
+function hideBakedColor(el, color) {
+  if (el.dataset.hfBakedColor === undefined) el.dataset.hfBakedColor = el.style.backgroundColor;
+  el.style.backgroundColor = 'transparent';
+  el.dataset.hfBakedColorOf = color;
+}
+function restoreBakedColor(el) {
+  if (!el.dataset || el.dataset.hfBakedColor === undefined) return;
+  if (el.style.backgroundColor === 'transparent') el.style.backgroundColor = el.dataset.hfBakedColor;
+  delete el.dataset.hfBakedColor; delete el.dataset.hfBakedColorOf;
 }
 
 /** Re-writes the gradient backgrounds that were not baked (single layers with partly transparent stops) with premultiplied sub-stops. Re-runnable. */

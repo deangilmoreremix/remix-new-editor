@@ -89,10 +89,16 @@ for (const id of IDS) {
     let bareShot = null; if (STABLE) { await previewPage.evaluate(([a, f]) => window.__show(a, f), [[], 0]); await previewPage.waitForTimeout(700); bareShot = await previewPage.locator('#stage').screenshot() }
     await previewPage.evaluate(([a, f]) => window.__show(a, f), [[anim], 0]); await previewPage.waitForTimeout(Number(process.env.PREVIEW_MOUNT_MS ?? 3500))
     if (STABLE) await settle(`${outDir}/_s.png`, bareShot)
-    for (let i = 0; i < TS.length; i++) {
-      await previewPage.evaluate((u) => window.__setBg(u), b64(baseFrames[i].f))
-      await previewPage.evaluate(([a, f]) => window.__show(a, f), [[anim], Math.round(TS[i] * 30)]); await previewPage.waitForTimeout(Number(process.env.PREVIEW_SEEK_MS ?? 900))
+    // Slice final13: WARM (default on with STABLE=1) seeks the last sample time once before the real samples. On a loaded machine the sandboxed block can still be
+    // initialising after the mount wait, and the first screenshot shows its initial state for two identical readings (icon-morph-beat t0.8: the preview showed
+    // the un-morphed icon, a later seek to another frame showed the right one and matched the export). WARM=0 gives the old behaviour.
+    const warm = STABLE && process.env.WARM !== '0'
+    for (let i = warm ? -1 : 0; i < TS.length; i++) {
+      const wi = i < 0 ? TS.length - 1 : i // the warm-up seeks a DIFFERENT frame than the first sample (asking the same frame again is a no-op in the layer)
+      await previewPage.evaluate((u) => window.__setBg(u), b64(baseFrames[wi].f))
+      await previewPage.evaluate(([a, f]) => window.__show(a, f), [[anim], Math.round(TS[wi] * 30)]); await previewPage.waitForTimeout(Number(process.env.PREVIEW_SEEK_MS ?? 900))
       if (STABLE) await settle(`${outDir}/_s.png`)
+      if (i < 0) continue
       const f = `${outDir}/_p${i}.png`; await previewPage.locator('#stage').screenshot({ path: f }); prev.push(PNG.sync.read(fs.readFileSync(f)))
     }
   break } catch (e) { row.previewError = String(e.message).slice(0, 200); await previewPage.close({ runBeforeUnload: false }).catch(() => {}); previewPage = await newPage('libprev.html', { width: 960, height: 540 }) } }
