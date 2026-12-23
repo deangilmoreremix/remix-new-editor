@@ -346,6 +346,39 @@ export const BUTTON_TIPS: Record<string, string> = {
 
 /** Labels that mean something different on one page. Keyed by the start of the page's address. */
 export const PAGE_TIPS: [string, Record<string, string>][] = [
+  // detail pages, pop-ups and set-up steps
+  ["/leads", { subject: "The subject line of this email." }],
+  ["/linkedin/leads", { people: "Show people.", companies: "Show companies." }],
+  ["/linkedin/campaigns", { "edit campaign": "Change this campaign's steps or leads.", "pause campaign": "Stop sending until you resume.", "resume campaign": "Start sending again.", overview: "How this campaign is doing.", leads: "Who is in this campaign.", sequence: "The requests, messages and waits." }],
+  ["/whatsapp/campaigns", { leads: "Who is in this campaign.", overview: "How this campaign is doing.", sequence: "The messages and the waits between them.", "edit campaign": "Change this campaign's messages, people or numbers.", "pause campaign": "Stop sending until you resume.", "resume campaign": "Start sending again.", "more actions": "Open the other things you can do with this campaign.", dismiss: "Close this message.", ok: "Confirm." }],
+  ["/calling/campaigns/", { overview: "How this campaign is doing.", sequence: "The calls, messages and waits between them.", "more actions": "Open the other things you can do with this campaign.", "compare voices": "Hear the same call in different voices before choosing one.", settings: "The agent's voice, instructions, numbers and booking link.", "a made-up lead (asha verma, acme)": "Who the rehearsal pretends to call.", "archive campaign": "Put this campaign away." }],
+  ["/settings/email-accounts", { "test connection": "Check this mailbox can send and receive.", "name and daily limit": "Change the sender name and how many go out a day.", "sending hours": "Set the days and hours this mailbox sends.", signature: "The sign-off added to this mailbox's emails." }],
+  ["/settings/whatsapp-accounts", { "save limit": "Keep this daily limit." }],
+  ["/settings/lead-categories", { sequence: "The follow-up sequence for this stage." }],
+  ["/crm/sequences", { "try again": "Run the last step again." }],
+  ["/calling/campaigns/ai", { "compare voices": "Hear the same call in different voices before choosing one.", settings: "The agent's voice, name, instructions, numbers and booking link.", "start rehearsal call": "Call the agent yourself to hear how it handles a lead.", "knowledge documents": "The documents the agent may answer from.", "save numbers": "Keep the numbers chosen for this campaign.", "save settings": "Keep these agent settings.", voice: "The voice the agent speaks with.", "voice engine": "The service that produces the agent's voice.", "agent name": "The name the agent gives on calls.", "booking link": "The page where an interested lead books a time.", "booking message": "The message sent with the booking link.", "campaign instructions": "What the call is for and how the agent should handle it." }],
+  ["/calling/campaigns", { "name & goalwhat the calls are for": "Step 1: name the campaign and say what a good call achieves.", "numberswhere calls come from": "Step 2: choose the numbers to call from.", "leadspeople or spreadsheet": "Step 3: choose who to call.", "script & sequenceinstructions and steps": "Step 4: write the instructions and follow-up steps.", "continue to numbers": "Go on to choosing numbers." }],
+  ["/campaigns", { dismiss: "Close this message.", ok: "Confirm.", bigcommerce: "Include BigCommerce shops.", shopify: "Include Shopify shops.", woocommerce: "Include WooCommerce shops.", "manual domain list": "Choose the websites by pasting a list.", "top n domains": "Take the first so many websites that match.", "run qualification": "Score these websites against your criteria.", "set parent": "Set the company website these results belong to.", "parent-domain.com": "The main website of the parent company.", "close debug panel": "Close the technical details." }],
+  ["/crm/actions", { "classification review": "Show replies whose category is, or is not, confirmed.", "error state": "Show items where something failed.", sequence: "Show leads on one sequence.", subcategory: "Show one finer stage.", "clear filter": "Show everything again." }],
+  ["/crm/records", { "try again": "Run the last step again.", apply: "Save this stage change.", "don't name the referrer": "Leave the referrer's name out of the message to this person.", "linkedin url": "The new person's LinkedIn profile address.", "due date": "When the task should be done.", "task title": "What needs doing.", tomorrow: "Set the follow-up for tomorrow.", "set follow-up": "Save this follow-up date.", "in n days": "Follow up this many days from now.", "on this date": "Follow up on the day you pick.", subject: "The subject line of this email.", people: "Show people.", companies: "Show companies." }],
+  ["/crm/sequences", { "add follow-up": "Add another step to this sequence.", publish: "Save the sequence so it is used for leads in this stage.", "sequence actions": "Rename, copy or archive this sequence." }],
+  ["/crm/tasks", { apply: "Save this stage change.", reply: "The reply you are about to send." }],
+  ["/crm/pipeline", { "what happened?": "Say how the meeting went so the lead moves on." }],
+  ["/leads", { "open crm record": "Open this person's deal record.", "open linkedin profile": "Open their LinkedIn page.", "copy email": "Copy their email address." }],
+  ["/linkedin/campaigns/new", { "description (optional)": "A note to yourself about this campaign." }],
+  ["/linkedin/search", { leads: "The people this search has found.", dismiss: "Close this message.", ok: "Confirm.", "choose file": "Pick the spreadsheet of companies or links.", "move up": "Use this account earlier.", "move down": "Use this account later.", "delete search": "Delete this search and its results.", open: "Open this search.", "create search": "Start searching with these settings.", "company name (optional)": "The company this search is about.", "company name (optional, applies to every url below)": "The company these links are about.", "search url": "A people-search link copied from LinkedIn.", "search urls, one per line": "Paste the LinkedIn search links, one on each line.", "all accounts": "Show searches from every account.", "all statuses": "Show searches in any state.", "company a–z": "Sort by company name.", "fewest leads": "Sort with the smallest searches first.", "most leads": "Sort with the biggest searches first.", "sort:most leads": "Change the sort order.", "sort:date added": "Change the sort order.", "status:all": "Show searches in one state only.", "account:all": "Show one account's searches.", "search company or url": "Find a search by company or link.", "select all visible search urls": "Tick every search link shown.", "search urls": "The links this search reads." }],
+  ["/outreach/campaigns", { "edit campaign": "Change this campaign's steps, leads or mailboxes.", "resume campaign": "Start sending again.", "pause campaign": "Stop sending until you resume.", ok: "Confirm.", dismiss: "Close this message.", "upload csv": "Add leads to this campaign from a spreadsheet.", "select all loaded leads": "Tick every lead shown.", "search leads": "Find a lead in this campaign.", pending: "Leads not yet emailed.", "in sequence": "Leads part way through the emails.", replied: "Leads who have answered.", bounced: "Emails that could not be delivered.", failed: "Emails that failed to send.", suppressed: "Addresses you must not email.", view: "Open this mailbox.", preview: "See the email as a lead would receive it.", "email body": "The text of this email.", subject: "The subject line of this email.", "add follow-up": "Add another email after the last one.", "launch campaign": "Start sending this campaign.", analytics: "How this campaign is performing.", leads: "Who is in this campaign.", sequence: "The emails and the waits between them.", mailboxes: "The addresses this campaign sends from." }],
+  ["/outreach/notes", { "new note": "Write a new note.", "search notes": "Find a note by its words." }],
+  ["/outreach/tasks", { task: "What needs doing.", description: "Any extra detail about the task." }],
+  ["/settings/ai", { "select shown": "Allow every model in the list below.", "verify & connect": "Check the key and save the account.", "account name(optional)": "A label to tell your accounts apart.", "inference api key": "The key used to write and sort replies.", "management api key": "The key used to read your account and credit." }],
+  ["/settings/instructions", { "reset to defaults": "Put the original instructions back." }],
+  ["/settings/knowledge", { archive: "Stop the AI using this document.", "try again": "Run the last step again." }],
+  ["/settings/linkedin-accounts", { "save limit": "Keep this daily limit.", "save hours": "Keep these working hours.", mon: "Send on Mondays or not.", tue: "Send on Tuesdays or not.", wed: "Send on Wednesdays or not.", thu: "Send on Thursdays or not.", fri: "Send on Fridays or not.", sat: "Send on Saturdays or not.", sun: "Send on Sundays or not.", timezone: "The time zone the working hours are in.", "daily request limit": "Set how many connection requests go out a day.", "edit working hours": "Set the days and hours this account sends.", "reconnect account": "Sign this account in again." }],
+  ["/settings/linkedin-connection", { "access token": "The access token from your Unipile dashboard.", "dsn (api address)": "The API address from your Unipile dashboard.", "webhook secret(optional)": "A secret that proves events really come from Unipile.", "hide urls": "Hide the addresses again." }],
+  ["/settings/teams", { "new team name": "The new name for this team." }],
+  ["/settings/whatsapp-accounts", { "add ip": "Add a fixed IP address for a number.", "make default": "Use this number unless another is chosen.", "new chats a day": "Set how many new chats this number may start each day." }],
+  ["/tables", { "move to workbook": "Move this table to another workbook.", "move to folder": "Put this table in a folder.", create: "Make it.", "folder name": "The name of the new folder.", "blank workbookstart with an empty custom table": "Start with an empty table.", "csv or excelcreate a workbook from a spreadsheet": "Start from a spreadsheet file.", actions: "Add data, columns or enrichment to this table.", "auto-run": "Fill new rows without asking.", "default view": "Choose or save a way of viewing the table.", first: "Go to the first page.", last: "Go to the last page.", "page number": "Type a page to jump to.", "select all rows on this page": "Tick every row on this page.", "hide all columns": "Hide every column.", search: "Find a column.", "add enrichment": "Add a column that looks details up.", formula: "Add a column worked out from other columns.", "http api": "Add a column filled from another service.", "more column types": "See every kind of column.", "use ai": "Add a column the AI writes.", "insert column": "Add a column next to this one.", "rename column": "Change this column's name.", text: "The kind of value this column holds.", "used in": "See which columns depend on this one.", "delete workbook": "Delete this workbook and its tables.", description: "What this workbook is for.", "add to favorites": "Keep this workbook near the top.", "edit workbook settings": "Change the workbook's name and settings.", "move workbook": "Put this workbook somewhere else.", "rename workbook": "Change the workbook's name.", "view credit usage": "See what this workbook has used.", "duplicate table": "Make a copy of this table.", "edit table settings": "Change this table's name and settings.", "move left": "Move this table's tab left.", "move right": "Move this table's tab right.", "move table": "Move the table to the chosen workbook." }],
+  ["/whatsapp/campaigns", { "archive campaign": "Put this campaign away.", "details & numbersname and senders": "Step 1: name the campaign and pick the numbers.", "write messagesfirst message and follow-ups": "Step 2: write what will be sent." }],
   ["/analytics", { overview: "All channels together.", email: "Email results only.", linkedin: "LinkedIn results only.", whatsapp: "WhatsApp results only." }],
   ["/crm/meetings", { upcoming: "Meetings still to come.", "needs an answer": "Ended meetings where you have not said whether they showed up.", past: "Meetings that have happened.", "not linked": "Meetings not yet matched to a lead." }],
   ["/crm/sequences", { all: "Every sequence.", published: "Sequences that can be used.", draft: "Sequences still being written.", archived: "Sequences you have put away." }],
@@ -369,6 +402,44 @@ export const PAGE_TIPS: [string, Record<string, string>][] = [
 
 /** Names that carry a person, field or number: matched by their beginning. */
 export const PATTERN_TIPS: [RegExp, string][] = [
+  [/^(this|last) month|^custom range/, "Choose the date range for these figures."],
+  [/^\d?\s*name & goal/, "Step 1: name the campaign and say what a good call achieves."],
+  [/^\d?\s*numberswhere/, "Step 2: choose the numbers to call from."],
+  [/^\d?\s*leadspeople/, "Step 3: choose who to call."],
+  [/^\d?\s*script & sequence/, "Step 4: write the instructions and follow-up steps."],
+  [/^\d?\s*details & numbers/, "Step 1: name the campaign and pick the numbers."],
+  [/^\d?\s*write messages/, "Step 2: write what will be sent."],
+  [/^description \(optional\)/, "A note to yourself about this campaign."],
+  [/^ai agentthe ai agent/, "The AI agent makes the calls and takes notes."],
+  [/^rep \(dialer\)/, "You make the calls; the dialer rings the next lead."],
+  [/^book a meeting/, "Aim each call at booking a time."],
+  [/^hand over to the team/, "Pass interested leads to a teammate."],
+  [/^either, their choice/, "Let the lead book or ask for a call back."],
+  [/^\d+ (week|month)/, "Follow up after this long."],
+  [/^why later/, "Note the reason, so the follow-up is written with it in mind."],
+  [/^follow-up \d* ?channel/, "Send this step by email, LinkedIn or WhatsApp."],
+  [/^follow-up \d* ?(delay|timing)/, "How long to wait before this step."],
+  [/^message goal/, "What this message should achieve; the AI writes it from this."],
+  [/^draft a reply now/, "Write a reply for this stage straight away."],
+  [/^just schedule follow-ups/, "No reply now; only plan the follow-ups."],
+  [/^what happened\? \(optional/, "Notes the AI can use in the next message."],
+  [/^copy phone/, "Copy this phone number."],
+  [/^select row/, "Tick this row."],
+  [/^select (?!.* models?)/, "Tick this one to act on it."],
+  [/^wait days before/, "Days to wait before this email."],
+  [/email step \d*/, "Open this email to edit it."],
+  [/^insert field/, "Add a detail about the lead, such as their name."],
+  [/^\d+d$/, "Choose the date range for these figures."],
+  [/^review draft/, "Check the drafted answer before sending it."],
+  [/earlier messages?$/, "Show the older messages in this conversation."],
+  [/^showing .* other views/, "Switch to another view of the inbox."],
+  [/^search .* models/, "Find a model by name."],
+  [/^inference|^management/, "Paste the API key from your AI provider."],
+  [/: what happens when nothing is pending/, "What the app does when a lead in this stage has nothing scheduled."],
+  [/: days with nothing happening/, "How many quiet days before that happens."],
+  [/\d+\/\d+ columns/, "Choose which columns are shown."],
+  [/^q\d /, "Open this table."],
+  [/current$/, "The workbook this table is in now."],
   [/^send .*follow-ups automatically/, "When on, this sequence's follow-ups send without asking you."],
   [/^send .*immediate reply/, "When on, the first reply sends by itself after a short hold."],
   [/^copy email /, "Copy this email address."],
@@ -427,9 +498,16 @@ const UNNAMED_TIPS: Record<string, string> = {
   "/settings/api-keys": "The new key. Copy it now: it is shown only once.",
   "/settings/columns": "What kind of value the field holds.",
   "/settings/members": "What the invited person is allowed to do.",
+  "/settings/linkedin-accounts": "Switch this day of sending on or off.",
+  "/outreach/notes": "The text of the note.",
+  "/domains": "Choose what to put in the exported file.",
+  "/settings/ai": "Tick a model to allow it.",
+  "/settings/deal-fields": "Switch this option on or off.",
+  "/tables": "Type the new value here.",
+  "/linkedin/campaigns/new": "Tick the accounts this campaign sends from.",
 };
 
-export function tipFor(control: { href?: string | null; name?: string | null; page?: string; field?: boolean; role?: string; row?: boolean; menu?: string }): string | null {
+export function tipFor(control: { href?: string | null; name?: string | null; page?: string; field?: boolean; role?: string; row?: boolean; menu?: string; pop?: boolean }): string | null {
   const path = control.href?.startsWith("/") ? control.href.split(/[?#]/)[0].replace(/(.)\/$/, "$1") : "";
   if (path && LINK_TIPS[path]) return LINK_TIPS[path];
   const name = norm(control.name ?? "");
@@ -444,6 +522,17 @@ export function tipFor(control: { href?: string | null; name?: string | null; pa
   const menu = norm(control.menu ?? "");
   if (control.role === "menuitem" && menu.startsWith("classification")) return "Move this lead to this category.";
   if (control.role === "menuitem" && menu === "workspace menu") return "The workspace you are working in.";
+  // Lists made of the workspace's own data, explained by what choosing one does.
+  if (page.startsWith("/outreach/inbox") && control.role === "button") return /^reply to /.test(name) ? "Write a reply to this person." : "Open this conversation or message.";
+  if (page.startsWith("/outreach/notes") && control.field) return "The text of the note.";
+  if (page.startsWith("/outreach/notes") && control.role === "button") return "Open this note.";
+  if (page.startsWith("/linkedin/search") && control.field) return "Tick or name an account to search with.";
+  if (page.startsWith("/linkedin/search") && control.role === "menuitem") return "Show only this account's searches.";
+  if (page.startsWith("/linkedin/messages") && control.field) return "Write your message here.";
+  if (page.startsWith("/settings/instructions") && control.field) return "The instruction the AI follows. Edit the text to change it.";
+  if (page.startsWith("/domains") && control.role === "button" && !name) return "Close, or choose an export option.";
+  if (page.startsWith("/domains") && control.role === "button") return "Filter the list to websites that match this.";
+  if (page.startsWith("/tables") && control.role === "button") return control.pop ? "Choose this item." : "Open this table, or add what it names.";
   if (page.startsWith("/outreach/tasks") && control.role === "button") return "Open this task to read or change it.";
   if (control.row && control.role === "button" && page.startsWith("/crm")) return "Open this drafted reply to check or edit it.";
   if (page.startsWith("/crm/pipeline") && control.role === "button" && name.length > 40) return "Open this drafted reply to check or edit it.";

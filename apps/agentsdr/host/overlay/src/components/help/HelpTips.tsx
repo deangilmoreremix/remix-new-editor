@@ -7,6 +7,17 @@ import { featureFor, FEATURES, type Feature } from "./featureTips";
 import { LINK_TIPS, tipFor } from "./tipText";
 
 const DELAY_MS = 450;
+const CONTROLS = "a[href], button, input, select, textarea, [role='button'], [role='tab'], [role='combobox'], [role='switch'], [role='radio'], [role='checkbox'], [role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']";
+const OFF = ":disabled, [aria-disabled='true'], [data-disabled]";
+
+/** A greyed-out control often ignores the pointer, so the event lands on what is behind it: find the one under the pointer. */
+function greyedUnder(event: Event): Element | null {
+  if (!(event instanceof PointerEvent) || !(event.target instanceof Element)) return null;
+  return [...event.target.querySelectorAll(OFF)].find((el) => {
+    const r = el.getBoundingClientRect();
+    return el.matches(CONTROLS) && event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom;
+  }) ?? null;
+}
 const WIDTH = 300;
 
 type Tip = { text: string; feature?: Feature; top: number; left: number };
@@ -31,7 +42,7 @@ export function HelpTips() {
       setTip(null);
     };
     const show = (event: Event) => {
-      const el = event.target instanceof Element ? event.target.closest("a[href], button, input, select, textarea, [role='button'], [role='tab'], [role='combobox'], [role='switch'], [role='radio'], [role='checkbox'], [role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']") : null;
+      const el = (event.target instanceof Element ? event.target.closest(CONTROLS) : null) ?? greyedUnder(event);
       if (el === current) return;
       if (el?.getAttribute("aria-label") === "About this page") return hide();
       hide();
@@ -42,8 +53,10 @@ export function HelpTips() {
       const text = tipFor({ href: el.getAttribute("href"), name, page: window.location.pathname,
         field: field || el.getAttribute("role") === "checkbox",
         role: el.getAttribute("role") || el.tagName.toLowerCase(), row: Boolean(el.closest("tbody, [role='row']")),
-        menu: menuName(el.closest("[role='menu']")) });
+        menu: menuName(el.closest("[role='menu']")),
+        pop: Boolean(el.closest("[role='dialog'], [role='listbox'], [data-radix-popper-content-wrapper]")) });
       if (!text) return;
+      const shown = el.matches(OFF) ? `${text} Greyed out until it can be used.` : text;
       // A menu entry for a whole feature also says how to use it and what it needs.
       const path = el.getAttribute("href")?.split(/[?#]/)[0] ?? "";
       const feature = Object.hasOwn(FEATURES, path) ? FEATURES[path] : undefined;
@@ -59,7 +72,7 @@ export function HelpTips() {
         const below = r.bottom + 8;
         const top = beside || inMenu ? Math.min(r.top, window.innerHeight - (feature ? 200 : 90)) : below + 90 > window.innerHeight ? r.top - 70 : below;
         el.setAttribute("aria-describedby", id);
-        setTip({ text, feature, top, left });
+        setTip({ text: shown, feature, top, left });
       }, DELAY_MS);
     };
     const leave = (event: PointerEvent) => {

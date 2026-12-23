@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { allLinks } from "../src/components/nav/navConfig";
 import { SETTINGS_NAV } from "../src/components/settings/settingsNav";
 import { featureFor, FEATURES } from "./overlay/src/components/help/featureTips";
-import { BUTTON_TIPS, LINK_TIPS, tipFor } from "./overlay/src/components/help/tipText";
+import { BUTTON_TIPS, LINK_TIPS, PAGE_TIPS, tipFor } from "./overlay/src/components/help/tipText";
 
 describe("tooltips", () => {
   test("every side menu and Settings link has one (an upstream upgrade that adds a page fails here)", () => {
@@ -46,5 +46,19 @@ describe("feature explanations", () => {
     expect(featureFor("/settings")?.name).toBe("General settings");
     expect(featureFor("/outreach/tasks")?.name).toBe("Tasks");
     expect(featureFor("/nowhere")).toBeNull();
+  });
+});
+
+describe("deeper screens", () => {
+  test("every page entry can actually be matched", () => {
+    expect(PAGE_TIPS.flatMap(([page, tips]) => Object.keys(tips).filter((name) => !tipFor({ name, page })).map((name) => `${page} ${name}`))).toEqual([]);
+    expect(PAGE_TIPS.flatMap(([, tips]) => Object.keys(tips)).filter((name) => name.endsWith("…"))).toEqual([]);
+  });
+  test("detail pages, pop-ups and set-up steps are explained", () => {
+    expect(tipFor({ name: "Leads 15", page: "/outreach/campaigns/abc", role: "tab" })).toBe("Who is in this campaign.");
+    expect(tipFor({ name: "1Name & goalWhat the calls are for", page: "/calling/campaigns", role: "button" })).toContain("Step 1");
+    expect(tipFor({ name: "Reply to Ann Lee…from a@b.co", page: "/outreach/inbox", role: "button" })).toContain("reply");
+    expect(tipFor({ name: "Klaviyo 12", page: "/domains", role: "button", pop: true })).toContain("Filter");
+    expect(tipFor({ name: "", field: true, page: "/linkedin/campaigns/new" })).toContain("accounts");
   });
 });
