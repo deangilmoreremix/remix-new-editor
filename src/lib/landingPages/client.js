@@ -46,8 +46,17 @@ export async function withPrivateData(client, rows) {
   const list = Array.isArray(rows) ? rows : (rows ? [rows] : []);
   const ids = list.map((r) => r?.id).filter(Boolean);
   if (!ids.length) return rows;
-  const { data, error } = await client.from('landing_page_private').select('page_id, data').in('page_id', ids);
-  if (error || !Array.isArray(data) || !data.length) return rows; // table absent (migration not applied) or nothing stored
+  let data;
+  try {
+    const res = await client.from('landing_page_private').select('page_id, data').in('page_id', ids);
+    if (res?.error) return rows; // table absent (migration not applied): nothing was moved, the keys are still in config
+    data = res?.data;
+  } catch (e) {
+    // The page itself was already saved or read; failing to read the private copy back must not turn that into an error.
+    console.warn('[landingPages] could not read the private page data:', e?.message || e);
+    return rows;
+  }
+  if (!Array.isArray(data) || !data.length) return rows;
   const byId = new Map(data.map((d) => [d.page_id, d.data || {}]));
   const merge = (r) => {
     const priv = byId.get(r?.id);
