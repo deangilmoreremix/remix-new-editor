@@ -10,7 +10,7 @@ const APP = join(import.meta.dir, "..");
 const FILES = [
   "src/lib/auth/server.ts", "src/lib/auth/setup.ts", "next.config.ts", "src/components/linkedin/HostedAuth.tsx", "src/components/theme/ThemeProvider.tsx", "src/app/layout.tsx", "src/lib/crm/http.ts", "src/lib/support.ts",
   "src/components/settings/MeetingsSettings.tsx", "src/lib/crm/send.ts", "src/lib/meetings/calendarSync.ts", "src/lib/meetings/connections.ts", "src/lib/meetings/rules.ts", "src/lib/meetings/fathomSync.ts", "src/lib/meetings/logLinks.ts", "src/lib/meetings/recordings.ts", "src/components/crm/CrmMeetingsClient.tsx",
-  "src/lib/meetings/schema.ts", "src/lib/meetings/matching.ts", "src/lib/meetings/notes.ts", "src/lib/crm/calendar.ts", "src/lib/crm/calendar.server.ts", "src/lib/crm/meetingAnswer.ts", "src/lib/calls/groups.server.ts", "src/lib/crm/finishedClose.ts", "src/lib/meetings/log.ts",
+  "src/lib/meetings/schema.ts", "src/lib/meetings/matching.ts", "src/lib/meetings/notes.ts", "src/lib/crm/calendar.ts", "src/lib/crm/calendar.server.ts", "src/lib/crm/meetingAnswer.ts", "src/lib/calls/groups.server.ts", "src/lib/crm/tasks.ts", "src/lib/crm/finishedClose.ts", "src/lib/meetings/log.ts",
   "extensions/whatsapp-recorder/src/origins.ts", "extensions/whatsapp-recorder/src/background.ts", "extensions/whatsapp-recorder/static/manifest.json",
 ];
 const run = (root: string, ...args: string[]) => {
