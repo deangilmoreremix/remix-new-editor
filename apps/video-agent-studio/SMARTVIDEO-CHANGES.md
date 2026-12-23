@@ -98,6 +98,7 @@ server routes the test's own requests through the system proxy; passes with the 
 | `server/project-store-http-auth.verify.ts` | Cases for the hosted host: accepted when configured, rejected when unset, wrong Origin, cross-site, non-loopback socket, and a neighbouring host. |
 | `Dockerfile.beam` (new) | The upstream `Dockerfile` with the container starting as root and `docker/beam-entrypoint.sh` as its entrypoint. |
 | `docker/beam-entrypoint.sh` (new) | Hands the mounted data directory to the `node` user, then starts the upstream entrypoint as `node`. A Beam disk is mounted owned by root, which earlier made SQLite fail at boot. |
+| `gateway/` (new), `docker/beam-start.sh` (new) | Sign-in gate for the hosted editor: only accounts listed in the host site's `SMARTCHAT_ALLOWED_USERS` get in. Replaces socat on Beam; the Docker Compose path is unchanged. |
 | `.beamignore` (new) | Same intent as `.dockerignore`, for the Beam upload. |
 | `BEAM_DEPLOY.md` (new) | Exact `beam deploy` commands, the two-step URL handshake, host-app variables, and a check list. |
 

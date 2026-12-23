@@ -5,6 +5,14 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 vi.mock('../../lib/studioChrome.js', () => ({ mountStudioChrome: (el, o) => { if (o?.currentRoute) el.dataset.studio = o.currentRoute; return {}; } }));
 vi.mock('../../lib/routeUrl.js', () => ({ goTo: vi.fn() }));
+vi.mock('../../lib/clerkEntitlements.js', () => ({ waitForClerkLoaded: () => Promise.resolve() }));
+
+const signIn = (status, body) => {
+  window.Clerk = { session: { getToken: async () => 'clerk-token' } };
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: status === 200, status, json: async () => body })));
+};
+const settle = () => new Promise((r) => setTimeout(r, 0));
+const exchange = 'https://smartchat.example.test/_gate/exchange?token=abc';
 
 async function mountShell(env, args) {
   vi.resetModules();
@@ -17,8 +25,8 @@ async function mountShell(env, args) {
 }
 
 describe('SmartChat shell', () => {
-  beforeEach(() => { document.body.innerHTML = ''; });
-  afterEach(() => { vi.unstubAllEnvs(); });
+  beforeEach(() => { document.body.innerHTML = ''; signIn(200, { url: exchange }); });
+  afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); delete window.Clerk; });
 
   it('shows "not available yet" and loads nothing when no address is configured on a deployed site', async () => {
     const el = await mountShell({ dev: false, url: '' });
@@ -33,9 +41,10 @@ describe('SmartChat shell', () => {
     el.cleanup();
   });
 
-  it('frames the configured address with SmartChat branding and a pill Retry button', async () => {
+  it('frames the editor through the one-time sign-in address, with SmartChat branding', async () => {
     const el = await mountShell({ dev: false, url: 'https://smartchat.example.test' });
-    expect(el.querySelector('#va-iframe').getAttribute('src')).toBe('https://smartchat.example.test/');
+    await settle();
+    expect(el.querySelector('#va-iframe').getAttribute('src')).toBe(exchange);
     expect(el.querySelector('h1').textContent).toBe('SmartChat');
     expect(el.querySelector('#va-error').classList.contains('hidden')).toBe(true);
     expect(el.querySelector('#va-retry').className).toMatch(/btn-primary-modern/);
@@ -45,7 +54,23 @@ describe('SmartChat shell', () => {
 
   it('opens a given project through the editor\'s own #/editor/<id> route', async () => {
     const el = await mountShell({ dev: false, url: 'https://smartchat.example.test/' }, { initialProjectId: 'p 1' });
-    expect(el.querySelector('#va-iframe').getAttribute('src')).toBe('https://smartchat.example.test/#/editor/p%201');
+    await settle();
+    expect(el.querySelector('#va-iframe').getAttribute('src')).toBe(`${exchange}#/editor/p%201`);
     el.cleanup();
+  });
+
+  it('loads nothing and says why for an unlisted account or a foreign address', async () => {
+    for (const [status, body, text] of [
+      [403, { error: 'not_allowed' }, 'limited to approved accounts'],
+      [200, { url: 'https://evil.test/_gate/exchange?token=x' }, 'SmartChat did not load'],
+    ]) {
+      document.body.innerHTML = '';
+      signIn(status, body);
+      const el = await mountShell({ dev: false, url: 'https://smartchat.example.test' });
+      await settle();
+      expect(el.querySelector('#va-iframe').getAttribute('src')).toBeNull();
+      expect(el.querySelector('#va-error').textContent).toContain(text);
+      el.cleanup();
+    }
   });
 });

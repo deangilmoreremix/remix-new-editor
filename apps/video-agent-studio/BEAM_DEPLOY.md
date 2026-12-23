@@ -6,8 +6,8 @@ page loads that URL in an iframe.
 
 This copy lives in `remix-new-editor` and is lime. The OpenHiggsBolt copy (`apps/openchatcut`) is cyan and needs its own Beam app (`smartchat-go`), because the skin is built into the bundle.
 
-**Status: not deployed yet.** Everything below is ready; the deploy itself has to
-run on a machine that can reach Beam over gRPC (see "Where to run this").
+**Status: stopped since 2026-12-22.** See "Redeploy behind the sign-in gate". The deploy has to
+run on a machine that can reach Beam over gRPC.
 
 ## What the container needs
 
@@ -30,78 +30,68 @@ beam login
 beam whoami
 ```
 
-## Deploy (two steps, because the URL is only known after the first deploy)
+## Redeploy behind the sign-in gate
 
-From `apps/video-agent-studio`:
+`smartchat-remix` was stopped on 2026-12-22. The editor now runs behind `gateway/gateway.mjs`, which lets in only accounts
+listed on the SmartVideo side. Everyone listed shares the same projects, saved provider keys and agents on the server, so
+list only people you would give the whole server to.
 
-```bash
-# 1. First deploy. Prints a per-version URL, e.g. https://<id>-5199.app.beam.cloud
-beam deploy --dockerfile Dockerfile.beam --name smartchat-remix --port 5199 \
-  --cpu 2 --memory 4Gi --cpu-tier shared \
-  --min-replicas 0 --max-replicas 1 --keep-warm-seconds 600 \
-  --disk smartchat-remix-data:/home/node/.openchatcut:10Gi \
-  --env OPENCHATCUT_ALLOWED_HOSTS=.app.beam.cloud \
-  --rollout replace
-```
+Do these in order, from your own computer.
 
-Do not use the per-version URL from step 1: it changes on every deploy. Use the
-stable address instead, which always follows the active version and has `-latest-`
-in it: `https://<app-subdomain>-latest-5199.app.beam.cloud`. The app subdomain is the
-part of the service URL shown in the Beam dashboard for the deployment (for
-smartchat-remix it is `smartchat-remix-9a261f4`). Redeploy with it set so the editor
-trusts its own public address:
+1. **Merge the gate into `develop`** (the site change) and have this folder checked out at that commit.
+2. **Make one secret and set it in both places.** It must be the same value, at least 32 characters.
 
-```bash
-# 2. Same command plus the stable -latest- URL
-beam deploy --dockerfile Dockerfile.beam --name smartchat-remix --port 5199 \
-  --cpu 2 --memory 4Gi --cpu-tier shared \
-  --min-replicas 0 --max-replicas 1 --keep-warm-seconds 600 \
-  --disk smartchat-remix-data:/home/node/.openchatcut:10Gi \
-  --env OPENCHATCUT_ALLOWED_HOSTS=.app.beam.cloud \
-  --env OPENCHATCUT_EDITOR_URL=https://<app-subdomain>-latest-5199.app.beam.cloud \
-  --rollout replace
-beam deployment list
-beam logs smartchat-remix
-```
+   ```bash
+   SECRET=$(openssl rand -hex 32)
+   beam secret create SMARTCHAT_SSO_SECRET "$SECRET"
+   netlify env:set SMARTCHAT_SSO_SECRET "$SECRET" --context production --secret   # linked to smartvideo2
+   unset SECRET
+   ```
 
-`--rollout replace` is required because Beam only attaches a writable disk when the
-old version is stopped first; expect a short outage on each redeploy.
+3. **Name who gets in** (Clerk user ids from the smartvid.app Clerk app, comma-separated). Empty means nobody.
 
-### Optional environment
+   ```bash
+   netlify env:set SMARTCHAT_ALLOWED_USERS "user_...,user_..." --context production
+   ```
 
-- `OPENCHATCUT_MCP_TOKEN`: pin the external-agent token instead of generating one on the disk.
-- Model and provider keys: save them in the editor's Settings screen (stored on the
-  disk) or pass them as Beam secrets (`beam secret create NAME`, then `--secrets NAME`).
-  Do not put keys in `--env`.
+4. **Deploy**, from `apps/video-agent-studio`. Same name, port and disk as before:
 
-## Connect the host app
+   ```bash
+   beam deploy --dockerfile Dockerfile.beam --name smartchat-remix --port 5199 \
+     --cpu 2 --memory 4Gi --cpu-tier shared \
+     --min-replicas 0 --max-replicas 1 --keep-warm-seconds 600 \
+     --disk smartchat-remix-data:/home/node/.openchatcut:10Gi \
+     --secrets SMARTCHAT_SSO_SECRET \
+     --env OPENCHATCUT_ALLOWED_HOSTS=.app.beam.cloud \
+     --env OPENCHATCUT_EDITOR_URL=https://smartchat-remix-9a261f4-latest-5199.app.beam.cloud \
+     --rollout replace
+   ```
 
-Set this where the host app is built or configured, using the same stable
-`-latest-` URL, then rebuild the host:
+   `--rollout replace` is required because Beam only attaches a writable disk when the old version is stopped first.
+   Check that the printed app address is still `smartchat-remix-9a261f4`. If it is not, deploy again with the new
+   `-latest-` address in `OPENCHATCUT_EDITOR_URL`, and set the same address as `VITE_VIDEO_AGENT_STUDIO_URL` in Netlify.
 
-```bash
-VITE_VIDEO_AGENT_STUDIO_URL=https://<app-subdomain>-latest-5199.app.beam.cloud   # remix-new-editor build env (Netlify)
-```
+5. **Trigger a production deploy in Netlify** so the functions pick up the two new variables.
 
-Until it is set, the SmartChat tab shows "SmartChat is not available yet".
+Do not run the `vite preview` entrypoint used by the OpenHiggsBolt copy: the editor's server side (project saving, agent
+runs) is attached to the development server.
 
 ## Check it works
 
-1. Open the URL directly. The SmartChat dashboard loads in the lime (#d9ff00) look.
-2. Import a clip, add it to the timeline, and export MP4 (browser-side Remotion).
-3. Restart the deployment (`beam deployment stop`, then `beam deployment start`) and
-   confirm the project is still there. If it is gone, the disk is not attached.
-4. Open the SmartChat tab in the host app and repeat step 2 inside the iframe.
+1. Open the Beam address directly, signed out: it must say "Open SmartChat from SmartVideo to sign in".
+   `/api/external-agent/bootstrap` must answer 401. If either shows the editor or a token, stop the deployment.
+2. On smartvid.app, signed in with a listed account, open the SmartChat tab: the dashboard loads.
+3. With an unlisted account: "SmartChat is limited to approved accounts".
+4. Import a clip, add it to the timeline, export MP4. Restart the deployment and confirm the project is still there.
+5. Try Safari too. The sign-in cookie is third-party inside the tab; if Safari blocks it, give the editor a
+   `smartvid.app` subdomain (Beam custom domain) and use that address in both variables.
 
-## Decide before this is public
+## Access notes
 
-Upstream OpenChatCut is a single-user, local-device tool. It has no accounts: any
-visitor to the URL gets a full editor, shares the same projects and saved provider
-keys, and can read the external-agent token from `/api/external-agent/bootstrap`.
-Beam services are public by default. Put access control in front before real users
-reach it, for example by restricting who can learn the URL or by adding a gateway in
-front of it. Beam's `authorized=True` option requires a Beam token that a browser
-iframe cannot send, so it does not fit the iframe model.
+- Removing someone from `SMARTCHAT_ALLOWED_USERS` stops new sign-ins; an open session lasts up to 12 hours. To cut it off
+  at once, change the secret in both places and redeploy.
+- Outside MCP clients and agents cannot reach the hosted editor: they have no sign-in cookie.
+- Without `SMARTCHAT_SSO_SECRET` the gate refuses every request.
 
 ## Rolling back
 
@@ -109,11 +99,3 @@ iframe cannot send, so it does not fit the iframe model.
 beam deployment list
 beam deployment stop <deployment id>
 ```
-
-## Current deployment
-
-`smartchat-remix` is deployed (version 3) at
-`https://smartchat-remix-9a261f4-latest-5199.app.beam.cloud`, with
-`OPENCHATCUT_EDITOR_URL` set to that same address. Versions 1 and 2 were deployed with
-the per-version URL in `OPENCHATCUT_EDITOR_URL`, which made the editor refuse saves at
-the stable address; version 3 fixes that.

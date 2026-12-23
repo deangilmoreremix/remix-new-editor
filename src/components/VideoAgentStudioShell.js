@@ -29,6 +29,35 @@ import { goTo } from '../lib/routeUrl.js';
 // architecture.
 
 import { mountStudioChrome } from '../lib/studioChrome.js';
+import { waitForClerkLoaded } from '../lib/clerkEntitlements.js';
+
+// The deployed editor is behind a sign-in gate: netlify/functions/smartchat-session.mjs gives approved accounts a one-time address.
+const SESSION_ENDPOINT = '/.netlify/functions/smartchat-session';
+const REAUTH_LIMIT = 3; // per minute, so a broken setup cannot loop
+
+const PROBLEMS = {
+  signin: ['Sign in to use SmartChat', 'Sign in to your SmartVideo account, then retry.'],
+  not_allowed: ['SmartChat is limited to approved accounts', 'Your account does not have access to SmartChat yet.'],
+  not_configured: ['SmartChat is not available yet', 'The editor is not connected to this site yet. Please check back soon.'],
+  unavailable: ['SmartChat did not load', 'Could not sign you in to the editor. Try again in a moment.'],
+};
+
+async function requestSignInUrl() {
+  try {
+    await waitForClerkLoaded();
+    const token = await window.Clerk?.session?.getToken?.();
+    if (!token) return { problem: 'signin' };
+    const res = await fetch(SESSION_ENDPOINT, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+    const body = await res.json().catch(() => ({}));
+    // The answer must point at the editor this site is configured with, nowhere else.
+    if (res.ok && typeof body.url === 'string' && isSameStudioOrigin(new URL(body.url).origin)) return { url: body.url };
+    if (res.status === 401) return { problem: 'signin' };
+    if (res.status === 403) return { problem: 'not_allowed' };
+    return { problem: body.error === 'not_configured' ? 'not_configured' : 'unavailable' };
+  } catch {
+    return { problem: 'unavailable' };
+  }
+}
 
 // Dev port for OpenChatCut. The root SmartVideo dev server binds
 // 3100; ai-vfx uses 3000; this uses 5199 to keep them distinct. In
@@ -162,7 +191,6 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
   const iframe = document.createElement('iframe');
   iframe.id = 'va-iframe';
   iframe.title = VIDEO_AGENT_STUDIO_BRAND.productName;
-  if (studioAvailable()) iframe.src = buildStudioUrl(initialProjectId);
   iframe.setAttribute('allow', 'clipboard-write fullscreen camera; microphone; autoplay');
   // The sandbox deliberately allows only what the OpenChatCut
   // application needs to run as its own application: scripts,
@@ -204,6 +232,28 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
     errorSplash.classList.add('flex');
   }
 
+  const showProblem = (problem) => {
+    const [title, body] = PROBLEMS[problem];
+    errorSplash.querySelector('h2').textContent = title;
+    errorSplash.querySelector('p').textContent = body;
+    splash.classList.add('hidden');
+    errorSplash.classList.remove('hidden');
+    errorSplash.classList.add('flex');
+  };
+
+  // Local development has no gate: frame the editor directly. A deployed site signs in first.
+  let closed = false;
+  let signIns = [];
+  const load = async () => {
+    if (IS_DEV) { iframe.src = buildStudioUrl(initialProjectId); return; }
+    const answer = await requestSignInUrl();
+    if (closed) return;
+    // The browser keeps the #/editor/<id> part across the gate's redirect.
+    if (answer.url) iframe.src = answer.url + new URL(buildStudioUrl(initialProjectId)).hash;
+    else showProblem(answer.problem);
+  };
+  if (!unavailable) load();
+
   // ---- Minimal readiness handshake ----
   // The shell treats the iframe as "ready" when any of:
   //   - the iframe's load event fires
@@ -214,7 +264,7 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
   // or export data. This is purely a "the iframe is alive" signal.
   let revealed = false;
   const reveal = () => {
-    if (revealed) return;
+    if (revealed || !iframe.getAttribute('src')) return;
     revealed = true;
     if (splash.parentNode) splash.parentNode.removeChild(splash);
     iframe.style.opacity = '1';
@@ -224,6 +274,12 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
     if (!isSameStudioOrigin(event.origin)) return;
     const data = event.data;
     if (!data || typeof data !== 'object') return;
+    if (data.type === 'smartchat:reauth') {
+      // The editor's session ran out: get a new way in.
+      const now = Date.now();
+      signIns = signIns.filter((at) => now - at < 60_000);
+      if (signIns.length < REAUTH_LIMIT) { signIns.push(now); load(); }
+    }
     if (data.type === 'studio.ready') reveal();
     if (data.type === 'health.pong') reveal();
     if (data.type === 'studio.error') {
@@ -278,13 +334,14 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
     errorSplash.classList.add('hidden');
     errorSplash.classList.remove('flex');
     iframe.style.opacity = '0';
-    iframe.src = buildStudioUrl(initialProjectId);
+    load();
     window.clearTimeout(readyTimeout);
     window.clearTimeout(healthPing);
   });
 
   // ---- Cleanup hook for the router ----
   container.cleanup = () => {
+    closed = true;
     window.clearTimeout(readyTimeout);
     window.clearTimeout(healthPing);
     window.removeEventListener('message', onMessage);
