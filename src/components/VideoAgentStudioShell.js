@@ -19,16 +19,16 @@ import { goTo } from '../lib/routeUrl.js';
 //     generation, or export commands across the iframe boundary.
 //  4. The shell only displays SmartVideo-branded chrome (header,
 //     page title, loading splash, error splash, retry button) and
-//     waits for an *optional* readiness handshake (`studio.ready`)
-//     from the OpenChatCut application. If the handshake is not
-//     used, the shell simply waits for the iframe to finish loading
-//     and then reveals it.
+//     waits for the editor's server to answer before framing it (the
+//     host sleeps when idle and returns 502 while it wakes). Then it
+//     reveals the iframe on load or on a `studio.ready` handshake.
 //
 // See docs/video-agent/ARCHITECTURE.md and
 // docs/video-agent/OPENCHATCUT-MIGRATION.md for the full
 // architecture.
 
 import { mountStudioChrome } from '../lib/studioChrome.js';
+import { waitForStudio } from '../lib/waitForStudio.js';
 
 // Dev port for OpenChatCut. The root SmartVideo dev server binds
 // 3100; ai-vfx uses 3000; this uses 5199 to keep them distinct. In
@@ -43,6 +43,7 @@ export const VIDEO_AGENT_STUDIO_BRAND = Object.freeze({
   pageTitle: 'SmartChat — SmartVideo',
   headerSubtitle: 'AI video editor · powered by OpenChatCut',
   splashLoadingText: 'Loading SmartChat…',
+  splashWakingText: 'Waking up SmartChat. This can take a minute or two…',
   // Shown when a SmartChat address is configured but the page did not load.
   splashErrorTitle: 'SmartChat did not load',
   splashErrorBody: 'The editor did not respond. Check your connection and try again.',
@@ -154,7 +155,7 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
   splash.innerHTML = `
     <div class="text-center max-w-md p-6">
       <div class="w-10 h-10 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-      <p class="text-sm text-secondary">${VIDEO_AGENT_STUDIO_BRAND.splashLoadingText}</p>
+      <p id="va-splash-text" class="text-sm text-secondary">${VIDEO_AGENT_STUDIO_BRAND.splashLoadingText}</p>
     </div>
   `;
   stage.appendChild(splash);
@@ -162,7 +163,6 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
   const iframe = document.createElement('iframe');
   iframe.id = 'va-iframe';
   iframe.title = VIDEO_AGENT_STUDIO_BRAND.productName;
-  if (studioAvailable()) iframe.src = buildStudioUrl(initialProjectId);
   iframe.setAttribute('allow', 'clipboard-write fullscreen camera; microphone; autoplay');
   // The sandbox deliberately allows only what the OpenChatCut
   // application needs to run as its own application: scripts,
@@ -214,7 +214,8 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
   // or export data. This is purely a "the iframe is alive" signal.
   let revealed = false;
   const reveal = () => {
-    if (revealed) return;
+    // The empty frame fires `load` when it is inserted; only the editor counts.
+    if (revealed || !iframe.getAttribute('src')) return;
     revealed = true;
     if (splash.parentNode) splash.parentNode.removeChild(splash);
     iframe.style.opacity = '1';
@@ -242,51 +243,62 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
     setTimeout(reveal, 100);
   });
 
-  // Optional: send a health.ping once. The studio can reply with
-  // health.pong; we don't wait for the reply — the iframe load is
-  // also a valid readiness signal.
-  const healthPing = setTimeout(() => {
-    try {
-      iframe.contentWindow?.postMessage(
-        { type: 'health.ping', source: 'smartvideo' },
-        new URL(iframe.src).origin,
-      );
-    } catch (_) {
-      /* ignore */
-    }
-  }, 1500);
+  // ---- Wake the server, then frame the editor ----
+  let abort;
+  let timers = [];
+  const stop = () => {
+    abort?.abort();
+    timers.forEach(window.clearTimeout);
+  };
+  const showError = () => {
+    splash.classList.add('hidden');
+    errorSplash.classList.remove('hidden');
+    errorSplash.classList.add('flex');
+  };
+  const start = async () => {
+    stop();
+    abort = new AbortController();
+    const { signal } = abort;
+    revealed = false;
+    iframe.removeAttribute('src');
+    iframe.style.opacity = '0';
+    errorSplash.classList.add('hidden');
+    errorSplash.classList.remove('flex');
+    stage.insertBefore(splash, iframe);
+    splash.classList.remove('hidden');
+    const text = splash.querySelector('#va-splash-text');
+    text.textContent = VIDEO_AGENT_STUDIO_BRAND.splashLoadingText;
+    timers = [window.setTimeout(() => { text.textContent = VIDEO_AGENT_STUDIO_BRAND.splashWakingText; }, 6_000)];
 
-  // If nothing has revealed the iframe after a generous window,
-  // surface the error splash so the user is never stuck on the
-  // spinner alone.
-  const readyTimeout = window.setTimeout(() => {
-    if (!revealed && !unavailable) {
-      splash.classList.add('hidden');
-      errorSplash.classList.remove('hidden');
-      errorSplash.classList.add('flex');
-    }
-  }, 30_000);
+    const up = await waitForStudio(`${resolveStudioUrl()}smartchat-icon.svg`, { signal });
+    if (signal.aborted) return;
+    timers.forEach(window.clearTimeout);
+    if (!up) return showError();
+    iframe.src = buildStudioUrl(initialProjectId);
+    timers = [
+      // Optional: the studio can answer health.pong; the iframe load is also a valid readiness signal.
+      window.setTimeout(() => {
+        try {
+          iframe.contentWindow?.postMessage({ type: 'health.ping', source: 'smartvideo' }, new URL(iframe.src).origin);
+        } catch (_) {
+          /* ignore */
+        }
+      }, 1500),
+      // Never leave the user on the spinner alone.
+      window.setTimeout(() => { if (!revealed) showError(); }, 60_000),
+    ];
+  };
+  if (!unavailable) start();
 
   // ---- Back / Retry ----
   header.querySelector('#va-back')?.addEventListener('click', () => {
     window.history.length > 1 ? window.history.back() : goTo('apps');
   });
-  errorSplash.querySelector('#va-retry')?.addEventListener('click', () => {
-    revealed = false;
-    stage.insertBefore(splash, iframe);
-    splash.classList.remove('hidden');
-    errorSplash.classList.add('hidden');
-    errorSplash.classList.remove('flex');
-    iframe.style.opacity = '0';
-    iframe.src = buildStudioUrl(initialProjectId);
-    window.clearTimeout(readyTimeout);
-    window.clearTimeout(healthPing);
-  });
+  errorSplash.querySelector('#va-retry')?.addEventListener('click', start);
 
   // ---- Cleanup hook for the router ----
   container.cleanup = () => {
-    window.clearTimeout(readyTimeout);
-    window.clearTimeout(healthPing);
+    stop();
     window.removeEventListener('message', onMessage);
     window.removeEventListener('resize', fit);
     window.removeEventListener('sv:chrome-changed', fit);

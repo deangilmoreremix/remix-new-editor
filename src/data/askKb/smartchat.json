@@ -154,6 +154,7 @@
     "Subtitle files (SRT)"
   ],
   "limitations": [
+    "The SmartChat server sleeps when idle, so the first visit afterwards waits a minute or two.",
     "SmartChat only opens on sites where a SmartChat address is set up; otherwise the page says it is not available yet.",
     "The built-in agent and every generation feature need providers configured in Settings.",
     "Projects live in the editor's own storage, not in your SmartVideo Library.",
@@ -168,6 +169,7 @@
     }
   ],
   "troubleshooting": [
+    "After a quiet period SmartChat takes a minute or two to wake up; leave the page open while it says it is waking up.",
     "If the page says SmartChat did not load, press Retry and check your connection.",
     "If the chat says capabilities are not configured, open Settings and add a model provider.",
     "If captions look different from the preview, check the caption font in Captions."
