@@ -1,0 +1,240 @@
+{
+ "business_profile": {
+  "about_source_url": null,
+  "about_text": null,
+  "address": "1 Main St, Austin, TX, 78701",
+  "brand": null,
+  "category": null,
+  "city": "Austin",
+  "contact_points": [
+   {
+    "confidence": 0.8,
+    "contact_type": null,
+    "kind": "phone",
+    "label": "Call",
+    "location_id": "loc_1",
+    "location_name": "Acme Heating",
+    "method": "tel",
+    "source_url": "https://acme.example/",
+    "value": "+15125550100"
+   },
+   {
+    "confidence": 0.7,
+    "contact_type": null,
+    "kind": "contact_page",
+    "label": "Contact us",
+    "location_id": null,
+    "location_name": null,
+    "method": "link",
+    "source_url": "https://acme.example/",
+    "value": "https://acme.example/contact"
+   },
+   {
+    "confidence": 0.9,
+    "contact_type": null,
+    "kind": "email",
+    "label": null,
+    "location_id": "loc_1",
+    "location_name": "Acme Heating",
+    "method": "json-ld",
+    "source_url": "https://acme.example/",
+    "value": "hello@acme.example"
+   },
+   {
+    "confidence": 0.85,
+    "contact_type": null,
+    "kind": "address",
+    "label": "Acme Heating",
+    "location_id": "loc_1",
+    "location_name": "Acme Heating",
+    "method": "json-ld",
+    "source_url": "https://acme.example/",
+    "value": "1 Main St, Austin, TX, 78701"
+   },
+   {
+    "confidence": 0.85,
+    "contact_type": "sales",
+    "kind": "phone",
+    "label": "sales",
+    "location_id": "loc_1",
+    "location_name": "Acme Heating",
+    "method": "json-ld",
+    "source_url": "https://acme.example/",
+    "value": "+1 512 555 0199"
+   }
+  ],
+  "content_hash": "cd2d4db17dcbbdcd",
+  "credentials": [],
+  "ctas": [
+   {
+    "confidence": 0.7,
+    "detail": "contact",
+    "intent": "contact",
+    "method": "anchor-text",
+    "source_url": "https://acme.example/",
+    "text": "Contact us",
+    "url": "https://acme.example/contact"
+   }
+  ],
+  "email": {
+   "confidence": 0.9,
+   "method": "json-ld",
+   "source_url": "https://acme.example/",
+   "value": "hello@acme.example"
+  },
+  "events": [
+   {
+    "confidence": 0.85,
+    "end_date": null,
+    "location": null,
+    "method": "json-ld",
+    "name": "Open day",
+    "source_url": "https://acme.example/",
+    "start_date": null,
+    "url": null
+   }
+  ],
+  "extracted_at": "2026-12-16T15:53:44.065872+00:00",
+  "extraction_method": "scrapling_static",
+  "faqs": [],
+  "future_unknown_field": {
+   "x": 1
+  },
+  "headlines": [],
+  "history": [],
+  "industry_hints": [],
+  "jobs": [],
+  "listings": [],
+  "locations": [
+   {
+    "address": "1 Main St, Austin, TX, 78701",
+    "city": "Austin",
+    "confidence": 0.85,
+    "email": "hello@acme.example",
+    "location_id": "loc_1",
+    "method": "json-ld",
+    "name": "Acme Heating",
+    "phone": "+1 512 555 0100",
+    "source_url": "https://acme.example/"
+   }
+  ],
+  "menu_items": [],
+  "multi_location": false,
+  "name": "Acme Heating",
+  "offers": [
+   {
+    "availability": null,
+    "conditions": null,
+    "confidence": 0.8,
+    "description": null,
+    "discount": "20% off",
+    "discount_amount": null,
+    "discount_percent": 20.0,
+    "image_url": null,
+    "limited": null,
+    "method": "json-ld",
+    "price": "89.00",
+    "price_currency": "USD",
+    "promo_code": null,
+    "season": "winter",
+    "source_url": "https://acme.example/",
+    "text": "Winter special: 20% off every heater tune-up",
+    "title": "Heater tune-up",
+    "url": null,
+    "valid_from": "2026-11-01",
+    "valid_until": "2026-12-31"
+   },
+   {
+    "availability": null,
+    "conditions": null,
+    "confidence": 0.8,
+    "description": null,
+    "discount": null,
+    "discount_amount": null,
+    "discount_percent": null,
+    "image_url": null,
+    "limited": null,
+    "method": "json-ld",
+    "price": "0",
+    "price_currency": "USD",
+    "promo_code": null,
+    "season": null,
+    "source_url": "https://acme.example/",
+    "text": "Free open day tickets",
+    "title": "Open day",
+    "url": null,
+    "valid_from": "2027-03-01",
+    "valid_until": "2027-03-02"
+   },
+   {
+    "availability": null,
+    "conditions": null,
+    "confidence": 0.5,
+    "description": null,
+    "discount": "Free quote",
+    "discount_amount": null,
+    "discount_percent": null,
+    "image_url": null,
+    "limited": null,
+    "method": "page-text",
+    "price": null,
+    "price_currency": null,
+    "promo_code": null,
+    "season": null,
+    "source_url": "https://acme.example/",
+    "text": "Free quote on every job",
+    "title": null,
+    "url": null,
+    "valid_from": null,
+    "valid_until": null
+   }
+  ],
+  "opening_hours": [],
+  "people": [],
+  "phone": {
+   "confidence": 0.9,
+   "method": "json-ld",
+   "source_url": "https://acme.example/",
+   "value": "+1 512 555 0100"
+  },
+  "products": [
+   {
+    "amount": "89.00",
+    "availability": null,
+    "benefits": [],
+    "category": null,
+    "confidence": 0.9,
+    "currency": "USD",
+    "description": null,
+    "featured": null,
+    "features": [],
+    "image_url": null,
+    "image_urls": [],
+    "item_url": null,
+    "name": "Heater tune-up",
+    "price": "USD 89.00",
+    "purchase_url": null,
+    "source_url": "https://acme.example/",
+    "variants": [],
+    "video_urls": []
+   }
+  ],
+  "rating_summary": null,
+  "ratings": [],
+  "selling_points": [],
+  "services": [],
+  "social_profiles": {},
+  "team_members": [],
+  "testimonials": [],
+  "video_items": [],
+  "videos": [],
+  "website": "https://acme.example/"
+ },
+ "depth": "complete_profile",
+ "discovered_assets": [],
+ "job_id": "fixture-new",
+ "new_top_level_field": true,
+ "pages_crawled": 1,
+ "raw_candidates": 0,
+ "status": "complete"
+}
