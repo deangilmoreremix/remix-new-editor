@@ -1,6 +1,7 @@
 import {
   RiBookOpenLine,
   RiBuilding2Line,
+  RiCalendarLine,
   RiCpuLine,
   RiEqualizerLine,
   RiGroupLine,
@@ -8,9 +9,9 @@ import {
   RiRobot2Line,
   RiTeamLine,
   RiLayoutColumnLine,
+  RiListSettingsLine,
   RiLinkedinBoxLine,
   RiMailLine,
-  RiPhoneLine,
   RiPlugLine,
   RiPaletteLine,
   RiPriceTag3Line,
@@ -76,7 +77,6 @@ export const SETTINGS_NAV: { label: string; items: SettingsNavItem[] }[] = [
         icon: RiWhatsappLine,
         tabs: [
           { href: "/settings/whatsapp-accounts", label: "Numbers", icon: RiWhatsappLine },
-          { href: "/settings/whatsapp-stations", label: "Calling numbers", icon: RiPhoneLine },
           { href: "/settings/whatsapp-connection", label: "Integrations", icon: RiPlugLine },
           { href: "/settings/whatsapp-rules", label: "Sending rules", icon: RiEqualizerLine },
         ],
@@ -95,7 +95,9 @@ export const SETTINGS_NAV: { label: string; items: SettingsNavItem[] }[] = [
     label: "CRM & leads",
     items: [
       { href: "/settings/lead-categories", label: "Lead categories", icon: RiPriceTag3Line },
+      { href: "/settings/meetings", label: "Meetings & calls", icon: RiCalendarLine },
       { href: "/settings/columns", label: "Lead columns", icon: RiLayoutColumnLine },
+      { href: "/settings/deal-fields", label: "Deal fields", icon: RiListSettingsLine },
     ],
   },
   {

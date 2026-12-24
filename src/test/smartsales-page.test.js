@@ -45,8 +45,9 @@ function fakeClerk({ signedIn = true, features = [], legacy = false } = {}) {
 }
 const respond = (status, body) => vi.fn(async () => ({ ok: status === 200, status, json: async () => body }));
 
-// The hosted app starts only when the Advanced AI tab is opened (lazy backend), so most tests open it first.
-async function mount({ openAdvanced = true } = {}) {
+// The hosted app starts only when the customer presses "Start Advanced AI" (lazy backend: opening the tab never wakes it), so most
+// tests open the tab and press the button. Pass startAdvanced: false to stop at the Start card.
+async function mount({ openAdvanced = true, startAdvanced = true } = {}) {
   const { SmartSalesPage } = await import('../components/SmartSalesPage.js');
   page = SmartSalesPage();
   document.body.appendChild(page);
@@ -54,6 +55,13 @@ async function mount({ openAdvanced = true } = {}) {
   if (openAdvanced) {
     tab('practice').click();
     await flush();
+    if (startAdvanced) {
+      const start = preview()?.querySelector('[data-preview-action="start"]');
+      if (start && !start.hidden) {
+        start.click();
+        await flush();
+      }
+    }
   }
   return page;
 }
@@ -326,6 +334,9 @@ describe('SmartSalesPage: tabs and deep links', () => {
     page = (await import('../components/SmartSalesPage.js')).SmartSalesPage();
     document.body.appendChild(page);
     await flush();
+    expect(frame()).toBeNull(); // the link opens the Start card; the customer presses the button
+    preview().querySelector('[data-preview-action="start"]').click();
+    await flush();
     const src = new URL(frame().src);
     expect(src.searchParams.get('source')).toBe('leadfinder');
     expect(src.searchParams.get('businessId')).toBe('biz_42');
@@ -357,8 +368,8 @@ describe('SmartSalesPage: security', () => {
 });
 
 describe('SmartSalesPage: lazy hosted app and browser-only panels', () => {
-  it('makes no session request and mounts no frame until Advanced AI is opened', async () => {
-    window.Clerk = fakeClerk({ features: ['smartsalesai'] });
+  it('opening the Advanced AI tab makes no request and builds no frame: it shows a Start card, and only the button starts the app', async () => {
+    window.Clerk = fakeClerk({ features: [] });
     const fetchMock = respond(200, { url: URL1 });
     vi.stubGlobal('fetch', fetchMock);
     await mount({ openAdvanced: false });
@@ -367,8 +378,41 @@ describe('SmartSalesPage: lazy hosted app and browser-only panels', () => {
     expect(frame()).toBeNull();
     tab('practice').click();
     await flush();
+    // The tab alone: no request, no frame, a plain Start card with the cost explained.
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(frame()).toBeNull();
+    expect(status()).toBe('Advanced AI starts when you press Start');
+    const start = preview().querySelector('[data-preview-action="start"]');
+    expect(start.hidden).toBe(false);
+    expect(start.textContent).toBe('Start Advanced AI');
+    expect(preview().textContent).toMatch(/Nothing starts until you press the button/);
+    tab('free').click(); tab('practice').click();
+    await flush();
+    expect(fetchMock).not.toHaveBeenCalled();
+    // The button: exactly one request, then the frame.
+    start.click();
+    await flush();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(frame()).not.toBeNull();
+    start.click();
+    await flush();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('a deep link to Advanced AI opens the Start card and waits: no request until the button is pressed, and the context goes with that start', async () => {
+    window.history.replaceState({}, '', '/smartsales?intent=practice&source=lead-finder&businessName=Acme');
+    window.Clerk = fakeClerk({ features: [] });
+    const fetchMock = respond(200, { url: URL1 });
+    vi.stubGlobal('fetch', fetchMock);
+    await mount({ openAdvanced: false });
+    await flush();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(frame()).toBeNull();
+    preview().querySelector('[data-preview-action="start"]').click();
+    await flush();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(frame().src).toContain('businessName=Acme');
+    window.history.replaceState({}, '', '/');
   });
 
   it('shows a sign-in card instead of the free practice for someone who is signed out', async () => {

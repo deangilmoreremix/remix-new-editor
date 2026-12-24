@@ -7,7 +7,8 @@
 //   - Visitors who are not signed in see a plain "Sign in" card (Clerk's own sign-in opens). The academy and the practice library
 //     stay readable without signing in.
 //   - Signed-in users get everything: Free Practice, Local AI, the academy, the library, their on-device progress, and the hosted
-//     Advanced AI workspace (which uses their own OpenAI key). The hosted app starts only when they open Advanced AI.
+//     Advanced AI workspace (which uses their own OpenAI key). The hosted app starts only when they press "Start Advanced AI" (or
+//     pick one of its screens): opening the tab never wakes it.
 //     netlify/functions/smartsales-session.js makes the real check (Clerk session and a verified email, no purchase) and returns a
 //     URL carrying a 60-second signed token; the pod redeems it once and signs them in to their own tenant.
 //   - Deep links from Lead Finder, the personalization modal and Video Outreach arrive as `#/smartsales?intent=…&source=…` and are
@@ -42,6 +43,9 @@ export const opensBeforeClerk = true;
 const SESSION_ENDPOINT = '/.netlify/functions/smartsales-session';
 const DEFAULT_ORIGIN = 'https://smartsales.smartvid.app';
 const PREVIEW_LINE = 'Sign in to practise calls';
+const IDLE_LINE = 'Advanced AI starts when you press Start';
+const IDLE_HEADING = 'Advanced AI';
+const IDLE_BODY = 'Advanced AI opens the full SmartSales AI workspace: AI customers that answer back, scenarios written for your business and a scored debrief. It uses your own OpenAI key and the first start can take a moment. Nothing starts until you press the button; Free Practice, Local AI, the academy and the library never need it.';
 const SIGNIN_HEADING = 'Sign in to use SmartSales AI';
 const SIGNIN_BODY = 'SmartSales AI is free with your SmartVideo account. Sign in to practise calls, use the academy and the library, and keep your progress on this device. The academy and the practice library stay free to read without signing in.';
 const OPENING_LINE = 'Opening your SmartSales AI workspace…';
@@ -196,19 +200,24 @@ function buildPreview() {
   const unlockButton = el('button', 'ssai-primary', 'Sign in');
   unlockButton.type = 'button';
   unlockButton.setAttribute('data-preview-action', 'signin');
+  const startButton = el('button', 'ssai-primary', 'Start Advanced AI');
+  startButton.type = 'button';
+  startButton.setAttribute('data-preview-action', 'start');
   const retryButton = el('button', 'ssai-primary', 'Retry');
   retryButton.type = 'button';
   retryButton.setAttribute('data-preview-action', 'retry');
-  plain.append(heading, text, unlockButton, retryButton);
+  plain.append(heading, text, unlockButton, startButton, retryButton);
   root.append(plain);
 
   root.setMode = (mode, line) => {
     root.dataset.mode = mode;
     root.style.pointerEvents = mode === 'opening' ? 'none' : '';
-    heading.hidden = mode !== 'locked';
+    heading.hidden = mode !== 'locked' && mode !== 'idle';
+    heading.textContent = mode === 'idle' ? IDLE_HEADING : SIGNIN_HEADING;
     unlockButton.hidden = mode !== 'locked';
+    startButton.hidden = mode !== 'idle';
     retryButton.hidden = mode !== 'error';
-    text.textContent = line || (mode === 'error' ? GENERIC_ERROR : mode === 'opening' ? OPENING_LINE : SIGNIN_BODY);
+    text.textContent = line || (mode === 'error' ? GENERIC_ERROR : mode === 'opening' ? OPENING_LINE : mode === 'idle' ? IDLE_BODY : SIGNIN_BODY);
   };
   root.setMode('locked');
   return root;
@@ -278,8 +287,9 @@ export function SmartSalesPage() {
     if (LOCAL_TABS.has(id)) ensureLocal(id);
     // The Progress panel stays mounted while hidden: have it read again, so a call finished a moment ago is there (and one just deleted is gone).
     if (id === 'dashboard') localPanels.dashboard?.handle?.update({ shown: Date.now() });
-    // Lazy backend: the hosted app (and its pod) is only woken when the customer opens the Advanced AI tab.
-    if (id === 'practice' && started && !iframe && !inFlight && !isLocked(smartsalesAccess(clerkNow()))) start();
+    // Lazy backend: opening the Advanced AI tab only shows its Start card. The hosted app (and its pod) is woken by the customer pressing
+    // "Start Advanced AI" (or by choosing one of its screens), never by looking at the tab.
+    if (id === 'practice' && started && !iframe && !inFlight) showPreview(isLocked(smartsalesAccess(clerkNow())) ? 'locked' : 'idle');
     for (const t of tabs) {
       tabButtons[t.id].setAttribute('aria-selected', String(t.id === id));
       tabButtons[t.id].tabIndex = t.id === id ? 0 : -1;
@@ -520,7 +530,7 @@ export function SmartSalesPage() {
   const setMode = (mode, line) => {
     preview.setMode(mode, line);
     spin.hidden = mode !== 'opening';
-    status.textContent = line || (mode === 'opening' ? OPENING_LINE : mode === 'error' ? GENERIC_ERROR : PREVIEW_LINE);
+    status.textContent = line || (mode === 'opening' ? OPENING_LINE : mode === 'error' ? GENERIC_ERROR : mode === 'idle' ? IDLE_LINE : PREVIEW_LINE);
     retry.hidden = mode !== 'error';
   };
   const showPreview = (mode, line) => {
@@ -632,7 +642,8 @@ export function SmartSalesPage() {
       lock();
       return;
     }
-    if (activeTab === 'practice' || iframe) start();
+    if (iframe) start();
+    else if (activeTab === 'practice' && !inFlight) showPreview('idle');
   };
 
   /** Academy/library → practice: carry the context into the app, or ask for a sign-in. */
@@ -651,9 +662,10 @@ export function SmartSalesPage() {
       signIn();
       return;
     }
-    // A sign-in token is single-use and the iframe's current link has already been redeemed: ask for a fresh one (open()
-    // carries pendingContext into it) instead of reloading the old link, which the pod refuses as a replay.
-    start();
+    // The app is already running (the customer started it): a sign-in token is single-use and the iframe's current link has been
+    // redeemed, so ask for a fresh one (open() carries pendingContext into it) instead of reloading the old link, which the pod refuses
+    // as a replay. When it is not running, the Start card waits for the customer's click and keeps this context for it.
+    if (iframe) start();
   }
 
   // Opens Clerk's own sign-in (the same one the rest of SmartVideo uses). Nothing is bought here.
@@ -677,6 +689,10 @@ export function SmartSalesPage() {
     const mode = preview.dataset.mode;
     if (mode === 'opening') return;
     if (mode === 'error' && target.getAttribute('data-preview-action') === 'retry') {
+      start();
+      return;
+    }
+    if (mode === 'idle' && target.getAttribute('data-preview-action') === 'start') {
       start();
       return;
     }
@@ -817,7 +833,6 @@ export function SmartSalesPage() {
 
   started = true;
   evaluate();
-  if (activeTab === 'practice') start();
   listen(clerkNow());
   if (!clerkNow()?.loaded) {
     import('../lib/clerkInit.js')

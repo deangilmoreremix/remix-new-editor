@@ -67,7 +67,25 @@ test("search index covers every page and carries no upstream name in titles", ()
 });
 test("images and the film the pages use are shipped; missing upstream images are left out, not broken", () => {
   assert.ok(fs.existsSync(path.join(OUT, "assets/video/agentsdr-film.mp4")));
-  assert.ok(!/screenshots\/google\//.test(pages.map(read).join("\n")));
+  // Every Google setup screenshot a page points at is shipped with it.
+  const google = [...pages.map(read).join("\n").matchAll(/assets\/screenshots\/google\/[a-z0-9-]+\.jpg/g)].map((m) => m[0]);
+  assert.ok(google.length > 0);
+  for (const rel of google) assert.ok(fs.existsSync(path.join(OUT, rel)), `${rel}: referenced but not shipped`);
+});
+
+test("a video's cover picture is shipped and addressed under the help site", () => {
+  const posters = [...pages.map(read).join("\n").matchAll(/poster="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(posters.length > 0);
+  for (const href of posters) {
+    const rel = href.replace(/^\/smartagentsdr-help\//, "");
+    assert.notEqual(rel, href, `${href}: not under the help site`);
+    assert.ok(fs.existsSync(path.join(OUT, rel)), `${href}: not shipped`);
+  }
+});
+
+test("menu directions match the app's side menu", () => {
+  const all = pages.map(read).join("\n");
+  assert.doesNotMatch(all, /CRM → Pipeline|Workspace → Sending rules/);
 });
 
 test("screenshots retaken from the rebranded app replace upstream's, and every replacement matches a file upstream has", () => {

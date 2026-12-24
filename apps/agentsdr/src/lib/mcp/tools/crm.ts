@@ -1,7 +1,7 @@
 import "server-only";
 
 import { draftRecipientView } from "@/lib/crm/draftRecipients";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import type { McpServer, ServerContext } from "@modelcontextprotocol/server";
 import { db } from "@/lib/db";
@@ -20,40 +20,68 @@ import {
   closeCrmRecord,
   createManualDraft,
   moveRecordStage,
+  moveRecordToPipeline,
   reopenCrmRecord,
   scheduleFollowUpOn,
 } from "@/lib/crm/operations";
+import { CRM_CLOSE_OUTCOMES, CRM_CLOSE_REASON_MAX_LENGTH, CRM_CLOSE_REASONS } from "@/lib/crm/closeReasons";
+import { listPipelines } from "@/lib/crm/pipelines";
+import { createRecordTask, listOpenTasks, listTasksForRecord, updateRecordTask } from "@/lib/crm/tasks";
+import { daysInStage, formatDealFieldValue, type DealField } from "@/lib/crm/dealFields";
+import { setRecordFieldValues } from "@/lib/crm/dealFields.server";
+import { TASK_NOTES_MAX, TASK_TITLE_MAX } from "@/lib/crm/taskRules";
+import { resolveOwnerFilter } from "@/lib/crm/boardViews";
+import { getSubcategory } from "@/lib/crm/categories";
 import { followUpDateError, MAX_FOLLOW_UP_DAYS } from "@/lib/crm/followUpDate";
 import { FOLLOW_UP_NOTE_MAX, FOLLOW_UP_NOTE_MIN } from "@/lib/crm/followUpNote";
 import { clearPersonDoNotContact, setPersonDoNotContact } from "@/lib/crm/policies";
-import { countCrmActionGroups, getCrmRecordWorkspace, listCrmActions } from "@/lib/crm/queries";
-import { crmDrafts, crmRecords, crmSequenceSteps } from "@/lib/crm/schema";
+import { countCrmActionGroups, getCrmRecordWorkspace, listCrmActions, newestRunSummaries } from "@/lib/crm/queries";
+import { crmDrafts, crmPipelines, crmRecords, crmSequenceSteps, crmSubcategories } from "@/lib/crm/schema";
+import { members, users } from "@/lib/auth/schema";
+import { callRecordings } from "@/lib/meetings/schema";
+import { readStoredNotes } from "@/lib/meetings/notesRules";
+import { plainMeetingSummary } from "@/lib/crm/callHistory";
+import { describeMeetingAction } from "@/lib/crm/calendar";
+import { loadRecordWhatsappGroup } from "@/lib/calls/groups.server";
 import { sendDraft } from "@/lib/crm/send";
+import { closeAfterSend } from "@/lib/crm/sendAndClose";
 import { snoozeSequence } from "@/lib/crm/sequences";
 import { getPrompt } from "@/lib/observability/langfuse";
 import { CallApiError, getCall, listCalls } from "@/lib/calls/sessions";
-import { inOrg, runInOrganization } from "@/lib/tenancy/scope";
+import { currentOrganizationId, inOrg, runInOrganization } from "@/lib/tenancy/scope";
 import { API_SCOPES, type ApiScope } from "@/lib/publicApi/scopes";
 import type { McpCaller } from "../caller";
 import {
   ACTION_GROUP_LABELS,
+  compact,
   draftBody,
   draftNextSteps,
   errorResult,
   iso,
   jsonResult,
+  meetingNeedsAnswer,
   personName,
+  pickMeetings,
   recordUrl,
+  referralMissing,
+  sortReferrals,
   stageLabel,
   truncate,
+  whyInQueueText,
 } from "../format";
 import { appBaseUrl } from "../oauth";
+import { callerOf, CrmToolError, run, uuid } from "./runtime";
 
 /**
  * The CRM's Action required queue as MCP tools: everything a rep does there —
  * read the queue, open a lead with its whole thread, review and send the AI's
  * draft (or write their own), confirm or correct the AI's reading of a reply,
  * move a stage, snooze, close, mark Do Not Contact.
+ *
+ * The read tools carry what a rep sees in the app so the model does not decide
+ * blind: why a row is queued, the meeting that matters (with its id), the date
+ * the lead named, the owner, and on a record its meetings (with recordings and
+ * notes), referrals, "Follow up later" note, booking-link stats and WhatsApp group.
  *
  * Each tool calls the same lib functions the app's routes call, inside the
  * caller's organization, so every rule the UI obeys (Do Not Contact, sending
@@ -63,59 +91,7 @@ import { appBaseUrl } from "../oauth";
 const CATEGORY_KEYS = ["customer", "interested", "not_interested", "other"] as const;
 const CHANNELS = ["email", "linkedin", "whatsapp"] as const;
 
-/** A refusal raised by a tool itself; its message goes to the model as is. */
-export class CrmToolError extends Error {}
-
-const uuid = (label: string) => z.string().uuid(`${label} must be a UUID`);
-
-/** The caller the route put on this request (see src/app/api/mcp/route.ts). */
-function callerOf(ctx: ServerContext): McpCaller {
-  const caller = ctx.http?.authInfo?.extra?.caller as McpCaller | undefined;
-  if (!caller) throw new Error("MCP request reached a tool without an authenticated caller");
-  return caller;
-}
-
-/**
- * Runs a tool body in the caller's organization and turns every failure into
- * an `isError` result the model can read and act on — never a protocol error.
- */
-async function run(ctx: ServerContext, scope: ApiScope, body: (caller: McpCaller) => Promise<Record<string, unknown>>) {
-  const caller = callerOf(ctx);
-  // Tools outside the caller's scopes are not even listed (registerCrmTools);
-  // this is the backstop for a client calling one by name anyway.
-  if (!caller.scopes.includes(scope)) {
-    return errorResult(
-      `This connection was not given permission to ${API_SCOPES[scope].label.toLowerCase()} (scope ${scope}). Reconnect AgentSDR and allow it, or use a key that has it.`,
-    );
-  }
-  try {
-    return jsonResult(await runInOrganization(caller.organizationId, () => body(caller)));
-  } catch (error) {
-    return errorResult(await describeError(error));
-  }
-}
-
-async function describeError(error: unknown): Promise<string> {
-  if (error instanceof CrmToolError || error instanceof CallApiError) return error.message;
-  if (error instanceof z.ZodError) return error.issues.map((issue) => issue.message).join("; ");
-  const response = crmOperationErrorResponse(error);
-  const payload = (await response.json().catch(() => ({}))) as { error?: string; code?: string };
-  if (response.status >= 500) {
-    console.error("[mcp] tool failed", error);
-    return "AgentSDR hit an internal error doing this. Try once more; if it fails again, do it in the app.";
-  }
-  const message = payload.error ?? "The request was refused.";
-  switch (payload.code) {
-    case "STALE_CONTEXT":
-      return `${message}. The record changed since you read it (a new reply, or someone else acted). Call crm_get_record again and retry with the new contextVersion.`;
-    case "NOT_FOUND":
-      return `${message}. Check the id — it must come from crm_list_records or crm_get_record in this organization.`;
-    case "PLATFORM_NOT_CONNECTED":
-      return `${message}. An admin has to connect it in AgentSDR Settings first.`;
-    default:
-      return message;
-  }
-}
+export { CrmToolError } from "./runtime";
 
 // ---------------------------------------------------------------------------
 // Shapes
@@ -127,21 +103,100 @@ const LIST_VIEWS = ["action_required", "open", "closed"] as const;
 type ListView = (typeof LIST_VIEWS)[number];
 const PIPELINE_STAGE_KEYS = ["needs_action", "waiting", "exhausted"] as const;
 
-function shapeAction(row: ActionRow, detailed: boolean, baseUrl: string, view: ListView) {
+type RunSummary = Awaited<ReturnType<typeof newestRunSummaries>>[number];
+
+/** Where a lead stands in its follow-ups, from its newest sequence run (null = it never had one). */
+type StageQuiet = { key: string; whenQuiet: string; quietAfterDays: number | null } | null | undefined;
+
+/** What happens when nothing is left to do: the record's STAGE decides (loop / close / bring_back after N days). */
+function whenFinishedFact(stage: StageQuiet) {
+  if (!stage) return null;
+  const action = stage.whenQuiet === "loop" || stage.whenQuiet === "close" ? stage.whenQuiet : ("bring_back" as const);
+  return { action, afterDays: stage.quietAfterDays };
+}
+
+function followUpsFact(run: RunSummary | null | undefined, stage?: StageQuiet) {
+  if (!run) return { sequence: null, sent: 0, total: 0, lastSentAt: null, state: "none" as const, whenFinished: whenFinishedFact(stage) };
+  const state = run.status === "active" || run.status === "paused" ? ("running" as const) : run.status === "completed" ? ("finished" as const) : ("none" as const);
+  return {
+    sequence: run.sequenceName,
+    sent: Number(run.followUpsSent),
+    total: Number(run.followUpsTotal),
+    lastSentAt: run.followUpsLastSentAt ? new Date(run.followUpsLastSentAt).toISOString() : null,
+    state,
+    whenFinished: whenFinishedFact(stage),
+  };
+}
+
+/** Names for ids a page of rows carries: sub-stages the AI proposed, and the members who own records. */
+type NameLookup = { stages: Map<string, string>; owners: Map<string, string> };
+
+/** Sub-stage names by id, in this organization (sub-stages are scoped through their pipeline). */
+async function stageNamesById(ids: ReadonlyArray<string | null | undefined>): Promise<Map<string, string>> {
+  const unique = [...new Set(ids.filter((id): id is string => Boolean(id)))];
+  if (!unique.length) return new Map();
+  const rows = await db.select({ id: crmSubcategories.id, name: crmSubcategories.name }).from(crmSubcategories)
+    .innerJoin(crmPipelines, eq(crmPipelines.id, crmSubcategories.pipelineId))
+    .where(and(inOrg(crmPipelines), inArray(crmSubcategories.id, unique)));
+  return new Map(rows.map((row) => [row.id, row.name]));
+}
+
+/** Member names by user id, for this organization only. */
+async function ownerNamesById(ids: ReadonlyArray<string | null | undefined>): Promise<Map<string, string>> {
+  const unique = [...new Set(ids.filter((id): id is string => Boolean(id)))];
+  if (!unique.length) return new Map();
+  const rows = await db.select({ id: users.id, name: users.name }).from(members)
+    .innerJoin(users, eq(users.id, members.userId))
+    .where(and(eq(members.organizationId, currentOrganizationId()), inArray(members.userId, unique)));
+  return new Map(rows.map((row) => [row.id, row.name]));
+}
+
+/** The meeting that matters for a queue row: the ended one awaiting an answer, else the next upcoming. */
+function rowMeeting(row: ActionRow) {
+  if (row.dueMeeting) {
+    return compact({
+      id: row.dueMeeting.id,
+      startsAt: iso(row.dueMeeting.startAt),
+      endsAt: iso(row.dueMeeting.endAt),
+      recorded: Boolean(row.dueMeeting.recordingId),
+      needsAnswer: true,
+    });
+  }
+  if (row.nextMeeting) {
+    return compact({ id: row.nextMeeting.id, startsAt: iso(row.nextMeeting.startAt), endsAt: iso(row.nextMeeting.endAt), joinUrl: row.nextMeeting.meetingUrl });
+  }
+  return null;
+}
+
+function shapeAction(row: ActionRow, detailed: boolean, baseUrl: string, view: ListView, names: NameLookup) {
   const draft = row.draft;
   const run = row.activeRun;
   const classification = row.classification;
+  const namedDate = iso(classification?.suggestedNextActionAt);
+  const meeting = rowMeeting(row);
+  const proposedStage = classification
+    ? names.stages.get(classification.proposedSubcategoryId ?? "") ?? null
+    : null;
   return {
     recordId: row.recordId,
     contextVersion: row.record.contextVersion,
     url: recordUrl(baseUrl, row.recordId),
     action: row.actionType,
+    // Why the row is here, in plain words ("All 3 follow-ups sent · last on 12 Dec · no reply").
+    whyInQueue: whyInQueueText({ group: view === "action_required" ? row.group : null, actionType: row.actionType, namedDate }),
+    ...(meeting ? { meeting } : {}),
+    // The date the lead named ("mid next week"); it becomes the next action when we answer.
+    ...(namedDate ? { namedDate } : {}),
+    ...(row.subcategory?.key === "out_of_office" ? { outOfOffice: { backOn: namedDate } } : {}),
+    ...(row.followUp ? { followUpLater: { dueAt: iso(row.followUp.dueAt), note: truncate(row.followUp.note, 300), by: row.followUp.actorRef ?? null } } : {}),
+    followUps: followUpsFact(row.lastRun, row.subcategory),
     person: {
       id: row.person.id,
       name: personName(row.person),
       email: row.person.email ?? null,
       title: row.person.title ?? null,
       company: row.company?.name ?? null,
+      ...compact({ phone: row.person.phone, linkedinUrl: row.person.linkedinUrl }),
     },
     channel: row.channel,
     stage: {
@@ -149,9 +204,15 @@ function shapeAction(row: ActionRow, detailed: boolean, baseUrl: string, view: L
       subcategoryId: row.record.subcategoryId,
       label: stageLabel(row.record.categoryKey, row.subcategory?.name ?? null),
     },
+    pipeline: { id: row.pipeline.id, name: row.pipeline.name },
+    ownerUserId: row.ownerUserId,
+    ...(row.ownerUserId && names.owners.get(row.ownerUserId) ? { ownerName: names.owners.get(row.ownerUserId) } : {}),
+    openTaskCount: row.openTaskCount,
+    nextTask: row.nextTask,
+    ...(row.stuck !== null ? { stuck: { daysInStage: row.stuck, limitDays: row.staleAfterDays } } : {}),
     workflowState: row.record.workflowState,
     ...(view === "open" ? { pipelineStage: row.stage } : {}),
-    ...(view === "closed" ? { closedReason: row.record.closedReason ?? null } : {}),
+    ...(view === "closed" ? { closeOutcome: row.record.closeOutcome ?? null, closedReason: row.record.closedReason ?? null } : {}),
     dueAt: iso(row.dueAt),
     latestReply: row.latestInbound
       ? {
@@ -179,7 +240,8 @@ function shapeAction(row: ActionRow, detailed: boolean, baseUrl: string, view: L
         ? {
             id: classification.id,
             status: classification.status,
-            proposed: stageLabel(classification.proposedCategoryKey, null),
+            proposed: stageLabel(classification.proposedCategoryKey, proposedStage),
+            ...(classification.proposedSubcategoryId ? { proposedSubcategoryId: classification.proposedSubcategoryId } : {}),
             reasoning: truncate(classification.reasoning, detailed ? 1000 : 200),
           }
         : null,
@@ -199,6 +261,60 @@ function replyConversationId(workspace: Workspace): string | null {
   if (latest) return latest.conversationId;
   const onChannel = workspace.conversations.filter((conversation) => conversation.channel === workspace.activeChannel);
   return (onChannel.at(-1) ?? workspace.conversations.at(-1))?.id ?? null;
+}
+
+/** The customer WhatsApp group of a record, when it has one (or can have one); never fails the read. */
+async function whatsappGroupFact(recordId: string) {
+  try {
+    const { group, stations } = await loadRecordWhatsappGroup(recordId);
+    if (group) return compact({ status: group.status, name: group.name, pending: group.pending || undefined, inviteLink: group.inviteLink, error: truncate(group.error, 200), members: group.members.length });
+    return stations.length ? { status: "none", customerNumbers: stations.length } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** One of the record's meetings as the tools show it, with its recording's notes when there is one. */
+function meetingView(
+  meeting: Workspace["meetings"][number],
+  recordings: ReadonlyMap<string, { summaryMarkdown: string | null; actionItems: Array<{ description: string; completed: boolean; assigneeName: string | null; assigneeEmail: string | null }>; aiNotes: unknown }>,
+  now: Date,
+) {
+  const recording = meeting.recordingId ? recordings.get(meeting.recordingId) : undefined;
+  const notes = recording ? readStoredNotes(recording.aiNotes) : null;
+  const summary = recording?.summaryMarkdown?.trim() ? truncate(plainMeetingSummary(recording.summaryMarkdown), 1500) : null;
+  return compact({
+    id: meeting.id,
+    startsAt: iso(meeting.startAt),
+    endsAt: iso(meeting.endAt),
+    status: meeting.status,
+    provider: meeting.provider,
+    title: meeting.title,
+    joinUrl: meeting.meetingUrl,
+    outcome: meeting.outcome,
+    answer: meeting.answer,
+    answerNotes: truncate(meeting.answerNotes, 500),
+    needsAnswer: meetingNeedsAnswer(meeting, now) || undefined,
+    recording: meeting.recordingId
+      ? compact({
+          id: meeting.recordingId,
+          url: meeting.recordingUrl,
+          summary,
+          actionItems: (recording?.actionItems ?? []).slice(0, 8).map((item) => compact({
+            text: truncate(item.description, 200),
+            done: item.completed || undefined,
+            assignee: item.assigneeName ?? item.assigneeEmail,
+          })),
+          aiNotes: notes
+            ? compact({
+                summary: summary ? null : truncate(notes.summary, 600),
+                suggestedAnswer: notes.suggestedAnswer?.answer,
+                suggestedAnswerWhy: truncate(notes.suggestedAnswer?.why, 300),
+              })
+            : null,
+        })
+      : null,
+  });
 }
 
 const KNOWLEDGE_KINDS = ["company", "product", "pricing", "faq", "case_study", "objection", "scheduling", "custom"] as const;
@@ -242,6 +358,30 @@ async function currentWritingStep(workspace: Workspace) {
   return { step, totalSteps: steps.length, sequenceName: activeRun?.sequence.name ?? null };
 }
 
+/** The `owner` input of a tool: "me" is the OAuth caller; an API key has no "me". */
+function ownerCondition(owner: string | undefined, caller: McpCaller) {
+  if (!owner) return null;
+  if (owner === "me" && !caller.userId) {
+    throw new CrmToolError("`owner: me` needs a signed-in person; this connection is an API key. Pass a user id or `unassigned`.");
+  }
+  const resolved = resolveOwnerFilter(owner, caller.userId);
+  if (!resolved) throw new CrmToolError("`owner` must be `me`, `unassigned` or a member's user id.");
+  return resolved;
+}
+
+/** A deal field as the tools show it: key (for crm_update_fields), name, type, the stored value and how it reads. */
+function dealFieldView(field: DealField, value: unknown) {
+  return {
+    key: field.key,
+    name: field.name,
+    type: field.type,
+    ...(field.type === "select" ? { options: field.config.options ?? [] } : {}),
+    ...(field.type === "money" ? { currency: field.config.currency ?? "INR" } : {}),
+    value: value ?? null,
+    display: formatDealFieldValue(field, value) || null,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Tools
 
@@ -266,6 +406,10 @@ export const CRM_TOOL_SCOPES = {
   crm_schedule_follow_up: "crm:write",
   crm_close_record: "crm:write",
   crm_set_do_not_contact: "crm:write",
+  crm_list_tasks: "crm:read",
+  crm_add_task: "crm:write",
+  crm_complete_task: "crm:write",
+  crm_update_fields: "crm:write",
 } as const satisfies Record<string, ApiScope>;
 
 /** Registers the CRM tools the caller's scopes allow; the rest are not listed at all. */
@@ -287,12 +431,15 @@ function registerAllCrmTools(server: McpServer) {
       description: [
         "List AgentSDR CRM records (one per lead who replied), newest activity first, or find one by name, email or company with `search`.",
         "`view`: `action_required` (default) is the queue of leads waiting on the team; `open` is every open lead, including those waiting on the lead's reply or a scheduled follow-up and those whose follow-ups have all gone out (`pipelineStage`); `closed` is closed records. For \"show me the interested leads\" or to find a person, use `open`; if `search` finds nothing there, try `closed`.",
-        "Narrow with `stage` (customer, interested, not_interested, other), `subcategoryId` (a sub-stage such as \"Demo booked\", ids from crm_list_stages), `channel` and, in the queue, `group`.",
+        "Narrow with `pipeline` (a pipeline id from crm_list_stages; default every pipeline), `owner` (`me`, `unassigned` or a user id), `stage` (customer, interested, not_interested, other), `subcategoryId` (a sub-stage such as \"Demo booked\", ids from crm_list_stages), `channel` and, in the queue, `group`.",
         "Each item says what is needed or what it is waiting on (`action`), who the lead is, their latest reply, the AI's draft if there is one (id + revision, needed to edit or send it) and the record's contextVersion. Use crm_get_record for the whole conversation.",
-        "Queue groups: reply = an AI reply draft to approve; follow_up = a follow-up draft to approve or a follow-up that is due; classification = confirm the AI's reading of a reply; next_step = no sequence, decide what's next; meeting_outcome = did they show up to a meeting; referral = the lead named someone else to talk to (see `referral` on the item: a person decides in the app whether to start outreach to them); problem = a send failed or delivery is uncertain.",
+        "Queue groups: reply = an AI reply draft to approve; follow_up = a follow-up draft to approve or a follow-up that is due; classification = confirm the AI's reading of a reply; next_step = no sequence, decide what's next; meeting_outcome = did they show up to a meeting; referral = the lead named someone else to talk to (see `referral` on the item: a person decides in the app whether to start outreach to them); task = a task on the record is past due (see `nextTask`; crm_list_tasks / crm_complete_task); stuck = the record has been in its stage longer than the stage's stuck limit and nothing is scheduled (see `stuck`, days in stage: move it, add a task with crm_add_task, or close it); problem = a send failed or delivery is uncertain. whatsapp_group = the customer's WhatsApp group is still to be created. next_step = nothing is planned (no task, draft, active follow-up or upcoming meeting) and nothing has happened (our message, their reply, a stage change) for the quiet days of the lead's stage (\"Remind me after\", per stage), or their reply is still unanswered; it applies in any pipeline.",
+        "`whyInQueue` says why a row is there in words and `followUps` says where its follow-ups stand (sent of total, whether the sequence finished and what happens then): read both before choosing between a follow-up date, the Long-term loop or a stage move. `meeting` is the meeting that matters (for meeting_outcome the ended one needing an answer, with its id and whether it was recorded; otherwise the next upcoming one with its join link). `namedDate` is the day the lead named in their reply (\"mid next week\"); `outOfOffice.backOn` is their return day; `followUpLater` is the rep's own note and date; `classification.proposed` names the sub-stage the AI proposes.",
       ].join("\n"),
       inputSchema: z.object({
         view: z.enum(LIST_VIEWS).default("action_required").describe("`action_required` (the queue), `open` (every open lead) or `closed`."),
+        pipeline: uuid("pipeline").optional().describe("Only records in this pipeline (ids from crm_list_stages)."),
+        owner: z.string().trim().min(1).optional().describe("`me` (you; OAuth connections only), `unassigned`, or a member's user id."),
         stage: z.enum(CATEGORY_KEYS).optional().describe("Only records in this stage category."),
         subcategoryId: uuid("subcategoryId").optional().describe("Only this sub-stage (ids from crm_list_stages)."),
         search: z.string().trim().min(1).max(200).optional().describe("Match the person's name or email, or their company's name."),
@@ -313,13 +460,16 @@ function registerAllCrmTools(server: McpServer) {
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async (input, ctx) =>
-      run(ctx, "crm:read", async () => {
+      run(ctx, "crm:read", async (caller) => {
         const view = input.view;
         if (input.group && view !== "action_required") throw new CrmToolError("`group` only applies to view action_required.");
         if (input.pipelineStage && view !== "open") throw new CrmToolError("`pipelineStage` only applies to view open.");
         const queue = view === "action_required";
+        const owner = ownerCondition(input.owner, caller);
         const [page, counts] = await Promise.all([
           listCrmActions({
+            pipelineId: input.pipeline,
+            owner,
             scope: queue ? "actions" : "pipeline",
             workflowState: view === "closed" ? "closed" : undefined,
             stage: view === "open" ? input.pipelineStage : undefined,
@@ -332,9 +482,14 @@ function registerAllCrmTools(server: McpServer) {
             limit: input.limit,
             offset: input.offset,
           }),
-          queue ? countCrmActionGroups() : null,
+          queue ? countCrmActionGroups({ pipelineId: input.pipeline, owner }) : null,
         ]);
         const detailed = input.detail === "detailed";
+        const [stages, owners] = await Promise.all([
+          stageNamesById(page.actions.map((row) => row.classification?.proposedSubcategoryId)),
+          ownerNamesById(page.actions.map((row) => row.ownerUserId)),
+        ]);
+        const names: NameLookup = { stages, owners };
         return {
           view,
           total: page.total,
@@ -346,7 +501,7 @@ function registerAllCrmTools(server: McpServer) {
               }
             : {}),
           ...(view === "open" && page.stageCounts ? { countsByPipelineStage: page.stageCounts } : {}),
-          items: page.actions.map((row) => shapeAction(row, detailed, baseUrl, view)),
+          items: page.actions.map((row) => shapeAction(row, detailed, baseUrl, view, names)),
           nextOffset: page.hasMore ? page.nextOffset : null,
           listUrl: `${baseUrl}/crm/${queue ? "actions" : "pipeline"}`,
         };
@@ -358,8 +513,9 @@ function registerAllCrmTools(server: McpServer) {
     {
       title: "Get lead record",
       description: [
-        "Everything about one CRM record (a lead's relationship): the person and company (including imported custom fields), stage, the AI's latest classification, the open draft in full, the active sequence, the conversation across email, LinkedIn and WhatsApp (newest messages last), and recent calls.",
+        "Everything about one CRM record (a lead's relationship): the person and company (including imported custom fields), stage, owner, the AI's latest classification (with its sub-stage and the date the lead named), the open draft in full (including a meeting it would book and a redirected recipient), the active sequence, the \"Follow up later\" note, meetings (upcoming and recent, with their ids, answers and, when recorded, the summary, action items and AI notes), referrals (pending first, with what is missing), booking-link stats, the customer WhatsApp group, the conversation across email, LinkedIn and WhatsApp (newest messages last), and recent calls.",
         "Read this before drafting, editing or sending a reply. Returns `contextVersion` (for stage changes) and `draft.id` + `draft.revision` (for draft changes).",
+        "`stage.daysInStage` is how long it has been in its stage (`stuckAfterDays`: the stage's limit, if any). `dealFields` are the organization's deal fields for this record's pipeline (Store URL, Plan, Monthly value, …) with their values; change them with crm_update_fields.",
         SERVER_URL_NOTE,
       ].join("\n"),
       inputSchema: z.object({
@@ -373,6 +529,7 @@ function registerAllCrmTools(server: McpServer) {
     async (input, ctx) =>
       run(ctx, "crm:read", async () => {
         const workspace = await getCrmRecordWorkspace(input.recordId);
+        const [newestRun] = await newestRunSummaries([workspace.id]);
         const person = workspace.person;
         const calls = await listCalls(person.id).catch(() => []);
         const timeline = workspace.timeline;
@@ -383,17 +540,74 @@ function registerAllCrmTools(server: McpServer) {
           : null;
         const activeRun = workspace.runs.find((row) => row.run.status === "active" || row.run.status === "paused") ?? null;
         const conversationNames = new Map(workspace.conversations.map((conversation) => [conversation.id, conversation.accountLabel]));
+        const now = new Date();
+        const shownMeetings = pickMeetings(workspace.meetings, now, 5);
+        const recordingIds = shownMeetings.flatMap((meeting) => (meeting.recordingId ? [meeting.recordingId] : []));
+        const [recordingRows, stageNames, ownerNames, whatsappGroup] = await Promise.all([
+          recordingIds.length
+            ? db.select({ id: callRecordings.id, summaryMarkdown: callRecordings.summaryMarkdown, actionItems: callRecordings.actionItems, aiNotes: callRecordings.aiNotes })
+              .from(callRecordings).where(and(inOrg(callRecordings), inArray(callRecordings.id, recordingIds)))
+            : Promise.resolve([]),
+          stageNamesById([workspace.classification?.proposedSubcategoryId, workspace.classification?.appliedSubcategoryId]),
+          ownerNamesById([workspace.ownerUserId]),
+          whatsappGroupFact(workspace.id),
+        ]);
+        const recordingById = new Map(recordingRows.map((row) => [row.id, row]));
+        // What the AI read the reply as, and — only when different — what was
+        // applied (a person corrected it, or a rule kept the record's stage).
+        const proposedStage = stageNames.get(workspace.classification?.proposedSubcategoryId ?? "") ?? null;
+        const appliedStageId = workspace.classification?.appliedSubcategoryId ?? null;
+        const appliedStage = appliedStageId && appliedStageId !== workspace.classification?.proposedSubcategoryId
+          ? stageNames.get(appliedStageId) ?? null
+          : null;
         return {
           recordId: workspace.id,
           contextVersion: workspace.contextVersion,
           url: recordUrl(baseUrl, workspace.id),
           workflowState: workspace.workflowState,
+          followUps: followUpsFact(newestRun, workspace.stageQuiet),
+          closeOutcome: workspace.closeOutcome ?? null,
           closedReason: workspace.closedReason ?? null,
+          pipeline: { id: workspace.pipeline.id, name: workspace.pipeline.name, aiMovesStages: workspace.pipeline.aiMovesStages },
+          ownerUserId: workspace.ownerUserId ?? null,
+          ...(workspace.ownerUserId && ownerNames.get(workspace.ownerUserId) ? { ownerName: ownerNames.get(workspace.ownerUserId) } : {}),
+          ...(workspace.followUp
+            ? { followUpLater: { dueAt: iso(workspace.followUp.dueAt), note: truncate(workspace.followUp.note, 500), by: workspace.followUp.actorRef ?? null } }
+            : {}),
+          ...(shownMeetings.length ? { meetings: shownMeetings.map((meeting) => meetingView(meeting, recordingById, now)) } : {}),
+          ...(workspace.bookingLinkSentCount > 0
+            ? { bookingLink: { sentCount: workspace.bookingLinkSentCount, firstSentAt: iso(workspace.bookingLinkFirstSentAt) } }
+            : {}),
+          ...(workspace.referrals.length
+            ? {
+                referrals: sortReferrals(workspace.referrals).map((referral) => compact({
+                  id: referral.id,
+                  status: referral.status,
+                  name: referral.name,
+                  email: referral.email,
+                  phone: referral.phone,
+                  linkedinUrl: referral.linkedinUrl,
+                  role: referral.role,
+                  companyName: referral.companyName,
+                  quote: truncate(referral.context, 300),
+                  anonymous: referral.anonymous || undefined,
+                  kind: referral.kind !== "person" ? referral.kind : undefined,
+                  leadCreatedAt: referral.leadCreatedAt ?? undefined,
+                  missing: referral.status === "pending" ? referralMissing(referral) : undefined,
+                })),
+              }
+            : {}),
+          ...(whatsappGroup ? { whatsappGroup } : {}),
+          openTasks: workspace.tasks.map((task) => ({ id: task.id, title: task.title, dueAt: task.dueAt, assigneeUserId: task.assigneeUserId, notes: truncate(task.notes, 500) })),
           stage: {
             categoryKey: workspace.categoryKey,
             subcategoryId: workspace.subcategoryId,
             label: stageLabel(workspace.categoryKey, workspace.subcategory),
+            enteredAt: workspace.stageEnteredAt,
+            daysInStage: daysInStage(workspace.stageEnteredAt),
+            stuckAfterDays: workspace.staleAfterDays,
           },
+          dealFields: workspace.fields.map((field) => dealFieldView(field, workspace.custom[field.key])),
           activeChannel: workspace.activeChannel,
           nextActionAt: iso(workspace.nextActionAt),
           lastInboundAt: iso(workspace.lastInboundAt),
@@ -422,6 +636,10 @@ function registerAllCrmTools(server: McpServer) {
                 id: workspace.classification.id,
                 status: workspace.classification.status,
                 category: workspace.classification.category,
+                ...(proposedStage ? { proposed: proposedStage } : {}),
+                ...(workspace.classification.proposedSubcategoryId ? { proposedSubcategoryId: workspace.classification.proposedSubcategoryId } : {}),
+                ...(appliedStage ? { applied: appliedStage, appliedSubcategoryId: appliedStageId } : {}),
+                ...(workspace.classification.suggestedNextActionAt ? { suggestedNextActionAt: iso(workspace.classification.suggestedNextActionAt) } : {}),
                 reasoning: truncate(workspace.classification.reason, 2000),
                 needsConfirmation: workspace.aiChanged,
               }
@@ -435,7 +653,12 @@ function registerAllCrmTools(server: McpServer) {
                 conversationId: draft.conversationId,
                 sendsFrom: conversationNames.get(draft.conversationId) ?? null,
                 // Who it goes to: the person, or a new contact the thread handed us to with the person copied.
-                ...(draft.channel === "email" ? (({ to, cc }) => ({ to, cc }))(draftRecipientView(draft, person.email ?? null)) : {}),
+                ...(draft.channel === "email"
+                  ? (({ to, cc, redirected }) => ({ to, cc, ...(redirected ? { redirectedToNewContact: true } : {}) }))(draftRecipientView(draft, person.email ?? null))
+                  : {}),
+                ...(draft.meetingAction
+                  ? { meetingAction: { ...draft.meetingAction, summary: `Sending this ${describeMeetingAction(draft.meetingAction).replace(/^./, (c) => c.toLowerCase())}` } }
+                  : {}),
                 step: draftStep ? { name: draftStep.name, type: draftStep.stepType, position: draftStep.position } : null,
                 subject: draft.subject ?? null,
                 body: draftBody(draft),
@@ -533,27 +756,56 @@ function registerAllCrmTools(server: McpServer) {
   tools["crm_list_stages"] = server.registerTool(
     "crm_list_stages",
     {
-      title: "List pipeline stages",
-      description:
-        "The organization's pipeline stages: four categories (customer, interested, not_interested, other), each with its sub-stages (`subcategoryId`) and the sequence each sub-stage runs. Use the ids with crm_move_stage and crm_review_classification.",
-      inputSchema: z.object({}),
+      title: "List pipelines and stages",
+      description: [
+        "The organization's pipelines (in order; the default one is where replies land) and each one's stages: four categories (customer, interested, not_interested, other), each with its sub-stages (`subcategoryId`), the sequence each sub-stage runs and, when reaching it moves the record into another pipeline, `handsOffTo`.",
+        "Give `recordId` for the stages of that record's pipeline, or `pipelineId` for one pipeline; neither lists every pipeline. Use the ids with crm_move_stage (a stage of another pipeline moves the record there) and crm_review_classification.",
+        "`aiMovesStages: false` marks a human-run pipeline: the AI drafts replies there but never changes the stage.",
+      ].join("\n"),
+      inputSchema: z.object({
+        pipelineId: uuid("pipelineId").optional().describe("Only this pipeline."),
+        recordId: uuid("recordId").optional().describe("Only the pipeline this record is in."),
+      }),
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
-    async (_input, ctx) =>
+    async (input, ctx) =>
       run(ctx, "crm:read", async () => {
-        const configuration = await listCategoryConfiguration();
+        if (input.pipelineId && input.recordId) throw new CrmToolError("Give `pipelineId` or `recordId`, not both.");
+        let onlyPipelineId = input.pipelineId ?? null;
+        if (input.recordId) {
+          const [record] = await db.select({ pipelineId: crmRecords.pipelineId }).from(crmRecords)
+            .where(and(inOrg(crmRecords), eq(crmRecords.id, input.recordId))).limit(1);
+          if (!record) throw new CrmToolError(`CRM record ${input.recordId} was not found. Check the id — it must come from crm_list_records.`);
+          onlyPipelineId = record.pipelineId;
+        }
+        const pipelines = (await listPipelines()).filter((pipeline) => (onlyPipelineId ? pipeline.id === onlyPipelineId : pipeline.active));
+        if (onlyPipelineId && !pipelines.length) throw new CrmToolError(`CRM pipeline ${onlyPipelineId} was not found.`);
+        const configurations = await Promise.all(pipelines.map((pipeline) => listCategoryConfiguration(pipeline.id)));
+        const stageNames = new Map(configurations.flatMap((configuration, index) => configuration.categories.flatMap((category) =>
+          category.subcategories.map((subcategory) => [subcategory.id, { pipeline: pipelines[index]!.name, name: subcategory.name }] as const))));
         return {
-          categories: configuration.categories.map((category) => ({
-            key: category.key,
-            name: category.label,
-            subcategories: category.subcategories
-              .filter((subcategory) => subcategory.active)
-              .map((subcategory) => ({
-                id: subcategory.id,
-                name: subcategory.name,
-                hasSequence: Boolean(subcategory.sequenceId),
-                openRecords: subcategory.activeRecordCount,
-              })),
+          pipelines: pipelines.map((pipeline, index) => ({
+            id: pipeline.id,
+            name: pipeline.name,
+            isDefault: pipeline.isDefault,
+            active: pipeline.active,
+            aiMovesStages: pipeline.aiMovesStages,
+            defaultOwnerUserId: pipeline.defaultOwnerUserId,
+            categories: configurations[index]!.categories.map((category) => ({
+              key: category.key,
+              name: category.label,
+              subcategories: category.subcategories
+                .filter((subcategory) => subcategory.active)
+                .map((subcategory) => ({
+                  id: subcategory.id,
+                  name: subcategory.name,
+                  hasSequence: Boolean(subcategory.sequenceId),
+                  openRecords: subcategory.activeRecordCount,
+                  handsOffTo: subcategory.handoffSubcategoryId
+                    ? { subcategoryId: subcategory.handoffSubcategoryId, ...(stageNames.get(subcategory.handoffSubcategoryId) ?? {}) }
+                    : null,
+                })),
+            })),
           })),
         };
       }),
@@ -720,6 +972,7 @@ function registerAllCrmTools(server: McpServer) {
         "Send an open draft to the lead now, from the mailbox / LinkedIn account / WhatsApp number of its conversation. This really sends a message and cannot be undone.",
         "Unless the user has told you to send without asking, show them the final text and get a yes first.",
         "Optionally pass `body` (and `subject`) to send an edited version in one step. Sending starts the stage's follow-ups, like sending from the app. Do Not Contact and sending limits are enforced.",
+        "Pass `close` (outcome + reason) only when the user chose \"Send and close\": the conversation is over (a last thank-you, a final no), so the lead is closed right after the message goes out and no follow-ups run. A new reply from them reopens it. Never on an interested lead.",
         "Retrying with the same draftId + revision never sends twice.",
       ].join("\n"),
       inputSchema: z.object({
@@ -729,11 +982,24 @@ function registerAllCrmTools(server: McpServer) {
         subject: z.string().trim().max(998).optional().describe("Email only."),
         cc: z.array(z.string().email()).max(20).optional().describe("Email only."),
         bcc: z.array(z.string().email()).max(20).optional().describe("Email only."),
+        close: z.object({
+          outcome: z.enum(CRM_CLOSE_OUTCOMES).describe("lost, churned or discarded (not a lead)."),
+          reason: z.string().trim().min(1).max(CRM_CLOSE_REASON_MAX_LENGTH).describe("Why, e.g. \"Not a fit\" or \"Left company, referred us\"."),
+        }).optional().describe("Send and close: close the lead once the message is sent, so no follow-ups start."),
       }),
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
     },
     async (input, ctx) =>
       run(ctx, "crm:send", async (caller) => {
+        if (input.close) {
+          // The same rule as crm_close_record, checked before anything is sent.
+          const [current] = await db.select({ categoryKey: crmRecords.categoryKey }).from(crmDrafts)
+            .innerJoin(crmRecords, eq(crmRecords.id, crmDrafts.crmRecordId))
+            .where(and(inOrg(crmRecords), eq(crmDrafts.id, input.draftId))).limit(1);
+          if (current?.categoryKey === "interested") {
+            throw new CrmToolError("This lead showed interest. Closing an interested lead needs a person — send without `close`, then loop it, set a follow-up date, or move its stage.");
+          }
+        }
         let revision = input.revision;
         if (input.body !== undefined || input.subject !== undefined) {
           const [current] = await db.select({ aiBodyText: crmDrafts.aiBodyText, editedBodyText: crmDrafts.editedBodyText })
@@ -758,9 +1024,13 @@ function registerAllCrmTools(server: McpServer) {
             ccEmails: input.cc,
             bccEmails: input.bcc,
           });
+          const close = input.close
+            ? await closeAfterSend({ draftId: input.draftId, attemptStatus: attempt.status, ...input.close, actorRef: caller.actorRef })
+            : null;
           return {
             sent: attempt.status === "sent",
             attemptStatus: attempt.status,
+            ...(close ? { closed: close.closed, closeError: close.error } : {}),
             error: attempt.error ?? null,
             draftId: input.draftId,
             revision,
@@ -911,6 +1181,7 @@ function registerAllCrmTools(server: McpServer) {
       description: [
         "Move a record to another stage because something happened outside the thread (a meeting took place, a trial started, they signed). The AI's reading of the last reply stays as it was.",
         "`next`: `follow_up` (usual) treats the new stage's immediate reply as handled and schedules its follow-ups; `reply` drafts that stage's reply now.",
+        "A `subcategoryId` of ANOTHER pipeline (crm_list_stages) moves the record into that pipeline: the same record with its history, the old pipeline's sequence stopped and drafts retired, the target stage's tasks created and its follow-ups started (`next` is then always follow_up; `categoryKey` is taken from the stage).",
       ].join("\n"),
       inputSchema: z.object({
         recordId: uuid("recordId"),
@@ -925,7 +1196,20 @@ function registerAllCrmTools(server: McpServer) {
     },
     async (input, ctx) =>
       run(ctx, "crm:write", async (caller) => {
-        await moveRecordStage({
+        const [current] = await db.select({ pipelineId: crmRecords.pipelineId }).from(crmRecords)
+          .where(and(inOrg(crmRecords), eq(crmRecords.id, input.recordId))).limit(1);
+        if (!current) throw new CrmToolError(`CRM record ${input.recordId} was not found. Check the id — it must come from crm_list_records.`);
+        const target = input.subcategoryId ? await getSubcategory(input.subcategoryId) : null;
+        const pipelineMove = Boolean(target && target.pipelineId !== current.pipelineId);
+        if (target && pipelineMove) {
+          await moveRecordToPipeline({
+            recordId: input.recordId,
+            targetSubcategoryId: target.id,
+            expectedContextVersion: input.expectedContextVersion,
+            note: input.note ?? null,
+            actorRef: caller.actorRef,
+          });
+        } else await moveRecordStage({
           recordId: input.recordId,
           categoryKey: input.categoryKey,
           subcategoryId: input.subcategoryId,
@@ -935,11 +1219,13 @@ function registerAllCrmTools(server: McpServer) {
           occurredAt: input.occurredAt ? new Date(input.occurredAt) : null,
           actorRef: caller.actorRef,
         });
-        const [record] = await db.select({ contextVersion: crmRecords.contextVersion, workflowState: crmRecords.workflowState, nextActionAt: crmRecords.nextActionAt })
+        const [record] = await db.select({ contextVersion: crmRecords.contextVersion, workflowState: crmRecords.workflowState, nextActionAt: crmRecords.nextActionAt, pipelineId: crmRecords.pipelineId })
           .from(crmRecords).where(and(inOrg(crmRecords), eq(crmRecords.id, input.recordId))).limit(1);
         return {
           recordId: input.recordId,
           moved: true,
+          movedPipeline: pipelineMove,
+          pipelineId: record?.pipelineId ?? null,
           contextVersion: record?.contextVersion ?? null,
           workflowState: record?.workflowState ?? null,
           nextActionAt: iso(record?.nextActionAt),
@@ -998,23 +1284,38 @@ function registerAllCrmTools(server: McpServer) {
   tools["crm_close_record"] = server.registerTool(
     "crm_close_record",
     {
-      title: "Discard (close) or reopen record",
-      description:
-        "`close` is the app's \"Discard lead\": it takes a record off the queue and stops its sequence (e.g. not a fit, duplicate, handled elsewhere) — it reopens by itself if they write again. `reopen` puts a closed record back. To stop ALL contact with the person on every channel, use crm_set_do_not_contact.",
+      title: "Close or reopen record",
+      description: [
+        "`close` takes a record off the queue, stops its sequence and cancels its open tasks — it reopens by itself if they write again. It records an `outcome`: `lost` (a real prospect who did not buy), `churned` (a customer who left) or `discarded` (not a lead at all; the default), and a `reason`.",
+        `Suggested reasons — lost: ${CRM_CLOSE_REASONS.lost.join(", ")}; churned: ${CRM_CLOSE_REASONS.churned.join(", ")}; discarded: ${CRM_CLOSE_REASONS.discarded.join(", ")}. Free text is fine.`,
+        "Prefer the Long-term loop or a follow-up date over closing; a closed lead reopens if they reply. A lead whose category is interested cannot be closed here: closing an interested lead needs a person.",
+        "`reopen` puts a closed record back. To stop ALL contact with the person on every channel, use crm_set_do_not_contact.",
+      ].join("\n"),
       inputSchema: z.object({
         recordId: uuid("recordId"),
         action: z.enum(["close", "reopen"]),
-        reason: z.string().trim().max(2000).optional().describe("Why, for `close`."),
+        outcome: z.enum(CRM_CLOSE_OUTCOMES).default("discarded").describe("For `close`: lost, churned or discarded."),
+        reason: z.string().trim().max(CRM_CLOSE_REASON_MAX_LENGTH).optional().describe("Why, for `close`."),
       }),
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
     },
     async (input, ctx) =>
       run(ctx, "crm:write", async (caller) => {
+        if (input.action === "close") {
+          const [current] = await db.select({ categoryKey: crmRecords.categoryKey }).from(crmRecords).where(and(inOrg(crmRecords), eq(crmRecords.id, input.recordId))).limit(1);
+          if (current?.categoryKey === "interested") {
+            throw new CrmToolError("This lead showed interest. Closing an interested lead needs a person — loop it, set a follow-up date, or move its stage instead.");
+          }
+        }
         const record =
           input.action === "close"
-            ? await closeCrmRecord({ recordId: input.recordId, reason: input.reason || "Closed via AI assistant", actorRef: caller.actorRef })
+            ? await closeCrmRecord({ recordId: input.recordId, outcome: input.outcome, reason: input.reason || "Closed via AI assistant", actorRef: caller.actorRef })
             : await reopenCrmRecord({ recordId: input.recordId, actorRef: caller.actorRef });
-        return { recordId: input.recordId, workflowState: (record as { workflowState?: string }).workflowState ?? null };
+        return {
+          recordId: input.recordId,
+          workflowState: record.workflowState,
+          ...(input.action === "close" ? { closeOutcome: record.closeOutcome ?? null, closedReason: record.closedReason ?? null } : {}),
+        };
       }),
   );
 
@@ -1038,5 +1339,126 @@ function registerAllCrmTools(server: McpServer) {
         return { personId: input.personId, doNotContact: policy.doNotContact };
       }),
   );
+  tools["crm_list_tasks"] = server.registerTool(
+    "crm_list_tasks",
+    {
+      title: "List tasks",
+      description: [
+        "Tasks are the team's next steps on a record: created when a record enters a stage that defines them, or added by hand (crm_add_task).",
+        "With `recordId`: every task of that record (open first by due time, then done and cancelled). Without: open tasks across the organization, the next due first — narrow with `owner` (`me`, `unassigned` or a user id) and `dueOnly` (only those past due).",
+        SERVER_URL_NOTE,
+      ].join("\n"),
+      inputSchema: z.object({
+        recordId: uuid("recordId").optional(),
+        owner: z.string().trim().min(1).optional().describe("Without recordId: `me` (OAuth only), `unassigned` or a member's user id."),
+        dueOnly: z.boolean().default(false).describe("Without recordId: only tasks already past due."),
+        limit: z.number().int().min(1).max(100).default(30),
+      }),
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async (input, ctx) =>
+      run(ctx, "crm:read", async (caller) => {
+        if (input.recordId) {
+          const tasks = await listTasksForRecord(input.recordId);
+          return {
+            recordId: input.recordId,
+            url: recordUrl(baseUrl, input.recordId),
+            tasks: tasks.slice(0, input.limit).map((task) => ({ ...task, notes: truncate(task.notes, 1000) })),
+            omitted: Math.max(0, tasks.length - input.limit),
+          };
+        }
+        const tasks = await listOpenTasks({
+          owner: ownerCondition(input.owner, caller),
+          dueBefore: input.dueOnly ? new Date() : undefined,
+          limit: input.limit,
+        });
+        return {
+          tasks: tasks.map(({ person, ...task }) => ({
+            ...task,
+            notes: truncate(task.notes, 300),
+            person: { id: person.id, name: personName(person), email: person.email ?? null },
+            url: recordUrl(baseUrl, task.crmRecordId),
+          })),
+        };
+      }),
+  );
+
+  tools["crm_add_task"] = server.registerTool(
+    "crm_add_task",
+    {
+      title: "Add a task",
+      description:
+        "Add a next step to a record (\"call them Thursday\", \"send the contract\"): it reaches the Action required queue as \"Task due\" when its time comes. Assigned to the record's owner unless `assigneeUserId` is given. Give `dueAt` (ISO 8601) or `dueInDays`.",
+      inputSchema: z.object({
+        recordId: uuid("recordId"),
+        title: z.string().trim().min(1).max(TASK_TITLE_MAX),
+        dueAt: z.string().datetime({ offset: true }).optional(),
+        dueInDays: z.number().min(0).max(730).optional(),
+        notes: z.string().trim().max(TASK_NOTES_MAX).optional(),
+        assigneeUserId: uuid("assigneeUserId").nullable().optional().describe("A member's user id, or null for nobody; omitted = the record's owner."),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    },
+    async (input, ctx) =>
+      run(ctx, "crm:write", async (caller) => {
+        const dueAt = input.dueAt ? new Date(input.dueAt) : input.dueInDays !== undefined ? new Date(Date.now() + input.dueInDays * 86_400_000) : null;
+        if (!dueAt) throw new CrmToolError("Give `dueAt` or `dueInDays`.");
+        const task = await createRecordTask(input.recordId, {
+          title: input.title,
+          dueAt,
+          notes: input.notes?.trim() || null,
+          ...(input.assigneeUserId !== undefined ? { assigneeUserId: input.assigneeUserId } : {}),
+        }, { actorRef: caller.actorRef });
+        return { task, url: recordUrl(baseUrl, input.recordId) };
+      }),
+  );
+
+  tools["crm_complete_task"] = server.registerTool(
+    "crm_complete_task",
+    {
+      title: "Complete or reopen a task",
+      description: "Mark a task done (ids from crm_list_tasks or crm_get_record's `openTasks`), or `reopen: true` to put it back. Optionally move its due time with `dueAt` when reopening.",
+      inputSchema: z.object({
+        taskId: uuid("taskId"),
+        reopen: z.boolean().default(false),
+        dueAt: z.string().datetime({ offset: true }).optional().describe("With reopen: the new due time."),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async (input, ctx) =>
+      run(ctx, "crm:write", async (caller) => {
+        if (input.dueAt && !input.reopen) throw new CrmToolError("`dueAt` only applies with `reopen: true`.");
+        const task = await updateRecordTask(input.taskId, {
+          status: input.reopen ? "open" : "done",
+          ...(input.dueAt ? { dueAt: new Date(input.dueAt) } : {}),
+        }, { actorRef: caller.actorRef });
+        return { task };
+      }),
+  );
+
+  tools["crm_update_fields"] = server.registerTool(
+    "crm_update_fields",
+    {
+      title: "Update deal fields",
+      description: [
+        "Set or clear a record's deal fields (Store URL, Plan, Monthly value, Trial ends, …): keys and types come from crm_get_record's `dealFields`.",
+        "Values by type: text / long_text / url as text (a link without https:// gets it); number and money as numbers (money in the field's currency, e.g. 5000 for ₹5,000); date as YYYY-MM-DD; select as one of the field's `options`. null clears a value.",
+        "Only the fields of the record's pipeline can be set. Returns the record's values after the change.",
+      ].join("\n"),
+      inputSchema: z.object({
+        recordId: uuid("recordId"),
+        values: z.record(z.string().regex(/^x_[a-z0-9_]{1,60}$/, "a field key from crm_get_record's dealFields"), z.union([z.string(), z.number(), z.null()]))
+          .refine((value) => Object.keys(value).length > 0, "Name at least one field.")
+          .describe("Field key → new value (null clears)."),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async (input, ctx) =>
+      run(ctx, "crm:write", async (caller) => {
+        const result = await setRecordFieldValues(input.recordId, input.values, { actorRef: caller.actorRef });
+        return { recordId: result.recordId, values: result.custom, url: recordUrl(baseUrl, input.recordId) };
+      }),
+  );
+
   return tools;
 }
