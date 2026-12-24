@@ -167,3 +167,9 @@ text in the matching `src/help/entries/` file. For a control with no usable labe
 | `assets/sound-effects/` (10 files), `assets/thumbnails/8aedc1d6-…png`, `assets/decision-icons/SOURCES.txt` | Added from upstream | Missing after the upstream sync (binary files). The sound effects are upstream's, so check their licences before shipping commercially. |
 
 Verified: a 24 s test clip with two 2.5 s pauses went to 18.97 s after "remove the long silences" (gpt-5.5, local VAD turned on in the editor settings). The agent reports "No long silence" instead of an error when VAD cannot run, so a missing VAD file looks like a clean clip.
+
+## Help cards for the upstream-sync features
+
+- `src/help/entries/newFeatures.ts` (new, registered in `src/help/helpLookup.ts`): help text for the multi-agent review plan, change review,
+  network and cloud import, planar tracking and screen replacement, motion tracking, media pool actions and speech auditioning.
+- `src/components/chat/ChangeReview.tsx`: the Before/After button now carries `data-help="stop comparison"` while it reads Stop, so it gets its own card.

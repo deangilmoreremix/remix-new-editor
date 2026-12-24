@@ -7,9 +7,10 @@ import { INSPECTOR_TABS_HELP, PROPERTIES_HELP } from './entries/properties';
 import { APP_HELP } from './entries/app';
 import { DIALOG_HELP } from './entries/dialogs';
 import { LIBRARY_HELP } from './entries/library';
+import { NEW_FEATURES_HELP } from './entries/newFeatures';
 import { HELP_PATTERNS, SETTINGS_HELP } from './entries/settings';
 
-export const HELP_SOURCES: readonly HelpEntries[] = [PROJECT_HELP, TOPBAR_HELP, CHAT_HELP, MEDIA_HELP, TIMELINE_HELP, PROPERTIES_HELP, INSPECTOR_TABS_HELP, APP_HELP, SETTINGS_HELP, DIALOG_HELP, LIBRARY_HELP];
+export const HELP_SOURCES: readonly HelpEntries[] = [PROJECT_HELP, TOPBAR_HELP, CHAT_HELP, MEDIA_HELP, TIMELINE_HELP, PROPERTIES_HELP, INSPECTOR_TABS_HELP, APP_HELP, SETTINGS_HELP, DIALOG_HELP, LIBRARY_HELP, NEW_FEATURES_HELP];
 
 export interface HelpMatch { readonly key: string; readonly entry: HelpEntry }
 

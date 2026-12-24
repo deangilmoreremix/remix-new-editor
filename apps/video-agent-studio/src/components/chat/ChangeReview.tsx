@@ -21,7 +21,7 @@ export function ChangeReview({ before, after, pause }: {
       </option>)}
     </select>
     {(['before','after'] as const).map(which => <button type="button" key={which}
-      className="cc-tx-btn sm" disabled={range[which] === undefined}
+      className="cc-tx-btn sm" data-help={side === which ? 'stop comparison' : undefined} disabled={range[which] === undefined}
       onClick={() => { pause(); setSide(which === side ? null : which); }}>
       {side === which ? t('停止') : which === 'before' ? t('修改前') : t('修改后')}
     </button>)}
