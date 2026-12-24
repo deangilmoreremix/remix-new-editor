@@ -138,3 +138,6 @@ select:focus { outline: 2px solid var(--lime); outline-offset: 1px; border-color
 .tablewrap{overflow-x:auto}.prof{width:100%;border-collapse:collapse;font-size:14px}.prof th,.prof td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}.prof thead th{color:var(--muted);font-weight:600}.prof tbody th{font-weight:600;white-space:nowrap}.prof-miss th{color:var(--muted);font-weight:500}
 
 .src{font-size:12.5px;margin-top:4px}.src a{overflow-wrap:anywhere}.cmp th,.cmp td{white-space:normal}.cmp thead th{min-width:96px}.opp td{min-width:140px}
+
+.recs,.plain{list-style:none;padding:0;margin:8px 0 16px}.rec{border-top:1px solid var(--line);padding:12px 0}.rec-t{margin:8px 0 4px;font-weight:600}.plain li{padding:4px 0;overflow-wrap:anywhere}.ai-why{margin:6px 0}.ev{margin:8px 0 0;padding-left:18px;font-size:13px}.ev li{padding:2px 0;overflow-wrap:anywhere}.ev-d summary{cursor:pointer;color:var(--muted);font-size:13px}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.plan-col h4{margin-top:0}

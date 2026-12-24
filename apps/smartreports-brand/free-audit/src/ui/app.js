@@ -71,6 +71,49 @@
     return d;
   }
 
+  // The recommendations: what to do, why (the findings each one rests on, with where and when they were seen), how much it matters, how hard it is, and who would do it.
+  // Impact, effort and priority are estimates; the evidence lines are what was actually observed.
+  function recommendationsCard(r) {
+    var rec = r.recommendations;
+    if (!rec) return null;
+    var why = (rec.ai && rec.ai.why) || {};
+    function evidence(list) {
+      return h('ul', { class: 'ev' }, list.map(function (e) { return h('li', null, e.text, ' ', sourceOf(e.source), e.collectedAt ? h('span', { class: 'muted' }, ' · ' + date(e.collectedAt)) : null); }));
+    }
+    function item(x) {
+      return h('li', { class: 'rec' },
+        h('div', null, h('span', { class: 'chip ' + (x.priority === 'high' ? 'high' : x.priority === 'medium' ? 'medium' : 'low') }, x.priority + ' priority'), ' ',
+          h('span', { class: 'chip' }, 'impact ' + x.impact), ' ', h('span', { class: 'chip' }, 'effort ' + x.effort)),
+        h('p', { class: 'rec-t' }, x.action),
+        h('p', { class: 'muted small' }, 'Service: ' + x.service + ' · ' + x.area),
+        why[x.id] ? h('p', { class: 'ai-why' }, h('strong', null, 'In plain words: '), why[x.id], h('span', { class: 'muted' }, ' (' + ((rec.ai && rec.ai.source) || 'written by a model') + ')')) : null,
+        h('details', { class: 'ev-d' }, h('summary', null, 'Evidence (' + x.evidence.length + ')'), evidence(x.evidence)));
+    }
+    var sections = Object.keys(rec.sections).map(function (k) { return rec.sections[k]; }).filter(function (s) { return s.items.length; });
+    function list(title, items, textOf) {
+      return h('div', null, h('h4', null, title), items.length ? h('ul', { class: 'plain' }, items.map(function (x) { return h('li', null, textOf(x)); })) : h('p', { class: 'muted small' }, 'None found.'));
+    }
+    function plan(title, tasks) {
+      return h('div', { class: 'plan-col' }, h('h4', null, title), h('ul', { class: 'plain' }, tasks.map(function (t) {
+        return h('li', null, t.task, h('div', { class: 'muted small' }, (t.section ? t.effort + ' effort · ' : '') + 'Measure: ' + t.indicator));
+      })));
+    }
+    return h('div', { class: 'card' }, h('h3', null, 'Recommendations'),
+      h('p', { class: 'muted' }, rec.basis + ' Built from the findings by fixed rules, so the same audit always gives the same list.'),
+      h('div', { class: 'grid2' },
+        list('Strengths', rec.strengths, function (x) { return x.area + ' (' + x.score + '/100)'; }),
+        list('Weaknesses', rec.weaknesses, function (x) { return x.area + ' (' + x.score + '/100)'; })),
+      h('div', { class: 'grid2' },
+        list('Ahead of nearby competitors', rec.advantages, function (x) { return x.text; }),
+        list('Behind nearby competitors', rec.disadvantages, function (x) { return x.text; })),
+      rec.competitorNote ? h('p', { class: 'muted small' }, rec.competitorNote) : null,
+      h('h4', null, 'Services to offer, strongest first'),
+      h('ul', { class: 'plain' }, rec.services.map(function (s) { return h('li', null, h('strong', null, s.service), ' ', h('span', { class: 'chip ' + (s.priority === 'high' ? 'high' : s.priority === 'medium' ? 'medium' : 'low') }, s.priority), s.pitch ? h('div', { class: 'muted small' }, s.pitch) : null); })),
+      sections.map(function (s) { return h('div', null, h('h4', null, s.label), h('ul', { class: 'recs' }, s.items.map(item))); }),
+      h('h4', null, 'A 90-day plan'),
+      h('div', { class: 'plan' }, plan('Days 1 to 30', rec.plan90.days1to30), plan('Days 31 to 60', rec.plan90.days31to60), plan('Days 61 to 90', rec.plan90.days61to90)));
+  }
+
   // The ten video types: what the site already has, and what could be built from material it already has. The evidence is what was seen; the suggestion is only a suggestion.
   function opportunityCard(r) {
     var c = r.categories.filter(function (x) { return x.id === 'opportunities'; })[0];
@@ -492,6 +535,7 @@
             h('a', { class: 'btn ghost', href: '/_gate/free-audit/video?id=' + id }, 'Video report'), listenButton(r)))),
       profileCard(r),
       summaryCard(r),
+      recommendationsCard(r),
       top.length ? h('div', { class: 'card' }, h('h3', null, 'Fix these first'),
         h('ol', { class: 'fixes' }, top.slice(0, 8).map(function (f) {
           return h('li', null, h('span', { class: 'chip ' + f.impact }, f.impact), ' ', h('strong', null, f.categoryTitle + ': '), f.text, f.fix ? h('div', { class: 'fix' }, f.fix) : null);

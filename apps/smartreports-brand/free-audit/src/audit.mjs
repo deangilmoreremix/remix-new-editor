@@ -24,17 +24,17 @@ import { INDUSTRIES } from './public/sources.mjs';
 import { extractExtras } from './profile/extract.mjs';
 import { buildProfile } from './profile/build.mjs';
 import { annotate } from './annotate.mjs';
+import { buildRecommendations } from './recommend.mjs';
 import { buildSummary } from './summary.mjs';
 import { createPublicApi } from './public/api.mjs';
 import { dnsResolver, probeTls, rdapLookup } from './probes.mjs';
 import { FetchError, safeFetch } from './safeFetch.mjs';
-import { clip, finding, result } from './util.mjs';
+import { clip, finding, impactOf, impactWord, result } from './util.mjs';
 
 export const REPORT_VERSION = 5;
 
 // How much each category counts towards the overall score.
 const WEIGHT = { seo: 20, security: 14, accessibility: 14, conversion: 16, content: 10, links: 8, domain: 6, social: 6, brand: 3, local: 3, images: 5, reputation: 3, performance: 14, visual: 6, footprint: 4, structured: 6, offerings: 8, technology: 3, experience: 8, opportunities: 0 };
-const IMPACT_WORD = (n) => (n >= 6 ? 'high' : n >= 3 ? 'medium' : 'low');
 
 /** Turns whatever a person typed into an https address, or throws FetchError('BAD_URL'). */
 export function normalizeUrl(input) {
@@ -197,8 +197,8 @@ export async function runAudit(input, opts = {}) {
   const fixes = [];
   for (const c of categories) for (const fd of c.findings) {
     if (fd.severity !== 'fail' && fd.severity !== 'warn') continue;
-    const impact = (fd.severity === 'fail' ? 2 : 1) * fd.weight * (c.weight / 10);
-    fixes.push({ category: c.id, categoryTitle: c.title, severity: fd.severity, text: fd.text, fix: fd.fix || null, source: fd.source, collectedAt: fd.collectedAt, impact: IMPACT_WORD(impact), rank: impact });
+    const impact = impactOf(fd.severity, fd.weight, c.weight);
+    fixes.push({ category: c.id, categoryTitle: c.title, severity: fd.severity, text: fd.text, fix: fd.fix || null, source: fd.source, collectedAt: fd.collectedAt, impact: impactWord(impact), rank: impact });
   }
   fixes.sort((a, b) => b.rank - a.rank);
 
@@ -231,5 +231,6 @@ export async function runAudit(input, opts = {}) {
   report.comparison = comparison;
   report.profile = buildProfile(report, extractExtras(site), hint);
   report.summary = buildSummary(report);
+  report.recommendations = buildRecommendations(report);
   return report;
 }

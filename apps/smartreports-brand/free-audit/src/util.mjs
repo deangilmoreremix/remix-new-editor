@@ -3,6 +3,10 @@
 // The audit adds the collection time to every finding and, where a check names no source, the address it read.
 export const finding = (severity, text, fix, weight = 1, source) => ({ severity, text, ...(fix ? { fix } : {}), weight, ...(source ? { source } : {}) });
 
+/** How much fixing a finding matters: a failure counts double, scaled by the finding's weight and its area's weight. */
+export const impactOf = (severity, findingWeight, categoryWeight) => (severity === 'fail' ? 2 : 1) * findingWeight * (categoryWeight / 10);
+export const impactWord = (n) => (n >= 6 ? 'high' : n >= 3 ? 'medium' : 'low');
+
 const VALUE = { pass: 1, warn: 0.5, fail: 0 };
 
 /** 0 to 100 from the pass / warn / fail findings (info findings do not count); null when nothing was measured. */

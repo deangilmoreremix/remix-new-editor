@@ -137,14 +137,18 @@ export function createJobStore({
   }
 
   /** The optional written summary from a language model. Never fails or delays the audit for long; the built-in summary is already in the report. */
-  async function addNarrative(j) {
+  async function addNarrative(j, signal) {
     const sub = who.get(j.id);
     who.delete(j.id);
     if (!narrate || !sub || !j.report || !j.report.summary) return;
     j.stage = 'Writing the summary';
     try {
-      const n = await Promise.race([narrate(j.report, sub), new Promise((r) => { const t = setTimeout(() => r(null), 45_000); t.unref(); })]);
-      if (n && n.text) j.report.summary.narrative = { text: String(n.text).slice(0, 2000), source: String(n.source || '').slice(0, 80) };
+      const n = await Promise.race([narrate(j.report, sub, signal), new Promise((r) => { const t = setTimeout(() => r(null), 45_000); t.unref(); })]);
+      if (n && n.text) {
+        j.report.summary.narrative = { text: String(n.text).slice(0, 2000), source: String(n.source || '').slice(0, 80) };
+        // The model's one-line reasons for particular recommendations (ids already checked against the list we gave it).
+        if (n.why && j.report.recommendations) j.report.recommendations.ai = { source: String(n.source || '').slice(0, 80), why: n.why };
+      }
       else if (n && n.note) j.report.summary.narrativeNote = String(n.note).slice(0, 200);
     } catch { /* the built-in summary stands */ }
   }
@@ -163,7 +167,7 @@ export function createJobStore({
       ]);
       j.report = report;
       await compareWithPrevious(j).catch(() => {});
-      await addNarrative(j);
+      await addNarrative(j, ac.signal);
       j.status = 'done';
       j.progress = 1;
     } catch (e) {

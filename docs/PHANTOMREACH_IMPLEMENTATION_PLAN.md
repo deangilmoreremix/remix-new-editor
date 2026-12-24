@@ -169,7 +169,7 @@ Principle: add **one data model and one report layer** on top of the existing pi
 | 01 Existing functionality audit | **Done (this document)** | Read-only. Source read in both repos; upstream `AGENTS.md` read; no tests needed. | this commit |
 | 02 Business discovery and deep research | **Done (local, fixtures)** | free-audit suite 337/337 (new `test/profile.test.mjs`, 14 tests), gateway 22/22, theme check clean, Chromium run through the real gateway: form, cancel, profile card (27 rows), cached notice, fresh run, 0 px mobile overflow. Details in section 9. | this commit |
 | 03 Website and marketing analysis | **Done (local, fixtures)** | free-audit suite 362/362 (new `test/analysis.test.mjs`, 25 tests), gateway and theme checks, Chromium run through the real gateway with three local competitor sites: comparison table, video opportunities, new navigation card, 0 px mobile overflow. Details in section 10. | this commit |
-| 04 Free AI recommendations | Not started | | |
+| 04 Free AI recommendations | **Done (rules, local model and own key; browser models deferred)** | free-audit suite 381/381 (new `test/recommend.test.mjs`, 19 tests), gateway and theme checks, Chromium run through the real gateway with a stand-in local model: Recommendations card, evidence, written reasons, 90-day plan, 0 px mobile overflow. Details in section 11. | this commit |
 | 05 Six reports | Not started | | |
 | 06 Proposals and ROI | Not started | | |
 | 07 SmartVideo integration and final test | Not started | | |
@@ -221,6 +221,29 @@ Principle: add **one data model and one report layer** on top of the existing pi
 - Findings from the browser layer (speed, look) carry the homepage as their source; a few older checks give the homepage as the source for site-wide findings.
 - Not changed in this task: the six reports, editable proposals, local AI. No review of Transformers.js or WebLLM yet.
 - Nothing ran against live OpenStreetMap or any real competitor site. Docker, Beam, the Netlify proxy and a real sign-in are still unrun.
+
+## 11. Task 04 record
+
+**Existing functionality reused:** `summary.mjs` (headline, service mapping `PITCH`, now exported), `narrate.mjs` (OpenAI with the person's own key, optional Ollama, no platform key and no fallback), the job store's written-summary hook, the per-finding source and time from Task 03, the competitor comparison, the impact formula from the fix list (moved to `util.mjs` and shared).
+
+**New functionality:**
+- **`recommend.mjs`:** `report.recommendations`: eight sections (website, SEO, video, social, content, reputation, email, brand), each recommendation with its action, evidence (finding text, source address, collection time), estimated **impact**, **effort** and **priority** (a fixed matrix: high impact with low or medium effort first), and the **service** that would carry it out. Also strengths and weaknesses with their evidence, advantages and disadvantages against the competitors that were read (stated exactly, including when level with some), prioritised services, a 90-day plan with a measure for each task (never an invented target), and a note when there is nothing to compare. Pure and deterministic.
+- **Model output is checked** (`validateAi` in `narrate.mjs`): the model is asked for JSON (`summary` plus a one-sentence `why` for up to five recommendation ids we list). The answer must have the expected shape; unknown ids are dropped; a number that is not in the audit, a price, a web or email address that is not in the audit, or a promise of results (guarantees, "will double revenue", rankings) causes the written part to be left out with a note, and the rule-based recommendations stand. Plain text answers are accepted as a summary and checked the same way.
+- The model sees only the audit's facts and the top eight recommendations, never the page text. Cancelling an audit cancels the model request.
+- UI: a Recommendations card (strengths, weaknesses, competitive position, services, each recommendation with chips and expandable evidence, written reasons, the 90-day plan).
+
+**APIs and libraries:** none new. Optional: OpenAI (the person's own key) or Ollama (`OLLAMA_URL`, `OLLAMA_MODEL`, operator-run). No credentials are needed for the recommendations.
+
+**Models and licences:** nothing is bundled or downloaded. A person's OpenAI use falls under their own OpenAI terms. A local model is chosen by the operator; the default name `llama3.2` is only a default: its licence (Meta's Llama community licence, with its acceptable-use policy and size conditions) and any other model's licence must be checked by whoever runs it.
+
+**Changed files:** new `free-audit/src/recommend.mjs`, `test/recommend.test.mjs`; `narrate.mjs`, `summary.mjs`, `routes.mjs`, `audit.mjs`, `util.mjs`, `ui/{app.js,app.css}`, the brand README, the studio guide `smartreports.json`.
+
+**Known limitations:**
+- **Transformers.js and WebLLM are not built** (your plan item for browser models). They need model downloads of hundreds of megabytes to gigabytes, WebGPU hardware and a licence check per model, and cannot be run or tested in this sandbox. Download progress and unsupported-hardware detection belong to that work and do not exist here. The facts-only, validated pipeline is ready for it to plug into.
+- Impact, effort and priority are estimates from fixed tables, not measured outcomes. Effort is by area (with a rule for rebuild-sized fixes), so a particular fix may be easier or harder.
+- The validator cannot prove a model sentence is true; it blocks numbers, prices, addresses and promises that are not in the audit, but a model could still misstate a finding in words. The text is labelled as written by a model, to check before sending.
+- The marketing package (`package/content.mjs`) still builds its own 30/60/90 plan and SWOT; Task 05 will make the reports and exports read the shared recommendations instead.
+- Nothing ran against live OpenAI or a real local model; the Chromium run used a stand-in. Docker, Beam, the Netlify proxy and a real sign-in are still unrun.
 
 ## 8. Known limitations of this audit
 - No live run against Google, OpenAI or public APIs; no Docker, Beam, Netlify proxy or real sign-in.
