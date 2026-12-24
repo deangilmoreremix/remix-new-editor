@@ -533,6 +533,147 @@
     refresh();
     return card;
   }
+  // The sales proposal: services, packages, timeline and the return illustration, all editable and saved with the audit, and the sales words made from the findings.
+  // Prices and every figure in the illustration are only what the person types; the audit never suggests one. The result is shown as hypothetical.
+  function proposalCard(id) {
+    var body = h('div', { class: 'pro-body' }, h('p', { class: 'muted' }, 'Loading…'));
+    var state = null; var view = null; var dirty = false; var status = h('span', { class: 'muted small', role: 'status' });
+    // The form state is a copy of the saved proposal, with the audit's own reasons and priorities put back beside each suggested service.
+    function adopt(out) {
+      view = out; state = JSON.parse(JSON.stringify(out.proposal));
+      var d = {}; (out.defaults && out.defaults.services || []).forEach(function (x) { d[x.id] = x; });
+      state.services.forEach(function (x) { if (d[x.id] && !x.custom) { x.basis = d[x.id].basis; x.priority = d[x.id].priority; } });
+    }
+    function agency() { var a = {}; try { a = JSON.parse(window.localStorage.getItem('smartreports.agency') || '{}') || {}; } catch (e) { a = {}; } return { name: a.agency || '', contact: a.contact || '' }; }
+    function money(n, cur) { try { return new Intl.NumberFormat('en-US', { style: 'currency', currency: cur || 'USD', minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(n); } catch (e) { return String(n); } }
+    function mark() { dirty = true; status.textContent = 'You have unsaved changes. Save to update the totals, the illustration and your downloads.'; }
+    function label(text, el, cls) { return h('label', { class: 'roi-f ' + (cls || '') }, h('span', { class: 'muted' }, text), el); }
+    function text(value, onChange, opts) {
+      var el = h('input', Object.assign({ type: 'text', value: value == null ? '' : String(value), autocomplete: 'off' }, opts || {}));
+      el.addEventListener('input', function () { onChange(el.value); mark(); });
+      return el;
+    }
+    function area(value, onChange, rows, ph) {
+      var el = h('textarea', { rows: String(rows || 2), placeholder: ph || '' }); el.value = value || '';
+      el.addEventListener('input', function () { onChange(el.value); mark(); });
+      return el;
+    }
+    function select(value, options, onChange) {
+      var el = h('select', null, options.map(function (o) { return h('option', { value: o[0] }, o[1]); })); el.value = value;
+      el.addEventListener('change', function () { onChange(el.value); mark(); });
+      return el;
+    }
+    function servicesBlock() {
+      var wrap = h('div', { class: 'pro-svcs' });
+      state.services.forEach(function (s, i) {
+        var inc = h('input', { type: 'checkbox' }); inc.checked = s.included !== false;
+        inc.addEventListener('change', function () { s.included = inc.checked; mark(); });
+        wrap.appendChild(h('div', { class: 'svc' },
+          h('div', { class: 'svc-top' }, h('label', { class: 'chk' }, inc, h('span', null, 'Include')), s.custom ? h('span', { class: 'chip low' }, 'added by you') : h('span', { class: 'chip medium' }, s.priority ? s.priority + ' priority' : 'recommended'),
+            h('button', { type: 'button', class: 'btn ghost small', onclick: function () { var gone = state.services.splice(i, 1)[0]; state.packages.forEach(function (p) { p.serviceIds = p.serviceIds.filter(function (x) { return x !== gone.id; }); }); mark(); draw(); } }, 'Remove')),
+          h('div', { class: 'biz-grid' },
+            label('Service name', text(s.name, function (v) { s.name = v; }, { maxlength: '80' })),
+            label('Billing', select(s.billing, [['one-time', 'One-time'], ['monthly', 'Monthly']], function (v) { s.billing = v; })),
+            label('Price (' + state.roi.currency + ')', text(s.price == null ? '' : s.price, function (v) { s.price = v === '' ? null : v; }, { inputmode: 'decimal', placeholder: 'Your price' }))),
+          label('What it covers', area(s.description, function (v) { s.description = v; }, 2), 'wide'),
+          label('Deliverables (one per line)', area((s.deliverables || []).join('\n'), function (v) { s.deliverables = v.split('\n'); }, 3), 'wide'),
+          s.basis && s.basis.length ? h('div', { class: 'muted small' }, 'Because the audit found: ' + s.basis.join('; ')) : null));
+      });
+      wrap.appendChild(h('button', { type: 'button', class: 'btn ghost', onclick: function () {
+        if (state.services.length >= 20) return;
+        state.services.push({ id: 'custom-' + Math.random().toString(36).slice(2, 8), name: 'New service', description: '', deliverables: [], billing: 'one-time', price: null, included: true, custom: true }); mark(); draw();
+      } }, 'Add a custom service'));
+      return wrap;
+    }
+    function packagesBlock() {
+      return h('div', { class: 'grid2 tight pro-pk' }, state.packages.map(function (p, pi) {
+        var t = view && view.totals && view.totals[pi];
+        return h('div', { class: 'pk card' },
+          label('Package name', text(p.name, function (v) { p.name = v; }, { maxlength: '40' })), label('One line summary', text(p.summary, function (v) { p.summary = v; }, { maxlength: '200' })),
+          h('div', { class: 'muted small' }, 'Includes'),
+          state.services.length ? state.services.map(function (s) {
+            var c = h('input', { type: 'checkbox' }); c.checked = p.serviceIds.indexOf(s.id) >= 0;
+            c.addEventListener('change', function () { p.serviceIds = p.serviceIds.filter(function (x) { return x !== s.id; }); if (c.checked) p.serviceIds.push(s.id); mark(); });
+            return h('label', { class: 'chk' }, c, h('span', null, s.name || '(unnamed)'));
+          }) : h('div', { class: 'muted small' }, 'Add a service first.'),
+          label('Extra deliverables (one per line)', area((p.extras || []).join('\n'), function (v) { p.extras = v.split('\n'); }, 2), 'wide'),
+          t ? h('div', { class: 'pk-total' }, h('strong', null, 'One-time: '), t.count ? (t.oneTime || !t.unpriced ? money(t.oneTime, state.roi.currency) : '') + (t.unpriced ? ' + price not set' : '') : '–', h('br'), h('strong', null, 'Monthly: '), t.count ? money(t.monthly, state.roi.currency) + (t.unpriced ? ' + price not set' : '') : '–') : null);
+      }));
+    }
+    function roiBlock() {
+      var r = view && view.roi; var rows = r && r.rows;
+      var fields = (view && view.roiFields) || [];
+      return h('div', null,
+        h('div', { class: 'biz-grid' }, fields.map(function (f) {
+          return label(f.label, text(state.roi[f.id] == null ? '' : state.roi[f.id], function (v) { state.roi[f.id] = v === '' ? null : v; }, { inputmode: 'decimal' }));
+        }), label('Investment is paid', select(state.roi.period, [['month', 'Every month'], ['once', 'Once']], function (v) { state.roi.period = v; })),
+          label('Currency', select(state.roi.currency, ((view && view.currencies) || ['USD']).map(function (c) { return [c, c]; }), function (v) { state.roi.currency = v; draw(); }))),
+        h('ul', { class: 'muted small roi-help' }, fields.map(function (f) { return h('li', null, h('strong', null, f.label.replace(/ \(.*/, '') + ': '), f.help); })),
+        r && r.status === 'ready' ? h('div', { class: 'roi-res' },
+          h('p', null, h('span', { class: 'chip medium' }, 'Hypothetical'), ' An illustration from the numbers above, not a forecast. Results are not guaranteed.'),
+          h('table', { class: 'rt' }, h('tbody', null, rows.results.map(function (x) { return h('tr', null, h('th', { scope: 'row' }, x[0]), h('td', null, x[1])); }))),
+          (r.warnings || []).map(function (w) { return h('p', { class: 'muted small' }, w); }))
+          : h('p', { class: 'muted small' }, r && r.status === 'incomplete' ? 'Still needed to show an illustration: ' + r.missing.map(function (m) { var f = fields.filter(function (x) { return x.id === m; })[0]; return f ? f.label : m; }).join('; ') + '.' : 'Nothing is shown until you fill in every number above, and nothing is filled in for you.'));
+    }
+    function timelineBlock() {
+      var wrap = h('div', null);
+      state.timeline.forEach(function (t, i) {
+        wrap.appendChild(h('div', { class: 'tl-row' }, label('When', text(t.when, function (v) { t.when = v; }, { maxlength: '40' })), label('What happens', text(t.what, function (v) { t.what = v; }, { maxlength: '300' })),
+          h('button', { type: 'button', class: 'btn ghost small', onclick: function () { state.timeline.splice(i, 1); mark(); draw(); } }, 'Remove')));
+      });
+      wrap.appendChild(h('button', { type: 'button', class: 'btn ghost', onclick: function () { if (state.timeline.length < 12) { state.timeline.push({ when: '', what: '' }); mark(); draw(); } } }, 'Add a stage'));
+      return wrap;
+    }
+    function copyBtn(textFn) {
+      var b = h('button', { type: 'button', class: 'btn ghost small' }, 'Copy');
+      b.addEventListener('click', function () {
+        var t = textFn(); var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { b.textContent = 'Press Ctrl+C'; }); else b.textContent = 'Not supported here';
+      });
+      return b;
+    }
+    function salesBlock() {
+      var c = view && view.sales; if (!c) return null;
+      function sec(title, kids, text) { return h('details', { class: 'sales-sec' }, h('summary', null, title), h('div', { class: 'sales-in' }, kids, copyBtn(function () { return text; }))); }
+      var q = c.discoveryQuestions; var pitch = c.pitch; var sc = c.presentationScript; var ob = c.objections; var ve = c.videoScript;
+      var a = agency(); var qs = '?agency=' + encodeURIComponent(a.name) + '&contact=' + encodeURIComponent(a.contact);
+      return h('div', null,
+        h('p', { class: 'muted small' }, 'Made from this audit only: its measured findings and your services. Replace the bracketed parts and check every line is still true before you use it.'),
+        sec('Discovery call questions', h('ol', null, q.map(function (x) { return h('li', null, x.q, h('div', { class: 'muted small' }, 'Why ask: ' + x.why)); })), q.map(function (x, i) { return (i + 1) + '. ' + x.q; }).join('\n')),
+        sec('Personalized sales pitch', [pitch.opening, pitch.problem, pitch.solution, pitch.close].map(function (t) { return h('p', null, t); }), [pitch.opening, pitch.problem, pitch.solution, pitch.close].join('\n\n')),
+        sec('Audit presentation script', h('ol', null, sc.map(function (x) { return h('li', null, h('strong', null, x.step + ': '), x.say); })), sc.map(function (x, i) { return (i + 1) + '. ' + x.step + ': ' + x.say; }).join('\n')),
+        sec('Objection handling', ob.map(function (x) { return h('p', null, h('strong', null, '“' + x.objection + '” '), x.response); }), ob.map(function (x) { return '"' + x.objection + '"\n' + x.response; }).join('\n\n')),
+        sec('Personalized outreach email', [h('p', null, h('strong', null, 'Subject: '), c.outreachEmail.subject), h('pre', { class: 'pkg-pre' }, c.outreachEmail.body)], 'Subject: ' + c.outreachEmail.subject + '\n\n' + c.outreachEmail.body),
+        sec('Follow-up email', [h('p', null, h('strong', null, 'Subject: '), c.followUpEmail.subject), h('pre', { class: 'pkg-pre' }, c.followUpEmail.body)], 'Subject: ' + c.followUpEmail.subject + '\n\n' + c.followUpEmail.body),
+        sec('Personalized video script', h('ol', null, ve.map(function (x) { return h('li', null, h('strong', null, x.scene + ': '), x.say, h('div', { class: 'muted small' }, 'Show: ' + x.show)); })), ve.map(function (x, i) { return (i + 1) + '. ' + x.scene + '\nSay: ' + x.say + '\nShow: ' + x.show; }).join('\n\n')),
+        h('div', { class: 'row' }, h('a', { class: 'btn ghost', href: API + '/' + id + '/sales.txt' + qs, download: '' }, 'Download all as text')));
+    }
+    function draw() {
+      body.textContent = '';
+      var save = h('button', { type: 'button', class: 'btn primary' }, 'Save and update');
+      save.addEventListener('click', function () {
+        save.disabled = true; status.textContent = 'Saving…';
+        call('POST', API + '/' + id + '/proposal', { proposal: state, agency: agency() }).then(function (out) { adopt(out); dirty = false; status.textContent = 'Saved. Your reports now use this proposal.'; draw(); },
+          function (e) { save.disabled = false; status.textContent = 'Not saved: ' + (e && e.message ? e.message : 'try again'); });
+      });
+      var reset = h('button', { type: 'button', class: 'btn ghost' }, 'Start again from the audit’s suggestions');
+      reset.addEventListener('click', function () { state = JSON.parse(JSON.stringify(view.defaults)); mark(); draw(); });
+      body.appendChild(h('div', null,
+        h('div', { class: 'biz-grid' }, label('Prepared for (client name)', text(state.clientName, function (v) { state.clientName = v; }, { maxlength: '100' }))),
+        h('h4', null, 'Services'), h('p', { class: 'muted small' }, 'These start from what the audit recommended. Rename them, change what they cover, set one-time or monthly and type your own prices. Prices start empty on purpose.'), servicesBlock(),
+        h('h4', null, 'Package options (Good, Better, Best)'), packagesBlock(),
+        h('h4', null, 'Implementation timeline'), timelineBlock(),
+        h('h4', null, 'Return on investment illustration'), roiBlock(),
+        h('h4', null, 'Notes and terms'), label('Shown at the end of the proposal (optional)', area(state.notes, function (v) { state.notes = v; }, 3), 'wide'),
+        h('div', { class: 'row' }, save, reset, status),
+        h('h4', null, 'Sales content'), salesBlock()));
+      if (dirty) status.textContent = 'You have unsaved changes. Save to update the totals, the illustration and your downloads.';
+    }
+    call('GET', API + '/' + id + '/proposal' + '?agency=' + encodeURIComponent(agency().name) + '&contact=' + encodeURIComponent(agency().contact)).then(function (out) { adopt(out); draw(); },
+      function () { body.textContent = ''; body.appendChild(h('p', { class: 'muted' }, 'The proposal could not be loaded.')); });
+    return h('div', { class: 'card noprint', id: 'proposal' }, h('h3', null, 'Sales proposal'),
+      h('p', { class: 'muted' }, 'Choose the services to sell, set your own prices, pick three package options and add the numbers for a return illustration. Everything saves with this audit and goes into Report 6, the Personalized Sales Proposal, in the downloads above.'), body);
+  }
   // The marketing package: plans, SWOT, posts, emails and scripts made from this audit's findings (no model, no key). The preview loads on demand.
   function packageCard(id) {
     var body = h('div', { class: 'pkg-body' });
@@ -591,6 +732,7 @@
       summaryCard(r),
       recommendationsCard(r),
       reportsCard(id),
+      proposalCard(id),
       top.length ? h('div', { class: 'card' }, h('h3', null, 'Fix these first'),
         h('ol', { class: 'fixes' }, top.slice(0, 8).map(function (f) {
           return h('li', null, h('span', { class: 'chip ' + f.impact }, f.impact), ' ', h('strong', null, f.categoryTitle + ': '), f.text, f.fix ? h('div', { class: 'fix' }, f.fix) : null);

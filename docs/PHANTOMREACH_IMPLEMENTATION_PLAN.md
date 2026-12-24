@@ -171,7 +171,7 @@ Principle: add **one data model and one report layer** on top of the existing pi
 | 03 Website and marketing analysis | **Done (local, fixtures)** | free-audit suite 362/362 (new `test/analysis.test.mjs`, 25 tests), gateway and theme checks, Chromium run through the real gateway with three local competitor sites: comparison table, video opportunities, new navigation card, 0 px mobile overflow. Details in section 10. | this commit |
 | 04 Free AI recommendations | **Done (rules, local model and own key; browser models deferred)** | free-audit suite 381/381 (new `test/recommend.test.mjs`, 19 tests), gateway and theme checks, Chromium run through the real gateway with a stand-in local model: Recommendations card, evidence, written reasons, 90-day plan, 0 px mobile overflow. Details in section 11. | this commit |
 | 05 Six reports | **Done (local, fixtures)** | free-audit suite 402/402 (new `test/reports.test.mjs`, 21 tests), gateway and theme checks, every format re-read with its own library and converted by LibreOffice (Word 21 pages, PowerPoint 90 slides, Excel opens), the web page printed to PDF and checked on a phone-width screen, and a Chromium run through the real gateway that downloaded all 28 files and viewed and printed one. Details in section 12. | this commit |
-| 06 Proposals and ROI | Not started | | |
+| 06 Proposals and ROI | **Done (local, fixtures)** | free-audit suite 428/428 (new `test/proposal.test.mjs`, 26 tests), gateway and theme checks, and a Chromium run through the real gateway: edit services and prices, add a custom service, fill in the seven return numbers, save, see the labelled hypothetical results and package totals, open Report 6 as a web page, Word, PowerPoint and Excel with the edits, download the sales text and use a Copy button. Details in section 13. | this commit |
 | 07 SmartVideo integration and final test | Not started | | |
 
 ## 9. Task 02 record
@@ -274,3 +274,27 @@ Principle: add **one data model and one report layer** on top of the existing pi
 - The agency's logo is not supported (only a name, contact line, tagline and colour), because adding a logo would mean uploading and storing a picture.
 - Competitor prices are not collected, so the competitor report says so instead of comparing prices.
 - Everything ran on fixtures: no live OpenStreetMap or real competitor sites.
+
+## 13. Task 06 record
+
+**Existing functionality reused:** the recommendations and their `service` names, the 90-day plan, the six-report model and its Report 6 (Task 05), the job store with its owner checks and saved files, the report download routes, the agency name and contact the person already types for the reports. The older marketing-package ROI card (`ui/roi.js`, `package/content.mjs`) is untouched.
+
+**New functionality** (`free-audit/src/proposal/`):
+- **Service recommendation mapping** (`catalog.mjs`): the audit already ties each recommendation to the service that covers it, so the services come from there, with the actions they cover as proposed deliverables and the reasons they were suggested. Every field is editable afterwards; the person can add custom services and remove or switch off any suggested one. Good, Better and Best start as the first two, four and all services, and the timeline starts as the three stages of the 90-day plan.
+- **Proposal** (`proposal.mjs`): what the person typed is cleaned (lengths, control characters, one-time or monthly, prices from zero to ten million kept to cents, unique ids, only existing services in a package, at most 20 services, 8 deliverables each, 12 timeline rows) and saved with the audit. What the audit recommended is worked out again each time and never stored. Package totals add the one-off and monthly parts separately; a service with no price is counted as "price not set", never as zero.
+- **Return illustration** (`roi.mjs`): the seven inputs (monthly visitors, current and target conversion rate, closing rate, average transaction value, gross margin, marketing investment), one-off or monthly investment, five currencies. Results: additional leads and sales a month, hypothetical monthly and yearly revenue, gross contribution, first-year investment and net, return on investment, sales and leads needed to break even, the conversion rate that would just cover the cost, and months to recover a one-off cost. An empty or invalid input is missing (never zero), nothing is defaulted, a partly filled form lists what is still needed, and bad scenarios (a target below the current rate, zero margin, a break-even rate over 100%) get a plain warning. Every result is labelled Hypothetical, with all assumptions listed.
+- **Sales content** (`sales.mjs`): discovery call questions, a personalized pitch, an audit presentation script, objection handling, an outreach email, a follow-up email and a video script, built only from this audit (its score, top findings, strengths, comparison where one was made) and the services in the proposal. Placeholders ("[Your name]", "[Their first name]") are used instead of invented names; a sentence is left out when its fact is missing; there are no statistics, promised results or claims about the business beyond what was measured.
+- **Report 6** now reads the saved proposal: packages with real prices, services in detail, optional monthly services, the return illustration, the saved timeline, the client's name and notes. Without a proposal it is the blank-price baseline from Task 05.
+- **Routes:** `GET` and `POST /api/jobs/<id>/proposal` (owner-only; POST needs the same request header as other writes, JSON, up to 64 KB) and `GET /api/jobs/<id>/sales.txt`. **UI:** a Sales proposal card after Reports and downloads, with Save and update, a reset to the audit's suggestions, and a Copy button on each sales section.
+
+**APIs and libraries:** none new. No credentials. Nothing is fetched.
+
+**Changed files:** new `free-audit/src/proposal/{roi,catalog,proposal,sales,blocks}.mjs`, `test/proposal.test.mjs`; `reports/model.mjs`, `routes.mjs`, `ui/app.js`, `ui/app.css`, the brand README, the studio guide `smartreports.json`.
+
+**Known limitations:**
+- Prices, conversion rates and every other number are the person's own. The audit cannot know a business's visitors, closing rate or margin, so the illustration is only as good as what is typed, and it is labelled that way.
+- The suggested billing (one-time or monthly) is a guess from the service's name; it is one dropdown to change.
+- Good, Better and Best are a starting split, not a recommendation of what to charge.
+- One proposal per audit; there are no saved templates across audits.
+- The sales text is a starting draft. It is not reviewed by a model; a person should read it before sending.
+- Everything ran on fixtures. Real OpenAI, live public sources and the usual deployment steps are untested.

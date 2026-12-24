@@ -144,3 +144,11 @@ select:focus { outline: 2px solid var(--lime); outline-offset: 1px; border-color
 
 .rep-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}.rep-row.all{border-top:0;background:rgba(217,255,0,.06);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0}.rep-row .actions{margin:0}.small{font-size:13px}
 .brand-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}.brand-grid input[type=text]{width:100%}.brand-grid input[type=color]{width:64px;height:38px;padding:2px}
+.pro-body h4{margin:22px 0 6px}.pro-svcs{display:grid;gap:12px}.svc{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:rgba(255,255,255,.02)}.svc-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.chk{display:flex;gap:8px;align-items:center;margin:4px 0}.chk input{width:auto;accent-color:var(--lime)}.roi-f.wide{display:block;margin-top:8px}.roi-f.wide textarea{width:100%;box-sizing:border-box}
+textarea{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:10px 12px;font:inherit;min-width:0;resize:vertical}textarea:focus{outline:2px solid var(--lime);outline-offset:1px;border-color:transparent}
+.pk{padding:14px}.pk-total{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}.tl-row{display:grid;grid-template-columns:minmax(120px,1fr) minmax(200px,3fr) auto;gap:10px;align-items:end;margin-bottom:8px}
+.rt{width:100%;border-collapse:collapse;margin:8px 0}.rt th,.rt td{text-align:left;padding:7px 10px;border-top:1px solid var(--line);vertical-align:top}.rt th{font-weight:500;color:var(--muted);width:62%}
+.sales-sec{border-top:1px solid var(--line);padding:10px 0}.sales-sec summary{cursor:pointer;font-weight:600}.sales-in{padding:8px 0 0;overflow-wrap:anywhere}.sales-in li{margin:8px 0}
+@media (max-width:640px){.tl-row{grid-template-columns:1fr}}
+.roi-help{margin:10px 0;padding-left:18px}.roi-help li{margin:2px 0}.roi-res{margin-top:12px}

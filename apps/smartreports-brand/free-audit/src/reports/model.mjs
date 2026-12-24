@@ -7,6 +7,8 @@
 // kind says what a statement is, and every renderer shows it: "verified" (the audit saw it, with a source and time), "recommendation" (a suggestion, not a fact)
 // or "hypothetical" (an illustration from numbers a person typed). Something that could not be checked says so; it is never turned into a zero or a guess.
 import { PITCH } from '../summary.mjs';
+import { proposalSections } from '../proposal/blocks.mjs';
+import { resolveProposal } from '../proposal/proposal.mjs';
 
 export const REPORTS = [
   { id: 'audit', number: 1, title: 'Comprehensive Business Audit', short: 'Business audit', about: 'Who the business is, how it looks online, and where it can improve.' },
@@ -306,19 +308,23 @@ function planReport(report) {
 function proposalReport(report, ctx, opts) {
   const R = sourceList();
   const rec = report.recommendations || { services: [], sections: {}, plan90: { days1to30: [], days31to60: [], days61to90: [] } };
-  const prop = opts.proposal || null;
+  const prop = opts.proposal ? resolveProposal(report, opts.proposal) : null;
   const S = [];
   const top = (report.priorityFixes || []).slice(0, 6);
   S.push({ id: 'summary', title: 'Executive summary', blocks: [
     p(`${ctx.business} asked, or could ask, a simple question: is the website helping the business win customers? We checked ${ctx.url} on ${ctx.date} and scored it ${isNum(report.overall) ? `${Math.round(report.overall)} out of 100` : 'without an overall score'}.`, 'verified'),
     p(report.summary && report.summary.headline ? report.summary.headline : '', 'verified'),
+    ...(prop && prop.clientName ? [p(`Prepared for ${prop.clientName}.`, 'note')] : []),
     p('This proposal turns what we found into a plan, a choice of packages and a timeline. Everything listed under “What we found” was measured; everything else is our recommendation.', 'recommendation'),
   ].filter((b) => b.text !== '') });
   S.push({ id: 'problems', title: 'What we found', blocks: [top.length ? table(['Area', 'Problem', 'Impact', 'Source'], top.map((f) => [f.categoryTitle, f.text, f.impact, `[${R.add(f.source, f.collectedAt, f.categoryTitle)}]`])) : p('No problems needing attention were found.', 'verified')] });
-  S.push({ id: 'solutions', title: 'Recommended solutions', blocks: [rec.services.length ? table(['Service', 'Why', 'Priority'], rec.services.slice(0, 8).map((s) => [s.service, s.pitch || '–', s.priority])) : p('No services are recommended.', 'note'), p('Each service is a suggestion based on the findings above.', 'note')] });
+  const chosen = prop ? prop.services.filter((x) => x.included) : [];
+  S.push({ id: 'solutions', title: 'Recommended solutions', blocks: [prop && chosen.length ? table(['Service', 'Why', 'Priority'], chosen.slice(0, 12).map((x) => [x.name, x.description || '–', x.custom ? 'Added by you' : (x.priority || '–')]))
+    : rec.services.length ? table(['Service', 'Why', 'Priority'], rec.services.slice(0, 8).map((x) => [x.service, x.pitch || '–', x.priority])) : p('No services are recommended.', 'note'), p('Each service is a suggestion based on the findings above.', 'note')] });
   const deliverables = allRecs(report).filter((r) => r.priority !== 'low').slice(0, 8);
-  S.push({ id: 'deliverables', title: 'Proposed deliverables', blocks: [deliverables.length ? list(deliverables.map((r) => ({ text: r.action, kind: 'recommendation', refs: [R.add(r.evidence[0].source, r.evidence[0].collectedAt, r.evidence[0].check)] }))) : p('No deliverables are needed.', 'note')] });
-  if (prop && typeof prop.blocks === 'function') S.push(...prop.blocks(R));
+  const propDeliverables = chosen.flatMap((x) => x.deliverables.map((d) => ({ text: d, kind: 'recommendation', refs: [] })));
+  S.push({ id: 'deliverables', title: 'Proposed deliverables', blocks: [prop && propDeliverables.length ? list(propDeliverables.slice(0, 16)) : deliverables.length ? list(deliverables.map((r) => ({ text: r.action, kind: 'recommendation', refs: [R.add(r.evidence[0].source, r.evidence[0].collectedAt, r.evidence[0].check)] }))) : p('No deliverables are needed.', 'note')] });
+  if (prop) S.push(...proposalSections(prop, { p, list, table, callout }));
   else {
     S.push({ id: 'packages', title: 'Service package options', blocks: [table(['Package', 'What is included', 'Price'], [
       ['Starter fix (one-off)', (rec.services.slice(0, 2).map((s) => s.service).join('; ')) || 'The first fixes from the report', '[set by you]'],
@@ -327,9 +333,9 @@ function proposalReport(report, ctx, opts) {
     ], 'Prices are left blank on purpose. Add yours in the Sales Proposal tab, then download again.')] });
     S.push({ id: 'roi', title: 'Illustrative return on investment', blocks: [callout('No scenario has been entered. Add your client’s visitors, conversion rate, closing rate and sale value in the Sales Proposal tab to see an illustration. Anything shown there is hypothetical, from numbers you type, and is not a promise.', 'note')] });
   }
-  S.push({ id: 'timeline', title: 'Implementation timeline', blocks: [table(['When', 'What happens'], [['Days 1 to 30', rec.plan90.days1to30.slice(0, 4).map((t) => t.task).join(' · ') || 'Re-audit.'], ['Days 31 to 60', rec.plan90.days31to60.slice(0, 4).map((t) => t.task).join(' · ') || '–'], ['Days 61 to 90', rec.plan90.days61to90.slice(0, 4).map((t) => t.task).join(' · ') || '–']]), p('The full task list is in the 90-Day Marketing Action Plan.', 'note')] });
+  S.push({ id: 'timeline', title: 'Implementation timeline', blocks: [prop && prop.timeline.length ? table(['When', 'What happens'], prop.timeline.map((r) => [r.when || '–', r.what || '–'])) : table(['When', 'What happens'], [['Days 1 to 30', rec.plan90.days1to30.slice(0, 4).map((t) => t.task).join(' · ') || 'Re-audit.'], ['Days 31 to 60', rec.plan90.days31to60.slice(0, 4).map((t) => t.task).join(' · ') || '–'], ['Days 61 to 90', rec.plan90.days61to90.slice(0, 4).map((t) => t.task).join(' · ') || '–']]), p('The full task list is in the 90-Day Marketing Action Plan.', 'note')] });
   const ag = ctx.agency || {};
-  S.push({ id: 'next', title: 'Next steps', blocks: [list([{ text: 'Review the findings and the plan together.', kind: 'recommendation' }, { text: 'Choose a package and agree the start date.', kind: 'recommendation' }, { text: 'Agree who in the business approves changes.', kind: 'recommendation' }], true), callout(ag.contact ? `Ready to start? ${ag.contact}` : 'Ready to start? Reply to this proposal to book a walkthrough.', 'note')] });
+  S.push({ id: 'next', title: 'Next steps', blocks: [list([{ text: 'Review the findings and the plan together.', kind: 'recommendation' }, { text: 'Choose a package and agree the start date.', kind: 'recommendation' }, { text: 'Agree who in the business approves changes.', kind: 'recommendation' }], true), callout(ag.contact ? `Ready to start? ${ag.contact}` : 'Ready to start? Reply to this proposal to book a walkthrough.', 'note'), ...(prop && prop.notes ? [p(prop.notes, 'note')] : [])] });
   return { S, R };
 }
 

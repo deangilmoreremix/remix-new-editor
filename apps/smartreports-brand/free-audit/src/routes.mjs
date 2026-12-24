@@ -24,6 +24,11 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, unl
 import { join } from 'node:path';
 import { runAudit, normalizeUrl, cleanHint } from './audit.mjs';
 import { profileCoverage } from './profile/build.mjs';
+import { cleanAgency } from './reports/model.mjs';
+import { suggestedServices } from './proposal/catalog.mjs';
+import { cleanProposal, defaultProposal, packageTotals, resolveProposal } from './proposal/proposal.mjs';
+import { CURRENCIES, ROI_FIELDS, calcRoi, roiRows } from './proposal/roi.mjs';
+import { salesContent, salesText } from './proposal/sales.mjs';
 import { BROWSER_AUDIT_LIMIT_MS } from './browser/client.mjs';
 import { compareShots } from './compare.mjs';
 import { docxBuffer } from './export/docx.mjs';
@@ -284,6 +289,29 @@ export function createJobStore({
         return model ? await renderReports(model, which, format, images) : null;
       } finally { exporting--; }
     },
+    /** The proposal for one finished audit: what the person saved (or the audit's own suggestions), what it adds up to, the return illustration and the sales words. */
+    proposalView(sub, id, agency) {
+      const j = this.get(sub, id);
+      if (!j || j.status !== 'done' || !j.report) return null;
+      const proposal = resolveProposal(j.report, j.proposal);
+      const calc = calcRoi(proposal.roi);
+      return { saved: Boolean(j.proposal), proposal, defaults: defaultProposal(j.report), totals: packageTotals(proposal).map(({ services, ...t }) => ({ ...t, services: services.map((x) => x.id) })), roi: { ...calc, rows: roiRows(calc) }, roiFields: ROI_FIELDS, currencies: CURRENCIES,
+        suggested: suggestedServices(j.report).map((x) => x.id), sales: salesContent(j.report, { proposal, agency: cleanAgency(agency) }) };
+    },
+    /** Saves what the person typed (cleaned) and returns the new view. Only the owner of a finished audit can. */
+    proposalSave(sub, id, body, agency) {
+      const j = this.get(sub, id);
+      if (!j || j.status !== 'done' || !j.report) return null;
+      j.proposal = cleanProposal(body);
+      persist(j);
+      return this.proposalView(sub, id, agency);
+    },
+    salesFile(sub, id, agency) {
+      const j = this.get(sub, id);
+      if (!j || j.status !== 'done' || !j.report) return null;
+      const text = salesText(salesContent(j.report, { proposal: resolveProposal(j.report, j.proposal), agency: cleanAgency(agency) }));
+      return text ? { buf: Buffer.from(text, 'utf8'), type: 'text/plain; charset=utf-8', name: `smartreports-${String(j.report.host || 'site').replace(/[^a-z0-9.-]/gi, '-').slice(0, 60)}-sales-content.txt` } : null;
+    },
     reportList(sub, id) {
       const j = this.get(sub, id);
       if (!j || j.status !== 'done' || !j.report) return null;
@@ -397,6 +425,27 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, m
       if (pf && req.method === 'GET') {
         const j = jobs.get(session.sub, pf[1]);
         return j && j.status === 'done' && j.report && j.report.profile ? json(res, 200, { profile: j.report.profile, coverage: profileCoverage(j.report.profile) }) : json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
+      }
+      const pp = /^\/api\/jobs\/([a-f0-9]{32})\/proposal$/.exec(rest);
+      if (pp && (req.method === 'GET' || req.method === 'POST')) {
+        const q = new URL(req.url, 'http://gateway').searchParams;
+        let out;
+        if (req.method === 'GET') out = jobs.proposalView(session.sub, pp[1], { name: q.get('agency'), contact: q.get('contact') });
+        else {
+          let body;
+          try { body = JSON.parse(await readBody(req, 65536)); } catch (e) { if (e instanceof Refusal) throw e; throw new Refusal(400, 'BAD_REQUEST', 'Send the proposal as JSON.'); }
+          if (!body || typeof body !== 'object') throw new Refusal(400, 'BAD_REQUEST', 'Send the proposal as JSON.');
+          out = jobs.proposalSave(session.sub, pp[1], body.proposal, body.agency);
+        }
+        return out ? json(res, 200, out) : json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
+      }
+      const sl = /^\/api\/jobs\/([a-f0-9]{32})\/sales\.txt$/.exec(rest);
+      if (sl && req.method === 'GET') {
+        const q = new URL(req.url, 'http://gateway').searchParams;
+        const f = jobs.salesFile(session.sub, sl[1], { name: q.get('agency'), contact: q.get('contact') });
+        if (!f) return json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
+        res.writeHead(200, { ...common, 'Content-Type': f.type, 'Content-Disposition': `attachment; filename="${f.name}"`, 'Cache-Control': 'no-store', 'Content-Length': f.buf.length });
+        return res.end(f.buf);
       }
       if (/^\/api\/jobs\/[a-f0-9]{32}\/reports$/.test(rest) && req.method === 'GET') {
         const out = jobs.reportList(session.sub, rest.split('/')[3]);

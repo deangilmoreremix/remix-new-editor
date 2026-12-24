@@ -35,7 +35,8 @@
     "Business profile review: every collected field with its source, collection time and availability, before any report is made",
     "Competitor comparison: light audits of up to three nearby competitors on ten measures, with unmeasured data left out rather than scored zero",
     "Evidence-backed recommendations with impact, effort, priority and service, and a 90-day plan; model text is checked against the audit before it is shown",
-    "Six client-ready reports (audit, competitors, website and conversion, opportunities, 90-day plan, proposal) as web page, Word, PowerPoint and Excel, with your branding and numbered sources"
+    "Six client-ready reports (audit, competitors, website and conversion, opportunities, 90-day plan, proposal) as web page, Word, PowerPoint and Excel, with your branding and numbered sources",
+    "Editable sales proposal with your own prices, Good-Better-Best packages, a hypothetical return illustration and sales scripts and emails made from the audit"
   ],
   "featureExplanations": [
     {
@@ -101,6 +102,10 @@
     {
       "feature": "Six reports and downloads",
       "explanation": "Every finished audit has a Reports and downloads card with six reports built from the one audit, so they always agree: the Comprehensive Business Audit, the Competitor Intelligence Report, the Website and Conversion Audit, the Marketing Opportunity Report, the 90-Day Marketing Action Plan and the Personalized Sales Proposal. Each opens as a web page (press Print / save as PDF for a PDF) and downloads as Word, PowerPoint and Excel, or all six come together as one package. Type your agency name, contact line, tagline and an accent colour once and they go on every cover; they stay in your browser. Without an accent the business's own colours from its site are used. Each statement is marked Verified (seen on the public site, with a numbered source and the day it was read), Recommendation (a suggestion) or Hypothetical (an illustration from numbers a person typed). Anything that could not be checked says so; it is never scored zero or guessed. The competitor report compares only what both sides could measure, and says plainly when no nearby competitor with a website was found. Charts are drawn in the files themselves."
+    },
+    {
+      "feature": "Sales proposal and return illustration",
+      "explanation": "Every finished audit has a Sales proposal card. It starts from the services the audit recommended (each traces back to a measured problem) and every part is editable: rename a service, change what it covers and its deliverables, mark it one-time or monthly, type your own price, add custom services, and set the three package options Good, Better and Best, the implementation timeline, the client's name and your own notes. Prices start empty on purpose, and a package with an unpriced service says so rather than counting it as zero. Add the numbers for a return illustration (monthly visitors, current and target conversion rate, closing rate, average transaction value, gross margin and the marketing investment) and it shows additional leads and sales, hypothetical monthly and yearly revenue, gross contribution, break-even and illustrative return, with every assumption listed and each result labelled Hypothetical. Nothing is filled in for you. Save, and the proposal goes into Report 6 in Word, PowerPoint, Excel and the web page. The same card gives you sales words made only from the audit's findings and your services: discovery call questions, a short pitch, an audit presentation script, objection handling, an outreach email, a follow-up email and a video script, each with a Copy button, and one text download. It never invents statistics, customer names or promised results."
     }
   ],
   "howToUse": "1. Open SmartReports at #/smartreports (you must be signed in with SmartVideo full access). 2. Choose New audit, type the business name and, if you know them, the city and state, then start the audit. 3. Open the finished report from Audits. 4. Download it as PDF, DOCX, PPTX or XLSX.",

@@ -365,7 +365,7 @@
         "name": "SmartReports",
         "route": "smartreports",
         "shortDescription": "Audit a local business and export the report.",
-        "features": 16,
+        "features": 17,
         "thumbnail": "/guides/smartreports/overview.webp"
       },
       {
