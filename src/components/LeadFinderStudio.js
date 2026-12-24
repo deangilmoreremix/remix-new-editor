@@ -13,6 +13,8 @@ import { mountStudioChrome } from '../lib/studioChrome.js';
 import { createStudioHeader, demoteBannerHeading } from '../lib/thumbnails.js';
 import { installPersonalizationApiAuth } from '../features/personalization/lib/apiAuth.ts';
 import { openLeadPractice } from '../lib/smartsalesLinks.js';
+import { smartreportsAuditHref } from '../lib/smartreports/handoff.ts';
+import { goTo } from '../lib/routeUrl.js';
 
 const STAGES = ['New', 'Qualified', 'Shortlisted', 'Demo Created', 'Contacted', 'Responded', 'Converted', 'Not Interested'];
 
@@ -70,6 +72,16 @@ function renderLeadRow(lead) {
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
     links.appendChild(a);
+    // Audit website: SmartReports opens with this business in its new-audit form. It only fills the form; nothing is run until the person presses Run.
+    const auditHref = smartreportsAuditHref({ website, name: business.name, place: [business.city, business.region].filter(Boolean).join(', ') || lead.location });
+    if (auditHref) {
+      const audit = el('button', 'text-primary hover:underline font-bold', 'Audit website');
+      audit.type = 'button';
+      audit.setAttribute('data-audit-website', '');
+      audit.title = 'Open SmartReports with this business filled in. Nothing runs until you press Run.';
+      audit.addEventListener('click', (e) => { e.stopPropagation(); goTo('smartreports', Object.fromEntries(new URL(auditHref, 'https://x.invalid').searchParams)); });
+      links.appendChild(audit);
+    }
   }
   if (business.phone) links.appendChild(el('span', 'text-white/70', business.phone));
   if (links.childNodes.length) contactCol.appendChild(links);

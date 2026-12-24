@@ -36,7 +36,8 @@
     "Competitor comparison: light audits of up to three nearby competitors on ten measures, with unmeasured data left out rather than scored zero",
     "Evidence-backed recommendations with impact, effort, priority and service, and a 90-day plan; model text is checked against the audit before it is shown",
     "Six client-ready reports (audit, competitors, website and conversion, opportunities, 90-day plan, proposal) as web page, Word, PowerPoint and Excel, with your branding and numbered sources",
-    "Editable sales proposal with your own prices, Good-Better-Best packages, a hypothetical return illustration and sales scripts and emails made from the audit"
+    "Editable sales proposal with your own prices, Good-Better-Best packages, a hypothetical return illustration and sales scripts and emails made from the audit",
+    "One-click next steps from an audit: practise the sales pitch in SmartSales AI, open the thumbnail designer with the business filled in (and Video Pages on the go.smartvid.app site), plus an Audit website action in Lead Finder"
   ],
   "featureExplanations": [
     {
@@ -106,6 +107,10 @@
     {
       "feature": "Sales proposal and return illustration",
       "explanation": "Every finished audit has a Sales proposal card. It starts from the services the audit recommended (each traces back to a measured problem) and every part is editable: rename a service, change what it covers and its deliverables, mark it one-time or monthly, type your own price, add custom services, and set the three package options Good, Better and Best, the implementation timeline, the client's name and your own notes. Prices start empty on purpose, and a package with an unpriced service says so rather than counting it as zero. Add the numbers for a return illustration (monthly visitors, current and target conversion rate, closing rate, average transaction value, gross margin and the marketing investment) and it shows additional leads and sales, hypothetical monthly and yearly revenue, gross contribution, break-even and illustrative return, with every assumption listed and each result labelled Hypothetical. Nothing is filled in for you. Save, and the proposal goes into Report 6 in Word, PowerPoint, Excel and the web page. The same card gives you sales words made only from the audit's findings and your services: discovery call questions, a short pitch, an audit presentation script, objection handling, an outreach email, a follow-up email and a video script, each with a Copy button, and one text download. It never invents statistics, customer names or promised results."
+    },
+    {
+      "feature": "Use this audit (next steps)",
+      "explanation": "Every finished free audit has a Use this audit card. Create personalized video opens the video report page in the same service, and Create outreach message jumps to the Sales content section of the proposal. When the site you are on can open them, three more actions appear: Practice sales pitch (opens SmartSales AI with the business facts from the audit, marked as found or assumed), Create personalized thumbnail (opens the thumbnail designer with the business name, colour and offer filled in) and, where available, Create video page (opens Video Pages on Create from website with the address in the box). In the other direction, Lead Finder rows with a website have an Audit website action that opens SmartReports with the business filled into the new-audit form. Nothing is created, published or sent by any of these: each only opens a studio with the business filled in, and the studio keeps its own checks and plan requirements. SmartReports and the site talk only by a small text-only message between the page and its frame, from the service's own address."
     }
   ],
   "howToUse": "1. Open SmartReports at #/smartreports (you must be signed in with SmartVideo full access). 2. Choose New audit, type the business name and, if you know them, the city and state, then start the audit. 3. Open the finished report from Audits. 4. Download it as PDF, DOCX, PPTX or XLSX.",
@@ -174,7 +179,8 @@
     "The voiceover needs your own OpenAI key and is limited to 10 per hour per person; text-to-speech usage is billed by OpenAI to you. The video renders without sound if you leave it off.",
     "Market context only shows the lookups whose key is set on the service, and the Census, FRED and BLS parts cover US businesses only.",
     "The market scan and the free audit's identity, social and security-grade cards use shared free public services (OpenStreetMap, US Census, BLS, Wikidata, GLEIF, GDELT, Bluesky, Mastodon, Mozilla Observatory). They have usage limits, are cached, and are incomplete for small businesses; US demographics and industry figures apply only to US places. SEC filings are included only when the operator has set a contact for the SEC.",
-    "Not built: connecting to Google Search Console, Analytics or YouTube Analytics directly (each needs the client's Google sign-in), Gemini, Groq and OpenRouter as writers, and any data feed from Google Trends, Google Ads Transparency Center or Meta Ad Library (the report only links to them)."
+    "Not built: connecting to Google Search Console, Analytics or YouTube Analytics directly (each needs the client's Google sign-in), Gemini, Groq and OpenRouter as writers, and any data feed from Google Trends, Google Ads Transparency Center or Meta Ad Library (the report only links to them).",
+    "Next-step actions open a studio with text only (business name, address, colours, a few facts and recommendations). No screenshot or video file is passed on, and the audit video is rendered in the browser and not hosted, so Video Pages starts from the business address rather than the video."
   ],
   "limitationDetails": [
     {
@@ -346,7 +352,10 @@
     "apps/smartreports-brand/free-audit/src/video-script.mjs",
     "apps/smartreports-brand/free-audit/video/ReportVideo.jsx",
     "apps/smartreports-brand/free-audit/video/main.jsx",
-    "apps/smartreports-brand/patches/per-person-openai.mjs"
+    "apps/smartreports-brand/patches/per-person-openai.mjs",
+    "src/lib/smartreports/handoff.ts",
+    "apps/smartreports-brand/free-audit/src/handoff.mjs",
+    "apps/smartreports-brand/free-audit/src/ui/handoff.js"
   ],
   "verification": {
     "status": "tested-locally",

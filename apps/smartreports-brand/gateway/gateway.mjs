@@ -79,6 +79,16 @@ export function injectTheme(html, link) {
 }
 
 /** The request handler: gate, then forward to the SmartReports server. */
+/** The landing path after sign-in: /audits, or the free audit with a website (and optionally a name and town) filled in. */
+export function auditTarget(params) {
+  const site = String(params.get('audit') || '');
+  if (!/^https?:\/\/[^\s]{1,2040}$/i.test(site)) return '/audits';
+  const q = new URLSearchParams({ url: site });
+  // eslint-disable-next-line no-control-regex
+  for (const [k, n] of [['name', 80], ['place', 100]]) { const v = String(params.get(k) || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n); if (v) q.set(k, v); }
+  return `/_gate/free-audit?${q}`;
+}
+
 export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', frameAncestors = "'self'", now = Date.now, secureCookies = true, theme = null, freeAudit = null, keys = null, lookup }) {
   const target = new URL(upstream);
   const configured = typeof secret === 'string' && secret.length >= MIN_SECRET_LENGTH;
@@ -107,8 +117,11 @@ export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', fram
       const claims = req.method === 'GET' ? verifyToken(url.searchParams.get('token'), secret, now()) : null;
       if (!claims || used.has(claims.jti) || !remember(claims.jti, claims.exp)) { refuse(req, res, 401, 'TOKEN_REJECTED', frameAncestors); return; }
       const exp = Math.floor(now() / 1000) + SESSION_SECONDS;
+      // A studio can send a person straight to the free audit with the business filled in (?audit=<website>&name=&place=). The address is built here from
+      // checked values only, so this can never be a way to send the browser somewhere else; it only fills the form, the person still presses Audit.
+      const target = auditTarget(url.searchParams);
       res.writeHead(302, {
-        Location: '/audits',
+        Location: target,
         'Cache-Control': 'no-store',
         'Set-Cookie': `${COOKIE}=${signSession({ sub: claims.sub, exp }, secret)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_SECONDS}${secureCookies ? '; Secure' : ''}`,
         'Content-Security-Policy': `frame-ancestors ${frameAncestors}`,

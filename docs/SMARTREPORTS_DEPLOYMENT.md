@@ -95,3 +95,7 @@ The pod also serves a keyless website audit at `/_gate/free-audit` (a "Free site
 npm run test:smartreports-gateway
 npm run verify:smartreports -- <path to a clone of upstream at the pinned commit>
 ```
+
+## Hand-off to the studios on each site (Task 07)
+
+The pod announces nothing by itself: the "Use this audit" buttons that open a studio appear only after the page around the frame answers a `smartreports:hello`. The pod takes the origins it will talk to from `frameAncestors` (the same value as its CSP `frame-ancestors`, for example `'self' https://smartvid.app https://go.smartvid.app`; only https origins, no wildcards, at most 8), so a new site needs no extra setting beyond being listed there. The message is text only and travels between the page and its frame; SmartReports and the host site stay separate programs. **Licence note for counsel:** this message boundary between separately served programs is the lowest-risk way to connect an AGPL-3.0 service to the sites around it, but I am not a lawyer; have it confirmed before relying on it. Video Pages is offered only on go.smartvid.app; smartvid.app does not announce it.

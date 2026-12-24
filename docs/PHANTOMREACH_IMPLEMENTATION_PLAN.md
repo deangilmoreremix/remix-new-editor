@@ -123,12 +123,12 @@ OpenHiggsBolt already ships `app/api/bizintel/site-audit/route.ts`, `src/lib/biz
 | T06 | Editable packages, prices, retainers, Good-Better-Best | **Partial** | Three packages generated, prices left blank, not editable in the UI. |
 | T06 | ROI calculator with margin, investment, break-even | **Partial** | `ui/roi.js` has five inputs; missing margin, investment, break-even, annual. |
 | T06 | Sales content (discovery questions, pitch, scripts, emails, video script) | **Done** | `package/content.mjs`. |
-| T07 | Lead Finder → audit | **Missing** | Existing lead routes at `app/api/personalization/leads/*`. |
-| T07 | Personalization modal, image/thumbnail designers | **Missing link** | Profile export needed. |
+| T07 | Lead Finder → audit | **Done** | Audit website link in both repos' Lead Finder; fills the new-audit form only (section 14). |
+| T07 | Personalization modal, image/thumbnail designers | **Partly** | Thumbnail designer: done in both. Personalization modal and image designer: not offered (they need a hosted source picture or video). |
 | T07 | Remotion audit video | **Done** | `ui/video/*`, web renderer, in the browser. |
-| T07 | Smart Speech narration | **Missing link** | Remix has `src/cinegen/lib/occ/smart-speech.ts`. |
-| T07 | Video Pages (Puck) | **Missing link** | Puck exists in both repos. |
-| T07 | Video Outreach, SmartSales | **Missing link** | |
+| T07 | Smart Speech narration | **Not offered** | Lives inside the Personalization modal; nothing to hand over without hosted media. |
+| T07 | Video Pages (Puck) | **Partly** | OpenHiggsBolt opens Create from website with the address in the box. Remix: not offered (its picker has no such start). |
+| T07 | Video Outreach, SmartSales | **Partly** | SmartSales: done in both. Video Outreach: not offered (saving a client profile is intricate and nothing here may send). |
 
 ## 5. Reusable sources, by task
 
@@ -172,7 +172,7 @@ Principle: add **one data model and one report layer** on top of the existing pi
 | 04 Free AI recommendations | **Done (rules, local model and own key; browser models deferred)** | free-audit suite 381/381 (new `test/recommend.test.mjs`, 19 tests), gateway and theme checks, Chromium run through the real gateway with a stand-in local model: Recommendations card, evidence, written reasons, 90-day plan, 0 px mobile overflow. Details in section 11. | this commit |
 | 05 Six reports | **Done (local, fixtures)** | free-audit suite 402/402 (new `test/reports.test.mjs`, 21 tests), gateway and theme checks, every format re-read with its own library and converted by LibreOffice (Word 21 pages, PowerPoint 90 slides, Excel opens), the web page printed to PDF and checked on a phone-width screen, and a Chromium run through the real gateway that downloaded all 28 files and viewed and printed one. Details in section 12. | this commit |
 | 06 Proposals and ROI | **Done (local, fixtures)** | free-audit suite 428/428 (new `test/proposal.test.mjs`, 26 tests), gateway and theme checks, and a Chromium run through the real gateway: edit services and prices, add a custom service, fill in the seven return numbers, save, see the labelled hypothetical results and package totals, open Report 6 as a web page, Word, PowerPoint and Excel with the edits, download the sales text and use a Copy button. Details in section 13. | this commit |
-| 07 SmartVideo integration and final test | Not started | | |
+| 07 SmartVideo integration and final test | **Done (local, fixtures; thin links only)** | free-audit suite 442/442 (new `test/handoff.test.mjs`, 14 tests), gateway 23/23, theme check; OpenHiggsBolt vitest (new host-listener, handoff, Video Pages prefill and Audit-website tests; 1557 related tests pass), `tsc` only the 2 old errors; remix lint and build, new host tests; Chromium through the real gateway with the real OpenHiggsBolt and remix host components in a cross-origin frame. See section 14. | this commit |
 
 ## 9. Task 02 record
 
@@ -298,3 +298,47 @@ Principle: add **one data model and one report layer** on top of the existing pi
 - One proposal per audit; there are no saved templates across audits.
 - The sales text is a starting draft. It is not reviewed by a model; a person should read it before sending.
 - Everything ran on fixtures. Real OpenAI, live public sources and the usual deployment steps are untested.
+
+## 14. Task 07 record
+
+**Existing functionality reused:** the SmartSales briefing slot and deep link (`src/lib/smartsales/briefing.ts`, `smartsalesLinks.js`, SmartSales' own plan check), the thumbnail designer's `personalization` input, the Video Pages picker's Create from website flow, Lead Finder's existing rows, the `smartreports:reauth` frame-message pattern, the gateway's sign-in exchange, the saved proposal and recommendations from Tasks 04 and 06, and the audit video already rendered in the browser. Nothing in the studios was rebuilt, and no second audit engine, renderer, database table or deployment was added.
+
+**New functionality:**
+- **Pod** (`free-audit/src/handoff.mjs`, `ui/handoff.js`, `routes.mjs`, `ui/app.js`, `gateway.mjs`): `GET /api/jobs/<id>/handoff` (owner only) returns a text-only record: business name and https address, up to 12 sourced facts, up to 4 brand colours, an https logo address, services, offers, calls to action, the top five recommendations with one piece of evidence each, and saved proposal packages (price null when unpriced). A "Use this audit" card shows Create personalized video (the in-service video report page) and Create outreach message (jumps to Sales content) always, and Practice sales pitch, Create personalized thumbnail and Create video page only when the host announced them. The frame posts `smartreports:hello` to each https origin in `frameAncestors` (never `'*'`); a host answers `smartreports:host` with its actions; a click posts `smartreports:handoff` to that origin only. `?audit=&name=&place=` on the sign-in address makes the gateway land on `/_gate/free-audit?url=…` with the form filled in (nothing starts).
+- **Host module** (`src/lib/smartreports/handoff.ts`, identical in both repos): validates source window, origin, type, version, size (24,000 characters) and every field (caps, control characters stripped, unknown keys dropped, https only, prototype keys ignored), maps a handoff to a SmartSales briefing (found facts `discovered`, recommendations `assumed`) and to thumbnail personalization, and holds a one-use session slot.
+- **OpenHiggsBolt host:** listener in `SmartReports.jsx` (hello reply to the frame origin, ten handoffs a minute, a notice line); Practice sales pitch goes through SmartSales AI's own entitlement check; Create personalized thumbnail fills the one-use slot and asks the shell to open Thumbnail Studio; Create video page opens Video Pages on Create from website with the address in the box (nothing is read until Read my website is pressed); Lead Finder's guided step gets an Audit website link.
+- **Remix host:** the same listener in `SmartReportsPage.js`; it offers Practice sales pitch (briefing saved, SmartSales opens and asks for its own plan) and Create personalized thumbnail (designer opens with the business as its personalization), not Video Pages (see limits); Lead Finder rows with a website get an Audit website button.
+- Ported separately into each repo; `smartsalesLinks.js` and `smartsalesContext.ts` differ between the repos and were edited in place, not copied.
+
+**APIs and libraries:** none new. No credentials. The message between the frame and the host is the only channel; no server-to-server call was added.
+
+**Changed files:** pod (both repos, identical): `free-audit/src/{handoff.mjs,routes.mjs}`, `src/ui/{handoff.js,app.js,index.html}`, `gateway/{gateway.mjs,gateway.test.mjs}`, `free-audit/test/handoff.test.mjs`, brand README. OpenHiggsBolt: `src/lib/smartreports/handoff.ts`, `src/apps/smartreports/SmartReports.jsx`, `src/apps/video-pages/{LandingPagePicker.tsx,LandingPagePickerModal.tsx}`, `src/apps/thumbnail-studio/ThumbnailStudio.tsx`, `src/shared/personalization/guided/{SmartReportsAuditAction.tsx,StepFindBusiness.tsx}`, `src/lib/smartsales/briefing.ts`, `src/lib/smartsalesLinks.js`, tests under `tests/smartreports/` and beside the components, `docs/features/studio/smart-reports.md`. Remix: `src/lib/smartreports/handoff.ts`, `src/components/{SmartReportsPage.js,LeadFinderStudio.js}`, `src/lib/smartsales/briefing.ts`, `src/lib/smartsalesLinks.js`, tests, `src/data/askKb/smartreports.json` and the generated catalogs, `docs/SMARTREPORTS_DEPLOYMENT.md`.
+
+**Licensing:** no upstream source was copied into either host. SmartReports and the sites stay separate programs that exchange one text-only message across an iframe, which is the lowest-risk design for an AGPL-3.0 service next to proprietary sites. This needs confirmation by counsel; it is not legal advice. Remotion needs your company licence key (`REMOTION_LICENSE_KEY`); the video stays inside SmartReports.
+
+**The 13-step acceptance test** (everything ran against local fixtures; no live services):
+
+| # | Step | Result |
+|---|---|---|
+| 1 | Enter a business website | **Verified** in Chromium through the gateway, including a prefilled form from a Lead Finder link. |
+| 2 | Discover and review business information | **Verified** (Business profile card, 27 rows with source, time and availability). |
+| 3 | Discover competitors | **Verified on fixtures** (OpenStreetMap stand-in); live coverage varies by area. |
+| 4 | Website and marketing analysis | **Verified on fixtures** (crawl, browser, Lighthouse, DNS, TLS stand-ins). |
+| 5 | Review verified weaknesses | **Verified** (findings carry source and time). |
+| 6 | Review recommended services | **Verified** (rule-based, evidence behind each). |
+| 7 | Generate the six reports | **Verified** (Task 05: each file re-read with its own library and converted). |
+| 8 | Personalized sales proposal | **Verified** (Task 06). |
+| 9 | Customize pricing and ROI | **Verified** in Chromium (Task 06). |
+| 10 | Personalized audit video with existing video creation | **Partly:** the MP4 renders in the browser with Remotion (verified earlier in Chromium). It is not passed to another studio, because nothing hosts it. Your Remotion licence key is untested. |
+| 11 | Interactive Video Page | **Partly:** OpenHiggsBolt opens Video Pages with the address ready (host message reached in Chromium; the picker prefill verified in a component test). No page is built or saved automatically. Remix does not offer it. |
+| 12 | Personalized outreach message | **Verified inside the service** (Sales content: outreach and follow-up emails, scripts). Not handed to Video Outreach. |
+| 13 | SmartSales practice scenario | **Verified up to the handoff:** the briefing is saved and SmartSales AI is opened for the business in both hosts (Chromium with the real host components); SmartSales' own page was not run with it. |
+
+The core workflow (steps 1 to 9, and the video) needs no API key, account or paid AI. The optional OpenAI summary and voiceover use each person's own key.
+
+**Known limitations:**
+- No screenshot or video file travels to another studio: the pod's files are behind sign-in and nothing hosts the MP4. Video Pages starts from the business address and the person builds the page from there.
+- Not offered, on purpose: the Personalization modal and image designer (they need a hosted source picture or video), Smart Speech (it lives inside that modal), Video Outreach (saving a client profile is intricate, and nothing here may send), and Video Pages in the remix repo (its picker has no Create from website start; building one would rebuild a studio).
+- A Video Pages "Create video page" button shows only on the OpenHiggsBolt site; smartvid.app does not announce it.
+- Each action is entitled by the studio it opens; a person without that plan sees that studio's own prompt.
+- Everything ran on fixtures; the real host pages were exercised with a stand-in for the Clerk and entitlement layer. Docker, Beam, the Netlify proxy and a real Clerk sign-in are untested.

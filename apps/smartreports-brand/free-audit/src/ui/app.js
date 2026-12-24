@@ -535,6 +535,32 @@
   }
   // The sales proposal: services, packages, timeline and the return illustration, all editable and saved with the audit, and the sales words made from the findings.
   // Prices and every figure in the illustration are only what the person types; the audit never suggests one. The result is shown as hypothetical.
+  // Direct actions: the two that live in this service (the video report, the outreach words in the proposal) are always offered; the ones that open another
+  // SmartVideo studio appear only when the window that framed this page says it supports them. Nothing is sent until a button is pressed, and nothing is
+  // created, published or sent by it: the studio opens with the business filled in and the person decides what happens next.
+  function nextStepsCard(id) {
+    var HOST = [['thumbnail', 'Create personalized thumbnail', 'Opens the thumbnail designer with this business filled in.'], ['video-page', 'Create video page', 'Opens Video Pages with this website ready to read.'], ['practice', 'Practice sales pitch', 'Opens SmartSales AI with what this audit found.']];
+    var note = h('span', { class: 'muted small', role: 'status' });
+    var row = h('div', { class: 'row' });
+    function draw() {
+      row.textContent = '';
+      row.appendChild(h('a', { class: 'btn ghost', href: '/_gate/free-audit/video?id=' + id }, 'Create personalized video'));
+      row.appendChild(h('button', { class: 'btn ghost', type: 'button', onclick: function () { var el = document.getElementById('sr-sales'); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.focus({ preventScroll: true }); } else note.textContent = 'The proposal is still loading.'; } }, 'Create outreach message'));
+      var have = window.SRHandoff ? window.SRHandoff.supported() : [];
+      HOST.forEach(function (x) {
+        if (have.indexOf(x[0]) < 0) return;
+        row.appendChild(h('button', { class: 'btn ghost', type: 'button', title: x[2], onclick: function () {
+          note.textContent = 'Opening…';
+          call('GET', API + '/' + id + '/handoff').then(function (payload) { note.textContent = window.SRHandoff.send(x[0], payload) ? '' : 'That studio is not available here.'; }).catch(function (e) { note.textContent = e.message; });
+        } }, x[1]));
+      });
+    }
+    draw();
+    window.addEventListener('sr-host-actions', draw);
+    if (window.SRHandoff) window.SRHandoff.hello();
+    return h('div', { class: 'card noprint' }, h('h3', null, 'Use this audit'), h('p', { class: 'muted small' }, 'Nothing is created, published or sent by these buttons. Each one opens the studio with this business filled in, and you decide what happens next.'), row, note);
+  }
+
   function proposalCard(id) {
     var body = h('div', { class: 'pro-body' }, h('p', { class: 'muted' }, 'Loading…'));
     var state = null; var view = null; var dirty = false; var status = h('span', { class: 'muted small', role: 'status' });
@@ -666,7 +692,7 @@
         h('h4', null, 'Return on investment illustration'), roiBlock(),
         h('h4', null, 'Notes and terms'), label('Shown at the end of the proposal (optional)', area(state.notes, function (v) { state.notes = v; }, 3), 'wide'),
         h('div', { class: 'row' }, save, reset, status),
-        h('h4', null, 'Sales content'), salesBlock()));
+        h('h4', { id: 'sr-sales', tabindex: '-1' }, 'Sales content'), salesBlock()));
       if (dirty) status.textContent = 'You have unsaved changes. Save to update the totals, the illustration and your downloads.';
     }
     call('GET', API + '/' + id + '/proposal' + '?agency=' + encodeURIComponent(agency().name) + '&contact=' + encodeURIComponent(agency().contact)).then(function (out) { adopt(out); draw(); },
@@ -731,6 +757,7 @@
       profileCard(r),
       summaryCard(r),
       recommendationsCard(r),
+      nextStepsCard(id),
       reportsCard(id),
       proposalCard(id),
       top.length ? h('div', { class: 'card' }, h('h3', null, 'Fix these first'),
@@ -840,7 +867,13 @@
     h('p', { class: 'muted small' }, 'Only the website is needed. A business name, industry, area and radius help find nearby competitors on OpenStreetMap, which has no coverage in some areas.'), status);
 
   // The market scan links here with ?url=<address>; it only fills the box, the person still presses Audit.
-  try { var pre = new URLSearchParams(location.search).get('url'); if (pre && /^https?:\/\//i.test(pre) && pre.length <= 2048) input.value = pre; } catch (e) { /* ignore */ }
+  // A studio (Lead Finder, the market scan) can also send a business name and town; they only fill the boxes.
+  try {
+    var qp = new URLSearchParams(location.search); var pre = qp.get('url');
+    if (pre && /^https?:\/\//i.test(pre) && pre.length <= 2048) input.value = pre;
+    var preName = (qp.get('name') || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 80); if (preName) nameIn.value = preName;
+    var prePlace = (qp.get('place') || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 100); if (prePlace) placeIn.value = prePlace;
+  } catch (e) { /* ignore */ }
   app.appendChild(form); app.appendChild(out); app.appendChild(history);
   loadHistory();
   if (/^#[a-f0-9]{32}$/.test(location.hash)) open(location.hash.slice(1));

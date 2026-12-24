@@ -9,6 +9,7 @@
 //   GET    /_gate/free-audit/api/jobs/<id>/profile       the normalised business profile (each field: value, source, collection time, availability)
 //   GET    /_gate/free-audit/api/jobs/<id>/reports       the six reports of one of your audits (titles and formats)
 //   GET    /_gate/free-audit/api/jobs/<id>/reports/<audit|competitors|website|opportunities|plan|proposal|all>.<html|docx|pptx|xlsx>[?agency=&contact=&tagline=&accent=&view=1]
+//   GET    /_gate/free-audit/api/jobs/<id>/handoff       the small text-only record another SmartVideo studio may start from (built on the pod, owner only)
 //   GET    /_gate/free-audit/api/jobs/<id>/package       the marketing package of one of your audits as JSON (plans, SWOT, posts, emails, scripts, proposal)
 //   GET    /_gate/free-audit/api/jobs/<id>/package.zip   the same as files: Word proposal, CSV calendars, emails, picture cards, brand kit, QR code, audit page
 //   GET    /_gate/free-audit/video?id=<id>   the video report maker (renders in the person's own browser with Remotion's web renderer)
@@ -25,6 +26,7 @@ import { join } from 'node:path';
 import { runAudit, normalizeUrl, cleanHint } from './audit.mjs';
 import { profileCoverage } from './profile/build.mjs';
 import { cleanAgency } from './reports/model.mjs';
+import { buildHandoff, hostOriginsFrom } from './handoff.mjs';
 import { suggestedServices } from './proposal/catalog.mjs';
 import { cleanProposal, defaultProposal, packageTotals, resolveProposal } from './proposal/proposal.mjs';
 import { CURRENCIES, ROI_FIELDS, calcRoi, roiRows } from './proposal/roi.mjs';
@@ -62,6 +64,7 @@ const ASSETS = {
   '/nav.js': ['nav.js', 'text/javascript; charset=utf-8'],
   '/roi.js': ['roi.js', 'text/javascript; charset=utf-8'],
   '/gsc.js': ['gsc.js', 'text/javascript; charset=utf-8'],
+  '/handoff.js': ['handoff.js', 'text/javascript; charset=utf-8'],
   '/market.js': ['market.js', 'text/javascript; charset=utf-8'],
 };
 
@@ -306,6 +309,12 @@ export function createJobStore({
       persist(j);
       return this.proposalView(sub, id, agency);
     },
+    /** The small text-only record another SmartVideo studio may start from, built from the saved audit (and the proposal if the person saved one). Only the owner can ask. */
+    handoffView(sub, id) {
+      const j = this.get(sub, id);
+      if (!j || j.status !== 'done' || !j.report) return null;
+      return buildHandoff(j.report, j.proposal || null, { reportId: id, now: () => new Date(now()).toISOString() });
+    },
     salesFile(sub, id, agency) {
       const j = this.get(sub, id);
       if (!j || j.status !== 'done' || !j.report) return null;
@@ -358,7 +367,9 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, m
   const license = /^(free-license|[A-Za-z0-9_-]{8,200})$/.test(String(remotionLicense)) ? String(remotionLicense) : 'free-license';
   const voiceUse = new Map(); // owner -> start times of voiceovers, so one person cannot run up a large bill on their own key by accident
   let voicing = 0;
-  const page = readFileSync(new URL('index.html', ASSET_DIR));
+  // The only windows allowed to receive a handoff: the https origins that may frame this page (never '*').
+  const hostOrigins = hostOriginsFrom(frameAncestors);
+  const page = Buffer.from(readFileSync(new URL('index.html', ASSET_DIR), 'utf8').replace('<!--host-origins-->', `<meta name="sr-host-origins" content="${hostOrigins.join(' ')}">`));
   const marketPage = readFileSync(new URL('market.html', ASSET_DIR));
   const common = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
   const pageCsp = `default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors ${frameAncestors}`;
@@ -437,6 +448,11 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, m
           if (!body || typeof body !== 'object') throw new Refusal(400, 'BAD_REQUEST', 'Send the proposal as JSON.');
           out = jobs.proposalSave(session.sub, pp[1], body.proposal, body.agency);
         }
+        return out ? json(res, 200, out) : json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
+      }
+      const hv = /^\/api\/jobs\/([a-f0-9]{32})\/handoff$/.exec(rest);
+      if (hv && req.method === 'GET') {
+        const out = jobs.handoffView(session.sub, hv[1]);
         return out ? json(res, 200, out) : json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
       }
       const sl = /^\/api\/jobs\/([a-f0-9]{32})\/sales\.txt$/.exec(rest);
