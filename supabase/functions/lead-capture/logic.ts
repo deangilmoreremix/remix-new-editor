@@ -433,6 +433,38 @@ export function parseExtraDomains(raw: string | undefined | null): string[] {
   return String(raw ?? "").split(",").map((d) => d.trim().toLowerCase().replace(/^@/, "")).filter((d) => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d));
 }
 
+/** An identical resend by the same visitor within this window is one inquiry, not two (VP-078, ported from OpenHiggsBolt leadStore). */
+export const RESEND_WINDOW_MS = 10 * 60_000;
+/** Answers that change on every press of Send (a timestamp), so they do not make a resend look different. */
+const VOLATILE_ANSWERS = new Set(["ACKNOWLEDGED AT"]);
+const comparable = (d: Record<string, unknown>): Record<string, string> =>
+  Object.fromEntries(Object.entries(d ?? {}).filter(([k]) => !VOLATILE_ANSWERS.has(k)).map(([k, v]) => [k, String(v ?? "").trim().toLowerCase()]));
+/**
+ * Whether this submission repeats one stored in the last RESEND_WINDOW_MS: the same kind, the same answers (case-insensitive, a timestamp
+ * answer ignored), from the same personal link and browser. A lead with an email is already handled by the email_key unique index, so this
+ * covers the leads that have none (a proposal acknowledgment, a name-only form): a double click or a retry stores one row, not two.
+ * A different answer, a different person (link or browser) or the same one after the window is never a resend. Best effort: no rows -> false.
+ */
+export function isQuickResend(
+  recent: { data?: Record<string, unknown> | null; kind?: string | null; source?: Record<string, unknown> | null; created_at?: string | null }[] | null | undefined,
+  submission: { data: Record<string, string>; kind: string; contactId: string | null; userAgent: string | null },
+  now: number = Date.now(),
+): boolean {
+  const mine = comparable(submission.data);
+  const keys = Object.keys(mine).sort();
+  if (!keys.length) return false;
+  return (recent ?? []).some((r) => {
+    const at = Date.parse(String(r?.created_at ?? ""));
+    if (!Number.isFinite(at) || now - at > RESEND_WINDOW_MS || at > now + 60_000) return false;
+    if ((r.kind || submission.kind) !== submission.kind) return false;
+    const src = (r.source ?? {}) as Record<string, unknown>;
+    if ((src.contactId ?? null) !== submission.contactId || (src.userAgent ?? null) !== submission.userAgent) return false;
+    const theirs = comparable((r.data ?? {}) as Record<string, unknown>);
+    const tk = Object.keys(theirs).sort();
+    return tk.length === keys.length && tk.every((k, i) => k === keys[i] && theirs[k] === mine[k]);
+  });
+}
+
 /** The email lead (first valid email answer) as a case-insensitive key, or "" when the lead gave none. */
 export function emailKeyOf(data: Record<string, string>): string {
   return leadContact(data)?.email.toLowerCase() ?? "";

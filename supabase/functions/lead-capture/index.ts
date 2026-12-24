@@ -30,7 +30,7 @@ import {
   isForwardableWebhook, isPrivateAddress, sanitizeData, looksAutomated, emailProblem, pageEmailProblem, verifyTurnstile, parseExtraDomains, emailKeyOf, emailDomain, domainAcceptsMail, isGuestOwner, needsHumanCheck, insertLeadRow, type DnsResolver, declaredEmailKeys, chatPreset, chatBody, leadAlertText, autoReplySettings, buildAutoReply, autoReplyReplyTo, sanitizeSource, attributionOf, savedWebhooks, savedNotifyEmails, uniqueEmails, isValidEmail, buildLeadEmail,
   isCallClip, leadConfigFor, hashKey, MAX_WEBHOOKS, MAX_ATTEMPTS, hostOf, deriveSigningSecret,
   savedEsp, leadContact, espRequests, espCheckRequest, encryptSecret, decryptSecret, ESP_PROVIDERS, deliverWebhook, keyResolver, type Delivery, type DeliverDeps, type HttpCall, type Json,
-  pageTakesLeads,
+  pageTakesLeads, isQuickResend, RESEND_WINDOW_MS,
 } from "./logic.ts";
 export { isForwardableWebhook, savedWebhooks, isCallClip, leadConfigFor };
 
@@ -369,6 +369,15 @@ Deno.serve(async (req: Request) => {
     const attribution = attributionOf(sanitizeSource(body.source));
     let insertError: { code?: string } | null = null;
     if (!deliverOnly) {
+      // An identical resend (double click, retry after a timeout) by the same visitor within 10 minutes is stored once. An email lead is also
+      // protected by the email_key index below; this covers leads with no email. A failed lookup never loses a lead.
+      try {
+        const since = new Date(Date.now() - RESEND_WINDOW_MS).toISOString();
+        const { data: recent, error: recentError } = await admin.from("video_leads").select("data, kind, source, created_at").eq("project_id", pageId).gte("created_at", since).order("created_at", { ascending: false }).limit(25);
+        if (!recentError && isQuickResend(recent, { data: leadData, kind: pageKind, contactId, userAgent: typeof src.userAgent === "string" ? src.userAgent.slice(0, 512) : null })) {
+          return json(req, { ok: true, stored: true, duplicate: true });
+        }
+      } catch { /* best effort */ }
       // The same repeat-sign-up rule as the published-video path: the same email on the same page is stored (and delivered) once.
       const r = await insertLeadRow((row) => admin.from("video_leads").insert(row), {
         clerk_user_id: pageRow.clerk_user_id,

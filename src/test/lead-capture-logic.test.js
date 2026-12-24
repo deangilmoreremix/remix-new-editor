@@ -5,7 +5,7 @@ import {
   isValidEmail, savedNotifyEmail, savedNotifyEmails, uniqueEmails, buildLeadEmail,
   isRetryable, backoffMs, hostOf, deriveSigningSecret, signWebhook, MAX_ATTEMPTS,
   savedEsp, leadContact, keyResolver, espRequests, espCheckRequest, encryptSecret, decryptSecret,
-  sanitizeSource, attributionOf, looksAutomated, MIN_FILL_MS, isDisposableEmail, emailProblem, pageEmailProblem, pageTakesLeads, chatPreset, chatBody, leadAlertText, autoReplySettings, buildAutoReply, AUTO_REPLY_DEFAULT_SUBJECT, declaredEmailKeys, autoReplyReplyTo,
+  sanitizeSource, attributionOf, looksAutomated, MIN_FILL_MS, isDisposableEmail, emailProblem, pageEmailProblem, pageTakesLeads, isQuickResend, RESEND_WINDOW_MS, chatPreset, chatBody, leadAlertText, autoReplySettings, buildAutoReply, AUTO_REPLY_DEFAULT_SUBJECT, declaredEmailKeys, autoReplyReplyTo,
 } from '../../supabase/functions/lead-capture/logic.ts';
 
 describe('lead-capture webhook safety', () => {
@@ -463,5 +463,26 @@ describe('pageTakesLeads (found by the browser run: every editable-design page r
   it('an editable-design page keeps its forms in the design, even though its saved config carries form.enabled=false', () => {
     expect(pageTakesLeads({ form: { enabled: false }, editor: { content: [{ type: 'Hero', props: {} }], root: { props: {} } } })).toBe(true);
     expect(pageTakesLeads({ form: { enabled: false }, editor: null })).toBe(false);
+  });
+});
+
+describe('isQuickResend (leadStore dedupe, equivalent for video_leads)', () => {
+  const NOW = Date.parse('2026-12-24T12:00:00Z');
+  const ack = (name, at) => ({ 'ACKNOWLEDGED BY': name, 'ACKNOWLEDGED AT': at, 'PROPOSAL VERSION': '3', 'PROPOSAL TEXT ID': 'abc12345' });
+  const row = (data, ago, over = {}) => ({ data, kind: 'lead-form', created_at: new Date(NOW - ago).toISOString(), source: { contactId: 'c1', userAgent: 'UA' }, ...over });
+  const sub = (data, over = {}) => ({ data, kind: 'lead-form', contactId: 'c1', userAgent: 'UA', ...over });
+  it('a double click on a lead with no email is one inquiry, even though the timestamp answer differs', () => {
+    expect(isQuickResend([row(ack('Maya Chen', '2026-12-24T11:59:00.000Z'), 60_000)], sub(ack('maya chen', '2026-12-24T11:59:59.000Z')), NOW)).toBe(true);
+  });
+  it('is not a resend after the window, for other answers, another link, another browser, another kind, or with nothing stored', () => {
+    const a = ack('Maya Chen', 'x');
+    expect(isQuickResend([row(a, RESEND_WINDOW_MS + 1000)], sub(a), NOW)).toBe(false);
+    expect(isQuickResend([row(a, 1000)], sub(ack('Sam Lee', 'x')), NOW)).toBe(false);
+    expect(isQuickResend([row(a, 1000)], sub(a, { contactId: 'c2' }), NOW)).toBe(false);
+    expect(isQuickResend([row(a, 1000)], sub(a, { userAgent: 'other' }), NOW)).toBe(false);
+    expect(isQuickResend([row(a, 1000, { kind: 'list-builder' })], sub(a), NOW)).toBe(false);
+    expect(isQuickResend([row({ ...a, 'PROPOSAL VERSION': '4' }, 1000)], sub(a), NOW)).toBe(false);   // the text changed: a new acknowledgment
+    expect(isQuickResend([], sub(a), NOW)).toBe(false); expect(isQuickResend(null, sub(a), NOW)).toBe(false);
+    expect(isQuickResend([row(a, 1000)], sub({}), NOW)).toBe(false);
   });
 });
