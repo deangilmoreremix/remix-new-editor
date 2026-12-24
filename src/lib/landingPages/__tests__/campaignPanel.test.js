@@ -24,7 +24,7 @@ function mount(customers, over = {}) {
   const clearContactVariant = over.clearContactVariant || vi.fn(async () => {});
   const root = campaignPanel({
     page: { id: 'PageAAAA01', config: { profileRevision: 0 } }, getContacts: () => contacts, reloadContacts: async () => {}, getClient: async () => ({}),
-    ownerId: 'o1', deps: { loadCustomers: async () => ({ customers }), addContacts, setContactVariant, clearContactVariant, storage, origin: 'https://x.test', download: over.download },
+    ownerId: 'o1', deps: { loadVideos: over.loadVideos || (async () => []), loadCustomers: async () => ({ customers }), addContacts, setContactVariant, clearContactVariant, storage, origin: 'https://x.test', download: over.download },
   });
   document.body.replaceChildren(root);
   return { root, addContacts, setContactVariant, clearContactVariant };
@@ -228,5 +228,39 @@ describe('export', () => {
     box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true }));
     click(button(root, /Export 1 approved link/));
     expect(files[1]).toContain('ann@acme.co');
+  });
+});
+
+describe('per-contact video assignment', () => {
+  const lib = [{ id: 'lib-0', url: 'https://c.test/a.mp4', businessKey: '', label: 'Intro' }, { id: 'lib-1', url: 'http://c.test/insecure.mp4', businessKey: '', label: 'Plain http' }];
+  const sel = (root, name) => root.querySelector(`select[aria-label="Video for ${name}"]`);
+  const pick = (root, name, v) => { const s = sel(root, name); s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); };
+  it('shows no video section when the library has no videos', async () => {
+    contacts = [contact('c1', 'Acme')];
+    const { root } = mount([customer('k1', 'Acme', 'https://img.test/acme.png')]);
+    await root.ready;
+    expect(text(root)).not.toContain('3. Videos'); expect(text(root)).toContain('3. Export approved links');
+  });
+  it('requires a chosen video once one is picked, puts it only on that contact, and saves it in the variant', async () => {
+    contacts = [contact('c1', 'Acme'), contact('c2', 'Zed')];
+    const { root, setContactVariant } = mount([customer('k1', 'Acme', 'https://img.test/acme.png'), customer('k2', 'Zed', 'https://img.test/zed.png')], { loadVideos: async () => lib });
+    await root.ready;
+    expect(text(root)).toContain('3. Videos'); expect(text(root)).toContain('4. Export approved links');
+    expect(text(root)).toMatch(/2 of 2 personal pages are complete/);   // no video chosen yet: not required
+    pick(root, 'Acme', 'lib-0');
+    expect(text(root)).toMatch(/1 of 2 personal pages are complete/);    // Zed now lacks the required video
+    click(button(root, /Approve all ready \(1\)/));
+    click(button(root, /^Save 1 approved page$/));
+    await until(() => setContactVariant.mock.calls.length === 1);
+    expect(setContactVariant.mock.calls[0][1]).toBe('c1'); expect(setContactVariant.mock.calls[0][2].video).toBe('https://c.test/a.mp4');
+  });
+  it('lists a video that is not https as not assigned and does not attach it', async () => {
+    contacts = [contact('c1', 'Acme')];
+    const { root } = mount([customer('k1', 'Acme', 'https://img.test/acme.png')], { loadVideos: async () => lib });
+    await root.ready;
+    pick(root, 'Acme', 'lib-1');
+    const list = root.querySelector('ul[aria-label="Videos not assigned"]');
+    expect(list.textContent).toContain('the video link is not secure (https)');
+    expect(text(root)).toMatch(/0 of 1 personal pages are complete/);
   });
 });

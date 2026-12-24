@@ -6,9 +6,27 @@ import { toContactFields } from '../../lib/landingPages/customerProfile.js';
 import { loadCustomers as defaultLoadCustomers } from '../../lib/landingPages/customerSources.js';
 import { addContacts as defaultAddContacts, setContactVariant as defaultSetVariant, clearContactVariant as defaultClearVariant, personalUrl } from '../../lib/landingPages/client.js';
 import {
-  MAX_ATTEMPTS, MAX_BATCH, businessKey, batchKey, campaignCsv, cancelBatch, contactVariantState, counts, createBatch, loadBatch,
+  MAX_ATTEMPTS, MAX_BATCH, assignVideos, businessKey, batchKey, campaignCsv, cancelBatch, contactVariantState, counts, createBatch, loadBatch,
   markDone, markFailed, markRunning, nextChunk, prepareVariants, profilesByBusinessKey, readinessReport, resumeBatch, retryFailed, saveBatch,
 } from '../../lib/landingPages/enhance/campaign.js';
+
+/**
+ * The owner's own library videos (https only), offered as manual-only choices: they carry no business key, so none is matched to a
+ * company on its own; the owner picks one for each contact. A failed or empty library gives an empty list.
+ */
+export async function loadLibraryVideos() {
+  const [{ getMuapiAuthContext }, { listAssets }] = await Promise.all([import('../../lib/muapiStudioMedia.js'), import('../../lib/assetLibrary.js')]);
+  const rows = await listAssets(await getMuapiAuthContext(), { type: 'video' });
+  const seen = new Set();
+  const out = [];
+  for (const a of rows || []) {
+    const url = String(a?.url || '');
+    if (!/^https:\/\//i.test(url) || seen.has(url)) continue;
+    seen.add(url);
+    out.push({ id: `lib-${out.length}-${String(a?.id ?? '').slice(0, 40)}`, url, businessKey: '', label: String(a?.name || 'Video') });
+  }
+  return out;
+}
 
 /** Items are added / saved a few at a time: a closed tab or a failure loses at most one small chunk, and at most this many requests are in flight. */
 export const CHUNK_SIZE = 5;
@@ -36,6 +54,7 @@ const storageOrNull = () => { try { return globalThis.localStorage || null; } ca
  * @returns {HTMLElement & { ready: Promise<void> }}
  */
 export function campaignPanel({ page, getContacts, reloadContacts = async () => {}, getClient, ownerId = 'local', toast = () => {}, deps = {} }) {
+  const loadVideos = deps.loadVideos || loadLibraryVideos;
   const loadCustomers = deps.loadCustomers || defaultLoadCustomers;
   const addContacts = deps.addContacts || defaultAddContacts;
   const setVariant = deps.setContactVariant || defaultSetVariant;
@@ -50,7 +69,7 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
   root.setAttribute('aria-label', 'Campaign preparation');
   const S = {
     customers: [], loaded: false, skipped: new Set(), useBusinessLinks: false, includeEmail: false,
-    batch: null, running: false, note: '', approved: new Set(), vBatch: null, vRunning: false, vNote: '', chooseOpen: true,
+    videos: [], overrides: {}, batch: null, running: false, note: '', approved: new Set(), vBatch: null, vRunning: false, vNote: '', chooseOpen: true,
   };
 
   // A batch left behind by a reload or a closed tab is offered for Resume (never started on its own).
@@ -73,7 +92,10 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
     }).filter(Boolean);
   };
   const profilesByKey = () => profilesByBusinessKey(S.customers);
-  const itemsNow = () => prepareVariants(contacts(), profilesByKey(), { useBusinessLinks: S.useBusinessLinks });
+  // A video is required only when the owner is using videos for this campaign: one made for a company, or one picked by hand.
+  const needsVideo = () => S.videos.some((v) => v.businessKey) || Object.values(S.overrides).some(Boolean);
+  const assignment = () => assignVideos(contacts(), S.videos, S.overrides);
+  const itemsNow = () => prepareVariants(contacts(), profilesByKey(), { videos: assignment().assigned, needsVideo: needsVideo(), useBusinessLinks: S.useBusinessLinks });
   const stateOf = (id) => contactVariantState(contacts().find((c) => c.id === id)?.fields || {}, profileRevision);
 
   // ---- batch 1: add customers as contacts
@@ -297,6 +319,33 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
     return wrap;
   }
 
+  function drawVideos() {
+    if (!S.videos.length) return null;
+    const sec = box('3. Videos');
+    sec.appendChild(el('p', 'text-[11px] text-white/40', 'A video made for a company is matched to the contact with that company; videos from your library are never matched on their own, so pick one for each contact. A video that cannot be used is listed below.'));
+    const a = assignment();
+    const list = el('div', 'flex flex-col gap-1');
+    contacts().slice(0, MAX_BATCH).forEach((ct) => {
+      const name = ct.fields?.company || ct.fields?.firstname || 'contact';
+      const l = el('label', 'flex items-center gap-2 text-xs text-white/70');
+      l.appendChild(el('span', 'w-1/3 truncate', ct.fields?.company || ct.fields?.firstname || 'Contact'));
+      const sel = el('select', 'min-h-[44px] flex-1 rounded-lg border border-white/15 bg-black/30 px-2 text-xs text-white');
+      sel.setAttribute('aria-label', `Video for ${name}`);
+      const none = el('option', '', a.assigned[ct.id] ? 'Matched by company' : 'No video'); none.value = ''; sel.appendChild(none);
+      S.videos.forEach((v) => { const o = el('option', '', v.label || v.id); o.value = v.id; sel.appendChild(o); });
+      sel.value = S.overrides[ct.id] || '';
+      sel.addEventListener('change', () => { if (sel.value) S.overrides[ct.id] = sel.value; else delete S.overrides[ct.id]; S.approved.delete(ct.id); draw(); });
+      l.appendChild(sel); list.appendChild(l);
+    });
+    sec.appendChild(list);
+    if (a.rejected.length) {
+      const ul = el('ul', 'text-[11px] text-amber-300 list-disc pl-4'); ul.setAttribute('aria-label', 'Videos not assigned');
+      a.rejected.forEach((r) => ul.appendChild(el('li', '', `${r.contactId ? contacts().find((x) => x.id === r.contactId)?.fields?.company || 'A contact' : S.videos.find((v) => v.id === r.videoId)?.label || 'A video'}: ${r.reason}`)));
+      sec.appendChild(ul);
+    }
+    return sec;
+  }
+
   function drawCheck() {
     const sec = box('2. Check each page');
     sec.appendChild(check("Use each business's own booking and checkout link (only calendar and hosted-checkout buttons already on this page are changed; off by default)", S.useBusinessLinks, (on) => { S.useBusinessLinks = on; draw(); }));
@@ -360,7 +409,8 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
     kids.push(drawAdd());
     const { sec, items, report } = drawCheck();
     kids.push(sec);
-    const ex = box('3. Export approved links');
+    const vs = drawVideos(); if (vs) kids.push(vs);
+    const ex = box(`${vs ? '4' : '3'}. Export approved links`);
     ex.appendChild(check('Include email addresses in the file (off by default)', S.includeEmail, (on) => { S.includeEmail = on; draw(); }));
     ex.appendChild(btn(`Export ${report.ready} approved link${report.ready === 1 ? '' : 's'} (CSV)`, () => exportApproved(items, report), { disabled: !report.ready }));
     kids.push(ex);
@@ -368,7 +418,8 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
   }
 
   draw();
-  root.ready = Promise.resolve(loadCustomers()).then((r) => { S.customers = r?.customers || []; }).catch(() => { S.customers = []; }).finally(() => { S.loaded = true; draw(); });
+  const videosReady = Promise.resolve().then(() => loadVideos()).then((v) => { S.videos = Array.isArray(v) ? v : []; }).catch(() => { S.videos = []; });
+  root.ready = Promise.all([videosReady, Promise.resolve(loadCustomers()).then((r) => { S.customers = r?.customers || []; }).catch(() => { S.customers = []; })]).then(() => undefined).finally(() => { S.loaded = true; draw(); });
   void toast;
   return root;
 }
