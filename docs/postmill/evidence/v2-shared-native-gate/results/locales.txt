@@ -1,0 +1,5 @@
+PASS en dir=ltr tiles=["Akkoma","Bluesky","Friendica","GoToSocial","Mastodon","Telegram"] extra=[] instance-form-inputs=1
+PASS de dir=ltr tiles=["Akkoma","Bluesky","Friendica","GoToSocial","Mastodon","Telegram"] extra=[] instance-form-inputs=1
+PASS ar dir=rtl tiles=["Akkoma","Bluesky","Friendica","GoToSocial","Mastodon","Telegram"] extra=[] instance-form-inputs=1
+PASS ja dir=ltr tiles=["Akkoma","Bluesky","Friendica","GoToSocial","Mastodon","Telegram"] extra=[] instance-form-inputs=1
+ALL OK

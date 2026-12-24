@@ -2,8 +2,9 @@
  * Postmill social-provider face of the publish service.
  *
  * Structurally compatible with `SocialProvider` in vendor/postmill/libraries/providers/kernel/src/domains/social-provider.ts
- * (vendor code is never imported). One provider per platform (`muapi-<platform>`), the identifier to name in
- * `SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS` (see services/postmill/patches/0001-smartvideo-publish-gate.patch).
+ * (vendor code is never imported). One provider per platform (`muapi-<platform>`). Since patch 0022 `SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS` can only
+ * narrow the code classification table and these ids are not in it, so this class is never registered by Postmill
+ * (services/postmill/patches/0001-smartvideo-publish-gate.patch, 0022).
  *
  * `post()` is Postmill's publish entry point, and it carries no approval by itself. It only publishes when
  * `postDetails[0].settings.publishApproval` holds a valid Publish Now approval for exactly this content, and it refuses anything

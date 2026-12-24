@@ -77,7 +77,8 @@ test('preflight catches the mistakes that would break sign-in or weaken the depl
   bad({ SSRF_ALLOWED_PRIVATE_CIDRS: '127.0.0.0/8' }, 'SSRF_ALLOWED_PRIVATE_CIDRS')
   bad({ SSO_INSECURE_COOKIE: '1' }, 'SSO_INSECURE_COOKIE')
   bad({ INNGEST_DEV: '1' }, 'INNGEST_DEV')
-  bad({ SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: 'x' }, 'no social providers')
+  bad({ SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: 'x' }, 'social provider allow-list')
+  bad({ SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: 'telegram,peertube' }, 'social provider allow-list')
   bad({ POSTMILL_OAUTH_CLIENT_SECRET: 'different' }, 'OIDC client')
   bad({ POSTMILL_OAUTH_TOKEN_URL: 'https://elsewhere.example/sso/token' }, 'POSTMILL_OAUTH_TOKEN_URL')
   bad({ FRONTEND_URL: 'http://social.smartvid.app' }, 'FRONTEND_URL')
@@ -240,10 +241,19 @@ test('PUB-02: Bluesky Publish Now needs the hosts\' approval public keys; unset 
   assert.equal(row({ ...p.service, SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: [] }) }).status, 'FAIL')
   assert.equal(row({ ...p.service, SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: [pub(), pub(), pub(), pub(), pub()] }) }).status, 'FAIL')
   assert.equal(row({ ...p.service, SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: [pub(), 'nope'] }) }).status, 'FAIL')
-  // The native provider is enabled in code (patch 0009); the owner's allow-list must stay empty and mastodon & co. stay unregistered.
-  assert.deepEqual(fails(checkService(filled({ ...p.service, SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: 'mastodon' }))), ['no social providers'])
+  // Patch 0022: native providers are enabled in code by the classification table; the allow-list is empty or a SUBSET of the enabled ids.
+  for (const bad of ['x', 'peertube', 'misskey', 'wordpress', 'telegram,peertube', '*']) assert.deepEqual(fails(checkService(filled({ ...p.service, SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: bad }))), ['social provider allow-list'], bad)
+  for (const good of ['', ' ', 'telegram', 'bluesky, telegram']) assert.deepEqual(fails(checkService(filled({ ...p.service, SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: good }))), [], JSON.stringify(good))
   const example = readFileSync(join(here, '../env.example'), 'utf8')
   assert.match(example, /^SMARTVIDEO_APPROVAL_PUBLIC_KEYS=/m)
   assert.match(example, /^SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS=$/m)
   assert.match(gen().files['service.env'], /^SMARTVIDEO_APPROVAL_PUBLIC_KEYS=$/m)
+})
+
+test('native-social-providers.json is generated from the classification table (patch 0022 drift check)', async () => {
+  const { execFileSync } = await import('node:child_process')
+  execFileSync(process.execPath, [join(here, '../gen-native-providers.mjs'), '--check'], { stdio: 'pipe' })
+  const enabled = JSON.parse(readFileSync(join(here, '../native-social-providers.json'), 'utf8')).enabled
+  assert.ok(enabled.includes('bluesky') && enabled.includes('telegram'))
+  for (const never of ['x', 'youtube', 'peertube', 'lemmy', 'nostr', 'skool', 'misskey']) assert.ok(!enabled.includes(never), never)
 })

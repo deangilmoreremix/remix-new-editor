@@ -2809,6 +2809,104 @@
       }
     },
     {
+      "id": "PM-PUB-06-shared-native-gate",
+      "title": "Shared provider classification table and one approval gate for native providers (Mastodon family enabled by data; env can only narrow; no per-provider registration patches)",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "browser-verified",
+        "verifiedWith": "patched v2.0.0 tree (vendor + patches 0001..0023 + brand, applied twice with zero rejects/fuzz/offset, identical trees): vitest kernel, nestjs-libraries (social-comments 301), backend, frontend and the Mastodon/GoToSocial/Akkoma/Friendica/Bluesky/Telegram package suites against the 0001..0021 baseline (no regressions apart from the listed intended assertion changes); built backend driven over HTTP against a local fake Mastodon instance (85 checks); real headless Chromium against the built frontend with a SIMULATED host page (22 checks, plus en/de/ar/ja Add Channel). NOTHING live.",
+        "note": "Slice P1. Patches 0022 and 0023. One frozen classification table (smartvideo/providerClassification.ts, 45 upstream social modules) replaces the hand-kept native provider list; the native publish service, approval verification, reply/comment refusal, remote-delete refusal, agent text and Add Channel filter read it. SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS can only narrow it. 0023 hardens the shared Mastodon-API base once and enables mastodon, gotosocial, akkoma and friendica by data. Enabled: bluesky, telegram, mastodon, gotosocial, akkoma, friendica (six). eligible-pending-tests 10, blocked 22, unsupported 7. Every enabled provider is Implemented but unverified: no live instance of any of them was contacted. Scheduled, automatic, repeat, RSS and import publishing stay disabled; no Inngest function was added.",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0022-smartvideo-shared-native-gate.patch",
+            "symbol": "PROVIDER_CLASSIFICATION"
+          },
+          {
+            "file": "services/postmill/patches/0022-smartvideo-shared-native-gate.patch",
+            "symbol": "registerableSocialProviderIds"
+          },
+          {
+            "file": "services/postmill/patches/0023-smartvideo-mastodon-family-native.patch",
+            "symbol": "assertMastodonInstanceOrigin"
+          },
+          {
+            "file": "services/postmill/patches/0023-smartvideo-mastodon-family-native.patch",
+            "symbol": "native_like_unavailable"
+          }
+        ],
+        "tests": [
+          "docs/postmill/evidence/v2-shared-native-gate/scripts/drive-mastodon.cjs",
+          "docs/postmill/evidence/v2-shared-native-gate/scripts/browser-mastodon.cjs",
+          "docs/postmill/evidence/v2-shared-native-gate/scripts/locales-mastodon.cjs"
+        ],
+        "evidence": [
+          "docs/postmill/PUBLISHING_ARCHITECTURE.md",
+          "docs/postmill/evidence/v2-shared-native-gate/README.md",
+          "docs/postmill/evidence/v2-shared-native-gate/results/live-drive.txt",
+          "docs/postmill/evidence/v2-shared-native-gate/results/browser.txt",
+          "docs/postmill/evidence/v2-shared-native-gate/results/per-test-comparison.txt"
+        ]
+      },
+      "remix": {
+        "status": "unit-tested",
+        "verifiedWith": "vitest in services/postmill: host-core 59, muapi 239 (nativePublishPatch.test.ts replays 0021, 0022 and 0023 on the carried copies; channelCapabilities.test.ts), bridge 251; node --test 89 (deploy drift test for native-social-providers.json). No real host approval flow was run.",
+        "note": "Host scope: providerClassification.ts is a byte copy of the Postmill table (drift test), nativeContent.ts derives the native list from it, channelCapabilities.ts merges the read-only MuAPI capability registry with the table. The cryptographic contract and the approval document are unchanged. See shared.",
+        "targets": [
+          {
+            "file": "services/postmill/muapi/src/publish/nativeContent.ts",
+            "symbol": "NATIVE_PUBLISH_PROVIDERS"
+          },
+          {
+            "file": "services/postmill/muapi/src/publish/channelCapabilities.ts",
+            "symbol": "describeChannelCapability"
+          }
+        ],
+        "tests": [
+          "services/postmill/muapi/test/nativeContent.test.ts",
+          "services/postmill/muapi/test/nativePublishPatch.test.ts",
+          "services/postmill/muapi/test/channelCapabilities.test.ts",
+          "services/postmill/host-core/test/nativeApprovals.test.ts",
+          "services/postmill/deploy/test/deploy.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/PUBLISHING_ARCHITECTURE.md",
+          "docs/postmill/evidence/v2-shared-native-gate/README.md",
+          "docs/postmill/evidence/v2-shared-native-gate/results/live-drive.txt",
+          "docs/postmill/evidence/v2-shared-native-gate/results/browser.txt",
+          "docs/postmill/evidence/v2-shared-native-gate/results/per-test-comparison.txt"
+        ]
+      },
+      "ohb": {
+        "status": "unit-tested",
+        "verifiedWith": "same run as remix: vitest host-core, muapi, bridge and node --test in this repo; no real host page involved",
+        "note": "Host scope: same shared host-side files as remix. See shared.",
+        "targets": [
+          {
+            "file": "services/postmill/muapi/src/publish/nativeContent.ts",
+            "symbol": "NATIVE_PUBLISH_PROVIDERS"
+          },
+          {
+            "file": "services/postmill/muapi/src/publish/channelCapabilities.ts",
+            "symbol": "describeChannelCapability"
+          }
+        ],
+        "tests": [
+          "services/postmill/muapi/test/nativeContent.test.ts",
+          "services/postmill/muapi/test/nativePublishPatch.test.ts",
+          "services/postmill/muapi/test/channelCapabilities.test.ts",
+          "services/postmill/host-core/test/nativeApprovals.test.ts",
+          "services/postmill/deploy/test/deploy.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/PUBLISHING_ARCHITECTURE.md",
+          "docs/postmill/evidence/v2-shared-native-gate/README.md",
+          "docs/postmill/evidence/v2-shared-native-gate/results/live-drive.txt",
+          "docs/postmill/evidence/v2-shared-native-gate/results/browser.txt",
+          "docs/postmill/evidence/v2-shared-native-gate/results/per-test-comparison.txt"
+        ]
+      }
+    },
+    {
       "id": "PM-SV-ui-parity-check",
       "title": "UI and UX parity of the shipped SmartSocial (patched Postmill) frontend against the pristine upstream frontend at the pinned commit: real-browser A/B render, brand-neutral pixel diff, frontend vitest on both trees",
       "category": "SmartVideo integration",

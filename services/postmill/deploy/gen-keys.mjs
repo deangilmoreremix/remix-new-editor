@@ -59,7 +59,7 @@ export function buildFiles({ socialHost, apiHost, redisLocal = false, redisHost 
     '# Postmill sign-in through the broker (generic OIDC).',
     'POSTMILL_GENERIC_OAUTH=true', `POSTMILL_OAUTH_AUTH_URL=${social}/sso/authorize`, `POSTMILL_OAUTH_TOKEN_URL=${social}/sso/token`, `POSTMILL_OAUTH_USERINFO_URL=${social}/sso/userinfo`,
     `POSTMILL_OAUTH_CLIENT_ID=${clientId}`, `POSTMILL_OAUTH_CLIENT_SECRET=${clientSecret}`, 'NEXT_PUBLIC_POSTMILL_OAUTH_DISPLAY_NAME=SmartVideo',
-    '# Keep empty. MuAPI platforms publish through MuAPI. The one native provider (Bluesky, patch 0009) is enabled in code, not here; every other native provider stays unregistered.',
+    '# Keep empty (default): registers exactly the providers the code table enables (patch 0022). MuAPI platforms publish through MuAPI. A non-empty comma list can only NARROW that set; it can never add a provider.',
     'SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS=',
     "# Bluesky Publish Now (PUB-02): the public halves of each host's POSTMILL_APPROVAL_SIGNING_KEY (Ed25519 SPKI PEM). Unset = Bluesky Publish Now answers 503 and nothing publishes. Needs Redis (REDIS_URL).",
     'SMARTVIDEO_APPROVAL_PUBLIC_KEYS=',

@@ -1,0 +1,118 @@
+# SmartSocial publishing architecture (shared native gate, patches 0022 and 0023)
+
+> Status of 2026-12-24 (UTC). Everything below is **Implemented but unverified**: it was proven with unit tests, a local fake server per provider family, a locally built backend and a browser run against fakes. **Nothing was run against a live social network, a live MuAPI or any live service**, and no provider here is described as "working". The same file is in `OpenHiggsBolt` and `remix-new-editor`.
+
+## 1. Why this exists
+
+Until patch 0021 every native provider was added by its own patch (0009 Bluesky, 0020/0021 Telegram): a hand-written list of ids in three places, a name check in the approval code, and per-provider labels in the service and the UI. That does not scale to the providers upstream already ships, and it is how a provider gets registered in one place and forgotten in another.
+
+The owner's direction was: **stop recreating individual providers that already exist upstream; reuse them; fix the shared registration and publishing gate once.** This design does that. A provider is switched on by one line of **data** in one reviewed table; the registration, the connect dialog, the approval, the publish service, the delete refusal, the schedule refusal, the composer, the agent text and the host all read that table. No upstream provider was re-implemented: the adapters under `libraries/providers/*/src/v1/social.adapter.ts` are the upstream ones, plus (patch 0023) a hardening of the shared Mastodon-API base that four of them extend.
+
+## 2. Two routes, one gate
+
+| | MuAPI route | Native route |
+|---|---|---|
+| Who publishes | the SmartVideo host, through MuAPI (`services/postmill/muapi`) | Postmill's own upstream provider, from the Postmill backend |
+| Platforms | the eight in `services/postmill/muapi/src/publish/capabilities.ts` (YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads, X); that registry is unchanged | every provider the table marks `enabled` (today Bluesky, Telegram, Mastodon, GoToSocial, Akkoma, Friendica) |
+| Developer app | MuAPI's, never ours | none: bot token, app password, instance credentials or automatic app registration |
+| Approval | the host's Publish Now approval (`publishApproval`) | the host-signed single-use Ed25519 approval (`nativeApproval.ts`, contract unchanged since patch 0009) |
+| Upstream native provider of the same network | **never registered** (verdict `blocked`, rule a) | registered only when `enabled` |
+
+The two routes never overlap: a MuAPI platform is `route: 'muapi'` in the table, is `blocked`, and so `isSmartVideoNativeProvider('youtube')` is false and the upstream YouTube provider is not registered.
+
+## 3. The classification table (the single source of truth)
+
+`libraries/nestjs-libraries/src/smartvideo/providerClassification.ts` (created by patch 0022, mirrored to `services/postmill/muapi/src/providerClassification.ts`; a drift test keeps the two byte-identical, see section 7). It is pure data and pure functions: **no imports, no environment access, frozen at module load**. An environment variable cannot add to it; changing it is a reviewed code change.
+
+One entry per upstream social module (45): `id`, `label`, `route` (`muapi` | `native`), `auth` (upstream `authType`), `credential` (what the customer types), `devApp`, `instanceUrl` (SSRF surface), `image`/`video`/`maxMedia`/`maxLength` (from the provider itself), `comments`, `replyApproval`, `approvalTarget` (`telegram-chat` binds the approved chat), `verdict`, `rule`, `reason`.
+
+Verdicts:
+
+| Verdict | Meaning | Registered | Offered in Add Channel | Can publish |
+|---|---|---|---|---|
+| `enabled` | passes all five rules and has tests | yes | yes | only through the approved gate |
+| `eligible-pending-tests` | passes rules a and b on paper; hardening or tests missing (`rule` names which of c, d, e) | no | no | no |
+| `blocked` | rule a: needs a developer application, or MuAPI is the exclusive publisher | no | no | no (MuAPI platforms: through MuAPI) |
+| `unsupported` | fails rule b, c or e in a way code here cannot fix | no | no | no |
+
+### Eligibility rules (all must hold to be `enabled`)
+
+- **(a)** the customer connects with a token, app password, bot token, instance credentials or automatic app registration, with **no developer application registered by SmartVideo**;
+- **(b)** the credential is not an account password stored for reuse, not a session cookie, and the flow never needs 2FA disabled;
+- **(c)** the network surface is a fixed host, or an instance/site URL that goes through the kernel SSRF-hardened path (`safeFetch` / `isSafePublicHttpsUrl` / the DNS-pinned dispatcher), **proven by tests with hostile inputs**;
+- **(d)** every outward action (post, reply, comment, like, delete) is behind the server-verified approval or disabled;
+- **(e)** tests run locally against a fake server.
+
+### Protection against upgrades
+
+`providerClassification.spec.ts` fails when: a social module exists upstream that the table does not classify (or the table names one that does not exist); an entry's `auth` differs from the adapter's `setupDescriptor.authType`; `maxMedia`, `comments` or a literal `maxLength()` differ from the provider's own; an `enabled` entry lacks the rule-a/b/c invariants; or an `enabled` adapter (or its shared base) lacks `requireApprovedNativePublish(<id>, <op>)` for post, comment, reply, like and delete. A new upstream provider therefore cannot appear unclassified after a vendor upgrade, and cannot be switched on without its writes being gated.
+
+## 4. The one gate
+
+Everything below keys off the table, not provider names.
+
+1. **Registration** (`apps/backend/src/providers.bootstrap.ts`, patch 0001 as amended by 0009): `isSocialProviderRegisterable(id, env)` = the id is a native `enabled` entry **and** the deployment allow-list does not remove it (section 6).
+2. **`SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS`** (`smartvideo/native-providers.ts`) keeps its name and shape (a frozen array) but is now `Object.freeze([...enabledNativeProviderIds()])`. It is still **not** an environment variable.
+3. **Publish service** (`SmartVideoNativePublishService`): provider, labels, media limits (`maxMedia`) and the reply path (`replyApproval`) come from the table. `POST /smartvideo/publish/now` and `/reply/*` are unchanged; for an id the table does not enable they answer "wrong provider".
+4. **Approval** (`nativeApproval.ts`): cryptographic contract and the approval document are **unchanged** (Ed25519, single use via Redis `SET NX`, expiry, user, organization, integration, post, content hash). `isNativePublishProvider` is derived from the table. The Telegram-only chat binding is `approvalTarget: 'telegram-chat'`.
+5. **Kernel approved-publish domain** (`smartvideo-approved-publish.ts`): unchanged. Each write of an `enabled` provider calls `requireApprovedNativePublish(<provider>, <operation>)` and fails closed outside the service's context.
+6. **Remote delete**: `post-deletion.service.ts` refuses a remote delete for every native provider (409 `REMOTE_DELETE_UNSUPPORTED`), with the provider's label taken from the table.
+7. **Schedule, autopost, repeat, import, RSS**: unchanged and provider-agnostic. The three publish workflows stay removed (patch 0001), the Inngest allow-list is the same 29 functions, and the service refuses any post that carries a schedule/repeat/autopost marker.
+8. **Credentials**: stored encrypted per integration row, which belongs to one organization; the unique key stays `(organizationId, internalId)`. Tokens are scrubbed from errors, logs, `integrations/list`, `channels/sync` and agent tool output by the provider (Mastodon family: `scrubMastodonError` / `scrubMastodonText`).
+
+What this design does **not** add: any agent tool that publishes, any new Inngest function, any timer, cron or queue, any database object, any developer application, any paid service.
+
+## 5. One capability description
+
+`describeProviderCapability(id, state?)` (table) returns for each provider: route, `publishRoute` (`muapi` | `native-approved` | `none`), authentication, whether it can be connected from inside the app (`enabled` only), media (image, video, `maxMedia`, `maxLength`), comments and replies, verdict and reason, and the connection status derived from the channel row (`connected`, `needs_reconnect`, `disabled`, `not_connected`).
+
+- Postmill: `IntegrationManager.getAllIntegrations()` adds it as `smartvideo` to every catalog item and `getIntegrationListResponse()` adds it to every channel row, so the same description reaches the Add Channel dialog, the composer and the agent tools `integrationSchema` / `integrationList` (the agent tool files are untouched).
+- Host: `services/postmill/muapi/src/publish/channelCapabilities.ts` (`describeChannelCapability`, `listChannelCapabilities`, `publishableChannels`) merges the **existing** MuAPI registry (read-only, unchanged) with the table.
+- Add Channel: `filterOfferedChannels` shows only `route: native` and `verdict: enabled`. The composer's "Publish now" button, its labels and toasts, and the comment composer's reply path read `classificationOf(...)`.
+
+## 6. Deployment environment can only narrow
+
+`SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS` (patch 0001 introduced it):
+
+| Value | Registered providers |
+|---|---|
+| empty, blank or only separators (the default) | exactly the table's `enabled` native set |
+| a comma list | the **intersection** of the list and the enabled set, in table order |
+
+Before patch 0022 a non-empty value could also register any upstream provider by name; that way in is closed (the upstream providers registered that way had no approval check on their writes). An id that is not enabled in the table (`x`, `youtube`, `peertube`, `misskey`, `__proto__`, `*`) is ignored. The variable can never widen the set. `services/postmill/deploy/preflight.mjs` now FAILs ("social provider allow-list") when a listed id is not an enabled one; `deploy/native-social-providers.json` (generated from the table by `deploy/gen-native-providers.mjs`, checked by the deploy test) gives it the set. `env.example`, `gen-keys.mjs` and `beam/beam_app.py` keep the value empty.
+
+## 7. Host mirror and drift tests
+
+The host signs approvals, so it must hash exactly what Postmill hashes. `nativeContent.ts` and `providerClassification.ts` are carried verbatim by the patches and live in `services/postmill/muapi/src/`. `muapi/test/nativePublishPatch.test.ts` replays 0009, 0021, 0022 and 0023 on the carried copies with `patch -F0` and requires byte equality. `muapi/test/channelCapabilities.test.ts` requires the table's `muapi` rows to equal `PLATFORM_CAPABILITIES` and the host's native provider list to equal the table's enabled native rows.
+
+## 8. Mastodon family (patch 0023)
+
+Mastodon, GoToSocial, Akkoma and Friendica share `libraries/providers/kernel/src/domains/social-families/mastodon-base.ts`. The upstream base accepted IP-literal and port instance addresses, kept request bodies in errors and had no approval check on its writes. Patch 0023 fixes this **once, in the shared base** (small hunks plus `mastodon-security.ts`), so the four adapters need no code of their own:
+
+- **Instance address shape** (`assertMastodonInstanceOrigin`): one public DNS name on the default https port. Refused: other schemes, userinfo, ports, paths/queries/fragments, IP literals (dotted, octal, hex, decimal, IPv6, IPv4-mapped), `localhost` and single-label names, internal suffixes. Whether a name *resolves* to a private address, DNS rebinding and every redirect hop are decided by the kernel `safeFetch` / DNS-pinned dispatcher (not re-implemented).
+- **Credentials**: the client secret and the access token are scrubbed from errors, logs and responses; a token is only sent to the instance it was registered on (binding checked); `resolveInstanceOrigin` is the only place the instance address is read.
+- **Bounds**: JSON, image, video and total media sizes, timeouts, comment and page counts, alt text length, message length, id and URL shapes of everything read back from an instance.
+- **Approval gate**: `post`/`dynamicPost` need an approved `post` context for this provider **and this integration**; `comment`, `replyToComment`, `likeComment`, `deletePost` need their own operation, which the service never opens for them, so they are refused in production. `uploadFile` needs an approved post/comment/reply context. `progress.stage` moves prepare to write immediately before the status POST, so a failure after that point is reported as "uncertain", never retried.
+- **Test seam**: the protected `resolveInstanceOrigin` is overridden only in spec subclasses to reach a local fake instance (loopback `http`). The production class has no such switch and reads no environment; `mastodon-fake-server.spec.ts` ("production semantics") proves the production class refuses `http`, IP literals and ports.
+
+Honest limits: one account cannot be forbidden from being connected to two organizations (the upstream unique key is per organization, and a Mastodon account is not a secret); each connection has its own org-scoped encrypted token. The 500-character default for Mastodon comes from the instance, so `maxLength` is `null` in the table.
+
+## 9. Adding or enabling a provider by data
+
+1. Upstream provider appears (vendor upgrade): `providerClassification.spec.ts` fails until the table has an entry for it (default: `blocked` or `eligible-pending-tests` with the rule that fails).
+2. To enable: make it pass the rules in code (shared base first; never per provider), add generic tests (the table-driven suites pick it up automatically) and a fake-server family spec, then change its `verdict` to `enabled` in the table, copy the file to the host mirror, run `node services/postmill/deploy/gen-native-providers.mjs`, and add the id nowhere else. Update `PLATFORM_COVERAGE.md`.
+3. Nothing is enabled by editing an environment variable, an Inngest allow-list or a UI list.
+
+## 10. Where each claim is tested
+
+| Claim | Evidence (all local) |
+|---|---|
+| 45 modules classified; metadata matches upstream | `smartvideo/providerClassification.spec.ts` |
+| registered providers equal the enabled set; env only narrows | `providerClassification.spec.ts`, `apps/backend/src/smartvideo-native-gate.spec.ts` |
+| approved publish reaches the provider exactly once; forged, replayed, expired, wrong org/user/post/account, tampered and wrong-action approvals refused; schedule/repeat/autopost markers refused | `smartvideo/publish/smartvideo-native-publish.shared.spec.ts` (parametrized over the enabled set) |
+| real adapters refuse writes outside an approved context, send nothing | `apps/backend/src/smartvideo-shared-gate.spec.ts` |
+| remote delete refused per enabled provider | `posts/post-deletion.shared.spec.ts` |
+| hostile instance URLs, redirects, DNS, scrubbing, bounds, production semantics | kernel `social-families/mastodon-*.spec.ts` |
+| Add Channel offers only enabled providers | `launches/helpers/add-channel-visibility.spec.ts` |
+| host mirror and capability merge | `muapi/test/nativePublishPatch.test.ts`, `channelCapabilities.test.ts`, deploy test |
+| built backend and browser | `docs/postmill/evidence/v2-shared-native-gate/README.md` |

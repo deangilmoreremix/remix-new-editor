@@ -10,6 +10,9 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { checkDatabaseUrl } from '../db/guard.mjs'
 
+// Generated from the classification table (services/postmill/muapi/src/providerClassification.ts) by gen-native-providers.mjs; a drift test fails if it is stale.
+const nativeSocialProviders = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'native-social-providers.json'), 'utf8'))
+
 export function parseEnv(text) {
   const out = {}
   for (const raw of text.split('\n')) {
@@ -63,7 +66,9 @@ export function checkService(env) {
   ok('OIDC client matches broker', env.POSTMILL_OAUTH_CLIENT_ID === env.SSO_CLIENT_ID && env.POSTMILL_OAUTH_CLIENT_SECRET === env.SSO_CLIENT_SECRET && !unset(env.SSO_CLIENT_ID), 'POSTMILL_OAUTH_CLIENT_ID/SECRET must equal SSO_CLIENT_ID/SECRET')
   ok('SMARTVIDEO_SCALE_TO_ZERO', env.SMARTVIDEO_SCALE_TO_ZERO === '1', 'set to 1 on a host that sleeps when idle: otherwise upstream\'s minutely Inngest jobs keep waking it and it bills like an always-on host', 'WARN')
   ok('SMARTVIDEO_SSO', env.SMARTVIDEO_SSO === '1', 'set to 1: otherwise customers see Postmill\'s own login page, a popup, a Company prompt and the setup wizard (patch 0006)', 'WARN')
-  ok('no social providers', unset(env.SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS), 'must be empty: MuAPI platforms publish through MuAPI; the one native provider (Bluesky) is enabled in code (patch 0009), not here')
+  // Patch 0022: the allow-list can only NARROW the code table. Empty = every provider the table enables; non-empty = a subset of those ids.
+  const allowedSocial = (env.SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS || '').split(',').map((x) => x.trim()).filter(Boolean)
+  ok('social provider allow-list', allowedSocial.every((id) => nativeSocialProviders.enabled.includes(id)), `leave empty (every provider the classification table enables: ${nativeSocialProviders.enabled.join(', ')}) or list only some of them to narrow it; it can never add one. Unknown or disabled ids: ${allowedSocial.filter((id) => !nativeSocialProviders.enabled.includes(id)).join(', ') || 'none'}`)
   // PUB-02: the public halves of each host's POSTMILL_APPROVAL_SIGNING_KEY. Without them Bluesky Publish Now answers 503 (nothing can publish).
   let approvalKeys = null
   try { approvalKeys = JSON.parse(env.SMARTVIDEO_APPROVAL_PUBLIC_KEYS || '') } catch { /* reported below */ }

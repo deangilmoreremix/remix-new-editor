@@ -10,10 +10,15 @@
  * so an edited post invalidates the approval. Nothing here can schedule anything: any schedule / calendar / automation field refuses.
  */
 import { hashOf } from '../hash'
+import { PROVIDER_CLASSIFICATION } from '../providerClassification'
 
-/** Providers that publish through Postmill itself (no MuAPI). Mirrors SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS in the Postmill backend. */
-export const NATIVE_PUBLISH_PROVIDERS = Object.freeze({ bluesky: 'Bluesky', telegram: 'Telegram' } as const)
-export type NativePublishProvider = keyof typeof NATIVE_PUBLISH_PROVIDERS
+/**
+ * Providers that publish through Postmill itself (no MuAPI): every `native` + `enabled` entry of the classification table
+ * (providerClassification.ts), the same file the Postmill backend and the host carry. Nothing here names a provider.
+ */
+const NATIVE_ENABLED = PROVIDER_CLASSIFICATION.filter((e) => e.route === 'native' && e.verdict === 'enabled')
+export const NATIVE_PUBLISH_PROVIDERS: Readonly<Record<string, string>> = Object.freeze(Object.fromEntries(NATIVE_ENABLED.map((e) => [e.id, e.label])))
+export type NativePublishProvider = string
 export const isNativePublishProvider = (v: unknown): v is NativePublishProvider =>
   typeof v === 'string' && Object.prototype.hasOwnProperty.call(NATIVE_PUBLISH_PROVIDERS, v)
 
@@ -24,8 +29,8 @@ export const NATIVE_APPROVAL_MAX_TTL_MS = 15 * 60_000
 
 export const MAX_NATIVE_TEXT = 20_000
 export const MAX_NATIVE_MEDIA = 4
-/** Telegram sends up to 10 media in one album (the hardened provider enforces its own rules first); Bluesky stays at 4. */
-export const MAX_NATIVE_MEDIA_BY_PROVIDER: Readonly<Record<NativePublishProvider, number>> = Object.freeze({ bluesky: 4, telegram: 10 })
+/** Per-provider media count: the table's `maxMedia` (the upstream capability; the hardened provider enforces its own rules first). */
+export const MAX_NATIVE_MEDIA_BY_PROVIDER: Readonly<Record<NativePublishProvider, number>> = Object.freeze(Object.fromEntries(NATIVE_ENABLED.map((e) => [e.id, e.maxMedia])))
 /**
  * A reply to an inbound comment (Telegram) is approved with the SAME document, signed by the same host code: its `postId` is
  * `reply:<comment id>`, `content` is the exact reply text and `settings` carries the target message and chat. A real post id never
@@ -190,7 +195,7 @@ export function buildNativePublishContent(raw: unknown, tenantId: string, displa
   if (!isHumanApprover(tenantId)) issues.push('The approving person is not a signed-in user.')
 
   const provider = raw.provider
-  if (!isNativePublishProvider(provider)) issues.push('provider must be a native provider (bluesky or telegram).')
+  if (!isNativePublishProvider(provider)) issues.push('provider must be an enabled native provider.')
   const id = (k: string): string => {
     const v = raw[k]
     if (typeof v !== 'string' || !ID.test(v)) {

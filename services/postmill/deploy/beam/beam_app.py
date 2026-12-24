@@ -70,6 +70,7 @@ ENV = {
     "SSO_CLIENT_ID": "smartvideo-sso",
     "SSO_PORT": "5100",
     "NEXT_PUBLIC_POSTMILL_OAUTH_DISPLAY_NAME": "SmartVideo",
+    # Empty = the providers the code table enables (patch 0022). A value can only narrow that set, never add one.
     "SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS": "",
     # One container, so Redis runs inside it (loopback, password from REDIS_URL, no persistence). REDIS_URL must be redis://:<pw>@127.0.0.1:6379
     "SMARTVIDEO_EMBEDDED_REDIS": "1",

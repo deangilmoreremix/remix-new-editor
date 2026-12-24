@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { isHumanPrincipal } from '../src/spend'
+import { PROVIDER_CLASSIFICATION, enabledNativeProviderIds } from '../src/providerClassification'
 import {
   MAX_NATIVE_MEDIA, NATIVE_APPROVAL_ACTION, buildNativePublishContent, canonicalSettings, computeNativeContentHash, findNativeScheduleMarkers, isHumanApprover,
   isNativePublishProvider, plainTextOf,
@@ -11,10 +12,12 @@ const raw = (over: Record<string, unknown> = {}) => ({
 const build = (over: Record<string, unknown> = {}, user = 'user_alice') => buildNativePublishContent(raw(over), user, { accountName: 'Alice', accountHandle: 'alice.bsky.social' })
 
 describe('native publish content', () => {
-  it('only bluesky and telegram are native publish providers', () => {
+  it('the native publish providers are exactly the classification table\'s enabled native set (patch 0022)', () => {
+    for (const id of enabledNativeProviderIds()) expect(isNativePublishProvider(id), id).toBe(true)
     expect(isNativePublishProvider('bluesky')).toBe(true)
     expect(isNativePublishProvider('telegram')).toBe(true)
-    for (const p of ['x', 'mastodon', 'discord', 'reddit', 'matrix', 'peertube', 'muapi-youtube', 'youtube', '', undefined, null, 'constructor', '__proto__']) expect(isNativePublishProvider(p)).toBe(false)
+    for (const e of PROVIDER_CLASSIFICATION.filter((x) => x.verdict !== 'enabled')) expect(isNativePublishProvider(e.id), e.id).toBe(false)
+    for (const p of ['muapi-youtube', '', undefined, null, 'constructor', '__proto__', 'hasOwnProperty']) expect(isNativePublishProvider(p)).toBe(false)
     expect(NATIVE_APPROVAL_ACTION).not.toBe('publish_now')
   })
 
@@ -88,7 +91,7 @@ describe('native publish content', () => {
   })
 
   it('validates the shape: provider, ids, media, size', () => {
-    expect(build({ provider: 'mastodon' }).ok).toBe(false)
+    expect(build({ provider: 'peertube' }).ok).toBe(false)
     expect(build({ provider: 'muapi-youtube' }).ok).toBe(false)
     expect(build({ postId: '../x' }).ok).toBe(false)
     expect(build({ organizationId: '' }).ok).toBe(false)

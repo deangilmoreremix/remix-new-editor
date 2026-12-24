@@ -1,0 +1,30 @@
+--- 1. Add Channel lists exactly the enabled native providers
+PASS Add Channel shows exactly Akkoma, Bluesky, Friendica, GoToSocial, Mastodon, Telegram :: ["Akkoma","Bluesky","Friendica","GoToSocial","Mastodon","Telegram"]
+PASS no MuAPI platform is offered as a native tile :: Add Channel | Akkoma | Bluesky | Friendica | GoToSocial | Mastodon | Telegram | 
+--- 2. Mastodon: the existing hostname dialog (guided authorize on the instance)
+PASS the existing instance form is shown (Instance URL field, Connect) :: Add Channel | Akkoma | Bluesky | Friendica | GoToSocial | Mastodon | Telegram | URL | Instance URL | URL |   | Connect | 
+PASS a hostile address (IP literal) is refused in the dialog and nothing is contacted :: Instance URL must be a public server name, not an IP address
+PASS Connect sends the browser to the instance authorize page (app registered automatically, no developer app) :: http://127.0.0.1:8811/oauth/authorize?client_id=FAKE_CLIENT_ID_0123456789&response_type=code&redirect_uri=https%3A%2F%2Fsmartsocial.rig.invalid%2Finte
+PASS the instance saw only the app registration and the browser authorize page (no status, no token) :: POST /api/v1/apps, GET /oauth/authorize
+PASS the callback completes the existing flow: a Mastodon channel exists for the workspace :: rows 1; url http://localhost:4400/posts?added=mastodon&msg=Channel%20Updated
+PASS no access token or client secret appears in the page or any URL the browser visited
+PASS still no status sent after connecting
+--- 3. composer
+PASS the composer channel picker offers the connected Mastodon channel :: Tester
+PASS planning-only wording intact (Plan / Plan for now; no Schedule post, Post now or Schedule wording) :: Plan for now | Plan
+PASS Plan (add to calendar) creates a planning row (QUEUE) and sends nothing :: QUEUE|
+--- 4. Publish now: decline
+PASS the host approval dialog names Mastodon, the exact text, the account and a fingerprint :: SIMULATED SmartVideo host page (smartvid), signed in as user_t2_A_my1fim5j | open Postmill | Bulk Create video output needs a saved personalized video to copy. Make one in Personalizer first, then reload. | Publish now to Mastodon? |  | Thi
+PASS nothing sent while the dialog is open
+PASS declining shows "Not published" and the post stays a planning item :: QUEUE|
+PASS declined: nothing reached the instance
+--- 5. Publish now: approve
+PASS approved: success toast "Published to Mastodon" (generic key with the table label) :: Published to Mastodon
+PASS approved: exactly ONE status reached the fake instance with the approved text :: ["/api/v1/statuses"]
+PASS approved: the row is PUBLISHED with a release URL on the instance :: PUBLISHED|http://127.0.0.1:8811/statuses/1001
+PASS no access token or secret in the page, the host page or any URL
+--- 6. calendar
+PASS final states: planning QUEUE, declined QUEUE, approved PUBLISHED; exactly one status overall
+PASS outbound blocked: every request to a non-local host was aborted (the app tried: js.stripe.com,cdn.example.test); nothing left the machine
+browser-visible publish calls: GET /posts, POST /posts, GET /posts, POST /posts, GET /smartvideo/publish/preview, GET /posts, POST /posts, GET /smartvideo/publish/preview, POST /smartvideo/publish/now, GET /posts
+ALL OK (22/22)

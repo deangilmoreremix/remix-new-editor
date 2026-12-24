@@ -22,16 +22,20 @@ const carried = (path: string): string | null => {
 }
 const read = (p: string) => readFileSync(join(repo, p), 'utf8')
 
-// Patch 0021 (Telegram native) edits the carried nativeContent.ts (provider list, per-provider media limits, reply id prefix). The shared source is
-// the post-0021 text, so the check applies 0021's hunk for that one file to the 0009 copy with `patch -F0` and compares the result.
+// Later patches edit the carried files: 0021 (Telegram native) edits nativeContent.ts, 0022 (shared classification table) edits it again and
+// ADDS providerClassification.ts, and 0023 (Mastodon family) flips four entries of the table. The shared sources are the post-0023 text, so the
+// check replays those hunks, in patch order, on the carried copy with `patch -F0` and compares the result byte for byte.
 const NATIVE_CONTENT = 'libraries/nestjs-libraries/src/smartvideo/publish/nativeContent.ts'
+const CLASSIFICATION = 'libraries/nestjs-libraries/src/smartvideo/providerClassification.ts'
 const patch0021 = readFileSync(join(repo, 'services/postmill/patches/0021-smartvideo-telegram-native.patch'), 'utf8')
-const afterPatch0021 = (path: string, text: string): string => {
-  const start = patch0021.indexOf(`diff -ruN a/${path} b/${path}\n`)
-  if (start < 0) throw new Error(`0021 does not touch ${path}`)
-  const next = patch0021.indexOf('\ndiff -ruN ', start + 1)
-  const hunk = patch0021.slice(start, next < 0 ? undefined : next + 1)
-  const dir = mkdtempSync(join(tmpdir(), 'nc0021-'))
+const patch0022 = readFileSync(join(repo, 'services/postmill/patches/0022-smartvideo-shared-native-gate.patch'), 'utf8')
+const patch0023 = readFileSync(join(repo, 'services/postmill/patches/0023-smartvideo-mastodon-family-native.patch'), 'utf8')
+const afterPatch = (patchText: string, path: string, text: string): string => {
+  const start = patchText.indexOf(`diff -ruN a/${path} b/${path}\n`)
+  if (start < 0) throw new Error(`the patch does not touch ${path}`)
+  const next = patchText.indexOf('\ndiff -ruN ', start + 1)
+  const hunk = patchText.slice(start, next < 0 ? undefined : next + 1)
+  const dir = mkdtempSync(join(tmpdir(), 'ncpatch-'))
   try {
     mkdirSync(dirname(join(dir, path)), { recursive: true })
     writeFileSync(join(dir, path), text)
@@ -42,11 +46,24 @@ const afterPatch0021 = (path: string, text: string): string => {
     rmSync(dir, { recursive: true, force: true })
   }
 }
+/** The text of a file a patch creates (all-added hunk). */
+const createdBy = (patchText: string, path: string): string => {
+  const at = patchText.indexOf(`\n+++ b/${path}\t`)
+  if (at < 0) throw new Error(`the patch does not create ${path}`)
+  const rest = patchText.slice(patchText.indexOf('\n', at + 1) + 1)
+  const hunk = /^@@ -0,0 \+1,(\d+) @@\n/.exec(rest)
+  if (!hunk) throw new Error(`${path} is not a new file in the patch`)
+  return rest.slice(hunk[0].length).split('\n').slice(0, Number(hunk[1])).map((l) => l.slice(1)).join('\n') + '\n'
+}
 
 describe('patch 0009: carried copies', () => {
-  it('nativeContent.ts (with patch 0021 applied on top) and nativeApproval.ts are byte-identical to the shared sources', () => {
-    expect(afterPatch0021(NATIVE_CONTENT, carried(NATIVE_CONTENT) as string)).toBe(read('services/postmill/muapi/src/publish/nativeContent.ts'))
+  it('nativeContent.ts (with patches 0021 and 0022 applied on top) and nativeApproval.ts are byte-identical to the shared sources', () => {
+    const afterAll = afterPatch(patch0022, NATIVE_CONTENT, afterPatch(patch0021, NATIVE_CONTENT, carried(NATIVE_CONTENT) as string))
+    expect(afterAll).toBe(read('services/postmill/muapi/src/publish/nativeContent.ts'))
     expect(carried('libraries/nestjs-libraries/src/smartvideo/publish/nativeApproval.ts')).toBe(read('services/postmill/muapi/src/publish/nativeApproval.ts'))
+  })
+  it('providerClassification.ts (created by 0022, with 0023 applied on top) is byte-identical to the host copy', () => {
+    expect(afterPatch(patch0023, CLASSIFICATION, createdBy(patch0022, CLASSIFICATION))).toBe(read('services/postmill/muapi/src/providerClassification.ts'))
   })
   it('the frontend nativePublish.ts is byte-identical to the bridge source', () => {
     expect(carried('apps/frontend/src/components/media-tools/designer/bulk-video/nativePublish.ts')).toBe(read('services/postmill/bridge/src/nativePublish.ts'))
@@ -216,5 +233,62 @@ describe('patch 0021: scope', () => {
   it('only the native publish service opens an approved context', () => {
     const users = productionFiles.filter((f) => addedBy(f).includes('runWithApprovedNativePublish('))
     expect(users).toEqual(['libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts'])
+  })
+})
+
+// Patches 0022 (shared classification table and gate) and 0023 (Mastodon family hardening): what they may touch and never add.
+describe.each([
+  ['0022', patch0022],
+  ['0023', patch0023],
+])('patch %s: scope', (_n, text) => {
+  const files = [...text.matchAll(/^\+\+\+ b\/(\S+)\t/gm)].map((m) => m[1])
+  const addedBy = (file: string): string => {
+    const start = text.indexOf(`\n+++ b/${file}\t`)
+    const next = text.indexOf('\ndiff -ruN ', start + 1)
+    return text.slice(start, next < 0 ? undefined : next).split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).join('\n')
+  }
+  const productionFiles = files.filter((f) => !/\.(spec|test|int-spec|testkit|fixtures)\.[tj]sx?$/.test(f) && !/\.json$/.test(f))
+  const added = productionFiles.map(addedBy).join('\n')
+
+  it('adds no schema, migration, workflow, Inngest function, timer or cron, and no publish-capable agent tool', () => {
+    expect(files.filter((f) => /schema\.prisma|migrations?\//.test(f))).toEqual([])
+    expect(files.filter((f) => /workflows?\/|inngest|smartvideo\/channels\/|agent-tools/i.test(f))).toEqual([])
+    for (const forbidden of ['@Cron', 'setInterval(', 'inngest.createFunction', 'createFunction(', 'post-publish', 'autopost-process', 'missing-post-finder', 'startWorkflow']) {
+      expect(added, forbidden).not.toContain(forbidden)
+    }
+  })
+
+  it('never reads an environment variable that could enable a provider, and never touches the MuAPI key', () => {
+    expect(added).not.toMatch(/process\.env\.SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS/)
+    expect(added).not.toMatch(/x-api-key|MUAPI_KEY|muapiKey|getMuapiKey|api\.muapi\.ai/i)
+    // the allow-list may only be read to NARROW the table (never assigned as a registration source)
+    expect(added).not.toMatch(/SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS\s*=\s*[^=]/)
+  })
+
+  it('only the native publish service opens an approved context', () => {
+    const users = productionFiles.filter((f) => addedBy(f).includes('runWithApprovedNativePublish('))
+    expect(users.filter((f) => f !== 'libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts')).toEqual([])
+  })
+})
+
+describe('patch 0022: the table is the only place a provider is switched on', () => {
+  it('the table is a pure data module with no imports and no environment access', () => {
+    const table = createdBy(patch0022, CLASSIFICATION)
+    expect(table).not.toMatch(/^import /m)
+    expect(table).not.toMatch(/process\.env|require\(/)
+  })
+  it('the frozen constant is derived from the table, with no provider ids written in native-providers.ts', () => {
+    const np = [...patch0022.matchAll(/^\+\+\+ b\/(\S+native-providers\.ts)\t/gm)].length
+    expect(np).toBe(1)
+    const start = patch0022.indexOf('\n+++ b/libraries/nestjs-libraries/src/smartvideo/native-providers.ts\t')
+    const next = patch0022.indexOf('\ndiff -ruN ', start + 1)
+    const added = patch0022.slice(start, next < 0 ? undefined : next).split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).join('\n')
+    expect(added).toMatch(/enabledNativeProviderIds\(\)/)
+    expect(added).not.toMatch(/'(bluesky|telegram|mastodon|gotosocial|akkoma|friendica)'/)
+  })
+  it('the host list of enabled native providers equals the table\'s enabled native rows', async () => {
+    const { PROVIDER_CLASSIFICATION } = await import('../src/providerClassification')
+    const { NATIVE_PUBLISH_PROVIDERS } = await import('../src/publish/nativeContent')
+    expect(Object.keys(NATIVE_PUBLISH_PROVIDERS).sort()).toEqual(PROVIDER_CLASSIFICATION.filter((e) => e.route === 'native' && e.verdict === 'enabled').map((e) => e.id).sort())
   })
 })
