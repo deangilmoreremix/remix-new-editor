@@ -64,6 +64,12 @@ function swot(report, p, summary) {
 
 /** 30, 60 and 90 days: the worst problems first, then services, then steady monthly work. */
 function plans(report, p, summary) {
+  // The recommendation layer already decided what goes in which month (and why), so the package says the same thing the reports do.
+  const r = report.recommendations && report.recommendations.plan90;
+  if (r && Array.isArray(r.days1to30)) {
+    const text = (list) => list.map((t) => cut(t.task, 220));
+    return { d30: text(r.days1to30), d60: text(r.days31to60), d90: text(r.days61to90) };
+  }
   const fixes = (report.priorityFixes || []).filter((f) => f.fix || f.text);
   const opp = summary.opportunities;
   const d30 = fixes.slice(0, 4).map((f) => `${cut(f.categoryTitle, 50)}: ${actionOf(f)}`);

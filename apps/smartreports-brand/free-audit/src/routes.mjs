@@ -7,6 +7,8 @@
 //   GET    /_gate/free-audit/api/jobs/<id>/export.<docx|pptx|xlsx>   a Word, PowerPoint or Excel file of one of your audits
 //   POST   /_gate/free-audit/api/jobs/<id>/cancel        stop an audit that is waiting or running
 //   GET    /_gate/free-audit/api/jobs/<id>/profile       the normalised business profile (each field: value, source, collection time, availability)
+//   GET    /_gate/free-audit/api/jobs/<id>/reports       the six reports of one of your audits (titles and formats)
+//   GET    /_gate/free-audit/api/jobs/<id>/reports/<audit|competitors|website|opportunities|plan|proposal|all>.<html|docx|pptx|xlsx>[?agency=&contact=&tagline=&accent=&view=1]
 //   GET    /_gate/free-audit/api/jobs/<id>/package       the marketing package of one of your audits as JSON (plans, SWOT, posts, emails, scripts, proposal)
 //   GET    /_gate/free-audit/api/jobs/<id>/package.zip   the same as files: Word proposal, CSV calendars, emails, picture cards, brand kit, QR code, audit page
 //   GET    /_gate/free-audit/video?id=<id>   the video report maker (renders in the person's own browser with Remotion's web renderer)
@@ -32,6 +34,7 @@ import { VOICES } from './narrate.mjs';
 import { videoScript } from './video-script.mjs';
 import { buildPackage, COUNTS } from './package/content.mjs';
 import { packageZip } from './package/render.mjs';
+import { buildReports, FORMATS as REPORT_FORMATS, HTML_CSP, renderReports, REPORT_IDS, REPORTS } from './reports/index.mjs';
 import { INDUSTRIES } from './public/sources.mjs';
 import { prospectsCsv } from './market/scan.mjs';
 import { StoreError, createMarketStore } from './market/store.mjs';
@@ -268,6 +271,26 @@ export function createJobStore({
       } finally { exporting--; }
     },
     // The package is worked out from the finished report only. ROI inputs are optional numbers from the person; roi() clamps anything odd.
+    /** One of the six reports (or all of them) in one format, with the agency's own name and colour if given. Built from the finished audit only. */
+    async reportFile(sub, id, which, format, agency) {
+      const j = this.get(sub, id);
+      if (!j || j.status !== 'done' || !j.report || !REPORT_FORMATS[format] || (which !== 'all' && !REPORT_IDS.includes(which))) return null;
+      if (exporting >= MAX_EXPORTS) throw new Refusal(503, 'BUSY', 'Another file is being prepared. Try again in a few seconds.');
+      exporting++;
+      try {
+        const images = {};
+        for (const n of FOLD_IMAGES) { const a = readAsset(id, n); if (a) images[n] = a.buf; }
+        const model = buildReports(j.report, { agency, images, proposal: j.proposal || null });
+        return model ? await renderReports(model, which, format, images) : null;
+      } finally { exporting--; }
+    },
+    reportList(sub, id) {
+      const j = this.get(sub, id);
+      if (!j || j.status !== 'done' || !j.report) return null;
+      const model = buildReports(j.report, {});
+      if (!model) return null;
+      return { business: model.meta.business, score: model.meta.score, grade: model.meta.grade, formats: Object.keys(REPORT_FORMATS), reports: REPORTS.map((r) => ({ id: r.id, number: r.number, title: r.title, about: r.about })) };
+    },
     async packageFile(sub, id, kind, inputs) {
       const j = this.get(sub, id);
       if (!j || j.status !== 'done' || !j.report) return null;
@@ -374,6 +397,19 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, m
       if (pf && req.method === 'GET') {
         const j = jobs.get(session.sub, pf[1]);
         return j && j.status === 'done' && j.report && j.report.profile ? json(res, 200, { profile: j.report.profile, coverage: profileCoverage(j.report.profile) }) : json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
+      }
+      if (/^\/api\/jobs\/[a-f0-9]{32}\/reports$/.test(rest) && req.method === 'GET') {
+        const out = jobs.reportList(session.sub, rest.split('/')[3]);
+        return out ? json(res, 200, out) : json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
+      }
+      const rp = /^\/api\/jobs\/([a-f0-9]{32})\/reports\/([a-z]+)\.(html|docx|pptx|xlsx)$/.exec(rest);
+      if (rp && req.method === 'GET') {
+        const q = new URL(req.url, 'http://gateway').searchParams;
+        const f = await jobs.reportFile(session.sub, rp[1], rp[2], rp[3], { name: q.get('agency'), contact: q.get('contact'), tagline: q.get('tagline'), accent: q.get('accent') });
+        if (!f) return json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit or report.' });
+        const inline = rp[3] === 'html' && q.get('view') === '1';
+        res.writeHead(200, { ...common, 'Content-Type': f.type, 'Content-Disposition': `${inline ? 'inline' : 'attachment'}; filename="${f.name}"`, 'Cache-Control': 'no-store', 'Content-Length': f.buf.length, ...(rp[3] === 'html' ? { 'Content-Security-Policy': HTML_CSP } : {}) });
+        return res.end(f.buf);
       }
       const pk = /^\/api\/jobs\/([a-f0-9]{32})\/package(\.zip)?$/.exec(rest);
       if (pk && req.method === 'GET') {

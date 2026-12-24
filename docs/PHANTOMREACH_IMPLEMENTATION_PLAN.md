@@ -170,7 +170,7 @@ Principle: add **one data model and one report layer** on top of the existing pi
 | 02 Business discovery and deep research | **Done (local, fixtures)** | free-audit suite 337/337 (new `test/profile.test.mjs`, 14 tests), gateway 22/22, theme check clean, Chromium run through the real gateway: form, cancel, profile card (27 rows), cached notice, fresh run, 0 px mobile overflow. Details in section 9. | this commit |
 | 03 Website and marketing analysis | **Done (local, fixtures)** | free-audit suite 362/362 (new `test/analysis.test.mjs`, 25 tests), gateway and theme checks, Chromium run through the real gateway with three local competitor sites: comparison table, video opportunities, new navigation card, 0 px mobile overflow. Details in section 10. | this commit |
 | 04 Free AI recommendations | **Done (rules, local model and own key; browser models deferred)** | free-audit suite 381/381 (new `test/recommend.test.mjs`, 19 tests), gateway and theme checks, Chromium run through the real gateway with a stand-in local model: Recommendations card, evidence, written reasons, 90-day plan, 0 px mobile overflow. Details in section 11. | this commit |
-| 05 Six reports | Not started | | |
+| 05 Six reports | **Done (local, fixtures)** | free-audit suite 402/402 (new `test/reports.test.mjs`, 21 tests), gateway and theme checks, every format re-read with its own library and converted by LibreOffice (Word 21 pages, PowerPoint 90 slides, Excel opens), the web page printed to PDF and checked on a phone-width screen, and a Chromium run through the real gateway that downloaded all 28 files and viewed and printed one. Details in section 12. | this commit |
 | 06 Proposals and ROI | Not started | | |
 | 07 SmartVideo integration and final test | Not started | | |
 
@@ -250,3 +250,27 @@ Principle: add **one data model and one report layer** on top of the existing pi
 - OpenHiggsBolt and remix-new-editor were read by file search and the first lines of key files; I did not run the Lead Finder, Personalization or Video Pages studios.
 - The OpenHiggsBolt full `next build` has not been run.
 - "Done" means built and tested locally against fixtures, not proven in production.
+
+## 12. Task 05 record
+
+**Existing functionality reused:** the audit report, `report.profile` (Task 02), `report.recommendations` and its 90-day plan (Task 04), `report.comparison` (Task 03), the saved first-screen screenshots, the job store and its owner checks, the `docx`, `pptxgenjs`, `exceljs` and `sharp` libraries already in the package. The old one-file exports (`/export.docx|pptx|xlsx`) are unchanged.
+
+**New functionality:**
+- **One shared model** (`src/reports/model.mjs`): `buildReports(report, { agency, images })` returns the six reports (Business Audit, Competitor Intelligence, Website and Conversion Audit, Marketing Opportunity, 90-Day Action Plan, Sales Proposal), each a list of sections made of a few block types (paragraph, list, table, key-value rows, chart, image, colour palette). There is no second collection pipeline: the model only reads what the audit already holds.
+- **Evidence rules built in:** every statement is marked verified, recommendation or hypothetical. Every verified statement carries at least one numbered source (address or record, what it covers, the day it was collected), and each report ends with its own Sources table. Fields that were not found say "Not found on the site", fields that could not be checked say "Could not be checked", competitor measures that were not read say "not measured"; nothing becomes a zero.
+- **Five formats from the one model:** web page (`html.mjs`: responsive, print stylesheet, one hashed script for the print button, strict policy, pictures embedded), Word (`docx.mjs`), PowerPoint (`pptx.mjs`, long sections split over slides), Excel (`xlsx.mjs`, one sheet per report plus a cover) and PDF by printing the web page. SVG charts (`charts.mjs`: score ring, bars by area, you-against-competitors) are drawn as pictures in Word and PowerPoint. Chart.js was not added.
+- **Branding:** cover pages carry the business (its own colours from the site) and the agency (name, contact, tagline, accent colour typed by the person, kept in their browser and sent with each download link; cleaned to length and a valid colour on the service).
+- **Individual and combined downloads:** `GET /api/jobs/<id>/reports` and `GET /api/jobs/<id>/reports/<audit|competitors|website|opportunities|plan|proposal|all>.<html|docx|pptx|xlsx>`, owner-only. UI: a Reports and downloads card with View / PDF (filled), Word, PowerPoint and Excel for each report and for the complete package.
+- **Shared plan:** the marketing package's 30/60/90 plan (`package/content.mjs`) now reads the same recommendations plan, so the package and the reports can no longer disagree.
+
+**APIs and libraries:** none new. No credentials. Nothing is fetched while building a report.
+
+**Changed files:** new `free-audit/src/reports/{model,charts,html,docx,pptx,xlsx,index}.mjs`, `test/reports.test.mjs`; `routes.mjs`, `package/content.mjs`, `ui/app.js`, `ui/app.css`, `test/package.test.mjs`, the brand README, the studio guide `smartreports.json`.
+
+**Known limitations:**
+- **Report 6 is a baseline here:** package prices are blank placeholders ("[set by you]") and the return-on-investment section tells the person to enter numbers. Editable pricing, Good-Better-Best packages and the calculator are Task 06.
+- PDF is the browser's own print of the web page (a server-side PDF would need a second rendering path). The print stylesheet was checked in Chromium (a 30-page PDF for the whole package).
+- Excel files hold the numbers behind each chart as tables, not drawn charts. Word and PowerPoint files were opened with LibreOffice, not Microsoft Office or Keynote.
+- The agency's logo is not supported (only a name, contact line, tagline and colour), because adding a logo would mean uploading and storing a picture.
+- Competitor prices are not collected, so the competitor report says so instead of comparing prices.
+- Everything ran on fixtures: no live OpenStreetMap or real competitor sites.

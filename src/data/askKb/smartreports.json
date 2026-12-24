@@ -34,7 +34,8 @@
     "Marketing package: plans, proposal, content calendar, emails, scripts, picture cards, brand kit and QR code from one audit, with no key",
     "Business profile review: every collected field with its source, collection time and availability, before any report is made",
     "Competitor comparison: light audits of up to three nearby competitors on ten measures, with unmeasured data left out rather than scored zero",
-    "Evidence-backed recommendations with impact, effort, priority and service, and a 90-day plan; model text is checked against the audit before it is shown"
+    "Evidence-backed recommendations with impact, effort, priority and service, and a 90-day plan; model text is checked against the audit before it is shown",
+    "Six client-ready reports (audit, competitors, website and conversion, opportunities, 90-day plan, proposal) as web page, Word, PowerPoint and Excel, with your branding and numbered sources"
   ],
   "featureExplanations": [
     {
@@ -96,6 +97,10 @@
     {
       "feature": "Recommendations and the 90-day plan",
       "explanation": "Every audit now ends its summary with a Recommendations card built from the findings by fixed rules (no model, no key), so the same audit always gives the same list. It shows strengths and weaknesses, where the business is ahead of or behind the competitors that were read, and the services to offer, strongest first. Recommendations are grouped as website, search, video, social media, content, reputation, email and brand. Each one gives the action, the findings it rests on (with the page or record and the time each was seen, under Evidence), and estimated impact, effort and priority: high-impact, low-effort work is ranked first. A 90-day plan spreads them over days 1 to 30, 31 to 60 and 61 to 90, each task with a measure to watch (such as the audit score when re-run) and never an invented target. If a model is available (a person's own OpenAI key, or a local model the operator runs), it may add a written summary and a plain-words reason for a few recommendations. Its answer is checked against the audit first: a number, price, web address, name or promise that is not in the audit gets the whole written part left out, with a note saying so, and the rule-based recommendations stay. Browser-run models (Transformers.js, WebLLM) are not included."
+    },
+    {
+      "feature": "Six reports and downloads",
+      "explanation": "Every finished audit has a Reports and downloads card with six reports built from the one audit, so they always agree: the Comprehensive Business Audit, the Competitor Intelligence Report, the Website and Conversion Audit, the Marketing Opportunity Report, the 90-Day Marketing Action Plan and the Personalized Sales Proposal. Each opens as a web page (press Print / save as PDF for a PDF) and downloads as Word, PowerPoint and Excel, or all six come together as one package. Type your agency name, contact line, tagline and an accent colour once and they go on every cover; they stay in your browser. Without an accent the business's own colours from its site are used. Each statement is marked Verified (seen on the public site, with a numbered source and the day it was read), Recommendation (a suggestion) or Hypothetical (an illustration from numbers a person typed). Anything that could not be checked says so; it is never scored zero or guessed. The competitor report compares only what both sides could measure, and says plainly when no nearby competitor with a website was found. Charts are drawn in the files themselves."
     }
   ],
   "howToUse": "1. Open SmartReports at #/smartreports (you must be signed in with SmartVideo full access). 2. Choose New audit, type the business name and, if you know them, the city and state, then start the audit. 3. Open the finished report from Audits. 4. Download it as PDF, DOCX, PPTX or XLSX.",

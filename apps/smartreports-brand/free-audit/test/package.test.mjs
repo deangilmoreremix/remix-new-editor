@@ -32,6 +32,9 @@ describe('marketing package content', () => {
     for (const n of [report.counts.fail, report.counts.warn, ((report.categories.find((c) => c.id === 'footprint') || { data: {} }).data.competitors || []).length]) allowed.add(String(n));
     // Numbers inside the audit's own fix wording (such as an image size it recommends) are the audit's, not ours.
     for (const f of report.priorityFixes) for (const m of `${f.text} ${f.fix || ''}`.match(/\d+/g) || []) allowed.add(m);
+    // The plans now come from the recommendations, which quote the audit's own advice (such as "15 to 30 second clips"): numbers in that advice are the audit's too.
+    const advice = report.categories.flatMap((c) => [...c.findings.map((f) => `${f.text} ${f.fix || ''}`), ...((c.data && c.data.videoTypes) || []).map((v) => `${v.evidence || ''} ${v.recommendation || ''}`)]);
+    for (const t of advice) for (const m of t.match(/\d+/g) || []) allowed.add(m);
     const text = JSON.stringify([p.swot, p.plans, p.sales.elevator]);
     for (const m of text.match(/\d+/g) || []) assert.ok(allowed.has(m) || m.length > 3, `unexplained number ${m} in ${text.slice(Math.max(0, text.indexOf(m) - 60), text.indexOf(m) + 30)}`);
   });
@@ -110,8 +113,16 @@ describe('the package on the job store', () => {
 });
 
 describe('plan lines are actions, not bare links', () => {
+  it('takes the plans from the shared recommendations when the report has them', () => {
+    const p = buildPackage(report);
+    const r = report.recommendations.plan90;
+    assert.equal(p.plans.d30.length, r.days1to30.length); assert.equal(p.plans.d90.length, r.days61to90.length);
+    assert.ok(r.days1to30.every((t) => p.plans.d30.some((l) => l.startsWith(t.task.slice(0, 40)))), 'every 30-day task appears in the package');
+    assert.ok(!p.plans.d30.some((l) => /https?:\/\//.test(l)));
+  });
   it('turns a fix that is only a link into the finding itself', () => {
     const odd = structuredClone(report);
+    delete odd.recommendations; // the plans come from the recommendations when there are any; this exercises the older path for reports without them
     odd.priorityFixes = [{ categoryTitle: 'Accessibility', categoryId: 'accessibility', text: 'Buttons must have discernible text.', fix: 'See https://dequeuniversity.com/rules/axe/4.14/button-name', impact: 'high' }, ...odd.priorityFixes.slice(0, 2)];
     const p = buildPackage(odd);
     assert.match(p.plans.d30[0], /^Accessibility: Sort out: Buttons must have discernible text\./);

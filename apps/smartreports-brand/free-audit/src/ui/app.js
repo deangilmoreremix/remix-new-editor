@@ -479,6 +479,60 @@
             h('td', null, f.availability === 'found' ? v.slice(0, 300) : h('span', { class: 'muted' }, label[f.availability])), h('td', { class: 'muted' }, f.availability === 'found' ? src : ''));
         })))));
   }
+  // Reports and downloads: the six reports (web page, Word, PowerPoint, Excel; PDF by printing the web page) and the combined package, with the agency's own name and
+  // colour on the cover. The branding is kept in this browser only and sent as part of each download link; nothing is stored on the service.
+  var REPORTS = [
+    ['audit', 'Comprehensive Business Audit', 'Profile, branding, digital presence, strengths and weaknesses, evidence'],
+    ['competitors', 'Competitor Intelligence Report', 'Nearby competitors compared on the measures both sides could read'],
+    ['website', 'Website and Conversion Audit', 'Performance, mobile, SEO, accessibility, links, calls to action, screenshots'],
+    ['opportunities', 'Marketing Opportunity Report', 'Brand, video, social, content, email, reputation, and the services that cover them'],
+    ['plan', '90-Day Marketing Action Plan', 'Tasks for days 1 to 30, 31 to 60 and 61 to 90, each with a way to measure it'],
+    ['proposal', 'Personalized Sales Proposal', 'What we found, what to do, package options and next steps'],
+  ];
+  function reportsCard(id) {
+    var KEY = 'smartreports.agency';
+    var saved = {};
+    try { saved = JSON.parse(window.localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+    var fields = {
+      agency: h('input', { type: 'text', maxlength: '80', placeholder: 'Your agency name', value: saved.agency || '', autocomplete: 'organization' }),
+      contact: h('input', { type: 'text', maxlength: '160', placeholder: 'Email, phone or booking link', value: saved.contact || '' }),
+      tagline: h('input', { type: 'text', maxlength: '100', placeholder: 'A short line under your name (optional)', value: saved.tagline || '' }),
+      accent: h('input', { type: 'color', value: /^#[0-9a-f]{6}$/i.test(saved.accent || '') ? saved.accent : '#d9ff00', 'aria-label': 'Accent colour' }),
+    };
+    var links = [];
+    function qs(view) {
+      var q = [];
+      ['agency', 'contact', 'tagline'].forEach(function (k) { var v = fields[k].value.trim(); if (v) q.push(k + '=' + encodeURIComponent(v)); });
+      if (fields.accent.value && fields.accent.value !== '#d9ff00') q.push('accent=' + encodeURIComponent(fields.accent.value));
+      if (view) q.push('view=1');
+      return q.length ? '?' + q.join('&') : '';
+    }
+    function link(which, fmt, label, view) {
+      var a = h('a', { class: view ? 'btn primary' : 'btn ghost', href: '#', target: view ? '_blank' : null, rel: view ? 'noopener' : null, download: view ? null : '' }, label);
+      links.push(function () { a.setAttribute('href', API + '/' + id + '/reports/' + which + '.' + fmt + qs(view)); });
+      return a;
+    }
+    function row(which, title, about) {
+      return h('div', { class: 'rep-row' }, h('div', null, h('strong', null, title), h('div', { class: 'muted small' }, about)),
+        h('div', { class: 'actions' }, link(which, 'html', 'View / PDF', true), link(which, 'docx', 'Word'), link(which, 'pptx', 'PowerPoint'), link(which, 'xlsx', 'Excel')));
+    }
+    function refresh() {
+      try { window.localStorage.setItem(KEY, JSON.stringify({ agency: fields.agency.value, contact: fields.contact.value, tagline: fields.tagline.value, accent: fields.accent.value })); } catch (e) { /* private mode: it is just not remembered */ }
+      links.forEach(function (f) { f(); });
+    }
+    var card = h('div', { class: 'card noprint', id: 'reports' }, h('h3', null, 'Reports and downloads'),
+      h('p', { class: 'muted' }, 'Six reports from this one audit, each as a web page, Word, PowerPoint and Excel file, or all together as one package. Open the web page and press Print / save as PDF for a PDF. Every statement is marked Verified (seen on the site, with its source and date), Recommendation (a suggestion) or Hypothetical (an illustration from numbers a person typed).'),
+      h('div', { class: 'brand-grid' },
+        h('label', { class: 'roi-f' }, h('span', { class: 'muted' }, 'Agency name on the cover'), fields.agency), h('label', { class: 'roi-f' }, h('span', { class: 'muted' }, 'Contact line'), fields.contact),
+        h('label', { class: 'roi-f' }, h('span', { class: 'muted' }, 'Tagline'), fields.tagline), h('label', { class: 'roi-f' }, h('span', { class: 'muted' }, 'Accent colour'), fields.accent)),
+      h('p', { class: 'muted small' }, 'Your branding stays in this browser and goes into the files you download. The business’s own colours are used on the reports when you leave the accent as it is.'),
+      h('div', { class: 'rep-row all' }, h('div', null, h('strong', null, 'Complete package'), h('div', { class: 'muted small' }, 'All six reports in one file')),
+        h('div', { class: 'actions' }, link('all', 'html', 'View / PDF', true), link('all', 'docx', 'Word'), link('all', 'pptx', 'PowerPoint'), link('all', 'xlsx', 'Excel'))),
+      REPORTS.map(function (x) { return row(x[0], x[1], x[2]); }));
+    Object.keys(fields).forEach(function (k) { fields[k].addEventListener('input', refresh); });
+    refresh();
+    return card;
+  }
   // The marketing package: plans, SWOT, posts, emails and scripts made from this audit's findings (no model, no key). The preview loads on demand.
   function packageCard(id) {
     var body = h('div', { class: 'pkg-body' });
@@ -536,6 +590,7 @@
       profileCard(r),
       summaryCard(r),
       recommendationsCard(r),
+      reportsCard(id),
       top.length ? h('div', { class: 'card' }, h('h3', null, 'Fix these first'),
         h('ol', { class: 'fixes' }, top.slice(0, 8).map(function (f) {
           return h('li', null, h('span', { class: 'chip ' + f.impact }, f.impact), ' ', h('strong', null, f.categoryTitle + ': '), f.text, f.fix ? h('div', { class: 'fix' }, f.fix) : null);
