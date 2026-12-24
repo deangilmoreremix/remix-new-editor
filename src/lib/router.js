@@ -34,7 +34,7 @@ const ROUTE_MAP = {
   'Video Agent Studio': 'video-agent-studio',
   'SmartChat': 'smartchat',
   'Zack D Studio': 'zackd',
-  'MicroDrama Studio': 'microdrama',
+  'AI Micro Drama': 'microdrama',
   'SmartWarmupAI': 'smartwarmupai',
   'SmartReports': 'smartreports',
   'SmartAgentSDR': 'agentsdr',

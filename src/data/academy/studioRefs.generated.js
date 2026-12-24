@@ -104,7 +104,7 @@ export const STUDIO_LESSON_REFS = {
  },
  "microdrama": {
   "track": "18-video-studios",
-  "lesson": "13-microdrama-studio",
+  "lesson": "13-ai-micro-drama",
   "why": "Full lesson: Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard,…"
  },
  "text-to-image": {
@@ -455,9 +455,9 @@ export const STUDIO_APPS_DATA = {
     "app_name": "SmartVidDownloader",
     "pageId": "media-hub"
    },
-   "18-video-studios::13-microdrama-studio": {
+   "18-video-studios::13-ai-micro-drama": {
     "app_id": "studio-microdrama",
-    "app_name": "MicroDrama Studio",
+    "app_name": "AI Micro Drama",
     "pageId": "microdrama"
    }
   }

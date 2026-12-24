@@ -1,6 +1,6 @@
 {
   "id": "microdrama",
-  "name": "MicroDrama Studio",
+  "name": "AI Micro Drama",
   "route": "#/microdrama",
   "description": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.",
   "keyFeatures": [
@@ -11,9 +11,9 @@
     "Live progress for each stage",
     "Watch and download the finished video"
   ],
-  "howToUse": "Open MicroDrama Studio at #/microdrama, type an idea or paste a script, pick a style and click Generate. It runs on your own MuAPI key and uses paid credits.",
+  "howToUse": "Open AI Micro Drama at #/microdrama, type an idea or paste a script, pick a style and click Generate. It runs on your own MuAPI key and uses paid credits.",
   "howToSteps": [
-    "Open MicroDrama Studio from the side menu, or go to #/microdrama.",
+    "Open AI Micro Drama from the side menu, or go to #/microdrama.",
     "Choose Idea to Video or Script to Video.",
     "Type your story idea, or paste your scene script.",
     "Pick a visual style and add any extra requirements.",
@@ -209,7 +209,7 @@
   ],
   "gettingStarted": [
     "Add your MuAPI key in Settings.",
-    "Open MicroDrama Studio.",
+    "Open AI Micro Drama.",
     "Type an idea and click Generate."
   ],
   "bestPractices": [

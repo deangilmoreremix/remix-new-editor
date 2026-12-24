@@ -65,7 +65,7 @@ Grouped as in the side menu. "↳" marks a page that lives inside the menu entry
 | Character Studio | #/character | /studios/character-studio | 12 | 10 (rest use the studio thumbnail) |
 | AI Influencer | #/influencer | /studios/ai-influencer | 15 | 9 (rest use the studio thumbnail) |
 | Zack D Studio | #/zackd | /studios/zack-d-studio | 14 | 4 (rest use the studio thumbnail) |
-| MicroDrama Studio | #/microdrama | /studios/microdrama-studio | 6 | 0 (rest use the studio thumbnail) |
+| AI Micro Drama | #/microdrama | /studios/ai-micro-drama | 6 | 0 (rest use the studio thumbnail) |
 
 ### AI Agents
 

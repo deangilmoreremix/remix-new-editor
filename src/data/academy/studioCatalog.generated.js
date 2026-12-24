@@ -104,7 +104,7 @@ export const STUDIO_TRACKS = [
    "18-video-studios::10-ai-vfx-studio",
    "18-video-studios::11-video-tools",
    "18-video-studios::12-smartviddownloader",
-   "18-video-studios::13-microdrama-studio"
+   "18-video-studios::13-ai-micro-drama"
   ],
   "templateIds": [
    "18-video-studios::video-studio-first-run",
@@ -119,7 +119,7 @@ export const STUDIO_TRACKS = [
    "18-video-studios::ai-vfx-studio-first-run",
    "18-video-studios::video-tools-first-run",
    "18-video-studios::smartviddownloader-first-run",
-   "18-video-studios::microdrama-studio-first-run"
+   "18-video-studios::ai-micro-drama-first-run"
   ],
   "assetIds": [
    "18-video-studios::video-studio-tour",
@@ -1076,16 +1076,16 @@ export const STUDIO_LESSONS = [
   "openRoute": "media-hub"
  },
  {
-  "id": "18-video-studios::13-microdrama-studio",
+  "id": "18-video-studios::13-ai-micro-drama",
   "trackSlug": "18-video-studios",
   "order": 13,
   "title": "Turn One Story Idea into a Short Drama",
   "summary": "Type an idea or paste a scene script, choose the look and shape, follow the progress and download the finished drama.",
   "time": "~30 minutes",
   "prerequisites": "None",
-  "rawPath": "/academy/18-video-studios/raw/lessons/13-microdrama-studio.md",
+  "rawPath": "/academy/18-video-studios/raw/lessons/13-ai-micro-drama.md",
   "relatedTemplateIds": [
-   "18-video-studios::microdrama-studio-first-run"
+   "18-video-studios::ai-micro-drama-first-run"
   ],
   "relatedAssetIds": [],
   "openRoute": "microdrama"
@@ -2492,15 +2492,15 @@ export const STUDIO_TEMPLATE_META = [
   "rawPath": "/academy/18-video-studios/raw/templates/smartviddownloader-first-run.md"
  },
  {
-  "id": "18-video-studios::microdrama-studio-first-run",
+  "id": "18-video-studios::ai-micro-drama-first-run",
   "trackSlug": "18-video-studios",
   "kind": "studio-first-run",
-  "title": "MicroDrama Studio: First Run Checklist",
-  "description": "A fill-in checklist for your first result in MicroDrama Studio.",
-  "lessonId": "18-video-studios::13-microdrama-studio",
+  "title": "AI Micro Drama: First Run Checklist",
+  "description": "A fill-in checklist for your first result in AI Micro Drama.",
+  "lessonId": "18-video-studios::13-ai-micro-drama",
   "assetIds": [],
   "ctaLabel": "Use Template",
-  "rawPath": "/academy/18-video-studios/raw/templates/microdrama-studio-first-run.md"
+  "rawPath": "/academy/18-video-studios/raw/templates/ai-micro-drama-first-run.md"
  },
  {
   "id": "19-quick-generators::text-to-image-first-run",

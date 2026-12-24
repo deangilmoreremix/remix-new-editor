@@ -17,7 +17,7 @@ const pick = (btn, label) => {
 };
 const type = (text) => { const t = $('#md-prompt-textarea'); t.value = text; t.dispatchEvent(new Event('input')); };
 
-describe('MicroDrama Studio', () => {
+describe('AI Micro Drama', () => {
   let studio;
   beforeEach(() => { vi.clearAllMocks(); vi.useFakeTimers(); document.body.innerHTML = ''; studio = MicroDramaStudio(); document.body.appendChild(studio); });
   afterEach(() => { studio.cleanup(); vi.useRealTimers(); });
@@ -55,7 +55,7 @@ describe('MicroDrama Studio', () => {
   });
 
   it('shows the server error when a job cannot start', async () => {
-    call.mockRejectedValueOnce(new Error('MicroDrama Studio is not set up on this site yet'));
+    call.mockRejectedValueOnce(new Error('AI Micro Drama is not set up on this site yet'));
     type('a story');
     button('Generate').click();
     await vi.advanceTimersByTimeAsync(0);

@@ -18,10 +18,10 @@ const json = (statusCode, body) => ({ statusCode, headers: { 'Content-Type': 'ap
 const fail = (statusCode, error) => json(statusCode, { error });
 
 export async function handle(event, { fetchImpl = fetch, paid = hasPaidAccess } = {}) {
-  if (!(await paid(event.auth))) return fail(403, 'MicroDrama Studio needs SmartVideo full access.');
+  if (!(await paid(event.auth))) return fail(403, 'AI Micro Drama needs SmartVideo full access.');
   const base = (process.env.MICRODRAMA_GATEWAY_URL || '').replace(/\/+$/, '');
   const token = process.env.MICRODRAMA_GATEWAY_TOKEN;
-  if (!base || !token) return fail(503, 'MicroDrama Studio is not set up on this site yet');
+  if (!base || !token) return fail(503, 'AI Micro Drama is not set up on this site yet');
 
   const owner = event.auth.userId;
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
@@ -45,11 +45,11 @@ export async function handle(event, { fetchImpl = fetch, paid = hasPaidAccess } 
   try {
     const res = await fetchImpl(url, { ...init, signal: AbortSignal.timeout(9_000) });
     const data = await res.json();
-    if (!res.ok) return fail(res.status, typeof data.detail === 'string' ? data.detail : 'MicroDrama request failed');
+    if (!res.ok) return fail(res.status, typeof data.detail === 'string' ? data.detail : 'AI Micro Drama request failed');
     const { video_path: videoPath, ...rest } = data;
     return json(200, videoPath ? { ...rest, video_url: `${base}${videoPath}` } : rest);
   } catch {
-    return fail(502, 'The MicroDrama server did not answer. Try again in a moment.');
+    return fail(502, 'The AI Micro Drama server did not answer. Try again in a moment.');
   }
 }
 

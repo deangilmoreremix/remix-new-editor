@@ -10,7 +10,7 @@ Every studio in the SmartVideo side menu, the pages inside them, and every featu
 - **Start here**: [Explore](#explore), [Apps](#apps), [SmartVid Studio](#smartvid-studio), [Academy](#academy)
 - **Image**: [Image Studio](#image-studio), [Image to Image](#image-to-image), [Text to Image](#text-to-image), [Edit Studio](#edit-studio), [Upscale Suite](#upscale-suite), [Product Shot Studio](#product-shot-studio), [Brand Studio](#brand-studio), [Asset Editor](#asset-editor), [Brand DNA Editor](#brand-dna-editor), [Campaign Studio](#campaign-studio), [Photo Studio](#photo-studio)
 - **Video**: [Video Studio](#video-studio), [Image to Video](#image-to-video), [Text to Video](#text-to-video), [Video to Video](#video-to-video), [Video Watermark Remover](#video-watermark-remover), [Cinema Studio](#cinema-studio), [Templates](#templates), [Cinema Templates](#cinema-templates), [Storyboard Studio](#storyboard-studio), [Animate Studio](#animate-studio), [Effects Studio](#effects-studio), [AI VFX Studio](#ai-vfx-studio), [Video Tools](#video-tools)
-- **Audio & Avatars**: [Audio Studio](#audio-studio), [Lip Sync Studio](#lip-sync-studio), [Avatar Studio](#avatar-studio), [Character Studio](#character-studio), [AI Influencer](#ai-influencer), [Zack D Studio](#zack-d-studio), [MicroDrama Studio](#microdrama-studio)
+- **Audio & Avatars**: [Audio Studio](#audio-studio), [Lip Sync Studio](#lip-sync-studio), [Avatar Studio](#avatar-studio), [Character Studio](#character-studio), [AI Influencer](#ai-influencer), [Zack D Studio](#zack-d-studio), [AI Micro Drama](#ai-micro-drama)
 - **AI Agents**: [Animation Agent](#animation-agent), [Motion Director](#motion-director), [Director](#director)
 - **Editors**: [Timeline Editor](#timeline-editor), [Video Analytics & Retarget](#video-analytics--retarget), [SmartChat](#smartchat), [Workbench](#workbench)
 - **Marketing & Outreach**: [Personalizer](#personalizer), [Video Outreach](#video-outreach), [Find My Brand](#find-my-brand), [Lead Finder](#lead-finder), [Recorder](#recorder), [SmartWarmupAI](#smartwarmupai), [SmartReports](#smartreports), [SmartAgentSDR](#smartagentsdr), [SmartSales AI](#smartsales-ai), [Website Builder](#website-builder)
@@ -845,9 +845,9 @@ One question to a finished short video: script, characters, keyframes, clips and
 | Resume after reload | The project is saved in your browser as you work. Generations that were still running when the page was closed or reloaded are picked up again when you return, and a 'Recovered a generation that was still running' message appears. |
 | History sidebar | A 'History' strip on the right shows videos you saved to the library (up to 30). Click one to play it full screen; the small cross removes it from the list. |
 
-### MicroDrama Studio
+### AI Micro Drama
 
-Route `#/microdrama` · public guide `/studios/microdrama-studio` · 6 features
+Route `#/microdrama` · public guide `/studios/ai-micro-drama` · 6 features
 
 Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.
 

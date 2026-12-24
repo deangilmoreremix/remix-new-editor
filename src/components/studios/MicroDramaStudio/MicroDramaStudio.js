@@ -1,4 +1,4 @@
-// SmartVid MicroDrama Studio: idea or script -> short drama. The pipeline is the unmodified
+// SmartVid AI Micro Drama: idea or script -> short drama. The pipeline is the unmodified
 // https://github.com/Anil-matcha/Open-AI-Micro-Drama-Generator, run by the shared gateway (see
 // netlify/functions/microdrama.js). Built like the other studios: hero banner, prompt bar with pills, card grid.
 import { mountStudioChrome } from '../../../lib/studioChrome.js';
@@ -60,7 +60,7 @@ export function MicroDramaStudio() {
   const brokenUrls = new Set(); // links the player could not load; a fresh link is a new entry
 
   const hero = el('div', 'flex flex-col items-center mb-2 md:mb-4 animate-fade-in-up w-full');
-  hero.appendChild(createStudioHeader('microdrama', 'MicroDrama Studio', 'Turn one story idea into a short drama'));
+  hero.appendChild(createStudioHeader('microdrama', 'AI Micro Drama', 'Turn one story idea into a short drama'));
 
   const promptWrapper = el('div', 'w-full relative z-40 animate-fade-in-up');
   const bar = el('div', 'w-full bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] md:rounded-[2.5rem] p-3 md:p-5 flex flex-col gap-3 md:gap-5 shadow-3xl');

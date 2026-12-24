@@ -273,6 +273,14 @@
     "blurb": "Agents and tools that plan, build, personalize and send video for you.",
     "guides": [
       {
+        "slug": "ai-micro-drama",
+        "name": "AI Micro Drama",
+        "route": "microdrama",
+        "shortDescription": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.",
+        "features": 6,
+        "thumbnail": "/guides/ai-micro-drama/overview.webp"
+      },
+      {
         "slug": "video-agent",
         "name": "Animation Agent",
         "route": "video-agent",
@@ -303,14 +311,6 @@
         "shortDescription": "Search local businesses by niche and location and save them as leads.",
         "features": 22,
         "thumbnail": "/guides/lead-finder/overview.webp"
-      },
-      {
-        "slug": "microdrama-studio",
-        "name": "MicroDrama Studio",
-        "route": "microdrama",
-        "shortDescription": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.",
-        "features": 6,
-        "thumbnail": "/guides/microdrama-studio/overview.webp"
       },
       {
         "slug": "motion-director",

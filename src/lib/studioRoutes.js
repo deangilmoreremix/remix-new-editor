@@ -111,7 +111,7 @@ export const STUDIO_ROUTES = {
   'video-agent': { label: 'Animation Agent', category: 'Agents' },
   smartchat: { label: 'SmartChat', category: 'Agents' },
   zackd: { label: 'Zack D Studio', category: 'Agents' },
-  microdrama: { label: 'MicroDrama Studio', category: 'Agents' },
+  microdrama: { label: 'AI Micro Drama', category: 'Agents' },
   'motion-director': { label: 'Motion Director', category: 'Agents' },
   director: { label: 'Director', category: 'Agents' },
   timeline: { label: 'Timeline Editor', category: 'Agents' },
@@ -220,7 +220,7 @@ export const NAV_GROUPS = [
     { id: 'character', label: 'Character' },
     { id: 'influencer', label: 'AI Influencer' },
     { id: 'zackd', label: 'Zack D' },
-    { id: 'microdrama', label: 'MicroDrama' },
+    { id: 'microdrama', label: 'AI Micro Drama' },
   ] },
   { title: 'AI Agents', items: [
     { id: 'video-agent', label: 'Animation Agent' },

@@ -42,7 +42,7 @@ export const STUDIO_DESCRIPTIONS = {
   academy: { name: 'Academy', text: 'Courses and guides for making AI video, with templates to try' },
   smartchat: { name: 'SmartChat', text: 'Edit a video by chatting with an AI agent, with a full timeline editor' },
   zackd: { name: 'Zack D Studio', text: 'Turn one question into a 3D animated explainer short' },
-  microdrama: { name: 'MicroDrama Studio', text: 'Turn one story idea into a short drama' },
+  microdrama: { name: 'AI Micro Drama', text: 'Turn one story idea into a short drama' },
   render: { name: 'Video Render', text: 'Export, queue and publish finished videos' },
   leadfinder: { name: 'Lead Finder', text: 'Find prospects to send personalized videos to' },
   settings: { name: 'Settings', text: 'Your API key and preferences.' },

@@ -63,7 +63,7 @@ const icon24 = (route) => getStudioIcon(route).replace(/width="18" height="18"/,
 const MORE_APPS = [
   { id: 'smartchat', name: 'SmartChat', description: 'Edit a video by chatting with an AI agent, with a full timeline editor', icon: icon24('smartchat'), badge: 'Editors', color: 'bg-primary/10 text-primary border-primary/20' },
   { id: 'zackd', name: 'Zack D Studio', description: 'Turn one question into a 3D animated explainer short', icon: icon24('zackd'), badge: 'Explainers', color: 'bg-amber-500/10 text-amber-400 border-amber-500/20' },
-  { id: 'microdrama', name: 'MicroDrama Studio', description: 'Turn one story idea into a short drama', icon: icon24('microdrama'), badge: 'Stories', color: 'bg-amber-500/10 text-amber-400 border-amber-500/20' },
+  { id: 'microdrama', name: 'AI Micro Drama', description: 'Turn one story idea into a short drama', icon: icon24('microdrama'), badge: 'Stories', color: 'bg-amber-500/10 text-amber-400 border-amber-500/20' },
   { id: 'templates', name: 'Templates', description: 'Ready-to-use image and video templates: pick one, add your media, generate', icon: icon24('templates'), badge: 'Templates', color: 'bg-sky-500/10 text-sky-400 border-sky-500/20' },
   { id: 'academy', name: 'Academy', description: 'Courses and guides for making AI video, with templates to try', icon: icon24('academy'), badge: 'Learn', color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' },
   { id: 'smart-video-studio', name: 'Smart Video Studio', description: 'Every model in one studio: pick a model or app, fill the form and generate', icon: icon24('smart-video-studio'), badge: 'All models', color: 'bg-primary/10 text-primary border-primary/20' },

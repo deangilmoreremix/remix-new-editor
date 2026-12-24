@@ -32,7 +32,7 @@ export default [
   {
     id: 'microdrama', route: 'microdrama', version: 1,
     steps: [
-      { title: 'MicroDrama Studio', body: 'One story idea becomes a short drama video.', target: header('microdrama'), side: 'bottom' },
+      { title: 'AI Micro Drama', body: 'One story idea becomes a short drama video.', target: header('microdrama'), side: 'bottom' },
       { title: 'Your story', body: 'Type a story idea, or paste a scene script in Script to Video mode.', target: '#md-prompt-textarea', side: 'top' },
     ],
   },

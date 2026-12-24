@@ -145,7 +145,7 @@ Watch and download the finished video
 
 ## How to use it
 
-1. Open MicroDrama Studio from the side menu, or go to #/microdrama.
+1. Open AI Micro Drama from the side menu, or go to #/microdrama.
 2. Choose Idea to Video or Script to Video.
 3. Type your story idea, or paste your scene script.
 4. Pick a visual style and add any extra requirements.

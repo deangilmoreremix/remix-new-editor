@@ -2790,8 +2790,8 @@ export const LESSONS_STUDIO = [
   ]
  },
  {
-  "id": "18-video-studios::13-microdrama-studio",
-  "slug": "18-video-studios::13-microdrama-studio",
+  "id": "18-video-studios::13-ai-micro-drama",
+  "slug": "18-video-studios::13-ai-micro-drama",
   "order": 13,
   "title": "Turn One Story Idea into a Short Drama",
   "summary": "Type an idea or paste a scene script, choose the look and shape, follow the progress and download the finished drama.",
@@ -2823,7 +2823,7 @@ export const LESSONS_STUDIO = [
    "Hard: write your own scene script, use Script to Video and compare the result with your idea run."
   ],
   "relatedTemplateIds": [
-   "18-video-studios::microdrama-studio-first-run"
+   "18-video-studios::ai-micro-drama-first-run"
   ],
   "relatedAssetIds": [],
   "steps": [
@@ -2835,8 +2835,8 @@ export const LESSONS_STUDIO = [
     "expect": "The Generate button becomes active.",
     "media": {
      "type": "image",
-     "src": "/guides/microdrama-studio/overview.webp",
-     "label": "MicroDrama Studio screen"
+     "src": "/thumbnails/studios/storyboard.webp",
+     "label": "AI Micro Drama screen"
     }
    },
    {
