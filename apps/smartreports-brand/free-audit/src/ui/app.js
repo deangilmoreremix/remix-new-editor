@@ -46,17 +46,68 @@
 
   function pill(score, grade) { return h('span', { class: 'pill ' + tone(score) }, score === null ? 'not scored' : score + ' · ' + grade); }
 
-  function findings(list) {
+  // Where a finding was seen: a link for a page address, plain text for anything else (DNS records, public sources).
+  function sourceOf(s) {
+    if (!s) return null;
+    var m = /^(https?:\/\/\S+?)( \(.*\))?$/.exec(s);
+    return m ? h('span', null, 'Seen at ', h('a', { href: m[1], target: '_blank', rel: 'noopener noreferrer' }, m[1].replace(/^https?:\/\//, '').slice(0, 60)), m[2] || '') : h('span', null, 'Source: ' + s);
+  }
+  function findings(list, usual) {
     return h('ul', { class: 'findings' }, list.map(function (f) {
+      // Only say where a finding was seen when it is somewhere other than the usual place for its card (the page the check read).
+      var src = f.source && f.source !== usual ? sourceOf(f.source) : null;
       return h('li', { class: 'f ' + f.severity }, h('span', { class: 'ico', 'aria-label': f.severity }, ICON[f.severity] || 'i'),
-        h('div', null, h('span', null, f.text), f.fix ? h('div', { class: 'fix' }, 'How to fix: ' + f.fix) : null));
+        h('div', null, h('span', null, f.text), f.fix ? h('div', { class: 'fix' }, 'How to fix: ' + f.fix) : null, src ? h('div', { class: 'src muted' }, src) : null));
     }));
   }
 
   function category(c) {
+    var counts = {}; c.findings.forEach(function (f) { if (f.source) counts[f.source] = (counts[f.source] || 0) + 1; });
+    var usual = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; })[0] || null;
+    var when = c.findings.length && c.findings[0].collectedAt ? c.findings[0].collectedAt : null;
     var d = h('details', { class: 'card cat', open: c.score !== null && c.score < 80 ? '' : false },
-      h('summary', null, h('span', { class: 'cat-t' }, c.title), pill(c.score, c.grade)), findings(c.findings));
+      h('summary', null, h('span', { class: 'cat-t' }, c.title), pill(c.score, c.grade)), findings(c.findings, usual),
+      usual ? h('p', { class: 'src muted' }, sourceOf(usual), when ? ' · collected ' + date(when) : '') : null);
     return d;
+  }
+
+  // The ten video types: what the site already has, and what could be built from material it already has. The evidence is what was seen; the suggestion is only a suggestion.
+  function opportunityCard(r) {
+    var c = r.categories.filter(function (x) { return x.id === 'opportunities'; })[0];
+    var types = c && c.data && c.data.videoTypes;
+    if (!types || !types.length) return null;
+    var label = { on_site: 'On the site', opportunity: 'Opportunity', not_applicable: 'Not applicable' };
+    var on = types.filter(function (t) { return t.status === 'on_site'; }).length;
+    var opp = types.filter(function (t) { return t.status === 'opportunity'; }).length;
+    return h('div', { class: 'card' }, h('h3', null, 'Video marketing opportunities'),
+      h('p', { class: 'muted' }, on + ' of 10 video types found on the site, ' + opp + ' could be made from material it already has. What was seen is shown as evidence; the suggestions are not faults.'),
+      h('div', { class: 'tablewrap' }, h('table', { class: 'prof opp' },
+        h('thead', null, h('tr', null, h('th', null, 'Video'), h('th', null, 'Status'), h('th', null, 'What was seen'), h('th', null, 'Suggestion'))),
+        h('tbody', null, types.map(function (t) {
+          return h('tr', { class: t.status === 'opportunity' ? '' : 'prof-miss' }, h('th', { scope: 'row' }, t.label), h('td', null, h('span', { class: 'chip ' + (t.status === 'opportunity' ? 'medium' : t.status === 'on_site' ? 'low' : '') }, label[t.status])),
+            h('td', null, t.evidence || ''), h('td', { class: 'muted' }, t.recommendation || ''));
+        })))));
+  }
+
+  // Nearby competitors that publish a website, read lightly and compared on what both sides could measure.
+  function comparisonCard(r) {
+    var cmp = r.comparison;
+    if (!cmp) return null;
+    if (cmp.status === 'none' || cmp.status === 'failed') return h('div', { class: 'card' }, h('h3', null, 'How you compare'), h('p', { class: 'muted' }, cmp.reason));
+    var shown = cmp.competitors.filter(function (c) { return c.status === 'audited'; });
+    var head = [h('th', null, 'Measure'), h('th', null, 'This business')].concat(shown.map(function (c) { return h('th', null, h('a', { href: c.url, target: '_blank', rel: 'noopener noreferrer' }, c.name)); }));
+    var tone2 = { ahead: 'low', behind: 'high', mixed: 'medium', level: '' };
+    var word = { ahead: 'ahead', behind: 'behind', mixed: 'mixed', level: 'level' };
+    var rows = cmp.indicators.map(function (i) {
+      var cells = shown.map(function (c) { var m = i.competitors.filter(function (x) { return x.host === c.host; })[0]; return h('td', { class: m && m.value === null ? 'muted' : '' }, m ? m.display : ''); });
+      return h('tr', null, [h('th', { scope: 'row' }, i.label), h('td', { class: i.you.value === null ? 'muted' : '' }, i.you.display)].concat(cells, [h('td', null, i.position ? h('span', { class: 'chip ' + tone2[i.position] }, word[i.position]) : h('span', { class: 'muted' }, '–'))]));
+    });
+    var notRead = cmp.competitors.filter(function (c) { return c.status !== 'audited'; });
+    return h('div', { class: 'card' }, h('h3', null, 'How you compare with nearby competitors'),
+      h('p', { class: 'muted' }, 'Read lightly on ' + date(cmp.collectedAt) + ' (three pages each, no browser). Ahead on: ' + (cmp.ahead.join(', ') || 'nothing measured') + '. Behind on: ' + (cmp.behind.join(', ') || 'nothing measured') + '.'),
+      h('div', { class: 'tablewrap' }, h('table', { class: 'prof cmp' }, h('thead', null, h('tr', null, head.concat([h('th', null, 'You are')]))), h('tbody', null, rows))),
+      notRead.length ? h('p', { class: 'muted' }, 'Not compared: ' + notRead.map(function (c) { return c.name + ' (' + c.error + ')'; }).join('; ') + '.') : null,
+      cmp.notes.map(function (n) { return h('p', { class: 'muted small' }, n); }));
   }
 
   function snapshot(r) {
@@ -446,6 +497,8 @@
           return h('li', null, h('span', { class: 'chip ' + f.impact }, f.impact), ' ', h('strong', null, f.categoryTitle + ': '), f.text, f.fix ? h('div', { class: 'fix' }, f.fix) : null);
         }))) : h('div', { class: 'card' }, h('h3', null, 'Nothing urgent to fix'), h('p', { class: 'muted' }, 'This site passes every check that needs no API key.')),
       bars(r),
+      comparisonCard(r),
+      opportunityCard(r),
       looks(r, id),
       changes(r, id),
       speed(r),

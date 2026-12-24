@@ -21,6 +21,7 @@ const PITCH = {
   structured: ['Structured data (schema) setup', 'Add valid business, service, product and FAQ markup so search engines can show rich results for the business.'],
   offerings: ['Service and pricing pages', 'Give each service its own page with a clear description, price guide and call to action so the site sells what the business sells.'],
   technology: ['Website platform upgrade', 'Replace outdated libraries and platform versions and switch on compression and caching so the site is faster and safer.'],
+  experience: ['Navigation and trust upgrade', 'Simplify the menu, add the About, team and policy pages visitors look for, give every service and town its own page, and link the pages to each other.'],
   footprint: ['Local citation clean-up', 'Make the address and details match the business’s map and directory listings.'],
 };
 const WEEK = (n) => `Week${n > 1 ? 's' : ''} ${n === 1 ? '1' : n === 2 ? '2–3' : '4–6'}`;

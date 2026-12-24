@@ -168,7 +168,7 @@ Principle: add **one data model and one report layer** on top of the existing pi
 |---|---|---|---|
 | 01 Existing functionality audit | **Done (this document)** | Read-only. Source read in both repos; upstream `AGENTS.md` read; no tests needed. | this commit |
 | 02 Business discovery and deep research | **Done (local, fixtures)** | free-audit suite 337/337 (new `test/profile.test.mjs`, 14 tests), gateway 22/22, theme check clean, Chromium run through the real gateway: form, cancel, profile card (27 rows), cached notice, fresh run, 0 px mobile overflow. Details in section 9. | this commit |
-| 03 Website and marketing analysis | Not started | | |
+| 03 Website and marketing analysis | **Done (local, fixtures)** | free-audit suite 362/362 (new `test/analysis.test.mjs`, 25 tests), gateway and theme checks, Chromium run through the real gateway with three local competitor sites: comparison table, video opportunities, new navigation card, 0 px mobile overflow. Details in section 10. | this commit |
 | 04 Free AI recommendations | Not started | | |
 | 05 Six reports | Not started | | |
 | 06 Proposals and ROI | Not started | | |
@@ -197,6 +197,30 @@ Principle: add **one data model and one report layer** on top of the existing pi
 - Cancelling stops the audit at its next step. Requests already sent finish within their own time limits.
 - The same-address cache is per person and lasts a day; a different set of details counts as a different audit.
 - Nothing ran against live OpenStreetMap or any live site. Docker, Beam, the Netlify proxy and a real sign-in are still unrun.
+
+## 10. Task 03 record
+
+**Existing functionality reused:** the crawler and all earlier checks, `runAudit` (reused for the light competitor audits), the footprint check's OpenStreetMap competitor list, the guarded fetcher, `summary.mjs` service mapping, the audit page. No new libraries, services or keys.
+
+**New functionality:**
+- **Per-finding source and time:** `finding()` takes an optional source; the audit stamps every finding with the collection time and, where a check names none, the address it read (DNS records and public sources are described in words). The fix list carries them too. `REPORT_VERSION` is now 5.
+- **`checks/experience.mjs` (Navigation, trust and structure, weight 8):** menu size and contact link, menu on inner pages, six trust signals, services without a page of their own, a page for the town the business is in, generic link wording, inner pages that link to nothing.
+- **`checks/opportunities.mjs` (Marketing opportunities, not scored):** the ten video types (on the site / opportunity / not applicable, with evidence kept separate from the suggestion), newsletter signup, email readiness.
+- **`benchmark.mjs`:** up to three nearby competitors with a website (never the audited site, a social or directory page, or a duplicate host) get a light audit (`light: true`: three pages, page checks only, no browser, no public lookups), compared on ten measures with partial results, a 60 s stage limit and cancellation. Competitor addresses come from OpenStreetMap tags and go through the guarded fetcher, so private addresses are refused.
+- **Absent data is not zero:** a DNS lookup that times out or is refused is "could not be checked" (not a failed SPF or DMARC); a link check that times out is "not verified" (not broken); a measure a competitor's site did not give is "not measured" and left out of the ranking. The email records say they show nothing about inbox placement.
+- UI: provenance lines, a "How you compare" card, a video opportunities table.
+
+**APIs and libraries:** OpenStreetMap (already used), cheerio and pixelmatch (already installed). No credentials.
+
+**Changed files:** `free-audit/src/{audit,benchmark,summary,util}.mjs`, `checks/{domain,links,experience,opportunities}.mjs`, `ui/{app.js,app.css}`, `test/{analysis,audit,browser-audit}.test.mjs`, the brand README, the studio guide `smartreports.json`.
+
+**Known limitations:**
+- Competitors are read without a browser, so speed and mobile layout are not compared; a competitor's site that draws its content with JavaScript reads as thin.
+- Only competitors that list a website on OpenStreetMap can be compared; coverage varies by area, and the list is a sample, not a market survey.
+- "No page for a service or town" means none among the pages crawled (up to 8) and the links on them.
+- Findings from the browser layer (speed, look) carry the homepage as their source; a few older checks give the homepage as the source for site-wide findings.
+- Not changed in this task: the six reports, editable proposals, local AI. No review of Transformers.js or WebLLM yet.
+- Nothing ran against live OpenStreetMap or any real competitor site. Docker, Beam, the Netlify proxy and a real sign-in are still unrun.
 
 ## 8. Known limitations of this audit
 - No live run against Google, OpenAI or public APIs; no Docker, Beam, Netlify proxy or real sign-in.

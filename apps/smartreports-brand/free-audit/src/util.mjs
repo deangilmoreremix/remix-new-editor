@@ -1,5 +1,7 @@
 // Small helpers shared by the checks.
-export const finding = (severity, text, fix, weight = 1) => ({ severity, text, ...(fix ? { fix } : {}), weight });
+// `source` (optional) is where this finding was seen: a page address, or a short description for lookups that are not pages (DNS records, say).
+// The audit adds the collection time to every finding and, where a check names no source, the address it read.
+export const finding = (severity, text, fix, weight = 1, source) => ({ severity, text, ...(fix ? { fix } : {}), weight, ...(source ? { source } : {}) });
 
 const VALUE = { pass: 1, warn: 0.5, fail: 0 };
 
