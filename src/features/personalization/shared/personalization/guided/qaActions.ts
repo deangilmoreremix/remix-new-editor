@@ -82,7 +82,7 @@ export function useQaActions(deps: { probes: Readonly<Record<string, AssetProbe>
         if (!t?.speech) return ''
         const text = (k: string) => ps.layers.find((l) => l.kind === k && l.visible)?.text
         const plan = planVisualSync(t.speech, ps.layers, { businessName: text('businessName'), headline: text('headline'), offer: text('offer'), cta: text('cta') }, t.start, fps)
-        plan.patches.forEach((p) => updatePreviewLayer(p.layerId, { startFrame: p.startFrame }))
+        plan.patches.forEach((p) => updatePreviewLayer(p.layerId, { startFrame: p.startFrame, animationDelay: p.animationDelay }))
         return `${plan.patches.length} on-screen item${plan.patches.length === 1 ? '' : 's'} now appear when spoken.`
       }
       case 'speakAgain': { const t = trackOf(a.target); openSpeech(t?.speech?.script); return 'Opened Smart Speech.' }

@@ -1,20 +1,20 @@
 {
   "video": "R3-acme-screenshot.mp4",
-  "transcript": " Welcome to AcneDental in 12 Main Street Springfield. Take a look at our website. Visit acnedental.test. Call 1-555-010-2020.",
+  "transcript": " Welcome to AcmeDental in 12 Main Street Springfield. Take a look at our website. Visit AcmeDental.test.com Call 1-555-010-2020",
   "words": [
     {
       "word": "Welcome",
       "startSec": 0.38,
-      "endSec": 0.72
+      "endSec": 0.76
     },
     {
       "word": "to",
-      "startSec": 0.72,
-      "endSec": 0.94
+      "startSec": 0.76,
+      "endSec": 0.96
     },
     {
-      "word": "AcneDental",
-      "startSec": 0.94,
+      "word": "AcmeDental",
+      "startSec": 0.96,
       "endSec": 1.76
     },
     {
@@ -40,77 +40,82 @@
     {
       "word": "Springfield.",
       "startSec": 3.42,
-      "endSec": 4
+      "endSec": 4.24
     },
     {
       "word": "Take",
-      "startSec": 4.5,
-      "endSec": 4.68
+      "startSec": 4.42,
+      "endSec": 4.6
     },
     {
       "word": "a",
-      "startSec": 4.68,
-      "endSec": 4.84
+      "startSec": 4.6,
+      "endSec": 4.76
     },
     {
       "word": "look",
-      "startSec": 4.84,
-      "endSec": 5.12
+      "startSec": 4.76,
+      "endSec": 5
     },
     {
       "word": "at",
-      "startSec": 5.12,
-      "endSec": 5.32
+      "startSec": 5,
+      "endSec": 5.2
     },
     {
       "word": "our",
-      "startSec": 5.32,
-      "endSec": 5.82
+      "startSec": 5.2,
+      "endSec": 5.74
     },
     {
       "word": "website.",
-      "startSec": 5.82,
-      "endSec": 6
+      "startSec": 5.74,
+      "endSec": 6.18
     },
     {
       "word": "Visit",
-      "startSec": 6.62,
-      "endSec": 7.04
+      "startSec": 6.58,
+      "endSec": 6.94
     },
     {
-      "word": "acnedental",
-      "startSec": 7.04,
-      "endSec": 7.7
+      "word": "AcmeDental",
+      "startSec": 6.94,
+      "endSec": 7.66
     },
     {
-      "word": ".test.",
-      "startSec": 7.7,
-      "endSec": 8
+      "word": ".test",
+      "startSec": 7.66,
+      "endSec": 8.32
+    },
+    {
+      "word": ".com",
+      "startSec": 8.34,
+      "endSec": 8.54
     },
     {
       "word": "Call",
-      "startSec": 8.5,
-      "endSec": 8.86
+      "startSec": 8.54,
+      "endSec": 8.84
     },
     {
       "word": "1",
-      "startSec": 8.86,
-      "endSec": 9.12
+      "startSec": 8.84,
+      "endSec": 9.1
     },
     {
       "word": "-555",
-      "startSec": 9.12,
-      "endSec": 10.6
+      "startSec": 9.1,
+      "endSec": 10.54
     },
     {
       "word": "-010",
-      "startSec": 10.6,
-      "endSec": 12.26
+      "startSec": 10.54,
+      "endSec": 11.9
     },
     {
-      "word": "-2020.",
-      "startSec": 12.26,
-      "endSec": 13.76
+      "word": "-2020",
+      "startSec": 11.9,
+      "endSec": 13.48
     }
   ],
   "cues": [
@@ -122,21 +127,21 @@
       "show": [
         "ACME"
       ],
-      "startSec": 5.23,
       "region": [
         0.25,
         0.54,
         0.75,
         0.85
       ],
+      "startSec": 5.1,
       "heardAt": {
         "word": "website.",
-        "startSec": 5.82,
-        "endSec": 6
+        "startSec": 5.74,
+        "endSec": 6.18
       },
-      "offsetSec": -0.59,
-      "appearsAt": 6.63,
-      "appearsAfterCueSec": 1.4,
+      "offsetSec": -0.64,
+      "appearsAt": 5.3,
+      "appearsAfterCueSec": 0.2,
       "stableBefore": true,
       "before": {
         "file": "cue0-screenshot-before.png",
@@ -146,75 +151,75 @@
         "file": "cue0-screenshot-after.png",
         "text": "Acme Dental"
       },
-      "afterT": 7.63,
+      "afterT": 6.3,
       "shownAfter": [
         "ACME"
       ],
       "shownBefore": [],
-      "pixelChange": 119.6,
+      "pixelChange": 119.63,
       "curve": [
         {
-          "t": 4.63,
+          "t": 4.5,
           "diff": 0
         },
         {
-          "t": 4.83,
+          "t": 4.7,
           "diff": 0
         },
         {
-          "t": 5.03,
+          "t": 4.9,
+          "diff": 0
+        },
+        {
+          "t": 5.1,
           "diff": 0.06
         },
         {
-          "t": 5.23,
-          "diff": 0.06
+          "t": 5.3,
+          "diff": 119.33
         },
         {
-          "t": 5.43,
-          "diff": 0.06
+          "t": 5.5,
+          "diff": 119.63
         },
         {
-          "t": 5.63,
-          "diff": 0.06
-        },
-        {
-          "t": 5.83,
-          "diff": 0.06
-        },
-        {
-          "t": 6.03,
-          "diff": 0.06
-        },
-        {
-          "t": 6.23,
-          "diff": 0.06
-        },
-        {
-          "t": 6.43,
-          "diff": 0.06
-        },
-        {
-          "t": 6.63,
-          "diff": 68.32
-        },
-        {
-          "t": 6.83,
-          "diff": 119.32
-        },
-        {
-          "t": 7.03,
-          "diff": 119.32
-        },
-        {
-          "t": 7.23,
+          "t": 5.7,
           "diff": 119.6
         },
         {
-          "t": 7.43,
+          "t": 5.9,
           "diff": 119.6
         },
         {
-          "t": 7.63,
+          "t": 6.1,
+          "diff": 119.6
+        },
+        {
+          "t": 6.3,
+          "diff": 119.6
+        },
+        {
+          "t": 6.5,
+          "diff": 119.6
+        },
+        {
+          "t": 6.7,
+          "diff": 119.6
+        },
+        {
+          "t": 6.9,
+          "diff": 119.6
+        },
+        {
+          "t": 7.1,
+          "diff": 119.6
+        },
+        {
+          "t": 7.3,
+          "diff": 119.6
+        },
+        {
+          "t": 7.5,
           "diff": 119.6
         }
       ],

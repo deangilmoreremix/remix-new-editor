@@ -55,7 +55,7 @@ for (const [i, c] of cues.entries()) {
   const shown = [].concat(c.show || []);
   const stableBefore = curve.filter((x) => x.t > baseT && x.t < (appearsAt ?? c.startSec) - 0.01 && x.t < c.startSec - 0.3).every((x) => x.diff < THRESH);
   const result = { ...c, heardAt: hit, offsetSec: hit ? +(c.startSec - hit.startSec).toFixed(2) : null, appearsAt, appearsAfterCueSec: appearsAt === null ? null : +(appearsAt - c.startSec).toFixed(2), stableBefore, before, after, afterT: +tAfter.toFixed(2), shownAfter: shown.filter((w) => ocrHas(after.text, w)), shownBefore: shown.filter((w) => ocrHas(before.text, w)), pixelChange: curve.length ? Math.max(...curve.map((x) => x.diff)) : 0, curve };
-  result.verdict = appearsAt !== null && stableBefore && appearsAt - c.startSec >= -0.3 && appearsAt - c.startSec <= 2.2 && (!shown.length || result.shownAfter.length > 0 || c.ocrOptional) && !result.shownBefore.length ? 'PASS' : 'FAIL';
+  result.verdict = appearsAt !== null && stableBefore && appearsAt - c.startSec >= -0.3 && appearsAt - c.startSec <= 0.7 && (!shown.length || result.shownAfter.length > 0 || c.ocrOptional) && !result.shownBefore.length ? 'PASS' : 'FAIL';
   results.push(result);
 }
 await worker.terminate();

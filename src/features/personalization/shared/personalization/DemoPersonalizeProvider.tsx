@@ -138,6 +138,7 @@ import {
   resetLayoutToDefaults,
   removeDesignSlot,
   retimeScenes,
+  rescaleForFps,
   normalizePreviewSettings,
   getCompositionDimensions,
   reflowLayersForAspect,
@@ -6553,6 +6554,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       markSessionStarted()
       setPreviewSettings((prev) => {
         let next = { ...prev, ...patch }
+        // A new frame rate keeps every moment where it was in seconds (layers are frames; audio is seconds already).
+        if (patch.fps !== undefined) next = rescaleForFps(prev, next)
         if (patch.aspectRatio) {
           const dimensions = getCompositionDimensions(patch.aspectRatio)
           next.width = dimensions.width

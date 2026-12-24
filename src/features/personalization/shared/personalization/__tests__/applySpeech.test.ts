@@ -37,6 +37,12 @@ describe('planVisualSync', () => {
     expect(at.cta).toBe(Math.round((0.5 + 3.0 - 0.08) * 30))
     expect(p.missing).toEqual(['offer'])
   })
+  it('clears the layer entrance delay so the item is visible when spoken, not 2 s later', () => {
+    const delayed = layers.map((l) => ({ ...l, animationDelay: 60 }))
+    const p = planVisualSync(info(), delayed, brand, 0.5, 30)
+    expect(p.patches.length).toBeGreaterThan(0)
+    for (const x of p.patches) expect(x.animationDelay).toBe(0)
+  })
   it('every cue references a real layer and a time range; the cue length is adjustable and capped at the video end', () => {
     const real = new Set(layers.map((l) => l.id))
     const open = planVisualSync(info(), layers, brand, 0.5, 30, { totalFrames: 300 })

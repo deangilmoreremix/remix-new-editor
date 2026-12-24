@@ -69,7 +69,7 @@ export function speechCaptionCues(info: SpeechTrackInfo, trackStartSec: number, 
 
 export interface VisualSyncPlan {
   /** Layer changes to apply (frames in the composition). */
-  patches: Array<{ layerId: string; startFrame: number; /** Set when the layer would otherwise end before it appears, or the person chose a cue length. Undefined = leave the layer's own end. */ endFrame?: number | null }>
+  patches: Array<{ layerId: string; startFrame: number; /** Always 0: the item must be visible when spoken, so its own entrance delay is cleared. */ animationDelay: 0; /** Set when the layer would otherwise end before it appears, or the person chose a cue length. Undefined = leave the layer's own end. */ endFrame?: number | null }>
   /** Every cue references a real layer and a time range in composition seconds, with where the trigger time came from. */
   cues: Array<{ trigger: string; layerId: string; phrase: string; startSec: number; endSec: number; source: SpeechTrackInfo['source'] }>
   /** Layers whose phrase was never spoken: left where they are, reported. */
@@ -98,7 +98,7 @@ export function planVisualSync(info: SpeechTrackInfo, layers: readonly PreviewLa
     let endFrame: number | null | undefined
     if (opts.cueSec && opts.cueSec > 0) endFrame = Math.min(cap, startFrame + Math.max(1, Math.round(opts.cueSec * fps)))
     else if (layer?.endFrame !== undefined && layer.endFrame <= startFrame) endFrame = null // it would end before it appears: show it to the end instead
-    patches.push({ layerId: c.layerId, startFrame, ...(endFrame !== undefined ? { endFrame } : {}) })
+    patches.push({ layerId: c.layerId, startFrame, animationDelay: 0, ...(endFrame !== undefined ? { endFrame } : {}) })
     const shownEndFrame = endFrame === null ? (opts.totalFrames ?? startFrame) : (endFrame ?? layer?.endFrame ?? opts.totalFrames ?? startFrame)
     out.push({ trigger: c.trigger, layerId: c.layerId, phrase: phraseOf.get(c.layerId) ?? '', startSec: startFrame / fps, endSec: shownEndFrame / fps, source: c.source })
   }

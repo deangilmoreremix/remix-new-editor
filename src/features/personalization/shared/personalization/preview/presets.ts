@@ -926,6 +926,28 @@ export function retimeScenes(settings: PersonalizationPreviewSettings): Personal
   return changed ? { ...settings, layers } : settings
 }
 
+/**
+ * Changing the frame rate must not move anything in time: layer starts, ends, entrance delays and keyframes are
+ * frames, so they are rescaled by the ratio of the rates (the voiceover and music are stored in seconds already).
+ * The length stays the same number of seconds unless the caller sets a new one.
+ */
+export function rescaleForFps(prev: PersonalizationPreviewSettings, next: PersonalizationPreviewSettings): PersonalizationPreviewSettings {
+  const from = prev.fps > 0 ? prev.fps : 0
+  const to = next.fps > 0 ? next.fps : 0
+  if (!from || !to || from === to) return next
+  const r = to / from
+  const scale = (n: number): number => Math.max(0, Math.round(n * r))
+  const layers = next.layers.map((l) => ({
+    ...l,
+    startFrame: scale(l.startFrame),
+    ...(l.endFrame !== undefined ? { endFrame: Math.max(scale(l.startFrame) + 1, scale(l.endFrame)) } : {}),
+    animationDelay: scale(l.animationDelay || 0),
+    ...(l.keyframes ? { keyframes: l.keyframes.map((k) => ({ ...k, frame: scale(k.frame) })) } : {}),
+  }))
+  const keepsOwnLength = next.durationInFrames !== prev.durationInFrames
+  return { ...next, layers, durationInFrames: keepsOwnLength ? next.durationInFrames : Math.max(1, Math.round(prev.durationInFrames * r)) }
+}
+
 /** Supported aspect ratio closest to a video's own width and height. */
 export function closestAspectRatio(width: number, height: number): PreviewAspectRatio | null {
   if (!(width > 0) || !(height > 0)) return null

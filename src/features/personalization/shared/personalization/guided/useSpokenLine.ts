@@ -209,7 +209,7 @@ export function useSpokenLine() {
             const totalFrames = target.durationInFrames + (fit?.extendSec ? Math.ceil(fit.extendSec * fps) : 0)
             const plan = planVisualSync(speech, target.layers, { businessName: textOf('businessName') || businessName || undefined, headline: textOf('headline'), offer: textOf('offer'), cta: textOf('cta') }, startSec, fps, { cueSec, totalFrames })
             // each cue is a real layer of this composition: its start (and end, when a length was chosen) is set, nothing else is drawn
-            plan.patches.forEach((p) => live.current.updatePreviewLayer(p.layerId, { startFrame: p.startFrame, ...(p.endFrame !== undefined ? { endFrame: p.endFrame ?? undefined } : {}) }))
+            plan.patches.forEach((p) => live.current.updatePreviewLayer(p.layerId, { startFrame: p.startFrame, animationDelay: p.animationDelay, ...(p.endFrame !== undefined ? { endFrame: p.endFrame ?? undefined } : {}) }))
             if (plan.patches.length) notes.push(`${plan.patches.length} on-screen item${plan.patches.length === 1 ? '' : 's'} now appear when spoken: ${plan.cues.map((c) => `${c.trigger} at ${c.startSec.toFixed(2)} s`).join(', ')}.`)
             if (!plan.patches.length && !plan.missing.length) notes.push(`No on-screen business name, headline, offer or call-to-action text was found to sync (layers: ${target.layers.map((l) => `${l.kind}${l.visible ? '' : ' (hidden)'}${textOf(l.kind) ? '' : ' (no text)'}`).join(', ') || 'none'}).`)
             if (plan.missing.length) notes.push(`Not spoken, so left where they were: ${plan.missing.join(', ')}.`)

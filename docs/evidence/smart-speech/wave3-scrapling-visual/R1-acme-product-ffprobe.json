@@ -34,7 +34,7 @@
       "start_time": "0.000000",
       "duration_ts": 528,
       "duration": "22.000000",
-      "bit_rate": "333277",
+      "bit_rate": "334344",
       "bits_per_raw_sample": "8",
       "nb_frames": "528",
       "extradata_size": 39,
@@ -59,7 +59,7 @@
         "still_image": 0
       },
       "tags": {
-        "creation_time": "2026-12-17T16:13:46.000000Z",
+        "creation_time": "2026-12-24T12:43:29.000000Z",
         "language": "und",
         "handler_name": "MediabunnyVideoHandler",
         "vendor_id": "[0][0][0][0]",
@@ -88,7 +88,7 @@
       "start_time": "0.000000",
       "duration_ts": 1056768,
       "duration": "22.016000",
-      "bit_rate": "111966",
+      "bit_rate": "112860",
       "nb_frames": "1033",
       "extradata_size": 5,
       "disposition": {
@@ -112,7 +112,7 @@
         "still_image": 0
       },
       "tags": {
-        "creation_time": "2026-12-17T16:13:46.000000Z",
+        "creation_time": "2026-12-24T12:43:29.000000Z",
         "language": "und",
         "handler_name": "MediabunnySoundHandler",
         "vendor_id": "[0][0][0][0]"
@@ -120,21 +120,21 @@
     }
   ],
   "format": {
-    "filename": "/home/user/remix-new-editor/.claude/worktrees/w3-vis/docs/evidence/smart-speech/wave3-scrapling-visual/R1-acme-product.mp4",
+    "filename": "/home/user/remix-new-editor/docs/evidence/smart-speech/wave3-scrapling-visual/R1-acme-product.mp4",
     "nb_streams": 2,
     "nb_programs": 0,
     "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
     "format_long_name": "QuickTime / MOV",
     "start_time": "0.000000",
     "duration": "22.016000",
-    "size": "1356102",
-    "bit_rate": "492769",
+    "size": "1361497",
+    "bit_rate": "494730",
     "probe_score": 100,
     "tags": {
       "major_brand": "isom",
       "minor_version": "512",
       "compatible_brands": "isomavc1mp41",
-      "creation_time": "2026-12-17T16:13:46.000000Z",
+      "creation_time": "2026-12-24T12:43:29.000000Z",
       "comment": "Made with Remotion 4.0.540"
     }
   }

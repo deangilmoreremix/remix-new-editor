@@ -231,7 +231,7 @@ export function personalizeInputProps(template: PreviewInputProps, profile: Batc
       captions = { enabled: true, cues: speechCaptionCues(info, opts.speech.startSec), style: settings.captions?.style ?? DEFAULT_CAPTION_STYLE, language: info.language }
       const textOf = (kind: string) => settings.layers.find((l) => l.kind === kind && l.visible)?.text
       const plan = planVisualSync(info, settings.layers, { businessName: textOf('businessName'), headline: textOf('headline'), offer: textOf('offer'), cta: textOf('cta') }, opts.speech.startSec, fps)
-      if (plan.patches.length) settings = { ...settings, layers: settings.layers.map((l) => { const p = plan.patches.find((x) => x.layerId === l.id); return p ? { ...l, startFrame: p.startFrame } : l }) }
+      if (plan.patches.length) settings = { ...settings, layers: settings.layers.map((l) => { const p = plan.patches.find((x) => x.layerId === l.id); return p ? { ...l, startFrame: p.startFrame, animationDelay: p.animationDelay } : l }) }
     } else if (captions?.cues?.length) {
       // The approved design's captions belong to other words: never keep them for this recipient.
       captions = { ...captions, enabled: false, cues: [] }

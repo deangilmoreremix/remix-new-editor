@@ -1,121 +1,116 @@
 {
   "video": "R2-acme-service.mp4",
-  "transcript": " Welcome to Accidental in 12 Main Street Springfield. Root Canal is one of the services offered. Visit acnedental.test.com. 555-010-2020",
+  "transcript": " Welcome to Accidental in 12 Main Street Springfield. Route Canal is one of the services offered. Visit Accidental.test Core 1-55502020.",
   "words": [
     {
       "word": "Welcome",
-      "startSec": 0.4,
-      "endSec": 0.76
+      "startSec": 0.36,
+      "endSec": 0.72
     },
     {
       "word": "to",
-      "startSec": 0.76,
-      "endSec": 0.94
+      "startSec": 0.72,
+      "endSec": 0.88
     },
     {
       "word": "Accidental",
-      "startSec": 0.94,
-      "endSec": 1.76
+      "startSec": 0.88,
+      "endSec": 1.78
     },
     {
       "word": "in",
-      "startSec": 1.76,
-      "endSec": 2.06
+      "startSec": 1.78,
+      "endSec": 2.08
     },
     {
       "word": "12",
-      "startSec": 2.06,
+      "startSec": 2.08,
       "endSec": 2.44
     },
     {
       "word": "Main",
       "startSec": 2.44,
-      "endSec": 2.88
+      "endSec": 2.84
     },
     {
       "word": "Street",
-      "startSec": 2.88,
-      "endSec": 3.4
+      "startSec": 2.84,
+      "endSec": 3.36
     },
     {
       "word": "Springfield.",
-      "startSec": 3.4,
-      "endSec": 4.4
+      "startSec": 3.36,
+      "endSec": 4
     },
     {
-      "word": "Root",
-      "startSec": 4.52,
+      "word": "Route",
+      "startSec": 4.58,
       "endSec": 4.9
     },
     {
       "word": "Canal",
       "startSec": 4.9,
-      "endSec": 5.24
+      "endSec": 5.3
     },
     {
       "word": "is",
-      "startSec": 5.24,
-      "endSec": 5.5
+      "startSec": 5.3,
+      "endSec": 5.58
     },
     {
       "word": "one",
-      "startSec": 5.5,
-      "endSec": 5.64
+      "startSec": 5.58,
+      "endSec": 5.74
     },
     {
       "word": "of",
-      "startSec": 5.64,
-      "endSec": 5.78
+      "startSec": 5.74,
+      "endSec": 5.86
     },
     {
       "word": "the",
-      "startSec": 5.78,
-      "endSec": 6.28
+      "startSec": 5.86,
+      "endSec": 6.36
     },
     {
       "word": "services",
-      "startSec": 6.28,
-      "endSec": 6.8
+      "startSec": 6.36,
+      "endSec": 6.88
     },
     {
       "word": "offered.",
-      "startSec": 6.8,
-      "endSec": 7.36
+      "startSec": 6.88,
+      "endSec": 7
     },
     {
       "word": "Visit",
-      "startSec": 7.58,
+      "startSec": 7.64,
       "endSec": 7.96
     },
     {
-      "word": "acnedental",
+      "word": "Accidental",
       "startSec": 7.96,
-      "endSec": 8.6
+      "endSec": 8.68
     },
     {
       "word": ".test",
-      "startSec": 8.6,
-      "endSec": 9.26
+      "startSec": 8.68,
+      "endSec": 9.54
     },
     {
-      "word": ".com.",
-      "startSec": 9.26,
-      "endSec": 9.56
+      "word": "Core",
+      "startSec": 9.54,
+      "endSec": 9.86
     },
     {
-      "word": "555",
-      "startSec": 10.22,
-      "endSec": 11.4
+      "word": "1",
+      "startSec": 9.86,
+      "endSec": 10.18
     },
     {
-      "word": "-010",
-      "startSec": 11.4,
-      "endSec": 13.1
-    },
-    {
-      "word": "-2020",
-      "startSec": 13.1,
-      "endSec": 14.36
+      "word": "-55502020.",
+      "startSec": 10.18,
+      "endSec": 14
     }
   ],
   "cues": [
@@ -130,7 +125,6 @@
       "show": [
         "ACME"
       ],
-      "startSec": 0.87,
       "region": [
         0.01,
         0.01,
@@ -143,14 +137,15 @@
         0.25,
         0.2
       ],
+      "startSec": 0.83,
       "heardAt": {
         "word": "Accidental",
-        "startSec": 0.94,
-        "endSec": 1.76
+        "startSec": 0.88,
+        "endSec": 1.78
       },
-      "offsetSec": -0.07,
-      "appearsAt": 1.27,
-      "appearsAfterCueSec": 0.4,
+      "offsetSec": -0.05,
+      "appearsAt": 1.03,
+      "appearsAfterCueSec": 0.2,
       "stableBefore": true,
       "before": {
         "file": "cue0-logo-before.png",
@@ -160,7 +155,7 @@
         "file": "cue0-logo-after.png",
         "text": "ACME Te"
       },
-      "afterT": 2.27,
+      "afterT": 2.03,
       "shownAfter": [
         "ACME"
       ],
@@ -168,67 +163,67 @@
       "pixelChange": 62.65,
       "curve": [
         {
-          "t": 0.27,
+          "t": 0.23,
           "diff": 0
         },
         {
-          "t": 0.47,
+          "t": 0.43,
           "diff": 0
         },
         {
-          "t": 0.67,
+          "t": 0.63,
           "diff": 0
         },
         {
-          "t": 0.87,
+          "t": 0.83,
           "diff": 0
         },
         {
-          "t": 1.07,
-          "diff": 0
+          "t": 1.03,
+          "diff": 37.81
         },
         {
-          "t": 1.27,
-          "diff": 30.87
+          "t": 1.23,
+          "diff": 59.07
         },
         {
-          "t": 1.47,
-          "diff": 55.68
-        },
-        {
-          "t": 1.67,
+          "t": 1.43,
           "diff": 62.65
         },
         {
-          "t": 1.87,
+          "t": 1.63,
           "diff": 62.65
         },
         {
-          "t": 2.07,
+          "t": 1.83,
           "diff": 62.65
         },
         {
-          "t": 2.27,
+          "t": 2.03,
           "diff": 62.65
         },
         {
-          "t": 2.47,
+          "t": 2.23,
           "diff": 62.65
         },
         {
-          "t": 2.67,
+          "t": 2.43,
           "diff": 62.65
         },
         {
-          "t": 2.87,
+          "t": 2.63,
           "diff": 62.65
         },
         {
-          "t": 3.07,
+          "t": 2.83,
           "diff": 62.65
         },
         {
-          "t": 3.27,
+          "t": 3.03,
+          "diff": 62.65
+        },
+        {
+          "t": 3.23,
           "diff": 62.65
         }
       ],
@@ -243,100 +238,100 @@
       "show": [
         "ROOTCANAL"
       ],
-      "startSec": 4.4,
       "region": [
         0.25,
         0.54,
         0.75,
         0.85
       ],
+      "startSec": 4.43,
       "heardAt": {
-        "word": "Root",
-        "startSec": 4.52,
-        "endSec": 4.9
+        "word": "Canal",
+        "startSec": 4.9,
+        "endSec": 5.3
       },
-      "offsetSec": -0.12,
-      "appearsAt": 5.6,
-      "appearsAfterCueSec": 1.2,
+      "offsetSec": -0.47,
+      "appearsAt": 4.63,
+      "appearsAfterCueSec": 0.2,
       "stableBefore": true,
       "before": {
         "file": "cue1-service-before.png",
-        "text": "RSrAFL 6d WISTS) PLSIRRICAY See SARIN So WIN EY FASRAl RITA BIEL"
+        "text": "RorAFh 6d WISTS) PLSIRREICAY fee SARIN So WIN EY FASRAl RITA BIEL"
       },
       "after": {
         "file": "cue1-service-after.png",
         "text": "ROOTCANAL"
       },
-      "afterT": 6.6,
+      "afterT": 5.63,
       "shownAfter": [
         "ROOTCANAL"
       ],
       "shownBefore": [],
-      "pixelChange": 69.22,
+      "pixelChange": 69.25,
       "curve": [
         {
-          "t": 3.8,
+          "t": 3.83,
           "diff": 0
         },
         {
-          "t": 4,
+          "t": 4.03,
           "diff": 0
         },
         {
-          "t": 4.2,
+          "t": 4.23,
           "diff": 0
         },
         {
-          "t": 4.4,
+          "t": 4.43,
           "diff": 0
         },
         {
-          "t": 4.6,
-          "diff": 0
+          "t": 4.63,
+          "diff": 69.25
         },
         {
-          "t": 4.8,
-          "diff": 0
+          "t": 4.83,
+          "diff": 69.09
         },
         {
-          "t": 5,
-          "diff": 0.06
-        },
-        {
-          "t": 5.2,
-          "diff": 0.06
-        },
-        {
-          "t": 5.4,
-          "diff": 0.06
-        },
-        {
-          "t": 5.6,
-          "diff": 39.11
-        },
-        {
-          "t": 5.8,
-          "diff": 69.22
-        },
-        {
-          "t": 6,
-          "diff": 69.11
-        },
-        {
-          "t": 6.2,
+          "t": 5.03,
           "diff": 68.97
         },
         {
-          "t": 6.4,
-          "diff": 68.97
+          "t": 5.23,
+          "diff": 68.98
         },
         {
-          "t": 6.6,
-          "diff": 68.97
+          "t": 5.43,
+          "diff": 68.98
         },
         {
-          "t": 6.8,
-          "diff": 68.97
+          "t": 5.63,
+          "diff": 68.98
+        },
+        {
+          "t": 5.83,
+          "diff": 68.98
+        },
+        {
+          "t": 6.03,
+          "diff": 68.98
+        },
+        {
+          "t": 6.23,
+          "diff": 68.98
+        },
+        {
+          "t": 6.43,
+          "diff": 68.98
+        },
+        {
+          "t": 6.63,
+          "diff": 68.98
+        },
+        {
+          "t": 6.83,
+          "diff": 68.98
         }
       ],
       "verdict": "PASS"

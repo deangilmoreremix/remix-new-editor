@@ -1,1 +1,1 @@
-[{"kind": "logo", "spoken": ["Acme", "Acne", "Accidental", "AcmeDental"], "show": ["ACME"], "startSec": 0.87, "region": [0.01, 0.01, 0.17, 0.1], "ocrRegion": [0, 0, 0.25, 0.2]}, {"kind": "service", "spoken": ["Root", "Canal"], "show": ["ROOTCANAL"], "startSec": 4.4, "region": [0.25, 0.54, 0.75, 0.85]}]
+[{"kind":"logo","spoken":["Acme","Acne","Accidental","AcmeDental"],"show":["ACME"],"region":[0.01,0.01,0.17,0.1],"ocrRegion":[0,0,0.25,0.2],"startSec":0.83},{"kind":"service","spoken":["Root","Canal"],"show":["ROOTCANAL"],"region":[0.25,0.54,0.75,0.85],"startSec":4.43}]

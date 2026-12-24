@@ -1,151 +1,146 @@
 {
   "video": "R4-bright-offer-cta.mp4",
-  "transcript": " Welcome to Bright Bakery in 4 of a Lane Rivertown. Here is the current offer to Quassus Form. Audio Bread today, visit BrightBakery.tests. Call 1-555-010-3030.",
+  "transcript": " Welcome to Bright Bakery in 4-Oven Lane Rivertown. Here is the current offer to Quassus 4-1. Order your bread today. Visit BrightBakery.test. Call 1-5550303030.",
   "words": [
     {
       "word": "Welcome",
       "startSec": 0.38,
-      "endSec": 0.72
+      "endSec": 0.7
     },
     {
       "word": "to",
-      "startSec": 0.72,
-      "endSec": 0.88
+      "startSec": 0.7,
+      "endSec": 0.92
     },
     {
       "word": "Bright",
-      "startSec": 0.88,
-      "endSec": 1.28
+      "startSec": 0.92,
+      "endSec": 1.32
     },
     {
       "word": "Bakery",
-      "startSec": 1.28,
-      "endSec": 1.66
+      "startSec": 1.32,
+      "endSec": 1.76
     },
     {
       "word": "in",
-      "startSec": 1.66,
-      "endSec": 1.9
+      "startSec": 1.76,
+      "endSec": 2
     },
     {
       "word": "4",
-      "startSec": 1.9,
+      "startSec": 2,
       "endSec": 2.18
     },
     {
-      "word": "of",
+      "word": "-Oven",
       "startSec": 2.18,
-      "endSec": 2.28
-    },
-    {
-      "word": "a",
-      "startSec": 2.28,
-      "endSec": 2.56
+      "endSec": 2.62
     },
     {
       "word": "Lane",
-      "startSec": 2.56,
-      "endSec": 3.16
+      "startSec": 2.62,
+      "endSec": 3.22
     },
     {
       "word": "Rivertown.",
-      "startSec": 3.16,
-      "endSec": 3.84
+      "startSec": 3.22,
+      "endSec": 3.96
     },
     {
       "word": "Here",
-      "startSec": 4.14,
-      "endSec": 4.34
+      "startSec": 4.2,
+      "endSec": 4.4
     },
     {
       "word": "is",
-      "startSec": 4.34,
-      "endSec": 4.46
+      "startSec": 4.4,
+      "endSec": 4.5
     },
     {
       "word": "the",
-      "startSec": 4.46,
-      "endSec": 4.72
+      "startSec": 4.5,
+      "endSec": 4.8
     },
     {
       "word": "current",
-      "startSec": 4.72,
-      "endSec": 5.14
+      "startSec": 4.8,
+      "endSec": 5.2
     },
     {
       "word": "offer",
-      "startSec": 5.14,
-      "endSec": 5.52
+      "startSec": 5.2,
+      "endSec": 5.58
     },
     {
       "word": "to",
-      "startSec": 5.52,
-      "endSec": 5.92
+      "startSec": 5.58,
+      "endSec": 6
     },
     {
       "word": "Quassus",
-      "startSec": 5.92,
-      "endSec": 6.44
+      "startSec": 6,
+      "endSec": 6.46
     },
     {
-      "word": "Form.",
-      "startSec": 6.44,
-      "endSec": 6.88
+      "word": "4",
+      "startSec": 6.46,
+      "endSec": 6.58
     },
     {
-      "word": "Audio",
-      "startSec": 7.26,
-      "endSec": 7.62
+      "word": "-1.",
+      "startSec": 6.58,
+      "endSec": 7
     },
     {
-      "word": "Bread",
-      "startSec": 7.62,
-      "endSec": 8
+      "word": "Order",
+      "startSec": 7.28,
+      "endSec": 7.48
     },
     {
-      "word": "today,",
-      "startSec": 8,
-      "endSec": 8.42
+      "word": "your",
+      "startSec": 7.48,
+      "endSec": 7.76
     },
     {
-      "word": "visit",
-      "startSec": 8.56,
-      "endSec": 8.96
+      "word": "bread",
+      "startSec": 7.76,
+      "endSec": 8.2
+    },
+    {
+      "word": "today.",
+      "startSec": 8.2,
+      "endSec": 8.5
+    },
+    {
+      "word": "Visit",
+      "startSec": 8.76,
+      "endSec": 9.14
     },
     {
       "word": "BrightBakery",
-      "startSec": 8.96,
-      "endSec": 9.7
+      "startSec": 9.14,
+      "endSec": 9.9
     },
     {
-      "word": ".tests.",
-      "startSec": 9.7,
-      "endSec": 10.24
+      "word": ".test.",
+      "startSec": 9.9,
+      "endSec": 10.5
     },
     {
       "word": "Call",
-      "startSec": 10.52,
-      "endSec": 10.84
+      "startSec": 10.76,
+      "endSec": 11.1
     },
     {
       "word": "1",
-      "startSec": 10.84,
-      "endSec": 11.14
+      "startSec": 11.1,
+      "endSec": 11.36
     },
     {
-      "word": "-555",
-      "startSec": 11.14,
-      "endSec": 12.46
-    },
-    {
-      "word": "-010",
-      "startSec": 12.46,
-      "endSec": 14.24
-    },
-    {
-      "word": "-3030.",
-      "startSec": 14.24,
-      "endSec": 15.6
+      "word": "-5550303030.",
+      "startSec": 11.36,
+      "endSec": 15.5
     }
   ],
   "cues": [
@@ -159,21 +154,21 @@
       "show": [
         "croissants"
       ],
-      "startSec": 5.5,
       "region": [
         0.1,
         0.45,
         0.9,
         0.75
       ],
+      "startSec": 5.53,
       "heardAt": {
         "word": "offer",
-        "startSec": 5.14,
-        "endSec": 5.52
+        "startSec": 5.2,
+        "endSec": 5.58
       },
-      "offsetSec": 0.36,
-      "appearsAt": 6.9,
-      "appearsAfterCueSec": 1.4,
+      "offsetSec": 0.33,
+      "appearsAt": 5.73,
+      "appearsAfterCueSec": 0.2,
       "stableBefore": true,
       "before": {
         "file": "cue0-offer-before.png",
@@ -183,75 +178,75 @@
         "file": "cue0-offer-after.png",
         "text": "Bright Bakery two croissants for one"
       },
-      "afterT": 7.9,
+      "afterT": 6.73,
       "shownAfter": [
         "croissants"
       ],
       "shownBefore": [],
-      "pixelChange": 11.41,
+      "pixelChange": 12.69,
       "curve": [
         {
-          "t": 4.9,
+          "t": 4.93,
           "diff": 0
         },
         {
-          "t": 5.1,
+          "t": 5.13,
           "diff": 0.11
         },
         {
-          "t": 5.3,
+          "t": 5.33,
           "diff": 0.11
         },
         {
-          "t": 5.5,
+          "t": 5.53,
           "diff": 0.11
         },
         {
-          "t": 5.7,
-          "diff": 0.11
+          "t": 5.73,
+          "diff": 8.52
         },
         {
-          "t": 5.9,
-          "diff": 0.11
+          "t": 5.93,
+          "diff": 10.74
         },
         {
-          "t": 6.1,
-          "diff": 0.11
+          "t": 6.13,
+          "diff": 11.49
         },
         {
-          "t": 6.3,
-          "diff": 0.11
+          "t": 6.33,
+          "diff": 11.32
         },
         {
-          "t": 6.5,
-          "diff": 0.11
+          "t": 6.53,
+          "diff": 11.27
         },
         {
-          "t": 6.7,
-          "diff": 0.11
+          "t": 6.73,
+          "diff": 11.27
         },
         {
-          "t": 6.9,
-          "diff": 2.18
+          "t": 6.93,
+          "diff": 11.27
         },
         {
-          "t": 7.1,
-          "diff": 8.53
+          "t": 7.13,
+          "diff": 11.27
         },
         {
-          "t": 7.3,
-          "diff": 11.16
-        },
-        {
-          "t": 7.5,
-          "diff": 11.41
-        },
-        {
-          "t": 7.7,
+          "t": 7.33,
           "diff": 11.28
         },
         {
-          "t": 7.9,
+          "t": 7.53,
+          "diff": 12.69
+        },
+        {
+          "t": 7.73,
+          "diff": 11.91
+        },
+        {
+          "t": 7.93,
           "diff": 11.28
         }
       ],
@@ -266,21 +261,21 @@
       "show": [
         "bread"
       ],
-      "startSec": 7.13,
       "region": [
         0.2,
         0.72,
         0.8,
         0.9
       ],
+      "startSec": 7.2,
       "heardAt": {
-        "word": "Bread",
-        "startSec": 7.62,
-        "endSec": 8
+        "word": "Order",
+        "startSec": 7.28,
+        "endSec": 7.48
       },
-      "offsetSec": -0.49,
-      "appearsAt": 9.13,
-      "appearsAfterCueSec": 2,
+      "offsetSec": -0.08,
+      "appearsAt": 7.4,
+      "appearsAfterCueSec": 0.2,
       "stableBefore": true,
       "before": {
         "file": "cue1-cta-before.png",
@@ -290,80 +285,80 @@
         "file": "cue1-cta-after.png",
         "text": "Order your bread today"
       },
-      "afterT": 9.73,
+      "afterT": 8.4,
       "shownAfter": [
         "bread"
       ],
       "shownBefore": [],
-      "pixelChange": 52.62,
+      "pixelChange": 53.88,
       "curve": [
         {
-          "t": 6.53,
+          "t": 6.6,
           "diff": 0
         },
         {
-          "t": 6.73,
+          "t": 6.8,
           "diff": 0
         },
         {
-          "t": 6.93,
-          "diff": 3.44
-        },
-        {
-          "t": 7.13,
+          "t": 7,
           "diff": 0
         },
         {
-          "t": 7.33,
+          "t": 7.2,
           "diff": 0
         },
         {
-          "t": 7.53,
-          "diff": 0
-        },
-        {
-          "t": 7.73,
-          "diff": 0
-        },
-        {
-          "t": 7.93,
-          "diff": 0
-        },
-        {
-          "t": 8.13,
-          "diff": 0
-        },
-        {
-          "t": 8.33,
-          "diff": 0
-        },
-        {
-          "t": 8.53,
-          "diff": 0
-        },
-        {
-          "t": 8.73,
-          "diff": 0
-        },
-        {
-          "t": 8.93,
-          "diff": 0
-        },
-        {
-          "t": 9.13,
+          "t": 7.4,
           "diff": 38.54
         },
         {
-          "t": 9.33,
-          "diff": 51.82
+          "t": 7.6,
+          "diff": 50.35
         },
         {
-          "t": 9.53,
-          "diff": 52.62
+          "t": 7.8,
+          "diff": 53.09
         },
         {
-          "t": 9.73,
-          "diff": 50.09
+          "t": 8,
+          "diff": 50.81
+        },
+        {
+          "t": 8.2,
+          "diff": 48.41
+        },
+        {
+          "t": 8.4,
+          "diff": 47.77
+        },
+        {
+          "t": 8.6,
+          "diff": 48.44
+        },
+        {
+          "t": 8.8,
+          "diff": 50.98
+        },
+        {
+          "t": 9,
+          "diff": 53.14
+        },
+        {
+          "t": 9.2,
+          "diff": 53.88
+        },
+        {
+          "t": 9.4,
+          "diff": 52.38
+        },
+        {
+          "t": 9.6,
+          "diff": 50.7
+        },
+        {
+          "t": 9.8,
+          "diff": 48.32
         }
       ],
       "verdict": "PASS"
