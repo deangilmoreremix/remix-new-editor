@@ -1,0 +1,10 @@
+✔ the contract document names every field the loader enforces (0.801855ms)
+✔ applies on a fresh copy of the snapshot in the real order with zero offset, fuzz and rejects (and leaves vendor untouched) (2798.652608ms)
+ℹ tests 89
+ℹ suites 0
+ℹ pass 89
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11011.782069

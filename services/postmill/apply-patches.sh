@@ -6,7 +6,7 @@
 # (brand/apply-brand.mjs). Anything left in patches/pending-v2/ is never applied and is announced below (the folder is empty today).
 # SMARTVIDEO_SKIP_BRAND=1 skips the brand script only, for an investigation. See patches/README.md and docs/postmill/V2_MOVE_STATUS.md.
 #
-# Patches apply in glob (byte) order with no fuzz: 0001, 0002-postmill-..., 0002-smartvideo-... (x2), 0003, 0004, 0005, 0006, 0007, 0008, 0009, 0010, 0011, 0012, 0013, 0014, 0015, 0016, 0017, 0018, 0019, 0020, 0021, 0022 (shared classification table + gate), 0023 (Mastodon family hardening, enabled by the table), then the brand script.
+# Patches apply in glob (byte) order with no fuzz: 0001, 0002-postmill-..., 0002-smartvideo-... (x2), 0003, 0004, 0005, 0006, 0007, 0008, 0009, 0010, 0011, 0012, 0013, 0014, 0015, 0016, 0017, 0018, 0019, 0020, 0021, 0022 (shared classification table + gate), 0023 (Mastodon family hardening, enabled by the table), 0024 (the remaining ten providers, hardened and enabled by the table), then the brand script.
 # SMARTVIDEO_PATCH_FUZZ=<n> raises the allowed fuzz for a one-off investigation; the default of 0 fails on any context drift.
 set -euo pipefail
 target="${1:?usage: apply-patches.sh <copy of vendor/postmill>}"

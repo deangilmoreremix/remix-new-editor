@@ -1,4 +1,4 @@
-# SmartSocial publishing architecture (shared native gate, patches 0022 and 0023)
+# SmartSocial publishing architecture (shared native gate, patches 0022, 0023 and 0024)
 
 > Status of 2026-12-24 (UTC). Everything below is **Implemented but unverified**: it was proven with unit tests, a local fake server per provider family, a locally built backend and a browser run against fakes. **Nothing was run against a live social network, a live MuAPI or any live service**, and no provider here is described as "working". The same file is in `OpenHiggsBolt` and `remix-new-editor`.
 
@@ -97,6 +97,20 @@ Mastodon, GoToSocial, Akkoma and Friendica share `libraries/providers/kernel/src
 
 Honest limits: one account cannot be forbidden from being connected to two organizations (the upstream unique key is per organization, and a Mastodon account is not a secret); each connection has its own org-scoped encrypted token. The 500-character default for Mastodon comes from the instance, so `maxLength` is `null` in the table.
 
+## 8b. The other ten providers (patch 0024)
+
+Misskey, Sharkey, Pixelfed, WordPress, Matrix, Discourse, Dev.to, Hashnode, Medium and LINE keep their upstream adapters (auth, connect forms, posting, media, settings, results). Patch 0024 adds only what rules a to e force:
+
+- **One kernel helper, `social-families/native-http.ts`** (`NativeHttp`): every call goes to one bound origin with `redirect: manual` (a redirect is an error, so a credential can never follow it), a bound-origin check, bounded JSON and media reads, scrubbed errors, and `downloadMedia` for outbound media. The kernel `safeFetch` / DNS-pinned dispatcher is unchanged and still decides whether a name resolves to a private address.
+- **Shared Misskey base hardened once** (`misskey-base.ts`): the instance address goes through `assertMastodonInstanceOrigin`, the MiAuth session id shape is checked, notes are created only inside an approved context and confirmed by id, comments, replies and deletes are closed. Misskey and Sharkey need no code of their own beyond setup text.
+- **Instance providers** (Pixelfed, WordPress, Matrix, Discourse): the address is validated before any credential is read (Pixelfed: https only, bare public name; WordPress: https, public name, optional plain sub-directory of up to three segments; Matrix homeserver and Discourse forum: bare public name, no port or path). The credential is bound to the instance it was created for; a missing or different binding is an explicit error (`*_not_bound`), never a fallback.
+- **Fixed-host providers** (Dev.to `https://dev.to`, Medium `https://api.medium.com`, Hashnode `https://gql.hashnode.com`, LINE `https://api.line.me`): the host is a constant in the adapter; the protected `apiOrigin()` seam is overridden only by spec subclasses and no production source reads an environment value for it. Text-only providers validate that no media arrives (Dev.to, Hashnode, Medium declare `maxMedia 0`, so the composer offers none).
+- **LINE specifics**: only the customer's own channel token is used (`client_id || accessToken`); the platform's `LINE_CHANNEL_ACCESS_TOKEN` is ignored and a token equal to it is refused (`line_platform_channel_refused`). The comms adapter's direct push is disabled (`line_comms_disabled`) because it would bypass the gate. A post is a broadcast: at most 20 messages, chunked in fives, the first chunk moves `progress.stage` to write.
+- **Closed operations**: where upstream defines a comment, reply, like or delete (Discourse, Hashnode, Pixelfed, WordPress, Matrix), it begins with `requireApprovedNativePublish(<op>)`, which the service never opens, so it fails closed; remote delete answers 409 `REMOTE_DELETE_UNSUPPORTED`.
+- **Test seams** are production impossible (arguments refused when `NODE_ENV=production`), as in 0020, 0021 and 0023. The spec-only kit (`approved-native.testkit.ts`, `native-fake.testkit.ts`, `native-conformance.testkit.ts`, the fake instance fixtures) is imported by spec files only (checked by `smartvideo-native-gate.spec.ts`). One generic suite, `describeNativeConformance`, runs per provider: missing, forged, replayed, wrong-channel and changed-text approvals send nothing; hostile responses (huge, endless, stalled, HTML, redirects, injected secrets) never leak a credential; production semantics refuse `http`, IP literals, ports and private DNS answers.
+
+The seven `unsupported` rows were re-read against the vendored adapters; none has a safe upstream method (evidence in `PLATFORM_COVERAGE.md` section (g) and in each table reason).
+
 ## 9. Adding or enabling a provider by data
 
 1. Upstream provider appears (vendor upgrade): `providerClassification.spec.ts` fails until the table has an entry for it (default: `blocked` or `eligible-pending-tests` with the rule that fails).
@@ -112,7 +126,7 @@ Honest limits: one account cannot be forbidden from being connected to two organ
 | approved publish reaches the provider exactly once; forged, replayed, expired, wrong org/user/post/account, tampered and wrong-action approvals refused; schedule/repeat/autopost markers refused | `smartvideo/publish/smartvideo-native-publish.shared.spec.ts` (parametrized over the enabled set) |
 | real adapters refuse writes outside an approved context, send nothing | `apps/backend/src/smartvideo-shared-gate.spec.ts` |
 | remote delete refused per enabled provider | `posts/post-deletion.shared.spec.ts` |
-| hostile instance URLs, redirects, DNS, scrubbing, bounds, production semantics | kernel `social-families/mastodon-*.spec.ts` |
+| hostile instance URLs, redirects, DNS, scrubbing, bounds, production semantics | kernel `social-families/mastodon-*.spec.ts`, `misskey-fake-server.spec.ts`; each provider's `src/v1/hardening.spec.ts` (generic `describeNativeConformance`) |
 | Add Channel offers only enabled providers | `launches/helpers/add-channel-visibility.spec.ts` |
 | host mirror and capability merge | `muapi/test/nativePublishPatch.test.ts`, `channelCapabilities.test.ts`, deploy test |
-| built backend and browser | `docs/postmill/evidence/v2-shared-native-gate/README.md` |
+| built backend and browser | `docs/postmill/evidence/v2-shared-native-gate/README.md`, `docs/postmill/evidence/v2-all-native-providers/README.md` |

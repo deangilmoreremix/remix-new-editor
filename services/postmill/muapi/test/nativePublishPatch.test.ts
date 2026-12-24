@@ -23,13 +23,14 @@ const carried = (path: string): string | null => {
 const read = (p: string) => readFileSync(join(repo, p), 'utf8')
 
 // Later patches edit the carried files: 0021 (Telegram native) edits nativeContent.ts, 0022 (shared classification table) edits it again and
-// ADDS providerClassification.ts, and 0023 (Mastodon family) flips four entries of the table. The shared sources are the post-0023 text, so the
+// ADDS providerClassification.ts, and 0023 (Mastodon family) flips four entries of the table, and 0024 flips ten more and rewrites the reasons of the unsupported ones. The shared sources are the post-0023 text, so the
 // check replays those hunks, in patch order, on the carried copy with `patch -F0` and compares the result byte for byte.
 const NATIVE_CONTENT = 'libraries/nestjs-libraries/src/smartvideo/publish/nativeContent.ts'
 const CLASSIFICATION = 'libraries/nestjs-libraries/src/smartvideo/providerClassification.ts'
 const patch0021 = readFileSync(join(repo, 'services/postmill/patches/0021-smartvideo-telegram-native.patch'), 'utf8')
 const patch0022 = readFileSync(join(repo, 'services/postmill/patches/0022-smartvideo-shared-native-gate.patch'), 'utf8')
 const patch0023 = readFileSync(join(repo, 'services/postmill/patches/0023-smartvideo-mastodon-family-native.patch'), 'utf8')
+const patch0024 = readFileSync(join(repo, 'services/postmill/patches/0024-smartvideo-all-native-providers.patch'), 'utf8')
 const afterPatch = (patchText: string, path: string, text: string): string => {
   const start = patchText.indexOf(`diff -ruN a/${path} b/${path}\n`)
   if (start < 0) throw new Error(`the patch does not touch ${path}`)
@@ -62,8 +63,8 @@ describe('patch 0009: carried copies', () => {
     expect(afterAll).toBe(read('services/postmill/muapi/src/publish/nativeContent.ts'))
     expect(carried('libraries/nestjs-libraries/src/smartvideo/publish/nativeApproval.ts')).toBe(read('services/postmill/muapi/src/publish/nativeApproval.ts'))
   })
-  it('providerClassification.ts (created by 0022, with 0023 applied on top) is byte-identical to the host copy', () => {
-    expect(afterPatch(patch0023, CLASSIFICATION, createdBy(patch0022, CLASSIFICATION))).toBe(read('services/postmill/muapi/src/providerClassification.ts'))
+  it('providerClassification.ts (created by 0022, with 0023 and 0024 applied on top) is byte-identical to the host copy', () => {
+    expect(afterPatch(patch0024, CLASSIFICATION, afterPatch(patch0023, CLASSIFICATION, createdBy(patch0022, CLASSIFICATION)))).toBe(read('services/postmill/muapi/src/providerClassification.ts'))
   })
   it('the frontend nativePublish.ts is byte-identical to the bridge source', () => {
     expect(carried('apps/frontend/src/components/media-tools/designer/bulk-video/nativePublish.ts')).toBe(read('services/postmill/bridge/src/nativePublish.ts'))
@@ -236,10 +237,11 @@ describe('patch 0021: scope', () => {
   })
 })
 
-// Patches 0022 (shared classification table and gate) and 0023 (Mastodon family hardening): what they may touch and never add.
+// Patches 0022 (shared classification table and gate), 0023 (Mastodon family hardening) and 0024 (the remaining native providers): what they may touch and never add.
 describe.each([
   ['0022', patch0022],
   ['0023', patch0023],
+  ['0024', patch0024],
 ])('patch %s: scope', (_n, text) => {
   const files = [...text.matchAll(/^\+\+\+ b\/(\S+)\t/gm)].map((m) => m[1])
   const addedBy = (file: string): string => {

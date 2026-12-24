@@ -1,0 +1,59 @@
+=== LINE: Settings -> Channels, own channel token (the Add Channel dialog sends the person there)
+PASS the LINE setup text states that a post is a broadcast billed per message
+PASS LINE: the saved own-channel token connects through the existing token flow (one channel row)
+PASS LINE: the token is not on the page and not stored in plaintext on the channel row
+=== Misskey: composer, Plan, decline, approve
+PASS Misskey: the composer channel picker offers the connected channel :: Misskey rig
+PASS Misskey: planning-only wording (Plan for now; no Schedule post / Post now)
+PASS Misskey: Plan (Add to calendar) creates a planning row (QUEUE) and sends nothing :: QUEUE|
+posts so far POST /posts,GET /posts,GET /posts,POST /posts,GET /smartvideo/publish/preview
+PASS Misskey: the approval dialog names the provider, the exact text and a fingerprint :: SIMULATED SmartVideo host page (smartvid), signed in as user_t4_A_my1m5rlu | open Postmill | Bulk Create video output needs a saved personalized video to copy. Make one in Personalizer first, then rel
+PASS Misskey: nothing sent while the dialog is open
+PASS Misskey: declining shows "Not published", the post stays a planning item, nothing reaches the service :: QUEUE|
+PASS Misskey: approved: success toast "Published to Misskey" :: Published to Misskey
+PASS Misskey: approved: exactly ONE request reached the service, with the approved text :: ["POST /api/notes/create"]
+PASS Misskey: approved: the row is PUBLISHED :: PUBLISHED|http://127.0.0.1:8820/notes/note2001
+PASS Misskey: no credential on the page or the host page
+PASS Misskey: exactly one request overall for this provider's three posts
+=== Matrix: composer, Plan, decline, approve
+PASS Matrix: the composer channel picker offers the connected channel :: Matrix rig
+PASS Matrix: planning-only wording (Plan for now; no Schedule post / Post now)
+PASS Matrix: Plan (Add to calendar) creates a planning row (QUEUE) and sends nothing :: QUEUE|
+posts so far POST /posts,GET /posts,GET /posts,POST /posts,GET /smartvideo/publish/preview,GET /posts,POST /posts,GET /smartvideo/publish/preview,POST /smartvideo/publish/now,POST /posts,GET /posts,GET /posts,POST /posts,GET /smartvideo/publish/preview
+PASS Matrix: the approval dialog names the provider, the exact text and a fingerprint :: SIMULATED SmartVideo host page (smartvid), signed in as user_t4_A_my1m5rlu | open Postmill | Bulk Create video output needs a saved personalized video to copy. Make one in Personalizer first, then rel
+PASS Matrix: nothing sent while the dialog is open
+PASS Matrix: declining shows "Not published", the post stays a planning item, nothing reaches the service :: QUEUE|
+PASS Matrix: approved: success toast "Published to Matrix" :: Published to Matrix
+PASS Matrix: approved: exactly ONE request reached the service, with the approved text :: ["PUT /_matrix/client/v3/rooms/!room%3Amx.rig.test/send/m.room.mes"]
+PASS Matrix: approved: the row is PUBLISHED :: PUBLISHED|https://matrix.to/#/!room%3Amx.rig.test/%24evt2002%3Amatrix.example
+PASS Matrix: no credential on the page or the host page
+PASS Matrix: exactly one request overall for this provider's three posts
+=== Discourse: composer, Plan, decline, approve
+PASS Discourse: the composer channel picker offers the connected channel :: Discourse rig
+PASS Discourse: planning-only wording (Plan for now; no Schedule post / Post now)
+PASS Discourse: Plan (Add to calendar) creates a planning row (QUEUE) and sends nothing :: QUEUE|
+posts so far POST /posts,GET /posts,GET /posts,POST /posts,GET /smartvideo/publish/preview,GET /posts,POST /posts,GET /smartvideo/publish/preview,POST /smartvideo/publish/now,POST /posts,GET /posts,GET /posts,POST /posts,GET /smartvideo/publish/preview,GET /posts,POST /posts,GET /smartvideo/publish/preview,POST /smartvideo/publish/now,POST /posts,GET /posts,GET /posts,POST /posts,GET /smartvideo/publish/preview
+PASS Discourse: the approval dialog names the provider, the exact text and a fingerprint :: SIMULATED SmartVideo host page (smartvid), signed in as user_t4_A_my1m5rlu | open Postmill | Bulk Create video output needs a saved personalized video to copy. Make one in Personalizer first, then rel
+PASS Discourse: nothing sent while the dialog is open
+PASS Discourse: declining shows "Not published", the post stays a planning item, nothing reaches the service :: QUEUE|
+PASS Discourse: approved: success toast "Published to Discourse" :: Published to Discourse
+PASS Discourse: approved: exactly ONE request reached the service, with the approved text :: ["POST /posts.json"]
+PASS Discourse: approved: the row is PUBLISHED :: PUBLISHED|http://127.0.0.1:8820/t/a-forum-topic/2003/1
+PASS Discourse: no credential on the page or the host page
+PASS Discourse: exactly one request overall for this provider's three posts
+=== LINE: composer, Plan, decline, approve
+PASS LINE: the composer channel picker offers the connected channel :: LINE rig
+PASS LINE: planning-only wording (Plan for now; no Schedule post / Post now)
+PASS LINE: Plan (Add to calendar) creates a planning row (QUEUE) and sends nothing :: QUEUE|
+posts so far POST /posts,GET /posts,GET /posts,POST /posts,GET /smartvideo/publish/preview,GET /posts,POST /posts,GET /smartvideo/publish/preview,POST /smartvideo/publish/now,POST /posts,GET /posts,GET /posts,POST /posts,GET /smartvideo/publish/preview,GET /posts,POST /posts,GET /smartvideo/publish/preview,POST /smartvideo/publish/now,POST /posts,GET /posts,GET /posts,POST /posts,GET /smartvideo/publish/preview,GET /posts,POST /posts,GET /smartvideo/publish/preview,POST /smartvideo/publish/now,POST /posts,GET /posts,GET /posts,POST /posts,GET /smartvideo/publish/preview
+PASS LINE: the approval dialog names the provider, the exact text and a fingerprint :: SIMULATED SmartVideo host page (smartvid), signed in as user_t4_A_my1m5rlu | open Postmill | Bulk Create video output needs a saved personalized video to copy. Make one in Personalizer first, then rel
+PASS LINE: nothing sent while the dialog is open
+PASS LINE: declining shows "Not published", the post stays a planning item, nothing reaches the service :: QUEUE|
+PASS LINE: approved: success toast "Published to LINE" :: Published to LINE
+PASS LINE: approved: exactly ONE request reached the service, with the approved text :: ["POST /v2/bot/message/broadcast"]
+PASS LINE: approved: the row is PUBLISHED :: PUBLISHED|https://manager.line.biz/
+PASS LINE: no credential on the page or the host page
+PASS LINE: exactly one request overall for this provider's three posts
+PASS outbound blocked: every request to a non-local host was aborted (the app tried: js.stripe.com,cdn.example.test)
+browser-visible publish calls: POST /posts, GET /posts, GET /posts, POST /posts, GET /smartvideo/publish/preview, GET /posts, POST /posts, GET /smartvideo/publish/preview, POST /smartvideo/publish/now, POST /posts, GET /posts, GET /posts, POST /posts, GET /smartvideo/publish/preview, GET /posts, POST /posts, GET /smartvideo/publish/preview, POST /smartvideo/publish/now, POST /posts, GET /posts, GET /posts, POST /posts, GET /smartvideo/publish/preview, GET /posts, POST /posts, GET /smartvideo/publish/preview, POST /smartvideo/publish/now, POST /posts, GET /posts, GET /posts, POST /posts, GET /smartvideo/publish/preview, GET /posts, POST /posts, GET /smartvideo/publish/preview, POST /smartvideo/publish/now
+ALL OK (48/48)

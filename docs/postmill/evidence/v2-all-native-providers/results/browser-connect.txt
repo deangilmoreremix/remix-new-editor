@@ -1,0 +1,36 @@
+=== English: Add Channel and every connect form
+PASS Add Channel lists exactly the 15 tile providers (+ the LINE Settings hint), nothing else :: ["Akkoma","Bluesky","Dev.to","Discourse","Friendica","GoToSocial","Hashnode","Mastodon","Matrix","Medium","Misskey","Pixelfed","Sharkey","Telegram","WordPress"]
+PASS Misskey: the upstream connect form renders with 1 field(s) :: 1 inputs
+PASS Sharkey: the upstream connect form renders with 1 field(s) :: 1 inputs
+PASS Pixelfed: the upstream connect form renders with 2 field(s) :: 2 inputs
+PASS WordPress: the upstream connect form renders with 3 field(s) :: 3 inputs
+PASS Matrix: the upstream connect form renders with 3 field(s) :: 3 inputs
+PASS Discourse: the upstream connect form renders with 4 field(s) :: 4 inputs
+PASS Dev.to: the upstream connect form renders with 1 field(s) :: 1 inputs
+PASS Hashnode: the upstream connect form renders with 1 field(s) :: 1 inputs
+PASS Medium: the upstream connect form renders with 1 field(s) :: 1 inputs
+=== English: connect flow per auth family
+PASS Misskey: Connect sends the browser to the instance's MiAuth permission page (no app registered) :: http://127.0.0.1:8820/miauth/89846ec00e373ca06f97b719a6ba6d57?name=SmartSocial&callback=https%3A%2F%2Fsmartsocial.rig.invalid%2Fintegrations%2Fsocial%2Fmisskey&
+PASS Misskey: the permission list asks for write notes/drive only (no account or admin rights) :: write:notes,write:drive,read:account
+PASS Misskey: the callback completes the existing flow, one channel row :: http://localhost:4210/posts?added=misskey&msg=Channel%20Updated
+PASS Sharkey: Connect sends the browser to the instance's MiAuth permission page (no app registered) :: http://127.0.0.1:8820/miauth/5f328c73a482e1ab208e16cb9b83ca9b?name=SmartSocial&callback=https%3A%2F%2Fsmartsocial.rig.invalid%2Fintegrations%2Fsocial%2Fsharkey&
+PASS Sharkey: the permission list asks for write notes/drive only (no account or admin rights) :: write:notes,write:drive,read:account
+PASS Sharkey: the callback completes the existing flow, one channel row :: http://localhost:4210/posts?added=sharkey&msg=Channel%20Updated
+PASS Pixelfed: the form submits and the existing flow connects one channel row :: http://localhost:4210/posts?added=pixelfed&msg=Channel%20Updated
+PASS Pixelfed: the credential is not shown on the page or any visited URL
+PASS WordPress: the form submits and the existing flow connects one channel row :: http://localhost:4210/posts?added=wordpress&msg=Channel%20Updated
+PASS WordPress: the credential is not shown on the page or any visited URL
+PASS Matrix: the form submits and the existing flow connects one channel row :: http://localhost:4210/posts?added=matrix&msg=Channel%20Updated
+PASS Matrix: the credential is not shown on the page or any visited URL
+PASS Discourse: the form submits and the existing flow connects one channel row :: http://localhost:4210/posts?added=discourse&msg=Channel%20Updated
+PASS Discourse: the credential is not shown on the page or any visited URL
+PASS Dev.to: the form submits and the existing flow connects one channel row :: http://localhost:4210/posts?added=devto&msg=Channel%20Updated
+PASS Dev.to: the credential is not shown on the page or any visited URL
+PASS Hashnode: the form submits and the existing flow connects one channel row :: http://localhost:4210/posts?added=hashnode&msg=Channel%20Updated
+PASS Hashnode: the credential is not shown on the page or any visited URL
+PASS Medium: the form submits and the existing flow connects one channel row :: http://localhost:4210/posts?added=medium&msg=Channel%20Updated
+PASS Medium: the credential is not shown on the page or any visited URL
+=== LINE: Settings -> Channels, own channel token
+settings url http://localhost:4210/settings/channels
+settings text: Home | Agent | Analytics | Brand Studio | Campaigns | Files | Inbox | Media | Posts | Settings | Settings | T | AI | Channels | Comms | Content | File Storage | Shortlinks | VPN | WORKSPACE | Broadcast | Campaigns | Opens Campaigns | Organization export | Team | Template Store | AUTOMATION | Auto Post | Webhooks | DEVELOPER | Approved Apps | Developers | Logout from SmartSocial | Channels |  | Connect your social media accounts so you can plan posts in SmartSocial and publish them through your c
+ALL OK (30/30)

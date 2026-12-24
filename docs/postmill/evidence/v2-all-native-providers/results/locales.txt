@@ -1,0 +1,45 @@
+PASS en dir=ltr tiles=15/15 extra=[]
+PASS en Misskey: form fields 1/1
+PASS en Pixelfed: form fields 2/2
+PASS en WordPress: form fields 3/3
+PASS en Matrix: form fields 3/3
+PASS en Discourse: form fields 4/4
+PASS en Dev.to: form fields 1/1
+PASS en Hashnode: form fields 1/1
+PASS en Medium: form fields 1/1
+PASS en Sharkey: form fields 1/1
+PASS en: no write request was sent while browsing the dialogs (none)
+PASS ar dir=rtl tiles=15/15 extra=[]
+PASS ar Misskey: form fields 1/1
+PASS ar Pixelfed: form fields 2/2
+PASS ar WordPress: form fields 3/3
+PASS ar Matrix: form fields 3/3
+PASS ar Discourse: form fields 4/4
+PASS ar Dev.to: form fields 1/1
+PASS ar Hashnode: form fields 1/1
+PASS ar Medium: form fields 1/1
+PASS ar Sharkey: form fields 1/1
+PASS ar: no write request was sent while browsing the dialogs (none)
+PASS de dir=ltr tiles=15/15 extra=[]
+PASS de Misskey: form fields 1/1
+PASS de Pixelfed: form fields 2/2
+PASS de WordPress: form fields 3/3
+PASS de Matrix: form fields 3/3
+PASS de Discourse: form fields 4/4
+PASS de Dev.to: form fields 1/1
+PASS de Hashnode: form fields 1/1
+PASS de Medium: form fields 1/1
+PASS de Sharkey: form fields 1/1
+PASS de: no write request was sent while browsing the dialogs (none)
+PASS ja dir=ltr tiles=15/15 extra=[]
+PASS ja Misskey: form fields 1/1
+PASS ja Pixelfed: form fields 2/2
+PASS ja WordPress: form fields 3/3
+PASS ja Matrix: form fields 3/3
+PASS ja Discourse: form fields 4/4
+PASS ja Dev.to: form fields 1/1
+PASS ja Hashnode: form fields 1/1
+PASS ja Medium: form fields 1/1
+PASS ja Sharkey: form fields 1/1
+PASS ja: no write request was sent while browsing the dialogs (none)
+ALL OK

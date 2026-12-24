@@ -6,6 +6,16 @@
     "mastodon",
     "gotosocial",
     "akkoma",
-    "friendica"
+    "friendica",
+    "misskey",
+    "sharkey",
+    "pixelfed",
+    "wordpress",
+    "matrix",
+    "discourse",
+    "devto",
+    "hashnode",
+    "medium",
+    "line"
   ]
 }

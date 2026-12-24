@@ -2907,6 +2907,117 @@
       }
     },
     {
+      "id": "PM-PUB-07-all-native-providers",
+      "title": "All eligible direct-auth Postmill providers enabled by data behind the one approval gate (Misskey, Sharkey, Pixelfed, WordPress, Matrix, Discourse, Dev.to, Hashnode, Medium, LINE); seven unsupported providers re-reviewed and kept closed",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "browser-verified",
+        "verifiedWith": "patched v2.0.0 tree (vendor + patches 0001..0024 + brand, applied twice with zero rejects/fuzz/offset, identical trees): per-test comparison of kernel, nestjs-libraries, backend, frontend and every provider package against the 0001..0023 baseline (0 regressions, every renamed or replaced assertion explained); built backend driven over HTTP against one local fake server for ten providers (428 checks); real headless Chromium against the built frontend with a SIMULATED host page (connect forms and connect flows for every auth family, composer, Plan, decline, approve; en/ar/de/ja Add Channel). NOTHING live.",
+        "note": "Slice P2. Patch 0024. Ten providers flip from eligible-pending-tests to enabled by data in the one classification table: misskey and sharkey (MiAuth permission page, no developer app), pixelfed, wordpress (application password), matrix (access token), discourse (user API key), devto, hashnode, medium (tokens) and line (own channel access token; platform channel token and the comms push path refused). Each adapter is the original upstream one, hardened once in its base (new kernel NativeHttp: bound origin, manual redirects, bounded reads, media download limits) and gated for post, comment, reply, like and delete. Enabled now 16, eligible-pending-tests 0, blocked 22, unsupported 7 (peertube, lemmy, listmonk, nostr, moltbook, odysee, skool: re-read against the upstream adapters, no safe existing upstream path, so they stay closed). Every enabled provider is Implemented but unverified: no live service was contacted. Scheduled, automatic, repeat, RSS and import publishing stay disabled; no Inngest function, agent tool or route was added.",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0024-smartvideo-all-native-providers.patch",
+            "symbol": "NativeHttp"
+          },
+          {
+            "file": "services/postmill/patches/0024-smartvideo-all-native-providers.patch",
+            "symbol": "describeNativeConformance"
+          },
+          {
+            "file": "services/postmill/patches/0024-smartvideo-all-native-providers.patch",
+            "symbol": "line_comms_disabled"
+          },
+          {
+            "file": "services/postmill/patches/0024-smartvideo-all-native-providers.patch",
+            "symbol": "line_platform_channel_refused"
+          }
+        ],
+        "tests": [
+          "docs/postmill/evidence/v2-all-native-providers/scripts/drive-all.cjs",
+          "docs/postmill/evidence/v2-all-native-providers/scripts/browser-connect.cjs",
+          "docs/postmill/evidence/v2-all-native-providers/scripts/browser-publish.cjs",
+          "docs/postmill/evidence/v2-all-native-providers/scripts/browser-locales.cjs"
+        ],
+        "evidence": [
+          "docs/postmill/PLATFORM_COVERAGE.md",
+          "docs/postmill/PUBLISHING_ARCHITECTURE.md",
+          "docs/postmill/evidence/v2-all-native-providers/README.md",
+          "docs/postmill/evidence/v2-all-native-providers/results/live-drive.txt",
+          "docs/postmill/evidence/v2-all-native-providers/results/browser-connect.txt",
+          "docs/postmill/evidence/v2-all-native-providers/results/browser-publish.txt",
+          "docs/postmill/evidence/v2-all-native-providers/results/locales.txt",
+          "docs/postmill/evidence/v2-all-native-providers/results/per-test-comparison.txt",
+          "docs/postmill/evidence/v2-all-native-providers/results/parity-diff.json"
+        ]
+      },
+      "remix": {
+        "status": "unit-tested",
+        "verifiedWith": "vitest in services/postmill: host-core 59, muapi 242 (nativePublishPatch.test.ts replays 0021, 0022, 0023 and 0024 on the carried copies; channelCapabilities.test.ts), bridge 251; node --test 89 (deploy drift test for native-social-providers.json, brand test applies the whole patch set). No real host approval flow was run.",
+        "note": "Host scope: providerClassification.ts is a byte copy of the Postmill table (drift test) and native-social-providers.json is regenerated from it; nativeContent.ts and channelCapabilities.ts derive from it unchanged. The cryptographic contract and the approval document are unchanged. See shared.",
+        "targets": [
+          {
+            "file": "services/postmill/muapi/src/publish/nativeContent.ts",
+            "symbol": "NATIVE_PUBLISH_PROVIDERS"
+          },
+          {
+            "file": "services/postmill/muapi/src/publish/channelCapabilities.ts",
+            "symbol": "describeChannelCapability"
+          }
+        ],
+        "tests": [
+          "services/postmill/muapi/test/nativeContent.test.ts",
+          "services/postmill/muapi/test/nativePublishPatch.test.ts",
+          "services/postmill/muapi/test/channelCapabilities.test.ts",
+          "services/postmill/host-core/test/nativeApprovals.test.ts",
+          "services/postmill/deploy/test/deploy.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/PLATFORM_COVERAGE.md",
+          "docs/postmill/PUBLISHING_ARCHITECTURE.md",
+          "docs/postmill/evidence/v2-all-native-providers/README.md",
+          "docs/postmill/evidence/v2-all-native-providers/results/live-drive.txt",
+          "docs/postmill/evidence/v2-all-native-providers/results/browser-connect.txt",
+          "docs/postmill/evidence/v2-all-native-providers/results/browser-publish.txt",
+          "docs/postmill/evidence/v2-all-native-providers/results/locales.txt",
+          "docs/postmill/evidence/v2-all-native-providers/results/per-test-comparison.txt",
+          "docs/postmill/evidence/v2-all-native-providers/results/parity-diff.json"
+        ]
+      },
+      "ohb": {
+        "status": "unit-tested",
+        "verifiedWith": "same run as remix: vitest host-core, muapi, bridge and node --test; no real host page involved",
+        "note": "Host scope: same shared host-side files as remix. See shared.",
+        "targets": [
+          {
+            "file": "services/postmill/muapi/src/publish/nativeContent.ts",
+            "symbol": "NATIVE_PUBLISH_PROVIDERS"
+          },
+          {
+            "file": "services/postmill/muapi/src/publish/channelCapabilities.ts",
+            "symbol": "describeChannelCapability"
+          }
+        ],
+        "tests": [
+          "services/postmill/muapi/test/nativeContent.test.ts",
+          "services/postmill/muapi/test/nativePublishPatch.test.ts",
+          "services/postmill/muapi/test/channelCapabilities.test.ts",
+          "services/postmill/host-core/test/nativeApprovals.test.ts",
+          "services/postmill/deploy/test/deploy.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/PLATFORM_COVERAGE.md",
+          "docs/postmill/PUBLISHING_ARCHITECTURE.md",
+          "docs/postmill/evidence/v2-all-native-providers/README.md",
+          "docs/postmill/evidence/v2-all-native-providers/results/live-drive.txt",
+          "docs/postmill/evidence/v2-all-native-providers/results/browser-connect.txt",
+          "docs/postmill/evidence/v2-all-native-providers/results/browser-publish.txt",
+          "docs/postmill/evidence/v2-all-native-providers/results/locales.txt",
+          "docs/postmill/evidence/v2-all-native-providers/results/per-test-comparison.txt",
+          "docs/postmill/evidence/v2-all-native-providers/results/parity-diff.json"
+        ]
+      }
+    },
+    {
       "id": "PM-SV-ui-parity-check",
       "title": "UI and UX parity of the shipped SmartSocial (patched Postmill) frontend against the pristine upstream frontend at the pinned commit: real-browser A/B render, brand-neutral pixel diff, frontend vitest on both trees",
       "category": "SmartVideo integration",
