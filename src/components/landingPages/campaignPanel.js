@@ -417,6 +417,7 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
     root.replaceChildren(...kids);
   }
 
+  root.refresh = () => draw();   // the Contacts tab calls this after it reloads its list (a CSV import adds contacts from outside this panel)
   draw();
   const videosReady = Promise.resolve().then(() => loadVideos()).then((v) => { S.videos = Array.isArray(v) ? v : []; }).catch(() => { S.videos = []; });
   root.ready = Promise.all([videosReady, Promise.resolve(loadCustomers()).then((r) => { S.customers = r?.customers || []; }).catch(() => { S.customers = []; })]).then(() => undefined).finally(() => { S.loaded = true; draw(); });

@@ -14,6 +14,7 @@ import { sanitizeConfig, safeImageUrl } from './templates.js';
 import { isHttpsUrl, validateWindow, MAX_EXPIRED_MESSAGE } from './availability.js';
 import { notify } from '../notifications/index.js';
 import { callPagesServer, clerkToken, serverError } from './serverClient.js';
+import { pageVersion, STALE_PAGE_MESSAGE } from './pageVersion.js';
 
 export const PAGE_ID_RE = /^[A-Za-z0-9_-]{8,32}$/;
 export const CONTACT_ID_RE = /^[A-Za-z0-9_-]{6,40}$/;
@@ -102,13 +103,26 @@ async function saveViaServer(id, patch, opts) {
   const token = await (opts.getToken || clerkToken)();
   if (!token) return null;
   const sent = Object.fromEntries(GATED_PATCH_KEYS.filter((k) => k in patch).map((k) => [k, patch[k]]));
-  const r = await callPagesServer({ action: 'save', pageId: id, patch: sent }, { fetchImpl: opts.fetchImpl, serverUrl: opts.serverUrl, token });
+  const r = await callPagesServer({ action: 'save', pageId: id, patch: sent, ...(opts.expectedVersion ? { expectedVersion: opts.expectedVersion } : {}), ...(opts.overwrite ? { overwrite: true } : {}) }, { fetchImpl: opts.fetchImpl, serverUrl: opts.serverUrl, token });
   if (!r.reachable) return null;
   if (r.status === 401) return null; // the function could not identify the caller (guest or expired token): row security still decides, below
   if (!r.ok) throw serverError(r, 'Could not save the page');
   return r.body.page || {};
 }
 
+/** The older (direct) save path: read the stored title and config and refuse when they are no longer the version the caller opened. */
+async function assertNotStale(client, id, expectedVersion) {
+  const res = await client.from('landing_pages').select('title, config').eq('id', id).single();
+  if (res.error || !res.data) return; // cannot tell: never block a save on the check itself
+  const now = pageVersion(res.data);
+  if (now !== expectedVersion) { const e = new Error(STALE_PAGE_MESSAGE); e.code = 'STALE_PAGE'; e.status = 409; e.version = now; throw e; }
+}
+
+/**
+ * Save changes to one page. `opts.expectedVersion` (the pageVersion of the title and config the caller opened or last saved) turns on conflict
+ * detection: a page changed elsewhere in between refuses the save with an error whose `code` is 'STALE_PAGE' (and `version` the stored one);
+ * `opts.overwrite` skips the check after the owner chose to replace the newer version.
+ */
 export async function updatePage(client, id, patch = {}, opts = {}) {
   const row = {};
   if ('title' in patch) row.title = String(patch.title || 'Untitled page').slice(0, 200);
@@ -130,7 +144,9 @@ export async function updatePage(client, id, patch = {}, opts = {}) {
     if (bad) throw new Error(bad);
   }
   let saved;
-  if (await saveViaServer(id, patch, opts)) {
+  const viaServer = await saveViaServer(id, patch, opts);
+  if (!viaServer && opts.expectedVersion && !opts.overwrite && ('config' in patch || 'title' in patch)) await assertNotStale(client, id, opts.expectedVersion);
+  if (viaServer) {
     // The gated part is saved. The rest (video, schedule) is written directly; the full row is then read back in the usual shape.
     const rest = Object.fromEntries(Object.entries(row).filter(([k]) => !['title', 'config', 'poster_url', 'published'].includes(k)));
     const q = Object.keys(rest).length ? client.from('landing_pages').update(rest) : client.from('landing_pages').select(PAGE_COLUMNS);

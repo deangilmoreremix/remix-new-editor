@@ -91,6 +91,7 @@ export function contactsPanel({ page, getClient, toast, copy, setLinkOff = setCo
       state.contacts = contacts;
       state.stats = new Map(stats.map((s) => [s.contactId, s]));
       drawTable();
+      campaignHost.firstElementChild?.refresh?.();   // contacts added by a CSV import (or anywhere else) show up in the campaign panel at once
     } catch (err) {
       tableArea.replaceChildren(el('p', 'p-4 text-sm text-red-300', err.message || 'Could not load contacts.'));
     }

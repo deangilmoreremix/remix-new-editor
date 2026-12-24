@@ -45,5 +45,6 @@ export function serverError(result, fallback = 'Could not complete that') {
   err.code = e.code || 'SERVER_ERROR';
   err.status = result?.status || 500;
   if (Array.isArray(e.issues)) err.issues = e.issues;
+  if (typeof e.version === 'string') err.version = e.version;
   return err;
 }

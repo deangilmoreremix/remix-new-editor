@@ -9,7 +9,8 @@
 //   Owner (Authorization: Bearer <Clerk session token>)
 //     POST { action: 'revoke' | 'restore', pageId, contactId } -> { ok, revoked }
 //     POST { action: 'variant', pageId, contactId, variant }   -> { ok }   (variant null clears it)
-//     POST { action: 'save', pageId, patch }                   -> { ok, page }  publish quality gate, also on saves to a live page
+//     POST { action: 'save', pageId, patch, expectedVersion?, overwrite? } -> { ok, page, version }  publish quality gate, also on saves to a live page;
+//                                                              a stale expectedVersion (title+config changed elsewhere) -> 409 STALE_PAGE unless overwrite:true
 //
 // Rate limits (public.rate_limit_check): events 1200/min per page and 120/min per address+page.
 
@@ -22,6 +23,7 @@ import { HttpError } from '../../src/lib/landingPages/server/errors.js';
 import { getOwnedPage, prepareOwnerConfig, validPageId } from '../../src/lib/landingPages/server/pages.js';
 import { assertPublishable, assertPublishSettings, assertNoNewCritical } from '../../src/lib/landingPages/server/publishGate.js';
 import { safeImageUrl } from '../../src/lib/landingPages/templates.js';
+import { pageVersion, STALE_PAGE_MESSAGE } from '../../src/lib/landingPages/pageVersion.js';
 
 export const EVENTS_PER_PAGE_PER_MIN = 1200;
 export const EVENTS_PER_ADDRESS_PER_MIN = 120;
@@ -48,8 +50,14 @@ export async function underEventLimits(db, pageId, addressKey) {
 }
 
 /** The owner's page update with the server-side gate (exported for tests). */
-export async function savePage(db, userId, pageId, patch = {}) {
+export async function savePage(db, userId, pageId, patch = {}, { expectedVersion = '', overwrite = false } = {}) {
   const current = await getOwnedPage(db, userId, pageId);
+  // Conflict check: the caller says which version of title+config it opened; if the stored page is different, someone saved in between and
+  // this save is refused (409) unless the owner chose to replace it. Read-then-write: two saves in the same few milliseconds can still both pass.
+  if (expectedVersion && !overwrite && ('config' in patch || 'title' in patch)) {
+    const now = pageVersion(current);
+    if (String(expectedVersion) !== now) throw new HttpError(409, 'STALE_PAGE', STALE_PAGE_MESSAGE, { version: now });
+  }
   const row = {};
   if ('title' in patch) row.title = String(patch.title || 'Untitled page').slice(0, 200);
   if ('config' in patch) row.config = prepareOwnerConfig(current.config, patch.config);
@@ -98,7 +106,10 @@ export async function handle(body, { db, userId = null, addressKey = 'unknown' }
         else await setContactVariant(db, userId, b.pageId, b.contactId, b.variant);
         return json(200, { ok: true });
       }
-      case 'save': return json(200, { ok: true, page: await savePage(db, userId, b.pageId, b.patch && typeof b.patch === 'object' ? b.patch : {}) });
+      case 'save': {
+        const page = await savePage(db, userId, b.pageId, b.patch && typeof b.patch === 'object' ? b.patch : {}, { expectedVersion: typeof b.expectedVersion === 'string' ? b.expectedVersion.slice(0, 64) : '', overwrite: b.overwrite === true });
+        return json(200, { ok: true, page, version: pageVersion(page) });
+      }
       default: throw new HttpError(400, 'BAD_ACTION', 'Unknown action');
     }
   } catch (e) { return failure(e); }

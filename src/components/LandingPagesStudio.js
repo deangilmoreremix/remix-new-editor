@@ -25,6 +25,8 @@ import { describeAvailability, validateWindow, toLocalInput, fromLocalInput, MAX
 import {
   listPages, updatePage, deletePage, pageUrl, embedCode, fetchPageStats, fetchPageInteractions, listContacts,
 } from '../lib/landingPages/client.js';
+import { pageVersion } from '../lib/landingPages/pageVersion.js';
+import '../styles/video-pages-owner-touch.css';
 
 const INPUT = 'w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-muted focus:outline-none focus:border-primary/50';
 const BTN = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 min-h-[44px] px-4 py-2 text-sm font-bold text-white hover:border-primary/60 hover:text-primary transition-colors disabled:opacity-50';
@@ -183,6 +185,9 @@ export function LandingPagesStudio({ embedded = false } = {}) {
   // ---------------------------------------------------------------- editor
   function showEditor(page) {
     let current = { ...page, config: sanitizeConfig(page.config) };
+    // The version of title+config this editor opened or last saved: a save from a copy that is no longer the stored one is refused (see pageVersion.js).
+    let baseVersion = pageVersion(page);
+    let conflict = false; // another tab or device saved this page after it was opened here; the owner has not yet chosen to replace it
     let dirty = false;
     let tab = 'design';
     let editorHandle = null; // the visual editor, when this page uses it
@@ -344,10 +349,11 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     let draftTimer = null;
     // Autosave: a draft page saves itself after a quiet moment. A LIVE page never saves itself, because that
     // would change what visitors see without a Publish or Save click; its edits are kept on this device instead.
+    const CONFLICT_TEXT = 'Changed elsewhere. Not saved. Press Save to choose.';
     const STATUS_TEXT = {
       pending: () => (current.published ? 'Unsaved changes (kept on this device)' : 'Unsaved changes'),
       saving: () => 'Saving…',
-      saved: () => (dirty ? 'Unsaved changes' : 'Saved'),
+      saved: () => (conflict ? CONFLICT_TEXT : dirty ? 'Unsaved changes' : 'Saved'),
       retrying: () => 'Could not save. Retrying…',
       failed: () => 'Could not autosave. Your edits are kept on this device. Press Save to retry.',
     };
@@ -364,7 +370,8 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       if (!current.published) autosave.schedule();
     };
     let mediaPatch = {}; // a changed video / picture / poster, saved with the next Save
-    const save = async (patch = {}, { quiet = false } = {}) => {
+    const save = async (patch = {}, { quiet = false, overwrite = false } = {}) => {
+      const opts = { overwrite };
       if (schedError) { if (!quiet) showToast(`Fix the schedule first: ${schedError}`, 'error', 4500); return false; }
       saveBtn.disabled = publishBtn.disabled = true;
       let ok = false;
@@ -374,7 +381,8 @@ export function LandingPagesStudio({ embedded = false } = {}) {
         const savedTitle = titleInput.value;
         const savedConfig = current.config;
         const sentSched = schedPatch;
-        const saved = await updatePage(await ownerClient(), current.id, { title: savedTitle, config: savedConfig, ...sent, ...(sentSched || {}), ...patch });
+        const saved = await updatePage(await ownerClient(), current.id, { title: savedTitle, config: savedConfig, ...sent, ...(sentSched || {}), ...patch }, { expectedVersion: baseVersion, overwrite: !!opts.overwrite });
+        baseVersion = pageVersion(saved); conflict = false;
         if (schedPatch === sentSched) schedPatch = null; // a change made while this was saving stays pending
         // clear only what was sent: a video or picture picked while this was saving stays pending (and the page stays unsaved)
         mediaPatch = Object.fromEntries(Object.entries(mediaPatch).filter(([k, v]) => sent[k] !== v));
@@ -395,7 +403,17 @@ export function LandingPagesStudio({ embedded = false } = {}) {
         if (current.published) { try { window.dispatchEvent(new CustomEvent('landing:published', { detail: { id: current.id } })); } catch { /* never block a save */ } }
         ok = true;
       } catch (err) {
-        if (!quiet) showToast(err.message || 'Could not save', 'error', 4000);
+        if (err?.code === 'STALE_PAGE') {
+          // Refused: the stored page is not the one opened here. Nothing was written. The owner's edits stay in the editor and in the local draft.
+          conflict = true;
+          dirtyTag.textContent = CONFLICT_TEXT;
+          if (quiet) return true; // no automatic retry: only the owner decides whether to replace the newer version
+          showToast(err.message, 'error', 6000);
+          if (window.confirm(`${err.message}\n\nPress OK to replace the other version with yours, or Cancel to keep your edits here without saving (reload the page to see the other version).`)) {
+            ok = await save(patch, { quiet, overwrite: true });
+            return ok;
+          }
+        } else if (!quiet) showToast(err.message || 'Could not save', 'error', 4000);
       } finally {
         saveBtn.disabled = publishBtn.disabled = false;
       }
@@ -403,7 +421,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     };
     // The autosave step: nothing to do for a live page (its edits stay a local draft) or a page with no changes.
     const autoRun = async () => {
-      if (current.published || !dirty) return true;
+      if (current.published || !dirty || conflict) return true;
       return save({}, { quiet: true });
     };
     saveBtn.addEventListener('click', () => save());
@@ -1058,7 +1076,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
           const leads = leadRes?.ok ? leadRes.rows.filter((r) => !(Date.parse(r.createdAt) < since)).length : null;
           const grid = performancePanel({ events, extra: { leads, people: stats ? stats.uniqueContacts : null }, published: current.published });
           box.replaceChildren(grid);
-          import('./landingPages/funnelAbPanel.js').then(({ funnelAbPanel }) => box.appendChild(funnelAbPanel({ page: current, getClient: ownerClient, onConfigSaved: (ab) => { current.config = { ...current.config, abTest: ab }; } }))).catch(() => { /* optional */ });
+          import('./landingPages/funnelAbPanel.js').then(({ funnelAbPanel }) => box.appendChild(funnelAbPanel({ page: current, getClient: ownerClient, onConfigSaved: (ab, saved) => { current.config = { ...current.config, abTest: ab }; if (saved) baseVersion = pageVersion(saved); } }))).catch(() => { /* optional */ });
           import('./landingPages/heatPanel.js').then(({ heatPanel }) => box.appendChild(heatPanel({ page: current, getClient: ownerClient }))).catch(() => { /* heat maps are optional */ });
         } catch (err) {
           box.replaceChildren(el('p', 'text-sm text-red-300', err.message || 'Could not load analytics.'));

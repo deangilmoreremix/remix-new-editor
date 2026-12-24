@@ -264,3 +264,14 @@ describe('per-contact video assignment', () => {
     expect(text(root)).toMatch(/0 of 1 personal pages are complete/);
   });
 });
+
+describe('refresh (found by the browser run: contacts imported from a CSV never appeared in the panel)', () => {
+  it('redraws from the contacts the tab now holds', async () => {
+    const { root } = mount([customer('k1', 'Acme', 'https://img.test/acme.png')]);
+    await root.ready;
+    expect(text(root)).toContain('No contacts yet');
+    contacts.push(contact('c1', 'Acme'));          // the Contacts tab imported a CSV and reloaded its list
+    root.refresh();
+    expect(text(root)).toMatch(/1 of 1 personal pages are complete/);
+  });
+});
