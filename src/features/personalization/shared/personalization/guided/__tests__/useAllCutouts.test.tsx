@@ -47,6 +47,7 @@ let root: Root | null = null
 let container: HTMLDivElement | null = null
 async function render(access: string, importFn = vi.fn(), setAssets = vi.fn()) {
   Object.assign(ctx, {
+    previewSettings: { aspectRatio: '16:9', layers: [], showEndCard: false, audioTracks: [] },
     clientForm: { businessName: 'Shop', website: 'https://shop.example' },
     access,
     discoveredAssets: ASSETS,

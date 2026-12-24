@@ -18,6 +18,7 @@ let container: HTMLDivElement | null = null
 async function render(overrides: Record<string, unknown> = {}) {
   for (const k of Object.keys(ctx)) delete ctx[k]
   Object.assign(ctx, {
+    previewSettings: { aspectRatio: '16:9', layers: [], showEndCard: false, audioTracks: [] },
     clientForm: { businessName: "Joe's Pizza", website: 'https://joes-pizza.example' },
     access: 'authenticated',
     discoveredAssets: [],
