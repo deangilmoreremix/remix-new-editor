@@ -18,7 +18,7 @@ import { choicesField } from './choicesField.jsx';
 import { formOptionsField } from './formOptions.jsx';
 import { videoResponseConfig } from './videoResponse.jsx';
 import { ProfileCards, ImageGallery, FaqSection, ContactDetails } from './profileBlocks.jsx';
-import { Countdown, PackagesCard } from './salesBlocks.jsx';
+import { Countdown, PackagesCard, CalculatorBlock, ProposalAcceptance } from './salesBlocks.jsx';
 import { PROFILE_CARD_ROLES } from '../enhance/profileBlocks.js';
 import { ListBuilderForm, OptinGate, PixelLoader, optinConfigField, defaultListBuilder, publicOptinConfig } from './optinForm.jsx';
 
@@ -77,7 +77,7 @@ export const editorConfig = {
   },
   categories: {
     sections: { title: 'Sections', components: ['NavBar', 'Hero', 'MultiStepForm', 'Strip', 'TextBlock', 'Grid', 'Band', 'ContactBand', 'CtaBar', 'Showcase', 'Footer', 'PageImage'] },
-    business: { title: 'Business info (from a website)', components: ['ProfileCards', 'ImageGallery', 'FaqSection', 'ContactDetails', 'Countdown', 'PackagesCard'] },
+    business: { title: 'Business info (from a website)', components: ['ProfileCards', 'ImageGallery', 'FaqSection', 'ContactDetails', 'Countdown', 'PackagesCard', 'CalculatorBlock', 'ProposalAcceptance'] },
     replies: { title: 'Visitor replies', components: ['VideoResponse'] },
     extras: { title: 'Design extras', components: Object.keys(EXT_COMPONENTS), defaultExpanded: false },
     cards: { title: 'Cards (drop into a Grid)', components: ['LeadMagnetCard', 'TableCard', 'StatsCard', 'ChecklistCard', 'QuoteCard', 'StepsCard', 'FeaturesCard', 'FaqCard', 'KpiCard', 'ScheduleCard', 'ButtonCard'] },
@@ -215,6 +215,27 @@ export const editorConfig = {
       },
       defaultProps: { title: 'Choose your plan', text: '', highlightLabel: 'Most popular', plans: [{ name: 'Starter', price: '', currency: 'USD', interval: 'once', terms: '', features: 'One personalised video', url: '', highlighted: false }, { name: 'Pro', price: '', currency: 'USD', interval: 'month', terms: '', features: 'Everything in Starter\nAnalytics', url: '', highlighted: true }], offerLabel: '', offerEndsAt: '' },
       render: (p) => <PackagesCard {...p} />,
+    },
+    CalculatorBlock: {
+      label: 'Savings calculator',
+      fields: {
+        title: T('Heading'), text: A('Text'),
+        inputs: { type: 'array', label: 'Inputs (up to 6)', arrayFields: { key: T('Name (letters, digits and _)'), label: T('Question'), unit: T('Unit'), min: { type: 'number', label: 'Lowest' }, max: { type: 'number', label: 'Highest' }, step: { type: 'number', label: 'Step' }, default: { type: 'number', label: 'Starting value' } }, getItemSummary: (i) => i.label || 'Input', defaultItemProps: { key: 'amount', label: 'Amount', unit: '', min: 0, max: 100, step: 1, default: 10 } },
+        resultLabel: T('Result label'), resultUnit: T('Result unit (e.g. $)'), decimals: { type: 'number', label: 'Decimals (0 to 2)', min: 0, max: 2 },
+        expression: { type: 'textarea', label: 'Formula (JSON: a number, {"in":"name"}, or {"op":"add|sub|mul|div|min|max","args":[…]})' },
+        assumptions: A('Assumptions shown under the result (one per line, at least one)'),
+      },
+      defaultProps: { title: 'What could you save?', text: '', inputs: [{ key: 'calls', label: 'Calls handled per week', unit: 'calls', min: 0, max: 500, step: 5, default: 100 }, { key: 'minutes', label: 'Minutes saved per call', unit: 'min', min: 0, max: 30, step: 1, default: 5 }], resultLabel: 'Hours saved per month', resultUnit: 'h', decimals: 0, expression: '{"op":"div","args":[{"op":"mul","args":[{"in":"calls"},{"in":"minutes"},4]},60]}', assumptions: 'Four weeks in a month.\nThis is an estimate, not a promise.' },
+      render: (p) => <CalculatorBlock {...p} />,
+    },
+    ProposalAcceptance: {
+      label: 'Proposal acceptance',
+      fields: {
+        title: T('Heading'), proposalText: A('Proposal text (one paragraph per line)'), version: { type: 'number', label: 'Version (raise it when you change the text)', min: 1, max: 999 },
+        consentLabel: T('Tick-box text'), buttonLabel: T('Button text'), successText: T('Message after accepting'),
+      },
+      defaultProps: { title: 'Your proposal', proposalText: 'What we will do: describe the work.\nWhat it costs and when: add the price and dates.\nHow to say yes: tick the box below.', version: 1, consentLabel: 'I have read this proposal and agree to proceed', buttonLabel: 'Accept this proposal', successText: 'Thank you. Your acknowledgment has been recorded.' },
+      render: (p) => <ProposalAcceptance {...p} />,
     },
     ProfileCards: {
       label: 'Product, service, team or event cards',

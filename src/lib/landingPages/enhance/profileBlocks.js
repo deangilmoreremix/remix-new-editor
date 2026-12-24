@@ -166,9 +166,36 @@ export function sanitizeProfileBlockProps(type, props) {
 /** Sanitize every ProfileCards / ImageGallery in a Puck content list (also those nested in slots). Returns a new list. */
 const cleanLogoAddress = (v) => { const t = String(v ?? '').trim(); return /^\{\{[^{}"'<>]{1,60}\}\}$/.test(t) || /^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(t) ? t : httpsLink(t); };
 
+/**
+ * Bounds for the savings calculator and the proposal acknowledgment. Their values are drawn as plain text (never as markup) and the data rules
+ * (formula nodes, input ranges, the acknowledgment record) live in sales.js; this only caps size and type so a saved page cannot carry a huge payload.
+ */
+export function boundSalesBlockProps(type, props) {
+  const p = { ...rec(props) };
+  const str = (v, n) => String(v ?? '').replace(CONTROL_KEEP_NL, '').slice(0, n);
+  if (type === 'CalculatorBlock') {
+    p.title = str(p.title, 120); p.text = str(p.text, 400); p.resultLabel = str(p.resultLabel, 80); p.resultUnit = str(p.resultUnit, 12);
+    p.decimals = Math.max(0, Math.min(2, Math.floor(Number(p.decimals)) || 0));
+    p.expression = typeof p.expression === 'string' ? str(p.expression, 4000) : (p.expression && typeof p.expression === 'object' ? p.expression : '');
+    p.assumptions = Array.isArray(p.assumptions) ? p.assumptions.slice(0, 5).map((x) => str(x, 160)) : str(p.assumptions, 900);
+    p.inputs = list(p.inputs).slice(0, 6).map((i) => {
+      const r = rec(i);
+      return { key: str(r.key, 20).replace(/[^a-z0-9_]/gi, ''), label: str(r.label, 60), unit: str(r.unit, 12), min: Number.isFinite(Number(r.min)) ? Number(r.min) : 0, max: Number.isFinite(Number(r.max)) ? Number(r.max) : 100, step: Number(r.step) > 0 ? Number(r.step) : 1, default: Number.isFinite(Number(r.default)) ? Number(r.default) : 0 };
+    });
+  } else if (type === 'ProposalAcceptance') {
+    p.title = str(p.title, 120); p.proposalText = str(p.proposalText, 8000); p.consentLabel = str(p.consentLabel, 200); p.buttonLabel = str(p.buttonLabel, 60); p.successText = str(p.successText, 300);
+    p.version = Math.max(1, Math.min(999, Math.floor(Number(p.version)) || 1));
+  }
+  return p;
+}
+// eslint-disable-next-line no-control-regex
+const CONTROL_KEEP_NL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g;
+const SALES_BLOCK_TYPES = ['CalculatorBlock', 'ProposalAcceptance'];
+
 export function sanitizePuckBlocks(content) {
   return list(content).map((c) => {
     if (!c || typeof c !== 'object') return c;
+    if (SALES_BLOCK_TYPES.includes(c.type)) return { ...c, props: boundSalesBlockProps(c.type, c.props) };
     if (PROFILE_BLOCK_TYPES.includes(c.type)) return { ...c, props: sanitizeProfileBlockProps(c.type, c.props) };
     const props = rec(c.props);
     let changed = false;
