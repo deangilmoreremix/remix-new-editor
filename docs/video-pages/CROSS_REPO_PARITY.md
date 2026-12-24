@@ -161,7 +161,7 @@ Source: `/home/user/OpenHiggsBolt/docs/video-pages/FINAL_PARITY_REPORT.md` "Not 
 | CSV import of 5 businesses into the bulk panel | Browser-tested. DEFECT FOUND AND FIXED: after Import CSV the Contacts tab reloaded its list but the campaign panel never redrew, so the five new contacts did not appear (it said "No contacts yet") until something else was clicked. `contactsPanel.load()` now calls the panel's `refresh()`. Regression: `campaignPanel.test.js` (refresh) and T10a. | `contactsPanel.js`, `campaignPanel.js` |
 | Tap targets of the remaining owner editor screens at 390 px | Audited (Design, Contacts + campaign, Leads, Analytics tabs, schedule box, the page editor toolbar). DEFECTS FOUND: about 70 controls from 26 to 43 px high (inputs, selects, summaries, small buttons, the editor's icon toolbar, a few standalone links). Fixed with one phone-only stylesheet. Regression: T10e (fails without it). | `src/styles/video-pages-owner-touch.css`, T10e |
 
-Test counts: `src/lib/landingPages/__tests__` 3340+ pass; `lead-capture-logic` 79 pass; Chromium (stand-ins) see the table below.
+Test counts: vitest on `src/lib/landingPages`, the studio and modal tests, `landing-*` wiring tests and `lead-capture-logic`: 127 files, 3462 pass, 8 skipped. Chromium (stand-ins): the whole `e2e/video-pages` suite, 26 of 26 pass (21 earlier + the 5 below). `eslint` on every file changed in this slice: 0 errors; the whole-repo `npm run lint` was killed for memory in this sandbox, `check:docs` passes.
 
 ### Chromium results for this slice (stand-in services only; NOT production verification)
 
