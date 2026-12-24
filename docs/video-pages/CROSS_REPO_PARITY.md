@@ -78,7 +78,7 @@ Mapping used: OHB `puck/` = remix `editor/`, `puckConfig` = `editorConfig`, `con
 Still not ported or still skipped:
 - Server pieces (slice 3): `profileGate.test.js`, `conversionPath.test.js`, the server-slug test in enhancePublishing, the tracker / `cleanBrowserEvent` / page CSP parts of embeddedVideos.
 - discoveryModes worker-parser test (remix `structured_facts.py` has no `"method": "json-ld"`); experiments `sanitizeConfig` test (remix `sanitizeConfig` has no `experiments`); embed cues test (remix interactive layer drives a `<video>` element).
-- OHB calculator and proposal blocks (PackagesCard is ported, slice 4), `useImageIndex` registry, LogoVariants / AssetChecks panels, and the React review components (the review is a vanilla DOM rewrite with the same rules).
+- `useImageIndex` registry, LogoVariants / AssetChecks panels, and the React review components (the review is a vanilla DOM rewrite with the same rules).
 
 ## Privacy follow-up: saved business profile no longer public
 
@@ -90,7 +90,7 @@ Still not ported or still skipped:
 - Public offer expiry: `pages/VideoPage.jsx` runs `applyOfferWindows` on the editor data at view time (after the contact variant and A/B) and remounts once at the next offer boundary if the page stays open.
 - Contact variant: `client.js` `fetchContactPage` returns `{ tokens, variant }` from the server `contact` action (allow-listed only; the RPC fallback has no variant); `VideoPage.jsx` applies it with `applyVariantToPuck`. `fetchContactTokens` is unchanged for callers. Test: `publicPageOffersVariant.test.jsx`.
 - `PackagesCard` ported (`editor/salesBlocks.jsx`, `editor/config.jsx`, styles in `page-editor-profile.css`, which `designCss.js` imports but slice 2 never committed; it is now the OHB `puck-enhance.css`); the existing offer-window and profile-patch logic already drives its offer clock. Plans are entered by the owner (checkout links on allow-listed hosts only); it is not auto-filled from products.
-- Skipped: `CalculatorBlock` (needs `runCalculator` plus the interactive-layer JSON parser, not small) and `ProposalAcceptance` (needs the server acknowledgement route).
+- `CalculatorBlock` and `ProposalAcceptance` were skipped here and are ported in slice 5 (below).
 - `supabase/functions/lead-capture`: the page lead route now refuses a filled email-named field that is not an address (`pageEmailProblem` in `logic.ts`, 400). No migration; NOT deployed. Test in `src/test/lead-capture-logic.test.js`.
 
 ## Browser verification (real Chromium, stand-in services; NOT production)
@@ -119,10 +119,10 @@ Defects found by the browser run and fixed (each has a regression assertion):
 
 Not run, or gaps:
 - Nothing ran against production services, real Clerk, real Supabase RLS, the deployed lead-capture function, or the real discovery worker (Quick/Deep/Complete outputs are fixtures).
-- There is no owner screen to author a per-contact variant; T04 creates it through the server `variant` action with a signed-in fetch.
-- Saving has no conflict detection (last write wins). Only the in-flight-save edit protection, the publish gate and undo/redo were exercised; the "newer local draft" restore path was not browser-tested.
+- Per-contact variants are authored only through the bulk campaign panel (see slice 5); T04 creates one through the server `variant` action with a signed-in fetch.
+- (Closed in slice 5: save conflict detection and the newer-local-draft restore path are now browser-tested.)
 - The anon read of `landing_pages` still returns `businessProfile` until the private-profile migration is applied.
-- Owner editor screens beyond the picker, My pages and the full-profile dialog were not audited for tap targets at 390 px.
+- (Closed in slice 5: the owner editor tabs were audited at 390 px.)
 
 ## Tasks 08 (analytics) and 09 (bulk personalized pages)
 
@@ -139,8 +139,47 @@ Ported from OpenHiggsBolt Task 08 (`af8870b4`) and Task 09 (`fcff6b3c`). The OHB
 ### Task 09: bulk personalized pages
 - `enhance/campaign.js` (OHB version): business-link opt-in, `profileFromCustomer`, `profilesByBusinessKey` (two saved businesses with the same name fill neither page and are named), variants carry colour, subheading, offer, booking and purchase links. `enhance/variants.js` keeps `bookingUrl` only for calendar links and `purchaseUrl` only for allow-listed checkout hosts and swaps links only on buttons that already point to a calendar or allow-listed checkout. `customerProfile.js` reads the saved brand colour.
 - New `components/landingPages/campaignPanel.js` (vanilla DOM port of OHB `CampaignPanel.tsx`), mounted in the Personal links tab: choose businesses (all/none/each), add as contacts in chunks of 5 (so at most 5 requests at once), cancel/resume/retry without duplicates, approve and save, export links. It uses the saved profiles only and makes no discovery call. Existing personal pages are never overwritten. No Papa Parse or p-limit was added; the existing CSV code is reused.
-- Not ported: OHB's per-contact video assignment screen (its logic exists, nothing in the panel uses it).
+- Per-contact video assignment: ported in slice 5 (below).
 
 ### Verification (stand-ins only; NOT production verification)
 - Real Chromium through `playwright.video-pages-local.config.js` with the stand-in backend, fake Clerk and fixture pictures: `e2e/video-pages/tp08-analytics.spec.js` (2 tests: known visits, plays, clicks and leads equal the dashboard; forged events refused; duplicates stored once; DNT stores nothing; dashes with no data) and `e2e/video-pages/tp09-bulk.spec.js` (2 tests: 5 businesses with all 12 ordered pairs checked, lost-reply retry without duplicates, hand-edited page kept, link swap only when on; 30 businesses, max 5 in flight, cancel and resume). Screenshots in `browser-results/tp08-*` and `tp09-*`.
 - Not run: real Clerk, real Supabase (row security, the missing `landing_page_interactions` table), real calendar or checkout providers, a live discovery worker.
+
+## Slice 5: remaining gaps from the OHB final report
+
+Source: `/home/user/OpenHiggsBolt/docs/video-pages/FINAL_PARITY_REPORT.md` "Not done". OHB files were read from the working tree and adapted (OHB `puck/` is remix `editor/`). Nothing was pushed, deployed or migrated.
+
+| Gap | Result | Where |
+|---|---|---|
+| Per-contact video assignment (OHB Task 09) | Closed. The campaign panel has a "Videos" step (one select per contact) driving `assignVideos` and `needsVideo`; the chosen https video goes into the saved variant (`variant.video` -> hero `slotVideo`). Only the owner's library videos are offered, https only, never matched to a company on their own (same as OHB's library path). A video made for a company (`businessKey`) is supported by the logic but nothing in remix produces one. | `components/landingPages/campaignPanel.js` (`loadLibraryVideos`), tests in `campaignPanel.test.js`, Chromium T10a |
+| Calculator block | Closed. `CalculatorBlock` in the editor config (Business info group), public render, formula parsed as JSON and evaluated by the allow-listed `runCalculator` (no eval), saved props bounded (`boundSalesBlockProps`: 6 inputs, 4000-char formula, 5 assumptions). | `editor/salesBlocks.jsx`, `editor/config.jsx`, `enhance/profileBlocks.js`, `calculatorBlock.test.jsx` |
+| Proposal acceptance block | Closed. Name + tick box -> `onLead` with the acknowledgment record (who, when, version, text id, "not a legally binding signature" notice); props bounded. It goes through the existing page lead route like any form. | same files, `proposalAcceptance.test.jsx` (OHB test adapted, plus a bounds test) |
+| `leadStore` dedupe | Closed without a migration, in the lead route. `leadStore` targets `landing_page_leads` (`submission_id`, `attribution`), which remix does not have, so it was not ported. Remix leads are `video_leads` with `email_key`: one lead per email per page was already enforced by the unique index (stricter than OHB). The gap was leads with NO email (a proposal acknowledgment, a name-only form): a double click stored two rows. `isQuickResend` in `supabase/functions/lead-capture/logic.ts` treats an identical resend (same kind, same answers ignoring a timestamp answer, same personal link and browser) within 10 minutes as a duplicate; the page route answers `{ ok: true, stored: true, duplicate: true }`. NOT deployed. | `lead-capture/logic.ts`, `index.ts`, `src/test/lead-capture-logic.test.js` |
+| Per-contact variant authoring screen | Not applicable. OHB has no such screen either: its only authoring path is the bulk `CampaignPanel` (its own docs say the editor side is not built). Remix already has that panel (Task 09). Nothing to port. | n/a |
+| Save conflict detection | Closed. The server `save` action takes `expectedVersion` (and `overwrite`) and answers 409 `STALE_PAGE` when the stored title+config is no longer what the editor opened; the direct (function unreachable) path does the same check. The studio refuses, keeps the owner's edits, shows "Changed elsewhere. Not saved." (autosave does not retry) and Save offers to replace the other version. DEFECT AVOIDED: the guidance was to compare `updated_at`, but the `landing_pages_guard` trigger sets `updated_at = now()` on every update and every counted view of a live page (`view_count + 1`) is an update, so a live page with traffic would refuse nearly every save. The token (`pageVersion.js`) is a hash of title and config instead (private-profile keys left out). Limits: read-then-write, not atomic (two saves in the same few milliseconds can both pass); callers that send no version (OutreachStudio, the A/B panel) are not checked; a change to only `published`, the schedule or the video is not a conflict. | `pageVersion.js`, `netlify/functions/landing-pages-server.js` (`savePage`), `client.js` `updatePage`, `LandingPagesStudio.js`, `saveConflict.test.js`, Chromium T10b, T10c |
+| Newer local draft restore | Browser-tested (no code change). | Chromium T10d |
+| CSV import of 5 businesses into the bulk panel | Browser-tested. DEFECT FOUND AND FIXED: after Import CSV the Contacts tab reloaded its list but the campaign panel never redrew, so the five new contacts did not appear (it said "No contacts yet") until something else was clicked. `contactsPanel.load()` now calls the panel's `refresh()`. Regression: `campaignPanel.test.js` (refresh) and T10a. | `contactsPanel.js`, `campaignPanel.js` |
+| Tap targets of the remaining owner editor screens at 390 px | Audited (Design, Contacts + campaign, Leads, Analytics tabs, schedule box, the page editor toolbar). DEFECTS FOUND: about 70 controls from 26 to 43 px high (inputs, selects, summaries, small buttons, the editor's icon toolbar, a few standalone links). Fixed with one phone-only stylesheet. Regression: T10e (fails without it). | `src/styles/video-pages-owner-touch.css`, T10e |
+
+Test counts: `src/lib/landingPages/__tests__` 3340+ pass; `lead-capture-logic` 79 pass; Chromium (stand-ins) see the table below.
+
+### Chromium results for this slice (stand-in services only; NOT production verification)
+
+| Spec | Tests | Result |
+|---|---|---|
+| T10a CSV of 5 businesses, bulk panel, video per contact, save, public link plays the chosen video | 1 | pass |
+| T10b stale save refused, no autosave retry, replace on purpose, next save needs no question | 1 | pass |
+| T10c a view of a live page (moves `updated_at`) is not a conflict | 1 | pass |
+| T10d newer local draft: restore, decline (dropped for good), older draft ignored | 1 | pass |
+| T10e owner editor tabs at 390 px: no overflow, every control 44 px | 1 | pass |
+
+The media library in T10a is a stand-in (`/rest/v1/media` answered by the test). The real `media` table, Clerk and Supabase row security were not exercised.
+
+### Still open, with the exact blocker
+
+- `record_page_event` still accepts a browser-sent `lead`: needs a database migration (`create or replace function public.record_page_event` refusing `lead`). NOT written here; the function body lives in `20261216100000_page_form_funnel_ab_events.sql` and the change must be reviewed with the owner. Dashboard numbers already read leads from `video_leads`.
+- `landing_page_interactions` has no creating migration in remix (the analytics code answers "not available" when it is missing). Needs a migration plus `record_page_interaction`; not written.
+- Privacy table (`20261223110000_landing_pages_private_profile.sql`) and `20261223100000_landing_contact_tokens_honour_revoked_link.sql` stay UNAPPLIED; both wait for OpenHiggsBolt to be merged and deployed.
+- `lead-capture` (new resend rule and the earlier email checks) is NOT deployed.
+- Calculator and Proposal blocks are not in any shipped design; owners add them from the Business info group. Proposal acknowledgments are leads without an email, so they appear in the Leads tab but cannot trigger an email auto-reply.
+- Production verification (real Clerk, Supabase RLS, deployed functions, discovery worker) was not done.

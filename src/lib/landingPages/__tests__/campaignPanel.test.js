@@ -160,7 +160,7 @@ describe('personal pages: approve, save, bounded concurrency, cancel, resume', (
   const thirty = () => Array.from({ length: 30 }, (_, i) => profile(`Biz${String(i + 1).padStart(2, '0')} Co`, i));
   it('saves 30 approved pages with at most 5 saves in flight, can be cancelled and resumed, and saves each business once', async () => {
     contacts = thirty().map((c, i) => contact(`c${i}`, c.label));
-    let inflight = 0; let max = 0; let cancelled = false; const seen = [];
+    let inflight = 0; let max = 0; const cancelled = false; const seen = [];
     const set = vi.fn(async (_p, id, variant) => {
       inflight += 1; max = Math.max(max, inflight); seen.push(id);
       await new Promise((r) => setTimeout(r, 15));
