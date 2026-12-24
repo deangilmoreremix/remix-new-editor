@@ -1,13 +1,13 @@
 import "server-only";
 
 import { timingSafeEqual } from "node:crypto";
-import { and, asc, eq, inArray, isNotNull, isNull, lt, ne, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, lt, ne, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { companies, people } from "@/lib/leads/schema";
 import { personCompanyName } from "@/lib/leads/companyName";
-import { getPlatformCredentials } from "@/lib/platform/credentials";
+import { getPlatformCredentials, isPlatformConnected } from "@/lib/platform/credentials";
 import { currentOrganizationId, inOrg, runInOrganization } from "@/lib/tenancy/scope";
-import { callSessions, callingProxies, callingStations } from "./schema";
+import { callCampaignStations, callSessions, callingProxies, callingStations } from "./schema";
 import { traceAgentConversation } from "./callTrace";
 import { requireProxy, workerProxy } from "./proxies";
 import { deleteObject, headRecording, presignRecordingDownload, presignRecordingUpload, stationProfileKey } from "./storage";
@@ -19,12 +19,15 @@ import {
   usesGoLogin,
   LEASE_TTL_MS,
   MAX_TIMELINE_ENTRIES,
+  GROUP_CLAIM_STALE_MS,
   MESSAGE_CLAIM_STALE_MS,
+  STATION_PURPOSES,
   type CallTimelineEntry,
   type CallingStation,
   type CloudCallPhase,
   type CreateStationRequest,
   type StationLauncher,
+  type StationPurpose,
   type UpdateStationRequest,
   type WorkerCallStatus,
   type WorkerClaimRequest,
@@ -38,7 +41,10 @@ import {
   type WorkerStationStateRequest,
 } from "./stationContract";
 import { MAX_AGENT_BRIEF_CHARS, TERMINAL_CALL_STATUSES, type RecorderCallPhase } from "./contract";
-import { disconnectStationWhatsappAccount, ensureStationWhatsappAccount } from "@/lib/whatsapp/accounts";
+import { disconnectStationWhatsappAccount, ensureStationWhatsappAccount, removeStationWhatsappAccount } from "@/lib/whatsapp/accounts";
+import { whatsappAccounts, whatsappCampaignAccounts, whatsappChats, whatsappMessages } from "@/lib/whatsapp/schema";
+import { parseGroupAdmins } from "./groups";
+import { createGologinProfile, deleteGologinProfile } from "./gologinProfiles";
 
 /**
  * Cloud calling stations: WhatsApp numbers whose WhatsApp Web runs in a remote
@@ -77,11 +83,13 @@ export function toCallingStation(row: StationRow, busyCallId: string | null, pro
     phone: row.phone,
     launcher: row.launcher,
     gologinProfileId: row.gologinProfileId,
+    gologinProfileManaged: row.gologinProfileManaged,
     status: row.status,
     busyCallId,
     link: row.linkRequestedAt
       ? {
           requestedAt: row.linkRequestedAt.toISOString(),
+          qr: row.linkQr,
           code: row.linkCode,
           screenshot: row.linkScreenshot,
           updatedAt: row.linkUpdatedAt ? row.linkUpdatedAt.toISOString() : null,
@@ -100,6 +108,8 @@ export function toCallingStation(row: StationRow, busyCallId: string | null, pro
     },
     linkedPhone: row.linkedPhone,
     openOn: row.leaseHolder && row.leaseUntil && row.leaseUntil.getTime() > Date.now() ? row.leaseHolder : null,
+    purpose: row.purpose,
+    groupAdmins: row.groupAdmins ?? [],
   };
 }
 
@@ -139,9 +149,9 @@ export async function listStations(): Promise<CallingStation[]> {
 }
 
 async function requireStation(id: string): Promise<StationRow> {
-  if (!UUID_PATTERN.test(id)) throw new CallApiError(404, "Calling number not found");
+  if (!UUID_PATTERN.test(id)) throw new CallApiError(404, "WhatsApp number not found");
   const [row] = await db.select().from(callingStations).where(and(inOrg(callingStations), eq(callingStations.id, id))).limit(1);
-  if (!row) throw new CallApiError(404, "Calling number not found");
+  if (!row) throw new CallApiError(404, "WhatsApp number not found");
   return row;
 }
 
@@ -190,20 +200,13 @@ function asObject(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
-export function parseCreateStationRequest(value: unknown): CreateStationRequest {
-  const body = asObject(value);
-  const phone = typeof body.phone === "string" ? normalizePhone(body.phone) : null;
-  if (!phone) throw new CallApiError(400, "Enter the number with its country code, e.g. +91…");
-  return {
-    name: parseName(body.name),
-    phone,
-    launcher: parseLauncher(body.launcher),
-    gologinProfileId: parseProfileId(body.gologinProfileId),
-    proxyId: parseProxyId(body.proxyId),
-  };
+function parsePurpose(value: unknown): StationPurpose {
+  if (typeof value === "string" && (STATION_PURPOSES as readonly string[]).includes(value)) return value as StationPurpose;
+  throw new CallApiError(400, `purpose must be one of ${STATION_PURPOSES.join(", ")}`);
 }
 
-export function parseUpdateStationRequest(value: unknown): UpdateStationRequest {
+/** `defaultCountry`: the organization's, for group admins' numbers typed without a +. */
+export function parseUpdateStationRequest(value: unknown, defaultCountry?: string): UpdateStationRequest {
   const body = asObject(value);
   const update: UpdateStationRequest = {};
   if (body.name !== undefined) update.name = parseName(body.name);
@@ -219,33 +222,80 @@ export function parseUpdateStationRequest(value: unknown): UpdateStationRequest 
     if (body.status !== "active" && body.status !== "paused") throw new CallApiError(400, "status can only be set to active or paused");
     update.status = body.status;
   }
+  if (body.purpose !== undefined) update.purpose = parsePurpose(body.purpose);
+  if (body.groupAdmins !== undefined) {
+    const admins = parseGroupAdmins(body.groupAdmins, defaultCountry);
+    if (!admins.ok) throw new CallApiError(400, admins.error);
+    update.groupAdmins = admins.value;
+  }
   return update;
 }
 
-export async function createStation(input: CreateStationRequest): Promise<CallingStation> {
-  if (usesGoLogin(input.launcher) && !input.gologinProfileId) {
-    throw new CallApiError(400, "A GoLogin number needs its GoLogin profile id");
+/** `defaultCountry`: the organization's, for group admins' numbers typed without a +. */
+export function parseCreateStationRequest(value: unknown, defaultCountry?: string): CreateStationRequest {
+  const body = asObject(value);
+  const phone = typeof body.phone === "string" ? normalizePhone(body.phone) : null;
+  if (!phone) throw new CallApiError(400, "Enter the number with its country code, e.g. +91…");
+  const blankName = body.name === undefined || body.name === null || (typeof body.name === "string" && body.name.trim() === "");
+  const request: CreateStationRequest = {
+    name: blankName ? phone : parseName(body.name),
+    phone,
+    gologinProfileId: parseProfileId(body.gologinProfileId),
+    proxyId: parseProxyId(body.proxyId),
+  };
+  if (body.launcher !== undefined && body.launcher !== null) request.launcher = parseLauncher(body.launcher);
+  if (body.purpose !== undefined && body.purpose !== null) request.purpose = parsePurpose(body.purpose);
+  if (body.groupAdmins !== undefined && body.groupAdmins !== null) {
+    const admins = parseGroupAdmins(body.groupAdmins, defaultCountry);
+    if (!admins.ok) throw new CallApiError(400, admins.error);
+    if (admins.value.length > 0 && request.purpose !== "customer") {
+      throw new CallApiError(400, "Group admins are only for a customer number — set its purpose to customer first");
+    }
+    const clash = admins.value.find((admin) => admin.phone === phone);
+    if (clash) throw new CallApiError(400, `${clash.name}'s number is this customer number itself — give her own WhatsApp number`);
+    request.groupAdmins = admins.value;
   }
+  return request;
+}
+
+export async function createStation(input: CreateStationRequest): Promise<CallingStation> {
+  const launcher: StationLauncher = input.launcher ?? ((await isPlatformConnected("gologin")) ? "gologin_sdk" : "cloak");
   const [existing] = await db
     .select({ id: callingStations.id })
     .from(callingStations)
     .where(and(inOrg(callingStations), eq(callingStations.phone, input.phone)))
     .limit(1);
-  if (existing) throw new CallApiError(409, "That number is already a calling number");
+  if (existing) throw new CallApiError(409, "That number is already one of your WhatsApp numbers");
   if (input.proxyId) await assertProxyFree(input.proxyId, null);
-  const [row] = await db
-    .insert(callingStations)
-    .values({
-      organizationId: currentOrganizationId(),
-      name: input.name,
-      phone: input.phone,
-      launcher: input.launcher,
-      gologinProfileId: input.gologinProfileId ?? null,
-      proxyId: input.proxyId ?? null,
-    })
-    .returning();
-  if (!row) throw new Error("calling_stations insert did not return a row");
-  return stationView(row);
+  const name = input.name?.trim() || input.phone;
+  // A GoLogin number without a profile id gets a profile AgentSDR creates (and deletes with the number).
+  const createdProfile = usesGoLogin(launcher) && !input.gologinProfileId;
+  const gologinProfileId = createdProfile ? await createGologinProfile(name) : (input.gologinProfileId ?? null);
+  try {
+    const [row] = await db
+      .insert(callingStations)
+      .values({
+        organizationId: currentOrganizationId(),
+        name,
+        phone: input.phone,
+        launcher,
+        gologinProfileId,
+        gologinProfileManaged: createdProfile,
+        proxyId: input.proxyId ?? null,
+        purpose: input.purpose ?? "outreach",
+        groupAdmins: input.groupAdmins ?? [],
+      })
+      .returning();
+    if (!row) throw new Error("calling_stations insert did not return a row");
+    return await stationView(row);
+  } catch (error) {
+    if (createdProfile && gologinProfileId) {
+      await deleteGologinProfile(gologinProfileId).catch((cleanup: unknown) => {
+        console.error(`Could not delete GoLogin profile ${gologinProfileId} after a failed number insert:`, cleanup);
+      });
+    }
+    throw error;
+  }
 }
 
 export async function updateStation(id: string, input: UpdateStationRequest): Promise<CallingStation> {
@@ -255,6 +305,17 @@ export async function updateStation(id: string, input: UpdateStationRequest): Pr
   if (usesGoLogin(launcher) && !profileId) throw new CallApiError(400, "A GoLogin number needs its GoLogin profile id");
   if (input.status === "active" && current.status === "banned") throw new CallApiError(409, "A banned number can't be resumed");
   if (input.proxyId) await assertProxyFree(input.proxyId, id);
+  const purpose = input.purpose ?? current.purpose;
+  if (input.groupAdmins !== undefined && input.groupAdmins.length > 0 && purpose !== "customer") {
+    throw new CallApiError(400, "Group admins are only for a customer number — set its purpose to customer first");
+  }
+  if (purpose === "customer") {
+    const ownNumbers = new Set([input.phone ?? current.phone, current.linkedPhone].filter(Boolean));
+    const clash = (input.groupAdmins ?? current.groupAdmins ?? []).find((admin) => ownNumbers.has(admin.phone));
+    if (clash) throw new CallApiError(400, `${clash.name}'s number is this customer number itself — give her own WhatsApp number`);
+  }
+  const becomesCustomer = input.purpose === "customer" && current.purpose !== "customer";
+  if (becomesCustomer) await assertCanBecomeCustomer(current);
   const renumbered = input.phone !== undefined && input.phone !== current.phone;
   if (renumbered) {
     if ((await busyCalls([id])).size > 0) throw new CallApiError(409, "This number is on a call — wait for it to end");
@@ -269,25 +330,90 @@ export async function updateStation(id: string, input: UpdateStationRequest): Pr
   const fixesWrongAccount = renumbered && wrongAccountError(current) !== null && wrongAccountError({ phone: input.phone!, linkedPhone: current.linkedPhone }) === null;
   const [row] = await db
     .update(callingStations)
-    .set({ ...input, ...(fixesWrongAccount ? { lastError: null } : {}), updatedAt: new Date() })
+    .set({
+      ...input,
+      // Pointing it at another launcher or profile means AgentSDR no longer owns the link: never delete it with the number.
+      ...(current.gologinProfileManaged && (!usesGoLogin(launcher) || profileId !== current.gologinProfileId) ? { gologinProfileManaged: false } : {}),
+      ...(fixesWrongAccount ? { lastError: null } : {}), updatedAt: new Date() })
     .where(and(inOrg(callingStations), eq(callingStations.id, id)))
     .returning();
   // Its WhatsApp number (messaging) follows: renamed, renumbered, paused or resumed.
-  if (row) await ensureStationWhatsappAccount(row);
+  // A customer number has none: it never shows up in WhatsApp pickers or campaigns.
+  if (row) {
+    if (row.purpose === "customer") await removeStationWhatsappAccount(row.id, { dropChats: becomesCustomer });
+    else await ensureStationWhatsappAccount(row);
+  }
   return stationView(row ?? current);
 }
 
-export async function deleteStation(id: string): Promise<void> {
-  await requireStation(id);
+/**
+ * A number turns into a customer number only when it never did outreach: no
+ * call campaign, no message campaign, no message AgentSDR sent from it, no
+ * chat with a lead, no open call. Its whatsapp_accounts row is then removed,
+ * with whatever chats it read (the team's, while the number warmed up).
+ */
+async function assertCanBecomeCustomer(station: StationRow): Promise<void> {
+  if ((await busyCalls([station.id])).size > 0) throw new CallApiError(409, "This number is on a call — wait for it to end");
+  const [campaign] = await db
+    .select({ id: callCampaignStations.campaignId })
+    .from(callCampaignStations)
+    .where(eq(callCampaignStations.stationId, station.id))
+    .limit(1);
+  if (campaign) {
+    throw new CallApiError(409, `${station.name} is on a calling campaign — take it off every campaign before making it a customer number`);
+  }
+  const [account] = await db
+    .select({ id: whatsappAccounts.id })
+    .from(whatsappAccounts)
+    .where(and(inOrg(whatsappAccounts), eq(whatsappAccounts.stationId, station.id)))
+    .limit(1);
+  if (!account) return;
+  const [inCampaign] = await db
+    .select({ id: whatsappCampaignAccounts.campaignId })
+    .from(whatsappCampaignAccounts)
+    .where(eq(whatsappCampaignAccounts.accountId, account.id))
+    .limit(1);
+  if (inCampaign) {
+    throw new CallApiError(409, `${station.name} sends a WhatsApp message campaign — take it off the campaign before making it a customer number`);
+  }
+  // Outreach left a trace: a message AgentSDR sent, a chat with a lead, or one on the CRM.
+  // (The number's own chats with the team while it warms up do not count; they are dropped.)
+  const [outreach] = await db
+    .select({ id: whatsappChats.id })
+    .from(whatsappChats)
+    .leftJoin(whatsappMessages, eq(whatsappMessages.chatId, whatsappChats.id))
+    .where(and(
+      // Scoped through the account, read in this organization above.
+      eq(whatsappChats.accountId, account.id),
+      or(isNotNull(whatsappChats.personId), eq(whatsappMessages.origin, "agentsdr"), isNotNull(whatsappMessages.crmConversationMessageId)),
+    ))
+    .limit(1);
+  if (outreach) {
+    throw new CallApiError(409, `${station.name} has already messaged leads — a customer number must never have been used for outreach`);
+  }
+}
+
+export async function deleteStation(id: string): Promise<{ warning?: string }> {
+  const station = await requireStation(id);
   const busy = await busyCalls([id]);
   if (busy.size > 0) throw new CallApiError(409, "This number is on a call — wait for it to end");
   await db.delete(callingStations).where(and(inOrg(callingStations), eq(callingStations.id, id)));
   // Its chats stay readable; the number can no longer send.
   await disconnectStationWhatsappAccount(id);
+  if (station.gologinProfileManaged && station.gologinProfileId) {
+    try {
+      await deleteGologinProfile(station.gologinProfileId);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.error(`Could not delete GoLogin profile ${station.gologinProfileId}:`, error);
+      return { warning: `The number was deleted, but its GoLogin profile ${station.gologinProfileId} could not be deleted: ${message}. Delete it in GoLogin.` };
+    }
+  }
+  return {};
 }
 
 /** The operator wants WhatsApp Web linked: the next free worker opens its login screen. */
-export async function requestLink(id: string, fresh = false): Promise<CallingStation> {
+export async function requestLink(id: string, fresh = false, qr = false): Promise<CallingStation> {
   const current = await requireStation(id);
   if (current.status === "banned") throw new CallApiError(409, "A banned number can't be linked");
   const [row] = await db
@@ -295,6 +421,7 @@ export async function requestLink(id: string, fresh = false): Promise<CallingSta
     .set({
       linkRequestedAt: new Date(),
       linkFresh: fresh,
+      linkQr: qr,
       // A fresh link forgets the wrong account; the worker reads the new one.
       ...(fresh ? { linkedPhone: null } : {}),
       linkCode: null,
@@ -312,7 +439,7 @@ export async function cancelLink(id: string): Promise<CallingStation> {
   const current = await requireStation(id);
   const [row] = await db
     .update(callingStations)
-    .set({ linkRequestedAt: null, linkFresh: false, linkCode: null, linkScreenshot: null, linkUpdatedAt: null, updatedAt: new Date() })
+    .set({ linkRequestedAt: null, linkFresh: false, linkQr: false, linkCode: null, linkScreenshot: null, linkUpdatedAt: null, updatedAt: new Date() })
     .where(and(inOrg(callingStations), eq(callingStations.id, id)))
     .returning();
   return stationView(row ?? current);
@@ -338,6 +465,7 @@ export async function stationForCloudCall(
   let station: StationRow | undefined;
   if (stationId) {
     station = await requireStation(stationId);
+    if (station.purpose === "customer") throw new CallApiError(409, `${station.name} is a customer number: it creates customers' WhatsApp groups and never calls`);
     if (station.status !== "active") throw new CallApiError(409, `${station.name} isn't active (${station.status.replace("_", " ")})`);
     const wrongAccount = wrongAccountError(station);
     if (wrongAccount) throw new CallApiError(409, `${station.name}: ${wrongAccount}`);
@@ -349,12 +477,14 @@ export async function stationForCloudCall(
         and(
           inOrg(callingStations),
           eq(callingStations.status, "active"),
+          // A customer number never calls.
+          eq(callingStations.purpose, "outreach"),
           or(isNull(callingStations.linkedPhone), eq(callingStations.linkedPhone, callingStations.phone)),
         ),
       )
       .orderBy(sql`${callingStations.lastCallAt} asc nulls first`)
       .limit(1);
-    if (!station) throw new CallApiError(409, "No active cloud calling number — add one in Settings → WhatsApp → Calling numbers");
+    if (!station) throw new CallApiError(409, "No active WhatsApp number for AI calls — add one in Settings → WhatsApp → Numbers");
   }
   if (usesGoLogin(station.launcher) && !(await getPlatformCredentials("gologin"))) {
     throw new CallApiError(409, "Connect GoLogin in Settings → WhatsApp → Integrations to call from this number");
@@ -494,16 +624,32 @@ const stationIsFree = sql`NOT EXISTS (
      AND busy.status IN ('pending', 'in_progress'))`;
 
 /**
- * No WhatsApp message is being sent from the station (a claimed
- * station_message_jobs row, not yet stale): a call or a link waits the few
- * seconds it takes. See src/lib/whatsapp/stationMessaging.ts, whose claim
- * waits for open calls in turn.
+ * Nothing is running in the station's WhatsApp Web: no WhatsApp message being
+ * sent (a claimed station_message_jobs row) and no group being created or
+ * added to (a claimed station_group_jobs row), neither stale yet. A call, a
+ * link, a message or a group job waits the few seconds it takes. Shared by
+ * this claim and the message and group claims (stationMessaging.ts,
+ * groups.server.ts), which wait for open calls in turn.
  */
-const stationIsNotMessaging = sql`NOT EXISTS (
-  SELECT 1 FROM station_message_jobs sending
-   WHERE sending.station_id = ${callingStations.id}
-     AND sending.status = 'claimed'
-     AND sending.claimed_at > now() - interval '${sql.raw(String(MESSAGE_CLAIM_STALE_MS))} milliseconds')`;
+export function stationHasNoClaimedJob(stationIdColumn: SQL | typeof callingStations.id = callingStations.id): SQL {
+  return sql`(NOT EXISTS (
+    SELECT 1 FROM station_message_jobs sending
+     WHERE sending.station_id = ${stationIdColumn}
+       AND sending.status = 'claimed'
+       AND sending.claimed_at > now() - interval '${sql.raw(String(MESSAGE_CLAIM_STALE_MS))} milliseconds')
+  AND NOT EXISTS (
+    SELECT 1 FROM station_group_jobs grp_job
+     WHERE grp_job.station_id = ${stationIdColumn}
+       AND grp_job.status = 'claimed'
+       AND grp_job.claimed_at > now() - interval '${sql.raw(String(GROUP_CLAIM_STALE_MS))} milliseconds'))`;
+}
+
+const stationIsNotMessaging = stationHasNoClaimedJob();
+
+/** Unscoped (the worker's routes): whether a station is a customer number. Unknown ids are 404. */
+export async function isCustomerStation(id: string): Promise<boolean> {
+  return (await workerStationRow(id)).purpose === "customer";
+}
 
 async function claimCall({ workerId, launchers, stations }: WorkerClaimRequest): Promise<WorkerJob | null> {
   const claimed = await db.transaction(async (tx) => {
@@ -520,6 +666,8 @@ async function claimCall({ workerId, launchers, stations }: WorkerClaimRequest):
           eq(callSessions.status, "pending"),
           isNull(callSessions.claimedAt),
           eq(callingStations.status, "active"),
+          // A customer number never calls (stationForCloudCall refuses it; this is the backstop).
+          eq(callingStations.purpose, "outreach"),
           inArray(callingStations.launcher, launchers),
           // Never call from a number whose WhatsApp Web is another account.
           or(isNull(callingStations.linkedPhone), eq(callingStations.linkedPhone, callingStations.phone)),
@@ -609,7 +757,7 @@ async function claimLink({ workerId, launchers, stations }: WorkerClaimRequest):
       .where(eq(callingStations.id, locked.id));
     return locked;
   });
-  return station ? { kind: "link", station: await workerStation(station), fresh: station.linkFresh } : null;
+  return station ? { kind: "link", station: await workerStation(station), fresh: station.linkFresh, qr: station.linkQr } : null;
 }
 
 // --- keeping numbers' WhatsApp Web open (leases) ------------------------------------
@@ -744,6 +892,7 @@ export async function reportStationState(id: string, state: WorkerStationStateRe
   if (state.linkDone) {
     set.linkRequestedAt = null;
     set.linkFresh = false;
+    set.linkQr = false;
     set.linkCode = null;
     set.linkScreenshot = null;
     set.linkUpdatedAt = null;
@@ -758,7 +907,7 @@ export async function reportStationState(id: string, state: WorkerStationStateRe
   }
   const [updated] = await db.update(callingStations).set(set).where(eq(callingStations.id, row.id)).returning();
   // The number's WhatsApp messaging is up while the station is active and logged in as itself.
-  if (updated && (state.status !== undefined || state.linkedPhone !== undefined || state.linkDone)) {
+  if (updated && updated.purpose !== "customer" && (state.status !== undefined || state.linkedPhone !== undefined || state.linkDone)) {
     await runInOrganization(updated.organizationId, () => ensureStationWhatsappAccount(updated));
   }
 }

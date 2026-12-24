@@ -10,6 +10,9 @@ import { startTrackedJob } from "@/lib/linkedin/jobTracker";
 import { jobRuns } from "@/lib/linkedin/schema";
 import { runCrmAutoFollowUps } from "@/lib/crm/autoFollowUps";
 import { runDueFollowUpDrafts } from "@/lib/crm/dueFollowUpDrafts";
+import { closeFinishedQuietRecords } from "@/lib/crm/finishedClose";
+import { runReferralReasks } from "@/lib/crm/referralReask";
+import { runMeetingSync } from "@/lib/meetings/calendarSync";
 import { pruneClaims } from "./claims";
 import type { PlatformJobName } from "./schedules";
 
@@ -60,6 +63,17 @@ export async function startPlatformJob(name: PlatformJobName): Promise<StartedJo
     }
     case "crm-due-follow-up-drafts": {
       const summary = await runDueFollowUpDrafts();
+      return { body: { ok: true, summary }, done: finished };
+    }
+    case "crm-nothing-left": {
+      const summary = await closeFinishedQuietRecords();
+      // Referrals whose campaign ended unanswered: ask the referrer once more
+      // for the number (src/lib/crm/referralReask.ts).
+      const referralReasks = await runReferralReasks();
+      return { body: { ok: true, summary, referralReasks }, done: finished };
+    }
+    case "meeting-sync": {
+      const summary = await runMeetingSync();
       return { body: { ok: true, summary }, done: finished };
     }
     case "history-prune": {

@@ -31,6 +31,9 @@ pipeline/
 tests/qa/output/
 # ...but not the vendored AgentSDR's Funnel page (apps/agentsdr/src/app/crm/pipeline), which this rule used to swallow.
 !apps/agentsdr/src/app/crm/pipeline/
+!apps/agentsdr/src/app/api/crm/records/[[]id]/pipeline/
+!apps/agentsdr/src/app/api/campaigns/[[]id]/output/
+!apps/agentsdr/src/app/api/linkedin/jobs/[[]id]/logs/
 # ...nor the vendored Décroche's AI output schema classes (apps/decroche/src/Ai/Output, tests/Unit/Ai/Output), which
 # this rule used to swallow before `tests/apps-decroche-vendored.test.js` started checking for them.
 !apps/decroche/src/Ai/Output/
@@ -264,3 +267,6 @@ tools/postmill-render-harness/_assets/
 
 # Postmill evidence screenshots named by docs/postmill/tracker.overrides.json (the *.jpg rule above would otherwise drop them)
 !/docs/postmill/evidence/**/*.jpg
+
+# AgentSDR upstream docs images
+!apps/agentsdr/docs/assets/**/*.jpg
