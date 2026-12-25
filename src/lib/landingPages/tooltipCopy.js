@@ -1,0 +1,46 @@
+/**
+ * Help text for the newer Video Pages controls. One place, so the words can be tested (every control has text,
+ * nothing is empty, no sales words) and reused. Each line says what remix's code does; no promises beyond that.
+ * Numbers quoted here come from the code: groups of 5 (CHUNK_SIZE in campaignPanel), batches of 200 (MAX_BATCH),
+ * 3 tries (MAX_ATTEMPTS), 1000 CSV rows (MAX_CONTACTS_PER_IMPORT), a 5 MB CSV file, a 1.8 second redirect pause.
+ * Ported from OpenHiggsBolt src/apps/video-pages/tooltipCopy.ts, minus the controls remix does not have
+ * (brand logo/fonts fields, Apply brand kit, after-send rules, share card pictures) and plus the remix-only ones
+ * (Videos step, "replace the other version" save message, click table, People, expiry message/redirect).
+ */
+
+/** @type {Record<string, { label: string, text: string }>} */
+export const VP_TIPS = {
+  featuredItem: { label: 'Featured item', text: 'The product or service the top of the page promotes. Its name, text, price, picture and main button fill the first section. Only items you approved are listed, and words you typed yourself are kept. "Let the page decide" leaves the choice to the page.' },
+  featuredVideo: { label: 'Featured video', text: 'A video found on the website that you approved. It plays at the top instead of the page\'s own video. Leave it on "My own video (as it is)" to keep the one you chose.' },
+  useOnMyPage: { label: 'Use on my page', text: 'Only what you tick reaches the page. Anything left unticked stays in the saved profile but is never added to a page.' },
+  brandColor: { label: 'Brand colours', text: 'Colours read from the website. Tick the ones the page may use; an unticked colour is never applied.' },
+  brandFont: { label: 'Brand fonts', text: 'Fonts read from the website. Tick this to let the page use them. Leave it unticked to keep the design\'s own fonts.' },
+  personalLinks: { label: 'Personal links', text: 'Each contact gets their own link. Their name and company fill the {{tokens}} on the page, and you see who watched. Email stays private. Anyone without that link sees the standard page. Publish the page first so the links work.' },
+  csvImport: { label: 'CSV files', text: 'Up to 1000 rows and 5 MB per import. Columns such as first name, company and email are matched for you; change any column, or choose Ignore. Rows that cannot be used are skipped, and the reason is shown before you import.' },
+  bulkSelect: { label: 'Choose which businesses', text: 'Select all or Select none changes every saved business in the list. Only ticked ones are added as contacts, up to 200 per batch.' },
+  bulkConcurrency: { label: 'How fast it runs', text: 'Contacts are added 5 at a time, one group after the other, so a closed tab or an error loses at most one small group. A batch holds up to 200 contacts.' },
+  bulkRetryCancel: { label: 'Batch controls', text: 'Cancel stops after the group in progress and keeps everything already finished. Resume carries on after an interruption such as a closed tab. Retry failed tries only the failed ones again; each item is tried at most 3 times.' },
+  bulkSameName: { label: 'Same business name', text: 'When two saved businesses have the same name, the tool cannot tell which one a contact means, so their pages are not filled from either. Give them different names.' },
+  bulkBusinessLinks: { label: 'Use each business\'s own links', text: 'Off by default. When on, only calendar and hosted-checkout buttons already on the page are changed to that business\'s own booking or checkout link. Other buttons stay as they are.' },
+  bulkVideos: { label: 'Videos step', text: 'A video made for a company is matched to the contact with that company. Videos from your library are never matched on their own, so pick one for each contact. A video that cannot be used is listed underneath.' },
+  personalPageApproval: { label: 'Approve a personal page', text: 'Only approved pages are saved, and each shows only on that contact\'s own link. Remove deletes a saved personal page, and that link then shows the standard page.' },
+  afterSubmit: { label: 'After the form is sent', text: 'What a visitor sees once they send the form: the thank-you message, a button with your link, or an automatic move to another page after a short pause. A button can use a web, mailto: or tel: link; a redirect needs an http or https link. A link that is not allowed falls back to the thank-you message.' },
+  scheduleGoLive: { label: 'Go live at', text: 'Before this time the page is not served and visitors see "not available". Leave it empty to be live as soon as the page is published.' },
+  scheduleExpiry: { label: 'Expires at', text: 'After this time the page stops being served. Visitors see the message, or are sent to the link, set below. It must be after the go-live time.' },
+  expiryMessage: { label: 'After expiry', text: 'Shown instead of the page once it has expired. If you also give an https link, visitors are sent there instead of seeing the message.' },
+  statViews: { label: 'Views', text: 'How many times the page was opened, counted from the stored visit events. A reload counts again. Visitors who send Do Not Track are not counted.' },
+  statUnique: { label: 'Unique visitors', text: 'One per visit: a random id the browser keeps for that visit, with no person behind it, so someone who comes back later counts again. Shows a dash when there are no stored visit events.' },
+  statPlays: { label: 'Plays', text: 'How many visits started the video. A visit that plays it twice counts once.' },
+  statCompleted: { label: 'Completed', text: 'How many visits watched the video to the end.' },
+  statCompletion: { label: 'Completion rate', text: 'Visits that finished the video divided by visits that started it. A dash means no visit started it.' },
+  statClicks: { label: 'Button clicks', text: 'Clicks on the page\'s buttons, not counting booking and purchase links, which are listed separately in "Clicks by kind".' },
+  statLeads: { label: 'Leads', text: 'Forms sent through the page\'s lead form, counted from the leads saved to your account, never from an event a browser sends.' },
+  statLeadRate: { label: 'Lead conversion rate', text: 'Saved leads divided by unique visitors. A dash means there is nothing to divide by.' },
+  statPeople: { label: 'People (personal links)', text: 'How many of your contacts opened the page through their own personal link.' },
+  statBookingPurchase: { label: 'Booking and purchase clicks', text: 'A click on a calendar link counts as a booking click and a click on a hosted-checkout link as a purchase click. These show interest only: appointments and sales are not counted until a connected calendar or checkout confirms them, and none is connected here.' },
+  publishQr: { label: 'QR code', text: 'Downloads a QR code (SVG) of this page\'s link, made in your browser. Nothing is uploaded or hosted. Publish the page first so the link works.' },
+  saveConflict: { label: 'Changed elsewhere', text: 'A newer saved version exists, for example saved in another tab or on another device. Nothing was overwritten, and your edits stay in the editor and on this device. Press Save to choose: replace the other version with yours, or cancel and reload to see it first.' },
+};
+
+/** Words that sell instead of explain. The unit test fails if any appears in the copy. */
+export const BANNED_WORDS = ['amazing', 'powerful', 'seamless', 'effortless', 'revolutionary', 'cutting-edge', 'game-changing', 'unlock', 'supercharge', 'boost', 'magic', 'instantly', 'easily', 'simply', 'best-in-class', 'world-class', 'stunning'];

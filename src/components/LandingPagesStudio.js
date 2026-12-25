@@ -26,6 +26,7 @@ import {
   listPages, updatePage, deletePage, pageUrl, embedCode, fetchPageStats, fetchPageInteractions, listContacts,
 } from '../lib/landingPages/client.js';
 import { pageVersion } from '../lib/landingPages/pageVersion.js';
+import { createTip, labelledWithTip } from '../lib/landingPages/tip.js';
 import '../styles/video-pages-owner-touch.css';
 
 const INPUT = 'w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-muted focus:outline-none focus:border-primary/50';
@@ -213,7 +214,8 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     historyBtn.title = 'Restore an earlier save of this page (kept on this device)';
     const publishBtn = el('button', BTN_PRIMARY, current.published ? 'Unpublish' : 'Publish');
     [saveBtn, historyBtn, publishBtn].forEach((b) => { b.type = 'button'; });
-    top.append(back, titleInput, dirtyTag, saveBtn, historyBtn, publishBtn);
+    const conflictTip = createTip('saveConflict'); conflictTip.style.display = 'none';
+    top.append(back, titleInput, dirtyTag, conflictTip, saveBtn, historyBtn, publishBtn);
     const historyBox = el('div', 'hidden flex-col gap-1 rounded-lg border border-white/10 p-3 text-xs');
 
     const tabs = el('div', 'flex gap-1 border-b border-white/10');
@@ -258,7 +260,6 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       const copyBtn = el('button', BTN, 'Copy link');
       const embedBtn = el('button', BTN, 'Copy embed');
       const qrBtn = el('button', BTN, 'Download QR');
-      qrBtn.title = 'A QR code of this page\u2019s link (SVG), made in your browser';
       [copyBtn, embedBtn, qrBtn].forEach((b) => { b.type = 'button'; });
       copyBtn.addEventListener('click', () => copy(url, 'Link'));
       embedBtn.addEventListener('click', () => copy(embedCode(current.id), 'Embed code'));
@@ -272,7 +273,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
           setTimeout(() => URL.revokeObjectURL(href), 1000);
         } catch (err) { showToast(err.message || 'Could not make the QR code', 'error', 4000); }
       });
-      shareRow.append(a, copyBtn, embedBtn, qrBtn);
+      shareRow.append(a, copyBtn, embedBtn, qrBtn, createTip('publishQr'));
       if (rt) shareRow.append(rt);
     };
 
@@ -292,7 +293,13 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     schedStatus.setAttribute('aria-label', 'Availability');
     schedHead.append(schedStatus);
     const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } })();
+    const SCHED_TIPS = { 'Go live at (optional)': 'scheduleGoLive', 'Expires at (optional)': 'scheduleExpiry', 'Message after expiry (optional)': 'expiryMessage' };
     const field = (label, input, hint) => {
+      if (SCHED_TIPS[label]) {
+        const tw = labelledWithTip(label, input, SCHED_TIPS[label], 'flex flex-col gap-1 min-w-[12rem] text-secondary');
+        if (hint) tw.append(el('span', 'text-[11px] text-muted', hint));
+        return tw;
+      }
       const w = el('label', 'flex flex-col gap-1 min-w-[12rem] text-secondary');
       w.append(el('span', '', label), input);
       if (hint) w.append(el('span', 'text-[11px] text-muted', hint));
@@ -350,6 +357,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     // Autosave: a draft page saves itself after a quiet moment. A LIVE page never saves itself, because that
     // would change what visitors see without a Publish or Save click; its edits are kept on this device instead.
     const CONFLICT_TEXT = 'Changed elsewhere. Not saved. Press Save to choose.';
+    const setTag = (text) => { dirtyTag.textContent = text; conflictTip.style.display = text === CONFLICT_TEXT ? '' : 'none'; };
     const STATUS_TEXT = {
       pending: () => (current.published ? 'Unsaved changes (kept on this device)' : 'Unsaved changes'),
       saving: () => 'Saving…',
@@ -359,12 +367,12 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     };
     const autosave = createAutosave({
       run: () => autoRun(),
-      onStatus: (st) => { if (STATUS_TEXT[st]) dirtyTag.textContent = STATUS_TEXT[st](); },
+      onStatus: (st) => { if (STATUS_TEXT[st]) setTag(STATUS_TEXT[st]()); },
     });
     const markDirty = () => {
       dirty = true;
       editSeq += 1;
-      dirtyTag.textContent = STATUS_TEXT.pending();
+      setTag(STATUS_TEXT.pending());
       clearTimeout(draftTimer);
       draftTimer = setTimeout(() => { pageDrafts.saveDraft(current.id, { title: titleInput.value, config: current.config }); }, 600);
       if (!current.published) autosave.schedule();
@@ -391,7 +399,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
         // edits made while this was saving stay in the editor; only the server fields are taken from the reply
         current = { ...current, ...saved, config: editedMeanwhile ? current.config : sanitizeConfig(saved.config) };
         dirty = newer;
-        dirtyTag.textContent = newer ? 'Unsaved changes' : 'Saved';
+        setTag(newer ? 'Unsaved changes' : 'Saved');
         if (!newer) pageDrafts.clearDraft(current.id);
         pageDrafts.pushRevision(current.id, { title: savedTitle, config: savedConfig }, patch.published === true ? 'Published' : (quiet ? 'Autosaved' : 'Saved'));
         // also keep it online so the history follows the person to another device (best effort, never blocks the save)
@@ -406,7 +414,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
         if (err?.code === 'STALE_PAGE') {
           // Refused: the stored page is not the one opened here. Nothing was written. The owner's edits stay in the editor and in the local draft.
           conflict = true;
-          dirtyTag.textContent = CONFLICT_TEXT;
+          setTag(CONFLICT_TEXT);
           if (quiet) return true; // no automatic retry: only the owner decides whether to replace the newer version
           showToast(err.message, 'error', 6000);
           if (window.confirm(`${err.message}\n\nPress OK to replace the other version with yours, or Cancel to keep your edits here without saving (reload the page to see the other version).`)) {
@@ -605,7 +613,9 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       };
       const set = (fn) => { fn(current.config); current.config = sanitizeConfig(current.config); markDirty(); redraw(); };
 
+      const FIELD_TIPS = { 'After the form is sent': 'afterSubmit' };
       const field = (label, input) => {
+        if (FIELD_TIPS[label]) return labelledWithTip(label, input, FIELD_TIPS[label], 'flex flex-col gap-1 text-xs font-bold text-secondary');
         const w = el('label', 'flex flex-col gap-1 text-xs font-bold text-secondary');
         w.append(el('span', '', label), input);
         return w;

@@ -12,6 +12,7 @@ import {
   needsOwnConfirmation, setTestimonialPermission, RIGHTS, assetCategoryCounts, ASSET_CATEGORIES,
 } from '../enhance/businessProfile.js';
 import { featuredCandidates, sanitizeFeatured } from '../enhance/featuredItem.js';
+import { createTip } from '../tip.js';
 
 const RIGHTS_LABEL = { unreviewed: 'Not decided', owned: 'I own it', licensed: 'I have a licence', third_party: 'Belongs to someone else', rejected: 'Do not use' };
 const list = (v) => (Array.isArray(v) ? v : []);
@@ -176,31 +177,31 @@ export function renderDiscoveryReview(initial, { onChange = () => {}, doc = glob
   function brandRows() {
     const brand = profile.brand || {};
     const off = new Set(list(brand.rejectedColors).map((c) => String(c).toLowerCase()));
-    const rows = list(brand.colors).map((c) => {
+    const rows = list(brand.colors).map((c, ci) => {
       const sw = el('span', 'inline-block w-5 h-5 rounded border border-white/20'); sw.style.background = c;
-      return row(sw, el('span', '', c), check(!off.has(String(c).toLowerCase()), 'Use this colour', (on) => commit({ ...profile, brand: { ...brand, rejectedColors: on ? [...off].filter((x) => x !== String(c).toLowerCase()) : [...off, String(c).toLowerCase()] } }), { 'data-colour': c }));
+      return row(sw, el('span', '', c), check(!off.has(String(c).toLowerCase()), 'Use this colour', (on) => commit({ ...profile, brand: { ...brand, rejectedColors: on ? [...off].filter((x) => x !== String(c).toLowerCase()) : [...off, String(c).toLowerCase()] } }), { 'data-colour': c }), ci === 0 ? createTip('brandColor') : null);
     });
     const fonts = list(brand.fonts);
-    if (fonts.length) rows.push(row(el('span', '', `Fonts: ${fonts.join(', ')}`), check(list(profile.approvedExtras).includes('brand.fonts'), 'Use these fonts', (on) => commit(on ? approveProfile(profile, ['brand.fonts']) : { ...profile, approvedExtras: list(profile.approvedExtras).filter((x) => x !== 'brand.fonts') }), { 'data-approve': 'brand.fonts' })));
+    if (fonts.length) rows.push(row(el('span', '', `Fonts: ${fonts.join(', ')}`), check(list(profile.approvedExtras).includes('brand.fonts'), 'Use these fonts', (on) => commit(on ? approveProfile(profile, ['brand.fonts']) : { ...profile, approvedExtras: list(profile.approvedExtras).filter((x) => x !== 'brand.fonts') }), { 'data-approve': 'brand.fonts' }), createTip('brandFont')));
     return rows;
   }
 
   /** "Featured item" / "Featured video": which APPROVED product or service the hero promotes, and which approved video plays. Saved on the profile (`featured`). */
   function featuredRows() {
     const cand = featuredCandidates(profile); const cur = sanitizeFeatured(profile.featured) || {};
-    const pick = (label, opts, value, attrs, onPick) => {
+    const pick = (label, opts, value, attrs, onPick, tipId) => {
       const sel = el('select', INPUT); sel.setAttribute('aria-label', label); Object.entries(attrs).forEach(([k, v]) => sel.setAttribute(k, v));
       opts.forEach(([v, t]) => { const o = el('option', '', t); o.value = v; sel.append(o); });
       sel.value = opts.some(([v]) => v === value) ? value : opts[0][0];
       sel.addEventListener('change', () => onPick(sel.value));
-      return row(el('span', 'font-semibold', label), sel);
+      return row(el('span', 'font-semibold', label), sel, createTip(tipId));
     };
     const setF = (patch) => { const next = sanitizeFeatured({ ...cur, ...patch }); const rest = { ...profile }; delete rest.featured; commit(next ? { ...rest, featured: next } : rest); };
     const items = [['', 'Let the page decide'], ...cand.products.map((i) => [`products:${i.id}`, `Product: ${i.name}`]), ...cand.services.map((i) => [`services:${i.id}`, `Service: ${i.name}`])];
     const vids = [['', 'My own video (as it is)'], ...cand.videos.filter((v) => v.useUrl).map((v) => [v.id, v.name || v.id])];
     return [
-      pick('Featured item', items, cur.id ? `${cur.kind}:${cur.id}` : '', { 'data-featured': 'item' }, (v) => { const [kind, ...id] = v.split(':'); setF(v ? { kind, id: id.join(':') } : { kind: '', id: '' }); }),
-      pick('Featured video', vids, cur.video || '', { 'data-featured': 'video' }, (v) => setF({ video: v })),
+      pick('Featured item', items, cur.id ? `${cur.kind}:${cur.id}` : '', { 'data-featured': 'item' }, (v) => { const [kind, ...id] = v.split(':'); setF(v ? { kind, id: id.join(':') } : { kind: '', id: '' }); }, 'featuredItem'),
+      pick('Featured video', vids, cur.video || '', { 'data-featured': 'video' }, (v) => setF({ video: v }), 'featuredVideo'),
       el('p', 'text-xs text-secondary', 'Only approved items and videos are listed. The choice sets the first section headline, text, price, picture and main button; nothing is made up, and words you typed yourself are kept.'),
     ];
   }
@@ -210,7 +211,7 @@ export function renderDiscoveryReview(initial, { onChange = () => {}, doc = glob
     head.append(btn('Approve all text (not pictures, videos or quotes)', () => commit(approveProfile(profile, [
       ...['products', 'services', 'offers', 'faqs', 'locations'].flatMap((c) => list(profile[c]).map((i) => i.id)),
       ...Object.keys(profile.business || {}).filter((k) => profile.business[k]?.value).map((k) => `business.${k}`),
-    ])), { 'data-approve-all': '' }));
+    ])), { 'data-approve-all': '' }), createTip('useOnMyPage'));
     root.replaceChildren(head,
       section('business', 'About the business', businessRows()),
       section('services', 'Services', catalogRows('services')),

@@ -3,6 +3,7 @@
 
 import { parseCsv, guessMapping, buildContacts, exportLinksCsv, contactLabel, CONTACT_FIELDS, MAX_CONTACTS_PER_IMPORT } from '../../lib/landingPages/csv.js';
 import { syncPanel } from './syncPanel.js';
+import { createTip } from '../../lib/landingPages/tip.js';
 import { addContacts, listContacts, removeContact, fetchContactStats, personalUrl, setContactLinkOff } from '../../lib/landingPages/client.js';
 
 const INPUT = 'rounded-lg border border-white/10 bg-white/5 px-2 py-1.5 text-sm text-white focus:outline-none focus:border-primary/50';
@@ -78,6 +79,7 @@ export function contactsPanel({ page, getClient, toast, copy, setLinkOff = setCo
     notice.textContent = page.published
       ? `Each contact gets their own link. Their name and company fill the {{tokens}} on the page; email stays private. Up to ${MAX_CONTACTS_PER_IMPORT} per import.`
       : 'Publish this page first: personal links only work once the page is live.';
+    notice.appendChild(createTip('personalLinks'));
   };
 
   async function load() {
@@ -176,7 +178,7 @@ export function contactsPanel({ page, getClient, toast, copy, setLinkOff = setCo
     if (!headers.length || !rows.length) { toast('That file has no rows.', 'warning'); return; }
     const mapping = guessMapping(headers);
     const box = el('div', 'rounded-2xl border border-white/10 bg-panel-bg p-4 flex flex-col gap-3');
-    box.appendChild(el('h3', 'text-sm font-extrabold uppercase tracking-wide', `Match your columns (${rows.length} rows)`));
+    { const hr = el('div', 'flex items-center gap-1'); hr.append(el('h3', 'text-sm font-extrabold uppercase tracking-wide', `Match your columns (${rows.length} rows)`), createTip('csvImport')); box.appendChild(hr); }
     const grid = el('div', 'grid gap-2 sm:grid-cols-2 lg:grid-cols-3');
     headers.forEach((h, i) => {
       const w = el('label', 'flex flex-col gap-1 text-xs font-bold text-secondary');

@@ -4,8 +4,11 @@
 // Booking and purchase CLICKS are interest and are shown apart from button clicks. Bookings and sales are not counted until a connected
 // calendar or checkout confirms them, and no integration is connected here.
 import { performanceSummary } from '../../lib/landingPages/enhance/analyticsModel.js';
+import { createTip } from '../../lib/landingPages/tip.js';
 
 const DASH = '–';
+/** Which help text belongs to which headline card. */
+const CARD_TIPS = { Views: 'statViews', 'Unique visitors': 'statUnique', Plays: 'statPlays', Completed: 'statCompleted', 'Completion rate': 'statCompletion', 'Button clicks': 'statClicks', Leads: 'statLeads', 'Lead conversion rate': 'statLeadRate', 'People (personal links)': 'statPeople' };
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -45,9 +48,11 @@ export function performanceCards(events, extra = {}) {
   return { summary: s, cards, clicks, milestones, available: has };
 }
 
-function table(caption, rows, head) {
+function table(caption, rows, head, tipId) {
   const t = el('table', 'w-full text-sm');
-  t.appendChild(el('caption', 'text-left text-[11px] uppercase tracking-wide text-secondary pb-1', caption));
+  const cap = el('caption', 'text-left text-[11px] uppercase tracking-wide text-secondary pb-1', caption);
+  if (tipId) cap.appendChild(createTip(tipId));
+  t.appendChild(cap);
   const thead = el('thead');
   const hr = el('tr', 'text-left text-[11px] uppercase tracking-wide text-secondary');
   head.forEach((h) => hr.appendChild(el('th', 'px-2 py-1 font-bold', h)));
@@ -67,13 +72,15 @@ export function performancePanel({ events, extra, published = true }) {
   const grid = el('div', 'grid gap-3 grid-cols-2 md:grid-cols-4 lg:grid-cols-5');
   m.cards.forEach(([k, v]) => {
     const c = el('div', 'rounded-xl border border-white/10 bg-panel-bg p-4');
-    c.append(el('div', 'text-[11px] uppercase tracking-wide text-secondary', k), el('div', 'text-2xl font-black', v));
+    const lab = el('div', 'text-[11px] uppercase tracking-wide text-secondary', k);
+    if (CARD_TIPS[k]) lab.appendChild(createTip(CARD_TIPS[k]));
+    c.append(lab, el('div', 'text-2xl font-black', v));
     grid.appendChild(c);
   });
   root.appendChild(grid);
   if (m.available) {
     const two = el('div', 'grid gap-3 md:grid-cols-2');
-    two.append(table('Clicks by kind', m.clicks, ['Kind', 'Clicks']), table('Video milestones', m.milestones, ['Reached', 'Visits']));
+    two.append(table('Clicks by kind', m.clicks, ['Kind', 'Clicks'], 'statBookingPurchase'), table('Video milestones', m.milestones, ['Reached', 'Visits']));
     root.appendChild(two);
   } else {
     root.appendChild(el('p', 'text-xs text-secondary', 'Visit counts are not available yet (sign in, or the visit events are not set up). Nothing is estimated.'));

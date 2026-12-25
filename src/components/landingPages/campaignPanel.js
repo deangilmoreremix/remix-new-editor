@@ -2,6 +2,7 @@
 // Bulk personalized pages from the owner's SAVED business profiles: add customers as contacts in small durable chunks, check how complete
 // each personal page is, approve and save the complete ones (at most CHUNK_SIZE saves in flight), cancel / resume / retry, export links.
 // Nothing here discovers anything: it only reads the profiles already saved in this browser. Nothing is sent or published from here.
+import { createTip } from '../../lib/landingPages/tip.js';
 import { toContactFields } from '../../lib/landingPages/customerProfile.js';
 import { loadCustomers as defaultLoadCustomers } from '../../lib/landingPages/customerSources.js';
 import { addContacts as defaultAddContacts, setContactVariant as defaultSetVariant, clearContactVariant as defaultClearVariant, personalUrl } from '../../lib/landingPages/client.js';
@@ -256,13 +257,14 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
         tools.append(btn('Select all', () => { S.skipped = new Set(); draw(); }), btn('Select none', () => { S.skipped = new Set(candidates.map((x) => x.id)); draw(); }));
         const ul = el('ul', 'mt-1 grid gap-1 sm:grid-cols-2');
         candidates.forEach((x) => { const li = el('li'); li.appendChild(check(x.label, !S.skipped.has(x.id), (on) => { if (on) S.skipped.delete(x.id); else S.skipped.add(x.id); draw(); }, `Include ${x.label}`)); ul.appendChild(li); });
+        tools.appendChild(createTip('bulkSelect'));
         d.append(tools, ul);
         sec.appendChild(d);
       }
       const shared = Object.values(profilesByKey()).filter((p) => p?.ambiguous).map((p) => String(p.names?.[0] || '')).filter(Boolean);
       if (shared.length) {
         const n = el('p', 'text-[11px] text-amber-300', `More than one saved business is called ${shared.map((x) => `\u201c${x}\u201d`).join(', ')}. Their pages are not filled from either until they have different names.`);
-        n.setAttribute('role', 'note'); sec.appendChild(n);
+        n.setAttribute('role', 'note'); n.appendChild(createTip('bulkSameName')); sec.appendChild(n);
       }
       return sec;
     }
@@ -272,12 +274,13 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
     const interrupted = !S.running && (b.state === 'cancelled' || (b.state === 'running' && (c.queued || c.running)));
     sec.appendChild(progress('Batch progress', c));
     const st = el('p', 'text-xs text-white/70', `${c.done} of ${c.total} added · ${c.failed} failed · ${c.queued + c.running} waiting${c.cancelled ? ` · ${c.cancelled} stopped` : ''}${b.state === 'complete' ? ' · finished' : b.state === 'cancelled' ? ' · cancelled (finished work is kept)' : interrupted ? ' · interrupted' : ''}`);
-    st.setAttribute('role', 'status'); sec.appendChild(st);
+    st.setAttribute('role', 'status'); st.appendChild(createTip('bulkConcurrency')); sec.appendChild(st);
     const acts = el('div', 'flex flex-wrap gap-2');
     if (S.running && b.state === 'running') acts.appendChild(btn('Cancel', () => update((x) => cancelBatch(x))));
     if (interrupted) acts.appendChild(btn('Resume', () => { void resume(); }));
     if (retryable) acts.appendChild(btn(`Retry failed (${retryable})`, () => { void retry(); }, { disabled: S.running }));
     if (!S.running) acts.appendChild(btn('Dismiss', dismiss));
+    acts.appendChild(createTip('bulkRetryCancel'));
     sec.appendChild(acts);
     if (exhausted) sec.appendChild(el('p', 'text-[11px] text-white/50', `${exhausted} item${exhausted === 1 ? '' : 's'} failed ${MAX_ATTEMPTS} times and will not be retried automatically.`));
     const labelOf = (id) => resolved().find((x) => x.id === id)?.label || S.customers.find((x) => String(x.id) === id)?.label || id;
@@ -322,7 +325,7 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
   function drawVideos() {
     if (!S.videos.length) return null;
     const sec = box('3. Videos');
-    sec.appendChild(el('p', 'text-[11px] text-white/40', 'A video made for a company is matched to the contact with that company; videos from your library are never matched on their own, so pick one for each contact. A video that cannot be used is listed below.'));
+    { const vp = el('p', 'text-[11px] text-white/40', 'A video made for a company is matched to the contact with that company; videos from your library are never matched on their own, so pick one for each contact. A video that cannot be used is listed below.'); vp.appendChild(createTip('bulkVideos')); sec.appendChild(vp); }
     const a = assignment();
     const list = el('div', 'flex flex-col gap-1');
     contacts().slice(0, MAX_BATCH).forEach((ct) => {
@@ -348,7 +351,7 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
 
   function drawCheck() {
     const sec = box('2. Check each page');
-    sec.appendChild(check("Use each business's own booking and checkout link (only calendar and hosted-checkout buttons already on this page are changed; off by default)", S.useBusinessLinks, (on) => { S.useBusinessLinks = on; draw(); }));
+    sec.appendChild((() => { const c = check("Use each business's own booking and checkout link (only calendar and hosted-checkout buttons already on this page are changed; off by default)", S.useBusinessLinks, (on) => { S.useBusinessLinks = on; draw(); }); const w = el('div', 'flex items-center gap-1'); w.append(c, createTip('bulkBusinessLinks')); return w; })());
     const items = itemsNow();
     const report = readinessReport(items);
     if (!report.total) { sec.appendChild(el('p', 'text-xs text-white/40', 'No contacts yet. Add saved businesses above first.')); return { sec, items, report }; }
@@ -372,7 +375,7 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
     t.append(thead, tbody); wrap.appendChild(t); sec.appendChild(wrap);
 
     const ap = el('div', 'flex flex-col gap-2'); ap.setAttribute('aria-label', 'Approve personal pages');
-    ap.appendChild(el('p', 'text-[11px] text-white/40', "Review each complete page, then approve it. Only approved pages are saved, and each shows only on that contact's own link. Anyone else, and the plain link, still see your standard page."));
+    { const apn = el('p', 'text-[11px] text-white/40', "Review each complete page, then approve it. Only approved pages are saved, and each shows only on that contact's own link. Anyone else, and the plain link, still see your standard page."); apn.appendChild(createTip('personalPageApproval')); ap.appendChild(apn); }
     const vb = S.vBatch; const vc = vb ? counts(vb) : null;
     const vInterrupted = !!vb && !S.vRunning && (vb.state === 'cancelled' || (vb.state === 'running' && (vc.queued || vc.running)));
     const approvable = approvableIds(); const selected = approvable.filter((id) => S.approved.has(id));
