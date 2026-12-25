@@ -723,7 +723,12 @@
     "features": {
       "page-design": "/guides/video-pages/page-design.webp",
       "customer-personalisation": "/guides/video-pages/customer-personalisation.webp",
-      "lead-form": "/guides/video-pages/lead-form.webp"
+      "lead-form": "/guides/video-pages/lead-form.webp",
+      "website-review-and-approval": "/guides/video-pages/website-review-and-approval.webp",
+      "featured-item-and-video": "/guides/video-pages/featured-item-and-video.webp",
+      "bulk-personalized-pages": "/guides/video-pages/bulk-personalized-pages.webp",
+      "analytics-headline-numbers-and-click-kinds": "/guides/video-pages/analytics-headline-numbers-and-click-kinds.webp",
+      "save-protection": "/guides/video-pages/save-protection.webp"
     },
     "overview": "/guides/video-pages/overview.webp"
   },

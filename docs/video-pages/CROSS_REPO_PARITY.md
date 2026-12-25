@@ -183,3 +183,45 @@ The media library in T10a is a stand-in (`/rest/v1/media` answered by the test).
 - `lead-capture` (new resend rule and the earlier email checks) is NOT deployed.
 - Calculator and Proposal blocks are not in any shipped design; owners add them from the Business info group. Proposal acknowledgments are leads without an email, so they appear in the Leads tab but cannot trigger an email auto-reply.
 - Production verification (real Clerk, Supabase RLS, deployed functions, discovery worker) was not done.
+
+## Slice 6: demo surfaces and help tips (ported from OpenHiggsBolt `9b8fc170` and `tooltipCopy.ts`)
+
+Remix keeps its own architecture: the Video Pages guide is a studio guide built from `src/data/askKb/video-pages.json` (public page `/studios/video-pages`, pictures in `public/guides/video-pages/` listed in `src/data/guideScreenshots.json`), not OHB's `shots.json`. The free demo is `src/components/FindMyBrandPage.js` (route `#/find-my-brand`), the counterpart of OHB's `FreeDemoDetails.tsx`.
+
+### A. Demo surfaces
+
+| OHB item | Remix | Status |
+|---|---|---|
+| Key features, steps, workflows, tips, FAQs, feature entries, not-confirmed items in `video-pages.json` | Same file in remix. Added 5 key features plus a help-tips line, 6 feature entries, 4 workflows, 5 tips, 6 FAQs, 2 limitations, 3 not-confirmed items. Remix already documented website-to-page, featured item and video, bulk campaign, analytics numbers and save protection in earlier slices, so those got dedicated entries and pictures rather than new claims. | Done |
+| Website to page with approved profile review | "Website review and approval" entry and workflow (Read the website, Review what was found, Use on my page, rights answers, Create draft page). | Done |
+| Featured item and video, branding | "Featured item and video" entry; brand colours and fonts (tick which found colours and fonts the page may use; a logo only after you approve it). | Done |
+| Bulk personalized pages (retry/cancel) | "Bulk personalized pages" entry: groups of 5, up to 200 a batch, Cancel/Resume/Retry failed, 3 tries, per-contact video, own booking/checkout links off by default. | Done |
+| Lead form after-submit rules | NOT in remix. Remix has only message / button with link / redirect (`afterSubmit.js`). Documented as exactly that, with a limitation saying there are no answer-based rules, no booking-link, download or scroll choices. | Partial by design |
+| Booking vs purchase clicks, analytics headline numbers | "Analytics headline numbers and click kinds" entry; booking and purchase clicks are interest only. | Done |
+| Share card and QR | Remix has Copy link, Copy embed and Download QR (SVG). There is NO branded 1200 x 630 share card. Documented as QR only, with a limitation and a FAQ saying there is no share card. | Partial by design |
+| Save conflict (409 STALE_PAGE, replace option) | "Save protection" entry and FAQ. | Done |
+| 4 stand-in screenshots | 5 pictures made from the Chromium stand-in run (`docs/video-pages/browser-results`, converted to WebP, 20 to 42 KB each): review, featured item/video + brand section, campaign review, analytics, conflict status. Each entry says the picture shows stand-in sample data. No picture for "After the form is sent". | Done |
+| "From a found brand to a Video Page" in the free demo | New section on the Find My Brand page: 3 steps, says the free preview builds nothing and Video Pages needs sign-in, links to `/studios/video-pages`. | Done |
+
+Not confirmed or dependent on something not applied: turned-off personal links showing the standard page on the database-function path needs migration `20261223100000` (NOT APPLIED); the save-conflict check reads then writes, so two saves in the same few milliseconds can both pass; which design areas an approved logo fills was not checked per design.
+
+### B. Help tips
+
+`src/lib/landingPages/tooltipCopy.js` (30 entries, one module), `src/lib/landingPages/tip.js` (vanilla DOM: hover for the mouse only, keyboard focus, tap; Escape, blur and tap-away close; `aria-describedby`; bubble fixed to the viewport and clamped; 44 px button with negative margins; SVG "i" so a label's text is unchanged; no animation; no library). Wired in `discovery/review.js`, `campaignPanel.js`, `performancePanel.js`, `contactsPanel.js` and `LandingPagesStudio.js`.
+
+| OHB tip (35) | Remix |
+|---|---|
+| featuredItem, featuredVideo | Ported (review step). |
+| brandColor, brandFont | Ported but reworded: remix has "Use this colour" / "Use these fonts" ticks, not hex or font pickers. |
+| brandLogo, applyBrand | Dropped: remix has no logo-link fields and no Apply brand kit button. |
+| personalLinks, personalPageApproval, bulkSelect, bulkVideos, csvImport, bulkRetryCancel, bulkConcurrency, bulkSameName, bulkBusinessLinks | Ported (numbers checked against `CHUNK_SIZE` 5, `MAX_BATCH` 200, `MAX_ATTEMPTS` 3, `MAX_CONTACTS_PER_IMPORT` 1000 and the 5 MB file limit by the unit test). |
+| afterSubmit | Ported, reworded to remix's three choices. afterRules dropped (no rules). |
+| statViews, statUnique, statPlays, statCompleted, statCompletion, statClicks, statLeads, statLeadRate, statBookingPurchase | Ported and corrected to remix's definitions (plays and completed count visits; lead rate is saved leads / unique visitors). statPlayRate dropped: remix shows no play-rate card. statPeople added. |
+| publishQr | Ported (SVG, made in the browser). publishShareCard dropped (no share card). |
+| saveConflict | Ported, reworded to remix's message and the "replace the other version" choice; the tip appears beside the status only while a conflict is showing. |
+| scheduleGoLive, scheduleExpiry | Ported. expiryMessage added (remix has a message and a redirect after expiry). offerWindow dropped: no offer-date control in remix's editor. |
+| useOnMyPage | Added (remix review step). |
+
+Tests: `src/lib/landingPages/__tests__/tooltipCopy.test.js` (9: every wired control has copy, every copy is wired, none empty, no sales words, numbers match the code, tip behaviour in jsdom) and `src/components/__tests__/FindMyBrandVideoPages.test.js` (7). Chromium, stand-ins only: `e2e/video-pages/tp11-tooltips.spec.js` (2: 1280 px with mouse and keyboard, 390 px with touch) and `e2e/video-pages/tp12-demo-pages.spec.js` (2: free demo section at 1280 and 390, guide page). Whole `e2e/video-pages` suite: 30 of 30 pass (26 earlier + 4). Screenshots: `tp11-tooltip-phone.png`, `tp12-free-demo-desktop.png`, `tp12-free-demo-phone.png`, `tp12-guide-featured.png`, `t05-featured-section.png` (all under 300 KB). Not covered in Chromium: the save-conflict tip bubble itself (the conflict flow is covered by T10b; the tip is unit-tested only), the campaign and after-the-form-is-sent tips (unit-tested wiring only).
+
+These Chromium runs use local stand-in services (in-memory database, fake Clerk). They are NOT production verification.

@@ -35,6 +35,8 @@ test('T05 featured item and video drive the hero; the live offer shows, an expir
   const { modal, dlg } = await readWebsite(page);
   await approveAndFeature(dlg, { item: 'Boiler service' });
   await page.screenshot({ path: 'docs/video-pages/browser-results/t05-pick-featured.png' });
+  await dlg.locator('[data-section="featured"]').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'docs/video-pages/browser-results/t05-featured-section.png' });
   await dlg.getByRole('button', { name: 'Create draft page' }).click();
   await waitForEditor(page, modal);
   let hero = heroOf();
