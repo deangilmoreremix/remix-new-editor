@@ -1,6 +1,6 @@
 /**
  * Page-editor panels: the "Interactive video" cue panel (timed buttons, hotspots, timed forms, chapters, branches, end screen,
- * playlist, captions) and the multi-step form builder. Both are Puck custom fields: they keep raw, in-progress values; the page
+ * playlist, captions) and the multi-step form builder. Both are editor custom fields: they keep raw, in-progress values; the page
  * sanitises them (interactive/cues.js, interactive/forms.js) when it renders and when it is saved, so only allow-listed fields,
  * clipped text and https links ever reach a published page.
  */

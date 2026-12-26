@@ -14,7 +14,7 @@ What a visitor to a published Video Page (`/p/<slug>`) can get from the interact
 | End screen (message, https button, replay) | `interactive.endScreen` |
 | Playlist (switch to another https video) | `interactive.playlist` |
 | Choose-what-to-see branching (each choice jumps to a time in the same video) | `interactive.branches` |
-| Multi-step form as a page component | Puck component `MultiStepForm` |
+| Multi-step form as a page component | editor component `MultiStepForm` |
 
 A page without cues has no `interactive` key and renders as before.
 
@@ -32,7 +32,7 @@ A page without cues has no `interactive` key and renders as before.
 - Branching jumps within one video; there are no separate branch videos.
 - The personal outreach player iframe and `?embed=1` do not show cues or send interaction events.
 - Cue text does not take `{{tokens}}`.
-- The editor panel exists only for editable pages; classic template pages read the config but have no panel, and the panel was not exercised in a real Puck session.
+- The editor panel exists only for editable pages; classic template pages read the config but have no panel, and the panel was not exercised in a real editor session.
 
 ## Evidence
 

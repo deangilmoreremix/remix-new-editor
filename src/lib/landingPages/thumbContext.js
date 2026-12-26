@@ -1,4 +1,4 @@
-// What a Video Pages (Puck) video field hands to the shared Thumbnail Designer, built from data the page already has:
+// What a Video Pages (page editor) video field hands to the shared Thumbnail Designer, built from data the page already has:
 // the page's video and title, the contact being previewed, and that contact's business. Nothing is invented: a value the
 // contact does not have is simply left out, and the designer's own fallbacks (shorter wording, no logo) apply.
 const clean = (v, n = 120) => (typeof v === 'string' || typeof v === 'number' ? String(v).replace(/\s+/g, ' ').trim().slice(0, n) : '');

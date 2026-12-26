@@ -2,7 +2,7 @@
 //
 // "Create from a website" for Video Pages. It reuses what already exists:
 //   research  -> createResearchClient / resultToProfile / createResearchStore (the shared public business profile)
-//   page      -> buildPageFromBusiness (editable Puck data from approved facts only)
+//   page      -> buildPageFromBusiness (editable editor data from approved facts only)
 //   design    -> recommendTemplates (deterministic scoring, reasons and warnings)
 //   checks    -> prePublishChecks
 //   save      -> createPage (a DRAFT; nothing is published here)

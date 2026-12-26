@@ -74,6 +74,9 @@ function makeProfile(overrides = {}) {
         discount: '15%',
         price: '$99',
         bookingUrl: 'https://analytical.dev/book',
+        slogan: 'Numbers, made to order',
+        openingMessage: 'Hello from Analytical Engines',
+        closingMessage: 'Thanks for your time',
       },
       assets: {
         identities: [{ id: 'p1', role: 'presenter_identity', url: 'https://cdn.example/ada-presenter.png' }],

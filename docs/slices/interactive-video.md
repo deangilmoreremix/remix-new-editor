@@ -17,7 +17,7 @@ here (`cue_shown`, `cue_click`, `seek`, `form_start`), with `componentId`, `valu
 | End screen (message, https button, replay) | `interactive.endScreen` |
 | Playlist (switch to another https video; timed cues belong to the page's own video) | `interactive.playlist` |
 | Choose-what-to-see branching (pauses, each choice jumps to a time) | `interactive.branches` |
-| Multi-step form page component | Puck component `MultiStepForm` |
+| Multi-step form page component | editor component `MultiStepForm` |
 
 Stored in the page config: `config.interactive` (classic pages) or `config.editor.root.props.interactive` (editable pages). A page
 without cues has no `interactive` key at all, and `sanitizeConfig` / `sanitizeEditorData` output for it is unchanged (tested).
@@ -59,4 +59,4 @@ with `componentId` `form-<id>-s<n>`. Abandonment = started minus submitted (exis
 - The personal outreach player iframe and `?embed=1` do not show cues or send interaction events.
 - Cue text does not take `{{tokens}}`.
 - The editor panel is only in the editable-page editor; classic template pages read `config.interactive` but have no panel.
-- Not run: the full lint, the full test suite, the production build, `docs:studios`, and the editor panel in a real Puck session (its pure parts and the layer are tested; the panel component is linted only).
+- Not run: the full lint, the full test suite, the production build, `docs:studios`, and the editor panel in a real editor session (its pure parts and the layer are tested; the panel component is linted only).
