@@ -19,6 +19,31 @@ const https = (u) => (/^https:\/\//i.test(String(u || '')) ? String(u) : '');
 // Preview text: drop {{token|fallback}} markers, keeping the fallback.
 const plain = (s) => String(s ?? '').replace(/\{\{\s*[a-zA-Z0-9_]{1,40}\s*(?:\|([^}]{0,80}))?\}\}/g, (_, fb) => (fb || '').trim()).replace(/\[\[|\]\]/g, '').replace(/\s+/g, ' ').trim();
 
+const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+// Public metadata must not carry an email address or a phone number (mirrors stripPii in src/lib/landingPages/enhance/publishing.js).
+const PII = [/[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[^\s@<>"']{2,}/g, /\+?\d[\d\s().-]{7,}\d/g];
+const stripPii = (text) => PII.reduce((s, re) => s.replace(re, ''), plain(text)).replace(/\s{2,}/g, ' ').trim();
+
+/**
+ * The link-preview facts of a page: the owner's own search / social settings (config.publish, VP-106..108, 111) when set,
+ * otherwise the page title and sub-headline. A personal link (?c=) and any page that is not "public" ask search engines to
+ * skip it. Pure, so it is unit-tested (src/lib/landingPages/__tests__/pageMetaEdge.test.js).
+ */
+export function previewFacts(page, { personal = false } = {}) {
+  const cfg = page?.config && typeof page.config === 'object' ? page.config : {};
+  const pub = cfg.publish && typeof cfg.publish === 'object' ? cfg.publish : {};
+  const title = clip(stripPii(pub.seoTitle || page?.title), 70) || 'Video';
+  const description = clip(stripPii(pub.metaDescription || cfg.subhead || cfg.headline || ''), 160) || 'Watch this video';
+  return {
+    title,
+    description,
+    ogTitle: clip(stripPii(pub.ogTitle), 70) || title,
+    ogDescription: clip(stripPii(pub.ogDescription), 200) || description,
+    image: https(pub.ogImage) || https(page?.poster_url),
+    noindex: personal || (pub.visibility && pub.visibility !== 'public'),
+  };
+}
+
 async function loadPage(id) {
   const base = (Netlify.env.get('VITE_SUPABASE_URL') || Netlify.env.get('SUPABASE_URL') || '').replace(/\/$/, '');
   const key = Netlify.env.get('VITE_SUPABASE_ANON_KEY') || Netlify.env.get('SUPABASE_ANON_KEY') || '';
@@ -53,20 +78,26 @@ export default async (request, context) => {
 
   let html = await response.text();
   if (page) {
-    const title = esc(plain(page.title) || 'Video');
-    const description = esc((plain(page.config?.subhead) || plain(page.config?.headline) || 'Watch this video').slice(0, 200));
-    const image = https(page.poster_url);
+    const f = previewFacts(page, { personal: url.searchParams.has('c') });
+    const title = esc(f.title);
+    const description = esc(f.description);
+    const ogTitle = esc(f.ogTitle);
+    const ogDescription = esc(f.ogDescription);
+    const image = f.image;
     const tags = [
       `<meta property="og:type" content="video.other">`,
-      `<meta property="og:title" content="${title}">`,
-      `<meta property="og:description" content="${description}">`,
+      `<meta property="og:title" content="${ogTitle}">`,
+      `<meta property="og:description" content="${ogDescription}">`,
       `<meta property="og:url" content="${esc(`${url.origin}/p/${id}`)}">`,
       `<meta name="description" content="${description}">`,
       `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">`,
-      `<meta name="twitter:title" content="${title}">`,
+      `<meta name="twitter:title" content="${ogTitle}">`,
+      `<meta name="twitter:description" content="${ogDescription}">`,
       image ? `<meta property="og:image" content="${esc(image)}">` : '',
       image ? `<meta name="twitter:image" content="${esc(image)}">` : '',
+      f.noindex ? `<meta name="robots" content="noindex, nofollow">` : '',
     ].filter(Boolean).join('\n    ');
+    if (f.noindex) headers.set('x-robots-tag', 'noindex, nofollow');
     html = /<title>[\s\S]*?<\/title>/i.test(html)
       ? html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`)
       : html;

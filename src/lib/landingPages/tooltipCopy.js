@@ -4,7 +4,7 @@
  * Numbers quoted here come from the code: groups of 5 (CHUNK_SIZE in campaignPanel), batches of 200 (MAX_BATCH),
  * 3 tries (MAX_ATTEMPTS), 1000 CSV rows (MAX_CONTACTS_PER_IMPORT), a 5 MB CSV file, a 1.8 second redirect pause.
  * Ported from OpenHiggsBolt src/apps/video-pages/tooltipCopy.ts, minus the controls remix does not have
- * (brand logo/fonts fields, Apply brand kit, after-send rules, share card pictures) and plus the remix-only ones
+ * (brand logo/fonts fields, Apply brand kit, after-send rules) and plus the remix-only ones
  * (Videos step, "replace the other version" save message, click table, People, expiry message/redirect).
  */
 
@@ -38,6 +38,7 @@ export const VP_TIPS = {
   statLeadRate: { label: 'Lead conversion rate', text: 'Saved leads divided by unique visitors. A dash means there is nothing to divide by.' },
   statPeople: { label: 'People (personal links)', text: 'How many of your contacts opened the page through their own personal link.' },
   statBookingPurchase: { label: 'Booking and purchase clicks', text: 'A click on a calendar link counts as a booking click and a click on a hosted-checkout link as a purchase click. These show interest only: appointments and sales are not counted until a connected calendar or checkout confirms them, and none is connected here.' },
+  publishShareCard: { label: 'Branded sharing pictures', text: 'A social card picture and a QR code in your accent colour, made in your browser from this page\'s title, colours and link. Download them to post or print. Nothing is uploaded or hosted.' },
   publishQr: { label: 'QR code', text: 'Downloads a QR code (SVG) of this page\'s link, made in your browser. Nothing is uploaded or hosted. Publish the page first so the link works.' },
   saveConflict: { label: 'Changed elsewhere', text: 'A newer saved version exists, for example saved in another tab or on another device. Nothing was overwritten, and your edits stay in the editor and on this device. Press Save to choose: replace the other version with yours, or cancel and reload to see it first.' },
 };

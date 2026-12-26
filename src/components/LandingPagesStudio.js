@@ -19,6 +19,7 @@ import { ownPages } from '../lib/outreach/landingPage.js';
 import { pageVideoId, linkExistingPage } from '../lib/landingPages/retargetLink.js';
 import { createAiRewritePanel } from '../lib/landingPages/aiRewritePanel.js';
 import { pageDrafts, draftIsNewer } from '../lib/landingPages/pageDrafts.js';
+import { publishPanel } from './landingPages/publishPanel.js';
 import { createAutosave } from '../lib/landingPages/autosave.js';
 import { saveServerRevision, listServerRevisions, mergeRevisions, sourceLabel } from '../lib/landingPages/serverRevisions.js';
 import { describeAvailability, validateWindow, toLocalInput, fromLocalInput, MAX_EXPIRED_MESSAGE } from '../lib/landingPages/availability.js';
@@ -192,6 +193,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     let dirty = false;
     let tab = 'design';
     let editorHandle = null; // the visual editor, when this page uses it
+    let shareBox = null; // the Search and sharing box (built below)
 
     const top = el('div', 'flex flex-wrap items-center gap-3');
     const back = el('button', BTN, '← All pages');
@@ -408,6 +410,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
         publishBtn.textContent = current.published ? 'Unpublish' : 'Publish';
         drawShare();
         drawSched();
+        shareBox?.refresh();
         if (current.published) { try { window.dispatchEvent(new CustomEvent('landing:published', { detail: { id: current.id } })); } catch { /* never block a save */ } }
         ok = true;
       } catch (err) {
@@ -1136,6 +1139,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     const applySnapshot = (snap) => {
       titleInput.value = snap.title || titleInput.value;
       current = { ...current, config: sanitizeConfig(snap.config) };
+      shareBox?.refresh();
       markDirty();
       draw(); // the visual editor is rebuilt from the restored page
     };
@@ -1176,7 +1180,15 @@ export function LandingPagesStudio({ embedded = false } = {}) {
 
     drawShare();
     draw();
-    inner.replaceChildren(top, shareRow, schedBox, historyBox, tabs, body);
+    // Search and sharing settings (config.publish) and the branded sharing pictures; the edge function page-meta.js writes the link preview from them.
+    shareBox = publishPanel({
+      getPage: () => current,
+      getTitle: () => titleInput.value,
+      onChange: (config) => { current = { ...current, config }; markDirty(); },
+      pageUrl,
+      makeQr: async (u) => (await import('../lib/outreach/qrPack.js')).qrSvg(u),
+    });
+    inner.replaceChildren(top, shareRow, shareBox, schedBox, historyBox, tabs, body);
   }
 
   showList();

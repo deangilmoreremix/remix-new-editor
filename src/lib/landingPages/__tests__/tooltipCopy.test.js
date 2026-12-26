@@ -9,7 +9,7 @@ import { CHUNK_SIZE } from '../../../components/landingPages/campaignPanel.js';
 
 const WIRING = [
   'src/lib/landingPages/discovery/review.js', 'src/components/landingPages/campaignPanel.js', 'src/components/landingPages/performancePanel.js',
-  'src/components/landingPages/contactsPanel.js', 'src/components/LandingPagesStudio.js',
+  'src/components/landingPages/contactsPanel.js', 'src/components/LandingPagesStudio.js', 'src/components/landingPages/publishPanel.js',
 ].map((f) => readFileSync(f, 'utf8')).join('\n');
 
 describe('Video Pages tooltip copy', () => {
@@ -43,7 +43,8 @@ describe('Video Pages tooltip copy', () => {
   });
   it('does not claim anything remix lacks', () => {
     const all = entries.map(([, t]) => t.text).join(' ').toLowerCase();
-    for (const w of ['share card', '1200', 'png', 'we host']) expect(all.includes(w), w).toBe(false);
+    for (const w of ['we host', 'we store', 'hosted for you']) expect(all.includes(w), w).toBe(false);
+    expect(VP_TIPS.publishShareCard.text).toMatch(/Nothing is uploaded or hosted/);
     expect(VP_TIPS.statBookingPurchase.text).toMatch(/not counted until a connected calendar or checkout confirms/);
   });
 });

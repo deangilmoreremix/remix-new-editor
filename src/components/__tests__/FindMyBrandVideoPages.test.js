@@ -46,7 +46,8 @@ describe('Video Pages guide content', () => {
     for (const n of ['Website review and approval', 'Featured item and video', 'Bulk personalized pages', 'After the form is sent', 'Analytics headline numbers and click kinds', 'Save protection']) expect(names).toContain(n);
     const lim = kb.limitations.join(' ');
     expect(lim).toMatch(/no rules that depend on the visitor's answers/);
-    expect(lim).toMatch(/no branded social card/);
+    expect(lim).toMatch(/Branded sharing pictures .* downloads made in your browser/);
+    expect(lim).toMatch(/not hosted for you/);
     expect(kb.notConfirmed.join(' ')).toMatch(/20261223100000/);
     expect(kb.exampleWorkflows.length).toBeGreaterThanOrEqual(5);
   });
