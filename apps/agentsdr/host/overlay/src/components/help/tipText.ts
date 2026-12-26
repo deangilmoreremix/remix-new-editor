@@ -53,7 +53,7 @@ export const LINK_TIPS: Record<string, string> = {
 export const BUTTON_TIPS: Record<string, string> = {
   "about this page": "What this screen is for and how to use it.",
   "your reply": "Write your reply to this lead here.",
-  "change number": "Call this lead from a different number.",
+  "change number": "Change the number you call this lead on.",
   "call with ai agent (trial)": "Have the AI voice agent make this call. A trial feature.",
   "create draft": "Save what you wrote as a draft you can review before it is sent.",
   "import": "Add records from a file.",
