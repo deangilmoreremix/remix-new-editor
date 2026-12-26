@@ -1,6 +1,7 @@
 // The reports as a Word file: a cover page, then each report with its sections, charts (drawn as pictures from the same SVG), screenshots, tables and a numbered
 // source list. Built with the `docx` library from the shared report model. Everything from the audited site is plain text in the file.
 import { AlignmentType, BorderStyle, Document, Footer, HeadingLevel, ImageRun, Packer, PageNumber, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, WidthType } from 'docx';
+import { fitLogo } from '../logo.mjs';
 import sharp from 'sharp';
 import { chartSvg } from './charts.mjs';
 import { KIND_LABEL } from './model.mjs';
@@ -57,7 +58,8 @@ export async function reportsDocx(model, which, images = {}) {
   const accent = hex((ag.accent || m.accent || '#d9ff00'));
   const ctx = { images };
   const kids = [];
-  kids.push(new Paragraph({ spacing: { before: 800, after: 80 }, children: [run(which === 'all' ? 'MARKETING AND WEBSITE AUDIT PACKAGE' : `REPORT ${list[0].number}`, { bold: true, size: 20, color: '52525B', characterSpacing: 40 })] }));
+  if (m.logo) { const f = fitLogo(m.logo, 220, 80); kids.push(new Paragraph({ spacing: { before: 200, after: 120 }, children: [new ImageRun({ type: m.logo.ext === 'png' ? 'png' : 'jpg', data: m.logo.buf, transformation: { width: Math.round(f.w), height: Math.round(f.h) }, altText: { name: 'Agency logo', title: 'Agency logo', description: `${ag.name || 'Agency'} logo` } })] })); }
+  kids.push(new Paragraph({ spacing: { before: m.logo ? 400 : 800, after: 80 }, children: [run(which === 'all' ? 'MARKETING AND WEBSITE AUDIT PACKAGE' : `REPORT ${list[0].number}`, { bold: true, size: 20, color: '52525B', characterSpacing: 40 })] }));
   kids.push(new Paragraph({ spacing: { after: 80 }, children: [run(which === 'all' ? m.business : list[0].title, { bold: true, size: 56, color: '111111' })] }));
   kids.push(para([run(`${which === 'all' ? '' : `${m.business}  ·  `}${m.url}  ·  ${m.date}`, { color: '52525B', size: 20 })]));
   kids.push(new Paragraph({ spacing: { before: 240, after: 200 }, shading: { type: ShadingType.CLEAR, fill: accent, color: 'auto' }, children: [run(m.score === null ? '  No score  ' : `  ${m.score} / 100  `, { bold: true, size: 44, color: '000000' }), run(m.score === null ? '' : `  Grade ${m.grade}${m.partial ? ' (provisional)' : ''}  `, { bold: true, size: 28, color: '000000' })] }));

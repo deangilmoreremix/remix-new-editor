@@ -6,6 +6,7 @@
 //   chart { kind: gauge|bars|compare, data, alt }   image { name, caption }   palette { colors, fonts }   callout { text, kind }
 // kind says what a statement is, and every renderer shows it: "verified" (the audit saw it, with a source and time), "recommendation" (a suggestion, not a fact)
 // or "hypothetical" (an illustration from numbers a person typed). Something that could not be checked says so; it is never turned into a zero or a guess.
+import { cleanLogo } from '../logo.mjs';
 import { PITCH } from '../summary.mjs';
 import { proposalSections } from '../proposal/blocks.mjs';
 import { resolveProposal } from '../proposal/proposal.mjs';
@@ -352,7 +353,7 @@ export function cleanAgency(a) {
 }
 
 /**
- * Everything the six reports say. opts: { agency, images ({ 'desktop-fold.jpg': Buffer, ... }), proposal ({ blocks(R) }) }. Returns null for something that is not a finished audit.
+ * Everything the six reports say. opts: { agency, logo ({ buf, width, height } from the agency-logo store), images ({ 'desktop-fold.jpg': Buffer, ... }), proposal ({ blocks(R) }) }. Returns null for something that is not a finished audit.
  * Reports that cannot be built from this audit are still returned, with a plain note in each section where data is missing.
  */
 export function buildReports(report, opts = {}) {
@@ -383,7 +384,7 @@ export function buildReports(report, opts = {}) {
     return { ...meta, subtitle: meta.about, sections: S.map((x) => ({ ...x, blocks: x.blocks.filter(keep) })).filter((x) => x.blocks.length), sources: R.list };
   });
   return {
-    meta: { business, host: ctx.host, url: ctx.url, date: ctx.date, score: isNum(report.overall) ? Math.round(report.overall) : null, grade: report.grade || '', partial: Boolean(report.partial), provisionalNote: ctx.provisionalNote, accent, agency, brandColors: brand.map(hexOf).filter(Boolean).slice(0, 6) },
+    meta: { business, host: ctx.host, url: ctx.url, date: ctx.date, score: isNum(report.overall) ? Math.round(report.overall) : null, grade: report.grade || '', partial: Boolean(report.partial), provisionalNote: ctx.provisionalNote, accent, agency, logo: cleanLogo(opts.logo), brandColors: brand.map(hexOf).filter(Boolean).slice(0, 6) },
     reports,
   };
 }

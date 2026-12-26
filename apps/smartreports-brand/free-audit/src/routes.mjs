@@ -7,6 +7,7 @@
 //   GET    /_gate/free-audit/api/jobs/<id>/export.<docx|pptx|xlsx>   a Word, PowerPoint or Excel file of one of your audits
 //   POST   /_gate/free-audit/api/jobs/<id>/cancel        stop an audit that is waiting or running
 //   GET    /_gate/free-audit/api/jobs/<id>/profile       the normalised business profile (each field: value, source, collection time, availability)
+//   GET    /_gate/free-audit/api/agency/logo        your agency logo as saved (404 if none; ?info=1 answers { has } instead); PUT (raw PNG, JPEG or WebP, 300 KB at most) checks and re-encodes it; DELETE removes it
 //   GET    /_gate/free-audit/api/jobs/<id>/reports       the six reports of one of your audits (titles and formats)
 //   GET    /_gate/free-audit/api/jobs/<id>/reports/<audit|competitors|website|opportunities|plan|proposal|all>.<html|docx|pptx|xlsx>[?agency=&contact=&tagline=&accent=&view=1]
 //   GET    /_gate/free-audit/api/jobs/<id>/handoff       the small text-only record another SmartVideo studio may start from (built on the pod, owner only)
@@ -27,6 +28,7 @@ import { runAudit, normalizeUrl, cleanHint } from './audit.mjs';
 import { profileCoverage } from './profile/build.mjs';
 import { cleanAgency } from './reports/model.mjs';
 import { buildHandoff, hostOriginsFrom } from './handoff.mjs';
+import { LOGO_MAX_BYTES, LogoRefusal, cleanLogo, processLogo } from './logo.mjs';
 import { suggestedServices } from './proposal/catalog.mjs';
 import { cleanProposal, defaultProposal, packageTotals, resolveProposal } from './proposal/proposal.mjs';
 import { CURRENCIES, ROI_FIELDS, calcRoi, roiRows } from './proposal/roi.mjs';
@@ -90,6 +92,9 @@ export function createJobStore({
 
   const who = new Map(); // job id -> the signed-in person's id, memory only, so their own key can be used for the narrative
   const memAssets = new Map(); // id -> Map(name -> { buf, type }), used when there is no disk
+  const memLogos = new Map(); // owner -> { buf, type, width, height }, used when there is no disk
+  const logoFile = (owner, w, h, ext) => join(dir, `agency-${owner}-${w}x${h}.${ext}`);
+  const logoFiles = (owner) => (dir ? readdirSync(dir).filter((n) => n.startsWith(`agency-${owner}-`) && /\.(png|jpg)$/.test(n)) : []);
   const file = (id) => join(dir, `${id}.json`);
   const assetDir = (id) => join(dir, `${id}.assets`);
   const dropAssets = (id) => { memAssets.delete(id); if (dir) { try { rmSync(assetDir(id), { recursive: true, force: true }); } catch { /* already gone */ } } };
@@ -259,6 +264,34 @@ export function createJobStore({
       dropAssets(id);
       return true;
     },
+    /** This person's agency logo (already checked and re-encoded when it was saved), as { buf, type, ext, width, height }, or null. Only ever their own. */
+    logoGet(sub) {
+      const owner = ownerOf(sub);
+      if (!dir) return cleanLogo(memLogos.get(owner));
+      try {
+        const n = logoFiles(owner)[0];
+        const m = n && /-(\d+)x(\d+)\.(png|jpg)$/.exec(n);
+        return m ? cleanLogo({ buf: readFileSync(join(dir, n)), width: Number(m[1]), height: Number(m[2]) }) : null;
+      } catch { return null; }
+    },
+    /** Checks and re-encodes an uploaded picture and keeps it as this person's logo, replacing any earlier one. Throws LogoRefusal with a readable message. */
+    async logoSave(sub, raw) {
+      const owner = ownerOf(sub);
+      const logo = await processLogo(raw);
+      if (dir) {
+        try {
+          for (const n of logoFiles(owner)) unlinkSync(join(dir, n));
+          writeFileSync(logoFile(owner, logo.width, logo.height, logo.type === 'image/png' ? 'png' : 'jpg'), logo.buf, { mode: 0o600 });
+        } catch { memLogos.set(owner, logo); }
+      } else memLogos.set(owner, logo);
+      return { width: logo.width, height: logo.height, type: logo.type, bytes: logo.buf.length };
+    },
+    logoRemove(sub) {
+      const owner = ownerOf(sub);
+      let had = memLogos.delete(owner);
+      if (dir) { try { for (const n of logoFiles(owner)) { unlinkSync(join(dir, n)); had = true; } } catch { /* already gone */ } }
+      return had;
+    },
     /** A screenshot of one of this person's finished audits, as { buf, type }, or null. */
     asset(sub, id, name) {
       const j = this.get(sub, id);
@@ -288,7 +321,7 @@ export function createJobStore({
       try {
         const images = {};
         for (const n of FOLD_IMAGES) { const a = readAsset(id, n); if (a) images[n] = a.buf; }
-        const model = buildReports(j.report, { agency, images, proposal: j.proposal || null });
+        const model = buildReports(j.report, { agency, logo: this.logoGet(sub), images, proposal: j.proposal || null });
         return model ? await renderReports(model, which, format, images) : null;
       } finally { exporting--; }
     },
@@ -340,6 +373,17 @@ export function createJobStore({
   };
 }
 
+function readRaw(req, limit) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    let over = false;
+    req.on('data', (c) => { size += c.length; if (size > limit) { if (!over) { over = true; chunks.length = 0; reject(new Refusal(413, 'TOO_LARGE', 'That file is too large. Use a logo under 300 KB.')); } } else if (!over) chunks.push(c); });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
+
 function readBody(req, limit = 4096) {
   return new Promise((resolve, reject) => {
     const chunks = [];
@@ -384,11 +428,26 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, m
 
   async function api(req, res, rest, session) {
     // A form on another site could make the browser send our cookie; it cannot set this header or send JSON.
-    const write = req.method === 'POST' || req.method === 'DELETE';
-    if (write && (req.headers['x-requested-with'] !== 'smartreports' || (req.method === 'POST' && !/^application\/json/i.test(String(req.headers['content-type'] || ''))))) {
+    const write = req.method === 'POST' || req.method === 'PUT' || req.method === 'DELETE';
+    if (write && (req.headers['x-requested-with'] !== 'smartreports' || (req.method === 'POST' && !/^application\/json/i.test(String(req.headers['content-type'] || ''))) || (req.method === 'PUT' && !/^application\/octet-stream/i.test(String(req.headers['content-type'] || ''))))) {
       return json(res, 403, { error: 'FORBIDDEN', message: 'Start audits from the SmartReports page.' });
     }
     try {
+      if (rest === '/api/agency/logo') {
+        if (req.method === 'GET') {
+          const l = jobs.logoGet(session.sub);
+          if (new URL(req.url, 'http://gateway').searchParams.get('info') === '1') return json(res, 200, { has: Boolean(l), ...(l ? { width: l.width, height: l.height } : {}) });
+          if (!l) return json(res, 404, { error: 'NOT_FOUND', message: 'No logo saved.' });
+          res.writeHead(200, { ...common, 'Content-Type': l.type, 'Cache-Control': 'private, no-store', 'Content-Length': l.buf.length, 'Content-Disposition': 'inline; filename="logo"' });
+          return res.end(l.buf);
+        }
+        if (req.method === 'PUT') {
+          const raw = await readRaw(req, LOGO_MAX_BYTES + 1);
+          try { return json(res, 200, { ok: true, logo: await jobs.logoSave(session.sub, raw) }); } catch (e) { if (e instanceof LogoRefusal) return json(res, e.code === 'TOO_LARGE' ? 413 : e.code === 'UNSUPPORTED' ? 415 : 400, { error: e.code, message: e.message }); throw e; }
+        }
+        if (req.method === 'DELETE') return json(res, 200, { ok: true, removed: jobs.logoRemove(session.sub) });
+        return json(res, 405, { error: 'METHOD', message: 'Use GET, PUT or DELETE.' });
+      }
       if (rest === '/api/market/industries' && req.method === 'GET') return json(res, 200, { industries: INDUSTRIES });
       if (rest === '/api/market' && req.method === 'POST') {
         let body;

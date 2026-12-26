@@ -115,6 +115,10 @@
     {
       "feature": "Competitor speed and phone layout",
       "explanation": "When a browser is available, the competitor comparison also measures how fast and how phone-friendly each nearby competitor's homepage is, in the same way as the business's own page: how long the page took to load, how much data it downloaded, how many requests it made, and a phone layout score (viewport tag, sideways scrolling and tap-target size). Each site gets one load at desktop size and one at phone size from the audit server, so a figure is a single sample and close figures are shown as level. It is not a Lighthouse score. A site that could not be measured shows \"not measured\" with the reason, never zero, and with no browser the comparison says speed and phone layout were not compared. The same rows appear in the Competitor Intelligence report."
+    },
+    {
+      "feature": "Agency logo on the report covers",
+      "explanation": "Under Reports and downloads, Choose agency logo lets a person add their own logo (PNG, JPEG or WebP, 300 KB at most) to the cover of all six reports and the combined package, in the web page, Word, PowerPoint and Excel files. The picture is checked from its real contents, not its file name: SVG and GIF files, animated pictures, files over the size limit or with anything attached after the picture, and files with hidden markup are refused with a plain message. What is kept is a fresh, small PNG or JPEG with no hidden metadata, stored on the service for that person only until they press Remove logo. Their name, contact line, tagline and colour still stay in their own browser. With no logo the covers are unchanged."
     }
   ],
   "howToUse": "1. Open SmartReports at #/smartreports (you must be signed in with SmartVideo full access). 2. Choose New audit, type the business name and, if you know them, the city and state, then start the audit. 3. Open the finished report from Audits. 4. Download it as PDF, DOCX, PPTX or XLSX.",

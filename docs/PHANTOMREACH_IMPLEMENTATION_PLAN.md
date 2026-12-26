@@ -368,3 +368,30 @@ The core workflow (steps 1 to 9, and the video) needs no API key, account or pai
 - Each audit with competitors now makes up to four extra page loads in the browser (two sizes each), which adds up to about a minute at worst.
 - Only the first page is measured, as for the business itself.
 - Ran only on fixtures; real competitor sites, Docker, Beam and a real sign-in are untested.
+
+## 16. Gap B record: agency logo on the report covers
+
+**Gap:** agency branding on the reports was a name, a contact line, a tagline and an accent colour; there was no logo.
+
+**Existing functionality reused:** the six-report model (`reports/model.mjs`) and its four renderers (HTML, Word, PowerPoint, Excel), the job store's per-person owner id (`ownerOf`) and its data directory (`FREE_AUDIT_DIR`), the request guard (`X-Requested-With`), sharp (already a dependency, used for the report charts), and the existing CSP of the report page (it already allows `img-src data:`, so no policy change was needed).
+
+**What was found:** the agency name, contact, tagline and colour were never stored on the pod. They live in the person's browser (localStorage) and travel in the download link. A picture cannot travel in a link, so the logo is the first branding item kept on the pod, per person, in the same data directory as the audits. No database or table was added.
+
+**New functionality:**
+- **`free-audit/src/logo.mjs`:** `processLogo` treats the upload as untrusted. The real type comes from the first bytes (PNG, JPEG or WebP only; SVG and GIF are refused by name of the format, not the file name or Content-Type). Refused: over 300 KB, under 16 or over 4000 pixels a side, animated, a PNG not ending at its end chunk, a JPEG not ending at its end marker, a WebP whose size field does not match the file (a polyglot with something attached), and any file with markup or script text (`<svg`, `<script`, `<html`, `javascript:`, `<?php`) anywhere in it. What is kept is a fresh PNG (or JPEG when the original had no transparency) that sharp re-encodes from the pixels at most 600 by 240, with the orientation applied and every metadata block (EXIF, profile, text) dropped. A kept file is at most 200 KB.
+- **Routes** (owner only, same session as everything else): `PUT /_gate/free-audit/api/agency/logo` (raw bytes, `Content-Type: application/octet-stream`, the `X-Requested-With: smartreports` header, so another site's form cannot save one), `GET` (the saved copy; `?info=1` answers `{ has }`), `DELETE`. Refusals answer 413, 415 or 400 with a sentence a person can read, and a refused upload never replaces the saved logo.
+- **Storage:** one file per person in the audits directory (`agency-<owner>-<w>x<h>.png|jpg`, owner id is a hash of the signed-in id, mode 600), or in memory when there is no directory. One logo per person, replaced by a new one, removed by the person. It is not tied to one audit, so deleting an audit does not delete it.
+- **On the covers:** every one of the six reports and the combined package, in all four formats. Web page: a `data:` image with escaped alt text. Word: an image above the cover title. PowerPoint: an image at the top left of the cover slide. Excel: the cover sheet of the package, and the top of the sheet for a single report. With no logo nothing changes.
+- **UI:** "Choose agency logo" (a filled lime button), a preview, a Remove button and a status line, in the Reports and downloads card. The text there now says what stays in the browser and what is kept on the service.
+
+**APIs and libraries:** none new. No credentials.
+
+**Changed files:** new `free-audit/src/logo.mjs`, `free-audit/test/agency-logo.test.mjs`; `free-audit/src/{routes}.mjs`, `free-audit/src/reports/{model,html,docx,pptx,xlsx}.mjs`, `free-audit/src/ui/{app.js,app.css}`, the brand README, the studio guide, the deployment guide, the feature page.
+
+**Known limitations:**
+- Only PNG, JPEG and WebP. A logo that exists only as SVG must be exported as a picture first; this is deliberate.
+- One logo per person (no per-client logos), kept on the pod until removed. It is not deleted with an audit, and there is no age limit on it.
+- The kept copy is at most 600 by 240 pixels, so it will look soft if blown up on a large print.
+- On a pod with no data directory the logo is held in memory and is lost when the pod restarts.
+- Ran only on fixtures; Word and PowerPoint were opened in LibreOffice, not in Microsoft Office or Keynote. Docker, Beam, the Netlify proxy and a real sign-in are untested.
+

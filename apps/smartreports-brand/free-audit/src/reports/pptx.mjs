@@ -1,5 +1,6 @@
 // The reports as a PowerPoint deck: a cover, then for each report a title slide and slides for its sections. Long lists and tables are split over several
 // slides so nothing runs off the page. Dark slides with the lime accent (the SmartVideo look); charts are drawn as pictures from the same SVG as the other formats.
+import { fitLogo } from '../logo.mjs';
 import PptxGenJS from 'pptxgenjs';
 import sharp from 'sharp';
 import { chartSvg } from './charts.mjs';
@@ -109,6 +110,7 @@ export async function reportsPptx(model, which, images = {}) {
   txt(s, which === 'all' ? m.business : list[0].title, { x: 0.6, y: 1.7, w: 8.6, h: 1.4, fontSize: 42, bold: true, fit: 'shrink', valign: 'top' });
   txt(s, `${which === 'all' ? '' : `${m.business}  ·  `}${m.url}  ·  ${m.date}`, { x: 0.6, y: 3.25, w: 8.6, h: 0.4, fontSize: 14, color: BRAND.muted });
   s.addImage({ data: `image/png;base64,${(await png(chartSvg({ kind: 'gauge', data: { value: m.score, grade: m.grade } }, 'dark', null))).toString('base64')}`, x: 9.7, y: 1.5, w: 3, h: 3 });
+  if (m.logo) { const f = fitLogo(m.logo, 2.6, 0.75); s.addImage({ data: `${m.logo.type};base64,${m.logo.buf.toString('base64')}`, x: 0.6 + 0, y: 0.35, w: f.w, h: f.h, altText: `${ag.name || 'Agency'} logo` }); }
   if (m.provisionalNote) txt(s, m.provisionalNote, { x: 9.2, y: 4.7, w: 3.8, h: 0.9, fontSize: 12, align: 'center', color: BRAND.ok, valign: 'top', fit: 'shrink' });
   if (ag.name || ag.contact) txt(s, [{ text: 'PREPARED BY\n', options: { fontSize: 11, color: BRAND.muted, bold: true } }, ...(ag.name ? [{ text: `${ag.name}\n`, options: { fontSize: 20, bold: true } }] : []), ...(ag.tagline ? [{ text: `${ag.tagline}\n`, options: { fontSize: 13, color: BRAND.muted } }] : []), ...(ag.contact ? [{ text: ag.contact, options: { fontSize: 13, color: BRAND.muted } }] : [])], { x: 0.6, y: 4.5, w: 8, h: 1.6, valign: 'top' });
   footer(s, 'Verified = seen on the public site. Recommendation = a suggestion. Hypothetical = an illustration from numbers a person typed. Nothing here is a guarantee.');

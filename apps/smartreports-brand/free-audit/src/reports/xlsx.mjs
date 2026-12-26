@@ -1,5 +1,6 @@
 // The reports as an Excel workbook: a cover sheet, then one sheet per report with every section's tables and lists as cells, and its sources at the end. Text from the
 // audited site is written as a plain string (never a formula). Charts are not drawn in Excel; the numbers behind each one are written as a table instead.
+import { fitLogo } from '../logo.mjs';
 import ExcelJS from 'exceljs';
 import { KIND_LABEL } from './model.mjs';
 
@@ -9,8 +10,9 @@ const refText = (r) => (r && r.length ? r.map((n) => `[${n}]`).join('') : '');
 const kindText = (k) => (k && KIND_LABEL[k] && k !== 'note' ? KIND_LABEL[k] : '');
 const str = (v) => String(v == null ? '' : v);
 
-function write(ws, rep, accent) {
+function write(ws, rep, accent, wb = null, logo = null) {
   ws.columns = [{ width: 34 }, { width: 62 }, { width: 22 }, { width: 18 }, { width: 18 }, { width: 18 }, { width: 18 }];
+  if (wb && logo) { const f = fitLogo(logo, 200, 70); ws.addImage(wb.addImage({ buffer: logo.buf, extension: logo.ext }), { tl: { col: 2, row: 0 }, ext: { width: Math.round(f.w), height: Math.round(f.h) }, editAs: 'oneCell' }); }
   const title = ws.addRow([rep.title]); title.font = { bold: true, size: 16 }; ws.addRow([rep.subtitle]).font = { color: { argb: 'FF52525B' } };
   ws.addRow([]);
   const bold = (r) => { r.font = { bold: true }; };
@@ -46,12 +48,13 @@ export async function reportsXlsx(model, which) {
   wb.creator = ag.name || 'SmartReports'; wb.created = new Date(`${m.date}T00:00:00Z`);
   if (which === 'all') {
     const ws = wb.addWorksheet('Cover'); ws.columns = [{ width: 30 }, { width: 80 }];
+    if (m.logo) { const f = fitLogo(m.logo, 220, 80); ws.addImage(wb.addImage({ buffer: m.logo.buf, extension: m.logo.ext }), { tl: { col: 0, row: 0 }, ext: { width: Math.round(f.w), height: Math.round(f.h) }, editAs: 'oneCell' }); for (let i = 0; i < 5; i++) ws.addRow([]); }
     ws.addRow(['Marketing and website audit package']).font = { bold: true, size: 18 };
     [['Business', m.business], ['Website', m.url], ['Date', m.date], ['Overall score', m.score === null ? 'not scored' : `${m.score}/100 (grade ${m.grade}${m.partial ? ', provisional' : ''})`], ...(m.provisionalNote ? [['Note', m.provisionalNote]] : []), ...(ag.name ? [['Prepared by', ag.name]] : []), ...(ag.contact ? [['Contact', ag.contact]] : [])].forEach((r) => { const x = ws.addRow(r); x.getCell(1).font = { bold: true }; x.getCell(2).alignment = { wrapText: true }; });
     ws.addRow([]); ws.addRow(['Reports in this workbook']).font = { bold: true };
     list.forEach((r) => ws.addRow([r.title, r.subtitle]));
     ws.addRow([]); ws.addRow(['Verified = seen on the public website. Recommendation = a suggestion. Hypothetical = an illustration from numbers a person typed. Nothing here is a guarantee.']).font = { italic: true, color: { argb: 'FF71717A' } };
   }
-  for (const rep of list) write(wb.addWorksheet(`${rep.number}. ${rep.short}`.replace(SHEET_BAD, ' ').slice(0, 31)), rep, accent);
+  for (const rep of list) write(wb.addWorksheet(`${rep.number}. ${rep.short}`.replace(SHEET_BAD, ' ').slice(0, 31)), rep, accent, wb, which === 'all' ? null : m.logo);
   return Buffer.from(await wb.xlsx.writeBuffer());
 }

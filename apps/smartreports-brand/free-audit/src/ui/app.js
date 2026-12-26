@@ -499,6 +499,30 @@
       tagline: h('input', { type: 'text', maxlength: '100', placeholder: 'A short line under your name (optional)', value: saved.tagline || '' }),
       accent: h('input', { type: 'color', value: /^#[0-9a-f]{6}$/i.test(saved.accent || '') ? saved.accent : '#d9ff00', 'aria-label': 'Accent colour' }),
     };
+    // The agency logo is kept on the service for this person only (a picture is too big for a link), checked and re-encoded there. The reports pick it up by themselves.
+    var LOGO = API.replace(/\/jobs$/, '') + '/agency/logo';
+    var logoNote = h('p', { class: 'muted small', role: 'status' });
+    var logoImg = h('img', { class: 'logo-prev', alt: 'Your agency logo', hidden: 'hidden' });
+    var logoPick = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', 'aria-label': 'Choose your agency logo', class: 'visually-hidden', id: 'logo-file' });
+    var logoRemove = h('button', { type: 'button', class: 'btn ghost', hidden: 'hidden' }, 'Remove logo');
+    function showLogo(on) { if (on) { logoImg.setAttribute('src', LOGO + '?t=' + Date.now()); logoImg.removeAttribute('hidden'); logoRemove.removeAttribute('hidden'); } else { logoImg.setAttribute('hidden', 'hidden'); logoImg.removeAttribute('src'); logoRemove.setAttribute('hidden', 'hidden'); } }
+    fetch(LOGO + '?info=1', { headers: { Accept: 'application/json' }, credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : { has: false }; }).then(function (b) { showLogo(Boolean(b && b.has)); }).catch(function () { showLogo(false); });
+    logoPick.addEventListener('change', function () {
+      var f = logoPick.files && logoPick.files[0];
+      if (!f) return;
+      if (f.size > 300 * 1024) { logoNote.textContent = 'That file is too large. Use a logo under 300 KB.'; logoPick.value = ''; return; }
+      logoNote.textContent = 'Checking the picture…';
+      fetch(LOGO, { method: 'PUT', headers: { 'X-Requested-With': 'smartreports', 'Content-Type': 'application/octet-stream', Accept: 'application/json' }, credentials: 'same-origin', body: f })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { ok: r.ok, b: b }; }); })
+        .then(function (x) { if (x.ok) { showLogo(true); logoNote.textContent = 'Logo saved. It appears on the cover of every report you download.'; } else logoNote.textContent = (x.b && x.b.message) || 'That picture could not be used.'; })
+        .catch(function () { logoNote.textContent = 'The logo could not be saved. Try again.'; })
+        .then(function () { logoPick.value = ''; });
+    });
+    logoRemove.addEventListener('click', function () {
+      fetch(LOGO, { method: 'DELETE', headers: { 'X-Requested-With': 'smartreports', Accept: 'application/json' }, credentials: 'same-origin' })
+        .then(function (r) { if (r.ok) { showLogo(false); logoNote.textContent = 'Logo removed.'; } else logoNote.textContent = 'The logo could not be removed. Try again.'; })
+        .catch(function () { logoNote.textContent = 'The logo could not be removed. Try again.'; });
+    });
     var links = [];
     function qs(view) {
       var q = [];
@@ -525,7 +549,9 @@
       h('div', { class: 'brand-grid' },
         h('label', { class: 'roi-f' }, h('span', { class: 'muted' }, 'Agency name on the cover'), fields.agency), h('label', { class: 'roi-f' }, h('span', { class: 'muted' }, 'Contact line'), fields.contact),
         h('label', { class: 'roi-f' }, h('span', { class: 'muted' }, 'Tagline'), fields.tagline), h('label', { class: 'roi-f' }, h('span', { class: 'muted' }, 'Accent colour'), fields.accent)),
-      h('p', { class: 'muted small' }, 'Your branding stays in this browser and goes into the files you download. The business’s own colours are used on the reports when you leave the accent as it is.'),
+      h('div', { class: 'logo-row' }, h('label', { class: 'btn primary', for: 'logo-file' }, 'Choose agency logo'), logoPick, logoImg, logoRemove),
+      logoNote,
+      h('p', { class: 'muted small' }, 'Your name, contact line, tagline and colour stay in this browser and go into the files you download. Your logo (PNG, JPEG or WebP, 300 KB at most) is kept on this service for your account only, as a re-encoded copy, until you remove it. The business’s own colours are used on the reports when you leave the accent as it is.'),
       h('div', { class: 'rep-row all' }, h('div', null, h('strong', null, 'Complete package'), h('div', { class: 'muted small' }, 'All six reports in one file')),
         h('div', { class: 'actions' }, link('all', 'html', 'View / PDF', true), link('all', 'docx', 'Word'), link('all', 'pptx', 'PowerPoint'), link('all', 'xlsx', 'Excel'))),
       REPORTS.map(function (x) { return row(x[0], x[1], x[2]); }));

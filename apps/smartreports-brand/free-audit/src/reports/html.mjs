@@ -7,6 +7,9 @@ import { KIND_LABEL, REPORTS } from './model.mjs';
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const PRINT_SCRIPT = "document.getElementById('print').addEventListener('click',function(){window.print()});";
 export const SCRIPT_HASH = `sha256-${createHash('sha256').update(PRINT_SCRIPT).digest('base64')}`;
+/** The agency logo as a small picture on the cover, from bytes this service re-encoded itself. It is a data: address (the page's own policy allows only those), and its words are escaped. */
+const logoHtml = (m) => (m.logo ? `<img class="agency-logo" alt="${esc(`${(m.agency && m.agency.name) || 'Agency'} logo`)}" width="${m.logo.width}" height="${m.logo.height}" src="data:${m.logo.type};base64,${m.logo.buf.toString('base64')}">` : '');
+
 const META_CSP = `default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src '${SCRIPT_HASH}'; base-uri 'none'; form-action 'none'`;
 // As a response header it can also refuse to be framed (a <meta> tag cannot say that).
 export const HTML_CSP = `${META_CSP}; frame-ancestors 'none'`;
@@ -39,7 +42,7 @@ ${rep.sections.map((s) => `<section id="${esc(id(s.id))}"><h3>${esc(s.title)}</h
 
 const CSS = `*{box-sizing:border-box}body{margin:0;background:#f4f4f5;color:#18181b;font:16px/1.55 Inter,Arial,Helvetica,sans-serif}main{max-width:900px;margin:0 auto;padding:24px 16px 64px}
 .cover{background:#fff;border-radius:16px;padding:40px 32px;margin-bottom:24px;border-top:10px solid var(--accent,#d9ff00)}.cover h1{margin:6px 0 4px;font-size:34px;line-height:1.15;overflow-wrap:anywhere}.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#52525b;margin:0;font-weight:700}
-.cover .meta{color:#52525b;margin:4px 0 0;overflow-wrap:anywhere}.cover .by{margin-top:28px;padding-top:16px;border-top:1px solid #e4e4e7}.cover .by strong{display:block;font-size:18px}.cover .gauge{float:right;margin:0 0 8px 16px}
+.cover .meta{color:#52525b;margin:4px 0 0;overflow-wrap:anywhere}.cover .agency-logo{display:block;max-width:240px;max-height:80px;width:auto;height:auto;margin:0 0 18px;object-fit:contain}.cover .by{margin-top:28px;padding-top:16px;border-top:1px solid #e4e4e7}.cover .by strong{display:block;font-size:18px}.cover .gauge{float:right;margin:0 0 8px 16px}
 .toc{background:#fff;border-radius:16px;padding:20px 28px;margin-bottom:24px}.toc ol{margin:8px 0 0;padding-left:22px}.toc a{color:#18181b}
 .report{background:#fff;border-radius:16px;padding:28px 32px;margin-bottom:24px}.rh{border-bottom:1px solid #e4e4e7;margin-bottom:8px}.rh h2{margin:4px 0;font-size:26px;line-height:1.2}.sub{margin:0 0 16px;color:#52525b}
 h3{font-size:18px;margin:28px 0 8px}p{margin:8px 0;overflow-wrap:anywhere}li{margin:5px 0;overflow-wrap:anywhere}ul,ol{padding-left:22px}.note,.callout,.note-p{color:#52525b;font-size:14px}.callout{background:#f4f4f5;border-left:4px solid #a1a1aa;padding:8px 12px;border-radius:4px}
@@ -65,7 +68,7 @@ export function reportsHtml(model, which, images = {}) {
   const cover = `<section class="cover" style="--accent:${esc(accent)}"><div class="gauge">${gauge}</div>
 <p class="eyebrow">${esc(which === 'all' ? 'Marketing and website audit package' : `Report ${list[0].number}`)}</p><h1>${esc(which === 'all' ? m.business : list[0].title)}</h1>
 <p class="meta">${esc(which === 'all' ? '' : `${m.business}  ·  `)}${esc(m.url)}  ·  ${esc(m.date)}</p>${m.provisionalNote ? `<p class="callout">${esc(m.provisionalNote)}</p>` : ''}
-${ag.name || ag.contact ? `<div class="by"><p class="eyebrow">Prepared by</p>${ag.name ? `<strong>${esc(ag.name)}</strong>` : ''}${ag.tagline ? `<span>${esc(ag.tagline)}</span><br>` : ''}${ag.contact ? `<span>${esc(ag.contact)}</span>` : ''}</div>` : ''}</section>`;
+${logoHtml(m)}${ag.name || ag.contact ? `<div class="by"><p class="eyebrow">Prepared by</p>${ag.name ? `<strong>${esc(ag.name)}</strong>` : ''}${ag.tagline ? `<span>${esc(ag.tagline)}</span><br>` : ''}${ag.contact ? `<span>${esc(ag.contact)}</span>` : ''}</div>` : ''}</section>`;
   const toc = which === 'all' ? `<nav class="toc" aria-label="Contents"><p class="eyebrow">In this package</p><ol>${list.map((r) => `<li><a href="#${esc(r.id)}">${esc(r.title)}</a> <span class="note">${esc(r.subtitle)}</span></li>`).join('')}</ol></nav>` : '';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="${esc(META_CSP)}"><meta name="robots" content="noindex"><title>${esc(title)}</title><style>${CSS}</style></head><body>
 <div class="bar"><span>${esc(title)}</span><button id="print" type="button">Print / save as PDF</button></div>
