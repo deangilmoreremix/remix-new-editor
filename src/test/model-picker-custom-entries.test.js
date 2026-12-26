@@ -52,4 +52,12 @@ describe('model picker with custom entries', () => {
     width.mockRestore();
     window.innerWidth = 1024;
   });
+  it('keeps keyboard focus on the tab or provider that was pressed', () => {
+    const p = open();
+    for (const sel of ['[data-category="speech"]', '[data-provider="suno"]']) {
+      p.querySelector(sel).focus();
+      p.querySelector(sel).click();
+      expect(document.activeElement).toBe(p.querySelector(sel));
+    }
+  });
 });

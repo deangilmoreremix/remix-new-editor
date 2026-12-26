@@ -462,6 +462,13 @@ export function mountTemplateModelSelector({
     }, 200);
   }
 
+  // Re-rendering destroys the pressed button; put keyboard focus on its replacement.
+  const rerenderKeepingFocus = (selector) => {
+    const hadFocus = panel.contains(document.activeElement);
+    panel.innerHTML = render();
+    if (hadFocus) panel.querySelector(selector)?.focus({ preventScroll: true });
+  };
+
   // Event delegation
   panel.addEventListener("click", (e) => {
     const categoryBtn = e.target.closest('[data-category]');
@@ -471,7 +478,7 @@ export function mountTemplateModelSelector({
       selectedCategory = categoryBtn.dataset.category;
       if (selectedCategory !== "all") onSelectCategory?.(selectedCategory);
       selectedProvider = "all";
-      panel.innerHTML = render();
+      rerenderKeepingFocus(`[data-category="${selectedCategory}"]`);
       positionPanel();
       requestAnimationFrame(() => {
         const active = panel.querySelector('[aria-pressed="true"]');
@@ -485,7 +492,7 @@ export function mountTemplateModelSelector({
     const providerBtn = e.target.closest('[data-provider]');
     if (providerBtn) {
       selectedProvider = providerBtn.dataset.provider;
-      panel.innerHTML = render();
+      rerenderKeepingFocus(`[data-provider="${selectedProvider}"]`);
       positionPanel();
       requestAnimationFrame(() => {
         const active = panel.querySelector('[aria-pressed="true"]');
