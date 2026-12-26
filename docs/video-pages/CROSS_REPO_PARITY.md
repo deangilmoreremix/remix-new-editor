@@ -235,7 +235,7 @@ Ported in this slice (each with unit tests, a Chromium stand-in spec, an askKb e
 | Rows | What | Main files | Spec |
 |---|---|---|---|
 | VP-106, 107, 108, 109, 114 | "Search and sharing" panel: search title, description, share title/description/picture, public or unlisted, branded 1200 x 630 share card and branded QR (downloads made in the browser) | `src/components/landingPages/publishPanel.js`, `src/lib/landingPages/enhance/shareAssets.js`, `netlify/edge-functions/page-meta.js` (`previewFacts`) | `tp13-publish-share.spec.js` |
-| VP-042, 043, 044, 132, 134 | "Check this page": must-fix and advice list, accessibility and layout audit, broken-asset probe, picture optimiser, speed measure | `src/components/landingPages/qualityPanel.js` | `tp14-quality-check.spec.js` |
+| VP-044, 132, 134 (VP-042, 043 present, not browser-asserted per check) | "Check this page": must-fix and advice list, accessibility and layout audit, broken-asset probe, picture optimiser, speed measure | `src/components/landingPages/qualityPanel.js` | `tp14-quality-check.spec.js` |
 | VP-040, 054 | Section visibility: device, personal link, personal value, date window | `editor/visibility.jsx`, `editor/visibilityRules.js`, `editor/showWhenBounds.js`, `enhance/ruleConstants.js`, `pages/VideoPage.jsx` | `tp15-visibility.spec.js` |
 | VP-090 | After-send rules on lead forms | `enhance/sales.js`, `editor/formOptions.jsx`, `editor/components.jsx` | `tp16-after-rules.spec.js` |
 
