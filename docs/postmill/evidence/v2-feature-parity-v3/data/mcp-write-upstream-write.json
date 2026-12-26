@@ -1,0 +1,88 @@
+{
+ "label": "upstream-write",
+ "campaignCreate": {
+  "http": 200,
+  "isError": false,
+  "shape": {
+   "id": "string",
+   "name": "string"
+  }
+ },
+ "schedule_bluesky_now": {
+  "http": 200,
+  "isError": false,
+  "shape": {
+   "output": [
+    "[]",
+    {
+     "integration": "string",
+     "postId": "string"
+    }
+   ]
+  }
+ },
+ "schedule_bluesky_schedule": {
+  "http": 200,
+  "isError": false,
+  "shape": {
+   "output": [
+    "[]",
+    {
+     "integration": "string",
+     "postId": "string"
+    }
+   ]
+  }
+ },
+ "schedule_bluesky_draft": {
+  "http": 200,
+  "isError": false,
+  "shape": {
+   "output": [
+    "[]",
+    {
+     "integration": "string",
+     "postId": "string"
+    }
+   ]
+  }
+ },
+ "schedule_x_schedule": {
+  "http": 200,
+  "isError": true,
+  "shape": "<text Tool output validation failed for schedulePostTool. The tool returned invalid output:\n- output: Invalid input\n\nReturned output: {\n  \"errors\": \"Parity X: who_can>"
+ },
+ "postRowsAfterSchedule": "DRAFT||int-bluesky|mcp-write-probe draft bsky\nQUEUE||int-bluesky|mcp-write-probe now bsky\nQUEUE||int-bluesky|mcp-write-probe sched bsky",
+ "listPosts": {
+  "http": 200,
+  "isError": false,
+  "shape": {
+   "posts": [
+    "[]",
+    {
+     "campaignId": "null",
+     "contentPreview": "string",
+     "group": "string",
+     "id": "string",
+     "integration": {
+      "id": "string",
+      "name": "string",
+      "providerIdentifier": "string"
+     },
+     "publishDate": "string",
+     "state": "string"
+    }
+   ]
+  },
+  "count": 5
+ },
+ "deletePost": {
+  "http": 200,
+  "isError": false,
+  "shape": {
+   "group": "string",
+   "success": "boolean"
+  }
+ },
+ "postRowsAfterDelete": "QUEUE||int-bluesky|mcp-write-probe now bsky\nQUEUE||int-bluesky|mcp-write-probe sched bsky"
+}

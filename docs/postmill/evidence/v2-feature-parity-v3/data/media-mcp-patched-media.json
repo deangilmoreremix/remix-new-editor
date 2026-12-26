@@ -1,0 +1,2034 @@
+{
+ "url": "/media-mcp",
+ "initialize": {
+  "status": 200,
+  "json": {
+   "result": {
+    "protocolVersion": "2025-03-26",
+    "capabilities": {
+     "tools": {}
+    },
+    "serverInfo": {
+     "name": "media-pipeline-mcp",
+     "version": "0.4.0"
+    }
+   },
+   "jsonrpc": "2.0",
+   "id": 1
+  }
+ },
+ "toolsListStatus": 200,
+ "tools": [
+  {
+   "name": "image.generate",
+   "description": "Generate an image from a text prompt",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "prompt": {
+      "type": "string",
+      "description": "Text description of the image"
+     },
+     "negative_prompt": {
+      "type": "string",
+      "description": "What to exclude from the image"
+     },
+     "dimensions": {
+      "type": "string",
+      "description": "Output dimensions (e.g., \"1024x1024\")"
+     },
+     "aspect_ratio": {
+      "type": "string",
+      "description": "Aspect ratio (e.g., \"1:1\", \"16:9\")"
+     },
+     "style_preset": {
+      "type": "string",
+      "description": "Style preset to apply"
+     },
+     "seed": {
+      "type": "number",
+      "description": "Random seed for reproducibility"
+     },
+     "num_outputs": {
+      "type": "number",
+      "description": "Number of images (1-10)",
+      "default": 1
+     },
+     "model": {
+      "type": "string",
+      "description": "Model to use (overrides default)"
+     }
+    },
+    "required": [
+     "prompt"
+    ]
+   }
+  },
+  {
+   "name": "image.generate.batch",
+   "description": "Generate multiple images from prompt variations",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "prompts": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Array of prompts"
+     },
+     "negative_prompt": {
+      "type": "string",
+      "description": "What to exclude from all images"
+     },
+     "dimensions": {
+      "type": "string",
+      "description": "Output dimensions"
+     },
+     "aspect_ratio": {
+      "type": "string",
+      "description": "Aspect ratio"
+     },
+     "style_preset": {
+      "type": "string",
+      "description": "Style preset"
+     },
+     "num_variations": {
+      "type": "number",
+      "description": "Variations per prompt (1-5)",
+      "default": 1
+     }
+    },
+    "required": [
+     "prompts"
+    ]
+   }
+  },
+  {
+   "name": "image.upscale",
+   "description": "Upscale an image to higher resolution",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifact_id": {
+      "type": "string",
+      "description": "ID of the image to upscale"
+     },
+     "scale": {
+      "type": "string",
+      "description": "Scale factor (e.g., \"2x\", \"4x\")",
+      "enum": [
+       "2x",
+       "4x",
+       "8x"
+      ]
+     },
+     "model": {
+      "type": "string",
+      "description": "Upscale model preference"
+     }
+    },
+    "required": [
+     "artifact_id",
+     "scale"
+    ]
+   }
+  },
+  {
+   "name": "image.remove_background",
+   "description": "Remove background from an image",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifact_id": {
+      "type": "string",
+      "description": "ID of the image"
+     },
+     "output_format": {
+      "type": "string",
+      "description": "Output format",
+      "enum": [
+       "png",
+       "webp"
+      ]
+     }
+    },
+    "required": [
+     "artifact_id"
+    ]
+   }
+  },
+  {
+   "name": "image.inpaint",
+   "description": "Inpaint or edit parts of an image",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifact_id": {
+      "type": "string",
+      "description": "ID of the image"
+     },
+     "mask_artifact_id": {
+      "type": "string",
+      "description": "ID of the mask image"
+     },
+     "prompt": {
+      "type": "string",
+      "description": "Description of what to inpaint"
+     },
+     "negative_prompt": {
+      "type": "string",
+      "description": "What to exclude"
+     }
+    },
+    "required": [
+     "artifact_id",
+     "prompt"
+    ]
+   }
+  },
+  {
+   "name": "image.describe",
+   "description": "Generate a text description of an image",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifact_id": {
+      "type": "string",
+      "description": "ID of the image"
+     },
+     "detail_level": {
+      "type": "string",
+      "description": "Level of detail",
+      "enum": [
+       "brief",
+       "detailed",
+       "structured"
+      ]
+     }
+    },
+    "required": [
+     "artifact_id"
+    ]
+   }
+  },
+  {
+   "name": "image.resize",
+   "description": "Resize an image to new dimensions",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifact_id": {
+      "type": "string",
+      "description": "ID of the image"
+     },
+     "dimensions": {
+      "type": "string",
+      "description": "Target dimensions (e.g., \"800x600\")"
+     },
+     "fit": {
+      "type": "string",
+      "description": "Fit mode",
+      "enum": [
+       "cover",
+       "contain",
+       "fill"
+      ],
+      "default": "cover"
+     }
+    },
+    "required": [
+     "artifact_id",
+     "dimensions"
+    ]
+   }
+  },
+  {
+   "name": "image.crop",
+   "description": "Crop an image to a specific region",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifact_id": {
+      "type": "string",
+      "description": "ID of the image"
+     },
+     "x": {
+      "type": "number",
+      "description": "X coordinate"
+     },
+     "y": {
+      "type": "number",
+      "description": "Y coordinate"
+     },
+     "width": {
+      "type": "number",
+      "description": "Crop width"
+     },
+     "height": {
+      "type": "number",
+      "description": "Crop height"
+     }
+    },
+    "required": [
+     "artifact_id",
+     "x",
+     "y",
+     "width",
+     "height"
+    ]
+   }
+  },
+  {
+   "name": "image.composite",
+   "description": "Composite overlay one image onto another",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "base_artifact_id": {
+      "type": "string",
+      "description": "ID of the base image"
+     },
+     "overlay_artifact_id": {
+      "type": "string",
+      "description": "ID of the overlay image"
+     },
+     "position": {
+      "type": "string",
+      "description": "Position (e.g., \"center\", \"top-left\")"
+     },
+     "opacity": {
+      "type": "number",
+      "description": "Opacity (0-1)",
+      "default": 1
+     },
+     "blend_mode": {
+      "type": "string",
+      "description": "Blend mode",
+      "default": "normal"
+     }
+    },
+    "required": [
+     "base_artifact_id",
+     "overlay_artifact_id"
+    ]
+   }
+  },
+  {
+   "name": "image.image_to_image",
+   "description": "Transform an existing image based on a text prompt",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifact_id": {
+      "type": "string",
+      "description": "ID of the source image"
+     },
+     "prompt": {
+      "type": "string",
+      "description": "Text description of the transformation"
+     },
+     "negative_prompt": {
+      "type": "string",
+      "description": "What to exclude from the transformation"
+     },
+     "strength": {
+      "type": "number",
+      "description": "Transformation strength (0-1)",
+      "default": 0.5
+     },
+     "dimensions": {
+      "type": "string",
+      "description": "Output dimensions (e.g., \"1024x1024\")"
+     },
+     "seed": {
+      "type": "number",
+      "description": "Random seed for reproducibility"
+     }
+    },
+    "required": [
+     "artifact_id",
+     "prompt"
+    ]
+   }
+  },
+  {
+   "name": "audio.tts",
+   "description": "Convert text to speech",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string",
+      "description": "Text to convert to speech"
+     },
+     "voice": {
+      "type": "string",
+      "description": "Voice to use"
+     },
+     "speed": {
+      "type": "number",
+      "description": "Speech speed (0.5-2.0)",
+      "default": 1
+     },
+     "output_format": {
+      "type": "string",
+      "description": "Output format",
+      "enum": [
+       "mp3",
+       "wav",
+       "opus"
+      ]
+     }
+    },
+    "required": [
+     "text"
+    ]
+   }
+  },
+  {
+   "name": "audio.stt",
+   "description": "Transcribe audio to text",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifact_id": {
+      "type": "string",
+      "description": "ID of the audio file"
+     },
+     "language": {
+      "type": "string",
+      "description": "Language code (optional)"
+     },
+     "diarize": {
+      "type": "boolean",
+      "description": "Enable speaker diarization",
+      "default": false
+     }
+    },
+    "required": [
+     "artifact_id"
+    ]
+   }
+  },
+  {
+   "name": "audio.diarize",
+   "description": "Identify speakers in audio",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifact_id": {
+      "type": "string",
+      "description": "ID of the audio file"
+     },
+     "num_speakers": {
+      "type": "number",
+      "description": "Expected number of speakers"
+     }
+    },
+    "required": [
+     "artifact_id"
+    ]
+   }
+  },
+  {
+   "name": "audio.isolate",
+   "description": "Isolate specific audio stems",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifact_id": {
+      "type": "string",
+      "description": "ID of the audio file"
+     },
+     "target": {
+      "type": "string",
+      "description": "Stem to isolate",
+      "enum": [
+       "vocals",
+       "instruments",
+       "drums",
+       "bass"
+      ]
+     }
+    },
+    "required": [
+     "artifact_id",
+     "target"
+    ]
+   }
+  },
+  {
+   "name": "audio.music",
+   "description": "Generate music from a text prompt",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "prompt": {
+      "type": "string",
+      "description": "Text description of the music to generate"
+     },
+     "duration": {
+      "type": "number",
+      "description": "Duration in seconds",
+      "default": 30
+     },
+     "instrumental": {
+      "type": "boolean",
+      "description": "Generate instrumental only",
+      "default": true
+     },
+     "style": {
+      "type": "string",
+      "description": "Musical style (e.g., pop, rock, classical)"
+     },
+     "tempo": {
+      "type": "number",
+      "description": "BPM tempo"
+     },
+     "format": {
+      "type": "string",
+      "description": "Output format",
+      "enum": [
+       "mp3",
+       "wav",
+       "ogg"
+      ],
+      "default": "mp3"
+     }
+    },
+    "required": [
+     "prompt"
+    ]
+   }
+  },
+  {
+   "name": "audio.sound_effect",
+   "description": "Generate a sound effect from a text prompt",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "prompt": {
+      "type": "string",
+      "description": "Text description of the sound effect"
+     },
+     "duration": {
+      "type": "number",
+      "description": "Duration in seconds",
+      "default": 5
+     },
+     "format": {
+      "type": "string",
+      "description": "Output format",
+      "enum": [
+       "mp3",
+       "wav",
+       "ogg"
+      ],
+      "default": "mp3"
+     }
+    },
+    "required": [
+     "prompt"
+    ]
+   }
+  },
+  {
+   "name": "video.generate",
+   "description": "Generate a video from a text prompt",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "prompt": {
+      "type": "string",
+      "description": "Text description of the video"
+     },
+     "duration": {
+      "type": "number",
+      "description": "Duration in seconds",
+      "default": 5
+     },
+     "aspect_ratio": {
+      "type": "string",
+      "description": "Aspect ratio"
+     },
+     "style": {
+      "type": "string",
+      "description": "Video style"
+     }
+    },
+    "required": [
+     "prompt"
+    ]
+   }
+  },
+  {
+   "name": "video.image_to_video",
+   "description": "Animate an image into a video",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifact_id": {
+      "type": "string",
+      "description": "ID of the source image"
+     },
+     "motion_prompt": {
+      "type": "string",
+      "description": "Description of motion"
+     },
+     "duration": {
+      "type": "number",
+      "description": "Duration in seconds",
+      "default": 5
+     }
+    },
+    "required": [
+     "artifact_id"
+    ]
+   }
+  },
+  {
+   "name": "video.extract_frames",
+   "description": "Extract frames from a video",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifact_id": {
+      "type": "string",
+      "description": "ID of the video"
+     },
+     "interval": {
+      "type": "number",
+      "description": "Extract every Nth frame",
+      "default": 30
+     },
+     "timestamps": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "description": "Specific timestamps in seconds"
+     }
+    },
+    "required": [
+     "artifact_id"
+    ]
+   }
+  },
+  {
+   "name": "video.extract_audio",
+   "description": "Extract audio track from a video",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifact_id": {
+      "type": "string",
+      "description": "ID of the video"
+     },
+     "format": {
+      "type": "string",
+      "description": "Audio format",
+      "enum": [
+       "mp3",
+       "wav",
+       "aac"
+      ],
+      "default": "mp3"
+     }
+    },
+    "required": [
+     "artifact_id"
+    ]
+   }
+  },
+  {
+   "name": "document.ocr",
+   "description": "Extract text from document images",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifact_id": {
+      "type": "string",
+      "description": "ID of the document image or PDF"
+     },
+     "output_format": {
+      "type": "string",
+      "description": "Output format",
+      "enum": [
+       "plain_text",
+       "structured_json",
+       "markdown"
+      ]
+     }
+    },
+    "required": [
+     "artifact_id"
+    ]
+   }
+  },
+  {
+   "name": "document.extract_tables",
+   "description": "Extract tables from documents",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifact_id": {
+      "type": "string",
+      "description": "ID of the document image or PDF"
+     },
+     "output_format": {
+      "type": "string",
+      "description": "Output format",
+      "enum": [
+       "markdown",
+       "json"
+      ]
+     }
+    },
+    "required": [
+     "artifact_id"
+    ]
+   }
+  },
+  {
+   "name": "document.extract_fields",
+   "description": "Extract structured fields from documents",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifact_id": {
+      "type": "string",
+      "description": "ID of the document image or PDF"
+     },
+     "field_schema": {
+      "type": "object",
+      "description": "Schema of fields to extract",
+      "additionalProperties": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "artifact_id",
+     "field_schema"
+    ]
+   }
+  },
+  {
+   "name": "document.summarize",
+   "description": "Summarize document content",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifact_id": {
+      "type": "string",
+      "description": "ID of the document"
+     },
+     "length": {
+      "type": "string",
+      "description": "Summary length",
+      "enum": [
+       "short",
+       "medium",
+       "long",
+       "detailed"
+      ]
+     },
+     "style": {
+      "type": "string",
+      "description": "Summary style",
+      "default": "neutral"
+     }
+    },
+    "required": [
+     "artifact_id"
+    ]
+   }
+  },
+  {
+   "name": "video.subtitle",
+   "description": "Generate subtitles for a video using STT, with optional burn-in",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifactId": {
+      "type": "string",
+      "description": "ID of the video artifact"
+     },
+     "language": {
+      "type": "string",
+      "description": "Language code (e.g., \"en\", \"es\")",
+      "default": "en"
+     },
+     "format": {
+      "type": "string",
+      "description": "Subtitle format",
+      "enum": [
+       "srt",
+       "vtt",
+       "ass"
+      ],
+      "default": "srt"
+     },
+     "sttProvider": {
+      "type": "string",
+      "description": "STT provider override"
+     },
+     "sttModel": {
+      "type": "string",
+      "description": "STT model override"
+     },
+     "burnIn": {
+      "type": "object",
+      "description": "Burn subtitles into video",
+      "properties": {
+       "font": {
+        "type": "string",
+        "description": "Font name"
+       },
+       "fontSize": {
+        "type": "number",
+        "description": "Font size"
+       },
+       "fontColor": {
+        "type": "string",
+        "description": "Font color (hex)"
+       },
+       "position": {
+        "type": "string",
+        "enum": [
+         "top",
+         "middle",
+         "bottom"
+        ],
+        "default": "bottom"
+       }
+      }
+     },
+     "diarize": {
+      "type": "boolean",
+      "description": "Enable speaker diarization",
+      "default": false
+     },
+     "translateTo": {
+      "type": "string",
+      "description": "Target language for translation"
+     }
+    },
+    "required": [
+     "artifactId"
+    ]
+   }
+  },
+  {
+   "name": "pipeline.resume",
+   "description": "Resume a gated or failed pipeline by run ID",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "runId": {
+      "type": "string",
+      "description": "Run ID of the pipeline to resume"
+     },
+     "fromStepId": {
+      "type": "string",
+      "description": "Optional step ID to resume from"
+     }
+    },
+    "required": [
+     "runId"
+    ]
+   }
+  },
+  {
+   "name": "pipeline.cancel",
+   "description": "Cancel a running pipeline",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "runId": {
+      "type": "string",
+      "description": "Run ID of the pipeline to cancel"
+     },
+     "reason": {
+      "type": "string",
+      "description": "Optional reason for cancellation"
+     }
+    },
+    "required": [
+     "runId"
+    ]
+   }
+  },
+  {
+   "name": "pipeline.status",
+   "description": "Check the status of a pipeline run",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "runId": {
+      "type": "string",
+      "description": "Run ID of the pipeline"
+     }
+    },
+    "required": [
+     "runId"
+    ]
+   }
+  },
+  {
+   "name": "pipeline.subscribe",
+   "description": "Subscribe to pipeline events via webhook",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "runId": {
+      "type": "string",
+      "description": "Run ID of the pipeline"
+     },
+     "webhookUrl": {
+      "type": "string",
+      "description": "Webhook callback URL"
+     },
+     "events": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Event types to subscribe to (e.g., [\"step:complete\", \"pipeline:complete\"])"
+     },
+     "headers": {
+      "type": "object",
+      "description": "Custom headers to include in webhook requests",
+      "additionalProperties": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "runId",
+     "webhookUrl"
+    ]
+   }
+  },
+  {
+   "name": "pipeline.estimate",
+   "description": "Estimate the cost and duration of a pipeline definition",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "pipeline": {
+      "type": "object",
+      "description": "Pipeline definition to estimate",
+      "properties": {
+       "id": {
+        "type": "string",
+        "description": "Pipeline ID"
+       },
+       "steps": {
+        "type": "array",
+        "description": "Pipeline steps"
+       }
+      },
+      "required": [
+       "id",
+       "steps"
+      ]
+     }
+    },
+    "required": [
+     "pipeline"
+    ]
+   }
+  },
+  {
+   "name": "quality_gate.evaluate",
+   "description": "Evaluate an artifact against a quality gate configuration",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifact_id": {
+      "type": "string",
+      "description": "ID of the artifact to evaluate"
+     },
+     "gate": {
+      "type": "object",
+      "description": "Quality gate configuration",
+      "properties": {
+       "type": {
+        "type": "string",
+        "description": "Gate type",
+        "enum": [
+         "threshold",
+         "dimension-check",
+         "llm-judge",
+         "custom"
+        ]
+       },
+       "config": {
+        "type": "object",
+        "description": "Gate-specific configuration"
+       },
+       "action": {
+        "type": "string",
+        "description": "Action on failure",
+        "enum": [
+         "fail",
+         "retry",
+         "warn"
+        ],
+        "default": "fail"
+       }
+      },
+      "required": [
+       "type",
+       "config"
+      ]
+     }
+    },
+    "required": [
+     "artifact_id",
+     "gate"
+    ]
+   }
+  },
+  {
+   "name": "media.pipeline.batch",
+   "description": "Execute a batch of pipeline runs from a CSV, JSONL, or inline data source",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "pipeline": {
+      "type": "object",
+      "description": "Pipeline definition with {{row.field}} variable interpolation"
+     },
+     "source": {
+      "type": "object",
+      "description": "Data source: { type: \"csv\"|\"jsonl\"|\"inline\", rows?, columnMap?, uri? }"
+     },
+     "concurrency": {
+      "type": "number",
+      "description": "Max concurrent pipeline executions",
+      "default": 1
+     },
+     "onRowFailure": {
+      "type": "string",
+      "enum": [
+       "continue",
+       "stop",
+       "retry-once"
+      ],
+      "default": "continue"
+     },
+     "perRunBudget": {
+      "type": "object",
+      "description": "Per-run budget limits: { maxUsd, onExceed }"
+     },
+     "artifactTags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Tags to apply to artifacts"
+     },
+     "idempotencyKey": {
+      "type": "string",
+      "description": "Optional idempotency key"
+     }
+    },
+    "required": [
+     "pipeline",
+     "source"
+    ]
+   }
+  },
+  {
+   "name": "media.pipeline.batch.status",
+   "description": "Check the status of a batch pipeline execution",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "batchId": {
+      "type": "string",
+      "description": "Batch ID returned from pipeline.batch"
+     }
+    },
+    "required": [
+     "batchId"
+    ]
+   }
+  },
+  {
+   "name": "media.pipeline.batch.retry",
+   "description": "Retry failed rows in a batch",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "batchId": {
+      "type": "string",
+      "description": "Batch ID"
+     },
+     "onlyFailed": {
+      "type": "boolean",
+      "description": "Only retry failed rows",
+      "default": true
+     },
+     "onlyRowIndexes": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "description": "Specific row indexes to retry"
+     }
+    },
+    "required": [
+     "batchId"
+    ]
+   }
+  },
+  {
+   "name": "media.pipeline.batch.cancel",
+   "description": "Cancel a running batch pipeline execution",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "batchId": {
+      "type": "string",
+      "description": "Batch ID"
+     }
+    },
+    "required": [
+     "batchId"
+    ]
+   }
+  },
+  {
+   "name": "audio.transcribeStream",
+   "description": "Transcribe audio in real-time from an inline sample or URL",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "source": {
+      "type": "object",
+      "description": "Audio source configuration",
+      "properties": {
+       "kind": {
+        "type": "string",
+        "description": "Source type",
+        "enum": [
+         "inline",
+         "url",
+         "mic",
+         "inline-sample"
+        ]
+       },
+       "encoding": {
+        "type": "string",
+        "description": "Audio encoding for inline mode",
+        "enum": [
+         "linear16",
+         "opus",
+         "mulaw"
+        ]
+       },
+       "sampleRateHz": {
+        "type": "number",
+        "description": "Sample rate in Hz for inline mode"
+       },
+       "data": {
+        "type": "string",
+        "description": "Base64-encoded audio data (preferred for inline mode)"
+       },
+       "audioData": {
+        "type": "string",
+        "description": "Legacy base64-encoded audio data alias for inline-sample mode"
+       },
+       "url": {
+        "type": "string",
+        "description": "Audio URL (for url mode)"
+       }
+      },
+      "required": [
+       "kind"
+      ]
+     },
+     "language": {
+      "type": "string",
+      "description": "Language code (e.g., \"en-US\")"
+     },
+     "model": {
+      "type": "string",
+      "description": "STT model override"
+     },
+     "provider": {
+      "type": "string",
+      "description": "STT provider",
+      "enum": [
+       "deepgram",
+       "openai",
+       "google"
+      ]
+     },
+     "interim": {
+      "type": "boolean",
+      "description": "Return interim results",
+      "default": false
+     },
+     "diarize": {
+      "type": "boolean",
+      "description": "Enable speaker diarization",
+      "default": false
+     },
+     "endpointingMs": {
+      "type": "number",
+      "description": "Endpointing sensitivity in ms"
+     }
+    },
+    "required": [
+     "source"
+    ]
+   }
+  },
+  {
+   "name": "mesh.generate",
+   "description": "Generate a 3D mesh from a text prompt or image",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "prompt": {
+      "type": "string",
+      "description": "Text description of the 3D model"
+     },
+     "sourceArtifactId": {
+      "type": "string",
+      "description": "Reference image artifact ID"
+     },
+     "format": {
+      "type": "string",
+      "description": "Output format",
+      "enum": [
+       "glb",
+       "fbx",
+       "obj",
+       "usdz",
+       "ply"
+      ],
+      "default": "glb"
+     },
+     "polyBudget": {
+      "type": "number",
+      "description": "Target polygon count"
+     },
+     "topology": {
+      "type": "string",
+      "description": "Mesh topology",
+      "enum": [
+       "quads",
+       "tris"
+      ]
+     },
+     "texture": {
+      "type": "object",
+      "description": "Texture configuration",
+      "properties": {
+       "enabled": {
+        "type": "boolean",
+        "default": true
+       },
+       "pbr": {
+        "type": "boolean",
+        "default": true
+       },
+       "resolution": {
+        "type": "number",
+        "default": 2048
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "media.costs.summary",
+   "description": "Get running cost totals",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "media.pipeline.define",
+   "description": "Validate and preview a pipeline definition without executing it",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "pipeline": {
+      "type": "object",
+      "description": "Pipeline definition with steps and quality gates",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "steps": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "operation": {
+           "type": "string"
+          },
+          "inputs": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           }
+          },
+          "config": {
+           "type": "object"
+          },
+          "qualityGate": {
+           "type": "object"
+          }
+         },
+         "required": [
+          "id",
+          "operation",
+          "inputs"
+         ]
+        }
+       }
+      },
+      "required": [
+       "id",
+       "steps"
+      ]
+     }
+    },
+    "required": [
+     "pipeline"
+    ]
+   }
+  },
+  {
+   "name": "media.pipeline.run",
+   "description": "Execute a pipeline definition and return results",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "pipeline": {
+      "type": "object",
+      "description": "Pipeline definition to execute",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "steps": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "operation": {
+           "type": "string"
+          },
+          "inputs": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           }
+          },
+          "config": {
+           "type": "object"
+          },
+          "qualityGate": {
+           "type": "object"
+          }
+         },
+         "required": [
+          "id",
+          "operation",
+          "inputs"
+         ]
+        }
+       }
+      },
+      "required": [
+       "id",
+       "steps"
+      ]
+     }
+    },
+    "required": [
+     "pipeline"
+    ]
+   }
+  },
+  {
+   "name": "media.pipeline.status",
+   "description": "Check the status of a running or completed pipeline",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "pipeline_id": {
+      "type": "string",
+      "description": "ID of the pipeline"
+     }
+    },
+    "required": [
+     "pipeline_id"
+    ]
+   }
+  },
+  {
+   "name": "media.pipeline.resume",
+   "description": "Resume a gated or failed pipeline by run ID",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "runId": {
+      "type": "string",
+      "description": "Run ID of the pipeline to resume"
+     },
+     "fromStepId": {
+      "type": "string",
+      "description": "Optional step ID to resume from"
+     }
+    },
+    "required": [
+     "runId"
+    ]
+   }
+  },
+  {
+   "name": "media.pipeline.cancel",
+   "description": "Cancel a running pipeline",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "pipeline_id": {
+      "type": "string",
+      "description": "ID of the pipeline to cancel"
+     }
+    },
+    "required": [
+     "pipeline_id"
+    ]
+   }
+  },
+  {
+   "name": "media.pipeline.estimate",
+   "description": "Dry-run cost and duration estimation for a pipeline",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "pipeline": {
+      "type": "object",
+      "description": "Pipeline definition to estimate",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "steps": {
+        "type": "array",
+        "items": {
+         "type": "object"
+        }
+       }
+      },
+      "required": [
+       "id",
+       "steps"
+      ]
+     }
+    },
+    "required": [
+     "pipeline"
+    ]
+   }
+  },
+  {
+   "name": "media.pipeline.subscribe",
+   "description": "Subscribe to pipeline events via webhook",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "pipeline_id": {
+      "type": "string",
+      "description": "ID of the pipeline"
+     },
+     "url": {
+      "type": "string",
+      "description": "Webhook URL to receive events"
+     },
+     "events": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "List of event types to subscribe to"
+     },
+     "secret": {
+      "type": "string",
+      "description": "Optional HMAC secret for signing"
+     }
+    },
+    "required": [
+     "pipeline_id",
+     "url",
+     "events"
+    ]
+   }
+  },
+  {
+   "name": "media.pipeline.templates",
+   "description": "List available pipeline templates",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "media.pipeline.batch",
+   "description": "Execute a batch of pipeline runs from a CSV, JSONL, or inline data source",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "pipeline": {
+      "type": "object",
+      "description": "Pipeline definition with {{row.field}} interpolation"
+     },
+     "source": {
+      "type": "object",
+      "description": "Data source descriptor"
+     },
+     "concurrency": {
+      "type": "number",
+      "description": "Max concurrent executions",
+      "default": 1
+     },
+     "onRowFailure": {
+      "type": "string",
+      "enum": [
+       "continue",
+       "stop",
+       "retry-once"
+      ],
+      "default": "continue"
+     },
+     "perRunBudget": {
+      "type": "object",
+      "description": "Budget limits per run"
+     },
+     "artifactTags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Artifact tags"
+     },
+     "idempotencyKey": {
+      "type": "string",
+      "description": "Idempotency key"
+     }
+    },
+    "required": [
+     "pipeline",
+     "source"
+    ]
+   }
+  },
+  {
+   "name": "media.pipeline.batch.status",
+   "description": "Check the status of a batch pipeline execution",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "batchId": {
+      "type": "string",
+      "description": "Batch ID"
+     }
+    },
+    "required": [
+     "batchId"
+    ]
+   }
+  },
+  {
+   "name": "media.pipeline.batch.retry",
+   "description": "Retry failed rows in a batch",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "batchId": {
+      "type": "string",
+      "description": "Batch ID"
+     },
+     "onlyFailed": {
+      "type": "boolean",
+      "default": true
+     },
+     "onlyRowIndexes": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      }
+     }
+    },
+    "required": [
+     "batchId"
+    ]
+   }
+  },
+  {
+   "name": "media.pipeline.batch.cancel",
+   "description": "Cancel a running batch pipeline execution",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "batchId": {
+      "type": "string",
+      "description": "Batch ID"
+     }
+    },
+    "required": [
+     "batchId"
+    ]
+   }
+  },
+  {
+   "name": "media.artifact.get",
+   "description": "Retrieve an artifact by ID",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifact_id": {
+      "type": "string",
+      "description": "ID of the artifact"
+     }
+    },
+    "required": [
+     "artifact_id"
+    ]
+   }
+  },
+  {
+   "name": "media.artifact.list",
+   "description": "List artifacts with optional prefix filter",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "prefix": {
+      "type": "string",
+      "description": "Optional prefix filter"
+     },
+     "limit": {
+      "type": "number",
+      "description": "Maximum number of results"
+     }
+    }
+   }
+  },
+  {
+   "name": "media.artifact.delete",
+   "description": "Delete an artifact by ID",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifact_id": {
+      "type": "string",
+      "description": "ID of the artifact to delete"
+     }
+    },
+    "required": [
+     "artifact_id"
+    ]
+   }
+  },
+  {
+   "name": "media.providers.list",
+   "description": "List configured providers and their health status",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "media.providers.health",
+   "description": "Check health of a specific provider",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "provider_id": {
+      "type": "string",
+      "description": "ID of the provider"
+     }
+    },
+    "required": [
+     "provider_id"
+    ]
+   }
+  },
+  {
+   "name": "pipeline.execute",
+   "description": "Execute a pipeline definition and return results (spec-canonical alias of media.pipeline.run)",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "pipeline": {
+      "type": "object",
+      "description": "Pipeline definition to execute",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "steps": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "operation": {
+           "type": "string"
+          },
+          "inputs": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           }
+          },
+          "config": {
+           "type": "object"
+          },
+          "qualityGate": {
+           "type": "object"
+          }
+         },
+         "required": [
+          "id",
+          "operation",
+          "inputs"
+         ]
+        }
+       }
+      },
+      "required": [
+       "id",
+       "steps"
+      ]
+     }
+    },
+    "required": [
+     "pipeline"
+    ]
+   }
+  },
+  {
+   "name": "pipeline.status",
+   "description": "Check the status of a running or completed pipeline (spec-canonical alias of media.pipeline.status)",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "pipeline_id": {
+      "type": "string",
+      "description": "ID of the pipeline"
+     }
+    },
+    "required": [
+     "pipeline_id"
+    ]
+   }
+  },
+  {
+   "name": "pipeline.resume",
+   "description": "Resume a gated or failed pipeline by run ID (spec-canonical alias of media.pipeline.resume)",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "runId": {
+      "type": "string",
+      "description": "Run ID of the pipeline to resume"
+     },
+     "fromStepId": {
+      "type": "string",
+      "description": "Optional step ID to resume from"
+     }
+    },
+    "required": [
+     "runId"
+    ]
+   }
+  },
+  {
+   "name": "pipeline.cancel",
+   "description": "Cancel a running pipeline (spec-canonical alias of media.pipeline.cancel)",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "pipeline_id": {
+      "type": "string",
+      "description": "ID of the pipeline to cancel"
+     }
+    },
+    "required": [
+     "pipeline_id"
+    ]
+   }
+  },
+  {
+   "name": "pipeline.estimate",
+   "description": "Dry-run cost and duration estimation for a pipeline (spec-canonical alias of media.pipeline.estimate)",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "pipeline": {
+      "type": "object",
+      "description": "Pipeline definition to estimate",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "steps": {
+        "type": "array",
+        "items": {
+         "type": "object"
+        }
+       }
+      },
+      "required": [
+       "id",
+       "steps"
+      ]
+     }
+    },
+    "required": [
+     "pipeline"
+    ]
+   }
+  },
+  {
+   "name": "pipeline.subscribe",
+   "description": "Subscribe to pipeline events via webhook (spec-canonical alias of media.pipeline.subscribe)",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "pipeline_id": {
+      "type": "string",
+      "description": "ID of the pipeline"
+     },
+     "url": {
+      "type": "string",
+      "description": "Webhook URL to receive events"
+     },
+     "events": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "List of event types to subscribe to"
+     },
+     "secret": {
+      "type": "string",
+      "description": "Optional HMAC secret for signing"
+     }
+    },
+    "required": [
+     "pipeline_id",
+     "url",
+     "events"
+    ]
+   }
+  },
+  {
+   "name": "pipeline.templates",
+   "description": "List available pipeline templates (spec-canonical alias of media.pipeline.templates)",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "pipeline.batch",
+   "description": "Execute a batch of pipeline runs from a CSV, JSONL, or inline data source (spec-canonical alias of media.pipeline.batch)",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "pipeline": {
+      "type": "object",
+      "description": "Pipeline definition with {{row.field}} interpolation"
+     },
+     "source": {
+      "type": "object",
+      "description": "Data source descriptor"
+     },
+     "concurrency": {
+      "type": "number",
+      "description": "Max concurrent executions",
+      "default": 1
+     },
+     "onRowFailure": {
+      "type": "string",
+      "enum": [
+       "continue",
+       "stop",
+       "retry-once"
+      ],
+      "default": "continue"
+     },
+     "perRunBudget": {
+      "type": "object",
+      "description": "Budget limits per run"
+     },
+     "artifactTags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Artifact tags"
+     },
+     "idempotencyKey": {
+      "type": "string",
+      "description": "Idempotency key"
+     }
+    },
+    "required": [
+     "pipeline",
+     "source"
+    ]
+   }
+  },
+  {
+   "name": "pipeline.batch.status",
+   "description": "Check the status of a batch pipeline execution (spec-canonical alias of media.pipeline.batch.status)",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "batchId": {
+      "type": "string",
+      "description": "Batch ID"
+     }
+    },
+    "required": [
+     "batchId"
+    ]
+   }
+  },
+  {
+   "name": "pipeline.batch.retry",
+   "description": "Retry failed rows in a batch (spec-canonical alias of media.pipeline.batch.retry)",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "batchId": {
+      "type": "string",
+      "description": "Batch ID"
+     },
+     "onlyFailed": {
+      "type": "boolean",
+      "default": true
+     },
+     "onlyRowIndexes": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      }
+     }
+    },
+    "required": [
+     "batchId"
+    ]
+   }
+  },
+  {
+   "name": "pipeline.batch.cancel",
+   "description": "Cancel a running batch pipeline execution (spec-canonical alias of media.pipeline.batch.cancel)",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "batchId": {
+      "type": "string",
+      "description": "Batch ID"
+     }
+    },
+    "required": [
+     "batchId"
+    ]
+   }
+  }
+ ],
+ "toolNames": [
+  "audio.diarize",
+  "audio.isolate",
+  "audio.music",
+  "audio.sound_effect",
+  "audio.stt",
+  "audio.transcribeStream",
+  "audio.tts",
+  "document.extract_fields",
+  "document.extract_tables",
+  "document.ocr",
+  "document.summarize",
+  "image.composite",
+  "image.crop",
+  "image.describe",
+  "image.generate",
+  "image.generate.batch",
+  "image.image_to_image",
+  "image.inpaint",
+  "image.remove_background",
+  "image.resize",
+  "image.upscale",
+  "media.artifact.delete",
+  "media.artifact.get",
+  "media.artifact.list",
+  "media.costs.summary",
+  "media.pipeline.batch",
+  "media.pipeline.batch",
+  "media.pipeline.batch.cancel",
+  "media.pipeline.batch.cancel",
+  "media.pipeline.batch.retry",
+  "media.pipeline.batch.retry",
+  "media.pipeline.batch.status",
+  "media.pipeline.batch.status",
+  "media.pipeline.cancel",
+  "media.pipeline.define",
+  "media.pipeline.estimate",
+  "media.pipeline.resume",
+  "media.pipeline.run",
+  "media.pipeline.status",
+  "media.pipeline.subscribe",
+  "media.pipeline.templates",
+  "media.providers.health",
+  "media.providers.list",
+  "mesh.generate",
+  "pipeline.batch",
+  "pipeline.batch.cancel",
+  "pipeline.batch.retry",
+  "pipeline.batch.status",
+  "pipeline.cancel",
+  "pipeline.cancel",
+  "pipeline.estimate",
+  "pipeline.estimate",
+  "pipeline.execute",
+  "pipeline.resume",
+  "pipeline.resume",
+  "pipeline.status",
+  "pipeline.status",
+  "pipeline.subscribe",
+  "pipeline.subscribe",
+  "pipeline.templates",
+  "quality_gate.evaluate",
+  "video.extract_audio",
+  "video.extract_frames",
+  "video.generate",
+  "video.image_to_video",
+  "video.subtitle"
+ ],
+ "noKeyStatus": 401
+}

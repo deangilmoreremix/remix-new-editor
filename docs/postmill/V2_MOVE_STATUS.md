@@ -218,3 +218,13 @@ Patch `services/postmill/patches/0006-smartvideo-seamless-login.patch` (`git mv`
 - **Verified locally (fake servers only):** per-test comparison against the 0001..0023 tree: 0 regressions in 32,197 common tests (33 failing in both, all pre-existing or unbranded-tree brand text), 944 tests added, every replaced assertion explained; built backend driven over HTTP against one local fake for ten providers (428 checks); real Chromium against the built frontend with a SIMULATED host page (30 connect checks, 48 composer/approval checks, 44 locale checks); host suites muapi 242, host-core 59, bridge 251, node --test 89. Evidence and the "Not verified" list: `docs/postmill/evidence/v2-all-native-providers/README.md`.
 - **Not verified:** no live service of any provider was contacted (every enabled provider stays Implemented but unverified); real MiAuth pages, real application-password and API-key issuance, real media limits; Mastodon-family connect was not re-driven in this slice; media upload was driven end to end for Pixelfed only (the other providers' media paths are covered by specs); per-instance credential binding mismatch is covered by specs only.
 - **Tracker:** `PM-PUB-07-all-native-providers` (never `live-provider-verified`).
+
+## Slice PM-03: non-social parity (patches 0025 and 0026)
+
+Done on the dev branch, not deployed. Result in [FEATURE_PARITY_REPORT_V2.md](FEATURE_PARITY_REPORT_V2.md) (section v3) and [PARITY_REQUIREMENTS_V3.md](PARITY_REQUIREMENTS_V3.md): 1162 requirements, 0 GAP, 9 blocked (owner decision O4, no live contact, host-owned items).
+
+- **0025** restores `agent-digest`, `analytics-collection`, `digest-email-daily`, `digest-email-weekly`, `payments-expire-canceled` and `payments-renewal-reminders` with their upstream cron under scale-to-zero (nine crons in the registry, none more often than daily), and turns the two every-minute pollers into events: `comments-collection` (`comments/sweep`, sent when the inbox is opened, 10 minute per-organization throttle) and `comms-matrix-sync` (`comms/matrix.sweep`, sent by the Matrix "Sync now" button). Closed allow-list: 30 ids; the publishing workflows stay blocked.
+- **0026** finishes backend branding (emails, subjects, OpenAPI title and description, chat-app replies) and regenerates `openapi.yml` (now includes the `/smartvideo` and Matrix sync operations).
+- The Postmill terms, privacy and support links stay (O4, needs SmartSocial URLs).
+- Evidence: [evidence/v2-feature-parity-v3/README.md](evidence/v2-feature-parity-v3/README.md) with its "Not verified" list.
+

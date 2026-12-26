@@ -166,11 +166,13 @@ Import paths `@postmill-ai/*`, workspace package names, env vars `POSTMILL_*` an
 
 ## Open items
 
-- O1: backend emails and notification subjects still say Postmill (table C). Needs a decision before an email provider is configured for SmartSocial; the files are shared with patch 0006 (auth) and specs.
-- O2: OpenAPI title "Postmill API".
-- O3: backend storage provider display name "Postmill Storage" (the frontend card label uses the renamed catalog key `postmill_storage`; confirm in a browser when storage settings are next captured).
-- O4: terms, privacy, support address and docs links point at upstream (table D). Owner decision.
-- O5: `watch_tutorial_*` and `billing_postmill_tutorial` point at upstream's tutorial video; rename when SmartSocial has its own.
+Status after PM-03 (patch `0026-smartvideo-backend-brand-and-openapi.patch`; Table C above is the state before it, kept as history):
+
+- O1: **closed** for everything SmartSocial owns: account emails (welcome, duplicate registration, verify address), notification and digest subjects, the webhook test ping, chat-app reply text, the watchlist User-Agent. Specs updated with the new text. Still Postmill on purpose: billing and cancellation copy, the `X-Postmill-Signature` wire header (a receiver contract), Sentry and package names.
+- O2: **closed**: OpenAPI title `SmartSocial API`, description names the product and says it is built on Postmill; `libraries/helpers/src/swagger/load.swagger.spec.ts` asserts it. The shipped `openapi.yml` is regenerated (it carries the three `/smartvideo` operations since 0017, and the Matrix sync operation of 0025).
+- O3: **closed** at the source: the backend storage provider display name is `SmartSocial Storage` (spec updated); the frontend card used the renamed catalog key already, and the Chromium A/B of `/settings/storage` shows `SM` against upstream `PO` (brand only).
+- O4: **open, owner decision**: terms, privacy, support address and docs links point at upstream (Table D, `auth.service.ts` mail footers). SmartSocial URLs and a support address must be supplied; nothing in this repository can invent them.
+- MCP `serverInfo.name` already reads `SmartSocial MCP` (live `initialize`, PM-03 run); the v2 finding that it still said Postmill is closed.
 
 ## Changes by patches 0016 to 0018 (brand-relevant)
 

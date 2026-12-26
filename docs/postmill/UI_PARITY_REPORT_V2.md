@@ -149,3 +149,8 @@ Pages: a sample of 28 key routes and states (dashboard, calendar views, composer
 ## 10. Reproduce
 
 `docs/postmill/evidence/ui-parity-v2/README.md` lists the scripts and the order. Rig and trees live under the scratch `v2parity/` (see its `START.md`); nothing in this report needs a network database or a real credential.
+
+## PM-03 update (patches 0025 and 0026, Chromium re-run on the final tree)
+
+The state matrix was re-run on the final tree (130 route states at 1440x900 and 390x844, plus 63 interaction flows and 13 creative-suite flows, upstream against patched, external requests blocked, fixture user). All 260 route captures rendered in both trees; 194 are identical and the 66 that differ are explained by planning wording, provider gating, the brand letters (`PO` to `SM`), a port in a URL, or a fixture toast race; none is unexplained. With `SMARTVIDEO_SSO=1 SMARTVIDEO_SCALE_TO_ZERO=1` on the patched tree the same route states give 109 identical-and-working, 18 intentionally-different (the SSO sign-in shell replaces the Postmill login, register and forgot pages) and 3 modified-by-patch. New control: Matrix "Sync now" on Settings, Comms (driven; see the evidence README). The interaction flows were not repeated under the deployment env. Details: [FEATURE_PARITY_REPORT_V2.md](FEATURE_PARITY_REPORT_V2.md) section v3.5.
+

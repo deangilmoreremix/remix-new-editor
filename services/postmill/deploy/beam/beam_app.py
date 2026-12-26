@@ -18,8 +18,9 @@ Put the service on an origin we control (a custom domain on Beam, or a proxy in 
 
 Exactly one container: the identity broker keeps its replay guard in memory.
 
-Sleeping: SMARTVIDEO_SCALE_TO_ZERO=1 (set below) turns on carried patch 0005, which stops Postmill's minutely and hourly Inngest jobs and makes media-job
-polling event-driven, so the only scheduled wake-ups left are the daily purges. See docs/postmill/DEPLOYMENT_RUNBOOK.md ("Beam").
+Sleeping: SMARTVIDEO_SCALE_TO_ZERO=1 (set below) turns on carried patches 0005 and 0025: Postmill's minutely and hourly Inngest jobs are not registered (media-job
+polling, the comments refresh and the Matrix poll are event-driven, started by a user action), so the only scheduled wake-ups left are
+upstream's own daily and weekly jobs (purges, analytics, digests, expiry). See docs/postmill/DEPLOYMENT_RUNBOOK.md ("Beam").
 """
 import os
 from urllib.parse import urlparse

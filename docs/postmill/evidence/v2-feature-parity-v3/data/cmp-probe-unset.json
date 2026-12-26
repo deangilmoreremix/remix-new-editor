@@ -1,0 +1,217 @@
+{
+ "routes_up": 727,
+ "routes_pa": 727,
+ "only_up": [],
+ "only_pa": [],
+ "skipped_up": 48,
+ "probed_up": 679,
+ "identical": 659,
+ "status_diffs": [
+  {
+   "route": "DELETE /calendar-share",
+   "status": {
+    "auth": [
+     400,
+     404
+    ]
+   }
+  },
+  {
+   "route": "DELETE /calendar-share/",
+   "status": {
+    "auth": [
+     400,
+     404
+    ]
+   }
+  },
+  {
+   "route": "GET /calendar-share",
+   "status": {
+    "auth": [
+     400,
+     404
+    ]
+   }
+  },
+  {
+   "route": "GET /calendar-share/",
+   "status": {
+    "auth": [
+     400,
+     404
+    ]
+   }
+  },
+  {
+   "route": "GET /public/calendar-share/:token",
+   "status": {
+    "noauth": [
+     400,
+     404
+    ],
+    "auth": [
+     400,
+     404
+    ]
+   }
+  },
+  {
+   "route": "GET /public/v1/social/:integration",
+   "status": {
+    "auth": [
+     404,
+     400
+    ]
+   }
+  },
+  {
+   "route": "GET /smartvideo/publish/preview",
+   "status": {
+    "noauth": [
+     404,
+     401
+    ],
+    "auth": [
+     404,
+     400
+    ]
+   }
+  },
+  {
+   "route": "POST /public/calendar-share/:token/posts/:reference/approve",
+   "status": {
+    "noauth": [
+     400,
+     404
+    ],
+    "auth": [
+     400,
+     404
+    ]
+   }
+  },
+  {
+   "route": "POST /public/calendar-share/:token/posts/:reference/request-changes",
+   "status": {
+    "noauth": [
+     400,
+     404
+    ],
+    "auth": [
+     400,
+     404
+    ]
+   }
+  },
+  {
+   "route": "POST /smartvideo/channels/sync",
+   "status": {
+    "noauth": [
+     404,
+     401
+    ],
+    "auth": [
+     404,
+     400
+    ]
+   }
+  },
+  {
+   "route": "POST /smartvideo/publish/now",
+   "status": {
+    "noauth": [
+     404,
+     401
+    ],
+    "auth": [
+     404,
+     400
+    ]
+   }
+  },
+  {
+   "route": "PUT /calendar-share",
+   "status": {
+    "auth": [
+     400,
+     404
+    ]
+   }
+  },
+  {
+   "route": "PUT /calendar-share/",
+   "status": {
+    "auth": [
+     400,
+     404
+    ]
+   }
+  }
+ ],
+ "shape_diffs": [
+  {
+   "route": "GET /channels/config",
+   "shape": {
+    "auth": [
+     "[\"[]\", {\"capabilities\": {\"altText\": \"boolean\", \"analytics\": \"boolean\", \"carousel\": \"boolean\", \"comments\": \"boolean\", \"deletePost\": \"boolean\", \"firstComment\": \"boolean\", \"linkPreview\": \"boolean\", \"maxMedia\": \"number\", \"poll\": \"boolean\", \"refreshToken\": \"boolean\", \"video\": \"boolean\", \"watchlist\": \"boo",
+     "[\"[]\", {\"capabilities\": {\"altText\": \"boolean\", \"analytics\": \"boolean\", \"carousel\": \"boolean\", \"comments\": \"boolean\", \"deletePost\": \"boolean\", \"firstComment\": \"boolean\", \"linkPreview\": \"boolean\", \"maxMedia\": \"number\", \"poll\": \"boolean\", \"refreshToken\": \"boolean\", \"video\": \"boolean\", \"watchlist\": \"boo"
+    ]
+   }
+  },
+  {
+   "route": "GET /channels/config/",
+   "shape": {
+    "auth": [
+     "[\"[]\", {\"capabilities\": {\"altText\": \"boolean\", \"analytics\": \"boolean\", \"carousel\": \"boolean\", \"comments\": \"boolean\", \"deletePost\": \"boolean\", \"firstComment\": \"boolean\", \"linkPreview\": \"boolean\", \"maxMedia\": \"number\", \"poll\": \"boolean\", \"refreshToken\": \"boolean\", \"video\": \"boolean\", \"watchlist\": \"boo",
+     "[\"[]\", {\"capabilities\": {\"altText\": \"boolean\", \"analytics\": \"boolean\", \"carousel\": \"boolean\", \"comments\": \"boolean\", \"deletePost\": \"boolean\", \"firstComment\": \"boolean\", \"linkPreview\": \"boolean\", \"maxMedia\": \"number\", \"poll\": \"boolean\", \"refreshToken\": \"boolean\", \"video\": \"boolean\", \"watchlist\": \"boo"
+    ]
+   }
+  },
+  {
+   "route": "GET /channels/config/providers",
+   "shape": {
+    "auth": [
+     "[\"[]\", {\"callbackUrl\": \"string\", \"capabilities\": {\"altText\": \"boolean\", \"analytics\": \"boolean\", \"carousel\": \"boolean\", \"comments\": \"boolean\", \"deletePost\": \"boolean\", \"firstComment\": \"boolean\", \"linkPreview\": \"boolean\", \"maxMedia\": \"number\", \"poll\": \"boolean\", \"refreshToken\": \"boolean\", \"video\": \"bo",
+     "[\"[]\", {\"callbackUrl\": \"string\", \"capabilities\": {\"altText\": \"boolean\", \"analytics\": \"boolean\", \"carousel\": \"boolean\", \"comments\": \"boolean\", \"deletePost\": \"boolean\", \"firstComment\": \"boolean\", \"linkPreview\": \"boolean\", \"maxMedia\": \"number\", \"poll\": \"boolean\", \"refreshToken\": \"boolean\", \"video\": \"bo"
+    ]
+   }
+  },
+  {
+   "route": "GET /integrations",
+   "shape": {
+    "auth": [
+     "{\"article\": [\"<empty>\"], \"social\": [\"<empty>\"]}",
+     "{\"article\": [\"<empty>\"], \"social\": [\"[]\", {\"authType\": \"string\", \"editor\": \"string\", \"identifier\": \"string\", \"isChromeExtension\": \"boolean\", \"isExternal\": \"boolean\", \"isWeb3\": \"boolean\", \"name\": \"string\", \"platformConfigured\": \"boolean\", \"providerName\": \"string\", \"smartvideo\": {\"authentication\": \"st"
+    ]
+   }
+  },
+  {
+   "route": "GET /integrations/",
+   "shape": {
+    "auth": [
+     "{\"article\": [\"<empty>\"], \"social\": [\"<empty>\"]}",
+     "{\"article\": [\"<empty>\"], \"social\": [\"[]\", {\"authType\": \"string\", \"editor\": \"string\", \"identifier\": \"string\", \"isChromeExtension\": \"boolean\", \"isExternal\": \"boolean\", \"isWeb3\": \"boolean\", \"name\": \"string\", \"platformConfigured\": \"boolean\", \"providerName\": \"string\", \"smartvideo\": {\"authentication\": \"st"
+    ]
+   }
+  },
+  {
+   "route": "GET /integrations/:identifier/internal-plugs",
+   "shape": {
+    "auth": [
+     "{\"internalPlugs\": [\"[]\", {\"description\": \"string\", \"fields\": [\"<empty>\"], \"identifier\": \"string\", \"methodName\": \"string\", \"pickIntegration\": [\"[]\", \"string\"], \"title\": \"string\"}]}",
+     "{\"internalPlugs\": [\"<empty>\"]}"
+    ]
+   }
+  },
+  {
+   "route": "GET /integrations/list",
+   "shape": {
+    "auth": [
+     "{\"integrations\": [\"[]\", {\"additionalSettings\": \"string\", \"changeNickName\": \"boolean\", \"changeProfilePicture\": \"boolean\", \"commentsRefreshNeeded\": \"boolean\", \"customFields\": [\"[]\", {\"defaultValue\": \"string\", \"key\": \"string\", \"label\": \"string\", \"type\": \"string\", \"validation\": \"string\"}, {\"key\": \"strin",
+     "{\"integrations\": [\"[]\", {\"additionalSettings\": \"string\", \"changeNickName\": \"boolean\", \"changeProfilePicture\": \"boolean\", \"commentsRefreshNeeded\": \"boolean\", \"customFields\": [\"[]\", {\"key\": \"string\", \"label\": \"string\", \"type\": \"string\", \"validation\": \"string\"}], \"disabled\": \"boolean\", \"display\": \"null"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,452 @@
+[
+ {
+  "id": "bluesky",
+  "route": "native",
+  "verdict": "enabled",
+  "auth": "direct",
+  "devApp": false,
+  "image": true,
+  "video": true,
+  "reason": "Fixed host (bsky.social), app password, approved-host fetch without redirects (patch 0009)."
+ },
+ {
+  "id": "telegram",
+  "route": "native",
+  "verdict": "enabled",
+  "auth": "token",
+  "devApp": false,
+  "image": true,
+  "video": true,
+  "reason": "Fixed host (api.telegram.org), customer-owned bot, token scrubbed everywhere, local upload containment (patches 0020, 0021)."
+ },
+ {
+  "id": "mastodon",
+  "route": "native",
+  "verdict": "enabled",
+  "auth": "direct",
+  "devApp": false,
+  "image": true,
+  "video": true,
+  "reason": "Mastodon-API family: instance hostname, automatic app registration on that server (no developer app). Instance address shape, credential scrubbing, response bounds and the approval gate are enforced once in the shared base (patch 0023); proven against a local fake instance only, never live."
+ },
+ {
+  "id": "gotosocial",
+  "route": "native",
+  "verdict": "enabled",
+  "auth": "direct",
+  "devApp": false,
+  "image": true,
+  "video": true,
+  "reason": "Mastodon-API family: instance hostname, automatic app registration on that server (no developer app). Instance address shape, credential scrubbing, response bounds and the approval gate are enforced once in the shared base (patch 0023); proven against a local fake instance only, never live."
+ },
+ {
+  "id": "akkoma",
+  "route": "native",
+  "verdict": "enabled",
+  "auth": "direct",
+  "devApp": false,
+  "image": true,
+  "video": true,
+  "reason": "Mastodon-API family: instance hostname, automatic app registration on that server (no developer app). Instance address shape, credential scrubbing, response bounds and the approval gate are enforced once in the shared base (patch 0023); proven against a local fake instance only, never live."
+ },
+ {
+  "id": "friendica",
+  "route": "native",
+  "verdict": "enabled",
+  "auth": "direct",
+  "devApp": false,
+  "image": true,
+  "video": true,
+  "reason": "Mastodon-API family: instance hostname, automatic app registration on that server (no developer app). Instance address shape, credential scrubbing, response bounds and the approval gate are enforced once in the shared base (patch 0023); proven against a local fake instance only, never live."
+ },
+ {
+  "id": "misskey",
+  "route": "native",
+  "verdict": "enabled",
+  "auth": "direct",
+  "devApp": false,
+  "image": true,
+  "video": true,
+  "reason": "Misskey-API family (Misskey, Sharkey): instance hostname and the instance's own MiAuth permission page (no developer app, no password, no app registration). Instance address shape, token binding to the stored instance, credential scrubbing, response and media bounds and the approval gate are enforced once in the shared base (patch 0024); proven against a local fake server only, never live."
+ },
+ {
+  "id": "sharkey",
+  "route": "native",
+  "verdict": "enabled",
+  "auth": "direct",
+  "devApp": false,
+  "image": true,
+  "video": true,
+  "reason": "Misskey-API family (Misskey, Sharkey): instance hostname and the instance's own MiAuth permission page (no developer app, no password, no app registration). Instance address shape, token binding to the stored instance, credential scrubbing, response and media bounds and the approval gate are enforced once in the shared base (patch 0024); proven against a local fake server only, never live."
+ },
+ {
+  "id": "pixelfed",
+  "route": "native",
+  "verdict": "enabled",
+  "auth": "direct",
+  "devApp": false,
+  "image": true,
+  "video": false,
+  "reason": "Instance URL (public https name, validated like the Mastodon family) plus an access token the customer creates in their own account settings: no developer app, no password. Token bound to the stored instance, scrubbed everywhere, image-only with bounded media, approval gate on every write (patch 0024); proven against a local fake instance only, never live."
+ },
+ {
+  "id": "wordpress",
+  "route": "native",
+  "verdict": "enabled",
+  "auth": "direct",
+  "devApp": false,
+  "image": true,
+  "video": true,
+  "reason": "Site URL (public https name, optional plain sub-directory) plus the customer's own WordPress application password (revocable, never the account password): no developer app. The password is only used on the site it was connected to, scrubbed from every error and log, the featured image is a bounded image download, custom post types cannot change the request path, and the approval gate guards every write (patch 0024); proven against a local fake site only, never live."
+ },
+ {
+  "id": "matrix",
+  "route": "native",
+  "verdict": "enabled",
+  "auth": "direct",
+  "devApp": false,
+  "image": true,
+  "video": true,
+  "reason": "Homeserver URL (public https name, validated like the Mastodon family), the customer's own access token and room id: no developer app, no password. The token has the full rights of its account (Matrix has no narrower token), so the connect steps recommend a dedicated account; it is only used on the stored homeserver and room, scrubbed everywhere, media is bounded, and the approval gate guards every write (patch 0024); proven against a local fake homeserver only, never live."
+ },
+ {
+  "id": "discourse",
+  "route": "native",
+  "verdict": "enabled",
+  "auth": "direct",
+  "devApp": false,
+  "image": true,
+  "video": true,
+  "reason": "Forum URL (public https name, validated like the Mastodon family) plus the customer's own Discourse API key and username: no developer app, no password. The connect steps ask for a single-user key with only the topic and upload scopes; the key is only used on the stored forum, scrubbed everywhere, uploads are bounded, replies are refused, and the approval gate guards every write (patch 0024); proven against a local fake forum only, never live."
+ },
+ {
+  "id": "devto",
+  "route": "native",
+  "verdict": "enabled",
+  "auth": "direct",
+  "devApp": false,
+  "image": false,
+  "video": false,
+  "reason": "Fixed host (dev.to) and the customer's own revocable API key: no developer app, no password. Text only (the cover image is an https link Dev.to fetches itself; nothing is uploaded from here). The key is sent only to dev.to, scrubbed from every error and log, reads are parameter-checked and bounded, comment replies and likes stay off (no upstream write route), and the approval gate guards the one write (patch 0024); proven against a local fake host only, never live."
+ },
+ {
+  "id": "hashnode",
+  "route": "native",
+  "verdict": "enabled",
+  "auth": "direct",
+  "devApp": false,
+  "image": false,
+  "video": false,
+  "reason": "Fixed host (gql.hashnode.com) and the customer's own revocable personal access token: no developer app, no password. Text only (the cover is an https link Hashnode fetches itself; the upstream environment-variable upload path is not used). The token is sent only to Hashnode and scrubbed from every error and log, every value placed in the GraphQL query is shape-checked and escaped, comments and replies are refused, and the approval gate guards the one write (patch 0024); proven against a local fake host only, never live."
+ },
+ {
+  "id": "medium",
+  "route": "native",
+  "verdict": "enabled",
+  "auth": "direct",
+  "devApp": false,
+  "image": false,
+  "video": false,
+  "reason": "Fixed host (api.medium.com) and the customer's own revocable integration token: no developer app, no password. Text only. The token is sent only to Medium and scrubbed from every error and log; ids, tags and links are shape-checked, and the approval gate guards the one write (patch 0024); proven against a local fake host only, never live. Live-phase caveat: Medium has stopped issuing new integration tokens to some accounts, so a customer may be unable to connect at all (the connect steps say so)."
+ },
+ {
+  "id": "line",
+  "route": "native",
+  "verdict": "enabled",
+  "auth": "token",
+  "devApp": false,
+  "image": true,
+  "video": true,
+  "reason": "Fixed host (api.line.me) and the channel access token of a Messaging API channel the customer created (no SmartVideo app, no password). A post is a BROADCAST to every friend of that channel and counts per message on the customer's LINE plan; the connect steps and the approval gate say so. The platform LINE token is never used (refused in the adapter, Add Channel sends a workspace without its own channel token to Settings), media is an https link LINE fetches itself, the token is scrubbed everywhere, the chat-app push API is closed (line_comms_disabled), and the approval gate guards the write (patch 0024); proven against a local fake host only, never live."
+ },
+ {
+  "id": "peertube",
+  "route": "native",
+  "verdict": "unsupported",
+  "auth": "direct",
+  "devApp": false,
+  "image": true,
+  "video": true,
+  "reason": "Reviewed in patch 0024: the only login is the OAuth password grant (peertube/src/v1/social.adapter.ts line 140, grant_type password) and the account password is stored in the channel record and replayed on every publish (lines 40-62, 186). There is no token, app-password or OTP path upstream. Unlock: an upstream connect path that takes a customer-issued access token instead of a password."
+ },
+ {
+  "id": "lemmy",
+  "route": "native",
+  "verdict": "unsupported",
+  "auth": "direct",
+  "devApp": false,
+  "image": true,
+  "video": false,
+  "reason": "Reviewed in patch 0024: login is POST /api/v3/user/login with the account password (lemmy/src/v1/social.adapter.ts lines 195-198), and the password is stored and re-sent on every publish (lines 80, 241-249) with no 2FA field. There is no token path upstream. Unlock: an upstream connect path that stores only a customer-issued JWT and never the password."
+ },
+ {
+  "id": "listmonk",
+  "route": "native",
+  "verdict": "unsupported",
+  "auth": "direct",
+  "devApp": false,
+  "image": false,
+  "video": false,
+  "reason": "Reviewed in patch 0024: authenticates with HTTP Basic admin username and password (listmonk/src/v1/social.adapter.ts lines 169, 211, 239; the form field is a password, line 126), stores them, and a post creates and starts an email campaign to a mailing list, which is not a social post. The URL check also allows http, localhost and IP literals (lines 38, 116). Unlock: an upstream API-user token path (Authorization token header) and a stricter instance check; the campaign send would still need its own approval wording."
+ },
+ {
+  "id": "nostr",
+  "route": "native",
+  "verdict": "unsupported",
+  "auth": "direct",
+  "devApp": false,
+  "image": false,
+  "video": false,
+  "reason": "Reviewed in patch 0024: the connect form takes the raw hex private key (nostr/src/v1/social.adapter.ts lines 57-73), stores it encrypted (line 206) and decrypts it for every publish (lines 243, 276). A Nostr private key is the account identity forever and cannot be revoked. Unlock: an upstream remote-signer path (NIP-46 or NIP-07) so SmartVideo never holds the key."
+ },
+ {
+  "id": "moltbook",
+  "route": "native",
+  "verdict": "unsupported",
+  "auth": "direct",
+  "devApp": false,
+  "image": false,
+  "video": false,
+  "reason": "Reviewed in patch 0024: the credential is an agent API key issued by Moltbook (a bearer key, no password, moltbook/src/v1/social.adapter.ts lines 96-138), but connecting registers a new agent on the customer's behalf and waits for a claim URL (usesStagedConnectCode, lines 30, 76-95) against a service whose API and terms could not be verified from here; a fake server would only prove the shape this adapter assumes. Unlock: verify the service and its terms, then run the staged connect flow in a browser against a fake."
+ },
+ {
+  "id": "odysee",
+  "route": "native",
+  "verdict": "unsupported",
+  "auth": "direct",
+  "devApp": false,
+  "image": true,
+  "video": true,
+  "reason": "Reviewed in patch 0024: publishing goes through the customer's own LBRY daemon JSON-RPC, which reads the media from the daemon's local filesystem and has no authentication (odysee/src/v1/social.adapter.ts lines 17-29, 153, 277); plain http to loopback or LAN addresses is the normal setup (lines 40, 77) and works only if the operator sets SSRF_ALLOWED_PRIVATE_CIDRS, which must stay unset. Unlock: an upstream path to a public https gateway with its own token, not a private-network daemon."
+ },
+ {
+  "id": "skool",
+  "route": "native",
+  "verdict": "unsupported",
+  "auth": "direct",
+  "devApp": false,
+  "image": true,
+  "video": false,
+  "reason": "Reviewed in patch 0024: the credential is the browser session cookies auth_token and client_id captured by an extension (skool/src/v1/social.adapter.ts lines 47-59, 131), stored encrypted (line 139) and sent as a Cookie header on every call (lines 168, 205). A session cookie is neither revocable on its own nor limited in scope. Unlock: an official Skool API token, which upstream does not use."
+ },
+ {
+  "id": "youtube",
+  "route": "muapi",
+  "verdict": "blocked",
+  "auth": "oauth2",
+  "devApp": true,
+  "image": true,
+  "video": true,
+  "reason": "YouTube publishes through MuAPI only (route muapi). The upstream native provider needs a developer application (OAuth client id and secret), so it is never registered."
+ },
+ {
+  "id": "instagram",
+  "route": "muapi",
+  "verdict": "blocked",
+  "auth": "oauth2",
+  "devApp": true,
+  "image": true,
+  "video": true,
+  "reason": "Instagram publishes through MuAPI only (route muapi). The upstream native provider needs a developer application (Meta app id and secret (plus review)), so it is never registered."
+ },
+ {
+  "id": "tiktok",
+  "route": "muapi",
+  "verdict": "blocked",
+  "auth": "oauth2",
+  "devApp": true,
+  "image": true,
+  "video": true,
+  "reason": "TikTok publishes through MuAPI only (route muapi). The upstream native provider needs a developer application (client key and secret (plus app review)), so it is never registered."
+ },
+ {
+  "id": "facebook",
+  "route": "muapi",
+  "verdict": "blocked",
+  "auth": "oauth2",
+  "devApp": true,
+  "image": true,
+  "video": true,
+  "reason": "Facebook publishes through MuAPI only (route muapi). The upstream native provider needs a developer application (Meta app id and secret (plus review)), so it is never registered."
+ },
+ {
+  "id": "linkedin",
+  "route": "muapi",
+  "verdict": "blocked",
+  "auth": "oauth2",
+  "devApp": true,
+  "image": true,
+  "video": true,
+  "reason": "LinkedIn publishes through MuAPI only (route muapi). The upstream native provider needs a developer application (OAuth client id and secret), so it is never registered."
+ },
+ {
+  "id": "pinterest",
+  "route": "muapi",
+  "verdict": "blocked",
+  "auth": "oauth2",
+  "devApp": true,
+  "image": true,
+  "video": true,
+  "reason": "Pinterest publishes through MuAPI only (route muapi). The upstream native provider needs a developer application (app id and secret), so it is never registered."
+ },
+ {
+  "id": "threads",
+  "route": "muapi",
+  "verdict": "blocked",
+  "auth": "oauth2",
+  "devApp": true,
+  "image": true,
+  "video": true,
+  "reason": "Threads publishes through MuAPI only (route muapi). The upstream native provider needs a developer application (Threads app id and secret), so it is never registered."
+ },
+ {
+  "id": "x",
+  "route": "muapi",
+  "verdict": "blocked",
+  "auth": "oauth1",
+  "devApp": true,
+  "image": true,
+  "video": true,
+  "reason": "X publishes through MuAPI only (route muapi). The upstream native provider needs a developer application (OAuth1 consumer key and secret), so it is never registered."
+ },
+ {
+  "id": "instagram-standalone",
+  "route": "native",
+  "verdict": "blocked",
+  "auth": "oauth2",
+  "devApp": true,
+  "image": true,
+  "video": true,
+  "reason": "Instagram (standalone) needs an OAuth or developer application registered with the network (Meta Instagram app id and secret). SmartVideo registers none and the customer is not asked to."
+ },
+ {
+  "id": "linkedin-page",
+  "route": "native",
+  "verdict": "blocked",
+  "auth": "oauth2",
+  "devApp": true,
+  "image": true,
+  "video": true,
+  "reason": "LinkedIn Page needs an OAuth or developer application registered with the network (OAuth client id and secret plus Community Management API). SmartVideo registers none and the customer is not asked to."
+ },
+ {
+  "id": "reddit",
+  "route": "native",
+  "verdict": "blocked",
+  "auth": "oauth2",
+  "devApp": true,
+  "image": true,
+  "video": true,
+  "reason": "Reddit needs an OAuth or developer application registered with the network (OAuth client id and secret). SmartVideo registers none and the customer is not asked to."
+ },
+ {
+  "id": "gmb",
+  "route": "native",
+  "verdict": "blocked",
+  "auth": "oauth2",
+  "devApp": true,
+  "image": true,
+  "video": false,
+  "reason": "Google Business Profile needs an OAuth or developer application registered with the network (Google Cloud OAuth client plus Business Profile API access). SmartVideo registers none and the customer is not asked to."
+ },
+ {
+  "id": "dribbble",
+  "route": "native",
+  "verdict": "blocked",
+  "auth": "oauth2",
+  "devApp": true,
+  "image": true,
+  "video": false,
+  "reason": "Dribbble needs an OAuth or developer application registered with the network (OAuth client id and secret). SmartVideo registers none and the customer is not asked to."
+ },
+ {
+  "id": "discord",
+  "route": "native",
+  "verdict": "blocked",
+  "auth": "oauth2",
+  "devApp": true,
+  "image": true,
+  "video": false,
+  "reason": "Discord needs an OAuth or developer application registered with the network (OAuth client plus bot). SmartVideo registers none and the customer is not asked to."
+ },
+ {
+  "id": "slack",
+  "route": "native",
+  "verdict": "blocked",
+  "auth": "oauth2",
+  "devApp": true,
+  "image": true,
+  "video": false,
+  "reason": "Slack needs an OAuth or developer application registered with the network (OAuth client plus bot scopes). SmartVideo registers none and the customer is not asked to."
+ },
+ {
+  "id": "kick",
+  "route": "native",
+  "verdict": "blocked",
+  "auth": "oauth2",
+  "devApp": true,
+  "image": false,
+  "video": false,
+  "reason": "Kick needs an OAuth or developer application registered with the network (OAuth client). SmartVideo registers none and the customer is not asked to."
+ },
+ {
+  "id": "twitch",
+  "route": "native",
+  "verdict": "blocked",
+  "auth": "oauth2",
+  "devApp": true,
+  "image": false,
+  "video": false,
+  "reason": "Twitch needs an OAuth or developer application registered with the network (OAuth client). SmartVideo registers none and the customer is not asked to."
+ },
+ {
+  "id": "tumblr",
+  "route": "native",
+  "verdict": "blocked",
+  "auth": "oauth2",
+  "devApp": true,
+  "image": true,
+  "video": true,
+  "reason": "Tumblr needs an OAuth or developer application registered with the network (OAuth consumer key and secret). SmartVideo registers none and the customer is not asked to."
+ },
+ {
+  "id": "vk",
+  "route": "native",
+  "verdict": "blocked",
+  "auth": "oauth2",
+  "devApp": true,
+  "image": true,
+  "video": true,
+  "reason": "VK needs an OAuth or developer application registered with the network (VK ID application id (PKCE)). SmartVideo registers none and the customer is not asked to."
+ },
+ {
+  "id": "whop",
+  "route": "native",
+  "verdict": "blocked",
+  "auth": "oauth2",
+  "devApp": true,
+  "image": false,
+  "video": false,
+  "reason": "Whop needs an OAuth or developer application registered with the network (OAuth client id (PKCE)). SmartVideo registers none and the customer is not asked to."
+ },
+ {
+  "id": "mewe",
+  "route": "native",
+  "verdict": "blocked",
+  "auth": "oauth2",
+  "devApp": true,
+  "image": true,
+  "video": true,
+  "reason": "MeWe needs an OAuth or developer application registered with the network (OAuth app id and key (developer approval is manual)). SmartVideo registers none and the customer is not asked to."
+ },
+ {
+  "id": "wrapcast",
+  "route": "native",
+  "verdict": "blocked",
+  "auth": "token",
+  "devApp": true,
+  "image": true,
+  "video": false,
+  "reason": "Warpcast (Farcaster) needs an OAuth or developer application registered with the network (Neynar client id and API key (a Neynar developer account)). SmartVideo registers none and the customer is not asked to."
+ }
+]

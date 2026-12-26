@@ -3500,6 +3500,95 @@
           "docs/postmill/evidence/v2-patch-0016/browser/f8-on.json"
         ]
       }
+    },
+    {
+      "id": "PM-PARITY-03-non-social-parity",
+      "title": "Non-social feature parity of the patched SmartSocial service with upstream Postmill v2.0.0: per-requirement table, restored workflows (patch 0025), backend brand and OpenAPI (patch 0026), runtime, test and Chromium comparison",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "integration-tested",
+        "verifiedWith": "final patched tree (patches 0001 to 0026 + brand, four fresh applies byte-identical) built and run with Node 24 on local PostgreSQL 16 and Redis against pristine upstream v2.0.0, env unset and SMARTVIDEO_SSO=1 SMARTVIDEO_SCALE_TO_ZERO=1: 1162 requirement rows (854 identical-and-working, 149 modified-by-patch, 150 intentionally-different, 9 blocked, 0 GAP); runtime extraction of routes, providers (193/164, non-social identical), Inngest (76/30), tools and permissions, /mcp 42 tools and /media-mcp 66 tools byte-equal, live probe of 679 routes, vitest patched vs upstream (backend 22149 shared tests, 0 pass/fail divergences; frontend 8950 passed in both) and vs the 0001..0024 tree (24614 shared, 0 regressions), host suites, mutation spot-checks. Restored workflows run locally with a recording step: 0 outbound connections, no subscriptions touched, no email. CHROMIUM-DRIVEN: 130 route states and 63 interaction flows on both trees, 13 creative-suite flows, 130 route states on the patched tree with the deployment env, and the new Matrix Sync now button (request and toast). NOT VERIFIED: any live service, Inngest event delivery, AI generation, Bulk Create video render, interaction flows under the deployment env",
+        "note": "Patch 0025 restores agent-digest, analytics-collection, digest-email-daily/weekly, payments-expire-canceled and payments-renewal-reminders with their upstream schedules and makes comments-collection and comms-matrix-sync event-driven (inbox open, Sync now) under scale-to-zero; patch 0026 finishes backend branding and the OpenAPI document. Open: O4 legal and support URLs (owner decision), host-owned items. Never live-provider-verified",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0025-smartvideo-restore-removed-workflows.patch"
+          },
+          {
+            "file": "services/postmill/patches/0026-smartvideo-backend-brand-and-openapi.patch"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/FEATURE_PARITY_REPORT_V2.md",
+          "docs/postmill/PARITY_REQUIREMENTS_V3.md",
+          "docs/postmill/evidence/v2-feature-parity-v3/README.md",
+          "docs/postmill/evidence/v2-feature-parity-v3/data/requirements-v3.json",
+          "docs/postmill/evidence/v2-feature-parity-v3/data/tests-vs-upstream.json",
+          "docs/postmill/evidence/v2-feature-parity-v3/data/tests-vs-prev.json",
+          "docs/postmill/evidence/v2-feature-parity-v3/data/restored-workflows-deploy.json",
+          "docs/postmill/evidence/v2-feature-parity-v3/data/ui-ab.json",
+          "docs/postmill/evidence/v2-feature-parity-v3/data/ui-ab-deploy.json",
+          "docs/postmill/evidence/v2-feature-parity-v3/data/drive-new-patched.json"
+        ]
+      },
+      "remix": {
+        "status": "integration-tested",
+        "verifiedWith": "final patched tree (patches 0001 to 0026 + brand, four fresh applies byte-identical) built and run with Node 24 on local PostgreSQL 16 and Redis against pristine upstream v2.0.0, env unset and SMARTVIDEO_SSO=1 SMARTVIDEO_SCALE_TO_ZERO=1: 1162 requirement rows (854 identical-and-working, 149 modified-by-patch, 150 intentionally-different, 9 blocked, 0 GAP); runtime extraction of routes, providers (193/164, non-social identical), Inngest (76/30), tools and permissions, /mcp 42 tools and /media-mcp 66 tools byte-equal, live probe of 679 routes, vitest patched vs upstream (backend 22149 shared tests, 0 pass/fail divergences; frontend 8950 passed in both) and vs the 0001..0024 tree (24614 shared, 0 regressions), host suites, mutation spot-checks. Restored workflows run locally with a recording step: 0 outbound connections, no subscriptions touched, no email. CHROMIUM-DRIVEN: 130 route states and 63 interaction flows on both trees, 13 creative-suite flows, 130 route states on the patched tree with the deployment env, and the new Matrix Sync now button (request and toast). NOT VERIFIED: any live service, Inngest event delivery, AI generation, Bulk Create video render, interaction flows under the deployment env",
+        "note": "Patch 0025 restores agent-digest, analytics-collection, digest-email-daily/weekly, payments-expire-canceled and payments-renewal-reminders with their upstream schedules and makes comments-collection and comms-matrix-sync event-driven (inbox open, Sync now) under scale-to-zero; patch 0026 finishes backend branding and the OpenAPI document. Open: O4 legal and support URLs (owner decision), host-owned items. Never live-provider-verified",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0025-smartvideo-restore-removed-workflows.patch"
+          },
+          {
+            "file": "services/postmill/patches/0026-smartvideo-backend-brand-and-openapi.patch"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/FEATURE_PARITY_REPORT_V2.md",
+          "docs/postmill/PARITY_REQUIREMENTS_V3.md",
+          "docs/postmill/evidence/v2-feature-parity-v3/README.md",
+          "docs/postmill/evidence/v2-feature-parity-v3/data/requirements-v3.json",
+          "docs/postmill/evidence/v2-feature-parity-v3/data/tests-vs-upstream.json",
+          "docs/postmill/evidence/v2-feature-parity-v3/data/tests-vs-prev.json",
+          "docs/postmill/evidence/v2-feature-parity-v3/data/restored-workflows-deploy.json",
+          "docs/postmill/evidence/v2-feature-parity-v3/data/ui-ab.json",
+          "docs/postmill/evidence/v2-feature-parity-v3/data/ui-ab-deploy.json",
+          "docs/postmill/evidence/v2-feature-parity-v3/data/drive-new-patched.json"
+        ]
+      },
+      "ohb": {
+        "status": "integration-tested",
+        "verifiedWith": "final patched tree (patches 0001 to 0026 + brand, four fresh applies byte-identical) built and run with Node 24 on local PostgreSQL 16 and Redis against pristine upstream v2.0.0, env unset and SMARTVIDEO_SSO=1 SMARTVIDEO_SCALE_TO_ZERO=1: 1162 requirement rows (854 identical-and-working, 149 modified-by-patch, 150 intentionally-different, 9 blocked, 0 GAP); runtime extraction of routes, providers (193/164, non-social identical), Inngest (76/30), tools and permissions, /mcp 42 tools and /media-mcp 66 tools byte-equal, live probe of 679 routes, vitest patched vs upstream (backend 22149 shared tests, 0 pass/fail divergences; frontend 8950 passed in both) and vs the 0001..0024 tree (24614 shared, 0 regressions), host suites, mutation spot-checks. Restored workflows run locally with a recording step: 0 outbound connections, no subscriptions touched, no email. CHROMIUM-DRIVEN: 130 route states and 63 interaction flows on both trees, 13 creative-suite flows, 130 route states on the patched tree with the deployment env, and the new Matrix Sync now button (request and toast). NOT VERIFIED: any live service, Inngest event delivery, AI generation, Bulk Create video render, interaction flows under the deployment env",
+        "note": "Patch 0025 restores agent-digest, analytics-collection, digest-email-daily/weekly, payments-expire-canceled and payments-renewal-reminders with their upstream schedules and makes comments-collection and comms-matrix-sync event-driven (inbox open, Sync now) under scale-to-zero; patch 0026 finishes backend branding and the OpenAPI document. Open: O4 legal and support URLs (owner decision), host-owned items. Never live-provider-verified",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0025-smartvideo-restore-removed-workflows.patch"
+          },
+          {
+            "file": "services/postmill/patches/0026-smartvideo-backend-brand-and-openapi.patch"
+          }
+        ],
+        "tests": [
+          "services/postmill/brand/test/brand.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/FEATURE_PARITY_REPORT_V2.md",
+          "docs/postmill/PARITY_REQUIREMENTS_V3.md",
+          "docs/postmill/evidence/v2-feature-parity-v3/README.md",
+          "docs/postmill/evidence/v2-feature-parity-v3/data/requirements-v3.json",
+          "docs/postmill/evidence/v2-feature-parity-v3/data/tests-vs-upstream.json",
+          "docs/postmill/evidence/v2-feature-parity-v3/data/tests-vs-prev.json",
+          "docs/postmill/evidence/v2-feature-parity-v3/data/restored-workflows-deploy.json",
+          "docs/postmill/evidence/v2-feature-parity-v3/data/ui-ab.json",
+          "docs/postmill/evidence/v2-feature-parity-v3/data/ui-ab-deploy.json",
+          "docs/postmill/evidence/v2-feature-parity-v3/data/drive-new-patched.json"
+        ]
+      }
     }
   ]
 }
