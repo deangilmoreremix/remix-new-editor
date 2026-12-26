@@ -79,8 +79,8 @@ function portrait(c: LookCtx, r: Rot, o: Partial<ImageLayer> = {}) {
 }
 /** A round portrait with a ring. */
 function bubble(c: LookCtx, slot: 'presenter' | 'contact', cx: number, cy: number, dia: number, ring = '#ffffff') {
-  // A large upright portrait (as in the reference designs) rather than a small circle: the same centre, a taller frame.
-  const w = Math.round(dia * 0.94), h = Math.round(dia * 1.2)
+  // A large upright portrait (as in the reference designs) rather than a small circle: the same centre, inside the box the old circle used, so it never covers anything new.
+  const w = Math.round(dia * 0.84), h = Math.round(dia)
   const r = R_(cx - w / 2, Math.max(0, cy - h / 2), w, h)
   const l = c.pic(slot, r, { mask: 'rounded', fit: 'cover', focus: { x: 0.5, y: 0.22 }, shadow: shadow(c, 0.8) })
   if (l) c.rect(r, { stroke: ring, strokeWidth: Math.max(4, Math.round(dia * 0.03)), radius: 0.12, name: 'Photo ring' })
