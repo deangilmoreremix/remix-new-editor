@@ -177,6 +177,8 @@ export function mountTemplateModelSelector({
   placeholder = "Select model",
   loading = false,
   copy = {},
+  entries,
+  tabs = [],
 }) {
   const {
     searchPlaceholder = "Search models...",
@@ -187,16 +189,18 @@ export function mountTemplateModelSelector({
     headerTitle = "Model",
   } = copy;
 
-  // Resolve selected entry from catalog (mutable so refresh() can re-sync after category switch)
-  let selectedEntry = selectedModelId
-    ? imageModelPickerEntryByVariantId.get(selectedModelId) ||
-      videoModelPickerEntryByVariantId.get(selectedModelId) ||
-      null
-    : null;
+  // Custom `entries` (e.g. Audio Studio) replace the image/video catalogs.
+  const findEntry = (id) => {
+    if (!id) return null;
+    if (entries) return entries.find((e) => e.variantIds.has(id)) || null;
+    return imageModelPickerEntryByVariantId.get(id) || videoModelPickerEntryByVariantId.get(id) || null;
+  };
+  // Mutable so refresh() can re-sync after category switch.
+  let selectedEntry = findEntry(selectedModelId);
 
   // Determine which catalog to use based on allowed types
   const usesVideoCatalog = allowedModelTypes.some((t) => ["t2v", "i2v", "v2v"].includes(t));
-  const allEntries = usesVideoCatalog ? videoModelPickerEntries : imageModelPickerEntries;
+  const allEntries = entries || (usesVideoCatalog ? videoModelPickerEntries : imageModelPickerEntries);
 
   // Tabs mirror upstream: "All" first, then each allowed mode in order.
   const modeOrder = usesVideoCatalog ? ["t2v", "i2v", "v2v"] : ["t2i", "i2i"];
@@ -210,7 +214,12 @@ export function mountTemplateModelSelector({
     ? allEntries.filter((entry) => allowedModelTypes.some((mode) => entry.variantsByMode[mode]))
     : allEntries;
   const modelCategories = [{ id: "all", label: categoryAll, entries: allowedEntries }];
-  for (const mode of modeOrder) {
+  if (entries) {
+    for (const { id, label } of tabs) {
+      modelCategories.push({ id, label, entries: allEntries.filter((entry) => entry.type === id) });
+    }
+  }
+  for (const mode of entries ? [] : modeOrder) {
     if (allowedModelTypes.length && !allowedModelTypes.includes(mode)) continue;
     modelCategories.push({
       id: mode,
@@ -295,7 +304,7 @@ export function mountTemplateModelSelector({
             </div>
             <div class="flex items-center gap-3 bg-white/5 rounded-xl px-4 py-2 border border-white/5 focus-within:border-primary/50 transition-colors">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="text-muted"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
-              <input type="text" placeholder="${searchPlaceholder}" value="${search}" class="bg-transparent border-none text-xs text-white focus:ring-0 w-full p-0 outline-none" />
+              <input type="text" placeholder="${searchPlaceholder}" value="${search.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;")}" class="bg-transparent border-none text-xs text-white focus:ring-0 w-full p-0 outline-none" />
             </div>
           </div>
           <div class="text-xs ${usesVideoCatalog ? "font-bold px-2" : "font-semibold"} text-secondary py-1 shrink-0 flex items-center justify-between">
@@ -550,11 +559,7 @@ export function mountTemplateModelSelector({
   // Re-sync the highlighted model after an external state change (e.g. category
   // switch that resets the selected model) without remounting the whole picker.
   const refresh = (newSelectedModelId) => {
-    selectedEntry = newSelectedModelId
-      ? imageModelPickerEntryByVariantId.get(newSelectedModelId) ||
-        videoModelPickerEntryByVariantId.get(newSelectedModelId) ||
-        null
-      : null;
+    selectedEntry = findEntry(newSelectedModelId);
     if (panel.parentNode) {
       panel.innerHTML = render();
       positionPanel();
