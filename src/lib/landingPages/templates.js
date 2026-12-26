@@ -571,7 +571,7 @@ export function sanitizeEditorData(input) {
   }
 }
 
-const EXTRA_KEYS = ['imports', 'publish', 'brandKit', 'businessProfile', 'profileRevision'];
+const EXTRA_KEYS = ['imports', 'publish', 'brandKit', 'qualification', 'businessProfile', 'profileRevision'];
 function keptExtras(c) {
   if (!EXTRA_KEYS.some((k) => c[k] !== undefined)) return {};
   const all = sanitizeExtras(c);

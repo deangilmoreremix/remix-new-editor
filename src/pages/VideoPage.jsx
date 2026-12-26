@@ -18,12 +18,16 @@ import { visitSession } from '../lib/landingPages/visitSession.js';
 import { clickEvent } from '../lib/landingPages/clickTracking.js';
 import { renderLandingPage } from '../lib/landingPages/render.js';
 import { tokensFromQuery, sanitizeConfig } from '../lib/landingPages/templates.js';
+import { publicQualification } from '../lib/landingPages/enhance/formRules.js';
 import { applyVariantToPuck } from '../lib/landingPages/enhance/variants.js';
 import { filterHiddenSections } from '../lib/landingPages/editor/visibilityRules.js';
 import { applyOfferWindows, hasOfferWindows, nextOfferBoundary } from '../lib/landingPages/enhance/offerWindow.js';
 import { pageVideoId } from '../lib/landingPages/retargetLink.js';
 import { assignVariant, abActive, applyPageVariant, applyPageVariantToEditor } from '../lib/landingPages/pageAbTest.js';
 import { createAnalytics, consentMode } from '../lib/editor/publish/analyticsClient.js';
+
+// VP-072: the page is given the questions only, so the scoring rules are never drawn or used on the public page.
+const withPublicQualification = (c) => (c && c.qualification ? { ...c, qualification: publicQualification(c.qualification) } : c);
 
 function message(container, title, text) {
   container.replaceChildren();
@@ -171,7 +175,7 @@ export async function mountVideoPage(container, id, deps = {}) {
     startHeat();
     return view;
   }
-  const view = renderLandingPage({ page: { ...page, config: applyPageVariant(cfg, ab, variant) }, tokens, handlers });
+  const view = renderLandingPage({ page: { ...page, config: withPublicQualification(applyPageVariant(cfg, ab, variant)) }, tokens, handlers });
 
   container.replaceChildren(view.root);
   track('view');

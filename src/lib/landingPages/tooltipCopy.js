@@ -10,6 +10,9 @@
 
 /** @type {Record<string, { label: string, text: string }>} */
 export const VP_TIPS = {
+  qualificationPanel: { label: 'Form and scoring', text: 'Add questions after the form\'s own boxes, split them into up to 4 steps, and show a box only when an earlier answer matches. Visitors see the questions, never the scores. The rule text is stored with the page, so keep anything private out of it.' },
+  qualificationPresets: { label: 'Standard questions', text: 'Budget, start date and interest, each optional. Adding one puts it at the end of the form unless the form already asks the same box.' },
+  scoringRules: { label: 'Scoring rules', text: 'You choose the points for each answer, from -100 to 100, up to 20 rules. The total is shown with the reason for each rule. It adds up your choices; it is not a forecast of who will buy.' },
   featuredItem: { label: 'Featured item', text: 'The product or service the top of the page promotes. Its name, text, price, picture and main button fill the first section. Only items you approved are listed, and words you typed yourself are kept. "Let the page decide" leaves the choice to the page.' },
   featuredVideo: { label: 'Featured video', text: 'A video found on the website that you approved. It plays at the top instead of the page\'s own video. Leave it on "My own video (as it is)" to keep the one you chose.' },
   useOnMyPage: { label: 'Use on my page', text: 'Only what you tick reaches the page. Anything left unticked stays in the saved profile but is never added to a page.' },

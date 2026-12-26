@@ -13,7 +13,7 @@ import { slotFields, SLOT_DEFAULTS } from './slotFields.js';
 import { ThanksContext, AfterSubmitContext, InteractiveContext } from './context.js';
 import { interactiveField, formDefField, defaultFormDef } from './InteractiveFields.jsx';
 import { sanitizeInteractive } from '../interactive/cues.js';
-import { AFTER_SUBMIT_OPTIONS } from '../afterSubmit.js';
+import { EDITOR_AFTER_OPTIONS } from '../afterSubmit.js';
 import { imageLookFields } from './imageLook.js';
 import { choicesField } from './choicesField.jsx';
 import { formOptionsField } from './formOptions.jsx';
@@ -35,7 +35,7 @@ const iconField = { type: 'select', label: 'Icon', options: [{ label: 'None', va
 const cols = { type: 'select', label: 'Width (grid columns)', options: [1, 2, 3, 4, 5, 6].map((n) => ({ label: `${n}`, value: n })) };
 const buttonArray = { type: 'array', label: 'Buttons', arrayFields: { label: T('Text'), url: T('Link (https, mailto: or tel:)'), style: { type: 'radio', label: 'Style', options: [{ label: 'Primary', value: 'primary' }, { label: 'Secondary', value: 'secondary' }] } }, getItemSummary: (i) => i.label || 'Button', defaultItemProps: { label: 'Button', url: '', style: 'secondary' } };
 const linkArray = (label) => ({ type: 'array', label, arrayFields: { label: T('Text'), url: T('Link (optional)') }, getItemSummary: (i) => i.label || 'Link', defaultItemProps: { label: 'Link', url: '' } });
-const formFieldArray = { type: 'array', label: 'Form fields', arrayFields: { key: T('Field name (a-z)'), label: T('Label / placeholder'), type: { type: 'select', label: 'Type', options: ['text', 'email', 'tel', 'number', 'date', 'textarea', 'select'].map((v) => ({ label: v === 'select' ? 'dropdown' : v === 'tel' ? 'phone' : v, value: v })) }, options: choicesField('Dropdown choices'), placeholder: T('Placeholder (shown before a choice is picked)'), required: { type: 'radio', label: 'Required', options: [{ label: 'Yes', value: true }, { label: 'No', value: false }] } }, getItemSummary: (i) => i.label || 'Field', defaultItemProps: { key: 'name', label: 'Name', type: 'text', required: true } };
+const formFieldArray = { type: 'array', label: 'Form fields', arrayFields: { key: T('Field name (a-z)'), label: T('Label / placeholder'), type: { type: 'select', label: 'Type', options: ['text', 'email', 'tel', 'number', 'date', 'textarea', 'select'].map((v) => ({ label: v === 'select' ? 'dropdown' : v === 'tel' ? 'phone' : v, value: v })) }, options: choicesField('Dropdown choices'), placeholder: T('Placeholder (shown before a choice is picked)'), required: { type: 'radio', label: 'Required', options: [{ label: 'Yes', value: true }, { label: 'No', value: false }] }, step: { type: 'select', label: 'Step (multi-step form; 1 = single step)', options: [1, 2, 3, 4].map((n) => ({ label: `${n}`, value: n })) }, showIf: { type: 'object', label: 'Only show when an earlier box\u2026', objectFields: { key: T('Earlier box name (a-z)'), op: { type: 'select', label: '\u2026', options: [{ label: 'equals', value: 'equals' }, { label: 'does not equal', value: 'notEquals' }, { label: 'is one of (comma separated)', value: 'in' }, { label: 'is filled in', value: 'exists' }, { label: 'is empty', value: 'notExists' }, { label: 'contains', value: 'contains' }] }, value: T('Value') } } }, getItemSummary: (i) => i.label || 'Field', defaultItemProps: { key: 'name', label: 'Name', type: 'text', required: true } };
 
 // Every design's form gets the same controls: the full box list and the List Builder / Lead Generator options.
 for (const c of Object.values(EXT_COMPONENTS)) {
@@ -55,9 +55,9 @@ export const editorConfig = {
       headingFont: { type: 'select', label: 'Heading font', options: FONT_OPTIONS },
       bodyFont: { type: 'select', label: 'Body font', options: FONT_OPTIONS },
       thanks: T('Thank-you message after an email sign-up'),
-      afterSubmitAction: { type: 'select', label: 'After the form is sent', options: AFTER_SUBMIT_OPTIONS.map(([value, label]) => ({ label, value })) },
-      afterSubmitUrl: T('Button / redirect link (https, mailto: or tel:)'),
-      afterSubmitButtonText: T('Button text (for "Show a button")'),
+      afterSubmitAction: { type: 'select', label: 'After the form is sent', options: EDITOR_AFTER_OPTIONS.map(([value, label]) => ({ label, value })) },
+      afterSubmitUrl: T('Button / redirect / download / booking link (https), or a section such as #pricing'),
+      afterSubmitButtonText: T('Button text (for a button, download or booking)'),
       formError: T('Message when a form cannot send'),
       interactive: interactiveField(),
       greeting: T('Greeting strip shown only on a personal link (e.g. "A personal video for {{firstname|you}}"; empty = none)'),

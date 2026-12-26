@@ -13,6 +13,7 @@
 import React, { useEffect, useState } from 'react';
 import { personalizerTokens, leadPayload } from './optinForm.jsx';
 import { sanitizeAfterRules, matchAfterRule, RULE_OPS, MAX_AFTER_RULES } from '../enhance/sales.js';
+import { QUALIFICATION_PRESETS } from '../enhance/formRules.js';
 
 export const FORM_KINDS = [
   { label: 'Lead Generator (boxes are optional unless marked required)', value: 'lead-generator' },
@@ -23,6 +24,9 @@ export const AFTER_ACTIONS = [
   { label: 'Show the thank-you message', value: 'message' },
   { label: 'Show a thank-you button', value: 'button' },
   { label: 'Open another page (https link)', value: 'redirect' },
+  { label: 'Show a download button (a file you share, https link)', value: 'download' },
+  { label: 'Show a booking button (calendar link)', value: 'calendar' },
+  { label: 'Scroll to a section of this page (#section)', value: 'scroll' },
 ];
 const yesNo = (label) => ({ type: 'radio', label, options: [{ label: 'Yes', value: true }, { label: 'No', value: false }] });
 const T = (label) => ({ type: 'text', label });
@@ -33,7 +37,7 @@ export const FORM_OPTION_DEFAULTS = {
   privacyLink: '', privacyLinkText: 'Privacy policy',
   pointer: false, pointerText: 'Fill out your details to continue', pointerSeconds: 6,
   fbPixelId: '', gaMeasurementId: '', tiktokPixelId: '', gtmId: '',
-  buttonColor: '', boxRadius: '',
+  buttonColor: '', boxRadius: '', qualification: '', progressive: false,
 };
 
 /** The editor field shown inside the form's own component: "Lead form options". */
@@ -47,7 +51,7 @@ export const formOptionsField = () => ({
     skipText: T('Skip button text'),
     askEveryVisit: yesNo('Ask returning visitors every visit'),
     afterAction: { type: 'radio', label: 'After the form is sent', options: AFTER_ACTIONS },
-    afterUrl: T('Thank-you button / redirect link (https)'),
+    afterUrl: T('Thank-you button, redirect, download or booking link (https), or a section such as #pricing'),
     afterButtonText: T('Thank-you button text'),
     afterRules: {
       type: 'array', label: 'Rules: send some answers somewhere else (the first rule that matches wins; up to 5)', max: MAX_AFTER_RULES,
@@ -62,6 +66,8 @@ export const formOptionsField = () => ({
         buttonText: T('Thank-you button text'),
       },
     },
+    qualification: { type: 'select', label: 'Add a qualification question (last step)', options: [{ label: 'None', value: '' }, ...Object.values(QUALIFICATION_PRESETS).map((p) => ({ label: p.label, value: p.key }))] },
+    progressive: yesNo('Skip boxes a personal link already answers (name, company); they are still sent'),
     privacyLink: T('Privacy policy link (https)'),
     privacyLinkText: T('Privacy policy link text'),
     pointer: yesNo('Show a pointer (arrow and bubble) at the form'),
@@ -88,11 +94,13 @@ export function normalizeOptions(raw) {
   return {
     kind: ['lead-generator', 'list-builder', 'personalizer'].includes(o.kind) ? o.kind : d.kind,
     gate: o.gate === true, skip: o.skip === true, skipText: text(o.skipText, d.skipText, 30), askEveryVisit: o.askEveryVisit === true,
-    afterAction: ['message', 'button', 'redirect'].includes(o.afterAction) ? o.afterAction : d.afterAction,
-    afterUrl: https(o.afterUrl), afterButtonText: text(o.afterButtonText, d.afterButtonText, 40), afterRules: sanitizeAfterRules(o.afterRules),
+    afterAction: ['message', 'button', 'redirect', 'download', 'calendar', 'scroll'].includes(o.afterAction) ? o.afterAction : d.afterAction,
+    afterUrl: o.afterAction === 'scroll' && /^#[A-Za-z][A-Za-z0-9_-]{0,40}$/.test(String(o.afterUrl || '').trim()) ? String(o.afterUrl).trim() : https(o.afterUrl), afterButtonText: text(o.afterButtonText, d.afterButtonText, 40), afterRules: sanitizeAfterRules(o.afterRules),
     privacyLink: https(o.privacyLink), privacyLinkText: text(o.privacyLinkText, d.privacyLinkText, 40),
     pointer: o.pointer === true, pointerText: text(o.pointerText, d.pointerText, 80), pointerSeconds: Number.isFinite(Number(o.pointerSeconds)) ? Math.max(0, Math.min(30, Number(o.pointerSeconds))) : d.pointerSeconds,
     fbPixelId: text(o.fbPixelId, '', 20), gaMeasurementId: text(o.gaMeasurementId, '', 14), tiktokPixelId: text(o.tiktokPixelId, '', 32), gtmId: text(o.gtmId, '', 12),
+    qualification: Object.prototype.hasOwnProperty.call(QUALIFICATION_PRESETS, o.qualification) ? o.qualification : '',
+    progressive: o.progressive === true,
     buttonColor: HEX.test(String(o.buttonColor || '').trim()) ? String(o.buttonColor).trim() : '',
     boxRadius: o.boxRadius !== '' && o.boxRadius != null && Number.isFinite(radius) ? Math.max(0, Math.min(40, radius)) : null,
   };

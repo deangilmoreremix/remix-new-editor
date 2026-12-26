@@ -17,8 +17,9 @@ import { fillTokens, splitAccent, prefillFor, safeUrl, safeImageUrl } from '../t
 import { usePage, useThanks, useAfterSubmit, useViewer, useInteractive } from './context.js';
 import { InteractiveLayer } from './InteractiveLayer.jsx';
 import { MultiStepFormView } from './MultiStepForm.jsx';
-import { resolveAfterSubmit, scheduleRedirect, linkTarget } from '../afterSubmit.js';
+import { resolveAfterSubmit, scheduleRedirect, linkTarget, EDITOR_AFTER_ACTIONS } from '../afterSubmit.js';
 import { matchAfterRule } from '../enhance/sales.js';
+import { normalizeFields, validateAnswers, stepsOf, profileFields, QUALIFICATION_PRESETS, withQualification } from '../enhance/formRules.js';
 import { ICON_PATHS } from '../siteIcons.js';
 import { attachHls, isHlsUrl } from './hlsSource.js';
 import { parseEmbed, readEmbedMeta, providerThumbnail, EMBED_LABEL } from '../enhance/embedProviders.js';
@@ -323,15 +324,22 @@ function useAfterSubmitFlow(done, own, answers = null) {
     ? resolveAfterSubmit({ afterSubmitAction: hit.action, afterSubmitUrl: hit.url, afterSubmitButtonText: hit.buttonText })
     : own && (own.afterAction === 'button' || own.afterAction === 'redirect')
       ? resolveAfterSubmit({ afterSubmitAction: own.afterAction, afterSubmitUrl: own.afterUrl, afterSubmitButtonText: own.afterButtonText })
-      : null;
+      : own && EDITOR_AFTER_ACTIONS.includes(own.afterAction) && own.afterAction !== 'message'
+        ? resolveAfterSubmit({ afterSubmitAction: own.afterAction, afterSubmitUrl: own.afterUrl, afterSubmitButtonText: own.afterButtonText })
+        : null;
   const after = mine && mine.action !== 'message' ? mine : page;
   useEffect(() => {
     if (!done || preview || after.action !== 'redirect') return undefined;
     return scheduleRedirect(after.url);
   }, [done, preview, after.action, after.url]);
+  // Scroll to a section of the page once the form is sent (smooth only when the visitor allows motion).
+  useEffect(() => {
+    if (!done || preview || after.action !== 'scroll') return;
+    try { document.querySelector(after.url)?.scrollIntoView?.({ behavior: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'auto' : 'smooth' }); } catch { /* no such section */ }
+  }, [done, preview, after.action, after.url]);
   return after;
 }
-const AfterButton = ({ after }) => (after.action === 'button' ? <a className="pk-btn pk-btn--primary pk-after" href={after.url} {...linkTarget(after.url)}>{after.buttonText}</a> : null);
+const AfterButton = ({ after }) => (after.action === 'button' ? <a className="pk-btn pk-btn--primary pk-after" href={after.url} {...linkTarget(after.url)} {...(after.download ? { download: '', 'data-lead-magnet': 'download' } : after.calendar ? { 'data-lead-magnet': 'calendar' } : {})}>{after.buttonText}</a> : null);
 
 /** The lead service says plainly when the email address is the problem; that is the visitor's to fix, so it is shown instead of the generic failure line. */
 const failMessage = (error, fallback) => (/valid email/i.test(String(error)) ? 'Please enter a valid email address.' : fallback);
@@ -339,33 +347,118 @@ const failMessage = (error, fallback) => (/valid email/i.test(String(error)) ? '
 /** One page-wide claim so only one gate opens when several forms have it switched on. */
 let gateOwner = null;
 
-function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 'Thanks!', privacy, fields = DEFAULT_FIELDS, o, onDone }) {
-  const { handlers, preview, tokens } = usePage();
+// A form is "advanced" only when it uses steps, conditional boxes or a qualification question. Every other form renders as it always did.
+const isAdvanced = (fields, o) => !!o.qualification || fields.some((f) => Number(f.step) > 1 || (f.showIf && f.showIf.key));
+
+/** The form's boxes in the shape formRules.js validates (dropdown choices as {label,value}, rules as {key,op,value}). */
+export function advancedFields(fields, o = {}) {
+  const base = fields.map((f) => ({
+    ...f,
+    options: f.type === 'select' ? (Array.isArray(f.options) ? f.options : parseChoices(f.options).map((c) => ({ label: c, value: c }))) : undefined,   // questions from the form-questions panel already carry {label,value}
+    showIf: f.showIf && f.showIf.key && f.showIf.op ? { key: String(f.showIf.key), op: f.showIf.op, value: f.showIf.op === 'in' && typeof f.showIf.value === 'string' ? f.showIf.value.split(',') : f.showIf.value } : undefined,
+    required: fieldRequired(f, o.kind),
+  }));
+  const preset = QUALIFICATION_PRESETS[o.qualification];
+  if (preset && !base.some((f) => f.key === preset.key)) base.push({ ...preset, step: Math.max(1, ...base.map((f) => Number(f.step) || 1)) });
+  return normalizeFields(base);
+}
+
+function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 'Thanks!', privacy, fields: ownFields = DEFAULT_FIELDS, o, onDone }) {
+  const { handlers, preview, tokens, page } = usePage();
   const t = useTokens();
+  // Questions chosen in the form-questions panel (config.qualification) are asked after the form's own boxes, unless the form already asks that key. Pages with none render as before.
+  const fields = useMemo(() => (o.kind === 'personalizer' ? ownFields : withQualification(ownFields, page?.qualification ?? page?.config?.qualification)), [ownFields, o.kind, page?.qualification, page?.config?.qualification]);
   const [state, setState] = useState({ status: 'idle', error: '' });
   const formError = useAfterSubmit().formError;
   const failText = formError ? t(formError) : 'Could not send. Please try again.';
   const after = useAfterSubmitFlow(state.status === 'done', o, state.answers);
-  if (state.status === 'done') return <div className="pk-form pk-form--done"><p className="pk-thanks">{t(successMessage) || 'Thanks!'}</p><AfterButton after={after} /></div>;  const onSubmit = async (e) => {
-    e.preventDefault();
-    if (preview) { setState({ status: 'idle', error: 'Preview only: nothing is sent.' }); return; }
-    const data = {};
-    new FormData(e.currentTarget).forEach((v, k) => { data[k] = String(v); });
+  const advanced = isAdvanced(fields, o) || fields !== ownFields;
+  const defs = useMemo(() => (advanced ? advancedFields(fields, o) : []), [advanced, fields, o]);
+  const typeOf = Object.fromEntries(fields.map((f) => [f.key, f.type]));
+  const [typed, setTyped] = useState({});
+  const [step, setStep] = useState(0);
+  const [errors, setErrors] = useState({});
+  const formEl = useRef(null);
+  const valueOf = (f) => (typed[f.key] !== undefined ? typed[f.key] : prefillFor(f.key, tokens) || '');
+  const answers = Object.fromEntries(defs.map((f) => [f.key, valueOf(f)]));
+  // VP-071 progressive profiling (opt-in per form): a box the visitor's personal link already answers (name, company) is not asked again, but its value is still sent.
+  const known = new Set(o.progressive ? profileFields(fields, tokens).known.map((k) => k.key) : []);
+  const steps = advanced ? stepsOf(defs, answers).map((st) => ({ ...st, fields: st.fields.filter((f) => !known.has(f.key)) })).filter((st) => st.fields.length).map((st, i) => ({ ...st, index: i })) : [];
+  const at = Math.min(step, Math.max(0, steps.length - 1));
+  if (state.status === 'done') return <div className="pk-form pk-form--done"><p className="pk-thanks">{t(successMessage) || 'Thanks!'}</p><AfterButton after={after} /></div>;
+  const finish = async (data, sendFields) => {
     setState({ status: 'sending', error: '' });
     // Saved the way the timeline's List Builder / Lead Generator saves: answers keyed by the box tokens, with the form's kind.
-    const res = await (handlers.onLead?.(tokenAnswers(fields, data), { kind: leadKindFor(o.kind) }) ?? { error: 'Form is not available' });
+    const res = await (handlers.onLead?.(tokenAnswers(sendFields, data), { kind: leadKindFor(o.kind) }) ?? { error: 'Form is not available' });
     if (res?.error) { setState({ status: 'idle', error: failMessage(res.error, failText) }); return; }
     setState({ status: 'done', error: '', answers: data });
-    if (o.kind === 'personalizer' && personalizePage(tokenAnswers(fields, data))) return;
+    if (o.kind === 'personalizer' && personalizePage(tokenAnswers(sendFields, data))) return;
     onDone?.(data);
   };
+  const next = () => {
+    const res = validateAnswers(defs, answers, { onlyStep: steps[at].step });
+    setErrors(res.errors);
+    if (!res.ok) { setTimeout(() => formEl.current?.querySelector?.('[aria-invalid="true"]')?.focus?.(), 0); return; }
+    setStep(at + 1);
+    setTimeout(() => formEl.current?.querySelector?.('input, select, textarea')?.focus?.(), 0);
+  };
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    if (preview) { setState({ status: 'idle', error: 'Preview only: nothing is sent.' }); return; }
+    if (advanced) {
+      if (at < steps.length - 1) { next(); return; }
+      const all = validateAnswers(defs, answers);   // only boxes that are shown can be required; answers to hidden boxes are dropped
+      if (!all.ok) {
+        setErrors(all.errors);
+        const bad = steps.find((st) => st.fields.some((f) => all.errors[f.key]));
+        if (bad) setStep(bad.index);
+        return;
+      }
+      setErrors({});
+      const sent = defs.filter((f) => Object.prototype.hasOwnProperty.call(all.clean, f.key));
+      await finish(all.clean, sent);
+      return;
+    }
+    const data = {};
+    new FormData(e.currentTarget).forEach((v, k) => { data[k] = String(v); });
+    known.forEach((k) => { data[k] = prefillFor(k, tokens); });   // boxes the personal link answered are not shown but are still sent
+    await finish(data, fields);
+  };
   const boxStyle = o.boxRadius != null ? { borderRadius: `${o.boxRadius}px` } : undefined;
+  const shown = advanced ? (steps[at]?.fields || []) : fields.filter((f) => !known.has(f.key));
+  const last = !advanced || at >= steps.length - 1;
+  const sendStyle = o.buttonColor ? { background: o.buttonColor, borderColor: o.buttonColor } : undefined;
   return (
-    <form className="pk-form" onSubmit={onSubmit} data-kind={o.kind}>
+    <form className="pk-form" onSubmit={onSubmit} data-kind={o.kind} ref={formEl} noValidate={advanced || undefined}>
       {title ? <AccentText as="h2" className="pk-form-title" text={title} /> : null}
       {subtitle ? <p className="pk-form-sub">{t(subtitle)}</p> : null}
       {o.pointer && !preview ? <PointerHint text={o.pointerText} seconds={o.pointerSeconds} /> : null}
-      {fields.map((f) => {
+      {advanced && steps.length > 1 ? <p className="pk-steps-progress" aria-live="polite">{`Step ${at + 1} of ${steps.length}`}</p> : null}
+      {shown.map((f) => {
+        if (advanced) {
+          const err = errors[f.key];
+          const common = { name: f.key, value: valueOf(f), onChange: (e) => setTyped((st) => ({ ...st, [f.key]: e.target.value })), style: boxStyle, 'aria-invalid': err ? 'true' : undefined, 'aria-describedby': err ? `${f.key}-err` : undefined, 'aria-required': f.required || undefined };
+          if (f.type === 'checkbox') {
+            return (
+              <label key={f.key} className="pk-field pk-field--check" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <input type="checkbox" name={f.key} checked={['true', 'yes', 'on', '1'].includes(String(valueOf(f)).toLowerCase())} onChange={(e) => setTyped((st) => ({ ...st, [f.key]: e.target.checked ? 'yes' : '' }))} aria-invalid={err ? 'true' : undefined} aria-describedby={err ? `${f.key}-err` : undefined} aria-required={f.required || undefined} />
+                <span>{t(f.label)}</span>
+                {err ? <span className="pk-field-err" id={`${f.key}-err`} role="alert">{err}</span> : null}
+              </label>
+            );
+          }
+          return (
+            <label key={f.key} className="pk-field">
+              <span className="pk-sr">{f.label}</span>
+              {f.type === 'select'
+                ? <select {...common}><option value="" disabled>{t(f.placeholder || f.label)}</option>{f.options.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}</select>
+                : f.type === 'textarea'
+                  ? <textarea {...common} rows={3} placeholder={t(f.placeholder || f.label)} maxLength={2000} />
+                  : <input {...common} type={['email', 'tel', 'number', 'date'].includes(typeOf[f.key]) ? typeOf[f.key] : 'text'} placeholder={t(f.placeholder || f.label)} maxLength={2000} />}
+              {err ? <span className="pk-field-err" id={`${f.key}-err`} role="alert">{err}</span> : null}
+            </label>
+          );
+        }
         const required = fieldRequired(f, o.kind);
         return (
           <label key={f.key} className="pk-field">
@@ -383,7 +476,16 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
           </label>
         );
       })}
-      <button type="submit" className="pk-btn pk-btn--primary" disabled={state.status === 'sending'} style={o.buttonColor ? { background: o.buttonColor, borderColor: o.buttonColor } : undefined}>{t(submitLabel)}</button>
+      {!advanced
+        ? <button type="submit" className="pk-btn pk-btn--primary" disabled={state.status === 'sending'} style={sendStyle}>{t(submitLabel)}</button>
+        : (
+          <div className="pk-step-nav">
+            {at > 0 ? <button type="button" className="pk-btn pk-btn--secondary" onClick={() => { setErrors({}); setStep(at - 1); }}>Back</button> : null}
+            {last
+              ? <button key="send" type="submit" className="pk-btn pk-btn--primary" disabled={state.status === 'sending'} style={sendStyle}>{t(submitLabel)}</button>
+              : <button key="next" type="button" className="pk-btn pk-btn--primary" onClick={next} style={sendStyle}>Next</button>}
+          </div>
+        )}
       <p className="pk-status" role="status">{state.error}</p>
       {privacy || o.privacyLink ? <p className="pk-privacy">{privacy ? t(privacy) : null}{privacy && o.privacyLink ? ' ' : null}{o.privacyLink ? <a href={o.privacyLink} target="_blank" rel="noopener noreferrer">{o.privacyLinkText}</a> : null}</p> : null}
     </form>

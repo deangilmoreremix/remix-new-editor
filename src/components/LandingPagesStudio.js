@@ -21,6 +21,7 @@ import { createAiRewritePanel } from '../lib/landingPages/aiRewritePanel.js';
 import { pageDrafts, draftIsNewer } from '../lib/landingPages/pageDrafts.js';
 import { publishPanel } from './landingPages/publishPanel.js';
 import { qualityPanel } from './landingPages/qualityPanel.js';
+import { qualificationPanel } from './landingPages/qualificationPanel.js';
 import { createAutosave } from '../lib/landingPages/autosave.js';
 import { saveServerRevision, listServerRevisions, mergeRevisions, sourceLabel } from '../lib/landingPages/serverRevisions.js';
 import { describeAvailability, validateWindow, toLocalInput, fromLocalInput, MAX_EXPIRED_MESSAGE } from '../lib/landingPages/availability.js';
@@ -548,7 +549,14 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       });
       mediaBody.append(vIn, pIn, designPoster, useLatest);
       media.append(el('summary', 'cursor-pointer select-none px-3 py-2 font-bold text-primary', 'Page video or picture'), mediaBody);
-      box.append(bar, media, host);
+      // Form and scoring (VP-069, VP-072): questions, steps, "only show when" rules and the owner's own scoring rules. Saved in config.qualification.
+      const tools = el('div', 'flex flex-col gap-2');
+      tools.dataset.pageTools = '';
+      tools.appendChild(qualificationPanel({
+        getQualification: () => current.config.qualification,
+        setQualification: (q) => { current.config = { ...current.config, qualification: q }; markDirty(); if (mountPageEditorFn) mountEditor(current.config.editor); },
+      }));
+      box.append(bar, media, tools, host);
       const danger = el('button', 'self-start text-xs text-red-300 hover:underline mt-4', 'Delete this page');
       danger.type = 'button';
       danger.addEventListener('click', async () => {
