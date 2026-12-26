@@ -1,0 +1,38 @@
+{
+ "webm-vp9": {
+  "file": "formats/webm-vp9.webm",
+  "ms": 6178,
+  "bytes": 326686,
+  "ext": "webm",
+  "mime": "video/webm",
+  "warning": null,
+  "frames": 90
+ },
+ "webm-vp8": {
+  "file": "formats/webm-vp8.webm",
+  "ms": 26231,
+  "bytes": 540303,
+  "ext": "webm",
+  "mime": "video/webm",
+  "warning": null,
+  "frames": 90
+ },
+ "gif": {
+  "file": "formats/gif.gif",
+  "ms": 2517,
+  "bytes": 294559,
+  "ext": "gif",
+  "mime": "image/gif",
+  "warning": "A GIF has no sound, so the audio was left out.",
+  "frames": 90
+ },
+ "mp4-baseline": {
+  "file": "formats/mp4-baseline.mp4",
+  "ms": 7035,
+  "bytes": 293766,
+  "ext": "mp4",
+  "mime": "video/mp4",
+  "warning": null,
+  "frames": 90
+ }
+}

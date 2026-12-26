@@ -81,6 +81,9 @@ Known imprecision: the message names the browser from its user agent, so WebKitG
 
 See `slice-browsers.md` and `evidence/browsers/live-audio/analysis.json`. Summary: the live Player was started with a real mouse click, its sound was recorded from the null sink monitor with `parec` (48 kHz stereo), and compared with the product's own per-frame gain curve and with the exported MP4 of the same settings. This found and fixed a real bug: looped tracks restarted their fade, volume points and ducking on every loop pass (preview and export).
 
+## Chromium 158: wider export checks (Round 9, see EXPORT_VERIFICATION.md)
+Chromium only. End-card logo delay at 24/25/30/60 fps; 9:16, 1:1, 4:5 at 720p and 1080p; a real source clip with click-track A/V sync (0.0 ms offset, 0.0 frame skew at 24, 30, 60 fps; trim and speed within 6 ms), the audio mix within 0.016 of the `audioMix.ts` gain curves; four cancellations (no leftover target, heap and RSS level, next export not refused); WebM (vp9, vp8) and GIF each decoded. Firefox, WebKitGTK and Safari were not re-run for these.
+
 ## Not run, and why
 
 * Safari on macOS or iOS: no Apple hardware or Safari build here. WebKitGTK is the closest engine available and is not the same product.
