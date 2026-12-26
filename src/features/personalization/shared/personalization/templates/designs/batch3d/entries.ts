@@ -281,15 +281,15 @@ export const britoLineChartTemplate: RemotionDesignTemplate = {
     animation: 'none',
     endFrame: BRITO_LINE_CHART_FRAMES,
   },
-  aspectRatios: ['16:9'],
+  aspectRatios: ALL_RATIOS,
   requiredMedia: [],
   capabilities: {
     preview: true,
     browserExport: true,
     notes:
       'Renders in the browser export path: inline SVG paths (pathLength dash reveal), no filters, no fixed SVG ids. ' +
-      `A full-frame intro card (${BRITO_LINE_CHART_FRAMES} frames) that then reveals the video. 16:9 only: the ` +
-      'upstream puts the title and the legend on one row, which collide on a 1080-wide canvas. The data is a PINNED ' +
+      `A full-frame intro card (${BRITO_LINE_CHART_FRAMES} frames) that then reveals the video. On canvases narrower than 1300 px the ` +
+      'legend is stacked under the title (upstream prop stackLegend) instead of sharing its row. The data is a PINNED ' +
       'PLACEHOLDER dataset ("Sample A" to "Sample C"). The white canvas is tinted with the brand colours.',
   },
   previewCompatible: true,
@@ -367,7 +367,7 @@ export const britoPromoTemplate: RemotionDesignTemplate = {
     animation: 'none',
     endFrame: BRITO_PROMO_FRAMES,
   },
-  aspectRatios: ['16:9'],
+  aspectRatios: ALL_RATIOS,
   requiredMedia: [],
   capabilities: {
     preview: true,
@@ -376,8 +376,8 @@ export const britoPromoTemplate: RemotionDesignTemplate = {
       `Renders in the browser export path: springs, transforms and opacity only. A full-frame intro (${BRITO_PROMO_FRAMES} ` +
       'frames: hook, one feature scene, CTA) that then reveals the video. The screenshot comes from brand media ' +
       '(product, then service image); without one, a brand-coloured app-window mock-up (plain DOM) is shown. The ' +
-      'scene changes use the upstream\'s own @remotion/transitions slide and fade. 16:9 only: the ' +
-      'upstream\'s fixed-px callout column is too narrow on a 1080-wide canvas.',
+      'scene changes use the upstream\'s own @remotion/transitions slide and fade. On 1:1, 4:5 and 9:16 the ' +
+      'feature scene stacks the callout above the screenshot and the hook and CTA type is smaller (upstream copy edit D5).',
   },
   previewCompatible: true,
 }

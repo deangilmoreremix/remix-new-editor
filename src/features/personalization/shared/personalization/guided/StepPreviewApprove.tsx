@@ -20,13 +20,15 @@ import { Tip } from './editor/Tip'
 import { RemoveBrandingControl } from './RemoveBrandingControl'
 import { videoBeforeRecast } from '../DemoPersonalizeProvider'
 import { LayoutQualityPanel } from './LayoutQualityPanel'
+import { SevereExportWarning } from './SevereExportWarning'
 import { useLayoutQuality } from './useLayoutQuality'
 import { severeBeforeExport } from '../preview/placement/layoutQa'
 import { C, badgeStyle, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle, softPanelStyle } from './tokens'
-import { PREVIEW_ASPECT_RATIOS } from '../preview/types'
+import { ALL_PREVIEW_ASPECT_RATIOS as PREVIEW_ASPECT_RATIOS } from '../preview/types'
 import { PREVIEW_LAYOUTS } from '../preview/presets'
 import { chooseFinalOutputPath } from '../finalOutput'
 import { ExtraFormatsExport } from './ExtraFormatsExport'
+import { ExportSettingsPanel } from './ExportSettingsPanel'
 import { FinalChecksPanel } from './SmartTools'
 import { collectTokens } from '../intelligence/tokenGate'
 import { PersonalizationOptions } from './PersonalizationOptions'
@@ -366,6 +368,7 @@ export function StepPreviewApprove(): React.JSX.Element {
           how the final video is produced below: a branded render bakes your approved overlays onto the
           selected video, while AI generation is only for changes that need new imagery.
         </p>
+        {isBrandedPath && <div style={{ marginBottom: 12 }}><ExportSettingsPanel inputProps={inputProps} disabled={generating || extraRunning || shapeExport.status === 'running'} /></div>}
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
           <button data-help={previewApproved ? 'approved' : 'approve this personalization'}
             type="button"
@@ -482,16 +485,8 @@ export function StepPreviewApprove(): React.JSX.Element {
                 </p>
               )}
               {showSevere && !severeAcked && severe.length > 0 && (
-                <div data-testid="guided-severe-warning" role="alert" style={{ ...hintStyle, color: '#fcd34d', border: `1px solid ${C.border}`, borderRadius: 8, padding: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <strong style={{ fontWeight: 800 }}>{severe.length} layout problem{severe.length === 1 ? '' : 's'} may show in the finished video:</strong>
-                  <ul style={{ margin: 0, paddingLeft: 16 }}>{severe.slice(0, 5).map((i, n) => <li key={`${i.code}-${n}`}>{i.message}</li>)}</ul>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    {quality.applyAllSafe && (
-                      <button type="button" data-testid="guided-severe-fix" onClick={() => { quality.applyAllSafe?.(); setShowSevere(false) }} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11 }}>Apply all safe corrections</button>
-                    )}
-                    <button type="button" data-testid="guided-severe-anyway" onClick={() => { setSevereAckKey(severeKey); setShowSevere(false); void runPath('branded-render') }} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11 }}>Render anyway</button>
-                  </div>
-                </div>
+                <SevereExportWarning testIdPrefix="guided" severe={severe} quality={quality}
+                  onRenderAnyway={() => { setSevereAckKey(severeKey); setShowSevere(false); void runPath('branded-render') }} />
               )}
               {isBrandedPath && !previewApproved && !generating && (
                 <p data-testid="guided-render-needs-approval" style={{ ...hintStyle, color: '#fcd34d' }}>

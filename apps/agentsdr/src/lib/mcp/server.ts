@@ -4,6 +4,7 @@ import { createMcpHandler, McpServer, type McpRequestContext } from "@modelconte
 import type { McpCaller } from "./caller";
 import { appBaseUrl } from "./oauth";
 import { registerCrmTools } from "./tools/crm";
+import { registerCrmActionTools } from "./tools/crmActions";
 
 /**
  * AgentSDR's MCP server: AI assistants (Claude, Claude Desktop, Claude Code,
@@ -33,6 +34,7 @@ Rules:
 - Ids come only from these tools. Drafts carry a \`revision\` and records a \`contextVersion\`; if a call says the record or draft changed, read it again and retry with the new value — do not guess.
 - Stage = category (customer, interested, not_interested, other) plus an optional sub-stage from crm_list_stages. Sending a reply or moving a stage starts that stage's follow-up sequence automatically.
 - "Do Not Contact" stops every channel for that person; only set it when they asked to stop or the user says so.
+- When a lead is back because its follow-ups ran out, read \`followUps\` first; prefer looping or a follow-up date over closing.
 - Each record has a \`url\` that opens it in AgentSDR; share it when the user may want to look themselves.`;
 
 /** Each request's server lists only what its caller's scopes allow (src/lib/publicApi/scopes.ts). */
@@ -55,6 +57,7 @@ function buildServer(context: McpRequestContext): McpServer {
     { instructions: MCP_INSTRUCTIONS },
   );
   registerCrmTools(server, caller?.scopes ?? []);
+  registerCrmActionTools(server, caller?.scopes ?? []);
   return server;
 }
 

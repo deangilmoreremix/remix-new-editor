@@ -104,6 +104,18 @@ export function peakFromLuminance(lum: number | null | undefined, textLuminance:
   return Math.min(SCRIM_MAX, Math.max(SCRIM_MIN, 0.18 + 0.55 * lum))
 }
 
+/** Strongest band a readability correction may ask for. */
+export const SCRIM_FLOOR_MAX = 0.85
+
+/**
+ * The adaptive peak raised to the layer's own `scrimStrength` floor (a readability correction). Text that gets no scrim
+ * (dark text, peak 0) stays without one: a dark band behind dark text would only make it harder to read.
+ */
+export function withScrimFloor(peak: number, floor: number | null | undefined): number {
+  if (!(peak > 0) || typeof floor !== 'number' || !Number.isFinite(floor) || floor <= 0) return peak
+  return Math.max(peak, Math.min(SCRIM_FLOOR_MAX, floor))
+}
+
 /**
  * Mean luminance of the footage behind `box` at time `t` seconds. Linearly interpolates between the
  * two measured samples that bracket `t`, so the scrim fades smoothly instead of stepping at sample

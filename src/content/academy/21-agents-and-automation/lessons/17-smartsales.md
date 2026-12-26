@@ -4,9 +4,9 @@
 
 ## What this lesson covers
 
-- Free Practice: a scripted customer that reacts to your words, on your device, no credits.
-- Local AI: a small model that runs in your browser after you confirm the download.
-- Advanced AI: the hosted app, started only when you open it, with your own provider key.
-- Academy: 22 lessons with exercises, knowledge checks and saved progress.
-- Library: 25 industries and 12 objection types, with scripts you can copy.
-- The studio tour video, screenshots and a first-run checklist.
+- Free Practice with scripted customers, no API key and nothing sent anywhere
+- Local AI: an AI customer that runs on your own device
+- Advanced AI: a hosted workspace with live AI customers built from your own offer
+- A briefing before every call: the person, a CRM-style document, three objectives and your sheet
+- A real phone screen with mute, sound, captions, keypad and a timer
+- Step-by-step instructions and a first-run checklist.

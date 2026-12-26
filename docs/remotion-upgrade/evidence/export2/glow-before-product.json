@@ -1,0 +1,14 @@
+[
+ {
+  "id": "imgstyle-neutral",
+  "label": "image style: rounded rect, no shadow"
+ },
+ {
+  "id": "imgstyle-shadow",
+  "label": "image shadow: medium"
+ },
+ {
+  "id": "imgstyle-glow",
+  "label": "image glow"
+ }
+]

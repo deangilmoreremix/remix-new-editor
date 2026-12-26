@@ -33,10 +33,10 @@ const featureTimes = readJson('src/data/guideFeatureTimes.json'); // { slug: { f
 // Studios not listed here are skipped on purpose: video-analytics-retarget (already track 16), smart-video-studio (same studio as smartvid-studio).
 const TRACKS = [
   { slug: '17-image-studios', title: 'Image Studios', order: 17, openRoute: 'image', summary: 'Learn every image studio: generate, edit, upscale, brand and shoot product and character images, with the tour video and screenshots for each.', routes: ['image', 'edit', 'influencer', 'character', 'brand', 'commercial', 'upscale', 'muapi-studio'] },
-  { slug: '18-video-studios', title: 'Video Studios', order: 18, openRoute: 'video', summary: 'Learn every video studio: generate, direct, animate, voice, lip-sync and finish video, with the tour video and screenshots for each.', routes: ['video', 'cinema', 'cinema-template', 'storyboard', 'animate', 'avatar', 'lipsync', 'audio', 'effects', 'ai-vfx', 'videotools', 'media-hub'] },
+  { slug: '18-video-studios', title: 'Video Studios', order: 18, openRoute: 'video', summary: 'Learn every video studio: generate, direct, animate, voice, lip-sync and finish video, with the tour video and screenshots for each.', routes: ['video', 'cinema', 'cinema-template', 'storyboard', 'animate', 'avatar', 'lipsync', 'audio', 'effects', 'ai-vfx', 'videotools', 'media-hub', 'microdrama'] },
   { slug: '19-quick-generators', title: 'Quick Generators', order: 19, openRoute: 'video', summary: 'The single-purpose generator pages: text, image or video in, image or video out.', routes: ['text-to-image', 'image-to-image', 'text-to-video', 'image-to-video', 'video-to-video', 'video-watermark'] },
   { slug: '20-brand-and-campaigns', title: 'Brand & Campaigns', order: 20, openRoute: 'commercial', summary: 'Set up your brand, shoot product photos, plan campaigns and personalize at scale.', routes: ['brand-dna', 'photo-studio', 'asset-edit', 'campaign', 'find-my-brand', 'personalizer'] },
-  { slug: '21-agents-and-automation', title: 'AI Agents & Automation', order: 21, openRoute: 'video-agent', summary: 'Agents and tools that plan, build, edit, send and schedule video for you.', routes: ['video-agent', 'director', 'motion-director', 'viral', 'timeline', 'render', 'workbench', 'recorder', 'video-pages', 'website-builder', 'leadfinder', 'outreach', 'smart-video-scheduler', 'smartwarmupai', 'agentsdr', 'zackd', 'smartsales', 'social'] },
+  { slug: '21-agents-and-automation', title: 'AI Agents & Automation', order: 21, openRoute: 'video-agent', summary: 'Agents and tools that plan, build, edit, send and schedule video for you.', routes: ['video-agent', 'director', 'motion-director', 'viral', 'timeline', 'render', 'workbench', 'recorder', 'video-pages', 'website-builder', 'leadfinder', 'outreach', 'smart-video-scheduler', 'smartwarmupai', 'agentsdr', 'zackd', 'smartsales', 'social', 'smartchat', 'smartreports'] },
   { slug: '22-getting-started-and-library', title: 'Getting Started & Your Library', order: 22, openRoute: 'templates', summary: 'Find apps, templates and inspiration, then keep everything you make organized.', routes: ['apps', 'explore', 'templates', 'academy', 'library', 'content-library'] },
   { slug: '23-start-to-finish-workflows', title: 'Start-to-Finish Workflows', order: 23, openRoute: 'video', summary: 'Click-by-click journeys that chain several studios together, from idea to finished video.', routes: [] },
 ];
@@ -380,12 +380,18 @@ for (const t of TRACKS.filter((x) => x.routes.length)) {
       for (const k of ['problem', 'concept', 'doIt', 'launchIt', 'exercises']) if (au[k]?.length) r[k] = au[k];
       delete r.launchTitle;
       if (au.prerequisites) r.prerequisites = au.prerequisites;
-      if (arr(au.steps).length) { mdSteps = au.steps.map((st, k) => resolveStep(st, k + 1, g)); r.steps = mdSteps; r.doIt = mdSteps.map((x) => x.title); }
+      if (arr(au.steps).length) {
+        mdSteps = au.steps.map((st, k) => resolveStep(st, k + 1, g));
+        // A studio with no tour video or feature screenshots shows its real overview screenshot on the first step.
+        const overview = !mdSteps.some((x) => x.media) && g.overview;
+        if (overview) mdSteps[0].media = { type: 'image', src: overview, label: `${g.name} screen` };
+        r.steps = mdSteps; r.doIt = mdSteps.map((x) => x.title);
+      }
     }
-    refs[route] = { track: t.slug, lesson: fileSlug, why: `Full lesson with the tour video and screenshots: ${trunc(g.shortDescription, 110)}` };
+    refs[route] = { track: t.slug, lesson: fileSlug, why: `Full lesson${g.tour ? ' with the tour video and screenshots' : ''}: ${trunc(g.shortDescription, 110)}` };
     apps[t.slug].app_mapping[lessonId] = { app_id: `studio-${route}`, app_name: g.name, pageId: g.openRoute };
 
-    writeCourseFile(t.slug, 'lessons', fileSlug, mdSteps ? authoredMarkdown({ title: lessons[lessons.length - 1].title, au, steps: mdSteps, trackTitle: t.title, referenceMd: lessonMarkdown(g) }) : lessonMarkdown(g), stubMarkdown(lessons[lessons.length - 1].title, summary, [...g.keyFeatures.slice(0, 5), 'The studio tour video, screenshots and a first-run checklist.']));
+    writeCourseFile(t.slug, 'lessons', fileSlug, mdSteps ? authoredMarkdown({ title: lessons[lessons.length - 1].title, au, steps: mdSteps, trackTitle: t.title, referenceMd: lessonMarkdown(g) }) : lessonMarkdown(g), stubMarkdown(lessons[lessons.length - 1].title, summary, [...g.keyFeatures.slice(0, 5), g.tour ? 'The studio tour video, screenshots and a first-run checklist.' : 'Step-by-step instructions and a first-run checklist.']));
     writeCourseFile(t.slug, 'templates', `${g.slug}-first-run`, checklistMarkdown(g));
   });
   tracks.push(track);

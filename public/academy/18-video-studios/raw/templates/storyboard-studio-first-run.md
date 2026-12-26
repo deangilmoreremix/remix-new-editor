@@ -20,7 +20,7 @@
 
 ## What you should see
 
-- A board of 3-12 (up to 40) frames with images, shot, camera, duration, description, narration and notes
+- A board of 3-12 (up to 40) frames with images, shot, camera, duration, description, narration and notes.
 - PDF shot sheet
 - CSV shot list
 - JSON file

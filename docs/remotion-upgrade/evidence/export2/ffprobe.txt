@@ -1,0 +1,54 @@
+== out/fps24.mp4
+stream|codec_name=h264|width=1280|height=720|r_frame_rate=24/1|duration=5.000000|bit_rate=126028|nb_frames=120
+stream|codec_name=aac|r_frame_rate=0/0|duration=5.013333|bit_rate=2277|nb_frames=236
+format|duration=5.013333|size=114163
+== out/fps30.mp4
+stream|codec_name=h264|width=1280|height=720|r_frame_rate=30/1|duration=5.000000|bit_rate=98827|nb_frames=150
+stream|codec_name=aac|r_frame_rate=0/0|duration=5.013333|bit_rate=2277|nb_frames=236
+format|duration=5.013333|size=98558
+== out/fps60.mp4
+stream|codec_name=h264|width=1280|height=720|r_frame_rate=60/1|duration=5.000000|bit_rate=100649|nb_frames=300
+stream|codec_name=aac|r_frame_rate=0/0|duration=5.013333|bit_rate=2277|nb_frames=236
+format|duration=5.013333|size=106577
+== out/lib-source-default.mp4
+stream|codec_name=h264|width=1920|height=1080|r_frame_rate=30/1|duration=4.000000|bit_rate=355738|nb_frames=120
+stream|codec_name=aac|r_frame_rate=0/0|duration=4.010667|bit_rate=2283|nb_frames=189
+format|duration=4.010667|size=208363
+== out/lib-720-verylow.mp4
+stream|codec_name=h264|width=1280|height=720|r_frame_rate=30/1|duration=4.000000|bit_rate=131438|nb_frames=120
+stream|codec_name=aac|r_frame_rate=0/0|duration=4.010667|bit_rate=2283|nb_frames=189
+format|duration=4.010667|size=96212
+== out/lib-720-veryhigh.mp4
+stream|codec_name=h264|width=1280|height=720|r_frame_rate=30/1|duration=4.000000|bit_rate=301346|nb_frames=120
+stream|codec_name=aac|r_frame_rate=0/0|duration=4.010667|bit_rate=2283|nb_frames=189
+format|duration=4.010667|size=181166
+== out/long20-1080.mp4
+stream|codec_name=h264|width=1920|height=1080|r_frame_rate=30/1|duration=20.000000|bit_rate=225330|nb_frames=600
+stream|codec_name=aac|r_frame_rate=0/0|duration=20.010667|bit_rate=83282|nb_frames=939
+format|duration=20.010667|size=897097
+== out/long20-720-60fps.mp4
+stream|codec_name=h264|width=1280|height=720|r_frame_rate=60/1|duration=20.000000|bit_rate=123683|nb_frames=1200
+stream|codec_name=aac|r_frame_rate=0/0|duration=20.010667|bit_rate=83282|nb_frames=939
+format|duration=20.010667|size=670641
+== out/ar43.mp4
+stream|codec_name=h264|width=1440|height=1080|r_frame_rate=30/1|duration=6.000000|bit_rate=247389|nb_frames=180
+stream|codec_name=aac|r_frame_rate=0/0|duration=6.016000|bit_rate=78261|nb_frames=283
+format|duration=6.016000|size=285966
+== out/ar43-720.mp4
+stream|codec_name=h264|width=960|height=720|r_frame_rate=30/1|duration=3.000000|bit_rate=168485|nb_frames=90
+stream|codec_name=aac|r_frame_rate=0/0|duration=3.008000|bit_rate=88188|nb_frames=142
+format|duration=3.008000|size=119901
+== out/ar219.mp4
+stream|codec_name=h264|width=2520|height=1080|r_frame_rate=30/1|duration=6.000000|bit_rate=336428|nb_frames=180
+stream|codec_name=aac|r_frame_rate=0/0|duration=6.016000|bit_rate=78261|nb_frames=283
+format|duration=6.016000|size=352746
+== out/ar219-720.mp4
+stream|codec_name=h264|width=1680|height=720|r_frame_rate=30/1|duration=3.000000|bit_rate=263021|nb_frames=90
+stream|codec_name=aac|r_frame_rate=0/0|duration=3.008000|bit_rate=88188|nb_frames=142
+format|duration=3.008000|size=155353
+== out/gif169.gif
+stream|codec_name=gif|width=480|height=270|r_frame_rate=25/2|duration=6.000000|bit_rate=N/A|nb_frames=75
+format|duration=6.000000|size=271846
+== out/gif916-fps24.gif
+stream|codec_name=gif|width=480|height=853|r_frame_rate=25/2|duration=4.000000|bit_rate=N/A|nb_frames=50
+format|duration=4.000000|size=578033

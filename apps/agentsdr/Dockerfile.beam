@@ -16,6 +16,9 @@ RUN bun host/apply.mjs --apply && bun host/apply.mjs --check \
  && bun brand/rebrand.mjs --apply && bun brand/rebrand.mjs --check \
  && rm -rf host brand
 RUN bun run build
+# Upstream's database migrations, bundled so the runtime image can run them without node_modules (beam/migrations.txt).
+RUN grep -v '^#' beam/migrations.txt | while read -r f; do \
+      bun build "$f" --target=bun --conditions=react-server --outfile="/migrations/$(basename "$f" .ts).js" || exit 1; done
 
 FROM postgres:16-bookworm
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
@@ -30,6 +33,8 @@ COPY --from=build /app/scripts/db/setup.ts ./scripts/db/setup.ts
 COPY --from=build /app/scripts/create-scheduled-job-runs.ts ./scripts/create-scheduled-job-runs.ts
 COPY beam/entrypoint.sh /app/beam-entrypoint.sh
 COPY beam/post-setup.sql /app/beam-post-setup.sql
+COPY beam/migrations.txt /app/beam-migrations.txt
+COPY --from=build /migrations /app/migrations
 RUN chmod 755 /app/beam-entrypoint.sh
 EXPOSE 3000
 ENTRYPOINT ["tini", "--", "/app/beam-entrypoint.sh"]

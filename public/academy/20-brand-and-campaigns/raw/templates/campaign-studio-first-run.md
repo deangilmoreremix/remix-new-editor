@@ -18,13 +18,17 @@
 - [ ] Turn on platform chips.
 - [ ] Click Generate Assets.
 - [ ] Edit or Animate the results, or click View campaign.
+- [ ] Optional: click 'Content plan (suggestions)', choose length, region, posts per week and start date, and read the tabs; use 'Copy captions' for the calendar.
+- [ ] Optional: on 'Competitor and social intel', enter a competitor and click 'Run public intel' (sign in first).
 
 ## What you should see
 
 - A saved campaign (goal, direction, 4 concepts)
-- One asset per selected platform: picture, headline, body, CTA and an editable layout
+- One asset per selected platform: picture, headline, body, CTA and an editable layout.
 - Generation history entries for asset pictures
 - A campaign page listing the concepts and assets
+- A 30, 60 or 90 day content plan with captions, promos, seasonal campaigns and blog ideas
+- A competitor and social report from public sources
 
 ## Notes for next time
 

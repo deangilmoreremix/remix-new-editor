@@ -102,6 +102,11 @@ export const STUDIO_LESSON_REFS = {
   "lesson": "12-smartviddownloader",
   "why": "Full lesson with the tour video and screenshots: Download videos and audio from links, then transcribe them and ask AI about them."
  },
+ "microdrama": {
+  "track": "18-video-studios",
+  "lesson": "13-microdrama-studio",
+  "why": "Full lesson: Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard,…"
+ },
  "text-to-image": {
   "track": "19-quick-generators",
   "lesson": "01-text-to-image",
@@ -160,7 +165,7 @@ export const STUDIO_LESSON_REFS = {
  "personalizer": {
   "track": "20-brand-and-campaigns",
   "lesson": "06-personalizer",
-  "why": "Full lesson with the tour video and screenshots: Make a video for each business in four guided steps, with help on every control."
+  "why": "Full lesson: Make a video for each business in four guided steps, with help on every control."
  },
  "video-agent": {
   "track": "21-agents-and-automation",
@@ -245,12 +250,22 @@ export const STUDIO_LESSON_REFS = {
  "smartsales": {
   "track": "21-agents-and-automation",
   "lesson": "17-smartsales",
-  "why": "Full lesson with the tour video and screenshots: Rehearse sales calls against an AI buyer, learn in the Academy and track your scores."
+  "why": "Full lesson: Rehearse sales calls against an AI buyer, learn in the Academy and track your scores."
  },
  "social": {
   "track": "21-agents-and-automation",
   "lesson": "18-smartsocial",
-  "why": "Full lesson with the tour video and screenshots: Plan, create, approve and publish social content in one workspace that signs you in with your SmartVideo acco…"
+  "why": "Full lesson: Plan, create, approve and publish social content in one workspace that signs you in with your SmartVideo acco…"
+ },
+ "smartchat": {
+  "track": "21-agents-and-automation",
+  "lesson": "19-smartchat",
+  "why": "Full lesson: Edit a video by chatting with an AI agent, with a full timeline editor beside it."
+ },
+ "smartreports": {
+  "track": "21-agents-and-automation",
+  "lesson": "20-smartreports",
+  "why": "Full lesson: Audit a local business and export the report."
  },
  "apps": {
   "track": "22-getting-started-and-library",
@@ -439,6 +454,11 @@ export const STUDIO_APPS_DATA = {
     "app_id": "studio-media-hub",
     "app_name": "SmartVidDownloader",
     "pageId": "media-hub"
+   },
+   "18-video-studios::13-microdrama-studio": {
+    "app_id": "studio-microdrama",
+    "app_name": "MicroDrama Studio",
+    "pageId": "microdrama"
    }
   }
  },
@@ -607,6 +627,16 @@ export const STUDIO_APPS_DATA = {
     "app_id": "studio-social",
     "app_name": "SmartSocial",
     "pageId": "social"
+   },
+   "21-agents-and-automation::19-smartchat": {
+    "app_id": "studio-smartchat",
+    "app_name": "SmartChat",
+    "pageId": "smartchat"
+   },
+   "21-agents-and-automation::20-smartreports": {
+    "app_id": "studio-smartreports",
+    "app_name": "SmartReports",
+    "pageId": "smartreports"
    }
   }
  },

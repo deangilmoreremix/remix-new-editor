@@ -401,12 +401,17 @@
       "seconds": 213,
       "base": "/guides"
     },
-    "personalizer": {
-      "seconds": 155,
+    "smartsales": {
+      "reel": {
+        "src": "/guide-reels/smartsales.mp4",
+        "poster": "/guide-reels/smartsales.poster.webp",
+        "seconds": 75
+      },
+      "seconds": 119,
       "base": "/guides"
     },
-    "smartsales": {
-      "seconds": 119,
+    "personalizer": {
+      "seconds": 155,
       "base": "/guides"
     }
   }

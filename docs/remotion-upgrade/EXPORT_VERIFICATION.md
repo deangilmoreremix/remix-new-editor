@@ -4,7 +4,7 @@
 
 `evidence/preview-vs-export-parity.txt`: left/right edges agree within 1–5 px; top differs 6–16 px because the DOM rectangle is the line box while the pixel box is glyph ink; bottom agrees within ~4 px except where the lower line is gradient-filled (not pure white). Visual side-by-side: `evidence/*-after-export.png`.
 
-**Not verified:** audio sync against real source audio, WebM/GIF/WebP, codec/bitrate/resolution options, cancel/cleanup, batch exports. No claim is made for them.
+**Scope of this first section only** (later sections below cover real MP4/WebM/GIF, audio sync, export settings, long exports): at this point audio sync, WebM, GIF, codec/bitrate/resolution options, cancel and batch were not yet verified. The current state is in the sections that follow and in the matrix (EXP-001..016).
 
 **Acceptance criterion used:** geometry (no run outside the frame; edges within 5 px of the preview) and visual inspection — not a similarity score, which would not catch a misaligned line.
 
@@ -50,4 +50,84 @@ Every file below was produced by the production `exportPersonalizedVideo` / `cap
 - **Capability detection** (`evidence/export/capabilities.json`): Chromium 158 here reports encodable video for MP4 = h264, vp8, vp9, av1; WebM = vp8, vp9, av1; audio MP4 = aac, opus, mp3, pcm, flac; WebM = opus. The export itself only asks for h264 / vp9 / vp8 and aac / opus / vorbis. Messages measured by simulating missing encoders in the same browser (init script deleting `VideoEncoder`): no video encoder -> `unsupported-browser`, "This browser cannot encode video right now. Browsers without WebCodecs video encoding - or with H.264 encoding disabled - cannot produce the file in-page. Supported alternatives: render in a recent Chrome, Edge or Safari build for MP4/H.264, or in Firefox for WebM/VP9." (66 ms, nothing rendered); no `AudioEncoder` -> still produced MP4 with AAC (the renderer's own AAC encoder is used); asking for Vorbis in WebM -> succeeded with the warning `Audio codec "vorbis" is not available in this browser for WebM (VP8); using "opus" instead.`
 - **Aspect ratios.** The composition supports exactly four shapes: 16:9, 9:16, 1:1, 4:5 (`PREVIEW_ASPECT_RATIOS`). **21:9 and 4:3 are NOT supported** (no geometry, presets, placement or export path), so they were not verified and were not added: adding a shape touches the shared type union, every layout table and the editor UI. All four supported shapes export and decode (rows above; the template audit covers all four for every design).
 - **Safe-area presets.** Platform guides already existed for TikTok, Instagram Reels, YouTube Shorts, Instagram/Facebook square, 4:5, LinkedIn square and YouTube/website 16:9. Added in `intelligence/safeZones.ts`: Instagram/Facebook Stories, Facebook Reels, Snapchat Spotlight, Pinterest Idea Pins (9:16), LinkedIn 16:9 and X video (16:9). All values are estimates (flagged `estimate: true`, shown as "(estimate)") from commonly published creator guidance, not platform-verified. Unit test: `intelligence/__tests__/safeZonesPresets.test.ts`.
-- **Still not verified:** Firefox and Safari (not available here), a GPU-backed Chrome, hardware H.264, long (>10 s) exports, exports with a real source video, WebM/GIF/WebP as animated outputs (GIF/WebP are not export formats of this product).
+- **Not verified at the time of this section** (later closed or restated in the slice sections at the end): long (>10 s) exports (now EXP-013), animated GIF (now EXP-010). Still open: Firefox and Safari, a GPU-backed Chrome, hardware H.264, exports with a real source video, animated WebP as an export format.
+
+## Export settings UI (slice `exportui`, real Chromium, evidence in `evidence/exportui/`)
+
+Export settings panel (`guided/ExportSettingsPanel.tsx`, preferences in `exportPrefs.ts`, stored locally under `smartvideo.exportPrefs.v1`) is shown in Simple Mode step 4 and in the Advanced "Render and download (no AI)" panel. The choices are applied by `resolveExportOptions` to the single render (`exportPersonalizedVideo`), to "export all shapes" and to the extra-formats export. Each row below was produced by clicking the UI in `harness/exportui/adv-render.mjs`, downloading the file the product saved, and decoding it with ffprobe and `ffmpeg -f null`.
+
+| UI choice | File | ffprobe | Size | Decode | AI requests |
+| --- | --- | --- | --- | --- | --- |
+| defaults (source, 30 fps, auto) | `media/advanced-1080p-30fps-default.mp4` | h264 1920x1080, 30 fps, 150 frames, AAC | 1,820,910 B | ok | 0 |
+| 720p, 24 fps, MP4, quality low | `media/advanced-720p-24fps-mp4-low.mp4` | h264 1280x720, 24 fps, 150 frames (6.25 s), AAC | 697,775 B | ok | 0 |
+| 720p, 30 fps, MP4, very-low | `media/advanced-720p-very-low.mp4` | h264 1280x720, 30 fps, 150 frames | 474,073 B | ok | 0 |
+| 720p, 30 fps, MP4, very-high | `media/advanced-720p-very-high.mp4` | h264 1280x720, 30 fps, 150 frames | 2,765,660 B | ok | 0 |
+| 720p, 60 fps, WebM | `media/advanced-720p-60fps.webm` | vp9 1280x720, 60 fps, 150 frames = 2.50 s, Opus | 313,450 B | ok | 0 |
+| Cancel at 10% | no file, no download event, no "Ready" view, render button enabled again | - | - | - | 0 |
+| PNG still (frame 24) | `media/still.full-960.png` (downscaled copy; the 1920x1080 original decoded) | png 1920x1080 | 558,812 B | ok | - |
+| JPEG still | `media/still.full.jpg` | mjpeg 1920x1080 | 123,996 B | ok | - |
+| Thumbnail (scale 0.25) | `media/still.thumb.png` | png 480x270 | 60,264 B | ok | - |
+
+- **Quality preset is a real control.** Same clip, same 720p/30 fps: very-low 474 KB, very-high 2.77 MB (5.8x). Mapped to `videoBitrate` of `renderMediaOnWeb`, also passed to `canRenderMediaOnWeb`.
+- **FPS and duration (superseded).** The exportui runs above were made when fps kept the frame count (24 fps = 6.25 s). Slice export2 changed this: changing fps now keeps the clip duration (`convertFrameRate`, EXP-011); see the next section.
+- **Capability detection.** MP4 and WebM buttons are disabled with a plain message when `canRenderMediaOnWeb` says the codec cannot be encoded, naming the format that does work (unit tested with a refusing stub; this Chromium supports both so the disabled state was not seen in a real browser).
+- **Animated GIF.** At the time of this slice the GIF was only the player's preview; slice export2 built GIF as a final export format (next section).
+- **Library-animation second pass (superseded).** Scale and quality were ignored at that time; slice export2 forwards both (EXP-012, next section).
+- Only Chromium was run at this stage; Firefox and WebKitGTK were run later (slice browsers, below); Safari was not.
+
+## Slice export2: GIF, fps duration, library size, long exports, rim glow, lightLeak, Lottie (real Chromium 158, harness `harness/export2/`, evidence `evidence/export2/`)
+
+Synthetic source footage only, Chromium only, production `exportPersonalizedVideo`, decoded with ffprobe/ffmpeg.
+
+| Item (matrix row) | Result |
+|---|---|
+| Animated GIF (EXP-010) | `@remotion/web-renderer` 4.0.540 has no GIF container (mp4, webm, mkv, mov, wav, mp3, aac, ogg, flac), so GIF is built from `renderFramesOnWeb` (16-frame chunks) plus `gifenc`: 16:9 6 s -> 480x270 GIF89a, 75 frames, 6.000 s, 271,846 B; 9:16 at 24 fps 4 s -> 480x853, 50 frames, 4.000 s; white-box region luma 209 at 1.5 s and 0 at 3.5 s. Limits: 480 px wide, 12.5 fps (80 ms), max 400 frames (32 s), no audio, disabled for library-animation projects. Verified by harness and decode, NOT by clicking the real UI. |
+| fps keeps duration (EXP-011) | 5 s clip: 24 fps 120 frames 5.000 s; 30 fps 150 frames 5.000 s; 60 fps 300 frames 5.000 s |
+| Library animations honour size/quality (EXP-012) | HyperFrames lt-clean-bar 4 s: default 1920x1080 355,738 bps; 720p very low 1280x720 131,438 bps; 720p very high 1280x720 301,346 bps |
+| 20 s exports (EXP-013, AUD-009, PERF-003) | 1080p 600 frames 20.0107 s container, 40-48 s wall, JS heap peak about 52 MB; 720p 60 fps 1200 frames, 63 s, heap 66 MB. Speech-like ffmpeg audio: A/V onset offsets 0 ms at all 4 onsets (off-edge -33 ms, identical to the source file). 4:3 -> 1440x1080 (720p 960x720); 21:9 -> 2520x1080 (720p 1680x720) |
+| Rim glow (FX-007) | Cause: the box-shadow drawer reads only x, y, blur and ignores spread. Fix: two stacked spread-free shadows. Changed pixels vs neutral: preview 21,340 vs export 21,097; mean abs diff 0.54 vs 0.49 noise floor (still frames) |
+| `lightLeak()` engine (FX-010) | parity preview vs export 0.41 (floor 0.49); real 3 s MP4 frame at 1.5 s differs from no-leak by 88.04 (effects) vs 88.01 (classic); render time 15.8 s vs 14.1 s vs 4.8 s with no leak |
+| Lottie, 12 real files (LOT-003) | parity diff 0.23-0.51 (floor 0.26); broken in both preview and export: text with font "sans" and no embedded glyphs; refused for size: 1.73 MB and 1.96 MB. Untested features carry an amber warning (LOT-005) |
+
+Not verified: GIF through the UI, Firefox/Safari, real footage of people, process memory (JS heap only), radial gradients / gradient strokes / matte modes 2-4 / effects / 3D / images / dotLottie in Lottie.
+
+## Slice vlayers and ui3: cuts, picture-in-picture, animated WebP (MP4 decoded)
+
+- Cuts [6-8], [1-3], [9-11 at 2x] of a 12 s source: exported 5.013 s; audio tone windows measured 900 / 1000 / 400 / 500 Hz (expected the same); source clicks at output 0.01, 1.02, 2.02, 3.02, 4.5 s (expected 0, 1, 2, 3, 4.5) (MED-011).
+- Picture-in-picture: pixel difference box vs a no-PiP export at 1.5 s is exactly x 1152..1728, y 648..972 (576x324); zero changed pixels before (0.5 s) and after (3.5 s); trimmed clip red 84 / 107 vs source 88 / 109 (untrimmed would be 19 / 39); unmuted export carries the PiP's 700 Hz tone, muted does not (MED-010).
+- Animated WebP (red 1.5 s, blue 0.5 s, green 1.0 s): `ExactAnimatedImage` 1 of 49 samples wrong (the reveal fade-in), Remotion `AnimatedImage` 22 of 49 wrong (MED-012). Not run: unequal-duration GIF through the new component, files above 400 frames / 160 M pixels (fall back to Remotion's component).
+- A PiP layer from a local file (blob): not exported at this stage; verified later in slice text4 (section below) (MED-017).
+
+## Export-only compatibility (slices designs2, designs3; stills, not MP4)
+
+Real preview screenshot vs real `captureCompositionFrame` still for all 146 designs, 12 frames over the whole clip: above 5%: 0; above 2%: 7; above 1%: 16 (CAT-006); after slice designs4 13 of those 16 are at or below 1% and 3 remain (shatter-reveal 1.09, scene-shatter-reveal 1.27, rve-rotating-carousel 1.16; CAT-010), and the audit is 1752 pass / 0 fail / 0 blocked (CAT-009). `ExportOpacityGroups` (EXP-015) fixes text inside faded elements; promo-cta and lower-third are opted out because they got worse. Flip transitions are drawn as 48 strips (card-flip-transition max 0.68%, flip-page-transition 0.49%, rve-card-flip 0.40%, rve-blinds-transition 2.62%), an approximation.
+
+## Library animations through the production export (slice ui3, `harness/libanim.mjs`)
+
+3 s 1080p exports through `exportPersonalizedVideo` + `addLibraryAnimationsToVideo`, MP4 decoded, frames at 0.8 / 1.6 / 2.4 s vs a baseline export (pass = more than 2,000 changed pixels in one frame): all 147 enabled HyperFrames items: 145 PASS, 1 WEAK (starfield, 576 px), 1 FAIL (camcorder-hud: zero-size OffscreenCanvas in drawImage). Examples at 1.6 s: lt-clean-bar 51,518 px; news-ticker 365,115; yt-lower-third 85,908; snow 9,664. Nine pinned asset files were missing from `public/hyperframes/blocks/assets/` and were vendored (sha256 matched the catalog). RemotionUI (217), template (138) and `mg:` catalogs were only sampled (3 items) or not rendered. Each export attempted the blocked `POST https://www.remotion.pro/api/track/register-usage-point`.
+
+## Slice browsers: MP4 export in Firefox and WebKitGTK (not Safari), audio after the loop fix
+
+Same 5 s, 1080p, 30 fps, 150-frame project, production `exportPersonalizedVideo`, one 16:9 project, software GL (`BROWSER_COMPATIBILITY_MATRIX.md`, `evidence/browsers/`):
+
+| Engine | Result |
+|---|---|
+| Chromium 158 | 8.5 s, 313 KB, 150 frames, 5.013 s, full decode, 0 warnings |
+| Firefox 162.0.1 (headed, Xvfb) | **61.8 s**, 264 KB, 150 frames, 5.013 s, full decode, 0 warnings; limited-range colours (about 25/255 off in saturated areas); audio curve identical to Chromium (max error 0.021, correlation 0.9991) |
+| WebKitGTK 2.52.6 (NOT Safari), with `AllowWebGLInWorkers` | 29.0 s, 370 KB, 150 frames, 5.05 s, full decode but 84 non-monotonic-dts warnings on the AAC stream; audio 48 ms late (max error 0.022, correlation 0.9990) |
+| WebKitGTK as shipped, Firefox `-headless` | no WebGL on OffscreenCanvas: export refused with one sentence naming the browser (EXP-007); nothing rendered |
+
+Audio: `<Audio loop>` restarted the fade-in, volume points and ducking at every loop pass (correlation with the gain curve 0.18 live / 0.12 export, max error 0.39 of 0.40); fixed with `loopVolumeCurveBehavior="extend"`. After the fix the export has correlation 0.9991, max error 0.021; the live Player (recorded from a PulseAudio null sink with a real click on Play, then analysed numerically; nobody listened) has correlation 0.980, max error 0.167, with gain ramps about 0.1 s late (cause not investigated) (AUD-002, AUD-007). Not run in Firefox/WebKit: 9:16, 1:1, WebM, GIF, ImageDecoder fallback, typography suites.
+
+## Slice text4: picture-in-picture from a local file (MP4 decoded)
+
+A live blob URL and a revoked one (re-made from the kept File for that export only) both export: changed-pixel box x 1152..1728, y 648..972 (the expected 576x324 window), nothing before the start or after the end, trim from second 4 matches the source, unmuted 700 Hz tone, muted 0; no File-backed blob URL left after export; an unknown dead blob is refused in 7 ms with a message naming the clip. 11 of 11 checks (`evidence/text4/pip/vlayers-blob-report.json`, MED-017). Outline on word-entrance, stagger, RTL, justified and CTA text is now a true SVG stroke, 64 of 64 checks of live Player vs export frame (`evidence/text4/stroke/verify.txt`, TYP-014).
+
+## Slice libanim: every library id through the production export
+
+665 ids (232 mg, 168 rui, 118 tpl, 147 HyperFrames), 3 s 1080p each, frames decoded at 0.8 / 1.6 / 2.4 s and compared with the production preview layer: 558 PASS, 100 WEAK, 7 FAIL (`LIBRARY_ANIMATION_VERIFICATION.md`). camcorder-hud and starfield now PASS. Fail ids: 6 mg (including mg:17a91a44 blank and mg:c8675840 tainted canvas) and rui:cursor-path. Weak and fail ids are marked in the Library panel.
+
+## Still not verified (all export sections)
+
+Safari on macOS and iOS (Firefox 162.0.1 and WebKitGTK 2.52.6 ran one 16:9 MP4 project only; no 9:16/1:1, WebM or GIF there), a real GPU (all engines used software GL), hardware H.264, real source footage of people / a real voice, animated WebP as an export format, GIF through the UI, the 107 weak or failing library ids, and listening to audible playback (live ramps about 0.1 s late, cause not investigated).
+

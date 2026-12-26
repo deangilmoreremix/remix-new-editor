@@ -1,0 +1,65 @@
+{
+ "noise": 0.0,
+ "rows": [
+  {
+   "id": "neutral",
+   "label": "nothing applied",
+   "group": "reference",
+   "baseline": "neutral",
+   "parity": 0.0,
+   "noise_floor": 0.0,
+   "effect_preview": 0.0,
+   "effect_export": 0.0
+  },
+  {
+   "id": "trans-fade-official",
+   "label": "official fade() transition mid-way (plain DOM presentation)",
+   "group": "transitions",
+   "baseline": "neutral",
+   "parity": 0.72,
+   "noise_floor": 0.0,
+   "effect_preview": 55.32,
+   "effect_export": 55.3
+  },
+  {
+   "id": "trans-crosszoom-official",
+   "label": "official crossZoom() transition mid-way (HTML-in-canvas presentation)",
+   "group": "transitions",
+   "baseline": "trans-fade-official",
+   "parity": 0.0,
+   "noise_floor": 0.72,
+   "effect_preview": 20.38,
+   "effect_export": 20.28
+  },
+  {
+   "id": "trans-blurslide-official",
+   "label": "official blurSlide() transition mid-way (HTML-in-canvas presentation)",
+   "group": "transitions",
+   "baseline": "trans-fade-official",
+   "parity": 0.0,
+   "noise_floor": 0.72,
+   "effect_preview": 52.8,
+   "effect_export": 52.88
+  },
+  {
+   "id": "motionblur-hic",
+   "label": "@remotion/motion-blur HtmlInCanvasMotionBlur on a moving box",
+   "group": "motion blur",
+   "baseline": "motionblur-none",
+   "parity": 0.0,
+   "noise_floor": 0.0,
+   "effect_preview": 0.32,
+   "effect_export": 0.32
+  },
+  {
+   "id": "motionblur-none",
+   "label": "the same moving box without motion blur (reference)",
+   "group": "motion blur",
+   "baseline": "neutral",
+   "parity": 0.0,
+   "noise_floor": 0.0,
+   "effect_preview": 81.28,
+   "effect_export": 81.28
+  }
+ ]
+}

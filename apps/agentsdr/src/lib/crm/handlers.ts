@@ -1,4 +1,5 @@
 import { and, asc, eq } from "drizzle-orm";
+import { DO_NOT_CONTACT_STAGE_KEY } from "./fallbackStage";
 import { messageParticipants } from "./participants";
 import { formatAiInstructions } from "./ai/instructions";
 import { db } from "@/lib/db";
@@ -20,6 +21,8 @@ import { setPersonDoNotContactInTransaction } from "./policies";
 import { enqueueCrmJobInTransaction, type CrmJob } from "./queue";
 import { CrmConflictError, withCrmTransaction } from "./repository";
 import { lockCrmRecord, recordAiClassificationInTransaction } from "./records";
+import { afterStageWrittenInTransaction } from "./operations";
+import { loadPipelineSettingsInTransaction } from "./pipelineSettings";
 import {
   crmCategories,
   crmClassifications,
@@ -27,11 +30,11 @@ import {
   crmConversations,
   crmKnowledgeDocumentVersions,
   crmKnowledgeDocuments,
+  crmPipelines,
   crmRecords,
   crmSequenceRuns,
   crmSequenceStepRuns,
   crmSequenceSteps,
-  crmSettings,
   crmSubcategories,
   type CrmCategoryKey,
 } from "./schema";
@@ -92,6 +95,8 @@ async function classificationContext(messageId: string): Promise<{
   personId: string;
   dncIntent: boolean;
   timeZone: string;
+  /** False in a human-run pipeline: the reading never moves the stage there. */
+  aiMovesStages: boolean;
   input: Parameters<typeof classifyCrmReply>[0];
 }> {
   const [scope] = await db.select({ message: crmConversationMessages, conversation: crmConversations, record: crmRecords })
@@ -104,7 +109,7 @@ async function classificationContext(messageId: string): Promise<{
   if (scope.record.latestInboundMessageId !== messageId) {
     throw new PermanentCrmJobError("Classification job was superseded by a newer inbound message");
   }
-  const [profile, categories, subcategories, messages, settings, currentSubcategory, knowledgeDocuments, calls, now] = await Promise.all([
+  const [profile, categories, subcategories, messages, settings, currentSubcategory, knowledgeDocuments, calls, now, pipeline] = await Promise.all([
     db.select({ person: people, company: companies }).from(people)
       .leftJoin(companies, eq(companies.id, people.companyId))
       .where(and(inOrg(people), eq(people.id, scope.record.personId))).limit(1),
@@ -120,7 +125,7 @@ async function classificationContext(messageId: string): Promise<{
       .where(and(inOrg(crmConversations), eq(crmConversations.crmRecordId, scope.record.id)))
       .orderBy(asc(crmConversationMessages.sentAt), asc(crmConversationMessages.id))
       .then((rows) => rows.map((row) => row.message)),
-    db.select().from(crmSettings).where(eq(crmSettings.pipelineId, scope.record.pipelineId)).limit(1),
+    loadPipelineSettingsInTransaction(db, scope.record.pipelineId),
     scope.record.subcategoryId
       ? db.select().from(crmSubcategories).where(eq(crmSubcategories.id, scope.record.subcategoryId)).limit(1)
       : Promise.resolve([]),
@@ -142,6 +147,8 @@ async function classificationContext(messageId: string): Promise<{
       : Promise.resolve([]),
     // Without it "back on Monday" has no date. Never fails the classification.
     loadDraftNow().catch(() => draftNow(new Date(), "UTC")),
+    db.select({ aiMovesStages: crmPipelines.aiMovesStages }).from(crmPipelines)
+      .where(and(inOrg(crmPipelines), eq(crmPipelines.id, scope.record.pipelineId))).limit(1),
   ]);
   if (!profile[0]) throw new PermanentCrmJobError(`Person ${scope.record.personId} was not found`);
   const person = profile[0].person;
@@ -217,13 +224,14 @@ async function classificationContext(messageId: string): Promise<{
     personId: scope.record.personId,
     dncIntent: detectsExplicitDncIntent(scope.message.bodyText),
     timeZone: now.timeZone,
+    aiMovesStages: pipeline[0]?.aiMovesStages ?? true,
     input: {
       ...contextInput,
-      instructions: formatAiInstructions(settings[0]?.classificationInstructions),
+      instructions: formatAiInstructions(settings?.classificationInstructions),
       policy: {
-        autoApplyConfidence: Number(settings[0]?.autoApplyConfidence ?? "0.85"),
-        reviewOther: settings[0]?.reviewOther ?? true,
-        customerRequiresReview: settings[0]?.customerRequiresReview ?? true,
+        autoApplyConfidence: Number(settings?.autoApplyConfidence ?? "0.85"),
+        reviewOther: settings?.reviewOther ?? true,
+        customerRequiresReview: settings?.customerRequiresReview ?? true,
       },
     },
   };
@@ -264,9 +272,8 @@ async function recordClassificationFailure(messageId: string, error: unknown) {
 }
 
 /**
- * After a reply is classified: read it for people it points us to
- * (referralExtract.ts). Runs once the classification has committed and
- * swallows every error — a referral that is missed can be added by hand, a
+ * Once a reply is classified, before that is stored: read it for people it
+ * points us to (referralExtract.ts). Swallows every error — a referral that is missed can be added by hand, a
  * classification that fails because of one cannot be undone.
  */
 async function extractReferralsQuietly(messageId: string, subcategoryKey: string | null): Promise<void> {
@@ -292,13 +299,30 @@ export async function handleClassificationJob(
       ...context.input,
       trace: { metadata: { crmRecordId: context.recordId, conversationId: context.conversationId, messageId: job.entityId, crmJobId: job.id } },
     }, dependencies);
+    // Read the contacts the reply names BEFORE the classification commits:
+    // committing queues the reply's draft, and the draft is told who was
+    // referred and what is missing to reach them (drafts.ts withDraftReferrals),
+    // so it can thank the referrer and ask for an email or number. Whether the
+    // classification applies or is held for review, the contact is worth a
+    // person's look. Stores nothing on the record the classification checks
+    // (no context version), so it cannot make this job stale.
+    if (!context.dncIntent) {
+      await extractReferralsQuietly(
+        job.entityId,
+        context.input.subcategories.find((subcategory) => subcategory.id === result.subcategoryId)?.key ?? null,
+      );
+    }
     await withCrmTransaction(async (tx) => {
       const appliedResult = await recordAiClassificationInTransaction(tx, {
         recordId: context.recordId,
         messageId: job.entityId,
         expectedContextVersion: context.expectedContextVersion,
         categoryKey: context.dncIntent ? "not_interested" : result.categoryKey,
-        subcategoryId: context.dncIntent ? null : result.subcategoryId,
+        // A stop request lands in Do Not Contact, never a category alone.
+        subcategoryId: context.dncIntent
+          ? context.input.subcategories.find((subcategory) => subcategory.categoryKey === "not_interested" && subcategory.key === DO_NOT_CONTACT_STAGE_KEY)?.id ?? null
+          : result.subcategoryId,
+        suggestedNextActionAt: result.suggestedNextActionAt,
         confidence: context.dncIntent ? 1 : result.confidence,
         reasoning: context.dncIntent
           ? `Explicit do-not-contact request detected. ${result.reasoning}`
@@ -310,6 +334,23 @@ export async function handleClassificationJob(
           ? result.response as Record<string, unknown>
           : { value: result.response },
       });
+      // The reading moved the stage: the stage hook, and the stage's hand-off
+      // to another pipeline, whose move restarts the work there — with this
+      // reply's draft written from the target stage's sequence (next = reply;
+      // not for a stop request) — so a hand-off ends this job's work below.
+      const handedOff = appliedResult.moved
+        ? await afterStageWrittenInTransaction(tx, {
+          record: appliedResult.record,
+          previousSubcategoryId: appliedResult.classification.previousSubcategoryId,
+          actorType: "ai",
+          actorRef: result.model,
+          handoffNext: context.dncIntent ? "follow_up" : "reply",
+          handoffClassificationId: appliedResult.classification.id,
+        })
+        : null;
+      // An explicit "stop contacting me" is the person's own request, so it
+      // sets their Do Not Contact policy in a human-run pipeline too; only
+      // the stage stays where people put it.
       if (context.dncIntent) {
         await setPersonDoNotContactInTransaction(tx, {
           personId: context.personId,
@@ -332,6 +373,7 @@ export async function handleClassificationJob(
         });
         return;
       }
+      if (handedOff) return;
       if (!appliedResult.applied || appliedResult.stale || context.dncIntent) return;
       const current = await lockCrmRecord(tx, context.recordId);
       // The rep answered from AgentSDR while this ran: that was the immediate
@@ -361,7 +403,8 @@ export async function handleClassificationJob(
       // An out-of-office notice needs no answer: whatever it stopped carries
       // on, from the day the person is back when the notice says so, and the
       // record never reaches Action required (outOfOffice.ts).
-      if (isOutOfOfficeReading(result.subcategoryId, context.input.subcategories)) {
+      // In a human-run pipeline the reply reaches a person like any other.
+      if (context.aiMovesStages && isOutOfOfficeReading(result.subcategoryId, context.input.subcategories)) {
         const resumed = await resumeOutreachAfterOutOfOfficeInTransaction(tx, {
           record: current,
           conversationId: context.conversationId,
@@ -393,14 +436,6 @@ export async function handleClassificationJob(
         payload: firstStep ? { stepRunId: firstStep.id } : { recordId: current.id },
       });
     });
-    // Whether the classification applied or is held for review, the contact
-    // the reply names is worth a person's look.
-    if (!context.dncIntent) {
-      await extractReferralsQuietly(
-        job.entityId,
-        context.input.subcategories.find((subcategory) => subcategory.id === result.subcategoryId)?.key ?? null,
-      );
-    }
   } catch (error) {
     if (!(error instanceof PermanentCrmJobError)) await recordClassificationFailure(job.entityId, error);
     throw error;

@@ -4,6 +4,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { INDUSTRIES, OBJECTIONS } from '../../data/smartsales/industries.js';
 import { copyText } from './SmartSalesAcademy';
+import { SalesScenarioLibrary, type ScenarioPracticeRequest } from './SalesScenarioLibrary';
 
 interface Industry {
   id: string; name: string; description: string; buyer: string; painPoints: string[]; offer: string;
@@ -22,7 +23,7 @@ const PRACTICE_DIFFICULTY: Record<Level, 'easy' | 'medium' | 'hard'> = { beginne
 const STAGES: Array<[string, string]> = [['opening', 'Opening'], ['discovery', 'Discovery'], ['presentation', 'Presentation'], ['objection-handling', 'Objection handling'], ['pricing', 'Pricing'], ['closing', 'Closing']];
 const STAGE_LABEL = Object.fromEntries(STAGES);
 
-export interface LibraryPracticeContext { industryId: string; objectionId: string; difficulty: 'easy' | 'medium' | 'hard'; stage: string; businessName?: string; source: 'library' }
+export interface LibraryPracticeContext { industryId: string; objectionId: string; difficulty: 'easy' | 'medium' | 'hard'; stage: string; businessName?: string; source: 'library'; playbookId?: string; dealValue?: number }
 export interface SmartSalesPracticeLibraryProps { customerId: string; onPractice?: (ctx: LibraryPracticeContext) => void }
 
 export function SmartSalesPracticeLibrary({ onPractice }: SmartSalesPracticeLibraryProps) {
@@ -36,6 +37,7 @@ export function SmartSalesPracticeLibrary({ onPractice }: SmartSalesPracticeLibr
   const [businessName, setBusinessName] = useState('');
   const [status, setStatus] = useState('');
   const [copyNote, setCopyNote] = useState('');
+  const [view, setView] = useState<'industries' | 'scenarios'>('industries');
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -61,6 +63,11 @@ export function SmartSalesPracticeLibrary({ onPractice }: SmartSalesPracticeLibr
     setStatus(`Starting a ${ctx.difficulty} role-play for ${industry.name}.`);
   };
 
+  const startScenario = (req: ScenarioPracticeRequest) => {
+    if (!onPractice) return;
+    onPractice({ industryId: req.industryId, objectionId: '', difficulty: req.difficulty, stage: '', source: 'library', playbookId: req.playbookId, ...(req.dealValue ? { dealValue: req.dealValue } : {}) });
+  };
+
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-4 p-4 text-ss-ink sm:p-8 lg:px-12 lg:py-10" data-smartsales-practice-library>
       <header>
@@ -69,6 +76,12 @@ export function SmartSalesPracticeLibrary({ onPractice }: SmartSalesPracticeLibr
         <p className="mt-2 rounded-lg border border-ss-warn/40 bg-ss-warn/10 px-3 py-2 text-xs font-semibold text-ss-warn" data-practice-simulated-note>Practice scenario: simulated prospect, not a real business.</p>
       </header>
 
+      <div role="tablist" aria-label="Library view" className="flex flex-wrap gap-2">
+        <button type="button" role="tab" id="pl-tab-industries" aria-selected={view === 'industries'} onClick={() => setView('industries')} className={`${toggle} ${view === 'industries' ? on : off}`}>Industries (25)</button>
+        <button type="button" role="tab" id="pl-tab-scenarios" aria-selected={view === 'scenarios'} onClick={() => setView('scenarios')} className={`${toggle} ${view === 'scenarios' ? on : off}`}>Sales scenarios (40)</button>
+      </div>
+      {view === 'scenarios' ? <SalesScenarioLibrary onPractice={onPractice ? startScenario : undefined} /> : (
+      <>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div>
           <label htmlFor="pl-search" className="mb-1 block text-xs font-semibold text-ss-ink2">Search</label>
@@ -135,6 +148,8 @@ export function SmartSalesPracticeLibrary({ onPractice }: SmartSalesPracticeLibr
           )}
         </section>
       </div>
+      </>
+      )}
     </div>
   );
 }

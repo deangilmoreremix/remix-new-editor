@@ -16,6 +16,7 @@ import React from 'react'
 import { ImageComparisonSlider } from '../../_upstream/rve-image-comparison-slider/ImageComparisonSlider'
 import { slotText, type DesignAdapterProps } from '../shared'
 import { RveDesignStage } from '../rveSharedDesign'
+import { useWebExportCompat } from '../webExportCompat/compat'
 import {
   BrandMediaFill,
   brandGradients,
@@ -29,6 +30,7 @@ import {
 const BEFORE_PLACEHOLDER = 'linear-gradient(135deg, #1e293b, #374151, #4b5563)'
 
 export const RveImageComparisonSliderDesign: React.FC<DesignAdapterProps> = (props) => {
+  const exportCompat = useWebExportCompat()
   const k = canvasScale(props)
   const f = 2.4 * k
   const labelPx = Math.round(24 * f)
@@ -48,6 +50,7 @@ export const RveImageComparisonSliderDesign: React.FC<DesignAdapterProps> = (pro
   return (
     <RveDesignStage designId="rve-image-comparison-slider" props={props}>
       <ImageComparisonSlider
+        exportCompat={exportCompat}
         background={sceneBackground(props)}
         frameRadius={`${Math.round(12 * f)}px`}
         afterBackground={gradients[0]}
@@ -59,7 +62,8 @@ export const RveImageComparisonSliderDesign: React.FC<DesignAdapterProps> = (pro
         beforeLabelColor="#d1d5db"
         labelFontSize={`${labelPx}px`}
         labelFontWeight={700}
-        labelShadow="0 2px 12px rgba(0,0,0,0.55)"
+        // Export: the renderer paints this text-shadow twice (measured about 1.9x the shadow density at the soft edge), so alpha a with 1-(1-a)^2 = 0.55.
+        labelShadow={exportCompat ? "0 2px 12px rgba(0,0,0,0.33)" : "0 2px 12px rgba(0,0,0,0.55)"}
         labelWhiteSpace="nowrap"
         dividerWidth={`${Math.max(2, Math.round(3 * f))}px`}
         dividerColor="#ffffff"

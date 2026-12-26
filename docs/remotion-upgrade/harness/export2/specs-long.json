@@ -1,0 +1,8 @@
+[
+{"id":"long20-1080","videoUrl":"http://localhost:5331/__v/src20.mp4","seconds":20,"prefs":{}},
+{"id":"long20-720-60fps","fps":60,"videoUrl":"http://localhost:5331/__v/src20.mp4","seconds":20,"prefs":{"resolution":"720p"}},
+{"id":"ar43","aspect":"4:3","videoUrl":"http://localhost:5331/__v/src20.mp4","seconds":6,"prefs":{"quality":"low"}},
+{"id":"ar219","aspect":"21:9","videoUrl":"http://localhost:5331/__v/src20.mp4","seconds":6,"prefs":{"quality":"low"}},
+{"id":"ar43-720","aspect":"4:3","videoUrl":"http://localhost:5331/__v/src20.mp4","seconds":3,"prefs":{"resolution":"720p"}},
+{"id":"ar219-720","aspect":"21:9","videoUrl":"http://localhost:5331/__v/src20.mp4","seconds":3,"prefs":{"resolution":"720p"}}
+]

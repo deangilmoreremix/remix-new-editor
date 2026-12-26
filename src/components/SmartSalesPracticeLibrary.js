@@ -235,12 +235,28 @@ const STYLES = `
   border: 0;
   border-radius: 12px;
   background: var(--ssl-accent);
-  color: var(--ssl-accent);
+  color: #050505;
   font-size: 0.9rem;
   font-weight: 900;
   cursor: pointer;
 }
 .ssl-start:hover { filter: brightness(1.08); }
+.ssl-view { display: flex; flex-direction: column; gap: 14px; }
+.ssl-view[hidden] { display: none; }
+.ssl-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.ssl-tab {
+  padding: 7px 14px;
+  border: 1px solid var(--ssl-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ssl-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ssl-tab:hover { border-color: var(--ssl-muted); }
+.ssl-tab[aria-selected="true"] { border-color: var(--ssl-accent); background: rgba(217, 255, 0, 0.12); color: var(--ssl-accent); }
+.ssl-scenarios-note { margin: 0; color: var(--ssl-muted); font-size: 0.8rem; }
 @media (max-width: 560px) {
   .ssl-filters { grid-template-columns: 1fr; }
   .ssl-grid { grid-template-columns: 1fr; }
@@ -266,7 +282,7 @@ function ensureStyles(root) {
   root.appendChild(style);
 }
 
-export function SmartSalesPracticeLibrary({ onPractice = null } = {}) {
+export function SmartSalesPracticeLibrary({ onPractice = null, mountScenarios = null } = {}) {
   const uid = `sspl-${++instanceCount}`;
   const root = el('div', 'smartsales-practice-library');
   root.dataset.smartsalesPracticeLibrary = '';
@@ -655,6 +671,50 @@ export function SmartSalesPracticeLibrary({ onPractice = null } = {}) {
     updateFilterUI();
     renderDetail();
   }
+
+  // Two views: the 25 industries (above) and the 40 sales scenarios (the shared React view, mounted the first time it is opened).
+  const industriesView = el('div', 'ssl-view');
+  industriesView.dataset.sslView = 'industries';
+  industriesView.append(filters, count, status, grid, empty, detail);
+  const scenariosView = el('div', 'ssl-view');
+  scenariosView.dataset.sslView = 'scenarios';
+  scenariosView.hidden = true;
+  const tabs = el('div', 'ssl-tabs');
+  tabs.setAttribute('role', 'tablist');
+  tabs.setAttribute('aria-label', 'Library view');
+  const makeTab = (id, label) => {
+    const b = el('button', 'ssl-tab', label);
+    b.type = 'button';
+    b.id = `${uid}-tab-${id}`;
+    b.setAttribute('role', 'tab');
+    return b;
+  };
+  const tabIndustries = makeTab('industries', 'Industries (25)');
+  const tabScenarios = makeTab('scenarios', 'Sales scenarios (40)');
+  tabs.append(tabIndustries, tabScenarios);
+  let scenariosMounted = false;
+  function setView(view) {
+    const sc = view === 'scenarios';
+    tabIndustries.setAttribute('aria-selected', String(!sc));
+    tabScenarios.setAttribute('aria-selected', String(sc));
+    industriesView.hidden = sc;
+    scenariosView.hidden = !sc;
+    if (sc && !scenariosMounted) {
+      scenariosMounted = true;
+      if (typeof mountScenarios === 'function') {
+        Promise.resolve(mountScenarios(scenariosView)).catch(() => {
+          scenariosMounted = false;
+          scenariosView.replaceChildren(el('p', 'ssl-scenarios-note', 'Could not load the sales scenarios. Reload the page to try again.'));
+        });
+      } else {
+        scenariosView.replaceChildren(el('p', 'ssl-scenarios-note', 'The sales scenarios open from the SmartSales AI studio.'));
+      }
+    }
+  }
+  tabIndustries.addEventListener('click', () => setView('industries'));
+  tabScenarios.addEventListener('click', () => setView('scenarios'));
+  root.append(tabs, industriesView, scenariosView);
+  setView('industries');
 
   render();
   return root;

@@ -1,0 +1,15 @@
+src20.mp4 v: h264 1280 x 720 30/1 frames 600 dur 20.000000 | container dur 20.000000 size 264960
+  audio edges: [('on', 1.0), ('off', 3.0), ('on', 4.5), ('off', 7.5), ('on', 10.0), ('off', 14.0), ('on', 15.5), ('off', 19.0)]
+  video edges: [('on', 1.0), ('off', 3.033), ('on', 4.5), ('off', 7.533), ('on', 10.0), ('off', 14.033), ('on', 15.5), ('off', 19.033)]
+  A-V onset offsets (ms): [0, 0, 0, 0]
+  A-V offset offsets (ms): [-33, -33, -33, -33]
+out/long20-1080.mp4 v: h264 1920 x 1080 30/1 frames 600 dur 20.000000 | container dur 20.010667 size 897097
+  audio edges: [('on', 1.0), ('off', 3.0), ('on', 4.5), ('off', 7.5), ('on', 10.0), ('off', 14.0), ('on', 15.5), ('off', 19.0)]
+  video edges: [('on', 1.0), ('off', 3.033), ('on', 4.5), ('off', 7.533), ('on', 10.0), ('off', 14.033), ('on', 15.5), ('off', 19.033)]
+  A-V onset offsets (ms): [0, 0, 0, 0]
+  A-V offset offsets (ms): [-33, -33, -33, -33]
+out/long20-720-60fps.mp4 v: h264 1280 x 720 60/1 frames 1200 dur 20.000000 | container dur 20.010667 size 670641
+  audio edges: [('on', 1.0), ('off', 3.0), ('on', 4.5), ('off', 7.5), ('on', 10.0), ('off', 14.0), ('on', 15.5), ('off', 19.0)]
+  video edges: [('on', 1.0), ('off', 3.033), ('on', 4.5), ('off', 7.533), ('on', 10.0), ('off', 14.033), ('on', 15.5), ('off', 19.033)]
+  A-V onset offsets (ms): [0, 0, 0, 0]
+  A-V offset offsets (ms): [-33, -33, -33, -33]

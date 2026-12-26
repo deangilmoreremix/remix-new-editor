@@ -1,0 +1,106 @@
+{
+ "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+ "api": {
+  "VideoEncoder": true,
+  "AudioEncoder": true,
+  "VideoDecoder": true,
+  "AudioDecoder": true,
+  "ImageDecoder": true,
+  "VideoFrame": true,
+  "AudioData": true,
+  "OffscreenCanvas": true,
+  "MediaRecorder": true,
+  "AudioContext": true,
+  "webkitAudioContext": false,
+  "CompressionStream": true,
+  "Worker": true,
+  "SharedArrayBuffer": false,
+  "FontFace": true,
+  "requestVideoFrameCallback": true,
+  "Intl.Segmenter": true,
+  "crossOriginIsolated": false
+ },
+ "videoEncoder": {
+  "h264": true,
+  "h264High": true,
+  "vp8": true,
+  "vp9": true,
+  "av1": true
+ },
+ "audioEncoder": {
+  "aac": false,
+  "opus": true
+ },
+ "videoDecoder": {
+  "h264": true,
+  "vp9": true
+ },
+ "mediaRecorder": {
+  "video/mp4;codecs=avc1": true,
+  "video/webm;codecs=vp9": true,
+  "video/webm;codecs=vp8": true,
+  "video/webm;codecs=av1": true
+ },
+ "remotionCanRender": {
+  "mp4-h264-aac": {
+   "canRender": true,
+   "issues": []
+  },
+  "mp4-h264-muted": {
+   "canRender": true,
+   "issues": []
+  },
+  "webm-vp9-opus": {
+   "canRender": true,
+   "issues": []
+  },
+  "webm-vp8-opus": {
+   "canRender": true,
+   "issues": []
+  }
+ },
+ "encodable": {
+  "video-mp4": [
+   "h264",
+   "vp8",
+   "vp9",
+   "av1"
+  ],
+  "audio-mp4": [
+   "aac",
+   "opus",
+   "mp3",
+   "pcm-s16",
+   "flac"
+  ],
+  "video-webm": [
+   "vp8",
+   "vp9",
+   "av1"
+  ],
+  "audio-webm": [
+   "opus"
+  ]
+ },
+ "probeWebExportSupport": {
+  "mp4": {
+   "ok": true,
+   "codec": "h264",
+   "reason": null
+  },
+  "webm": {
+   "ok": true,
+   "codec": "vp9",
+   "reason": null
+  }
+ },
+ "fonts": {
+  "loadedInter": 0,
+  "status": "loaded",
+  "inter": 396.41,
+  "dejavu": 445.76,
+  "monospace": 433.48,
+  "sansSerif": 380.16,
+  "dataUrlFontFace": "constructed"
+ }
+}

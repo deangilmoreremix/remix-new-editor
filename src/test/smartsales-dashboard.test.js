@@ -320,7 +320,7 @@ describe('SmartSalesPage: the Progress tab', () => {
 
     expect(page.querySelector('#ssai-tab-dashboard').getAttribute('aria-selected')).toBe('true');
     expect(page.querySelector('#ssai-panel-dashboard').hidden).toBe(false);
-    // Locked here (no SmartSales plan): the unlock card, not the hosted summary. Nothing is fetched, no hosted frame is built.
+    // Signed out here: the sign-in card, not the hosted summary. Nothing is fetched, no hosted frame is built.
     expect(page.querySelector('#ssai-panel-dashboard [data-smartsales-locked="dashboard"]')).not.toBeNull();
     expect(page.querySelector('[data-smartsales-dashboard]')).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();

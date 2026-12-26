@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
+import { leadNamedFollowUpAt } from "./leadNamedFollowUp";
 import { db } from "@/lib/db";
 import { inboxContacts, inboxMessages } from "@/lib/inbox/schema";
 import { people } from "@/lib/leads/schema";
@@ -16,6 +17,10 @@ import { whatsappMessages } from "@/lib/whatsapp/schema";
 import { crmChannelSendProvider } from "./channels";
 import { insertConversationMessageInTransaction } from "./conversations";
 import { recordBookingLinkSentInTransaction, resolveBookingLinkInTransaction } from "./bookingLink";
+import { crmCaseStudyUrl, recordCaseStudyLinkSentInTransaction, resolveCaseStudyLinkInTransaction } from "./caseStudyLink";
+import { bodyHasCodedCaseStudyLink } from "./caseStudyLinkToken";
+import { hasMeetingLinkToken, MEETING_LINK_TOKEN, replaceMeetingLinkToken } from "./calendar";
+import { finishSentMeetingAction, performDraftMeetingAction } from "./calendar.server";
 import { appendCrmEvent } from "./events";
 import { isEmailDoNotContact, isPersonDoNotContact } from "./policies";
 import { CrmConfigurationValidationError } from "./categories";
@@ -31,6 +36,7 @@ import { draftInOrg, lockCrmRecord } from "./records";
 import { inOrg } from "@/lib/tenancy/scope";
 import {
   crmClassifications,
+  crmSubcategories,
   crmConversationMessages,
   crmConversations,
   crmDrafts,
@@ -43,6 +49,7 @@ import {
   type CrmSendActorType,
 } from "./schema";
 import { assertCurrentCrmContext } from "./stateMachine";
+import { crmSendErrorMessage, providerStatusIsDefinite } from "./sendErrors";
 import {
   adoptCurrentSequenceStepInTransaction,
   continueWithThenSequenceInTransaction,
@@ -155,10 +162,7 @@ export class DefiniteCrmSendError extends Error {
 function providerErrorIsDefinite(error: unknown): boolean {
   // Nothing was submitted: the platform was never connected.
   if (error instanceof DefiniteCrmSendError || isPlatformNotConnectedError(error)) return true;
-  if (!error || typeof error !== "object") return false;
-  const value = error as { code?: unknown; status?: unknown; response?: { status?: unknown } };
-  const status = Number(value.status ?? value.response?.status ?? value.code);
-  return Number.isInteger(status) && status >= 400 && status < 500 && ![408, 409, 425, 429].includes(status);
+  return providerStatusIsDefinite(error);
 }
 
 export const sendThroughCrmProvider: CrmSendAdapter = async (input) => {
@@ -348,15 +352,33 @@ async function prepareSend(tx: CrmTransaction, input: {
     if (await isSuppressed(address)) throw new CrmConflictError(`${address} is on the suppression list; remove it from Cc/Bcc to send`);
     if (await isEmailDoNotContact(tx, address)) throw new CrmConflictError(`${address} is marked Do Not Contact; remove it from Cc/Bcc to send`);
   }
-  const draftText = draft.editedBodyText?.trim() || draft.aiBodyText?.trim() || "";
+  let draftText = draft.editedBodyText?.trim() || draft.aiBodyText?.trim() || "";
   if (!draftText) throw new CrmConflictError("Draft has no sendable body");
+  // {{meeting_link}} becomes the join link of the meeting this draft just
+  // booked (performDraftMeetingAction ran before this transaction).
+  let draftHtml = draft.editedBodyHtml ?? draft.aiBodyHtml;
+  if (hasMeetingLinkToken(draftText) || hasMeetingLinkToken(draftHtml)) {
+    const meetingUrl = draft.meetingAction?.status === "done" ? draft.meetingAction.meetingUrl : null;
+    if (!meetingUrl) {
+      throw new CrmConflictError(`The message has ${MEETING_LINK_TOKEN} but no meeting was booked with a join link; remove it and send again`);
+    }
+    draftText = replaceMeetingLinkToken(draftText, meetingUrl);
+    draftHtml = draftHtml === null ? null : replaceMeetingLinkToken(draftHtml, meetingUrl);
+  }
   // {{booking_link}} becomes the record's own Cal.com link here, so the
   // attempt, the provider and the stored message all carry the real URL.
-  const { bodyText, bodyHtml } = await resolveBookingLinkInTransaction(tx, {
+  const bookingResolved = await resolveBookingLinkInTransaction(tx, {
     recordId: record.id,
     pipelineId: record.pipelineId,
     bodyText: draftText,
-    bodyHtml: draft.editedBodyHtml ?? draft.aiBodyHtml,
+    bodyHtml: draftHtml,
+  });
+  // {{case_study_link}} likewise: the case study page with the same record code as ?c=.
+  const { bodyText, bodyHtml } = await resolveCaseStudyLinkInTransaction(tx, {
+    recordId: record.id,
+    pipelineId: record.pipelineId,
+    bodyText: bookingResolved.bodyText,
+    bodyHtml: bookingResolved.bodyHtml,
   });
   const request: CrmSendAdapterInput = {
     channel: draft.channel,
@@ -398,6 +420,31 @@ async function prepareSend(tx: CrmTransaction, input: {
     contextVersion: record.contextVersion,
   });
   return { attemptId: attempt.id, draftId: draft.id, personId: record.personId, request };
+}
+
+/**
+ * The day this reply asked us to follow up on (leadNamedFollowUp.ts), from
+ * its applied reading; null for none, a held or stale reading, or an
+ * out-of-office notice (that flow keeps its own return day).
+ */
+async function leadNamedFollowUpAtInTransaction(
+  tx: CrmTransaction,
+  recordId: string,
+  messageId: string | null,
+  now: Date,
+): Promise<Date | null> {
+  if (!messageId) return null;
+  const [reading] = await tx.select({
+    status: crmClassifications.status,
+    suggestedNextActionAt: crmClassifications.suggestedNextActionAt,
+    stageKey: crmSubcategories.key,
+  }).from(crmClassifications)
+    .leftJoin(crmSubcategories, eq(crmSubcategories.id, crmClassifications.appliedSubcategoryId))
+    .where(and(eq(crmClassifications.crmRecordId, recordId), eq(crmClassifications.messageId, messageId)))
+    .orderBy(desc(crmClassifications.createdAt)).limit(1);
+  if (!reading || !["auto_applied", "accepted", "overridden"].includes(reading.status)) return null;
+  if (reading.stageKey === "out_of_office") return null;
+  return leadNamedFollowUpAt(reading.suggestedNextActionAt, now);
 }
 
 async function finishSuccessfulSend(
@@ -449,6 +496,14 @@ async function finishSuccessfulSend(
     // it came from {{booking_link}} or a pasted link that was given the code.
     if (record.bookingCode && prepared.request.bodyText.includes(`metadata[c]=${record.bookingCode}`)) {
       await recordBookingLinkSentInTransaction(tx, record.id, now);
+    }
+    // Same for the case study page: its link with the record's code in the sent body.
+    // (record is locked afresh here, after prepareSend committed the code, so bookingCode is the one used.)
+    if (record.bookingCode) {
+      const pageUrl = await crmCaseStudyUrl(tx, record.pipelineId);
+      if (pageUrl && bodyHasCodedCaseStudyLink(prepared.request.bodyText, pageUrl, record.bookingCode)) {
+        await recordCaseStudyLinkSentInTransaction(tx, record.id, now);
+      }
     }
     const { message } = await insertConversationMessageInTransaction(tx, {
       conversationId: conversation.id,
@@ -548,6 +603,7 @@ async function finishSuccessfulSend(
     await tx.update(crmDrafts).set({ status: "sent", updatedAt: now }).where(eq(crmDrafts.id, draft.id));
 
     let nextActionAt: Date | null = null;
+    let nextStepRunId: string | null = null;
     let workflowState = record.workflowState;
     if (draft.sequenceStepRunId) {
       const [scope] = await tx.select({ stepRun: crmSequenceStepRuns, run: crmSequenceRuns, step: crmSequenceSteps })
@@ -572,6 +628,7 @@ async function finishSuccessfulSend(
           });
           if (next) {
             nextActionAt = next.dueAt;
+            nextStepRunId = next.stepRunId;
             workflowState = "waiting";
           } else {
             await tx.update(crmSequenceRuns).set({ status: "completed", updatedAt: now })
@@ -609,6 +666,24 @@ async function finishSuccessfulSend(
         inArray(crmDrafts.status, ["generating", "awaiting_review", "failed"]),
       ));
     }
+    // The reply named when to follow up ("let me get back to you mid next
+    // week"): nothing comes before that day. With nothing scheduled the
+    // record waits for it (and reaches Action required on the day); a
+    // follow-up due sooner moves to it. Only from this reply's applied
+    // reading — out-of-office has its own return-day flow (outOfOffice.ts).
+    if (record.contextVersion === draft.expectedContextVersion && (workflowState === "idle" || workflowState === "waiting")) {
+      const leadNamedAt = await leadNamedFollowUpAtInTransaction(tx, record.id, draft.replyForMessageId ?? record.latestInboundMessageId, now);
+      if (leadNamedAt && (!nextActionAt || nextActionAt < leadNamedAt)) {
+        if (nextActionAt && nextStepRunId) {
+          await tx.update(crmSequenceStepRuns).set({ dueAt: leadNamedAt, updatedAt: now })
+            .where(eq(crmSequenceStepRuns.id, nextStepRunId));
+        }
+        if (!nextActionAt || nextStepRunId) {
+          nextActionAt = leadNamedAt;
+          workflowState = "waiting";
+        }
+      }
+    }
     await tx.update(crmRecords).set({
       workflowState,
       lastOutboundAt: now,
@@ -643,7 +718,7 @@ async function finishSuccessfulSend(
 }
 
 async function finishFailedSend(prepared: PreparedSend, error: unknown, definite: boolean, actorRef?: string | null) {
-  const message = error instanceof Error ? error.message : String(error);
+  const message = crmSendErrorMessage(error);
   return withCrmTransaction(async (tx) => {
     const [attempt] = await tx.select().from(crmSendAttempts)
       .where(eq(crmSendAttempts.id, prepared.attemptId)).limit(1).for("update");
@@ -687,6 +762,10 @@ export async function sendDraft(input: {
   ccEmails?: string[];
   bccEmails?: string[];
 }, dependencies: { send?: CrmSendAdapter } = {}) {
+  // The draft's meeting is made on Cal.com first: if Cal.com refuses, this
+  // throws and nothing is sent, so a message never confirms a meeting that
+  // does not exist. Done once per draft, even across retried sends.
+  const meeting = await performDraftMeetingAction(input.draftId, input.revision);
   const prepared = await withCrmTransaction((tx) => prepareSend(tx, input));
   if ("replay" in prepared) {
     const [attempt] = await db.select().from(crmSendAttempts).where(eq(crmSendAttempts.id, prepared.attemptId)).limit(1);
@@ -699,7 +778,9 @@ export async function sendDraft(input: {
       throw new DefiniteCrmSendError("This Person was marked Do Not Contact before provider submission");
     }
     const result = await (dependencies.send ?? sendThroughCrmProvider)(prepared.request);
-    return await finishSuccessfulSend(prepared, result, input.actorRef);
+    const attempt = await finishSuccessfulSend(prepared, result, input.actorRef);
+    if (meeting) await finishSentMeetingAction(prepared.draftId);
+    return attempt;
   } catch (error) {
     const definite = providerErrorIsDefinite(error);
     await finishFailedSend(prepared, error, definite, input.actorRef);
@@ -774,8 +855,12 @@ export async function reconcileDeliveryUncertain(input: {
         updatedAt: now,
       }).where(eq(crmSequenceStepRuns.id, draft.sequenceStepRunId));
     }
-    await tx.update(crmRecords).set({ workflowState: "error", nextActionAt: null, updatedAt: now })
-      .where(eq(crmRecords.id, record.id));
+    // An open record goes to Problems so a person retries the message; a record
+    // closed since the send stays closed: settling a stale attempt must not reopen it.
+    if (record.workflowState !== "closed") {
+      await tx.update(crmRecords).set({ workflowState: "error", nextActionAt: null, updatedAt: now })
+        .where(eq(crmRecords.id, record.id));
+    }
     await appendCrmEvent(tx, {
       personId: record.personId, crmRecordId: record.id, pipelineId: record.pipelineId,
       eventType: "message.delivery_reconciled", actorType: "authenticated_operator", actorRef: input.actorRef,

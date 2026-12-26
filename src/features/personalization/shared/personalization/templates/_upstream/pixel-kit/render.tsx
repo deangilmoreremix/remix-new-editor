@@ -4,7 +4,7 @@
 // upstream    : https://github.com/deangilmoreremix/free-remotion-templates (main @ f648980e528defb7594e24c6447055f0540f340b)
 // upstream src: src/pixel-kit/render.tsx
 // license     : MIT License — Copyright (c) 2026 Trimora Inc. (RenderComp). The MIT copyright notice and permission notice must be retained in all copies or substantial portions of the software.
-// Upstream code is reproduced verbatim apart from this header comment.
+// Edited copy (slice designs4, re-pinned on purpose): adds tallCanvasHeight; Upstream code is reproduced verbatim apart from this header comment and that addition.
 // ---------------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2026 Trimora Inc.
 // SPDX-License-Identifier: MIT
@@ -64,6 +64,16 @@ export const PixelStage: React.FC<{
     </AbsoluteFill>
   );
 };
+
+// ---------------------------------------------------------------------------
+// Edited copy (slice designs4, re-pinned on purpose): tallCanvasHeight — internal canvas height for a frame that is TALLER than the 480x270
+// scene was drawn for. The scene keeps its internal width (so the pixel grid and the type stay the same size relative to the frame width) and
+// gains rows instead of being letterboxed. 16:9 and wider frames return the original height, so those frames are drawn exactly as before.
+// ---------------------------------------------------------------------------
+export function tallCanvasHeight(iw: number, ih: number, width: number, height: number): number {
+  if (!(width > 0) || !(height > 0)) return ih;
+  return Math.max(ih, Math.round((iw * height) / width));
+}
 
 // ---------------------------------------------------------------------------
 // Beat drive.

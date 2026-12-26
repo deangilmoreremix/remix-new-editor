@@ -76,6 +76,16 @@ export interface LayerTypography {
 
 export const REFERENCE_FRAME_HEIGHT = 1080
 
+/** True when the outline of this typography is drawn by an UNDERLAY copy of the text (gradient text). See `outlineUnderlayCss`. */
+export function needsOutlineUnderlay(t: LayerTypography | undefined): boolean {
+  return Boolean(t?.outline && t.gradient)
+}
+
+/** The opacity the text group is faded with, or undefined when the text is opaque. See `TextOpacityGroup`. */
+export function textGroupOpacity(t: LayerTypography | undefined): number | undefined {
+  return t?.textOpacity !== undefined && t.textOpacity < 1 ? t.textOpacity : undefined
+}
+
 /** The role's default soft shadow as a filter (blur radius halved: a filter takes a standard deviation), for text that cannot carry a text-shadow. */
 const DEFAULT_DROP_SHADOW = 'drop-shadow(0px 2px 7px rgba(0,0,0,.55)) drop-shadow(0px 1px 1px rgba(0,0,0,.6))'
 
@@ -199,26 +209,56 @@ export function decorationBleedPx(t: LayerTypography | undefined, fontSizePx: nu
  * The CSS the typography adds on top of the role's own text style. `ink` (composition px) places a gradient on the glyph extent when the
  * text element is wider than its text.
  */
+/**
+ * `background-clip: text` only paints inside the element's own box, so a descender or diacritic that hangs below a tight line box (Arabic tails, "g", "y")
+ * lost its gradient and showed the outline colour (measured: 696 red pixels beyond the glyphs in the mixed-direction gradient case). The box gets bottom
+ * padding for the overflow, cancelled by an equal negative margin, so the text does not move.
+ */
+export const GRADIENT_OVERFLOW_EM = 0.35
+export function gradientOverflowPx(fontSizePx: number): number { return Math.round(fontSizePx * GRADIENT_OVERFLOW_EM * 100) / 100 }
+export function gradientOverflowCss(fontSizePx: number): Record<string, string> {
+  const px = gradientOverflowPx(fontSizePx)
+  return { paddingBottom: `${px}px`, marginBottom: `${-px}px` }
+}
+
 export function typographyCss(
   t: LayerTypography | undefined,
   fontSizePx: number,
   defaultShadow: string,
   ink?: { offsetLeftPx: number; widthPx: number; heightPx: number; scale?: number },
+  /** The outline and the shadow are drawn by a true-stroke SVG copy under the text (`OutlineStrokeUnderlay`): the text itself carries neither. */
+  strokeUnderlay?: boolean,
 ): Record<string, string | number> {
   const css: Record<string, string | number> = {}
   if (!t) return css
-  if (t.textOpacity !== undefined) css.opacity = t.textOpacity
+  if (strokeUnderlay && t.outline) {
+    css.textShadow = 'none'
+    if (t.gradient) {
+      const g = t.gradient
+      css.backgroundImage = `linear-gradient(${g.angle}deg, ${g.from}, ${g.to})`
+      css.WebkitBackgroundClip = 'text'
+      css.backgroundClip = 'text'
+      css.WebkitTextFillColor = 'transparent'
+      css.color = 'transparent'
+      Object.assign(css, gradientOverflowCss(fontSizePx))
+      if (ink) {
+        const k = ink.scale ?? 1
+        css.backgroundRepeat = 'no-repeat'
+        css.backgroundSize = `${(ink.widthPx * k).toFixed(2)}px ${(ink.heightPx * k + gradientOverflowPx(fontSizePx)).toFixed(2)}px`
+        css.backgroundPosition = `${(ink.offsetLeftPx * k).toFixed(2)}px 0px`
+      }
+    }
+    return css
+  }
+  // The text's own opacity is NOT set here: the exporter fades each draw operation (text, every shadow of a ring) on its own, so a text with a
+  // ring or a shadow came out far brighter than the preview. The caller wraps the text in `TextOpacityGroup` instead, which the exporter
+  // composes as one group (verified in the real export, slice-typo2.md), so a translucent text has the same ring, shadow and gradient as an opaque one.
   const sh = t.shadow
   const offset = sh ? sh.distance * fontSizePx * 0.7071 : 0
   const hasCustom = Boolean(sh && !(sh.distance === 0 && sh.softness === 0))
-  // Two things the browser exporter cannot do with a text-shadow: (1) text that is also translucent is drawn once per shadow layer plus once
-  // for itself, each at the text's alpha, so it comes out far brighter than the preview (0.4 opacity -> ~0.78 with the default two-layer
-  // shadow); (2) text clipped to a gradient has the shadow painted over the gradient. In both cases the shadow becomes a filter on the
-  // element (drawn correctly by both). An outline is a ring of shadows, so it has the same two problems and is not drawn on them.
-  const translucent = t.textOpacity !== undefined && t.textOpacity < 1
-  if (t.gradient || translucent) {
-    // No outline on these two: a stroke under translucent letters shows through them in the exporter (not in the browser), and the exporter
-    // draws a stroke's joins as miters (long spikes on letters like "e") that the browser does not, so the two would not match.
+  if (t.gradient) {
+    // Text clipped to a gradient has a text-shadow painted over the gradient by the exporter: the shadow becomes a filter on the element
+    // (drawn correctly by both). The outline of gradient text is drawn by an underlay copy of the text (`outlineUnderlayCss`).
     css.textShadow = 'none'
     const drop = sh ? (hasCustom ? `drop-shadow(${offset.toFixed(2)}px ${offset.toFixed(2)}px ${(sh.softness * fontSizePx).toFixed(2)}px ${sh.color})` : null) : defaultShadow === 'none' ? null : DEFAULT_DROP_SHADOW
     if (drop) css.filter = drop
@@ -237,7 +277,7 @@ export function typographyCss(
     }
     if (sh) {
       if (hasCustom) shadows.push(`${offset.toFixed(2)}px ${offset.toFixed(2)}px ${(sh.softness * fontSizePx).toFixed(2)}px ${sh.color}`)
-    } else shadows.push(defaultShadow)
+    } else if (defaultShadow && defaultShadow !== 'none') shadows.push(defaultShadow)
     css.textShadow = shadows.length ? shadows.join(', ') : 'none'
   }
   if (t.gradient) {
@@ -247,14 +287,58 @@ export function typographyCss(
     css.backgroundClip = 'text'
     css.WebkitTextFillColor = 'transparent'
     css.color = 'transparent'
+    Object.assign(css, gradientOverflowCss(fontSizePx))
     if (ink) {
       const k = ink.scale ?? 1
       css.backgroundRepeat = 'no-repeat'
-      css.backgroundSize = `${(ink.widthPx * k).toFixed(2)}px ${(ink.heightPx * k).toFixed(2)}px`
+      css.backgroundSize = `${(ink.widthPx * k).toFixed(2)}px ${(ink.heightPx * k + gradientOverflowPx(fontSizePx)).toFixed(2)}px`
       css.backgroundPosition = `${(ink.offsetLeftPx * k).toFixed(2)}px 0px`
     }
   }
   return css
+}
+
+/**
+ * Outline for opaque GRADIENT text. The exporter paints a text-shadow ring over `background-clip: text` gradients and cannot stroke text with
+ * round joins, so the ring is drawn by a second copy of the text UNDER the gradient copy: this is that copy's style (merged over the main
+ * text's style). The gradient copy is opaque, so it hides the ring's own glyph shape and only the ring around the letters shows. Verified
+ * in the real export (docs/remotion-upgrade/slice-typo2.md). See-through text is faded as one group by `TextOpacityGroup`, which covers the underlay too.
+ */
+export function outlineUnderlayCss(t: LayerTypography, fontSizePx: number): Record<string, string | number> {
+  const o = t.outline
+  if (!o) return {}
+  const r = o.width * fontSizePx
+  const steps = r <= 2 ? 8 : r <= 6 ? 16 : 24
+  const ring: string[] = []
+  for (let i = 0; i < steps; i += 1) {
+    const a = (2 * Math.PI * i) / steps
+    ring.push(`${(r * Math.cos(a)).toFixed(2)}px ${(r * Math.sin(a)).toFixed(2)}px 0px ${o.color}`)
+  }
+  return {
+    backgroundImage: 'none',
+    WebkitBackgroundClip: 'border-box',
+    backgroundClip: 'border-box',
+    color: o.color,
+    WebkitTextFillColor: o.color,
+    textShadow: ring.join(', '),
+    // The main copy's drop-shadow filter (gradient text takes its shadow as a filter) does not apply to the ring copy.
+    filter: 'none',
+    pointerEvents: 'none',
+  }
+}
+
+/**
+ * The drop shadow of outlined text drawn with a stroke underlay, as a CSS `filter` for the SVG copy (the shadow is then the shadow of the
+ * outlined letters, under them). Undefined = none. Blur is the shadow's radius, halved for the filter's standard deviation.
+ */
+export function strokeUnderlayShadowFilter(t: LayerTypography, fontSizePx: number, defaultShadow: string): string | undefined {
+  const sh = t.shadow
+  if (sh) {
+    if (sh.distance === 0 && sh.softness === 0) return undefined
+    const offset = sh.distance * fontSizePx * 0.7071
+    return `drop-shadow(${offset.toFixed(2)}px ${offset.toFixed(2)}px ${(sh.softness * fontSizePx * 0.5).toFixed(2)}px ${sh.color})`
+  }
+  return defaultShadow === 'none' ? undefined : DEFAULT_DROP_SHADOW
 }
 
 export interface TextBackgroundShape {

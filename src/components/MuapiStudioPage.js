@@ -19,6 +19,7 @@ export function MuapiStudioPage() {
   const container = document.createElement('div');
   container.className = 'w-full h-full overflow-hidden bg-app-bg text-white';
   container.dataset.studio = 'muapi-studio';
+  container.dataset.studioRoot = '';
 
   const host = document.createElement('div');
   host.className = 'w-full h-full';

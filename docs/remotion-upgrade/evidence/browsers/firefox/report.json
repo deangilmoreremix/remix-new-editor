@@ -1,0 +1,54 @@
+{
+ "browser": "firefox",
+ "steps": {
+  "probe": {
+   "ok": true,
+   "ms": 2403,
+   "ua": "Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+  },
+  "layoutcmp": {
+   "ok": true,
+   "ms": 1181,
+   "cases": 21
+  },
+  "player-preview": {
+   "ok": true,
+   "ms": 2840,
+   "w": 960,
+   "h": 540,
+   "text": "Same-day repairs you can trust\n20% off this week",
+   "imgs": 2
+  },
+  "still-png": {
+   "ok": true,
+   "ms": 479,
+   "width": 1920,
+   "height": 1080,
+   "bytes": 442740
+  },
+  "lottie-still": {
+   "ok": true,
+   "ms": 2012,
+   "exportBytes": 408659
+  },
+  "export-video": {
+   "ok": true,
+   "ms": 62218,
+   "exportOk": true,
+   "ext": "mp4",
+   "bytes": 263635,
+   "exportMs": 61800,
+   "frames": 150,
+   "fps": 30,
+   "size": "1920x1080",
+   "streams": [
+    "video:h264 1920x1080",
+    "audio:aac"
+   ],
+   "duration": "5.013333",
+   "decode": "full decode ok"
+  }
+ },
+ "version": "162.0.1",
+ "ua": "Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+}
