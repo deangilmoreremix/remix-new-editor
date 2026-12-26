@@ -1,0 +1,13 @@
+FAIL cap-ar             whole MAD=0.214 region MAD=0.79 hot px=321
+FAIL cap-ar-latin       whole MAD=0.229 region MAD=0.76 hot px=276
+FAIL cap-he             whole MAD=0.215 region MAD=0.80 hot px=288
+FAIL cap-en-ar          whole MAD=0.191 region MAD=0.70 hot px=163
+FAIL cap-ar-karaoke     whole MAD=0.246 region MAD=0.79 hot px=458
+FAIL cap-ar-karaoke2    whole MAD=0.237 region MAD=0.70 hot px=238
+FAIL cap-he-karaoke     whole MAD=0.256 region MAD=0.80 hot px=417
+FAIL cap-ar-box         whole MAD=0.184 region MAD=0.69 hot px=323
+FAIL cap-ar-outline     whole MAD=0.331 region MAD=1.22 hot px=665
+FAIL cta-ar             whole MAD=0.141 region MAD=1.04 hot px=115
+FAIL cta-he             whole MAD=0.146 region MAD=1.03 hot px=75
+FAIL cta-ar-outline     whole MAD=0.178 region MAD=1.32 hot px=115
+failures 12

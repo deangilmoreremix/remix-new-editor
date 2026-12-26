@@ -1,0 +1,20 @@
+[
+ {
+  "id": "studio-ar",
+  "frame": 20,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "studio-he",
+  "frame": 20,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "studio-ar-latin",
+  "frame": 20,
+  "w": 960,
+  "h": 540
+ }
+]

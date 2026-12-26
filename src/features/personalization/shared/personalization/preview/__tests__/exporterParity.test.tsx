@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { BlurGroupMark, blurReachPx } from '../TextOpacityGroup'
 import { MotionText } from '../MotionText'
 import { foldBlurPx } from '../motionFx'
-import { DIGIT_JOINER, analyzeRuns, bidiContext, breakParts, pieceStarts, realRuns, resolveBrackets, strokedParts } from '../OutlineStrokeUnderlay'
+import { DIGIT_JOINER, analyzeRuns, bidiClassOf, bidiContext, breakParts, pieceStarts, realRuns, resolveBrackets, resolveNeutrals, strokedParts } from '../OutlineStrokeUnderlay'
 
 const html = (node: React.ReactNode) => renderToStaticMarkup(React.createElement(React.Fragment, null, node))
 
@@ -57,8 +57,9 @@ describe('paired brackets (UAX #9 BD16, rule N0)', () => {
     expect(resolveBrackets('()', true)).toEqual([null, null])
     expect(resolveBrackets('a(b', false)).toEqual([null, null, null])
   })
-  it('a number inside a pair counts as right to left', () => {
-    expect(resolveBrackets('A(12)', true)[1]).toBe('R')
+  it('a number inside a pair counts as right to left unless it follows a Latin letter (W7 makes it Latin)', () => {
+    expect(resolveBrackets('\u05D0(12)', true)[1]).toBe('R')
+    expect(resolveBrackets('A(12)', true)[1]).toBe('L')
   })
   it('nested pairs are matched innermost first and canonical equivalents match', () => {
     const d = resolveBrackets('ب([ب])ب', true)
@@ -135,5 +136,50 @@ describe('the real text of a right-to-left paragraph, as the exporter draws it',
     const parts = breakParts('24-7')
     expect(parts).toEqual(['24-7'])
     expect(html(strokedParts('24-7', undefined, parts, 0))).toContain('font-feature-settings:&quot;calt&quot; 0')
+  })
+})
+
+describe('full N1/N2 for single mirrored characters (final15)', () => {
+  // Every row was checked against the browser's own drawing in real Chromium (harness/bidiprobe.mjs, evidence/final15/bidiprobe-full-rule.txt):
+  // [text, paragraph is right to left, the character index, whether it is at an odd level (mirrored)]
+  const cases: Array<[string, boolean, number, boolean]> = [
+    ['Step 1) \u0628\u062F\u0621', false, 0, false], // digit after Latin is Latin (W7), so the ")" sits between L and R: the left-to-right paragraph's direction
+    ['ab 12) \u0628', false, 0, false],
+    ['\u0628 A(12)', true, 0, false], // W7 inside a right-to-left paragraph: "(" is between Latin and Latin
+    ['\u0628 A(12)', true, 1, false],
+    ['\u062E\u062F\u0645\u0627\u062A 1) abc', true, 0, true], // Arabic number (W2), then Latin: the paragraph's direction, right to left
+    ['\u05E9\u05D9\u05E8\u05D5\u05EA 1) abc', true, 0, true],
+    ['\u0628 ) \u0628', true, 0, true], // between R and R
+    ['abc ) \u062E\u062F\u0645\u0629', false, 0, false], // between L and R in a left-to-right paragraph
+    ['\u062E\u062F\u0645\u0629 ( abc', true, 0, true],
+    ['\u0628 ! ) a', true, 0, true], // a run of neutrals between R and L: the paragraph's direction
+    ['a 1,2) \u0628', false, 0, false], // a comma between two European numbers joins them (W4), Latin before them: L
+    ['\u062E\u062F\u0645\u0627\u062A $12 (a', true, 0, true], // a currency sign next to a number is part of the number (W5)
+  ]
+  it.each(cases)('%j (rtl %s): bracket %i mirrored: %s', (text, rtl, nth, mirrored) => {
+    const at = [...text].map((c, i) => (/[()<>]/.test(c) ? i : -1)).filter((i) => i >= 0)[nth]
+    expect(resolveNeutrals(text, rtl)[at] === 'R').toBe(mirrored)
+  })
+  it('the simplified rule (nearest strong letter or digit on each side) was wrong for digits after a Latin letter', () => {
+    // A digit after Latin text is Latin: the old rule counted it as right to left and mirrored the ")" the browser leaves alone.
+    expect(analyzeRuns('Step 1) \u0628\u062F\u0621 \u0627\u0644\u0639\u0645\u0644').swap.some(Boolean)).toBe(false)
+  })
+  it('classifies digits, separators and terminators the way UAX #9 does', () => {
+    expect(bidiClassOf('5')).toBe('EN')
+    expect(bidiClassOf('\u0665')).toBe('AN')
+    expect(bidiClassOf('\u06F5')).toBe('EN')
+    expect(bidiClassOf('+')).toBe('ES')
+    expect(bidiClassOf(',')).toBe('CS')
+    expect(bidiClassOf('$')).toBe('ET')
+    expect(bidiClassOf('%')).toBe('ET')
+    expect(bidiClassOf('(')).toBe('ON')
+    expect(bidiClassOf(' ')).toBe('WS')
+    expect(bidiClassOf('\u0652')).toBe('NSM')
+    expect(bidiClassOf('\u061F')).toBe('AL')
+    expect(bidiClassOf('\u0928')).toBe('L')
+  })
+  it('an explicit paragraph direction overrides the one read from the first letter', () => {
+    expect(analyzeRuns('abc ) \u062E', true).swap.some(Boolean)).toBe(true)
+    expect(analyzeRuns('abc ) \u062E', false).swap.some(Boolean)).toBe(false)
   })
 })

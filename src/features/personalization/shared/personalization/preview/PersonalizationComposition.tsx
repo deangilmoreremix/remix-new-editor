@@ -1012,6 +1012,10 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
               typography: layer.typography,
               strokeLabel: ctaStroke,
             })
+            // The label's rows get the same exporter-side treatment as the headline text (mirrored brackets in right-to-left labels, see `realRuns`).
+            const ctaRows = box.lines ?? []
+            const ctaAnalysis = analyzeRuns(ctaRows.join(' '))
+            const ctaStarts = pieceStarts(ctaRows)
             return (
               <AbsoluteFill key={layer.id} style={layerStyle}>
                 {/* Flex centering keeps a pill wider than its estimated box centered on both sides. */}
@@ -1023,9 +1027,9 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     <TextOpacityGroup inline opacity={textGroupOpacity(layer.typography)}>
                       {ctaStroke && layer.typography && box.lines ? (
                         // Outlined label: a true SVG stroke under the label rows (the pill's text-shadow ring is not used).
-                        <StrokedCtaLabel typography={layer.typography} fontSizePx={box.fontSizePx} pillStyle={ctaPill} lines={box.lines} defaultShadow="none" rows={(decorative) => box.lines!.map((line, li) => <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap' }}>{line}</div>)} />
+                        <StrokedCtaLabel typography={layer.typography} fontSizePx={box.fontSizePx} pillStyle={ctaPill} lines={box.lines} defaultShadow="none" rows={(decorative) => box.lines!.map((line, li) => <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap' }}>{realRuns(line, ctaStarts[li] ?? 0, ctaAnalysis)}</div>)} />
                       ) : box.lines && box.lines.length > 0
-                        ? box.lines.map((line, li) => <div key={li} data-testid="text-line" style={{ whiteSpace: 'nowrap' }}>{line}</div>)
+                        ? box.lines.map((line, li) => <div key={li} data-testid="text-line" style={{ whiteSpace: 'nowrap' }}>{realRuns(line, ctaStarts[li] ?? 0, ctaAnalysis)}</div>)
                         : text}
                     </TextOpacityGroup>
                   </span>
