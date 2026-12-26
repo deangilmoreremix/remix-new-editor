@@ -225,3 +225,30 @@ Not confirmed or dependent on something not applied: turned-off personal links s
 Tests: `src/lib/landingPages/__tests__/tooltipCopy.test.js` (9: every wired control has copy, every copy is wired, none empty, no sales words, numbers match the code, tip behaviour in jsdom) and `src/components/__tests__/FindMyBrandVideoPages.test.js` (7). Chromium, stand-ins only: `e2e/video-pages/tp11-tooltips.spec.js` (2: 1280 px with mouse and keyboard, 390 px with touch) and `e2e/video-pages/tp12-demo-pages.spec.js` (2: free demo section at 1280 and 390, guide page). Whole `e2e/video-pages` suite: 30 of 30 pass (26 earlier + 4). Screenshots: `tp11-tooltip-phone.png`, `tp12-free-demo-desktop.png`, `tp12-free-demo-phone.png`, `tp12-guide-featured.png`, `t05-featured-section.png` (all under 300 KB). Not covered in Chromium: the save-conflict tip bubble itself (the conflict flow is covered by T10b; the tip is unit-tested only), the campaign and after-the-form-is-sent tips (unit-tested wiring only).
 
 These Chromium runs use local stand-in services (in-memory database, fake Clerk). They are NOT production verification.
+
+## Slice 7: per-row parity matrix and ports (VP-001 to VP-134)
+
+The full row-by-row matrix is in [`PARITY_MATRIX_VP_001_134.md`](PARITY_MATRIX_VP_001_134.md): OHB status, remix status, the remix files (read, not guessed), the stand-in Chromium spec and the exact gap for each of the 134 rows. It replaces the older "essential tasks" view as the source of truth. No row claims production verification.
+
+Ported in this slice (each with unit tests, a Chromium stand-in spec, an askKb entry and `npm run docs:studios` / `check:docs` clean):
+
+| Rows | What | Main files | Spec |
+|---|---|---|---|
+| VP-106, 107, 108, 109, 114 | "Search and sharing" panel: search title, description, share title/description/picture, public or unlisted, branded 1200 x 630 share card and branded QR (downloads made in the browser) | `src/components/landingPages/publishPanel.js`, `src/lib/landingPages/enhance/shareAssets.js`, `netlify/edge-functions/page-meta.js` (`previewFacts`) | `tp13-publish-share.spec.js` |
+| VP-042, 043, 044, 132, 134 | "Check this page": must-fix and advice list, accessibility and layout audit, broken-asset probe, picture optimiser, speed measure | `src/components/landingPages/qualityPanel.js` | `tp14-quality-check.spec.js` |
+| VP-040, 054 | Section visibility: device, personal link, personal value, date window | `editor/visibility.jsx`, `editor/visibilityRules.js`, `editor/showWhenBounds.js`, `enhance/ruleConstants.js`, `pages/VideoPage.jsx` | `tp15-visibility.spec.js` |
+| VP-090 | After-send rules on lead forms | `enhance/sales.js`, `editor/formOptions.jsx`, `editor/components.jsx` | `tp16-after-rules.spec.js` |
+
+Defect fixed: the server publish gate (`server/publishGate.js`) reported "The page has no sections" for every classic template page (clean, dark, hero, minimal, sales), so publishing one was refused. A classic page now passes through the gate with an empty report. Regression tests: `serverSlice3.test.js` and the Chromium `tp14` classic-page test (it fails with the fix removed).
+
+Changed expectations (not weakened): the tooltip banned-claims list no longer bans "share card", "1200" and "png", because the share card now exists; it still bans claims of hosting. The Find My Brand limitation text now says the pictures are downloads made in the browser and not hosted.
+
+### Rows left, with the exact blocker
+
+- Needs a migration that is not applied here: VP-105 custom slugs (`landing_page_slugs`, route), VP-111 private pages (database must refuse anonymous reads), VP-035 private server-side drafts, the interactions table behind VP-078, 079, 088, 089, 091 to 096, 098 to 100 (no creating migration for `landing_page_interactions` exists in this repo), and `20261216090000`, `20261216110000`, `20261223100000`, `20261223110000` for schedule, expiry, revisions, revoked links and private profile.
+- Needs a deployment: `netlify/edge-functions/page-meta.js` (link previews for VP-106 to 108), the `lead-capture` function, the discovery worker (VP-001 to 011 and 032 run against fixtures only).
+- Needs a CDN or resizing host: VP-128 responsive images.
+- Needs the shared profile bridge: VP-012.
+- Implementable but not done in this pass: VP-041 image fit and focal point, VP-064 interactive questions, VP-067 Picture-in-Picture, VP-068 speed and quality, VP-069 conditional form fields UI, VP-071 progressive profiling, VP-072 qualification panel, VP-074 lead magnet delivery, VP-081 to 083 page-type filter, VP-110 embed size controls, VP-126 and 133 completing lazy images and reduced motion, VP-031 / 038 / 039 saved kits, sections and templates UI (the logic in `brandKits.js` and `library.js` has no caller), VP-030 theme recommendation UI.
+
+Chromium (stand-ins only, NOT production): tp13 2, tp14 2, tp15 2, tp16 1, all passing; the earlier 30 specs were passing before this slice (see the Chromium sections above).
