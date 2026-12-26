@@ -191,18 +191,21 @@ function competitorReport(report, ctx) {
   } else for (const c of nearby.slice(0, 8)) rows.push([c.name, c.distanceM == null ? '–' : c.distanceM < 1000 ? `${c.distanceM} m` : `${(c.distanceM / 1000).toFixed(1)} km`, c.website || '–', 'Listed on OpenStreetMap, not audited', `[${R.add('OpenStreetMap (Overpass)', (report.profile || {}).collectedAt || report.startedAt, 'Nearby businesses')}]`]);
 
   S.push({ id: 'summary', title: 'Summary', blocks: [
-    compared ? p(`${cmp.competitors.filter((c) => c.status === 'audited').length} nearby competitor${cmp.competitors.filter((c) => c.status === 'audited').length === 1 ? '' : 's'} with a website ${cmp.competitors.filter((c) => c.status === 'audited').length === 1 ? 'was' : 'were'} audited with the same light checks (three pages each, no browser) and compared on ${cmp.indicators.filter((i) => i.position).length} measures.`, 'verified')
+    compared ? p(`${cmp.competitors.filter((c) => c.status === 'audited').length} nearby competitor${cmp.competitors.filter((c) => c.status === 'audited').length === 1 ? '' : 's'} with a website ${cmp.competitors.filter((c) => c.status === 'audited').length === 1 ? 'was' : 'were'} audited with the same light checks (three pages each${cmp.probe && (cmp.probe.status === 'measured' || cmp.probe.status === 'partial') ? ', plus one browser pass each for speed and phone layout' : ', no browser'}) and compared on ${cmp.indicators.filter((i) => i.position).length} measures.`, 'verified')
       : callout(`No competitor comparison is available for this audit. ${cmp && cmp.reason ? cmp.reason : 'No nearby businesses with a website were found in the public map data, or the business location was not known.'} Nothing in this report is estimated to fill the gap.`, 'note'),
     p('Only what both sides could measure is compared. A measure that could not be read is shown as “not measured” and left out, never counted as zero.', 'note'),
   ] });
   S.push({ id: 'profiles', title: 'Competitor profiles', blocks: [rows.length ? table(['Business', 'Distance', 'Website', 'What was done', 'Source'], rows, 'Business names and websites come from OpenStreetMap contributors (ODbL). Coverage varies, so this is a sample, not every competitor.') : p('No nearby competitors were found.', 'note')] });
 
+  const PROBE_IDS = ['loadTime', 'weight', 'requests', 'phone'];
   const group = (ids, title, note) => {
     const inds = compared ? cmp.indicators.filter((i) => ids.includes(i.id)) : [];
     return { id: `cmp-${ids[0]}`, title, blocks: inds.length ? [table(['Measure', 'This business', ...inds[0].competitors.map((c) => c.name), 'Position'], inds.map((i) => [i.label, i.you.display, ...i.competitors.map((c) => c.display), i.position || 'not compared'])), ...(note ? [p(note, 'note')] : [])] : [p(compared ? 'This measure was not available.' : 'No competitor data was collected.', 'note')] };
   };
   if (compared) {
-    S.push(group(['seo', 'accessibility'], 'Website quality and search (SEO) comparison', 'Speed and mobile layout need a browser, so they are not compared for competitors.'));
+    const probed = cmp.indicators.some((i) => PROBE_IDS.includes(i.id));
+    S.push(group(['seo', 'accessibility'], 'Website quality and search (SEO) comparison', probed ? null : 'Speed and phone layout were not compared: ' + (cmp.probe && cmp.probe.reason ? cmp.probe.reason : 'no browser measurement was available.')));
+    if (probed) S.push(group(PROBE_IDS, 'Website speed and phone layout comparison', 'One load per site at desktop size and one at phone size, measured the same way for every site from this server. A single load is a sample, so figures close together are called level; this is not a Lighthouse score. Lower is better for load time, data and requests.'));
     S.push(group(['video'], 'Video marketing comparison', 'Counts videos embedded on the three pages read.'));
     S.push(group(['posts', 'content', 'brand', 'feedback'], 'Social, content and brand comparison', 'Posts are counted from a public feed. Social follower numbers are not read.'));
     S.push(group(['conversion', 'forms'], 'Lead generation comparison'));

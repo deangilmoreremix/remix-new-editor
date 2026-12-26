@@ -173,6 +173,7 @@ Principle: add **one data model and one report layer** on top of the existing pi
 | 05 Six reports | **Done (local, fixtures)** | free-audit suite 402/402 (new `test/reports.test.mjs`, 21 tests), gateway and theme checks, every format re-read with its own library and converted by LibreOffice (Word 21 pages, PowerPoint 90 slides, Excel opens), the web page printed to PDF and checked on a phone-width screen, and a Chromium run through the real gateway that downloaded all 28 files and viewed and printed one. Details in section 12. | this commit |
 | 06 Proposals and ROI | **Done (local, fixtures)** | free-audit suite 428/428 (new `test/proposal.test.mjs`, 26 tests), gateway and theme checks, and a Chromium run through the real gateway: edit services and prices, add a custom service, fill in the seven return numbers, save, see the labelled hypothetical results and package totals, open Report 6 as a web page, Word, PowerPoint and Excel with the edits, download the sales text and use a Copy button. Details in section 13. | this commit |
 | 07 SmartVideo integration and final test | **Done (local, fixtures; thin links only)** | free-audit suite 442/442 (new `test/handoff.test.mjs`, 14 tests), gateway 23/23, theme check; OpenHiggsBolt vitest (new host-listener, handoff, Video Pages prefill and Audit-website tests; 1557 related tests pass), `tsc` only the 2 old errors; remix lint and build, new host tests; Chromium through the real gateway with the real OpenHiggsBolt and remix host components in a cross-origin frame. See section 14. | this commit |
+| Gap A: competitor speed and phone layout | **Done (local, fixtures)** | free-audit suite 461/461 (new `test/benchmark-browser.test.mjs`, 19 tests, 6 of them in real Chromium), Chromium run through the real gateway with fixture competitors. Details in section 15. | this commit |
 
 ## 9. Task 02 record
 
@@ -342,3 +343,28 @@ The core workflow (steps 1 to 9, and the video) needs no API key, account or pai
 - A Video Pages "Create video page" button shows only on the OpenHiggsBolt site; smartvid.app does not announce it.
 - Each action is entitled by the studio it opens; a person without that plan sees that studio's own prompt.
 - Everything ran on fixtures; the real host pages were exercised with a stand-in for the Clerk and entitlement layer. Docker, Beam, the Netlify proxy and a real Clerk sign-in are untested.
+
+## 15. Gap A record: competitors compared on speed and phone layout
+
+**Gap:** competitors were read with the light audit only (three pages, no browser), so the comparison table said speed and mobile layout were "not compared".
+
+**Existing functionality reused:** the browser worker (`browser/worker.mjs`, `render.mjs`, the guarded forward proxy `proxy.mjs` that refuses every non-public address, the client's single queue), `benchmark.mjs` (competitor picking, per-site and stage deadlines, cancellation), the comparison table, the recommendations and the six-report model that already read `report.comparison`.
+
+**New functionality:**
+- **A light probe** (`probeBoth` in `render.mjs`, `POST /v1/probe` on the worker, `render.probe(url)` on the client). It takes no screenshots and runs no axe or Lighthouse. Desktop size: the load-event time, the bytes that came over the network (Chromium's own transfer sizes) and the number of requests of the first page. Phone size: viewport tag, sideways scrolling, tap-target size and tiny text. One load each, so a figure is a sample, not an average. It runs behind the same guarded proxy as every render, so a competitor address (which comes from OpenStreetMap tags written by strangers) cannot reach a private address, and nothing from the page except these numbers is returned.
+- **Four new measures** in the comparison table, after the original ten (which are unchanged): page load time (desktop), data downloaded by the first page, requests made by the first page (lower is better for all three), and a phone layout score out of 100 (viewport tag 40, no sideways scroll 40, tap targets 20, scaled to what could be measured). Figures close together (within 20 % or 400 ms for load time, 15 % or 60 KB for data, 3 requests, 5 points for phone layout) are called level, because one load is noisy.
+- **Same method on both sides:** the business's own page is probed first, then each competitor whose light audit worked, one page at a time (the worker serves one page at a time). A site that did not answer, or whose address is private, is never probed. This is not the Lighthouse score in the business's own Speed category, and the notes say so.
+- **Limits:** 40 s per site, 75 s for the stage, cancel stops it, and the probe waits at most 45 s for the browser; anything that does not finish is "not measured" with its reason (`comparison.probe`, `competitors[].probe`), never scored.
+- **Where it shows:** the comparison card, the Competitor Intelligence report (a new "Website speed and phone layout comparison" section, or a line saying why there is none), the recommendations (advantages and disadvantages are worded correctly for lower-is-better measures) and the 90-day plan inputs.
+- With no browser configured nothing changes except the note says speed and phone layout were not compared and why.
+
+**APIs and libraries:** none new (playwright-core and Chromium were already in the image). No credentials.
+
+**Changed files:** `free-audit/src/{benchmark,audit,recommend}.mjs`, `free-audit/src/browser/{render,worker,client}.mjs`, `free-audit/src/reports/model.mjs`, `free-audit/src/ui/app.js`, new `free-audit/test/benchmark-browser.test.mjs`, the studio guide, the brand README and the OpenHiggsBolt feature page. `REPORT_VERSION` is unchanged: the change only adds rows and fields.
+
+**Known limitations:**
+- A single load from the pod's own network position, with a cold browser and no throttling: it shows which site is lighter or slower from here, not what a visitor on a phone sees. It is not Lighthouse and not field data.
+- Competitors are measured only when the light audit worked and the browser is free; a busy browser or a slow site leaves the measure out for that site.
+- Each audit with competitors now makes up to four extra page loads in the browser (two sizes each), which adds up to about a minute at worst.
+- Only the first page is measured, as for the business itself.
+- Ran only on fixtures; real competitor sites, Docker, Beam and a real sign-in are untested.

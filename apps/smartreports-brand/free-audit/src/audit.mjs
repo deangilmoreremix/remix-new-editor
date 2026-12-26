@@ -135,6 +135,7 @@ export async function runAudit(input, opts = {}) {
   const comparisonRun = !light && pub && opts.competitors !== false && footprintData
     ? Promise.resolve().then(() => benchmark({
       own: { categories }, footprint: footprintData, ownHost: site.host, normalize: normalizeUrl, limit: Number.isFinite(opts.competitors) ? opts.competitors : 3, now, signal: opts.signal,
+      probe: opts.probe || (opts.browser && typeof opts.browser.probe === 'function' ? opts.browser.probe : null), ownUrl: site.home.url,
       lightAudit: opts.competitorAudit || ((u) => runAudit(u, { light: true, now, allowPrivate: opts.allowPrivate, lookup: opts.lookup, resolver: opts.resolver, signal: opts.signal, retryWaitMs: 0 })),
     })).catch(() => null)
     : null;

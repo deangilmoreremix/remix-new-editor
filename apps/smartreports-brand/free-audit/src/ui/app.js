@@ -147,7 +147,7 @@
     });
     var notRead = cmp.competitors.filter(function (c) { return c.status !== 'audited'; });
     return h('div', { class: 'card' }, h('h3', null, 'How you compare with nearby competitors'),
-      h('p', { class: 'muted' }, 'Read lightly on ' + date(cmp.collectedAt) + ' (three pages each, no browser). Ahead on: ' + (cmp.ahead.join(', ') || 'nothing measured') + '. Behind on: ' + (cmp.behind.join(', ') || 'nothing measured') + '.'),
+      h('p', { class: 'muted' }, 'Read lightly on ' + date(cmp.collectedAt) + ' (three pages each' + (cmp.probe && (cmp.probe.status === 'measured' || cmp.probe.status === 'partial') ? ', plus one browser pass each for speed and phone layout' : ', no browser') + '). Ahead on: ' + (cmp.ahead.join(', ') || 'nothing measured') + '. Behind on: ' + (cmp.behind.join(', ') || 'nothing measured') + '.'),
       h('div', { class: 'tablewrap' }, h('table', { class: 'prof cmp' }, h('thead', null, h('tr', null, head.concat([h('th', null, 'You are')]))), h('tbody', null, rows))),
       notRead.length ? h('p', { class: 'muted' }, 'Not compared: ' + notRead.map(function (c) { return c.name + ' (' + c.error + ')'; }).join('; ') + '.') : null,
       cmp.notes.map(function (n) { return h('p', { class: 'muted small' }, n); }));
