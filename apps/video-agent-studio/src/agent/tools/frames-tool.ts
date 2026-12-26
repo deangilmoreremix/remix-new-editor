@@ -10,14 +10,14 @@ import { prepareBrowserRenderSnapshots } from './renderSnapshotMedia';
 import { resolveTimeline } from './timeline-target';
 import { maybeDescribeFramesResult } from '../vision';
 import { allTimelineCutTimesSeconds } from '../../export/quality';
-import { framePage, finishFramePage, type FramePage } from './frame-sampling';
+import { overviewFrames, framePage, finishFramePage, type FramePage } from './frame-sampling';
 import { MAX_FRAMES, pickFrames } from './frames-pick';
 
 // view_timeline_frames + view_asset_frames provide visual inspection tools.
 //
-// - view_asset_frames: media contact sheet (sourceTimesMs midpoints, up to 8 samples)
+// - view_asset_frames: media contact sheet (up to 8 samples in source-time order)
 // - view_timeline_frames: COMPOSED timeline stills (draft edits included)
-// Both return labeled JPEG evidence the model can SEE (multimodal tool_result).
+// Both return labeled image evidence the model can SEE (multimodal tool_result).
 //
 // Local paths:
 // - Asset videos under /media/uploads → fast ffmpeg /api/extract-frames (contact sheet)
@@ -210,7 +210,7 @@ async function renderStills(
       body: JSON.stringify({
         state: prepared.state,
         frames,
-        grid: page?.grid ?? true, longEdge: page?.resolution,
+        focus: page?.focus, grid: page?.grid ?? true, longEdge: page?.resolution,
         fps: prepared.state.fps,
         ...(prepared.project && timelineId ? { project: prepared.project, timelineId } : {}),
       }),
@@ -255,11 +255,12 @@ async function extractAssetContactSheet(
   if (!src.startsWith('/media/uploads/')) return null;
   if (asset.kind !== 'video' && asset.kind !== 'gif') return null;
 
-  const body: Record<string, unknown> = { src, resolution: page?.resolution, individual: page && !page.grid };
+  const body: Record<string, unknown> = { src, focus: page?.focus, resolution: page?.resolution, individual: page && !page.grid };
   const sourceTimesMs = page?.times ?? explicitSourceTimesMs(args, fps);
   if (sourceTimesMs) {
     body.sourceTimesMs = sourceTimesMs;
   } else {
+    if (args.count === undefined) body.adaptive = true;
     body.count = Math.max(1, Math.min(MAX_FRAMES, Math.round(Number(args.count) || DEFAULT_ASSET_SCAN)));
     if (typeof args.fromSeconds === 'number') body.fromMs = Math.round(args.fromSeconds * 1000);
     if (typeof args.toSeconds === 'number') body.toMs = Math.round(args.toSeconds * 1000);
@@ -303,7 +304,7 @@ async function extractAssetContactSheet(
         `源资产「${asset.name}」contact sheet`,
         data.sampleCount ? `${data.sampleCount} samples` : '',
         labelLine,
-        '（未进时间线合成；每格≈对应源时间区间中点）',
+        '（未进时间线合成；按素材时间顺序排列）',
       ].filter(Boolean).join(' · '),
       renderedBy: data.renderedBy ?? 'ffmpeg',
       sampleCount: data.sampleCount,
@@ -371,7 +372,7 @@ async function viewTimelineFrames(args: Args, ctx: AgentContext): Promise<unknow
     return [frame - 1, frame];
   }))].sort((a, b) => a - b) : undefined;
   const page = framePage(args, state.fps, 0, total, DEFAULT_TIMELINE_SCAN, cuts, undefined, true);
-  const frames = page ? [...new Set(page.frames)] : pickFrames(args, total, state.fps, DEFAULT_TIMELINE_SCAN);
+  const frames = page ? [...new Set(page.frames)] : overviewFrames(args, state, total, DEFAULT_TIMELINE_SCAN);
   if (!frames.length) return { note: 'No visible cuts in this interval.', frames: [] };
   const note = `时间线「${state.name}」${frames.length} 帧（绝对时间线坐标 f${frames.join(', f')}，共 ${total} @${state.fps}fps）——目标时间线草稿合成画面（含未提交编辑）`;
   const rendered = await renderStills(state, frames, note, project, state.id, page);
@@ -428,6 +429,7 @@ async function viewAssetFrames(args: Args, ctx: AgentContext): Promise<unknown> 
       const sourceTimesMs = explicitSourceTimesMs(constrainedArgs, fps);
       const sheet = await extractBlobContactSheet(asset.src, {
         sourceTimesMs,
+        adaptive: constrainedArgs.count === undefined && !sourceTimesMs,
         count,
         fromMs: typeof constrainedArgs.fromSeconds === 'number'
           ? Math.round(constrainedArgs.fromSeconds * 1000)

@@ -68,7 +68,7 @@ function StyleRow({ colors, thumbnailUrl, name, title, selected, onClick, onDele
 }) {
   const t = useT();
   return <div style={{ position: 'relative' }}>
-    <button onClick={onClick} title={title} style={{ ...styleRowBtn, background: selected ? themeAlpha.ink(0.06) : 'transparent', paddingRight: onDelete ? 28 : 12 }}
+    <button data-help="design style preset" onClick={onClick} title={title} style={{ ...styleRowBtn, background: selected ? themeAlpha.ink(0.06) : 'transparent', paddingRight: onDelete ? 28 : 12 }}
       onMouseEnter={(event) => { if (!selected) event.currentTarget.style.background = themeAlpha.ink(0.035); }}
       onMouseLeave={(event) => { if (!selected) event.currentTarget.style.background = selected ? themeAlpha.ink(0.06) : 'transparent'; }}>
       <div style={thumbnailUrl || colors?.length ? thumb : noneThumb}>
@@ -197,7 +197,7 @@ function FontOptionGroup({ title, options, onPick }: {
   if (!options.length) return null;
   return <div>
     <div style={{ ...sectionTitle, padding: '6px 8px 2px', marginBottom: 0 }}>{title}</div>
-    {options.map((option) => <button key={option.family} type="button"
+    {options.map((option) => <button data-help="font choice" key={option.family} type="button"
       onMouseDown={(event) => { event.preventDefault(); onPick(option.family); }} style={fontOption}>
       <span style={{ fontFamily: `'${option.family}'`, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{option.family}</span>
       {option.aliases[0] && <span style={{ fontSize: 10.5, color: theme.textDim, flexShrink: 0 }}>{option.aliases[0]}</span>}

@@ -412,6 +412,7 @@ const BANNER_FOCUS = {
   avatar: '50% 40%',
   edit: '50% 40%',
   lipsync: '50% 40%',
+  smartchat: '50% 35%', // the artwork fills the picture top to bottom: keep the 9:16 preview frame and the timeline both in view
 };
 
 const TOOL_THUMBNAILS = {

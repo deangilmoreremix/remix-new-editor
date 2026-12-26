@@ -116,3 +116,60 @@ proxy does not carry).
   that host, use `npm install --replace-registry-host=always`.
 - `package.json` asks for Node 24 (upstream 0.2.18 requires >= 24.22.1); the checks and builds in this file ran on Node 24.24.
 - The upstream 0.2.18 export dialog and the new skills were checked with a mock OpenAI-compatible model (plain reply and a tool-call round trip). Replies from real models were not tested.
+
+## Sync with upstream after 0.2.18 (37 commits, up to upstream `bc6aaaf`)
+
+Merged file by file (three-way, base `b9826ab`): 73 files added, 154 changed. New upstream features: product library,
+planar tracking and screen replacement, person matte, multicamera waveform sync, music fitting, network and cloud media
+import, parallel specialist reviews, Pi model directory, batched long-recording transcription, and security fixes
+(skill scripts need desktop approval, loopback checks before embedded HTTP dispatch).
+
+| File | Change |
+| --- | --- |
+| `server/project-store-http-auth.ts` | Upstream now requires the request Origin protocol to match the socket (plain http behind Beam's proxy), which would have refused every save at the public https address. When the Host is the configured `OPENCHATCUT_EDITOR_URL` host, that URL's protocol is expected instead. `trustedLoopback` is exported as upstream now does. |
+| `src/smartchat-buttons.css` | Outline-only rules extended to the new dialogs (workflow, network import, screen panel, product library). |
+| `src/i18n/dict/en/index.ts` | Keeps the `agentRun` dictionary and adds upstream's `products`. |
+| `package.json` | Upstream's new verify scripts plus `render-crash-guard.verify.ts`. |
+| `server/key-probes.verify.ts` | Dropped our extra page list; upstream now lists those pages itself. |
+| `OpenChatCut` text in new upstream files | Renamed to SmartChat by the same rule as before. |
+
+Known upstream defect: `src/agent/tools/livestream-sequence-workflow.verify.ts` asserts a sentence that is not in upstream's own
+`export` skill, so it fails upstream too. Left as is.
+
+## Help tooltips (what each control does and how to use it)
+
+One delegated tooltip for the whole editor, in `src/help/`. Hovering (or keyboard-focusing) any control shows a card
+with what it does and how to use it. It is an outline card with an accent left edge, like the buttons, never filled.
+English only; it follows the language of the control's label, so other interface languages show no card yet.
+
+| File | Change |
+| --- | --- |
+| `src/help/helpTooltip.ts` | The tooltip engine: pointer and focus events on `document`, 380 ms hover delay, Escape hides it. It tries each name a control has (`data-help`, `aria-label`, `data-tip`, visible text, `title`, label, placeholder) and shows the first with an entry. |
+| `src/help/helpLookup.ts` | Finds the entry for a label. Keys ending in `$` match exactly; other keys match the start of the label; the longest key wins. Pattern rules cover data-driven rows (model providers, project cards, fonts). |
+| `src/help/entries/*.ts` | The words: one `what` and one `how` for every control (about 255 entries across 9 files, each under 500 lines). |
+| `src/help/helpLookup.verify.ts` | Checks the lookup rules and that every entry has finished English sentences, a lower-case key and no duplicates. Added to `test:serial`. |
+| `src/help/help-tooltip.css` | The card style, using the skin tokens, so it is lime or cyan with the skin. Hides the older `.cc-tip` label while a help card shows. |
+| `src/main.tsx` | Imports the CSS and calls `installHelpTooltips()`. |
+| `package.json` | `test:serial` runs `src/help/helpLookup.verify.ts`, and also `src/geometry/matte-progress.verify.ts`, which upstream added without wiring it in. `verify-gate-coverage.verify.mjs` still fails on three upstream files over the 500-line ceiling (`desktop/main.ts`, `server/codex/turn-manager.ts`, `src/agent/context-compaction.ts`). |
+| `src/components/inspector/InspectorMediaControls.tsx` | `data-help` on the zoom-curve and transition-type selects, which have no name of their own. |
+| `src/components/settings/DesignStylePanelSections.tsx` | `data-help` on the design-style cards and font choices. |
+| `src/library/SkillsTabPanel.tsx` | `data-help` on the skill cards. |
+
+To add help for a new control: give it a clear label, then add a `what` and `how` entry under that label's lower-case
+text in the matching `src/help/entries/` file. For a control with no usable label, set `data-help="some label"`.
+
+## Fixes found by running the agent against a real model
+
+| File | Change | Why |
+|---|---|---|
+| `public/models/silero-vad/ort-wasm-simd-threaded.wasm` | Replaced with upstream's build (11,133,407 bytes; was 14,264,838) | The imported file did not match the `.mjs` loader beside it. The browser aborted with `LinkError: WebAssembly.instantiate(): Import #52 "a" "$"`, VAD never ran, and "remove silences" reported that the clip had none. |
+| `src/audio/vad.ts`, `src/audio/vad.verify.ts` | A quiet candidate that only touches the edge of padded speech is trimmed instead of rejected; speech inside the candidate still rejects it whole. Two new test cases. | Upstream dropped a whole pause for a 70 ms overlap (VAD speech ends run past the last sound and the RMS candidate is already padded), so a clean 2.5 s pause was never removed. |
+| `assets/sound-effects/` (10 files), `assets/thumbnails/8aedc1d6-…png`, `assets/decision-icons/SOURCES.txt` | Added from upstream | Missing after the upstream sync (binary files). The sound effects are upstream's, so check their licences before shipping commercially. |
+
+Verified: a 24 s test clip with two 2.5 s pauses went to 18.97 s after "remove the long silences" (gpt-5.5, local VAD turned on in the editor settings). The agent reports "No long silence" instead of an error when VAD cannot run, so a missing VAD file looks like a clean clip.
+
+## Help cards for the upstream-sync features
+
+- `src/help/entries/newFeatures.ts` (new, registered in `src/help/helpLookup.ts`): help text for the multi-agent review plan, change review,
+  network and cloud import, planar tracking and screen replacement, motion tracking, media pool actions and speech auditioning.
+- `src/components/chat/ChangeReview.tsx`: the Before/After button now carries `data-help="stop comparison"` while it reads Stop, so it gets its own card.

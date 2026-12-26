@@ -249,3 +249,71 @@ html:not([data-cc-skin]) button[style*='background: var(--cc-bg)'] {
     transform: none !important;
   }
 }
+
+/* ---- Screens added in upstream after 0.2.18 (products, screen replacement, network import, reviews) ---------- */
+/* [smartvideo] Same outline design for the dialogs that upstream's later commits added. They use their own
+   stylesheets, so the rules above do not reach them. Primary = accent outline with a left edge, danger = danger
+   outline, everything else = thin neutral outline. Never a fill. */
+html:not([data-cc-skin]) .cc-workflow-dialog button.primary,
+html:not([data-cc-skin]) .screen-panel button.primary,
+html:not([data-cc-skin]) .cc-network-import button[type='submit'] {
+  background: transparent !important;
+  background-image: none !important;
+  color: var(--cc-accent) !important;
+  border: 1px solid var(--sc-accent-border) !important;
+  border-left: 2px solid var(--cc-accent) !important;
+  border-radius: 10px;
+  font-weight: 700;
+  filter: none !important;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+html:not([data-cc-skin]) .cc-workflow-dialog button.primary:hover:not(:disabled),
+html:not([data-cc-skin]) .screen-panel button.primary:hover:not(:disabled),
+html:not([data-cc-skin]) .cc-network-import button[type='submit']:hover:not(:disabled) {
+  background: transparent !important;
+  color: var(--cc-accent) !important;
+  border-color: rgba(var(--cc-accent-rgb), 0.5) rgba(var(--cc-accent-rgb), 0.5) rgba(var(--cc-accent-rgb), 0.5) var(--cc-accent) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 0 16px rgba(var(--cc-accent-rgb), 0.08);
+}
+html:not([data-cc-skin]) .cc-workflow-dialog button.danger {
+  background: transparent !important;
+  color: var(--cc-danger) !important;
+  border: 1px solid color-mix(in srgb, var(--cc-danger) 55%, transparent) !important;
+  border-left: 2px solid var(--cc-danger) !important;
+  border-radius: 10px;
+  font-weight: 700;
+  filter: none !important;
+}
+html:not([data-cc-skin]) .cc-workflow-dialog button.danger:hover:not(:disabled) {
+  background: transparent !important;
+  color: var(--cc-danger) !important;
+  border-color: var(--cc-danger) !important;
+}
+html:not([data-cc-skin]) .cc-workflow-dialog button:not(.primary):not(.danger):not(.cc-team-open),
+html:not([data-cc-skin]) .pl-dialog button:not(.primary):not(.danger):not(.pl-quiet):not([aria-pressed]),
+html:not([data-cc-skin]) button.pl-trigger,
+html:not([data-cc-skin]) .screen-file button,
+html:not([data-cc-skin]) .cc-network-import button:not([type='submit']) {
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.75);
+  border: 1px solid var(--sc-border);
+  border-radius: 10px;
+  font-weight: 700;
+  transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+html:not([data-cc-skin]) .cc-workflow-dialog button:not(.primary):not(.danger):not(.cc-team-open):hover:not(:disabled),
+html:not([data-cc-skin]) .pl-dialog button:not(.primary):not(.danger):not(.pl-quiet):not([aria-pressed]):hover:not(:disabled),
+html:not([data-cc-skin]) button.pl-trigger:hover:not(:disabled),
+html:not([data-cc-skin]) .screen-file button:hover:not(:disabled),
+html:not([data-cc-skin]) .cc-network-import button:not([type='submit']):hover:not(:disabled) {
+  background: transparent !important;
+  color: #ffffff;
+  border-color: var(--sc-border-hover);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.04);
+}
+html:not([data-cc-skin]) .pl-dialog .pl-list button[aria-pressed='true'] {
+  background: transparent !important;
+  border: 1px solid var(--sc-accent-border);
+  color: var(--cc-accent);
+}

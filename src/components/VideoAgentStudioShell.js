@@ -1,4 +1,3 @@
-import { goTo } from '../lib/routeUrl.js';
 // SmartChat (OpenChatCut) — integration shell.
 //
 // This module is the *only* SmartVideo-side surface for the new
@@ -29,6 +28,7 @@ import { goTo } from '../lib/routeUrl.js';
 // architecture.
 
 import { mountStudioChrome } from '../lib/studioChrome.js';
+import { createEditorBanner } from '../lib/thumbnails.js';
 
 // Dev port for OpenChatCut. The root SmartVideo dev server binds
 // 3100; ai-vfx uses 3000; this uses 5199 to keep them distinct. In
@@ -117,29 +117,10 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
   window.addEventListener('sv:chrome-changed', fit);
   mountStudioChrome(container, { currentRoute: 'smartchat' });
 
-  // ---- Header (SmartVideo chrome) ----
-  const header = document.createElement('div');
-  header.className =
-    'flex items-center justify-between px-4 md:px-6 py-3 border-b border-white/5 bg-black/60 backdrop-blur';
-  header.innerHTML = `
-    <div class="flex items-center gap-3 min-w-0">
-      <div class="w-10 h-10 shrink-0 rounded-xl bg-primary/20 flex items-center justify-center text-primary">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/>
-          <path d="M10 7.5v6l5-3z" fill="currentColor"/>
-        </svg>
-      </div>
-      <div class="min-w-0">
-        <h1 class="text-lg md:text-xl font-black text-white truncate">${VIDEO_AGENT_STUDIO_BRAND.productName}</h1>
-        <p class="text-xs text-secondary truncate">${VIDEO_AGENT_STUDIO_BRAND.headerSubtitle}</p>
-      </div>
-    </div>
-    <div class="flex items-center gap-2">
-      <button id="va-back" type="button" class="btn-secondary-modern text-xs">
-        ${VIDEO_AGENT_STUDIO_BRAND.backLabel}
-      </button>
-    </div>
-  `;
+  // ---- Header: the standard studio banner (AI artwork + title), the same as the other full-page studios (see createEditorBanner) ----
+  // It carries the page's h1. The editor in the frame has its own navigation; the side menu is the way back into SmartVideo.
+  const header = createEditorBanner('smartchat', VIDEO_AGENT_STUDIO_BRAND.productName, VIDEO_AGENT_STUDIO_BRAND.tagline);
+  header.classList.add('pb-3');
   container.appendChild(header);
 
   // ---- Iframe area ----
@@ -267,10 +248,7 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
     }
   }, 30_000);
 
-  // ---- Back / Retry ----
-  header.querySelector('#va-back')?.addEventListener('click', () => {
-    window.history.length > 1 ? window.history.back() : goTo('apps');
-  });
+  // ---- Retry ----
   errorSplash.querySelector('#va-retry')?.addEventListener('click', () => {
     revealed = false;
     stage.insertBefore(splash, iframe);
