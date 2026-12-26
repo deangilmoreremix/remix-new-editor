@@ -8,6 +8,7 @@
     "Script to Video: starts from your own scene script",
     "Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary",
     "Optional extra requirements for the story",
+  "Model picker with every image-to-video model that can animate a single frame",
     "Live progress for each stage",
     "Watch and download the finished video"
   ],
@@ -16,7 +17,7 @@
     "Open AI Micro Drama from the side menu, or go to #/microdrama.",
     "Choose Idea to Video or Script to Video.",
     "Type your story idea, or paste your scene script.",
-    "Pick a visual style and add any extra requirements.",
+    "Pick a visual style and, if you want, another video model. Open Advanced for clip length and extra requirements.",
     "Click Generate. This uses paid credits on your MuAPI key and can take many minutes.",
     "Watch the progress, then play and download the finished video. Download it soon: the server does not keep it for long."
   ],
@@ -36,12 +37,12 @@
     "Idea to Video",
     "Script to Video"
   ],
-  "modelCapabilities": "Claude on MuAPI writes; Seedream makes portraits; Nano Banana makes frames; Seedance 2, with Kling 2.1 as fallback, makes clips.",
+  "modelCapabilities": "Claude on MuAPI writes; Seedream makes portraits; Nano Banana makes frames; the image-to-video model you pick (Seedance 2 VIP by default) makes clips.",
   "outputs": [
     "finished video"
   ],
   "limitations": [
-    "Clips are 5 or 10 seconds; shape is 16:9, 9:16 or 1:1",
+    "Clip lengths and shapes (16:9, 9:16, 1:1) depend on the chosen video model",
     "No voiceover, captions or editing of the script or shots",
     "One drama at a time per user",
     "Finished videos are kept on the server for a short time only",
@@ -164,8 +165,8 @@
   ],
   "limitationDetails": [
     {
-      "limitation": "Clips are 5 or 10 seconds; shape is 16:9, 9:16 or 1:1",
-      "impact": "Clips are 5 or 10 seconds; shape is 16:9, 9:16 or 1:1",
+      "limitation": "Clip lengths and shapes (16:9, 9:16, 1:1) depend on the chosen video model",
+      "impact": "Clip lengths and shapes (16:9, 9:16, 1:1) depend on the chosen video model",
       "workaround": "Plan around it."
     },
     {

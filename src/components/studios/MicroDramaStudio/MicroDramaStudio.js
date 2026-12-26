@@ -6,14 +6,22 @@ import { createStudioHeader } from '../../../lib/thumbnails.js';
 import { showToast } from '../../../lib/loading.js';
 import { positionModelSelectorDropdown } from '../../../lib/modelSelectorUI.js';
 import { call, loadJobs, saveJobs } from '../../../lib/microdrama/api.js';
+import { DRAMA_DEFAULT_MODEL, DRAMA_RATIOS, dramaPickerEntries, dramaSpecs, fitLength, fitRatio } from '../../../lib/microdrama/models.js';
+import { i2vModels } from '../../../lib/models.js';
+import { videoModelPickerEntries, videoModelPickerEntryByVariantId } from '../../../lib/modelFamilies.js';
+import { mountUpstreamModelPicker } from '../../upstream-picker/mountUpstreamModelPicker.jsx';
 
 // Upstream's own choices (client/components/IdeaForm.js).
 const STYLES = [['Cinematic', 'Epic film quality'], ['Realistic', 'True-to-life'], ['Anime', 'Japanese animation'], ['Fantasy', 'Magical & fantastical'], ['Documentary', 'Journalistic style']]
   .map(([id, hint]) => ({ id, label: id, hint }));
 const MODES = [{ id: 'idea2video', label: 'Idea to Video', hint: 'Writes the story and scenes for you' }, { id: 'script2video', label: 'Script to Video', hint: 'Starts from your own scene script' }];
-const RATIOS = ['16:9', '9:16', '1:1'].map((id) => ({ id, label: id }));
-const LENGTHS = [{ id: '5', label: '5s clips' }, { id: '10', label: '10s clips' }];
-const VIDEO_MODELS = [{ id: 'seedance', label: 'Seedance 2', hint: 'Falls back to Kling 2.1 Master if it fails' }, { id: 'kling', label: 'Kling 2.1 Master', hint: 'Kling only' }];
+const SPECS = dramaSpecs(i2vModels);
+const MODEL_ENTRIES = dramaPickerEntries(i2vModels, videoModelPickerEntries, videoModelPickerEntryByVariantId);
+const modelName = (id) => i2vModels.find((m) => m.id === id).name;
+const ratioOptions = (model) => DRAMA_RATIOS.filter((r) => SPECS[model].aspects.includes(r)).map((id) => ({ id, label: id }));
+const lengthOptions = (model) => (SPECS[model].durations.length
+  ? SPECS[model].durations.map((s) => ({ id: s, label: `${s}s clips` }))
+  : [{ id: 5, label: 'Model length', hint: 'This model has one fixed clip length' }]);
 const IDEAS = ['A lone astronaut discovers an alien structure on Mars', 'A night-shift nurse finds a letter dated ten years from now', 'Two rival bakers share one oven'];
 // Upstream's own steps and progress ranges (client/components/PipelineProgress.js).
 const STAGES = [['Story', 5, 25], ['Characters', 20, 35], ['Storyboard', 30, 45], ['Portraits', 40, 55], ['Frames', 50, 75], ['Video', 65, 88], ['Done', 88, 100]];
@@ -23,9 +31,9 @@ const TIPS = {
   style: ['Visual style', 'The look used for the characters, frames and clips.'],
   ratio: ['Video shape', '16:9 for widescreen, 9:16 for phones, 1:1 for square.'],
   length: ['Clip length', 'How long each shot lasts. Longer clips are likely to cost more credits.'],
-  model: ['Video model', 'Which model animates the frames. Seedance 2 falls back to Kling 2.1 Master if it fails.'],
+  model: ['Video model', 'Which model animates the frames. Only image-to-video models are listed; there is no fallback to another model.'],
   ideas: ['Ideas', 'Fills the prompt with an example story idea.'],
-  advanced: ['Advanced', 'Shows clip length, video model and extra requirements.'],
+  advanced: ['Advanced', 'Shows clip length and extra requirements.'],
   prompt: ['Your story', 'Describe the story, or paste your scene script in Script to Video mode.'],
   title: ['Brief title', 'A short title or concept for your script. Optional.'],
   notes: ['Extra requirements', 'Mood, pacing, colours or character details. Optional.'],
@@ -71,7 +79,7 @@ export function MicroDramaStudio() {
   textarea.setAttribute('data-studio-prompt', '');
   topRow.appendChild(tip(textarea, 'prompt'));
 
-  const settings = { mode: MODES[0].id, style: STYLES[0].id, ratio: '16:9', seconds: '5', model: VIDEO_MODELS[0].id };
+  const settings = { mode: MODES[0].id, style: STYLES[0].id, ratio: '16:9', seconds: 5, model: DRAMA_DEFAULT_MODEL };
   const title = el('input', `${FIELD} hidden`);
   title.placeholder = 'Brief title or concept (optional)';
   title.maxLength = 200;
@@ -130,18 +138,46 @@ export function MicroDramaStudio() {
     return btn;
   };
   const picker = (key, id, heading, options) => {
-    const btn = tip(pill(id, options.find((o) => o.id === settings[key]).label), key === 'seconds' ? 'length' : key);
+    const list = () => (typeof options === 'function' ? options(settings.model) : options);
+    const current = () => list().find((o) => o.id === settings[key]) || list()[0];
+    const btn = tip(pill(id, current().label), key === 'seconds' ? 'length' : key);
+    btn.sync = () => { btn.querySelector('span').textContent = current().label; };
     btn.onclick = (e) => {
       e.stopPropagation();
-      openDropdown(key, btn, heading, options, (it) => { settings[key] = it.id; btn.querySelector('span').textContent = it.label; updateMode(); });
+      modelPicker?.close();
+      openDropdown(key, btn, heading, list(), (it) => { settings[key] = it.id; btn.sync(); updateMode(); });
     };
     return btn;
+  };
+
+  // The same model picker the other studios use, limited to models that can animate a frame.
+  let modelPicker = null;
+  const modelBtn = tip(pill('md-model-btn', modelName(settings.model)), 'model');
+  const chooseModel = (entry) => {
+    settings.model = entry.variantsByMode.i2v.model.id;
+    const { aspects, durations } = SPECS[settings.model];
+    settings.ratio = fitRatio(aspects, settings.ratio);
+    settings.seconds = fitLength(durations, settings.seconds);
+    modelBtn.querySelector('span').textContent = modelName(settings.model);
+    ratioBtn.sync();
+    lengthBtn.sync();
+  };
+  modelBtn.onclick = (e) => {
+    e.stopPropagation();
+    closeDropdown();
+    if (modelPicker) { modelPicker.close(); return; }
+    modelPicker = mountUpstreamModelPicker({
+      kind: 'video', anchor: modelBtn, selectedModelId: settings.model, entries: MODEL_ENTRIES,
+      onSelect: chooseModel, onClose: () => { modelPicker = null; },
+    });
+    modelPicker.open();
   };
 
   const advanced = el('div', 'hidden flex-col gap-3 px-2 pt-3 border-t border-white/5');
   advanced.id = 'md-advanced-panel';
   const advancedPills = el('div', 'flex items-center gap-2 flex-wrap');
-  advancedPills.append(picker('seconds', 'md-length-btn', 'Clip length', LENGTHS), picker('model', 'md-model-btn', 'Video model', VIDEO_MODELS));
+  const lengthBtn = picker('seconds', 'md-length-btn', 'Clip length', lengthOptions);
+  advancedPills.append(lengthBtn);
   advanced.append(el('div', SECTION_LABEL, 'Clips and extra requirements'), advancedPills, notes);
 
   const ideasBtn = tip(pill('md-ideas-btn', 'Ideas'), 'ideas');
@@ -158,7 +194,8 @@ export function MicroDramaStudio() {
   generate.type = 'button';
   generate.dataset.helpText = 'Starts the whole drama. It uses credits from your MuAPI key; no cost estimate is shown.';
   const controls = el('div', 'flex items-center gap-1.5 md:gap-2.5 relative overflow-x-auto no-scrollbar pb-1 md:pb-0');
-  controls.append(picker('mode', 'md-mode-btn', 'Mode', MODES), picker('style', 'md-style-btn', 'Visual style', STYLES), picker('ratio', 'md-ratio-btn', 'Video shape', RATIOS), ideasBtn, advancedBtn);
+  const ratioBtn = picker('ratio', 'md-ratio-btn', 'Video shape', ratioOptions);
+  controls.append(picker('mode', 'md-mode-btn', 'Mode', MODES), picker('style', 'md-style-btn', 'Visual style', STYLES), modelBtn, ratioBtn, ideasBtn, advancedBtn);
   const bottom = el('div', 'flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 px-2 pt-4 border-t border-white/5');
   bottom.append(controls, generate);
   bar.append(topRow, title, advanced, bottom);
@@ -285,7 +322,7 @@ export function MicroDramaStudio() {
     try {
       const script = settings.mode === 'script2video';
       const { mode, style, ratio, model } = settings;
-      const { job_id: id } = await call({ body: { mode, style, user_requirement: notes.value.trim(), aspect_ratio: ratio, clip_seconds: Number(settings.seconds), video_model: model, idea: script ? title.value.trim() : value, script: script ? value : '' } });
+      const { job_id: id } = await call({ body: { mode, style, user_requirement: notes.value.trim(), aspect_ratio: ratio, clip_seconds: SPECS[model].durations.length ? settings.seconds : null, video_model: model, idea: script ? title.value.trim() : value, script: script ? value : '' } });
       jobs = [{ id, prompt: value, style, ratio, status: 'running', progress: 0 }, ...jobs].slice(0, 12);
       saveJobs(jobs);
     } catch (e) {
@@ -295,7 +332,7 @@ export function MicroDramaStudio() {
     }
   };
   textarea.oninput = () => { grow(); updateAction(); };
-  container.cleanup = () => { disposed = true; clearTimeout(timer); closeDropdown(); };
+  container.cleanup = () => { disposed = true; clearTimeout(timer); closeDropdown(); modelPicker?.close(); };
 
   // Saved video links expire after 6 hours: ask for fresh ones when the user comes back.
   const refresh = () => jobs.filter((j) => j.status === 'completed').forEach(async ({ id }) => {

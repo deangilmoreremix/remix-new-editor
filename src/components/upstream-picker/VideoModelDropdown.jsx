@@ -60,11 +60,12 @@ function seedanceToolLabel(tool, copy, includeAction = false) {
   ].filter(Boolean).join(" · ");
 }
 
-function ModelDropdown({ selectedModel, onSelect, onClose, copy = en }) {
+function ModelDropdown({ selectedModel, onSelect, onClose, copy = en, entries: onlyEntries }) {
   const [search, setSearch] = useState("");
   const selectedEntry = videoModelPickerEntryByVariantId.get(selectedModel);
   const selectedModelProvider = selectedEntry?.family.provider || "all";
-  const modelCategories = [
+  // A studio that can only use some models passes `entries`: one list, no mode tabs.
+  const modelCategories = onlyEntries ? [{ id: "i2v", label: copy.categories.i2v, entries: onlyEntries }] : [
     {
       id: "all",
       label: copy.categories.all,
@@ -185,7 +186,7 @@ function ModelDropdown({ selectedModel, onSelect, onClose, copy = en }) {
 
   const renderItem = (entry, label = entry.name) => {
     const { family } = entry;
-    const isSelected = selectedEntry === entry;
+    const isSelected = onlyEntries ? selectedEntry?.id === entry.id : selectedEntry === entry;
     return (
     <button
       type="button"
@@ -286,7 +287,7 @@ function ModelDropdown({ selectedModel, onSelect, onClose, copy = en }) {
       <div className="flex-1 flex flex-col gap-2 min-w-0">
         <div className="px-1 pb-2 border-b border-white/5 shrink-0 space-y-2">
           <div className="flex gap-1.5 overflow-x-auto custom-scrollbar pb-0.5">
-            {modelCategories.map((category) => (
+            {modelCategories.length > 1 && modelCategories.map((category) => (
               <button
                 key={category.id}
                 type="button"

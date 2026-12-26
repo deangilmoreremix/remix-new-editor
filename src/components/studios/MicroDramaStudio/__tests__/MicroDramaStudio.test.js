@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { flushSync } from 'react-dom';
 
 const store = vi.hoisted(() => ({ jobs: [] }));
 vi.mock('../../../../lib/microdrama/api.js', () => ({ call: vi.fn(), loadJobs: () => store.jobs, saveJobs: vi.fn() }));
@@ -15,6 +16,12 @@ const pick = (btn, label) => {
   $(btn).click();
   [...document.querySelectorAll('button[aria-pressed]')].find((r) => r.querySelector('span').textContent === label).click();
 };
+const panel = () => [...document.querySelectorAll('.upstream-model-picker')].at(-1);
+const modelRows = () => [...panel().querySelectorAll('button[aria-pressed]')].filter((r) => r.querySelector('span.tracking-tight'));
+const rowName = (r) => r.querySelector('span.tracking-tight').textContent;
+// The picker opens on the current model's provider; the first sidebar button shows all of them.
+const openModels = () => { $('#md-model-btn').click(); flushSync(() => panel().querySelector('button[title]').click()); };
+const chooseModel = (name) => { openModels(); modelRows().find((r) => rowName(r).startsWith(name) && (name !== 'Veo 3' || rowName(r) === name)).click(); };
 const type = (text) => { const t = $('#md-prompt-textarea'); t.value = text; t.dispatchEvent(new Event('input')); };
 
 describe('AI Micro Drama', () => {
@@ -26,6 +33,33 @@ describe('AI Micro Drama', () => {
     const controls = [...studio.querySelectorAll('textarea, input, #md-mode-btn, #md-style-btn, #md-ratio-btn, #md-ideas-btn, #md-advanced-btn, #md-length-btn, #md-model-btn'), button('Generate')];
     expect(controls).toHaveLength(11);
     for (const c of controls) expect(findHelp(c)?.entry.summary, c.id || c.textContent).toBeTruthy();
+  });
+
+  it('offers only image-to-video models in the shared picker, and follows what the chosen one supports', async () => {
+    expect($('#md-model-btn').textContent).toContain('Seedance 2 VIP');
+    expect($('#md-ratio-btn').textContent).toContain('16:9');
+    expect($('#md-length-btn').textContent).toBe('5s clips');
+    openModels();
+    const names = modelRows().map(rowName);
+    expect(names.length).toBeGreaterThan(50);
+    expect(names.join('|')).not.toMatch(/reference|effects|first.?last/i);
+    expect([...panel().querySelectorAll('button')].map((b) => b.textContent)).not.toContain('Text to Video');
+    modelRows().find((r) => rowName(r).startsWith('Kling v2.1 Master')).click();
+    $('#md-advanced-btn').click();
+    $('#md-length-btn').click();
+    expect([...document.querySelectorAll('button[aria-pressed] span')].map((s) => s.textContent).filter((t) => t.endsWith('clips'))).toEqual(['5s clips', '10s clips']);
+  });
+
+  it('moves shape and length to values the new model has', async () => {
+    pick('#md-ratio-btn', '1:1');
+    chooseModel('Veo 3');
+    expect($('#md-model-btn').textContent).toContain('Veo3 Image To Video');
+    expect($('#md-ratio-btn').textContent).toContain('16:9');
+    expect($('#md-length-btn').textContent).toBe('Model length');
+    call.mockResolvedValueOnce({ job_id: 'a'.repeat(32) });
+    type('a story');
+    button('Generate').click();
+    expect(call.mock.calls[0][0].body).toMatchObject({ video_model: 'veo3-image-to-video', clip_seconds: null, aspect_ratio: '16:9' });
   });
 
   it('cannot generate without a story', () => {
@@ -40,13 +74,13 @@ describe('AI Micro Drama', () => {
       .mockResolvedValue({ status: 'completed', progress: 100, video_url: 'https://x/v.mp4' });
     pick('#md-mode-btn', 'Script to Video');
     pick('#md-ratio-btn', '9:16');
+    chooseModel('Kling v2.1 Master');
     $('#md-advanced-btn').click();
     pick('#md-length-btn', '10s clips');
-    pick('#md-model-btn', 'Kling 2.1 Master');
     type('INT. BAKERY');
     button('Generate').click();
     await vi.advanceTimersByTimeAsync(0);
-    expect(call.mock.calls[0][0].body).toMatchObject({ mode: 'script2video', script: 'INT. BAKERY', aspect_ratio: '9:16', clip_seconds: 10, video_model: 'kling' });
+    expect(call.mock.calls[0][0].body).toMatchObject({ mode: 'script2video', script: 'INT. BAKERY', aspect_ratio: '9:16', clip_seconds: 10, video_model: 'kling-v2.1-master-i2v' });
     expect(studio.textContent).toContain('Developing story...');
     expect(studio.querySelector('li[data-state="active"]').textContent).toBe('Frames');
     await vi.advanceTimersByTimeAsync(3000);

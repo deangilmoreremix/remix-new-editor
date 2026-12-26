@@ -35,8 +35,9 @@ function topLimit() {
  * @param {() => void} [options.onClose]
  * @param {boolean} [options.preferBelow] Open downward unless there is clearly more room above (trigger near the top of the page).
  * @param {(entry: object) => boolean} [options.entryFilter] Image picker only: keep just these entries.
+ * @param {object[]} [options.entries] Video picker only: offer just these entries, without mode tabs.
  */
-export function mountUpstreamModelPicker({ kind, anchor, selectedModelId, onSelect, onClose, entryFilter, preferBelow = false }) {
+export function mountUpstreamModelPicker({ kind, anchor, selectedModelId, onSelect, onClose, entryFilter, entries, preferBelow = false }) {
   const isVideo = kind === "video";
   const copy = isVideo ? videoCopy : imageCopy;
   const Dropdown = isVideo ? VideoModelDropdown : ImageModelDropdown;
@@ -70,6 +71,7 @@ export function mountUpstreamModelPicker({ kind, anchor, selectedModelId, onSele
             onClose={close}
             copy={copy}
             entryFilter={entryFilter}
+            entries={entries}
           />
         </PromptPopover>,
       );
