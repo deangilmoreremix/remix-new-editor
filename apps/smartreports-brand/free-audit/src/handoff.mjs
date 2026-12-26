@@ -43,7 +43,7 @@ export function buildHandoff(report, savedProposal = null, { now = () => new Dat
   const at = (f) => txt(f && f.collectedAt, 40);
   const src = (f) => https(f && f.source) || '';
   const facts = [];
-  const add = (text, f) => { if (text && facts.length < MAX_FACTS) facts.push({ text: txt(text, FACT_MAX), provenance: 'discovered', from: 'website', source: src(f), collectedAt: at(f) }); };
+  const add = (text, f) => { if (text && !(f && f.source === 'entered by you') && facts.length < MAX_FACTS) facts.push({ text: txt(text, FACT_MAX), provenance: 'discovered', from: 'website', source: src(f), collectedAt: at(f) }); };
   add(id.industry && val(id.industry) && `Describes itself as: ${txt(val(id.industry), 80)}`, id.industry);
   add(services.length && `Services on its website: ${services.slice(0, 4).join(', ')}`, (p.offerings || {}).services);
   add(offers.length && `Current offers published: ${offers.slice(0, 2).join('; ')}`, (p.offerings || {}).offers);

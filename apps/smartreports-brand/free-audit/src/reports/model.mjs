@@ -26,6 +26,15 @@ export const cut = (s, n) => { const t = String(s ?? '').replace(/\s+/g, ' ').tr
 const HEX = /^#?([0-9a-f]{6})$/i;
 export const hexOf = (s) => { const m = HEX.exec(String(s || '').trim()); return m ? `#${m[1].toLowerCase()}` : null; };
 const cat = (report, id) => (report.categories || []).find((c) => c.id === id) || null;
+/** A published AggregateRating as plain words: { value, count, best } or a bare number. Never an object printed as text. */
+const ratingText = (r) => {
+  if (r && typeof r === 'object') {
+    const v = Number(r.value); const best = Number(r.best) || 5; const n = Number(r.count);
+    if (!Number.isFinite(v)) return 'unreadable value';
+    return `${v} out of ${best}${Number.isFinite(n) && n > 0 ? `, from ${n} review${n === 1 ? '' : 's'}` : ''}`;
+  }
+  return String(r);
+};
 const dataOf = (report, id) => (cat(report, id) || {}).data || {};
 const isNum = (n) => n !== null && n !== undefined && Number.isFinite(Number(n));
 const when = (iso) => { const t = Date.parse(iso || ''); return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : ''; };
@@ -114,7 +123,7 @@ function businessAudit(report, ctx) {
   const ident = pr.identity || {};
   S.push({ id: 'profile', title: 'Business profile', blocks: [kv([
     row(R, 'Name', ident.name), row(R, 'Description', ident.description), row(R, 'Industry', ident.industry, (v) => `${v}${ident.industry.basis ? ` (from ${ident.industry.basis})` : ''}`),
-    row(R, 'Registered entity', ident.registered, (v) => (typeof v === 'object' ? join([v.legalName || v.name, v.jurisdiction, v.id]) : v)),
+    row(R, 'Registered entity', ident.registered, (v) => (typeof v === 'object' ? join([v.gleif ? `GLEIF: ${v.gleif}` : null, v.wikidata ? `Wikidata: ${v.wikidata}` : null, v.legalName || v.name, v.jurisdiction, v.id].filter(Boolean)) : v)),
     row(R, 'Locations', pr.locations, (v) => join(v.map((l) => l.address))), row(R, 'Phone', (pr.contact || {}).phones, (v) => join(v)), row(R, 'Email', (pr.contact || {}).emails, (v) => join(v)), row(R, 'Opening hours', (pr.contact || {}).hours),
   ])] });
 
@@ -149,7 +158,7 @@ function businessAudit(report, ctx) {
   const rep = cat(report, 'reputation'); const rd = (rep && rep.data) || {};
   S.push({ id: 'reputation', title: 'Customer reputation information available', blocks: [
     kv([row(R, 'Customer quotes on the site', mk.testimonials, (v) => `${v.length} found: ${join(v.map((t) => `“${cut(t, 70)}”`), 2)}`)]),
-    ...(rep ? [p(rd.rating ? `A rating of ${rd.rating} is published on the site.` : 'No published star rating was found.', 'verified')] : []),
+    ...(rep ? [p(rd.rating ? `A rating of ${ratingText(rd.rating)} is published on the site.` : 'No published star rating was found.', 'verified')] : []),
     p('Reviews on Google, Facebook and other sites are not read here, so this is only what the business publishes on its own site.', 'note'),
   ] });
 
@@ -164,10 +173,13 @@ function businessAudit(report, ctx) {
   const readiness = ['conversion', 'social', 'content', 'brand', 'reputation', 'domain'].map((id) => cat(report, id)).filter(Boolean).map((c) => [c.title.replace(/\s*\(.*\)$/, ''), c.score === null || c.score === undefined ? 'not scored' : `${c.score}/100`, c.grade || '–']);
   const od = dataOf(report, 'opportunities');
   const missing = (od.videoTypes || []).filter((v) => v.status === 'opportunity').length;
+  const oppCat = cat(report, 'opportunities');
+  const oppRan = Boolean(oppCat && !(oppCat.data || {}).error);
   S.push({ id: 'readiness', title: 'Digital marketing readiness', blocks: [
     table(['Area', 'Score', 'Grade'], readiness),
-    p(`${missing} kind${missing === 1 ? '' : 's'} of marketing video ${missing === 1 ? 'is' : 'are'} missing that the site has material for.`, 'verified'),
-    p(od.newsletter ? 'The site has a newsletter or email signup.' : 'No newsletter or email signup was found on the pages read.', 'verified'),
+    ...(oppRan ? [p(`${missing} kind${missing === 1 ? '' : 's'} of marketing video ${missing === 1 ? 'is' : 'are'} missing that the site has material for.`, 'verified'),
+      p(od.newsletter ? 'The site has a newsletter or email signup.' : 'No newsletter or email signup was found on the pages read.', 'verified')]
+      : [p('The marketing-opportunities check could not run for this audit, so video gaps and newsletter signup were not assessed.', 'note')]),
   ] });
 
   const top = allRecs(report).filter((r) => r.priority !== 'low').slice(0, 6);
@@ -185,6 +197,8 @@ function competitorReport(report, ctx) {
   const nearby = (fp.competitors || (report.profile && report.profile.competitors && report.profile.competitors.value) || []);
   const S = [];
   const compared = cmp && cmp.status === 'compared';
+  const fpCat = cat(report, 'footprint');
+  const lookupRan = Boolean(fpCat && Array.isArray((fpCat.data || {}).competitors) && !(((fpCat.data || {}).skipped || []).length && !fpCat.data.competitors.length));
 
   const rows = [];
   if (cmp && cmp.competitors && cmp.competitors.length) {
@@ -196,7 +210,7 @@ function competitorReport(report, ctx) {
       : callout(`No competitor comparison is available for this audit. ${cmp && cmp.reason ? cmp.reason : 'No nearby businesses with a website were found in the public map data, or the business location was not known.'} Nothing in this report is estimated to fill the gap.`, 'note'),
     p('Only what both sides could measure is compared. A measure that could not be read is shown as “not measured” and left out, never counted as zero.', 'note'),
   ] });
-  S.push({ id: 'profiles', title: 'Competitor profiles', blocks: [rows.length ? table(['Business', 'Distance', 'Website', 'What was done', 'Source'], rows, 'Business names and websites come from OpenStreetMap contributors (ODbL). Coverage varies, so this is a sample, not every competitor.') : p('No nearby competitors were found.', 'note')] });
+  S.push({ id: 'profiles', title: 'Competitor profiles', blocks: [rows.length ? table(['Business', 'Distance', 'Website', 'What was done', 'Source'], rows, 'Business names and websites come from OpenStreetMap contributors (ODbL). Coverage varies, so this is a sample, not every competitor.') : p(lookupRan ? 'No nearby competitors were found.' : 'The nearby-business lookup did not run or could not be completed, so competitors could not be listed.', 'note')] });
 
   const PROBE_IDS = ['loadTime', 'weight', 'requests', 'phone'];
   const group = (ids, title, note) => {
@@ -213,7 +227,7 @@ function competitorReport(report, ctx) {
     S.push(group(['offerings'], 'Products and services presentation', 'Published prices are not collected for competitors, so no price comparison is made.'));
   } else S.push({ id: 'comparisons', title: 'Website, SEO, video, social and lead generation comparisons', blocks: [p('These comparisons need at least one nearby competitor with a website of its own. None was audited, so there is nothing to compare and no figures are estimated.', 'note')] });
 
-  const numeric = compared ? cmp.indicators.filter((i) => i.unit === 'score' && isNum(i.you.value)).map((i) => ({ label: i.label, you: i.you.value, others: i.competitors.filter((c) => c.value !== null).map((c) => ({ name: c.name, value: c.value })) })).filter((r) => r.others.length) : [];
+  const numeric = compared ? cmp.indicators.filter((i) => i.unit === 'score' && isNum(i.you.value)).map((i) => ({ label: i.label, you: i.you.value, others: i.competitors.map((c) => ({ name: c.name, value: c.value === null || c.value === undefined ? null : c.value })) })).filter((r) => r.others.some((o) => o.value !== null)) : [];
   if (numeric.length) S.splice(2, 0, { id: 'chart', title: 'You against nearby competitors', blocks: [chart('compare', { rows: numeric }, 'Scores of this business and nearby competitors on each measure')] });
 
   const rec = report.recommendations || { advantages: [], disadvantages: [] };
@@ -294,13 +308,13 @@ function planReport(report) {
   const byId = new Map(allRecs(report).map((r) => [r.id, r]));
   const planTable = (tasks) => (tasks.length ? table(['Task', 'Area', 'Priority', 'Effort', 'How to measure it'], tasks.map((t) => {
     const r = t.recommendationId ? byId.get(t.recommendationId) : null;
-    return [`${t.task}${r ? ` [${R.add(r.evidence[0].source, r.evidence[0].collectedAt, r.evidence[0].check)}]` : ''}`, r ? (rec.sections[r.section] || {}).label || r.section : 'Process', t.priority, t.effort, t.indicator || '–'];
+    return [`${t.task}${r ? ` [${R.add(r.evidence[0].source, r.evidence[0].collectedAt, r.evidence[0].check)}]` : ''}`, r ? (rec.sections[r.section] || {}).label || r.section : 'Routine step (not a finding)', t.priority, t.effort, t.indicator || '–'];
   }), EFFORT_NOTE) : p('Nothing is scheduled for this period.', 'note'));
   const split = (tasks, test) => [tasks.filter(test), tasks.filter((t) => !test(t))];
   const isFix = (t) => ['website', 'seo'].includes(t.section);
   const [fix30, camp30] = split(rec.plan90.days1to30, isFix);
   const S = [];
-  S.push({ id: 'summary', title: 'How to use this plan', blocks: [p('Every task comes from a finding in the audit, and the plan puts the quickest high-impact work first. Priority and effort are estimates. The plan names what to measure but sets no targets, because a target would have to be invented.', 'recommendation'), p(`${rec.plan90.days1to30.length + rec.plan90.days31to60.length + rec.plan90.days61to90.length} tasks over 90 days.`, 'note')] });
+  S.push({ id: 'summary', title: 'How to use this plan', blocks: [p('Most tasks come from a finding in the audit; a few are standing process steps (re-running the audit, reviewing progress, agreeing the next services) and are marked as routine, not as findings. The plan puts the quickest high-impact work first. Priority and effort are estimates. The plan names what to measure but sets no targets, because a target would have to be invented.', 'recommendation'), p(`${rec.plan90.days1to30.length + rec.plan90.days31to60.length + rec.plan90.days61to90.length} tasks over 90 days.`, 'note')] });
   S.push({ id: 'd30', title: 'Days 1 to 30', blocks: [p('Immediate improvements and the highest-priority website fixes'), planTable(fix30), ...(camp30.length ? [p('Initial campaigns and quick wins'), planTable(camp30)] : [])] });
   S.push({ id: 'd60', title: 'Days 31 to 60', blocks: [p('Video, social, lead generation and content work'), planTable(rec.plan90.days31to60)] });
   S.push({ id: 'd90', title: 'Days 61 to 90', blocks: [p('Optimisation, customer acquisition and measuring progress'), planTable(rec.plan90.days61to90)] });
@@ -323,7 +337,7 @@ function proposalReport(report, ctx, opts) {
   ].filter((b) => b.text !== '') });
   S.push({ id: 'problems', title: 'What we found', blocks: [top.length ? table(['Area', 'Problem', 'Impact', 'Source'], top.map((f) => [f.categoryTitle, f.text, f.impact, `[${R.add(f.source, f.collectedAt, f.categoryTitle)}]`])) : p('No problems needing attention were found.', 'verified')] });
   const chosen = prop ? prop.services.filter((x) => x.included) : [];
-  S.push({ id: 'solutions', title: 'Recommended solutions', blocks: [prop && chosen.length ? table(['Service', 'Why', 'Priority'], chosen.slice(0, 12).map((x) => [x.name, x.description || '–', x.custom ? 'Added by you' : (x.priority || '–')]))
+  S.push({ id: 'solutions', title: 'Recommended solutions', blocks: [prop && !chosen.length ? p('No services are selected in this proposal yet. Add or include a service in the proposal to list it here.', 'note') : prop && chosen.length ? table(['Service', 'Why', 'Priority'], chosen.slice(0, 12).map((x) => [x.name, x.description || '–', x.custom ? 'Added by you' : (x.priority || '–')]))
     : rec.services.length ? table(['Service', 'Why', 'Priority'], rec.services.slice(0, 8).map((x) => [x.service, x.pitch || '–', x.priority])) : p('No services are recommended.', 'note'), p('Each service is a suggestion based on the findings above.', 'note')] });
   const deliverables = allRecs(report).filter((r) => r.priority !== 'low').slice(0, 8);
   const propDeliverables = chosen.flatMap((x) => x.deliverables.map((d) => ({ text: d, kind: 'recommendation', refs: [] })));

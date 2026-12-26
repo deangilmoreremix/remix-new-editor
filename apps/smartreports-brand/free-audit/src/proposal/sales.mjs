@@ -16,7 +16,7 @@ function facts(report, proposal) {
   const strengths = ((report.summary && report.summary.strengths) || []).filter((s) => s && s.title).slice(0, 2);
   const rec = report.recommendations || {};
   const chosen = proposal ? proposal.services.filter((s) => s.included) : [];
-  const services = (chosen.length ? chosen.map((s) => ({ name: s.name, why: s.description })) : (rec.services || []).slice(0, 4).map((s) => ({ name: s.service, why: s.pitch || '' }))).slice(0, 4);
+  const services = (proposal ? chosen.map((s) => ({ name: s.name, why: s.description })) : (rec.services || []).slice(0, 4).map((s) => ({ name: s.service, why: s.pitch || '' }))).slice(0, 4);
   const cmp = report.comparison && report.comparison.status === 'compared' ? report.comparison : null;
   const behind = cmp ? (cmp.indicators || []).filter((i) => i.position === 'behind').slice(0, 2).map((i) => lower(i.label)) : [];
   const ahead = cmp ? (cmp.indicators || []).filter((i) => i.position === 'ahead').slice(0, 2).map((i) => lower(i.label)) : [];

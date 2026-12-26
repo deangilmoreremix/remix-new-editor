@@ -267,7 +267,8 @@ export function createJobStore({
     /** This person's agency logo (already checked and re-encoded when it was saved), as { buf, type, ext, width, height }, or null. Only ever their own. */
     logoGet(sub) {
       const owner = ownerOf(sub);
-      if (!dir) return cleanLogo(memLogos.get(owner));
+      // A logo kept in memory (the disk was unavailable when it was saved) is the newest one, so it wins over any older file.
+      if (memLogos.has(owner) || !dir) return cleanLogo(memLogos.get(owner));
       try {
         const n = logoFiles(owner)[0];
         const m = n && /-(\d+)x(\d+)\.(png|jpg)$/.exec(n);
@@ -282,6 +283,7 @@ export function createJobStore({
         try {
           for (const n of logoFiles(owner)) unlinkSync(join(dir, n));
           writeFileSync(logoFile(owner, logo.width, logo.height, logo.type === 'image/png' ? 'png' : 'jpg'), logo.buf, { mode: 0o600 });
+          memLogos.delete(owner);
         } catch { memLogos.set(owner, logo); }
       } else memLogos.set(owner, logo);
       return { width: logo.width, height: logo.height, type: logo.type, bytes: logo.buf.length };
@@ -504,7 +506,7 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, m
         else {
           let body;
           try { body = JSON.parse(await readBody(req, 65536)); } catch (e) { if (e instanceof Refusal) throw e; throw new Refusal(400, 'BAD_REQUEST', 'Send the proposal as JSON.'); }
-          if (!body || typeof body !== 'object') throw new Refusal(400, 'BAD_REQUEST', 'Send the proposal as JSON.');
+          if (!body || typeof body !== 'object' || Array.isArray(body) || (body.proposal !== undefined && (!body.proposal || typeof body.proposal !== 'object' || Array.isArray(body.proposal)))) throw new Refusal(400, 'BAD_REQUEST', 'Send the proposal as JSON.');
           out = jobs.proposalSave(session.sub, pp[1], body.proposal, body.agency);
         }
         return out ? json(res, 200, out) : json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });

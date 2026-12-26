@@ -246,6 +246,31 @@ Principle: add **one data model and one report layer** on top of the existing pi
 - The marketing package (`package/content.mjs`) still builds its own 30/60/90 plan and SWOT; Task 05 will make the reports and exports read the shared recommendations instead.
 - Nothing ran against live OpenAI or a real local model; the Chromium run used a stand-in. Docker, Beam, the Netlify proxy and a real sign-in are still unrun.
 
+## 18. Review findings on the open pull requests (remix-new-editor 614, OpenHiggsBolt 469)
+
+Reviewers (Kilo, Codex, CodeRabbit) left about 125 inline comments across the two pull requests. The findings the code still had were checked against the source, fixed, and each given a regression test (`free-audit/test/review-fixes.test.mjs`, plus two updated expectations in `test/proposal.test.mjs`).
+
+**Fixed**
+- **Competitor speed and phone probe starved behind the full render.** The probe waited in the browser queue and its 40 s clock ran while it waited, so with the browser layer on it usually ended "not measured". The clocks now start when the probe begins running (`onStart`), each probe is also capped to what is left of the stage budget (counted from the first start), the queue wait is allowed up to 210 s, and a queued probe is dropped if the audit is cancelled. `opts.competitors: 0` now switches the comparison off, and a missing home address no longer throws.
+- **In-memory logo.** When the disk write failed the logo was saved in memory but never read back while a data folder was configured; the newest in-memory logo now wins, and a successful disk save clears it.
+- **Excel comparison sheet.** Competitor columns are now fixed from the full set of competitors and an unmeasured value shows "not measured" in its own column (the chart rows carry every audited competitor, with an empty value where unmeasured).
+- **Report text.** A published rating prints as "4.6 out of 5, from 120 reviews" (it printed "[object Object]"); the registered entity prints the GLEIF and Wikidata names (they were dropped); a saved proposal with every service removed stays empty instead of reinstating the audit's defaults; a missing nearby-business lookup says it did not run or could not be completed instead of "No nearby competitors were found"; a failed marketing-opportunities check is no longer reported as a verified absence of videos and newsletter.
+- **Profile and handoff.** Opening hours found in page text are kept as found. A user-selected industry is no longer sent to other studios as something the website says about itself.
+- **Sales content.** A missing counts object no longer reads "found 0 problems". Services the person excluded are no longer restored in the sales text.
+- **Plan wording.** The plan now says most tasks come from a finding and a few are routine process steps; those steps are labelled "Routine step (not a finding)" and carry `routine: true`.
+- **ROI.** Leads and sales are no longer rounded before they are multiplied by the sale value (small sales counts were distorted); each figure is rounded to cents only for display.
+- **Proposal save.** An array body, or a `proposal` that is not an object, is refused with 400 instead of silently overwriting the saved proposal with an empty one.
+- **Model text check.** Every price in a model's answer must appear in the audit, not just any price.
+- **Tracker.** "up to four extra page loads" corrected to up to eight (the business and three competitors, desktop and phone each).
+
+**Checked and not changed**
+- **Oversize logo returns 500 (Kilo).** Not a bug: `readRaw` throws `Refusal(413)`, which the outer handler already maps to 413, and `agency-logo.test.mjs` asserts the 413.
+- **Phone score ignores tiny text (Kilo).** A design choice: tiny text is shown in the probe data but the score is deliberately limited to the viewport tag, sideways scrolling and tap targets, and says so.
+- **CDP listeners in the probe (Kilo).** Not a bug: they live on a browser context that is closed in `finally`.
+- **Empty saved timeline (CodeRabbit).** Kept as designed: the proposal report shows the standard stage table when no stage is saved, so keeping it empty would change nothing visible.
+
+**Not addressed in this round** (smaller or larger changes left for a later pass): the cancellation window during post-processing and asset writes, an inline retry delay that ignores cancel, the editor issues (edits made while saving, stale initial logo response, per-period missing prices, deleting cancelled audits), crawl details (error pages in extraction loops, relative links against a base tag, host and path matching for shop links, query strings in configured map endpoints, an entered area kept apart from a published address), links and opportunities wording (unverified links scored as success, video landing pages), the narrator's exemption for small numbers, host-side items (an apostrophe in an email address, Video Outreach lock coordination, saving the SmartSales briefing result, thumbnail location and accent colour, SmartSales industry), a few test-quality notes, and a documentation note on shared-report access.
+
 ## 8. Known limitations of this audit
 - No live run against Google, OpenAI or public APIs; no Docker, Beam, Netlify proxy or real sign-in.
 - OpenHiggsBolt and remix-new-editor were read by file search and the first lines of key files; I did not run the Lead Finder, Personalization or Video Pages studios.
@@ -365,7 +390,7 @@ The core workflow (steps 1 to 9, and the video) needs no API key, account or pai
 **Known limitations:**
 - A single load from the pod's own network position, with a cold browser and no throttling: it shows which site is lighter or slower from here, not what a visitor on a phone sees. It is not Lighthouse and not field data.
 - Competitors are measured only when the light audit worked and the browser is free; a busy browser or a slow site leaves the measure out for that site.
-- Each audit with competitors now makes up to four extra page loads in the browser (two sizes each), which adds up to about a minute at worst.
+- Each audit with competitors now makes up to eight page loads in the browser (the business and up to three competitors, one at desktop size and one at phone size each), which adds up to about a minute at worst.
 - Only the first page is measured, as for the business itself.
 - Ran only on fixtures; real competitor sites, Docker, Beam and a real sign-in are untested.
 

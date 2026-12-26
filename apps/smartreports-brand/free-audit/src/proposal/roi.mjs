@@ -60,14 +60,19 @@ export function calcRoi(raw) {
   const warnings = [];
   if (targetRate < currentRate) warnings.push('The target rate is lower than the current rate, so the illustration shows a loss.');
   if (saleValue === 0 || margin === 0 || closeRate === 0) warnings.push('A sale value, margin or closing rate of zero means no gross contribution, so the cost cannot be recovered in this scenario.');
-  const additionalLeads = r2((visitors * (targetRate - currentRate)) / 100);
-  const additionalSales = r2((additionalLeads * closeRate) / 100);
-  const monthlyRevenue = r2(additionalSales * saleValue);
-  const annualRevenue = r2(monthlyRevenue * 12);
-  const monthlyGross = r2((monthlyRevenue * margin) / 100);
-  const annualGross = r2(monthlyGross * 12);
+  // Full precision all the way through; each figure is rounded to cents only for display, so small sales counts are not distorted by rounding early.
+  const leadsRaw = (visitors * (targetRate - currentRate)) / 100;
+  const salesRaw = (leadsRaw * closeRate) / 100;
+  const revenueRaw = salesRaw * saleValue;
+  const grossRaw = (revenueRaw * margin) / 100;
+  const additionalLeads = r2(leadsRaw);
+  const additionalSales = r2(salesRaw);
+  const monthlyRevenue = r2(revenueRaw);
+  const annualRevenue = r2(revenueRaw * 12);
+  const monthlyGross = r2(grossRaw);
+  const annualGross = r2(grossRaw * 12);
   const annualInvestment = r2(period === 'once' ? investment : investment * 12);
-  const annualNet = r2(annualGross - annualInvestment);
+  const annualNet = r2(grossRaw * 12 - (period === 'once' ? investment : investment * 12));
   const roiPercent = annualInvestment > 0 ? r2((annualNet / annualInvestment) * 100) : null;
   // What it would take to just cover the cost. A month for a monthly fee; the first year for a one-off.
   const grossPerSale = (saleValue * margin) / 100;
@@ -77,7 +82,7 @@ export function calcRoi(raw) {
   const perMonth = breakEvenSales === null ? null : r2(breakEvenSales / monthsCounted);
   const breakEvenLeads = perMonth !== null && closeRate > 0 ? r2(perMonth / (closeRate / 100)) : null;
   const breakEvenRate = breakEvenLeads !== null && visitors > 0 ? r2(currentRate + (breakEvenLeads / visitors) * 100) : null;
-  const breakEvenMonths = period === 'once' && monthlyGross > 0 ? r2(investment / monthlyGross) : null;
+  const breakEvenMonths = period === 'once' && grossRaw > 0 ? r2(investment / grossRaw) : null;
   if (breakEvenRate !== null && breakEvenRate > 100) warnings.push('Covering the cost would need a conversion rate above one hundred percent, which is not possible with these numbers.');
   return { status: 'ready', missing: [], warnings, inputs, results: { additionalLeads, additionalSales, monthlyRevenue, annualRevenue, monthlyGross, annualGross, annualInvestment, annualNet, roiPercent, breakEvenSales: perMonth, breakEvenLeads, breakEvenRate, breakEvenMonths } };
 }

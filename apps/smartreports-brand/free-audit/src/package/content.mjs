@@ -160,7 +160,7 @@ function emails(report, p, summary) {
 function sales(report, p, summary) {
   const first = summary.opportunities[0];
   return {
-    elevator: `We help local businesses like ${p.name} get more enquiries from their website. We checked ${p.host}, found ${word((report.counts && report.counts.fail) || 0, 'problem', 'problems')} and ${word((report.counts && report.counts.warn) || 0, 'improvement', 'improvements')}, and we can fix them in order of impact${first ? `, starting with ${lower(first.service)}` : ''}.`,
+    elevator: `We help local businesses like ${p.name} get more enquiries from their website. We checked ${p.host}${report.counts ? `, found ${word(report.counts.fail || 0, 'problem', 'problems')} and ${word(report.counts.warn || 0, 'improvement', 'improvements')}` : ' and have the audit findings to share'}, and we can fix them in order of impact${first ? `, starting with ${lower(first.service)}` : ''}.`,
     discovery: [
       'How do most of your customers find you today?',
       'What is a new customer worth to you, on average?',

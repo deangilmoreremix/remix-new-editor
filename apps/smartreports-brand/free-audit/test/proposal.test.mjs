@@ -309,7 +309,8 @@ describe('the proposal routes', () => {
     assert.equal((await call('GET', `/api/jobs/${id}/sales.txt`, { sub: 'someone-else' })).status, 404);
     assert.equal((await call('POST', `/api/jobs/${id}/proposal`, { body: { proposal: {} }, headers: { 'x-requested-with': 'other' } })).status, 403);
     assert.equal((await call('POST', `/api/jobs/${id}/proposal`, { body: '{not json' })).status, 400);
-    assert.equal((await call('POST', `/api/jobs/${id}/proposal`, { body: '[1,2]' })).status, 200, 'an array is cleaned to an empty proposal, not trusted');
+    assert.equal((await call('POST', `/api/jobs/${id}/proposal`, { body: '[1,2]' })).status, 400, 'an array body is refused, so it cannot wipe the saved proposal');
+    assert.equal((await call('POST', `/api/jobs/${id}/proposal`, { body: { proposal: [1] } })).status, 400, 'a proposal that is not an object is refused too');
     const big = await call('POST', `/api/jobs/${id}/proposal`, { body: { proposal: { notes: 'x'.repeat(80_000) } } }); assert.equal(big.status, 413);
     const other = json(await call('GET', `/api/jobs/${id}/proposal`)); assert.ok(other.proposal);
   });

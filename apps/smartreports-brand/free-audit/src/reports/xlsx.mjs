@@ -30,7 +30,7 @@ function write(ws, rep, accent, wb = null, logo = null) {
         const hr = ws.addRow([`Chart: ${b.alt}`]); bold(hr);
         if (b.kind === 'gauge') ws.addRow(['Overall score', b.data.value === null ? 'not scored' : b.data.value, b.data.grade || '']);
         else if (b.kind === 'bars') (b.data.items || []).forEach((i) => ws.addRow([i.label, i.value === null || i.value === undefined ? 'not measured' : i.value]));
-        else if (b.kind === 'compare') { ws.addRow(['Measure', 'You', ...((b.data.rows[0] || { others: [] }).others.map((o) => o.name))]); b.data.rows.forEach((r) => ws.addRow([r.label, r.you, ...r.others.map((o) => o.value)])); }
+        else if (b.kind === 'compare') { const names = [...new Set(b.data.rows.flatMap((r) => r.others.map((o) => o.name)))]; ws.addRow(['Measure', 'You', ...names]); b.data.rows.forEach((r) => ws.addRow([r.label, r.you, ...names.map((n) => { const o = r.others.find((x) => x.name === n); return o && o.value !== null && o.value !== undefined ? o.value : 'not measured'; })])); }
       } else if (b.t === 'palette') ws.addRow(['Brand colours', b.colors.join(', ')]);
       else if (b.t === 'image') ws.addRow([`[Picture: ${b.caption}. It is in the Word, PowerPoint and web versions.]`]).font = { italic: true, color: { argb: 'FF71717A' } };
     }

@@ -153,7 +153,7 @@ export function buildRecommendations(report) {
   const d30 = take((r) => r.priority === 'high' && r.effort !== 'high' && !['video', 'social', 'content'].includes(r.section), 6);
   const d60 = take((r) => ['video', 'social', 'content', 'email'].includes(r.section) || r.priority === 'high', 6);
   const d90 = take((r) => r.priority !== 'low' || r.effort === 'low', 5);
-  const process = (txt, indicator) => ({ task: txt, recommendationId: null, section: null, effort: 'low', priority: 'medium', indicator });
+  const process = (txt, indicator) => ({ task: txt, recommendationId: null, section: null, routine: true, effort: 'low', priority: 'medium', indicator });
   d30.push(process('Re-run the audit and save the score as the starting point.', 'The overall score and the count of failed checks'));
   d90.push(process('Re-run the audit and compare it with the first one; adjust the plan around what moved.', 'The change in the overall score since day 1'), process(`Agree which of the services above to continue monthly: ${services.slice(0, 3).map((s) => s.service).join(', ') || 'none recommended yet'}.`, 'Services agreed with the owner'));
   const plan90 = { days1to30: d30, days31to60: d60, days61to90: d90 };

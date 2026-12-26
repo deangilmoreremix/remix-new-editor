@@ -15,7 +15,9 @@ const GENERIC_NUMBERS = new Set(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9
 export function unsupported(text, factsText) {
   const known = new Set(numbersOf(factsText));
   if (PROMISE.test(text)) return 'it promised a result';
-  if (/[$£€]\s?\d|\b\d+\s?(?:usd|gbp|eur|dollars|pounds|euros)\b/i.test(text) && !/[$£€]\s?\d/.test(factsText)) return 'it quoted a price';
+  const prices = (s) => (String(s).match(/[$£€]\s?\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s?(?:usd|gbp|eur|dollars|pounds|euros)\b/gi) || []).map((x) => (x.match(/\d[\d,]*(?:\.\d+)?/) || [''])[0].replace(/,/g, ''));
+  const knownPrices = new Set(prices(factsText));
+  for (const pr of prices(text)) if (!knownPrices.has(pr)) return 'it quoted a price';
   for (const n of numbersOf(text)) if (!GENERIC_NUMBERS.has(n) && !known.has(n)) return `it used the number ${n}, which is not in the audit`;
   for (const u of String(text).match(/https?:\/\/\S+|www\.\S+|[\w.-]+@[\w.-]+\.[a-z]{2,}/gi) || []) if (!String(factsText).includes(u.replace(/[).,;]+$/, ''))) return 'it included an address that is not in the audit';
   return null;

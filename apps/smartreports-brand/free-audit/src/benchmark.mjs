@@ -94,7 +94,7 @@ export function compareSites(own, audits, ownProbe = null) {
  * Audits up to `limit` competitors, a few at a time, and compares them with the audited business.
  * lightAudit(url) must return a report or throw; deadlineMs caps the whole stage so partial results are returned instead of making the audit wait.
  */
-export async function benchmark({ own, footprint, ownHost, normalize, lightAudit, limit = 3, concurrency = 3, perSiteMs = 25_000, deadlineMs = 60_000, now = Date.now, signal, probe = null, ownUrl = null, probeSiteMs = 40_000, probeDeadlineMs = 75_000 }) {
+export async function benchmark({ own, footprint, ownHost, normalize, lightAudit, limit = 3, concurrency = 3, perSiteMs = 25_000, deadlineMs = 60_000, now = Date.now, signal, probe = null, ownUrl = null, probeSiteMs = 40_000, probeDeadlineMs = 75_000, probeQueueMs = 210_000 }) {
   // The business's own figures are taken now, before the browser layer adds its colour-contrast results to the accessibility score: the competitors are read without a browser, so the two sides must be measured the same way.
   const ownNow = { categories: (own.categories || []).map((c) => ({ id: c.id, score: c.score, data: c.data })) };
   const { picked, skipped } = pickCompetitors(footprint && footprint.competitors, ownHost, Math.min(5, Math.max(1, limit)), normalize);
@@ -111,12 +111,24 @@ export async function benchmark({ own, footprint, ownHost, normalize, lightAudit
   let ownProbe = null;
   let ownProbeError = null;
   let probeChain = Promise.resolve();
+  // The clocks below start when a probe is actually running in the browser, never while it waits its turn behind a full render (which can take minutes). A probe
+  // function that queues reports its start through onStart; one that does not (a test double) is timed from the call. The stage budget counts from the first start.
+  let probeStage = null;
   const probeOne = async (url) => {
     let timer;
     try {
       if (signal && signal.aborted) return { error: 'The audit was cancelled.' };
-      if (Date.now() - started >= probeDeadlineMs) return { error: 'There was not enough time to measure this site.' };
-      const out = await Promise.race([probe(url), new Promise((_, rej) => { timer = setTimeout(() => rej(Object.assign(new Error('took too long'), { code: 'TIMEOUT' })), probeSiteMs); })]);
+      if (probeStage !== null && Date.now() - probeStage >= probeDeadlineMs) return { error: 'There was not enough time to measure this site.' };
+      const out = await new Promise((resolve, reject) => {
+        const begin = () => {
+          if (timer) return;
+          if (probeStage === null) probeStage = Date.now();
+          const left = Math.max(1, Math.min(probeSiteMs, probeDeadlineMs - (Date.now() - probeStage)));
+          timer = setTimeout(() => reject(Object.assign(new Error('took too long'), { code: 'TIMEOUT' })), left);
+        };
+        if (!probe.queues) begin();
+        Promise.resolve().then(() => probe(url, { onStart: begin, signal, maxWait: probeQueueMs })).then(resolve, reject);
+      });
       const errs = (out && out.errors) || {};
       const mine = { desktop: out && out.desktop ? { loadMs: out.desktop.loadMs, bytes: out.desktop.bytes, requests: out.desktop.requests } : null, mobile: out && out.mobile ? { hasViewportMeta: out.mobile.hasViewportMeta, overflowX: out.mobile.overflowX, tapTargets: out.mobile.tapTargets, smallTapTargets: out.mobile.smallTapTargets, tinyText: out.mobile.tinyText } : null };
       if (!mine.desktop && !mine.mobile) return { error: errs.desktop || errs.mobile || 'The page could not be opened in the browser.' };

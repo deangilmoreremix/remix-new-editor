@@ -132,10 +132,10 @@ export async function runAudit(input, opts = {}) {
   }
   // Nearby competitors that publish a website get a light audit while the browser finishes, so the comparison costs little extra time.
   const footprintData = (categories.find((c) => c.id === 'footprint') || {}).data;
-  const comparisonRun = !light && pub && opts.competitors !== false && footprintData
+  const comparisonRun = !light && pub && opts.competitors !== false && opts.competitors !== 0 && footprintData
     ? Promise.resolve().then(() => benchmark({
       own: { categories }, footprint: footprintData, ownHost: site.host, normalize: normalizeUrl, limit: Number.isFinite(opts.competitors) ? opts.competitors : 3, now, signal: opts.signal,
-      probe: opts.probe || (opts.browser && typeof opts.browser.probe === 'function' ? opts.browser.probe : null), ownUrl: site.home.url,
+      probe: opts.probe || (opts.browser && typeof opts.browser.probe === 'function' ? opts.browser.probe : null), ownUrl: site.home && site.home.url ? site.home.url : null,
       lightAudit: opts.competitorAudit || ((u) => runAudit(u, { light: true, now, allowPrivate: opts.allowPrivate, lookup: opts.lookup, resolver: opts.resolver, signal: opts.signal, retryWaitMs: 0 })),
     })).catch(() => null)
     : null;

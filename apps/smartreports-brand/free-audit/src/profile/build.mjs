@@ -33,7 +33,7 @@ export function buildProfile(report, extras = {}, input = {}) {
       registered: fld(foot.identity ? { gleif: foot.identity.gleif && cut(foot.identity.gleif.name, 100), wikidata: foot.identity.wikidata && cut(foot.identity.wikidata.label || foot.identity.wikidata.name, 100) } : null, 'GLEIF and Wikidata public records', 'footprint'),
     },
     locations: fld(local.address ? [{ address: cut(local.address, 200), mapped: Boolean(foot.geo), mapLabel: foot.geo ? cut(foot.geo.label, 140) : null }] : (input.place ? [{ address: cut(input.place, 200), mapped: Boolean(foot.geo), mapLabel: foot.geo ? cut(foot.geo.label, 140) : null, enteredByYou: true }] : null), local.address ? home : input.place ? 'entered by you' : null, 'local'),
-    contact: { phones: fld((local.phones || []).slice(0, 4).map((x) => cut(x, 40)), home, 'local'), emails: fld((local.emails || []).slice(0, 4).map((x) => cut(x, 100)), home, 'local'), hours: fld(local.hours === 'published' ? 'published on the site' : null, home, 'local') },
+    contact: { phones: fld((local.phones || []).slice(0, 4).map((x) => cut(x, 40)), home, 'local'), emails: fld((local.emails || []).slice(0, 4).map((x) => cut(x, 100)), home, 'local'), hours: fld(local.hours === 'published' ? 'published on the site' : local.hours === 'on page' ? 'shown in the text of a page on the site' : null, home, 'local') },
     offerings: {
       services: fld((offer.services || []).map((x) => cut(typeof x === 'string' ? x : x && x.name, 80)), home, 'offerings'),
       products: fld((offer.products || []).map((x) => cut(typeof x === 'string' ? x : x && x.name, 80)), home, 'offerings'),
