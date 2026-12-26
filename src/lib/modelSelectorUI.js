@@ -78,6 +78,12 @@ function getProviderStyle(provider) {
       return { text: "KL", bg: "bg-rose-500/10 text-rose-400 border-rose-500/25" };
     case "vidu":
       return { text: "VD", bg: "bg-cyan-500/10 text-cyan-400 border-cyan-500/25" };
+    case "elevenlabs":
+      return { text: "11", bg: "bg-zinc-500/10 text-zinc-200 border-zinc-500/25" };
+    case "fishaudio":
+      return { text: "FA", bg: "bg-cyan-500/10 text-cyan-400 border-cyan-500/25" };
+    case "mmaudio":
+      return { text: "MM", bg: "bg-lime-500/10 text-lime-400 border-lime-500/25" };
     case "minimax":
       return { text: "MX", bg: "bg-pink-500/10 text-pink-400 border-pink-500/25" };
     case "ideogram":
@@ -135,7 +141,7 @@ function createModelItem(entry, isSelected, { isVideo = false, showProvider = fa
     : "flex w-full text-left items-center justify-between p-3 hover:bg-white/5 rounded-lg cursor-pointer transition-all border border-transparent hover:border-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
   const logoHtml = logo
     ? `<div class="w-8 h-8 ${isVideo ? "rounded-xl" : "rounded-full"} border border-white/5 overflow-hidden shrink-0 flex items-center justify-center bg-white/[0.02]"><img src="${logo}" alt="${family.provider_name || ""}" class="w-full h-full object-contain p-1 ${invert}" loading="lazy" /></div>`
-    : `<div class="${isVideo ? "w-9 h-9 rounded-xl font-black" : "w-8 h-8 rounded-full font-bold"} ${getProviderStyle(family.provider).bg} border flex items-center justify-center text-xs shadow-inner uppercase">${entry.name.charAt(0)}</div>`;
+    : `<div class="${isVideo ? "w-9 h-9 rounded-xl font-black" : "w-8 h-8 rounded-full font-bold"} ${getProviderStyle(family.provider).bg} border flex items-center justify-center text-xs shadow-inner uppercase">${entry.type !== undefined ? getProviderStyle(family.provider).text : entry.name.charAt(0)}</div>`;
   const checkSize = isVideo ? 16 : 14;
   return `<button type="button" data-entry-id="${entry.id}" data-variant-ids="${[...entry.variantIds].join(",")}" aria-pressed="${isSelected}" class="${rowClass} ${isSelected ? "bg-white/5 border-white/5" : ""}">
     <div class="flex items-center ${isVideo ? "gap-3.5" : "gap-3"} min-w-0">
@@ -177,6 +183,8 @@ export function mountTemplateModelSelector({
   placeholder = "Select model",
   loading = false,
   copy = {},
+  entries,
+  tabs = [],
 }) {
   const {
     searchPlaceholder = "Search models...",
@@ -187,16 +195,18 @@ export function mountTemplateModelSelector({
     headerTitle = "Model",
   } = copy;
 
-  // Resolve selected entry from catalog (mutable so refresh() can re-sync after category switch)
-  let selectedEntry = selectedModelId
-    ? imageModelPickerEntryByVariantId.get(selectedModelId) ||
-      videoModelPickerEntryByVariantId.get(selectedModelId) ||
-      null
-    : null;
+  // Custom `entries` (e.g. Audio Studio) replace the image/video catalogs.
+  const findEntry = (id) => {
+    if (!id) return null;
+    if (entries) return entries.find((e) => e.variantIds.has(id)) || null;
+    return imageModelPickerEntryByVariantId.get(id) || videoModelPickerEntryByVariantId.get(id) || null;
+  };
+  // Mutable so refresh() can re-sync after category switch.
+  let selectedEntry = findEntry(selectedModelId);
 
   // Determine which catalog to use based on allowed types
   const usesVideoCatalog = allowedModelTypes.some((t) => ["t2v", "i2v", "v2v"].includes(t));
-  const allEntries = usesVideoCatalog ? videoModelPickerEntries : imageModelPickerEntries;
+  const allEntries = entries || (usesVideoCatalog ? videoModelPickerEntries : imageModelPickerEntries);
 
   // Tabs mirror upstream: "All" first, then each allowed mode in order.
   const modeOrder = usesVideoCatalog ? ["t2v", "i2v", "v2v"] : ["t2i", "i2i"];
@@ -210,7 +220,12 @@ export function mountTemplateModelSelector({
     ? allEntries.filter((entry) => allowedModelTypes.some((mode) => entry.variantsByMode[mode]))
     : allEntries;
   const modelCategories = [{ id: "all", label: categoryAll, entries: allowedEntries }];
-  for (const mode of modeOrder) {
+  if (entries) {
+    for (const { id, label } of tabs) {
+      modelCategories.push({ id, label, entries: allEntries.filter((entry) => entry.type === id) });
+    }
+  }
+  for (const mode of entries ? [] : modeOrder) {
     if (allowedModelTypes.length && !allowedModelTypes.includes(mode)) continue;
     modelCategories.push({
       id: mode,
@@ -295,7 +310,7 @@ export function mountTemplateModelSelector({
             </div>
             <div class="flex items-center gap-3 bg-white/5 rounded-xl px-4 py-2 border border-white/5 focus-within:border-primary/50 transition-colors">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="text-muted"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
-              <input type="text" placeholder="${searchPlaceholder}" value="${search}" class="bg-transparent border-none text-xs text-white focus:ring-0 w-full p-0 outline-none" />
+              <input type="text" placeholder="${searchPlaceholder}" value="${search.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;")}" class="bg-transparent border-none text-xs text-white focus:ring-0 w-full p-0 outline-none" />
             </div>
           </div>
           <div class="text-xs ${usesVideoCatalog ? "font-bold px-2" : "font-semibold"} text-secondary py-1 shrink-0 flex items-center justify-between">
@@ -388,7 +403,8 @@ export function mountTemplateModelSelector({
     }
 
     // Horizontal positioning
-    const panelWidth = panel.getBoundingClientRect().width;
+    // offsetWidth ignores the open animation's scale transform.
+    const panelWidth = panel.offsetWidth || panel.getBoundingClientRect().width;
     let left = rect.left;
     if (left + panelWidth > viewportWidth - margin) {
       left = viewportWidth - panelWidth - margin;
@@ -550,11 +566,7 @@ export function mountTemplateModelSelector({
   // Re-sync the highlighted model after an external state change (e.g. category
   // switch that resets the selected model) without remounting the whole picker.
   const refresh = (newSelectedModelId) => {
-    selectedEntry = newSelectedModelId
-      ? imageModelPickerEntryByVariantId.get(newSelectedModelId) ||
-        videoModelPickerEntryByVariantId.get(newSelectedModelId) ||
-        null
-      : null;
+    selectedEntry = findEntry(newSelectedModelId);
     if (panel.parentNode) {
       panel.innerHTML = render();
       positionPanel();

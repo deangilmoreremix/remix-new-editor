@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import fs from 'node:fs';
 import { audioModels } from '../lib/models.js';
 import { modelHasField, deliveryParams, hardcodedAudioKeys, DELIVERY_HINT } from '../lib/audioStudioFields.js';
@@ -49,7 +49,6 @@ describe('Audio Studio wiring', () => {
     const el = AudioStudio();
     document.body.appendChild(el);
     const labels = (t) => [...el.querySelectorAll('label')].filter((l) => l.textContent.trim() === t);
-    const modelSel = [...el.querySelectorAll('[data-model-id]')];
     expect(el.textContent).toContain('Audio');
     // Tone / Emotion / Pitch groups exist but are hidden for models without those fields.
     for (const t of ['Tone', 'Emotion', 'Pitch']) {
@@ -59,7 +58,84 @@ describe('Audio Studio wiring', () => {
     const hint = [...el.querySelectorAll('p')].find((p) => p.textContent === DELIVERY_HINT);
     expect(hint, 'hint exists').toBeTruthy();
     expect(hint.classList.contains('hidden'), 'hint visible for a speech model').toBe(false);
-    expect(modelSel).toBeDefined();
+  });
+});
+
+describe('Audio Studio model picker', () => {
+  const KEY = 'hg_audio_studio_persistent';
+  const mount = async (saved) => {
+    localStorage.clear();
+    if (saved) localStorage.setItem(KEY, JSON.stringify(saved));
+    const { AudioStudio } = await import('../components/AudioStudio.js');
+    return document.body.appendChild(AudioStudio());
+  };
+  const panel = () => document.querySelector('.model-picker-panel');
+  const trigger = (el) => el.querySelector('[data-audio-model-trigger]');
+  const pick = (id) => panel().querySelector(`[data-entry-id="${id}"]`).click();
+
+  afterEach(() => {
+    vi.useRealTimers();
+    document.body.innerHTML = '';
+  });
+
+  it('keeps the list closed on load', async () => {
+    const el = await mount();
+    expect(trigger(el).textContent).toContain('Minimax Speech Turbo');
+    expect(panel()).toBeNull();
+  });
+  it('opens and closes from the button', async () => {
+    const el = await mount();
+    vi.useFakeTimers();
+    trigger(el).click();
+    expect(panel()).toBeTruthy();
+    expect(trigger(el).getAttribute('aria-expanded')).toBe('true');
+    trigger(el).click();
+    vi.advanceTimersByTime(250);
+    expect(panel()).toBeNull();
+    expect(trigger(el).getAttribute('aria-expanded')).toBe('false');
+  });
+  it('updates the button after a pick', async () => {
+    const el = await mount();
+    trigger(el).click();
+    pick('lyria-3-pro');
+    expect(trigger(el).textContent).toContain('Lyria 3 Pro');
+  });
+  it('keeps settings when the current model is picked again', async () => {
+    const el = await mount({ selectedModelId: 'elevenlabs-v4', params: { voice_id: 'voice_liam' } });
+    const before = [...el.querySelectorAll('button')].find((b) => b.textContent.trim() === 'voice_liam');
+    expect(before).toBeTruthy();
+    trigger(el).click();
+    pick('elevenlabs-v4');
+    expect(el.contains(before)).toBe(true);
+  });
+  it('shows and checks the saved model', async () => {
+    const el = await mount({ selectedModelId: 'suno-create-music' });
+    expect(trigger(el).textContent).toContain('Suno Create Music');
+    trigger(el).click();
+    expect(panel().querySelector('[data-entry-id="suno-create-music"]').getAttribute('aria-pressed')).toBe('true');
+  });
+  it('moves keyboard focus into the picker and back to the button', async () => {
+    const el = await mount();
+    vi.useFakeTimers();
+    trigger(el).focus();
+    trigger(el).click(); // a keyboard activation has detail 0
+    expect(document.activeElement).toBe(panel().querySelector('input'));
+    pick('lyria-3-pro');
+    vi.advanceTimersByTime(250);
+    expect(document.activeElement).toBe(trigger(el));
+  });
+  it('leaves focus on the button for a mouse click, so phones keep the keyboard closed', async () => {
+    const el = await mount();
+    trigger(el).focus();
+    trigger(el).dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    expect(document.activeElement).toBe(trigger(el));
+  });
+  it('removes the picker when the studio leaves the page', async () => {
+    const el = await mount();
+    trigger(el).click();
+    el.remove();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(panel()).toBeNull();
   });
 });
 
