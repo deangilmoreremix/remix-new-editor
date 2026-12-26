@@ -14,8 +14,12 @@
 //        batchId  the id Postmill chose for this dialog session (it is in every bridge message, so the token has to carry the
 //                 same one). Format-checked only; one token is good for one batch.
 //   4. It returns `{ token, expiresAt }`: an Ed25519 compact JWT (services/postmill/bridge/src/token.ts), valid for 10 minutes
-//      (the bridge refuses anything over 15), with scope ['render'] ONLY. The `generate` scope and a `spend` claim need a
-//      server-side spend record, which does not exist yet, so this endpoint never issues them whatever the request says.
+//      (the bridge refuses anything over 15), with scope ['render'] ONLY, unless paid generation is switched on (next point).
+//   5. Hybrid / Full AI: the body may also carry `spend: { maxJobs, maxSpendUsd }`, the limits the person approved in SmartVideo for
+//      ONE batch. It is honoured only when the operator set POSTMILL_BRIDGE_PAID_GENERATION=1 with both ceilings
+//      (services/postmill/bridge/src/spendPolicy.ts); then the token gets scope ['render', 'generate'] and a `spend` claim equal to the
+//      request clamped to the ceilings (echoed as `spend` in the response). Otherwise it is ignored and the token is render-only.
+//      The ceilings bound each batch; there is NO per-account running total (that needs a server-side spend record, which does not exist).
 //
 // Environment (Netlify):
 //   CLERK_SECRET_KEY (+ the Clerk settings used by _shared/clerkAuth.js)
@@ -30,14 +34,16 @@ import { withClerkAuth } from './_shared/clerkAuth.js';
 import { hasPostmillAccess, postmillOrigin } from './postmill-session.js';
 import { MAX_BRIDGE_TOKEN_TTL_SEC, signBridgeToken } from '../../services/postmill/bridge/src/token.ts';
 import { BRIDGE_AUDIENCE, normalizeOrigin } from '../../services/postmill/bridge/src/protocol.ts';
+import { grantSpend } from '../../services/postmill/bridge/src/spendPolicy.ts';
 
 /** This host's id in the bridge. The other app ('go') has its own copy of this file with its own value. */
 export const BRIDGE_APP_ID = 'smartvid';
 export const BRIDGE_TOKEN_TTL_SEC = 600;
-/** The only scope ever issued. See the header: `generate` needs a spend record that does not exist yet. */
+/** The scope every token gets. `generate` is added only with a granted spend authorization (see the header, point 5). */
 export const ISSUED_SCOPES = Object.freeze(['render']);
 const BATCH_ID = /^[A-Za-z0-9_-]{8,64}$/;
 const MAX_BODY_BYTES = 2048;
+const PAID_ENV_KEYS = ['POSTMILL_BRIDGE_PAID_GENERATION', 'POSTMILL_BRIDGE_MAX_JOBS', 'POSTMILL_BRIDGE_MAX_SPEND_USD'];
 const CLERK_API = 'https://api.clerk.com/v1';
 
 if (BRIDGE_TOKEN_TTL_SEC > MAX_BRIDGE_TOKEN_TTL_SEC) throw new Error('bridge token TTL above the bridge maximum');
@@ -120,17 +126,21 @@ export function createHandler({ fetchImpl = fetch, now = () => Date.now() } = {}
 
     const iat = Math.floor(now() / 1000);
     const exp = iat + BRIDGE_TOKEN_TTL_SEC;
+    const jti = randomBytes(16).toString('hex');
+    // The authorization id is the token id, so one batch's spend is traceable to one token.
+    const spend = grantSpend(Object.fromEntries(PAID_ENV_KEYS.map((k) => [k, process.env[k]])), body.spend, jti);
     let token;
     try {
       token = await signBridgeToken(signingKey(key), {
-        iss: BRIDGE_APP_ID, aud: BRIDGE_AUDIENCE, iat, exp, jti: randomBytes(16).toString('hex'),
-        batchId: body.batchId, origin: body.origin, scope: [...ISSUED_SCOPES], sub: userId,
+        iss: BRIDGE_APP_ID, aud: BRIDGE_AUDIENCE, iat, exp, jti,
+        batchId: body.batchId, origin: body.origin, scope: spend ? [...ISSUED_SCOPES, 'generate'] : [...ISSUED_SCOPES], sub: userId,
+        ...(spend ? { spend } : {}),
       });
     } catch (err) {
       console.error('[postmill-bridge-token] cannot sign (check POSTMILL_BRIDGE_PRIVATE_KEY):', err.message);
       return json(503, { error: 'not_configured' });
     }
-    return json(200, { token, expiresAt: exp * 1000 });
+    return json(200, { token, expiresAt: exp * 1000, ...(spend ? { spend } : {}) });
   };
 }
 

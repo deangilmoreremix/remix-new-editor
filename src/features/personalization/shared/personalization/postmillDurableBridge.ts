@@ -28,6 +28,7 @@ export function startDurableHostBridge(o: HostBridgeOptions, durable: DurableBri
     onEvent: o.onEvent,
     discoverChannels: o.discoverChannels,
     requestNativePublish: o.requestNativePublish,
+    generate: o.generate,
     upload: async (blob, meta) => {
       const { uploadPersonalizationAsset } = await import('./assetUploadService')
       // An empty key is accepted by the uploader (a customer with no MuAPI key still gets durable https URLs), as in hostAdapters.

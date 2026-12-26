@@ -68,6 +68,13 @@ export function createPostgrestApprovalRows(cfg: PostgrestConfig): ApprovalRowSt
       if (!r.ok) throw failed('approval lookup', r.status)
       return Array.isArray(r.data) && r.data[0] ? toRow(r.data[0]) : null
     },
+    async findUnused(kind, userId, subject, nowIso) {
+      if (!SAFE.test(subject) || !userId || userId.length > 200) return null
+      const q = `kind=eq.${kind}&clerk_user_id=eq.${encodeURIComponent(userId)}&subject=eq.${encodeURIComponent(subject)}&used_at=is.null&expires_at=gt.${encodeURIComponent(nowIso)}&order=issued_at.desc&select=*&limit=1`
+      const r = await call(`${APPROVALS_TABLE}?${q}`, 'GET')
+      if (!r.ok) throw failed('approval lookup', r.status)
+      return Array.isArray(r.data) && r.data[0] ? toRow(r.data[0]) : null
+    },
     async markUsed(kind: ApprovalKind, docHash, userId, nowIso, usedBy) {
       if (!SAFE.test(docHash)) return false
       const q = `kind=eq.${kind}&doc_hash=eq.${docHash}&clerk_user_id=eq.${encodeURIComponent(userId)}&used_at=is.null&expires_at=gt.${encodeURIComponent(nowIso)}`

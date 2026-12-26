@@ -221,7 +221,11 @@ export function buildGuardedTool(spec: AnySpec, deps: SmartVideoToolDeps): Smart
         if (cost == null || !Number.isFinite(cost) || cost < 0) return refuse('price_unknown', 'The provider price is unknown, so the spending limit cannot be checked. Nothing was started.', actor);
         const cap = deps.maxSpendUsdPerCall ?? DEFAULT_MAX_SPEND_USD_PER_CALL;
         if (cost > cap) return refuse('budget_cap_exceeded', `The quoted cost ${cost.toFixed(2)} USD is above the maximum of ${cap.toFixed(2)} USD per paid call. Nothing was started.`, actor);
-        const raw = rc?.get(CTX.spendAuthorization);
+        let raw = rc?.get(CTX.spendAuthorization);
+        if (!raw && deps.findApprovedSpend) {
+          // The person's approval lives in the host store, keyed by this exact plan hash and by the acting user. Fail closed on any error.
+          try { const found = await deps.findApprovedSpend(ref, plan.planHash); if (found) raw = JSON.stringify(found); } catch { raw = undefined; }
+        }
         if (!raw) {
           deps.audit?.({ tool: policy.name, sideEffect: 'paid', outcome: 'spend_authorization_required', orgId: actor.orgId, userId: actor.userId });
           return {

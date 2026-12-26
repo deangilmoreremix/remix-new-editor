@@ -269,7 +269,8 @@ export function problemsOf(batch: BatchRecord): ManifestProblem[] {
 
 export function buildUsageReport(batch: BatchRecord, opts: { paidGenerationRequests?: number; paidGenerationCostUsd?: number; generatedAt: string }): UsageReport {
   const items = batch.items
-  const paid = opts.paidGenerationRequests ?? 0
+  // The ledger's own numbers travel with the batch (Hybrid / Full); a caller may still pass its own.
+  const paid = opts.paidGenerationRequests ?? batch.generation?.providerCalls ?? 0
   const completed = items.filter((i) => i.status === 'done' && i.output).length
   return {
     batchId: batch.batchId, mode: batch.mode, generatedAt: opts.generatedAt,
@@ -284,7 +285,7 @@ export function buildUsageReport(batch: BatchRecord, opts: { paidGenerationReque
     interruptedAndRequeued: items.reduce((n, i) => n + i.interruptions, 0),
     totalRenderMs: items.reduce((n, i) => n + (i.status === 'done' ? (i.renderMs ?? 0) : 0), 0),
     paidGenerationRequests: batch.mode === 'free' ? 0 : paid,
-    paidGenerationCostUsd: batch.mode === 'free' ? 0 : (opts.paidGenerationCostUsd ?? 0),
+    paidGenerationCostUsd: batch.mode === 'free' ? 0 : (opts.paidGenerationCostUsd ?? batch.generation?.estimatedSpendUsd ?? 0),
     freeModeViolation: batch.mode === 'free' && paid > 0,
     note: batch.mode === 'free' ? 'Free Personalization mode: no paid generation was requested.' : 'Paid generation counts come from the approved generation ledger.',
   }

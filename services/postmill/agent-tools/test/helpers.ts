@@ -82,6 +82,11 @@ export const VALID_ARGS: Record<string, unknown> = {
   smartvideoMuapiAccountList: {},
   smartvideoPostmillDraftCreate: { videoUrl: 'https://cdn.example.com/v.mp4', caption: 'Hello' },
   smartvideoPostmillDraftGet: { draftId: 'draft_1' },
+  smartvideoBusinessDiscover: { niche: 'plumber', location: 'Leeds' },
+  smartvideoProfileProjectsCreate: { masterId: 'm1', clientIds: ['c1'] },
+  smartvideoMediaLibraryList: {},
+  smartvideoVideoPagesList: {},
+  smartvideoOutreachCampaignList: {},
   smartvideoCampaignCreate: { name: 'Spring' },
   smartvideoCalendarPlanEntry: { campaignId: 'camp_1', plannedFor: '2026-07-01T09:00:00Z', title: 'Launch' },
 };

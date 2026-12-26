@@ -16,7 +16,7 @@ function fakePostgrest() {
     if (path !== 'postmill_approvals') return res(404)
     const params = new URLSearchParams(query)
     const match = (r: any) => [...params].every(([k, v]) => {
-      if (['select', 'limit'].includes(k)) return true
+      if (['select', 'limit', 'order'].includes(k)) return true
       const [op, ...rest] = v.split('.'); const arg = rest.join('.')
       if (op === 'eq') return String(r[k]) === arg
       if (op === 'is' && arg === 'null') return r[k] === null || r[k] === undefined

@@ -14,10 +14,13 @@ import type { ApprovalStore, CreateToolFn, SpendAuthorization } from './types';
 import type { HostResolver } from './url-guard';
 
 export interface HttpRequest {
-  method: 'GET';
+  /** GET for every read. POST only for the free business-discovery search (it is a query, `/api/personalization/find-businesses`). */
+  method: 'GET' | 'POST';
   /** App-relative path, always one of the fixed SmartVideo routes the tools use. */
   path: string;
   query?: Record<string, string | number | undefined>;
+  /** JSON body for the POST above. Never carries identity: the client acts as the customer by its own credentials. */
+  body?: Record<string, unknown>;
   signal?: AbortSignal;
 }
 export interface HttpResult {
@@ -154,6 +157,10 @@ export const FEATURES = {
   postmillPlanning: 'smartvideo.postmill_planning',
   postmillDraft: 'smartvideo.postmill_draft',
   muapiGeneration: 'smartvideo.muapi_generation',
+  businessDiscovery: 'smartvideo.business_discovery',
+  mediaLibrary: 'smartvideo.media_library',
+  videoPages: 'smartvideo.video_pages',
+  videoOutreach: 'smartvideo.video_outreach',
 } as const;
 
 export interface SmartVideoToolDeps {
@@ -169,6 +176,14 @@ export interface SmartVideoToolDeps {
   entitlements: EntitlementsPort;
   /** Required for paid tools. Without it they refuse (fail closed). */
   approvals?: ApprovalStore;
+  /**
+   * The spend authorization THIS user already approved in the host's approval UI for exactly this plan hash (an unused, unexpired
+   * row of the host approval store), or null. Consulted by a paid tool only when the run's trusted context carries none: upstream's
+   * confirmation route re-runs a parked call with a fresh context, so without this a paid call could never complete after the
+   * person approved. The result goes through every check a context-supplied authorization goes through (acting user, plan hash,
+   * window, quote within the authorized maximum, hard per-call cap, single-use `approvals.consume`). A throw counts as "none".
+   */
+  findApprovedSpend?(actor: ActorRef, planHash: string): Promise<SpendAuthorization | null>;
   /** Real `createTool` from `@mastra/core/tools`. Defaults to a local stand-in with the same shape. */
   createTool?: CreateToolFn;
   /** Optional DNS resolver so URL checks can also reject names that resolve to private addresses. */

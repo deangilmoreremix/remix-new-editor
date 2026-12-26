@@ -9,8 +9,8 @@
  *   storage       uploadPersonalizationAsset (assetUploadService.ts, durable https URL). The BYOK key is read from the host
  *                 via `getApiKey` and used only for the upload; it never enters a bridge message.
  *
- * Paid generation (Hybrid / Full) is intentionally not bound: pass `generate` yourself once a ledger-backed implementation
- * exists. Until then the host advertises those modes as unavailable and refuses them.
+ * Paid generation (Hybrid / Full) is bound only when the caller passes `generate` (the ledger-backed hook from
+ * bulkGeneration.ts `createBulkGenerate`). Without it the host advertises those modes as unavailable and refuses them.
  */
 import { createBulkRenderQueue } from '../../../../src/features/personalization/shared/personalization/bulkRenderQueue';
 import { buildFactoryProjects, type FieldTarget } from '../../../../src/features/personalization/shared/personalization/bulkVideoFactory';
@@ -46,6 +46,11 @@ export interface HostBridgeOptions {
    * `requestNativePublish`). Omit and the host answers `publish-unavailable`.
    */
   requestNativePublish?: HostRuntime<PreviewInputProps>['requestNativePublish'];
+  /**
+   * Hybrid / Full: the ledger-backed generation hook (`createBulkGenerate`, bulkGeneration.ts). Omit and the modes are not offered.
+   * It runs only for a batch whose verified token carries the `generate` scope and a spend authorization.
+   */
+  generate?: HostRuntime<PreviewInputProps>['generate'];
   onEvent?: HostRuntime<PreviewInputProps>['onEvent'];
 }
 
@@ -73,6 +78,7 @@ export function createHostBridge(o: HostBridgeOptions): RenderBridgeHost {
     postTo: (source, message, origin) => (source as Window).postMessage(message, origin),
     discoverChannels: o.discoverChannels,
     requestNativePublish: o.requestNativePublish,
+    generate: o.generate,
     onEvent: o.onEvent,
   };
   return createRenderBridgeHost(runtime);

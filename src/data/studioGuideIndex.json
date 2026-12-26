@@ -353,6 +353,14 @@
         "thumbnail": "/guides/smartagentsdr/overview.webp"
       },
       {
+        "slug": "smartsocial",
+        "name": "SmartSocial",
+        "route": "social",
+        "shortDescription": "Plan, write, design and approve social posts in one workspace, and turn a spreadsheet into personalized videos.",
+        "features": 4,
+        "thumbnail": "/thumbnails/pages/placeholder.webp"
+      },
+      {
         "slug": "smartwarmupai",
         "name": "SmartWarmupAI",
         "route": "smartwarmupai",

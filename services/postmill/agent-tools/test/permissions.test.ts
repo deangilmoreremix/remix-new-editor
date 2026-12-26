@@ -10,6 +10,7 @@ const EXPECTED_CLASS: Record<string, string> = {
   smartvideoBulkGenerationPlan: 'read',
   smartvideoMuapiGenerate: 'paid', smartvideoMuapiJobStatus: 'read', smartvideoMuapiAccountList: 'read',
   smartvideoPostmillDraftCreate: 'write', smartvideoPostmillDraftGet: 'read', smartvideoCampaignCreate: 'write', smartvideoCalendarPlanEntry: 'write',
+  smartvideoBusinessDiscover: 'read', smartvideoMediaLibraryList: 'read', smartvideoVideoPagesList: 'read', smartvideoOutreachCampaignList: 'read', smartvideoProfileProjectsCreate: 'write',
 };
 const NAMES = Object.keys(EXPECTED_CLASS);
 const sideEffectPorts = (d: any) => [

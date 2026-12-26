@@ -32,6 +32,12 @@ export interface ApprovalRowStore {
   insert(row: ApprovalRow): Promise<boolean>
   get(kind: ApprovalKind, docHash: string): Promise<ApprovalRow | null>
   markUsed(kind: ApprovalKind, docHash: string, userId: string, nowIso: string, usedBy: string): Promise<boolean>
+  /**
+   * The newest UNUSED, UNEXPIRED row of this kind issued to this user for this subject (planHash for spend), or null. Read only.
+   * Used by the agent tools to find the approval the person already gave for exactly one plan; the row is still consumed through
+   * `markUsed` (atomic), so finding it grants nothing by itself.
+   */
+  findUnused(kind: ApprovalKind, userId: string, subject: string, nowIso: string): Promise<ApprovalRow | null>
 }
 
 export interface HttpResult {

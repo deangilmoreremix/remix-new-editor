@@ -164,6 +164,60 @@ describe('postmill-bridge-token', () => {
     expect(v.claims.exp - v.claims.iat).toBe(BRIDGE_TOKEN_TTL_SEC);
   });
 
+  describe('paid generation (off unless the operator enables it with both ceilings)', () => {
+    const on = (jobs = '20', usd = '10') => { process.env.POSTMILL_BRIDGE_PAID_GENERATION = '1'; process.env.POSTMILL_BRIDGE_MAX_JOBS = jobs; process.env.POSTMILL_BRIDGE_MAX_SPEND_USD = usd; };
+    const ask = (spend) => run(handler(), ev(entitled, { ...req(), spend }));
+
+    it('signs generate scope and a spend claim equal to the request, bound to this token', async () => {
+      on();
+      const r = await ask({ maxJobs: 8, maxSpendUsd: 2.5 });
+      expect(r.statusCode).toBe(200);
+      const v = await verifyBridgeToken(r.json.token, verifyKey, want({ scope: 'generate' }));
+      expect(v.ok).toBe(true);
+      expect(v.claims.scope).toEqual(['render', 'generate']);
+      expect(v.claims.spend).toEqual({ approved: true, maxJobs: 8, maxSpendUsd: 2.5, authorizationId: v.claims.jti });
+      expect(r.json.spend).toEqual(v.claims.spend);
+      expect(v.claims.sub).toBe('user_9');
+    });
+
+    it('clamps to the ceilings: a request can never raise them', async () => {
+      on('20', '10');
+      const r = await ask({ maxJobs: 1000, maxSpendUsd: 9999 });
+      expect(r.json.spend).toMatchObject({ maxJobs: 20, maxSpendUsd: 10 });
+    });
+
+    it('is render-only when the flag is off, a ceiling is missing or invalid, or the request is not a valid limit', async () => {
+      const renderOnly = async (spend) => {
+        const r = await ask(spend);
+        expect(r.statusCode).toBe(200);
+        expect(r.json.spend).toBeUndefined();
+        const v = await verifyBridgeToken(r.json.token, verifyKey, want());
+        expect(v.claims.scope).toEqual(['render']);
+        expect(v.claims.spend).toBeUndefined();
+      };
+      await renderOnly({ maxJobs: 5, maxSpendUsd: 5 }); // flag off
+      on('20', '10');
+      for (const bad of [undefined, null, 'x', 5, [], {}, { maxJobs: 0, maxSpendUsd: 5 }, { maxJobs: 1.5, maxSpendUsd: 5 }, { maxJobs: 5, maxSpendUsd: 0 }, { maxJobs: 5, maxSpendUsd: -1 }, { maxJobs: '5', maxSpendUsd: 5 }, { maxJobs: 5, maxSpendUsd: 0.001 }]) await renderOnly(bad);
+      process.env.POSTMILL_BRIDGE_PAID_GENERATION = 'true'; // only "1" turns it on
+      await renderOnly({ maxJobs: 5, maxSpendUsd: 5 });
+      on('0', '10');
+      await renderOnly({ maxJobs: 5, maxSpendUsd: 5 });
+      on('20', 'abc');
+      await renderOnly({ maxJobs: 5, maxSpendUsd: 5 });
+      delete process.env.POSTMILL_BRIDGE_MAX_SPEND_USD;
+      process.env.POSTMILL_BRIDGE_PAID_GENERATION = '1';
+      await renderOnly({ maxJobs: 5, maxSpendUsd: 5 });
+    });
+
+    it('a scope or approved flag in the body is never believed', async () => {
+      on();
+      const r = await run(handler(), ev(entitled, { ...req(), scope: ['generate'], spend: { approved: true, maxJobs: 3, maxSpendUsd: 1, authorizationId: 'forged' } }));
+      const v = await verifyBridgeToken(r.json.token, verifyKey, want({ scope: 'generate' }));
+      expect(v.claims.spend.authorizationId).toBe(v.claims.jti);
+      expect(v.claims.spend.authorizationId).not.toBe('forged');
+    });
+  });
+
   it('refuses a missing, oversized or malformed body', async () => {
     expect((await run(handler(), ev(entitled, undefined))).statusCode).toBe(400);
     expect((await run(handler(), { httpMethod: 'POST', auth: entitled, body: '{not json' })).statusCode).toBe(400);

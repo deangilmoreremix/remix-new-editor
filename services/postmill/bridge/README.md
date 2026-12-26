@@ -44,6 +44,10 @@ Envelope: `{ v:1, type, appId:'smartvid'|'go', batchId, nonce, expiresAt(ms, <= 
 4. Replay: every accepted nonce is remembered until it would have expired; the cache fails closed when full.
 5. Spend: `hybrid`/`full` need the `generate` scope **and** a `spend` claim in the verified token **and** a host `generate` hook.
    The spend authorization can never come from the message. Without all three the batch is refused before anything renders.
+   The token endpoints add `generate` + `spend` only with `POSTMILL_BRIDGE_PAID_GENERATION=1` and both ceilings (`POSTMILL_BRIDGE_MAX_JOBS`,
+   `POSTMILL_BRIDGE_MAX_SPEND_USD`), clamping the person's request to them (`src/spendPolicy.ts`); the ceilings are per batch, there is no per-account
+   running total. A refused paid start ends as a finished empty batch with the error code (`spend-not-authorized`, `generation-unavailable`,
+   `generation-failed`), so the dialog never hangs. The host `generate` hook is `bulkGeneration.ts` (see `docs/postmill/BULK_VIDEO_FACTORY.md`).
 
 ## Result delivery (`row-done.payload.delivery`)
 

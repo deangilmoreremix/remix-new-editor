@@ -6,6 +6,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createPostmillHostEngine, type PostmillHostEngineOptions } from '../postmillHostEngine'
 import { countBatch, createMemoryBatchStore, type BatchStore } from '../bulkBatchStore'
+import { buildUsageReport } from '../bulkZipExport'
+import { createBulkGenerate, type ApprovedGeneration, type ModelCatalogLike } from '../bulkGeneration'
 import type { PreviewInputProps } from '../preview/types'
 import { buildEnvelope, type BridgeMessage } from '../../../../../../services/postmill/bridge/src/protocol'
 import { signBridgeToken } from '../../../../../../services/postmill/bridge/src/token'
@@ -23,7 +25,7 @@ const WINDOW = { name: 'postmill-window' }
 const last = <T,>(a: T[]): T | undefined => a[a.length - 1]
 const mp4 = (label: string) => new Blob([`video:${label}`], { type: 'video/mp4' })
 
-async function rig(store: BatchStore, o: { exported?: string[]; fail?: (label: string) => string | null; hold?: (label: string, signal: AbortSignal) => Promise<void> | null; extra?: readonly string[] } = {}) {
+async function rig(store: BatchStore, o: { exported?: string[]; fail?: (label: string) => string | null; hold?: (label: string, signal: AbortSignal) => Promise<void> | null; extra?: readonly string[]; generate?: PostmillHostEngineOptions['generate']; spend?: { approved: true; maxJobs: number; maxSpendUsd: number } } = {}) {
   const keys = await edKeys()
   const posted: Array<{ to: unknown; origin: string; message: BridgeMessage }> = []
   const exported = o.exported ?? []
@@ -49,13 +51,14 @@ async function rig(store: BatchStore, o: { exported?: string[]; fail?: (label: s
     upload: async (_blob, meta) => { uploads.push(`${meta.rowIndex}:${meta.aspect}`); return { url: `https://sink.example.test/${meta.batchId}-${meta.rowIndex}-${meta.aspect}.mp4` } },
     postTo: (to, message, origin) => { posted.push({ to, origin, message }) },
     heartbeatMs: 0,
+    generate: o.generate,
   }
   const engine = createPostmillHostEngine(options)
   const token = () => signBridgeToken(keys.sign, claims({ batchId: 'batch_0123456789' }))
   return {
     engine, posted, exported, uploads, keys,
     start: async (payload = startPayload({ masterId: 'm1', rows: rowsOf(['Alpha', 'Bravo', 'Charlie']), fieldMap: { ...FIELDS }, aspectRatios: ['16:9'] }), batchId = 'batch_0123456789') =>
-      engine.host.handleEvent({ origin: POSTMILL, source: WINDOW, data: envelope('start-batch', payload, { token: await signBridgeToken(keys.sign, claims({ batchId })), batchId }) }),
+      engine.host.handleEvent({ origin: POSTMILL, source: WINDOW, data: envelope('start-batch', payload, { token: await signBridgeToken(keys.sign, claims({ batchId, ...(o.spend ? { scope: ['render', 'generate'], spend: o.spend } : {}) })), batchId }) }),
     cancel: async (batchId = 'batch_0123456789') => engine.host.handleEvent({ origin: POSTMILL, source: WINDOW, data: envelope('cancel', {}, { token: await signBridgeToken(keys.sign, claims({ batchId })), batchId }) }),
     retry: async (rowIndex: number, batchId = 'batch_0123456789') => engine.host.handleEvent({ origin: POSTMILL, source: WINDOW, data: envelope('retry-row', { rowIndex }, { token: await signBridgeToken(keys.sign, claims({ batchId })), batchId }) }),
     of: <T extends BridgeMessage['type']>(type: T) => posted.filter((p) => p.message.type === type).map((p) => p.message) as Array<Extract<BridgeMessage, { type: T }>>,
@@ -334,5 +337,81 @@ describe('AG-01: channels.request through the durable host engine (stub MuAPI re
     await engine.host.handleEvent({ origin: 'https://evil.example', source: WINDOW, data: req('c0123456789abcdee') })
     expect(discover).toHaveBeenCalledTimes(1)
     expect(posted).toHaveLength(1)
+  })
+})
+
+describe('Hybrid / Full through the durable engine (ledger-backed hook, fake provider)', () => {
+  const SPEND = { approved: true as const, maxJobs: 5, maxSpendUsd: 2 }
+  const catalog: ModelCatalogLike = { find: (id, kind) => (kind === 'image' && id === 'img-model' ? { id, inputs: { prompt: {} } } : null) }
+  const approved: ApprovedGeneration = { kind: 'image', model: 'img-model', prompt: 'Product photo for {businessName}', target: 'productUrl', unitCostUsd: 0.25 }
+  const gen = (calls: string[], usage: unknown[] = []) => createBulkGenerate({
+    getApproved: () => approved, catalog, onUsage: (u) => usage.push(u),
+    provider: async (r) => { calls.push(r.prompt); return { url: `https://cdn.example.com/gen/${calls.length}.png` } },
+  })
+  const fullPayload = (names: string[]) => startPayload({ masterId: 'm1', mode: 'full', rows: rowsOf(names), fieldMap: { ...FIELDS }, aspectRatios: ['16:9'] })
+
+  it('stores the mode, the generated rows and the ledger usage, so the usage report counts the paid requests', async () => {
+    const store = createMemoryBatchStore()
+    const calls: string[] = []
+    const r = await rig(store, { generate: gen(calls), spend: SPEND })
+    await r.start(fullPayload(['Alpha', 'Bravo']))
+    await r.engine.whenIdle(); await r.engine.flush()
+    expect(calls).toEqual(['Product photo for Alpha', 'Product photo for Bravo'])
+    const batch = (await store.loadBatch('batch_0123456789'))!
+    expect(batch.mode).toBe('full')
+    expect(batch.generation).toMatchObject({ mode: 'full', providerCalls: 2, estimatedSpendUsd: 0.5, maxJobs: 5, maxSpendUsd: 2, rowsGenerated: 2 })
+    expect(batch.rows.map((x) => x.__generated_productUrl)).toEqual(['https://cdn.example.com/gen/1.png', 'https://cdn.example.com/gen/2.png'])
+    expect(batch.items.every((i) => i.status === 'done')).toBe(true)
+    expect(buildUsageReport(batch, { generatedAt: '2026-12-26T00:00:00.000Z' })).toMatchObject({ mode: 'full', paidGenerationRequests: 2, paidGenerationCostUsd: 0.5, freeModeViolation: false })
+    expect(r.engine.persistenceErrors()).toEqual([])
+  })
+
+  it('a Free batch with the hook present is stored as free with no generation and counts zero paid requests', async () => {
+    const store = createMemoryBatchStore()
+    const calls: string[] = []
+    const r = await rig(store, { generate: gen(calls), spend: SPEND })
+    await r.start()
+    await r.engine.whenIdle(); await r.engine.flush()
+    const batch = (await store.loadBatch('batch_0123456789'))!
+    expect(calls).toEqual([])
+    expect(batch.mode).toBe('free')
+    expect(batch.generation).toBeUndefined()
+    expect(buildUsageReport(batch, { generatedAt: 'x' })).toMatchObject({ paidGenerationRequests: 0, freeModeViolation: false })
+  })
+
+  it('after a reload a paid batch resumes as render-only: finished rows are kept and nothing is generated or charged again', async () => {
+    const store = createMemoryBatchStore()
+    const calls: string[] = []
+    const first = await rig(store, { generate: gen(calls), spend: SPEND, hold: (label) => (label === 'Charlie' ? new Promise(() => {}) : null) })
+    await first.start(fullPayload(['Alpha', 'Bravo', 'Charlie', 'Delta']))
+    for (let i = 0; i < 200 && first.exported.length < 3; i++) await new Promise((res) => setTimeout(res, 5))
+    await new Promise((res) => setTimeout(res, 30))
+    await first.engine.flush()
+    expect(calls).toHaveLength(4)
+
+    const secondCalls: string[] = []
+    const second = await rig(store, { generate: gen(secondCalls), spend: SPEND })
+    const report = await second.engine.resumeUnfinished({ reattach: () => ({ source: WINDOW, origin: POSTMILL }) })
+    expect(report.resumed).toMatchObject({ doneItems: 2, pendingItems: 2 })
+    expect(report.skipped).toEqual([])
+    await second.engine.whenIdle(); await second.engine.flush()
+    expect(secondCalls).toEqual([])
+    expect(second.exported.map((e) => e.split('|')[0])).toEqual(['Charlie', 'Delta'])
+    const after = (await store.loadBatch('batch_0123456789'))!
+    expect(after.mode).toBe('full')
+    expect(after.generation?.providerCalls).toBe(4)
+    expect(after.items.every((i) => i.status === 'done')).toBe(true)
+  })
+
+  it('a refused paid start stores nothing and renders nothing', async () => {
+    const store = createMemoryBatchStore()
+    const calls: string[] = []
+    const r = await rig(store, { generate: gen(calls), spend: { approved: true, maxJobs: 1, maxSpendUsd: 2 } })
+    await r.start(fullPayload(['Alpha', 'Bravo']))
+    await r.engine.whenIdle()
+    expect(calls).toEqual([])
+    expect(r.exported).toEqual([])
+    expect(await store.loadBatch('batch_0123456789')).toBeNull()
+    expect(r.of('error').map((m) => m.payload.code)).toEqual(['generation-failed'])
   })
 })

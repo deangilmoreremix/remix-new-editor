@@ -10,18 +10,24 @@
  * It renders one small status line and nothing else. It never starts when the build has no bridge key / origins.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { BridgeAppId, PublishApprovalPayload, PublishRequestPayload } from '../../../../../services/postmill/bridge/src/protocol'
+import { isSpendAuthorization, type BridgeAppId, type PublishApprovalPayload, type PublishRequestPayload, type SpendAuthorization } from '../../../../../services/postmill/bridge/src/protocol'
 import PostmillApprovalDialog from '../../../../../components/modals/PostmillApprovalDialog.jsx'
 import type { HostVerifierConfig } from '../../../../../services/postmill/bridge/src/verifier'
 import type { startHostBridge as StartHostBridge, HostBridgeOptions } from '../../../../../services/postmill/bridge/src/hostAdapters'
 import { getApiKey as readStoredApiKey } from '../../lib/authConfig'
 import { loadMasterCatalog, type PostmillMasterCatalog } from './postmillMasters'
-import { POSTMILL_BRIDGE_APP_ID, POSTMILL_BRIDGE_TOKEN_ENDPOINT, bridgeConfigFromEnv } from './postmillBridgeConfig'
+import { POSTMILL_BRIDGE_APP_ID, POSTMILL_BRIDGE_TOKEN_ENDPOINT, bridgeConfigFromEnv, paidGenerationFromEnv } from './postmillBridgeConfig'
+import { createBulkGenerate, createStorageGenerationCache, type GenerationKind, type GenerationProvider, type ModelCatalogLike } from './bulkGeneration'
+import { bulkGenerationApprovals, type ApprovalStore } from './bulkGenerationApproval'
+import { BulkGenerationApprovalPanel } from './BulkGenerationApprovalPanel'
 import type { DurableBridgeOptions } from './postmillDurableBridge'
 
 export type PostmillBridgeStatus = 'starting' | 'ready' | 'no-masters' | 'not-configured' | 'error'
 
-export interface IssuedBridgeToken { token: string; expiresAt: number }
+/** localStorage, or null where it is blocked (private mode, sandboxed frame). */
+const safeStorage = (): Storage | null => { try { return window.localStorage } catch { return null } }
+
+export interface IssuedBridgeToken { token: string; expiresAt: number; spend?: SpendAuthorization }
 export interface TokenRequest { appId: BridgeAppId; origin: string; batchId: string }
 
 /** `issueToken` for the bridge: asks this app's backend, authenticated as the signed-in customer. Only token + expiry come back. */
@@ -29,20 +35,24 @@ export function createTokenIssuer(o: {
   endpoint: string
   getSessionToken?: () => Promise<string | null | undefined>
   fetchImpl?: typeof fetch
+  /** Hybrid / Full: the limits the person approved for the next batch. Only a REQUEST: the server clamps it, or refuses, and signs the result. */
+  getSpend?: () => { maxJobs: number; maxSpendUsd: number } | null
 }): (req: TokenRequest) => Promise<IssuedBridgeToken> {
   return async (req) => {
     const session = await o.getSessionToken?.()
+    const spend = o.getSpend?.() ?? null
     const headers: Record<string, string> = { 'Content-Type': 'application/json' }
     if (session) headers.Authorization = `Bearer ${session}`
     const res = await (o.fetchImpl ?? fetch)(o.endpoint, {
       method: 'POST', headers, credentials: 'same-origin',
       // Only what the server needs to bind the token. The customer is whoever the session says, never a field here.
-      body: JSON.stringify({ appId: req.appId, origin: req.origin, batchId: req.batchId }),
+      body: JSON.stringify({ appId: req.appId, origin: req.origin, batchId: req.batchId, ...(spend ? { spend } : {}) }),
     })
     if (!res.ok) throw new Error(`token endpoint answered ${res.status}`)
-    const body = await res.json().catch(() => null) as { token?: unknown; expiresAt?: unknown } | null
+    const body = await res.json().catch(() => null) as { token?: unknown; expiresAt?: unknown; spend?: unknown } | null
     if (!body || typeof body.token !== 'string' || typeof body.expiresAt !== 'number') throw new Error('token endpoint answered with an unexpected body')
-    return { token: body.token, expiresAt: body.expiresAt }
+    // The spend authorization is what the SERVER signed into the token (it echoes it so the dialog can show the limits); a malformed one is dropped.
+    return { token: body.token, expiresAt: body.expiresAt, ...(isSpendAuthorization(body.spend) ? { spend: body.spend } : {}) }
   }
 }
 
@@ -75,6 +85,12 @@ export interface PostmillBulkBridgeHostProps {
   requestNativePublish?: HostBridgeOptions['requestNativePublish']
   /** Test seam for the default dialog: the approval client and the signed-in user id (default: the real ones, loaded when first needed). */
   nativePublishDeps?: () => Promise<{ client: NativeApprovalClientLike; userId: string | null }>
+  /**
+   * Hybrid / Full AI. `true` binds the real MuAPI client and model catalog (bulkGenerationBinding.ts); an object injects them (tests, QA).
+   * Default: `paidGenerationFromEnv()`, which is off unless the build sets it. When on, the host shows the approval panel and offers the
+   * paid modes only if the person approved a request AND the server signed a spend authorization into the token. Free mode is unaffected.
+   */
+  generation?: boolean | { catalog: ModelCatalogLike; provider: GenerationProvider | null; store?: ApprovalStore }
   /** Test seam; default loads the real bridge lazily so the render engine is only fetched on the page that needs it. */
   startBridge?: typeof StartHostBridge
   fetchImpl?: typeof fetch
@@ -97,6 +113,16 @@ async function loadNativePublishDeps(): Promise<{ client: NativeApprovalClientLi
   return { client: host.createApprovalClient({ endpoint: host.APPROVALS_ENDPOINT, getToken: host.clerkToken }) as unknown as NativeApprovalClientLike, userId: host.currentClerkUserId() }
 }
 
+interface PaidGeneration { catalog: ModelCatalogLike; provider: GenerationProvider | null; store: ApprovalStore; modelIds?: Record<GenerationKind, string[]> }
+
+/** Null = this build does not offer Hybrid / Full AI (the default). */
+async function resolvePaidGeneration(option: PostmillBulkBridgeHostProps['generation'], getKey: () => string | null): Promise<PaidGeneration | null> {
+  if (!(option === undefined ? paidGenerationFromEnv() : !!option)) return null
+  if (typeof option === 'object') return { catalog: option.catalog, provider: option.provider, store: option.store ?? bulkGenerationApprovals }
+  const binding = await import('./bulkGenerationBinding')
+  return { catalog: binding.muapiCatalog, provider: binding.createMuapiProvider(getKey), store: bulkGenerationApprovals, modelIds: binding.muapiModelIds }
+}
+
 const LINES: Record<PostmillBridgeStatus, string> = {
   starting: 'Getting video rendering ready for Bulk Create…',
   ready: 'Bulk Create can render personalized videos here. Keep this tab open while a batch runs.',
@@ -110,6 +136,7 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
   const latest = useRef(props)
   latest.current = props
   const [pendingPublish, setPendingPublish] = useState<PendingNativePublish | null>(null)
+  const [paid, setPaid] = useState<PaidGeneration | null>(null)
   // One approval dialog at a time (the runner also refuses a second `publish.request` while one is open).
   const requestNativePublish = useCallback<NonNullable<HostBridgeOptions['requestNativePublish']>>(
     async (req, ctx) => {
@@ -139,6 +166,9 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
       try {
         const catalog = await (p.loadCatalog ?? loadMasterCatalog)()
         if (cancelled) return
+        const generation = await resolvePaidGeneration(p.generation, () => (latest.current.getApiKey ? latest.current.getApiKey() : readStoredApiKey()) || null)
+        if (cancelled) return
+        setPaid(generation)
         const start = p.startBridge ?? (p.durable
           ? await (async () => {
             const { startDurableHostBridge } = await import('./postmillDurableBridge')
@@ -153,7 +183,10 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
             endpoint: p.tokenEndpoint ?? POSTMILL_BRIDGE_TOKEN_ENDPOINT,
             getSessionToken: () => (latest.current.getSessionToken ? latest.current.getSessionToken() : Promise.resolve(null)),
             fetchImpl: p.fetchImpl,
+            getSpend: generation ? () => generation.store.get()?.spend ?? null : undefined,
           }),
+          // Hybrid / Full: the ledger-backed hook. It runs only for a batch whose verified token carries a spend authorization.
+          generate: generation ? createBulkGenerate({ getApproved: () => generation.store.get()?.request ?? null, catalog: generation.catalog, provider: generation.provider, cache: createStorageGenerationCache(typeof window !== 'undefined' ? safeStorage() : null) }) : undefined,
           masters: catalog.masters,
           resolveMaster: (masterId) => catalog.resolve(masterId),
           getApiKey: () => (latest.current.getApiKey ? latest.current.getApiKey() : readStoredApiKey()) || null,
@@ -177,6 +210,7 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
     <div data-postmill-bridge-status={status} role="status" aria-live="polite" style={{ fontSize: 12.5, color: '#a1a1aa' }}>
       {LINES[status]}
       {needsKey ? ' Add your MuAPI key in Settings so finished videos can be delivered.' : ''}
+      {paid && <BulkGenerationApprovalPanel catalog={paid.catalog} modelIds={paid.modelIds} store={paid.store} />}
       {pendingPublish && (
         <PostmillApprovalDialog
           open

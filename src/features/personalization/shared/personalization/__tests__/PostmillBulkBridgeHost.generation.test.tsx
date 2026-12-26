@@ -1,0 +1,147 @@
+// @vitest-environment jsdom
+import React, { act } from 'react'
+import { describe, it, expect, afterEach, beforeAll, vi } from 'vitest'
+import { createRoot } from 'react-dom/client'
+import { generateKeyPairSync } from 'node:crypto'
+import { PostmillBulkBridgeHost, createTokenIssuer } from '../PostmillBulkBridgeHost'
+import { buildBridgeVerifierConfig } from '../postmillBridgeConfig'
+import { createApprovalStore } from '../bulkGenerationApproval'
+import { createBulkGenerate, type ApprovedGeneration, type GenerationProvider, type ModelCatalogLike } from '../bulkGeneration'
+import type { PostmillMasterCatalog } from '../postmillMasters'
+import { createHandler as createTokenHandler } from '../../../../../../netlify/functions/postmill-bridge-token.js'
+import { createRenderBridgeHost } from '../../../../../../services/postmill/bridge/src/runner'
+import { createHostVerifier } from '../../../../../../services/postmill/bridge/src/verifier'
+import { fakeBuildProjects, fakeExporter, fakeQueueFactory, envelope, startPayload, type FakeProps } from '../../../../../../services/postmill/bridge/test/helpers'
+
+beforeAll(() => { (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true })
+const { publicKey, privateKey } = generateKeyPairSync('ed25519')
+const PUB = publicKey.export({ type: 'spki', format: 'pem' }) as string
+const PRIV = privateKey.export({ type: 'pkcs8', format: 'pem' }) as string
+const POSTMILL = 'https://social.example'
+const config = buildBridgeVerifierConfig('smartvid', PUB, POSTMILL)!
+const catalogOf = (): PostmillMasterCatalog => ({ masters: [{ id: 'master-1', label: 'Master one' }], resolve: async () => null })
+const models: ModelCatalogLike = { find: (id, kind) => (kind === 'image' && id === 'img-model' ? { id, inputs: { prompt: {} } } : null) }
+const hybrid: ApprovedGeneration = { kind: 'image', model: 'img-model', prompt: 'A bright storefront', target: 'productUrl', unitCostUsd: 0.25 }
+
+const mounted: Array<{ root: ReturnType<typeof createRoot>; el: HTMLElement }> = []
+const flush = async () => { await act(async () => { await new Promise((r) => setTimeout(r, 0)) }) }
+async function mount(props: React.ComponentProps<typeof PostmillBulkBridgeHost>) {
+  const el = document.createElement('div'); document.body.appendChild(el)
+  const root = createRoot(el); mounted.push({ root, el })
+  await act(async () => { root.render(<PostmillBulkBridgeHost {...props} />) })
+  await flush()
+  return el
+}
+afterEach(() => { for (const { root, el } of mounted.splice(0)) { act(() => root.unmount()); el.remove() } })
+
+describe('PostmillBulkBridgeHost: paid generation is opt-in', () => {
+  it('by default there is no generate hook and no approval panel (Free only)', async () => {
+    const start = vi.fn(() => () => {})
+    const el = await mount({ config, loadCatalog: async () => catalogOf(), startBridge: start as never, getApiKey: () => 'k' })
+    const opts = (start.mock.calls[0] as unknown as [{ generate?: unknown }])[0]
+    expect(opts.generate).toBeUndefined()
+    expect(el.querySelector('[data-testid="bulk-generation-form"]')).toBeNull()
+  })
+
+  it('with generation: a hook is given to the bridge, the panel is shown, and nothing is called until a batch starts', async () => {
+    const start = vi.fn(() => () => {})
+    const provider = vi.fn<GenerationProvider>(async () => ({ url: 'https://cdn.example.com/a.png' }))
+    const el = await mount({ config, loadCatalog: async () => catalogOf(), startBridge: start as never, getApiKey: () => 'k', generation: { catalog: models, provider, store: createApprovalStore() } })
+    expect(typeof (start.mock.calls[0] as unknown as [{ generate?: unknown }])[0].generate).toBe('function')
+    expect(el.querySelector('[data-testid="bulk-generation-form"]')).not.toBeNull()
+    expect(provider).not.toHaveBeenCalled()
+  })
+
+  it('the token request carries limits only after the person approved a request', async () => {
+    const start = vi.fn(() => () => {})
+    const fetchImpl = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ token: 't', expiresAt: 1 }) }) as never)
+    const store = createApprovalStore()
+    await mount({ config, loadCatalog: async () => catalogOf(), startBridge: start as never, getApiKey: () => 'k', fetchImpl, generation: { catalog: models, provider: null, store } })
+    const issue = (start.mock.calls[0] as unknown as [{ issueToken: (r: unknown) => Promise<unknown> }])[0].issueToken
+    const req = { appId: 'smartvid', origin: POSTMILL, batchId: 'batch_0123456789' }
+    await issue(req)
+    expect(JSON.parse(((fetchImpl.mock.calls[0] as unknown as [string, RequestInit])[1]).body as string).spend).toBeUndefined()
+    act(() => { store.set({ request: hybrid, spend: { maxJobs: 3, maxSpendUsd: 1 }, approvedAt: 1 }) })
+    await issue(req)
+    expect(JSON.parse(((fetchImpl.mock.calls[1] as unknown as [string, RequestInit])[1]).body as string).spend).toEqual({ maxJobs: 3, maxSpendUsd: 1 })
+  })
+
+  it('the panel only approves a valid request and shows the estimate; approving fills the store, withdrawing clears it', async () => {
+    const store = createApprovalStore()
+    const el = await mount({ config, loadCatalog: async () => catalogOf(), startBridge: (() => () => {}) as never, getApiKey: () => 'k', generation: { catalog: models, provider: null, store } })
+    const submit = () => el.querySelector<HTMLButtonElement>('button[type="submit"]')!
+    expect(submit().disabled).toBe(true)
+    const set = async (selector: string, value: string) => {
+      const input = el.querySelector<HTMLInputElement | HTMLTextAreaElement>(selector)!
+      const proto = input instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype
+      await act(async () => { Object.getOwnPropertyDescriptor(proto, 'value')!.set!.call(input, value); input.dispatchEvent(new Event('input', { bubbles: true })) })
+    }
+    await set('input[list]', 'img-model')
+    await set('textarea', 'A bright storefront')
+    await set('input[inputmode="decimal"]', '0.25')
+    expect(el.querySelector('[data-testid="bulk-generation-estimate"]')!.textContent).toMatch(/Hybrid 1 job · about \$0\.25/)
+    expect(submit().disabled).toBe(false)
+    await act(async () => { submit().click() })
+    expect(store.get()).toMatchObject({ request: { model: 'img-model', unitCostUsd: 0.25 }, spend: { maxJobs: 10, maxSpendUsd: 5 } })
+    expect(el.querySelector('[data-testid="bulk-generation-approved"]')).not.toBeNull()
+    await act(async () => { el.querySelector<HTMLButtonElement>('[data-testid="bulk-generation-approved"] button')!.click() })
+    expect(store.get()).toBeNull()
+  })
+})
+
+describe('handshake: the real token endpoint (paid generation on) -> capabilities -> a Hybrid batch', () => {
+  const run = async (opts: { env: Record<string, string>; spend: { maxJobs: number; maxSpendUsd: number } | null }) => {
+    Object.assign(process.env, { CLERK_SECRET_KEY: 'sk', POSTMILL_BRIDGE_PRIVATE_KEY: PRIV, POSTMILL_URL: POSTMILL, POSTMILL_BRIDGE_PAID_GENERATION: '', POSTMILL_BRIDGE_MAX_JOBS: '', POSTMILL_BRIDGE_MAX_SPEND_USD: '', ...opts.env })
+    const handler = createTokenHandler({ now: () => Date.now() })
+    const fetchImpl = (async (_u: string, init: RequestInit) => {
+      const r = await handler({ httpMethod: 'POST', body: init.body as string, auth: { userId: 'user_1', claims: { fea: 'u:smartvideo_full_access' } } })
+      return { ok: r.statusCode === 200, status: r.statusCode, json: async () => JSON.parse(r.body) }
+    }) as unknown as typeof fetch
+    const calls: string[] = []
+    const generate = createBulkGenerate({ getApproved: () => hybrid, catalog: models, provider: async (r) => { calls.push(r.prompt); return { url: 'https://cdn.example.com/gen/1.png' } } })
+    const posted: Array<{ type: string; payload: Record<string, unknown> }> = []
+    const exporter = fakeExporter()
+    const host = createRenderBridgeHost<FakeProps>({
+      verifier: createHostVerifier({ apps: config.apps }),
+      issueToken: createTokenIssuer({ endpoint: '/e', getSessionToken: async () => 'clerk-jwt', fetchImpl, getSpend: () => opts.spend }),
+      masters: [{ id: 'master-1', label: 'Master one' }], resolveMaster: async (mid) => ({ master: mid, fields: {} }),
+      buildProjects: fakeBuildProjects, reshapeAspect: (p, aspect) => ({ ...p, aspect }), createQueue: fakeQueueFactory<FakeProps>(), exportVideo: exporter.exportVideo,
+      upload: async () => ({ url: 'https://cdn.example/v.mp4' }), generate,
+      postTo: (_to, message) => { posted.push(message as never) },
+    })
+    const send = (env: unknown) => host.handleEvent({ origin: POSTMILL, data: env, source: {} })
+    const batch = 'batch_0123456789'
+    await send(envelope('hello', { client: 'postmill-bulk-create', protocol: 1 }, { batchId: batch, appId: 'smartvid' }))
+    const caps = posted.find((m) => m.type === 'capabilities')!
+    return { caps, calls, posted, host, send: (mode: 'free' | 'hybrid' | 'full') => send(envelope('start-batch', startPayload({ mode }), { token: caps.payload.token as string, batchId: batch, appId: 'smartvid' })) }
+  }
+  const ENV = { POSTMILL_BRIDGE_PAID_GENERATION: '1', POSTMILL_BRIDGE_MAX_JOBS: '5', POSTMILL_BRIDGE_MAX_SPEND_USD: '2' }
+
+  it('the server grants the (clamped) limits; the dialog is offered the paid modes; a Hybrid batch makes one call and renders', async () => {
+    const r = await run({ env: ENV, spend: { maxJobs: 50, maxSpendUsd: 20 } })
+    expect(r.caps.payload.modes).toMatchObject({ free: true, hybrid: true, full: true })
+    expect(r.caps.payload.spendAuthorization).toMatchObject({ approved: true, maxJobs: 5, maxSpendUsd: 2 })
+    await r.send('hybrid')
+    await r.host.whenIdle()
+    expect(r.calls).toEqual(['A bright storefront'])
+    expect(r.posted.filter((m) => m.type === 'row-done' && m.payload.status === 'done')).toHaveLength(3)
+  })
+
+  it('with the server flag off, or no approved limits, the paid modes are not offered and a paid start is refused with no call', async () => {
+    for (const r of [await run({ env: {}, spend: { maxJobs: 5, maxSpendUsd: 2 } }), await run({ env: ENV, spend: null })]) {
+      expect(r.caps.payload.modes).toMatchObject({ free: true, hybrid: false, full: false })
+      expect(r.caps.payload.spendAuthorization).toBeUndefined()
+      await r.send('hybrid')
+      expect(r.calls).toEqual([])
+      expect(r.posted.filter((m) => m.type === 'error').map((m) => m.payload.code)).toEqual(['spend-not-authorized'])
+    }
+  })
+
+  it('Free still works and calls nothing even with the paid flag on', async () => {
+    const r = await run({ env: ENV, spend: { maxJobs: 5, maxSpendUsd: 2 } })
+    await r.send('free')
+    await r.host.whenIdle()
+    expect(r.calls).toEqual([])
+    expect(r.posted.filter((m) => m.type === 'row-done' && m.payload.status === 'done')).toHaveLength(3)
+  })
+})

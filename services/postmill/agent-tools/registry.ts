@@ -57,9 +57,10 @@ export const SMARTVIDEO_SPECIALIST_ASSIGNMENT: Readonly<{ media: readonly string
     'smartvideoOpenverseSearch', 'smartvideoPexelsSearch', 'smartvideoPixabaySearch',
     'smartvideoBulkProjectsCreate', 'smartvideoRenderBatchPrepare', 'smartvideoBulkGenerationPlan',
     'smartvideoMuapiGenerate', 'smartvideoMuapiJobStatus',
+    'smartvideoBusinessDiscover', 'smartvideoProfileProjectsCreate', 'smartvideoMediaLibraryList', 'smartvideoVideoPagesList',
   ]),
   ops: Object.freeze([
-    'smartvideoPostmillDraftCreate', 'smartvideoPostmillDraftGet', 'smartvideoCampaignCreate', 'smartvideoCalendarPlanEntry', 'smartvideoMuapiAccountList',
+    'smartvideoPostmillDraftCreate', 'smartvideoPostmillDraftGet', 'smartvideoCampaignCreate', 'smartvideoCalendarPlanEntry', 'smartvideoMuapiAccountList', 'smartvideoOutreachCampaignList',
   ]),
 });
 
@@ -87,6 +88,11 @@ export const SMARTVIDEO_HOOK_POLICIES: Readonly<Record<string, Readonly<HookPoli
   smartvideoMuapiJobStatus: { sideEffect: 'read', permissions: R('media') },
   smartvideoMuapiAccountList: { sideEffect: 'read', permissions: R('channels') },
   smartvideoPostmillDraftGet: { sideEffect: 'read', permissions: R('posts') },
+  smartvideoBusinessDiscover: { sideEffect: 'read', permissions: R('brands') },
+  smartvideoMediaLibraryList: { sideEffect: 'read', permissions: R('media') },
+  smartvideoVideoPagesList: { sideEffect: 'read', permissions: R('media') },
+  smartvideoOutreachCampaignList: { sideEffect: 'read', permissions: R('brands') },
+  smartvideoProfileProjectsCreate: { sideEffect: 'write', permissions: W('media') },
   smartvideoBulkProjectsCreate: { sideEffect: 'write', permissions: W('media') },
   smartvideoPostmillDraftCreate: { sideEffect: 'write', permissions: W('posts') },
   smartvideoCampaignCreate: { sideEffect: 'write', permissions: W('posts') },

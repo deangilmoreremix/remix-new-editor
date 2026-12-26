@@ -142,7 +142,7 @@ export interface Rig {
 }
 
 export async function makeRig(o: {
-  upload?: boolean | 'fail' | ((n: number) => { url: string; downloadUrl?: string }); spend?: boolean; generate?: HostRuntime<FakeProps>['generate']; exporter?: ReturnType<typeof fakeExporter>;
+  upload?: boolean | 'fail' | ((n: number) => { url: string; downloadUrl?: string }); spend?: boolean; generate?: HostRuntime<FakeProps>['generate']; onBuild?: (meta: unknown) => void; exporter?: ReturnType<typeof fakeExporter>;
   keys?: Keys; clock?: Clock; maxRows?: number; apps?: HostVerifierConfig['apps']; queueOptions?: HostRuntime<FakeProps>['queueOptions'];
 } = {}): Promise<Rig> {
   const keys = o.keys ?? await edKeys();
@@ -168,7 +168,7 @@ export async function makeRig(o: {
     },
     masters: [{ id: 'master-1', label: 'Master one' }],
     resolveMaster: async (id) => (id === 'master-1' ? { master: id, fields: {} } : null),
-    buildProjects: fakeBuildProjects,
+    buildProjects: (...a: Parameters<typeof fakeBuildProjects> extends infer P ? [...(P extends unknown[] ? P : never), meta?: unknown] : never) => { o.onBuild?.(a[4]); return fakeBuildProjects(a[0], a[1], a[2], a[3]); },
     reshapeAspect: (p, aspect) => ({ ...p, aspect }),
     createQueue: fakeQueueFactory<FakeProps>(),
     exportVideo: exporter.exportVideo,

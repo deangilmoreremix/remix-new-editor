@@ -375,7 +375,29 @@ describe('paid modes (Hybrid / Full)', () => {
     const env = envelope('start-batch', { ...paid('hybrid'), spend: { approved: true, maxJobs: 99, maxSpendUsd: 99 } } as never, { now: rig.clock.t, token: await rig.token() });
     await rig.send(env);
     expect(rig.exporter.calls).toHaveLength(0);
-    expect(rig.host.batchIds()).toEqual([]);
+    // Refused, but the dialog is told: the reason, then a finished empty batch (see the next test).
+    expect(errors(rig)).toEqual(['spend-not-authorized']);
+  });
+
+  it('a refused paid start ends as a finished empty batch, so the dialog does not wait on a frozen "running"', async () => {
+    const rig = await makeRig({ spend: true, generate: async () => ({ ok: false, error: 'Nothing was generated. 11 requests exceed the approved maximum of 10.' }) });
+    await startedBatch(rig, paid('full'), { scope: ['render', 'generate'], spend: { approved: true, maxJobs: 10, maxSpendUsd: 5 } });
+    const sent = rig.posted.map((p) => p.message).filter((m) => m.type === 'error' || m.type === 'progress');
+    expect(sent.map((m) => m.type)).toEqual(['error', 'progress']);
+    expect(sent[0].payload).toMatchObject({ code: 'generation-failed', message: expect.stringContaining('exceed the approved maximum of 10') });
+    expect(sent[1].payload).toMatchObject({ state: 'finished', counts: { rendered: 0, failed: 0, queued: 0 } });
+    expect(rig.exporter.calls).toHaveLength(0);
+    // A later status poll finds the batch (finished), not "unknown-batch", so the dialog never drifts into "reconnecting".
+    await rig.send(envelope('status', {}, { now: rig.clock.t, token: await rig.token() }));
+    expect(rig.of('progress').at(-1)?.payload.state).toBe('finished');
+  });
+
+  it('the generation usage reaches buildProjects (and nothing else)', async () => {
+    const metas: unknown[] = [];
+    const rig = await makeRig({ spend: true, generate: async (c) => ({ ok: true, rows: c.rows, fieldMap: c.fieldMap, usage: { providerCalls: 1 } }), onBuild: (m) => metas.push(m) });
+    await startedBatch(rig, paid('hybrid'), { scope: ['render', 'generate'], spend: { approved: true, maxJobs: 5, maxSpendUsd: 7 } });
+    expect(metas).toEqual([{ mode: 'hybrid', generation: { providerCalls: 1 } }]);
+    expect(JSON.stringify(rig.posted)).not.toContain('providerCalls');
   });
 });
 

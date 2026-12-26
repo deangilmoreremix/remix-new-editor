@@ -56,7 +56,10 @@ export interface BuildResultLike<P> { projects: Array<ProjectLike<P>>; counts: {
 
 export interface IssuedToken { token: string; /** ms epoch */ expiresAt: number; spend?: PayloadByType['capabilities']['spendAuthorization'] }
 export interface GenerateContext { mode: 'hybrid' | 'full'; rows: Array<Record<string, string>>; fieldMap: Record<string, VideoFieldTarget | null>; spend: NonNullable<IssuedToken['spend']>; signal: AbortSignal }
-export type GenerateResult = { ok: true; rows: Array<Record<string, string>>; fieldMap: Record<string, VideoFieldTarget | null> } | { ok: false; error: string };
+/** `usage` is the generation ledger's own account of the run (calls, reuse, estimated spend); it is passed to `buildProjects` untouched, never sent to Postmill. */
+export type GenerateResult = { ok: true; rows: Array<Record<string, string>>; fieldMap: Record<string, VideoFieldTarget | null>; usage?: unknown } | { ok: false; error: string };
+/** What `buildProjects` is told about the batch it builds for: the mode, and the generation usage when the mode was Hybrid / Full. */
+export interface BuildMeta { mode: PayloadByType['start-batch']['mode']; generation?: unknown }
 export interface DeliverMeta { batchId: string; appId: BridgeAppId; rowIndex: number; aspect: VideoAspect; label: string; mimeType: string; extension: string }
 
 export interface ReplyTarget { source: unknown; origin: string }
@@ -66,7 +69,7 @@ export interface HostRuntime<P> {
   issueToken(req: { appId: BridgeAppId; origin: string; batchId: string }): Promise<IssuedToken>;
   masters: Array<{ id: string; label: string }>;
   resolveMaster(masterId: string, appId: BridgeAppId): Promise<P | null>;
-  buildProjects(masterId: string, master: P, rows: Array<Record<string, unknown>>, map: Record<string, VideoFieldTarget | null>): BuildResultLike<P>;
+  buildProjects(masterId: string, master: P, rows: Array<Record<string, unknown>>, map: Record<string, VideoFieldTarget | null>, meta?: BuildMeta): BuildResultLike<P>;
   reshapeAspect(inputProps: P, aspect: VideoAspect): P;
   createQueue(options: QueueFactoryOptions<P>): QueueLike<P>;
   exportVideo(options: ExportOptionsLike<P>): Promise<ExportResultLike>;
@@ -313,18 +316,33 @@ export function createRenderBridgeHost<P>(rt: HostRuntime<P>) {
     if (master === null) return sendError(to, 'unknown-master', 'That master video is not available.');
     let rows: Array<Record<string, string>> = p.rows;
     let fieldMap = p.fieldMap;
+    let generation: unknown;
     if (p.mode !== 'free') {
+      // The dialog has already shown "running" when it posted start-batch. A refusal is therefore answered with the reason AND a
+      // finished, empty batch (nothing rendered, nothing spent), so the dialog shows why and offers a new batch instead of waiting.
+      const refuse = (code: string, reason: string) => {
+        const rec: BatchRec<P> = {
+          batchId: message.batchId, appId: message.appId, origin: v.origin, target, items: new Map(), byProps: new Map(),
+          queue: rt.createQueue({ ...rt.queueOptions, onChange: () => {}, render: async () => ({ ok: false, reason: 'render-failed', error: 'nothing to render' }) }),
+          base: { rows: p.rows.length, ready: 0, invalid: 0, duplicates: 0 }, running: false, cancelled: false,
+          reported: new Set(), deliveries: new Map(), blobUrls: [], lastProgress: null, done: Promise.resolve(),
+        };
+        batches.set(message.batchId, rec);
+        sendError(rec, code, reason);
+        sendProgress(rec, 'finished');
+      };
       const claims = v.claims as BridgeTokenClaims;
-      if (!claims.scope.includes('generate') || !claims.spend) return sendError(to, 'spend-not-authorized', 'Paid generation needs an approved spend authorization.');
-      if (!rt.generate) return sendError(to, 'generation-unavailable', 'This host does not offer paid generation.');
+      if (!claims.scope.includes('generate') || !claims.spend) return refuse('spend-not-authorized', 'Paid generation needs an approved spend authorization.');
+      if (!rt.generate) return refuse('generation-unavailable', 'This host does not offer paid generation.');
       const abort = new AbortController();
       const generated = await rt.generate({ mode: p.mode, rows, fieldMap, spend: claims.spend, signal: abort.signal });
-      if (!generated.ok) return sendError(to, 'generation-failed', generated.error);
+      if (!generated.ok) return refuse('generation-failed', generated.error);
       rows = generated.rows;
       fieldMap = generated.fieldMap;
+      generation = generated.usage;
     }
 
-    const built = rt.buildProjects(p.masterId, master, rows, fieldMap);
+    const built = rt.buildProjects(p.masterId, master, rows, fieldMap, { mode: p.mode, ...(generation !== undefined ? { generation } : {}) });
 
     const rec: BatchRec<P> = {
       batchId: message.batchId, appId: message.appId, origin: v.origin, target, queue: undefined as unknown as QueueLike<P>,

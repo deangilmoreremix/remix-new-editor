@@ -26,6 +26,11 @@ const TABLE: Record<string, { sideEffect: 'read' | 'write' | 'paid'; permissions
   smartvideoCampaignCreate: { sideEffect: 'write', permissions: [{ resource: 'posts', action: 'create' }] },
   smartvideoCalendarPlanEntry: { sideEffect: 'write', permissions: [{ resource: 'posts', action: 'update' }] },
   smartvideoMuapiGenerate: { sideEffect: 'paid', permissions: [{ resource: 'media', action: 'create' }] },
+  smartvideoBusinessDiscover: { sideEffect: 'read', permissions: [{ resource: 'brands', action: 'read' }] },
+  smartvideoMediaLibraryList: { sideEffect: 'read', permissions: [{ resource: 'media', action: 'read' }] },
+  smartvideoVideoPagesList: { sideEffect: 'read', permissions: [{ resource: 'media', action: 'read' }] },
+  smartvideoOutreachCampaignList: { sideEffect: 'read', permissions: [{ resource: 'brands', action: 'read' }] },
+  smartvideoProfileProjectsCreate: { sideEffect: 'write', permissions: [{ resource: 'media', action: 'create' }] },
 };
 const NAMES = Object.keys(TABLE);
 const deps = (over: any = {}) => makeDeps(over);

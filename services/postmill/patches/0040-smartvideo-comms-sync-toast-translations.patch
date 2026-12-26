@@ -1,0 +1,245 @@
+# 0040: translations for the four Matrix-sync toast keys that patch 0025 added (comms_sync_started, comms_sync_failed,
+# comms_sync_cooldown, comms_sync_unavailable). 0025 gave the other 15 locale catalogs the English text because the parity test
+# needs every key; this replaces it with a translation in ar de es fr id it ja ko nl pl pt ru tr vi zh. The English catalog and
+# the keys are unchanged, {{seconds}} is kept in comms_sync_cooldown, and "Matrix" stays untranslated (it is the product name).
+# Generated against the tree after patches 0001..0026; apply with the rest through services/postmill/apply-patches.sh (-p1 -F0).
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+@@ -9549,8 +9549,8 @@
+   "telegram_reply_not_sent": "لم يتم الإرسال. {{reason}}",
+   "telegram_connect_code_expired": "انتهت صلاحية رمز الاتصال هذا. انقر على «ربط Telegram» مرة أخرى للحصول على رمز جديد.",
+   "telegram_bot_in_use_by_another_workspace": "هذا البوت متصل بالفعل بمساحة عمل أخرى. تحتاج كل مساحة عمل إلى بوت خاص بها. أنشئ بوتًا منفصلًا عبر @BotFather لهذه القناة.",
+-  "comms_sync_started": "Matrix sync started",
+-  "comms_sync_failed": "Could not start the Matrix sync",
+-  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
+-  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
++  "comms_sync_started": "بدأت مزامنة Matrix",
++  "comms_sync_failed": "تعذر بدء مزامنة Matrix",
++  "comms_sync_cooldown": "تمت مزامنة Matrix قبل لحظات. حاول مرة أخرى بعد {{seconds}} ثانية.",
++  "comms_sync_unavailable": "المهام الخلفية غير متاحة، لذا لا يمكن مزامنة Matrix الآن"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/de/translation.json b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/de/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+@@ -9205,8 +9205,8 @@
+   "telegram_reply_not_sent": "Nicht gesendet. {{reason}}",
+   "telegram_connect_code_expired": "Dieser Verbindungscode ist abgelaufen. Klicke erneut auf „Telegram verbinden“, um einen neuen zu erhalten.",
+   "telegram_bot_in_use_by_another_workspace": "Dieser Bot ist bereits mit einem anderen Arbeitsbereich verbunden. Jeder Arbeitsbereich braucht einen eigenen Bot. Erstelle mit @BotFather einen separaten Bot für diesen Kanal.",
+-  "comms_sync_started": "Matrix sync started",
+-  "comms_sync_failed": "Could not start the Matrix sync",
+-  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
+-  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
++  "comms_sync_started": "Matrix-Synchronisierung gestartet",
++  "comms_sync_failed": "Die Matrix-Synchronisierung konnte nicht gestartet werden",
++  "comms_sync_cooldown": "Matrix wurde gerade erst synchronisiert. Versuche es in {{seconds}} Sekunden erneut.",
++  "comms_sync_unavailable": "Hintergrundaufgaben sind nicht verfügbar, daher kann Matrix jetzt nicht synchronisiert werden"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/es/translation.json b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/es/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+@@ -9213,8 +9213,8 @@
+   "telegram_reply_not_sent": "No enviado. {{reason}}",
+   "telegram_connect_code_expired": "Este código de conexión caducó. Haz clic de nuevo en «Conectar Telegram» para obtener uno nuevo.",
+   "telegram_bot_in_use_by_another_workspace": "Este bot ya está conectado a otro espacio de trabajo. Cada espacio de trabajo necesita su propio bot. Crea un bot aparte con @BotFather para este canal.",
+-  "comms_sync_started": "Matrix sync started",
+-  "comms_sync_failed": "Could not start the Matrix sync",
+-  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
+-  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
++  "comms_sync_started": "Sincronización de Matrix iniciada",
++  "comms_sync_failed": "No se pudo iniciar la sincronización de Matrix",
++  "comms_sync_cooldown": "Matrix se sincronizó hace un momento. Inténtalo de nuevo en {{seconds}} segundos.",
++  "comms_sync_unavailable": "Las tareas en segundo plano no están disponibles, así que Matrix no se puede sincronizar ahora"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+@@ -9213,8 +9213,8 @@
+   "telegram_reply_not_sent": "Non envoyé. {{reason}}",
+   "telegram_connect_code_expired": "Ce code de connexion a expiré. Cliquez de nouveau sur « Connecter Telegram » pour en obtenir un nouveau.",
+   "telegram_bot_in_use_by_another_workspace": "Ce bot est déjà connecté à un autre espace de travail. Chaque espace de travail a besoin de son propre bot. Créez un bot distinct avec @BotFather pour ce canal.",
+-  "comms_sync_started": "Matrix sync started",
+-  "comms_sync_failed": "Could not start the Matrix sync",
+-  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
+-  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
++  "comms_sync_started": "Synchronisation de Matrix démarrée",
++  "comms_sync_failed": "Impossible de démarrer la synchronisation de Matrix",
++  "comms_sync_cooldown": "Matrix vient d’être synchronisé. Réessaie dans {{seconds}} secondes.",
++  "comms_sync_unavailable": "Les tâches en arrière-plan ne sont pas disponibles, Matrix ne peut donc pas être synchronisé pour le moment"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/id/translation.json b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/id/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+@@ -9205,8 +9205,8 @@
+   "telegram_reply_not_sent": "Tidak terkirim. {{reason}}",
+   "telegram_connect_code_expired": "Kode koneksi ini sudah kedaluwarsa. Klik Hubungkan Telegram lagi untuk mendapatkan kode baru.",
+   "telegram_bot_in_use_by_another_workspace": "Bot ini sudah terhubung ke ruang kerja lain. Setiap ruang kerja memerlukan bot sendiri. Buat bot terpisah dengan @BotFather untuk kanal ini.",
+-  "comms_sync_started": "Matrix sync started",
+-  "comms_sync_failed": "Could not start the Matrix sync",
+-  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
+-  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
++  "comms_sync_started": "Sinkronisasi Matrix dimulai",
++  "comms_sync_failed": "Tidak dapat memulai sinkronisasi Matrix",
++  "comms_sync_cooldown": "Matrix baru saja disinkronkan. Coba lagi dalam {{seconds}} detik.",
++  "comms_sync_unavailable": "Tugas latar belakang tidak tersedia, jadi Matrix tidak dapat disinkronkan sekarang"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/it/translation.json b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/it/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+@@ -9213,8 +9213,8 @@
+   "telegram_reply_not_sent": "Non inviato. {{reason}}",
+   "telegram_connect_code_expired": "Questo codice di collegamento è scaduto. Fai di nuovo clic su «Collega Telegram» per ottenerne uno nuovo.",
+   "telegram_bot_in_use_by_another_workspace": "Questo bot è già collegato a un altro spazio di lavoro. Ogni spazio di lavoro ha bisogno del proprio bot. Crea un bot separato con @BotFather per questo canale.",
+-  "comms_sync_started": "Matrix sync started",
+-  "comms_sync_failed": "Could not start the Matrix sync",
+-  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
+-  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
++  "comms_sync_started": "Sincronizzazione di Matrix avviata",
++  "comms_sync_failed": "Impossibile avviare la sincronizzazione di Matrix",
++  "comms_sync_cooldown": "Matrix è stato sincronizzato un attimo fa. Riprova tra {{seconds}} secondi.",
++  "comms_sync_unavailable": "I processi in background non sono disponibili, quindi Matrix non può essere sincronizzato ora"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+@@ -9205,8 +9205,8 @@
+   "telegram_reply_not_sent": "送信されていません。{{reason}}",
+   "telegram_connect_code_expired": "この接続コードは期限切れです。「Telegram を接続」をもう一度クリックして新しいコードを取得してください。",
+   "telegram_bot_in_use_by_another_workspace": "このボットはすでに別のワークスペースに接続されています。ワークスペースごとに専用のボットが必要です。このチャンネル用に @BotFather で別のボットを作成してください。",
+-  "comms_sync_started": "Matrix sync started",
+-  "comms_sync_failed": "Could not start the Matrix sync",
+-  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
+-  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
++  "comms_sync_started": "Matrix の同期を開始しました",
++  "comms_sync_failed": "Matrix の同期を開始できませんでした",
++  "comms_sync_cooldown": "Matrix は少し前に同期されました。{{seconds}} 秒後にもう一度お試しください。",
++  "comms_sync_unavailable": "バックグラウンドジョブが利用できないため、現在 Matrix を同期できません"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+@@ -9205,8 +9205,8 @@
+   "telegram_reply_not_sent": "전송되지 않음. {{reason}}",
+   "telegram_connect_code_expired": "이 연결 코드가 만료되었습니다. 'Telegram 연결'을 다시 클릭해 새 코드를 받으세요.",
+   "telegram_bot_in_use_by_another_workspace": "이 봇은 이미 다른 워크스페이스에 연결되어 있습니다. 워크스페이스마다 자체 봇이 필요합니다. 이 채널용으로 @BotFather에서 별도의 봇을 만드세요.",
+-  "comms_sync_started": "Matrix sync started",
+-  "comms_sync_failed": "Could not start the Matrix sync",
+-  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
+-  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
++  "comms_sync_started": "Matrix 동기화를 시작했습니다",
++  "comms_sync_failed": "Matrix 동기화를 시작하지 못했습니다",
++  "comms_sync_cooldown": "Matrix가 방금 동기화되었습니다. {{seconds}}초 후에 다시 시도하세요.",
++  "comms_sync_unavailable": "백그라운드 작업을 사용할 수 없어 지금은 Matrix를 동기화할 수 없습니다"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+@@ -9205,8 +9205,8 @@
+   "telegram_reply_not_sent": "Niet verzonden. {{reason}}",
+   "telegram_connect_code_expired": "Deze verbindingscode is verlopen. Klik opnieuw op Telegram verbinden om een nieuwe te krijgen.",
+   "telegram_bot_in_use_by_another_workspace": "Deze bot is al verbonden met een andere werkruimte. Elke werkruimte heeft een eigen bot nodig. Maak met @BotFather een aparte bot voor dit kanaal.",
+-  "comms_sync_started": "Matrix sync started",
+-  "comms_sync_failed": "Could not start the Matrix sync",
+-  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
+-  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
++  "comms_sync_started": "Matrix-synchronisatie gestart",
++  "comms_sync_failed": "De Matrix-synchronisatie kon niet worden gestart",
++  "comms_sync_cooldown": "Matrix is zojuist gesynchroniseerd. Probeer het over {{seconds}} seconden opnieuw.",
++  "comms_sync_unavailable": "Achtergrondtaken zijn niet beschikbaar, dus Matrix kan nu niet worden gesynchroniseerd"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+@@ -9385,8 +9385,8 @@
+   "telegram_reply_not_sent": "Nie wysłano. {{reason}}",
+   "telegram_connect_code_expired": "Ten kod połączenia wygasł. Kliknij ponownie „Połącz Telegram”, aby otrzymać nowy.",
+   "telegram_bot_in_use_by_another_workspace": "Ten bot jest już połączony z inną przestrzenią roboczą. Każda przestrzeń robocza potrzebuje własnego bota. Utwórz osobnego bota przez @BotFather dla tego kanału.",
+-  "comms_sync_started": "Matrix sync started",
+-  "comms_sync_failed": "Could not start the Matrix sync",
+-  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
+-  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
++  "comms_sync_started": "Rozpoczęto synchronizację Matrix",
++  "comms_sync_failed": "Nie udało się rozpocząć synchronizacji Matrix",
++  "comms_sync_cooldown": "Matrix został właśnie zsynchronizowany. Spróbuj ponownie za {{seconds}} s.",
++  "comms_sync_unavailable": "Zadania w tle są niedostępne, więc nie można teraz zsynchronizować Matrix"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+@@ -9213,8 +9213,8 @@
+   "telegram_reply_not_sent": "Não enviado. {{reason}}",
+   "telegram_connect_code_expired": "Este código de conexão expirou. Clique em Conectar Telegram novamente para obter um novo.",
+   "telegram_bot_in_use_by_another_workspace": "Este bot já está conectado a outro espaço de trabalho. Cada espaço de trabalho precisa do seu próprio bot. Crie um bot separado com o @BotFather para este canal.",
+-  "comms_sync_started": "Matrix sync started",
+-  "comms_sync_failed": "Could not start the Matrix sync",
+-  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
+-  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
++  "comms_sync_started": "Sincronização do Matrix iniciada",
++  "comms_sync_failed": "Não foi possível iniciar a sincronização do Matrix",
++  "comms_sync_cooldown": "O Matrix foi sincronizado há pouco. Tente novamente em {{seconds}} segundos.",
++  "comms_sync_unavailable": "As tarefas em segundo plano não estão disponíveis, então o Matrix não pode ser sincronizado agora"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+@@ -9377,8 +9377,8 @@
+   "telegram_reply_not_sent": "Не отправлено. {{reason}}",
+   "telegram_connect_code_expired": "Срок действия этого кода подключения истёк. Нажмите «Подключить Telegram» ещё раз, чтобы получить новый.",
+   "telegram_bot_in_use_by_another_workspace": "Этот бот уже подключён к другому рабочему пространству. Каждому рабочему пространству нужен свой бот. Создайте отдельного бота через @BotFather для этого канала.",
+-  "comms_sync_started": "Matrix sync started",
+-  "comms_sync_failed": "Could not start the Matrix sync",
+-  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
+-  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
++  "comms_sync_started": "Синхронизация Matrix запущена",
++  "comms_sync_failed": "Не удалось запустить синхронизацию Matrix",
++  "comms_sync_cooldown": "Matrix только что синхронизировался. Повторите попытку через {{seconds}} с.",
++  "comms_sync_unavailable": "Фоновые задачи недоступны, поэтому сейчас синхронизировать Matrix нельзя"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+@@ -9205,8 +9205,8 @@
+   "telegram_reply_not_sent": "Gönderilmedi. {{reason}}",
+   "telegram_connect_code_expired": "Bu bağlantı kodunun süresi doldu. Yeni bir kod almak için Telegram'ı Bağla'ya tekrar tıklayın.",
+   "telegram_bot_in_use_by_another_workspace": "Bu bot zaten başka bir çalışma alanına bağlı. Her çalışma alanının kendi botuna ihtiyacı var. Bu kanal için @BotFather ile ayrı bir bot oluşturun.",
+-  "comms_sync_started": "Matrix sync started",
+-  "comms_sync_failed": "Could not start the Matrix sync",
+-  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
+-  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
++  "comms_sync_started": "Matrix senkronizasyonu başlatıldı",
++  "comms_sync_failed": "Matrix senkronizasyonu başlatılamadı",
++  "comms_sync_cooldown": "Matrix az önce senkronize edildi. {{seconds}} saniye sonra tekrar dene.",
++  "comms_sync_unavailable": "Arka plan işleri kullanılamadığı için Matrix şu anda senkronize edilemiyor"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+@@ -9205,8 +9205,8 @@
+   "telegram_reply_not_sent": "Chưa gửi. {{reason}}",
+   "telegram_connect_code_expired": "Mã kết nối này đã hết hạn. Nhấp lại vào Kết nối Telegram để nhận mã mới.",
+   "telegram_bot_in_use_by_another_workspace": "Bot này đã được kết nối với một không gian làm việc khác. Mỗi không gian làm việc cần bot riêng. Hãy tạo một bot riêng bằng @BotFather cho kênh này.",
+-  "comms_sync_started": "Matrix sync started",
+-  "comms_sync_failed": "Could not start the Matrix sync",
+-  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
+-  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
++  "comms_sync_started": "Đã bắt đầu đồng bộ Matrix",
++  "comms_sync_failed": "Không thể bắt đầu đồng bộ Matrix",
++  "comms_sync_cooldown": "Matrix vừa được đồng bộ. Hãy thử lại sau {{seconds}} giây.",
++  "comms_sync_unavailable": "Tác vụ nền không khả dụng nên hiện chưa thể đồng bộ Matrix"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+@@ -9205,8 +9205,8 @@
+   "telegram_reply_not_sent": "未发送。{{reason}}",
+   "telegram_connect_code_expired": "此连接码已过期。请再次点击“连接 Telegram”以获取新的连接码。",
+   "telegram_bot_in_use_by_another_workspace": "此机器人已连接到另一个工作区。每个工作区都需要自己的机器人。请为此频道通过 @BotFather 创建一个单独的机器人。",
+-  "comms_sync_started": "Matrix sync started",
+-  "comms_sync_failed": "Could not start the Matrix sync",
+-  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
+-  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
++  "comms_sync_started": "Matrix 同步已开始",
++  "comms_sync_failed": "无法启动 Matrix 同步",
++  "comms_sync_cooldown": "Matrix 刚刚同步过。请在 {{seconds}} 秒后重试。",
++  "comms_sync_unavailable": "后台任务不可用，因此现在无法同步 Matrix"
+ }

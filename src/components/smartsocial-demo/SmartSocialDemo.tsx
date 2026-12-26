@@ -13,6 +13,12 @@ export interface SmartSocialDemoProps {
   aboutUrl?: string;
   /** The app icon shown in the header. */
   iconSrc?: string;
+  /** The host app's own name (for example "SmartVideo AI" or "SmartVideo GO AI"). */
+  hostName?: string;
+  /** Where "Back to <host>" goes. Omit to hide the link. */
+  homeUrl?: string;
+  /** The host app's own Terms, Privacy and support links. A link that is not given is not shown. */
+  legal?: { termsUrl?: string; privacyUrl?: string; supportUrl?: string };
 }
 
 type TabId = 'calendar' | 'composer' | 'bulk' | 'approvals';
@@ -287,11 +293,11 @@ const CSS = `
 .ssd-flow li{border:1px solid #2b3144;border-radius:999px;padding:5px 12px;font-size:13px;color:#8b93a7}
 .ssd-flow .ssd-done{color:#7be0ad;border-color:#1f7a4d}.ssd-flow .ssd-now{background:#2563eb;color:#fff;border-color:#2563eb}
 .ssd-cta{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap}
-.ssd-foot{margin-top:30px;color:#8b93a7;font-size:13px;border-top:1px solid #232734;padding-top:16px}
+.ssd-top-actions{display:flex;align-items:center;gap:16px}.ssd-link{color:#8b93a7;font-size:14px;text-decoration:none}.ssd-link:hover{color:#fff}.ssd-legal{display:flex;gap:16px;margin-top:8px}.ssd-legal a{color:#9db4ff}.ssd-foot{margin-top:30px;color:#8b93a7;font-size:13px;border-top:1px solid #232734;padding-top:16px}
 @media (prefers-reduced-motion:no-preference){.ssd-btn,.ssd-tab{transition:background .15s}}
 `;
 
-export default function SmartSocialDemo({ openUrl = '/social', aboutUrl = '/smartsocial/', iconSrc = '/smartsocial/icon-192.png' }: SmartSocialDemoProps) {
+export default function SmartSocialDemo({ openUrl = '/social', aboutUrl = '/smartsocial/', iconSrc = '/smartsocial/icon-192.png', hostName = 'SmartVideo', homeUrl, legal }: SmartSocialDemoProps) {
   const [tab, setTab] = useState<TabId>('calendar');
   return (
     <div className="ssd" data-testid="smartsocial-demo">
@@ -299,7 +305,10 @@ export default function SmartSocialDemo({ openUrl = '/social', aboutUrl = '/smar
       <div className="ssd-wrap">
         <header className="ssd-top">
           <div className="ssd-brand"><img src={iconSrc} alt="" width={32} height={32} />SmartSocial</div>
-          <a className="ssd-btn" href={openUrl}>Open SmartSocial</a>
+          <span className="ssd-top-actions">
+            {homeUrl && <a className="ssd-link" href={homeUrl} data-testid="demo-home-link">Back to {hostName}</a>}
+            <a className="ssd-btn" href={openUrl}>Open SmartSocial</a>
+          </span>
         </header>
         <h1>Try SmartSocial</h1>
         <p className="ssd-lead">Four small working samples of the social workspace: plan the week, write a post, turn a spreadsheet into videos and walk a post through approval.</p>
@@ -320,7 +329,16 @@ export default function SmartSocialDemo({ openUrl = '/social', aboutUrl = '/smar
           <a className="ssd-btn" href={openUrl}>Open SmartSocial</a>
           <a className="ssd-btn ssd-ghost" href={aboutUrl}>About SmartSocial</a>
         </div>
-        <p className="ssd-foot">SmartSocial is built on the open-source Postmill project (AGPL-3.0). Access comes with SmartVideo full access.</p>
+        <p className="ssd-foot">
+          SmartSocial is part of {hostName}. It is built on the open-source Postmill project (AGPL-3.0). Access comes with {hostName} full access.
+          {(legal?.termsUrl || legal?.privacyUrl || legal?.supportUrl) && (
+            <span className="ssd-legal" data-testid="demo-legal">
+              {legal?.termsUrl && <a href={legal.termsUrl}>Terms</a>}
+              {legal?.privacyUrl && <a href={legal.privacyUrl}>Privacy</a>}
+              {legal?.supportUrl && <a href={legal.supportUrl}>Support</a>}
+            </span>
+          )}
+        </p>
       </div>
     </div>
   );

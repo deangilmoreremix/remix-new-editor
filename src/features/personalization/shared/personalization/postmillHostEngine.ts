@@ -11,9 +11,11 @@
  *   - after a page reload `resumeUnfinished()` recovers the batch (a render that was in flight goes back to the queue, finished
  *     files that are still readable are kept and NOT rendered again) and carries on reporting to the same dialog.
  *
- * It does not render, queue or personalise anything itself and never calls a paid service (Free mode only: Hybrid / Full are
- * not offered because no `generate` hook is given). How a finished file is handed back (`upload`) is injected: production
- * passes the storage uploader, QA passes a local sink.
+ * It does not render, queue or personalise anything itself and never calls a paid service on its own: Hybrid / Full are offered
+ * only when the caller gives a `generate` hook (bulkGeneration.ts `createBulkGenerate`), which the runner calls only for a batch
+ * whose verified token carries a spend authorization. The batch record keeps the generated rows and the ledger's usage, so a
+ * reloaded page resumes rendering without generating (or paying) again. How a finished file is handed back (`upload`) is injected:
+ * production passes the storage uploader, QA passes a local sink.
  */
 import {
   type BridgeAppId, type StartBatchPayload, type VideoAspect, buildEnvelope,
@@ -24,7 +26,8 @@ import {
 } from '../../../../../services/postmill/bridge/src/runner'
 import { type HostVerifier, type HostVerifierConfig, type VerifyResult, createHostVerifier } from '../../../../../services/postmill/bridge/src/verifier'
 import { createBulkRenderQueue } from './bulkRenderQueue'
-import { buildFactoryProjects, type FactoryProject, type FieldMap } from './bulkVideoFactory'
+import { buildFactoryProjects, type FactoryMode, type FactoryProject, type FieldMap } from './bulkVideoFactory'
+import type { GenerationUsage } from './bulkGeneration'
 import { exportPersonalizedVideo } from './webExport'
 import { settingsForAspect } from './exportAllAspects'
 import type { PreviewInputProps } from './preview/types'
@@ -54,6 +57,8 @@ export interface PostmillHostEngineOptions {
   heartbeatMs?: number
   postTo?: HostRuntime<PreviewInputProps>['postTo']
   onEvent?: HostRuntime<PreviewInputProps>['onEvent']
+  /** Hybrid / Full: the ledger-backed generation hook. Omit and the paid modes are not offered. */
+  generate?: HostRuntime<PreviewInputProps>['generate']
   /** AG-01: answers Postmill's `channels.request` (see hostAdapters.ts). */
   discoverChannels?: HostRuntime<PreviewInputProps>['discoverChannels']
   /** PUB-02: answers `publish.request` (native Bluesky Publish Now approval). */
@@ -68,7 +73,7 @@ export interface ResumeReport {
 }
 
 interface StartContext { batchId: string; appId: BridgeAppId; origin: string; payload: StartBatchPayload; resume: BatchRecord | null }
-interface Built { ctx: StartContext | null; masterId: string; rows: Array<Record<string, unknown>>; map: FieldMap; projects: FactoryProject[] }
+interface Built { ctx: StartContext | null; masterId: string; rows: Array<Record<string, unknown>>; map: FieldMap; projects: FactoryProject[]; mode: FactoryMode; generation?: GenerationUsage }
 
 const aspectOfItem = (id: string): string => id.slice(id.lastIndexOf('@') + 1)
 const baseOfItem = (id: string): string => id.slice(0, id.lastIndexOf('@'))
@@ -146,10 +151,10 @@ export function createPostmillHostEngine(o: PostmillHostEngineOptions) {
         }
         const settings = items[0]?.inputProps.settings
         const { batch } = createBatchRecord({
-          batchId: ctx.batchId, masterId: built.masterId, mode: 'free', aspect: ctx.payload.aspectRatios.join(','),
+          batchId: ctx.batchId, masterId: built.masterId, mode: built.mode, aspect: ctx.payload.aspectRatios.join(','),
           durationSec: settings && settings.fps > 0 ? settings.durationInFrames / settings.fps : null,
           fieldMap: built.map, rows: built.rows, projects: expanded,
-          bridge: { appId: ctx.appId, origin: ctx.origin, aspects: [...ctx.payload.aspectRatios] }, now: now(),
+          bridge: { appId: ctx.appId, origin: ctx.origin, aspects: [...ctx.payload.aspectRatios] }, ...(built.generation ? { generation: built.generation } : {}), now: now(),
         })
         startPersistence(batch)
         void o.store.saveBatch(batch).catch((e) => storeError(String(e)))
@@ -168,10 +173,10 @@ export function createPostmillHostEngine(o: PostmillHostEngineOptions) {
     issueToken: o.issueToken,
     masters: o.masters,
     resolveMaster: o.resolveMaster,
-    buildProjects: (masterId, master, rows, map) => {
+    buildProjects: (masterId, master, rows, map, meta) => {
       const result = buildFactoryProjects(masterId, master, rows, map, o.extraAllowedOrigins ? { extraAllowedOrigins: o.extraAllowedOrigins } : {})
       // createQueue is called right after this, synchronously, for the same batch.
-      pending = { ctx: starts.get(rows) ?? null, masterId, rows, map, projects: result.projects }
+      pending = { ctx: starts.get(rows) ?? null, masterId, rows, map, projects: result.projects, mode: meta?.mode ?? 'free', ...(meta?.generation ? { generation: meta.generation as GenerationUsage } : {}) }
       return result
     },
     reshapeAspect: (inputProps, aspect: VideoAspect) => ({ ...inputProps, settings: settingsForAspect(inputProps.settings, aspect) }),
@@ -190,6 +195,13 @@ export function createPostmillHostEngine(o: PostmillHostEngineOptions) {
     onEvent: o.onEvent,
     discoverChannels: o.discoverChannels,
     requestNativePublish: o.requestNativePublish,
+    // Generation returns a new rows array; the engine finds its batch context by the identity of the rows it builds from.
+    generate: o.generate ? async (ctx) => {
+      const out = await o.generate!(ctx)
+      const start = starts.get(ctx.rows)
+      if (out.ok && start) starts.set(out.rows, start)
+      return out
+    } : undefined,
     now: o.now,
   }
   const host: RenderBridgeHost = createRenderBridgeHost(runtime)
@@ -203,7 +215,8 @@ export function createPostmillHostEngine(o: PostmillHostEngineOptions) {
     persistenceErrors: () => [...persistences.values()].flatMap((p) => p.errors()),
     /**
      * After a page reload: find the newest unfinished batch of this bridge in the store, recover it and carry on rendering what is
-     * left, reporting to `reattach(...)`'s window (the Postmill dialog that is still open). Free-mode batches only; a batch with
+     * left, reporting to `reattach(...)`'s window (the Postmill dialog that is still open). A Hybrid / Full batch resumes too: its rows
+     * already hold the generated asset URLs, so it is resumed as a render-only batch and never generates (or pays) again. A batch with
      * nothing left to render (finished, cancelled or failed rows only) is left alone.
      */
     async resumeUnfinished(opts: { reattach: (meta: { batchId: string; appId: BridgeAppId; origin: string }) => ReplyTarget | null }): Promise<ResumeReport> {
@@ -213,7 +226,6 @@ export function createPostmillHostEngine(o: PostmillHostEngineOptions) {
         const loaded = await o.store.loadBatch(s.batchId)
         if (!loaded?.bridge) continue
         if (!loaded.items.some((i) => i.status === 'queued' || i.status === 'rendering')) continue
-        if (loaded.mode !== 'free') { report.skipped.push({ batchId: s.batchId, reason: 'not a Free-mode batch' }); continue }
         const meta = { batchId: loaded.batchId, appId: loaded.bridge.appId, origin: loaded.bridge.origin }
         const target = opts.reattach(meta)
         if (!target) { report.skipped.push({ batchId: s.batchId, reason: 'no window to report to' }); continue }

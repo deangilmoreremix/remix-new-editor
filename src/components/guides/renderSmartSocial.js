@@ -9,6 +9,19 @@
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export const SMARTSOCIAL_NAME = 'SmartSocial';
+// Each app brands the page as itself (remix-new-editor: SmartVideo AI, OpenHiggsBolt: SmartVideo GO AI). Only this block differs.
+export const SMARTSOCIAL_HOST = {
+  name: 'SmartVideo AI',
+  siteName: 'SmartVideo AI',
+  origin: 'https://smartvid.app',
+  home: '/',
+  // This app's own public pages (src/data/legalPages.js, mounted by src/main.js). Nothing is invented: both exist.
+  termsUrl: '/terms',
+  privacyUrl: '/privacy',
+  supportUrl: 'mailto:support@smartvid.app', // LEGAL_CONTACT in src/data/legalPages.js
+};
+/** Fill the {host} token in the shared copy with this app's name. */
+const fill = (v) => (typeof v === 'string' ? v.replaceAll('{host}', SMARTSOCIAL_HOST.name) : Array.isArray(v) ? v.map(fill) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x)])) : v);
 export const SMARTSOCIAL_LOGO = '/smartsocial/logo.png'; // icon + wordmark, 1408x275 source, shown at 34px high
 // The app icon (a chat bubble with a spark on lime), supplied for remix-new-editor. Shown beside the text wordmark and used as the page's favicon.
 export const SMARTSOCIAL_MARK = '/smartsocial/icon-192.png';
@@ -30,34 +43,34 @@ export const SMARTSOCIAL_OPEN_URL = '/#/social';
 export const SMARTSOCIAL_DEMO_URL = '/#/smartsocial-demo';
 export const UPSTREAM_URL = 'https://github.com/postmill-ai/postmill-app';
 
-export const SMARTSOCIAL_HERO = {
+export const SMARTSOCIAL_HERO = fill({
   title: 'Plan it, make it, approve it, publish it.',
-  sub: 'SmartSocial is the social workspace inside SmartVideo: a content calendar, a post composer, a designer, a video editor and Bulk Create for personalized videos, all behind the sign-in you already have.',
-};
+  sub: 'SmartSocial is the social workspace inside {host}: a content calendar, a post composer, a designer, a video editor and Bulk Create for personalized videos, all behind the sign-in you already have.',
+});
 
-export const SMARTSOCIAL_FEATURES = [
+export const SMARTSOCIAL_FEATURES = fill([
   { id: 'calendar', title: 'A calendar for planning', body: 'See the week at a glance, drag ideas into slots and keep drafts, notes and approvals together. A date on the calendar is a plan, never a trigger: nothing is posted automatically.' },
   { id: 'composer', title: 'One composer, every channel', body: 'Write once, adjust the wording per channel and preview how each post will look before you save it as a draft or send it for approval.' },
   { id: 'designer', title: 'Designer for posts and thumbnails', body: 'Layers, type, shapes and brand colors on a canvas, with sizes for the common post formats. Save a design as a template and reuse it.' },
   { id: 'video-editor', title: 'A timeline video editor', body: 'Cut short videos on a timeline with text, shapes, captions and music, then export the format each channel expects.' },
   { id: 'media', title: 'Stock media in one place', body: 'Search free photos, video, music and sound effects (Pexels, Pixabay and Openverse) and see each creator and license with the asset you pick.' },
   { id: 'bulk-create', title: 'Bulk Create for personalized videos', body: 'Import a spreadsheet, map columns to names, logos, colors and headlines, and get one editable video project per row. Videos render in your own browser, and Free mode makes no paid AI media requests.' },
-];
+]);
 
-export const SMARTSOCIAL_STEPS = [
-  { title: 'Sign in with SmartVideo', body: 'No second account. If you have SmartVideo full access you land straight in your workspace.' },
+export const SMARTSOCIAL_STEPS = fill([
+  { title: 'Sign in with {host}', body: 'No second account. If you have {host} full access you land straight in your workspace.' },
   { title: 'Create', body: 'Draft posts, design graphics, edit video, or turn a business list into personalized videos.' },
   { title: 'Approve', body: 'Review every post. Nothing leaves SmartSocial until you explicitly approve it.' },
-  { title: 'Publish', body: 'Approved posts go out through the social accounts you have already connected to SmartVideo.' },
-];
+  { title: 'Publish', body: 'Approved posts go out through the social accounts you have already connected to {host}.' },
+]);
 
-export const SMARTSOCIAL_FAQ = [
-  { q: 'Who can use SmartSocial?', a: 'Customers with SmartVideo full access. Everyone else can look around: the page shows the workspace, and any action asks you to upgrade.' },
+export const SMARTSOCIAL_FAQ = fill([
+  { q: 'Who can use SmartSocial?', a: 'Customers with {host} full access. Everyone else can look around: the page shows the workspace, and any action asks you to upgrade.' },
   { q: 'Does it post on a schedule by itself?', a: 'No. The calendar is for planning and organizing. Publishing only happens when you approve a post.' },
   { q: 'Do I need an AI key?', a: 'Only for the AI features. You bring your own key and pay your AI provider directly; SmartSocial never uses a shared key on your behalf.' },
-  { q: 'Where are the personalized videos made?', a: 'In your browser, using the same renderer as the rest of SmartVideo. Paid AI media generation is a separate, opt-in mode with a cost shown and a spending limit.' },
-  { q: 'How do I get to it?', a: 'Open SmartSocial from SmartVideo. You sign in once, with the account you already use.' },
-];
+  { q: 'Where are the personalized videos made?', a: 'In your browser, using the same renderer as the rest of {host}. Paid AI media generation is a separate, opt-in mode with a cost shown and a spending limit.' },
+  { q: 'How do I get to it?', a: 'Open SmartSocial from {host}. You sign in once, with the account you already use.' },
+]);
 
 export const SMARTSOCIAL_SCREENS = [
   { id: 'calendar', alt: 'The content calendar showing a week of slots' },
@@ -104,7 +117,14 @@ export const SMARTSOCIAL_CSS = `
 .ss-final h2{margin:0 0 10px}.ss-final p{color:var(--mute);margin:0 auto 20px;max-width:56ch}
 .ss-foot{margin-top:56px;padding:24px 0 40px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 .ss-foot a{color:var(--accent)}
+.ss-legal{display:flex;gap:16px;margin-top:10px}
 `;
+
+/** The host app's own Terms, Privacy and support links. A link the app does not have is left out. */
+const legalLinks = () => {
+  const l = [['Terms', SMARTSOCIAL_HOST.termsUrl], ['Privacy', SMARTSOCIAL_HOST.privacyUrl], ['Support', SMARTSOCIAL_HOST.supportUrl]].filter(([, u]) => u);
+  return l.length ? `<nav class="ss-legal" aria-label="${esc(SMARTSOCIAL_HOST.name)} legal">${l.map(([t, u]) => `<a href="${esc(u)}">${t}</a>`).join('')}</nav>` : '';
+};
 
 export function renderSmartSocialHtml() {
   const brand = SMARTSOCIAL_LOGO ? `<img src="${esc(SMARTSOCIAL_LOGO)}" alt="${SMARTSOCIAL_NAME}" width="174" height="34">` : `<img class="ss-mark" src="${esc(SMARTSOCIAL_MARK)}" alt="" width="32" height="32">${esc(SMARTSOCIAL_NAME)}`;
@@ -114,7 +134,7 @@ export function renderSmartSocialHtml() {
   const faq = (x) => `<details><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`;
   return `<div class="ss" data-smartsocial><div class="ss-wrap">
   <header class="ss-nav"><a class="ss-brand" href="/smartsocial/">${brand}</a>
-    <nav aria-label="SmartSocial"><a href="#features">Features</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
+    <nav aria-label="SmartSocial"><a class="ss-home" href="${esc(SMARTSOCIAL_HOST.home)}">Back to ${esc(SMARTSOCIAL_HOST.name)}</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
     <a class="ss-btn" href="${SMARTSOCIAL_OPEN_URL}">Open ${SMARTSOCIAL_NAME}</a></header>
   <main>
     <section class="ss-hero"><h1>${esc(SMARTSOCIAL_HERO.title)}</h1><p>${esc(SMARTSOCIAL_HERO.sub)}</p>
@@ -124,20 +144,20 @@ export function renderSmartSocialHtml() {
     <section class="ss-sec" id="how"><h2>How it works</h2><ol class="ss-steps">${SMARTSOCIAL_STEPS.map(step).join('')}</ol></section>
     <section class="ss-sec" id="screens"><h2>A look inside</h2><div class="ss-gallery">${SMARTSOCIAL_SCREENS.map(shot).join('')}</div></section>
     <section class="ss-sec" id="faq"><h2>Questions</h2>${SMARTSOCIAL_FAQ.map(faq).join('')}</section>
-    <section class="ss-final"><h2>Bring your calendar, your designs and your videos together</h2><p>Included with SmartVideo full access. No second login.</p><a class="ss-btn" href="${SMARTSOCIAL_OPEN_URL}">Open ${SMARTSOCIAL_NAME}</a></section>
+    <section class="ss-final"><h2>Bring your calendar, your designs and your videos together</h2><p>Included with ${esc(SMARTSOCIAL_HOST.name)} full access. No second login.</p><a class="ss-btn" href="${SMARTSOCIAL_OPEN_URL}">Open ${SMARTSOCIAL_NAME}</a></section>
   </main>
-  <footer class="ss-foot">${SMARTSOCIAL_NAME} is part of SmartVideo. It is built on the open-source <a href="${UPSTREAM_URL}" rel="noopener">Postmill</a> project, licensed under the GNU AGPL-3.0. Screenshots show the SmartSocial workspace in a test account.</footer>
+  <footer class="ss-foot">${SMARTSOCIAL_NAME} is part of ${esc(SMARTSOCIAL_HOST.name)}. It is built on the open-source <a href="${UPSTREAM_URL}" rel="noopener">Postmill</a> project, licensed under the GNU AGPL-3.0. Screenshots show the SmartSocial workspace in a test account.${legalLinks()}</footer>
   </div></div>`;
 }
 
 export function smartsocialHead(origin) {
-  const o = String(origin || '').replace(/\/$/, '');
+  const o = String(origin || SMARTSOCIAL_HOST.origin).replace(/\/$/, '');
   const url = `${o}/smartsocial/`;
-  const description = 'SmartSocial is the social workspace inside SmartVideo: content calendar, post composer, designer, video editor and Bulk Create for personalized videos.';
+  const description = `SmartSocial is the social workspace inside ${SMARTSOCIAL_HOST.name}: content calendar, post composer, designer, video editor and Bulk Create for personalized videos.`;
   return {
-    title: `${SMARTSOCIAL_NAME}: plan, create, approve and publish social content | SmartVideo`,
+    title: `${SMARTSOCIAL_NAME}: plan, create, approve and publish social content | ${SMARTSOCIAL_HOST.name}`,
     description,
-    keywords: 'smartsocial, social media calendar, post composer, bulk personalized video, smartvideo',
+    keywords: `smartsocial, social media calendar, post composer, bulk personalized video, ${SMARTSOCIAL_HOST.name.toLowerCase()}`,
     canonical: url,
     image: `${o}/social-preview/calendar.webp`,
     jsonLd: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: SMARTSOCIAL_NAME, url, description }],

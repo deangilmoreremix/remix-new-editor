@@ -128,15 +128,21 @@ describe('PostmillBulkBridgeHost', () => {
 
 describe('createTokenIssuer', () => {
   const ok = (body: unknown) => vi.fn(async () => ({ ok: true, status: 200, json: async () => body }) as never)
-  it('posts only appId, origin and batchId, authenticated as the session, and returns only token and expiry', async () => {
-    const fetchImpl = ok({ token: 'tok', expiresAt: 123, spend: { approved: true, maxJobs: 9, maxSpendUsd: 9 } })
+  it('posts only appId, origin and batchId (and no spend unless the person approved limits), authenticated as the session; returns token, expiry and the SERVER-granted spend', async () => {
+    const fetchImpl = ok({ token: 'tok', expiresAt: 123, spend: { approved: true, maxJobs: 9, maxSpendUsd: 9 }, extra: 'dropped' })
     const issue = createTokenIssuer({ endpoint: '/e', getSessionToken: async () => 'clerk-jwt', fetchImpl })
     const issued = await issue({ appId: 'smartvid', origin: POSTMILL, batchId: 'batch_0123456789', ...{ userId: 'user_evil', scope: ['generate'] } } as never)
-    expect(issued).toEqual({ token: 'tok', expiresAt: 123 })
+    expect(issued).toEqual({ token: 'tok', expiresAt: 123, spend: { approved: true, maxJobs: 9, maxSpendUsd: 9 } })
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit]
     expect(url).toBe('/e')
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer clerk-jwt')
     expect(JSON.parse(init.body as string)).toEqual({ appId: 'smartvid', origin: POSTMILL, batchId: 'batch_0123456789' })
+  })
+  it('sends the approved limits as a request, and drops a malformed spend from the answer', async () => {
+    const fetchImpl = ok({ token: 'tok', expiresAt: 123, spend: { approved: true, maxJobs: -1, maxSpendUsd: 5 } })
+    const issued = await createTokenIssuer({ endpoint: '/e', fetchImpl, getSpend: () => ({ maxJobs: 4, maxSpendUsd: 2 }) })({ appId: 'smartvid', origin: POSTMILL, batchId: 'batch_0123456789' })
+    expect(issued).toEqual({ token: 'tok', expiresAt: 123 })
+    expect(JSON.parse(((fetchImpl.mock.calls[0] as unknown as [string, RequestInit])[1]).body as string)).toEqual({ appId: 'smartvid', origin: POSTMILL, batchId: 'batch_0123456789', spend: { maxJobs: 4, maxSpendUsd: 2 } })
   })
   it('throws on a refusal or a malformed answer (the bridge then tells Postmill the token is unavailable)', async () => {
     const req = { appId: 'smartvid', origin: POSTMILL, batchId: 'batch_0123456789' } as const

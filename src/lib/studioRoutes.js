@@ -230,6 +230,7 @@ export const NAV_GROUPS = [
   { title: 'Utilities', items: [
     { id: 'viral', label: 'Viral' },
     { id: 'media-hub', label: 'SmartVidDownloader' },
+    { id: 'social', label: 'SmartSocial' },
   ] },
   { title: 'My Work', items: [
     { id: 'library', label: 'Library' },

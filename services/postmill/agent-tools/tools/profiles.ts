@@ -6,16 +6,17 @@ const PROFILES_PATH = '/api/personalization/business-profiles';
 const CAMPAIGNS_PATH = '/api/personalization/bulk-campaigns';
 const MAX_PROFILE_JSON = 60_000;
 
-async function getJson(http: SmartVideoHttp, path: string, query?: Record<string, string>) {
+export async function getJson(http: SmartVideoHttp, path: string, query?: Record<string, string | number | undefined>) {
   const res = await http.request({ method: 'GET', path, query });
   if (res.status === 401) throw new ToolUserError('not_signed_in', 'The customer is not signed in to SmartVideo.');
+  if (res.status === 403) throw new ToolUserError('not_entitled', 'SmartVideo says this account may not use that feature.');
   if (res.status === 404) throw new ToolUserError('not_found', 'Not found.');
   if (res.status === 429) throw new ToolUserError('rate_limited', 'SmartVideo is rate limiting this request. Try again shortly.');
   if (res.status < 200 || res.status >= 300 || !res.body || typeof res.body !== 'object') throw new ToolUserError('service_error', `SmartVideo answered HTTP ${res.status}.`);
   return res.body as Record<string, any>;
 }
 
-const text = (v: unknown) => (typeof v === 'string' ? v : '');
+export const text = (v: unknown) => (typeof v === 'string' ? v : '');
 const profileSummary = (row: any) => ({
   clientId: text(row?.clientId), host: text(row?.host),
   businessName: text(row?.client?.businessName) || text(row?.client?.name),

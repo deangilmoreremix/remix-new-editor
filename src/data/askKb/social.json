@@ -1,0 +1,248 @@
+{
+  "id": "social",
+  "name": "SmartSocial",
+  "route": "#/social",
+  "description": "SmartSocial is the social workspace inside SmartVideo AI: a content calendar, a post composer, a designer, a video editor and Bulk Create for personalized videos, with every post approved by you before it leaves.",
+  "shortDescription": "Plan, write, design and approve social posts in one workspace, and turn a spreadsheet into personalized videos.",
+  "fullDescription": "SmartSocial (side menu, Utilities group; address #/social) opens the social workspace in the page, signed in with your SmartVideo AI account. It has a content calendar, a post composer with a preview per channel, a designer for post graphics and thumbnails, a timeline video editor, a stock media search (Pexels, Pixabay and Openverse) and Bulk Create, which turns a spreadsheet into one editable video project per row.\n\nThe calendar is for planning. A date on it never posts anything by itself: there is no automatic, scheduled or recurring publishing. A post only goes out when you review it and explicitly approve it.\n\nSmartSocial is available with SmartVideo AI full access. People who are signed out, or who have not bought full access, see a locked preview made of real screenshots, and any click opens the upgrade prompt. After you sign in or upgrade the page asks the server again and opens the real workspace without a reload. A public demo with made-up sample data is at #/smartsocial-demo, and a public overview is at /smartsocial/.\n\nSmartSocial is built on the open-source Postmill project (AGPL-3.0).",
+  "bestFor": "Creators and small teams who want to plan a week of posts, make the graphics and short videos for them, and approve each post before it goes out.",
+  "whenToUse": [
+    "You want one calendar for the week's posts, drafts and approvals.",
+    "You want to write a post once and check how it looks on each channel.",
+    "You want to turn a spreadsheet of names, logos and headlines into one video per row.",
+    "You want to look around before you buy: open the demo at #/smartsocial-demo."
+  ],
+  "whenToUseAnother": [
+    "Use Timeline (#/timeline) for a longer video edit that is not about posting.",
+    "Use Video Outreach (#/outreach) to send one personalized video per person from your own mailbox.",
+    "Use Library (#/library) to keep and reuse generated media.",
+    "Use Personalizer (#/personalizer) for personalized videos that are not part of a posting plan."
+  ],
+  "keyFeatures": [
+    "Content calendar for planning (a date is a plan, not a trigger)",
+    "Post composer with a preview per channel",
+    "Designer for post graphics and thumbnails",
+    "Timeline video editor",
+    "Free stock media search with the creator and license shown",
+    "Bulk Create: one editable video project per spreadsheet row, rendered in your browser",
+    "Approval step: nothing leaves SmartSocial until you approve it",
+    "Locked preview with an upgrade prompt for people without full access",
+    "Public demo on made-up data, no sign-in"
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Opening SmartSocial",
+      "explanation": "Click SmartSocial in the side menu (Utilities). The page says 'Opening Social…' while it checks your sign-in and access, then the workspace appears inside the page.",
+      "whyToUse": "Everything else happens inside the workspace.",
+      "inputRequired": "A signed-in account with SmartVideo AI full access.",
+      "restrictions": "Without full access you see a locked preview of real screenshots; any click asks you to upgrade."
+    },
+    {
+      "feature": "Calendar",
+      "explanation": "See the week at a glance and move ideas, drafts and approvals between slots.",
+      "whyToUse": "Plan content in one place.",
+      "inputRequired": "None.",
+      "restrictions": "A date is only a plan. Nothing is posted automatically."
+    },
+    {
+      "feature": "Composer",
+      "explanation": "Write one post, adjust the wording per channel and preview each one before saving a draft or sending it for approval.",
+      "whyToUse": "Keep one idea consistent across channels.",
+      "inputRequired": "Post text and, optionally, media.",
+      "restrictions": "Publishing needs your explicit approval."
+    },
+    {
+      "feature": "Bulk Create",
+      "explanation": "Import a spreadsheet, map columns to names, logos, colors and headlines, and get one editable video project per row. Videos render in your own browser.",
+      "whyToUse": "Make many personalized videos from one list.",
+      "inputRequired": "A spreadsheet (CSV or similar) and a design to personalize.",
+      "restrictions": "Free mode makes no paid AI media requests. Paid AI media is a separate opt-in mode with a cost shown and a spending limit."
+    }
+  ],
+  "howToUse": "1. Sign in and click SmartSocial in the side menu. 2. Plan a post on the calendar. 3. Write it in the composer and check each channel's preview. 4. Add a graphic from the designer or a video from the editor or Bulk Create. 5. Send it for approval and approve it yourself.",
+  "howToSteps": [
+    "Sign in and open SmartSocial from the Utilities group of the side menu.",
+    "Open the calendar and add a post idea to a slot.",
+    "Write the post in the composer and check the preview for each channel.",
+    "Add a graphic or video, or run Bulk Create from a spreadsheet.",
+    "Review the post and approve it. Nothing is published before you do."
+  ],
+  "gettingStarted": [
+    "Try the public demo at #/smartsocial-demo first: it needs no sign-in and saves nothing.",
+    "Then open SmartSocial and plan one post."
+  ],
+  "inputs": [
+    "Post text and media",
+    "A spreadsheet for Bulk Create"
+  ],
+  "requiredInputs": [
+    "A signed-in account with SmartVideo AI full access"
+  ],
+  "optionalInputs": [
+    "Brand colors and logos for the designer",
+    "An AI key, only for AI features (you pay your AI provider directly)"
+  ],
+  "inputDetails": [
+    {
+      "name": "Spreadsheet",
+      "description": "Rows of names, logos, colors and headlines used by Bulk Create; one video project is made per row."
+    },
+    {
+      "name": "AI key",
+      "description": "Needed only for the AI features. SmartSocial never uses a shared key on your behalf."
+    }
+  ],
+  "generationModes": [
+    "Free mode (no paid AI media)",
+    "Paid AI media (opt-in, with cost and spending limit)"
+  ],
+  "modeExplanations": [
+    {
+      "mode": "Free mode",
+      "description": "Bulk Create renders in your browser with the same renderer as the rest of SmartVideo AI and makes no paid AI media requests."
+    },
+    {
+      "mode": "Paid AI media",
+      "description": "A separate opt-in mode that shows the cost and applies a spending limit."
+    }
+  ],
+  "modelCapabilities": "Bulk Create videos render in your browser. AI features use your own key with your own provider.",
+  "outputs": [
+    "Drafts and approved posts",
+    "Post graphics and thumbnails",
+    "Edited video projects and exported videos"
+  ],
+  "limitations": [
+    "Needs SmartVideo AI full access; others see a locked preview.",
+    "No automatic, scheduled or recurring publishing: calendar dates are planning only.",
+    "The workspace is a separate service; the first open after a quiet period can take a moment."
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "Planning only",
+      "impact": "A post never goes out because its date arrives.",
+      "workaround": "Open the post and approve it when you want it published."
+    },
+    {
+      "limitation": "Locked without full access",
+      "impact": "Signed-out and unpaid visitors see screenshots only.",
+      "workaround": "Upgrade from the prompt, or press 'I have upgraded' after buying."
+    }
+  ],
+  "troubleshooting": [
+    "'Sign in to open Social.': sign in, then open the page again.",
+    "'Social is part of SmartVideo AI full access.': your account has no full access; upgrade.",
+    "'Confirm your email address in your SmartVideo AI account to open Social.': verify your email, then try again.",
+    "'Social is not set up on this site yet.': the service is not configured here; contact SmartVid support."
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "The page stays on 'Opening Social…'",
+      "steps": [
+        "Wait a moment: a sleeping service wakes on the first open.",
+        "Reload the page if it takes more than a minute."
+      ]
+    },
+    {
+      "issue": "I paid but still see the locked preview",
+      "steps": [
+        "Press 'I have upgraded' on the preview.",
+        "If it stays locked, sign out and in again."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "I expected the calendar to post for me",
+      "solution": "It does not. A date is only a plan; approve the post to publish it."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "A week of posts",
+      "steps": [
+        "Add five ideas to the calendar.",
+        "Write each in the composer.",
+        "Design one graphic per post.",
+        "Approve them one by one."
+      ]
+    },
+    {
+      "title": "Personalized videos from a list",
+      "steps": [
+        "Open Bulk Create.",
+        "Import the spreadsheet and map the columns.",
+        "Review the generated projects.",
+        "Render in your browser and approve."
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Weekly content planning",
+      "description": "Keep drafts, notes and approvals together."
+    },
+    {
+      "title": "Local business outreach videos",
+      "description": "One video per business from a spreadsheet."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Who can use SmartSocial?",
+      "answer": "Customers with SmartVideo AI full access. Everyone else sees a locked preview."
+    },
+    {
+      "question": "Does it post on a schedule by itself?",
+      "answer": "No. The calendar is for planning; publishing happens only when you approve a post."
+    },
+    {
+      "question": "Is there a demo?",
+      "answer": "Yes, at #/smartsocial-demo, with made-up data and no sign-in."
+    }
+  ],
+  "glossary": {
+    "Postmill": "The open-source project SmartSocial is built on (AGPL-3.0).",
+    "Bulk Create": "Turns a spreadsheet into one editable video project per row.",
+    "Approval": "The step where you explicitly allow a post to leave SmartSocial."
+  },
+  "tips": [
+    "Try the demo before you buy.",
+    "Use Free mode in Bulk Create while you check the layout."
+  ],
+  "bestPractices": [
+    "Approve posts one at a time after checking each channel preview.",
+    "Keep brand colors and logos in the designer so each post matches."
+  ],
+  "relatedStudios": [
+    "outreach",
+    "personalizer",
+    "timeline",
+    "library"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "outreach",
+      "relationship": "Video Outreach sends one personalized video per person from your mailbox; SmartSocial is for social posts."
+    },
+    {
+      "studio": "timeline",
+      "relationship": "Timeline is a general video editor; SmartSocial's editor is for post videos."
+    }
+  ],
+  "notConfirmed": [
+    "Which channels are connected in your workspace depends on your setup and was not checked."
+  ],
+  "sourceFiles": [
+    "src/components/SocialPage.js",
+    "src/components/SmartSocialDemoPage.js",
+    "src/components/guides/renderSmartSocial.js",
+    "netlify/functions/postmill-session.js"
+  ],
+  "verification": {
+    "status": "code-review",
+    "evidence": "Written from the SocialPage host code, the public SmartSocial page and demo. The live workspace was not opened.",
+    "verifiedAt": "2026-12-26",
+    "verifiedBy": "Code review (LLM-assisted)"
+  }
+}
