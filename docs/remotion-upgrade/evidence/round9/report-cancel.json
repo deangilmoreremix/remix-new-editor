@@ -1,0 +1,213 @@
+{
+ "snapshots": [
+  {
+   "label": "start",
+   "heapMB": 32.2,
+   "rssMB": 869,
+   "targets": {
+    "page": 1
+   },
+   "dom": {
+    "nodes": 11,
+    "media": 0
+   }
+  },
+  {
+   "label": "after-warm-export",
+   "heapMB": 49.1,
+   "rssMB": 1462,
+   "targets": {
+    "page": 1
+   },
+   "dom": {
+    "nodes": 11,
+    "media": 0
+   }
+  },
+  {
+   "label": "end",
+   "heapMB": 44.2,
+   "rssMB": 1515,
+   "targets": {
+    "page": 1
+   },
+   "dom": {
+    "nodes": 11,
+    "media": 0
+   }
+  }
+ ],
+ "warm": {
+  "ok": true,
+  "ms": 21626,
+  "bytes": 3397315
+ },
+ "cancels": [
+  {
+   "mode": "abort-signal",
+   "ok": false,
+   "reason": "cancelled",
+   "error": "Render cancelled.",
+   "ms": 8370,
+   "lastP": 0.4,
+   "cancelledAtMs": 8341,
+   "settledAfterCancelMs": 29,
+   "activeAfter": false,
+   "after": {
+    "label": "after-cancel-abort-signal",
+    "heapMB": 47.4,
+    "rssMB": 1463,
+    "targets": {
+     "page": 1
+    },
+    "dom": {
+     "nodes": 11,
+     "media": 0
+    }
+   },
+   "settled": {
+    "label": "6s-after-abort-signal",
+    "heapMB": 48.4,
+    "rssMB": 1477,
+    "targets": {
+     "page": 1
+    },
+    "dom": {
+     "nodes": 11,
+     "media": 0
+    }
+   },
+   "restartImmediate": {
+    "ok": true,
+    "ms": 12389,
+    "bytes": 1664569
+   }
+  },
+  {
+   "mode": "cancelActiveExport",
+   "ok": false,
+   "reason": "cancelled",
+   "error": "Render cancelled.",
+   "ms": 10062,
+   "lastP": 0.4,
+   "cancelledAtMs": 10026,
+   "settledAfterCancelMs": 36,
+   "activeAfter": false,
+   "after": {
+    "label": "after-cancel-cancelActiveExport",
+    "heapMB": 47.8,
+    "rssMB": 1432,
+    "targets": {
+     "page": 1
+    },
+    "dom": {
+     "nodes": 11,
+     "media": 0
+    }
+   },
+   "settled": {
+    "label": "6s-after-cancelActiveExport",
+    "heapMB": 48.9,
+    "rssMB": 1477,
+    "targets": {
+     "page": 1
+    },
+    "dom": {
+     "nodes": 11,
+     "media": 0
+    }
+   },
+   "restartImmediate": {
+    "ok": true,
+    "ms": 12770,
+    "bytes": 1666783
+   }
+  },
+  {
+   "mode": "abort-early-1500ms",
+   "ok": false,
+   "reason": "cancelled",
+   "error": "Render cancelled.",
+   "ms": 1563,
+   "lastP": 0.03,
+   "cancelledAtMs": 0,
+   "settledAfterCancelMs": null,
+   "activeAfter": false,
+   "after": {
+    "label": "after-cancel-abort-early-1500ms",
+    "heapMB": 47.2,
+    "rssMB": 1477,
+    "targets": {
+     "page": 1
+    },
+    "dom": {
+     "nodes": 11,
+     "media": 0
+    }
+   },
+   "settled": {
+    "label": "6s-after-abort-early-1500ms",
+    "heapMB": 43.7,
+    "rssMB": 1461,
+    "targets": {
+     "page": 1
+    },
+    "dom": {
+     "nodes": 11,
+     "media": 0
+    }
+   },
+   "restartImmediate": {
+    "ok": true,
+    "ms": 12385,
+    "bytes": 1664121
+   }
+  },
+  {
+   "mode": "abort-late-0.9",
+   "ok": false,
+   "reason": "cancelled",
+   "error": "Render cancelled.",
+   "ms": 15575,
+   "lastP": 0.9,
+   "cancelledAtMs": 15546,
+   "settledAfterCancelMs": 30,
+   "activeAfter": false,
+   "after": {
+    "label": "after-cancel-abort-late-0.9",
+    "heapMB": 47.8,
+    "rssMB": 1451,
+    "targets": {
+     "page": 1
+    },
+    "dom": {
+     "nodes": 11,
+     "media": 0
+    }
+   },
+   "settled": {
+    "label": "6s-after-abort-late-0.9",
+    "heapMB": 49.6,
+    "rssMB": 1506,
+    "targets": {
+     "page": 1
+    },
+    "dom": {
+     "nodes": 11,
+     "media": 0
+    }
+   },
+   "restartImmediate": {
+    "ok": true,
+    "ms": 11106,
+    "bytes": 1663856
+   }
+  }
+ ],
+ "finalExport": {
+  "ok": true,
+  "ms": 22741,
+  "bytes": 3402879,
+  "decode": true
+ }
+}
