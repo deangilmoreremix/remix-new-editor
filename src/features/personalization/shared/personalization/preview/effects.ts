@@ -48,7 +48,24 @@ export interface LookSettings {
   sepia?: number
   /** 0..1 film grain: seeded noise drawn on a canvas, different on every frame (verified in the exporter). Optional; absent = 0. */
   grain?: number
+  /**
+   * A stylised footage effect drawn by the official `@remotion/effects` canvas effects on the footage itself (`lookStyleEffects.ts`):
+   * an RGB split, retro scanlines or pixelation. Optional so saved projects restore unchanged; absent = none.
+   */
+  stylize?: StylizeSettings
 }
+
+export type StylizeKind = 'rgb-split' | 'scanlines' | 'pixelate'
+export interface StylizeSettings {
+  kind: StylizeKind
+  /** 0..1 strength (maps to pixels of channel split, scanline depth or block size). */
+  amount: number
+}
+export const STYLIZE_KINDS: { id: StylizeKind; label: string }[] = [
+  { id: 'rgb-split', label: 'RGB split (glitch)' },
+  { id: 'scanlines', label: 'Retro scanlines' },
+  { id: 'pixelate', label: 'Pixelate' },
+]
 
 export interface LightLeakSettings {
   /** Which leak: the same seed always draws the same shapes. 0..100. */
@@ -60,7 +77,19 @@ export interface LightLeakSettings {
   /** First frame of the main video it plays on, and how many frames it plays (it swells and fades over that time). */
   startFrame: number
   durationInFrames: number
+  /**
+   * Which renderer draws the leak. Absent or `classic` = the `@remotion/light-leaks` flare every saved project already uses.
+   * `effects` = the official `@remotion/effects` `lightLeak()` effect on a solid layer (verified in the real exporter, see
+   * `slice-export2.md`). Optional so saved projects restore unchanged.
+   */
+  engine?: LightLeakEngine
 }
+
+export type LightLeakEngine = 'classic' | 'effects'
+export const LIGHT_LEAK_ENGINES: { id: LightLeakEngine; label: string }[] = [
+  { id: 'classic', label: 'Classic film flare' },
+  { id: 'effects', label: 'Remotion effects light leak' },
+]
 
 export const DEFAULT_LIGHT_LEAK: LightLeakSettings = { seed: 3, hueShift: 0, strength: 0.6, startFrame: 0, durationInFrames: 60 }
 
@@ -148,6 +177,10 @@ export function normalizeLook(raw: unknown): LookSettings | undefined {
   if (sepia > 0) look.sepia = sepia
   const grain = num(raw.grain, 0, 0, 1)
   if (grain > 0) look.grain = grain
+  if (isRecord(raw.stylize) && (STYLIZE_KINDS as { id: string }[]).some((k) => k.id === raw.stylize.kind)) {
+    const amount = num(raw.stylize.amount, 0.5, 0, 1)
+    if (amount > 0) look.stylize = { kind: raw.stylize.kind as StylizeKind, amount }
+  }
   if (isRecord(raw.lightLeak)) {
     const strength = num(raw.lightLeak.strength, DEFAULT_LIGHT_LEAK.strength, 0, 1)
     if (strength > 0) {
@@ -157,6 +190,7 @@ export function normalizeLook(raw: unknown): LookSettings | undefined {
         strength,
         startFrame: Math.round(num(raw.lightLeak.startFrame, 0, 0, 360000)),
         durationInFrames: Math.round(num(raw.lightLeak.durationInFrames, DEFAULT_LIGHT_LEAK.durationInFrames, 2, 3600)),
+        ...(raw.lightLeak.engine === 'effects' ? { engine: 'effects' as const } : {}),
       }
     }
   }
@@ -184,7 +218,7 @@ export function normalizeLayerEffects(raw: unknown): LayerEffects | undefined {
 
 // ── neutrality ───────────────────────────────────────────────────────────────────────────────────────────────
 export function isNeutralLook(l: LookSettings | undefined): boolean {
-  return !l || (l.exposure === 0 && l.contrast === 1 && l.saturation === 1 && l.temperature === 0 && l.tint === 0 && l.blur === 0 && l.vignette === 0 && !(l.overlay && l.overlay.opacity > 0) && !(l.lightLeak && l.lightLeak.strength > 0) && !l.hue && !l.grayscale && !l.sepia && !l.grain)
+  return !l || (l.exposure === 0 && l.contrast === 1 && l.saturation === 1 && l.temperature === 0 && l.tint === 0 && l.blur === 0 && l.vignette === 0 && !(l.overlay && l.overlay.opacity > 0) && !(l.lightLeak && l.lightLeak.strength > 0) && !l.hue && !l.grayscale && !l.sepia && !l.grain && !(l.stylize && l.stylize.amount > 0))
 }
 
 export function isNeutralLayerEffects(e: LayerEffects | undefined): boolean {

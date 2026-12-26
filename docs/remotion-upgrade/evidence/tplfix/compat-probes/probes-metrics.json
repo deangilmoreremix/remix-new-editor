@@ -1,0 +1,365 @@
+{
+ "noise": 0.0,
+ "rows": [
+  {
+   "id": "neutral",
+   "label": "nothing applied",
+   "group": "reference",
+   "baseline": "neutral",
+   "parity": 0.0,
+   "noise_floor": 0.0,
+   "effect_preview": 0.0,
+   "effect_export": 0.0
+  },
+  {
+   "id": "gradient-multistop",
+   "label": "CSS linear-gradient, 4 smooth stops",
+   "group": "gradient",
+   "baseline": "neutral",
+   "parity": 9.03,
+   "noise_floor": 0.0,
+   "effect_preview": 52.3,
+   "effect_export": 46.5
+  },
+  {
+   "id": "t3d-flat",
+   "label": "rotateY(0) (reference)",
+   "group": "3d",
+   "baseline": "t3d-flat",
+   "parity": 0.0,
+   "noise_floor": 0.0,
+   "effect_preview": 0.0,
+   "effect_export": 0.0
+  },
+  {
+   "id": "t3d-rotate-only",
+   "label": "rotateY(50deg), no perspective",
+   "group": "3d",
+   "baseline": "t3d-flat",
+   "parity": 0.01,
+   "noise_floor": 0.0,
+   "effect_preview": 19.0,
+   "effect_export": 18.99
+  },
+  {
+   "id": "t3d-persp-fn",
+   "label": "transform: perspective(900px) rotateY(50deg)",
+   "group": "3d",
+   "baseline": "t3d-flat",
+   "parity": 0.04,
+   "noise_floor": 0.0,
+   "effect_preview": 21.24,
+   "effect_export": 21.23
+  },
+  {
+   "id": "t3d-persp-prop",
+   "label": "perspective: 900px on the parent + child rotateY(50deg)",
+   "group": "3d",
+   "baseline": "t3d-flat",
+   "parity": 8.93,
+   "noise_floor": 0.0,
+   "effect_preview": 21.24,
+   "effect_export": 18.99
+  },
+  {
+   "id": "t3d-flip-prop-50",
+   "label": "card flip: perspective prop + preserve-3d + faces, 50deg",
+   "group": "3d",
+   "baseline": "t3d-flat",
+   "parity": 8.92,
+   "noise_floor": 0.0,
+   "effect_preview": 21.24,
+   "effect_export": 18.99
+  },
+  {
+   "id": "t3d-flip-prop-155",
+   "label": "card flip: perspective prop + preserve-3d + faces, 155deg (back face expected)",
+   "group": "3d",
+   "baseline": "t3d-flat",
+   "parity": 54.78,
+   "noise_floor": 0.0,
+   "effect_preview": 57.8,
+   "effect_export": 6.6
+  },
+  {
+   "id": "t3d-flip-fn-50",
+   "label": "card flip: perspective() in transform + preserve-3d + faces, 50deg",
+   "group": "3d",
+   "baseline": "t3d-flat",
+   "parity": 0.06,
+   "noise_floor": 0.0,
+   "effect_preview": 21.24,
+   "effect_export": 21.24
+  },
+  {
+   "id": "t3d-flip-fn-155",
+   "label": "card flip: perspective() in transform + faces, 155deg (back face expected)",
+   "group": "3d",
+   "baseline": "t3d-flat",
+   "parity": 53.55,
+   "noise_floor": 0.0,
+   "effect_preview": 57.8,
+   "effect_export": 8.48
+  },
+  {
+   "id": "t3d-flip-none-155",
+   "label": "card flip: no perspective, 155deg (back face expected)",
+   "group": "3d",
+   "baseline": "t3d-flat",
+   "parity": 52.58,
+   "noise_floor": 0.0,
+   "effect_preview": 56.85,
+   "effect_export": 6.6
+  },
+  {
+   "id": "t3d-flip-fn-nopreserve-155",
+   "label": "card flip: perspective() + faces WITHOUT preserve-3d, 155deg",
+   "group": "3d",
+   "baseline": "t3d-flat",
+   "parity": 0.04,
+   "noise_floor": 0.0,
+   "effect_preview": 8.48,
+   "effect_export": 8.48
+  },
+  {
+   "id": "tf-2d",
+   "label": "2D transform: rotate + skewX + scale",
+   "group": "transform",
+   "baseline": "tf-none",
+   "parity": 0.01,
+   "noise_floor": 0.0,
+   "effect_preview": 8.34,
+   "effect_export": 8.34
+  },
+  {
+   "id": "tf-none",
+   "label": "no transform (reference)",
+   "group": "transform",
+   "baseline": "neutral",
+   "parity": 0.0,
+   "noise_floor": 0.0,
+   "effect_preview": 82.66,
+   "effect_export": 82.66
+  },
+  {
+   "id": "tf-origin",
+   "label": "rotate(20deg) about transform-origin: top left",
+   "group": "transform",
+   "baseline": "tf-none",
+   "parity": 0.0,
+   "noise_floor": 0.0,
+   "effect_preview": 19.13,
+   "effect_export": 19.13
+  },
+  {
+   "id": "tf-matrix",
+   "label": "matrix(1, 0.2, -0.3, 1, 30, 10)",
+   "group": "transform",
+   "baseline": "tf-none",
+   "parity": 0.01,
+   "noise_floor": 0.0,
+   "effect_preview": 9.22,
+   "effect_export": 9.22
+  },
+  {
+   "id": "tf-individual",
+   "label": "individual rotate / scale / translate properties",
+   "group": "transform",
+   "baseline": "tf-none",
+   "parity": 0.01,
+   "noise_floor": 0.0,
+   "effect_preview": 11.55,
+   "effect_export": 11.55
+  },
+  {
+   "id": "svg-inline",
+   "label": "inline SVG: path + gradient + stroke, clipPath, mask, text",
+   "group": "svg",
+   "baseline": "neutral",
+   "parity": 0.01,
+   "noise_floor": 0.0,
+   "effect_preview": 85.3,
+   "effect_export": 85.3
+  },
+  {
+   "id": "gradient-conic",
+   "label": "CSS conic-gradient",
+   "group": "gradient",
+   "baseline": "neutral",
+   "parity": 132.89,
+   "noise_floor": 0.0,
+   "effect_preview": 77.73,
+   "effect_export": 100.13
+  },
+  {
+   "id": "gradient-repeating",
+   "label": "CSS repeating-linear-gradient (hard stripes)",
+   "group": "gradient",
+   "baseline": "neutral",
+   "parity": 75.84,
+   "noise_floor": 0.0,
+   "effect_preview": 89.42,
+   "effect_export": 68.68
+  },
+  {
+   "id": "gradient-radial-2",
+   "label": "CSS radial-gradient, 2 stops",
+   "group": "gradient",
+   "baseline": "neutral",
+   "parity": 163.41,
+   "noise_floor": 0.0,
+   "effect_preview": 97.69,
+   "effect_export": 100.13
+  },
+  {
+   "id": "text-bgclip",
+   "label": "gradient text via background-clip: text",
+   "group": "text paint",
+   "baseline": "neutral",
+   "parity": 0.0,
+   "noise_floor": 0.0,
+   "effect_preview": 82.1,
+   "effect_export": 82.1
+  },
+  {
+   "id": "text-stroke",
+   "label": "-webkit-text-stroke outline text",
+   "group": "text paint",
+   "baseline": "neutral",
+   "parity": 0.0,
+   "noise_floor": 0.0,
+   "effect_preview": 83.21,
+   "effect_export": 83.21
+  },
+  {
+   "id": "webgl-canvas",
+   "label": "<canvas> with a WebGL context (triangle shader)",
+   "group": "canvas",
+   "baseline": "neutral",
+   "parity": 0.0,
+   "noise_floor": 0.0,
+   "effect_preview": 89.92,
+   "effect_export": 89.92
+  },
+  {
+   "id": "t3d-bf-single-parent",
+   "label": "single face, backface hidden, parent rotateY(155)",
+   "group": "3d",
+   "baseline": "t3d-flat",
+   "parity": 0.09,
+   "noise_floor": 0.0,
+   "effect_preview": 6.6,
+   "effect_export": 6.6
+  },
+  {
+   "id": "t3d-bf-single-self",
+   "label": "single element rotateY(155) with backface hidden on itself",
+   "group": "3d",
+   "baseline": "t3d-flat",
+   "parity": 0.0,
+   "noise_floor": 0.0,
+   "effect_preview": 47.42,
+   "effect_export": 47.42
+  },
+  {
+   "id": "t3d-bf-two-self",
+   "label": "two sibling elements: own rotateY(155) hidden, and rotateY(335) hidden",
+   "group": "3d",
+   "baseline": "t3d-flat",
+   "parity": 0.0,
+   "noise_floor": 0.0,
+   "effect_preview": 56.85,
+   "effect_export": 56.86
+  },
+  {
+   "id": "t3d-bf-parent-not-flat",
+   "label": "parent rotateY(155) carries the faces; faces rotateY(0) / rotateY(180)",
+   "group": "3d",
+   "baseline": "t3d-flat",
+   "parity": 0.09,
+   "noise_floor": 0.0,
+   "effect_preview": 6.6,
+   "effect_export": 6.6
+  },
+  {
+   "id": "t3d-opacity-60",
+   "label": "perspective() rotateY(60deg) + opacity 0.4 on the same element",
+   "group": "3d",
+   "baseline": "t3d-flat",
+   "parity": 0.46,
+   "noise_floor": 0.0,
+   "effect_preview": 38.98,
+   "effect_export": 38.65
+  },
+  {
+   "id": "t3d-opacity-parent",
+   "label": "opacity 0.4 on the parent of a perspective() rotateY(60deg) child",
+   "group": "3d",
+   "baseline": "t3d-flat",
+   "parity": 0.23,
+   "noise_floor": 0.0,
+   "effect_preview": 38.98,
+   "effect_export": 38.93
+  },
+  {
+   "id": "t3d-opacity-bg-alpha",
+   "label": "rgba background alpha 0.4 instead of opacity, perspective() rotateY(60deg)",
+   "group": "3d",
+   "baseline": "t3d-flat",
+   "parity": 0.1,
+   "noise_floor": 0.0,
+   "effect_preview": 38.43,
+   "effect_export": 38.38
+  },
+  {
+   "id": "t3d-opacity-95",
+   "label": "perspective() rotateY(85deg) + opacity 0.4",
+   "group": "3d",
+   "baseline": "t3d-flat",
+   "parity": 1.79,
+   "noise_floor": 0.0,
+   "effect_preview": 46.0,
+   "effect_export": 47.42
+  },
+  {
+   "id": "t3d-95-noop",
+   "label": "perspective() rotateY(85deg), no opacity",
+   "group": "3d",
+   "baseline": "t3d-flat",
+   "parity": 4.49,
+   "noise_floor": 0.0,
+   "effect_preview": 44.04,
+   "effect_export": 47.42
+  },
+  {
+   "id": "t3d-75-op",
+   "label": "perspective() rotateY(75deg), opacity 0.8",
+   "group": "3d",
+   "baseline": "t3d-flat",
+   "parity": 10.67,
+   "noise_floor": 0.0,
+   "effect_preview": 39.05,
+   "effect_export": 47.42
+  },
+  {
+   "id": "t3d-75-noop",
+   "label": "perspective() rotateY(75deg), no opacity",
+   "group": "3d",
+   "baseline": "t3d-flat",
+   "parity": 13.42,
+   "noise_floor": 0.0,
+   "effect_preview": 37.06,
+   "effect_export": 47.42
+  },
+  {
+   "id": "t3d-neg-75",
+   "label": "perspective() rotateY(-75deg), no opacity",
+   "group": "3d",
+   "baseline": "t3d-flat",
+   "parity": 13.41,
+   "noise_floor": 0.0,
+   "effect_preview": 37.08,
+   "effect_export": 47.42
+  }
+ ]
+}

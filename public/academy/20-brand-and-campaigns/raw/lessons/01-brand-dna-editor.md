@@ -81,7 +81,13 @@ Click Save in the header and wait for the button to read "Saved!", because nothi
 
 ## What it is
 
-The Brand DNA Editor (#/brand-dna, titled 'Brand DNA') opens after Brand Studio analyses a website, or when you click a brand under Recent Brands or the Brand DNA card in Brand Studio. It shows the brand's website screenshot and logo, then editable fields (Brand Name, Industry, Tagline, Value Proposition, Target Audience, Imagery Style, Layout Style, Logo URL), chip lists (Tone of Voice, Brand Personality, Key Messages, Detected Fonts) and Primary and Secondary color palettes. Nothing is stored until you click Save. Header buttons open Campaign Studio ('New campaign'), Photo Studio and Animate for this brand, a Personalize button opens the personalization tool on the website screenshot, and 'Past campaigns' lists the campaigns made for this brand. The page itself uses no AI; it only edits the brand record kept in your browser, which Campaign Studio, the Asset Editor and Photo Studio then use.
+The Brand DNA Editor (#/brand-dna, titled 'Brand DNA') opens after Brand Studio analyses a website. It also opens when you click a brand under Recent Brands or the Brand DNA card in Brand Studio.
+
+It shows the brand's website screenshot and logo. Below them are editable fields (Brand Name, Industry, Tagline, Value Proposition, Target Audience, Imagery Style, Layout Style, Logo URL). There are also chip lists (Tone of Voice, Brand Personality, Key Messages, Detected Fonts) and Primary and Secondary color palettes. Nothing is stored until you click Save.
+
+Header buttons open Campaign Studio ('New campaign'), Photo Studio and Animate for this brand. A Personalize button opens the personalization tool on the website screenshot, and 'Past campaigns' lists the campaigns made for this brand.
+
+The page itself uses no AI. It only edits the brand record kept in your browser, which Campaign Studio, the Asset Editor and Photo Studio then use.
 
 **Best for:** Anyone who analysed a website in Brand Studio and wants the brand's voice, messages, colors and logo to be right before generating campaigns or photos.
 
@@ -122,7 +128,7 @@ Below the brand name and industry, the page shows the website screenshot and the
 
 ### Personalize
 
-A Personalize button under the screenshot opens the shared personalization tool (the same one behind Personalize buttons in other studios) with the website screenshot as a 16:9 image and the tagline, or else the value proposition, as the prompt.
+A Personalize button under the screenshot opens the shared personalization tool. This is the same tool that sits behind the Personalize buttons in other studios. It receives the website screenshot as a 16:9 image. The prompt is the tagline, or else the value proposition.
 
 **Why use it:** Make personalized versions of your site visual, for example for outreach.
 

@@ -17,13 +17,16 @@
  * Export note: the upstream halo is a `filter: blur(20px)` disc, and the
  * browser export rasteriser implements no CSS `filter`. The adapter passes
  * `glowFilter: "none"` and draws the halo with a translucent disc plus a
- * `box-shadow` glow instead, which the preview and the export draw the same.
+ * `box-shadow` glow instead. The export rasteriser draws a box-shadow's blur but
+ * ignores its spread, so in the export (only) the same glow is an SVG circle
+ * (`exportGlow`, slice designs4).
  */
 
 import React from 'react'
 import { PulsingText } from '../../_upstream/rve-pulsing-text/PulsingText'
 import { type DesignAdapterProps } from '../shared'
 import { RveDesignStage } from '../rveSharedDesign'
+import { useWebExportCompat } from '../webExportCompat/compat'
 import {
   brandPrimary,
   brandText,
@@ -57,6 +60,7 @@ export const RvePulsingTextDesign: React.FC<DesignAdapterProps> = (props) => {
   const fontPx = fitFontPx(props.width * 0.46, count, baseFont, 0.62 + gapRatio, 0.3)
 
   const primary = brandPrimary(props)
+  const exporting = useWebExportCompat()
 
   return (
     <RveDesignStage designId={RVE_PULSING_TEXT_ID} props={props}>
@@ -69,6 +73,7 @@ export const RvePulsingTextDesign: React.FC<DesignAdapterProps> = (props) => {
         glowColor={withAlpha(primary, 0.28)}
         glowFilter="none"
         glowShadow={`0 0 ${px(fontPx * 0.4)} ${px(fontPx * 0.2)} ${withAlpha(primary, 0.28)}`}
+        exportGlow={exporting ? { color: withAlpha(primary, 0.28), blur: fontPx * 0.4, spread: fontPx * 0.2, size: fontPx } : undefined}
       />
     </RveDesignStage>
   )

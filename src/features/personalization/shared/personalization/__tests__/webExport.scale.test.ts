@@ -47,3 +47,24 @@ describe('exportPersonalizedVideo scale', () => {
     }
   })
 })
+
+describe('exportPersonalizedVideo videoBitrate (quality preset)', () => {
+  it('default passes none; a preset reaches both the capability check and the renderer; garbage is dropped', async () => {
+    await exportPersonalizedVideo({ inputProps: makeInputProps() })
+    expect(mocks.renderMediaOnWeb.mock.calls[0][0].videoBitrate).toBeUndefined()
+    mocks.renderMediaOnWeb.mockClear(); mocks.canRenderMediaOnWeb.mockClear()
+    await exportPersonalizedVideo({ inputProps: makeInputProps(), videoBitrate: 'low' })
+    expect(mocks.renderMediaOnWeb.mock.calls[0][0].videoBitrate).toBe('low')
+    expect(mocks.canRenderMediaOnWeb.mock.calls[0][0].videoBitrate).toBe('low')
+    mocks.renderMediaOnWeb.mockClear()
+    await exportPersonalizedVideo({ inputProps: makeInputProps(), videoBitrate: 'ultra' as never })
+    expect(mocks.renderMediaOnWeb.mock.calls[0][0].videoBitrate).toBeUndefined()
+  })
+  it('an unsupported WebM request is refused with the alternative named, before anything renders', async () => {
+    mocks.getEncodableVideoCodecs.mockImplementation(videoCodecPresets.h264Only)
+    const res = await exportPersonalizedVideo({ inputProps: makeInputProps(), videoCodec: 'vp9' })
+    expect(res).toMatchObject({ ok: false, reason: 'unsupported-codec' })
+    expect((res as { error: string }).error).toMatch(/cannot encode WebM \(VP9\)\. Supported alternative: MP4 \(H\.264\)/)
+    expect(mocks.renderMediaOnWeb).not.toHaveBeenCalled()
+  })
+})

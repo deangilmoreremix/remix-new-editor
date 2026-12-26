@@ -137,6 +137,58 @@ export function validateLottieJson(input: unknown): LottieValidation {
   }
 }
 
+// ── compatibility: what has been checked in a real export ─────────────────────────────────────────────────────
+export interface LottieCompat {
+  /** True only when no feature outside the checked list was found. */
+  verified: boolean
+  /** Plain-language names of the features that were NOT checked in a real exported video (they may render wrongly). */
+  unverified: string[]
+}
+
+/**
+ * Lists the parts of an animation that have not been confirmed to look the same in the downloaded video. Linear gradient
+ * fills, add masks, alpha mattes, merge/trim paths, pre-compositions, time remap, normal and blend mode 10 layers and text
+ * with embedded glyphs were rendered through the real export and matched the preview. Everything else is reported here and
+ * the panel must not call such an animation export-compatible.
+ */
+export function lottieCompat(data: LottieAnimationJson): LottieCompat {
+  const found = new Set<string>()
+  const assets = Array.isArray((data as { assets?: unknown }).assets) ? ((data as { assets: unknown[] }).assets) : []
+  const layerLists: unknown[][] = [data.layers as unknown[]]
+  for (const a of assets) {
+    if (!isRecord(a)) continue
+    if (Array.isArray(a.layers)) layerLists.push(a.layers)
+    else if (typeof a.p === 'string' && a.p !== '') found.add('embedded pictures')
+  }
+  const chars = Array.isArray((data as { chars?: unknown }).chars) ? ((data as { chars: unknown[] }).chars).length : 0
+  const walkShapes = (items: unknown): void => {
+    if (!Array.isArray(items)) return
+    for (const it of items) {
+      if (!isRecord(it)) continue
+      if (it.ty === 'gf' && it.t !== 1) found.add('radial gradients')
+      if (it.ty === 'gs') found.add('gradient strokes')
+      if (Array.isArray(it.it)) walkShapes(it.it)
+    }
+  }
+  for (const list of layerLists) {
+    for (const l of list) {
+      if (!isRecord(l)) continue
+      if (l.ddd === 1) found.add('3D layers')
+      if (Array.isArray(l.ef) && l.ef.length) found.add('layer effects')
+      if (fin(l.bm) && l.bm !== 0 && l.bm !== 10) found.add('blend modes')
+      if (fin(l.tt) && l.tt !== 1) found.add('luma and inverted mattes')
+      if (l.ty === 5 && chars === 0) found.add('text without embedded glyphs')
+      if (l.ty === 2) found.add('embedded pictures')
+      if (Array.isArray(l.masksProperties)) {
+        for (const m of l.masksProperties) if (isRecord(m) && ((m.mode !== undefined && m.mode !== 'a' && m.mode !== 'n') || m.inv === true)) found.add('subtract, intersect or inverted masks')
+      }
+      walkShapes(l.shapes)
+    }
+  }
+  const unverified = [...found].sort()
+  return { verified: unverified.length === 0, unverified }
+}
+
 // ── the clip placed on the video ─────────────────────────────────────────────────────────────────────────────
 export interface LottieClip {
   id: string

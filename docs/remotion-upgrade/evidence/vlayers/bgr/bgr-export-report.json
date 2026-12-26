@@ -1,0 +1,32 @@
+[
+ {
+  "name": "apple: exported ORIGINAL picture keeps its plain background (control: >95% of background-class pixels are not the backdrop)",
+  "pass": true,
+  "detail": {
+   "backgroundSamples": 7306,
+   "notBackdrop": 7306,
+   "pictureBox": {
+    "x0": 192,
+    "y0": 118,
+    "x1": 959,
+    "y1": 693
+   }
+  }
+ },
+ {
+  "name": "apple: exported CUT-OUT picture shows the backdrop through the removed background (>99% of background-class pixels equal the backdrop)",
+  "pass": true,
+  "detail": {
+   "backgroundSamples": 7306,
+   "equalsBackdrop": 7306
+  }
+ },
+ {
+  "name": "apple: the subject itself is unchanged by the removal in the export (>97% of subject pixels match the original)",
+  "pass": true,
+  "detail": {
+   "subjectSamples": 3099,
+   "same": 3099
+  }
+ }
+]

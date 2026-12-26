@@ -155,6 +155,7 @@ function isHidden(el: HTMLElement, root: HTMLElement): boolean {
     const s = node.style
     if (s.opacity !== '' && Number(s.opacity) <= 0.001) return true
     if (s.height === '0%') return true
+    if (s.display === 'none') return true
     if (/circle\(0%/.test(s.clipPath)) return true
     const tx = s.transform.match(/translateX\((-?[\d.e-]+)%\)/)
     if (tx && Math.abs(Number(tx[1])) >= 99.5) return true

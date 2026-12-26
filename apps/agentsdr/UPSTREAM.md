@@ -1,6 +1,6 @@
 # Vendored: AgentSDR (https://github.com/Kandid-ai/AgentSDR), shown as SmartAgentSDR
 
-MIT-licensed upstream code (see `LICENSE`) from commit `968a4c4c19ebef9350fb2a830f3a3a8c9f4c88bc` (`main`), copied **unmodified**
+MIT-licensed upstream code (see `LICENSE`) from commit `0eb81a2` (`main`, 2026-12-17; first vendored at `968a4c4`), copied **unmodified**
 except for what is listed below. Upstream's `.git` and `.github` are not included (this project uses Netlify only, no GitHub Actions).
 
 AgentSDR is a self-hosted AI sales development platform (lead database, enrichment tables, email / LinkedIn / WhatsApp outreach, AI CRM).
@@ -17,6 +17,10 @@ root install or build. See `docs/AGENTSDR_DEPLOYMENT.md`.
 | `beam/post-setup.sql` | Idempotent fixes run on every start after `db:setup --if-empty`. Upstream's `db/schema.sql` snapshot lags its code at `968a4c4`: it lacks `outreach_emails.attempts` (upstream's `scripts/add-outreach-email-attempts.ts`). Measured by comparing every Drizzle table and column to a fresh `db:setup` database: 1 missing column, 0 missing tables. Indexes, constraints and functions were not compared. |
 | `Dockerfile.call-worker` | OPTIONAL call worker (upstream's `services/call-worker/Dockerfile` plus one step that patches the extension for this address). **Not built** (no Docker daemon). |
 | `proxy/` | A tiny Netlify site that serves agentsdr.smartvid.app and forwards to the Beam pod (a plain CNAME to Beam fails TLS). See `proxy/README.md`. |
+| `beam/migrations.txt` | Upstream's migrations since `968a4c4`. The image bundles them and `beam/entrypoint.sh` runs each once, after a `pg_dump`. Upstream's `apply-*` scripts (one organization's own templates) are not run. |
+| `host/apply.mjs` patches marked "upstream bugs found in review" | Google Calendar connect from inside a frame; send checks before the meeting is booked; calendar sync retries a failed event; former members are not synced; re-accepted meetings reopen; failed Fathom recordings and interrupted notes are retried; a Fathom-made meeting can be moved or unlinked, and an unlink sticks. Drop each when upstream fixes it. |
+| `host/overlay/src/components/help/` | Tooltips on menu items, buttons, tabs, filters and fields (`host/tipText.test.ts` fails when an upgrade adds a menu page without one). A new button or field upstream only gets a tip once its label is added to `tipText.ts`. |
+| `host/overlay/src/components/help/featureTips.ts` | What each feature is, how to use it and what it needs: on its menu entry and the "?" button. |
 | `UPSTREAM.md` | This file |
 
 ## `[host patch]` edits to upstream files
@@ -30,3 +34,8 @@ same three lines as `src/app/crm/actions/page.tsx`: `CrmLayout` around `CrmPipel
 
 ## Not shipped
 `extensions/whatsapp-recorder` (Chrome extension) and `services/call-worker` are vendored but not built or deployed here.
+
+## Upgrading
+1. Apply `git diff <old> <new>` of upstream to this folder, then compare every upstream file (the root `.gitignore` can swallow new ones).
+2. Add new `scripts/add-*.ts` and `create-*.ts` to `beam/migrations.txt`, and test them against a database made from the old `db/schema.sql`.
+3. `bun test host/`, apply `host/` and `brand/` to a copy and build it. Update `apps/smartagentsdr-help/help.json`.

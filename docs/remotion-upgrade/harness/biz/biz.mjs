@@ -8,13 +8,15 @@ import { INDUSTRIES, ASPECTS } from './industries.mjs'
 
 const [outDir, label = 'after'] = process.argv.slice(2)
 fs.mkdirSync(outDir, { recursive: true })
+// BIZ_URL lets the page be served by the repo's own vite (e.g. http://127.0.0.1:5313/docs/remotion-upgrade/harness/biz.html) instead of the harness config.
+const BIZ_URL = process.env.BIZ_URL ?? `http://localhost:${process.env.PORT ?? 5307}/biz.html`
 const only = process.env.ONLY ? process.env.ONLY.split(',') : null
 const savePng = process.env.SAVE_ALL === '1'
 const TOKEN = /\{\{[^}]*\}\}|\[\[[^\]]*\]\]|%[A-Z_]{3,}%|<<[^>]*>>|\b(?:undefined|null|NaN)\b|\[object/i
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? undefined })
 const page = await browser.newPage({ viewport: { width: 1000, height: 1800 }, deviceScaleFactor: 1 })
 page.on('pageerror', (e) => console.log('pageerror', e.message))
-await page.goto(`http://localhost:${process.env.PORT ?? 5307}/biz.html`, { waitUntil: 'networkidle' })
+await page.goto(BIZ_URL, { waitUntil: 'networkidle' })
 await page.waitForFunction(() => window.__ready === true)
 
 const measure = () => {
@@ -41,7 +43,7 @@ const measure = () => {
 
 // A dev-server reload (another file saved while a run is in progress) destroys the page: reopen it and redo the case.
 async function reopen() {
-  await page.goto(`http://localhost:${process.env.PORT ?? 5307}/biz.html`, { waitUntil: 'networkidle' })
+  await page.goto(BIZ_URL, { waitUntil: 'networkidle' })
   await page.waitForFunction(() => window.__ready === true)
 }
 async function ev(fn, arg) {
@@ -60,7 +62,7 @@ for (const proj of INDUSTRIES.filter((p) => !only || only.includes(p.id))) {
       const c = { id: `${proj.id}-${aspect.replace(':', 'x')}-${stage}`, aspect, layout: proj.layout, brand: proj.brand, logo: proj.logo, product: proj.product, frame: stage === 'endcard' ? 999 : 90 }
       await ev((cc) => window.__mount(cc), c)
       const m = await ev(measure)
-      const k = (c.aspect === '16:9' ? 1920 : 1080) / m.frame.w // preview px -> composition px
+      const k = ({ '16:9': 1920, '4:3': 1440, '21:9': 2520 }[c.aspect] ?? 1080) / m.frame.w // preview px -> composition px
       const fw = m.frame.w, fh = m.frame.h
       const tol = 1
       const outside = m.texts.filter((t) => t.left < -tol || t.right > fw + tol || t.top < -tol || t.bottom > fh + tol)

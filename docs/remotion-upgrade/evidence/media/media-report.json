@@ -1,0 +1,619 @@
+{
+ "checks": [
+  {
+   "id": "flip-none baseline: white square top-left, yellow bottom-right, red left",
+   "ok": true,
+   "box": {
+    "x0": 192,
+    "y0": 150,
+    "x1": 960,
+    "y1": 662,
+    "n": 393216
+   },
+   "whiteLeft": true,
+   "whiteTop": true,
+   "yellowRight": true,
+   "yellowBottom": true,
+   "redLeft": true
+  },
+  {
+   "id": "flipX: white square top-RIGHT, red on the RIGHT, yellow bottom-left (vertical order unchanged)",
+   "ok": true,
+   "box": {
+    "x0": 192,
+    "y0": 150,
+    "x1": 960,
+    "y1": 662,
+    "n": 393216
+   },
+   "whiteLeft": false,
+   "whiteTop": true,
+   "yellowRight": false,
+   "yellowBottom": true,
+   "redLeft": false
+  },
+  {
+   "id": "flipY: white square bottom-left, yellow top-right, red still left",
+   "ok": true,
+   "box": {
+    "x0": 192,
+    "y0": 150,
+    "x1": 960,
+    "y1": 662,
+    "n": 393216
+   },
+   "whiteLeft": true,
+   "whiteTop": false,
+   "yellowRight": true,
+   "yellowBottom": false,
+   "redLeft": true
+  },
+  {
+   "id": "flipX+flipY: white square bottom-right, yellow top-left, red right",
+   "ok": true,
+   "box": {
+    "x0": 192,
+    "y0": 150,
+    "x1": 960,
+    "y1": 662,
+    "n": 393216
+   },
+   "whiteLeft": false,
+   "whiteTop": false,
+   "yellowRight": false,
+   "yellowBottom": false,
+   "redLeft": false
+  },
+  {
+   "id": "flip keeps the frame still (same frame box as unflipped)",
+   "ok": true,
+   "none": {
+    "x0": 192,
+    "y0": 150,
+    "x1": 960,
+    "y1": 662,
+    "n": 393216
+   },
+   "x": {
+    "x0": 192,
+    "y0": 150,
+    "x1": 960,
+    "y1": 662,
+    "n": 393216
+   },
+   "y": {
+    "x0": 192,
+    "y0": 150,
+    "x1": 960,
+    "y1": 662,
+    "n": 393216
+   }
+  },
+  {
+   "id": "focal point cover: cropX 0 shows ~75% red (left), 1 ~25% red (right), 0.5 balanced",
+   "ok": true,
+   "cropX0": {
+    "box": {
+     "x0": 192,
+     "y0": 22,
+     "x1": 960,
+     "y1": 790,
+     "n": 589824
+    },
+    "red": 0.736
+   },
+   "cropX1": {
+    "box": {
+     "x0": 192,
+     "y0": 22,
+     "x1": 960,
+     "y1": 790,
+     "n": 589824
+    },
+    "red": 0.261
+   },
+   "cropX05": {
+    "box": {
+     "x0": 192,
+     "y0": 22,
+     "x1": 960,
+     "y1": 790,
+     "n": 589824
+    },
+    "red": 0.501
+   }
+  },
+  {
+   "id": "contain keeps the 3:2 picture whole (frame wider than tall), cover fills the square box",
+   "ok": true,
+   "contain": {
+    "x0": 192,
+    "y0": 150,
+    "x1": 960,
+    "y1": 662,
+    "n": 393216
+   },
+   "cover": {
+    "x0": 192,
+    "y0": 22,
+    "x1": 960,
+    "y1": 790,
+    "n": 589824
+   }
+  },
+  {
+   "id": "rotation 20 deg: bounding box matches rotated rectangle",
+   "ok": true,
+   "got": [
+    896,
+    744
+   ],
+   "expected": [
+    897,
+    744
+   ]
+  },
+  {
+   "id": "rounded frame: top-left corner pixel is background while the top edge midpoint is picture",
+   "ok": true,
+   "corner": [
+    13,
+    19,
+    26,
+    255
+   ],
+   "mid": [
+    37,
+    99,
+    235,
+    255
+   ]
+  },
+  {
+   "id": "circle mask: bbox corner is background, centre is picture",
+   "ok": true,
+   "corner": [
+    13,
+    19,
+    26,
+    255
+   ],
+   "centre": [
+    48,
+    94,
+    224,
+    255
+   ]
+  },
+  {
+   "id": "soft mask: feathered edge pixels on the centre row (blend of picture and background)",
+   "ok": true,
+   "partialEdgePixelsOnCentreRow": 206,
+   "box": {
+    "x0": 192,
+    "y0": 150,
+    "x1": 960,
+    "y1": 662,
+    "n": 386589
+   }
+  },
+  {
+   "id": "preview parity: flipX in the live Player puts the white square top-right",
+   "ok": true,
+   "previewFrame": {
+    "x0": 96,
+    "y0": 75,
+    "x1": 480,
+    "y1": 331,
+    "n": 98304
+   },
+   "whiteCentroid": {
+    "x": 435,
+    "y": 119,
+    "n": 3249
+   }
+  },
+  {
+   "id": "Ken Burns at frame 80: export marker size = source size x (1+0.5*smoothstep(80/90))",
+   "ok": true,
+   "exportMarkerPx": 112,
+   "ratio": 1.458,
+   "expected": 1.483
+  },
+  {
+   "id": "preview parity: Ken Burns marker size at frame 80 matches between live Player (x2) and export",
+   "ok": true,
+   "exportPx": 112,
+   "previewPxTimes2": 112
+  },
+  {
+   "id": "preview parity: animated GIF at frame 45 is blue in the live Player too",
+   "ok": true,
+   "colour": [
+    0,
+    0,
+    255,
+    255
+   ]
+  },
+  {
+   "id": "preview parity: focal point cropX 0 in the live Player shows ~75% red (same as the export)",
+   "ok": true,
+   "red": 0.736
+  },
+  {
+   "id": "transparent overlay: pixels around the disc (inside the logo box) equal the footage far from it; disc is red",
+   "ok": true,
+   "footageInsideLogoBox": [
+    36,
+    86,
+    64,
+    255
+   ],
+   "footageFarAway": [
+    36,
+    86,
+    64,
+    255
+   ],
+   "discPixels": 56553
+  },
+  {
+   "id": "collage: 3 pictures all drawn (asym + green + orange tiles)",
+   "ok": true,
+   "asym": true,
+   "green": true,
+   "orange": true
+  },
+  {
+   "id": "split-screen: picture occupies the right half of the frame only",
+   "ok": true,
+   "frameInk": {
+    "x0": 840,
+    "y0": 0,
+    "x1": 1920,
+    "y1": 1080,
+    "n": 1043087
+   },
+   "rightHalf": {
+    "x0": 1001,
+    "y0": 0,
+    "x1": 1920,
+    "y1": 1080,
+    "n": 909596
+   }
+  },
+  {
+   "id": "polaroid frame draws a white mat around the picture",
+   "ok": true,
+   "mat": {
+    "x0": 166,
+    "y0": 124,
+    "x1": 986,
+    "y1": 749,
+    "n": 132208
+   },
+   "box": {
+    "x0": 165,
+    "y0": 124,
+    "x1": 987,
+    "y1": 754,
+    "n": 517611
+   }
+  },
+  {
+   "id": "animated GIF (info): colour of the GIF at output frame 3 vs frame 45 (red then blue if frame-accurate)",
+   "ok": true,
+   "f3": [
+    183,
+    5,
+    7,
+    255
+   ],
+   "f45": [
+    0,
+    0,
+    255,
+    255
+   ],
+   "frameAccurate": true
+  },
+  {
+   "id": "source video baseline: red ramp equals source time",
+   "ok": true,
+   "rows": [
+    {
+     "t": 0.5,
+     "red": 5,
+     "expected": 9
+    },
+    {
+     "t": 1.5,
+     "red": 24,
+     "expected": 30
+    },
+    {
+     "t": 2.5,
+     "red": 52,
+     "expected": 53
+    },
+    {
+     "t": 3.5,
+     "red": 71,
+     "expected": 73
+    }
+   ]
+  },
+  {
+   "id": "playback speed 2x: export shows source time 2t",
+   "ok": true,
+   "rows": [
+    {
+     "t": 0.5,
+     "red": 17,
+     "expected": 20
+    },
+    {
+     "t": 1.5,
+     "red": 61,
+     "expected": 61
+    },
+    {
+     "t": 2.5,
+     "red": 107,
+     "expected": 104
+    }
+   ]
+  },
+  {
+   "id": "playback speed 0.5x (slow motion): export shows source time t/2",
+   "ok": true,
+   "rows": [
+    {
+     "t": 1,
+     "red": 5,
+     "expected": 9
+    },
+    {
+     "t": 2,
+     "red": 17,
+     "expected": 20
+    },
+    {
+     "t": 3,
+     "red": 24,
+     "expected": 30
+    }
+   ]
+  },
+  {
+   "id": "trim start 3 s: export starts at source second 3",
+   "ok": true,
+   "rows": [
+    {
+     "t": 0.5,
+     "red": 71,
+     "expected": 73
+    },
+    {
+     "t": 1.5,
+     "red": 97,
+     "expected": 94
+    },
+    {
+     "t": 2.5,
+     "red": 119,
+     "expected": 114
+    }
+   ]
+  },
+  {
+   "id": "freeze frame at 1 s for 2 s: picture holds on source second 1 then resumes",
+   "ok": true,
+   "rows": [
+    {
+     "t": 0.5,
+     "red": 5,
+     "expected": 9
+    },
+    {
+     "t": 0.9,
+     "red": 14,
+     "expected": 18
+    },
+    {
+     "t": 1.2,
+     "red": 17,
+     "expected": 20
+    },
+    {
+     "t": 2,
+     "red": 17,
+     "expected": 20
+    },
+    {
+     "t": 2.9,
+     "red": 17,
+     "expected": 20
+    },
+    {
+     "t": 3.3,
+     "red": 21,
+     "expected": 26
+    },
+    {
+     "t": 3.8,
+     "red": 35,
+     "expected": 37
+    }
+   ]
+  },
+  {
+   "id": "freeze frame: sound plays before, is silent during the hold, resumes after",
+   "ok": true,
+   "meanVolumeDb": {
+    "before": -21.1,
+    "hold": -91,
+    "after": -21.1
+   }
+  },
+  {
+   "id": "baseline audio present (control)",
+   "ok": true,
+   "meanVolumeDb": -21.1
+  },
+  {
+   "id": "trim 2 s + speed 1.5x + freeze at 1 s for 1 s combined",
+   "ok": true,
+   "rows": [
+    {
+     "t": 0.5,
+     "red": 58,
+     "expected": 57
+    },
+    {
+     "t": 1.5,
+     "red": 71,
+     "expected": 73
+    },
+    {
+     "t": 2.5,
+     "red": 91,
+     "expected": 88
+    }
+   ]
+  },
+  {
+   "id": "freeze frame: live Player at frame 45 shows the same picture as the export at 1.5s",
+   "ok": true,
+   "previewRed": 18,
+   "exportRed": 17
+  },
+  {
+   "id": "freeze frame: live Player at frame 100 shows the same picture as the export at 3.333s",
+   "ok": true,
+   "previewRed": 25,
+   "exportRed": 21
+  },
+  {
+   "id": "Ken Burns zoom-in in the MP4: marker grows by ~(1+0.5*smoothstep) while the frame box stays identical",
+   "ok": true,
+   "frameStart": {
+    "x0": 16,
+    "y0": 150,
+    "x1": 960,
+    "y1": 1080,
+    "n": 393939
+   },
+   "frameEnd": {
+    "x0": 16,
+    "y0": 150,
+    "x1": 960,
+    "y1": 1080,
+    "n": 393939
+   },
+   "markerPx": [
+    80,
+    113
+   ],
+   "ratio": 1.413,
+   "expectedRatio": 1.397
+  },
+  {
+   "id": "Ken Burns drift (pan +1,+1): marker centre lands where the transform predicts",
+   "ok": true,
+   "startCentre": [
+    520.5,
+    341.5
+   ],
+   "endCentre": [
+    651,
+    417.5
+   ],
+   "expectedEnd": [
+    651,
+    418
+   ]
+  }
+ ],
+ "vid-base": {
+  "bytes": 459620,
+  "ms": 3254,
+  "frames": 120,
+  "fps": 30,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "vid-rate2": {
+  "bytes": 882298,
+  "ms": 2892,
+  "frames": 120,
+  "fps": 30,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "vid-rate05": {
+  "bytes": 256700,
+  "ms": 3235,
+  "frames": 120,
+  "fps": 30,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "vid-trim3": {
+  "bytes": 383867,
+  "ms": 2682,
+  "frames": 120,
+  "fps": 30,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "vid-freeze": {
+  "bytes": 238250,
+  "ms": 2596,
+  "frames": 120,
+  "fps": 30,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "vid-combo": {
+  "bytes": 425524,
+  "ms": 2627,
+  "frames": 120,
+  "fps": 30,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "vid-kenburns": {
+  "bytes": 81672,
+  "ms": 1433,
+  "frames": 90,
+  "fps": 30,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "vid-kenburns-pan": {
+  "bytes": 78192,
+  "ms": 1773,
+  "frames": 90,
+  "fps": 30,
+  "size": [
+   1920,
+   1080
+  ]
+ }
+}

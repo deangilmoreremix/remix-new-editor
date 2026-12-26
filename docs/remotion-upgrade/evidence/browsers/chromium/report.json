@@ -1,0 +1,54 @@
+{
+ "browser": "chromium",
+ "steps": {
+  "probe": {
+   "ok": true,
+   "ms": 8544,
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+  },
+  "layoutcmp": {
+   "ok": true,
+   "ms": 994,
+   "cases": 21
+  },
+  "player-preview": {
+   "ok": true,
+   "ms": 2506,
+   "w": 960,
+   "h": 540,
+   "text": "Same-day repairs you can trust\n20% off this week",
+   "imgs": 2
+  },
+  "still-png": {
+   "ok": true,
+   "ms": 296,
+   "width": 1920,
+   "height": 1080,
+   "bytes": 1642317
+  },
+  "lottie-still": {
+   "ok": true,
+   "ms": 2256,
+   "exportBytes": 1660809
+  },
+  "export-video": {
+   "ok": true,
+   "ms": 8863,
+   "exportOk": true,
+   "ext": "mp4",
+   "bytes": 313043,
+   "exportMs": 8527,
+   "frames": 150,
+   "fps": 30,
+   "size": "1920x1080",
+   "streams": [
+    "video:h264 1920x1080",
+    "audio:aac"
+   ],
+   "duration": "5.013333",
+   "decode": "full decode ok"
+  }
+ },
+ "version": "158.0.8127.88",
+ "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+}

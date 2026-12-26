@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { slugifySubcategoryKey } from "./categories";
-import { DEFAULT_SUBCATEGORIES } from "./defaults";
+import { CALL_REQUESTED_STAGE_KEY } from "./callRequested";
+import { DEFAULT_STAGE_TASKS, DEFAULT_SUBCATEGORIES, defaultSubcategoryKey } from "./defaults";
 import { FOLLOW_UP_TEMPLATE } from "./followUpTemplate";
 
-const keys = new Set(DEFAULT_SUBCATEGORIES.map((entry) => slugifySubcategoryKey(entry.name)));
+const keys = new Set(DEFAULT_SUBCATEGORIES.map((entry) => defaultSubcategoryKey(entry)));
 const sequenceKeys = new Set(FOLLOW_UP_TEMPLATE.map((sequence) => sequence.key));
 
 describe("follow-up template", () => {
@@ -45,8 +45,17 @@ describe("follow-up template", () => {
   });
 
   test("stage ranks never go down along the ladder", () => {
-    const rank = (key: string) => DEFAULT_SUBCATEGORIES.find((entry) => slugifySubcategoryKey(entry.name) === key)?.stageRank;
+    const rank = (key: string) => DEFAULT_SUBCATEGORIES.find((entry) => defaultSubcategoryKey(entry) === key)?.stageRank;
     expect([rank("meeting_requested"), rank("meeting_booked"), rank("meeting_done"), rank("pilot"), rank("customer")]).toEqual([2, 3, 4, 5, 6]);
     expect(rank("meeting_no_show")).toBe(3);
+  });
+
+  test("Call Requested: rank of Meeting Requested, a Call them task, no sequence (a person calls)", () => {
+    const rank = (key: string) => DEFAULT_SUBCATEGORIES.find((entry) => defaultSubcategoryKey(entry) === key)?.stageRank;
+    expect(keys.has(CALL_REQUESTED_STAGE_KEY)).toBe(true);
+    expect(rank(CALL_REQUESTED_STAGE_KEY)).toBe(rank("meeting_requested"));
+    expect(DEFAULT_STAGE_TASKS[CALL_REQUESTED_STAGE_KEY]).toEqual([{ title: "Call them", dueAfterMinutes: 15 }]);
+    for (const sequence of FOLLOW_UP_TEMPLATE) expect(sequence.assignTo).not.toContain(CALL_REQUESTED_STAGE_KEY);
+    for (const key of Object.keys(DEFAULT_STAGE_TASKS)) expect(keys.has(key)).toBe(true);
   });
 });

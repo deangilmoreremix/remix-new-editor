@@ -63,7 +63,10 @@ export function createStudioNavCluster({ onBack, onMenu, drawer } = {}) {
 export function mountStudioChrome(rootContainer, { title, currentRoute } = {}) {
   const fileDrop = enableStudioFileDropDelegation(rootContainer);
   // Root hook for the guided tours (src/lib/tours): which studio this page is.
-  if (currentRoute) rootContainer.dataset.studio = currentRoute;
+  if (currentRoute) {
+    rootContainer.dataset.studio = currentRoute;
+    rootContainer.dataset.studioRoot = ''; // a whole page, not an Apps hub card: no hover card for it
+  }
 
   let topbar = null;
   if (title) {

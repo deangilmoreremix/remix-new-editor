@@ -128,7 +128,7 @@ const STYLE = `
 
 const NAV = [
   [null, [['Analytics']]],
-  ['CRM', [['Action required', { count: 12 }], ['Funnel', { group: true }], ['Leads', { on: true }], ['Sequences']]],
+  ['CRM', [['Action required', { count: 12 }], ['Funnel', { group: true }], ['Leads', { on: true }], ['Meetings'], ['Sequences']]],
   ['Outreach', [['Email', { group: true, color: '#f97316' }], ['LinkedIn', { group: true, color: '#3b82f6' }], ['WhatsApp', { group: true, color: '#22c55e' }]]],
   ['Data', [['Tables'], ['Prospecting', { group: true }]]],
 ];
@@ -145,6 +145,33 @@ const ROWS = [
   ['Nadia Kapoor', 'SDR Manager', 'Orbitly', 'orbitly.example', 'RevOps leaders · US', 'r', 'Not interested · Not right now', 'Next action Dec 31'],
 ];
 
+// Hover help for the preview's controls, shown by the shared layer (components/studio/tooltipLayer.js). The real workspace has its own
+// tooltips (apps/agentsdr/host/overlay/src/components/help).
+const HELP = {
+  unlock: 'See the plans and open your own SmartAgentSDR workspace.',
+  Search: 'Jump to any page or action.',
+  Analytics: 'Sends, opens, replies and meetings over time across every channel. Pick a date range and channel to see what is working.',
+  'Action required': 'Your to-do queue: replies to review, AI drafts to approve and tasks that are due. Nothing drafted is sent until you approve it.',
+  Funnel: 'Every deal in stage columns. Drag a card to move a lead along. Filter by stage and save your own views.',
+  Leads: 'Your people and companies, imported from CSV or Excel or added by hand. Open a person to see every message with them.',
+  Meetings: 'Booked and recorded meetings from Google Calendar and Fathom. See recordings and notes beside each lead.',
+  Sequences: 'Timed follow-up steps that stop when the lead replies. Write the steps once, then assign them to a stage.',
+  Email: 'Email campaigns, and one inbox for replies from all your mailboxes. Needs a connected Google Workspace mailbox.',
+  LinkedIn: 'Connection requests and messages from your LinkedIn account. Needs an account connected through Unipile.',
+  WhatsApp: 'WhatsApp message and call campaigns. Needs a linked number.',
+  Tables: 'Spreadsheet-style tables with AI columns that fill in missing details. You supply the data provider keys.',
+  Prospecting: 'Check and score company websites against your criteria. Then find contacts at the sites that qualify.',
+  Developers: 'LinkedIn connections, job history and webhooks. Use it to check LinkedIn activity.',
+  Settings: 'Mailboxes, accounts, sending limits, AI and your knowledge base. Set these up before your first campaign.',
+  Help: 'Instructions for every part of SmartAgentSDR.',
+  Workspace: 'Your own private workspace. No one else sees your leads.',
+  'Import people': 'Add people from a CSV or Excel file.',
+  People: 'Everyone you can reach, one row each.',
+  Companies: 'The same people grouped by employer.',
+  'Search people': 'Find a person by name or company.',
+  Filter: 'Show only the rows that match your conditions.',
+};
+
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -155,6 +182,8 @@ const btn = (cls, text, action) => {
   const b = el('button', cls, text);
   b.type = 'button';
   b.setAttribute('data-preview-action', action || text);
+  const help = HELP[action || text];
+  if (help) { b.dataset.helpText = help; b.dataset.helpName = action === 'unlock' ? 'Unlock' : action || text; }
   return b;
 };
 const initials = (name) => name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
@@ -224,6 +253,8 @@ function buildPreview() {
   for (const [name, role, company, domain, campaign, tone, crm, next] of ROWS) {
     const tr = el('tr', 'asdr-row');
     tr.setAttribute('data-preview-action', `Open ${name}`);
+    tr.dataset.helpText = 'See this person’s details and history.';
+    tr.dataset.helpName = name;
     const who = el('td');
     const whoWrap = el('div', 'asdr-who');
     const whoText = el('div');
@@ -259,6 +290,8 @@ function buildPreview() {
     action.hidden = mode === 'opening';
     action.textContent = mode === 'error' ? 'Retry' : 'Unlock';
     action.setAttribute('data-preview-action', mode === 'error' ? 'retry' : 'unlock');
+    action.dataset.helpName = action.textContent;
+    action.dataset.helpText = mode === 'error' ? 'Try opening your workspace again.' : HELP.unlock;
   };
   root.setMode('locked');
   return root;

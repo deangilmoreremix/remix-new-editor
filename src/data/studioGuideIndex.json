@@ -305,6 +305,14 @@
         "thumbnail": "/guides/lead-finder/overview.webp"
       },
       {
+        "slug": "microdrama-studio",
+        "name": "MicroDrama Studio",
+        "route": "microdrama",
+        "shortDescription": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.",
+        "features": 6,
+        "thumbnail": "/guides/microdrama-studio/overview.webp"
+      },
+      {
         "slug": "motion-director",
         "name": "Motion Director",
         "route": "motion-director",
@@ -349,7 +357,7 @@
         "name": "SmartAgentSDR",
         "route": "agentsdr",
         "shortDescription": "Find leads, enrich them, run email, LinkedIn and WhatsApp outreach, and manage replies in an AI CRM.",
-        "features": 14,
+        "features": 17,
         "thumbnail": "/guides/smartagentsdr/overview.webp"
       },
       {
@@ -373,7 +381,7 @@
         "name": "SmartSales AI",
         "route": "smartsales",
         "shortDescription": "Rehearse sales calls against an AI buyer, learn in the Academy and track your scores.",
-        "features": 7,
+        "features": 11,
         "thumbnail": "/guides/smartsales/overview.webp"
       },
       {

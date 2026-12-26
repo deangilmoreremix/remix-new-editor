@@ -61,6 +61,22 @@ export function regionLuminance(
   return n ? sum / n : null
 }
 
+/** Relative luminance of EVERY sample cell a rect covers (not their mean): busy footage has bright and dark cells in one box. */
+export function regionCellLuminances(sample: LumaSample, rect: PxRect, width: number, height: number): number[] {
+  const c0 = Math.max(0, Math.floor((rect.left / width) * sample.cols))
+  const c1 = Math.min(sample.cols - 1, Math.ceil(((rect.left + rect.width) / width) * sample.cols) - 1)
+  const r0 = Math.max(0, Math.floor((rect.top / height) * sample.rows))
+  const r1 = Math.min(sample.rows - 1, Math.ceil(((rect.top + rect.height) / height) * sample.rows) - 1)
+  const out: number[] = []
+  for (let r = r0; r <= r1; r++) {
+    for (let c = c0; c <= c1; c++) {
+      const v = sample.luma[r * sample.cols + c]
+      if (typeof v === 'number') out.push(v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+    }
+  }
+  return out
+}
+
 /** WCAG contrast ratio between two relative luminances. */
 export function contrastRatio(a: number, b: number): number {
   const hi = Math.max(a, b)

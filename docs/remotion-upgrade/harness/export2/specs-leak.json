@@ -1,0 +1,5 @@
+[
+{"id":"leak-none","seconds":3,"patch":{},"prefs":{"quality":"high"}},
+{"id":"leak-effects","seconds":3,"patch":{"look":{"exposure":0,"contrast":1,"saturation":1,"temperature":0,"tint":0,"blur":0,"vignette":0,"lightLeak":{"seed":3,"hueShift":0,"strength":0.8,"startFrame":0,"durationInFrames":90,"engine":"effects"}}},"prefs":{"quality":"high"}},
+{"id":"leak-classic","seconds":3,"patch":{"look":{"exposure":0,"contrast":1,"saturation":1,"temperature":0,"tint":0,"blur":0,"vignette":0,"lightLeak":{"seed":3,"hueShift":0,"strength":0.8,"startFrame":0,"durationInFrames":90}}},"prefs":{"quality":"high"}}
+]

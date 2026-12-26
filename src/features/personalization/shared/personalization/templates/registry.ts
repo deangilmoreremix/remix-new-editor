@@ -12,6 +12,7 @@
  */
 
 import { PREVIEW_ASPECT_RATIOS } from '../preview/types'
+import { designSupportsAspect } from './aspectSupport'
 import type { PreviewAspectRatio } from '../preview/types'
 import type {
   RemotionDesignCategory,
@@ -129,7 +130,7 @@ export function isRemotionDesignTemplateSupported(
     Array.isArray(template.aspectRatios) && template.aspectRatios.length > 0
       ? template.aspectRatios
       : PREVIEW_ASPECT_RATIOS
-  if (!aspectRatios.includes(aspectRatio)) {
+  if (!designSupportsAspect(aspectRatios, aspectRatio)) {
     return {
       supported: false,
       reason: `Design "${template.name}" does not support the ${aspectRatio} format.`,

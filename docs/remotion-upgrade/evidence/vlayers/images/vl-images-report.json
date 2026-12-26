@@ -1,0 +1,152 @@
+{
+ "checks": [
+  {
+   "id": "collage tile focal point (aspect known): cropX 0 shows more red than 0.5, cropX 1 less (export)",
+   "ok": true,
+   "cropX0": {
+    "red": 446114,
+    "blue": 0,
+    "redShare": 1
+   },
+   "cropX05": {
+    "red": 222114,
+    "blue": 223040,
+    "redShare": 0.499
+   },
+   "cropX1": {
+    "red": 0,
+    "blue": 446114,
+    "redShare": 0
+   }
+  },
+  {
+   "id": "control (no aspect hint, old object-position path): export ignores the focal point (cropX 0 and 1 identical)",
+   "ok": true,
+   "cropX0": {
+    "red": 222114,
+    "blue": 223040,
+    "redShare": 0.499
+   },
+   "cropX1": {
+    "red": 222114,
+    "blue": 223040,
+    "redShare": 0.499
+   }
+  },
+  {
+   "id": "collage preview (live Player) matches the export direction: cropX 0 redder than cropX 1, within 0.08 of the export share",
+   "ok": true,
+   "previewCropX0": {
+    "red": 111508,
+    "blue": 0,
+    "redShare": 1
+   },
+   "previewCropX1": {
+    "red": 0,
+    "blue": 111512,
+    "redShare": 0
+   },
+   "exportCropX0": 1,
+   "exportCropX1": 0
+  },
+  {
+   "3": {
+    "export": {
+     "redPx": 294912,
+     "bluePx": 0,
+     "dominant": "red"
+    },
+    "preview": {
+     "redPx": 73536,
+     "bluePx": 0,
+     "dominant": "red"
+    }
+   },
+   "45": {
+    "export": {
+     "redPx": 0,
+     "bluePx": 294912,
+     "dominant": "blue"
+    },
+    "preview": {
+     "redPx": 0,
+     "bluePx": 73728,
+     "dominant": "blue"
+    }
+   },
+   "75": {
+    "export": {
+     "redPx": 0,
+     "bluePx": 294912,
+     "dominant": "blue"
+    },
+    "preview": {
+     "redPx": 0,
+     "bluePx": 73728,
+     "dominant": "blue"
+    }
+   },
+   "id": "animated WebP: single-frame export of frame 3 is red and of frame 45 is blue (the pictures differ over time)",
+   "ok": true
+  },
+  {
+   "3": {
+    "export": {
+     "redPx": 294912,
+     "bluePx": 0,
+     "dominant": "red"
+    },
+    "preview": {
+     "redPx": 73536,
+     "bluePx": 0,
+     "dominant": "red"
+    }
+   },
+   "45": {
+    "export": {
+     "redPx": 0,
+     "bluePx": 294912,
+     "dominant": "blue"
+    },
+    "preview": {
+     "redPx": 0,
+     "bluePx": 73728,
+     "dominant": "blue"
+    }
+   },
+   "75": {
+    "export": {
+     "redPx": 0,
+     "bluePx": 294912,
+     "dominant": "blue"
+    },
+    "preview": {
+     "redPx": 0,
+     "bluePx": 73728,
+     "dominant": "blue"
+    }
+   },
+   "id": "animated WebP: live Player agrees with the still export at frames 3, 45, 75",
+   "ok": true
+  },
+  {
+   "id": "animated WebP in the MP4: the picture changes over time (red, then blue, then red again after the 2 s loop)",
+   "ok": true,
+   "sequenceEvery0_1s_from_0_1": "RRRRBBBBBBBBBBBBBBBRRRRRBBBBBBBBBBBBBBBRRRRRBBBBB",
+   "firstBlueAt": 0.5,
+   "redAgainAt": 2
+  },
+  {
+   "id": "animated WebP in the MP4: period is the animation length (red returns at 2.0 s and 4.0 s)",
+   "ok": true,
+   "redAgainAt": 2,
+   "at4_0": "BRRR"
+  }
+ ],
+ "info": {
+  "animatedImageFrameSelection": "closest start time (remotion 4.0.540 decode-image.ts getFrame)",
+  "redFrameDurationInAnimationS": 1,
+  "redVisibleUntilS": 0.5,
+  "sequence": "RRRRBBBBBBBBBBBBBBBRRRRRBBBBBBBBBBBBBBBRRRRRBBBBB"
+ }
+}

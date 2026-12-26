@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Download, Loader2, X } from 'lucide-react'
 import { EXPORT_FORMATS, exportFormats, formatFileSuffix } from '../preview/exportFormats'
 import type { PreviewAspectRatio, PreviewInputProps } from '../preview/types'
+import { getExportPrefs, resolveExportOptions } from '../exportPrefs'
 import { C, chipStyle, hintStyle, labelStyle, secondaryButtonStyle } from './tokens'
 
 /**
@@ -38,7 +39,7 @@ export function ExtraFormatsExport({ inputProps, disabled, onRunningChange }: {
       const { downloadWebExportBlob } = await import('../webExport')
       const stamp = Date.now().toString(36)
       const results = await exportFormats({
-        inputProps, aspects: picked, signal: ac.signal,
+        inputProps, aspects: picked, signal: ac.signal, exportOptions: (shapeSettings) => resolveExportOptions(getExportPrefs(), shapeSettings),
         onProgress: (p, aspect, i, total) => { setProgress(p); setLabel(`${aspect} (${i + 1} of ${total})`) },
         onFile: (aspect, r) => downloadWebExportBlob(r.blob, `personalized-${stamp}-${formatFileSuffix(aspect)}.${r.extension}`),
       })
