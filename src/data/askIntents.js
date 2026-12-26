@@ -55,6 +55,7 @@ export const STUDIO_INTENTS = {
   recorder: ['record my webcam and screen together', 'record a talking head video with captions', 'record several cameras at once', 'make a video from recordings with chapters and an end card', 'remotion recorder'],
   outreach: ['send personalized videos to prospects', 'record one video for many contacts', 'say each prospect\'s name in my voice', 'make a video outreach campaign', 'clone my voice for sales videos'],
   'find-my-brand': ['find my brand colours from my website', 'discover my brand style', 'check what my brand looks like without signing in', 'get a quick brand summary', 'see what colours and fonts my site uses', 'try the brand tool for free'],
+  smartreports: ['audit a local business', 'make a report on a business and its competitors', 'check a business\'s reviews and website speed', 'export an audit as PDF or PowerPoint', 'free website audit', 'make a video report of an audit'],
   'website-builder': ['build a website by describing it', 'make a landing page', 'publish my site online', 'make a site for my business', 'make a one-page website', 'describe my business and get a site'],
   render: ['export my finished video', 'download my finished composition', 'render my project to a file', 'turn my project into an mp4', 'finish and save my video', 'get my project out as a video file'],
   academy: ['learn how to use SmartVideo', 'find a course or lesson', 'follow a tutorial step by step', 'see all the Academy courses', 'pick up where I left off in a lesson', 'download a template or worksheet'],

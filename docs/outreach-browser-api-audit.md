@@ -164,7 +164,7 @@ Not built, on purpose: the Holistic Landmarker (the face, hand and pose models a
 
 ## Konva (added for editing the thumbnail on the picture)
 
-- **Missing capability:** dragging, resizing and rotating items directly on the thumbnail preview. The preview is a Canvas picture, not a web page, so Puck (the Video Pages page editor) does not apply.
+- **Missing capability:** dragging, resizing and rotating items directly on the thumbnail preview. The preview is a Canvas picture, not a web page, so editor (the Video Pages page editor) does not apply.
 - **Existing related code:** the thumbnail renderer (`src/lib/outreach/thumbnail.js`), the 30 layouts (`thumbnailLayouts.js`) and the designer (`components/outreach/ThumbnailDesigner.js`). Konva is used for the handles and pointer handling only; the preview and the export are still drawn by the thumbnail's own Canvas code (`thumbnailOverlay.js`), so editing and rendering cannot disagree.
 - **Package:** `konva` 10.14.0 (plain Konva, not `react-konva`, because the designer is vanilla DOM and a React root inside it would add code for no benefit). Licence: MIT (checked in the package's LICENSE file).
 - **Bundle impact:** about 197 KB minified (59 KB gzipped). It is loaded by a dynamic import only when "Edit on the picture" is turned on, so it adds nothing to the studio's first load. It is also listed in `optimizeDeps.include` so the dev server does not reload the page when it is first imported.

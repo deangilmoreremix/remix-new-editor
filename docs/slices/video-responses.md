@@ -10,7 +10,7 @@ A visitor of a live Video Page records (or chooses) a short video reply; the pag
 | `supabase/functions/lead-capture` | Public `pageId` branch: service role, live-window check, `rate_limit_check`. | Copied its pattern (same rate-limit RPC, same CORS style) in a new function; lead-capture is untouched. |
 | "response / reply" in `src/lib/landingPages`, `src/lib/outreach` | Nothing for video replies (only e-mail auto-reply wording). | New. |
 | Recorder (`src/lib/recorder/startRecorder.js`) | Tested `startMediaRecorder`, codec choice, OPFS/memory storage. Its bitrate is fixed at 32 Mbit/s (far over a 50 MB cap). | Reused it. Added one optional `recorderOptions` argument so a caller can lower bitrates; defaults unchanged. |
-| Puck config (`editor/config.jsx`) | Components are entries in `editorConfig.components`. | Added `VideoResponse` as its own component file plus 3 lines in `config.jsx` (import, category, entry). |
+| editor config (`editor/config.jsx`) | Components are entries in `editorConfig.components`. | Added `VideoResponse` as its own component file plus 3 lines in `config.jsx` (import, category, entry). |
 | Interactive-video work (other agent) | Not touched: `VideoPage.jsx` and the player are unchanged. | The component reads `?c=` from the URL itself instead of changing `handlers`. |
 
 ## Files
@@ -18,7 +18,7 @@ A visitor of a live Video Page records (or chooses) a short video reply; the pag
 - `supabase/migrations/20261216120000_page_video_responses.sql` : table `landing_page_video_responses`, RLS, grants.
 - `supabase/functions/video-response/index.ts` and `logic.ts` : the only way in, plus the owner's sign / delete.
 - `src/lib/landingPages/videoResponse.js` : limits, take check, upload, owner helpers.
-- `src/lib/landingPages/editor/videoResponse.jsx` : the Puck component "Video response request" (category "Visitor replies").
+- `src/lib/landingPages/editor/videoResponse.jsx` : the editor component "Video response request" (category "Visitor replies").
 - `src/components/landingPages/videoRepliesPanel.js` : owner list; `leadsPanel.js` mounts it and flags replied leads.
 - `src/lib/landingPages/leadScoring.js` : new rule type `video_reply` ("Sent a video reply").
 - `styles/page-editor.css` : `.pk-vr-*` rules. `src/data/askKb/video-pages.json` : guide lines.
@@ -79,6 +79,6 @@ Not run:
 - Deleting a whole page deletes its reply rows (cascade) but **not the files** (storage cannot be cleaned from SQL safely). Needs a small cleanup job or a delete-page hook; not built.
 - The rate-limit scope names `video-response` and `video-response-client` share the existing `rate_limits` table.
 - No e-mail notification to the owner on a new reply, and no transcript; replies are only in the Leads tab.
-- The Puck editor can only be tested in jsdom here; the component was not clicked through inside the live editor.
+- The page editor can only be tested in jsdom here; the component was not clicked through inside the live editor.
 - Contact matching for scoring uses the personal link id or an e-mail typed by the visitor (unverified).
 - iOS Safari records MP4; very old browsers fall back to the file picker.

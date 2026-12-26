@@ -1251,7 +1251,7 @@
     },
     {
       "id": "PM-TEST-PM-29",
-      "title": "PM-29 Video Outreach and Puck Video Pages",
+      "title": "PM-29 Video Outreach and editor Video Pages",
       "category": "Acceptance test",
       "shared": {
         "status": "not-started"

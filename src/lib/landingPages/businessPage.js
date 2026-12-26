@@ -1,7 +1,7 @@
 /**
  * Business profile -> an editable Video Page.
  *
- * One approved business profile (the Video Outreach research contract, schema "vo-public-profile/1") becomes valid Puck
+ * One approved business profile (the Video Outreach research contract, schema "vo-public-profile/1") becomes valid editor
  * editor data that uses the page editor's EXISTING components (NavBar, Hero, Strip, TextBlock, Grid with FeaturesCard /
  * FaqCard / QuoteCard / ChecklistCard, ContactBand, CtaBar, Footer). The page is original layout and copy: only short
  * facts are carried across, never copied website HTML.

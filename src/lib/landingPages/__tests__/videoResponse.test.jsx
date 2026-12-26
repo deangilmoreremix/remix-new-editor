@@ -28,7 +28,7 @@ afterEach(() => { cleanup(); vi.useRealTimers(); delete globalThis.MediaRecorder
 
 const adv = (ms) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
 
-describe('Puck registration', () => {
+describe('editor registration', () => {
   it('is a separate component in its own category with prompt, max seconds and consent text', () => {
     expect(editorConfig.components.VideoResponse.label).toBe('Video response request');
     expect(Object.keys(editorConfig.components.VideoResponse.fields)).toEqual(expect.arrayContaining(['prompt', 'maxSeconds', 'consentText']));

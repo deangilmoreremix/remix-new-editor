@@ -1,4 +1,4 @@
-// Puck component "Video response request": the page asks the visitor for a short video reply.
+// editor component "Video response request": the page asks the visitor for a short video reply.
 // Public side: the visitor presses "Record a video reply" (only then is the camera asked for), sees a live preview,
 // presses "Start recording", reviews the take, can record again, ticks the consent box and sends it.
 // Cameras that are blocked or missing, and browsers without MediaRecorder, get a clear message and a file picker.

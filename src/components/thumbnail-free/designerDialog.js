@@ -2,7 +2,7 @@
 //
 // ONE way for any studio to open the app's existing free Thumbnail Designer: a full-screen dialog that mounts the same
 // designer (30 layouts, personalization, video frames, GIF) and hands back a saved picture. Used by the Video Pages
-// (Puck) editor and any studio that wants a cover / poster. It does not make a second designer, call an AI model or
+// (page editor) editor and any studio that wants a cover / poster. It does not make a second designer, call an AI model or
 // start a server: the picture is drawn in the browser and saved with the app's own media upload.
 //
 //   const r = await openThumbnailDesigner({ source: 'video-pages', videoUrl, headline, personalization, initialProject });
