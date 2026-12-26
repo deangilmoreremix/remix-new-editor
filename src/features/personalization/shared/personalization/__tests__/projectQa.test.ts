@@ -20,6 +20,15 @@ describe('runProjectQa', () => {
     // a hidden layer does not reach the video
     expect(by(runProjectQa(base({ layers: [layer({ id: 'h', kind: 'headline', text: '{{x}}', visible: false })] })), 'tokens')?.status).toBe('pass')
   })
+  it('warns when a detail the line says has changed, with a button that updates the line; passes when nothing changed', () => {
+    const t = track('v', { speech: speech('Hi Sarah, welcome to Acme Dental', { values: { business: 'Acme Dental' } }) })
+    const stale = by(runProjectQa(base({ tracks: [t], expectedSpoken: { business: 'Bright Smile' } })), 'stale-v')!
+    expect(stale.status).toBe('warn')
+    expect(stale.detail).toContain('“Acme Dental” is now “Bright Smile”')
+    expect(stale.action).toMatchObject({ op: 'speakAgain', label: 'Update the spoken line', target: 'v' })
+    expect(by(runProjectQa(base({ tracks: [t], expectedSpoken: { business: 'Acme Dental' } })), 'stale-v')?.status).toBe('pass')
+    expect(by(runProjectQa(base({ tracks: [track('w', { speech: speech() })], expectedSpoken: { business: 'Bright Smile' } })), 'stale-w')).toBeUndefined()
+  })
   it('compares the recipient and business with the resolved text; never claims a name that is absent', () => {
     const layers = [layer({ id: 'b', kind: 'businessName', text: 'Acme Dental' })]
     const ok = runProjectQa(base({ layers, recipient: { business: 'acme  dental', name: 'Sarah' } }))

@@ -73,6 +73,8 @@ export interface SpeechTrackInfo {
   words: Array<{ word: string; startSec: number; endSec: number; /** 0..1 how sure the aligner was of this word (forced timing). */ confidence?: number; /** The person moved this word's time by hand. */ edited?: boolean }>
   /** How many words were adjusted by hand (the source label is unchanged). */
   edited?: number
+  /** The personal details this line says (name, business, price, web address, offer, call to action) as they were when it was made. A later change to one makes the line out of date. */
+  values?: { name?: string; business?: string; price?: string; url?: string; cta?: string; offer?: string; product?: string; service?: string }
   /** Speech was fitted to its slot: playback rate it was generated at, scene seconds added. */
   fit?: { rate: number; extendSec: number; note?: string }
 }

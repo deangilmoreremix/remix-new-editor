@@ -8,13 +8,11 @@
   },
   "hosts": [
     "127.0.0.1:3223",
-    "127.0.0.1:44853",
-    "cdn.jsdelivr.net",
+    "127.0.0.1:43467",
     "cdn.muapi.ai",
     "fonts.googleapis.com",
     "fonts.gstatic.com",
-    "huggingface.co",
-    "us.aws.cdn.hf.co"
+    "huggingface.co"
   ],
   "paid": []
 }

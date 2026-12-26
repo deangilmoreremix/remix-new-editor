@@ -6,6 +6,8 @@ import type { QaCheck } from '../localAI/qa/speechQa'
 import type { AssetProbe } from '../localAI/qa/projectQa'
 import { DEFAULT_CAPTION_STYLE } from '../preview/captions'
 import { useSpokenLine } from './useSpokenLine'
+import { refreshScript } from '../localAI/speech/refreshScript'
+import { useExpectedSpoken } from './useProjectQa'
 // @ts-ignore -- untyped JS module
 import { buildTtsTiming, transcribeAudioUrl } from '../../../../../lib/editor/agent/speechTiming.js'
 
@@ -26,6 +28,9 @@ export function openQaTarget(target: string): boolean {
 export function useQaActions(deps: { probes: Readonly<Record<string, AssetProbe>>; refreshTiming?: () => void; renderAgain?: () => void; setHeard?: (trackId: string, text: string) => void }) {
   const { previewSettings, updatePreviewComposition, updatePreviewLayer, removeAudioTrack } = useDemoPersonalize()
   const { openSpeech } = useSpokenLine()
+  const expectedNow = useExpectedSpoken()
+  const expectedRef = useRef(expectedNow)
+  expectedRef.current = expectedNow
   const live = useRef(previewSettings)
   live.current = previewSettings
 
@@ -85,7 +90,13 @@ export function useQaActions(deps: { probes: Readonly<Record<string, AssetProbe>
         plan.patches.forEach((p) => updatePreviewLayer(p.layerId, { startFrame: p.startFrame, animationDelay: p.animationDelay }))
         return `${plan.patches.length} on-screen item${plan.patches.length === 1 ? '' : 's'} now appear when spoken.`
       }
-      case 'speakAgain': { const t = trackOf(a.target); openSpeech(t?.speech?.script); return 'Opened Smart Speech.' }
+      case 'speakAgain': {
+        const t = trackOf(a.target)
+        // only the sentences that say a changed detail are rewritten; the rest of the line is the one that was spoken before
+        const r = t?.speech ? refreshScript(t.speech.script, t.speech.values, expectedRef.current) : null
+        openSpeech(r?.changes.length ? r.script : t?.speech?.script)
+        return r?.changes.length ? `Opened Smart Speech with ${r.changedSentences.length} sentence${r.changedSentences.length === 1 ? '' : 's'} updated (${r.changes.map((c) => `${c.from} → ${c.to}`).join(', ')}). Press Preview, then Add.` : 'Opened Smart Speech.'
+      }
       case 'listenCheck': {
         const t = trackOf(a.target)
         if (!t?.speech || !deps.setHeard) return ''

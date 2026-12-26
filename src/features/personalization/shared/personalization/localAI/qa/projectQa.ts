@@ -10,6 +10,7 @@ import { findUnresolvedTokens } from '../../intelligence/textIntel'
 import { detectScript, isRtl, languageName } from '../../captions/scripts'
 import { checkTranslation, pairNote } from '../translation/quality'
 import { planVisualSync } from '../speech/applySpeech'
+import { refreshScript } from '../speech/refreshScript'
 import { runSpeechQa, type QaAction, type QaCheck } from './speechQa'
 import type { PaidReport } from './paidHosts'
 import { heardChecks, expectedInScript, type ExpectedSpoken } from './transcriptDiff'
@@ -177,6 +178,16 @@ export function runProjectQa(i: ProjectQaInput): QaCheck[] {
   for (const t of voiced) {
     const sp = t.speech!
     const heard = i.heard?.[t.id]
+    // a detail the line says has changed since the line was made: the line is out of date until it is spoken again
+    const refreshed = refreshScript(sp.script, sp.values, i.expectedSpoken)
+    if (refreshed.changes.length) {
+      add({ id: `stale-${t.id}`, label: `${nameOf(t)}: says the current details`, status: 'warn',
+        detail: `Changed since this line was made: ${refreshed.changes.map((c) => `“${c.from}” is now “${c.to}”`).join('; ')}. The voice still says the old ${refreshed.changes.length === 1 ? 'one' : 'ones'}.`,
+        fix: 'Open Smart Speech with the line updated, then press Preview and Add.',
+        action: act({ kind: 'regenerate', op: 'speakAgain', label: 'Update the spoken line', target: t.id }) })
+    } else if (sp.values && Object.keys(sp.values).length) {
+      add({ id: `stale-${t.id}`, label: `${nameOf(t)}: says the current details`, status: 'pass', detail: 'The name, business, price, address, offer and call to action in this line match the project.' })
+    }
     const per = runSpeechQa({
       script: sp.script, timing: sp, startSec: t.start, sceneSec: videoSec, captions: cues.length ? cues : undefined, videoSec,
     }).filter((c) => !['tokens', 'silent', 'clip', 'overlap', 'captionBounds'].includes(c.id) && !c.id.startsWith('say-'))

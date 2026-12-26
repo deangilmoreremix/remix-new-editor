@@ -12,6 +12,8 @@ import { factsFromProfile } from '../scraplingFacts'
 import { buildPreviewInput } from './buildPreviewInput'
 import { openSpokenPanel, personalizeWordsAvailable, requestWordEditor, spokenPanelAvailable } from './spokenWordsBridge'
 import { readSpeechSelection } from './speechSelection'
+import { useExpectedSpoken } from './useProjectQa'
+import { expectedInScript } from '../localAI/qa/transcriptDiff'
 // The same Smart Speech window the Timeline Editor uses (plain-DOM modal, styled by timeline-addons.css).
 // @ts-ignore -- untyped JS modules
 import { openSmartSpeechModal } from '../../../../../lib/editor/agent/smartSpeechModal.js'
@@ -42,6 +44,9 @@ export function useSpokenLine() {
   const { clientForm = {}, discoveredProfile = null, discoveredAssets = [], addAudioTrack, previewSettings, previewVideo, updatePreviewComposition, updatePreviewLayer } = demo
   const demoRef = useRef(demo)
   demoRef.current = demo
+  const expectedNow = useExpectedSpoken()
+  const expectedRef = useRef(expectedNow)
+  expectedRef.current = expectedNow
   const [status, setStatus] = useState<string | null>(null)
   const profile = useMemo(() => profileFromClient(clientForm as never, discoveredVariables(discoveredProfile, clientForm as never)), [clientForm, discoveredProfile])
   const businessName = String((clientForm as { businessName?: string }).businessName ?? '').trim()
@@ -172,7 +177,7 @@ export function useSpokenLine() {
           const startSec = Number.isFinite(at) ? Math.max(0, at as number) : tts?.variants ? 0 : Math.max(0, roomTarget?.startSec ?? (existing.filter((t) => t.kind === 'voiceover' && t.length !== undefined).reduce((end, t) => Math.max(end, t.start + (t.length ?? 0)), 0)))
           const timing = tts?.variants?.[CURRENT_BUSINESS_ID] ? undefined : tts?.timing // a per-business variant was spoken from other words than the fallback line
           const speech: SpeechTrackInfo | undefined = timing && timing.words?.length
-            ? { language: tts.language || 'en', script: String(tts.fallback || tts.text || ''), source: timing.source, verified: !!timing.verified, confidence: timing.confidence, words: timing.words, ...(fit ? { fit: { rate: fit.rate, extendSec: fit.extendSec } } : {}) }
+            ? { language: tts.language || 'en', script: String(tts.fallback || tts.text || ''), source: timing.source, verified: !!timing.verified, confidence: timing.confidence, words: timing.words, values: expectedInScript(String(tts.fallback || tts.text || ''), expectedRef.current), ...(fit ? { fit: { rate: fit.rate, extendSec: fit.extendSec } } : {}) }
             : undefined
           // the file name becomes a storage object name and shows in network logs, so it never carries the script; the track keeps its readable name
           await addAudioTrack(new File([blob], `Speech.${/wav/.test(blob.type) ? 'wav' : /ogg/.test(blob.type) ? 'ogg' : 'mp3'}`, { type: blob.type || 'audio/mpeg' }), 'voiceover', {

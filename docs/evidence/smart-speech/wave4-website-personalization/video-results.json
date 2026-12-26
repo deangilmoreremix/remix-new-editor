@@ -1,0 +1,10 @@
+{
+  "siteVideos": [
+    "https://127.0.0.1:36407/acme/tour.mp4"
+  ],
+  "videoRequests": [
+    "https://127.0.0.1:36407/acme/tour.mp4"
+  ],
+  "playing": "ANALYZE VIDEO ANALYZE VIDEO Finds the scenes, their lengths and pictures, and (if you choose) the text on screen and what is said, on this device. The video is not uploaded. It is analysed once and remembered in this browser, so every other recipient or language reuses it. Scenes, lengths and pictures (free, no download) Read the text on screen (downloads about 7 MB once) Transcribe what is said and find speech and silence (downloads about 40 MB once) Describe each scene No (default) Simple labels with CLIP (about 90 MB once) Short captions with Florence-2 (about 240 MB once) ANALYSIS IS UP TO DATE ANALYZE AGAIN FORGET THIS ANALYSIS DOWNLOAD ANALYSIS (JSON) 320×180, 1.0s · 1 scene · no sound · 2 frames read on the main thread (this browser has no WebCodecs) Made from: shot-detection. On-screen text was not read. Speech was not transcribed. Scene 1 · 0:00.0–0:01.0 · 1.0s · unknown · silent Cut confidence: High (100%) Narration: Too short for a spoken line; it would run over the next scene. Scene is too short for a line. 0 words; about 2 fit this scene. SEND TO SMART SPEECH SPLIT AT THIS SECOND MERGE WITH PREVIOUS SAVE DESCRIPTION FOLLOW THE SUBJECT Tracks the main person or object through the video on this device (boxes only, nobody is identified), then lets the crop and your overlays follow it",
+  "paid": []
+}

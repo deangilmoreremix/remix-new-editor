@@ -7,6 +7,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { C, badgeStyle } from './tokens'
 import { FoundEmpty, FoundGroup, FoundRow } from './FoundRows'
+import { isWebsiteVideoUrl, websiteVideoName } from '../websiteVideo'
 import { displayHost } from '../displayUrl'
 import { applicableInfo, type InfoChoice } from '../businessOverview'
 import { describeProfileHours, fontLook, isExpired, type ApplicableFact, type BeamBusinessProfile } from '../beamProfileContent'
@@ -31,6 +32,8 @@ interface Props {
   onApplyClient?: (patch: Record<string, string>) => void
   /** Puts the colors found on the website straight on the video (primary first, then accent). */
   onApplyColors?: (colors: { primary?: string; accent?: string }) => void
+  /** Makes a video the website publishes the video of this project. Only called when the person presses its button. */
+  onUseVideo?: (url: string) => Promise<void>
   /** Lets the footer say plainly what was not published on the pages we read. */
   assets?: readonly DiscoveredAsset[]
   /** When this business was saved before, and what changed since. */
@@ -54,9 +57,10 @@ function download(name: string, mime: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-export function FoundContentTabs({ profile, photos, photoCount, onApply, client, onApplyClient, onApplyColors, assets, saved, discovering, photosTabAlways, initialTab }: Props) {
+export function FoundContentTabs({ profile, photos, photoCount, onApply, client, onApplyClient, onApplyColors, onUseVideo, assets, saved, discovering, photosTabAlways, initialTab }: Props) {
   const [picked, setPicked] = usePlanSelection()
   const [used, setUsed] = useState<Set<string>>(new Set())
+  const [videoState, setVideoState] = useState<Record<string, 'loading' | 'done' | string>>({})
   const [showExpired, setShowExpired] = useState(false)
   const facts = Boolean(profile && onApply)
 
@@ -67,13 +71,14 @@ export function FoundContentTabs({ profile, photos, photoCount, onApply, client,
   const brand = profile?.brand ?? null
   const palette = [brand?.primary_color, brand?.accent_color, ...(brand?.palette ?? [])].filter(isHex)
   const colorsUnique = palette.filter((c, i) => palette.findIndex((x) => x.toLowerCase() === c.toLowerCase()) === i)
+  const siteVideos = onUseVideo ? (profile?.videos ?? []).filter(isWebsiteVideoUrl).filter((u, i, all) => all.indexOf(u) === i).slice(0, 6) : []
 
   const counts: Record<FoundTabId, number> = {
     photos: photoCount,
     offers: facts && profile
       ? (profile.products ?? []).length + (profile.services ?? []).length + (profile.offers ?? []).length + (profile.selling_points ?? []).length + (profile.ctas ?? []).length
       : 0,
-    brand: facts ? colorsUnique.length + [brand?.heading_font, brand?.body_font, brand?.headline, brand?.slogan, brand?.messaging, brand?.tone_of_voice].filter(Boolean).length : 0,
+    brand: facts ? colorsUnique.length + [brand?.heading_font, brand?.body_font, brand?.headline, brand?.slogan, brand?.messaging, brand?.tone_of_voice].filter(Boolean).length + siteVideos.length : 0,
     contact: facts && profile ? info.length + (profile.locations ?? []).length + hours.length + (profile.about_text ? 1 : 0) : 0,
     reviews: facts && profile ? (profile.testimonials ?? []).length + (profile.faqs ?? []).length + (profile.events ?? []).length + (profile.rating_summary ? 1 : 0) : 0,
   }
@@ -198,6 +203,28 @@ export function FoundContentTabs({ profile, photos, photoCount, onApply, client,
                     </button>
                   )}
                 </li>
+              </FoundGroup>
+            )}
+            {siteVideos.length > 0 && (
+              <FoundGroup title="Videos on the website">
+                {siteVideos.map((u) => {
+                  const st = videoState[u]
+                  return (
+                    <FoundRow key={u} value={websiteVideoName(u)} sourceUrl={u}
+                      note={st === 'loading' ? 'Downloading in this browser…' : st && st !== 'done' ? st : 'Nothing is downloaded until you press the button.'}
+                      actions={[{
+                        label: 'Use as my video', doneLabel: 'In use', done: st === 'done', ariaLabel: `Use video: ${websiteVideoName(u)}`, testId: 'use-site-video',
+                        onClick: () => {
+                          if (st === 'loading') return
+                          setVideoState((p) => ({ ...p, [u]: 'loading' }))
+                          void onUseVideo!(u).then(
+                            () => setVideoState((p) => ({ ...p, [u]: 'done' })),
+                            (e) => setVideoState((p) => ({ ...p, [u]: e instanceof Error ? e.message : 'The video could not be added.' })),
+                          )
+                        },
+                      }]} />
+                  )
+                })}
               </FoundGroup>
             )}
             {(brand.heading_font || brand.body_font) && (

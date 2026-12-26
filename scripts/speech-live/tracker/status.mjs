@@ -951,3 +951,12 @@ set('LANG', "Hebrew", BL, { src: 'speechRegistry.js voice catalogue', ev: 'docs/
   set('SCR', 'Descriptions', IV, { src: 'guided/FoundContentTabs.tsx (Use as description), beamProfileContent.ts', ui, tests: T, ev: `${E}/results.json (the About text arrived exactly as written in the Tagline field after one click)` });
   set('SCR', 'Headlines', IV, { src: 'beamProfileContent.ts (headline fact), guided/FoundContentTabs.tsx (Use on the headline row)', ui, tests: `${T}, __tests__/beamProfileContent.test.ts`, ev: `${E}/results.json (\"Gentle dental care for the whole family\" arrived exactly as written in the Headline field after one click)`, rem: 'New in this task: the headline row had no action before; only the slogan could be used.' });
 }
+
+// Task 06 (finish): website videos used as the project video, and out-of-date spoken lines.
+{
+  const E = 'docs/evidence/smart-speech/wave4-website-personalization';
+  const T = 'tests/e2e/wave4-website-personalization.spec.js';
+  const ui = 'Personalization Modal > Find your business > What we found > Brand > Videos on the website';
+  set('SCR', 'Videos', IV, { src: 'guided/FoundContentTabs.tsx (Videos on the website, Use as my video), guided/StepFindBusiness.tsx, websiteVideo.ts', ui, tests: `${T}, __tests__/websiteVideo.test.ts`, ev: `${E}/video-results.json, ${E}/analyzer-panel.txt (nothing was downloaded until the button was pressed; after it the app's own analyzer read the website file: 320x180, 1.0 s, 1 scene)`, rem: 'The website must allow other pages to download the file (CORS); when it does not, the person is told and asked to upload the file instead. Footage is not yet placed into scenes automatically.' });
+  set('VAR', 'Automatic regeneration of changed segments', CN, { src: 'localAI/speech/refreshScript.ts, localAI/qa/projectQa.ts (stale-<track> check), guided/qaActions.ts (speakAgain), guided/useSpokenLine.ts (SpeechTrackInfo.values)', ui: 'Project quality check > Update the spoken line > Smart Speech', tests: '__tests__/refreshScript.test.ts, __tests__/projectQa.test.ts', ev: 'Unit tests only: a changed business name, price, address, offer or call to action is detected, only the sentences that say it are rewritten, and Smart Speech opens with the updated line.', rem: 'Not checked in a real browser, and the new line still needs Preview and Add. It does not regenerate audio without the person pressing them.' });
+}
