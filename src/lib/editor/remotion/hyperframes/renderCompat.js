@@ -1,3 +1,4 @@
+import { applyRenderCompatFinal14 } from './renderCompatFinal14.js';
 /**
  * Render compat for the things Remotion's web renderer does not paint like a browser (they are only applied while rendering the video):
  * radial-gradient and SVG masks (below) and `repeating-linear-gradient` backgrounds (`applyGradientCompat`).
@@ -478,7 +479,7 @@ export function applyPaintOrderCompat(root) {
 
 /** Everything the web renderer needs re-expressed before a frame is drawn (rendering only): stripes, paint order, masks. */
 export function applyRenderCompat(root, hooks = {}, doc = typeof document !== 'undefined' ? document : null) {
-  return applyClipPathUrlCompat(root, doc) + applyTabularNumsCompat(root, doc) + applyBackgroundCompat(root, hooks, doc) + applyGradientCompat(root, hooks, doc) + applyPaintOrderCompat(root) + applyMaskCompat(root, hooks, doc) + applyPremultipliedGradients(root) + applySvgDefsCompat(root, doc) + applySvgBoxCompat(root) + applySvgStyleCompat(root) + applyBoxShadowSpreadCompat(root, doc, hooks) + applySwarmCompat(root, doc, hooks) + applyForeignObjectCompat(root, doc) + applyZeroClipCompat(root) + applyBehindBackgroundCompat(root) + applyTextShadowCompat(root, doc) + applyUrlBackgroundCompat(root, hooks, doc) + applyUrlLayerBackgroundCompat(root, hooks, doc) + applyPerspectiveCompat(root) + applySvgFontCompat(root, doc) + applyTextShadowAlphaCompat(root);
+  return applyClipPathUrlCompat(root, doc) + applyTabularNumsCompat(root, doc) + applyBackgroundCompat(root, hooks, doc) + applyGradientCompat(root, hooks, doc) + applyPaintOrderCompat(root) + applyMaskCompat(root, hooks, doc) + applyPremultipliedGradients(root) + applySvgDefsCompat(root, doc) + applySvgBoxCompat(root) + applySvgStyleCompat(root) + applyBoxShadowSpreadCompat(root, doc, hooks) + applySwarmCompat(root, doc, hooks) + applyForeignObjectCompat(root, doc) + applyZeroClipCompat(root) + applyBehindBackgroundCompat(root) + applyTextShadowCompat(root, doc) + applyUrlBackgroundCompat(root, hooks, doc) + applyUrlLayerBackgroundCompat(root, hooks, doc) + applyPerspectiveCompat(root) + applySvgFontCompat(root, doc) + applyTextShadowAlphaCompat(root) + applyRenderCompatFinal14(root, doc);
 }
 
 // ---- stacked / radial / linear gradient backgrounds -----------------------------------------------------------------------------------
