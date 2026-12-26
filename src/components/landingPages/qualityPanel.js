@@ -163,6 +163,9 @@ export function qualityPanel({ getPage, render = (page) => auditRenderedPage(pag
   // ---- picture optimiser
   optBox.append(el('p', 'font-bold text-white', 'Make a picture smaller'), el('p', 'text-secondary', 'Pick a picture from your computer. Nothing changes on the page: download the smaller copy and upload it yourself.'));
   const file = el('input'); file.type = 'file'; file.accept = 'image/*'; file.setAttribute('aria-label', 'Optimise image'); file.dataset.optimiseInput = '';
+  // The chooser is not part of the page until it is opened (a hidden file box in the window would be mistaken for the CSV box of the Contacts tab).
+  const choose = el('button', BTN, 'Choose a picture'); choose.type = 'button'; choose.dataset.optimiseChoose = '';
+  choose.addEventListener('click', () => file.click());
   const optOut = el('div', 'text-white/80'); optOut.dataset.optimiseResult = '';
   let optUrl = '';
   file.addEventListener('change', async () => {
@@ -183,7 +186,7 @@ export function qualityPanel({ getPage, render = (page) => auditRenderedPage(pag
     } catch { optOut.textContent = `${f.name}: could not be read.`; }
     file.value = '';
   });
-  optBox.append(file, optOut);
+  optBox.append(choose, optOut);
 
   // ---- speed
   speedBox.append(el('p', 'font-bold text-white', 'Speed measured in this browser'));
@@ -268,5 +271,6 @@ export function qualityPanel({ getPage, render = (page) => auditRenderedPage(pag
   again.addEventListener('click', () => { void run(); });
   box.addEventListener('toggle', () => { if (box.open && !status.textContent) void run(); else if (!box.open) { watcher?.stop?.(); watcher = null; } });
   box.run = run;
+  box.optimiseInput = file;   // the picture chooser, kept out of the page until opened (tests drive it directly)
   return box;
 }

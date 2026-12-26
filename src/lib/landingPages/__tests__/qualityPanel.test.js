@@ -69,7 +69,8 @@ describe('panel', () => {
   it('offers a smaller copy of a picture as a download and says plainly when it kept the original', async () => {
     let call = 0;
     const node = make({ optimise: async () => (++call === 1 ? { changed: true, blob: new Blob([new Uint8Array(1000)]), type: 'image/webp', width: 800, height: 600 } : { changed: false, reason: 'not-smaller' }) });
-    const input = node.querySelector('[data-optimise-input]');
+    expect(node.querySelector('input[type=file]')).toBeNull();   // no file box in the window until the button opens it
+    const input = node.optimiseInput;
     const file = new File([new Uint8Array(5000)], 'cake.png', { type: 'image/png' });
     Object.defineProperty(input, 'files', { value: [file], configurable: true });
     input.dispatchEvent(new Event('change')); await tick();
