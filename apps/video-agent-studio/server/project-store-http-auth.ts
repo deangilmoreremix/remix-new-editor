@@ -123,13 +123,12 @@ export function hostedShellNavigationAuthorized(req: IncomingMessage): boolean {
   const dest = header(req, 'sec-fetch-dest');
   if (dest !== 'iframe' && dest !== 'frame' && dest !== 'document') return false;
   if (req.headers.origin !== undefined) return false;
-  let pathname: string;
-  try {
-    pathname = new URL(req.url ?? '/', 'http://localhost').pathname;
-  } catch {
-    return false;
-  }
-  return pathname === '/' || pathname === '/index.html';
+  // Compare the raw request target, not a parsed URL: `new URL('//index.html', base)` reads the second slash as a host
+  // and would report "/" for spellings such as "//index.html" or "/\\index.html".
+  const target = req.url ?? '/';
+  const queryAt = target.indexOf('?');
+  const path = queryAt === -1 ? target : target.slice(0, queryAt);
+  return path === '/' || path === '/index.html';
 }
 
 /** Read-only access: loopback requests from same-origin pages (or direct

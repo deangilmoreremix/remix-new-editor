@@ -137,6 +137,11 @@ try {
   assert.equal(hostedShellNavigationAuthorized(nav()), true, 'the hosted iframe navigation to / is allowed');
   assert.equal(hostedShellNavigationAuthorized(nav({ url: '/index.html', dest: 'document' })), true, 'index.html as a document');
   assert.equal(hostedShellNavigationAuthorized(nav({ method: 'HEAD' })), true, 'HEAD of the shell');
+  assert.equal(hostedShellNavigationAuthorized(nav({ url: '/index.html?x=1' })), true, 'a query string on the shell is fine');
+  assert.equal(hostedShellNavigationAuthorized(nav({ url: '//index.html' })), false, '//index.html is not the shell');
+  assert.equal(hostedShellNavigationAuthorized(nav({ url: '/\\index.html' })), false, 'a backslash spelling is not the shell');
+  assert.equal(hostedShellNavigationAuthorized(nav({ url: '//' })), false, '// is not the shell');
+  assert.equal(hostedShellNavigationAuthorized(nav({ url: '/./index.html' })), false, 'dot segments are not the shell');
   assert.equal(hostedShellNavigationAuthorized(nav({ url: '/api/projects' })), false, 'API paths are not navigations to allow');
   assert.equal(hostedShellNavigationAuthorized(nav({ url: '/media?path=/etc/passwd' })), false, 'media reads stay blocked');
   assert.equal(hostedShellNavigationAuthorized(nav({ method: 'POST' })), false, 'writes are never allowed this way');
