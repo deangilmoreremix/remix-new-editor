@@ -14,7 +14,8 @@ You want a short story video, but you do not want to write a storyboard and gene
 
 - Idea to Video writes the story and scenes for you. Script to Video starts from your own scene script.
 - The visual style (Cinematic, Realistic, Anime, Fantasy or Documentary) sets the look of the characters, frames and clips.
-- The video shape is 16:9, 9:16 or 1:1. Under Advanced, clips are 5 or 10 seconds and the video model is Seedance 2 (falls back to Kling 2.1 Master if it fails) or Kling 2.1 Master only.
+- The video shape is 16:9, 9:16 or 1:1. Under Advanced, you can change the clip length. The video model is LTX 2 19B at 720p unless you pick another; there is no fallback to another model.
+- A drama is at most 6 shots (6 video clips) with at most 3 character portraits.
 - Generation runs on your own MuAPI key and uses its paid credits. No cost estimate is shown.
 - You can run one drama at a time. There is no voiceover, captions or editing of the script or shots.
 - Videos are removed soon after you leave, so download yours as soon as it is ready.
@@ -37,10 +38,10 @@ Choose a visual style, then 16:9 for widescreen, 9:16 for phones or 1:1 for squa
 
 ### Step 3: Set the advanced options
 
-Open Advanced to choose 5s or 10s clips and the video model, and to add extra requirements such as mood, pacing or colours. Longer clips are likely to cost more credits.
+Choose the video model in the model picker. Open Advanced to choose the clip length and to add extra requirements such as mood, pacing or colours. Longer clips are likely to cost more credits.
 
-* *Example:* 5s clips, Seedance 2
-* *You should see:* Your clip length and model are shown in the panel.
+* *Example:* 5s clips, LTX 2 19B
+* *You should see:* Your clip length and model are shown.
 
 ### Step 4: Generate and follow the progress
 
@@ -81,10 +82,11 @@ Turns a story idea, or your own scene script, into a short drama: it writes the 
 
 ## Key features
 
-- Idea to Video: writes the story and 2-4 scenes for you
+- Idea to Video: writes a short story of up to 3 scenes for you
 - Script to Video: starts from your own scene script
 - Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary
 - Optional extra requirements for the story
+- Model picker with every image-to-video model that can animate a single frame
 - Live progress for each stage
 - Watch and download the finished video
 
@@ -95,9 +97,9 @@ Turns a story idea, or your own scene script, into a short drama: it writes the 
 
 ## Every feature, one by one
 
-### Idea to Video: writes the story and 2-4 scenes for you
+### Idea to Video: writes a short story of up to 3 scenes for you
 
-Idea to Video: writes the story and 2-4 scenes for you
+Idea to Video: writes a short story of up to 3 scenes for you
 
 **Why use it:** Part of the drama workflow.
 
@@ -148,7 +150,7 @@ Watch and download the finished video
 1. Open AI Micro Drama from the side menu, or go to #/microdrama.
 2. Choose Idea to Video or Script to Video.
 3. Type your story idea, or paste your scene script.
-4. Pick a visual style and add any extra requirements.
+4. Pick a visual style and, if you want, another video model. Open Advanced for clip length and extra requirements.
 5. Click Generate. This uses paid credits on your MuAPI key and can take many minutes.
 6. Watch the progress, then play and download the finished video. Download it soon: the server does not keep it for long.
 
@@ -181,7 +183,8 @@ A short story video for social media.
 
 ## Limits to know about
 
-- **Clips are 5 or 10 seconds; shape is 16:9, 9:16 or 1:1**: Clips are 5 or 10 seconds; shape is 16:9, 9:16 or 1:1 Workaround: Plan around it.
+- **A drama is at most 6 shots (6 video clips) and draws at most 3 character portraits**: Long stories are condensed. Workaround: Keep the idea to one clear conflict.
+- **Clip lengths and shapes (16:9, 9:16, 1:1) depend on the chosen video model**: Clip lengths and shapes (16:9, 9:16, 1:1) depend on the chosen video model Workaround: Plan around it.
 - **No voiceover, captions or editing of the script or shots**: No voiceover, captions or editing of the script or shots Workaround: Plan around it.
 - **One drama at a time per user**: One drama at a time per user Workaround: Plan around it.
 - **Finished videos are kept on the server for a short time only**: Finished videos are kept on the server for a short time only Workaround: Plan around it.

@@ -855,7 +855,7 @@ Turns a story idea, or your own scene script, into a short drama: it writes the 
 
 | Feature | What it does |
 |---|---|
-| Idea to Video: writes the story and 2-4 scenes for you | Idea to Video: writes the story and 2-4 scenes for you |
+| Idea to Video: writes a short story of up to 3 scenes for you | Idea to Video: writes a short story of up to 3 scenes for you |
 | Script to Video: starts from your own scene script | Script to Video: starts from your own scene script |
 | Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary | Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary |
 | Optional extra requirements for the story | Optional extra requirements for the story |

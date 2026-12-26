@@ -35,8 +35,17 @@ describe('AI Micro Drama', () => {
     for (const c of controls) expect(findHelp(c)?.entry.summary, c.id || c.textContent).toBeTruthy();
   });
 
+  it('starts on the cheap model and says a drama is at most 6 shots', () => {
+    expect(findHelp(button('Generate')).entry.summary).toContain('6 shots');
+    expect(studio.textContent).toContain('up to 6 shots');
+    call.mockResolvedValueOnce({ job_id: 'a'.repeat(32) });
+    type('a story');
+    button('Generate').click();
+    expect(call.mock.calls[0][0].body).toMatchObject({ video_model: 'ltx-2-19b-image-to-video', clip_seconds: 5, aspect_ratio: '16:9' });
+  });
+
   it('offers only image-to-video models in the shared picker, and follows what the chosen one supports', async () => {
-    expect($('#md-model-btn').textContent).toContain('Seedance 2 VIP');
+    expect($('#md-model-btn').textContent).toMatch(/ltx 2 19b/i);
     expect($('#md-ratio-btn').textContent).toContain('16:9');
     expect($('#md-length-btn').textContent).toBe('5s clips');
     openModels();

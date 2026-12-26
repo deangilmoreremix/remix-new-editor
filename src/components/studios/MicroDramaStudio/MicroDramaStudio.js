@@ -68,7 +68,7 @@ export function MicroDramaStudio() {
   const brokenUrls = new Set(); // links the player could not load; a fresh link is a new entry
 
   const hero = el('div', 'flex flex-col items-center mb-2 md:mb-4 animate-fade-in-up w-full');
-  hero.appendChild(createStudioHeader('microdrama', 'AI Micro Drama', 'Turn one story idea into a short drama'));
+  hero.appendChild(createStudioHeader('microdrama', 'AI Micro Drama', 'Turn one story idea into a short drama of up to 6 shots'));
 
   const promptWrapper = el('div', 'w-full relative z-40 animate-fade-in-up');
   const bar = el('div', 'w-full bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] md:rounded-[2.5rem] p-3 md:p-5 flex flex-col gap-3 md:gap-5 shadow-3xl');
@@ -192,7 +192,7 @@ export function MicroDramaStudio() {
 
   const generate = el('button', GENERATE_BTN);
   generate.type = 'button';
-  generate.dataset.helpText = 'Starts the whole drama. It uses credits from your MuAPI key; no cost estimate is shown.';
+  generate.dataset.helpText = 'Starts the whole drama, up to 6 shots. It uses credits from your MuAPI key; no cost estimate is shown.';
   const controls = el('div', 'flex items-center gap-1.5 md:gap-2.5 relative overflow-x-auto no-scrollbar pb-1 md:pb-0');
   const ratioBtn = picker('ratio', 'md-ratio-btn', 'Video shape', ratioOptions);
   controls.append(picker('mode', 'md-mode-btn', 'Mode', MODES), picker('style', 'md-style-btn', 'Visual style', STYLES), modelBtn, ratioBtn, ideasBtn, advancedBtn);

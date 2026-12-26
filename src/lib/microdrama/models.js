@@ -2,7 +2,7 @@
 // frame from a text prompt, so only image-to-video models that need nothing more qualify.
 // The gateway's allowlist is generated from this same rule: node apps/microdrama/gateway/gen_models.mjs
 // (copy of OpenHiggsBolt packages/studio/src/microdramaModels.js; keep the two identical).
-export const DRAMA_DEFAULT_MODEL = "seedance-2-vip-image-to-video";
+export const DRAMA_DEFAULT_MODEL = "ltx-2-19b-image-to-video";
 export const DRAMA_RATIOS = ["16:9", "9:16", "1:1"];
 
 // Reference, two-frame, effect and motion-transfer models do not animate a single start frame.
@@ -36,7 +36,8 @@ export function dramaSpec(model) {
     // A model with no matching choice takes its shape from the frame, which is drawn in the chosen ratio.
     aspects: ratios.length ? ratios : DRAMA_RATIOS,
     send_aspect: ratios.length > 0,
-    fixed: model.fixedParameters || {},
+    // The cheap default is pinned to 720p rather than left to MuAPI's default.
+    fixed: { ...model.fixedParameters, ...(model.id === DRAMA_DEFAULT_MODEL && { resolution: "720p" }) },
   };
 }
 

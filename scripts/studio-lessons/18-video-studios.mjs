@@ -816,7 +816,8 @@ export default {
     "concept": [
       "Idea to Video writes the story and scenes for you. Script to Video starts from your own scene script.",
       "The visual style (Cinematic, Realistic, Anime, Fantasy or Documentary) sets the look of the characters, frames and clips.",
-      "The video shape is 16:9, 9:16 or 1:1. Under Advanced, clips are 5 or 10 seconds and the video model is Seedance 2 (falls back to Kling 2.1 Master if it fails) or Kling 2.1 Master only.",
+      "The video shape is 16:9, 9:16 or 1:1. Under Advanced, you can change the clip length. The video model is LTX 2 19B at 720p unless you pick another; there is no fallback to another model.",
+      "A drama is at most 6 shots (6 video clips) with at most 3 character portraits.",
       "Generation runs on your own MuAPI key and uses its paid credits. No cost estimate is shown.",
       "You can run one drama at a time. There is no voiceover, captions or editing of the script or shots.",
       "Videos are removed soon after you leave, so download yours as soon as it is ready."
@@ -836,9 +837,9 @@ export default {
       },
       {
         "title": "Set the advanced options",
-        "body": "Open Advanced to choose 5s or 10s clips and the video model, and to add extra requirements such as mood, pacing or colours. Longer clips are likely to cost more credits.",
-        "example": "5s clips, Seedance 2",
-        "expect": "Your clip length and model are shown in the panel."
+        "body": "Choose the video model in the model picker. Open Advanced to choose the clip length and to add extra requirements such as mood, pacing or colours. Longer clips are likely to cost more credits.",
+        "example": "5s clips, LTX 2 19B",
+        "expect": "Your clip length and model are shown."
       },
       {
         "title": "Generate and follow the progress",
