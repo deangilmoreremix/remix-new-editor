@@ -1,4 +1,3 @@
-/* global document */
 // VP-069 conditional boxes and steps, VP-071 progressive profiling, VP-072 qualification questions (rules stay private),
 // VP-074 lead magnet delivery, on a published page. Stand-in services only (e2e/video-pages/support/backend.js): NOT production verification.
 import { test, expect } from '@playwright/test';

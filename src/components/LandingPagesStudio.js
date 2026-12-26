@@ -22,11 +22,14 @@ import { pageDrafts, draftIsNewer } from '../lib/landingPages/pageDrafts.js';
 import { publishPanel } from './landingPages/publishPanel.js';
 import { qualityPanel } from './landingPages/qualityPanel.js';
 import { qualificationPanel } from './landingPages/qualificationPanel.js';
+import { pageToolsPanel } from './landingPages/pageToolsPanel.js';
+import { embedPanel } from './landingPages/embedPanel.js';
+import { pageTypeFilter } from './landingPages/pageTypeFilter.js';
 import { createAutosave } from '../lib/landingPages/autosave.js';
 import { saveServerRevision, listServerRevisions, mergeRevisions, sourceLabel } from '../lib/landingPages/serverRevisions.js';
 import { describeAvailability, validateWindow, toLocalInput, fromLocalInput, MAX_EXPIRED_MESSAGE } from '../lib/landingPages/availability.js';
 import {
-  listPages, updatePage, deletePage, pageUrl, embedCode, fetchPageStats, fetchPageInteractions, listContacts,
+  listPages, updatePage, createPage, deletePage, pageUrl, embedCode, fetchPageStats, fetchPageInteractions, listContacts,
 } from '../lib/landingPages/client.js';
 import { pageVersion } from '../lib/landingPages/pageVersion.js';
 import { createTip, labelledWithTip } from '../lib/landingPages/tip.js';
@@ -474,6 +477,8 @@ export function LandingPagesStudio({ embedded = false } = {}) {
         markDirty();
         draw();
       });
+      // Page type filter (VP-081..083): video sales letter, product demonstration, service proposal, and so on.
+      const typeFilter = pageTypeFilter({ templates: TEMPLATES.filter((t) => t.editable), designSelect: tplSel, getCurrent: () => current.config.template });
       const sampleNote = el('span', 'text-amber-300 font-bold', '');
       const updateSample = () => {
         const tpl = getTemplate(current.config.template);
@@ -481,7 +486,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
         sampleNote.textContent = n ? `${n} section${n === 1 ? '' : 's'} still use sample content (made-up names, numbers, quotes). Replace before sharing.` : '';
       };
       updateSample();
-      bar.append(el('span', 'font-bold', 'Design'), tplSel, el('span', '', 'Click any text on the page to edit it. Use the left panel to add, remove and reorder sections. Save when you are done.'), sampleNote);
+      bar.append(el('span', 'font-bold', 'Design'), typeFilter, tplSel, el('span', '', 'Click any text on the page to edit it. Use the left panel to add, remove and reorder sections. Save when you are done.'), sampleNote);
       const host = el('div', 'rounded-2xl border border-white/10 overflow-hidden rx-editor');
       host.style.height = '78vh';
       // Preview as: the sample, nobody (shows the {{token|fallback}} text), or any real contact of this page
@@ -556,6 +561,23 @@ export function LandingPagesStudio({ embedded = false } = {}) {
         getQualification: () => current.config.qualification,
         setQualification: (q) => { current.config = { ...current.config, qualification: q }; markDirty(); if (mountPageEditorFn) mountEditor(current.config.editor); },
       }));
+      // Brand kits, saved sections and my templates (VP-030, 031, 038, 039): kept in this browser for this owner (no server route exists for them).
+      tools.appendChild(pageToolsPanel({
+        getConfig: () => current.config,
+        setConfig: (config, { remount } = {}) => {
+          const cleaned = sanitizeConfig(config);
+          current.config = cleaned;
+          if (remount && config.editor && mountPageEditorFn) setEditorData(cleaned.editor || config.editor); else markDirty();
+        },
+        ownerId: () => getClerkUserId() || 'anonymous',
+        knownTypes: () => knownBlockTypes,
+        templates: TEMPLATES.filter((t) => t.editable),
+        newPageFromTemplate: async (config, name) => {
+          const created = await createPage(await ownerClient(), { title: name, videoUrl: current.video_url, posterUrl: current.poster_url, duration: current.duration, config }, { linkVideo: false });
+          showEditor(created);
+        },
+        say: (m) => showToast(m, 'info', 2500),
+      }));
       box.append(bar, media, tools, host);
       const danger = el('button', 'self-start text-xs text-red-300 hover:underline mt-4', 'Delete this page');
       danger.type = 'button';
@@ -566,6 +588,8 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       box.appendChild(danger);
       let last = JSON.stringify(current.config.editor);
       let mountPageEditorFn = null;
+      let knownBlockTypes = [];
+      import('../lib/landingPages/editor/config.jsx').then((m) => { knownBlockTypes = Object.keys(m.editorConfig.components); }).catch(() => {});
       // Your recent pictures and videos, offered first in every picture and video field ("From your studio").
       let studioTray = [];
       import('./studio/landingPageAction.js').then(async ({ recentItems }) => {
@@ -1199,7 +1223,9 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     });
     // Check this page: the publish checks (the server runs the same ones), a phone-width audit, broken files, picture size, speed.
     const checkBox = qualityPanel({ getPage: () => ({ ...current, title: titleInput.value }) });
-    inner.replaceChildren(top, shareRow, shareBox, checkBox, schedBox, historyBox, tabs, body);
+    // Embed on your own website: responsive or fixed size, shape and frame title (VP-110).
+    const embedBox = embedPanel({ getId: () => current.id, published: () => !!current.published, copy });
+    inner.replaceChildren(top, shareRow, embedBox, shareBox, checkBox, schedBox, historyBox, tabs, body);
   }
 
   showList();

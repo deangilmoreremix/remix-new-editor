@@ -10,6 +10,12 @@
 
 /** @type {Record<string, { label: string, text: string }>} */
 export const VP_TIPS = {
+  brandKit: { label: 'Brand kits', text: 'The colours, fonts, logo and tagline of this page, saved under a name. Using a kit on another page changes its accent and fonts only where they stay readable; the page\'s text is not touched. Up to 20 kits.' },
+  libraryPanel: { label: 'Brand kits, saved sections and my templates', text: 'Your reusable work, kept in this browser for your account only. Nothing is uploaded, so it does not appear on another computer.' },
+  savedSections: { label: 'Saved sections', text: 'One section of this page, saved so you can add it to another page. Private values such as keys and tracking ids are left out. Text you typed is kept, so read it before you reuse it.' },
+  myTemplates: { label: 'My templates', text: 'This page\'s whole design saved under a name. The video, contacts, leads, publish settings and website data are left out. Up to 30 templates.' },
+  pageTypeFilter: { label: 'Page type', text: 'Narrows the design list to one kind of page: a video sales letter, a product demonstration, a service proposal, a one-screen page or a local business page. The design you are using always stays in the list.' },
+  embedControls: { label: 'Embed on your website', text: 'Responsive keeps the shape and shrinks to fit a narrow screen, up to the width you set. Fixed uses exactly the width and height shown, and scrolls sideways on a narrower screen.' },
   qualificationPanel: { label: 'Form and scoring', text: 'Add questions after the form\'s own boxes, split them into up to 4 steps, and show a box only when an earlier answer matches. Visitors see the questions, never the scores. The rule text is stored with the page, so keep anything private out of it.' },
   qualificationPresets: { label: 'Standard questions', text: 'Budget, start date and interest, each optional. Adding one puts it at the end of the form unless the form already asks the same box.' },
   scoringRules: { label: 'Scoring rules', text: 'You choose the points for each answer, from -100 to 100, up to 20 rules. The total is shown with the reason for each rule. It adds up your choices; it is not a forecast of who will buy.' },

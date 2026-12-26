@@ -42,7 +42,8 @@ export function qualificationPanel({ getQualification, setQualification }) {
   const body = el('div', 'flex flex-col gap-3 p-3 border-t border-white/10');
   root.append(sum, body);
   let draft = cleanQualification(getQualification());
-  const save = () => { draft = cleanQualification(draft); setQualification(draft); };
+  // The stored copy is cleaned; the draft the controls edit keeps its own objects so a later edit is not lost.
+  const save = () => { setQualification(cleanQualification(draft)); };
   const sample = {};
 
   const draw = () => {

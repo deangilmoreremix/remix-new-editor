@@ -71,3 +71,15 @@ describe('qualificationPanel', () => {
     expect(questionList({ presets: ['timeframe'], fields: [{ key: 'a', label: 'A', type: 'text' }] }).map((f) => f.key)).toEqual(['a', 'timeframe']);
   });
 });
+
+describe('editing a rule after it was saved once', () => {
+  it('keeps every later edit (the controls keep editing the same rule)', () => {
+    const { panel, set } = mount({ presets: ['budget'], fields: [], rules: [] });
+    click([...panel.querySelectorAll('button')].find((b) => b.textContent === '+ Add a scoring rule'));
+    const rule = () => panel.querySelector('[data-rule]');
+    change(rule().querySelector('input[aria-label="Rule: value"]'), '1k-5k');
+    change(rule().querySelector('input[aria-label="Rule: points"]'), '40');
+    change(rule().querySelector('input[aria-label="Rule: reason shown beside the score"]'), 'Budget fits');
+    expect(set.mock.calls.at(-1)[0].rules[0]).toMatchObject({ value: '1k-5k', points: 40, reason: 'Budget fits' });
+  });
+});
