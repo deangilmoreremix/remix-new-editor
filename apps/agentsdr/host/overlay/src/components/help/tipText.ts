@@ -51,6 +51,11 @@ export const LINK_TIPS: Record<string, string> = {
 
 /** Button (or button-like link) name, lower case -> what pressing it does. Only unambiguous names belong here. */
 export const BUTTON_TIPS: Record<string, string> = {
+  "about this page": "What this screen is for and how to use it.",
+  "your reply": "Write your reply to this lead here.",
+  "change number": "Call this lead from a different number.",
+  "call with ai agent (trial)": "Have the AI voice agent make this call. A trial feature.",
+  "create draft": "Save what you wrote as a draft you can review before it is sent.",
   "import": "Add records from a file.",
   "import people": "Add people from a CSV or Excel file.",
   "import csv or excel": "Upload a spreadsheet and match its columns before anything is saved.",
