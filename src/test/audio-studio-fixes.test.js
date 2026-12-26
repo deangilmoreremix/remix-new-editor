@@ -114,6 +114,22 @@ describe('Audio Studio model picker', () => {
     trigger(el).click();
     expect(panel().querySelector('[data-entry-id="suno-create-music"]').getAttribute('aria-pressed')).toBe('true');
   });
+  it('moves keyboard focus into the picker and back to the button', async () => {
+    const el = await mount();
+    vi.useFakeTimers();
+    trigger(el).focus();
+    trigger(el).click(); // a keyboard activation has detail 0
+    expect(document.activeElement).toBe(panel().querySelector('input'));
+    pick('lyria-3-pro');
+    vi.advanceTimersByTime(250);
+    expect(document.activeElement).toBe(trigger(el));
+  });
+  it('leaves focus on the button for a mouse click, so phones keep the keyboard closed', async () => {
+    const el = await mount();
+    trigger(el).focus();
+    trigger(el).dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    expect(document.activeElement).toBe(trigger(el));
+  });
   it('removes the picker when the studio leaves the page', async () => {
     const el = await mount();
     trigger(el).click();

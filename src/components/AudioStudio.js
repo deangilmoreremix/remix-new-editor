@@ -629,11 +629,12 @@ export function AudioStudio() {
     modelPicker = null;
     modelTrigger.setAttribute('aria-expanded', 'false');
   };
-  modelTrigger.addEventListener('click', () => {
+  modelTrigger.addEventListener('click', (event) => {
     if (modelPicker) {
       modelPicker.close();
       return;
     }
+    const byKeyboard = event.detail === 0;
     // A fresh picker each time, so a late close can't remove a reopened panel.
     const picker = mountTemplateModelSelector({
       anchor: modelTrigger,
@@ -650,10 +651,16 @@ export function AudioStudio() {
         updateFormVisibility();
         schedulePersist();
       },
-      onClose: () => { if (modelPicker === picker) forgetPicker(); },
+      onClose: () => {
+        if (modelPicker !== picker) return;
+        forgetPicker();
+        if (byKeyboard && document.activeElement === document.body) modelTrigger.focus({ preventScroll: true });
+      },
     });
     modelPicker = picker;
     picker.open();
+    // The panel sits at the end of <body>, far from the button in tab order.
+    if (byKeyboard) picker.panel.querySelector('input')?.focus({ preventScroll: true });
     modelTrigger.setAttribute('aria-expanded', 'true');
     leaveObserver = new MutationObserver(() => {
       if (modelTrigger.isConnected) return;
