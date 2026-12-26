@@ -13,15 +13,16 @@ import { openaiKeyHeader } from '../lib/openaiKeyHeader.js';
 import { parseLocation } from '../lib/routeUrl.js';
 import { saveBriefing } from '../lib/smartsales/briefing.ts';
 import { openBusinessPractice } from '../lib/smartsalesLinks.js';
-import { briefingFromHandoff, hostMessage, isHello, parseHandoff, thumbDataFromHandoff, withAuditParams, HANDOFF_TYPE } from '../lib/smartreports/handoff.ts';
+import { addProspectToDraft, briefingFromHandoff, clientFromHandoff, hostMessage, isHello, parseHandoff, personalizeSourceFromHandoff, thumbDataFromHandoff, withAuditParams, HANDOFF_TYPE } from '../lib/smartreports/handoff.ts';
+import { goTo } from '../lib/routeUrl.js';
 
 export const SMARTREPORTS_SOURCE_URL = 'https://github.com/deangilmoreremix/remix-new-editor/tree/develop/apps/smartreports';
 const SESSION_ENDPOINT = '/.netlify/functions/smartreports-session';
 const REAUTH_LIMIT = 3; // sign-in requests per minute from the frame, so a broken setup cannot loop
 const HANDOFF_LIMIT = 10; // direct actions per minute from the frame
 // What this site can open from an audit. Only these are announced to the frame, so it only shows buttons that lead somewhere. Video Pages is not here:
-// this site's picker has no "create from a website" start, so there is nothing to hand a business profile to.
-export const HOST_ACTIONS = ['practice', 'thumbnail'];
+// this site's picker has no "create from a website" start, so there is nothing to hand a business profile to. The Personalized Image Designer is the thumbnail action.
+export const HOST_ACTIONS = ['practice', 'thumbnail', 'personalize', 'outreach'];
 
 /**
  * Does what a framed audit asked for: open one studio with the business filled in. Nothing is created, published or sent here; the person decides next.
@@ -41,6 +42,27 @@ export async function runHandoff({ action, payload }, deps = {}) {
   if (action === 'thumbnail') {
     designer({ source: 'smartreports', personalization: thumbDataFromHandoff(payload) });
     return '';
+  }
+  if (action === 'personalize') {
+    // The Personalization modal, opened with no picture or video: the audited business fills its client form and the person adds the media. Nothing is generated here.
+    const open = deps.openPersonalization || (async (o) => (await import('../features/personalization/mount.jsx')).openPersonalization(o));
+    await open({
+      source: personalizeSourceFromHandoff(payload), access: 'authenticated', originStudio: 'smartreports',
+      initialClient: clientFromHandoff(payload), initialGuidedStep: 1,   // this site's modal has no brand-colour option: colours reach it only through the client form's own fields
+    });
+    return '';
+  }
+  if (action === 'outreach') {
+    // The audited business joins the Video Outreach campaign DRAFT as a prospect (it needs the business email the website published). Nothing is generated, scheduled or sent:
+    // the person uses the studio's own buttons. A campaign that has already been generated is left exactly as it is.
+    const added = (deps.addProspect || addProspectToDraft)(payload);
+    if (!added.ok) {
+      return added.reason === 'no-email' ? 'This website published no business email, so there is nothing to add to a campaign. Add the contact in Video Outreach.'
+        : added.reason === 'campaign' ? 'Your current Video Outreach campaign is already generated, so it was left as it is. Finish or clear it, then try again.'
+        : added.reason === 'full' ? 'Your Video Outreach campaign is full.' : 'This browser would not keep the contact for Video Outreach.';
+    }
+    (deps.goOutreach || (() => goTo('outreach')))();
+    return added.status === 'exists' ? 'That business is already a contact in your Video Outreach draft.' : 'Added to your Video Outreach draft as a prospect. Nothing has been sent.';
   }
   return 'That action is not available here.';
 }

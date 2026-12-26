@@ -565,17 +565,21 @@
   // SmartVideo studio appear only when the window that framed this page says it supports them. Nothing is sent until a button is pressed, and nothing is
   // created, published or sent by it: the studio opens with the business filled in and the person decides what happens next.
   function nextStepsCard(id) {
-    var HOST = [['thumbnail', 'Create personalized thumbnail', 'Opens the thumbnail designer with this business filled in.'], ['video-page', 'Create video page', 'Opens Video Pages with this website ready to read.'], ['practice', 'Practice sales pitch', 'Opens SmartSales AI with what this audit found.']];
+    var HOST = [['thumbnail', 'Create personalized thumbnail', 'Opens the thumbnail designer with this business filled in.'], ['video-page', 'Create video page', 'Opens Video Pages with this website ready to read.'], ['practice', 'Practice sales pitch', 'Opens SmartSales AI with what this audit found.'], ['personalize', 'Personalize with this business', 'Opens Personalization with this business filled in. You add the picture or video.'], ['outreach', 'Start a Video Outreach campaign', 'Adds this business to your Video Outreach draft as a prospect. Nothing is sent.']];
     var note = h('span', { class: 'muted small', role: 'status' });
     var row = h('div', { class: 'row' });
+    // The record is read once, so a button that needs something in it (Video Outreach needs the business email the website published) is only offered when it is there.
+    var record = null;
+    call('GET', API + '/' + id + '/handoff').then(function (r) { record = r; draw(); }).catch(function () { /* the buttons still fetch it when pressed */ });
     function draw() {
       row.textContent = '';
-      row.appendChild(h('a', { class: 'btn ghost', href: '/_gate/free-audit/video?id=' + id }, 'Create personalized video'));
-      row.appendChild(h('button', { class: 'btn ghost', type: 'button', onclick: function () { var el = document.getElementById('sr-sales'); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.focus({ preventScroll: true }); } else note.textContent = 'The proposal is still loading.'; } }, 'Create outreach message'));
+      row.appendChild(h('a', { class: 'btn primary', href: '/_gate/free-audit/video?id=' + id }, 'Create personalized video'));
+      row.appendChild(h('button', { class: 'btn primary', type: 'button', onclick: function () { var el = document.getElementById('sr-sales'); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.focus({ preventScroll: true }); } else note.textContent = 'The proposal is still loading.'; } }, 'Create outreach message'));
       var have = window.SRHandoff ? window.SRHandoff.supported() : [];
       HOST.forEach(function (x) {
         if (have.indexOf(x[0]) < 0) return;
-        row.appendChild(h('button', { class: 'btn ghost', type: 'button', title: x[2], onclick: function () {
+        if (x[0] === 'outreach' && !(record && record.business && record.business.email)) return;
+        row.appendChild(h('button', { class: 'btn primary', type: 'button', title: x[2], onclick: function () {
           note.textContent = 'Opening…';
           call('GET', API + '/' + id + '/handoff').then(function (payload) { note.textContent = window.SRHandoff.send(x[0], payload) ? '' : 'That studio is not available here.'; }).catch(function (e) { note.textContent = e.message; });
         } }, x[1]));

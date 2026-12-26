@@ -28,7 +28,7 @@ describe('parsing a handoff message', () => {
   it('accepts a well-formed message for each offered action', () => {
     for (const action of HANDOFF_ACTIONS) expect(parseHandoff(msg({ action }))?.action).toBe(action);
     const p = parseHandoff(msg())!.payload;
-    expect(p.business).toEqual({ name: 'Acme Plumbing', website: 'https://acme.example/', industry: 'Plumber', place: 'Austin, TX', category: 'Plumber' });
+    expect(p.business).toEqual({ name: 'Acme Plumbing', website: 'https://acme.example/', industry: 'Plumber', place: 'Austin, TX', category: 'Plumber', email: '' });
     expect(p.brand.colors).toEqual(['#0057b8', '#fff']);
     expect(p.proposal.packages[0]).toMatchObject({ name: 'Good', oneTime: 1500, monthly: null, unpriced: 0 });
   });

@@ -10,7 +10,7 @@ export const HELLO_TYPE = 'smartreports:hello';
 export const HOST_TYPE = 'smartreports:host';
 export const HANDOFF_TYPE = 'smartreports:handoff';
 export const HANDOFF_VERSION = 1;
-export const HANDOFF_ACTIONS = ['practice', 'thumbnail', 'video-page'] as const;
+export const HANDOFF_ACTIONS = ['practice', 'thumbnail', 'video-page', 'personalize', 'outreach'] as const;
 export type HandoffAction = (typeof HANDOFF_ACTIONS)[number];
 /** Largest message accepted, in characters of JSON. The service's record is well under half of this. */
 export const MAX_MESSAGE_CHARS = 24_000;
@@ -20,7 +20,7 @@ export interface HandoffFact { text: string; provenance: 'discovered'; from: 'we
 export interface HandoffFinding { id: string; title: string; action: string; impact: string; effort: string; priority: string; service: string; evidence: Array<{ text: string; source: string; collectedAt: string }> }
 export interface HandoffPackage { name: string; items: string[]; unpriced: number; oneTime: number | null; monthly: number | null }
 export interface HandoffPayload {
-  business: { name: string; website: string; industry: string; place: string; category: string };
+  business: { name: string; website: string; industry: string; place: string; category: string; email: string };
   facts: HandoffFact[];
   brand: { colors: string[]; logoUrl: string };
   services: string[]; offers: string[];
@@ -36,6 +36,7 @@ const text = (v: unknown, n: number): string => (typeof v === 'string' || typeof
 const https = (v: unknown): string => {
   try { const u = new URL(String(v)); return u.protocol === 'https:' && !u.username && !u.password ? u.href.slice(0, 300) : ''; } catch { return ''; }
 };
+const email = (v: unknown): string => { const t = text(v, 100); return /^[^\s@<>"'()]+@[^\s@<>"'()]+\.[^\s@<>"'()]{2,}$/.test(t) ? t.toLowerCase() : ''; };
 const hex = (v: unknown): string => (typeof v === 'string' && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(v) ? v.toLowerCase() : '');
 const rec = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
@@ -51,7 +52,7 @@ export function sanitizePayload(raw: unknown): HandoffPayload | null {
   const evidence = (v: unknown) => arr(v).slice(0, 1).map((e) => ({ text: text(rec(e).text, 160), source: https(rec(e).source), collectedAt: text(rec(e).collectedAt, 40) }));
   const proposal = rec(r.proposal);
   return {
-    business: { name, website: https(b.website), industry: text(b.industry, 80), place: text(b.place, 160), category: text(b.category, 80) },
+    business: { name, website: https(b.website), industry: text(b.industry, 80), place: text(b.place, 160), category: text(b.category, 80), email: email(b.email) },
     facts: arr(r.facts).slice(0, 12).map(rec).map((f) => ({ text: text(f.text, 200), provenance: 'discovered' as const, from: 'website' as const, source: https(f.source), collectedAt: text(f.collectedAt, 40) })).filter((f) => f.text),
     brand: { colors: arr(rec(r.brand).colors).slice(0, 4).map(hex).filter(Boolean), logoUrl: https(rec(r.brand).logoUrl) },
     services: arr(r.services).slice(0, 8).map((x) => text(x, 80)).filter(Boolean),
@@ -116,6 +117,73 @@ export function thumbDataFromHandoff(p: HandoffPayload): Record<string, string> 
   if (p.offers[0]) out.offer = p.offers[0];
   return out;
 }
+
+/** The client form the Personalization modal starts from (the fields of its own ClientProfile that the audit can fill). */
+export interface ClientDraft {
+  audience: 'customer'; businessName: string; name: string; industry: string; location: string; productService: string; offer: string; callToAction: string; ctaHeadline: string; website: string;
+  brandColors?: { primary: string; accent?: string };
+}
+/** A prompt-only source for the Personalization modal (no picture or video). */
+export interface PromptOnlySource {
+  sourceType: 'studio-project'; id: string; title: string; mediaType: 'prompt-only'; sourceMedia: null; poster: null; shortPrompt: string; fullPrompt: string; originalPrompt: string;
+  sourceMetadata: { originStudio: 'smartreports' };
+}
+/** What the Personalization modal's client form starts from. Only what the audit read on the website: no phone, email or invented line. The speech lines in the modal
+ *  (its call-to-action and headline) come from the website's own published call to action and offer, never from text written here. */
+export function clientFromHandoff(p: HandoffPayload): ClientDraft {
+  const cta = p.ctas[0]?.text || '';
+  const colors = p.brand.colors;
+  return {
+    audience: 'customer', businessName: p.business.name, name: p.business.name,
+    industry: p.business.industry || p.business.category, location: p.business.place,
+    productService: p.services.slice(0, 4).join(', ').slice(0, 200),
+    offer: p.offers[0] || '', callToAction: cta, ctaHeadline: p.offers[0] ? p.offers[0].slice(0, 80) : '',
+    website: p.business.website,
+    ...(colors[0] ? { brandColors: { primary: colors[0], ...(colors[1] ? { accent: colors[1] } : {}) } } : {}),
+  };
+}
+
+/** The Personalization modal's source for a business with no picture or video yet: the modal opens on its first guided step with the client form filled in, and
+ *  the person adds media themselves. */
+export function personalizeSourceFromHandoff(p: HandoffPayload): PromptOnlySource {
+  const prompt = `Personalize a video for ${p.business.name}${p.business.website ? ` (${p.business.website})` : ''}. Details come from a SmartReports audit; check them before you use them.`;
+  let host = ''; try { host = new URL(p.business.website).hostname.replace(/^www\./, ''); } catch { /* none */ }
+  return {
+    sourceType: 'studio-project', id: `smartreports:${host || text(p.business.name, 40).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    title: `Personalize for ${p.business.name}`.slice(0, 80), mediaType: 'prompt-only', sourceMedia: null, poster: null,
+    shortPrompt: prompt, fullPrompt: prompt, originalPrompt: prompt, sourceMetadata: { originStudio: 'smartreports' },
+  };
+}
+
+// ---- Video Outreach -------------------------------------------------------------------------------------------------------------------------------------------
+// The audited business is a PROSPECT, not the sender, so it goes into the campaign draft as a contact, in the shape Lead Finder leads already use (business email,
+// name as company, website, address). A contact needs an email to be reachable, and the audit only has one when the website published it; without one nothing is added.
+export const OUTREACH_DRAFT_KEY = 'outreach-draft-v1';   // the key both Video Outreach apps keep their campaign draft under (same browser origin as this app)
+export const OUTREACH_MAX_CONTACTS = 500;
+export interface ProspectContact { id: string; firstName: ''; lastName: ''; email: string; company: string; jobTitle: ''; website: string; address: string; backgroundImage: ''; linkedin: '' }
+export type ProspectResult = { ok: true; status: 'added' | 'exists'; contacts: number } | { ok: false; reason: 'no-email' | 'campaign' | 'full' | 'storage' };
+
+export function prospectFromHandoff(p: HandoffPayload, id = `c${Math.floor(Math.random() * 2 ** 40).toString(36)}`): ProspectContact | null {
+  if (!p.business.email) return null;
+  return { id, firstName: '', lastName: '', email: p.business.email, company: p.business.name.slice(0, 120), jobTitle: '', website: p.business.website, address: p.business.place.slice(0, 200), backgroundImage: '', linkedin: '' };
+}
+
+/** Adds the audited business to the campaign draft as a prospect. Never touches a campaign that has already been generated, never duplicates an email, never sends, and
+ *  leaves the rest of the draft exactly as it is. */
+export function addProspectToDraft(p: HandoffPayload, store: Pick<Storage, 'getItem' | 'setItem'> | null = storage2()): ProspectResult {
+  const contact = prospectFromHandoff(p);
+  if (!contact) return { ok: false, reason: 'no-email' };
+  if (!store) return { ok: false, reason: 'storage' };
+  let draft: Record<string, unknown>;
+  try { const raw = JSON.parse(store.getItem(OUTREACH_DRAFT_KEY) || 'null'); draft = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : { version: 1 }; } catch { draft = { version: 1 }; }
+  if (draft.campaign) return { ok: false, reason: 'campaign' };
+  const contacts = Array.isArray(draft.contacts) ? (draft.contacts as Array<Record<string, unknown>>) : [];
+  if (contacts.some((c) => String(c?.email || '').trim().toLowerCase() === contact.email)) return { ok: true, status: 'exists', contacts: contacts.length };
+  if (contacts.length >= OUTREACH_MAX_CONTACTS) return { ok: false, reason: 'full' };
+  try { store.setItem(OUTREACH_DRAFT_KEY, JSON.stringify({ ...draft, contacts: [...contacts, contact] })); } catch { return { ok: false, reason: 'storage' }; }
+  return { ok: true, status: 'added', contacts: contacts.length + 1 };
+}
+const storage2 = (): Storage | null => { try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; } };
 
 const storage = (): Storage | null => { try { return typeof sessionStorage === 'undefined' ? null : sessionStorage; } catch { return null; } };
 /** One slot, for the studio that opens next (it reads and clears it once). Session storage, so it never outlives the tab. */

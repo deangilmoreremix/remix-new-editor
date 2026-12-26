@@ -5,7 +5,7 @@
 import { packageTotals, resolveProposal } from './proposal/proposal.mjs';
 
 export const HANDOFF_VERSION = 1;
-export const ACTIONS = ['practice', 'thumbnail', 'video-page'];
+export const ACTIONS = ['practice', 'thumbnail', 'video-page', 'personalize', 'outreach'];
 const FACT_MAX = 200; const MAX_FACTS = 12;
 // eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u001f\u007f]/g;
@@ -32,6 +32,8 @@ export function buildHandoff(report, savedProposal = null, { now = () => new Dat
   const name = txt(val(id.name) || (report && report.business && report.business.name) || (report && report.host) || '', 160);
   const website = https(report && (report.finalUrl || report.url)) || '';
   const locations = val(p.locations) || [];
+  const emails = val((p.contact || {}).emails) || [];
+  const email = emails.map((x) => txt(x, 100)).find((x) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)) || '';
   const place = txt((locations[0] && locations[0].address) || (p.input && p.input.place) || '', 160);
   const industry = txt(val(id.industry) || (p.input && p.input.industry) || '', 80);
   const media = p.media || {};
@@ -61,7 +63,7 @@ export function buildHandoff(report, savedProposal = null, { now = () => new Dat
     oneTime: pk.unpriced === 0 || pk.oneTime > 0 ? pk.oneTime : null, monthly: pk.unpriced === 0 || pk.monthly > 0 ? pk.monthly : null,
   })) : [];
   const out = {
-    business: { name, website, industry, place, category: industry },
+    business: { name, website, industry, place, category: industry, email },
     facts, brand: { colors, logoUrl: https(val(media.logo)), tagline: '' }, services, offers,
     ctas: (val(marketing.callsToAction) || []).slice(0, 4).map((c) => ({ text: txt(c && (c.text || c), 80), url: https(c && c.url), intent: txt(c && c.intent, 20) })).filter((c) => c.text),
     findings, proposal: { saved: Boolean(savedProposal), packages },

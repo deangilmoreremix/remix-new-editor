@@ -3,7 +3,7 @@
 // supports; actions it does not list are never offered. The record is fetched from the pod (built from the saved audit), not assembled here.
 (function (root) {
   'use strict';
-  var KNOWN = ['practice', 'thumbnail', 'video-page'];
+  var KNOWN = ['practice', 'thumbnail', 'video-page', 'personalize', 'outreach'];
   var meta = root.document && root.document.querySelector('meta[name="sr-host-origins"]');
   var origins = meta && meta.content ? meta.content.split(/\s+/).filter(Boolean) : [];
   var hostOrigin = '';

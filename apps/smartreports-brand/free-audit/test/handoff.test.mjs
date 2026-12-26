@@ -30,7 +30,7 @@ describe('who may receive a handoff', () => {
     assert.deepEqual(hostOriginsFrom("* http://a.test https://*.b.test data: https://c.test:8443 https://"), ['https://c.test:8443']);
     assert.deepEqual(hostOriginsFrom(undefined), []);
     assert.equal(hostOriginsFrom(Array.from({ length: 30 }, (_, i) => `https://h${i}.test`).join(' ')).length, 8);
-    assert.deepEqual(ACTIONS, ['practice', 'thumbnail', 'video-page']);
+    assert.deepEqual(ACTIONS, ['practice', 'thumbnail', 'video-page', 'personalize', 'outreach']);
   });
 });
 
@@ -112,6 +112,16 @@ describe('the routes and the page', () => {
   it('serves handoff.js', async () => { const r = await get('/handoff.js'); assert.equal(r.status, 200); assert.match(r.headers['content-type'], /javascript/); });
 });
 
+describe('the business email in the record', () => {
+  const withEmails = (emails) => ({ ...report, profile: { ...report.profile, contact: { ...(report.profile.contact || {}), emails: { availability: 'found', value: emails, source: 'https://acmeplumbing.example/', collectedAt: '2026-06-01T12:00:00.000Z' } } } });
+  it('is the first well-formed address the website published, and empty otherwise', () => {
+    assert.equal(buildHandoff(withEmails(['not an email', 'Office@AcmePlumbing.example', 'second@acme.example'])).business.email, 'Office@AcmePlumbing.example');
+    assert.equal(buildHandoff(withEmails(['nope', '<script>@x'])).business.email, '');
+    assert.equal(buildHandoff({ ...report, profile: { ...report.profile, contact: { emails: { availability: 'not_found', value: null } } } }).business.email, '');
+    assert.equal(buildHandoff({ host: 'x.test', url: 'https://x.test/', categories: [] }, null).business.email, '');
+  });
+});
+
 describe('the script in the page', () => {
   const src = readFileSync(new URL('../src/ui/handoff.js', import.meta.url), 'utf8');
   const make = ({ origins = 'https://smartvid.app', framed = true } = {}) => {
@@ -145,6 +155,22 @@ describe('the script in the page', () => {
     assert.equal(t.win.SRHandoff.send('thumbnail', { x: 1 }), false);
     assert.equal(t.win.SRHandoff.send('practice', { x: 1 }), true);
     assert.equal(JSON.stringify(t.posted), JSON.stringify([[{ type: 'smartreports:handoff', v: 1, action: 'practice', payload: { x: 1 } }, 'https://smartvid.app']]));
+  });
+  it('knows the personalize and outreach actions, offers each only when the host names it, and never sends one the host did not name', () => {
+    const t = make();
+    t.message({ source: t.parent, origin: 'https://smartvid.app', data: { type: 'smartreports:host', v: 1, actions: ['personalize', 'send-email', 'outreach'] } });
+    assert.deepEqual([...t.win.SRHandoff.supported()], ['personalize', 'outreach']);
+    t.posted.length = 0;
+    assert.equal(t.win.SRHandoff.send('personalize', { a: 1 }), true); assert.equal(t.win.SRHandoff.send('outreach', { a: 1 }), true);
+    assert.equal(t.win.SRHandoff.send('practice', { a: 1 }), false); assert.equal(t.win.SRHandoff.send('send-email', { a: 1 }), false);
+    assert.deepEqual(t.posted.map(([m, o]) => [m.action, o]), [['personalize', 'https://smartvid.app'], ['outreach', 'https://smartvid.app']]);
+  });
+  it('the card labels the new actions as drafts that send nothing, and its buttons are filled', () => {
+    const app = readFileSync(new URL('../src/ui/app.js', import.meta.url), 'utf8');
+    const card = app.slice(app.indexOf('function nextStepsCard'), app.indexOf('function proposalCard'));
+    assert.match(card, /Opens Personalization with this business filled in\. You add the picture or video\./);
+    assert.match(card, /Adds this business to your Video Outreach draft as a prospect\. Nothing is sent\./);
+    assert.ok(!/btn ghost/.test(card), 'every button in the card is a filled primary button');
   });
   it('does nothing when the page is not framed', () => {
     const t = make({ framed: false });

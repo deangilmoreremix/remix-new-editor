@@ -124,11 +124,11 @@ OpenHiggsBolt already ships `app/api/bizintel/site-audit/route.ts`, `src/lib/biz
 | T06 | ROI calculator with margin, investment, break-even | **Partial** | `ui/roi.js` has five inputs; missing margin, investment, break-even, annual. |
 | T06 | Sales content (discovery questions, pitch, scripts, emails, video script) | **Done** | `package/content.mjs`. |
 | T07 | Lead Finder → audit | **Done** | Audit website link in both repos' Lead Finder; fills the new-audit form only (section 14). |
-| T07 | Personalization modal, image/thumbnail designers | **Partly** | Thumbnail designer: done in both. Personalization modal and image designer: not offered (they need a hosted source picture or video). |
+| T07 | Personalization modal, image/thumbnail designers | **Done (Gap C)** | Thumbnail designer (which is also the Personalized Image Designer): done in both. Personalization modal: opens with no picture or video and its client form filled from the audit, in both. Nothing is generated. |
 | T07 | Remotion audit video | **Done** | `ui/video/*`, web renderer, in the browser. |
-| T07 | Smart Speech narration | **Not offered** | Lives inside the Personalization modal; nothing to hand over without hosted media. |
+| T07 | Smart Speech narration | **Partly (Gap C)** | Reached through the Personalization modal only: the modal's speech and overlay lines start from the website's own call to action and offer. The audit's longer video and outreach scripts stay in Sales content. |
 | T07 | Video Pages (Puck) | **Partly** | OpenHiggsBolt opens Create from website with the address in the box. Remix: not offered (its picker has no such start). |
-| T07 | Video Outreach, SmartSales | **Partly** | SmartSales: done in both. Video Outreach: not offered (saving a client profile is intricate and nothing here may send). |
+| T07 | Video Outreach, SmartSales | **Done (Gap C)** | SmartSales: done in both. Video Outreach: the audited business is added to the campaign draft as a prospect when the website published an email; nothing is sent. |
 
 ## 5. Reusable sources, by task
 
@@ -332,14 +332,14 @@ Principle: add **one data model and one report layer** on top of the existing pi
 | 9 | Customize pricing and ROI | **Verified** in Chromium (Task 06). |
 | 10 | Personalized audit video with existing video creation | **Partly:** the MP4 renders in the browser with Remotion (verified earlier in Chromium). It is not passed to another studio, because nothing hosts it. Your Remotion licence key is untested. |
 | 11 | Interactive Video Page | **Partly:** OpenHiggsBolt opens Video Pages with the address ready (host message reached in Chromium; the picker prefill verified in a component test). No page is built or saved automatically. Remix does not offer it. |
-| 12 | Personalized outreach message | **Verified inside the service** (Sales content: outreach and follow-up emails, scripts). Not handed to Video Outreach. |
+| 12 | Personalized outreach message | **Verified inside the service** (Sales content: outreach and follow-up emails, scripts). **Gap C:** the business can also be added to the Video Outreach campaign draft as a prospect (verified in Chromium in both hosts); the message text itself is not copied into Video Outreach. |
 | 13 | SmartSales practice scenario | **Verified up to the handoff:** the briefing is saved and SmartSales AI is opened for the business in both hosts (Chromium with the real host components); SmartSales' own page was not run with it. |
 
 The core workflow (steps 1 to 9, and the video) needs no API key, account or paid AI. The optional OpenAI summary and voiceover use each person's own key.
 
 **Known limitations:**
 - No screenshot or video file travels to another studio: the pod's files are behind sign-in and nothing hosts the MP4. Video Pages starts from the business address and the person builds the page from there.
-- Not offered, on purpose: the Personalization modal and image designer (they need a hosted source picture or video), Smart Speech (it lives inside that modal), Video Outreach (saving a client profile is intricate, and nothing here may send), and Video Pages in the remix repo (its picker has no Create from website start; building one would rebuild a studio).
+- Closed in Gap C (section 17): the Personalization modal, the image designer (it is the thumbnail action), Smart Speech lines and Video Outreach. Still not offered: Video Pages in the remix repo (its picker has no Create from website start; building one would rebuild a studio).
 - A Video Pages "Create video page" button shows only on the OpenHiggsBolt site; smartvid.app does not announce it.
 - Each action is entitled by the studio it opens; a person without that plan sees that studio's own prompt.
 - Everything ran on fixtures; the real host pages were exercised with a stand-in for the Clerk and entitlement layer. Docker, Beam, the Netlify proxy and a real Clerk sign-in are untested.
@@ -395,3 +395,40 @@ The core workflow (steps 1 to 9, and the video) needs no API key, account or pai
 - On a pod with no data directory the logo is held in memory and is lost when the pod restarts.
 - Ran only on fixtures; Word and PowerPoint were opened in LibreOffice, not in Microsoft Office or Keynote. Docker, Beam, the Netlify proxy and a real sign-in are untested.
 
+## 17. Gap C record: the remaining studio handoffs
+
+**Gap:** Task 07 left out the Personalization modal, the Personalized Image Designer, Smart Speech and Video Outreach, because the first designs needed a hosted picture or video and a saved client profile.
+
+**Existing functionality reused:** the Task 07 message channel (`handoff.mjs`, `ui/handoff.js`, the host module and listeners, the ten-a-minute limit, the origin checks), the Personalization modal's own `openPersonalize` / `openPersonalization` entry with a prompt-only source (`initialClient`, `initialGuidedStep`), the thumbnail designer, Video Outreach's own campaign draft (`outreach-draft-v1`, `makeContact`'s contact shape, Lead Finder's lead-to-contact mapping) and its own add-on check.
+
+**What changed from the first plan:** the first plan saved the business as a client in the Personalization store. That was wrong for Video Outreach: the audited business is a *prospect* and Outreach lists saved businesses as the *sender*. The final design adds a contact to the campaign draft instead.
+
+**New functionality:**
+- **Pod:** two new actions, `personalize` and `outreach`, in the record's action list and the page script; the record now carries the first well-formed business email the website published (empty otherwise). The card shows "Personalize with this business" and, only when an email exists, "Start a Video Outreach campaign". The card's buttons are now filled lime.
+- **Host module** (`src/lib/smartreports/handoff.ts`, identical in both repos): `clientFromHandoff` (name, industry, place, one service, one offer, one call to action and headline, website, colours; no phone or email), `personalizeSourceFromHandoff` (prompt-only source, accepted by the modal's own normalizer), `prospectFromHandoff` and `addProspectToDraft` (adds one contact; never duplicates an email; never touches a campaign that already has a generated campaign; stops at 500 contacts; keeps every other field of the draft).
+- **OpenHiggsBolt host:** `personalize` is entitled by the SmartVideo Go plan check, then opens the modal at step 1 with the colours; `outreach` adds the prospect and asks the shell to open Video Outreach (which keeps its own add-on check).
+- **Remix host:** the same two actions in `SmartReportsPage.js`; the modal is opened through `openPersonalization`, Video Outreach through the router. Remix's modal has no brand-colour option, so colours reach it only through the client form.
+
+**APIs and libraries:** none new. No credentials. Nothing is generated, scheduled, published or sent by either action; no network request is made by the host.
+
+**Changed files:** pod (both repos, identical): `free-audit/src/handoff.mjs`, `src/ui/{handoff.js,app.js}`, `test/handoff.test.mjs`. OpenHiggsBolt: `src/lib/smartreports/handoff.ts`, `src/apps/smartreports/SmartReports.jsx`, `tests/smartreports/{handoff-targets.vitest.test.ts,handoff.vitest.test.ts,host-listener.vitest.test.tsx,account-switch.vitest.test.tsx}`. Remix: `src/lib/smartreports/handoff.ts`, `src/components/SmartReportsPage.js`, `src/components/__tests__/SmartReportsHandoff.test.js`, `src/lib/smartreports/__tests__/{handoff.test.ts,handoff-targets.test.ts}`, `src/data/askKb/smartreports.json` and the regenerated studio catalog.
+
+**Verification (fixtures only):** free-audit 491/491 and gateway 23/23 in both repos; OpenHiggsBolt `tests/smartreports` 51/51 and `tsc` shows only the existing errors (`signing.ts`, one motion-director test); remix handoff tests pass, lint 0 errors and `npm run build` pass. In Chromium, through the real gateway with the real host components (stand-ins only for sign-in, plan checks and the modal itself): both hosts received the two actions, the modal received the prompt-only source and the filled client form, the Video Outreach draft gained exactly one prospect, a second press said it was already there, phone width overflow was 0 px, and no page errors were raised.
+
+**13-step table, steps 10 to 13 after Gap C:**
+
+| # | Step | Result |
+|---|---|---|
+| 10 | Personalized audit video with existing video creation | **Partly:** the MP4 still renders in the service. The Personalization modal now opens with the business filled in so the video is made there from the person's own picture or video; the audit's MP4 is not passed on. Remotion licence key untested. |
+| 11 | Interactive Video Page | **Partly (unchanged):** OpenHiggsBolt only; remix has no Create from website start. |
+| 12 | Personalized outreach message | **Verified in the service;** the business is added to the Video Outreach draft as a prospect (both hosts, Chromium). The message text is not copied. |
+| 13 | SmartSales practice scenario | **Verified up to the handoff** (unchanged). |
+
+**Known limitations:**
+- The Personalization modal opens with text only. The person adds the picture or video, so no media comes from the audit.
+- Smart Speech: only the website's own call to action and offer reach the modal's speech and overlay lines. The audit's long video and outreach scripts stay in Sales content.
+- Video Outreach needs a published business email. Many sites publish none, and then the button is not shown. The contact has no first name, last name or job title, so the person fills those in before generating.
+- Contacts without an `https` website keep an empty website field (the service accepts only https addresses).
+- A draft that already has a generated campaign is never changed; the person has to finish or clear it first.
+- Remix's modal has no brand-colour option, and remix still has no Video Pages action.
+- Fixtures only. The real modal, the real Video Outreach studio and its add-on check, a real Clerk sign-in, Docker, Beam and the Netlify proxy were not run.

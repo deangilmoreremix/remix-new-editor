@@ -35,13 +35,13 @@ describe('SmartReports page: messages from its frame', () => {
   beforeEach(() => { localStorage.clear(); sessionStorage.clear(); go.calls.length = 0; });
   afterEach(() => { document.body.innerHTML = ''; vi.unstubAllGlobals(); vi.restoreAllMocks(); delete window.Clerk; });
 
-  it('offers practice and thumbnail only', () => { expect(HOST_ACTIONS).toEqual(['practice', 'thumbnail']); });
+  it('offers practice, thumbnail, personalize and outreach, but not Video Pages', () => { expect(HOST_ACTIONS).toEqual(['practice', 'thumbnail', 'personalize', 'outreach']); });
 
   it('answers a hello with the offered actions, to the frame origin only', async () => {
     const { send, post } = await mount();
     send({ type: 'smartreports:hello', v: 1 });
     expect(post).toHaveBeenCalledTimes(1);
-    expect(post.mock.calls[0]).toEqual([{ type: 'smartreports:host', v: 1, actions: ['practice', 'thumbnail'] }, ORIGIN]);
+    expect(post.mock.calls[0]).toEqual([{ type: 'smartreports:host', v: 1, actions: ['practice', 'thumbnail', 'personalize', 'outreach'] }, ORIGIN]);
   });
 
   it('ignores another origin, another window, a bad shape or an action this site does not offer', async () => {
@@ -70,6 +70,36 @@ describe('SmartReports page: messages from its frame', () => {
     expect(opened).toHaveLength(1);
     expect(opened[0]).toMatchObject({ source: 'smartreports', personalization: { businessName: 'Acme Plumbing', website: 'https://acme.example/', brandColor: '#0057b8' } });
     expect(await runHandoff({ action: 'video-page', payload: body() })).toMatch(/not available/);
+  });
+
+  it('personalize opens the Personalization modal with no picture or video, the business filled in, and generates nothing', async () => {
+    const opened = [];
+    expect(await runHandoff({ action: 'personalize', payload: body({ services: ['Drain cleaning'], offers: ['10% off'], ctas: [{ text: 'Book online', url: 'https://acme.example/book', intent: 'booking' }] }) }, { openPersonalization: (o) => { opened.push(o); } })).toBe('');
+    expect(opened).toHaveLength(1);
+    expect(opened[0]).toMatchObject({ access: 'authenticated', originStudio: 'smartreports', initialGuidedStep: 1 });
+    expect(opened[0].source).toMatchObject({ mediaType: 'prompt-only', sourceMedia: null, id: 'smartreports:acme.example' });
+    expect(opened[0].initialClient).toMatchObject({ audience: 'customer', businessName: 'Acme Plumbing', productService: 'Drain cleaning', offer: '10% off', callToAction: 'Book online', website: 'https://acme.example/' });
+    expect(opened[0].initialClient).not.toHaveProperty('phone'); expect(opened[0].initialClient).not.toHaveProperty('email');
+  });
+
+  it('outreach adds the business to the Video Outreach draft as a prospect, opens Video Outreach, and sends nothing', async () => {
+    const withMail = body({ business: { name: 'Acme Plumbing', website: 'https://acme.example/', industry: 'Plumber', place: 'Austin, TX', category: 'Plumber', email: 'office@acme.example' } });
+    let opened = 0; const fetchSpy = vi.fn(); vi.stubGlobal('fetch', fetchSpy);
+    expect(await runHandoff({ action: 'outreach', payload: withMail }, { goOutreach: () => { opened += 1; } })).toMatch(/draft as a prospect\. Nothing has been sent/);
+    expect(opened).toBe(1); expect(fetchSpy).not.toHaveBeenCalled();
+    const d = JSON.parse(localStorage.getItem('outreach-draft-v1'));
+    expect(d.contacts).toHaveLength(1); expect(d.contacts[0]).toMatchObject({ email: 'office@acme.example', company: 'Acme Plumbing', website: 'https://acme.example/' }); expect(d.campaign).toBeUndefined();
+    expect(await runHandoff({ action: 'outreach', payload: withMail }, { goOutreach: () => { opened += 1; } })).toMatch(/already a contact/);   // not added twice
+    expect(JSON.parse(localStorage.getItem('outreach-draft-v1')).contacts).toHaveLength(1);
+  });
+
+  it('outreach changes nothing without a published email, or when a campaign was already generated, and does not open Video Outreach', async () => {
+    let opened = 0; const deps = { goOutreach: () => { opened += 1; } };
+    expect(await runHandoff({ action: 'outreach', payload: body() }, deps)).toMatch(/published no business email/);
+    expect(localStorage.getItem('outreach-draft-v1')).toBeNull();
+    localStorage.setItem('outreach-draft-v1', JSON.stringify({ version: 1, campaign: { id: 'c1' } })); const was = localStorage.getItem('outreach-draft-v1');
+    expect(await runHandoff({ action: 'outreach', payload: body({ business: { name: 'Acme', website: 'https://acme.example/', industry: '', place: '', category: '', email: 'office@acme.example' } }) }, deps)).toMatch(/already generated/);
+    expect(localStorage.getItem('outreach-draft-v1')).toBe(was); expect(opened).toBe(0);
   });
 
   it('accepts at most ten handoffs a minute', async () => {
